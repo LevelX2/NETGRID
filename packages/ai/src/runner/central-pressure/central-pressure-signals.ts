@@ -575,6 +575,7 @@ export function runnerCentralPressureHasMaterialMarginalValue(
 ): boolean {
   if (evaluation.accessTargetKind === "archives") {
     return (
+      evaluation.hqInspection !== undefined ||
       archivesHasVisibleKnownAgenda(input) ||
       runnerArchivesHasQualifiedHiddenPayoff(input)
     );
@@ -1374,6 +1375,7 @@ export function buildRunnerCentralPressureSignals({
           const knownNoPayoff =
             evaluation.knownAccessState === "known_no_current_payoff" ||
             (evaluation.accessServerId === "archives" &&
+              evaluation.hqInspection === undefined &&
               archivesIsKnownWithoutAgenda(input));
           const lastClickFundedCentralAccess = lastClickRoutes.length > 0;
           const terminalRemoteUnreachableCentralLastChance =
@@ -1497,6 +1499,13 @@ export function buildRunnerCentralPressureSignals({
               evaluation,
               terminalCentralAccess,
             );
+          // A possible win can admit a direct probe. Using the matchpoint
+          // exception to fund it first requires a complete post-funding path.
+          const certifyFundedMatchpointProbe =
+            executionMode === "information" &&
+            terminalCentralAccess &&
+            !terminalRemoteUnreachableCentralLastChance &&
+            !runnerInformationProbeKnownPathIsAdmitted(evaluation);
           const fundingSupport =
             winningArchivesRun ||
             lastClickFundedCentralAccess ||
@@ -1510,6 +1519,15 @@ export function buildRunnerCentralPressureSignals({
                   evaluation,
                   runTargets,
                   candidates,
+                  certifyFundedMatchpointProbe
+                    ? {
+                        requireCompleteKnownPath: true,
+                        acceptFundedRun: (_input, fundedTarget) =>
+                          fundedTarget.actionId === evaluation.actionId &&
+                          fundedTarget.accessServerId === evaluation.accessServerId &&
+                          fundedTarget.accessPayoffContestable !== false,
+                      }
+                    : undefined,
                 );
           const directRunCanConvertNow = runnerRunTargetCanConvertNow(
             input,
@@ -1841,6 +1859,7 @@ export function buildRunnerCentralPressureSignals({
                 const candidateHasNoPayoff =
                   candidate.knownAccessState === "known_no_current_payoff" ||
                   (candidate.accessServerId === "archives" &&
+                    candidate.hqInspection === undefined &&
                     archivesIsKnownWithoutAgenda(input));
                 const candidateCreditFloorBlocked =
                   !opensConcreteSetupWindow &&

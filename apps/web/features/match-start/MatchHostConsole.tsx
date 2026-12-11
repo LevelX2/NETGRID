@@ -1,18 +1,8 @@
 "use client";
 import type { RulesFormatId } from "@netgrid/shared";
 
-import {
-  BadgeCheck,
-  Bot,
-  Building2,
-  Dices,
-  UserPlus,
-  UserRound,
-  Zap,
-} from "lucide-react";
-import { useLocale, useTranslations } from "use-intl/react";
-import { matchCardPoolDisplayName } from "@netgrid/shared";
-import type { AppLocale } from "../../i18n/locale";
+import { Bot, Building2, Dices, UserPlus, UserRound, Zap } from "lucide-react";
+import { useTranslations } from "use-intl/react";
 
 import {
   type HumanAiSideSelection,
@@ -29,10 +19,10 @@ import type {
 } from "../../app/match-start-storage";
 import type { StandardDeckCatalogState } from "../account/standard-deck-catalog-state";
 import {
-  DeckMetadataLine,
   DeckSlotSelect,
   type DeckSlotSnapshot,
 } from "../decks/DeckSelectionControls";
+import { MatchStartAccountIdentity } from "./MatchStartAccountIdentity";
 import { MatchStartAdvancedOptions } from "./MatchStartAdvancedOptions";
 import { MatchStartChoiceSections } from "./MatchStartChoiceSections";
 import { StandardDeckCatalogStatus } from "./StandardDeckCatalogStatus";
@@ -88,7 +78,6 @@ export function MatchHostConsole({
   selectedCorpLocalDeckId,
   isHumanVsHuman,
   testSetupMode,
-  startSummary,
   hasAiOpponent,
   humanSideSelection,
   countdownSeconds,
@@ -107,7 +96,6 @@ export function MatchHostConsole({
   selectedParticipantBRunnerLocalDeckId,
   selectedParticipantBCorpLocalDeckId,
   aiSlotDisabled,
-  visibleDeckMetadataEntries,
   onPlayMode,
   onMatchFormat,
   onRulesFormat,
@@ -173,7 +161,6 @@ export function MatchHostConsole({
   selectedCorpLocalDeckId: string;
   isHumanVsHuman: boolean;
   testSetupMode: boolean;
-  startSummary: string[];
   hasAiOpponent: boolean;
   humanSideSelection: HumanSideSelection;
   countdownSeconds: 3 | 5 | 10;
@@ -192,10 +179,6 @@ export function MatchHostConsole({
   selectedParticipantBRunnerLocalDeckId: string;
   selectedParticipantBCorpLocalDeckId: string;
   aiSlotDisabled: boolean;
-  visibleDeckMetadataEntries: Array<{
-    label: string;
-    metadata: { deckName: string } | undefined;
-  }>;
   onPlayMode(mode: PlayMode): void;
   onRulesFormat(format: RulesFormatId): void;
   onMatchFormat(format: MatchFormatSelection): void;
@@ -234,85 +217,49 @@ export function MatchHostConsole({
   onSelectedParticipantBCorpLocalDeckId(deckId: string): void;
 }) {
   const t = useTranslations("MatchStart.host");
-  const locale = useLocale() as AppLocale;
   const isAiVsAiSeries =
     gameMode === "ai_vs_ai" && matchFormat === "two_game_side_swap";
-  const localizedStartSummary = [
-    t(`summary.playMode.${playMode}`),
-    playMode === "human_vs_human"
-      ? humanSideSelection === "random"
-        ? t("summary.sideRandom")
-        : t("summary.startsAs", {
-            side: t(`summary.side.${humanSideSelection}`),
-          })
-      : playMode === "human_vs_ai"
-        ? humanAiSideSelection === "random"
-          ? t("summary.yourSideRandom")
-          : t("summary.playsAs", {
-              side: t(`summary.side.${humanAiSideSelection}`),
-            })
-        : t("summary.aiVsAi"),
-    matchFormat === "two_game_side_swap"
-      ? t("summary.series", { count: seriesGamesPlanned })
-      : matchFormat === "fixed_pairing_repeat"
-        ? t("summary.fixedPairingRepeat", { count: seriesGamesPlanned })
-        : t("summary.rulesMatch"),
-    t("summary.cardPoolLabel", {
-      sets: matchCardPoolDisplayName(matchCardPool, locale),
-    }),
+  const isObserver = gameMode === "ai_vs_ai";
+  const profileLabel = isObserver ? t("observerProfile") : t("playerProfile");
+  const setupNote =
     playMode === "human_vs_human"
       ? testSetupMode
         ? t("summary.testSetup")
-        : t("summary.joinerDecks")
+        : null
       : playMode === "human_vs_ai"
         ? t(`summary.aiPolicy.${aiDeckPolicy}`)
-        : t(`summary.simulationPolicy.${aiDeckPolicy}`),
-  ];
+        : t(`summary.simulationPolicy.${aiDeckPolicy}`);
   return (
     <div className="matchStartConsole">
-      <section
-        className={`matchStartIdentity ${identityKind}`}
-        aria-label={
-          gameMode === "ai_vs_ai" ? t("observerProfile") : t("playerProfile")
-        }
-      >
-        <div className="matchStartIdentityIcon" aria-hidden="true">
-          {identityKind === "account" ? (
-            <BadgeCheck size={22} />
-          ) : (
+      {identityKind === "account" ? (
+        <MatchStartAccountIdentity
+          displayName={displayName}
+          profileLabel={profileLabel}
+          accountLabel={t("account")}
+        />
+      ) : (
+        <section className="matchStartIdentity guest" aria-label={profileLabel}>
+          <div className="matchStartIdentityIcon" aria-hidden="true">
             <UserRound size={22} />
-          )}
-        </div>
-        <label>
-          <span className="matchStartIdentityLabel">
-            <span>
-              {identityKind === "account"
-                ? t("accountDisplayName")
-                : gameMode === "ai_vs_ai"
-                  ? t("observerName")
-                  : t("guestName")}
+          </div>
+          <label>
+            <span className="matchStartIdentityLabel">
+              <span>{isObserver ? t("observerName") : t("guestName")}</span>
+              <span className="playerIdentityBadge guest">{t("guest")}</span>
             </span>
-            <span className={`playerIdentityBadge ${identityKind}`}>
-              {identityKind === "account" ? t("account") : t("guest")}
-            </span>
-          </span>
-          <input
-            value={displayName}
-            onChange={(event) => onDisplayName(event.target.value)}
-            aria-label={t("name")}
-            readOnly={identityKind === "account"}
-            autoComplete="nickname"
-            maxLength={80}
-          />
-          <small>
-            {identityKind === "account"
-              ? t("accountNameHelp")
-              : gameMode === "ai_vs_ai"
-                ? t("observerNameHelp")
-                : t("guestNameHelp")}
-          </small>
-        </label>
-      </section>
+            <input
+              value={displayName}
+              onChange={(event) => onDisplayName(event.target.value)}
+              aria-label={t("name")}
+              autoComplete="nickname"
+              maxLength={80}
+            />
+            <small>
+              {isObserver ? t("observerNameHelp") : t("guestNameHelp")}
+            </small>
+          </label>
+        </section>
+      )}
       <MatchStartChoiceSections
         rulesFormatId={rulesFormatId}
         onRulesFormat={onRulesFormat}
@@ -324,8 +271,7 @@ export function MatchHostConsole({
         onMatchFormat={onMatchFormat}
         onSeriesGamesPlanned={onSeriesGamesPlanned}
         onMatchCardPool={onMatchCardPool}
-      />
-      <div className="formGrid primaryStartGrid">
+      >
         {isHumanVsHuman || isHumanVsAi ? (
           <SideSelectionField
             label={isHumanVsHuman ? t("startingSide") : t("yourSide")}
@@ -366,9 +312,9 @@ export function MatchHostConsole({
             </select>
           </label>
         ) : null}
-      </div>
+      </MatchStartChoiceSections>
       {gameMode !== "ai_vs_ai" || aiDeckPolicyUsesPrimaryDeckSlots ? (
-        <div className="deckSlotGrid">
+        <div className="deckSlotGrid matchStartDecks">
           <StandardDeckCatalogStatus
             state={standardDeckCatalogState}
             onRetry={onReloadStandardDeckCatalog}
@@ -436,11 +382,7 @@ export function MatchHostConsole({
           ) : null}
         </div>
       ) : null}
-      <div className="matchStartSummary" data-testid="match-start-summary">
-        {localizedStartSummary.map((item) => (
-          <span key={item}>{item}</span>
-        ))}
-      </div>
+      {setupNote ? <p className="matchStartNote">{setupNote}</p> : null}
       <button
         className="button primary wide"
         onClick={onCreateMatch}
@@ -535,7 +477,6 @@ export function MatchHostConsole({
         onOpenStandardDeck={onOpenStandardDeck}
         onOpenLocalDeck={onOpenLocalDeck}
       />
-      <DeckMetadataLine entries={visibleDeckMetadataEntries} />
     </div>
   );
 }
@@ -551,12 +492,6 @@ function SideSelectionField({
 }) {
   const t = useTranslations("MatchStart.host");
   const Icon = value === "runner" ? Zap : value === "corp" ? Building2 : Dices;
-  const detail =
-    value === "runner"
-      ? t("startsRunner")
-      : value === "corp"
-        ? t("startsCorp")
-        : t("sideRandomized");
   return (
     <label className={`sideSelectionField side-${value}`}>
       <span>{label}</span>
@@ -571,12 +506,11 @@ function SideSelectionField({
           }
           aria-label={label}
         >
-          <option value="random">◆ {t("randomSide")}</option>
-          <option value="runner">↗ Runner</option>
-          <option value="corp">▣ {t("corp")}</option>
+          <option value="random">{t("randomSide")}</option>
+          <option value="runner">Runner</option>
+          <option value="corp">{t("corp")}</option>
         </select>
       </span>
-      <small>{detail}</small>
     </label>
   );
 }

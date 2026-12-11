@@ -75,6 +75,41 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
     exposure.maximumPoints + input.playerView.opponent.agendaPoints >=
       input.playerView.agendaPointsToWin
   ) {
+    const unchangedStealCredits = knownStillAffordableStealCredits(input, route);
+    const fundedDefense = unchangedStealCredits !== undefined
+      ? assessCorpTerminalAgendaDefense(
+          input,
+          route.targetServerId,
+          "current-terminal-run",
+        )
+      : undefined;
+    const contributesToFundedDefense =
+      unchangedStealCredits !== undefined &&
+      fundedDefense !== undefined &&
+      fundedDefense.best.selectedRezCosts.some(
+        (cost) => cost.iceInstanceId === route.sourceCardInstanceId,
+      ) &&
+      (fundedDefense.best.protection.runnerAccessSuccessProbability.numerator <
+        fundedDefense.best.protection.runnerAccessSuccessProbability.denominator ||
+        fundedDefense.best.protection.runnerCreditsRemainingOnBestAccessPath <
+          unchangedStealCredits);
+    if (unchangedStealCredits !== undefined && !contributesToFundedDefense) {
+      return {
+        preservesReserve: false,
+        requiredCreditsAfterRez: 0,
+        availableCreditsAfterRez,
+        scoreProjectIds: [],
+        immediateRezIceIds: [],
+        opportunity: {
+          reason: "terminal_access_unchanged",
+          preservesReserve: false,
+          requiredCredits: 0,
+          claims: [],
+          unknownServerIds: [],
+        },
+      };
+    }
+
     // Compare the actual current rez with a separately certified inner route
     // whose outer ICE stay unrezzed. This reserves cash, never promotes that
     // conditional branch to a simultaneous rez composition.
@@ -100,7 +135,18 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
       const requiredCreditsAfterRez =
         betterInner.credits +
         (route.currentEncounterDefense?.activationCredits ?? 0);
+      // A zero-resource current defense can keep the cash milestone on its
+      // own merit; this does not certify the conditional inner composition.
+      // Paid heads must additionally preserve that quote's skipped-ICE scope.
+      const independentFreeHead =
+        route.totalRezCredits === 0 &&
+        (route.currentEncounterDefense?.activationCredits ?? 0) === 0 &&
+        route.quote.mandatoryAdditionalCosts.agendaPoints === 0;
       const preservesReserve =
+        (independentFreeHead ||
+          betterInner.requiresUnrezzedIceIds?.includes(
+            route.sourceCardInstanceId,
+          ) !== true) &&
         availableCreditsAfterRez >= requiredCreditsAfterRez;
       return {
         preservesReserve,
@@ -118,7 +164,7 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
         },
       };
     }
-    const defense = assessCorpTerminalAgendaDefense(
+    const defense = fundedDefense ?? assessCorpTerminalAgendaDefense(
       input,
       route.targetServerId,
       "current-terminal-run",
@@ -258,6 +304,43 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
   };
 }
 
+function knownStillAffordableStealCredits(
+  input: AiDecisionInput,
+  route: Omit<CorpExactIceRezRouteProjection, "actionId">,
+): number | undefined {
+  const view = input.playerView;
+  const run = view.run;
+  const cost = run?.corpKnownAgendaStealCreditCeiling;
+  const exchange = route.resourceExchange;
+  const creditTaxOnly =
+    route.routeKind === "known_access_path_tax" ||
+    (route.routeKind === "exact_resource_exchange" &&
+      exchange !== undefined &&
+      exchange.runnerConsumedCardInstanceIds.length === 0 &&
+      (exchange.runnerRandomConsequences?.length ?? 0) === 0);
+  if (
+    !creditTaxOnly ||
+    (route.totalRezCredits === 0 &&
+      route.quote.mandatoryAdditionalCosts.agendaPoints === 0) ||
+    !route.before ||
+    !route.after ||
+    route.before.runnerAccessSuccessProbability.numerator !==
+      route.before.runnerAccessSuccessProbability.denominator ||
+    route.after.runnerAccessSuccessProbability.numerator !==
+      route.after.runnerAccessSuccessProbability.denominator ||
+    !run ||
+    !cost ||
+    cost.runId !== run.runId ||
+    cost.stateVersion !== view.stateVersion ||
+    cost.serverId !== (run.breach?.serverId ?? run.accessServerOverride ?? run.attackedServerId) ||
+    !isNonNegativeSafeInteger(cost.credits) ||
+    route.after.runnerCreditsRemainingOnBestAccessPath < cost.credits
+  ) {
+    return undefined;
+  }
+  return cost.credits;
+}
+
 export function scoreContinuationClaims(
   projects: readonly CorpScoreProjectSignal[],
 ): ScoreContinuationClaim[] {
@@ -357,6 +440,7 @@ function currentRunFollowupRezAssessments(
   iceId: string;
   credits: number;
   after: KnownCorpScoreProtectionAssessment;
+  requiresUnrezzedIceIds?: readonly string[];
 }> {
   const position = input.playerView.run?.position;
   if (!position || position.kind !== "ice") return [];
@@ -389,8 +473,21 @@ function currentRunFollowupRezAssessments(
         ice.instanceId,
         visibleRunnerRunOnlyCredits(input.playerView.run),
       );
+      const postRez = ice.effectivePostRezRunQuote;
+      const continuation = postRez?.complete
+        ? postRez.unrezzedOuterContinuation
+        : undefined;
       return after
-        ? [{ iceId: ice.instanceId, credits: quote.totalRezCredits, after }]
+        ? [
+            {
+              iceId: ice.instanceId,
+              credits: quote.totalRezCredits,
+              after,
+              ...(continuation
+                ? { requiresUnrezzedIceIds: continuation.skippedIceIds }
+                : {}),
+            },
+          ]
         : [];
     })
     .sort(

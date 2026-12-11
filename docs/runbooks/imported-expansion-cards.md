@@ -1,18 +1,23 @@
 # Chrysalid Matrix und Repeat Intrusion Patterns: Kartenübernahme
 
-Stand: 2026-12-06
+Stand: 2026-12-11
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **17 Karten**:
-**5 aus Chrysalid Matrix und 12 aus Repeat Intrusion Patterns**. Die ersten
-13 verwenden vorhandene Engine-Bausteine. Die vier Matrix-Upgrades Mother Hen,
+Deckbau und Matchkonfiguration. Übernommen wurden **27 Karten**:
+**15 aus Chrysalid Matrix und 12 aus Repeat Intrusion Patterns**. Die erste
+Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
 einschließlich Codeübernahme, KI und persönlichem Originalbild abgeschlossen.
+Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
+in `main` übernommen. Ihre CardSpecs und die NETGRID-Vollbilder führen
+deutsche und englische Fassungen.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand.
+spielbaren Stand. Die zwölf RIP-Karten haben eigene Illustrationen und
+Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
+führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **211 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **201 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -25,18 +30,28 @@ noch keine spielbaren Katalogeinträge.
 | CM-C017 | 1017 | [Remote Retinal Scan](../../packages/cards/src/specs/chrysalid-matrix/chrysalid_matrix_cm-c017_remote-retinal-scan.card-spec.ts) | Upgrade | Zugriff sperrt weitere Runstarts auf dasselbe Fort für den restlichen Zug, auch aus zentralen Speicherzonen; der laufende Run bleibt erhalten. | Englisches Original als persönliches Kartenbild |
 | CM-C018 | 1018 | [Berlin City Grid](../../packages/cards/src/specs/chrysalid-matrix/cm_c018_berlin-city-grid.card-spec.ts) | Upgrade | 4 Credits und lokale installierte Karte einschließlich ICE als Preis für einen Entwicklungsmarker; Ziel nach Kosten sowie verpflichtender Regionsrez und Regionsersetzung. | Englisches Original als persönliches Kartenbild |
 | CM-C023  |   1023 | [Accounting Firewall](../../packages/cards/src/specs/chrysalid-matrix/cm_c023_accounting-firewall.card-spec.ts)                   | ICE       | Zwei normale corp_gain_credit-Subroutinen mit je 2 Credits; vollständig im gedruckten Subroutinenvertrag.           | Englisches Original als persönliches Kartenbild |
-| RIP-C002 |   1102 | [Beneficial Merger](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec.ts)             | Agenda    | Fester zusätzlicher Agendapunkt beim Werten ist als fixed_bonus_agenda_points_on_score vorhanden.                   | Nur Regeln; kein Bild importiert                |
-| RIP-C008 |   1108 | [Research Technology](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec.ts)         | Agenda    | Optionale Ziehwahl beim Werten ist mit maximum: 5 im bestehenden Scored-Agenda-Owner ausdrückbar.                   | Nur Regeln; kein Bild importiert                |
-| RIP-C019 |   1119 | [Electric Tripwire](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec.ts)             | ICE       | Zwei normale Net-Schaden-Subroutinen mit je 1 Schaden passen vollständig.                                           | Nur Regeln; kein Bild importiert                |
-| RIP-C026 |   1126 | [Legionnaire](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec.ts)                         | ICE       | Drei Traces mit gedruckten Grenzen 3/4/5, je 1 Netzschaden und eine normale Runende-Subroutine.                     | Nur Regeln; kein Bild importiert                |
-| RIP-C033 |   1133 | [Padlock](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec.ts)                                 | ICE       | Feste ICE-Werte und eine normale ETR-Subroutine; kein neuer Regelbaustein.                                          | Nur Regeln; kein Bild importiert                |
-| RIP-C039 |   1139 | [Pretty Boy](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec.ts)                           | ICE       | Programmtrash, 1 Net-Schaden und Runende als drei vorhandene gedruckte Subroutinen.                                 | Nur Regeln; kein Bild importiert                |
-| RIP-C053 |   1153 | [Short Development Cycle](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec.ts) | Operation | Normale Operation mit gain_actions: 1, danach draw_cards: 1; vorhandene Effektsequenz.                              | Nur Regeln; kein Bild importiert                |
-| RIP-C064 |   1164 | [Microkernal](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec.ts)                         | Node      | Vor/nach Rez entwickelbar; advancement_counter-Kosten plus draw_cards: 2 in corp_paid sind vorhanden.               | Nur Regeln; kein Bild importiert                |
-| RIP-R005 |   1182 | [Code-Net™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec.ts)          | Programm  | Installationscredit und Einziel-Programmschutz gegen kostenlose Quellenrückgabe passen zu vorhandenen Verträgen.    | Nur Regeln; kein Bild importiert                |
-| RIP-R006 |   1183 | [Encryption Algorithm](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts)       | Programm  | Code-Gate-Bruch, bezahlter Basislink und Linksteigerung sind vorhandene aktivierte Bausteine.                       | Nur Regeln; kein Bild importiert                |
-| RIP-R011 |   1188 | [Misdirection](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec.ts)                       | Programm  | on_install lädt 2 Bits, on_runner_run_start lädt 1; endlicher nicht verrauschender Breakervorrat kann akkumulieren. | Nur Regeln; kein Bild importiert                |
-| RIP-R038 |   1215 | [Bio-Status Implants](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec.ts)         | Hardware  | T: Draw 2 ist Quellen-Trash als Aktivierungskosten plus normaler Draw; keine Aktionskosten hineinlesen.             | Nur Regeln; kein Bild importiert                |
+| CM-C021 | 1021 | [Chinesische Fingerfalle](../../packages/cards/src/specs/chrysalid-matrix/cm_c021_chinese-finger-puzzle.card-spec.ts) | ICE | Übertragbarer Rätselmarker und Selbsttrash | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-C025 | 1025 | [Säurewand](../../packages/cards/src/specs/chrysalid-matrix/cm_c025_acid-wall.card-spec.ts) | ICE | Übertragbarer Säuremarker und Selbsttrash | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-C026 | 1026 | [Juniper Samurai](../../packages/cards/src/specs/chrysalid-matrix/cm_c026_juniper-samurai.card-spec.ts) | ICE | Stärke und Subroutinen aus installierten Programmen und Hardware | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-C027 | 1027 | [Kleines Blinklicht](../../packages/cards/src/specs/chrysalid-matrix/cm_c027_little-blinking-light.card-spec.ts) | ICE | Stärkemarker auf einem installierten Icebreaker und Runende | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-C029 | 1029 | [Blutegel](../../packages/cards/src/specs/chrysalid-matrix/cm_c029_leech.card-spec.ts) | ICE | Übertragbarer Egelmarker und Selbsttrash | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-R004 | 1041 | [Geduld](../../packages/cards/src/specs/chrysalid-matrix/cm_r004_patience.card-spec.ts) | Programm | Tarnungscredits zu Zugbeginn und nach erfolgreichem Brechen | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-R007 | 1044 | [Snowball (Beta)](../../packages/cards/src/specs/chrysalid-matrix/cm_r007_snowball-in-beta.card-spec.ts) | Programm | Runbezogene Stärke aus gebrochenen Subroutinen und Tarnungsreserve | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-R008 | 1045 | [Spiegel](../../packages/cards/src/specs/chrysalid-matrix/cm_r008_looking-glass.card-spec.ts) | Programm | Stärkeangleichung und wiederauffüllbare Tarnungsreserve | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-R009 | 1046 | [Das Klatschen einer Hand](../../packages/cards/src/specs/chrysalid-matrix/cm_r009_one-hand-clapping.card-spec.ts) | Programm | Wiederauffüllbare Tarnungsreserve für den Subroutinenbruch | DE/EN-NETGRID-Vollkarte und englisches Original |
+| CM-R016 | 1053 | [TENEBRUM™ Runabout](../../packages/cards/src/specs/chrysalid-matrix/cm_r016_tenebrum-runabout.card-spec.ts) | Hardware | Zusätzliche MU und zweckgebundener Credit je Run | DE/EN-NETGRID-Vollkarte und englisches Original |
+| RIP-C002 |   1102 | [Beneficial Merger](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec.ts)             | Agenda    | Fester zusätzlicher Agendapunkt beim Werten ist als fixed_bonus_agenda_points_on_score vorhanden.                   | Eigene Vollkarte in DE und EN                |
+| RIP-C008 |   1108 | [Research Technology](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec.ts)         | Agenda    | Optionale Ziehwahl beim Werten ist mit maximum: 5 im bestehenden Scored-Agenda-Owner ausdrückbar.                   | Eigene Vollkarte in DE und EN                |
+| RIP-C019 |   1119 | [Electric Tripwire](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec.ts)             | ICE       | Zwei normale Net-Schaden-Subroutinen mit je 1 Schaden passen vollständig.                                           | Eigene Vollkarte in DE und EN                |
+| RIP-C026 |   1126 | [Legionnaire](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec.ts)                         | ICE       | Drei Traces mit gedruckten Grenzen 3/4/5, je 1 Netzschaden und eine normale Runende-Subroutine.                     | Eigene Vollkarte in DE und EN                |
+| RIP-C033 |   1133 | [Padlock](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec.ts)                                 | ICE       | Feste ICE-Werte und eine normale ETR-Subroutine; kein neuer Regelbaustein.                                          | Eigene Vollkarte in DE und EN                |
+| RIP-C039 |   1139 | [Pretty Boy](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec.ts)                           | ICE       | Programmtrash, 1 Net-Schaden und Runende als drei vorhandene gedruckte Subroutinen.                                 | Eigene Vollkarte in DE und EN                |
+| RIP-C053 |   1153 | [Short Development Cycle](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec.ts) | Operation | Normale Operation mit gain_actions: 1, danach draw_cards: 1; vorhandene Effektsequenz.                              | Eigene Vollkarte in DE und EN                |
+| RIP-C064 |   1164 | [Microkernal](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec.ts)                         | Node      | Vor/nach Rez entwickelbar; advancement_counter-Kosten plus draw_cards: 2 in corp_paid sind vorhanden.               | Eigene Vollkarte in DE und EN                |
+| RIP-R005 |   1182 | [Code-Net™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec.ts)          | Programm  | Installationscredit und Einziel-Programmschutz gegen kostenlose Quellenrückgabe passen zu vorhandenen Verträgen.    | Eigene Vollkarte in DE und EN                |
+| RIP-R006 |   1183 | [Encryption Algorithm](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts)       | Programm  | Code-Gate-Bruch, bezahlter Basislink und Linksteigerung sind vorhandene aktivierte Bausteine.                       | Eigene Vollkarte in DE und EN                |
+| RIP-R011 |   1188 | [Misdirection](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec.ts)                       | Programm  | on_install lädt 2 Bits, on_runner_run_start lädt 1; endlicher nicht verrauschender Breakervorrat kann akkumulieren. | Eigene Vollkarte in DE und EN                |
+| RIP-R038 |   1215 | [Bio-Status Implants](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec.ts)         | Hardware  | T: Draw 2 ist Quellen-Trash als Aktivierungskosten plus normaler Draw; keine Aktionskosten hineinlesen.             | Eigene Vollkarte in DE und EN                |
 
 Originaltitel und vorhandene Untertypen bleiben in der kanonischen Untertypen-Schreibweise erhalten. Die CardSpecs führen
 den englischen Regeltext und eine deutsche Fassung. Microkernal behält die
@@ -49,7 +64,7 @@ gedruckten Gebotsgrenzen und die bezahlten Verbindungsschritte.
 
 ## Bildzuordnung
 
-Alle fünf übernommenen Chrysalid-Matrix-Karten besitzen vollständige englische
+Alle 15 übernommenen Chrysalid-Matrix-Karten besitzen vollständige englische
 Originalbilder einschließlich vorhandener Credits und Urheberangaben. Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid stammen von Seite 2
 des illustrierten Korp-PDFs; Accounting Firewall von Seite 3, Zeile 2, Spalte 2.
@@ -57,11 +72,11 @@ Sie sind über ihre stabilen Printing-IDs an die lokale persönliche Collection
 gebunden (`kind: personal`). Die PNG-Quellen und die wiederverwendbare
 CSV-Zuordnung liegen unter
 [docs/source/PrivateScans/expansions/chrysalid-matrix/](../source/PrivateScans/expansions/chrysalid-matrix/).
-Diese Originale gehören zum persönlichen Bildspeicher.
+Diese Originale gehören zum persönlichen Bildspeicher. Die zehn zuletzt
+abgenommenen Karten besitzen zusätzlich eigene NETGRID-Vollbilder in beiden Sprachen.
 
-Die zwölf übernommenen RIP-Karten enthalten keine Illustration. Bildplatzhalter
-und Playtest-Regelkarten werden nicht als Kartenillustrationen registriert.
-Ohne Bild verwenden Katalog, Deckbau und Spiel die vorhandene Textdarstellung.
+Die zwölf übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
 
@@ -104,7 +119,7 @@ Die [Originalquellen und Quellenprüfung](netrunner-expansion-sources.md) sowie
 die [vollständige lokale Matrix](../source/PrivateScans/expansions/implementation-review-20261205/card-matrix.json)
 enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 
-### Chrysalid Matrix: 69 offen
+### Chrysalid Matrix: 59 offen
 
 | Quelle  | Karte                                 | Klasse | Fehlender Anschluss                                                                                                      |
 | ------- | ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
@@ -124,14 +139,9 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-C014 | Department of Plausible Deniability   | G      | Bad-Publicity-Rezfenster mit Sonderpreis und Prevention gegen gewähltes gerezztes Sysop als Preis.                       |
 | CM-C019 | Deus Ex Machina                       | G      | Variabler Rez-Vorrat, Würfelzahl aus diesem Vorrat, Begegnungsbeginn-Runende und zwingender Vorratsabbau.                |
 | CM-C020 | Hecate                                | E      | ICE-Subtype bei jeder Begegnung würfeln; vorhandener alternativer Subtype ist anders ausgelöst.                          |
-| CM-C021 | Chinese Finger Puzzle                 | E      | Eigene −1-Stärkemarker auf benutzten Breaker übertragen; Zahlung/Aktionsschuld als Alternative und Selbsttrash.          |
 | CM-C022 | Turnstile                             | E      | Positive Eigenstärke ignorieren, Mehrfach-Subtype und Credit bei vollständigem Bruch plus Passage ergänzen.              |
 | CM-C024 | Voicemail                             | E      | Bezahlte Subroutine mit zufälligem anderem Fort und Jack-out-Alternative; normaler Deflect wählt das Fort.               |
-| CM-C025 | Acid Wall                             | E      | Wie Chinese Finger Puzzle; Marker auf ICE und Breaker, Wahlkosten und nicht verhinderbarer Selbsttrash.                  |
-| CM-C026 | Juniper Samurai                       | E      | Halbe Summe Programme/Hardware bei Begegnungsbeginn fixieren; Stärke und ETR-Anzahl daraus ableiten.                     |
-| CM-C027 | Little Blinking Light                 | E      | Einzelnen Breaker mit −1-Stärkemarker aus ICE-Subroutine belegen; globaler Pattel-Effekt reicht nicht.                   |
 | CM-C028 | Gargoyle                              | E      | Mobile-ICE-Owner vorhanden; Zielfort muss zusätzlich einen gerezzten Wall enthalten.                                     |
-| CM-C029 | Leech                                 | E      | Wie Chinese Finger Puzzle mit eigenem Markernamen und Sentry; kein bestehender Verschleißmarker.                         |
 | CM-C030 | Perpetual Motion Machine              | E      | Freiwillig bezahlte Entwicklungsplatzierung während ICE-Subroutine mit örtlicher Zielwahl ergänzen.                      |
 | CM-C031 | Quick and Dirty Media Wipe            | G      | Bis zwei einzelne Virusmarker; alternativer Operationsspielpfad bei Zugbeginn ohne Aktion gegen 6 Credits.               |
 | CM-C032 | Top-Down Micromanagement              | E      | Beliebige zwei ICE tauschen, auch ungerezzt/auf demselben Fort; anschließend getrennte optionale Rezzes.                 |
@@ -143,19 +153,14 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R001 | AI Template                           | E      | Bypass vorhanden; Entfernen der Quelle plus gewählte installierte Ressource als atomaren Preis ergänzen.                 |
 | CM-R002 | Diagnostic Agent                      | E      | Zugbeginnwürfel lädt nur für Hardware nutzbaren Vorrat, ungenutzter Rest verfällt am Zugende.                            |
 | CM-R003 | Infinity Jest                         | E      | Passive Begegnungsschwächung vorhanden; absolutes Trashverbot und Stückfunktion nach verschiedenen Breakern fehlen.      |
-| CM-R004 | Patience                              | E      | Stealth-only-Zahlung, wachsender Eigenvorrat und Credit je erfolgreichem Bruch am Runende ergänzen.                      |
 | CM-R005 | Muzzle-to-Puzzle                      | E      | Nach quellengebundenem vollständigem Bruch und Passage ICE-Subtype bis Installationsende ersetzen.                       |
 | CM-R006 | Rainmaker                             | E      | Einmalige Wahl eines beliebigen Nebenkeywords als dauerhaftes Break-Matching ergänzen.                                   |
-| CM-R007 | Snowball in Beta                      | E      | Snowball-Grundregel vorhanden; Stealth-only und Bit-Vorrat aus erfolgreicher Nutzung ergänzen.                           |
-| CM-R008 | Looking Glass                         | E      | Exakte Stärkegleichheit, bezahlte Senkung sowie Stealth-only-Eigenvorrat statt normalem Mindeststärkenvergleich.         |
-| CM-R009 | One Hand Clapping                     | E      | Normaler Universalbruch und auffüllbarer Vorrat vorhanden; verpflichtende ausschließliche Stealth-Zahlung fehlt.         |
 | CM-R010 | Martyr                                | E      | Kernschaden verhindern mit einmaligem Runend-Stärkeverlust; Trashschutz auf andere Breaker und Begegnungen eingrenzen.   |
 | CM-R011 | Dumpster Cam                          | E      | Viruszähler auf Korp vorhanden; ab Schwelle alle HQ-Discards offen statt bisheriger anderer Discardwirkung.              |
 | CM-R012 | Surge Suppressor                      | G      | Net-Schaden aus Korpquellen automatisch stunden und am Zugende aus eigener Quelle gesammelt nachholen.                   |
 | CM-R013 | Hardwired Customization               | G      | Pflichtaktion nur für Runs je Zug und dauerhaftes Verbot, beim Zugriff Korp-Karten zu trashen.                           |
 | CM-R014 | TENEBRUM Roundhouse                   | G      | Zwei Deck-Hosts mit Face-up-/Face-down-Aktivität und verpflichtendem Wechsel statt normaler Deckersetzung.               |
 | CM-R015 | TENEBRUM Jukebox                      | G      | Geordneter Programmhost mit nur einem aktiven Programm und bezahlter/erzwungener Rotation.                               |
-| CM-R016 | TENEBRUM Runabout                     | E      | MU und zweckgebundener Vorrat vorhanden; pro Run laden und Rest am Runende gezielt löschen.                              |
 | CM-R017 | TENEBRUM Sidecar                      | G      | Automatische Tagvermeidung mit Korp-Gegenzahlung; Connection plus Quelle als Net-Schadenschutzpreis.                     |
 | CM-R018 | Private Kelp Tank                     | E      | Alternierendes Laden/Auszahlen und Selbsttrash beim Verlassen einer anderen Ressource ergänzen.                          |
 | CM-R019 | Archive Storage Service               | G      | Leeres Archives prüfen; fortbestehender Archives-Marker ändert alle Korp-Trashvorgänge und zahlt Runnercredits.          |

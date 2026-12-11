@@ -43,6 +43,7 @@ import {
 } from "./punish-types";
 import { corpPunishDevelopmentDrawNeed } from "./punish-development-draw";
 import { optionalTraceSignals } from "./optional-trace";
+import { corpStartTagRollSignals } from "./start-tag-roll";
 
 export function punishSignals(
   input: AiDecisionInput,
@@ -51,6 +52,8 @@ export function punishSignals(
   previous: ResidentPlanPortfolio | undefined,
   scoreProjects: readonly CorpScoreProjectSignal[],
 ): CorpPunishCampaignSignal[] {
+  const startTagRoll = corpStartTagRollSignals(input, candidates);
+  if (startTagRoll.length > 0) return startTagRoll;
   const optionalTrace = optionalTraceSignals(input, candidates);
   if (optionalTrace.length > 0) return optionalTrace;
   const quoted = quotedPunishSignals(input, candidates, previous);
@@ -310,6 +313,8 @@ type QuotedPunishOpportunityAssessment = {
   evidenceCode: string;
 };
 
+const HARDWARE_TRASH_CREDIT_EQUIVALENT = 4;
+
 const QUOTED_PUNISH_PRIORITY_RANK = {
   P1: 1,
   P3: 3,
@@ -344,13 +349,14 @@ function assessQuotedPunishOpportunity(
         evidenceCode: "corp_punish_opportunity_watch:guarantee_unknown",
       };
     }
-    const positiveRunnerCreditLoss =
-      (route.nonDamageEnvelope?.runnerCreditLoss.minimum ?? 0) > 0;
-    const positiveHardwareTrash = route.steps.some(
-      (step) =>
-        step.hardwareTrashProjection !== undefined &&
-        step.hardwareTrashProjection.eligibleTargetCount > 0,
+    const runnerCreditLoss =
+      route.nonDamageEnvelope?.runnerCreditLoss.minimum ?? 0;
+    const hardwareTrashed = route.steps.reduce(
+      (count, step) => count + (step.hardwareTrashProjection?.selectedX ?? 0),
+      0,
     );
+    const payoff =
+      runnerCreditLoss + hardwareTrashed * HARDWARE_TRASH_CREDIT_EQUIVALENT;
     const expiringDirectTag =
       route.tagTrigger.kind === "direct_tag_step" &&
       route.tagTrigger.status === "projected" &&
@@ -411,7 +417,7 @@ function assessQuotedPunishOpportunity(
         evidenceCode: "corp_punish_opportunity:additional_tag_pressure",
       };
     }
-    if (!positiveRunnerCreditLoss && !positiveHardwareTrash) {
+    if (payoff === 0) {
       return {
         disposition: "watch",
         priorityClass: "P5",
@@ -426,16 +432,10 @@ function assessQuotedPunishOpportunity(
       priorityClass: "P4",
       value: Math.max(
         1,
-        Math.min(
-          120,
-          Math.round(
-            120 -
-              Math.min(18, route.totalClicks * 4) -
-              Math.min(
-                18,
-                route.responsePaymentEnvelope.totalCorpCredits.maximum / 2,
-              ),
-          ),
+        Math.round(
+          (120 * payoff) / (payoff + 3) -
+            route.totalClicks * 4 -
+            route.responsePaymentEnvelope.totalCorpCredits.maximum * 2,
         ),
       ),
       visibleTerminalProjection: false,

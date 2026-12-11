@@ -34,10 +34,10 @@ import {
   type CardDisplayMode,
 } from "../settings/settings-model";
 import { ArchivesDualStackLane } from "./ArchivesDualStackLane";
+import { ActiveHandCards } from "./ActiveHandCards";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { ServerCounterStrip, ServerStatusStrip } from "./CounterStrips";
 import {
-  HandCardsRow,
   ZoneCollapseButton,
   ZoneIdentityIcon,
   serverZoneIdentityIconKind,
@@ -67,6 +67,7 @@ export function ActiveServerGrid({
   view,
   actionDisabled,
   playableHandHighlightEnabled = false,
+  desktopHandEnabled = false,
   activeHighlight,
   activeRunTargetIds,
   activeRunIceId,
@@ -97,6 +98,7 @@ export function ActiveServerGrid({
   view: PlayerView;
   actionDisabled: boolean;
   playableHandHighlightEnabled?: boolean;
+  desktopHandEnabled?: boolean;
   activeHighlight: BoardHighlight | null;
   activeRunTargetIds: string[];
   activeRunIceId: string | null;
@@ -202,7 +204,8 @@ export function ActiveServerGrid({
               const isOwnCorpHq = view.side === "corp" && server.id === "hq";
               const isOpponentCorpHq =
                 view.side === "runner" && server.id === "hq";
-              const isCorpHqComposite = isOwnCorpHq || isOpponentCorpHq;
+              const showOwnHqHand = isOwnCorpHq && !desktopHandEnabled;
+              const isCorpHqComposite = showOwnHqHand || isOpponentCorpHq;
               const opponentCorpHqCount = isOpponentCorpHq
                 ? Math.max(0, Math.floor(view.opponent.handCount))
                 : 0;
@@ -434,69 +437,30 @@ export function ActiveServerGrid({
                               : "pairedServerLanes"
                           }
                         >
-                          {isOwnCorpHq ? (
+                          {showOwnHqHand ? (
                             <>
                               <div
                                 className={`corpHqHandPanel ${zoneHighlighted(activeHighlight, view.side, "hq") ? "cueHighlightSoft" : ""}`}
                                 style={ownCorpHqHandStyle}
                               >
-                                <HandCardsRow
-                                  className="corpHqHandCards"
-                                  style={handCardsStyle}
-                                  count={view.own.gripOrHq.length}
-                                  maxRows={2}
-                                >
-                                  {view.own.gripOrHq.map((card) => {
-                                    const displayCard = enrichCard(card);
-                                    const discardOption =
-                                      discardOptionForCard(card);
-                                    return (
-                                      <CardView
-                                        key={card.instanceId}
-                                        card={displayCard}
-                                        displayMode={cardDisplayMode}
-                                        hiddenSide={view.side}
-                                        highlightPlayableHandCard={
-                                          playableHandHighlightEnabled
-                                        }
-                                        selected={
-                                          selectedActionContext?.kind ===
-                                            "card" &&
-                                          selectedActionContext.id ===
-                                            card.instanceId
-                                        }
-                                        actions={cardActionsFor(card)}
-                                        actionLabelForAction={cardActionLabel}
-                                        actionDisabled={actionDisabled}
-                                        scoreStateBadges={scoreCardStateBadges(
-                                          displayCard,
-                                          scoreAreaCardsBySide("corp"),
-                                        )}
-                                        {...fieldChoiceCardProps(card)}
-                                        {...(discardOption
-                                          ? {
-                                              discardShortcut: {
-                                                selected:
-                                                  selectedDiscardOptionIdSet.has(
-                                                    discardOption.id,
-                                                  ),
-                                                disabled: actionDisabled,
-                                                onToggle: () =>
-                                                  toggleDiscardOption(
-                                                    discardOption.id,
-                                                  ),
-                                              },
-                                            }
-                                          : {})}
-                                        onAction={onAction}
-                                        onFocus={onFocus}
-                                        onActionContextSelect={
-                                          onActionContextSelect
-                                        }
-                                      />
-                                    );
-                                  })}
-                                </HandCardsRow>
+                                <ActiveHandCards
+                                  view={view}
+                                  actionDisabled={actionDisabled}
+                                  playableHandHighlightEnabled={playableHandHighlightEnabled}
+                                  selectedActionContext={selectedActionContext}
+                                  selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
+                                  handCardsStyle={handCardsStyle}
+                                  cardDisplayMode={cardDisplayMode}
+                                  cardActionsFor={cardActionsFor}
+                                  enrichCard={enrichCard}
+                                  discardOptionForCard={discardOptionForCard}
+                                  toggleDiscardOption={toggleDiscardOption}
+                                  fieldChoiceCardProps={fieldChoiceCardProps}
+                                  onAction={onAction}
+                                  onFocus={onFocus}
+                                  onActionContextSelect={onActionContextSelect}
+                                  corpScoreAreaCards={scoreAreaCardsBySide("corp")}
+                                />
                               </div>
                               <ServerLanes
                                 lanes={lanes}

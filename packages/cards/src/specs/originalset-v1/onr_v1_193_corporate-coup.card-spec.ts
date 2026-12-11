@@ -24,7 +24,7 @@ export const cardSpec = {
       de: {
         title: "Konzernputsch",
         rulesText:
-          "Wenn du Konzernputsch wertest, lege 15 Credits aus der Bank auf diese Agenda.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen.",
+          "Wenn du diese Agenda wertest, lege 15 Credits aus der Bank auf diese Agenda.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

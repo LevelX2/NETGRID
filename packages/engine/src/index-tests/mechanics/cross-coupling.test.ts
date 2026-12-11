@@ -48,7 +48,7 @@ it("registers the approved bilingual nonunique Rare upgrade with its reserved ID
     rezCost: 3,
     trashCost: 3,
   });
-  expect(cardSpec.engine.characteristics.subtypes).toEqual([]);
+  expect(cardSpec.engine.characteristics.subtypes).toEqual(["control_system"]);
   expect((cardSpec as CardSpec).engine.unique).toBeUndefined();
   expect(cardSpec.printings[0]).toMatchObject({
     printingId: "maintenance_window_mw-c48",

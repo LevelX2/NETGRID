@@ -28,7 +28,7 @@ export type RemoteState = { kind: "remote"; signal: CorpRemoteProjectSignal };
 
 export type DefenseState = {
   kind: "defense";
-  signals: CorpDefenseSignal[];
+  signals: readonly CorpDefenseSignal[];
   centralAllocation?: CorpCentralDefenseAllocation;
   hqHoldCadence?: CorpCentralDefenseHqHoldCadence;
   hqHoldSelection?: NonNullable<

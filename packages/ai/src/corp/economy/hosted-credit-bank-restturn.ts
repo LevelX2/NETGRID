@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
@@ -114,7 +115,12 @@ export function corpHostedBankRestTurnDevelopment(params: {
         remoteProjects: params.remoteProjects,
         scoreProjects: params.scoreProjects,
         available: {
-          credits: q.currentCredits + alternativeCredits,
+          credits:
+            q.currentCredits +
+            settleCorpCreditGainDebt(
+              alternativeCredits,
+              params.input.playerView.own.corpCreditGainDebt ?? 0,
+            ).poolGain,
           clicks: q.currentClicks - 1,
         },
       });

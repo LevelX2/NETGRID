@@ -1,4 +1,15 @@
-import type { CardInstanceId, CorpServer, GameState } from "@netgrid/shared";
+import type {
+  CardDefinition,
+  CardInstanceId,
+  CorpServer,
+  GameState,
+} from "@netgrid/shared";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import {
+  corpRootAssetIdsInServer,
+  corpRootMainCardIdsInServer,
+  definitionFor,
+} from "../state/card-server-lookup";
 
 /** Canonical root placement; an install-time rez is paid after attachment, before activation. */
 export function placeCorpRoot(
@@ -20,4 +31,111 @@ export function placeCorpRoot(
     rezzed,
     zone: { side: "corp", zone: "serverRoot", serverId: server.id },
   };
+}
+
+export function canInstallCorpRootCardInServer(
+  state: GameState,
+  definition: CardDefinition,
+  server: CorpServer,
+  nodeToReplace?: CardInstanceId,
+): boolean {
+  const installCapabilities =
+    cardImplementationForDefinitionId(definition.id)?.installCapabilities ?? [];
+  if (
+    installCapabilities.some(
+      (capability) => capability.kind === "install_only_in_hq",
+    ) &&
+    server.id !== "hq"
+  )
+    return false;
+  if (
+    installCapabilities.some(
+      (capability) => capability.kind === "install_only_in_hq_or_rd",
+    ) &&
+    server.id !== "hq" &&
+    server.id !== "rd"
+  )
+    return false;
+  if (
+    installCapabilities.some(
+      (capability) =>
+        capability.kind === "install_only_inside_subsidiary_data_fort",
+    ) &&
+    server.kind !== "remote"
+  )
+    return false;
+  if (definition.type === "upgrade")
+    return nodeToReplace === undefined && server.kind !== "archives";
+  if (server.kind !== "remote") return false;
+  if (definition.type !== "agenda" && definition.type !== "asset") return false;
+  return canPlaceAgendaOrAsset(state, server, definition.type, nodeToReplace);
+}
+
+function canPlaceAgendaOrAsset(
+  state: GameState,
+  server: CorpServer,
+  type: "agenda" | "asset",
+  nodeToReplace?: CardInstanceId,
+): boolean {
+  const capacity = corpRootAgendaOrNodeCapacityInServer(state, server);
+  const mainIds = corpRootMainCardIdsInServer(state, server);
+  if (mainIds.length < capacity) return nodeToReplace === undefined;
+  if (nodeToReplace !== undefined)
+    return (
+      type === "asset" &&
+      corpRootAssetIdsInServer(state, server).includes(nodeToReplace)
+    );
+  if (type === "agenda") {
+    const hasAgenda = server.root.some(
+      (id) => definitionFor(state, id).type === "agenda",
+    );
+    return !hasAgenda && corpRootAssetIdsInServer(state, server).length > 0;
+  }
+  return false;
+}
+
+export function corpRootAgendaOrNodeCapacityInServer(
+  state: GameState,
+  server: CorpServer,
+): number {
+  return (
+    1 +
+    server.root.reduce((sum, cardId) => {
+      const instance = state.cardInstances[cardId];
+      if (
+        instance?.zone.side !== "corp" ||
+        instance.zone.zone !== "serverRoot" ||
+        instance.zone.serverId !== server.id
+      )
+        return sum;
+      return (
+        sum +
+        (
+          cardImplementationForDefinitionId(definitionFor(state, cardId).id)
+            ?.fortCapacityModifiers ?? []
+        )
+          .filter(
+            (modifier) =>
+              modifier.kind === "additional_agenda_or_node_slot_inside_fort" &&
+              modifier.activeWhile === "installed",
+          )
+          .reduce((innerSum, modifier) => innerSum + modifier.amount, 0)
+      );
+    }, 0)
+  );
+}
+
+export function corpRemoteCanReceiveAgenda(
+  state: GameState,
+  server: CorpServer,
+  hqAgendas: readonly CardDefinition[],
+): boolean {
+  if (server.kind !== "remote") return false;
+  if (hqAgendas.length === 0) {
+    // A prepared fort can wait for a future agenda in an eligible root.
+    return canPlaceAgendaOrAsset(state, server, "agenda");
+  }
+  return hqAgendas.some((agenda) =>
+    canInstallCorpRootCardInServer(state, agenda, server),
+  );
 }

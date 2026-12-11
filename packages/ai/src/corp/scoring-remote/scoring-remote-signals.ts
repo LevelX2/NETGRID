@@ -58,17 +58,22 @@ export function buildCorpScoringRemoteProjectSignals(
     params.input,
     params.previous,
   );
+  const previousServerId =
+    previousSignal?.target.status === "bound"
+      ? previousSignal.target.serverId
+      : undefined;
+  const previousAvailability =
+    reboundServerId === undefined && previousServerId !== undefined
+      ? targetServerAvailability(
+          params.input,
+          previousServerId,
+          claims,
+          supportEligibleScoreProjects,
+        )
+      : "unavailable";
   const retainedServerId =
     reboundServerId ??
-    (previousSignal?.target.status === "bound" &&
-    targetServerStillAvailable(
-      params.input,
-      previousSignal.serverId,
-      claims,
-      supportEligibleScoreProjects,
-    )
-      ? previousSignal.serverId
-      : undefined);
+    (previousAvailability === "unavailable" ? undefined : previousServerId);
   const scoreLeaseServerId = supportEligibleScoreProjects
     .map((project) => project.serverId)
     .filter(
@@ -97,13 +102,22 @@ export function buildCorpScoringRemoteProjectSignals(
   const targetBindingRevision =
     (previousSignal?.target.targetBindingRevision ?? 0) +
     (bindingChanged ? 1 : 0);
-  const maturity =
-    params.assessMaturityForServer(targetServerId, doctrine.protectionTarget) ??
-    ({
+  const placementUnknown = previousAvailability === "unknown";
+  const maturity: CorpRemoteMaturityAssessment =
+    (placementUnknown
+      ? undefined
+      : params.assessMaturityForServer(
+          targetServerId,
+          doctrine.protectionTarget,
+        )) ?? {
       knowledge: "unknown",
       observedAtStateVersion: params.input.playerView.stateVersion,
-      unknownReasons: ["target_path_quote_missing"],
-    } as const);
+      unknownReasons: [
+        placementUnknown
+          ? "agenda_root_placement_quote_missing_or_invalid"
+          : "target_path_quote_missing",
+      ],
+    };
   const leasedConsumer = scoreConsumers.find(
     ({ project, support }) =>
       support.kind !== "replan_required" &&
@@ -127,24 +141,28 @@ export function buildCorpScoringRemoteProjectSignals(
       ? "assessment_unknown"
       : maturity.fundedTargetReached
         ? "payload_ready"
-        : maturity.stagedTargetReached
-          ? "fund_rez_path"
-          : "harden_to_protection_target";
+        : maturity.rezSearchIncomplete
+          ? "assessment_unknown"
+          : maturity.stagedTargetReached
+            ? "fund_rez_path"
+            : "harden_to_protection_target";
   const cadence = remoteCadence(
     params.input,
     params.previous,
     previousSignal,
     doctrine.investmentBudget.backgroundActionsPerTurn,
   );
-  const need = remoteNeed({
-    phase,
-    serverId: targetServerId,
-    targetBindingRevision,
-    observedAtStateVersion: params.input.playerView.stateVersion,
-    maturity,
-    ...(leasedConsumer ? { consumerSupport: leasedConsumer.support } : {}),
-  });
-  const feasible = need !== undefined && cadence.open;
+  const need = cadence.open
+    ? remoteNeed({
+        phase,
+        serverId: targetServerId,
+        targetBindingRevision,
+        observedAtStateVersion: params.input.playerView.stateVersion,
+        maturity,
+        ...(leasedConsumer ? { consumerSupport: leasedConsumer.support } : {}),
+      })
+    : undefined;
+  const feasible = need !== undefined;
   return [
     {
       projectId: STRATEGIC_SCORE_REMOTE_PROJECT_ID,
@@ -171,7 +189,7 @@ export function buildCorpScoringRemoteProjectSignals(
         phase === "harden_to_protection_target"
           ? `remote_protection_below_target:${targetServerId}`
           : phase === "fund_rez_path"
-            ? `remote_staged_path_requires_funding:${targetServerId}:${need?.minimum ?? 0}`
+             ? `remote_staged_path_requires_funding:${targetServerId}`
             : phase === "payload_ready"
               ? `remote_payload_ready:${targetServerId}`
               : phase === "leased_to_score_project"
@@ -320,8 +338,8 @@ function remoteNeed(
     params.phase === "fund_rez_path" &&
     params.maturity.knowledge === "known"
   ) {
-    const minimum = params.maturity.minimumRezFundingGap ?? 0;
-    if (minimum <= 0) return undefined;
+    const minimum = params.maturity.minimumRezFundingGap;
+    if (minimum === undefined || minimum <= 0) return undefined;
     return {
       needId: `${prefix}:funding`,
       parentProjectId: STRATEGIC_SCORE_REMOTE_PROJECT_ID,
@@ -361,29 +379,33 @@ function preferredReusableRemote(
     )[0]?.id;
 }
 
-function targetServerStillAvailable(
+function targetServerAvailability(
   input: AiDecisionInput,
   serverId: string,
   claims: readonly CorpRemoteOccupancyClaim[],
   scoreProjects: readonly Readonly<{ serverId?: string }>[],
-): boolean {
+): "available" | "unavailable" | "unknown" {
   const server = input.playerView.servers.find(
     (entry) => entry.id === serverId,
   );
-  if (!server) return false;
+  if (!server || !isRemoteServerId(server.id)) return "unavailable";
   if (scoreProjects.some((project) => project.serverId === serverId))
-    return true;
-  const visibleAgendaIds = visibleAgendaInstanceIds(input);
-  if (visibleAgendaIds.length === 0) {
-    return (
-      server.root.length === 0 &&
-      !claims.some((claim) => claim.serverId === serverId)
-    );
+    return "available";
+  if (claims.some((claim) => claim.serverId === serverId))
+    return "unavailable";
+
+  const placement = server.corpAgendaRootPlacement;
+  if (
+    placement?.serverId === serverId &&
+    placement.stateVersion === input.playerView.stateVersion &&
+    typeof placement.canReceiveAgenda === "boolean"
+  ) {
+    return placement.canReceiveAgenda ? "available" : "unavailable";
   }
-  if (!remoteHasEngineCertifiedVisibleAgendaTarget(input, serverId)) {
-    return false;
-  }
-  return !claims.some((claim) => claim.serverId === serverId);
+
+  return remoteHasEngineCertifiedVisibleAgendaTarget(input, serverId)
+    ? "available"
+    : "unknown";
 }
 
 function remoteHasEngineCertifiedVisibleAgendaTarget(

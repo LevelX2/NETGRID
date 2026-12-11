@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { fetchJoinCardPool } from "./join-card-pool";
 
 const pools = [
+  "proteus",
+  "classic_maintenance-window",
   "originalset",
   "originalset_classic",
   "originalset_proteus",

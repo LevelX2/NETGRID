@@ -810,6 +810,20 @@ export type CardFortRunWindowImplementation =
       amount: number;
       visibility: Extract<EventVisibilityClass, "public">;
     }
+  | ({
+      kind: "transfer_strength_counter_after_pass";
+      timing: "after_runner_passes_this_ice";
+      counterType: Extract<CounterType, "puzzle" | "acid" | "leech">;
+      removeAmount: number;
+      transferAmount: number;
+      counterEffect: {
+        kind: "ice_and_icebreaker_strength";
+        amountPerCounter: number;
+      };
+      alternatives: { credits: number; forgoNextAction: true };
+      onEmpty: "trash_unpreventably";
+      visibility: Extract<EventVisibilityClass, "public">;
+    } & AddressableCapabilityContract)
   | {
       kind: "corp_return_passed_ice_to_hq";
       timing: "after_runner_passes_this_ice";

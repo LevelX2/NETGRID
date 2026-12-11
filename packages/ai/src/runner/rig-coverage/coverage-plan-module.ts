@@ -1,3 +1,4 @@
+import { runnerFundingRouteCandidateIsMaterializable } from "../../plans/runner-funding-candidates";
 import { currentMaintenanceFundingPreparations } from "../../actions/runner-normal-maintenance-preparation-facts";
 import {
   runnerInstallSourceInstanceId,
@@ -645,6 +646,10 @@ function coverageAcquisitionCandidates(
   gap: RunnerCoverageGapSignal,
   phase: CoverageState["phase"],
 ): PlanMaterialization["candidates"] {
+  const phaseActionIds = new Set(
+    runnerCoverageAcquisitionActionIds(gap, phase),
+  );
+  if (phaseActionIds.size === 0) return [];
   const affordableAlternatives = new Set(
     runnerAffordableCoverageSearchActionIds(
       context.input,
@@ -658,9 +663,6 @@ function coverageAcquisitionCandidates(
   const drawForAnswerIds = new Set(gap.drawForAnswerActionIds);
   // The phase admits an exact acquisition contract. A draw or setup action
   // cannot execute as a search: its continuation has no bound search target.
-  const phaseActionIds = new Set(
-    runnerCoverageAcquisitionActionIds(gap, phase),
-  );
   return context.actionCandidates
     .filter((candidate) => {
       if (gap.answerInHand && !affordableAlternatives.has(candidate.actionId))
@@ -712,7 +714,6 @@ function coverageFundingCandidates(
   const actionIds = new Set(gap.fundingActionIds);
   return context.actionCandidates
     .filter((candidate) => {
-      const projection = candidate.economyProjection;
       return (
         !context.actionDispositions?.some(
           (disposition) =>
@@ -720,12 +721,7 @@ function coverageFundingCandidates(
             disposition.disposition === "explicitly_nonproductive",
         ) &&
         actionIds.has(candidate.actionId) &&
-        projection?.kind === "immediate_liquid" &&
-        projection.timing === "immediate" &&
-        projection.creditRestriction === "general" &&
-        typeof projection.netLiquidCreditGain === "number" &&
-        Number.isFinite(projection.netLiquidCreditGain) &&
-        projection.netLiquidCreditGain > 0
+        runnerFundingRouteCandidateIsMaterializable(candidate)
       );
     })
     .map((candidate) => ({

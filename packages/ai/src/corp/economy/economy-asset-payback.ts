@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 
 import { corpRemoteContestabilityAssessment } from "../defense/corp-remote-contestability";
@@ -147,7 +148,7 @@ export function assessCorpEconomyAssetPayback(params: {
       (lastTurn, payouts, turn) => (payouts > 0 ? turn : lastTurn),
       -1,
     ) ?? -1;
-  const unadjustedProjectedCredits =
+  const unadjustedGrossCredits =
     params.currentStartPayoutCredits !== undefined
       ? params.currentStartPayoutCredits +
         Math.max(0, params.baselineHorizonTurns - 1) *
@@ -158,7 +159,7 @@ export function assessCorpEconomyAssetPayback(params: {
             unadjustedPayoutExecutions * params.payoutCreditsPerExecution,
           )
         : unadjustedPayoutExecutions * params.payoutCreditsPerExecution;
-  const projectedCredits =
+  const projectedGrossCredits =
     params.currentStartPayoutCredits !== undefined &&
     params.cadence === "automatic_start_of_turn"
       ? params.currentStartPayoutCredits +
@@ -170,6 +171,16 @@ export function assessCorpEconomyAssetPayback(params: {
             projectedPayoutExecutions * params.payoutCreditsPerExecution,
           )
         : projectedPayoutExecutions * params.payoutCreditsPerExecution;
+  const debt = params.input.playerView.own.corpCreditGainDebt ?? 0;
+  const projectedSettlement = settleCorpCreditGainDebt(
+    projectedGrossCredits,
+    debt,
+  );
+  const projectedCredits = projectedSettlement.poolGain;
+  const unadjustedProjectedCredits = settleCorpCreditGainDebt(
+    unadjustedGrossCredits,
+    debt,
+  ).poolGain;
   const projectedOpportunityCostCredits =
     params.setupActionCost +
     projectedPayoutExecutions * params.payoutActionCost;
@@ -215,6 +226,11 @@ export function assessCorpEconomyAssetPayback(params: {
         : []),
       `corp_economy_asset_unadjusted_credits:${unadjustedProjectedCredits}`,
       `corp_economy_asset_projected_credits:${projectedCredits}`,
+      ...(projectedSettlement.intercepted > 0
+        ? [
+            `corp_economy_asset_projected_debt_paid:${projectedSettlement.intercepted}`,
+          ]
+        : []),
       `corp_economy_asset_opportunity_cost:${projectedOpportunityCostCredits}`,
       ...(contestability?.evidence ?? []),
     ],

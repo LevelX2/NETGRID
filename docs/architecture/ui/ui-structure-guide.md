@@ -17,7 +17,15 @@
 - UI-Komponenten dürfen keine Legalität erzeugen oder Actions fachlich umdeuten.
 - Die Kartenanzeige am Spieltisch und im Replay verwendet den kompakten
   Präsentationsindex. Die Katalogansicht und der Deckeditor laden ihre
-  jeweiligen Listen beim Öffnen.
+  jeweiligen Listen beim Öffnen. Die Katalogliste erhält kompakte Zeilen
+  einschließlich lokalisierter Titel. Die Volltextsuche ergänzt deren IDs
+  aus dem kanonischen Suchindex und berücksichtigt weiterhin lokalisierten
+  Regeltext aus dem Präsentationsindex. Die erste Liste kann bereits
+  angezeigt werden, während dieser Index noch lädt. Beide Ansichten laufen
+  über dieselbe Route, damit die erste Listenanfrage im lokalen
+  Entwicklungsmodus keine zweite Routenkompilierung auslöst. Das
+  diagnostische KI-Deckprofil lädt beim Aufklappen. Wird es vor der
+  Antwort geschlossen oder verlassen, endet die laufende Anfrage.
 - Hidden-Info bleibt an PlayerView-, PublicEvent-, Reconnect-, Debug- und Tooltip-Grenzen side-safe.
 - Normale Player-UI darf keinen FullState bekommen.
 - `page.tsx` soll nicht wieder neue Sammelbereiche für Card-, Action-, Recent-, Storage- oder Overlay-Helfer aufnehmen.
@@ -73,6 +81,21 @@ erscheint. Vorhandene Verschleißmarker bleiben sichtbar. Am Begegnungsende
 entfällt der temporäre Wert; anschließend erscheinen die vergebenen Marker
 und der aktuelle Nettoabzug. Die gleiche Regression prüft Lastregler,
 Spundwand und ihre Kombination einschließlich des Stärkeschubendes.
+
+## Eigene Hand am unteren Fensterrand
+
+Die optionale Desktop-Hand zeigt die eigenen HQ- beziehungsweise Grip-Karten
+im aktiven Spiel am unteren Fensterrand. Im Spielfeld bleiben die gegnerische
+Handanzeige und das HQ mit Kartenzahl, Root und ICE an ihren gewohnten Stellen.
+Die eigene Hand verwendet in beiden Ansichten dieselben Menüs und Auswahlen.
+Die am Brettende reservierte Höhe folgt der tatsächlichen Höhe der festen
+Hand, damit die untersten Karten vollständig darüber gescrollt und angeklickt
+werden können. Die Desktop-Hand zeigt einen flachen Fächer mit bis zu
+sechs Grad Neigung. Die Karten behalten ihre Stapelreihenfolge, sodass jede
+sichtbare Kartenkante mit der Maus erreichbar bleibt. Die Aktions- und
+Auswahlknöpfe sitzen im sichtbaren Streifen. Bei vielen Karten bleibt der
+horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen sich
+horizontal scrollen.
 
 ## Spielbare Handkarten
 
@@ -843,6 +866,31 @@ die Panels nicht verbreitern oder über deren Rand schieben.
 In den Optionen können Titel und Schalter umbrechen. Die Auswahl der
 Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
 
+## Spielstart
+
+Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.
+Bei Wiederholungen und Serien steht die Spielanzahl am Matchformat. Der Hinweis
+darunter erklärt, ob die Seiten und Decks gleich bleiben oder die Seiten
+wechseln. Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
+Die eingeklappte Kartenpool-Auswahl zeigt nur die Anzahl gewählter Sets von
+allen verfügbaren Sets. Die geöffnete Auswahl nennt die einzelnen Sets und
+erklärt, dass mindestens ein Set ausgewählt bleibt. Auch das Originalset
+lässt sich abwählen, sobald ein anderes Set ausgewählt ist.
+
+Angemeldete Accounts erscheinen beim Erstellen und Beitreten in einer kompakten
+Zeile mit Anzeigenamen und Account-Kennzeichnung. Gäste geben ihren Namen
+im Eingabefeld ein.
+
+Beim Erstellen eines Spiels bekommt jeder primäre Deckslot eine eigene Zeile
+über die gesamte Formularbreite. Decknamen dürfen umbrechen. Deckmenüs liegen
+über dem Formular und passen ihre Höhe an den sichtbaren Bereich an. Die
+Runner-Auswahl öffnet bevorzugt oberhalb der Deckzeilen, die Korp-Auswahl
+unterhalb. Der Filter bleibt sichtbar, während die Deckliste separat scrollt.
+Vorschau und
+Deckanleitung stehen als beschriftete Symbolschaltflächen am Deck. Auf
+schmalen Ansichten rückt die Deckauswahl unter ihre Beschriftung. Die Hinweise
+unter den Decks nennen zusätzliche Angaben zur KI-Deckwahl oder zum Testaufbau.
+
 ## Deckeditorlayout
 
 Der Deckeditor nutzt auf der Startseite und während einer laufenden Partie
@@ -873,6 +921,34 @@ Unterhalb von 640 Pixel Fensterhöhe darf die Desktopseite insgesamt scrollen.
 Auf schmaleren Displays bleiben Liste und Details untereinander und die
 gesamte Seite scrollbar.
 
+Die Detailfläche ordnet ab 720 Pixel eigener Inhaltsbreite die Kartenvorschau
+links und Überschrift, Regeltext sowie Kennzahlen rechts an. Auf schmaleren
+Flächen stehen Überschrift, Karte und Informationen untereinander. Die
+Vorschau reserviert ihre vollständige Höhe; die scrollbare Detailfläche
+komprimiert ihre Inhaltszeilen nicht. Mengenfelder und lange Namen dürfen
+umbrechen. Die Firefox-Geometrieprüfung führt `tests/e2e/catalog-layout.spec.ts`.
+
+Die Katalogvorschau verwendet dieselbe `CardView` wie das Spiel. Ihr Tooltip
+übernimmt die gemeinsamen Einstellungen für Sprache, Bild/Text/Kompakt,
+Größe und Verzögerung sowie Fokusbedienung und Anheften per Doppelklick.
+Die gemeinsame Kartenansicht misst den geöffneten Tooltip nach Bild-, Größen-
+und Fensteränderungen neu und hält ihn innerhalb des sichtbaren Fensters.
+Überhohe Inhalte scrollen innerhalb des Tooltips.
+
+„Decks mit dieser Karte“ öffnet einen modalen Dialog mit Deckname,
+Bibliothek und tatsächlicher Kartenanzahl. Er liest die bereits geladenen
+Standarddecks und eigenen Decks des aktuellen Kontos beziehungsweise die
+lokale Gastbibliothek. Lade- und Fehlerzustände bleiben vom vollständigen
+Ergebnis und von einer leeren Trefferliste unterscheidbar. Escape und
+Schließen führen den Fokus zum auslösenden Knopf zurück. Dies gilt auch
+für den Katalog während einer Partie. Daten- und Sprachprüfungen stehen in
+`features/catalog/catalog-card-decks.test.tsx`; die reale Dialogbedienung
+prüft `tests/e2e/catalog-keyboard.spec.ts` im Firefox.
+
+Die Detailüberschrift zeigt den Kartennamen in der gewählten Kartensprache.
+Bei deutscher oder französischer Kartensprache folgt ein abweichender
+englischer Name in Klammern.
+
 Hat ein Eintrag der Trefferliste den Tastaturfokus, wechseln Pfeil hoch und
 Pfeil runter zur vorherigen beziehungsweise nächsten sichtbaren Karte.
 Pos1 und Ende wählen den ersten beziehungsweise letzten Treffer. Fokus und
@@ -887,6 +963,8 @@ Suchfeldbedienung im Firefox.
 - Startseite und Replay laden den Präsentationsindex über
   `/api/cards/catalog/presentation`. Er enthält Karten-ID, Titel, Typ und Set.
   Die Startseite verwendet das Set auch zur Auswahl verfügbarer Decks.
+  Deckfehlermeldungen zeigen bei bekannten Karten den Titel in der gewählten
+  Kartensprache und das Set aus demselben Präsentationsindex.
 - Der Deckeditor lädt `/api/cards/catalog/decks` gesammelt. Die Antwort enthält
   die Daten für Formatfilter, Listen und Tooltips, Regeltextsuche und
   numerische Sortierung. Die Ansicht verwendet denselben Datensatz für diese

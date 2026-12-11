@@ -22,17 +22,17 @@ import {
   type RunnerCoverageGapSignal,
 } from "../../plans/runner-coverage-contracts";
 import { visibleCardCoversRequiredCoverage } from "./runner-search-coverage-need";
-import {
-  assessKnownRezzedIcePath,
-  runnerKnownPathAssessmentIsCostNoAccess,
-} from "../../visible-run-analysis";
+import { runnerKnownPathAssessmentIsCostNoAccess } from "../../visible-run-analysis";
 import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
 import {
   mergedPublicHistory,
   serverIdFromEvent,
 } from "../../public-event-history";
-import { visibleIcePathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
-import { runnerVisibleBreakerUpgradeInstallRoute } from "./coverage-breaker-upgrades";
+import { assessVisibleRunnerServerPath } from "../../run-analysis/visible-run-server-path";
+import {
+  runnerVisibleBreakerUpgradeInstallRoute,
+  runnerVisibleBreakerUpgradeMemoryBlockedInstallRoute,
+} from "./coverage-breaker-upgrades";
 import {
   runnerBreakerCapabilityCoversRole,
   runnerVisibleDeckBreaker,
@@ -144,14 +144,9 @@ export function runnerCostEffectiveCoverageRecoveryForRole(
     evaluation.pathCost,
     input.playerView.own.credits,
   );
-  const currentPath = assessKnownRezzedIcePath(
-    server.ice,
-    input.playerView.own.rig ?? [],
-    comparisonBudget,
-    server.root,
-    input.playerView.opponent.credits,
-    visibleIcePathTraceContext(input),
-  );
+  const currentPath = assessVisibleRunnerServerPath(input, server, {
+    liquidCredits: comparisonBudget,
+  });
   const currentOperatingCost = currentPath.visibleBreakCost;
   if (
     currentOperatingCost === undefined ||
@@ -206,6 +201,22 @@ export function runnerCostEffectiveCoverageRecoveryForRole(
         ),
     )
     .flatMap((card) => {
+      const knownCandidates = candidates.filter(
+        (c) => c.costProfile.costKnownStatus === "known",
+      );
+      // Both are real current offers. Prefer the non-destructive variant when
+      // available; otherwise retain the existing legal memory-replacement route.
+      const currentOffers = [
+        runnerVisibleBreakerUpgradeInstallRoute(input, knownCandidates, card),
+        runnerVisibleBreakerUpgradeMemoryBlockedInstallRoute(
+          input,
+          knownCandidates,
+          card,
+        ),
+      ].filter(
+        (route): route is NonNullable<typeof route> => route !== undefined,
+      );
+      const currentInstall = currentOffers[0];
       const preparation = reserveDefersFundedCentralRun
         ? runnerReserveDeferredBreakerInstall(
             input,
@@ -216,21 +227,28 @@ export function runnerCostEffectiveCoverageRecoveryForRole(
           )
         : undefined;
       if (reserveDefersFundedCentralRun && !preparation) return [];
-      const installCost = preparation?.creditCost ?? card.installCost;
+      // VisibleCard carries the printed base price. An offered installation
+      // must use its exact current LegalAction price, including modifiers.
+      // A currently unaffordable hand answer remains only the existing future
+      // funding estimate; it does not certify an executable installation.
+      const installCost = preparation
+        ? preparation.creditCost
+        : currentInstall
+          ? currentInstall.creditCost
+          : card.installCost !== undefined &&
+              card.installCost > input.playerView.own.credits
+            ? card.installCost
+            : undefined;
       if (installCost === undefined) return [];
       const projection = projectRunnerRigForKnownPath(input, [
         ...(input.playerView.own.rig ?? []),
         card,
       ]);
       if (projection.status === "unknown") return [];
-      const path = assessKnownRezzedIcePath(
-        projection.input.playerView.servers.find((s) => s.id === server.id)!
-          .ice,
-        projection.input.playerView.own.rig!,
-        comparisonBudget,
-        server.root,
-        input.playerView.opponent.credits,
-        visibleIcePathTraceContext(input),
+      const path = assessVisibleRunnerServerPath(
+        projection.input,
+        projection.input.playerView.servers.find((s) => s.id === server.id)!,
+        { liquidCredits: comparisonBudget },
       );
       const breakCost = path.visibleBreakCost;
       if (
@@ -254,10 +272,14 @@ export function runnerCostEffectiveCoverageRecoveryForRole(
         (savingsAfterSetup === undefined || savingsAfterSetup > 0)
         ? [
             {
-              card: preparation ? { ...card, installCost } : card,
+              card: { ...card, installCost },
               totalRecoveryCost,
               breakCost,
-              installActionId: preparation?.actionId,
+              installActionId:
+                preparation?.actionId ?? currentInstall?.actionId,
+              costSource: currentInstall
+                ? "current_legal_action"
+                : "unfunded_visible_base_estimate",
               handRecoveryClicks: preparation?.handRecoveryClicks,
               savingsAfterSetup,
             },
@@ -335,6 +357,7 @@ export function runnerCostEffectiveCoverageRecoveryForRole(
         ? [
             `coverage_efficiency_visible_answer:${visibleAnswer.card.instanceId}`,
             `coverage_efficiency_visible_answer_install_cost:${visibleAnswer.card.installCost}`,
+            `coverage_efficiency_visible_answer_install_cost_source:${visibleAnswer.costSource}`,
             `coverage_efficiency_visible_answer_break_cost:${visibleAnswer.breakCost}`,
             `coverage_efficiency_visible_answer_total_cost:${visibleAnswer.totalRecoveryCost}`,
             ...(visibleAnswer.savingsAfterSetup === undefined
@@ -478,14 +501,10 @@ export function runnerCostEffectiveDeckCoverageAlternative(
         projectedBreaker,
       ]);
       if (projection.status === "unknown") return [];
-      const path = assessKnownRezzedIcePath(
-        projection.input.playerView.servers.find((s) => s.id === server.id)!
-          .ice,
-        projection.input.playerView.own.rig!,
-        comparisonBudget,
-        server.root,
-        input.playerView.opponent.credits,
-        visibleIcePathTraceContext(input),
+      const path = assessVisibleRunnerServerPath(
+        projection.input,
+        projection.input.playerView.servers.find((s) => s.id === server.id)!,
+        { liquidCredits: comparisonBudget },
       );
       const breakCost = path.visibleBreakCost;
       const eligible =
@@ -597,14 +616,10 @@ export function runnerCoverageInstallActionValues(
     if (projection.status === "unknown") continue;
     values[candidate.actionId] = Math.max(
       ...eligibleServers.map((server) => {
-        const path = assessKnownRezzedIcePath(
-          projection.input.playerView.servers.find((s) => s.id === server.id)!
-            .ice,
-          projection.input.playerView.own.rig!,
-          input.playerView.own.credits - cost,
-          server.root,
-          input.playerView.opponent.credits,
-          visibleIcePathTraceContext(input),
+        const path = assessVisibleRunnerServerPath(
+          projection.input,
+          projection.input.playerView.servers.find((s) => s.id === server.id)!,
+          { liquidCredits: input.playerView.own.credits - cost },
         );
         if (path.canReachAccess) {
           return 300 - cost - (path.visibleBreakCost ?? 0);

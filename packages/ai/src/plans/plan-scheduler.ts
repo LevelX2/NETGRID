@@ -12,6 +12,7 @@ import {
 import {
   assertEarlyEndTurnRoute,
   isStandardEndTurnCandidate,
+  unresolvedVoluntaryActionIds,
   type PlanActionDisposition,
   type PlanEarlyEndTurnJustification,
 } from "./plan-early-end-turn";
@@ -1007,19 +1008,4 @@ function schedulerFailure(
     ...(instanceId ? { planInstanceId: instanceId } : {}),
     candidateCount,
   });
-}
-
-function unresolvedVoluntaryActionIds(context: PlanSchedulerContext): string[] {
-  const explicitlyNonproductive = new Set(
-    (context.actionDispositions ?? [])
-      .filter((entry) => entry.disposition === "explicitly_nonproductive")
-      .map((entry) => entry.actionId),
-  );
-  return context.actionCandidates
-    .filter(
-      (candidate) =>
-        !isStandardEndTurnCandidate(candidate) &&
-        !explicitlyNonproductive.has(candidate.actionId),
-    )
-    .map((candidate) => candidate.actionId);
 }

@@ -11,6 +11,8 @@ import {
   quoteCorpRootRezCost,
 } from "../payment/corp-rez-cost";
 import { quoteAccessTrashCost } from "../../ability-engine/trash-cost-modifiers";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { spendCorpInstallRezCredits } from "../payment/corp-install-rez-payment";
 import { definitionFor } from "../state/card-server-lookup";
 
 const moveKind = "move_rezzed_ice_from_other_fort_to_outermost_at_run_start";
@@ -386,5 +388,87 @@ export function visibleRootRezPreparationQuote(
       window,
       projectSourceRez,
     ),
+  };
+}
+
+/** Quotes the price after the real offered root installation, before income. */
+export function visibleEconomyRootInstallationPrice(
+  state: GameState,
+  action: LegalAction,
+  install: () => GameState,
+) {
+  const targetServerId = action.payload?.serverId;
+  if (
+    action.side !== "corp" ||
+    action.type !== "install_card" ||
+    action.payload?.placement !== "root" ||
+    typeof targetServerId !== "string"
+  )
+    return;
+  const card = state.cardInstances[action.source];
+  if (!card || card.zone.zone !== "hq") return;
+  const spec = engineCardByDefinitionId(card.definitionId);
+  if (spec?.cardType !== "asset") return;
+  const incomeEffects = [
+    ...(spec.engine.lifecycle?.start_of_corp_turn ?? []).flatMap(
+      (a) => a.effects,
+    ),
+    ...(spec.engine.abilities ?? []).flatMap((a) => a.effects),
+  ];
+  if (
+    !incomeEffects.some(
+      (e) => e.kind === "gain_credits" || e.kind === "take_hosted_credits",
+    )
+  )
+    return;
+  const binding = {
+    schemaVersion: "corp-economy-root-installation-price-v1",
+    stateVersion: state.stateVersion,
+    actionId: action.actionId,
+    sourceCardId: action.source,
+    sourceDefinitionId: card.definitionId,
+    targetServerId,
+  };
+  if (action.costs.some((c) => !closed(c, ["credits", "clicks"])))
+    return {
+      ...binding,
+      complete: false,
+      reason: "unsupported_installation_cost",
+    };
+  // Payment is applied only on the independent clone below.
+  const projected = install();
+  const root = projected.cardInstances[action.source];
+  if (
+    projected.pendingChoice ||
+    root?.zone.zone !== "serverRoot" ||
+    (targetServerId !== "new_remote" && root.zone.serverId !== targetServerId)
+  )
+    return {
+      ...binding,
+      complete: false,
+      reason: "installation_response_or_target_changed",
+    };
+  const rez = root.rezzed
+    ? undefined
+    : quoteCorpRootRezCost(projected, root.instanceId);
+  if (
+    rez &&
+    (rez.costs.some((c) => !closed(c, ["credits"])) ||
+      Number(rez.publicPayload.agendaPointCost ?? 0) > 0)
+  )
+    return { ...binding, complete: false, reason: "unsupported_rez_cost" };
+  const rezCredits = rez?.finalCredits ?? 0;
+  const payable = rez?.canPay ?? true;
+  if (payable && rezCredits > 0)
+    spendCorpInstallRezCredits(projected, rezCredits);
+  return {
+    ...binding,
+    complete: true,
+    payable,
+    rezCredits,
+    installCredits: action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+    ...(payable
+      ? { generalCreditsAfterSetup: corpGeneralCreditAvailability(projected) }
+      : {}),
   };
 }

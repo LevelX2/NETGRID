@@ -178,6 +178,44 @@ describe("public next-turn basic run preparation", () => {
 });
 
 describe("PlayerView projection", () => {
+  it("projects the actual restricted Corp payout in both entitled views from the same amount", () => {
+    let state = createGameAfterSetup({
+      seed: "restricted-corp-credit-view",
+      corpDeck: {
+        ...DEMO_DECKS.demo_corp_001,
+        cards: [...DEMO_DECKS.demo_corp_001.cards, { id: 117, quantity: 1 }],
+      },
+    });
+    state = apply(state, "corp", (action) => action.type === "mandatory_draw");
+    const source = putCorpRootInRemote(state, 117);
+    Object.assign(state.cardInstances[source]!, {
+      rezzed: true,
+      faceup: true,
+      advancementCounters: 1,
+    });
+    expect(
+      getPlayerView(state, "corp").own.installRezOnlyCredits,
+    ).toBeUndefined();
+    state = apply(
+      state,
+      "corp",
+      (action) =>
+        action.source === source &&
+        action.payload?.restrictedCreditGainComplete === true,
+    );
+    expect(state.corpTemporaryInstallRezCredits?.remaining).toBe(3);
+    const before = hashState(state);
+    const corp = getPlayerView(state, "corp"),
+      runner = getPlayerView(state, "runner");
+    expect(corp.own.installRezOnlyCredits).toBe(3);
+    expect(runner.opponent.installRezOnlyCredits).toBe(3);
+    expect(corp.own.credits).toBe(runner.opponent.credits);
+    expect(runner.own.installRezOnlyCredits).toBeUndefined();
+    expect(corp.opponent.installRezOnlyCredits).toBeUndefined();
+    expect(runner.opponent).not.toHaveProperty("gripOrHq");
+    expect(hashState(state)).toBe(before);
+  });
+
   it("quotes current required Corp draws from the state without modifying either side", () => {
     const state = createGameAfterSetup({
       seed: "corp-mandatory-base-draw-view",
@@ -1277,7 +1315,10 @@ describe("PlayerView projection", () => {
       const iceId = `authoritative-quote-${definition.id}` as CardInstanceId;
       state.cardInstances[iceId] = {
         ...sourceInstance,
+        instanceId: iceId,
         definitionId: definition.id,
+        owner: "corp",
+        controller: "corp",
         zone: { side: "corp", zone: "serverIce", serverId: "rd" },
         faceup: true,
         rezzed: true,

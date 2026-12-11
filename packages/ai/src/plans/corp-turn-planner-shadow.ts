@@ -29,6 +29,7 @@ import type { CorpEconomyNeedSignal } from "../corp/economy/economy-types";
 import { currentCorpCreditObligation } from "./corp-credit-obligation";
 import { corpAgendaSafekeepingCreditReserve } from "../corp/defense/agenda-safekeeping-reserve";
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
+import { scoreDevelopmentForHead } from "../corp/score/score-development-projection";
 import { scoreMilestoneBoundary } from "../corp/score/score-milestone-boundary";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
 import { candidatePreservesMandatoryCreditObligation } from "./turn-remainder-search";
@@ -341,6 +342,7 @@ export function prepareCorpTurnPlanner(params: {
       requiredCredits === undefined
         ? undefined
         : boundCurrentStepProjection(input, candidate, head.invocation),
+      input.playerView.own.corpCreditGainDebt,
     );
   });
   const urgentPriorityClass = highestUrgentPriorityClass(
@@ -1694,6 +1696,9 @@ function creditObligationAfterHead(
   candidate: ActionSemanticCandidate,
   scoreProjects: readonly CorpScoreProjectSignal[],
 ): number | undefined {
+  // The actual close settles the deadline itself. Preserve the reserve on the
+  // actions leading up to it, then use the exact payment from the Engine quote.
+  if (head.moduleId === "corp.complete_turn") return undefined;
   const due = currentCorpCreditObligation(input);
   // P1 Score roots certify a same-turn terminal win before the payment deadline.
   if (
@@ -1738,6 +1743,9 @@ function offersForHeads(params: {
       head.candidateId,
     ]);
   }
+  const scoreProjectsById = new Map(
+    params.scoreProjects.map((project) => [project.projectId, project]),
+  );
   const urgentHeadIds = params.urgentPriorityClass
     ? params.heads
         .filter((head) => head.priorityClass === params.urgentPriorityClass)
@@ -1771,6 +1779,15 @@ function offersForHeads(params: {
       candidate,
       params.scoreProjects,
     );
+    const scoreDevelopment = scoreDevelopmentForHead({
+      input: params.input,
+      head,
+      candidate,
+      project: head.rootPlanDedupeKey
+        ? scoreProjectsById.get(head.rootPlanDedupeKey)
+        : undefined,
+      mandatoryCredits,
+    });
     const dependencyVariants =
       params.urgentPriorityClass &&
       head.priorityClass !== params.urgentPriorityClass
@@ -1839,6 +1856,7 @@ function offersForHeads(params: {
           : {}),
         ...(boundary ? { boundaryAfter: boundary } : {}),
         ...(currentStepProjection ? { currentStepProjection } : {}),
+        ...(scoreDevelopment ? { scoreDevelopment } : {}),
       } satisfies TurnRemainderSearchOffer;
     });
   });
@@ -2021,6 +2039,17 @@ function boundaryForCandidate(
       input.playerView.own.clicks - (candidate.costProfile.clickCost ?? 0),
     ),
   };
+  if (head?.moduleId === "corp.complete_turn") {
+    return assessTurnObservationBoundary({
+      boundaryKind: "engine_continuation",
+      remainingActionCapacity,
+      residualTurnValueBasis: "remaining_capacity",
+      immediateOutcomeCodes: ["corp_main_action_window_closed"],
+      uncertainty: [
+        { code: "corp_turn_completion_requires_native_observation" },
+      ],
+    });
+  }
   if (candidate.semanticActionType === "corp_window.decline_rez") {
     return assessTurnObservationBoundary({
       boundaryKind: "engine_continuation",
@@ -2253,6 +2282,9 @@ function debugForShadow(params: {
         selectedLine?.projectedFrame.projectedFrameKey ?? params.entryFrameKey,
       cursor: { phaseIndex: 0, nodeIndex: 0 },
       phases,
+      ...(selectedLine?.scoreDevelopment
+        ? { scoreDevelopment: selectedLine.scoreDevelopment }
+        : {}),
     },
     ...(selectedLine && selectedHead
       ? {
@@ -2630,8 +2662,8 @@ function debugPhases(
       portfolio.instances.find(
         (instance) => instance.instanceId === group.rootPlanInstanceId,
       )?.moduleId ??
-      firstHead?.moduleId ??
-      "corp.complete_turn";
+      firstHead?.moduleId;
+    if (!rootModuleId) throw new Error("corp_turn_plan_phase_root_unbound");
     return {
       phaseId,
       rootPlanInstanceId: group.rootPlanInstanceId,
@@ -2786,6 +2818,8 @@ function planBoundCorpDefenseChoices(
       s.kind === "generic" &&
       ((s.phase === "resolve_program_trash" &&
         s.choiceResolution?.kind === "program_trash") ||
+        (s.phase === "resolve_breaker_counter" &&
+          s.choiceResolution?.kind === "breaker_counter") ||
         (s.phase === "resolve_subroutine_mode" &&
           s.choiceResolution?.kind === "subroutine_mode") ||
         (s.phase === "resolve_hardware_trash" &&

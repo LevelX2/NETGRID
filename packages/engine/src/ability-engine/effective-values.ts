@@ -13,6 +13,7 @@ import type {
   PurgeableRunnerVirusCounterType,
   Side,
 } from "@netgrid/shared";
+import { fortVirusCounterEffectCount } from "../mechanics/fort-virus-counter-effects";
 import {
   activeCardImplementationModifiersForCorpRoot,
   activeCardImplementationModifiersForRunnerInstalled,
@@ -32,6 +33,19 @@ import type { CardAgendaDifficultyModifierImplementation } from "./definition-ty
 function compileIcebreakerStrengthCounterModifiers() {
   const modifiersByCounterType = new Map<CounterType, number>();
   for (const implementation of CARD_IMPLEMENTATIONS) {
+    for (const window of implementation.fortRunWindows ?? []) {
+      if (window.kind !== "transfer_strength_counter_after_pass") continue;
+      const previous = modifiersByCounterType.get(window.counterType);
+      if (
+        previous !== undefined &&
+        previous !== window.counterEffect.amountPerCounter
+      )
+        throw Error("STRENGTH_COUNTER_SEMANTICS_CONFLICT");
+      modifiersByCounterType.set(
+        window.counterType,
+        window.counterEffect.amountPerCounter,
+      );
+    }
     for (const capability of [
       ...(implementation.abilities ?? []),
       ...(implementation.accessEffects ?? []),
@@ -76,16 +90,8 @@ export function serverDifficultyIncreaseFromRunCounters(
 ): number {
   const zone = state.cardInstances[agendaId]?.zone;
   if (zone?.side !== "corp" || zone.zone !== "serverRoot") return 0;
-  return Math.max(
-    0,
-    Math.floor(
-      Math.max(
-        0,
-        Math.floor(
-          state.serverAgendaCostCountersByServer?.[zone.serverId] ?? 0,
-        ),
-      ) / 2,
-    ),
+  return fortVirusCounterEffectCount(
+    state.serverAgendaCostCountersByServer?.[zone.serverId] ?? 0,
   );
 }
 

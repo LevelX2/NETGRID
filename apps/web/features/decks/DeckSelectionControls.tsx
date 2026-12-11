@@ -1,8 +1,14 @@
 "use client";
 
-import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
-import { publicCardTitle } from "../../app/public-card-presentation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { observeMatchViewport } from "../app-shell/ActiveMatchChrome";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   BookOpen,
   Building2,
@@ -18,7 +24,7 @@ import { useTranslations } from "use-intl/react";
 import type { DeckFormatReport } from "@netgrid/decks";
 import type { RulesFormatId } from "@netgrid/shared";
 import { DeckFormatBadges } from "./DeckFormatBadges";
-import { localizedDeckValidationIssues } from "../../i18n/deck-validation";
+import { useDeckValidationIssues } from "./useDeckValidationIssues";
 
 import {
   RANDOM_STANDARD_DECK_SOURCE,
@@ -41,10 +47,6 @@ type DeckSlotLocalDeck = {
   formatReports?: DeckFormatReport[];
 };
 
-type DeckPublicMetadataSummary = {
-  deckName: string;
-};
-
 type DeckSlotOption = {
   value: string;
   label: string;
@@ -57,6 +59,7 @@ type DeckSlotOption = {
 function DeckSlotPicker({
   id,
   label,
+  side,
   value,
   standardOptions,
   personalOptions,
@@ -65,6 +68,7 @@ function DeckSlotPicker({
 }: {
   id: string;
   label: string;
+  side: DeckSlotSide;
   value: string;
   standardOptions: DeckSlotOption[];
   personalOptions: DeckSlotOption[];
@@ -75,6 +79,7 @@ function DeckSlotPicker({
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const filterRef = useRef<HTMLLabelElement>(null);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState({ standard: true, personal: true });
   const [showNonMatching, setShowNonMatching] = useState(false);
@@ -95,6 +100,95 @@ function DeckSlotPicker({
     setOpen(false);
     triggerRef.current?.focus();
   };
+
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    const trigger = triggerRef.current;
+    const filter = filterRef.current;
+    if (!visible || !menu || !trigger || !filter) return;
+
+    const slot = trigger.closest(".deckSlotSelect");
+    const primaryDecks = slot?.closest(".matchStartDecks");
+    const tabs = slot?.closest(".setup")?.querySelector(".entryTabs");
+    menu.showPopover();
+
+    const updatePosition = () => {
+      const viewport = window.visualViewport;
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportLeft = viewport?.offsetLeft ?? 0;
+      const viewportHeight =
+        viewport?.height ?? document.documentElement.clientHeight;
+      const viewportWidth =
+        viewport?.width ?? document.documentElement.clientWidth;
+      const margin = 8;
+      const gap = 5;
+      const anchor = trigger.getBoundingClientRect();
+      const slotWidth = slot?.clientWidth ?? anchor.width;
+      const width = Math.min(
+        slotWidth <= 500 ? slotWidth : anchor.width,
+        viewportWidth - 2 * margin,
+      );
+      menu.style.width = `${width}px`;
+      menu.style.left = `${Math.max(
+        viewportLeft + margin,
+        Math.min(anchor.left, viewportLeft + viewportWidth - margin - width),
+      )}px`;
+
+      const heightLimit = Math.min(360, viewportHeight * 0.55);
+      const bottomEdge = viewportTop + viewportHeight - margin;
+      const topEdge = Math.max(
+        viewportTop + margin,
+        Math.min(
+          (tabs?.getBoundingClientRect().bottom ?? viewportTop) + margin,
+          bottomEdge - heightLimit,
+        ),
+      );
+      // In the two primary rows, neither menu opens over the other deck picker.
+      const rows = primaryDecks?.getBoundingClientRect() ?? anchor;
+      const aboveBottom = Math.min(
+        (side === "corp" ? rows.top : anchor.top) - gap,
+        bottomEdge,
+      );
+      const belowTop = Math.max(
+        (side === "runner" ? rows.bottom : anchor.bottom) + gap,
+        topEdge,
+      );
+      const aboveSpace = aboveBottom - topEdge;
+      const belowSpace = bottomEdge - belowTop;
+      const preferAbove = side === "runner" && Boolean(primaryDecks);
+      const preferredSpace = preferAbove ? aboveSpace : belowSpace;
+      const otherSpace = preferAbove ? belowSpace : aboveSpace;
+      const above =
+        preferredSpace >= Math.min(150, heightLimit) ||
+        preferredSpace >= otherSpace
+          ? preferAbove
+          : !preferAbove;
+      const maxHeight = Math.min(
+        heightLimit,
+        bottomEdge - topEdge,
+        Math.max(filter.offsetHeight + 10, above ? aboveSpace : belowSpace),
+      );
+      menu.style.maxHeight = `${maxHeight}px`;
+      const height = menu.offsetHeight;
+      const preferredTop = above ? aboveBottom - height : belowTop;
+      menu.style.top = `${Math.max(
+        topEdge,
+        Math.min(preferredTop, bottomEdge - height),
+      )}px`;
+    };
+
+    const stopObserving = observeMatchViewport(updatePosition);
+    const observer = new ResizeObserver(updatePosition);
+    observer.observe(trigger);
+    observer.observe(menu);
+    if (primaryDecks) observer.observe(primaryDecks);
+    if (tabs) observer.observe(tabs);
+    return () => {
+      stopObserving();
+      observer.disconnect();
+      if (menu.matches(":popover-open")) menu.hidePopover();
+    };
+  }, [side, visible]);
 
   useEffect(() => {
     if (disabled) setOpen(false);
@@ -192,11 +286,11 @@ function DeckSlotPicker({
         id={`${id}-menu`}
         ref={menuRef}
         className="deckSlotMenu"
+        popover="manual"
         role="dialog"
         aria-label={label}
-        hidden={!visible}
       >
-        <label className="deckSlotFilter">
+        <label className="deckSlotFilter" ref={filterRef}>
           <input
             type="checkbox"
             checked={showNonMatching}
@@ -204,81 +298,84 @@ function DeckSlotPicker({
           />
           {t("showNonMatching")}
         </label>
-        {(["standard", "personal"] as const).map((group) => {
-          const GroupIcon = group === "standard" ? Layers : UserRound;
-          const options =
-            group === "standard" ? standardOptions : personalOptions;
-          return (
-            <section className="deckSlotGroup" key={group}>
-              <button
-                id={`${id}-${group}-heading`}
-                className="deckSlotGroupHeading"
-                type="button"
-                aria-expanded={expanded[group]}
-                aria-controls={`${id}-${group}-options`}
-                onClick={() =>
-                  setExpanded((previous) => ({
-                    ...previous,
-                    [group]: !previous[group],
-                  }))
-                }
-              >
-                <GroupIcon size={16} aria-hidden="true" />
-                <span>{t(`groups.${group}`)}</span>
-                <ChevronDown size={15} aria-hidden="true" />
-              </button>
-              <div
-                id={`${id}-${group}-options`}
-                role="group"
-                aria-labelledby={`${id}-${group}-heading`}
-                hidden={!expanded[group]}
-              >
-                {options
-                  .filter((option) => showNonMatching || !option.disabled)
-                  .map((option) => {
-                    const Icon = option.random ? Dices : GroupIcon;
-                    return (
-                      <button
-                        className="deckSlotOption"
-                        key={option.value}
-                        type="button"
-                        data-deck-value={option.value}
-                        aria-pressed={option.value === value}
-                        disabled={option.disabled}
-                        title={option.reason}
-                        onClick={() => {
-                          onSelect(option.value);
-                          close();
-                        }}
-                      >
-                        <Icon size={16} aria-hidden="true" />
-                        <span className="deckSlotName">
-                          {option.label}
-                          {option.disabled ? (
-                            <small>{option.reason}</small>
+        <div className="deckSlotMenuList">
+          {(["standard", "personal"] as const).map((group) => {
+            const GroupIcon = group === "standard" ? Layers : UserRound;
+            const options =
+              group === "standard" ? standardOptions : personalOptions;
+            return (
+              <section className="deckSlotGroup" key={group}>
+                <button
+                  id={`${id}-${group}-heading`}
+                  className="deckSlotGroupHeading"
+                  type="button"
+                  aria-expanded={expanded[group]}
+                  aria-controls={`${id}-${group}-options`}
+                  onClick={() =>
+                    setExpanded((previous) => ({
+                      ...previous,
+                      [group]: !previous[group],
+                    }))
+                  }
+                >
+                  <GroupIcon size={16} aria-hidden="true" />
+                  <span>{t(`groups.${group}`)}</span>
+                  <ChevronDown size={15} aria-hidden="true" />
+                </button>
+                <div
+                  id={`${id}-${group}-options`}
+                  role="group"
+                  aria-labelledby={`${id}-${group}-heading`}
+                  hidden={!expanded[group]}
+                >
+                  {options
+                    .filter((option) => showNonMatching || !option.disabled)
+                    .map((option) => {
+                      const Icon = option.random ? Dices : GroupIcon;
+                      return (
+                        <button
+                          className="deckSlotOption"
+                          key={option.value}
+                          type="button"
+                          data-deck-value={option.value}
+                          aria-pressed={option.value === value}
+                          disabled={option.disabled}
+                          title={option.reason}
+                          onClick={() => {
+                            onSelect(option.value);
+                            close();
+                          }}
+                        >
+                          <Icon size={16} aria-hidden="true" />
+                          <span className="deckSlotName">
+                            {option.label}
+                            {option.disabled ? (
+                              <small>{option.reason}</small>
+                            ) : null}
+                          </span>
+                          {!option.random ? (
+                            <DeckFormatBadges
+                              {...(option.formats
+                                ? { reports: option.formats }
+                                : {})}
+                            />
                           ) : null}
-                        </span>
-                        {!option.random ? (
-                          <DeckFormatBadges
-                            {...(option.formats
-                              ? { reports: option.formats }
-                              : {})}
-                          />
-                        ) : null}
-                        {option.value === value ? (
-                          <Check size={15} aria-hidden="true" />
-                        ) : null}
-                      </button>
-                    );
-                  })}
-                {options.filter((option) => showNonMatching || !option.disabled)
-                  .length === 0 ? (
-                  <p className="deckSlotEmpty">{t("noPersonalDecks")}</p>
-                ) : null}
-              </div>
-            </section>
-          );
-        })}
+                          {option.value === value ? (
+                            <Check size={15} aria-hidden="true" />
+                          ) : null}
+                        </button>
+                      );
+                    })}
+                  {options.filter(
+                    (option) => showNonMatching || !option.disabled,
+                  ).length === 0 ? (
+                    <p className="deckSlotEmpty">{t("noPersonalDecks")}</p>
+                  ) : null}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       </div>
       {selected?.disabled ? (
         <small className="deckSlotProblem" role="status">
@@ -323,9 +420,7 @@ export function DeckSlotSelect({
   onOpenLocalDeck?(deckId: string): void;
 }) {
   const t = useTranslations("Decks.selection");
-  const issueT = useTranslations("Decks.issues");
-  const cardPresentations = useCatalogCardPresentations();
-  const cardTitle = (id: number) => publicCardTitle(id, cardPresentations);
+  const validationIssues = useDeckValidationIssues();
   const eligibility = (reports?: DeckFormatReport[]) => {
     const report = reports?.find(
       (entry) => entry.rulesFormatId === rulesFormatId,
@@ -333,9 +428,7 @@ export function DeckSlotSelect({
     const eligible = Boolean(
       report?.playable && (!requireAiSupported || report.aiPlayable),
     );
-    const reasons = report
-      ? localizedDeckValidationIssues(report.validation, issueT, cardTitle)
-      : [];
+    const reasons = report ? validationIssues(report.validation) : [];
     return {
       disabled: !eligible,
       reason: !report
@@ -404,6 +497,7 @@ export function DeckSlotSelect({
         <DeckSlotPicker
           id={selectId}
           label={label}
+          side={side}
           value={
             resolvedSelection?.source === RANDOM_STANDARD_DECK_SOURCE
               ? "random:standard"
@@ -495,27 +589,6 @@ export function DeckSlotSelect({
           onDismiss={dismissGuide}
         />
       ) : null}
-    </div>
-  );
-}
-
-export function DeckMetadataLine({
-  entries,
-}: {
-  entries: Array<{
-    label: string;
-    metadata: DeckPublicMetadataSummary | undefined;
-  }>;
-}) {
-  const visible = entries.filter((entry) => entry.metadata);
-  if (visible.length === 0) return null;
-  return (
-    <div className="deckMetadataLine">
-      {visible.map((entry) => (
-        <span key={entry.label}>
-          {entry.label}: {entry.metadata!.deckName}
-        </span>
-      ))}
     </div>
   );
 }

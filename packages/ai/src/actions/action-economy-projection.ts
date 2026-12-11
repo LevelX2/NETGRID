@@ -323,6 +323,9 @@ export function actionEconomyProjectionFor(
       ? {
           grossLiquidCreditGain,
           netLiquidCreditGain: grossLiquidCreditGain - creditCost,
+          ...(action.side === "corp"
+            ? { corpStandardCreditGain: grossLiquidCreditGain }
+            : {}),
         }
       : {}),
     ...(storedCreditsAdded !== undefined ? { storedCreditsAdded } : {}),

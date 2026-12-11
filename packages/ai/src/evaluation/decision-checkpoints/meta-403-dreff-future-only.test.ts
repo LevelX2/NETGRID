@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import type { SubroutineType } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "@netgrid/engine";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-dreff-future-only.json";
@@ -9,11 +9,27 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import { resolvePlanBoundCorpDelayedSuccessChoice } from "../../corp/defense/defense-choice-continuation";
+import { currentDelayedSuccessChoice } from "../../corp/defense/temporary-ice-choice";
+import { corpResidentDelayedSuccessDefenseSignals } from "../../corp/defense/defense-discovery-support";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const { secondCapabilitySource } = vi.hoisted(() => ({
+  secondCapabilitySource: 25_082,
+}));
+
+vi.mock("@netgrid/cards/planning", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@netgrid/cards/planning")>();
+  return {
+    ...actual,
+    planningCardByDefinitionId: (id: number) => actual.planningCardByDefinitionId(
+      id === secondCapabilitySource ? 570 : id,
+    ),
+  };
+});
 
 function fixture() {
   const { input, runtime } = structuredClone(checkpoint) as unknown as {
@@ -68,6 +84,30 @@ it("fails closed on missing current effect facts instead of silently declining",
   delete input.playerView.pendingChoice!.options[1]!.metadata!
     .temporaryEncounterSubroutineTypes;
   expect(() => chooseAiAction(input)).toThrow(/window_origin_missing/);
+});
+
+it("binds a differently named and numbered source with the same fort-run capability", () => {
+  const input = fixture();
+  const choice = input.playerView.pendingChoice!;
+  const action = input.legalActions.find((entry) => entry.type === "resolve_choice")!;
+  const visibleSource = input.playerView.servers.flatMap((server) => server.root).find(
+    (card) => card.instanceId === choice.sourceCardInstanceId,
+  )!;
+  expect(currentDelayedSuccessChoice(input, action, choice)?.sourceCard).toBe(visibleSource);
+  visibleSource.definitionId = secondCapabilitySource;
+  visibleSource.title = "Renamed fort technician";
+  choice.sourceCardDefinitionId = secondCapabilitySource;
+  expect(currentDelayedSuccessChoice(input, action, choice)?.sourceCard).toBe(visibleSource);
+  expect(corpResidentDelayedSuccessDefenseSignals(input)).toContainEqual(
+    expect.objectContaining({ sourceDefinitionIds: [secondCapabilitySource] }),
+  );
+
+  visibleSource.definitionId = 449;
+  choice.sourceCardDefinitionId = 449;
+  expect(currentDelayedSuccessChoice(input, action, choice)).toBeUndefined();
+  expect(corpResidentDelayedSuccessDefenseSignals(input)).not.toContainEqual(
+    expect.objectContaining({ sourceDefinitionIds: [449] }),
+  );
 });
 
 it.each<{ definitionId: number; types: SubroutineType[]; useIce: boolean }>([

@@ -1610,7 +1610,7 @@ describe("Semantic AI runtime cutover — Runner plan and memory contracts", () 
         "install_card",
         "Install Broker",
         { credits: 3 },
-        { source: "366" },
+        { source: "366", payload: { cardId: "366" } },
       ),
       legalAction("gain-credit", "runner", "gain_credit", "Gain 1", {
         credits: 0,
@@ -1647,7 +1647,7 @@ describe("Semantic AI runtime cutover — Runner plan and memory contracts", () 
         "install_card",
         "Install Rigged Investments",
         { credits: 4 },
-        { source: "rigged-1" },
+        { source: "rigged-1", payload: { cardId: "rigged-1" } },
       ),
       legalAction("gain-credit", "runner", "gain_credit", "Gain 1", {
         credits: 0,

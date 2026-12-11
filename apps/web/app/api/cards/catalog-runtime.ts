@@ -1,10 +1,17 @@
-import { assertCatalogPayloadSafe } from "@netgrid/catalog";
+import {
+  assertCatalogPayloadSafe,
+  catalogCardIsUnique,
+  searchCatalog,
+} from "@netgrid/catalog";
 import {
   TEST_CARD_SET_ID,
   testCardsEnabledFromEnvironment,
 } from "@netgrid/shared";
 
 import type {
+  CatalogBrowseCard,
+  CatalogBrowseList,
+  CatalogBrowseSearch,
   CatalogCardList,
   CatalogDeckCard,
   CatalogPresentationCard,
@@ -26,6 +33,48 @@ export function createCatalogRuntime() {
     catalogRuntimes.set(testCardsEnabled, runtime);
   }
   return runtime;
+}
+
+export function catalogBrowseResponse(query: string) {
+  const { snapshot, validation, catalogIndex } = createCatalogRuntime();
+  if (!validation.ok) return invalidCatalog();
+
+  if (query) {
+    return safeCatalogPayload({
+      cards: searchCatalog(catalogIndex, { q: query }).map(
+        ({ catalogCardId }) => ({
+          catalogCardId,
+        }),
+      ),
+    } satisfies CatalogBrowseSearch);
+  }
+
+  return safeCatalogPayload({
+    cards: snapshot.cards
+      .filter((card) => card.type !== "identity")
+      .map((card): CatalogBrowseCard => {
+        const localizedTitles = Object.fromEntries(
+          Object.entries(card.localizations ?? {})
+            .filter(([, text]) => text.title !== card.title)
+            .map(([locale, text]) => [locale, text.title]),
+        );
+        return {
+          catalogCardId: card.catalogCardId,
+          title: card.title,
+          side: card.side,
+          type: card.type,
+          subtypes: card.subtypes,
+          setId: card.setId,
+          ...(catalogCardIsUnique(card.catalogCardId) ? { unique: true } : {}),
+          ...(Object.keys(localizedTitles).length ? { localizedTitles } : {}),
+          ...(card.rarity ? { rarity: { code: card.rarity.code } } : {}),
+        };
+      }),
+    filters: {
+      sides: catalogIndex.filters.sides,
+      types: catalogIndex.filters.types,
+    },
+  } satisfies CatalogBrowseList);
 }
 
 export function catalogPresentationResponse() {
@@ -54,6 +103,7 @@ export function catalogDeckCardsResponse() {
       side: card.side,
       type: card.type,
       subtypes: card.subtypes,
+      unique: catalogCardIsUnique(card.catalogCardId),
       faction: card.faction,
       setId: card.setId,
       setName: card.setName,

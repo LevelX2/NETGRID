@@ -1,12 +1,9 @@
 import {
-  canonicalCapabilityId,
-  planningCardByDefinitionId,
-} from "@netgrid/cards/planning";
-import {
   runnerGeneralCreditsAfterCompletedPath,
   runnerRunPathCreditBudgetAfterEncounter,
 } from "../../run-analysis/visible-run-credit-budget";
 
+import { currentRunnerBreakAbility } from "../../actions/runner-break-action-facts";
 import { completeEncounterBreakerPayment } from "./run-window-encounter-payment";
 import { currentRunnerEncounterIceStrengthFacts } from "../../actions/runner-encounter-ice-strength-facts";
 import {
@@ -43,6 +40,7 @@ import {
 } from "../../run-analysis/visible-subroutine-semantics";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
+import { assessRunnerVisibleEncounterResponses } from "../../run-analysis/runner-corp-encounter-response";
 
 /** Quote the access-only payment before testing the bound continuation reserve.
  * Safety mitigation and mixed-effect encounters keep their existing owners.
@@ -297,6 +295,21 @@ export function quoteEncounterAfterFixedPayment(
   const remaining = ice.effectiveRunQuote!.subroutines.filter(
     (_, index) => complete.has(index) && !next.has(index),
   );
+  const fixedBreak =
+    action.type === "break_subroutine"
+      ? currentRunnerBreakAbility(input, action)
+      : undefined;
+  if (action.type === "break_subroutine" && !fixedBreak)
+    throw new PlanResolutionFailure("missing_action_semantics", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: [action.type],
+      unresolvedActionIds: [action.actionId],
+      owner: "action_semantics",
+      removalCondition:
+        "Bind the exact current break capability before projecting its fixed payment consequences.",
+    });
   const first = spendRunnerEncounterActionCost({
     input,
     action,
@@ -347,45 +360,6 @@ export function quoteEncounterAfterFixedPayment(
       removalCondition:
         "A completed current encounter quote must return its exact credit ledger and carried breaker strength.",
     });
-  const selectedBreakSources: string[] = [];
-  if (action.type === "break_subroutine") {
-    const source = input.playerView.own.rig?.find(
-      (c) => c.instanceId === action.source && c.known,
-    );
-    const ability =
-      source?.definitionId &&
-      planningCardByDefinitionId(
-        source.definitionId,
-      )?.engine.icebreakerAbilities?.find(
-        (a) =>
-          a.kind === "break_subroutine" &&
-          a.capabilityKey === action.payload?.cardImplementationAbilityKey,
-      );
-    if (
-      !source?.definitionId ||
-      !ability ||
-      ability.kind !== "break_subroutine" ||
-      action.payload?.cardImplementationCapabilityBindingKind !==
-        "card_spec_capability_key" ||
-      action.abilityRef?.sourceCardInstanceId !== source.instanceId ||
-      action.abilityRef.sourceAbilityId !==
-        canonicalCapabilityId(source.definitionId, ability.capabilityKey) ||
-      action.payload.cardImplementationAbilityId !==
-        action.abilityRef.sourceAbilityId
-    )
-      throw new PlanResolutionFailure("missing_action_semantics", {
-        side: input.side,
-        stateVersion: input.playerView.stateVersion,
-        timingPoint: input.playerView.timingPoint,
-        legalActionTypes: input.legalActions.map((a) => a.type),
-        unresolvedActionIds: [action.actionId],
-        owner: "action_semantics",
-        removalCondition:
-          "Bind a fixed current break payment to its canonical breaker capability before pricing its source consequence.",
-      });
-    if (ability.special?.kind === "run_end_trash_source_if_used")
-      selectedBreakSources.push(source.instanceId);
-  }
   const after = runnerGeneralCreditsAfterCompletedPath(
     path.creditBudgetAfterPath,
   );
@@ -404,7 +378,10 @@ export function quoteEncounterAfterFixedPayment(
       ),
       runEndTrashSourceIds: [
         ...new Set([
-          ...selectedBreakSources,
+          ...(fixedBreak?.ability.special?.kind ===
+          "run_end_trash_source_if_used"
+            ? [fixedBreak.sourceCardInstanceId]
+            : []),
           ...(path.runEndTrashSourceIds ?? []),
         ]),
       ],
@@ -469,13 +446,17 @@ export function pureEndRunEncounterEconomics(
     (entry) => entry.id === input.playerView.run?.attackedServerId,
   );
   if (!server) return undefined;
-  const path = assessKnownRezzedIcePath(
+  const { limiting: path } = assessRunnerVisibleEncounterResponses(
     remainingIce,
-    payment.rig,
-    payment.budget,
-    server.root,
-    input.playerView.opponent.credits,
-    currentRunPathContext(input),
+    (ice) =>
+      assessKnownRezzedIcePath(
+        ice,
+        payment.rig,
+        payment.budget,
+        server.root,
+        input.playerView.opponent.credits,
+        currentRunPathContext(input),
+      ),
   );
   if (
     path.blocked ||

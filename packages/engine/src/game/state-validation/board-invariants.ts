@@ -53,6 +53,18 @@ export function validateCardPlacement(
 
   for (const [id, instance] of Object.entries(state.cardInstances)) {
     if (
+      instance.hostedCreditsSpentSinceRefresh !== undefined &&
+      (!Number.isSafeInteger(instance.hostedCreditsSpentSinceRefresh) ||
+        instance.hostedCreditsSpentSinceRefresh < 0 ||
+        instance.zone.zone !== "rig" ||
+        cardImplementationForDefinitionId(instance.definitionId)
+          ?.restrictedHostedCreditSource?.refresh?.mode !==
+          "replace_spent_credits")
+    )
+      errors.push(
+        `CardInstance ${id} has invalid spent-credit replacement receipt.`,
+      );
+    if (
       instance.hostedCreditsReserved !== undefined &&
       (instance.hostedCreditsReserved !== true ||
         !isReservableRunnerCreditSource(state, id))

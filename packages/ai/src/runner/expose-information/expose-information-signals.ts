@@ -1,3 +1,5 @@
+import { runnerInstalledExposureChoiceSignal } from "./expose-installed-choice-plan";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { currentRunnerInformationRepairFacts } from "../../actions/runner-information-repair-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -17,6 +19,8 @@ export function runnerExposeInformationSignals(
   candidates: readonly ActionSemanticCandidate[],
   previous: ResidentPlanPortfolio | undefined,
 ): RunnerExposeInformationSignal[] {
+  const installedChoice = runnerInstalledExposureChoiceSignal(input, previous);
+  if (installedChoice) return [installedChoice];
   const currentServerId = input.playerView.run?.attackedServerId;
   const rememberedTargetIds = new Set(
     (previous?.runnerExposeInformationMemory ?? []).flatMap((record) =>
@@ -74,11 +78,11 @@ function runnerProactiveExposeInformationSignals(
     }
     const guide =
       candidate.actionType === "play_event" &&
-      candidate.abilityKey ===
-        "abilities_on_play_expose_outermost_ice_each_fort";
+      informationEventEffect(candidate)?.kind ===
+        "expose_outermost_ice_each_fort";
     const multiExpose =
       candidate.actionType === "play_event" &&
-      candidate.abilityKey === "abilities_on_play_expose_installed_cards";
+      informationEventEffect(candidate)?.kind === "expose_installed_cards";
     const installTool = candidate.actionType === "install_card";
     const activation =
       candidate.actionType === "activated_card_ability" &&
@@ -135,11 +139,11 @@ function runnerProactiveExposeInformationSignals(
     })[0]!;
     const guide =
       candidate.actionType === "play_event" &&
-      candidate.abilityKey ===
-        "abilities_on_play_expose_outermost_ice_each_fort";
+      informationEventEffect(candidate)?.kind ===
+        "expose_outermost_ice_each_fort";
     const multiExpose =
       candidate.actionType === "play_event" &&
-      candidate.abilityKey === "abilities_on_play_expose_installed_cards";
+      informationEventEffect(candidate)?.kind === "expose_installed_cards";
     const installTool = candidate.actionType === "install_card";
     const activation = candidate.actionType === "activated_card_ability";
     const repair = candidate.actionType === "repair_card";
@@ -563,4 +567,25 @@ function runnerCurrentExposeInformationSignal(
       `runner_expose_information_source:${sourceCardInstanceId}`,
     ],
   };
+}
+
+/** The native capability key identifies the current ability; its mechanics
+ * come from that exact CardSpec effect, not a list of supported key names. */
+function informationEventEffect(candidate: ActionSemanticCandidate) {
+  if (
+    candidate.actionType !== "play_event" ||
+    !candidate.sourceDefinitionId ||
+    !candidate.abilityKey
+  )
+    return undefined;
+  const ability = planningCardByDefinitionId(
+    candidate.sourceDefinitionId,
+  )?.engine.abilities?.find((a) => a.capabilityKey === candidate.abilityKey);
+  if (ability?.kind !== "on_play" || ability.effects.length !== 1)
+    return undefined;
+  const effect = ability.effects[0];
+  return effect?.kind === "expose_installed_cards" ||
+    effect?.kind === "expose_outermost_ice_each_fort"
+    ? effect
+    : undefined;
 }

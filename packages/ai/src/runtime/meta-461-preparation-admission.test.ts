@@ -1,3 +1,5 @@
+import { currentRunnerMainBoardCompanion } from "../evaluation/decision-checkpoints/search-preparation-quote.test-support";
+import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import { currentRunnerResourceModel } from "../test-fixtures/current-runner-resource-model.test-support";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
@@ -75,6 +77,7 @@ describe("real preparation admission in meta 461", () => {
     const fundedProbe = evaluateRunnerRunTargets({ input: funded }).find(
       (r) => r.actionId === target.actionId,
     )!;
+    expect(fundedProbe.recommendation).toBe("run_now");
     expect(fundedProbe.routeQuote?.fundingGap).toBe(0);
     expect(fundedProbe.routeQuote?.reachability).toBe("conditional_access");
     expect(
@@ -235,86 +238,85 @@ describe("real preparation admission in meta 461", () => {
 
 describe("preparation uses the executing owner's actual reserve and hand floor", () => {
   it.each([
-    [4, 209],
+    [4, 209, true],
     [4, 246],
     [12, 105],
     [12, 231],
     [22, 279],
     [23, 146],
     [23, 148],
-  ])("holds the expiring bonus at G%i D%i", (game, index) => {
-    const cp = JSON.parse(
-      readFileSync(
-        new URL(
-          `../../../../data/scenarios/ai-decision-checkpoints/cp-meta-461-r2-g${game}-d${index}.json`,
-          import.meta.url,
+  ])(
+    "checks actual convertibility of the expiring bonus at G%i D%i",
+    (game, index, convertible = false) => {
+      const cp = JSON.parse(
+        readFileSync(
+          new URL(
+            `../../../../data/scenarios/ai-decision-checkpoints/cp-meta-461-r2-g${game}-d${index}.json`,
+            import.meta.url,
+          ),
+          "utf8",
         ),
-        "utf8",
-      ),
-    );
-    const input: AiDecisionInput = {
-      ...cp.input,
-      ...buildAiDecisionInputDto(cp.input),
-    };
-    Object.assign(input, currentRunnerResourceModel(input));
-    restoreAiRuntimeCheckpoint(
-      input,
-      cp.input.ownDeckSnapshot.deckSnapshotId,
-      cp.runtime,
-    );
-    const rejected = input.legalActions
-      .filter(
-        (a) =>
-          a.type === "play_event" &&
-          (referencesDefaultDeckCard(a.source, 176) ||
-            referencesDefaultDeckCard(a.source, 177)),
-      )
-      .map((a) => a.actionId);
-    expect(rejected.length).toBeGreaterThan(0);
-    const decision = chooseAiAction(input);
-    if (game === 4 && index === 209) {
-      expect(rejected).toContain(decision.actionId);
-      expect(
-        decision.decisionDebug?.planFirstDecision?.selectedPlan,
-      ).toMatchObject({
-        moduleId: "runner.pressure_central",
-        target: { kind: "server", id: "rd" },
-      });
-      const target = evaluateRunnerRunTargets({ input }).find(
-        (t) => t.targetServerId === "rd",
-      )!;
-      expect(target.routeQuote).toMatchObject({
-        reachability: "guaranteed_access",
-        fundingGap: 0,
-      });
-      expect(
-        evaluateRunnerRunTargets({ input }).some(
+      );
+      const input: AiDecisionInput = {
+        ...cp.input,
+        ...buildAiDecisionInputDto(cp.input),
+      };
+      restoreAiRuntimeCheckpoint(
+        input,
+        cp.input.ownDeckSnapshot.deckSnapshotId,
+        cp.runtime,
+      );
+      const rejected = input.legalActions
+        .filter(
+          (a) =>
+            a.type === "play_event" &&
+            (referencesDefaultDeckCard(a.source, 176) ||
+              referencesDefaultDeckCard(a.source, 177)),
+        )
+        .map((a) => a.actionId);
+      expect(rejected.length).toBeGreaterThan(0);
+      const decision = chooseAiAction(input);
+      if (convertible) {
+        expect(rejected).toContain(decision.actionId);
+        const { root } = expectCurrentPlanBinding(input, decision, {
+          root: "runner.pressure_central",
+          target: { kind: "server", id: "rd" },
+        });
+        expect(root.moduleState).toMatchObject({
+          signal: {
+            preparationActionIds: [decision.actionId],
+            routePreparation: "develop_payoff",
+          },
+        });
+        const target = evaluateRunnerRunTargets({ input }).find(
           (t) =>
             t.targetServerId === "rd" &&
-            runnerSameTurnAccessPreparationFitsTarget(
-              input,
-              decision.actionId!,
-              t,
-              {
-                candidates: preparationCandidates(input),
-                minimumHandBuffer: 0,
-              },
-            ),
-        ),
+            t.runActionProjection.actionType === "start_run" &&
+            t.recommendation === "run_now",
+        )!;
+        expect(target.fundingNeed.reason).toBe("none");
+        expect(
+          runnerSameTurnAccessPreparationFitsTarget(
+            input,
+            decision.actionId!,
+            target,
+            { candidates: preparationCandidates(input), minimumHandBuffer: 0 },
+          ),
+        ).toBe(true);
+      } else expect(rejected).not.toContain(decision.actionId);
+      expect(
+        input.legalActions.some((a) => a.actionId === decision.actionId),
       ).toBe(true);
-    } else expect(rejected).not.toContain(decision.actionId);
-    expect(
-      input.legalActions.some((a) => a.actionId === decision.actionId),
-    ).toBe(true);
-    expect(decision.fallbackUsed).toBe(false);
-    expect(decision.evidence).toContain("plan_first_runtime:true");
-    expect(decision.evidence!.some((e) => e.startsWith("plan_step_id:"))).toBe(
-      true,
-    );
-    expect(
-      decision.evidence!.some((e) => e.startsWith("plan_scheduler:route:")),
-    ).toBe(true);
-  });
+      expect(decision.fallbackUsed).toBe(false);
+      expect(decision.evidence).toContain("plan_first_runtime:true");
+      expect(
+        decision.evidence!.some((e) => e.startsWith("plan_step_id:")),
+      ).toBe(true);
+      expect(
+        decision.evidence!.some((e) => e.startsWith("plan_scheduler:route:")),
+      ).toBe(true);
+    },
+  );
 });
 
 describe("preparation preserves an admitted parent after its own spend", () => {

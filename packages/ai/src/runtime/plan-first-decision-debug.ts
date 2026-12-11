@@ -9,6 +9,7 @@ import {
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { buildCorpDefenseTurnPlanningSlice } from "../corp/defense/corp-defense-turn-planning";
+import { corpDefensePlanningSignals } from "../corp/defense/defense-plan-module";
 import { buildCorpAgendaTurnPlanningSlice } from "../corp/score/corp-agenda-turn-planning";
 import { type CorpPlanDomain } from "../plans/corp-tactical-plan-contracts";
 import {
@@ -421,7 +422,11 @@ function turnPlanningProjectionDebug(params: {
   const defenseSlice = corpDomain
     ? buildCorpDefenseTurnPlanningSlice({
         input: params.input,
-        defenseNeeds: corpDomain.defenseNeeds,
+        defenseNeeds: corpDefensePlanningSignals(
+          params.context,
+          corpDomain.defenseNeeds,
+          corpDomain.centralDefenseAllocation,
+        ),
         economyNeeds: corpDomain.economyNeeds,
         candidates: params.context.actionCandidates,
         stateIdentity,

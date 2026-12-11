@@ -948,7 +948,7 @@ select {
 
 .matchStartConsole {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   padding: 14px;
 }
 
@@ -982,14 +982,23 @@ select {
 }
 
 .matchStartIdentity.account {
+  justify-self: start;
+  max-width: 100%;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 10px;
   border-color: color-mix(in srgb, var(--success), var(--line) 44%);
   box-shadow: inset 3px 0 0 color-mix(in srgb, var(--success), white 8%);
 }
 
-.matchStartIdentity.account .matchStartIdentityIcon {
-  border-color: color-mix(in srgb, var(--success), var(--line) 38%);
+.matchStartIdentity.account > svg {
   color: color-mix(in srgb, var(--success), white 20%);
-  background: color-mix(in srgb, var(--success), var(--field-bg) 88%);
+}
+
+.matchStartIdentity.account strong {
+  min-width: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .matchStartIdentity label {
@@ -1019,13 +1028,6 @@ select {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.matchStartIdentity input[readonly] {
-  cursor: default;
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--success), var(--line) 48%);
-  background: color-mix(in srgb, var(--success), var(--field-bg) 94%);
 }
 
 .playerIdentityBadge {
@@ -1062,49 +1064,108 @@ select {
 
 .matchStartSection {
   display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.matchStartChoices {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field-bg);
+}
+
+.matchStartChoice {
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  padding: 4px 8px;
+  text-align: center;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.matchStartChoice svg {
+  flex: 0 0 auto;
+}
+
+.matchStartChoice[aria-pressed="true"] {
+  border-color: var(--active-control-border);
+  background: var(--catalog-active-bg);
+}
+
+.matchStartChoice:hover,
+.matchStartChoice:focus-visible {
+  border-color: var(--runner);
+}
+
+.matchStartFormatRow {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.choiceCardGrid {
-  display: grid;
-  gap: 10px;
+.matchStartFormatRow > .matchStartChoices {
+  flex: 1 1 min(100%, 25rem);
 }
 
-.playModeCards {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.formatCards {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.seriesLengthControl {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  border: 1px solid color-mix(in srgb, var(--runner), var(--line) 62%);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--runner), var(--field-bg) 92%);
-  padding: 9px 10px;
-}
-
-.seriesLengthControl > span,
-.seriesLengthControl strong,
-.seriesLengthControl small {
-  display: block;
-}
-
-.seriesLengthControl small {
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.seriesLengthControl select {
+.matchStartSeriesLength {
   width: auto;
-  min-width: 118px;
-  flex: 0 0 auto;
+  min-height: 44px;
+}
+
+.matchStartSeriesHelp {
+  grid-column: 2;
+}
+
+.matchStartSettings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  padding: 0;
+}
+
+.matchStartSettings > label {
+  flex: 1 1 min(100%, 8.5rem);
+  min-width: 0;
+}
+
+.matchStartSettings > .matchStartRulesFormat {
+  flex-basis: min(100%, 12.5rem);
+}
+
+.matchStartSettings select,
+.matchStartCardPool .cardSetPickerDisclosure > summary {
+  min-height: 44px;
+}
+
+.matchStartCardPool {
+  flex: 2 1 min(100%, 15rem);
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.matchStartCardPool > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .cardSetPicker {
@@ -1236,11 +1297,6 @@ select {
   white-space: nowrap;
 }
 
-.cardSetOptionLock {
-  flex: 0 0 auto;
-  color: var(--muted);
-}
-
 .cardSetOption.locked {
   cursor: default;
 }
@@ -1307,7 +1363,6 @@ select {
   padding: 2px;
 }
 
-.cardSetPickerList .cardSetOptionLock,
 .cardSetPickerList .cardSetOptionCount {
   margin-left: auto;
 }
@@ -1316,6 +1371,10 @@ select {
   margin: 0;
   color: var(--muted);
   font-size: 12px;
+}
+
+.cardSetPickerList .cardSetPickerHelp {
+  margin-top: 6px;
 }
 
 .deckBuilderTypes > .cardSetPicker {
@@ -1330,48 +1389,6 @@ select {
   }
 }
 
-.choiceCard {
-  min-width: 0;
-  min-height: 76px;
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--text);
-  background: var(--field-bg);
-  padding: 12px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.choiceCard:hover,
-.choiceCard:focus-visible {
-  border-color: var(--runner);
-  outline: 0;
-}
-
-.choiceCard.active {
-  border-color: var(--active-control-border);
-  background: var(--catalog-active-bg);
-}
-
-.choiceCard strong,
-.choiceCard small {
-  display: block;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.choiceCard small {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.25;
-}
-
-.primaryStartGrid,
 .advancedMatchGrid {
   padding: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1447,15 +1464,11 @@ select {
   pointer-events: none;
 }
 
-.sideSelectionField > small {
+.matchStartNote {
+  margin: 0;
   color: var(--muted);
-  font-size: 11px;
-}
-
-.matchStartSummary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .matchStartTraceToggle {
@@ -1478,18 +1491,6 @@ select {
 
 .aiDeckReadiness.blocked strong {
   color: var(--danger);
-}
-
-.matchStartSummary span {
-  min-height: 30px;
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--system-chip-border);
-  border-radius: 6px;
-  color: var(--system-chip-text);
-  background: var(--system-chip-bg);
-  padding: 5px 8px;
-  font-size: 13px;
 }
 
 .advancedMatchOptions {
@@ -2282,18 +2283,26 @@ select {
 }
 
 .deckSlotMenu {
-  position: absolute;
-  z-index: 120;
-  top: calc(100% + 5px);
-  left: 0;
-  width: 100%;
-  max-height: min(360px, 55vh);
-  overflow-y: auto;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  color: var(--text);
+  overflow: hidden;
   padding: 4px;
   border: 1px solid var(--deck-slot-accent);
   border-radius: 7px;
   background: var(--panel);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+.deckSlotMenu:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+
+.deckSlotMenuList {
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .deckSlotGroup + .deckSlotGroup {
@@ -2443,6 +2452,7 @@ select {
   cursor: default;
 }
 .deckSlotFilter {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -2459,23 +2469,36 @@ select {
   font-size: 11px;
   padding-top: 4px;
 }
-.matchRulesFormatRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.matchRulesFormatRow > label {
-  display: flex;
-  align-items: center;
+.matchStartDecks {
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  font-size: 12px;
 }
-.matchRulesFormatRow select {
-  width: auto;
-  min-height: 32px;
-  padding: 4px 8px;
+
+.matchStartDecks > .deckSlotSelect {
+  grid-template-columns: 10rem minmax(0, 1fr);
+  align-items: center;
+  padding: 7px 10px;
+}
+
+.matchStartDecks .deckSlotHeadingText > small,
+.matchStartDecks .deckSlotActionText {
+  display: none;
+}
+
+.matchStartDecks .deckSlotTrigger > .deckSlotName {
+  overflow: visible;
+  white-space: normal;
+}
+
+.matchStartDecks .deckSlotControlRow .deckSlotControl {
+  flex: 1 1 min(100%, 12rem);
+}
+
+.matchStartDecks .deckGuideButton,
+.matchStartDecks .deckTablePreviewButton {
+  width: 38px;
+  min-width: 38px;
+  padding: 7px;
 }
 
 .deckSlotControlRow {
@@ -2511,9 +2534,6 @@ select {
   }
   .deckSlotControlRow .deckSlotControl {
     flex: 1 1 0;
-  }
-  .deckSlotMenu {
-    width: 100cqw;
   }
 }
 
@@ -3080,16 +3100,97 @@ select {
 
 .catalogDetail {
   min-width: 0;
-  display: grid;
-  gap: 12px;
-  align-content: start;
+  display: block;
+  container-type: inline-size;
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--panel);
 }
 
+.catalogDetailBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "heading" "preview" "info";
+  gap: 16px;
+  align-items: start;
+}
+
+.catalogDetailInfo {
+  grid-area: info;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.catalogDeckUsageButton {
+  justify-self: start;
+}
+.catalogDetailHead > div {
+  min-width: 0;
+}
+.catalogDetailHead h3 {
+  overflow-wrap: anywhere;
+}
+
+@container (min-width: 720px) {
+  .catalogDetailBody {
+    grid-template-columns: clamp(230px, 25dvh, 360px) minmax(0, 1fr);
+    grid-template-rows: max-content 1fr;
+    grid-template-areas: "preview heading" "preview info";
+    column-gap: 24px;
+  }
+}
+
+.catalogCardDecksDialog {
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--panel);
+  overflow: auto;
+}
+.catalogCardDecksDialog::backdrop {
+  background: rgb(0 0 0 / 70%);
+}
+.catalogCardDecksContent {
+  padding: 20px;
+}
+.catalogCardDecksHead {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.catalogCardDecksHead h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.catalogCardDecksHead button {
+  flex-shrink: 0;
+}
+.catalogCardDecksTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.catalogCardDecksTable th,
+.catalogCardDecksTable td {
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.catalogCardDecksTable th:last-child,
+.catalogCardDecksTable td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
 .catalogDetailHead {
+  grid-area: heading;
   display: flex;
   align-items: start;
   justify-content: space-between;
@@ -3152,6 +3253,8 @@ select {
 }
 
 .catalogMetaGrid span {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: grid;
   gap: 3px;
   padding: 8px;
@@ -3367,17 +3470,20 @@ select {
 }
 
 .catalogImagePreview {
+  grid-area: preview;
+  align-self: start;
   position: relative;
   width: min(230px, 100%);
   aspect-ratio: 5 / 7;
-  margin: 10px auto 12px;
+  margin: 0 auto;
   overflow: hidden;
   border-radius: 8px;
 }
 
-.catalogImagePreview.textFallback {
-  border: 1px solid var(--line);
-  box-shadow: var(--card-shadow);
+.catalogImagePreview .cardSlot,
+.catalogImagePreview .card {
+  height: 100%;
+  min-height: 0;
 }
 
 .catalogImagePreview img {
@@ -3388,23 +3494,6 @@ select {
   border: 1px solid var(--card-image-border);
   border-radius: 8px;
   box-shadow: var(--card-shadow);
-}
-
-.catalogImagePreview.hardware .catalogHardwareOverlay,
-.catalogImagePreview.operation .catalogHardwareOverlay {
-  border-radius: 8px;
-}
-
-.catalogHardwareOverlay .hardwareImageOverlayName {
-  font-size: 10px;
-}
-
-.catalogHardwareOverlay .hardwareImageOverlayCost {
-  min-width: 28px;
-  height: 28px;
-  font-size: 16px;
-  top: 8px;
-  right: 8px;
 }
 
 .catalogNotice {
@@ -3493,19 +3582,6 @@ select {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 10px;
-}
-
-.deckMetadataLine {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 4px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--section-bg);
-  color: var(--muted);
-  font-size: 12px;
-  overflow-wrap: anywhere;
 }
 
 .deckDisplayRow {
@@ -13297,6 +13373,87 @@ section[data-testid="legal-actions"].cueHighlight {
   font-size: 10px;
 }
 
+.desktopHandSpace {
+  grid-column: 1 / -1;
+}
+
+.desktopHandPanel {
+  position: fixed;
+  inset-inline: 12px;
+  inset-block-end: 0;
+  z-index: 150;
+  display: grid;
+  width: max-content;
+  max-width: min(1120px, calc(100% - 24px));
+  min-width: 140px;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-block-end: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--panel);
+  box-shadow: 0 -4px 20px rgb(0 0 0 / 0.3);
+}
+
+.desktopHandHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.desktopHandCards {
+  min-width: 0;
+  max-height: min(50dvh, 360px);
+  overflow: auto;
+}
+
+.fixedZoneCards.desktopHandFan {
+  --desktop-hand-edge-padding: calc(12px + var(--cards-min-width, 108px) * 0.15);
+  width: calc(
+    var(--desktop-hand-preferred-run) + 2 * var(--desktop-hand-edge-padding)
+  );
+  min-width: calc(
+    var(--cards-min-width, 108px) + var(--desktop-hand-minimum-run) +
+      2 * var(--desktop-hand-edge-padding)
+  );
+  padding-inline: var(--desktop-hand-edge-padding);
+  padding-block: calc(8px + var(--cards-min-width, 108px) * 0.055);
+}
+
+.desktopHandFanCard {
+  flex: 0 0 var(--cards-min-width, 108px);
+  min-width: 0;
+  margin-block-start: var(--desktop-hand-drop);
+  transform: rotate(var(--desktop-hand-angle));
+  transform-origin: center bottom;
+}
+
+.desktopHandFanCard + .desktopHandFanCard {
+  margin-inline-start: var(
+    --cards-overlap-offset,
+    calc(var(--cards-min-width, 108px) * -0.42)
+  );
+}
+
+.desktopHandFanCard > .cardSlot > .card:focus-visible {
+  outline: 2px solid var(--runner);
+  outline-offset: -2px;
+}
+
+/* Keep shortcuts and card faces accessible in the exposed left strip. */
+.desktopHandFanCard .cardActionMarker,
+.desktopHandFanCard .cardDiscardShortcut,
+.desktopHandFanCard .cardChoiceShortcut {
+  left: 18px;
+}
+
+.desktopHandFanCard .cardActionMarker::before {
+  inset: -5px;
+}
+
 .runnerGripHeapLayout {
   display: flex;
   flex-wrap: wrap;
@@ -14476,7 +14633,8 @@ select,
   accent-color: var(--runner);
 }
 
-.resourceStripSettings {
+.resourceStripSettings,
+.handPlacementSettings {
   display: grid;
   grid-template-columns: minmax(130px, 1fr) minmax(190px, auto);
   align-items: center;
@@ -14486,6 +14644,11 @@ select,
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--settings-bg);
+}
+
+.handPlacementSettings .settingsHelp {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .resourceStripModeSelector {
@@ -14785,7 +14948,8 @@ select,
 }
 
 @media (max-width: 520px) {
-  .resourceStripSettings {
+  .resourceStripSettings,
+  .handPlacementSettings {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -16430,7 +16594,6 @@ select,
 .server,
 .stat,
 .deckMini,
-.deckMetadataLine,
 .simulationResult,
 .deckValidation,
 .catalogMetaGrid span,
@@ -18374,20 +18537,22 @@ select,
     grid-template-columns: 1fr;
   }
 
-  .playModeCards,
-  .formatCards,
-  .primaryStartGrid,
+  .matchStartSection,
+  .matchStartDecks > .deckSlotSelect,
   .advancedMatchGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .seriesLengthControl {
-    align-items: stretch;
-    flex-direction: column;
+  .matchStartSeriesHelp {
+    grid-column: 1;
   }
 
-  .seriesLengthControl select {
-    width: 100%;
+  .matchStartCardPool {
+    flex-basis: 100%;
+  }
+
+  .matchStartChoice > svg {
+    display: none;
   }
 
   .resumeSessionInline {

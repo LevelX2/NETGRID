@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "ed58c2848730ac38571c678a3366b0836fa1acfe2b1f7d9a04830d0463070322",
+  "frameSHA256": "668682e68406331696bd357097c6e586f0d38e1a123c624daf29469e02db334c",
   "rendererSHA256": "19f5f61f9fdb498d028a65c60fef41d352f8df0472d5a58d0f97272097ee919e",
   "cards": [
     {
@@ -855,7 +855,7 @@
         "en": "Twenty-Four-Hour Surveillance",
         "de": "24-Stunden-Überwachung"
       },
-      "printedSpecSHA256": "c6aad828558f91e9fc401f181af578d8aae2aff8b511ec62b4c6b40e76818c5c",
+      "printedSpecSHA256": "31ec59ea014b18077e8ac61b1ce707ec50290eaa399897953b8fc50209ea5d1a",
       "rulesTextSHA256": "9f745e01607fabc0636cfe39c7a7ef206d3be498574cd26f03bb9f3839cd7f9e",
       "subtypes": [],
       "frame": { "id": "maintenance-window-upgrade-v1" },
@@ -868,7 +868,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_373_twenty-four-hour-surveillance.webp",
-        "sha256": "7b7a3483a048e78ff928c95481cbc5e140003d3dc498d7706a838d0cfae335df"
+        "sha256": "4d6ed6481f7a80fe2673ef792eb2895ec1466535d7931e274f262bfb96f7440a"
       },
       "en": {
         "file": "generated-corporation-upgrades/onr_v1_373_twenty-four-hour-surveillance-en-9921670f7c6cd9aa.webp",
@@ -1368,7 +1368,7 @@
       "sourceSetId": "classic",
       "collectorNumber": "C020",
       "title": { "en": "London City Grid", "de": "Stadtnetz London" },
-      "printedSpecSHA256": "10e6e932ce66e85f211351d7e46170d9d06711aefc467476b92482dd05b395c2",
+      "printedSpecSHA256": "bfc61e9b41da64056790b87da5a6973ae1026b4afdb3e7a73c8e8c02cc871f73",
       "rulesTextSHA256": "7a3e20a2b07d5e4b832e3c8ab822b60f2e95a7d4790f416ae703dd3d4a0be502",
       "subtypes": ["region"],
       "frame": { "id": "maintenance-window-upgrade-v1" },
@@ -1381,7 +1381,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_020_london-city-grid.webp",
-        "sha256": "9d11b04a1b82a5b323811e7da827368e7eaa60db78b031d0bf16fd3b529ef4f1"
+        "sha256": "73f12502b077b06e0036ab28eb10f94b81777d012689233917c56f87af8ba213"
       },
       "en": {
         "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-en-396d300ea45607c2.webp",

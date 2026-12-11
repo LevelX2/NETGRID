@@ -9,6 +9,7 @@ import {
   DECK_STRATEGY_METADATA_CONSUMER_CONTRACT,
   type AiDeckStrategyProfile,
   type DeckStrategyScore,
+  isHardProductiveSupportGap,
 } from "./deck-doctrine-strategy";
 import { buildStrategicIntentState } from "./strategic-intent-state";
 import {
@@ -22,7 +23,7 @@ describe("deck strategy completeness gate", () => {
   );
   const versionedSnapshots = snapshotData.snapshots;
 
-  it("classifies every active standard deck and preserves the catalog floor", () => {
+  it("classifies every active deck, proves historical neutrality and preserves productive template coverage", () => {
     // Catalog growth must not invalidate this completeness gate. The lower bound
     // still catches accidental bulk removal; the loop below proves coverage for
     // every currently active deck, regardless of the current catalog size.
@@ -41,20 +42,49 @@ describe("deck strategy completeness gate", () => {
       );
       assertWarningsHaveCardProvenance(profile, snapshot);
       if (profile.primaryStrategies.length === 0) {
-        // A complete analysis may truthfully reject all productive lines. The
-        // current taxonomy cannot promise breaker coverage or rez income that
-        // an authored historical list does not contain.
-        const scores = Object.values(profile.strategyScores);
+        // Periodical imports preserve historical lists, including incomplete
+        // combo doctrines. They have no promise of a supported productive line.
+        // Regular AI templates retain the stronger admission requirement.
+        const periodical =
+          "periodical" in deck.source ? deck.source.periodical : undefined;
         expect(
-          scores.some(
+          periodical,
+          `${deck.name}: regular AI template lost its productive line`,
+        ).toBeDefined();
+        expect(
+          Object.values(profile.strategyScores).some(
             (score) =>
               score.anchorEvidence.length > 0 ||
               score.supportEvidence.length > 0,
           ),
         ).toBe(true);
-        for (const score of scores.filter((score) => score.finalScore >= 45)) {
-          expect(["blocked", "supporting"]).toContain(score.runtimeStatus);
-          expect(score.runtimeBlockers?.length).toBeGreaterThan(0);
+        expect(profile.secondaryStrategies).toEqual([]);
+        for (const [strategyId, score] of Object.entries(
+          profile.strategyScores,
+        )) {
+          expect(score.runtimeStatus, `${deck.name}: ${strategyId}`).not.toBe(
+            "productive",
+          );
+          const blockers = score.runtimeBlockers;
+          if (!blockers)
+            throw new Error(
+              `${deck.name}: ${strategyId} missing runtime blocker facts`,
+            );
+          expect(
+            blockers.length,
+            `${deck.name}: ${strategyId} needs an actual blocker`,
+          ).toBeGreaterThan(0);
+          for (const blocker of blockers) {
+            if (blocker.startsWith("hard_support_gap:")) {
+              const gap = blocker.slice("hard_support_gap:".length);
+              expect(isHardProductiveSupportGap(gap)).toBe(true);
+              expect(score.supportGaps).toContain(gap);
+            }
+            if (blocker === "missing_strategy_anchor")
+              expect(score.anchorScore).toBe(0);
+            if (blocker === "below_productive_score_threshold")
+              expect(score.finalScore).toBeLessThan(45);
+          }
         }
       } else productiveDeckCount++;
       for (const strategyId of profile.primaryStrategies) {
@@ -92,6 +122,26 @@ describe("deck strategy completeness gate", () => {
     ).toContain("hard_support_gap:low_rez_economy");
     expect(corp.primaryStrategies).not.toContain("corp.remote_scoring");
   });
+
+  it.each(["TRQ 25 – Stealthy Mystery Box", "TRQ 25 – Silence Sucks"])(
+    "does not misclassify independently configurable physical copies as missing coverage: %s",
+    (name) => {
+      const profile = buildDeckStrategyProfile(standardSnapshot(name));
+      const capacity =
+        profile.runnerProfile?.coverageProfile.configurationCapacity;
+      expect(capacity?.copies).toBeGreaterThanOrEqual(3);
+      expect(capacity?.maximumSimultaneousTypes).toBe(3);
+      expect(profile.primaryStrategies.length).toBeGreaterThan(0);
+      for (const score of Object.values(profile.strategyScores))
+        for (const gap of [
+          "missing_wall_coverage",
+          "missing_code_gate_coverage",
+          "weak_sentry_coverage",
+          "insufficient_simultaneous_breaker_coverage",
+        ])
+          expect(score.supportGaps).not.toContain(gap);
+    },
+  );
 
   it.each(["Krashkurs: Clown-Kreditmaschine", "Rent-I-Con: Das Shellspiel"])(
     "recognizes universal coverage and a productive breaker strategy in %s",

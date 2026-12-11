@@ -50,6 +50,9 @@ export function visibleChoice(
       choiceId: choice.choiceId,
       side: choice.side,
       source: choice.source,
+      ...(choice.resolutionKind
+        ? { resolutionKind: choice.resolutionKind }
+        : {}),
       ...(!choice.sourceCardInstanceId &&
       actorView.side === "runner" &&
       choice.source === "v120.event_modification.prevent" &&

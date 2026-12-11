@@ -184,7 +184,7 @@ describe("runner Shell Traders pipeline signals", () => {
     ]);
   });
 
-  it("chooses the minimum-displacement memory combination instead of a greedy prefix", () => {
+  it("preserves unique decoder coverage when the incoming program replaces both small fracters", () => {
     const target = card("dwarf-new", 233, "program", {
       memoryCost: 2,
     });
@@ -218,9 +218,9 @@ describe("runner Shell Traders pipeline signals", () => {
     ).toEqual({
       status: "available",
       requiredMemory: 2,
-      selectedProgramInstanceIds: ["decoder-wide"],
+      selectedProgramInstanceIds: ["dwarf-small-a", "dwarf-small-b"],
       freedMemory: 2,
-      displacedValue: 260,
+      displacedValue: 1920,
     });
   });
 

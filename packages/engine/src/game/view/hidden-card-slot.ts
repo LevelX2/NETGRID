@@ -1,4 +1,17 @@
-import type { CardInstanceId, GameState } from "@netgrid/shared";
+import type {
+  CardDefinition,
+  CardInstanceId,
+  GameState,
+} from "@netgrid/shared";
+
+export function runnerResourceDefinitionCanBeConcealed(
+  definition: Pick<CardDefinition, "type" | "subtypes">,
+): boolean {
+  return (
+    definition.type === "resource" &&
+    (definition.subtypes?.includes("hidden") ?? false)
+  );
+}
 
 /** A reference to a public position in the current view, never a card identity. */
 export function hiddenVisibleCardId(

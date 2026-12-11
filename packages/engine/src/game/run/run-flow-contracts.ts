@@ -101,7 +101,10 @@ export type RunFlowHost = {
     ensureRunnerTurnFlags: (
       state: GameState,
     ) => NonNullable<GameState["runnerTurnFlags"]>;
-    consumeRunnerFutureActionDebt: (state: GameState) => void;
+    consumeRunnerFutureActionDebt: (
+      state: GameState,
+      effects?: NonNullable<LegalAction["resolvedEffects"]>,
+    ) => void;
   };
   access: {
     breachStateHost: (state: GameState) => BreachStateHost;

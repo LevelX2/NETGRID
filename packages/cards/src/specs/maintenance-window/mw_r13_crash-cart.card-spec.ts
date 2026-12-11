@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Notfallwagen",
         rulesText:
-          "2 Credits: Verhindere 1 Netzschaden.\n\nÜberlastung: Während deines Runs, 1 Credit: Verhindere bis zu 3 Netz- oder Fleischschaden.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
+          "2 Credits: Verhindere 1 Netzwerkschaden.\n\nÜberlastung: Während deines Runs, 1 Credit: Verhindere bis zu 3 Netzwerk- oder Fleischschaden.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
       },
     },
   },

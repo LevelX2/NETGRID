@@ -359,16 +359,29 @@ aktuell verstärkte ICE bleibt ausführbar. Nach einem sofortigen Sieg erhält
 der spätere Stärkezuwachs keinen Zusatzwert. Paarung 657 D55 sichert die
 native Wahl eines wirkenden Ziels statt der ungeschützten Archives ab.
 
-Die Score-Finanzierung bis zum nächsten Zug und die Zugriffsexposition brauchen
-getrennte native Gegenproben. Im Matchpoint-Fixture mit vier Corp-Credits
-stoppt Puzzle den vorbereiteten Run. Unlisted Research Lab erreicht den Sieg
-im folgenden Corp-Zug mit einem Credit-Klick zwischen den zwei verbleibenden
-Advances. Theorem Proof benötigt in derselben kontrollierten Fortsetzung zwei
-zusätzliche Runnerzüge. Im zweiten Fixture bei fünf Credits erreicht der
-Runner nach Ziehen und Installation von Krash beide Agendas und gewinnt in
-beiden Varianten im selben Runnerzug. Die Schutzprognose braucht in dieser
-Stellung eine Antwort auf den möglichen Breaker-Einbau. Die [Matchpoint-Fixtures](../../../packages/ai/src/evaluation/decision-checkpoints/terminal-score-horizon.native.test-support.ts)
-binden die Ausgangsstellungen für die weitere Prüfung.
+Ein vollständig geschützter Matchpoint-Score im direkt folgenden Corp-Zug darf
+einen fehlenden Advance-Credit erst dort verdienen. Die gebundene Enginequote
+muss Kapazität für die verbleibenden Advances und einen zusätzlichen
+Basiscredit-Klick belegen. Vor dem Runner-Zug kann die Folge einen Advance
+vorsehen. Dieser Advance, der Rez und unabhängige Reserven werden aus dem
+vorhandenen Guthaben gedeckt.
+Bekannte Credit-Schuld oder ein durch die Defense verlorener Matchpoint
+verhindern diese Zulassung. Score vergleicht die Schutzbewertung des
+konkreten Einbaus und prüft den aktuellen Advance im nativ projizierten
+Runner-Fenster erneut. Im folgenden Corp-Zug bindet Economy die aktuelle
+Credit-Aktion unter demselben Score-Parent.
+
+Im [nativen Matchpoint-Test](../../../packages/ai/src/evaluation/decision-checkpoints/terminal-score-horizon.native.test.ts)
+installiert die KI bei vier Corp-Credits Unlisted Research Lab und legt vor
+dem Runner-Zug einen Advance. Puzzle stoppt den vorbereiteten Run für zwei
+Credits. Der Score im folgenden Corp-Zug verwendet zwei Advances und einen
+Basiscredit. Zwei verfügbare Klicks reichen für diese Fortsetzung nicht.
+Die kontrollierte Theorem-Proof-Route benötigte zwei zusätzliche
+Runner-Züge. Im zweiten Fixture bei fünf Credits erreicht der Runner nach
+Ziehen und Installation von Krash beide Agendas und gewinnt in beiden
+Varianten im selben Runner-Zug. Die
+[Matchpoint-Fixtures](../../../packages/ai/src/evaluation/decision-checkpoints/terminal-score-horizon.native.test-support.ts)
+binden diese Ausgangsstellungen.
 
 Ein bereits zugelassenes, aktuell ausführbares terminales Scoreprojekt erhält
 P3 auch dann, wenn die Wertung einen weiteren eigenen Zug benötigt. Es darf
@@ -381,8 +394,8 @@ nichtterminaler Fortschritt erhält dadurch keinen Dringlichkeitsbonus.
 Eine Agenda darf auch auf dem letzten Klick installiert werden,
 wenn die aktuelle, exakt an Agenda und Zielserver gebundene Engine-Quote den
 Abschluss im nächsten Corp-Zug bestätigt und der Defense-Owner bereits
-finanzierten Schutz unter Erhalt der vollständigen Score-Creditreserve
-zertifiziert. Bei einer Matchpointagenda muss der gequotete Agendapunktestand
+finanzierten Schutz und den bis zum Score fälligen Creditbedarf mit der
+verfügbaren Aktionskapazität zertifiziert. Bei einer Matchpointagenda muss der gequotete Agendapunktestand
 nach der Defense zusammen mit dem Score weiterhin zum Sieg reichen.
 Fehlende oder veraltete Quotes,
 unzureichende nächste Action Capacity, fehlende Finanzierung und ein durch
@@ -1043,6 +1056,13 @@ Die Ausnahme verspricht keinen sicheren Score über den Runnerzug.
   Deckout-Konversion, Finanzierungsvorbereitung und explizite Dispositionen;
 - `score-protection-needs.ts`: gewünschter Schutz, verbleibende Scorekosten,
   eigene Reserven und Prüfung des gequoteten Schutzstatus;
+- `score-project-reduction.ts` führt die Routen einer Kampagne zusammen.
+  Die aktuelle Zulassung geht vor dem Phasenrang. Bei gleichwertigen,
+  gequoteten Abschlüssen im selben Zug vergleicht der Owner die gesamten
+  Credit- und Klickkosten. Bei bereits angebotener Wertung erhält ein
+  weiterer Advance über eine gequotete Konversion seinen nachgewiesenen
+  Wertungszweck. Die direkte Agendaerkennung leitet daraus keinen zweiten
+  Advance ab, wenn die Wertung an der Pflichtziehreserve scheitert.
 - `score-plan-module.ts`: Discovery, Assessment, Steps und aktuelle Routen;
 - `corp-score-funding.ts`, `corp-score-priority.ts` und
   `corp-score-defense-continuity.ts`: Funding-Meilensteine, Priorität und
@@ -1060,25 +1080,47 @@ Ausführungsabsicht an die aktuelle Engine-Choice und die LegalAction
 derselben StateVersion. Der gebundene Move oder die vollständige Menge
 gebundener Placements muss zu genau einer angebotenen Option passen.
 Bei Placements darf nur die Reihenfolge der kanonischen Zielsegmente
-abweichen. Fehlende, mehrdeutige oder abweichende Optionen scheitern
-strukturiert.
+abweichen. Der aktuelle Engine-Receipt bindet Modus, Quellinstanz,
+Ursprungsaktion und Version. Bei bezahlter Platzierung führt die kanonisch
+gebundene Fähigkeit zur fachlichen Score-Choice. Fehlende, mehrdeutige oder
+abweichende Optionen scheitern strukturiert.
+
+Direkte und konvertierte Routen übernehmen dieselbe residente Agenda- und
+Fortidentität. Eine bestehende Kampagne veröffentlicht auch beim letzten
+Entwicklungsschritt und bei der Wertung eine aktuelle Zulassung. Ein
+isolierter Sofortscore erzeugt dabei keine zusätzliche Kampagne.
+`score-campaign-identity.replay.test.ts` prüft Advance, Score und Replay
+bei einem im neuen Fort weitergeführten Vorhaben.
+
+Die Konversionssuche wird innerhalb einer Entscheidung pro unverändertem
+Finanzierungskontext wiederverwendet. Score ordnet die Pfade anhand ihres
+ersten gebundenen Angebots zu. Die validierte Installationsprojektion wird
+pro aktueller Aktion geteilt, der Vergleich mit dem unveränderten
+Wartefenster pro Eingabefassung. Angebote und Projektionen unterschiedlicher
+Zustandsrahmen behalten getrennte Fakten. Der gemeinsame Schutzdienst
+darf bei einem bewiesenen Optimum ohne Rez die Suche beenden. Ist eine
+vollständige Prüfung erforderlich oder lässt sich bei erschöpftem Budget
+kein Optimum beweisen, bleibt die offene Quote ausdrücklich unbekannt.
 
 Die Runtime entdeckt zuerst direkte Scorevorhaben, gibt deren Reserven an
 Ambush und reicht die entdeckten Ambush-Fakten zur Score-Reconciliation zurück.
 Anschließend komponiert sie die verbleibenden Defense-, Economy- und Handbedarfe.
 Es entsteht kein zweiter Planvergleich außerhalb des Schedulers/TurnPlanners.
 
-Die aktuelle Restzugsuche projiziert bei Installationen und Advances Kosten,
-aber noch keine vollständige Boardänderung samt folgenden Score-LegalActions.
-Ein exakter Score-Head endet deshalb an einer expliziten Projektionsgrenze,
-bevor ein fremder Plan die verbleibenden Klicks gebunden übernehmen kann.
-Ein prognostizierter Meilenstein wie `agenda_advanced` ist nach der bloßen
-Installation noch nicht erreicht. Der Folgezustand wird regulär neu entdeckt
-und bewertet; Prioritätsklassen, Schutz- und Fundingzulassung bleiben beim
-bestehenden Owner. Das ist keine zusätzliche Sperre für mehrzügige Scores und
-kein Nachweis, dass jede Nebenaktion einen Scorezug kostet. Eine zukünftige
-vollständige semantische Scoreprojektion kann diese Grenze ersetzen, wenn sie
-Boardfortschritt, Kosten und Meilensteinerfüllung gemeinsam nachweist.
+Für eine gebundene Agenda-Installation oder einen Standard-Advance führt die
+Engine einen begrenzten deterministischen Abschnitt über aktuelle native
+Aktionen aus. Der Score-Owner bindet das Ergebnis an dieselbe Agenda und
+denselben Fortplan. Die Restzugsuche übernimmt daraus Zonenwechsel,
+Fortbindung, Advancement, Klicks, liquide Credits und gegebenenfalls bereits
+projizierte Wertungspunkte. Die aktuelle Ausführungsbindung bleibt am ersten
+Schritt. Priorität, Schutz und Funding folgen dem bestehenden Score-Vertrag.
+
+Über den Runner-Zug hinaus gilt die Route bedingt. Das Zitat benennt den
+fehlenden Advancement, das flexible Klickbudget des nächsten Corp-Zugs,
+den Finanzierungsbedarf und die Brutto-Pflichtziehung. Die KI prüft Agenda,
+Fort, Kosten und Ausführbarkeit in den tatsächlichen Folgezuständen erneut.
+Eine Wahl, verdeckte Zustandsänderung oder unbelegte Anschlussroute beendet
+die Projektion am letzten belegten Zustand.
 
 `corp/defense/corp-score-protection-routes.ts` und
 `corp/defense/corp-defense-layer-certification.ts` bleiben Schutzdienste außerhalb
@@ -1329,6 +1371,29 @@ aktuellen Varianten und die exakte Eincredit-Action mit unverändertem
 Defense-Owner, Executor, Step und StateVersion.
 Finanzierbare Teilabsicherung terminaler Server bleibt außerdem beim
 Vergleich mit Rezzes auf anderen Servern reservierbar.
+Der gemeinsame Subset-Solver übernimmt im aktuellen Approach zusätzlich den
+expliziten Run-, Fort- und Positionskontext. Eine native innere Quote mit
+`unrezzedOuterContinuation` gilt ausschließlich, wenn Run-ID, Version und die
+vollständige geordnete Liste der unaktivierten äußeren ICE übereinstimmen.
+Teilmengen, die eine dieser äußeren ICE zugleich aktivieren, sind damit nicht
+zertifiziert, auch bei ausreichendem Guthaben. Ein ausdrücklich mit
+`active_run_context` nicht quotierbarer innerer Kandidat bleibt als benannte
+unverfügbare Alternative sichtbar; er löscht keine unabhängig zertifizierte
+Teilmenge. Fehlende, veraltete oder widersprüchliche Pflichtquotes bleiben
+Unknown. `requireCompleteRezAssessment` verlangt weiterhin alle Alternativen.
+Die nativen Kontrollen für Paarung 474 und 568 prüfen aktuelle Engine-Quotes,
+Ausführung und Replay sowie falschen Run, veränderte äußere Schichten, fehlende
+Kosten und veraltete Projektionen.
+Gegenfälle prüfen aktuellen Lauf, die nativen `skippedIceIds`, tatsächliche
+Teilmengenmitgliedschaft und verbleibendes Geld getrennt. Ausreichendes
+Restguthaben ersetzt keine Quotekompatibilität mit der inneren Verteidigung.
+Ressourcenvarianten werden vor dem Erzeugen von Quotes und Routen aufgebaut.
+Auch ein vorgeschalteter Vergleich mit einer besseren inneren Einzelroute
+trägt deren `skippedIceIds` weiter: Genügend Restgeld allein autorisiert keinen
+bezahlten Kopf, der diese Quelle inzwischen rezzt. Ein aktuell gequoteter
+Kopf ohne Credit-, Aktivierungs- oder Agendapunktverbrauch darf seine eigene
+Wirkung ausführen und das Geldziel behalten. Das zertifiziert keine gemeinsame
+bedingte ICE-Komposition; die nächste Engine-Phase wird frisch quotiert.
 
 Die gemeinsame Schutzbewertung benötigt keine noch unbekannte Zufallsstärke
 für einen öffentlichen Breaker, dessen Engine-Abdeckungsquote auf jedem
@@ -1416,7 +1481,12 @@ ermittelten Credit-Gap für `corp.economy`. Jede freiwillige P6-Hauptaktion,
 die diesem Parent zugerechnet wird, verbraucht dieselbe Doctrine-Cadence;
 gegnerzugseitige Rez-Responses und höherpriorisierte Score-Schritte zählen
 nicht dazu. Ob ein solcher P6-Schritt den Zug erhält, entscheidet allein der
-TurnPlanner aus vollständigen Restzuglinien und Prioritäten.
+TurnPlanner aus vollständigen Restzuglinien und Prioritäten. Der Remote-Parent
+veröffentlicht eigene Schutz- und Finanzierungsbedarfe nur bei offener Cadence.
+Nach Ausschöpfen des Kontingents behält er sein Fort und seinen Reifezustand.
+Defense kann andere Forts wieder regulär berücksichtigen. Konkrete
+Score-Parents behalten ihre eigenen gebundenen Schutzbedarfe. Im nächsten
+Corp-Zug kann derselbe Remote-Parent erneut Support anfordern.
 
 Die sofortige Ausführbarkeit einer solchen Defense-Installation erzeugt
 keine auslaufende P3-Gelegenheit. `immediateInstallSupport` hält den aktuellen
@@ -1511,17 +1581,23 @@ Engine liefert dafür neben Installations- und Post-Install-Rez-Quote auch die
 vollständige effektive Post-Install-Runquote. Nach Ausführung bindet das
 Projekt die tatsächlich entstandene Remote-ID und erhöht die Binding
 Revision. Generische Defense darf weiterhin kein ungebundenes neues Remote
-erfinden. Ein bestehendes Remote wird für eine sichtbare Agenda nur aus einer
-aktuell legalen Engine-Zieloption als aufnahmefähig abgeleitet, nicht aus
-`root.length`.
+erfinden. Die Neuwahl eines bestehenden Remotes für eine sichtbare Agenda
+stützt sich auf eine aktuelle legale Engine-Zieloption. Eine bestehende
+Zielbindung verwendet zusätzlich die private Engine-Projektion
+`corpAgendaRootPlacement` für das Fort und die aktuelle StateVersion. Sie
+prüft die Root-Platzierung einschließlich freier und austauschbarer Plätze
+unabhängig von verbleibenden Klicks und dem aktiven Spieler. Fehlt bei der
+Corp eine Agenda auf der Hand, gilt die allgemeine Platzierungsregel für
+eine spätere Agenda. Jede tatsächliche Installation bindet weiterhin eine
+aktuelle LegalAction.
 
-Sobald der vollständig gestagte Pfad das Schutzband erreicht, wird kein
-weiteres ICE installiert. `corp.economy` finanziert dann den exakten
-Rezbedarf. Die allgemeine qualitative Grenze von drei Credits bleibt
-erhalten; nur der exakt gebundene Remote-Parent darf einen größeren Gap in
-seinem Doctrine-`targetRecoveryTurns`-Horizont verfolgen. Eine bekannte
-zentrale Rez-Reserve darf dabei weder für Installation noch Finanzierung
-verbraucht werden.
+Ein finanzierter Pfad im Zielband schließt weiteren Ausbau. Für einen
+gestagten Pfad im Zielband übernimmt `corp.economy` die Finanzierung, sobald
+der fehlende Rez-Betrag vollständig belegt ist. Die allgemeine qualitative
+Grenze liegt bei drei Credits. Der exakt gebundene Remote-Parent darf einen
+größeren Gap in seinem Doctrine-`targetRecoveryTurns`-Horizont
+verfolgen. Installation und Finanzierung erhalten eine bekannte zentrale
+Rez-Reserve.
 
 Eine unbekannte globale Central-Allokation löscht keine unabhängig bekannten
 lokalen Reserven. Defense prüft eigene Agenda-Bedrohung und aktuelle,
@@ -1555,9 +1631,22 @@ zugelassenen Wertung unter derselben Kampagne. Den vollständigen Vertrag führt
 Die gegnerische Angriffswahl aufgrund sichtbarer Entwicklungsmarker wird durch
 die bisherige Zugriffsexpositionsbewertung weiterhin nicht vorhergesagt.
 
-Ein vorbereitetes Zielremote bleibt über Economy-, Draw-, Punish- und
-Central-Responses erhalten. Remote-Optionswert, Defense-Wert, Fundingwert und
-Scorewert werden getrennt zugerechnet.
+Das Scoring-Remote-Projekt prüft nach Economy-, Draw-, Punish- und
+Central-Responses erneut, ob das vorhandene Fort für den Scoreplan geeignet
+ist. Ein vorbereitetes Zielfort behält seine `targetBindingRevision` über den
+letzten Klick, den Runner-Zug und den Beginn des nächsten Corp-Zugs. Ein
+fehlender Platzierungsnachweis ohne aktuelle Agenda-Installationsoption hält
+die Zielbindung im Status `assessment_unknown` ohne weiteren Support-Need.
+Verschwindet das Fort, ist der Root für eine Agenda ungeeignet oder übernimmt
+ein anderes Projekt das Ziel, gibt der Plan die Bindung frei. Ein eigener
+Score-Consumer kann das bestehende Fort regulär übernehmen. Der
+[Engine-Regressionstest](../../../packages/ai/src/plans/corp-remote-project-signals.test.ts)
+prüft Zugwechsel, Root-Belegung und Reservierung.
+
+Remote-Optionswert, Defense-Wert, Fundingwert und Scorewert werden getrennt
+zugerechnet. Den aktuellen Vergleich von Zugriffslage, Fortquote und
+finanzierten Rez-Pfaden führt der
+[Defense-Planvertrag](#gebundener-installations--und-rezvergleich).
 
 ### Vertikale Implementierung des Scoring-Remotes
 
@@ -1578,6 +1667,67 @@ Projektionsdienst. Das Remote-Modul besitzt weiterhin keine eigene ICE-,
 Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
+
+### Gebundener Installations- und Rezvergleich
+
+Die globale Installationsbewertung liest das vollständige Ausgangsfort mit
+Root und den aktuellen Begegnungsquotes seiner installierten ICE. Die
+qualitative Entwicklung vergleicht zuerst die Zugriffslage. Bei gleicher
+Zugriffslage zählen Credit-Tax, gebundene Mittel und Gefährdungen. Damit kann
+eine neue äußere Schicht den Schutz verschlechtern, wenn sie einen
+Positionsbonus entfernt und erst dadurch Zugriff ermöglicht.
+
+Für die Reife installierter Remotes liefert die Engine im privaten
+Entscheidungsinput `corpRemoteRezPlanning`. Eine Unabhängigkeitsbescheinigung
+erlaubt die Zusammensetzung fester Rez-Zweige. Bei Wechselwirkungen quotiert
+die Engine geordnete Rez-Präfixe und leitet innere Begegnungen auf dem
+bezahlten Nachherbrett neu ab. Vergangene Begegnungen behalten ihre Fakten.
+Der Beleg bindet Fort, ICE-Reihenfolge und StateVersion. Er beschreibt eine
+bedingte Finanzierung und enthält keine zukünftige Aktions-ID.
+
+Die Teilmengensuche bewertet kurze Rez-Wege zuerst. Sobald ein finanzierter
+und ein bislang günstigster schutzwirksamer Kandidat feststehen, können rein nach
+Kosten und Länge unterlegene Zweige entfallen. Ausstehende Vergleiche bleiben
+bei erreichtem Arbeitsbudget sichtbar. Ein vollständig quotierter finanzierter
+Stopp bleibt nutzbar, auch wenn ein günstigerer Weg noch nicht ausgeschlossen
+werden kann. Der explizite Vollständigkeitsmodus verlangt die gesamte
+relevante Prüfung. Ohne finanzierten Schutzbeleg lässt eine offene Suche die
+Remote-Reife ausdrücklich offen. Ein unbewiesener Mindestpreis löst keinen
+Funding- oder Ausbauauftrag aus.
+
+Discovery, Assessment, Materialisierung, Zugplanung und Disposition lesen
+dieselbe Defense-Bewertung für einen gebundenen Entscheidungsstand. Die
+Wiederverwendung bindet auch die aktuelle Aktionsmenge und den fachlichen
+Kontext. Eine neu projizierte Position oder geänderte Supportbindung erhält
+ihre eigene Bewertung. Zugplanung und Diagnose übernehmen die vom Owner
+zugelassenen Routen sowie belegte offene Finanzierungsbedarfe.
+
+#### Kontrollmessung
+
+Am 09.12.2026 verglich Node.js 24.22.3 unter Windows denselben Engine-Aufbau
+mit dem Ausgangsstand `4c52e3c87`. Die beiden Hauptphasen-Stellungen boten
+acht LegalActions. Jeder `chooseAiAction`-Aufruf begann mit einem leeren
+residenten Portfolio und wählte in beiden Ständen dieselbe Aktion. Die
+Werte sind Mediane nach dem Aufwärmen. Der separate Solver-Aufbau verwendete
+feste Ein-Credit-Stopps und ein leeres sichtbares Runner-Rig.
+
+| Messung                                             | Ausgangsstand | Überarbeitet |
+| --------------------------------------------------- | ------------: | -----------: |
+| Entscheidung mit zwei HQ-ICE                        |      12,79 ms |     13,75 ms |
+| Entscheidung mit acht HQ-ICE                        |      41,44 ms |     11,77 ms |
+| Auswahl der Defense-Routengruppe bei acht HQ-ICE    |            12 |            5 |
+| Prüfung der Defense-Signalliste bei acht HQ-ICE     |            20 |            5 |
+| Aufrufe des geteilten Schutzsolvers bei acht HQ-ICE |            38 |           42 |
+| Schutzsolver mit zwölf festen ICE                   |     137,49 ms |      0,32 ms |
+| Reifevergleich mit zwölf ICE                        |      30,30 ms |      0,44 ms |
+| Corp-Sicht für das Remote mit zwölf ICE             |       2,88 ms |      3,65 ms |
+
+Die getrennte Liquiditäts- und Vorbereitungssicht nutzt zusätzliche
+Solveraufrufe. Die kürzere Teilmengensuche senkt ihren Aufwand im tiefen
+Kontrollaufbau. Mit 13 ICE fand sie weiterhin einen finanzierten Ein-Credit-
+Stopp. Die native Reifequote kostete im selben Aufbau zusätzlichen Aufwand
+in der Corp-Sicht. Die nativen Gegenproben prüfen zusätzlich die Bindung der
+Fortquote, deren Abwesenheit auf Runner-Seite und den identischen Replay-Hash.
 
 Statischer Trashschutz für gespeicherte und installierte Karten wird durch
 `fort-trash-protection.ts` im bestehenden Defense-Owner bewertet.
@@ -2265,6 +2415,13 @@ Aktivierungszahlung vortäuschen. Die Quote garantiert keinen späteren Run oder
 Fortzutritt. Während eines Runs gilt die Vorbereitung nur im passenden Fort
 vor dem ersten Zugriff; danach wird diese Reaktion nicht nachträglich bewertet.
 
+Auch der Verzicht auf eine angebotene normale Reparatur gehört zu Defense.
+Eine vollständige native Rettungsquote ohne aktuell finanzierten Erhaltungsbedarf
+erhält dieselbe Fachbewertung und eine ausdrückliche Nichtbedarfszuordnung.
+Unvollständige Quotes werden dadurch nicht zu einer sicheren Ablehnung.
+Der native Gegenfall lässt Hinterausgang überlastet, wenn sein Fort keinen
+Rettungsempfänger mehr enthält; die bestehende positive Reparatur bleibt erhalten.
+
 `root-to-hq.ts` bewertet die aktuelle optionale Rettung. Eine gefährdete Agenda
 oder gewöhnliche Node kann gerettet werden; sichere, unbekannte oder als
 Zugriffsfalle wirksame Ziele erhalten keinen pauschalen Rettungsbonus. Die
@@ -2382,15 +2539,21 @@ eigenständig. D30 und D33 aus `match_d09dda4456c9eefc` binden den Wechsel
 zu HQ. Eine einzelne frühere HQ-Sichtung und unmittelbar wirksamer
 Remote-Schutz prüfen die Grenzen der Priorisierung.
 
-Bei zwei öffentlich belegten Eingängen zum selben spielentscheidenden
-Zentralzugriff vergleicht Defense die tatsächlich leichter erreichbare
-Route. Ein finanzierter Ausbau des schwächeren Eingangs ist vorzuziehen,
-wenn er dessen Zugriffsquote oder Breakkosten nachweislich verbessert und
-die bisher finanzierte Deckung des anderen Eingangs aus der gemeinsamen
-Bank erhalten bleibt. Die verfügbare Restbank und Agendapunkte für andere
-Schutzbedarfe dürfen dabei gegenüber dem direkten Ausbau nicht sinken.
+Bei mehreren öffentlich belegten Eingängen zum selben spielentscheidenden
+Zentralzugriff vergleicht Defense die vollständige Menge der bekannten
+Zugangswege. Die höchste Zugriffschance entscheidet zuerst. Bei gleicher
+Chance zählt das auf dem Zugriffsweg verbleibende Runner-Guthaben. Bleibt
+der schwächste Eingang gleich, entscheidet der nächstschwächste. Ein
+Alternativausbau benötigt die aktuelle LegalAction und den finanzierten
+Schutzgewinn am eigenen Eingang. Die gequoteten Reserven für alle anderen
+Eingänge werden gemeinsam in Credits und Agendapunkten erhalten. Auch
+verbindliche Score-Reserven und die Restmittel der Vergleichsroute fließen in
+die Zulassung ein. Fehlende Pfadbelege lassen die gemeinsame Bewertung offen.
+
 P742 G11/D277 prüft die über Archives umgeleitete HQ-Route mit und ohne
-sichtbare Umleitung.
+sichtbare Umleitung am produktiven Plan. Der
+[Vergleich mit drei Eingängen](../../../packages/ai/src/corp/defense/terminal-entry-protection.test.ts)
+prüft mit gebundenen Modellwerten die Rangfolge und das geteilte Budget.
 
 Vor einer ausgewählten ICE-Installation kann Defense eine kostenlose Root-Rez
 als exakt gebundene Kostenvorbereitung ausführen. Die Engine veröffentlicht
@@ -2814,6 +2977,13 @@ behält Vorrang; eine agenda-freie Zentrale erzeugt aus dieser Regel keinen
 künstlichen Bedarf. Die Regel ist vollständig symmetrisch und begründet weder
 eine feste HQ-Priorität noch ein dauerhaftes „Core Remote“.
 
+Die zentrale Risikoeinstufung priorisiert vergleichbare Routen. Ein
+finanzierter terminaler Stopp auf der anderen Zentrale bleibt gegenüber
+einem Teilfortschritt am vorbewerteten Fort im Vergleich. Zugelassene
+Archives- und Remote-Routen bleiben auch bei einem HQ-/R&D-Nahgleichstand
+im Schutzvergleich. Eine Engine-Zufallsauswahl setzt zusätzlich vergleichbare
+Zugriffsfolgen sowie gleiche quotierte Ressourcen der konkreten Köpfe voraus.
+
 Die Materialisierung bindet dabei genau eine ICE-Instanz an genau einen
 Zielserver. Alle anderen aktuell legalen ICE-Server-Kombinationen, die nicht
 Teil eines eigenen weiterhin echten Defense-Steps sind, werden vom globalen
@@ -3175,6 +3345,16 @@ Planverträge; sie werden nicht zu einem pauschalen numerischen
 ist starke HQ-Evidence, aber kein absolutes Gebot, ungeachtet der aktuellen
 Runnerlinie sofort HQ-ICE zu installieren.
 
+Erfolgreiche HQ-Zugriffe bleiben in der Angriffshistorie. Sie begründen
+akuten HQ-Schutzbedarf bei aktuell gefährdeten Agendas, wichtigen
+trashbaren Karten, Karten im Fort oder einem öffentlich erkennbaren
+Ertrag aus erfolgreichen Runs. Bleibt die Beute aus, kann die Corp das
+passende ICE für den finanzierten Schutz der Agenda im Scoring-Remote
+einsetzen. Bei der Zusammenführung zweier Projektionen derselben Agenda
+ergänzt die Kapazitätsquote des nächsten Zuges den aktuellen,
+aktionsgebundenen Schutzbedarf des Score-Projekts. Der Defense-Plan
+prüft die zugehörige Installationsroute und ihre Rez-Reserve.
+
 Das residuale Corp-Deckinventar folgt dem sichtbaren Kartenbesitzer, nicht
 dem Controller einer Zone: Runner-eigene Bonuspunktkarten im Runner-Scorebereich
 werden nicht vom Corp-Snapshot abgezogen. Corp-eigene Karten im öffentlichen
@@ -3283,6 +3463,19 @@ erneute Zahlung; brechbares, unbekanntes oder veraltet quotiertes ICE begründet
 keine behauptete Schutzgarantie. Sichtbare Basiscredit-Vorbereitung des Runners
 wird im jeweiligen Zeithorizont berücksichtigt.
 
+Die Ausgabenzulassung schützt gemeinsam finanzierbare Ansprüche. Für ein eher
+teures ICE desselben Forts entsteht keine zusätzliche Reserve, wenn eine
+günstigere vollständig quotierte Alternative den Zugriff bereits stoppt.
+Ein belegter relevanter Tax-Pfad bleibt bei offenem Zugriff als eigener
+Schutzeffekt erkennbar. Gebundene bereits eingerechnete Rez-Kosten reduzieren
+nur den Anspruch mit der betreffenden physischen ICE-Instanz. Eine im
+aktuellen Angebot nachgewiesene Basiscredit-Aktion zählt nur innerhalb der
+verbleibenden Vorbereitungsklicks. Bereits finanzierte Ansprüche werden
+zuerst mit dem Guthaben vor und nach der Ausgabe verglichen. Weitere
+erreichbare Ansprüche verwenden separat den Vorbereitungshorizont. Die
+terminale Scorezulassung vergleicht die tatsächlich verfügbare Liquidität
+ihres gewerteten Präfixes.
+
 Vor der Zulassung einer produktiven aktuellen ICE-Rezroute vergleicht derselbe
 Defense-Owner deren vermiedenen bedingten Agendapunktverlust mit finanzierbaren
 Schutzwegen anderer Server. Ein aktuell möglicher spielentscheidender Zugriff
@@ -3337,15 +3530,19 @@ Der actor-sichere D7-
 Checkpoint `match-52de-defense-reserve.test.ts` prüft HQ-Erhalt, letzten Klick,
 Zusatzruns, ausreichendes Budget, Matchpoint, unbekannte Quotes und Determinismus.
 
-Davon getrennt bleibt die Wirksamkeit reiner bezahlter Rez-Tax bei einem
-terminalen Zugriff prüfpflichtig. In Match 52de/D38 zertifiziert die Engine
-3 Corp-Credits für Wall of Static und 1 Runner-Credit zum Brechen mit Dwarf.
-Der Runner besitzt 6 Credits und greift auf die spielentscheidende Agenda zu.
-Die lokale Route bleibt als `exact_resource_exchange` produktiv; mangels
-Folgerun greift keine serverübergreifende Reserve. Ein exakt quotierter
-Ressourcentausch belegt hier keinen verhinderten Steal. Der offene
-Bewertungsauftrag gehört zu `corp.defend_servers`, nicht zu den Spielregeln;
-ein anderes einzelnes Rez ist noch kein Nachweis einer rettenden Gesamtlinie.
+Bei einem spielentscheidenden Zugriff prüft Defense den Wert eines bezahlten
+Rez für den laufenden Run. Bleibt der Zugriff sicher und reichen die
+verbleibenden allgemeinen Runner-Credits für alle bekannten Steal-Kosten,
+verwirft der Owner einen reinen Ressourcentausch. Ein solcher Rez kann Teil
+einer finanzierten Schutzfolge bleiben, wenn diese den Zugriff reduziert oder
+das Steal-Budget unter die quotierte Kostengrenze drückt. Die Engine liefert
+die Kostengrenze für die bekannten Agenda-Ziele in einem Remote oder in
+Archives im privaten, an Run und StateVersion gebundenen Corp-Input. Der
+Verzicht gilt auch beim letzten Runnerklick. Der
+[native Gegenfall zu 52de/D38](../../../packages/ai/src/corp/defense/defense-protection-review.native.test.ts)
+prüft den Verzicht auf die Zahlung von drei Credits gegen einen Credit
+Breakkosten, den bei knappen Runner-Credits wirksamen Rez und die Behandlung
+des gleichen Ressourcentauschs bei gewöhnlichem Zugriff.
 
 Eine Rez-Entscheidung ist ein fenstergebundener Urgent-Response-Modus
 desselben Verteidigungsplans. Solange dieses Fenster offen ist, beschränkt es
@@ -3478,14 +3675,13 @@ gebundenes eigenes Inventar; fehlende Fakten bleiben unknown. Der Fact
 beschreibt eine Möglichkeit, keine Zielwahrscheinlichkeit. Der bestehende
 globale Defenseowner lässt sie zur exakten Install-/Fundingprüfung zu.
 
-Paarung 739, G4 D174 zeigt die Grenze der qualitativen Bewertung nach der
-Zulassung. Die Data-Wall-Installationen auf HQ, Archives und Remote 1
-erhalten im Verteidigungsvergleich jeweils den Wert 18. Die KI wählt HQ. Der
-folgende Runner-Zug erreicht HQ mit öffentlich installiertem Shredder Uplink
-Protocol über das freie Archives. Bei der Bewertung einer besseren
-Allokation sind der zusätzliche Schutz am gemeinsamen Zugriffsziel, die
-Rezreserve, die Breakkosten des Runners und seine bezahlbaren Ausweichrouten
-gemeinsam zu prüfen.
+Die historische Fehlwahl in Paarung 739, G4 D174 betraf den Zugang zu HQ
+über freies Archives. Die Data-Wall-Installationen auf HQ, Archives und
+Remote 1 erhielten jeweils den Wert 18. Die KI wählte HQ. Der Runner
+erreichte HQ anschließend über das öffentlich installierte Shredder Uplink
+Protocol. Der gemeinsame Zugangsvergleich berücksichtigt diese Ausweichroute,
+sobald Zugriffsziel, aktuelle Pfade und die Finanzierung vollständig belegt
+sind.
 
 Für einen offenen, legalen Eintritt zu einer unmittelbar siegbringenden
 Zentralagenda kann eine einzelne feste Trace-ICE-Schicht den direkten
@@ -3606,7 +3802,12 @@ fortabhängigen ICE-Installationskosten. Dr.-Dreff-Kostenregeln dürfen nicht
 auf Jenny übertragen werden; weitere Karten derselben groben Effektfamilie
 benötigen ebenfalls ein eigenes Modell.
 
-Die nachfolgende Dr.-Dreff-Choice bleibt an `corp.defend_servers` gebunden.
+Die nachfolgende temporäre HQ-ICE-Choice bleibt an
+`corp.defend_servers` gebunden. Der gemeinsame Engine-Choice-Vertrag
+identifiziert die Fähigkeit über ihren mechanischen Typ. Bekanntheit,
+passende Kartendefinition und gerezzte Quellinstanz werden am aktuellen Fort
+geprüft. Die Defense-Instanz wird aus der kanonischen Portfolioidentität
+abgeleitet.
 Defense und Payload-Erzeugung prüfen denselben Choice-Vertrag. Aktueller
 Timingpunkt, StateVersion, Quellinstanz und auswählbare Options-IDs müssen
 mit dem LegalAction-Angebot übereinstimmen. Die private Engine-Choice benennt
@@ -3724,6 +3925,15 @@ verdeckte Runnerkarten werden nicht einbezogen. Die Engine-Fälle in
 `corp-program-trash-coverage.test.ts` prüfen Zielwirkung, Ersatzbreaker,
 Grenzen, Defense-Ownership, Choice-Bindung und deterministisches Replay.
 
+Gezielte permanente Breaker-Stärkemarker gehören mit der Phase
+`resolve_breaker_counter` ebenfalls zu `corp.defend_servers`. Der Fachowner
+bindet Betrag aus dem kompilierten Semantikprofil, aktuelle Engine-Subroutine,
+Run, Quelle, Choice, Zieloption und StateVersion vor der Zugrestsuche. Die
+begrenzte Bewertung öffentlicher aktueller Kartenwerte behauptet keinen
+hypothetischen Abdeckungsverlust; Stärke und Pumpkosten kommen weiterhin aus
+der Engine. Native Installation, Rezzen, unterschiedliche Zielbewertungen und
+Ausführung führt der [gemeinsame Marker-Vertrag](../card-rules/icebreaker-strength-counters.md).
+
 Hardwarezerstörung nach einem erfolgreichen ICE-Trace bleibt auch nach dem
 Run-Ende bei `corp.defend_servers`. `trace-hardware-trash-choice-facts.ts`
 prüft den nativen Trace-Ursprung, den expliziten aktuellen Rezstatus, das
@@ -3820,12 +4030,24 @@ Bewertung und Materialisierung. Die Live-Runtime ruft die Signalbildung auf;
 die Registry registriert die Factory. Gemeinsame taktische Planstandards liegen
 in `plans/corp-tactical-module-support.ts`. Sichtbare zentrale Druck- und
 Pflichtzieh-Fakten bleiben gemeinsam nutzbare Eingaben der Purge-Bewertung.
+Der Owner erfasst die sichtbaren Marker für die benötigten Bereiche
+einmal pro Entscheidung. Gemeinsame Virus-Pools lassen sich ohne Scan der
+installierten Karten auswerten. Die übrigen Angebote greifen auf die
+Fakten für den Basis-Purge, die Korp, ein Fort oder ein einzelnes ICE zu.
+Entdeckung, Bewertung und Materialisierung teilen die Zuordnung der
+Purge-Kandidaten nach Action-ID. Der ICE-Bonus
+verwendet wirksame Engine-Subroutinen aus der aktuellen oder gebundenen
+Post-Rez-Quote. Überlastetes ICE mit leerer Quote erhält keinen Bonus.
 
 Counter unter ihrer aktiven Wirkungsschwelle erhöhen weder den sichtbaren
 Druck noch den materiellen Purge-Wert. Crumble benötigt wie Garbage,
 Highlighter und Cascade mindestens zwei Counter; ein einzelner Vienna-Counter
 ist bereits aktiv. Insbesondere darf Crumble mit einem Counter neben Vienna
-mit einem Counter keine positive Purge-Zulassung erzeugen.
+mit einem Counter keine positive Purge-Zulassung erzeugen. Pox und Fait
+Accompli bilden pro Fort und Markerart getrennte vollständige Paare. Die
+Purge-Bewertung verwendet dieselbe Paarzählung wie die Installationskosten
+und die Agenda-Schwierigkeit der Engine. Insbesondere erzeugen je ein
+Pox- und ein Fait-Marker gemeinsam keine aktive Wirkung.
 
 Signalbildung und materieller Purge-Wert verwenden für gemeinsame
 Corp-Counterpools denselben statischen Engine-Fact
@@ -3887,7 +4109,11 @@ bewertet; die bekannte Pflichtziehrate begrenzt den Horizont zusätzlich.
 Ein positiver dauerhafter Aktionsverlust wird dem bestehenden Virus-Owner als
 kritischer Druck gemeldet. Sofortige Score-Konversion und eine zu kurze
 Restlaufzeit bleiben Gegenargumente, ohne den Counter als wirkungslos zu
-klassifizieren.
+klassifizieren. Das Signal trägt den aus diesen Folgen berechneten
+Wirkungswert bis zur Planbewertung in der bestehenden Defense-Dimension.
+Der Planvergleich verwendet den Wirkungswert in der Nutzenskala des
+Zugplaners. Dadurch entscheidet bei gleich teuren Ortsvarianten der
+nachgewiesene Nutzen der jeweiligen Entfernung.
 
 Stehen beide Seiten einen Punkt vor dem Sieg und bleiben höchstens zwei
 Pflichtdraws, prüft der Owner einen reinen Highlighter-Purge vor dem
@@ -3910,38 +4136,46 @@ LegalAction belegt den Einstieg. Schutz und tatsächliche Wertung bleiben
 beim Score-Owner. Paarung 934/R2/G17 belegt das verlorene Wertungsfenster
 und zwei ausgeführte Alternativen (SP-936).
 
-Die aktuelle Pflichtdraw-Quote kann bereits durch einen aktiven Viruscounter
-über die verbleibenden R&D-Karten steigen. Passt der Pflichtdraw nach Entfernen
-der gequoteten Virus-Draws in R&D und lässt sich die gesamte Purge-Schuld im
-laufenden Corp-Aktionszug abtragen, meldet der Virus-Owner kritischen Druck.
-Die Quote ist die Untergrenze der aktuellen Ziehpflichten. Weitere
-Zieheffekte und neue Viruscounter können den Bedarf bis zum nächsten
-Corp-Zug erhöhen. In Paarung 942/R1/G5 entfernt der Purge bei einer
-R&D-Karte die Pflicht für eine zusätzliche Karte. Die Corp bezahlt die
-Schuld im laufenden Zug und erreicht einen weiteren Corp-Aktionszug.
-Braucht diese gebundene Aktion sämtliche verbleibenden Corp-Aktionen,
-übernimmt der Zugplaner die aktuelle Ziehpflicht als P2-Bedingung für die
-Linie. Der Eintritt in den Purge darf nicht hinter anderen Aktionen
-projiziert werden. Eine validierte P1-Linie kann das Spiel bereits vor
-der Ziehfrist beenden.
+Der Rettungsnachweis vergleicht den R&D-Bestand vor und nach der Aktion
+jeweils mit dem Bruttobedarf der nächsten Pflichtziehung vor einer
+Rückführung. Ein globaler Purge entfernt nur die gequotete Virus-Ziehpflicht,
+die unter allen aktuellen Erhaltungsoptionen entfällt. Der Engine-Fact
+`quoteCorpGlobalPurgeMandatoryGrossDraw` verwendet dazu dieselben
+Erhaltungsquellen und dieselbe Kapazität wie die Runner-Choice. Er berücksichtigt
+den größten tatsächlich erhaltbaren Virus-Ziehbedarf und den unveränderten
+Ziehersatz. Weitere Veränderungen im folgenden Runner-Zug liegen außerhalb
+der Quote.
+
+Passt der gequotete Bruttobedarf in R&D und lässt sich die gesamte Purge-Schuld
+im laufenden Corp-Aktionszug abtragen, meldet der Virus-Owner kritischen Druck.
+Braucht die gebundene Aktion sämtliche verbleibenden Corp-Aktionen, übernimmt
+der Zugplaner die aktuelle Ziehpflicht als P2-Bedingung und schützt den
+rechtzeitigen Eintritt in den Purge. Eine validierte P1-Linie kann das Spiel
+bereits vor der Ziehfrist beenden.
 
 ### Nachherhorizont bei lokalem Purge mit Draw
 
 `CorpZoneTransitionProjection` führt neben Verbrauch und Rückführung die
-verbindlichen Zählfakten `mandatoryBaseDrawCountAfter` und
-`mandatoryVirusDrawCountAfter`. Sie stammen aus der kanonischen
+verbindlichen Zählfakten `mandatoryBaseDrawCountAfter`,
+`mandatoryGrossDrawCountAfter` und `mandatoryVirusDrawCountAfter`. Sie stammen aus der kanonischen
 Pflichtdraw-Ableitung nach den vorausgehenden deterministischen Effekten.
-Für lokale Virusentfernung führt die Engine den vorhandenen Mutationsowner
-auf einer isolierten Kopie aus und quotiert danach den normalen Ziehersatz.
-Gezogene Identitäten werden nicht vorhergesagt. Alle Produzenten und der
-positive AI-DTO-/Faktenpfad führen die neuen Pflichtfelder mit.
+Die Engine ermittelt die Fort- und ICE-Positionen beim Erfassen der
+Purge-Orte. Fort- und ICE-Purges teilen dieselbe count-only Ziehquote. Für den
+Purge auf der Korp entfernt derselbe Counter-Owner die Marker auf einer
+isolierten Kopie des gemeinsamen Virus-Pools und leitet daraus die
+Pflichtziehung neu ab. Die Berechnung verwendet die gemeinsamen Engine-Fakten
+für gescorte Agenden und Ziehersatz. Für jedes Angebot bindet die Engine die
+Zahlen an Quelle, Modus, Action-ID und StateVersion. Der positive
+AI-DTO-/Faktenpfad übernimmt diese Felder.
 
 Virusbewertung und gemeinsame Draw-Ablehnung konsumieren dieselbe aktuelle
 Zonenquote. Ein lokaler Purge erhält `removesMandatoryDrawShortfall`, wenn
 sein bezahlbarer Effekt die aktuelle Pflichtziehfrist tatsächlich beseitigt
-und der Bestand nach dem Draw die neue Pflichtmenge deckt. Dieser belegte
-Survival-Bedarf darf den optionalen Dreikartenpuffer überstimmen; unmittelbarer
-Deckverlust und unzureichende oder unbekannte Nachherfakten bleiben geschlossen.
+und der Bestand nach dem Draw den vollständigen Bruttobedarf deckt. Dieser
+belegte Survival-Bedarf darf den optionalen Dreikartenpuffer überstimmen.
+Unmittelbarer Deckverlust und unzureichende oder unbekannte Nachherfakten
+bleiben geschlossen. Die lokale Operation löst keine Erhaltungswahl für
+ausgesetzte Aktionen aus.
 Fremde Orte beseitigen keine unberührten Korp-Marker. Die Erholungshorizonte
 berücksichtigen ebenfalls Nachherbestand und Nachherziehrate.
 
@@ -3954,8 +4188,13 @@ Die reguläre Regression
 `packages/ai/src/corp/virus-pressure/local-purge-draw-horizon.native.test.ts`
 sichert Einmal durchwischen 684 mit einer und drei Restaktionen, drei und vier
 Karten, Korp-/Fort-/ICE-Orten, unzureichendem Vorrat, fehlenden Pflichtfeldern,
-Kosten, Plan-/Step-/Route und Replay. Der positive Pfad reicht bis zur
-tatsächlichen nächsten Pflichtziehung. Die bestehende Operationssuite prüft
+Kosten, Plan-/Step-/Route und Replay. Native Gegenfälle prüfen die
+Bruttoziehung mit Strategic Planning Group, einen globalen Rettungsweg
+gegenüber einem tödlichen lokalen Draw sowie sichere und unsichere
+Erhaltungszweige mit Code Viral Cache bis zur tatsächlichen Pflichtziehung.
+`packages/ai/src/corp/virus-pressure/purge-impact.native.test.ts` prüft
+konkurrierende Ortsvarianten bis zur nächsten Aktionsschuld und den getrennten
+Fortmarker-Effekt an den nativen Kosten. Die bestehende Operationssuite prüft
 weiterhin den normalen Draw-/Bottom-Modus und den verschachtelten Ziehersatz;
 ihre Defense-Fixture erzeugt den aktuellen Zustand nativ statt ein historisches
 Replay mit veralteten StateHashes nachzuladen.
@@ -3963,6 +4202,35 @@ Replay mit veralteten StateHashes nachzuladen.
 ## 6. `corp.economy`
 
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
+
+Die Engine veröffentlicht die ausstehende Pfändung künftiger Creditgewinne
+nur in der eigenen Corp-Sicht. Funding und Zugprojektion verwenden dieselbe
+Tilgungsrechnung wie die Engine. Bruttogewinn, Tilgung und im Pool verfügbare
+Credits bleiben getrennt. Die Restschuld wird über die bewerteten Schritte
+fortgeschrieben. Ein Pfändungsschritt kann Teil einer bezahlbaren Folge sein,
+ohne bereits liquide Finanzierung zu leisten.
+
+Die aktuelle Fundingroute bindet Zielbetrag und projizierten Pool getrennt.
+`covered_guaranteed` bescheinigt die vollständige Deckung, `partial_guaranteed`
+einen gebundenen Fortschritt bei offenem Restbedarf. `search_incomplete`
+kennzeichnet ein erschöpftes Suchbudget ohne vollständigen Beleg. Die Suche
+verwendet reguläre Restaktionen und aktuell quotierte Nutzungsgrenzen. Sichere
+Ertragsobergrenzen schließen unmögliche Zweige früh aus. Lediglich der
+aktuell gebundene Kopf ist ausführbar.
+
+Der Aufbau eines wirtschaftlichen Nodes verwendet die private Engine-Quote
+für dessen tatsächliche Installation mit folgendem Rez. Sie bindet Quelle,
+Ziel, aktuelles Angebot und StateVersion. Der Engine-Pfad prüft den Aufbau auf
+einer isolierten Projektion einschließlich regulärer Zahlungsquellen. Economy
+vergleicht den vollständigen Quellpreis mit der Score-Reserve und den nach
+Setup verbleibenden allgemeinen Pool mit der Defense-Reserve. Offene Responses
+und nicht unterstützte Zusatzkosten haben keinen behaupteten Folgepreis.
+
+Der Löser für Creditgewinn-Zuweisungen wird über `corp_credit_gain_allocation`
+an die bereits ausgewählte Economy-Route gebunden. Die kartenspezifische
+Darstellung bleibt Teil der Engine-Presentation. Der Scheduler validiert und
+bindet Economy-Kandidaten für seinen aktuellen Entscheidungskontext einmal.
+Nach der nächsten Engine-Aktion werden Fakten und Kandidaten neu abgeleitet.
 
 Die bestehende `corp-start-of-turn-order-choice.ts` löst die aktuelle
 Engine-Reihenfolge vollständig angebotener reiner Zugbeginn-Gutschriften
@@ -4151,8 +4419,10 @@ verwerfen eine laufende Funding-Bindung nicht. Erträge gelten erst nach der
 realen Auszahlung als liquide. Paarung 569 G9 D201 belegt Installation,
 kostenlosen Rez und zwei Auszahlungen: vier statt drei Credits bei drei
 normalen Aktionen, durchgehend mit demselben Parent und Engine-Replay.
-G12 D211 erhält zwei Basiskredite und Accounts Receivable mit sechs Credits
-Nettozufluss statt des schwächeren Bankaufbaus.
+G12 D211 erhält zwei Basiskredite und spielt Accounts Receivable. Die
+Operation zahlt neun Credits aus und erhöht den Pool nach fünf Credits
+Spielkosten um vier. Die ganze Folge bringt sechs Credits netto und endet
+bei neun Credits im Pool.
 
 Bei mindestens vier HQ-Karten konkurriert eine freiwillige Basis-Ziehaktion
 für zusätzlichen Fortschutz mit der konkreten Finanzierung desselben
@@ -4777,6 +5047,18 @@ Auswahl behält Vertreter für Tag-Druck, Credit-Denial, Hardware-Trash und
 Schaden gegen Agendapunkte. Ausführbarkeit und Priorität folgen erst aus
 der aktuellen Engine-Quote.
 
+Bei variablem Hardware-Trash bindet jede Anfrage eine konkrete positive
+LegalAction. Auch unter dem gemeinsamen Routencap bleiben die günstige
+Variante und ein Vertreter mit größter angebotener Zielmenge erhalten.
+Fehlt jede positive aktuelle Variante, kann die Engine den finanziellen
+Mindestbedarf quotieren. Der Punish-Owner vergleicht den gequoteten
+Mindestverlust an Runner-Credits und die zertifizierte Trash-Menge mit den
+gesamten Korp-Kosten. Die Wertung sättigt mit wachsender Wirkung und setzt
+ein Hardware-Ziel für den Vergleich mit vier Runner-Credits an.
+Der native Power-Grid-Test weist beide Aktionen am selben Brett nach. Bei
+einem Runner-Credit entfernt die Korp zwei Hardwarekarten für zwei Credits,
+bei achtzehn Runner-Credits spielt sie Closed Accounts.
+
 **Klasse:** `bounded_sequence`
 **Rolle:** P1-/P3-Vordergrund; Kind von `corp.punish_campaign`
 **Status:** registrierter produktiver Owner; Fähigkeitsgrenzen siehe Einstieg.
@@ -4833,6 +5115,16 @@ Der bestehende Punish-Owner erkennt die Reaktion nur im tatsächlichen eigenen
 Punktebereich. Sie ist weder eine ausführbare Damage-Action noch ein Beleg,
 dass bereits vorhandene Tags den Auslöser verbraucht haben.
 
+Bei bereits getaggtem Runner hält die begrenzte Routenvorauswahl einen
+zusätzlichen Tag-Präfix mit Folge-Damage offen, wenn öffentlich sichtbare
+gewertete Empfangsquellen einen terminalen Beitrag ermöglichen könnten.
+Gedruckte Beträge dienen nur der Vorauswahl. Ein verbrauchter Erstempfang,
+Prävention, tatsächliche Kosten und der Mindestschaden folgen aus der
+gebundenen Engine-Quote. Der native Test zeigt die P1-Route Datenpool® von
+Zetatech und Urban Renewal mit noch nicht ausgelöster Notfallvollmacht, zwei
+zertifizierte aktuelle Schritte unter demselben Root und ein Flatline-Replay.
+Bei bereits ausgelöstem Empfang bleibt dieselbe Kombination unter P1.
+
 Die Engine-Punishquote verwendet den echten Tag-/Trace-Präfix nach dessen
 Quellkosten. Sie hält die normal gebundene Schadensfolge vor Zufallsabwürfen
 an und quotiert die einzelnen Pakete mit demselben Präventionsverbrauch wie
@@ -4856,6 +5148,18 @@ Trace-Gegenwehr, einmaligen Präventionsverbrauch, unveränderten Ausgangsstate
 sowie Unabhängigkeit von verdeckten Gripidentitäten und dem Abwurfseed.
 Runner-Selbsttag und die kombinierte Runfolge führen der
 [Runner-Vertrag](runner-plan-contracts.md#örtliche-tagzahlung-und-erster-tag-erhalt).
+
+### Freiwilliger Tag-Wurf bei Corp-Zugbeginn
+
+Die Engine publiziert einen eigenen Receipt für Quelle, Ursprungsaktion,
+Version, Zahl der vorausgegangenen Runs, Würfel und Trefferseite. Das
+Wurfangebot bindet `corp.punish_campaign` an die aktuelle Wahl. Der Plan
+bewertet die kostenlose Aussicht auf Tags oder Verbrauch von Runner-Mitteln
+und berücksichtigt sichtbare, beliebig wiederholbare kostenlose
+Tag-Vermeidung. Der Resolver überträgt die gebundene Auswahl. Die Engine
+verbraucht Zufall erst bei ihrer Ausführung. Nummerierte Spielangebote enthalten
+weiterhin nur die Anzeige- und Auswahlfakten. `start-tag-roll.native.test.ts`
+prüft DTO, Owner, Anwendung und deterministisches Replay.
 
 ### Freiwilliger Tag-Trace nach einer Auszahlung
 
@@ -4983,6 +5287,15 @@ sichtbar, aber der erforderliche Intent-/Signalvertrag fehlt, schlägt die
 Runtime als fehlende Planmodulabdeckung fail-closed fehl; sie erfindet weder
 einen Rollenplan noch eine generische Entwicklung.
 
+Bei der gewöhnlichen Installation aus HQ berücksichtigt Ambush die vom
+Score-Owner reservierten Agenda-/Asset-Slots bereits bei der Zielwahl.
+Legale Upgrades belegen diesen Slot nicht. Der Zugriff auf bestehende Forts wird anhand der
+aktiven, Engine-gequoteten ICE und des sichtbaren Runner-Rigs bewertet.
+Ein belegter bezahlbarer Zugriff bietet einen Köder. Ein sichtbarer Stop
+oder eine unbekannte Zugriffsfolge rangiert unter einem offenen neuen
+Remote. Der native Test installiert TRAP! außerhalb des reservierten
+beziehungsweise aktuell nicht erreichbaren Forts.
+
 Jede ausführbare Ambush-Instanz bindet die konkrete sichtbare
 Karteninstanz und die aktuellen `actionIds`. Owner und Materializer prüfen
 bei vorhandenen IDs ausschließlich diese Route; eine zweite Kopie derselben
@@ -5080,9 +5393,26 @@ Der Resolver revalidiert diese Fakten; Änderungen scheitern fail-closed.
 Die nativen G3/D108- und G4/D180-Präfixe aus Paarung530 belegen identisches
 Runner-/Breaker-Cleanup mit drei erhaltenen Corpcredits. G1/D296 mit weiterem
 Access, G26/D95 mit überlebendem Breaker und G31/D405 mit persistentem
-Runnercounter erhalten die Zahlung. Andere bezahlte Zugriffseffekte behalten
-ihre bisherige Aktivierung. Die Bewertung ihres längerfristigen Nutzens bleibt
-eine gesonderte offene Aufgabe.
+Runnercounter erhalten die Zahlung. Die Bewertung des längerfristigen
+Nutzens von Countern und gemischten Effekten bleibt eine offene Aufgabe.
+
+Bei einem einzelnen bezahlten festen Schadenspaket quotiert die Engine die
+tatsächlich angebotenen Optionen. Für die Zahlung verwendet sie den echten
+Übergang bis zum gebundenen Schadensereignis. Vor Zufallsabwürfen bewertet sie
+die sichtbaren Präventionsantworten mit dem gemeinsamen Damage-Packet-Owner.
+Die private Quote bindet Quelle, Run, Choice, Action und StateVersion und
+enthält ausschließlich Mengen. Unaufgelöste Antworten bleiben ausdrücklich
+unbekannt. Nummerierte Angebote enthalten diese Quote nicht.
+
+Ambush vergleicht den dauerhaften Creditverbrauch mit dem geringsten
+belegten Nutzen unter den gequoteten Antworten. Ein sichtbar tödlicher Ausgang
+rechtfertigt Zahlung im jeweiligen Zweig. Sonst zählen je zwei für eine
+verlorene Handkarte oder installierte Karte sowie die verbrauchten
+Runner-Credits. Gleichstand und unbekannter Nutzen führen zum Verzicht.
+Die native Regression für Versiegelte Lieferung belegt Zahlung ohne
+Prävention und Verzicht mit bezahlbarem Angebot trotz eines verbleibenden
+Schadenspunkts nach Force Shield. Der Payload-Resolver prüft die gebundene
+Quote erneut und überträgt die ausgewählte Option.
 Der Window-Resolver besitzt keine eigene Zahlungsstrategie und darf nur die
 exakte Auswahl des aktuellen Ambush-Executors vervollständigen. Fehlende oder
 veraltete Bindungen scheitern fail-closed. Die menschliche Zahlung bleibt
@@ -5702,6 +6032,13 @@ Tests von Wir kennen deine Freunde 663 sichern weiterhin den unveränderten
 Punish-Owner, öffentliche und verdeckte Slots, Zahlung und Replay.
 
 ## Installierte HQ-/Archivfunktionen und ihre Reparatur
+
+Die `root`-Liste des Archives-Forts projiziert den Abwurf und ist kein Nachweis
+installierter Funktionen. Die Setup-Konkurrenz für eine echte HQ-Ziehquelle
+berücksichtigt nur installierte Root-Quellen der übrigen Fortprojektionen.
+Eine offene Archivkarte bleibt auch mit gesetztem `rezzed`-Sichtbarkeitsmerkmal
+eine Abwurfkarte; für sie wird keine installierte Ziehquote angefordert.
+Fehlende Quotes tatsächlicher installierter Quellen scheitern weiterhin sichtbar.
 
 `corp.hand_and_agenda_management` besitzt die aktuellen privaten
 Hand-/Archiv-Choices sowie konkrete Funktionen für dünnes HQ und den fehlenden

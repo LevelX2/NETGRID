@@ -1,3 +1,4 @@
+import { strengthCounterTransferActions } from "./run/strength-counter-transfer-actions";
 import { visibleRunnerSelfDamageEconomyQuote } from "./view/runner-self-damage-economy-quote";
 import { visibleRunnerProgramPreservationQuote } from "./view/runner-program-preservation-quote";
 import { visibleRunnerProgramSearchPreparationQuote } from "./view/runner-program-search-preparation-quote";
@@ -9,6 +10,7 @@ import { visibleCorpHandPreparationQuote } from "./view/corp-hand-preparation-qu
 import { visibleCorpScoreDrawQuote } from "./view/corp-score-draw-quote";
 import { visibleRunnerInstallDiscountQuote } from "./view/runner-install-discount-quote";
 import { visibleRunnerPreEncounterInstallQuote } from "./view/runner-pre-encounter-install-quote";
+import { visibleRunnerInitialPoolInstallQuote } from "./view/runner-initial-pool-install-quote";
 import { projectLegalActionForQuote } from "./action-quote-projection";
 import { visibleRunnerPrivateRdOrderQuote } from "./view/runner-private-rd-order-quote";
 import { runnerDrawTaxQuote } from "./view/runner-draw-tax-quote";
@@ -26,7 +28,10 @@ import {
   invalidateEngineFactFrame,
   readEngineFactInFrame,
 } from "./engine-fact-frame";
-import { visibleRootRezPreparationQuote } from "./view/visible-root-rez-preparation-quote";
+import {
+  visibleEconomyRootInstallationPrice,
+  visibleRootRezPreparationQuote,
+} from "./view/visible-root-rez-preparation-quote";
 import { quoteCorpInstallDrawHorizon } from "./install/corp-install-draw-projection";
 import {
   installCorpRootCardFromEffect,
@@ -95,6 +100,7 @@ import { visibleEncounterStrengthPreparationQuote } from "./view/visible-encount
 import { visibleIceCounterRepairQuote } from "./view/visible-ice-counter-repair-quote";
 
 import { visibleMaintenanceAccessQuote } from "./view/visible-maintenance-access-quote";
+import { visibleCorpAccessDamagePaymentQuote } from "./view/visible-corp-access-damage-payment-quote";
 import { visibleMaintenancePreparationQuote } from "./view/visible-maintenance-preparation-quote";
 import { visibleMaintenanceIncomeRepairQuote } from "./view/visible-maintenance-income-repair-quote";
 import { visibleIceMaintenanceRepairQuote } from "./view/visible-ice-maintenance-repair-quote";
@@ -260,6 +266,8 @@ function buildRunnerActionsForCostPenaltySupportWindow(
     return state.pendingChoice.side === "runner"
       ? [host.actions.buildChoiceAction(state.pendingChoice)]
       : [];
+  if (state.strengthCounterTransfer)
+    return strengthCounterTransferActions(state, "runner");
   const prepaidRun = prepaidRunPaymentContinuationAction(state);
   if (prepaidRun) return [prepaidRun];
   if (state.run?.postPassCancellableFutureIceStrength)
@@ -360,6 +368,8 @@ function buildLegalActionsUnchecked(
     return side === state.pendingChoice.side
       ? [host.actions.buildChoiceAction(state.pendingChoice)]
       : [];
+  if (state.strengthCounterTransfer)
+    return strengthCounterTransferActions(state, side);
   const maintenanceActions = maintenanceAccessProtectionActions(state);
   if (maintenanceActions) return side === "corp" ? maintenanceActions : [];
   if (state.run?.corpPostPassIceReturnToHq)
@@ -517,6 +527,12 @@ export function buildLegalActions(
   )
     actions.push(...runnerHostedCreditReservationActions(host.state));
   for (const action of actions) {
+    const accessDamagePayment = visibleCorpAccessDamagePaymentQuote(
+      host.state,
+      action,
+    );
+    if (accessDamagePayment)
+      action.corpAccessDamagePaymentQuote = accessDamagePayment;
     const scoreDraw = visibleCorpScoreDrawQuote(host.state, action);
     if (scoreDraw) action.corpScoreDrawQuote = scoreDraw;
     const tagQuote = visibleRunnerTagActionQuote(
@@ -595,7 +611,9 @@ export function buildLegalActions(
           defaultHostFactory(state),
           "corp",
           sourceId,
-        ).find((offer) => offer.type === "rez_card" && offer.source === sourceId);
+        ).find(
+          (offer) => offer.type === "rez_card" && offer.source === sourceId,
+        );
       },
     );
     if (handPreparation) action.corpHandPreparationQuote = handPreparation;
@@ -691,6 +709,13 @@ export function buildLegalActions(
       },
     );
     if (rdOrder) action.runnerPrivateRdOrderQuote = rdOrder;
+    const initialPoolInstall = visibleRunnerInitialPoolInstallQuote(
+      host.state,
+      action,
+      () => projectLegalActionForQuote(host.state, action),
+    );
+    if (initialPoolInstall)
+      action.runnerInitialPoolInstallQuote = initialPoolInstall;
     const preEncounterInstall = visibleRunnerPreEncounterInstallQuote(
       host.state,
       action,
@@ -737,10 +762,16 @@ export function buildLegalActions(
       () => projectCurrentCardPreparationForQuote(host.state, action),
     );
     if (rootRescue) action.corpRootToHqQuote = rootRescue;
+    let preparedRoot: GameState | undefined;
+    const projectRoot = () =>
+      (preparedRoot ??= projectCurrentCardPreparationForQuote(
+        host.state,
+        action,
+      ));
     const rootPreparation = visibleRootRezPreparationQuote(
       host.state,
       action,
-      () => projectCurrentCardPreparationForQuote(host.state, action),
+      projectRoot,
       undefined,
       (projected, sourceId) => {
         if (!defaultHostFactory)
@@ -774,6 +805,17 @@ export function buildLegalActions(
       action.payload = {
         ...action.payload,
         corpRootRezPreparationQuoteJson: JSON.stringify(rootPreparation),
+      };
+    const economyInstallation = visibleEconomyRootInstallationPrice(
+      host.state,
+      action,
+      projectRoot,
+    );
+    if (economyInstallation)
+      action.payload = {
+        ...action.payload,
+        corpEconomyRootInstallationPriceJson:
+          JSON.stringify(economyInstallation),
       };
     const counterRepair = visibleIceCounterRepairQuote(host.state, action, () =>
       projectCurrentActivatedAbilityForQuote(host.state, action),

@@ -1,5 +1,6 @@
 import { uniqueBy } from "../../runtime/collection";
-import type { AiDecisionInput } from "@netgrid/shared";
+import type { AiDecisionInput, PublicGameEvent } from "@netgrid/shared";
+import { mergedPublicHistory } from "../../public-event-history";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -71,6 +72,7 @@ export function runnerRecurringEconomySignals(
   const installedSources = (input.playerView.own.rig ?? []).filter((card) =>
     hasNoRunRecurringEconomyCommitment(card.definitionId),
   );
+  const history = installedSources.length > 0 ? mergedPublicHistory(input) : [];
   const installedSignals =
     installedSources.flatMap<RunnerRecurringEconomySignal>((card) => {
       const definitionId = card.definitionId;
@@ -80,11 +82,13 @@ export function runnerRecurringEconomySignals(
       const installedThisTurn = runnerRecurringEconomyInstalledInCurrentTurn(
         input,
         definitionId,
+        history,
       );
       const realization = recurringEconomyRealization(
         input,
         card.instanceId,
         definitionId,
+        history,
       );
       const runDecision = runnerRecurringEconomyRunDecision(
         input,
@@ -259,6 +263,14 @@ export function runnerRecurringEconomySignals(
           evaluation.legalActionId === candidate.actionId,
       );
       if (!action || !handEvaluation) return [];
+      // A current memory requirement belongs to rig development; the
+      // independent recurring return must not replace that install route.
+      if (
+        handEvaluation.developmentRole === "memory_support" &&
+        (handEvaluation.currentNeed === "acute" ||
+          handEvaluation.currentNeed === "useful_now")
+      )
+        return [];
       const installedCompatibleBreakerCount =
         runnerInstalledCompatibleRestrictedCreditBreakerCount(
           input,
@@ -414,13 +426,10 @@ function hasNoRunRecurringEconomyCommitment(
 function runnerRecurringEconomyInstalledInCurrentTurn(
   input: AiDecisionInput,
   definitionId: number,
+  events: readonly PublicGameEvent[],
 ): boolean {
   const turnSerial = input.playerView.turnSerial;
   if (turnSerial === undefined) return false;
-  const events = uniqueBy(
-    [...input.playerView.publicEvents, ...input.eventTail],
-    (event) => event.eventId,
-  );
   return events.some(
     (event) =>
       event.turnSerial === turnSerial &&
@@ -434,11 +443,8 @@ function recurringEconomyRealization(
   input: AiDecisionInput,
   cardInstanceId: string,
   definitionId: number,
+  events: readonly PublicGameEvent[],
 ): { payoutCount: number; value: number } {
-  const events = uniqueBy(
-    [...input.playerView.publicEvents, ...input.eventTail],
-    (event) => event.eventId,
-  );
   let payoutCount = 0;
   let value = 0;
   for (const event of events) {

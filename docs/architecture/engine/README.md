@@ -1,6 +1,6 @@
 # Engine-Architektur
 
-Stand: 2026-12-07
+Stand: 2026-12-09
 
 Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Extraktions-, Migrations-, Audit- und Remediation-Prozesse werden nicht als zweite Architekturhistorie konserviert; ihre Historie liegt in Git.
 
@@ -60,6 +60,17 @@ der zuständige Owner prüft nach der Bereinigung die tatsächlich verbliebenen
 Ziele und Kosten erneut. `choiceContinuationOriginAction` ist ausschließlich
 aktionslokal und wird vor Zustandsprüfung und Hashbildung verbraucht.
 
+## Sichtbare zweckgebundene Corp-Credits
+
+Der Installations-/Rez-Pool ist bereits im angezeigten Gesamtguthaben enthalten.
+`game/view/player-view-projection.ts` leitet dessen eingeschränkten Anteil einmal
+über `corpGeneralCreditAvailability` ab und veröffentlicht dieselbe Menge im
+eigenen Corp-Blick sowie im öffentlichen Gegnerblick des Runners. Eine
+seitenabhängig fehlende Menge darf kein Consumer durch vermutete Null oder
+einen zweiten Ressourcenleser ersetzen. Die native Auszahlungsregression prüft
+beide Sichten; die KI-Sequenz zusätzlich zweckgebundene Finanzierung, tatsächliches
+Rezzen und die anschließende Einnahme.
+
 ## PlayerView-Stealquotes
 
 Die Runner-PlayerView veröffentlicht vollständige aktuelle Steal-Creditquotes
@@ -87,6 +98,17 @@ installierten Position. `game/view/installed-exposure-memory.ts` liest dafür
 ausschließlich öffentliche Beobachtungs- und Brettänderungsdaten. Ersetzen,
 Verschieben oder Umordnen hebt die betroffene Positionsbindung auf; eine
 verdeckte Ersatzkarte erbt keine Identität. Die Karte bleibt ungerezzet.
+Die Runner-KI kann eine beim Zugriff beobachtete Root-Karte weiter für ihre
+Planung verwenden, solange das Zugriffsereignis die aktuelle Instanz und
+Position bindet und ihre Installation fortbesteht. Die Engine verknüpft
+dafür öffentliche Fortereignisse mit der an den Runner gebundenen
+Zugriffsaktion aus dem Journal.
+Alle Mehrfach-Expose-Produzenten, einschließlich des Zugriffs-Triggers,
+verwenden `game/mechanics/installed-corp-exposure.ts` für dieselbe vollständige
+Instanz-/Fort-/Positionsbindung. Karten, Definitionen und Positionen stammen
+aus einer identisch geordneten Beobachtungsmenge; wiederholte Teilwirkungen
+duplizieren ihre Einträge nicht. Fehlende Bindungen bleiben ein sichtbarer
+Produzentenfehler und werden im PlayerView nicht still übergangen.
 Bekanntes ungerezztes ICE erhält aktuelle, bedingte Rezpreis- und
 Begegnungsquotes mit `runnerKnownIceRezQuotes`. Dieser öffentliche Vertrag
 enthält keine privaten Corp-Aktionsvarianten oder Ressourcentauschpfade.
@@ -189,6 +211,12 @@ Actions“ und „Remote Facility“ in `docs/source/Netrunner Errata 1.70.md`.
 Der Regressionstest deckt die zusätzliche Aktion beim Null-Klick-Rez samt
 Kostenprüfung und Replay ab; der KI-Integrationstest deckt kostenloses
 R&D-Recycling nach letzter-Klick-Installation und das nächste Pflichtziehen ab.
+
+Der gemeinsame Builder für gewertete Agenda-Fähigkeiten arbeitet ebenfalls
+bis zum Schließen des Hauptaktionsfensters. Bei null Klicks bleiben seine
+klickfreien Angebote verfügbar. Für Bitte niemanden würgen deckt die native
+Regression ab, wie der letzte Klick einen PDCA-Counter erzeugt, dessen Einsatz
+einen Klick wiederherstellt und dieser für einen Credit verbraucht wird.
 
 ### Ersetzung bei der Corp-Installation in einem Remote
 

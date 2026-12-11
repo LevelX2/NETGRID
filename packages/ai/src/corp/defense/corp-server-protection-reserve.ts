@@ -12,9 +12,11 @@ import {
   corpCurrentRunAccessServerId,
 } from "./corp-central-defense-facts-adapter";
 import {
+  assessCorpScoreProtection,
   compareExactProbabilities,
   type ExactProbability,
 } from "../../runtime/corp-score-protection-assessment";
+import { decisionDerivedValue } from "../../decision-derived-cache";
 
 /** Conditional exposure of this exact terminal HQ agenda after a random shuffle.
  * No hidden R&D order or future Runner action is inferred. */
@@ -144,6 +146,20 @@ export type CorpServerProtectionClaim = Readonly<{
   iceIds: readonly string[];
 }>;
 
+type CorpProtectionClaimScope = Readonly<{
+  centralOnly?: boolean;
+  availableCorpCredits?: number;
+  includeMaterialTax?: boolean;
+  terminalOnly?: boolean;
+}>;
+
+type CorpServerProtectionClaims = Readonly<{
+  claims: readonly CorpServerProtectionClaim[];
+  unknownServerIds: readonly string[];
+}>;
+
+const protectionClaimsByScope = Symbol("corp server protection claims");
+
 export function corpServerAgendaExposure(
   input: AiDecisionInput,
   serverId: string,
@@ -192,13 +208,44 @@ export function corpCurrentRunAgendaExposure(
 export function corpServerProtectionClaims(
   input: AiDecisionInput,
   leavingHqCardId?: string,
-): {
-  claims: CorpServerProtectionClaim[];
-  unknownServerIds: string[];
-} {
+  scope: CorpProtectionClaimScope = {},
+): CorpServerProtectionClaims {
+  const cache = decisionDerivedValue(
+    input,
+    protectionClaimsByScope,
+    () => new Map<string, CorpServerProtectionClaims>(),
+  );
+  const availableCorpCredits =
+    scope.availableCorpCredits ?? input.playerView.own.credits;
+  const key = JSON.stringify([
+    leavingHqCardId,
+    scope.centralOnly,
+    availableCorpCredits,
+    scope.includeMaterialTax,
+    scope.terminalOnly,
+  ]);
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const result = quoteServerProtectionClaims(
+    input,
+    leavingHqCardId,
+    scope,
+    availableCorpCredits,
+  );
+  cache.set(key, result);
+  return result;
+}
+
+function quoteServerProtectionClaims(
+  input: AiDecisionInput,
+  leavingHqCardId: string | undefined,
+  scope: CorpProtectionClaimScope,
+  availableCorpCredits: number,
+): CorpServerProtectionClaims {
   const claims: CorpServerProtectionClaim[] = [];
   const unknownServerIds: string[] = [];
   for (const server of input.playerView.servers) {
+    if (scope.centralOnly && server.id !== "hq" && server.id !== "rd") continue;
     const exposure = corpServerAgendaExposure(
       input,
       server.id,
@@ -213,12 +260,13 @@ export function corpServerProtectionClaims(
       exposure.maximumPoints >=
       input.playerView.agendaPointsToWin -
         input.playerView.opponent.agendaPoints;
+    if (scope.terminalOnly && !terminal) continue;
     const income = terminal
       ? visibleRunnerPreparationIncomePerClick(
           input.playerView.opponent.rig ?? [],
         )
       : 1;
-    const protection = assessBestFundedCorpScoreProtection({
+    const protectionInput = {
       serverIce: server.ice,
       serverRoot: server.root,
       runnerRig: input.playerView.opponent.rig ?? [],
@@ -259,12 +307,13 @@ export function corpServerProtectionClaims(
         : {}),
       targetServerId: server.id,
       observedAtStateVersion: input.playerView.stateVersion,
-      availableCorpCredits: input.playerView.own.credits,
+      availableCorpCredits,
       availableCorpClicks: input.playerView.own.clicks,
       availableCorpAgendaPoints: input.playerView.own.agendaPoints,
       scoreReserve: { creditBreakdown: [], hardClickReserve: 0 },
       maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
-    });
+    };
+    const protection = assessBestFundedCorpScoreProtection(protectionInput);
     if (protection.knowledge !== "known") {
       unknownServerIds.push(server.id);
       continue;
@@ -274,11 +323,26 @@ export function corpServerProtectionClaims(
       protection.protection.runnerAccessSuccessProbability.numerator <
         protection.protection.runnerAccessSuccessProbability.denominator &&
       (protection.minimumSatisfyingRezCost === undefined ||
-        protection.minimumSatisfyingRezCost > input.playerView.own.credits);
-    const credits = partialTerminalProtection
+        protection.minimumSatisfyingRezCost > availableCorpCredits);
+    const current =
+      scope.includeMaterialTax &&
+      (protection.minimumSatisfyingRezCost === undefined ||
+        protection.minimumSatisfyingRezCost > availableCorpCredits) &&
+      protection.totalSelectedRezCost > 0
+        ? assessCorpScoreProtection(protectionInput)
+        : undefined;
+    const materialTax =
+      current?.knowledge === "known" &&
+      protection.protection.runnerCreditsRemainingOnBestAccessPath <
+        current.runnerCreditsRemainingOnBestAccessPath;
+    const useFundedProgress =
+      (protection.fundedProtection && protection.rezSearchIncomplete === true) ||
+      partialTerminalProtection ||
+      materialTax;
+    const credits = useFundedProgress
       ? protection.totalSelectedRezCost
       : protection.minimumSatisfyingRezCost;
-    const costs = partialTerminalProtection
+    const costs = useFundedProgress
       ? protection.selectedRezCosts
       : protection.minimumSatisfyingRezCosts;
     if (
@@ -314,6 +378,7 @@ export type CorpRezOpportunityAssessment = Readonly<{
   reason:
     | "no_followup_click_run"
     | "current_terminal_access"
+    | "terminal_access_unchanged"
     | "current_access_preferred"
     | "no_certified_alternative"
     | "all_alternatives_funded"

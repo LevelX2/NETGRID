@@ -1,5 +1,15 @@
 # Präsentation an Engine- und Servergrenzen
 
+Ein installierte Karten zählender Begegnungssnapshot veröffentlicht Quelle,
+gezählte Menge und den einmal bestimmten Wert. Die Chronik nennt daraus
+Stärkeaufschlag und einzelne Runende-Subroutinen, auch bei Null; sie zählt das
+Rig nicht selbst nach. Automatisches Passieren bleibt im selben Eintrag sichtbar. Brüche verwenden die bestehenden nummerierten
+Subroutinenmeldungen. Beim Abschluss eines temporären HQ-ICE bleiben die
+öffentliche ICE-Definition und die tatsächliche Trash-Folge erhalten; die
+Interventionsquelle ersetzt nicht das passierte ICE. Die native Regression
+`apps/web/app/juniper-samurai-chronicle.test.ts` prüft Eintritt, Brüche,
+Passieren und Runende in DE/EN/FR aus beiden Sichten.
+
 Schadensprävention mit Überlastung nennt Auswahlbeginn, bekannte Quellen,
 Schadensart, tatsächliche Prävention, Rest und Abschaltung. Noch offene
 Prävention ersetzt die vorgezogene Schadensbehauptung eines Subroutineneintrags;
@@ -69,6 +79,16 @@ Regression `one-step-ahead-presentation.test.tsx` prüft beide Sichten und
 native sowie nummerierte Angebote. Gemeinsame Ziehersatzmeldungen nennen
 auch außerhalb einer Installations- oder Wartungsfortsetzung die tatsächliche
 Ablage beziehungsweise Rücklage anstelle einer allgemeinen Auswahlmeldung.
+
+Die normale Brechchronik veröffentlicht die tatsächliche Creditteilung
+aus dem gemeinsamen Zahlungsowner: je bekannte Kartenquelle den verbrauchten
+Betrag sowie Pool-, temporäre und Bad-Publicity-Anteile. Der öffentliche
+Ergebnisowner prüft die vollständige Summe; offene Finanzierungen erhalten
+keinen bezahlten Betrag. Verdeckte Quellidentitäten bleiben verborgen.
+Die Angabe ist in einfachem und vollständigem Modus sichtbar; Nullpreis
+heißt ausdrücklich kostenfrei. Die native Regression
+`apps/web/app/one-hand-clapping-chronicle.test.tsx` prüft DE/EN/FR, beide
+Sichten, unterschiedliche Preise und die tatsächliche Startzugauffüllung.
 
 Ein bezahlter Icebreaker-Überlastungsbruch veröffentlicht
 `breakerEnteredMaintenance` erst nach validierter Quellenzahlung. Der gemeinsame
@@ -881,3 +901,12 @@ Formattertest genügt deshalb nicht. Die native gerenderte Regression
 `apps/web/app/maintenance-audit-native-chronicle.test.tsx` prüft beide Sichten
 und den einfachen wie vollständigen Modus. Fehlende Ergebnisbindungen
 scheitern mit einer konkreten Diagnose statt mit erfundenem Ziel.
+
+Öffentliche, an die ausgespielte Karte gebundene Folgen eines Run-Preps
+gehören wie bei anderen Preps in den gemeinsamen Haupteintrag. Der Runstart
+wird um die tatsächlich aufgelösten Effekte ergänzt; eine zweite Meldung
+mit derselben Quelle entfällt. Fremde Quellen und spätere eigenständige
+Ereignisse behalten ihre Einträge. `through-the-sparks-chronicle.test.ts`
+prüft Durch die Funken mit HQ/R&D, tatsächlichem Netzwerkschaden und Flatline
+sowie in DE/EN/FR aus beiden Sichten und im einfachen und vollständigen
+Chronikmodus. Replay und StateHash bleiben geprüft.

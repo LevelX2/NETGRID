@@ -746,12 +746,24 @@ export function resolvePlanBoundRunnerProgramTrashChoice(
 
 export function bindRunnerDevelopmentSearchEngineContinuation(
   input: AiDecisionInput,
-  result: Extract<PlanSchedulerResult, { lane: "engine_window" }>,
+  result: Extract<PlanSchedulerResult, { lane: "engine_window" | "plan" }>,
   pending: NonNullable<
     ResidentPlanPortfolio["pendingRunnerCostPenaltySupportOrigin"]
   >,
 ): void {
   const portfolio = result.portfolio;
+  const selected =
+    result.lane === "plan"
+      ? {
+          root: portfolio?.rootForegroundInstanceId,
+          executor: result.route.head.planInstanceId,
+          actionId: result.route.head.actionId,
+        }
+      : {
+          root: result.origin.rootPlanInstanceId,
+          executor: result.origin.leafPlanInstanceId,
+          actionId: result.actionId,
+        };
   const executor = portfolio?.instances.find(
     (instance) =>
       instance.instanceId === pending.executorInstanceId &&
@@ -772,9 +784,9 @@ export function bindRunnerDevelopmentSearchEngineContinuation(
     state.signal?.phase === "execute" &&
     (executor?.executionState === "executor" ||
       executor?.executionState === "preempted") &&
-    result.origin.rootPlanInstanceId === pending.rootPlanInstanceId &&
-    result.origin.leafPlanInstanceId === pending.executorInstanceId &&
-    result.actionId === pending.originalActionId &&
+    selected.root === pending.rootPlanInstanceId &&
+    selected.executor === pending.executorInstanceId &&
+    selected.actionId === pending.originalActionId &&
     commitment.selectedActionId === pending.originalActionId &&
     commitment.plannedAtStateVersion === pending.selectedAtStateVersion &&
     commitment.selectedAtStateVersion === pending.selectedAtStateVersion &&

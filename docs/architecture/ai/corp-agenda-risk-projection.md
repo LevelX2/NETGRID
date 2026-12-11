@@ -439,6 +439,17 @@ Diese Prüfungen sind native Funktions- und Regressionsnachweise. Eine veränder
 Selbstspiel-Siegquote oder eine Vorhersage des gegnerischen Angriffsziels wird
 daraus nicht abgeleitet.
 
+### Defense-Installationsbewertung
+
+Defense vergleicht das vollständige Fort mit den aktuellen Post-Rez-Quotes
+und schützt gemeinsam finanzierbare Rez-Pfade. Die nativen Regressionen
+prüfen den Installationsvergleich und den günstigsten belegten HQ-Stopp nach
+einem Advance. Die Allokationsproben sichern die zugelassenen Routen für
+HQ, R&D und Archives bis zur Materialisierung ab.
+[Defense-Planvertrag](corp-plan-contracts.md#gebundener-installations--und-rezvergleich)
+· [Native Schutzregressionen](../../../packages/ai/src/corp/defense/defense-protection-review.native.test.ts)
+· [Allokationsproben](../../../packages/ai/src/corp/defense/defense-allocation-precedence.test.ts)
+
 ## Laufzeit und Optimierungsansätze
 
 Messstand: 2026-12-07, Node.js 24.22.3 unter Windows.
@@ -951,3 +962,31 @@ Die separate Messung der aktuellen Sicht und der nativen Risikoquoten
 zeigt bei sieben Forts zusätzlichen Aufwand in diesem Messblock.
 Die dabei ausgeführten Zustandsübergänge und erzeugten Folgesichten
 sind der Ansatzpunkt für weitere Messungen.
+
+### Wiederverwendung bei Agenda-Konversion und Schutzsuche
+
+Der lokale Vergleich mit `4c52e3c87` verwendete denselben nativen
+Ausgangszustand je Teststellung unter Windows mit Node.js 24.22.3.
+Je Fassung liefen zwölf Aufwärmrunden und 30 Messungen der öffentlichen
+KI-Zugwahl. Eingabeaufbau und Wiederherstellung des Planungsspeichers
+lagen außerhalb der gemessenen Zeit. Aktion, Root, Executor,
+Choice-Auswahl und gelistete Kosten stimmten in allen Kontrollaufrufen
+überein.
+
+| Native Stellung | Median bisher / neu | p95 bisher / neu |
+| --- | ---: | ---: |
+| Volles HQ mit Agenden | 26,4 / 26,4 ms | 29,9 / 33,5 ms |
+| Installierte Score-Beschleunigung | 48,6 / 47,0 ms | 53,7 / 59,1 ms |
+| Counterbank und Defense-Reserve bei 28 Angeboten | 131,7 / 95,3 ms | 176,2 / 123,4 ms |
+
+In der größten Kontrollstellung sank der Median um 28 Prozent. Die
+einfacheren Stellungen zeigen keinen vergleichbaren Zeitgewinn. Die
+Werte messen die komplette KI-Entscheidung über dieselben drei
+kontrollierten Stellungen und getrennte Node-Prozesse.
+[Score-Konversionssuche](../../../packages/ai/src/plans/tactical-plan-corp-score-conversion.ts)
+· [Wartevergleich](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
+
+Die Kontrollmessung des Defense-Planvertrags erfasst die Wiederverwendung
+der Routenauswahl, die kürzere Teilmengensuche und den Aufwand der nativen
+Fortquote in der Corp-Sicht.
+[Defense-Kontrollmessung](corp-plan-contracts.md#kontrollmessung)

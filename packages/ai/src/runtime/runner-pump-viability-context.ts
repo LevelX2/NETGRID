@@ -163,7 +163,7 @@ export function createRunnerPumpViabilityContext(
     if (
       typeof breaker.strength === "number" &&
       typeof encounteredIce.strength === "number" &&
-      breaker.strength >= encounteredIce.strength
+      breaker.strength === encounteredIce.strength
     )
       return {
         canLeadToBreak: false,
@@ -171,10 +171,12 @@ export function createRunnerPumpViabilityContext(
       };
 
     const currentIndexes = currentEncounterUnbrokenSubroutineIndexes(input);
-    const currentSubroutines = currentQuote.subroutines.filter(
-      (_, index) => currentIndexes.has(index),
+    const currentSubroutines = currentQuote.subroutines.filter((_, index) =>
+      currentIndexes.has(index),
     );
-    const endTheRunCount = currentSubroutines.filter(isVisibleHardEndRunSubroutine).length;
+    const endTheRunCount = currentSubroutines.filter(
+      isVisibleHardEndRunSubroutine,
+    ).length;
     const deflectorContext = {
       visibleRemoteServerCount: input.playerView.servers.filter((candidate) =>
         isRemoteServerId(candidate.id),
@@ -239,25 +241,34 @@ export function createRunnerPumpViabilityContext(
 
     const pumpCost = dependencies.actionCreditCost(action);
     const pumpAmount = pumpStrengthAmountForAction(action);
-    if (pumpCost < 0 || pumpAmount === undefined || pumpAmount <= 0)
+    if (pumpCost < 0 || pumpAmount === undefined || pumpAmount === 0)
       return {
         canLeadToBreak: false,
         evidence: ["pump_cannot_reach_break_strength:true"],
       };
     const requiredStrength = currentQuote.effectiveStrength;
-    const missingStrength = Math.max(
-      0,
-      requiredStrength - (breaker.strength ?? 0),
-    );
-    const requiredPumps = Math.max(1, Math.ceil(missingStrength / pumpAmount));
+    const missingStrength = requiredStrength - (breaker.strength ?? 0);
+    if (missingStrength * pumpAmount <= 0)
+      return {
+        canLeadToBreak: false,
+        evidence: ["pump_moves_away_from_target_strength:true"],
+      };
+    const requiredPumps = Math.ceil(missingStrength / pumpAmount);
     const totalPumpCost = requiredPumps * pumpCost;
     const spend = (
       budget: ReturnType<typeof runnerEncounterCreditBudgetForInput>,
       cost: number,
-    ) => spendRunnerEncounterBreakerCost({
-      input, breakerId: breaker.instanceId, budget, cost,
-    });
-    const pumpPayment = spend(runnerEncounterCreditBudgetForInput(input), totalPumpCost);
+    ) =>
+      spendRunnerEncounterBreakerCost({
+        input,
+        breakerId: breaker.instanceId,
+        budget,
+        cost,
+      });
+    const pumpPayment = spend(
+      runnerEncounterCreditBudgetForInput(input),
+      totalPumpCost,
+    );
     if (!pumpPayment.affordable)
       return {
         canLeadToBreak: false,
@@ -342,15 +353,13 @@ export function createRunnerPumpViabilityContext(
     }
     const partialMitigation =
       estimatedBreakCost === undefined ||
-      !spend(pumpPayment.budget, estimatedBreakCost)
-        .affordable
+      !spend(pumpPayment.budget, estimatedBreakCost).affordable
         ? currentEncounterMitigationForAction(input, action, requiredHandFloor)
         : undefined;
     if (partialMitigation) estimatedBreakCost = partialMitigation.breakCost;
     if (
       estimatedBreakCost === undefined ||
-      !spend(pumpPayment.budget, estimatedBreakCost)
-        .affordable
+      !spend(pumpPayment.budget, estimatedBreakCost).affordable
     )
       return {
         canLeadToBreak: false,

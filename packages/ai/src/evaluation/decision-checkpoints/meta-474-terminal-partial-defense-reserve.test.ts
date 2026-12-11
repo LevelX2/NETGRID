@@ -1,16 +1,20 @@
+import {
+  applyAction,
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "@netgrid/engine";
+import { currentCorpApproach } from "./current-corp-approach.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
-import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
-import { bindCurrentConditionalRezModel } from "../../test-fixtures/current-conditional-rez-model.test-support";
+import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
-import { buildAiDecisionInputDto } from "../../input-dto";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { projectExactCorpIceRezRoute } from "../../runtime/corp-exact-ice-rez-route";
 import { assessCorpTerminalAgendaDefense } from "../../corp/defense/corp-terminal-agenda-defense";
 import { assessCorpExactIceRezAgainstScoreReserves } from "../../corp/defense/corp-defense-score-reserve";
-import { bindCurrentCentralAccessCompanion } from "./current-central-access.test-support";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
   restoreAiRuntimeCheckpoint,
@@ -19,7 +23,7 @@ import {
 
 afterEach(resetResidentPlanPortfolioMemory);
 
-function checkpoint() {
+function checkpoint(credits?: number) {
   const cp = JSON.parse(
     readFileSync(
       new URL(
@@ -34,15 +38,28 @@ function checkpoint() {
     validation: Record<string, boolean>;
   };
   expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
-  bindCurrentCentralAccessCompanion(cp.input, 2);
-  const state = bindCurrentConditionalRezModel(cp.input);
-  const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-  return { input, runtime: cp.runtime, state };
+  if (credits !== undefined) cp.input.playerView.own.credits = credits;
+  const authored = currentCorpApproach(cp.input);
+  expect(
+    authored.input.playerView.corpCurrentCentralAccessQuote?.accessCount,
+  ).toBe(2);
+  const inner = authored.input.playerView.servers
+    .find((s) => s.id === "rd")!
+    .ice.find(
+      (c) =>
+        c.effectiveRezCostQuote?.complete &&
+        c.effectiveRezCostQuote.finalCredits === 4,
+    )!;
+  expect(inner.effectivePostRezRunQuote).toMatchObject({
+    complete: true,
+    unrezzedOuterContinuation: { assumption: "outer_ice_remain_unrezzed" },
+  });
+  return authored;
 }
 
 function assessment(input: AiDecisionInputWithDeckCapabilities) {
   const server = input.playerView.servers.find((s) => s.id === "rd")!;
-  const sourceCard = server.ice.find((c) => c.definitionId === 457)!;
+  const sourceCard = server.ice.at(-1)!;
   const candidates = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     observerSide: input.side,
@@ -70,7 +87,7 @@ function assessment(input: AiDecisionInputWithDeckCapabilities) {
     route,
     scoreProjects: [],
   });
-  return { route, defense, reserve };
+  return { route, defense, reserve, sourceCard };
 }
 
 describe("pairing 474: reserve the best funded partial terminal defense", () => {
@@ -81,28 +98,33 @@ describe("pairing 474: reserve the best funded partial terminal defense", () => 
       runnerAccessSuccessProbability: { numerator: 1, denominator: 1 },
       runnerCreditsRemainingOnBestAccessPath: 8,
     });
-    const inner = input.playerView.servers
-      .find((s) => s.id === "rd")!
-      .ice.find(
-        (c) =>
-          c.effectiveRezCostQuote?.complete &&
-          c.effectiveRezCostQuote.finalCredits === 4,
-      )!;
-    expect(inner.title).toBeDefined();
-    expect(inner.effectivePostRezRunQuote).toMatchObject({
-      complete: true,
-      unrezzedOuterContinuation: { assumption: "outer_ice_remain_unrezzed" },
+    expect(defense.best).toMatchObject({
+      totalSelectedRezCost: 4,
+      protection: {
+        runnerAccessSuccessProbability: { numerator: 1, denominator: 1 },
+        runnerCreditsRemainingOnBestAccessPath: 0,
+      },
+      selectedRezCosts: [
+        {
+          iceInstanceId: input.playerView.servers
+            .find((s) => s.id === "rd")!
+            .ice.find((c) => c.definitionId === 464)!.instanceId,
+          credits: 4,
+        },
+      ],
     });
     expect(reserve).toMatchObject({
       preservesReserve: false,
       availableCreditsAfterRez: 2,
       requiredCreditsAfterRez: 4,
-      immediateRezIceIds: ["c2v9"],
+      immediateRezIceIds: defense.best.selectedRezCosts.map(
+        (c) => c.iceInstanceId,
+      ),
     });
   });
 
   it("declines that rez through the same legal defense root, executor and current step", () => {
-    const { input, runtime } = checkpoint();
+    const { input, runtime, state } = checkpoint();
     restoreAiRuntimeCheckpoint(
       input,
       input.ownDeckSnapshot!.deckSnapshotId,
@@ -110,7 +132,8 @@ describe("pairing 474: reserve the best funded partial terminal defense", () => 
     );
     const decision = chooseAiAction(input);
     expect(decision).toMatchObject({
-      actionId: "c6",
+      actionId: input.legalActions.find((a) => a.type === "decline_rez")!
+        .actionId,
       fallbackUsed: false,
       timeoutUsed: false,
     });
@@ -129,17 +152,33 @@ describe("pairing 474: reserve the best funded partial terminal defense", () => 
       stateVersion: input.playerView.stateVersion,
       planInstanceId: plan.rootPlanInstanceId,
     });
-    expect(plan.route!.stepId).toBe(plan.selectedStep!.stepId);
+    if (!decision.actionId)
+      throw Error("Current native Defense action missing");
+    const result = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: decision.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw Error(JSON.stringify(result.error));
+    expect(result.state.corp.credits).toBe(state.corp.credits);
+    expect(validateGameState(result.state)).toEqual({ ok: true, errors: [] });
+    const replay = replayEvents(
+      state,
+      result.state.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(result.state));
   });
 
   it.each([
     [8, false],
-    [9, true],
+    [9, false],
   ] as const)(
-    "keeps the same exact costs at the %i-credit funding boundary",
+    "does not treat a conditional inner quote as permission to rez the outer at %i credits",
     (credits, preservesReserve) => {
-      const { input } = checkpoint();
-      input.playerView.own.credits = credits;
+      const { input } = checkpoint(credits);
       const { reserve } = assessment(input);
       expect(reserve).toMatchObject({
         preservesReserve,
@@ -148,6 +187,41 @@ describe("pairing 474: reserve the best funded partial terminal defense", () => 
       });
     },
   );
+  it.each([
+    "run",
+    "skipped_source",
+    "outer_rezzed",
+    "stale",
+    "missing_price",
+    "absent_run",
+  ] as const)(
+    "rejects a conditional inner projection with a changed %s fact",
+    (changed) => {
+      const { input } = checkpoint();
+      const server = input.playerView.servers.find((s) => s.id === "rd")!;
+      const inner = server.ice.find((c) => c.definitionId === 464)!;
+      const post = inner.effectivePostRezRunQuote;
+      if (!post?.complete || !post.unrezzedOuterContinuation)
+        throw Error("Native conditional quote missing");
+      if (changed === "run") post.unrezzedOuterContinuation.runId++;
+      if (changed === "skipped_source")
+        post.unrezzedOuterContinuation.skippedIceIds.pop();
+      if (changed === "outer_rezzed") server.ice.at(-1)!.rezzed = true;
+      if (changed === "stale") post.expiresAtStateVersion--;
+      if (changed === "missing_price") delete inner.effectiveRezCostQuote;
+      if (changed === "absent_run") delete input.playerView.run;
+      expect(
+        assessCorpTerminalAgendaDefense(input, "rd", "current-terminal-run"),
+      ).toBeUndefined();
+    },
+  );
+  it("keeps an explicitly unsupported optional projection diagnostic without inventing its protection", () => {
+    const { input } = checkpoint();
+    const { defense } = assessment(input);
+    expect(defense.best.evidence).toContain("unavailableCurrentRunRezCount:1");
+    expect(defense.best.selectedRezCosts).toHaveLength(1);
+    expect(defense.best.selectedRezCosts[0]!.iceDefinitionId).toBe(464);
+  });
 });
 
 it("declines Fire Wall, reaches Keeper and pays its actual four-credit rez", () => {

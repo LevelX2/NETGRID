@@ -45,7 +45,10 @@ export function runnerRunFundingSupport(
   evaluation: RunnerRunTargetEvaluation,
   runTargets: readonly RunnerRunTargetEvaluation[],
   candidates: readonly ActionSemanticCandidate[],
-  options?: { acceptFundedRun: RunnerFundedRunAdmission },
+  options?: {
+    acceptFundedRun: RunnerFundedRunAdmission;
+    requireCompleteKnownPath?: true;
+  },
 ): RunnerRunFundingSupport | undefined {
   const terminalPreparationTarget =
     runnerTerminalRemoteLiquidityPreparationTarget(
@@ -200,7 +203,8 @@ export function runnerRunFundingSupport(
         : options
           ? { acceptFundedRun: options.acceptFundedRun }
           : {}),
-    ...(knownAgendaGap !== undefined ||
+    ...(options?.requireCompleteKnownPath ||
+    knownAgendaGap !== undefined ||
     terminalKnownPathGap !== undefined ||
     (terminalVisibleHazardFundingGap !== undefined &&
       !conditionalTerminalFunding)
@@ -293,6 +297,7 @@ export function runnerRunTargetCanConvertNow(
   // Use the same payoff admission as Central discovery and funding admission.
   if (
     evaluation.accessTargetKind === "archives" &&
+    evaluation.hqInspection === undefined &&
     !archivesHasVisibleKnownAgenda(input) &&
     !runnerArchivesHasQualifiedHiddenPayoff(input)
   ) {

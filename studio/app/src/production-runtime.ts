@@ -51,6 +51,11 @@ import type {
   ProductionEvidence,
 } from "./production-contract.ts";
 import {
+  prepareSharedStage,
+  sharedStageFiles,
+  sharedStageHead,
+} from "./shared-production.ts";
+import {
   authoringCatalogPath,
   readAuthoringCatalog,
   renderingSourcePaths,
@@ -214,6 +219,9 @@ export const facesDirectory = (production: CardProduction) =>
   path.join(
     production.workspace,
     "data/local/set-design-studio/produced-faces",
+    ...(production.sharedWorkspace
+      ? [path.basename(production.jobDirectory)]
+      : []),
   );
 export function layoutCommand(production: CardProduction): string[] {
   return [
@@ -395,10 +403,14 @@ export async function publishProductionLayout(
   assertCurrent: () => void,
 ): Promise<string[]> {
   const recordFile = path.join(rootOf(production), "job.json");
-  const job = JSON.parse(readFileSync(recordFile, "utf8"));
+  const job = production.sharedWorkspace
+    ? null
+    : JSON.parse(readFileSync(recordFile, "utf8"));
+  const layoutBaseTree = production.sharedWorkspace
+    ? sharedStageHead({ ...production, stage: "layout" })
+    : job.layoutBaseTree;
   ensure(
-    typeof job.layoutBaseTree === "string" &&
-      /^[a-f0-9]{40}$/.test(job.layoutBaseTree),
+    typeof layoutBaseTree === "string" && /^[a-f0-9]{40}$/.test(layoutBaseTree),
     "PRODUCTION_LAYOUT_BASE_MISSING",
     "Der ursprüngliche Vorlagenstand des Layoutauftrags fehlt.",
     409,
@@ -408,7 +420,7 @@ export async function publishProductionLayout(
     await gitAsync(production.workspace, [
       "diff",
       "--name-only",
-      job.layoutBaseTree,
+      layoutBaseTree,
       tree,
     ])
   )
@@ -438,11 +450,11 @@ export async function publishProductionLayout(
     `Der Layoutauftrag hat Dateien außerhalb der gebundenen Renderquellen und ihrer Dokumentation verändert: ${outsideLayout.join(", ")}.`,
     422,
   );
-  if (!files.length) return [];
+  if (!files.length || production.sharedWorkspace) return files;
   const patch = await gitAsync(production.workspace, [
     "diff",
     "--binary",
-    job.layoutBaseTree,
+    layoutBaseTree,
     tree,
   ]);
   assertCurrent();
@@ -510,6 +522,20 @@ export async function prepareProduction(
     "Produktion benötigt eine konkrete menschliche Kartenfreigabe.",
     409,
   );
+  if (production.sharedWorkspace) {
+    prepareSharedStage(production, approvalHash);
+    atomicJson(snapshotFile(production), {
+      sourceRepository: production.workspace,
+      setProject: {
+        project: {
+          id: production.artifact.projectId,
+          setRevision: production.artifact.baseSetRevision + 1,
+        },
+        artifacts: [production.artifact],
+      },
+    });
+    return;
+  }
   mkdirSync(root, { recursive: true });
   if (!existsSync(recordFile)) {
     const setSource = production.setId
@@ -1205,6 +1231,18 @@ function selectedArt(production: CardProduction) {
 }
 function publishArt(production: CardProduction): string[] {
   const asset = selectedArt(production);
+  if (production.sharedWorkspace) {
+    const files = sharedStageFiles({ ...production, stage: "illustration" });
+    ensure(
+      files.every((file) =>
+        file.startsWith("docs/ui-designsets/maintenance-window-studio/art/"),
+      ),
+      "PRODUCTION_ART_SCOPE",
+      "Illustration hat Quellen außerhalb des gemeinsamen Bildverzeichnisses geändert.",
+      422,
+    );
+    return files;
+  }
   const sourceManifest = path.join(artDirectory(production), "manifest.json");
   const source = JSON.parse(readFileSync(sourceManifest, "utf8"));
   const entry = source.assets.find(
@@ -1571,45 +1609,51 @@ export async function verifyProduction(
   if (production.stage === "implementation") {
     const checks = implementationChecks(body.checks);
     progress("Code vorgelegt; warte auf den Prüf- und Übernahmeplatz.");
-    files = await integrateCurrentProductionCode(
-      production,
-      basic.sessionId,
-      assertCurrent,
-      {
-        prepare: prepareProductionDependencies,
-        remove: removeTemporaryProductionDependencies,
-        validate: async (copy, proof) => {
-          assertCurrent();
-          progress(
-            "Prüfe die Karte in der zusammengeführten aktuellen Hauptarbeitskopie.",
-          );
-          const workingInput = {
-            ...input,
-            basicDesign: {
-              ...input.basicDesign!,
-              production: {
-                ...input.basicDesign!.production!,
-                workspace: copy.workspace,
-              },
-            },
-          };
-          try {
-            await checkImplementation(workingInput, checks, signal, progress);
-          } catch (error) {
-            throw new StudioError(
-              "PRODUCTION_WORKING_CHECK_FAILED",
-              `Prüfung der gebundenen Integrationsarbeitskopie ${sourceIntegrationPath} fehlgeschlagen: ${error instanceof Error ? error.message : String(error)}`,
-              422,
+    if (production.sharedWorkspace) {
+      files = await codeFiles(production);
+      assertCurrent();
+      await checkImplementation(input, checks, signal, progress);
+      assertCurrent();
+    } else
+      files = await integrateCurrentProductionCode(
+        production,
+        basic.sessionId,
+        assertCurrent,
+        {
+          prepare: prepareProductionDependencies,
+          remove: removeTemporaryProductionDependencies,
+          validate: async (copy, proof) => {
+            assertCurrent();
+            progress(
+              "Prüfe die Karte in der zusammengeführten aktuellen Hauptarbeitskopie.",
             );
-          }
-          assertCurrent();
-          sourceIntegration = proof;
+            const workingInput = {
+              ...input,
+              basicDesign: {
+                ...input.basicDesign!,
+                production: {
+                  ...input.basicDesign!.production!,
+                  workspace: copy.workspace,
+                },
+              },
+            };
+            try {
+              await checkImplementation(workingInput, checks, signal, progress);
+            } catch (error) {
+              throw new StudioError(
+                "PRODUCTION_WORKING_CHECK_FAILED",
+                `Prüfung der gebundenen Integrationsarbeitskopie ${sourceIntegrationPath} fehlgeschlagen: ${error instanceof Error ? error.message : String(error)}`,
+                422,
+              );
+            }
+            assertCurrent();
+            sourceIntegration = proof;
+          },
         },
-      },
-      signal,
-      progress,
-      sourceWait,
-    );
+        signal,
+        progress,
+        sourceWait,
+      );
     const published = normalCardImplementations(
       production.sourceRepository,
       [production.artifact],
@@ -1677,14 +1721,16 @@ export async function verifyProduction(
       unlinkSync(mapping);
       assertCurrent();
     }
-    const record = path.join(rootOf(production), "job.json");
-    atomicJson(record, {
-      ...JSON.parse(readFileSync(record, "utf8")),
-      integratedCommit: git(production.sourceRepository, [
-        "rev-parse",
-        "HEAD",
-      ]).trim(),
-    });
+    if (!production.sharedWorkspace) {
+      const record = path.join(rootOf(production), "job.json");
+      atomicJson(record, {
+        ...JSON.parse(readFileSync(record, "utf8")),
+        integratedCommit: git(production.sourceRepository, [
+          "rev-parse",
+          "HEAD",
+        ]).trim(),
+      });
+    }
   } else if (production.stage === "illustration") {
     assertCurrent();
     files = publishArt(production);

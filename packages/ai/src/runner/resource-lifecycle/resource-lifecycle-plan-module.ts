@@ -113,7 +113,7 @@ function resourceLifecycleCandidates(
     )
     .map((candidate) => ({
       candidate,
-      stepValue: signal.value,
+      stepValue: 0, // Assessment owns the full lifecycle value.
     }));
 }
 

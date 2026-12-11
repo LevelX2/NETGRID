@@ -60,7 +60,7 @@ export type RunnerRestrictedRunCreditUse =
 export type RunnerRestrictedRunCreditProfile = Readonly<{
   capacity: number;
   uses: readonly RunnerRestrictedRunCreditUse[];
-  refreshTiming: "start_of_runner_turn";
+  refreshTiming: "start_of_runner_turn" | "run_start";
 }>;
 
 export type RunnerNoRunRecurringEconomyProfile = Readonly<{
@@ -165,8 +165,9 @@ export function runnerRestrictedRunCreditProfileFromPlanningCard(
   if (
     !source ||
     !positiveSafeInteger(source.capacity) ||
-    source.refresh?.timing !== "start_of_runner_turn" ||
-    source.requireHostedBreakerForIcebreakerUse === true
+    !source.refresh ||
+    source.requireHostedBreakerForIcebreakerUse === true ||
+    source.requireSelfBreakerForIcebreakerUse === true
   ) {
     return undefined;
   }
@@ -180,7 +181,7 @@ export function runnerRestrictedRunCreditProfileFromPlanningCard(
     ? {
         capacity: source.capacity,
         uses: uses.sort(),
-        refreshTiming: "start_of_runner_turn",
+        refreshTiming: source.refresh.timing,
       }
     : undefined;
 }
@@ -365,8 +366,7 @@ export function runnerNoRunRecurringEconomyProfileFromPlanningCard(
     (ability) =>
       ability.effects.some((effect) => effect.kind === "trash_source"),
   );
-  const installCost =
-    planning.engine.characteristics.numeric.installCost;
+  const installCost = planning.engine.characteristics.numeric.installCost;
   return turnStartCredits > 0 &&
     trashesOnRunStart &&
     nonNegativeSafeInteger(installCost)

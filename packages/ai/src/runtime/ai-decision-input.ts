@@ -4,7 +4,13 @@ import {
   quoteAgendaPurgeArchivesProtection,
   quoteCorpRestrictedCreditRoute,
   quoteCorpAgendaInstallRisk,
+  quoteCorpScoreDevelopment,
   quoteCorpActionRisk,
+  quoteCorpTurnCompletion,
+  quoteRunnerAccessAgendaImpact,
+  quoteRunnerInstalledAgendaScores,
+  quoteRunnerDelayedInstallHardware,
+  quoteRunnerTraceExit,
   withEngineFactFrame,
   withEngineFactFrameForState,
 } from "@netgrid/engine";
@@ -165,22 +171,45 @@ function buildAiDecisionInputInFrame(
       ...expectedDeckSnapshot,
     },
   );
-  const playerView = getPlayerView(
-    state,
-    side,
-    options.chronicle ? { publicEventLimit: 0 } : {},
-  );
+  const playerView = getPlayerView(state, side, {
+    ...(options.chronicle ? { publicEventLimit: 0 } : {}),
+    ...(side === "corp"
+      ? { includeCorpRemotePlanning: true }
+      : { includeRunnerRootObservations: true }),
+  });
   if (options.chronicle)
     playerView.publicEvents = options.chronicle.project(state, side);
   playerView.legalActions = deferredNormalAdvanceActions(
     playerView.legalActions,
   );
-  const legalActions = collectCorpAgendaInstallRiskQuotes(playerView, {
+  const riskQuotedActions = collectCorpAgendaInstallRiskQuotes(playerView, {
     action: (action) =>
       quoteCorpActionRisk(state, action, { includeAgendaContinuations: true }),
     agenda: (action) => quoteCorpAgendaInstallRisk(state, action),
+    score: (action) => quoteCorpScoreDevelopment(state, action),
   });
+  const legalActions =
+    side === "corp" && playerView.own.clicks === 0
+      ? riskQuotedActions.map((action) =>
+          action.type === "end_turn" &&
+          action.source === "game_rule" &&
+          action.timingPoint === "corp_action.main"
+            ? {
+                ...action,
+                corpTurnCompletionQuote: quoteCorpTurnCompletion(state, action),
+              }
+            : action,
+        )
+      : riskQuotedActions;
   playerView.legalActions = legalActions;
+  if (playerView.run) {
+    const agendaImpactQuote = quoteRunnerAccessAgendaImpact(state, playerView);
+    if (agendaImpactQuote) playerView.run.agendaImpactQuote = agendaImpactQuote;
+  }
+  if (playerView.trace) {
+    const exitBidQuote = quoteRunnerTraceExit(state, playerView);
+    if (exitBidQuote) playerView.trace.runnerExitBidQuote = exitBidQuote;
+  }
   if (side === "corp" && playerView.pendingChoice) {
     const choice = playerView.pendingChoice;
     const resolution = legalActions.find(
@@ -212,6 +241,14 @@ function buildAiDecisionInputInFrame(
     eventTail:
       options?.eventTail ?? aiDecisionEventTail(playerView.publicEvents),
     legalActions,
+    runnerDelayedInstallHardwareQuotes: quoteRunnerDelayedInstallHardware(
+      state,
+      playerView,
+    ),
+    runnerInstalledAgendaScoreQuotes: quoteRunnerInstalledAgendaScores(
+      state,
+      playerView,
+    ),
     corpRestrictedCreditRouteQuotes: collectCorpRestrictedCreditInstalledQuotes(
       { matchId: state.matchId, side, playerView, legalActions },
       (request) => quoteCorpRestrictedCreditRoute(state, request),

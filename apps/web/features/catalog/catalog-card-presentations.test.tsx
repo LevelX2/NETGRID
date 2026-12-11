@@ -13,35 +13,47 @@ import {
 } from "./catalog-card-presentations";
 
 describe("catalog card presentations", () => {
-  it("projects only sanitized title data and retains catalog identities", () => {
+  it("projects sanitized titles and set IDs with their catalog identities", () => {
     const sourceRows = [
       {
         catalogCardId: 587,
         title: "Runner Identity",
         type: "identity",
+        setId: "originalset-v1",
         rulesText: "must not cross the presentation boundary",
       },
       {
         catalogCardId: 597,
         title: "Simple Fracter",
         type: "program",
+        setId: "maintenance-window",
         engine: { hidden: true },
       },
       {
         catalogCardId: 42,
         title: "Gypsy™ Schedule Analyzer",
         type: "hardware",
+        setId: "originalset-v1",
         planningAnnotations: { hidden: true },
       },
     ];
     const presentations = catalogCardPresentationsFor(sourceRows);
 
     expect(presentations).toEqual({
-      587: { title: "Runner Identity", type: "identity" },
-      597: { title: "Simple Fracter", type: "program" },
+      587: {
+        title: "Runner Identity",
+        type: "identity",
+        setId: "originalset-v1",
+      },
+      597: {
+        title: "Simple Fracter",
+        type: "program",
+        setId: "maintenance-window",
+      },
       42: {
         title: "Gypsy™ Schedule Analyzer",
         type: "hardware",
+        setId: "originalset-v1",
       },
     });
   });

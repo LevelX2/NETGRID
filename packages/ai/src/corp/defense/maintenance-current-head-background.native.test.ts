@@ -2,7 +2,8 @@ import "../../test-fixtures/maintenance-access-catalog-fixture.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import type { GameState } from "@netgrid/shared";
-import { hashState } from "@netgrid/engine";
+import { applyAction, hashState } from "@netgrid/engine";
+import { beginCorpDevelopmentTurn } from "../../../../engine/src/mechanics/corp-development";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -26,6 +27,13 @@ it.each([274, 318])(
       ),
     );
     const state: GameState = structuredClone(fixture.state);
+    // The scenario starts with the installed board at the beginning of the
+    // Corp turn and no successful prior Runner run or recent ICE install.
+    beginCorpDevelopmentTurn(state);
+    state.runnerTurnRunHistory = { current: null, previous: [] };
+    if (!state.corpTurnFlags) throw new Error("fixture_corp_turn_flags_missing");
+    state.corpTurnFlags.installedIceThisTurn = false;
+    state.corpTurnFlags.installedIceLastTurn = false;
     const before = hashState(state);
     const input = buildAiDecisionInput(state, "corp", {
       difficulty: "hard",
@@ -90,5 +98,17 @@ it.each([274, 318])(
       stepId: plan.selectedStep!.stepId,
     });
     expect(hashState(state)).toBe(before);
+
+    const completion = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: decision.actionId!,
+      clientKnownStateVersion: version,
+    });
+    expect(completion.ok).toBe(true);
+    if (!completion.ok) throw new Error(completion.error.message);
+    expect(completion.state.phase).toBe(
+      version === 274 ? "runner_action_phase" : "corp_discard_phase",
+    );
   },
 );

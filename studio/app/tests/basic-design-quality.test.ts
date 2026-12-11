@@ -30,7 +30,7 @@ import {
 } from "../src/basic-design.ts";
 import type { SetArtifactContent } from "../src/set-project.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
-import { validateResult } from "../src/validation.ts";
+import { StudioError, validateResult } from "../src/validation.ts";
 import {
   loadCardReferences,
   selectCardReferences,
@@ -233,7 +233,7 @@ function fullCard(sketch: BasicSketch): SetArtifactContent {
       advancementRequirement: null,
       agendaPoints: null,
       strength: null,
-      subtypes: [],
+      subtypes: sketch.subtypeDesign?.ids ?? [],
       unique: false,
     },
     texts: {
@@ -264,6 +264,16 @@ function output(
       side: target.side ?? (index === 0 ? "corp" : "runner"),
       cardType: target.cardType ?? (index === 0 ? "upgrade" : "resource"),
       workingTitle: `Arbeitskarte ${index + 1}`,
+      ...(target.cardType === "agenda"
+        ? {
+            subtypeDesign: {
+              ids: [],
+              rationale: "Der Auftrag bleibt bewusst ohne Subtyp.",
+              interactions:
+                "Der Gray-Ops-Rabatt würde die 3/1-Agenda in einem Zug wertbar machen.",
+            },
+          }
+        : {}),
       effect: `Attraktive eigene Wirkung in Iteration ${basic.iteration}.`,
       workingValues: "Arbeitskosten ungefähr 2 Credits.",
       function: "Ermöglicht einen eigenen Aufbauweg.",
@@ -753,6 +763,7 @@ function verifyProductionResumeAfterRuntimeChange(
     store.advanceProject();
     const code = claim(store);
     interrupted.push({ orderId: order.id, code, approval: order.approval });
+    command(store, "pause", { sessionId: order.id });
     store.close();
     store = f.open();
     assert.equal(
@@ -1522,7 +1533,113 @@ for (const paused of [false, true])
     );
   });
 
-test("Controllerneustart pausiert den tatsächlich aktiven Kartenauftrag auch bei ausgewähltem anderem Grunddesign", (t) => {
+for (const interruption of [
+  "process_exit",
+  "controller_stop",
+  "explicit_pause",
+  "rebase_conflict",
+  "changed_runtime",
+] as const) {
+  test(`Neustart freigegebener Kartenproduktion: ${interruption}`, (t) => {
+    const { store, open } = fixture(t, false, true);
+    const project = existingProject(store, 2, 2);
+    command(store, "start_basic_design", {
+      setId: project.projectId,
+      selection: { kind: "all" },
+    });
+    drain(store);
+    const sibling = store.snapshot().basicDesignCards[1]!;
+    const order = approveCard(store, 0);
+    for (let count = 0; count < 5; count++) finish(store, claim(store));
+    store.advanceProject();
+    const code = claim(store);
+    finish(store, code);
+    const illustration = claim(store);
+    assert.equal(
+      illustration.task.basicDesign?.productionStage,
+      "illustration",
+    );
+    const sdkSession = randomUUID();
+    store.updateWorker(
+      illustration.task.id,
+      illustration.task.attemptToken!,
+      "session",
+      sdkSession,
+    );
+    if (interruption === "explicit_pause")
+      command(store, "pause", { sessionId: order.id });
+    if (
+      interruption === "controller_stop" ||
+      interruption === "rebase_conflict"
+    )
+      store.fail(
+        illustration.task.id,
+        illustration.task.attemptToken!,
+        new StudioError(
+          interruption === "controller_stop"
+            ? "CONTROLLER_STOPPING"
+            : "PRODUCTION_REBASE_CONFLICT",
+          "Konkrete Abbruchursache",
+        ),
+      );
+    command(store, "select_basic_design", {
+      sessionId: sibling.currentOrderId,
+    });
+    store.close();
+
+    const reopened = open(
+      interruption === "changed_runtime" ? "changed-runtime" : undefined,
+    );
+    assert.equal(reopened.basicDesign()?.id, sibling.currentOrderId);
+    reopened.advanceProject();
+    const detail = reopened.runDetail(order.runId);
+    assert.equal(
+      detail.tasks.find((task) => task.id === code.task.id)?.status,
+      "accepted",
+    );
+    const first = detail.tasks.find(
+      (task) => task.id === illustration.task.id,
+    )!;
+    if (
+      interruption === "explicit_pause" ||
+      interruption === "changed_runtime"
+    ) {
+      assert.equal(detail.run.status, "paused");
+      assert.equal(first.status, "stale");
+      assert.equal(reopened.claim({}), null);
+    } else if (interruption === "rebase_conflict") {
+      assert.equal(detail.run.status, "attention");
+      assert.equal(first.error?.code, "PRODUCTION_REBASE_CONFLICT");
+      assert.equal(reopened.claim({}), null);
+    } else {
+      assert.equal(detail.run.status, "running");
+      assert.equal(first.status, "queued");
+      const resumed = claim(reopened);
+      assert.equal(resumed.task.id, illustration.task.id);
+      assert.equal(resumed.task.attempt, 2);
+      assert.equal(resumed.task.sessionId, sdkSession);
+      assert.notEqual(
+        resumed.task.attemptToken,
+        illustration.task.attemptToken,
+      );
+      assert.equal(
+        resumed.input.basicDesign?.production?.artifact.hash,
+        illustration.input.basicDesign?.production?.artifact.hash,
+      );
+      const oldOutcome = reopened.db
+        .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+        .get(resumed.task.id);
+      assert.equal(
+        JSON.parse(oldOutcome!.value as string).sessionId,
+        sdkSession,
+      );
+      finish(reopened, resumed);
+      assert.equal(claim(reopened).task.basicDesign?.productionStage, "layout");
+    }
+  });
+}
+
+test("Controllerneustart pausiert die aktive Ausarbeitung auch bei ausgewähltem anderem Grunddesign", (t) => {
   const { store, open } = fixture(t);
   newSet(store);
   drain(store);
@@ -2715,6 +2832,10 @@ test("Zusätzliche Einzelfreigabe bindet nur ihren neuen Slot und startet nach F
   });
   drain(store);
   const sibling = structuredClone(store.snapshot().basicDesignCards[1]!);
+  assert.deepEqual(
+    store.basicDesign()!.latestDraft!.cards[0]!.subtypeDesign?.ids,
+    [],
+  );
   const note =
     "Entwicklung 3, 1 Agendapunkt; bei Wertung 2 Credits je eigenem Agendapunkt einschließlich des eigenen Punkts.";
   const order = approveCard(store, 0, note);
@@ -3480,8 +3601,7 @@ test("Agentenvergleich übernimmt gedruckte Quellen und lehnt doppelte oder erfu
   });
 });
 
-test("Originalset importiert echte Projektbindung, reservierte CM-Identität und ausschließlich persönliche Bilder", (t) => {
-  const { store } = fixture(t, true, true);
+function originalCardFixture(store: StudioStore) {
   const repository = store.snapshot().sourceRepository;
   const spec = path.join(
     repository,
@@ -3514,6 +3634,156 @@ test("Originalset importiert echte Projektbindung, reservierte CM-Identität und
       },
     ],
   };
+  return original;
+}
+
+test("Originalkarten gehen nach Quellenabgleich direkt zur Freigabe und in die gebundene Produktion", (t) => {
+  const { store, open } = fixture(t, true, true);
+  const production = originalCardFixture(store);
+  const repository = store.snapshot().sourceRepository;
+  const sourcePath = "kartenquelle.txt";
+  const originalRules = "Additional trash cost: 2 credits.";
+  writeFileSync(path.join(repository, sourcePath), originalRules);
+  const card = {
+    ...production.cards[0]!,
+    source: {
+      sourcePath,
+      sha256: hash(originalRules),
+      location: "Seite 2, Karte 15",
+    },
+    rarity: "uncommon",
+    rulesText: originalRules,
+    characteristics: {
+      installCost: null,
+      rezCost: 1,
+      playCost: null,
+      trashCost: 2,
+      memoryCost: null,
+      advancementRequirement: null,
+      agendaPoints: null,
+      strength: null,
+      subtypes: [],
+      unique: false,
+    },
+  };
+  const manifest = {
+    setId: production.setId,
+    title: "Originalkarten · Chrysalid Matrix",
+    brief: "Technische Übernahme des geprüften Originals.",
+    cards: [card],
+  };
+  const revision = store.snapshot().revision;
+  assert.throws(
+    () =>
+      command(store, "import_original_cards", {
+        ...manifest,
+        cards: [
+          card,
+          {
+            ...card,
+            targetId: "card:cm-c020",
+            definitionId: 1020,
+            printing: {
+              printingId: "chrysalid_matrix_cm-c020",
+              collectorNumber: "CM-C020",
+            },
+            source: { ...card.source, sha256: hash("Andere Quelle") },
+          },
+        ],
+      }),
+    { code: "ORIGINAL_SOURCE_CHANGED" },
+  );
+  assert.equal(store.snapshot().revision, revision);
+  assert.deepEqual(store.projects.catalog(), []);
+  command(store, "import_original_cards", manifest);
+  assert.equal(store.snapshot().run, null);
+  assert.deepEqual(store.snapshot().tasks, []);
+  const waiting = store.basicDesign()!;
+  assert.equal(waiting.status, "awaiting_approval");
+  assert.deepEqual(waiting.iterations, []);
+  assert.equal(waiting.latestDraft?.cards[0]?.proposedRulesText, originalRules);
+  assert.deepEqual(
+    waiting.latestDraft?.cards[0]?.originalSource?.characteristics,
+    card.characteristics,
+  );
+  assert.throws(() => command(store, "import_original_cards", manifest), {
+    code: "PRODUCTION_DEFINITION_CONFLICT",
+  });
+  assert.throws(
+    () =>
+      command(store, "iterate_basic_design", {
+        sessionId: waiting.id,
+        draftHash: waiting.latestDraft!.hash,
+        directives: "Neue Kartenwirkung entwerfen.",
+      }),
+    { code: "ORIGINAL_CARD_DESIGN_UNAVAILABLE" },
+  );
+  assert.throws(() => approveCard(store, 0, "Rez kostet 4."), {
+    code: "ORIGINAL_CARD_NOTE_INVALID",
+  });
+
+  store.close();
+  const reopened = open();
+  writeFileSync(path.join(repository, sourcePath), "Geänderte Quelle");
+  assert.throws(() => approveCard(reopened, 0), {
+    code: "ORIGINAL_SOURCE_CHANGED",
+  });
+  assert.equal(reopened.basicDesign()?.status, "awaiting_approval");
+  assert.deepEqual(reopened.snapshot().tasks, []);
+  writeFileSync(path.join(repository, sourcePath), originalRules);
+
+  const released = approveCard(reopened, 0);
+  assert.equal(released.status, "elaborating");
+  assert.deepEqual(released.iterations, []);
+  assert.deepEqual(
+    reopened.snapshot().tasks.map((task) => task.basicDesign?.kind),
+    ["elaboration", "specialist", "specialist", "specialist"],
+  );
+  const author = claim(reopened);
+  assert.equal(
+    author.input.basicDesign?.previousDraft?.cards[0]?.originalSource
+      ?.bindingHash,
+    waiting.latestDraft?.cards[0]?.originalSource?.bindingHash,
+  );
+  const correct = output(author.input);
+  const body = JSON.parse(correct.result.proposal!.body);
+  body.cards[0].texts.en.title = card.title;
+  body.cards[0].characteristics = card.characteristics;
+  body.newSlots[0].rarity = card.rarity;
+  body.newSlots[0].function = "Schützt Karten gegen Trashen.";
+  const drift = structuredClone(body);
+  drift.cards[0].characteristics.rezCost = 8;
+  const token = author.task.attemptToken!;
+  reopened.updateWorker(author.task.id, token, "session", randomUUID());
+  assert.throws(
+    () =>
+      reopened.finish(author.task.id, token, {
+        ...correct,
+        result: result(drift),
+      }),
+    { code: "ORIGINAL_CARD_CONTENT_CHANGED" },
+  );
+  reopened.finish(author.task.id, token, { ...correct, result: result(body) });
+  for (let count = 0; count < 3; count++) finish(reopened, claim(reopened));
+  reopened.advanceProject();
+  assert.equal(reopened.basicDesign()!.status, "producing");
+  const task = reopened
+    .snapshot()
+    .tasks.filter((task) => task.basicDesign?.kind === "production");
+  assert.deepEqual(
+    task.map((entry) => entry.basicDesign?.productionStage),
+    ["implementation"],
+  );
+  const bound = claim(reopened).input.basicDesign!.production!;
+  assert.equal(bound.setId, production.setId);
+  assert.equal(bound.definitionId, card.definitionId);
+  assert.deepEqual(bound.printing, card.printing);
+  assert.deepEqual(bound.personalImage, card.personalImage);
+});
+
+test("Originalset importiert echte Projektbindung, reservierte CM-Identität und ausschließlich persönliche Bilder", (t) => {
+  const { store } = fixture(t, true, true);
+  const original = originalCardFixture(store);
   const start = (production: unknown) =>
     command(store, "start_basic_design", {
       newSet: {

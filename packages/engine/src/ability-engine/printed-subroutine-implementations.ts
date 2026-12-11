@@ -70,6 +70,15 @@ export function printedSubroutineDefinitionForImplementation(
       amount: subroutine.amount,
     };
   }
+  if (subroutine.kind === "add_icebreaker_strength_penalty") {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+      throw Error("Invalid installed icebreaker strength-counter amount.");
+    return {
+      ...identity,
+      type: "add_icebreaker_strength_penalty",
+      amount: subroutine.amount,
+    };
+  }
   if (subroutine.kind === "trash_program") {
     return {
       ...identity,

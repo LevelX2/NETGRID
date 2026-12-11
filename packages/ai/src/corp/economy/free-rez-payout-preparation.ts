@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -24,6 +25,7 @@ export function corpFreeRezPayoutPreparation(
 ): CorpFreeRezPayoutPreparation | undefined {
   const basic = candidates.find((c) => c.actionId === basicFundingActionId);
   const clicks = input.playerView.own.clicks;
+  const debt = input.playerView.own.corpCreditGainDebt ?? 0;
   const scoreFunding =
     signal.parentPlanModuleId === "corp.score_agenda" &&
     signal.parentNeedId === signal.needId &&
@@ -146,7 +148,8 @@ export function corpFreeRezPayoutPreparation(
     if (
       install &&
       defenseSetupFunding &&
-      setupClicks + Math.ceil(signal.gap / profile.payoutCredits) > signal.gap
+      setupClicks + Math.ceil((signal.gap + debt) / profile.payoutCredits) >
+        signal.gap + debt
     )
       return [];
     if (!campaign.riskAdjustment)
@@ -175,7 +178,7 @@ export function corpFreeRezPayoutPreparation(
     if (install && targetServerId !== "new_remote" && !protectedInstall)
       return [];
     const payoutsForDefenseReserve = Math.ceil(
-      signal.gap / profile.payoutCredits,
+      (signal.gap + debt) / profile.payoutCredits,
     );
     const freeRezCoversDefenseReserve =
       !install &&
@@ -183,21 +186,28 @@ export function corpFreeRezPayoutPreparation(
       payoutsForDefenseReserve <= clicks &&
       payoutsForDefenseReserve <=
         campaign.riskAdjustment.projectedPayoutExecutions &&
-      profile.poolCredits >= signal.gap;
+      profile.poolCredits >= signal.gap + debt;
     const currentPayoutExecutions =
       scoreFunding || (install && defenseSetupFunding)
         ? clicks - setupClicks
         : freeRezCoversDefenseReserve
           ? payoutsForDefenseReserve
           : 1;
-    const projectedCurrentCredits = Math.min(
-      profile.poolCredits,
-      currentPayoutExecutions * profile.payoutCredits,
-    );
+    const projectedCurrentCredits = settleCorpCreditGainDebt(
+      Math.min(
+        profile.poolCredits,
+        currentPayoutExecutions * profile.payoutCredits,
+      ),
+      debt,
+    ).poolGain;
+    const basicCredits = settleCorpCreditGainDebt(
+      scoreFunding || install ? clicks : 1,
+      debt,
+    ).poolGain;
     if (
       campaign.riskAdjustment.projectedPayoutExecutions <
         currentPayoutExecutions ||
-      projectedCurrentCredits <= (scoreFunding || install ? clicks : 1)
+      projectedCurrentCredits <= basicCredits
     )
       return [];
     return [

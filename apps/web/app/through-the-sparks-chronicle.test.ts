@@ -10,6 +10,7 @@ import {
   play,
   eventId,
   toAccess,
+  assertReplay,
 } from "../../../tests/maintenance-window/through-the-sparks/fixture";
 import { CardActionsPopover } from "../features/cards/CardActionsPopover";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
@@ -74,6 +75,7 @@ it.each(["de", "en", "fr"] as const)(
         const state = hand
           ? toAccess(play(before, server))
           : play(before, server);
+        assertReplay(before, state);
         for (const side of ["runner", "corp"] as const)
           for (const detailMode of ["simple", "full"] as const) {
             const events = getPlayerView(state, side).publicEvents.slice(
@@ -100,6 +102,23 @@ it.each(["de", "en", "fr"] as const)(
               ),
             );
             const text = html.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
+            const titles = [...html.matchAll(/<strong>(.*?)<\/strong>/gs)].map(
+              (match) =>
+                match[1]!.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&"),
+            );
+            const damageTitles = titles.filter((title) =>
+              title.includes(`1 ${translate("damageType.net")}`),
+            );
+            expect(damageTitles).toHaveLength(1);
+            expect(damageTitles[0]).toContain(presentations[731]!.title);
+            if (hand) {
+              expect(damageTitles[0]).toContain(server === "hq" ? "HQ" : "R&D");
+              expect(
+                titles.filter((title) =>
+                  title.includes(presentations[731]!.title),
+                ),
+              ).toHaveLength(1);
+            }
             expect(text).toContain(presentations[731]!.title);
             expect(text).toContain(`1 ${translate("damageType.net")}`);
             if (hand) {

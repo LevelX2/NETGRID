@@ -27,10 +27,14 @@ export type CorpHostedBankInvestment = {
 
 export type CorpEconomyFundingRouteAssessment = {
   routeId: string;
-  status: FundingRouteSearchResult["bestRoute"]["status"];
+  status:
+    | FundingRouteSearchResult["bestRoute"]["status"]
+    | "partial_guaranteed"
+    | "search_incomplete";
   reliability: FundingRouteSearchResult["bestRoute"]["reliability"];
   headActionId?: string;
   evidence: string[];
+  fundingProgress?: { targetCredits: number; projectedCredits: number };
   hostedCreditBankCycle?: import("@netgrid/shared").CorpHostedCreditBankCycleQuote;
   freeRezPayoutPreparation?: CorpFreeRezPayoutPreparation;
   currentTurnDefenseFunding?: {
@@ -290,14 +294,14 @@ export type CorpEconomyOptionalActionCapacitySignal = CorpEconomySignalBase & {
   sourceDefinitionId: number;
   actionIds: [string];
   decision: "accept" | "decline";
-  rejectedActionId: string;
+  rejectedActionId?: string;
   restriction:
     | "unrestricted"
     | "install_only"
     | "program_install_only"
     | "run_only";
   allowedActionTypes: string[];
-  followupActionCapacity: 1;
+  followupActionCapacity: number;
   observedAtStateVersion: number;
   completion: {
     kind: "offer_consumed";

@@ -25,7 +25,7 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
  * reconstruction. Own inventory is complete; unknown installed Corp cards are
  * inactive neutral fixtures. Other hidden cards and ordering are test filling.
  * Copy every known active public card before deriving install/search costs. */
-export function currentRunnerMainComponent(
+export function currentRunnerMainBoardCompanion(
   input: AiDecisionInputWithDeckCapabilities,
 ) {
   const view = input.playerView,
@@ -43,6 +43,8 @@ export function currentRunnerMainComponent(
     ...view.opponent.scoreArea,
     ...view.own.scoreArea,
     ...view.servers.flatMap((s) => [...s.ice, ...s.root]),
+    ...(view.specialZones?.setAside ?? []),
+    ...(view.specialZones?.removedFromGame ?? []),
   ];
   const corpDefinitions = new Set(
     publicCorp.flatMap((c) =>
@@ -63,6 +65,7 @@ export function currentRunnerMainComponent(
   const state = createGameAfterSetup({
     seed: "declared-search-component",
     matchId: input.matchId!,
+    agendaPointsToWin: view.agendaPointsToWin,
     runnerDeck,
     corpDeck: {
       id: "declared-search-component-corp",
@@ -75,6 +78,17 @@ export function currentRunnerMainComponent(
       })),
     },
   });
+  const generatedKey = (id: string) => `preparation-native-${id}`;
+  state.cardInstances = Object.fromEntries(
+    Object.values(state.cardInstances).map((c) => [
+      generatedKey(c.instanceId),
+      { ...c, instanceId: generatedKey(c.instanceId) },
+    ]),
+  );
+  for (const side of ["corp", "runner"] as const)
+    state[side].identity = generatedKey(state[side].identity);
+  state.corp.hq = state.corp.hq.map(generatedKey);
+  state.corp.rd = state.corp.rd.map(generatedKey);
   state.stateVersion = view.stateVersion;
   state.turnSerial = view.turnSerial!;
   state.activeSide = "runner";
@@ -105,28 +119,29 @@ export function currentRunnerMainComponent(
     destination: () => string[],
     unknownDefinition?: number,
   ) => {
-    const id = card.known
-      ? card.instanceId
-      : Object.values(state.cardInstances).find(
-          (c) =>
-            c.definitionId === unknownDefinition && !used.has(c.instanceId),
-        )?.instanceId;
-    if (
-      !id ||
-      used.has(id) ||
-      !state.cardInstances[id] ||
-      (card.known &&
-        state.cardInstances[id]!.definitionId !== card.definitionId)
-    )
-      throw Error(
-        "Component physical card binding unavailable: " + card.instanceId,
-      );
+    const definition = card.known ? card.definitionId : unknownDefinition;
+    const owner = definition && CARD_DEFINITIONS_BY_ID[definition]?.side;
+    const copy = Object.values(state.cardInstances).find(
+      (c) =>
+        c.owner === owner &&
+        c.definitionId === definition &&
+        !used.has(c.instanceId),
+    );
+    if (!copy)
+      throw Error(`Component physical inventory missing: ${definition}`);
+    const id = card.known ? card.instanceId : copy.instanceId;
+    if (used.has(id)) throw Error(`Component source already placed: ${id}`);
+    removeFromAllZones(state, copy.instanceId);
+    const placed = state.cardInstances[copy.instanceId]!;
+    delete state.cardInstances[copy.instanceId];
+    state.cardInstances[id] = { ...placed, instanceId: id };
     used.add(id);
-    removeFromAllZones(state, id);
     destination().push(id);
+    const controller = zone.side === "special" ? card.controller : zone.side;
+    if (!controller) throw Error("Component special-zone controller missing");
     Object.assign(state.cardInstances[id]!, {
       zone,
-      controller: zone.side,
+      controller,
       advancementCounters: card.known ? (card.advancementCounters ?? 0) : 0,
       faceup: card.known && card.faceup === true,
       rezzed: card.known && card.rezzed === true,
@@ -161,26 +176,30 @@ export function currentRunnerMainComponent(
       { side: "runner", zone: "scoreArea" },
       () => state.runner.scoreArea,
     );
-  // Own cards outside play remain part of the complete deck accounting.
+  state.specialZones = { setAside: [], removedFromGame: [] };
   for (const [cards, zone, destination] of [
-    [
-      view.specialZones?.setAside ?? [],
-      "set_aside",
-      () => state.specialZones!.setAside,
-    ],
+    [view.specialZones?.setAside ?? [], "set_aside", "setAside"],
     [
       view.specialZones?.removedFromGame ?? [],
       "removed_from_game",
-      () => state.specialZones!.removedFromGame,
+      "removedFromGame",
     ],
-  ] as const)
+  ] as const) {
     for (const card of cards) {
-      if (card.owner !== "runner") continue;
-      if (!card.known || !card.controller)
-        throw Error("Own special-zone card must be known");
-      place(card, { side: "special", zone, visibility: "public" }, destination);
-      state.cardInstances[card.instanceId]!.controller = card.controller;
+      if (!card.known || !card.owner || !card.controller || !card.definitionId)
+        throw Error("Component special-zone physical facts missing");
+      place(
+        card,
+        {
+          side: "special",
+          zone,
+          visibility: card.owner === input.side ? "side_private" : "public",
+          ...(card.owner === input.side ? { visibilitySide: card.owner } : {}),
+        },
+        () => state.specialZones![destination],
+      );
     }
+  }
   state.corp.scoreArea = [];
   for (const c of view.opponent.scoreArea)
     place(c, { side: "corp", zone: "scoreArea" }, () => state.corp.scoreArea);
@@ -212,8 +231,9 @@ export function currentRunnerMainComponent(
   state.runner.clicks = view.own.clicks;
   state.runner.tags = view.own.tags;
   if (view.own.coreDamage === undefined)
-    throw Error("Current Runner core damage is required");
+    throw Error("Current own core damage missing");
   state.runner.coreDamage = view.own.coreDamage;
+  state.corp.clicks = view.opponent.clicks;
   state.corp.credits = view.opponent.credits;
   state.runner.memoryUsed = state.runner.rig.programs.reduce(
     (n, id) =>
@@ -251,28 +271,9 @@ export function currentRunnerMainComponent(
     );
   const valid = validateGameState(state);
   if (!valid.ok) throw Error(JSON.stringify(valid.errors));
-  return state;
-}
-
-export function currentSearchPreparationCompanion(
-  input: AiDecisionInputWithDeckCapabilities,
-  action: LegalAction,
-) {
-  const state = currentRunnerMainComponent(input);
-  const current = getLegalActions(state, "runner").find(
-    (a) => a.actionId === action.actionId,
-  );
-  if (
-    !current ||
-    current.source !== action.source ||
-    current.expiresAtStateVersion !== action.expiresAtStateVersion ||
-    current.abilityRef?.sourceAbilityId !==
-      action.abilityRef?.sourceAbilityId ||
-    !current.runnerProgramSearchPreparationQuote
-  )
-    throw Error("Current component search action binding unavailable");
   return {
-    quote: current.runnerProgramSearchPreparationQuote,
+    state,
+    actions: getLegalActions(state, "runner"),
     modelStateHash: hashState(state),
     assumptions: [
       "complete_own_deck_minus_known_outside_stack",
@@ -284,14 +285,71 @@ export function currentSearchPreparationCompanion(
   };
 }
 
-/** Explicit current test-component quotes, never a productive compatibility path.
- * Transfer requires exact action identity, source, capability, version and cost.
- * Existing quotes (including deliberately invalid negative controls) stay intact. */
+function matchingPreparationOffer(
+  actions: readonly LegalAction[],
+  action: LegalAction,
+) {
+  const same = actions.filter(
+    (a) =>
+      a.type === action.type &&
+      a.source === action.source &&
+      a.abilityRef?.sourceAbilityId === action.abilityRef?.sourceAbilityId &&
+      a.payload?.selectedSubtype === action.payload?.selectedSubtype &&
+      !!a.payload?.runnerProgramTrashBeforeInstall ===
+        !!action.payload?.runnerProgramTrashBeforeInstall,
+  );
+  const costs = (a: LegalAction) =>
+    JSON.stringify(a.costs.map((c) => Object.entries(c).sort()));
+  const current = same.find((a) => costs(a) === costs(action));
+  if (!current)
+    throw Error(
+      `Current preparation source/capability/cost binding unavailable: ${action.type}:${action.source}`,
+    );
+  return current;
+}
+
+export function currentSearchPreparationCompanion(
+  input: AiDecisionInputWithDeckCapabilities,
+  action: LegalAction,
+) {
+  const model = currentRunnerMainBoardCompanion(input);
+  const current = matchingPreparationOffer(model.actions, action);
+  if (!current.runnerProgramSearchPreparationQuote)
+    throw Error("Current native search preparation quote missing");
+  return {
+    ...model,
+    action: current,
+    quote: current.runnerProgramSearchPreparationQuote,
+  };
+}
+
+/** Explicit current-rule preparation component. Only native quotes whose actual
+ * source, capability, install variant and costs agree replace the old offers.
+ * This does not claim that independent captured observations are a native game. */
+export function bindCurrentRunnerPreparationQuotes(
+  captured: AiDecisionInputWithDeckCapabilities,
+) {
+  const input = structuredClone(captured);
+  const model = currentRunnerMainBoardCompanion(input);
+  input.legalActions = input.legalActions.map((action) => {
+    const nativeFamily = model.actions.filter(
+      (a) =>
+        a.source === action.source &&
+        a.type === action.type &&
+        (a.runnerPostPassDerezQuote || a.runnerProgramSearchPreparationQuote),
+    );
+    if (!nativeFamily.length) return action;
+    return matchingPreparationOffer(nativeFamily, action);
+  });
+  input.playerView.legalActions = input.legalActions;
+  return input;
+}
+
+/** Enrich only absent exact-current component quotes; negative controls stay intact. */
 export function bindCurrentRunnerMainComponentQuotes(
   input: AiDecisionInputWithDeckCapabilities,
 ) {
-  const state = currentRunnerMainComponent(input);
-  const current = getLegalActions(state, "runner");
+  const current = currentRunnerMainBoardCompanion(input).actions;
   const fields = [
     "runnerPostPassDerezQuote",
     "runnerActivatedDrawQuote",

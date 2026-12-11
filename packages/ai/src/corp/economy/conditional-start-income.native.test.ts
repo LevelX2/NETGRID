@@ -153,12 +153,72 @@ it("installs, rezzes and earns the conditional payout through the native Economy
     hash = hashState(state),
     r = decide(state);
   expect(hashState(state)).toBe(hash);
-  expect(r.a).toMatchObject({ type: "install_card", source });
+  expect(r.a).toMatchObject({
+    type: "install_card",
+    source,
+    payload: { serverId: fort },
+  });
+  expect(r.after.corp.hq).not.toContain(source);
+  expect(r.after.cardInstances[source]).toMatchObject({
+    zone: { zone: "serverRoot", serverId: fort },
+    rezzed: false,
+  });
+  const price = JSON.parse(
+    String(r.a.payload?.corpEconomyRootInstallationPriceJson),
+  );
+  expect(price).toMatchObject({
+    complete: true,
+    payable: true,
+    actionId: r.a.actionId,
+    sourceCardId: source,
+    targetServerId: fort,
+    stateVersion: state.stateVersion,
+  });
+  expect(
+    buildMatchPlayerOffer(r.i.playerView).legalActions.every(
+      (action) =>
+        action.payload?.corpEconomyRootInstallationPriceJson === undefined,
+    ),
+  ).toBe(true);
   expect(r.p.selectedPlan?.moduleId).toBe("corp.economy");
+  const reserve = corpEconomyDevelopmentCampaigns(r.i, candidates(r.i), [
+    {
+      projectId: "reserved-score-budget",
+      phase: "select_agenda",
+      agendaPoints: 2,
+      sameTurnCloseout: false,
+      terminalScore: false,
+      feasible: false,
+      evidenceCode: "controlled_score_reserve",
+      fundingMilestone: {
+        kind: "score_credit_milestone",
+        basis: { kind: "score_conversion_floor" },
+        observedCredits: 8,
+        targetCredits: 7,
+        remainingGap: 0,
+        priorityClass: "P2",
+        hardness: "hard",
+        deadline: "current_turn",
+        releaseCondition: "parent_invalidated_or_higher_priority_preemption",
+      },
+    },
+  ]);
+  expect(reserve.some((s) => s.actionIds.includes(r.a.actionId))).toBe(false);
   state = r.after;
   const next = decide(state);
   expect(next.a).toMatchObject({ type: "rez_card", source });
   expect(next.p.selectedPlan?.moduleId).toBe("corp.economy");
+  expect(next.after.cardInstances[source]).toMatchObject({
+    rezzed: true,
+    zone: { zone: "serverRoot", serverId: fort },
+  });
+  expect(r.after.corp.credits).toBe(8);
+  expect(next.after.corp.credits).toBe(6);
+  expect(price).toMatchObject({
+    installCredits: initial.corp.credits - r.after.corp.credits,
+    rezCredits: r.after.corp.credits - next.after.corp.credits,
+    generalCreditsAfterSetup: next.after.corp.credits,
+  });
   state = next.after;
   const before = state.corp.credits;
   state = endRunnerTurn(runnerTurn(state));
