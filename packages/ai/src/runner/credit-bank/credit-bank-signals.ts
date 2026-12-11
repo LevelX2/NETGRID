@@ -1,18 +1,20 @@
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { mergedPublicHistory } from "../../public-event-history";
-import type { AiDecisionInput } from "@netgrid/shared";
+import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
-import type {
-  DeckCapabilityProfile,
-  EconomyBankTool,
-} from "../../deck-capabilities";
+import type { DeckCapabilityProfile } from "../../deck-capabilities";
 import type { RunnerHandDevelopmentEvaluation } from "../hand-development/hand-development-evaluation";
 import type {
   RunnerEconomyPosture,
   RunnerRunTargetEvaluation,
 } from "../../runner-run-target-evaluation";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import { assessRunnerDevelopmentCashOutAdmission } from "../../runtime/runner-development-cashout-admission";
+import {
+  assessRunnerDevelopmentCashOutAdmission,
+  runnerDevelopmentCashOutTargetIsPlanEligible,
+} from "../../runtime/runner-development-cashout-admission";
 import {
   assessRunnerRunFundingAdmission,
   runnerRunTargetIsDirectlyConvertible,
@@ -105,6 +107,13 @@ export function runnerCreditBankSignals(
             runnerCandidateProvidesCreditBankBuild(candidate)),
       ),
   );
+  if (tools.length === 0) return [];
+  const actionsById = new Map(input.legalActions.map((a) => [a.actionId, a]));
+  const alternativeCreditsPerAction =
+    bankAlternativeIncomePerAction(candidates);
+  let builtSourceKeys: Set<string> | undefined;
+  const builtSources = () =>
+    (builtSourceKeys ??= creditBanksBuiltThisTurn(input));
   const portfolioStoredCredits = tools.reduce(
     (sum, tool) =>
       sum +
@@ -147,9 +156,7 @@ export function runnerCreditBankSignals(
           return false;
         }
         if (!tool.sourceCardInstanceId) return true;
-        const action = input.legalActions.find(
-          (entry) => entry.actionId === candidate.actionId,
-        );
+        const action = actionsById.get(candidate.actionId);
         const sourceCardInstanceId =
           candidate.sourceCardInstanceId ??
           (typeof action?.payload?.cardId === "string"
@@ -169,6 +176,15 @@ export function runnerCreditBankSignals(
               sourceCardInstanceId: tool.sourceCardInstanceId,
               currentCredits: input.playerView.own.credits,
               currentActions: input.playerView.own.clicks,
+              installation: {
+                kind: "current",
+                action: currentBankInstallOffer(
+                  input,
+                  actionsById,
+                  installActionIds,
+                  tool.sourceCardInstanceId,
+                ),
+              },
               stateIdentity: input.planningStateIdentity,
             })
           : undefined;
@@ -339,12 +355,16 @@ export function runnerCreditBankSignals(
     const urgentCreditFloor =
       input.playerView.own.credits < economy.minimumCreditFloor;
     const installedBankProjection =
-      !bankProfile && tool.sourceCardInstanceId && input.planningStateIdentity
+      tool.status === "installed" &&
+      !bankProfile &&
+      tool.sourceCardInstanceId &&
+      input.planningStateIdentity
         ? runnerCreditBankProspectivePlan({
             sourceDefinitionId: tool.cardId,
             sourceCardInstanceId: tool.sourceCardInstanceId,
             currentCredits: input.playerView.own.credits,
             currentActions: input.playerView.own.clicks,
+            installation: { kind: "installed" },
             stateIdentity: input.planningStateIdentity,
           })
         : undefined;
@@ -374,8 +394,7 @@ export function runnerCreditBankSignals(
             horizonTurns: publicMatchpoint
               ? 0
               : Math.max(0, Math.min(3, input.playerView.opponent.deckCount)),
-            alternativeCreditsPerAction:
-              bankAlternativeIncomePerAction(candidates),
+            alternativeCreditsPerAction,
           })
         : undefined;
     const automaticInvestmentEvidence =
@@ -403,8 +422,7 @@ export function runnerCreditBankSignals(
             ),
             desiredLiquidity: economy.desiredCreditReserve,
             ...bankProfile,
-            alternativeCreditsPerAction:
-              bankAlternativeIncomePerAction(candidates),
+            alternativeCreditsPerAction,
           }),
         }
       : undefined;
@@ -412,11 +430,14 @@ export function runnerCreditBankSignals(
       bankProfile?.cardType === "resource" &&
       input.playerView.own.tags > 0 &&
       input.playerView.opponent.credits >= 2;
+    const alreadyBuiltThisTurn =
+      bankProfile?.sharedTurnLimit === true &&
+      builtSources().has(String(tool.cardId) + ":" + tool.sourceCardInstanceId);
     const deferredFloorCashout =
       bankProfile?.sharedTurnLimit &&
       currentStoredCredits > 0 &&
       buildActionLegal &&
-      !creditBankBuiltThisTurn(input, tool) &&
+      !alreadyBuiltThisTurn &&
       investment &&
       investment.additionalLoadExecutions > 0 &&
       investment.incrementalCreditsOverAlternative > 0 &&
@@ -471,7 +492,11 @@ export function runnerCreditBankSignals(
           // terminal contest's bound coverage search.
           priorityClass:
             convertibleRunFundingRoute?.priorityClass ??
-            (convertibleDevelopmentFundingNeed
+            (convertibleDevelopmentFundingNeed &&
+            developmentCashOutTarget?.currentNeed === "acute" &&
+            (developmentCashOutTarget.developmentRole === "defense_support" ||
+              developmentCashOutTarget.developmentRole ===
+                "breaker_or_rig_piece")
               ? ("P2" as const)
               : ("P4" as const)),
           currentStoredCredits,
@@ -535,7 +560,6 @@ export function runnerCreditBankSignals(
           ],
         },
       ];
-    const alreadyBuiltThisTurn = creditBankBuiltThisTurn(input, tool);
     const shouldBuild =
       buildActionLegal &&
       !(publicMatchpoint && bankProfile?.sharedTurnLimit) &&
@@ -691,6 +715,35 @@ export function runnerCreditBankSignals(
   });
 }
 
+function currentBankInstallOffer(
+  input: AiDecisionInput,
+  actionsById: ReadonlyMap<string, LegalAction>,
+  ids: readonly string[],
+  source: string,
+): LegalAction {
+  const offers = ids
+    .map((id) => actionsById.get(id))
+    .filter(
+      (a): a is LegalAction =>
+        actionMatchesCurrentDecision(input, a) &&
+        a.type === "install_card" &&
+        a.source === source &&
+        a.payload?.cardId === source,
+    );
+  if (offers.length !== 1 || ids.length !== 1)
+    throw new PlanResolutionFailure("invalid_player_view_card_projection", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: input.legalActions.map((a) => a.type),
+      owner: "rules_contract",
+      removalCondition:
+        "Bind one exact current ordinary bank installation offer for source " +
+        source,
+    });
+  return offers[0]!;
+}
+
 function runnerCandidateProvidesCreditBankBuild(
   candidate: ActionSemanticCandidate,
 ): boolean {
@@ -770,15 +823,13 @@ function runnerMatureCreditBankDevelopmentFundingRoute(params: {
         (evaluation.availability === "legal_now" &&
           evaluation.deferReason === "preserve_credit_floor")
       ) ||
-      !evaluation.evidence.includes("duplicate_installed:false") ||
-      evaluation.currentNeed === "none" ||
-      evaluation.currentNeed === "later" ||
-      evaluation.developmentRole === "unknown" ||
-      evaluation.developmentRole === "duplicate_or_low_value" ||
-      evaluation.activationPrerequisites.some(
-        (prerequisite) => !prerequisite.satisfied,
-      ) ||
+      !runnerDevelopmentCashOutTargetIsPlanEligible(evaluation, 0) ||
       !fundingNeed ||
+      !Number.isFinite(fundingNeed.targetCredits) ||
+      !Number.isFinite(fundingNeed.installOrPlayCost) ||
+      fundingNeed.targetCredits < fundingNeed.installOrPlayCost ||
+      fundingNeed.targetCredits !==
+        params.input.playerView.own.credits + fundingNeed.missingCredits ||
       fundingNeed.missingCredits < 2 ||
       fundingNeed.missingCredits > params.estimatedPayout ||
       fundingNeed.missingCredits > basicFundingClickBudget
@@ -798,40 +849,29 @@ function runnerMatureCreditBankDevelopmentFundingRoute(params: {
   return undefined;
 }
 
-function creditBankBuiltThisTurn(
-  input: AiDecisionInput,
-  tool: EconomyBankTool,
-): boolean {
-  const sourceCardInstanceId = tool.sourceCardInstanceId;
-  if (!sourceCardInstanceId) return false;
-
-  const currentTurnSerial = input.playerView.turnSerial;
-  if (
-    currentTurnSerial === undefined ||
-    !Number.isSafeInteger(currentTurnSerial) ||
-    currentTurnSerial < 0
-  ) {
-    return false;
-  }
-  return mergedPublicHistory(input).some((event) => {
-    const resolvedEffects = Array.isArray(event.publicPayload?.resolvedEffects)
-      ? event.publicPayload.resolvedEffects
+function creditBanksBuiltThisTurn(input: AiDecisionInput): Set<string> {
+  const keys = new Set<string>();
+  const turn = input.playerView.turnSerial;
+  if (turn === undefined || !Number.isSafeInteger(turn) || turn < 0)
+    return keys;
+  for (const event of mergedPublicHistory(input)) {
+    const payload = event.publicPayload;
+    const effects = Array.isArray(payload?.resolvedEffects)
+      ? payload.resolvedEffects
       : [];
-    const bankLoadEffects = resolvedEffects.filter(
-      (effect) => effect.kind === "add_hosted_credits",
-    );
     if (
-      event.type !== "activated_card_ability" ||
-      event.turnSerial !== currentTurnSerial ||
-      event.publicPayload?.actor !== "runner" ||
-      event.publicPayload?.sourceCardInstanceId !== sourceCardInstanceId ||
-      event.publicPayload?.sourceDefinitionId !== tool.cardId ||
-      bankLoadEffects.length === 0
-    ) {
-      return false;
-    }
-    return true;
-  });
+      event.type === "activated_card_ability" &&
+      event.turnSerial === turn &&
+      payload?.actor === "runner" &&
+      typeof payload.sourceCardInstanceId === "string" &&
+      typeof payload.sourceDefinitionId === "number" &&
+      effects.some((effect) => effect.kind === "add_hosted_credits")
+    )
+      keys.add(
+        String(payload.sourceDefinitionId) + ":" + payload.sourceCardInstanceId,
+      );
+  }
+  return keys;
 }
 
 function runnerCreditBankRunFundingRoute(params: {

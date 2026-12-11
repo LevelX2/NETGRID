@@ -6265,6 +6265,27 @@ Auszahlungen bleiben verfügbar. D65/D68 aus Match 1364 prüfen aktuelle
 Liquidität statt verzögertem Broker-Aufbau; vorgefüllte manuelle Quellen mit
 passendem Restfenster bleiben von dieser Zurückstellung getrennt.
 
+Die aktuelle Bankinstallation verwendet die Kosten und die Quellen-/Versionsbindung
+genau ihres angebotenen Engine-Installationskopfs. Die Engine berücksichtigt dabei
+auch Kostenunterstützung; ein zu kleiner liquider Creditpool widerlegt ein
+solches Angebot nicht. Reine CardSpec-Vorschau, aktuelles Angebot und bereits
+installierte Quelle sind explizite Projektionskontexte. Eine installierte Bank
+verbraucht in ihrer Aufbauprojektion keine zweite Installation.
+
+Gewöhnliche nützliche Handentwicklung erhält für ihre Bankfinanzierung P4.
+P2 bleibt einer akut gebundenen Defense-/Breakerantwort vorbehalten.
+Auch der Ersatz mehrerer Basiscreditaktionen durch eine reife Bank prüft
+die gemeinsamen typisierten Zielbedingungen, einschließlich blockiertem
+strategischem Fit und persistentem Installationsfit. Diagnosezeichenfolgen
+wie `duplicate_installed:false` begründen keinen Zahlungsbedarf.
+Selbstständige Bankziele führen ihren gesamten Nutzen einmal im Assessment;
+ein Funding-Schritt addiert nicht erneut den Wert seines Parents. Ein
+festes Zwölf-Credit-Ziel liefert auch keinen Ersatzwert für automatische Banken.
+Die aktuelle Einkommensalternative wird einmal pro Frame ermittelt.
+Nutzungshistorie wird nur für kanonisch gemeinsam limitierte Quellen benötigt
+und dabei einmal je Frame zusammengeführt.
+Die Regressionen in `credit-bank-audit.test.ts` prüfen diese Grenzen.
+
 Die Bankinstallation verwendet den wirksamen Handpuffer des Defense-Owners,
 einschließlich eines für den nächsten Corp-Zug ermittelten Puffers. Verbraucht
 eine Bankinstallation mit der letzten Aktion eine dafür nötige Handkarte,
