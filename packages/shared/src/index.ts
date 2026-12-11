@@ -6427,7 +6427,19 @@ export type RunnerInstalledAgendaScoreQuote = {
   winningSources: CardInstanceId[];
 };
 
+/** Actor-private native completion facts for a prepared hardware target. */
+export type RunnerDelayedInstallHardwareQuote = {
+  stateVersion: number;
+  actionId: string;
+  sourceCardInstanceId: CardInstanceId;
+  targetCardInstanceId: CardInstanceId;
+  optionId?: string;
+  outcome: "complete" | "boundary";
+  memoryLimitAfter?: number;
+};
+
 export type AiDecisionInput = {
+  runnerDelayedInstallHardwareQuotes?: RunnerDelayedInstallHardwareQuote[];
   /** Actor-private, current Engine funding facts; never future action authority. */
   corpRestrictedCreditRouteQuotes?: CorpRestrictedCreditRouteQuote[];
   runnerInstalledAgendaScoreQuotes?: RunnerInstalledAgendaScoreQuote[];

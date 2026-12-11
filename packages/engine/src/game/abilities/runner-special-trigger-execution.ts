@@ -14,6 +14,7 @@ import type {
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { completeRunnerProgramRigInstall } from "../install/runner-rig-install-finalization";
+import { runnerInstalledProgramMemoryCost } from "../install/runner-program-install-memory";
 
 export type RunnerSpecialTriggerExecutionHost = {
   state: GameState;
@@ -427,7 +428,11 @@ export function resolveDelayedInstallPlacementChoice(
   }
   const freedMemory = uniqueCardIds.reduce(
     (sum, cardId) =>
-      sum + (host.cards.definitionFor(state, cardId).memoryCost ?? 0),
+      sum +
+      runnerInstalledProgramMemoryCost(
+        state.cardInstances[cardId],
+        host.cards.definitionFor(state, cardId),
+      ),
     0,
   );
   if (hostOnCardId) {
@@ -1266,8 +1271,10 @@ function delayedInstallCanResolveFinalCounter(
     (sum, installedCardId) =>
       sum +
       (host.runner.runnerProgramUsesMemory(host.state, installedCardId)
-        ? (host.cards.definitionFor(host.state, installedCardId).memoryCost ??
-          0)
+        ? runnerInstalledProgramMemoryCost(
+            host.state.cardInstances[installedCardId],
+            host.cards.definitionFor(host.state, installedCardId),
+          )
         : 0),
     0,
   );

@@ -122,7 +122,10 @@ import {
   selectedRunnerTraceSuccessCancelOptionId,
   selectedRunnerVacuumLinkRewindOptionId,
 } from "../runner/run-window/run-window-choice-binding";
-import { selectedShellTradersStartTurnChoiceOptionId } from "../runner/shell-traders/shell-traders-choice-option";
+import {
+  exactShellTradersStartTurnAction,
+  type ShellTradersStartTurnState,
+} from "../runner/shell-traders/shell-traders-start-turn";
 import {
   exactShellTradersDestinationAction,
   type ShellTradersDestinationState,
@@ -929,41 +932,35 @@ export function selectedChoicesForDecision(
     );
   }
   if (
-    choice.kind === "select_cards" &&
-    choice.source.startsWith("runner_start.delayed_install")
+    choice.source.startsWith("runner_start.delayed_install:") ||
+    choice.source.startsWith("runner.delayed_install_destination:")
   ) {
-    const selectedOptionId = selectedShellTradersStartTurnChoiceOptionId(
-      { ...choice, options: selectableOptions },
-      {
-        input,
-        rolesForCardId: dependencies.rolesForCardId,
-      },
-    );
-    return resolved(
-      selectedOptionId !== undefined ? [selectedOptionId] : [],
-      "runner_delayed_install",
-    );
-  }
-  if (choice.source.startsWith("runner.delayed_install_destination:")) {
     const portfolio = currentPortfolio;
     const executor = portfolio?.instances.find(
       (instance) => instance.instanceId === portfolio.executorInstanceId,
     );
     const binding = executor?.moduleState as
       | ShellTradersDestinationState
+      | ShellTradersStartTurnState
       | undefined;
+    const startTurn = choice.source.startsWith("runner_start.delayed_install:");
+    const exact =
+      binding?.kind === "shell_traders_start_turn"
+        ? exactShellTradersStartTurnAction(input, binding)
+        : binding?.kind === "shell_traders_destination"
+          ? exactShellTradersDestinationAction(input, binding)
+          : undefined;
     if (
       input.side !== "runner" ||
       portfolio?.side !== "runner" ||
       portfolio.stateVersion !== input.playerView.stateVersion ||
       executor?.moduleId !== "runner.shell_traders_pipeline" ||
-      binding?.kind !== "shell_traders_destination" ||
-      binding.sourceCardInstanceId !== choice.sourceCardInstanceId ||
-      !choice.source.startsWith(
-        `runner.delayed_install_destination:${binding.sourceCardInstanceId}:${binding.targetCardInstanceId}:`,
-      ) ||
-      exactShellTradersDestinationAction(input, binding)?.actionId !==
-        action.actionId ||
+      !binding ||
+      (startTurn
+        ? binding.kind !== "shell_traders_start_turn"
+        : binding.kind !== "shell_traders_destination" ||
+          binding.sourceCardInstanceId !== choice.sourceCardInstanceId) ||
+      exact?.actionId !== action.actionId ||
       !selectableOptions.some(
         (option) => option.id === binding.selectedOptionId,
       )
@@ -976,7 +973,9 @@ export function selectedChoicesForDecision(
     }
     return resolved(
       [binding.selectedOptionId],
-      "resident_runner_delayed_install_destination",
+      startTurn
+        ? "resident_runner_delayed_install_start_turn"
+        : "resident_runner_delayed_install_destination",
     );
   }
   if (

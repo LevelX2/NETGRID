@@ -1,3 +1,4 @@
+import { sanitizeShellHardwareQuotes } from "./runner/shell-traders/shell-traders-hardware";
 import { sanitizeCorpScoreDevelopmentQuote } from "./corp/score/score-development-quote";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
@@ -143,6 +144,7 @@ import { sanitizeCorpScoreRecoveryQuote } from "./runtime/corp-score-recovery-qu
 import { sanitizeInstalledAgendaScoreQuotes } from "./runner/installed-agenda/installed-agenda-signals";
 
 export type BuildAiDecisionInputDtoParams = {
+  runnerDelayedInstallHardwareQuotes?: AiDecisionInput["runnerDelayedInstallHardwareQuotes"];
   runnerInstalledAgendaScoreQuotes?: AiDecisionInput["runnerInstalledAgendaScoreQuotes"];
   corpRestrictedCreditRouteQuotes?: AiDecisionInput["corpRestrictedCreditRouteQuotes"];
   matchId?: string;
@@ -161,6 +163,7 @@ export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
   "matchId",
   "corpRestrictedCreditRouteQuotes",
   "runnerInstalledAgendaScoreQuotes",
+  "runnerDelayedInstallHardwareQuotes",
   "side",
   "playerView",
   "eventTail",
@@ -996,6 +999,15 @@ export function buildAiDecisionInputDto(
     startBoostQuote,
   );
   return {
+    ...(params.side === "runner" &&
+    params.runnerDelayedInstallHardwareQuotes?.length
+      ? {
+          runnerDelayedInstallHardwareQuotes: sanitizeShellHardwareQuotes(
+            params,
+            params.runnerDelayedInstallHardwareQuotes,
+          ),
+        }
+      : {}),
     ...(params.runnerInstalledAgendaScoreQuotes?.length &&
     params.side === "runner"
       ? {
