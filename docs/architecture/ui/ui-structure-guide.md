@@ -407,6 +407,9 @@ unveränderte Kartennamen und gemeinsame Kostenknöpfe ab.
 [Subroutinen](../card-rules/card-rule-text-formatting-spec.md#ice-subroutines)
 beginnen links mit einer eigenen Symbolspalte. Der Text ist linksbündig;
 umgebrochene Folgezeilen stehen unter dem Text der ersten Zeile.
+Die ICE-Infobox im Runfenster übernimmt die Zeilen der gewählten Kartensprache
+und setzt jeden führenden `[Subroutine]`-Marker als gemeinsames Subroutinensymbol.
+Regelabsätze ohne Marker bleiben Textabsätze; sie erhalten kein erfundenes Symbol.
 
 ## Run-Stufen und Aktionssymbole
 
