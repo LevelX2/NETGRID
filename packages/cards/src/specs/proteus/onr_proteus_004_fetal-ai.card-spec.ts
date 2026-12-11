@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Embryonale KI",
         rulesText:
-          "Greift der Runner auf Embryonale KI zu, füge 2 Netzwerkschaden zu, auch wenn sie nicht installiert ist. Ignoriere diesen Effekt bei Zugriff aus den Archiven. Bei Zugriff aus R&D muss der Runner dir die Karte zeigen.\n\nUm Embryonale KI zu stehlen, muss der Runner zusätzlich zu allen anderen Kosten 2 Credits zahlen.",
+          "Greift der Runner auf Embryonale KI zu, füge 2 Netzwerkschaden zu, auch wenn sie nicht installiert ist. Ignoriere diesen Effekt bei Zugriff aus den Archiven. Bei Zugriff aus R&D muss der Runner dir die Karte zeigen.\n\nUm diese Agenda zu stehlen, muss der Runner zusätzlich zu allen anderen Kosten 2 Credits zahlen.",
       },
     },
   },

@@ -1248,7 +1248,7 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P004",
       "title": { "en": "Fetal AI", "de": "Embryonale KI" },
-      "printedSpecSHA256": "c23561384e43e5a28d7a63a75680755ad44e15035845f2805e9f9da0a42ec01a",
+      "printedSpecSHA256": "cb4a0069285003ce32ae276949f6f87976cdd158a45f3ca4eedef7f47d06cf7c",
       "rulesTextSHA256": "1213ffd0d595c647b4e495e4f5ba3014b43076146dc9bdbcae3d283fb1b9f4c9",
       "subtypes": ["ai", "ambush", "asset"],
       "frame": { "id": "maintenance-window-agenda-v1" },
@@ -1260,7 +1260,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_004_fetal-ai.webp",
-        "sha256": "4c913201d03b62dbebf382312931a94327e50538ac3ced40d79423b9cbed29dc"
+        "sha256": "d364eb00dee19c573eede985b8c4e49bc752416554d1eb9a0cdc5a61bc4c6d2e"
       },
       "en": {
         "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-en-c3d962e001951f17.webp",
