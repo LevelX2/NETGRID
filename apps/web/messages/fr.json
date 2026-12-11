@@ -1364,6 +1364,24 @@
       "unavailable": "Les sources de paiement sont actuellement indisponibles.",
       "confirm": "Confirmer le paiement"
     },
+    "traceContext": {
+      "title": "Informations sur le traçage",
+      "printedBase": "Force de base imprimée : {amount}",
+      "limit": "Limite de mise du traçage : {amount}",
+      "bonus": "Bonus de force supplémentaire : {amount}",
+      "corpStrength": "Force de la Corpo : {amount}",
+      "runnerLink": "Liaison du Runner : {amount}",
+      "profile": {
+        "modern_open": "Moderne · ouvert",
+        "classic_blind": "Classique · mises secrètes",
+        "classic_blind_corp_ties": "Classique · égalité pour la Corpo"
+      },
+      "help": {
+        "modern_open": "La mise de la Corpo s’ajoute à la force de base. La Corpo mise d’abord ouvertement ; le Runner répond. Une égalité protège le Runner.",
+        "classic_blind": "Les deux mises restent secrètes jusqu’à leur révélation. Traçage N est la limite de mise. Une égalité protège le Runner.",
+        "classic_blind_corp_ties": "Les deux mises restent secrètes jusqu’à leur révélation. Traçage N est la limite de mise. La Corpo gagne en cas d’égalité."
+      }
+    },
     "tracePayment": {
       "bid": "Mise de traque : {amount}",
       "available": "jusqu’à {amount}",

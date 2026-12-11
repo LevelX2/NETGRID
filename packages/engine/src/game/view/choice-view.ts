@@ -45,6 +45,18 @@ export function visibleChoice(
     state.trace.baseLinkSourceId === undefined &&
     choice.options.length === 1 &&
     choice.options[0]?.value === 0;
+  const traceSource =
+    state.trace &&
+    (choice.source === `trace:${state.trace.traceId}` ||
+      choice.source === `trace:${state.trace.traceId}:corp_payment`)
+      ? state.trace
+      : undefined;
+  if (
+    traceSource &&
+    choice.sourceCardDefinitionId !== undefined &&
+    choice.sourceCardDefinitionId !== traceSource.sourceDefinitionId
+  )
+    throw Error("trace_choice_source_binding_mismatch");
   return sanitizeChoiceViewForSurface(
     {
       choiceId: choice.choiceId,
@@ -66,6 +78,12 @@ export function visibleChoice(
               state.pendingOnPlayDamageContinuation.sourceCardId,
             sourceCardDefinitionId:
               state.pendingOnPlayDamageContinuation.sourceDefinitionId,
+          }
+        : {}),
+      ...(traceSource
+        ? {
+            sourceCardInstanceId: traceSource.sourceCardInstanceId,
+            sourceCardDefinitionId: traceSource.sourceDefinitionId,
           }
         : {}),
       ...(choice.sourceCardInstanceId

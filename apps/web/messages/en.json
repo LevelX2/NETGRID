@@ -1406,6 +1406,24 @@
       "unavailable": "The payment sources are currently unavailable.",
       "confirm": "Confirm payment"
     },
+    "traceContext": {
+      "title": "Trace information",
+      "printedBase": "Printed base strength: {amount}",
+      "limit": "Trace bid limit: {amount}",
+      "bonus": "Additional strength bonus: {amount}",
+      "corpStrength": "Corp strength: {amount}",
+      "runnerLink": "Runner link: {amount}",
+      "profile": {
+        "modern_open": "Modern · open",
+        "classic_blind": "Classic · hidden bids",
+        "classic_blind_corp_ties": "Classic · Corp wins ties"
+      },
+      "help": {
+        "modern_open": "The Corp’s bid adds to base strength. The Corp bids openly first; the Runner responds. Ties protect the Runner.",
+        "classic_blind": "Both bids remain hidden until revealed. Trace N is the bid limit. Ties protect the Runner.",
+        "classic_blind_corp_ties": "Both bids remain hidden until revealed. Trace N is the bid limit. The Corp wins ties."
+      }
+    },
     "tracePayment": {
       "bid": "Trace bid: {amount}",
       "available": "up to {amount}",
