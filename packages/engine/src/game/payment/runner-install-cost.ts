@@ -1,3 +1,4 @@
+import { programReserveBinding } from "../install/program-reserve-state";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -43,6 +44,15 @@ function runnerInstallCreditCostWithSourceFilter(
   if (definition.id !== instance.definitionId)
     throw new Error("RUNNER_INSTALL_COST_DEFINITION_MISMATCH");
   const base = definition.installCost ?? 0;
+  const reserve = programReserveBinding(state, cardId);
+  if (reserve)
+    return Math.max(
+      0,
+      base -
+        (reserve.sourceCardId === excludedSourceId
+          ? 0
+          : reserve.installDiscount),
+    );
   if (
     definition.type !== "program" ||
     instance.controller !== "runner" ||

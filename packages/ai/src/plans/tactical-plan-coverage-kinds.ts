@@ -3,7 +3,7 @@ import type { KnownRezzedIcePathAssessment } from "../visible-run-analysis";
 import type {
   PlanBlockerKind,
   RequiredCapabilityKind,
-} from "./tactical-plan-types";
+} from "./tactical-plan-contract-types";
 
 export function deckCoverageKindForRequiredCapability(
   requiredCoverage: RequiredCapabilityKind,

@@ -1041,6 +1041,12 @@ function formatSemanticChronicleEvent(
           },
         );
     }
+    if (payload.breakerTrashedAsCost === true) {
+      if (!explicitTitle || !cardTitle)
+        throw new Error("chronicle_breaker_trash_result_missing");
+      explicitTitle +=
+        " " + translate("details.sourceTrashed", { source: cardTitle });
+    }
     if (payload.breakerEnteredMaintenance === true) {
       if (!explicitTitle)
         throw new Error("chronicle_breaker_maintenance_result_missing");
@@ -4493,6 +4499,13 @@ export function formatChronicleEvent(
           subject,
           `${cardTitle ? `mit ${cardTitle} ` : ""}${subroutineLabel}${targetIceSuffix} gebrochen${endsRunAfterBreak ? " und den Run beendet" : ""}`,
         );
+        if (payload.breakerTrashedAsCost === true) {
+          if (!cardTitle)
+            throw new Error("chronicle_breaker_trash_result_missing");
+          const consequence = `${cardTitle} wurde getrasht.`;
+          title += ` ${consequence}`;
+          description += ` ${consequence}`;
+        }
         if (payload.breakerEnteredMaintenance === true) {
           if (!cardTitle)
             throw new Error("chronicle_breaker_maintenance_result_missing");
@@ -7033,6 +7046,7 @@ export function shouldSuppressChronicleEventItem(
     return true;
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    payload.programReserveChanges !== undefined ||
     payload.strengthCounterTransferStage !== undefined ||
     payload.strengthCounterSelfTrashed === true ||
     isAccessInstalledTrashPayload(payload) ||

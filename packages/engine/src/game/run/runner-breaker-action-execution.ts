@@ -13,9 +13,9 @@ import {
 import { addTemporaryBreakerStrengthModifierUntilEndOfTurn } from "../state/temporary-breaker-strength";
 import type { RunnerRunCreditSpendResult } from "./run-duration-payment";
 import {
-  canPayMaintenanceEntryCost,
-  payMaintenanceEntryCost,
-} from "../../mechanics/maintenance-state";
+  assertBreakerSourceCost,
+  payBreakerSourceCost,
+} from "./breaker-source-cost";
 import {
   subroutineIsUnavailable,
   trodeSetIgnoresSubroutine,
@@ -110,6 +110,10 @@ export type RunnerBreakerActionExecutionHost = {
     ) => void;
   };
   effects: {
+    trashRunnerInstalledCardToHeap: (
+      source: CardInstanceId,
+      action: LegalAction,
+    ) => void;
     executeEffectCommands: (commands: EffectCommand[]) => void;
     addRunnerFutureActionDebt: (amount: number) => void;
   };
@@ -379,27 +383,19 @@ function executeBreakSubroutineAction(
     }
     return;
   }
-  host.breaker.assertBreakSubroutineCostQuoteValid(
-    breakerId,
-    legalAction,
-    currentSubroutine,
-  );
-  if (breakAbility?.additionalCost?.kind === "enter_maintenance") {
-    const costs = legalAction.costs.filter(
-      (cost) => cost.maintenanceSourceCardId !== undefined,
+  if (!options.costAlreadyPaid)
+    host.breaker.assertBreakSubroutineCostQuoteValid(
+      breakerId,
+      legalAction,
+      currentSubroutine,
     );
-    if (
-      !breakerId ||
-      costs.length !== 1 ||
-      costs[0]!.maintenanceSourceCardId !== breakerId
-    )
-      throw new Error("breaker_maintenance_cost_binding_invalid");
-    if (
-      !options.costAlreadyPaid &&
-      !canPayMaintenanceEntryCost(host.state, breakerId)
-    )
-      throw new Error("maintenance_cost_source_unavailable");
-  }
+  assertBreakerSourceCost(
+    host.state,
+    breakerId,
+    breakAbility?.additionalCost,
+    legalAction,
+    options.costAlreadyPaid,
+  );
   if (!options.costAlreadyPaid) {
     const payment = host.payment.spendRunnerRunCredits(
       legalAction.costs[0]?.credits ?? 1,
@@ -407,17 +403,14 @@ function executeBreakSubroutineAction(
       legalAction,
     );
     if (payment.handled && payment.paid === false) return;
-    if (
-      breakerId &&
-      breakAbility?.additionalCost?.kind === "enter_maintenance"
-    ) {
-      payMaintenanceEntryCost(host.state, breakerId);
-      legalAction.payload = {
-        ...legalAction.payload,
-        cardImplementationMaintenanceSourceCost: true,
-        maintenanceSourceCardId: breakerId,
-      };
-    }
+    if (breakerId)
+      payBreakerSourceCost(
+        host.state,
+        breakerId,
+        breakAbility?.additionalCost,
+        legalAction,
+        host.effects.trashRunnerInstalledCardToHeap,
+      );
   }
   if (breakerId && !options.skipInitialUseTracking) {
     recordFortBoundBreakerUse(host, breakerId, breakAbility, false);

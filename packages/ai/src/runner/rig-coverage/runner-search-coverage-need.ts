@@ -3,7 +3,7 @@ import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-pr
 import type { AiDecisionInput, PlayerView, VisibleCard } from "@netgrid/shared";
 import { cardProvidesBreakerCoverage } from "../../plans/tactical-plan-breaker-cards";
 import { missingBreakerCoverageKind } from "../../plans/tactical-plan-breaker-coverage";
-import type { RequiredCapabilityKind } from "../../plans/tactical-plan-types";
+import type { RequiredCapabilityKind } from "../../plans/tactical-plan-contract-types";
 import {
   assessKnownRezzedIcePath,
   runnerKnownPathAssessmentIsUnbreakableNoAccess,

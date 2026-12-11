@@ -1,3 +1,4 @@
+import { runnerBreakerSourceCostQuote } from "./view/runner-breaker-source-cost-quote";
 import { strengthCounterTransferActions } from "./run/strength-counter-transfer-actions";
 import { visibleRunnerSelfDamageEconomyQuote } from "./view/runner-self-damage-economy-quote";
 import { visibleRunnerProgramPreservationQuote } from "./view/runner-program-preservation-quote";
@@ -832,6 +833,8 @@ export function buildLegalActions(
             }
           : {}),
       };
+    const breakerSourceCost = runnerBreakerSourceCostQuote(host.state, action);
+    if (breakerSourceCost) action.runnerRunActionQuote = breakerSourceCost;
     const encounterStrength = visibleRunnerEncounterIceStrengthQuote(
       host.state,
       action,

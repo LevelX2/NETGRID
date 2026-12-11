@@ -1929,3 +1929,145 @@ Illustration und der Prompt bleiben bytegleich zum Eingang dieser
 Layoutstufe. Der dortige Hinweis auf eine ausstehende Layoutprüfung
 beschreibt den Stand bei Illustrationserstellung; die abgeschlossene
 Prüfung steht hier. Die abgenommene Implementierung bleibt erhalten.
+
+## Blindstecker / Dummy Plug (1220, MW-R58): Layoutprüfung vom 11.12.2026
+
+Der exakt gebundene Produktionsbefehl erzeugt beide vollständigen normalen
+Kartenbilder unter
+`data/local/set-design-studio/produced-faces/9e56a06a-f5be-44ab-a34c-639696910a58/`.
+Das Ausgabemanifest und beide PNG-Dateinamen binden die Kartenrevision
+`ad15a7ce2167843b79f3e3b3f1c129826577d46e384d4907ba688780b45503b8`;
+der CardSpec-Quellenhash lautet
+`cb342a9c436bee85d2266ce6c62b1a2731e402e28c702cbba63d809602e202d1`.
+Die zunächst fehlende deklarierte Studio-Abhängigkeit `ajv` wurde durch
+lokale Installation der unveränderten Studio-Paketdefinition wiederhergestellt.
+Danach besteht derselbe Renderbefehl ohne Quell- oder Vorlagenänderung.
+
+Beide fertigen PNGs wurden mit `netgrid_production.view_image` gesichtet.
+Das Außenformat beträgt jeweils 756 × 1056 Pixel. Der gemeinsame dunkle
+universelle Icebreaker-Rahmen behält sein Standardbildfenster 676 × 528 Pixel,
+die erste Regelgrundlinie y=694 und die Textuntergrenze y=977. Titel mit
+57 Pixeln, Typzeilen mit 33 Pixeln, Installation 1, 1 MU, feste Stärke 0
+und die lokalisierten Setfußzeilen mit MW-R58 sind vollständig und lesbar.
+Die einzelne Fähigkeit zeigt die schwarze 2-Credit-Münze und Selbsttrash
+vor dem Doppelpunkt. Genau 1 ungebrochene Subroutine des aktuellen ICE
+wird unabhängig von dessen Stärke gebrochen; beide Drucktexte entsprechen
+vollständig der freigegebenen DE-/EN-Fassung und der aktuellen CardSpec.
+
+Der Satz verwendet in beiden Sprachen 36 Pixel Regelschrift; die kleinsten
+Regeltext-Tokens messen 33,12 Pixel und liegen über der Mindestschrift von
+28 Pixeln. Deutsch umfasst vier, Englisch drei vollständige Regelzeilen.
+Die Textunterkanten liegen bei y=835,48 beziehungsweise y=791,20 und bleiben
+mit deutlichem Abstand vor dem Stärkefeld. Eine kartenspezifische Anpassung
+von Text, Vorlage oder Zuschnitt ist nicht erforderlich.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln wird mittig gefüllt.
+Dabei bleiben rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung erhalten. Vollständige Zugöse, Stecker, durchbrennende
+Opferbrücke, aktive Kontaktstelle und beide geschlossenen Sperrzungen sind
+in beiden fertigen Kartenbildern gemeinsam sichtbar. Die Hallenarchitektur
+setzt sich natürlich hinter der Titelzone fort. Der generische Ausgabewert
+`landscape_window_near_full_frame` beschreibt hier keinen nahezu vollständigen
+Breitenerhalt; maßgeblich sind die numerischen Werte und die Sichtprüfung.
+Die bereits dokumentierte Abweichung des Rohbildformats benötigt keine
+Layoutausnahme.
+
+Gemeinsamer Rahmenbefund: Der bestehende Icebreaker-Kopf zeigt die
+Installationskosten als helle 1 über INSTALL, ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Diese vorhandene
+Abweichung betrifft die gemeinsame Kopfkostenpräsentation; Blindstecker
+verwendet unverändert den gebundenen vorhandenen Icebreaker-Rahmen.
+Die 2-Credit-Münze im Regeltext erfüllt die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, tatsächliche Dateihashes, Karten- und
+Illustrationsbindung, CardSpec-Quellenhash, vollständiger DE-/EN-Satz sowie
+horizontale und vertikale Satzgrenzen sind zusätzlich programmatisch geprüft.
+PNG-SHA-256:
+
+- DE: `71b5fe700acb6a69e6fc47c7abef741cc516705830b3e6fdb88e1b19d9935c64`
+- EN: `2f1714c79b3f9dad0bb80029e6c484dc40452505f99f9a031c51e06fc034f78d`
+
+Beide Illustrationsmanifeste einschließlich ihrer `brief`-Felder, Illustration
+und Prompt bleiben unverändert. Der dortige Hinweis auf eine ausstehende
+Layoutprüfung beschreibt den Stand bei Illustrationserstellung; die
+abgeschlossene Prüfung steht hier. Vorhandene Karten und Implementierungen
+bleiben erhalten.
+
+## Rückholfaden / Recovery Thread (1221, MW-R59): Layoutprüfung vom 11.12.2026
+
+Kartenrevision: `084149d188803d390ce3602d2d9d216fb1514a8827fb68e1181b67dc01913455`.
+Printing: `maintenance_window_mw-r59`. Der exakt gebundene Aufruf aus
+`basicDesign.production.layoutCommand` erzeugt beide vollständigen normalen
+DE-/EN-Kartenbilder mit jeweils 756 × 1056 Pixeln unter
+`data/local/set-design-studio/produced-faces/d1fdefe7-159a-4514-b066-dca58d854817/`.
+Die Dateinamen enthalten die Sprachkennung und den Revisionspräfix
+`084149d18880`; das Ausgabemanifest bindet beide PNGs und die Illustration
+an den vollständigen Kartenhash. Die gedruckte CardSpec-Quelle hat SHA-256
+`8e8037b1f8ce765c0f19e17469f0ddb0b3562cee35d9378e0a800d109a4f87a6`.
+
+Der unveränderte Standardsatz unterschreitet auf Deutsch mit nominal
+24 Pixeln die Mindestschrift. Die vorhandene Vorlage `normalCardGeometry`
+verwendet deshalb ausschließlich für Definition 1221 die verfügbare schmale
+Schrift Agency FB und einen Zeilenabstand von einer nominalen Schriftgröße.
+Die tatsächlichen Regelzeichen und Symbole werden mit 92 Prozent der
+nominalen Größe gezeichnet; die kartenspezifische Mindestgröße von 30,5
+Pixeln schützt deshalb die tatsächliche 28-Pixel-Grenze. Das feste Bildfenster
+676 × 528 Pixel, Textbeginn y=694, Regelbreite 606 Pixel, Untergrenze y=977
+und die Aussparung für die Programmanzeige bleiben unverändert. Dies ist
+eine kartenspezifische Satzanpassung im beauftragten Layout; Wortlaut,
+Mechanik, Werte und andere Kartenprofile bleiben erhalten.
+
+Der abschließende identische Renderaufruf setzt zehn deutsche Regelzeilen
+mit nominal 31 Pixeln und neun englische mit nominal 32,5 Pixeln.
+Die tatsächlichen kleinsten Regeltext-Tokens messen 28,52 beziehungsweise
+29,9 Pixel. Die Textunterkanten y=976,44 und y=958,8 bleiben innerhalb der
+festen Untergrenze; alle Zeilen passen in ihre verfügbare Breite und sparen
+die Programmanzeige aus. Titel mit 57 Pixeln und Typzeilen mit 33 Pixeln
+bleiben vollständig.
+
+Beide fertigen PNGs wurden mit `netgrid_production.view_image` gesichtet.
+Vollständige Titel, Programm / Program – 1 MU, Installationskosten 2,
+das Aktionssymbol und die lokalisierten Setfußzeilen mit MW-R59 sind lesbar
+und unbeschnitten; ein Stärkewert wird nicht gedruckt. Die Regeln enthalten
+in beiden Sprachen den optionalen erfolgreichen Archives-Run, genau
+1 Programm aus dem Heap, die offene Bereitstellung nur bei freiem Platz,
+Nichtinstallation und inaktive Fähigkeiten, Installation für 1 Aktion
+mit 2 Credits Rabatt und Untergrenze 0, die Bereitstellung vor Beginn des
+aktuellen Zuges sowie die Rückgabe des verbliebenen Ersatzteils beim
+Verlassen der Installation. Die deutschen Creditbeträge 2 und 0 sowie
+der englische Creditbetrag 2 stehen zentriert in schwarzen Münzen.
+Der englische Wortlaut „a minimum of 0“ bleibt unverändert.
+
+Der mittige Standardzuschnitt erhält die volle Höhe und rund 72,06 Prozent
+der Breite der Illustration von 1672 × 941 Pixeln vor der Titelüberdeckung.
+Spule mit geöffnetem Deckel, leuchtender Verbindungsfaden, genau ein
+schwebendes Programmfragment und der leere technische Sockel bleiben
+gemeinsam erkennbar. Architektur und Rohrleitungen setzen die Umgebung
+hinter der Titelzone fort. Die äußeren Seitenränder werden beschnitten;
+der generische Ausgabewert `landscape_window_near_full_frame` beschreibt
+keinen nahezu vollständigen Breitenerhalt. Maßgeblich sind die numerischen
+Zuschnittwerte und die Sichtprüfung. Eine Änderung der Illustration oder
+ihrer Platzierung ist nicht erforderlich.
+
+Gemeinsamer Rahmenbefund: Das bestehende Programm-Kopfkostenfeld zeigt
+die helle Installationskostenziffer über INSTALL ohne Credit-Münze.
+Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Rückholfaden
+behält die gebundene gemeinsame Kopfkostenpräsentation; die Creditbeträge
+im Regeltext erfüllen die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Satz gegen
+CardSpec und freigegebene Revision, tatsächliche Mindestschrift,
+horizontale und vertikale Satzgrenzen sowie Karten- und Illustrationsbindung
+sind zusätzlich programmatisch geprüft. Alle neun bestehenden Tests in
+`scripts/lib/runner-card-frame.test.mjs` bestehen. PNG-SHA-256:
+
+- DE: `0e4a2152744a02eeb0c3b29744af583c7a430cacc7e51f1dc3a4a0cfddeeeaca`
+- EN: `fc29f93f7cd0d8809f6ff9be1da51649331d541de6107fbc9a36c6755ce9586a`
+
+Beide Illustrationsmanifeste einschließlich ihrer `brief`-Felder,
+Illustration und Prompt bleiben unverändert. Der dortige Hinweis auf
+die ausstehende Layoutprüfung beschreibt den Stand bei Illustrationserstellung;
+die abgeschlossene Abnahme steht hier.

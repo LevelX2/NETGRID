@@ -10,7 +10,6 @@ import type {
   CardDefinitionId,
   CardInstanceId,
   LegalAction,
-  MaintenanceEntryCostDefinition,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import {
@@ -72,7 +71,10 @@ export type RuntimeIcebreakerAbility = Omit<AbilityDefinition, "id"> & {
   runEndHostedCreditsPerSuccessfulBreak?: number;
   breakAllMatchingSubroutines?: boolean;
   strengthRequirement?: "ignore" | "equal";
-  additionalCost?: MaintenanceEntryCostDefinition;
+  additionalCost?: Extract<
+    CardIcebreakerAbilityImplementation,
+    { kind: "break_subroutine" }
+  >["additionalCost"];
   breakAnyMatchingSubset?: boolean;
   special?:
     | "run_start_random_strength_bonus"

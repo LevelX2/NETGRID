@@ -1,3 +1,4 @@
+import { assertProgramReserveInstall } from "./program-reserve-state";
 import { placeCorpRoot } from "./corp-root-placement";
 import {
   isGrantedGripInstall,
@@ -183,6 +184,11 @@ export function installCard(
 ): void {
   const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
   const definition = host.cards.definitionFor(cardId);
+  if (
+    legalAction.side === "runner" &&
+    legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true
+  )
+    assertProgramReserveInstall(host.state, legalAction);
 
   const corpIceInstallQuote = host.payment.assertCorpIceInstallCostValid(
     cardId,
@@ -448,6 +454,12 @@ function installRunnerCard(
       recurringCreditsLoaded: definition.recurringCredits ?? 0,
     };
   }
+  if (typeof legalAction.payload?.programReserveSourceId === "string")
+    legalAction.payload = {
+      ...legalAction.payload,
+      programReserveStatus: "installed",
+      programReserveTargetDefinitionId: definition.id,
+    };
   host.lifecycle.executeOnInstall(legalAction, definition, cardId);
 }
 

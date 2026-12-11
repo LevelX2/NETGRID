@@ -1,0 +1,42 @@
+import type { PublicGameEvent } from "@netgrid/shared";
+import { publicCardTitle } from "./public-card-presentation";
+import type { ChronicleContext } from "./chronicle";
+import type { ChronicleDetail } from "./chronicle-detail-presentation";
+
+export function programReserveDetail(
+  event: PublicGameEvent,
+  context: Omit<ChronicleContext, "side">,
+): ChronicleDetail | undefined {
+  const changes = event.publicPayload.programReserveChanges;
+  if (!changes?.length) return undefined;
+  const t = context.translate!;
+  const parts = changes.map((change) => {
+    const source = publicCardTitle(
+      change.sourceDefinitionId,
+      context.cardPresentationsById,
+    );
+    if (!source) throw Error("program_reserve_source_title_missing");
+    const target =
+      change.targetDefinitionId === undefined
+        ? undefined
+        : publicCardTitle(
+            change.targetDefinitionId,
+            context.cardPresentationsById,
+          );
+    if (change.status !== "opened" && change.status !== "declined" && !target)
+      throw Error("program_reserve_target_title_missing");
+    if (
+      change.status === "installed" &&
+      (typeof change.credits !== "number" ||
+        !Number.isSafeInteger(change.credits) ||
+        change.credits < 0)
+    )
+      throw Error("program_reserve_paid_cost_missing");
+    return t(`details.programReserve_${change.status}`, {
+      source,
+      ...(target ? { target } : {}),
+      ...(change.credits === undefined ? {} : { credits: change.credits }),
+    });
+  });
+  return { title: parts.join(" · "), category: "card", visibility: "public" };
+}
