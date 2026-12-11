@@ -260,7 +260,10 @@ Auswahl. Mehrere Anlässe dürfen dieselbe Karte betreffen. Der neuere Auftrag
 
 Für die optionale Bedienung ohne Chat: **Grunddesign starten**
 öffnet die Auswahl eines bestehenden Sets mit einzelnen Karten, allen Karten
-eines Typs oder dem ganzen Set. **Neues Set** benötigt Namen und Motiv;
+eines Typs oder dem ganzen Set. Unter **Einzelne Karten** filtert das Suchfeld
+die Kartennamen im gewählten Set schon beim Tippen. Ausgewählte Karten
+bleiben auch dann markiert, wenn der Filter sie ausblendet.
+**Neues Set** benötigt Namen und Motiv;
 erste Kartenideen können später im Chat ergänzt werden. **Neue Karten ergänzen**
 bindet ein bestehendes Set, eine Kartenanzahl von 1 bis 80, die Seitenaufteilung
 und einen verbindlichen **Auftragstext**. Zur Wahl stehen **Je zur Hälfte**
