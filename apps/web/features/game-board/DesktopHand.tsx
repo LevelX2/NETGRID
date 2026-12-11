@@ -1,15 +1,21 @@
 import {
+  Children,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import { useTranslations } from "use-intl/react";
 import type { Side } from "@netgrid/shared";
 
 import { serverDisplayLabel } from "../../app/action-board-ui";
-import { zoneSideClass } from "./ZoneFrame";
+import { HandCardsRow, zoneSideClass } from "./ZoneFrame";
+import {
+  HAND_CARD_ROW_GAP_PX,
+  handCardRowPreferredWidth,
+} from "./hand-card-layout";
 
 const DESKTOP_HAND_MEDIA = "(min-width: 1181px) and (min-height: 640px)";
 
@@ -72,5 +78,53 @@ export function DesktopHand({
         {count > 0 ? <div className="desktopHandCards">{children}</div> : null}
       </section>
     </div>
+  );
+}
+
+const DESKTOP_HAND_CARD_STEP_PX = 38;
+const DESKTOP_HAND_MAX_ANGLE_DEG = 6;
+const DESKTOP_HAND_MAX_DROP_PX = 12;
+
+export function DesktopHandFan({
+  style,
+  children,
+}: {
+  style: CSSProperties;
+  children: ReactNode;
+}) {
+  const count = Children.count(children);
+  const steps = Math.max(0, count - 1);
+  const spread = Math.min(steps / 4, 1);
+  const preferredWidthInCards = handCardRowPreferredWidth({
+    cardWidth: 1,
+    cardGap: 0,
+    count,
+  });
+  const rowStyle = {
+    ...style,
+    "--desktop-hand-preferred-run": `calc(var(--cards-min-width, 108px) * ${preferredWidthInCards} + ${steps * HAND_CARD_ROW_GAP_PX}px)`,
+    "--desktop-hand-minimum-run": `${steps * DESKTOP_HAND_CARD_STEP_PX}px`,
+  } as CSSProperties;
+
+  return (
+    <HandCardsRow
+      className="desktopHandFan"
+      style={rowStyle}
+      count={count}
+      minimumVisibleStep={DESKTOP_HAND_CARD_STEP_PX}
+    >
+      {Children.map(children, (card, index) => {
+        const position = steps > 0 ? (2 * index) / steps - 1 : 0;
+        const cardStyle = {
+          "--desktop-hand-angle": `${DESKTOP_HAND_MAX_ANGLE_DEG * spread * position}deg`,
+          "--desktop-hand-drop": `${DESKTOP_HAND_MAX_DROP_PX * spread * position ** 2}px`,
+        } as CSSProperties;
+        return (
+          <div className="desktopHandFanCard" style={cardStyle}>
+            {card}
+          </div>
+        );
+      })}
+    </HandCardsRow>
   );
 }
