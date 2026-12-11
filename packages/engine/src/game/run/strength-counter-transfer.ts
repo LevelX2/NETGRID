@@ -12,6 +12,7 @@ import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { setCardCounter } from "../state/turn-flags-counters";
 import { addRunnerFutureActionDebt } from "../damage/damage-runtime-context";
+import { runnerActionDebtPending } from "../turn/turn-basic-execution";
 import { publicCounterMutation } from "../counters/public-counter-mutations";
 import {
   spendRunnerRunCredits,
@@ -293,7 +294,17 @@ export function applyStrengthCounterTransfer(
       rule.transferAmount,
       action,
     );
-  if (decision === "forgo") addRunnerFutureActionDebt(state, 1);
+  if (decision === "forgo") {
+    const precedingActions = runnerActionDebtPending(state);
+    addRunnerFutureActionDebt(state, 1);
+    const flags = state.runnerTurnFlags!;
+    (flags.futureActionDebtSources ??= []).push({
+      sourceCardInstanceId: receipt.sourceCardInstanceId,
+      sourceDefinitionId: receipt.sourceDefinitionId,
+      amount: 1,
+      precedingActions,
+    });
+  }
   action.payload = {
     ...action.payload,
     strengthCounterTransferStage: decision,

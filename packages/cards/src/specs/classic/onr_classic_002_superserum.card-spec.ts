@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Superserum",
         rulesText:
-          "Wenn du Superserum wertest, entferne alle Virusmarker. Vermeide außerdem die nächsten zwei Virusmarker, die der Runner dir gibt.",
+          "Wenn du diese Agenda wertest, entferne alle Virusmarker. Vermeide außerdem die nächsten zwei Virusmarker, die der Runner dir gibt.",
       },
     },
   },

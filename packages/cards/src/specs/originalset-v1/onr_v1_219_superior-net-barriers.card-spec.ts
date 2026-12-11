@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Überlegene Netzbarrieren",
         rulesText:
-          "Alle Walls haben +1 Stärke.\n\nWenn du Überlegene Netzbarrieren wertest, darfst du beliebig viele installierte Walls aufdecken. Erhalte dann 1 Credit für jede aufgedeckte oder gerezzte Wall.",
+          "Alle Walls haben +1 Stärke.\n\nWenn du diese Agenda wertest, darfst du beliebig viele installierte Walls aufdecken. Erhalte dann 1 Credit für jede aufgedeckte oder gerezzte Wall.",
       },
     },
   },

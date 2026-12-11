@@ -213,7 +213,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "Put four Boon counters on Corporate Boon when you score it.\nBoon counter: Gain an action. Use this ability only once per turn and only during your turn.",
-      "localizedRulesText": "Wenn du Konzernbonus wertest, lege 4 Bonusmarker auf diese Agenda.\n\nEntferne 1 Bonusmarker von dieser Agenda: Erhalte 1 Aktion. Verwende diese Fähigkeit nur einmal pro Zug und nur während deines eigenen Zuges.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, lege 4 Bonusmarker auf diese Agenda.\n\nEntferne 1 Bonusmarker von dieser Agenda: Erhalte 1 Aktion. Verwende diese Fähigkeit nur einmal pro Zug und nur während deines eigenen Zuges.",
       "artPrompt": "Prestige corporate benefit vault, executive reward circuitry and stacked luminous counters, no readable text.",
       "artGeneration": {
         "sha256": "d2a5ce7e53ff4ac3b01d4e3a8f13ba7c33b81e2ea6657097b2ddfb8506038a2d",
@@ -248,7 +248,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "Put [15] from the bank on Corporate Coup when you score it.\nA: Take [3] from Corporate Coup, if it has any bits.",
-      "localizedRulesText": "Wenn du Konzernputsch wertest, lege 15 Credits aus der Bank auf diese Agenda.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, lege 15 Credits aus der Bank auf diese Agenda.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen.",
       "artPrompt": "Cyberpunk hostile boardroom coup, corporate towers fractured by red security light and encrypted takeover lines, no readable text.",
       "artGeneration": {
         "sha256": "96ebb384ef0a900da114b214d3f257ee17ebbe1c2633f8b389d15b501ad4bd11",
@@ -283,7 +283,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "When you score Corporate Downsizing, show to Runner any number of agenda cards stored in HQ. Gain bits equal to twice the combined agenda points of these cards; then shuffle them into R&D.",
-      "localizedRulesText": "Wenn du Personalabbau wertest, zeige dem Runner beliebig viele Agenden aus HQ. Erhalte die doppelte Summe ihrer Agendapunkte als Credits. Mische diese Agenden danach in R&D.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, zeige dem Runner beliebig viele Agenden aus HQ. Erhalte die doppelte Summe ihrer Agendapunkte als Credits. Mische diese Agenden danach in R&D.",
       "artPrompt": "Create ONE original hand-painted corporate-noir cyberpunk illustration for the NETGRID agenda Personalabbau / Corporate Downsizing. Landscape 16:9, a single continuous scene, not a card, no border.\nIMPORTANT: Paint a complete believable environment ALL THE WAY TO THE TOP EDGE with the SAME pictorial treatment and natural environmental detail throughout. The upper image must show actual continuing windows, wall construction, room depth, perspective and architectural details. Vertical window frames must continue THROUGH the upper area into the lower scene. It must NOT look like an empty reserved space, a flat wall stripe, a dark header, a top banner, a smooth colored rectangle or an added extension above an otherwise complete picture. No horizontal seam separating an empty upper strip from the scene. The title will be added by a separate renderer later; DO NOT generate a space or strip for it.\nInstead achieve usable composition by placing the MAIN narrative subject a little lower, with important face, hands and objects between y=30% and y=87%. Background architecture at the upper edge is welcome, but is not the main subject. This will be center-cropped from 16:9 into a 676 by 528 card picture: keep key subjects inside the central 65% of the width, with breathing room.\nStyle and lighting: detailed but economical painterly realism, corporate cyberpunk with subdued blue-green glass, brushed steel, believable clothing, warm neutral focal lighting; somber atmosphere with clearly readable midtones on faces and key objects, rich shadows without crushing the narrative into black. No excessive neon. A simple instantly recognizable story at thumbnail size.\nNo readable words, letters, numbers, logos, UI or watermark. No official game artwork, no card frame, no comic panels, no gore, no people shredding, no humanoid containment chamber.\nSCENE A, last day at work: A dismissed middle-aged male office worker in an ordinary jacket and loosened tie stands in the lower central area of a tall glass corporate exit lobby, holding a modest open brown cardboard box of his desk possessions: a small plant, pale mug, and personal photograph frame turned mostly away. A returned staff photo ID on a lanyard hangs from the front of the box, with a portrait but no writing. His tired dignified face is fully visible around y=34–48%, his hands and whole box around y=61–85%. He occupies a medium-wide shot, leaving plenty of surrounding lobby.\nThe building is an organically composed continuous space: tall glass panes and vertical mullions rise BEHIND him all the way to and beyond the TOP EDGE; through the upper windows one sees rain, a muted city facade and a few irregular distant lit windows. Window reflections and perspective lines connect upper and lower portions. There is NO opaque horizontal wall panel at the top. On either side, part of a closed glass security gate with one small red access light. Warm side light on the man's face, hands and box carries the emotional story. The top still looks like an ordinary integral part of this lobby, never like a deliberately empty header.\n\nFinal composition edit:\nEdit this original illustration. Preserve the richly painted continuous glass corporate lobby, rainy windows, color palette, lighting, sober noir realism and the story: dismissed middle-aged male office worker holding an open box with plant, pale mug, photograph frame and returned staff ID.\nMake ONE precise composition correction: the worker's head is too close to the top and would be covered by the later card title. Scale the ENTIRE worker-plus-box group to approximately 75% of its current size and position that whole group LOWER in the scene, as a natural slightly more distant medium-wide view. The TOP OF HIS HAIR must be at approximately 30–32 PERCENT of the image height, not above that. His face should occupy y=34–48%, his entire box and both hands y=65–88%. He stays horizontally centered, with all main features in the central 65% width. Show a little more of the surrounding lobby above and to the sides; the room architecture recedes naturally behind him. Keep the person's body anatomically coherent and perspective natural.\nThe full scene still extends to every image edge: detailed glass, window mullions, distant rainy buildings, reflected lights and lobby architecture continue right up to the TOP EDGE. No blank header, flat top stripe, artificially empty wall, band, darkening mask, border, vignette or letterboxing. DO NOT add a title or text. Keep landscape 16:9. No words, digits, logos, frame or watermark. Preserve the warm readable light on the man, box and personal items.",
       "artGeneration": {
         "sha256": "da59ba94c7c30a9a265029247c2024d97d632ba31bc328020fb1b6c34dc23a12",
@@ -353,7 +353,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "If you have [12] or more bits in your pool when you score Corporate War, gain [12]; otherwise, lose all bits.",
-      "localizedRulesText": "Wenn du Konzernkrieg wertest, erhältst du 12 Credits, falls du mindestens 12 Credits im Vorrat hast. Andernfalls verlierst du alle Credits in deinem Vorrat.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, erhältst du 12 Credits, falls du mindestens 12 Credits im Vorrat hast. Andernfalls verlierst du alle Credits in deinem Vorrat.",
       "artPrompt": "Corporate cyberwar command map with competing megacorp towers, red-orange alert grids and data salvos, no readable text.",
       "artGeneration": {
         "sha256": "40b3a542465cab2c5d7d6e1786b35cb9b020d964139d750eb2e7c5b77d3e7d0a",
@@ -388,7 +388,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "Gain [10] and choose up to four cards stored in HQ when you score Data Fort Reclamation. Create a new data fort using the cards chosen. Install the cards one at a time; you may rez them when you install them. Then, return to the bank any of the [10] not spent.",
-      "localizedRulesText": "Wenn du Datenfort-Rückgewinnung wertest, erhalte 10 Credits und wähle bis zu 4 Karten aus HQ.\n\nInstalliere sie einzeln in einem neuen Datenfort. Du darfst jede dabei rezzen. Gib danach den ungenutzten Rest der 10 Credits an die Bank zurück.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, erhalte 10 Credits und wähle bis zu 4 Karten aus HQ.\n\nInstalliere sie einzeln in einem neuen Datenfort. Du darfst jede dabei rezzen. Gib danach den ungenutzten Rest der 10 Credits an die Bank zurück.",
       "artPrompt": "Cyberpunk data fortress reclamation, rebuilt server bastion and corporate installation rigs, no readable text.",
       "artGeneration": {
         "sha256": "de34ebc0213294d08abcc83c68dd83cfa89dd55f3fb72357892648ae64d515bf",
@@ -423,7 +423,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "Put [12] from the bank on Detroit Police Contract when you score it. Take [2] from Detroit Police Contract, if it has any bits, at the start of each of your turns.",
-      "localizedRulesText": "Wenn du Polizeivertrag Detroit wertest, lege 12 Credits aus der Bank auf diese Agenda.\n\nZu Beginn jedes deiner Züge: Liegen Credits auf dieser Agenda, nimm 2 Credits davon (oder den Rest, falls weniger übrig sind).",
+      "localizedRulesText": "Wenn du diese Agenda wertest, lege 12 Credits aus der Bank auf diese Agenda.\n\nZu Beginn jedes deiner Züge: Liegen Credits auf dieser Agenda, nimm 2 Credits davon (oder den Rest, falls weniger übrig sind).",
       "artPrompt": "Private cyberpunk police contract in Detroit, armored drones, rain, city grid and corporate badges without logos or text.",
       "artGeneration": {
         "sha256": "89de95a623d92dba4f79c04ce1bbf313053fe24b85b72f372d1140f9a0c5b643",
@@ -493,7 +493,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "All code gates have +1 strength. When you score Encryption Breakthrough, reveal as many code gates as you wish. Then, gain [1] for each revealed or rezzed code gate.",
-      "localizedRulesText": "Alle Code Gates haben +1 Stärke.\n\nWenn du Verschlüsselungsdurchbruch wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate.",
+      "localizedRulesText": "Alle Code Gates haben +1 Stärke.\n\nWenn du diese Agenda wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate.",
       "artPrompt": "Cyberpunk encryption breakthrough, code-gate lattice cracking open into clean corporate light, no readable text.",
       "artGeneration": {
         "sha256": "364353f9f9983e90b7c6cff6ecf128fc793e012826094aaf11de96bbb19d47e9",
@@ -598,7 +598,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "Gain [5] when you score Hostile Takeover.",
-      "localizedRulesText": "Wenn du Feindliche Übernahme wertest, erhalte 5 Credits.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, erhalte 5 Credits.",
       "artPrompt": "Cyberpunk hostile takeover, corporate skyscraper seized by red acquisition lines and cold blue network grids, no readable text.",
       "artGeneration": {
         "sha256": "61dc6d85cb0509607d34fa542b4e3763e5e6c8635ce160962ac277678aa46cc9",
@@ -633,7 +633,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "Choose a piece of rezzed ice when you score Ice Transmutation. That ice now has +1 strength, and each subroutine on it is repeated once. Treat this as if each repeated subroutine appeared immediately after the original subroutine.",
-      "localizedRulesText": "Wenn du ICE-Transmutation wertest, wähle ein gerezztes ICE. Es erhält +1 Stärke und eine zusätzliche Kopie jeder seiner Subroutinen. Jede Kopie steht unmittelbar hinter ihrem Original.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, wähle ein gerezztes ICE. Es erhält +1 Stärke und eine zusätzliche Kopie jeder seiner Subroutinen. Jede Kopie steht unmittelbar hinter ihrem Original.",
       "artPrompt": "Cyberpunk ICE transmutation, crystalline code defense morphing into repeated subroutine prisms, no readable text.",
       "artGeneration": {
         "sha256": "f15609564f012e16b91d6771aba00e5cb2270916d25aaa3acaa0ce8bf3daf016",
@@ -913,7 +913,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "You may rez a piece of ice, at no cost, when you score Priority Requisition.",
-      "localizedRulesText": "Wenn du Priorisierte Anforderung wertest, darfst du ein ICE kostenlos rezzen.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, darfst du ein ICE kostenlos rezzen.",
       "artPrompt": "Priority corporate requisition, heavy ICE hardware deployed from a secure logistics bay into a network corridor, no readable text.",
       "artGeneration": {
         "sha256": "1320f2adff0b573e3e25765fd36794f357776104f40ef86e877af3b8106d4454",
@@ -983,7 +983,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.",
-      "localizedRulesText": "Wenn du Projekt Babylon wertest, erhältst du für je 2 Entwicklungsmarker auf dieser Agenda über ihrem Entwicklungsbedarf 1 zusätzlichen Agendapunkt.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, erhältst du für je 2 Entwicklungsmarker auf dieser Agenda über ihrem Entwicklungsbedarf 1 zusätzlichen Agendapunkt.",
       "artPrompt": "Project Babylon as a towering cyberpunk megastructure rising through network clouds and corporate scaffolds, no readable text.",
       "artGeneration": {
         "sha256": "561a789c52fc3ec684c90c59d0b8c654f7b9bfee90fa2d51841a292525446551",
@@ -1053,7 +1053,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "Show the top three cards of R&D to Runner when you score Security Purge. If any of those cards are ice, install and rez them, at no cost. Trash the rest of those cards.",
-      "localizedRulesText": "Wenn du Sicherheitssäuberung wertest, zeige dem Runner die obersten 3 Karten von R&D. Installiere und rezze alle gezeigten ICE kostenlos. Trashe die übrigen gezeigten Karten.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, zeige dem Runner die obersten 3 Karten von R&D. Installiere und rezze alle gezeigten ICE kostenlos. Trashe die übrigen gezeigten Karten.",
       "artPrompt": "Cyberpunk security purge, corporate firewall sweep burning through a network archive and exposing ICE shapes, no readable text.",
       "artGeneration": {
         "sha256": "57c4d47786fef6cc7a4292fc437dbb9f250a4bcb3e760026718d30e17ebd6816",
@@ -1158,7 +1158,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "All walls have +1 strength. When you score Superior Net Barriers, reveal as many walls as you wish. Then, gain [1] for each revealed or rezzed wall.",
-      "localizedRulesText": "Alle Walls haben +1 Stärke.\n\nWenn du Überlegene Netzbarrieren wertest, darfst du beliebig viele installierte Walls aufdecken. Erhalte dann 1 Credit für jede aufgedeckte oder gerezzte Wall.",
+      "localizedRulesText": "Alle Walls haben +1 Stärke.\n\nWenn du diese Agenda wertest, darfst du beliebig viele installierte Walls aufdecken. Erhalte dann 1 Credit für jede aufgedeckte oder gerezzte Wall.",
       "artPrompt": "Superior cyberpunk net barriers, layered luminous wall ICE plates protecting a corporate server horizon, no readable text.",
       "artGeneration": {
         "sha256": "880601733ec3216aaca5e0e5f55228255223c14f17bf16d328f7a39fbca9a7d6",
@@ -7673,7 +7673,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "For every three advancement counters over Project Venice's difficulty that are on Project Venice when you score it, gain an action during each of your turns.",
-      "localizedRulesText": "Für je drei Entwicklungsmarker, die beim Werten von Projekt Venedig über seiner Entwicklungsanforderung liegen, erhältst du in jedem deiner Züge eine Aktion.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, ermittle, wie viele Entwicklungsmarker auf ihr über der Entwicklungsanforderung liegen. Für je drei davon erhältst du in jedem deiner Züge eine Aktion.",
       "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Projekt Venedig. A grand corporate construction project rises from a futuristic lagoon: modular pale stone buildings on tiered waterborne platforms, elegant bridges, small unmanned work barges and precise hydraulic foundations. The central project expands in clearly stacked structural stages. Wide architectural scene, rose-gold dawn, deep lagoon green and pale ivory; no people, portraits, signage or official landmarks copied from card art.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
       "artGeneration": {
         "method": "imagegen built-in",
@@ -7712,7 +7712,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "For every two advancement counters over Project Zurich's difficulty that are on Project Zurich when you score it, gain 1 credit at the start of each of your turns.",
-      "localizedRulesText": "Für je zwei Entwicklungsmarker, die beim Werten von Projekt Zürich über seiner Entwicklungsanforderung liegen, erhältst du zu Beginn jedes deiner Züge 1 Credit.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, ermittle, wie viele Entwicklungsmarker auf ihr über der Entwicklungsanforderung liegen. Für je zwei davon erhältst du zu Beginn jedes deiner Züge 1 Credit.",
       "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Projekt Zürich. A monumental corporate reserve vault and financial server tower stands on a snowy Alpine bridge above a clean mountain valley. Polished dark metal and pale stone security terraces surround a single luminous green reserve chamber; tiny autonomous delivery pods move between successive levels. Wide crisp architectural view, snow white, cool slate and emerald light. No people, faces, national flags, text or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
       "artGeneration": {
         "method": "imagegen built-in",
@@ -7751,7 +7751,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "When you score Breeding Ground, trash all cards installed in or on the fort Breeding Ground was installed in. When Runner accesses Breeding Ground, choose up to two programs for each advancement counter on Breeding Ground; Runner brings those programs into his or her hand.",
-      "localizedRulesText": "Wenn du Virus-Brutstätte wertest, trashe alle Karten, die in oder an dem Datenfort installiert sind, in dem sie installiert war.\n\nGreift der Runner auf Virus-Brutstätte zu, wähle für jeden Entwicklungsmarker auf ihr bis zu zwei Programme; der Runner nimmt diese Programme auf seine Hand.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, trashe alle Karten, die in oder an dem Datenfort installiert sind, in dem sie installiert war.\n\nGreift der Runner auf Virus-Brutstätte zu, wähle für jeden Entwicklungsmarker auf ihr bis zu zwei Programme; der Runner nimmt diese Programme auf seine Hand.",
       "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Virus-Brutstätte. A dangerous viral breeding chamber inside an abandoned defense server hall. Thornlike emerald and crimson crystalline growth spreads through a central incubator while intact program capsules are forcefully expelled into transparent return tubes. The surrounding defense housings stand open and deserted. Medium-wide technical scene, sharply defined tangible surfaces, deep forest green and red crystal light. No biological gore, people, faces or abstract UI diagram.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
       "artGeneration": {
         "method": "imagegen built-in",
@@ -7790,7 +7790,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "Score an additional 4 agenda points when you score World Domination.",
-      "localizedRulesText": "Wenn du Weltherrschaft wertest, erhältst du 4 zusätzliche Agendapunkte.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, erhältst du 4 zusätzliche Agendapunkte.",
       "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Weltherrschaft. A breathtaking wide orbital view of Earth encircled by an immense corporate command lattice: a central black-and-gold orbital citadel connects to precise rings and tethered ground stations across the planet. The entire main citadel and its decisive connections sit in the middle of the scene, surrounded by generous space and blue atmosphere. Grand original science-fiction architecture, azure, pale gold and black. No people, faces, company logos, national flags or readable text.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.",
       "artGeneration": {
         "method": "imagegen built-in",
@@ -10616,7 +10616,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "Put a Remap counter on Data Fort Remapping when you score it.\n\nRemap Counter: End a run.",
-      "localizedRulesText": "Lege beim Werten einen Neukartierungsmarker auf Datenfort-Neukartierung.\n\nNeukartierungsmarker: Beende einen Run.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, lege einen Neukartierungsmarker darauf.\n\nNeukartierungsmarker: Beende einen Run.",
       "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Datenfort-Neukartierung. A tangible modular data fortress being remapped: enormous interlocking architectural blocks rotate on precision circular foundations, rerouting luminous passages toward a single heavy closed gate. Oblique high-angle physical city-scale scene, charcoal stone, amber pathways and clean blue-white work lights. Strong simple central silhouette with generous environment around it. No people, hands, faces, floating UI or diagram labels.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
       "artGeneration": {
         "method": "imagegen built-in",
@@ -10655,7 +10655,7 @@
       "rezCost": null,
       "trashCost": null,
       "sourceText": "When you score Superserum, remove all Virus counters, and avoid receiving the next two Virus counters Runner gives to you.",
-      "localizedRulesText": "Wenn du Superserum wertest, entferne alle Virusmarker. Vermeide außerdem die nächsten zwei Virusmarker, die der Runner dir gibt.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, entferne alle Virusmarker. Vermeide außerdem die nächsten zwei Virusmarker, die der Runner dir gibt.",
       "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Superserum. One extraordinary opalescent serum vial held in a chrome robotic cradle inside a clean biotechnology vault. Nearby dark viral crystals visibly retreat from a pair of pristine translucent memory modules, suggesting purification and a lasting protective dose. Medium-wide sharply detailed still life, pearl white, pale violet, polished silver and a small warm gold glow. No people, human embryos, faces, needles touching skin or medical text.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
       "artGeneration": {
         "method": "imagegen built-in",

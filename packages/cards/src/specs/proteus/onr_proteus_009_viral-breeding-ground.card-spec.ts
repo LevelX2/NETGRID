@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Virus-Brutstätte",
         rulesText:
-          "Wenn du Virus-Brutstätte wertest, trashe alle Karten, die in oder an dem Datenfort installiert sind, in dem sie installiert war.\n\nGreift der Runner auf Virus-Brutstätte zu, wähle für jeden Entwicklungsmarker auf ihr bis zu zwei Programme; der Runner nimmt diese Programme auf seine Hand.",
+          "Wenn du diese Agenda wertest, trashe alle Karten, die in oder an dem Datenfort installiert sind, in dem sie installiert war.\n\nGreift der Runner auf Virus-Brutstätte zu, wähle für jeden Entwicklungsmarker auf ihr bis zu zwei Programme; der Runner nimmt diese Programme auf seine Hand.",
       },
     },
   },

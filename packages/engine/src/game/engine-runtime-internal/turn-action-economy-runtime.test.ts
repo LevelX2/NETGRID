@@ -37,6 +37,42 @@ describe("runner action-capacity consumption", () => {
     });
   });
 
+  it("retains public sources behind earlier debt and publishes repeated source receipts exactly once", () => {
+    const current = state(1);
+    current.runnerTurnFlags!.forgoNextActionsPending = 3;
+    current.runnerTurnFlags!.futureActionDebtSources = [0, 1].map((index) => ({
+      sourceCardInstanceId: "departed-source",
+      sourceDefinitionId: 1029,
+      amount: 1,
+      precedingActions: index + 1,
+    }));
+    const effects: import("@netgrid/shared").ResolvedGameEffect[] = [];
+    expect(consumeRunnerFutureActionDebt(current, effects)).toBe(1);
+    expect(effects).toHaveLength(0);
+    expect(
+      current.runnerTurnFlags!.futureActionDebtSources?.map(
+        (cause) => cause.precedingActions,
+      ),
+    ).toEqual([0, 1]);
+    current.runner.clicks = 2;
+    expect(consumeRunnerFutureActionDebt(current, effects)).toBe(2);
+    expect(effects).toHaveLength(2);
+    expect(new Set(effects.map((effect) => effect.effectId)).size).toBe(2);
+    expect(effects).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: "lose_actions",
+          amount: 1,
+          sourceDefinitionId: 1029,
+          sourceTitle: "Leech",
+        }),
+      ]),
+    );
+    expect(current.runnerTurnFlags!.futureActionDebtSources).toBeUndefined();
+    expect(consumeRunnerFutureActionDebt(current, effects)).toBe(0);
+    expect(effects).toHaveLength(2);
+  });
+
   it("counts every consumed future action-debt unit against the same contract", () => {
     const current = state(3);
     current.runnerTurnFlags!.forgoNextActionsPending = 2;

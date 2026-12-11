@@ -7832,6 +7832,11 @@ function formatChronicleEffect(
       );
       break;
     }
+    case "lose_actions":
+      category = "turn";
+      title = `${sourceTitle}: ${sideLabel(actor)} verliert ${amount} Aktion${amount === 1 ? "" : "en"}`;
+      chips.push(`-${amount} Aktion${amount === 1 ? "" : "en"}`);
+      break;
     case "gain_actions":
       category = "turn";
       {

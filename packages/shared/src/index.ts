@@ -719,6 +719,7 @@ export type ResolvedGameEffectKind =
   | "purge_counters"
   | "counter_change"
   | "icebreaker_strength_change"
+  | "lose_actions"
   | "gain_actions"
   | "add_tags"
   | "remove_tags"
@@ -3666,6 +3667,13 @@ export type GameState = {
     bonusRunPending?: boolean;
     forgoNextActionPending?: boolean;
     forgoNextActionsPending?: number;
+    /** Public causes retained until the deferred action debt is actually consumed. */
+    futureActionDebtSources?: Array<{
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      precedingActions: number;
+    }>;
     runLockActionsPending?: number;
     runnerRunLockCreditCost?: number;
     valuPakProgramInstallActionsRemaining?: number;
