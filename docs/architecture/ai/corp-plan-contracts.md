@@ -4893,6 +4893,11 @@ keinen Asset-Root vorbereiten, dessen Slot bereits für die Agenda-Installation
 reserviert ist. Andere Remotes, kompatible Upgrades und aktuell quotierte
 Punish-Konversionen bleiben davon unberührt. Die Sperre entsteht im
 Punish-Signal-Owner; die Action-Disposition nennt den Reservierungskonflikt.
+Installation und Rez für Punish benötigen eine eigenständige kanonische
+Fähigkeit der installierten Quelle, etwa Tagdruck bei Ziehen oder Zugbeginn,
+tagabhängigen Schaden oder gebundene Trace-Unterstützung. Eine Tag- oder
+Schadensrolle aus einer Zugriffsreaktion allein liefert diese Vorbereitung
+nicht. Reine Zugriffsfallen bleiben bis zu ihrem Zugriffspfad beim Ambush-Owner.
 
 Der Normalzustand dieser Kampagne ist ein lauerndes `watch_window`.
 Ein einzelner fehlender Tag- oder Schadensbaustein darf im selben Root als
@@ -5310,6 +5315,17 @@ Ein belegter bezahlbarer Zugriff bietet einen Köder. Ein sichtbarer Stop
 oder eine unbekannte Zugriffsfolge rangiert unter einem offenen neuen
 Remote. Der native Test installiert TRAP! außerhalb des reservierten
 beziehungsweise aktuell nicht erreichbaren Forts.
+
+Für eine Installation wegen ihres Zugriffseffekts enthält der
+Finanzierungsbedarf die gebundenen Installationskosten, einen gegebenenfalls
+nötigen Rez und die kanonische Zugriffszahlung. Der Rez-Preis stammt aus der
+auf dem Installationsangebot gebundenen Engine-Quote für das projizierte Fort.
+Verdeckte Varianten ohne Rez haben keinen Rez-Preis. Wenn die Route Credits
+verbraucht, bleiben die gebundenen Score-Reserven verfügbar. Solange Mittel
+fehlen, kann der Ambush-Parent über Economy finanzieren, aber weder Root noch
+Setup-Step materialisieren die Installation. Nach Finanzierung wird aus dem
+aktuellen Angebot neu gebunden. Ein Köder mit konkret gebundener Folgeagenda
+hat einen eigenen Setup-Vertrag.
 
 Jede ausführbare Ambush-Instanz bindet die konkrete sichtbare
 Karteninstanz und die aktuellen `actionIds`. Owner und Materializer prüfen

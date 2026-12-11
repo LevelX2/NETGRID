@@ -11,7 +11,7 @@ import {
   moveCorpCardToHq,
   putCorpIceOnServer,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
-import { projectGlobalRootSupportRezAfterInstall } from "./root-support-post-install-rez-quote";
+import { projectRootRezCostAfterInstall } from "./root-support-post-install-rez-quote";
 
 describe("global root support installation payment facts", () => {
   const game = (seed: string) =>
@@ -81,7 +81,7 @@ describe("global root support installation payment facts", () => {
     const state = game("sp207-ordinary-asset");
     const id = moveCorpCardToHq(state, 538);
     expect(
-      projectGlobalRootSupportRezAfterInstall(state, id, "new_remote"),
+      projectRootRezCostAfterInstall(state, id, "new_remote"),
     ).toBeUndefined();
   });
 });
