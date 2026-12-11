@@ -34,6 +34,23 @@ Jede aktive Kopie erhält denselben tatsächlichen Verlust aus der Bank.
 Die Reaktion verwendet `executeHostedCreditAddition`; sie verhindert den
 Verlust nicht und erzeugt keine sofortige Poolgutschrift.
 
+## Einmalige Runende-Erträge und Bruchstärke
+
+Die [gemeinsamen Stealth-Zahlungsregeln](#stealth-zahlungen-und-verzögerte-brechvergütung)
+gelten auch für eine ohne Anfangsladung beginnende, selbstgebundene Reserve.
+Bei `onEmpty: "retain"` bleibt sie nach dem letzten Credit installiert.
+Ohne eigenen Lifecycle-Effekt wird sie weder an Run- noch Zuggrenzen aufgefüllt.
+
+`mark_run_end_source_counter_award` bindet Countertyp (`power` oder
+`bit`) und positiven ganzzahligen Betrag. Mindestens ein tatsächlicher
+Bruch durch die Instanz verdient genau einen Ertrag am Runende, unabhängig
+vom Runerfolg und von der Zahl ihrer Brüche. Alle Fähigkeiten einer Quelle
+verwenden hierfür dasselbe Ertragsprofil; widersprüchliche Profile scheitern
+geschlossen. Pumpen allein verdient nichts. Fortwechsel-Reset bleibt ein
+separater `onUse`-Effekt. Beim Verlassen der Installation erlöschen
+Bruchzähler, Runstärke und Ertragsbeleg. Der bestehende Stärkeeffekt zählt
+jede gebrochene Subroutine auch bei Gruppenbrüchen und bezahlter Fortsetzung.
+
 ## Startzugauswahl und Fortsetzung
 
 `start_of_corp_turn.chooseHostedCreditAmount` ergänzt einen einzelnen
@@ -84,13 +101,49 @@ eigenständige Quellen.
   Betrag, verbleibende Reserve und tatsächlichen Pool für die Chronik in
   DE/EN/FR. Verdeckte Quellen werden dadurch nicht veröffentlicht.
 
+- Breakerpfade: `run-duration-payment.ts` führt Quellenprüfung, Angebot,
+  Zahlung und Zahlungsfortsetzung; `runner-breaker-action-execution.ts`
+  bindet tatsächliche Einzel-/Gruppenbrüche und bezahlte Wiederaufnahme.
+  `run-end-cleanup.ts` verwendet für Credit-Erträge den bestehenden
+  `executeHostedCreditAddition`-Owner. `temporary-breaker-strength.ts`
+  bereinigt Installationsbelege; `public-icebreaker-strength-changes.ts`
+  meldet tatsächlichen Runstärkegewinn und dessen Ende.
+- KI-Breakerbudget: generiertes typisiertes Breakerprofil und Engine-
+  Encounterquote führen die Zahlungsbeschränkung. Der bestehende Owner
+  `runner.convert_run_window` verwendet `runner-encounter-credit-budget.ts`
+  und `visible-run-credit-budget.ts`. Instanzgebundene Stealth-Reserven
+  sind separate Konten, keine allgemeinen Credits und keine Mittel für
+  andere Kopien. Die aktuelle Zugprojektion und Restpfadsuche verbrauchen
+  dieselben gebundenen Beträge. Wartungs- und Tag-Quotes erhalten die
+  Bindung; unvollständige Wartungsmodelle behaupten keine freie Verwendung.
+
 ## Prüfplan und bleibende Nachweise
+
+`packages/engine/src/index-tests/mechanics/snowball-beta.test.ts`
+prüft native Installation, Stärke über mehrere Begegnungen, erfolgreiche
+und abgebrochene Runs, genau einen Ertrag, Zugpersistenz, Kopientrennung,
+gemischte Stealth-Zahlung, leere und entfernte Quellen, Revalidierung,
+Replay sowie freie und abweichende Preise/Ertragsmengen für beide erlaubten
+Countertypen. Der gemeinsame Ausführungstest prüft zusätzlich die bereits
+bezahlte Gruppenfortsetzung.
+Eigenbindung wird mit endlicher Reserve (Erhalt/Trash) und Auffüllung geprüft.
+
+`packages/ai/src/runner/run-window/snowball-beta.native.test.ts`
+führt den nativen Installationskopf mit anschließender Runplanung bis zum
+Zugriff aus. Pumpen und Brechen bleiben an aktuelle Plan-, Step-, Routen-
+und Versionsbindungen gebunden. Der Gegenfall verwirft einen bezahlbaren
+Pump, wenn erst ein späterer Runendertrag den nötigen Bruch finanzieren
+könnte. Aktuelle und folgende Pfadbudgets schließen fremde Eigenvorräte aus.
+Die Quellenbindung wird nach dem positiven DTO-Durchlauf geprüft; die
+Planungsidentität des normalen Input-Builders bleibt erhalten.
+`apps/web/app/snowball-beta-presentation.test.tsx` prüft native und
+nummerierte Angebote sowie die gerenderte Chronik für variable Preise,
+Gruppenstärke und Ertragsmengen in DE/EN/FR aus beiden Sichten.
 
 `packages/engine/src/ability-engine/hosted-credit-reserve.test.ts`
 prüft native Wirkung und Grenzen: HQ-Installation, vollständige
 Vorbereitungskosten, Nullertrag und Gruppenschwellen, unabhängige
-Gruppen-/Betrags-/Kostenparameter und Interpreteraufrufe, alle Entnahmemengen,
-variable Entnahmegrenze, Quellenaktivität, Zahlungen als Gegenfall,
+Gruppen-/Betrags-/Kostenparameter und Interpreteraufrufe, alle Entnahmemengen,variable Entnahmegrenze, Quellenaktivität, Zahlungen als Gegenfall,
 tatsächlichen statt nominellen Verlust, bezahlte Runfortsetzung,
 Virusursache über Zuggrenzen, mehrere Kopien und Trashverlust.
 Stale Actions, Hidden Info und Replay/StateHash gehören zu diesen Szenarien.

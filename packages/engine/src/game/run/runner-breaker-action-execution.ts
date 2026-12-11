@@ -509,7 +509,12 @@ function recordBreakerSpecialEffects(
         host.tracking.recordBartmossEncounterUsage(breakerId);
         break;
       case "strength_bonus_per_successful_break_this_run":
-        host.tracking.recordSnowballBreakUsage(breakerId);
+        for (
+          let index = 0;
+          index < (legalAction.subroutineIndexes?.length ?? 1);
+          index++
+        )
+          host.tracking.recordSnowballBreakUsage(breakerId);
         break;
       case "once_per_run_break_tag_and_all_stealth_loss":
         host.fort.applyOncePerRunBreakTagAndAllStealthLoss?.(

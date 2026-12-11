@@ -21,6 +21,7 @@ export type MaintenanceEntryRigCard = {
     kind: "stored_credit" | "restricted_credit" | "recurring_credit";
     capacity: number | null;
     requiresHostedBreaker: boolean;
+    requiresSelf: boolean;
     uses: string[];
     refresh: null | { timing: string; behavior: string };
   }>;
@@ -123,6 +124,8 @@ export function maintenanceEntryRigBasis(
                   : d.creditPool.capacity,
               requiresHostedBreaker:
                 d.creditPool.requireHostedBreakerForIcebreakerUse === true,
+              requiresSelf:
+                d.creditPool.requireSelfBreakerForIcebreakerUse === true,
               uses: [...(d.creditPool.uses ?? [])],
               refresh: d.creditPool.refresh
                 ? { ...d.creditPool.refresh }
