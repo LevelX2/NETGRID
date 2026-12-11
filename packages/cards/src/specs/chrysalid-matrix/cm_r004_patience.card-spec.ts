@@ -14,9 +14,9 @@ export const cardSpec = {
       "At the start of each of your turns, put 1 credit from the bank on Patience.\n2 credits: Break 1 ice subroutine. If successful, put 1 credit from the bank on Patience at the end of this run.\n2 credits: +3 strength.\nUse credits on Patience only to pay for using Patience. You may spend only credits from stealth sources to pay for using Patience.",
     localizations: {
       de: {
-        title: "Patience",
+        title: "Geduld",
         rulesText:
-          "Zu Beginn jedes deiner Züge lege 1 Credit aus der Bank auf Patience.\n2 Credits: Breche 1 ICE-Subroutine. Gelingt dies, lege am Ende dieses Runs 1 Credit aus der Bank auf Patience.\n2 Credits: +3 Stärke.\nVerwende Credits auf Patience nur, um Patience zu benutzen. Für die Benutzung von Patience darfst du nur Credits aus Quellen mit Tarnung ausgeben.",
+          "Zu Beginn deines Zuges: Lege 1 Credit aus der Bank darauf.\n2 Credits: Breche 1 ICE-Subroutine. Bei Erfolg: Lege am Ende des Runs 1 Credit aus der Bank darauf.\n2 Credits: +3 Stärke.\nCredits darauf sind nur für dieses Programm. Zahle nur aus Quellen mit Tarnung.",
       },
     },
   },

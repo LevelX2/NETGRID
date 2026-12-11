@@ -30,7 +30,7 @@ describe("deck card image fallback", () => {
     expect(builderSource).toContain("metricLine={cardMetricLine(detail)}");
     expect(builderSource).toContain('textDensity="table"');
     expect(tableSource).toContain(
-      "typeLine={formatCardTypeLine(card, classification)}",
+      "typeLine={formatCardTypeLine(card, classification, locale)}",
     );
     expect(tableSource).toContain("metricLine={cardMetricLine(detail)}");
   });

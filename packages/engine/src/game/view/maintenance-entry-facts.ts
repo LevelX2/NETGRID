@@ -91,7 +91,9 @@ export function maintenanceEntryFacts(
   if (
     rig.some((card) =>
       card.counterDisplays?.some(
-        (d) => d.creditPool?.requireSelfBreakerForIcebreakerUse,
+        (d) =>
+          d.creditPool?.requireSelfBreakerForIcebreakerUse ||
+          d.creditPool?.refresh?.timing === "run_start",
       ),
     )
   )
@@ -105,6 +107,7 @@ export function maintenanceEntryFacts(
         c.pools.some(
           (p) =>
             p.requiresHostedBreaker ||
+            p.requiresSelf ||
             p.uses.length !== 1 ||
             !["restricted_credit", "recurring_credit"].includes(p.kind),
         ),

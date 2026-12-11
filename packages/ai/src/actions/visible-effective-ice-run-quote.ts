@@ -101,6 +101,9 @@ const TRACE_COUNTER_TYPES = {
   term: true,
   drip: true,
   strain: true,
+  puzzle: true,
+  acid: true,
+  leech: true,
   rebuild: true,
 } satisfies Record<CounterType, true>;
 

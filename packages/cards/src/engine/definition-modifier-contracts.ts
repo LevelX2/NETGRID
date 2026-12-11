@@ -379,8 +379,8 @@ export type CardIcebreakerBreakSideEffectImplementation =
     }
   | {
       kind: "mark_run_end_source_counter_award";
-      counterType: Extract<CounterType, "power">;
-      amount: 1;
+      counterType: Extract<CounterType, "power" | "bit">;
+      amount: number;
     };
 
 export type CardIcebreakerUseSideEffectImplementation =
@@ -426,6 +426,17 @@ export type RestrictedHostedCreditSourceImplementation = {
         timing: "start_of_runner_turn";
         mode: "refill_to_capacity_if_used" | "replace_spent_credits";
       };
+      availability?: never;
+      onEmpty?: never;
+    }
+  | {
+      /** A fresh, source-bound reserve for each run, never an installation refill. */
+      capacity: number;
+      refresh: {
+        timing: "run_start";
+        mode: "reset_to_capacity";
+      };
+      expires: "run_end";
       availability?: never;
       onEmpty?: never;
     }

@@ -14,7 +14,7 @@ import {
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { visibleCorpCard } from "./card-view";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
-import { visibleCurrentIceBreakExchange } from "./visible-rez-resource-exchange-quote";
+import { visibleCurrentIceBreakExchange } from "./visible-runner-break-exchange";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 
 /** Use the real activated-ability resolver for payment and counter removal.

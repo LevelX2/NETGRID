@@ -13,6 +13,7 @@ import {
   readInstalledBreakerCounterSource,
   isCardDefinitionId,
   isRemoteServerId,
+  maintenanceWindowGermanCardTerms,
   type CardDefinitionId,
   type MatchEventId,
   type PublicGameEvent,
@@ -29,6 +30,7 @@ import type {
 import { actionHasAbility } from "./action-payload";
 import {
   publicCardTitle,
+  publicCardPresentation,
   requirePublicCardTitle,
   type PublicCardPresentationsById,
 } from "./public-card-presentation";
@@ -778,6 +780,23 @@ export function counterDisplayBadgeView(
   };
 }
 
+function strengthCounterName(
+  counter: unknown,
+  locale: AppLocale | string,
+  amount: number,
+) {
+  const keys = {
+    puzzle: ["strengthCounterPuzzleOne", "strengthCounterPuzzle"],
+    acid: ["strengthCounterAcidOne", "strengthCounterAcid"],
+    leech: ["strengthCounterLeechOne", "strengthCounterLeech"],
+  } as const;
+  if (typeof counter !== "string" || !(counter in keys))
+    throw Error("strength_counter_type_invalid");
+  return actionPresentationText(
+    locale,
+    keys[counter as keyof typeof keys][amount === 1 ? 0 : 1],
+  );
+}
 export function counterDisplayTooltipText(
   display: NonNullable<VisibleCard["counterDisplays"]>[number],
   locale: AppLocale | string = "de",
@@ -810,6 +829,11 @@ export function counterDisplayTooltipText(
   }
   if (display.counterType === "remap")
     return actionPresentationText(locale, "tooltipRemap", { amount });
+  if (["puzzle", "acid", "leech"].includes(display.counterType ?? ""))
+    return actionPresentationText(locale, "tooltipStrengthCounter", {
+      amount,
+      counter: strengthCounterName(display.counterType, locale, amount),
+    });
   if (display.counterType === "strain")
     return actionPresentationText(locale, "tooltipIceStrain", { amount });
   if (display.counterType === "breaker_strength_penalty")
@@ -1666,6 +1690,32 @@ function postPassActionButtonLabel(
 ): string | null {
   const payload = action.payload;
   if (action.type !== "continue_run" || !payload) return null;
+  if (payload.strengthCounterTransfer === true) {
+    const target = localizedActionDefinitionTitle(
+      payload.targetDefinitionId,
+      cardPresentationsById,
+    );
+    if (!target) throw Error("strength_counter_transfer_label_target_missing");
+    const keys = {
+      target: "actionStrengthCounterTarget",
+      accept: "actionStrengthCounterAccept",
+      pay: "actionStrengthCounterPay",
+      forgo: "actionStrengthCounterForgo",
+    } as const;
+    const decision = payload.decision;
+    if (typeof decision !== "string" || !(decision in keys))
+      throw Error("strength_counter_transfer_label_decision_invalid");
+    return actionPresentationText(locale, keys[decision as keyof typeof keys], {
+      target,
+      amount: postPassActionAmount(payload.strengthCounterAmount),
+      price: postPassActionAmount(payload.paymentAmount),
+      counter: strengthCounterName(
+        payload.strengthCounterType,
+        locale,
+        postPassActionAmount(payload.strengthCounterAmount),
+      ),
+    });
+  }
   const returnsIce =
     payload.corpPostPassIceAbility === "return_passed_ice_to_hq";
   const paysPassTax =
@@ -2547,6 +2597,15 @@ export function contextualCardActionLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.strengthCounterTransfer === true) {
+    const label = postPassActionButtonLabel(
+      action,
+      cardPresentationsById,
+      locale,
+    );
+    if (!label) throw Error("strength_counter_transfer_context_label_missing");
+    return label;
+  }
   const mode = cardActionModePresentation(
     action,
     cardPresentationsById,
@@ -5534,6 +5593,20 @@ export function choiceOptionPresentationLabel(
         : label;
     }
     case "generic_select_option":
+      if (
+        normalizedLocale === "de" &&
+        choice.source === "corp.rez_ice_subtype" &&
+        publicCardPresentation(
+          choice.sourceCardDefinitionId,
+          cardPresentationsById,
+        )?.setId === "maintenance-window"
+      ) {
+        const label =
+          typeof option.value === "string" &&
+          maintenanceWindowGermanCardTerms.subtype[option.value];
+        if (!label) throw Error("choice_rez_subtype_presentation_missing");
+        return label;
+      }
       if (
         option.card?.known &&
         option.value === option.card.instanceId &&

@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Rückkanal",
         rulesText:
-          "Du hast +1 MU.\n\nLege bei der Installation 2 Credits aus der Bank auf diese Karte.\n\nFülle zu Beginn jedes deiner Züge den Creditvorrat auf dieser Karte aus der Bank auf 2 auf.\n\nDu darfst diese Credits nur zum Erhöhen deines Links bei Traces ausgeben.",
+          "Du hast +1 MU.\n\nLege bei der Installation 2 Credits aus der Bank auf diese Karte.\n\nFülle zu Beginn jedes deiner Züge den Creditvorrat auf dieser Karte aus der Bank auf 2 auf.\n\nDu darfst diese Credits nur zum Erhöhen deines Links bei Aufspürversuchen ausgeben.",
       },
     },
   },

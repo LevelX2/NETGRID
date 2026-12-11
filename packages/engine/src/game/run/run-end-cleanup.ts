@@ -5,7 +5,9 @@ import type {
   PlayerAction,
 } from "@netgrid/shared";
 import { recordSuccessfulRunnerTurnRun } from "../../mechanics/runner-turn-run-history";
-import { icebreakerHasRunEndCounterAward } from "../../ability-engine/icebreaker-abilities";
+import { icebreakerAbilitiesForDefinition } from "../../ability-engine/icebreaker-abilities";
+import { executeHostedCreditAddition } from "../../ability-engine/hosted-credit-addition";
+import { addHostedCreditsForEffect } from "../../ability-engine/card-implementation-effect-adapters";
 import {
   applyV181SuccessfulRunCounterTriggers,
   compactPurgeableRunnerVirusCounters,
@@ -32,6 +34,7 @@ import { validatedEncounterTemporaryTraceCreditRemainder } from "../trace/encoun
 import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 
 import { resolveRunEndBreakerCreditAwards } from "./run-end-breaker-credit-awards";
+import { returnRunScopedHostedCredits } from "../payment/run-scoped-hosted-credits";
 import { cleanupCurrentAccessProtection } from "../state/maintenance-state";
 import { clearRunTrashCostModifiers } from "../../ability-engine/trash-cost-lifecycle";
 
@@ -68,11 +71,13 @@ export function handleRunEndCleanup(
     clearEncounterTemporaryTraceCredits(run, legalAction);
   if (!resumeAfterTag && run)
     cleanupEncounterIceStrength(host.state, legalAction);
-  if (!resumeAfterTag && run)
+  if (!resumeAfterTag && run) {
+    returnRunScopedHostedCredits(host.state, legalAction);
     resolveRunEndBreakerCreditAwards(host.state, legalAction);
+  }
   const fortBoundBreakerCounterAward =
     !resumeAfterTag && run
-      ? applyFortBoundBreakerRunEndCounters(host, run)
+      ? applyFortBoundBreakerRunEndCounters(host, run, legalAction)
       : { handled: false };
   const temporaryDiscountedDerez =
     !resumeAfterTag && run
@@ -200,6 +205,7 @@ export function handleRunEndCleanup(
     finalizeRunEndCleanup(
       host,
       sequenceRun.deferActionDebtConsumption === true,
+      legalAction,
     );
   return {
     handled: true,
@@ -374,7 +380,7 @@ function continueRunEndTrashUsedBreakers(
   };
   const deferred = continuation.deferActionDebtConsumption;
   delete host.state.pendingRunEndTrashContinuation;
-  finalizeRunEndCleanup(host, deferred);
+  finalizeRunEndCleanup(host, deferred, legalAction);
   return { handled: true };
 }
 
@@ -395,13 +401,15 @@ function recordCompletedRunEndTrashEffect(
 function finalizeRunEndCleanup(
   host: RunEndCleanupHost,
   deferActionDebtConsumption: boolean,
+  legalAction?: LegalAction,
 ): void {
   resetBreakerStrength(host.state);
   delete host.state.run;
   host.state.phase = "runner_action_phase";
   host.state.timingPoint = "runner_action.main";
   host.state.activeSide = "runner";
-  if (!deferActionDebtConsumption) host.runner.consumeFutureActionDebt();
+  if (!deferActionDebtConsumption)
+    host.runner.consumeFutureActionDebt(legalAction);
   host.cleanup.cleanupEmptyRemotes();
 }
 
@@ -702,16 +710,24 @@ export function recordFortBoundBreakerUsage(
   const run = host.state.run;
   if (!run) return;
   const instance = host.cards.cardInstanceFor(breakerId);
-  if (
-    instance.selectedServerId &&
-    instance.selectedServerId !== run.attackedServerId
-  ) {
-    host.counters.setCardCounter(breakerId, "power", 0);
+  const resetsOnFortChange = icebreakerAbilitiesForDefinition(
+    host.cards.definitionFor(breakerId),
+  ).some((ability) =>
+    ability.onUseEffects?.some(
+      (effect) => effect.kind === "reset_source_counter_on_fort_change",
+    ),
+  );
+  if (resetsOnFortChange) {
+    if (
+      instance.selectedServerId &&
+      instance.selectedServerId !== run.attackedServerId
+    )
+      host.counters.setCardCounter(breakerId, "power", 0);
+    host.state.cardInstances[breakerId] = {
+      ...host.cards.cardInstanceFor(breakerId),
+      selectedServerId: run.attackedServerId,
+    };
   }
-  host.state.cardInstances[breakerId] = {
-    ...host.cards.cardInstanceFor(breakerId),
-    selectedServerId: run.attackedServerId,
-  };
   if (!awardsRunEndCounter) return;
   const usedBreakerIds = run.runEndCounterAwardBreakerIds ?? [];
   if (!usedBreakerIds.includes(breakerId)) usedBreakerIds.push(breakerId);
@@ -929,6 +945,7 @@ export function derezTemporaryDiscountedRunIce(
 export function applyFortBoundBreakerRunEndCounters(
   host: RunEndCleanupHost,
   run: ActiveRun,
+  legalAction?: LegalAction,
 ): RunDurationCleanupResult {
   const usedBreakerIds = run.runEndCounterAwardBreakerIds?.slice().sort() ?? [];
   let placedCounters = 0;
@@ -936,14 +953,73 @@ export function applyFortBoundBreakerRunEndCounters(
     const instance = host.state.cardInstances[breakerId];
     if (!instance || !host.state.runner.rig.programs.includes(breakerId))
       continue;
-    if (!icebreakerHasRunEndCounterAward(host.cards.definitionFor(breakerId)))
-      continue;
-    host.state.cardInstances[breakerId] = {
-      ...host.cards.cardInstanceFor(breakerId),
-      selectedServerId: run.attackedServerId,
-    };
-    host.counters.addCardCounter(breakerId, "power", 1);
-    placedCounters += 1;
+    const definition = host.cards.definitionFor(breakerId);
+    const abilities = icebreakerAbilitiesForDefinition(definition);
+    const awards = abilities.flatMap(
+      (ability) => ability.onSuccessfulBreakEffects ?? [],
+    );
+    const award = awards[0];
+    if (!award) continue;
+    if (
+      !Number.isSafeInteger(award.amount) ||
+      award.amount <= 0 ||
+      awards.some(
+        (entry) =>
+          entry.counterType !== award.counterType ||
+          entry.amount !== award.amount,
+      )
+    )
+      throw new Error("run_end_source_counter_award_invalid");
+    if (
+      abilities.some((ability) =>
+        ability.onUseEffects?.some(
+          (effect) => effect.kind === "reset_source_counter_on_fort_change",
+        ),
+      )
+    )
+      host.state.cardInstances[breakerId] = {
+        ...host.cards.cardInstanceFor(breakerId),
+        selectedServerId: run.attackedServerId,
+      };
+    if (award.counterType === "bit") {
+      const result = executeHostedCreditAddition(
+        host.state,
+        {
+          sourceCardId: breakerId,
+          sourceDefinitionId: definition.id,
+          sourceTitle: definition.title,
+          controller: "runner",
+          reason: "run_end",
+          addHostedCredits: (id, amount) =>
+            addHostedCreditsForEffect(
+              {
+                addCardCounter: (_state, cardId, type, count) =>
+                  host.counters.addCardCounter(cardId, type, count),
+                cardCounter: (_state, cardId, type) =>
+                  host.counters.cardCounter(cardId, type),
+              },
+              host.state,
+              id,
+              amount,
+            ),
+        },
+        {
+          kind: "add_hosted_credits",
+          target: "source",
+          amount: award.amount,
+          visibility: "public",
+        },
+        0,
+      );
+      if (legalAction)
+        legalAction.resolvedEffects = [
+          ...(legalAction.resolvedEffects ?? []),
+          ...result.resolvedEffects,
+        ];
+    } else {
+      host.counters.addCardCounter(breakerId, award.counterType, award.amount);
+    }
+    placedCounters += award.amount;
   }
   return {
     handled: placedCounters > 0,

@@ -33,6 +33,20 @@ export function publicIcebreakerStrengthChanges(
           });
       }
     }
+    const runContributions: IcebreakerStrengthContribution[] = Object.entries(
+      state.run?.breakerState?.strengthModifiersByBreakerInstanceId ?? {},
+    ).flatMap(([id, modifiers]) =>
+      state.runner.rig.programs.includes(id) && state.cardInstances[id]?.faceup
+        ? (modifiers ?? [])
+            .filter((modifier) => modifier.source === "successful_break")
+            .map((modifier) => ({
+              sourceCardInstanceId: id,
+              targetCardInstanceId: id,
+              amount: modifier.amount,
+            }))
+        : [],
+    );
+    contributions.push(...runContributions);
     for (const contribution of contributions) {
       const key = JSON.stringify([
         contribution.sourceCardInstanceId,

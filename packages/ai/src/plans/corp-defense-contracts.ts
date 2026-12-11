@@ -47,6 +47,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_subroutine_mode"
     | "resolve_scored_ice_install"
     | "resolve_post_pass_ice_lifecycle"
+    | "resolve_strength_counter_transfer"
     | "draw_for_ice"
     | "fund_rez_reserve"
     | "rez_response"

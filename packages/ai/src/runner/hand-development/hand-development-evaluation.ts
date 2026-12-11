@@ -1010,6 +1010,14 @@ function roleForCard(
   if (runnerEffectsHaveOnlySearchOutput(context.signals.structuredEffects))
     return "draw_or_search_engine";
   if (runnerEffectsProvideBreakerCredits(context.signals.structuredEffects)) {
+    // Restricted funding is an independent function, not a reason to hide an
+    // acute MU requirement from the existing rig owner.
+    const memoryNeed = currentNeedForCard(params, context, "memory_support");
+    if (
+      looksLikeMemorySupport(context.card, text) &&
+      (memoryNeed === "acute" || memoryNeed === "useful_now")
+    )
+      return "memory_support";
     return "economy_engine";
   }
   if (looksLikeMemorySupport(context.card, text)) {

@@ -17,7 +17,7 @@ export const cardSpec = {
       de: {
         title: "Kalibrierstation",
         rulesText:
-          "Beim Rezzen wähle Wall, Sentry oder Code Gate. ICE dieser Sorte auf diesem Fort kostet dich beim Rezzen 2 Credits weniger.",
+          "Beim Rezzen wähle Mauer, Wächter oder Code-Tor. ICE dieser Sorte auf diesem Fort kostet dich beim Rezzen 2 Credits weniger.",
         flavorText: "Endlich dieselbe Sprache.",
       },
     },

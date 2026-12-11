@@ -1441,6 +1441,7 @@ export function createStateRuntimeResolvers(
       const definition = definitionFor(state, cardId);
       const restrictedSource =
         restrictedHostedCreditSourceForDefinition(definition);
+      if (restrictedSource?.refresh?.timing === "run_start") continue;
       if (restrictedSource?.refresh) {
         if (
           restrictedSource.counterType !== "bit" ||

@@ -22,6 +22,17 @@
       "renderer": "scripts/render-repeat-intrusion-patterns-card-assets.mjs"
     },
     {
+      "id": "chrysalid-matrix",
+      "exportName": "chrysalidMatrixCardImageData",
+      "schemaVersion": "generated-set-card-images-v1",
+      "cardCount": 10,
+      "languages": [
+        "de",
+        "en"
+      ],
+      "renderer": "scripts/render-chrysalid-matrix-card-assets.mjs"
+    },
+    {
       "id": "runner-preps",
       "exportName": "runnerPrepCardImageData",
       "schemaVersion": "generated-card-images-v1",

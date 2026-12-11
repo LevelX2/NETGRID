@@ -86,6 +86,38 @@ Stealth. Für den Untertyp Noisy steht natürlich flektiert „auffällige
 Icebreaker“. Kataloglisten und eigene deutsche Vollkarten verwenden
 dieselben Untertypnamen.
 
+## Deutsche Begriffswahl für Wartungsfenster
+
+Für die deutschen Regeln und Typzeilen von Wartungsfenster gelten die
+folgenden Begriffe. Der Kartensatz und die Kataloganzeige verwenden dabei
+dieselben Typbezeichnungen.
+
+| Englischer Begriff | Deutsch in Wartungsfenster |
+| ------------------ | -------------------------- |
+| Icebreaker         | ICE-Brecher                |
+| Wall               | Mauer                      |
+| Code Gate          | Code-Tor                   |
+| Sentry             | Wächter                    |
+| Node               | Datenknoten                |
+| Prep               | Vorbereitung              |
+| Trace              | Aufspüren, Aufspürversuch  |
+| Net damage         | Netzwerkschaden            |
+
+Numerische Anweisungen verwenden „Aufspüren 3“. Wenn der Regeltext einen
+laufenden Versuch meint, verwendet er „Aufspürversuch“. Der Plural von
+ICE-Brecher lautet „ICE-Brecher“, der Dativ Plural „ICE-Brechern“.
+
+## Wertungsauslöser
+
+Bezieht sich der Wertungsauslöser auf die Agenda selbst, lautet der deutsche
+Satzanfang in allen Sets „Wenn du diese Agenda wertest, …“.
+
+## Auslöser beim Stehlen
+
+Bezieht sich der Stehl-Auslöser auf die Agenda selbst, lautet der deutsche
+Satzanfang „Wenn der Runner diese Agenda stiehlt, …“. Stehlkosten werden vor
+dem Stehlen bezahlt. Dafür lautet der Satzanfang „Um diese Agenda zu stehlen, …“.
+
 ## Bedeutungsgrenzen
 
 - `trash`, `discard` und `remove from the game` sind unterschiedliche Regelhandlungen und dürfen nicht vereinheitlicht werden.

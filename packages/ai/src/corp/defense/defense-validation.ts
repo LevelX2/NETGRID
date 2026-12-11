@@ -621,6 +621,7 @@ export function genericDefensePhase(
     value === "resolve_subroutine_mode" ||
     value === "resolve_scored_ice_install" ||
     value === "resolve_post_pass_ice_lifecycle" ||
+    value === "resolve_strength_counter_transfer" ||
     value === "draw_for_ice" ||
     value === "fund_rez_reserve" ||
     value === "rez_response" ||
@@ -1318,7 +1319,8 @@ export function isValidDefenseSignal(
       (value.parentKind === undefined
         ? value.parentProjectId === undefined &&
           value.parentNeedId === undefined &&
-          (value.phase === "prepare_access_protection" ||
+          (value.phase === "resolve_strength_counter_transfer" ||
+          value.phase === "prepare_access_protection" ||
           value.phase === "repair_ice_counters" ||
           value.phase === "repair_ice_maintenance" ||
           value.iceRezReserveSourceSupport !== undefined

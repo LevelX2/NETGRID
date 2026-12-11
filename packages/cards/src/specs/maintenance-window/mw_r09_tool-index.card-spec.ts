@@ -24,13 +24,14 @@ export const cardSpec = {
         capabilityText: [
           {
             capabilityKey: capabilityKey("search_nonbreaker_program_to_grip"),
-            actionLabel: "Programm ohne Icebreaker suchen",
+            actionLabel: "Programm ohne ICE-Brecher suchen",
           },
         ],
         title: "Ariadnes Faden",
         rulesText:
-          "Eine Aktion, 1 Credit, trashe Ariadnes Faden: Durchsuche deinen Stack. Du darfst daraus 1 Programm ohne den Subtyp Icebreaker vorzeigen und auf die Hand nehmen. Mische danach deinen Stack.",
-        flavorText: "Am anderen Ende wartete kein Held. Nur das richtige Werkzeug.",
+          "Eine Aktion, 1 Credit, trashe Ariadnes Faden: Durchsuche deinen Stack. Du darfst daraus 1 Programm ohne den Subtyp ICE-Brecher vorzeigen und auf die Hand nehmen. Mische danach deinen Stack.",
+        flavorText:
+          "Am anderen Ende wartete kein Held. Nur das richtige Werkzeug.",
       },
     },
   },

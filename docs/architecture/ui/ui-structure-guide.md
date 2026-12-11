@@ -82,6 +82,21 @@ entfällt der temporäre Wert; anschließend erscheinen die vergebenen Marker
 und der aktuelle Nettoabzug. Die gleiche Regression prüft Lastregler,
 Spundwand und ihre Kombination einschließlich des Stärkeschubendes.
 
+## Eigene Hand am unteren Fensterrand
+
+Die optionale Desktop-Hand zeigt die eigenen HQ- beziehungsweise Grip-Karten
+im aktiven Spiel am unteren Fensterrand. Im Spielfeld bleiben die gegnerische
+Handanzeige und das HQ mit Kartenzahl, Root und ICE an ihren gewohnten Stellen.
+Die eigene Hand verwendet in beiden Ansichten dieselben Menüs und Auswahlen.
+Die am Brettende reservierte Höhe folgt der tatsächlichen Höhe der festen
+Hand, damit die untersten Karten vollständig darüber gescrollt und angeklickt
+werden können. Die Desktop-Hand zeigt einen flachen Fächer mit bis zu
+sechs Grad Neigung. Die Karten behalten ihre Stapelreihenfolge, sodass jede
+sichtbare Kartenkante mit der Maus erreichbar bleibt. Die Aktions- und
+Auswahlknöpfe sitzen im sichtbaren Streifen. Bei vielen Karten bleibt der
+horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen sich
+horizontal scrollen.
+
 ## Spielbare Handkarten
 
 Unter Optionen → Darstellung steuert „Spielbare Handkarten hervorheben“ einen

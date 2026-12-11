@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 credit: Break 1 subroutine on a piece of ice with exactly the same strength as Looking Glass.\n2 credits: +1 strength until the end of the run.\n1 credit: −1 strength until the end of the run.\nWhen you install Looking Glass, put 2 credits from the bank on it.\nUse these credits only to pay for using this program. Replace credits spent from this supply from the bank at the start of your next turn.\nYou may spend only credits from stealth sources to pay for using Looking Glass.",
+      "1 credit: Break 1 subroutine on ice with this program’s strength.\n2 credits: +1 strength until the run ends.\n1 credit: −1 strength until the run ends.\nOn install, put 2 credits from the bank here. Spend them only on this program. Refill spent credits from the bank at the start of your next turn.\nPay for this program only with stealth credits.",
     localizations: {
       de: {
-        title: "Looking Glass",
+        title: "Spiegel",
         rulesText:
-          "1 Credit: Breche 1 Subroutine eines ICE mit genau derselben Stärke wie Looking Glass.\n2 Credits: +1 Stärke bis zum Ende des Runs.\n1 Credit: −1 Stärke bis zum Ende des Runs.\nWenn du Looking Glass installierst, lege 2 Credits aus der Bank darauf.\nVerwende diese Credits nur, um dieses Programm zu benutzen. Ersetze ausgegebene Credits dieses Vorrats zu Beginn deines nächsten Zuges aus der Bank.\nFür die Benutzung von Looking Glass darfst du nur Credits aus Stealth-Quellen ausgeben.",
+          "1 Credit: Breche 1 Subroutine eines gleich starken ICE.\n2 Credits: +1 Stärke bis zum Runende.\n1 Credit: −1 Stärke bis zum Runende.\nBei der Installation: Lege 2 Credits aus der Bank darauf. Nutze sie nur hierfür. Ersetze so verbrauchte Credits zu Beginn deines nächsten Zuges aus der Bank.\nZahle nur aus Quellen mit Tarnung.",
       },
     },
   },
