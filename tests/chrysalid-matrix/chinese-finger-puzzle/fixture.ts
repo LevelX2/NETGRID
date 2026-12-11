@@ -78,6 +78,9 @@ export const strengthCounterCards = [
     breakerStrength: 5,
     breakCreditCost: 2,
     rezCost: 5,
+    printedStrength: 3,
+    pumpBreakerId: 266,
+    incompatibleSubtype: "sentry",
   },
   {
     definitionId: 1025,
@@ -88,6 +91,22 @@ export const strengthCounterCards = [
     breakerStrength: 2,
     breakCreditCost: 0,
     rezCost: 6,
+    printedStrength: 3,
+    pumpBreakerId: 266,
+    incompatibleSubtype: "sentry",
+  },
+  {
+    definitionId: 1029,
+    title: "Leech",
+    counterType: "leech",
+    counterLabel: "Leech",
+    breakerId: 266,
+    breakerStrength: 1,
+    breakCreditCost: 2,
+    rezCost: 6,
+    printedStrength: 2,
+    pumpBreakerId: 226,
+    incompatibleSubtype: "code_gate",
   },
 ] as const;
 

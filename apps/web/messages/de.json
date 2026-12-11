@@ -3011,6 +3011,7 @@
       "actionsGained": "{subject}: durch {source} {amount} {amount, select, 1 {zusätzliche Aktion} other {zusätzliche Aktionen}} erhalten.",
       "badPublicityGained": "{subject}: durch {source} {amount} Bad Publicity erhalten.",
       "counterUnknown": "Counter unbekannten Typs",
+      "actionsLost": "{subject}: durch {source} {amount} {amount, select, 1 {Aktion} other {Aktionen}} verloren.",
       "strengthTransferOpened": "{source}: {removed} {removedCounter} entfernt; die Korp wählt einen in dieser Begegnung verwendeten Icebreaker für {count} {counter}.",
       "strengthTransferNoTarget": "{source}: {removed} {removedCounter} entfernt; kein verwendeter Icebreaker als Ziel vorhanden.",
       "strengthTransferTarget": "{source}: {target} für {count} {counter} gewählt; der Runner entscheidet über Zahlung oder Aktionsverzicht.",

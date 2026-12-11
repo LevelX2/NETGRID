@@ -15,7 +15,14 @@ import {
   strengthCounterCards,
   target,
   response,
+  apply,
+  offer,
+  assertReplay,
 } from "../../../tests/chrysalid-matrix/chinese-finger-puzzle/fixture";
+import {
+  encounterIce,
+  toRunnerTurnFromCorpMain,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   formatChronicleEvent,
   formatChronicleEffectItems,
@@ -34,10 +41,73 @@ import fr from "../messages/fr.json";
 const messages = { de, en, fr };
 describe.each(strengthCounterCards)(
   "$title",
-  ({ definitionId, counterType, counterLabel, breakerId }) => {
-    const fixture = () => sourceFixture([breakerId, 266], definitionId);
+  ({ definitionId, counterType, counterLabel, breakerId, pumpBreakerId }) => {
+    const fixture = () =>
+      sourceFixture([breakerId, pumpBreakerId], definitionId);
     const passed = (state: Parameters<typeof passSource>[0]) =>
       passSource(state, breakerId);
+    it.each(
+      (["de", "en", "fr"] as const).flatMap((locale) =>
+        [false, true].map((lastAction) => ({ locale, lastAction })),
+      ),
+    )(
+      "publishes the fulfilled action debt once in $locale, across turn: $lastAction",
+      ({ locale, lastAction }) => {
+        const translate = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+          onError: (error) => {
+            throw error;
+          },
+        }) as unknown as ChronicleTranslate;
+        const titles = Object.fromEntries(
+          listPublicCardViews().map((c) => [
+            c.cardDefinitionId,
+            { title: c.localizations?.[locale]?.title ?? c.title },
+          ]),
+        );
+        const f = fixture();
+        let s = f.state;
+        if (lastAction) {
+          s = f.before;
+          s.runner.clicks = 1;
+          s = encounterIce(s, "rd", definitionId);
+        }
+        s.cardInstances[f.ice]!.counters = { [counterType]: 1 };
+        const before = structuredClone(s);
+        s = response(target(passed(s)), "forgo");
+        expect(s.cardInstances[f.ice]!.zone.zone).toBe("archives");
+        const debtStart = s.eventLog.length;
+        s = apply(s, offer(s, "runner", "jack_out"));
+        if (lastAction) {
+          expect(s.runnerTurnFlags?.forgoNextActionsPending).toBe(1);
+          s = apply(s, offer(s, "runner", "end_turn"));
+          s = apply(s, offer(s, "corp", "mandatory_draw"));
+          s = toRunnerTurnFromCorpMain(s);
+        }
+        expect(s.runnerTurnFlags?.futureActionDebtSources).toBeUndefined();
+        for (const viewer of ["corp", "runner"] as const) {
+          const items = s.eventLog
+            .slice(debtStart)
+            .flatMap((event) =>
+              formatChronicleEffectItems(
+                toPublicEventForSide(event, viewer),
+                viewer,
+                titles,
+                translate,
+              ),
+            )
+            .filter((item) => item.title.includes(titles[definitionId]!.title));
+          expect(items).toHaveLength(1);
+          expect(items[0]!.title).toContain("1");
+          expect(items[0]!.title).toContain(
+            { de: "verloren", en: "lost", fr: "perdue" }[locale],
+          );
+        }
+        assertReplay(before, s);
+      },
+    );
     it.each(
       (["de", "en", "fr"] as const).flatMap((locale) =>
         [0, 3, 5].map((price) => ({

@@ -27,8 +27,11 @@ describe.each(strengthCounterCards)(
     breakerId,
     breakerStrength,
     breakCreditCost,
+    printedStrength,
+    pumpBreakerId,
+    incompatibleSubtype,
   }) => {
-    const fixture = (programs: number[] = [breakerId, 266]) =>
+    const fixture = (programs: number[] = [breakerId, pumpBreakerId]) =>
       sourceFixture(programs, definitionId);
     const passed = (state: Parameters<typeof passSource>[0]) =>
       passSource(state, breakerId);
@@ -78,7 +81,7 @@ describe.each(strengthCounterCards)(
           expect(
             visibleCorpIceRezResourceExchangeQuote(s, f.ice, visible, {
               hardEndTheRunSubroutineCountAfterRez: subroutineCount,
-              subtypesAfterRez: ["sentry"],
+              subtypesAfterRez: [incompatibleSubtype],
             }),
           ).toMatchObject({
             complete: true,
@@ -97,7 +100,7 @@ describe.each(strengthCounterCards)(
         const actual = getPlayerView(s, "corp")
           .servers.find((server) => server.id === "rd")!
           .ice.find((card) => card.instanceId === f.ice)!;
-        expect(actual.strength).toBe(3 - countersAfter);
+        expect(actual.strength).toBe(printedStrength - countersAfter);
         expect({ ...quote, expiresAtStateVersion: s.stateVersion }).toEqual(
           visibleCurrentIceBreakExchange(
             s,
@@ -220,7 +223,7 @@ describe.each(strengthCounterCards)(
       expect(f.state.cardInstances[f.ice]!.counters?.[counterType]).toBe(2);
       expect(
         getPlayerView(f.state, "runner").run?.encounteredIce?.strength,
-      ).toBe(1);
+      ).toBe(printedStrength - 2);
       let s = apply(f.state, offer(f.state, "runner", "continue_run")); // unbroken end-the-run never passes
       expect(s.strengthCounterTransfer).toBeUndefined();
       expect(s.cardInstances[f.ice]!.counters?.[counterType]).toBe(2);
@@ -235,13 +238,15 @@ describe.each(strengthCounterCards)(
         offer(s, "corp", "rez_ice", (a) => a.source === f.ice),
       );
       expect(s.cardInstances[f.ice]!.counters?.[counterType]).toBe(4);
-      expect(getPlayerView(s, "runner").run?.encounteredIce?.strength).toBe(-1);
+      expect(getPlayerView(s, "runner").run?.encounteredIce?.strength).toBe(
+        printedStrength - 4,
+      );
       assertReplay(before, s);
     });
     it("targets an actually pumped breaker without a break and forgets that use at the next encounter", () => {
       const f = fixture();
       const raptor = f.state.runner.rig.programs.find(
-        (id) => f.state.cardInstances[id]!.definitionId === 266,
+        (id) => f.state.cardInstances[id]!.definitionId === pumpBreakerId,
       )!;
       const before = structuredClone(f.state);
       let s = apply(
@@ -258,13 +263,13 @@ describe.each(strengthCounterCards)(
         getLegalActions(s, "corp")
           .map((a) => a.payload?.targetDefinitionId)
           .sort(),
-      ).toEqual([breakerId, 266].sort());
+      ).toEqual([breakerId, pumpBreakerId].sort());
       expect(s.cardInstances[f.ice]!.counters?.[counterType]).toBe(1);
       expect(
         getPlayerView(s, "runner")
           .servers.find((server) => server.id === "rd")!
           .ice.find((c) => c.instanceId === f.ice)?.strength,
-      ).toBe(2);
+      ).toBe(printedStrength - 1);
       s = apply(
         s,
         offer(
@@ -315,6 +320,7 @@ describe.each(strengthCounterCards)(
       expect(s.timingPoint).toBe("runner_action.main");
       expect(s.runner.clicks).toBe(3);
       expect(s.runnerTurnFlags?.forgoNextActionsPending).toBe(0);
+      expect(s.runnerTurnFlags?.futureActionDebtSources).toBeUndefined();
       assertReplay(before, s);
     });
   },

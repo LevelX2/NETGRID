@@ -4248,6 +4248,7 @@ export function chronicleEffectDetail(
       importance: p.gameLost === true ? "critical" : "important",
     };
   if (effect.kind === "gain_actions") return say("actionsGained", {}, "turn");
+  if (effect.kind === "lose_actions") return say("actionsLost", {}, "turn");
   if (effect.kind === "bad_publicity")
     return say("badPublicityGained", {}, "danger");
   if (
