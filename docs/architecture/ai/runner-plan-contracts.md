@@ -3649,27 +3649,31 @@ gegnerische Eingriffe oder über einen ganzen alternativen Spielausgang.
 **Rolle:** Support, Vordergrund oder Background
 **Status:** registrierter produktiver Owner; Fähigkeitsgrenzen siehe Einstieg.
 
-Interne Modi:
+Aktuelle Teilaufgaben des Owners:
 
-```text
-fund_parent_need
-restore_liquid_floor
-build_finite_reserve
-develop_economy_engine
-load_bank
-cash_out_bank
-maintain_run_budget
-```
+- Finanzierung des exakt gebundenen Parentbedarfs;
+- endliche Portfolioreserve und produktive Restzugliquidität;
+- Reparatur einer installierten, wiederholbaren Einkommensfunktion;
+- Auflösung der aktuellen optionalen Verwertung installierter Karten.
 
-Das Modul unterscheidet:
+Bankinstallation, Bankaufbau und Bankauszahlung führt `runner.credit_bank`;
+Handentwicklung und wiederkehrende Quellen besitzen eigene Fachowner.
+Ein Funding-Step addiert zum einmaligen Parentwert nur seinen exakten
+Fortschrittswert. Reparatur und Verwertungschoice führen ihren gesamten
+Nutzen einmal im Assessment; ihre Steps erhalten keinen zweiten Vollwert.
+Der inkrementelle P6-Liquiditätsvergleich bleibt davon getrennt.
 
-- konkreten Finanzierungsbedarf eines Parentplans;
-- allgemeine Sicherheits- oder Runreserve;
-- eigenständige langfristige Economy-Engine;
-- Bankaufbau mit Cadence;
-- Auszahlung zu einem konkreten Konversionszweck;
-- Basic Credit als endliche Reserve-, Parent-Funding- oder eng typisierte
-  befristete P6-Zugkapazitätsroute während des Übergangs.
+Die Verwertungsroute revalidiert vor der Materialisierung die aktuelle
+Enginechoice, Quelle, StateVersion und genau die gewählte Option samt
+Zielbindung und typisiertem Verzichts-/Verwertungsnachweis. Der Payloadresolver
+übernimmt diese bereits getroffene Wahl. Die Signalerzeugung und der
+Routenkopf teilen die gemeinsame Prüfung des exakten Engine-Choice-Angebots.
+Reparaturangebote werden vor der Schadensbewertung gesammelt; ohne
+materialisierbares Reparaturangebot entfällt diese Historienarbeit.
+Aktionszuordnung, bevorzugte Zahlungsroute und aktuelle Schutzbedingungen
+werden innerhalb des Frames einmal ermittelt.
+`economy-audit.test.ts` sichert Werte, aktuelle Choicebindungen, den
+Reparatur-Leerpfad und die unveränderte inkrementelle P6-Wertung ab.
 
 Die Schwelle „genug Geld“ ist kontextabhängig. Sie berücksichtigt:
 
