@@ -819,11 +819,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   statusCostReduction:
     "{source}: Die Kosten der Korp, ICE vor diesem Server zu installieren, sind um {amount} {credits} reduziert.",
   statusPaymentRestriction:
-    "{source}: Der Runner kann während Runs auf diesen Server keine Stealth-Bits als Zahlungsquelle verwenden.",
+    "{source}: Der Runner kann während Runs auf diesen Server keine Credits aus Quellen mit Tarnung verwenden.",
   statusRezSupport:
     "{source}: Die Korp darf während eines Runs auf diesen Server einmal pro Run und Quelle ein unrezztes ICE dieses Forts für die Hälfte der Rezkosten (abgerundet) rezzen.",
   statusLabelRunProhibited: "Run gesperrt",
-  statusLabelStealthBlocked: "Stealth-Bits gesperrt",
+  statusLabelStealthBlocked: "Credits aus Quellen mit Tarnung gesperrt",
   choiceApplyWithoutSelection: "Ohne Auswahl übernehmen",
   choiceApplySelection: "Auswahl übernehmen",
   choiceFreeMemory: "MU freimachen",

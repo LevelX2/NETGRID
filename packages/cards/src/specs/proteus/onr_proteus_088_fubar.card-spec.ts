@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Totalschaden",
         rulesText:
-          "[1]: Breche eine Subroutine des für Totalschaden gewählten ICE-Typs.\n\n[2]: +1 Stärke.\n\n[0]: Wähle Code Gate, Sentry oder Wall. Nur einmal verwendbar.\n\nFür jede mit Totalschaden gebrochene ICE-Subroutine verlierst du [1] von einer Stealth-Karte.",
+          "[1]: Breche eine Subroutine des für Totalschaden gewählten ICE-Typs.\n\n[2]: +1 Stärke.\n\n[0]: Wähle Code Gate, Sentry oder Wall. Nur einmal verwendbar.\n\nFür jede mit Totalschaden gebrochene ICE-Subroutine verlierst du [1] von einer Karte mit Tarnung.",
       },
     },
   },
