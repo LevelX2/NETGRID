@@ -26,8 +26,7 @@ function fixture() {
         sourceDefinitionId: 48,
         cardImplementationCapabilityBindingKind: "card_spec_capability_key",
         cardImplementationAbilityKey: "trash_source_action",
-        cardImplementationAbilityId:
-          63,
+        cardImplementationAbilityId: 63,
         cardImplementationTrashesSource: true,
       },
     },
@@ -65,6 +64,12 @@ function fixture() {
     cardSemanticProfilesByDefinitionId:
       buildActionCardSemanticProfilesByDefinitionId(),
   });
+  input.playerView.servers[0]!.ice[0]!.effectiveRunQuote = {
+    iceInstanceId: "trace-1",
+    iceDefinitionId: 440,
+    effectiveStrength: 4,
+    subroutines: [{ id: "trace", type: "initiate_trace", traceLimit: 2 }],
+  };
   const signals = () =>
     runnerResourceLifecycleSignals(input, candidates, () => {
       throw new Error("unexpected funding search");
@@ -116,6 +121,101 @@ describe("Resource lifecycle visible trace liability", () => {
         )
         .candidates.map((c) => c.candidate.actionId),
     ).toEqual([f.trash.actionId]);
+  });
+
+  it("does not read the Corp board when no self-trash candidate is relevant", () => {
+    const f = fixture();
+    Object.defineProperty(f.input.playerView, "servers", {
+      get() {
+        throw Error("irrelevant board scan");
+      },
+    });
+    expect(
+      runnerResourceLifecycleSignals(
+        f.input,
+        f.candidates.filter((c) => c.actionId !== f.trash.actionId),
+        () => {
+          throw Error("unexpected funding");
+        },
+      ),
+    ).toEqual([]);
+  });
+
+  it("reads the current board once despite many unrelated action candidates", () => {
+    const f = fixture();
+    const board = f.input.playerView.servers;
+    let reads = 0;
+    Object.defineProperty(f.input.playerView, "servers", {
+      get() {
+        reads++;
+        return board;
+      },
+    });
+    const candidates = [
+      ...Array.from(
+        { length: 40 },
+        () => f.candidates.find((c) => c.actionId === f.run.actionId)!,
+      ),
+      ...f.candidates,
+    ];
+    expect(
+      runnerResourceLifecycleSignals(f.input, candidates, () => {
+        throw Error("unexpected funding");
+      })[0]!.phase,
+    ).toBe("leave_play");
+    expect(reads).toBe(1);
+  });
+
+  it.each(["missing", "instance", "definition"])(
+    "rejects a %s current ICE packet instead of reading printed traces",
+    (kind) => {
+      const f = fixture();
+      const ice = f.input.playerView.servers[0]!.ice[0]!;
+      if (kind === "missing") delete ice.effectiveRunQuote;
+      if (kind === "instance") ice.effectiveRunQuote!.iceInstanceId = "foreign";
+      if (kind === "definition") ice.effectiveRunQuote!.iceDefinitionId = 658;
+      expect(() => f.signals()).toThrow(/invalid_player_view_card_projection/);
+    },
+  );
+
+  it.each(["root", "score"])(
+    "rejects a known %s source with no definition",
+    (zone) => {
+      const f = fixture();
+      f.input.playerView.servers = [];
+      if (zone === "root") {
+        const card = visibleCard("unknown-root", "corp", "asset", {
+          rezzed: true,
+        });
+        delete card.definitionId;
+        f.input.playerView.servers = [server("r1", [], [card])];
+      } else {
+        const card = visibleCard("unknown-score", "corp", "agenda");
+        delete card.definitionId;
+        f.input.playerView.opponent.scoreArea = [card];
+      }
+      expect(() => f.signals()).toThrow(/invalid_player_view_card_projection/);
+    },
+  );
+
+  it("keeps an access-only trace bound to a following run", () => {
+    const f = fixture();
+    f.input.playerView.servers = [
+      server(
+        "r1",
+        [],
+        [
+          visibleCard("access-trace", "corp", "upgrade", {
+            definitionId: 584,
+            rezzed: true,
+          }),
+        ],
+      ),
+    ];
+    f.input.playerView.own.clicks = 1;
+    expect(f.signals()[0]!.phase).toBe("retain");
+    f.input.playerView.own.clicks = 2;
+    expect(f.signals()[0]!.phase).toBe("leave_play");
   });
 
   it("retains income without an active visible trace source", () => {
@@ -170,7 +270,8 @@ describe("Resource lifecycle visible trace liability", () => {
         f.trash.payload!.cardImplementationAbilityKey = "another-capability";
       if (kind === "cost") f.trash.costs = [{ clicks: 2 }];
       if (kind === "definition")
-        f.input.playerView.own.rig![0]!.definitionId = syntheticCardDefinitionId("unknown-resource");
+        f.input.playerView.own.rig![0]!.definitionId =
+          syntheticCardDefinitionId("unknown-resource");
       expect(f.signals()).toEqual([]);
     },
   );

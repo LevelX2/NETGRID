@@ -6684,6 +6684,8 @@ Im Verzeichnis `packages/ai/src/runner/resource-lifecycle/` liegen:
 - `resource-lifecycle-signals.ts`: Quellen- und Versionsprüfung der LegalAction,
   konsistente Engine-Zahlungsquotes, sichtbarer Wirtschaftlichkeitshorizont,
   Halten/Verlassen und Behandlung freiwilligen Selbsttrashs.
+- `resource-lifecycle-trace-facts.ts`: aktuelle öffentliche Run- und
+  Corp-Zug-Quellen; ICE verwenden ihre gebundenen Engine-Subroutinenpakete.
 - `resource-lifecycle-types.ts`: Signal, Planstatus und der schmale Vertrag
   für eine gemeinsame Finanzierungssuche.
 - `resource-lifecycle-funding-needs.ts`: Projektion des belegten Zahlungsbedarfs
@@ -6694,20 +6696,41 @@ Im Verzeichnis `packages/ai/src/runner/resource-lifecycle/` liegen:
   nicht produktiven Leave-play-Actions einer gehaltenen Ressource.
 
 Freiwilliger Selbsttrash bindet die kanonische Capability, Quelleninstanz,
-StateVersion und den tatsächlichen Aktionspreis. Ein vollständiges reines
-Lebenszyklusprofil liefert Startzug-Einkommen, Leave-play-Verlust und eine
-etwaige automatische Trace-Erfolgs-/Tag-Haftung. Ohne aktuell sichtbare,
-gerezzte installierte Trace-Quelle bleibt das Einkommen erhalten; öffentliche
-Archives-Abwürfe sind keine installierten Trace-Quellen. Bei einer solchen
-Haftung bietet der Owner ihre Entfernung als P5-Route an, wenn nach dem Trash
-noch ein aktuell legaler Run-Klick und nach dem exakten Kreditverlust ein
-Startzuggewinn als Geldreserve verbleiben. Diese begrenzte Reserve ist eine
-Owner-Bewertung, kein garantierter zukünftiger Run- oder Trace-Erfolg. Fehlt
-die Folgekapazität, hält der Owner die Ressource mit konkreter Begründung.
-Unvollständige Quellen-, Capability- oder Kostenbindungen bleiben unbekannt.
-Die ausführbare Fähigkeit braucht zusätzlich ihre kanonische
+StateVersion, Timingpunkt und den tatsächlichen Aktionspreis. Ein vollständiges
+reines Lebenszyklusprofil liefert Startzug-Einkommen, Leave-play-Verlust und
+eine etwaige automatische Trace-Erfolgs-/Tag-Haftung. Die öffentliche
+Quellenprüfung unterscheidet zwei Zeitpunkte:
+
+- Run-gebundene Quellen sind bekannte, gerezzte ICE mit einem Trace im
+  aktuellen Engine-Subroutinenpaket, einschließlich angebotener Modi, sowie
+  bekannte, gerezzte Zugriffsquellen. Ein ausdrücklich leeres Paket bleibt
+  leer. Fehlende oder instanzfremde ICE-Pakete scheitern mit einer
+  strukturierten Diagnose; gedruckte Subroutinen ersetzen sie nicht.
+- Corp-Main-Trace-Fähigkeiten bekannter, gerezzter Root-Karten und bekannter
+  Agenden im gegnerischen Punktebereich können im folgenden Corp-Zug wirken.
+  Die kanonische Fähigkeit liefert ihren Zeitpunkt. Eine solche Quelle
+  benötigt keinen anschließenden Runner-Run. Archives-Abwürfe, verdeckte
+  und ungerezzte Karten werden nicht als aktive Quellen behandelt.
+
+Ohne sichtbare Quelle bleibt das Einkommen erhalten. Bei einer Haftung
+bietet der Owner ihre Entfernung als P5-Route an, wenn nach dem exakten
+Kreditverlust ein Startzuggewinn als Geldreserve verbleibt. Für reine
+Run-Gefahren muss zusätzlich noch ein aktuell legaler Run-Klick finanzierbar
+sein; vor einer Corp-Main-Gefahr genügt die Kapazität der aktuellen
+Trash-Aktion. Diese begrenzte Reserve ist eine Owner-Bewertung, kein
+garantierter künftiger Run, Trace oder gegnerischer Aktivierungsplan.
+Fehlt die passende Kapazität, hält der Owner die Ressource mit konkreter
+Begründung. Unvollständige Quellen-, Capability- oder Kostenbindungen bleiben
+unbekannt. Die ausführbare Fähigkeit braucht zusätzlich ihre kanonische
 `runner.resource_lifecycle`-Plan-Zuständigkeit; ein Lebenszyklussignal ersetzt
 diese Bindung nicht.
+
+Die Signalbildung indiziert aktuelle Actions und eigene Quellen einmal.
+Erst ein passend gebundener Selbsttrash-Kandidat löst die Brettprüfung aus;
+ihre Fakten werden nur im selben Entscheidungsframe geteilt. Das Assessment
+führt den gesamten Lebenszyklusnutzen, der materialisierte Schritt addiert
+ihn nicht erneut. Native Regressionen prüfen die tatsächliche Ownerwahl,
+vollständige Trace-Folgen, Verzicht bei harmlosen Quellen und Replay.
 
 Die Signalbildung erhält **einen injizierten Dienst** für die bestehende exakte
 Finanzierungssuche. Der Owner liefert Bedarf, Elternplan-ID, Zielbetrag,
