@@ -575,6 +575,7 @@ export function runnerCentralPressureHasMaterialMarginalValue(
 ): boolean {
   if (evaluation.accessTargetKind === "archives") {
     return (
+      evaluation.programReserveRecovery !== undefined ||
       evaluation.hqInspection !== undefined ||
       archivesHasVisibleKnownAgenda(input) ||
       runnerArchivesHasQualifiedHiddenPayoff(input)
@@ -927,7 +928,13 @@ export function runnerUnboundCentralDirectRunDispositionEvidence(
   candidates: readonly ActionSemanticCandidate[],
   evaluation: RunnerRunTargetEvaluation,
 ): string | undefined {
-  if (!runnerMatchesExactDirectRunEvaluation(input.legalActions, candidates, evaluation))
+  if (
+    !runnerMatchesExactDirectRunEvaluation(
+      input.legalActions,
+      candidates,
+      evaluation,
+    )
+  )
     return undefined;
   const quote = evaluation.routeQuote;
   const quoteKnown =
@@ -1376,6 +1383,7 @@ export function buildRunnerCentralPressureSignals({
             evaluation.knownAccessState === "known_no_current_payoff" ||
             (evaluation.accessServerId === "archives" &&
               evaluation.hqInspection === undefined &&
+              evaluation.programReserveRecovery === undefined &&
               archivesIsKnownWithoutAgenda(input));
           const lastClickFundedCentralAccess = lastClickRoutes.length > 0;
           const terminalRemoteUnreachableCentralLastChance =
@@ -1524,7 +1532,8 @@ export function buildRunnerCentralPressureSignals({
                         requireCompleteKnownPath: true,
                         acceptFundedRun: (_input, fundedTarget) =>
                           fundedTarget.actionId === evaluation.actionId &&
-                          fundedTarget.accessServerId === evaluation.accessServerId &&
+                          fundedTarget.accessServerId ===
+                            evaluation.accessServerId &&
                           fundedTarget.accessPayoffContestable !== false,
                       }
                     : undefined,
@@ -1860,6 +1869,7 @@ export function buildRunnerCentralPressureSignals({
                   candidate.knownAccessState === "known_no_current_payoff" ||
                   (candidate.accessServerId === "archives" &&
                     candidate.hqInspection === undefined &&
+                    candidate.programReserveRecovery === undefined &&
                     archivesIsKnownWithoutAgenda(input));
                 const candidateCreditFloorBlocked =
                   !opensConcreteSetupWindow &&

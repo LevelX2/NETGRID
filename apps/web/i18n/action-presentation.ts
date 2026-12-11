@@ -357,6 +357,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "You may install another upgrade from HQ in the same fort at normal cost. Then draw 1 card.",
   actionTrashSourceAndDraw: "Trash this card: Draw {amount} cards",
   choiceDrawCards: "Draw {amount} cards",
+  choicePrepareProgramReserve: "Set {card} aside as a spare part",
+  choicePromptProgramReserve:
+    "Prepare a program from your heap for installation on a later turn?",
   choiceDrawAmount: "Draw {amount} {cards}",
   choicePromptDrawAmount: "How many cards do you want to draw?",
   choiceReplaceRootPosition: " (replace root card {position})",
@@ -963,6 +966,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Diese Karte trashen: {amount} Karten ziehen",
   choiceDrawCards: "{amount} Karten ziehen",
   choiceDrawAmount: "{amount} {cards} ziehen",
+  choicePrepareProgramReserve: "{card} als Ersatzteil bereitstellen",
+  choicePromptProgramReserve:
+    "Ein Programm aus deinem Heap für die Installation in einem späteren Zug bereitstellen?",
   choicePromptDrawAmount: "Wie viele Karten möchtest du ziehen?",
   choiceReplaceRootPosition: " (Karte an Root-Position {position} ersetzen)",
   choicePromptCorpArchivesRootRez:
@@ -1571,6 +1577,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Effacer cette carte : piocher {amount} cartes",
   choiceDrawCards: "Piocher {amount} cartes",
   choiceDrawAmount: "Piocher {amount} {cards}",
+  choicePrepareProgramReserve: "Mettre {card} de côté comme pièce de rechange",
+  choicePromptProgramReserve:
+    "Préparer un programme de votre pile de défausse pour une installation lors d’un prochain tour ?",
   choicePromptDrawAmount: "Combien de cartes voulez-vous piocher ?",
   choiceReplaceRootPosition: " (remplacer la carte à la position {position})",
   choicePromptCorpArchivesRootRez:

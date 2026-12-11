@@ -120,6 +120,7 @@ const ENGINE_KEY_LIST = [
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "runnerProgramReserve",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -244,6 +245,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "runnerProgramReserve",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -393,6 +395,42 @@ export function assertCardSpecContract(spec: CardSpec): void {
     characteristics.strength,
     "$cardSpec.engine.characteristics.strength",
   );
+  if (engine.runnerProgramReserve !== undefined) {
+    const path = "$cardSpec.engine.runnerProgramReserve";
+    const reserve = closedObject(
+      engine.runnerProgramReserve,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "trigger",
+        "server",
+        "fromZone",
+        "target",
+        "capacity",
+        "wait",
+        "installDiscount",
+        "installActions",
+        "onSourceLeave",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      reserve.trigger !== "successful_run" ||
+      !["archives", "hq", "rd"].includes(String(reserve.server)) ||
+      reserve.fromZone !== "heap" ||
+      reserve.target !== "program" ||
+      reserve.capacity !== 1 ||
+      reserve.wait !== "before_current_turn" ||
+      reserve.installActions !== 1 ||
+      reserve.onSourceLeave !== "return_to_heap" ||
+      reserve.visibility !== "public" ||
+      !Number.isSafeInteger(reserve.installDiscount) ||
+      Number(reserve.installDiscount) < 0
+    )
+      invalid(path, "invalid open program reserve");
+  }
   if (engine.accessHooks !== undefined) {
     denseArray(engine.accessHooks, "$cardSpec.engine.accessHooks").forEach(
       (value, index) => {

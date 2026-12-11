@@ -1,3 +1,4 @@
+import { programReserveDetail } from "./chronicle-program-reserve";
 import { strengthCounterTransferDetail } from "./chronicle-strength-counter-transfer";
 import {
   advancementPlacementDetails,
@@ -50,6 +51,8 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  const reserve = programReserveDetail(event, context);
+  if (reserve) return reserve;
   const strengthTransfer = strengthCounterTransferDetail(event, context);
   if (strengthTransfer) return strengthTransfer;
   const accessTrash = accessInstalledTrashDetail(event, context, server);
