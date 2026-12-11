@@ -23,6 +23,7 @@ export function runPurposeForEvaluation(
   evaluation: RunnerRunTargetEvaluation,
 ): "access" | "multiaccess" | "information" | "contest" {
   if (
+    evaluation.hqInspection ||
     evaluation.runActionProjection.accessReplacement === "private_look_top_rd"
   ) {
     return "information";
@@ -41,6 +42,13 @@ export function runPurposeForEvaluation(
     return "information";
   }
   if (evaluation.multiaccessAvailable) return "multiaccess";
+  if (
+    evaluation.accessPayoff === "unknown" &&
+    (evaluation.accessTargetKind === "hq" ||
+      (evaluation.accessTargetKind === "rd" &&
+        evaluation.recommendation === "gain_credits_first"))
+  )
+    return "information";
   if (
     evaluation.recommendation === "run_if_free" &&
     (evaluation.knownAccessState === "unknown" ||

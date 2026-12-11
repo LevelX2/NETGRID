@@ -21,6 +21,10 @@ Für ein neues Browserprofil gelten:
 - Dunkles Farbschema, fixierte Kopfleiste und Cyberspace-Hintergrund an.
 - Ressourcenleiste automatisch, Aktionspanel angedockt,
   Hervorhebung aufgedeckter Karten an.
+- Eigene Handkarten im Spielfeld. Unter „Darstellung → Handkarten“ lässt
+  sich „Am unteren Fensterrand“ für aktive Partien aus Spielerperspektive
+  wählen. Die Browseroption wirkt ab 1181 Pixel Fensterbreite und 640 Pixel
+  Fensterhöhe. In kleineren Fenstern erscheint die Hand im Spielfeld.
 - KI-Tempo `paced`, private KI-Debuganzeige und KI-Detailinformationen aus.
 
 Initialisierung und lokale Persistenz liegen in `apps/web/app/page.tsx` und

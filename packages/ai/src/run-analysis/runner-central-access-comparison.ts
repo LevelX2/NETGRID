@@ -1,7 +1,10 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { actionClickCost } from "../runtime/action-cost";
-import { runnerRunProjectionPreservesNormalAccess } from "../actions/run-action-projection";
+import {
+  runnerHqBasicAccessCoversHand,
+  runnerRunProjectionPreservesNormalAccess,
+} from "../actions/run-action-projection";
 import type {
   RunnerEconomyPosture,
   RunnerRunTargetEvaluation,
@@ -27,11 +30,18 @@ export function compareRunnerCentralAccessRoutes(
           actionMatchesCurrentDecision(input, action) &&
           (action.type === "start_run" || action.type === "play_event"),
       )
-      .map((action) => [
-        action.actionId,
-        actionClickCost(action),
-      ]),
+      .map((action) => [action.actionId, actionClickCost(action)]),
   );
+  const hqAccessCapped = runnerHqBasicAccessCoversHand(input.playerView);
+  const equivalentOpenHqAccess = (target: RunnerRunTargetEvaluation) =>
+    hqAccessCapped &&
+    target.targetServerId === "hq" &&
+    target.accessServerId === "hq" &&
+    target.routeQuote?.reachability === "guaranteed_access" &&
+    target.routeQuote.effects.length === 0 &&
+    (target.routeQuote.conditionalRiskReasons?.length ?? 0) === 0 &&
+    target.pathCost === 0;
+
   const routes = runTargets.filter((target) => {
     const projection = target.runActionProjection;
     return (
@@ -41,10 +51,11 @@ export function compareRunnerCentralAccessRoutes(
       (projection.structure === "direct_start_run" ||
         projection.structure === "event_run") &&
       runnerRunProjectionPreservesNormalAccess(input, projection) &&
-      (target.knownAccessState === "unknown" ||
+      (((target.knownAccessState === "unknown" ||
         target.knownAccessState === "fresh") &&
-      target.accessFacts.knownTargetDefinitionIds.length === 0 &&
-      !target.multiaccessAvailable &&
+        target.accessFacts.knownTargetDefinitionIds.length === 0 &&
+        !target.multiaccessAvailable) ||
+        equivalentOpenHqAccess(target)) &&
       target.pathPassability === "reachable" &&
       target.accessPayoffContestable !== false &&
       target.routeQuote?.fundingGap === 0 &&
@@ -58,7 +69,9 @@ export function compareRunnerCentralAccessRoutes(
       target.routeQuote?.reachability === "guaranteed_access" &&
       target.routeQuote.effects.length === 0 &&
       (target.routeQuote.conditionalRiskReasons?.length ?? 0) === 0 &&
-      target.creditsAfterRun >= protectedReserve &&
+      (target.creditsAfterRun >= protectedReserve ||
+        (target.runActionProjection.structure === "direct_start_run" &&
+          equivalentOpenHqAccess(target))) &&
       target.score > 0 &&
       !target.runActionProjection.postRunSelfDamage &&
       !target.runActionProjection.successfulRunSelfTags &&
@@ -101,9 +114,16 @@ export function compareRunnerCentralAccessRoutes(
         : 0;
       const protectsMoreCredits =
         preferred.creditsAfterRun > alternative.creditsAfterRun;
+      const preservesCappedAccessEvent =
+        preferred.runActionProjection.structure === "direct_start_run" &&
+        alternative.runActionProjection.structure === "event_run" &&
+        equivalentOpenHqAccess(preferred) &&
+        equivalentOpenHqAccess(alternative) &&
+        preferred.creditsAfterRun >= alternative.creditsAfterRun;
       if (
         !(
           protectsMoreCredits ||
+          preservesCappedAccessEvent ||
           (uncertain &&
             preferred.creditsAfterRun >=
               alternative.creditsAfterRun - riskReserve)

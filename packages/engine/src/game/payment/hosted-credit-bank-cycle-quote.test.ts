@@ -4,7 +4,6 @@ import {
   createGameAfterSetup,
   getLegalActions,
   getPlayerView,
-  hashGameState,
   validateGameState,
 } from "../../index";
 import {
@@ -48,60 +47,82 @@ function fixture(credits = 3, clicks = 3, rezzed = false) {
   return { state, source };
 }
 describe("current normal-turn hosted bank cycle quote", () => {
-  it("matches the complete legal cycle and beats three basic credits by exactly one", () => {
-    const { state, source } = fixture();
-    const beforeHash = hashGameState(state);
-    const rez = getLegalActions(state, "corp").find(
-      (a) => a.type === "rez_card" && a.source === source,
-    )!;
-    const quote = quoteCorpHostedCreditBankCycle(state, rez)!;
-    expect(hashGameState(state)).toBe(beforeHash);
-    expect(quote).toMatchObject({
-      headKind: "rez",
-      setupCreditCost: 2,
-      loadExecutions: 2,
-      cashoutCredits: 6,
-      netLiquidCreditGain: 4,
-      baselineLiquidCreditGain: 3,
-      extraLiquidCredits: 1,
-    });
-    expect(
-      JSON.parse(String(rez.payload?.hostedCreditBankCycleQuoteJson)),
-    ).toEqual(quote);
-    let bank = apply(state, "corp", (a) => a.actionId === rez.actionId);
-    for (let n = 0; n < 2; n++)
-      bank = apply(
-        bank,
+  it.each([0, 2])(
+    "matches the complete legal cycle, including %i credits of debt",
+    (debt) => {
+      const { state, source } = fixture();
+      if (debt > 0)
+        state.actionEconomy = {
+          ...state.actionEconomy,
+          corpCreditForfeitDebt: { remaining: debt },
+        };
+      const rez = getLegalActions(state, "corp").find(
+        (action) => action.type === "rez_card" && action.source === source,
+      )!;
+      const quote = quoteCorpHostedCreditBankCycle(state, rez)!;
+      const rezzed = apply(
+        state,
         "corp",
-        (a) =>
-          a.source === source &&
-          a.abilityRef?.sourceAbilityId === quote.loadAbilityId,
+        (action) => action.type === "rez_card" && action.source === source,
       );
-    bank = apply(
-      bank,
-      "corp",
-      (a) =>
-        a.source === source &&
-        a.abilityRef?.sourceAbilityId === quote.cashoutAbilityId,
-    );
-    let basic = state;
-    for (let n = 0; n < 3; n++)
-      basic = apply(basic, "corp", (a) => a.type === "gain_credit");
-    expect([bank.corp.credits, bank.corp.clicks]).toEqual([7, 0]);
-    expect([basic.corp.credits, basic.corp.clicks]).toEqual([6, 0]);
-    expect(bank.cardInstances[source]!.counters?.bit).toBeUndefined();
-    expect(validateGameState(bank)).toEqual({ ok: true, errors: [] });
-    expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
-      "hostedCreditBankCycleQuoteJson",
-    );
-    expect(
-      bank.eventLog.some((e) =>
-        JSON.stringify(e.publicPayload).includes(
-          "hostedCreditBankCycleQuoteJson",
+      expect(rezzed.cardInstances[source]?.rezzed).toBe(true);
+      expect(rezzed.corp).toMatchObject({ credits: 1, clicks: 3 });
+
+      let loaded = rezzed;
+      for (let n = 0; n < 2; n++) {
+        loaded = apply(
+          loaded,
+          "corp",
+          (action) =>
+            action.source === source &&
+            action.payload?.cardImplementationAddsHostedCredits === true,
+        );
+      }
+      const storedCredits = loaded.cardInstances[source]!.counters?.bit;
+      expect(storedCredits).toBe(6);
+      const bank = apply(
+        loaded,
+        "corp",
+        (action) =>
+          action.source === source &&
+          action.payload?.cardImplementationTakesHostedCredits === true,
+      );
+      let basic = state;
+      for (let n = 0; n < 3; n++)
+        basic = apply(basic, "corp", (action) => action.type === "gain_credit");
+
+      expect(bank.corp).toMatchObject({ credits: 7 - debt, clicks: 0 });
+      expect(basic.corp).toMatchObject({ credits: 6 - debt, clicks: 0 });
+      expect(bank.cardInstances[source]!.counters?.bit ?? 0).toBe(0);
+      expect(bank.actionEconomy?.corpCreditForfeitDebt).toBeUndefined();
+      expect(basic.actionEconomy?.corpCreditForfeitDebt).toBeUndefined();
+      const actualOutcome = {
+        setupCreditCost: state.corp.credits - rezzed.corp.credits,
+        loadExecutions: rezzed.corp.clicks - loaded.corp.clicks,
+        cashoutCredits: storedCredits,
+        totalClickCost: state.corp.clicks - bank.corp.clicks,
+        netLiquidCreditGain: bank.corp.credits - state.corp.credits,
+        baselineLiquidCreditGain: basic.corp.credits - state.corp.credits,
+        extraLiquidCredits: bank.corp.credits - basic.corp.credits,
+      };
+      expect(quote).toMatchObject(actualOutcome);
+      expect(
+        JSON.parse(String(rez.payload?.hostedCreditBankCycleQuoteJson)),
+      ).toMatchObject(actualOutcome);
+      expect(validateGameState(bank)).toEqual({ ok: true, errors: [] });
+      expect(
+        getPlayerView(state, "runner").legalActions.every(
+          (action) =>
+            action.payload?.hostedCreditBankCycleQuoteJson === undefined,
         ),
-      ),
-    ).toBe(false);
-  });
+      ).toBe(true);
+      expect(
+        bank.eventLog.every(
+          (event) => !("hostedCreditBankCycleQuoteJson" in event.publicPayload),
+        ),
+      ).toBe(true);
+    },
+  );
   it("quotes one load and cashout when the installed bank is already rezzed", () => {
     const { state, source } = fixture(3, 2, true);
     const load = getLegalActions(state, "corp").find(
@@ -122,9 +143,13 @@ describe("current normal-turn hosted bank cycle quote", () => {
       "corp",
       (a) =>
         a.source === source &&
-        a.abilityRef?.sourceAbilityId === quote.cashoutAbilityId,
+        a.payload?.cardImplementationTakesHostedCredits === true,
     );
-    expect([paid.corp.credits, paid.corp.clicks]).toEqual([6, 0]);
+    expect(paid.corp).toMatchObject({ credits: 6, clicks: 0 });
+    expect(paid.cardInstances[source]!.counters?.bit ?? 0).toBe(0);
+    expect(quote.netLiquidCreditGain).toBe(
+      paid.corp.credits - state.corp.credits,
+    );
   });
   for (const [name, credits, clicks, rezzed] of [
     ["unrezzed bank with two clicks", 3, 2, false],

@@ -1,3 +1,5 @@
+import { decisionDerivedValue } from "../../decision-derived-cache";
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { reserveLoadFacts } from "./hosted-credit-reserve-facts";
 import { reserveWithdrawalFacts } from "../hosted-credit-withdrawal-choice";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -181,123 +183,144 @@ export function economyCandidates(
       ];
     });
   }
-  const exactFundingHead =
-    signal.kind === "develop_campaign" ||
-    signal.kind === "convert_immediate_operation" ||
-    signal.kind === "convert_visible_card_payout" ||
-    signal.kind === "prepare_immediate_operation" ||
-    signal.kind === "develop_liquidity" ||
-    signal.kind === "resolve_start_rez_choice" ||
-    signal.kind === "resolve_optional_action_capacity_offer"
-      ? undefined
-      : (
-          signal.fundingRouteAssessment ??
-          assessCorpEconomyFundingRoute(context, signal)
-        ).headActionId;
-  const campaignActionIds =
-    signal.kind === "develop_campaign" ? new Set(signal.actionIds) : undefined;
-  const immediateOperationActionId =
-    signal.kind === "convert_immediate_operation"
-      ? signal.actionIds[0]
-      : undefined;
-  const visibleCardPayoutActionId =
-    signal.kind === "convert_visible_card_payout"
-      ? signal.actionIds[0]
-      : undefined;
-  const operationThresholdActionId =
-    signal.kind === "prepare_immediate_operation"
-      ? signal.actionIds[0]
-      : undefined;
-  const liquidityActionId =
-    signal.kind === "develop_liquidity" ? signal.actionIds[0] : undefined;
-  const startRezChoiceActionId =
-    signal.kind === "resolve_start_rez_choice"
-      ? signal.actionIds[0]
-      : undefined;
-  const optionalActionCapacityActionId =
-    signal.kind === "resolve_optional_action_capacity_offer"
-      ? signal.actionIds[0]
-      : undefined;
-  return context.actionCandidates
-    .filter(
-      (candidate) =>
-        (signal.kind === "develop_campaign"
-          ? campaignActionIds!.has(candidate.actionId) &&
-            (signal.startRezChoiceBinding
-              ? candidate.actionId === signal.startRezChoiceBinding.actionId &&
-                candidate.semanticActionType === "choice.resolve"
-              : candidate.sourceCardInstanceId === signal.sourceInstanceId &&
-                candidate.sourceDefinitionId === signal.sourceDefinitionId &&
-                (signal.cadence.kind === "hosted_start_reserve" &&
-                signal.phase === "load"
-                  ? reserveLoadFacts(context.input, candidate) !== undefined
-                  : signal.hostedCreditBankInvestment
-                    ? corpHostedBankLoadMatches(
-                        context.input,
-                        candidate,
-                        signal.hostedCreditBankInvestment,
-                      )
-                    : signal.hostedCreditBankCycle
-                      ? currentCorpHostedBankCycleQuotes(context.input).some(
-                          (q) =>
-                            q.actionId === candidate.actionId &&
-                            JSON.stringify(q) ===
-                              JSON.stringify(signal.hostedCreditBankCycle),
-                        )
-                      : candidate.semanticActionType ===
-                        (signal.phase === "install"
-                          ? "install.card"
-                          : signal.phase === "advance"
-                            ? "score.advance_card"
-                            : "corp_window.rez"))) &&
-            (signal.cadence.kind !== "immediate_on_rez" ||
-              certifiedImmediateRootRezCampaignCandidate(candidate, signal))
-          : signal.kind === "convert_immediate_operation"
-            ? candidate.actionId === immediateOperationActionId &&
-              immediateOperationCandidateMatchesSignal(candidate, signal)
-            : signal.kind === "convert_visible_card_payout"
-              ? candidate.actionId === visibleCardPayoutActionId &&
-                visibleCardPayoutCandidateMatchesSignal(candidate, signal)
-              : signal.kind === "prepare_immediate_operation"
-                ? candidate.actionId === operationThresholdActionId &&
-                  exactBasicLiquidCreditCandidate(candidate)
-                : signal.kind === "develop_liquidity"
-                  ? candidate.actionId === liquidityActionId &&
-                    exactBasicLiquidCreditCandidate(candidate)
-                  : signal.kind === "resolve_start_rez_choice"
-                    ? candidate.actionId === startRezChoiceActionId &&
-                      candidate.semanticActionType === "choice.resolve"
-                    : signal.kind === "resolve_optional_action_capacity_offer"
-                      ? candidate.actionId === optionalActionCapacityActionId &&
-                        optionalActionCapacityCandidateMatchesSignal(
-                          candidate,
-                          signal,
-                        )
-                      : candidate.actionId === exactFundingHead &&
-                        immediateCorpLiquidCreditGain(candidate) > 0) &&
-        corpEconomyCandidateHasExecutablePayload(context.input, candidate),
-    )
-    .map((candidate) => ({
+  switch (signal.kind) {
+    case "develop_campaign":
+      return currentEconomyRoutes(
+        context,
+        signal.actionIds,
+        (candidate) =>
+          economyCampaignCandidateMatches(context, candidate, signal),
+        (candidate) => economyDevelopmentStepValue(context, candidate, signal),
+      );
+    case "convert_immediate_operation":
+      return currentEconomyRoutes(
+        context,
+        signal.actionIds,
+        (candidate) =>
+          immediateOperationCandidateMatchesSignal(candidate, signal),
+        () =>
+          economyImmediateOperationStepValue(
+            signal,
+            context.input.playerView.own.corpCreditGainDebt ?? 0,
+          ),
+      );
+    case "convert_visible_card_payout":
+      return currentEconomyRoutes(
+        context,
+        signal.actionIds,
+        (candidate) =>
+          visibleCardPayoutCandidateMatchesSignal(candidate, signal),
+        () =>
+          economyVisibleCardPayoutStepValue(
+            signal,
+            context.input.playerView.own.corpCreditGainDebt ?? 0,
+          ),
+      );
+    case "prepare_immediate_operation":
+      return currentEconomyRoutes(
+        context,
+        signal.actionIds,
+        exactBasicLiquidCreditCandidate,
+        () => economyOperationThresholdStepValue(signal),
+      );
+    case "develop_liquidity":
+      return currentEconomyRoutes(
+        context,
+        signal.actionIds,
+        exactBasicLiquidCreditCandidate,
+        () => -9_999,
+      );
+    case "resolve_start_rez_choice":
+      return currentEconomyRoutes(
+        context,
+        signal.actionIds,
+        (candidate) => candidate.semanticActionType === "choice.resolve",
+        () => 1,
+      );
+    case "resolve_optional_action_capacity_offer":
+      return currentEconomyRoutes(
+        context,
+        signal.actionIds,
+        (candidate) =>
+          optionalActionCapacityCandidateMatchesSignal(candidate, signal),
+        () => (signal.decision === "accept" ? 100 : 1),
+      );
+    case "parent_funding":
+    case "reserve": {
+      const head = (
+        signal.fundingRouteAssessment ??
+        assessCorpEconomyFundingRoute(context, signal)
+      ).headActionId;
+      return head
+        ? currentEconomyRoutes(
+            context,
+            [head],
+            corpEconomyActionIsOwned,
+            (candidate) => immediateCorpLiquidCreditGain(candidate) * 10,
+          )
+        : [];
+    }
+  }
+}
+
+function currentEconomyRoutes(
+  context: PlanSchedulerContext,
+  actionIds: readonly string[],
+  matches: (candidate: ActionSemanticCandidate) => boolean,
+  stepValue: (candidate: ActionSemanticCandidate) => number,
+): PlanMaterialization["candidates"] {
+  const allowed = new Set(actionIds);
+  return context.actionCandidates.flatMap((candidate) =>
+    allowed.has(candidate.actionId) &&
+    matches(candidate) &&
+    corpEconomyCandidateHasExecutablePayload(context.input, candidate)
+      ? [{ candidate, stepValue: stepValue(candidate) }]
+      : [],
+  );
+}
+
+function economyCampaignCandidateMatches(
+  context: PlanSchedulerContext,
+  candidate: ActionSemanticCandidate,
+  signal: CorpEconomyDevelopmentSignal,
+): boolean {
+  if (
+    signal.cadence.kind === "immediate_on_rez" &&
+    !certifiedImmediateRootRezCampaignCandidate(candidate, signal)
+  )
+    return false;
+  if (signal.startRezChoiceBinding)
+    return (
+      candidate.actionId === signal.startRezChoiceBinding.actionId &&
+      candidate.semanticActionType === "choice.resolve"
+    );
+  if (
+    candidate.sourceCardInstanceId !== signal.sourceInstanceId ||
+    candidate.sourceDefinitionId !== signal.sourceDefinitionId
+  )
+    return false;
+  if (signal.cadence.kind === "hosted_start_reserve" && signal.phase === "load")
+    return reserveLoadFacts(context.input, candidate) !== undefined;
+  if (signal.hostedCreditBankInvestment)
+    return corpHostedBankLoadMatches(
+      context.input,
       candidate,
-      stepValue:
-        signal.kind === "develop_campaign"
-          ? economyDevelopmentStepValue(context, candidate, signal)
-          : signal.kind === "convert_immediate_operation"
-            ? economyImmediateOperationStepValue(signal)
-            : signal.kind === "convert_visible_card_payout"
-              ? economyVisibleCardPayoutStepValue(signal)
-              : signal.kind === "prepare_immediate_operation"
-                ? economyOperationThresholdStepValue(signal)
-                : signal.kind === "develop_liquidity"
-                  ? -9_999
-                  : signal.kind === "resolve_start_rez_choice"
-                    ? 1
-                    : signal.kind === "resolve_optional_action_capacity_offer"
-                      ? signal.decision === "accept"
-                        ? 100
-                        : 1
-                      : immediateCorpLiquidCreditGain(candidate) * 10,
-    }));
+      signal.hostedCreditBankInvestment,
+    );
+  if (signal.hostedCreditBankCycle)
+    return currentCorpHostedBankCycleQuotes(context.input).some(
+      (quote) =>
+        quote.actionId === candidate.actionId &&
+        JSON.stringify(quote) === JSON.stringify(signal.hostedCreditBankCycle),
+    );
+  return (
+    candidate.semanticActionType ===
+    (signal.phase === "install"
+      ? "install.card"
+      : signal.phase === "advance"
+        ? "score.advance_card"
+        : "corp_window.rez")
+  );
 }
 
 function certifiedImmediateRootRezCampaignCandidate(
@@ -399,10 +422,17 @@ export function assessCorpEconomyFundingRoute(
   if (bankCycle)
     return {
       routeId: `${signal.needId}:hosted-bank-cycle:${bankCycle.sourceCardInstanceId}`,
-      status: "covered_guaranteed",
+      status:
+        currentCredits + bankCycle.netLiquidCreditGain >= fullTargetCredits
+          ? "covered_guaranteed"
+          : "partial_guaranteed",
       reliability: "guaranteed",
       headActionId: bankCycle.actionId,
       hostedCreditBankCycle: bankCycle,
+      fundingProgress: {
+        targetCredits: fullTargetCredits,
+        projectedCredits: currentCredits + bankCycle.netLiquidCreditGain,
+      },
       evidence: [
         signal.evidenceCode,
         "corp_same_turn_hosted_bank_funding",
@@ -425,7 +455,10 @@ export function assessCorpEconomyFundingRoute(
   const fullTargetDemand = demandForTarget(fullTargetCredits, [
     signal.evidenceCode,
   ]);
+  const currentCorpCreditGainDebt =
+    context.input.playerView.own.corpCreditGainDebt ?? 0;
   const fullTargetResult = searchFundingRoutes({
+    currentCorpCreditGainDebt,
     demand: fullTargetDemand,
     candidates,
     remainingClicks: context.input.playerView.own.clicks,
@@ -465,7 +498,8 @@ export function assessCorpEconomyFundingRoute(
     signal.kind === "parent_funding" &&
     signal.scoreFundingMilestone &&
     signal.scoreFundingMilestone.deadline !== "multi_turn" &&
-    fullTargetResult.bestRoute.status === "uncovered"
+    fullTargetResult.bestRoute.status === "uncovered" &&
+    !fullTargetResult.searchExhausted
   ) {
     progressEvidence.push(
       "corp_score_funding_hard_deadline_unreachable",
@@ -509,6 +543,7 @@ export function assessCorpEconomyFundingRoute(
     if (incrementalGap > 0) {
       const incrementalTarget = currentCredits + incrementalGap;
       const incrementalResult = searchFundingRoutes({
+        currentCorpCreditGainDebt,
         demand: demandForTarget(incrementalTarget, [
           signal.evidenceCode,
           "corp_reserve_incremental_progress_contract",
@@ -549,7 +584,7 @@ export function assessCorpEconomyFundingRoute(
             typeof step.actionId === "string",
         )
       : undefined;
-  const preparation =
+  const proposedPreparation =
     signal.kind === "parent_funding" && head?.actionId
       ? corpFreeRezPayoutPreparation(
           context.input,
@@ -558,6 +593,13 @@ export function assessCorpEconomyFundingRoute(
           head.actionId,
           campaigns,
         )
+      : undefined;
+  const preparation =
+    proposedPreparation &&
+    (route.projectedCredits < fullTargetCredits ||
+      currentCredits + proposedPreparation.projectedCurrentCredits >=
+        fullTargetCredits)
+      ? proposedPreparation
       : undefined;
   const currentTurnDefenseFunding =
     !preparation &&
@@ -570,11 +612,25 @@ export function assessCorpEconomyFundingRoute(
           signal.gap,
         )
       : undefined;
+  const projectedCredits = preparation
+    ? currentCredits + preparation.projectedCurrentCredits
+    : Math.max(
+        route.projectedCredits,
+        currentTurnDefenseFunding?.projectedCredits ?? 0,
+      );
   return {
     routeId: preparation
       ? `${route.routeId}:free-rez-payout:${preparation.sourceInstanceId}`
       : route.routeId,
-    status: route.status,
+    status: head?.actionId
+      ? projectedCredits >= fullTargetCredits
+        ? "covered_guaranteed"
+        : "partial_guaranteed"
+      : route.status === "uncovered" &&
+          (fullTargetResult.searchExhausted || result.searchExhausted)
+        ? "search_incomplete"
+        : route.status,
+    fundingProgress: { targetCredits: fullTargetCredits, projectedCredits },
     reliability: route.reliability,
     ...(preparation
       ? {
@@ -606,6 +662,7 @@ function currentTerminalDefenseBankFunding(
   gap: number,
 ): CorpEconomyFundingRouteAssessment["currentTurnDefenseFunding"] {
   const view = input.playerView;
+  const debt = view.own.corpCreditGainDebt ?? 0;
   const head = input.legalActions.find(
     (action) => action.actionId === headActionId,
   );
@@ -629,7 +686,7 @@ function currentTerminalDefenseBankFunding(
     !profile ||
     !Number.isSafeInteger(poolCredits) ||
     poolCredits === undefined ||
-    poolCredits < gap ||
+    poolCredits < gap + debt ||
     head.payload.hostedCreditTakeAmount !== profile.payoutCredits ||
     head.costs.length !== 1 ||
     head.costs[0]?.clicks !== 1 ||
@@ -639,14 +696,17 @@ function currentTerminalDefenseBankFunding(
   ) {
     return undefined;
   }
-  const clickCost = Math.ceil(gap / profile.payoutCredits);
+  const clickCost = Math.ceil((gap + debt) / profile.payoutCredits);
   if (clickCost !== view.own.clicks || clickCost <= 1) return undefined;
   return {
     stateVersion: view.stateVersion,
     clickCost,
     projectedCredits:
       view.own.credits +
-      Math.min(poolCredits, clickCost * profile.payoutCredits),
+      settleCorpCreditGainDebt(
+        Math.min(poolCredits, clickCost * profile.payoutCredits),
+        debt,
+      ).poolGain,
   };
 }
 
@@ -677,13 +737,23 @@ export function corpEconomyCandidateHasExecutablePayload(
   return corpEconomyExecutableAssessment(input, candidate) !== undefined;
 }
 
+const currentLegalActionsById = Symbol("corp economy current legal actions");
+
 function corpEconomyExecutableAssessment(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
 ) {
-  const action = input.legalActions.find(
-    (legalAction) => legalAction.actionId === candidate.actionId,
-  );
+  const action = decisionDerivedValue(
+    input,
+    currentLegalActionsById,
+    () =>
+      new Map(
+        input.legalActions.map((legalAction) => [
+          legalAction.actionId,
+          legalAction,
+        ]),
+      ),
+  ).get(candidate.actionId);
   if (
     input.side !== "corp" ||
     action?.side !== "corp" ||
@@ -742,10 +812,9 @@ function economyDevelopmentStepValue(
 
 export function economyMaterialization(
   instance: PlanInstance,
-  context: PlanSchedulerContext,
   signal: CorpEconomyNeedSignal,
+  candidates: PlanMaterialization["candidates"],
 ): PlanMaterialization {
-  const candidates = economyCandidates(context, signal);
   return {
     step: {
       stepId: `${instance.instanceId}:fund`,
@@ -893,21 +962,33 @@ function visibleCardPayoutCandidateMatchesSignal(
   );
 }
 
-function economyImmediateOperationStepValue(
+export function economyImmediateOperationStepValue(
   signal: CorpEconomyImmediateOperationSignal,
+  debt: number,
 ): number {
+  const debtPaid = settleCorpCreditGainDebt(
+    signal.conversion.grossLiquidCreditGain,
+    debt,
+  ).intercepted;
   return (
-    signal.conversion.netLiquidCreditGain * 20 +
-    signal.conversion.cardsDrawn * 20
+    (signal.conversion.netLiquidCreditGain -
+      debtPaid +
+      signal.conversion.cardsDrawn) *
+    20
   );
 }
 
-function economyVisibleCardPayoutStepValue(
+export function economyVisibleCardPayoutStepValue(
   signal: CorpEconomyVisibleCardWithdrawalSignal,
+  debt: number,
 ): number {
+  const debtPaid = settleCorpCreditGainDebt(
+    signal.conversion.grossLiquidCreditGain,
+    debt,
+  ).intercepted;
   return (
     (signal.withdrawalCampaign?.projectedNetCredits ??
-      signal.conversion.netLiquidCreditGain) * 20
+      signal.conversion.netLiquidCreditGain - debtPaid) * 20
   );
 }
 

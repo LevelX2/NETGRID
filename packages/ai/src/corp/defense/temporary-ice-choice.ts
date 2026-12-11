@@ -1,4 +1,11 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import {
+  CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  readCorpSuccessfulRunInterventionSource,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
+import { CORP_DEFENSE_PORTFOLIO_INSTANCE_ID } from "../../plans/compact-plan-identity";
 import { corpCurrentRunAccessServerId } from "./corp-central-defense-facts-adapter";
 import { selectableChoiceOptions } from "../../runtime/choice-option";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
@@ -9,18 +16,31 @@ type PendingChoice = NonNullable<
 >;
 type Option = PendingChoice["options"][number];
 
+export function isTemporaryHqIceEncounterSource(
+  definitionId: number | undefined,
+): definitionId is number {
+  return (
+    definitionId !== undefined &&
+    planningCardByDefinitionId(definitionId)?.engine.fortRunWindows?.some(
+      (window) =>
+        window.kind === CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+    ) === true
+  );
+}
+
 export function currentDelayedSuccessChoice(
   input: AiDecisionInput,
   action: LegalAction,
   choice: PendingChoice,
 ) {
-  const source =
-    /^p3_54\.delayed_success:([^:]+):temporary_hq_ice_encounter_after_successful_run:([^:]+):([0-9]+)$/.exec(
-      choice.source,
-    );
-  const sourceCardId = source?.[1];
-  const serverId = source?.[2];
+  const source = readCorpSuccessfulRunInterventionSource(choice.source);
   const { stateVersion } = input.playerView;
+  if (
+    source?.kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND ||
+    source.stateVersion !== stateVersion
+  )
+    return undefined;
+  const { sourceCardInstanceId: sourceCardId, serverId } = source;
   const sourceCard = input.playerView.servers
     .find((server) => server.id === serverId)
     ?.root.find(
@@ -28,15 +48,12 @@ export function currentDelayedSuccessChoice(
         card.instanceId === sourceCardId &&
         card.known &&
         card.rezzed === true &&
-        card.definitionId === 570 &&
+        isTemporaryHqIceEncounterSource(card.definitionId) &&
         card.definitionId === choice.sourceCardDefinitionId,
     );
   const options = selectableChoiceOptions(choice.options);
   if (
     input.side !== "corp" ||
-    !sourceCardId ||
-    !serverId ||
-    source?.[3] !== String(stateVersion) ||
     choice.sourceCardInstanceId !== sourceCardId ||
     !sourceCard ||
     input.playerView.run?.position?.kind !== "server" ||
@@ -127,7 +144,7 @@ export function preferUnbreakableEquivalentTemporaryIce(
           .filter((a) => a.type === "resolve_choice")
           .map((a) => a.actionId),
         owner: "plan_module",
-        planInstanceId: "penw02zfrkklof54c2nuye5att",
+        planInstanceId: CORP_DEFENSE_PORTFOLIO_INSTANCE_ID,
         removalCondition:
           "Provide the current Engine temporary-encounter break quote bound to this option, run, fort and StateVersion.",
       });

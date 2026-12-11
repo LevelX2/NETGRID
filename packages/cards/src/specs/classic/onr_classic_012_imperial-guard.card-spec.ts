@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Imperiale Garde",
         rulesText:
-          "*Trashe ein Programm.\n*Beende den Run.\n\nDie Rezkosten von Imperial Guard sinken um [5], wenn der Runner in diesem Run einen Noisy-Icebreaker genutzt hat.",
+          "*Trashe ein Programm.\n*Beende den Run.\n\nDie Rezkosten von Imperial Guard sinken um [5], wenn der Runner in diesem Run einen auffälligen Icebreaker genutzt hat.",
       },
     },
   },

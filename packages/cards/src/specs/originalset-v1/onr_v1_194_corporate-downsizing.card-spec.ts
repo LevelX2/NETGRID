@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Personalabbau",
         rulesText:
-          "Wenn du Personalabbau wertest, zeige dem Runner beliebig viele Agenden aus HQ. Erhalte die doppelte Summe ihrer Agendapunkte als Credits. Mische diese Agenden danach in R&D.",
+          "Wenn du diese Agenda wertest, zeige dem Runner beliebig viele Agenden aus HQ. Erhalte die doppelte Summe ihrer Agendapunkte als Credits. Mische diese Agenden danach in R&D.",
       },
     },
   },

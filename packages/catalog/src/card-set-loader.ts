@@ -2,6 +2,7 @@ import type { CardDefinitionId } from "@netgrid/shared";
 import { cardSupportAiSupportedData as cardSupportAiSupportedScenarioData } from "@netgrid/runtime-data/card-support";
 import {
   getCardSpecSupportSummary,
+  getPublicCardView,
   listPublicCardViews,
   listPublicSetViews,
 } from "@netgrid/cards/server";
@@ -29,6 +30,13 @@ import type {
   RuntimeGateEvidence,
 } from "./gate-evidence";
 import { createCatalogRarity } from "./rarity";
+
+export function catalogCardIsUnique(cardId: CardDefinitionId): boolean {
+  const card = getPublicCardView(cardId);
+  if (!card)
+    throw new Error(`Catalog card ${cardId} has no public CardSpec view.`);
+  return card.unique === true;
+}
 
 export type CardSetSchemaVersion = "card-set-v1";
 export type CardSupportSchemaVersion = "card-support-v1";

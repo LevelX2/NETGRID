@@ -4,7 +4,9 @@ import type {
   GameState,
   LegalAction,
 } from "@netgrid/shared";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import * as registry from "../../card-implementations/registry";
+afterEach(() => vi.restoreAllMocks());
 import {
   availableRunnerRunCreditPool,
   availableRunnerRunCredits,
@@ -102,6 +104,49 @@ function makeState(): GameState {
 }
 
 describe("run duration payment", () => {
+  it.each([
+    [0, true],
+    [3, true],
+    [6, true],
+    [6, false],
+  ] as const)(
+    "records actual payment shares at price %s with public source %s",
+    (amount, faceup) => {
+      const state = makeState();
+      state.cardInstances.vewy!.faceup = faceup;
+      const action = { type: "break_subroutine", payload: {} } as LegalAction;
+      spendRunnerRunCredits(
+        runDurationPaymentHost(state),
+        amount,
+        "breaker",
+        action,
+      );
+      expect(action.payload).toMatchObject({
+        breakerCreditsPaid: amount,
+        breakerBadPublicityCreditsPaid: Math.min(1, amount),
+        breakerTemporaryCreditsPaid: Math.min(2, Math.max(0, amount - 1)),
+        breakerHiddenHostedCreditsPaid: 0,
+        breakerPoolCreditsPaid: amount === 6 ? (faceup ? 1 : 3) : 0,
+        breakerCreditSourceDefinitionIds: amount === 6 && faceup ? "283" : "",
+        breakerCreditSourceAmounts: amount === 6 && faceup ? "2" : "",
+      });
+      if (!faceup) {
+        expect(JSON.stringify(action.payload)).not.toContain("283");
+        expect(action.resolvedEffects ?? []).toEqual([]);
+      }
+      if (faceup && amount === 6)
+        expect(action.resolvedEffects).toEqual([
+          expect.objectContaining({
+            reason: "icebreaker_payment",
+            sourceDefinitionId: 283,
+            cardDefinitionId: state.cardInstances.breaker!.definitionId,
+            removedCounterAmount: 2,
+            remainingCounters: 0,
+          }),
+        ]);
+      expect(JSON.stringify(action.payload)).not.toContain("vewy");
+    },
+  );
   it("spends run credits in the existing order: bad publicity, run-only, hosted, then pool", () => {
     const state = makeState();
     const host = runDurationPaymentHost(state);
@@ -255,32 +300,126 @@ describe("run duration payment", () => {
     expect(runJackOutAdditionalCost(state.run!)).toBe(3);
   });
 
-  it("binds Sunburst bits to a concrete non-noisy icebreaker instead of generic run payments", () => {
-    const state = makeState();
-    state.runner.credits = 0;
-    state.run!.badPublicityCredits = 0;
-    state.run!.runnerRunTemporaryCredits!.remaining = 0;
-    state.cardInstances.vewy!.counters = {};
-    state.runner.rig.hardware.push("sunburst" as CardInstanceId);
-    state.cardInstances.sunburst = instance(
-      "sunburst",
-      209,
-      { side: "runner", zone: "rig" },
-      { counters: { bit: 1 } },
-    );
-    const host = runDurationPaymentHost(state);
+  it.each([209, 1053])(
+    "binds source %s to a concrete non-noisy icebreaker instead of generic run payments",
+    (definitionId) => {
+      const state = makeState();
+      state.runner.credits = 0;
+      state.run!.badPublicityCredits = 0;
+      state.run!.runnerRunTemporaryCredits!.remaining = 0;
+      state.cardInstances.vewy!.counters = {};
+      state.runner.rig.hardware.push("sunburst" as CardInstanceId);
+      state.cardInstances.sunburst = instance(
+        "sunburst",
+        definitionId,
+        { side: "runner", zone: "rig" },
+        { counters: { bit: 1 } },
+      );
+      const host = runDurationPaymentHost(state);
 
-    expect(availableRunnerRunStartCredits(host)).toBe(0);
-    expect(availableRunnerRunCredits(host)).toBe(0);
-    expect(availableRunnerRunCredits(host, "breaker")).toBe(1);
+      expect(availableRunnerRunStartCredits(host)).toBe(0);
+      expect(availableRunnerRunCredits(host)).toBe(0);
+      expect(availableRunnerRunCredits(host, "breaker")).toBe(1);
 
-    const payment = spendRunnerRunCredits(host, 1, "breaker");
-    expect(payment).toMatchObject({ paid: true, hostedCreditsSpent: 1 });
-    expect(state.cardInstances.sunburst?.counters?.bit).toBeUndefined();
+      const payment = spendRunnerRunCredits(host, 1, "breaker");
+      expect(payment).toMatchObject({ paid: true, hostedCreditsSpent: 1 });
+      expect(state.cardInstances.sunburst?.counters?.bit).toBeUndefined();
 
-    state.cardInstances.sunburst!.counters = { bit: 1 };
-    state.cardInstances.breaker!.definitionId = 248;
-    expect(availableRunnerRunCredits(host, "breaker")).toBe(0);
-    expect(state.cardInstances.sunburst?.counters?.bit).toBe(1);
+      state.cardInstances.sunburst!.counters = { bit: 1 };
+      state.cardInstances.breaker!.definitionId = 248;
+      expect(availableRunnerRunCredits(host, "breaker")).toBe(0);
+      expect(state.cardInstances.sunburst?.counters?.bit).toBe(1);
+    },
+  );
+});
+
+it("fully Stealth-funded payments exclude cash, bad publicity and temporary run credits and revalidate depletion", () => {
+  const s = makeState();
+  s.cardInstances.breaker!.definitionId = 1041;
+  s.cardInstances.breaker!.counters = { bit: 1 };
+  s.cardInstances.vewy!.counters = { bit: 1 };
+  const host = runDurationPaymentHost(s);
+  expect(availableRunnerRunCredits(host, "breaker")).toBe(2);
+  expect(spendRunnerRunCredits(host, 2, "breaker")).toMatchObject({
+    paid: true,
+    hostedCreditsSpent: 2,
+    normalCreditsSpent: 0,
+    badPublicityCreditsSpent: 0,
+    temporaryRunCreditsSpent: 0,
+  });
+  expect(s.runner.credits).toBe(10);
+  expect(s.run?.badPublicityCredits).toBe(1);
+  expect(s.run?.runnerRunTemporaryCredits?.remaining).toBe(2);
+  const before = structuredClone(s);
+  expect(availableRunnerRunCredits(host, "breaker")).toBe(0);
+  expect(() => spendRunnerRunCredits(host, 1, "breaker")).toThrow();
+  expect(s).toEqual(before);
+  expect(spendRunnerRunCredits(host, 0, "breaker")).toMatchObject({
+    paid: true,
+    amount: 0,
   });
 });
+
+it.each(["retained", "recurring", "run", "corp"] as const)(
+  "self binding is independent of reserve availability (%s)",
+  (mode) => {
+    const original = registry.cardImplementationForDefinitionId;
+    vi.spyOn(registry, "cardImplementationForDefinitionId").mockImplementation(
+      (id) => {
+        const impl = original(id);
+        return id !== 1041 || !impl
+          ? impl
+          : {
+              ...impl,
+              restrictedHostedCreditSource: {
+                counterType: "bit",
+                requireSelfBreakerForIcebreakerUse: true,
+                usableFor: ["using_icebreaker_during_run"],
+                ...(mode === "run"
+                  ? ({
+                      capacity: 3,
+                      refresh: {
+                        timing: "run_start",
+                        mode: "reset_to_capacity",
+                      },
+                      expires: "run_end",
+                    } as const)
+                  : mode === "recurring"
+                    ? ({
+                        capacity: 3,
+                        refresh: {
+                          timing: "start_of_runner_turn",
+                          mode: "refill_to_capacity_if_used",
+                        },
+                      } as const)
+                    : ({
+                        availability:
+                          mode === "corp" ? "corp_scored" : "runner_installed",
+                        onEmpty: "retain",
+                      } as const)),
+              },
+            };
+      },
+    );
+    const s = makeState();
+    s.cardInstances.breaker!.definitionId = 1041;
+    s.cardInstances.breaker!.counters = { bit: 2 };
+    s.cardInstances.vewy!.counters = { bit: 0 };
+    s.cardInstances.other = instance("other", 1041, {
+      side: "runner",
+      zone: "rig",
+    });
+    s.runner.rig.programs.push("other");
+    const host = runDurationPaymentHost(s);
+    expect(availableRunnerRunCredits(host, "other")).toBe(0);
+    expect(availableRunnerRunCredits(host, "breaker")).toBe(
+      mode === "corp" ? 0 : 2,
+    );
+    if (mode !== "corp") {
+      expect(spendRunnerRunCredits(host, 2, "breaker")).toMatchObject({
+        paid: true,
+        normalCreditsSpent: 0,
+      });
+    }
+  },
+);

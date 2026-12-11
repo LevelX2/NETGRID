@@ -281,6 +281,7 @@ test("Restoration Blueprint highlights only its rebuild counters and eligible ca
       cardTitle,
       cardType,
       cardTypeReferences: ["node", "upgrade"],
+      germanMaintenanceWindowTerms: locale === "de",
     });
     const items = groups.flatMap((group) => group.items);
     assert.equal(
@@ -289,7 +290,7 @@ test("Restoration Blueprint highlights only its rebuild counters and eligible ca
         .map((item) => item.text)
         .join(" "),
       locale === "de"
-        ? "Wiederaufbaumarker Wiederaufbaumarker Node Upgrade"
+        ? "Wiederaufbaumarker Wiederaufbaumarker Datenknoten Upgrade"
         : "rebuild counters rebuild counter node upgrade",
     );
     assert.deepEqual(

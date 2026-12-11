@@ -18,10 +18,11 @@ import {
   type CatalogTypeFilterState,
 } from "./catalog-model";
 import type {
+  CatalogBrowseCard,
+  CatalogBrowseList,
+  CatalogBrowseSearch,
   CatalogCardList,
-  CatalogCardSummary,
   CatalogDeckCard,
-  CatalogListResponse,
   CatalogLoadStatus,
   CatalogPresentationCard,
 } from "./catalog-types";
@@ -61,11 +62,12 @@ const NO_CATALOG_TYPE_FILTERS: CatalogTypeFilterState = {
   program: false,
 };
 
-const EMPTY_CARDS: CatalogCardSummary[] = [];
+const EMPTY_CARDS: CatalogBrowseCard[] = [];
+const EMPTY_PRESENTATIONS: PublicCardPresentationsById = {};
 const EMPTY_PRESENTATION_CARDS: CatalogPresentationCard[] = [];
 const EMPTY_DECK_CARDS: CatalogDeckCard[] = [];
 
-function hasCatalogFilters(data: CatalogListResponse): boolean {
+function hasCatalogFilters(data: CatalogBrowseList): boolean {
   return Boolean(data.filters);
 }
 
@@ -94,34 +96,34 @@ export function useCatalogWorkspace({
   const [selectedCatalogId, setSelectedCatalogId] =
     useState<CardDefinitionId | null>(null);
 
-  const params = new URLSearchParams();
-  if (catalogSearch.trim()) params.set("q", catalogSearch.trim());
-  if (catalogSide !== "all") params.set("side", catalogSide);
-  const query = params.toString();
+  const query = catalogSearch.trim();
   const presentationIndex = useCatalogPresentationIndex();
   const deckCatalog = useCatalogListResource<CatalogCardList<CatalogDeckCard>>(
     "/api/cards/catalog/decks",
     decksOpen,
   );
-  const baseCatalog = useCatalogListResource<CatalogListResponse>(
-    "/api/cards/catalog",
+  const baseCatalog = useCatalogListResource<CatalogBrowseList>(
+    "/api/cards/catalog/presentation?view=browse",
     catalogOpen,
     hasCatalogFilters,
   );
-  const searchedCatalog = useCatalogListResource<CatalogListResponse>(
-    `/api/cards/catalog?${query}`,
+  const searchedCatalog = useCatalogListResource<CatalogBrowseSearch>(
+    `/api/cards/catalog/presentation?view=browse&q=${encodeURIComponent(query)}`,
     catalogOpen && Boolean(query),
-    hasCatalogFilters,
   );
-  const currentCatalog = query ? searchedCatalog : baseCatalog;
-  const resultStatus: CatalogLoadStatus =
-    currentCatalog?.status === "error" ||
-    baseCatalog?.status === "error" ||
-    presentationIndex?.status === "error"
+  const searchStatus = query
+    ? searchedCatalog?.status === "error" ||
+      presentationIndex?.status === "error"
       ? "error"
-      : currentCatalog?.status === "ready" &&
-          baseCatalog?.status === "ready" &&
+      : searchedCatalog?.status === "ready" &&
           presentationIndex?.status === "ready"
+        ? "ready"
+        : "loading"
+    : "ready";
+  const resultStatus: CatalogLoadStatus =
+    baseCatalog?.status === "error" || searchStatus === "error"
+      ? "error"
+      : baseCatalog?.status === "ready" && searchStatus === "ready"
         ? "ready"
         : "loading";
   const deckCatalogStatus: CatalogLoadStatus = deckCatalog?.status ?? "loading";
@@ -135,27 +137,33 @@ export function useCatalogWorkspace({
     () => catalogCardPresentationsFor(presentationCards),
     [presentationCards],
   );
+  const searchPresentations = query
+    ? catalogCardPresentationsById
+    : EMPTY_PRESENTATIONS;
   const catalogCards = useMemo(
     () =>
-      currentCatalog?.status === "ready" && baseCatalog?.status === "ready"
+      resultStatus === "ready" && baseCatalog?.status === "ready"
         ? catalogCardsForDisplay({
             cards: baseCatalog.data.cards,
             searchResultIds: new Set(
-              currentCatalog.data.cards.map((card) => card.catalogCardId),
+              searchedCatalog?.status === "ready"
+                ? searchedCatalog.data.cards.map((card) => card.catalogCardId)
+                : [],
             ),
-            search: catalogSearch,
+            search: query,
             side: catalogSide,
             language: cardLanguage,
-            presentations: catalogCardPresentationsById,
+            presentations: searchPresentations,
           })
         : EMPTY_CARDS,
     [
       baseCatalog,
       cardLanguage,
-      catalogCardPresentationsById,
-      catalogSearch,
       catalogSide,
-      currentCatalog,
+      query,
+      resultStatus,
+      searchedCatalog,
+      searchPresentations,
     ],
   );
 
@@ -186,27 +194,23 @@ export function useCatalogWorkspace({
     [rarityFilteredCatalogCards],
   );
 
-  useEffect(() => {
-    if (!catalogOpen || resultStatus !== "ready") return;
-    setSelectedCatalogId((current) =>
-      nextCatalogSelection(current, filteredCatalogCards),
-    );
-  }, [catalogOpen, resultStatus, filteredCatalogCards]);
-
   const selectedDetailId =
-    catalogOpen &&
-    selectedCatalogId !== null &&
-    filteredCatalogCards.some(
-      (card) => card.catalogCardId === selectedCatalogId,
-    )
-      ? selectedCatalogId
+    resultStatus === "ready" && catalogOpen
+      ? nextCatalogSelection(selectedCatalogId, filteredCatalogCards)
       : null;
+  useEffect(() => {
+    if (catalogOpen && resultStatus === "ready")
+      setSelectedCatalogId(selectedDetailId);
+  }, [catalogOpen, resultStatus, selectedDetailId]);
+
   const detailCardIds = useMemo(
     () => [
       ...(selectedDetailId !== null ? [selectedDetailId] : []),
       ...(runOutcomeCardId !== undefined ? [runOutcomeCardId] : []),
       ...visibleKnownCardIds(playerView),
-      ...(playerView?.publicEvents ?? []).flatMap(publicChronicleCardDefinitionIds),
+      ...(playerView?.publicEvents ?? []).flatMap(
+        publicChronicleCardDefinitionIds,
+      ),
     ],
     [playerView, runOutcomeCardId, selectedDetailId],
   );
@@ -240,13 +244,13 @@ export function useCatalogWorkspace({
       detailError:
         selectedDetailId !== null && failedDetailIds.has(selectedDetailId),
       filters:
-        currentCatalog?.status === "ready" ? currentCatalog.data.filters : null,
+        baseCatalog?.status === "ready" ? baseCatalog.data.filters : null,
       resultStatus,
       search: catalogSearch,
       side: catalogSide,
       setAddons: catalogSetAddons,
       setCounts: catalogSetCounts,
-      selectedId: selectedCatalogId,
+      selectedId: selectedDetailId,
       filtersOpen: catalogFiltersOpen,
       rarityCounts: catalogRarityCounts,
       rarityFilter: catalogRarityFilter,

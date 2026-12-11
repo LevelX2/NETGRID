@@ -521,13 +521,16 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     expect(state.gameEndReason).toBe("flatline");
   });
 
-  it("Please Don't Choke Anyone can replace the full damage slice with PDCA counters", () => {
+  it("spends a PDCA counter earned on the last click and uses the gained action", () => {
     let state = nextCorpActionPhase(baseState("pro017-pdca-replace"));
     const pdcaId = scoreCorpAgenda(state, PDCA, "pdca_replace");
     scoreCorpAgenda(state, CORPORATE_HEADHUNTERS, "headhunter_replace");
     state.runner.tags = 1;
     clearRunnerGrip(state);
     addRunnerGrip(state, RUNNER_EVENT, "runner_event_pdca_replace");
+    while (state.corp.clicks > 1) {
+      state = apply(state, "corp", (action) => action.type === "gain_credit");
+    }
 
     state = apply(
       state,
@@ -542,15 +545,20 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     expect(state.cardInstances[pdcaId]?.counters?.pdca).toBe(1);
     expect(state.runner.grip).toHaveLength(1);
 
-    const beforeClicks = state.corp.clicks;
-    state = apply(
-      state,
-      "corp",
+    expect(state.corp.clicks).toBe(0);
+    const pdcaAction = getLegalActions(state, "corp").find(
       (action) =>
         action.payload?.actionEconomyAbility === "pdca_counter_gain_action",
     );
-    expect(state.corp.clicks).toBe(beforeClicks + 1);
+    expect(pdcaAction).toMatchObject({ source: pdcaId, costs: [] });
+    state = applyLegal(state, "corp", pdcaAction!);
+    expect(state.corp.clicks).toBe(1);
     expect(state.cardInstances[pdcaId]?.counters?.pdca ?? 0).toBe(0);
+
+    const credits = state.corp.credits;
+    state = apply(state, "corp", (action) => action.type === "gain_credit");
+    expect(state.corp.clicks).toBe(0);
+    expect(state.corp.credits).toBe(credits + 1);
     expect(
       getLegalActions(state, "corp").some(
         (action) =>

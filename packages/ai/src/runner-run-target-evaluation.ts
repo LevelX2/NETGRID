@@ -1,3 +1,6 @@
+import { runnerScoringRemoteTrashReserve } from "./access/runner-access-score-prevention";
+import { runnerCorpEncounterResponsePaths } from "./run-analysis/runner-corp-encounter-response";
+import { runnerArchivesHqInspection } from "./run-analysis/runner-archives-hq-inspection";
 import { runnerTagCreditRunPayoff } from "./runtime/runner-tag-credit-run-payoff";
 import { projectRunEncounterIce } from "./actions/run-encounter-projection-facts";
 import { scoreForPayoff } from "./run-analysis/access-payoff-value";
@@ -68,6 +71,7 @@ import {
   projectInternalRunnerRunActions,
   publicRunActionProjection,
   runnerRunProjectionPreservesNormalAccess,
+  runnerHqBasicAccessCoversHand,
   type InternalRunActionProjection,
 } from "./actions/run-action-projection";
 import {
@@ -873,9 +877,9 @@ function evaluateRunnerRunPath(
     allowRandomBreakAttempts = false,
     extraFunding = 0,
   ) => {
-    const assess = (financed: ReadonlySet<string>) =>
+    const assess = (financed: ReadonlySet<string>, path = projectedServerIce) =>
       assessEngineCertifiedPostRezIcePath(
-        projectedServerIce,
+        path,
         targetServerId,
         params.input.playerView.stateVersion,
         financed,
@@ -919,9 +923,17 @@ function evaluateRunnerRunPath(
       );
     // Each branch proves only one current rez response. Never combine several
     // independently affordable quotes into a supposedly financed Corp line.
-    const branches = financedKnownIce.length
-      ? financedKnownIce.map((ice) => assess(new Set([ice.instanceId])))
-      : [assess(new Set())];
+    const financedBranches = financedKnownIce.length
+      ? financedKnownIce.map((ice) => new Set([ice.instanceId]))
+      : [new Set<string>()];
+    const responsePaths =
+      projection.action.runEncounterProjectionQuote === undefined
+        ? runnerCorpEncounterResponsePaths(projectedServerIce)
+        : [];
+    const branches = financedBranches.flatMap((financed) => [
+      assess(financed),
+      ...responsePaths.map((path) => assess(financed, path)),
+    ]);
     const threat = branches.sort(
       (left, right) =>
         Number(left.canReachAccess) - Number(right.canReachAccess) ||
@@ -998,8 +1010,37 @@ function evaluateRunnerRunPath(
     creditsAfterRun,
     creditsAfterAction,
   );
+  const availableHqInspection =
+    targetServerId === "archives" &&
+    accessServerId === "archives" &&
+    !projection.accessReplacement
+      ? runnerArchivesHqInspection(params.input, params.beliefState)
+      : undefined;
+  const marginalHqRefreshDeferred =
+    availableHqInspection?.unknownHqCards === 1 &&
+    params.input.playerView.opponent.handCount > 1 &&
+    actionClickCost > 0 &&
+    (params.input.playerView.own.clicks <= actionClickCost ||
+      (creditsAfterRun < economyPosture.desiredCreditReserve &&
+        params.input.legalActions.some((a) => a.type === "gain_credit")));
+  const hqInspection = marginalHqRefreshDeferred
+    ? undefined
+    : availableHqInspection;
+  const inspectionPayoff: ReturnType<typeof payoffForTarget> | undefined =
+    hqInspection && {
+      accessPayoff: "access_bonus",
+      accessFacts: {
+        knownTargetDefinitionIds: [],
+        trashBudget: "not_applicable",
+      },
+      knownAccessState: "known_payoff",
+      accessNoveltyRatio: 0,
+      scoreAdjustment: 60 * Math.min(3, hqInspection.unknownHqCards),
+      evidence: ["archives_hq_inspection_new_information"],
+    };
   let payoff =
     replacementPayoff ??
+    inspectionPayoff ??
     payoffForTarget(params, accessServerId, accessTargetKind, economyPosture, {
       creditsAfterPath: Math.max(0, creditsAfterRun),
       visibleBreakCost: pathBeforeDamageBudget.visibleBreakCost ?? 0,
@@ -1009,6 +1050,15 @@ function evaluateRunnerRunPath(
         ? { baseAccessDepth: projection.baseAccessDepth }
         : {}),
     });
+  if (marginalHqRefreshDeferred) {
+    payoff = {
+      ...payoff,
+      evidence: [
+        ...payoff.evidence,
+        "archives_hq_inspection_marginal_refresh_deferred",
+      ],
+    };
+  }
   const damageCost =
     projection.action.payload?.unpreventableDamage === true
       ? numberPayloadValue(projection.action, ["damageAmount"])
@@ -1154,6 +1204,14 @@ function evaluateRunnerRunPath(
     cumulativeVisibleAndKnownAccessDamageLethal || agendaStealBudgetBlocked
       ? false
       : payoff.accessPayoffContestable;
+  const scoringRemoteTrashReserve =
+    accessTargetKind === "remote" &&
+    runnerRunProjectionPreservesNormalAccess(params.input, projection) &&
+    payoff.accessPayoff !== "agenda" &&
+    params.input.playerView.opponent.agendaPoints >=
+      params.input.playerView.agendaPointsToWin - 2
+      ? runnerScoringRemoteTrashReserve(params.input.playerView, accessServerId)
+      : undefined;
   const accessPayoffRequiresFunding =
     agendaStealBudgetBlocked &&
     agendaStealCreditRequirement !== undefined &&
@@ -1462,7 +1520,16 @@ function evaluateRunnerRunPath(
             visibleDamageProjection.projectedDamage,
         )
       : 0;
+  // Preserve a direct last-click steal chance when there is no funding click.
+  const reserveForTrash =
+    scoringRemoteTrashReserve !== undefined &&
+    (creditsAfterRun >= scoringRemoteTrashReserve ||
+      params.input.playerView.own.clicks > actionClickCost ||
+      accessServer?.root.every((card) => card.known) === true)
+      ? scoringRemoteTrashReserve
+      : 0;
   const prerunReserveQuote = quoteRunnerPrerunReserve({
+    scoringRemoteTrashCredits: reserveForTrash,
     input: params.input,
     deckCapabilities: params.deckCapabilities,
     projection,
@@ -1674,6 +1741,7 @@ function evaluateRunnerRunPath(
     knownAccessState: payoff.knownAccessState,
     accessNoveltyRatio: payoff.accessNoveltyRatio,
     ...(payoff.hqAccess ? { hqAccess: payoff.hqAccess } : {}),
+    ...(hqInspection ? { hqInspection } : {}),
     multiaccessAvailable,
     pathPassability,
     ...(path.missingCoverage?.length
@@ -1980,9 +2048,19 @@ function runActionPayoffForTarget(
       `run_action_payoff:${targetKind}:conditional_current_rez_tax_future_payment_unknown`,
     );
   }
-  if (projectionHasAccessSignal(projection, targetKind, "multiaccess")) {
+  const expressedMultiaccess = projectionHasAccessSignal(
+    projection,
+    targetKind,
+    "multiaccess",
+  );
+  const hqAccessCapped =
+    targetKind === "hq" && runnerHqBasicAccessCoversHand(input.playerView);
+  const multiaccessAvailable = expressedMultiaccess && !hqAccessCapped;
+  if (multiaccessAvailable) {
     values.immediateAccessValue += 90;
     evidence.add(`run_action_payoff:${targetKind}:multiaccess`);
+  } else if (expressedMultiaccess) {
+    evidence.add("run_action_payoff:hq:additional_access_capped_by_hand_count");
   }
   if (projectionHasAccessSignal(projection, targetKind, "hq_info")) {
     values.immediateAccessValue += 60;
@@ -2038,11 +2116,6 @@ function runActionPayoffForTarget(
     values.riskPenalty += 25;
     evidence.add(`run_action_payoff:${targetKind}:risk_penalty`);
   }
-  const multiaccessAvailable = projectionHasAccessSignal(
-    projection,
-    targetKind,
-    "multiaccess",
-  );
   return finalizeRunPayoff(values, multiaccessAvailable, [...evidence].sort());
 }
 
@@ -2810,6 +2883,7 @@ function quoteRunnerPrerunReserve(params: {
   projectedKnownDamage: number;
   requiredEncounterHandBuffer: number;
   knownPathHasGuaranteedAccess: boolean;
+  scoringRemoteTrashCredits: number;
 }): RunnerPrerunReserveQuote {
   const installedBreakers =
     params.deckCapabilities?.runner?.breakerInventory.filter((breaker) =>
@@ -2964,6 +3038,7 @@ function quoteRunnerPrerunReserve(params: {
     corpRezCredits,
     corpRezExposureActive,
     riskCreditBuffer: params.unrezzedIceRiskCreditBuffer,
+    scoringRemoteTrashCredits: params.scoringRemoteTrashCredits,
     runnerGripCount: params.runnerGripCount,
     requiredAccessHandBuffer: Math.max(
       params.requiredEncounterHandBuffer,

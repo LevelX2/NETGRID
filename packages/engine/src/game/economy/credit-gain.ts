@@ -120,6 +120,7 @@ export function applyCreditGain(
       source: `investment_firm.credit_gain:${nextStateVersion}`,
       prompt: `Wie viele der ${requestedAmount} Credits zu Investment Firm umleiten?`,
       presentationKey: "investment_firm_redirect",
+      resolutionKind: "corp_credit_gain_allocation",
       kind: "select_option",
       options: investmentFirmReplacementOptions(
         state,
@@ -456,6 +457,23 @@ function activeCreditGainModifiers(
   };
 }
 
+export function corpCreditGainDebtRemaining(state: GameState): number {
+  return Math.max(
+    0,
+    Math.floor(state.actionEconomy?.corpCreditForfeitDebt?.remaining ?? 0),
+  );
+}
+
+/** A standard Corp gain pays the outstanding forfeit before funding its pool. */
+export function settleCorpCreditGainDebt(requested: number, debt: number) {
+  const intercepted = Math.min(requested, debt);
+  return {
+    intercepted,
+    poolGain: requested - intercepted,
+    remainingDebt: debt - intercepted,
+  };
+}
+
 function interceptCorpCreditForfeitDebt(
   state: GameState,
   side: Side,
@@ -464,11 +482,11 @@ function interceptCorpCreditForfeitDebt(
   if (side !== "corp" || amount <= 0) return 0;
   const debt = state.actionEconomy?.corpCreditForfeitDebt;
   if (!debt) return 0;
-  const intercepted = Math.min(
+  const { intercepted, remainingDebt } = settleCorpCreditGainDebt(
     amount,
-    Math.max(0, Math.floor(debt.remaining ?? 0)),
+    corpCreditGainDebtRemaining(state),
   );
-  debt.remaining = Math.max(0, Math.floor(debt.remaining) - intercepted);
+  debt.remaining = remainingDebt;
   if (debt.remaining <= 0 && state.actionEconomy)
     delete state.actionEconomy.corpCreditForfeitDebt;
   return intercepted;

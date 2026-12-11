@@ -1,3 +1,7 @@
+import {
+  corpCreditGainDebtRemaining,
+  settleCorpCreditGainDebt,
+} from "../economy/credit-gain";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   canonicalCapabilityId,
@@ -20,7 +24,10 @@ export function quoteCorpHostedCreditBankCycle(
     state.timingPoint !== "corp_action.main" ||
     state.run ||
     state.pendingChoice ||
-    state.actionEconomy ||
+    (state.actionEconomy &&
+      Object.keys(state.actionEconomy).some(
+        (key) => key !== "corpCreditForfeitDebt",
+      )) ||
     state.corp.clicks < 2 ||
     state.corp.clicks > 3 ||
     action.side !== "corp" ||
@@ -141,11 +148,17 @@ export function quoteCorpHostedCreditBankCycle(
   const loadExecutions = state.corp.clicks - 1;
   const loadCredits = load.effects[0].amount;
   const cashoutCredits = currentHostedCredits + loadExecutions * loadCredits;
-  const netLiquidCreditGain = cashoutCredits - setupCreditCost;
-  const baselineLiquidCreditGain =
+  const debt = corpCreditGainDebtRemaining(state);
+  const netLiquidCreditGain =
+    settleCorpCreditGainDebt(cashoutCredits, debt).poolGain - setupCreditCost;
+  const baselineGross =
     currentHostedCredits > 0
       ? currentHostedCredits + state.corp.clicks - 1
       : state.corp.clicks;
+  const baselineLiquidCreditGain = settleCorpCreditGainDebt(
+    baselineGross,
+    debt,
+  ).poolGain;
   const extraLiquidCredits = netLiquidCreditGain - baselineLiquidCreditGain;
   if (!Number.isSafeInteger(cashoutCredits) || extraLiquidCredits <= 0)
     return undefined;

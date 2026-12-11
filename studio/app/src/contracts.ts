@@ -289,6 +289,7 @@ export type Command = {
   expectedRevision: number;
   command:
     | "start_basic_design"
+    | "import_original_cards"
     | "reconcile_basic_design"
     | "select_basic_design"
     | "add_basic_design_cards"

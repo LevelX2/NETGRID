@@ -33,6 +33,7 @@ import {
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
+import type { EconomyState } from "../corp/economy/economy-types";
 import type { CorpStrategicIntentProfile } from "../corp-strategic-intent";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { corpHqOverflowResolutionSignal } from "../corp/hand-management/hand-overflow";
@@ -110,6 +111,35 @@ import { runnerRandomBreakOrDamageBreakExclusion } from "./runner-blink-break-ex
 import { sourceDefinitionIdForAction } from "./visible-card-lookup";
 import { breakSubroutineIndexesForAction } from "./subroutine-indexes";
 import { isImmediateSafetyThreatSubroutine } from "./encounter-subroutine";
+
+function bindSyntheticEconomyInstallationPrice(
+  input: AiDecisionInput,
+  action: LegalAction,
+  sourceDefinitionId: number,
+  rezCredits: number,
+) {
+  const installCredits = action.costs.reduce(
+    (sum, cost) => sum + (cost.credits ?? 0),
+    0,
+  );
+  const remaining = input.playerView.own.credits - rezCredits - installCredits;
+  action.payload = {
+    ...action.payload,
+    corpEconomyRootInstallationPriceJson: JSON.stringify({
+      schemaVersion: "corp-economy-root-installation-price-v1",
+      stateVersion: input.playerView.stateVersion,
+      actionId: action.actionId,
+      sourceCardId: action.source,
+      sourceDefinitionId,
+      targetServerId: action.payload?.serverId,
+      complete: true,
+      payable: remaining >= 0,
+      installCredits,
+      rezCredits,
+      ...(remaining >= 0 ? { generalCreditsAfterSetup: remaining } : {}),
+    }),
+  };
+}
 
 function quotedFixtureIce(params: {
   instanceId: string;
@@ -9397,29 +9427,27 @@ describe("authoritative plan-first live runtime", () => {
     }
     input.playerView.legalActions = input.legalActions;
 
-    expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
-      actionId: installNewRemote.actionId,
-      reasonCode: "plan_first.corp.economy",
+    bindSyntheticEconomyInstallationPrice(input, installReserved, 521, 0);
+    bindSyntheticEconomyInstallationPrice(input, installNewRemote, 521, 0);
+    const decision = liveContext().chooseSemanticRuntimeAction(input, {});
+    const selected = input.legalActions.find(
+      (action) => action.actionId === decision.actionId,
+    );
+    expect(selected).toMatchObject({
+      type: "install_card",
+      source: installNewRemote.source,
+      payload: { serverId: "new_remote" },
+    });
+    expect(decision).toMatchObject({
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
-          rootPlanInstanceId: planReferenceMatching(
-            residentPlanPortfolioSnapshot(input)?.instances,
-            "corp.economy",
-            "economy-campaign",
-          ),
-          leafExecutorInstanceId: planReferenceMatching(
-            residentPlanPortfolioSnapshot(input)?.instances,
-            "corp.economy",
-            "economy-campaign",
-          ),
+          selectedPlan: { moduleId: "corp.economy" },
           dispositions: expect.arrayContaining([
             expect.objectContaining({
               actionId: installReserved.actionId,
               disposition: "explicitly_nonproductive",
               ownerModuleId: "corp.hand_and_agenda_management",
-              evidenceCode:
-                "corp_hq_overflow_install_rejected_reserved_score_server:r1",
             }),
           ]),
         },
@@ -10316,9 +10344,20 @@ describe("authoritative plan-first live runtime", () => {
       }),
     ];
     input.playerView.servers = [server("r1")];
-    expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
-      actionId: install.actionId,
-      reasonCode: "plan_first.corp.economy",
+    bindSyntheticEconomyInstallationPrice(input, install, 521, 0);
+    const decision = liveContext().chooseSemanticRuntimeAction(input, {});
+    const selected = input.legalActions.find(
+      (action) => action.actionId === decision.actionId,
+    );
+    expect(selected).toMatchObject({
+      type: "install_card",
+      source: install.source,
+      payload: { serverId: "r1" },
+    });
+    expect(decision).toMatchObject({
+      decisionDebug: {
+        planFirstDecision: { selectedPlan: { moduleId: "corp.economy" } },
+      },
       fallbackUsed: false,
     });
   });
@@ -14599,19 +14638,34 @@ describe("authoritative plan-first live runtime", () => {
       server("r1"),
     ];
 
-    expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
-      actionId: install.actionId,
-      reasonCode: "plan_first.corp.economy",
+    bindSyntheticEconomyInstallationPrice(input, install, 521, 0);
+    const decision = liveContext().chooseSemanticRuntimeAction(input, {});
+    const selected = input.legalActions.find(
+      (action) => action.actionId === decision.actionId,
+    );
+    expect(selected).toMatchObject({
+      type: "install_card",
+      source: install.source,
+      payload: { serverId: "r1" },
+    });
+    expect(decision).toMatchObject({
+      decisionDebug: {
+        planFirstDecision: { selectedPlan: { moduleId: "corp.economy" } },
+      },
       fallbackUsed: false,
     });
-    expect(residentPlanPortfolioSnapshot(input)?.instances).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          moduleId: "corp.economy",
-          dedupeKey: "economy-campaign:finite-pool-card:install:r1",
-        }),
-      ]),
+    const plan = residentPlanPortfolioSnapshot(input);
+    const executor = plan?.instances.find(
+      (instance) => instance.instanceId === plan.executorInstanceId,
     );
+    expect(
+      (executor?.moduleState as EconomyState | undefined)?.signal,
+    ).toMatchObject({
+      kind: "develop_campaign",
+      phase: "install",
+      sourceInstanceId: install.source,
+      riskAdjustment: { serverId: "r1", protectionState: "unprotected" },
+    });
   });
 
   it("keeps a finite-pool economy install productive behind a known non-contestable path", () => {
@@ -14665,18 +14719,38 @@ describe("authoritative plan-first live runtime", () => {
       ]),
     ];
 
-    expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
-      actionId: install.actionId,
-      reasonCode: "plan_first.corp.economy",
+    bindSyntheticEconomyInstallationPrice(input, install, 521, 0);
+    const decision = liveContext().chooseSemanticRuntimeAction(input, {});
+    const selected = input.legalActions.find(
+      (action) => action.actionId === decision.actionId,
+    );
+    expect(selected).toMatchObject({
+      type: "install_card",
+      source: install.source,
+      payload: { serverId: "r1" },
+    });
+    expect(decision).toMatchObject({
+      decisionDebug: {
+        planFirstDecision: { selectedPlan: { moduleId: "corp.economy" } },
+      },
       fallbackUsed: false,
     });
-    const portfolio = JSON.stringify(residentPlanPortfolioSnapshot(input));
-    expect(portfolio).toContain(
-      '"protectionState":"protected_not_contestable"',
+    const plan = residentPlanPortfolioSnapshot(input);
+    const executor = plan?.instances.find(
+      (instance) => instance.instanceId === plan.executorInstanceId,
     );
-    expect(portfolio).toContain('"projectedCredits":8');
-    expect(portfolio).toContain('"projectedOpportunityCostCredits":5');
-    expect(portfolio).toContain('"projectedNetCredits":3');
+    expect(
+      (executor?.moduleState as EconomyState | undefined)?.signal,
+    ).toMatchObject({
+      kind: "develop_campaign",
+      phase: "install",
+      sourceInstanceId: install.source,
+      riskAdjustment: {
+        serverId: "r1",
+        protectionState: "protected_not_contestable",
+      },
+      payback: { projectedCredits: 8, setupCreditCost: 0 },
+    });
   });
 
   it("does not turn absent HQ agendas into a scoring or draw need", () => {

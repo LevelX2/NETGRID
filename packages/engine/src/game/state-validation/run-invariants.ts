@@ -312,7 +312,7 @@ export function validateRunState(errors: string[], state: GameState): void {
       for (const modifier of modifiers ?? []) {
         if (
           !Number.isInteger(modifier.amount) ||
-          modifier.amount <= 0 ||
+          modifier.amount === 0 ||
           !["current_encounter", "current_run"].includes(modifier.duration) ||
           modifier.source.length === 0
         )
@@ -357,7 +357,6 @@ export function validateRunState(errors: string[], state: GameState): void {
       );
     if (
       !Number.isInteger(modifier.amount) ||
-      modifier.amount <= 0 ||
       !Number.isInteger(modifier.turnSerial) ||
       modifier.turnSerial < 0 ||
       modifier.expires !== "turn_end"

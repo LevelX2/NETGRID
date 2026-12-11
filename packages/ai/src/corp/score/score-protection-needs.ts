@@ -1,8 +1,10 @@
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import {
   assessCorpAgendaInstallProtection,
+  assessCorpAgendaProtectionWindow,
   corpScoringProtectionAssessment,
 } from "../defense/agenda-install-risk-projection";
+import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
@@ -14,6 +16,8 @@ import { corpConditionalScoreCreditProfile } from "../../runtime/corp-canonical-
 import {
   assessBestFundedCorpScoreProtection,
   corpFundedScoreProtectionCertifiesBinding,
+  reserveOneAdvanceCreditNextCorpTurn,
+  type CorpBestFundedScoreProtectionInput,
   type CorpFundedRemoteAccessRiskNeed,
   type CorpScoreReserve,
 } from "../../runtime/corp-funded-score-protection";
@@ -120,7 +124,7 @@ export function corpFundedScoreProtectionNeed(
   purpose: "score" | "safekeeping" = "score",
 ): CorpFundedRemoteAccessRiskNeed {
   const policy = corpScoreProtectionPolicy();
-  const scoreReserve = corpScoreReserveForCandidate(
+  let scoreReserve = corpScoreReserveForCandidate(
     input,
     candidate,
     agenda,
@@ -154,7 +158,7 @@ export function corpFundedScoreProtectionNeed(
         action.payload?.serverId === serverId &&
         action.payload.rootReplacement === "asset_to_agenda",
     );
-  const baseline = assessBestFundedCorpScoreProtection({
+  const protectionInput: CorpBestFundedScoreProtectionInput = {
     serverIce: server?.ice ?? [],
     ...(server
       ? {
@@ -202,7 +206,29 @@ export function corpFundedScoreProtectionNeed(
     scoreReserve,
     maximumRunnerAccessSuccessProbability:
       policy.maximumRunnerAccessSuccessProbability,
-  });
+  };
+  let baseline = assessBestFundedCorpScoreProtection(protectionInput);
+  const allowNextTurnFunding =
+    purpose === "score" &&
+    terminalScore &&
+    !reserveClicksThisTurn &&
+    input.playerView.own.stackOrRdCount > 0;
+  if (
+    allowNextTurnFunding &&
+    server &&
+    candidate.actionType === "advance_card" &&
+    baseline.knowledge === "known" &&
+    baseline.minimumAdditionalCreditsToSatisfy === 1
+  ) {
+    const timed = nextTurnFundedAdvanceReserve(
+      input,
+      candidate,
+      agenda,
+      server.id,
+      protectionInput,
+    );
+    if (timed) ({ scoreReserve, baseline } = timed);
+  }
   const installAction =
     candidate.actionType === "install_card"
       ? input.legalActions.find(
@@ -215,6 +241,7 @@ export function corpFundedScoreProtectionNeed(
         installAction,
         scoreReserve,
         policy.maximumRunnerAccessSuccessProbability,
+        allowNextTurnFunding,
       )
     : undefined;
   return {
@@ -232,6 +259,103 @@ export function corpFundedScoreProtectionNeed(
     scoreReserve,
     baseline,
     ...(agendaInstallProtection ? { agendaInstallProtection } : {}),
+  };
+}
+
+/** Requote the actual advance through the native Runner window before
+ * allowing the current score parent to reserve one fewer credit. */
+function nextTurnFundedAdvanceReserve(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  agenda: VisibleCard,
+  serverId: string,
+  protectionInput: CorpBestFundedScoreProtectionInput,
+) {
+  const action = input.legalActions.find(
+    (item) => item.actionId === candidate.actionId,
+  );
+  if (
+    !action ||
+    !actionMatchesCurrentDecision(input, action) ||
+    candidate.semanticActionType !== "score.advance_card" ||
+    action.payload?.cardId !== agenda.instanceId ||
+    candidate.costProfile.clickCost !== 1 ||
+    candidate.costProfile.creditCost !== 1 ||
+    (input.playerView.own.installRezOnlyCredits ?? 0) > 0
+  )
+    return undefined;
+  const projection = readCorpActionRiskProjection(input, action);
+  if (!projection.complete || !projection.runnerWindow.complete)
+    return undefined;
+  const view = projection.runnerWindow.projectedView;
+  const advanced = view.servers
+    .find((fort) => fort.id === serverId)
+    ?.root.find((card) => card.instanceId === agenda.instanceId);
+  const quote = advanced?.scoreContinuationQuote;
+  const nextCorpTurnClicks = view.own.corpFutureFlexibleClicks?.[0];
+  const remaining = remainingAgendaAdvancementCreditsAfterAction(
+    input,
+    candidate,
+    agenda,
+  );
+  if (
+    quote?.complete !== true ||
+    quote.context !== "installed_agenda" ||
+    quote.agendaCardId !== agenda.instanceId ||
+    quote.serverId !== serverId ||
+    quote.expiresAtStateVersion !== view.stateVersion ||
+    !quote.terminalScore ||
+    (view.own.corpCreditGainDebt ?? 0) > 0 ||
+    remaining < 1 ||
+    quote.remainingAdvancementCounters !== remaining ||
+    quote.advancementCreditCostPerCounter !== 1 ||
+    quote.advancementClickCostPerCounter !== 1 ||
+    quote.scoreActionCreditCost !== 0 ||
+    quote.scoreActionClickCost !== 0 ||
+    !isFiniteNonNegativeInteger(nextCorpTurnClicks) ||
+    quote.nextCorpTurnGuaranteedFlexibleClicks !== nextCorpTurnClicks ||
+    !isFiniteNonNegativeInteger(quote.certifiedCreditGainFromFreeClicks) ||
+    quote.certifiedCreditGainFromFreeClicks < 1 ||
+    remaining + quote.certifiedCreditGainFromFreeClicks > nextCorpTurnClicks
+  )
+    return undefined;
+
+  const scoreReserve = reserveOneAdvanceCreditNextCorpTurn(
+    protectionInput.scoreReserve,
+    agenda.instanceId,
+  );
+  const after = assessCorpAgendaProtectionWindow(
+    input,
+    view,
+    serverId,
+    {
+      ...scoreReserve,
+      creditBreakdown: scoreReserve.creditBreakdown.filter(
+        (item) => item.reserveId !== `score_action:${action.actionId}`,
+      ),
+    },
+    protectionInput.maximumRunnerAccessSuccessProbability,
+    projection.projectedView.own.clicks,
+  );
+  if (
+    after.knowledge !== "known" ||
+    !after.fundedProtection ||
+    after.agendaPointsAfterDefense + requireVisibleAgendaPoints(input, agenda) <
+      input.playerView.agendaPointsToWin
+  )
+    return undefined;
+  const baseline = assessBestFundedCorpScoreProtection({
+    ...protectionInput,
+    scoreReserve,
+  });
+  if (baseline.knowledge !== "known" || !baseline.fundedProtection)
+    return undefined;
+  return {
+    scoreReserve,
+    baseline: {
+      ...baseline,
+      evidence: [...baseline.evidence, "one_basic_credit_in_next_corp_turn"],
+    },
   };
 }
 

@@ -616,10 +616,12 @@ export function genericDefensePhase(
     value === "resolve_rez_or_trash" ||
     value === "resolve_ice_rez_payment" ||
     value === "resolve_program_trash" ||
+    value === "resolve_breaker_counter" ||
     value === "resolve_hardware_trash" ||
     value === "resolve_subroutine_mode" ||
     value === "resolve_scored_ice_install" ||
     value === "resolve_post_pass_ice_lifecycle" ||
+    value === "resolve_strength_counter_transfer" ||
     value === "draw_for_ice" ||
     value === "fund_rez_reserve" ||
     value === "rez_response" ||
@@ -948,6 +950,7 @@ function validRezReserveAssessment(value: unknown): boolean {
       [
         "no_followup_click_run",
         "current_terminal_access",
+        "terminal_access_unchanged",
         "current_access_preferred",
         "no_certified_alternative",
         "all_alternatives_funded",
@@ -1316,7 +1319,8 @@ export function isValidDefenseSignal(
       (value.parentKind === undefined
         ? value.parentProjectId === undefined &&
           value.parentNeedId === undefined &&
-          (value.phase === "prepare_access_protection" ||
+          (value.phase === "resolve_strength_counter_transfer" ||
+          value.phase === "prepare_access_protection" ||
           value.phase === "repair_ice_counters" ||
           value.phase === "repair_ice_maintenance" ||
           value.iceRezReserveSourceSupport !== undefined
@@ -1663,6 +1667,34 @@ function validDefenseChoiceResolution(
       return validCorpRezOrTrashChoiceResolution(resolution, signal);
     case "resolve_hardware_trash":
       return validTraceHardwareTrashResolution(resolution);
+    case "resolve_breaker_counter": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "choiceSource",
+            "sourceStateVersion",
+            "selectedOptionId",
+            "targetCardInstanceId",
+          ]),
+        ) &&
+        r.kind === "breaker_counter" &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        [
+          r.choiceId,
+          r.choiceSource,
+          r.selectedOptionId,
+          r.targetCardInstanceId,
+        ].every(nonEmptyString) &&
+        r.selectedOptionId === `card_${r.targetCardInstanceId}` &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
     case "resolve_program_trash":
       return (
         Array.isArray(signal.actionIds) &&

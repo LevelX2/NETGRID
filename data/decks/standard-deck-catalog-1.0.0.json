@@ -3,7 +3,7 @@
   "catalogId": "netgrid-standard-decks-1.0.0",
   "version": "1.0.0",
   "status": "active",
-  "curatedAt": "2026-12-07",
+  "curatedAt": "2026-12-09",
   "decks": [
     {
       "standardDeckId": "standard_corp_express_shutdown",
@@ -11743,6 +11743,144 @@
           "pages": [3],
           "pdfSha256": "e2e67f2aa2a724fa71eed10361b1090e7249893d8040472486de4475d7f5ba7f"
         }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_modellcup_auftragstakt",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "Auftragstakt",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_maintenance-window",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 656,
+          "quantity": 4
+        },
+        {
+          "cardId": 688,
+          "quantity": 6
+        },
+        {
+          "cardId": 690,
+          "quantity": 8
+        },
+        {
+          "cardId": 691,
+          "quantity": 5
+        },
+        {
+          "cardId": 695,
+          "quantity": 4
+        },
+        {
+          "cardId": 697,
+          "quantity": 2
+        },
+        {
+          "cardId": 703,
+          "quantity": 4
+        },
+        {
+          "cardId": 704,
+          "quantity": 4
+        },
+        {
+          "cardId": 722,
+          "quantity": 5
+        },
+        {
+          "cardId": 729,
+          "quantity": 3
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "modellcup_a_revision2_corp_20261208",
+        "sourceDeckVersion": "2.0.0-locked"
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "Drei Karten tief auf Vorschuss",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_maintenance-window",
+      "formatProfileId": "unlimited",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 632,
+          "quantity": 2
+        },
+        {
+          "cardId": 651,
+          "quantity": 2
+        },
+        {
+          "cardId": 682,
+          "quantity": 2
+        },
+        {
+          "cardId": 685,
+          "quantity": 1
+        },
+        {
+          "cardId": 698,
+          "quantity": 1
+        },
+        {
+          "cardId": 701,
+          "quantity": 2
+        },
+        {
+          "cardId": 710,
+          "quantity": 4
+        },
+        {
+          "cardId": 711,
+          "quantity": 4
+        },
+        {
+          "cardId": 712,
+          "quantity": 5
+        },
+        {
+          "cardId": 717,
+          "quantity": 2
+        },
+        {
+          "cardId": 718,
+          "quantity": 8
+        },
+        {
+          "cardId": 719,
+          "quantity": 6
+        },
+        {
+          "cardId": 731,
+          "quantity": 3
+        },
+        {
+          "cardId": 733,
+          "quantity": 2
+        },
+        {
+          "cardId": 1217,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "modellcup_b_r2_drei_karten_tief_auf_vorschuss",
+        "sourceDeckVersion": "2.0.0"
       }
     }
   ]

@@ -102,6 +102,9 @@ importers:
       react-dom:
         specifier: ^19.2.5
         version: 19.2.5(react@19.2.5)
+      sharp:
+        specifier: 0.34.5
+        version: 0.34.5
       use-intl:
         specifier: ^4.13.7
         version: 4.13.7(react@19.2.5)

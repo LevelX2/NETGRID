@@ -461,6 +461,22 @@ export function corpDefinitionHasTraceSource(
   );
 }
 
+/** Public capability timing, not a forecast that the Corp will activate it. */
+export function corpDefinitionHasMainTraceSource(
+  definitionId: number | undefined,
+): boolean {
+  const planning = planningCard(definitionId);
+  return (
+    planning?.side === "corp" &&
+    (planning.engine.abilities ?? []).some(
+      (ability) =>
+        ability.kind === "activated" &&
+        ability.timing === "corp_main" &&
+        containsMechanicalKind(ability.effects, "trace"),
+    )
+  );
+}
+
 export function corpDefinitionHasTagSource(
   definitionId: number | undefined,
 ): boolean {

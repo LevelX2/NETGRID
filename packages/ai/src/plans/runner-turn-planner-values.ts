@@ -5,6 +5,7 @@ export function runnerEvaluationValues(
   moduleId: PlanModuleId,
   unboundedUtility: number,
   handQualityAdjustment: number,
+  terminalGoal = false,
 ): Record<string, number> {
   const ownerKind = runnerTurnPlanningModuleCoverage(moduleId)?.ownerKind;
   const dimension = {
@@ -14,7 +15,7 @@ export function runnerEvaluationValues(
     development: "hand_quality",
     run: "agenda_progress",
     multiaccess: "agenda_progress",
-    agenda: "terminal_outcome",
+    agenda: terminalGoal ? "terminal_outcome" : "agenda_progress",
     resource: "flexibility",
     information: "flexibility",
     turn_completion: "flexibility",

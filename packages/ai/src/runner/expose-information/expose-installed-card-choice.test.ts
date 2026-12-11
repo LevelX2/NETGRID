@@ -243,3 +243,67 @@ function installEvent(
     },
   } as AiDecisionInput["eventTail"][number];
 }
+
+it("uses every useful allowed exposure slot and permits zero when all positions were already exposed", () => {
+  const current = input(),
+    choice = current.playerView.pendingChoice!;
+  choice.minSelections = 0;
+  choice.maxSelections = 3;
+  const selected = selectedRunnerExposeInstalledCardChoiceOptionIds(
+    current,
+    choice,
+    choice.options,
+  )!;
+  expect(selected.length).toBeGreaterThan(1);
+  current.eventTail.push(
+    exposeEvent("r1", "root", 0, 2),
+    exposeEvent("r1", "ice", 0, 3),
+    exposeEvent("hq", "ice", 0, 4),
+  );
+  expect(
+    selectedRunnerExposeInstalledCardChoiceOptionIds(
+      current,
+      choice,
+      choice.options,
+    ),
+  ).toEqual([]);
+});
+
+it("rejects an incomplete optional exposure matrix instead of silently declining it", () => {
+  const current = input();
+  current.legalActions = [];
+  current.playerView.stateVersion = 1;
+  current.playerView.timingPoint = "runner_action.main";
+  const choice = current.playerView.pendingChoice!;
+  choice.minSelections = 0;
+  choice.maxSelections = 3;
+  choice.options.push({ id: "card_missing_position", label: "Unbound" });
+  expect(() =>
+    selectedRunnerExposeInstalledCardChoiceOptionIds(
+      current,
+      choice,
+      choice.options,
+    ),
+  ).toThrow(expect.objectContaining({ code: "step_target_mismatch" }));
+});
+
+it("binds a known target through the current native card projection while selecting unseen options", () => {
+  const current = input();
+  const known = current.playerView.servers[0]!.ice[0]!;
+  Object.assign(known, {
+    instanceId: "known-hq-ice",
+    known: true,
+    definitionId: 457,
+  });
+  const choice = current.playerView.pendingChoice!;
+  choice.minSelections = 0;
+  choice.maxSelections = 3;
+  choice.options[0]!.card = { ...known };
+  expect(
+    selectedRunnerExposeInstalledCardChoiceOptionIds(
+      current,
+      choice,
+      choice.options,
+    ),
+  ).toEqual(["card_hidden_remote_root", "card_hidden_remote_ice"]);
+});

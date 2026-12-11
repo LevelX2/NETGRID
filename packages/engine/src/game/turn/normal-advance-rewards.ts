@@ -39,29 +39,36 @@ export function normalRootAdvanceRewardSources(
     .slice()
     .sort()
     .flatMap((sourceCardId): Reward[] => {
-      const source = state.cardInstances[sourceCardId]!;
-      if (source.controller !== "corp" || !source.rezzed || source.maintenance)
-        return [];
-      const reward = cardImplementationForDefinitionId(
-        source.definitionId,
-      )?.normalAdvanceReward;
-      if (!reward) return [];
-      if (
-        !Number.isSafeInteger(reward.creditCost) ||
-        reward.creditCost < 0 ||
-        !Number.isSafeInteger(reward.amount) ||
-        reward.amount < 1
-      )
-        throw Error("normal_root_advance_reward_contract_invalid");
-      return [
-        {
-          sourceCardId,
-          sourceDefinitionId: source.definitionId,
-          creditCost: reward.creditCost,
-          amount: reward.amount,
-        },
-      ];
+      if (!state.cardInstances[sourceCardId]?.rezzed) return [];
+      const reward = normalRootAdvanceRewardForSource(state, sourceCardId);
+      return reward ? [reward] : [];
     });
+}
+
+/** Shared mechanical profile. Timing, fort membership and rez belong to the caller. */
+export function normalRootAdvanceRewardForSource(
+  state: GameState,
+  sourceCardId: CardInstanceId,
+): Reward | undefined {
+  const source = state.cardInstances[sourceCardId];
+  if (!source || source.controller !== "corp" || source.maintenance) return;
+  const reward = cardImplementationForDefinitionId(
+    source.definitionId,
+  )?.normalAdvanceReward;
+  if (!reward) return;
+  if (
+    !Number.isSafeInteger(reward.creditCost) ||
+    reward.creditCost < 0 ||
+    !Number.isSafeInteger(reward.amount) ||
+    reward.amount < 1
+  )
+    throw Error("normal_root_advance_reward_contract_invalid");
+  return {
+    sourceCardId,
+    sourceDefinitionId: source.definitionId,
+    creditCost: reward.creditCost,
+    amount: reward.amount,
+  };
 }
 
 /** Only the successfully paid basic Advance calls this owner. Marker effects do not. */
@@ -285,6 +292,7 @@ export function resumeNormalAdvanceRewards(
     source: NORMAL_ADVANCE_REWARD_SOURCE,
     continuation: {
       family: "corp_advancement_counter",
+      mode: "reward",
       originActionId: pending.originActionId,
       createdAtStateVersion: state.stateVersion + 1,
     },

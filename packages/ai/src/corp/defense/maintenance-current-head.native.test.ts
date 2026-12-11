@@ -21,6 +21,7 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/act
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { assessMaintenancePreparation } from "./maintenance-preparation";
+import { corpServerProtectionClaims } from "./corp-server-protection-reserve";
 import {
   maintenanceReceiverSupports,
   type MaintenanceReceiverSupport,
@@ -449,7 +450,7 @@ it("preserves an exact current score reserve even for a known active receiver", 
   });
 });
 
-it("preserves independently known central rez funding for the current head", () => {
+it("keeps the maintenance head when the priced R&D layers lack a certified reserve", () => {
   const { s } = activeIncome();
   s.corp.credits = 2;
   const p = inspect(s);
@@ -463,9 +464,13 @@ it("preserves independently known central rez funding for the current head", () 
           ice.effectiveRezCostQuote.finalCredits === 2,
       ),
   ).toBe(true);
+  expect(
+    corpServerProtectionClaims(p.input, undefined, { includeMaterialTax: true })
+      .claims.some((claim) => claim.serverId === "rd"),
+  ).toBe(false);
   expect(p.assessment.currentHead).toMatchObject({
-    status: "deferred",
-    reason: "current_preparation_consumes_central_rez_reserve",
+    status: "admitted",
+    reason: "bound_current_receiver_function",
   });
 });
 

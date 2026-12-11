@@ -1,3 +1,4 @@
+export { assertStrengthCounterTransferRule } from "../engine/strength-counter-transfer";
 export { corpStartCreditProfile } from "../engine/corp-start-credit-profile";
 export type {
   CorpStartCreditProfile,

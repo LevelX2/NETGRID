@@ -39,6 +39,18 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionPostPassReturnIceGain: "{card}: return to HQ (+{count} {credits})",
   actionPostPassPayCredits: "{card}: pay {count} {credits}",
   actionPostPassPayTax: "Pay fort-pass costs ({count} {credits})",
+  strengthCounterPuzzleOne: "Puzzle counter",
+  strengthCounterAcidOne: "Acid counter",
+  strengthCounterLeechOne: "Leech counter",
+  strengthCounterPuzzle: "Puzzle counters",
+  strengthCounterAcid: "Acid counters",
+  strengthCounterLeech: "Leech counters",
+  actionStrengthCounterTarget: "Choose {target} for {amount} {counter}",
+  actionStrengthCounterAccept: "Put {amount} {counter} on {target}",
+  actionStrengthCounterPay: "Pay {price} credits to protect {target}",
+  actionStrengthCounterForgo: "Forgo the next action to protect {target}",
+  tooltipStrengthCounter:
+    "{amount} {counter}. Persistent strength counters on this ice or icebreaker.",
   actionPostPassEndRun: "End the run",
   actionPostPassPreventStrength:
     "{card}: prevent +{amount} strength bonus ({count} {credits})",
@@ -143,7 +155,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionInstallHosted: "Install hosted",
   actionTargetServer: "Target {server}",
   actionScoreSelectServer: "Score: select {server}",
-  actionStrengthIncrease: "Strength +{amount}",
+  actionStrengthIncrease: "Strength {amount}",
   actionBreakSubroutine: "Break subroutine {number}",
   targetSubroutine: "Subroutine {number}",
   actionBreakSubroutines: "Break {count} subroutines",
@@ -314,6 +326,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Choose any number of agendas from HQ and show them to the Runner. Gain credits equal to {rate} times their combined agenda points. Then shuffle the chosen cards into R&D.",
   choicePromptTrashInstalledProgram:
     "Choose an installed Runner program to trash.",
+  choicePromptInstalledBreakerCounter:
+    "Choose an installed icebreaker for {amount} −1 strength counters.",
+  counterStrengthPenalty: "−1 strength counters",
+  tooltipStrengthPenalty:
+    "Each counter reduces this icebreaker’s strength by 1. This is not a virus counter; it persists until the icebreaker leaves play.",
   choicePromptGenericBidAmount: "Choose an amount",
   choicePromptClassicRunnerBidWithoutBaseLink:
     "No suitable Base Link card selected for this trace. In Classic, you need its Link ability to spend credits, so you can only bid 0 credits here.",
@@ -621,6 +638,19 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card}: nach HQ zurücknehmen (+{count} {credits})",
   actionPostPassPayCredits: "{card}: {count} {credits} zahlen",
   actionPostPassPayTax: "Fort-Pass-Kosten zahlen ({count} {credits})",
+  strengthCounterPuzzleOne: "Rätselmarker",
+  strengthCounterAcidOne: "Säuremarker",
+  strengthCounterLeechOne: "Egelmarker",
+  strengthCounterPuzzle: "Rätselmarker",
+  strengthCounterAcid: "Säuremarker",
+  strengthCounterLeech: "Egelmarker",
+  actionStrengthCounterTarget: "{target} für {amount} {counter} wählen",
+  actionStrengthCounterAccept: "{amount} {counter} auf {target} legen",
+  actionStrengthCounterPay: "{price} Credits zahlen, um {target} zu schützen",
+  actionStrengthCounterForgo:
+    "Auf die nächste Aktion verzichten, um {target} zu schützen",
+  tooltipStrengthCounter:
+    "{amount} {counter}. Dauerhafte Stärkemarker auf diesem ICE oder Icebreaker.",
   actionPostPassEndRun: "Run beenden",
   actionPostPassPreventStrength:
     "{card}: Stärke-Bonus +{amount} verhindern ({count} {credits})",
@@ -726,7 +756,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallHosted: "Gehostet installieren",
   actionTargetServer: "Auf {server} ausrichten",
   actionScoreSelectServer: "Scoren: {server} wählen",
-  actionStrengthIncrease: "Stärke +{amount}",
+  actionStrengthIncrease: "Stärke {amount}",
   actionBreakSubroutine: "Subroutine {number} brechen",
   targetSubroutine: "Subroutine {number}",
   actionBreakSubroutines: "{count} Subroutinen brechen",
@@ -814,11 +844,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   statusCostReduction:
     "{source}: Die Kosten der Korp, ICE vor diesem Server zu installieren, sind um {amount} {credits} reduziert.",
   statusPaymentRestriction:
-    "{source}: Der Runner kann während Runs auf diesen Server keine Stealth-Bits als Zahlungsquelle verwenden.",
+    "{source}: Der Runner kann während Runs auf diesen Server keine Credits aus Quellen mit Tarnung verwenden.",
   statusRezSupport:
     "{source}: Die Korp darf während eines Runs auf diesen Server einmal pro Run und Quelle ein unrezztes ICE dieses Forts für die Hälfte der Rezkosten (abgerundet) rezzen.",
   statusLabelRunProhibited: "Run gesperrt",
-  statusLabelStealthBlocked: "Stealth-Bits gesperrt",
+  statusLabelStealthBlocked: "Credits aus Quellen mit Tarnung gesperrt",
   choiceApplyWithoutSelection: "Ohne Auswahl übernehmen",
   choiceApplySelection: "Auswahl übernehmen",
   choiceFreeMemory: "MU freimachen",
@@ -900,6 +930,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle beliebig viele Agenden aus HQ und zeige sie dem Runner. Du erhältst die {rate}-fache Summe ihrer Agendapunkte als Credits. Anschließend werden die gewählten Karten in R&D gemischt.",
   choicePromptTrashInstalledProgram:
     "Wähle ein installiertes Runner-Programm zum Trashen.",
+  choicePromptInstalledBreakerCounter:
+    "Wähle einen installierten Icebreaker für {amount} −1-Stärkemarker.",
+  counterStrengthPenalty: "−1-Stärkemarker",
+  tooltipStrengthPenalty:
+    "Jeder Marker senkt die Stärke dieses Icebreakers um 1. Er ist kein Virusmarker und bleibt erhalten, bis der Icebreaker das Spiel verlässt.",
   choicePromptGenericBidAmount: "Betrag auswählen",
   choicePromptClassicRunnerBidWithoutBaseLink:
     "Keine passende Basis-Link-Karte für diesen Trace gewählt. Im Classic-Profil brauchst du ihre Link-Fähigkeit, um Credits einzusetzen. Deshalb kannst du hier nur 0 Credits bieten.",
@@ -1209,6 +1244,19 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPostPassReturnIceGain: "{card} : reprendre en HQ (+{count} {credits})",
   actionPostPassPayCredits: "{card} : payer {count} {credits}",
   actionPostPassPayTax: "Payer les frais de passage ({count} {credits})",
+  strengthCounterPuzzleOne: "marqueur Puzzle",
+  strengthCounterAcidOne: "marqueur Acid",
+  strengthCounterLeechOne: "marqueur Leech",
+  strengthCounterPuzzle: "marqueurs Puzzle",
+  strengthCounterAcid: "marqueurs Acid",
+  strengthCounterLeech: "marqueurs Leech",
+  actionStrengthCounterTarget: "Choisir {target} pour {amount} {counter}",
+  actionStrengthCounterAccept: "Placer {amount} {counter} sur {target}",
+  actionStrengthCounterPay: "Payer {price} crédits pour protéger {target}",
+  actionStrengthCounterForgo:
+    "Renoncer à la prochaine action pour protéger {target}",
+  tooltipStrengthCounter:
+    "{amount} {counter}. Marqueurs de force persistants sur cette glace ou ce brise-glace.",
   actionPostPassEndRun: "Terminer le piratage",
   actionPostPassPreventStrength:
     "{card} : empêcher le bonus de force +{amount} ({count} {credits})",
@@ -1314,7 +1362,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallHosted: "Installer hébergé",
   actionTargetServer: "Cibler {server}",
   actionScoreSelectServer: "Valider : choisir {server}",
-  actionStrengthIncrease: "Force +{amount}",
+  actionStrengthIncrease: "Force {amount}",
   actionBreakSubroutine: "Neutraliser la routine {number}",
   targetSubroutine: "Routine {number}",
   actionBreakSubroutines: "Neutraliser {count} routines",
@@ -1489,6 +1537,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Choisissez autant de projets du QG que vous le souhaitez et montrez-les au Runner. Gagnez un nombre de crédits égal à {rate} fois la somme de leurs points de projet. Mélangez ensuite les cartes choisies dans R&D.",
   choicePromptTrashInstalledProgram:
     "Choisissez un programme installé du Runner à effacer.",
+  choicePromptInstalledBreakerCounter:
+    "Choisissez un brise-glace installé pour {amount} pions de force −1.",
+  counterStrengthPenalty: "pions de force −1",
+  tooltipStrengthPenalty:
+    "Chaque pion réduit la force de ce brise-glace de 1. Ce n’est pas un pion Virus ; il persiste jusqu’à ce que le brise-glace quitte le jeu.",
   choicePromptGenericBidAmount: "Choisir un montant",
   choicePromptClassicRunnerBidWithoutBaseLink:
     "Aucune carte de liaison de base adaptée n’a été choisie pour cette traque. En Classic, il faut sa capacité de liaison pour dépenser des crédits : vous ne pouvez donc miser que 0 crédit ici.",

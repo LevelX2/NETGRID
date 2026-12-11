@@ -14,7 +14,7 @@ import { visibleEffectiveEncounteredIceRunQuote } from "./visible-run-quote";
 import {
   visibleCurrentIceBreakExchange,
   visibleRunnerBreakExchangeFacts,
-} from "./visible-rez-resource-exchange-quote";
+} from "./visible-runner-break-exchange";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
 
 /** Executes both options in private clones. Each baseline includes mandatory

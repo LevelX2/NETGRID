@@ -1,5 +1,7 @@
-import { canonicalCapabilityId } from "@netgrid/cards/planning";
-import { capabilityKey } from "@netgrid/cards";
+import {
+  canonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { describe, expect, it } from "vitest";
 import {
@@ -1215,6 +1217,24 @@ describe("plan-first Remote contest continuation", () => {
       (instance) => instance.moduleId === "runner.contest_remote",
     );
 
+    const breaker = startInput.playerView.own.rig![0]!;
+    if (!breaker.definitionId)
+      throw new Error("Missing declared breaker definition");
+    const breakAbility = planningCardByDefinitionId(
+      breaker.definitionId,
+    )?.engine.icebreakerAbilities?.find((a) => a.kind === "break_subroutine");
+    if (breakAbility?.kind !== "break_subroutine")
+      throw new Error("Missing current break capability");
+    expect(breakAbility.cost).toEqual({ kind: "credit", amount: 2 });
+    expect(breakAbility.matches).toEqual({
+      kind: "ice_subtype",
+      subtype: "wall",
+    });
+    const breakCapability = canonicalCapabilityId(
+      breaker.definitionId,
+      breakAbility.capabilityKey,
+    );
+    // The scheduler component binds the paid head to the current CardSpec too.
     const breakSnowbank = legalAction(
       "match-f5f54fac-break-snowbank-with-boring-bit",
       "runner",
@@ -1222,26 +1242,21 @@ describe("plan-first Remote contest continuation", () => {
       "Boring Bit: Snowbank brechen",
       { credits: 2, clicks: 0 },
       {
-        source: "match-f5f54fac-boring-bit",
+        source: breaker.instanceId,
         payload: {
+          breakerId: breaker.instanceId,
+          cardId: breaker.instanceId,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityKey: "break_wall_subroutine",
-          cardImplementationAbilityId: canonicalCapabilityId(
-            139,
-            capabilityKey("break_wall_subroutine"),
-          ),
-          breakerId: "match-f5f54fac-boring-bit",
+          cardImplementationAbilityId: breakCapability,
+          cardImplementationAbilityKey: breakAbility.capabilityKey,
           iceId: snowbank.instanceId,
           subroutineIndex: 0,
         },
       },
     );
     breakSnowbank.abilityRef = {
-      sourceCardInstanceId: "match-f5f54fac-boring-bit",
-      sourceAbilityId: canonicalCapabilityId(
-        139,
-        capabilityKey("break_wall_subroutine"),
-      ),
+      sourceCardInstanceId: breaker.instanceId,
+      sourceAbilityId: breakCapability,
     };
     const paySnowbank = legalAction(
       "match-f5f54fac-pay-snowbank",

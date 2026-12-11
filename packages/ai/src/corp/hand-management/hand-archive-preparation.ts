@@ -128,6 +128,8 @@ function corpHandInstallPreparationSignals(
           obligation.creditsDue < 0 ||
           q.generalCreditsAfterPreparation < obligation.creditsDue)) ||
       input.playerView.servers
+        // The Archives root projects discarded cards, not installed sources.
+        .filter((server) => server.id !== "archives")
         .flatMap((s) => s.root)
         .some((c) => {
           if (!c.rezzed || c.maintenance || !c.definitionId) return false;

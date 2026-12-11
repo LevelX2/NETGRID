@@ -77,6 +77,9 @@ it("rejects the raw unrelated Sterdroid rez without its current Engine pulse quo
     (a) => a.type === "rez_card" && definitions[a.source] === 28,
   );
   expect(rez).toBeDefined();
+  expect(rez!.payload?.corpTemporaryIceStrengthPulseQuoteJson).toBeTypeOf(
+    "string",
+  );
   delete rez!.payload!.corpTemporaryIceStrengthPulseQuoteJson;
   expect(() => chooseAiAction(input)).toThrow(
     expect.objectContaining({
@@ -95,10 +98,14 @@ it.each(["absent", "stale", "contradictory"])(
     const p = input.legalActions.find(
       (a) => a.type === "score_agenda",
     )!.payload!;
-    if (boundary === "absent")
+    if (boundary === "absent") {
+      expect(p.corpScoreMandatoryDrawQuoteSchemaVersion).toBe(
+        "corp-score-mandatory-draw-horizon-v1",
+      );
       for (const key of Object.keys(p))
         if (key.startsWith("corpScoreMandatoryDraw"))
           delete p[key as keyof typeof p];
+    }
     if (boundary === "stale")
       p.corpScoreMandatoryDrawQuoteStateVersion =
         Number(p.corpScoreMandatoryDrawQuoteStateVersion) + 1;

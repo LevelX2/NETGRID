@@ -1,3 +1,5 @@
+import { decisionDerivedValue } from "../decision-derived-cache";
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import {
   isRemoteServerId,
   corpAdvancementSacrificeQuote,
@@ -149,11 +151,33 @@ export function currentOverloadAdvancementPlacementCost(
   return actionCost(action, "credits");
 }
 
+const scoreConversionPathsKey = Symbol("corp-score-conversion-paths");
+const noFundingCandidates: readonly ActionSemanticCandidate[] = [];
+
 export function corpSameTurnScoreConversionPaths(
   input: AiDecisionInput,
-  fundingCandidates: readonly ActionSemanticCandidate[] = [],
-): CorpScoreConversionPath[] {
+  fundingCandidates: readonly ActionSemanticCandidate[] = noFundingCandidates,
+): readonly CorpScoreConversionPath[] {
   if (input.side !== "corp") return [];
+  const pathsByFunding = decisionDerivedValue(
+    input,
+    scoreConversionPathsKey,
+    () => new WeakMap<
+      readonly ActionSemanticCandidate[],
+      readonly CorpScoreConversionPath[]
+    >(),
+  );
+  const cached = pathsByFunding.get(fundingCandidates);
+  if (cached) return cached;
+  const paths = buildCorpSameTurnScoreConversionPaths(input, fundingCandidates);
+  pathsByFunding.set(fundingCandidates, paths);
+  return paths;
+}
+
+function buildCorpSameTurnScoreConversionPaths(
+  input: AiDecisionInput,
+  fundingCandidates: readonly ActionSemanticCandidate[],
+): CorpScoreConversionPath[] {
   const recoveryPreparations = corpScoreRecoveryPreparations(input);
   const ordinaryPaths = scoreTargets(input)
     .flatMap((target) => {
@@ -381,11 +405,16 @@ function conversionPathForDesiredTarget(
       projection.creditCost > input.playerView.own.credits
     )
       continue;
+    const liquidGain = settleCorpCreditGainDebt(
+      projection.grossLiquidCreditGain!,
+      input.playerView.own.corpCreditGainDebt ?? 0,
+    ).poolGain;
+    if (liquidGain <= projection.creditCost) continue;
     fundingPrefixes.push({
       actionId: action.actionId,
       clickCost: projection.clickCost,
       creditCost: projection.creditCost,
-      grossCreditGain: projection.grossLiquidCreditGain!,
+      grossCreditGain: liquidGain,
     });
   }
   for (const fundingPrefix of fundingPrefixes)

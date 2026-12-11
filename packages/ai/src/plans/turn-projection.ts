@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
 import { currentRootRezPreparationFacts } from "../actions/root-rez-preparation-facts";
 import { currentRunnerActivatedDrawFacts } from "../actions/runner-activated-draw-facts";
@@ -155,6 +156,7 @@ export type BoundaryActionAssessment = {
 export type BoundCurrentStepProjection = {
   liquidCreditCost: number;
   boundaryKind: TurnBoundaryKind;
+  immediateOutcomeCodes?: string[];
   selfDamageOutcome?: CurrentSelfDamageOutcome;
   /** One currently bound hand installation; the Engine continuation forces a fresh frame. */
   handInstall?: { cardInstanceId: string; handCapacityDelta: number };
@@ -219,6 +221,15 @@ export function boundCurrentStepProjection(
     action.expiresAtStateVersion !== input.playerView.stateVersion
   )
     return undefined;
+
+  const completion = action.corpTurnCompletionQuote;
+  if (completion && completion.transition !== "engine_continuation") {
+    return {
+      liquidCreditCost: completion.creditsPaid,
+      boundaryKind: "engine_continuation",
+      immediateOutcomeCodes: [`corp_turn_completion:${completion.transition}`],
+    };
+  }
 
   const encounterStrength = currentRunnerEncounterIceStrengthFacts(
     input,
@@ -802,13 +813,32 @@ export function boundCurrentStepProjection(
     };
   }
 
+  const capacity = candidate.actionCapacityProjection;
+  const sourceCounterType = payload.cardImplementationSourceCounterType;
+  const sourceCounterCost = payload.cardImplementationSourceCounterCost;
+  const currentScoredCounterConversion =
+    input.side === "corp" &&
+    action.type === "trigger_ability" &&
+    capacity?.kind === "immediate_unrestricted_gain" &&
+    capacity.reliability === "guaranteed" &&
+    typeof sourceCounterType === "string" &&
+    isNonNegativeInteger(sourceCounterCost) &&
+    input.playerView.own.scoreArea.some(
+      (card) =>
+        card.instanceId === action.source &&
+        Object.entries(card.counters ?? {}).some(
+          ([key, amount]) =>
+            key === sourceCounterType && amount >= sourceCounterCost,
+        ),
+    );
   if (
-    action.type === "activated_card_ability" &&
+    (currentScoredCounterConversion ||
+      (action.type === "activated_card_ability" &&
+        typeof payload.cardImplementationAbilityId === "number")) &&
     typeof payload.cardImplementationSourceCounterType === "string" &&
     payload.cardImplementationSourceCounterType.length > 0 &&
     isNonNegativeInteger(payload.cardImplementationSourceCounterCost) &&
     payload.cardImplementationSourceCounterCost > 0 &&
-    typeof payload.cardImplementationAbilityId === "number" &&
     candidate.sourceCardInstanceId === action.source &&
     extras.every((field) =>
       [
@@ -904,6 +934,7 @@ export type ProjectedDecisionFrame = {
     restrictedTokens: ProjectedRestrictedActionToken[];
   };
   ownCredits: ProjectionValueRange;
+  corpCreditGainDebt?: number;
   ownAgendaPoints: ProjectionValueRange;
   ownHand: {
     count: ProjectionValueRange;
@@ -955,6 +986,7 @@ export type TurnProjectionDelta = {
     amount: number;
   }>;
   creditDelta: ProjectionValueRange;
+  corpCreditGainDebtPaid?: number;
   /** Omitted when the certified step leaves agenda points unchanged. */
   agendaPointDelta?: ProjectionValueRange;
   handCountDelta: ProjectionValueRange;
@@ -971,6 +1003,7 @@ export type TurnProjectionDelta = {
     serverId?: string;
     advancementDelta?: number;
   }>;
+  removedServerIds?: string[];
   usageAdds: string[];
   publicEventFactAdds: string[];
   reservations: ProjectedResourceReservation[];
@@ -1032,6 +1065,9 @@ export function buildProjectedDecisionFrame(params: {
       restrictedTokens: [],
     },
     ownCredits: exactRange(params.input.playerView.own.credits),
+    ...(params.input.playerView.own.corpCreditGainDebt !== undefined
+      ? { corpCreditGainDebt: params.input.playerView.own.corpCreditGainDebt }
+      : {}),
     ownAgendaPoints: exactRange(params.input.playerView.own.agendaPoints),
     ownHand: {
       count: exactRange(ownHandCards.length),
@@ -1110,6 +1146,17 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
         ? exactRange(-(candidate.costProfile.clickCost ?? 0))
         : range(0, 0);
   const exactEconomy = economyProjectionIsExact(candidate);
+  const debt = params.frame.corpCreditGainDebt ?? 0;
+  const debtPaid =
+    exactEconomy &&
+    (!params.currentStepProjection ||
+      params.currentStepProjection.liquidCreditCost ===
+        candidate.costProfile.creditCost)
+      ? settleCorpCreditGainDebt(
+          candidate.economyProjection.corpStandardCreditGain ?? 0,
+          debt,
+        ).intercepted
+      : 0;
   return {
     schemaVersion: TURN_PROJECTION_DELTA_SCHEMA_VERSION,
     deltaId: `candidate:${candidate.actionId}`,
@@ -1117,8 +1164,9 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
     certification: "legal_action_semantics",
     actionCapacityDelta,
     creditDelta: exactRange(
-      exactCreditDelta(candidate, params.currentStepProjection),
+      exactCreditDelta(candidate, params.currentStepProjection, debt),
     ),
+    ...(debtPaid > 0 ? { corpCreditGainDebtPaid: debtPaid } : {}),
     ...(candidate.costProfile.additionalCosts.includes("agendaPointCost")
       ? { agendaPointDelta: exactRange(-exactAgendaPointCost(candidate)) }
       : {}),
@@ -1173,6 +1221,7 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
 export function exactCreditDelta(
   candidate: ActionSemanticCandidate,
   currentStepProjection?: BoundCurrentStepProjection,
+  corpCreditGainDebt = 0,
 ): number {
   if (
     currentStepProjection &&
@@ -1184,7 +1233,11 @@ export function exactCreditDelta(
     economyProjectionIsExact(candidate) &&
     Number.isSafeInteger(candidate.economyProjection.netLiquidCreditGain)
   ) {
-    return candidate.economyProjection.netLiquidCreditGain ?? 0;
+    const debtPaid = settleCorpCreditGainDebt(
+      candidate.economyProjection.corpStandardCreditGain ?? 0,
+      corpCreditGainDebt,
+    ).intercepted;
+    return (candidate.economyProjection.netLiquidCreditGain ?? 0) - debtPaid;
   }
   const cost = candidate.costProfile.creditCost;
   return isNonNegativeInteger(cost) &&
@@ -1250,6 +1303,10 @@ export function applyCertifiedTurnProjectionDelta(
       ),
     });
   }
+  const serverPostures =
+    delta.boardUpdates.length || delta.removedServerIds?.length
+      ? projectServerPostures(frame, zones, delta)
+      : undefined;
   if (delta.forgetHandIdentities) zones.set("own_hand", []);
   const ownHandCount = addRanges(frame.ownHand.count, delta.handCountDelta);
   const ownHandCapacity =
@@ -1292,6 +1349,7 @@ export function applyCertifiedTurnProjectionDelta(
     ownKnownBoard: [...board.values()].sort((left, right) =>
       left.instanceId.localeCompare(right.instanceId),
     ),
+    ...(serverPostures ? { serverPostures } : {}),
     usageLedger: sortedUnique([...frame.usageLedger, ...delta.usageAdds]),
     publicEventFacts: sortedUnique([
       ...frame.publicEventFacts,
@@ -1317,6 +1375,20 @@ export function applyCertifiedTurnProjectionDelta(
       : {}),
     uncertainty: [...frame.uncertainty, ...delta.uncertainty],
   };
+  if (delta.corpCreditGainDebtPaid !== undefined) {
+    const debt = frame.corpCreditGainDebt ?? 0;
+    if (
+      !isNonNegativeInteger(delta.corpCreditGainDebtPaid) ||
+      delta.corpCreditGainDebtPaid > debt
+    ) {
+      throw new TurnProjectionError("invalid_turn_projection_delta", [
+        "credit_gain_debt_payment",
+      ]);
+    }
+    const remaining = debt - delta.corpCreditGainDebtPaid;
+    if (remaining > 0) nextWithoutKey.corpCreditGainDebt = remaining;
+    else delete nextWithoutKey.corpCreditGainDebt;
+  }
   delete (nextWithoutKey as Partial<ProjectedDecisionFrame>).projectedFrameKey;
   return withProjectedFrameKey(nextWithoutKey);
 }
@@ -1566,6 +1638,40 @@ function applyRestrictedCapacityDelta(
   }
   return [...tokens.values()].sort((left, right) =>
     left.tokenId.localeCompare(right.tokenId),
+  );
+}
+
+function projectServerPostures(
+  frame: ProjectedDecisionFrame,
+  zones: Map<string, string[]>,
+  delta: TurnProjectionDelta,
+): ProjectedDecisionFrame["serverPostures"] {
+  const serverPostures = new Map(
+    frame.serverPostures.map((entry) => [entry.serverId, { ...entry }]),
+  );
+  for (const update of delta.boardUpdates) {
+    if (update.serverId && !serverPostures.has(update.serverId)) {
+      serverPostures.set(update.serverId, {
+        serverId: update.serverId,
+        ownIceCount: 0,
+        ownRootCount: 0,
+        visibleOpponentCardCount: 0,
+      });
+    }
+  }
+  for (const id of delta.removedServerIds ?? []) {
+    serverPostures.delete(id);
+    zones.delete("server:" + id + ":root");
+    zones.delete("server:" + id + ":ice");
+  }
+  for (const server of serverPostures.values()) {
+    server.ownIceCount =
+      zones.get("server:" + server.serverId + ":ice")?.length ?? 0;
+    server.ownRootCount =
+      zones.get("server:" + server.serverId + ":root")?.length ?? 0;
+  }
+  return [...serverPostures.values()].sort((left, right) =>
+    left.serverId.localeCompare(right.serverId),
   );
 }
 

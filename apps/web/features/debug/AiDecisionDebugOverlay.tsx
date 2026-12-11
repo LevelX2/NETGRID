@@ -1426,6 +1426,8 @@ function aiTurnPlanningStopReasonLabel(
   >["selectedLine"]["stopReason"],
 ): string {
   switch (value) {
+    case "projected_game_end":
+      return "Spielende durch die gewählte Aktion";
     case "projected_turn_end":
       return "Zugende vollständig projiziert";
     case "observation_boundary":

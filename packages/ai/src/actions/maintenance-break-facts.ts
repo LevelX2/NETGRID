@@ -2,7 +2,10 @@ import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
 } from "@netgrid/cards/planning";
-import { visibleBreakerEncounterQuote } from "@netgrid/engine";
+import {
+  visibleBreakerEncounterQuote,
+  icebreakerStrengthMeetsRequirement,
+} from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "./current-legal-action";
 import {
@@ -78,7 +81,9 @@ export function currentMaintenancePumpFacts(
   });
   if (
     !quote ||
-    quote.effectiveStrength >= ice.effectiveRunQuote.effectiveStrength ||
+    (ice.effectiveRunQuote.effectiveStrength - quote.effectiveStrength) *
+      Number(action.payload?.pumpStrengthAmount) <=
+      0 ||
     !quote.pumpOptions.some(
       (option) =>
         option.creditCost === action.costs[0]!.credits &&
@@ -89,6 +94,11 @@ export function currentMaintenancePumpFacts(
   const options = quote.breakOptions.filter(
     (option) =>
       option.strengthRequirement !== "ignore" &&
+      !icebreakerStrengthMeetsRequirement(
+        quote.effectiveStrength,
+        ice.effectiveRunQuote!.effectiveStrength,
+        option.strengthRequirement,
+      ) &&
       option.maximumSubroutinesPerUse >= remaining.size &&
       [...remaining].every((index) =>
         option.breakableSubroutineIndexes.includes(index),
@@ -222,8 +232,11 @@ export function currentMaintenanceBreakFacts(
   );
   if (
     options?.length !== 1 ||
-    (ability.strengthRequirement !== "ignore" &&
-      quote!.effectiveStrength < ice.effectiveRunQuote.effectiveStrength) ||
+    !icebreakerStrengthMeetsRequirement(
+      quote!.effectiveStrength,
+      ice.effectiveRunQuote.effectiveStrength,
+      ability.strengthRequirement,
+    ) ||
     indexes.some(
       (index) => ice.effectiveRunQuote!.subroutines[index] === undefined,
     ) ||

@@ -1,34 +1,21 @@
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpVirusPressureSignal } from "./virus-pressure-types";
-import { assessCorpPurgeImpact } from "./corp-purge-impact";
+import { createCorpPurgeImpactEvaluator } from "./corp-purge-impact";
 
 export function buildCorpVirusPressureSignals(
   input: AiDecisionInput,
 ): CorpVirusPressureSignal[] {
   if (input.side !== "corp") return [];
   const { stateVersion } = input.playerView;
+  const assessPurge = createCorpPurgeImpactEvaluator(input);
   return input.legalActions.flatMap((action): CorpVirusPressureSignal[] => {
-    if (
-      !actionMatchesCurrentDecision(input, action) ||
-      (action.type !== "purge_virus_counters" &&
-        action.type !== "purge_runner_virus_counters" &&
-        !(
-          action.type === "play_operation" &&
-          action.payload?.virusHandMode === "purge_location"
-        ))
-    )
-      return [];
-    const impact = assessCorpPurgeImpact(input, action, {
-      primary: "low_value",
-      severity: "low",
-    });
+    const impact = assessPurge(action);
     if (!impact) return [];
     const {
       activeCounterTotal,
       recurringActionLoss,
       clickCost,
-      component,
+      value,
       removesMandatoryDrawShortfall,
     } = impact;
     return [
@@ -38,12 +25,12 @@ export function buildCorpVirusPressureSignals(
         stateVersion,
         actionCost: clickCost,
         virusCounters: activeCounterTotal,
-        strategicDamage: activeCounterTotal + recurringActionLoss * 3,
+        impactValue: value,
         critical:
           removesMandatoryDrawShortfall ||
           activeCounterTotal >= 3 ||
           recurringActionLoss > 0,
-        purgeUseful: component.value > 0,
+        purgeUseful: value > 0,
         ...(removesMandatoryDrawShortfall
           ? { removesMandatoryDrawShortfall: true }
           : {}),

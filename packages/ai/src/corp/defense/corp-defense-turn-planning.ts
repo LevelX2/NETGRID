@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { assessCorpTerminalAgendaDefense } from "./corp-terminal-agenda-defense";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
 import { corpEconomyCandidateHasExecutablePayload } from "../economy/economy-routes";
@@ -16,7 +17,12 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 import type { PriorityClass } from "../../plans/plan-assessment";
 import { corpGenericDefensePriorityClass } from "../../plans/corp-defense-funding-contract";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
-import { compactCampaignId, defenseCampaignIdentity } from "../../plans/compact-plan-identity";
+import {
+  compactCampaignId,
+  compactPlanInstanceId,
+  CORP_DEFENSE_PORTFOLIO,
+  defenseCampaignIdentity,
+} from "../../plans/compact-plan-identity";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { assessFundingOnlyIceStaging } from "./corp-defense-staging-policy";
 import { hasExactNonNegativeCostProfile } from "../../runtime/exact-action-cost-facts";
@@ -158,7 +164,11 @@ export function buildCorpDefenseTurnPlanningSlice(params: {
         )[0];
     const fundingNeed =
       fundingSignal && fundingHead
-        ? { signal: fundingSignal, candidate: fundingHead.candidate }
+        ? {
+            signal: fundingSignal,
+            candidate: fundingHead.candidate,
+            gain: fundingHead.gain,
+          }
         : undefined;
     if (
       route.disposition === "productive" &&
@@ -522,8 +532,9 @@ function exactDefenseFundingNeed(
       need.kind === "parent_funding" &&
       need.needId === expectedNeedId &&
       need.gap === gap &&
+      need.parentPlanModuleId === CORP_DEFENSE_PORTFOLIO.moduleId &&
       need.parentPlanInstanceId ===
-        "penw02zfrkklof54c2nuye5att" &&
+        compactPlanInstanceId(CORP_DEFENSE_PORTFOLIO) &&
       need.parentNeedId === signal.defenseId &&
       need.immediateDefenseConversion === true &&
       need.incrementalDefenseReserve?.serverId === signal.serverId &&
@@ -538,7 +549,15 @@ function exactDefenseFundingQuote(
   funding: ParentFunding,
 ): { gain: number; clickCost: number } | undefined {
   const projection = candidate.economyProjection;
-  const gain = projection?.netLiquidCreditGain;
+  const grossNet = projection?.netLiquidCreditGain;
+  const gain =
+    grossNet === undefined
+      ? undefined
+      : grossNet -
+        settleCorpCreditGainDebt(
+          projection?.corpStandardCreditGain ?? 0,
+          input.playerView.own.corpCreditGainDebt ?? 0,
+        ).intercepted;
   const clickCost = projection?.clickCost;
   if (
     !funding.actionIds.includes(candidate.actionId) ||
@@ -576,6 +595,7 @@ function createDefenseLine(
     | {
         signal: Extract<CorpEconomyNeedSignal, { kind: "parent_funding" }>;
         candidate: ActionSemanticCandidate;
+        gain: number;
       }
     | undefined,
   classification: {
@@ -635,8 +655,7 @@ function createDefenseLine(
       projectedOnly: index > 0,
     };
   });
-  const fundingGain =
-    fundingCandidate?.economyProjection?.netLiquidCreditGain ?? 0;
+  const fundingGain = funding?.gain ?? 0;
   const fundingGapBefore =
     route.projection.after.minimumAdditionalCreditsToSatisfy ??
     route.rezFundingGap ??

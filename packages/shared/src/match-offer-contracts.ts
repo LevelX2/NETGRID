@@ -123,7 +123,11 @@ export type OfferedChoiceOption = Omit<
 
 export type OfferedChoiceRequest = Omit<
   VisibleChoiceRequest,
-  "choiceId" | "options" | "agendaPurgeArchivesProtectionQuote" | "continuation"
+  | "choiceId"
+  | "options"
+  | "agendaPurgeArchivesProtectionQuote"
+  | "continuation"
+  | "resolutionKind"
 > & {
   choiceId: MatchChoiceId;
   options: OfferedChoiceOption[];
@@ -142,6 +146,7 @@ export type OfferedLegalAction = Omit<
   | "actionId"
   | "choiceRequirements"
   | "corpScoreRecoveryQuote"
+  | "corpAccessDamagePaymentQuote"
   | "runEncounterProjectionQuote"
   | "runnerActivatedDrawQuote"
   | "runnerNormalMaintenancePreparationQuote"
@@ -156,6 +161,7 @@ export type OfferedLegalAction = Omit<
   | "corpIceRezReservePreparationQuote"
   | "runnerSelfDamageEconomyQuote"
   | "runnerProgramPreservationQuote"
+  | "runnerRunActionQuote"
   | "runnerTagCreditExchangeQuote"
   | "runnerTagCreditExchangeRunQuotes"
 > & {
@@ -165,8 +171,21 @@ export type OfferedLegalAction = Omit<
 
 export type OfferedPlayerView = Omit<
   PlayerView,
-  "legalActions" | "pendingChoice" | "corpPunishRouteQuoteSet" | "trace"
+  | "legalActions"
+  | "pendingChoice"
+  | "corpPunishRouteQuoteSet"
+  | "trace"
+  | "servers"
+  | "run"
 > & {
+  run?: Omit<
+    NonNullable<PlayerView["run"]>,
+    "corpKnownAgendaStealCreditCeiling"
+  >;
+  servers: Omit<
+    PlayerView["servers"][number],
+    "corpAgendaRootPlacement" | "corpRemoteRezPlanning"
+  >[];
   legalActions: OfferedLegalAction[];
   pendingChoice?: OfferedChoiceRequest;
   trace?: Omit<

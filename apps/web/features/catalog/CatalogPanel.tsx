@@ -1,10 +1,15 @@
 "use client";
 
-import { SELECTABLE_CARD_SETS, type CardDefinitionId } from "@netgrid/shared";
+import {
+  SELECTABLE_CARD_SETS,
+  type CardDefinitionId,
+  type CardType,
+} from "@netgrid/shared";
 import type { AppLocale } from "../../i18n/locale";
 import {
   ChevronDown,
   ChevronUp,
+  Layers3,
   Search,
   SlidersHorizontal,
   X,
@@ -13,13 +18,14 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { Side } from "@netgrid/shared";
 
-import { CardImage } from "../cards/card-image-service";
+import { CardView } from "../cards/CardView";
+import { enrichVisibleCard } from "../cards/card-view-model";
 import { handleCardListKeyDown } from "../cards/card-list-keyboard";
-import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
+import { formatCardTypeLine } from "../cards/card-text-lines";
 import { CardSetPicker } from "../cards/CardSetPicker";
-import { CardTextPreview } from "../cards/CardTextPreview";
 import {
   CATALOG_RARITY_FILTERS,
+  CATALOG_TYPE_FILTER_GROUPS,
   allCatalogProductSets,
   catalogRarityLabel,
   type CatalogProductSetKey,
@@ -30,12 +36,7 @@ import {
 } from "./catalog-model";
 import { type CatalogAiInspector } from "../../app/ai-hint-inspector-ui";
 import {
-  HardwareImageOverlay,
-  OperationImageOverlay,
   SubroutineIcon,
-  hasGeneratedCardArt,
-  isHardwareCardType,
-  isOperationCardType,
   isSubroutineRuleLine,
   renderRuleTextSegments,
   rulesTextLines,
@@ -43,11 +44,17 @@ import {
 } from "../cards/CardTextRendering";
 import {
   useCardDisplayText,
-  useCardDisplayTextResolver,
   useCardImagePreference,
-  usePreferredCardImageSource,
 } from "../cards/card-display-settings";
 import { CatalogAiHintPanel } from "./CatalogSupportPanels";
+import { CatalogCardDecksDialog } from "./CatalogCardDecksDialog";
+import {
+  catalogDecksWithCard,
+  type CatalogUsageDeck,
+} from "./catalog-card-decks";
+import type { CatalogBrowseCard, CatalogLoadStatus } from "./catalog-types";
+import { catalogBrowseCardTitle } from "./catalog-display-cards";
+import { useCatalogCardPresentations } from "./catalog-card-presentations";
 
 type CatalogAiHints = {
   roles: string[];
@@ -65,6 +72,7 @@ type CatalogCardSummary = {
   side: Side;
   type: string;
   subtypes: string[];
+  unique?: boolean;
   faction: string;
   setId: string;
   rarity?: {
@@ -93,39 +101,10 @@ type CatalogFilters = {
   types: string[];
 };
 
-const RUNNER_CATALOG_TYPE_FILTERS: Array<{
-  key: CatalogTypeFilterKey;
-  label: string;
-}> = [
-  { key: "event", label: "Prep" },
-  { key: "hardware", label: "Hardware" },
-  { key: "resource", label: "Ressource" },
-  { key: "program", label: "Programm" },
-  { key: "icebreaker", label: "Icebrecher" },
-];
-
-const CORP_CATALOG_TYPE_FILTERS: Array<{
-  key: CatalogTypeFilterKey;
-  label: string;
-}> = [
-  { key: "ice", label: "ICE" },
-  { key: "agenda", label: "Agenda" },
-  { key: "asset", label: "Asset" },
-  { key: "upgrade", label: "Upgrade" },
-  { key: "operation", label: "Operation" },
-];
-
-const CATALOG_TYPE_FILTER_GROUPS: Array<{
-  title: string;
-  side: Side;
-  filters: Array<{ key: CatalogTypeFilterKey; label: string }>;
-}> = [
-  { title: "Runner", side: "runner", filters: RUNNER_CATALOG_TYPE_FILTERS },
-  { title: "Korp", side: "corp", filters: CORP_CATALOG_TYPE_FILTERS },
-];
-
 export function CatalogPanel({
   cards,
+  deckUsageDecks,
+  deckUsageStatus,
   detail,
   detailError,
   filters,
@@ -150,7 +129,9 @@ export function CatalogPanel({
   onSelectAllTypes,
   onClearTypeFilters,
 }: {
-  cards: CatalogCardSummary[];
+  cards: CatalogBrowseCard[];
+  deckUsageDecks: readonly CatalogUsageDeck[];
+  deckUsageStatus: CatalogLoadStatus;
   detail: CatalogCardDetail | null;
   detailError: boolean;
   filters: CatalogFilters | null;
@@ -176,40 +157,41 @@ export function CatalogPanel({
   onClearTypeFilters(): void;
 }) {
   const t = useTranslations("Catalog");
+  const classification = useTranslations("Cards.classification");
   const locale = useLocale();
-  const catalogImageSource = usePreferredCardImageSource(detail?.catalogCardId);
   const { cardLanguage } = useCardImagePreference();
-  const displayText = useCardDisplayTextResolver();
+  const presentations = useCatalogCardPresentations();
+  const selectedCard =
+    detail ?? cards.find((card) => card.catalogCardId === selectedId);
   const { title: displayTitle, rulesText } = useCardDisplayText(
     detail?.catalogCardId,
     detail?.title ?? "",
     detail?.text ?? "",
     cardLanguage,
   );
-  const [catalogImageUnavailable, setCatalogImageUnavailable] = useState(false);
+  const [deckUsageOpen, setDeckUsageOpen] = useState(false);
   useEffect(() => {
-    setCatalogImageUnavailable(false);
-  }, [detail?.catalogCardId, catalogImageSource.src]);
+    setDeckUsageOpen(false);
+  }, [selectedId]);
 
-  const catalogImageUrl = catalogImageUnavailable
-    ? undefined
-    : catalogImageSource.src;
-  const catalogImageTooltip = cardMetricLine(detail) || undefined;
-  const showCatalogHardwareOverlay =
-    Boolean(catalogImageUrl) &&
-    Boolean(detail) &&
-    isHardwareCardType(detail?.type) &&
-    hasGeneratedCardArt(detail?.catalogCardId);
-  const showCatalogOperationOverlay =
-    Boolean(catalogImageUrl) &&
-    Boolean(detail) &&
-    isOperationCardType(detail?.type) &&
-    hasGeneratedCardArt(detail?.catalogCardId);
-  const catalogImagePreviewMode = showCatalogHardwareOverlay
-    ? "hardware"
-    : showCatalogOperationOverlay
-      ? "operation"
-      : "";
+  const previewCard = selectedCard
+    ? enrichVisibleCard(
+        {
+          instanceId: `catalog-${selectedCard.catalogCardId}`,
+          definitionId: selectedCard.catalogCardId,
+          known: true,
+          side: selectedCard.side,
+          title: catalogBrowseCardTitle(
+            selectedCard,
+            cardLanguage,
+            presentations,
+          ),
+          type: selectedCard.type as CardType,
+          subtypes: selectedCard.subtypes,
+        },
+        detail ? { [detail.catalogCardId]: detail } : {},
+      )
+    : null;
   const detailRarityLabel = detail
     ? ((locale === "en"
         ? detail.rarity?.labelEn || detail.rarity?.labelDe
@@ -355,26 +337,26 @@ export function CatalogPanel({
               {CATALOG_TYPE_FILTER_GROUPS.map((group) => (
                 <div
                   className={`typeFilterGroup ${group.side}`}
-                  key={group.title}
+                  key={group.side}
                 >
                   <div className="typeFilterGroupTitle">
                     {t(`sideValue.${group.side}`)}
                   </div>
                   <div className="typeFilterGrid">
-                    {group.filters.map((filter) => (
+                    {group.filters.map((type) => (
                       <label
-                        className={`typeToggle ${group.side} ${typeFilters[filter.key] ? "checked" : ""}`}
-                        key={filter.key}
+                        className={`typeToggle ${group.side} ${typeFilters[type] ? "checked" : ""}`}
+                        key={type}
                       >
                         <input
-                          checked={typeFilters[filter.key]}
+                          checked={typeFilters[type]}
                           onChange={(event) =>
-                            onTypeFilter(filter.key, event.target.checked)
+                            onTypeFilter(type, event.target.checked)
                           }
                           type="checkbox"
                         />
-                        <span>{t(`type.${filter.key}`)}</span>
-                        <small>{typeCounts[filter.key] ?? 0}</small>
+                        <span>{classification(`type.${type}`)}</span>
+                        <small>{typeCounts[type] ?? 0}</small>
                       </label>
                     ))}
                   </div>
@@ -398,10 +380,11 @@ export function CatalogPanel({
               onClick={() => onSelect(card.catalogCardId)}
             >
               <strong>
-                {displayText(card.catalogCardId, card.title).title}
+                {catalogBrowseCardTitle(card, cardLanguage, presentations)}
               </strong>
               <span>
-                {t(`sideValue.${card.side}`)} · {formatCardTypeLine(card)}
+                {t(`sideValue.${card.side}`)} ·{" "}
+                {formatCardTypeLine(card, classification, locale)}
               </span>
             </button>
           ))}
@@ -418,130 +401,128 @@ export function CatalogPanel({
           ) : null}
         </div>
         <article className="catalogDetail">
-          {detail ? (
-            <>
+          {selectedCard && previewCard ? (
+            <div className="catalogDetailBody">
               <div className="catalogDetailHead">
                 <div>
-                  <h3>{displayTitle}</h3>
+                  <h3>
+                    {detail ? displayTitle : previewCard.title}
+                    {detail &&
+                    cardLanguage !== "en" &&
+                    displayTitle !== detail.title ? (
+                      <span lang="en"> ({detail.title})</span>
+                    ) : null}
+                  </h3>
                   <p className="meta">
-                    {t(`sideValue.${detail.side}`)} ·{" "}
-                    {formatCardTypeLine(detail)} · {detail.setName} #
-                    {detail.collectorNumber}
+                    {t(`sideValue.${selectedCard.side}`)} ·{" "}
+                    {formatCardTypeLine(selectedCard, classification, locale)}
+                    {detail
+                      ? ` · ${detail.setName} #${detail.collectorNumber}`
+                      : null}
                   </p>
                 </div>
-                <span className={`sideBadge ${detail.side}`}>
-                  {t(`sideValue.${detail.side}`)}
+                <span className={`sideBadge ${selectedCard.side}`}>
+                  {t(`sideValue.${selectedCard.side}`)}
                 </span>
               </div>
-              <div
-                className={`catalogImagePreview ${catalogImagePreviewMode} ${catalogImageUrl ? "hasImage" : "textFallback"}`}
-                {...(catalogImageTooltip ? { title: catalogImageTooltip } : {})}
-              >
-                {catalogImageUrl ? (
-                  <>
-                    <CardImage
-                      src={catalogImageUrl}
-                      variant="preview"
-                      decorative
-                      priority
-                      onUnavailable={() => setCatalogImageUnavailable(true)}
-                      {...(catalogImageTooltip
-                        ? { title: catalogImageTooltip }
-                        : {})}
-                    />
-                    {showCatalogHardwareOverlay ? (
-                      <HardwareImageOverlay
-                        title={displayTitle}
-                        rulesText={rulesText}
-                        className="catalogHardwareOverlay"
-                        {...(detail.numeric.installCost !== null
-                          ? { installCost: detail.numeric.installCost }
-                          : {})}
-                      />
-                    ) : showCatalogOperationOverlay ? (
-                      <OperationImageOverlay
-                        title={displayTitle}
-                        rulesText={rulesText}
-                        className="catalogHardwareOverlay"
-                        {...(detail.numeric.cost !== null
-                          ? { cost: detail.numeric.cost }
-                          : {})}
-                      />
-                    ) : null}
-                  </>
-                ) : (
-                  <CardTextPreview
-                    title={displayTitle}
-                    cardType={detail.type}
-                    typeLine={formatCardTypeLine(detail)}
-                    metricLine={cardMetricLine(detail)}
-                    rulesText={rulesText}
-                    density="preview"
-                  />
-                )}
-              </div>
-              <p className="catalogText">
-                {rulesTextLines(rulesText).map((line, index) => (
-                  <span
-                    key={`${detail.catalogCardId}-rules-${index}`}
-                    className={
-                      isSubroutineRuleLine(detail.type, rulesText, line)
-                        ? "subroutineLine"
-                        : undefined
-                    }
-                  >
-                    {shouldAddFallbackSubroutineMarker(
-                      detail.type,
-                      rulesText,
-                      line,
-                    ) ? (
-                      <SubroutineIcon />
-                    ) : null}
-                    {renderRuleTextSegments(
-                      line,
-                      `${detail.catalogCardId}-rules-${index}`,
-                    )}
-                  </span>
-                ))}
-              </p>
-              <div className="catalogMetaGrid">
-                {Object.entries(detail.numeric)
-                  .filter(([, value]) => value !== null)
-                  .map(([key, value]) => (
-                    <span key={key}>
-                      <strong>{value}</strong>
-                      {key}
-                    </span>
-                  ))}
-                {detailRarityLabel ? (
-                  <span>
-                    <strong>{detailRarityLabel}</strong>
-                    {t("rarity")}
-                  </span>
-                ) : null}
-              </div>
-              {detail.aiInspector || detail.aiHints ? (
-                <CatalogAiHintPanel
-                  hints={detail.aiHints ?? null}
-                  inspector={detail.aiInspector ?? null}
-                  aiSupportedLabel={t("status.ai_supported")}
+              <div className="catalogImagePreview">
+                <CardView
+                  key={selectedCard.catalogCardId}
+                  card={previewCard}
+                  preview
+                  imagePriority
+                  displayMode="placeholder"
                 />
-              ) : null}
-              {detail.blockReasons.length > 0 ? (
-                <p className="notice catalogNotice">
-                  {detail.blockReasons.join(" ")}
+              </div>
+              {detail ? (
+                <div className="catalogDetailInfo">
+                  <button
+                    type="button"
+                    className="button catalogDeckUsageButton"
+                    onClick={() => setDeckUsageOpen(true)}
+                  >
+                    <Layers3 size={16} aria-hidden="true" />
+                    {t("deckUsage.button")}
+                  </button>
+                  <p className="catalogText">
+                    {rulesTextLines(rulesText).map((line, index) => (
+                      <span
+                        key={`${detail.catalogCardId}-rules-${index}`}
+                        className={
+                          isSubroutineRuleLine(detail.type, rulesText, line)
+                            ? "subroutineLine"
+                            : undefined
+                        }
+                      >
+                        {shouldAddFallbackSubroutineMarker(
+                          detail.type,
+                          rulesText,
+                          line,
+                        ) ? (
+                          <SubroutineIcon />
+                        ) : null}
+                        {renderRuleTextSegments(
+                          line,
+                          `${detail.catalogCardId}-rules-${index}`,
+                        )}
+                      </span>
+                    ))}
+                  </p>
+                  <div className="catalogMetaGrid">
+                    {Object.entries(detail.numeric)
+                      .filter(([, value]) => value !== null)
+                      .map(([key, value]) => (
+                        <span key={key}>
+                          <strong>{value}</strong>
+                          {key}
+                        </span>
+                      ))}
+                    {detailRarityLabel ? (
+                      <span>
+                        <strong>{detailRarityLabel}</strong>
+                        {t("rarity")}
+                      </span>
+                    ) : null}
+                  </div>
+                  {detail.aiInspector || detail.aiHints ? (
+                    <CatalogAiHintPanel
+                      hints={detail.aiHints ?? null}
+                      inspector={detail.aiInspector ?? null}
+                      aiSupportedLabel={t("status.ai_supported")}
+                    />
+                  ) : null}
+                  {detail.blockReasons.length > 0 ? (
+                    <p className="notice catalogNotice">
+                      {detail.blockReasons.join(" ")}
+                    </p>
+                  ) : null}
+                </div>
+              ) : (
+                <p
+                  className="meta catalogDetailInfo"
+                  role={detailError ? "alert" : "status"}
+                >
+                  {t(detailError ? "loadFailed" : "loadingDetail")}
                 </p>
-              ) : null}
-            </>
-          ) : detailError ? (
-            <p className="meta" role="alert">
-              {t("loadFailed")}
-            </p>
+              )}
+            </div>
           ) : (
             <p className="meta">{t("noCardSelected")}</p>
           )}
         </article>
       </div>
+      {deckUsageOpen && detail ? (
+        <CatalogCardDecksDialog
+          cardTitle={displayTitle}
+          decks={catalogDecksWithCard(
+            detail.catalogCardId,
+            deckUsageDecks,
+            locale,
+          )}
+          status={deckUsageStatus}
+          onDismiss={() => setDeckUsageOpen(false)}
+        />
+      ) : null}
     </section>
   );
 }

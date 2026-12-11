@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Projekt Zürich",
         rulesText:
-          "Für je zwei Entwicklungsmarker, die beim Werten von Projekt Zürich über seiner Entwicklungsanforderung liegen, erhältst du zu Beginn jedes deiner Züge 1 Credit.",
+          "Wenn du diese Agenda wertest, ermittle, wie viele Entwicklungsmarker auf ihr über der Entwicklungsanforderung liegen. Für je zwei davon erhältst du zu Beginn jedes deiner Züge 1 Credit.",
 
         markCounterDisplay: {
           id: "project_zurich_credits_per_turn",

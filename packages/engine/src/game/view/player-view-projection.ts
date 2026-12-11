@@ -1,3 +1,5 @@
+import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
+import { corpCreditGainDebtRemaining } from "../economy/credit-gain";
 import { runnerHqAccessBonusForState } from "../access/breach-state";
 import { runnerClassicDeflectionQuote } from "./runner-classic-deflection-quote";
 import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
@@ -17,6 +19,7 @@ import { accessProgressForBreach } from "../access/access-progress";
 // GameState. The host passes LegalActions in from the game legal-actions facade.
 import { visibleRunnerTagReceiptDamageQuote } from "./runner-tag-receipt-quote";
 import {
+  isRemoteServerId,
   type GameState,
   type LegalAction,
   type PlayerView,
@@ -70,12 +73,18 @@ import {
   quoteCorpCurrentCentralAccess,
 } from "./corp-central-access-quotes";
 import { quoteCorpArchivesFixedRezComposition } from "./post-install-rez-composition";
+import { quoteCorpRemoteRezPlanning } from "./corp-remote-rez-planning";
+import { corpRemoteCanReceiveAgenda } from "../install/corp-root-placement";
+import { definitionFor } from "../state/card-server-lookup";
 import { visibleCorpScoreContinuationQuote } from "./visible-corp-score-continuation-quote";
 import { visibleCorpCounterBankPreparationQuote } from "./visible-corp-counter-bank-preparation-quote";
 import { visibleCorpRestrictedCreditBankQuote } from "./visible-corp-restricted-credit-bank-quote";
 import { visibleOwnCorpScoredAgenda } from "./visible-corp-archives-install-abilities";
 import { visibleServerStatuses } from "./server-status-view";
-import { quotePublicServerAgendaStealCost } from "../../ability-engine/steal-cost-modifiers";
+import {
+  quoteKnownAgendaStealCreditCeiling,
+  quotePublicServerAgendaStealCost,
+} from "../../ability-engine/steal-cost-modifiers";
 import {
   visibleRunnerTraceBidCapacity,
   visibleRunnerTraceSupportQuote,
@@ -86,11 +95,18 @@ import {
   traceCorpBaseStrength,
 } from "../trace/trace-rules-profile";
 
+import { runnerFutureEncounterAugmentationQuote } from "./runner-future-encounter-augmentation-quote";
+import { quoteRunnerScoringRemoteTrash } from "./runner-access-agenda-impact-quote";
+
 export function buildPlayerViewProjection(
   state: GameState,
   side: Side,
   legalActions: LegalAction[],
-  options: { publicEventLimit?: number } = {},
+  options: {
+    publicEventLimit?: number;
+    includeCorpRemotePlanning?: boolean;
+    includeRunnerRootObservations?: boolean;
+  } = {},
 ): PlayerView {
   const accessProgress = state.run?.breach
     ? accessProgressForBreach(state.run.breach)
@@ -101,6 +117,12 @@ export function buildPlayerViewProjection(
       "PlayerView public event limit must be a nonnegative integer.",
     );
   const runnerSide = side === "runner";
+  const corpRestrictedCreditFields = state.corpTemporaryInstallRezCredits
+    ? {
+        installRezOnlyCredits:
+          state.corp.credits - corpGeneralCreditAvailability(state),
+      }
+    : {};
   const rezIceActionsBySource = new Map<string, LegalAction[]>();
   if (!runnerSide) {
     for (const action of legalActions) {
@@ -116,8 +138,30 @@ export function buildPlayerViewProjection(
     side === "corp"
       ? quoteCorpCurrentCentralAccess(state, corpCentralAccessQuotes)
       : undefined;
+  const includeCorpRemotePlanning =
+    side === "corp" && options.includeCorpRemotePlanning === true;
+  const hqAgendaDefinitions = includeCorpRemotePlanning
+    ? state.corp.hq
+        .map((id) => definitionFor(state, id))
+        .filter((definition) => definition.type === "agenda")
+    : [];
+  const runnerNeedsScoringRemoteTrashQuotes =
+    runnerSide &&
+    state.timingPoint === "runner_action.main" &&
+    agendaPoints(state, "corp") >= state.agendaPointsToWin - 2;
   const visibleServers = state.corp.servers.map((server) => {
     const statuses = visibleServerStatuses(state, server.id);
+    const includeRunnerRootObservations =
+      runnerSide &&
+      server.kind === "remote" &&
+      options.includeRunnerRootObservations === true;
+    const runnerScoringRemoteTrashQuote = runnerNeedsScoringRemoteTrashQuotes
+      ? quoteRunnerScoringRemoteTrash(
+          state,
+          server.id,
+          includeRunnerRootObservations,
+        )
+      : undefined;
     const advancePlanQuote =
       side === "corp"
         ? visibleCorpAdvancePlanQuote(state, server.id, legalActions)
@@ -130,16 +174,37 @@ export function buildPlayerViewProjection(
         id,
         visibleIce,
       );
+      const unavailableProjection =
+        !effectiveRunQuote &&
+        visibleIce.known &&
+        visibleIce.rezzed === true &&
+        visibleIce.type === "ice"
+          ? installedCardEncounterProjection(state, id)
+          : undefined;
+      const effectiveRunQuoteUnavailable =
+        unavailableProjection?.complete === false && visibleIce.definitionId
+          ? {
+              status: "unknown" as const,
+              reason: unavailableProjection.reason,
+              stateVersion: state.stateVersion,
+              iceInstanceId: id,
+              iceDefinitionId: visibleIce.definitionId,
+            }
+          : undefined;
       if (
         visibleIce.known &&
         visibleIce.rezzed === true &&
         visibleIce.type === "ice" &&
-        !effectiveRunQuote
+        !effectiveRunQuote &&
+        !effectiveRunQuoteUnavailable
       ) {
         throw new Error(
           `Known rezzed ICE ${visibleIce.definitionId ?? id} is missing its effective run quote.`,
         );
       }
+      const runnerFutureEncounterAugmentation = runnerSide
+        ? runnerFutureEncounterAugmentationQuote(state, visibleIce)
+        : undefined;
       const effectiveRezCostQuote =
         side === "corp" || visibleIce.known
           ? projectInstalledCorpIceRezCost(state, id)
@@ -220,6 +285,12 @@ export function buildPlayerViewProjection(
           ? { currentEncounterDefenseQuotes }
           : {}),
         ...(effectiveRunQuote ? { effectiveRunQuote } : {}),
+        ...(effectiveRunQuoteUnavailable
+          ? { effectiveRunQuoteUnavailable }
+          : {}),
+        ...(runnerFutureEncounterAugmentation
+          ? { runnerFutureEncounterAugmentation }
+          : {}),
         ...(effectivePostRezRunQuote ? { effectivePostRezRunQuote } : {}),
         ...(side === "runner" && visibleIce.known && visibleIce.rezzed === false
           ? { runnerKnownIceRezQuotes: true as const }
@@ -240,13 +311,35 @@ export function buildPlayerViewProjection(
       side === "corp" && server.id === "archives"
         ? quoteCorpArchivesFixedRezComposition(state, ice)
         : undefined;
+    const corpRemoteRezPlanning = includeCorpRemotePlanning
+      ? quoteCorpRemoteRezPlanning(state, server, ice)
+      : undefined;
+    const corpAgendaRootPlacement =
+      includeCorpRemotePlanning &&
+      server.kind === "remote" &&
+      isRemoteServerId(server.id)
+        ? {
+            serverId: server.id,
+            stateVersion: state.stateVersion,
+            canReceiveAgenda: corpRemoteCanReceiveAgenda(
+              state,
+              server,
+              hqAgendaDefinitions,
+            ),
+          }
+        : undefined;
     return {
       id: server.id,
       label: server.label,
       ...(corpArchivesFixedRezComposition
         ? { corpArchivesFixedRezComposition }
         : {}),
+      ...(corpAgendaRootPlacement ? { corpAgendaRootPlacement } : {}),
+      ...(corpRemoteRezPlanning ? { corpRemoteRezPlanning } : {}),
       ...(advancePlanQuote ? { corpAdvancePlanQuote: advancePlanQuote } : {}),
+      ...(runnerScoringRemoteTrashQuote
+        ? { runnerScoringRemoteTrashQuote }
+        : {}),
       ...(side === "runner"
         ? {
             runnerAgendaStealCostQuote: {
@@ -265,7 +358,13 @@ export function buildPlayerViewProjection(
         server.id === "archives"
           ? visibleCorpArchives(state, side)
           : server.root.map((id) => {
-              const visibleRoot = visibleCorpCard(state, id, side, "root");
+              const visibleRoot = visibleCorpCard(
+                state,
+                id,
+                side,
+                "root",
+                includeRunnerRootObservations,
+              );
               const continuationQuote =
                 side === "corp" && visibleRoot.type === "agenda"
                   ? visibleCorpScoreContinuationQuote(state, id, server.id)
@@ -345,9 +444,32 @@ export function buildPlayerViewProjection(
   const classicDeflectionQuote = runnerSide
     ? runnerClassicDeflectionQuote(state, legalActions, encounteredIceRunQuote)
     : undefined;
+  const accessServerOverride =
+    state.run && successfulRunEffectTargetMatches(state.run)
+      ? state.run.accessServerOverride
+      : undefined;
+  const accessServerId =
+    state.run?.breach?.serverId ??
+    accessServerOverride ??
+    state.run?.attackedServerId;
+  const knownAgendaStealCredits =
+    includeCorpRemotePlanning && accessServerId !== undefined
+      ? quoteKnownAgendaStealCreditCeiling(state, accessServerId)
+      : undefined;
   const run = state.run
     ? {
         runId: state.run.runId,
+        ...(accessServerId !== undefined &&
+        knownAgendaStealCredits !== undefined
+          ? {
+              corpKnownAgendaStealCreditCeiling: {
+                runId: state.run.runId,
+                stateVersion: state.stateVersion,
+                serverId: accessServerId,
+                credits: knownAgendaStealCredits,
+              },
+            }
+          : {}),
         ...(classicDeflectionQuote ? { classicDeflectionQuote } : {}),
         ...(successfulRunFortIceTrashQuote
           ? { successfulRunFortIceTrashQuote }
@@ -356,10 +478,7 @@ export function buildPlayerViewProjection(
         ...(successfulRunSpendCreditsToDeny
           ? { successfulRunSpendCreditsToDeny: true as const }
           : {}),
-        ...(state.run.accessServerOverride &&
-        successfulRunEffectTargetMatches(state.run)
-          ? { accessServerOverride: state.run.accessServerOverride }
-          : {}),
+        ...(accessServerOverride ? { accessServerOverride } : {}),
         ...(state.run.runEndTrashUsedBreakerIdsThisRun?.length
           ? {
               runEndTrashUsedBreakerIdsThisRun: [
@@ -693,8 +812,12 @@ export function buildPlayerViewProjection(
       : {
           identity: visibleCorpIdentityCard(state),
           credits: state.corp.credits,
+          ...corpRestrictedCreditFields,
           clicks: state.corp.clicks,
           corpFutureFlexibleClicks: visibleCorpFutureFlexibleClicks(state),
+          ...(corpCreditGainDebtRemaining(state) > 0
+            ? { corpCreditGainDebt: corpCreditGainDebtRemaining(state) }
+            : {}),
           agendaPoints: agendaPoints(state, "corp"),
           gripOrHq: state.corp.hq.map((id) => {
             const visibleCard = visibleOwnCard(state, id);
@@ -732,18 +855,7 @@ export function buildPlayerViewProjection(
       ? {
           identity: visibleCorpIdentityCard(state),
           credits: state.corp.credits,
-          ...(state.corpTemporaryInstallRezCredits
-            ? {
-                installRezOnlyCredits:
-                  state.corp.credits - corpGeneralCreditAvailability(state),
-              }
-            : {}),
-          ...(state.corpTemporaryInstallRezCredits
-            ? {
-                installRezOnlyCredits:
-                  state.corp.credits - corpGeneralCreditAvailability(state),
-              }
-            : {}),
+          ...corpRestrictedCreditFields,
           clicks: state.corp.clicks,
           agendaPoints: agendaPoints(state, "corp"),
           tags: state.runner.tags,

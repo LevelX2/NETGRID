@@ -12,6 +12,8 @@ import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-buil
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
+import { corpServerProtectionClaims } from "../corp/defense/corp-server-protection-reserve";
+import { CORP_DEFENSE_PORTFOLIO_INSTANCE_ID } from "../plans/compact-plan-identity";
 
 const ACCOUNT = 493,
   ICE = 445;
@@ -51,7 +53,7 @@ function fixture(
   account = true,
   fundingCard = ACCOUNT,
   agendaPointsToWin = 7,
-  knownUnfundedCentralReserve = false,
+  unrezzedRdLayer = false,
 ) {
   let state = createGameAfterSetup({
     seed: "staged-defense-funding-order",
@@ -76,10 +78,7 @@ function fixture(
     .withRunnerProgramInstalled(266)
     .withRunnerProgramInstalled(286)
     .withCorpIceOnServer("hq", 449);
-  // An independently known unfunded R&D reserve now suspends this install
-  // before its own funding demand exists. The positive fixture needs an
-  // admitted staging route; retain the suspended route as a separate case.
-  if (knownUnfundedCentralReserve)
+  if (unrezzedRdLayer)
     f.withCorpIceOnServer("rd", 483);
   else f.withRezzedCorpIceOnServer("rd", 483);
   f.withCorpIceOnServer("rd", 482).withRezzedCorpIceOnServer(
@@ -169,7 +168,7 @@ it("keeps an already funded installation immediate", () => {
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.defend_servers");
 });
-it("keeps funding separate while an independently known central reserve suspends installation", () => {
+it("keeps HQ installation funding bound when the cheaper R&D protection survives", () => {
   const state = fixture(5, 2, true, ACCOUNT, 7, true);
   const i = input(state),
     decision = chooseAiAction(i);
@@ -177,23 +176,18 @@ it("keeps funding separate while an independently known central reserve suspends
   const account = i.legalActions.find((a) => a.actionId === decision.actionId)!;
   expect(account.type).toBe("play_operation");
   expect(referencesDefaultDeckCard(account.source, 493)).toBe(true);
-  expect(plan.rootPlanInstanceId).toBe(
-    "pdcamubibo7tjbarb3t4ixoxpi",
-  );
   expect(
-    plan.dispositions.some(
-      (d) =>
-        referencesDefaultDeckCard(d.actionId, 445) &&
-        d.actionId.includes(".hq.") &&
-        d.disposition === "explicitly_nonproductive" &&
-        d.ownerModuleId === "corp.defend_servers",
-    ),
-  ).toBe(true);
+    corpServerProtectionClaims(i, undefined, { includeMaterialTax: true }).claims,
+  ).toContainEqual(expect.objectContaining({ serverId: "rd", credits: 1 }));
+  expect(plan.rootPlanInstanceId).toBe(CORP_DEFENSE_PORTFOLIO_INSTANCE_ID);
+  expect(plan.selectedStep?.needId).toMatch(/^install:hq:/);
   const funded = apply(state, account),
     installDecision = chooseAiAction(input(funded));
   expect(funded.corp.credits).toBe(9);
   expect(referencesDefaultDeckCard(installDecision.actionId, 445)).toBe(true);
   expect(installDecision.actionId).toContain(".hq.");
+  expect(installDecision.decisionDebug?.planFirstDecision?.rootPlanInstanceId)
+    .toBe(plan.rootPlanInstanceId);
   expect(
     installDecision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.defend_servers");

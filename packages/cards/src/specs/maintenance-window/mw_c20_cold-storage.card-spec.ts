@@ -24,7 +24,7 @@ export const cardSpec = {
       de: {
         title: "Kaltarchiv",
         rulesText:
-          "1 Aktion: Lege 1 offene Nichtagenda aus Archives unter R&D.\n\nÜberlastung: Wenn der Runner beim Zugriff 1 andere installierte Node oder 1 installiertes Upgrade trasht, 1 Credit: Nimm die Karte aus Archives nach HQ.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
+          "1 Aktion: Lege 1 offene Nichtagenda aus Archives unter R&D.\n\nÜberlastung: Wenn der Runner beim Zugriff 1 anderen installierten Datenknoten oder 1 installiertes Upgrade trasht, 1 Credit: Nimm die Karte aus Archives nach HQ.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

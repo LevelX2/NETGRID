@@ -1,6 +1,6 @@
 # NETGRID Guide V3: Taktiksignale und Strategieanker
 
-Stand: 2026-06-02
+Stand: 2026-12-08
 Status: Arbeitsleitfaden für künftige AI-Semantik-Reviews
 Version: V3 nach AI020-1 bis AI026-Erkenntnissen
 
@@ -2655,3 +2655,38 @@ Nachkorrektur-Checks müssen die korrigierte Fachregel explizit prüfen.
 
 Test-/V08-Karten müssen getrennt reportet werden.
 ```
+
+## Katalog-Gate und historische Decklisten
+
+Reguläre KI-Deckvorlagen benötigen weiterhin eine produktive, tatsächlich
+unterstützte Strategielinie. Der Katalog enthält daneben unverändert übernommene
+historische Listen aus Periodika. Ihre belegte Herkunft ist eine Katalogkategorie,
+keine Zusage, dass die aktuelle Strategietaxonomie jede historische Kombination
+bereits als produktive Linie abbildet. Fehlende Economy, fehlende Zugriffsdeckung
+oder reine Supportlinien bleiben im Profil sichtbar und dürfen keinen erfundenen
+Strategieanker erhalten.
+
+Das Vollständigkeitsgate prüft alle aktiven Listen deterministisch gegen sämtliche
+Strategieziele und Kartenprovenienzen. Jede reguläre KI-Vorlage bleibt produktiv;
+der Katalog behält mindestens 50 produktive Decks. Historische Listen dürfen nur
+mit expliziten fachlichen Runtime-Blockern neutral bleiben. Harte Supportblocker
+müssen zu tatsächlich gemeldeten Supportlücken gehören, fehlende Anker und zu
+niedrige Scores werden mit ihren jeweiligen Fakten geprüft. Weder Deckname,
+Quell-ID noch PDF-Hash begründen eine Ausnahme. Eine neue produktive historische
+Linie benötigt ihre echten Fähigkeiten, Unterstützung und Runtime-Zuständigkeit.
+
+### Konfigurierbare Breaker im Deckprofil
+
+Die vorhandenen strukturierten `coverageCandidates` liefern mögliche Typen;
+sie sind keine gleichzeitige Deckung durch eine einzelne Karte. Das statische
+Deckprofil ordnet jede physische konfigurierbare Kopie höchstens einem Typ zu
+und kombiniert sie mit festen beziehungsweise universellen Quellen. Derselbe
+begrenzte Kapazitätsnachweis führt Supportscore und harte Lücken; fehlende
+simultane Kopien erhalten `insufficient_simultaneous_breaker_coverage` statt
+einer willkürlichen fehlenden Typbezeichnung. Eine Quelle mit Run-abbrechender
+oder nicht zugriffsgeeigneter Deckung schließt auch ihre konfigurierbaren Modi
+aus. `configurationCapacity` zeigt die mögliche Deckversorgung gesondert;
+installierte Deckung und aktuell zahlbare Runpfade bleiben bei ihren bisherigen
+zuständigen Auswertungen. Die Regression variiert echte Kopienzahlen, feste
+Ergänzung und gesperrte Quellen. Neue Profilsemantik erhöht die Analyserevision
+und erneuert die aktuellen Guide-Analysen über das bestehende Schreibkommando.

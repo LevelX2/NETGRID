@@ -1,3 +1,8 @@
+import {
+  juniperSetup,
+  enterJuniper,
+} from "../../../engine/src/test-fixtures/juniper-samurai-fixture";
+import { buildAiDecisionInput } from "./ai-decision-input";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { describe, expect, it } from "vitest";
 import type {
@@ -11,6 +16,45 @@ import { quoteRunnerRunPath } from "./runner-run-plan-path-quote";
 import type { RunnerRunPlan } from "./runner-run-plan-snapshot";
 
 describe("runner run plan path quote", () => {
+  it("prices a future dynamic encounter from the Engine entry strength rather than its current printed strength", () => {
+    const f = enterJuniper(juniperSetup(6));
+    const s = f.before;
+    s.cardInstances[f.ice]!.rezzed = true;
+    s.cardInstances[f.ice]!.faceup = true;
+    const counts = new Map<number, number>();
+    for (const card of Object.values(s.cardInstances))
+      if (card.owner === "runner" && card.instanceId !== s.runner.identity)
+        counts.set(card.definitionId, (counts.get(card.definitionId) ?? 0) + 1);
+    const options = {
+      difficulty: "hard" as const,
+      ownDeckSnapshot: {
+        deckSnapshotId: "future-juniper",
+        side: "runner" as const,
+        cards: [...counts].map(([cardId, quantity]) => ({ cardId, quantity })),
+      },
+    };
+    const input = buildAiDecisionInput(s, "runner", options);
+    const ice = input.playerView.servers.find((s) => s.id === "rd")!.ice[0]!;
+    expect(ice.effectiveRunQuote).toMatchObject({
+      effectiveStrength: 0,
+      encounterStrength: 3,
+    });
+    const quote = quoteRunnerRunPath(input, runPlan());
+    expect(quote.iceQuotes[0]).toMatchObject({
+      effectiveStrength: 3,
+      cheapestAccessPreservingSequence: { totalCost: 8 },
+    });
+    expect(quote.totalKnownCost).toBe(8);
+    const current = quoteRunnerRunPath(
+      buildAiDecisionInput(f.state, "runner", options),
+      runPlan(),
+    );
+    expect(current.iceQuotes[0]).toMatchObject({
+      effectiveStrength: 3,
+      cheapestAccessPreservingSequence: { totalCost: 8, usesPump: true },
+    });
+  });
+
   it("does not reuse a broken subroutine in the shared remaining path", () => {
     const input = runnerEncounterInput({
       iceDefinitionId: 464,

@@ -1,6 +1,4 @@
 "use client";
-import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
-import { publicCardTitle } from "../../app/public-card-presentation";
 import {
   RULES_FORMAT_IDS,
   RULES_FORMAT_PRESENTATION,
@@ -8,7 +6,7 @@ import {
 } from "@netgrid/shared";
 import type { DeckFormatReport } from "@netgrid/decks";
 import { useTranslations } from "use-intl/react";
-import { localizedDeckValidationIssues } from "../../i18n/deck-validation";
+import { useDeckValidationIssues } from "./useDeckValidationIssues";
 
 export function DeckFormatBadges({
   reports,
@@ -22,9 +20,7 @@ export function DeckFormatBadges({
   onPreferred?(id: RulesFormatId): void;
 }) {
   const t = useTranslations("Decks.formats");
-  const issueT = useTranslations("Decks.issues");
-  const cardPresentations = useCatalogCardPresentations();
-  const cardTitle = (id: number) => publicCardTitle(id, cardPresentations);
+  const validationIssues = useDeckValidationIssues();
   return (
     <span
       className={`deckFormatBadges ${detailed ? "detailed" : ""}`}
@@ -36,9 +32,7 @@ export function DeckFormatBadges({
         const { name, symbol } = RULES_FORMAT_PRESENTATION[id];
         const status = !report ? "pending" : report.status;
         const statusText = t(status);
-        const reasons = report
-          ? localizedDeckValidationIssues(report.validation, issueT, cardTitle)
-          : [];
+        const reasons = report ? validationIssues(report.validation) : [];
         const title = `${name}: ${statusText}${report?.formatLegal && !report.playable ? ` · ${t("unavailable")}` : ""}${reasons.length ? ` · ${reasons.join(" · ")}` : ""}`;
         const content = (
           <>

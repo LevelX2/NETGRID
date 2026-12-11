@@ -27,10 +27,17 @@ export function agendaCampaignIdentity(objectiveKey: string): CampaignIdentity {
   return { ownerModuleId: "corp.score_agenda", objectiveKey };
 }
 
+export const CORP_DEFENSE_PORTFOLIO = {
+  moduleId: "corp.defend_servers",
+  dedupeKey: "server-defense-portfolio",
+} as const satisfies PlanInstanceIdentity;
+export const CORP_DEFENSE_PORTFOLIO_INSTANCE_ID =
+  compactPlanInstanceId(CORP_DEFENSE_PORTFOLIO);
+
 export function defenseCampaignIdentity(
-  objectiveKey = "server-defense-portfolio",
+  objectiveKey: string = CORP_DEFENSE_PORTFOLIO.dedupeKey,
 ): CampaignIdentity {
-  return { ownerModuleId: "corp.defend_servers", objectiveKey };
+  return { ownerModuleId: CORP_DEFENSE_PORTFOLIO.moduleId, objectiveKey };
 }
 
 export function compareCampaignIdentities(

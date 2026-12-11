@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 import { format } from "prettier";
+import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const directory = path.join(root, "docs/ui-designsets/runner-hardware");
 const manifest = JSON.parse(
@@ -29,8 +30,7 @@ for (const card of manifest.cards)
     const face = card[locale],
       bytes = await readFile(path.join(imageRoot, face.file));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), face.sha256);
-    assert.equal(bytes.readUInt32BE(16), 756);
-    assert.equal(bytes.readUInt32BE(20), 1056);
+    await validateFullCardImage(bytes, face.file);
   }
 const style = `*{box-sizing:border-box}body{margin:0;background:#171a1c;color:#f0e5e9;font:16px/1.5 Arial,sans-serif}main{max-width:1700px;padding:26px;margin:auto}h1{margin:0 0 7px;font-size:30px}p{color:#c6aebf;margin:0 0 18px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,input{font:inherit;border:1px solid #795d72;border-radius:6px;padding:8px 13px;background:#303438;color:#f7ecf2}button{cursor:pointer}button[aria-pressed=true]{background:#d5ba68;color:#271c23}input{min-width:240px}#count{margin:18px 0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}article[hidden]{display:none}h2{font-size:17px;line-height:1.3;min-height:44px;margin:0 0 7px}article button{padding:0;border:0;background:none;width:100%}img{display:block;width:100%;height:auto}small{color:#b6a4b2}dialog{border:1px solid #936d86;border-radius:9px;padding:16px;background:#211624;color:#f7ecf2;max-width:95vw;max-height:97vh}dialog::backdrop{background:#000c}.lightbox{display:grid;justify-items:center;gap:10px}dialog img{width:auto;max-width:85vw;height:auto;max-height:81vh}a{color:#ebc0a9}:focus-visible{outline:3px solid #edba88;outline-offset:3px}`;
 const setLabels = {
@@ -70,7 +70,7 @@ try {
       for (const card of manifest.cards.slice(start, start + 10)) {
         const bytes = await readFile(path.join(imageRoot, card[locale].file));
         rows.push(
-          `<figure><figcaption>${esc(card.title[locale])}</figcaption><img src="data:image/png;base64,${bytes.toString("base64")}"></figure>`,
+          `<figure><figcaption>${esc(card.title[locale])}</figcaption><img src="data:image/webp;base64,${bytes.toString("base64")}"></figure>`,
         );
       }
       await page.setContent(

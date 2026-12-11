@@ -2,6 +2,7 @@ import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
+import { evaluateKnownCentralAccessPayoff } from "../known-central-access-payoff";
 import { evaluateKnownRemoteAccessPayoff } from "../known-remote-access-payoff";
 import { projectKnownCorpCardAccessEffect } from "./known-corp-card-access-effect-projection";
 
@@ -59,6 +60,14 @@ export function runnerRigHasSuccessfulRunCreditReward(
       effect?.kind === "successful_run_end_credit_resource" && effect.amount > 0
     );
   });
+}
+
+/** Shared access-owner adapter for a freshly quoted central continuation. */
+export function runnerKnownCentralAccessPayoff(
+  input: AiDecisionInput,
+  serverId: string,
+) {
+  return evaluateKnownCentralAccessPayoff(input, serverId);
 }
 
 /** Shared access-owner adapter for a freshly quoted current Run continuation. */

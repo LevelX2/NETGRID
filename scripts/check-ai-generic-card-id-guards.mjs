@@ -57,34 +57,11 @@ const allowedCardIdUses = createAllowances([
       "The definition ID validates and advances the selected Vacuum Link encounter continuation.",
   },
   {
-    relativePath: "corp/defense/defense-discovery-support.ts",
-    cardId: 570,
-    category: "lifecycle_binding",
-    expectedCount: 1,
-    reason:
-      "The definition ID restores Dr. Dreff's resident delayed-success plan source.",
-  },
-  {
-    relativePath: "corp/defense/temporary-ice-choice.ts",
-    cardId: 570,
-    category: "lifecycle_binding",
-    expectedCount: 1,
-    reason:
-      "The shared choice binding validates Dr. Dreff's rezzed source on the successful-run fort.",
-  },
-  {
     relativePath: "runtime/selected-choices-for-decision.ts",
     cardId: 64,
     category: "lifecycle_binding",
     reason:
       "The definition ID validates the scored source of the already selected damage-replacement choice.",
-  },
-  {
-    relativePath: "corp/score/score-choice-binding.ts",
-    cardId: 25,
-    category: "lifecycle_binding",
-    reason:
-      "The definition ID validates the visible rezzed source of the already selected Satellite Monitors choice.",
   },
 ]);
 

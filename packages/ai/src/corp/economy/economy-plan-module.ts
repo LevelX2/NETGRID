@@ -21,15 +21,19 @@ import type {
   GuaranteeLevel,
   PriorityClass,
 } from "../../plans/plan-assessment";
+import { CORP_DEFENSE_PORTFOLIO } from "../../plans/compact-plan-identity";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type {
+  PlanMaterialization,
   PlanModule,
   PlanSchedulerContext,
 } from "../../plans/plan-scheduler";
 import { corpRestrictedRezPreparationCandidates } from "../../runtime/corp-restricted-credit-reserve";
 import {
   economyCandidates,
+  economyImmediateOperationStepValue,
+  economyVisibleCardPayoutStepValue,
   economyMaterialization,
   immediateCorpLiquidCreditGain,
 } from "./economy-routes";
@@ -42,28 +46,42 @@ import { corpHostedBankCycleForParentFunding } from "./hosted-credit-bank-cycle"
 import { corpFreeRezPayoutPreparation } from "./free-rez-payout-preparation";
 
 export function economyModule(): PlanModule {
+  type Entry = {
+    signal: CorpEconomyNeedSignal;
+    candidates?: PlanMaterialization["candidates"];
+  };
+  const decisions = new WeakMap<PlanSchedulerContext, Map<string, Entry>>();
+  const entries = (context: PlanSchedulerContext) => {
+    const cached = decisions.get(context);
+    if (cached) return cached;
+    const current = new Map<string, Entry>(
+      validatedEconomyNeeds(context).economyNeeds.map((signal) => [
+        signal.needId,
+        { signal },
+      ]),
+    );
+    decisions.set(context, current);
+    return current;
+  };
+  const currentEntry = (
+    context: PlanSchedulerContext,
+    signal: CorpEconomyNeedSignal,
+  ) => {
+    const entry = entries(context).get(signal.needId);
+    return entry?.signal.kind === signal.kind ? entry : undefined;
+  };
+  const boundCandidates = (context: PlanSchedulerContext, entry: Entry) =>
+    (entry.candidates ??= economyCandidates(context, entry.signal));
   return {
     moduleId: "corp.economy",
     side: "corp",
-    discover: (context) =>
-      validatedEconomyNeeds(context)
-        .economyNeeds.filter(
-          (signal) =>
-            (signal.kind === "restore_income" &&
-              signal.status === "restore_income") ||
-            signal.kind === "develop_campaign" ||
-            signal.kind === "convert_immediate_operation" ||
-            signal.kind === "convert_visible_card_payout" ||
-            signal.kind === "prepare_immediate_operation" ||
-            signal.kind === "develop_liquidity" ||
-            signal.kind === "resolve_reserve_withdrawal" ||
-            signal.kind === "resolve_normal_advance_reward" ||
-            signal.kind === "resolve_start_rez_choice" ||
-            signal.kind === "resolve_optional_action_capacity_offer" ||
-            ("gap" in signal && signal.gap > 0),
-        )
-        .map((signal) =>
-          proposal({
+    discover: (context) => {
+      decisions.delete(context);
+      return [...entries(context).values()]
+        .filter(({ signal }) => economySignalCanPropose(signal))
+        .map((entry) => {
+          const { signal } = entry;
+          return proposal({
             moduleId: "corp.economy",
             dedupeKey: signal.needId,
             ...(signal.kind === "resolve_normal_advance_reward" &&
@@ -85,7 +103,7 @@ export function economyModule(): PlanModule {
               signal.kind === "prepare_immediate_operation"
                 ? { kind: "card", id: signal.sourceInstanceId }
                 : { kind: "capability", id: signal.needId },
-            routeExists: economyCandidates(context, signal).length > 0,
+            routeExists: boundCandidates(context, entry).length > 0,
             supportable:
               signal.kind === "develop_campaign" &&
               signal.restrictedCreditNeed !== undefined,
@@ -97,21 +115,21 @@ export function economyModule(): PlanModule {
                   persistencePolicy: "flexible_support" as const,
                 }
               : {}),
-          }),
-        ),
+          });
+        });
+    },
     assess: (instance, context, portfolio) => {
       const current = state<EconomyState>(instance);
-      const currentSignal = validatedEconomyNeeds(context).economyNeeds.find(
-        (signal) =>
-          signal.needId === current.signal.needId &&
-          signal.kind === current.signal.kind,
-      );
+      const entry = currentEntry(context, current.signal);
+      const currentSignal = entry?.signal;
       return assessment(
         instance,
         corpEconomyPriorityClass(currentSignal ?? current.signal),
-        currentSignal !== undefined &&
-          economyCandidates(context, currentSignal).length > 0,
-        economyAssessmentValue(currentSignal ?? current.signal),
+        entry !== undefined && boundCandidates(context, entry).length > 0,
+        economyAssessmentValue(
+          currentSignal ?? current.signal,
+          context.input.playerView.own.corpCreditGainDebt ?? 0,
+        ),
         portfolio.executorInstanceId,
         currentSignal?.kind === "develop_campaign" &&
           currentSignal.restrictedCreditNeed
@@ -127,14 +145,28 @@ export function economyModule(): PlanModule {
           : [],
       );
     },
-    materialize: (instance, _assessment, context) => ({
-      ...economyMaterialization(
+    materialize: (instance, _assessment, context) => {
+      const previous = state<EconomyState>(instance).signal;
+      const entry = currentEntry(context, previous);
+      return economyMaterialization(
         instance,
-        context,
-        state<EconomyState>(instance).signal,
-      ),
-    }),
+        entry?.signal ?? previous,
+        entry ? boundCandidates(context, entry) : [],
+      );
+    },
   };
+}
+
+function economySignalCanPropose(signal: CorpEconomyNeedSignal): boolean {
+  switch (signal.kind) {
+    case "restore_income":
+      return signal.status === "restore_income";
+    case "reserve":
+    case "parent_funding":
+      return signal.gap > 0;
+    default:
+      return true;
+  }
 }
 
 function validatedEconomyNeeds(
@@ -211,7 +243,8 @@ function validatedEconomyNeeds(
         ? signal.actionIds.every((actionId) =>
             validFundingActions.has(actionId),
           )
-        : signal.fundingRouteAssessment?.status === "uncovered" &&
+        : (signal.fundingRouteAssessment?.status === "uncovered" ||
+            signal.fundingRouteAssessment?.status === "search_incomplete") &&
           signal.fundingRouteAssessment.headActionId === undefined;
     return (
       !parentProject ||
@@ -296,7 +329,8 @@ function validatedEconomyNeeds(
         ? signal.actionIds.every((actionId) =>
             validFundingActions.has(actionId),
           )
-        : signal.fundingRouteAssessment?.status === "uncovered" &&
+        : (signal.fundingRouteAssessment?.status === "uncovered" ||
+            signal.fundingRouteAssessment?.status === "search_incomplete") &&
           signal.fundingRouteAssessment.headActionId === undefined;
     return (
       !ambush ||
@@ -409,10 +443,9 @@ function validatedEconomyNeeds(
       removalCondition: `Bind punish funding need ${invalidPunishParent.needId} to the exact complete current quoted campaign route, inherited parent priority, same-turn funding horizon and current liquid-credit action.`,
     });
   }
-  const expectedDefenseParent = planInstanceIdForProposal({
-    moduleId: "corp.defend_servers",
-    dedupeKey: "server-defense-portfolio",
-  });
+  const expectedDefenseParent = planInstanceIdForProposal(
+    CORP_DEFENSE_PORTFOLIO,
+  );
   const invalidDefenseParent = currentDomain.economyNeeds.find((signal) => {
     if (signal.kind !== "parent_funding") return false;
     const isDefenseFundingShape =
@@ -617,24 +650,19 @@ export function corpEconomyPriorityClass(
   return "P5";
 }
 
-function economyAssessmentValue(signal: CorpEconomyNeedSignal): number {
+function economyAssessmentValue(
+  signal: CorpEconomyNeedSignal,
+  debt: number,
+): number {
   if (signal.kind === "restore_income") return signal.improvement;
   if (signal.kind === "parent_funding" && signal.restrictedCreditFunding) {
     return signal.gap * 20;
   }
   if (signal.kind === "develop_liquidity") return -9_999;
-  if (signal.kind === "convert_immediate_operation") {
-    return (
-      signal.conversion.netLiquidCreditGain * 20 +
-      signal.conversion.cardsDrawn * 20
-    );
-  }
-  if (signal.kind === "convert_visible_card_payout") {
-    return (
-      (signal.withdrawalCampaign?.projectedNetCredits ??
-        signal.conversion.netLiquidCreditGain) * 20
-    );
-  }
+  if (signal.kind === "convert_immediate_operation")
+    return economyImmediateOperationStepValue(signal, debt);
+  if (signal.kind === "convert_visible_card_payout")
+    return economyVisibleCardPayoutStepValue(signal, debt);
   if (signal.kind === "prepare_immediate_operation") {
     return 50 + signal.futureConversion.strategicEconomyValue * 10;
   }

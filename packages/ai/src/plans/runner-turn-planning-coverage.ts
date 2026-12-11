@@ -103,7 +103,7 @@ export const RUNNER_TURN_PLANNING_MODULE_COVERAGE: readonly RunnerTurnPlanningMo
     },
     {
       moduleId: "runner.score_installed_agenda",
-      horizonCapability: "campaign_capable",
+      horizonCapability: "current_turn_only",
       ownerKind: "agenda",
       semanticActionPatterns: [
         "score.agenda",
@@ -187,6 +187,7 @@ export const RUNNER_TURN_PLANNING_MODULE_COVERAGE: readonly RunnerTurnPlanningMo
         "card_ability.*",
         "install.card",
         "play.runner_event",
+        "choice.resolve",
       ],
     },
     {

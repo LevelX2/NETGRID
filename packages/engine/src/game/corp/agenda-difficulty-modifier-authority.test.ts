@@ -20,28 +20,32 @@ const corporateWar = 408;
 const directors = 401;
 const washington = 586;
 
-function prepare(region?: number, agenda = tycho, directorsCount = 1) {
+function prepare(
+  region?: number,
+  agenda = tycho,
+  directorsCount = 1,
+  counters = 3,
+) {
+  const cards = ONR_V1_9_19_AGENDA_OVERADVANCE_CORP_DECK.cards.map((entry) =>
+    entry.id === directors ? { ...entry, quantity: directorsCount } : entry,
+  );
+  if (region !== undefined && !cards.some((entry) => entry.id === region)) {
+    cards.push({ id: region, quantity: 1 });
+  }
   const state = apply(
     createGameAfterSetup({
       seed: "agenda-difficulty-modifier-authority",
       runnerDeck: ONR_V1_9_19_AGENDA_OVERADVANCE_RUNNER_DECK,
       corpDeck: {
         ...ONR_V1_9_19_AGENDA_OVERADVANCE_CORP_DECK,
-        cards: [
-          ...ONR_V1_9_19_AGENDA_OVERADVANCE_CORP_DECK.cards.map((entry) =>
-            entry.id === directors
-              ? { ...entry, quantity: directorsCount }
-              : entry,
-          ),
-          { id: agenda, quantity: 1 },
-        ],
+        cards: [...cards, { id: agenda, quantity: 1 }],
       },
     }),
     "corp",
     (action) => action.type === "mandatory_draw",
   );
   const agendaId = putCorpRootInRemote(state, agenda);
-  state.cardInstances[agendaId]!.advancementCounters = 3;
+  state.cardInstances[agendaId]!.advancementCounters = counters;
   if (region) {
     const regionId = putCorpRootInRemote(state, region);
     state.cardInstances[regionId]!.rezzed = true;
@@ -79,6 +83,46 @@ describe("agenda difficulty follows declared modifiers", () => {
           .servers.find((s) => s.id === "r1")!
           .root.find((c) => !c.known),
       ).not.toHaveProperty("advancementRequirement");
+    },
+  );
+
+  it.each([
+    ["Graue Operation", 638, 123, 3, 3, ["gray_ops"]],
+    ["Forschung", 697, 130, 3, 3, ["research"]],
+    ["Schwarze Operation", 724, 135, 4, 4, ["black_ops"]],
+    ["Anlage", 656, 123, 3, 4, ["asset"]],
+    ["Der nächste Großauftrag", 688, 123, 2, 3, []],
+  ] as const)(
+    "uses the declared Wartungsfenster subtype for %s",
+    (_name, agenda, region, counters, requirement, subtypes) => {
+      const { state, agendaId } = prepare(region, agenda, 1, counters);
+      const visibleAgenda = getPlayerView(state, "corp")
+        .servers.find((server) => server.id === "r1")!
+        .root.find((card) => card.instanceId === agendaId);
+      expect(visibleAgenda).toMatchObject({
+        advancementRequirement: requirement,
+        subtypes,
+      });
+      expect(
+        visibleCorpScoreContinuationQuote(state, agendaId, "r1"),
+      ).toMatchObject({
+        complete: true,
+        remainingAdvancementCounters: requirement - counters,
+      });
+      if (counters < requirement) {
+        expect(getLegalActions(state, "corp")).not.toContainEqual(
+          expect.objectContaining({ type: "score_agenda" }),
+        );
+        return;
+      }
+      const scored = apply(
+        state,
+        "corp",
+        (action) => action.type === "score_agenda",
+      );
+      expect(getPlayerView(scored, "corp").own.scoreArea).toContainEqual(
+        expect.objectContaining({ instanceId: agendaId, subtypes }),
+      );
     },
   );
 

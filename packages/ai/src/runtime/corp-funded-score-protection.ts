@@ -67,28 +67,47 @@ export function selectCorpFundedAndStagedProtectionRoutes<T>(
     preferAffordableProgress?: (route: T) => boolean;
   }>,
 ): CorpFundedAndStagedRouteSelection<T> {
-  const satisfying = params.routes
-    .filter(params.satisfiesObjective)
-    .slice()
-    .sort(params.compareSatisfying);
-  const affordable = params.routes.filter(
-    (route) => params.totalRezCost(route) <= params.availableRezCredits,
-  );
-  const fundedSatisfying = affordable
-    .filter(params.satisfiesObjective)
-    .slice()
-    .sort(params.compareSatisfying)[0];
-  const affordableProgress = affordable
-    .filter((route) => !params.satisfiesObjective(route))
-    .slice()
-    .sort(params.compareProgress);
-  const preferredProgress = params.preferAffordableProgress
-    ? affordableProgress.find(params.preferAffordableProgress)
-    : undefined;
-  const funded = fundedSatisfying ?? preferredProgress ?? affordableProgress[0];
-  const minimumSatisfying = satisfying[0];
-  const staged =
-    minimumSatisfying ?? params.routes.slice().sort(params.compareProgress)[0];
+  let minimumSatisfying: T | undefined;
+  let fundedSatisfying: T | undefined;
+  let affordableProgress: T | undefined;
+  let preferredProgress: T | undefined;
+  let stagedProgress: T | undefined;
+  for (const route of params.routes) {
+    const affordable = params.totalRezCost(route) <= params.availableRezCredits;
+    if (params.satisfiesObjective(route)) {
+      if (
+        minimumSatisfying === undefined ||
+        params.compareSatisfying(route, minimumSatisfying) < 0
+      )
+        minimumSatisfying = route;
+      if (
+        affordable &&
+        (fundedSatisfying === undefined ||
+          params.compareSatisfying(route, fundedSatisfying) < 0)
+      )
+        fundedSatisfying = route;
+      continue;
+    }
+    if (
+      stagedProgress === undefined ||
+      params.compareProgress(route, stagedProgress) < 0
+    )
+      stagedProgress = route;
+    if (!affordable) continue;
+    if (
+      affordableProgress === undefined ||
+      params.compareProgress(route, affordableProgress) < 0
+    )
+      affordableProgress = route;
+    if (
+      params.preferAffordableProgress?.(route) &&
+      (preferredProgress === undefined ||
+        params.compareProgress(route, preferredProgress) < 0)
+    )
+      preferredProgress = route;
+  }
+  const funded = fundedSatisfying ?? preferredProgress ?? affordableProgress;
+  const staged = minimumSatisfying ?? stagedProgress;
   return {
     ...(funded ? { funded } : {}),
     ...(staged ? { staged } : {}),
@@ -105,6 +124,22 @@ export type CorpScoreReserve = Readonly<{
   creditBreakdown: readonly CorpScoreReserveCredit[];
   hardClickReserve: number;
 }>;
+
+/** The current and rez bills still need cash. Only the matching agenda's
+ * advancement reserve can move one credit to its following Corp turn. */
+export function reserveOneAdvanceCreditNextCorpTurn(
+  reserve: CorpScoreReserve,
+  agendaInstanceId: string,
+): CorpScoreReserve {
+  return {
+    ...reserve,
+    creditBreakdown: reserve.creditBreakdown.map((item) =>
+      item.reserveId === `remaining_advancement:${agendaInstanceId}`
+        ? { ...item, credits: item.credits - 1 }
+        : item,
+    ),
+  };
+}
 
 export type CorpFundedScoreProtectionIceInput = CorpScoreProtectionIceInput &
   Readonly<{
@@ -159,6 +194,7 @@ export type KnownCorpFundedScoreProtectionAssessment =
       clicksAfterDefense: number;
       preservesScoreCreditReserve: boolean;
       preservesHardClickReserve: boolean;
+      rezSearchIncomplete?: true;
       minimumSatisfyingRezCost?: number;
       minimumSatisfyingRezCosts?: readonly CorpSelectedRezCost[];
       minimumSatisfyingProtection?: KnownCorpScoreProtectionAssessment;
@@ -198,6 +234,13 @@ export type CorpBestFundedScoreProtectionInput = Readonly<{
   installSourceCardId?: string;
   preferPostInstallSourceProgress?: boolean;
   requireCompleteRezAssessment?: true;
+  /** Current approach only. Conditional native inner quotes are valid for
+   * subsets that leave every declared skipped outer source unrezzed. */
+  currentRunContinuation?: Readonly<{
+    runId: number;
+    targetServerId: string;
+    currentIceIndex: number;
+  }>;
   runnerRig: readonly VisibleCard[];
   runnerDeckCount?: number;
   runnerSetAside?: readonly VisibleCard[];
@@ -373,9 +416,10 @@ type EnumeratedAssessment = Readonly<{
   totalAgendaPointCost: number;
 }>;
 
-const MAX_EXACT_REZ_CANDIDATES = 12;
+const MAX_REZ_ASSESSMENTS = 4096;
 
 type CompleteRezQuoteRead =
+  | Readonly<{ status: "unavailable_current_run_projection" }>
   | Readonly<{
       status: "known";
       definitionId: number;
@@ -484,10 +528,28 @@ export function assessBestFundedCorpScoreProtection(
     );
   }
 
+  const continuation = input.currentRunContinuation;
+  if (
+    continuation &&
+    (!nonNegativeSafeInteger(continuation.runId) ||
+      continuation.targetServerId !== input.targetServerId ||
+      continuation.currentIceIndex !== input.serverIce.length - 1)
+  )
+    return unknownFundedAssessment(
+      input,
+      "post_rez_run_quote_drift",
+      reserve.totalCredits,
+      ["currentRunContinuationBindingDrift:true"],
+    );
+  const unavailableRezIds: string[] = [];
   const candidates: RezCandidate[] = [];
   for (const ice of input.serverIce) {
     if (ice.rezzed === true) continue;
     const quote = readCompleteFundedRezQuote(ice, input);
+    if (quote.status === "unavailable_current_run_projection") {
+      unavailableRezIds.push(ice.instanceId);
+      continue;
+    }
     if (quote.status === "unknown") {
       return unknownFundedAssessment(
         input,
@@ -517,27 +579,6 @@ export function assessBestFundedCorpScoreProtection(
       });
     }
   }
-  const candidateIceCount = new Set(
-    candidates.map((candidate) => candidate.ice.instanceId),
-  ).size;
-  if (
-    candidateIceCount > MAX_EXACT_REZ_CANDIDATES ||
-    exactRezSelectionCount(candidates) > 2 ** MAX_EXACT_REZ_CANDIDATES
-  ) {
-    return unknownFundedAssessment(
-      input,
-      "search_space_exceeded",
-      reserve.totalCredits,
-      [
-        "fundedScoreProtectionKnown:false",
-        `rezCandidateCount:${candidateIceCount}`,
-        `rezOptionCount:${candidates.length}`,
-        `maximumExactRezCandidateCount:${MAX_EXACT_REZ_CANDIDATES}`,
-      ],
-    );
-  }
-
-  const selections = enumerateRezSelections(candidates);
   const availableRezCredits = Math.max(
     0,
     input.availableCorpCredits - reserve.totalCredits,
@@ -545,10 +586,48 @@ export function assessBestFundedCorpScoreProtection(
   const knownAssessments: EnumeratedAssessment[] = [];
   const unknownSubsetReasons = new Set<string>();
   let unknownSubsetCount = 0;
+  let minimumWitness: EnumeratedAssessment | undefined;
+  let fundedWitness: EnumeratedAssessment | undefined;
+  const selections = enumerateRezSelections(
+    rezCandidateGroups(candidates),
+    (totalRezCost, totalAgendaPointCost, size) => {
+      if (totalAgendaPointCost > input.availableCorpAgendaPoints) return true;
+      if (input.requireCompleteRezAssessment || !minimumWitness || !fundedWitness)
+        return false;
+      // Future selections only add nonnegative credit and agenda-point costs.
+      // If they cannot improve either satisfying witness, no progress route
+      // can replace these winners. Keep equivalent costs for the exact tie.
+      const costs = (witness: EnumeratedAssessment) =>
+        totalAgendaPointCost - witness.totalAgendaPointCost ||
+        totalRezCost - witness.totalRezCost ||
+        size - witness.selectedRezCosts.length;
+      return costs(minimumWitness) > 0 &&
+        (totalRezCost > availableRezCredits || costs(fundedWitness) > 0);
+    },
+  );
+  let assessedSubsets = 0;
+  let rezSearchIncomplete = false;
+  let provedOptimalWithoutRez = false;
   for (const selection of selections) {
+    if (assessedSubsets++ === MAX_REZ_ASSESSMENTS) {
+      rezSearchIncomplete = true;
+      break;
+    }
     const selectedById = new Map(
       selection.map((candidate) => [candidate.ice.instanceId, candidate.ice]),
     );
+    // These are conditional alternatives, never a quote for rezing an outer
+    // source and an inner source together. Evaluate only compatible subsets.
+    if (
+      selection.some(
+        ({ ice }) =>
+          ice.effectivePostRezRunQuote?.complete &&
+          ice.effectivePostRezRunQuote.unrezzedOuterContinuation?.skippedIceIds.some(
+            (id) => selectedById.has(id),
+          ),
+      )
+    )
+      continue;
     const selectedRezCosts = selection.map(
       (candidate) => candidate.selectedCost,
     );
@@ -621,6 +700,29 @@ export function assessBestFundedCorpScoreProtection(
       totalAgendaPointCost,
     };
     knownAssessments.push(assessment);
+    // Zero agenda points, credits and rez actions are the absolute minimum
+    // of the ordering, even when optional layers remain unexamined.
+    if (
+      selection.length === 0 &&
+      protection.protectsScore &&
+      !input.requireCompleteRezAssessment &&
+      candidates.length > 0
+    ) {
+      provedOptimalWithoutRez = true;
+      break;
+    }
+    if (protection.protectsScore) {
+      if (
+        !minimumWitness ||
+        satisfyingAssessmentIsBetter(assessment, minimumWitness)
+      )
+        minimumWitness = assessment;
+      if (
+        totalRezCost <= availableRezCredits &&
+        (!fundedWitness || satisfyingAssessmentIsBetter(assessment, fundedWitness))
+      )
+        fundedWitness = assessment;
+    }
   }
   const selectedRoutes = selectCorpFundedAndStagedProtectionRoutes({
     routes: knownAssessments,
@@ -640,8 +742,19 @@ export function assessBestFundedCorpScoreProtection(
       : {}),
   });
   const best = selectedRoutes.funded;
-  const minimumSatisfying = selectedRoutes.minimumSatisfying;
-  if (!best || (input.requireCompleteRezAssessment && unknownSubsetCount > 0)) {
+  if (rezSearchIncomplete && (!best?.protection.protectsScore || input.requireCompleteRezAssessment)) {
+    return unknownFundedAssessment(input, "search_space_exceeded", reserve.totalCredits, [
+      "fundedScoreProtectionKnown:false",
+      `maximumRezAssessments:${MAX_REZ_ASSESSMENTS}`,
+      `knownRezAssessmentCount:${knownAssessments.length}`,
+    ]);
+  }
+  const minimumSatisfying = rezSearchIncomplete ? undefined : selectedRoutes.minimumSatisfying;
+  if (
+    !best ||
+    (input.requireCompleteRezAssessment &&
+      (unknownSubsetCount > 0 || unavailableRezIds.length > 0))
+  ) {
     return unknownFundedAssessment(
       input,
       "subset_assessment_unknown",
@@ -702,6 +815,7 @@ export function assessBestFundedCorpScoreProtection(
     clicksAfterDefense,
     preservesScoreCreditReserve,
     preservesHardClickReserve,
+    ...(rezSearchIncomplete ? { rezSearchIncomplete: true as const } : {}),
     fundedProtection,
     ...(minimumSatisfying !== undefined
       ? {
@@ -733,7 +847,15 @@ export function assessBestFundedCorpScoreProtection(
             `minimumAdditionalClicksToSatisfy:${minimumAdditionalClicksToSatisfy}`,
           ]
         : []),
+      `unavailableCurrentRunRezCount:${unavailableRezIds.length}`,
+      ...unavailableRezIds.map(
+        (id) => `unavailableCurrentRunRez:${id}:active_run_context`,
+      ),
+      ...(provedOptimalWithoutRez
+        ? ["rezSearchCompletedByZeroCostOptimum:true"]
+        : []),
       `unknownSubsetCount:${unknownSubsetCount}`,
+      ...(rezSearchIncomplete ? ["rezSearchIncomplete:true"] : []),
       ...[...unknownSubsetReasons]
         .sort()
         .map((reason) => `unknownSubsetReason:${reason}`),
@@ -1620,7 +1742,11 @@ function readCompleteFundedRezQuote(
   ice: CorpFundedScoreProtectionIceInput,
   input: Pick<
     CorpBestFundedScoreProtectionInput,
-    "targetServerId" | "observedAtStateVersion" | "runnerRig"
+    | "targetServerId"
+    | "observedAtStateVersion"
+    | "runnerRig"
+    | "serverIce"
+    | "currentRunContinuation"
   >,
 ): CompleteRezQuoteRead {
   const quote = ice.effectiveRezCostQuote;
@@ -1647,10 +1773,45 @@ function readCompleteFundedRezQuote(
   let projectedIce = ice;
   if (quote.context === "installed" && quote.costKind === "fixed") {
     const post = ice.effectivePostRezRunQuote;
-    // This service composes simultaneous rez subsets. A declared skip of outer
-    // layers belongs exclusively to the current-run continuation owner.
-    if (post?.complete && post.unrezzedOuterContinuation)
-      return { status: "unknown", reason: "post_rez_run_quote_drift" };
+    const continuation = input.currentRunContinuation;
+    const index = input.serverIce.findIndex(
+      (c) => c.instanceId === ice.instanceId,
+    );
+    const postBindingCurrent =
+      post &&
+      post.context === "installed_post_rez" &&
+      post.cardId === ice.instanceId &&
+      post.iceDefinitionId === ice.definitionId &&
+      post.targetServerId === input.targetServerId &&
+      post.projectedServerId === input.targetServerId &&
+      post.expiresAtStateVersion === input.observedAtStateVersion;
+    // An explicitly out-of-scope alternative is not a missing mandatory fact
+    // of an independently quoted subset. Keep it unavailable and diagnostic.
+    if (
+      continuation &&
+      postBindingCurrent &&
+      !post.complete &&
+      post.reason === "active_run_context" &&
+      index >= 0 &&
+      index < continuation.currentIceIndex
+    )
+      return { status: "unavailable_current_run_projection" };
+    if (post?.complete && post.unrezzedOuterContinuation) {
+      const assumption = post.unrezzedOuterContinuation;
+      const outer = input.serverIce.slice(index + 1);
+      if (
+        !continuation ||
+        !postBindingCurrent ||
+        index < 0 ||
+        assumption.runId !== continuation.runId ||
+        assumption.assumption !== "outer_ice_remain_unrezzed" ||
+        outer.length === 0 ||
+        outer.some((c) => c.rezzed) ||
+        assumption.skippedIceIds.length !== outer.length ||
+        outer.some((c, i) => assumption.skippedIceIds[i] !== c.instanceId)
+      )
+        return { status: "unknown", reason: "post_rez_run_quote_drift" };
+    }
     if (post) {
       if (
         post.context !== "installed_post_rez" ||
@@ -2222,34 +2383,36 @@ function normalizeScoreReserve(reserve: CorpScoreReserve):
   };
 }
 
-function enumerateRezSelections(
-  candidates: readonly RezCandidate[],
-): RezCandidate[][] {
-  const groups = rezCandidateGroups(candidates);
-  const selections: RezCandidate[][] = [];
-  const visit = (index: number, selected: RezCandidate[]): void => {
-    if (index >= groups.length) {
-      selections.push(selected.slice());
+function* enumerateRezSelections(
+  groups: readonly (readonly RezCandidate[])[],
+  pruned: (credits: number, agendaPoints: number, size: number) => boolean,
+): Generator<readonly RezCandidate[]> {
+  const selected: RezCandidate[] = [];
+  function* visit(
+    from: number,
+    remaining: number,
+    credits: number,
+    agendaPoints: number,
+  ): Generator<readonly RezCandidate[]> {
+    if (pruned(credits, agendaPoints, selected.length + remaining)) return;
+    if (remaining === 0) {
+      yield selected;
       return;
     }
-    visit(index + 1, selected);
-    for (const option of groups[index]!) {
-      selected.push(option);
-      visit(index + 1, selected);
-      selected.pop();
+    for (let index = from; index <= groups.length - remaining; index++) {
+      for (const option of groups[index]!) {
+        selected.push(option);
+        yield* visit(
+          index + 1,
+          remaining - 1,
+          credits + option.selectedCost.credits,
+          agendaPoints + (option.selectedCost.agendaPoints ?? 0),
+        );
+        selected.pop();
+      }
     }
-  };
-  visit(0, []);
-  return selections;
-}
-
-function exactRezSelectionCount(candidates: readonly RezCandidate[]): number {
-  let count = 1;
-  for (const group of rezCandidateGroups(candidates)) {
-    count *= group.length + 1;
-    if (!Number.isSafeInteger(count)) return Number.POSITIVE_INFINITY;
   }
-  return count;
+  for (let size = 0; size <= groups.length; size++) yield* visit(0, size, 0, 0);
 }
 
 function rezCandidateGroups(

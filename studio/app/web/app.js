@@ -411,6 +411,7 @@
     $("#new-run-button").hidden =
       currentView === "design" || !!snapshot?.basicDesignOrders.length;
     $("#new-basic-design-button").disabled = !canWrite();
+    $("#import-original-cards-button").disabled = !canWrite();
     $("#new-run-button").title = projectOwnsWorkspace()
       ? "Der aktive Setauftrag plant seine Arbeitsrunden selbst."
       : "Neue begrenzte Arbeitsrunde anlegen";
@@ -4878,6 +4879,9 @@
   $("#new-run-button").addEventListener("click", showRunDialog);
   $("#new-basic-design-button").addEventListener("click", () =>
     basicDesignUI.openStart(),
+  );
+  $("#import-original-cards-button").addEventListener("click", () =>
+    basicDesignUI.openOriginalImport(),
   );
   window.addEventListener("hashchange", route);
   window.addEventListener("pagehide", () => {

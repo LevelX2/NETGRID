@@ -12,7 +12,11 @@ import { runnerCandidateExecutesProgramSearch } from "../../runtime/runner-progr
 import { runnerCandidateSourceDefinitionId } from "../../runtime/runner-action-source-facts";
 import { uniqueBy } from "../../runtime/collection";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
-import type { AiDecisionInput, CardDefinitionId, VisibleCard } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  CardDefinitionId,
+  VisibleCard,
+} from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
@@ -35,6 +39,7 @@ import type { RunnerCoverageServices } from "./coverage-services";
 import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { currentRunnerCoverageBankPayout } from "../credit-bank/credit-bank-coverage-funding";
+import { projectRunnerRigForKnownPath } from "./projected-rig-path";
 export function runnerCoverageSearchLifecycleBinding(
   gap: RunnerCoverageGapSignal,
   candidates: readonly Pick<
@@ -167,25 +172,30 @@ export function runnerUrgentRemoteCoverageConversionQuote(
   if (input.playerView.own.clicks < requiredClicksAfterFunding) {
     return undefined;
   }
+  const projection = projectRunnerRigForKnownPath(input, [
+    ...(input.playerView.own.rig ?? []),
+    visibleAnswer,
+  ]);
+  if (projection.status === "unknown") return undefined;
+  const projectedServer = projection.input.playerView.servers.find(
+    (s) => s.id === server.id,
+  )!;
+  const projectedRig = projection.input.playerView.own.rig!;
   const quoteLiquidity = Number.MAX_SAFE_INTEGER;
   const projectedPath = assessKnownRezzedIcePath(
-    server.ice,
-    [...(input.playerView.own.rig ?? []), visibleAnswer],
-    runnerRunPathCreditBudgetWithVisiblePools(
-      quoteLiquidity,
-      input.playerView.own.rig ?? [],
-      {
-        excludeStealthCredits:
-          server.statuses?.some(
-            (status) =>
-              status.kind === "run_payment_restriction" &&
-              status.restriction === "runner_stealth_bit_payment_sources",
-          ) === true,
-      },
-    ),
-    server.root,
-    input.playerView.opponent.credits,
-    runnerCoverageTraceContext(input, candidates),
+    projectedServer.ice,
+    projectedRig,
+    runnerRunPathCreditBudgetWithVisiblePools(quoteLiquidity, projectedRig, {
+      excludeStealthCredits:
+        server.statuses?.some(
+          (status) =>
+            status.kind === "run_payment_restriction" &&
+            status.restriction === "runner_stealth_bit_payment_sources",
+        ) === true,
+    }),
+    projectedServer.root,
+    projection.input.playerView.opponent.credits,
+    runnerCoverageTraceContext(projection.input, candidates),
   );
   const projectedKnownPathCost = projectedPath.visibleBreakCost;
   if (

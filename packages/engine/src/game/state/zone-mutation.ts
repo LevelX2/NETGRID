@@ -50,13 +50,36 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   specialZones.removedFromGame = specialZones.removedFromGame.filter(
     (id) => id !== cardId,
   );
+  if (
+    state.run?.encounterInstalledCardSnapshot?.sourceCardInstanceId === cardId
+  )
+    delete state.run.encounterInstalledCardSnapshot;
   if (wasInstalledCard) {
+    if (state.run?.usedIcebreakerIdsThisEncounter)
+      state.run.usedIcebreakerIdsThisEncounter =
+        state.run.usedIcebreakerIdsThisEncounter.filter((id) => id !== cardId);
+    if (state.strengthCounterTransfer)
+      state.strengthCounterTransfer.usedBreakerIds =
+        state.strengthCounterTransfer.usedBreakerIds.filter(
+          (id) => id !== cardId,
+        );
     state.corpDevelopment.continuouslyInstalledCardIds =
       state.corpDevelopment.continuouslyInstalledCardIds.filter(
         (id) => id !== cardId,
       );
-    if (instanceBeforeMove) delete instanceBeforeMove.hostedCreditsReserved;
+    if (instanceBeforeMove) {
+      delete instanceBeforeMove.hostedCreditsReserved;
+      delete instanceBeforeMove.hostedCreditsSpentSinceRefresh;
+    }
     clearCardCounters(state, cardId);
+    if (state.run?.pendingBreakerHostedCredits) {
+      state.run.pendingBreakerHostedCredits =
+        state.run.pendingBreakerHostedCredits.filter(
+          (record) => record.sourceCardId !== cardId,
+        );
+      if (!state.run.pendingBreakerHostedCredits.length)
+        delete state.run.pendingBreakerHostedCredits;
+    }
     // Installation-bound effects cannot follow this object through a leave/reinstall.
     // Source-bound uses and aftermath on OTHER targets intentionally survive.
     if (state.run?.encounterEndIceCounters) {

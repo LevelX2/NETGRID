@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Sunburst-Schädelschnittstelle",
         rulesText:
-          "+1 MU und +1 Handgröße.\n\nLege beim Installieren [1] aus der Bank auf Sunburst-Schädelschnittstelle. Nutze ihn nur für Icebreaker während Runs, außer für Noisy-Icebreaker. Wird er verwendet, fülle ihn zu Beginn deines nächsten Zuges auf.\n\n(Es darf nur ein Deck im Spiel sein. Trashe alle älteren Decks.)",
+          "+1 MU und +1 Handgröße.\n\nLege beim Installieren [1] aus der Bank auf Sunburst-Schädelschnittstelle. Nutze ihn nur für Icebreaker während Runs, außer für auffällige Icebreaker. Wird er verwendet, fülle ihn zu Beginn deines nächsten Zuges auf.\n\n(Es darf nur ein Deck im Spiel sein. Trashe alle älteren Decks.)",
       },
     },
   },

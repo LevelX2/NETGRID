@@ -38,7 +38,7 @@ import * as agendaPointPayment from "../state/corp-agenda-point-cost";
 afterEach(() => vi.restoreAllMocks());
 
 function fixture(credits: number, glacierCopies = 1) {
-  const required = [94, 75, 83, 456, 79, 622, 491, 90, 11, 72, 15, 401];
+  const required = [94, 75, 83, 456, 79, 622, 491, 90, 11, 72, 15, 401, 1021];
   const runnerRequired = [50, 54, 248, 351];
   let state = createGameAfterSetup({
     seed: "post-install-exact-source-rez",
@@ -197,7 +197,7 @@ function nativeRunnerInstallation(definitionId: number) {
 }
 
 describe("exact source-only post-install rez branches", () => {
-  it.each([491, 622, 90])(
+  it.each([491, 622, 90, 1021])(
     "binds the sole fixed source %s to one fresh whole-fort branch and its actual replay",
     (definitionId) => {
       const state = fixture(30);
@@ -230,34 +230,39 @@ describe("exact source-only post-install rez branches", () => {
     },
   );
 
-  it("freshly quotes Dog Pile's 0-to-1 change after one fixed source rez instead of composing its old row", () => {
-    const state = fixture(30);
-    const inner = putCorpIceOnServer(state, "hq", 79);
-    state.cardInstances[inner]!.rezzed = true;
-    state.cardInstances[inner]!.faceup = true;
-    const source = moveCorpCardToHq(state, 491);
-    const action = install(state, source, "hq");
-    expect(action.payload?.postInstallRezQuoteDomain).toBe("single_source_rez");
-    const fort = JSON.parse(
-      action.payload!.postInstallFortRunQuoteJson as string,
-    );
-    expect(fort.rezComposition).toMatchObject({
-      status: "not_certified",
-      reason: "relative_ice_dependency",
-    });
-    const result = quote(action);
-    if (!result.complete) throw new Error(result.reason);
-    const before = result.installedIce[0]!;
-    if (!before.rezzed)
-      throw new Error("Expected the existing rezzed receiver");
-    expect(before.effectiveRunQuote.effectiveStrength).toBe(0);
-    const after = result.branches[0]!.ice[0]!.effectiveRunQuote;
-    expect(after.effectiveStrength).toBe(1);
-    expect(
-      after.subroutines.find((sub) => sub.type === "do_damage")?.amount,
-    ).toBe(1);
-    rezBranch(state, action, result.branches[0]!);
-  });
+  it.each([491, 1021])(
+    "freshly quotes Dog Pile and source %s after its actual rez lifecycle instead of composing old rows",
+    (definitionId) => {
+      const state = fixture(30);
+      const inner = putCorpIceOnServer(state, "hq", 79);
+      state.cardInstances[inner]!.rezzed = true;
+      state.cardInstances[inner]!.faceup = true;
+      const source = moveCorpCardToHq(state, definitionId);
+      const action = install(state, source, "hq");
+      expect(action.payload?.postInstallRezQuoteDomain).toBe(
+        "single_source_rez",
+      );
+      const fort = JSON.parse(
+        action.payload!.postInstallFortRunQuoteJson as string,
+      );
+      expect(fort.rezComposition).toMatchObject({
+        status: "not_certified",
+        reason: "relative_ice_dependency",
+      });
+      const result = quote(action);
+      if (!result.complete) throw new Error(result.reason);
+      const before = result.installedIce[0]!;
+      if (!before.rezzed)
+        throw new Error("Expected the existing rezzed receiver");
+      expect(before.effectiveRunQuote.effectiveStrength).toBe(0);
+      const after = result.branches[0]!.ice[0]!.effectiveRunQuote;
+      expect(after.effectiveStrength).toBe(1);
+      expect(
+        after.subroutines.find((sub) => sub.type === "do_damage")?.amount,
+      ).toBe(1);
+      rezBranch(state, action, result.branches[0]!);
+    },
+  );
 
   it("keeps an unaffordable fixed source as an explicit future funding precondition without a negative live state", () => {
     const state = fixture(0);

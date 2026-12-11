@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -50,7 +51,7 @@ it("does not transfer the held event's self tag to basic runs", () => {
   expect(target.runActionPayoff.riskPenalty).toBe(0);
 });
 
-it("excludes the paid HQ information route at its central-pressure owner", () => {
+it("prices the self-tagged paid HQ route below the currently funded basic access", () => {
   const { input, runtime } = fixture();
   restoreAiRuntimeCheckpoint(
     input,
@@ -68,6 +69,22 @@ it("excludes the paid HQ information route at its central-pressure owner", () =>
       legalAction.type === "play_event" &&
       legalAction.payload?.serverId === "hq",
   )!;
+  const targets = evaluateRunnerRunTargets({ input });
+  const paid = targets.find((t) => t.actionId === event.actionId)!;
+  const basic = targets.find(
+    (t) =>
+      t.runActionProjection.actionType === "start_run" &&
+      t.targetServerId === "hq",
+  )!;
+  expect(paid.fundingNeed.reason).toBe("none");
+  expect(paid.runActionPayoff.riskPenalty).toBe(25);
+  expect(paid.score).toBeGreaterThan(0);
+  expect(paid.score).toBeLessThan(basic.score);
+  expect(decision.actionId).toBe(basic.actionId);
+  expectCurrentPlanBinding(input, decision, {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: "hq" },
+  });
   expect(decision.actionId).not.toBe(event.actionId);
   const target = evaluateRunnerRunTargets({ input }).find(
     (t) => t.actionId === event.actionId,

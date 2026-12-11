@@ -425,15 +425,18 @@ function headsForRoute(params: {
   );
   const campaignCapable =
     moduleCoverage.horizonCapability === "campaign_capable";
-  const cleanupProjection = runnerCandidateCleanupProjection(
-    params.input,
-    params.entryFrame,
-    params.route.candidate,
-  );
+  const cleanupProjection = params.route.step.endsGame
+    ? { handQualityAdjustment: 0, evidenceCodes: [] }
+    : runnerCandidateCleanupProjection(
+        params.input,
+        params.entryFrame,
+        params.route.candidate,
+      );
   const evaluationValues = runnerEvaluationValues(
     params.route.instance.moduleId,
     params.route.assessment.withinClassValue + params.route.stepValue,
     cleanupProjection.handQualityAdjustment,
+    params.route.assessment.expectedOutcome.terminal,
   );
   return invocations.map((invocation) => {
     const nextMilestoneId = params.route.step.capability.capabilityId;
@@ -872,6 +875,7 @@ function offersForHeads(params: {
       return {
         head,
         candidate,
+        ...(record.route.step.endsGame ? { endsGame: true as const } : {}),
         moduleCandidatePreferenceRank:
           head.currentBinding.actionId === params.moduleSelectedActionId
             ? 1

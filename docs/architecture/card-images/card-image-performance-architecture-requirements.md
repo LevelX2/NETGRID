@@ -45,6 +45,18 @@ verwendet ihren validierten Runtime-Pool pro Testkartenprofil wieder.
 Änderungen an den eingebundenen Katalogquellen erfordern ein neu geladenes
 Runtime-Modul. Persönliche Bildimporte werden live aktualisiert.
 
+## Katalogvorschau und NETGRID-Bildgrößen
+
+Der Katalog fordert die gewählte Karte bereits aus ihrer Listenidentität
+als priorisierte Vorschau an. Kartendetails und Vorschau laden parallel.
+Die Bildroute erzeugt auch für eigene NETGRID-Bilder echte
+`preview`- und `thumb`-Varianten aus der gebundenen Anzeigequelle und
+verwendet denselben Größenvertrag wie für persönliche Importe. Ein
+begrenzter Prozesscache teilt laufende und abgeschlossene Ableitungen
+mit unverändertem Quelldateifingerabdruck. Variante und Vorschauversion
+fließen in die ETags der Ableitungen ein. Vollbilder behalten ihre
+Originalqualität.
+
 ## Zweck
 
 Dieses Artefakt plant die Härtung der lokalen Kartenbildanzeige in zwei Stufen. Ziel ist spürbar schnellere Wiederanzeige bekannter Kartenbilder, ohne das private lokale Asset-Gate, Hidden-Info-Grenzen oder die Trennung von UI und Engine aufzuweichen.

@@ -14,7 +14,6 @@ export function runnerMaintenanceIncomeRepairSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): RunnerMaintenanceIncomeRepairSignal[] {
-  const damage = runnerDamageThreatAssessment(input).flatlineRisk;
   const routes = input.legalActions
     .flatMap((action) => {
       const q = currentRunnerIncomeRepairQuote(input, action);
@@ -25,32 +24,36 @@ export function runnerMaintenanceIncomeRepairSignals(
         a.q.currentCost.credits - b.q.currentCost.credits ||
         a.action.actionId.localeCompare(b.action.actionId),
     );
+  const repairActionIds = new Set(
+    candidates
+      .filter((c) => c.semanticActionType === "card_state.repair")
+      .map((c) => c.actionId),
+  );
+  if (!routes.some(({ action }) => repairActionIds.has(action.actionId)))
+    return [];
+  const damage = runnerDamageThreatAssessment(input).flatlineRisk;
+  const creditFloor = minimumCreditFloorForPersistentInstall(input);
+  const remoteScoreThreat = runnerVisibleRemoteScoreThreat(input);
+  const preferredRouteBySource = new Map<string, string>();
+  for (const { action, q } of routes) {
+    if (!preferredRouteBySource.has(q.sourceCardInstanceId))
+      preferredRouteBySource.set(q.sourceCardInstanceId, action.actionId);
+  }
   return routes.flatMap(({ action, q }) => {
-    if (
-      !q ||
-      !candidates.some(
-        (c) =>
-          c.actionId === action.actionId &&
-          c.semanticActionType === "card_state.repair",
-      )
-    )
-      return [];
+    if (!repairActionIds.has(action.actionId)) return [];
     const improvement =
       q.restoredIncome.creditedGain - q.currentIncomePerAction;
     const reason =
-      routes.find(
-        (other) => other.q.sourceCardInstanceId === q.sourceCardInstanceId,
-      )?.action.actionId !== action.actionId
+      preferredRouteBySource.get(q.sourceCardInstanceId) !== action.actionId
         ? "runner_income_repair_alternative_payment_route"
         : improvement <= 0
           ? "runner_income_repair_has_no_current_income_improvement"
           : q.actionsAfterRepair < 1
             ? "runner_income_repair_waits_for_usable_action_capacity"
-            : q.creditsAfterRepair <
-                minimumCreditFloorForPersistentInstall(input)
+            : q.creditsAfterRepair < creditFloor
               ? "runner_income_repair_preserves_current_credit_floor"
               : input.playerView.own.tags > 0 ||
-                  runnerVisibleRemoteScoreThreat(input) ||
+                  remoteScoreThreat ||
                   damage.level === "critical" ||
                   damage.level === "confirmed" ||
                   damage.activeDeliverySourceCount > 0 ||

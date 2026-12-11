@@ -18,6 +18,23 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
+  if (p?.strengthCounterTransferStage || p?.strengthCounterSelfTrashed) {
+    for (const key of [
+      "strengthCounterTransferStage",
+      "strengthCounterSourceDefinitionId",
+      "strengthCounterTargetDefinitionId",
+      "strengthCounterType",
+      "strengthCounterAmount",
+      "strengthCounterRemoved",
+      "strengthCounterSelfTrashed",
+      "strengthCounterTrashDefinitionId",
+      "paidCredits",
+      "futureActionDebtAdded",
+    ]) {
+      if (["number", "boolean", "string"].includes(typeof p[key]))
+        context[key] = p[key];
+    }
+  }
   if (
     p?.creditAccessReplacementChoiceOpened === true ||
     p?.creditAccessReplacementDeclined === true ||
@@ -174,6 +191,40 @@ export function applyPublicSubroutineBreakContext(
   context: Record<string, unknown>,
 ): void {
   if (legalAction.type === "break_subroutine") {
+    if (legalAction.payload?.breakerCreditsPaid !== undefined) {
+      const payload = legalAction.payload;
+      const keys = [
+        "breakerCreditsPaid",
+        "breakerHiddenHostedCreditsPaid",
+        "breakerPoolCreditsPaid",
+        "breakerTemporaryCreditsPaid",
+        "breakerBadPublicityCreditsPaid",
+      ] as const;
+      for (const key of keys) {
+        const value = payload[key];
+        if (!Number.isSafeInteger(value) || Number(value) < 0)
+          throw new Error("public_breaker_payment_amount_invalid");
+        context[key] = value;
+      }
+      const ids = payload.breakerCreditSourceDefinitionIds;
+      const amounts = payload.breakerCreditSourceAmounts;
+      if (typeof ids !== "string" || typeof amounts !== "string")
+        throw new Error("public_breaker_payment_sources_missing");
+      const sourceIds = ids === "" ? [] : ids.split(",").map(Number);
+      const sourceAmounts =
+        amounts === "" ? [] : amounts.split(",").map(Number);
+      if (
+        sourceIds.length !== sourceAmounts.length ||
+        !sourceIds.every(isCardDefinitionId) ||
+        !sourceAmounts.every((n) => Number.isSafeInteger(n) && n > 0) ||
+        sourceAmounts.reduce((sum, n) => sum + n, 0) +
+          keys.slice(1).reduce((sum, key) => sum + Number(payload[key]), 0) !==
+          payload.breakerCreditsPaid
+      )
+        throw new Error("public_breaker_payment_split_invalid");
+      context.breakerCreditSourceDefinitionIds = ids;
+      context.breakerCreditSourceAmounts = amounts;
+    }
     if (legalAction.payload?.cardImplementationMaintenanceSourceCost === true) {
       if (
         legalAction.payload.maintenanceSourceCardId !== legalAction.source ||
@@ -302,6 +353,36 @@ export function applyPublicRunContinuationContext(
       "corpRootToHqTargetDefinitionId",
     ])
       if (payload[key] !== undefined) context[key] = payload[key];
+  }
+  if (payload?.temporaryEncounterTrashed === true) {
+    if (!isCardDefinitionId(payload.temporaryIceDefinitionId))
+      throw Error("public_temporary_encounter_cleanup_binding_missing");
+    context.temporaryEncounterTrashed = true;
+    context.temporaryIceDefinitionId = payload.temporaryIceDefinitionId;
+    if (payload.successfulRunFinalizedAfterIntervention === true) {
+      if (!isCardDefinitionId(payload.sourceDefinitionId))
+        throw Error("public_temporary_encounter_source_missing");
+      context.sourceDefinitionId = payload.sourceDefinitionId;
+      context.successfulRunFinalizedAfterIntervention = true;
+    }
+  }
+  if (payload?.encounterInstalledCardValue !== undefined) {
+    if (
+      !isCardDefinitionId(payload.encounterInstalledCardSourceDefinitionId) ||
+      !Number.isSafeInteger(payload.encounterInstalledCardCount) ||
+      Number(payload.encounterInstalledCardCount) < 0 ||
+      !Number.isSafeInteger(payload.encounterInstalledCardValue) ||
+      Number(payload.encounterInstalledCardValue) < 0
+    )
+      throw Error("public_encounter_installed_card_snapshot_invalid");
+    if (payload.secretSpendGuessRunAutoPassedIce === true)
+      context.secretSpendGuessRunAutoPassedIce = true;
+    for (const key of [
+      "encounterInstalledCardSourceDefinitionId",
+      "encounterInstalledCardCount",
+      "encounterInstalledCardValue",
+    ])
+      context[key] = payload[key]!;
   }
   if (payload?.encounterAgendaSubroutineCount !== undefined) {
     const ids = String(payload.encounterAgendaSourceDefinitionIds)

@@ -61,7 +61,7 @@ export function applyDeclaredIceCounterMinimum(
     counterType,
     minimumStrength,
   } of INSTALLED_ICE_COUNTER_SEMANTICS) {
-    if ((counters?.[counterType] ?? 0) > 0)
+    if ((counters?.[counterType] ?? 0) > 0 && minimumStrength !== undefined)
       result = Math.max(result, minimumStrength);
   }
   return result;

@@ -3,20 +3,224 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ORIGINALSET_DEFAULT_DECKS,
   type AiDecisionInput,
+  type GameState,
+  type LegalAction,
+  type Side,
 } from "@netgrid/shared";
 import {
   applyAction,
+  buildMatchPlayerOffer,
   createGameAfterSetup,
   getLegalActions,
+  getPlayerView,
 } from "@netgrid/engine";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
+import { buildAiDecisionInputDto } from "../input-dto";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { buildCorpScoringRemoteDiscovery } from "../corp/scoring-remote/scoring-remote-discovery";
 import type { RemoteDoctrineProfile } from "../remote-doctrine-profile";
 import { buildCorpScoringRemoteProjectSignals } from "../corp/scoring-remote/scoring-remote-signals";
+import type { CorpRemoteProjectSignal } from "../corp/scoring-remote/scoring-remote-types";
 import type { ResidentPlanPortfolio } from "./resident-plan-portfolio";
 
 describe("resident Corp scoring remote project", () => {
+  it("keeps a prepared fort across exhausted actions and releases it after real occupation", () => {
+    const agenda = 408;
+    const ice = [449, 491];
+    const deck = ORIGINALSET_DEFAULT_DECKS.corp;
+    const cardIds = [agenda, ...ice];
+    const corpDeck = {
+      ...deck,
+      cards: [
+        ...deck.cards.filter(({ id }) => !cardIds.includes(id)),
+        ...cardIds.map((id) => ({ id, quantity: 1 })),
+      ],
+    };
+    const ownDeckSnapshot = {
+      deckSnapshotId: corpDeck.id,
+      side: "corp" as const,
+      cards: corpDeck.cards.map(({ id, quantity }) => ({
+        cardId: id,
+        quantity,
+      })),
+    };
+    const setup = createGameAfterSetup({
+      seed: "scoring-remote-target-across-turns",
+      corpDeck,
+      runnerDeck: ORIGINALSET_DEFAULT_DECKS.runner,
+    });
+    function apply(state: GameState, action: LegalAction) {
+      const result = applyAction(state, {
+        matchId: state.matchId,
+        side: action.side,
+        actionId: action.actionId,
+        clientKnownStateVersion: state.stateVersion,
+      });
+      if (!result.ok) throw new Error(result.error.message);
+      return result.state;
+    }
+    function basicAction(
+      state: GameState,
+      side: Side,
+      type: LegalAction["type"],
+    ) {
+      const action = getLegalActions(state, side).find(
+        (candidate) => candidate.type === type,
+      );
+      if (!action)
+        throw new Error(`Missing ${side} ${type} in ${state.timingPoint}`);
+      return apply(state, action);
+    }
+    function discover(state: GameState, previous?: CorpRemoteProjectSignal) {
+      const nativeInput = buildAiDecisionInput(state, "corp", {
+        ownDeckSnapshot,
+      });
+      const currentInput = {
+        ...buildAiDecisionInputDto(nativeInput),
+        ownRemoteDoctrineProfile: doctrine(),
+      };
+      const [signal] = buildCorpScoringRemoteDiscovery({
+        input: currentInput,
+        previous: previous ? previousPortfolio(previous) : undefined,
+        scoreProjects: [],
+        ambushes: [],
+        availableRemoteRezCredits: state.corp.credits,
+      });
+      if (!signal) throw new Error("Missing resident scoring remote");
+      return { signal, currentInput, nativeInput };
+    }
+
+    const position = basicAction(setup, "corp", "mandatory_draw");
+    position.turnSerial = 8;
+    position.corp.clicks = 1;
+    const board = RealEngineFixtureBuilder.forState(position)
+      .withCorpHqSize(0)
+      .withCorpCardInHq(agenda)
+      .withCorpCredits(12)
+      .withRunnerCredits(0);
+    for (const id of ice) board.withRezzedCorpIceOnServer("r1", id);
+    beginCorpDevelopmentTurn(position);
+
+    const before = discover(position);
+    expect(before.signal.target).toMatchObject({
+      status: "bound",
+      serverId: "r1",
+    });
+
+    const spent = basicAction(position, "corp", "gain_credit");
+    expect(spent.corp.clicks).toBe(0);
+    const after = discover(spent, before.signal);
+    expect(
+      after.currentInput.legalActions.some(
+        (action) => action.type === "install_card",
+      ),
+    ).toBe(false);
+    expect(after.signal.target).toEqual(before.signal.target);
+    expect(after.signal.phase).toBe(before.signal.phase);
+    const placement = after.currentInput.playerView.servers.find(
+      (server) => server.id === "r1",
+    )?.corpAgendaRootPlacement;
+    expect(placement).toEqual({
+      serverId: "r1",
+      stateVersion: spent.stateVersion,
+      canReceiveAgenda: true,
+    });
+    expect(
+      getPlayerView(spent, "runner", {
+        includeCorpRemotePlanning: true,
+      }).servers.find((server) => server.id === "r1")?.corpAgendaRootPlacement,
+    ).toBeUndefined();
+    expect(
+      buildMatchPlayerOffer(after.nativeInput.playerView).servers.find(
+        (server) => server.id === "r1",
+      ),
+    ).not.toHaveProperty("corpAgendaRootPlacement");
+
+    const runnerTurn = basicAction(spent, "corp", "end_turn");
+    const opponent = discover(runnerTurn, after.signal);
+    expect(opponent.signal.target).toEqual(before.signal.target);
+    const nextTurn = basicAction(
+      basicAction(runnerTurn, "runner", "end_turn"),
+      "corp",
+      "mandatory_draw",
+    );
+    const next = discover(nextTurn, opponent.signal);
+    expect(next.signal.target).toEqual(before.signal.target);
+
+    const reserved = buildCorpScoringRemoteProjectSignals({
+      input: next.currentInput,
+      previous: previousPortfolio(next.signal),
+      scoreProjects: [],
+      remoteOccupancyClaims: [
+        { serverId: "r1", owner: "ambush", ownerId: "ambush-project" },
+      ],
+      assessMaturityForServer: () => undefined,
+    })[0];
+    expect(reserved?.target).toMatchObject({
+      status: "unbound",
+      targetBindingRevision: before.signal.target.targetBindingRevision + 1,
+    });
+
+    const agendaInstanceId = next.currentInput.playerView.own.gripOrHq.find(
+      (card) => card.definitionId === agenda,
+    )!.instanceId;
+    const install = getLegalActions(nextTurn, "corp").find(
+      (action) =>
+        action.type === "install_card" &&
+        action.source === agendaInstanceId &&
+        action.payload?.serverId === "r1",
+    );
+    expect(install).toBeDefined();
+    const occupied = discover(apply(nextTurn, install!), next.signal);
+    expect(
+      occupied.currentInput.playerView.servers.find(
+        (server) => server.id === "r1",
+      )?.corpAgendaRootPlacement?.canReceiveAgenda,
+    ).toBe(false);
+    expect(occupied.signal.target).toMatchObject({
+      status: "unbound",
+      targetBindingRevision: before.signal.target.targetBindingRevision + 1,
+    });
+  });
+
+  it("preserves the target and withholds support for stale placement evidence", () => {
+    const [bound] = buildCorpScoringRemoteProjectSignals({
+      input: input(),
+      remoteDoctrine: doctrine(),
+      scoreProjects: [],
+      assessMaturityForServer: () => undefined,
+    });
+    const waiting = input();
+    waiting.playerView.stateVersion += 1;
+    waiting.legalActions = [];
+    waiting.playerView.servers.find(
+      (server) => server.id === "r2",
+    )!.corpAgendaRootPlacement = {
+      serverId: "r2",
+      stateVersion: waiting.playerView.stateVersion - 1,
+      canReceiveAgenda: false,
+    };
+    const assessMaturityForServer = vi.fn();
+    const [signal] = buildCorpScoringRemoteProjectSignals({
+      input: waiting,
+      previous: previousPortfolio(bound!),
+      remoteDoctrine: doctrine(),
+      scoreProjects: [],
+      assessMaturityForServer,
+    });
+
+    expect(signal?.target).toEqual(bound?.target);
+    expect(signal).toMatchObject({
+      phase: "assessment_unknown",
+      feasible: false,
+      maturity: {
+        unknownReasons: ["agenda_root_placement_quote_missing_or_invalid"],
+      },
+    });
+    expect(signal?.need).toBeUndefined();
+    expect(assessMaturityForServer).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["classic_blind", "blocked", "payload_ready"],
     ["modern_open", "reachable", "harden_to_protection_target"],
@@ -100,19 +304,49 @@ describe("resident Corp scoring remote project", () => {
       });
     },
   );
-  it("rebinds the executed TurnPlanner defense install and consumes its cadence once", () => {
+  it("rebinds the installed fort and publishes no further need after spending its turn allowance", () => {
     const { currentInput, previous } = executedRemoteInstall();
-    const [signal] = buildCorpScoringRemoteProjectSignals({
-      input: currentInput,
-      previous,
-      remoteDoctrine: doctrine(),
-      scoreProjects: [],
-      assessMaturityForServer: () => undefined,
-    });
-    expect(signal).toMatchObject({
+    const project = (input: AiDecisionInput, previous: ResidentPlanPortfolio) =>
+      buildCorpScoringRemoteProjectSignals({
+        input,
+        previous,
+        remoteDoctrine: doctrine(),
+        scoreProjects: [],
+        assessMaturityForServer: () => ({
+          knowledge: "known",
+          observedAtStateVersion: input.playerView.stateVersion,
+          policyVersion: "corp-remote-protection-v1",
+          fundedPath: pathQuote(),
+          stagedPath: pathQuote(),
+          targetBand: "taxing",
+          fundedTargetReached: false,
+          stagedTargetReached: false,
+          selectedFundedRezIceIds: [],
+        }),
+      })[0]!;
+    const spent = project(currentInput, previous);
+    expect(spent).toMatchObject({
       serverId: "r2",
       target: { status: "bound", targetBindingRevision: 1 },
+      phase: "harden_to_protection_target",
       cadence: { actionsUsed: 1, open: false },
+      feasible: false,
+    });
+    expect(spent.need).toBeUndefined();
+
+    const nextTurn = input();
+    nextTurn.playerView.turnSerial = 10;
+    nextTurn.playerView.stateVersion += 1;
+    nextTurn.legalActions = nextTurn.legalActions.map((action) => ({
+      ...action,
+      expiresAtStateVersion: nextTurn.playerView.stateVersion,
+    }));
+    const renewed = project(nextTurn, previousPortfolio(spent));
+    expect(renewed.target).toEqual(spent.target);
+    expect(renewed.cadence).toMatchObject({ actionsUsed: 0, open: true });
+    expect(renewed.need).toMatchObject({
+      capability: "improve_remote_protection_path",
+      targetServerId: "r2",
     });
   });
 
@@ -244,6 +478,34 @@ describe("resident Corp scoring remote project", () => {
     expect(signal?.need).toBeUndefined();
   });
 
+  it.each([false, true])(
+    "keeps an incomplete search actionable only with funded proof (%s)",
+    (fundedTargetReached) => {
+      const maturity = {
+        knowledge: "known" as const,
+        observedAtStateVersion: 10,
+        policyVersion: "corp-remote-protection-v1" as const,
+        fundedPath: pathQuote(),
+        stagedPath: pathQuote(),
+        targetBand: "taxing" as const,
+        fundedTargetReached,
+        stagedTargetReached: true,
+        selectedFundedRezIceIds: fundedTargetReached ? ["ice-1"] : [],
+        rezSearchIncomplete: true as const,
+      };
+      const [signal] = buildCorpScoringRemoteProjectSignals({
+        input: input(),
+        remoteDoctrine: doctrine(),
+        scoreProjects: [],
+        assessMaturityForServer: () => maturity,
+      });
+      expect(signal?.phase).toBe(
+        fundedTargetReached ? "payload_ready" : "assessment_unknown",
+      );
+      expect(signal?.need).toBeUndefined();
+    },
+  );
+
   it("keeps a blocked hypothetical score route unleased and trusts Engine agenda capacity on an occupied root", () => {
     const currentInput = input();
     currentInput.playerView.servers = currentInput.playerView.servers.map(
@@ -362,6 +624,19 @@ describe("resident Corp scoring remote project", () => {
     expect(second?.scoreLeaseId).not.toContain(":11:");
   });
 });
+
+function previousPortfolio(signal: CorpRemoteProjectSignal) {
+  return {
+    stateVersion: signal.maturity.observedAtStateVersion,
+    instances: [
+      {
+        moduleId: "corp.establish_scoring_remote",
+        dedupeKey: signal.projectId,
+        moduleState: { kind: "remote", signal },
+      },
+    ],
+  } as unknown as ResidentPlanPortfolio;
+}
 
 function executedRemoteInstall() {
   const currentInput = input();
