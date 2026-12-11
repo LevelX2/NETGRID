@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "2988300a89d0996958fe9b7484e3a598ee152b0e9429e218d81aac972024fa5f",
+  "frameSHA256": "dd9d7aa98ca63cdfc3c3f238d865bf3869a5c1e01ba4a95f105e2c8af1c075e9",
   "cards": [
     {
       "cardId": 622,
@@ -1996,6 +1996,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-r58-en-2971f6791edf2a0c.webp",
         "sha256": "2971f6791edf2a0c566f29ffe0ab27d70c5373b0039d3116008cf7100a6f08fe"
+      }
+    },
+    {
+      "cardId": 1221,
+      "printingId": "maintenance_window_mw-r59",
+      "title": {
+        "de": "Rückholfaden",
+        "en": "Recovery Thread"
+      },
+      "artifactHash": "084149d188803d390ce3602d2d9d216fb1514a8827fb68e1181b67dc01913455",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r59-de-ddf3c6c988aaeb3f.webp",
+        "sha256": "ddf3c6c988aaeb3f75562ec9c9c0d075a01fcdda7f900af0d54bd17983cd4b75"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r59-en-0ff9464cd51d5f1b.webp",
+        "sha256": "0ff9464cd51d5f1b3f1ad36a2afd74ebc5739920cec5b03fc9cc19e53dcb3b03"
       }
     }
   ]
