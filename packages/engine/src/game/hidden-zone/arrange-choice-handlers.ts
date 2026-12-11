@@ -558,7 +558,7 @@ function resolveRunnerStackTop5Choice(
   );
   const chosenCard = selectedIds[0];
   if (!chosenCard)
-    throw new Error("Es wurde keine Karte fuer die Grip gewaehlt.");
+    throw new Error("Es wurde keine Karte für die Hand gewählt.");
   const arrangedRest = selectedIds.slice(1);
   host.state.runner.stack = [
     ...arrangedRest,

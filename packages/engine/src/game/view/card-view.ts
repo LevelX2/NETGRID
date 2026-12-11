@@ -525,7 +525,7 @@ function visibleCardLifecycleMarkers(
       {
         kind: "temporary_return_to_grip" as const,
         label: sourceDefinition.title,
-        detail: "Am Runner-Zugende zurück in den Grip, falls noch installiert",
+        detail: "Am Runner-Zugende zurück auf die Hand, falls noch installiert",
       },
     ];
   });
@@ -1300,7 +1300,7 @@ function visibleCardReferenceLabel(
   }
   if (instance.zone.side === "runner") {
     if (instance.zone.zone === "rig") return "installierte Runner-Karte";
-    if (instance.zone.zone === "grip") return "Karte im Grip";
+    if (instance.zone.zone === "grip") return "Karte auf der Hand";
     if (instance.zone.zone === "stack") return "Karte im Stack";
     if (instance.zone.zone === "heap") return "Karte in der Ablage";
   }

@@ -56,8 +56,10 @@ Wirkungen enthalten.
 Regelbegriffe folgen dem [Produktglossar](../../architecture/card-rules/card-rule-translation-glossary.md).
 Der Runner-Ablagestapel heißt auf Deutsch „Ablage“, bei ausdrücklich genannter
 Spielerseite „Runner-Ablage“, und auf Englisch `heap`. Die deutschen Korp-Zonen
-heißen „Archiv“ und „F&E“. Die Handlung heißt `trashen` beziehungsweise `trash`. Trashkosten, Abwerfen
-und Entfernen aus dem Spiel behalten ihre eigenen Begriffe. Diese Wortwahl
+heißen „Archiv“ und „F&E“. Die Hand des Runners heißt „Hand“ oder bei
+ausdrücklich genannter Seite „Runner-Hand“. Die Handlung heißt `trashen`
+beziehungsweise `trash`. Trashkosten, Abwerfen und Entfernen aus dem Spiel
+behalten ihre eigenen Begriffe. Diese Wortwahl
 gilt auch für Fähigkeitslabels und den aus dem Regeltext gesetzten Bildsatz.
 
 Es gibt keine eigene Regelautorität je Sprache. CardSpec und Engine

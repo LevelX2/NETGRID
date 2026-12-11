@@ -2704,13 +2704,13 @@ export function formatChronicleEvent(
         break;
       }
       if (hiddenZoneAction === "search_stack") {
-        const destinationLabel = searchDestinationLabel(searchDestination);
+        const installsProgram = searchDestination === "install_program";
+        const destinationLabel = installsProgram ? "das Rig" : "Hand";
+        const destinationPhrase = installsProgram ? "ins Rig" : "auf die Hand";
         const installFailed =
-          searchDestination === "install_program" &&
-          payload.installSucceeded === false;
+          installsProgram && payload.installSucceeded === false;
         const installPendingMemoryTrash =
-          searchDestination === "install_program" &&
-          payload.installPendingMemoryTrash === true;
+          installsProgram && payload.installPendingMemoryTrash === true;
         const temporaryInstall = payload.temporaryInstall === true;
         category = searchReveal === "public" ? "card" : "hidden";
         importance = "important";
@@ -2729,11 +2729,11 @@ export function formatChronicleEvent(
                   )
                 : phrase(
                     subject,
-                    `${cardTitle ?? "ein Programm"} aus dem Stack vorgezeigt und ${searchDestination === "install_program" ? `im Rig installiert${temporaryInstall ? "; Rückkehr am Zugende" : ""}` : `in ${destinationLabel} genommen`}`,
+                    `${cardTitle ?? "ein Programm"} aus dem Stack vorgezeigt und ${installsProgram ? `im Rig installiert${temporaryInstall ? "; Rückkehr am Zugende" : ""}` : `${destinationPhrase} genommen`}`,
                   )
             : phrase(
                 subject,
-                `${cardCountText(numberValue(payload.selectedCount) ?? 1)} verdeckt aus dem Stack in ${destinationLabel} genommen`,
+                `${cardCountText(numberValue(payload.selectedCount) ?? 1)} verdeckt aus dem Stack ${destinationPhrase} genommen`,
               );
         chips.push(
           "Stack",
@@ -2774,13 +2774,13 @@ export function formatChronicleEvent(
           ? phrase(
               subject,
               searchesHeap
-                ? `${searchSource ? `${searchSource} genutzt und ` : ""}${revealedTitle ?? "eine Karte"} aus der Ablage in den Grip genommen`
+                ? `${searchSource ? `${searchSource} genutzt und ` : ""}${revealedTitle ?? "eine Karte"} aus der Ablage auf die Hand genommen`
                 : `${searchSource ? `${searchSource} genutzt, ` : ""}${revealedTitle ?? "eine Karte"} aus dem Stack vorgezeigt und auf die Hand genommen`,
             )
           : phrase(
               subject,
               searchesHeap
-                ? `${cardCountText(numberValue(payload.selectedCount) ?? 1)} aus der Ablage in den Grip genommen`
+                ? `${cardCountText(numberValue(payload.selectedCount) ?? 1)} aus der Ablage auf die Hand genommen`
                 : `${cardCountText(numberValue(payload.selectedCount) ?? 1)} verdeckt aus dem Stack auf die Hand genommen`,
             );
         if (searchesHeap && revealedDefinitionId)
@@ -2794,7 +2794,7 @@ export function formatChronicleEvent(
           ...(searchSource ? [searchSource] : []),
           searchesHeap ? "Ablage" : "Stack",
           ...(searchesHeap
-            ? ["Grip", ...(revealedTitle ? [revealedTitle] : [])]
+            ? ["Hand", ...(revealedTitle ? [revealedTitle] : [])]
             : [
                 isPublicReveal ? "Vorgezeigt" : "Verdeckt",
                 "Hand",
@@ -2828,7 +2828,7 @@ export function formatChronicleEvent(
           selectedCount > 0
             ? phrase(
                 subject,
-                `${source} genutzt, ${revealedTitles.length > 0 ? revealedTitles.join(", ") : cardCountText(selectedCount)} vorgezeigt, in den Grip genommen${shuffleSuffix}`,
+                `${source} genutzt, ${revealedTitles.length > 0 ? revealedTitles.join(", ") : cardCountText(selectedCount)} vorgezeigt, auf die Hand genommen${shuffleSuffix}`,
               )
             : phrase(
                 subject,
@@ -2838,7 +2838,7 @@ export function formatChronicleEvent(
           source,
           "Top 5",
           selectedCount === 1 ? "1 Programm" : `${selectedCount} Programme`,
-          ...(selectedCount > 0 ? ["Vorgezeigt", "Grip"] : ["Keine Auswahl"]),
+          ...(selectedCount > 0 ? ["Vorgezeigt", "Hand"] : ["Keine Auswahl"]),
           ...(payload.shuffled === true ? ["Shuffle"] : []),
         );
         break;
@@ -3502,11 +3502,11 @@ export function formatChronicleEvent(
         title = returnedTitle
           ? phrase(
               subject,
-              `${source} genutzt und ${returnedTitle} aus der Ablage in den Grip genommen`,
+              `${source} genutzt und ${returnedTitle} aus der Ablage auf die Hand genommen`,
             )
           : phrase(
               subject,
-              `${source} genutzt und ${cardCountText(returnedCount)} aus der Ablage in den Grip genommen`,
+              `${source} genutzt und ${cardCountText(returnedCount)} aus der Ablage auf die Hand genommen`,
             );
         if (returnedDefinitionId) cardDefinitionId = returnedDefinitionId;
         if (returnedTitle) cardTitle = returnedTitle;
@@ -3515,7 +3515,7 @@ export function formatChronicleEvent(
         chips.push(
           source,
           "Ablage",
-          "Grip",
+          "Hand",
           ...(returnedTitle ? [returnedTitle] : [`${returnedCount} bewegt`]),
         );
         break;
@@ -4058,7 +4058,7 @@ export function formatChronicleEvent(
           subject,
           `${cardTitle ?? "Do the 'Drine"} gespielt: ${damageAmount} Core Damage gewählt und ${creditText(gainedCredits)} erhalten`,
         );
-        description = `${cardCountText(cardsTrashed)} ${cardsTrashed === 1 ? "wurde" : "wurden"} aus der Grip in die Ablage bewegt; der Damage konnte nicht verhindert werden${maxHandSizeAfter !== undefined ? `; Handlimit danach: ${maxHandSizeAfter}` : ""}`;
+        description = `${cardCountText(cardsTrashed)} ${cardsTrashed === 1 ? "wurde" : "wurden"} von der Hand in die Ablage bewegt; der Damage konnte nicht verhindert werden${maxHandSizeAfter !== undefined ? `; Handlimit danach: ${maxHandSizeAfter}` : ""}`;
         chips.push(
           "Event",
           `${damageAmount} Core Damage`,
@@ -9893,12 +9893,6 @@ function publicRevealTitlesFromPayload(
     .split(separator)
     .map((title) => title.trim())
     .filter(Boolean);
-}
-
-function searchDestinationLabel(destination: string | undefined): string {
-  if (destination === "install_program") return "das Rig";
-  if (destination === "grip") return "den Grip";
-  return "die Hand";
 }
 
 function installLocation(

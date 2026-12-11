@@ -1007,7 +1007,7 @@ export function createHiddenZoneNonSearchRuntime(
     legalAction: LegalAction,
   ) {
     if (!state.runner.grip.includes(cardId))
-      throw new Error("Die gewaehlte Karte liegt nicht im Grip.");
+      throw new Error("Die gewaehlte Karte liegt nicht auf der Hand.");
     const definition = deps.definitionFor(state, cardId);
     if (definition.type !== "program" && definition.type !== "hardware")
       throw new Error(
@@ -1063,7 +1063,9 @@ export function createHiddenZoneNonSearchRuntime(
         "card_implementation.pro018_grip_install_temporary_credits:",
       )
     )
-      throw new Error("Es ist keine PRO018-Grip-Install-Choice offen.");
+      throw new Error(
+        "Für PRO018 ist keine Auswahl zum Installieren aus der Hand offen.",
+      );
     const { sourceDefinitionId, value } = parseTemporaryInstallChoiceSource(
       choice.source,
     );

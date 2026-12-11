@@ -73,6 +73,7 @@ import {
   iceCounterRepairMenuActions,
 } from "./ice-counter-repair-selection";
 
+import { TraceChoiceContext, traceForChoice } from "./TraceChoiceContext";
 import { ChoiceSourceCard, type ChoiceCardPreview } from "./ChoiceSourceCard";
 
 export function LegalActionsPanel({
@@ -323,6 +324,7 @@ export function LegalActionsPanel({
         />
       );
     }
+    const trace = traceForChoice(view);
     const sourceTitle = publicCardTitle(
       genericChoice.sourceCardDefinitionId,
       cardPresentationsById,
@@ -356,6 +358,7 @@ export function LegalActionsPanel({
             preview={cardPreview}
           />
         ) : null}
+        {trace ? <TraceChoiceContext trace={trace} /> : null}
         <p className="meta genericChoicePrompt">
           {choicePromptPresentationLabel(
             genericChoice,
@@ -396,7 +399,7 @@ export function LegalActionsPanel({
           />
         ) : (
           <div
-            className={`actions setupActions${genericChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
+            className={`actions setupActions${genericChoice.kind === "bid_amount" ? " numericChoiceGrid" : ""}${genericChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
           >
             {genericChoice.options.map((option) => {
               const mode = printedSubroutineModeOptionPresentation(
