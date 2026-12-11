@@ -43,6 +43,49 @@ PlayerView, KI-DTO und Rigbindung. Der aktuelle Run darf diesen künftigen
 Ersatz nicht ausgeben. Nur der explizite Horizont `next_runner_turn` addiert
 den belegten Betrag; ein fehlender oder ungültiger Beleg scheitert sichtbar.
 
+## Quellenverbrauch beim Brechen
+
+`icebreakerAbilities[].additionalCost` bindet bei Brechfähigkeiten
+`enter_maintenance` oder `trash_source`, jeweils mit `amount: 1`.
+Preis, Anzahl, Matcher und Stärkevergleich bleiben unabhängig.
+`game/run/breaker-source-cost.ts` bindet den konkreten physischen Träger
+in Einzel- und Gruppenangeboten, prüft die Zahlung und verwendet den normalen
+Wartungs- beziehungsweise Zonenowner. Creditkosten werden vollständig
+bezahlt, bevor die Quelle abschaltet oder den installierten Bereich verlässt.
+Ein ungültiger oder unbezahlbarer Aufruf verändert den Zustand nicht.
+
+Die bezahlte Wirkung bleibt an ihr ursprüngliches Angebot gebunden.
+Eine unterbrochene Fortsetzung bezahlt nicht erneut und verlangt weder die
+bereits getrashte Quelle noch ihren früheren Stärke- oder Kostenbeitrag.
+Der Zahlungsbeleg bindet den Quellenverbrauch; gewählte Untertypen bleiben
+für die Fortsetzung erhalten. Andere Kopien bleiben unabhängig nutzbar.
+Trash verwendet dieselben Hosting-, MU- und Zonenregeln wie anderer
+installierter Programmtrash; eine spätere Neuinstallation ist kein
+zusätzlich eingeschränkter Sonderfall.
+
+Für aktuelle Selbsttrash-Brechaktionen liefert
+`game/view/runner-breaker-source-cost-quote.ts` eine
+`runnerRunActionQuote` mit Action, Fähigkeit, Quelle, Run, Preis und
+StateVersion. Der gemeinsame native Projektionsowner führt vollständige
+Kosten, Wirkung und Checkpoint aus. Erst danach wird das ganze sichtbare
+Brett neu abgeleitet: Rig einschließlich gehosteter Programme, relative ICE,
+dynamische Subroutinen, Handkapazität und alle verbleibenden Kreditpools.
+`encounterAfter` bindet das tatsächlich übrige Subroutinenpaket.
+Offene Zahlungs-/Reaktionsauswahlen, neue private Information und nicht
+abgeschlossene Übergänge ergeben `complete: false` ohne Nachherzahlen.
+Die nummerierte Spielerpräsentation entfernt diese private Planungsvorschau.
+
+`runner.convert_run_window` verwendet dieselben Fakten für vollständige
+Begegnungskosten, Zugriffspfad, Reserve und Vergleich mit wiederverwendbaren
+Alternativen. Der Zugplan übernimmt den tatsächlichen liquiden Zahlungsanteil
+und die veränderte Handkapazität. Eine statische Breakerquote darf den
+verbrauchten Träger nicht mehrfach oder auf späteren ICE einsetzen; ohne
+nativen Nachherbeleg ist dieser Verbrauch kein exakt bepreister Zukunftspfad.
+Mechanische Coverage und Wiederverwendbarkeit sind getrennte Aussagen.
+Öffentliche Brechergebnisse nennen Quelle, Ziel, Subroutinen und tatsächlichen
+Selbsttrash in DE/EN/FR; gemeinsame Aktionslabels benennen den Zusatzpreis
+ohne Wiederholung des Kartennamens.
+
 ## Installationsvorschau für Vorratsquellen
 
 `runnerInitialPoolInstallQuote` bindet eine aktuelle reguläre Installation an
@@ -74,6 +117,22 @@ Spielgewinn aus und verwirft veraltete Quellen-, Preis- und Optionsbindungen.
 | Installationsladung, Zahlung, Verlust, Zugbeginn und Zonenwechsel | Bestehende Lifecycle-, Zahlungs-, Startzug- und Zonenowner; Verbrauch 0/1/2, mehrere Kopien, externer Stealth-Anteil, Verlust ohne Zahlung und Neuinstallation.                                                                                           |
 | KI                                                                | `runner.convert_run_window` bewertet die aktuellen Engine-Quotes über die vorhandenen Pump-, Kosten- und Restpfadowner. Vorzeichen und exakter Vergleich bleiben bis zur nativen Ausführung erhalten. Corp-Schutz verwendet dieselbe Stärkezahlschätzung. |
 | Präsentation                                                      | Kanonisches Angebot und öffentliches Pump-Ergebnis tragen Betrag, Preis und Dauer. Der vorhandene Stärke-Ergebnisowner veröffentlicht das Ende runlanger Beiträge. DE/EN/FR verwenden dieselben Fakten für beide Sichten.                                 |
+
+Der Quellenkostenpfad ergänzt diesen Plan:
+
+| Aufrufpfad                            | Vertrag, Owner und Nachweis                                                                                                                                                                                                                              |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CardSpec und Generat                  | Geschlossene Kostenunion in `definition-modifier-contracts.ts`, positiver Validator, kanonische Fähigkeit und generierte KI-Hints.                                                                                                                       |
+| Einzel-/Gruppenangebot und Ausführung | `breaker-source-cost.ts`, `encounter-actions.ts`, `runner-breaker-action-execution.ts` und `card-runtime-deps-hosts.ts`; unabhängige Preise 0/3, Mengen 1/2 und Vergleiche `ignore/equal`, Zahlungsgrenzen, mehrere Kopien und Replay.                   |
+| Bezahlte Fortsetzung                  | Derselbe Ausführungsowner; Unterbrechung nach Credits und Selbsttrash, genau ein Quellenverbrauch und erfolgreicher späterer Bruch.                                                                                                                      |
+| Frisches Nachherbrett                 | `runner-breaker-source-cost-quote.ts`; Hosting-Kaskade und dynamisches inneres ICE werden mit der tatsächlichen nativen Anwendung verglichen.                                                                                                            |
+| Nativer KI-Kopf                       | `runner.convert_run_window` mit bestehender Zugriffspfad- und Reservebewertung; bezahlter Bruch, gemischte Run-/Poolzahlung, erhaltener dynamischer Restpfad sowie Verzicht bei günstigerem wiederverwendbarem Breaker oder unüberwindbarem innerem ICE. |
+| Präsentation                          | Native und nummerierte Angebote sowie echte einfache/ausführliche Chronik für beide Seiten in DE/EN/FR, einschließlich freier und abweichender Preise.                                                                                                   |
+
+Diese Nachweise liegen in `dummy-plug.test.ts`,
+`dummy-plug.native.test.ts`, `dummy-plug-chronicle.test.tsx` und
+`runner-breaker-action-execution.test.ts`; die CardSpec-Validierung prüft
+auch ungültige Quellenkosten.
 
 Die regulär entdeckten Szenarien heißen `looking-glass.test.ts`,
 `looking-glass.native.test.ts` und `looking-glass-chronicle.test.tsx`.

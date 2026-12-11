@@ -17,9 +17,9 @@ import {
 import { icebreakerStrengthMeetsRequirement } from "../../ability-engine/icebreaker-strength-requirement";
 import { spendCredits } from "../state/economy-mutation";
 import {
-  canPayMaintenanceEntryCost,
-  payMaintenanceEntryCost,
-} from "../../mechanics/maintenance-state";
+  assertBreakerSourceCost,
+  payBreakerSourceCost,
+} from "../run/breaker-source-cost";
 import { publicIceRunSubroutineDerivation } from "../run/public-ice-run-derivation";
 import { effectiveIceRunSubroutines } from "../run/effective-ice-run-subroutines";
 import { cardCounter } from "../state/turn-flags-counters";
@@ -251,7 +251,10 @@ export function createCardRuntimeDepsHosts(
       throw new Error(
         "Subroutinen koennen in diesem Encounter nicht gebrochen werden.",
       );
-    if (!state.runner.rig.programs.includes(breakerId))
+    if (
+      !options.costAlreadyPaid &&
+      !state.runner.rig.programs.includes(breakerId)
+    )
       throw new Error("Der Icebreaker ist nicht installiert.");
     const breakerDefinition = definitionFor(state, breakerId);
     const iceDefinition = definitionFor(state, iceId);
@@ -284,7 +287,11 @@ export function createCardRuntimeDepsHosts(
         .effectiveSubtypesForCard(state, iceId as CardInstanceId, iceDefinition)
         .includes(
           deps.normalizeSubtypeLabel(
-            mustInstance(state.cardInstances, breakerId).selectedSubtype ?? "",
+            (options.costAlreadyPaid &&
+            ability.additionalCost?.kind === "trash_source"
+              ? String(legalAction.payload?.breakerPaidSelectedSubtype ?? "")
+              : mustInstance(state.cardInstances, breakerId).selectedSubtype) ??
+              "",
           ),
         )
     )
@@ -302,6 +309,7 @@ export function createCardRuntimeDepsHosts(
       temporaryBreakerStrengthBonusUntilEndOfTurn(state, breakerId) +
       deps.runRemainderStrengthBonusForBreaker(run, breakerId);
     if (
+      !options.costAlreadyPaid &&
       !icebreakerStrengthMeetsRequirement(
         breakerStrength,
         deps.iceStrengthFor(state, iceId),
@@ -373,26 +381,26 @@ export function createCardRuntimeDepsHosts(
         );
       }
     }
-    const expectedCost = deps.breakSubroutineCostBreakdown(
-      state,
-      ability.cost.credits,
-      subroutineIndexes.length,
-      breakerId,
-    ).totalCost;
-    if ((legalAction.costs[0]?.credits ?? 0) !== expectedCost)
+    const expectedCost = options.costAlreadyPaid
+      ? legalAction.costs[0]!.credits!
+      : deps.breakSubroutineCostBreakdown(
+          state,
+          ability.cost.credits,
+          subroutineIndexes.length,
+          breakerId,
+        ).totalCost;
+    if (
+      !options.costAlreadyPaid &&
+      (legalAction.costs[0]?.credits ?? 0) !== expectedCost
+    )
       throw new Error("Multi-Break-Kosten sind nicht mehr gueltig.");
-    if (ability.additionalCost?.kind === "enter_maintenance") {
-      const costs = legalAction.costs.filter(
-        (cost) => cost.maintenanceSourceCardId !== undefined,
-      );
-      if (costs.length !== 1 || costs[0]!.maintenanceSourceCardId !== breakerId)
-        throw new Error("breaker_maintenance_cost_binding_invalid");
-      if (
-        !options.costAlreadyPaid &&
-        !canPayMaintenanceEntryCost(state, breakerId)
-      )
-        throw new Error("maintenance_cost_source_unavailable");
-    }
+    assertBreakerSourceCost(
+      state,
+      breakerId,
+      ability.additionalCost,
+      legalAction,
+      options.costAlreadyPaid,
+    );
     if (!options.costAlreadyPaid) {
       const payment = spendRunnerRunCredits(
         runDurationPaymentHost(state),
@@ -402,14 +410,14 @@ export function createCardRuntimeDepsHosts(
       );
       if (payment.handled && payment.paid === false)
         return { paid: false, resolved: false, suspended: false };
-      if (ability.additionalCost?.kind === "enter_maintenance") {
-        payMaintenanceEntryCost(state, breakerId);
-        legalAction.payload = {
-          ...legalAction.payload,
-          cardImplementationMaintenanceSourceCost: true,
-          maintenanceSourceCardId: breakerId,
-        };
-      }
+      payBreakerSourceCost(
+        state,
+        breakerId,
+        ability.additionalCost,
+        legalAction,
+        (source, action) =>
+          deps.trashRunnerInstalledCardToHeap(state, source, action),
+      );
     }
     if (
       !options.skipAardvarkInterception &&

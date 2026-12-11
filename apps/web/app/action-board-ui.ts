@@ -2177,7 +2177,9 @@ function installedIcebreakerActionLabel(
   );
   const prefix = overload
     ? actionPresentationText(locale, "actionEnterMaintenance") + ": "
-    : "";
+    : action.costs.some((cost) => cost.trashInstalledCardId === action.source)
+      ? actionPresentationText(locale, "actionTrashSource") + ": "
+      : "";
   return `${prefix}${label} (${target})`;
 }
 

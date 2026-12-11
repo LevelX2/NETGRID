@@ -6,7 +6,7 @@ export function corpInstalledCardCostQuote(action: LegalAction) {
   const costs = action.costs.flatMap((c) =>
     c.trashInstalledCardId ? [c.trashInstalledCardId] : [],
   );
-  if (!quote && !costs.length) return undefined;
+  if (!quote && (action.side !== "corp" || !costs.length)) return undefined;
   if (
     !quote ||
     action.side !== "corp" ||

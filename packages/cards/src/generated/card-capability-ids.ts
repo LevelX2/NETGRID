@@ -999,4 +999,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1029, "pass_strength_counter_transfer"],
   [1044, "icebreaker_abilities_break_subroutine"],
   [1044, "icebreaker_abilities_increase_strength"],
+  [1220, "icebreaker_abilities_break_subroutine"],
 ];

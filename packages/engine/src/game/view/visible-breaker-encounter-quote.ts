@@ -13,6 +13,7 @@ import {
 import { icebreakerEncounterStrengthFromFacts } from "../../ability-engine/icebreaker-encounter-strength";
 
 export type VisibleBreakerConsequence =
+  | { kind: "trash_source"; sourceLeavesPlay: true }
   | { kind: "enter_maintenance"; sourceBecomesInactive: true }
   | {
       kind: "lose_stealth_credits";
@@ -396,6 +397,8 @@ function consequencesFor(
   const result: VisibleBreakerConsequence[] = [];
   if (ability.additionalCost?.kind === "enter_maintenance")
     result.push({ kind: "enter_maintenance", sourceBecomesInactive: true });
+  if (ability.additionalCost?.kind === "trash_source")
+    result.push({ kind: "trash_source", sourceLeavesPlay: true });
   if (ability.postBreakStealthLoss !== undefined)
     result.push({
       kind: "lose_stealth_credits",
