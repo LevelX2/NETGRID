@@ -4564,7 +4564,8 @@
         "type": "draw_card"
       },
       {
-        "actionId": "rs.hq"
+        "targetServerId": "hq",
+        "type": "start_run"
       }
     ],
     "forbiddenActions": [

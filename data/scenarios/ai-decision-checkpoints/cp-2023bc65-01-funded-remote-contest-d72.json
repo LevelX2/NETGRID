@@ -7455,21 +7455,28 @@
   "expectation": {
     "forbiddenActions": [
       {
-        "actionId": "rs.r1"
+        "targetServerId": "r1",
+        "type": "start_run"
       }
     ],
     "runTargets": [
       {
-        "actionId": "rs.hq",
         "recommendation": "run_if_free",
         "pathCost": 2,
-        "creditsAfterRun": 8
+        "creditsAfterRun": 8,
+        "targetServerId": "hq",
+        "action": {
+          "type": "start_run"
+        }
       },
       {
-        "actionId": "rs.r1",
         "pathPassability": "blocked_unpayable",
         "recommendation": "gain_credits_first",
-        "creditsAfterRun": -2
+        "creditsAfterRun": -2,
+        "targetServerId": "r1",
+        "action": {
+          "type": "start_run"
+        }
       }
     ]
   },

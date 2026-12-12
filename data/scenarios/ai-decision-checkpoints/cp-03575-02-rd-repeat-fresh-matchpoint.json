@@ -6635,7 +6635,8 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rs.r1"
+        "targetServerId": "r1",
+        "type": "start_run"
       }
     ],
     "planExecution": {

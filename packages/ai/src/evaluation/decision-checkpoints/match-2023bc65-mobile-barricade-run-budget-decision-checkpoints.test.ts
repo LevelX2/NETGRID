@@ -9,8 +9,7 @@ import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 
 const KRASH_INSTANCE_ID = "c1jt";
-const SPIN_CHIP_INSTANCE_ID =
-  "c17t";
+const SPIN_CHIP_INSTANCE_ID = "c17t";
 
 describe("match 2023BC65 Mobile Barricade run-budget checkpoints", () => {
   it("quotes the pool-funded HQ path separately from the underfunded remote contest", () => {
@@ -28,7 +27,7 @@ describe("match 2023BC65 Mobile Barricade run-budget checkpoints", () => {
         checkpoint.source.kind = "synthetic_companion";
         checkpoint.source.findingId = "2023BC65-C01-LOW-CORP-REZ-CAPACITY";
         checkpoint.expectation = {
-          acceptableActions: [{ actionId: "rs.r1" }],
+          acceptableActions: [{ type: "start_run", targetServerId: "r1" }],
         };
       },
     );
@@ -47,16 +46,18 @@ describe("match 2023BC65 Mobile Barricade run-budget checkpoints", () => {
         checkpoint.source.kind = "synthetic_companion";
         checkpoint.source.findingId = "2023BC65-C02-HIGH-CORP-REZ-CAPACITY";
         checkpoint.expectation = {
-          forbiddenActions: [{ actionId: "rs.r1" }],
+          forbiddenActions: [{ type: "start_run", targetServerId: "r1" }],
           runTargets: [
             {
-              actionId: "rs.hq",
+              action: { type: "start_run" },
+              targetServerId: "hq",
               recommendation: "run_if_free",
               pathCost: 2,
               creditsAfterRun: 10,
             },
             {
-              actionId: "rs.r1",
+              action: { type: "start_run" },
+              targetServerId: "r1",
               recommendation: "gain_credits_first",
               creditsAfterRun: 0,
             },
@@ -74,7 +75,7 @@ describe("match 2023BC65 Mobile Barricade run-budget checkpoints", () => {
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "2023BC65-C03-UNHOSTED-SPIN-CHIP";
       checkpoint.expectation = {
-        forbiddenActions: [{ actionId: "rs.r1" }],
+        forbiddenActions: [{ type: "start_run", targetServerId: "r1" }],
       };
     });
 
@@ -90,7 +91,7 @@ describe("match 2023BC65 Mobile Barricade run-budget checkpoints", () => {
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "2023BC65-C04-HOSTED-SPIN-CHIP";
       checkpoint.expectation = {
-        acceptableActions: [{ actionId: "rs.r1" }],
+        acceptableActions: [{ type: "start_run", targetServerId: "r1" }],
       };
     });
 

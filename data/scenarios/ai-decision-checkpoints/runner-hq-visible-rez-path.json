@@ -7811,14 +7811,17 @@
   "expectation": {
     "forbiddenActions": [
       {
-        "actionId": "rs.hq"
+        "targetServerId": "hq",
+        "type": "start_run"
       }
     ],
     "runTargets": [
       {
-        "actionId": "rs.hq",
         "targetServerId": "hq",
-        "pathPassability": "blocked_unpayable"
+        "pathPassability": "blocked_unpayable",
+        "action": {
+          "type": "start_run"
+        }
       }
     ]
   },

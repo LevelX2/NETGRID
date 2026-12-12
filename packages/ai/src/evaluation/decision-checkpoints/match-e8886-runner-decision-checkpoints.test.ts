@@ -1,6 +1,7 @@
 import { hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 
 import zeroCreditRdJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e8886-01-zero-credit-rd-risk.json";
 import junkyardJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e8886-02-junkyard-not-economy.json";
@@ -57,7 +58,10 @@ describe("match E8886 runner decision checkpoints", () => {
       result.input.legalActions.some(
         (action) =>
           action.type === "play_event" &&
-          referencesDefaultDeckCard(action.source, 306) &&
+          result.input.playerView.own.gripOrHq.some(
+            (card) =>
+              card.definitionId === 306 && card.instanceId === action.source,
+          ) &&
           action.payload?.serverId === "rd",
       ),
     ).toBe(true);
@@ -67,9 +71,7 @@ describe("match E8886 runner decision checkpoints", () => {
     const recoveryTarget = mutateFixture(junkyardJson, (checkpoint) => {
       const state = checkpoint.engine.testOnlyGameState;
       const target = state.runner.grip.find(
-        (instanceId) =>
-          state.cardInstances[instanceId]?.definitionId ===
-          291,
+        (instanceId) => state.cardInstances[instanceId]?.definitionId === 291,
       );
       if (!target) throw new Error("Expected Bodyweight recovery target");
       state.runner.grip = state.runner.grip.filter(
@@ -82,13 +84,17 @@ describe("match E8886 runner decision checkpoints", () => {
       };
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "E8886-C04-RECOVERY-TARGET";
+      const junkyard = state.runner.grip.find(
+        (id) => state.cardInstances[id]!.definitionId === 377,
+      );
+      if (!junkyard) throw Error("Expected Junkyard BBS in grip");
       checkpoint.expectation = {
-        acceptableActions: [{ actionId: "rb" }],
+        acceptableActions: [{ type: "gain_credit" }],
         planExecution: {
           acceptablePlanKinds: ["runner.economy"],
           acceptableCapabilities: ["gain_general_liquid_credits"],
           requiredAssessmentEvidence: [
-            "runner_development_funding:card:c2bt",
+            `runner_development_funding:card:${junkyard}`,
           ],
         },
       };
@@ -96,36 +102,38 @@ describe("match E8886 runner decision checkpoints", () => {
 
     const result = runAiDecisionCheckpoint(recoveryTarget);
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-    expect(
-      result.decision?.decisionDebug?.planFirstDecision?.executionOrigin
-        ?.rootPlanInstanceId,
-    ).toBe(
-      "p63s0ijmgg9uonto2uyza36kh2",
+    const { root, plan, executor } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      {
+        root: "runner.develop_board_and_hand",
+        executor: "runner.economy",
+        target: { kind: "card", id: "377" },
+      },
     );
-    expect(result.decision?.decisionDebug?.planFirstDecision?.portfolio).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          moduleId: "runner.develop_board_and_hand",
-          dedupeKey: expect.stringContaining("card:c2bt"),
-          phase: "fund",
-          viability: "ready",
-        }),
-      ]),
-    );
+    expect(plan.executionOrigin?.rootPlanInstanceId).toBe(root.instanceId);
+    expect(root).toMatchObject({
+      phase: "fund",
+      viability: "ready",
+      moduleState: {
+        signal: {
+          definitionId: 377,
+          fundingGap: 2,
+          supportNeedId: executor.parentNeedId,
+        },
+      },
+    });
+    expect(executor.parentNeedId).toBeDefined();
   });
 
   it("assigns an installed Junkyard top-card recovery action to the development plan", () => {
     const installedRecovery = mutateFixture(junkyardJson, (checkpoint) => {
       const state = checkpoint.engine.testOnlyGameState;
       const junkyard = state.runner.grip.find(
-        (instanceId) =>
-          state.cardInstances[instanceId]?.definitionId ===
-          377,
+        (instanceId) => state.cardInstances[instanceId]?.definitionId === 377,
       );
       const target = state.runner.grip.find(
-        (instanceId) =>
-          state.cardInstances[instanceId]?.definitionId ===
-          291,
+        (instanceId) => state.cardInstances[instanceId]?.definitionId === 291,
       );
       if (!junkyard || !target)
         throw new Error("Expected Junkyard and recovery target");
@@ -146,20 +154,39 @@ describe("match E8886 runner decision checkpoints", () => {
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "E8886-C06-INSTALLED-TOP-RECOVERY";
       checkpoint.expectation = {
-        forbiddenActions: [{ actionId: "r9" }],
+        forbiddenActions: [{ type: "end_turn" }],
       };
     });
 
     const result = runAiDecisionCheckpoint(installedRecovery);
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-    expect(result.decision?.decisionDebug?.planFirstDecision?.portfolio).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          moduleId: "runner.develop_board_and_hand",
-          dedupeKey: expect.stringContaining("recovery"),
-          viability: "ready",
+    const state = installedRecovery.engine.testOnlyGameState;
+    const recovery = result.input.legalActions.find(
+      (a) =>
+        a.payload?.cardImplementationEffectKind === "move_top_trash_to_grip",
+    )!;
+    expect(state.cardInstances[recovery.source!]!.definitionId).toBe(377);
+    expect(recovery).toMatchObject({
+      costs: [{ clicks: 1, credits: 1 }],
+      payload: {
+        targetCardId: state.runner.heap.at(-1),
+        targetDefinitionId: 291,
+      },
+    });
+    expect(
+      residentPlanPortfolioSnapshot(result.input)!.instances,
+    ).toContainEqual(
+      expect.objectContaining({
+        moduleId: "runner.develop_board_and_hand",
+        viability: "ready",
+        phase: "execute",
+        moduleState: expect.objectContaining({
+          signal: expect.objectContaining({
+            definitionId: 377,
+            actionIds: [recovery.actionId],
+          }),
         }),
-      ]),
+      }),
     );
   });
 
@@ -169,7 +196,7 @@ describe("match E8886 runner decision checkpoints", () => {
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "E8886-C05-FUNDED-CONTINUE";
       checkpoint.expectation = {
-        acceptableActions: [{ actionId: "r5" }],
+        acceptableActions: [{ type: "continue_run" }],
       };
     });
 
