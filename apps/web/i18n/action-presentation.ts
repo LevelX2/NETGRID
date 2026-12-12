@@ -244,22 +244,25 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipRemap: "{amount} Remap: Spend 1 Remap counter to end the run.",
   badgeTerm: "Term",
   tooltipTerm:
-    "Term counters: {amount}. At the start of the Corp’s turn, if the Corp has at least 2 credits, it loses 2 and removes one counter. Otherwise, add one counter.",
+    "Term counters: {amount}. Rent-to-Own Contract adds one per credit of rez cost. At the start of its turn, the Corp loses 2 credits and removes one counter if it can. Otherwise, add one.",
   badgeKludge: "Kludge",
   tooltipKludge:
-    "Kludge counters: {amount}. Remove one at the start of the Corp’s turn. Trash this ICE when the last one is removed.",
+    "Kludge counters: {amount}. Emergency Rig adds one per credit paid for X. Remove one at the start of each Corp turn. Trash this ICE when the last one is removed.",
   badgeDrip: "Drip",
   tooltipDrip:
-    "Drip counters: {amount}. At the start of the Runner’s turn, remove both counters and take 1 unpreventable brain damage if there are two. Otherwise, add one and gain an action.",
+    "Drip counters: {amount}. At the start of the Runner’s turn, Lucidrine™ Drip Feed adds one counter and grants an action. If there are already two, remove both and take 1 unpreventable brain damage instead.",
   badgeBoon: "Boon",
   tooltipBoon:
-    "Boon counters: {amount}. Once during each Corp turn, the Corp may spend one to gain an action.",
+    "Boon counters: {amount}. Corporate Boon gets four when scored. Once during each Corp turn, the Corp may spend one to gain an action.",
   badgePdca: "PDCA",
   tooltipPdca:
-    "PDCA counters: {amount}. Once during each Corp turn, the Corp may spend one to gain an action.",
+    "PDCA counters: {amount}. Please Don’t Choke Anyone gains one per point of damage it prevents. Once during each Corp turn, the Corp may spend one to gain an action.",
   badgeRebuild: "Rebuild",
   tooltipRebuild:
-    "Rebuild counters: {amount}. Spend an action and one counter to install a face-up node or upgrade from Archives.",
+    "Rebuild counters: {amount}. From the Wreckage gets three when scored. Spend one action and one counter to install a face-up node or upgrade from Archives.",
+  badgeTraceCredits: "Trace credits",
+  tooltipTraceCredits:
+    "Trace credits: {amount}. Hacker Tracker Central gains one after each trace attempt. Each credit spent from here adds 1 to both the trace value and the trace limit.",
   tooltipIceStrain:
     "Wear counters: {amount}. Each counter reduces this ICE's strength by 1 (minimum total strength 0). Repair removes wear counters as specified on the card.",
   badgeEncounterStrength: "{amount} this encounter",
@@ -937,22 +940,25 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{amount} Remap: Gib 1 Remap-Counter aus, um den Run zu beenden.",
   badgeTerm: "Term",
   tooltipTerm:
-    "{amount} Term-Marker. Hat der Konzern zu Beginn seines Zugs mindestens 2 Credits, verliert er 2 Credits und entfernt einen Marker. Sonst kommt ein Marker hinzu.",
+    "{amount} Term-Marker aus dem Mietkaufvertrag. Die Rezkosten bestimmen die Startzahl. Zu Zugbeginn verliert der Konzern 2 Credits und entfernt einen Marker, wenn er mindestens 2 Credits hat. Sonst kommt einer hinzu.",
   badgeKludge: "Kludge",
   tooltipKludge:
-    "{amount} Kludge-Marker. Zu Beginn jedes Konzernzugs wird ein Marker entfernt. Mit dem letzten Marker wird dieses ICE getrasht.",
+    "{amount} Kludge-Marker aus der Notverschaltung. Jeder für X gezahlte Credit legt einen Marker auf dieses ICE. Zu Beginn jedes Konzernzugs fällt einer weg. Mit dem letzten wird das ICE getrasht.",
   badgeDrip: "Drip",
   tooltipDrip:
-    "{amount} Drip-Counter. Liegen zu Beginn des Runnerzugs zwei Counter hier, werden beide entfernt und der Runner erleidet 1 unverhinderbaren Hirnschaden. Sonst kommt ein Counter hinzu und der Runner erhält eine Aktion.",
+    "{amount} Drip-Counter. Zu Beginn des Runnerzugs legt die Lucidrine-Tropfinfusion einen Counter dazu und gewährt eine Aktion. Liegen bereits zwei darauf, verliert sie beide und der Runner erleidet stattdessen 1 unverhinderbaren Hirnschaden.",
   badgeBoon: "Bonus",
   tooltipBoon:
-    "{amount} Bonusmarker. Einmal pro eigenem Zug kann der Konzern einen Marker für eine zusätzliche Aktion ausgeben.",
+    "{amount} Bonusmarker. Beim Werten erhält „Konzernbonus“ vier Marker. Einmal pro eigenem Zug kann der Konzern einen davon für eine zusätzliche Aktion ausgeben.",
   badgePdca: "PDCA",
   tooltipPdca:
-    "{amount} PDCA-Counter. Einmal pro eigenem Zug kann der Konzern einen Counter für eine zusätzliche Aktion ausgeben.",
+    "{amount} PDCA-Counter. „Bitte niemanden würgen“ erhält einen Counter pro Schadenspunkt, den die Agenda verhindert. Einmal pro eigenem Zug kann der Konzern einen Counter für eine zusätzliche Aktion ausgeben.",
   badgeRebuild: "Wiederaufbau",
   tooltipRebuild:
-    "{amount} Wiederaufbaumarker. Für eine Aktion und einen Marker kann der Konzern einen offenen Datenknoten oder ein offenes Upgrade aus dem Archiv installieren.",
+    "{amount} Wiederaufbaumarker. Beim Werten erhält „Aus den Resten“ drei Marker. Für eine Aktion und einen Marker kann der Konzern einen offenen Datenknoten oder ein offenes Upgrade aus dem Archiv installieren.",
+  badgeTraceCredits: "Trace-Credits",
+  tooltipTraceCredits:
+    "Trace-Credits auf der Hacker-Ortungszentrale: {amount}. Nach jedem Trace-Versuch kommt ein Credit hinzu. Jeder hier ausgegebene Credit erhöht den Trace-Wert und das Trace-Limit um je 1.",
   tooltipIceStrain:
     "{amount} Verschleißmarker. Je Marker −1 Stärke für dieses ICE (Gesamtstärke mindestens 0). Reparatur entfernt Verschleißmarker gemäß Kartentext.",
   badgeEncounterStrength: "{amount} diese Begegnung",
@@ -1633,22 +1639,25 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{amount} Remap : Dépensez 1 compteur Remap pour mettre fin au piratage.",
   badgeTerm: "Terme",
   tooltipTerm:
-    "Marqueurs Terme : {amount}. Au début de son tour, si la Corpo a au moins 2 crédits, elle en perd 2 et retire un marqueur. Sinon, ajoutez un marqueur.",
+    "Marqueurs Terme : {amount}. Rent-to-Own Contract en place autant que le coût d’activation de la glace. Au début de son tour, la Corpo perd 2 crédits et retire un marqueur si elle a au moins 2 crédits. Sinon, ajoutez-en un.",
   badgeKludge: "Kludge",
   tooltipKludge:
-    "Marqueurs Kludge : {amount}. Retirez un marqueur au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",
+    "Marqueurs Kludge : {amount}. Emergency Rig en place un par crédit payé pour X. Retirez-en un au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",
   badgeDrip: "Drip",
   tooltipDrip:
-    "Marqueurs Drip : {amount}. Au début du tour du Runner, s’il y a deux marqueurs, retirez les deux et le Runner subit 1 dégât cérébral inévitable. Sinon, ajoutez un marqueur et le Runner gagne une action.",
+    "Marqueurs Drip : {amount}. Au début du tour du Runner, Lucidrine™ Drip Feed ajoute un marqueur et accorde une action. S’il y en a déjà deux, retirez les deux à la place et le Runner subit 1 dégât cérébral inévitable.",
   badgeBoon: "Boon",
   tooltipBoon:
-    "Marqueurs Boon : {amount}. Une fois pendant son tour, la Corpo peut dépenser un marqueur pour gagner une action.",
+    "Marqueurs Boon : {amount}. Corporate Boon en reçoit quatre quand la Corpo marque ce projet. Une fois pendant son tour, la Corpo peut en dépenser un pour gagner une action.",
   badgePdca: "PDCA",
   tooltipPdca:
-    "Pions PDCA : {amount}. Une fois pendant son tour, la Corpo peut dépenser un pion pour gagner une action.",
+    "Pions PDCA : {amount}. Please Don’t Choke Anyone reçoit un pion par point de dégât évité grâce à ce projet. Une fois pendant son tour, la Corpo peut dépenser un pion pour gagner une action.",
   badgeRebuild: "Reconstruction",
   tooltipRebuild:
-    "Marqueurs de reconstruction : {amount}. Dépensez une action et un marqueur pour installer un nœud ou une extension face visible depuis les Archives.",
+    "Marqueurs de reconstruction : {amount}. From the Wreckage en reçoit trois quand la Corpo marque ce projet. Dépensez une action et un marqueur pour installer un nœud ou une extension face visible depuis les Archives.",
+  badgeTraceCredits: "Crédits de traque",
+  tooltipTraceCredits:
+    "Crédits de traque : {amount}. Hacker Tracker Central gagne un crédit après chaque tentative de traque. Chaque crédit dépensé ici augmente de 1 la valeur et la limite de traque.",
   tooltipIceStrain:
     "Pions Tension : {amount}. Chaque pion réduit de 1 la force de cette glace (force totale minimale : 0). La réparation retire les pions Tension selon le texte de la carte.",
   badgeEncounterStrength: "{amount} cette rencontre",

@@ -100,7 +100,7 @@ export function strengthCounterName(
 
 const cardCounterMessages: Partial<
   Record<
-    CounterType,
+    CounterType | "trace_bit_counter_pool_asset",
     [label: ActionPresentationMessageKey, tooltip: ActionPresentationMessageKey]
   >
 > = {
@@ -110,14 +110,22 @@ const cardCounterMessages: Partial<
   boon: ["badgeBoon", "tooltipBoon"],
   pdca: ["badgePdca", "tooltipPdca"],
   rebuild: ["badgeRebuild", "tooltipRebuild"],
+  trace_bit_counter_pool_asset: ["badgeTraceCredits", "tooltipTraceCredits"],
 };
+
+function counterMessages(display: CounterDisplay) {
+  const key =
+    display.id === "trace_bit_counter_pool_asset"
+      ? display.id
+      : display.counterType;
+  return key && cardCounterMessages[key];
+}
 
 export function localizedCardCounterDisplay(
   display: CounterDisplay,
   locale: string,
 ): CounterDisplay {
-  const messages =
-    display.counterType && cardCounterMessages[display.counterType];
+  const messages = counterMessages(display);
   if (!messages) return display;
   return {
     ...display,
@@ -132,8 +140,7 @@ export function counterDisplayTooltipText(
   effectiveSubroutineCount?: number,
 ): string {
   const amount = safeCounterDisplayAmount(display.amount);
-  const messages =
-    display.counterType && cardCounterMessages[display.counterType];
+  const messages = counterMessages(display);
   if (messages) return actionPresentationText(locale, messages[1], { amount });
   const countLabel = `${amount} ${counterDisplayShortLabel(display.label)}`;
   if (display.creditPool?.reserved)

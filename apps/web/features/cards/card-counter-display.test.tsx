@@ -24,6 +24,7 @@ import {
   toRunnerTurnFromCorpMain,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import de from "../../messages/de.json";
+import { counterDisplayTooltipText } from "../../app/action-board-ui";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { CardView } from "./CardView";
@@ -127,9 +128,16 @@ it("shows Rent-to-Own on the rezzed ICE through a missed payment and full repaym
         );
         expect(markup).toContain(
           {
-            de: `${amount} Term-Marker. Hat der Konzern`,
-            en: `Term counters: ${amount}. At the start`,
-            fr: `Marqueurs Terme : ${amount}. Au début`,
+            de: `${amount} Term-Marker aus dem Mietkaufvertrag`,
+            en: `Term counters: ${amount}. Rent-to-Own Contract`,
+            fr: `Marqueurs Terme : ${amount}. Rent-to-Own Contract`,
+          }[locale],
+        );
+        expect(markup).toContain(
+          {
+            de: "entfernt einen Marker",
+            en: "removes one counter",
+            fr: "retire un marqueur",
           }[locale],
         );
       }
@@ -156,6 +164,19 @@ it("counts down Emergency Rig until the ICE leaves play", () => {
   for (const count of [2, 1]) {
     for (const side of sides) {
       const card = visibleIce(state, side);
+      for (const locale of locales) {
+        const markup = render(card, locale);
+        expect(markup).toContain(
+          locale === "de" ? "Notverschaltung" : "Emergency Rig",
+        );
+        expect(markup).toContain(
+          {
+            de: "wird das ICE getrasht",
+            en: "Trash this ICE",
+            fr: "Effacez cette glace",
+          }[locale],
+        );
+      }
       for (const displayMode of [
         "text-card",
         "compact",
@@ -231,13 +252,31 @@ it("keeps ICE markers off previews, forced backs and unknown cards", () => {
 });
 
 it.each([
-  [404, "boon", ["Bonus", "Boon", "Boon"]],
-  [64, "pdca", ["PDCA", "PDCA", "PDCA"]],
-  [646, "rebuild", ["Wiederaufbau", "Rebuild", "Reconstruction"]],
-  [202, "drip", ["Drip", "Drip", "Drip"]],
+  [404, "boon", ["Bonus", "Boon", "Boon"], "Konzernbonus", "Corporate Boon"],
+  [
+    64,
+    "pdca",
+    ["PDCA", "PDCA", "PDCA"],
+    "Bitte niemanden würgen",
+    "Please Don’t Choke Anyone",
+  ],
+  [
+    646,
+    "rebuild",
+    ["Wiederaufbau", "Rebuild", "Reconstruction"],
+    "Aus den Resten",
+    "From the Wreckage",
+  ],
+  [
+    202,
+    "drip",
+    ["Drip", "Drip", "Drip"],
+    "Lucidrine-Tropfinfusion",
+    "Lucidrine™ Drip Feed",
+  ],
 ] as const)(
   "shows and clears counters on card %i in the score area or rig",
-  (id, type, labels) => {
+  (id, type, labels, germanTitle, originalTitle) => {
     const state = fixture();
     const target =
       type === "drip"
@@ -254,9 +293,17 @@ it.each([
         )!;
         locales.forEach((locale, index) => {
           const markup = render(card, locale);
-          if (amount)
+          if (amount) {
             expect(markup).toContain(`>${amount} ${labels[index]}</span>`);
-          else expect(markup).not.toContain("counter-display-badge");
+            const display = card.counterDisplays!.find(
+              (d) => d.counterType === type,
+            )!;
+            const tooltip = counterDisplayTooltipText(display, locale);
+            expect(tooltip).toContain(
+              locale === "de" ? germanTitle : originalTitle,
+            );
+            expect(markup).toContain(`aria-label="${tooltip}"`);
+          } else expect(markup).not.toContain("counter-display-badge");
         });
       }
     }
@@ -281,5 +328,20 @@ it("shows Hacker Tracker credits only once and only on a visible card face", () 
     expect(render(card, "de")).toContain(
       'data-testid="restricted-credit-badge"',
     );
+    for (const locale of locales) {
+      const markup = render(card, locale);
+      expect(markup).toContain("traceCreditHelp counterHelpTooltipTrigger");
+      expect(markup).toContain(
+        {
+          de: "Hacker-Ortungszentrale: 2. Nach jedem Trace-Versuch",
+          en: "Hacker Tracker Central gains one after each trace attempt",
+          fr: "Hacker Tracker Central gagne un crédit après chaque tentative",
+        }[locale],
+      );
+      const otherPool = { ...card.counterDisplays![0]!, id: "restricted_pool" };
+      expect(counterDisplayTooltipText(otherPool, locale)).not.toMatch(
+        /Hacker Tracker|Hacker-Ortungszentrale/,
+      );
+    }
   }
 });

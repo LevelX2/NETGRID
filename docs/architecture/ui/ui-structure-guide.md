@@ -59,6 +59,10 @@ Die Engine liefert positive Kartenmarker über `counterDisplays` der bekannten
 Karteninstanz. Dazu gehören Term- und Kludge-Marker auf ICE, Drip-Counter auf
 Hardware sowie Bonus-, PDCA- und Wiederaufbaumarker auf gewerteten Agenden.
 Die Hacker-Ortungszentrale zeigt ihren Trace-Vorrat als zweckgebundene Credits.
+Die Tooltips dieser sieben Anzeigen nennen die Quelle, wie der Vorrat entsteht
+und was sich beim Verbrauch oder Zugwechsel ändert. Die eigene Anzeige-ID
+`trace_bit_counter_pool_asset` grenzt den nach jedem Trace wachsenden Vorrat
+von anderen Trace-Credits ab.
 Bei null entfällt das Badge. Die UI berechnet keine Raten oder Zugwechsel.
 `features/cards/card-counter-display.test.tsx` prüft beide Spielersichten,
 die drei Sprachen, das Zusammenspiel mit Verschleiß und die Zugfolge des
