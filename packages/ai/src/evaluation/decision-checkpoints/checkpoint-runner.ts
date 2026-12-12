@@ -308,8 +308,15 @@ function runTargetExpectationsMatch(
   if (input.side !== "runner") return false;
   const evaluations = evaluateRunnerRunTargets({ input });
   return expectations.every((expectation) =>
-    evaluations.some((evaluation) =>
-      runTargetExpectationMatches(evaluation, expectation),
+    evaluations.some(
+      (evaluation) =>
+        runTargetExpectationMatches(evaluation, expectation) &&
+        (!expectation.action ||
+          input.legalActions.some(
+            (action) =>
+              action.actionId === evaluation.actionId &&
+              actionMatches(input, action, expectation.action!),
+          )),
     ),
   );
 }
@@ -565,6 +572,28 @@ function actionMatches(
   ) {
     return false;
   }
+  if (
+    matcher.selectedSubtype !== undefined &&
+    action.payload?.selectedSubtype !== matcher.selectedSubtype
+  )
+    return false;
+  if (
+    matcher.hostedCreditTakeAmount !== undefined &&
+    (action.payload?.cardImplementationTakesHostedCredits !== true ||
+      action.payload.hostedCreditTakeAmount !== matcher.hostedCreditTakeAmount)
+  )
+    return false;
+  if (
+    matcher.hostedCreditAddAmount !== undefined &&
+    (action.payload?.cardImplementationAddsHostedCredits !== true ||
+      action.payload.hostedCreditAddAmount !== matcher.hostedCreditAddAmount)
+  )
+    return false;
+  if (
+    matcher.abilityId !== undefined &&
+    action.payload?.abilityId !== matcher.abilityId
+  )
+    return false;
   if (matcher.sourceDefinitionId) {
     const sourceId = action.source ?? String(action.payload?.cardId ?? "");
     const source = [

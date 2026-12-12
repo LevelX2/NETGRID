@@ -26,6 +26,10 @@ export type AiDecisionCheckpointActionMatcher = {
   type?: string;
   sourceDefinitionId?: number;
   runnerAbility?: string;
+  abilityId?: string;
+  selectedSubtype?: string;
+  hostedCreditTakeAmount?: number;
+  hostedCreditAddAmount?: number;
   targetCardInstanceId?: string;
   targetDefinitionId?: number;
   targetServerId?: string;
@@ -33,6 +37,7 @@ export type AiDecisionCheckpointActionMatcher = {
 };
 
 export type AiDecisionCheckpointRunTargetExpectation = {
+  action?: AiDecisionCheckpointActionMatcher;
   actionId?: string;
   targetServerId?: string;
   pathPassability?: RunnerPathPassability;

@@ -343,6 +343,14 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   `acceptableActions: [{ actionId: ... }]`; Plan- und Capability-Erwartungen
   liegen unter `planExecution`. Nicht ausgewertete Feldnamen dürfen keinen
   scheinbar grünen Verhaltenstest erzeugen.
+- Prüft ein Checkpoint eine Aktion, beschreiben Typ, sichtbare Quelle und
+  Ziel die zulässigen Angebote. Bei Banken unterscheiden `hostedCreditAddAmount`
+  und `hostedCreditTakeAmount` das Laden von der Auszahlung. Für mehrere
+  Run-Wege zum selben Fort bindet `runTargets[].action` die Wegbewertung
+  über die aktuelle Aktions-ID an genau das passende Angebot. Eine
+  Ereigniskarte und der Basis-Run dürfen dabei verschiedene Restbudgets
+  haben. Bei negativen Auswahltests die relevante Alternative im aktuellen
+  Angebot nachweisen, sofern gerade die Wahl zwischen Alternativen geprüft wird.
 - Synthetische LegalActions enthalten dieselben aktuellen Bindungen wie die
   Engine: StateVersion, kanonische Fähigkeit, betroffene Subroutinen und
   vollständige Kosten-/Wirkungsquotes. Ein Funding-Kandidat braucht eine
