@@ -5183,14 +5183,10 @@
     ],
     "acceptableActions": [
       {
-        "actionId": "r8",
         "type": "draw_card"
       }
     ],
     "planExecution": {
-      "acceptablePlanIds": [
-        "p5s1qdgqrafrs3n2kss1t9ct7m"
-      ],
       "acceptablePlanKinds": [
         "runner.rig_and_coverage"
       ],

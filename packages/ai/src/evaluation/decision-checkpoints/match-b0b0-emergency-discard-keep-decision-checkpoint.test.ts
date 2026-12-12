@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import { applyAction } from "@netgrid/engine";
 
@@ -13,7 +14,10 @@ describe("match B0B0 runner emergency discard checkpoint", () => {
     const result = runAiDecisionCheckpoint(checkpoint);
 
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-    expect(result.decision?.fallbackUsed).toBe(false);
+    expectCurrentPlanBinding(result.input, result.decision!, {
+      root: "runner.defense_and_recovery",
+      target: { kind: "player", id: "runner" },
+    });
     const state = structuredClone(checkpoint.engine.testOnlyGameState);
     state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
     const applied = applyAction(state, {
@@ -25,9 +29,16 @@ describe("match B0B0 runner emergency discard checkpoint", () => {
     });
     expect(applied.ok).toBe(true);
     if (!applied.ok) throw new Error("Native checkpoint discard was rejected");
-    expect(applied.state.runner.grip).toContain(
-      "c1sh",
+    const keep = state.runner.grip.find(
+      (id) => state.cardInstances[id]!.definitionId === 290,
+    )!;
+    expect(applied.state.runner.grip).toContain(keep);
+    const interfaces = state.runner.grip.filter(
+      (id) => state.cardInstances[id]!.definitionId === 351,
     );
+    expect(interfaces).toHaveLength(2);
+    for (const id of interfaces)
+      expect(applied.state.runner.heap).toContain(id);
     expect(applied.state.runner.coreDamage).toBe(state.runner.coreDamage);
     expect(applied.state.runner.tags).toBe(state.runner.tags);
   });
