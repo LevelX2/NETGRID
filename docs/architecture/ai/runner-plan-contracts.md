@@ -942,9 +942,16 @@ die unveränderte erste Chance und ihre Fortsetzung am letzten Klick.
 Der Zentraldruck begrenzt HQ-Mehrfachzugriff auf die öffentlich sichtbare
 HQ-Handgröße. Deckt der Grundzugriff mit den bereits installierten Boni
 das ganze HQ, erhält der Kartenrun keinen Wert für weitere Zugriffe.
+Derselbe Vergleich gilt für einen öffentlich höchstens eine Karte großen
+F&E-Stapel: Der normale Einzelzugriff schöpft ihn bereits aus. Die gemeinsame
+Faktenfunktion `runnerBasicCentralAccessCoversStoredCards` wird sowohl für
+den Runertrag als auch beim Vergleich gleichwertiger aktueller Routen verwendet.
+Sie behauptet keine künftige Ziehung oder ungequoteten F&E-Modifier.
 Ein gleichwertiger sicherer Basisrun erspart den Kartenverbrauch und
 gegebenenfalls den Preis. Andere belegte Folgen des Kartenruns behalten
-ihren eigenen Wert.
+ihren eigenen Wert. `freshly-rigged.native.test.ts` prüft den bezahlten
+Mehrfachzugriff, die noch unerfüllte Installationsbedingung und den legalen
+Verzicht auf einen Kartenrun ohne zusätzlichen Zugriffsertrag.
 
 Im letzten Klick vergleicht der Zentraldruck aktuelle Basis- und Kartenruns
 mit normalem Zugriff auf HQ oder R&D, wenn eine öffentlich begründete

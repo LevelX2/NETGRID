@@ -13,6 +13,35 @@ Gelegenheit. Handinstallation, bloßes Bereitstellen, Handrücknahme, Verkauf,
 gewöhnliches Hosting, Wartung, Reparatur und gescheiterte Installation zählen
 nicht. Eine offene Sonderzone allein ist keine Ersatzteilablage.
 
+## Wiederinstallation als Spielbedingung
+
+`runner_reinstalled_card_this_turn` verwendet denselben bereits bezahlten
+Abschlussbeleg `firstRunnerReinstallationThisTurn`, auch ohne Belohnungsquelle.
+Es genügt das erste eigene Programm oder die erste eigene Hardware aus einer
+der beiden zulässigen unmittelbaren Herkünfte. Der Beleg wird nicht verbraucht;
+Entfernung des Ziels oder seiner Ablage und weitere Karten im selben Zug ändern
+ihn nicht. Eine Installation in einem späteren Run erfüllt keine vorgezogene
+Spielbedingung. Die `turnSerial`-Bindung begrenzt ihn auf den tatsächlichen Zug.
+
+Umsetzungs- und Prüfplan am gemeinsamen Vertrag:
+
+- Herkunft und Abschluss bleiben bei `captureRunnerInstallationOrigin` und
+  `recordRunnerReinstallation`; direkte, Such-/Heap-, bezahlte MU- und
+  Zugbeginnpfade schreiben denselben Beleg. Kein zweiter Ereigniszähler.
+- `runnerReinstalledCardThisTurn` und `cardImplementationConditionMet`
+  verbinden Angebot und Revalidierung für On-Play-, aktivierte und zusammengesetzte
+  Bedingungen. Eine fehlende Zugkennung scheitert mit strukturierter Diagnose.
+- `make_run` behält Zielbindung, Preisfortsetzung und gespeicherte Zugriffszahl
+  beim vorhandenen Run-/Breach-Owner. Erfolg auf einem anderen Fort, Abbruch,
+  Root-Upgrades und spätere Runs erhalten keinen fremden Bonus.
+- `runner.pressure_central` bewertet die tatsächlich angebotenen Runrouten.
+  Die Engine prüft den historischen Beleg; KI und Oberfläche rekonstruieren
+  keine Installation aus Kartentext, Chronik oder hypothetischen Aktionen.
+- Fokussierte Szenarien prüfen echte Herkunfts- und Zuggrenzen, Wiederverwendung
+  nach Quellenverlust, beide Zentralziele, Kosten, kleine Bestände, Modifikatoren,
+  Umleitung, Replay, native KI-Köpfe sowie nummerierte Angebote und gerenderte
+  Chronik in DE/EN/FR aus beiden Sichten.
+
 ## Gemeinsamer Umsetzungs- und Prüfvertrag
 
 | Pfad                   | Owner und Nachweis                                                                                                                                                                                                                                                                                                                              |

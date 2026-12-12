@@ -1926,6 +1926,7 @@ function assertCreditPoolConditions(value: unknown, path: string): void {
   const record = value as Record<string, unknown>;
   if (
     record.kind === "corp_installed_ice_last_turn" ||
+    record.kind === "runner_reinstalled_card_this_turn" ||
     record.kind === "source_fort_no_successful_run_last_runner_turn"
   )
     closedObject(value, new Set(["kind"]), path);
