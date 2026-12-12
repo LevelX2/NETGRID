@@ -6,6 +6,65 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Nordkai Leasing / North Quay Leasing (1227, MW-C61) ist am 12.12.2026
+mit dem exakt gebundenen Produktionsbefehl als vollständiges deutsches und
+englisches Kartenbild von jeweils 756 × 1056 Pixeln gesetzt und in beiden
+fertigen PNGs mit `netgrid_production.view_image` visuell geprüft.
+Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/684b0a95-121b-46af-838d-62aa75613eea/`
+binden die freigegebene Kartenrevision
+`d5b9d4eec180b99fad374b552b5a4c63f8628708dd2a3dab8a7ca8750cce6178`
+und die aktuelle CardSpec mit SHA-256
+`fc71f871591dfdac7481e16ce4e87f93e5516d794d0ef9203a87f7bb733617ec`.
+
+Der vorhandene Node-Platinenrahmen behält das Bildfenster 676 × 528 Pixel,
+die Regelbreite 580 Pixel und die Textuntergrenze y=977. Beide vollständigen
+Titel verwenden 57 Pixel, die Typzeilen 33 Pixel. Der vollständige Regelsatz
+umfasst je sieben Zeilen mit 34,5 Pixeln auf Deutsch und 36 Pixeln auf Englisch.
+Die kleinsten Regeltext-Tokens messen 31,74 beziehungsweise 33,12 Pixel,
+oberhalb der Mindestschrift von 28 Pixeln. Die Textunterkanten liegen bei
+y=954,89 und y=968,32; alle Zeilen berücksichtigen das Trashfeld und passen
+in die tatsächlich verfügbare Breite. Titel, „Datenknoten – Transaktionen“ /
+„Node – Transactions“, Rez 3, Trash 3 und die lokalisierten Setfußzeilen
+mit MW-C61 sind vollständig lesbar. Die drei Regelabsätze erhalten den
+Rez-Auslöser mit 9 Bankcredits, die Entnahme von bis zu 3 eigenen
+Vorratscredits zu Beginn des eigenen Zuges und den verpflichtenden Selbsttrash
+bei leerem Vorrat. Die Beträge 9 und 3 stehen weiß in schwarzen Münzen.
+Der aus den Satz-Tokens rekonstruierte vollständige Rohtext stimmt in beiden
+Sprachen exakt mit der gebundenen Freigabe und der unveränderten CardSpec
+überein. Eine kartenspezifische Änderung an Vorlage oder Text ist nicht nötig.
+
+Die gebundene Illustration von 1672 × 941 Pixeln behält beim mittigen Füllen
+rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der Titelüberdeckung.
+Alle drei verriegelten Leasingfächer, die Ausgabeschiene, die offene Schale
+mit Creditwafern und die industrielle Kaibucht bleiben in beiden fertigen
+Kartenbildern erkennbar. Äußere Seitenränder werden beschnitten; der generische
+Manifestwert `landscape_window_near_full_frame` beschreibt hier keinen nahezu
+vollständigen Breitenerhalt. Maßgeblich sind die numerischen Zuschnittwerte
+und die Sichtprüfung. Das nahezu 16:9 große Werkzeugbild benötigt keine
+Änderung seiner Platzierung.
+
+Gemeinsamer Rahmenbefund: Das vorhandene Node-Kopfkostenfeld zeigt die helle
+Rezkostenziffer 3 über REZ ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt auch
+hier sichtbar; die Karte verwendet den gebundenen vorhandenen Rahmen.
+Beide Creditbeträge im Regeltext erfüllen die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Regeltext,
+Mindestschrift, horizontale und vertikale Satzgrenzen sowie Karten-,
+CardSpec- und Illustrationsbindungen sind zusätzlich programmatisch geprüft.
+PNG-SHA-256:
+
+- DE: `6c5d373a0eef3493cc825de46d572522b3d589f20212de6b956ad9b8d7f765f0`
+- EN: `b54599c1ad484aabfd35cd3f073e372b7ec2add127647973441277c31d1c63a9`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Layoutabnahme schließt die bei
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten und ihre Layoutbefunde bleiben erhalten.
+
 Nicht meine Adresse / Not My Address (1226, MW-R63) ist am 12.12.2026
 mit dem exakt gebundenen Produktionsbefehl als vollständiges deutsches und
 englisches Kartenbild von jeweils 756 × 1056 Pixeln gesetzt und in beiden
