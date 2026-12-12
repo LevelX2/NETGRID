@@ -1,0 +1,293 @@
+.fortColumns {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.fortNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.fortNav select {
+  max-width: 100%;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--panel);
+  padding: 4px 8px;
+}
+.fortNav .fortRunLink {
+  color: var(--runner);
+  max-width: 100%;
+  white-space: normal;
+}
+.fortScroller {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  padding: 5px 0 9px;
+  min-width: 0;
+}
+.fortColumns .serverRow.columns {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+.fortColumns .serverRow .server {
+  width: max(154px, calc(151px * var(--lane-card-scale) + 26px));
+  max-width: none;
+  flex: none;
+  padding: 5px;
+  scroll-snap-align: start;
+}
+.fortColumns .server .serverLayout,
+.fortColumns .server .serverBody,
+.fortColumns .server .pairedServerLanes {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.fortColumns .server .serverLead {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  border: 0;
+  gap: 4px;
+  padding: 0;
+}
+.fortColumns .serverLeadTop {
+  flex: 1;
+  display: grid;
+  grid-auto-flow: row;
+  justify-items: start;
+  min-width: 0;
+}
+.fortColumns .serverLeadTop :is(.rigGroupSideLabel, .serverCountSideLabel) {
+  writing-mode: horizontal-tb;
+  transform: none;
+  white-space: normal;
+  text-align: start;
+  justify-self: start;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  line-height: 1.2;
+  padding: 3px;
+  overflow-wrap: anywhere;
+}
+.fortColumns .serverLead .serverLeadBottom,
+.fortColumns .serverLead .serverRunButton {
+  margin: 0;
+  align-self: center;
+}
+.fortColumns .serverLeadBottom .zoneIdentityIcon {
+  display: none;
+}
+.fortColumns .server .pairedServerLane,
+.fortColumns .server .pairedServerLane .lane {
+  min-width: 0;
+  width: 100%;
+  flex: none;
+  padding: 0;
+}
+.fortColumns .server .pairedServerLane .lane {
+  padding: 5px;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  overflow: visible;
+}
+.fortColumns .server .lane .laneEmptyPlaceholder {
+  min-height: 30px;
+  width: auto;
+  flex: 1 1 auto;
+  padding: 2px;
+}
+.fortColumns[data-viewer="corp"] .server .pairedServerLanes,
+.fortColumns[data-viewer="corp"] .iceLane .iceStack {
+  flex-direction: column-reverse;
+}
+.fortColumns .iceLane .iceStack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+}
+.fortColumns .iceLane .iceCardSlot,
+.fortColumns .iceLane .iceCardSlot > .cardSlot {
+  width: min(100%, calc(151px * var(--lane-card-scale)));
+  max-width: none;
+  flex: none;
+  margin: 0;
+}
+.fortColumns .iceLane .iceCardSlot + .iceCardSlot {
+  margin: 0;
+}
+.fortColumns .iceLane .iceCardSlot > .cardSlot {
+  width: 100%;
+}
+.fortColumns .iceLane .cardSlot > .card {
+  position: relative;
+  overflow: hidden;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 7/5;
+}
+.fortColumns .iceLane .cardSlot > .card :is(.cardImage, .cardBackImage) {
+  position: absolute;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 71.42857%;
+  height: 140%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.fortColumns .iceLane .cardSlot > .card:not(.withImage):not(.hiddenBack) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 6px;
+  gap: 3px;
+}
+.fortColumns .iceLane .cardTitle {
+  font-size: clamp(10px, calc(12px * var(--lane-card-scale)), 18px);
+}
+.fortColumns .iceLane .runPositionMarker {
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.fortColumns .iceLane .iceCardSlot:has(.runPositionFrame) {
+  outline: 2px solid var(--run-active-border);
+  border-radius: 8px;
+}
+.fortColumns .rootLane > .cardSlot,
+.fortPreview .cardSlot {
+  width: calc(87px * var(--lane-card-scale));
+  flex: 0 0 calc(87px * var(--lane-card-scale));
+  max-width: none;
+}
+.fortColumns .rootLane:has(> .cardSlot + .cardSlot) > .cardSlot,
+.fortColumns .fortPreview .cardSlot {
+  width: calc(70px * var(--lane-card-scale));
+  flex: 0 0 calc(70px * var(--lane-card-scale));
+}
+.fortColumns .rootLane .cardSlot > .card {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 5/7;
+}
+.fortStack {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  width: 100%;
+  gap: 3px;
+}
+.fortPreview {
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fortPreview .cardSlot + .cardSlot {
+  margin-inline-start: calc(-44px * var(--lane-card-scale));
+}
+.fortExpand.button {
+  width: 100%;
+  min-height: 34px;
+  justify-content: center;
+  white-space: normal;
+  line-height: 1.2;
+}
+.fortExpand::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.fortStack .fortExpand {
+  position: static;
+}
+.fortContents {
+  position: fixed;
+  margin: auto;
+  width: min(760px, 96vw);
+  max-height: 88dvh;
+  overflow: auto;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0;
+}
+.fortContents::backdrop {
+  background: rgb(2 8 18 / 0.68);
+}
+.fortContents header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 10;
+  padding: 10px;
+}
+.fortContents .lane.fortDetails {
+  padding: 12px;
+  gap: 12px;
+  justify-content: center;
+  overflow: visible;
+  min-width: 0;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.fortContents .archiveDetails .archivesDualStack {
+  width: 100%;
+  min-width: 0;
+}
+.fortBoardHand {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  overflow: auto;
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .fortColumns .serverRow.columns {
+    gap: 6px;
+  }
+  .fortColumns .serverRow .server {
+    width: max(calc(50% - 3px), calc(145px * var(--lane-card-scale) + 10px));
+    padding: 3px;
+  }
+  .fortColumns .server .pairedServerLane .lane {
+    padding: 4px;
+  }
+  .fortColumns .rootLane:has(> .cardSlot + .cardSlot) > .cardSlot {
+    width: calc(50% - 3px);
+    flex-basis: calc(50% - 3px);
+  }
+  .fortNav select,
+  .fortNav button.button,
+  .fortExpand.button {
+    min-height: 42px;
+  }
+  .fortContents .fortDetails:not(.archiveDetails) > .cardSlot {
+    flex-basis: calc(50% - 6px);
+    max-width: calc(50% - 6px);
+  }
+  .fortContents .fortDetails:not(.archiveDetails) > .cardSlot > .card {
+    height: auto;
+    aspect-ratio: 5/7;
+  }
+}

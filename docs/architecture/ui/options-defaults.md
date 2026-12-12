@@ -21,10 +21,20 @@ Für ein neues Browserprofil gelten:
 - Dunkles Farbschema, fixierte Kopfleiste und Cyberspace-Hintergrund an.
 - Ressourcenleiste automatisch, Aktionspanel angedockt,
   Hervorhebung aufgedeckter Karten an.
+- Die Fortansicht ist zunächst „Klassisch“. „Spielmatte“ zeigt die Forts
+  nebeneinander und dreht ICE-Bilder um 90° nach links. Die Einstellung
+  gilt auch im Replay. Kurzinfos neben der fixierten Hand sind zunächst
+  ausgeschaltet. Ab 1350 Pixel Breite lassen sie sich zusätzlich anzeigen.
 - Eigene Handkarten im Spielfeld. Unter „Darstellung → Handkarten“ lässt
   sich „Am unteren Fensterrand“ für aktive Partien aus Spielerperspektive
   wählen. Die Browseroption wirkt ab 1181 Pixel Fensterbreite und 640 Pixel
-  Fensterhöhe. In kleineren Fenstern erscheint die Hand im Spielfeld.
+  Fensterhöhe. In kleineren Fenstern erscheint die Hand im Spielfeld,
+  mit einer Ausnahme im Hochformat.
+- Bis einschließlich 600 CSS-Pixel Breite im Hochformat erscheint automatisch
+  die Spielmatte. Im aktiven Spiel aus Spielerperspektive scrollt der Kopf
+  weg und der automatische Spielstandsstreifen bleibt sichtbar. Die untere
+  Leiste öffnet Hand, Rig, Chronik und die aktuelle Entscheidung. Beim
+  Wechsel ins Querformat gelten wieder die gespeicherten Einstellungen.
 - KI-Tempo `paced`, private KI-Debuganzeige und KI-Detailinformationen aus.
 
 Initialisierung und lokale Persistenz liegen in `apps/web/app/page.tsx` und

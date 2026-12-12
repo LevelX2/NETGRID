@@ -176,7 +176,7 @@
         "title": "Handkarten",
         "board": "Im Spielfeld",
         "desktop": "Am unteren Fensterrand",
-        "help": "In großen Fenstern bleibt deine Hand beim Scrollen sichtbar. In kleineren Fenstern erscheint sie im Spielfeld."
+        "help": "Am unteren Rand bleibt die Hand auf großen Bildschirmen sichtbar. Im Handy-Hochformat lässt sie sich unten aufklappen."
       },
       "floatingActions": "Aktionsfenster schwebend",
       "aiDebug": "KI-Entscheidungsfenster anzeigen",
@@ -1740,6 +1740,28 @@
     }
   },
   "Board": {
+    "layout": {
+      "layout": "Spielfeld",
+      "classic": "Klassisch",
+      "columns": "Spielmatte",
+      "extras": "Kurzinfos neben der fixierten Hand",
+      "mobileActive": "Im Hochformat sind Spielmatte und Handleiste automatisch aktiv. Die Auswahl gilt für größere Fenster.",
+      "help": "Die Spielmatte ordnet Forts nebeneinander an. Auf dem Handy im Hochformat ist sie automatisch aktiv.",
+      "fort": "Fort anzeigen",
+      "run": "Run auf {fort}",
+      "installed": "{count} installiert",
+      "close": "Schließen",
+      "hand": "Hand",
+      "actions": "Aktionen",
+      "choice": "Auswahl",
+      "timeline": "Run",
+      "rig": "Rig",
+      "status": "Spielstand",
+      "summary": "{credits} Credits · {actions} Aktionen",
+      "log": "Chronik",
+      "archives": "Ablage",
+      "title": "Fortinhalt · {fort}"
+    },
     "clock": {
       "side": {
         "runner": "Runner",

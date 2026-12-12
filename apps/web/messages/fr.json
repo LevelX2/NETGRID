@@ -176,7 +176,7 @@
         "title": "Cartes en main",
         "board": "Sur le plateau",
         "desktop": "En bas de la fenêtre",
-        "help": "Dans une grande fenêtre, votre main reste visible pendant le défilement. Dans une fenêtre plus petite, elle apparaît sur le plateau."
+        "help": "Épinglez la main sur grand écran. Sur téléphone en portrait, ouvrez-la depuis la barre du bas."
       },
       "floatingActions": "Fenêtre d'action flottante",
       "aiDebug": "Afficher la fenêtre de décision de l'IA",
@@ -1694,6 +1694,28 @@
     }
   },
   "Board": {
+    "layout": {
+      "layout": "Plateau",
+      "classic": "Classique",
+      "columns": "Tapis de jeu",
+      "extras": "Résumé à côté de la main fixe",
+      "mobileActive": "Sur téléphone en portrait, le tapis et la barre de main sont automatiques. Ces réglages concernent les écrans plus grands.",
+      "help": "Le tapis aligne les forts côte à côte. Il est automatique sur téléphone en portrait.",
+      "fort": "Afficher le fort",
+      "run": "Piratage de {fort}",
+      "installed": "{count} en jeu",
+      "close": "Fermer",
+      "hand": "Main",
+      "actions": "Actions",
+      "choice": "Choix",
+      "timeline": "Piratage",
+      "rig": "Rig",
+      "status": "État de la partie",
+      "summary": "{credits} crédits · {actions} actions",
+      "log": "Journal",
+      "archives": "Défausse",
+      "title": "Contenu · {fort}"
+    },
     "clock": {
       "side": { "runner": "Runner", "corp": "Corp" },
       "expired": "{side} expiré",

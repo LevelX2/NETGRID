@@ -82,6 +82,36 @@ entfällt der temporäre Wert; anschließend erscheinen die vergebenen Marker
 und der aktuelle Nettoabzug. Die gleiche Regression prüft Lastregler,
 Spundwand und ihre Kombination einschließlich des Stärkeschubendes.
 
+## Spielmatte und Fortwahl
+
+`BoardLayout` verbindet die lokale Wahl `fortColumns` mit der Fensterabfrage
+für Hochformat bis einschließlich 600 CSS-Pixel. Das gilt auch im Replay.
+Der Wechsel der Fenstergröße schreibt keine Einstellungen zurück.
+`ActiveServerGrid` verwendet für die Spielmatte in beiden Sichten die
+Reihenfolge HQ, F&E, Archiv, numerisch sortierte Remotes. Die eigene Seite
+liegt unten. ICE 1 liegt am nächsten am Fort. Die Bildfläche dreht sich
+90° nach links, Positionsnummern, Menüs und Textkarten bleiben aufrecht.
+Die Fortwahl und der Rücksprung zum Run ergänzen horizontales Scrollen.
+Bei verändertem Ziel oder ICE-Index rückt die aktuelle Position ins Bild.
+
+Bis zu zwei installierte Karten stehen direkt im Fort. Ab drei Karten
+öffnet die gezählte Vorschau einen Dialog mit allen Karten in der für die
+Spielerseite sichtbaren Reihenfolge. Eine Pflichtwahl, deren Ziele im
+Fortbereich eindeutig in einem Stapel liegen, öffnet diesen Stapel.
+Die Vorschau selbst ist aus der Fokusreihenfolge ausgenommen.
+Im Archiv enthält `server.root` weiterhin die sichtbare Ablage. Die Engine
+projiziert installierte Archivkarten separat in `archivesInstalledRoot`
+mit derselben Sichtfilterung wie in anderen Forts. Das nummerierte Angebot
+entfernt auch dort private Aktionsbezüge. Die Anzeige trennt die beiden
+Bereiche in beiden Layouts ohne Rückschlüsse aus dem Kartentyp.
+
+Programme stehen auf der dem ICE zugewandten Seite des Rig. Bei angedockten
+Aktionen zeigt die Spielmatte die Run-Steuerung im Aktionsbereich.
+Eine anstehende Auswahl verwendet die vorhandenen Auswahlkomponenten.
+Die Firefox-Szenarien in `netgrid-fort-columns.spec.ts` und
+`netgrid-desktop-hand.spec.ts` prüfen Fortfolge, Dialoge und Wechsel der
+Fenstergröße.
+
 ## Eigene Hand am unteren Fensterrand
 
 Die optionale Desktop-Hand zeigt im aktiven Spiel die Karten aus HQ oder
@@ -99,6 +129,16 @@ am oberen linken Rand knapp über der Karte. Das Menü öffnet direkt darüber.
 Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.
+
+Mit `handInfo` erscheinen ab 1350 Pixel Breite links Credits und Aktionen
+sowie rechts die Auswahl, die aktuelle Run-Position oder der Handstand.
+Auf dem Handy im Hochformat ersetzt `PhoneBoardBar` die eigene Hand im
+Brett und das Aktionsfenster. Sie reserviert ihre gemessene Höhe am
+Brettende. Die Hand startet geschlossen. Bei einer erforderlichen Handwahl
+öffnet sie sich vorübergehend. Der Knopf für die Entscheidung führt zur
+Bestätigung. Der Rig-Knopf springt zu den installierten Runnerkarten.
+Die Chronik enthält die Kartenvorschau. Replay und KI gegen KI erhalten
+keine private Leiste.
 
 ## Spielbare Handkarten
 

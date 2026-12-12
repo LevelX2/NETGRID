@@ -1,6 +1,9 @@
 import { type CardDefinitionId } from "@netgrid/shared";
 import type { PublicGameEvent, Side, VisibleCard } from "@netgrid/shared";
-import type { PlayerView } from "../../lib/presented-player-view";
+import {
+  visibleServerCards,
+  type PlayerView,
+} from "../../lib/presented-player-view";
 
 import {
   catalogSetDetailLabel,
@@ -48,7 +51,7 @@ export function visibleKnownCardIds(
     ...(view.own.rig ?? []),
     ...(view.opponent.discardCards ?? []),
     ...view.opponent.scoreArea,
-    ...view.servers.flatMap((server) => [...server.ice, ...server.root]),
+    ...view.servers.flatMap(visibleServerCards),
     ...(view.run?.approachedIce ? [view.run.approachedIce] : []),
     ...(view.run?.encounteredIce ? [view.run.encounteredIce] : []),
   ];

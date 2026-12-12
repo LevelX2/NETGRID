@@ -52,8 +52,9 @@ export function ActiveHandCards({
   onAction,
   onFocus,
   onActionContextSelect,
+  phone = false,
   desktop = false,
-}: ActiveHandCardsProps & { desktop?: boolean }) {
+}: ActiveHandCardsProps & { desktop?: boolean; phone?: boolean }) {
   const cardActionLabel = useBoardCardActionLabel(view);
   const isCorp = view.side === "corp";
   const hand = view.own.gripOrHq;
@@ -73,7 +74,7 @@ export function ActiveHandCards({
           selectedActionContext.id === card.instanceId
         }
         actions={cardActionsFor(card)}
-        actionMenuAboveMarker={desktop}
+        actionMenuAboveMarker={desktop || phone}
         actionLabelForAction={cardActionLabel}
         actionDisabled={actionDisabled}
         {...(isCorp
@@ -101,6 +102,12 @@ export function ActiveHandCards({
     );
   });
 
+  if (phone)
+    return (
+      <div className="phoneHandCards" style={handCardsStyle}>
+        {cards}
+      </div>
+    );
   if (desktop) {
     return <DesktopHandFan style={handCardsStyle}>{cards}</DesktopHandFan>;
   }

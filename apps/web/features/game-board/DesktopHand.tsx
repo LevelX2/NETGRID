@@ -7,10 +7,15 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 import type { Side } from "@netgrid/shared";
 
-import { serverDisplayLabel } from "../../app/action-board-ui";
+import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
+import {
+  localizedServerDisplayLabel,
+  serverDisplayLabel,
+} from "../../app/action-board-ui";
+import type { PlayerView } from "../../lib/presented-player-view";
 import { HandCardsRow } from "./ZoneFrame";
 import {
   HAND_CARD_ROW_GAP_PX,
@@ -35,18 +40,24 @@ export function useDesktopHandEnabled(enabled: boolean) {
 }
 
 export function DesktopHand({
+  info,
+  selectedCount = 0,
   side,
   count,
   limit,
   highlighted,
   children,
 }: {
+  info?: PlayerView | undefined;
+  selectedCount?: number;
   side: Side;
   count: number;
   limit: number;
   highlighted: boolean;
   children: ReactNode;
 }) {
+  const locale = normalizeActionPresentationLocale(useLocale());
+  const t = useTranslations("Board.layout");
   const runnerT = useTranslations("Board.runnerZones");
   const serverT = useTranslations("Board.servers");
   const panelRef = useRef<HTMLElement>(null);
@@ -66,8 +77,42 @@ export function DesktopHand({
 
   return (
     <div className="desktopHandSpace" style={{ height }}>
-      <section ref={panelRef} className="desktopHandPanel" aria-label={label}>
+      <section
+        ref={panelRef}
+        className="desktopHandPanel"
+        data-details={info ? true : undefined}
+        aria-label={label}
+      >
+        {info && (
+          <span className="handValues">
+            {t("summary", {
+              credits: info.own.credits,
+              actions: info.own.clicks,
+            })}
+          </span>
+        )}
         {count > 0 ? <div className="desktopHandCards">{children}</div> : null}
+        {info && (
+          <span className="handContext">
+            {info.pendingChoice?.side === info.side
+              ? t("choice") +
+                " · " +
+                selectedCount +
+                "/" +
+                info.pendingChoice.maxSelections
+              : info.run
+                ? t("run", {
+                    fort: localizedServerDisplayLabel(
+                      info.run.attackedServerId,
+                      locale,
+                    ),
+                  }) +
+                  (info.run.position?.kind === "ice"
+                    ? " · ICE " + (info.run.position.iceIndex + 1)
+                    : "")
+                : label + " · " + count + "/" + limit}
+          </span>
+        )}
         <span
           className="desktopHandCount"
           data-highlighted={highlighted || undefined}

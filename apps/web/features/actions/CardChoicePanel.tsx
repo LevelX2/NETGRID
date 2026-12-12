@@ -2,6 +2,7 @@
 
 import {
   optionPresentation,
+  visibleServerCards,
   type SelectionId,
 } from "../../lib/presented-player-view";
 import {
@@ -539,7 +540,7 @@ function visibleCardsByInstanceId(view: PlayerView): Map<string, VisibleCard> {
     ...(view.opponent.discardCards ?? []),
     ...view.opponent.scoreArea,
     ...(view.opponent.rig ?? []),
-    ...view.servers.flatMap((server) => [...server.ice, ...server.root]),
+    ...view.servers.flatMap(visibleServerCards),
     ...(view.specialZones?.setAside ?? []),
     ...(view.specialZones?.removedFromGame ?? []),
     ...(view.run?.approachedIce ? [view.run.approachedIce] : []),

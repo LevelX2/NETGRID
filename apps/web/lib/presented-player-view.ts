@@ -29,6 +29,14 @@ export type PlayerView = Omit<
 };
 export type SelectionId = string | number;
 
+export function visibleServerCards(server: PlayerView["servers"][number]) {
+  return [
+    ...server.ice,
+    ...server.root,
+    ...(server.archivesInstalledRoot ?? []),
+  ];
+}
+
 export function optionPresentation(option: VisibleChoiceOption) {
   return typeof option.id === "string"
     ? choiceOptionPresentationForEngineKey(option.id)
