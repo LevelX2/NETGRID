@@ -1023,4 +1023,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1237, "boost_breaker_safe_or_die"],
   [1238, "prepare_next_turn_reserve_trade"],
   [1240, "reinstallation_central_run"],
+  [1241, "gain_two_credits"],
 ];
