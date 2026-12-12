@@ -2087,6 +2087,20 @@
       "sha256": "b201d7b3ef26821c36e697b26281987412993b9683b89944d1b670433964e845",
       "promptFile": "vom-versuch-in-die-serie.prompt.txt",
       "brief": "Ein elfenbeinfarbener sechseckiger Sicherheitskern mit drei kupfernen Kühlrippen wird von einem orangefarbenen Montagegreifer vor den dunklen Einschub zwischen bereits eingebauten Schutzkassetten geführt. Eine zurückgesetzte Prüfwiege zeigt die Herkunft aus der Erprobung. Eigenständige gemalte Konzern-Noir-Illustration mit kobaltblauer und petrolfarbener Industrieumgebung, kräftigen Silhouetten und wenigen säuregrünen Lichtakzenten; ohne Personen, Schrift, Logos oder Kartenrahmen. Die erste Fassung wurde mit dem nativen Bildwerkzeug seitlich zum annähernden 16:9-Querformat erweitert; finale PNG: 1672 × 941 Pixel. Kern, Greiferspitze und Einbauöffnung liegen unterhalb der natürlichen oberen Raumfortsetzung. Rohbild im Checkout visuell geprüft; Werkzeugbild und kopierte Datei haben identische SHA-256. Endgültige Zuschnitt- und Titelprüfung im gemeinsamen Agenda-Rahmen bleibt der Layoutstufe vorbehalten."
+    },
+    {
+      "id": "pico-t-5-component-tester",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-2753651d-7ded-4cc5-8bf9-a0560fac6291",
+      "title": {
+        "de": "Pico T-5, Bauteiltester",
+        "en": "Pico T-5 Component Tester"
+      },
+      "artifactHash": "bea0a3f44192c8dff4bd724bfad9a19294df769488f0878900f7ab4abe47a6a7",
+      "status": "draft",
+      "file": "pico-t-5-component-tester.png",
+      "sha256": "8fa50ccfd4305767e2b7807d2ac90d01c9f431b0e536e4ff50e9f7c600813a95",
+      "promptFile": "pico-t-5-component-tester.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Rohillustration für Runner-Hardware – Chip: intaktes petrolfarbenes Diagnosemodul mit offener Platine, heller Keramikkante und fünf deutlich getrennten federnden Kupfer-Prüfkontakten. Der Kontaktkamm prüft eine separate Geräteplatine in einer offenen Werkbankaufnahme; eine mintgrüne Prüfleuchte setzt einen Akzent. Warmes orangefarbenes Werkbanklicht gegen kühles Schieferblau, kräftige malerische Flächen und natürliche Werkstattumgebung bis zum oberen Rand. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Hauptmotiv mit seitlicher Beschnittreserve unterhalb der oberen Umgebungszone; endgültiger DE-/EN-Rahmen- und Titeltest folgt in der Layoutstufe."
     }
   ]
 }
