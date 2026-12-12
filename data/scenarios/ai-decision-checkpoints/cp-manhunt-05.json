@@ -11909,18 +11909,23 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "cc.c31a.new_remote.c31a"
+        "type": "install_card",
+        "sourceDefinitionId": 521,
+        "targetServerId": "r1"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "corp.defend_servers"
+        "corp.economy"
       ],
       "acceptableCapabilities": [
-        "improve_remote_protection_path"
+        "develop_or_convert_corp_economy"
       ],
       "requiredAssessmentEvidence": [
-        "corp_layered_remote_ice_staging:remote:strategic-score-remote:new_remote:cc.c31a.new_remote.c31a:layers_0:unrezzed_0:rez_gap_2"
+        "corp_visible_economy_campaign:install:r1:protected_contestable"
+      ],
+      "forbiddenPlanKinds": [
+        "corp.execute_punish_sequence"
       ]
     }
   },

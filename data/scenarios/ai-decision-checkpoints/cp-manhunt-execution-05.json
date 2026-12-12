@@ -12523,22 +12523,24 @@
     }
   },
   "expectation": {
-    "acceptableActions": [
-      {
-        "actionId": "cc.c31a.new_remote.c31a"
-      }
-    ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "corp.defend_servers"
+        "corp.economy"
       ],
       "acceptableCapabilities": [
-        "improve_remote_protection_path"
+        "develop_or_convert_corp_economy"
       ],
       "requiredAssessmentEvidence": [
-        "corp_layered_remote_ice_staging:remote:strategic-score-remote:new_remote:cc.c31a.new_remote.c31a:layers_0:unrezzed_0:rez_gap_0"
+        "corp_engine_certified_basic_liquidity_development"
       ]
-    }
+    },
+    "forbiddenActions": [
+      {
+        "type": "install_card",
+        "sourceDefinitionId": 491,
+        "targetServerId": "new_remote"
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",
