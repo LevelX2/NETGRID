@@ -6,6 +6,70 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Graumarkt am Ring / Ring Road Grey Market (1238, MW-R69) ist am
+12.12.2026 mit der exakt gebundenen `basicDesign.production.layoutCommand`
+als vollständiges deutsches und englisches Kartenbild von jeweils
+756 × 1056 Pixeln erzeugt. Beide fertigen PNGs wurden mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`010b32354250a2b50984e5723022559d189203230f24946e975a74c60ad0510f`
+und die unveränderte CardSpec mit SHA-256
+`6adac22096b3dbf167a76172e7b96d8d13e180ebe337fee9e2639def42ab0973`.
+
+Der erste Standardsatz scheitert mit `RULE_TEXT_EXCEEDS_FRAME`: Deutsch
+benötigt in Arial 23,5 Pixel. Ausschließlich `normalCardGeometry(1238)`
+verwendet deshalb Agency FB mit Zeilenhöhe 1 und `rules.symbolScale: 1`.
+Bildfenster 676 × 528 Pixel bei x=40/y=42, Regelbeginn x=72/y=694,
+Regelbreite 606 Pixel und Textuntergrenze y=977 bleiben erhalten.
+Deutsch umfasst zehn Zeilen mit 31 Pixeln, Englisch neun Zeilen mit
+32,5 Pixeln; Aktions- und Credit-Symbole verwenden dieselbe Größe.
+Die Textunterkanten liegen bei y=976,44 und y=958,8, sämtliche Zeilen passen
+horizontal. Die vollständigen Titel verwenden 57 beziehungsweise 55,5 Pixel,
+beide Typzeilen „Ressource“ / „Resource“ ohne Untertypen 33 Pixel.
+Andere Kartenprofile, Regelinhalt und Werte bleiben unverändert.
+
+Installation 1, die Vorbereitung für 1 Aktion, höchstens ein offenes
+inaktives Ersatzteil aus Programm oder Hardware, die Wahl zu Beginn des
+nächsten eigenen Zuges zwischen endgültigem Verkauf für 4 Credits,
+direktem Einbau ohne zusätzliche Aktion mit 2 Credits Rabatt bis mindestens
+0 und Rücknahme auf die Hand sowie der Heap-Verbleib beim Quellenverlust
+sind vollständig lesbar. Die schwarzen Regeltext-Münzen zeigen 4, 2 und 0
+weiß und zentriert. Die lokalisierten Setfußzeilen nennen MW-R69.
+Die aus den Satzzeilen rekonstruierten kanonischen Texte stimmen in beiden
+Sprachen vollständig mit der gebundenen Freigabe und der CardSpec überein.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung. Elektronikmodul mit Kühlrippen, asymmetrischem Tragebügel
+und Datenkassette sowie die vollständige rostorange Transportwanne bleiben
+in beiden Kartenbildern erkennbar. Ringstraße, Marktstand und Morgenlicht
+erhalten die Umgebung; Architektur setzt sich natürlich hinter der Titelzone
+fort. Äußere Seitenränder werden beschnitten; der generische Manifestwert
+`landscape_window_near_full_frame` beschreibt keinen nahezu vollständigen
+Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht erforderlich.
+
+Gemeinsamer Rahmenbefund: Der bestehende Ressourcen-Kopf zeigt die helle
+Installationskostenziffer 1 über INSTALL ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt
+sichtbar; diese Karte verwendet den gebundenen Ressourcenrahmen.
+
+PNG-Signaturen, Abmessungen, Dateihashes, Karten-, CardSpec- und
+Illustrationsbindungen, vollständige Texte, Mindestgrößen und Satzgrenzen
+sind zusätzlich programmatisch geprüft. Alle acht gemeinsamen
+Satzregressionen in `scripts/lib/card-face-layout.test.mjs` bestehen.
+PNG-SHA-256:
+
+- DE: `b80d35f6e57f3b37b50b3d6dfb1ad61816a1128b64898c7aa8bfcd2e3a7437ab`
+- EN: `f393430965f41a62da8c38e0784f0e7ed23807a90c46b3ed21950ade1ddc85ac`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Layoutabnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 Ungeeichter Prüfadapter / Uncalibrated Test Adapter (1237, MW-R68) ist am
 12.12.2026 mit der exakt gebundenen `basicDesign.production.layoutCommand`
 als vollständiges deutsches und englisches Kartenbild von jeweils

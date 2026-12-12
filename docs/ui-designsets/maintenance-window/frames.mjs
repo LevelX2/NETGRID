@@ -166,6 +166,16 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall", l
     if (family !== "hardware") throw new Error("Uncalibrated Test Adapter requires the Hardware frame.");
     result.rules.symbolScale = 1;
   }
+  // Ring Road Grey Market retains all approved clauses in the standard Resource window.
+  if (cardDefinitionId === 1238) {
+    if (family !== "resource") throw new Error("Ring Road Grey Market requires the Resource frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Agency FB",Arial,sans-serif',
+      lineHeight: 1,
+      // Keep action and credit symbols at the full readable rule size.
+      symbolScale: 1,
+    });
+  }
   // Approved DE/EN Priority Relay print: compact type, full-size illustration.
   if (cardDefinitionId === 671) {
     if (family !== "node") throw new Error("Priority Relay requires the Node frame.");
