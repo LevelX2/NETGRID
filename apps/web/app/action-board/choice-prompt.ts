@@ -1,0 +1,501 @@
+import type { PlayerView } from "../../lib/presented-player-view";
+import type { AppLocale } from "../../i18n/locale";
+import {
+  type PublicCardPresentationsById,
+  requirePublicCardTitle,
+  publicCardTitle,
+} from "../public-card-presentation";
+import {
+  type CardDefinitionId,
+  readInstalledBreakerCounterSource,
+} from "@netgrid/shared";
+import {
+  normalizeActionPresentationLocale,
+  actionPresentationText,
+  actionPresentationNoun,
+} from "../../i18n/action-presentation";
+import {
+  cardChoiceUsesOrderedSelection,
+  isImmediateHqBottomCardChoice,
+} from "./card-choice";
+import { localizedServerDisplayLabel } from "./servers";
+import {
+  recoveryChoiceCreditCost,
+  normalMaintenanceDrawAmount,
+  encounterAugmentationAmount,
+  LEGACY_CHOICE_CARD_IDS,
+  SECURITY_PURGE_CARD_DEFINITION_ID,
+} from "./choice-values";
+import { printedSubroutineModeNumber } from "../../features/actions/printed-subroutine-mode-presentation";
+
+export function choicePromptPresentationLabel(
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+  locale: AppLocale | string = "de",
+  cardPresentationsById?: PublicCardPresentationsById,
+): string {
+  const titleOf = (definitionId: CardDefinitionId | undefined) =>
+    requirePublicCardTitle(
+      definitionId,
+      cardPresentationsById,
+      normalizeActionPresentationLocale(locale),
+    );
+  if (
+    choice.presentationKey === "generic_select_cards" &&
+    cardChoiceUsesOrderedSelection(choice)
+  )
+    return actionPresentationText(locale, "choicePromptOrderedCards");
+  switch (choice.presentationKey) {
+    case "corp_upgrade_exchange":
+      return actionPresentationText(locale, "choicePromptUpgradeExchange");
+    case "corp_hq_upgrade_install":
+      return actionPresentationText(
+        locale,
+        choice.minSelections === 0
+          ? "choicePromptCorpHqUpgradeNext"
+          : "choicePromptCorpHqUpgradeFirst",
+      );
+    case "corp_score_draw_or_install":
+      return actionPresentationText(locale, "choicePromptCorpScoreBuild");
+    case "corp_scored_ice_install":
+      return actionPresentationText(locale, "choicePromptCorpScoredIceInstall");
+    case "corp_archives_root_rez":
+      return actionPresentationText(locale, "choicePromptCorpArchivesRootRez");
+    case "corp_ice_rez_payment":
+      return actionPresentationText(locale, "choicePromptCorpIceRezPayment");
+    case "ice_reserve":
+      return actionPresentationText(locale, "choicePromptIceReserve");
+    case "program_reserve":
+      return actionPresentationText(locale, "choicePromptProgramReserve");
+    case "reserve_trade":
+      return actionPresentationText(locale, "choicePromptReserveTrade");
+    case "successful_run_tags_for_credits":
+      return actionPresentationText(locale, "choicePromptTagsForCredits");
+    case "successful_run_credit_replacement":
+      return actionPresentationText(
+        locale,
+        "choicePromptSuccessfulRunCreditReplacement",
+      );
+    case "card_effect_discard_from_grip":
+      return actionPresentationText(locale, "choicePromptHandDiscard");
+    case "corp_hand_archive_discard":
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpHandArchiveDiscard",
+      );
+    case "corp_hand_archive_bottom":
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpHandArchiveBottom",
+      );
+    case "successful_run_tag_toll": {
+      const metadata = choice.options[0]?.metadata;
+      if (
+        typeof metadata?.creditCost !== "number" ||
+        typeof metadata.amount !== "number"
+      )
+        throw Error("choice_tag_toll_prompt_amount_missing");
+      return actionPresentationText(locale, "choicePromptTagToll", {
+        credits: metadata.creditCost,
+        tags: metadata.amount,
+        creditLabel: actionPresentationNoun(
+          locale,
+          "credit",
+          metadata.creditCost,
+        ),
+        tagLabel: actionPresentationNoun(locale, "tag", metadata.amount),
+      });
+    }
+    case "corp_stored_access_limit": {
+      const m = choice.options[0]?.metadata;
+      if (
+        typeof m?.amount !== "number" ||
+        !Number.isSafeInteger(m.amount) ||
+        m.amount < 1 ||
+        (m.targetServerId !== "hq" && m.targetServerId !== "rd") ||
+        !choice.options.every(
+          (o) =>
+            o.metadata?.amount === m.amount &&
+            o.metadata?.targetServerId === m.targetServerId,
+        )
+      )
+        throw Error("choice_stored_access_limit_prompt_invalid");
+      return actionPresentationText(locale, "choicePromptStoredAccessLimit", {
+        maximum: m.amount,
+        server: localizedServerDisplayLabel(
+          m.targetServerId,
+          normalizeActionPresentationLocale(locale),
+        ),
+      });
+    }
+    case "corp_root_to_hq": {
+      const credits = choice.options[0]?.metadata?.creditCost;
+      if (
+        typeof credits !== "number" ||
+        !Number.isSafeInteger(credits) ||
+        credits < 0 ||
+        !choice.options.every((o) => o.metadata?.creditCost === credits)
+      )
+        throw Error("choice_root_to_hq_cost_missing");
+      return actionPresentationText(locale, "choicePromptCorpRootToHq", {
+        credits,
+      });
+    }
+    case "corp_hand_archive_hq":
+      return actionPresentationText(
+        locale,
+        choice.maxSelections === 1
+          ? "choicePromptCorpHandArchiveHqOne"
+          : "choicePromptCorpHandArchiveHq",
+        {
+          count:
+            choice.minSelections === choice.maxSelections
+              ? choice.maxSelections
+              : `${choice.minSelections}–${choice.maxSelections}`,
+          confirm: isImmediateHqBottomCardChoice(choice)
+            ? ""
+            : actionPresentationText(locale, "choiceHqBottomConfirmHint"),
+          pass:
+            choice.minSelections === 0
+              ? actionPresentationText(locale, "choiceHqBottomPassHint")
+              : "",
+        },
+      );
+    case "corp_hand_archive_recovery":
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpHandArchiveRecovery",
+        {
+          credits: recoveryChoiceCreditCost(choice),
+          creditUnit: actionPresentationNoun(
+            locale,
+            "credit",
+            recoveryChoiceCreditCost(choice),
+          ),
+        },
+      );
+    case "delayed_install_destination":
+      return actionPresentationText(
+        locale,
+        "choicePromptDelayedInstallDestination",
+        {
+          card: titleOf(choice.sourceCardDefinitionId),
+        },
+      );
+    case "run_start_exposure": {
+      const quote = choice.runnerRunStartExposure;
+      if (
+        !quote ||
+        quote.stateVersion !== choice.stateVersion ||
+        quote.maxTargets !== choice.maxSelections ||
+        !Number.isSafeInteger(quote.creditCost) ||
+        quote.creditCost <= 0
+      )
+        throw Error("choice_run_start_exposure_presentation_missing");
+      return actionPresentationText(locale, "choicePromptRunStartExposure", {
+        count:
+          quote.minTargets === quote.maxTargets
+            ? quote.maxTargets
+            : `${quote.minTargets}–${quote.maxTargets}`,
+        credits: quote.creditCost,
+      });
+    }
+    case "generic_select_cards":
+      return actionPresentationText(locale, "choicePromptGenericSelectCards");
+    case "unique_cleanup":
+      return actionPresentationText(locale, "choicePromptUniqueCleanup");
+    case "turn_start_order":
+      return actionPresentationText(locale, "choicePromptTurnStartOrder");
+    case "corp_draw_extra_then_bottom_one":
+      return actionPresentationText(locale, "choicePromptCorpDrawBottomOne");
+    case "scored_agenda_hq_shuffle_credits": {
+      const presentation = choice.hqAgendaShuffleCreditsPresentation;
+      if (
+        !presentation ||
+        !Number.isSafeInteger(presentation.creditPerAgendaPoint) ||
+        presentation.creditPerAgendaPoint <= 0
+      )
+        return "[missing choice context: scored_agenda_hq_shuffle_credits]";
+      return actionPresentationText(
+        locale,
+        "choicePromptScoredAgendaHqShuffleCredits",
+        { rate: presentation.creditPerAgendaPoint },
+      );
+    }
+    case "installed_breaker_strength_counter": {
+      const context = readInstalledBreakerCounterSource(choice.source);
+      if (!context)
+        throw Error("installed_breaker_counter_presentation_binding_missing");
+      return actionPresentationText(
+        locale,
+        "choicePromptInstalledBreakerCounter",
+        { amount: context.amount },
+      );
+    }
+    case "trash_installed_program":
+      return actionPresentationText(
+        locale,
+        "choicePromptTrashInstalledProgram",
+      );
+    case "generic_bid_amount":
+      return actionPresentationText(locale, "choicePromptGenericBidAmount");
+    case "classic_runner_bid_without_base_link":
+      return actionPresentationText(
+        locale,
+        "choicePromptClassicRunnerBidWithoutBaseLink",
+      );
+    case "generic_select_option":
+      return actionPresentationText(locale, "choicePromptGenericSelectOption");
+    case "on_play_remove_tags":
+      return actionPresentationText(locale, "choicePromptOnPlayTags");
+    case "runner_draw_install":
+      return actionPresentationText(locale, "choicePromptRunnerDrawInstall");
+    case "hosted_credit_withdrawal":
+      return actionPresentationText(locale, "choicePromptHostedWithdrawal");
+    case "normal_advance_reward":
+      return actionPresentationText(locale, "choicePromptNormalAdvance");
+    case "optional_trace":
+      return actionPresentationText(locale, "choicePromptOptionalTrace");
+    case "first_damage_draw":
+      return actionPresentationText(locale, "choicePromptFirstDamageDraw", {
+        amount: normalMaintenanceDrawAmount(choice),
+      });
+    case "runner_installation_draw":
+      return actionPresentationText(
+        locale,
+        "choicePromptRunnerInstallationDraw",
+        { amount: normalMaintenanceDrawAmount(choice) },
+      );
+    case "normal_maintenance_draw":
+      return actionPresentationText(
+        locale,
+        "choicePromptNormalMaintenanceDraw",
+        { amount: normalMaintenanceDrawAmount(choice) },
+      );
+    case "encounter_strength_counter":
+      return actionPresentationText(locale, "choicePromptEncounterStrength", {
+        strength: encounterAugmentationAmount(choice, "strength"),
+        amount: encounterAugmentationAmount(choice),
+      });
+    case "encounter_counter_subroutine":
+      return actionPresentationText(
+        locale,
+        "choicePromptEncounterAugmentation",
+        { amount: encounterAugmentationAmount(choice) },
+      );
+    case "printed_subroutine_mode":
+      return actionPresentationText(
+        locale,
+        "choicePromptPrintedSubroutineMode",
+        { number: printedSubroutineModeNumber(choice) },
+      );
+    case "printed_subroutine_payment":
+      return actionPresentationText(
+        locale,
+        "choicePromptPrintedSubroutinePayment",
+      );
+    case "generic_confirm":
+      return actionPresentationText(locale, "choicePromptGenericConfirm");
+    case "access_ability":
+      return actionPresentationText(locale, "choicePromptAccessAbility");
+    case "aardvark_rez":
+      return actionPresentationText(locale, "choicePromptAardvarkRez", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.aardvark),
+        target: titleOf(LEGACY_CHOICE_CARD_IDS.worm),
+      });
+    case "advancement_move":
+      return actionPresentationText(locale, "choicePromptAdvancementMove");
+    case "advancement_placement":
+      return actionPresentationText(locale, "choicePromptAdvancementPlacement");
+    case "black_ice_or_bad_publicity":
+      return actionPresentationText(
+        locale,
+        "choicePromptBlackIceOrBadPublicity",
+      );
+    case "corp_economy_credit_choice":
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpEconomyCreditChoice",
+      );
+    case "corp_start_rez":
+      return actionPresentationText(locale, "choicePromptCorpStartRez");
+    case "counter_prevention":
+      return actionPresentationText(locale, "choicePromptCounterPrevention");
+    case "crash_draw":
+      return actionPresentationText(locale, "choicePromptCrashDraw", {
+        card: titleOf(choice.sourceCardDefinitionId),
+      });
+    case "credit_loss_spend":
+      return actionPresentationText(locale, "choicePromptCreditLossSpend");
+    case "damage_prevention":
+      return actionPresentationText(
+        locale,
+        choice.options.some((o) => o.metadata?.optionKind === "allow_trash")
+          ? "choicePromptTrashPrevention"
+          : "choicePromptDamagePrevention",
+      );
+    case "trash_prevention_targets":
+      return actionPresentationText(
+        locale,
+        "choicePromptTrashPreventionTargets",
+      );
+    case "damage_replacement":
+      return actionPresentationText(locale, "choicePromptDamageReplacement");
+    case "delayed_success": {
+      const card = publicCardTitle(
+        choice.sourceCardDefinitionId,
+        cardPresentationsById,
+        normalizeActionPresentationLocale(locale),
+      );
+      if (!card) return "[missing choice source: delayed_success]";
+      return actionPresentationText(locale, "choicePromptDelayedSuccess", {
+        card,
+      });
+    }
+    case "expose_fort":
+      return actionPresentationText(locale, "choicePromptExposeFort");
+    case "expose_prevention":
+      return actionPresentationText(locale, "choicePromptExposePrevention");
+    case "printed_subroutine_draw":
+      return actionPresentationText(locale, "choicePromptPrintedDraw");
+    case "extra_draw":
+      if (choice.options.every((o) => typeof o.value === "number"))
+        return actionPresentationText(locale, "choicePromptDrawAmount");
+      return actionPresentationText(locale, "choicePromptExtraDraw");
+    case "free_rez_ice":
+      return actionPresentationText(locale, "choicePromptFreeRezIce", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.priorityRequisition),
+      });
+    case "gypsy_reveal":
+      return actionPresentationText(locale, "choicePromptGypsyReveal", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.gypsyScheduleAnalyzer),
+      });
+    case "hidden_resource_after_meat_damage":
+      return actionPresentationText(
+        locale,
+        "choicePromptHiddenResourceAfterMeatDamage",
+      );
+    case "incubator_transform":
+      return actionPresentationText(locale, "choicePromptIncubatorTransform", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.incubator),
+      });
+    case "investment_firm_redirect":
+      return actionPresentationText(
+        locale,
+        "choicePromptInvestmentFirmRedirect",
+        {
+          amount: Math.max(0, choice.options.length - 1),
+          card: titleOf(LEGACY_CHOICE_CARD_IDS.investmentFirm),
+        },
+      );
+    case "jack_out_after_rez":
+      return actionPresentationText(locale, "choicePromptJackOutAfterRez");
+    case "paid_source_return":
+      return actionPresentationText(locale, "choicePromptPaidSourceReturn");
+    case "pdca_damage_replacement":
+      return actionPresentationText(
+        locale,
+        "choicePromptPdcaDamageReplacement",
+        {
+          card: titleOf(LEGACY_CHOICE_CARD_IDS.pleaseDontChokeAnyone),
+        },
+      );
+    case "playful_ai_split":
+      return actionPresentationText(locale, "choicePromptPlayfulAiSplit", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.playfulAi),
+      });
+    case "rd_cut":
+      return actionPresentationText(locale, "choicePromptRdCut");
+    case "resource_trash_for_credits":
+      return actionPresentationText(
+        locale,
+        "choicePromptResourceTrashForCredits",
+      );
+    case "review_card":
+      return actionPresentationText(locale, "choicePromptReviewCard");
+    case "review_installed_corp_cards":
+      return actionPresentationText(
+        locale,
+        "choicePromptReviewInstalledCorpCards",
+      );
+    case "rez_or_trash_ice":
+      return actionPresentationText(locale, "choicePromptRezOrTrashIce");
+    case "run_bit_spend":
+      return actionPresentationText(locale, "choicePromptRunBitSpend");
+    case "runner_draw_tax":
+      return actionPresentationText(locale, "choicePromptRunnerDrawTax", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.citySurveillance),
+      });
+    case "runner_draw_tax_rez":
+      return actionPresentationText(locale, "choicePromptRunnerDrawTaxRez", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.citySurveillance),
+      });
+    case "satellite_monitors":
+      return actionPresentationText(locale, "choicePromptSatelliteMonitors", {
+        card: titleOf(LEGACY_CHOICE_CARD_IDS.satelliteMonitors),
+      });
+    case "security_purge_targets":
+      return actionPresentationText(
+        locale,
+        "choicePromptSecurityPurgeTargets",
+        {
+          card: titleOf(SECURITY_PURGE_CARD_DEFINITION_ID),
+        },
+      );
+    case "setup_mulligan":
+      return actionPresentationText(locale, "choicePromptSetupMulligan");
+    case "shuffle_grip": {
+      const card = publicCardTitle(
+        choice.sourceCardDefinitionId,
+        cardPresentationsById,
+        normalizeActionPresentationLocale(locale),
+      );
+      if (!card) return "[missing choice source: shuffle_grip]";
+      return actionPresentationText(locale, "choicePromptShuffleGrip", {
+        card,
+      });
+    }
+    case "start_run_redirect":
+      return actionPresentationText(
+        locale,
+        choice.options.some(
+          (o) =>
+            o.metadata?.optionKind ===
+            "swap_rezzed_ice_between_forts_at_run_start",
+        )
+          ? "choicePromptRunStartEffects"
+          : "choicePromptStartRunRedirect",
+      );
+    case "trace_base_link":
+      return actionPresentationText(locale, "choicePromptTraceBaseLink");
+    case "trace_start_boost":
+      return actionPresentationText(locale, "choicePromptTraceStartBoost");
+    case "trace_start_reaction":
+      return actionPresentationText(locale, "choicePromptTraceStartReaction");
+    case "trace_corp_payment":
+      return actionPresentationText(locale, "choicePromptTraceCorpPayment");
+    case "trace_link_payment": {
+      const card = publicCardTitle(
+        choice.sourceCardDefinitionId,
+        cardPresentationsById,
+      );
+      if (!card) throw Error("trace_link_payment_source_missing");
+      return actionPresentationText(locale, "choicePromptTraceLinkPayment", {
+        card,
+      });
+    }
+    case "trace_post_bid_link":
+      return actionPresentationText(locale, "choicePromptTracePostBidLink");
+    case "trace_success_cancel":
+      return actionPresentationText(locale, "choicePromptTraceSuccessCancel");
+    case "vacuum_link":
+      return actionPresentationText(locale, "choicePromptVacuumLink", {
+        card: titleOf(choice.sourceCardDefinitionId),
+      });
+    default:
+      if (choice.presentationKey) {
+        const exhaustivePresentationKey: never = choice.presentationKey;
+        return exhaustivePresentationKey;
+      }
+      return choice.prompt;
+  }
+}

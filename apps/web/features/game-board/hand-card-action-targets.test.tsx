@@ -304,7 +304,10 @@ describe("shared installed ICE targets in hand-card menus", () => {
       const label = boardCardActionLabel(view, pair, presentations, locale);
       expect(label).toContain("ICE 1");
       expect(label).toContain("Iris");
-      expect(label).toContain(locale === "de" ? "Helix R-4" : "Helix R-4");
+      expect(label).toContain("Helix R-4");
+      expect(runAwareActionButtonLabel(view, pair, presentations, locale)).toBe(
+        label,
+      );
       expect(label).not.toMatch(/In einem Aufwasch|While We're at It/);
       expect(
         menuLabels(renderHand(view, locale, f.source)).some((entry) =>
@@ -319,6 +322,9 @@ describe("shared installed ICE targets in hand-card menus", () => {
       )!;
       expect(offered).toBeDefined();
       expect(offered.payload?.maintenanceRepairSecondTargetId).toBe(f.second);
+      expect(
+        runAwareActionButtonLabel(numbered, offered, presentations, locale),
+      ).toBe(label);
       expect(
         boardCardActionLabel(numbered, offered, presentations, locale),
       ).toBe(label);

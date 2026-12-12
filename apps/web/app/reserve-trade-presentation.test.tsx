@@ -15,6 +15,7 @@ import {
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { CardView } from "../features/cards/CardView";
 import {
+  runAwareActionButtonLabel,
   boardCardActionLabel,
   choiceOptionPresentationLabel,
   choicePromptPresentationLabel,
@@ -79,6 +80,9 @@ it.each(["de", "en", "fr"] as const)(
           )!;
           expect(offer.costs).toEqual([{ clicks: actions }]);
           const label = boardCardActionLabel(view, offer, titles, locale);
+          expect(runAwareActionButtonLabel(view, offer, titles, locale)).toBe(
+            label,
+          );
           expect(label).toContain(titles[351]!.title);
           expect(label).not.toContain(titles[1238]!.title);
           const html = renderToStaticMarkup(

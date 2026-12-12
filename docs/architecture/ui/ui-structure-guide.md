@@ -191,7 +191,9 @@ der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
 In beiden Leisten haben Credits einen goldgelben Hintergrund und
 Agendapunkte einen blauen. Die Agendafarbe bleibt beim Öffnen erhalten.
-Zug und übrige Aktionen stehen bei der Seite am Zug. Das Pausensymbol
+Zug und übrige Aktionen stehen bei der Seite am Zug. Ihre Leiste ist
+zartgrün hinterlegt. Bei einer Reaktion der Gegenseite bleibt die Farbe
+bis zum tatsächlichen Zugwechsel auf derselben Seite. Das Pausensymbol
 in der eigenen Leiste schaltet den Halt im nächsten legalen Reaktions-
 oder Rez-Fenster. Aktionen und der Knopf zum Loslösen bleiben im
 Aktionsbereich. Die eigene Leiste zeigt am Desktop auch die aktuelle
@@ -239,6 +241,19 @@ behalten Vorrang. Der zugängliche Kartenname ergänzt den lokalisierten Hinweis
 erhalten diese Handkartenmarkierung nicht.
 
 ## Kartenaktionsmenüs
+
+`apps/web/app/action-board-ui.ts` bündelt die öffentlichen Exporte. Die
+Implementierung liegt in `apps/web/app/action-board/`. Die Module dort
+importieren einander direkt. Für das Kartenmenü und die Aktionsliste
+verwenden `card-menu.ts` und `run-label.ts` dieselben Zieltexte aus
+`targets.ts` und `installed-actions.ts`. Wartungen zeigen alle gewählten Ziele.
+Beim Programmtausch unterscheidet die sichtbare Position gleichnamige
+Exemplare innerhalb derselben Zone.
+
+`choice-prompt.ts` formuliert die Frage. `choice-option.ts` ordnet die
+Antworten anhand des Auswahltyps den Fachmodulen `option-*.ts` zu.
+Installationen aus dem Reservehandel und nach dem Ziehen verwenden
+dieselbe Darstellung für Ziel und Kosten.
 
 Die Virenpipeline bietet „Pipe-Counter erzeugen“ in der Runner-Aktionsphase
 auch bei den Grundaktionen an. Beide Zugänge verwenden dasselbe Angebot
@@ -1257,4 +1272,3 @@ Suchfeldbedienung im Firefox.
 - Die Hauptseite hält die sichtbaren Deckslots und die Formularauswahl. Erstellen und Beitreten verwenden gemeinsam `features/match-start/resolve-match-deck-pair.ts`. Es bindet Standarddecks an die gewählte Snapshot-ID, lokale Decks an ihren Speicherstand und validierten Snapshot und Zufallsdecks an Teilnehmer, Spielseite und Seed.
 - `apps/web/app/page.tsx` koordiniert außerdem Session/Reconnect, Board, Katalog, Deckeditor, Chronik, Einstellungen und Debugansichten.
 - `apps/web/app/globals.css` enthält weiterhin die meisten Feature-Regeln. Der erste Schnitt trennt nur Tokens und Basisregeln, damit die Kaskade stabil bleibt.
-- `apps/web/app/action-board-ui.ts` bleibt eine große Utility-Fassade. Cue-Positionierung ist ausgelagert; weitere Splits sollten nach klaren Verantwortlichkeiten erfolgen, nicht nach Dateigröße allein.

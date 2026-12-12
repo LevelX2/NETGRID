@@ -1,8 +1,11 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import ts from "typescript";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
-import type { ChoicePresentationKey } from "@netgrid/shared";
+import {
+  installedBreakerCounterSource,
+  type ChoicePresentationKey,
+} from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
@@ -85,35 +88,43 @@ describe("card-choice language and compulsory selection audit", () => {
   });
 
   it("checks every declared prompt family for inappropriate empty-selection pass hints", () => {
-    const source = ts.createSourceFile(
-      "shared.ts",
-      readFileSync(
-        new URL("../../../packages/shared/src/index.ts", import.meta.url),
-        "utf8",
-      ),
-      ts.ScriptTarget.Latest,
-      true,
-    );
-    const declaration = source.statements.find(
-      (node): node is ts.TypeAliasDeclaration =>
-        ts.isTypeAliasDeclaration(node) &&
-        node.name.text === "ChoicePresentationKey",
-    )!;
-    if (!ts.isUnionTypeNode(declaration.type))
-      throw new Error("Missing choice presentation key union");
-    const keys = declaration.type.types.flatMap((node) =>
-      ts.isLiteralTypeNode(node) && ts.isStringLiteral(node.literal)
-        ? [node.literal.text as ChoicePresentationKey]
-        : [],
-    );
-    expect(keys.length).toBeGreaterThan(50);
+    const entry = createRequire(import.meta.url).resolve("@netgrid/shared");
+    const program = ts.createProgram([entry], {
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      module: ts.ModuleKind.ESNext,
+      types: [],
+      noLib: true,
+    });
+    const checker = program.getTypeChecker();
+    const module = checker.getSymbolAtLocation(program.getSourceFile(entry)!)!;
+    const contract = checker
+      .getExportsOfModule(module)
+      .find((symbol) => symbol.name === "ChoicePresentationKey");
+    if (!contract) throw new Error("Missing public ChoicePresentationKey");
+    const union = checker.getDeclaredTypeOfSymbol(contract);
+    if (!union.isUnion()) throw new Error("Expected a choice key union");
+    const keys = union.types.map((member) => {
+      if (!member.isStringLiteral())
+        throw new Error("Expected a string choice key");
+      return member.value as ChoicePresentationKey;
+    });
     for (const locale of ["de", "en", "fr"] as const)
       for (const presentationKey of keys) {
         // This producer explicitly creates an optional second installation (min = 0).
         const optionalInstall = presentationKey === "corp_scored_ice_install";
         const choice: VisibleChoiceRequest = {
           choiceId: 1,
-          source: "prompt-family-audit",
+          source:
+            presentationKey === "installed_breaker_strength_counter"
+              ? installedBreakerCounterSource({
+                  runId: 1,
+                  sourceIceId: "prompt-source",
+                  sourceDefinitionId: 657,
+                  subroutineIndex: 0,
+                  subroutineId: "counter",
+                  amount: 1,
+                })
+              : "prompt-family-audit",
           sourceCardInstanceId: "prompt-source",
           kind: "select_cards",
           side: "corp",
@@ -161,6 +172,7 @@ describe("card-choice language and compulsory selection audit", () => {
                     id: [
                       "normal_maintenance_draw",
                       "first_damage_draw",
+                      "runner_installation_draw",
                     ].includes(presentationKey)
                       ? "draw"
                       : presentationKey === "corp_hand_archive_recovery"
@@ -173,6 +185,9 @@ describe("card-choice language and compulsory selection audit", () => {
                       creditCost: 1,
                       sourceCardInstanceId: "prompt-source",
                       maintenanceSourceCardId: "prompt-source",
+                      ...(presentationKey === "corp_stored_access_limit"
+                        ? { targetServerId: "hq" as const }
+                        : {}),
                     },
                   },
                 ],
