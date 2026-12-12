@@ -1,4 +1,5 @@
 import { publicProgramReserveChanges } from "./public-program-reserve-context";
+import { publicIceMeasurementChanges } from "./public-ice-measurement-context";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { pendingCorpDrawPublicResultContext } from "../hidden-zone/corp-draw-public-result";
 import {
@@ -145,6 +146,13 @@ export function buildEventWithHost(
             );
     }
   }
+  const measurementChanges = publicIceMeasurementChanges(
+    previousState,
+    state,
+    legalAction,
+  );
+  if (measurementChanges.length)
+    actionContext.iceMeasurementChanges = measurementChanges;
   const reserveChanges = publicProgramReserveChanges(
     previousState,
     state,

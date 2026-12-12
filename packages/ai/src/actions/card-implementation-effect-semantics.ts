@@ -76,7 +76,7 @@ export function applyCardImplementationEffectSemantics(
       ),
       evidence: [
         ...candidate.evidence,
-        "Canonical pure unrezzed ICE exposure preserves the Engine's current public fort-position target",
+        "Canonical ICE information action preserves the current fort-position and optional first-encounter preparation; it promises no future encounter",
       ],
     };
   }
@@ -456,7 +456,12 @@ function isCanonicalBoundIceExposeAction(
     ability?.kind === "activated" &&
     ability.timing === "runner_main" &&
     ability.effects.length === 1 &&
-    ability.effects[0]?.kind === "expose_installed_card" &&
-    ability.effects[0].cardType === "ice"
+    ((ability.effects[0]?.kind === "expose_installed_card" &&
+      ability.effects[0].cardType === "ice") ||
+      (ability.effects[0]?.kind === "prepare_ice_encounter_strength" &&
+        ability.effects[0].amount ===
+          action.payload.preparedIceEncounterAmount &&
+        ability.effects[0].exposeUnrezzed ===
+          action.payload.preparedIceEncounterExpose))
   );
 }

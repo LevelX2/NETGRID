@@ -119,6 +119,7 @@ export type CardEffectImplementation =
   | ReplaceFortCardsFromHqEffectImplementation
   | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation
   | AddCurrentEncounterIceStrengthEffectImplementation
+  | PrepareIceEncounterStrengthEffectImplementation
   | RemoveIceCountersEffectImplementation
   | IgnoreRunnerIceStrengthReductionsEffectImplementation;
 
@@ -418,6 +419,15 @@ export type DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation = {
   kind: "double_chosen_ice_strength_until_end_of_turn";
   target: "chosen_installed_ice";
   maxStrength: number;
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
+/** One installed source binds one ICE until its first encounter in the next run. */
+export type PrepareIceEncounterStrengthEffectImplementation = {
+  kind: "prepare_ice_encounter_strength";
+  target: "chosen_installed_ice";
+  amount: number;
+  exposeUnrezzed: boolean;
   visibility: Extract<EventVisibilityClass, "public">;
 };
 

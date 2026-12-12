@@ -8,6 +8,7 @@ import { mustInstance, runnerInstalledCardIds } from "./card-server-lookup";
 import { nextCanonicalRemoteServerId } from "./remote-server-id";
 import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 import { clearCardCounters } from "./turn-flags-counters";
+import { removePreparedIceEncountersForCard } from "../../ability-engine/prepared-ice-encounters";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
 export function ensureSpecialZones(state: GameState): SpecialZoneState {
@@ -19,6 +20,7 @@ export function ensureSpecialZones(state: GameState): SpecialZoneState {
 
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
+  removePreparedIceEncountersForCard(state, cardId);
   // Moving the reserved card consumes its binding. Leaving the source returns
   // only still-bound cards, without invoking installed-card trash effects.
   if (instanceBeforeMove?.programReserve)

@@ -2602,6 +2602,24 @@ function installedIceActionTargetDetail(
       throw Error("card_action_install_ice_position_missing");
     targetCardId = server.ice[position - 1]!.instanceId;
   }
+  if (
+    targetCardId === undefined &&
+    action.payload?.targetIceIndex !== undefined
+  ) {
+    const server = view.servers.find(
+      (s) => s.id === action.payload?.targetServerId,
+    );
+    const index = action.payload.targetIceIndex;
+    if (
+      !server ||
+      typeof index !== "number" ||
+      !Number.isSafeInteger(index) ||
+      index < 0 ||
+      !server.ice[index]
+    )
+      throw Error("card_action_bound_ice_position_missing");
+    targetCardId = server.ice[index]!.instanceId;
+  }
   if (typeof targetCardId !== "string") return null;
   for (const server of view.servers) {
     const iceIndex = server.ice.findIndex(

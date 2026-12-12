@@ -7046,6 +7046,8 @@ export function shouldSuppressChronicleEventItem(
     return true;
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    payload.hiddenZoneAction === "expose_installed_card_finish" ||
+    payload.iceMeasurementChanges !== undefined ||
     payload.programReserveChanges !== undefined ||
     payload.strengthCounterTransferStage !== undefined ||
     payload.strengthCounterSelfTrashed === true ||

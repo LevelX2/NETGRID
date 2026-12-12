@@ -1,4 +1,5 @@
 import { programReserveDetail } from "./chronicle-program-reserve";
+import { iceMeasurementDetail } from "./chronicle-ice-measurements";
 import { strengthCounterTransferDetail } from "./chronicle-strength-counter-transfer";
 import {
   advancementPlacementDetails,
@@ -55,6 +56,23 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  const measurement = iceMeasurementDetail(event, context);
+  if (measurement) {
+    const payload = { ...p };
+    delete payload.iceMeasurementChanges;
+    const base = chronicleEventDetail(
+      { ...event, publicPayload: payload },
+      side,
+      context,
+      subject,
+      server,
+    );
+    return {
+      ...base,
+      ...measurement,
+      title: [base?.title, measurement.title].filter(Boolean).join(" · "),
+    };
+  }
   if (p.printedSubroutineDrawChoiceOpened === true) {
     const source = publicCardTitle(
       firstDefinitionId(p, ["sourceDefinitionId"]),
@@ -2686,6 +2704,11 @@ export function chronicleEventDetail(
     };
   if (hidden === "schematics_search_engine_expose_installed_cards_finish")
     return say("exposeReviewFinished");
+  if (hidden === "expose_installed_card_finish")
+    return say("exposeSingleReviewFinished", {
+      card: name(d("publicRevealDefinitionId")) ?? target,
+      location: chronicleServerLabel(s("exposedServerId")!, context.translate!),
+    });
   if (hidden === "expose_installed_card_review")
     return say("exposeSingle", {
       card:

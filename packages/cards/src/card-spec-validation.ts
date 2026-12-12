@@ -1062,6 +1062,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
   assertTraceStartFailureEffects(engine.abilities);
   assertTraceInitiationEffects(engine.abilities, identity.side);
   assertCurrentEncounterIceStrengthEffects(engine.abilities, identity.side);
+  assertPreparedIceEncounterEffects(engine.abilities, identity.side);
   if (engine.relativeIce !== undefined) {
     const relative = engine.relativeIce as Record<string, unknown>;
     if (
@@ -2099,6 +2100,59 @@ function assertActivatedAbilityTimingExtensions(value: unknown): void {
         );
       seen.add(timing.timing);
     }
+  }
+}
+
+function assertPreparedIceEncounterEffects(
+  value: unknown,
+  side: unknown,
+): void {
+  if (value === undefined) return;
+  for (const [index, raw] of denseArray(
+    value,
+    "$cardSpec.engine.abilities",
+  ).entries()) {
+    const ability = raw as Record<string, unknown>;
+    const effects = Array.isArray(ability.effects) ? ability.effects : [];
+    if (!effects.some((e) => e?.kind === "prepare_ice_encounter_strength"))
+      continue;
+    const path = `$cardSpec.engine.abilities[${index}]`;
+    if (
+      side !== "runner" ||
+      ability.kind !== "activated" ||
+      ability.timing !== "runner_main" ||
+      ability.additionalTimings !== undefined ||
+      effects.length !== 1
+    )
+      invalid(path, "prepared ICE requires one runner_main activated effect");
+    const effect = closedObject(
+      effects[0],
+      new Set(["kind", "target", "amount", "exposeUnrezzed", "visibility"]),
+      path + ".effects[0]",
+    );
+    if (
+      effect.target !== "chosen_installed_ice" ||
+      effect.visibility !== "public" ||
+      !Number.isSafeInteger(effect.amount) ||
+      effect.amount === 0 ||
+      typeof effect.exposeUnrezzed !== "boolean"
+    )
+      invalid(
+        path,
+        "prepared ICE requires a nonzero signed amount and independent exposure flag",
+      );
+    const costs = denseArray(ability.costs, path + ".costs");
+    if (
+      costs.some(
+        (c) =>
+          !c ||
+          typeof c !== "object" ||
+          !["credit", "action"].includes(
+            String((c as Record<string, unknown>).kind),
+          ),
+      )
+    )
+      invalid(path, "prepared ICE supports ordinary action and credit payment");
   }
 }
 

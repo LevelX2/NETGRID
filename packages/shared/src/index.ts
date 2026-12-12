@@ -946,6 +946,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       targetDefinitionId?: CardDefinitionId;
     };
   };
+  iceMeasurementChanges?: PublicIceMeasurementChange[];
   /** Public reserve lifecycle: only the selected, openly prepared card is named. */
   programReserveChanges?: Array<{
     status: "opened" | "prepared" | "declined" | "installed" | "returned";
@@ -3134,6 +3135,32 @@ export type HqInstallRezSequenceState = {
   };
 };
 
+export type PreparedIceEncounter = {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  targetIceId: CardInstanceId;
+  amount: number;
+  createdAtStateVersion: number;
+  runId: RunId | null;
+};
+
+export type PublicIceMeasurementChange = {
+  status:
+    | "prepared"
+    | "replaced"
+    | "consumed"
+    | "run_ended"
+    | "source_left"
+    | "target_left"
+    | "installation_ended";
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  targetDefinitionId?: CardDefinitionId;
+  serverId: Exclude<ServerId, "new_remote">;
+  iceIndex: number;
+  amount: number;
+};
+
 export type RunnerDelayedEffectInstance = {
   effectInstanceId: string;
   kind: "next_agenda_access_credit_gain" | "next_agenda_access_agenda_point";
@@ -3699,6 +3726,8 @@ export type GameState = {
     resolveAt: "runner_start_turn";
   }>;
   runnerDelayedEffectInstances?: RunnerDelayedEffectInstance[];
+  /** Cleared by real installation loss, never by position changes or turn refresh. */
+  preparedIceEncounters?: PreparedIceEncounter[];
   activeObligationDebtCount?: number;
   corpTemporaryInstallRezCredits?: {
     sourceCardInstanceId: CardInstanceId;
@@ -4916,6 +4945,17 @@ export type IceEncounterGeometry =
 
 export type VisibleEffectiveIceRunQuote = {
   /** Exact current receipt or explicitly conditional entry using the same board. */
+  preparedIceEncounter?: {
+    assumption: "same_installations_at_first_target_encounter";
+    stateVersion: number;
+    boundRunId: RunId | null;
+    sources: Array<{
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      createdAtStateVersion: number;
+    }>;
+  };
   installedCardEncounter?: {
     assumption: "current_encounter" | "same_installed_cards_at_entry";
     stateVersion: number;

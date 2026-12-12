@@ -5790,6 +5790,17 @@ Engine-Auflösung einschließlich Replay.
 
 ## 9. `runner.expose_information`
 
+[Vorbereitete ICE-Begegnungen](../card-rules/prepared-ice-encounters.md)
+verbinden eine aktuelle Aufdeckung mit einem bedingten späteren Stärkeeffekt.
+Der Informationsowner führt die Installation und die kanonisch gebundene
+Aktivierung samt Betrachtungsfortsetzung aus. Betrag und Aufdeckmerkmal
+bleiben durch Hint, Semantikprofil und aktuelle LegalAction erhalten.
+Der aktuelle Informationswert begründet die Zahlung; bekannte Information
+allein tut dies nicht. Die spätere Runbewertung erhält neu abgeleitete,
+quellen- und versionsgebundene Engine-Stärkefakten, keine lokale Formel.
+`prepared-ice.native.test.ts` prüft den tatsächlichen Installations- und
+Aktivierungskopf, native Choice, Replay sowie den Gegenfall mit genügend Geld.
+
 Informationsereignisse werden anhand der Mechanik ihrer genau gebundenen
 CardSpec-Fähigkeit erkannt. Der bestehende Informationsowner besitzt auch
 bei _Ice and Data Special Report_ die optionale Fortwahl und die anschließende
