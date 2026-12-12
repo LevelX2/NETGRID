@@ -99,38 +99,18 @@ export function sideStatusLineForView(view: PlayerView, side: Side): string {
   return "Am Zug";
 }
 
-export function currentTurnNumberForView(view: PlayerView): number {
-  let activeSide: Side = "corp";
-  let activeTurnNumber = 1;
-
-  for (const event of view.publicEvents) {
-    const actionType =
-      typeof event.publicPayload.actionType === "string"
-        ? event.publicPayload.actionType
-        : event.type;
-    const actor = sideFromPublicPayload(event.publicPayload.actor);
-    if (!actor) continue;
-
-    if (actionType === "mandatory_draw" && actor === "corp") {
-      if (activeSide !== "corp") {
-        activeSide = "corp";
-        activeTurnNumber += 1;
-      }
-      continue;
-    }
-
-    if (actionType === "end_turn") {
-      if (activeSide !== actor) activeSide = actor;
-      activeSide = actor === "corp" ? "runner" : "corp";
-      activeTurnNumber += 1;
-    }
-  }
-
-  return activeTurnNumber;
-}
-
-export function sideFromPublicPayload(value: unknown): Side | null {
-  return value === "corp" || value === "runner" ? value : null;
+export function currentTurnNumberForView({
+  turnSerial,
+}: Pick<PlayerView, "turnSerial">): number {
+  // The first Corp turn has serial 0. Public events can be just the match tail.
+  if (
+    turnSerial === undefined ||
+    !Number.isSafeInteger(turnSerial) ||
+    turnSerial < 0 ||
+    !Number.isSafeInteger(turnSerial + 1)
+  )
+    throw new Error("player_view_turn_serial_invalid");
+  return turnSerial + 1;
 }
 
 export function updateActionSlotCapacity(

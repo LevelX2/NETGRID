@@ -209,7 +209,11 @@ der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
 In beiden Leisten haben Credits einen goldgelben Hintergrund und
 Agendapunkte einen blauen. Die Agendafarbe bleibt beim Öffnen erhalten.
-Zug und übrige Aktionen stehen bei der Seite am Zug. Ihre Leiste hat
+Die Zugnummer steht direkt beim Namen der Seite am Zug, die übrigen
+Aktionen bei den Aktionssymbolen. Spielerleisten und Aktionsbereich
+verwenden `PlayerView.turnSerial + 1`. Jeder Seitenwechsel beginnt einen
+neuen Zug. Die begrenzte Ereignisliste eignet sich nicht zum Nachzählen.
+Die Leiste der Seite am Zug hat
 einen hellgrünen Hintergrund und eine kräftige grüne Kante zum Spielfeld.
 Bei einer Reaktion der Gegenseite bleibt die Farbe
 bis zum tatsächlichen Zugwechsel auf derselben Seite. Das Pausensymbol

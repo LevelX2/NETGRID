@@ -1394,7 +1394,7 @@
       "chooseActionHint": "Choose an action here, or select one of your cards or another visible game object on the board for more options.",
       "noAction": "No action in this window.",
       "turnActions": "Turn: {turn}  {actor} actions",
-      "barTurn": "Turn {turn} · Actions",
+      "barActions": "{count, plural, one {# action left} other {# actions left}}",
       "remainingActions": "{count} remaining"
     },
     "iceRezPayment": {
@@ -1809,6 +1809,7 @@
       "deciding": "Deciding",
       "waiting": "Waiting",
       "turn": "Taking turn",
+      "barTurn": "Turn {turn}",
       "turnOtherDecides": "Taking turn · {side} is deciding"
     },
     "zone": {

@@ -1394,7 +1394,7 @@
       "chooseActionHint": "Wähle hier eine Aktion oder wähle im Spielfeld eine eigene Spielkarte bzw. ein sichtbares Spielobjekt für weitere Optionen.",
       "noAction": "Keine Aktion in diesem Fenster.",
       "turnActions": "Zug: {turn}  {actor} Aktionen",
-      "barTurn": "Zug {turn} · Aktionen",
+      "barActions": "Noch {count, plural, one {# Aktion} other {# Aktionen}}",
       "remainingActions": "noch {count}"
     },
     "iceRezPayment": {
@@ -1809,6 +1809,7 @@
       "deciding": "Entscheidet",
       "waiting": "Wartet",
       "turn": "Am Zug",
+      "barTurn": "Zug {turn}",
       "turnOtherDecides": "Am Zug · {side} entscheidet"
     },
     "zone": {

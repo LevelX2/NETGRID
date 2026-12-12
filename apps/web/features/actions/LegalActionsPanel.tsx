@@ -39,7 +39,10 @@ import {
   type ActionContext,
 } from "../../app/action-board-ui";
 import { ActionSlotMeter } from "../game-board/ResourceStrip";
-import { actionSlotSideForView } from "../game-board/board-view-helpers";
+import {
+  actionSlotSideForView,
+  currentTurnNumberForView,
+} from "../game-board/board-view-helpers";
 import {
   ActionPanelFloatButton,
   OverflowAwareActionButton,
@@ -637,27 +640,29 @@ export function TurnActionSummary({
 
   return (
     <div className={`turnActionHeader side-${currentTurnSide}`}>
-      <div className="turnActionHeaderTop">
-        <h2>
-          {playerBars
-            ? t("barTurn", { turn: currentTurnNumberForView(view) })
-            : t("turnActions", {
-                turn: currentTurnNumberForView(view),
-                actor: t(
-                  activeAiSide === currentTurnSide
-                    ? `sideAi.${currentTurnSide}`
-                    : `side.${currentTurnSide}`,
-                ),
-              })}
-        </h2>
-        {children}
-      </div>
+      {!playerBars && (
+        <div className="turnActionHeaderTop">
+          <h2>
+            {t("turnActions", {
+              turn: currentTurnNumberForView(view),
+              actor: t(
+                activeAiSide === currentTurnSide
+                  ? `sideAi.${currentTurnSide}`
+                  : `side.${currentTurnSide}`,
+              ),
+            })}
+          </h2>
+          {children}
+        </div>
+      )}
       <div
         className={`actionAvailability side-${currentTurnSide}`}
         data-testid="action-availability"
       >
         <span className="actionAvailabilityCount">
-          {t("remainingActions", { count: currentTurnDisplay.available })}
+          {t(playerBars ? "barActions" : "remainingActions", {
+            count: currentTurnDisplay.available,
+          })}
         </span>
         <ActionSlotMeter
           side={currentTurnSide}
@@ -670,42 +675,6 @@ export function TurnActionSummary({
       </div>
     </div>
   );
-}
-
-function currentTurnNumberForView(view: PlayerView): number {
-  let activeSide: Side = "corp";
-  let activeTurnNumber = 1;
-
-  for (const event of view.publicEvents) {
-    const actionType =
-      typeof event.publicPayload.actionType === "string"
-        ? event.publicPayload.actionType
-        : event.type;
-    const actor = sideFromPublicPayload(event.publicPayload.actor);
-    if (!actor) continue;
-
-    if (actionType === "mandatory_draw" && actor === "corp") {
-      if (activeSide !== "corp") {
-        activeSide = "corp";
-        activeTurnNumber += 1;
-      }
-      continue;
-    }
-
-    if (actionType === "end_turn") {
-      const nextSide: Side = actor === "corp" ? "runner" : "corp";
-      if (activeSide !== nextSide) {
-        activeSide = nextSide;
-        if (nextSide === "corp") activeTurnNumber += 1;
-      }
-    }
-  }
-
-  return activeTurnNumber;
-}
-
-function sideFromPublicPayload(value: unknown): Side | null {
-  return value === "corp" || value === "runner" ? value : null;
 }
 
 function setupWaitingKey(
