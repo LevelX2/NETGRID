@@ -1,3 +1,4 @@
+import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
 import { describe, expect, it } from "vitest";
 import type { AiDeckStrategyProfile } from "@netgrid/ai";
 import type { DeckSnapshot, EditableDeck } from "@netgrid/decks";
@@ -71,6 +72,39 @@ describe("AI007 DeckDoctrine strategy profile view model", () => {
     expect(flattenEntries(viewer.sideProfileGroups)).toContain("Wall");
     expect(flattenEntries(viewer.sideProfileGroups)).toContain("R&D");
     expect(flattenEntries(viewer.functionSignalCounts)).toContain("breaker.");
+  });
+
+  it("explains reviewed Corp preferences only on the matching list", () => {
+    const listed = standardDeckCatalogData.decks.find(
+      (d) => d.standardDeckId === "standard_corp_trq16_a6_1",
+    )!;
+    const deck = {
+      ...editableDeckFromSnapshot("onr_origin_corp_ai_tag_ops_snapshot_v1"),
+      deckId: `standard-preview:${listed.standardDeckId}`,
+      name: listed.name,
+      identityCardId: listed.identityCardId,
+      cards: listed.cards,
+      formatProfileId: listed.formatProfileId,
+    };
+    function section(current: typeof deck) {
+      return expectAvailable(
+        deckStrategyProfileViewerResponse(current),
+      ).sideProfileGroups.find((g) => g.key === "corp-playbook");
+    }
+    const strategy = section(deck);
+    expect(strategy?.entries.map((e) => e.label)).toEqual([
+      "Spielplan der KI",
+      "Finanzierter Schutz",
+      "Markentransfer",
+      "Agenda-Auswahl",
+      "Letzter Klick",
+    ]);
+    expect(strategy?.entries[1]?.value).toBe(
+      "14 Mietkaufverträge und 9 kurze Agenden",
+    );
+    const automatic = section({ ...deck, deckId: "private-copy" });
+    expect(automatic?.entries[0]?.value).toBe("Automatisch erkannt");
+    expect(automatic?.entries).toHaveLength(3);
   });
 
   it("builds a dynamic Corp viewer with strategy scores and side profiles", () => {
