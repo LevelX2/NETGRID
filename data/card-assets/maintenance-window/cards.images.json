@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "b0d1428d34394f2addb4a72f6734e2e92db14a6a106b4684f34d96673d28859a",
+  "frameSHA256": "a80e9035e425c0f9a8fc59894f81a79d149a09b38ca8928e67799a8cc6a5fe51",
   "cards": [
     {
       "cardId": 622,
@@ -2251,6 +2251,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-r68-en-7eda58df9acf6d22.webp",
         "sha256": "7eda58df9acf6d22c770bb04a4ba89bb653e3ddadba4f97a885b139a556f1857"
+      }
+    },
+    {
+      "cardId": 1238,
+      "printingId": "maintenance_window_mw-r69",
+      "title": {
+        "de": "Graumarkt am Ring",
+        "en": "Ring Road Grey Market"
+      },
+      "artifactHash": "010b32354250a2b50984e5723022559d189203230f24946e975a74c60ad0510f",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r69-de-9e7b27b023353102.webp",
+        "sha256": "9e7b27b023353102df478fcd4aa0bd2726da118bd20e894a9546aada97d9d0b8"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r69-en-d9523d950e9813c3.webp",
+        "sha256": "d9523d950e9813c34664baaf2b5c21daa2eee909fb2cb8ac7d52ab2250c24e54"
       }
     }
   ]
