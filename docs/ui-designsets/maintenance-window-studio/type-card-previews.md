@@ -6,6 +6,64 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Einzelabfertigung / One at a Time (1234, MW-C65) ist am 12.12.2026 mit der
+exakt gebundenen `basicDesign.production.layoutCommand` als vollständiges
+deutsches und englisches Kartenbild von jeweils 756 × 1056 Pixeln erzeugt.
+Beide fertigen PNGs wurden mit `netgrid_production.view_image` auf
+Textvollständigkeit, Zahlen, Lesbarkeit und Zuschnitt geprüft. Ausgabemanifest
+und PNGs unter `data/local/set-design-studio/produced-faces/` binden die
+freigegebene Kartenrevision
+`2a8b1b1312a8fc40143df49bf3ea6760e3f578110e594b9feab1d84ff4636650`
+und die unveränderte CardSpec mit SHA-256
+`80c2ca7f791614fe5adc377d25496db95be76beed4ab2a79865b45cc60ceb906`.
+Die PNG-Dateinamen tragen den gebundenen Slot und enden auf
+`-de-2a8b1b1312a8.png` beziehungsweise `-en-2a8b1b1312a8.png`.
+
+Der deutsche Standardsatz scheiterte mit `RULE_TEXT_EXCEEDS_FRAME` bei
+27,5 statt mindestens 28 Pixeln. `normalCardGeometry(1234)` verwendet deshalb
+ausschließlich für diese Karte Arial Narrow und `rules.symbolScale: 1`.
+Die Zeilenhöhe bleibt 1,23. Das Upgrade-Standardbildfenster 676 × 528 Pixel,
+Typgrundlinie y=659, Regelursprung x=116/y=720, Regelbreite 524 Pixel und
+Textuntergrenze y=977 bleiben einschließlich der Trashfeld-Aussparung erhalten.
+Deutsch umfasst sieben Zeilen mit 30 Pixeln, Englisch sechs mit 33,5 Pixeln.
+Die Textunterkanten liegen bei y=943,6 und y=932,065. Alle Zeilen passen
+horizontal, auch die schmaleren letzten Zeilen neben dem Trashgehäuse.
+Die vollständigen Titel verwenden 57 Pixel, die Typzeilen
+„Upgrade – Zugriffsschutz“ / „Upgrade – Access Control“ 43 beziehungsweise
+41,5 Pixel. Andere Kartenprofile bleiben unverändert.
+
+Rez 1, Trash 3, die Installation nur in HQ oder F&E/R&D, der erfolgreiche
+Run auf das eigene Fort, die freiwillige Selbsttrash-Zahlung vor dem ersten
+Zugriff, höchstens ein gespeicherter Zugriff für diesen Run und die
+unberührten Wurzelzugriffe sind vollständig lesbar. Die aus den Satzzeilen
+rekonstruierten kanonischen Texte stimmen in beiden Sprachen exakt mit der
+gebundenen Freigabe und der CardSpec überein. Das Upgrade-Kopfkostenfeld
+verwendet die ausdrücklich erlaubte helle Rezkostenziffer. Die lokalisierten
+Setfußzeilen nennen MW-C65. Inhalt und freigegebene Wirkung bleiben gleich.
+
+Die unveränderte Illustration von 1671 × 941 Pixeln behält beim mittigen
+Füllen rund 72,10 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung. Die einzelne leuchtende Datenausgabe, die zurückgehaltenen
+weiteren Träger, die rote Sperrklinke, das offene Einwegmodul mit Sicherungsstift
+und beide Nebenbuchsen bleiben in beiden Kartenbildern erkennbar. Das Hauptgerät
+liegt vollständig unterhalb der Titelzone; Wand und Kabel setzen die Umgebung
+hinter dem Titel fort. Äußere Seitenränder werden beschnitten;
+`landscape_window_near_full_frame` beschreibt hier keinen nahezu vollständigen
+Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht erforderlich.
+
+PNG-Signaturen, Abmessungen, Dateihashes, Karten-, CardSpec- und
+Illustrationsbindungen, vollständige Texte, Mindestgrößen und Satzgrenzen
+sind zusätzlich programmatisch geprüft. Alle acht gemeinsamen Satzregressionen
+in `scripts/lib/card-face-layout.test.mjs` bestehen. PNG-SHA-256:
+
+- DE: `3a9d922eb8889346d92e5bac29bcd1099e37a0773c82f8d2a48cab6c8a09fbb2`
+- EN: `38498ca1759f861bc1f00c6512d8cbcec1976f5c83d56fc204719f9008ad4d2b`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Layoutabnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten und ihre Layoutbefunde bleiben erhalten.
+
 Graumarkt am Ring / Ring Road Grey Market (1238, MW-R69) ist am
 12.12.2026 mit der exakt gebundenen `basicDesign.production.layoutCommand`
 als vollständiges deutsches und englisches Kartenbild von jeweils
