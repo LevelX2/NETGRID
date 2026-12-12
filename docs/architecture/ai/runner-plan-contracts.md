@@ -2484,6 +2484,22 @@ Ein Ersatzteil ist bis zum aktuellen Engine-Installationsangebot keine nutzbare
 Coverage und keine Handkarte. Der bestehende MU-Choiceowner liest seine konkrete
 Reservebindung und bewertet die üblichen Speicheropfer.
 
+Ein reiner Einmalbreaker mit Selbsttrash und ohne Stärkevergleich erhält
+Bergungswert, wenn ein einzelnes bekanntes, gerezztes ICE mit genau einer
+Routine zum Beenden des Runs den Zugriff sperrt. Die Rigbewertung vergleicht
+den aktuellen Weg mit dem bedingten Weg nach Vorbereitung. Der vorhandene
+Aufbau behält im Vergleich sein volles Budget. Die Vorbereitung muss nach
+den heutigen Einbaukosten noch den Break finanzieren können. Ein freier
+Platz in der Reserve allein genügt nicht.
+
+Der Runplan berücksichtigt diese einmalige Zahlung beim normalen Run auf
+ein solches Fort nur, wenn der reguläre Weg fehlt oder zu teuer ist.
+Die sichtbare Engine-Quote bindet ICE, Breaker, Routine und Preis. Der
+verbrauchte Breaker steht für Folgeerträge nicht mehr zur Verfügung.
+Begegnungsausschnitte, abhängige Hosts und weitere ICE erhalten aus diesem
+Modell keine Zugriffszusage. Bei der Begegnung entscheidet weiterhin der
+Runfensterplan anhand der aktuellen Engine-Aktion und ihrer Brettprojektion.
+
 Bei `runner_start.reserve_trade` darf die Handentwicklung einen Einbau
 vorziehen, der erstmals in diesem Zug einen sofort finanzierbaren
 Mehrfachzugriff aus der eigenen Hand ermöglicht. Die Engine stellt dafür die Runner-Sicht nach der genauen Einbauoption

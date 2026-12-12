@@ -1,7 +1,10 @@
+import { assessProgramReserveTargets } from "../runner/rig-coverage/program-reserve-targets";
 import { afterEach, expect, it } from "vitest";
 import { CARD_DEFINITIONS_BY_ID } from "../../../engine/src/card-definitions";
 import {
   applyAction,
+  replayEvents,
+  hashState,
   getLegalActions,
   getPlayerView,
   validateGameState,
@@ -52,15 +55,36 @@ function choose(state: GameState) {
   if (!result.ok) throw Error(result.error.code + ":" + result.error.message);
   return { state: result.state, action, decision, input: i };
 }
-function controlledStart(duplicate = false, fullMemory = false) {
+function controlledStart(
+  duplicate = false,
+  fullMemory = false,
+  target = 227,
+  ice = 435,
+  layers = 1,
+  reusable = false,
+) {
   const f = programReserveFixture(
-    227,
+    target,
     [
-      ...(duplicate ? [{ id: 227, quantity: 1 }] : []),
+      ...(duplicate ? [{ id: target, quantity: 1 }] : []),
+      ...(reusable ? [{ id: 710, quantity: 1 }] : []),
       ...(fullMemory ? [{ id: 220, quantity: 3 }] : []),
     ],
-    [{ id: 435, quantity: 2 }],
+    [{ id: ice, quantity: 2 * layers }],
   );
+  if (reusable) {
+    const c = Object.values(f.state.cardInstances).find(
+      (c) => c.definitionId === 710,
+    )!;
+    removeFromAllZones(f.state, c.instanceId);
+    f.state.runner.rig.programs.push(c.instanceId);
+    Object.assign(c, {
+      faceup: true,
+      rezzed: true,
+      zone: { side: "runner", zone: "rig" },
+    });
+    f.state.runner.memoryUsed = 1;
+  }
   if (fullMemory) {
     for (const [id, card] of Object.entries(f.state.cardInstances).filter(
       ([, c]) => c.definitionId === 220,
@@ -83,23 +107,149 @@ function controlledStart(duplicate = false, fullMemory = false) {
       f.state.runner.stack.push(id);
       f.state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
     }
-  // HQ and R&D remain unknown but visibly inaccessible without the Heap's missing killer.
+  // Both central paths have the same visible obstacle.
   const iceIds = Object.entries(f.state.cardInstances)
-    .filter(([, c]) => c.owner === "corp" && c.definitionId === 435)
+    .filter(([, c]) => c.owner === "corp" && c.definitionId === ice)
     .map(([id]) => id);
-  for (const [index, server] of (["hq", "rd"] as const).entries()) {
-    const id = iceIds[index]!;
-    if (!id) throw Error("reserve_test_ice_missing");
-    removeFromAllZones(f.state, id);
-    f.state.corp.servers.find((s) => s.id === server)!.ice.push(id);
-    Object.assign(f.state.cardInstances[id]!, {
-      faceup: true,
-      rezzed: true,
-      zone: { side: "corp", zone: "serverIce", serverId: server },
-    });
-  }
+  for (const server of ["hq", "rd"] as const)
+    for (let layer = 0; layer < layers; layer++) {
+      const id = iceIds.shift()!;
+      if (!id) throw Error("reserve_test_ice_missing");
+      removeFromAllZones(f.state, id);
+      f.state.corp.servers.find((s) => s.id === server)!.ice.push(id);
+      Object.assign(f.state.cardInstances[id]!, {
+        faceup: true,
+        rezzed: true,
+        zone: { side: "corp", zone: "serverIce", serverId: server },
+      });
+    }
   return f;
 }
+it("does not reserve a disposable breaker for an already covered path", () => {
+  const f = controlledStart(false, false, 1220, 457, 1, true);
+  const i = input(f.state);
+  expect(
+    i.legalActions.some(
+      (a) => a.type === "install_card" && a.source === f.source,
+    ),
+  ).toBe(true);
+  expect(
+    assessProgramReserveTargets(i, i.playerView.own.heapOrArchives),
+  ).toEqual([]);
+  expect(choose(f.state).action.source).not.toBe(f.source);
+  expect(validateGameState(f.state).ok).toBe(true);
+});
+it("budgets the single payment after the source installation", () => {
+  const f = controlledStart(false, false, 1220, 457);
+  f.state.runner.credits = 4;
+  const i = input(f.state);
+  expect(
+    assessProgramReserveTargets(i, i.playerView.own.heapOrArchives, 2)[0]
+      ?.reason,
+  ).toBe("visible_single_stop");
+  f.state.runner.credits = 3;
+  const poor = input(f.state);
+  expect(
+    assessProgramReserveTargets(poor, poor.playerView.own.heapOrArchives, 2),
+  ).toEqual([]);
+  expect(choose(f.state).action.source).not.toBe(f.source);
+});
+
+it("recovers a single-use answer, installs it on the next turn and pays for the actual last stop", () => {
+  const f = controlledStart(false, false, 1220, 457);
+  const start = structuredClone(f.state);
+  let selected = choose(f.state);
+  expect(selected.action).toMatchObject({
+    type: "install_card",
+    source: f.source,
+  });
+  expect(
+    selected.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("runner.develop_board_and_hand");
+  selected = choose(selected.state);
+  expect(selected.action).toMatchObject({
+    type: "start_run",
+    payload: { serverId: "archives" },
+  });
+  let state = selected.state;
+  for (let n = 0; n < 20 && !state.pendingChoice; n++) {
+    state =
+      state.activeSide === "runner"
+        ? choose(state).state
+        : apply(state, "corp", (a) => a.type === "decline_rez");
+  }
+  expect(state.pendingChoice?.source).toBe("successful_run.program_reserve");
+  selected = choose(state);
+  expect(selected.decision.selectedChoices?.selectedOptionIds).toEqual([
+    f.target,
+  ]);
+  expect(selected.state.runner.rig.programs).not.toContain(f.target);
+  state = nextRunnerTurn(finishReserveRun(selected.state));
+  selected = choose(state);
+  expect(selected.action).toMatchObject({
+    type: "install_card",
+    source: f.target,
+  });
+  expect(selected.state.runner.credits).toBe(state.runner.credits);
+  expect(
+    selected.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("runner.rig_and_coverage");
+  selected = choose(selected.state);
+  expect(selected.action.type).toBe("start_run");
+  expect(["rd", "hq"]).toContain(selected.action.payload?.serverId);
+  expect(
+    selected.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("runner.pressure_central");
+  state = selected.state;
+  let paid = false,
+    access = false;
+  for (let n = 0; n < 24 && state.run && !access; n++) {
+    if (state.activeSide === "corp") {
+      state = apply(state, "corp", (a) => a.type === "decline_rez");
+      continue;
+    }
+    const before = state.runner.credits;
+    selected = choose(state);
+    state = selected.state;
+    if (selected.action.type === "break_subroutine") {
+      expect(selected.action.source).toBe(f.target);
+      expect(
+        selected.decision.decisionDebug?.planFirstDecision?.selectedPlan
+          ?.moduleId,
+      ).toBe("runner.convert_run_window");
+      expect(state.runner.credits).toBe(before - 2);
+      expect(state.runner.heap).toContain(f.target);
+      expect(state.runner.rig.programs).not.toContain(f.target);
+      paid = true;
+    }
+    access = selected.action.type === "access_card";
+  }
+  expect({ paid, access }).toEqual({ paid: true, access: true });
+  expect(validateGameState(state).ok).toBe(true);
+  const replay = replayEvents(
+    start,
+    state.eventLog.slice(start.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(state));
+});
+
+it.each([
+  [457, 2],
+  [635, 1],
+])(
+  "does not reserve one consumable for two stops (ICE %i, layers %i)",
+  (ice, layers) => {
+    const f = controlledStart(false, false, 1220, ice, layers);
+    expect(
+      getLegalActions(f.state, "runner").some(
+        (a) => a.type === "install_card" && a.source === f.source,
+      ),
+    ).toBe(true);
+    expect(choose(f.state).action.source).not.toBe(f.source);
+  },
+);
+
 it.each([false, true])(
   "chooses preparation, recovery and the later install including a native MU choice (full=%s)",
   (fullMemory) => {
