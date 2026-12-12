@@ -11,10 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Suffer 2 net damage.\nGain 5 credits.",
+    flavorText: "“I forgot my PIN on the second spike. They paid by direct deposit.”",
     localizations: {
       de: {
         title: "Bezahlter Stresstest",
         rulesText: "Erleide 2 Netzwerkschaden.\nErhalte 5 Credits.",
+        flavorText: "„Beim zweiten Ausschlag vergaß ich meine PIN. Bezahlt haben sie per Überweisung.“",
       },
     },
   },
