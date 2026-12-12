@@ -1,6 +1,13 @@
+import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { expect } from "vitest";
 import type { AiDecision, AiDecisionInput } from "@netgrid/shared";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
+
+// Specify the expected owner independently of the production proposal.
+export const expectedRunnerDefenseId = planInstanceIdForProposal({
+  moduleId: "runner.defense_and_recovery",
+  dedupeKey: "runner",
+});
 
 /** Assert the current execution's semantic owner and exact live bindings. */
 export function expectCurrentPlanBinding(

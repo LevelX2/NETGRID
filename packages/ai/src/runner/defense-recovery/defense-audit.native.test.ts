@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
 import type { RunnerDefenseSignals } from "./defense-types";
 import { createRunnerDefenseModule } from "./defense-plan-module";
@@ -8,9 +9,13 @@ import {
   auditMaterialization,
   applyNativeAuditAction,
 } from "../../test-fixtures/runner-plan-audit.test-support";
-it.each(["guaranteed", "conditional"] as const)(
-  "validates current tag-clear funding reliability (%s)",
-  (reliability) => {
+it.each([
+  ["guaranteed", true],
+  ["conditional", true],
+  ["guaranteed", false],
+] as const)(
+  "validates current tag-clear funding reliability (%s), bound parent (%s)",
+  (reliability, boundParent) => {
     const state = nativeRunnerAuditState();
     state.runner.credits = 0;
     state.runner.tags = 1;
@@ -31,7 +36,9 @@ it.each(["guaranteed", "conditional"] as const)(
       evidenceCodes: ["controlled_current_tag_clear_need"],
       tagClearFundingNeed: {
         needId: "runner-defense-tag-clear-funding",
-        parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+        parentPlanInstanceId: boundParent
+          ? expectedRunnerDefenseId
+          : "other-plan",
         targetCredits: 2,
         currentCreditsAtRevalidation: 0,
         gap: 2,
@@ -48,9 +55,9 @@ it.each(["guaranteed", "conditional"] as const)(
       runnerAuditContext(f, { defense }),
     );
     expect(r.materialized.candidates).toHaveLength(
-      reliability === "guaranteed" ? 1 : 0,
+      boundParent && reliability === "guaranteed" ? 1 : 0,
     );
-    if (reliability === "guaranteed") {
+    if (boundParent && reliability === "guaranteed") {
       const applied = applyNativeAuditAction(
         state,
         f.input.legalActions.find((a) => a.actionId === credit.actionId)!,

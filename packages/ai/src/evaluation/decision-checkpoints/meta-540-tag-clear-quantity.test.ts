@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { beforeEach, expect, it } from "vitest";
 import native from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-540-r2-g26-d191-tag-clear-quantity.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -56,8 +57,8 @@ it("clears both native G26 tags instead of stranding one before Scorched Earth",
   expect(decision.actionId).toBe(action.actionId);
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
-    leafExecutorInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+    rootPlanInstanceId: expectedRunnerDefenseId,
+    leafExecutorInstanceId: expectedRunnerDefenseId,
     turnPlanning: { coverage: { status: "pass", missingActionCount: 0, conflictingActionCount: 0 } },
   });
 });

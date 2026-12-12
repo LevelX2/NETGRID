@@ -3947,6 +3947,11 @@ jede Folgeentscheidung wird aus dem aktuellen Zustand neu geprüft.
 
 ## 7. `runner.defense_and_recovery`
 
+Der Defense-Plan für den Runner verwendet den Schlüssel `runner`. Vorschlag,
+Finanzierungsbedarf und Revalidierung verwenden die gemeinsame [Planidentität](../../../packages/ai/src/runner/defense-recovery/defense-identity.ts).
+Ein Bedarf mit fremder Elterninstanz bleibt auch bei passenden Kosten und
+aktueller Zustandsversion gesperrt.
+
 Normale Tag-Clear-, Hazard-Counter- und Reaktionsreserve-Finanzierung verlangt
 die gemeinsame garantierte, sofortige, positive allgemeine Liquiditätsprojektion.
 Eine Action-ID im Bedarf allein ersetzt diesen Nachweis nicht.

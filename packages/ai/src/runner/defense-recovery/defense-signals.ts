@@ -1,3 +1,4 @@
+import { RUNNER_DEFENSE_PLAN_ID } from "./defense-identity";
 import { onPlayTagRemovalBinding } from "./on-play-tag-removal";
 import { currentDeferredTagRemovalPreparation } from "./deferred-tag-removal";
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -584,7 +585,7 @@ export function buildRunnerDefenseSignals(params: {
     tagClearFundingOpen
       ? {
           needId: "runner-defense-tag-clear-funding",
-          parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+          parentPlanInstanceId: RUNNER_DEFENSE_PLAN_ID,
           targetCredits:
             tagClearTargetCredits * (bankTagClearFunding ? tags : 1),
           currentCreditsAtRevalidation: currentCredits,
@@ -638,7 +639,7 @@ export function buildRunnerDefenseSignals(params: {
             {
               needId:
                 "runner-defense-persistent-hazard-counter-funding" as const,
-              parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33" as const,
+              parentPlanInstanceId: RUNNER_DEFENSE_PLAN_ID,
               counterType: quote.counterType,
               observedAmount: quote.observedAmount,
               targetCredits: quote.credits,
@@ -705,7 +706,7 @@ export function buildRunnerDefenseSignals(params: {
     reactionReserveOpen
       ? {
           needId: "runner-defense-reaction-reserve",
-          parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+          parentPlanInstanceId: RUNNER_DEFENSE_PLAN_ID,
           targetCredits: reactionReserveTargetCredits,
           currentCreditsAtRevalidation: currentCredits,
           gap: Math.max(0, reactionReserveTargetCredits - currentCredits),
@@ -1093,7 +1094,7 @@ function bindVisibleDrawTaxPreparation(
     return;
   defense.reactionReserveNeed = {
     needId: "runner-defense-reaction-reserve",
-    parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+    parentPlanInstanceId: RUNNER_DEFENSE_PLAN_ID,
     targetCredits,
     currentCreditsAtRevalidation: input.playerView.own.credits,
     gap: targetCredits - input.playerView.own.credits,

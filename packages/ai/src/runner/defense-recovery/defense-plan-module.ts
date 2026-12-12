@@ -1,3 +1,4 @@
+import { RUNNER_DEFENSE_IDENTITY, RUNNER_DEFENSE_PLAN_ID } from "./defense-identity";
 import { runnerFundingRouteCandidateIsMaterializable } from "../../plans/runner-funding-candidates";
 import { runnerEffectsProvideDamagePrevention } from "../../runner-canonical-hint-semantics";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -19,7 +20,7 @@ import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { RUNNER_TAG_CLEAR_FUNDING_VALUE } from "./tag-clear-bank-funding";
 export function createRunnerDefenseModule(): PlanModule {
   return {
-    moduleId: "runner.defense_and_recovery",
+    moduleId: RUNNER_DEFENSE_IDENTITY.moduleId,
     side: "runner",
     discover: (context) => {
       const signals = runnerPlanDomain<{ defense: RunnerDefenseSignals }>(
@@ -34,8 +35,7 @@ export function createRunnerDefenseModule(): PlanModule {
       if (!phase) return [];
       return [
         proposal({
-          moduleId: "runner.defense_and_recovery",
-          dedupeKey: "runner",
+          ...RUNNER_DEFENSE_IDENTITY,
           moduleState: {
             kind: "defense",
             phase,
@@ -957,7 +957,7 @@ function validRunnerDefenseCreditNeed(
 ): boolean {
   return (
     need.needId === needId &&
-    need.parentPlanInstanceId === "p1gzjb6yfcv4zbzow512kexs33" &&
+    need.parentPlanInstanceId === RUNNER_DEFENSE_PLAN_ID &&
     Number.isSafeInteger(need.targetCredits) &&
     Number.isSafeInteger(need.currentCreditsAtRevalidation) &&
     Number.isSafeInteger(need.gap) &&
@@ -983,7 +983,7 @@ function validPersistentHazardCounterFundingNeed(
   );
   return (
     need.needId === "runner-defense-persistent-hazard-counter-funding" &&
-    need.parentPlanInstanceId === "p1gzjb6yfcv4zbzow512kexs33" &&
+    need.parentPlanInstanceId === RUNNER_DEFENSE_PLAN_ID &&
     quote !== undefined &&
     quote.observedAmount === need.observedAmount &&
     quote.credits === need.targetCredits &&

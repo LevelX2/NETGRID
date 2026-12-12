@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
@@ -99,7 +100,7 @@ describe("Defense hand-buffer phase ownership", () => {
     );
     f.defense.reactionReserveNeed = {
       needId: "runner-defense-reaction-reserve",
-      parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+      parentPlanInstanceId: expectedRunnerDefenseId,
       targetCredits: 8,
       currentCreditsAtRevalidation: 6,
       gap: 2,

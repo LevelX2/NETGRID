@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { applyDeterministicEngineStep } from "../current-engine-step.test-support";
 import {
@@ -255,7 +256,7 @@ describe("native pre-rez approach information", () => {
           moduleId: "runner.defense_and_recovery",
           phase: "build_hand_buffer",
         });
-        expect(plan.rootPlanInstanceId).toBe("p1gzjb6yfcv4zbzow512kexs33");
+        expect(plan.rootPlanInstanceId).toBe(expectedRunnerDefenseId);
         expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
         const deckCapabilities = input.ownDeckCapabilities;
         if (!deckCapabilities)

@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../test-fixtures/current-plan-binding.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -60,7 +61,7 @@ it("materializes the original defense step rather than failing current route adm
   });
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(plan.rootPlanInstanceId).toBe(
-    "p1gzjb6yfcv4zbzow512kexs33",
+    expectedRunnerDefenseId,
   );
   expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
   expect(plan.route).toMatchObject({

@@ -62,7 +62,7 @@ export type RunnerDefenseSignals = {
   persistentHazardCounterRemovalAvailable: boolean;
   persistentHazardCounterFundingNeed?: {
     needId: "runner-defense-persistent-hazard-counter-funding";
-    parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33";
+    parentPlanInstanceId: string;
     counterType: string;
     observedAmount: number;
     targetCredits: number;
@@ -104,7 +104,7 @@ export type RunnerDefenseSignals = {
   };
   tagClearFundingNeed?: {
     needId: "runner-defense-tag-clear-funding";
-    parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33";
+    parentPlanInstanceId: string;
     targetCredits: number;
     currentCreditsAtRevalidation: number;
     gap: number;
@@ -121,7 +121,7 @@ export type RunnerDefenseSignals = {
   };
   reactionReserveNeed?: {
     needId: "runner-defense-reaction-reserve";
-    parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33";
+    parentPlanInstanceId: string;
     targetCredits: number;
     currentCreditsAtRevalidation: number;
     gap: number;

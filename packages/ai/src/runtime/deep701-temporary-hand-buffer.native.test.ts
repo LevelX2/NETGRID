@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -88,7 +89,7 @@ it("replans the native input through Defense instead of another credit", () => {
     timeoutUsed: false,
   });
   expect(result.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p1gzjb6yfcv4zbzow512kexs33",
+    expectedRunnerDefenseId,
   );
   expect(result.decisionDebug?.planFirstDecision?.route).toMatchObject({
     actionId: result.actionId,

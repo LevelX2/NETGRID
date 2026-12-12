@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { applyAction, getLegalActions, hashGameState } from "@netgrid/engine";
@@ -26,7 +27,7 @@ describe("SP-335 native counter funding", () => {
     const chosen = chooseAiAction(input);
     expect(chosen.actionId).toBe("rb");
     expect(chosen.fallbackUsed).toBe(false);
-    expect(chosen.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe("p1gzjb6yfcv4zbzow512kexs33");
+    expect(chosen.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(expectedRunnerDefenseId);
     expect(chosen.decisionDebug?.planFirstDecision?.selectedPlan?.phase).toBe("fund_persistent_hazard_counter");
     const result = applyAction(state, { matchId: state.matchId, side: "runner", actionId: chosen.actionId!, clientKnownStateVersion: state.stateVersion });
     expect(result.ok).toBe(true);
@@ -53,7 +54,7 @@ describe("SP-335 native counter funding", () => {
       const input = buildAiDecisionInput(state, "runner", { difficulty: "hard", ownDeckSnapshot: cp.input.ownDeckSnapshot });
       const result = chooseAiAction(input);
       expect(result.fallbackUsed).toBe(false);
-      expect(result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe("p1gzjb6yfcv4zbzow512kexs33");
+      expect(result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(expectedRunnerDefenseId);
       const action = input.legalActions.find(a => a.actionId === result.actionId)!;
       if (expected === "counter") expect(action.payload?.runnerAbility).toBe("remove_runner_trace_counter");
       else expect(result.actionId).toBe(expected);
