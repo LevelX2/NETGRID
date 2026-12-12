@@ -1,3 +1,4 @@
+import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
 import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -23,8 +24,6 @@ import {
 } from "./card-image-manifest";
 import { localCardImageUrl } from "../features/cards/card-image-service";
 import { CardView } from "../features/cards/CardView";
-import { DeckCardThumb } from "../features/decks/DeckCardThumb";
-import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
 import { lookupCardImage } from "./api/card-images/card-image-lookup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
@@ -157,45 +156,7 @@ describe("English old-set Operations reuse existing artwork and frames", () => {
   it("renders deck and game faces in both languages without duplicate printed overlays, while unknown Operations stays hidden", () => {
     for (const entry of entries)
       for (const cardLanguage of ["de", "en"] as const) {
-        const html = renderToStaticMarkup(
-          <IntlProvider locale="en" messages={en} timeZone="UTC">
-            <CardImagePreferenceContext.Provider
-              value={{
-                cardLanguage,
-                cardImageSourcePreference: "netgrid",
-                showSetBadges: true,
-              }}
-            >
-              <DeckCardThumb
-                cardId={entry.cardId}
-                title={entry.title.en}
-                cardType="operation"
-                rulesText="Already printed"
-              />
-              <CardView
-                card={{
-                  instanceId: "visible",
-                  definitionId: entry.cardId,
-                  title: entry.title.en,
-                  type: "operation",
-                  known: true,
-                  setShortLabel: entry.sourceSetId,
-                  rulesText: "Already printed",
-                }}
-                displayMode="placeholder"
-              />
-            </CardImagePreferenceContext.Provider>
-          </IntlProvider>,
-        );
-        expect(
-          html.match(new RegExp(`/api/card-images/${entry.cardId}\\?`, "g")),
-        ).toHaveLength(2);
-        expect(html).toContain(
-          cardLanguage === "en" ? `v=${entry.en.sha256}` : "skin=de",
-        );
-        expect(html).not.toContain('class="cardImageSetBadge"');
-        expect(html).not.toContain('class="cardTitle"');
-        expect(html).not.toContain('class="cardRulesPreview"');
+        expectPrintedCardFaces(entry, cardLanguage, "operation");
       }
     const hidden = renderToStaticMarkup(
       <IntlProvider locale="en" messages={en} timeZone="UTC">
