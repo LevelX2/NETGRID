@@ -6593,13 +6593,15 @@
   },
   "expectation": {
     "choice": {
-      "mustSelectOptionIds": [
-        "card_implementation_damage_prevent_c1hd_0_2"
-      ],
       "mustNotSelectOptionIds": [
         "pass"
       ]
-    }
+    },
+    "acceptableActions": [
+      {
+        "type": "resolve_choice"
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

@@ -121,39 +121,81 @@ describe("match 424A runner endgame decision checkpoints", () => {
     expectCheckpointToPass(fixture(mramJson));
   });
 
-  it("trashes Fall Guy to avoid the historical Hunter tag", () => {
-    const checkpoint = currentDamagePreventionFixture(fallGuyTagAvoidanceJson);
-    const result = runAiDecisionCheckpoint(checkpoint);
-    expect(result.ok, result.message).toBe(true);
-    const state = checkpoint.engine.testOnlyGameState;
-    const applied = applyAction(state, {
-      matchId: state.matchId,
-      side: "runner",
-      actionId: result.selectedAction!.actionId,
-      clientKnownStateVersion: state.stateVersion,
-      selectedChoices: result.decision!.selectedChoices!,
-    });
-    if (!applied.ok) throw new Error(applied.error.message);
-    expect(applied.state.runner.tags).toBe(state.runner.tags);
-    expect(
-      applied.state.runner.heap.some(
-        (id) => applied.state.cardInstances[id]!.definitionId === 373,
-      ),
-    ).toBe(true);
-  });
-
   it.each([
+    ["Fall Guy against Hunter", fallGuyTagAvoidanceJson, "prevent_tag", 373, 1],
     [
-      "D51 prevents the visible Vacant Soulkiller damage",
+      "Force Shield against Vacant Soulkiller",
       firstDamagePreventionJson,
+      "prevent_damage",
+      240,
+      2,
     ],
     [
-      "D118 prevents the visible Neural Blade damage",
+      "Force Shield against Neural Blade",
       secondDamagePreventionJson,
+      "prevent_damage",
+      240,
+      1,
     ],
-  ])("uses Force Shield at %s", (_label, json) => {
-    expectCheckpointToPass(currentDamagePreventionFixture(json));
-  });
+  ] as const)(
+    "applies the actual prevention and compares passing: %s",
+    (_label, json, kind, definitionId, amount) => {
+      const checkpoint = currentDamagePreventionFixture(json);
+      const result = runAiDecisionCheckpoint(checkpoint);
+      expect(result.ok, result.message).toBe(true);
+      const state = checkpoint.engine.testOnlyGameState,
+        choice = state.pendingChoice!;
+      const selected = result.decision!.selectedChoices!;
+      const ids = selected.selectedOptionIds;
+      if (!Array.isArray(ids) || ids.length !== 1)
+        throw Error("Expected one prevention option");
+      const option = choice.options.find((o) => o.id === ids[0]);
+      expect(option?.metadata).toMatchObject({ optionKind: kind, amount });
+      const cardId = option?.metadata?.sourceCardInstanceId;
+      if (!cardId) throw Error("Missing prevention source");
+      expect(state.cardInstances[cardId]!.definitionId).toBe(definitionId);
+      const pass = choice.options.find(
+        (o) =>
+          o.metadata?.optionKind ===
+          (kind === "prevent_tag" ? "receive_tag" : "do_not_prevent"),
+      );
+      if (!pass) throw Error("No unprevented control");
+      function resolve(selectedChoices: Record<string, unknown>) {
+        const applied = applyAction(state, {
+          matchId: state.matchId,
+          side: "runner",
+          actionId: result.selectedAction!.actionId,
+          clientKnownStateVersion: state.stateVersion,
+          selectedChoices,
+        });
+        if (!applied.ok) throw Error(applied.error.message);
+        return applied.state.runner;
+      }
+      const protectedRunner = resolve(selected),
+        unprotectedRunner = resolve({
+          choiceId: choice.choiceId,
+          selectedOptionIds: [pass.id],
+        });
+      expect(protectedRunner.credits).toBe(state.runner.credits);
+      if (kind === "prevent_tag") {
+        expect(protectedRunner.tags).toBe(state.runner.tags);
+        expect(unprotectedRunner.tags).toBe(state.runner.tags + amount);
+        expect(state.runner.heap).not.toContain(cardId);
+        expect(protectedRunner.heap).toContain(cardId);
+        expect(unprotectedRunner.heap).not.toContain(cardId);
+      } else {
+        expect(protectedRunner.grip).toEqual(state.runner.grip);
+        expect(unprotectedRunner.grip).toHaveLength(
+          state.runner.grip.length - amount,
+        );
+        expect(protectedRunner.coreDamage).toBe(state.runner.coreDamage);
+        expect(unprotectedRunner.coreDamage).toBe(
+          state.runner.coreDamage +
+            (json === firstDamagePreventionJson ? amount : 0),
+        );
+      }
+    },
+  );
 
   it("retains the unique path tools at the historical D93 discard", () => {
     expectCheckpointToPass(fixture(discardPathToolsJson));
