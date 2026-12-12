@@ -7261,6 +7261,24 @@ Geld-/Klickmangel, MU-Grenze, bereits gehaltenes Ziel, volle/übervolle Grip,
 DTO-Drift, Versions-/Quellen-/Capability-Bindung und private Angebotsgrenzen.
 Dies ist eine native Stellungsregression und keine neue vollständige Partie.
 
+## Öffentliche Ersatzteilentnahme im Run
+
+Die optionale Entnahme einer inaktiven Korp-Reserve vor dem Zugriff bleibt
+beim ursprünglichen Runplan. Central-/Remote-Bewertung berücksichtigt die
+unabhängige Vorzugriffsprämie nur als erfolgsabhängigen Ertrag; sie bezahlt
+keine vorherigen Runstart- oder ICE-Kosten. Die spätere Choice übernimmt
+Run-ID, Quelle, aktuelle Optionsmenge und StateVersion über den positiven DTO.
+Der bestehende Run-Owner bewertet das Entfernen einer öffentlich angebotenen
+Reserve als Entzug einer künftigen Materialoption. Bei mehreren Teilen
+unterscheidet er deren begrenzte gedruckte Rezinvestition; er behauptet
+keine Änderung aktuell installierter ICE oder eines künftigen Runpfads.
+Der Ausführungsbinder reicht ausschließlich die so gebundene Auswahl weiter.
+
+`runtime/spare-part-return.native.test.ts` beginnt vor dem frei gewählten
+Eventkopf und erreicht die echte Engine-Choice über denselben Root/Executor.
+Vertauschte Ziel-IDs prüfen die fachliche Auswahl unabhängig von Optionsreihenfolge,
+anschließend tatsächliche offene Ablage, erhaltenen Host und Replay.
+
 ## ICE-Information und optionale Run-Choices
 
 Reine ICE-Aufklärung wird als `expose_info` mit Bereich `ice` projiziert und

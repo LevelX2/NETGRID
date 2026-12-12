@@ -3829,6 +3829,28 @@ function sanitizeVisibleChoiceRequest(
         servers,
       );
       if (
+        choice.source === "successful_run.return_spare_part" &&
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        option.id !== "decline"
+      ) {
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          value !== option.id ||
+          option.id !== option.metadata?.targetCardInstanceId ||
+          !isCardDefinitionId(option.metadata?.targetDefinitionId) ||
+          !option.metadata.targetServerId ||
+          !servers.some((s) => s.id === option.metadata?.targetServerId)
+        )
+          throw Error("invalid_spare_part_return_option");
+        metadata = {
+          ...metadata,
+          targetCardInstanceId: option.metadata.targetCardInstanceId,
+          targetDefinitionId: option.metadata.targetDefinitionId,
+          targetServerId: option.metadata.targetServerId,
+        };
+      }
+      if (
         playerViewSide === "runner" &&
         choice.side === "runner" &&
         choice.source === "successful_run.program_reserve" &&

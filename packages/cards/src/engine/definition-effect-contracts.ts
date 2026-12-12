@@ -781,6 +781,10 @@ export type MakeRunEffectImplementation = {
   successfulRunCreditLoss?: number;
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
+  /** Independent, once-only reward before constructing the breach. */
+  successfulRunBeforeAccessCreditGain?: number;
+  /** Optionally return one public spare part from an installed Corp host at this fort. */
+  successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
   successfulRunRdTopReorderCount?: number;

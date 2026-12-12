@@ -5957,6 +5957,13 @@ export function choiceOptionPresentationLabel(
         credits,
       });
     }
+    case "spare_part_return":
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choicePass");
+      if (!cardTitle) throw Error("spare_part_return_title_missing");
+      return actionPresentationText(locale, "choiceReturnSparePart", {
+        card: cardTitle,
+      });
     case "program_reserve":
       if (option.value === "decline")
         return actionPresentationText(locale, "choicePass");
@@ -7108,6 +7115,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptIceReserveTurn");
     case "ice_reserve":
       return actionPresentationText(locale, "choicePromptIceReserve");
+    case "spare_part_return":
+      return actionPresentationText(locale, "choicePromptSparePartReturn");
     case "program_reserve":
       return actionPresentationText(locale, "choicePromptProgramReserve");
     case "reserve_trade":

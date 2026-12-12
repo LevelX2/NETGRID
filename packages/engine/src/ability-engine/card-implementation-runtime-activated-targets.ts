@@ -506,6 +506,15 @@ function makeRunLegalActionProjectionPayload(
           successfulRunAccessReplacement: effect.successfulRunAccessReplacement,
         }
       : {}),
+    ...(effect.successfulRunBeforeAccessCreditGain !== undefined
+      ? {
+          successfulRunBeforeAccessCreditGain:
+            effect.successfulRunBeforeAccessCreditGain,
+        }
+      : {}),
+    ...(effect.successfulRunReturnSparePart !== undefined
+      ? { successfulRunReturnSparePart: effect.successfulRunReturnSparePart }
+      : {}),
     ...(effect.successfulRunPrivateLookCount !== undefined
       ? { successfulRunPrivateLookCount: effect.successfulRunPrivateLookCount }
       : {}),
