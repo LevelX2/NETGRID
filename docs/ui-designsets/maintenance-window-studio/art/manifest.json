@@ -2129,6 +2129,20 @@
       "sha256": "f2cff1a9ba560eadd2842b41935a11e729493cf3ebadc32f9baa122acc13bc31",
       "promptFile": "werkstatt-unter-gleis-vier-b7bebc924e48.prompt.txt",
       "brief": "Personenlose Elektronikwerkstatt in einer Betonbucht unter einer Hochbahn. Genau ein geöffnetes, stromloses Hardwaregerät wartet in einer Reparaturmulde; getrennt daneben Chipmaterial in einer Schale und ein abgezogener Versorgungsstecker. Eigenständige gemalte Cyberpunkillustration mit prägnanten Silhouetten, Schieferblau und Graphit, bernsteinfarbenem Werklicht und kleinem Magentaakzent. Die zentrale Motivgruppe berücksichtigt den späteren seitlichen Beschnitt des Ressourcenfensters; die Architektur setzt sich natürlich bis in die Bildecken fort. Rohillustration ohne Schrift, Personen, Logos oder Kartenrahmen; gebunden an die aktuelle freigegebene Kartenrevision."
+    },
+    {
+      "id": "nuri-fenn-parts-inspector-2d4261886fc9",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-ae4531cc-4bc8-4c4c-b305-7f308c2822f3",
+      "title": {
+        "de": "Nuri Fenn, Teileprüfer",
+        "en": "Nuri Fenn, Parts Inspector"
+      },
+      "artifactHash": "2d4261886fc9f3fd3dc325c450445ec008aec8a435212c86457ce903e296df7f",
+      "status": "draft",
+      "file": "nuri-fenn-parts-inspector-2d4261886fc9.png",
+      "sha256": "d0f0ba235fe8a1b6a1318efacd615774a6502777110c77f0bc08318bf6eb8b0c",
+      "promptFile": "nuri-fenn-parts-inspector-2d4261886fc9.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Rohillustration im annähernden 16:9-Format: älterer männlicher Teileprüfer mit breitem kantigem Gesicht, kahler Stirn, grauem Seitenhaar und dichtem Schnurrbart, Ockerschürze und petrolfarbenem Hemd. Nuri prüft ein brauchbares Modul auf einer Matte und legt mit der anderen Hand ein ausgesondertes Modul in eine offene Wiederverwendungsschale; daneben liegt ein einzelner unbeschrifteter Creditwafer. Kräftige vereinfachte Formen und warme bernsteinfarbene Beleuchtung gegen kühles Petrol, sparsame industrielle Umgebung bis in alle Ecken. Auswahl und Vergütung sind eine Bildmetapher; keine Hardwarebeschränkung oder Reparaturregel. Gesicht und Handlung liegen zentral unter der fortgesetzten Werkstattumgebung; seitliche Umgebung ist als Beschnittreserve angelegt. Rohbild visuell betrachtet, PNG-Signatur, Abmessungen und SHA-256 geprüft. Das Ressourcenfenster 676 × 528 erfordert später seitlichen Beschnitt; die tatsächliche Titelüberdeckung und der endgültige DE-/EN-Zuschnitt sind erst in der Layoutstufe zu prüfen. Keine vollständigen Kartenbilder erzeugt."
     }
   ]
 }
