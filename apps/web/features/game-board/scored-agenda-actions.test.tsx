@@ -44,7 +44,7 @@ vi.mock("../actions/ActionControls", async (importOriginal) => {
 
 const messages = { de, en, fr };
 const labels = {
-  de: "Aus Archives installieren",
+  de: "Aus dem Archiv installieren",
   en: "Install from Archives",
   fr: "Installer depuis les Archives",
 };

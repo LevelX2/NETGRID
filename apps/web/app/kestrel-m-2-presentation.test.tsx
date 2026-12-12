@@ -14,7 +14,10 @@ import {
 } from "../../../tests/maintenance-window/kestrel-m-2/fixture";
 import { CardActionsPopover } from "../features/cards/CardActionsPopover";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { boardCardActionLabel } from "./action-board-ui";
+import {
+  runAwareActionButtonLabel,
+  boardCardActionLabel,
+} from "./action-board-ui";
 import {
   formatChronicleEvent,
   shouldSuppressChronicleEventItem,
@@ -57,6 +60,12 @@ it.each(["de", "en", "fr"] as const)(
         boardCardActionLabel(view, a, presentations, locale),
       );
       expect(labels.length).toBeGreaterThan(0);
+      expect(new Set(labels).size).toBe(actions.length);
+      expect(
+        actions.map((a) =>
+          runAwareActionButtonLabel(view, a, presentations, locale),
+        ),
+      ).toEqual(labels);
       expect(labels.every((label) => !label.includes("Kestrel M-2"))).toBe(
         true,
       );

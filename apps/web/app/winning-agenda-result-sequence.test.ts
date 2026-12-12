@@ -172,7 +172,7 @@ describe("winning agenda access result sequence", () => {
     expect(reveal).toMatchObject({
       eventId: 104,
       kind: "access",
-      serverLabel: "R&D",
+      serverLabel: "F&E",
       outcome: { kind: "stolen" },
       card: {
         definitionId: 11035,

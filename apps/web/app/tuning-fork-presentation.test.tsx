@@ -115,7 +115,12 @@ it.each(["de", "en", "fr"] as const)(
       for (const item of items) expect(item.title).toContain(source);
       expect(items[0]!.title).toMatch(/\b1\b/);
       expect(items[0]!.description).toContain(
-        translate("details.pumpDetails", { strength: 1, after: 4, cost: 2 }),
+        translate("details.pumpDetails", {
+          strength: "+1",
+          duration: "current_encounter",
+          after: 4,
+          cost: 2,
+        }),
       );
       for (const item of items.slice(1)) {
         expect(item.title).toContain(target);
@@ -144,6 +149,10 @@ it.each(["de", "en", "fr"] as const)(
         </IntlProvider>,
       );
       const rendered = html
+        .replace(
+          /<span\b(?=[^>]*\brole="img")(?=[^>]*\bdata-credit-amount=)[^>]*\baria-label="([^"]*)"[^>]*>[\s\S]*?<\/span>/g,
+          "$1",
+        )
         .replace(/<[^>]*>/g, "")
         .replace(/&#x27;/g, "\'")
         .replace(/&amp;/g, "&");

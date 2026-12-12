@@ -1,0 +1,234 @@
+import type { LegalAction } from "../../lib/presented-player-view";
+import {
+  type PublicCardPresentationsById,
+  publicCardTitle,
+} from "../public-card-presentation";
+import type { AppLocale } from "../../i18n/locale";
+import { upgradeExchangeActionPresentation } from "../../i18n/upgrade-exchange-action-presentation";
+import {
+  localizedServerDisplayLabel,
+  serverTargetIdForAction,
+} from "./servers";
+import { normalAdvanceActionPresentation } from "../normal-advance-actions";
+import { virusHandActionPresentation } from "../../i18n/virus-hand-action-presentation";
+import { actionPresentationText } from "../../i18n/action-presentation";
+import type { VisibleCard } from "@netgrid/shared";
+import { localizedActionButtonLabel } from "./localized-label";
+import { isCorpEncounterPassAction } from "./automatic-actions";
+import { serverInstallActionLabel } from "./install";
+import { postPassActionButtonLabel } from "./post-pass";
+import { localizedCardCapabilityActionLabel } from "../../i18n/card-capability-action-translations";
+import { normalizeVisibleTerms, stripActionSourcePrefix } from "./terminology";
+import { stealAgendaActionButtonLabel } from "./access";
+import {
+  pumpBreakerActionLabel,
+  breakSubroutineActionLabel,
+} from "./subroutines";
+import { actionHasAbility } from "../action-payload";
+import { isApproachIceExposeAction } from "./action-context";
+import {
+  approachIceExposeActionLabel,
+  resourceAbilityContextLabel,
+} from "./abilities";
+
+export function cardActionModePresentation(
+  action: LegalAction,
+  cardPresentationsById?: PublicCardPresentationsById,
+  locale: AppLocale = "de",
+) {
+  return (
+    upgradeExchangeActionPresentation(
+      action,
+      cardPresentationsById,
+      locale,
+      (server) => localizedServerDisplayLabel(server, locale),
+    ) ??
+    normalAdvanceActionPresentation(action, cardPresentationsById, locale) ??
+    virusHandActionPresentation(
+      action,
+      cardPresentationsById,
+      locale,
+      (server) => localizedServerDisplayLabel(server, locale),
+    )
+  );
+}
+
+export function iceReservePreparationActionLabel(
+  action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | undefined {
+  if (action.payload?.corpIceReserveAction !== "prepare") return;
+  const id = action.payload.targetDefinitionId;
+  const title = publicCardTitle(
+    typeof id === "number" ? id : undefined,
+    cardPresentationsById,
+    locale,
+  );
+  if (!title) throw Error("ice_reserve_prepare_target_missing");
+  return actionPresentationText(locale, "actionPrepareIceReserve", {
+    card: title,
+  });
+}
+
+export function actionButtonLabel(
+  action: LegalAction,
+  cardPresentationsById?: PublicCardPresentationsById,
+  locale: AppLocale = "de",
+  actionCard?: VisibleCard,
+): string {
+  if (action.payload?.runnerAbility === "boost_icebreaker_for_run")
+    return localizedActionButtonLabel(
+      action,
+      locale,
+      cardPresentationsById,
+      actionCard,
+    );
+  const reserve = iceReservePreparationActionLabel(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (reserve) return reserve;
+  if (isCorpEncounterPassAction(action))
+    return actionPresentationText(locale, "actionCorpEncounterPass");
+  if (
+    action.type === "install_card" &&
+    action.payload?.placement === "ice" &&
+    typeof action.payload.iceInstallIndex === "number"
+  ) {
+    const label = serverInstallActionLabel(action, locale);
+    if (!label) throw Error("ice_install_position_target_missing");
+    return label;
+  }
+  const mode = cardActionModePresentation(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (mode) return mode.label;
+  const postPassLabel = postPassActionButtonLabel(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (postPassLabel) return postPassLabel;
+  if (
+    action.type === "enter_maintenance" ||
+    action.type === "decline_maintenance" ||
+    action.type === "repair_card" ||
+    action.type === "set_hosted_credit_reservation"
+  )
+    return localizedActionButtonLabel(
+      action,
+      locale,
+      cardPresentationsById,
+      actionCard,
+    );
+  const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
+  if (capabilityLabel)
+    return capabilityActionRunTargetLabel(action, capabilityLabel, locale);
+  if (action.type === "play_event" && action.payload?.runnerEventRun === true)
+    return capabilityActionRunTargetLabel(
+      action,
+      localizedActionButtonLabel(
+        action,
+        locale,
+        cardPresentationsById,
+        actionCard,
+      ),
+      locale,
+    );
+  if (locale !== "de")
+    return localizedActionButtonLabel(
+      action,
+      locale,
+      cardPresentationsById,
+      actionCard,
+    );
+  switch (action.type) {
+    case "mandatory_draw":
+      return "Pflichtkarte ziehen";
+    case "gain_credit":
+      return action.source === "basic_action"
+        ? "Credit nehmen"
+        : normalizeVisibleTerms(action.label);
+    case "draw_card":
+      return "Karte ziehen";
+    case "install_card":
+      return (
+        (action.payload?.rootReplacement
+          ? serverInstallActionLabel(action, locale)
+          : null) ?? normalizeVisibleTerms(action.label)
+      );
+    case "activated_card_ability":
+      return normalizeVisibleTerms(action.label || "Kartenfähigkeit nutzen");
+    case "jack_out":
+      return "Run abbrechen (Jack-out)";
+    case "decline_rez":
+      return normalizeVisibleTerms(action.label || "Nicht rezzen");
+    case "continue_run":
+      return normalizeVisibleTerms(action.label || "Run fortsetzen");
+    case "access_card":
+      return "Zugriff auf Karte";
+    case "decline_trash":
+      return "Zugriff abschließen";
+    case "steal_agenda":
+      return stealAgendaActionButtonLabel(action);
+    case "advance_card":
+      return "Installation ausbauen";
+    case "end_turn":
+      return "Zug beenden";
+    case "stop_restricted_action_sequence":
+      return normalizeVisibleTerms(
+        action.label || "Installationssequenz beenden",
+      );
+    case "resolve_choice":
+      return normalizeVisibleTerms(action.label || "Entscheidung bestätigen");
+    case "pump_breaker":
+      return pumpBreakerActionLabel(action);
+    case "break_subroutine":
+      return breakSubroutineActionLabel(action);
+    case "trigger_ability":
+      return triggerAbilityActionLabel(action, false, cardPresentationsById);
+    default:
+      return normalizeVisibleTerms(action.label);
+  }
+}
+
+export function capabilityActionRunTargetLabel(
+  action: LegalAction,
+  label: string,
+  locale: AppLocale,
+): string {
+  if (action.type !== "play_event" || action.payload?.runnerEventRun !== true)
+    return label;
+  const serverId = serverTargetIdForAction(action);
+  if (!serverId) throw new Error("card_action_run_target_missing");
+  return `${label} (${localizedServerDisplayLabel(serverId, locale)})`;
+}
+
+export function triggerAbilityActionLabel(
+  action: LegalAction,
+  compact = false,
+  cardPresentationsById?: PublicCardPresentationsById,
+): string {
+  if (actionHasAbility(action, "self_modifying_code_install_program")) {
+    return compact
+      ? "Programm suchen"
+      : "Trashen: Programm aus Stack installieren";
+  }
+  if (isApproachIceExposeAction(action)) {
+    return approachIceExposeActionLabel(action);
+  }
+  return (
+    resourceAbilityContextLabel(action, cardPresentationsById) ??
+    (compact
+      ? cardContextFallbackLabel(action)
+      : normalizeVisibleTerms(action.label))
+  );
+}
+
+export function cardContextFallbackLabel(action: LegalAction): string {
+  return stripActionSourcePrefix(action.label || actionButtonLabel(action));
+}

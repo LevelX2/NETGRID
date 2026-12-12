@@ -121,7 +121,7 @@ describe("virus/hand operation action presentation", () => {
     expect(names).toEqual(
       expect.arrayContaining([
         expect.stringContaining("Bereinigen: HQ · ICE"),
-        expect.stringContaining("Bereinigen: R&D · ICE"),
+        expect.stringContaining("Bereinigen: F&E · ICE"),
       ]),
     );
     expect(presentations.every((p) => p.tooltip.includes("Drehtor"))).toBe(
