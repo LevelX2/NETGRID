@@ -366,6 +366,15 @@ Platz führt zu einer sichtbaren Layoutdiagnose. Haupttext, Hinweis und
 Zahlenfelder werden zusammen vermessen. Der optionale zusätzliche
 Einzigartigkeitshinweis bleibt davon getrennt.
 
+Bei den klassischen Programmen Virenpipeline und Scaldan gilt die
+[Einzigartigkeit nur in Revised Constructed](../deck-library/format-validation.md#unique-während-des-spiels).
+Der Programmrenderer leitet aus `engine.unique.onlyInFormats` eine eigene
+fettkursive Schlusszeile unter dem Virus-Hinweis ab. Auf Deutsch steht dort
+„(Einzigartig nur in Revised Constructed.)“, auf Englisch „(Unique only in
+Revised Constructed.)“. Diese Zeile ist verpflichtend. Der Renderer prüft,
+dass sie vollständig in eine eigene Zeile passt. Typzeile, kanonischer
+Regeltext und Spielmechanik bleiben unverändert.
+
 Der Sentry-Rahmen beginnt Typ und Regeltext bei 90 statt 82 Pixeln auf der
 756-Pixel-Karte; die rechte Textkante bleibt erhalten.
 

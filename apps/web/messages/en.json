@@ -882,6 +882,7 @@
         "random": "Deterministically random"
       },
       "aiDeckUnavailable": "This AI deck selection is unavailable for the selected card pool.",
+      "aiDeckPairHelp": "Choose both AI decks above, directly below your own decks.",
       "aiBRunnerDeck": "AI B · Runner deck",
       "aiRunnerDeck": "AI · Runner deck",
       "participantBRunnerDeck": "Participant B · Runner deck",
@@ -1394,7 +1395,7 @@
       "chooseActionHint": "Choose an action here, or select one of your cards or another visible game object on the board for more options.",
       "noAction": "No action in this window.",
       "turnActions": "Turn: {turn}  {actor} actions",
-      "barTurn": "Turn {turn} · Actions",
+      "barActions": "{count, plural, one {# action left} other {# actions left}}",
       "remainingActions": "{count} remaining"
     },
     "iceRezPayment": {
@@ -1809,6 +1810,7 @@
       "deciding": "Deciding",
       "waiting": "Waiting",
       "turn": "Taking turn",
+      "barTurn": "Turn {turn}",
       "turnOtherDecides": "Taking turn · {side} is deciding"
     },
     "zone": {

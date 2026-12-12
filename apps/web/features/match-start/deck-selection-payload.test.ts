@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  aiDeckSlot,
+  matchAiDeckPolicy,
+  primaryDeckNeedsAi,
+} from "./ai-deck-selection";
+import {
   buildMatchStartDeckPayload,
   usesSecondaryDeckSelection,
 } from "./deck-selection-payload";
@@ -20,6 +25,75 @@ const context = {
 } as const;
 
 describe("visible match-start deck selection", () => {
+  it("binds a separate AI pair only to its own saved references", () => {
+    const aiDecks = {
+      runner: { kind: "account", cloudDeckId: "own-ai" },
+      corp: { kind: "standard", standardDeckId: "corp-ai" },
+    } as const;
+    expect(matchAiDeckPolicy("human_vs_ai", "selected", aiDecks)).toBe(
+      "selected",
+    );
+    expect(
+      matchAiDeckPolicy("human_vs_ai", "same_as_participant_a", aiDecks),
+    ).toBe("same_as_participant_a");
+    expect(matchAiDeckPolicy("ai_vs_ai", "selected", undefined)).toBe(
+      "selected",
+    );
+    expect(aiDeckSlot(aiDecks.runner, [])).toMatchObject({
+      source: "local",
+      selectedLocalDeckId: "own-ai",
+    });
+    expect(aiDeckSlot(aiDecks.corp, [])).toMatchObject({
+      source: "snapshot",
+      selectedSnapshotId: "",
+    });
+    expect(
+      aiDeckSlot(aiDecks.corp, [
+        {
+          sourceDeckId: "corp-ai",
+          deckSnapshotId: "current-version",
+          name: "AI",
+        },
+      ]).selectedSnapshotId,
+    ).toBe("current-version");
+    expect(aiDeckSlot({ kind: "random_standard" }, []).source).toBe(
+      "random_standard",
+    );
+  });
+
+  it.each(["runner", "corp"] as const)(
+    "checks AI support on both shared sides including the human's initial %s deck",
+    (side) => {
+      expect(
+        primaryDeckNeedsAi(
+          "human_vs_ai",
+          "two_game_side_swap",
+          "same_as_participant_a",
+          side,
+          side,
+        ),
+      ).toBe(true);
+      expect(
+        primaryDeckNeedsAi(
+          "human_vs_ai",
+          "two_game_side_swap",
+          "selected",
+          side,
+          side,
+        ),
+      ).toBe(false);
+      expect(
+        primaryDeckNeedsAi(
+          "human_vs_ai",
+          "rules_match",
+          "same_as_participant_a",
+          side,
+          side,
+        ),
+      ).toBe(false);
+    },
+  );
+
   it.each(["human_vs_ai", "ai_vs_ai"] as const)(
     "binds both sides of a single %s game to the visible primary selection",
     (playMode) => {

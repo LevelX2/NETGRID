@@ -1,6 +1,6 @@
 # Lokale Datei-Deckbibliothek
 
-Stand: 2026-12-01
+Stand: 2026-12-12
 
 ## Entscheidung
 
@@ -32,11 +32,18 @@ Jedes Deck wird als eigene JSON-Datei gespeichert. Der Dateiname basiert auf der
   menschlichen Seite. `features/match-start/deck-selection-payload.ts` bindet
   dieselben validierten Snapshots an beide Teilnehmer. Eine zusätzliche,
   eingeklappte KI-Deckwahl beeinflusst diesen Einzelspielstart nicht.
-- Separate Teilnehmerdeckpaare bleiben für Serien gegen die KI,
-  KI-Seitenwechselserien und die ausdrücklich aktivierte menschliche
-  Testkonstellation erhalten. Anzeige, Katalogfreigabe und Request verwenden
-  dafür denselben Selektor. Feste und zufällige KI-Deckrichtlinien bleiben
-  ausdrückliche eigene Auswahlen.
+- Bei Mensch gegen KI gilt standardmäßig „Gleiche Decks wie du“. Ein bisheriges
+  `selected` ohne eigenes `aiDecks`-Paar gilt ebenfalls als gemeinsame Auswahl.
+  Beide Seiten verwenden beim Seitenwechsel dieselben gebundenen Snapshots.
+  Die Deckfelder und die Startprüfung verlangen dafür KI-Spielbarkeit auf
+  beiden Seiten.
+- „Explizit gewählte KI-Decks“ legt beim ersten Auswählen eine getrennte
+  Kopie der beiden Deckreferenzen an. Gastprofil und Konto speichern das
+  KI-Paar unabhängig von den Beitrittsfeldern. Bei Serien stehen seine
+  Felder direkt unter den eigenen Decks. Eine fehlende oder ungültige Seite
+  eines angelegten Paars blockiert den Start mit diesem Paar.
+  Feste und zufällige KI-Richtlinien, KI-Simulationen und menschliche
+  Testkonstellationen bleiben eigene Auswahlen.
 - Eine konkrete Deckwahl wird nach einem Lade-, Kartenpool- oder
   Verfügbarkeitsproblem nicht durch ein anderes persönliches oder ein
   Standarddeck ersetzt. Das Feld bleibt unaufgelöst und der Start bricht mit
