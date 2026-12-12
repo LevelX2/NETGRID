@@ -276,36 +276,24 @@ describe("R&D Express selfplay runtime regressions", () => {
     },
   ])(
     "$label",
-    ({ label, runnerDeckId, corpDeckId, seed, maxActions }) => {
-      const captures: AiSimulationDecisionCheckpointCapture[] = [];
+    ({ runnerDeckId, corpDeckId, seed, maxActions }) => {
+      const diagnostics: ReturnType<typeof captureDiagnostic>[] = [];
       const summary = simulateStandardGame({
         ...(runnerDeckId ? { runnerDeckId } : {}),
         corpDeckId,
         seed,
         maxActions,
-        captures,
+        diagnostics,
       });
 
-      expect(
-        summary.errors,
-        JSON.stringify(
-          captures
-            .filter((capture) => {
-              const failureVersions = new Set(
-                (summary.runtimeFailures ?? []).map(
-                  (failure) => failure.stateVersion,
-                ),
-              );
-              return (
-                capture.state.stateVersion >= maxActions - 2 ||
-                failureVersions.has(capture.state.stateVersion)
-              );
-            })
-            .map(captureDiagnostic),
-          undefined,
-          2,
-        ),
-      ).toEqual([]);
+      const failureVersions = new Set(
+        (summary.runtimeFailures ?? []).map((failure) => failure.stateVersion),
+      );
+      const relevant = diagnostics.filter(
+        ({ stateVersion }) =>
+          stateVersion >= maxActions - 2 || failureVersions.has(stateVersion),
+      );
+      expect(summary.errors, JSON.stringify(relevant, undefined, 2)).toEqual([]);
       expect(summary.runtimeFailures).toEqual([]);
       expect(summary.metrics.illegalActions).toBe(0);
       expect(summary.replayOk).toBe(true);
@@ -497,7 +485,7 @@ function simulateStandardGame(params: {
   corpDeckId: string;
   seed: string;
   maxActions: number;
-  captures?: AiSimulationDecisionCheckpointCapture[];
+  diagnostics?: ReturnType<typeof captureDiagnostic>[];
 }) {
   const runner = standardSnapshot(params.runnerDeckId ?? RUNNER_DECK_ID);
   const corp = standardSnapshot(params.corpDeckId);
@@ -516,7 +504,7 @@ function simulateStandardGame(params: {
     corpDeckMetadata: corp.publicMetadata,
     runnerControllerMode: "current_candidate",
     corpControllerMode: "current_candidate",
-    ...(params.captures
+    ...(params.diagnostics
       ? {
           testOnlyDecisionCheckpointCapture: {
             actionIndices: Array.from(
@@ -524,7 +512,8 @@ function simulateStandardGame(params: {
               (_, index) => index,
             ),
             capture: (snapshot: AiSimulationDecisionCheckpointCapture) => {
-              params.captures!.push(snapshot);
+              // Avoid retaining every full game state and its growing event log.
+              params.diagnostics!.push(captureDiagnostic(snapshot));
             },
           },
         }
