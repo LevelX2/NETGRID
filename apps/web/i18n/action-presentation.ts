@@ -523,10 +523,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Add neither a subroutine nor wear counters. Keep the existing subroutines.",
   choicePromptEncounterAugmentation:
     "For this encounter, add a subroutine before the others that trashes a Runner program?",
-  runBreakerActionsHint: "Icebreakers: {actions}",
   runMatchingBreakerHint: "Matching icebreaker: {cards}",
   runMatchingBreakersHint: "Matching icebreakers: {cards}",
-  runNoMatchingBreakerHint: "No matching icebreaker available for this ice.",
+  runNoBreakerActionHint: "No icebreaker action is currently available.",
   choiceEncounterStrengthAdd:
     "Gain +{strength} strength for this encounter; add {amount} wear counter at its end",
   choiceEncounterStrengthDecline: "Decline the strength bonus and wear",
@@ -1200,11 +1199,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Füge weder eine Subroutine noch Verschleißmarker hinzu. Die vorhandenen Subroutinen bleiben erhalten.",
   choicePromptEncounterAugmentation:
     "Für diese Begegnung eine Subroutine voranstellen, die ein Runnerprogramm trasht?",
-  runBreakerActionsHint: "Eisbrecher: {actions}",
   runMatchingBreakerHint: "Passender Eisbrecher: {cards}",
   runMatchingBreakersHint: "Passende Eisbrecher: {cards}",
-  runNoMatchingBreakerHint:
-    "Kein passender Eisbrecher für dieses ICE verfügbar.",
+  runNoBreakerActionHint: "Derzeit keine Eisbrecheraktion möglich.",
   choiceEncounterStrengthAdd:
     "Für diese Begegnung +{strength} Stärke erhalten; an ihrem Ende {amount} Verschleißmarker erhalten",
   choiceEncounterStrengthDecline: "Auf Stärkeschub und Verschleiß verzichten",
@@ -1886,11 +1883,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "N’ajoutez ni routine ni marqueur de tension. Conservez les routines existantes.",
   choicePromptEncounterAugmentation:
     "Pour cette rencontre, ajouter avant les autres une routine qui efface un programme du Runner ?",
-  runBreakerActionsHint: "Brise-glace : {actions}",
   runMatchingBreakerHint: "Brise-glace adapté : {cards}",
   runMatchingBreakersHint: "Brise-glace adaptés : {cards}",
-  runNoMatchingBreakerHint:
-    "Aucun brise-glace adapté à cette glace n’est disponible.",
+  runNoBreakerActionHint: "Aucune action de brise-glace possible pour le moment.",
   choiceEncounterStrengthAdd:
     "Gagner +{strength} en force pour cette rencontre ; recevoir {amount} marqueur de tension à sa fin",
   choiceEncounterStrengthDecline: "Renoncer au bonus de force et à la tension",
