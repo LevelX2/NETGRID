@@ -10740,7 +10740,7 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rb"
+        "type": "gain_credit"
       }
     ],
     "forbiddenActions": [

@@ -1,4 +1,10 @@
-import { applyAction, getLegalActions, getPlayerView, hashGameState } from "@netgrid/engine";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import {
+  applyAction,
+  getLegalActions,
+  getPlayerView,
+  hashGameState,
+} from "@netgrid/engine";
 import { eventModificationChoice } from "../../../../engine/src/game/damage/prevention-window";
 import { describe, expect, it } from "vitest";
 
@@ -32,17 +38,55 @@ describe("match 424A runner endgame decision checkpoints", () => {
       blockedMatchpointJson,
     ],
   ])("satisfies %s", (_label, json) => {
-    expectCheckpointToPass(fixture(json));
+    const cp = fixture(json),
+      result = runAiDecisionCheckpoint(cp);
+    expect(result.ok, result.message).toBe(true);
+    const state = cp.engine.testOnlyGameState;
+    state.eventLog = structuredClone(cp.engine.eventPrefix);
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: result.selectedAction!.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!applied.ok) throw Error(applied.error.message);
+    expect(applied.state.runner.clicks).toBe(state.runner.clicks - 1);
+    if (json === insideJobArchivesJson) {
+      expect(
+        result.input.legalActions.some(
+          (a) =>
+            a.type === "play_event" &&
+            state.cardInstances[a.source]?.definitionId === 306 &&
+            a.payload?.serverId === "archives",
+        ),
+      ).toBe(true);
+      expect(applied.state.runner.credits).toBe(state.runner.credits + 1);
+    } else {
+      expectRemotePreparation(result);
+      expect(applied.state.runner.credits).toBe(state.runner.credits - 1);
+      expect(applied.state.pendingChoice?.side).toBe("runner");
+      expect(applied.state.pendingChoice?.options).toContainEqual(
+        expect.objectContaining({
+          metadata: expect.objectContaining({
+            targetServerId: "r1",
+            targetIcePosition: 2,
+          }),
+        }),
+      );
+    }
   });
 
   it("builds breaker coverage without treating discarded damage as acute shield demand", () => {
     const checkpoint = fixture(forceShieldJson);
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-    const executor = result.decision!.decisionDebug!.planFirstDecision!.selectedPlan!;
-    expect(residentPlanPortfolioSnapshot(result.input)!.instances.find(
-      (instance) => instance.instanceId === executor.instanceId,
-    )!.moduleState).toMatchObject({
+    const executor =
+      result.decision!.decisionDebug!.planFirstDecision!.selectedPlan!;
+    expect(
+      residentPlanPortfolioSnapshot(result.input)!.instances.find(
+        (instance) => instance.instanceId === executor.instanceId,
+      )!.moduleState,
+    ).toMatchObject({
       gap: { targetServerId: "rd", requiredRole: "breaker_wall" },
     });
   });
@@ -51,9 +95,10 @@ describe("match 424A runner endgame decision checkpoints", () => {
     const checkpoint = fixture(forceShieldJson);
     const state = checkpoint.engine.testOnlyGameState;
     const secondShield = getLegalActions(state, "runner").find(
-      (action) => action.type === "install_card" &&
+      (action) =>
+        action.type === "install_card" &&
         state.cardInstances[action.source!]?.definitionId === 240 &&
-        !action.actionId.includes("runner_program_trash_before_install"),
+        action.payload?.runnerProgramTrashBeforeInstall !== true,
     );
     expect(secondShield).toBeDefined();
     expect(
@@ -82,16 +127,19 @@ describe("match 424A runner endgame decision checkpoints", () => {
     expect(result.ok, result.message).toBe(true);
     const state = checkpoint.engine.testOnlyGameState;
     const applied = applyAction(state, {
-      matchId: state.matchId, side: "runner",
+      matchId: state.matchId,
+      side: "runner",
       actionId: result.selectedAction!.actionId,
       clientKnownStateVersion: state.stateVersion,
       selectedChoices: result.decision!.selectedChoices!,
     });
     if (!applied.ok) throw new Error(applied.error.message);
     expect(applied.state.runner.tags).toBe(state.runner.tags);
-    expect(applied.state.runner.heap.some(
-      (id) => applied.state.cardInstances[id]!.definitionId === 373,
-    )).toBe(true);
+    expect(
+      applied.state.runner.heap.some(
+        (id) => applied.state.cardInstances[id]!.definitionId === 373,
+      ),
+    ).toBe(true);
   });
 
   it.each([
@@ -115,9 +163,8 @@ describe("match 424A runner endgame decision checkpoints", () => {
     const result = runAiDecisionCheckpoint(fixture(krashPathJson));
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
 
-    const hq = evaluateRunnerRunTargets({ input: result.input }).find(
-      (target) => target.actionId === "rs.hq",
-    );
+    expectRemotePreparation(result);
+    const hq = directHq(result);
     expect(hq).toMatchObject({
       pathPassability: "blocked_unpayable",
       pathCost: 14,
@@ -136,13 +183,11 @@ describe("match 424A runner endgame decision checkpoints", () => {
     const missingCoverage = mutateFixture(krashPathJson, (checkpoint) => {
       const state = checkpoint.engine.testOnlyGameState;
       const krash = state.runner.rig.programs.find(
-        (instanceId) =>
-          state.cardInstances[instanceId]?.definitionId === 251,
+        (instanceId) => state.cardInstances[instanceId]?.definitionId === 251,
       );
       if (!krash) throw new Error("Expected installed Krash control card");
       const wallBreakers = state.runner.rig.programs.filter(
-        (instanceId) =>
-          state.cardInstances[instanceId]?.definitionId === 251,
+        (instanceId) => state.cardInstances[instanceId]?.definitionId === 251,
       );
       state.runner.rig.programs = state.runner.rig.programs.filter(
         (instanceId) => !wallBreakers.includes(instanceId),
@@ -156,9 +201,7 @@ describe("match 424A runner endgame decision checkpoints", () => {
       }
       const hq = state.corp.servers.find((server) => server.id === "hq");
       const neuralBlade = hq?.ice.find(
-        (instanceId) =>
-          state.cardInstances[instanceId]?.definitionId ===
-          470,
+        (instanceId) => state.cardInstances[instanceId]?.definitionId === 470,
       );
       if (!neuralBlade)
         throw new Error("Expected rezzed Neural Blade control ICE");
@@ -169,25 +212,12 @@ describe("match 424A runner endgame decision checkpoints", () => {
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "424A-F06-MISSING-COVERAGE-CONTROL";
       delete checkpoint.expectation.runTargets;
-      checkpoint.expectation = {
-        acceptableActions: [
-          { sourceDefinitionId: 298 },
-        ],
-        planExecution: {
-          acceptablePlanKinds: ["runner.contest_remote"],
-          acceptableCapabilities: ["contest_remote"],
-          requiredAssessmentEvidence: [
-            "runner_targeted_ice_trash_preflight:r1:hr1.i2",
-          ],
-        },
-      };
     });
     const result = runAiDecisionCheckpoint(missingCoverage);
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
 
-    const hq = evaluateRunnerRunTargets({ input: result.input }).find(
-      (target) => target.actionId === "rs.hq",
-    );
+    expectRemotePreparation(result);
+    const hq = directHq(result);
     expect(hq).toMatchObject({
       pathPassability: "blocked_missing_coverage",
       recommendation: "find_breaker_first",
@@ -199,11 +229,20 @@ describe("match 424A runner endgame decision checkpoints", () => {
       checkpoint.engine.testOnlyGameState.runner.credits = 14;
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "424A-F06-FUNDED-KRASH-CONTROL";
+      checkpoint.expectation.runTargets = [
+        {
+          action: { type: "start_run" },
+          targetServerId: "hq",
+          pathPassability: "reachable",
+          pathCost: 14,
+          creditsAfterRun: 0,
+        },
+      ];
     });
     const result = runAiDecisionCheckpoint(funded);
-    const hq = evaluateRunnerRunTargets({ input: result.input }).find(
-      (target) => target.actionId === "rs.hq",
-    );
+    expect(result.ok, result.message).toBe(true);
+    expectRemotePreparation(result);
+    const hq = directHq(result);
     expect(hq).toMatchObject({
       pathPassability: "reachable",
       pathCost: 14,
@@ -212,6 +251,36 @@ describe("match 424A runner endgame decision checkpoints", () => {
   });
 });
 
+type Result = ReturnType<typeof runAiDecisionCheckpoint>;
+function directHq({ input }: Result) {
+  const actions = input.legalActions.filter(
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  expect(actions).toHaveLength(1);
+  return evaluateRunnerRunTargets({ input }).find(
+    (t) => t.actionId === actions[0]!.actionId,
+  );
+}
+function expectRemotePreparation(result: Result) {
+  const { root, action } = expectCurrentPlanBinding(
+    result.input,
+    result.decision!,
+    { root: "runner.contest_remote", target: { kind: "server", id: "r1" } },
+  );
+  const ice = result.input.playerView.servers.find((s) => s.id === "r1")!
+    .ice[2]!;
+  expect(ice.instanceId).toBeDefined();
+  expect(root.moduleState).toMatchObject({
+    signal: {
+      routePreparation: "targeted_ice_trash",
+      targetedIceTrashCommitment: {
+        serverId: "r1",
+        targetIceInstanceId: ice.instanceId,
+        sourceActionId: action.actionId,
+      },
+    },
+  });
+}
 function fixture(value: unknown): AiDecisionCheckpointV1 {
   return structuredClone(value) as AiDecisionCheckpointV1;
 }
@@ -226,7 +295,9 @@ function mutateFixture(
   return result;
 }
 
-function currentDamagePreventionFixture(value: unknown): AiDecisionCheckpointV1 {
+function currentDamagePreventionFixture(
+  value: unknown,
+): AiDecisionCheckpointV1 {
   return mutateFixture(value, (checkpoint) => {
     const { imminentEvent, eventModificationWindow, pendingChoice } =
       checkpoint.engine.testOnlyGameState;
@@ -236,15 +307,19 @@ function currentDamagePreventionFixture(value: unknown): AiDecisionCheckpointV1 
       !eventModificationWindow ||
       eventModificationWindow.side !== "runner" ||
       !pendingChoice ||
-      !["v120.event_modification.prevent", "v120.event_modification.avoid"]
-        .includes(pendingChoice.source) ||
+      ![
+        "v120.event_modification.prevent",
+        "v120.event_modification.avoid",
+      ].includes(pendingChoice.source) ||
       pendingChoice.side !== "runner"
     ) {
       throw new Error("Missing captured Runner damage prevention window");
     }
     checkpoint.engine.testOnlyGameState.pendingChoice = eventModificationChoice(
-      checkpoint.engine.testOnlyGameState, eventModificationWindow,
-      imminentEvent, checkpoint.engine.testOnlyGameState.stateVersion,
+      checkpoint.engine.testOnlyGameState,
+      eventModificationWindow,
+      imminentEvent,
+      checkpoint.engine.testOnlyGameState.stateVersion,
     );
     checkpoint.source.kind = "synthetic_companion";
     checkpoint.source.findingId += "-CURRENT-CHOICE-METADATA";

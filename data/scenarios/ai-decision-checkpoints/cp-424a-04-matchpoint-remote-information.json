@@ -11378,7 +11378,8 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rh.c1u9.c1u9.382"
+        "type": "play_event",
+        "sourceDefinitionId": 298
       }
     ],
     "planExecution": {
@@ -11387,9 +11388,6 @@
       ],
       "acceptableCapabilities": [
         "contest_remote"
-      ],
-      "requiredAssessmentEvidence": [
-        "runner_targeted_ice_trash_preflight:r1:hr1.i2"
       ]
     }
   },
