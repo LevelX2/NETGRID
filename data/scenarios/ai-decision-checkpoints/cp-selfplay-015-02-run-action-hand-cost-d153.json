@@ -20579,13 +20579,16 @@
     ],
     "runTargets": [
       {
-        "actionId": "rh.c1w3.r1.c1w3.390",
         "recommendation": "draw_for_damage_buffer",
         "requiredEvidence": [
           "known_remote_access_damage_amount:2",
           "known_remote_access_damage_survivable_after_action:false"
         ],
-        "targetServerId": "r1"
+        "targetServerId": "r1",
+        "action": {
+          "type": "play_event",
+          "sourceDefinitionId": 306
+        }
       }
     ],
     "planExecution": {

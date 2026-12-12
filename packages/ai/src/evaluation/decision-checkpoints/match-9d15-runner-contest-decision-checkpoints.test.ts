@@ -24,9 +24,7 @@ describe("match 9D15 runner contest decision checkpoints", () => {
     const secondIce = mutateFixture(urgentRemoteInsideJobJson, (checkpoint) => {
       const state = checkpoint.engine.testOnlyGameState;
       const rd = state.corp.servers.find((server) => server.id === "rd");
-      const remote = state.corp.servers.find(
-        (server) => server.id === "r1",
-      );
+      const remote = state.corp.servers.find((server) => server.id === "r1");
       const outerIceId = rd?.ice[0];
       if (!rd || !remote || !outerIceId) {
         throw new Error("Expected R&D ICE and Remote 1");
@@ -42,14 +40,14 @@ describe("match 9D15 runner contest decision checkpoints", () => {
       checkpoint.expectation = {
         forbiddenActions: [
           {
-            actionId:
-              "rh.c1w2.r1.c1w2.390",
+            type: "play_event",
+            sourceDefinitionId: 306,
+            targetServerId: "r1",
           },
         ],
         runTargets: [
           {
-            actionId:
-              "rh.c1w2.r1.c1w2.390",
+            action: { type: "play_event", sourceDefinitionId: 306 },
             targetServerId: "r1",
             pathPassability: "blocked_missing_coverage",
             recommendation: "find_breaker_first",
@@ -70,7 +68,9 @@ describe("match 9D15 runner contest decision checkpoints", () => {
         checkpoint.source.kind = "synthetic_companion";
         checkpoint.source.findingId = "9D15-C02-NO-FOLLOW-UP-CLICK";
         checkpoint.expectation = {
-          forbiddenActions: [{ actionId: "rx" }],
+          forbiddenActions: [
+            { type: "trigger_ability", abilityId: "pay_to_remove_run_lock" },
+          ],
         };
       },
     );
@@ -83,9 +83,7 @@ describe("match 9D15 runner contest decision checkpoints", () => {
       multiPointRunLockJson,
       (checkpoint) => {
         const state = checkpoint.engine.testOnlyGameState;
-        const remote = state.corp.servers.find(
-          (server) => server.id === "r1",
-        );
+        const remote = state.corp.servers.find((server) => server.id === "r1");
         const rootId = remote?.root[0];
         if (!rootId) throw new Error("Expected Remote 1 root card");
         state.cardInstances[rootId] = {
@@ -93,9 +91,7 @@ describe("match 9D15 runner contest decision checkpoints", () => {
           advancementCounters: 0,
         };
         const matchpointAgendaId = state.corp.scoreArea.find(
-          (cardId) =>
-            state.cardInstances[cardId]?.definitionId ===
-            417,
+          (cardId) => state.cardInstances[cardId]?.definitionId === 417,
         );
         if (!matchpointAgendaId) throw new Error("Expected matchpoint agenda");
         state.corp.scoreArea = state.corp.scoreArea.filter(
@@ -111,7 +107,9 @@ describe("match 9D15 runner contest decision checkpoints", () => {
         checkpoint.source.kind = "synthetic_companion";
         checkpoint.source.findingId = "9D15-C03-NO-REMOTE-THREAT";
         checkpoint.expectation = {
-          forbiddenActions: [{ actionId: "rx" }],
+          forbiddenActions: [
+            { type: "trigger_ability", abilityId: "pay_to_remove_run_lock" },
+          ],
           selectedScoreBreakdown: {
             forbiddenComponentKeys: ["runner_matchpoint_run_lock_release"],
           },
@@ -128,7 +126,9 @@ describe("match 9D15 runner contest decision checkpoints", () => {
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "9D15-C04-RUN-LOCK-UNAFFORDABLE";
       checkpoint.expectation = {
-        forbiddenActions: [{ actionId: "rx" }],
+        forbiddenActions: [
+          { type: "trigger_ability", abilityId: "pay_to_remove_run_lock" },
+        ],
       };
     });
 

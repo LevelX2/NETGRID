@@ -4858,7 +4858,8 @@
         "targetServerId": "rd"
       },
       {
-        "actionId": "rs.rd"
+        "targetServerId": "rd",
+        "type": "start_run"
       }
     ],
     "planExecution": {

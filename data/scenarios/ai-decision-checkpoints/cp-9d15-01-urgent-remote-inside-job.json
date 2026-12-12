@@ -5416,7 +5416,9 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rh.c1w2.r1.c1w2.390"
+        "targetServerId": "r1",
+        "type": "play_event",
+        "sourceDefinitionId": 306
       }
     ],
     "runTargets": [
@@ -5425,9 +5427,12 @@
           "run_action_projection_bypass_first_ice:true"
         ],
         "targetServerId": "r1",
-        "actionId": "rh.c1w2.r1.c1w2.390",
         "recommendation": "run_now",
-        "pathPassability": "reachable"
+        "pathPassability": "reachable",
+        "action": {
+          "type": "play_event",
+          "sourceDefinitionId": 306
+        }
       }
     ]
   },

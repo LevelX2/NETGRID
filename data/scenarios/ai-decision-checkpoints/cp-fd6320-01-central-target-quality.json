@@ -4886,14 +4886,20 @@
     ],
     "runTargets": [
       {
-        "actionId": "rs.hq",
         "pathPassability": "reachable",
-        "recommendation": "run_now"
+        "recommendation": "run_now",
+        "targetServerId": "hq",
+        "action": {
+          "type": "start_run"
+        }
       },
       {
-        "actionId": "rs.rd",
         "pathPassability": "reachable",
-        "recommendation": "run_now"
+        "recommendation": "run_now",
+        "targetServerId": "rd",
+        "action": {
+          "type": "start_run"
+        }
       }
     ],
     "planExecution": {

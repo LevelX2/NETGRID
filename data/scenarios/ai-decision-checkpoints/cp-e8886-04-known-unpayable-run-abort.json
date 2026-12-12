@@ -5175,12 +5175,12 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rd"
+        "type": "jack_out"
       }
     ],
     "forbiddenActions": [
       {
-        "actionId": "r5"
+        "type": "continue_run"
       }
     ]
   },

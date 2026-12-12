@@ -7413,14 +7413,21 @@
     ],
     "runTargets": [
       {
-        "actionId": "rh.c1w3.rd.c1w3.390",
         "pathPassability": "reachable",
-        "creditsAfterRun": 4
+        "creditsAfterRun": 4,
+        "targetServerId": "rd",
+        "action": {
+          "type": "play_event",
+          "sourceDefinitionId": 306
+        }
       },
       {
-        "actionId": "rs.rd",
         "pathPassability": "reachable",
-        "creditsAfterRun": 0
+        "creditsAfterRun": 0,
+        "targetServerId": "rd",
+        "action": {
+          "type": "start_run"
+        }
       }
     ]
   },

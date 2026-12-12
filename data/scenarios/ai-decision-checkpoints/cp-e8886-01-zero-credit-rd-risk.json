@@ -4425,9 +4425,12 @@
     },
     "runTargets": [
       {
-        "actionId": "rs.rd",
         "recommendation": "gain_credits_first",
-        "creditsAfterRun": 0
+        "creditsAfterRun": 0,
+        "targetServerId": "rd",
+        "action": {
+          "type": "start_run"
+        }
       }
     ]
   },
