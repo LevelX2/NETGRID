@@ -1,3 +1,6 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import type { ScoreState } from "../../plans/corp-core-plan-contracts";
+import { isRemoteServerId } from "@netgrid/shared";
 import { applyAction, hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
@@ -36,9 +39,39 @@ describe("match 7BFE exact decision checkpoints", () => {
       cp05Json,
     ],
   ])("satisfies %s", (_label, json) => {
-    const result = runAiDecisionCheckpoint(fixture(json));
-
-    expect(result.ok, result.message).toBe(true);
+    const checkpoint = fixture(json);
+    const result = expectCheckpointToPass(checkpoint);
+    if (json === cp05Json) expectFifthRdLayer(checkpoint, result);
+    if (json === cp02aJson || json === cp02bJson) {
+      const { root, executor, action, plan } = expectCurrentPlanBinding(
+        result.input,
+        result.decision!,
+        { root: "corp.score_agenda", executor: "corp.defend_servers" },
+      );
+      const { remote, agenda } = scorePosition(checkpoint);
+      const project = (root.moduleState as ScoreState).signal;
+      expect(project).toMatchObject({
+        agendaDefinitionId: 408,
+        agendaInstanceId: agenda,
+        serverId: remote.id,
+        phase: json === cp02aJson ? "install_agenda" : "advance_agenda",
+        protectionNeed: {
+          targetServerId: remote.id,
+          observedAtStateVersion: result.input.playerView.stateVersion,
+        },
+      });
+      expect(root.openNeedIds).toContain(project.protectionNeed!.needId);
+      expect(executor.parentNeedId).toBe(project.protectionNeed!.needId);
+      expect(plan.selectedStep?.needId).toBe(project.protectionNeed!.needId);
+      expect(plan.assessmentEvidenceCodes).toContain(
+        `score_plan_requires_effective_ice_draw:${project.projectId}:${remote.id}`,
+      );
+      expect(action).toMatchObject({
+        type: "draw_card",
+        source: "basic_action",
+        costs: [{ clicks: 1 }],
+      });
+    }
   });
 
   it("retains the six-credit conversion while preserving the funded defense reserve", () => {
@@ -47,33 +80,47 @@ describe("match 7BFE exact decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId: "cc.c37y.new_remote.c37y",
+            type: "install_card",
+            sourceDefinitionId: 521,
+            targetServerId: "new_remote",
           },
         ],
       };
     });
 
     const result = expectCheckpointToPass(fixtureAtSix);
+    const { remote, agenda } = scorePosition(fixtureAtSix);
+    const { action } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      {
+        root: "corp.economy",
+        target: { kind: "card", id: result.selectedAction!.source },
+      },
+    );
+    expect(action).toMatchObject({
+      costs: [{ clicks: 1 }],
+      payload: { placement: "root" },
+    });
     expect(corpSameTurnScoreConversionPaths(result.input)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          agendaCardId: "c2iv",
+          agendaCardId: agenda,
           sameTurnGuaranteed: true,
           creditsRequired: 6,
           clicksRequired: 3,
         }),
       ]),
     );
-    expect(
-      residentPlanPortfolioSnapshot(result.input)!.instances.find(
-        (plan) => plan.instanceId === "pxhwbcrlnqy0l5pghzb2u8n91",
-      )?.moduleState,
-    ).toMatchObject({
-      signal: {
-        sameTurnCloseout: true,
-        feasible: false,
-        routeAssessment: "corp_same_turn_score_consumes_funded_defense_reserve",
-      },
+    const projects = residentPlanPortfolioSnapshot(result.input)!
+      .instances.filter((p) => p.moduleId === "corp.score_agenda")
+      .map((p) => (p.moduleState as ScoreState).signal)
+      .filter((p) => p.agendaInstanceId === agenda && p.serverId === remote.id);
+    expect(projects).toHaveLength(1);
+    expect(projects[0]).toMatchObject({
+      sameTurnCloseout: true,
+      feasible: false,
+      routeAssessment: "corp_same_turn_score_consumes_funded_defense_reserve",
     });
   });
 
@@ -157,7 +204,9 @@ describe("match 7BFE exact decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId: "cc.c2th.rd.c2th.4",
+            type: "install_card",
+            sourceDefinitionId: 456,
+            targetServerId: "rd",
           },
         ],
         planExecution: {
@@ -170,7 +219,7 @@ describe("match 7BFE exact decision checkpoints", () => {
       };
     });
 
-    expectCheckpointToPass(earlierWindow);
+    expectFifthRdLayer(earlierWindow, expectCheckpointToPass(earlierWindow));
   });
 
   it("keeps I Got a Rock when its agenda-point prerequisite is live", () => {
@@ -198,6 +247,67 @@ describe("match 7BFE exact decision checkpoints", () => {
     expectCheckpointToPass(enabledPayoff);
   });
 });
+
+function scorePosition(checkpoint: AiDecisionCheckpointV1) {
+  const state = checkpoint.engine.testOnlyGameState;
+  const remotes = state.corp.servers.filter(
+    (s) => isRemoteServerId(s.id) && s.ice.length === 2,
+  );
+  expect(remotes).toHaveLength(1);
+  const remote = remotes[0]!;
+  const agendas = [...state.corp.hq, ...remote.root].filter(
+    (id) => state.cardInstances[id]?.definitionId === 408,
+  );
+  expect(agendas).toHaveLength(1);
+  return { remote, agenda: agendas[0]! };
+}
+
+function expectFifthRdLayer(
+  checkpoint: AiDecisionCheckpointV1,
+  result: ReturnType<typeof runAiDecisionCheckpoint>,
+) {
+  const before = structuredClone(checkpoint.engine.testOnlyGameState);
+  before.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+  const rd = before.corp.servers.find((s) => s.id === "rd")!;
+  expect(rd.ice).toHaveLength(4);
+  const { action } = expectCurrentPlanBinding(result.input, result.decision!, {
+    root: "corp.defend_servers",
+    executor: "corp.defend_servers",
+  });
+  // Both copies in HQ are equivalent. The transition must install the chosen one.
+  const copies = before.corp.hq.filter(
+    (id) => before.cardInstances[id]?.definitionId === 456,
+  );
+  expect(copies).toHaveLength(2);
+  expect(copies).toContain(action.source);
+  expect(action).toMatchObject({
+    type: "install_card",
+    costs: [{ clicks: 1, credits: 4 }],
+    payload: {
+      serverId: "rd",
+      placement: "ice",
+      cardId: action.source,
+      postInstallRezQuoteCardId: action.source,
+      postInstallRezQuoteFinalCredits: 0,
+    },
+  });
+  const applied = applyAction(before, {
+    matchId: before.matchId,
+    side: "corp",
+    actionId: action.actionId,
+    clientKnownStateVersion: before.stateVersion,
+  });
+  if (!applied.ok) throw Error(applied.error.message);
+  expect(applied.state.corp.servers.find((s) => s.id === "rd")!.ice).toEqual([
+    ...rd.ice,
+    action.source,
+  ]);
+  expect(applied.state.corp.hq).toEqual(
+    before.corp.hq.filter((id) => id !== action.source),
+  );
+  expect(applied.state.corp.credits).toBe(before.corp.credits - 4);
+  expect(applied.state.corp.clicks).toBe(before.corp.clicks - 1);
+}
 
 function fixture(value: unknown): AiDecisionCheckpointV1 {
   const checkpoint = bindHistoricalRunEventCadence(

@@ -12103,7 +12103,9 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "cc.c2th.rd.c2th.4"
+        "type": "install_card",
+        "sourceDefinitionId": 456,
+        "targetServerId": "rd"
       }
     ],
     "forbiddenActions": [

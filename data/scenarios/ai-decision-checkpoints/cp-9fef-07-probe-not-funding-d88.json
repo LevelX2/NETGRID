@@ -8040,18 +8040,18 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "r1.c29e.c29e.activated.440"
+        "type": "gain_credit"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "runner.credit_bank"
+        "runner.economy"
       ],
       "acceptableCapabilities": [
-        "credit_bank_build"
+        "gain_general_liquid_credits"
       ],
       "requiredAssessmentEvidence": [
-        "runner_credit_bank_first_load"
+        "runner_run_support_fund_concrete_gap:r1:concrete_funding_gap_admitted"
       ]
     }
   },

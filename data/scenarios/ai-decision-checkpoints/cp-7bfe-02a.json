@@ -6788,7 +6788,7 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "c8"
+        "type": "draw_card"
       }
     ],
     "planExecution": {
@@ -6797,9 +6797,6 @@
       ],
       "acceptableCapabilities": [
         "develop_score_protection"
-      ],
-      "requiredAssessmentEvidence": [
-        "score_plan_requires_effective_ice_draw:agenda:c2iv:r1:r1"
       ]
     }
   },

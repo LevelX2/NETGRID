@@ -11318,7 +11318,8 @@
   "expectation": {
     "forbiddenActions": [
       {
-        "actionId": "rc.c162.c162"
+        "type": "install_card",
+        "sourceDefinitionId": 189
       }
     ]
   },

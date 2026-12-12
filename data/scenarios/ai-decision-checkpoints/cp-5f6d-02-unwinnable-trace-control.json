@@ -9052,8 +9052,8 @@
   },
   "expectation": {
     "choice": {
-      "mustSelectOptionIds": [
-        "bid_1"
+      "mustSelectValues": [
+        1
       ]
     }
   },

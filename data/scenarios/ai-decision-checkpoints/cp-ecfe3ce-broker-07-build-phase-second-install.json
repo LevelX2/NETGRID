@@ -13317,13 +13317,17 @@
     "contractKind": "correctness",
     "acceptableActions": [
       {
-        "actionId": "rc.c29e.c29e"
+        "type": "install_card",
+        "sourceDefinitionId": 366
       },
       {
-        "actionId": "r1.c29d.c29d.activated.440"
+        "type": "activated_card_ability",
+        "sourceDefinitionId": 366,
+        "hostedCreditAddAmount": 3
       },
       {
-        "actionId": "rx"
+        "type": "trigger_ability",
+        "abilityId": "pay_to_remove_run_lock"
       }
     ]
   },

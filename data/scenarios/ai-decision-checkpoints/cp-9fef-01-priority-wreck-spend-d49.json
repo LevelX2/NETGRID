@@ -6519,8 +6519,8 @@
   },
   "expectation": {
     "choice": {
-      "mustNotSelectOptionIds": [
-        "pay_0"
+      "mustNotSelectValues": [
+        0
       ]
     }
   },

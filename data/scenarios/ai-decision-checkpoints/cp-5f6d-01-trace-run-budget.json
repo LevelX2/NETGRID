@@ -7658,8 +7658,8 @@
   },
   "expectation": {
     "choice": {
-      "mustSelectOptionIds": [
-        "bid_0"
+      "mustSelectValues": [
+        0
       ]
     }
   },

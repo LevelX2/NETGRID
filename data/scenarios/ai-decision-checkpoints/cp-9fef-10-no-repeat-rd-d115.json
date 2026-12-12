@@ -9329,21 +9329,24 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "r8"
+        "type": "draw_card"
       },
       {
-        "actionId": "rb"
+        "type": "gain_credit"
       },
       {
-        "actionId": "rs.hq"
+        "type": "start_run",
+        "targetServerId": "hq"
       },
       {
-        "actionId": "rs.archives"
+        "type": "start_run",
+        "targetServerId": "archives"
       }
     ],
     "forbiddenActions": [
       {
-        "actionId": "rs.rd"
+        "type": "start_run",
+        "targetServerId": "rd"
       }
     ],
     "planExecution": {

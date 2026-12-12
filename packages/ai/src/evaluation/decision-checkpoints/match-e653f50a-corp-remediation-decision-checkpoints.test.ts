@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import { applyAction } from "@netgrid/engine";
 
@@ -31,33 +32,57 @@ describe("match e653f50a Corp remediation decision checkpoints", () => {
     ],
   ])("%s", (_label, json) => {
     const checkpoint = fixture(json);
-    if (json === avoidZeroNeedArchivesIceJson) {
-      checkpoint.expectation.acceptableActions = [
-        {
-          actionId:
-            "cp.c3ad.r1.c3ad",
-        },
-      ];
-      checkpoint.expectation.planExecution = {
-        acceptablePlanKinds: ["corp.defend_servers"],
-        acceptableCapabilities: ["allocate_server_defense"],
-      };
-    }
     const result = runAiDecisionCheckpoint(checkpoint);
 
     expect(result.ok, `${result.code ?? "ok"}: ${result.message}`).toBe(true);
     if (
       json === tychoFalseSameTurnJson &&
-      result.decision?.actionId === "c8"
+      result.selectedAction?.type === "draw_card"
     ) {
-      expect(result.decision.reasonCode).toBe("plan_first.corp.defend_servers");
-      expect(result.decision.evidence).toContain(
+      const { action } = expectCurrentPlanBinding(
+        result.input,
+        result.decision!,
+        { root: "corp.defend_servers", executor: "corp.defend_servers" },
+      );
+      expect(action).toMatchObject({
+        source: "basic_action",
+        costs: [{ clicks: 1 }],
+      });
+      expect(result.decision!.reasonCode).toBe(
+        "plan_first.corp.defend_servers",
+      );
+      expect(result.decision!.evidence).toContain(
         "plan_assessment_evidence:corp_missing_concrete_defense_draw:hq",
       );
     }
     if (json === avoidZeroNeedArchivesIceJson) {
       const before = structuredClone(checkpoint.engine.testOnlyGameState);
       before.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+      const { action, plan } = expectCurrentPlanBinding(
+        result.input,
+        result.decision!,
+        { root: "corp.defend_servers", executor: "corp.defend_servers" },
+      );
+      const servers = result.input.playerView.servers;
+      const forts = servers.filter((s) =>
+        s.root.some((c) => c.definitionId === 532),
+      );
+      expect(forts).toHaveLength(1);
+      const fort = forts[0]!;
+      const encoder = fort.root.find((c) => c.definitionId === 532)!;
+      expect(encoder.rezzed).toBe(false);
+      expect(action).toMatchObject({
+        source: encoder.instanceId,
+        costs: [{ credits: 0 }],
+        payload: { serverId: fort.id, rootRez: true },
+      });
+      const gates = servers
+        .find((s) => s.id === "hq")!
+        .ice.filter((c) => c.subtypes?.includes("code_gate"));
+      expect(gates).toHaveLength(2);
+      expect(plan.assessmentEvidenceCodes).toContain(
+        `corp_rez_structured_ice_support_matches:${gates.map((c) => c.instanceId).join(",")}`,
+      );
       const paid = applyAction(before, {
         matchId: before.matchId,
         side: "corp",
@@ -66,9 +91,8 @@ describe("match e653f50a Corp remediation decision checkpoints", () => {
       });
       expect(paid.ok).toBe(true);
       if (!paid.ok) throw Error(JSON.stringify(paid.error));
-      expect(
-        paid.state.cardInstances["c3ad"]!.rezzed,
-      ).toBe(true);
+      expect(paid.state.cardInstances[encoder.instanceId]!.rezzed).toBe(true);
+      expect(paid.state.corp.credits).toBe(before.corp.credits);
       expect(paid.state.corp.clicks).toBe(before.corp.clicks);
       expect(paid.state.corp.servers).toEqual(before.corp.servers);
     }

@@ -13443,7 +13443,8 @@
     "contractKind": "correctness",
     "acceptableActions": [
       {
-        "actionId": "rx"
+        "type": "trigger_ability",
+        "abilityId": "pay_to_remove_run_lock"
       }
     ],
     "planExecution": {

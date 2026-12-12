@@ -4217,9 +4217,17 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "c8"
+        "type": "draw_card"
       }
-    ]
+    ],
+    "planExecution": {
+      "acceptablePlanKinds": [
+        "corp.defend_servers"
+      ],
+      "acceptableCapabilities": [
+        "develop_score_protection"
+      ]
+    }
   },
   "testModel": {
     "kind": "controlled_current_rules_position",
