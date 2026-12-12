@@ -177,6 +177,7 @@ export type Run = {
   reason: string | null;
 };
 export type Task = {
+  productionWorkerSlot?: number;
   capacityFailures?: number;
   retryAt?: number;
   conflictRetry?: true;
@@ -245,6 +246,13 @@ export type Snapshot = {
   basicDesignNeedsReconciliation: boolean;
   sharedProductionOwnerTaskId: string | null;
   productionStall?: string;
+  productionPaused: boolean;
+  productionControlHash: string;
+  productionWorkerModels: {
+    slot: number;
+    observed: ObservedExecution;
+    at: string;
+  }[];
   setProject: SetProjectSnapshot | null;
   usageCoverage: UsageCoverage;
   previousRuns: Run[];
@@ -306,6 +314,8 @@ export type Command = {
     | "start_basic_design"
     | "import_original_cards"
     | "reconcile_basic_design"
+    | "pause_production"
+    | "resume_production"
     | "select_basic_design"
     | "add_basic_design_cards"
     | "iterate_basic_design"

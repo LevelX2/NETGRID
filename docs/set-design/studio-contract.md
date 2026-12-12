@@ -603,6 +603,16 @@ Jede Änderung
 am gemeinsamen Produktionsbranch wird einzeln übernommen. Die Übernahme nach
 `main` erfordert einen ausdrücklichen Nutzerauftrag.
 
+Die zentrale Produktionspause sperrt Vergaben und automatische Wiederholungen
+über alle Kartenaufträge hinweg, auch nach einem Neustart. Bereits laufende
+Schritte dürfen abschließen. `pause_production` und `resume_production`
+binden die sichtbare Auftragsauswahl mit `expectedProductionHash`. Die
+Fortsetzung wartet auf das Ende aktiver Schritte. Sie lässt Fehler zur
+Einzelprüfung stehen. Bei der Einzel- und Sammelfortsetzung übernehmen
+wartende Schritte Modell und Denkintensität der aktuellen Rolle. Ein Wechsel
+dieser Werte erfordert eine neue Modellsitzung. Bereits gespeicherte
+Versuchsnachweise bleiben erhalten.
+
 Explizite Pause und Abbruch werden beachtet. Nach einem Controllerneustart
 setzt der Scheduler zuvor aktive Kartenproduktionen mit unveränderter
 Quell-, Runtime- und Rollenbindung automatisch fort. Ein unterbrochener

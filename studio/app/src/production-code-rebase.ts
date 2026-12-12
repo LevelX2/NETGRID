@@ -135,6 +135,52 @@ export async function withProductionSource<T>(
       pendingIntegrations.delete(key);
   }
 }
+const ruleIndex = "docs/architecture/card-rules/README.md";
+// Only commute two self-contained new list entries at the same boundary.
+// Never rewrite an existing entry, resolve rule prose or choose a side.
+export function mergeRuleIndex(
+  base: string,
+  current: string,
+  authored: string,
+) {
+  const before = base.split("\n");
+  const section = before.indexOf("Aktuelle gemeinsame Mechaniken:");
+  const end = before.indexOf("## Enthaltene Artefakte", section + 1);
+  if (section < 0 || end < 0) return null;
+  const insertion = (text: string) => {
+    const after = text.split("\n");
+    const count = after.length - before.length;
+    const at = before.findIndex((line, i) => line !== after[i]);
+    if (
+      count <= 0 ||
+      at <= section ||
+      at > end ||
+      !/^(?:$|- \[|## )/.test(before[at]!) ||
+      after.slice(at + count).join("\n") !== before.slice(at).join("\n")
+    )
+      return null;
+    const added = after.slice(at, at + count);
+    const match = /^- \[([^\[\]]+)\]\(([a-z0-9-]+\.md)\):(?: .*)?$/.exec(
+      added[0]!,
+    );
+    if (
+      !match ||
+      added.slice(1).some((line) => line !== "" && !/^  \S/.test(line)) ||
+      added.join("\n").includes("<<<<<<<") ||
+      base.includes("](" + match[2] + ")") ||
+      base.includes("[" + match[1] + "]")
+    )
+      return null;
+    return { at, added, title: match[1]!, target: match[2]! };
+  };
+  const a = insertion(current),
+    b = insertion(authored);
+  if (!a || !b || a.at !== b.at || a.title === b.title || a.target === b.target)
+    return null;
+  before.splice(a.at, 0, ...a.added, ...b.added);
+  return { body: before.join("\n"), targets: [a.target, b.target] };
+}
+
 export const generators = [
   {
     outputs: [
@@ -327,7 +373,50 @@ export async function rebaseProductionCode(
           conflictTree,
           files: lines.slice(1),
         };
-        if (saved) {
+        let combined: string | undefined;
+        if (!saved && lines.length === 2 && lines[1] === ruleIndex) {
+          const versions = [job.base, head, canonicalTree];
+          const regular = await Promise.all(
+            versions.map((tree) => git(["ls-tree", tree, "--", ruleIndex])),
+          );
+          if (regular.every((row) => row.startsWith("100644 blob "))) {
+            const [baseText, upstream, local] = await Promise.all(
+              versions.map((tree) => git(["show", tree + ":" + ruleIndex])),
+            );
+            const merged = mergeRuleIndex(baseText!, upstream!, local!);
+            if (merged) {
+              const paths = merged.targets.map((name) =>
+                path.posix.join(path.posix.dirname(ruleIndex), name),
+              );
+              const links = (
+                await git(["ls-tree", conflictTree, "--", ...paths])
+              )
+                .trim()
+                .split("\n");
+              if (
+                links.length === 2 &&
+                links.every((row) => row.startsWith("100644 blob "))
+              ) {
+                const blob = (
+                  await git(
+                    ["hash-object", "-w", "--stdin"],
+                    undefined,
+                    undefined,
+                    merged.body,
+                  )
+                ).trim();
+                await git(["read-tree", conflictTree], index);
+                await git(
+                  ["update-index", "--cacheinfo", "100644", blob, ruleIndex],
+                  index,
+                );
+                combined = await git(["write-tree"], index);
+              }
+            }
+          }
+        }
+        if (combined) sourceMerge = combined;
+        else if (saved) {
           ensure(
             saved.originalTree === originalTree &&
               saved.canonicalTree === canonicalTree &&

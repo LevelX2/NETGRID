@@ -39,6 +39,7 @@ import {
 import {
   basicDesignRoles,
   basicDesignControlHash,
+  isProductionOrder,
   basicCardTypes,
   basicBody,
   basicSketches,
@@ -1608,6 +1609,81 @@ export class StudioStore {
       return titles;
     });
   }
+  private productionControlHash(data: BasicDesignState) {
+    return hash(
+      JSON.stringify([
+        !!data.productionPaused,
+        data.sessions
+          .filter(isProductionOrder)
+          .map((o) => [
+            basicDesignControlHash(o),
+            o.status,
+            !!o.resumeRequested,
+          ]),
+      ]),
+    );
+  }
+  private controlProduction(
+    state: State,
+    data: BasicDesignState,
+    pause: boolean,
+  ) {
+    const orders = data.sessions.filter(isProductionOrder);
+    const runs = new Map(this.executionRuns(state).map((r) => [r.id, r]));
+    const work = (order: BasicDesignSession) =>
+      state.tasks.filter((t) => t.runId === order.runId);
+    if (pause) {
+      this.chargeTime(state);
+      data.productionPaused = true;
+      for (const order of orders) {
+        const run = runs.get(order.runId);
+        delete order.resumeRequested;
+        if (
+          !run ||
+          run.status !== "running" ||
+          !["producing", "elaborating"].includes(order.status)
+        )
+          continue;
+        order.status = run.status = "paused";
+        run.reason = order.reason =
+          "Produktion pausiert. Laufende Schritte dürfen ihre Ergebnisse speichern.";
+        syncDesignCardStatus(data, order);
+      }
+      this.writeMeta("production-stall", null);
+    } else {
+      ensure(
+        !orders.some((o) => work(o).some((t) => t.status === "running")),
+        "PRODUCTION_DRAINING",
+        "Die laufenden Produktionsschritte zuerst abschließen lassen.",
+        409,
+      );
+      delete data.productionPaused;
+      for (const order of orders) {
+        const run = runs.get(order.runId);
+        const tasks = work(order);
+        if (
+          order.status !== "paused" ||
+          run?.status !== "paused" ||
+          order.needsIteration ||
+          order.needsElaboration ||
+          order.returnToBasic ||
+          !tasks.length ||
+          tasks.some((t) => !["queued", "accepted"].includes(t.status))
+        )
+          continue;
+        this.resumeBasicOrder(state, data, order);
+        syncDesignCardStatus(data, order);
+      }
+    }
+    this.writeMeta("basic-design", data);
+    this.event(
+      pause ? "production.paused" : "production.resumed",
+      null,
+      pause
+        ? "Neue Produktionsschritte gesperrt."
+        : "Produktion freigegeben. Fehler bleiben zur Einzelprüfung gesperrt.",
+    );
+  }
   assertBasicResumable(state: State, session: BasicDesignSession): void {
     const tasks = state.tasks.filter((task) => task.runId === session.runId);
     ensure(
@@ -1672,6 +1748,19 @@ export class StudioStore {
         );
       task.sourceRevision = state.sourceRevision;
       task.roleRevision = role.revision;
+      // Bind the new attempt only. Completed attempts retain their execution evidence.
+      if (
+        task.execution?.requested.model !== role.execution?.model ||
+        task.execution?.requested.reasoningEffort !==
+          role.execution?.reasoningEffort
+      )
+        task.sessionId = null;
+      if (role.execution)
+        task.execution = {
+          requested: structuredClone(role.execution),
+          observed: null,
+        };
+      else delete task.execution;
       // Explicit resumption adopts current inputs for the still unclaimed
       // next attempt. Keep the original decision and prior attempt intact.
       if (lead)
@@ -2836,6 +2925,7 @@ export class StudioStore {
     }
     this.reconcileBasicScopes(state, data);
     const queued =
+      !!data.productionPaused ||
       state.run?.status === "running" ||
       state.tasks.some((task) => task.status === "running");
     this.basicRun(state, order, "elaborating", queued);
@@ -3243,6 +3333,7 @@ export class StudioStore {
       const data = this.basicDesignState();
       let changed = false;
       for (const session of [...data.sessions]) {
+        if (data.productionPaused && isProductionOrder(session)) continue;
         if (["designing", "elaborating", "producing"].includes(session.status))
           changed = this.advanceBasicSession(state, data, session) || changed;
       }
@@ -3259,12 +3350,15 @@ export class StudioStore {
             other.set.id === order.set.id &&
             other.status === "elaborating",
         );
+      const pendingOrders = data.productionPaused
+        ? data.sessions.filter((o) => !isProductionOrder(o))
+        : data.sessions;
       const queued =
-        data.sessions.find((order) => order.resumeRequested) ??
-        data.sessions.find(
+        pendingOrders.find((order) => order.resumeRequested) ??
+        pendingOrders.find(
           (order) => order.status === "design_queued" && order.needsIteration,
         ) ??
-        data.sessions.find(
+        pendingOrders.find(
           (order) =>
             order.status === "queued" &&
             order.needsElaboration &&
@@ -7567,6 +7661,24 @@ export class StudioStore {
           (session) => session.id === basicData.currentId,
         ) ?? null,
       basicDesignCards: basicData.cards ?? [],
+      productionPaused: !!basicData.productionPaused,
+      productionControlHash: this.productionControlHash(basicData),
+      productionWorkerModels: [1, 2, 3].flatMap((slot) => {
+        const latest = state.tasks
+          .filter(
+            (t) => t.productionWorkerSlot === slot && t.execution?.observed,
+          )
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+        return latest?.execution?.observed
+          ? [
+              {
+                slot,
+                observed: latest.execution.observed,
+                at: latest.updatedAt,
+              },
+            ]
+          : [];
+      }),
       basicDesignOrders: basicData.sessions.map((session) => ({
         ...session,
         controlHash: basicDesignControlHash(session),
@@ -7766,6 +7878,25 @@ export class StudioStore {
         "INVALID_INPUT",
         "Befehlsdaten fehlen.",
       );
+      if (
+        input.command === "pause_production" ||
+        input.command === "resume_production"
+      ) {
+        const data = this.basicDesignState();
+        ensure(
+          p.expectedProductionHash === this.productionControlHash(data),
+          "PRODUCTION_CONTROL_CHANGED",
+          "Auftragsliste geändert. Produktionsstatus erneut prüfen.",
+          409,
+        );
+        this.controlProduction(
+          state,
+          data,
+          input.command === "pause_production",
+        );
+        recordCommand.run(key, signature, state.revision + 1);
+        return;
+      }
       let boundControl = false;
       if (
         input.command === "start_basic_design" &&
@@ -7873,6 +8004,26 @@ export class StudioStore {
         cardApproval = { card, orders };
         recordCommand.run(key, signature, state.revision + 1);
         return;
+      }
+      if (input.command === "start" || input.command === "retry") {
+        const data = this.basicDesignState();
+        if (data.productionPaused) {
+          const runId =
+            input.command === "retry"
+              ? state.tasks.find((t) => t.id === p.taskId)?.runId
+              : state.run?.id;
+          const target = data.sessions.find((o) =>
+            input.command === "start" && typeof p.sessionId === "string"
+              ? o.id === p.sessionId
+              : o.runId === runId,
+          );
+          ensure(
+            !target || !isProductionOrder(target),
+            "PRODUCTION_PAUSED",
+            "Zuerst die zentrale Produktionspause aufheben.",
+            409,
+          );
+        }
       }
       const workflow = this.workflow();
       const basic = this.basicDesignForRun(state.run?.id);
@@ -8915,11 +9066,13 @@ export class StudioStore {
   private idleSince?: number;
   private diagnoseQueue(state: State, data: BasicDesignState, active: boolean) {
     if (!this.production?.workerRoot) return;
-    const pending = active
-      ? []
-      : data.sessions.filter(
-          (o) => o.production && ["producing", "attention"].includes(o.status),
-        );
+    const pending =
+      active || data.productionPaused
+        ? []
+        : data.sessions.filter(
+            (o) =>
+              o.production && ["producing", "attention"].includes(o.status),
+          );
     const prior = this.readMeta<string>("production-stall");
     if (
       !pending.length ||
@@ -8980,6 +9133,54 @@ export class StudioStore {
             runningCount(a) - runningCount(b) ||
             a.createdAt.localeCompare(b.createdAt),
         );
+      // Rank only fresh implementation slots, preserving all other positions
+      // (including conflict recovery, layout, design and independent art).
+      if (this.production?.workerRoot) {
+        const activeCards = running
+          .filter((t) => t.basicDesign?.productionStage === "implementation")
+          .map((t) => byRun.get(t.runId)?.production?.artifact.content)
+          .filter((c) => c?.kind === "card");
+        if (activeCards.length) {
+          const candidates = runs.filter((r) => {
+            const o = byRun.get(r.id);
+            return (
+              o?.status === "producing" &&
+              o.production?.sharedWorkspace &&
+              !o.production.workerSlot &&
+              !o.production.savedWork &&
+              !o.production.personalImage &&
+              o.production.artifact.content.kind === "card" &&
+              state.tasks.some(
+                (t) =>
+                  t.runId === r.id &&
+                  t.basicDesign?.productionStage === "implementation" &&
+                  t.status === "queued" &&
+                  !t.attempt,
+              )
+            );
+          });
+          const risk = (run: Run) => {
+            const card = byRun.get(run.id)!.production!.artifact.content;
+            return card.kind === "card"
+              ? activeCards.reduce(
+                  (sum, c) =>
+                    sum +
+                    Number(c.side === card.side) +
+                    2 * Number(c.cardType === card.cardType),
+                  0,
+                )
+              : 0;
+          };
+          // Prefer independent work without holding a slot idle if only similar cards remain.
+          const ranked = [...candidates].sort(
+            (a, b) => runningCount(a) - runningCount(b) || risk(a) - risk(b),
+          );
+          const positions = new Set(candidates);
+          let index = 0;
+          for (const [i, run] of runs.entries())
+            if (positions.has(run)) runs[i] = ranked[index++]!;
+        }
+      }
       for (const run of runs) {
         const selected = this.claimRun(
           state,
@@ -9005,6 +9206,7 @@ export class StudioStore {
     basic: BasicDesignSession | undefined,
   ): { task: Task; input: AgentInput } | null {
     if (run.status !== "running") return null;
+    if (data.productionPaused && basic && isProductionOrder(basic)) return null;
     const workflow = this.workflow();
     if (workflow && workflow.runId === run.id && workflow.status !== "active")
       return null;
@@ -9476,6 +9678,8 @@ export class StudioStore {
           `Studio-Worker ${slot} für ${basic.title} reserviert.`,
         );
       }
+      if (task === code && production.workerSlot)
+        task.productionWorkerSlot = production.workerSlot;
       if (!production.parallel) {
         if (sharedOwner && sharedOwner !== task.id) return null;
         this.writeMeta("shared-production-owner", task.id);

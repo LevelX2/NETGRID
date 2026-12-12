@@ -52,6 +52,27 @@ anderer Pfad muss ebenfalls ein registrierter Worktree auf einem
 kommen aus diesem Arbeitsstand. Die installierte Programmfassung unter
 `studio/runtime/active/` enthält Controller, SDK, Rollen und ausführbare Skills.
 
+### Produktion zentral steuern
+
+Unter **Umsetzung** gelten die drei Aktionen für die Karten aller Sets.
+
+- **Produktion pausieren** sperrt neue Ausarbeitungen, Codeaufträge,
+  Illustrationen, Layouts und Wiederholungen dauerhaft bis zur Fortsetzung.
+  Aktive Schritte dürfen ihre Ergebnisse speichern. Erst bei null aktiven
+  Schritten ist die Produktion zum Stillstand gekommen. Neue Freigaben
+  bleiben eingereiht. Grunddesign bleibt unabhängig verfügbar.
+- **Produktionsstatus prüfen** lädt den aktuellen Stand. Die Anzeige trennt
+  laufende Schritte, Wiederholungen und blockierte Karten. Während des Laufs
+  ist das angeforderte Modell sichtbar. Das zuletzt bestätigte Modell je
+  Code-Worker stammt aus dem Ausführungsnachweis eines abgeschlossenen
+  Versuchs mit gespeicherter Workerzuordnung.
+- **Produktion fortsetzen** hebt die Sperre auf und setzt alle regulär
+  fortsetzbaren Karten fort, einschließlich einzeln pausierter Karten.
+  Fehlgeschlagene oder veraltete Schritte bleiben zur Einzelprüfung stehen.
+  Bei einem Modellwechsel vor dem Start die geladenen Rollen prüfen. Die
+  nächste Vergabe wartender Schritte verwendet die aktuellen Rollenwerte.
+  Angenommene Ergebnisse behalten ihren bisherigen Nachweis.
+
 ### Parallele Produktion
 
 Vor dem ersten Start drei dauerhafte Arbeitskopien mit eigenen Abhängigkeiten
@@ -86,11 +107,31 @@ Beiträge dieser Karte.
 Persönliche Originalbilder und bereits begonnene gemeinsame Stufen behalten
 ihren gebundenen Ablauf.
 
+Bei gleicher Auslastung bevorzugt der Controller bei neuen Codeaufträgen
+andere Kartentypen und Spielseiten als die bereits laufenden Umsetzungen.
+Das ist eine Heuristik. Sind ausschließlich ähnliche Karten verfügbar, darf
+der nächste freie Platz arbeiten. Bei pnpm-Aufrufen sieht der Code-Worker
+Überschneidungen eigener Änderungen an versionierten Quelldateien mit
+inzwischen übernommenen Produktionscommits. Die Meldung ändert keine Datei.
+
+Für gezielte `--filter … typecheck`-Aufrufe von Shared, Cards, Engine und KI
+verwendet das Studio TypeScripts inkrementelle Prüfung. Pro Paket und Worktree
+bleibt die ignorierte Datei `.netgrid-studio.tsbuildinfo` lokal. Die
+Speicherbegrenzung über den Windows-Mutex und die Prüfungen vor der
+Übernahme gelten weiterhin. Andere Befehle behalten ihre Argumente.
+
 Vor der Codeübernahme führt der Controller die Arbeitskopie mit dem aktuellen
 Produktionsstand zusammen, erzeugt betroffene Register neu und führt die
 angegebenen Prüfungen im Worker aus. Nur der unveränderte geprüfte Git-Baum
 darf den sauberen Produktionsbranch per Fast-Forward fortschreiben.
 `worker-output.json` sichert Ergebnis und Commit für die Wiederaufnahme.
+Der Controller verbindet zwei unabhängige Ergänzungen im Regelverzeichnis
+`docs/architecture/card-rules/README.md`, wenn nur dieses Verzeichnis
+konfligiert. Beide Seiten müssen an derselben Stelle der Mechanikenliste
+je einen vollständigen Eintrag mit eigenem Titel und eigenem vorhandenem
+Dokument ergänzen. Änderungen am Bestand und bereits gesicherte Konflikte
+bleiben der fachlichen Auflösung vorbehalten.
+
 Bei einem Quellenkonflikt sichert der Controller Basis, beide Eingänge,
 Konfliktbaum und Dateiliste in `job.json`. Er gibt dem zuständigen Worker
 einmalig einen eigenen Versuch zur Auflösung. Der private Checkout erhält die
