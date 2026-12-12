@@ -1,3 +1,4 @@
+import { onlyRunnerInstallationDraw } from "../../actions/runner-installation-reward-facts";
 import { hasNormalMaintenanceDiscount } from "../../actions/maintenance-discount-profile";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
@@ -291,6 +292,7 @@ export function persistentFunctionalProfileForCard(
     looksLikeAccessPayoff(text);
   const searchSupport =
     !onlyNormalMaintenanceDraw(hint?.effects) &&
+    !onlyRunnerInstallationDraw(hint?.effects) &&
     (reactiveOutputs === undefined || reactiveOutputs.drawOrSearch) &&
     (runnerHintProvidesSearch(hint) ||
       runnerHintProvidesTopTrashRecovery(hint) ||
@@ -353,6 +355,9 @@ export function persistentFunctionalProfileForCard(
     ...(accessSupport ? ["access_support"] : []),
     ...(postPassCounter ? ["post_pass_counter_pressure"] : []),
     ...(searchSupport ? ["search_support"] : []),
+    ...(onlyRunnerInstallationDraw(hint?.effects)
+      ? ["reinstallation_draw"]
+      : []),
     ...(onlyNormalMaintenanceDraw(hint?.effects)
       ? ["normal_maintenance_draw"]
       : []),

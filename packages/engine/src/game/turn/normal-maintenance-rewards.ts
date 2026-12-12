@@ -83,11 +83,31 @@ export function recordNormalMaintenanceCompletion(
   };
 }
 
-function targetPayload(state: GameState) {
-  const target =
-    state.cardInstances[state.pendingNormalMaintenanceRewards!.targetCardId]!;
+type CompletionKind = "maintenance" | "installation";
+
+function contract(kind: CompletionKind) {
+  return kind === "maintenance"
+    ? {
+        key: "pendingNormalMaintenanceRewards" as const,
+        source: NORMAL_MAINTENANCE_DRAW_SOURCE,
+        presentation: "normal_maintenance_draw" as const,
+        prefix: "normalMaintenance",
+        prompt: "Nach normaler Wartung Karten ziehen?",
+      }
+    : {
+        key: "pendingRunnerInstallationRewards" as const,
+        source: "installation.first_reinstallation_draw",
+        presentation: "runner_installation_draw" as const,
+        prefix: "runnerInstallation",
+        prompt: "Nach Wiederinstallation Karten ziehen?",
+      };
+}
+
+function targetPayload(state: GameState, kind: CompletionKind) {
+  const c = contract(kind);
+  const target = state.cardInstances[state[c.key]!.targetCardId]!;
   return target.faceup || target.rezzed
-    ? { normalMaintenanceTargetDefinitionId: target.definitionId }
+    ? { [c.prefix + "TargetDefinitionId"]: target.definitionId }
     : {};
 }
 
@@ -97,27 +117,39 @@ function resultPayload(
   reward: Reward,
   status: "declined" | "pending" | "completed",
   drawnCount: number,
+  kind: CompletionKind,
 ) {
+  const c = contract(kind);
   action.payload = {
     ...action.payload,
-    ...targetPayload(state),
-    normalMaintenanceDrawSourceDefinitionId: reward.sourceDefinitionId,
-    normalMaintenanceDrawStatus: status,
-    normalMaintenanceDrawnCount: drawnCount,
+    ...targetPayload(state, kind),
+    [c.prefix + "DrawSourceDefinitionId"]: reward.sourceDefinitionId,
+    [c.prefix + "DrawStatus"]: status,
+    [c.prefix + "DrawnCount"]: drawnCount,
   };
 }
 
-/** Runs once after each action. Draw/tax/replacement owners finish before the next copy. */
+/** Both callers share the same draw, replacement, progress and result owner. */
 export function resumeNormalMaintenanceRewards(
   state: GameState,
   action: LegalAction,
 ): void {
-  const pending = state.pendingNormalMaintenanceRewards;
+  resumeCompletionRewards(state, action, "maintenance");
+  resumeCompletionRewards(state, action, "installation");
+}
+
+function resumeCompletionRewards(
+  state: GameState,
+  action: LegalAction,
+  kind: CompletionKind,
+): void {
+  const c = contract(kind);
+  const pending = state[c.key];
   if (!pending) return;
   if (pending.turnSerial !== state.turnSerial)
-    throw Error("normal_maintenance_reward_turn_drift");
+    throw Error("completion_reward_turn_drift");
   if (state.winner) {
-    delete state.pendingNormalMaintenanceRewards;
+    delete state[c.key];
     return;
   }
   if (pending.drawing) {
@@ -133,6 +165,7 @@ export function resumeNormalMaintenanceRewards(
       pending.drawing,
       interrupted ? "pending" : "completed",
       pending.drawing.drawnCount,
+      kind,
     );
     if (interrupted) return;
     delete pending.drawing;
@@ -146,18 +179,19 @@ export function resumeNormalMaintenanceRewards(
     return;
   const reward = pending.remaining[0];
   if (!reward) {
-    delete state.pendingNormalMaintenanceRewards;
+    if (pending.returnActiveSide) state.activeSide = pending.returnActiveSide;
+    delete state[c.key];
     return;
   }
   const projection = runnerDirectDrawProjectionPayload(state, [reward.amount]);
   state.pendingChoice = {
-    choiceId: `normal_maintenance_draw_${pending.turnSerial}_${reward.sourceCardId}_${state.stateVersion + 1}`,
-    source: NORMAL_MAINTENANCE_DRAW_SOURCE,
+    choiceId: `${kind}_completion_draw_${pending.turnSerial}_${reward.sourceCardId}_${state.stateVersion + 1}`,
+    source: c.source,
     sourceCardInstanceId: reward.sourceCardId,
     sourceCardDefinitionId: reward.sourceDefinitionId,
-    presentationKey: "normal_maintenance_draw",
+    presentationKey: c.presentation,
     side: "runner",
-    prompt: "Nach normaler Wartung Karten ziehen?",
+    prompt: c.prompt,
     kind: "select_option",
     options: [
       {
@@ -184,9 +218,9 @@ export function resumeNormalMaintenanceRewards(
   state.activeSide = "runner";
   action.payload = {
     ...action.payload,
-    ...targetPayload(state),
-    normalMaintenanceDrawOpenedSourceDefinitionId: reward.sourceDefinitionId,
-    normalMaintenanceDrawOfferedAmount: reward.amount,
+    ...targetPayload(state, kind),
+    [c.prefix + "DrawOpenedSourceDefinitionId"]: reward.sourceDefinitionId,
+    [c.prefix + "DrawOfferedAmount"]: reward.amount,
   };
 }
 
@@ -200,12 +234,17 @@ export function resolveNormalMaintenanceDrawChoice(
   >,
 ): void {
   const choice = state.pendingChoice;
-  const pending = state.pendingNormalMaintenanceRewards;
+  const kind =
+    choice?.source === "installation.first_reinstallation_draw"
+      ? "installation"
+      : "maintenance";
+  const c = contract(kind);
+  const pending = state[c.key];
   const reward = pending?.remaining[0];
   const selected = selectedChoiceIds(playerAction.selectedChoices);
   if (
     !choice ||
-    choice.source !== NORMAL_MAINTENANCE_DRAW_SOURCE ||
+    choice.source !== c.source ||
     !pending ||
     pending.drawing ||
     !reward ||
@@ -221,12 +260,18 @@ export function resolveNormalMaintenanceDrawChoice(
     !["draw", "decline"].includes(selected[0]!) ||
     !choice.options.some((o) => o.id === selected[0] && o.selectable !== false)
   )
-    throw Error("normal_maintenance_draw_choice_binding_invalid");
+    throw Error("completion_draw_choice_binding_invalid");
   pending.remaining.shift();
   delete state.pendingChoice;
-  action.payload = { ...action.payload, choiceVisibility: "public" };
+  action.payload = {
+    ...action.payload,
+    choiceVisibility: "public",
+    ...(kind === "installation"
+      ? { runnerInstallationDrawDecision: true }
+      : {}),
+  };
   if (selected[0] === "decline") {
-    resultPayload(state, action, reward, "declined", 0);
+    resultPayload(state, action, reward, "declined", 0, kind);
     return;
   }
   pending.drawing = { ...reward, drawnCount: 0 };

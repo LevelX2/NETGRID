@@ -43,6 +43,7 @@ import { validateRunnerRunStartExposureQuote } from "./actions/runner-run-start-
 import { validateRunEncounterProjectionQuote } from "./actions/run-encounter-projection-facts";
 import { validateRunnerActivatedDrawQuote } from "./actions/runner-activated-draw-facts";
 import { validateCorpActivatedDrawQuote } from "./actions/corp-activated-draw-facts";
+import { validateRunnerInstallationRewardQuote } from "./actions/runner-installation-reward-facts";
 import { validateRunnerNormalMaintenancePreparationQuote } from "./actions/runner-normal-maintenance-preparation-facts";
 import { validateCorpHandPreparationQuote } from "./actions/corp-hand-preparation-quote";
 import { validateRunnerInstallDiscountQuote } from "./actions/runner-install-discount-facts";
@@ -4420,6 +4421,7 @@ function sanitizeVisibleChoiceRequest(
         playerViewSide === "runner" &&
         choice.side === "runner" &&
         (choice.source === "maintenance.normal_completion_draw" ||
+          choice.source === "installation.first_reinstallation_draw" ||
           choice.source === "damage.first_suffered_draw") &&
         option.id === "draw";
       let runnerDrawProjection: typeof option.runnerDrawProjection;
@@ -5165,6 +5167,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const handRepairQuote = validateRunnerMaintenanceHandRepairQuote(action);
   const activatedDraw = validateRunnerActivatedDrawQuote(action);
   const corpActivatedDraw = validateCorpActivatedDrawQuote(action);
+  const installationReward = validateRunnerInstallationRewardQuote(action);
   const maintenanceDraw =
     validateRunnerNormalMaintenancePreparationQuote(action);
   const handPreparation = validateCorpHandPreparationQuote(action);
@@ -5381,6 +5384,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : {}),
     ...(activatedDraw ? { runnerActivatedDrawQuote: activatedDraw } : {}),
     ...(corpActivatedDraw ? { corpActivatedDrawQuote: corpActivatedDraw } : {}),
+    ...(installationReward
+      ? { runnerInstallationRewardQuote: installationReward }
+      : {}),
     ...(maintenanceDraw
       ? {
           runnerNormalMaintenancePreparationQuote: maintenanceDraw.complete

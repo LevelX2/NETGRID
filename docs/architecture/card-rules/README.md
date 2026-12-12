@@ -31,6 +31,10 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Belohnung nach Wiederinstallation](runner-installation-rewards.md): gemeinsames
+  Erstereignis für Programme und Hardware aus Heap oder eigener offener Ersatzteilablage,
+  unabhängige Quellen und normale fortsetzbare Ziehung.
+
 - [W6-Erträge und freie ICE-Installationspositionen](printed-die-rewards-and-ice-placement.md):
   unabhängige Positionszulassung, zufälliger Credit- oder optionaler Ziehertrag,
   vollständige Fortprojektion und gebundene Hand-Entscheidung.

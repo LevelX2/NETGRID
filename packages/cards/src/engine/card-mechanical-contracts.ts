@@ -115,6 +115,14 @@ export type CardMechanicalDefinition = {
     effect: { kind: "draw_cards"; amount: number };
     visibility: "public";
   };
+  /** One shared first event across both card types and immediate origins. */
+  runnerInstallationReward?: {
+    availability: "runner_installed";
+    trigger: "first_own_program_or_hardware_from_heap_or_spare_parts";
+    optional: true;
+    effect: { kind: "draw_cards"; amount: number };
+    visibility: "public";
+  };
   /** Optional per-copy draw after the first actual Runner damage event of either turn. */
   firstDamageReward?: {
     availability: "runner_installed";
@@ -327,6 +335,7 @@ type AddressableMechanicalFamilyKey =
   | "rezTargetBinding"
   | "maintenanceEntryCreditReward"
   | "normalMaintenanceReward"
+  | "runnerInstallationReward"
   | "firstDamageReward"
   | "normalAdvanceReward"
   | "printedSubroutines"
@@ -378,6 +387,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "maintenance"
     | "maintenanceEntryCreditReward"
     | "normalMaintenanceReward"
+    | "runnerInstallationReward"
     | "firstDamageReward"
     | "normalAdvanceReward"
     | "modifiers"

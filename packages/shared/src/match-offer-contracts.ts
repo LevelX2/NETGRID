@@ -150,6 +150,7 @@ export type OfferedLegalAction = Omit<
   | "runEncounterProjectionQuote"
   | "runnerActivatedDrawQuote"
   | "runnerNormalMaintenancePreparationQuote"
+  | "runnerInstallationRewardQuote"
   | "corpHandPreparationQuote"
   | "corpScoreDrawQuote"
   | "runnerInstallDiscountQuote"

@@ -8,6 +8,7 @@ import { visibleRunnerTagCreditExchangeQuote } from "./view/runner-tag-credit-ex
 import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
 import { visibleRunnerTagActionQuote } from "./view/runner-tag-action-quote";
 import { visibleRunnerNormalMaintenancePreparationQuote } from "./view/runner-normal-maintenance-preparation-quote";
+import { visibleRunnerInstallationRewardQuote } from "./view/runner-installation-reward-quote";
 import { visibleCorpHandPreparationQuote } from "./view/corp-hand-preparation-quote";
 import { visibleCorpScoreDrawQuote } from "./view/corp-score-draw-quote";
 import { visibleRunnerInstallDiscountQuote } from "./view/runner-install-discount-quote";
@@ -571,6 +572,17 @@ export function buildLegalActions(
         .filter((q) => q !== undefined);
       if (quotes.length) action.runnerTagCreditExchangeRunQuotes = quotes;
     }
+    const installationReward = visibleRunnerInstallationRewardQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("installation_reward_quote_host_missing");
+        return buildLegalActionsUnchecked(defaultHostFactory(state), "runner");
+      },
+    );
+    if (installationReward)
+      action.runnerInstallationRewardQuote = installationReward;
     const maintenanceDraw = visibleRunnerNormalMaintenancePreparationQuote(
       host.state,
       action,

@@ -1278,6 +1278,7 @@ export type ChoicePresentationKey =
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
   | "normal_maintenance_draw"
+  | "runner_installation_draw"
   | "first_damage_draw"
   | "normal_advance_reward"
   | "runner_draw_install"
@@ -3237,6 +3238,17 @@ export type GameState = {
       drawSequenceId?: number;
     };
   };
+  /** First completed qualifying install, recorded even without reward sources. */
+  firstRunnerReinstallationThisTurn?: {
+    turnSerial: number;
+    stateVersion: number;
+    targetCardId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    origin: "heap" | "spare_parts";
+  };
+  pendingRunnerInstallationRewards?: NonNullable<
+    GameState["pendingNormalMaintenanceRewards"]
+  >;
   /** Completed normal maintenance, including turns with no reward source. */
   normalMaintenanceThisTurn?: { turnSerial: number; controllers: Side[] };
   /** First actual basic Advance inside each fort, regardless of reward sources. */
@@ -3282,6 +3294,7 @@ export type GameState = {
     installAction?: LegalAction;
   };
   pendingNormalMaintenanceRewards?: {
+    returnActiveSide?: Side;
     turnSerial: number;
     targetCardId: CardInstanceId;
     remaining: Array<{
@@ -3917,6 +3930,7 @@ export type LegalAction = EncounterActionTargets & {
   corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
   runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
   runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
+  runnerInstallationRewardQuote?: import("./runner-installation-reward-quote").RunnerInstallationRewardQuote;
   runnerNormalMaintenancePreparationQuote?: import("./runner-normal-maintenance-preparation-quote").RunnerNormalMaintenancePreparationQuote;
   corpHandPreparationQuote?: import("./corp-hand-preparation-quote").CorpHandPreparationQuote;
   corpScoreDrawQuote?: import("./corp-score-draw-quote").CorpScoreDrawQuote;
@@ -4259,6 +4273,10 @@ export type CorpZoneTransitionProjection = {
 export type { CorpDrawHorizonQuote } from "./corp-draw-horizon";
 export type { CorpActivatedDrawQuote } from "./corp-activated-draw-quote";
 export type { RunnerNormalMaintenancePreparationQuote } from "./runner-normal-maintenance-preparation-quote";
+export type {
+  RunnerInstallationRewardOption,
+  RunnerInstallationRewardQuote,
+} from "./runner-installation-reward-quote";
 export type {
   RunnerMaintenanceFundingOption,
   RunnerMaintenanceDiscountOption,

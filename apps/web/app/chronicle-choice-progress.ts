@@ -145,6 +145,21 @@ export function chronicleChoiceProgressProjection(
 
     if (
       sameSource(
+        "runnerInstallationDrawOpenedSourceDefinitionId",
+        "runnerInstallationDrawSourceDefinitionId",
+      ) &&
+      sameSource("runnerInstallationTargetDefinitionId") &&
+      ["pending", "completed", "declined"].includes(
+        String(outcome.runnerInstallationDrawStatus),
+      )
+    )
+      removePrompt(
+        "runnerInstallationDrawOpenedSourceDefinitionId",
+        "runnerInstallationDrawOfferedAmount",
+      );
+
+    if (
+      sameSource(
         "corpRootToHqOpenedDefinitionId",
         "corpRootToHqSourceDefinitionId",
       ) &&

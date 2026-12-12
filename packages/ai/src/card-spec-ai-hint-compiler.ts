@@ -72,6 +72,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "maintenanceEntryCreditReward",
   // Conditional optional draw is not an unconditional hand-growth action.
   "normalMaintenanceReward",
+  "runnerInstallationReward",
   "firstDamageReward",
   // Conditional paid placement is quoted only in its actual basic-Advance window.
   "normalAdvanceReward",
@@ -811,6 +812,20 @@ function deriveGenericTypedHintOverlay(
       repeatable: true,
     });
     overlay.conditions.push({ kind: "requires_normal_maintenance_completed" });
+    overlay.functionSignals.push("draw.controller_draw", "setup.draw");
+  }
+
+  if (engine.runnerInstallationReward) {
+    overlay.effects.push({
+      kind: "draw",
+      scope: "runner",
+      timing: "after_reinstallation",
+      resource: "cards",
+      target: "installation.first_reinstallation_optional_draw",
+      amount: engine.runnerInstallationReward.effect.amount,
+      repeatable: true,
+    });
+    overlay.conditions.push({ kind: "requires_first_reinstallation" });
     overlay.functionSignals.push("draw.controller_draw", "setup.draw");
   }
 

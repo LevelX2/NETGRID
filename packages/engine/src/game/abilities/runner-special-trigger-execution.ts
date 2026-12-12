@@ -1,3 +1,5 @@
+import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
+import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -1139,6 +1141,7 @@ function installDelayedPreparedCardForFree(
 
   payDelayedInstallAdditionalCosts(host, definition, legalAction);
 
+  const origin = captureRunnerInstallationOrigin(state, cardId);
   host.zones.removeFromAllZones(state, cardId);
   if (definition.type === "program") {
     completeRunnerProgramRigInstall({
@@ -1182,6 +1185,7 @@ function installDelayedPreparedCardForFree(
       "recurring_credit",
       definition.recurringCredits ?? 0,
     );
+  recordRunnerReinstallation(state, cardId, definition, origin);
   host.lifecycle.executeOnInstall(legalAction, definition, cardId, effects);
   if (hostOnCardId && legalAction) {
     legalAction.payload = {

@@ -1,3 +1,5 @@
+import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
+import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import type {
   CardDefinition,
@@ -1028,6 +1030,7 @@ export function createHiddenZoneNonSearchRuntime(
         "Der Runner kann die Installationskosten nicht bezahlen.",
       );
     if (runnerPaid > 0) deps.spendCredits(state, "runner", runnerPaid);
+    const origin = captureRunnerInstallationOrigin(state, cardId);
     deps.removeFromAllZones(state, cardId);
     if (definition.type === "program") {
       completeHiddenZoneRunnerProgramInstall(state, cardId, definition);
@@ -1040,6 +1043,7 @@ export function createHiddenZoneNonSearchRuntime(
         zone: { side: "runner", zone: "rig" },
       };
     }
+    recordRunnerReinstallation(state, cardId, definition, origin);
     deps.executeCardImplementationLifecycleEffects(
       deps.cardImplementationRuntimeDeps,
       state,

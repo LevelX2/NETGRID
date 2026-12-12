@@ -4409,6 +4409,8 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "maintenance.normal_completion_draw" ||
     context.input.playerView.pendingChoice?.source ===
+      "installation.first_reinstallation_draw" ||
+    context.input.playerView.pendingChoice?.source ===
       "card_effect.optional_trace" ||
     context.input.playerView.pendingChoice?.source ===
       "corp.start_turn_tag_roll" ||

@@ -1,3 +1,4 @@
+import { installationRewardEvaluation } from "./installation-reward-development";
 import { isSingleUseProgramSearchSource } from "../../actions/single-use-program-search-profile";
 import { isPureMaintenanceSupport } from "../../actions/maintenance-discount-profile";
 import { applyMaintenanceDiscountEvaluations } from "./maintenance-discount-development";
@@ -263,10 +264,14 @@ export function evaluateRunnerHandDevelopment(
     .filter((card) => card.known !== false)
     .map((card): RunnerHandDevelopmentEvaluation => {
       const { context, investment } = cardFacts(card);
-      const evaluation = maintenanceRewardEvaluation(
+      const evaluation = installationRewardEvaluation(
         params.input,
-        context,
-        evaluateHandCard(params, context),
+        context.legalAction,
+        maintenanceRewardEvaluation(
+          params.input,
+          context,
+          evaluateHandCard(params, context),
+        ),
       );
       if (!investment) return evaluation;
       if (!investment.admitted)

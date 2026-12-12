@@ -2664,8 +2664,9 @@ Die Kartenprojektion führt den optionalen Wartungsnachschub mit dem Timing
 `after_normal_maintenance` und der Bedingung eines abgeschlossenen normalen
 Wartungsvorgangs. Die Metadaten behaupten keinen sofortigen Kartenzuwachs.
 
-Die optionale Ziehwahl nach dem ersten normalen Wartungsabschluss sowie nach
-dem ersten tatsächlich erlittenen Schaden eines Seitenzuges gehört diesem Owner.
+Die optionale Ziehwahl nach dem ersten normalen Wartungsabschluss, nach der
+ersten eigenen qualifizierten Wiederinstallation sowie nach dem ersten
+tatsächlich erlittenen Schaden eines Seitenzuges gehört diesem Owner.
 Der Schadensauslöser und seine Quellenbindung bleiben ausschließlich bei der
 Engine; der Plan konsumiert das aktuelle Fenster auch während eines Runs oder
 im Korpzug. `hand-development/normal-maintenance-draw.ts` übernimmt das
@@ -2678,6 +2679,17 @@ Der Payloadresolver überträgt ausschließlich die Option des gewählten
 Development-Executors. Jede Kopie wird nach vorherigen Ziehunterbrechungen
 neu am aktuellen Fenster bewertet. Native Tests belegen beide Entscheidungen,
 unveränderte Action-/Choice-/Ownerbindung, tatsächliche Anwendung und Replay.
+
+Der bedingte Nachzug `after_reinstallation` bleibt von sofortigen Ziehquellen
+getrennt. `installation-reward-development.ts` bewertet Handzuwachs, sichtbare
+Ziehsteuern und Kapazität aus der privaten Enginequote nach vollständigem
+Quellenaufbau und qualifizierter Installation. Die bestehende
+`installPreparation`-Bindung trägt den finanzierten Empfänger in denselben
+Development-Plan; der nächste Frame bindet dessen aktuelle LegalAction.
+Ein fehlender Empfänger oder eine unterbrochene/unbekannte Quote begründet
+keinen Aufbau. Die konkrete Ziehwahl wird anschließend am aktuellen Fenster
+neu entschieden. Herkunft, Erstereignis und Ausführung führt der
+[Wiederinstallationsvertrag](../card-rules/runner-installation-rewards.md).
 
 Ein wiederverwendbarer Post-Pass-Derez mit eigener Wartung kann als begrenzte
 Vorbereitung zugelassen werden. `post-break-derez-development.ts` verlangt

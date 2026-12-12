@@ -1,3 +1,4 @@
+import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import {
   programReserveBinding,
   programReserveReady,
@@ -865,12 +866,16 @@ export function createCardLifecycleRuntimeHosts(
       ...(legalAction.payload ?? {}),
       ...runnerInstallPaymentPublicPayload(paymentResult),
     };
+    const installationOrigin = captureRunnerInstallationOrigin(
+      state,
+      sourceCardId,
+    );
     // Payment commits this target to the install before MU costs can remove
     // its source. It is no longer a remaining spare to return to the heap.
     if (reserve) delete state.cardInstances[sourceCardId]!.programReserve;
     for (const cardId of uniqueTrashIds)
       deps.trashRunnerInstalledCardToHeap(state, cardId);
-    executeInstallCard(installCardHost(state), legalAction);
+    executeInstallCard(installCardHost(state), legalAction, installationOrigin);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       hiddenZoneBarrier: true,
