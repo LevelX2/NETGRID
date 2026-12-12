@@ -4,6 +4,8 @@ export type {
   RunnerDamageFundingResponse,
 } from "./runner-self-damage-economy-quote";
 export type { RunnerProgramPreservationQuote } from "./runner-program-preservation-quote";
+export { readCorpStoredAccessLimitQuote } from "./corp-stored-access-limit-quote";
+export type { CorpStoredAccessLimitQuote } from "./corp-stored-access-limit-quote";
 export type {
   RunnerTagCreditExchangeQuote,
   RunnerTagCreditExchangeBudget,
@@ -1277,6 +1279,7 @@ export type ChoicePresentationKey =
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
   | "corp_root_to_hq"
+  | "corp_stored_access_limit"
   | "corp_hand_archive_recovery"
   | "delayed_install_destination"
   | "access_ability"
@@ -2206,6 +2209,15 @@ export type RunState = {
   };
   corpHqBeforeAccessDecidedSourceIds?: CardInstanceId[];
   corpRootToHqDecidedSourceIds?: CardInstanceId[];
+  corpStoredAccessLimitDecidedSourceIds?: CardInstanceId[];
+  storedAccessLimits?: Array<{
+    runId: RunId;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    serverId: "hq" | "rd";
+    maximum: number;
+  }>;
+  storedCardsAccessed?: Partial<Record<"hq" | "rd", number>>;
   /** Active local sources captured at success; each obligation survives its source. */
   successfulRunTagTolls?: Array<{
     sourceCardId: CardInstanceId;

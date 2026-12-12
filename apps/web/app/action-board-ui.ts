@@ -5706,6 +5706,30 @@ export function choiceOptionPresentationLabel(
   };
 
   switch (choice.presentationKey) {
+    case "corp_stored_access_limit": {
+      if (
+        !metadata ||
+        !["use", "decline"].includes(metadata.optionKind ?? "") ||
+        typeof metadata.amount !== "number" ||
+        !Number.isSafeInteger(metadata.amount) ||
+        metadata.amount < 1 ||
+        (metadata.targetServerId !== "hq" && metadata.targetServerId !== "rd")
+      )
+        throw Error("choice_stored_access_limit_option_invalid");
+      return actionPresentationText(
+        locale,
+        metadata.optionKind === "use"
+          ? "choiceStoredAccessLimitUse"
+          : "choiceStoredAccessLimitDecline",
+        {
+          maximum: metadata.amount,
+          server: localizedServerDisplayLabel(
+            metadata.targetServerId,
+            normalizedLocale,
+          ),
+        },
+      );
+    }
     case "unique_cleanup": {
       if (
         !cardTitle ||
@@ -7005,6 +7029,28 @@ export function choicePromptPresentationLabel(
           metadata.creditCost,
         ),
         tagLabel: actionPresentationNoun(locale, "tag", metadata.amount),
+      });
+    }
+    case "corp_stored_access_limit": {
+      const m = choice.options[0]?.metadata;
+      if (
+        typeof m?.amount !== "number" ||
+        !Number.isSafeInteger(m.amount) ||
+        m.amount < 1 ||
+        (m.targetServerId !== "hq" && m.targetServerId !== "rd") ||
+        !choice.options.every(
+          (o) =>
+            o.metadata?.amount === m.amount &&
+            o.metadata?.targetServerId === m.targetServerId,
+        )
+      )
+        throw Error("choice_stored_access_limit_prompt_invalid");
+      return actionPresentationText(locale, "choicePromptStoredAccessLimit", {
+        maximum: m.amount,
+        server: localizedServerDisplayLabel(
+          m.targetServerId,
+          normalizeActionPresentationLocale(locale),
+        ),
       });
     }
     case "corp_root_to_hq": {

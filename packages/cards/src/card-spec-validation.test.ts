@@ -22,6 +22,7 @@ import { cardSpec as patienceSpec } from "./specs/chrysalid-matrix/cm_r004_patie
 import { cardSpec as dummyPlugSpec } from "./specs/maintenance-window/mw_r58_dummy-plug.card-spec";
 import { cardSpec as programReserveSpec } from "./specs/maintenance-window/mw_r59_recovery-thread.card-spec";
 import { cardSpec as runIncomeSpec } from "./specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec";
+import { cardSpec as storedAccessLimitSpec } from "./specs/maintenance-window/mw_c65_one-at-a-time.card-spec";
 import { cardSpec as runAwardSpec } from "./specs/chrysalid-matrix/cm_r007_snowball-in-beta.card-spec";
 import { cardSpec as measurementSpec } from "./specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec";
 
@@ -41,6 +42,37 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it("accepts positive stored-access ceilings and rejects altered timing, costs or ambiguous sources", () => {
+    for (const maximum of [1, 2, 4]) {
+      const spec = JSON.parse(JSON.stringify(storedAccessLimitSpec));
+      spec.engine.successfulRunFollowups[0].maximum = maximum;
+      expect(() => assertCardSpecContract(spec)).not.toThrow();
+    }
+    for (const patch of [
+      { maximum: 0 },
+      { maximum: 1.5 },
+      { cost: { kind: "credit", amount: 1 } },
+      { timing: "after_access" },
+      { target: "all_cards_in_source_fort" },
+      { visibility: "hidden" },
+      { ignored: true },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(storedAccessLimitSpec));
+      Object.assign(spec.engine.successfulRunFollowups[0], patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+    const duplicate = JSON.parse(JSON.stringify(storedAccessLimitSpec));
+    duplicate.engine.successfulRunFollowups.push({
+      ...duplicate.engine.successfulRunFollowups[0],
+      capabilityKey: "duplicate_limit",
+    });
+    expect(() => assertCardSpecContract(duplicate)).toThrow(
+      CardSpecValidationError,
+    );
+  });
+
   it("validates the independent unsuccessful-run amount and first-event limit", () => {
     for (const amount of [1, 3])
       for (const limited of [false, true]) {

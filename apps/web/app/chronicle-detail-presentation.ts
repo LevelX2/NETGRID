@@ -636,6 +636,58 @@ export function chronicleEventDetail(
     };
   }
   if (
+    d("storedAccessLimitOpenedDefinitionId") ||
+    b("storedAccessLimitUsed") !== undefined
+  ) {
+    const opened = d("storedAccessLimitOpenedDefinitionId");
+    const result = d("storedAccessLimitSourceDefinitionId");
+    const parts: string[] = [];
+    if (b("storedAccessLimitUsed") !== undefined) {
+      if (
+        !name(result) ||
+        !s("storedAccessLimitServerId") ||
+        n("storedAccessLimitMaximum") === undefined
+      )
+        throw Error("chronicle_stored_access_limit_result_invalid");
+      parts.push(
+        detail(
+          b("storedAccessLimitUsed")
+            ? "storedAccessLimitUsed"
+            : "storedAccessLimitDeclined",
+          {
+            source: name(result)!,
+            server: chronicleServerLabel(s("storedAccessLimitServerId"), t),
+            maximum: n("storedAccessLimitMaximum")!,
+          },
+        ),
+      );
+    }
+    if (opened) {
+      if (
+        !name(opened) ||
+        !s("storedAccessLimitOpenedServerId") ||
+        n("storedAccessLimitOpenedMaximum") === undefined
+      )
+        throw Error("chronicle_stored_access_limit_offer_invalid");
+      parts.push(
+        detail("storedAccessLimitOpened", {
+          source: name(opened)!,
+          server: chronicleServerLabel(s("storedAccessLimitOpenedServerId"), t),
+          maximum: n("storedAccessLimitOpenedMaximum")!,
+        }),
+      );
+    }
+    const cardDefinitionId = result ?? opened!;
+    return {
+      title: parts.join(" "),
+      category: "run",
+      visibility: "public",
+      cardDefinitionId,
+      cardTitle: name(cardDefinitionId)!,
+      chips: [name(cardDefinitionId)!],
+    };
+  }
+  if (
     d("corpRootToHqOpenedDefinitionId") ||
     b("corpRootToHqReturned") !== undefined
   ) {

@@ -12,6 +12,7 @@ import type {
 } from "@netgrid/shared";
 import { quoteAccessCountModifiers } from "../../ability-engine/access-count-modifiers";
 import { accessProgressForBreach } from "./access-progress";
+import { remainingStoredAccessCount } from "./stored-access-limit";
 
 type ActiveRun = NonNullable<GameState["run"]>;
 type ActiveBreach = NonNullable<ActiveRun["breach"]>;
@@ -89,7 +90,7 @@ export function accessQueueEntries(
           zone: "remote_root" as const,
         })),
       ...host.state.corp.rd
-        .slice(0, Math.min(accessCount, host.state.corp.rd.length))
+        .slice(0, remainingStoredAccessCount(run, "rd", accessCount))
         .map((cardInstanceId) => ({ cardInstanceId, zone: "rd" as const })),
     ];
   if (server.id === "hq") {
@@ -104,9 +105,11 @@ export function accessQueueEntries(
           cardInstanceId,
           zone: "remote_root" as const,
         })),
-      ...randomHqAccessQueue(host, run.runId, accessCount + bonus).map(
-        (cardInstanceId) => ({ cardInstanceId, zone: "hq" as const }),
-      ),
+      ...randomHqAccessQueue(
+        host,
+        run.runId,
+        remainingStoredAccessCount(run, "hq", accessCount + bonus),
+      ).map((cardInstanceId) => ({ cardInstanceId, zone: "hq" as const })),
     ];
   }
   if (server.id === "archives")
@@ -216,9 +219,7 @@ function randomHqAccessQueue(
   const selected: CardInstanceId[] = [];
   const limit = Math.min(accessCount, available.length);
   for (let index = 0; index < limit; index += 1) {
-    const value = host.rng.nextRandom(
-      [10, runId, index],
-    );
+    const value = host.rng.nextRandom([10, runId, index]);
     const selectedIndex = Math.floor(value * available.length);
     const cardId = available[selectedIndex];
     if (!cardId) throw new Error("HQ access selection missing.");

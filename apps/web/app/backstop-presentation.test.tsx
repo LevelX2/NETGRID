@@ -39,7 +39,10 @@ it.each(["de", "en", "fr"] as const)(
     const presentations = Object.fromEntries(
       Object.values(cards).map((c) => [
         c.cardDefinitionId,
-        { title: c.title, localizations: c.localizations },
+        {
+          title: c.title,
+          ...(c.localizations ? { localizations: c.localizations } : {}),
+        },
       ]),
     );
     const s = main("backstop-presentation");
@@ -82,9 +85,10 @@ it.each(["de", "en", "fr"] as const)(
         [installed, "install_card", false],
         [rezzed, "rez_card", true],
       ] as const) {
-        const event = getPlayerView(state, side).publicEvents.findLast(
-          (e) => e.type === type,
-        )!;
+        const event = getPlayerView(state, side)
+          .publicEvents.slice()
+          .reverse()
+          .find((e) => e.type === type)!;
         expect(event).toBeDefined();
         if (!named)
           expect(event.publicPayload.cardDefinitionId).toBeUndefined();

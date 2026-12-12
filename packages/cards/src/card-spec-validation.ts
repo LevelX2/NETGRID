@@ -850,6 +850,48 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires a positive divisor, distinct installed card types and a public run-end subroutine",
       );
   }
+  if (Array.isArray(engine.successfulRunFollowups)) {
+    const limits = engine.successfulRunFollowups.filter(
+      (r) => r?.kind === "corp_stored_access_limit",
+    );
+    if (limits.length > 1)
+      invalid(
+        "$cardSpec.engine.successfulRunFollowups",
+        "requires one unambiguous stored-access ceiling per source",
+      );
+    engine.successfulRunFollowups.forEach((raw, index) => {
+      if (raw?.kind !== "corp_stored_access_limit") return;
+      const path = `$cardSpec.engine.successfulRunFollowups[${index}]`;
+      const rule = closedObject(
+        raw,
+        new Set([
+          "capabilityKey",
+          "addressability",
+          "kind",
+          "timing",
+          "target",
+          "maximum",
+          "cost",
+          "visibility",
+        ]),
+        path,
+      );
+      const cost = closedObject(rule.cost, new Set(["kind"]), `${path}.cost`);
+      if (
+        identity.side !== "corp" ||
+        rule.timing !== "after_successful_run_before_first_access" ||
+        rule.target !== "stored_cards_in_source_fort" ||
+        !Number.isSafeInteger(rule.maximum) ||
+        Number(rule.maximum) < 1 ||
+        cost.kind !== "trash_source" ||
+        rule.visibility !== "public"
+      )
+        invalid(
+          path,
+          "requires a public Corp stored-access ceiling with positive maximum and source-trash cost before first access",
+        );
+    });
+  }
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);
   assertIcebreakerStrengthModifiers(engine.modifiers, identity.side);

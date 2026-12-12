@@ -29,6 +29,7 @@ import {
 } from "./hidden-zone/corp-zone-transition-projection";
 import type { EncounterSpecialWindowHost } from "./run/encounter-special-windows";
 import { visibleCorpRootToHqQuote } from "./view/visible-corp-root-to-hq-quote";
+import { visibleStoredAccessLimitQuote } from "./view/visible-stored-access-limit-quote";
 import { quoteCorpAccessRecovery } from "./hidden-zone/corp-access-recovery";
 import { bindRunEncounterProjectionQuote } from "./view/run-encounter-projection-quote";
 import { quoteCorpAdvancementSacrifice } from "./view/corp-advancement-sacrifice-quote";
@@ -823,6 +824,28 @@ export function buildLegalActions(
       action.payload = {
         ...action.payload,
         corpIceReserveQuoteJson: JSON.stringify(iceReserve),
+      };
+    const storedLimit = visibleStoredAccessLimitQuote(
+      host.state,
+      action,
+      () => projectCurrentCardPreparationForQuote(host.state, action),
+      (state, id) => {
+        if (!defaultHostFactory)
+          throw Error("stored_access_limit_quote_host_missing");
+        defaultHostFactory(state).actions.rezCorpRootForQuote(id);
+      },
+      (state, id, paid) => {
+        if (!defaultHostFactory)
+          throw Error("stored_access_limit_quote_host_missing");
+        defaultHostFactory(state)
+          .hosts.installCardHost()
+          .zones.trashCorpInstalledCardToArchives(id, paid);
+      },
+    );
+    if (storedLimit)
+      action.payload = {
+        ...action.payload,
+        corpStoredAccessLimitQuoteJson: JSON.stringify(storedLimit),
       };
     let preparedRoot: GameState | undefined;
     const projectRoot = () =>

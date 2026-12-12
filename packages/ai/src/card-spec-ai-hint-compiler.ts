@@ -747,6 +747,32 @@ function deriveGenericTypedHintOverlay(
       overlay.functionSignals.push("run.pay_or_take_tags", "tax.runner_credit");
       continue;
     }
+    if (followup.kind === "corp_stored_access_limit") {
+      if (!Number.isSafeInteger(followup.maximum) || followup.maximum < 1)
+        throw Error("card_spec_stored_access_limit_invalid");
+      overlay.effects.push({
+        kind: "remote_protection",
+        scope: "central",
+        timing: "after_successful_run",
+        target: "access.corp_stored_access_limit",
+        resource: "cards",
+        amountKind: "dynamic",
+        finite: true,
+        storedAccessLimit: {
+          capabilityId: canonicalCapabilityId(
+            entry.facts.id,
+            followup.capabilityKey,
+          ),
+          maximum: followup.maximum,
+          cost: followup.cost.kind,
+        },
+      });
+      overlay.functionSignals.push(
+        "access.corp_stored_access_limit",
+        "risk.self_trash",
+      );
+      continue;
+    }
     if (followup.kind !== "corp_root_to_hq") continue;
     const creditCost = followup.costs.find((c) => c.kind === "credit");
     if (!creditCost) throw Error("card_spec_root_to_hq_credit_cost_missing");
@@ -5490,6 +5516,10 @@ function deriveExtendedRequiredMechanics(
       mechanics.add(token);
   for (const followup of engine.successfulRunFollowups ?? []) {
     mechanics.add("successful_run_trigger");
+    if (followup.kind === "corp_stored_access_limit") {
+      mechanics.add("stored_access_limit");
+      mechanics.add(followup.cost.kind);
+    }
     if (followup.kind === "optional_make_run_after_successful_run")
       mechanics.add("make_run");
     if (
@@ -6710,6 +6740,7 @@ function deriveClosedExtendedRiskTags(
     for (const risk of ["run_cost_modifier", "tag_synergy"]) risks.add(risk);
   for (const followup of engine.successfulRunFollowups ?? []) {
     risks.add("successful_run");
+    if (followup.kind === "corp_stored_access_limit") risks.add("self_trash");
     if (followup.kind === "skip_rd_access_add_purgeable_runner_virus_counter")
       risks.add("access_replacement");
     if (followup.visibility === "hidden_info_barrier") risks.add("hidden_zone");
