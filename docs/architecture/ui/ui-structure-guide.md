@@ -92,9 +92,21 @@ Reihenfolge HQ, F&E, Archiv, numerisch sortierte Remotes. Die eigene Seite
 liegt unten. ICE 1 liegt am nächsten am Fort. Die Bildfläche dreht sich
 90° nach links, Positionsnummern, Menüs und Textkarten bleiben aufrecht.
 Die Fortreihe steht mittig, solange sie vollständig ins Fenster passt.
-Bei Überbreite bleibt der Anfang der Reihe erreichbar. Die Fortwahl und
-der Rücksprung zum Run ergänzen horizontales Scrollen.
+Vor jedem Fortnamen steht das gemeinsame `ZoneIdentityIcon` des Forts.
+Bei Überbreite bleibt der Anfang der Reihe erreichbar. Nur wenn die Reihe
+horizontal scrollbar ist, erscheint „Fort anzeigen“. Der Rücksprung zum
+laufenden Run bleibt unabhängig davon verfügbar.
 Bei verändertem Ziel oder ICE-Index rückt die aktuelle Position ins Bild.
+
+Im aktiven Spiel zeigt die Spielmatte dem Runner vor einem Run den
+Run-Knopf neben jedem Fortnamen. Ein einzelnes `start_run`-Angebot für
+dieses Fort startet den Run direkt, einschließlich eines Bonus-Runs.
+Das Aktionssymbol erscheint nur für einen angebotenen Klickpreis.
+Bei mehreren Angeboten öffnet der Knopf die Fortauswahl im Aktionsbereich.
+Ohne Angebot bleibt der Knopf deaktiviert. Die Fortzuordnung folgt
+`serverTargetIdForAction`. Die Fortsetzung einer unterbrochenen Zahlung
+bleibt im Aktionsbereich. Korp, Replay und KI-Beobachtung zeigen keine
+Run-Knöpfe an den Forts.
 
 Bis zu zwei installierte Karten stehen direkt im Fort. Ab drei Karten
 öffnet die gezählte Vorschau einen Dialog mit allen Karten in der für die
@@ -146,13 +158,17 @@ Fensterrand. Eine fixierte Hand liegt direkt darüber. Die Handkartenzahl
 steht einmal mittig unter dem Fächer. Die Leisten können unabhängig von
 der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
-Zug und übrige Aktionen stehen bei der Seite am Zug. Aktionen und
-Bedienelemente bleiben im Aktionsbereich. Die eigene Leiste zeigt am
-Desktop auch die aktuelle Auswahl oder Run-Position.
+Zug und übrige Aktionen stehen bei der Seite am Zug. Das Pausensymbol
+in der eigenen Leiste schaltet den Halt im nächsten legalen Reaktions-
+oder Rez-Fenster. Aktionen und der Knopf zum Loslösen bleiben im
+Aktionsbereich. Die eigene Leiste zeigt am Desktop auch die aktuelle
+Auswahl oder Run-Position. Die Hilfetexte liegen über dem Handfächer.
 
 `MatchClockProvider` versorgt beide Spieleruhren und die gemeinsame
 Anzeige für Match- und Entscheidungszeit mit derselben Zeitbasis.
-Ohne Spielerleisten zeigt `MatchClockCluster` auch die Spieleruhren.
+Mit Spielerleisten stehen Match- und Entscheidungszeit oben bei der
+gegnerischen Uhr, die eigene Uhr unten. Ohne Spielerleisten zeigt
+`MatchClockCluster` alle Zeiten über dem Spielfeld.
 
 Im Hochformat bis 600 CSS-Pixel bestimmt der Spielstandsstreifen die
 Anzeige der Spielerleisten. „Auto“ und „Ein“ aktivieren sie, „Aus“ lässt
@@ -469,6 +485,11 @@ dargestellt. Die Zahl steht mittig; das gilt auch für `0`, mehrstellige
 Beträge und angebotene variable Kosten wie `X`. Maßgeblich ist die gemeinsame
 [Credit-Layoutvorgabe](../card-rules/card-rule-text-formatting-spec.md#credit-symbol)
 für UI, Kartenbilder, Textkarten, Tooltips und Kostenbuttons.
+
+Für das sichtbare Guthaben verwenden Statusfelder, Spielstandsstreifen
+und Guthabenänderungen das achteckige C der Kartenzähler
+(`cardCreditCounterIcon`) mit dem Betrag rechts daneben.
+Der Auffrischungspfeil bleibt wiederkehrenden Guthaben auf Karten vorbehalten.
 
 Chronik und Aktionsknöpfe verwenden gemeinsam
 `features/credits/CreditAmount.tsx`: eine schwarze Münze mit hellem gezacktem

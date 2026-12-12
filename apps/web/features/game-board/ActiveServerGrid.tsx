@@ -22,6 +22,8 @@ import { useLocale, useTranslations } from "use-intl/react";
 import type { BoardHighlight } from "../../app/action-cues";
 import {
   actionButtonLabel,
+  actionConsumesClick,
+  serverTargetIdForAction,
   iceModifierBadgesForServer,
   runPositionStatusLabel,
   serverBoardRows,
@@ -89,7 +91,7 @@ export function ActiveServerGrid({
   cardDisplayMode,
   boardZoneCollapsedFor,
   toggleBoardZoneCollapsed,
-  runActionForServer,
+  showRunActions = false,
   cardActionsFor,
   enrichCard,
   scoreAreaCardsBySide,
@@ -120,7 +122,7 @@ export function ActiveServerGrid({
   cardDisplayMode: CardDisplayMode;
   boardZoneCollapsedFor(key: string): boolean;
   toggleBoardZoneCollapsed(key: string): void;
-  runActionForServer(serverId: string): LegalAction | null;
+  showRunActions?: boolean;
   cardActionsFor(card: VisibleCard): LegalAction[];
   enrichCard(card: VisibleCard): DisplayVisibleCard;
   scoreAreaCardsBySide(side: Side): VisibleCard[];
@@ -167,6 +169,19 @@ export function ActiveServerGrid({
     `lane ${lane.kind === "ice" ? "iceLane" : "rootLane"}${lane.kind === "ice" && lane.cards.length >= 7 ? " scrollableIceLane" : ""}`;
 
   const { columns } = useBoardLayout();
+  const liveRunner =
+    showRunActions &&
+    view.side === "runner" &&
+    !view.run &&
+    view.phase !== "setup";
+  const runs = liveRunner
+    ? view.legalActions.filter(
+        (action) =>
+          action.type === "start_run" &&
+          action.side === "runner" &&
+          action.payload?.runnerCostPenaltySupportContinuation !== true,
+      )
+    : [];
   const rows = serverBoardRows(view.servers, columns ? "runner" : view.side);
   const servers = rows.flatMap((row) => row.servers);
   const choice = view.pendingChoice;
@@ -188,9 +203,13 @@ export function ActiveServerGrid({
             data-testid={`server-row-${row.kind}`}
           >
             {row.servers.map((server) => {
-              const zoneLabel = localizedServerDisplayLabel(
-                server.id,
-                locale,
+              const zoneLabel = localizedServerDisplayLabel(server.id, locale);
+              const zoneIcon = (
+                <ZoneIdentityIcon
+                  side="corp"
+                  kind={serverZoneIdentityIconKind(server.id)}
+                  label={zoneLabel}
+                />
               );
               const countLabel =
                 server.id === "hq"
@@ -219,7 +238,27 @@ export function ActiveServerGrid({
                               : (view.opponent.discardCount ?? 0),
                         })
                       : null;
-              const runAction = runActionForServer(server.id);
+              const offers = runs.filter(
+                (action) => serverTargetIdForAction(action) === server.id,
+              );
+              const direct = offers.length === 1 ? offers[0] : undefined;
+              const runLabel = direct
+                ? t("startAction", {
+                    action: actionButtonLabel(
+                      direct,
+                      cardPresentationsById,
+                      locale,
+                    ),
+                  })
+                : t(offers.length ? "chooseRun" : "runUnavailable", {
+                    server: zoneLabel,
+                  });
+              const selectServer = () =>
+                onSelectActionContext({
+                  kind: "server",
+                  id: server.id,
+                  label: zoneLabel,
+                });
               const lanes = serverLanesForSide(view.side, server);
               const serverLaneStyle =
                 server.id === "archives" ? archiveLaneStyle : boardLaneStyle;
@@ -450,15 +489,11 @@ export function ActiveServerGrid({
                       <div className="serverLeadTop">
                         <button
                           className={`serverContextButton serverContextSideButton rigGroupSideLabel ${zoneSideClass("corp")}`}
+                          aria-label={zoneLabel}
                           type="button"
-                          onClick={() =>
-                            onSelectActionContext({
-                              kind: "server",
-                              id: server.id,
-                              label: zoneLabel,
-                            })
-                          }
+                          onClick={selectServer}
                         >
+                          {columns && zoneIcon}
                           {zoneLabel}
                         </button>
                         {countLabel !== null ? (
@@ -469,45 +504,36 @@ export function ActiveServerGrid({
                           </span>
                         ) : null}
                       </div>
-                      {runAction ? (
+                      {offers.length > 0 || (columns && liveRunner) ? (
                         <button
                           className="serverRunButton serverRunButtonSide serverRunButtonCorner"
                           type="button"
-                          onClick={() => onAction(runAction)}
-                          disabled={actionDisabled}
-                          aria-label={t("startAction", {
-                            action: actionButtonLabel(
-                              runAction,
-                              cardPresentationsById,
-                              locale,
-                            ),
-                          })}
-                          data-tooltip={actionButtonLabel(
-                            runAction,
-                            cardPresentationsById,
-                            locale,
-                          )}
+                          onClick={
+                            direct ? () => onAction(direct) : selectServer
+                          }
+                          disabled={actionDisabled || !offers.length}
+                          aria-label={runLabel}
+                          data-tooltip={runLabel}
                           data-testid="server-run-action"
                           data-server-id={server.id}
                           style={columns ? serverLaneStyle : undefined}
                         >
                           <span className="serverRunGlyph" aria-hidden="true">
-                            <RunIcon size={14} />
+                            <RunIcon size={columns ? 17 : 14} />
                           </span>
                           <span
                             className="serverRunActionIcon"
                             aria-hidden="true"
                           >
-                            <span className="costActionIcon" />
+                            {direct && actionConsumesClick(direct) && (
+                              <span className="costActionIcon" />
+                            )}
+                            {(columns || !direct) && t("runShort")}
                           </span>
                         </button>
                       ) : null}
                       <div className="serverLeadBottom">
-                        <ZoneIdentityIcon
-                          side="corp"
-                          kind={serverZoneIdentityIconKind(server.id)}
-                          label={zoneLabel}
-                        />
+                        {!columns && zoneIcon}
                         <ZoneCollapseButton
                           side="corp"
                           label={zoneLabel}

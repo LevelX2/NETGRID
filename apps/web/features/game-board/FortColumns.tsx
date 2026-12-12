@@ -25,6 +25,18 @@ export function FortColumns({
   style: CSSProperties;
 }) {
   const row = useRef<HTMLDivElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  useLayoutEffect(() => {
+    const scroller = row.current!;
+    const measure = () =>
+      setOverflow(scroller.scrollWidth > scroller.clientWidth);
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    for (const fort of scroller.querySelectorAll("article[data-server-id]"))
+      observer.observe(fort);
+    measure();
+    return () => observer.disconnect();
+  }, [servers]);
   const { phone, playerBars } = useBoardLayout();
   const t = useTranslations("Board.layout");
   const locale = normalizeActionPresentationLocale(useLocale());
@@ -84,36 +96,40 @@ export function FortColumns({
   }, [run, position]);
   return (
     <section className="fortColumns" data-viewer={view.side} style={style}>
-      <div className="fortNav">
-        <select
-          aria-label={t("fort")}
-          value=""
-          onChange={(event) => go(event.target.value, true)}
-        >
-          <option value="" disabled>
-            {t("fort")}
-          </option>
-          {servers.map((server) => (
-            <option key={server.id} value={server.id}>
-              {label(server.id)} · {server.ice.length} ICE
-            </option>
-          ))}
-        </select>
-        {run && (
-          <button
-            className="button fortRunLink"
-            type="button"
-            onClick={() => go(run, true)}
-          >
-            {t("run", { fort: label(run) })}
-            {position !== null ? " · ICE " + (position + 1) : ""}
-          </button>
-        )}
-      </div>
+      {(overflow || run) && (
+        <div className="fortNav">
+          {overflow && (
+            <select
+              aria-label={t("fort")}
+              value=""
+              onChange={(event) => go(event.target.value, true)}
+            >
+              <option value="" disabled>
+                {t("fort")}
+              </option>
+              {servers.map((server) => (
+                <option key={server.id} value={server.id}>
+                  {label(server.id)} · {server.ice.length} ICE
+                </option>
+              ))}
+            </select>
+          )}
+          {run && (
+            <button
+              className="button fortRunLink"
+              type="button"
+              onClick={() => go(run, true)}
+            >
+              {t("run", { fort: label(run) })}
+              {position !== null ? " · ICE " + (position + 1) : ""}
+            </button>
+          )}
+        </div>
+      )}
       <div
         ref={row}
         className="fortScroller"
-        tabIndex={0}
+        tabIndex={overflow ? 0 : undefined}
         role="region"
         aria-label={t("columns")}
       >

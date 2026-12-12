@@ -136,13 +136,15 @@
 }
 .playerBar {
   --bar-accent: var(--runner-zone-accent);
+  --bar-font: 13px;
+  --turn-action-header-accent: var(--bar-accent);
   width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 5px 18px;
-  padding: 5px 12px;
+  gap: 5px 14px;
+  padding: 5px 14px;
   background:
     linear-gradient(
       color-mix(in srgb, var(--bar-accent) 9%, transparent),
@@ -152,8 +154,58 @@
   border-block: 1px solid color-mix(in srgb, var(--bar-accent) 50%, var(--line));
   color: var(--text);
   pointer-events: auto;
-  font-size: 13px;
+  font-size: var(--bar-font);
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
+}
+.playerBar .barTimes {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.playerBar .clockCluster {
+  display: contents;
+}
+.playerBar .matchClockStrip {
+  flex: 0 1 auto;
+  min-height: 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.playerBar .matchClockStrip small {
+  margin: 0;
+}
+.playerBar .sideStatusPanel .stats {
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid
+    color-mix(in srgb, var(--bar-accent) 48%, var(--line));
+}
+.playerBar .barClock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.playerBar .barClock::before {
+  content: "";
+  width: 9px;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--bar-accent) 0 1px,
+    transparent 1px 4px
+  );
+  transform: skew(-25deg);
+  opacity: 0.7;
+}
+@media (min-width: 961px) {
+  .playerBar .barTimes {
+    margin-inline-start: auto;
+    justify-content: flex-end;
+  }
 }
 .playerBar.side-corp {
   --bar-accent: var(--corp-status-accent);
@@ -195,10 +247,17 @@
 .playerBar .sideStatusPanel h2,
 .playerBar .sideStatusPanel .statusLine,
 .playerBar .turnActionHeader h2,
-.playerBar .turnActionHeader .actionAvailability {
+.playerBar .turnActionHeader .actionAvailability,
+.playerBar .actionAvailabilityCount,
+.playerBar .barTimes .playerClockValue,
+.playerBar .barTimes .matchClockStrip,
+.playerBar .barTimes small,
+.playerBar .desktopHandCount,
+.playerBar .sideStatusPanel .stat strong {
   margin: 0;
   line-height: 1.2;
-  font-size: 13px;
+  font-family: inherit;
+  font-size: var(--bar-font);
 }
 .playerBar .sideStatusPanel h2 {
   overflow-wrap: anywhere;
@@ -216,13 +275,16 @@
   padding: 3px 7px;
   width: auto;
 }
-.playerBar .sideStatusPanel .stat strong {
-  font-size: 14px;
-}
 .playerBar .turnActionHeader {
-  padding: 3px 8px;
+  padding: 2px 6px;
   margin: 0;
-  gap: 10px;
+  gap: 6px;
+  border-radius: 4px;
+  background: transparent;
+}
+.playerBar .actionAvailability .actionAvailabilityCount,
+.playerBar .turnActionHeader h2 {
+  font-weight: 700;
 }
 .playerBar .barClock .playerClockSide {
   min-width: 0;
@@ -253,14 +315,14 @@
 }
 @media (max-width: 960px) {
   .playerBar {
+    --bar-font: 12px;
     padding: 4px;
     gap: 4px 8px;
   }
-  .playerBar .sideStatusPanel .statusLine,
-  .playerBar .turnActionHeader h2,
-  .playerBar .sideStatusPanel h2,
-  .playerBar .sideStatusPanel .stat strong {
-    font-size: 12px;
+  .playerBar .barTimes,
+  .playerBar .matchClockStrip {
+    justify-content: center;
+    gap: 4px 8px;
   }
   .playerBar .sideStatusPanel .stat {
     padding: 2px 4px;
@@ -289,9 +351,23 @@
 .phoneBoardBar .playerBar {
   margin-block-end: 4px;
 }
+.phoneBoard .opponentBar .barTimes {
+  display: contents;
+}
+.phoneBoard .opponentBar .matchClockStrip {
+  order: 1;
+  flex-basis: 100%;
+}
+.phoneBoard .playerBar .barClock::before,
+.phoneBoard .playerBar .matchClockStrip .matchClockIcon {
+  display: none;
+}
+.phoneBoard .playerBar .sideStatusPanel .stats {
+  padding-inline-start: 4px;
+}
 @media (max-width: 425px) {
-  .phoneBoard .playerBar .sideStatusPanel .statusLine {
-    font-size: 11px;
+  .phoneBoard .playerBar {
+    column-gap: 5px;
   }
   .phoneBoard .playerBar .sideStatusPanel :is(.stat, .scoreAreaStatButton) {
     padding-inline: 3px;

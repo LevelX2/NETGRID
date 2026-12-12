@@ -23,11 +23,23 @@ export function observeMatchViewport(update: () => void) {
 
 function pinToVisibleViewport(element: HTMLDivElement | null) {
   if (!element) return;
-  return observeMatchViewport(() => {
+  const app = element.parentElement!;
+  const update = () => {
     const top = `${matchViewportTop()}px`;
     if (element.style.getPropertyValue("--match-viewport-top") !== top)
       element.style.setProperty("--match-viewport-top", top);
-  });
+    const bottom = `${Math.ceil(element.getBoundingClientRect().bottom)}px`;
+    if (app.style.getPropertyValue("--match-chrome-bottom") !== bottom)
+      app.style.setProperty("--match-chrome-bottom", bottom);
+  };
+  const observer = new ResizeObserver(update);
+  observer.observe(element);
+  const stop = observeMatchViewport(update);
+  return () => {
+    stop();
+    observer.disconnect();
+    app.style.removeProperty("--match-chrome-bottom");
+  };
 }
 
 export function ActiveMatchChrome({

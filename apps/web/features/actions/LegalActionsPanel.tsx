@@ -581,6 +581,12 @@ function TurnActionHeader({
   showControls?: boolean;
 }) {
   const { playerBars } = useBoardLayout();
+  if (playerBars)
+    return showControls && onFloatPanel ? (
+      <div className={`turnActionTools side-${actionSlotSideForView(view)}`}>
+        <ActionPanelFloatButton onFloat={onFloatPanel} />
+      </div>
+    ) : null;
   const controls = showControls ? (
     <>
       <PriorityWindowHoldToggle
@@ -590,12 +596,6 @@ function TurnActionHeader({
       {onFloatPanel && <ActionPanelFloatButton onFloat={onFloatPanel} />}
     </>
   ) : null;
-  if (playerBars)
-    return (
-      <div className={`turnActionTools side-${actionSlotSideForView(view)}`}>
-        {controls}
-      </div>
-    );
   return (
     <TurnActionSummary
       view={view}
