@@ -1,6 +1,6 @@
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
@@ -14,17 +14,14 @@ import {
 } from "./runtime-checkpoint";
 
 function fixture(game: number, decision: number) {
-  const captured = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-544-r2-g" +
-          game +
-          "-d" +
-          decision +
-          "-rez-surcharge.json",
-        import.meta.url,
-      ),
-      "utf8",
+  const captured = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-544-r2-g" +
+        game +
+        "-d" +
+        decision +
+        "-rez-surcharge.json",
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;

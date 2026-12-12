@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
@@ -26,13 +26,10 @@ function capture(game: number, d: number): Capture {
   return namedCapture(`cp-meta-542-before-g${game}-d${d}-department.json`);
 }
 function namedCapture(name: string): Capture {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/${name}`,
-        import.meta.url,
-      ),
-      "utf8",
+  return readCompactReplay(
+    new URL(
+      `../../../../../data/scenarios/ai-decision-checkpoints/${name}`,
+      import.meta.url,
     ),
   );
 }
@@ -257,12 +254,19 @@ describe("SP-611 native Department rest-turn comparison", () => {
     });
     const { f, selected } = replay(2, 95);
     expect(selected.payload?.hostedCreditTakeAmount).toBe(3);
-    const definitions = visibleSourceDefinitionsByInstanceId(f.input.playerView);
-    const installation = f.input.legalActions.find((action) =>
-      action.type === "install_card" && definitions[action.source] === 444 && action.payload?.serverId === "rd",
+    const definitions = visibleSourceDefinitionsByInstanceId(
+      f.input.playerView,
+    );
+    const installation = f.input.legalActions.find(
+      (action) =>
+        action.type === "install_card" &&
+        definitions[action.source] === 444 &&
+        action.payload?.serverId === "rd",
     );
     expect(installation).toBeDefined();
-    expect(observed.flatMap((window) => window.actionIds)).toContain(installation?.actionId);
+    expect(observed.flatMap((window) => window.actionIds)).toContain(
+      installation?.actionId,
+    );
   });
   it.each([
     [4, 273],
@@ -280,14 +284,18 @@ describe("SP-611 native Department rest-turn comparison", () => {
     }
   });
   it("loads the bank once the quoted central route eliminates the extra install window at G15 D314", () => {
-    const observed: ReturnType<typeof defenseWindow.corpFundedDefenseContinuationWindow>[] = [];
+    const observed: ReturnType<
+      typeof defenseWindow.corpFundedDefenseContinuationWindow
+    >[] = [];
     const original = defenseWindow.corpFundedDefenseContinuationWindow;
-    vi.spyOn(defenseWindow, "corpFundedDefenseContinuationWindow")
-      .mockImplementation((params) => {
-        const result = original(params);
-        observed.push(result);
-        return result;
-      });
+    vi.spyOn(
+      defenseWindow,
+      "corpFundedDefenseContinuationWindow",
+    ).mockImplementation((params) => {
+      const result = original(params);
+      observed.push(result);
+      return result;
+    });
     const { selected, plan } = replay(15, 314);
     expect(selected.payload?.hostedCreditAddAmount).toBe(3);
     expect(plan?.selectedPlan?.moduleId).toBe("corp.economy");
