@@ -118,6 +118,16 @@ export function hiddenResourcePaymentPreselectionIsAvailable(
   );
 }
 
+export function resolvePaymentForView(
+  selection: HiddenResourcePaymentPreselection,
+  matchId: string,
+  view: PlayerView,
+): PaymentSupportPreselectionResolution | { kind: "unavailable" } {
+  if (!hiddenResourcePaymentPreselectionIsAvailable(selection, matchId, view))
+    return { kind: "unavailable" };
+  return resolveHiddenResourcePaymentPreselection(selection, view.legalActions);
+}
+
 export function resolveHiddenResourcePaymentPreselection(
   selection: HiddenResourcePaymentPreselection,
   legalActions: readonly LegalAction[],

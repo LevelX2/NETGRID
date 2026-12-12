@@ -135,7 +135,8 @@ describe("authenticated match transport", () => {
       expect(f.connection.isJoined()).toBe(false);
       expect(f.options.setConnection).toHaveBeenLastCalledWith("offline");
       expect(f.options.onMessage).toHaveBeenLastCalledWith({
-        type: "error", payload: { code: "server_operation_failed" },
+        type: "error",
+        payload: { code: "server_operation_failed" },
       });
     } finally {
       vi.useRealTimers();
@@ -434,5 +435,54 @@ describe("authenticated match transport", () => {
     expect(f.options.setConnection).toHaveBeenLastCalledWith("offline");
     expect(f.options.notice).toHaveBeenCalledWith("webSocketStartFailed");
     f.connection.dispose();
+  });
+});
+
+describe("session-bound server messages", () => {
+  it("does not restore an older board or lobby after a newer lobby update", () => {
+    const f = fixture();
+    f.socket.open();
+    f.socket.receive(joined);
+    const lobby = {
+      ...joined.payload,
+      matchVersion: 6,
+      isPublic: false,
+      matchStatus: "ready_check" as const,
+      opponentStatus: { side: "corp" as const, connected: true },
+      eventTail: [],
+    };
+    f.socket.receive({ type: "lobby_update", payload: lobby });
+    f.socket.receive(deltaUpdate(5, 7));
+    expect(f.connection.isJoined()).toBe(true);
+    f.socket.receive(stateUpdate(4, 7));
+    f.socket.receive({
+      type: "lobby_update",
+      payload: { ...lobby, matchVersion: 5 },
+    });
+    expect(
+      f.options.onMessage.mock.calls.map(([message]) => message.type),
+    ).toEqual(["lobby_update"]);
+    expect(f.connection.submitAction(submission)).toBe(false);
+    f.socket.receive(stateUpdate(7, 8));
+    expect(f.options.onMessage).toHaveBeenLastCalledWith(stateUpdate(7, 8));
+  });
+  it("keeps receipts for another side or match out of notices", () => {
+    const f = fixture();
+    f.socket.open();
+    f.socket.receive(joined);
+    f.socket.receive({
+      type: "action_receipt",
+      payload: { ...receipt, side: "corp", accepted: false },
+    });
+    f.socket.receive({
+      type: "action_receipt",
+      payload: { ...receipt, matchId: "other" },
+    });
+    expect(f.options.onMessage).not.toHaveBeenCalled();
+    f.socket.receive({ type: "action_receipt", payload: receipt });
+    expect(f.options.onMessage).toHaveBeenCalledWith({
+      type: "action_receipt",
+      payload: receipt,
+    });
   });
 });

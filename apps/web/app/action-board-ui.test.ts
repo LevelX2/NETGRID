@@ -1,3 +1,4 @@
+import { submitAutomaticAction } from "../features/actions/useAutomaticActions";
 import { describe, expect, it, vi } from "vitest";
 import { buildMatchPlayerOffer } from "@netgrid/engine";
 import { runHeaderIceTitle } from "../features/game-board/run-header";
@@ -2022,6 +2023,44 @@ describe("V1.0.5 action board UI helpers", () => {
       "run.approach_ice",
     );
 
+    const session = { matchId: "example", side: "corp" as const };
+    const submitAction = vi
+      .fn()
+      .mockReturnValueOnce(false)
+      .mockReturnValue(true);
+    const input: Parameters<typeof submitAutomaticAction>[0] = {
+      session,
+      payload: {
+        ...session,
+        playerView: { ...running, legalActions: [rez, decline] },
+      },
+      connection: "online",
+      corpRunAutoPassKey: "example:7",
+      gameplaySettingsLoaded: false,
+      autoCorpMandatoryDrawEnabled: false,
+      autoEndTurnEnabled: false,
+      autoDiscardEnabled: false,
+      overlays: {},
+      activeDiscardChoice: null,
+      selectedDiscardOptionIds: [],
+      submitAction,
+      submitChoiceOptions: vi.fn(),
+    };
+    const last = { current: null };
+    submitAutomaticAction({ ...input, corpRunAutoPassKey: "example:6" }, last);
+    submitAutomaticAction(
+      { ...input, session: { ...session, matchId: "another" } },
+      last,
+    );
+    submitAutomaticAction({ ...input, connection: "offline" }, last);
+    expect(submitAction).not.toHaveBeenCalled();
+    submitAutomaticAction(input, last);
+    submitAutomaticAction(input, last);
+    submitAutomaticAction(input, last);
+    expect(submitAction).toHaveBeenCalledTimes(2);
+    expect(submitAction).toHaveBeenLastCalledWith(decline, {
+      confirmationAudio: false,
+    });
     expect(isAutomaticCorpRunPassAction(decline)).toBe(true);
     expect(actionButtonLabel(approachRootPass)).toBe(
       "Keine weitere Karte rezzen / Begegnung beginnen",

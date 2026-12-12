@@ -9,6 +9,7 @@ import type {
 import {
   createHiddenResourcePaymentPreselection,
   hiddenResourcePaymentPreselectionIsAvailable,
+  resolvePaymentForView,
   paymentSupportSubmitKey,
   pendingPaymentSupportContinuation,
   resolveHiddenResourcePaymentPreselection,
@@ -130,9 +131,21 @@ describe("hidden resource payment preselection", () => {
       sourceCardInstanceId: "canonical-a",
       sourceAbilityId: 441,
     };
+    const current = { ...view([source]), legalActions: [exact] };
     expect(
-      resolveHiddenResourcePaymentPreselection(selection, [exact]),
-    ).toEqual({ kind: "match", windowId: 1, action: exact });
+      resolvePaymentForView(selection, "match-1", {
+        ...current,
+        turnSerial: selection.selectedTurnSerial + 1,
+      }),
+    ).toEqual({ kind: "unavailable" });
+    expect(resolvePaymentForView(selection, "match-2", current)).toEqual({
+      kind: "unavailable",
+    });
+    expect(resolvePaymentForView(selection, "match-1", current)).toEqual({
+      kind: "match",
+      windowId: 1,
+      action: exact,
+    });
   });
 
   it("waits outside a support window and falls back for stale or ambiguous actions", () => {
