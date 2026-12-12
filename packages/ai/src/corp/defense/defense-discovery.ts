@@ -106,6 +106,7 @@ import {
   corpResidentCentralDefenseHqHoldState,
   corpResidentDefenseDrawAttempt,
 } from "./defense-memory";
+import { financedScoreIce } from "./financed-score-ice";
 import {
   corpIceRezSupportOperationSignal,
   corpPostPassIceLifecycleDefenseSignal,
@@ -301,6 +302,13 @@ export function buildCorpDefenseNeeds({
         if (defensiveUpgradePlacement?.signal) {
           return [defensiveUpgradePlacement.signal];
         }
+        const fundedOpening = financedScoreIce(
+          input,
+          candidate,
+          scoreProjects,
+          centralDefenseAllocation,
+        );
+        if (fundedOpening) return [fundedOpening];
         const iceRezSupport = corpIceRezSupportOperationSignal(
           input,
           candidate,

@@ -1,3 +1,4 @@
+import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   compareCorpAgendaInstallWindow,
@@ -528,9 +529,19 @@ export function scoreProjectForCandidate(
           corpAgendaInstallScoreHorizonShortfall(input, candidate, serverId) ===
             1)) &&
       hasExactNonNegativeCostProfile(candidate) &&
-      remainingAgendaAdvancementCreditsAfterAction(input, candidate, agenda) +
+      (remainingAgendaAdvancementCreditsAfterAction(input, candidate, agenda) +
         candidate.costProfile.creditCost! <=
-        input.playerView.own.credits &&
+        input.playerView.own.credits ||
+        (input.playerView.own.clicks === 1 &&
+          currentCorpPlaybook(input)?.avoidUnfundedDiscard === true &&
+          input.playerView.opponent.agendaPoints + agendaPoints <
+            input.playerView.agendaPointsToWin &&
+          input.playerView.servers.some(
+            (s) => s.id === "archives" && s.ice.length === 0,
+          ) &&
+          input.playerView.servers.some(
+            (s) => s.id === serverId && s.ice.length > 0 && s.root.length === 0,
+          ))) &&
       !corpForcedAgendaDiscardHasSaferTerminalAlternative(input, agenda);
     const certifiedNearTermScoreHorizon =
       sameTurnCloseout ||
@@ -2000,6 +2011,17 @@ export function corpScoreAccelerationSetupBinding(
       const scoreConversion = corpScoreConversionProfile(
         candidate.sourceDefinitionId,
       );
+      if (
+        source?.counterBankPreparationQuote &&
+        scoreConversion?.movesAdvancementCounters
+      ) {
+        const budget = termBudget(input, input.playerView.own.credits);
+        if (
+          budget.contracts > 0 &&
+          (!budget.covered || budget.creditsAfter <= 0)
+        )
+          return false;
+      }
       return (
         source?.definitionId === candidate.sourceDefinitionId &&
         (scoreConversion?.movesAdvancementCounters === true ||
