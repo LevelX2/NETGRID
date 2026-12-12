@@ -1181,6 +1181,11 @@ oder Fokuswechsel nach außen. Der mobile Gastfall steht in
 Vorschau und Deckanleitung stehen als beschriftete Symbolschaltflächen am Deck. Auf
 schmalen Ansichten rückt die Deckauswahl unter ihre Beschriftung. Die Hinweise
 unter den Decks nennen zusätzliche Angaben zur KI-Deckwahl oder zum Testaufbau.
+Serien gegen die KI verwenden standardmäßig die eigenen beiden Decks.
+Wer in den erweiterten Optionen separate KI-Decks wählt, sieht und bearbeitet
+beide KI-Felder direkt unter den eigenen Decks vor „Match erstellen“.
+Die [Deckbindung](../deck-library/local-file-deck-library-2026-05-07.md)
+gilt auch nach dem erneuten Laden des Kontos oder Gastprofils.
 
 ## Deckeditorlayout
 

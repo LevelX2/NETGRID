@@ -41,6 +41,7 @@ export function accountMatchStartPreferencesFromUi(input: {
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
   runnerDeckSource: DeckSlotSource;
+  aiDecks?: NonNullable<AccountMatchStartPreferences["aiDecks"]>;
   corpDeckSource: DeckSlotSource;
   selectedRunnerSnapshotId: string;
   selectedCorpSnapshotId: string;
@@ -80,6 +81,7 @@ export function accountMatchStartPreferencesFromUi(input: {
     playerClockGraceSeconds: input.playerClockGraceSeconds,
     ...(runnerDeck ? { runnerDeck } : {}),
     ...(corpDeck ? { corpDeck } : {}),
+    ...(input.aiDecks ? { aiDecks: input.aiDecks } : {}),
   };
 }
 

@@ -51,6 +51,10 @@ export type AccountMatchStartPreferences = Readonly<{
   playerClockGraceSeconds: 0 | 5 | 10 | 15 | 30;
   runnerDeck?: AccountMatchStartDeckSelection;
   corpDeck?: AccountMatchStartDeckSelection;
+  aiDecks?: {
+    runner?: AccountMatchStartDeckSelection;
+    corp?: AccountMatchStartDeckSelection;
+  };
 }>;
 
 export type AccountMatchStartPreferencesRead = Readonly<{
@@ -225,6 +229,24 @@ export class AccountMatchStartPreferenceService {
     );
     if (preferences.runnerDeck && !runnerDeck) invalidDeckSlots.push("runner");
     if (preferences.corpDeck && !corpDeck) invalidDeckSlots.push("corp");
+    if (
+      preferences.playMode === "human_vs_ai" &&
+      preferences.matchFormat !== "rules_match" &&
+      preferences.aiDeckPolicy === "selected" &&
+      preferences.aiDecks
+    ) {
+      for (const side of ["runner", "corp"] as const) {
+        const usable = await this.usableDeckSelection(
+          accountId,
+          side,
+          preferences.matchCardPool,
+          preferences.rulesFormatId,
+          preferences.aiDecks[side],
+        );
+        if (!usable && !invalidDeckSlots.includes(side))
+          invalidDeckSlots.push(side);
+      }
+    }
     return {
       preferences: clone(preferences),
       invalidDeckSlots,
@@ -302,6 +324,10 @@ export function parseAccountMatchStartPreferences(
   }
   const runnerDeck = deckSelectionFrom(record.runnerDeck);
   const corpDeck = deckSelectionFrom(record.corpDeck);
+  const aiDecks =
+    record.aiDecks === undefined ? undefined : recordFrom(record.aiDecks);
+  const runner = deckSelectionFrom(aiDecks?.runner);
+  const corp = deckSelectionFrom(aiDecks?.corp);
   return {
     schemaVersion: ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION,
     playMode: record.playMode,
@@ -323,6 +349,11 @@ export function parseAccountMatchStartPreferences(
     playerClockGraceSeconds: record.playerClockGraceSeconds,
     ...(runnerDeck ? { runnerDeck } : {}),
     ...(corpDeck ? { corpDeck } : {}),
+    ...(aiDecks
+      ? {
+          aiDecks: { ...(runner ? { runner } : {}), ...(corp ? { corp } : {}) },
+        }
+      : {}),
   };
 }
 

@@ -15,6 +15,10 @@ describe("account match-start preference projection", () => {
       runnerDifficulty: "hard",
       corpDifficulty: "normal",
       aiDeckPolicy: "selected",
+      aiDecks: {
+        runner: { kind: "account", cloudDeckId: "ai_runner" },
+        corp: { kind: "random_standard" },
+      },
       countdownSeconds: 5,
       playerClockMode: "player_clock",
       playerClockMinutes: 20,
@@ -39,6 +43,10 @@ describe("account match-start preference projection", () => {
       seriesGamesPlanned: 3,
       traceRulesProfile: "modern_open",
       runnerDeck: { kind: "account", cloudDeckId: "cloud_runner" },
+      aiDecks: {
+        runner: { kind: "account", cloudDeckId: "ai_runner" },
+        corp: { kind: "random_standard" },
+      },
       corpDeck: { kind: "standard", standardDeckId: "standard_corp" },
     });
     expect(JSON.stringify(preferences)).not.toMatch(

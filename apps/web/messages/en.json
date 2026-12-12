@@ -882,6 +882,7 @@
         "random": "Deterministically random"
       },
       "aiDeckUnavailable": "This AI deck selection is unavailable for the selected card pool.",
+      "aiDeckPairHelp": "Choose both AI decks above, directly below your own decks.",
       "aiBRunnerDeck": "AI B · Runner deck",
       "aiRunnerDeck": "AI · Runner deck",
       "participantBRunnerDeck": "Participant B · Runner deck",

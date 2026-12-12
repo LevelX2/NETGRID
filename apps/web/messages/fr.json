@@ -858,6 +858,7 @@
         "random": "Aléatoire déterministe"
       },
       "aiDeckUnavailable": "Ce choix de decks IA est indisponible pour les cartes sélectionnées.",
+      "aiDeckPairHelp": "Choisissez les deux decks de l’IA plus haut, juste sous les vôtres.",
       "aiBRunnerDeck": "IA B · Deck Runner",
       "aiRunnerDeck": "IA · Plate-forme Runner",
       "participantBRunnerDeck": "Participant B · Deck Runner",

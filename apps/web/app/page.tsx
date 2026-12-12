@@ -364,6 +364,12 @@ import {
   usesSecondaryDeckSelection,
 } from "../features/match-start/deck-selection-payload";
 import {
+  aiDeckSlot,
+  matchAiDeckPolicy,
+  primaryDeckNeedsAi,
+  type AiDeckPair,
+} from "../features/match-start/ai-deck-selection";
+import {
   matchDeckSlotIsEligible,
   resolveMatchDeckPair,
 } from "../features/match-start/resolve-match-deck-pair";
@@ -656,7 +662,9 @@ export default function Page() {
   const [runnerDifficulty, setRunnerDifficulty] =
     useState<AiDifficulty>("normal");
   const [corpDifficulty, setCorpDifficulty] = useState<AiDifficulty>("normal");
-  const [aiDeckPolicy, setAiDeckPolicy] = useState<AiDeckPolicy>("selected");
+  const [storedAiPolicy, setAiDeckPolicy] = useState<AiDeckPolicy>("selected");
+  const [aiDecks, setAiDecks] = useState<AiDeckPair>();
+  const aiDeckPolicy = matchAiDeckPolicy(playMode, storedAiPolicy, aiDecks);
   const [aiTraceStartMode, setAiTraceStartMode] =
     useState<AiTraceStartMode>("detailed");
   const [testSetupMode, setTestSetupMode] = useState(false);
@@ -1249,6 +1257,7 @@ export default function Page() {
         setCorpDifficulty(storedMatchStartSettings.corpDifficulty);
       if (storedMatchStartSettings.aiDeckPolicy)
         setAiDeckPolicy(storedMatchStartSettings.aiDeckPolicy);
+      setAiDecks(storedMatchStartSettings.aiDecks);
       if (typeof storedMatchStartSettings.testSetupMode === "boolean")
         setTestSetupMode(storedMatchStartSettings.testSetupMode);
       if (storedMatchStartSettings.countdownSeconds)
@@ -1575,6 +1584,7 @@ export default function Page() {
         runnerDifficulty,
         corpDifficulty,
         aiDeckPolicy,
+        ...(aiDecks ? { aiDecks } : {}),
         testSetupMode,
         countdownSeconds,
         runnerDeckSource,
@@ -1608,6 +1618,7 @@ export default function Page() {
     runnerDifficulty,
     corpDifficulty,
     aiDeckPolicy,
+    aiDecks,
     testSetupMode,
     countdownSeconds,
     runnerDeckSource,
@@ -1796,6 +1807,7 @@ export default function Page() {
       runnerDifficulty,
       corpDifficulty,
       aiDeckPolicy,
+      ...(aiDecks ? { aiDecks } : {}),
       countdownSeconds,
       playerClockMode,
       playerClockMinutes,
@@ -1826,6 +1838,7 @@ export default function Page() {
     setRunnerDifficulty("normal");
     setCorpDifficulty("normal");
     setAiDeckPolicy("selected");
+    setAiDecks(undefined);
     setCountdownSeconds(3);
     setPlayerClockMode("none");
     setPlayerClockMinutes(10);
@@ -1916,6 +1929,7 @@ export default function Page() {
     setRunnerDifficulty(preferences.runnerDifficulty);
     setCorpDifficulty(preferences.corpDifficulty);
     setAiDeckPolicy(preferences.aiDeckPolicy);
+    setAiDecks(preferences.aiDecks);
     setCountdownSeconds(preferences.countdownSeconds);
     setPlayerClockMode(preferences.playerClockMode);
     setPlayerClockMinutes(preferences.playerClockMinutes);
@@ -2039,6 +2053,8 @@ export default function Page() {
     const stored = parseMatchStartSettingsFromStorage(
       readLocalStorage(MATCH_START_SETTINGS_STORAGE_KEY),
     );
+    setAiDecks(stored?.aiDecks);
+    setAiDeckPolicy(stored?.aiDeckPolicy ?? "selected");
     if (!stored) return;
     hasStoredMatchStartSettingsRef.current = true;
     if (stored.mode) setMode(stored.mode);
@@ -2056,7 +2072,6 @@ export default function Page() {
       setTraceRulesProfile(stored.traceRulesProfile);
     if (stored.runnerDifficulty) setRunnerDifficulty(stored.runnerDifficulty);
     if (stored.corpDifficulty) setCorpDifficulty(stored.corpDifficulty);
-    if (stored.aiDeckPolicy) setAiDeckPolicy(stored.aiDeckPolicy);
     if (typeof stored.testSetupMode === "boolean")
       setTestSetupMode(stored.testSetupMode);
     if (stored.countdownSeconds) setCountdownSeconds(stored.countdownSeconds);
@@ -2182,13 +2197,15 @@ export default function Page() {
   });
   const slotNeedsAi = (side: Side, secondary = false) =>
     mode !== "join" &&
-    (gameMode === "ai_vs_ai" ||
-      (hasAiOpponent &&
-        (secondary ||
-          (!useSecondaryDeckSlots &&
-            aiDeckPolicyUsesPrimaryDeckSlots &&
-            (humanAiSideSelection === "random" ||
-              humanAiSideSelection !== side)))));
+    (secondary
+      ? hasAiOpponent
+      : primaryDeckNeedsAi(
+          playMode,
+          matchFormat,
+          aiDeckPolicy,
+          humanAiSideSelection,
+          side,
+        ));
   const primaryDeckSlots = {
     runner: {
       source: runnerDeckSource,
@@ -2201,18 +2218,24 @@ export default function Page() {
       selectedLocalDeckId: selectedCorpLocalDeckId,
     },
   };
-  const secondaryDeckSlots = {
-    runner: {
-      source: participantBRunnerDeckSource,
-      selectedSnapshotId: selectedParticipantBRunnerSnapshotId,
-      selectedLocalDeckId: selectedParticipantBRunnerLocalDeckId,
-    },
-    corp: {
-      source: participantBCorpDeckSource,
-      selectedSnapshotId: selectedParticipantBCorpSnapshotId,
-      selectedLocalDeckId: selectedParticipantBCorpLocalDeckId,
-    },
-  };
+  const secondaryDeckSlots =
+    mode === "host" && isHumanVsAi
+      ? {
+          runner: aiDeckSlot(aiDecks?.runner, runnerSnapshots),
+          corp: aiDeckSlot(aiDecks?.corp, corpSnapshots),
+        }
+      : {
+          runner: {
+            source: participantBRunnerDeckSource,
+            selectedSnapshotId: selectedParticipantBRunnerSnapshotId,
+            selectedLocalDeckId: selectedParticipantBRunnerLocalDeckId,
+          },
+          corp: {
+            source: participantBCorpDeckSource,
+            selectedSnapshotId: selectedParticipantBCorpSnapshotId,
+            selectedLocalDeckId: selectedParticipantBCorpLocalDeckId,
+          },
+        };
   const matchDeckCatalog = {
     snapshots: { runner: runnerSnapshots, corp: corpSnapshots },
     localDecks: matchStartLocalDecks,
@@ -2246,7 +2269,7 @@ export default function Page() {
       runnerDeckSource,
       corpDeckSource,
       ...(useSecondaryDeckSlots
-        ? [participantBRunnerDeckSource, participantBCorpDeckSource]
+        ? [secondaryDeckSlots.runner.source, secondaryDeckSlots.corp.source]
         : []),
     ],
   );
@@ -5976,24 +5999,7 @@ export default function Page() {
                               seed={seed}
                               aiTraceStartMode={aiTraceStartMode}
                               aiDeckPolicy={aiDeckPolicy}
-                              participantBRunnerDeckSource={
-                                participantBRunnerDeckSource
-                              }
-                              participantBCorpDeckSource={
-                                participantBCorpDeckSource
-                              }
-                              selectedParticipantBRunnerSnapshotId={
-                                selectedParticipantBRunnerSnapshotId
-                              }
-                              selectedParticipantBCorpSnapshotId={
-                                selectedParticipantBCorpSnapshotId
-                              }
-                              selectedParticipantBRunnerLocalDeckId={
-                                selectedParticipantBRunnerLocalDeckId
-                              }
-                              selectedParticipantBCorpLocalDeckId={
-                                selectedParticipantBCorpLocalDeckId
-                              }
+                              secondaryDeckSlots={secondaryDeckSlots}
                               aiSlotDisabled={aiSlotDisabled}
                               onPlayMode={updatePlayMode}
                               onMatchFormat={setMatchFormat}
@@ -6035,7 +6041,29 @@ export default function Page() {
                               onSeed={setSeed}
                               onAiTraceStartMode={setAiTraceStartMode}
                               onTestSetupMode={setTestSetupMode}
-                              onAiDeckPolicy={setAiDeckPolicy}
+                              onAiDeckPolicy={(policy) => {
+                                if (
+                                  isHumanVsAi &&
+                                  policy === "selected" &&
+                                  !aiDecks
+                                ) {
+                                  const { runnerDeck, corpDeck } =
+                                    currentAccountMatchStartPreferences;
+                                  setAiDecks({
+                                    ...(runnerDeck
+                                      ? { runner: runnerDeck }
+                                      : {}),
+                                    ...(corpDeck ? { corp: corpDeck } : {}),
+                                  });
+                                }
+                                setAiDeckPolicy(policy);
+                              }}
+                              onAiDeck={(side, deck) =>
+                                setAiDecks((pair) => ({
+                                  ...pair,
+                                  [side]: deck,
+                                }))
+                              }
                               onParticipantBRunnerDeckSource={
                                 setParticipantBRunnerDeckSource
                               }

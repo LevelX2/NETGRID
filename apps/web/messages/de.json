@@ -882,6 +882,7 @@
         "random": "Deterministisch zufällig"
       },
       "aiDeckUnavailable": "Diese KI-Deckauswahl ist für den gewählten Kartenpool nicht verfügbar.",
+      "aiDeckPairHelp": "Die beiden KI-Decks wählst du oben direkt unter deinen Decks aus.",
       "aiBRunnerDeck": "KI B · Runner-Deck",
       "aiRunnerDeck": "KI · Runner-Deck",
       "participantBRunnerDeck": "Teilnehmer B · Runner-Deck",
