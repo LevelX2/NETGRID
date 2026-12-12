@@ -342,7 +342,15 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   `fixture_invalid`. Exakte Aktionsbindungen verwenden
   `acceptableActions: [{ actionId: ... }]`; Plan- und Capability-Erwartungen
   liegen unter `planExecution`. Nicht ausgewertete Feldnamen dürfen keinen
-  scheinbar grünen Verhaltenstest erzeugen.
+  scheinbar grünen Verhaltenstest erzeugen. Das [JSON-Schema](../../data/schemas/ai-decision-checkpoint-v1.schema.json)
+  und die Laufzeitprüfung akzeptieren nur befüllte Bedingungen. Die
+  Metadaten unter `testModel` beschreiben den Testaufbau.
+- Gebote werden über den Betrag in `mustSelectValues` geprüft. Bei einer
+  geordneten Kartenauswahl prüft `selectedDefinitionIdsPrefix` die sichtbaren
+  Kartendefinitionen in der gewählten Reihenfolge. Sind mehrere Kopien
+  gleichwertig, prüft die Engine-Fortsetzung, welche konkrete Karte in die
+  Hand gelangt und wie die übrigen Karten zurückgelegt werden. Verbotene
+  Options-IDs und Werte müssen als wählbare Alternativen vorliegen.
 - Prüft ein Checkpoint eine Aktion, beschreiben Typ, sichtbare Quelle und
   Ziel die zulässigen Angebote. Bei Banken unterscheiden `hostedCreditAddAmount`
   und `hostedCreditTakeAmount` das Laden von der Auszahlung. Für mehrere

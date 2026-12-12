@@ -27,6 +27,8 @@ describe("match 03575 runner decision checkpoints", () => {
     for (const choice of [
       { mustSelectValues: [0] },
       { mustNotSelectValues: [1] },
+      { mustNotSelectValues: [999] },
+      { mustNotSelectOptionIds: ["unavailable-bid"] },
     ]) {
       checkpoint.expectation = { choice };
       expect(runAiDecisionCheckpoint(checkpoint)).toMatchObject({
@@ -71,7 +73,7 @@ describe("match 03575 runner decision checkpoints", () => {
       delete latestCorpBid.publicPayload.traceStrength;
       publishOpenTraceBid(checkpoint);
       checkpoint.expectation = {
-        choice: { mustSelectOptionIds: ["bid_1"] },
+        choice: { mustSelectValues: [1] },
       };
     });
 
