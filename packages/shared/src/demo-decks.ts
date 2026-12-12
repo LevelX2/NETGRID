@@ -1,4 +1,4 @@
-import type { DeckDefinition } from "./index";
+import type { DeckDefinition } from "./game-setup";
 import type { DemoDeckId } from "./demo-fixtures";
 
 /** Testinterne Mechanik-Fixtures; normale Produktpfade verwenden echte Deck-Snapshots. */

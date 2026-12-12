@@ -1,0 +1,101 @@
+import type {
+  SubroutineType,
+  TraceSuccessEffect,
+  MaintenanceEntryCostDefinition,
+} from "./card-definitions";
+import type { DamageType } from "./game-types";
+import type { CardDefinitionId, CardInstanceId } from "./identifiers";
+
+export type VisibleEffectiveSubroutine = {
+  dieReward?: {
+    dieFaces: 6;
+    creditOnResults: readonly number[];
+    creditAmount: number;
+    drawAmount: number;
+  };
+  programTarget?: "faceup_runner_controlled_programs";
+  eligibleProgramTargetCount?: number;
+  id: string;
+  type: SubroutineType;
+  amount?: number;
+  /** Public damage type for an effective visible damage subroutine. */
+  damageType?: DamageType;
+  traceLimit?: number;
+  runFutureStrengthCancelPaymentAmount?: number;
+  traceSuccessEffect?: TraceSuccessEffect;
+  deflectorTarget?: "archives" | "any_data_fort" | "subsidiary_data_fort";
+  deflectorCost?: number;
+  deflectorAutoBreakIfNoTarget?: boolean;
+  breakTags?: readonly string[];
+  modes?: readonly {
+    id: string;
+    costs: readonly MaintenanceEntryCostDefinition[];
+    subroutine: VisibleEffectiveSubroutine;
+  }[];
+  sourceDefinitionId?: CardDefinitionId;
+  sourceTitle?: string;
+  dynamicSourceKind?:
+    | "additional_subroutine"
+    | "run_duration_additional_subroutine";
+  unbrokenRunEffect?: {
+    addsFutureEndTheRunSubroutines?: number;
+    increasesFutureBreakCostPerSubroutine?: number;
+    increasesFutureIceStrength?: number;
+    preventsFutureBreaking?: boolean;
+    addsFutureEncounterCost?: number;
+    preventsJackOut?: boolean;
+    causesDamageOrProgramTrash?: boolean;
+    createsRunLockOrActionTax?: number;
+  };
+};
+
+export type VisibleConditionalEncounterEffect =
+  | {
+      kind: "corp_paid_add_end_the_run_subroutine";
+      creditCost: number;
+    }
+  | {
+      kind: "random_strength_or_derez_auto_pass";
+      dieFaces: 6;
+      autoPassResult: 6;
+      maxStrengthBonus: number;
+    };
+
+/** Public geometry bound to the quoted ICE, without hidden outer ICE identities. */
+export type IceEncounterGeometry =
+  | { kind: "installed"; outerIceCount: number }
+  | { kind: "temporary" };
+
+export type VisibleEffectiveIceRunQuote = {
+  /** Exact current receipt or explicitly conditional entry using the same board. */
+  installedCardEncounter?: {
+    assumption: "current_encounter" | "same_installed_cards_at_entry";
+    stateVersion: number;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    installedCount: number;
+    value: number;
+  };
+  conditionalIcebreakerStrength?: import("./conditional-icebreaker-strength-quote").ConditionalIcebreakerStrengthQuote;
+  /** Exact current-encounter rule, never carried into a later encounter. */
+  runnerStrengthReductionsIgnored?: true;
+  iceInstanceId: CardInstanceId;
+  iceDefinitionId: CardDefinitionId;
+  effectiveStrength: number;
+  /** Unrezzed and maintained outer ICE count; temporary encounters have no installed position. */
+  iceGeometry?: IceEncounterGeometry;
+  /** Public current-board strength with encounter-only modifiers applied; no lifecycle simulation. */
+  encounterStrength?: number;
+  subroutines: VisibleEffectiveSubroutine[];
+  breakSubroutineAdditionalCostPerSubroutine?: number;
+  breakSubroutineCostSourceDefinitionIds?: CardDefinitionId[];
+  breakSubroutineCostSourceTitles?: string[];
+  encounterTemporaryTraceCredits?: number;
+  conditionalEncounterEffects?: VisibleConditionalEncounterEffect[];
+};
+
+/** The Engine selects the future proof from the actual existing rez flags.
+ * A missing/incomplete proof never authorizes a different domain. */
+export type VisibleCorpIcePostInstallRezQuoteDomain =
+  | "single_source_rez"
+  | "joint_rez_composition";

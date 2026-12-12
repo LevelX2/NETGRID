@@ -1,0 +1,710 @@
+import type {
+  CardInstanceId,
+  CardDefinitionId,
+  RunId,
+  CanonicalCapabilityId,
+  TraceId,
+  RunnerPaymentWindowId,
+} from "./identifiers";
+import type { ServerId } from "./server-ids";
+import type {
+  Side,
+  TraceRulesProfile,
+  Phase,
+  TimingPointId,
+  Winner,
+  GameEndReason,
+  CounterType,
+  DamageType,
+} from "./game-types";
+import type { LegalAction } from "./legal-actions";
+import type {
+  ChoiceRequest,
+  PendingChoice,
+  TemporaryProgramInstallReturn,
+} from "./pending-choices";
+import type { RulesBaseline } from "./baselines";
+import type { RandomDrawRecord } from "./random-purpose";
+import type {
+  CorpState,
+  RunnerState,
+  SpecialZoneState,
+  CardInstance,
+} from "./card-zones";
+import type { GameJournalEvent } from "./events";
+import type { SetupState, DeckPublicMetadata } from "./game-setup";
+import type {
+  HqInstallRezSequenceState,
+  PendingAddTagContinuation,
+  TagAvoidanceDrawFrame,
+  CardCreditGainContinuation,
+  RunnerDrawSequence,
+  RunnerDelayedEffectInstance,
+} from "./pending-effects";
+import type {
+  PurgeableRunnerVirusCounterType,
+  RestrictedActionGrantBucket,
+  PurgeableRunnerVirusCounterState,
+  CorpActionDebtState,
+  ActionEconomyState,
+  RunnerVirusPurgeWindowState,
+} from "./turn-state";
+import type {
+  CorpDrawTransaction,
+  CardEffectDrawContinuation,
+} from "./draw-state";
+import type {
+  ImminentEvent,
+  EventModificationWindow,
+  ReplacementWindow,
+  EventModificationTestHarness,
+  SpecialZoneTestHarness,
+} from "./event-windows";
+import type { RunState, MultiServerSuccessSequenceState } from "./run-state";
+import type { TraceState } from "./trace-state";
+
+export type GameState = {
+  /** Captured pass effect: source departure never cancels its pending result. */
+  strengthCounterTransfer?: {
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    runId: RunId;
+    serverId: Exclude<ServerId, "new_remote">;
+    sourcePosition: number;
+    usedBreakerIds: CardInstanceId[];
+    targetId?: CardInstanceId;
+    returnActiveSide: Side;
+  };
+  rulesFormatId: import("./rules-format").RulesFormatId;
+  rulesFormatRevision: string;
+  uniqueCleanup?: {
+    originActionId: string;
+    originAction: LegalAction;
+    side: Side;
+    definitionId: CardDefinitionId;
+    candidateIds: CardInstanceId[];
+    suspendedChoice?: ChoiceRequest;
+  };
+  /** Private, action-local provenance when a mandatory rule checkpoint resumes a choice. Cleared before commit. */
+  choiceContinuationOriginAction?: LegalAction;
+  /** Persists through immediate run cleanup and pending success reactions. */
+  lastSuccessfulRunId?: RunId;
+  /** Fort successes in the current and last completed Runner turn.
+   * Null distinguishes a turn that does not exist from one without successes.
+   * Collapsed forts are removed before their IDs can be reused.
+   */
+  runnerTurnRunHistory: {
+    current: Array<Exclude<ServerId, "new_remote">> | null;
+    previous: Array<Exclude<ServerId, "new_remote">> | null;
+  };
+  matchId: string;
+  baseline: RulesBaseline;
+  traceRulesProfile?: TraceRulesProfile;
+  stateVersion: number;
+  turnSerial?: number;
+  seed: string;
+  /** Actual basic advances and uninterrupted installations since the Corp turn began. */
+  corpDevelopment: {
+    turnSerial: number;
+    basicAdvanceCount: number;
+    continuouslyInstalledCardIds: CardInstanceId[];
+  };
+  /** Actual positive receipt, even when no scored reaction source exists yet. */
+  runnerTagReceiptTurnSerial?: number;
+  pendingTagDamageReactions?: {
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      damageType: "net";
+      amount: number;
+    }>;
+    resolving?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      damageType: "net";
+      amount: number;
+    };
+  };
+  /** Paid/resolved fort restrictions survive their source, but never their turn. */
+  turnServerRunRestrictions?: Array<{
+    turnSerial: number;
+    serverId: Exclude<ServerId, "new_remote">;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    sourceAbilityId: string;
+  }>;
+  /** First maintenance entry is tracked even before a reward agenda is scored. */
+  maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
+  /** First actual damage event, including turns without an active reward source. */
+  firstRunnerDamageThisTurn?: { turnSerial: number; damageId: string };
+  pendingFirstDamageRewards?: {
+    turnSerial: number;
+    damageId: string;
+    returnActiveSide: Side;
+    resumeTurn?: "runner_start" | "runner_end";
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+    }>;
+    drawing?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      drawnCount: number;
+      drawSequenceId?: number;
+    };
+  };
+  /** Completed normal maintenance, including turns with no reward source. */
+  normalMaintenanceThisTurn?: { turnSerial: number; controllers: Side[] };
+  /** First actual basic Advance inside each fort, regardless of reward sources. */
+  normalRootAdvanceThisTurn?: {
+    turnSerial: number;
+    serverIds: Array<Exclude<ServerId, "new_remote">>;
+  };
+  pendingNormalAdvanceRewards?: {
+    originActionId: string;
+    turnSerial: number;
+    serverId: Exclude<ServerId, "new_remote">;
+    targetCardId: CardInstanceId;
+    /** Optional advance-menu decision, valid until an intervening choice or reaction. */
+    selectedSourceCardIds?: CardInstanceId[];
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      creditCost: number;
+      amount: number;
+    }>;
+  };
+  /** Paid Runner on-play effects resume after draw windows or a later tag choice. */
+  pendingRunnerOnPlay?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    originAction: LegalAction;
+    turnSerial: number;
+    nextEffectIndex: number;
+    creditGainOrdinal: number;
+    stage: "effects" | "tag_choice";
+    selectedTagAmount?: number;
+  };
+  /** Ordered draw, then one optional ordinary hand installation without another action. */
+  pendingRunnerDrawInstall?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    originActionId: string;
+    turnSerial: number;
+    stage: "drawing" | "choosing" | "installing";
+    drawnCount: number;
+    drawSequenceId?: number;
+    normalInstallActionId?: string;
+    installAction?: LegalAction;
+  };
+  pendingNormalMaintenanceRewards?: {
+    turnSerial: number;
+    targetCardId: CardInstanceId;
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+    }>;
+    drawing?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      drawnCount: number;
+      drawSequenceId?: number;
+    };
+  };
+  /** Automatic scored-agenda gains; an ordinary replacement may suspend them. */
+  pendingMaintenanceEntryCreditRewards?: {
+    returnActiveSide?: Side;
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+    }>;
+    suspendedChoice?: PendingChoice;
+  };
+  randomCounter: number;
+  randomDrawRecords: RandomDrawRecord[];
+  aiTurnPlanRandomCounter?: number;
+  aiTurnPlanRandomDrawRecords?: AiTurnPlanRandomDrawRecord[];
+  activeSide: Side;
+  phase: Phase;
+  timingPoint: TimingPointId;
+  corp: CorpState;
+  runner: RunnerState;
+  specialZones?: SpecialZoneState;
+  cardInstances: Record<CardInstanceId, CardInstance>;
+  eventLog: GameJournalEvent[];
+  winner: Winner | null;
+  gameEndReason?: GameEndReason;
+  agendaPointsToWin: number;
+  setup?: SetupState;
+  /** An exchange has already paid its costs; resume only its bound normal install. */
+  pendingRunnerProgramSwap?: {
+    originActionId: string;
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    capabilityId: CanonicalCapabilityId;
+    returnedProgramId: CardInstanceId;
+    programCardId: CardInstanceId;
+    normalInstallActionId: string;
+    installAction: LegalAction;
+  };
+  pendingChoice?: PendingChoice;
+  pendingAardvarkBreakerContinuation?: {
+    aardvarkId: CardInstanceId;
+    breakerId: CardInstanceId;
+    encounteredIceId: CardInstanceId;
+    originalLegalAction: LegalAction;
+    createdAtStateVersion: number;
+  };
+  hqUpgradeInstallSequence?: {
+    originActionId: string;
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    eligibleCardIds: CardInstanceId[];
+    installedCardIds: CardInstanceId[];
+    serverId?: Exclude<ServerId, "new_remote">;
+    maxCards: number;
+    drawCount: number;
+    creditsPaid: number;
+    stage: "install" | "drawing";
+    handSizeBeforeDraw?: number;
+  };
+  hqInstallRezSequence?: HqInstallRezSequenceState;
+  pendingAddTagContinuation?: PendingAddTagContinuation;
+  tagAvoidanceDrawFrames?: TagAvoidanceDrawFrame[];
+  corpHandArchiveSequence?:
+    | {
+        kind: "draw_bottom";
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        stage: "drawing" | "choose";
+      }
+    | {
+        kind: "rd_reorder_draw";
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        maxLookCount: number;
+        drawCount: number;
+        topCardIds: CardInstanceId[];
+        stage: "arrange" | "drawing";
+      }
+    | {
+        kind: "draw_discard";
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        discardCount: number;
+        stage: "drawing" | "choose";
+      }
+    | {
+        kind: "archives_bottom";
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+      }
+    | {
+        kind: "hq_before_access";
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        runId: RunId;
+        stage: "choose" | "drawing";
+      }
+    | {
+        kind: "access_recovery";
+        runId: RunId;
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        targets: Array<{
+          cardId: CardInstanceId;
+          definitionId: CardDefinitionId;
+        }>;
+        decidedSources: CardInstanceId[];
+        completeCurrentAccess: boolean;
+      };
+  pendingAccessEffectDamageContinuation?: {
+    sourceCardId: CardInstanceId;
+    effectIndex: number;
+    damageStepIndex: number;
+    nextStepIndex: number;
+    /** Damage was published before a post-damage reaction suspended the steps. */
+    damageResolved?: true;
+    accessZone: "installed" | "hq" | "rd" | "archives";
+  };
+  pendingTraceProgramTrashContinuation?: {
+    traceId: TraceId;
+    traceStep: "start_reaction" | "runner_bid" | "post_bid_link";
+    additionalTagAmount?: number;
+  };
+  pendingTraceHardwareWreckerContinuation?: {
+    sourceDefinitionId: CardDefinitionId;
+    sourceCardInstanceId: CardInstanceId;
+    traceId: TraceId;
+    damageAmount: number;
+    stage: "select_hardware" | "trash_prevention";
+    targetHardwareId?: CardInstanceId;
+  };
+  pendingRunStartDamageContinuation?: {
+    runId: RunId;
+    counterEffectIndex: number;
+    nextCounterOrdinal: number;
+    counterCount: number;
+    sourceDefinitionId: CardDefinitionId;
+    counterType: CounterType;
+    damageType: DamageType;
+    amountPerCounter: number;
+    totalDamageAmount: number;
+    totalCardsTrashed: number;
+  };
+  pendingOnPlayDamageContinuation?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    originAction: LegalAction;
+    damageEffectIndex: number;
+    nextEffectIndex: number;
+    creditGainOrdinal: number;
+    damageResolved?: true;
+  };
+  pendingDamageFollowup?: {
+    kind: "trash_corp_source";
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+  };
+  pendingCorpCreditGainReplacement?: {
+    requestedAmount: number;
+    baseAmount: number;
+    bonusAmount: number;
+    creditsBefore: number;
+    modifierSourceDefinitionIds: CardDefinitionId[];
+    investmentFirmSourceIds: CardInstanceId[];
+    sourceDefinitionId?: CardDefinitionId;
+    sourceCardId?: CardInstanceId;
+    sourceKind: string;
+    sourceReason: string;
+    continuation?: CardCreditGainContinuation;
+  };
+  pendingRunStartSourceOrder?: {
+    runId: RunId;
+    remaining: Array<{
+      kind: "card_implementation" | "random_strength";
+      sourceCardId: CardInstanceId;
+    }>;
+  };
+  pendingPreventableTrashCostContinuation?: {
+    kind: "runner_run_strength_boost";
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetCardId: CardInstanceId;
+    runId: RunId;
+    amount: number;
+  };
+  pendingRevealedStackProgramInstall?: {
+    choice: ChoiceRequest;
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    selectedProgramId: CardInstanceId;
+    runId: RunId;
+    trashResolved: boolean;
+    sourceTrashed?: boolean;
+    backedUpOnDefinitionId?: CardDefinitionId;
+    prevention?: {
+      sourceDefinitionId: CardDefinitionId;
+      disposition: "trashed" | "returned" | "retained";
+      preventedCount: number;
+      paidCredits?: number;
+    };
+  };
+  pendingRunEndTrashContinuation?: {
+    runId: RunId;
+    deferActionDebtConsumption: boolean;
+    remainingSourceCardIds: CardInstanceId[];
+    activeSourceCardId?: CardInstanceId;
+    activeSourceDefinitionId?: CardDefinitionId;
+    effectCount: number;
+    preventedOrReplacedCount: number;
+    trashedDefinitionIds: CardDefinitionId[];
+  };
+  pendingBrokenIceVirusCounterChoice?: {
+    counterType: "pattel";
+    sources: Array<{
+      sourceCardId: CardInstanceId;
+      amount: number;
+    }>;
+    targetIceIds: CardInstanceId[];
+  };
+  pendingRunnerInstalledMultiTrash?: {
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    effectKind:
+      | "trash_runner_resources_if_tagged"
+      | "trash_runner_resources"
+      | "installed_hardware_trash_by_counter"
+      | "access_hardware_trash_by_advancement"
+      | "access_program_trash_by_advancement"
+      | "access_daemon_trash";
+    targetCardType: "resource" | "hardware" | "program" | "daemon";
+    minimumTargets: number;
+    maximumTargets: number;
+    selectionOrdering: "ordered" | "unordered";
+    excludesSubtype?: string;
+    eligibleTargets: Array<{
+      cardInstanceId: CardInstanceId;
+      choiceValue: string;
+    }>;
+  };
+  pendingVirusCounterPrevention?: {
+    targets: Array<
+      | {
+          kind: "card";
+          cardId: CardInstanceId;
+          counterType: CounterType;
+        }
+      | {
+          kind: "corp_pool";
+          counterType: PurgeableRunnerVirusCounterType;
+        }
+      | {
+          kind: "server_pool";
+          serverId: Exclude<ServerId, "new_remote">;
+          counterType: PurgeableRunnerVirusCounterType;
+        }
+      | {
+          kind: "pox_server";
+          serverId: Exclude<ServerId, "new_remote">;
+        }
+      | {
+          kind: "fait_server";
+          serverId: Exclude<ServerId, "new_remote">;
+        }
+    >;
+  };
+  pendingCorpDraw?: CorpDrawTransaction;
+  /** Ordered card effects resume only after the actual Runner draw and its choices. */
+  pendingCardEffectDrawContinuation?: CardEffectDrawContinuation;
+  runnerDrawSequence?: RunnerDrawSequence;
+  imminentEvent?: ImminentEvent;
+  temporaryProgramInstallReturns?: TemporaryProgramInstallReturn[];
+  eventModificationWindow?: EventModificationWindow;
+  replacementWindow?: ReplacementWindow;
+  runnerTagAvoidanceCredits?: number;
+  runnerActionsPerTurnOverride?: number;
+  runnerPermanentMeatDamagePrevention?: boolean;
+  eventModificationHarness?: EventModificationTestHarness;
+  runnerCostPenaltySupportWindow?: {
+    windowId: RunnerPaymentWindowId;
+    originalActionId: string;
+    amountDue: number;
+    kind: "cost" | "penalty";
+    createdAtStateVersion: number;
+    runnerCreditTarget?: number;
+    prepaidRunContinuation?: {
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      sourceAbilityId: CanonicalCapabilityId;
+      targetServerId: Exclude<ServerId, "new_remote">;
+      paidActivationStateVersion: number;
+    };
+    paymentContext?:
+      | "runner_pool"
+      | "runner_install"
+      | "runner_program_install"
+      | "runner_run"
+      | "runner_run_start"
+      | "runner_access_trash"
+      | "runner_steal_agenda"
+      | "runner_trace_bid"
+      | "runner_activated_ability";
+  };
+  specialZoneHarness?: SpecialZoneTestHarness;
+  deckMetadata?: {
+    runner: DeckPublicMetadata;
+    corp: DeckPublicMetadata;
+  };
+  run?: RunState;
+  trace?: TraceState;
+  temporaryIceStrengthModifiersUntilEndOfTurn?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetIceId: CardInstanceId;
+    amount: number;
+    turnSerial: number;
+    expires: "turn_end";
+  }>;
+  temporaryBreakerStrengthModifiersUntilEndOfTurn?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetBreakerId: CardInstanceId;
+    amount: number;
+    turnSerial: number;
+    expires: "turn_end";
+  }>;
+  temporaryRunnerMemoryLimitModifiersUntilEndOfTurn?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+    turnSerial: number;
+    expires: "turn_end";
+  }>;
+  secretSpendComparison?: {
+    source: "secret_spend_compare";
+    runId: RunId;
+    sourceIceId: CardInstanceId;
+    subroutineIndex: number;
+    corpSpend?: number;
+  };
+  secretSpendGuessRunSecret?: {
+    sourceCardId: CardInstanceId;
+    hiddenAmount: number;
+  };
+  delayedAccessEffects?: Array<{
+    kind: "delayed_agenda_access_replacement";
+    agendaId: CardInstanceId;
+    serverId: Exclude<ServerId, "new_remote">;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    resolveAt: "runner_start_turn";
+  }>;
+  runnerDelayedEffectInstances?: RunnerDelayedEffectInstance[];
+  activeObligationDebtCount?: number;
+  corpTemporaryInstallRezCredits?: {
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    remaining: number;
+    usableFor: "corp_install_or_rez";
+    returnUnusedAtTurnEnd: true;
+  };
+  exposePreventionWindow?: {
+    targetCardId: CardInstanceId;
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    scope: "inside_data_fort" | "any_installed";
+    createdAtStateVersion: number;
+  };
+  corpBonusAgendaPoints?: number;
+  identityAbilityUsage?: Partial<
+    Record<
+      Side,
+      { setupAbilities: string[]; turn: number; usedThisTurn: string[] }
+    >
+  >;
+  runnerTurnFlags?: {
+    stoleAgendaThisTurn: boolean;
+    stoleAgendaLastTurn: boolean;
+    stolenAgendaIdsThisTurn?: CardInstanceId[];
+    stolenAgendaAdvancementCountersThisTurn?: number;
+    stolenAgendaAdvancementCountersLastTurn?: number;
+    runnerReceivedTagThisTurn?: boolean;
+    stoleResearchAgendaThisTurn?: boolean;
+    stoleGrayOpsAgendaThisTurn?: boolean;
+    stoleBlackOpsAgendaThisTurn?: boolean;
+    runAttemptsThisTurn?: number;
+    runAttemptsLastTurn?: number;
+    runAttemptsThisGame?: number;
+    trashedNodeThisTurn?: boolean;
+    trashedNodeLastTurn?: boolean;
+    trashedAdvertisementThisTurn?: boolean;
+    trashedTransactionsThisTurn?: boolean;
+    pendingSequences?: MultiServerSuccessSequenceState[];
+    installedResourceIdsThisTurn?: CardInstanceId[];
+    installedResourceIdsLastTurn?: CardInstanceId[];
+    successfulHqRunThisTurn?: boolean;
+    successfulRdRunThisTurn?: boolean;
+    successfulRunThisTurn?: boolean;
+    lastSuccessfulRunServerId?: Exclude<ServerId, "new_remote">;
+    blackOpsLiberatedOrTrashedDuringSuccessfulHqOrRdRunThisTurn?: boolean;
+    damagePreventionUsage?: Record<CardInstanceId, number>;
+    /** Continuous across turns; each spent runner action advances the ordinal. */
+    runnerActionOrdinal?: number;
+    /** Present only while the root runner action is being initiated. */
+    currentRunnerActionOrdinal?: number;
+    lastDamageRunnerActionOrdinal?: number;
+    abilityUsedSourceIdsByLimitKey?: Record<string, CardInstanceId[]>;
+    restrictedActionGrants?: RestrictedActionGrantBucket;
+    startOfTurnFloatingCreditsApplied?: boolean;
+    incubatorPendingTransforms?: number;
+    bonusRunPending?: boolean;
+    forgoNextActionPending?: boolean;
+    forgoNextActionsPending?: number;
+    /** Public causes retained until the deferred action debt is actually consumed. */
+    futureActionDebtSources?: Array<{
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      precedingActions: number;
+    }>;
+    runLockActionsPending?: number;
+    runnerRunLockCreditCost?: number;
+    valuPakProgramInstallActionsRemaining?: number;
+    valuPakTemporaryProgramInstallCredits?: number;
+    delayedInstallStartTurnResolvedSourceIds?: CardInstanceId[];
+    runnerStartOfTurnResolvedSourceIds?: CardInstanceId[];
+    successfulRunExtraRunPending?: boolean;
+    successfulRunExtraRunUsedThisTurn?: boolean;
+    delayedEndTurnEffects?: Array<{
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      abilityKey: string;
+      kind: "damage";
+      damageType: DamageType;
+      amount: number;
+      preventable: boolean;
+    }>;
+    delayedCorpInstalledCardTrashAtTurnEndIds?: CardInstanceId[];
+    persistentModifiers?: Array<{
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      kind: "runner_extra_actions_per_turn";
+      amount: number;
+    }>;
+    corpRezzedIceThisTurn?: number;
+    lastRezzedBlackIceThisTurn?: {
+      cardId: CardInstanceId;
+      definitionId: CardDefinitionId;
+      serverId: Exclude<ServerId, "new_remote">;
+    };
+    runOnlyActionUsedSourceIdsThisTurn?: CardInstanceId[];
+  };
+  corpTurnFlags?: {
+    /** Completed ICE installations during the Corp turn, irrespective of later zone changes. */
+    installedIceThisTurn: boolean;
+    /** Snapshot of the last completed Corp turn; false before the first one. */
+    installedIceLastTurn: boolean;
+    scoredBlackOpsAgendaThisTurn: boolean;
+    scoredBlackOpsAgendaLastTurn: boolean;
+    restrictedActionGrants?: RestrictedActionGrantBucket;
+    edgerunnerTempsInstallActionsRemaining?: number;
+    counterPreventionUsedSourceIdsThisTurn?: CardInstanceId[];
+    scoredAgendaStartDrawChoiceResolvedSourceIds?: CardInstanceId[];
+    scoredAgendaStartDrawChoiceSelectedSourceIds?: CardInstanceId[];
+    corpStartOfTurnResolvedSourceIds?: CardInstanceId[];
+    pdcaUsedSourceIdsThisTurn?: CardInstanceId[];
+    fortActivityServerIdsSinceCorpTurnStart?: Array<
+      Exclude<ServerId, "new_remote">
+    >;
+  };
+  ambushHarness?: {
+    enabled: boolean;
+    triggerDefinitionId?: CardDefinitionId;
+  };
+  poxCountersByServer?: Partial<
+    Record<Exclude<ServerId, "new_remote">, number>
+  >;
+  serverAgendaCostCountersByServer?: Partial<
+    Record<Exclude<ServerId, "new_remote">, number>
+  >;
+  spyCountersByServer?: Partial<
+    Record<Exclude<ServerId, "new_remote">, number>
+  >;
+  purgeableRunnerVirusCounters?: PurgeableRunnerVirusCounterState;
+  corpRunnerVirusCounterPreventionCharges?: number;
+  corpActionDebt?: CorpActionDebtState;
+  actionEconomy?: ActionEconomyState;
+  runnerVirusPurgeWindow?: RunnerVirusPurgeWindowState;
+  runnerAgendaPointsToForfeit?: number;
+  cancelledDamagePreventionSourceIdsUntilEndOfTurn?: CardInstanceId[];
+};
+
+export type AiTurnPlanRandomDrawRecord = RandomDrawRecord & {
+  domain: "ai_turn_plan_selection";
+};
