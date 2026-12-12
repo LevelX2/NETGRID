@@ -293,6 +293,7 @@ export type DeckImportResult =
 
 export type EngineDeckDefinition = {
   id: string;
+  sourceDeckId?: string;
   name: string;
   side: DeckSide;
   identity: CardDefinitionId;
@@ -490,6 +491,7 @@ export function computeDeckHash(snapshot: DeckSnapshot): string {
 export function buildEngineDeck(snapshot: DeckSnapshot): EngineDeckDefinition {
   return {
     id: snapshot.deckSnapshotId,
+    sourceDeckId: snapshot.sourceDeckId,
     name: snapshot.name,
     side: snapshot.side,
     identity: snapshot.identityCardId,
