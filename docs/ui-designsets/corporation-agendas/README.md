@@ -71,7 +71,7 @@ node --import tsx --test scripts/lib/corporation-agenda-card-renderer.test.mjs s
 corepack pnpm --filter @netgrid/web exec vitest run app/corporation-agenda-card-images.test.tsx
 ```
 
-Die Regression prüft die tatsächlichen PNG-Dateien, API-Auflösung, beide
+Die Regression prüft die tatsächlichen WebP-Dateien, API-Auflösung, beide
 Kartensprachen, vollständigen Satz und gerenderte Deck-/Spielansichten.
 Native Installation, Entwicklung, Wertung, Zugriff und Diebstahl laufen durch
 die Engine und Replayprüfung. Die sichtbare Chronik wird in DE/EN/FR aus

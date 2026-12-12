@@ -1,6 +1,6 @@
 # Deutsche Originalset-Upgrades
 
-Stand: 02.12.2026
+Stand: 12.12.2026
 
 Alle 26 Originalset-Upgrades besitzen eigene, geprüfte Illustrationen und
 vollständige deutsche Kartenbilder im gemeinsamen Silberrahmen.
@@ -15,15 +15,7 @@ mit den 18 Upgrades aus Proteus und Classic sowie den deutschen Vergleichsbilder
 
 ## Gemeinsame Bildrichtung und Rahmen
 
-Die Motive stehen groß und scharf im Vordergrund. Klar erkennbare Personen,
-Bauten und Geräte mit greifbaren Materialien tragen die Karte; ruhige
-Hintergründe und sparsame Lichtakzente lassen sie auch klein lesbar bleiben.
-Keine verwaschene Malerei, Nebelschleier, starke Tiefenunschärfe oder
-abstrakten Diagramme der Karteneffekte. Die Bilder enthalten keine
-Beschriftung, Rahmen oder Logos. Gesichter und entscheidende Motivteile
-liegen unterhalb der Titelleiste. Die vollständigen tatsächlich verwendeten
-Prompts und Illustrationen sind je Karte verlinkt; alle Bilder stammen aus
-dem integrierten Imagegen-Werkzeug.
+Die [Bildsprache von 1996](../../set-design/knowledge/set-design-defaults.md#bildsprache-des-klassischen-netrunner) verbindet gemalte Szenen, frühe Computergrafik und Collagen. So zeigen die Stadtnetze eine eigene Perspektive auf den Ort. Paris erscheint als zerrissene Fotografie, Singapur als geometrische Orchidee aus Hafenanlagen. Die Bildquelle und der jeweils verwendete Prompt sind bei der Karte verlinkt.
 
 Alle veröffentlichten Upgrades verwenden den aktuellen silbernen Geräte-Rahmen
 aus `../maintenance-window/frames.mjs`, mit seitlichen Gerätegehäusen, großem
@@ -106,7 +98,7 @@ Bei Runs hier darf der Runner keine Worms nutzen.
 
 Nutzt er bei ungerezztem Erdferkel einen Worm, darfst du Erdferkel rezzen und den Worm trashen. Für diesen Worm am aktuellen ICE bezahlte Credits verfallen wirkungslos. Er darf das ICE mit weiteren Icebreakern brechen.
 
-**Motiv:** Ein autonomes Abwehrprogramm in Gestalt eines metallischen Erdferkels zieht mit einer leuchtenden Zunge einen segmentierten Datenwurm aus einer Glasfaserleitung. Lange Schnauze, große Ohren und kräftige Vorderklauen ergeben eine klare Silhouette. Tiefblau und Türkis gegen orangefarbene Störfunken; dynamische Seitenansicht mit gut sichtbarem Wurm.
+Ein verchromtes Erdferkel saugt mit seiner langen Faltenschnauze einen Datenwurm ein.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_349_aardvark.png) · [Verwendeter Imagegen-Prompt](prompts/erdferkel-v1.md)
 
@@ -114,7 +106,7 @@ Nutzt er bei ungerezztem Erdferkel einen Worm, darfst du Erdferkel rezzen und de
 
 Alle ICE auf diesem Datenfort haben +1 Stärke.
 
-**Motiv:** Ein abgenutzter Großrechner mit Röhrenmonitoren, massiven Steckverbindern und dicht verdrahteten Relais steuert die Schutzwand eines modernen Datenforts. Bernsteinfarbene Signale aus der alten Anlage legen zusätzliche geometrische Schichten um ein kaltes blaues ICE-Tor. Die alte Technik wirkt sperrig, robust und überraschend wirksam.
+Eine alte Rechenmaschine steckt in der glatten Glaswand eines modernen Datenforts.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_350_antiquated-interface-routines.png) · [Verwendeter Imagegen-Prompt](prompts/schnittstellenroutinen-v1.md)
 
@@ -124,7 +116,7 @@ Nur in Neben-Datenforts installierbar.
 
 Greift der Runner hier auf Agenden zu, lege sie statt der Wertung ins Datenfort zurück. Zu Beginn seines nächsten Zuges wertet er jede davon, die noch dort liegt.
 
-**Motiv:** Ein goldener Datenkern schwebt in einem Schloss aus unmöglich ineinander verschachtelten Ringen und gefalteten Schlüsselflächen. Eine behandschuhte Hand erreicht fast den Kern, doch eine neue Schicht schiebt sich dazwischen. Violett, kaltes Weiß und Gold tragen die räumlich widersprüchliche Geometrie und den Eindruck einer verzögerten Öffnung.
+Schwarzweiße Reißverschlüsse verknoten sich um ein einzelnes gelbes Auge.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_351_bizarre-encryption-scheme.png) · [Verwendeter Imagegen-Prompt](prompts/bizarre-verschluesselung-v1.md)
 
@@ -132,7 +124,7 @@ Greift der Runner hier auf Agenden zu, lege sie statt der Wertung ins Datenfort 
 
 Die Installationskosten für ICE auf diesem Datenfort sind um 2 Credits reduziert.
 
-**Motiv:** Ein pragmatischer Sysop in abgewetzter Arbeitsjacke setzt an einer überfüllten Werkbank einfache würfel- und tetraederförmige ICE-Module zusammen. Wiederverwendete Platinen, Kabel und eine modulare Projektionskonsole zeigen seinen sparsamen Arbeitsstil. Halbfigur bei der Arbeit, warmes Werkstattlicht gegen grüne und türkise Projektionen.
+Chester Mix schiebt die Regler dreier Pulte wie an einem Mischpult.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_352_chester-mix.png) · [Verwendeter Imagegen-Prompt](prompts/chester-mix-v1.md)
 
@@ -140,7 +132,7 @@ Die Installationskosten für ICE auf diesem Datenfort sind um 2 Credits reduzier
 
 Wenn der Runner auf Chimäre zugreift, trashe einen installierten Daemon des Runners.
 
-**Motiv:** Eine digitale Mischkreatur mit Löwenkopf, Ziegenhörnern und einem serpentinenartigen Schweif springt aus einem scheinbar harmlosen Datentor. Ihre Klauen zerreißen einen schwebenden Daemon-Knoten, dessen Lichtverbindungen in einzelne Fragmente zerfallen. Dunkles Petrol und Violett mit scharfem weißblauem Licht am getroffenen Programm; der Sprung macht den Hinterhalt auch im kleinen Kartenausschnitt erkennbar.
+Löwe, Widder und Schlange teilen sich den Körper einer gezeichneten Bestie.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_353_chimera.png) · [Verwendeter Imagegen-Prompt](prompts/chimaere-v1.md)
 
@@ -150,7 +142,7 @@ Wenn der Runner auf Heulsuse zugreift, gib ihm 1 Crying-Counter. Jeder Crying-Co
 
 Der Runner kann für 1 Aktion und 2 Credits einen Crying-Counter entfernen.
 
-**Motiv:** Ein kompakter Störsender mit einer weiß keramischen, klagenden Maskenplatte steht groß im Vordergrund. Cyanfarbene Tränenspuren laufen zu den Antennen; ein Link-Strahl zerfällt in kantige rote Fragmente.
+Aus dem Lautsprecher eines Babyphons rollt eine gläserne Träne.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_354_crybaby.png) · [Verwendeter Imagegen-Prompt](prompts/heulsuse-v1.md)
 
@@ -160,7 +152,7 @@ Bei Runs hier kostet das Brechen jeder ICE-Subroutine zusätzlich 1 Credit.
 
 Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.
 
-**Motiv:** Ein massiver Stations-Netzknoten aus kantigem Kristallglas und Silber steht in Nahansicht. Wenige optische Leitungen verbinden ihn mit hintereinanderliegenden Schutzgittern; klare Facetten und kaltes Weiß-Cyan tragen das Motiv.
+Prismen und schmale Brücken schweben über der Erdkrümmung.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_355_crystal-palace-station-grid.png) · [Verwendeter Imagegen-Prompt](prompts/stationsnetz-crystal-palace-v1.md)
 
@@ -168,7 +160,7 @@ Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofor
 
 Wenn der Runner auf Eingreifteam zugreift und mindestens 1 Tag hat, verursache bei ihm 3 Fleischschaden.
 
-**Motiv:** Eine Einsatzleiterin in dunkler Konzern-Schutzausrüstung reagiert auf ein orangefarbenes Signal ihres Handgelenkgeräts. Ein zweites Teammitglied steht dicht hinter ihr; beide Figuren bleiben groß und scharf erkennbar.
+In einem Einsatzwagen wenden sich drei Frauen gleichzeitig dem Licht zu.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_356_dedicated-response-team.png) · [Verwendeter Imagegen-Prompt](prompts/eingreifteam-v1.md)
 
@@ -176,7 +168,7 @@ Wenn der Runner auf Eingreifteam zugreift und mindestens 1 Tag hat, verursache b
 
 Wenn der Runner auf Dieter Esslin zugreift, verursache bei ihm 1 Netzwerkschaden.
 
-**Motiv:** Ein kühl lächelnder Sysop mit kurz geschnittenem silbergrauem Haar und dunklem Technikmantel berührt einen großen Datenknoten. Von seinem Kontaktfinger läuft ein scharf begrenzter roter Impuls durch das blaue Netz.
+Dieter Esslin lächelt über einem elektrisch geladenen Kontaktfeld.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_357_dieter-esslin.png) · [Verwendeter Imagegen-Prompt](prompts/dieter-esslin-v1.md)
 
@@ -186,7 +178,7 @@ Passiert der Runner hier das letzte ICE oder startet einen Run ohne ICE, darfst 
 
 Zahle seine halben Rezkosten, abgerundet: Der Runner begegnet ihm. Der Run ist erst nach seiner Passage erfolgreich. Trashe es nach der Begegnung. Nur einmal pro Run hier.
 
-**Motiv:** Dr. Dreff steht als eigenständige Wissenschaftlerfigur groß vor einem kompakten ICE-Projektor. Mit einem schwarzen Speicherbaustein in der Hand ruft er eine frei schwebende, scharfkantige ICE-Barriere hervor, deren äußere Segmente schon zerfallen.
+In der Lupe des Doktors spiegelt sich ein winziger Wächter.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_358_dr-dreff.png) · [Verwendeter Imagegen-Prompt](prompts/dr-dreff-v1.md)
 
@@ -196,7 +188,7 @@ Wenn der Runner hier das letzte ICE passiert oder einen Run ohne ICE startet, da
 
 Nur einmal pro Run hier.
 
-**Motiv:** Jenny Jett als großes, scharfes Sysop-Porträt: kurze kupferrote Haare, asymmetrische Technikjacke und ein solides ICE-Modul in der Hand. Sie schiebt es in die innerste Aufnahme einer massiven Sicherheitskonsole; Gesicht, Hand und Mechanik tragen das Motiv.
+Jenny Jett rast auf einem Bürostuhl durch den Versorgungsschacht.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_359_jenny-jett.png) · [Verwendeter Imagegen-Prompt](prompts/jenny-jett-v1.md)
 
@@ -206,7 +198,7 @@ Die Rezkosten für Walls auf diesem Datenfort sind um 2 Credits reduziert. Alle 
 
 Rezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur 1 Region installiert sein; trashe ältere Regionen.
 
-**Motiv:** Ein markantes steinernes Netztor mit hellem Sandstein, tiefen Schutzlamellen und sauber eingelassenen Kupferleitungen steht groß im Vordergrund. Alte Mauerformen und präzise moderne Technik bilden ein wiedererkennbares Stadtnetz-Porträt.
+Die Gassen von Jerusalem gehen auf dem Stadtplan in Kupferbahnen über.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_360_jerusalem-city-grid.png) · [Verwendeter Imagegen-Prompt](prompts/stadtnetz-jerusalem-v1.md)
 
@@ -216,7 +208,7 @@ Nur in Neben-Datenforts installierbar. Rezze die Karte beim Installieren; du mus
 
 Hier darf 1 Agenda oder 1 Node mehr installiert sein. Verlässt sie installiert das Spiel und ist das Fort dadurch überbelegt, trashe hier 1 Agenda oder 1 Node.
 
-**Motiv:** Ein einzelner prägnanter Plaza-Bau mit zwei breiten Flügeln, einer gläsernen Verbindungsbrücke und großzügigen Eingangshallen füllt das Bild. Gebürstetes Metall, dunkler Stein und warmes Innenlicht geben dem zusätzlichen Raum ein konkretes architektonisches Motiv.
+Tief stehendes Sonnenlicht trifft durch eine Öffnung im Turm auf den Platz.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_361_namatoki-plaza.png) · [Verwendeter Imagegen-Prompt](prompts/namatoki-plaza-v1.md)
 
@@ -226,7 +218,7 @@ Alle Nodes und anderen Upgrades in diesem Datenfort kosten beim Trashen zusätzl
 
 Rezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur 1 Region installiert sein; trashe ältere Regionen.
 
-**Motiv:** Ein großer, wetterfester Netzverteiler am Hafen steht als eigenständiges Objekt im Vordergrund. Dicke Schutzgehäuse, verriegelte Wartungsklappen und schwere Seewall-Befestigungen vermitteln ein teures, widerstandsfähiges Stadtnetz.
+Über den Resten des alten Galveston ragen die neuen Gebäude auf Stelzen empor.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_362_new-galveston-city-grid.png) · [Verwendeter Imagegen-Prompt](prompts/stadtnetz-new-galveston-v1.md)
 
@@ -236,7 +228,7 @@ Während eines Runs auf dieses Datenfort darfst du ein hier installiertes ICE f�
 
 Nur einmal pro Run auf dieses Datenfort.
 
-**Motiv:** Olivia Salazar als klares, großes Sysop-Porträt in einer dunklen Konzernjacke. Mit ruhiger Hand betätigt sie einen mechanischen Rez-Schalter an einer soliden ICE-Konsole; Gesicht und greifbare Bedienung stehen im Mittelpunkt.
+Olivia Salazar bedient einen Hebel und lauscht zugleich ihrem Ohrhörer.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_363_olivia-salazar.png) · [Verwendeter Imagegen-Prompt](prompts/olivia-salazar-v1.md)
 
@@ -244,7 +236,7 @@ Nur einmal pro Run auf dieses Datenfort.
 
 Während eines Runs hier darfst du ein ungerezztes ICE dieses Forts gegen ein ICE aus HQ tauschen. Das neue ICE kommt verdeckt ins Spiel. Nur einmal pro Run hier.
 
-**Motiv:** Ein älterer Sysop mit silbernem Haar und präziser Arbeitsbrille steht groß an einem mechanischen ICE-Wechsler. Seine Hände führen zwei geschlossene Verteidigungskassetten an derselben Aufnahme vorbei; Gesicht und greifbare Mechanik bleiben klar erkennbar.
+Omni Kismet vertauscht Kugel und Würfel wie bei einem Zaubertrick.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_364_omni-kismet-ph-d.png) · [Verwendeter Imagegen-Prompt](prompts/omni-kismet-v1.md)
 
@@ -254,7 +246,7 @@ Lege beim Rezzen 3 Credits aus der Bank auf diese Karte. Nutze sie nur für Trac
 
 Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.
 
-**Motiv:** Ein großer Pariser Netzknoten verbindet geschwungene Messingstreben, dunkles Gusseisen und drei massive Energiekapseln. Ein heller Kalksteinbogen gibt dem Gerät einen eigenen architektonischen Charakter.
+Die Spiegelung des Eiffelturms in der Seine wird zur roten Leiterbahn.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_365_paris-city-grid.png) · [Verwendeter Imagegen-Prompt](prompts/stadtnetz-paris-v1.md)
 
@@ -262,7 +254,7 @@ Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofor
 
 Der Runner muss für das Stehlen jeder Agenda aus diesem Datenfort zusätzlich 5 Credits zahlen. Das gilt auch im Run, in dem er Falsche Fährten trasht.
 
-**Motiv:** Drei kräftig rote Ködertransponder liegen groß in einer geöffneten Sicherheitskassette. Ein einzelner verkabelter Sender ist aktiviert; die aufwendige Täuschung wirkt als greifbares Konzernwerkzeug.
+Ein Taucher folgt drei roten Fischen in die falsche Richtung.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_366_red-herrings.png) · [Verwendeter Imagegen-Prompt](prompts/falsche-faehrten-v1.md)
 
@@ -272,7 +264,7 @@ Würfle jedes Mal, wenn der Runner bei einem Run hier ein gerezztes ICE passiert
 
 Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.
 
-**Motiv:** Ein eigenständiges Stadtnetztor aus hellem Beton, türkisblauen Rippen und korallroten Sicherungsgehäusen füllt das Bild. Schwere Lamellen und wenige klare Lichtkontakte machen das südliche Netztor unverwechselbar.
+Zwischen Zuckerhut und Regenwald spannen sich Sensornetze.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_367_rio-de-janeiro-city-grid.png) · [Verwendeter Imagegen-Prompt](prompts/stadtnetz-rio-de-janeiro-v1.md)
 
@@ -282,7 +274,7 @@ Nur in Neben-Datenforts installierbar. Runs hier nur, wenn du im letzten eigenen
 
 Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.
 
-**Motiv:** Ein kompaktes gepanzertes Daten-U-Boot liegt groß und scharf in seiner Wartungswiege. Dunkelgrüner Druckkörper, sichtbare Steckverbindungen und eine warme Arbeitsleuchte geben dem mobilen Datenfort ein klares Gesicht.
+Ein gelbes U-Boot schwebt unter einem Bündel aus Unterseekabeln.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_368_roving-submarine.png) · [Verwendeter Imagegen-Prompt](prompts/mobiles-u-boot-v1.md)
 
@@ -292,7 +284,7 @@ Einmal während jedes Runs hier: Tausche ein ungerezztes ICE dieses Forts gegen 
 
 Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.
 
-**Motiv:** Ein hoher städtischer Verteilerbau mit weißen Keramikflanken, dunkelgrünen Wartungsschächten und zwei verschiebbaren ICE-Aufnahmen. Wenige integrierte Pflanzterrassen geben dem präzisen Tropenbau eine eigene Silhouette.
+Die Hafenanlagen von Singapur bilden eine riesige geometrische Orchidee.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_369_singapore-city-grid.png) · [Verwendeter Imagegen-Prompt](prompts/stadtnetz-singapur-v1.md)
 
@@ -302,7 +294,7 @@ Alle ICE dieses Datenforts erhalten nach ihren übrigen Subroutinen eine zusätz
 
 → Beende den Run, falls der Runner nicht 1 Credit zahlt.
 
-**Motiv:** Eine massive Festungsschleuse aus ineinander versetzten würfelförmigen Stahlrahmen. Die räumlich ungewöhnliche Konstruktion bleibt als echte Architektur mit Bolzen, Gelenken und einem leuchtenden inneren Durchgang lesbar.
+Ein Datenfort aus verschachtelten Würfeln faltet sich durch sich selbst.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_370_tesseract-fort-construction.png) · [Verwendeter Imagegen-Prompt](prompts/tesserakt-fortbau-v1.md)
 
@@ -312,7 +304,7 @@ Erhalte nach jedem erfolglosen Run auf dieses Datenfort 2 Credits.
 
 Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.
 
-**Motiv:** Zwei rivalisierende Konzernbeauftragte stehen sich an einer massiven geteilten Netzwerk-Schaltkonsole gegenüber. Unterschiedliche Jacken, klare Gesichter und ein einzelner Messingkontakt vermitteln den internen Machtkampf.
+Zwei zerrissene Straßenfotografien prallen an der Bucht aufeinander.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_371_tokyo-chiba-infighting.png) · [Verwendeter Imagegen-Prompt](prompts/machtkampf-tokio-chiba-v1.md)
 
@@ -322,7 +314,7 @@ Trace 10 – Gib dem Runner bei Erfolg 1 Tag.
 
 Nur beim Zugriff auf Turbeau Delacroix und nur einmal pro Run auf dieses Datenfort.
 
-**Motiv:** Ein ruhig lächelnder Sysop mit zurückgebundenen dunklen Locken hält einen massiven optischen Suchkopf in der Hand. Ein roter Linsenreflex setzt den Hinterhalt ins Bild, Gesicht und Gerät stehen groß im Vordergrund.
+Turbeau Delacroix hält eine kleine goldene Marke ins Licht der Jalousie.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_372_turbeau-delacroix.png) · [Verwendeter Imagegen-Prompt](prompts/turbeau-delacroix-v1.md)
 
@@ -330,7 +322,7 @@ Nur beim Zugriff auf Turbeau Delacroix und nur einmal pro Run auf dieses Datenfo
 
 Während Runs auf dieses Datenfort darf der Runner keine Credits aus Stealth-Quellen verwenden.
 
-**Motiv:** Eine einzige schwere Überwachungseinheit mit mehreren klar abgegrenzten optischen Sensoren füllt den Vordergrund. Matte weiße Panzerung, schwarze Glasflächen und ein gedämpfter roter Statusring zeigen die dauernde Beobachtung.
+Ein Auge verfolgt das Signal durch den Wechsel von Tag und Nacht.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_373_twenty-four-hour-surveillance.png) · [Verwendeter Imagegen-Prompt](prompts/24-stunden-ueberwachung-v1.md)
 
@@ -340,6 +332,6 @@ Der Entwicklungsbedarf der in diesem Datenfort installierten Agenden ist um 1 re
 
 Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.
 
-**Motiv:** Ein großes steinernes Netztor verbindet geriffelte helle Pfeiler mit einer bronzenen Sicherheitsschleuse. Ein massiver horizontaler Transfermechanismus, eingelassene Kupferleitungen und wenige klare Statusleuchten geben dem Stadtnetz einen präzisen, würdevollen Charakter.
+Die Spiegelung des Obelisken verwandelt sich in eine schwarze Platine.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_374_washington-d-c-city-grid.png) · [Verwendeter Imagegen-Prompt](prompts/stadtnetz-washington-d-c-v1.md)

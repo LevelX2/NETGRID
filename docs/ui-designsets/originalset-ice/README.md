@@ -20,8 +20,8 @@ Glossar; die Lokalisierung erweitert keine Engine-Fähigkeiten.
 
 ## Motive und gemeinsamer Satz
 
-Die eigenen Illustrationen zeigen erkennbare, scharf gezeichnete Figuren und
-Gegenstände in einer industriellen Cyberpunkwelt. Sentrys verwenden das breite
+Die eigenen Illustrationen wechseln zwischen gemalten Wächtern, abstrakten
+Signalen und künstlichen Räumen früher Computergrafik. Sentrys verwenden das breite
 Bildfenster, Walls und Code Gates den jeweiligen geteilten Hochkantaufbau.
 Bei Mauern und Code Gates folgt der Bildausschnitt den drei abgerundeten Einbuchtungen
 der Textfläche. Dieselbe Kontur führt den schmalen Rand und den weichen
@@ -42,8 +42,7 @@ obere Viertel für Umgebung frei; dort überlagert später die Titelzeile das
 Bild. Hochkantmotive halten wesentliche Details in der mittleren Bildbreite.
 Die gemeinsamen Rahmen bleiben bildfüllend bei `xMidYMid slice`. Die fertige
 Karte wird auf erkennbare Motive und vollständig mit Illustration gefüllte
-Bildecken geprüft. Marionette und Essensschlacht verwenden entsprechend
-nachgebesserte Kompositionen mit mehr Platz um die Figuren.
+Bildecken geprüft.
 
 Die Produktion verwendet die gemeinsamen Rahmen, schwarze Credit-Münzen,
 gebogene Subroutinenpfeile und das gedrehte Stärkefeld aus dem

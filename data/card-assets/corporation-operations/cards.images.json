@@ -14,26 +14,33 @@
       "printingId": "onr_v1_281_accounts-receivable",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "281",
-      "title": { "en": "Accounts Receivable", "de": "Forderungseinzug" },
+      "title": {
+        "en": "Accounts Receivable",
+        "de": "Forderungseinzug"
+      },
       "printedSpecSHA256": "acf74ea5f32966d6601298fb72c5f24525a89d1b7de4f865f7821555577d1777",
       "rulesTextSHA256": "5f5509ed3c23b48a08fec20403268366e44da8598ff6bbd8fd94bdf3acb244ae",
       "flavorText": "“You may keep the coffee. For now.”",
       "flavorTextSHA256": "a51bc82400f1137def842bba7f20cd1d5eab7f55f9c9a1832134188b7a678da0",
       "subtypes": ["transactions"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Transactions",
-      "header": { "playCost": 5 },
+      "header": {
+        "playCost": 5
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_281_accounts-receivable.png",
-        "sha256": "6f828acbf02a51fb7a0aadf1d347a2d545f1698a4665b207099558c18ceee783"
+        "sha256": "56ba21ecb6653ec6d8b6e279514cf8fe666e40e586c757d640e4ea5c649b5103"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_281_accounts-receivable.webp",
-        "sha256": "cbea5dacae13c940ede09d810a410f32a655439407d5f941d7eee0032227ae36"
+        "sha256": "9bfcdae23404200d18b8226bc587f4e2d295ae4ba43ea2d0d81e739ce8e8ef1c"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_281_accounts-receivable-en-99ecfe398bef01fd.webp",
-        "sha256": "99ecfe398bef01fd63daee1898c9cd291af3b5c7d01bf19b869a702e56511920",
+        "file": "generated-corporation-operations/onr_v1_281_accounts-receivable-en-ee12df8eafdca038.webp",
+        "sha256": "ee12df8eafdca0389b68d4cc8788722bebbfa60281c570d005f9317b5b837478",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -49,24 +56,31 @@
       "printingId": "onr_v1_282_annual-reviews",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "282",
-      "title": { "en": "Annual Reviews", "de": "Jahresgespräche" },
+      "title": {
+        "en": "Annual Reviews",
+        "de": "Jahresgespräche"
+      },
       "printedSpecSHA256": "0c06dd7824769128070b0c924bb7f4aa8d086ce9235a0eb1c6c0862f7735f5b8",
       "rulesTextSHA256": "6ea8f033e803a4e83921c0924330565fabee293907e460719cb3ceb48c217552",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_282_annual-reviews.png",
-        "sha256": "8bcbbd06cd596f981328dcbe8ba70dd32e53d0524fa1badd181fd3d2a4543e3a"
+        "sha256": "1b23bcb42223757b3b21cbc9facce262d79abe0319a44d20a60cd34c277dbaaa"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_282_annual-reviews.webp",
-        "sha256": "c37b61bde395d1ddf921621495fa5115c27edb70aeb2437212e4254a30e3598c"
+        "sha256": "51b673803a205f8d494c731646ba41656b3d9e707b6fa4625ab8b9db3980b1ba"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_282_annual-reviews-en-8e8383a1cb31d8d6.webp",
-        "sha256": "8e8383a1cb31d8d6b22c91a0fc91392bf8a70dea583a4d6abfaf4f612b70fd80",
+        "file": "generated-corporation-operations/onr_v1_282_annual-reviews-en-de4f981b92679e41.webp",
+        "sha256": "de4f981b92679e410dbd933260769fdf6c38d35d850d6fbdc9751ecae53ccc9d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -89,20 +103,24 @@
       "printedSpecSHA256": "cdd4be234c83443b8033925f348b88f884810268e73c91d016efa7b4ef8b2a8f",
       "rulesTextSHA256": "5332bce860ba3a07dcdfdb03ff0712baabc5ab52227e54691182c6fef1a19d48",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_283_audit-of-call-records.png",
-        "sha256": "963403cbb87e9cef190a5b5522f48432bf958b111673fa8550330eca7a7722fb"
+        "sha256": "9326a1611594354eaa74b16e6604036a89fedea9ed99206000f3cc2b70cb9629"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_283_audit-of-call-records.webp",
-        "sha256": "0a6727cba26573ff44008db231d3e6f6b352ee3bb674beadf94eb715adb9b39f"
+        "sha256": "b0d5201e8e8b161716038becbab5f8cfb8460c7da108d9e9a892c40713b656e9"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_283_audit-of-call-records-en-acec767c232aa457.webp",
-        "sha256": "acec767c232aa457fd38d12b7409e649f100e944b9504875d82309e4ca5fe197",
+        "file": "generated-corporation-operations/onr_v1_283_audit-of-call-records-en-42a348dfa45646c0.webp",
+        "sha256": "42a348dfa45646c02e77761d0bbd2555b45fc566bb40adfbccd130b830dd5687",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -118,24 +136,31 @@
       "printingId": "onr_v1_284_chance-observation",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "284",
-      "title": { "en": "Chance Observation", "de": "Zufallsbeobachtung" },
+      "title": {
+        "en": "Chance Observation",
+        "de": "Zufallsbeobachtung"
+      },
       "printedSpecSHA256": "e639561ba47d8ae202cb9d317fca3d65bcd9b5ef7bbc443c4e02d1601f2cba0c",
       "rulesTextSHA256": "58f9ef348ac0d8442c5547989a4aaccbb8960376f0895974ba1ac1748e67e866",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 2 },
+      "header": {
+        "playCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_284_chance-observation.png",
-        "sha256": "340069902b4795af0996d453b2021f3c458b273667d36abe137aeacfe5d33d2f"
+        "sha256": "73079077f0fda6fde028fa30760b0d4418f029c75527eac1955361effdcc86cd"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_284_chance-observation.webp",
-        "sha256": "9b414d8b97f5371311a33cd75a298e4b7959f63209ed3909eaa5e9514b46dd28"
+        "sha256": "025757bf271aeeb6735fe27f388f9ef3ad3635d079b9e6e9739122221703fcc2"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_284_chance-observation-en-24e8b73a73ddcd0b.webp",
-        "sha256": "24e8b73a73ddcd0b4325678329f3aa6931611c4a6f9ed257791d33ff51d1d7ee",
+        "file": "generated-corporation-operations/onr_v1_284_chance-observation-en-3dc1d0d8dd984b95.webp",
+        "sha256": "3dc1d0d8dd984b95df26f51eb844bb44889be34b84012635c17bceaecca34a8a",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -151,24 +176,31 @@
       "printingId": "onr_v1_285_closed-accounts",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "285",
-      "title": { "en": "Closed Accounts", "de": "Kontosperrung" },
+      "title": {
+        "en": "Closed Accounts",
+        "de": "Kontosperrung"
+      },
       "printedSpecSHA256": "577a80a76a8603870c7d63e5d6259f023afd7164a23201ad4926b1a5cd8731ad",
       "rulesTextSHA256": "3cca14e32249d809beeb2690e4a672d1b05d2922d86e8f656660e735776939b4",
       "subtypes": ["gray ops"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Gray Ops",
-      "header": { "playCost": 1 },
+      "header": {
+        "playCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_285_closed-accounts.png",
-        "sha256": "987bc8e859c13eea5d993c88bc9769c1b560c1881064bb39ec2a844c34dade2c"
+        "sha256": "d2633433f18ec3cabe48bc8a941d7f4e9dbac072f55aee1255e02a2611e96eeb"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_285_closed-accounts.webp",
-        "sha256": "4a489c9e053b1b579564f8768a30bd8681b03486def0eca47aca4784d044d303"
+        "sha256": "df5e788de293fefbf01a65b45a9426c6393af9ed81fa6e2a28f592efe68975d3"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_285_closed-accounts-en-eb2fef583d4b6bc7.webp",
-        "sha256": "eb2fef583d4b6bc773048cce350d9256dad40614b53c72aae39a3033b6ab044e",
+        "file": "generated-corporation-operations/onr_v1_285_closed-accounts-en-21cadb5dcff7d92e.webp",
+        "sha256": "21cadb5dcff7d92e919926c9309fc0f5e9a99e8ec90033ca35928838ae67596e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -184,24 +216,31 @@
       "printingId": "onr_v1_286_corporate-detective-agency",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "286",
-      "title": { "en": "Corporate Detective Agency", "de": "Konzern-Detektei" },
+      "title": {
+        "en": "Corporate Detective Agency",
+        "de": "Konzern-Detektei"
+      },
       "printedSpecSHA256": "362cce2af1eeff2269311704e569d344053f810bbb2d799feccecf33c68ad6ad",
       "rulesTextSHA256": "74a4ca9449a251d2a15a2c20c846315cbf0b6026a822d33753fe9e1aa46a157b",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 1 },
+      "header": {
+        "playCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_286_corporate-detective-agency.png",
-        "sha256": "04b26126d1fc600ae85d409950805b683d621f021236f1a1009fcd29d56f7c41"
+        "sha256": "7dd20d50fae4ac722c7ea8d7eb701ba65cb00d56b0bd7030daf6548251ccbad1"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_286_corporate-detective-agency.webp",
-        "sha256": "d6a2421ffa75fc5cc549d8ece00913fe27eb308a7c4af673c1e6233154ba0eff"
+        "sha256": "94b6146812a8a068c13f5f24613c36a0cb3c9b2582be865dcfeb8a5df5d8c73c"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_286_corporate-detective-agency-en-542649c0dc916d5e.webp",
-        "sha256": "542649c0dc916d5e361a4485edcc300b1facaf98bc6d9cf37f923af81ab9e105",
+        "file": "generated-corporation-operations/onr_v1_286_corporate-detective-agency-en-b6840e443e3feecb.webp",
+        "sha256": "b6840e443e3feecbc14e7ab949553dd5dfad1ccba8342d09f5cbdcbb8dde8894",
         "layout": {
           "ruleFont": 36,
           "titleFont": 45,
@@ -224,20 +263,24 @@
       "printedSpecSHA256": "bd0ca0e4d64934c3460a9cf4d578b2eb1223c77b45f44dd1446a68ebebb52812",
       "rulesTextSHA256": "e17628064770e15d9c03cb87717a29cd572d6659f46b4235dfb90d4e5d3a21dd",
       "subtypes": ["gray ops"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Gray Ops",
-      "header": { "playCost": 1 },
+      "header": {
+        "playCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_287_datapool-by-zetatech.png",
-        "sha256": "acd9969ddc0e76bd9a87f606a567a96674c5ea92c24be44da7ee30494d48f138"
+        "sha256": "2ff1c78f7db2f58cb69a04ed14fd06f3aebfd398166a322e69e852867a6ffa6a"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_287_datapool-by-zetatech.webp",
-        "sha256": "eb24e549ecbff4f4b8d118a0b267b065ab77858e6be0756166ba83c2b6199553"
+        "sha256": "11fb6b708e58febb9f15c2e283fd3c1274dfd4670dfc8d261d096a2d0e2845a3"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_287_datapool-by-zetatech-en-b06896f6061b50e1.webp",
-        "sha256": "b06896f6061b50e114b125ca942c759cdf4f5705d773dc1543bb490e4f0b476f",
+        "file": "generated-corporation-operations/onr_v1_287_datapool-by-zetatech-en-75a3cede25b7d0d8.webp",
+        "sha256": "75a3cede25b7d0d82f2d6cee5e3a1fc2ec335f4d6de02537c6769cf84600292c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 55,
@@ -253,24 +296,31 @@
       "printingId": "onr_v1_288_day-shift",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "288",
-      "title": { "en": "Day Shift", "de": "Tagschicht" },
+      "title": {
+        "en": "Day Shift",
+        "de": "Tagschicht"
+      },
       "printedSpecSHA256": "e898ca58519ef86c3a10e1c4b7d36609a73fae15e06fb8c07a04aa560ad91a9d",
       "rulesTextSHA256": "ea3318d46d1aed81fe4fa61ebcfccae730c159a81c25d401127129f7412e4e59",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_288_day-shift.png",
-        "sha256": "aabeb3b0257257104636d9909b3559664147723e661debbafe062c93fc0aeb0b"
+        "sha256": "62aec38539f11268823f338c4a22b67f75021dac87aa853c5248240855f61761"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_288_day-shift.webp",
-        "sha256": "30188c2bcf466b47db7909d583f17cb2d98428915d140293276da90b755fa067"
+        "sha256": "69631c33227fcd3c55e7d7bed1bd8459cce7ef600460766c09905f1d63cd3c4a"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_288_day-shift-en-34e8314a40f4ce0f.webp",
-        "sha256": "34e8314a40f4ce0f088022fc0318a8963c957eb279da2761b3e3356f4dbbbc8d",
+        "file": "generated-corporation-operations/onr_v1_288_day-shift-en-ca0bd4e0cf070299.webp",
+        "sha256": "ca0bd4e0cf0702993fc13b5f5546016a9a9f7dc4685e3a8284c3421feb496e80",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -293,20 +343,24 @@
       "printedSpecSHA256": "f2a7cd453306f673bdb121311d8896cda2de648c7f64ba2c11af30ed225d43a1",
       "rulesTextSHA256": "2b48009be506b7890731ceb92cbf52739cb0dba70551174908b70f9ed84054ea",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 1 },
+      "header": {
+        "playCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_289_edgerunner-inc-temps.png",
-        "sha256": "621eb9671bbade2ce468ab8748283a728e1cea6e10fd72963da5e2abf79bf5df"
+        "sha256": "5621a6e00e6131de8d9c666bbe061ec6d2e87bc2e456dc7c88a9977c077b29f6"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_289_edgerunner-inc-temps.webp",
-        "sha256": "719ea648142ab7f94513dbcc90f539456a3ab4915efd2fbd14bedaa46726e3e5"
+        "sha256": "960e26fd0a3c0b617de11e5daa7c9a6d37e37c7f6ad492efa8684801154691e9"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_289_edgerunner-inc-temps-en-78d90cd4fcfb1a4b.webp",
-        "sha256": "78d90cd4fcfb1a4b9235ecc993c9bf93a9ce2a40d621a0ef35f903cc7c3d78bc",
+        "file": "generated-corporation-operations/onr_v1_289_edgerunner-inc-temps-en-24c27ec3fcd11fe8.webp",
+        "sha256": "24c27ec3fcd11fe8519c19ad34eb5a74331315602cf1bb1a54474f7b8c0084f4",
         "layout": {
           "ruleFont": 36,
           "titleFont": 53.5,
@@ -322,24 +376,31 @@
       "printingId": "onr_v1_290_efficiency-experts",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "290",
-      "title": { "en": "Efficiency Experts", "de": "Effizienzexperten" },
+      "title": {
+        "en": "Efficiency Experts",
+        "de": "Effizienzexperten"
+      },
       "printedSpecSHA256": "a0c6f09297e3b3ff366a40ce59b223c2a6305e4988ef4adc84d81e40b19773a6",
       "rulesTextSHA256": "ba3b0c69060d041194cf01e5aced7ae7b71eee02f1b47b52023c970f62891160",
       "subtypes": ["transactions"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Transactions",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_290_efficiency-experts.png",
-        "sha256": "22972516f209c2a448a54c8773862041cd1afdcf2441c369b157538b7d98a3f3"
+        "sha256": "5c6b5bc018980f1a37870a73e5ed483bdd6fb91baa47b04bf1c57008502f6a5e"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_290_efficiency-experts.webp",
-        "sha256": "999ead1dd4f1213b1a824b96e0c53b146bc65a640aa5d3ec6abbb8dd9cf1ea57"
+        "sha256": "fe01624d6a08571bdd0b6c082d57720e588eb6661bde8c98457f7e83a9367c0f"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_290_efficiency-experts-en-d3a1094476b54ab3.webp",
-        "sha256": "d3a1094476b54ab3b97e24586cdc3001e2f97a29b7051cd924c14d057aa9df4d",
+        "file": "generated-corporation-operations/onr_v1_290_efficiency-experts-en-7464b4416fcbfa94.webp",
+        "sha256": "7464b4416fcbfa9404b329ed815aac8bb67022d0f8ac79628ada04f11eae132e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -362,20 +423,24 @@
       "printedSpecSHA256": "f9ec0453f7b227c6fb3f5826f289a81034719b8672ff6c86dc0b74b9afd0290a",
       "rulesTextSHA256": "2fd2c630bb94941b8b4ea5d689ac8f818609a8c9a0a5a7375a126a4de0eca4b5",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 1 },
+      "header": {
+        "playCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_291_falsified-transactions-expert.png",
-        "sha256": "97d6c0c7fe36065502eb46c4abd249e64520741678adf564b5c77e9b998086f4"
+        "sha256": "b94bd782167444388743712d9ad5173358e077be60d4dc4c4bbc9861115a0f72"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_291_falsified-transactions-expert.webp",
-        "sha256": "7142ed3e073d7c532a2990e79de63baa1bd4c40911d3954f7f70b6378e3df7ca"
+        "sha256": "dff5dc9e4a5c0d71f8b95f07882e84281537e8042e4b1f0f991d71384deea6a0"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_291_falsified-transactions-expert-en-100c63f5edbef844.webp",
-        "sha256": "100c63f5edbef8449323ed5fea2faf5e4bcc4bbf6a30473fd1aadd56e6638509",
+        "file": "generated-corporation-operations/onr_v1_291_falsified-transactions-expert-en-4f616065aae67827.webp",
+        "sha256": "4f616065aae6782779dc7c59c434d8ed1a64f9e9f903b6a91001a093a1cfbe24",
         "layout": {
           "ruleFont": 36,
           "titleFont": 43,
@@ -391,24 +456,31 @@
       "printingId": "onr_v1_292_management-shake-up",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "292",
-      "title": { "en": "Management Shake-Up", "de": "Führungswechsel" },
+      "title": {
+        "en": "Management Shake-Up",
+        "de": "Führungswechsel"
+      },
       "printedSpecSHA256": "43e3a52b62810a22ac777bc60ddb855cc8cde6523e1b87d5c91286be23ea9ed6",
       "rulesTextSHA256": "6039e5c17ff926199f1ad4c95fe6cc1e981a233dda9343e100f188d0ad949381",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 10 },
+      "header": {
+        "playCost": 10
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_292_management-shake-up.png",
-        "sha256": "56d214d622bf08d47c3c2f4d331ef99ad6fc04f6da0e1519a2a5dcce99638bb5"
+        "sha256": "f6e4c21f689313d32596e6fe01210f9cad0aa6bc00feab55731d1a652e43119e"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_292_management-shake-up.webp",
-        "sha256": "748789025bbc5e81e22d8ce6f9abe5ba3bf8f82001a0bc57a205721b6553b792"
+        "sha256": "a59ed0d714d8296e54e3ac90a1efa4dfb5557cbafd313ae6d8ddee244f08f1fb"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_292_management-shake-up-en-7bed9c8eb19372d2.webp",
-        "sha256": "7bed9c8eb19372d28a33efc9a56c8f11e737e43b2c7026d63a37c070f475de7c",
+        "file": "generated-corporation-operations/onr_v1_292_management-shake-up-en-9b6cb0041d25add9.webp",
+        "sha256": "9b6cb0041d25add99113e200b4d33dc5ff7db495dc65f5ba1957f3dad02424a3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 54,
@@ -431,20 +503,24 @@
       "printedSpecSHA256": "a6f298c2838edee757ff84696db3d68b5c1ac3eca87b605dee4b81f8f0b65079",
       "rulesTextSHA256": "d8e0ac7d43b03f3e08cbf864a43f906d319baeae80a47db5c2416ef764d76b64",
       "subtypes": ["gray ops"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Gray Ops",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_293_netwatch-credit-voucher.png",
-        "sha256": "9dedb1748daa61a12adee20c189e57d0d2a6f9dcc15766275cb529e343735e5d"
+        "sha256": "c16247cf9f6bbd1b6a35187a3804b4febcacdf52d6e2c7a37d6e64827979d5c0"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_293_netwatch-credit-voucher.webp",
-        "sha256": "98f93925c1b12ee4faa2cc186f7987a0960fd612fee714429ef9b3178a8e5af4"
+        "sha256": "b11a7b4e854c870d420a2b76a05b694c8e2fbcad0ddc5b0a51e93f59e11148bb"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_293_netwatch-credit-voucher-en-cbb0dc54157d9bd3.webp",
-        "sha256": "cbb0dc54157d9bd30012f9e22a6a2ad030b4d04f23a756f3eec92e8dc7e728a1",
+        "file": "generated-corporation-operations/onr_v1_293_netwatch-credit-voucher-en-18e225f272004d6e.webp",
+        "sha256": "18e225f272004d6efdcdbb6488eeb013078caa714983ae1ac88faca912825ebe",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50.5,
@@ -460,24 +536,31 @@
       "printingId": "onr_v1_294_new-blood",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "294",
-      "title": { "en": "New Blood", "de": "Frisches Blut" },
+      "title": {
+        "en": "New Blood",
+        "de": "Frisches Blut"
+      },
       "printedSpecSHA256": "06638e9459fd79df4d38879f6998cffc85f0284eace600769917a7dd9f9da52e",
       "rulesTextSHA256": "ccfffb8e432c065d0b7e0adb17742b7e1e614dfaa8737eb687b65baae59b2768",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_294_new-blood.png",
-        "sha256": "24ca7160af5b83c37b6f15f2d127c26412c51ee0873055482784676c44cdaaf3"
+        "sha256": "addd293f0e2fc27ed684ad7f1f1be89384d5ea63b9b5aa06ccdd984bd91c55ee"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_294_new-blood.webp",
-        "sha256": "c9f1851411743ba81a4ac08d671cb5d51621d63e71ceb855eabb81fbb896c241"
+        "sha256": "db8354cd176f0bf0283fce7e2d64f44a187a410448712b6f76ea43d2653bb3f3"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_294_new-blood-en-baa02084c9f82cf4.webp",
-        "sha256": "baa02084c9f82cf4674840629dff372d8ef9c99f70f1dc2103ceda9beae03e2c",
+        "file": "generated-corporation-operations/onr_v1_294_new-blood-en-64df5fbc41b7de91.webp",
+        "sha256": "64df5fbc41b7de91067a88b5471068747179eae4353ac8e14aef3d8d3732c56d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -493,24 +576,31 @@
       "printingId": "onr_v1_295_night-shift",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "295",
-      "title": { "en": "Night Shift", "de": "Nachtschicht" },
+      "title": {
+        "en": "Night Shift",
+        "de": "Nachtschicht"
+      },
       "printedSpecSHA256": "1c8bf2e1e82b3cbd1b6107ee4cecd9e9749e9ff53aa97f00f71e44d7f40b1216",
       "rulesTextSHA256": "79b7670d278e4651b7ddd30072f1b8d33d663caf8f9f45a3172694b17cf28b4e",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_295_night-shift.png",
-        "sha256": "462d0ad8915c82c0a657d99b909bed31a8b07ce1ac6517fef76a9f63103542d3"
+        "sha256": "fd541ec08cb4934bc32dbb402f1cb9189704c14dce95190058b16ad195a446db"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_295_night-shift.webp",
-        "sha256": "83606927b54296d6002eb66b92a5557ac81a4e3ee066afc37300a0bc4827fb70"
+        "sha256": "b8e0eaa9ec772d7c43141ba6ff8b632b88eac6b85c60d0b6dc0a01850484fe47"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_295_night-shift-en-5bb7e46b37766598.webp",
-        "sha256": "5bb7e46b377665986cfcd1602b2327bb4ad2a39a6e0bd69a79d67b5d8c04e4fe",
+        "file": "generated-corporation-operations/onr_v1_295_night-shift-en-4e237887bf755f69.webp",
+        "sha256": "4e237887bf755f6999c89f5675c564080c12ea439e00518b0fe9947026f70bd4",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -526,24 +616,31 @@
       "printingId": "onr_v1_296_off-site-backups",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "296",
-      "title": { "en": "Off-Site Backups", "de": "Externe Sicherungen" },
+      "title": {
+        "en": "Off-Site Backups",
+        "de": "Externe Sicherungen"
+      },
       "printedSpecSHA256": "7caf808a02810e47fc870288cb53cf305097f19e22ecb49f1c46e8b520701409",
       "rulesTextSHA256": "ea9219a24c51672f31c32b4b559f5e46ed955377d99dc2f75d091c42abf45a00",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_296_off-site-backups.png",
-        "sha256": "cf75692458681d95efd440e55d9461029b6ab5e83738c4c92ac530f5311807e9"
+        "sha256": "77957ed97954791e512f2a9cb75d4c8f9ab7cda3bde350bc83a31c3ec33c98ac"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_296_off-site-backups.webp",
-        "sha256": "4400adacbe31d0d1fe05458ce3660920c91b8e9c3231535aa20a3719f837ab39"
+        "sha256": "12afcea25b746c70a412ae02289d421f5d3b7dd6a3c603ce2dce6567eb44852d"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_296_off-site-backups-en-4f3efa81f72be1f8.webp",
-        "sha256": "4f3efa81f72be1f89dc64a19a19ef83ddbd0d8c329935a7b54100636c38cadd3",
+        "file": "generated-corporation-operations/onr_v1_296_off-site-backups-en-49080e641616441a.webp",
+        "sha256": "49080e641616441ab51c2ee7fbd9ac85c38b9fdd6c9a1fb5f905695ba4972924",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -559,24 +656,31 @@
       "printingId": "onr_v1_297_overtime-incentives",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "297",
-      "title": { "en": "Overtime Incentives", "de": "Überstundenprämien" },
+      "title": {
+        "en": "Overtime Incentives",
+        "de": "Überstundenprämien"
+      },
       "printedSpecSHA256": "7682d0177cd9a42ff1d79382235f629fd5019b3947291a3721e904d242a03d61",
       "rulesTextSHA256": "5e6ac164074639126b85393ece2190a485c8cb7ad34b12709f4285b50141d562",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 4 },
+      "header": {
+        "playCost": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_297_overtime-incentives.png",
-        "sha256": "3b1ac37affcb53485ac91bed742271a770e8f14e9f54d0607d825411ad194b82"
+        "sha256": "993a238b15648261f77789def47d1d6917095c8994b0ca0c61dc8bb071c3a307"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_297_overtime-incentives.webp",
-        "sha256": "0c4be4366bb9bea3431d0b0d1b12d3cf844db04d5248b442cad6dc4de908a30b"
+        "sha256": "cac9169222d8cab672dfda16386876d51731fedd7b502ad026b1ce1c9c72b59e"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_297_overtime-incentives-en-acb7b09a5898b385.webp",
-        "sha256": "acb7b09a5898b3858f9799fe9fb328f71fed0ae7501b29690ac8eaf3ec455abf",
+        "file": "generated-corporation-operations/onr_v1_297_overtime-incentives-en-7eccc65cef492851.webp",
+        "sha256": "7eccc65cef492851caa42600f442e59046994a0bc84d129a7e3cae5e50b6176e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -592,24 +696,31 @@
       "printingId": "onr_v1_298_planning-consultants",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "298",
-      "title": { "en": "Planning Consultants", "de": "Planungsberater" },
+      "title": {
+        "en": "Planning Consultants",
+        "de": "Planungsberater"
+      },
       "printedSpecSHA256": "6c297b9e890c33c9e7fb1efde995aef6e9694cd844096b57a2705d9ef75a5483",
       "rulesTextSHA256": "8afbb20e3a95f0e0621a343d024051e05b4e9749882dd410ca1e8757e2a811e1",
       "subtypes": ["gray ops"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Gray Ops",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_298_planning-consultants.png",
-        "sha256": "be1f48ca6e9466a28e883dd116633ca3f2d1088496548b4e2a3046220e381a47"
+        "sha256": "c5e762e9463d94b72772e55706be7648793e1f7643ef06c598d364f2fa359c28"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_298_planning-consultants.webp",
-        "sha256": "51c0c04132b4e409103e778ed513f5e533fd49c02bc7c234331f6714d7d60ca6"
+        "sha256": "298c667308a8bf605d6a885971b0dda68812c6abca7010249ca0801659956b20"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_298_planning-consultants-en-bf8059ef2828162e.webp",
-        "sha256": "bf8059ef2828162e6c1e2f2c48a5cf807e8b587608b08f11f103ed218c6ab3f9",
+        "file": "generated-corporation-operations/onr_v1_298_planning-consultants-en-85e6029465f7367b.webp",
+        "sha256": "85e6029465f7367b64fa4b37c6bf531a174ab6648ba90013e6f6c686265f6129",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -625,24 +736,31 @@
       "printingId": "onr_v1_299_power-grid-overload",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "299",
-      "title": { "en": "Power Grid Overload", "de": "Stromnetzüberlastung" },
+      "title": {
+        "en": "Power Grid Overload",
+        "de": "Stromnetzüberlastung"
+      },
       "printedSpecSHA256": "c9539a52ba799afc39c647c7edc55e32b562ad54d744922d453a9610ed69ca6a",
       "rulesTextSHA256": "8027a09bf21f1c2f1cd2c26f7d8a7647370bd23623f1339b0aabec728dfab695",
       "subtypes": ["gray ops"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Gray Ops",
-      "header": { "playCost": "X" },
+      "header": {
+        "playCost": "X"
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_299_power-grid-overload.png",
-        "sha256": "47b5f7cf6cc45459727d8044c25b71ed6daa17afd85e113fbbffd223cb4855ff"
+        "sha256": "d62e5b68bf705a31757dabe0d25cdb575ec5665998420f8ca4d99819ea0daeb4"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_299_power-grid-overload.webp",
-        "sha256": "640988ea2bad8fa0e0d52c280b498d37e4ab6cb18e6f4d97d8668946840deaea"
+        "sha256": "637bf005c349b1533044e597fc691807fb0345999b72e6d1a4c62edcc6203796"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_299_power-grid-overload-en-7e026b11807dd090.webp",
-        "sha256": "7e026b11807dd09073151af4908e439016f403c38b8cf64e085ce8a334b5900c",
+        "file": "generated-corporation-operations/onr_v1_299_power-grid-overload-en-e71e2fa640a90b47.webp",
+        "sha256": "e71e2fa640a90b47bce2d81522b97279e94da590c758d07bb02ea67ba5505a72",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -658,24 +776,31 @@
       "printingId": "onr_v1_300_project-consultants",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "300",
-      "title": { "en": "Project Consultants", "de": "Projektberater" },
+      "title": {
+        "en": "Project Consultants",
+        "de": "Projektberater"
+      },
       "printedSpecSHA256": "e0728bf728c32a5e54d2013dee8ffe81a1f52190acc8f361332eeb69ecdaff8a",
       "rulesTextSHA256": "db8e9c6c643b45c862f507672558a084f460ec516b1e6ccabc5b6decd3bc2bbf",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 12 },
+      "header": {
+        "playCost": 12
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_300_project-consultants.png",
-        "sha256": "788b83853595d79d45b94d4178689641ea5bbc9738f3e2e0a37a118a3631d8a4"
+        "sha256": "7644f239609c66c8d9c529de2f7c3020772033b1d914bb742bf5e86ec365832c"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_300_project-consultants.webp",
-        "sha256": "ced9a12be8c93eaa39e8d441fadc088a53ac19ffc2e63ad2f522fc14db4ffc5c"
+        "sha256": "28639bb94195ebcc45fe0ae2802a0d48b0f4483d351b8e3cdf9a0289225c62b0"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_300_project-consultants-en-5167523941525bf8.webp",
-        "sha256": "5167523941525bf83cb6915a0353435f7cca4b3f780e3b1b36985e6445bfca99",
+        "file": "generated-corporation-operations/onr_v1_300_project-consultants-en-d9b5ad51928f76b8.webp",
+        "sha256": "d9b5ad51928f76b87910f7c442c47340643aa07c2f95fdde144cad92ce47526c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -691,24 +816,31 @@
       "printingId": "onr_v1_301_punitive-counterstrike",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "301",
-      "title": { "en": "Punitive Counterstrike", "de": "Vergeltungsschlag" },
+      "title": {
+        "en": "Punitive Counterstrike",
+        "de": "Vergeltungsschlag"
+      },
       "printedSpecSHA256": "4fb400a9aa0d39900ffea161462c5dea9fc3a4f5bcc9c4080afd335f5a5897f2",
       "rulesTextSHA256": "36d19a98893e37ea7954d6dbe1fbe23440498b1c41dc1a953e2a3afd1dcd25ad",
       "subtypes": ["black ops"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Black Ops",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_301_punitive-counterstrike.png",
-        "sha256": "0f6a8040445add0158344cdf63ade9a4a02784bd46461a96289fcc50a17d9935"
+        "sha256": "f7d0458e6913212f9d8c69a47e1635238874d8757c74fac3eeab617c3af70248"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_301_punitive-counterstrike.webp",
-        "sha256": "2cc6c87287bd96b04cd68b74d9715b71fba9b7af3b6fd98c8ec9ec66e2b48f76"
+        "sha256": "e8227074867884e9f3a4624ec797dec0aabb4c228e2fb3c8fe0b4a9901124873"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_301_punitive-counterstrike-en-7e46bd246065ca7d.webp",
-        "sha256": "7e46bd246065ca7d5506f885b0a93fcbc4715a5038aa01bc6e12dd683befa8e7",
+        "file": "generated-corporation-operations/onr_v1_301_punitive-counterstrike-en-efd475e7f6961700.webp",
+        "sha256": "efd475e7f6961700c7b221163ee6cc352655e97129f68aaef8d929652ef68069",
         "layout": {
           "ruleFont": 36,
           "titleFont": 55.5,
@@ -724,24 +856,31 @@
       "printingId": "onr_v1_302_scorched-earth",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "302",
-      "title": { "en": "Scorched Earth", "de": "Verbrannte Erde" },
+      "title": {
+        "en": "Scorched Earth",
+        "de": "Verbrannte Erde"
+      },
       "printedSpecSHA256": "45d3053fc81219fa4a41908eae4c54cf164ae250f8fd568d19ff6e05ce98ffef",
       "rulesTextSHA256": "301d4b499bc7f6191c33ab48a7b12533d5087579267f9573eacac3098ed480ff",
       "subtypes": ["black ops"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Black Ops",
-      "header": { "playCost": 3 },
+      "header": {
+        "playCost": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_302_scorched-earth.png",
-        "sha256": "639b683ea6cb57ac8b25c1ba634139ad534f43032913dfd14e32645cde9da9be"
+        "sha256": "c48009e263025e93db497445e42a0cbb748ae41fc70541609c54058794e9b0ef"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_302_scorched-earth.webp",
-        "sha256": "4bf34200def0aef3fe186243f5bf197b2790cf1197d5ff6f7715412f796b61c4"
+        "sha256": "a709684583cddafd6740a3ab4632c71328c6892c63251fbdec451712c207b4f8"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_302_scorched-earth-en-cb1fa1bece0eca9f.webp",
-        "sha256": "cb1fa1bece0eca9fb2ad2c2d3ca526005b6c1a634707253d504a33c870dbdcc9",
+        "file": "generated-corporation-operations/onr_v1_302_scorched-earth-en-684db70c5ac5beb7.webp",
+        "sha256": "684db70c5ac5beb7a430f43bead56eafe92cbccf1678e8ca5e48375f8c393e1e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -764,20 +903,24 @@
       "printedSpecSHA256": "4e38ee0b51e7256a3ae8c035f2f5cffd65dbb7ae1463e7709d22a4fb82ad8793",
       "rulesTextSHA256": "4761603df8fc588c49febd5f345135c4359b6a3c73a6386b4cfc83f17f05cadb",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_303_silver-lining-recovery-protocol.png",
-        "sha256": "65c7ecc885766df0ce6e4f785160b95809f0ede599d8cca616328c6ee2310947"
+        "sha256": "99806f275a3273e53ed44cbc22e9ef0224f80f171abb76379ce6734173e1747c"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_303_silver-lining-recovery-protocol.webp",
-        "sha256": "071d86cfda7e637fc1389a055f44a5f8630a9288356b502293a0500e09261707"
+        "sha256": "195ade819caa001af22c15d1ed2068d81e491e9a4ca39a1871cab207ae4f0f3a"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_303_silver-lining-recovery-protocol-en-40bf3f5bfcff70f3.webp",
-        "sha256": "40bf3f5bfcff70f36913a31e32669811704954749491c1c24c6d56088ad6a130",
+        "file": "generated-corporation-operations/onr_v1_303_silver-lining-recovery-protocol-en-378f39b8d5f26d18.webp",
+        "sha256": "378f39b8d5f26d18db74489a19a9e51c401ac91fcdc57563b3a669ce3117cd0c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 40.5,
@@ -800,20 +943,24 @@
       "printedSpecSHA256": "38d4b0dba47ace73032ed3c26a3b3eb64bc9518b0c783b2ff2505a729755a631",
       "rulesTextSHA256": "0b955aa2f63c42891acdfc9633c019a1822571114ef368b64efe1bde02fd2e07",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 5 },
+      "header": {
+        "playCost": 5
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_304_systematic-layoffs.png",
-        "sha256": "c720e34d578067070eb48ddc26be88d88cdf6ad8ac59db1e957d56367494eb04"
+        "sha256": "665e2d4f764524d3e3f3e9dbe1d6c76a648fb94e4a85cb9be9580e51adcbe6bf"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_304_systematic-layoffs.webp",
-        "sha256": "d7832bf8bb8c18247ff809591ee47714863dcc85f2d195eaaccce7342c68b1cb"
+        "sha256": "3e8c631ca7ee3e6c9425c75ee6170fd3f78e5a351def2a9857114799ba8e3d57"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_304_systematic-layoffs-en-21e649538b6ce54c.webp",
-        "sha256": "21e649538b6ce54c50b981603be267a912ab012933ffeb928a743828ac4fe47c",
+        "file": "generated-corporation-operations/onr_v1_304_systematic-layoffs-en-200993981e4aabdd.webp",
+        "sha256": "200993981e4aabdd876a3a5e0f0dba9203bf9033947e0ed881a82330f064939a",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -829,24 +976,31 @@
       "printingId": "onr_v1_305_team-restructuring",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "305",
-      "title": { "en": "Team Restructuring", "de": "Teamumstrukturierung" },
+      "title": {
+        "en": "Team Restructuring",
+        "de": "Teamumstrukturierung"
+      },
       "printedSpecSHA256": "303fd67f7ee258b147e9f1002900662597b0f011be003d7841313e074bb14e90",
       "rulesTextSHA256": "53e2304dcbf3635fe6496055c852756fcb915959e837947b0362fc1347ad1441",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 1 },
+      "header": {
+        "playCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_305_team-restructuring.png",
-        "sha256": "ce348ede46b393d508c576cfbac08fb4e16664bf75d625c1071cdf7ebfaab1f3"
+        "sha256": "7055df558edffc3537743e5f3cf78cfac6851c5e9ee76e4c970b4de685541dff"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_305_team-restructuring.webp",
-        "sha256": "911cb9d930bef465dfa24b4193b2972b3507e3f4f1083f5be8c33081bd86f4f4"
+        "sha256": "c670120fcf581f261a244e42222edf61d388146e1676c494f8e1752ecde45059"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_305_team-restructuring-en-ec8ffc083d97e1b5.webp",
-        "sha256": "ec8ffc083d97e1b58ea88672c8d7f367d46a4b91f105abdf931b8fdf420be775",
+        "file": "generated-corporation-operations/onr_v1_305_team-restructuring-en-4a72ca7ad963f491.webp",
+        "sha256": "4a72ca7ad963f491d7f4d1d493e4343d30a19a2e1ef467d900e2371a9bd4841e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -862,24 +1016,31 @@
       "printingId": "onr_v1_306_trojan-horse",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "306",
-      "title": { "en": "Trojan Horse", "de": "Trojanisches Pferd" },
+      "title": {
+        "en": "Trojan Horse",
+        "de": "Trojanisches Pferd"
+      },
       "printedSpecSHA256": "6a45e5070e4411e72932531fd9486a11eb5196430c9c6bb6b47464a06a836819",
       "rulesTextSHA256": "315dfd4c490531dd6a46393f387b5a71dbc37d3ffb85aec315c87e7f79f5e231",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 2 },
+      "header": {
+        "playCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_306_trojan-horse.png",
-        "sha256": "027c0ba69dbbacae9c47195414ae219600c6a8744d0bf7d9aab34500e0eac4f6"
+        "sha256": "f385a3c9ed71aea16bad86f765cf35ee9cbc71a3d40e309f05f36c5abe843bb2"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_306_trojan-horse.webp",
-        "sha256": "546c4ca6857e65ae2c02001979aa9ad2a0720790df524ee3a39a2915a4ad158d"
+        "sha256": "5c4bbac22d803e231e99ea5d2792ddcae2fc396137378763a7e1e693d41daa30"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_306_trojan-horse-en-9505bc87e6a2ed86.webp",
-        "sha256": "9505bc87e6a2ed86554b119d60f1b224a5c25b95055a5bd46ceb81a12662ece2",
+        "file": "generated-corporation-operations/onr_v1_306_trojan-horse-en-c78608d6a4509e29.webp",
+        "sha256": "c78608d6a4509e295f1eb06a4286393d3c57a55942fde602af1b6b1b5751f835",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -895,24 +1056,31 @@
       "printingId": "onr_v1_307_urban-renewal",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "307",
-      "title": { "en": "Urban Renewal", "de": "Stadterneuerung" },
+      "title": {
+        "en": "Urban Renewal",
+        "de": "Stadterneuerung"
+      },
       "printedSpecSHA256": "ec951e653a97b73358e12a23700d4e16d202c67c734052d23ebe7d3bf4a4ffd5",
       "rulesTextSHA256": "93d04c4af1a7020b94e850aeecb7814a260a131c81063aa3d8a13b2eb0b2294d",
       "subtypes": ["black ops"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Black Ops",
-      "header": { "playCost": 6 },
+      "header": {
+        "playCost": 6
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_307_urban-renewal.png",
-        "sha256": "0031c5aa9d5cf419ab7d6292bfff7dd5dc7b91e99c7c8f1d1e6aa47180724578"
+        "sha256": "5bf0b9d8e0f5f1138b082a8e272be0f63d49e47b06eea9647f788b8978e81f29"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_307_urban-renewal.webp",
-        "sha256": "1be76507063f25d21e3bb55fc2c2c11dafe3fd140dc991faef3c095d5bf2d956"
+        "sha256": "8e92de74e3295876cfd6bd9677b16ebe5657e7da79e676098f3153e4819e12e5"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_307_urban-renewal-en-93fc58f78bbd30a3.webp",
-        "sha256": "93fc58f78bbd30a32e8cfec9a71e6a66249b30084bda30302f4b652eac6644cd",
+        "file": "generated-corporation-operations/onr_v1_307_urban-renewal-en-1c2bc2758b55f8d2.webp",
+        "sha256": "1c2bc2758b55f8d2840e09587ef88e357c42ae170d763415d0d041bd980eaab9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -935,20 +1103,24 @@
       "printedSpecSHA256": "42c1edfe751590fed277c6d7bd3811ef7c3108bc40e60595c8413ce4ec01c240",
       "rulesTextSHA256": "f50c5503090a695c86a991faf95dfcbc401a945e21851103e7d6bdce1ea0a660",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_046_corporate-guard-r-temps.png",
-        "sha256": "e07d2d5f26306da7a67ebf9c934de4a2d76a7641702c9ac709d2829b4e3a764d"
+        "sha256": "078a91c23ffaaa12d6553a33a21c7a642898cc619755a0fab4d397b63503c658"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_046_corporate-guard-r-temps.webp",
-        "sha256": "d77e12db348eb6cb445d3780e1e18335466c268f178dc78062cc0414c9cf70f3"
+        "sha256": "5a9a52ba4e893be5c04edeecbd0fa1c544d310fb4d1596892bbd3bb915d4cbfe"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-en-6d48b16d0dcf00fe.webp",
-        "sha256": "6d48b16d0dcf00feb24a6e9cebe4f0e2f5228d7ec40aa5ddefdcfba79ebc0f67",
+        "file": "generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-en-9c97fb3b719bee27.webp",
+        "sha256": "9c97fb3b719bee2736e843d4c457e20ef983a996505a891212809c13c2a59323",
         "layout": {
           "ruleFont": 36,
           "titleFont": 47.5,
@@ -964,24 +1136,31 @@
       "printingId": "onr_proteus_047_credit-consolidation",
       "sourceSetId": "proteus",
       "collectorNumber": "P047",
-      "title": { "en": "Credit Consolidation", "de": "Kreditkonsolidierung" },
+      "title": {
+        "en": "Credit Consolidation",
+        "de": "Kreditkonsolidierung"
+      },
       "printedSpecSHA256": "f585f3da785851282596d0ff0e55fe708f9e27466d3a5534063598e02e295911",
       "rulesTextSHA256": "b418eb1fc2aea224beae8c278930afd23e4e117a04e3910d324bf5ae0adfa3d5",
       "subtypes": ["transactions"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Transactions",
-      "header": { "playCost": 10 },
+      "header": {
+        "playCost": 10
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_047_credit-consolidation.png",
-        "sha256": "21e2bc5ec2f71a756e93e1500de9355229d930c24c709435cb06e1fd33408358"
+        "sha256": "e7a94b715c016fe7532ad17004099a543eacf70ec1c2163472c17609027998fe"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_047_credit-consolidation.webp",
-        "sha256": "860405cfc865bb03d2ebce8bc092d1e869bb607c84631370e2b5e92e92ab21f5"
+        "sha256": "52682d3c24737acf5725c5b9ce79a7ba4d993867faa4edb4a44c8a28a5626dee"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_047_credit-consolidation-en-37d8f4ffd00e289d.webp",
-        "sha256": "37d8f4ffd00e289dbb0a0865777f74ce4f3ec9d2a1fe8888ccfd9eb18ec8df88",
+        "file": "generated-corporation-operations/onr_proteus_047_credit-consolidation-en-4eb63d142e4b78c8.webp",
+        "sha256": "4eb63d142e4b78c8f8d744ce1ae9140848641e0b0a8be9c8c30078384b628344",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -997,24 +1176,31 @@
       "printingId": "onr_proteus_048_data-sifters",
       "sourceSetId": "proteus",
       "collectorNumber": "P048",
-      "title": { "en": "Data Sifters", "de": "Datensieber" },
+      "title": {
+        "en": "Data Sifters",
+        "de": "Datensieber"
+      },
       "printedSpecSHA256": "ba17bbb8b9822f5549e765f3520ed1265443b61d99e8a3beca8d9dc0aa57e10f",
       "rulesTextSHA256": "f4cd332c67b37a20b16e23079dd8b1112fc178b462b2453bb4e3842fd184ba8d",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 4 },
+      "header": {
+        "playCost": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_048_data-sifters.png",
-        "sha256": "5af79027237db322cf556ade45a90a3c96981d44846e58713e975d14d3b80505"
+        "sha256": "4f3e44ccb0cc32b71de0e823a7223d045e00a1887841d99fb5a7ecd528c188a9"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_048_data-sifters.webp",
-        "sha256": "639e2b4e8187dfb2fb6b09803d6123d7d6fddce893cf2aee31ff800649e577b0"
+        "sha256": "d94e940b57f855f0fa2164382f0b575351eb5e86372a37cc46bbe684d3666688"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_048_data-sifters-en-4ef9886bd02f419f.webp",
-        "sha256": "4ef9886bd02f419f480f4605f88575369e97fa869ed8fc8d57a8009b3e8abc02",
+        "file": "generated-corporation-operations/onr_proteus_048_data-sifters-en-3a74109d11bb0160.webp",
+        "sha256": "3a74109d11bb0160a354ef06056091faf5720a5099f253ae44f58bae7b2f6f77",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1030,24 +1216,31 @@
       "printingId": "onr_proteus_049_emergency-rig",
       "sourceSetId": "proteus",
       "collectorNumber": "P049",
-      "title": { "en": "Emergency Rig", "de": "Notverschaltung" },
+      "title": {
+        "en": "Emergency Rig",
+        "de": "Notverschaltung"
+      },
       "printedSpecSHA256": "f033578a8db6df1c315909d60c1c27dc6fe7fd61a951d3628e228a10526f6fa9",
       "rulesTextSHA256": "17f18369107d0e76b1dde6a82b3026eb710aed0df6b61cbfba55cdb6b1c3f41b",
       "subtypes": ["transactions"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Transactions",
-      "header": { "playCost": "X" },
+      "header": {
+        "playCost": "X"
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_049_emergency-rig.png",
-        "sha256": "35a6162e61dca9db4e0c1fcbd1a77a1471e2eb556c83dfb3632fed9d8097a495"
+        "sha256": "2b1b1df53d2a4a156b95ef2cc5f2bfa545fe20f772ed6882128fa7da89624c74"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_049_emergency-rig.webp",
-        "sha256": "b7598ce5a2985e4cabcc9b8cc1d84efb0d50351d6e5794e3c1bee9658c960560"
+        "sha256": "ad279f6a9333ab242aad7a907148c205e10adbe650c8fa1c2060b19499022c1a"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-en-a0c07e6b7a652b4d.webp",
-        "sha256": "a0c07e6b7a652b4d79bc40e9a4f9132f2f97de8330764e47e8d1d970b53f19a7",
+        "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-en-ed02d9eee61c09f6.webp",
+        "sha256": "ed02d9eee61c09f6569bee5b8f2cba9e825913f93fffb0bc49d68977b2bcf16e",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -1063,24 +1256,31 @@
       "printingId": "onr_proteus_050_manhunt",
       "sourceSetId": "proteus",
       "collectorNumber": "P050",
-      "title": { "en": "Manhunt", "de": "Menschenjagd" },
+      "title": {
+        "en": "Manhunt",
+        "de": "Menschenjagd"
+      },
       "printedSpecSHA256": "483b01057ac0a1a639438573b738ec4826dc5d15dec35e24fccd96b37c33b5ff",
       "rulesTextSHA256": "18a41c0955708cd9e5f9fe9743981b0bc5d1befca15648ad78f6ba56c4565eab",
       "subtypes": ["gray_ops"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Gray Ops",
-      "header": { "playCost": 4 },
+      "header": {
+        "playCost": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_050_manhunt.png",
-        "sha256": "efb348aa725ce35659707be18dce92c95dfeb1cef20cc9ee853ea3456d941477"
+        "sha256": "7bc783bafad5e92729b0d8b8ed213d0feccdf00284927fafd0097fef7dcb14ae"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_050_manhunt.webp",
-        "sha256": "8578d989d05cc595267615868b4a9ea86f80c60c475107e95be8b29d0d969cc4"
+        "sha256": "9ffa77394aea978ca7e4faa51f10f1a6eb48ef240f4cc9a034e03c068c653151"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_050_manhunt-en-14fb7d42bb326386.webp",
-        "sha256": "14fb7d42bb32638635604784ffb57dc4dec32f6ad7c7dfcf6beedd1edf3bf036",
+        "file": "generated-corporation-operations/onr_proteus_050_manhunt-en-5b5d0d4a7d29237c.webp",
+        "sha256": "5b5d0d4a7d29237c7b42ac8b98a0c44e4c10d2d67d01bf154c417170a9b3f611",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1096,24 +1296,31 @@
       "printingId": "onr_proteus_051_rent-to-own-contract",
       "sourceSetId": "proteus",
       "collectorNumber": "P051",
-      "title": { "en": "Rent-to-Own Contract", "de": "Mietkaufvertrag" },
+      "title": {
+        "en": "Rent-to-Own Contract",
+        "de": "Mietkaufvertrag"
+      },
       "printedSpecSHA256": "51037a37764e90becae6d200f258ef669fe60caa9ce3a317f2a63e1dbf17b82c",
       "rulesTextSHA256": "d7279dda94e57096749da72e6ca860f965b5ab3948ff8b0c7b0269a1e76c2028",
       "subtypes": ["transactions"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Transactions",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_051_rent-to-own-contract.png",
-        "sha256": "e573595ac5a3b34eb7f7657c709b9f8983c289ae77ff3e2dd9e7ef05e51fb5a8"
+        "sha256": "c6311f9fdf9080a348a76cc2ab1b424e843b63a5608c8c53f2a31921ebd21875"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_051_rent-to-own-contract.webp",
-        "sha256": "3deaa7437d8cf67c711f8888767917d7e55188fca8f561d596e137075fcfad32"
+        "sha256": "286ff2712eef1c2b5cea4f9c44df8e3f0a47ee47c4330feaec6c4416c63949de"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_051_rent-to-own-contract-en-7319c58af091440b.webp",
-        "sha256": "7319c58af091440bfff30c41f125c44d3dbc857e5103a55d99fcb56aed25ffdf",
+        "file": "generated-corporation-operations/onr_proteus_051_rent-to-own-contract-en-15185991be769bca.webp",
+        "sha256": "15185991be769bca2e469406c0ce36e67745432a5faa357e2d755c87578a8c39",
         "layout": {
           "ruleFont": 32,
           "titleFont": 57,
@@ -1129,24 +1336,31 @@
       "printingId": "onr_proteus_052_schlaghund-pointers",
       "sourceSetId": "proteus",
       "collectorNumber": "P052",
-      "title": { "en": "Schlaghund Pointers", "de": "Schlaghund-Peiler" },
+      "title": {
+        "en": "Schlaghund Pointers",
+        "de": "Schlaghund-Peiler"
+      },
       "printedSpecSHA256": "62464cf30b23570bfd0291c3280fcbfa41d42815760b67c63b3c64a776bdf5de",
       "rulesTextSHA256": "b7744b0a7f1db6520a1449d9186d4bdfd4f294ecc516825997ab72164572fa39",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation",
-      "header": { "playCost": 6 },
+      "header": {
+        "playCost": 6
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_052_schlaghund-pointers.png",
-        "sha256": "e55058561148f77dbc471b86ecb42c01c388c00aa1e4afcbea79a719c77c4314"
+        "sha256": "eefc69719e61ed4ccde7499001c3b1c21fc5eb58e78135523db2229537369a5c"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_052_schlaghund-pointers.webp",
-        "sha256": "ac77df48385c4aedb515d6f4f74a5d821fab68249a3300e75a65bb8cad89fedf"
+        "sha256": "4be7091b4530bdb6fdda9a53c3f4fd2634d26433d09566e02a28b01ee51310d6"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-en-53995757b61d3805.webp",
-        "sha256": "53995757b61d38056b5bd78a2bdb0646f1fd60737a0833296230d9055b701ab4",
+        "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-en-3923e8c192d09d3e.webp",
+        "sha256": "3923e8c192d09d3ed29d9a60e56a7484fbf5fd54971ddcd37fa7d7c5fd2ecb73",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1162,24 +1376,31 @@
       "printingId": "onr_proteus_053_underworld-mole",
       "sourceSetId": "proteus",
       "collectorNumber": "P053",
-      "title": { "en": "Underworld Mole", "de": "Unterweltspitzel" },
+      "title": {
+        "en": "Underworld Mole",
+        "de": "Unterweltspitzel"
+      },
       "printedSpecSHA256": "68970abaeb00db8c47c41f041bb4f58af2d6b0f0ab1823a1a0d7df6b6dba5b30",
       "rulesTextSHA256": "aadb72d60e05e6c69f02336a3aff15f3a72ffe453c0c772a7c79682214f8eca1",
       "subtypes": ["gray_ops"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Gray Ops",
-      "header": { "playCost": 6 },
+      "header": {
+        "playCost": 6
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_053_underworld-mole.png",
-        "sha256": "a85f5cede8be496e0c5b89004ee417618d87588d0775e926b483556ad8bf9a93"
+        "sha256": "bdd29fadf650ed6494b6940ca9bbacb95588a38737c1724ed094d02be3397146"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_053_underworld-mole.webp",
-        "sha256": "3468335340c229f3099d46a86849f5de4929843507ed382b31e01dcacc98d3c0"
+        "sha256": "ea3d05bfb0bf52c82afe91b090dbb241356297cf543aa013dea9dcd50681ed3c"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-en-f8eb699a0fdede87.webp",
-        "sha256": "f8eb699a0fdede878a7659c54d225be8c7f7b63722204266900c37b494a86e3e",
+        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-en-a7808cdb0bf54765.webp",
+        "sha256": "a7808cdb0bf54765d14494fc202718108bb528244655eda8f2fffed488aa89a2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
