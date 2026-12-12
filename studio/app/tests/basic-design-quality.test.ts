@@ -1541,6 +1541,38 @@ for (const paused of [false, true])
     );
   });
 
+test("Fehlerhafte Illustration lässt die parallele Umsetzung einschließlich Claim und Wiederaufnahme intakt", (t) => {
+  const { store } = fixture(t, false, true, true);
+  const project = existingProject(store, 2, 2);
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "all" },
+  });
+  drain(store);
+  const order = approveCard(store, 0);
+  for (let i = 0; i < 5; i++) finish(store, claim(store));
+  store.advanceProject();
+  const code = claim(store);
+  const art = claim(store);
+  assert.match(art.input.basicDesign!.protocol, /check-art\.mjs/);
+  store.fail(
+    art.task.id,
+    art.task.attemptToken!,
+    new StudioError("ART_MANIFEST_INVALID", "Ungültiges Manifest"),
+  );
+  store.advanceProject();
+  command(store, "retry", { sessionId: order.id, taskId: art.task.id });
+  command(store, "start", { sessionId: order.id });
+  const retry = claim(store);
+  assert.equal(art.task.id, retry.task.id);
+  assert.equal(retry.task.attempt, 2);
+  store.assertProductionCurrent(code.task.id, code.task.attemptToken!);
+  finish(store, code);
+  assert.equal(store.claim({}), null);
+  finish(store, retry);
+  assert.equal(claim(store).task.basicDesign!.productionStage, "layout");
+});
+
 test("Drei Worker reservieren getrennte Karten, Illustration läuft vor Codeannahme und Layout wartet auf beide", (t) => {
   const { store, open } = fixture(t, false, true, true);
   const project = existingProject(store, 4, 4);

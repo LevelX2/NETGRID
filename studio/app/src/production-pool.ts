@@ -9,6 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
 import { ensure } from "./validation.ts";
 import { assertSharedProductionRepository } from "./shared-production.ts";
@@ -157,6 +158,21 @@ export function prepareIllustration(p: CardProduction, approvalHash: string) {
     "Ungültiger Illustrationsordner.",
     409,
   );
+  const check = () => {
+    const source = pathToFileURL(
+      path.join(p.runtimeRepository, "studio/app/src/art-assets.ts"),
+    ).href;
+    writeFileSync(
+      path.join(root, "check-art.mjs"),
+      [
+        `import {artworkCatalog} from ${JSON.stringify(source)};`,
+        'const catalog=artworkCatalog("docs/ui-designsets/maintenance-window-studio/art");',
+        `const entry=catalog.assets.find(a=>a.cardId===${JSON.stringify(p.artifact.artifactId)} && a.artifactHash===${JSON.stringify(p.artifact.hash)});`,
+        'if(!entry) throw Error("Illustration für die aktuelle Kartenrevision fehlt.");',
+        "console.log(entry.id,entry.sha256);",
+      ].join("\n") + "\n",
+    );
+  };
   if (existsSync(binding)) {
     const prior = JSON.parse(readFileSync(binding, "utf8"));
     ensure(
@@ -167,6 +183,7 @@ export function prepareIllustration(p: CardProduction, approvalHash: string) {
       "Gespeicherte Illustration gehört zu einer anderen Freigabe.",
       409,
     );
+    check();
     return;
   }
   const source = p.sourceRepository;
@@ -203,5 +220,6 @@ export function prepareIllustration(p: CardProduction, approvalHash: string) {
       }
     write(path.join(root, file), manifest);
   }
+  check();
   write(binding, { hash: p.artifact.hash, approvalHash });
 }

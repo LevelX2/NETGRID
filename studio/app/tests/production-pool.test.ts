@@ -11,6 +11,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import {
+  prepareIllustration,
   startWorker,
   workerTree,
   publishWorker,
@@ -19,6 +20,49 @@ import {
 import type { CardProduction } from "../src/production-contract.ts";
 import type { WorkerOutput } from "../src/adapter.ts";
 import { rebaseProductionCode } from "../src/production-code-rebase.ts";
+
+test("Isolierte Illustration prüft ein echtes Manifest, lehnt fehlende Metadaten ab und bewahrt die Bilddatei beim erneuten Start", (t) => {
+  const repository = path.resolve(import.meta.dirname, "../../..");
+  const jobDirectory = mkdtempSync(path.join(tmpdir(), "netgrid-art-worker-"));
+  t.after(() => rmSync(jobDirectory, { recursive: true, force: true }));
+  const workspace = path.join(jobDirectory, "illustration");
+  const relative =
+    "docs/ui-designsets/maintenance-window-studio/art/manifest.json";
+  const original = JSON.parse(
+    readFileSync(path.join(repository, relative), "utf8"),
+  ).assets[0];
+  const p = {
+    workspace,
+    sourceRepository: repository,
+    runtimeRepository: repository,
+    jobDirectory,
+    artifact: { artifactId: original.cardId, hash: original.artifactHash },
+  } as CardProduction;
+  prepareIllustration(p, "approved");
+  const run = () =>
+    execFileSync(process.execPath, ["check-art.mjs"], {
+      cwd: workspace,
+      encoding: "utf8",
+      stdio: "pipe",
+    });
+  assert.ok(run().includes(original.sha256));
+  const manifest = path.join(workspace, relative);
+  const value = JSON.parse(readFileSync(manifest, "utf8"));
+  assert.ok(
+    value.assets.every((a: { cardId: string }) => a.cardId === original.cardId),
+  );
+  const file = path.join(path.dirname(manifest), original.file);
+  const bytes = readFileSync(file);
+  delete value.assets[0].status;
+  writeFileSync(manifest, JSON.stringify(value));
+  assert.throws(run, /Bildmanifest/);
+  prepareIllustration(p, "approved");
+  assert.deepEqual(readFileSync(file), bytes);
+  assert.throws(run, /Bildmanifest/);
+  assert.throws(() => prepareIllustration(p, "other"), {
+    code: "PRODUCTION_ART_BINDING",
+  });
+});
 
 test("Drei Git-Worker erhalten die Arbeiten der anderen, prüfen den neuen Stand und geben nur integrierte Dateien frei", async (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-pool-"));
