@@ -20,6 +20,7 @@ import { ZoneIdentityIcon } from "../game-board/ZoneFrame";
 import { useCardDisplayPresentations } from "../cards/card-display-settings";
 
 export function FieldCardChoicePanel({
+  view,
   choice,
   action,
   selected,
@@ -28,6 +29,7 @@ export function FieldCardChoicePanel({
   onClear,
   onChoiceOptions,
 }: {
+  view?: PlayerView;
   choice: NonNullable<PlayerView["pendingChoice"]>;
   action: LegalAction;
   selected: SelectionId[];
@@ -47,6 +49,7 @@ export function FieldCardChoicePanel({
     selected,
     locale,
     cardPresentationsById,
+    view,
   );
   const hqBottom = isHqBottomCardChoice(choice);
   const immediate = isImmediateHqBottomCardChoice(choice);

@@ -3020,6 +3020,8 @@
       "tagPreventionDeclined": "{subject}: Auf Tag-Vermeidung verzichtet; durch {source} {final} {final, select, 1 {Tag} other {Tags}} erhalten.",
       "subroutineDamageWindow": "{source}: Subroutine {number} eröffnet ein Schadensfenster für {amount} {damage}.",
       "damagePrevention": "{subject}: mit {source} {prevented} Schaden verhindert; {final} Schaden bleibt übrig.",
+      "programPendingHost": "{subject} wählt Programme in {host} zum Trashen aus, um {program} dort zu installieren.",
+      "programHostedAfterTrash": "{subject} hat {cards} getrasht und {program} in {host} installiert.",
       "programPendingMu": "{subject}: {program} zur Installation gewählt; zuerst muss MU freigemacht werden.",
       "programInstalledAfterTrash": "{subject}: {program} im Rig installiert und dafür {cards} getrasht, um genügend MU freizumachen.",
       "programInstallCancelled": "{subject}: Installation von {program} abgebrochen, weil nicht genügend MU freigemacht wurde.",

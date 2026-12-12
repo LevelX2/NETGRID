@@ -1768,6 +1768,7 @@ export type ChoiceContinuation =
     }
   | {
       family: "runner_program_trash_before_install";
+      hostOnCardId?: CardInstanceId;
       preEncounterInstallOriginActionId?: string;
       programSwapOriginActionId?: string;
       programReserve?: {
@@ -1811,6 +1812,11 @@ export type VisibleAgendaPurgeArchivesProtectionQuote = {
 
 export type VisibleChoiceRequest = Omit<ChoiceRequest, "side" | "options"> & {
   side: Side;
+  programInstallMemory?: {
+    hostOnCardId?: CardInstanceId;
+    requiredMemoryToFree: number;
+    freedByCard: Record<CardInstanceId, number>;
+  };
   options: VisibleChoiceOption[];
   hqAgendaShuffleCreditsPresentation?: {
     creditPerAgendaPoint: number;

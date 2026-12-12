@@ -216,6 +216,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "maintenancePaymentSourceDefinitionIds",
   "maintenancePaymentHostedCredits",
   "runnerProgramTrashBeforeInstall",
+  "runnerHostMemoryToFree",
   "actionEconomyAbility",
   "restrictedActionFamily",
   "hostOnCardId",
@@ -4773,6 +4774,7 @@ function sanitizeChoiceContinuation(
     value.sourceCardInstanceId === sourceCardInstanceId &&
     isCardDefinitionId(value.sourceCardDefinitionId) &&
     value.sourceCardDefinitionId === sourceCardDefinitionId &&
+    (value.hostOnCardId === undefined || isNonEmptyString(value.hostOnCardId)) &&
     (value.selectedCardId === undefined ||
       isNonEmptyString(value.selectedCardId)) &&
     (value.selectedSubtype === undefined ||

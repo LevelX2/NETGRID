@@ -156,6 +156,8 @@ export function CardChoicePanel({
     choice,
     view,
     selected,
+    locale,
+    cardPresentationsById,
   );
   const canSubmit =
     readonlyPrivateLook && readonlyConfirmationOptionId

@@ -107,6 +107,15 @@ export function applyPublicChoiceContext(
     if (legalAction.payload?.runnerProgramTrashBeforeInstall === true) {
       context.abilityId = RUNNER_PROGRAM_TRASH_BEFORE_INSTALL_ABILITY_ID;
       context.effectKind = "install_card";
+      const cardId = legalAction.payload.cardId;
+      if (
+        legalAction.payload.installed === true &&
+        typeof cardId === "string"
+      ) {
+        const host = state.cardInstances[cardId]?.hostedOn;
+        if (host)
+          context.hostDefinitionId = state.cardInstances[host]!.definitionId;
+      }
       const installedProgramDefinitionId =
         typeof legalAction.payload.sourceDefinitionId === "number"
           ? legalAction.payload.sourceDefinitionId

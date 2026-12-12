@@ -467,6 +467,7 @@ function choiceContinuation(
       continuation.originActionId === grant.installAction.actionId &&
       continuation.sourceCardInstanceId ===
         grant.installAction.payload?.cardId &&
+      grant.installAction.payload.hostOnCardId === continuation.hostOnCardId &&
       continuation.sourceCardDefinitionId ===
         state.cardInstances[continuation.sourceCardInstanceId]?.definitionId &&
       choice.sourceCardInstanceId === continuation.sourceCardInstanceId &&
@@ -504,6 +505,7 @@ function choiceContinuation(
             swap.originActionId)) &&
       legalAction.payload.selectedCardId === continuation.selectedCardId &&
       legalAction.payload.selectedSubtype === continuation.selectedSubtype &&
+      legalAction.payload.hostOnCardId === continuation.hostOnCardId &&
       choice.kind === "select_cards" &&
       choice.visibility === "hidden_info_barrier" &&
       choice.minSelections === 1 &&
@@ -522,6 +524,7 @@ function choiceContinuation(
       choice.sourceCardDefinitionId === continuation.sourceCardDefinitionId &&
       legalAction.payload.selectedCardId === continuation.selectedCardId &&
       legalAction.payload.selectedSubtype === continuation.selectedSubtype &&
+      legalAction.payload.hostOnCardId === continuation.hostOnCardId &&
       choice.kind === "select_cards" &&
       choice.visibility === "hidden_info_barrier" &&
       choice.minSelections === 0 &&

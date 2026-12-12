@@ -251,6 +251,35 @@ export function createRunnerProgramInstallTrashContext(
     const source = sourceCardInstanceId
       ? visibleOwnCardByInstanceId(input, sourceCardInstanceId)
       : undefined;
+    const hostId = action.payload?.hostOnCardId;
+    if (hostId !== undefined) {
+      const deficit = action.payload?.runnerHostMemoryToFree;
+      if (
+        typeof hostId !== "string" ||
+        typeof deficit !== "number" ||
+        !Number.isSafeInteger(deficit) ||
+        deficit <= 0 ||
+        !input.playerView.own.rig?.some(
+          (card) => card.instanceId === hostId && card.known,
+        )
+      )
+        throw new PlanResolutionFailure("invalid_player_view_card_projection", {
+          side: input.side,
+          stateVersion: input.playerView.stateVersion,
+          timingPoint: input.playerView.timingPoint,
+          legalActionTypes: input.legalActions.map((entry) => entry.type),
+          owner: "rules_contract",
+          removalCondition:
+            "Bind hosted replacement to the installed host and its current Engine MU deficit.",
+        });
+      return runnerProgramInstallTrashAssessmentFromCards(
+        input,
+        source,
+        undefined,
+        undefined,
+        { hostId, deficit },
+      );
+    }
     return runnerProgramInstallTrashAssessmentFromCards(input, source);
   }
 
@@ -266,6 +295,7 @@ export function createRunnerProgramInstallTrashContext(
     source: VisibleCard | undefined,
     selectableOptions?: PendingChoiceOptions,
     sourceMemoryCostOverride?: number,
+    host?: { hostId: string; deficit: number },
   ): RunnerProgramInstallTrashAssessment {
     const memoryUsed = dependencies.safeNonNegativeInteger(
       input.playerView.own.memoryUsed,
@@ -288,10 +318,18 @@ export function createRunnerProgramInstallTrashContext(
         })
       : (input.playerView.own.rig ?? [])
           .filter(isRunnerInstalledProgramCard)
+          .filter((card) => !host || card.hostedOn === host.hostId)
           .map((card) =>
-            programSacrificeCandidateForAi(input, card, undefined, source),
+            programSacrificeCandidateForAi(
+              input,
+              card,
+              undefined,
+              source,
+              host?.hostId,
+            ),
           );
     return buildRunnerProgramInstallTrashAssessmentFromCards({
+      ...(host ? { hostMemoryToFree: host.deficit } : {}),
       memoryUsed,
       memoryLimit,
       sourceMemoryCost,
@@ -304,11 +342,13 @@ export function createRunnerProgramInstallTrashContext(
     card: VisibleCard | undefined,
     option?: PendingChoiceOption,
     incoming?: VisibleCard,
+    hostId?: string,
   ): ProgramSacrificeCandidate {
     const loss = runnerInstalledProgramTrashLoss(
       input,
       card,
       dependencies.visibleMemoryCost,
+      hostId,
     );
     const lostIds = new Set(loss.cards.map((entry) => entry.instanceId));
     const survivors = (input.playerView.own.rig ?? []).filter(

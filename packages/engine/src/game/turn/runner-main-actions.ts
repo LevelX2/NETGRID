@@ -163,6 +163,7 @@ export type RunnerMainActionGenerationHost = {
       state: GameState,
       hostId: CardInstanceId,
       definition: CardDefinition,
+      programsToTrash?: readonly CardInstanceId[],
     ) => boolean;
     cardImplementationAgendaPointInstallCost: (
       definition: CardDefinition,

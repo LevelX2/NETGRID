@@ -277,15 +277,18 @@ export function programSacrificeCandidateIsRedundant(
 }
 
 export function runnerProgramInstallTrashAssessmentFromCards(params: {
+  hostMemoryToFree?: number;
   memoryUsed: number;
   memoryLimit: number;
   sourceMemoryCost: number;
   candidates: readonly ProgramSacrificeCandidate[];
 }): RunnerProgramInstallTrashAssessment {
-  const requiredMemoryToFree = Math.max(
-    0,
-    params.memoryUsed + params.sourceMemoryCost - params.memoryLimit,
-  );
+  const requiredMemoryToFree =
+    params.hostMemoryToFree ??
+    Math.max(
+      0,
+      params.memoryUsed + params.sourceMemoryCost - params.memoryLimit,
+    );
   const sortedCandidates = [...params.candidates]
     .filter((candidate) => candidate.memoryCost > 0)
     .sort(

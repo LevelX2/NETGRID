@@ -4056,6 +4056,10 @@ describe("V1.0.5 action board UI helpers", () => {
       choiceId: "runner_program_trash_before_install_7",
       side: "runner",
       source: "runner_program_trash_before_install:new_program:7",
+      programInstallMemory: {
+        requiredMemoryToFree: 2,
+        freedByCard: { old_breaker: 1, old_utility: 2 },
+      },
       prompt: "Programme vor Installation trashen",
       kind: "select_cards",
       options: [
@@ -4087,7 +4091,17 @@ describe("V1.0.5 action board UI helpers", () => {
     });
 
     expect(
-      runnerProgramInstallTrashChoiceInfo(pendingChoice, optionalView, []),
+      runnerProgramInstallTrashChoiceInfo(
+        {
+          ...pendingChoice,
+          programInstallMemory: {
+            ...pendingChoice.programInstallMemory!,
+            requiredMemoryToFree: 0,
+          },
+        },
+        optionalView,
+        [],
+      ),
     ).toMatchObject({
       title: "Programme vorher trashen?",
       submitLabel: "Ohne Trashen installieren",
