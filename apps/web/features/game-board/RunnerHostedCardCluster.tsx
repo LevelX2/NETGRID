@@ -1,17 +1,19 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { runnerHostedCardsForHost } from "../../app/action-board-ui";
 import type { VisibleCard } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
 
 export function RunnerHostedCardCluster({
   hostCard,
-  hostedCards,
+  rig,
   renderCard,
 }: {
   hostCard: VisibleCard;
-  hostedCards: VisibleCard[];
+  rig: VisibleCard[];
   renderCard(card: VisibleCard): ReactNode;
 }) {
   const t = useTranslations("Board.hosted");
+  const hostedCards = runnerHostedCardsForHost(rig, hostCard.instanceId);
   if (hostedCards.length === 0) return <>{renderCard(hostCard)}</>;
 
   const hostLabel =
@@ -33,7 +35,12 @@ export function RunnerHostedCardCluster({
         <span className="runnerHostedCardBadge">{t("badge")}</span>
         <div className="runnerHostedCardLaneCards">
           {hostedCards.map((card) => (
-            <Fragment key={card.instanceId}>{renderCard(card)}</Fragment>
+            <RunnerHostedCardCluster
+              key={card.instanceId}
+              hostCard={card}
+              rig={rig}
+              renderCard={renderCard}
+            />
           ))}
         </div>
       </div>
