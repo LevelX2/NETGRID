@@ -6,6 +6,66 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Oskar Lehn, Teilekundler / Oskar Lehn, Parts Expert (1228, MW-R64) ist am
+12.12.2026 mit dem exakt gebundenen Produktionsbefehl als vollständiges
+deutsches und englisches Kartenbild von jeweils 756 × 1056 Pixeln gesetzt
+und in beiden fertigen PNGs mit `netgrid_production.view_image` visuell geprüft.
+Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/5150b864-d208-4aad-aa1c-11c2f9ac650f/`
+binden die freigegebene Kartenrevision
+`0451c386ba0b73a7b2842ae19ecbe9874cc448d07a9efa41b9882f685e4d8e0c`
+und die aktuelle CardSpec mit SHA-256
+`4b99d5a1c698fb4b6d15a8eb40547afb005a97a64596df11e2f3701de4fb3701`.
+
+Das unveränderte dunkle olivgrüne Ressourcenprofil behält das Bildfenster
+676 × 528 Pixel, die Regelbreite 606 Pixel, den Regelbeginn bei y=694 und
+die Textuntergrenze y=977. Die vollständigen Titel verwenden 51 Pixel auf
+Deutsch und 52,5 Pixel auf Englisch; die Typzeilen verwenden 33 Pixel.
+Beide vollständigen Regelsätze umfassen fünf Zeilen mit 36 Pixeln.
+Die kleinsten Regeltext-Tokens messen 33,12 Pixel, oberhalb der Mindestschrift
+von 28 Pixeln. Beide Textunterkanten liegen bei y=879,76; alle Zeilen passen
+in die tatsächlich verfügbare Breite. Titel, „Ressource – Connection“ /
+„Resource – Connection“, Installationskosten 1 und die lokalisierten
+Setfußzeilen mit MW-R64 sind vollständig lesbar. Die erste passende
+Programm- oder Hardwareinstallation im eigenen Zug, Heap oder eigene offene
+Ersatzteilablage als Herkunft und das optionale Ziehen genau einer Karte
+bleiben vollständig erhalten. Die rekonstruierten kanonischen Regeltexte
+stimmen mit der unveränderten CardSpec und der gebundenen Freigabe überein.
+Eine kartenspezifische Änderung an Vorlage oder Text ist nicht erforderlich.
+
+Die Illustration von 1672 × 941 Pixeln behält beim mittigen Füllen rund
+72,06 Prozent ihrer Breite und ihre volle Höhe vor der Titelüberdeckung.
+Oskars vollständiges Gesicht, die auf den Anschlussplan zeigende Hand,
+der Plan und das offene Gerät mit seiner zweiten Hand bleiben in beiden
+fertigen Kartenbildern gemeinsam erkennbar. Die Szene setzt sich hinter
+der Titelzone natürlich fort. Äußere Seitenränder werden beschnitten;
+der generische Manifestwert `landscape_window_near_full_frame` beschreibt
+hier keinen nahezu vollständigen Breitenerhalt. Maßgeblich sind die
+numerischen Zuschnittwerte und die Sichtprüfung. Eine Änderung der
+Bildplatzierung ist nicht erforderlich.
+
+Gemeinsamer Rahmenbefund: Das bestehende Ressourcen-Kopfkostenfeld zeigt
+die helle Installationskostenziffer 1 über INSTALL ohne Credit-Münze.
+Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+bekannte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt auch
+hier sichtbar; die Karte verwendet den gebundenen vorhandenen Rahmen.
+Der Regeltext dieser Karte enthält keine Creditbeträge.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Regeltext,
+Mindestschrift, horizontale und vertikale Satzgrenzen sowie Karten-,
+CardSpec- und Illustrationsbindungen sind zusätzlich programmatisch geprüft.
+PNG-SHA-256:
+
+- DE: `8bf82378cc2f93eabd91c1e2b25413b4d453dd0844a2823c932f62e3e1d618f1`
+- EN: `943a2532b995d0c17deefe1419f4e46ff921daac5ceba4b06463e42670968085`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Layoutabnahme schließt die bei
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten und ihre Layoutbefunde bleiben erhalten.
+
 Nordkai Leasing / North Quay Leasing (1227, MW-C61) ist am 12.12.2026
 mit dem exakt gebundenen Produktionsbefehl als vollständiges deutsches und
 englisches Kartenbild von jeweils 756 × 1056 Pixeln gesetzt und in beiden

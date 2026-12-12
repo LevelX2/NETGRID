@@ -2116,6 +2116,23 @@
         "file": "generated-maintenance-window/maintenance_window_mw-c61-en-fe450abbe3ca6218.webp",
         "sha256": "fe450abbe3ca6218288cf2f44a6f92c19be331d8918ba8754deb2181e82a420c"
       }
+    },
+    {
+      "cardId": 1228,
+      "printingId": "maintenance_window_mw-r64",
+      "title": {
+        "de": "Oskar Lehn, Teilekundler",
+        "en": "Oskar Lehn, Parts Expert"
+      },
+      "artifactHash": "0451c386ba0b73a7b2842ae19ecbe9874cc448d07a9efa41b9882f685e4d8e0c",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r64-de-318653170b5f1c85.webp",
+        "sha256": "318653170b5f1c85739ef8c637adbeb9908e58bfbda370e11ff0a465751ffe42"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r64-en-1defd542f85ae887.webp",
+        "sha256": "1defd542f85ae8875cc411c6a5cb766b188acb26cc4fe3ea033993a020020001"
+      }
     }
   ]
 }
