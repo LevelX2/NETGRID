@@ -145,7 +145,8 @@ sechs Grad Neigung vor dem sichtbaren Spielfeld. Die Handkartenzahl steht
 mittig unter dem Bogen und übernimmt die Hervorhebung der Hand bei einem
 Spielhinweis. Die Karten behalten ihre Stapelreihenfolge, sodass jede
 sichtbare Kartenkante mit der Maus erreichbar bleibt. Der Aktionsknopf sitzt
-am oberen linken Rand knapp über der Karte. Das Menü öffnet direkt darüber.
+mittig über der oberen Kante seiner Karte und folgt deren Neigung.
+Das Menü öffnet direkt darüber.
 Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.

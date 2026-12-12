@@ -13494,6 +13494,7 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .fixedZoneCards.desktopHandFan {
+  --hand-action-height: 20px;
   --desktop-hand-edge-padding: calc(12px + var(--cards-min-width, 108px) * 0.15);
   width: calc(
     var(--desktop-hand-preferred-run) + 2 * var(--desktop-hand-edge-padding)
@@ -13504,8 +13505,16 @@ section[data-testid="legal-actions"].cueHighlight {
   );
   --desktop-hand-rotation-padding: calc(8px + var(--cards-min-width, 108px) * 0.055);
   padding-inline: var(--desktop-hand-edge-padding);
-  padding-block: calc(22px + var(--desktop-hand-rotation-padding))
+  padding-block: calc(
+      var(--hand-action-height) + 6px + var(--desktop-hand-rotation-padding)
+    )
     calc(var(--desktop-hand-rotation-padding) - 5px);
+}
+
+@media (pointer: coarse) {
+  .fixedZoneCards.desktopHandFan {
+    --hand-action-height: 28px;
+  }
 }
 
 .desktopHandFanCard {
@@ -13528,20 +13537,40 @@ section[data-testid="legal-actions"].cueHighlight {
   outline-offset: -2px;
 }
 
-/* Keep shortcuts and card faces accessible in the exposed left strip. */
-.desktopHandFanCard .cardActionMarker,
+/* Keep shortcuts on the card face in the exposed left strip. */
 .desktopHandFanCard .cardDiscardShortcut,
 .desktopHandFanCard .cardChoiceShortcut {
   left: 18px;
 }
 
 .desktopHandFanCard .cardActionMarker {
-  top: -21px;
-  bottom: auto;
+  bottom: calc(100% + 6px);
+  min-width: 26px;
+  height: var(--hand-action-height);
+  padding: 0;
+  background: var(--runner);
+  color: var(--mark-text);
+  border-color: color-mix(in srgb, var(--runner), white 50%);
+  box-shadow:
+    0 0 0 1px #061521c9,
+    0 2px 4px #06152155;
+}
+
+.desktopHandFanCard .cardActionMarker > svg {
+  width: 13px;
+  height: 13px;
+  opacity: 1;
+  filter: none;
+}
+
+.desktopHandFanCard .cardActionMarker:is(:hover, :focus-visible, .active) {
+  background: var(--mark-text);
+  color: var(--runner);
+  border-color: var(--runner);
 }
 
 .desktopHandFanCard .cardActionMarker::before {
-  inset: -5px;
+  inset: -5px -4px;
 }
 
 .runnerGripHeapLayout {
