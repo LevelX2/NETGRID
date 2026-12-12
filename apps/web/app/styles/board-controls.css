@@ -188,6 +188,29 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+}
+.clockDetails.statHelpTooltipFloating {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 5px 12px;
+  width: min(282px, calc(100vw - 24px));
+  font-variant-numeric: tabular-nums;
+}
+.clockDetails time {
+  text-align: right;
+  color: var(--text);
+}
+.clockDetails .clockDetailSide {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  padding-top: 5px;
 }
 .playerBar .barClock::before {
   content: "";
@@ -202,6 +225,15 @@
   opacity: 0.7;
 }
 @media (min-width: 961px) {
+  .playerBar.opponentBar:has(.barClock) {
+    position: relative;
+    padding-inline: 176px;
+    min-height: 40px;
+  }
+  .playerBar.opponentBar .barTimes:has(.barClock) {
+    position: absolute;
+    inset-inline-end: 14px;
+  }
   .playerBar .barTimes {
     margin-inline-start: auto;
     justify-content: flex-end;

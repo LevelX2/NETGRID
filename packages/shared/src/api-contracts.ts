@@ -105,6 +105,9 @@ export type ApiPlayerClockConfig = {
 
 export type ApiPlayerClockSnapshot = {
   schemaVersion: "player-clock-v1";
+  matchStartedAtMs: number;
+  matchFinishedAtMs?: number;
+  serverNowMs: number;
   mode: ApiPlayerClockMode;
   remainingMs?: { runner: number; corp: number };
   consumedMs?: { runner: number; corp: number };
@@ -118,7 +121,6 @@ export type ApiPlayerClockSnapshot = {
   pausesWhenHidden?: true;
   paused?: true;
   visibilityExpiresAtMs?: number;
-  serverNowMs?: number;
   warningLevel: "none" | "grace" | "charging" | "critical" | "expired";
   expiredSide?: Side;
 };
