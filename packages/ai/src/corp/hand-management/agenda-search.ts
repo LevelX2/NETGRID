@@ -6,6 +6,7 @@ import {
 } from "../../runtime/corp-economy/corp-defensive-draw";
 import { exactCurrentCorpDrawAdmissionProjection } from "../../runtime/corp-draw-action-facts";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
+import { currentCorpPlaybook } from "../../corp-deck-playbook";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import {
   cheapestAgendaSearchStop,
@@ -13,8 +14,8 @@ import {
 } from "../score/score-start-draw-need";
 import type { CorpHandManagementSignal } from "./hand-management-types";
 
-// Score identifies the vacant fort. Hand may spend one draw action before
-// the Runner develops a breaker. Nothing beyond the observation is promised.
+// Score identifies the vacant fort. Hand may spend one draw action while
+// Defense still sees a funded stop. Nothing beyond the observation is promised.
 export function agendaSearchSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -23,12 +24,13 @@ export function agendaSearchSignals(
   if (
     timingPoint !== "corp_action.main" ||
     own.clicks < 2 ||
-    own.gripOrHq.length > own.maxHandSize ||
+    own.gripOrHq.length > own.maxHandSize + 1 ||
     !corpMandatoryGrossDrawCount
   )
     return [];
-  const window = cheapestAgendaSearchStop(input);
-  if (!window || !runnerHasNoVisibleBreakerPreparation(input)) return [];
+  const central = corpFundedCentralProtectionReserve(input);
+  const window = cheapestAgendaSearchStop(input, central);
+  if (!window) return [];
   const { serverId, rez } = window;
   const events = input.eventTail ?? [];
   const last = latestCorpMandatoryDrawIndex(input);
@@ -47,11 +49,15 @@ export function agendaSearchSignals(
   )
     return [];
   const spendable =
-    own.credits -
-    (own.installRezOnlyCredits ?? 0) -
-    corpFundedCentralProtectionReserve(input) -
-    rez;
+    own.credits - (own.installRezOnlyCredits ?? 0) - central - rez;
   if (spendable < 1) return [];
+  const singleDrawOnly =
+    own.gripOrHq.length > own.maxHandSize ||
+    !runnerHasNoVisibleBreakerPreparation(input);
+  const tempo =
+    currentCorpPlaybook(input)?.preferFourAdvanceWindow === true &&
+    own.clicks >= 3 &&
+    spendable >= 3;
   return candidates.flatMap((candidate): CorpHandManagementSignal[] => {
     if (
       candidate.actionType !== "draw_card" &&
@@ -62,6 +68,8 @@ export function agendaSearchSignals(
     const cost = candidate.costProfile.creditCost;
     if (
       !q ||
+      (singleDrawOnly &&
+        (candidate.actionType !== "draw_card" || q.cardsDrawn !== 1)) ||
       cost === undefined ||
       cost >= spendable ||
       q.clickCost !== 1 ||
@@ -108,7 +116,7 @@ export function agendaSearchSignals(
         handSize: own.gripOrHq.length,
         maximumHandSize: own.maxHandSize,
         priorityClass: "P5",
-        value: q.cardsDrawn * 10 - cost,
+        value: q.cardsDrawn * 10 - cost + (tempo ? 10 : 0),
         concretePurposeCode: `Search for an agenda for ${serverId} once and replan after the draw.`,
         evidenceCode: `corp_search_agenda_for_funded_remote:${serverId}`,
       },

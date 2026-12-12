@@ -6,6 +6,9 @@ import {
 import { readCorpAgendaInstallRiskProjection } from "../defense/agenda-install-risk-projection";
 
 import { decisionDerivedValue } from "../../decision-derived-cache";
+import { isRemoteServerId } from "@netgrid/shared";
+import { currentCorpPlaybook } from "../../corp-deck-playbook";
+import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
 
 const waitWindowRiskKey = Symbol("corp-agenda-wait-window-risk");
 
@@ -16,6 +19,7 @@ export function corpScoreHasCurrentContestedInstallAdmission(
     phase: string;
     feasible: boolean;
     actionIds?: string[];
+    routeAssessment?: string;
     agendaWindowComparison?: CorpAgendaWindowComparison;
   },
 ): boolean {
@@ -26,7 +30,63 @@ export function corpScoreHasCurrentContestedInstallAdmission(
     comparison?.knowledge === "known" &&
     comparison.stateVersion === input.playerView.stateVersion &&
     project.actionIds?.includes(comparison.actionId) === true &&
-    comparison.disposition !== "increases_access_exposure"
+    (comparison.disposition !== "increases_access_exposure" ||
+      project.routeAssessment === "corp_uncontested_decoy_bluff")
+  );
+}
+
+/** Repeatedly ignored, still face-down roots are evidence for a bluff,
+ * never a reduction of Defense's actual access probability. */
+export function ignoredRemoteDecoys(input: AiDecisionInput) {
+  const recent = [...(input.eventTail ?? [])].reverse();
+  const view = input.playerView;
+  const rig = view.opponent.rig;
+  if (
+    !rig?.some((c) => c.known && c.subtypes?.includes("icebreaker")) ||
+    rig.some((c) => !c.known) ||
+    view.servers.some(
+      (s) => isRemoteServerId(s.id) && s.root.some((c) => c.type === "agenda"),
+    )
+  )
+    return false;
+  const decoys = view.servers.filter(
+    (s) =>
+      isRemoteServerId(s.id) &&
+      !s.ice.length &&
+      s.root.length === 1 &&
+      s.root.some(
+        (c) =>
+          c.known &&
+          c.rezzed === false &&
+          c.faceup === false &&
+          (c.type === "asset" || c.type === "upgrade"),
+      ),
+  );
+  const required = currentCorpPlaybook(input)?.preferFourAdvanceWindow ? 1 : 2;
+  return (
+    decoys.filter((server) => {
+      const installed = recent.findIndex(
+        (e) =>
+          e.type === "install_card" &&
+          e.publicPayload.actor === "corp" &&
+          e.publicPayload.installPlacement === "root" &&
+          e.publicPayload.serverId === server.id &&
+          e.publicPayload.redactedKind === "installed_card",
+      );
+      if (installed < 0) return false;
+      const since = recent.slice(0, installed);
+      return (
+        since.filter(
+          (e) => e.type === "end_turn" && e.publicPayload.actor === "runner",
+        ).length >= 2 &&
+        !since.some(
+          (e) =>
+            (e.type === "start_run" || e.type === "access_card") &&
+            (!e.publicPayload.serverId ||
+              e.publicPayload.serverId === server.id),
+        )
+      );
+    }).length >= required
   );
 }
 export type CorpAgendaWindowComparison = {
@@ -92,7 +152,7 @@ export function compareCorpAgendaInstallWindow(
   input: AiDecisionInput,
   action: LegalAction,
   conditionalPostScoreCredits: number,
-  purpose: "score" | "safekeeping" = "score",
+  purpose: "score" | "safekeeping" | "funded_development" = "score",
 ): CorpAgendaWindowComparison {
   const binding = {
     stateVersion: input.playerView.stateVersion,
@@ -113,7 +173,19 @@ export function compareCorpAgendaInstallWindow(
     .root.find((card) => card.instanceId === action.source)!;
   const continuation = agenda.scoreContinuationQuote;
   let reservedScoreCredits = 0;
-  if (purpose === "score") {
+  if (purpose === "funded_development") {
+    // The line requires developing this turn. Price every advance,
+    // without assuming that any later action has already been executed.
+    const horizon = readCorpAgendaInstallScoreHorizon(input, action);
+    if (
+      !horizon ||
+      horizon.advancementRequirement !== agenda.advancementRequirement ||
+      horizon.maximumCurrentTurnAdvances < 1
+    )
+      return unknown("development_horizon_unbound");
+    reservedScoreCredits =
+      horizon.advancementRequirement + conditionalPostScoreCredits;
+  } else if (purpose === "score") {
     if (
       continuation?.complete !== true ||
       continuation.expiresAtStateVersion !== view.stateVersion ||

@@ -336,7 +336,8 @@ function quoteServerProtectionClaims(
       protection.protection.runnerCreditsRemainingOnBestAccessPath <
         current.runnerCreditsRemainingOnBestAccessPath;
     const useFundedProgress =
-      (protection.fundedProtection && protection.rezSearchIncomplete === true) ||
+      (protection.fundedProtection &&
+        protection.rezSearchIncomplete === true) ||
       partialTerminalProtection ||
       materialTax;
     const credits = useFundedProgress
@@ -510,6 +511,73 @@ export function reserveForRunCount(
     .sort((a, b) => b - a)
     .slice(0, runs)
     .reduce((sum, c) => sum + c, 0);
+}
+
+/** A vacant scoring fort must actually stop the public next-turn rig.
+ * The reserve funds only the search and current protection, not an unknown
+ * agenda. Score will quote the new board after the draw. */
+export function vacantFortStopCost(
+  input: AiDecisionInput,
+  server: AiDecisionInput["playerView"]["servers"][number],
+  centralReserve: number,
+) {
+  const {
+    own,
+    opponent,
+    stateVersion,
+    runnerNextTurnCreditClicks: clicks,
+  } = input.playerView;
+  if (
+    !opponent.rig ||
+    opponent.rig.some((c) => !c.known) ||
+    clicks === undefined ||
+    !Number.isSafeInteger(clicks) ||
+    clicks < 0 ||
+    server.root.length ||
+    !server.ice.length
+  )
+    return undefined;
+  const result = assessBestFundedCorpScoreProtection({
+    serverIce: server.ice,
+    serverRoot: server.root,
+    runnerRig: opponent.rig,
+    runnerDeckCount: opponent.deckCount,
+    runnerSetAside: input.playerView.specialZones?.setAside ?? [],
+    ...(opponent.memoryUsed !== undefined
+      ? { runnerMemoryUsed: opponent.memoryUsed }
+      : {}),
+    ...(opponent.memoryLimit !== undefined
+      ? { runnerMemoryLimit: opponent.memoryLimit }
+      : {}),
+    runnerCredits: opponent.credits,
+    runnerRunOnlyCredits:
+      input.playerView.runnerNextRunBadPublicityCredits ?? 0,
+    runnerCreditPoolHorizon: "next_runner_turn",
+    runnerPublicPreparedBreakers: visibleRunnerHeapBreakerPreparations(input),
+    runnerPreparationCreditClicks: visibleRunnerNextTurnPreparationCreditGain(
+      opponent.rig,
+      clicks,
+    ),
+    targetServerId: server.id,
+    observedAtStateVersion: stateVersion,
+    availableCorpCredits: own.credits - (own.installRezOnlyCredits ?? 0),
+    availableCorpClicks: own.clicks,
+    availableCorpAgendaPoints: own.agendaPoints,
+    scoreReserve: {
+      creditBreakdown: [
+        { reserveId: "defense_central_protection", credits: centralReserve },
+      ],
+      hardClickReserve: 0,
+    },
+    maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+  });
+  if (
+    result.knowledge === "known" &&
+    result.fundedProtection &&
+    result.protection.runnerAccessSuccessProbability.numerator === 0
+  )
+    return result.totalSelectedRezCost;
+  return undefined;
 }
 
 /** Main-phase consumer budget; only currently fundable protection is reserved. */
