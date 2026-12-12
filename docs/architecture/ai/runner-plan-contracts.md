@@ -2477,6 +2477,19 @@ Ein Ersatzteil ist bis zum aktuellen Engine-Installationsangebot keine nutzbare
 Coverage und keine Handkarte. Der bestehende MU-Choiceowner liest seine konkrete
 Reservebindung und bewertet die üblichen Speicheropfer.
 
+Bei `runner_start.reserve_trade` darf die Handentwicklung einen Einbau
+vorziehen, der erstmals in diesem Zug einen sofort finanzierbaren
+Mehrfachzugriff aus der eigenen Hand ermöglicht. Die Engine stellt dafür die Runner-Sicht nach der genauen Einbauoption
+zur lokalen Auswertung bereit. Die aktuelle KI-Eingabe übernimmt nur
+gebundene Kosten- und Zugriffsbefunde ohne künftige Aktions-IDs. Eine offene
+Folgeentscheidung, ein Speicheropfer, ein Zufalls- oder Informationswechsel
+beendet die Vorschau. Die Runbewertung prüft Zugriffstiefe, Weg, Risiko
+und Reserven. Ein drohender Spielsieg der Korp im Remote sperrt diesen
+Zusatznutzen. Erst nach dem Einbau entscheidet der aktuelle Runplan neu.
+Eine Vorbereitung ohne Materialvorteil oder Verwendungszweck bleibt als
+`explicitly_nonproductive` beim Entwicklungsplan. Sie steht auch dann
+nicht zur Wahl, wenn kaum andere Pläne Fortschritt versprechen.
+
 Eine exakt gebundene Antwort im eigenen sichtbaren Heap bleibt unabhängig
 von verbleibenden Stack-Antworten eine Recovery-Route. Eine Suchaktion darf
 nicht zugleich als passende Heap-Rückholung und als Suche ohne Deckantwort

@@ -88,6 +88,37 @@ function choose(
     selectedOptionIds: selected as string[],
   };
 }
+it.each([true, false])(
+  "assesses a spare outside unchanged inactive layers and rechecks the later budget, initially funded %s",
+  (funded) => {
+    const f = scoredIceReserveFixture(705);
+    for (const server of ["hq", "rd", "archives"]) {
+      const id = moveCorpCardToHq(f.state, 491);
+      f.state = apply(
+        f.state,
+        "corp",
+        (a) =>
+          a.type === "install_card" &&
+          a.source === id &&
+          a.payload?.serverId === server,
+      );
+    }
+    const scored = scoreReserve(f.state, f.source);
+    if (!funded) scored.corp.credits = 0;
+    const stored = choose(scored);
+    expect(stored.selectedOptionIds).toHaveLength(funded ? 2 : 0);
+    expect(stored.state.corp.credits).toBe(scored.corp.credits);
+    if (!funded) return;
+    const turn = nextReserveTurn(stored.state);
+    turn.corp.credits = 0;
+    const later = choose(turn);
+    expect(later.selectedOptionIds).toEqual(["decline"]);
+    expect(reservedIceIds(later.state, f.source)).toHaveLength(2);
+    expect(
+      replayEvents(turn, later.state.eventLog.slice(turn.eventLog.length)),
+    ).toMatchObject({ ok: true, actualFinalStateHash: hashState(later.state) });
+  },
+);
 it.each([0, 3])(
   "binds preparation and next-turn installation with %i existing ICE to native Defense and replay",
   (count) => {

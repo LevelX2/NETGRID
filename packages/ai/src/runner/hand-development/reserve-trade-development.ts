@@ -6,6 +6,7 @@ import { runnerPreparedCardNeed } from "./hand-development-evaluation";
 import type { RunnerHandDevelopmentEvaluation } from "./runner-hand-development-types";
 import type { RunnerDevelopmentSignal } from "./development-types";
 import type { RunnerEconomyPosture } from "../../runner-run-target-evaluation";
+import type { PlanActionDisposition } from "../../plans/plan-scheduler";
 import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 
 function surplus(input: AiDecisionInput, card: VisibleCard) {
@@ -134,6 +135,7 @@ export function runnerReserveTradePreparations(
     const admitted =
       productiveReserve(input, f.target, f.profile) &&
       (!f.material || materialValue > 0);
+    if (!admitted) return [];
     return [
       {
         developmentId: `reserve-trade-prepare:${action.actionId}`,
@@ -143,14 +145,12 @@ export function runnerReserveTradePreparations(
         purposeCode: "prepare_reserve_for_next_turn",
         assignedDomainPlanIds: [],
         duplicateAlreadyInstalled: false,
-        affordableOrSupportable: admitted,
+        affordableOrSupportable: true,
         semanticActionTypes: ["card_ability.trigger"],
         actionIds: [action.actionId],
-        priorityClass: admitted ? "P4" : "P6",
-        value: admitted ? 180 + Math.min(200, materialValue) : -1,
-        evidenceCode: admitted
-          ? "reserve_trade_productive_preparation"
-          : "reserve_trade_preserve_useful_material",
+        priorityClass: "P4",
+        value: 180 + Math.min(200, materialValue),
+        evidenceCode: "reserve_trade_productive_preparation",
         evidenceCodes: [
           `reserve_trade_target:${f.target.instanceId}`,
           ...(f.material
@@ -159,6 +159,29 @@ export function runnerReserveTradePreparations(
           "next_owner_turn_conditional_value",
           "no_current_sale_income",
         ],
+      },
+    ];
+  });
+}
+
+export function runnerReserveTradeDispositions(
+  input: AiDecisionInput,
+  bound: ReadonlySet<string>,
+  existing: readonly PlanActionDisposition[],
+): PlanActionDisposition[] {
+  return input.legalActions.flatMap((action) => {
+    if (
+      bound.has(action.actionId) ||
+      existing.some((d) => d.actionId === action.actionId) ||
+      !currentRunnerReserveTradePreparation(input, action)
+    )
+      return [];
+    return [
+      {
+        actionId: action.actionId,
+        ownerModuleId: "runner.develop_board_and_hand",
+        disposition: "explicitly_nonproductive",
+        evidenceCode: "reserve_trade_preserve_useful_material",
       },
     ];
   });

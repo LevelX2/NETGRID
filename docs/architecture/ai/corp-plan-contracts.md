@@ -2417,6 +2417,18 @@ prüft beide Leser mit unabhängigen Parameterkombinationen, automatischem
 Nullbeitrag und fehlenden oder ungültigen Feldern. Die bestehenden nativen
 Modus-/Folgequote- und Rez-Zahlungsprüfungen bleiben ergänzende Consumer-Nachweise.
 
+### ICE aus dem Archiv als Option nach einer Wertung
+
+Bei `score_prepare` vergleicht Defense für jedes Ersatzteil die erreichbaren
+Forts. Bei einer kostenlosen Einlagerung zählt der finanzierbare Schutzgewinn
+im Verhältnis zu den bedingten späteren Kosten. Im Fenster `turn_install`
+bewertet Defense den aktuellen Einbau und den separaten Rez erneut. In beiden
+Fenstern darf die Analyse identische inaktive ICE-Schichten auf beiden Seiten
+des Vergleichs inaktiv lassen, wenn genau eine aktive äußere Schicht hinzukommt.
+Alle aktiven Empfänger verwenden die neu berechneten Engine-Werte. Bei
+unbekannter Wirkung entsteht kein Schutzgewinn. Bezahlte Vorbereitung und
+Intervention im laufenden Run behalten ihre eigenen Kosten- und Pfadprüfungen.
+
 ### Schutzbewertung wertungsbedingter ICE-Nachinstallation
 
 Die Familien `score_install_hq_ice_on_distinct_forts` und

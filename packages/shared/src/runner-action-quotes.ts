@@ -5,6 +5,24 @@ import type {
 import type { RunId, CardInstanceId } from "./identifiers";
 import type { ServerId } from "./server-ids";
 
+/** Actor-private assessment of one conditional run. Only the current action is addressable. */
+export type RunnerReserveRunQuote = {
+  stateVersion: number;
+  choiceId: string;
+  actionId: string;
+  optionId: string;
+  targetId: CardInstanceId;
+  frameVersion: number;
+  eventId: CardInstanceId;
+  serverId: "hq" | "rd";
+  accessDepth: number;
+  multiaccess: boolean;
+  terminalRemote: boolean;
+  reachable: boolean;
+  funded: boolean;
+  positiveValue: boolean;
+};
+
 /** Runner-private binding of a mandatory, currently active run replacement. */
 export type RunnerSuccessfulRunFortIceTrashQuote = {
   schemaVersion: typeof RUNNER_FORT_ICE_TRASH_QUOTE_SCHEMA_VERSION;

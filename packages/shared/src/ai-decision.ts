@@ -1,4 +1,5 @@
 import type {
+  RunnerReserveRunQuote,
   RunnerDelayedInstallHardwareQuote,
   RunnerInstalledAgendaScoreQuote,
 } from "./runner-action-quotes";
@@ -17,6 +18,7 @@ import type {
 } from "./randomized-selection";
 
 export type AiDecisionInput = {
+  runnerReserveRunQuotes?: RunnerReserveRunQuote[];
   runnerDelayedInstallHardwareQuotes?: RunnerDelayedInstallHardwareQuote[];
   /** Actor-private, current Engine funding facts; never future action authority. */
   corpRestrictedCreditRouteQuotes?: CorpRestrictedCreditRouteQuote[];

@@ -1,3 +1,4 @@
+import { sanitizeReserveRunQuotes } from "./input-dto/reserve-runs";
 import { sanitizeShellHardwareQuotes } from "./runner/shell-traders/shell-traders-hardware";
 import { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
 import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
@@ -23,6 +24,7 @@ export { AiDecisionChronicle } from "./input-dto/chronicle";
 export { sanitizeCorpPunishRouteQuoteSet } from "./input-dto/player-view";
 
 export type BuildAiDecisionInputDtoParams = {
+  runnerReserveRunQuotes?: AiDecisionInput["runnerReserveRunQuotes"];
   runnerDelayedInstallHardwareQuotes?: AiDecisionInput["runnerDelayedInstallHardwareQuotes"];
   runnerInstalledAgendaScoreQuotes?: AiDecisionInput["runnerInstalledAgendaScoreQuotes"];
   corpRestrictedCreditRouteQuotes?: AiDecisionInput["corpRestrictedCreditRouteQuotes"];
@@ -42,6 +44,7 @@ export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
   "matchId",
   "corpRestrictedCreditRouteQuotes",
   "runnerInstalledAgendaScoreQuotes",
+  "runnerReserveRunQuotes",
   "runnerDelayedInstallHardwareQuotes",
   "side",
   "playerView",
@@ -84,6 +87,14 @@ export function buildAiDecisionInputDto(
     startBoostQuote,
   );
   return {
+    ...(params.side === "runner" && params.runnerReserveRunQuotes?.length
+      ? {
+          runnerReserveRunQuotes: sanitizeReserveRunQuotes(
+            params,
+            params.runnerReserveRunQuotes,
+          ),
+        }
+      : {}),
     ...(params.side === "runner" &&
     params.runnerDelayedInstallHardwareQuotes?.length
       ? {
