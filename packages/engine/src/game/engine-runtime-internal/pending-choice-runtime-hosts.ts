@@ -6,6 +6,7 @@ import {
   resumeSuccessfulRunTagCredits,
 } from "../run/successful-run-tag-credits";
 import { resolveRunnerDrawInstall } from "../install/runner-draw-install";
+import { resolveUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
 import { resolveCorpRootToHq } from "../run/corp-root-to-hq";
@@ -878,6 +879,8 @@ export function createPendingChoiceRuntimeHosts(
           ),
         resolveRunnerDrawInstall: (state, action, player) =>
           resolveRunnerDrawInstall(deps.installCardHost(state), action, player),
+        resolveUpgradeExchange: (state, action, player) =>
+          resolveUpgradeExchange(state, action, player, deps.installCardHost),
         resolveHqUpgradeInstall: (state, action, player) =>
           resolveHqUpgradeInstall(deps.installCardHost(state), action, player),
         resolveCorpRootToHq: (state, legalAction, playerAction) =>

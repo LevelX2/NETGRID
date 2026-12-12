@@ -31,6 +31,9 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Gerezzte Upgrades austauschen](upgrade-exchange.md): private F&E-Ersatzsuche,
+  vollständige Vorgängerfolgen, normale Installation und gebundene Fortlebensdauer.
+
 - [Belohnung nach Wiederinstallation](runner-installation-rewards.md): gemeinsames
   Erstereignis für Programme und Hardware aus Heap oder eigener offener Ersatzteilablage,
   unabhängige Quellen und normale fortsetzbare Ziehung.

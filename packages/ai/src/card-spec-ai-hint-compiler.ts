@@ -5322,6 +5322,15 @@ function deriveExtendedRequiredMechanics(
   }
 
   const utilityKind = engine.corpUtility?.kind;
+  if (utilityKind === "exchange_rezzed_upgrade_from_rd")
+    for (const token of [
+      "search",
+      "install_upgrade",
+      "trash_own_upgrade",
+      "shared_subtype",
+      "shuffle_rd",
+    ])
+      mechanics.add(token);
   if (utilityKind === "purge_virus_location_or_draw_then_bottom_hq")
     for (const token of [
       "draw_cards",
@@ -6587,6 +6596,13 @@ function deriveClosedExtendedRiskTags(
       risks.add(risk);
 
   const utility = engine.corpUtility?.kind;
+  if (utility === "exchange_rezzed_upgrade_from_rd")
+    for (const risk of [
+      "hidden_zone",
+      "installed_source_loss",
+      "normal_install_cost",
+    ])
+      risks.add(risk);
   if (utility === "purge_virus_location_or_draw_then_bottom_hq")
     for (const risk of ["hq_card_selection", "hidden_zone"]) risks.add(risk);
   if (utility === "runner_memory_limit_modifier_until_end_of_turn")

@@ -158,6 +158,7 @@ export function chronicleEventDetail(
   const sourceId = d(
     "programSwapSourceDefinitionId",
     "upgradeBuildSourceDefinitionId",
+    "upgradeExchangeSourceDefinitionId",
     "scoreBuildSourceDefinitionId",
     "encounterAugmentationSourceDefinitionId",
     "sourceDefinitionId",
@@ -667,6 +668,38 @@ export function chronicleEventDetail(
       {},
       undefined,
       "run",
+    );
+  }
+  if (hidden === "upgrade_exchange") {
+    const status = s("upgradeExchangeStatus"),
+      target = name(d("upgradeExchangePredecessorDefinitionId"));
+    const serverId = s("upgradeExchangeServerId"),
+      credits = n("upgradeExchangeCreditsPaid");
+    if (sourceId === undefined || !target || !serverId || credits === undefined)
+      throw Error("chronicle_upgrade_exchange_binding_missing");
+    const values = {
+      target,
+      server: chronicleServerLabel(serverId, t),
+      credits,
+    };
+    if (status === "search") return say("upgradeExchangeSearch", values);
+    if (status === "declined") return say("upgradeExchangeDeclined", values);
+    const replacement = name(d("upgradeExchangeReplacementDefinitionId"));
+    if (
+      !replacement ||
+      !["installed", "complete"].includes(status ?? "") ||
+      typeof p.upgradeExchangeRezzed !== "boolean"
+    )
+      throw Error("chronicle_upgrade_exchange_result_missing");
+    return say(
+      status === "installed"
+        ? "upgradeExchangeInstalled"
+        : "upgradeExchangeComplete",
+      {
+        ...values,
+        replacement,
+        rez: p.upgradeExchangeRezzed ? t("details.upgradeExchangeRez") : "",
+      },
     );
   }
   if (hidden === "hq_upgrade_install") {

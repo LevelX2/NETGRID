@@ -42,6 +42,7 @@ import {
 } from "../i18n/action-presentation";
 import { localizedCardCapabilityActionLabel } from "../i18n/card-capability-action-translations";
 import { virusHandActionPresentation } from "../i18n/virus-hand-action-presentation";
+import { upgradeExchangeActionPresentation } from "../i18n/upgrade-exchange-action-presentation";
 import type { AppLocale } from "../i18n/locale";
 import { maintenancePaymentLabel } from "../i18n/maintenance-payment-presentation";
 import { printedSubroutineModeNumber } from "../features/actions/printed-subroutine-mode-presentation";
@@ -1559,6 +1560,12 @@ export function cardActionModePresentation(
   locale: AppLocale = "de",
 ) {
   return (
+    upgradeExchangeActionPresentation(
+      action,
+      cardPresentationsById,
+      locale,
+      (server) => localizedServerDisplayLabel(server, locale),
+    ) ??
     normalAdvanceActionPresentation(action, cardPresentationsById, locale) ??
     virusHandActionPresentation(
       action,
@@ -5665,6 +5672,7 @@ export function choiceOptionPresentationLabel(
           : cardTitle;
       }
       break;
+    case "corp_upgrade_exchange":
     case "corp_hq_upgrade_install":
     case "corp_score_draw_or_install":
     case "corp_scored_ice_install": {
@@ -5706,8 +5714,9 @@ export function choiceOptionPresentationLabel(
             credits: creditLabel(cost),
           },
         );
-        return choice.presentationKey !== "corp_hq_upgrade_install" &&
-          metadata?.secondaryAmount !== undefined
+        return !["corp_hq_upgrade_install", "corp_upgrade_exchange"].includes(
+          choice.presentationKey,
+        ) && metadata?.secondaryAmount !== undefined
           ? label +
               actionPresentationText(locale, "choiceReplaceRootPosition", {
                 position: metadata.secondaryAmount,
@@ -6838,6 +6847,8 @@ export function choicePromptPresentationLabel(
   )
     return actionPresentationText(locale, "choicePromptOrderedCards");
   switch (choice.presentationKey) {
+    case "corp_upgrade_exchange":
+      return actionPresentationText(locale, "choicePromptUpgradeExchange");
     case "corp_hq_upgrade_install":
       return actionPresentationText(
         locale,

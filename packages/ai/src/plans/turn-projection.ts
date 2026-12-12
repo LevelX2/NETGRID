@@ -14,6 +14,7 @@ import {
   boundMaintenancePreventionOption,
   isMaintenancePreventionChoice,
 } from "../runner/run-window/maintenance-prevention-choice";
+import { currentUpgradeExchangeChoicePrice } from "../corp/hand-management/upgrade-exchange-facts";
 import { currentCorpHandArchiveChoicePrice } from "../corp/hand-management/hand-archive-choice-facts";
 import { currentCorpHqRetainPaymentChoicePrice } from "../runtime/corp-hq-retain-payment-facts";
 import {
@@ -238,6 +239,7 @@ export function boundCurrentStepProjection(
     action,
   );
   const handChoicePrice =
+    currentUpgradeExchangeChoicePrice(input, action, archiveOptions) ??
     currentCorpHandArchiveChoicePrice(input, action, archiveOptions) ??
     currentCorpHqRetainPaymentChoicePrice(input, action, archiveOptions);
   const handArchive =

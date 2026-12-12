@@ -7067,6 +7067,7 @@ export function shouldSuppressChronicleEventItem(
         typeof payload.traceLinkPaymentAmount === "number")) ||
     typeof payload.traceLinkCreditPayments === "string" ||
     typeof payload.upgradeBuildStatus === "string" ||
+    typeof payload.upgradeExchangeStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
     payload.normalAdvanceOpenedSourceDefinitionId !== undefined ||
     payload.normalAdvanceOutcomes !== undefined ||

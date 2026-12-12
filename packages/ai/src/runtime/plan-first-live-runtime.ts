@@ -24,6 +24,11 @@ import {
   hqUpgradeChoiceSignal,
   hqUpgradeSource,
 } from "../corp/hand-management/hq-upgrade-install";
+import {
+  upgradeExchangeSearchSignals,
+  upgradeExchangeChoiceSignal,
+  upgradeExchangeSource,
+} from "../corp/hand-management/upgrade-exchange";
 import { corpHandArchivePreparationSignals } from "../corp/hand-management/hand-archive-preparation";
 import { corpHqRetainPaymentSignal } from "../corp/hand-management/hq-retain-payment-choice";
 import { isCorpHqRetainPaymentChoice } from "./corp-hq-retain-payment-facts";
@@ -3742,6 +3747,7 @@ function corpContext(
         rawDomain.ambushes,
       ),
       ...hqUpgradeActivationSignals(input, sourceBoundCandidates),
+      ...upgradeExchangeSearchSignals(input, sourceBoundCandidates),
       ...rawDomain.handManagement,
     ],
   };
@@ -3754,6 +3760,12 @@ function corpContext(
     [],
   );
   const forcedHandChoiceSignal =
+    upgradeExchangeChoiceSignal(
+      input,
+      sourceBoundCandidates,
+      rawDomain.scoreProjects,
+      rawDomain.centralDefenseAllocation,
+    ) ??
     corpUniqueCleanupSignal(input, sourceBoundCandidates) ??
     corpHqRetainPaymentSignal(input, sourceBoundCandidates, discardKeepScore) ??
     hqUpgradeChoiceSignal(
@@ -4260,6 +4272,8 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
     "corp_start.hosted_credit_withdrawal"
   )
+    return undefined;
+  if (context.input.playerView.pendingChoice?.source === upgradeExchangeSource)
     return undefined;
   if (context.input.playerView.pendingChoice?.source === hqUpgradeSource)
     return undefined;

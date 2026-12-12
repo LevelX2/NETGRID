@@ -1,3 +1,7 @@
+import {
+  selectedUpgradeExchange,
+  upgradeExchangeSource,
+} from "../corp/hand-management/upgrade-exchange";
 import { selectedCorpPrintedDrawChoice } from "../corp/hand-management/printed-draw-choice";
 import { selectedRunnerFundingDamageResponse } from "../runner/economy/self-damage-funding-continuation";
 import { selectedRunnerRunSpendDeclaration } from "../runner/run-window/run-window-spend-declaration";
@@ -645,6 +649,11 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedRunnerDamageReplacement(input, action, currentPortfolio),
       "bound_runner_damage_replacement",
+    );
+  if (choice.source === upgradeExchangeSource)
+    return resolved(
+      selectedUpgradeExchange(input, action, currentPortfolio),
+      "bound_corp_upgrade_exchange",
     );
   if (choice.source === hqUpgradeSource)
     return resolved(

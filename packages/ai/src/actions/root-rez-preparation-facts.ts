@@ -46,6 +46,12 @@ export function currentRootRezPreparationFacts(
   if (raw === undefined) {
     const source = [
       ...input.playerView.own.gripOrHq,
+      ...(input.playerView.pendingChoice?.source ===
+      "corp.exchange_rezzed_upgrade_from_rd"
+        ? input.playerView.pendingChoice.options.flatMap((o) =>
+            o.card ? [o.card] : [],
+          )
+        : []),
       ...input.playerView.servers.flatMap((s) => s.root),
     ].find(
       (c) =>
@@ -154,7 +160,17 @@ export function currentRootRezPreparationFacts(
   );
   const installing = q?.stage === "prepare_source_install";
   const source = (
-    installing ? input.playerView.own.gripOrHq : server?.root
+    installing
+      ? [
+          ...input.playerView.own.gripOrHq,
+          ...(input.playerView.pendingChoice?.source ===
+          "corp.exchange_rezzed_upgrade_from_rd"
+            ? input.playerView.pendingChoice.options.flatMap((o) =>
+                o.card ? [o.card] : [],
+              )
+            : []),
+        ]
+      : server?.root
   )?.find((c) => c.instanceId === q?.sourceCardInstanceId);
   const subtypeChoice = q?.stage === "select_rez_subtype";
   const pending = input.playerView.pendingChoice;

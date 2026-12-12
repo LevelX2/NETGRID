@@ -9,6 +9,7 @@ import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
 import { resumeRunnerOnPlay } from "../../ability-engine/runner-onplay-continuation";
+import { resumeUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import * as runtimePorts from "./runtime-port-bindings";
 import {
@@ -538,6 +539,11 @@ export function configureActionRuntimeBootstrap({
           !state.replacementWindow
         )
           delete state.runnerTurnFlags?.currentRunnerActionOrdinal;
+        if (state.corpUpgradeExchange)
+          resumeUpgradeExchange(
+            runtimePorts.installCardHost(state),
+            legalAction,
+          );
         if (state.hqUpgradeInstallSequence)
           resumeHqUpgradeInstall(
             runtimePorts.installCardHost(state),

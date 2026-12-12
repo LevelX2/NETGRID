@@ -1,3 +1,4 @@
+import { installUpgradeExchangeSelection } from "./install/corp-upgrade-exchange";
 import { bindRunnerInstalledCardCostQuote } from "./view/runner-installed-card-cost-quote";
 import { runnerBreakerSourceCostQuote } from "./view/runner-breaker-source-cost-quote";
 import { strengthCounterTransferActions } from "./run/strength-counter-transfer-actions";
@@ -674,7 +675,10 @@ export function buildLegalActions(
     if (drawHorizon) action.corpDrawHorizonQuote = drawHorizon;
     if (
       action.type === "resolve_choice" &&
-      host.state.pendingChoice?.source === "corp.install_hq_upgrades_same_fort"
+      (host.state.pendingChoice?.source ===
+        "corp.install_hq_upgrades_same_fort" ||
+        host.state.pendingChoice?.source ===
+          "corp.exchange_rezzed_upgrade_from_rd")
     ) {
       action.corpRootInstallOptionQuotes =
         host.state.pendingChoice.options.flatMap((option) => {
@@ -684,12 +688,19 @@ export function buildLegalActions(
             () => {
               const clone = cloneGameStateForAction(host.state);
               delete clone.pendingChoice;
-              installCorpRootCardFromEffect(
-                installHostForState(clone),
-                structuredClone(action),
-                String(option.value),
-                option.metadata!.targetServerId!,
-              );
+              if (clone.corpUpgradeExchange)
+                installUpgradeExchangeSelection(
+                  installHostForState(clone),
+                  structuredClone(action),
+                  String(option.value),
+                );
+              else
+                installCorpRootCardFromEffect(
+                  installHostForState(clone),
+                  structuredClone(action),
+                  String(option.value),
+                  option.metadata!.targetServerId!,
+                );
               return clone;
             },
             {
