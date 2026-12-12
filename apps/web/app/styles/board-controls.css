@@ -159,8 +159,10 @@
   font-variant-numeric: tabular-nums;
 }
 .playerBar:has(> .sideStatusPanel.turnActive) {
+  border-block-color: var(--ok);
   background:
-    linear-gradient(rgb(54 203 112 / 16%), rgb(54 203 112 / 10%)),
+    linear-gradient(var(--ok) 0 0) var(--board-edge, bottom) / 100% 2px no-repeat,
+    linear-gradient(rgb(54 203 112 / 23%), rgb(54 203 112 / 16%)),
     var(--panel);
 }
 .playerBar .barTimes {
@@ -248,6 +250,7 @@
   --bar-accent: var(--corp-status-accent);
 }
 .playerBar.handValues {
+  --board-edge: top;
   box-shadow: 0 -4px 14px #0001;
 }
 .playerBar .sideStatusPanel.section,

@@ -1,4 +1,4 @@
-import type { VisibleCard } from "@netgrid/shared";
+import type { CounterDisplay, CounterType, VisibleCard } from "@netgrid/shared";
 import type {
   CardCounterBadgeView,
   IdentityCounterChipView,
@@ -11,6 +11,7 @@ import {
   actionPresentationText,
   actionPresentationNoun,
   normalizeActionPresentationLocale,
+  type ActionPresentationMessageKey,
 } from "../../i18n/action-presentation";
 import { localizedServerDisplayLabel } from "./servers";
 
@@ -97,12 +98,50 @@ export function strengthCounterName(
   );
 }
 
+const cardCounterMessages: Partial<
+  Record<
+    CounterType | "trace_bit_counter_pool_asset",
+    [label: ActionPresentationMessageKey, tooltip: ActionPresentationMessageKey]
+  >
+> = {
+  term: ["badgeTerm", "tooltipTerm"],
+  kludge: ["badgeKludge", "tooltipKludge"],
+  drip: ["badgeDrip", "tooltipDrip"],
+  boon: ["badgeBoon", "tooltipBoon"],
+  pdca: ["badgePdca", "tooltipPdca"],
+  rebuild: ["badgeRebuild", "tooltipRebuild"],
+  trace_bit_counter_pool_asset: ["badgeTraceCredits", "tooltipTraceCredits"],
+};
+
+function counterMessages(display: CounterDisplay) {
+  const key =
+    display.id === "trace_bit_counter_pool_asset"
+      ? display.id
+      : display.counterType;
+  return key && cardCounterMessages[key];
+}
+
+export function localizedCardCounterDisplay(
+  display: CounterDisplay,
+  locale: string,
+): CounterDisplay {
+  const messages = counterMessages(display);
+  if (!messages) return display;
+  return {
+    ...display,
+    label: actionPresentationText(locale, messages[0]),
+    ariaLabel: counterDisplayTooltipText(display, locale),
+  };
+}
+
 export function counterDisplayTooltipText(
   display: NonNullable<VisibleCard["counterDisplays"]>[number],
   locale: AppLocale | string = "de",
   effectiveSubroutineCount?: number,
 ): string {
   const amount = safeCounterDisplayAmount(display.amount);
+  const messages = counterMessages(display);
+  if (messages) return actionPresentationText(locale, messages[1], { amount });
   const countLabel = `${amount} ${counterDisplayShortLabel(display.label)}`;
   if (display.creditPool?.reserved)
     return actionPresentationText(locale, "tooltipHostedCreditsReserved", {

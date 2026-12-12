@@ -718,16 +718,21 @@ function restrictedPoolCounterDisplays(
   )
     return undefined;
   const runStartQuote = quoteRunStartHostedCredits(state, id);
-  const tracePoolSource = implementation?.fortRunWindows?.some(
-    (window) => window.kind === "corp_trace_bits_during_runs_on_this_fort",
-  );
+  const traceCounterAsset =
+    implementation?.remainingReplacementLongtail?.kind ===
+    "trace_bit_counter_pool_asset";
+  const tracePoolSource =
+    traceCounterAsset ||
+    implementation?.fortRunWindows?.some(
+      (window) => window.kind === "corp_trace_bits_during_runs_on_this_fort",
+    );
   if (!restrictedSource && !tracePoolSource) return undefined;
   const label = tracePoolSource
     ? "Trace-Bits"
     : restrictedPoolDisplayLabel(restrictedSource?.usableFor ?? []);
   return [
     {
-      id: "restricted_pool",
+      id: traceCounterAsset ? "trace_bit_counter_pool_asset" : "restricted_pool",
       amount,
       displayKind: "restricted_pool",
       label,
@@ -1025,6 +1030,23 @@ function specialCounterDisplays(
         ariaLabelName: `${counterType[0]!.toUpperCase()}${counterType.slice(1)}-Marker`,
         counterType,
         usageHint: "status_marker",
+      }),
+    ),
+    ...([
+      ["term", "Term-Marker", "status_marker"],
+      ["kludge", "Kludge-Marker", "status_marker"],
+      ["drip", "Drip-Counter", "status_marker"],
+      ["boon", "Bonusmarker", "spendable"],
+      ["pdca", "PDCA-Counter", "spendable"],
+      ["rebuild", "Wiederaufbaumarker", "spendable"],
+    ] as const).flatMap(([counterType, label, usageHint]) =>
+      singleCounterDisplay(counters[counterType], {
+        id: counterType,
+        displayKind: "generic_counter",
+        label,
+        ariaLabelName: label,
+        counterType,
+        usageHint,
       }),
     ),
     ...singleCounterDisplay(counters.strain, {

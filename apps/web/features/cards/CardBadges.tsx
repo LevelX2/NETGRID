@@ -377,7 +377,7 @@ export function CounterDisplayBadge({
   }
   if (counterDisplayUsesCreditBadge(display)) {
     const hasRefreshMarker = counterDisplayUsesRefreshingCreditBadge(display);
-    return (
+    const credits = (
       <CardCreditCounter
         amount={amount}
         ariaLabel={ariaLabel}
@@ -389,6 +389,19 @@ export function CounterDisplayBadge({
         testId="restricted-credit-badge"
         reserved={display.creditPool?.reserved}
       />
+    );
+    if (display.id !== "trace_bit_counter_pool_asset") return credits;
+    return (
+      <CounterHelpTooltipTrigger
+        className="traceCreditHelp"
+        ariaLabel={tooltip}
+        tooltip={tooltip}
+        {...(onHelpTooltipVisibilityChange
+          ? { onVisibilityChange: onHelpTooltipVisibilityChange }
+          : {})}
+      >
+        {credits}
+      </CounterHelpTooltipTrigger>
     );
   }
   const repeatsSubroutines = display.id === "ice_mark_modifier";
