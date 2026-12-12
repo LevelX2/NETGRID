@@ -8,6 +8,7 @@ import { reportRunnerDrawInstall } from "../install/runner-draw-install-state";
 import { isPaidRunnerProgramSwapInstall } from "../install/runner-program-swap-state";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import {
+  programInstallMemoryForSelection,
   type CardDefinition,
   type CardDefinitionId,
   type CardInstanceId,
@@ -79,10 +80,7 @@ import { passApproachedIce } from "../run/run-movement";
 import { onPlayCardImplementationEffects } from "../play/corp-operation-resolution";
 import { hiddenRunnerResourceSlotId } from "../view/card-view";
 import { runnerMemoryLimit } from "../../ability-engine/effective-values";
-import {
-  programReplacementDeficit,
-  replacementMemoryFreed,
-} from "../install/program-replacement-memory";
+import { programReplacementMemory } from "../install/program-replacement-memory";
 import { serverChoiceDisplayLabel } from "../view/server-view";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { executeCardImplementationLifecycleEffects } from "../../ability-engine/card-implementation-runtime";
@@ -798,7 +796,11 @@ export function createCardLifecycleRuntimeHosts(
         throw new Error("Nur installierte Programme koennen getrasht werden.");
     }
 
-    const { hostOnCardId } = continuation;
+    const { hostOnCardId, requiredMemoryToFree, selectedMemoryFreed } =
+      programInstallMemoryForSelection(
+        programReplacementMemory(state, choice),
+        uniqueTrashIds,
+      );
     const needsMemory = hostOnCardId
       ? !deps.canHostProgramOnDaemon(
           state,
@@ -806,11 +808,7 @@ export function createCardLifecycleRuntimeHosts(
           definition,
           uniqueTrashIds,
         )
-      : programReplacementDeficit(state, sourceCardId) >
-        uniqueTrashIds.reduce(
-          (sum, id) => sum + replacementMemoryFreed(state, id),
-          0,
-        );
+      : requiredMemoryToFree > selectedMemoryFreed;
     if (needsMemory && uniqueTrashIds.length === 0) {
       delete state.pendingChoice;
       if (withoutAction && state.run?.preEncounterInstallWindow)

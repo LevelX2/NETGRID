@@ -42,6 +42,7 @@ import { useBoardCardActionLabel } from "./use-board-card-action-label";
 const messages = { de, en, fr };
 const title = "Zetatech Software Installer";
 const presentations = {
+  257: { title: "Newsgroup Filter", displayTitle: "Newsgroup Filter" },
   287: { title, displayTitle: title },
   281: { title: "Succubus", displayTitle: "Succubus" },
 };
@@ -56,7 +57,8 @@ function installFixture() {
         cards: [
           { id: 287, quantity: 2 },
           { id: 281, quantity: 2 },
-          { id: 257, quantity: 1 },
+          { id: 257, quantity: 2 },
+          { id: 226, quantity: 1 },
           { id: 243, quantity: 1 },
           { id: 213, quantity: 1 },
           ...runner.cards,
@@ -264,9 +266,9 @@ describe("replacing installer #2 in a full Succubus", () => {
           "#2: 2 Bits",
     );
 
-  it("distinguishes rig and host MU in native and numbered field choices", () => {
+  it("recognizes the selected guest's daemon even from a resumed general choice", () => {
     for (const hosted of [false, true]) {
-      const pending = open(hosted);
+      const pending = structuredClone(open(hosted));
       const actor = getPlayerView(pending, "runner");
       expect(getPlayerView(pending, "corp").pendingChoice).toBeUndefined();
       for (const view of [actor, buildMatchPlayerOffer(actor)]) {
@@ -281,9 +283,24 @@ describe("replacing installer #2 in a full Succubus", () => {
           presentations,
           view,
         );
-        expect(info.canSubmit).toBe(hosted);
-        expect(info.counterLabel).toContain(hosted ? "1/1 MU" : "0/1 MU");
-        expect(info.prompt).toContain(hosted ? "Succubus" : "Rig");
+        expect(info.canSubmit).toBe(true);
+        expect(info.title).toBe("Succubus installieren");
+        expect(info.counterLabel).toContain("1/1 MU");
+        expect(info.prompt).toContain("Succubus");
+        expect(info.prompt).not.toContain("Rig");
+        if (!hosted) {
+          expect(choice.programInstallMemory?.freedByCard[installer]).toBe(0);
+          const root = choice.options.find((o) => o.value === host)!;
+          const inRig = fieldCardChoiceInfo(
+            choice,
+            [root.id],
+            "de",
+            presentations,
+            view,
+          );
+          expect(inRig.prompt).toContain("Rig");
+          expect(inRig.canSubmit).toBe(true);
+        }
         expect(
           fieldCardChoiceInfo(choice, [], "de", presentations, view)
             .submitLabel,
@@ -294,108 +311,191 @@ describe("replacing installer #2 in a full Succubus", () => {
       expect(cancelled.runner.credits).toBe(state.runner.credits);
       expect(cancelled.runner.clicks).toBe(state.runner.clicks);
       expect(cardCounterAmount(cancelled, installer, "bit")).toBe(2);
-      if (!hosted)
-        expect(() =>
-          applyChoices(pending, "runner", [`card_${installer}`]),
-        ).toThrow(/MU/);
     }
   });
 
-  it("pays with the replaced copy, preserves its siblings and replays", () => {
-    const pending = open(true);
-    expect(pending.pendingChoice!.options).toHaveLength(3);
-    expect(() => applyChoices(pending, "runner", [`card_${host}`])).toThrow();
-    const after = applyChoices(pending, "runner", [`card_${installer}`]);
-    expect(after.runner.heap).toContain(installer);
-    expect(after.runner.memoryUsed).toBe(1);
-    expect(after.runner.clicks).toBe(state.runner.clicks - 1);
-    expect(after.runner.credits).toBe(state.runner.credits - 1);
-    expect(cardCounterAmount(after, other, "bit")).toBe(2);
-    expect(after.cardInstances[source]!.hostedOn).toBe(host);
-    expect(after.cardInstances[other]!.hostedOn).toBe(host);
-    expect(
-      after.runner.rig.programs.filter(
-        (id) => after.cardInstances[id]?.hostedOn === host,
-      ),
-    ).toHaveLength(3);
-    const replay = replayEvents(
-      state,
-      after.eventLog.slice(state.eventLog.length),
-    );
-    expect(replay.ok).toBe(true);
-    expect(hashState(replay.state)).toBe(hashState(after));
-    const offered = buildMatchPlayerOffer(getPlayerView(pending, "runner"));
-    const choice = offered.pendingChoice!;
-    const submission = {
-      matchId: pending.matchId,
-      side: "runner" as const,
-      actionId: offered.legalActions.find((a) => a.type === "resolve_choice")!
-        .actionId,
-      clientKnownStateVersion: pending.stateVersion,
-      clientKnownMatchVersion: pending.stateVersion,
-      idempotencyKey: "replace-installer-2",
-      selectedChoices: {
-        choiceId: choice.choiceId,
-        selectedOptionIds: [
-          choice.options.find((o) => o.value === installer)!.id,
-        ],
-      },
-    };
-    const matched = applyMatchActionOffer(pending, submission);
-    if (!matched.ok) throw Error(matched.error.message);
-    expect(hashState(matched.state)).toBe(hashState(after));
-    expect(applyMatchActionOffer(matched.state, submission)).toMatchObject({
-      ok: false,
-      error: { code: "ERR_STALE_STATE" },
-    });
-    const next = structuredClone(after);
-    next.runner.clicks = 1;
-    const nextGuest = moveRunnerCardCopyToGrip(next, 213);
-    const nested = apply(
-      next,
-      "runner",
-      (a) => a.source === nextGuest && a.payload?.hostOnCardId === source,
-    );
-    expect(nested.cardInstances[nextGuest]?.hostedOn).toBe(source);
-    expect(nested.runner.memoryUsed).toBe(1);
-  });
+  it.each([false, true])(
+    "pays with copy #2 and replays with a preselected host %s",
+    (hosted) => {
+      const pending = open(hosted);
+      if (hosted) {
+        expect(pending.pendingChoice!.options).toHaveLength(3);
+        expect(() =>
+          applyChoices(pending, "runner", [`card_${host}`]),
+        ).toThrow();
+      }
+      const after = applyChoices(pending, "runner", [`card_${installer}`]);
+      expect(after.runner.heap).toContain(installer);
+      expect(after.runner.memoryUsed).toBe(1);
+      expect(after.runner.clicks).toBe(state.runner.clicks - 1);
+      expect(after.runner.credits).toBe(state.runner.credits - 1);
+      expect(cardCounterAmount(after, other, "bit")).toBe(2);
+      expect(after.cardInstances[source]!.hostedOn).toBe(host);
+      expect(after.cardInstances[other]!.hostedOn).toBe(host);
+      expect(
+        after.runner.rig.programs.filter(
+          (id) => after.cardInstances[id]?.hostedOn === host,
+        ),
+      ).toHaveLength(3);
+      const replay = replayEvents(
+        state,
+        after.eventLog.slice(state.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(after));
+      const offered = buildMatchPlayerOffer(getPlayerView(pending, "runner"));
+      const choice = offered.pendingChoice!;
+      const submission = {
+        matchId: pending.matchId,
+        side: "runner" as const,
+        actionId: offered.legalActions.find((a) => a.type === "resolve_choice")!
+          .actionId,
+        clientKnownStateVersion: pending.stateVersion,
+        clientKnownMatchVersion: pending.stateVersion,
+        idempotencyKey: "replace-installer-2",
+        selectedChoices: {
+          choiceId: choice.choiceId,
+          selectedOptionIds: [
+            choice.options.find((o) => o.value === installer)!.id,
+          ],
+        },
+      };
+      const matched = applyMatchActionOffer(pending, submission);
+      if (!matched.ok) throw Error(matched.error.message);
+      expect(hashState(matched.state)).toBe(hashState(after));
+      expect(applyMatchActionOffer(matched.state, submission)).toMatchObject({
+        ok: false,
+        error: { code: "ERR_STALE_STATE" },
+      });
+      const next = structuredClone(after);
+      next.runner.clicks = 1;
+      const nextGuest = moveRunnerCardCopyToGrip(next, 213);
+      const nested = apply(
+        next,
+        "runner",
+        (a) => a.source === nextGuest && a.payload?.hostOnCardId === source,
+      );
+      expect(nested.cardInstances[nextGuest]?.hostedOn).toBe(source);
+      expect(nested.runner.memoryUsed).toBe(1);
+    },
+  );
 
-  it("requires two direct guests for two MU, even with free rig memory", () => {
-    const start = structuredClone(state);
+  it("keeps a full 4/4 rig and two full daemons separate in the general choice", () => {
+    let start = structuredClone(state);
     start.runner.memoryLimit = 4;
-    start.runner.credits = 30;
-    const target = moveRunnerCardCopyToGrip(start, 257);
+    start.runner.clicks = 6;
+    start.runner.credits = 40;
+    const install = (definitionId: number, destination?: string) => {
+      const id = moveRunnerCardCopyToGrip(start, definitionId);
+      start = apply(
+        start,
+        "runner",
+        (a) =>
+          a.type === "install_card" &&
+          a.source === id &&
+          !a.payload?.runnerProgramTrashBeforeInstall &&
+          a.payload?.hostOnCardId === destination,
+      );
+      return id;
+    };
+    const afreet = install(213);
+    install(257, afreet);
+    const sibling = install(226, afreet);
+    install(257);
+    expect(start.runner.memoryUsed).toBe(4);
     const pending = apply(
       start,
       "runner",
       (a) =>
-        a.source === target &&
-        a.payload?.hostOnCardId === host &&
-        a.payload.runnerProgramTrashBeforeInstall === true,
+        a.source === source &&
+        a.payload?.runnerProgramTrashBeforeInstall === true &&
+        !a.payload.hostOnCardId,
     );
     const view = buildMatchPlayerOffer(getPlayerView(pending, "runner"));
     const choice = view.pendingChoice!;
-    const ids = choice.options.slice(0, 2).map((o) => o.id);
-    expect(
-      fieldCardChoiceInfo(choice, ids.slice(0, 1), "de", presentations, view)
-        .canSubmit,
-    ).toBe(false);
-    expect(
-      fieldCardChoiceInfo(choice, ids, "de", presentations, view).canSubmit,
-    ).toBe(true);
-    const options = pending.pendingChoice!.options.slice(0, 2).map((o) => o.id);
-    expect(() => applyChoices(pending, "runner", options.slice(0, 1))).toThrow(
-      /MU/,
-    );
-    const result = applyChoices(pending, "runner", options);
-    expect(result.cardInstances[target]?.hostedOn).toBe(host);
-    expect(result.runner.memoryUsed).toBe(1);
+    const info = (...ids: string[]) =>
+      fieldCardChoiceInfo(
+        choice,
+        ids.map((id) => choice.options.find((o) => o.value === id)!.id),
+        "de",
+        {
+          281: { title: "Succubus", displayTitle: "Sukkubus" },
+          213: { title: "Afreet", displayTitle: "Afrit" },
+        },
+        view,
+      );
+    expect(info(installer)).toMatchObject({
+      title: "Sukkubus installieren",
+      prompt: "Programmtausch in Sukkubus",
+      counterLabel: "1/1 MU gewählt. Auswahl bestätigen?",
+      canSubmit: true,
+    });
+    expect(info(sibling).prompt).toContain("Afrit");
+    expect(info(installer, sibling).canSubmit).toBe(false);
+    expect(() =>
+      applyChoices(pending, "runner", [`card_${installer}`, `card_${sibling}`]),
+    ).toThrow(/MU/);
+    const after = applyChoices(pending, "runner", [`card_${installer}`]);
+    expect(after.cardInstances[source]!.hostedOn).toBe(host);
+    expect(after.cardInstances[sibling]!.hostedOn).toBe(afreet);
+    expect(after.runner.memoryUsed).toBe(4);
+    for (const side of ["runner", "corp"] as const) {
+      const event = getPlayerView(after, side).publicEvents.at(-1)!;
+      expect(event.publicPayload.hostDefinitionId).toBe(281);
+    }
   });
 
-  it.each(APP_LOCALES)(
-    "renders the host menu and both chronicles in %s",
-    (locale) => {
-      const pending = open(true);
+  it.each([false, true])(
+    "requires two guests for two MU with a preselected host %s",
+    (hosted) => {
+      const start = structuredClone(state);
+      // The unbound offer needs one more rig MU, but the full host needs two.
+      start.runner.memoryLimit = hosted ? 4 : 2;
+      start.runner.credits = 30;
+      const target = moveRunnerCardCopyToGrip(start, 257);
+      const pending = apply(
+        start,
+        "runner",
+        (a) =>
+          a.source === target &&
+          a.payload?.hostOnCardId === (hosted ? host : undefined) &&
+          a.payload?.runnerProgramTrashBeforeInstall === true,
+      );
+      const view = buildMatchPlayerOffer(getPlayerView(pending, "runner"));
+      const choice = view.pendingChoice!;
+      const ids = [installer, other].map(
+        (id) => choice.options.find((o) => o.value === id)!.id,
+      );
+      expect(
+        fieldCardChoiceInfo(choice, ids.slice(0, 1), "de", presentations, view),
+      ).toMatchObject({
+        title: "Newsgroup Filter installieren",
+        counterLabel: "1/2 MU gewählt. Noch 1 MU freimachen.",
+        canSubmit: false,
+      });
+      expect(
+        fieldCardChoiceInfo(choice, ids, "de", presentations, view).canSubmit,
+      ).toBe(true);
+      const options = [installer, other].map(
+        (id) => pending.pendingChoice!.options.find((o) => o.value === id)!.id,
+      );
+      expect(() =>
+        applyChoices(pending, "runner", options.slice(0, 1)),
+      ).toThrow(/MU/);
+      const result = applyChoices(pending, "runner", options);
+      expect(result.cardInstances[target]?.hostedOn).toBe(host);
+      expect(result.runner.memoryUsed).toBe(1);
+    },
+  );
+
+  it.each(
+    APP_LOCALES.flatMap((locale) =>
+      [false, true].map((hosted) => ({ locale, hosted })),
+    ),
+  )(
+    "renders the host menu and both chronicles in $locale with a preselected host $hosted",
+    ({ locale, hosted }) => {
+      const pending = open(hosted);
       const after = applyChoices(pending, "runner", [`card_${installer}`]);
       const render = (child: React.ReactNode) =>
         renderToStaticMarkup(
@@ -432,15 +532,29 @@ describe("replacing installer #2 in a full Succubus", () => {
           onChoiceOptions={() => {}}
         />,
       );
-      expect(field).toContain("Succubus");
+      expect(field).toContain(
+        actionPresentationText(locale, "choiceInstallProgram", {
+          program: "Succubus",
+        }),
+      );
+      expect(field).toContain(
+        actionPresentationText(locale, "choiceHostMemory", {
+          target: "Succubus",
+        }),
+      );
+      expect(field).not.toMatch(
+        /disabled=""[^>]*data-testid="field-card-choice-submit"/,
+      );
       expect(field).toContain("1/1");
       expect(field).toContain(
         actionPresentationText(locale, "choiceConfirmMemory"),
       );
       for (const side of ["runner", "corp"] as const) {
         const events = getPlayerView(after, side).publicEvents.slice(-2);
-        for (const event of events)
-          expect(event.publicPayload.hostDefinitionId).toBe(281);
+        expect(events[0]!.publicPayload.hostDefinitionId).toBe(
+          hosted ? 281 : undefined,
+        );
+        expect(events[1]!.publicPayload.hostDefinitionId).toBe(281);
         for (const count of [1, 2]) {
           const html = render(
             <ChroniclePanel
@@ -456,7 +570,7 @@ describe("replacing installer #2 in a full Succubus", () => {
           );
           expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
           const text = html.replace(/<[^>]+>/g, "");
-          expect(text.match(/Succubus/g)?.length).toBeGreaterThanOrEqual(2);
+          expect(text).toContain("Succubus");
           if (count === 2) {
             expect(text).toContain(title);
             expect(text).toContain(
@@ -466,12 +580,21 @@ describe("replacing installer #2 in a full Succubus", () => {
                 fr: "installé Succubus sur Succubus",
               }[locale],
             );
-          } else {
+          } else if (hosted) {
+            expect(text.match(/Succubus/g)?.length).toBeGreaterThanOrEqual(2);
             expect(text).toContain(
               {
                 de: "Programme in Succubus zum Trashen",
                 en: "programs to trash on Succubus",
                 fr: "programmes à effacer sur Succubus",
+              }[locale],
+            );
+          } else {
+            expect(text).toContain(
+              {
+                de: "zuerst muss MU freigemacht werden",
+                en: "MU must be freed first",
+                fr: "des UM doivent",
               }[locale],
             );
           }

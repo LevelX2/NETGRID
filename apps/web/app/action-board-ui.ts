@@ -13,6 +13,7 @@ import {
 import type { AccessPresentationId } from "./access-reveal-ui";
 import {
   readInstalledBreakerCounterSource,
+  programInstallMemoryForSelection,
   isCardDefinitionId,
   isRemoteServerId,
   maintenanceWindowGermanCardTerms,
@@ -4511,15 +4512,18 @@ export function runnerProgramInstallTrashChoiceInfo(
     return null;
   if (!choice.programInstallMemory)
     throw Error("program_install_memory_missing");
-  const { requiredMemoryToFree, freedByCard, hostOnCardId } =
-    choice.programInstallMemory;
-  const selectedMemoryFreed = selectedOptionIds.reduce<number>((sum, id) => {
+  const selected = selectedOptionIds.map((id) => {
     const card = choice.options.find((option) => option.id === id)?.value;
-    const freed = typeof card === "string" ? freedByCard[card] : undefined;
-    if (freed === undefined)
-      throw Error("program_install_option_memory_missing");
-    return sum + freed;
-  }, 0);
+    if (typeof card !== "string") throw Error("program_install_option_missing");
+    return card;
+  });
+  const { requiredMemoryToFree, selectedMemoryFreed, hostOnCardId } =
+    programInstallMemoryForSelection(choice.programInstallMemory, selected);
+  const program = requirePublicCardTitle(
+    choice.sourceCardDefinitionId,
+    presentations,
+    normalizeActionPresentationLocale(locale),
+  );
   const required = requiredMemoryToFree > 0 || !!hostOnCardId;
   const empty = selectedOptionIds.length === 0;
   const missing = Math.max(0, requiredMemoryToFree - selectedMemoryFreed);
@@ -4533,15 +4537,23 @@ export function runnerProgramInstallTrashChoiceInfo(
           normalizeActionPresentationLocale(locale),
         )
       : undefined;
+  const choosingTarget =
+    !target && !!choice.programInstallMemory.daemonTargets && !selectedMemoryFreed;
+  const memoryHint = choosingTarget
+    ? "choiceSelectMemoryTarget"
+    : required
+      ? "choiceRigMemory"
+      : "choiceInstallInMemory";
   return {
-    title: actionPresentationText(
-      locale,
-      required ? "choiceFreeMemory" : "choiceTrashProgramsFirst",
-    ),
+    title: actionPresentationText(locale, "choiceInstallProgram", { program }),
     question: required
       ? actionPresentationText(
           locale,
-          missing ? "choiceNeedMemory" : "choiceMemoryProgress",
+          choosingTarget
+            ? "choiceOneMemoryTarget"
+            : missing
+              ? "choiceNeedMemory"
+              : "choiceMemoryProgress",
           {
             selected: selectedMemoryFreed,
             required: requiredMemoryToFree,
@@ -4554,10 +4566,7 @@ export function runnerProgramInstallTrashChoiceInfo(
         ),
     effectHint: target
       ? actionPresentationText(locale, "choiceHostMemory", { target })
-      : actionPresentationText(
-          locale,
-          required ? "choiceRigMemory" : "choiceInstallInMemory",
-        ),
+      : actionPresentationText(locale, memoryHint),
     submitLabel: actionPresentationText(
       locale,
       empty

@@ -124,7 +124,7 @@ export function MatchJoinConsole({
           </label>
         </section>
       )}
-      <div className="deckSlotGrid">
+      <div className="deckSlotGrid matchStartDecks">
         <DeckSlotSelect
           rulesFormatId={rulesFormatId}
           label={t("runnerDeck")}

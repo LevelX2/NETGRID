@@ -38,6 +38,15 @@ Aktion nicht umhängen. Siehe [Errata 1.70, Afreet](../../source/Netrunner%20Err
 Programme. Die Rückkehr durch Viral Breeding Ground zählt alle tatsächlich
 entfernten Gäste in `daemonHostedTrashCount`.
 
+Fehlen im Rig MU und ist beim allgemeinen Programmtrash kein Host vorgegeben,
+ermittelt die Engine aus den angebotenen Karten die möglichen Austauschziele
+in `programInstallMemory.daemonTargets`. Das gilt auch beim Fortsetzen einer
+offenen Auswahl. Sind alle markierten Programme direkte Gäste desselben
+geeigneten Daemons und benötigt die Installation dort Platz, wird dieser
+Daemon zum Ziel. Es zählen nur die dort frei werdenden MU. Bei ausreichenden
+Rig-MU bleibt das Rig Ziel der allgemeinen Aktion. Ein ausdrücklich gewählter
+Host bleibt gebunden. Die Engine berechnet die Ziele vor der Zahlung erneut.
+
 Direkte Runner-Ziehaktionen veröffentlichen dieselbe aktuelle Brutto-/Abgabe-/
 Nettoquote für Basisdraw, Event und installierte Fähigkeit. Die Quote zählt
 den begrenzten Stackbestand und die verpflichtende Ersatzkartenabgabe; der
