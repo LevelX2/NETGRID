@@ -1863,6 +1863,20 @@
       "sha256": "f40142854b9d812c3551bafd0ad0a09fa5a78ceb4b4d051566b48d56864bc1f0",
       "promptFile": "mw-r62-spindle-s-2-v1.prompt.txt",
       "brief": "Eine schwebende Software-Spindel mit zwei elfenbeinfarbenen Keramikflanschen und kupfernem Schaft wickelt einen einzelnen bernsteinfarbenen Sperrfaden aus einer verschachtelten Zugangssperre. Die übrigen Sperren bleiben intakt. Eine kleinere, frisch eingesetzte Graphit-Hardwarekartusche mit offenen Halteklammern und sichtbaren Kupferkontakten speist über ein cyanfarbenes Geflecht zusätzliche Rechenleistung in den Decoder. Kein Ausfallzustand, keine Reparatur und kein universeller Zugang. Indigo-/Petroltiefen, industrielle Netzarchitektur, abgegriffene Keramik, Kupfer und sichtbarer Acryl-/Gouacheauftrag führen die eigene Bildsprache des Sets fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Hauptmanifest, Typvariantenmanifest und passend benannte lokale Dateien enthielten keine eigene Illustration dieser Karte. Neue Originalillustration mit dem nativen Bildwerkzeug erzeugt und für den späteren mittigen Beschnitt zu einer kompakteren, tiefer platzierten Motivgruppe überarbeitet. Die ausgewählte tatsächliche PNG wurde mit copy_image in den zugewiesenen Checkout übernommen. Erzeugungs- und abschließender Bearbeitungsprompt sind wortgetreu separat gespeichert. Über cardId und artifactHash ausdrücklich an die aktuelle freigegebene Kartenrevision gebunden. Das vollständige Werkzeugbild wurde visuell gesichtet; view_image zeigte die kopierte lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Checkoutdatei wurden gelesen; der SHA-256 der vollständigen Werkzeugausgabe stimmt mit der kopierten Datei überein. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht von den gewünschten 1792 × 1008 Pixeln und geringfügig vom exakten Seitenverhältnis ab. Natürliche Netzarchitektur reicht bis zum oberen Rand; die Motivgruppe liegt deutlich unterhalb der geplanten Titelzone. Komposition für das Standard-Icebreaker-Bildfenster von 676 × 528 Pixeln vorbereitet. Beim endgültigen Zuschnitt beide Flansche, Hakenspitze, Sperrfaden, kompakte Zugangssperre, Hardwarekartusche, Kupferkontakte, Halteklammern und verbindendes Geflecht gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Icebreaker-Rahmen stehen aus."
+    },
+    {
+      "id": "not-my-address-542b993c",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-d691d5fb-d2aa-4c9c-937d-8e87fd00408a",
+      "title": {
+        "de": "Nicht meine Adresse",
+        "en": "Not My Address"
+      },
+      "artifactHash": "542b993c4de4e24d5ea11a00e177a40b805bfbd56d91f964f29195ea8928c189",
+      "status": "draft",
+      "file": "not-my-address-542b993c.png",
+      "sha256": "de594df256d534775e20bc19fa61be2905a10298e9b789ddca447ddde0811f08",
+      "promptFile": "not-my-address-542b993c.prompt.txt",
+      "brief": "Die verbrauchte Scheinadresse: unbewohntes Zustellfach im industriellen Liefergang; eine unbeschriftete helle Adressfolie mit genau einem roten Ortungspunkt kippt in einen Abwurfschacht. Daneben erscheint ein frischer Informationsstreifen. Originale gemalte Cyberpunk-Illustration in Petrol, Ocker und Elfenbein; keine Personen, Schrift, Logos oder eingebauten Kartenrahmen. Das zuvor leere Manifest enthielt keine wiederverwendbare Illustration. Neu mit dem nativen Bildwerkzeug erzeugt und ausdrücklich an diese Kartenrevision gebunden. Das vollständige Rohbild wurde betrachtet, die übernommene lokale PNG-Datei mit view_image geöffnet; PNG-Signatur, Abmessungen und Zielhash wurden gelesen. Die Hauptgruppe liegt unterhalb der natürlich fortgesetzten oberen Wandumgebung. Die Folie reicht tiefer als die im Bildbrief geplanten 82 Prozent der Höhe, bleibt aber vollständig innerhalb des Bildes. Vorgesehen ist der mittige Zuschnitt in das Ressourcenfenster 676 × 528; Titel-/Kostenüberlagerung und DE-/EN-Rahmen wurden in dieser Illustrationsstufe noch nicht geprüft. Keine vollständigen Kartenbilder erzeugt."
     }
   ]
 }
