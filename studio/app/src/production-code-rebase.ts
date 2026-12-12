@@ -482,7 +482,19 @@ export async function rebaseProductionCode(
       ...job,
       base: head,
       headMergeConflict: undefined,
-      ...(saved ? { resolution: { ...saved, openedTree: mergedTree } } : {}),
+      ...(saved
+        ? {
+            ...(job.resolution
+              ? {
+                  previousResolutions: [
+                    ...(job.previousResolutions ?? []),
+                    job.resolution,
+                  ],
+                }
+              : {}),
+            resolution: { ...saved, openedTree: mergedTree },
+          }
+        : {}),
     });
   } finally {
     if (!saved) dependencies.remove(mergedProduction);

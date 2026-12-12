@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import {
+  prepareProduction,
   checkLayout,
   cleanupLayout,
   facesDirectory,
@@ -237,6 +238,42 @@ test("Konfliktauftrag öffnet ausschließlich den gebundenen Autorenbaum im eige
   const job = JSON.parse(readFileSync(file, "utf8"));
   assert.equal(job.base, git(source, "rev-parse", "HEAD"));
   assert.ok(job.resolution.originalTree);
+  writeFileSync(
+    path.join(workspace, "base.txt"),
+    "integriert und eigene Karte\n",
+  );
+  writeFileSync(path.join(source, "base.txt"), "weitere Karte\n");
+  git(source, "commit", "-am", "third card");
+  await assert.rejects(merge(), { code: "PRODUCTION_REBASE_CONFLICT" });
+  const pending = JSON.parse(readFileSync(file, "utf8"));
+  writeFileSync(
+    file,
+    JSON.stringify({ ...pending, approvalHash: "user", artifactHash: "hash" }),
+  );
+  await prepareProduction({
+    basicDesign: {
+      approval: { decisionHash: "user" },
+      production: {
+        ...p,
+        artifact: { hash: "hash", content: { kind: "card" } },
+        stage: "implementation",
+      },
+    },
+  } as unknown as Parameters<typeof prepareProduction>[0]);
+  assert.match(
+    readFileSync(path.join(workspace, "base.txt"), "utf8"),
+    /<<<<<<<[\s\S]+weitere Karte[\s\S]+integriert und eigene Karte[\s\S]+>>>>>>>/,
+  );
+  const reopened = JSON.parse(readFileSync(file, "utf8"));
+  assert.equal(
+    reopened.previousResolutions[0].originalTree,
+    job.resolution.originalTree,
+  );
+  assert.equal(
+    reopened.resolution.originalTree,
+    pending.headMergeConflict.originalTree,
+  );
+  assert.equal(reopened.base, git(source, "rev-parse", "HEAD"));
   assert.equal(git(source, "status", "--porcelain"), "");
 });
 test("Drei Git-Worker erhalten die Arbeiten der anderen, prüfen den neuen Stand und geben nur integrierte Dateien frei", async (t) => {
