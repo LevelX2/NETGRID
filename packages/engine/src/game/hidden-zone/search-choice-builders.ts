@@ -122,7 +122,7 @@ export function buildLookTopStackTakeMatchingChoice(input: {
   allowedTypes: readonly SearchCardType[];
   costPerTaken: number;
   revealTakenToCorp: true;
-  shuffleRemainder: true;
+  shuffleRemainder: boolean;
   options: ChoiceOptions;
   maxSelections: number;
 }): ChoiceRequest {
@@ -132,7 +132,7 @@ export function buildLookTopStackTakeMatchingChoice(input: {
     side: "runner",
     sourceCardInstanceId: input.sourceCardId,
     sourceCardDefinitionId: input.sourceDefinitionId,
-    source: `p3_37.look_top_stack_take_matching:${input.sourceCardId}:${input.sourceDefinitionId}:${input.count}:${input.allowedTypes.join(",")}:${input.costPerTaken}:${input.revealTakenToCorp ? "reveal" : "private"}:${input.shuffleRemainder ? "shuffle" : "no_shuffle"}:${nextStateVersion}`,
+    source: `p3_37.look_top_stack_take_matching:${input.sourceCardId}:${input.sourceDefinitionId}:${input.count}:${input.allowedTypes.join(",")}:${input.costPerTaken}:${input.revealTakenToCorp ? "reveal" : "private"}:${input.shuffleRemainder ? "shuffle" : "bottom"}:${nextStateVersion}`,
     prompt: "Stack-Spitze ansehen und Karten nehmen",
     kind: "select_cards",
     options: input.options,
@@ -143,17 +143,21 @@ export function buildLookTopStackTakeMatchingChoice(input: {
     stackSearchResolution: {
       reveal: "public",
       destination: "grip",
-      shuffleAfter: true,
+      shuffleAfter: input.shuffleRemainder,
       publicRevealKind: "reveal",
     },
     cardSearchPresentation: {
       sourceZone: "stack",
-      selectableFilter: "matching_cards",
+      selectableFilter:
+        input.allowedTypes.length === 1
+          ? input.allowedTypes[0]!
+          : "matching_cards",
       reveal: "public",
       destination: "grip",
-      shuffleAfter: true,
+      shuffleAfter: input.shuffleRemainder,
       publicRevealKind: "reveal",
       showNonMatchingCards: true,
+      costPerTaken: input.costPerTaken,
     },
   };
 }

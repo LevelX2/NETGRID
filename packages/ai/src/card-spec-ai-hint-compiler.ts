@@ -1971,7 +1971,7 @@ function deriveGenericTypedHintOverlay(
     overlay.functionSignals.push("defense.tag_prevention");
   }
 
-  for (const effect of engine.lifecycle?.on_install ?? [])
+  for (const effect of engine.lifecycle?.on_install ?? []) {
     appendHostedCreditLifecycleEffect(
       overlay,
       entry.facts.side,
@@ -1979,6 +1979,8 @@ function deriveGenericTypedHintOverlay(
       "install",
       (engine.restrictedHostedCreditSource?.usableFor.length ?? 0) > 0,
     );
+    appendStackInspectionEffects(overlay, effect, "install");
+  }
   for (const effect of engine.lifecycle?.on_score ?? []) {
     appendHostedCreditLifecycleEffect(
       overlay,
@@ -2336,6 +2338,38 @@ function appendFixedBadPublicityHint(
     finite: true,
   });
   overlay.functionSignals.push("corp.bad_publicity_pressure");
+}
+
+function appendStackInspectionEffects(
+  overlay: GenericTypedHintOverlay,
+  effect: PlanningEffect,
+  timing: NonNullable<NonNullable<AiCardHint["effects"]>[number]["timing"]>,
+): void {
+  if (effect.kind !== "look_top_stack_take_matching") return;
+  overlay.effects.push(
+    {
+      kind: "topdeck_info",
+      scope: "stack",
+      timing,
+      resource: "cards",
+      target: "look_top_stack",
+      amount: effect.count,
+      finite: true,
+    },
+    {
+      kind: "search",
+      scope: "stack",
+      timing,
+      resource: "cards",
+      target:
+        effect.allowedTypes.length === 1
+          ? effect.allowedTypes[0]!
+          : "take_matching_cards",
+      ...(effect.maxTaken === undefined ? {} : { amount: effect.maxTaken }),
+      finite: true,
+    },
+  );
+  overlay.functionSignals.push("setup.search", "info.stack_top");
 }
 
 function appendGenericAbilityEffect(
@@ -3110,31 +3144,7 @@ function appendGenericAbilityEffect(
       "score.fast_advance_support",
     );
   }
-  if (effect.kind === "look_top_stack_take_matching") {
-    overlay.effects.push(
-      {
-        kind: "topdeck_info",
-        scope: "stack",
-        timing,
-        resource: "cards",
-        target: "look_top_stack",
-        amount: effect.count,
-        finite: true,
-      },
-      {
-        kind: "search",
-        scope: "stack",
-        timing,
-        resource: "cards",
-        target:
-          effect.allowedTypes.length === 1
-            ? effect.allowedTypes[0]!
-            : "take_matching_cards",
-        finite: true,
-      },
-    );
-    overlay.functionSignals.push("setup.search", "info.stack_top");
-  }
+  appendStackInspectionEffects(overlay, effect, timing);
   if (
     effect.kind === "cancel_successful_trace_effect" ||
     effect.kind === "finish_trace_unsuccessfully"

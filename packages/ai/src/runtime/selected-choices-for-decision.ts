@@ -17,6 +17,10 @@ import {
 } from "../corp/hand-management/hq-upgrade-install";
 
 import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
+import {
+  isStackInspectionChoice,
+  selectedStackInspection,
+} from "../runner/hand-development/stack-inspection";
 import { selectedRunnerUniqueCleanup } from "../runner/hand-development/unique-cleanup";
 import { selectedCorpUniqueCleanup } from "../corp/hand-management/unique-cleanup";
 import { selectedOptionalGripInstall } from "../runner/hand-development/optional-grip-install";
@@ -551,6 +555,11 @@ export function selectedChoicesForDecision(
       selectableOptions,
       selectedOptionIds,
       resolverId,
+    );
+  if (input.side === "runner" && isStackInspectionChoice(choice.source))
+    return resolved(
+      selectedStackInspection(input, action, currentPortfolio),
+      "resident_stack_inspection",
     );
   const exposeSelected = selectedBoundRunnerInstalledExposure(
     input,
@@ -3152,7 +3161,7 @@ function runnerCoverageSearchChoiceBinding(
       choice.maxSelections > partialProfile.lookCount! ||
       choice.cardSearchPresentation?.sourceZone !== "stack" ||
       choice.cardSearchPresentation.destination !== "grip" ||
-      choice.cardSearchPresentation.selectableFilter !== "matching_cards")
+      choice.cardSearchPresentation.selectableFilter !== "program")
   ) {
     throw coverageSearchChoiceBindingFailure(
       input,

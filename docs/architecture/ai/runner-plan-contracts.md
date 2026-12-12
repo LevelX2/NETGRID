@@ -2569,6 +2569,25 @@ Erwerbsroute erfasst die Handentwicklung das Angebot als nicht produktiv.
 Die Sichtung begründet weder einen garantierten Kartenzuwachs noch
 Breaker-Coverage. Die übrigen legalen Routen stehen weiter zur Wahl.
 
+Eine Sichtung beim tatsächlichen Installieren bleibt ein bezahlter
+Beobachtungskopf der Handentwicklung. Der Hintcompiler bindet `topdeck_info`
+und `search` an `timing: install`; die Zugrestsuche endet dort an einer
+privaten Beobachtungsgrenze. Sie behauptet weder einen Treffer noch eine
+bekannte Folgeinstallation. Im geöffneten Fenster bewertet
+`hand-development/stack-inspection.ts` die sichtbaren Optionen mit der
+vorhandenen Handbewertung (`discardKeepScore`) dieses Owners. Gemeinsame
+Choice-Helfer liefern dabei nur die zulässigen Optionen. Auswahl und Restreihenfolge
+bleiben an Quelle, Choice, aktuelle Action, Optionsmenge und StateVersion
+gebunden. Der Engine-Preis je aufgenommener Karte erreicht den positiven
+DTO-Leser und wird gegen den Handwert abgewogen. Die gebundene Auswahl trägt
+ihre tatsächliche Gesamtausgabe; die aktuelle Zugprojektion und der
+Payloadresolver übernehmen sie ohne erneute Auswahl. Native Gegenfälle
+prüfen Zahlung und Verzicht trotz ausreichender Credits.
+Der [gemeinsame Stack-Sichtungsvertrag](../card-rules/top-stack-inspection.md)
+führt Parameter, Engineowner und Darstellung. Native Regressionen prüfen
+den gewählten Installationskopf, die Beobachtungsgrenze, Handaufnahme und
+Nichttreffer sowie die private Ablage unter dem Stack.
+
 Der gedruckte Creditwortlaut eines einmaligen Events zertifiziert kein
 aktuelles Einkommen. Ohne garantierte positive allgemeine Liquiditätsquote
 erhält es keinen akuten Economy-Engine-Bedarf aus der Handentwicklung.

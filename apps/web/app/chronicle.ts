@@ -7047,6 +7047,8 @@ export function shouldSuppressChronicleEventItem(
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
     payload.hiddenZoneAction === "expose_installed_card_finish" ||
+    payload.hiddenZoneAction === "p3_37_look_top_stack_take_matching" ||
+    payload.hiddenZoneAction === "stack_inspection_remainder" ||
     payload.iceMeasurementChanges !== undefined ||
     payload.programReserveChanges !== undefined ||
     payload.iceReserveChanges !== undefined ||
@@ -7586,6 +7588,13 @@ function formatChronicleEffect(
       category = "danger";
       title = phrase(subject, `${creditText(amount)}${through} verloren`);
       chips.push(`-${amount} ${creditLabel(amount)}`, "Automatisch");
+      break;
+    case "look_top_stack_take_matching":
+      category = "card";
+      title = phrase(
+        subject,
+        `die obersten ${amount} Stackkarten${through} privat angesehen`,
+      );
       break;
     case "draw_cards":
       category = "card";

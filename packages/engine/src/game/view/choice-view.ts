@@ -402,7 +402,8 @@ function isRunnerStackSearchChoice(choice: ChoiceRequest): boolean {
 function isRunnerStackArrangeChoice(choice: ChoiceRequest): boolean {
   return (
     choice.kind === "select_cards" &&
-    (choice.source.startsWith("v098.arrange_stack_top2") ||
+    (choice.source.startsWith("p3_37.look_top_stack_order_remainder:") ||
+      choice.source.startsWith("v098.arrange_stack_top2") ||
       choice.source.startsWith("v1911.arrange_stack_top2") ||
       choice.source.startsWith(
         "v1922.runner_stack_top5_choose_one_arrange_rest",

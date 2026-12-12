@@ -419,6 +419,10 @@ import { buildRunnerRunWindowSignals } from "../runner/run-window/run-window-dis
 import { addRunnerRunWindowDispositions } from "../runner/run-window/run-window-dispositions";
 import { resolvePlanBoundRunnerHiddenDrawChoice } from "../runner/run-window/run-window-hidden-draw-continuation";
 import { normalMaintenanceDrawDevelopments } from "../runner/hand-development/normal-maintenance-draw";
+import {
+  isStackInspectionChoice,
+  stackInspectionDevelopments,
+} from "../runner/hand-development/stack-inspection";
 import { optionalGripInstallDevelopments } from "../runner/hand-development/optional-grip-install";
 import { runnerUniqueCleanupDevelopments } from "../runner/hand-development/unique-cleanup";
 import { corpUniqueCleanupSignal } from "../corp/hand-management/unique-cleanup";
@@ -3635,6 +3639,7 @@ function prepareRunnerDomain(
       const developments = [
         ...runnerUniqueCleanupDevelopments(input, candidates),
         ...normalMaintenanceDrawDevelopments(input, candidates),
+        ...stackInspectionDevelopments(input, candidates, discardKeepScore),
         ...optionalGripInstallDevelopments(
           input,
           candidates,
@@ -4429,6 +4434,9 @@ function resolveEngineWindow(
       "ice_encounter.optional_counter_subroutine" ||
     context.input.playerView.pendingChoice?.source ===
       "ice_encounter.optional_strength_counter" ||
+    isStackInspectionChoice(
+      context.input.playerView.pendingChoice?.source ?? "",
+    ) ||
     isCorpIceReserveChoice(context.input) ||
     context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_root_to_hq" ||

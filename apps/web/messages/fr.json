@@ -1407,6 +1407,7 @@
         "firstDraw": "1 · Pioche",
         "firstTop": "1 · Dessus",
         "lastBottom": "{position} · Dessous",
+        "bottomGroupPosition": "Position {position} sur {count} sous le reste de la pile",
         "topPosition": "Position 1 : carte du dessus de {deck}",
         "bottomPosition": "Position {position} : dernière des {count} cartes consultées"
       },
@@ -1476,6 +1477,8 @@
         "acceptCards": "Accepte les cartes {count}"
       },
       "effect": {
+        "acquisitionPrice": "Payez {cost} crédits par carte prise.",
+        "deckBottomOrder": "Placez ces cartes sous le reste de {deck}. La position 1 sera piochée en premier dans ce groupe ; la position {count} sera tout en dessous.",
         "deckTopOrder": "1 devient la carte du dessus de {deck} ; {count} est la dernière des cartes consultées.",
         "drawAfterOrder": "Piochez ensuite {count, plural, one {1 carte} other {# cartes}}, en commençant par la carte en position 1.",
         "dataFortOrder": "Les nombres déterminent l'ordre d'installation. Chaque carte est installée séparément ; immédiatement après, vous pouvez le réinitialiser.",
@@ -2966,6 +2969,13 @@
       "memoryCheckpoint": "{subject} : {count} {count, select, 1 {programme} other {programmes}} effacés pour respecter la limite d'UM : {cards}.",
       "sneakSource": "{subject} : {zone} choisi comme source pour Sneak Preview.",
       "shortCircuitChosen": "{subject} : {program} choisi dans la pile avec The Short Circuit et ajouté à la main.",
+      "stackInspectionInstalled": "{subject} : {source} installé ; les {count} premières cartes de la pile ont été consultées en privé.",
+      "stackInspectionOpened": "{subject} : les {count} premières cartes de la pile ont été consultées en privé avec {source}.",
+      "stackInspectionTaken": "{subject} : {cards} révélées avec {source} et ajoutées à la main ; {paid} crédits payés.",
+      "stackInspectionDeclined": "{subject} : aucune carte ajoutée à la main avec {source}.",
+      "stackInspectionOrdered": "{subject} : {count} cartes consultées placées sous la pile dans l’ordre choisi avec {source}.",
+      "stackInspectionOrderPending": "Choix de l’ordre des {count} cartes restantes sous la pile.",
+      "stackInspectionBottomDone": "{count} cartes restantes placées sous la pile.",
       "stackSearchOpened": "{subject} : recherche dans la pile ouverte avec {source}.",
       "stackSearchPlayed": "{subject} : {source} joué ; recherche dans la pile commencée.",
       "gripShuffled": "{subject} : {source} utilisé pour mélanger {count} {count, select, 1 {carte} other {cartes}} de la main du Runner dans la pile et lui faire piocher {drawn} {drawn, select, 1 {carte} other {cartes}}.",

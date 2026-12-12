@@ -31,6 +31,14 @@ export function cardChoiceOrderBadge(
   }
   const position = selectionIndex + 1;
   const deckOrder = choice.deckTopOrderPresentation;
+  if (deckOrder?.placement === "bottom")
+    return {
+      label: String(position),
+      ariaLabel: t("order.bottomGroupPosition", {
+        position,
+        count: choice.maxSelections,
+      }),
+    };
   if (deckOrder && position === 1)
     return {
       label: t(deckOrder.drawCount > 0 ? "order.firstDraw" : "order.firstTop"),

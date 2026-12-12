@@ -220,7 +220,7 @@ export function startSearchStackToGripActivation(
 }
 
 export function startLookTopStackTakeMatchingActivation(
-  host: HiddenZoneSearchActivationHost,
+  host: HiddenZoneSearchActivationBaseHost & { legalAction?: LegalAction },
   input: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -228,7 +228,8 @@ export function startLookTopStackTakeMatchingActivation(
     allowedTypes: readonly RunnerSearchCardType[];
     costPerTaken: number;
     revealTakenToCorp: true;
-    shuffleRemainder: true;
+    shuffleRemainder: boolean;
+    maxTaken?: number;
   },
 ): HiddenZoneSearchActivationResult {
   if (host.state.pendingChoice)
@@ -237,7 +238,25 @@ export function startLookTopStackTakeMatchingActivation(
     0,
     Math.max(0, Math.floor(input.count)),
   );
-  if (topCards.length === 0) throw new Error("Der Stack ist leer.");
+  if (topCards.length === 0) {
+    const publicPayload = {
+      ...buildLookTopStackTakeMatchingPayload({
+        sourceDefinitionId: input.sourceDefinitionId,
+        privateLookCount: 0,
+        costPerTaken: input.costPerTaken,
+      }),
+      takenCardCount: 0,
+      stackRemainderCount: 0,
+      stackRemainderPending: false,
+      shufflePerformed: false,
+    };
+    if (host.legalAction)
+      host.legalAction.payload = {
+        ...host.legalAction.payload,
+        ...publicPayload,
+      };
+    return { publicPayload };
+  }
   const allowed = new Set(input.allowedTypes);
   const maxAffordable =
     input.costPerTaken <= 0
@@ -266,6 +285,7 @@ export function startLookTopStackTakeMatchingActivation(
       lookTopStackTakeMatchingTargets(host, input.count, input.allowedTypes)
         .length,
       maxAffordable,
+      input.maxTaken ?? topCards.length,
     ),
   });
   const payload = buildLookTopStackTakeMatchingPayload({
@@ -273,10 +293,11 @@ export function startLookTopStackTakeMatchingActivation(
     privateLookCount: topCards.length,
     costPerTaken: input.costPerTaken,
   });
-  host.legalAction.payload = {
-    ...(host.legalAction.payload ?? {}),
-    ...payload,
-  };
+  if (host.legalAction)
+    host.legalAction.payload = {
+      ...(host.legalAction.payload ?? {}),
+      ...payload,
+    };
   return { publicPayload: payload };
 }
 

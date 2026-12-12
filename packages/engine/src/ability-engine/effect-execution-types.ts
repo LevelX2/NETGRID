@@ -182,7 +182,8 @@ export type CardEffectExecutionContext = {
     allowedTypes: readonly ("program" | "event" | "hardware" | "resource")[],
     costPerTaken: number,
     revealTakenToCorp: true,
-    shuffleRemainder: true,
+    shuffleRemainder: boolean,
+    maxTaken?: number,
   ) => CardEffectHiddenInfoResult;
   startLookTopStackTakeOneArrangeRest?: (
     count: 5,

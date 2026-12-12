@@ -780,9 +780,10 @@ import { cardSpec as cardSpec775 } from "../specs/maintenance-window/mw_r66_puls
 import { cardSpec as cardSpec776 } from "../specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec";
 import { cardSpec as cardSpec777 } from "../specs/maintenance-window/mw_c65_one-at-a-time.card-spec";
 import { cardSpec as cardSpec778 } from "../specs/maintenance-window/mw_c66_backstop.card-spec";
-import { cardSpec as cardSpec779 } from "../specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec";
-import { cardSpec as cardSpec780 } from "../specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec";
-import { cardSpec as cardSpec781 } from "../specs/maintenance-window/mw_r70_freshly-rigged.card-spec";
+import { cardSpec as cardSpec779 } from "../specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
+import { cardSpec as cardSpec780 } from "../specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec";
+import { cardSpec as cardSpec781 } from "../specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec";
+import { cardSpec as cardSpec782 } from "../specs/maintenance-window/mw_r70_freshly-rigged.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1575,6 +1576,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec779,
   cardSpec780,
   cardSpec781,
+  cardSpec782,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5462,6 +5464,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1235,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c66_backstop.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1236,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec.ts",
   },
   {
     cardDefinitionId: 1237,
