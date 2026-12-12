@@ -2,7 +2,7 @@
 
 ## Wichtige Orte
 
-- `apps/web/app/page.tsx`: App-Orchestrierung, Match-/Session-State und die noch nicht ausgelagerten großen Screens.
+- `apps/web/app/page.tsx`: Koordination von Partie, Sitzung, Daten und gemeinsamen Bedienelementen.
 - `apps/web/features/app-shell/`: Branding, Verbindungsbadge und aktive Workspace-Navigation.
 - `apps/web/features/game-board/`: Spielbrett, Kartenauswahl, Skalierung, Ressourcen und Spieleruhr.
 - `apps/web/features/actions/`: Action-Control-Bausteine, Action-Overlay-Positionierung und UI-Helfer für vorhandene `LegalActions`.
@@ -12,6 +12,16 @@
 - `apps/web/app/styles/`: globale CSS-Tokens und Basisregeln; `globals.css` bleibt Einstieg und enthält noch die übrigen Feature-Regeln.
 
 ## Hauptseite und gemeinsame Bedienung
+
+Die Hauptseite wählt zwischen Start und laufender Partie. Beide Ansichten
+verwenden dieselben Einstellungen für Kartenbilder, Größe und Tooltips.
+Die Spieleruhr erhält nur bei einer aktiven Spieleransicht ihre Partiedaten.
+
+- `features/app-shell/StartScreen.tsx` zeigt Kopfzeile, Navigation und den gewählten Arbeitsbereich. Eine wartende Lobby sperrt nur die Einrichtung einer neuen Partie. Die anderen Tabs bleiben erreichbar.
+- `features/match-start/MatchSetup.tsx` wählt Erstellen, Beitreten oder Fortsetzen. Entfällt die letzte wiederherstellbare Sitzung, wird der vorherige Einrichtungsmodus wieder sichtbar.
+- `features/match-start/LobbyScreen.tsx` bindet die Aktionen des `StartLobbyPanel` an den bestehenden Transport. Der Chatentwurf bleibt beim Tabwechsel erhalten. Ein Partiewechsel oder das Schließen der Lobby beendet den Entwurf. Beim Senden wird er erst geleert, wenn der Transport die Nachricht angenommen hat.
+- `features/game-board/GameScreen.tsx` ordnet Spielbrett, Seitenleisten und mobile Bedienelemente an. `BoardField.tsx` zeigt Forts, Rig und Zonen anhand der aktuellen Spielersicht. Die Bedienung der Karten bleibt an die angebotenen Aktionen gebunden.
+
 
 `page.tsx` stellt die gemeinsamen Eigenschaften für Deckeditor, Optionen,
 öffentliche Spiele und letzte Ergebnisse jeweils einmal zusammen. Startseite

@@ -1,0 +1,121 @@
+"use client";
+import type { CSSProperties, ReactNode, Ref } from "react";
+import {
+  Play,
+  Gamepad2,
+  ListFilter,
+  Layers3,
+  Award,
+  SlidersHorizontal,
+  User,
+} from "lucide-react";
+import { useTranslations } from "use-intl/react";
+import { AppBrand, ConnectionBadge, type ConnectionState } from "./AppShell";
+import { AppRuntimeStatus } from "./AppRuntimeStatus";
+import { LobbyScreen, type LobbyScreenProps } from "../match-start/LobbyScreen";
+import { matchStartLobbyBlocksSetup } from "../../app/match-start";
+const tabs = [
+  ["play", "play", Play],
+  ["games", "games", Gamepad2],
+  ["catalog", "catalog", ListFilter],
+  ["decks", "deckEditor", Layers3],
+  ["recent", "recent", Award],
+  ["options", "options", SlidersHorizontal],
+  ["account", "account", User],
+] as const;
+export type EntryTab = (typeof tabs)[number][0];
+export function StartScreen({
+  entryTab,
+  onTab,
+  accountActive,
+  topbarStickyEnabled,
+  topbarRef,
+  topbarHeightPx,
+  colorScheme,
+  brand,
+  statusLabel,
+  statusText,
+  connection,
+  audioLab,
+  lobbyProps,
+  notice,
+  panels,
+}: {
+  entryTab: EntryTab;
+  onTab: (tab: EntryTab) => void;
+  accountActive: boolean;
+  topbarStickyEnabled: boolean;
+  topbarRef: Ref<HTMLElement>;
+  topbarHeightPx: number;
+  colorScheme: string;
+  brand: React.ComponentProps<typeof AppBrand>;
+  statusLabel: string;
+  statusText: string;
+  connection: ConnectionState;
+  audioLab?: ReactNode;
+  lobbyProps: Omit<LobbyScreenProps, "connection"> | null;
+  notice: ReactNode;
+  panels: Record<EntryTab, ReactNode>;
+}) {
+  const navigationT = useTranslations("AppShell.navigation");
+  const blocked =
+    entryTab === "play" &&
+    lobbyProps &&
+    matchStartLobbyBlocksSetup(lobbyProps.lobby.matchStatus);
+  return (
+    <main
+      className={`app ${topbarStickyEnabled ? "" : "topbarStickyDisabled"}`}
+      data-theme={colorScheme}
+    >
+      {audioLab}
+      <header className="topbar" ref={topbarRef}>
+        <div className="topbarStatusGroup">
+          <AppBrand {...brand} />
+          <div className="topbarMeta">
+            <AppRuntimeStatus statusLabel={statusLabel} />
+            <ConnectionBadge text={statusText} state={connection} />
+          </div>
+        </div>
+      </header>
+      <div className="setup v07Entry" data-testid="setup-screen">
+        <nav
+          className="entryTabs"
+          aria-label={navigationT("startAriaLabel")}
+          style={
+            {
+              "--entry-tabs-sticky-top": `${topbarHeightPx}px`,
+            } as CSSProperties
+          }
+        >
+          {tabs.map(([id, label, Icon]) => (
+            <button
+              key={id}
+              className={`entryTab ${entryTab === id ? "active" : ""}`}
+              onClick={() => onTab(id)}
+              type="button"
+              aria-current={entryTab === id ? "page" : undefined}
+            >
+              <Icon size={16} />
+              {navigationT(
+                id === "account" && accountActive ? "profile" : label,
+              )}
+            </button>
+          ))}
+        </nav>
+        {lobbyProps ? (
+          <LobbyScreen
+            key={lobbyProps.lobby.matchId}
+            {...lobbyProps}
+            connection={connection}
+          />
+        ) : null}
+        <div
+          className={`entryContent workspaceSurface ${entryTab === "decks" ? "deckEntryContent" : ""}`}
+        >
+          {notice ? <p className="notice entryNotice">{notice}</p> : null}
+          {blocked ? null : panels[entryTab]}
+        </div>
+      </div>
+    </main>
+  );
+}

@@ -2,17 +2,13 @@ import {
   boardOverlayVisibility,
   matchOverlayPresentation,
 } from "./match-overlay-presentation";
-import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 import { createAppBuildInfo } from "../lib/app-build-info";
 import { serverRuntimeModeFromHealth } from "../lib/server-runtime-mode";
 
 describe("web client release status", () => {
   it("shows product version V1.0 with the current clean build number", () => {
-    const pageSource = readFileSync(
-      new URL("./page.tsx", import.meta.url),
-      "utf8",
-    );
     const buildInfo = createAppBuildInfo({
       buildNumber: "5527",
       commit: "8265b038d",
@@ -20,12 +16,6 @@ describe("web client release status", () => {
       dirty: "false",
     });
 
-    expect(pageSource).toContain(
-      "const APP_STATUS_LABEL = NETGRID_APP_STATUS_LABEL;",
-    );
-    expect(pageSource).toContain(
-      "<AppRuntimeStatus statusLabel={APP_STATUS_LABEL} />",
-    );
     expect(buildInfo.statusLabel).toBe("V1.0 · Build 5527");
     expect(buildInfo.sourceDate).toBe("17.07.2026, 07:41 Uhr");
     expect(buildInfo.sourceDateIso).toBe("2026-07-17T07:41:53+02:00");

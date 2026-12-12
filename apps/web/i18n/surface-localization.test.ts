@@ -10,6 +10,9 @@ import frMaintenanceMessages from "../messages/maintenance/fr.json";
 import { buildMaintenanceFilterOptions } from "../app/maintenance/maintenance-filter-options";
 
 const localizedSurfaces = [
+  "../features/app-shell/StartScreen.tsx",
+  "../features/match-start/MatchSetup.tsx",
+  "../features/game-board/BoardField.tsx",
   "../features/app-shell/AppShell.tsx",
   "../features/app-shell/ActiveMatchTopbar.tsx",
   "../features/app-shell/OptionsDialog.tsx",

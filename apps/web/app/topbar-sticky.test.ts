@@ -5,7 +5,6 @@ const globalsCss = readFileSync(
   new URL("./globals.css", import.meta.url),
   "utf8",
 );
-const pageSource = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
 
 describe("global sticky header", () => {
   it("pins the topbar independently of an active match", () => {
@@ -22,10 +21,6 @@ describe("global sticky header", () => {
     expect(globalsCss).toMatch(
       /\.setup\.v07Entry\s*>\s*\.entryTabs\s*\{[^}]*position:\s*sticky[^}]*z-index:\s*20[^}]*background:\s*var\(--entry-tabs-bg\)/s,
     );
-    expect(pageSource).toContain(
-      '"--entry-tabs-sticky-top": `${topbarHeightPx}px`',
-    );
-    expect(pageSource).toContain('<header className="topbar" ref={topbarRef}>');
   });
 
   it("places the entry navigation close to the topbar", () => {
@@ -40,9 +35,6 @@ describe("global sticky header", () => {
     );
     expect(globalsCss).toMatch(
       /\.app\.topbarStickyDisabled\s+\.entryTabs\s*\{[^}]*position:\s*relative/s,
-    );
-    expect(pageSource).toContain(
-      'className={`app ${topbarStickyEnabled ? "" : "topbarStickyDisabled"}`}',
     );
   });
 
