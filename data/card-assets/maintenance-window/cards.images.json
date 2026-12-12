@@ -2065,6 +2065,23 @@
         "file": "generated-maintenance-window/maintenance_window_mw-r61-en-84ae9d261fed66a7.webp",
         "sha256": "84ae9d261fed66a7b4622606b7408752ca07b38e7c2815b4ff6dec1ab6c989fa"
       }
+    },
+    {
+      "cardId": 1225,
+      "printingId": "maintenance_window_mw-r62",
+      "title": {
+        "de": "Spindel S-2",
+        "en": "Spindle S-2"
+      },
+      "artifactHash": "ed5166dcd2a52249a943ae8c75b9eafc9a711d92f40bf43620ea281652400333",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r62-de-6bcb4c1b10894c08.webp",
+        "sha256": "6bcb4c1b10894c08420c8b6884509749e575a064ccf040596557596c9715559b"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r62-en-51c2056909fe963f.webp",
+        "sha256": "51c2056909fe963f35c91e8bcfb3d6240e6fd8e2eda21504dfdb3dc84249a6f7"
+      }
     }
   ]
 }
