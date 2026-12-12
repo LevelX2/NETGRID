@@ -1,3 +1,4 @@
+import { openReserveTrade } from "../install/reserve-trade";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import {
   programReserveBinding,
@@ -725,7 +726,8 @@ export function createCardLifecycleRuntimeHosts(
       throw new Error("runner_program_swap_memory_origin_invalid");
     const preEncounterWithoutAction =
       continuation.preEncounterInstallOriginActionId !== undefined;
-    const granted = state.pendingRunnerDrawInstall;
+    const trade = state.pendingRunnerReserveTrade;
+    const granted = state.pendingRunnerDrawInstall ?? trade;
     const grantInstall =
       granted?.stage === "installing" &&
       granted.installAction?.actionId === continuation.originActionId &&
@@ -798,8 +800,14 @@ export function createCardLifecycleRuntimeHosts(
       if (withoutAction && state.run?.preEncounterInstallWindow)
         delete state.run.preEncounterInstallWindow.installation;
       if (grantInstall) {
-        reportRunnerDrawInstall(state, legalAction, "declined");
-        delete state.pendingRunnerDrawInstall;
+        if (trade) {
+          // Declining MU sacrifice keeps the explicit three-way delivery choice.
+          delete state.pendingRunnerReserveTrade;
+          openReserveTrade(state, trade.sourceCardId, deps);
+        } else {
+          reportRunnerDrawInstall(state, legalAction, "declined");
+          delete state.pendingRunnerDrawInstall;
+        }
       }
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
@@ -833,7 +841,9 @@ export function createCardLifecycleRuntimeHosts(
         ? { selectedSubtype: continuation.selectedSubtype }
         : {}),
       ...(grantInstall
-        ? { gripInstallOriginActionId: granted.originActionId }
+        ? trade
+          ? { reserveTradeOriginActionId: trade.originActionId }
+          : { gripInstallOriginActionId: granted!.originActionId }
         : {}),
       ...(swapInstall && swap
         ? { runnerProgramSwapOriginActionId: swap.originActionId }

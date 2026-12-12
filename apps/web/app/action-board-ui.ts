@@ -2528,12 +2528,17 @@ function sparePartMemoryTargetDetail(
   presentations: PublicCardPresentationsById | undefined,
   locale: AppLocale,
 ): string | null {
+  const trade =
+    action.payload?.cardImplementationEffectKind ===
+    "prepare_next_turn_reserve_trade";
   if (
+    !trade &&
     action.payload?.cardImplementationEffectKind !==
-    "reserve_heap_card_for_memory"
+      "reserve_heap_card_for_memory"
   )
     return null;
-  const target = view.own.heapOrArchives.find(
+  const cards = trade ? view.own.gripOrHq : view.own.heapOrArchives;
+  const target = cards.find(
     (c) => c.instanceId === action.payload?.targetCardId,
   );
   if (!target?.known)
@@ -2541,12 +2546,8 @@ function sparePartMemoryTargetDetail(
   const title =
     publicCardTitle(target.definitionId, presentations, locale) ?? target.title;
   if (!title) throw Error("spare_part_memory_presentation_title_missing");
-  const copies = view.own.heapOrArchives.filter(
-    (c) => c.definitionId === target.definitionId,
-  );
-  return copies.length > 1
-    ? `${title} · ${view.own.heapOrArchives.indexOf(target) + 1}`
-    : title;
+  const copies = cards.filter((c) => c.definitionId === target.definitionId);
+  return copies.length > 1 ? `${title} · ${cards.indexOf(target) + 1}` : title;
 }
 
 function programSwapActionTargetDetail(
@@ -6622,6 +6623,24 @@ export function choiceOptionPresentationLabel(
         option.value === 0 ? "choiceKeepTags" : "choiceRemoveTags",
         { amount: option.value },
       );
+    case "reserve_trade":
+      if (!cardTitle) throw Error("reserve_trade_title_missing");
+      if (option.metadata?.optionKind === "sell") {
+        const credits = option.metadata.creditAmount;
+        if (!Number.isSafeInteger(credits) || credits! < 0)
+          throw Error("reserve_trade_sale_amount_missing");
+        return actionPresentationText(locale, "choiceSellReserveTrade", {
+          card: cardTitle,
+          credits: credits!,
+        });
+      }
+      if (option.metadata?.optionKind === "return")
+        return actionPresentationText(locale, "choiceReturnReserveTrade", {
+          card: cardTitle,
+        });
+      if (option.metadata?.optionKind !== "install")
+        throw Error("reserve_trade_option_invalid");
+    // Every install variant uses the shared native install and payment presentation.
     case "runner_draw_install": {
       if (!view || !option.runnerInstallAction || !cardTitle)
         throw Error("runner_draw_install_presentation_binding_missing");
@@ -7031,6 +7050,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptIceReserve");
     case "program_reserve":
       return actionPresentationText(locale, "choicePromptProgramReserve");
+    case "reserve_trade":
+      return actionPresentationText(locale, "choicePromptReserveTrade");
     case "successful_run_tags_for_credits":
       return actionPresentationText(locale, "choicePromptTagsForCredits");
     case "successful_run_credit_replacement":

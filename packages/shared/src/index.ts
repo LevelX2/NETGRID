@@ -958,7 +958,15 @@ export type PublicEventPayload = Partial<AccessProgress> & {
     credits?: number;
   }>;
   programReserveChanges?: Array<{
-    status: "opened" | "prepared" | "declined" | "installed" | "returned";
+    status:
+      | "opened"
+      | "prepared"
+      | "declined"
+      | "installed"
+      | "returned"
+      | "sold"
+      | "reclaimed"
+      | "trade_opened";
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
     credits?: number;
@@ -1275,6 +1283,7 @@ export type ChoicePresentationKey =
   | "successful_run_tags_for_credits"
   | "ice_reserve"
   | "program_reserve"
+  | "reserve_trade"
   | "corp_hand_archive_discard"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
@@ -1461,6 +1470,8 @@ export type ChoiceOption = {
   forcedIceRezQuote?: CorpForcedIceRezChoiceQuote;
   metadata?: {
     creditCost?: number;
+    /** Current install-option pool debit quoted by the native payment owner; funding opens with zero debit. */
+    installPoolCreditCost?: number;
     maintenanceSourceCardId?: CardInstanceId;
     targetDefinitionId?: CardDefinitionId;
     preventionSourceIndex?: number;
@@ -3357,6 +3368,19 @@ export type GameState = {
     creditGainOrdinal: number;
     stage: "effects" | "tag_choice";
     selectedTagAmount?: number;
+  };
+  /** Next-turn reserve choice and its exact, possibly suspended installation. */
+  pendingRunnerReserveTrade?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetCardId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    preparedTurnSerial: number;
+    turnSerial: number;
+    originActionId: string;
+    stage: "choosing" | "installing" | "complete";
+    normalInstallActionId?: string;
+    installAction?: LegalAction;
   };
   /** Ordered draw, then one optional ordinary hand installation without another action. */
   pendingRunnerDrawInstall?: {

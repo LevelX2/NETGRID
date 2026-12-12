@@ -1,3 +1,7 @@
+import {
+  currentRunnerReserveTradePreparation,
+  currentRunnerReserveTradeSelection,
+} from "../actions/runner-reserve-trade-facts";
 import { automaticRunIncomeFacts } from "../corp/economy/automatic-run-income-choice";
 import { currentRunnerSparePartMemoryFacts } from "../actions/runner-spare-part-memory-facts";
 import { currentRunnerInstalledCardCostQuote } from "../actions/runner-installed-card-cost-quote";
@@ -164,6 +168,9 @@ export type BoundCurrentStepProjection = {
   liquidCreditCost: number;
   /** Current bound standard gain after allocation, before Engine debt settlement. */
   corpStandardCreditGain?: number;
+  /** Actual current Runner gain, quoted by the native credit owner. */
+  runnerCreditGain?: number;
+  handCountDelta?: number;
   boundaryKind: TurnBoundaryKind;
   immediateOutcomeCodes?: string[];
   selfDamageOutcome?: CurrentSelfDamageOutcome;
@@ -231,6 +238,34 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  const trade = currentRunnerReserveTradeSelection(
+    input,
+    action,
+    archiveOptions,
+  );
+  if (trade)
+    return {
+      liquidCreditCost: trade.poolCost,
+      runnerCreditGain: trade.gain,
+      handCountDelta: trade.kind === "return" ? 1 : 0,
+      boundaryKind: "engine_continuation",
+      immediateOutcomeCodes: [`reserve_trade_${trade.kind}`],
+    };
+  const tradePreparation = currentRunnerReserveTradePreparation(input, action);
+  if (tradePreparation)
+    return {
+      liquidCreditCost: 0,
+      handCountDelta: -1,
+      boundaryKind: "engine_continuation",
+      knownZoneMoves: [
+        {
+          instanceId: tradePreparation.target.instanceId,
+          fromZoneId: "own_hand",
+          toZoneId: "projected_committed",
+        },
+      ],
+      immediateOutcomeCodes: ["reserve_trade_prepared_no_current_income"],
+    };
   const income = automaticRunIncomeFacts(input);
   if (income && income.action.actionId === action.actionId) {
     const selected =
@@ -1264,9 +1299,10 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
       ? { agendaPointDelta: exactRange(-exactAgendaPointCost(candidate)) }
       : {}),
     handCountDelta: exactRange(
-      (params.currentStepProjection?.handInstall
-        ? -1
-        : selfDamage?.handCountDelta) ??
+      params.currentStepProjection?.handCountDelta ??
+        (params.currentStepProjection?.handInstall
+          ? -1
+          : selfDamage?.handCountDelta) ??
         exactImmediateHandDelta(candidate) ??
         0,
     ),
@@ -1316,6 +1352,11 @@ export function exactCreditDelta(
   currentStepProjection?: BoundCurrentStepProjection,
   corpCreditGainDebt = 0,
 ): number {
+  if (currentStepProjection?.runnerCreditGain !== undefined)
+    return (
+      currentStepProjection.runnerCreditGain -
+      currentStepProjection.liquidCreditCost
+    );
   if (currentStepProjection?.corpStandardCreditGain !== undefined)
     return (
       settleCorpCreditGainDebt(

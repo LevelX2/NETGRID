@@ -15,6 +15,44 @@ export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (
+    action.payload?.cardImplementationEffectKind ===
+    "prepare_next_turn_reserve_trade"
+  ) {
+    const rule =
+      candidate.sourceDefinitionId === undefined
+        ? undefined
+        : planningCardByDefinitionId(candidate.sourceDefinitionId)?.engine
+            .runnerReserveTrade;
+    if (
+      !rule ||
+      candidate.abilityBindingMethod !== "canonical_capability_id" ||
+      canonicalCapabilityId(
+        candidate.sourceDefinitionId!,
+        rule.capabilityKey,
+      ) !== candidate.abilityId ||
+      action.source !== action.abilityRef?.sourceCardInstanceId ||
+      action.source !== action.payload.cardId ||
+      candidate.stateVersion !== action.expiresAtStateVersion ||
+      action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) !== rule.actions ||
+      action.payload.reserveTradeSaleCredits !== rule.saleCredits ||
+      action.payload.reserveTradeInstallDiscount !== rule.installDiscount
+    )
+      throw Error("reserve_trade_canonical_semantics_unbound");
+    return {
+      ...candidate,
+      semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Bound public spare preparation; no immediate credits or installation",
+      ],
+    };
+  }
   if (validateRunnerSparePartMemoryQuote(action)) {
     return {
       ...candidate,

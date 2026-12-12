@@ -233,6 +233,20 @@ export type CardMechanicalDefinition = {
     onSourceLeave: "return_to_heap";
     visibility: "public";
   };
+  /** An open spare is sold, installed or returned at the next owner turn start. */
+  runnerReserveTrade?: {
+    timing: "owner_main_outside_run";
+    fromZone: "grip";
+    target: readonly ("program" | "hardware")[];
+    capacity: 1;
+    actions: number;
+    resolveAt: "next_owner_turn_start";
+    saleCredits: number;
+    installDiscount: number;
+    installActions: 0;
+    onSourceLeave: "return_to_heap";
+    visibility: "public";
+  };
   runnerProgramSwap?: {
     kind: "return_installed_program_then_install_grip_program";
     timing: "owner_main_outside_run";
@@ -372,6 +386,7 @@ type AddressableMechanicalFamilyKey =
   | "corpIceReserve"
   | "runnerProgramReserve"
   | "runnerSparePartMemory"
+  | "runnerReserveTrade"
   | "runnerProgramSwap"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
@@ -434,6 +449,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "corpIceReserve"
     | "runnerProgramReserve"
     | "runnerSparePartMemory"
+    | "runnerReserveTrade"
     | "runnerProgramSwap"
     | "damagePreventionSources"
     | "flatlineReplacementSources"

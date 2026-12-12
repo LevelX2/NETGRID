@@ -9,7 +9,10 @@ import {
   nonNegativeActionCreditCost,
 } from "../../runtime/action-cost";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
-import { currentRunnerInstallOption } from "../../actions/current-runner-install-option";
+import {
+  currentRunnerInstallOption,
+  currentRunnerDevelopmentCards,
+} from "../../actions/current-runner-install-option";
 import {
   runnerVisibleSearchCoverageNeed,
   visibleCardCoversRequiredCoverage,
@@ -249,18 +252,7 @@ export function evaluateRunnerHandDevelopment(
 ): RunnerHandDevelopmentEvaluation[] {
   if (params.input.side !== "runner") return [];
   const cardFacts = handCards ?? prepareRunnerHandCards(params);
-  const evaluations = [
-    ...params.input.playerView.own.gripOrHq,
-    ...(params.input.playerView.specialZones?.setAside ?? []).filter(
-      (c) =>
-        c.controller === "runner" &&
-        c.programReserve &&
-        params.input.legalActions.some(
-          (a) =>
-            a.type === "install_card" && a.payload?.cardId === c.instanceId,
-        ),
-    ),
-  ]
+  const evaluations = currentRunnerDevelopmentCards(params.input)
     .filter((card) => card.known !== false)
     .map((card): RunnerHandDevelopmentEvaluation => {
       const { context, investment } = cardFacts(card);
@@ -882,7 +874,12 @@ function buildCardContext(
     memory &&
     (installOption?.quote.payload?.runnerProgramTrashBeforeInstall !== true ||
       !memory.canFreeRequiredMemory ||
-      memory.selectedCandidates.some((c) => !c.acceptable) ||
+      memory.selectedCandidates.some(
+        (c) =>
+          !c.acceptable ||
+          !Number.isFinite(c.sacrificePenalty) ||
+          c.sacrificePenalty < 0,
+      ) ||
       memory.memoryFreedBySelectedCandidates < memory.requiredMemoryToFree)
   )
     throw Error("runner_install_choice_memory_projection_unbound");
@@ -922,6 +919,14 @@ function buildCardContext(
     ...(installOrPlayCost !== undefined ? { installOrPlayCost } : {}),
     ...(memoryCost !== undefined ? { memoryCost } : {}),
     ...(memoryAvailable !== undefined ? { memoryAvailable } : {}),
+    ...(memory
+      ? {
+          installSacrificePenalty: memory.selectedCandidates.reduce(
+            (sum, candidate) => sum + candidate.sacrificePenalty,
+            0,
+          ),
+        }
+      : {}),
     duplicateInstalled,
     ...(sameTurnAccessFollowupAvailable !== undefined
       ? { sameTurnAccessFollowupAvailable }
@@ -1714,7 +1719,9 @@ function evaluateRunnerPersistentInstall(
     ...(memoryAfterInstall !== undefined ? { memoryAfterInstall } : {}),
   });
   const displacementPenalty =
-    (action.payload?.runnerProgramTrashBeforeInstall === true ? -1200 : 0) +
+    (action.payload?.runnerProgramTrashBeforeInstall === true
+      ? -(context.installSacrificePenalty ?? 1200)
+      : 0) +
     (replacementAssessment.status === "blocked_unvalued_loss" ? -1600 : 0);
   const rigDemandBinding = runnerRigDemandBindingForCard(params, context.card);
   const rigDemandFitScore = Math.max(

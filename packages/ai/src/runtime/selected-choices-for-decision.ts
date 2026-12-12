@@ -604,7 +604,8 @@ export function selectedChoicesForDecision(
     );
   if (
     input.side === "runner" &&
-    choice.source === "runner.draw_then_optional_grip_install"
+    (choice.source === "runner.draw_then_optional_grip_install" ||
+      choice.source === "runner_start.reserve_trade")
   )
     return resolved(
       selectedOptionalGripInstall(input, action, currentPortfolio),

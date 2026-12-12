@@ -89,6 +89,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "corpIceReserve",
   "runnerProgramReserve",
   "runnerSparePartMemory",
+  "runnerReserveTrade",
   "runnerProgramSwap",
   "runEncounterInterventions",
   "runnerRunStrengthBoost",
@@ -252,6 +253,7 @@ export function deriveCardSpecAiHint(
   const iceReserve = entry.planning.engine.corpIceReserve;
   const reserve = entry.planning.engine.runnerProgramReserve;
   const sparePartMemory = entry.planning.engine.runnerSparePartMemory;
+  const reserveTrade = entry.planning.engine.runnerReserveTrade;
   const dieRewards = (entry.planning.engine.printedSubroutines ?? []).flatMap(
     (routine, index) =>
       routine.kind === "roll_die_credit_or_optional_draw"
@@ -266,6 +268,17 @@ export function deriveCardSpecAiHint(
         : [],
   );
   const hint = {
+    ...(reserveTrade
+      ? {
+          reserveTrade: {
+            capabilityKey: reserveTrade.capabilityKey,
+            target: [...reserveTrade.target],
+            actions: reserveTrade.actions,
+            saleCredits: reserveTrade.saleCredits,
+            installDiscount: reserveTrade.installDiscount,
+          },
+        }
+      : {}),
     ...(sparePartMemory
       ? {
           sparePartMemory: {
@@ -4479,6 +4492,11 @@ function deriveClosedMechanicalHintOverlay(
     );
   }
 
+  if (engine.runnerReserveTrade) {
+    // Alternatives at a later boundary are not current income.
+    overlay.functionSignals.push("setup.install");
+    overlay.roles.push("setup");
+  }
   if (engine.runnerSparePartMemory) {
     overlay.functionSignals.push("setup.memory");
     overlay.roles.push("memory", "setup");
@@ -5151,6 +5169,7 @@ function usesClosedExtendedMechanicalProfile(
     engine.runnerEventTargetedEffect !== undefined ||
     engine.runnerProgramReserve !== undefined ||
     engine.runnerSparePartMemory !== undefined ||
+    engine.runnerReserveTrade !== undefined ||
     engine.runnerProgramSwap !== undefined ||
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerUtilityLongtail !== undefined ||
@@ -5773,6 +5792,7 @@ function usesExtendedMechanicalSemantics(
     engine.runnerEventTargetedEffect !== undefined ||
     engine.runnerProgramReserve !== undefined ||
     engine.runnerSparePartMemory !== undefined ||
+    engine.runnerReserveTrade !== undefined ||
     engine.runnerProgramSwap !== undefined ||
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerUtilityLongtail !== undefined ||
@@ -8148,6 +8168,7 @@ function hasClosedTargetPreferenceOwner(
     engine.runnerEventTargetedEffect !== undefined ||
     engine.runnerProgramReserve !== undefined ||
     engine.runnerSparePartMemory !== undefined ||
+    engine.runnerReserveTrade !== undefined ||
     engine.runnerProgramSwap !== undefined ||
     engine.hostedProgramCapacity !== undefined ||
     engine.restrictedHostedCreditSource !== undefined ||
@@ -8970,6 +8991,7 @@ function deriveClosedExtendedTargetProfile(
     };
   if (
     engine.runnerSparePartMemory !== undefined ||
+    engine.runnerReserveTrade !== undefined ||
     engine.corpIceReserve !== undefined
   )
     return {

@@ -1,3 +1,4 @@
+import { boundReserveTradeProjection } from "../runner/hand-development/optional-grip-install";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
 import { boundRunSpendDeclarationProjection } from "../runner/run-window/run-window-spend-declaration";
 import { boundRunStartExposureProjection } from "../runner/run-window/run-window-start-exposure";
@@ -846,6 +847,13 @@ function offersForHeads(params: {
           "Project the exact candidate already bound by this materialized owner route.",
       });
     const currentStepProjection =
+      boundReserveTradeProjection(
+        params.input,
+        params.input.legalActions.find(
+          (a) => a.actionId === candidate.actionId,
+        )!,
+        record.route.instance.moduleState,
+      ) ??
       boundRunSpendDeclarationProjection(record.route.instance.moduleState) ??
       boundRunnerRdReorderProjection(
         params.input,

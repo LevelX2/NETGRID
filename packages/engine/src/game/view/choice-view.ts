@@ -229,7 +229,8 @@ export function visibleChoice(
             : {}),
           ...(value !== undefined ? { value } : {}),
           ...(choice.side === "runner" &&
-          choice.source === "runner.draw_then_optional_grip_install" &&
+          (choice.source === "runner.draw_then_optional_grip_install" ||
+            choice.source === "runner_start.reserve_trade") &&
           option.runnerInstallAction
             ? {
                 runnerInstallAction: structuredClone(
@@ -527,6 +528,17 @@ export function visibleChoiceCardForOption(
   choice: ChoiceRequest,
   option: ChoiceRequest["options"][number],
 ): VisibleCard | undefined {
+  if (choice.source === "runner_start.reserve_trade") {
+    const p = state.pendingRunnerReserveTrade;
+    if (
+      !p ||
+      p.stage !== "choosing" ||
+      option.value !== p.targetCardId ||
+      choice.sourceCardInstanceId !== p.sourceCardId
+    )
+      throw Error("reserve_trade_view_binding_invalid");
+    return visibleOwnCard(state, p.targetCardId);
+  }
   if (choice.presentationKey === "corp_hand_archive_hq") {
     const sequence = state.corpHandArchiveSequence;
     if (

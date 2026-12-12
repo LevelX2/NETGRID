@@ -781,6 +781,7 @@ import { cardSpec as cardSpec776 } from "../specs/maintenance-window/mw_c64_anik
 import { cardSpec as cardSpec777 } from "../specs/maintenance-window/mw_c65_one-at-a-time.card-spec";
 import { cardSpec as cardSpec778 } from "../specs/maintenance-window/mw_c66_backstop.card-spec";
 import { cardSpec as cardSpec779 } from "../specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec";
+import { cardSpec as cardSpec780 } from "../specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1571,6 +1572,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec777,
   cardSpec778,
   cardSpec779,
+  cardSpec780,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5463,6 +5465,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1237,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1238,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [
