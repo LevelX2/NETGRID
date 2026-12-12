@@ -3917,6 +3917,12 @@ werden verbleibendes Rig, Fort-Roots und die Runquotes der bereits gerezzten
 ICE neu abgeleitet. Die KI übernimmt keine rigabhängige Stärkeformel und
 verwendet keine Quote des vorherigen Zustands als Nachherbeweis.
 
+Bei gleicher bezahlbarer ICE-Abdeckung und gleichen Zusatzkosten bewertet
+Defense den Materialverlust aller Programme, die im vollständig projizierten
+Rig fehlen. So zählt ein Host einschließlich seiner tatsächlich verlorenen
+Gäste. Ein leerer Host erhält keinen Bonus. Bei unbekannter Projektion
+vergleicht Defense nur die sichtbaren direkten Ziele.
+
 DTO und Coverage-Vergleich prüfen die aktuelle Bindung und Boardidentitäten.
 Nicht vollständig offene installierte Runnerzustände erhalten ausdrücklich
 `unknown`; dieser Status enthält keine numerisch behaupteten Verluste. Dann
