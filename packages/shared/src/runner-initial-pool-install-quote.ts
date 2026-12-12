@@ -1,4 +1,4 @@
-import type { LegalAction } from "./legal-actions";
+import type { Cost, LegalActionPayload } from "./action-payload";
 import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 
 /** Current native installation, including costs and all public board consequences. */
@@ -10,8 +10,8 @@ export type RunnerInitialPoolInstallQuote = {
   stateVersion: number;
   targetCardInstanceId: string;
   targetDefinitionId: number;
-  costs: LegalAction["costs"];
-  options: LegalAction["payload"];
+  costs: Cost[];
+  options: LegalActionPayload | undefined;
 } & (
   | {
       complete: false;

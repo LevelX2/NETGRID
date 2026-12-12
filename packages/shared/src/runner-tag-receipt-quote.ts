@@ -1,4 +1,4 @@
-import type { VisibleCard } from "./index";
+import type { VisibleCard } from "./visible-card";
 export function runnerTagReceiptRigBinding(
   rig: readonly Pick<
     VisibleCard,

@@ -1,9 +1,10 @@
-import type { PlayerView } from "./index";
+import type { OwnPlayerView } from "./player-board";
+import type { VisibleServers } from "./server-view";
 
 /** Fresh Engine board facts, without future actions, run receipts or access. */
 export type RunnerRunContinuationBoard = {
   own: Pick<
-    PlayerView["own"],
+    OwnPlayerView,
     | "credits"
     | "rig"
     | "memoryUsed"
@@ -13,7 +14,7 @@ export type RunnerRunContinuationBoard = {
     | "runnerTraceSupportQuote"
   >;
   corpCredits: number;
-  servers: PlayerView["servers"];
+  servers: VisibleServers;
 };
 
 /** Runner-visible board after paying and changing forts, before any new ICE
@@ -31,7 +32,7 @@ export type RunnerClassicDeflectionQuote = {
   };
   costCredits: number;
   destinations: Array<{
-    serverId: PlayerView["servers"][number]["id"];
+    serverId: VisibleServers[number]["id"];
     entryIndex?: number;
     board: RunnerRunContinuationBoard;
   }>;

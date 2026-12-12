@@ -1,5 +1,6 @@
 import type { CardDefinitionId, CardInstanceId } from "./identifiers";
-import type { VisibleCard, VisibleCorpIcePostRezRunQuote } from "./index";
+import type { VisibleCard } from "./visible-card";
+import type { VisibleCorpIcePostRezRunQuote } from "./encounter-quotes";
 import type { VisibleEffectiveIceRunQuote } from "./ice-quotes";
 import type { VisibleCorpRezCostQuote } from "./rez-quotes";
 

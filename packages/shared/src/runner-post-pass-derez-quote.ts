@@ -1,6 +1,6 @@
 import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 import type { CardInstanceId, RunId } from "./identifiers";
-import type { LegalAction } from "./legal-actions";
+import type { ActionType, TimingPointId } from "./game-types";
 
 export type RunnerPostPassDerezOutcome = {
   targetIceId: CardInstanceId;
@@ -18,9 +18,9 @@ export type RunnerPostPassDerezQuote = {
     | "after_current_source_cost_and_derez"
     | "same_prepared_board_after_conditional_full_break_and_source_cost";
   actionId: string;
-  actionType: LegalAction["type"];
+  actionType: ActionType;
   stateVersion: number;
-  timingPoint: LegalAction["timingPoint"];
+  timingPoint: TimingPointId;
   runId: RunId | null;
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: number;

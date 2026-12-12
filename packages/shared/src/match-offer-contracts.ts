@@ -1,9 +1,9 @@
 import type { ChoiceRequirement, LegalAction } from "./legal-actions";
+import type { PlayerView } from "./player-view";
 import type {
-  PlayerView,
   VisibleChoiceOption,
   VisibleChoiceRequest,
-} from "./index";
+} from "./visible-choices";
 import type { Side } from "./game-types";
 import { isRemoteServerId, type ServerId } from "./server-ids";
 

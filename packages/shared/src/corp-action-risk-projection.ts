@@ -1,4 +1,4 @@
-import type { PlayerView } from "./index";
+import type { PlayerView } from "./player-view";
 
 export const CORP_ACTION_RISK_VERSION = "corp-action-risk-v1" as const;
 

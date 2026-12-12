@@ -11,6 +11,7 @@ import type {
   PublicCounterThresholdVisibilityTransition,
 } from "./events";
 import type {
+  Cost,
   LegalActionPayload,
   CorpRootRezCreditOutcomeQuote,
 } from "./action-payload";
@@ -21,15 +22,6 @@ export type ChoiceRequirement = {
   minSelections: number;
   maxSelections: number;
   optionIds: string[];
-};
-
-export type Cost = {
-  trashInstalledCardId?: CardInstanceId;
-  derezCardId?: CardInstanceId;
-  maintenanceSourceCardId?: CardInstanceId;
-  returnProgramToGripCardId?: CardInstanceId;
-  clicks?: number;
-  credits?: number;
 };
 
 export type TargetRequirement = {
@@ -202,3 +194,39 @@ export type CorpArchivesRootInstallQuote = {
     "resolution" | "grossCreditGain" | "netCreditGain"
   >;
 };
+
+/** Binding only; Score evaluates sacrifices, target value and optional use. */
+export function corpAdvancementSacrificeQuote(action: LegalAction) {
+  const q = action.corpAdvancementSacrificeQuote;
+  if (!q) return;
+  if (
+    q.schemaVersion !== "corp-advancement-sacrifice-v1" ||
+    q.actionId !== action.actionId ||
+    q.stateVersion !== action.expiresAtStateVersion ||
+    q.sourceCardId !== action.source ||
+    action.side !== "corp" ||
+    q.assumption !== "same_turn_after_exact_native_costs_and_target_choices" ||
+    (q.unknownReason && q.routes.length) ||
+    q.routes.some(
+      (r) =>
+        !r.targetCardId ||
+        !r.serverId ||
+        !r.steps.length ||
+        ![
+          r.advancementRequirement,
+          r.initialAdvancementCounters,
+          r.finalAdvancementCounters,
+        ].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+        r.finalAdvancementCounters < r.advancementRequirement ||
+        r.steps.some(
+          (s) =>
+            !s.sourceCardId ||
+            ![s.advancementAmount, s.clickCost, s.creditCost].every(
+              (n) => Number.isSafeInteger(n) && n >= 0,
+            ),
+        ),
+    )
+  )
+    throw Error("corp_advancement_sacrifice_quote_binding_invalid");
+  return q;
+}

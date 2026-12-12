@@ -1,4 +1,4 @@
-import type { VisibleCard } from "./index";
+import type { VisibleCard } from "./visible-card";
 
 /** Conditional target facts only: no installation, future run or full break is promised. */
 export type RunnerPostPassCounterPreparation = {

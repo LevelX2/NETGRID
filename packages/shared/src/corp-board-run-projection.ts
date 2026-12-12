@@ -1,6 +1,6 @@
 import type { CardInstanceId, RunId } from "./identifiers";
 import type { ServerId } from "./server-ids";
-import type { VisibleCard } from "./index";
+import type { VisibleCard } from "./visible-card";
 
 /** Corp-private current-board facts, never a promise of future actions. */
 export type CorpBoardRunProjection = {

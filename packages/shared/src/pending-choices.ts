@@ -1,4 +1,8 @@
 import type {
+  RUNNER_RUN_START_EXPOSURE_SOURCE,
+  RunnerRunStartExposureQuote,
+} from "./runner-run-start-exposure";
+import type {
   CardInstanceId,
   CardDefinitionId,
   RunId,
@@ -9,8 +13,9 @@ import type {
   VisibleEffectiveIceRunQuote,
   VisibleEffectiveSubroutine,
 } from "./ice-quotes";
-import type { LegalAction, Cost } from "./legal-actions";
+import type { LegalAction } from "./legal-actions";
 import type {
+  Cost,
   RunnerDrawProjection,
   CorpRootRezCreditOutcomeQuote,
 } from "./action-payload";
@@ -496,3 +501,8 @@ export type ChoiceContinuation =
     };
 
 export type PendingChoice = ChoiceRequest;
+
+export type RunnerRunStartExposureChoice = ChoiceRequest & {
+  source: typeof RUNNER_RUN_START_EXPOSURE_SOURCE;
+  runnerRunStartExposure: RunnerRunStartExposureQuote;
+};

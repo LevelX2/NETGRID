@@ -598,6 +598,19 @@ Für die Spielverträge in `packages/shared/src/` gelten folgende Zuständigkeit
   zugehörigen Angaben zu ICE und Rezkosten stehen in `ice-quotes.ts` und
   `rez-quotes.ts`. Diese Typen gewähren keine zusätzliche Sichtbarkeit.
 
+Die sichtbare Spieleransicht entsteht aus den Typen in `player-view.ts`,
+`player-board.ts`, `server-view.ts`, `visible-run.ts`, `visible-card.ts`,
+`visible-choices.ts` und `trace-view.ts`. Projektionen einzelner
+Spielbereiche beziehen ihre Typen direkt aus dem jeweiligen Modul.
+`player-action.ts` beschreibt die eingereichte Aktion, `randomized-selection.ts`
+die deterministischen Auswahlen und `engine-results.ts` die Ergebnisse.
+Die Engine bestimmt weiterhin, welche Informationen eine Seite sehen darf.
+
+`check:package-boundaries` prüft die relativen Modulabhängigkeiten im
+Shared-Quellcode auf Zyklen. Typimporte, Inline-Typimporte und Reexporte
+zählen mit. Der Selbsttest prüft sowohl eine zulässige Abhängigkeit als
+auch einen Rückverweis durch den gemeinsamen Einstieg.
+
 Normale Webclient-Module erhalten Spielinformationen über die Sicht der
 jeweiligen Seite. Der Guard sperrt direkte Engine-, KI- und Katalogimporte
 und erlaubt für Kartenspezifikationen den Einstieg `@netgrid/cards/public`.

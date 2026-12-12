@@ -1,12 +1,8 @@
 import { GENERATED_CARD_SET_METADATA } from "./generated/card-set-metadata";
 
-export type CardSetLocale = "de" | "en" | "fr";
-export type CardSetMetadata = {
-  setId: string;
-  displayNames: Readonly<Record<CardSetLocale, string>>;
-  cardPoolRole: "base" | "addon" | "internal";
-  sortOrder: number;
-};
+import type { CardSetLocale, CardSetMetadata } from "./card-set-types";
+
+export type { CardSetLocale, CardSetMetadata } from "./card-set-types";
 
 /** Presentation-only projection of canonical SetSpecs; no card mechanics. */
 export const CARD_SETS: readonly CardSetMetadata[] =
