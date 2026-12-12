@@ -193,6 +193,28 @@ native Economy-Auswahl, beide Einnahmenfenster, Umleitung, DE/EN/FR-Chronik
 aus beiden Sichten und Replay. Illustration und Layout sind gesonderte
 Produktionsstufen.
 
+### Aktionsgebundenes Ziehen und Abwerfen aus HQ
+
+Der gemeinsame Effekt `corp_draw_then_discard` bindet positive Zieh- und
+Abwurfzahlen sowie optional `iceDiscardCreditBonus` (ganze Zahl ab null).
+Nach dem normalen Ziehen samt Ersetzungen wählt die Korp aus ganz HQ
+genau die vorhandene Zahl bis zur Abwurfmenge. Abwerfen ist Wirkung, keine
+Aktivierungsvoraussetzung. Der Bonus gilt genau einmal, wenn dieser tatsächliche
+Abwurfsatz mindestens ein ICE enthält; andere Ablagen und Rücklagen zählen nicht.
+Die Karten bleiben nach dem normalen HQ-Abwurf verdeckt. Spielende beendet
+die Folge. Die Familie unterstützt die bestehende einzelne aktivierte
+`corp_main`-Fähigkeit; neue Trigger benötigen einen expliziten Anschluss.
+
+Umsetzungs- und Prüfvertrag:
+
+| Pfad                                             | Gemeinsamer Owner und Nachweis                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Angebot, Kosten, Ziehen und bezahlte Fortsetzung | `canStartCorpHandArchiveAbility`, aktivierter Runtime-Resolver und `finishCorpHandArchiveDraw`; unabhängige Mengen und Bonus bleiben über Strategic Planning Group erhalten, ohne erneute Kosten.                                                                                                                                                                                                                                                                                                                                                        |
+| Abwurf und Bonus                                 | `discardCorpHandBatch` verwendet `discardHandCard` und `gainCreditsForCardImplementation`; dieselben Mutationen quotieren den einmaligen aktuellen Auswahlbonus. Credit-Ersetzung bleibt ausdrücklich unbekannt, bis sie aufgelöst ist.                                                                                                                                                                                                                                                                                                                  |
+| Auswahl und KI                                   | `corp.hand_and_agenda_management` bewertet den quotierten, nicht additiven Bonus auf der vorhandenen Handwertskala. Terminale Archive-Gefahr und gebundene Karten bleiben vorrangig; der Resolver übernimmt nur die gebundenen Options-IDs. Vorbereitung und Draw verwenden weiterhin den gemeinsamen Pflichtziehhorizont. Der generierte Capability-Hint bindet den Aktionspreis; das vorhandene Funktionsprofil liest die vollständigen typisierten Parameter aus der kanonischen Planning-Projektion, die aktuelle Auswahl ihre Engine-Optionsfakten. |
+| Präsentation                                     | `appendCorpDrawResult` verwendet den gemeinsamen `resolvedDrawCardsEffect`; die Fortsetzung prüft Transaktion und tatsächliche Ziehzahl. Strukturierte Angebotsmengen, Auswahlbeginn mit tatsächlichem HQ-Zuwachs und öffentliches Ergebnis mit Quelle, verdeckter Abwurfzahl und tatsächlichem Creditgewinn; DE/EN/FR und beide Sichten, einschließlich verzögerter Creditverteilung.                                                                                                                                                                   |
+| Regression                                       | `corp-hand-discard.native.test.ts`, `mika-noll.native.test.ts` und `corp-hand-discard-presentation.test.tsx`: 0/1/2 ICE, Mengen-/Bonusvarianten einschließlich null, Ziehersatz, fehlende Karten, ungültige Choices, Replay, native KI-Köpfe und Bonus-Gegenfälle.                                                                                                                                                                                                                                                                                       |
+
 ### Aktentresor: bis zu zwei HQ-Karten
 
 Aktentresor / Records Vault (674) erlaubt nach einem erfolgreichen HQ-Run

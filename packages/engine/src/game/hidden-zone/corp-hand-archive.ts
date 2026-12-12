@@ -1,6 +1,7 @@
 import type { CorpHandArchiveEffectImplementation } from "@netgrid/cards/engine";
 import type {
   CardInstanceId,
+  CorpDrawCompletionReceipt,
   GameState,
   LegalAction,
   PlayerAction,
@@ -15,7 +16,13 @@ import { selectedChoiceIds } from "../choices/choice-validation";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { definitionFor } from "../state/card-server-lookup";
 import { drawCorpCards } from "../state/draw-random";
+import { appendCorpDrawResult } from "./corp-draw-public-result";
 import { spendCredits } from "../state/economy-mutation";
+import {
+  assertIceDiscardCreditBonus,
+  corpDiscardRewardMetadata,
+  discardCorpHandBatch,
+} from "./corp-hand-discard";
 import {
   corpAccessRecoveryRule,
   recoverCorpAccessTrash,
@@ -69,6 +76,8 @@ export function canStartCorpHandArchiveAbility(
     !operational(state, sourceId)
   )
     return false;
+  if (effect.kind === "corp_draw_then_discard")
+    assertIceDiscardCreditBonus(effect.iceDiscardCreditBonus);
   return (
     effect.kind === "corp_draw_then_discard" ||
     effect.kind === "corp_rd_top_reorder_then_draw" ||
@@ -111,7 +120,21 @@ function choiceForCards(
           ? "corp_hand_archive_bottom"
           : "corp_hand_archive_hq",
     prompt,
-    options: cardOptions(state, ids),
+    options: cardOptions(state, ids).map((option) => ({
+      ...option,
+      metadata: {
+        ...option.metadata,
+        ...(sequence.kind === "draw_discard" &&
+        sequence.iceDiscardCreditBonus !== undefined
+          ? corpDiscardRewardMetadata(
+              state,
+              sequence.sourceId,
+              option.id,
+              sequence.iceDiscardCreditBonus,
+            )
+          : {}),
+      },
+    })),
     minSelections: min,
     maxSelections: max,
     ...(ordered ? { selectionOrdering: "ordered" as const } : {}),
@@ -178,6 +201,7 @@ export function startCorpHandArchiveAbility(
     return;
   }
   if (effect.kind === "corp_draw_then_discard") {
+    assertIceDiscardCreditBonus(effect.iceDiscardCreditBonus);
     if (
       !Number.isSafeInteger(effect.drawCount) ||
       effect.drawCount < 1 ||
@@ -190,13 +214,22 @@ export function startCorpHandArchiveAbility(
       sourceId,
       sourceDefinitionId,
       discardCount: effect.discardCount,
+      hqCountBeforeDraw: state.corp.hq.length,
+      drawTransaction: { transactionId: state.stateVersion + 1, drawnCount: 0 },
+      ...(effect.iceDiscardCreditBonus !== undefined
+        ? { iceDiscardCreditBonus: effect.iceDiscardCreditBonus }
+        : {}),
       stage: "drawing",
     };
+    const sequence = state.corpHandArchiveSequence;
     drawCorpCards(state, effect.drawCount, {
       kind: "corp_hand_archive",
       sourceCardId: sourceId,
       sourceDefinitionId,
     });
+    sequence.drawTransaction.drawnCount = state.pendingCorpDraw
+      ? state.pendingCorpDraw.drawnCardIds.length
+      : state.corp.hq.length - sequence.hqCountBeforeDraw;
     if (!state.pendingCorpDraw) finishCorpHandArchiveDraw(state, action);
     return;
   }
@@ -290,17 +323,37 @@ export function finishCorpHandArchiveDraw(
   state: GameState,
   action: LegalAction,
   host?: CorpHandArchiveResumeHost,
+  receipt?: CorpDrawCompletionReceipt,
 ) {
   const sequence = state.corpHandArchiveSequence;
   if (!sequence || state.pendingCorpDraw || state.pendingChoice)
     throw Error("corp_hand_archive_draw_continuation_invalid");
+  if (sequence.kind === "draw_discard" && sequence.stage === "drawing") {
+    const expected = sequence.drawTransaction;
+    if (
+      !Number.isSafeInteger(expected.drawnCount) ||
+      expected.drawnCount < 0 ||
+      (receipt
+        ? receipt.transactionId !== expected.transactionId ||
+          receipt.drawnCount !== expected.drawnCount
+        : expected.transactionId !== state.stateVersion + 1)
+    )
+      throw Error("corp_hand_archive_draw_receipt_unbound");
+    appendCorpDrawResult(state, action, {
+      sourceCardId: sequence.sourceId,
+      sourceDefinitionId: sequence.sourceDefinitionId,
+      effectId: `corp_hand_archive.draw.${sequence.sourceId}.${expected.transactionId}`,
+      drawnCount: expected.drawnCount,
+    });
+  }
   if (state.winner) {
     delete state.corpHandArchiveSequence;
     return;
   }
   if (sequence.kind === "rd_reorder_draw" && sequence.stage === "drawing") {
     const drawn = action.payload?.strategicPlanningGroupNetDrawCount;
-    if (typeof drawn !== "number") throw Error("corp_rd_reorder_draw_result_missing");
+    if (typeof drawn !== "number")
+      throw Error("corp_rd_reorder_draw_result_missing");
     recordCorpRdReorderDrawResult(action, sequence, drawn);
     delete state.corpHandArchiveSequence;
     return;
@@ -625,18 +678,22 @@ export function resolveCorpHandArchiveChoice(
       ids.length !== Math.min(seq.discardCount, state.corp.hq.length)
     )
       throw Error("corp_draw_discard_amount_invalid");
-    state.corp.hq = state.corp.hq.filter((id) => !ids.includes(id));
-    for (const id of ids) {
-      state.corp.archives.push(id);
-      Object.assign(state.cardInstances[id]!, {
-        zone: { side: "corp", zone: "archives" },
-        faceup: true,
-        rezzed: false,
-      });
-    }
-    publicResult(action, seq, ids.length);
     delete state.pendingChoice;
     delete state.corpHandArchiveSequence;
+    const gain = discardCorpHandBatch(
+      state,
+      seq.sourceId,
+      ids,
+      seq.iceDiscardCreditBonus,
+    );
+    publicResult(action, seq, ids.length);
+    action.payload = {
+      ...action.payload,
+      ...gain.publicPayload,
+      corpDiscardCreditsGained: gain.creditedAmount,
+      corpDiscardCreditGainPending:
+        state.pendingCorpCreditGainReplacement !== undefined,
+    };
     return;
   }
   if (

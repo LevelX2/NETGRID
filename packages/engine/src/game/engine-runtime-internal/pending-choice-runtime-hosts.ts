@@ -706,6 +706,7 @@ export function createPendingChoiceRuntimeHosts(
           state,
           legalAction,
           corpHandArchiveResumeHost(state, legalAction),
+          receipt,
         );
         return;
       case "card_effect_on_play":

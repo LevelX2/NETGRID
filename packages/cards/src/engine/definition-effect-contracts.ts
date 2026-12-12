@@ -154,6 +154,8 @@ export type CorpHandArchiveEffectImplementation =
       kind: "corp_draw_then_discard";
       drawCount: number;
       discardCount: number;
+      /** Nonnegative credits, once per actual discard batch containing ICE. */
+      iceDiscardCreditBonus?: number;
       visibility: "hidden_info_barrier";
     }
   | {
