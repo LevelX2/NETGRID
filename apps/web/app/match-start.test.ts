@@ -99,7 +99,6 @@ describe("V1.0.4 match start derivation", () => {
       createRequest: { mode: "ai_vs_ai", hostSide: "runner" },
     });
     expect(MATCH_FORMAT_OPTIONS).toEqual([
-      "rules_match",
       "fixed_pairing_repeat",
       "two_game_side_swap",
     ]);
@@ -119,16 +118,16 @@ describe("V1.0.4 match start derivation", () => {
       description: "KI gegen KI zum Beobachten und Testen",
     });
     expect(matchFormatCardLabel("rules_match")).toEqual({
-      title: "Regelmatch",
+      title: "Einzelspiel",
       description: "7 Agendapunkte, ein Spiel",
     });
     expect(matchFormatCardLabel("two_game_side_swap")).toEqual({
-      title: "Matchserie",
+      title: "Seitenwechsel",
       description: "2–6 Spiele mit wechselnden Seiten",
     });
     expect(matchFormatCardLabel("fixed_pairing_repeat")).toEqual({
-      title: "Paarung wiederholen",
-      description: "2–6 Spiele mit gleichen Seiten und Decks",
+      title: "Feste Seiten",
+      description: "1–6 Spiele mit gleichen Seiten und Decks",
     });
     expect(matchCardPoolCardLabel("originalset")).toEqual({
       title: "Nur Originalset",
@@ -231,7 +230,7 @@ describe("V1.0.4 match start derivation", () => {
 
     expect(summary).toContain("Privates Duell");
     expect(summary).toContain("Seite wird ausgelost");
-    expect(summary).toContain("Regelmatch bis 7 Agendapunkte");
+    expect(summary).toContain("Einzelspiel bis 7 Agendapunkte");
     expect(summary).toContain("Kartenpool: Originalset & Classic & Proteus");
     expect(summary.join(" ")).not.toMatch(/token|hash|deck_/i);
   });
@@ -260,7 +259,7 @@ describe("V1.0.4 match start derivation", () => {
       humanAiSideSelection: "random",
     });
 
-    expect(summary).toContain("Matchserie · 5 Spiele mit Seitenwechsel");
+    expect(summary).toContain("Seitenwechsel · 5 Spiele");
   });
 
   it("summarizes a repeated fixed pairing without implying a side swap", () => {
@@ -273,9 +272,7 @@ describe("V1.0.4 match start derivation", () => {
       humanAiSideSelection: "random",
     });
 
-    expect(summary).toContain(
-      "Wiederholte Paarung · 6 Spiele mit gleichen Seiten und Decks",
-    );
+    expect(summary).toContain("Feste Seiten · 6 Spiele");
     expect(summary.join(" ")).not.toContain("Seitenwechsel");
   });
 

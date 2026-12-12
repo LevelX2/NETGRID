@@ -520,9 +520,9 @@
       },
       "matchFormat": {
         "single_game": "Einzelspiel",
-        "two_game_side_swap": "Matchserie",
-        "fixed_pairing_repeat": "Wiederholte Paarung",
-        "rules_match": "Regelmatch"
+        "two_game_side_swap": "Seitenwechsel",
+        "fixed_pairing_repeat": "Feste Seiten",
+        "rules_match": "Einzelspiel"
       },
       "gameCount": "{count, plural, one {# Spiel} other {# Spiele}}",
       "host": "Host",
@@ -584,10 +584,10 @@
         "ai_vs_ai": "KI vs KI"
       },
       "matchFormat": {
-        "single_game": "Regelmatch",
-        "rules_match": "Regelmatch",
-        "two_game_side_swap": "Private Matchserie",
-        "fixed_pairing_repeat": "Wiederholte Paarung"
+        "single_game": "Einzelspiel",
+        "rules_match": "Einzelspiel",
+        "two_game_side_swap": "Seitenwechsel",
+        "fixed_pairing_repeat": "Feste Seiten"
       },
       "gameNumber": "Spiel {number}/{total}",
       "agendaScoreAria": "Endstand Runner {runner} zu Korp {corp}",
@@ -725,23 +725,22 @@
         }
       },
       "format": {
-        "rules_match": {
-          "title": "Regelmatch",
-          "description": "Ein Spiel nach den gewählten Regeln"
-        },
         "two_game_side_swap": {
-          "title": "Matchserie",
-          "description": "Mehrere Spiele mit Seitenwechsel"
+          "title": "Seitenwechsel",
+          "description": "Ihr wechselt nach jedem Spiel die Seiten und nutzt das jeweilige Deck. Bei 2 Spielen ist jeder einmal Runner und einmal Korp, bei 6 Spielen je dreimal."
         },
         "fixed_pairing_repeat": {
-          "title": "Paarung wiederholen",
-          "description": "Mehrere Spiele mit gleichen Seiten und Decks"
+          "title": "Feste Seiten",
+          "description": "Spielt 1 bis 6 Spiele. Jede Person behält ihre Seite und ihr Deck. Vor jedem Spiel wird neu gemischt."
         }
       },
-      "seriesGames": "Spiele in der Serie",
-      "seriesHelp": "Nach jedem Spiel wechseln die Seiten.",
-      "repeatHelp": "Seiten und gewählte Decks bleiben in jedem Spiel gleich.",
-      "seriesAriaLabel": "Spiele in der Matchserie",
+      "singleHelp": "Das Match endet nach einem Spiel.",
+      "repeatHelp": "Seiten und Decks bleiben gleich. Vor jedem Spiel wird neu gemischt.",
+      "pairHelp": "Einmal Runner, einmal Korp. Beide Spiele zählen zusammen.",
+      "seriesHelp": "Nach jedem Spiel wechselt ihr die Seiten. Jeder spielt {count}-mal Runner und {count}-mal Korp.",
+      "oddSeriesHelp": "Nach jedem Spiel wechselt ihr die Seiten. Jeder spielt seine Startseite einmal öfter.",
+      "seriesScoring": "Ab 2 Spielen gewinnt, wer insgesamt mehr Matchpunkte hat. Pro Sieg gibt es 10 Punkte, sonst zählen die eigenen Agendapunkte.",
+      "seriesAriaLabel": "Anzahl der Spiele",
       "gameCount": "{count, plural, one {# Spiel} other {# Spiele}}",
       "cardPool": "Kartenpool",
       "rulesFormat": "Regelformat"
@@ -832,7 +831,7 @@
         "aiVsAi": "KI gegen KI",
         "series": "{count} Spiele mit Seitenwechsel",
         "fixedPairingRepeat": "{count} Spiele mit gleichen Seiten und Decks",
-        "rulesMatch": "Regelmatch bis 7 Agendapunkte",
+        "rulesMatch": "Einzelspiel bis 7 Agendapunkte",
         "testSetup": "Testkonstellation mit beiden Deckpaaren",
         "joinerDecks": "Teilnehmer B wählt Decks beim Beitritt",
         "aiPolicy": {
@@ -938,10 +937,10 @@
       "matchFormat": {
         "single_game": "Einzelspiel",
         "quick_match": "Quick Match",
-        "rules_match": "Regelmatch"
+        "rules_match": "Einzelspiel"
       },
-      "matchSeries": "{count, plural, one {Matchserie · # Spiel} other {Matchserie · # Spiele}}",
-      "fixedPairingRepeat": "{count, plural, one {Wiederholte Paarung · # Spiel} other {Wiederholte Paarung · # Spiele}}",
+      "matchSeries": "{count, plural, one {Seitenwechsel · # Spiel} other {Seitenwechsel · # Spiele}}",
+      "fixedPairingRepeat": "{count, plural, one {Feste Seiten · # Spiel} other {Feste Seiten · # Spiele}}",
       "agendaTargetHelp": "Agenda-Punkte, die für den Spielsieg erreicht werden müssen.",
       "agendaTarget": "Zielwert {count} Agenda-Punkte",
       "playerTimeHelp": "Spielerzeit-Einstellung für dieses Match.",
@@ -1703,9 +1702,9 @@
       },
       "format": {
         "single_game": "Einzelspiel",
-        "rules_match": "Standardspiel",
-        "two_game_side_swap": "Matchserie",
-        "fixed_pairing_repeat": "Wiederholte Paarung"
+        "rules_match": "Einzelspiel",
+        "two_game_side_swap": "Seitenwechsel",
+        "fixed_pairing_repeat": "Feste Seiten"
       },
       "reason": {
         "agenda_points": "Die entscheidenden Agenda-Punkte wurden erreicht.",
