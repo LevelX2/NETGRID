@@ -1,5 +1,7 @@
+import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import type {
+  AiDecision,
   AiDecisionInput,
   LegalAction,
   VisibleCard,
@@ -21,6 +23,61 @@ import {
 import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
 import { createSemanticRuntimeDecisionContext } from "./semantic-runtime-decision-context";
 import type { SemanticRuntimeDecisionContextDependencies } from "./semantic-runtime-decision-context";
+
+function ambushRootId(card: VisibleCard) {
+  return planInstanceIdForProposal({
+    moduleId: "corp.ambush_and_bluff",
+    dedupeKey: `ambush:${card.instanceId}`,
+  });
+}
+
+function scoreId(card: VisibleCard, serverId: "new_remote" | "r1") {
+  return planInstanceIdForProposal({
+    moduleId: "corp.score_agenda",
+    dedupeKey: `agenda:${card.instanceId}:${serverId}`,
+  });
+}
+
+function expectAmbushSetup(
+  input: AiDecisionInput,
+  decision: AiDecision,
+  trap: VisibleCard,
+  install: LegalAction,
+) {
+  const serverId = install.payload!.serverId;
+  expect(typeof serverId).toBe("string");
+  const { root, executor, action, portfolio } = expectCurrentPlanBinding(
+    input,
+    decision,
+    { root: "corp.ambush_and_bluff", executor: "corp.ambush_and_bluff" },
+  );
+  expect(root).toMatchObject({
+    instanceId: ambushRootId(trap),
+    target: { kind: "server", id: serverId },
+    moduleState: {
+      kind: "ambush",
+      signal: { sourceInstanceId: trap.instanceId, serverId },
+    },
+  });
+  expect(portfolio.rootForegroundInstanceId).toBe(root.instanceId);
+  expect(executor).toMatchObject({
+    instanceId: planInstanceIdForProposal({
+      moduleId: "corp.ambush_and_bluff",
+      dedupeKey: `ambush:${trap.instanceId}:setup:${serverId}`,
+    }),
+    parentInstanceId: root.instanceId,
+    target: { kind: "server", id: serverId },
+    moduleState: { kind: "ambush_setup" },
+  });
+  expect(action).toMatchObject({
+    actionId: install.actionId,
+    source: trap.instanceId,
+    type: "install_card",
+    payload: { cardId: trap.instanceId, serverId, placement: "root" },
+  });
+  expect(decision.evidence).toContain(`plan_first_executor:${executor.instanceId}`);
+  return root.instanceId;
+}
 
 describe("plan-first Corp ambush preplanning contract", () => {
   it("does not turn an Ambush card role into a plan without strategic intent support [legacy_compare]", () => {
@@ -91,14 +148,15 @@ describe("plan-first Corp ambush preplanning contract", () => {
     resetResidentPlanPortfolioMemory();
     const trap = fetalAi();
     const install = installAmbush(trap, "new_remote", "install-fetal-ai");
-    const input = corpInput([install, gainCredit(), endTurn()], [trap]);
+    const gain = gainCredit();
+    const input = corpInput([install, gain, endTurn()], [trap]);
     input.playerView.own.credits = 5;
     setCorpIntent(input, true);
 
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
 
     expect(decision).toMatchObject({
-      actionId: "gain-credit",
+      actionId: gain.actionId,
       reasonCode: "plan_first.corp.economy",
       fallbackUsed: false,
     });
@@ -109,14 +167,10 @@ describe("plan-first Corp ambush preplanning contract", () => {
         (instance) => instance.moduleId === "corp.ambush_and_bluff",
       ),
     ).toBe(false);
-    expect(portfolio?.rootForegroundInstanceId).not.toBe(
-      "p9nfdowy6hsws4i18318bwy4m2",
-    );
+    expect(portfolio?.rootForegroundInstanceId).not.toBe(ambushRootId(trap));
     expect(
       portfolio?.instances.find(
-        (instance) =>
-          instance.instanceId ===
-          "p5303hosjbkv04sci8pl08mf26",
+        (instance) => instance.instanceId === scoreId(trap, "new_remote"),
       ),
     ).toMatchObject({
       moduleId: "corp.score_agenda",
@@ -162,12 +216,9 @@ describe("plan-first Corp ambush preplanning contract", () => {
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
         "plan_assessment_evidence:corp_ambush_preplanned_exact_install:62:new_remote:assigned_domain_plan",
-        `plan_first_executor:${planInstanceIdForProposal({ moduleId: "corp.ambush_and_bluff", dedupeKey: "ambush:fetal-ai:setup:new_remote" })}`,
       ]),
     );
-    expect(residentPlanPortfolioSnapshot(input)?.rootForegroundInstanceId).toBe(
-      "p9nfdowy6hsws4i18318bwy4m2",
-    );
+    expectAmbushSetup(input, decision, trap, install);
   });
 
   it("hands a lethal near-term access-punishing agenda deception to the score owner [legacy_compare]", () => {
@@ -221,9 +272,7 @@ describe("plan-first Corp ambush preplanning contract", () => {
     ).toBe(false);
     expect(
       portfolio?.instances.find(
-        (instance) =>
-          instance.instanceId ===
-          "p5303hosjbkv04sci8pl08mf26",
+        (instance) => instance.instanceId === scoreId(trap, "new_remote"),
       ),
     ).toMatchObject({
       moduleId: "corp.score_agenda",
@@ -332,21 +381,21 @@ describe("plan-first Corp ambush preplanning contract", () => {
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
         "plan_assessment_evidence:corp_ambush_preplanned_exact_install:62:new_remote:assigned_domain_plan",
-        `plan_first_executor:${planInstanceIdForProposal({ moduleId: "corp.ambush_and_bluff", dedupeKey: "ambush:fetal-ai:setup:new_remote" })}`,
       ]),
     );
 
     const portfolio = residentPlanPortfolioSnapshot(input);
-    expect(portfolio?.rootForegroundInstanceId).toBe(
-      "p9nfdowy6hsws4i18318bwy4m2",
-    );
+    expectAmbushSetup(input, decision, trap, installNew);
     expect(
-      portfolio?.instances.some(
-        (instance) =>
-          instance.instanceId ===
-          "pb9ymwmx93vxr8ol9tp2l0jfxm",
+      portfolio?.instances.find(
+        (instance) => instance.instanceId === scoreId(trap, "r1"),
       ),
-    ).toBe(true);
+    ).toMatchObject({
+      moduleId: "corp.score_agenda",
+      moduleState: {
+        signal: { agendaInstanceId: trap.instanceId, serverId: "r1" },
+      },
+    });
   });
 
   it("chooses one exact preplanned server without inventing an install credit cost and retains the exact Ambush sequence [legacy_compare]", () => {
@@ -557,10 +606,9 @@ describe("plan-first Corp ambush preplanning contract", () => {
       server("r1", [], []),
     ];
 
-    expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
-      actionId: installProtected.actionId,
-      reasonCode: "plan_first.corp.ambush_and_bluff",
-    });
+    const setup = liveContext().chooseSemanticRuntimeAction(input, {});
+    expect(setup.reasonCode).toBe("plan_first.corp.ambush_and_bluff");
+    const rootInstanceId = expectAmbushSetup(input, setup, trap, installProtected);
 
     input.playerView.stateVersion = 2;
     input.actionNumber = 2;
@@ -606,7 +654,7 @@ describe("plan-first Corp ambush preplanning contract", () => {
     expect(portfolio?.transitions).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          instanceId: "pepll3z56vr7jpwjh7qempjvwz",
+          instanceId: rootInstanceId,
           reason: "target_disappeared",
           detailCode: "proposal_missing_target_contract",
         }),
@@ -754,15 +802,9 @@ describe("plan-first Corp ambush preplanning contract", () => {
     ];
     setCorpIntent(input, true);
 
-    expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
-      actionId: installTrap.actionId,
-      reasonCode: "plan_first.corp.ambush_and_bluff",
-    });
-    const rootInstanceId =
-      "pepll3z56vr7jpwjh7qempjvwz";
-    expect(residentPlanPortfolioSnapshot(input)?.rootForegroundInstanceId).toBe(
-      rootInstanceId,
-    );
+    const setup = liveContext().chooseSemanticRuntimeAction(input, {});
+    expect(setup.reasonCode).toBe("plan_first.corp.ambush_and_bluff");
+    const rootInstanceId = expectAmbushSetup(input, setup, trap, installTrap);
 
     const installedTrap = { ...trap, advancementCounters: 0 };
     const installLesley = installAmbush(

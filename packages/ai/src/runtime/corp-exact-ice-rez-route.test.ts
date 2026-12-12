@@ -1,3 +1,5 @@
+import { planInstanceIdForProposal } from "../plans/plan-instance";
+import { CORP_DEFENSE_PORTFOLIO } from "../plans/compact-plan-identity";
 import {
   applyAction,
   CARD_DEFINITIONS_BY_ID,
@@ -10,6 +12,7 @@ import type {
   CardInstanceId,
   DeckDefinition,
   GameState,
+  LegalAction,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
@@ -26,6 +29,28 @@ import { assessCorpExactIceRezAgainstScoreReserves } from "../corp/defense/corp-
 import { readKnownCorpCentralAgendaThreat } from "../corp/defense/corp-central-defense-facts-adapter";
 import { assessCorpScoreProtection } from "./corp-score-protection-assessment";
 import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
+
+// These isolated decisions disable resident memory. Bind the execution to the
+// defense proposal and the exact Engine offer in the current rez window.
+function expectedDefenseWindow(action: LegalAction) {
+  const instanceId = planInstanceIdForProposal(CORP_DEFENSE_PORTFOLIO);
+  const stepId = `${instanceId}:allocate`;
+  return {
+    rootPlanInstanceId: instanceId,
+    leafExecutorInstanceId: instanceId,
+    selectedPlan: { moduleId: "corp.defend_servers", instanceId },
+    selectedStep: { planInstanceId: instanceId, stepId },
+    route: {
+      planInstanceId: instanceId,
+      stepId,
+      actionId: action.actionId,
+      actionType: action.type,
+      stateVersion: action.expiresAtStateVersion,
+      semanticActionType:
+        action.type === "decline_rez" ? "corp_window.decline_rez" : "corp_window.rez",
+    },
+  };
+}
 
 describe("exact Corp ICE rez route", () => {
   it.each([
@@ -121,12 +146,7 @@ describe("exact Corp ICE rez route", () => {
         reasonCode: "plan_first.corp.defend_servers",
         fallbackUsed: false,
         decisionDebug: {
-          planFirstDecision: {
-            rootPlanInstanceId:
-              "penw02zfrkklof54c2nuye5att",
-            leafExecutorInstanceId:
-              "penw02zfrkklof54c2nuye5att",
-          },
+          planFirstDecision: expectedDefenseWindow(fixture.engineAction),
         },
       });
     },
@@ -313,12 +333,7 @@ describe("exact Corp ICE rez route", () => {
       actionId: decline.actionId,
       fallbackUsed: false,
       decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          leafExecutorInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-        },
+        planFirstDecision: expectedDefenseWindow(decline),
       },
     });
     const passed = applyEngineAction(
@@ -398,12 +413,7 @@ describe("exact Corp ICE rez route", () => {
         actionId: decline.actionId,
         fallbackUsed: false,
         decisionDebug: {
-          planFirstDecision: {
-            rootPlanInstanceId:
-              "penw02zfrkklof54c2nuye5att",
-            leafExecutorInstanceId:
-              "penw02zfrkklof54c2nuye5att",
-          },
+          planFirstDecision: expectedDefenseWindow(decline),
         },
       });
     },
@@ -450,17 +460,7 @@ describe("exact Corp ICE rez route", () => {
       reasonCode: "plan_first.corp.defend_servers",
       fallbackUsed: false,
       decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          leafExecutorInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          selectedStep: {
-            planInstanceId: "penw02zfrkklof54c2nuye5att",
-            stepId:
-              "penw02zfrkklof54c2nuye5att:allocate",
-          },
-        },
+        planFirstDecision: expectedDefenseWindow(fixture.engineAction),
       },
     });
   });
@@ -923,16 +923,7 @@ describe("exact Corp ICE rez route", () => {
       fallbackUsed: false,
       decisionDebug: {
         planKind: "corp.defend_servers",
-        planFirstDecision: {
-          rootPlanInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          leafExecutorInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          route: {
-            actionId: fixture.engineAction.actionId,
-            semanticActionType: "corp_window.rez",
-          },
-        },
+        planFirstDecision: expectedDefenseWindow(fixture.engineAction),
       },
     });
   });
@@ -999,16 +990,7 @@ describe("exact Corp ICE rez route", () => {
       fallbackUsed: false,
       decisionDebug: {
         planKind: "corp.defend_servers",
-        planFirstDecision: {
-          rootPlanInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          leafExecutorInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          route: {
-            actionId: fixture.engineAction.actionId,
-            semanticActionType: "corp_window.rez",
-          },
-        },
+        planFirstDecision: expectedDefenseWindow(fixture.engineAction),
       },
     });
   });
@@ -1101,16 +1083,7 @@ describe("exact Corp ICE rez route", () => {
       fallbackUsed: false,
       decisionDebug: {
         planKind: "corp.defend_servers",
-        planFirstDecision: {
-          rootPlanInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          leafExecutorInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          route: {
-            actionId: fixture.engineAction.actionId,
-            semanticActionType: "corp_window.rez",
-          },
-        },
+        planFirstDecision: expectedDefenseWindow(fixture.engineAction),
       },
     });
   });
@@ -1171,16 +1144,7 @@ describe("exact Corp ICE rez route", () => {
       fallbackUsed: false,
       decisionDebug: {
         planKind: "corp.defend_servers",
-        planFirstDecision: {
-          rootPlanInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          leafExecutorInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          route: {
-            actionId: fixture.engineAction.actionId,
-            semanticActionType: "corp_window.rez",
-          },
-        },
+        planFirstDecision: expectedDefenseWindow(fixture.engineAction),
       },
     });
   });
@@ -1398,17 +1362,7 @@ describe("exact Corp ICE rez route", () => {
       reasonCode: "plan_first.corp.defend_servers",
       decisionDebug: {
         planKind: "corp.defend_servers",
-        planFirstDecision: {
-          rootPlanInstanceId: expect.stringContaining(
-            "penw02zfrkklof54c2nuye5att",
-          ),
-          leafExecutorInstanceId: expect.stringContaining(
-            "penw02zfrkklof54c2nuye5att",
-          ),
-          route: {
-            actionId: fixture.engineAction.actionId,
-          },
-        },
+        planFirstDecision: expectedDefenseWindow(fixture.engineAction),
       },
     });
   });

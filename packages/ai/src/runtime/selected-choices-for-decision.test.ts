@@ -1,4 +1,8 @@
 import { instantiatePlanProposal } from "../plans/plan-instance";
+import {
+  RESIDENT_PLAN_PORTFOLIO_SCHEMA_VERSION,
+  type ResidentPlanPortfolio,
+} from "../plans/resident-plan-portfolio";
 import type { PlanInstance, PlanModuleId } from "../plans/plan-kernel-types";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import {
@@ -207,13 +211,14 @@ describe("selectedChoicesForDecision", () => {
 
   it("materializes a program-trash install only from the plan-bound sacrifice set", () => {
     const sourceCardInstanceId = "runner_smc_1";
+    const originActionId = `rc.${sourceCardInstanceId}.${sourceCardInstanceId}.runner_program_trash_before_install.runner_installer_1.0`;
     const input = inputWithChoice(
       {
         kind: "select_cards",
         source: `runner_program_trash_before_install:${sourceCardInstanceId}:7:payment=ids=runner_installer_1;amounts=0`,
         continuation: {
           family: "runner_program_trash_before_install",
-          originActionId: `rc.${sourceCardInstanceId}.${sourceCardInstanceId}.runner_program_trash_before_install.runner_installer_1.0`,
+          originActionId,
           sourceCardInstanceId,
           sourceCardDefinitionId: 271,
           createdAtStateVersion: 7,
@@ -236,16 +241,17 @@ describe("selectedChoicesForDecision", () => {
       },
     );
     const action = resolveChoiceActionForInput(input);
-    const portfolio = {
-      schemaVersion: "resident-plan-portfolio-v2",
+    const coverage = choicePlanFixture("runner.rig_and_coverage", "breaker_code_gate", 6);
+    const portfolio: ResidentPlanPortfolio = {
+      schemaVersion: RESIDENT_PLAN_PORTFOLIO_SCHEMA_VERSION,
       side: "runner",
       stateVersion: 6,
-      rootForegroundInstanceId: "p66rnks1vkgcw2d11pnxw6kb2w",
-      executorInstanceId: "p66rnks1vkgcw2d11pnxw6kb2w",
+      rootForegroundInstanceId: coverage.instanceId,
+      executorInstanceId: coverage.instanceId,
       selectedActionOrigin: {
-        rootPlanInstanceId: "p66rnks1vkgcw2d11pnxw6kb2w",
-        executorInstanceId: "p66rnks1vkgcw2d11pnxw6kb2w",
-        selectedActionId: `rc.${sourceCardInstanceId}.${sourceCardInstanceId}.runner_program_trash_before_install.runner_installer_1.0`,
+        rootPlanInstanceId: coverage.instanceId,
+        executorInstanceId: coverage.instanceId,
+        selectedActionId: originActionId,
         selectedAtStateVersion: 6,
         immediateChoicePolicy: "resolve_runner_program_trash_before_install",
         sourceCardInstanceId,
@@ -257,13 +263,7 @@ describe("selectedChoicesForDecision", () => {
       },
       instances: [
         {
-          ...choicePlanFixture(
-            "runner.rig_and_coverage",
-            "breaker_code_gate",
-            6,
-          ),
-          instanceId: "p66rnks1vkgcw2d11pnxw6kb2w",
-          moduleId: "runner.rig_and_coverage",
+          ...coverage,
           executionState: "executor",
           moduleState: {
             kind: "coverage",
@@ -272,7 +272,7 @@ describe("selectedChoicesForDecision", () => {
       ],
       completionHistory: [],
       transitions: [],
-    } as never;
+    };
 
     expect(
       selectedChoicesForDecision(
@@ -430,8 +430,12 @@ describe("selectedChoicesForDecision", () => {
   });
 
   it("materializes delegated hidden-search memory only for the exact parent need", () => {
-    const rootId = "p1p4x83h7yolw2hjtvi0ud06dm";
-    const executorId = "p5s1qdgqrafrs3n2kss1t9ct7m";
+    const root = choicePlanFixture("runner.contest_remote", "remote:r2", 6);
+    const executor = choicePlanFixture(
+      "runner.rig_and_coverage",
+      "coverage:breaker_code_gate",
+      6,
+    );
     const needId = "coverage:breaker_code_gate";
     const searchActionId = "rh.sneak_3.sneak_3.install_program";
     const targetCardId = "rent_i_con_3";
@@ -478,65 +482,58 @@ describe("selectedChoicesForDecision", () => {
         memoryCost: 1,
       },
     ] as never;
-    const portfolio = {
-      schemaVersion: "resident-plan-portfolio-v2",
+    const gap = {
+      requesterPlanInstanceId: root.instanceId,
+      requesterNeedId: needId,
+      directSearchChoiceBindings: [
+        {
+          actionId: searchActionId,
+          sourceCardInstanceId: sourceCardId,
+          sourceDefinitionId,
+          targetCardInstanceId: targetCardId,
+          targetDefinitionId: 35,
+          installMemorySacrificeBinding: {
+            targetCardInstanceId: targetCardId,
+            targetMemoryCost: 1,
+            requiredMemoryToFree: 1,
+            selectedCards: [
+              { cardInstanceId: sacrificeCardId, memoryCost: 1 },
+            ],
+          },
+        },
+      ],
+    };
+    const portfolio: ResidentPlanPortfolio = {
+      schemaVersion: RESIDENT_PLAN_PORTFOLIO_SCHEMA_VERSION,
       side: "runner",
       stateVersion: 6,
-      rootForegroundInstanceId: rootId,
-      executorInstanceId: executorId,
+      rootForegroundInstanceId: root.instanceId,
+      executorInstanceId: executor.instanceId,
       instances: [
         {
-          ...choicePlanFixture("runner.contest_remote", "remote:r2", 6),
-          instanceId: rootId,
-          moduleId: "runner.contest_remote",
+          ...root,
           portfolioRole: "foreground",
           executionState: "idle",
           openNeedIds: [needId],
         },
         {
-          ...choicePlanFixture(
-            "runner.rig_and_coverage",
-            "coverage:breaker_code_gate",
-            6,
-          ),
-          instanceId: executorId,
-          moduleId: "runner.rig_and_coverage",
+          ...executor,
           portfolioRole: "background",
           executionState: "executor",
-          parentInstanceId: rootId,
+          parentInstanceId: root.instanceId,
           parentNeedId: needId,
           moduleState: {
             kind: "coverage",
             phase: "search_answer",
             selectedSearchActionId: searchActionId,
             selectedSearchStateVersion: 6,
-            gap: {
-              requesterPlanInstanceId: rootId,
-              requesterNeedId: needId,
-              directSearchChoiceBindings: [
-                {
-                  actionId: searchActionId,
-                  sourceCardInstanceId: sourceCardId,
-                  sourceDefinitionId,
-                  targetCardInstanceId: targetCardId,
-                  targetDefinitionId: 35,
-                  installMemorySacrificeBinding: {
-                    targetCardInstanceId: targetCardId,
-                    targetMemoryCost: 1,
-                    requiredMemoryToFree: 1,
-                    selectedCards: [
-                      { cardInstanceId: sacrificeCardId, memoryCost: 1 },
-                    ],
-                  },
-                },
-              ],
-            },
+            gap,
           },
         },
       ],
       completionHistory: [],
       transitions: [],
-    } as never;
+    };
 
     expect(
       selectedChoicesForDecision(
@@ -550,13 +547,19 @@ describe("selectedChoicesForDecision", () => {
       selectedOptionIds: [`card_${sacrificeCardId}`],
     });
 
-    (
-      portfolio as {
-        instances: Array<{
-          moduleState?: { gap?: { requesterNeedId?: string } };
-        }>;
-      }
-    ).instances[1]!.moduleState!.gap!.requesterNeedId = "coverage:wrong";
+    const otherRemote = choicePlanFixture("runner.contest_remote", "remote:r1", 6);
+    gap.requesterPlanInstanceId = otherRemote.instanceId;
+    expect(() =>
+      selectedChoicesForDecision(
+        input,
+        resolveChoiceActionForInput(input),
+        unusedDependencies(),
+        portfolio,
+      ),
+    ).toThrowError("window_origin_missing");
+
+    gap.requesterPlanInstanceId = root.instanceId;
+    gap.requesterNeedId = "coverage:wrong";
     expect(() =>
       selectedChoicesForDecision(
         input,
@@ -1189,7 +1192,8 @@ describe("selectedChoicesForDecision", () => {
       ],
     });
     input.playerView.pendingChoice!.visibility = "public";
-    rememberClassicDeflectorDefenseChoice(input, sourceDefinitionId, {
+    const action = resolveChoiceActionForInput(input);
+    rememberClassicDeflectorDefenseChoice(input, action.actionId, sourceDefinitionId, {
       selectedOptionId: "server_archives",
       selectedServerId: "archives",
       disposition: "redirect",
@@ -1198,7 +1202,7 @@ describe("selectedChoicesForDecision", () => {
     expect(
       selectedChoicesForDecision(
         input,
-        resolveChoiceActionForInput(input),
+        action,
         unusedDependencies(),
       ),
     ).toEqual({
@@ -1247,7 +1251,8 @@ describe("selectedChoicesForDecision", () => {
       },
     );
     input.playerView.pendingChoice!.visibility = "public";
-    rememberRunnerInstalledCardLiquidationChoice(input, {
+    const action = resolveChoiceActionForInput(input);
+    rememberRunnerInstalledCardLiquidationChoice(input, action.actionId, {
       sourceResourceInstanceId,
       sourceResourceDefinitionId,
       selectedOptionId: `card_${targetInstanceId}`,
@@ -1264,7 +1269,7 @@ describe("selectedChoicesForDecision", () => {
     expect(
       selectedChoicesForDecision(
         input,
-        resolveChoiceActionForInput(input),
+        action,
         unusedDependencies(),
       ),
     ).toEqual({
@@ -1365,7 +1370,8 @@ describe("selectedChoicesForDecision", () => {
         ],
       },
     );
-    rememberAgendaPurgeDefenseChoice(input, [
+    const action = resolveChoiceActionForInput(input);
+    rememberAgendaPurgeDefenseChoice(input, action.actionId, [
       {
         cardId: "ice_a",
         serverId: "hq",
@@ -1381,7 +1387,7 @@ describe("selectedChoicesForDecision", () => {
     expect(
       selectedChoicesForDecision(
         input,
-        resolveChoiceActionForInput(input),
+        action,
         unusedDependencies(),
       ),
     ).toEqual({
@@ -1905,40 +1911,23 @@ describe("selectedChoicesForDecision", () => {
     input.playerView.pendingChoice!.visibility = "public";
     input.playerView.own.stackOrRdCount = rdCount;
     const action = resolveChoiceActionForInput(input);
-    const instanceId = "p8ljpo2dae6w0g0kk0949fplay";
-    rememberResidentPlanPortfolio(input, {
-      schemaVersion: "resident-plan-portfolio-v2",
-      side: "corp",
-      stateVersion: input.playerView.stateVersion,
-      rootForegroundInstanceId: instanceId,
-      executorInstanceId: instanceId,
-      instances: [
-        {
-          ...choicePlanFixture(
-            "corp.hand_and_agenda_management",
-            "test:hand-start-draw",
-            input.playerView.stateVersion,
-          ),
-          instanceId,
-          moduleId: "corp.hand_and_agenda_management",
-          executionState: "executor",
-          moduleState: {
-            kind: "hand",
-            signal: {
-              phase: "optional_start_draw_window",
-              optionalStartDrawChoiceBinding: {
-                actionId: action.actionId,
-                choiceId: "choice_multi",
-                stateVersion: input.playerView.stateVersion,
-                selectedOptionId: expectedOptionId,
-              },
-            },
+    rememberChoiceExecutor(
+      input,
+      "corp.hand_and_agenda_management",
+      "test:hand-start-draw",
+      {
+        kind: "hand",
+        signal: {
+          phase: "optional_start_draw_window",
+          optionalStartDrawChoiceBinding: {
+            actionId: action.actionId,
+            choiceId: input.playerView.pendingChoice!.choiceId,
+            stateVersion: input.playerView.stateVersion,
+            selectedOptionId: expectedOptionId,
           },
         },
-      ],
-      completionHistory: [],
-      transitions: [],
-    } as never);
+      },
+    );
 
     expect(
       selectedChoicesForDecision(input, action, unusedDependencies()),
@@ -2988,44 +2977,28 @@ function rememberResidentScoreChoiceContinuation(
   const priorInput = structuredClone(input);
   priorInput.playerView.stateVersion = input.playerView.stateVersion - 1;
   delete priorInput.playerView.pendingChoice;
-  rememberResidentPlanPortfolio(priorInput, {
-    schemaVersion: "resident-plan-portfolio-v2",
-    side: "corp",
-    stateVersion: priorInput.playerView.stateVersion,
-    rootForegroundInstanceId: "pb4o6zfj4sjlu8h0yt4k1k7hs2",
-    executorInstanceId: "pb4o6zfj4sjlu8h0yt4k1k7hs2",
-    instances: [
-      {
-        ...choicePlanFixture(
-          "corp.score_agenda",
-          "score-project",
-          priorInput.playerView.stateVersion,
-        ),
-        instanceId: "pb4o6zfj4sjlu8h0yt4k1k7hs2",
-        moduleId: "corp.score_agenda",
-        executionState: "executor",
-        moduleState: {
-          kind: "score",
-          signal: { agendaInstanceId: targetCardId },
-          choiceContinuation: {
-            family,
-            selectedActionId: "corp.score-conversion",
-            selectedAtStateVersion: priorInput.playerView.stateVersion,
-            originSourceCardId: input.playerView.pendingChoice?.sourceCardInstanceId,
-            targetCardId,
-            ...advancement,
-            ...(freeRezChoiceBinding ? { freeRezChoiceBinding } : {}),
-            ...(iceMarkChoiceBinding ? { iceMarkChoiceBinding } : {}),
-            ...(hqAgendaShuffleChoiceBinding
-              ? { hqAgendaShuffleChoiceBinding }
-              : {}),
-          },
-        },
+  rememberChoiceExecutor(
+    priorInput,
+    "corp.score_agenda",
+    "score-project",
+    {
+      kind: "score",
+      signal: { agendaInstanceId: targetCardId },
+      choiceContinuation: {
+        family,
+        selectedActionId: "corp.score-conversion",
+        selectedAtStateVersion: priorInput.playerView.stateVersion,
+        originSourceCardId: input.playerView.pendingChoice?.sourceCardInstanceId,
+        targetCardId,
+        ...advancement,
+        ...(freeRezChoiceBinding ? { freeRezChoiceBinding } : {}),
+        ...(iceMarkChoiceBinding ? { iceMarkChoiceBinding } : {}),
+        ...(hqAgendaShuffleChoiceBinding
+          ? { hqAgendaShuffleChoiceBinding }
+          : {}),
       },
-    ],
-    completionHistory: [],
-    transitions: [],
-  } as never);
+    },
+  );
 }
 
 function downsizingChoiceBinding(selectedCardInstanceIds: string[]) {
@@ -3039,51 +3012,37 @@ function downsizingChoiceBinding(selectedCardInstanceIds: string[]) {
 
 function rememberAgendaPurgeDefenseChoice(
   input: AiDecisionInput,
+  actionId: string,
   targets: Array<{ cardId: string; serverId: string; optionId: string }>,
 ): void {
-  rememberResidentPlanPortfolio(input, {
-    schemaVersion: "resident-plan-portfolio-v2",
-    side: "corp",
-    stateVersion: input.playerView.stateVersion,
-    rootForegroundInstanceId: "penw02zfrkklof54c2nuye5att",
-    executorInstanceId: "penw02zfrkklof54c2nuye5att",
-    instances: [
-      {
-        ...choicePlanFixture(
-          "corp.defend_servers",
-          "server-defense-portfolio",
-          input.playerView.stateVersion,
-        ),
-        instanceId: "penw02zfrkklof54c2nuye5att",
-        moduleId: "corp.defend_servers",
-        executionState: "executor",
-        moduleState: {
-          kind: "defense",
-          signals: [
-            {
-              kind: "generic",
-              phase: "resolve_install_targets",
-              actionIds: ["cn"],
-              choiceResolution: {
-                kind: "agenda_purge_install_targets",
-                choiceId: "choice_multi",
-                sourceAgendaId: "security_purge",
-                sourceStateVersion: input.playerView.stateVersion,
-                revealedCardIds: ["ice_a", "operation_a", "ice_b"],
-                targets,
-              },
-            },
-          ],
+  rememberChoiceExecutor(
+    input,
+    "corp.defend_servers",
+    "server-defense-portfolio",
+    {
+      kind: "defense",
+      signals: [
+        {
+          kind: "generic",
+          phase: "resolve_install_targets",
+          actionIds: [actionId],
+          choiceResolution: {
+            kind: "agenda_purge_install_targets",
+            choiceId: input.playerView.pendingChoice!.choiceId,
+            sourceAgendaId: "security_purge",
+            sourceStateVersion: input.playerView.stateVersion,
+            revealedCardIds: ["ice_a", "operation_a", "ice_b"],
+            targets,
+          },
         },
-      },
-    ],
-    completionHistory: [],
-    transitions: [],
-  } as never);
+      ],
+    },
+  );
 }
 
 function rememberClassicDeflectorDefenseChoice(
   input: AiDecisionInput,
+  actionId: string,
   sourceDefinitionId: CardDefinitionId,
   selection:
     | {
@@ -3093,55 +3052,40 @@ function rememberClassicDeflectorDefenseChoice(
       }
     | { selectedOptionId: "decline"; disposition: "decline" },
 ): void {
-  rememberResidentPlanPortfolio(input, {
-    schemaVersion: "resident-plan-portfolio-v2",
-    side: "corp",
-    stateVersion: input.playerView.stateVersion,
-    rootForegroundInstanceId: "penw02zfrkklof54c2nuye5att",
-    executorInstanceId: "penw02zfrkklof54c2nuye5att",
-    instances: [
-      {
-        ...choicePlanFixture(
-          "corp.defend_servers",
-          "server-defense-portfolio",
-          input.playerView.stateVersion,
-        ),
-        instanceId: "penw02zfrkklof54c2nuye5att",
-        moduleId: "corp.defend_servers",
-        executionState: "executor",
-        moduleState: {
-          kind: "defense",
-          signals: [
-            {
-              kind: "generic",
-              phase: "resolve_run_redirect",
-              actionIds: ["cn"],
-              choiceResolution: {
-                kind: "classic_deflector_redirect",
-                choiceId: "choice_multi",
-                sourceStateVersion: input.playerView.stateVersion,
-                runId: 8,
-                sourceIceInstanceId: "deflector_ice",
-                sourceDefinitionId,
-                subroutineIndex: 0,
-                subroutineId: "generic_deflector.subroutine.1.deflect_run",
-                targetProfile: "any_data_fort",
-                creditCost: 2,
-                autoBreakIfNoTarget: false,
-                ...selection,
-              },
-            },
-          ],
+  rememberChoiceExecutor(
+    input,
+    "corp.defend_servers",
+    "server-defense-portfolio",
+    {
+      kind: "defense",
+      signals: [
+        {
+          kind: "generic",
+          phase: "resolve_run_redirect",
+          actionIds: [actionId],
+          choiceResolution: {
+            kind: "classic_deflector_redirect",
+            choiceId: input.playerView.pendingChoice!.choiceId,
+            sourceStateVersion: input.playerView.stateVersion,
+            runId: 8,
+            sourceIceInstanceId: "deflector_ice",
+            sourceDefinitionId,
+            subroutineIndex: 0,
+            subroutineId: "generic_deflector.subroutine.1.deflect_run",
+            targetProfile: "any_data_fort",
+            creditCost: 2,
+            autoBreakIfNoTarget: false,
+            ...selection,
+          },
         },
-      },
-    ],
-    completionHistory: [],
-    transitions: [],
-  } as never);
+      ],
+    },
+  );
 }
 
 function rememberRunnerInstalledCardLiquidationChoice(
   input: AiDecisionInput,
+  actionId: string,
   source: {
     sourceResourceInstanceId: string;
     sourceResourceDefinitionId: number;
@@ -3159,43 +3103,27 @@ function rememberRunnerInstalledCardLiquidationChoice(
     };
   },
 ): void {
-  rememberResidentPlanPortfolio(input, {
-    schemaVersion: "resident-plan-portfolio-v2",
-    side: "runner",
-    stateVersion: input.playerView.stateVersion,
-    rootForegroundInstanceId: "pf0rzh5qwfe09ph3fb36iwxlpz",
-    executorInstanceId: "pf0rzh5qwfe09ph3fb36iwxlpz",
-    instances: [
-      {
-        ...choicePlanFixture(
-          "runner.economy",
-          "installed-card-liquidation:choice_multi",
-          input.playerView.stateVersion,
-        ),
-        instanceId: "pf0rzh5qwfe09ph3fb36iwxlpz",
-        moduleId: "runner.economy",
-        executionState: "executor",
-        moduleState: {
-          kind: "installed_card_liquidation_choice",
-          signal: {
-            conversionId: "installed-card-liquidation:choice_multi",
-            ...source,
-            actionId: "rn",
-            choiceId: "choice_multi",
-            sourceStateVersion: input.playerView.stateVersion,
-            selectedOptionId: source.selectedOptionId,
-            ...(source.selectedCardInstanceId
-              ? { selectedCardInstanceId: source.selectedCardInstanceId }
-              : {}),
-            disposition: source.disposition,
-            quote: source.quote,
-          },
-        },
+  rememberChoiceExecutor(
+    input,
+    "runner.economy",
+    "installed-card-liquidation:choice_multi",
+    {
+      kind: "installed_card_liquidation_choice",
+      signal: {
+        conversionId: "installed-card-liquidation:choice_multi",
+        ...source,
+        actionId,
+        choiceId: input.playerView.pendingChoice!.choiceId,
+        sourceStateVersion: input.playerView.stateVersion,
+        selectedOptionId: source.selectedOptionId,
+        ...(source.selectedCardInstanceId
+          ? { selectedCardInstanceId: source.selectedCardInstanceId }
+          : {}),
+        disposition: source.disposition,
+        quote: source.quote,
       },
-    ],
-    completionHistory: [],
-    transitions: [],
-  } as never);
+    },
+  );
 }
 
 function corpDiscardChoiceInput(): AiDecisionInput {
@@ -3287,41 +3215,24 @@ function rememberResidentCorpDiscardBinding(
   actionId: string,
   selectedOptionIds: string[],
 ): void {
-  const instanceId = "p1cpecpxyrmqcpnm1t963w5xd8";
-  rememberResidentPlanPortfolio(input, {
-    schemaVersion: "resident-plan-portfolio-v2",
-    side: "corp",
-    stateVersion: input.playerView.stateVersion,
-    rootForegroundInstanceId: instanceId,
-    executorInstanceId: instanceId,
-    instances: [
-      {
-        ...choicePlanFixture(
-          "corp.hand_and_agenda_management",
-          "discard-window",
-          input.playerView.stateVersion,
-        ),
-        instanceId,
-        moduleId: "corp.hand_and_agenda_management",
-        executionState: "executor",
-        moduleState: {
-          kind: "hand",
-          signal: {
-            phase: "discard_window",
-            cardChoiceBinding: {
-              actionId,
-              choiceId: "choice_multi",
-              stateVersion: input.playerView.stateVersion,
-              source: input.playerView.pendingChoice!.source,
-              selectedOptionIds,
-            },
-          },
+  rememberChoiceExecutor(
+    input,
+    "corp.hand_and_agenda_management",
+    "discard-window",
+    {
+      kind: "hand",
+      signal: {
+        phase: "discard_window",
+        cardChoiceBinding: {
+          actionId,
+          choiceId: input.playerView.pendingChoice!.choiceId,
+          stateVersion: input.playerView.stateVersion,
+          source: input.playerView.pendingChoice!.source,
+          selectedOptionIds,
         },
       },
-    ],
-    completionHistory: [],
-    transitions: [],
-  } as never);
+    },
+  );
 }
 
 function rememberResidentRunnerDiscardBinding(
@@ -3329,40 +3240,23 @@ function rememberResidentRunnerDiscardBinding(
   actionId: string,
   selectedOptionIds: string[],
 ): void {
-  const instanceId = "p1gzjb6yfcv4zbzow512kexs33";
-  rememberResidentPlanPortfolio(input, {
-    schemaVersion: "resident-plan-portfolio-v2",
-    side: "runner",
-    stateVersion: input.playerView.stateVersion,
-    rootForegroundInstanceId: instanceId,
-    executorInstanceId: instanceId,
-    instances: [
-      {
-        ...choicePlanFixture(
-          "runner.defense_and_recovery",
-          "runner",
-          input.playerView.stateVersion,
-        ),
-        instanceId,
-        moduleId: "runner.defense_and_recovery",
-        executionState: "executor",
-        moduleState: {
-          kind: "defense",
-          phase: "discard_window",
-          signals: {
-            discardChoiceBinding: {
-              actionId,
-              choiceId: "choice_multi",
-              observedAtStateVersion: input.playerView.stateVersion,
-              selectedOptionIds,
-            },
-          },
+  rememberChoiceExecutor(
+    input,
+    "runner.defense_and_recovery",
+    "runner",
+    {
+      kind: "defense",
+      phase: "discard_window",
+      signals: {
+        discardChoiceBinding: {
+          actionId,
+          choiceId: input.playerView.pendingChoice!.choiceId,
+          observedAtStateVersion: input.playerView.stateVersion,
+          selectedOptionIds,
         },
       },
-    ],
-    completionHistory: [],
-    transitions: [],
-  } as never);
+    },
+  );
 }
 
 function rememberResidentCorpDrawFilterBinding(
@@ -3370,41 +3264,24 @@ function rememberResidentCorpDrawFilterBinding(
   actionId: string,
   selectedOptionIds: string[],
 ): void {
-  const instanceId = "pes7wja511pbpylt1kyyr0qjg7";
-  rememberResidentPlanPortfolio(input, {
-    schemaVersion: "resident-plan-portfolio-v2",
-    side: "corp",
-    stateVersion: input.playerView.stateVersion,
-    rootForegroundInstanceId: instanceId,
-    executorInstanceId: instanceId,
-    instances: [
-      {
-        ...choicePlanFixture(
-          "corp.hand_and_agenda_management",
-          "spg-draw-filter",
-          input.playerView.stateVersion,
-        ),
-        instanceId,
-        moduleId: "corp.hand_and_agenda_management",
-        executionState: "executor",
-        moduleState: {
-          kind: "hand",
-          signal: {
-            phase: "draw_filter_window",
-            cardChoiceBinding: {
-              actionId,
-              choiceId: "choice_multi",
-              stateVersion: input.playerView.stateVersion,
-              source: input.playerView.pendingChoice!.source,
-              selectedOptionIds,
-            },
-          },
+  rememberChoiceExecutor(
+    input,
+    "corp.hand_and_agenda_management",
+    "spg-draw-filter",
+    {
+      kind: "hand",
+      signal: {
+        phase: "draw_filter_window",
+        cardChoiceBinding: {
+          actionId,
+          choiceId: input.playerView.pendingChoice!.choiceId,
+          stateVersion: input.playerView.stateVersion,
+          source: input.playerView.pendingChoice!.source,
+          selectedOptionIds,
         },
       },
-    ],
-    completionHistory: [],
-    transitions: [],
-  } as never);
+    },
+  );
 }
 
 function rememberResidentCorpHqShuffleBinding(
@@ -3412,41 +3289,24 @@ function rememberResidentCorpHqShuffleBinding(
   actionId: string,
   selectedOptionIds: string[],
 ): void {
-  const instanceId = "p2fpe9ixdc55kgyrp1d902661i";
-  rememberResidentPlanPortfolio(input, {
-    schemaVersion: "resident-plan-portfolio-v2",
-    side: "corp",
-    stateVersion: input.playerView.stateVersion,
-    rootForegroundInstanceId: instanceId,
-    executorInstanceId: instanceId,
-    instances: [
-      {
-        ...choicePlanFixture(
-          "corp.hand_and_agenda_management",
-          "hq-shuffle",
-          input.playerView.stateVersion,
-        ),
-        instanceId,
-        moduleId: "corp.hand_and_agenda_management",
-        executionState: "executor",
-        moduleState: {
-          kind: "hand",
-          signal: {
-            phase: "hq_shuffle_window",
-            cardChoiceBinding: {
-              actionId,
-              choiceId: "choice_multi",
-              stateVersion: input.playerView.stateVersion,
-              source: input.playerView.pendingChoice!.source,
-              selectedOptionIds,
-            },
-          },
+  rememberChoiceExecutor(
+    input,
+    "corp.hand_and_agenda_management",
+    "hq-shuffle",
+    {
+      kind: "hand",
+      signal: {
+        phase: "hq_shuffle_window",
+        cardChoiceBinding: {
+          actionId,
+          choiceId: input.playerView.pendingChoice!.choiceId,
+          stateVersion: input.playerView.stateVersion,
+          source: input.playerView.pendingChoice!.source,
+          selectedOptionIds,
         },
       },
-    ],
-    completionHistory: [],
-    transitions: [],
-  } as never);
+    },
+  );
 }
 
 function optionalRezQuote(): Extract<
@@ -3664,6 +3524,25 @@ function unusedDependencies(): Parameters<
     rolesForCardId: () => [],
     effectsForCardId: () => [],
   };
+}
+
+function rememberChoiceExecutor(
+  input: AiDecisionInput,
+  moduleId: PlanModuleId,
+  dedupeKey: string,
+  moduleState: PlanInstance["moduleState"],
+): void {
+  const plan = choicePlanFixture(moduleId, dedupeKey, input.playerView.stateVersion);
+  rememberResidentPlanPortfolio(input, {
+    schemaVersion: RESIDENT_PLAN_PORTFOLIO_SCHEMA_VERSION,
+    side: plan.side,
+    stateVersion: input.playerView.stateVersion,
+    rootForegroundInstanceId: plan.instanceId,
+    executorInstanceId: plan.instanceId,
+    instances: [{ ...plan, executionState: "executor", moduleState }],
+    completionHistory: [],
+    transitions: [],
+  });
 }
 
 function choicePlanFixture(
