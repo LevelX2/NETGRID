@@ -1,3 +1,4 @@
+import { CORP_DEFENSE_PORTFOLIO_INSTANCE_ID } from "../plans/compact-plan-identity";
 import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
 import { beforeEach, expect, it } from "vitest";
 import {
@@ -96,6 +97,17 @@ function act(
   if (!result.ok) throw Error(result.error.message);
   return result.state;
 }
+function turnAction(state: GameState, side: Side, type: "end_turn" | "mandatory_draw") {
+  expect(state.activeSide).toBe(side);
+  const action = getLegalActions(state, side).find((offer) => offer.type === type)!;
+  expect(action).toMatchObject({
+    source: "game_rule",
+    costs: [],
+    expiresAtStateVersion: state.stateVersion,
+  });
+  return act(state, side, action.actionId);
+}
+
 function startRun(state: GameState) {
   state.activeSide = "runner";
   state.phase = "runner_action_phase";
@@ -127,20 +139,51 @@ function chooseAndApply(state: GameState, side: Side) {
     action,
   };
 }
+function installedBait(i: ReturnType<typeof input>) {
+  const remote = i.playerView.servers.find((s) => s.id === "r1")!;
+  const bait = remote.root.find((card) => card.definitionId === BEL)!;
+  const ice = remote.ice.find((card) => card.definitionId === DOG)!;
+  expect(bait).toBeDefined();
+  expect(ice).toBeDefined();
+  return { remote, bait, ice };
+}
+
+function expectDefenseAction(
+  step: ReturnType<typeof chooseAndApply>,
+  type: "rez_ice" | "activated_card_ability",
+  source: string,
+  credits: number,
+) {
+  expect(step.action).toMatchObject({ type, source, costs: [{ credits }] });
+  expect(step.decision.decisionDebug?.planFirstDecision).toMatchObject({
+    leafExecutorInstanceId: CORP_DEFENSE_PORTFOLIO_INSTANCE_ID,
+    selectedPlan: {
+      instanceId: CORP_DEFENSE_PORTFOLIO_INSTANCE_ID,
+      moduleId: "corp.defend_servers",
+    },
+    route: {
+      planInstanceId: CORP_DEFENSE_PORTFOLIO_INSTANCE_ID,
+      actionId: step.action.actionId,
+    },
+  });
+}
+
 it("funds the exact installed decoy ICE before committing the last credit elsewhere", () => {
   const state = fixture(DOG, 4);
   const i = input(state);
-  const source = i.playerView.servers.find((s) => s.id === "r1")!
-    .root[0]!;
+  const { remote, bait } = installedBait(i);
   expect(
-    corpBluffDefenseNeed(i, "r1", source.instanceId, 0),
+    corpBluffDefenseNeed(i, remote.id, bait.instanceId, 0),
   ).toMatchObject({
     fundingGap: 1,
     requiredCredits: 5,
     outcome: "access_cost",
   });
   const next = chooseAndApply(state, "corp");
-  expect(next.action.type).toBe("gain_credit");
+  expect(next.action).toMatchObject({
+    type: "gain_credit", source: "basic_action", costs: [{ clicks: 1 }],
+  });
+  expect(next.state.corp.clicks).toBe(state.corp.clicks - 1);
   expect(
     next.decision.decisionDebug?.planFirstDecision?.portfolio.find(
       (instance) => instance.instanceId === next.decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
@@ -161,25 +204,23 @@ it("does not count next-run Bad Publicity as cash extracted by bait ICE", () => 
   state.corp.badPublicity = 5;
   const decisionInput = input(state);
   expect(decisionInput.playerView.runnerNextRunBadPublicityCredits).toBe(5);
-  const server = decisionInput.playerView.servers.find((entry) => entry.id === "r1")!;
+  const { remote, bait } = installedBait(decisionInput);
   expect(
-    corpBluffDefenseNeed(decisionInput, server.id, server.root[0]!.instanceId, 0),
+    corpBluffDefenseNeed(decisionInput, remote.id, bait.instanceId, 0),
   ).toBeUndefined();
 });
 
 it("rezzes funded bait ICE, charges an actual break and only then recycles the bait", () => {
   let state = startRun(fixture());
-  const bait = state.corp.servers.find((server) => server.id === "r1")?.root.find(
-    (id) => state.cardInstances[id]?.definitionId === BEL,
-  );
-  if (!bait) throw new Error("Missing the installed bluff card.");
+  const { remote, bait, ice } = installedBait(input(state));
+  expect(state.run?.approachedIceId).toBe(ice.instanceId);
   const first = chooseAndApply(state, "corp");
-  expect(first.action.type).toBe("rez_ice");
-  expect(
-    first.decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-  ).toBe("penw02zfrkklof54c2nuye5att");
+  expectDefenseAction(first, "rez_ice", ice.instanceId, 5);
+  expect(first.state.cardInstances[ice.instanceId]!.rezzed).toBe(true);
+  expect(first.state.corp.credits).toBe(state.corp.credits - 5);
   state = first.state;
   const runnerBefore = state.runner.credits;
+  let broken = false;
   let recycled = false;
   for (let n = 0; n < 20 && state.run; n++) {
     const side = getLegalActions(state, state.activeSide).length
@@ -188,15 +229,26 @@ it("rezzes funded bait ICE, charges an actual break and only then recycles the b
         ? "runner"
         : "corp";
     const next = chooseAndApply(state, side);
-    if (next.action.type === "rez_card" && next.action.source === bait) {
+    if (next.action.type === "break_subroutine") {
+      expect(next.action.costs).toEqual([{ credits: 1 }]);
+      expect(state.run?.encounteredIceId).toBe(ice.instanceId);
+      expect(next.state.runner.credits).toBe(state.runner.credits - 1);
+      broken = true;
+    }
+    if (next.action.type === "rez_card" && next.action.source === bait.instanceId) {
+      expect(broken).toBe(true);
+      expect(next.action.payload?.serverId).toBe(remote.id);
+      expect(next.state.corp.rd).toContain(bait.instanceId);
       expect(state.runner.credits).toBeLessThan(runnerBefore);
       expect(state.run?.position.kind).toBe("server");
       const lines =
         next.decision.decisionDebug?.planFirstDecision?.turnPlanning
           ?.consideredLines;
-      const decline = lines?.find(
-        (line) => line.firstActionId === "c6.r1",
-      );
+      const pass = getLegalActions(state, "corp").find(
+        (offer) => offer.type === "decline_rez" && offer.payload?.serverId === remote.id,
+      )!;
+      expect(pass.expiresAtStateVersion).toBe(state.stateVersion);
+      const decline = lines?.find((line) => line.firstActionId === pass.actionId);
       expect(decline?.steps).toHaveLength(1);
       expect(decline?.stopReason).toBe("observation_boundary");
       recycled = true;
@@ -216,7 +268,8 @@ it("quotes and executes Riddler's paid stop with a publicly selected nonmatching
   state = startRun(state);
   const before = hashState(state);
   const corp = input(state).playerView.servers.find((s) => s.id === "r1")!
-    .ice[0]!;
+    .ice.find((card) => card.instanceId === state.run!.approachedIceId)!;
+  expect(corp.definitionId).toBe(RIDDLER);
   expect(corp.effectivePostRezRunQuote).toMatchObject({
     complete: true,
     paidEncounterDefense: {
@@ -227,33 +280,31 @@ it("quotes and executes Riddler's paid stop with a publicly selected nonmatching
       },
     },
   });
-  expect(
-    getPlayerView(state, "runner").servers.find((s) => s.id === "r1")!
-      .ice[0]!.effectivePostRezRunQuote,
-  ).toBeUndefined();
+  const runnerIce = getPlayerView(state, "runner").servers.find((s) => s.id === "r1")!.ice;
+  expect(runnerIce).toHaveLength(1);
+  expect(runnerIce.every((ice) => !ice.effectivePostRezRunQuote)).toBe(true);
   expect(hashState(state)).toBe(before);
   const rez = chooseAndApply(state, "corp");
-  expect(rez.action.type).toBe("rez_ice");
+  expectDefenseAction(rez, "rez_ice", corp.instanceId, 2);
+  expect(rez.state.corp.credits).toBe(6);
   state = rez.state;
   while (state.timingPoint === "run.approach_ice")
     state = chooseAndApply(state, "corp").state;
   const paid = chooseAndApply(state, "corp");
-  expect(paid.action.type).toBe("activated_card_ability");
-  expect(
-    paid.decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-  ).toBe("penw02zfrkklof54c2nuye5att");
+  expectDefenseAction(paid, "activated_card_ability", corp.instanceId, 2);
+  expect(paid.state.run?.encounterAdditionalSubroutines).toMatchObject([{
+    sourceCardInstanceId: corp.instanceId,
+    sourceDefinitionId: RIDDLER,
+    subroutineKind: "end_the_run",
+  }]);
   expect(paid.state.corp.credits).toBe(4);
 });
 it("does not fund stale ICE quotes or consume an independent scoring reserve", () => {
   const i = input(fixture(DOG, 4));
-  const server = i.playerView.servers.find((s) => s.id === "r1")!;
-  expect(
-    corpBluffDefenseNeed(i, server.id, server.root[0]!.instanceId, 4),
-  ).toBeUndefined();
-  server.ice[0]!.effectiveRezCostQuote!.expiresAtStateVersion--;
-  expect(
-    corpBluffDefenseNeed(i, server.id, server.root[0]!.instanceId, 0),
-  ).toBeUndefined();
+  const { remote, bait, ice } = installedBait(i);
+  expect(corpBluffDefenseNeed(i, remote.id, bait.instanceId, 4)).toBeUndefined();
+  ice.effectiveRezCostQuote!.expiresAtStateVersion--;
+  expect(corpBluffDefenseNeed(i, remote.id, bait.instanceId, 0)).toBeUndefined();
 });
 it("does not rez a paid-ability shell when only the rez can be afforded", () => {
   const state = startRun(fixture(RIDDLER, 3));
@@ -267,8 +318,9 @@ it("keeps an unconfigured subtype unknown and quotes a configured matching break
   )!;
   state = startRun(state);
   const read = () =>
-    input(state).playerView.servers.find((s) => s.id === "r1")!.ice[0]!
-      .effectivePostRezRunQuote;
+    input(state).playerView.servers.find((s) => s.id === "r1")!.ice.find(
+      (ice) => ice.instanceId === state.run!.approachedIceId,
+    )!.effectivePostRezRunQuote;
   expect(read()).toMatchObject({
     complete: true,
     paidEncounterDefense: {
@@ -440,8 +492,14 @@ it("installs the empty-R&D rescue before score funding, then recycles after the 
     (id) => state.cardInstances[id]!.definitionId === BEL,
   )!;
   const installed = chooseAndApply(state, "corp");
-  expect(installed.action.type).toBe("install_card");
-  expect(installed.action.payload?.cardId).toBe(sourceId);
+  expect(installed.action).toMatchObject({
+    type: "install_card",
+    source: sourceId,
+    costs: [{ clicks: 1 }],
+    payload: { cardId: sourceId, placement: "root", serverId: "new_remote" },
+  });
+  const remote = installed.state.corp.servers.find((s) => s.root.includes(sourceId))!;
+  expect(remote.id).not.toBe("r1");
   expect(
     installed.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.ambush_and_bluff");
@@ -461,16 +519,23 @@ it("installs the empty-R&D rescue before score funding, then recycles after the 
   ).toBe(false);
   expect(hashState(state)).toBe(before);
   const recycled = chooseAndApply(state, "corp");
-  expect(recycled.action.type).toBe("rez_card");
-  expect(recycled.action.payload?.cardId).toBe(sourceId);
+  expect(recycled.action).toMatchObject({
+    type: "rez_card",
+    source: sourceId,
+    costs: [{ credits: 0 }],
+    payload: { cardId: sourceId, serverId: remote.id },
+  });
   expect(
     recycled.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.ambush_and_bluff");
-  expect(recycled.state.corp.rd).toContain(sourceId);
+  expect(recycled.state.corp.rd).toEqual([sourceId]);
   expect(recycled.state.corp.clicks).toBe(0);
-  state = act(recycled.state, "corp", "c9");
-  state = act(state, "runner", "r9");
-  state = act(state, "corp", "ce");
+  expect(recycled.state.corp.credits).toBe(2);
+  state = turnAction(recycled.state, "corp", "end_turn");
+  state = turnAction(state, "runner", "end_turn");
+  expect(state.corp.rd).toEqual([sourceId]);
+  state = turnAction(state, "corp", "mandatory_draw");
+  expect(state.corp.rd).toHaveLength(0);
   expect(state.corp.hq).toContain(sourceId);
   expect(state.winner).toBeNull();
 });
@@ -502,7 +567,10 @@ function accessTrapPosition(definitionId: number, credits: number, clicks = 1) {
   if (definitionId === EXPERIMENTAL_AI)
     RealEngineFixtureBuilder.forState(state).withRunnerProgramInstalled(151);
   state.corp.clicks = clicks;
-  const sourceId = state.corp.hq[0]!;
+  const sourceId = state.corp.hq.find(
+    (id) => state.cardInstances[id]?.definitionId === definitionId,
+  )!;
+  expect(sourceId).toBeDefined();
   const decisionInput = (current: GameState) => {
     const input = buildAiDecisionInput(current, "corp", {
       difficulty: "hard",
@@ -629,8 +697,8 @@ it.each([
     expect(
       getPlayerView(state, "runner").servers.find(
         (entry) => entry.id === remote.id,
-      )?.root[0]?.known,
-    ).toBe(false);
+      )?.root,
+    ).toMatchObject([{ known: false }]);
 
     const run = getLegalActions(state, "runner").find(
       (action) =>
