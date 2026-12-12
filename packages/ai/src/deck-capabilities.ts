@@ -875,6 +875,20 @@ function searchAccessToolForRecord(
       effect.scope === "stack" &&
       effect.target === "non_icebreaker_program",
   );
+  const stackSearches = record.effects.filter(
+    (e) => e.kind === "search" && e.scope === "stack",
+  );
+  const explicitNonProgramSearch =
+    stackSearches.length > 0 &&
+    stackSearches.every(
+      (e) =>
+        e.target === "hardware" ||
+        e.target === "resource" ||
+        e.target === "event",
+    );
+  // An explicit type filter is authoritative; prose saying "search your stack"
+  // does not turn a hardware tutor into breaker coverage.
+  if (explicitNonProgramSearch) return undefined;
   const genericStackSearch =
     deckCapabilityTextHasStackSearchSignal(text) ||
     rolesMatch(roleSignals, ["stack_search"]);

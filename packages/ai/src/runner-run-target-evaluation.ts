@@ -761,6 +761,7 @@ function retargetRunProjection(
     delete redirectedProjection.conditionalAccessBonus;
     delete redirectedProjection.successfulRunSelfTags;
     delete redirectedProjection.successfulRunRunnerCreditGain;
+    delete redirectedProjection.successfulRunBeforeAccessCreditGain;
     delete redirectedProjection.successfulRunRunnerCreditGainRequiresOpponentCredits;
   }
   return redirectedProjection;
@@ -1644,6 +1645,7 @@ function evaluateRunnerRunPath(
     ),
     creditsAfterRun:
       creditsAfterRun +
+      (projection.successfulRunBeforeAccessCreditGain ?? 0) +
       ((projection.accessReplacement === "optional_runner_gain_credits" &&
         runnerRunProjectionPreservesNormalAccess(params.input, projection)) ||
       (projection.successfulRunRunnerCreditGainRequiresOpponentCredits &&
@@ -2407,6 +2409,12 @@ function runActionPayoffForTarget(
   if (projection.structure === "multi_run_sequence") {
     values.futureSetupValue += 35;
     evidence.add(`run_action_payoff:${targetKind}:multi_run_sequence`);
+  }
+  if ((projection.successfulRunBeforeAccessCreditGain ?? 0) > 0) {
+    values.economyValue += 8 * projection.successfulRunBeforeAccessCreditGain!;
+    evidence.add(
+      `run_action_payoff:${targetKind}:before_access_credit_gain:${projection.successfulRunBeforeAccessCreditGain}`,
+    );
   }
   if (
     (projection.successfulRunRunnerCreditGain ?? 0) > 0 &&

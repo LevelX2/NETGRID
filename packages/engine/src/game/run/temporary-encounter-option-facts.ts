@@ -1,3 +1,4 @@
+import { bindEncounterPassageContext } from "./ice-passage-history";
 import {
   captureInstalledCardEncounterSnapshot,
   installedCardEncounterProfile,
@@ -86,6 +87,7 @@ export function temporaryEncounterOptionFacts(
     },
   };
   cleanupEncounterDurationMarkers({ state: projected });
+  bindEncounterPassageContext(projected, iceId);
   run.noBreakSubroutinesActive =
     state.run.nextEncounterNoBreakSubroutines === true;
   const implementation = cardImplementationForDefinitionId(definition.id);

@@ -99,8 +99,21 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return corpInstallOption(data);
     case "corp_archives_root_rez":
       return corpArchivesRootRezOption(data);
+    case "ice_reserve_prepare":
+      if (!cardTitle) throw Error("ice_reserve_prepare_title_missing");
+      return actionPresentationText(locale, "actionPrepareIceReserve", {
+        card: cardTitle,
+      });
+    case "ice_reserve_turn":
     case "ice_reserve":
       return iceReserveOption(data);
+    case "spare_part_return":
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choicePass");
+      if (!cardTitle) throw Error("spare_part_return_title_missing");
+      return actionPresentationText(locale, "choiceReturnSparePart", {
+        card: cardTitle,
+      });
     case "program_reserve":
       if (option.value === "decline")
         return actionPresentationText(locale, "choicePass");

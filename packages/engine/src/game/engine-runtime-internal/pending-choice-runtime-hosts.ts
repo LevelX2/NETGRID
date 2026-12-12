@@ -1,7 +1,9 @@
 import { discardHandCard } from "../state/zone-mutation";
+import { resolveIceReserveLifecycle } from "../install/corp-ice-reserve-lifecycle";
 import { resolveHostedCreditWithdrawal } from "../../ability-engine/hosted-credit-withdrawal";
 import { completeCorpDrawPublicResult } from "../hidden-zone/corp-draw-public-result";
 import { resolveProgramReserve } from "../run/open-program-reserve";
+import { resolveSuccessfulRunSparePart } from "../run/successful-run-spare-part";
 import {
   resolveSuccessfulRunTagCredits,
   resumeSuccessfulRunTagCredits,
@@ -881,6 +883,16 @@ export function createPendingChoiceRuntimeHosts(
               playerAction,
             ),
           ),
+        resolveIceReserveLifecycle: (state, action, player) =>
+          resolveIceReserveLifecycle(
+            {
+              install: deps.installCardHost(state),
+              iceInstallCost: (id, server) =>
+                deps.corpIceInstallTotalCost(state, id, server).totalCost,
+            },
+            action,
+            player,
+          ),
         resolveReserveTrade: (state, action, player) =>
           resolveReserveTrade(deps.installCardHost(state), action, player),
         resolveRunnerDrawInstall: (state, action, player) =>
@@ -1267,6 +1279,18 @@ export function createPendingChoiceRuntimeHosts(
             playerAction,
           );
         },
+        resolveSuccessfulRunSparePart: (state, legalAction, playerAction) =>
+          resolveSuccessfulRunSparePart(
+            state,
+            legalAction,
+            playerAction,
+            () => {
+              enterAccessFromSuccessfulRun(
+                deps.runAccessTransitionHost(state),
+                legalAction,
+              );
+            },
+          ),
         resolveProgramReserve: (state, legalAction, playerAction) =>
           resolveProgramReserve(state, legalAction, playerAction, () => {
             enterAccessFromSuccessfulRun(

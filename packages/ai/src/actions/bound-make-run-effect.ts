@@ -57,6 +57,7 @@ export function boundMakeRunEffect(
     [
       e.successfulRunCreditLoss,
       e.successfulRunRunnerCreditGain,
+      e.successfulRunBeforeAccessCreditGain,
       e.successfulRunRunnerTagGain,
       e.successfulRunPrivateLookCount,
     ].some((n) => n !== undefined && (!Number.isSafeInteger(n) || n < 0))

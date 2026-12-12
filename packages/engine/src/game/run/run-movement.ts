@@ -1,3 +1,6 @@
+import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
+import { consumeNextApproachBypass } from "./next-approach-bypass";
+import { recordCompletedIcePassage } from "./ice-passage-history";
 import {
   captureStrengthCounterTransfer,
   openStrengthCounterTransfer,
@@ -386,6 +389,8 @@ export function passApproachedIce(
   }
   delete run.startOfRunIceRepositionOpen;
   const ice = host.cards.cardInstanceFor(run.approachedIceId);
+  if (consumeNextApproachBypass(host.state, run.approachedIceId, legalAction))
+    return movePastCurrentIce(host, legalAction);
   if (ice.rezzed && run.bypassFirstIceRemaining) {
     markRunStartBypassAutoPass(host, run.approachedIceId, legalAction);
     run.bypassFirstIceRemaining = false;
@@ -414,6 +419,8 @@ export function approachOrEncounterIce(
   run.approachedIceId = approachedIceId;
   run.phase = "approach_ice";
   state.timingPoint = "run.approach_ice";
+  if (consumeNextApproachBypass(state, approachedIceId, legalAction))
+    return movePastCurrentIce(host, legalAction);
   if (ice.rezzed) {
     if (host.rules.corpRunRootRezActionsAvailable()) {
       const { encounteredIceId: _encounteredIceId, ...runWithoutEncounter } =
@@ -531,6 +538,10 @@ function movePastCurrentIcePosition(
   const server = host.servers.mustServer(run.position.serverId);
   const nextIndex = run.position.iceIndex - 1;
   const passedIceId = run.encounteredIceId ?? run.approachedIceId;
+  if (passedIceId) {
+    expireNextApproachRezDiscounts(state, passedIceId, legalAction);
+    recordCompletedIcePassage(state, passedIceId);
+  }
   if (
     passedIceId &&
     host.state.cardInstances[passedIceId] &&
@@ -1051,8 +1062,9 @@ function markRunStartBypassAutoPass(
   passedIceId: CardInstanceId,
   legalAction: LegalAction | undefined,
 ): void {
-  if (!legalAction) return;
   const run = mustRun(host.state);
+  run.bypassedCurrentIce = true;
+  if (!legalAction) return;
   const serverLabel = host.servers.publicServerLabel(run.attackedServerId);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),

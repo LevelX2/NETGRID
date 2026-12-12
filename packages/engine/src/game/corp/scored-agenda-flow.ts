@@ -44,6 +44,14 @@ export function scoreAgenda(
       scoredFromServerId: instanceBefore.zone.serverId,
     };
   }
+  const scoredAgendaSubtypesBefore = [
+    ...new Set(
+      state.corp.scoreArea.flatMap((id) => {
+        const prior = host.cards.definitionFor(id);
+        return prior.type === "agenda" ? prior.subtypes : [];
+      }),
+    ),
+  ];
   host.zones.removeFromAllZones(cardId);
   state.corp.scoreArea.push(cardId);
   state.cardInstances[cardId] = {
@@ -70,7 +78,14 @@ export function scoreAgenda(
   const bonusAgendaPoints = directEffectResult.bonusAgendaPoints ?? 0;
   const overadvancedBy = directEffectResult.overadvancedBy ?? 0;
   host.effects.executeOnScore(definition, cardId);
-  startScoreTimeChoices(host, cardId, definition, instanceBefore, scoredAgenda);
+  startScoreTimeChoices(
+    host,
+    cardId,
+    definition,
+    instanceBefore,
+    scoredAgenda,
+    scoredAgendaSubtypesBefore,
+  );
   host.zones.cleanupEmptyRemotes();
   const result: ScoredAgendaFlowResult = {
     handled: true,
@@ -92,6 +107,7 @@ function startScoreTimeChoices(
   definition: CardDefinition,
   instanceBefore: CardInstance,
   scoredAgenda: CardScoredAgendaImplementation | undefined,
+  scoredAgendaSubtypesBefore: readonly string[],
 ): void {
   const legalAction = host.legalAction;
   if (!legalAction) return;
@@ -102,6 +118,7 @@ function startScoreTimeChoices(
       cardId,
       definition,
       instanceBefore,
+      scoredAgendaSubtypesBefore,
       legalAction,
       scoredAgenda,
     })

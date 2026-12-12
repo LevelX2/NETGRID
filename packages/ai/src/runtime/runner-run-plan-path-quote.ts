@@ -1,3 +1,4 @@
+import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   requireVisibleTraceRulesProfile,
@@ -305,7 +306,7 @@ function activeRunRemainingPathIce(
   const currentOrApproachedIceIndex = Math.max(0, run.position.iceIndex);
   return serverIce
     .slice(0, currentOrApproachedIceIndex + 1)
-    .filter((ice) => ice.instanceId !== run.pendingAutoPassIceId);
+    .filter((ice) => !currentRunBypassesIce(run, ice.instanceId));
 }
 
 export function runnerRunPlanCurrentEncounterSequence(params: {

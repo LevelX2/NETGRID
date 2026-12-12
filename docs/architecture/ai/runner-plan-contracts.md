@@ -2817,6 +2817,13 @@ aktuelle Plan-/Optionsbindung; MU-Folgefenster behalten deren Executor und
 Opferbindung. Regel und Nachweise stehen bei
 [Ziehen und freiwilliger Handinstallation](../card-rules/draw-optional-grip-install.md).
 
+Beim [Installationsangebot für einen Suchtreffer](../card-rules/search-found-grip-install.md)
+prüft Development auch den Aufschubgrund der Handbewertung. Verletzt der
+Kauf die Creditreserve, bleibt die gefundene Karte auf der Hand. Dasselbe
+Aufschubkriterium gilt für Reservehandel. Die einmalige Auswahl nach einem
+Ziehvorgang bewertet Development weiterhin anhand des Installationsfits
+und der verfügbaren MU.
+
 Programmaustausch durch Modulwechsel oder Kestrel M-2 behält die normale
 Zuständigkeit des installierten Programms: Eine aktuelle Breaker-Antwort wird
 als exakt gequotete Installation im Coverage-Plan geführt, während Quelle und
@@ -7271,6 +7278,24 @@ Zieleinbau, tatsächliche Ressourcen und Replay/StateHash. Gegenfälle erhalten
 Geld-/Klickmangel, MU-Grenze, bereits gehaltenes Ziel, volle/übervolle Grip,
 DTO-Drift, Versions-/Quellen-/Capability-Bindung und private Angebotsgrenzen.
 Dies ist eine native Stellungsregression und keine neue vollständige Partie.
+
+## Öffentliche Ersatzteilentnahme im Run
+
+Die optionale Entnahme einer inaktiven Korp-Reserve vor dem Zugriff bleibt
+beim ursprünglichen Runplan. Central-/Remote-Bewertung berücksichtigt die
+unabhängige Vorzugriffsprämie nur als erfolgsabhängigen Ertrag; sie bezahlt
+keine vorherigen Runstart- oder ICE-Kosten. Die spätere Choice übernimmt
+Run-ID, Quelle, aktuelle Optionsmenge und StateVersion über den positiven DTO.
+Der bestehende Run-Owner bewertet das Entfernen einer öffentlich angebotenen
+Reserve als Entzug einer künftigen Materialoption. Bei mehreren Teilen
+unterscheidet er deren begrenzte gedruckte Rezinvestition; er behauptet
+keine Änderung aktuell installierter ICE oder eines künftigen Runpfads.
+Der Ausführungsbinder reicht ausschließlich die so gebundene Auswahl weiter.
+
+`runtime/spare-part-return.native.test.ts` beginnt vor dem frei gewählten
+Eventkopf und erreicht die echte Engine-Choice über denselben Root/Executor.
+Vertauschte Ziel-IDs prüfen die fachliche Auswahl unabhängig von Optionsreihenfolge,
+anschließend tatsächliche offene Ablage, erhaltenen Host und Replay.
 
 ## ICE-Information und optionale Run-Choices
 

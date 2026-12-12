@@ -121,8 +121,8 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         choiceSource: string;
         sourceStateVersion: number;
         sourceCardId: string;
-        runId: RunId;
-        selectedOptionId: string;
+        runId: RunId | null;
+        selectedOptionIds: string[];
         paidCredits: number;
       }
     | {

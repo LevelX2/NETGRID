@@ -2,6 +2,7 @@ import {
   canonicalCapabilityId,
   listPublicCardViews,
 } from "@netgrid/cards/server";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { cardSpecDefinitionById } from "@netgrid/cards/engine";
 import { activatedAbilityBindingsForDefinition } from "../../../packages/engine/src/ability-engine/card-capability-binding";
@@ -47,6 +48,24 @@ describe("card capability action translations", () => {
         ["fr", `Gagner ${amount} ${amount === 1 ? "crédit" : "crédits"}`],
       ] as const) {
         expect(localizedCardCapabilityActionLabel(action, locale)).toBe(label);
+        const selfTrashLabel = {
+          de: `Diese Karte trashen: ${amount} ${amount === 1 ? "Credit" : "Credits"} erhalten`,
+          en: `Trash this card: gain ${amount} ${amount === 1 ? "credit" : "credits"}`,
+          fr: `Effacer cette carte : gagner ${amount} ${amount === 1 ? "crédit" : "crédits"}`,
+        }[locale];
+        expect(
+          localizedCardCapabilityActionLabel(
+            {
+              ...action,
+              payload: {
+                effectKind: "gain_credits",
+                gainCreditsAmount: amount,
+                cardImplementationTrashSourceCost: true,
+              },
+            },
+            locale,
+          ),
+        ).toBe(selfTrashLabel);
         if (amount > 0)
           expect(
             localizedCardCapabilityActionLabel(
@@ -87,6 +106,42 @@ describe("card capability action translations", () => {
         const source = card.localizations?.de.capabilityText?.find(
           (text) => text.capabilityKey === entry.capabilityKey,
         )?.actionLabel;
+        const ability = planningCardByDefinitionId(
+          card.cardDefinitionId,
+        )?.engine.abilities?.find(
+          (a) => a.capabilityKey === entry.capabilityKey,
+        );
+        const gain =
+          ability?.effects.length === 1 &&
+          ability.effects[0]?.kind === "gain_credits"
+            ? ability.effects[0]
+            : undefined;
+        if (
+          ability?.kind === "activated" &&
+          gain &&
+          ability.costs.some((c) => c.kind === "trash_source")
+        ) {
+          // Parameterized effects use the shared action presentation, not a
+          // second per-capability text registry. Native offers are covered below.
+          for (const locale of ["de", "en", "fr"] as const) {
+            const label = localizedCardCapabilityActionLabel(
+              {
+                type: "activated_card_ability",
+                source: "source",
+                costs: [],
+                payload: {
+                  effectKind: "gain_credits",
+                  gainCreditsAmount: gain.amount,
+                  cardImplementationTrashSourceCost: true,
+                },
+              },
+              locale,
+            );
+            expect(label).toContain(String(gain.amount));
+            expect(label).toMatch(/trash|effacer/i);
+          }
+          continue;
+        }
         let translated =
           CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS.de[capabilityId];
         if (translated === undefined) {
@@ -100,17 +155,52 @@ describe("card capability action translations", () => {
               binding.ability,
               binding,
             );
-            if (payload.cardImplementationEffectKind === "gain_credits")
-              translated =
-                localizedCardCapabilityActionLabel(
-                  {
-                    type: "activated_card_ability",
-                    source: "capability-source",
-                    costs: [],
-                    payload,
-                  },
-                  "de",
-                ) ?? undefined;
+            const preparation = binding.ability.effects.find(
+              (effect) => effect.kind === "prepare_ice_encounter_strength",
+            );
+            if (preparation?.kind === "prepare_ice_encounter_strength")
+              payload.preparedIceEncounterAmount = preparation.amount;
+            if (payload.hostedCreditTakeMode === "chosen_up_to_amount") {
+              payload.hostedCreditTakeAmount = 0;
+              payload.gainCreditsAmount = 0;
+            }
+            const structuredAction = {
+              type: "activated_card_ability" as const,
+              source: "capability-source",
+              costs: [],
+              payload,
+            };
+            const structured = localizedCardCapabilityActionLabel(
+              structuredAction,
+              "de",
+            );
+            if (structured !== null) {
+              // Variable offers and compound effects belong to the shared
+              // formatter. Their authored short labels are not exact UI text.
+              // Native/numbered parameter variants are tested by the matching
+              // presentation scenarios, including Reserve Trade.
+              for (const locale of ["de", "en", "fr"] as const) {
+                const label = localizedCardCapabilityActionLabel(
+                  structuredAction,
+                  locale,
+                );
+                expect(label).toBeTruthy();
+                expect(label).not.toContain(card.title);
+                for (const parameter of [
+                  payload.drawCardsRequestedAmount,
+                  payload.discardCardsRequestedAmount,
+                  payload.gainCreditsAmount,
+                  payload.iceDiscardCreditBonus,
+                  payload.hostedCreditTakeAmount,
+                  payload.preparedIceEncounterAmount,
+                ])
+                  if (typeof parameter === "number")
+                    expect(label).toContain(String(Math.abs(parameter)));
+              }
+              if (payload.cardImplementationEffectKind !== "gain_credits")
+                continue;
+              translated = structured;
+            }
           }
         }
         if (!source || translated !== source)
@@ -403,7 +493,10 @@ describe("card capability action translations", () => {
     },
     {
       cardId: 726,
-      de: ["Erhalte 2 Credits", "Überlastung für +3 Basisstärke beim Aufspürversuch"],
+      de: [
+        "Erhalte 2 Credits",
+        "Überlastung für +3 Basisstärke beim Aufspürversuch",
+      ],
       en: ["Gain 2 credits", "Overload for +3 trace base strength"],
       fr: [
         "Gagner 2 crédits",

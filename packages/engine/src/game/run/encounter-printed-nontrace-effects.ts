@@ -1,3 +1,7 @@
+import { iceEncounterGeometry } from "./ice-encounter-geometry";
+import { prepareNextInnerIceRezDiscount } from "../../mechanics/next-approach-rez-discount";
+import { resolveInnerIceCreditBypass } from "./next-approach-bypass";
+import { lastIcePassageResolved } from "./ice-passage-history";
 import { mustServer } from "../state/card-server-lookup";
 import { openInstalledBreakerCounterChoice } from "./installed-breaker-strength-counters";
 import { resetBreakerStrength } from "./run-end-cleanup";
@@ -198,6 +202,35 @@ export function resolveEncounterPrintedNonTraceEffect(
   const run = mustRun(host.state);
   const source = sourceMetadata(run, definition, subroutine);
 
+  if (subroutine.type === "reduce_next_inner_ice_rez_cost") {
+    if (!run.encounteredIceId || subroutine.amount === undefined)
+      throw Error("next_approach_rez_subroutine_binding_missing");
+    prepareNextInnerIceRezDiscount(
+      host.state,
+      run.encounteredIceId,
+      subroutine.amount,
+      legalAction,
+      iceEncounterGeometry(host.state, run.encounteredIceId),
+    );
+    return { handled: true, ...source, stateChanged: true };
+  }
+  if (subroutine.type === "gain_credits_and_bypass_inner_ice") {
+    resolveInnerIceCreditBypass(
+      host.state,
+      definition,
+      subroutine,
+      subroutineIndex,
+      legalAction,
+    );
+    return {
+      handled: true,
+      ...source,
+      stateChanged: true,
+      suspended: Boolean(
+        host.state.pendingCorpCreditGainReplacement || host.state.pendingChoice,
+      ),
+    };
+  }
   if (subroutine.type === "corp_gain_credit") {
     gainCorpCreditsForPrintedSubroutine(
       host.state,
@@ -377,6 +410,7 @@ export function resolveEncounterPrintedNonTraceEffect(
 
   if (
     subroutine.type === "end_the_run" ||
+    subroutine.type === "end_the_run_if_last_passage_resolved" ||
     subroutine.type === "end_the_run_and_trash_source_at_end_of_turn" ||
     subroutine.type === "end_the_run_unless_runner_pays"
   )
@@ -1358,17 +1392,25 @@ function resolveDirectEndRunSubroutine(
     source: SourceMetadata;
   },
 ): DirectEndRunSubroutineResult {
-  if (options.subroutine.type === "end_the_run") {
+  if (
+    options.subroutine.type === "end_the_run" ||
+    options.subroutine.type === "end_the_run_if_last_passage_resolved"
+  ) {
+    const endedRun =
+      options.subroutine.type === "end_the_run" ||
+      lastIcePassageResolved(host.state);
     appendResolvedSubroutineEffect(
       options.legalAction,
       options.definition,
       options.subroutineIndex,
       options.subroutine,
+      undefined,
+      { endedRun },
     );
     return {
       handled: true,
       ...options.source,
-      runShouldEnd: true,
+      runShouldEnd: endedRun,
       stateChanged: false,
     };
   }

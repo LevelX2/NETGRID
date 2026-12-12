@@ -62,8 +62,16 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptCorpArchivesRootRez");
     case "corp_ice_rez_payment":
       return actionPresentationText(locale, "choicePromptCorpIceRezPayment");
+    case "ice_reserve_prepare":
+      return actionPresentationText(locale, "choicePromptIceReservePrepare", {
+        amount: choice.maxSelections,
+      });
+    case "ice_reserve_turn":
+      return actionPresentationText(locale, "choicePromptIceReserveTurn");
     case "ice_reserve":
       return actionPresentationText(locale, "choicePromptIceReserve");
+    case "spare_part_return":
+      return actionPresentationText(locale, "choicePromptSparePartReturn");
     case "program_reserve":
       return actionPresentationText(locale, "choicePromptProgramReserve");
     case "reserve_trade":
@@ -199,6 +207,12 @@ export function choicePromptPresentationLabel(
         credits: quote.creditCost,
       });
     }
+    case "trash_own_installed_cards":
+      return actionPresentationText(
+        locale,
+        "choicePromptTrashOwnInstalledCards",
+        { count: choice.maxSelections },
+      );
     case "generic_select_cards":
       return actionPresentationText(locale, "choicePromptGenericSelectCards");
     case "unique_cleanup":

@@ -41,6 +41,8 @@ export type StartRunOptions = Pick<
   | "successfulRunRunnerTagGain"
   | "successfulRunCorpDraw"
   | "successfulRunRunnerCreditGain"
+  | "successfulRunBeforeAccessCreditGain"
+  | "successfulRunReturnSparePart"
   | "successfulRunRequiresCorpCredits"
   | "successfulRunPrivateLookCount"
   | "successfulRunRdTopReorderCount"
@@ -213,6 +215,15 @@ export function startRun(
     ...(options?.successfulRunRunnerCreditGain &&
     options.successfulRunRunnerCreditGain > 0
       ? { successfulRunRunnerCreditGain: options.successfulRunRunnerCreditGain }
+      : {}),
+    ...(options?.successfulRunBeforeAccessCreditGain !== undefined
+      ? {
+          successfulRunBeforeAccessCreditGain:
+            options.successfulRunBeforeAccessCreditGain,
+        }
+      : {}),
+    ...(options?.successfulRunReturnSparePart !== undefined
+      ? { successfulRunReturnSparePart: options.successfulRunReturnSparePart }
       : {}),
     ...(options?.successfulRunRequiresCorpCredits
       ? { successfulRunRequiresCorpCredits: true }

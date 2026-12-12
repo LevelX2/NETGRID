@@ -158,6 +158,7 @@ export type CardEffectExecutionContext = {
     revealToCorp: boolean,
     shuffleAfterwards: true,
     optional?: true,
+    installFoundCard?: true,
   ) => CardEffectHiddenInfoResult;
   moveTopTrashToGrip?: () => CardEffectHiddenInfoResult;
   moveTopHostedProgramToGrip?: () => CardEffectHiddenInfoResult;
@@ -352,6 +353,8 @@ export type CardEffectMakeRunOptions = {
   successfulRunCreditLoss?: number;
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
+  successfulRunBeforeAccessCreditGain?: number;
+  successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
   successfulRunRdTopReorderCount?: number;

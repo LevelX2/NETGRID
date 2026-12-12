@@ -1,6 +1,6 @@
 # W6-Erträge und frei gewählte ICE-Installationspositionen
 
-Die beiden Fähigkeiten sind unabhängige generische CardSpec-Primitive.
+Diese Fähigkeiten sind unabhängige generische CardSpec-Primitive.
 Werte und Sprachfassungen führen die jeweiligen aktiven CardSpecs.
 
 ## Normale Installation aus HQ
@@ -9,6 +9,11 @@ Werte und Sprachfassungen führen die jeweiligen aktiven CardSpecs.
 Installationsaktion aus dem eigenen HQ jede der `n + 1` Positionen vor dem
 gewählten Fort. Der nullbasierte `iceInstallIndex` gehört zur angebotenen
 LegalAction und ihrer ID; die Oberfläche zeigt ihn einsbasiert.
+`0` bezeichnet die innerste Einfügelücke, die bisherige ICE-Anzahl die
+äußerste. Dieselbe Bedeutung gilt in `ChoiceOption.metadata.iceInstallIndex`
+für Wertungs- und Reserveinstallationen; eine reine Außeninstallation bindet
+dort die bisherige ICE-Anzahl. Die eigenständige `CorpIceInstallChoiceQuote`
+bindet die Position zusätzlich an Quelle, Option, Aktion und Version.
 Die vorhandenen ICE behalten ihre relative Reihenfolge. Die üblichen
 Installationskosten beziehen sich auf alle bereits installierten ICE,
 unabhängig von der gewählten Einfügeposition. Die Fähigkeit erfordert kein
@@ -31,6 +36,89 @@ bleiben ausdrücklich unbekannt.
 Der neutrale Defense-Leser `post-install-fort-run-quote.ts` prüft die
 gebundene Einfügeposition auch für die nachfolgenden Rezvarianten; er erzeugt
 keine eigene Positionsregel.
+
+## Positionswahl nach einer Wertung
+
+`score_install_hq_ice_on_distinct_forts` installiert optional bis zu
+`maxCards > 0` ICE aus HQ zu normalen Installationskosten ohne Zusatzaktion,
+je eines pro Fort. Der unabhängige optionale Parameter
+`anyPositionIfPreviouslyScoredSubtype` erlaubt alle Einfügepositionen,
+wenn unmittelbar vor der Wertung eine eigene gewertete Agenda mit diesem
+Subtyp vorhanden war. Ohne erfüllte Bedingung bleibt dieser Effekt außen.
+
+`scored-agenda-flow.ts` erfasst die Subtypen vor Zonenbewegung und
+On-Score-Effekten. Die gerade gewertete Agenda zählt nicht; eine vorherige
+Kopie zählt. `distinct-fort-ice-install-sequence.ts` bewahrt das Ergebnis
+im sequenzgebundenen Receipt über alle Choices und Zahlungen. Spätere
+Änderungen des Punktebereichs berechnen diese Bedingung nicht neu.
+Menge und Subtypbedingung bleiben unabhängig. Die allgemeine
+Entwicklungsschwelle bleibt beim vorhandenen Owner `effectiveAgendaDifficulty`:
+Er wendet alle Modifikatoren an und begrenzt das Ergebnis auf null; diese
+Wertungsfähigkeit verändert weder Untergrenze noch Wertungsfenster.
+
+Die normale Installationskostenquote gilt in jeder Position unverändert.
+Der bestehende Installationsowner bezahlt und platziert verdeckt, ohne Rez.
+`CorpIceInstallChoiceQuote` bindet die nullbasierte Position an aktuelle
+Action, Choice, Option, Quelle und Version; nummerierte Angebote zeigen nur
+die einsbasierte Position. Der gemeinsame Fort-/Rez-Produzent
+leitet alle betroffenen Empfänger nach vollständigen Kosten neu ab.
+Defense liest dieselbe Position auch in verschachtelten Rezvarianten.
+Auswahlbeginn, Nichtverfügbarkeit, Verzicht und tatsächliche Installation
+verwenden die gemeinsame öffentliche Ergebnisprojektion mit Agenda,
+Fort, Position und Preis; die ICE-Identität bleibt verborgen.
+
+## Creditgewinn mit gebundenem Bypass des inneren ICE
+
+`gain_credits_and_bypass_inner_ice` führt einen ganzzahligen
+`amount >= 0` als unabhängigen Parameter. Die tatsächliche Ausführung
+bestimmt das unmittelbar innere installierte ICE am physischen Fort der
+Quelle. Gerezztes und ungerezztes ICE zählen gleich. Ohne Nachbarn gibt es
+weder Credits noch eine Bindung; eine explizite temporäre Begegnung ohne
+installierte Position hat keinen inneren Nachbarn.
+
+`game/run/next-approach-bypass.ts` bindet das gefundene Ziel an seine
+durchgehende Installation und das damalige Fort im aktuellen Run.
+Der gewöhnliche Creditgewinn-Owner bearbeitet den vollständigen Ertrag,
+einschließlich Pfändung und Ersatzwahl. Die Subroutine ist vor einer
+Unterbrechung als ausgeführt markiert; ihre Fortsetzung zahlt und bindet
+nicht erneut. Auch null Credits können bei vorhandenem Ziel den Bypass
+auslösen. Eine gebrochene oder gar nicht ausgeführte Subroutine tut beides nicht.
+
+Bei der nächsten tatsächlichen Annäherung an diese Installation werden
+ihre Bindungen gemeinsam verbraucht. Nur wenn das Ziel dann noch dasselbe
+angegriffene Fort schützt, umgeht der Runner es unabhängig vom Rezstatus.
+Der normale Runbewegungsowner führt die Passage aus; eine Begegnung, ein
+Rezfenster oder eine ausgeführte Zielsubroutine entsteht dadurch nicht.
+Es wird kein neuer Nachbar gewählt. Eine kontinuierliche Verschiebung
+innerhalb des Forts erhält die Bindung; nach einem zwischenzeitlichen
+Fortwechsel zählt der Zustand bei der nächsten Annäherung. Verlassen der
+Installation löscht die Zielbindung über `zone-mutation.ts`, auch wenn
+dieselbe Karteninstanz wieder installiert wird. Entfernen der Quelle
+löscht den bereits ausgelösten Effekt nicht. Runende entfernt alle
+Bindungen, bereits ausgezahlte Credits bleiben erhalten.
+
+Die PlayerView veröffentlicht ausschließlich aktuell gültige Zielpositionen
+als sichtbare beziehungsweise opake ICE-Referenzen in
+`nextApproachBypassIceIds`. Diese Liste ist ein tatsächliches Engine-Ergebnis,
+keine Vorhersage ungebrochener künftiger Subroutinen. Der gemeinsame
+KI-Runpfadleser entfernt diese Ziele aus Begegnungs-, Brech-, Support- und
+Reserveprüfungen. Eine spätere erneute Annäherung wird nach Verbrauch wieder
+normal bewertet. Quellenposition, Minotaurs dynamische Subroutinen und
+andere relative Ableitungen bleiben beim gemeinsamen Engine-Owner.
+
+Eine Credit-Ersatzwahl aus dieser Subroutine verwendet den vorhandenen
+`corp.economy`-Pfad für automatisch ausgelöstes Einkommen. Öffentlicher
+Ausführungsbeleg, aktuelles Begegnungs-ICE, Subroutinenindex, Quelle,
+Choice und Version müssen zusammenpassen. Economy bewertet den Split
+über die gemeinsame Schuldentilgung; die Zugprojektion verwendet die
+gebundene Option. Eine offene oder bloß erwartete Subroutine ist kein
+garantierter Ertrag.
+
+Die öffentliche Chronik nennt Quelle, tatsächlichen Poolgewinn beziehungsweise
+offene Ersetzung, Fort und einsbasierte Zielposition. Der Zielname erscheint
+nur bei öffentlicher Identität. Der spätere tatsächliche Bypass erhält einen
+eigenen Eintrag; ohne Nachbarn wird das wirkungslose Ergebnis ausdrücklich
+benannt. Gemeinsame Formatter führen DE/EN/FR.
 
 ## Gedruckter zufälliger Credit- oder Ziehertrag
 

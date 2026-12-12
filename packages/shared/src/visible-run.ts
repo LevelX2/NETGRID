@@ -39,6 +39,8 @@ export type VisibleRun = {
   accessedCard?: VisibleCard;
   /** Publicly chosen, Engine-certified ICE that will be passed on approach. */
   pendingAutoPassIceId?: CardInstanceId;
+  /** Side-safe instance refs for current one-shot next-approach receipts at this fort. */
+  nextApproachBypassIceIds?: CardInstanceId[];
   /** Public run effect: skip the first actual rezzed encounter, not an unrezzed pass. */
   bypassFirstIceRemaining?: boolean;
   /** Public Engine receipt; retained even if the passed ICE subsequently leaves. */

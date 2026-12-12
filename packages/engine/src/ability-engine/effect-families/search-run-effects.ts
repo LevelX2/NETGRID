@@ -11,6 +11,7 @@ export function executeSearchRunEffect(input: CardEffectFamilyInput): boolean {
           "search_stack_to_grip visibility must be hidden_info_barrier.",
         );
       if (
+        effect.filter !== "hardware" &&
         effect.filter !== "program" &&
         effect.filter !== "any_card" &&
         effect.filter !== "non_icebreaker_program"
@@ -27,6 +28,7 @@ export function executeSearchRunEffect(input: CardEffectFamilyInput): boolean {
         effect.revealToCorp,
         effect.shuffleAfterwards,
         effect.optional,
+        effect.installFoundCard,
       );
       mergePublicPayload(publicPayload, searchResult.publicPayload);
       return true;

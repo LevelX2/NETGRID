@@ -36,11 +36,7 @@ function setup(eventDefinitionId: number, target: "hq" | "rd") {
     advancementCounters: 0,
     strengthModifier: 0,
   };
-  const agendaId = addCorpCardToHqForTest(
-    state,
-    7,
-    "remote_agenda",
-  );
+  const agendaId = addCorpCardToHqForTest(state, 7, "remote_agenda");
   state.corp.hq = state.corp.hq.filter((id) => id !== agendaId);
   state.corp.servers.push({
     id: "r1",
@@ -54,12 +50,7 @@ function setup(eventDefinitionId: number, target: "hq" | "rd") {
     zone: "serverRoot",
     serverId: "r1",
   };
-  addRezzedCorpIceForTest(
-    state,
-    18,
-    target,
-    "deflector",
-  );
+  addRezzedCorpIceForTest(state, 18, target, "deflector");
   return { state, eventId, agendaId };
 }
 
@@ -97,6 +88,7 @@ function assertReplay(initial: GameState, state: GameState) {
 
 describe("fixed-fort run-event benefits after deflection", () => {
   it.each([
+    [1248, "hq", 1],
     [296, "hq", 1],
     [317, "hq", 0],
     [318, "hq", 0],

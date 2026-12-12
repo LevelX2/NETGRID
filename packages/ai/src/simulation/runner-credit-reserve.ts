@@ -1,3 +1,4 @@
+import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { currentRunPathContext } from "../run-analysis/current-run-path-context";
@@ -32,7 +33,7 @@ export function runnerCreditReserveTargetForInput(
         ? currentEncounteredIceCard(input)
         : undefined;
     const path =
-      current && current.instanceId !== run.pendingAutoPassIceId
+      current && !currentRunBypassesIce(run, current.instanceId)
         ? [...remaining, current]
         : remaining;
     const pathCost =

@@ -33,6 +33,8 @@ export function quoteRunnerTraceExit(
     !view.run?.encounteredIce?.effectiveRunQuote?.subroutines.some(
       (s) =>
         s.type === "end_the_run" ||
+        (s.type === "end_the_run_if_last_passage_resolved" &&
+          s.lastPassageCondition?.status === "met") ||
         s.type === "end_the_run_and_trash_source_at_end_of_turn" ||
         s.type === "end_the_run_and_runner_forgoes_next_action",
     ) ||

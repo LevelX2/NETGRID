@@ -1,3 +1,4 @@
+import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { expirePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import type {
   CardInstanceId,
@@ -68,6 +69,8 @@ export function handleRunEndCleanup(
   const run = host.state.run;
   if (!resumeAfterTag && run)
     expirePreparedIceEncounters(host.state, legalAction);
+  if (!resumeAfterTag && run)
+    expireNextApproachRezDiscounts(host.state, undefined, legalAction);
   if (!resumeAfterTag) cleanupCurrentAccessProtection(host.state);
   if (!resumeAfterTag) clearRunTrashCostModifiers(host.state, legalAction);
   if (!resumeAfterTag && run)

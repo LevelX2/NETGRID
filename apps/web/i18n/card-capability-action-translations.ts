@@ -428,6 +428,7 @@ export function localizedCardCapabilityActionLabel(
     "type" | "abilityRef" | "payload" | "source" | "costs"
   >,
   locale: AppLocale,
+  context: "action" | "card" = "action",
 ): string | null {
   if (
     action.payload?.cardImplementationEffectKind ===
@@ -638,6 +639,20 @@ export function localizedCardCapabilityActionLabel(
       credits: actionPresentationNoun(locale, "credit", gain),
     });
   }
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.effectKind === "gain_credits" &&
+    action.payload.cardImplementationTrashSourceCost === true &&
+    action.payload.cardImplementationTakesHostedCredits !== true
+  ) {
+    const count = action.payload.gainCreditsAmount;
+    if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 0)
+      throw Error("card_action_credit_gain_amount_missing");
+    return actionPresentationText(locale, "actionTrashSourceAndGain", {
+      amount: count,
+      credits: actionPresentationNoun(locale, "credit", count),
+    });
+  }
   const capabilityId = cardCapabilityIdForAction(action);
   if (
     action.type === "activated_card_ability" &&
@@ -660,16 +675,39 @@ export function localizedCardCapabilityActionLabel(
       throw new Error(
         `card_action_invalid_hosted_credit_take_amount:${capabilityId}`,
       );
-    return actionPresentationText(locale, "actionTakeCreditsFromThisCard", {
-      card: "BBS Whispering Campaign",
-      count,
-      credits: actionPresentationNoun(locale, "credit", count),
-    });
+    return sourcePrefixedCapabilityLabel(
+      actionPresentationText(locale, "actionTakeCreditsFromThisCard", {
+        card: "BBS Whispering Campaign",
+        count,
+        credits: actionPresentationNoun(locale, "credit", count),
+      }),
+      locale,
+      context,
+    );
   }
-  return capabilityId
+  const label = capabilityId
     ? (COMPACT_CARD_CAPABILITY_LABELS[locale][capabilityId] ??
-        localizedCardCapabilityLabel(capabilityId, locale))
+      localizedCardCapabilityLabel(capabilityId, locale))
     : null;
+  return sourcePrefixedCapabilityLabel(label, locale, context);
+}
+
+/** Apply only where the producer includes a source name, never to generic
+ * effect/cost labels such as "Trash this card: gain …". */
+function sourcePrefixedCapabilityLabel(
+  label: string | null,
+  locale: AppLocale,
+  context: "action" | "card",
+): string | null {
+  if (
+    !label ||
+    context === "action" ||
+    label.startsWith(
+      actionPresentationText(locale, "actionEnterMaintenance") + ":",
+    )
+  )
+    return label;
+  return /^[^:]+:\s*(.+)$/.exec(label.trim())?.[1] ?? label;
 }
 
 export function localizedCardCapabilityLabel(

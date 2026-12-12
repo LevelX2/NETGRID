@@ -31,6 +31,9 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Stack-Suche mit optionaler Installation des Ergebnisses](search-found-grip-install.md):
+  unabhängige Suchfilter und Offenlegung, genaue Zielinstanz und gewöhnliche bezahlte Installation.
+
 - [Obergrenze für gespeicherte Central-Karten](../engine/access-runtime-architecture.md#obergrenze-für-gespeicherte-central-karten):
   freiwilliger Selbsttrash vor dem ersten Zugriff, rungebundene Obergrenze
   nach allen Boni und unveränderte Rootzugriffe.
@@ -54,6 +57,12 @@ Aktuelle gemeinsame Mechaniken:
 - [W6-Erträge und freie ICE-Installationspositionen](printed-die-rewards-and-ice-placement.md):
   unabhängige Positionszulassung, zufälliger Credit- oder optionaler Ziehertrag,
   vollständige Fortprojektion und gebundene Hand-Entscheidung.
+
+- [ICE-Passagen und bedingtes Runende](ice-passage-history.md): eingefrorene letzte
+  Passage, optionale Ziehung und getrennte Vorbereitung beziehungsweise aktuelle Sperre.
+
+- [Instanzgebundener Rezrabatt](next-approach-rez-discount.md): nächster innerer
+  Nachbar, genau eine Annäherung, gemeinsame variable Rezkosten und Ablauf.
 
 - [Offene ICE-Ersatzteile](ice-reserves.md): Bereitstellung aus Archives,
   innere Installation vor Runerfolg und getrennte Rezkosten; native Defense-Vorbereitung.

@@ -619,6 +619,19 @@ export type CardTrashPreventionSourceImplementation = {
 };
 
 export type CardResolvedPrintedSubroutineImplementation =
+  | { kind: "corp_optional_draw"; amount: number; text: string }
+  | { kind: "end_the_run_if_last_passage_resolved"; text: string }
+  | {
+      /** Bind the immediate inner neighbour; next rez only in its next approach this run. */
+      kind: "reduce_next_inner_ice_rez_cost";
+      amount: number;
+      text: string;
+    }
+  | {
+      kind: "gain_credits_and_bypass_inner_ice";
+      amount: number;
+      text: string;
+    }
   | {
       kind: "roll_die_credit_or_optional_draw";
       dieFaces: 6;

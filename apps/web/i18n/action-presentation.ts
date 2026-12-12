@@ -80,7 +80,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionInstallProtectServerPosition:
     "Install protecting {server}, ICE position {position}",
   choiceDeclineDraw: "Decline to draw",
-  choicePromptPrintedDraw: "Draw cards after this subroutine’s roll?",
+  choicePromptPrintedDraw: "Draw cards with this subroutine?",
   actionInstallInServer: "Install in {server}",
   actionInstallReplaceAsset: "Install in {server} (replace asset)",
   actionInstallReplaceNamedAsset:
@@ -379,7 +379,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptRunnerDrawTax: "{card}: pay 1 credit or take 1 tag?",
   choicePromptRunStartExposure:
     "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
+  actionTrashSourceAndGain: "Trash this card: gain {amount} {credits}",
   choicePromptGenericSelectCards: "Select cards",
+  choicePromptTrashOwnInstalledCards:
+    "Choose {count} of your installed cards to trash",
   choicePromptUniqueCleanup: "Choose the Unique copy to keep; trash the others",
   choiceUniqueFormat:
     "In {format}, only one copy can stay in play. Select the copy to keep. All others will be trashed.",
@@ -440,17 +443,28 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "You may install another upgrade from HQ in the same fort at normal cost. Then draw 1 card.",
   actionTrashSourceAndDraw: "Trash this card: Draw {amount} cards",
   choiceDrawCards: "Draw {amount} cards",
+  choiceInstallTurnIceReserve:
+    "Install {card} at {server}, ICE {position} (outermost), for {credits} credits; rez separately",
+  choicePromptIceReservePrepare:
+    "Set aside up to {amount} ice from Archives as face-up, inactive spare parts?",
+  choicePromptIceReserveTurn:
+    "Install one spare part at the start of your turn? Rez remains separate.",
   actionPrepareIceReserve: "Set {card} aside from Archives as a spare part",
   choiceInstallIceReserve:
     "Install {card} at {server}, ICE 1 (innermost), for {credits} credits; rez separately",
   choicePromptIceReserve:
     "Install the spare part innermost before access? The Runner approaches it; rez remains a separate payment.",
+  choiceReturnSparePart: "Put {card} into Archives face up",
+  choicePromptSparePartReturn:
+    "Put a face-up spare part from this fort into Archives?",
   choicePrepareProgramReserve: "Set {card} aside as a spare part",
   choicePromptProgramReserve:
     "Prepare a program from your heap for installation on a later turn?",
   choiceDrawAmount: "Draw {amount} {cards}",
   choicePromptDrawAmount: "How many cards do you want to draw?",
   choiceReplaceRootPosition: " (replace root card {position})",
+  choiceInstallIcePosition:
+    " (ICE position {position}, counted from the inside)",
   choicePromptCorpArchivesRootRez:
     "Rez the newly installed card at normal cost?",
   choicePromptCorpIceRezPayment:
@@ -773,7 +787,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallProtectServerPosition:
     "Vor {server} an ICE-Position {position} installieren",
   choiceDeclineDraw: "Auf das Ziehen verzichten",
-  choicePromptPrintedDraw: "Nach dem Wurf dieser Subroutine Karten ziehen?",
+  choicePromptPrintedDraw: "Mit dieser Subroutine Karten ziehen?",
   actionInstallInServer: "In {server}",
   actionInstallReplaceAsset: "In {server} (Node ersetzen)",
   actionInstallReplaceNamedAsset:
@@ -1074,7 +1088,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax: "{card}: 1 Credit zahlen oder 1 Tag nehmen?",
   choicePromptRunStartExposure:
     "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
+  actionTrashSourceAndGain: "Diese Karte trashen: {amount} {credits} erhalten",
   choicePromptGenericSelectCards: "Karten auswählen",
+  choicePromptTrashOwnInstalledCards:
+    "Wähle {count} eigene installierte Karte(n) zum Trashen",
   choicePromptUniqueCleanup:
     "Unique-Kopie zum Behalten wählen; die übrigen werden getrasht",
   choiceUniqueFormat:
@@ -1138,16 +1155,26 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Diese Karte trashen: {amount} Karten ziehen",
   choiceDrawCards: "{amount} Karten ziehen",
   choiceDrawAmount: "{amount} {cards} ziehen",
+  choiceInstallTurnIceReserve:
+    "{card} an {server}, ICE {position} (ganz außen), für {credits} Credits installieren; separat rezzen",
+  choicePromptIceReservePrepare:
+    "Bis zu {amount} ICE aus Archives offen als inaktive Ersatzteile einlagern?",
+  choicePromptIceReserveTurn:
+    "Ein Ersatzteil zu Beginn deines Zuges installieren? Rez bleibt getrennt.",
   actionPrepareIceReserve: "{card} aus Archives als Ersatzteil bereitstellen",
   choiceInstallIceReserve:
     "{card} an {server}, ICE 1 (ganz innen), für {credits} Credits installieren; separat rezzen",
   choicePromptIceReserve:
     "Ersatzteil vor dem Zugriff ganz innen installieren? Der Runner nähert sich ihm; Rez bleibt eine eigene Zahlung.",
+  choiceReturnSparePart: "{card} offen ins Archiv legen",
+  choicePromptSparePartReturn:
+    "Ein offenes Ersatzteil dieses Forts ins Archiv legen?",
   choicePrepareProgramReserve: "{card} als Ersatzteil bereitstellen",
   choicePromptProgramReserve:
     "Ein Programm aus deinem Heap für die Installation in einem späteren Zug bereitstellen?",
   choicePromptDrawAmount: "Wie viele Karten möchtest du ziehen?",
   choiceReplaceRootPosition: " (Karte an Root-Position {position} ersetzen)",
+  choiceInstallIcePosition: " (ICE-Position {position}, von innen gezählt)",
   choicePromptCorpArchivesRootRez:
     "Die soeben installierte Karte zu normalen Kosten rezzen?",
   choicePromptCorpIceRezPayment:
@@ -1471,7 +1498,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallProtectServerPosition:
     "Installer devant {server}, position de GLACE {position}",
   choiceDeclineDraw: "Renoncer à piocher",
-  choicePromptPrintedDraw: "Piocher des cartes après le jet de cette routine ?",
+  choicePromptPrintedDraw: "Piocher des cartes avec cette routine ?",
   actionInstallInServer: "Installer dans {server}",
   actionInstallReplaceAsset: "Installer dans {server} (remplacer l’actif)",
   actionInstallReplaceNamedAsset:
@@ -1776,7 +1803,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax: "{card} : payer 1 crédit ou prendre 1 tag ?",
   choicePromptRunStartExposure:
     "Exposer {count} glaces non activées pour {credits} crédit(s) et mettre la source en maintenance, ou renoncer",
+  actionTrashSourceAndGain: "Effacer cette carte : gagner {amount} {credits}",
   choicePromptGenericSelectCards: "Choisir des cartes",
+  choicePromptTrashOwnInstalledCards:
+    "Choisissez {count} de vos cartes installées à effacer",
   choicePromptUniqueCleanup:
     "Choisir l’exemplaire Unique à conserver ; détruire les autres",
   choiceUniqueFormat:
@@ -1840,17 +1870,27 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Effacer cette carte : piocher {amount} cartes",
   choiceDrawCards: "Piocher {amount} cartes",
   choiceDrawAmount: "Piocher {amount} {cards}",
+  choiceInstallTurnIceReserve:
+    "Installer {card} à {server}, GLACE {position} (la plus extérieure), pour {credits} crédits ; rez séparé",
+  choicePromptIceReservePrepare:
+    "Mettre de côté jusqu’à {amount} glaces des Archives, face visible, comme pièces de rechange inactives ?",
+  choicePromptIceReserveTurn:
+    "Installer une pièce de rechange au début de votre tour ? Le rez reste séparé.",
   actionPrepareIceReserve:
     "Mettre {card} des Archives de côté comme pièce de rechange",
   choiceInstallIceReserve:
     "Installer {card} à {server}, GLACE 1 (la plus intérieure), pour {credits} crédits ; activation séparée",
   choicePromptIceReserve:
     "Installer la pièce de rechange en position la plus intérieure avant l’accès ? Le Runner s’en approche ; l’activation reste un paiement séparé.",
+  choiceReturnSparePart: "Placer {card} face visible dans les Archives",
+  choicePromptSparePartReturn:
+    "Placer une pièce de rechange face visible de ce fort dans les Archives ?",
   choicePrepareProgramReserve: "Mettre {card} de côté comme pièce de rechange",
   choicePromptProgramReserve:
     "Préparer un programme de votre pile de défausse pour une installation lors d’un prochain tour ?",
   choicePromptDrawAmount: "Combien de cartes voulez-vous piocher ?",
   choiceReplaceRootPosition: " (remplacer la carte à la position {position})",
+  choiceInstallIcePosition: " (position GLACE {position}, depuis l’intérieur)",
   choicePromptCorpArchivesRootRez:
     "Activer la carte qui vient d'être installée à son coût normal ?",
   choicePromptCorpIceRezPayment:

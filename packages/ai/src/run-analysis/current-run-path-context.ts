@@ -1,3 +1,4 @@
+import { currentRunBypassesIce } from "./current-run-bypass";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { serverBlocksStealthBitPayments } from "../runtime/server-target";
@@ -23,14 +24,12 @@ export function currentRunPathContext(
     }
     if (run.nextEncounterNoBreakSubroutines) {
       let nextIndex = currentIndex - (run.phase === "encounter_ice" ? 1 : 0);
-      if (
-        run.pendingAutoPassIceId &&
-        ice?.[nextIndex]?.instanceId === run.pendingAutoPassIceId
-      )
+      while (currentRunBypassesIce(run, ice?.[nextIndex]?.instanceId))
         nextIndex -= 1;
       for (; nextIndex >= 0; nextIndex -= 1) {
         const next = ice?.[nextIndex];
         if (!next) throw missingBreakRestrictionBinding(input, "next");
+        if (currentRunBypassesIce(run, next.instanceId)) continue;
         prohibitBreakingIceInstanceIds.push(next.instanceId);
         // An unrezzed layer may be passed without beginning an encounter.
         // Keep every possible next target until a public guaranteed encounter.
@@ -108,13 +107,19 @@ export function currentRunEncounterPath<
   let bypassedIndex = -1;
   if (run.bypassFirstIceRemaining === true) {
     for (let index = currentIceIndex; index >= 0; index--) {
-      if (ice[index]?.rezzed === true) {
+      if (
+        ice[index]?.rezzed === true &&
+        !currentRunBypassesIce(run, ice[index]!.instanceId)
+      ) {
         bypassedIndex = index;
         break;
       }
     }
   }
   return ice.filter(
-    (_card, index) => index <= currentIceIndex && index !== bypassedIndex,
+    (card, index) =>
+      index <= currentIceIndex &&
+      index !== bypassedIndex &&
+      !currentRunBypassesIce(run, card.instanceId),
   );
 }

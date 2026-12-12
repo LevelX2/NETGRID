@@ -44,6 +44,7 @@ export function currentIceReserveQuote(
   }
   const source = [
     ...input.playerView.own.gripOrHq,
+    ...input.playerView.own.scoreArea,
     ...input.playerView.servers.flatMap((s) => s.root),
   ].find((c) => c.instanceId === q.sourceId);
   const profile = iceReserveProfile(source?.definitionId);
@@ -61,10 +62,15 @@ export function currentIceReserveQuote(
     q.runId !== (input.playerView.run?.runId ?? null) ||
     q.installDiscount !== profile.installDiscount ||
     q.prepareActions !== profile.prepareActions ||
+    q.capacity !== profile.capacity ||
+    q.availability !== profile.availability ||
+    q.preparation !== profile.preparation ||
+    q.installWindow !== profile.installWindow ||
     q.capabilityId !== profile.capabilityId ||
-    !input.playerView.servers.some((s) => s.id === q.serverId) ||
+    (q.serverId !== null &&
+      !input.playerView.servers.some((s) => s.id === q.serverId)) ||
     !Array.isArray(q.targets) ||
-    (q.context === "resolve"
+    (["resolve", "score_prepare", "turn_install"].includes(q.context)
       ? q.choiceId !== choice?.choiceId ||
         choice?.sourceCardInstanceId !== source.instanceId
       : q.choiceId !== null || action.source !== source.instanceId)
@@ -76,9 +82,16 @@ export function currentIceReserveQuote(
     if (
       !Number.isSafeInteger(t.targetDefinitionId) ||
       !t.targetId ||
-      (q.context === "resolve" &&
+      ![...input.playerView.servers.map((s) => s.id), "new_remote"].includes(
+        t.serverId,
+      ) ||
+      (["resolve", "score_prepare", "turn_install"].includes(q.context) &&
         !choice!.options.some(
-          (o) => o.id === t.optionId && o.card?.instanceId === t.targetId,
+          (o) =>
+            o.id === t.optionId &&
+            (o.card?.instanceId ?? o.value) === t.targetId &&
+            (q.context === "score_prepare" ||
+              o.metadata?.targetServerId === t.serverId),
         ))
     )
       return fail();
@@ -91,14 +104,16 @@ export function currentIceReserveQuote(
           t.installCredits,
           t.rezCredits,
         ].every(finite) ||
-        (q.context === "resolve" &&
+        (["resolve", "turn_install"].includes(q.context) &&
           choice!.options.find((o) => o.id === t.optionId)?.metadata
             ?.creditCost !== t.currentCredits)
       )
         return fail();
       sanitizeCorpBoardRunProjection(t.before, (c) => c);
       sanitizeCorpBoardRunProjection(t.after, (c) => c);
-      const ice = t.after.servers.find((s) => s.id === q.serverId)?.ice[0];
+      const ice = t.after.servers
+        .find((s) => s.id === t.serverId)
+        ?.ice.find((c) => c.instanceId === t.targetId);
       if (
         ice?.instanceId !== t.targetId ||
         ice.definitionId !== t.targetDefinitionId ||
@@ -120,7 +135,7 @@ function payoff(
     input,
     t.before,
     t.after,
-    q.serverId,
+    t.serverId,
     q.context === "resolve" ? { before: -1, after: 0 } : undefined,
   );
   const expense = t.currentCredits + t.conditionalCredits;
@@ -140,7 +155,8 @@ export function corpIceReservePreparationSignal(
     (a) => a.actionId === candidate.actionId,
   )!;
   const q = currentIceReserveQuote(input, action);
-  if (!q || q.context === "resolve") return;
+  if (!q || ["resolve", "score_prepare", "turn_install"].includes(q.context))
+    return;
   const target = q.targets
     .filter((t) => t.complete)
     .sort(
@@ -157,7 +173,7 @@ export function corpIceReservePreparationSignal(
         ...candidate,
         costProfile: { ...candidate.costProfile, creditCost: expense },
       },
-      q.serverId,
+      target.serverId,
       projects,
     ).preservesReserve ||
     corpSpendConsumesKnownCentralRezReserve(
@@ -171,7 +187,7 @@ export function corpIceReservePreparationSignal(
   return {
     kind: "generic",
     defenseId: `ice-reserve:${q.actionId}`,
-    serverId: q.serverId,
+    serverId: target.serverId,
     phase: "prepare_access_protection",
     sourceCardInstanceId: q.sourceId,
     sourceDefinitionIds: [q.sourceDefinitionId],
@@ -182,40 +198,80 @@ export function corpIceReservePreparationSignal(
   };
 }
 
+/** Ordering spends nothing. Defense requests currently offered income/information
+ * before optional installs, then opens reserves in stable source order. Each
+ * installation is re-evaluated in its own later native window; this is a policy,
+ * not a claim that different stocks or installation payments commute. */
+export function corpIceReserveStartOrder(
+  options: readonly {
+    optionId: string;
+    sourceCardInstanceId: string;
+    orderClass: "pure_credit_gain" | "optional_draw" | "optional_ice_install";
+  }[],
+): string | undefined {
+  const priority = {
+    pure_credit_gain: 0,
+    optional_draw: 1,
+    optional_ice_install: 2,
+  };
+  return [...options].sort(
+    (a, b) =>
+      priority[a.orderClass] - priority[b.orderClass] ||
+      a.sourceCardInstanceId.localeCompare(b.sourceCardInstanceId),
+  )[0]?.optionId;
+}
+
 export function isCorpIceReserveChoice(input: AiDecisionInput) {
   const c = input.playerView.pendingChoice;
   return (
     input.side === "corp" &&
     !!c &&
-    readCorpSuccessfulRunInterventionSource(c.source)?.kind ===
-      CORP_FORT_RUN_ICE_RESERVE_KIND
+    (["corp.ice_reserve_score", "corp_start.ice_reserve"].includes(c.source) ||
+      readCorpSuccessfulRunInterventionSource(c.source)?.kind ===
+        CORP_FORT_RUN_ICE_RESERVE_KIND)
   );
 }
 
 export function currentCorpIceReserveSelection(input: AiDecisionInput) {
   const choice = input.playerView.pendingChoice;
-  if (
-    input.side !== "corp" ||
-    !choice ||
-    readCorpSuccessfulRunInterventionSource(choice.source)?.kind !==
-      CORP_FORT_RUN_ICE_RESERVE_KIND
-  )
-    return;
+  if (!isCorpIceReserveChoice(input) || !choice) return;
   const action = exactCurrentChoiceAction(input, choice);
   if (!action) throw Error("corp_ice_reserve_choice_action_missing");
   const q = currentIceReserveQuote(input, action);
-  if (!q || q.context !== "resolve")
+  if (!q || !["resolve", "score_prepare", "turn_install"].includes(q.context))
     throw Error("corp_ice_reserve_current_quote_missing");
-  const target = q.targets.find((t) => payoff(input, q, t) > 0);
-  const selectedOptionId = target?.optionId ?? "decline";
-  if (!choice.options.some((o) => o.id === selectedOptionId))
+  const ranked = q.targets
+    .filter((t) => payoff(input, q, t) > 0)
+    .sort(
+      (a, b) =>
+        payoff(input, q, b) - payoff(input, q, a) ||
+        a.targetId.localeCompare(b.targetId) ||
+        a.serverId.localeCompare(b.serverId),
+    );
+  const distinct = ranked.filter(
+    (t, i) => ranked.findIndex((o) => o.targetId === t.targetId) === i,
+  );
+  const selected = distinct.slice(
+    0,
+    q.context === "score_prepare" ? choice.maxSelections : 1,
+  );
+  const selectedOptionIds = selected.length
+    ? selected.map((t) => t.optionId!)
+    : q.context === "score_prepare"
+      ? []
+      : ["decline"];
+  if (selectedOptionIds.some((id) => !choice.options.some((o) => o.id === id)))
     throw Error("corp_ice_reserve_option_missing");
   return {
     action,
     choice,
     q,
-    selectedOptionId,
-    paidCredits: target?.complete ? target.currentCredits : 0,
+    selectedOptionIds,
+    serverId: selected[0]?.serverId ?? q.serverId ?? "reserved",
+    paidCredits: selected.reduce(
+      (sum, t) => sum + (t.complete ? t.currentCredits : 0),
+      0,
+    ),
   };
 }
 
@@ -236,14 +292,14 @@ export function corpIceReserveChoiceSignal(
   return {
     kind: "generic",
     defenseId: `ice-reserve-choice:${f.choice.choiceId}`,
-    serverId: f.q.serverId,
+    serverId: f.serverId,
     phase: "resolve_ice_reserve",
     sourceDefinitionIds: [f.q.sourceDefinitionId],
     actionIds: [f.action.actionId],
     urgent: true,
     value: 1000,
     evidenceCode:
-      f.selectedOptionId === "decline"
+      !f.selectedOptionIds.length || f.selectedOptionIds[0] === "decline"
         ? "corp_ice_reserve_preserve_spare_without_funded_protection_gain"
         : "corp_ice_reserve_defend_current_fort",
     choiceResolution: {
@@ -252,8 +308,8 @@ export function corpIceReserveChoiceSignal(
       choiceSource: f.choice.source,
       sourceStateVersion: input.playerView.stateVersion,
       sourceCardId: f.q.sourceId,
-      runId: f.q.runId!,
-      selectedOptionId: f.selectedOptionId,
+      runId: f.q.runId,
+      selectedOptionIds: f.selectedOptionIds,
       paidCredits: f.paidCredits,
     },
   };
@@ -287,17 +343,28 @@ export function selectedDefenseIceReserve(
     r.choiceSource !== choice.source ||
     r.sourceCardId !== choice.sourceCardInstanceId ||
     r.sourceStateVersion !== input.playerView.stateVersion ||
-    r.runId !== input.playerView.run?.runId ||
-    !choice.options.some(
-      (o) =>
-        o.id === r.selectedOptionId &&
-        r.paidCredits === (o.id === "decline" ? 0 : o.metadata?.creditCost),
-    )
+    r.runId !== (input.playerView.run?.runId ?? null) ||
+    new Set(r.selectedOptionIds).size !== r.selectedOptionIds.length ||
+    r.selectedOptionIds.length < choice.minSelections ||
+    r.selectedOptionIds.length > choice.maxSelections ||
+    r.selectedOptionIds.some(
+      (id) => !choice.options.some((o) => o.id === id),
+    ) ||
+    r.paidCredits !==
+      r.selectedOptionIds.reduce((sum, id) => {
+        const o = choice.options.find((o) => o.id === id)!;
+        return (
+          sum +
+          (choice.source === "corp.ice_reserve_score" || id === "decline"
+            ? 0
+            : Number(o.metadata?.creditCost))
+        );
+      }, 0)
   )
     throw unresolvedChoiceFailure(
       input,
       action,
       "Bind ICE reserve to the current Defense executor and its selected payment.",
     );
-  return [r.selectedOptionId];
+  return [...r.selectedOptionIds];
 }

@@ -1,3 +1,4 @@
+import { currentRunBypassesIce } from "../../run-analysis/current-run-bypass";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
@@ -120,7 +121,7 @@ export function corpStructuredIceSupportAssessment(
         upcomingIceIndex !== undefined &&
         (server.id !== sourceServerId ||
           index > upcomingIceIndex ||
-          ice.instanceId === run?.pendingAutoPassIceId)
+          currentRunBypassesIce(run, ice.instanceId))
       )
         return [];
       const matchesSubtypes =

@@ -1,3 +1,4 @@
+import type { LastIcePassageConditionQuote } from "./run-state";
 import type {
   SubroutineType,
   TraceSuccessEffect,
@@ -7,6 +8,7 @@ import type { DamageType } from "./game-types";
 import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
 
 export type VisibleEffectiveSubroutine = {
+  lastPassageCondition?: LastIcePassageConditionQuote;
   dieReward?: {
     dieFaces: 6;
     creditOnResults: readonly number[];

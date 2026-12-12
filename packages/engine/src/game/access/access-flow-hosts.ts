@@ -200,6 +200,8 @@ export type AccessFlowCompositionHost = {
           | "access_program_trash_by_advancement"
           | "access_daemon_trash";
         targetCardType: "hardware" | "program" | "daemon";
+        chooser?: "corp" | "runner";
+        usesAdvancement?: boolean;
         minimumTargets: number;
         maximumTargets: number;
         selectionOrdering: "ordered";

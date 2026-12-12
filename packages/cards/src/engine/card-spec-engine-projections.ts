@@ -1,3 +1,4 @@
+import { nextApproachRezReduction } from "./next-approach-rez-discount";
 import { printedDieRewardParameters } from "./printed-die-reward";
 import type {
   CardDefinitionId,
@@ -347,10 +348,22 @@ export function projectPrintedSubroutines(
           ...amount,
         } satisfies SubroutineDefinition;
       }
-      if (subroutine.kind === "end_the_run")
+      if (
+        subroutine.kind === "end_the_run" ||
+        subroutine.kind === "end_the_run_if_last_passage_resolved"
+      )
         return {
           id: subroutine.capabilityKey,
-          type: "end_the_run",
+          type: subroutine.kind,
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "corp_optional_draw")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "end_the_run_and_trash_source_at_end_of_turn")
         return {
@@ -550,6 +563,21 @@ export function projectPrintedSubroutines(
             ? {}
             : { breakTags: [...subroutine.breakTags] }),
         } satisfies SubroutineDefinition;
+      if (subroutine.kind === "reduce_next_inner_ice_rez_cost")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: nextApproachRezReduction(subroutine.amount),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "gain_credits_and_bypass_inner_ice") {
+        if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount < 0)
+          throw Error("card_spec_invalid_inner_ice_credit_amount");
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: subroutine.amount,
+        } satisfies SubroutineDefinition;
+      }
       if (subroutine.kind === "roll_die_credit_or_optional_draw")
         return {
           id: subroutine.capabilityKey,
@@ -906,7 +934,10 @@ export function deriveMechanicTokens(
         for (const effect of ability.effects ?? []) {
           if (effect.kind === "make_run") {
             tokens.add("start_run");
-            if ((effect.successfulRunRunnerCreditGain ?? 0) > 0)
+            if (
+              (effect.successfulRunRunnerCreditGain ?? 0) > 0 ||
+              (effect.successfulRunBeforeAccessCreditGain ?? 0) > 0
+            )
               tokens.add("successful_run_bonus");
           } else tokens.add(effect.kind);
         }
