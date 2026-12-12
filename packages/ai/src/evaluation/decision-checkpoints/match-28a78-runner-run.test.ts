@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -54,6 +55,20 @@ function replay(value: Capture) {
   return { input, decision };
 }
 
+function remoteRun(input: AiDecisionInputWithDeckCapabilities) {
+  const action = input.legalActions.find(
+    (a) =>
+      a.type === "start_run" &&
+      a.source === "basic_action" &&
+      a.payload?.serverId === "r1",
+  )!;
+  expect(action).toMatchObject({
+    costs: [{ clicks: 1 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
+  return action;
+}
+
 describe("match 28a78 run costs and admission", () => {
   it("D88 quotes only the remaining ETR and keeps its bound executor", () => {
     const original = capture(88);
@@ -68,50 +83,85 @@ describe("match 28a78 run costs and admission", () => {
       fundingGap: 0,
       knownPathReachable: true,
     });
-    const action = input.legalActions.find(
-      (a) => a.actionId === decision.actionId,
+
+    const {
+      root: parent,
+      executor,
+      action,
+      plan,
+    } = expectCurrentPlanBinding(input, decision, {
+      root: "runner.contest_remote",
+      executor: "runner.convert_run_window",
+      target: { kind: "server", id: "r1" },
+    });
+    const run = input.playerView.run!;
+    expect(run.attackedServerId).toBe("r1");
+    expect(executor).toMatchObject({
+      parentInstanceId: parent.instanceId,
+      target: { kind: "window", id: `run:${run.runId}` },
+    });
+    expect(plan.selectedStep?.parentInstanceId).toBe(parent.instanceId);
+    expect(parent.instanceId).toBe(root!.instanceId);
+    if (run.position?.kind !== "ice") throw Error("Expected an ICE encounter");
+    const ice = input.playerView.servers.find(
+      (s) => s.id === run.attackedServerId,
+    )!.ice[run.position.iceIndex]!;
+    expect(ice.definitionId).toBe(459);
+    const breaker = input.playerView.own.rig!.find(
+      (c) => c.definitionId === 228,
     )!;
-    expect(action.type).toBe("break_subroutine");
-    expect(action.payload?.subroutineIndex).toBe(1);
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      leafExecutorInstanceId: "p9nu0ixuj7baoh70y20mjtnp1l",
+    expect(action).toMatchObject({
+      type: "break_subroutine",
+      source: breaker.instanceId,
+      costs: [{ credits: 2 }],
+      payload: {
+        breakerId: breaker.instanceId,
+        iceId: ice.instanceId,
+        subroutineIndex: 1,
+      },
     });
   });
   it.each([85, 90])(
     "D%i ordinary companion does not start an information run with a blocked reserve",
     (index) => {
       const { input, decision } = replay(capture(index));
+      const basic = remoteRun(input);
       const target = evaluateRunnerRunTargets({ input }).find(
-        (t) => t.targetServerId === "r1",
+        (t) => t.actionId === basic.actionId,
       )!;
       expect(target.prerunReserveQuote).toMatchObject({
         status: "blocked",
         creditGap: 11,
       });
-      expect(decision.actionId).not.toBe("rs.r1");
-      const plan = decision.decisionDebug?.planFirstDecision;
-      expect(plan?.route?.actionId).toBe(decision.actionId);
-      if (index === 85) {
-        expect(plan?.selectedPlan).toMatchObject({
-          moduleId: "runner.develop_board_and_hand",
-          instanceId: "p3qysouaafvglehouuttnj25h1",
-        });
-        expect(plan?.executionOrigin?.rootPlanInstanceId).toBe(
-          "p3qysouaafvglehouuttnj25h1",
-        );
-      } else {
-        expect(plan?.selectedPlan?.moduleId).toBe(
-          "runner.develop_board_and_hand",
-        );
-      }
+      expect(decision.actionId).not.toBe(basic.actionId);
+      const { root, executor, action, plan } = expectCurrentPlanBinding(
+        input,
+        decision,
+        { root: "runner.develop_board_and_hand" },
+      );
+      expect(executor.instanceId).toBe(root.instanceId);
+      expect(plan.selectedPlan).toMatchObject({
+        moduleId: root.moduleId,
+        instanceId: root.instanceId,
+      });
+      expect(plan.executionOrigin?.rootPlanInstanceId).toBe(root.instanceId);
+      expect(
+        input.playerView.own.gripOrHq.find(
+          (c) => c.instanceId === action.source,
+        )?.definitionId,
+      ).toBe(313);
+      expect(action).toMatchObject({
+        type: "play_event",
+        costs: [{ clicks: 1, credits: 3 }],
+      });
     },
   );
   it("quotes a satisfied ordinary reserve once its exact credit gap is funded", () => {
     const funded = capture(90);
+    const basic = remoteRun(funded.input);
     const remote = () =>
       evaluateRunnerRunTargets({ input: funded.input }).find(
-        (target) => target.actionId === "rs.r1",
+        (target) => target.actionId === basic.actionId,
       )!;
     expect(remote().prerunReserveQuote?.status).toBe("blocked");
     funded.input.playerView.own.credits +=
@@ -124,11 +174,7 @@ describe("match 28a78 run costs and admission", () => {
     expect(remote().routeQuote).toMatchObject({
       reachability: "conditional_access",
     });
-    expect(
-      funded.input.legalActions.find((action) => action.actionId === "rs.r1"),
-    ).toMatchObject({
-      expiresAtStateVersion: funded.input.playerView.stateVersion,
-    });
+    expect(remoteRun(funded.input).actionId).toBe(basic.actionId);
   });
   it("fails closed when the remaining-subroutine contract is absent", () => {
     const value = capture(88);

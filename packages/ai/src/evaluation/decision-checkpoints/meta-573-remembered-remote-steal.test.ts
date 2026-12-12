@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -16,6 +17,21 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 afterEach(resetResidentPlanPortfolioMemory);
+function rememberedRun(input: AiDecisionInputWithDeckCapabilities) {
+  const basic = input.legalActions.find(
+    (a) =>
+      a.type === "start_run" &&
+      a.source === "basic_action" &&
+      a.payload?.serverId === "r3",
+  )!;
+  expect(basic).toMatchObject({
+    costs: [{ clicks: 1 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
+  return evaluateRunnerRunTargets({ input }).find(
+    (t) => t.actionId === basic.actionId,
+  )!;
+}
 function fixture() {
   const f = JSON.parse(
     readFileSync(
@@ -70,26 +86,42 @@ it("funds the exact remembered remote before repeating its native unpaid termina
   const before = JSON.stringify(input),
     d = chooseAiAction(input);
   expect(JSON.stringify(input)).toBe(before);
-  expect(d).toMatchObject({
-    actionId: "rb",
-    fallbackUsed: false,
-    timeoutUsed: false,
+  const { root, executor, action, plan } = expectCurrentPlanBinding(input, d, {
+    root: "runner.contest_remote",
+    executor: "runner.economy",
+    target: { kind: "server", id: "r3" },
   });
-  expect(
-    input.legalActions.find((a) => a.actionId === d.actionId)
-      ?.expiresAtStateVersion,
-  ).toBe(370);
-  expect(d.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p1p4x0bu4pvfpkxrd7jjbdjjah",
-  );
+  expect(action).toMatchObject({
+    type: "gain_credit",
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
+  });
+  expect(executor.parentNeedId).toBeDefined();
+  expect(root.openNeedIds).toContain(executor.parentNeedId);
+  expect(plan.selectedStep?.needId).toBe(executor.parentNeedId);
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    moduleState: {
+      need: {
+        needId: executor.parentNeedId,
+        parentPlanInstanceId: root.instanceId,
+        driver: {
+          kind: "contest",
+          targetId: "r3",
+          reasonCode: "terminal_remote_last_chance_known_path_funding",
+        },
+        targetCredits: 2,
+        currentCreditsAtRevalidation: 1,
+        gap: 1,
+      },
+    },
+  });
 });
 it("does not invent a remembered self-cost after removing its actual observation", () => {
   const { input } = fixture();
   input.eventTail = [];
   input.playerView.publicEvents = [];
-  expect(evaluateKnownRemoteAccessPayoff(input, "r3").payoff).toBe(
-    "unknown",
-  );
+  expect(evaluateKnownRemoteAccessPayoff(input, "r3").payoff).toBe("unknown");
 });
 
 it.each(["unknown_ice", "lethal", "not_terminal"] as const)(
@@ -102,9 +134,7 @@ it.each(["unknown_ice", "lethal", "not_terminal"] as const)(
       input.playerView.own.agendaPoints = 0;
       input.playerView.opponent.agendaPoints = 0;
     }
-    const target = evaluateRunnerRunTargets({ input }).find(
-      (t) => t.actionId === "rs.r3",
-    )!;
+    const target = rememberedRun(input);
     if (variant === "unknown_ice") target.routeQuote!.unknownIceCount = 1;
     expect(
       runnerTerminalRemoteLastChanceKnownPathFundingGap(input, target),
@@ -124,9 +154,7 @@ it("retains the already funded nonlethal terminal contest instead of further cre
     input.ownDeckSnapshot!.deckSnapshotId,
     f.runtime,
   );
-  const target = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.r3",
-  )!;
+  const target = rememberedRun(input);
   expect(target.routeQuote!.fundingGap).toBe(0);
   expect(runnerTerminalRemoteContestIsDirectlyMandatory(input, target)).toBe(
     true,
@@ -134,12 +162,10 @@ it("retains the already funded nonlethal terminal contest instead of further cre
   const before = JSON.stringify(input),
     d = chooseAiAction(input);
   expect(JSON.stringify(input)).toBe(before);
-  expect(d).toMatchObject({
-    actionId: "rs.r3",
-    fallbackUsed: false,
-    timeoutUsed: false,
+  const { root, executor, action } = expectCurrentPlanBinding(input, d, {
+    root: "runner.contest_remote",
+    target: { kind: "server", id: "r3" },
   });
-  expect(d.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p1p4x0bu4pvfpkxrd7jjbdjjah",
-  );
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(action.actionId).toBe(target.actionId);
 });

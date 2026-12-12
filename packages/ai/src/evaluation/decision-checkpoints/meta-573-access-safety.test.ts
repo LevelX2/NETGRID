@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -52,23 +53,31 @@ function decide(cp: ReturnType<typeof checkpoint>) {
 it("jacks out of the native remote after Data Darts leaves one card before unknown access", () => {
   const cp = checkpoint();
   const result = decide(cp);
-  expect(result).toMatchObject({
-    actionId: "rd",
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        leafExecutorInstanceId: "p8lpoje30almity9nfv832h7cu",
-        selectedStep: {
-          parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        },
-        route: {
-          actionId: "rd",
-          actionType: "jack_out",
-          stateVersion: 43,
-        },
-      },
-    },
+
+  const {
+    root: parent,
+    executor,
+    action,
+    plan,
+  } = expectCurrentPlanBinding(cp.input, result, {
+    root: "runner.contest_remote",
+    executor: "runner.convert_run_window",
+    target: { kind: "server", id: "r1" },
   });
+  const run = cp.input.playerView.run!;
+  expect(run.attackedServerId).toBe("r1");
+  expect(executor).toMatchObject({
+    parentInstanceId: parent.instanceId,
+    target: { kind: "window", id: `run:${run.runId}` },
+  });
+  expect(plan.selectedStep?.parentInstanceId).toBe(parent.instanceId);
+  expect(action).toMatchObject({
+    type: "jack_out",
+    source: "game_rule",
+    costs: [],
+  });
+  expect(plan.route?.actionType).toBe("jack_out");
+  expect(cp.input.playerView.own.gripOrHq).toHaveLength(1);
   expect(result.evidence?.join("\n")).toContain(
     "runner_critical_low_grip_unknown_remote_access_requires_jack_out",
   );
@@ -140,10 +149,20 @@ it("never claims an abort without its current legal exit", () => {
 it("does not overwrite the native unfunded Archives route with a second agenda signal", () => {
   const cp = checkpoint("g40d34");
   const result = decide(cp);
-  expect(result.actionId).toBe("r8");
-  expect(result.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p1gzjb6yfcv4zbzow512kexs33",
+  const { root, executor, action } = expectCurrentPlanBinding(
+    cp.input,
+    result,
+    {
+      root: "runner.defense_and_recovery",
+      target: { kind: "player", id: "runner" },
+    },
   );
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(action).toMatchObject({
+    type: "draw_card",
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
+  });
 });
 it("retains a currently quoted payable known Archives steal", () => {
   const cp = checkpoint("g40d34"),
@@ -161,7 +180,21 @@ it("retains a currently quoted payable known Archives steal", () => {
     complete: true,
   };
   expect(runnerAgendaStealCreditRequirement(input, "archives")).toBe(2);
-  expect(decide(cp).actionId).toBe("rs.archives");
+  const { action, root, executor } = expectCurrentPlanBinding(
+    input,
+    decide(cp),
+    {
+      root: "runner.pressure_central",
+      target: { kind: "server", id: "archives" },
+    },
+  );
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(action).toMatchObject({
+    type: "start_run",
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
+    payload: { serverId: "archives" },
+  });
 });
 
 it.each(["unfunded", "stale", "wrong_server", "wrong_instance"] as const)(
@@ -183,11 +216,18 @@ it.each(["unfunded", "stale", "wrong_server", "wrong_instance"] as const)(
       creditCost: 2,
       complete: true,
     };
+    const basic = input.legalActions.find(
+      (a) =>
+        a.type === "start_run" &&
+        a.source === "basic_action" &&
+        a.payload?.serverId === "archives",
+    )!;
+    expect(basic.expiresAtStateVersion).toBe(input.playerView.stateVersion);
     expect(
       evaluateRunnerRunTargets({ input }).find(
-        (t) => t.targetServerId === "archives",
+        (t) => t.actionId === basic.actionId,
       )?.stealOrTrashAffordable,
     ).toBe(false);
-    expect(decide(cp).actionId).not.toBe("rs.archives");
+    expect(decide(cp).actionId).not.toBe(basic.actionId);
   },
 );

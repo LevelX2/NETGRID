@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 
 import remoteBypassReplay from "../../../../../data/scenarios/ai-decision-checkpoints/cp-734d6341-d34-remote-bypass-replay.json";
@@ -41,6 +42,28 @@ function replayDecision(fixture: unknown) {
   return { input, decision, selectedAction };
 }
 
+function expectRemoteBypass(
+  input: AiDecisionInputWithDeckCapabilities,
+  decision: ReturnType<typeof chooseAiAction>,
+) {
+  const { root, executor, action, plan } = expectCurrentPlanBinding(
+    input,
+    decision,
+    { root: "runner.contest_remote", target: { kind: "server", id: "r1" } },
+  );
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(plan.route?.actionType).toBe("play_event");
+  expect(
+    input.playerView.own.gripOrHq.find((c) => c.instanceId === action.source)
+      ?.definitionId,
+  ).toBe(306);
+  expect(action).toMatchObject({
+    type: "play_event",
+    costs: [{ clicks: 1, credits: 2 }],
+    payload: { serverId: "r1", bypassFirstIce: true },
+  });
+}
+
 describe("King of the Road remote run regressions", () => {
   it("uses the bypass route to the new remote root in match 734d6341 D34", () => {
     const { input, decision, selectedAction } =
@@ -54,19 +77,13 @@ describe("King of the Road remote run regressions", () => {
 
     expect(bypass).toBeDefined();
     expect(selectedAction).toBe(bypass);
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      leafExecutorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      route: { actionType: "play_event" },
-    });
+    expectRemoteBypass(input, decision);
   });
 
   it("runs through the rezzed wall in match 7097801c D33", () => {
     const { input, decision, selectedAction } =
       replayDecision(rezzedBypassReplay);
-    const fort = input.playerView.servers.find(
-      (server) => server.id === "r1",
-    );
+    const fort = input.playerView.servers.find((server) => server.id === "r1");
     expect(input.playerView.own).toMatchObject({ credits: 3, clicks: 1 });
     expect(fort?.ice).toEqual([
       expect.objectContaining({ known: true, rezzed: true }),
@@ -99,11 +116,7 @@ describe("King of the Road remote run regressions", () => {
       fundingNeed: { reason: "none" },
       creditsAfterRun: 1,
     });
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      leafExecutorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      route: { actionId: bypass?.actionId, actionType: "play_event" },
-    });
+    expectRemoteBypass(input, decision);
   });
 
   it("saves the bypass event when a cheaper basic run has the same access", () => {
@@ -116,9 +129,14 @@ describe("King of the Road remote run regressions", () => {
       }),
     );
     const targets = evaluateRunnerRunTargets({ input });
-    const direct = targets.find(
-      (target) => target.actionId === "rs.r1",
-    );
+    const basic = input.legalActions.find(
+      (a) =>
+        a.type === "start_run" &&
+        a.source === "basic_action" &&
+        a.payload?.serverId === "r1",
+    )!;
+    expect(basic.costs).toEqual([{ clicks: 1 }]);
+    const direct = targets.find((target) => target.actionId === basic.actionId);
     const bypass = targets.find(
       (target) =>
         target.targetServerId === "r1" &&
@@ -135,9 +153,7 @@ describe("King of the Road remote run regressions", () => {
 
   it("still requires payment of the visible steal cost after a rezzed-ICE bypass", () => {
     const { input } = replayDecision(rezzedBypassReplay);
-    const fort = input.playerView.servers.find(
-      (server) => server.id === "r1",
-    );
+    const fort = input.playerView.servers.find((server) => server.id === "r1");
     if (!fort?.runnerAgendaStealCostQuote)
       throw new Error("Expected the captured Engine steal quote.");
     fort.runnerAgendaStealCostQuote.minimumCreditCost = 5;
@@ -157,9 +173,7 @@ describe("King of the Road remote run regressions", () => {
 
   it("keeps the normal reserve if rezzed ICE hides a second, unknown encounter", () => {
     const { input } = replayDecision(rezzedBypassReplay);
-    const fort = input.playerView.servers.find(
-      (server) => server.id === "r1",
-    );
+    const fort = input.playerView.servers.find((server) => server.id === "r1");
     if (!fort) throw new Error("Expected the captured remote.");
     fort.ice.unshift({
       instanceId: "hidden_inner_ice",
@@ -183,9 +197,7 @@ describe("King of the Road remote run regressions", () => {
 
   it("keeps the normal reserve if a second unknown ICE remains after the bypass", () => {
     const { input } = replayDecision(remoteBypassReplay);
-    const fort = input.playerView.servers.find(
-      (server) => server.id === "r1",
-    );
+    const fort = input.playerView.servers.find((server) => server.id === "r1");
     const outerIce = fort?.ice.at(-1);
     if (!fort || outerIce?.known !== false)
       throw new Error("Expected the captured unrevealed ICE.");
@@ -204,14 +216,32 @@ describe("King of the Road remote run regressions", () => {
   });
 
   it("continues after the next encounter consumed the damage in match ad373209 D114", () => {
-    const { decision, selectedAction } = replayDecision(consumedDamageReplay);
+    const { input, decision } = replayDecision(consumedDamageReplay);
 
-    expect(selectedAction?.type).toBe("continue_run");
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4x83h7yolw2hjtvi0ud06dm",
-      selectedPlan: { moduleId: "runner.convert_run_window" },
-      route: { actionType: "continue_run" },
+    const {
+      root: parent,
+      executor,
+      action,
+      plan,
+    } = expectCurrentPlanBinding(input, decision, {
+      root: "runner.contest_remote",
+      executor: "runner.convert_run_window",
+      target: { kind: "server", id: "r2" },
     });
+    const run = input.playerView.run!;
+    expect(run.attackedServerId).toBe("r2");
+    expect(executor).toMatchObject({
+      parentInstanceId: parent.instanceId,
+      target: { kind: "window", id: `run:${run.runId}` },
+    });
+    expect(plan.selectedStep?.parentInstanceId).toBe(parent.instanceId);
+    expect(action).toMatchObject({
+      type: "continue_run",
+      source: "game_rule",
+      costs: [],
+    });
+    expect(plan.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+    expect(plan.route?.actionType).toBe("continue_run");
     expect(
       decision.decisionDebug?.planFirstDecision?.assessmentEvidenceCodes.some(
         (code) =>

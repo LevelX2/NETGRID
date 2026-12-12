@@ -7923,7 +7923,8 @@
   "expectation": {
     "forbiddenActions": [
       {
-        "actionId": "rs.r1"
+        "type": "start_run",
+        "targetServerId": "r1"
       }
     ]
   },
