@@ -152,6 +152,7 @@ export type {
   OpeningHandEvaluation,
   RunnerOpeningHandEvaluation,
 } from "./deck-opening-hand";
+export { buildCorpDeckPlaybook } from "./corp-deck-playbook";
 export {
   buildDeckStrategyProfile,
   DECK_STRATEGY_METADATA_CONSUMER_CONTRACT,

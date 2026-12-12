@@ -5,6 +5,7 @@ import type {
   RunnerStrategicIntentProfile,
 } from "@netgrid/ai";
 import {
+  buildCorpDeckPlaybook,
   buildDeckCapabilityProfile,
   buildDeckStrategyProfile,
   buildRunnerStrategicIntentProfile,
@@ -154,7 +155,7 @@ export function deckStrategyProfileViewerResponse(
 
 export function buildDeckStrategyProfileViewer(
   profile: AiDeckStrategyProfile,
-  snapshot: Pick<DeckSnapshot, "deckHash" | "name">,
+  snapshot: Pick<DeckSnapshot, "deckHash" | "name"> | DeckSnapshot,
   deck: Pick<EditableDeck, "deckId" | "name" | "side">,
   runnerStrategicIntent?: DeckStrategyProfileRunnerStrategicIntentViewer,
 ): DeckStrategyProfileViewer {
@@ -193,7 +194,12 @@ export function buildDeckStrategyProfileViewer(
     sideProfileGroups:
       profile.side === "runner"
         ? runnerProfileSections(profile.runnerProfile)
-        : corpProfileSections(profile.corpProfile),
+        : [
+            ...("cards" in snapshot
+              ? corpPlaybookSections(profile, snapshot)
+              : []),
+            ...corpProfileSections(profile.corpProfile),
+          ],
     evidenceGroups: fallbackEvidenceStrategies.map((strategy) =>
       evidenceGroupForStrategy(strategy, profile),
     ),
@@ -625,6 +631,63 @@ function runnerProfileSections(
       }),
     },
   ];
+}
+
+function corpPlaybookSections(
+  profile: AiDeckStrategyProfile,
+  snapshot: DeckSnapshot,
+): DeckStrategyProfileSection[] {
+  // The standard deck editor deliberately namespaces its unsaved preview.
+  const sourceDeckId = snapshot.sourceDeckId.replace(/^standard-preview:/, "");
+  const book = buildCorpDeckPlaybook({ ...snapshot, sourceDeckId }, profile);
+  if (!book.financed && !book.banking) return [];
+  const entries: DeckStrategyProfileEntry[] = [
+    {
+      label: "Spielplan der KI",
+      value:
+        book.source === "curated"
+          ? "Automatisch erkannt und für diese Deckliste ergänzt"
+          : "Automatisch erkannt",
+      tone: "info",
+    },
+  ];
+  if (book.financed) {
+    entries.push({
+      label: "Finanzierter Schutz",
+      value: `${book.counts.installments} Mietkaufverträge und ${book.counts.shortAgendas} kurze Agenden`,
+      detail:
+        book.opening === "protected_score"
+          ? "Ein bezahlbares Wertungsfort hat auch nach einem frühen Zugriff Vorrang, wenn nur eine Agenda im HQ liegt und kein spielentscheidender Zugriff droht."
+          : "Die KI prüft, ob der Schutz den Runner aufhält und nach der nächsten Rate genug Credits zum Werten bleiben.",
+      tone: "info",
+    });
+  }
+  if (book.banking) {
+    entries.push({
+      label: "Markentransfer",
+      value: `${book.counts.transferSources} Karten mit Transferfähigkeit`,
+      detail:
+        book.exposedBankLimit > 0
+          ? `Bei passender Agenda darf die KI bis zu ${book.exposedBankLimit} Marken in einem ungeschützten Fort vorbereiten. Eine weitere Marke kann sie im Wertungszug bezahlen.`
+          : "Die KI kann übertragene Marken mit einer regulären Entwicklung im selben Zug kombinieren.",
+      tone: "info",
+    });
+  }
+  if (book.economyAgendaFirst)
+    entries.push({
+      label: "Agenda-Auswahl",
+      value:
+        "Bei ähnlichen Wertungschancen bevorzugt die KI laufendes Einkommen. Ab drei Agenden im HQ gewinnt die Rückführung gegen Credits an Wert.",
+      tone: "info",
+    });
+  if (book.avoidUnfundedDiscard)
+    entries.push({
+      label: "Letzter Klick",
+      value:
+        "Bei erzwungenem Agenda-Abwurf und offenen Archiven kommt auch ein verdeckter Versuch hinter ICE infrage.",
+      tone: "info",
+    });
+  return [{ key: "corp-playbook", title: "Spielweise der Korp", entries }];
 }
 
 function corpProfileSections(

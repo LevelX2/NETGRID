@@ -30,6 +30,7 @@ export type {
   RunnerSuccessfulRunFortIceTrashQuote,
   RunnerRecycleDrawProjection,
   RunnerInstalledAgendaScoreQuote,
+  RunnerReserveRunQuote,
   RunnerDelayedInstallHardwareQuote,
 } from "./runner-action-quotes";
 export type { PlayerAction, ReplayableEngineAction } from "./player-action";

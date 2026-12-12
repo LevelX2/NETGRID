@@ -86,6 +86,7 @@ import {
   runnerDevelopmentHeapRecoveryDispositions,
   runnerDevelopmentDerezRepairDispositions,
 } from "../../runner/hand-development/development-recovery-dispositions";
+import { runnerReserveTradeDispositions } from "../../runner/hand-development/reserve-trade-development";
 import { runnerCentralMultiaccessRepairDispositions } from "../../runner/hand-development/central-multiaccess-repair";
 import { runnerEffectsProvideTopTrashRecovery } from "../../runner-canonical-hint-semantics";
 import { runnerRecoveryActionContract } from "../../runner/hand-development/development-search-targets";
@@ -1128,6 +1129,12 @@ export function runnerActionDispositions(
     boundActionIds: developmentOwnedActionIds,
     existingDispositions: dispositions,
   }))
+    addDisposition(disposition);
+  for (const disposition of runnerReserveTradeDispositions(
+    input,
+    developmentOwnedActionIds,
+    dispositions,
+  ))
     addDisposition(disposition);
   for (const disposition of runnerCentralMultiaccessRepairDispositions({
     input,

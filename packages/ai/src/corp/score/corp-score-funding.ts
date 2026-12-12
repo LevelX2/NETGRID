@@ -42,6 +42,15 @@ export function corpScoreFundingMilestone(
   signal: CorpScoreProjectSignal,
   observedCredits: number,
 ): CorpScoreFundingMilestone | undefined {
+  // A last-click rescue pays only the legal install now. Pricing the full
+  // future conversion here spends that last click and forces the discard.
+  if (
+    signal.phase === "install_agenda" &&
+    signal.feasible &&
+    signal.routeAssessment === "corp_forced_agenda_discard_score_attempt" &&
+    (signal.conversion?.remainingScoreCredits ?? 0) > observedCredits
+  )
+    return undefined;
   if (signal.safekeeping && signal.phase === "install_agenda") return undefined;
   if (signal.safekeeping && signal.phase === "hold_safekept_agenda") {
     const later = signal.safekeeping.futureScoreCredits;

@@ -202,8 +202,15 @@ export function useActionCueEvents({
     if (!audioEnabled || newEvents.length === 0) return;
     const overlayEventIds = new Set(cues.map((cue) => cue.eventId));
     for (const event of newEvents) {
-      for (const cue of resourceEffectSounds(event))
-        playActionCueSound(cue.sound, audioVolume, cue.soundCount);
+      let delay = ["play_event", "play_operation"].includes(
+        eventActionType(event),
+      )
+        ? 0.14
+        : 0;
+      for (const cue of resourceEffectSounds(event)) {
+        playActionCueSound(cue.sound, audioVolume, cue.soundCount, { delay });
+        delay += 0.14 + (cue.soundCount - 1) * 0.084;
+      }
       const damageAudioCue = damageAudioCueFromPublicPayload(
         event.publicPayload,
       );
@@ -215,11 +222,7 @@ export function useActionCueEvents({
         );
         continue;
       }
-      if (
-        overlayEventIds.has(event.eventId) ||
-        locallySoundedEventIds.has(event.eventId)
-      )
-        continue;
+      if (overlayEventIds.has(event.eventId)) continue;
       const item = formatChronicleEvent(
         event,
         payload.side,
@@ -231,7 +234,13 @@ export function useActionCueEvents({
         item.visibility,
         event.publicPayload,
       );
-      if (sound)
+      if (
+        sound &&
+        !(
+          locallySoundedEventIds.has(event.eventId) &&
+          sound === actionSoundForActionType(actionType, item.visibility)
+        )
+      )
         playActionCueSound(
           sound,
           audioVolume,

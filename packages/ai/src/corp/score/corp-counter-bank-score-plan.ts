@@ -1,3 +1,10 @@
+import {
+  currentCorpPlaybook,
+  shortScoreRequirement,
+  termBudget,
+} from "../../corp-deck-playbook";
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
+import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   type AiDecisionInput,
@@ -103,6 +110,46 @@ function counterBankInstallProjects(
   });
 }
 
+// A reviewed strategy may invest a bounded number of exposed counters.
+// Reserve all remaining deposits, the next upkeep and the final basic advance.
+function exposedBankTarget(input: AiDecisionInput, bank: InstalledCounterBank) {
+  const limit = currentCorpPlaybook(input)?.exposedBankLimit;
+  const { own, opponent, servers } = input.playerView;
+  if (
+    !limit ||
+    !isRemoteServerId(bank.serverId) ||
+    !bank.quote.advanceableBeforeRez ||
+    (own.corpFutureFlexibleClicks?.[0] ?? 0) <
+      2 + bank.quote.transfer.actionCost ||
+    own.stackOrRdCount <= 1 ||
+    !own.gripOrHq.some(
+      (c) =>
+        c.known &&
+        c.type === "agenda" &&
+        c.advancementRequirement === limit + 1 &&
+        (c.agendaPoints ?? Infinity) + opponent.agendaPoints <
+          input.playerView.agendaPointsToWin,
+    ) ||
+    servers.some(
+      (s) =>
+        s.id !== bank.serverId &&
+        s.root.some(
+          (c) => c.counterBankPreparationQuote && c.advancementCounters,
+        ),
+    )
+  )
+    return;
+  const stillNeeded = Math.max(0, limit - bank.quote.advancementCounters);
+  const available = own.credits - stillNeeded;
+  if (available < 0 || own.clicks < stillNeeded) return;
+  const budget = termBudget(input, available);
+  if (
+    budget.covered &&
+    budget.creditsAfter >= 1 + corpFundedCentralProtectionReserve(input)
+  )
+    return limit;
+}
+
 function counterBankAdvanceProjects(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -110,11 +157,11 @@ function counterBankAdvanceProjects(
 ): CorpScoreProjectSignal[] {
   const counterTarget = counterBankTargetFromKnownDeck(input);
   if (counterTarget === undefined) return [];
-  return installed.flatMap(({ card, quote, serverId }) => {
-    if (
-      quote.advancementCounters >= counterTarget ||
-      !counterBankRemoteIsSecure(input, serverId)
-    ) {
+  return installed.flatMap((bank) => {
+    const { card, quote, serverId } = bank;
+    const secure = counterBankRemoteIsSecure(input, serverId);
+    const target = secure ? counterTarget : exposedBankTarget(input, bank);
+    if (target === undefined || quote.advancementCounters >= target) {
       return [];
     }
     const advance = candidates.find(
@@ -159,10 +206,10 @@ function counterBankAdvanceProjects(
         sourceCard: card,
         sourceServerId: serverId,
         quote,
-        counterTarget,
+        counterTarget: target,
         actionIds: [advance.actionId],
         phase: "advance_counter_bank",
-        evidenceCode: `engine_certified_counter_bank_build_in_secure_remote:${card.instanceId}:${serverId}:${quote.advancementCounters}/${counterTarget}`,
+        evidenceCode: `${secure ? "engine_certified_counter_bank_build_in_secure_remote" : "bounded_exposed_counter_investment"}:${card.instanceId}:${serverId}:${quote.advancementCounters}/${target}`,
       }),
     ];
   });
@@ -183,6 +230,18 @@ function counterBankHandoffProjects(
   ];
 }
 
+// A mixed transfer is the short-agenda route in the fast-advance
+// strategy. Keep the existing complete-transfer and cashout plans intact.
+function canPlanMixedTransfer(
+  input: AiDecisionInput,
+  requirement: number | undefined,
+) {
+  return (
+    shortScoreRequirement(requirement) &&
+    currentCorpPlaybook(input)?.banking === true
+  );
+}
+
 function counterBankAgendaInstallProjects(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -196,7 +255,10 @@ function counterBankAgendaInstallProjects(
     if (
       !isKnownAgenda(agenda) ||
       requirement === undefined ||
-      bank.quote.advancementCounters < requirement
+      (bank.quote.advancementCounters < requirement &&
+        !canPlanMixedTransfer(input, requirement)) ||
+      bank.quote.advancementCounters <
+        Math.max(bank.quote.transfer.minimumSourceCounters, requirement - 1)
     ) {
       return [];
     }
@@ -230,11 +292,27 @@ function counterBankAgendaInstallProjects(
         ? undefined
         : exactCounterBankRezAction(input, bank.card.instanceId);
       if (!bank.card.rezzed && !rezAction) return [];
+      const remainingAdvance = Math.max(
+        0,
+        requirement - bank.quote.advancementCounters,
+      );
+      if (remainingAdvance > 0) {
+        const horizon = readCorpAgendaInstallScoreHorizon(input, installAction);
+        if (
+          !horizon ||
+          horizon.advancementRequirement !== requirement ||
+          horizon.maximumCurrentTurnAdvances < remainingAdvance
+        )
+          return [];
+      }
       const requiredCredits =
+        remainingAdvance +
         legalActionCost(installAction, "credits") +
         (rezAction ? legalActionCost(rezAction, "credits") : 0);
       const requiredClicks =
+        remainingAdvance +
         legalActionCost(installAction, "clicks") +
+        (rezAction ? actionClickCost(rezAction) : 0) +
         bank.quote.transfer.actionCost;
       if (
         input.playerView.own.credits < requiredCredits ||
@@ -305,6 +383,36 @@ function counterBankHandoffRezProjects(
   );
 }
 
+function canCompleteWithOneAdvance(
+  input: AiDecisionInput,
+  bank: InstalledCounterBank,
+  card: VisibleCard,
+) {
+  if (
+    bank.quote.advancementCounters < bank.quote.transfer.minimumSourceCounters
+  )
+    return false;
+  const rez = bank.card.rezzed
+    ? undefined
+    : exactCounterBankRezAction(input, bank.card.instanceId);
+  if (!bank.card.rezzed && !rez) return false;
+  const advance = input.legalActions.find(
+    (a) =>
+      a.type === "advance_card" &&
+      a.source === card.instanceId &&
+      actionMatchesCurrentDecision(input, a),
+  );
+  if (!advance) return false;
+  return (
+    input.playerView.own.clicks >=
+      bank.quote.transfer.actionCost +
+        actionClickCost(advance) +
+        (rez ? actionClickCost(rez) : 0) &&
+    input.playerView.own.credits >=
+      actionCreditCost(advance) + (rez ? actionCreditCost(rez) : 0)
+  );
+}
+
 function counterBankInstalledScoreTargets(
   input: AiDecisionInput,
   bank: InstalledCounterBank,
@@ -324,7 +432,10 @@ function counterBankInstalledScoreTargets(
         return isKnownAgenda(card) &&
           remaining !== undefined &&
           remaining > 0 &&
-          bank.quote.advancementCounters >= remaining
+          (bank.quote.advancementCounters >= remaining ||
+            (bank.quote.advancementCounters === remaining - 1 &&
+              canPlanMixedTransfer(input, requirement) &&
+              canCompleteWithOneAdvance(input, bank, card)))
           ? [
               {
                 agenda: card,
@@ -353,6 +464,7 @@ function counterBankLiquidationProjects(
       bank.quote.advancementCounters <
         bank.quote.cashout.advancementCounterCost ||
       counterBankRemoteIsSecure(input, bank.serverId) ||
+      exposedBankTarget(input, bank) !== undefined ||
       (bank.card.rezzed !== true &&
         currentAmbushes.some(
           (ambush) =>
@@ -464,14 +576,18 @@ function installedCounterBanks(input: AiDecisionInput): InstalledCounterBank[] {
   );
 }
 
-/** A completed safe bank still retains its score purpose between actions. */
+/** Keep a prepared bank while its investment still has a funded purpose. */
 export function corpCounterBankInvestmentSourceIds(
   input: AiDecisionInput,
 ): ReadonlySet<string> {
   if (counterBankTargetFromKnownDeck(input) === undefined) return new Set();
   return new Set(
     installedCounterBanks(input)
-      .filter(({ serverId }) => counterBankRemoteIsSecure(input, serverId))
+      .filter(
+        (bank) =>
+          counterBankRemoteIsSecure(input, bank.serverId) ||
+          exposedBankTarget(input, bank) !== undefined,
+      )
       .map(({ card }) => card.instanceId),
   );
 }

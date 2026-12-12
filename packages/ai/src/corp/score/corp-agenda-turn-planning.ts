@@ -9,6 +9,7 @@ import {
   scoreAgendaWindowRiskCost,
 } from "./score-route-risk";
 import { scoreQuotedResourceCost } from "./score-quoted-resource-cost";
+import { economyAgendaPreference } from "../../corp-deck-playbook";
 import type { CorpEconomyNeedSignal } from "../economy/economy-types";
 
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -539,7 +540,11 @@ function createLine(
         : 135 +
           (params.project.terminalScore
             ? 10
-            : Math.max(1, params.project.agendaPoints) * 10) +
+            : Math.max(1, params.project.agendaPoints) * 10 +
+              economyAgendaPreference(
+                params.input,
+                params.project.agendaDefinitionId,
+              )) +
           (preparation
             ? clickCost(line.current) * 8 + creditCost(line.current) * 2
             : 0) -

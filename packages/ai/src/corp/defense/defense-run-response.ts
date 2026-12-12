@@ -9,6 +9,7 @@ import {
   type VisibleCard,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { scoredIncomeAvailable, termBudget } from "../../corp-deck-playbook";
 import { actionHasConditionalDefenseFollowupQuotePayload } from "../../actions/conditional-defense-followup-quote";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
@@ -164,6 +165,19 @@ export function corpIceRezSupportOperationSignal(
     value = 125 + relief * 3 - Math.abs(xValue - 3) * 8;
   } else if (liability === "installment") {
     duration = quote.finalCredits;
+    const available = input.playerView.own.credits - creditCost;
+    const budget = termBudget(input, available, duration);
+    const clicks = input.playerView.own.corpFutureFlexibleClicks?.[0];
+    const capacity =
+      clicks === undefined
+        ? undefined
+        : clicks + (clicks >= 2 && scoredIncomeAvailable(input) ? 1 : 0);
+    if (
+      budget.contracts > 1 &&
+      centralEvidence?.threat !== "terminal" &&
+      (capacity === undefined || !budget.covered || budget.due > capacity)
+    )
+      return undefined;
     value = 120 + relief * 2 - Math.min(8, quote.finalCredits);
   }
   return {

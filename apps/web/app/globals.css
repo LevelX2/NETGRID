@@ -14820,7 +14820,6 @@ select,
 .audioSettings {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: auto minmax(140px, 1fr);
   gap: 10px;
   align-items: end;
   min-width: 0;
@@ -14828,6 +14827,7 @@ select,
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--settings-bg);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
 }
 
 .audioSettings label {

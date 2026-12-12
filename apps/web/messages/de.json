@@ -245,7 +245,10 @@
     },
     "audio": {
       "title": "Audio",
-      "volume": "Lautstärke",
+      "volume": "Gesamtlautstärke",
+      "actions": "Spielaktionen",
+      "warnings": "Warnungen und Schaden",
+      "music": "Spielbeginn, Züge und Ergebnis",
       "disable": "Audioeffekte ausschalten",
       "enable": "Audioeffekte einschalten · Testton"
     }

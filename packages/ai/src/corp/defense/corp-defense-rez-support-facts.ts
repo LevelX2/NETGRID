@@ -141,7 +141,7 @@ export function corpIceRezSupportOperationHasPositiveCurrentIncome(
   );
 }
 
-function boundOperationFreeRezQuote(
+export function boundOperationFreeRezQuote(
   input: AiDecisionInput,
   action: LegalAction,
 ): VisibleCorpIcePostRezRunQuote | undefined {

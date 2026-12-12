@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { PublicGameEvent, PublicResolvedGameEffect } from "@netgrid/shared";
+import type {
+  PublicGameEvent,
+  PublicResolvedGameEffect,
+} from "@netgrid/shared";
 
 import { publicEventsAfter, resourceEffectSounds } from "./local-action-sounds";
 
@@ -101,10 +104,27 @@ describe("confirmed resource effect sounds", () => {
           effect("draw_cards", Number.NaN),
           effect("gain_credits", Infinity),
           effect("draw_cards"),
-          effect("lose_credits", 3),
+          effect("lose_credits", 0),
         ]),
       ),
     ).toEqual([]);
+  });
+
+  it("distinguishes resolved losses from payments and private changes", () => {
+    const lost = event("trigger_ability", [effect("lose_credits", 3)]);
+    expect(resourceEffectSounds(lost)).toEqual([
+      { sound: "credit_loss", soundCount: 1 },
+    ]);
+    expect(
+      resourceEffectSounds(
+        event("resolve_choice", [
+          { ...effect("lose_credits", 2), visibility: "private_to_side" },
+        ]),
+      ),
+    ).toEqual([]);
+    const paid = event("install_card");
+    paid.publicPayload.installCostPaid = 3;
+    expect(resourceEffectSounds(paid)).toEqual([]);
   });
 
   it("does not infer effects from quotes, labels or resource totals", () => {
@@ -132,9 +152,9 @@ describe("confirmed resource effect sounds", () => {
     expect(
       publicEventsAfter(events, next.eventId).flatMap(resourceEffectSounds),
     ).toEqual([]);
-    expect(
-      publicEventsAfter(events, 1).flatMap(resourceEffectSounds),
-    ).toEqual([]);
+    expect(publicEventsAfter(events, 1).flatMap(resourceEffectSounds)).toEqual(
+      [],
+    );
   });
 });
 
