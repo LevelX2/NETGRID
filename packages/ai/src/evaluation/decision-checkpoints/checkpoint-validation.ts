@@ -4,6 +4,8 @@ import { FORBIDDEN_AI_INPUT_FIELDS } from "../../runtime/ai-decision-input";
 import { AI_RUNTIME_CHECKPOINT_SCHEMA_VERSION } from "./runtime-checkpoint";
 import {
   AI_DECISION_CHECKPOINT_SCHEMA_VERSION,
+  type AiDecisionCheckpointActionMatcher,
+  type AiDecisionCheckpointRunTargetExpectation,
   type AiDecisionCheckpointExpectationV1,
   type AiDecisionCheckpointV1,
 } from "./checkpoint-types";
@@ -21,6 +23,33 @@ const EXPECTATION_FIELDS = {
   decisionChain: true,
 } satisfies Record<keyof AiDecisionCheckpointExpectationV1, true>;
 
+const ACTION_FIELDS = {
+  actionId: true,
+  type: true,
+  sourceDefinitionId: true,
+  runnerAbility: true,
+  abilityId: true,
+  selectedSubtype: true,
+  hostedCreditTakeAmount: true,
+  hostedCreditAddAmount: true,
+  targetCardInstanceId: true,
+  targetDefinitionId: true,
+  targetServerId: true,
+  encounterWillEndRun: true,
+} satisfies Record<keyof AiDecisionCheckpointActionMatcher, true>;
+
+const RUN_TARGET_FIELDS = {
+  action: true,
+  actionId: true,
+  targetServerId: true,
+  pathPassability: true,
+  pathCost: true,
+  creditsAfterRun: true,
+  recommendation: true,
+  requiredEvidence: true,
+  forbiddenEvidence: true,
+} satisfies Record<keyof AiDecisionCheckpointRunTargetExpectation, true>;
+
 export class AiDecisionCheckpointValidationError extends Error {
   constructor(
     readonly code:
@@ -32,6 +61,47 @@ export class AiDecisionCheckpointValidationError extends Error {
     super(message);
     this.name = "AiDecisionCheckpointValidationError";
   }
+}
+
+function validateMatcher(value: object, fields: object, path: string) {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new AiDecisionCheckpointValidationError(
+      "fixture_invalid",
+      "Invalid checkpoint matcher: " + path,
+    );
+  const keys = Object.keys(value);
+  const unknown = keys.filter((key) => !Object.hasOwn(fields, key));
+  if (!keys.length || unknown.length)
+    throw new AiDecisionCheckpointValidationError(
+      "fixture_invalid",
+      !keys.length
+        ? "Empty checkpoint matcher: " + path
+        : "Unsupported checkpoint matcher fields: " +
+            path +
+            "." +
+            unknown.join(","),
+    );
+}
+
+function validateActionExpectations(
+  expectation: AiDecisionCheckpointExpectationV1,
+) {
+  for (const key of ["acceptableActions", "forbiddenActions"] as const) {
+    expectation[key]?.forEach((matcher, index) =>
+      validateMatcher(matcher, ACTION_FIELDS, key + "[" + index + "]"),
+    );
+  }
+  for (const key of ["rawScoreWinner", "planMappedAction"] as const) {
+    const matcher = expectation.decisionChain?.[key];
+    if (matcher !== undefined)
+      validateMatcher(matcher, ACTION_FIELDS, "decisionChain." + key);
+  }
+  expectation.runTargets?.forEach((target, index) => {
+    const path = "runTargets[" + index + "]";
+    validateMatcher(target, RUN_TARGET_FIELDS, path);
+    if (target.action !== undefined)
+      validateMatcher(target.action, ACTION_FIELDS, path + ".action");
+  });
 }
 
 export function validateAiDecisionCheckpoint(
@@ -110,5 +180,6 @@ export function validateAiDecisionCheckpoint(
       "Checkpoint has no behavioral expectation",
     );
   }
+  validateActionExpectations(fixture.expectation);
   return fixture;
 }

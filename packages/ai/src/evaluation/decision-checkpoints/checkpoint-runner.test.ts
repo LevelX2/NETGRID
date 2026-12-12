@@ -34,6 +34,36 @@ describe("AI decision checkpoints", () => {
     },
   );
 
+  it.each([
+    [
+      {
+        acceptableActions: [{ type: "mandatory_draw", sourceDefinitonId: 17 }],
+      },
+      "acceptableActions[0].sourceDefinitonId",
+    ],
+    [{ forbiddenActions: [{}] }, "forbiddenActions[0]"],
+    [
+      {
+        runTargets: [
+          { targetServerId: "hq", action: { actionType: "start_run" } },
+        ],
+      },
+      "runTargets[0].action.actionType",
+    ],
+    [{ runTargets: [{ serverId: "hq" }] }, "runTargets[0].serverId"],
+    [
+      { decisionChain: { planMappedAction: { hostedCreditsTakeAmount: 3 } } },
+      "decisionChain.planMappedAction.hostedCreditsTakeAmount",
+    ],
+  ] as const)(
+    "rejects an invalid nested condition at %s",
+    (expectation, path) => {
+      const current = fixture();
+      Object.assign(current.expectation, expectation);
+      expect(() => validateAiDecisionCheckpoint(current)).toThrowError(path);
+    },
+  );
+
   it("enforces an exact current action through the supported action matcher", () => {
     const current = fixture();
     const baseline = runAiDecisionCheckpoint(current);
