@@ -215,6 +215,11 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall", l
       symbolScale: 1,
     });
   }
+  // Auditor keeps its subroutine symbols at the full readable rule size.
+  if (cardDefinitionId === 1250) {
+    if (family !== "ice" || iceKind !== "sentry") throw new Error("Auditor requires the Sentry frame.");
+    result.rules.symbolScale = 1;
+  }
   // Emergency Footbridge keeps both rule symbols at the full readable rule size.
   if (cardDefinitionId === 1251) {
     if (family !== "ice" || iceKind !== "code_gate") throw new Error("Emergency Footbridge requires the Code Gate frame.");
