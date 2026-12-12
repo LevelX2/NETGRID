@@ -1,3 +1,10 @@
+import {
+  checkWorker,
+  startWorker,
+  prepareIllustration,
+  publishWorker,
+  workerTree,
+} from "./production-pool.ts";
 import { execFile, execFileSync, spawn } from "node:child_process";
 import {
   existsSync,
@@ -13,6 +20,7 @@ import {
   realpathSync,
   constants,
 } from "node:fs";
+import { Worker } from "node:worker_threads";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -52,6 +60,7 @@ import type {
 } from "./production-contract.ts";
 import {
   prepareSharedStage,
+  commitSharedStage,
   sharedStageFiles,
   sharedStageHead,
 } from "./shared-production.ts";
@@ -522,6 +531,12 @@ export async function prepareProduction(
     "Produktion benötigt eine konkrete menschliche Kartenfreigabe.",
     409,
   );
+  if (production.workerSlot && production.stage === "illustration") {
+    prepareIllustration(production, approvalHash);
+    return;
+  }
+  if (production.workerSlot && production.stage === "implementation")
+    checkWorker(production);
   if (production.sharedWorkspace) {
     prepareSharedStage(production, approvalHash);
     atomicJson(snapshotFile(production), {
@@ -550,7 +565,7 @@ export async function prepareProduction(
         409,
       );
     ensure(
-      !existsSync(production.workspace),
+      production.workerSlot || !existsSync(production.workspace),
       "PRODUCTION_WORKSPACE_EXISTS",
       "Produktionscheckout existiert ohne gebundenen Auftrag.",
       409,
@@ -558,14 +573,16 @@ export async function prepareProduction(
     const base = (
       await gitAsync(production.sourceRepository, ["rev-parse", "HEAD"])
     ).trim();
-    await gitAsync(production.sourceRepository, [
-      "worktree",
-      "add",
-      "-b",
-      `codex/studio-production-${basic.sessionId}`,
-      production.workspace,
-      base,
-    ]);
+    if (production.workerSlot) startWorker(production, base);
+    else
+      await gitAsync(production.sourceRepository, [
+        "worktree",
+        "add",
+        "-b",
+        `codex/studio-production-${basic.sessionId}`,
+        production.workspace,
+        base,
+      ]);
     // A registered addon may still be an uncommitted source in this private
     // application. Give the author that exact existing definition, so the
     // worker never has to invent a conflicting replacement for the same set.
@@ -662,7 +679,7 @@ export async function prepareProduction(
     job.layoutInitialized = true;
     atomicJson(recordFile, job);
   }
-  prepareProductionDependencies(production);
+  if (!production.workerSlot) prepareProductionDependencies(production);
   if (production.stage === "implementation")
     await refreshProductionCode(production, signal);
   signal?.throwIfAborted();
@@ -1297,6 +1314,16 @@ function publishArt(production: CardProduction): string[] {
               setId: collection.setId,
               assets: [],
             };
+      ensure(
+        !target.assets.some(
+          (item: { id: string; cardId: string }) =>
+            item.cardId !== asset.cardId &&
+            entries.some((entry: { id: string }) => entry.id === item.id),
+        ),
+        "PRODUCTION_ART_COLLISION",
+        "Die Bildkennung gehört bereits zu einer anderen Karte.",
+        409,
+      );
       target.assets = [
         ...target.assets.filter(
           (item: { id: string }) =>
@@ -1309,6 +1336,75 @@ function publishArt(production: CardProduction): string[] {
   }
   return [...new Set(published)];
 }
+let imageWorker: { key: string; worker: Worker } | undefined;
+
+async function activateImages(root: string) {
+  const key = JSON.stringify([
+    root,
+    ...[
+      "scripts/activate-card-image-manifests.mjs",
+      "scripts/check-release-product-boundary.mjs",
+      "packages/card-images/src/full-card-encoding.ts",
+    ].map((file) => sha(readFileSync(path.join(root, file)))),
+  ]);
+  if (imageWorker && imageWorker.key !== key) {
+    const previous = imageWorker;
+    imageWorker = undefined;
+    await previous.worker.terminate();
+  }
+  if (!imageWorker) {
+    const worker = new Worker(
+      new URL("./activate-images.mjs", import.meta.url),
+      { execArgv: [] },
+    );
+    imageWorker = { key, worker };
+    worker.once("exit", () => {
+      if (imageWorker?.worker === worker) imageWorker = undefined;
+    });
+  }
+  const { worker } = imageWorker;
+  return new Promise<void>((resolve, reject) => {
+    const clear = () => {
+      worker.off("error", failed);
+      worker.off("exit", exited);
+      worker.off("message", completed);
+      worker.unref();
+    };
+    const failed = (error: Error) => {
+      clear();
+      reject(error);
+    };
+    const exited = (code: number) =>
+      failed(
+        new StudioError(
+          "PRODUCTION_IMAGE_WORKER_EXIT",
+          `Bildprüfung vorzeitig beendet (${code}).`,
+          500,
+        ),
+      );
+    const completed = (result: {
+      error?: { message: string };
+      duration: number;
+      validation?: { files: number; decoded: number };
+    }) => {
+      clear();
+      if (result.error)
+        reject(Object.assign(new Error(result.error.message), result.error));
+      else {
+        console.info(
+          JSON.stringify({ code: "STUDIO_IMAGES_VERIFIED", ...result }),
+        );
+        resolve();
+      }
+    };
+    worker.once("message", completed);
+    worker.once("error", failed);
+    worker.once("exit", exited);
+    worker.ref();
+    worker.postMessage(root);
+  });
+}
+
 export async function publishProductionImageManifest(
   sourceRepository: string,
   manifest: { cards: unknown[] },
@@ -1347,12 +1443,7 @@ export async function publishProductionImageManifest(
   families[0].cardCount = manifest.cards.length;
   atomicJson(imageManifest, manifest);
   atomicJson(configurationFile, configuration);
-  const { activateCardImageManifests } = await import(
-    pathToFileURL(
-      path.join(sourceRepository, "scripts/activate-card-image-manifests.mjs"),
-    ).href
-  );
-  await activateCardImageManifests({ root: sourceRepository });
+  await activateImages(sourceRepository);
   assertCurrent();
 }
 
@@ -1609,7 +1700,39 @@ export async function verifyProduction(
   if (production.stage === "implementation") {
     const checks = implementationChecks(body.checks);
     progress("Code vorgelegt; warte auf den Prüf- und Übernahmeplatz.");
-    if (production.sharedWorkspace) {
+    if (production.workerSlot) {
+      files = await withProductionSource(
+        production.sourceRepository,
+        async () => {
+          signal.throwIfAborted();
+          assertCurrent();
+          ensure(
+            !git(production.sourceRepository, ["status", "--porcelain"]).trim(),
+            "PRODUCTION_WORKSPACE_DIRTY",
+            "Der gemeinsame Stand enthält ungesicherte Änderungen.",
+            409,
+          );
+          progress(
+            "Aktualisiere den Worker auf den gemeinsamen Produktionsstand.",
+          );
+          await refreshProductionCode(production, signal);
+          const changed = await codeFiles(production);
+          const tree = workerTree(production);
+          await checkImplementation(input, checks, signal, progress);
+          signal.throwIfAborted();
+          assertCurrent();
+          output.productionEvidence = {
+            stage: "implementation",
+            artifactHash: production.artifact.hash,
+            approvalHash: basic.approval!.decisionHash!,
+            files: changed,
+          };
+          publishWorker(production, output, tree);
+          return changed;
+        },
+        sourceWait,
+      );
+    } else if (production.sharedWorkspace) {
       files = await codeFiles(production);
       assertCurrent();
       await checkImplementation(input, checks, signal, progress);
@@ -1721,7 +1844,7 @@ export async function verifyProduction(
       unlinkSync(mapping);
       assertCurrent();
     }
-    if (!production.sharedWorkspace) {
+    if (!production.sharedWorkspace && !production.workerSlot) {
       const record = path.join(rootOf(production), "job.json");
       atomicJson(record, {
         ...JSON.parse(readFileSync(record, "utf8")),
@@ -1733,14 +1856,42 @@ export async function verifyProduction(
     }
   } else if (production.stage === "illustration") {
     assertCurrent();
-    files = publishArt(production);
+    if (production.workerSlot) {
+      selectedArt(production);
+      files = await withProductionSource(
+        production.sourceRepository,
+        async () => {
+          signal.throwIfAborted();
+          assertCurrent();
+          const target = {
+            ...production,
+            workspace: production.sourceRepository,
+            sharedWorkspace: true as const,
+          };
+          prepareSharedStage(target, basic.approval!.decisionHash!);
+          publishArt(production);
+          const changed = publishArt(target);
+          output.productionEvidence = {
+            stage: "illustration",
+            artifactHash: production.artifact.hash,
+            approvalHash: basic.approval!.decisionHash!,
+            files: changed,
+          };
+          commitSharedStage(target, output);
+          return changed;
+        },
+        sourceWait,
+      );
+    } else files = publishArt(production);
   } else {
     assertCurrent();
-    ({ files, faces } = await withProductionSource(
-      production.sourceRepository,
-      () => publishFaces(production, assertCurrent),
-      sourceWait,
-    ));
+    ({ files, faces } = production.sharedWorkspace
+      ? await publishFaces(production, assertCurrent)
+      : await withProductionSource(
+          production.sourceRepository,
+          () => publishFaces(production, assertCurrent),
+          sourceWait,
+        ));
   }
   return {
     stage: production.stage,

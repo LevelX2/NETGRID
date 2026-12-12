@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import {
+  startWorker,
+  workerTree,
+  publishWorker,
+  recoverWorker,
+} from "../src/production-pool.ts";
+import type { CardProduction } from "../src/production-contract.ts";
+import type { WorkerOutput } from "../src/adapter.ts";
+import { rebaseProductionCode } from "../src/production-code-rebase.ts";
+
+test("Drei Git-Worker erhalten die Arbeiten der anderen, prüfen den neuen Stand und geben nur integrierte Dateien frei", async (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "netgrid-pool-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const main = path.join(root, "main"),
+    source = path.join(root, "production");
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+  mkdirSync(main);
+  git(main, "init", "-b", "main");
+  git(main, "config", "core.autocrlf", "false");
+  git(main, "config", "user.name", "studio");
+  git(main, "config", "user.email", "studio@localhost");
+  writeFileSync(path.join(main, "base.txt"), "base\n");
+  git(main, "add", ".");
+  git(main, "commit", "-m", "base");
+  const base = git(main, "rev-parse", "HEAD");
+  git(main, "worktree", "add", "-b", "codex/studio-production", source, "main");
+  const cards = [1, 2, 3].map((workerSlot) => {
+    const workspace = path.join(root, "worker-" + workerSlot);
+    git(
+      main,
+      "worktree",
+      "add",
+      "-b",
+      "codex/studio-worker-" + workerSlot,
+      workspace,
+      base,
+    );
+    const jobDirectory = path.join(root, "job-" + workerSlot);
+    mkdirSync(jobDirectory);
+    const p = {
+      workerSlot,
+      sourceRepository: source,
+      workspace,
+      jobDirectory,
+      artifact: { hash: "card" + workerSlot },
+    } as CardProduction;
+    startWorker(p, base);
+    writeFileSync(
+      path.join(jobDirectory, "job.json"),
+      JSON.stringify({
+        base,
+        workspace,
+        approvalHash: "user",
+        artifactHash: p.artifact.hash,
+      }),
+    );
+    writeFileSync(
+      path.join(workspace, workerSlot + ".txt"),
+      p.artifact.hash + "\n",
+    );
+    assert.throws(() => startWorker(p, base), {
+      code: "PRODUCTION_WORKER_DIRTY",
+    });
+    return p;
+  });
+  assert.throws(() => startWorker({ ...cards[0]!, workerSlot: 2 }, base), {
+    code: "PRODUCTION_WORKER_INVALID",
+  });
+  for (const p of cards) {
+    const file = p.workerSlot + ".txt";
+    await rebaseProductionCode(p, [file], {
+      prepare: () => {},
+      remove: () => {},
+    });
+    const tree = workerTree(p);
+    const output = {
+      productionEvidence: {
+        approvalHash: "user",
+        artifactHash: p.artifact.hash,
+        stage: "implementation",
+        files: [file],
+      },
+    } as WorkerOutput;
+    assert.throws(() => publishWorker(p, output, "invalid"), {
+      code: "PRODUCTION_WORKER_DRIFT",
+    });
+    publishWorker(p, output, tree);
+    const published = git(source, "rev-parse", "HEAD");
+    assert.equal(git(p.workspace, "status", "--porcelain"), "");
+    assert.equal(git(p.workspace, "rev-parse", "HEAD"), published);
+    assert.deepEqual(recoverWorker(p, "user"), output);
+    assert.equal(git(source, "rev-parse", "HEAD"), published);
+    assert.throws(() => recoverWorker(p, "foreign"), {
+      code: "PRODUCTION_WORKER_BINDING",
+    });
+  }
+  assert.equal(git(main, "rev-parse", "HEAD"), base);
+  for (const p of cards) {
+    assert.equal(
+      readFileSync(path.join(source, p.workerSlot + ".txt"), "utf8"),
+      p.artifact.hash + "\n",
+    );
+    startWorker(p, git(source, "rev-parse", "HEAD"));
+  }
+});
