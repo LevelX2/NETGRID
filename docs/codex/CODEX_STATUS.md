@@ -735,7 +735,9 @@ vollständig geprüft und aktiviert. Quellen und Vergleichsgalerie führt die
 Native Installation und Rez, verpflichtende Regions-Rezzes sowie Pavit
 Bharats gültiges Fenster nach der letzten ICE sind samt Replay und gerenderter
 DE-/EN-/FR-Chronik aus beiden Sichten geprüft. Alle 51 regulären Upgrades
-sind damit zweisprachig.
+sind damit zweisprachig. Die Engine bietet Pavit Bharat ausschließlich
+im Bewegungsfenster nach dem letzten ICE des Quellforts zum Rezzen an.
+Das gilt auch bei einer Installation aus dem Archiv.
 
 Auch alle 38 Operations dieser drei Sets besitzen englische Vollbilder:
 Originalset 27, Proteus acht und Classic drei. Die vorhandenen Illustrationen
@@ -1100,11 +1102,6 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
 
 ## Aktuelle Arbeit
 
-- Die native Upgrade-Prüfung zeigt ein bestehendes Timingproblem bei Pavit
-  Bharat: Die Korp-Hauptphase bietet Rezzen an, obwohl die Auflösung erst
-  nach dem letzten ICE des Quellforts erlaubt ist. Die Ausführung weist das
-  zu frühe Angebot ab; das zulässige Runfenster funktioniert. Die gemeinsame
-  Angebotsprojektion muss die vorhandene Lifecycle-Bedingung berücksichtigen.
 - Die Sonderprüfung zur Engine-/KI-Generik erfasste am 08.12.2026 alle Karten
   622, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636,
   637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650,

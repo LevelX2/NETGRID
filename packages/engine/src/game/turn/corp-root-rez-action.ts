@@ -1,3 +1,4 @@
+import { requiresLastIceRezWindow } from "./root-rez-timing";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { withHostedCreditReservePreparation } from "../economy/hosted-credit-reserve-quote";
 import { quoteCorpRootRezCost } from "../payment";
@@ -19,7 +20,14 @@ export function buildCorpRootRezAction(
   } = { quote: quoteCorpRootRezCost, action: buildLegalAction },
 ): LegalAction | undefined {
   const quote = deps.quote(state, cardId);
-  if (!quote.canPay || state.cardInstances[cardId]?.rezzed) return undefined;
+  const card = state.cardInstances[cardId];
+  if (
+    !quote.canPay ||
+    !card ||
+    card.rezzed ||
+    requiresLastIceRezWindow(card.definitionId)
+  )
+    return undefined;
   const action = deps.action(
     state,
     "corp",

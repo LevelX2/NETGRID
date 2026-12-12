@@ -1,3 +1,4 @@
+import { openCorpArchivesRootRezChoice } from "../../game/install/corp-archives-root-install";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -838,6 +839,39 @@ describe("PRO019 rule-contract baseline utilities", () => {
     expect(
       replayEvents(replayStart, state.eventLog.slice(replayStartIndex)).ok,
     ).toBe(true);
+  });
+
+  it("excludes a last-ICE rez from the Corp main phase while ordinary root cards remain payable", () => {
+    const state = corpActionState("last-ice-rez-main-phase");
+    const restricted = addCorpRoot(state, PAVIT, "restricted", "r1", false);
+    const ordinary = addCorpRoot(state, SIMPLE_ASSET, "ordinary", "r1", false);
+    addCorpIce(state, WALL, "fort_ice", "r1", true);
+    addCorpHq(state, SIMPLE_UPGRADE, "replacement_root");
+    addCorpHq(state, WALL, "replacement_ice");
+    const offers = getLegalActions(state, "corp")
+      .filter((action) => action.type === "rez_card")
+      .map((action) => action.source);
+    expect(offers).toContain(ordinary);
+    expect(offers).not.toContain(restricted);
+  });
+
+  it("keeps a last-ICE card unrezzed after installation from Archives", () => {
+    const state = corpActionState("last-ice-archives");
+    const target = addCorpRoot(state, PAVIT, "restricted", "r1", false);
+    openCorpArchivesRootRezChoice(state, {
+      family: "corp_archives_root_install_rez",
+      originActionId: "install",
+      sourceCardInstanceId: addCorpRoot(state, SIMPLE_ASSET, "source", "r2"),
+      sourceCardDefinitionId: SIMPLE_ASSET,
+      sourceCapabilityKey: "install",
+      targetCardInstanceId: target,
+      targetCardDefinitionId: PAVIT,
+      targetServerId: "r1",
+      createdAtStateVersion: state.stateVersion,
+    });
+    expect(state.pendingChoice?.options.map((option) => option.value)).toEqual([
+      "decline",
+    ]);
   });
 
   it("offers Pavit only at server approach and replaces fort cards through a redacted HQ choice", () => {
