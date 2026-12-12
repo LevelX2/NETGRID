@@ -279,12 +279,12 @@ describe("formatChronicleEvent", () => {
       importance: "important",
       visibility: "public",
       title:
-        "Du hast mit Strategic Planning Group eine zusätzliche Karte gezogen und eine der beiden gezogenen Karten unter R&D gelegt.",
+        "Du hast mit Strategic Planning Group eine zusätzliche Karte gezogen und eine der beiden gezogenen Karten unter F&E gelegt.",
       cardDefinitionId: 29,
       cardTitle: "Strategic Planning Group",
     });
     expect(runnerItem.title).toBe(
-      "Die Korp hat mit Strategic Planning Group eine zusätzliche Karte gezogen und eine der beiden gezogenen Karten unter R&D gelegt.",
+      "Die Korp hat mit Strategic Planning Group eine zusätzliche Karte gezogen und eine der beiden gezogenen Karten unter F&E gelegt.",
     );
     expect(corpItem.chips).toEqual(
       expect.arrayContaining([
@@ -293,7 +293,7 @@ describe("formatChronicleEvent", () => {
         "+1 durch Strategic Planning Group",
         "2 gezogen",
         "1 nach HQ",
-        "1 unter R&D",
+        "1 unter F&E",
       ]),
     );
     expect(JSON.stringify(corpItem)).not.toContain("must-not-appear");
@@ -317,7 +317,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Korp hat mit Strategic Planning Group eine zusätzliche Karte gezogen und eine der 4 gezogenen Karten unter R&D gelegt.",
+      "Die Korp hat mit Strategic Planning Group eine zusätzliche Karte gezogen und eine der 4 gezogenen Karten unter F&E gelegt.",
     );
     expect(item.chips).toEqual(
       expect.arrayContaining([
@@ -325,7 +325,7 @@ describe("formatChronicleEvent", () => {
         "+1 durch Strategic Planning Group",
         "4 gezogen",
         "3 nach HQ",
-        "1 unter R&D",
+        "1 unter F&E",
       ]),
     );
   });
@@ -336,7 +336,7 @@ describe("formatChronicleEvent", () => {
     const hqShuffleItem = formatChronicleEvent(hqShuffleEvent, "runner");
 
     expect(spgItem.title).toBe(
-      "Die Korp hat mit Strategic Planning Group eine zusätzliche Karte gezogen und eine der 6 gezogenen Karten unter R&D gelegt.",
+      "Die Korp hat mit Strategic Planning Group eine zusätzliche Karte gezogen und eine der 6 gezogenen Karten unter F&E gelegt.",
     );
     expect(spgItem.chips).toEqual(
       expect.arrayContaining([
@@ -344,11 +344,11 @@ describe("formatChronicleEvent", () => {
         "+1 durch Strategic Planning Group",
         "6 gezogen",
         "5 nach HQ",
-        "1 unter R&D",
+        "1 unter F&E",
       ]),
     );
     expect(hqShuffleItem.title).toBe(
-      "Die Korp hat mit Corporate Shuffle eine verdeckte HQ-Karte in R&D gemischt.",
+      "Die Korp hat mit Corporate Shuffle eine verdeckte HQ-Karte in F&E gemischt.",
     );
     expect(JSON.stringify([spgEvent, hqShuffleEvent])).not.toContain(
       "selectedCardId",
@@ -439,9 +439,9 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
 
-    expect(item.title).toBe("Du hast einen Run auf R&D gestartet.");
+    expect(item.title).toBe("Du hast einen Run auf F&E gestartet.");
     expect(item.chips).toContain("Run");
-    expect(item.chips).toContain("R&D");
+    expect(item.chips).toContain("F&E");
   });
 
   it.each([
@@ -872,10 +872,10 @@ describe("formatChronicleEvent", () => {
       ]),
     );
     expect(dumpsterItem).toMatchObject({
-      title: "Dumpster: Subroutine 1 leitet den Run auf Archive um.",
+      title: "Dumpster: Subroutine 1 leitet den Run auf Archiv um.",
       description:
         "Der Runner gilt dort als am letzten ICE des Data Forts vorbeigekommen.",
-      groupLabel: "Run auf Archive",
+      groupLabel: "Run auf Archiv",
       category: "run",
       importance: "important",
     });
@@ -884,12 +884,12 @@ describe("formatChronicleEvent", () => {
         "Dumpster",
         "Subroutine 1",
         "Run umgeleitet",
-        "Archive",
+        "Archiv",
         "Letztes ICE passiert",
       ]),
     );
     expect(chronicleRunGroupLabelFromEvent(trapdoor)).toBe("Run auf Remote 1");
-    expect(chronicleRunGroupLabelFromEvent(dumpster)).toBe("Run auf Archive");
+    expect(chronicleRunGroupLabelFromEvent(dumpster)).toBe("Run auf Archiv");
   });
 
   it("distinguishes Entrapment redirects without rezzed ICE and declined payment", () => {
@@ -980,7 +980,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(returned.title).toBe(
-      "Die Korp hat Twisty Passages nach dem Passieren auf R&D ins HQ zurückgenommen.",
+      "Die Korp hat Twisty Passages nach dem Passieren auf F&E ins HQ zurückgenommen.",
     );
     expect(returned.description).toBe(
       "Twisty Passages wurde statt 1 Credit zu zahlen uninstalliert und im HQ gespeichert.",
@@ -991,13 +991,13 @@ describe("formatChronicleEvent", () => {
     expect(returned.cardDefinitionId).toBe(101);
     expect(returned.cardTitle).toBe("Twisty Passages");
     expect(returned.chips).toEqual(
-      expect.arrayContaining(["Twisty Passages", "Post-Pass", "HQ", "R&D"]),
+      expect.arrayContaining(["Twisty Passages", "Post-Pass", "HQ", "F&E"]),
     );
     expect(paid.title).toBe(
       "Die Korp hat 1 Credit für Twisty Passages nach dem Passieren bezahlt.",
     );
     expect(paid.description).toBe(
-      "Twisty Passages bleibt auf R&D installiert; der Run läuft weiter.",
+      "Twisty Passages bleibt auf F&E installiert; der Run läuft weiter.",
     );
     expect(paid.chips).toEqual(
       expect.arrayContaining(["Twisty Passages", "Post-Pass", "1 Credit"]),
@@ -1031,7 +1031,7 @@ describe("formatChronicleEvent", () => {
       actor: "runner",
       cardDefinitionId: 306,
       cardTitle: "Inside Job",
-      groupLabel: "Run auf R&D",
+      groupLabel: "Run auf F&E",
     });
     expect(runnerItem.chips).toEqual(
       expect.arrayContaining([
@@ -1039,7 +1039,7 @@ describe("formatChronicleEvent", () => {
         "Auto-Pass",
         "Simple Code Gate ICE",
         "ICE 2",
-        "R&D",
+        "F&E",
       ]),
     );
   });
@@ -1055,14 +1055,14 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe("Der Runner hat den Run abgebrochen.");
-    expect(item.description).toBe("Auf R&D wurde keine Karte zugegriffen.");
+    expect(item.description).toBe("Auf F&E wurde keine Karte zugegriffen.");
     expect(item.category).toBe("run");
     expect(item.chips).toEqual([
       "Runner",
       "Run",
       "Jack-out",
       "Kein Zugriff",
-      "R&D",
+      "F&E",
     ]);
   });
 
@@ -1097,7 +1097,7 @@ describe("formatChronicleEvent", () => {
       actor: "runner",
       cardDefinitionId: 434,
       cardTitle: "Ball and Chain",
-      groupLabel: "Run auf R&D",
+      groupLabel: "Run auf F&E",
     });
     expect(alreadyRezzed?.title).toBe(
       "Du hast wegen Ball and Chain 2 Credits für die Begegnung mit Simple Barrier ICE bezahlt.",
@@ -1115,7 +1115,7 @@ describe("formatChronicleEvent", () => {
     );
     expect(newlyRezzedWithoutCredits).toMatchObject({
       importance: "critical",
-      groupLabel: "Run auf R&D",
+      groupLabel: "Run auf F&E",
     });
     expect(newlyRezzedWithoutCredits?.chips).toEqual(
       expect.arrayContaining(["2 Credits fehlen", "Run endet"]),
@@ -1172,7 +1172,7 @@ describe("formatChronicleEvent", () => {
     expect(item).toMatchObject({
       cardDefinitionId: 74,
       cardTitle: "Coyote",
-      groupLabel: "Run auf R&D",
+      groupLabel: "Run auf F&E",
     });
     expect(item.chips).toEqual(
       expect.arrayContaining([
@@ -1198,7 +1198,7 @@ describe("formatChronicleEvent", () => {
 
     expect(item.title).toBe("Der Runner hat den Run für 1 Credit abgebrochen.");
     expect(item.description).toBe(
-      "Viral 15: Jack-out bezahlt; auf R&D wurde keine Karte zugegriffen und kein Programm getrasht.",
+      "Viral 15: Jack-out bezahlt; auf F&E wurde keine Karte zugegriffen und kein Programm getrasht.",
     );
     expect(item.cardDefinitionId).toBe(488);
     expect(item.chips).toEqual(
@@ -1275,7 +1275,7 @@ describe("formatChronicleEvent", () => {
       "Du hast Startup Immolator erschöpft, das passierte ICE getrasht und 3 Credits bezahlt.",
     );
     expect(item.description).toBe(
-      "Quelle und Ziel sind öffentlich: Startup Immolator wurde erschöpft; das Ziel-ICE wurde in die Archive bewegt.",
+      "Quelle und Ziel sind öffentlich: Startup Immolator wurde erschöpft; das Ziel-ICE wurde ins Archiv bewegt.",
     );
     expect(item.category).toBe("run");
     expect(item.visibility).toBe("public");
@@ -1284,7 +1284,7 @@ describe("formatChronicleEvent", () => {
       expect.arrayContaining([
         "Startup Immolator",
         "ICE getrasht",
-        "Archive",
+        "Archiv",
         "3 Credits",
       ]),
     );
@@ -2043,7 +2043,7 @@ describe("formatChronicleEvent", () => {
     const corpItem = formatChronicleEvent(event, "corp");
 
     expect(runnerItem.title).toBe(
-      "Die Korp-KI hat 2 Agenden aus HQ mit Corporate Downsizing vorgezeigt, 2 Karten in R&D gemischt und 10 Credits erhalten.",
+      "Die Korp-KI hat 2 Agenden aus HQ mit Corporate Downsizing vorgezeigt, 2 Karten in F&E gemischt und 10 Credits erhalten.",
     );
     expect(runnerItem.description).toBe(
       "Gezeigt: Simple Agenda und Hostile Takeover. Kombinierte Agendapunkte: 5 Agendapunkte.",
@@ -2055,11 +2055,11 @@ describe("formatChronicleEvent", () => {
         "2 Agenden",
         "5 Agendapunkte",
         "+10 Credits",
-        "2 nach R&D",
+        "2 nach F&E",
       ]),
     );
     expect(corpItem.title).toBe(
-      "Du hast 2 Agenden aus HQ mit Corporate Downsizing vorgezeigt, 2 Karten in R&D gemischt und 10 Credits erhalten.",
+      "Du hast 2 Agenden aus HQ mit Corporate Downsizing vorgezeigt, 2 Karten in F&E gemischt und 10 Credits erhalten.",
     );
     expect(shouldSuppressChronicleEventItem(event)).toBe(false);
   });
@@ -2084,7 +2084,7 @@ describe("formatChronicleEvent", () => {
     const item = formatChronicleEvent(event, "runner");
 
     expect(item.title).toBe(
-      "Die Korp hat mit Corporate Downsizing keine Agenda aus HQ vorgezeigt, keine Karte in R&D gemischt und 0 Credits erhalten.",
+      "Die Korp hat mit Corporate Downsizing keine Agenda aus HQ vorgezeigt, keine Karte in F&E gemischt und 0 Credits erhalten.",
     );
     expect(item.description).toBe("Kombinierte Agendapunkte: 0 Agendapunkte.");
     expect(item.chips).toEqual(
@@ -2093,7 +2093,7 @@ describe("formatChronicleEvent", () => {
         "0 Agenden",
         "0 Agendapunkte",
         "+0 Credits",
-        "0 nach R&D",
+        "0 nach F&E",
       ]),
     );
     expect(JSON.stringify(item)).not.toContain("hqAgendaChoiceCount");
@@ -3168,24 +3168,24 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(immediate.title).toBe(
-      "Du hast Record Reconstructor genutzt: 2 offene Archives-Karten oben auf R&D gelegt.",
+      "Du hast Record Reconstructor genutzt: 2 offene Archivkarten oben auf F&E gelegt.",
     );
     expect(immediate.description).toBe(
-      "4 offene Archives-Karten wurden vorher gemischt; es gab keinen normalen Archives-Zugriff.",
+      "4 offene Archivkarten wurden vorher gemischt; es gab keinen normalen Archiv-Zugriff.",
     );
     expect(immediate.chips).toEqual(
       expect.arrayContaining([
         "Record Reconstructor",
-        "Archives",
-        "R&D",
+        "Archiv",
+        "F&E",
         "2 bewegt",
       ]),
     );
     expect(protectedRun.title).toBe(
-      "Du hast Record Reconstructor abgeschlossen: 2 offene Archives-Karten oben auf R&D gelegt.",
+      "Du hast Record Reconstructor abgeschlossen: 2 offene Archivkarten oben auf F&E gelegt.",
     );
     expect(protectedRun.description).toBe(
-      "3 offene Archives-Karten wurden vorher gemischt; es gab keinen normalen Archives-Zugriff.",
+      "3 offene Archivkarten wurden vorher gemischt; es gab keinen normalen Archiv-Zugriff.",
     );
     expect(JSON.stringify(protectedRun)).not.toContain("cardInstances");
   });
@@ -3217,14 +3217,14 @@ describe("formatChronicleEvent", () => {
       "Du hast Gypsy™ Schedule Analyzer abgeschlossen: Simple Agenda gefunden und in HQ gespeichert.",
     );
     expect(item.description).toBe(
-      "Aufgedeckt: Simple Economy Operation, Simple Barrier ICE, Simple Agenda. 2 Nicht-Agenda-Karten wurden in R&D gemischt; es gab keinen normalen Zugriff.",
+      "Aufgedeckt: Simple Economy Operation, Simple Barrier ICE, Simple Agenda. 2 Nicht-Agenda-Karten wurden in F&E gemischt; es gab keinen normalen Zugriff.",
     );
     expect(item.category).toBe("run");
     expect(item.visibility).toBe("public");
     expect(item.chips).toEqual(
       expect.arrayContaining([
         "Gypsy™ Schedule Analyzer",
-        "R&D Reveal",
+        "F&E Reveal",
         "Top 3",
         "Agenda nach HQ",
         "2 gemischt",
@@ -3253,7 +3253,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Gypsy™ Schedule Analyzer: Simple Agenda aus R&D aufgedeckt.",
+      "Du hast Gypsy™ Schedule Analyzer: Simple Agenda aus F&E aufgedeckt.",
     );
     expect(item.description).toBe(
       "Aufgedeckt: Simple Economy Operation, Simple Agenda. Eine Agenda wurde gefunden; nach Bestätigung wird sie in HQ gespeichert.",
@@ -3261,7 +3261,7 @@ describe("formatChronicleEvent", () => {
     expect(item.chips).toEqual(
       expect.arrayContaining([
         "Gypsy™ Schedule Analyzer",
-        "R&D Reveal",
+        "F&E Reveal",
         "Karte 2",
         "Agenda gefunden",
       ]),
@@ -3289,15 +3289,15 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Gypsy™ Schedule Analyzer abgeschlossen: keine Agenda in R&D gefunden.",
+      "Du hast Gypsy™ Schedule Analyzer abgeschlossen: keine Agenda in F&E gefunden.",
     );
     expect(item.description).toBe(
-      "Aufgedeckt: Simple Economy Operation, Simple Barrier ICE. 2 aufgedeckte Karten wurden in R&D gemischt; es gab keinen normalen Zugriff.",
+      "Aufgedeckt: Simple Economy Operation, Simple Barrier ICE. 2 aufgedeckte Karten wurden in F&E gemischt; es gab keinen normalen Zugriff.",
     );
     expect(item.chips).toEqual(
       expect.arrayContaining([
         "Gypsy™ Schedule Analyzer",
-        "R&D Reveal",
+        "F&E Reveal",
         "Top 2",
         "Keine Agenda",
         "2 gemischt",
@@ -3332,12 +3332,12 @@ describe("formatChronicleEvent", () => {
     const resolvedItem = formatChronicleEvent(resolved, "corp");
 
     expect(activatedItem.title).toBe(
-      "Die Runner-KI hat Technician Lover genutzt und die oberste R&D-Karte angesehen.",
+      "Die Runner-KI hat Technician Lover genutzt und die oberste F&E-Karte angesehen.",
     );
     expect(activatedItem.category).toBe("hidden");
     expect(activatedItem.visibility).toBe("public");
     expect(activatedItem.chips).toEqual(
-      expect.arrayContaining(["Technician Lover", "R&D", "1 angesehen"]),
+      expect.arrayContaining(["Technician Lover", "F&E", "1 angesehen"]),
     );
     expect(resolvedItem.title).toBe(activatedItem.title);
     expect(resolvedItem.title).not.toContain("Entscheidung beantwortet");
@@ -3508,12 +3508,12 @@ describe("formatChronicleEvent", () => {
       "Wall of Ice: Subroutine 2 macht 2 Net Damage.",
       "Wall of Ice: Subroutine 3 beendet den Run.",
     ]);
-    expect(items[0]?.description).toBe("2 Karten wurden in den Heap bewegt.");
+    expect(items[0]?.description).toBe("2 Karten wurden in die Ablage bewegt.");
     expect(items[0]?.chips).toEqual(
       expect.arrayContaining([
         "Subroutine 1",
         "2 Net Damage",
-        "2 Heap",
+        "2 Ablage",
         "Wall of Ice",
       ]),
     );
@@ -3584,7 +3584,7 @@ describe("formatChronicleEvent", () => {
     expect(hit[0]?.title).toBe(
       "Brain Drain: Subroutine 1 würfelt eine 1 und macht 3 Core Damage.",
     );
-    expect(hit[0]?.description).toBe("3 Karten wurden in den Heap bewegt.");
+    expect(hit[0]?.description).toBe("3 Karten wurden in die Ablage bewegt.");
     expect(hit[0]?.chips).toEqual(
       expect.arrayContaining([
         "Subroutine 1",
@@ -3696,7 +3696,7 @@ describe("formatChronicleEvent", () => {
       "Bug Zapper: Subroutine 1 macht 3 Net Damage; 2 durch Shield verhindert, Ergebnis 1 Net Damage.",
     );
     expect(partialItem?.description).toBe(
-      "eine Karte wurde in den Heap bewegt.",
+      "eine Karte wurde in die Ablage bewegt.",
     );
   });
 
@@ -3741,7 +3741,7 @@ describe("formatChronicleEvent", () => {
       "Banpei: Subroutine 2 beendet den Run.",
     ]);
     expect(items[0]?.description).toBe(
-      "Simple Decoder wurde in den Heap bewegt.",
+      "Simple Decoder wurde in die Ablage bewegt.",
     );
     expect(items[0]?.chips).toEqual(
       expect.arrayContaining([
@@ -3918,7 +3918,7 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du hast Simple Barrier ICE in R&D getrasht und 3 Credits bezahlt.",
+      "Du hast Simple Barrier ICE in F&E getrasht und 3 Credits bezahlt.",
     );
     expect(item.category).toBe("card");
     expect(item.importance).toBe("important");
@@ -3928,7 +3928,7 @@ describe("formatChronicleEvent", () => {
       "Core Command",
       "Trashen",
       "3 Credits",
-      "R&D",
+      "F&E",
     ]);
   });
 
@@ -4002,7 +4002,7 @@ describe("formatChronicleEvent", () => {
     const item = formatChronicleEvent(event, "runner");
 
     expect(item.title).toBe(
-      "Die Korp-KI hat mit Corporate Shuffle eine verdeckte HQ-Karte in R&D gemischt.",
+      "Die Korp-KI hat mit Corporate Shuffle eine verdeckte HQ-Karte in F&E gemischt.",
     );
     expect(item.description).toBe(
       "Die Identität der gewählten HQ-Karte bleibt für den Runner verborgen.",
@@ -4038,14 +4038,14 @@ describe("formatChronicleEvent", () => {
 
     expect(formatChronicleEvent(revealed, "runner")).toMatchObject({
       title:
-        "Die Korp-KI hat mit Reclamation Project 2 ICE aus Archives gezeigt und nach HQ genommen.",
+        "Die Korp-KI hat mit Reclamation Project 2 ICE aus Archiv gezeigt und nach HQ genommen.",
       description: "Gezeigt: Fire Wall und Wall of Static.",
       visibility: "public",
       cardDefinitionId: 22,
     });
     expect(formatChronicleEvent(empty, "runner")).toMatchObject({
       title:
-        "Die Korp-KI hat mit Reclamation Project kein ICE aus Archives gewählt.",
+        "Die Korp-KI hat mit Reclamation Project kein ICE aus Archiv gewählt.",
       description: "Es wurde keine Karte gezeigt oder nach HQ genommen.",
     });
   });
@@ -4291,9 +4291,9 @@ describe("formatChronicleEvent", () => {
     expect(pattel.chips).toEqual(
       expect.arrayContaining(["Pattel's Virus", "+1 Virus", "2 auf ICE"]),
     );
-    expect(pox.title).toBe("Du hast 1 Pox-Counter auf R&D gelegt.");
+    expect(pox.title).toBe("Du hast 1 Pox-Counter auf F&E gelegt.");
     expect(pox.chips).toEqual(
-      expect.arrayContaining(["Pox", "+1 Virus", "R&D", "3 dort"]),
+      expect.arrayContaining(["Pox", "+1 Virus", "F&E", "3 dort"]),
     );
   });
 
@@ -6109,10 +6109,10 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Die Korp hat Bel-Digmo Antibody gerezzt und durch seine Fähigkeit in R&D gemischt.",
+      "Die Korp hat Bel-Digmo Antibody gerezzt und durch seine Fähigkeit in F&E gemischt.",
     );
     expect(item.chips).toEqual(
-      expect.arrayContaining(["Rez", "Bel-Digmo Antibody", "R&D", "Gemischt"]),
+      expect.arrayContaining(["Rez", "Bel-Digmo Antibody", "F&E", "Gemischt"]),
     );
   });
 
@@ -6699,11 +6699,11 @@ describe("formatChronicleEvent", () => {
     expect(steal.title).toBe(
       "Du hast Project Agenda aus HQ gestohlen und 2 Agenda-Punkte erhalten.",
     );
-    expect(trash.title).toBe("Du hast PAD Campaign aus R&D getrasht.");
+    expect(trash.title).toBe("Du hast PAD Campaign aus F&E getrasht.");
     expect(done.title).toBe("Du hast den Archiv-Zugriff abgeschlossen.");
     expect(steal.chips).toContain("HQ");
-    expect(trash.chips).toContain("R&D");
-    expect(done.chips).toContain("Archive");
+    expect(trash.chips).toContain("F&E");
+    expect(done.chips).toContain("Archiv");
   });
 
   it("describes public stack-search reveals with the selected card and destination", () => {
@@ -7472,7 +7472,7 @@ describe("formatChronicleEvent", () => {
     );
     expect(edgerunner.chips).toContain("3 offen");
     expect(securityPurge.title).toBe(
-      "Die Korp hat Security Purge gescored und 3 R&D-Karten aufgedeckt.",
+      "Die Korp hat Security Purge gescored und 3 F&E-Karten aufgedeckt.",
     );
     expect(securityPurge.description).toContain(
       "Aufgedeckt: Simple Economy Operation, Simple Economy Asset.",
@@ -8299,7 +8299,7 @@ describe("formatChronicleEvent", () => {
       /Simple Agenda|simple_agenda|Secret Region Upgrade|secret_region_upgrade/,
     );
     expect(privateSideItems[0]?.title).toBe(
-      "Eine verdeckte Karte wurde in den Heap gelegt.",
+      "Eine verdeckte Karte wurde in die Ablage gelegt.",
     );
     expect(privateSideItems[0]?.visibility).toBe("redacted");
     expect(JSON.stringify(privateSideItems[0])).not.toMatch(
@@ -8814,10 +8814,10 @@ describe("formatChronicleEvent", () => {
       "Du hast 1 Net Damage durch Bel-Digmo Antibody erlitten.",
     );
     expect(items[0]?.description).toBe(
-      "eine Karte wurde dadurch in den Heap bewegt.",
+      "eine Karte wurde dadurch in die Ablage bewegt.",
     );
     expect(items[0]?.chips).toEqual(
-      expect.arrayContaining(["Access-Effekt", "Bel-Digmo Antibody", "1 Heap"]),
+      expect.arrayContaining(["Access-Effekt", "Bel-Digmo Antibody", "1 Ablage"]),
     );
     expect(items[0]?.groupLabel).toBe("Run");
   });
@@ -8853,13 +8853,13 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(firstAccess.title).toBe(
-      "Du hast auf Pattel Antibody in R&D zugegriffen.",
+      "Du hast auf Pattel Antibody in F&E zugegriffen.",
     );
     expect(secondAccess.title).toBe(
-      "Du hast auf Bel-Digmo Antibody in R&D zugegriffen, weil die Korp 3 Highlighter-Counter hat.",
+      "Du hast auf Bel-Digmo Antibody in F&E zugegriffen, weil die Korp 3 Highlighter-Counter hat.",
     );
     expect(secondAccess.description).toBe(
-      "Das ist Zugriff 2 von 3; Highlighter erlaubt diesen zusätzlichen R&D-Zugriff.",
+      "Das ist Zugriff 2 von 3; Highlighter erlaubt diesen zusätzlichen F&E-Zugriff.",
     );
     expect(secondAccess.chips).toEqual(
       expect.arrayContaining(["3 Highlighter", "Zugriff 2/3"]),
@@ -8939,11 +8939,11 @@ describe("formatChronicleEvent", () => {
 
     expect(items.map((item) => item.title)).toEqual([
       "Die Korp hat 1 Highlighter-Counter durch Highlighter erhalten.",
-      "R&D hat 1 Socket-Counter durch Viral Pipeline erhalten.",
+      "F&E hat 1 Socket-Counter durch Viral Pipeline erhalten.",
       "Die Korp hat 1 Cascade-Counter durch Cascade erhalten.",
     ]);
     expect(items.at(2)?.description).toBe(
-      "Nach einem erfolgreichen Run auf R&D hat die Korp 1 Cascade-Counter erhalten. Je 2 Cascade-Counter zwingen die Korp zu Beginn ihres Zugs, 1 offene Karte aus R&D ins Archiv zu legen.",
+      "Nach einem erfolgreichen Run auf F&E hat die Korp 1 Cascade-Counter erhalten. Je 2 Cascade-Counter zwingen die Korp zu Beginn ihres Zugs, 1 offene Karte aus F&E ins Archiv zu legen.",
     );
   });
 

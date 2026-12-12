@@ -53,7 +53,9 @@ it.each(["de", "en", "fr"] as const)(
       expect(actions).toHaveLength(2);
       expect(new Set(labels).size).toBe(2);
       expect(labels.some((label) => label.includes("HQ"))).toBe(true);
-      expect(labels.some((label) => label.includes("R&D"))).toBe(true);
+      expect(
+        labels.some((label) => label.includes(locale === "de" ? "F&E" : "R&D")),
+      ).toBe(true);
       const menu = renderToStaticMarkup(
         provider(
           createElement(CardActionsPopover, {
@@ -112,7 +114,9 @@ it.each(["de", "en", "fr"] as const)(
             expect(damageTitles).toHaveLength(1);
             expect(damageTitles[0]).toContain(presentations[731]!.title);
             if (hand) {
-              expect(damageTitles[0]).toContain(server === "hq" ? "HQ" : "R&D");
+              expect(damageTitles[0]).toContain(
+                server === "hq" ? "HQ" : locale === "de" ? "F&E" : "R&D",
+              );
               expect(
                 titles.filter((title) =>
                   title.includes(presentations[731]!.title),
@@ -122,7 +126,9 @@ it.each(["de", "en", "fr"] as const)(
             expect(text).toContain(presentations[731]!.title);
             expect(text).toContain(`1 ${translate("damageType.net")}`);
             if (hand) {
-              expect(text).toContain(server === "hq" ? "HQ" : "R&D");
+              expect(text).toContain(
+                server === "hq" ? "HQ" : locale === "de" ? "F&E" : "R&D",
+              );
               if (detailMode === "full")
                 expect(text).toContain(
                   translate("details.storedAccessCount", { amount: 3 }),

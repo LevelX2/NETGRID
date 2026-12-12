@@ -57,7 +57,9 @@ it.each([1, 2])(
           expect(publicIds.includes(659)).toBe(!hidden);
           expect(publicIds.includes(671)).toBe(!hidden && count === 2);
           expect(item.title).toContain(presentations[696].title);
-          expect(item.title).toContain("R&D ICE 1");
+          expect(item.title).toContain(
+            locale === "de" ? "F&E ICE 1" : "R&D ICE 1",
+          );
           expect(item.title).toMatch(
             /Überlastungsmarker|overload counters?|pions? Surcharge/u,
           );
@@ -95,7 +97,9 @@ it.each([1, 2])(
             </IntlProvider>,
           );
           expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-          expect(html).toContain("R&amp;D ICE 1");
+          expect(html).toContain(
+            locale === "de" ? "F&amp;E ICE 1" : "R&amp;D ICE 1",
+          );
           if (hidden) expect(html).not.toContain("Iris");
         }
       }

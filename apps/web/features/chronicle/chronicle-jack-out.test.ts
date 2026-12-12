@@ -74,7 +74,7 @@ it.each([
         },
       }) as unknown as ChronicleTranslate;
       const item = formatChronicleEvent(event, "corp", { translate });
-      expect(item.title).toContain("R&D");
+      expect(item.title).toContain(locale === "de" ? "F&E" : "R&D");
       expect(item.title).toContain(labels[index]);
     }
   },

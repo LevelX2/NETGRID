@@ -391,7 +391,7 @@ describe("Maintenance Window ability chronicle", () => {
     });
     const item = formatChronicleEvent(input, "runner", context("de"));
     expect(item.title).toBe(
-      "Du: mit Nachbild die Rücknahme einer Karte aus dem Heap vorbereitet.",
+      "Du: mit Nachbild die Rücknahme einer Karte aus der Ablage vorbereitet.",
     );
     expect(item.title).not.toMatch(
       /genommen|zurückgeholt|aufgelöst|unbekannt/u,
@@ -425,11 +425,16 @@ describe("Maintenance Window ability chronicle", () => {
         "corp",
         context("de"),
       );
-      expect(opened.title).toBe(
-        definitionId === 674
-          ? "Du: Aktentresor genutzt."
-          : "Mit Kaltarchiv eine offene Nichtagenda aus dem Archiv zum Unterlegen unter F&E auswählen.",
-      );
+      if (definitionId === 674) {
+        expect(opened.title).toContain("Aktentresor");
+        expect(opened.title).toContain("2 Karten nach HQ gezogen");
+        expect(opened.title).toContain(
+          "1 Karte aus HQ zum verdeckten Abwerfen",
+        );
+      } else
+        expect(opened.title).toBe(
+          "Mit Kaltarchiv eine offene Nichtagenda aus dem Archiv zum Unterlegen unter F&E auswählen.",
+        );
       if (definitionId === 675)
         expect(activated.state.corp.archives).toEqual(state.corp.archives);
       const choice = activated.state.pendingChoice;
@@ -452,7 +457,7 @@ describe("Maintenance Window ability chronicle", () => {
         result.state.eventLog[result.state.eventLog.length - 1]!;
       expect(formatChronicleEvent(completed, "corp", context("de")).title).toBe(
         definitionId === 674
-          ? "Du: mit Aktentresor 1 Karte aus HQ abgeworfen."
+          ? `Du: mit Aktentresor 1 Karte aus HQ verdeckt ins Archiv abgeworfen und ${result.state.corp.credits - activated.state.corp.credits} Credits erhalten.`
           : `Du: mit Kaltarchiv ${context("de").cardPresentationsById[28]!.title} offen aus dem Archiv unter F&E gelegt.`,
       );
       if (definitionId === 675) {
@@ -492,7 +497,7 @@ describe("Maintenance Window ability chronicle", () => {
     const event = state.eventLog[state.eventLog.length - 1]!;
     expect(event.publicPayload.traceResolvedBeforePayments).toBe(true);
     expect(formatChronicleEvent(event, "runner", context("de")).title).toBe(
-      "Du: Phantomsender getrasht und den Trace von Jäger vor den Geboten erfolglos beendet.",
+      "Du: Phantomsender getrasht und den Aufspürversuch von Jäger vor den Geboten erfolglos beendet.",
     );
     expect(event.publicPayload.corpBid).toBeUndefined();
     expect(event.publicPayload.runnerBid).toBeUndefined();
