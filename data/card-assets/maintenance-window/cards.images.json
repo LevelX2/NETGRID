@@ -2218,6 +2218,23 @@
         "file": "generated-maintenance-window/maintenance_window_mw-c64-en-beeeee6175d3b416.webp",
         "sha256": "beeeee6175d3b41640899df39a6a2fdc4cb721742ffa169430828d91d43db28c"
       }
+    },
+    {
+      "cardId": 1235,
+      "printingId": "maintenance_window_mw-c66",
+      "title": {
+        "de": "Gegenlager",
+        "en": "Backstop"
+      },
+      "artifactHash": "85a596a3d283d85aacb0bb1834ed2b744681a17375fbd0a3d479fb761f175394",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c66-de-b2b181aeaa2d8c54.webp",
+        "sha256": "b2b181aeaa2d8c546c1f83f274d246be910b9eb5ab405687d92f4e489dfccd48"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c66-en-888a51d8c9c1d6ef.webp",
+        "sha256": "888a51d8c9c1d6efc4fd578ad3a01fd337c08077a454b1d1839134e9819fd8ab"
+      }
     }
   ]
 }

@@ -6,6 +6,57 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Gegenlager / Backstop (1235, MW-C66) ist am 12.12.2026 mit der exakt
+gebundenen `basicDesign.production.layoutCommand` als vollständiges deutsches
+und englisches Kartenbild von jeweils 756 × 1056 Pixeln erzeugt. Beide fertigen
+PNGs wurden mit `netgrid_production.view_image` auf Textvollständigkeit,
+Zahlen, Lesbarkeit und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`85a596a3d283d85aacb0bb1834ed2b744681a17375fbd0a3d479fb761f175394`
+und die unveränderte CardSpec mit SHA-256
+`c217be8b39352f86e9e2ee489d3fcfea391ef4bbd824f5af9f5d23cb937f5d39`.
+Die PNG-Dateinamen tragen den gebundenen Slot und enden auf
+`-de-85a596a3d283.png` beziehungsweise `-en-85a596a3d283.png`.
+
+Das unveränderte silberne Upgradeprofil behält das Bildfenster 676 × 528 Pixel,
+den Regelbeginn bei x=116/y=720, die Regelbreite 524 Pixel und die
+Textuntergrenze y=977. Beide vollständigen Titel verwenden 57 Pixel;
+„Upgrade – Leittechnik“ verwendet 44 Pixel, „Upgrade – Control System“
+41,5 Pixel. Beide vollständigen Regelsätze umfassen zwei Zeilen mit
+36 Pixeln. Die kleinsten Regeltext-Tokens messen 33,12 Pixel, oberhalb
+der Mindestschrift von 28 Pixeln. Alle Zeilen passen vollständig in das
+Regelfeld. Titel, Typzeilen, Rez 2, Trash 3 und die lokalisierten Setfußzeilen
+mit MW-C66 sind lesbar und unbeschnitten. Die statische Wirkung bleibt exakt
+„Das innerste ICE an diesem Fort hat +2 Stärke.“ beziehungsweise
+„The innermost ice on this fort has +2 strength.“ Die aus den Satz-Tokens
+rekonstruierten kanonischen Texte stimmen exakt mit der Freigabe und der
+CardSpec überein. Das Upgrade-Kopfkostenfeld verwendet die ausdrücklich
+erlaubte helle Rezkostenziffer; +2 Stärke ist kein Creditbetrag.
+Eine kartenspezifische Änderung an Vorlage oder Text ist nicht erforderlich.
+
+Die gebundene Illustration von 1672 × 941 Pixeln behält beim mittigen Füllen
+rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der Titelüberdeckung.
+Beide gegabelten Stahlstützen, der kupferorange Druckblock, die gestützte
+innere violette Schutzlamelle, die beiden blasseren äußeren Lamellen sowie
+Bodenschienen und Steuerleitungen bleiben in beiden Kartenbildern erkennbar.
+Das Hauptgerät liegt vollständig unterhalb der Titelüberlagerung; die äußeren
+Seitenränder werden beschnitten. Der generische Ausgabewert
+`landscape_window_near_full_frame` beschreibt hier keinen nahezu vollständigen
+Breitenerhalt; maßgeblich sind die numerischen Zuschnittwerte und die
+Sichtprüfung. Eine Änderung der Bildplatzierung ist nicht erforderlich.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Regeltext,
+Mindestschrift, Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen
+sind zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `d0b39feff5c2ade85a22c4c7584dca6b571d782c71106119ad49569474d1a81c`
+- EN: `e92012f0cca97b6c6b7dc013949de5ecb3627a8038aff35c6882a29ab00a7ee7`
+
+Illustration, Prompt und Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Layoutabnahme schließt die bei
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten und ihre Layoutbefunde bleiben erhalten.
+
 Servicebucht / Service Bay (1229, MW-C62) ist am 12.12.2026 mit der exakt
 gebundenen `basicDesign.production.layoutCommand` als vollständiges deutsches
 und englisches Kartenbild von jeweils 756 × 1056 Pixeln erzeugt. Beide fertigen
