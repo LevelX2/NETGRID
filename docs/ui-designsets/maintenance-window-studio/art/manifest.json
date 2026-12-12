@@ -1933,6 +1933,20 @@
       "sha256": "06fd5b44debc3a0bb3ec8b047e97e7425bc9581a7bf84dd8a06b1db0bb597625",
       "promptFile": "ersatz-laut-stueckliste-5481c767.prompt.txt",
       "brief": "Geordneter Austausch kompatibler Steuergeräte am erhaltenen Sockel eines Konzern-Schaltschranks. Gebrauchtes unzerstörtes Altgerät links in Rücknahmewanne, anders geformtes elfenbeinfarbenes Ersatzmodell rechts auf derselben Einbauschiene, gleiche orangefarbene gekerbte Anschlüsse und aufgeschlagene Stückliste mit Bauteilsilhouetten ohne Schrift. Gemaltes industrielles Konzern-Noir in Petrol und Graphit, warmes Arbeitslicht, keine aktive Statusanzeige, keine Personen oder Logos. Hauptmotiv mittig unten mit natürlicher Industrieumgebung bis in alle Ecken und Freiraum für den späteren Operationsrahmen. Originalillustration für die aktuelle Kartenrevision; endgültiger DE-/EN-Rahmensatz und dessen Sichtprüfung gehören zur Layoutstufe."
+    },
+    {
+      "id": "sockeladapter-k-2",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-9b2f9c4c-f241-469d-8207-d11ae7685aa4",
+      "title": {
+        "de": "Sockeladapter K-2",
+        "en": "K-2 Socket Adapter"
+      },
+      "artifactHash": "9c06eb698d1413d5a9b434c72245d5c6a3ad2b6eb7e14db2e9046bd7a33c9d8c",
+      "status": "draft",
+      "file": "sockeladapter-k-2.png",
+      "sha256": "abbc7095fb9554941a21e3aa695a2b1959d9f01ff9c8d201e519da839c541f7b",
+      "promptFile": "sockeladapter-k-2.prompt.txt",
+      "brief": "Geräteporträt eines U-förmigen Aluminium-Sockeladapters mit bernsteinfarbenem Kontaktsockel, genau einer eingespannten gebrauchten olivgrünen Altplatine und Verbindung zum neueren Rig. Gemalte, kontrastreiche Cyberpunk-Bildsprache; petrolfarbene Werkbanknische, eisblauer Anschlussakzent, keine Personen oder Beschriftungen. Für das Hardware-Bildfenster zentrale Motivgruppe und natürliche obere Umgebungsreserve."
     }
   ]
 }
