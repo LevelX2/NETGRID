@@ -21,6 +21,25 @@ export const PRODUCTION_TOOLS = [
   "copy_image",
 ] as const;
 const quote = (value: string) => "'" + value.replaceAll("'", "''") + "'";
+// All SDK tool servers and the controller spawn separate PowerShell processes.
+// A named OS mutex is released with the process, including interrupted runs.
+export function windowsProductionCheck(
+  args: string[],
+  command: string,
+): string {
+  if (!args.some((arg) => /^(?:typecheck(?::.*)?|tsc(?:\.cmd)?)$/.test(arg)))
+    return command;
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    "$gate = [System.Threading.Mutex]::new($false, 'Local\\NETGRID-Studio-TypeScript')",
+    "try {",
+    "  [void]$gate.WaitOne()",
+    "  try {",
+    command,
+    "  } finally { $gate.ReleaseMutex() }",
+    "} finally { $gate.Dispose() }",
+  ].join("\n");
+}
 export class ProductionTools {
   workspace: string;
   constructor(workspace: string) {
@@ -173,7 +192,10 @@ export class ProductionTools {
       parameters = [
         "-NoProfile",
         "-Command",
-        `& corepack pnpm ${parameters.map(quote).join(" ")}; exit $LASTEXITCODE`,
+        windowsProductionCheck(
+          parameters,
+          `& corepack pnpm ${parameters.map(quote).join(" ")}; exit $LASTEXITCODE`,
+        ),
       ];
     } else if (args.program === "pnpm") {
       executable = "corepack";

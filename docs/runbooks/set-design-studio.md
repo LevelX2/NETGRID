@@ -95,6 +95,11 @@ Keine Worker zurücksetzen. Das Layout beginnt nach Code- und Bildannahme
 im gemeinsamen Checkout. Codeübernahme, Bildübernahme und Layout teilen
 die gleiche Warteschlange.
 
+Unter Windows teilen sich die pnpm-Typprüfungen der Studio-Werkzeuge und
+des Controllers einen benannten Mutex. Zwei gleichzeitige KI-Typprüfungen
+belegten im ersten Lauf zusammen rund 22 GiB privaten Speicher. Kleinere
+Tests und die Arbeit an den Karten laufen unabhängig davon weiter.
+
 Die gemeinsame Bildaktivierung arbeitet außerhalb der Ereignisschleife des
 Controllers. Sie liest und hasht jede Datei neu. Nur bereits erfolgreich
 dekodierte SHA-256-Inhalte werden innerhalb derselben laufenden Prüffassung

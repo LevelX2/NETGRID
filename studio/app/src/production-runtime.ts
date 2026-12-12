@@ -21,6 +21,7 @@ import {
   constants,
 } from "node:fs";
 import { Worker } from "node:worker_threads";
+import { windowsProductionCheck } from "./production-tools.ts";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -819,9 +820,12 @@ async function checkImplementation(
         [
           "-NoProfile",
           "-Command",
-          existsSync(starter)
-            ? `& ${quoted(starter)} -Repository ${quoted(production.workspace)} -PnpmArguments @(${check.args.map(quoted).join(",")}); exit $LASTEXITCODE`
-            : `& corepack pnpm ${check.args.map(quoted).join(" ")}; exit $LASTEXITCODE`,
+          windowsProductionCheck(
+            check.args,
+            existsSync(starter)
+              ? `& ${quoted(starter)} -Repository ${quoted(production.workspace)} -PnpmArguments @(${check.args.map(quoted).join(",")}); exit $LASTEXITCODE`
+              : `& corepack pnpm ${check.args.map(quoted).join(" ")}; exit $LASTEXITCODE`,
+          ),
         ],
         production.workspace,
         path.join(rootOf(production), `test-${index}.log`),

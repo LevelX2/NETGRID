@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { windowsProductionCheck } from "../src/production-tools.ts";
 import {
   mkdtempSync,
   mkdirSync,
@@ -20,6 +22,38 @@ import {
 import type { CardProduction } from "../src/production-contract.ts";
 import type { WorkerOutput } from "../src/adapter.ts";
 import { rebaseProductionCode } from "../src/production-code-rebase.ts";
+
+test(
+  "Windows serialisiert Typprüfungen über Prozessgrenzen und erhält Exitcodes",
+  { skip: process.platform !== "win32" },
+  async (t) => {
+    const root = mkdtempSync(path.join(tmpdir(), "netgrid-typecheck-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const shell = promisify(execFile);
+    const run = (args: string[], body: string) =>
+      shell(
+        "powershell.exe",
+        ["-NoProfile", "-Command", windowsProductionCheck(args, body)],
+        { cwd: root, windowsHide: true },
+      );
+    assert.equal(
+      windowsProductionCheck(["exec", "vitest", "run"], "test"),
+      "test",
+    );
+    const marker =
+      "Add-Content -LiteralPath 'order.txt' -Value 'start'; Start-Sleep -Milliseconds 400; Add-Content -LiteralPath 'order.txt' -Value 'end'; exit 0";
+    await Promise.all([
+      run(["--filter", "@netgrid/ai", "typecheck"], marker),
+      run(["exec", "tsc", "--noEmit"], marker),
+    ]);
+    assert.deepEqual(
+      readFileSync(path.join(root, "order.txt"), "utf8").trim().split(/\r?\n/),
+      ["start", "end", "start", "end"],
+    );
+    await assert.rejects(run(["typecheck"], "exit 7"), { code: 7 });
+    await run(["typecheck"], "exit 0");
+  },
+);
 
 test("Isolierte Illustration prüft ein echtes Manifest, lehnt fehlende Metadaten ab und bewahrt die Bilddatei beim erneuten Start", (t) => {
   const repository = path.resolve(import.meta.dirname, "../../..");
