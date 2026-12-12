@@ -1,13 +1,13 @@
+import { isRemoteServerId } from "@netgrid/shared";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { bindPublicBoardStealQuoteCompanion } from "../../public-board-steal-quotes.test-support";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import {
-  resetResidentPlanPortfolioMemory,
-  residentPlanPortfolioSnapshot,
-} from "../../plans/resident-plan-portfolio-memory";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
   pureEndRunEncounterPayment,
   pureEndRunEncounterEconomics,
@@ -33,7 +33,7 @@ function checkpoint(name: string) {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   if (!input.playerView.run) bindPublicBoardStealQuoteCompanion(input);
   restoreAiRuntimeCheckpoint(
@@ -44,24 +44,100 @@ function checkpoint(name: string) {
   return input;
 }
 
+type Position = ReturnType<typeof checkpoint>;
+function installation(input: Position, definitionId: number, credits: number) {
+  const cards = input.playerView.own.gripOrHq!.filter(
+    (c) => c.definitionId === definitionId,
+  );
+  expect(cards).toHaveLength(1);
+  const offers = input.legalActions.filter(
+    (a) =>
+      a.type === "install_card" &&
+      a.source === cards[0]!.instanceId &&
+      !a.payload?.runnerProgramTrashBeforeInstall,
+  );
+  expect(offers).toHaveLength(1);
+  expect(offers[0]).toMatchObject({
+    payload: { cardId: cards[0]!.instanceId },
+    costs: [{ clicks: 1, credits }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
+  return offers[0]!;
+}
+
+function pumpOffers(input: Position) {
+  const pumps = input.legalActions.filter((a) => a.type === "pump_breaker");
+  expect(pumps).toHaveLength(2);
+  function pump(definitionId: number, credits: number) {
+    const cards = input.playerView.own.rig!.filter(
+      (c) => c.definitionId === definitionId,
+    );
+    expect(cards).toHaveLength(1);
+    const cardId = cards[0]!.instanceId;
+    const action = pumps.find((a) => a.source === cardId)!;
+    expect(action).toMatchObject({
+      costs: [{ credits }],
+      payload: {
+        breakerId: cardId,
+        iceId: input.playerView.run!.encounteredIce!.instanceId,
+        pumpStrengthAmount: 1,
+      },
+    });
+    return action;
+  }
+  return [pump(286, 3), pump(251, 2)] as const;
+}
+
+function expectPump(input: Position, actionId: string) {
+  const { root, executor, action, plan } = expectCurrentPlanBinding(
+    input,
+    chooseAiAction(input),
+    {
+      root: "runner.pressure_central",
+      target: { kind: "server", id: "hq" },
+      executor: "runner.convert_run_window",
+    },
+  );
+  expect(action.actionId).toBe(actionId);
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "window", id: "run:" + input.playerView.run!.runId },
+  });
+  expect(plan).toMatchObject({
+    stateVersion: input.playerView.stateVersion,
+    route: { capabilityId: "convert_active_run_window" },
+  });
+}
+
 describe("pairing 474: exact coverage identity and complete ETR payment", () => {
   it.each(["r9-g1-d142", "r9-g17-d176"])(
     "keeps productive legal installations owned at native %s",
     (name) => {
       const input = checkpoint(name);
+      const dwarf = installation(input, 233, 6);
       const decision = chooseAiAction(input);
-      expect(
-        input.legalActions.some((a) => a.actionId === decision.actionId),
-      ).toBe(true);
-      expect(decision.fallbackUsed).toBe(false);
-      expect(decision.timeoutUsed).toBe(false);
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+      const developmentCase = name === "r9-g1-d142";
+      const { plan, root, executor, action, portfolio } =
+        expectCurrentPlanBinding(
+          input,
+          decision,
+          developmentCase
+            ? {
+                root: "runner.develop_board_and_hand",
+                target: { kind: "card", id: "233" },
+              }
+            : {
+                root: "runner.rig_and_coverage",
+                target: { kind: "capability", id: "breaker_wall" },
+              },
+        );
+      expect(root.instanceId).toBe(executor.instanceId);
+      expect(plan).toMatchObject({
         lane: "plan",
         stateVersion: input.playerView.stateVersion,
-        route: { actionId: decision.actionId },
       });
       expect(decision.evidence).toContain("plan_first_runtime:true");
-      const development = residentPlanPortfolioSnapshot(input)!.instances.find(
+      const development = portfolio.instances.find(
         (i) =>
           i.moduleId === "runner.develop_board_and_hand" &&
           i.target?.id === "233",
@@ -69,45 +145,47 @@ describe("pairing 474: exact coverage identity and complete ETR payment", () => 
       expect(development.moduleState).toMatchObject({
         signal: {
           assignedDomainPlanIds: [],
-          actionIds: [
-            "rc.c1fu.c1fu",
-          ],
+          actionIds: [dwarf.actionId],
         },
       });
-      const coverageInstanceId =
-        "p1uk02bt697vbxy382jfm3clk2";
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject(
-        name === "r9-g1-d142"
-          ? {
-              rootPlanInstanceId:
-                "p3qu7h834spj88cbeoo6iraofk",
-              leafExecutorInstanceId: development.instanceId,
-              route: {
-                actionId:
-                  "rc.c1fu.c1fu",
-              },
-            }
-          : {
-              rootPlanInstanceId: coverageInstanceId,
-              leafExecutorInstanceId: coverageInstanceId,
-              route: {
-                actionId:
-                  "rc.c1rl.c1rl",
-              },
-            },
-      );
-      if (name === "r9-g17-d176") {
-        // The funded Inside Job path leaves the remote with no open support need.
-        const remote = residentPlanPortfolioSnapshot(input)!.instances.find(
-          (instance) =>
-            instance.instanceId ===
-            "p1p4xezjcxov79rno40lq3f7rv",
+      if (developmentCase) {
+        expect(executor.instanceId).toBe(development.instanceId);
+        expect(action.actionId).toBe(dwarf.actionId);
+      } else {
+        expect(action.actionId).toBe(installation(input, 286, 4).actionId);
+        expect(plan.route).toMatchObject({
+          capabilityId: "install_breaker_wall",
+        });
+        const servers = input.playerView.servers.filter(
+          (s) => isRemoteServerId(s.id) && s.root.length > 0,
+        );
+        expect(servers).toHaveLength(1);
+        const serverId = servers[0]!.id;
+        const insideJob = input.playerView.own.gripOrHq!.find(
+          (c) => c.definitionId === 306,
+        )!;
+        expect(input.legalActions).toContainEqual(
+          expect.objectContaining({
+            type: "play_event",
+            source: insideJob.instanceId,
+            costs: [{ clicks: 1, credits: 2 }],
+            payload: expect.objectContaining({
+              serverId,
+              bypassFirstIce: true,
+            }),
+          }),
+        );
+        const remote = portfolio.instances.find(
+          (p) =>
+            p.moduleId === "runner.contest_remote" &&
+            p.target?.kind === "server" &&
+            p.target.id === serverId,
         );
         expect(remote).toMatchObject({
           openNeedIds: [],
           evidenceRefs: expect.arrayContaining([
             expect.objectContaining({
-              code: "runner_direct_run_converts_now:r1",
+              code: "runner_direct_run_converts_now:" + serverId,
             }),
           ]),
         });
@@ -117,36 +195,15 @@ describe("pairing 474: exact coverage identity and complete ETR payment", () => 
 
   it("selects the six-credit full Worm sequence over ten-credit Krash at the same bound run step", () => {
     const input = checkpoint("r9-g5-d256");
-    const worm = input.legalActions.find(
-      (a) =>
-        a.type === "pump_breaker" && a.source === "c1rl",
-    )!;
-    const krash = input.legalActions.find(
-      (a) =>
-        a.type === "pump_breaker" && a.source === "c1ju",
-    )!;
+    const [worm, krash] = pumpOffers(input);
     expect(pureEndRunEncounterPayment(input, worm)?.cost).toBe(6);
     expect(pureEndRunEncounterPayment(input, krash)?.cost).toBe(10);
-    const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe(worm.actionId);
-    expect(decision.fallbackUsed).toBe(false);
-    expect(decision.timeoutUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      stateVersion: 255,
-      rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-      leafExecutorInstanceId: "p8xsqvjg9aarpc3q6m2unn0qp0",
-      selectedStep: {
-        planInstanceId: "p8xsqvjg9aarpc3q6m2unn0qp0",
-        stepId: "p8xsqvjg9aarpc3q6m2unn0qp0:convert",
-      },
-      route: { actionId: worm.actionId },
-    });
+    expectPump(input, worm.actionId);
   });
   it("prefers breaker-bound funds over spending cash on the nominally cheaper sequence", () => {
     const input = checkpoint("r9-g5-d256");
-    input.playerView.own.rig!.find(
-      (c) => c.definitionId === 251,
-    )!.hostedOn = "spin-chip";
+    input.playerView.own.rig!.find((c) => c.definitionId === 251)!.hostedOn =
+      "spin-chip";
     input.playerView.own.rig!.push({
       instanceId: "spin-chip",
       definitionId: 197,
@@ -168,14 +225,7 @@ describe("pairing 474: exact coverage identity and complete ETR payment", () => 
         },
       ],
     });
-    const worm = input.legalActions.find(
-      (a) =>
-        a.type === "pump_breaker" && a.source === "c1rl",
-    )!;
-    const krash = input.legalActions.find(
-      (a) =>
-        a.type === "pump_breaker" && a.source === "c1ju",
-    )!;
+    const [worm, krash] = pumpOffers(input);
     const wormPayment = pureEndRunEncounterPayment(input, worm)!;
     const krashPayment = pureEndRunEncounterPayment(input, krash)!;
     expect(wormPayment).toMatchObject({ cost: 6, cashCost: 6 });
@@ -183,7 +233,7 @@ describe("pairing 474: exact coverage identity and complete ETR payment", () => 
     expect(
       pureEndRunEncounterEconomics(input, krashPayment)!.value,
     ).toBeGreaterThan(pureEndRunEncounterEconomics(input, wormPayment)!.value);
-    expect(chooseAiAction(input).actionId).toBe(krash.actionId);
+    expectPump(input, krash.actionId);
   });
 
   it("prices the inner known wall after resetting encounter-only pumps", () => {
@@ -202,16 +252,16 @@ describe("pairing 474: exact coverage identity and complete ETR payment", () => 
     input.playerView.own.rig!.find(
       (c) => c.definitionId === 251,
     )!.strengthAfterEncounter = 0;
-    const payments = input.legalActions
-      .filter((a) => a.type === "pump_breaker")
-      .map((a) => pureEndRunEncounterPayment(input, a)!);
+    const payments = pumpOffers(input).map(
+      (a) => pureEndRunEncounterPayment(input, a)!,
+    );
     expect(
       payments.map((p) => pureEndRunEncounterEconomics(input, p)?.totalCost),
     ).toEqual([12, 16]);
     input.playerView.run!.badPublicityCredits = 8;
-    const runCreditPayments = input.legalActions
-      .filter((a) => a.type === "pump_breaker")
-      .map((a) => pureEndRunEncounterPayment(input, a)!);
+    const runCreditPayments = pumpOffers(input).map(
+      (a) => pureEndRunEncounterPayment(input, a)!,
+    );
     expect(
       runCreditPayments.map(
         (p) => pureEndRunEncounterEconomics(input, p)?.cashCost,
@@ -230,15 +280,14 @@ describe("pairing 474: exact coverage identity and complete ETR payment", () => 
   it("uses bad-publicity credits once while retaining the cheaper complete payment", () => {
     const input = checkpoint("r9-g5-d256");
     input.playerView.run!.badPublicityCredits = 8;
-    const payments = input.legalActions
-      .filter((a) => a.type === "pump_breaker")
-      .map((a) => pureEndRunEncounterPayment(input, a)!);
+    const payments = pumpOffers(input).map(
+      (a) => pureEndRunEncounterPayment(input, a)!,
+    );
     expect(payments.map((p) => p.cashCost)).toEqual([0, 2]);
     expect(
       payments.map((p) => pureEndRunEncounterEconomics(input, p)?.cashCost),
     ).toEqual([0, 2]);
-    expect(chooseAiAction(input).actionId).toBe(
-      input.legalActions[0]!.actionId,
-    );
+    const [worm] = pumpOffers(input);
+    expectPump(input, worm.actionId);
   });
 });

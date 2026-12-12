@@ -1,4 +1,6 @@
-import { planInstanceIdForProposal } from "../../plans/plan-instance";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
+import type { ExposeInformationState } from "../../runner/expose-information/expose-information-types";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -9,12 +11,6 @@ import {
   resetResidentPlanPortfolioMemory,
   restoreResidentPlanPortfolioMemorySnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
-
-const rootId = "pa90fufw9vc5bkshp96ztlryxl";
-const windowId = "p9nnw6hsp6x6kr30mahq94ljx1";
-const newTarget = "c311";
-const oldTarget = "c2yt";
-const sourceId = "c1pl";
 
 const checkpoints = {
   88: "cp-meta-736-r3-g24-d088.json",
@@ -36,11 +32,119 @@ function loadCheckpoint(decision: keyof typeof checkpoints = 171): {
       "utf8",
     ),
   );
-  expect(Object.values(fixture.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(fixture.validation);
   return {
     input: { ...fixture.input, ...buildAiDecisionInputDto(fixture.input) },
     portfolio: fixture.runtime.residentPlanPortfolio,
   };
+}
+
+type Position = ReturnType<typeof loadCheckpoint>;
+
+function runFamily({ input, portfolio }: Position) {
+  const run = input.playerView.run!;
+  const root = portfolio.instances.find(
+    (p) => p.instanceId === portfolio.rootForegroundInstanceId,
+  )!;
+  expect(root).toMatchObject({
+    moduleId: "runner.pressure_central",
+    target: { kind: "server", id: run.attackedServerId },
+  });
+  const windows = portfolio.instances.filter(
+    (p) =>
+      p.moduleId === "runner.convert_run_window" &&
+      p.target?.kind === "window" &&
+      p.target.id === "run:" + run.runId &&
+      p.parentInstanceId === root.instanceId,
+  );
+  expect(windows).toHaveLength(1);
+  return { root, window: windows[0]!, run };
+}
+
+function expectApproach(
+  position: Position,
+  serverId: "hq" | "rd",
+  iceIndex: number,
+  mode: "decline" | "expose",
+) {
+  const { input, portfolio } = position;
+  const { root, window, run } = runFamily(position);
+  const { stateVersion } = input.playerView;
+  expect(run).toMatchObject({
+    attackedServerId: serverId,
+    position: { kind: "ice", serverId, iceIndex },
+  });
+  const sources = input.playerView.own.rig!.filter(
+    (c) => c.definitionId === 277,
+  );
+  expect(sources).toHaveLength(1);
+  const cardId = sources[0]!.instanceId;
+  // The view masks unrezzed ICE. Both legal modes must bind the same approach target.
+  const offers = input.legalActions.filter(
+    (a) => a.source === cardId && a.payload?.approachIceExposeDecision,
+  );
+  expect(offers).toHaveLength(2);
+  const expose = offers.find(
+    (a) => a.payload?.approachIceExposeDecision === "expose",
+  )!;
+  const decline = offers.find(
+    (a) => a.payload?.approachIceExposeDecision === "decline",
+  )!;
+  const iceId = expose.payload!.iceId;
+  expect(iceId).toEqual(expect.any(String));
+  for (const offer of [expose, decline])
+    expect(offer).toMatchObject({
+      type: "trigger_ability",
+      costs: [],
+      expiresAtStateVersion: stateVersion,
+      payload: { cardId, iceId },
+    });
+  const previous = portfolio.instances.find(
+    (p) => p.instanceId === portfolio.executorInstanceId,
+  )!;
+  if (previous.moduleId === "runner.expose_information") {
+    const prior = (previous.moduleState as ExposeInformationState).signal;
+    expect(prior).toMatchObject({
+      sourceCardInstanceId: cardId,
+      serverId,
+      runId: run.runId,
+      phase: "decline_known_ice",
+      targetIceInstanceId: expect.any(String),
+      selectedActionId:
+        portfolio.turnPlanExecutionLease!.currentBinding.actionId,
+    });
+    expect(iceId).not.toBe(prior.targetIceInstanceId);
+  }
+  restoreResidentPlanPortfolioMemorySnapshot(input, portfolio);
+  const selected = chooseAiAction(input);
+  const current = expectCurrentPlanBinding(input, selected, {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: serverId },
+    executor: "runner.expose_information",
+  });
+  expect(current.action.actionId).toBe(
+    mode === "expose" ? expose.actionId : decline.actionId,
+  );
+  expect(current.root.instanceId).toBe(root.instanceId);
+  expect(current.executor).toMatchObject({
+    parentInstanceId: window.instanceId,
+    target: { kind: "card", id: iceId },
+    moduleState: {
+      signal: {
+        kind: "run_window",
+        sourceCardInstanceId: cardId,
+        targetIceInstanceId: iceId,
+        runId: run.runId,
+        serverId,
+        phase: mode === "expose" ? "expose_unknown_ice" : "decline_known_ice",
+        selectedActionId: current.action.actionId,
+      },
+    },
+  });
+  expect(current.plan).toMatchObject({
+    selectedStep: { parentInstanceId: window.instanceId },
+    executionOrigin: { rootPlanInstanceId: root.instanceId, stateVersion },
+  });
 }
 
 describe("SP-469: a later approach window after a declined exposure", () => {
@@ -48,64 +152,43 @@ describe("SP-469: a later approach window after a declined exposure", () => {
 
   it("hands the later target to the same live run parent", () => {
     const { input, portfolio } = loadCheckpoint();
+    const { window } = runFamily({ input, portfolio });
+    const passed = input.playerView.servers.find((s) => s.id === "rd")!.ice[2]!;
+    const previous = portfolio.instances.find(
+      (p) => p.instanceId === portfolio.executorInstanceId,
+    )!;
+    expect(previous).toMatchObject({
+      moduleId: "runner.expose_information",
+      parentInstanceId: window.instanceId,
+      moduleState: { signal: { targetIceInstanceId: passed.instanceId } },
+    });
+    expect(input.eventTail.slice(-4)).toMatchObject([
+      {
+        type: "trigger_ability",
+        publicPayload: { hiddenZoneAction: "approach_ice_expose_decline" },
+      },
+      { type: "rez_ice" },
+      { type: "continue_run", publicPayload: { encounterContinue: true } },
+      { type: "continue_run" },
+    ]);
     expect(portfolio.turnPlanExecutionLease).toMatchObject({
       actionType: "trigger_ability",
-      currentBinding: {
-        actionId: expect.stringContaining(oldTarget),
-        stateVersion: 166,
-      },
+      currentBinding: { stateVersion: input.playerView.stateVersion - 4 },
     });
-    restoreResidentPlanPortfolioMemorySnapshot(input, portfolio);
-    const selected = chooseAiAction(input);
-    const decline = input.legalActions.find(
-      (action) => action.payload?.approachIceExposeDecision === "decline",
-    );
-    expect(selected.actionId).toBe(decline?.actionId);
-    expect(decline).toMatchObject({
-      expiresAtStateVersion: 170,
-      payload: { cardId: sourceId, iceId: newTarget },
-    });
-    expect(selected.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: rootId,
-      leafExecutorInstanceId: planInstanceIdForProposal({ moduleId: "runner.expose_information", dedupeKey: `ice:${newTarget}` }),
-      executionOrigin: { rootPlanInstanceId: rootId, stateVersion: 170 },
-    });
-    expect(selected.fallbackUsed).toBe(false);
-    expect(selected.timeoutUsed).toBe(false);
+    expectApproach({ input, portfolio }, "rd", 1, "decline");
   });
 
   it("reaches the third ICE after the Engine reports a targetless Corp rez decline", () => {
     const { input, portfolio } = loadCheckpoint(174);
-    const declined = input.eventTail.find(
-      (event) => event.stateVersionBefore === 171,
-    );
+    const declined = input.eventTail.at(-2);
     expect(declined?.type).toBe("decline_rez");
     expect(declined?.publicPayload.serverId).toBeUndefined();
-    restoreResidentPlanPortfolioMemorySnapshot(input, portfolio);
-    const selected = chooseAiAction(input);
-    const target = "c2s6";
-    const expose = input.legalActions.find(
-      (action) => action.payload?.approachIceExposeDecision === "expose",
-    );
-    expect(expose).toMatchObject({
-      expiresAtStateVersion: 173,
-      payload: { cardId: sourceId, iceId: target },
-    });
-    expect(selected.actionId).toBe(expose?.actionId);
-    expect(selected.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: rootId,
-      leafExecutorInstanceId: planInstanceIdForProposal({ moduleId: "runner.expose_information", dedupeKey: `ice:${target}` }),
-      executionOrigin: { rootPlanInstanceId: rootId, stateVersion: 173 },
-    });
-    expect(selected.fallbackUsed).toBe(false);
-    expect(selected.timeoutUsed).toBe(false);
+    expectApproach({ input, portfolio }, "rd", 0, "expose");
   });
 
   it("rejects a Corp rez decline explicitly attached to another server", () => {
     const { input, portfolio } = loadCheckpoint(174);
-    const declined = input.eventTail.find(
-      (event) => event.stateVersionBefore === 171,
-    )!;
+    const declined = input.eventTail.at(-2)!;
     declined.publicPayload.serverId = "hq";
     restoreResidentPlanPortfolioMemorySnapshot(input, portfolio);
     expect(() => chooseAiAction(input)).toThrow(/window_origin_missing/);
@@ -116,25 +199,23 @@ describe("SP-469: a later approach window after a declined exposure", () => {
     (defect) => {
       const { input, portfolio } = loadCheckpoint();
       if (defect === "lease") delete portfolio.turnPlanExecutionLease;
-      if (defect === "run") input.playerView.run!.runId = input.playerView.stateVersion + 1;
+      if (defect === "run")
+        input.playerView.run!.runId = input.playerView.stateVersion + 1;
       if (defect === "server") {
-        const encounter = input.eventTail.find(
-          (event) => event.stateVersionBefore === 168,
-        )!;
+        const encounter = input.eventTail.at(-2)!;
         encounter.publicPayload.serverId = "hq";
       }
       if (defect === "gap") {
         input.eventTail = input.eventTail.filter(
-          (event) => event.stateVersionBefore !== 168,
+          (event) => event !== input.eventTail.at(-2),
         );
       }
       if (defect === "decline") {
-        const earlier = input.eventTail.find(
-          (event) => event.stateVersionBefore === 166,
-        )!;
+        const earlier = input.eventTail.at(-4)!;
         earlier.publicPayload.hiddenZoneAction = "approach_ice_expose";
       }
       if (defect === "parent") {
+        const windowId = runFamily({ input, portfolio }).window.instanceId;
         portfolio.instances = portfolio.instances.filter(
           (instance) => instance.instanceId !== windowId,
         );
@@ -146,83 +227,68 @@ describe("SP-469: a later approach window after a declined exposure", () => {
 });
 
 describe("SP-469: nonterminal encounter and automatic movement", () => {
-  const runParent = "p9nnwk7sa6vc2ozjzl0irm1w5j";
-  const pressureRoot = "pa7nez1ioecg7mf06q1uwqq57o";
-  const target = "c2ol";
   beforeEach(resetResidentPlanPortfolioMemory);
 
   it("lets Smarteye expose the next ICE under the same run parent", () => {
     const { input, portfolio } = loadCheckpoint(173);
-    expect(portfolio.executorInstanceId).toBe(runParent);
+    const { stateVersion } = input.playerView;
+    expect(portfolio.executorInstanceId).toBe(
+      runFamily({ input, portfolio }).window.instanceId,
+    );
     expect(portfolio.turnPlanExecutionLease).toMatchObject({
       actionType: "continue_run",
-      currentBinding: { stateVersion: 170 },
+      currentBinding: { stateVersion: stateVersion - 2 },
     });
     expect(input.eventTail.slice(-2)).toMatchObject([
       {
         type: "continue_run",
-        stateVersionBefore: 170,
+        stateVersionBefore: stateVersion - 2,
         publicPayload: { encounterContinue: true, encounterWillEndRun: false },
       },
       {
         type: "continue_run",
-        stateVersionBefore: 171,
+        stateVersionBefore: stateVersion - 1,
         publicPayload: { actor: "runner", serverId: "hq", result: "continued" },
       },
     ]);
     expect(input.observedTurnPlanAction).toMatchObject({
-      actionId: "r5",
+      actionType: "continue_run",
       source: "game_rule",
-      stateVersionBefore: 171,
-      stateVersionAfter: 172,
+      stateVersionBefore: stateVersion - 1,
+      stateVersionAfter: stateVersion,
     });
-    restoreResidentPlanPortfolioMemorySnapshot(input, portfolio);
-    const selected = chooseAiAction(input);
-    const expose = input.legalActions.find(
-      (action) => action.payload?.approachIceExposeDecision === "expose",
-    );
-    expect(expose?.payload?.iceId).toBe(target);
-    expect(selected.actionId).toBe(expose?.actionId);
-    expect(selected.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: pressureRoot,
-      leafExecutorInstanceId: planInstanceIdForProposal({ moduleId: "runner.expose_information", dedupeKey: `ice:${target}` }),
-      executionOrigin: { rootPlanInstanceId: pressureRoot, stateVersion: 172 },
-    });
-    expect(selected.fallbackUsed).toBe(false);
-    expect(selected.timeoutUsed).toBe(false);
+    expectApproach({ input, portfolio }, "hq", 2, "expose");
   });
 
   it.each([
-    "lease", "run", "server", "gap", "terminal", "extra encounter", "observation",
-  ] as const)(
-    "rejects an unbound automatic movement with %s",
-    (defect) => {
-      const { input, portfolio } = loadCheckpoint(173);
-      const encounter = input.eventTail.find(
-        (event) => event.stateVersionBefore === 170,
-      )!;
-      const movement = input.eventTail.find(
-        (event) => event.stateVersionBefore === 171,
-      )!;
-      if (defect === "lease") delete portfolio.turnPlanExecutionLease;
-      if (defect === "run") input.playerView.run!.runId = input.playerView.stateVersion + 1;
-      if (defect === "server") movement.publicPayload.serverId = "rd";
-      if (defect === "gap") input.eventTail = input.eventTail.filter(
-        (event) => event !== movement,
-      );
-      if (defect === "terminal") encounter.publicPayload.encounterWillEndRun = true;
-      if (defect === "extra encounter") movement.publicPayload.encounterContinue = true;
-      if (defect === "observation") delete input.observedTurnPlanAction;
-      restoreResidentPlanPortfolioMemorySnapshot(input, portfolio);
-      expect(() => chooseAiAction(input)).toThrow(/window_origin_missing/);
-    },
-  );
+    "lease",
+    "run",
+    "server",
+    "gap",
+    "terminal",
+    "extra encounter",
+    "observation",
+  ] as const)("rejects an unbound automatic movement with %s", (defect) => {
+    const { input, portfolio } = loadCheckpoint(173);
+    const encounter = input.eventTail.at(-2)!;
+    const movement = input.eventTail.at(-1)!;
+    if (defect === "lease") delete portfolio.turnPlanExecutionLease;
+    if (defect === "run")
+      input.playerView.run!.runId = input.playerView.stateVersion + 1;
+    if (defect === "server") movement.publicPayload.serverId = "rd";
+    if (defect === "gap")
+      input.eventTail = input.eventTail.filter((event) => event !== movement);
+    if (defect === "terminal")
+      encounter.publicPayload.encounterWillEndRun = true;
+    if (defect === "extra encounter")
+      movement.publicPayload.encounterContinue = true;
+    if (defect === "observation") delete input.observedTurnPlanAction;
+    restoreResidentPlanPortfolioMemorySnapshot(input, portfolio);
+    expect(() => chooseAiAction(input)).toThrow(/window_origin_missing/);
+  });
 });
 
 describe("SP-469: an initial expose child directly under the pressure root", () => {
-  const pressureRoot = "pa7nez1ioecg7mf06q1uwqq57o";
-  const runParent = "p8kyvvo2wpum48feskb3wkarmj";
-  const target = "c2rz";
   beforeEach(resetResidentPlanPortfolioMemory);
 
   it("moves the next exact ICE window under the resident same-run parent", () => {
@@ -231,27 +297,10 @@ describe("SP-469: an initial expose child directly under the pressure root", () 
       (instance) => instance.instanceId === portfolio.executorInstanceId,
     );
     expect(initialChild?.moduleId).toBe("runner.expose_information");
-    expect(initialChild?.parentInstanceId).toBe(pressureRoot);
-    expect(portfolio.instances.find((instance) => instance.instanceId === runParent))
-      .toMatchObject({
-        moduleId: "runner.convert_run_window",
-        parentInstanceId: pressureRoot,
-        target: { kind: "window", id: "run:83" },
-      });
-    restoreResidentPlanPortfolioMemorySnapshot(input, portfolio);
-    const selected = chooseAiAction(input);
-    const decline = input.legalActions.find(
-      (action) => action.payload?.approachIceExposeDecision === "decline",
+    expect(initialChild?.parentInstanceId).toBe(
+      runFamily({ input, portfolio }).root.instanceId,
     );
-    expect(decline?.payload?.iceId).toBe(target);
-    expect(selected.actionId).toBe(decline?.actionId);
-    expect(selected.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: pressureRoot,
-      leafExecutorInstanceId: planInstanceIdForProposal({ moduleId: "runner.expose_information", dedupeKey: `ice:${target}` }),
-      selectedStep: { parentInstanceId: runParent },
-    });
-    expect(selected.fallbackUsed).toBe(false);
-    expect(selected.timeoutUsed).toBe(false);
+    expectApproach({ input, portfolio }, "hq", 0, "decline");
   });
 
   it.each(["missing", "different run"] as const)(
@@ -259,6 +308,7 @@ describe("SP-469: an initial expose child directly under the pressure root", () 
     (defect) => {
       const { input, portfolio } = loadCheckpoint(88);
       if (defect === "missing") {
+        const runParent = runFamily({ input, portfolio }).window.instanceId;
         portfolio.instances = portfolio.instances.filter(
           (instance) => instance.instanceId !== runParent,
         );

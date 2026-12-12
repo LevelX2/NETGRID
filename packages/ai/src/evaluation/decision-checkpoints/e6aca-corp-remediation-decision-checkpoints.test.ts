@@ -1,5 +1,7 @@
+import { isRemoteServerId } from "@netgrid/shared";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
-import { getLegalActions, hashGameState } from "@netgrid/engine";
+import { applyAction, getLegalActions, hashGameState } from "@netgrid/engine";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { describe, expect, it } from "vitest";
 
@@ -21,9 +23,7 @@ describe("e6aca Corp remediation decision checkpoints", () => {
       avoidUnfundedRdOverstackJson.engine.testOnlyGameState,
     ) as unknown as AiDecisionCheckpointV1["engine"]["testOnlyGameState"];
     state.corp.credits = 20;
-    const action = getLegalActions(state, "corp").find(
-      (action) => action.actionId === "cc.cfx.rd.cfx.4",
-    )!;
+    const action = fifthRdOffer(state);
     expect(action.payload).toHaveProperty(
       "postInstallRezQuoteDomain",
       "joint_rez_composition",
@@ -52,7 +52,7 @@ describe("e6aca Corp remediation decision checkpoints", () => {
       avoidUnfundedRdOverstackJson,
     ],
     [
-      "uses Accounts Receivable for the exact terminal R&D rez reserve",
+      "draws for missing concrete R&D defense before playing Accounts Receivable",
       preserveAccountsThresholdJson,
     ],
     [
@@ -71,6 +71,39 @@ describe("e6aca Corp remediation decision checkpoints", () => {
     const checkpoint = structuredClone(
       json,
     ) as unknown as AiDecisionCheckpointV1;
+    const freeEtr =
+      json === rezFreeEtrDecoyJson || json === rezFreeEtrAgendaJson;
+    if (freeEtr)
+      checkpoint.expectation.acceptableActions = [
+        { type: "rez_ice", sourceDefinitionId: 456 },
+      ];
+    if (json === preserveVeniceTargetJson) {
+      const state = checkpoint.engine.testOnlyGameState;
+      const bbsForts = state.corp.servers.filter((s) =>
+        s.root.some((id) => state.cardInstances[id]?.definitionId === 521),
+      );
+      expect(bbsForts).toHaveLength(2);
+      const protectedFort = bbsForts.find((s) => s.ice.length > 0)!;
+      const exposedFort = bbsForts.find((s) => s.ice.length === 0)!;
+      checkpoint.expectation.acceptableActions = [
+        { type: "install_card", targetServerId: protectedFort.id },
+        { type: "gain_credit" },
+        { type: "rez_card", sourceDefinitionId: 521 },
+      ];
+      checkpoint.expectation.forbiddenActions = [
+        {
+          type: "install_card",
+          sourceDefinitionId: 456,
+          targetServerId: exposedFort.id,
+        },
+      ];
+    }
+    if (json === avoidUnfundedRdOverstackJson)
+      checkpoint.expectation.forbiddenActions = [
+        {
+          actionId: fifthRdOffer(checkpoint.engine.testOnlyGameState).actionId,
+        },
+      ];
     if (json === activateBbsEconomyJson) {
       // The old selected BBS sequence borrowed a remote_1 score-draw quote
       // for the independent urgent R&D draw. That replaced its P2 priority
@@ -115,30 +148,69 @@ describe("e6aca Corp remediation decision checkpoints", () => {
     }
 
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-    if (json === activateBbsEconomyJson) {
-      const plan = result.decision?.decisionDebug?.planFirstDecision;
-      const defenseRoot = "penw02zfrkklof54c2nuye5att";
-      expect(plan?.selectedPlan).toMatchObject({
-        moduleId: "corp.defend_servers",
-        instanceId: defenseRoot,
+    if (freeEtr) {
+      const view = result.input.playerView;
+      const run = view.run!;
+      const server = view.servers.find((s) => s.id === run.attackedServerId)!;
+      expect(server.root.map((c) => c.definitionId)).toContain(
+        json === rezFreeEtrDecoyJson ? 559 : 66,
+      );
+      if (run.position?.kind !== "ice") throw Error("Expected an ICE approach");
+      const ice = server.ice[run.position.iceIndex]!;
+      expect(result.selectedAction).toMatchObject({
+        type: "rez_ice",
+        source: ice.instanceId,
+        costs: [{ credits: 0 }],
       });
-      expect(plan?.rootPlanInstanceId).toBe(defenseRoot);
+    }
+    if (json === activateBbsEconomyJson) {
+      const { plan, root, executor, action, portfolio } =
+        expectCurrentPlanBinding(result.input, result.decision!, {
+          root: "corp.defend_servers",
+        });
+      expect(executor.instanceId).toBe(root.instanceId);
+      expect(plan.selectedPlan).toMatchObject({
+        moduleId: root.moduleId,
+        instanceId: root.instanceId,
+      });
+      expect(action).toMatchObject({
+        type: "draw_card",
+        source: "basic_action",
+        costs: [{ clicks: 1 }],
+      });
       expect(plan?.priority?.effectiveClass).toBe("P2");
       expect(plan?.assessmentEvidenceCodes).toContain(
         "corp_missing_concrete_defense_draw:rd",
       );
-      expect(plan?.route).toMatchObject({
-        actionId: result.selectedAction!.actionId,
-        stateVersion: result.input.playerView.stateVersion,
-        planInstanceId: plan?.selectedPlan?.instanceId,
+      const protectedBbs = result.input.playerView.servers.filter(
+        (s) => s.ice.length > 0 && s.root.some((c) => c.definitionId === 521),
+      );
+      expect(protectedBbs).toHaveLength(1);
+      const fort = protectedBbs[0]!;
+      const bbs = fort.root.find((c) => c.definitionId === 521)!;
+      const rez = result.input.legalActions.find(
+        (a) =>
+          a.type === "rez_card" &&
+          a.source === bbs.instanceId &&
+          a.payload?.serverId === fort.id,
+      )!;
+      expect(rez.costs).toEqual([{ credits: 0 }]);
+      const economy = portfolio.instances.find(
+        (p) =>
+          p.moduleId === "corp.economy" &&
+          p.target?.kind === "card" &&
+          p.target.id === bbs.instanceId,
+      )!;
+      expect(economy.moduleState).toMatchObject({
+        signal: { kind: "develop_campaign", actionIds: [rez.actionId] },
       });
-      const bbsRoot = "p26dm801tcnpn5btscwp4uv3o9";
+      const bbsRoot = economy.instanceId;
       expect(plan?.turnPlanning?.heads).toContainEqual(
         expect.objectContaining({
           moduleId: "corp.economy",
           rootPlanInstanceId: bbsRoot,
           executorPlanInstanceId: bbsRoot,
-          actionId: "cp.c37x.r1.c37x",
+          actionId: rez.actionId,
           witnessValid: true,
         }),
       );
@@ -147,6 +219,11 @@ describe("e6aca Corp remediation decision checkpoints", () => {
 
   it("preserves the reachable seven-credit R&D rez before installing HQ support", () => {
     const checkpoint = mutateFixture(bindVaporDecoyRouteJson, (fixture) => {
+      const decoys = fixture.engine.testOnlyGameState.corp.servers.filter(
+        (s) =>
+          isRemoteServerId(s.id) && s.ice.length === 2 && s.root.length === 0,
+      );
+      expect(decoys).toHaveLength(1);
       fixture.expectation = {
         forbiddenActions: [
           {
@@ -157,7 +234,8 @@ describe("e6aca Corp remediation decision checkpoints", () => {
         acceptableActions: [
           {
             sourceDefinitionId: 559,
-            targetServerId: "r1",
+            type: "install_card",
+            targetServerId: decoys[0]!.id,
           },
         ],
         planExecution: {
@@ -188,6 +266,9 @@ describe("e6aca Corp remediation decision checkpoints", () => {
   it("still puts Red Herrings on pressured HQ when the seven-credit rez stays reachable", () => {
     const checkpoint = mutateFixture(bindVaporDecoyRouteJson, (fixture) => {
       fixture.engine.testOnlyGameState.corp.credits = 7;
+      fixture.expectation.acceptableActions = [
+        { type: "install_card", sourceDefinitionId: 578, targetServerId: "hq" },
+      ];
     });
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, result.message).toBe(true);
@@ -215,14 +296,29 @@ describe("e6aca Corp remediation decision checkpoints", () => {
         fixture.expectation = {
           acceptableActions: [
             {
-              actionId: "cc.cfx.rd.cfx.4",
+              actionId: fifthRdOffer(fixture.engine.testOnlyGameState).actionId,
             },
           ],
         };
       },
     );
 
-    expectCheckpointToPass(checkpoint);
+    const result = runAiDecisionCheckpoint(checkpoint);
+    expect(result.ok, result.message).toBe(true);
+    const before = checkpoint.engine.testOnlyGameState;
+    const action = result.selectedAction!;
+    const installed = applyAction(before, {
+      matchId: before.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: before.stateVersion,
+    });
+    if (!installed.ok) throw Error(installed.error.message);
+    const rd = installed.state.corp.servers.find((s) => s.id === "rd")!;
+    expect(rd.ice).toHaveLength(5);
+    expect(rd.ice).toContain(action.source);
+    expect(installed.state.corp.credits).toBe(16);
+    expect(installed.state.corp.clicks).toBe(before.corp.clicks - 1);
   });
 
   it("draws for missing concrete R&D defense before an unfunded third layer", () => {
@@ -259,6 +355,26 @@ describe("e6aca Corp remediation decision checkpoints", () => {
     expectCheckpointToPass(checkpoint);
   });
 });
+
+function fifthRdOffer(
+  state: AiDecisionCheckpointV1["engine"]["testOnlyGameState"],
+) {
+  expect(state.corp.servers.find((s) => s.id === "rd")?.ice).toHaveLength(4);
+  const offers = getLegalActions(state, "corp").filter(
+    (a) =>
+      a.type === "install_card" &&
+      a.payload?.placement === "ice" &&
+      a.payload.serverId === "rd" &&
+      state.cardInstances[a.source]?.definitionId === 71,
+  );
+  expect(offers).toHaveLength(1);
+  const offer = offers[0]!;
+  expect(offer).toMatchObject({
+    costs: [{ clicks: 1, credits: 4 }],
+    payload: { postInstallRezQuoteCostKind: "variable" },
+  });
+  return offer;
+}
 
 function mutateFixture(
   value: unknown,

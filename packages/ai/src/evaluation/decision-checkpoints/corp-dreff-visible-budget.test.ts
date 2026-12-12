@@ -25,11 +25,47 @@ import {
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { addRezzedCorpRootForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import { buildAiDecisionInput, chooseCorpAction } from "../../index";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import {
+  residentPlanPortfolioSnapshot,
+  resetResidentPlanPortfolioMemory,
+} from "../../plans/resident-plan-portfolio-memory";
 import { assessCorpEconomyAssetPayback } from "../../corp/economy/economy-asset-payback";
 
 afterEach(() => resetResidentPlanPortfolioMemory());
 
+function expectDefenseChoice(
+  input: ReturnType<typeof corpInput>,
+  decision: ReturnType<typeof chooseCorpAction>,
+) {
+  // Delayed success resolves through the window origin without a turn-plan route.
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  const choice = input.playerView.pendingChoice!;
+  const root = residentPlanPortfolioSnapshot(input)!.instances.find(
+    (p) => p.instanceId === plan.rootPlanInstanceId,
+  )!;
+  expect(root.moduleId).toBe("corp.defend_servers");
+  expect(decision).toMatchObject({
+    fallbackUsed: false,
+    timeoutUsed: false,
+    selectedChoices: { choiceId: choice.choiceId },
+  });
+  expect(
+    input.legalActions.find((a) => a.actionId === decision.actionId),
+  ).toMatchObject({
+    type: "resolve_choice",
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
+  expect(plan).toMatchObject({
+    leafExecutorInstanceId: root.instanceId,
+    selectedStep: { planInstanceId: root.instanceId, stepId: choice.choiceId },
+    executionOrigin: {
+      rootPlanInstanceId: root.instanceId,
+      leafPlanInstanceId: root.instanceId,
+      windowId: choice.choiceId,
+      stateVersion: input.playerView.stateVersion,
+    },
+  });
+}
 it.each([
   [1, 449],
   [4, 491],
@@ -45,14 +81,10 @@ it.each([
     const option = input.playerView.pendingChoice!.options.find(
       (o) => o.id === selectedOptionId(decision),
     )!;
-    expect(state.cardInstances[String(option.value)]?.definitionId).toBe(expected);
-    expect(decision.fallbackUsed).toBe(false);
-    expect(
-      decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-    ).toBe("penw02zfrkklof54c2nuye5att");
-    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      "penw02zfrkklof54c2nuye5att",
+    expect(state.cardInstances[String(option.value)]?.definitionId).toBe(
+      expected,
     );
+    expectDefenseChoice(input, decision);
     state = applyMatching(
       state,
       (a) => a.actionId === decision.actionId,
@@ -86,14 +118,7 @@ it("binds a delayed R&D success to its source during a physical HQ encounter", (
     String(selected.metadata!.temporaryEncounterBreakQuoteJson),
   );
   expect(quote).toMatchObject({ serverId: "hq", runId: state.run!.runId });
-  const plan = decision.decisionDebug!.planFirstDecision!;
-  expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
-  expect(plan.executionOrigin).toMatchObject({
-    rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-    leafPlanInstanceId: plan.leafExecutorInstanceId,
-    windowId: choice.choiceId,
-    stateVersion: state.stateVersion,
-  });
+  expectDefenseChoice(input, decision);
   const next = applyMatching(
     state,
     (a) => a.actionId === decision.actionId,
@@ -114,7 +139,13 @@ it.each(["source", "fort"])(
     const input = corpInput(choiceState(4));
     const choice = input.playerView.pendingChoice!;
     if (variant === "source") choice.sourceCardInstanceId = "foreign-source";
-    else choice.source = choice.source.replace(":r1:", ":rd:");
+    else {
+      const fort = input.playerView.servers.find((s) =>
+        s.root.some((c) => c.instanceId === choice.sourceCardInstanceId),
+      )!;
+      expect(fort.id).not.toBe("rd");
+      choice.source = choice.source.replace(":" + fort.id + ":", ":rd:");
+    }
     expect(() => chooseCorpAction(input)).toThrow("window_origin_missing");
   },
 );
@@ -123,8 +154,8 @@ it.each(["missing", "stale", "foreign_run", "malformed"])(
   "rejects a %s temporary break quote",
   (variant) => {
     const input = corpInput(choiceState(4));
-    const option = input.playerView.pendingChoice!.options.find((o) =>
-      o.id.startsWith("ice_"),
+    const option = input.playerView.pendingChoice!.options.find(
+      (o) => o.metadata?.temporaryEncounterBreakQuoteJson !== undefined,
     )!;
     const quote = JSON.parse(
       option.metadata!.temporaryEncounterBreakQuoteJson as string,
@@ -150,8 +181,8 @@ it.each(["missing", "stale", "foreign_run", "malformed"])(
 it("does not turn an explicitly unmodeled option into a proven access block", () => {
   const state = choiceState(4);
   const input = corpInput(state);
-  const option = input.playerView.pendingChoice!.options.find((o) =>
-    state.cardInstances[String(o.value)]?.definitionId === 491,
+  const option = input.playerView.pendingChoice!.options.find(
+    (o) => state.cardInstances[String(o.value)]?.definitionId === 491,
   )!;
   const quote = JSON.parse(
     option.metadata!.temporaryEncounterBreakQuoteJson as string,
@@ -168,9 +199,7 @@ it("does not turn an explicitly unmodeled option into a proven access block", ()
 it("does not spend more solely to make an unthreatened fort harder", () => {
   const state = choiceState(4);
   const input = corpInput(state);
-  const remote = input.playerView.servers.find(
-    (server) => server.id === "r1",
-  )!;
+  const remote = input.playerView.servers.find((server) => server.id === "r1")!;
   remote.root = remote.root.filter((card) => card.type !== "agenda");
   expect(selectedIceDefinition(state, chooseCorpAction(input))).toBe(449);
 });
@@ -185,12 +214,10 @@ it("ends a real temporary Asp encounter against the full four-credit runner trac
   let state = choiceState(4, 0, false, true, true);
   const initial = structuredClone(state);
   const eventStart = state.eventLog.length;
-  const decision = chooseCorpAction(corpInput(state));
+  const input = corpInput(state);
+  const decision = chooseCorpAction(input);
   expect(selectedIceDefinition(state, decision)).toBe(433);
-  expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-    leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
-  });
+  expectDefenseChoice(input, decision);
   state = applyMatching(
     state,
     (a) => a.actionId === decision.actionId,
@@ -203,9 +230,11 @@ it("ends a real temporary Asp encounter against the full four-credit runner trac
     traceRulesProfile: "modern_open",
   });
   const bid = chooseCorpAction(corpInput(state));
-  expect(selectedOptionId(bid)).toBe("bid_0");
-  state = applyMatching(state, (a) => a.actionId === bid.actionId, "bid_0");
-  state = applyMatching(state, (a) => a.type === "resolve_choice", "bid_4");
+  const zeroBid = state.pendingChoice!.options.find((o) => o.value === 0)!;
+  expect(selectedOptionId(bid)).toBe(zeroBid.id);
+  state = applyMatching(state, (a) => a.actionId === bid.actionId, zeroBid.id);
+  const fullBid = state.pendingChoice!.options.find((o) => o.value === 4)!;
+  state = applyMatching(state, (a) => a.type === "resolve_choice", fullBid.id);
   for (let step = 0; state.run && step < 8; step++)
     state = applyMatching(state, (a) => a.type === "continue_run");
   expect(state.run).toBeUndefined();
@@ -245,10 +274,7 @@ it("already values a BBS pool more highly behind effective protection", () => {
       setupCreditCost: 0,
       setupActionCost: 1,
     });
-  const ice =
-    state.cardInstances[
-      putCorpIceOnServer(state, "r1", 491)
-    ]!;
+  const ice = state.cardInstances[putCorpIceOnServer(state, "r1", 491)]!;
   ice.rezzed = true;
   ice.faceup = true;
   const protectedQuote = payback(corpInput(state))!;
@@ -282,8 +308,10 @@ it.each([true, false])(
     state = applyMatching(state, (a) => a.type === "mandatory_draw");
     const initial = structuredClone(state);
     const eventStart = state.eventLog.length;
-    const bbsActions = getLegalActions(state, "corp").filter((a) =>
-      a.source !== undefined && state.cardInstances[a.source]?.definitionId === 521,
+    const bbsActions = getLegalActions(state, "corp").filter(
+      (a) =>
+        a.source !== undefined &&
+        state.cardInstances[a.source]?.definitionId === 521,
     );
     expect(bbsActions).toEqual(
       expect.arrayContaining([
@@ -360,9 +388,7 @@ function choiceState(
   runSource: "remote" | "private_ldl" = "remote",
 ): GameState {
   const corpCards = [
-    ...(trace
-      ? [433, 455]
-      : [449, 491]),
+    ...(trace ? [433, 455] : [449, 491]),
     570,
     411,
     66,
@@ -414,22 +440,15 @@ function choiceState(
   state.cardInstances[putCorpRootInRemote(state, 411)]!.advancementCounters = 1;
   if (scoring) {
     scoreCorpAgendaForTest(state, 66);
-    if (terminal)
-      scoreCorpAgendaForTest(state, 417);
-    const bbsId = putCorpRootInRemote(
-      state,
-      521,
-    );
+    if (terminal) scoreCorpAgendaForTest(state, 417);
+    const bbsId = putCorpRootInRemote(state, 521);
     state = applyMatching(
       state,
       (a) => a.type === "rez_card" && a.source === bbsId,
     );
   }
   for (const id of corpCards.slice(0, 2)) moveCorpCardToHq(state, id);
-  installRunnerProgramForTest(
-    state,
-    trace ? 252 : 251,
-  );
+  installRunnerProgramForTest(state, trace ? 252 : 251);
   state.runner.credits = credits;
   state.corp.credits = 10;
   state.corp.clicks = 0;

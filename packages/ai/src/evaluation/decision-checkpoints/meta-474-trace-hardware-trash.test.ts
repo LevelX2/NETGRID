@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -31,7 +33,7 @@ function checkpoint(file = "cp-meta-474-r8-g4-d299.json") {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   restoreAiRuntimeCheckpoint(
     input,
@@ -41,44 +43,96 @@ function checkpoint(file = "cp-meta-474-r8-g4-d299.json") {
   return input;
 }
 
+type Position = ReturnType<typeof checkpoint>;
+function traceSource(input: Position) {
+  const event = input.eventTail.at(-1)!.publicPayload;
+  expect(event).toMatchObject({
+    sourceDefinitionId: 440,
+    traceSuccessful: true,
+    traceSourceCardInstanceId: expect.any(String),
+  });
+  const ice = input.playerView.servers
+    .flatMap((s) => s.ice)
+    .find((c) => c.instanceId === event.traceSourceCardInstanceId)!;
+  expect(ice.definitionId).toBe(event.sourceDefinitionId);
+  return ice;
+}
+
+function hardwareTarget(input: Position, definitionId: number) {
+  const cards = input.playerView.opponent.rig!.filter(
+    (c) => c.type === "hardware" && c.definitionId === definitionId,
+  );
+  expect(cards).toHaveLength(1);
+  const card = cards[0]!;
+  const options = input.playerView.pendingChoice!.options.filter(
+    (o) => o.value === card.instanceId,
+  );
+  expect(options).toHaveLength(1);
+  return { card, option: options[0]! };
+}
+
+function resolution(input: Position) {
+  const choice = input.playerView.pendingChoice!;
+  const actions = input.legalActions.filter(
+    (a) =>
+      a.type === "resolve_choice" &&
+      a.choiceRequirements?.some((r) => r.choiceId === choice.choiceId),
+  );
+  expect(actions).toHaveLength(1);
+  return actions[0]!;
+}
+
+function expectDefense(input: Position, optionId: string) {
+  const choice = input.playerView.pendingChoice!;
+  const offer = resolution(input);
+  expect(offer).toMatchObject({
+    source: "game_rule",
+    costs: [],
+    choiceRequirements: [
+      {
+        choiceId: choice.choiceId,
+        minSelections: 1,
+        maxSelections: 1,
+        optionIds: choice.options.map((o) => o.id),
+      },
+    ],
+  });
+  const decision = chooseAiAction(input);
+  const { plan, root, executor, action, portfolio } = expectCurrentPlanBinding(
+    input,
+    decision,
+    {
+      root: "corp.defend_servers",
+      target: { kind: "capability", id: "allocate_server_defense" },
+    },
+  );
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(plan).toMatchObject({
+    stateVersion: input.playerView.stateVersion,
+    lane: "plan",
+    route: { capabilityId: "allocate_server_defense" },
+  });
+  expect(action.actionId).toBe(offer.actionId);
+  expect(decision.selectedChoices).toMatchObject({
+    choiceId: choice.choiceId,
+    selectedOptionIds: [optionId],
+  });
+  return { action, portfolio };
+}
+
 describe("pairing 474: mandatory Trace hardware target after run end", () => {
   it("binds the unchanged native action, choice, state and public target to Defense", () => {
     const input = checkpoint();
     expect(input.playerView.run).toBeUndefined();
-    expect(
-      input.playerView.servers
-        .flatMap((s) => s.ice)
-        .find((c) => c.instanceId === "c2px")?.rezzed,
-    ).toBe(false);
-    const decision = chooseAiAction(input);
-    expect(decision).toMatchObject({
-      actionId: "cn",
-      fallbackUsed: false,
-      timeoutUsed: false,
-      selectedChoices: {
-        choiceId: input.playerView.pendingChoice!.choiceId,
-        selectedOptionIds: ["hardware_c23t"],
-      },
-    });
-    expect(input.legalActions[0]!.expiresAtStateVersion).toBe(298);
-    expect(decision.decisionDebug!.planFirstDecision!).toMatchObject({
-      stateVersion: 298,
-      lane: "plan",
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-      leafExecutorInstanceId:
-        "penw02zfrkklof54c2nuye5att",
-      selectedStep: {
-        planInstanceId: "penw02zfrkklof54c2nuye5att",
-        stepId: "penw02zfrkklof54c2nuye5att:allocate",
-      },
-      route: { actionId: decision.actionId },
-    });
+    expect(traceSource(input).rezzed).toBe(false);
+    expectDefense(input, hardwareTarget(input, 341).option.id);
   });
 
   it("retains Defense ownership when only one hardware target remains", () => {
     const input = checkpoint();
     const choice = input.playerView.pendingChoice!;
-    const remainingId = "c261";
+    const { card, option } = hardwareTarget(input, 351);
+    const remainingId = card.instanceId;
     // Keep the original native R&D Interface, its option and LegalAction binding.
     input.playerView.opponent.rig = input.playerView.opponent.rig!.filter(
       (card) => card.type !== "hardware" || card.instanceId === remainingId,
@@ -86,18 +140,10 @@ describe("pairing 474: mandatory Trace hardware target after run end", () => {
     choice.options = choice.options.filter(
       (option) => option.value === remainingId,
     );
-    input.legalActions[0]!.choiceRequirements![0]!.optionIds =
-      choice.options.map((option) => option.id);
-    const decision = chooseAiAction(input);
-    expect(decision.selectedChoices?.selectedOptionIds).toEqual([
-      `hardware_${remainingId}`,
-    ]);
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      lane: "plan",
-      leafExecutorInstanceId:
-        "penw02zfrkklof54c2nuye5att",
-    });
-    expect(decision.fallbackUsed).toBe(false);
+    resolution(input).choiceRequirements![0]!.optionIds = choice.options.map(
+      (option) => option.id,
+    );
+    expectDefense(input, option.id);
   });
 
   it("values public hardware in the owner and preserves the bound payload in the resolver", () => {
@@ -105,30 +151,24 @@ describe("pairing 474: mandatory Trace hardware target after run end", () => {
     const hardware = input.playerView.opponent.rig!.filter(
       (card) => card.type === "hardware",
     );
-    const target = hardware.find(
-      (card) => card.instanceId === "c261",
-    )!;
+    const { card: target, option } = hardwareTarget(input, 351);
     target.counters = { power: 2 };
     const choice = input.playerView.pendingChoice!;
     choice.options.reverse();
-    input.legalActions[0]!.choiceRequirements![0]!.optionIds.reverse();
-    const decision = chooseAiAction(input);
-    expect(decision.selectedChoices?.selectedOptionIds).toEqual([
-      `hardware_${target.instanceId}`,
-    ]);
-    const portfolio = residentPlanPortfolioSnapshot(input)!;
+    resolution(input).choiceRequirements![0]!.optionIds.reverse();
+    const { action, portfolio } = expectDefense(input, option.id);
     // Revaluation would now prefer the other card. Payload completion must keep
     // the owner-selected target rather than creating a second decision authority.
     hardware.find((card) => card !== target)!.counters = { power: 9 };
     expect(
       selectedCorpTraceHardwareTrashChoiceOptionIds(
         input,
-        input.legalActions[0]!,
+        action,
         choice,
         choice.options,
         portfolio,
       ),
-    ).toEqual([`hardware_${target.instanceId}`]);
+    ).toEqual([option.id]);
   });
 
   it.each(["executor", "module", "state", "target"])(
@@ -155,7 +195,7 @@ describe("pairing 474: mandatory Trace hardware target after run end", () => {
       expect(() =>
         selectedCorpTraceHardwareTrashChoiceOptionIds(
           input,
-          input.legalActions[0]!,
+          resolution(input),
           choice,
           choice.options,
           portfolio,
@@ -182,10 +222,8 @@ describe("pairing 474: mandatory Trace hardware target after run end", () => {
   ])("fails closed for invalid current Engine facts: %s", (kind) => {
     const input = checkpoint();
     const choice = input.playerView.pendingChoice!;
-    const action = input.legalActions[0]!;
-    const source = input.playerView.servers
-      .flatMap((server) => server.ice)
-      .find((card) => card.instanceId === "c2px")!;
+    const action = resolution(input);
+    const source = traceSource(input);
     const quote = source.effectivePostRezRunQuote!;
     if (!quote.complete)
       throw new Error("Native checkpoint requires a complete quote");
@@ -199,8 +237,7 @@ describe("pairing 474: mandatory Trace hardware target after run end", () => {
       };
     if (kind === "event")
       input.eventTail.at(-1)!.publicPayload.traceStep = "corp_bid";
-    if (kind === "trace_id")
-      input.eventTail.at(-1)!.publicPayload.traceId!++;
+    if (kind === "trace_id") input.eventTail.at(-1)!.publicPayload.traceId!++;
     if (kind === "trace_outcome")
       input.eventTail.at(-1)!.publicPayload.traceSuccessful = false;
     if (kind === "cost")
@@ -225,23 +262,13 @@ describe("SP-473: a Trace completed after the Runner's link window", () => {
     const input = checkpoint(nativeCheckpoint);
     const choice = input.playerView.pendingChoice!;
     expect(input.eventTail.at(-1)?.publicPayload).toMatchObject({
-      traceId: Number(choice.source.slice("trace_success.hardware_wrecker:".length)),
+      traceId: Number(
+        choice.source.slice("trace_success.hardware_wrecker:".length),
+      ),
       traceStep: "post_bid_link",
       traceSuccessful: true,
     });
-    const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("cn");
-    expect(decision.selectedChoices?.choiceId).toBe(choice.choiceId);
-    const selectedOptions = decision.selectedChoices?.selectedOptionIds;
-    expect(selectedOptions).toHaveLength(1);
-    if (!Array.isArray(selectedOptions)) throw new Error('Missing selected hardware option');
-    expect(choice.options.map((option) => option.id)).toContain(
-      selectedOptions[0],
-    );
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-    });
-    expect(decision.fallbackUsed).toBe(false);
+    expectDefense(input, hardwareTarget(input, 341).option.id);
   });
 
   it.each(["trace", "source", "version", "outcome"] as const)(
@@ -250,7 +277,9 @@ describe("SP-473: a Trace completed after the Runner's link window", () => {
       const input = checkpoint(nativeCheckpoint);
       const event = input.eventTail.at(-1)!;
       if (kind === "trace") event.publicPayload.traceId!++;
-      if (kind === "source") event.publicPayload.sourceDefinitionId = syntheticCardDefinitionId("different-ice");
+      if (kind === "source")
+        event.publicPayload.sourceDefinitionId =
+          syntheticCardDefinitionId("different-ice");
       if (kind === "version") event.stateVersionAfter--;
       if (kind === "outcome") event.publicPayload.traceSuccessful = false;
       expect(() => chooseAiAction(input)).toThrow(PlanResolutionFailure);

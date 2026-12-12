@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { deckSnapshotCardCountsForTest } from "../../deck-snapshot.test-support";
 import { corpProgramTrashDefenseSignals } from "../../corp/defense/program-trash-signal";
 import { programTrashCoverageLosses } from "../../corp/defense/program-trash-coverage";
@@ -31,6 +32,29 @@ const WORM = 286;
 
 afterEach(resetResidentPlanPortfolioMemory);
 
+function expectDefenseChoice(
+  input: ReturnType<typeof corpInput>,
+  decision: ReturnType<typeof chooseCorpAction>,
+) {
+  const { plan, root, executor, action } = expectCurrentPlanBinding(
+    input,
+    decision,
+    { root: "corp.defend_servers" },
+  );
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(plan.lane).toBe("plan");
+  expect(action.type).toBe("resolve_choice");
+  const choice = input.playerView.pendingChoice!;
+  expect(decision.selectedChoices?.choiceId).toBe(choice.choiceId);
+  expect(plan.executionOrigin).toMatchObject({
+    rootPlanInstanceId: root.instanceId,
+    leafPlanInstanceId: executor.instanceId,
+    windowId: choice.choiceId,
+    stateVersion: input.playerView.stateVersion,
+  });
+  return action;
+}
+
 // Marionette accounts for one lost response in both profiles. Rex adds one in Classic.
 it.each([
   ["classic_blind", 2],
@@ -42,7 +66,6 @@ it.each([
     const input = corpInput(state);
     const rig = input.playerView.opponent.rig!;
     const raptor = rig.find((card) => card.definitionId === RAPTOR)!;
-    const action = input.legalActions[0]!;
     const choice = input.playerView.pendingChoice!;
     expect(input.playerView.traceRulesProfile).toBe(traceRulesProfile);
     expect(input.playerView.own.credits).toBe(1);
@@ -57,20 +80,7 @@ it.each([
     });
 
     const decision = chooseCorpAction(input);
-    expect(decision).toMatchObject({
-      actionId: action.actionId,
-      fallbackUsed: false,
-      selectedChoices: { choiceId: choice.choiceId },
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          leafExecutorInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          route: { actionId: action.actionId },
-        },
-      },
-    });
+    const action = expectDefenseChoice(input, decision);
     if (traceRulesProfile === "classic_blind") {
       expect(selectedTarget(input, decision)).toBe(raptor.instanceId);
       const applied = applyAction(state, {
@@ -84,6 +94,7 @@ it.each([
       expect(applied.state.runner.rig.programs).not.toContain(
         raptor.instanceId,
       );
+      expect(applied.state.runner.heap).toContain(raptor.instanceId);
       const replay = replayEvents(state, [applied.event]);
       expect(replay.ok).toBe(true);
       expect(hashGameState(replay.state)).toBe(hashGameState(applied.state));
@@ -95,18 +106,11 @@ it("destroys the sole affordable Wall response and applies the exact Defense cho
   const initial = choiceState();
   const input = corpInput(initial);
   const decision = chooseCorpAction(input);
-  const worm = input.playerView.opponent.rig!.find((card) => card.definitionId === WORM)!;
+  const worm = input.playerView.opponent.rig!.find(
+    (card) => card.definitionId === WORM,
+  )!;
   expect(selectedTarget(input, decision)).toBe(worm.instanceId);
-  expect(decision.actionId).toBe(input.legalActions[0]!.actionId);
-  expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    lane: "plan",
-    route: { actionId: decision.actionId },
-    selectedStep: {
-      planInstanceId: "penw02zfrkklof54c2nuye5att",
-    },
-    rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-    leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
-  });
+  expectDefenseChoice(input, decision);
   if (!decision.actionId || !decision.selectedChoices)
     throw new Error("Expected a bound legal action");
   const result = applyAction(initial, {
@@ -120,6 +124,7 @@ it("destroys the sole affordable Wall response and applies the exact Defense cho
   expect(result.ok).toBe(true);
   if (!result.ok) throw new Error(result.error.message);
   expect(result.state.runner.rig.programs).not.toContain(worm.instanceId);
+  expect(result.state.runner.heap).toContain(worm.instanceId);
   const replay = replayEvents(
     initial,
     result.state.eventLog.slice(initial.eventLog.length),
@@ -130,7 +135,9 @@ it("destroys the sole affordable Wall response and applies the exact Defense cho
 
 it("preserves redundant Wall coverage and instead removes the unique affordable decoder", () => {
   const input = corpInput(choiceState({ dwarf: true, gate: true }));
-  expect(selectedTargetDefinition(input, chooseCorpAction(input))).toBe(CYFERMASTER);
+  expect(selectedTargetDefinition(input, chooseCorpAction(input))).toBe(
+    CYFERMASTER,
+  );
 });
 
 it("recognizes universal replacement cost but prioritizes its unique Sentry coverage", () => {
@@ -144,13 +151,18 @@ it("recognizes universal replacement cost but prioritizes its unique Sentry cove
     lostAffordableIce: 0,
     additionalCredits: 4,
   });
-  expect(losses.get(krash.instanceId)).toMatchObject({ status: "complete", lostAffordableIce: 1 });
+  expect(losses.get(krash.instanceId)).toMatchObject({
+    status: "complete",
+    lostAffordableIce: 1,
+  });
   expect(selectedTarget(input, chooseCorpAction(input))).toBe(krash.instanceId);
 });
 
 it("does not award coverage loss for unrezzed ICE", () => {
   const input = corpInput(choiceState({ unrezzedWall: true }));
-  expect(selectedTargetDefinition(input, chooseCorpAction(input))).toBe(CYFERMASTER);
+  expect(selectedTargetDefinition(input, chooseCorpAction(input))).toBe(
+    CYFERMASTER,
+  );
 });
 
 it("does not award coverage loss for a path already unaffordable before the trash", () => {
@@ -187,7 +199,7 @@ it("diagnoses a pending Defense program-trash choice without its LegalAction", (
 
 it("requires the selected Defense executor instead of ranking targets again in the resolver", () => {
   const input = corpInput(choiceState());
-  const action = input.legalActions[0]!;
+  const action = input.legalActions.find((a) => a.type === "resolve_choice")!;
   const choice = input.playerView.pendingChoice!;
   expect(() =>
     selectedCorpProgramTrashChoiceOptionIds(
@@ -235,7 +247,9 @@ function selectedTargetDefinition(
   decision: ReturnType<typeof chooseCorpAction>,
 ) {
   const targetId = selectedTarget(input, decision);
-  return input.playerView.opponent.rig!.find((card) => card.instanceId === targetId)?.definitionId;
+  return input.playerView.opponent.rig!.find(
+    (card) => card.instanceId === targetId,
+  )?.definitionId;
 }
 
 function corpInput(state: GameState) {
@@ -262,17 +276,8 @@ function choiceState(
     rexTraceProfile?: TraceRulesProfile;
   } = {},
 ): GameState {
-  const corp = [
-    87,
-    options.rexTraceProfile ? REX : 450,
-    459,
-  ];
-  const runner = [
-    286,
-    options.rexTraceProfile ? RAPTOR : 228,
-    233,
-    251,
-  ];
+  const corp = [87, options.rexTraceProfile ? REX : 450, 459];
+  const runner = [286, options.rexTraceProfile ? RAPTOR : 228, 233, 251];
   let state = createGameAfterSetup({
     seed: "program-trash-coverage",
     ...(options.rexTraceProfile
