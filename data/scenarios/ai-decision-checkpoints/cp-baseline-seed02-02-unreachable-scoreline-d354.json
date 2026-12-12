@@ -34265,12 +34265,14 @@
     "contractKind": "correctness",
     "acceptableActions": [
       {
-        "actionId": "cc.c386.r1.c386"
+        "type": "install_card",
+        "sourceDefinitionId": 522,
+        "targetServerId": "r1"
       }
     ],
     "forbiddenActions": [
       {
-        "actionId": "cb"
+        "type": "gain_credit"
       }
     ],
     "planExecution": {

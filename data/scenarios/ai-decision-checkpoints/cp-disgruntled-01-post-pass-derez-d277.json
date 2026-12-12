@@ -30179,8 +30179,9 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rx.c10h.c10h.227",
-        "type": "trigger_ability"
+        "type": "trigger_ability",
+        "sourceDefinitionId": 164,
+        "abilityId": "derez_fully_broken_passed_ice_and_end_run"
       }
     ],
     "planExecution": {

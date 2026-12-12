@@ -8680,13 +8680,17 @@
     "contractKind": "correctness",
     "acceptableActions": [
       {
-        "actionId": "cn",
         "type": "resolve_choice"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
         "corp.defend_servers"
+      ]
+    },
+    "choice": {
+      "selectedDefinitionIdsPrefix": [
+        70
       ]
     }
   },

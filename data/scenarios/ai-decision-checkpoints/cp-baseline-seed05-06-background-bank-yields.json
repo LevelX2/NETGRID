@@ -23908,7 +23908,8 @@
     "contractKind": "correctness",
     "acceptableActions": [
       {
-        "actionId": "r1.c1l5.c1l5.activated.336"
+        "type": "activated_card_ability",
+        "sourceDefinitionId": 257
       }
     ],
     "planExecution": {

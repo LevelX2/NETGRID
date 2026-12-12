@@ -6035,7 +6035,8 @@
     "contractKind": "correctness",
     "acceptableActions": [
       {
-        "actionId": "rc.c2g1.c2g1"
+        "type": "install_card",
+        "sourceDefinitionId": 396
       }
     ],
     "planExecution": {

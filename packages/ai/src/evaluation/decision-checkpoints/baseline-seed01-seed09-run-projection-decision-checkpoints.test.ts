@@ -20,6 +20,24 @@ describe("baseline Seed 01 and Seed 09 card-run projection checkpoints", () => {
         structuredClone(json) as unknown as AiDecisionCheckpointV1,
       );
 
+      const runs = result.input.legalActions.filter(
+        (a) =>
+          a.type === "activated_card_ability" &&
+          a.payload?.serverId === "rd" &&
+          result.input.playerView.own.rig?.some(
+            (c) => c.instanceId === a.source && c.definitionId === 262,
+          ),
+      );
+      expect(runs).toHaveLength(1);
+      expect(runs[0]).toMatchObject({
+        costs: [{ clicks: 1 }],
+        payload: {
+          runActionKind: "make_run",
+          successfulRunAccessReplacement: "private_look_top_rd",
+          successfulRunPrivateLookCount: 5,
+        },
+      });
+      expect(result.selectedAction?.actionId).not.toBe(runs[0]!.actionId);
       expect(result.ok, `${result.code ?? "ok"}: ${result.message}`).toBe(true);
     },
   );
