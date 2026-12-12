@@ -105,10 +105,22 @@ gilt auch für den normalen Aufruf ohne `-RestartWeb`, nachdem der Server
 bereits auf einen anderen Build gewechselt hat. Stimmen die Kennungen
 überein, kann der laufende Webclient weiterverwendet werden.
 
-Der Starter öffnet den Browser erst, wenn beide Kennungen übereinstimmen.
-Meldet ein laufender Server nach einem Wechsel des Checkouts weiterhin den
-vorherigen Stand, lädt `scripts/start-netgrid.ps1 -RestartServer` den
-aktuellen Quellstand und zieht den Webclient automatisch nach.
+Vor der Browserfreigabe liest der Starter den aktuellen Git-Stand erneut.
+Wechselt etwa `main` zwischen Server- und Webstart, vergleicht er beide
+Buildkennungen mit dem neuen Stand. Er startet nur die jeweils veralteten
+Dienste erneut. Das gilt auch, wenn beide Dienste noch dieselbe alte Version
+melden. Das Startfenster nennt die betroffenen Dienste. Der Abgleich während
+des Starts erfordert keinen weiteren Klick. Die Bestätigung vor dem
+ursprünglichen Neustart eines bereits laufenden alten Servers bleibt erhalten.
+
+Nach jeder Aktualisierung werden LAN, Zielseite, Browserfreigabe und die drei
+Versionen erneut geprüft. Bei anhaltender Abweichung endet der Start nach
+zwei automatischen Aktualisierungen mit allen drei Kennungen. Für einen
+abweichenden Server gilt `startup_checkout_build_mismatch`, für einen
+abweichenden Webclient `startup_build_mismatch`. Fehlende Buildkennungen
+oder eine ungültige Browserbindung lösen keine Wiederholung dieser
+Abschlussprüfung aus. Der Browser öffnet sich nur bei übereinstimmenden
+Versionen und gültiger Verbindung.
 
 Server, Webclient und Releasebuild lesen das Commitdatum mit
 `git log -1 --format=%cI HEAD`. Diese reine Metadatenabfrage bleibt auch bei
