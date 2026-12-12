@@ -44,6 +44,15 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it.each(["grip", "heap"])(
+    "accepts reserve-trade preparation from %s",
+    (fromZone) => {
+      const spec = JSON.parse(JSON.stringify(reserveTradeSpec));
+      spec.engine.runnerReserveTrade.fromZone = fromZone;
+      expect(() => assertCardSpecContract(spec)).not.toThrow();
+    },
+  );
+
   it("validates independent reserve-trade parameters and closed source/target semantics", () => {
     for (const actions of [1, 2])
       for (const saleCredits of [0, 6])
@@ -69,7 +78,8 @@ describe("CardSpec validation", () => {
       { target: [] },
       { target: ["resource"] },
       { target: ["program", "program"] },
-      { fromZone: "heap" },
+      { fromZone: "stack" },
+      { fromZone: null },
       { installActions: 1 },
       { resolveAt: "this_owner_turn_end" },
       { onSourceLeave: "keep" },
