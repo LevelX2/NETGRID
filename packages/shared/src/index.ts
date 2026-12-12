@@ -1810,12 +1810,40 @@ export type VisibleAgendaPurgeArchivesProtectionQuote = {
   }[];
 };
 
+export type ProgramInstallMemoryTarget = {
+  hostOnCardId?: CardInstanceId;
+  requiredMemoryToFree: number;
+  freedByCard: Record<CardInstanceId, number>;
+};
+
+/** Match only a destination quoted for every selected card. Never pool MU across hosts. */
+export function programInstallMemoryForSelection(
+  memory: NonNullable<VisibleChoiceRequest["programInstallMemory"]>,
+  selected: readonly CardInstanceId[],
+): ProgramInstallMemoryTarget & { selectedMemoryFreed: number } {
+  let destination: ProgramInstallMemoryTarget = memory;
+  if (selected.length && memory.daemonTargets) {
+    for (const target of memory.daemonTargets) {
+      if (selected.every((id) => Object.hasOwn(target.freedByCard, id))) {
+        destination = target;
+        break;
+      }
+    }
+  }
+  const selectedMemoryFreed = selected.reduce((sum, id) => {
+    const freed = destination.freedByCard[id];
+    if (freed === undefined) throw Error("program_install_option_memory_missing");
+    return sum + freed;
+  }, 0);
+  return { ...destination, selectedMemoryFreed };
+}
+
 export type VisibleChoiceRequest = Omit<ChoiceRequest, "side" | "options"> & {
   side: Side;
-  programInstallMemory?: {
-    hostOnCardId?: CardInstanceId;
-    requiredMemoryToFree: number;
-    freedByCard: Record<CardInstanceId, number>;
+  programInstallMemory?: ProgramInstallMemoryTarget & {
+    daemonTargets?: (ProgramInstallMemoryTarget & {
+      hostOnCardId: CardInstanceId;
+    })[];
   };
   options: VisibleChoiceOption[];
   hqAgendaShuffleCreditsPresentation?: {

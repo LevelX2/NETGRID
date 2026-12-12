@@ -4056,6 +4056,7 @@ describe("V1.0.5 action board UI helpers", () => {
       choiceId: "runner_program_trash_before_install_7",
       side: "runner",
       source: "runner_program_trash_before_install:new_program:7",
+      sourceCardDefinitionId: 257,
       programInstallMemory: {
         requiredMemoryToFree: 2,
         freedByCard: { old_breaker: 1, old_utility: 2 },
@@ -4103,7 +4104,7 @@ describe("V1.0.5 action board UI helpers", () => {
         [],
       ),
     ).toMatchObject({
-      title: "Programme vorher trashen?",
+      title: "Newsgroup-Filter installieren",
       submitLabel: "Ohne Trashen installieren",
       canSubmit: true,
       requiredMemoryToFree: 0,
@@ -4114,7 +4115,7 @@ describe("V1.0.5 action board UI helpers", () => {
         "card_old_breaker",
       ]),
     ).toMatchObject({
-      title: "MU freimachen",
+      title: "Newsgroup-Filter installieren",
       submitLabel: "Auswahl bestätigen",
       canSubmit: false,
       requiredMemoryToFree: 2,
@@ -4125,7 +4126,7 @@ describe("V1.0.5 action board UI helpers", () => {
         "card_old_utility",
       ]),
     ).toMatchObject({
-      title: "MU freimachen",
+      title: "Newsgroup-Filter installieren",
       question: "2/2 MU gewählt. Auswahl bestätigen?",
       submitLabel: "Auswahl bestätigen",
       canSubmit: true,
