@@ -74,6 +74,7 @@ export {
   armoredFridgeAblativeCounterBadge,
   counterDisplayById,
   counterDisplayBadgeView,
+  localizedCardCounterDisplay,
   counterDisplayTooltipText,
   counterDisplaysForRendering,
   identityCounterChipsForDisplays,

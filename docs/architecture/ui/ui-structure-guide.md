@@ -69,6 +69,19 @@ Zuordnung stammt aus den `counterDisplays` der Spieleransicht. Die gemeinsame
 Darstellung gilt auch für gewertete Agenden und Replays und skaliert mit der
 Kartengröße.
 
+Die Engine liefert positive Kartenmarker über `counterDisplays` der bekannten
+Karteninstanz. Dazu gehören Term- und Kludge-Marker auf ICE, Drip-Counter auf
+Hardware sowie Bonus-, PDCA- und Wiederaufbaumarker auf gewerteten Agenden.
+Die Hacker-Ortungszentrale zeigt ihren Trace-Vorrat als zweckgebundene Credits.
+Die Tooltips dieser sieben Anzeigen nennen die Quelle, wie der Vorrat entsteht
+und was sich beim Verbrauch oder Zugwechsel ändert. Die eigene Anzeige-ID
+`trace_bit_counter_pool_asset` grenzt den nach jedem Trace wachsenden Vorrat
+von anderen Trace-Credits ab.
+Bei null entfällt das Badge. Die UI berechnet keine Raten oder Zugwechsel.
+`features/cards/card-counter-display.test.tsx` prüft beide Spielersichten,
+die drei Sprachen, das Zusammenspiel mit Verschleiß und die Zugfolge des
+Mietkaufvertrags bis zur letzten Rate einschließlich Replay.
+
 Eine gewählte ICE-Sorte aus `VisibleCard.selectedSubtypeLabel` erscheint als
 eigenes Badge in derselben Fläche, etwa bei der Kalibrierstation. Das Badge
 zeigt die aktuelle Einstellung direkt und erklärt sie über den lokalisierten
@@ -196,8 +209,9 @@ der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
 In beiden Leisten haben Credits einen goldgelben Hintergrund und
 Agendapunkte einen blauen. Die Agendafarbe bleibt beim Öffnen erhalten.
-Zug und übrige Aktionen stehen bei der Seite am Zug. Ihre Leiste ist
-zartgrün hinterlegt. Bei einer Reaktion der Gegenseite bleibt die Farbe
+Zug und übrige Aktionen stehen bei der Seite am Zug. Ihre Leiste hat
+einen hellgrünen Hintergrund und eine kräftige grüne Kante zum Spielfeld.
+Bei einer Reaktion der Gegenseite bleibt die Farbe
 bis zum tatsächlichen Zugwechsel auf derselben Seite. Das Pausensymbol
 in der eigenen Leiste schaltet den Halt im nächsten legalen Reaktions-
 oder Rez-Fenster. Aktionen und der Knopf zum Loslösen bleiben im

@@ -30,6 +30,7 @@ import {
   counterDisplaysForRendering,
   inactiveCardZoneClassName,
   isConcealedRunnerResourceCard,
+  localizedCardCounterDisplay,
   selectedTargetDisplayLabel,
   variableIceSubtypeBadgeForCard,
   type IceModifierBadgeView,
@@ -275,13 +276,15 @@ export function CardView({
     : "";
   const isCompact = compact || displayMode === "compact";
   const previewCard = preview ? cardWithoutDevelopmentCounters(card) : card;
-  const detailCard = (!card.known || forceCardBack) && previewCard.counterDisplays
+  const detailCard = previewCard.counterDisplays
     ? {
         ...previewCard,
-        counterDisplays: previewCard.counterDisplays.filter(
-          (display) =>
-            display.id !== "ice_mark_modifier" && display.counterType !== "strain",
-        ),
+        counterDisplays:
+          !card.known || forceCardBack || preview
+            ? []
+            : previewCard.counterDisplays.map((display) =>
+                localizedCardCounterDisplay(display, locale),
+              ),
       }
     : previewCard;
   const lifecycleMarkers =
@@ -602,9 +605,7 @@ export function CardView({
       : showScoreStateBadges
         ? scoreCardStateBadges(card)
         : [];
-  const renderedCounterDisplays = preview
-    ? []
-    : counterDisplaysForRendering(detailCard);
+  const renderedCounterDisplays = counterDisplaysForRendering(detailCard);
   const selectedTarget =
     preview || forceCardBack ? null : selectedTargetDisplayLabel(card);
   const selectedSubtype =
