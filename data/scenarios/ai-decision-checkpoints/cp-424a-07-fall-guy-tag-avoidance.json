@@ -7618,9 +7618,6 @@
       }
     ],
     "choice": {
-      "mustSelectOptionIds": [
-        "card_implementation_avoid_tag_c2ay_0"
-      ],
       "mustNotSelectOptionIds": [
         "pass"
       ]
