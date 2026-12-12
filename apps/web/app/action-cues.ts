@@ -1,3 +1,8 @@
+import {
+  payloadBooleanValue,
+  resolvedEffectsFromPayload,
+} from "./chronicle/payload";
+import type { ActionClip } from "../lib/audio-manifest";
 import { cardDefinitionIdValue } from "./card-definition-id";
 import type {
   CardDefinitionId,
@@ -145,15 +150,11 @@ export type BoardHighlight =
   | { kind: "decision"; side: Side };
 
 export type ActionSoundKind =
+  | ActionClip
   | "turn"
   | "runner_turn"
   | "corp_turn"
-  | "draw"
-  | "credit"
-  | "install_hidden"
-  | "install_known"
   | "advance"
-  | "play"
   | "rez"
   | "ice_rez"
   | "run"
@@ -162,7 +163,6 @@ export type ActionSoundKind =
   | "agenda"
   | "agenda_runner"
   | "agenda_corp"
-  | "trash"
   | "gain_tag"
   | "damage"
   | "damage_net"
@@ -302,12 +302,18 @@ export function deriveOpponentActionCues(
     const hasDedicatedImpactEffect = forcedEffectCueEntries.some(
       (entry) => entry.tagGain || entry.damage,
     );
+    const eventSound = actionSoundForActionType(
+      actionType,
+      visibility,
+      payload,
+    );
     const sound =
       hasDedicatedImpactEffect ||
       traceTagOutcome?.pending === false ||
-      (source === "human" && input.locallySoundedEventIds?.has(event.eventId))
+      (input.locallySoundedEventIds?.has(event.eventId) &&
+        eventSound === actionSoundForActionType(actionType, visibility))
         ? undefined
-        : actionSoundForActionType(actionType, visibility);
+        : eventSound;
     const soundCount = sound
       ? actionSoundCountForAction(actionType, payload)
       : 1;
@@ -657,16 +663,14 @@ export function damageAudioCueFromPublicPayload(
     payload.damageResolved === true
       ? (nonNegativeIntegerValue(payload.damageAmount) ?? 0)
       : undefined;
-  const damageEffects = Array.isArray(payload.resolvedEffects)
-    ? payload.resolvedEffects.filter(
-        (effect): effect is Record<string, unknown> =>
-          Boolean(
-            effect &&
-            typeof effect === "object" &&
-            (effect as Record<string, unknown>).kind === "damage",
-          ),
-      )
-    : [];
+  const damageEffects = resolvedEffectsFromPayload(
+    payload.resolvedEffects,
+  ).filter(
+    (effect) =>
+      effect.kind === "damage" &&
+      (effect.visibility === "public" ||
+        effect.visibility === "hidden_info_barrier"),
+  );
   const effectTypes = new Set(
     damageEffects
       .map((effect) => damageTypeValue(effect.damageType))
@@ -868,7 +872,111 @@ export function actionSoundForActionType(
   visibility: ChronicleVisibility,
   payload?: Record<string, unknown>,
 ): ActionSoundKind | undefined {
-  if (payload && tagGainAmountFromPublicPayload(payload) > 0) return "gain_tag";
+  if (payload) {
+    if (tagGainAmountFromPublicPayload(payload) > 0) return "gain_tag";
+    if (damageAudioCueFromPublicPayload(payload)) return undefined;
+    if (
+      payload.damageResolved === true &&
+      positiveIntegerValue(payload.preventedAmount)
+    )
+      return "shield";
+    const effects = resolvedEffectsFromPayload(payload.resolvedEffects).filter(
+      (effect) => effect.visibility === "public",
+    );
+    if (actionType === "jack_out") return "jack_out";
+    if (
+      payload.runSuccessful === true ||
+      payload.successfulRunFinalizedAfterIntervention === true ||
+      (payload.runSuccessful !== false &&
+        payload.runPhase === "access" &&
+        (actionType === "continue_run" || actionType === "decline_rez"))
+    )
+      return "run_success";
+    if (
+      payload.runEnded === true ||
+      payload.endedRun === true ||
+      payload.rioRunEnded === true ||
+      payload.runnerRunEnded === true ||
+      payload.fangRunEnded === true ||
+      effects.some((effect) => effect.endedRun === true)
+    )
+      return "run_stopped";
+    if (isTraceResult(payload))
+      return payload.traceSuccessful ? "trace_lock" : "trace_escape";
+    if (payload.traceStep === "corp_bid") return "trace";
+
+    const installed = payloadBooleanValue(payload, "installed");
+    if (
+      payloadBooleanValue(payload, "installDeferredForMemory") ||
+      payloadBooleanValue(payload, "installCancelled") ||
+      installed === false ||
+      payload.drawInstallStatus === "installing" ||
+      payload.revealedStackInstallStatus === "memory" ||
+      payload.revealedStackInstallStatus === "trash_prevention" ||
+      payload.installBlockedReason ||
+      payload.programSwapStatus === "installation_pending"
+    )
+      return undefined;
+    const iceInstalled =
+      Array.isArray(payload.iceReserveChanges) &&
+      payload.iceReserveChanges.some(
+        (change) =>
+          change?.status === "installed" || change?.status === "turn_installed",
+      );
+    const programInstalled =
+      Array.isArray(payload.programReserveChanges) &&
+      payload.programReserveChanges.some(
+        (change) => change?.status === "installed",
+      );
+    if (
+      actionType === "install_card" ||
+      installed ||
+      iceInstalled ||
+      programInstalled ||
+      payload.revealedStackInstallStatus === "installed" ||
+      payload.drawInstallStatus === "installed" ||
+      payload.archivesRootInstalled === true ||
+      payload.installedAsRunnerProgram === true ||
+      payload.programSwapStatus === "installed" ||
+      payload.programSwapStatus === "exchanged"
+    ) {
+      return iceInstalled ||
+        visibility === "redacted" ||
+        payload.hiddenRunnerResourceInstall === true ||
+        payload.redactedKind === "installed_card"
+        ? "install_hidden"
+        : "install_known";
+    }
+    if (
+      actionType === "resolve_choice" ||
+      actionType === "activated_card_ability" ||
+      actionType === "trigger_ability"
+    ) {
+      if (effects.some((effect) => effect.kind === "start_run"))
+        return "run_start";
+      if (effects.some((effect) => effect.kind === "rez_card"))
+        return "rez_card";
+      if (effects.some((effect) => effect.kind === "trash_card"))
+        return "trash";
+      if (
+        effects.some(
+          (effect) =>
+            effect.kind === "remove_tags" &&
+            positiveIntegerValue(effect.amount),
+        )
+      )
+        return "remove_tag";
+      if (
+        effects.some(
+          (effect) =>
+            ["draw_cards", "gain_credits", "lose_credits"].includes(
+              effect.kind,
+            ) && positiveIntegerValue(effect.amount),
+        )
+      )
+        return undefined;
+    }
+  }
   switch (actionType) {
     case "mandatory_draw":
     case "draw_card":
@@ -886,11 +994,19 @@ export function actionSoundForActionType(
       return "ice_rez";
     case "start_run":
       return "run_start";
-    case "continue_run":
-    case "decline_rez":
+    case "rez_card":
+      return "rez_card";
+    case "jack_out":
+      return "jack_out";
     case "pump_breaker":
+      return "pump";
     case "break_subroutine":
-      return "run";
+      return "break_subroutine";
+    case "repair_card":
+      return "repair";
+    case "activated_card_ability":
+    case "trigger_ability":
+      return "ability";
     case "access_card":
       return "access";
     case "score_agenda":
@@ -899,10 +1015,12 @@ export function actionSoundForActionType(
       return "agenda_runner";
     case "trash_accessed_card":
     case "trash_resource":
-    case "purge_virus_counters":
       return "trash";
+    case "purge_virus_counters":
+    case "purge_runner_virus_counters":
+      return "purge";
     case "remove_tag":
-      return "tag_or_damage";
+      return "remove_tag";
     case "resolve_choice":
       return "choice";
     case "game_end":

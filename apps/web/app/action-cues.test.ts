@@ -474,7 +474,7 @@ describe("deriveOpponentActionCues", () => {
       kind: "run",
       serverLabel: "Remote 1",
     });
-    expect(runnerCues[0]?.sound).toBe("run");
+    expect(runnerCues[0]?.sound).toBe("run_stopped");
     expect(cueHasHiddenLeak(runnerCues[0]!)).toBe(false);
     expect(cueHasHiddenLeak(corpCues[0]!)).toBe(false);
   });
@@ -557,7 +557,7 @@ describe("deriveOpponentActionCues", () => {
       kind: "run",
       serverLabel: "HQ",
     });
-    expect(runnerCues[0]?.sound).toBe("run");
+    expect(runnerCues[0]?.sound).toBeUndefined();
     expect(corpCues[0]?.title).toBe(
       "Der Runner hat Vacuum Link ausgelöst und eine 3 gewürfelt: 3 gerezzte ICE zurück, sonst zum ersten ICE; Runner darf ausstöpseln.",
     );
@@ -1026,6 +1026,24 @@ describe("deriveOpponentActionCues", () => {
       ).toEqual({ sound, soundCount: 3 });
     },
   );
+
+  it("does not sound private or replay-only effects", () => {
+    for (const visibility of ["private_to_side", "replay_only"]) {
+      expect(
+        damageAudioCueFromPublicPayload({
+          resolvedEffects: [
+            {
+              effectId: 0,
+              kind: "damage",
+              visibility,
+              damageType: "net",
+              amount: 2,
+            },
+          ],
+        }),
+      ).toBeNull();
+    }
+  });
 
   it("does not guess a damage type from hidden or incomplete data", () => {
     expect(
@@ -1758,14 +1776,14 @@ describe("deriveOpponentActionCues", () => {
   it("covers non-card system sounds without leaking hidden details", () => {
     expect(actionSoundForActionType("resolve_choice", "public")).toBe("choice");
     expect(actionSoundForActionType("purge_virus_counters", "public")).toBe(
-      "trash",
+      "purge",
     );
     expect(actionSoundForActionType("game_end", "public")).toBe("game_end");
     expect(actionSoundForActionType("install_card", "redacted")).toBe(
       "install_hidden",
     );
     expect(actionSoundForActionType("start_run", "public")).toBe("run_start");
-    expect(actionSoundForActionType("continue_run", "public")).toBe("run");
+    expect(actionSoundForActionType("continue_run", "public")).toBeUndefined();
     expect(actionSoundForActionType("rez_ice", "public")).toBe("ice_rez");
     expect(actionSoundForActionType("score_agenda", "public")).toBe(
       "agenda_corp",
@@ -2007,3 +2025,164 @@ function view(side: Side, overrides: Partial<PlayerView> = {}): PlayerView {
     ...overrides,
   };
 }
+
+describe("confirmed match audio", () => {
+  it.each([
+    ["rez_card", "rez_card"],
+    ["pump_breaker", "pump"],
+    ["break_subroutine", "break_subroutine"],
+    ["jack_out", "jack_out"],
+    ["repair_card", "repair"],
+    ["remove_tag", "remove_tag"],
+    ["activated_card_ability", "ability"],
+    ["trigger_ability", "ability"],
+    ["purge_runner_virus_counters", "purge"],
+  ])("distinguishes %s", (type, sound) => {
+    expect(actionSoundForActionType(type, "public", {})).toBe(sound);
+  });
+  it.each([
+    "decline_rez",
+    "continue_run",
+    "decline_trash",
+    "forgo_action",
+    "enter_maintenance",
+    "set_hosted_credit_reservation",
+  ])("keeps %s silent", (type) => {
+    expect(actionSoundForActionType(type, "public", {})).toBeUndefined();
+  });
+  it("waits for completed installation, including after a memory choice", () => {
+    expect(
+      localActionSoundKind(legalAction("corp", "install_card")),
+    ).toBeUndefined();
+    expect(
+      actionSoundForActionType("install_card", "public", {
+        installDeferredForMemory: true,
+      }),
+    ).toBeUndefined();
+    expect(
+      actionSoundForActionType("resolve_choice", "public", {
+        installed: false,
+        installCancelled: true,
+      }),
+    ).toBeUndefined();
+    expect(
+      actionSoundForActionType("resolve_choice", "public", { installed: true }),
+    ).toBe("install_known");
+    expect(
+      actionSoundForActionType("install_card", "public", {
+        hiddenRunnerResourceInstall: true,
+      }),
+    ).toBe("install_hidden");
+    for (const installPlacement of ["ice", "root"])
+      expect(
+        actionSoundForActionType("install_card", "redacted", {
+          installPlacement,
+        }),
+      ).toBe("install_hidden");
+  });
+  it("recognizes nested installation and reserve results without announcing offers", () => {
+    const choice = (p: Record<string, unknown>) =>
+      actionSoundForActionType("resolve_choice", "public", p);
+    expect(
+      actionSoundForActionType("install_card", "public", {
+        targets: { installDeferredForMemory: true },
+      }),
+    ).toBeUndefined();
+    expect(choice({ targets: { installed: true } })).toBe("install_known");
+    expect(choice({ revealedStackInstallStatus: "memory" })).toBeUndefined();
+    expect(choice({ revealedStackInstallStatus: "installed" })).toBe(
+      "install_known",
+    );
+    expect(choice({ iceReserveChanges: [{ status: "turn_installed" }] })).toBe(
+      "install_hidden",
+    );
+    expect(choice({ programReserveChanges: [{ status: "installed" }] })).toBe(
+      "install_known",
+    );
+    expect(
+      choice({ programReserveChanges: [{ status: "prepared" }] }),
+    ).not.toBe("install_known");
+  });
+  it("keeps a different outcome after a local play acknowledgement", () => {
+    const cues = deriveOpponentActionCues({
+      viewerSide: "runner",
+      playerView: view("runner"),
+      includeOwnActions: true,
+      locallySoundedEventIds: new Set([202]),
+      events: [
+        event(202, "play_event", {
+          actor: "runner",
+          runSuccessful: true,
+          accessSkipped: true,
+        }),
+      ],
+    });
+    expect(cues[0]?.sound).toBe("run_success");
+  });
+  it("uses the same outcome for public events and visible overlays", () => {
+    const payload = {
+      actor: "runner",
+      resolvedEffects: [
+        {
+          effectId: 0,
+          kind: "resolve_subroutine",
+          visibility: "public",
+          endedRun: true,
+        },
+      ],
+    };
+    expect(actionSoundForActionType("continue_run", "public", payload)).toBe(
+      "run_stopped",
+    );
+    const cues = deriveOpponentActionCues({
+      viewerSide: "corp",
+      playerView: view("corp"),
+      events: [event(201, "continue_run", payload)],
+    });
+    expect(cues[0]?.sound).toBe("run_stopped");
+    expect(
+      actionSoundForActionType("continue_run", "public", {
+        resolvedEffects: [
+          {
+            effectId: 0,
+            kind: "resolve_subroutine",
+            visibility: "private_to_side",
+            endedRun: true,
+          },
+        ],
+      }),
+    ).toBeUndefined();
+    expect(
+      actionSoundForActionType("decline_rez", "public", { runPhase: "access" }),
+    ).toBe("run_success");
+  });
+  it("emphasizes resolved effects over a generic click", () => {
+    const sound = (payload: Record<string, unknown>) =>
+      actionSoundForActionType("resolve_choice", "public", payload);
+    expect(sound({ traceStep: "corp_bid" })).toBe("trace");
+    expect(sound({ traceStep: "runner_bid", traceSuccessful: true })).toBe(
+      "trace_lock",
+    );
+    expect(sound({ traceStep: "post_bid_link", traceSuccessful: false })).toBe(
+      "trace_escape",
+    );
+    expect(
+      sound({ damageResolved: true, damageAmount: 0, preventedAmount: 2 }),
+    ).toBe("shield");
+    expect(
+      sound({
+        damageResolved: true,
+        damageType: "meat",
+        damageAmount: 1,
+        preventedAmount: 2,
+      }),
+    ).toBeUndefined();
+    expect(
+      sound({
+        resolvedEffects: [
+          { effectId: 0, visibility: "public", kind: "draw_cards", amount: 2 },
+        ],
+      }),
+    ).toBeUndefined();
+  });
+});

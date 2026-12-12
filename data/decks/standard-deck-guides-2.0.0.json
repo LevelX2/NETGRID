@@ -9114,10 +9114,10 @@
       "contentByLocale": {
         "en": {
           "summary": "Panzer Division combines many Colonel Failures with Rent-to-Own Contract.",
-          "deckIdea": "Fourteen contracts and fourteen Colonel Failures aim to build repeated heavy ICE layers. Superserum and Rio support a slower scoring line. List emphasis: 14 × Rent-to-Own Contract, 14 × Colonel Failure, 3 × Corporate Downsizing.",
+          "deckIdea": "Fourteen copies each of Colonel Failure and Rent-to-Own Contract can protect a scoring fort early. If the Runner can pass the ICE, use Vapor Ops to shorten the scoring window.",
           "gamePlan": {
-            "opening": "Find contracts and protect central forts with the first large ICE.",
-            "midgame": "Develop a scoring fort and fund contract consequences without underestimating the final sequence’s credit needs.",
+            "opening": "With five credits, Colonel Failure, a contract and a short agenda, build a scoring fort while the Runner cannot pass it. Keep two credits for the first payment and three for advancement. Protect a threatened central first if an access could decide the game.",
+            "midgame": "Two active contracts can cost four credits a turn. Secure income with Marine Arcology or use Corporate Downsizing to thin an agenda-heavy HQ. If Vapor Ops survives with two counters, install an agenda elsewhere, transfer the counters and advance once.",
             "endgame": "Score when defenses create a real window; retain responses to ICE destruction and viruses."
           },
           "keyCards": [
@@ -9161,10 +9161,10 @@
         },
         "de": {
           "summary": "Panzer Division verbindet sehr viele Colonel Failure mit Rent-to-Own Contract.",
-          "deckIdea": "Vierzehn Verträge und vierzehn Colonel Failure sollen wiederholte teure ICE-Schichten ermöglichen. Superserum und Rio unterstützen eine langsame Agenda-Linie. Schwerpunkte der Liste: 14 × Rent-to-Own Contract, 14 × Colonel Failure, 3 × Corporate Downsizing.",
+          "deckIdea": "Je 14 Exemplare von Colonel Failure und Rent-to-Own Contract ermöglichen ein frühes Wertungsfort. Kann der Runner das ICE überwinden, verkürzt Vapor Ops das Zeitfenster für den Zugriff.",
           "gamePlan": {
-            "opening": "Suche Verträge und sichere die zentralen Forts mit den ersten großen ICE.",
-            "midgame": "Baue einen Wertungsfort auf und finanziere die Folgen deiner Verträge, statt den Creditbedarf der Schlussfolge zu unterschätzen.",
+            "opening": "Mit fünf Credits, Colonel Failure, einem Vertrag und einer kurzen Agenda kannst du früh ein Wertungsfort bauen, solange das ICE den Runner aufhält. Plane zwei Credits für die erste Rate und drei für die Entwicklung ein. Droht ein spielentscheidender Zugriff auf ein zentrales Fort, schütze es zuerst.",
+            "midgame": "Zwei aktive Verträge können vier Credits pro Zug kosten. Sichere dir Einkommen mit Marine Arcology oder entlaste ein volles HQ mit Personalabbau. Bleibt Vapor Ops mit zwei Marken liegen, installiere eine Agenda in einem anderen Fort, übertrage die Marken und entwickle sie einmal.",
             "endgame": "Werte Agenden, sobald die Verteidigung ein echtes Fenster eröffnet; halte Antworten auf ICE-Abbau und Virusdruck bereit."
           },
           "keyCards": [

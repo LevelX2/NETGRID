@@ -1,4 +1,6 @@
+import type { DeckSnapshot } from "@netgrid/decks";
 import type {
+  RulesFormatId,
   AiDecisionInput,
   AiDecision,
   AiDifficulty,
@@ -46,6 +48,10 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Match setting, independent of any deck preference. */
+  rulesFormatId?: RulesFormatId;
+  /** Complete private sources for curated simulation runs. */
+  deckSnapshots?: Partial<Record<Side, DeckSnapshot>>;
   seed?: string;
   matchId?: string;
   maxActions?: number;
