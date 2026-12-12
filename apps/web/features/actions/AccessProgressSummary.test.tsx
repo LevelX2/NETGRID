@@ -20,6 +20,7 @@ const serverProgress: AccessProgress = {
 function renderProgress(
   progress: AccessProgress,
   locale: "de" | "en" | "fr" = "de",
+  withDamage = false,
 ) {
   const reveal: AccessReveal = {
     eventId: 1,
@@ -42,6 +43,22 @@ function renderProgress(
     >
       <AccessRevealModal
         reveal={reveal}
+        damageImpact={
+          withDamage
+            ? {
+                eventId: 1,
+                cueId: "hit",
+                sourceLabel: "Testquelle",
+                viewerSide: "runner",
+                damageType: "net",
+                amount: 2,
+                flatline: false,
+                runnerGripBefore: 3,
+                runnerGripAfter: 1,
+              }
+            : null
+        }
+        onDamageDismiss={() => {}}
         displayMode="text-card"
         disabled={false}
         onAction={() => undefined}
@@ -52,6 +69,14 @@ function renderProgress(
 }
 
 describe("access modal progress groups", () => {
+  it("shows a damage stage with a source and hand counts inside the access dialog", () => {
+    const html = renderProgress(serverProgress, "de", true);
+    expect(html).toContain('data-testid="access-damage-stage"');
+    expect(html).toContain('data-testid="damage-impact-meter"');
+    expect(html).toContain("Testquelle");
+    expect(html).toContain("Net Damage");
+    expect(html).not.toContain('data-testid="damage-impact"');
+  });
   it("requires progress facts for a queued access instead of using a combined counter", () => {
     expect(() =>
       accessProgressFromPayload({ accessIndex: 0, effectiveAccessCount: 4 }),

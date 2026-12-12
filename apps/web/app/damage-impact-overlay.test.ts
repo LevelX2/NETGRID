@@ -1,65 +1,87 @@
 import { readFileSync } from "node:fs";
-import { createTranslator } from "use-intl/core";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
 import deMessages from "../messages/de.json";
+import { DamageImpactOverlay } from "../features/actions/DamageImpactOverlay";
+import { damagePresentation, type DamageImpactCue } from "./action-cues";
+import { interactionPresentationBlocksAi } from "./access-presentation";
 
-describe("DamageImpactOverlay lifecycle", () => {
-  const overlaySource = () =>
-    readFileSync(
-      new URL("../features/actions/DamageImpactOverlay.tsx", import.meta.url),
-      "utf8",
-    );
-  const cssSource = () =>
-    readFileSync(new URL("./globals.css", import.meta.url), "utf8");
-
-  it("requires manual confirmation instead of auto-dismissing damage impact", () => {
-    const source = overlaySource();
-
-    expect(source).not.toContain(
-      "setTimeout(() => setCurrentDamageImpact(null)",
-    );
-    expect(source).toContain('aria-label={t("confirmWindow")}');
-    expect(source).toMatch(
-      /<Check size=\{14\} aria-hidden="true" \/>\s+\{t\("continue"\)\}\s+<\/button>/,
-    );
-    expect(deMessages.Actions.damage.confirmWindow).toBe(
-      "Damage-Fenster bestätigen",
-    );
-  });
-
-  it("puts the grip transition directly above the damage segments", () => {
-    const source = overlaySource();
-    const translate = createTranslator({
+const cue: DamageImpactCue = {
+  cueId: "hit",
+  eventId: 1,
+  damageType: "meat",
+  amount: 2,
+  viewerSide: "runner",
+  flatline: false,
+  runnerGripBefore: 3,
+  runnerGripAfter: 1,
+  sourceLabel: "Testquelle",
+};
+function render(current: DamageImpactCue | null, queued = 0) {
+  return renderToStaticMarkup(
+    createElement(IntlProvider, {
       locale: "de",
       messages: deMessages,
-      namespace: "Actions.damage",
+      timeZone: "UTC",
+      children: createElement(DamageImpactOverlay, {
+        cue: current,
+        queued,
+        onDismiss: () => {},
+      }),
+    }),
+  );
+}
+describe("DamageImpactOverlay", () => {
+  const cssSource = () =>
+    readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+  it("shows the amount, hand transition, source and confirmation for the current hit", () => {
+    const html = render(cue, 1);
+    expect(html).toContain("2 Meat Damage");
+    expect(html).toContain("Testquelle");
+    expect(html).toContain("1 weitere Damage-Meldung");
+    expect(html).toContain('aria-label="Damage-Fenster bestätigen"');
+    expect(html).toContain("Weiter");
+    expect(html).toContain("3 → 1 Karte auf der Hand");
+    expect(html.indexOf('data-testid="damage-impact-meter"')).toBeGreaterThan(
+      html.indexOf("3 → 1 Karte auf der Hand"),
+    );
+  });
+  it("distinguishes prevention, permanent damage and flatline", () => {
+    const prevented = render({ ...cue, amount: 0, runnerGripAfter: 3 });
+    expect(prevented).toContain("Meat Damage verhindert");
+    expect(prevented).not.toContain('data-testid="damage-impact-meter"');
+    const core = render({
+      ...cue,
+      damageType: "core",
+      coreDamageAfter: 2,
+      runnerMaxHandSizeAfter: 3,
     });
-
-    expect(source).toContain("<strong>{gripLabel}</strong>");
-    expect(source).toContain("<DamageImpactMeter cue={cue} />");
+    expect(core).toContain("Core Damage gesamt: 2");
+    expect(core).toContain("Handlimit: 3");
+    const fatal = render({ ...cue, flatline: true, runnerGripAfter: 0 });
+    expect(fatal).toContain("Flatline");
+    expect(fatal).toContain("3 → 0 Karten auf der Hand");
+  });
+  it("presents damage once and blocks AI until the hit is acknowledged", () => {
+    const presentation = damagePresentation(cue, cue.eventId);
+    expect(render(presentation.standaloneDamageImpact)).toBe("");
+    expect(presentation.accessDamageImpact).toBe(cue);
     expect(
-      translate("impactTitle", { amount: 2, type: translate("type.meat") }),
-    ).toBe("2 Meat Damage");
-    expect(translate("gripTransition", { before: 3, after: 1 })).toBe(
-      "3 → 1 Karte auf der Hand",
-    );
-    expect(translate("gripTransition", { before: 3, after: 0 })).toBe(
-      "3 → 0 Karten auf der Hand",
-    );
+      interactionPresentationBlocksAi({
+        damageOpen: Boolean(presentation.accessDamageImpact),
+        accessOutcomeOpen: false,
+      }),
+    ).toBe(true);
+    for (const id of [undefined, 2]) {
+      const separate = damagePresentation(cue, id);
+      expect(separate.accessDamageImpact).toBeNull();
+      expect(render(separate.standaloneDamageImpact)).toContain(
+        "2 Meat Damage",
+      );
+    }
   });
-
-  it("renders prevented zero damage without the impact meter", () => {
-    const source = overlaySource();
-
-    expect(source).toContain(
-      "const preventedDamage = cue.amount === 0 && !cue.flatline;",
-    );
-    expect(source).toContain('preventedDamage ? "is-prevented" : ""');
-    expect(source).toContain('t("preventedTitle"');
-    expect(source).toContain("!preventedDamage ? <DamageImpactMeter");
-    expect(source).toContain('"preventedSource"');
-  });
-
   it("uses the defined success token for visible remaining grip segments", () => {
     const css = cssSource();
 
@@ -72,17 +94,5 @@ describe("DamageImpactOverlay lifecycle", () => {
     expect(css).not.toMatch(
       /\.damageImpactSegment\.remaining\s*\{[\s\S]*?var\(--success\)/,
     );
-  });
-
-  it("keeps queue, flatline, and core-damage copy explicit", () => {
-    const source = overlaySource();
-
-    expect(source).toContain('t("queued"');
-    expect(source).toMatch(/cue\.flatline\s*\?\s*t\("flatline"\)/);
-    expect(source).toContain('cue.damageType === "core"');
-    expect(source).toContain('t("coreDamageValue"');
-    expect(source).toContain("runnerMaxHandSizeAfter");
-    expect(source).toContain('interactionAmbienceClassName("damage")');
-    expect(source).toContain('t("damageSummary"');
   });
 });

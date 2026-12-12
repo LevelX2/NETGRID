@@ -5,7 +5,7 @@ import { useAiPacing, sendAiAdvance } from "../features/actions/useAiPacing";
 import { isCurrentPlay } from "../features/actions/current-play";
 import { useAccessEvents } from "../features/actions/useAccessEvents";
 import { useActionCueEvents } from "../features/actions/useActionCueEvents";
-import { dismissDamageImpact } from "./action-cues";
+import { damagePresentation, dismissDamageImpact } from "./action-cues";
 import { matchEntry } from "../features/match-session/match-entry";
 import { matchTransitions } from "../features/match-session/match-transitions";
 import { matchLifecycle } from "../features/match-session/match-lifecycle";
@@ -2292,15 +2292,12 @@ export default function Page() {
     },
     [dismissAccessEvent],
   );
-  const accessDamageImpact =
-    currentDamageImpact &&
-    accessReveal?.kind === "access" &&
-    currentDamageImpact.eventId === accessReveal.eventId
-      ? currentDamageImpact
-      : null;
-  const standaloneDamageImpact = accessDamageImpact
-    ? null
-    : currentDamageImpact;
+  const { accessDamageImpact, standaloneDamageImpact } = damagePresentation(
+    currentDamageImpact,
+    accessReveal?.kind === "access" && showAccessReveal
+      ? accessReveal.eventId
+      : undefined,
+  );
   const accessOutcomeAwaitingConfirmation = Boolean(
     showAccessReveal && accessReveal?.kind === "access" && accessReveal.outcome,
   );
