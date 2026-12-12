@@ -2003,6 +2003,20 @@
       "sha256": "51a4d66651d4dadbd03b5521b00a54c1daf6b1e526149e982249c11bdfcb4630",
       "promptFile": "gegenlager-85a596a3.prompt.txt",
       "brief": "Originale gemalte Geräteillustration für Gegenlager / Backstop: Zwei gegabelte Stahlwangen und ein kupferoranger Druckblock stützen ausschließlich die dem geschützten Kern nächste violette Netzschutzlamelle; zwei blasse äußere Lamellen bleiben ungestützt. Eingebaute Leittechnik mit Bodenschienen und kurzen Steuerleitungen, Blick vom Kern nach außen. Petrol, Stahl, Kupferorange und Violett, klare Silhouette, kräftige Farbflächen und lokale Lichtkanten; sparsame industrielle Umgebung durchgehend bis zu den oberen Ecken. Seitlich erweiterte 16:9-Rohillustration mit zentralem Hauptgerät in der unteren Bildhälfte und Reserven für das 676 × 528 große Upgradefenster. Ohne Personen, Beschriftungen, Logos, Rahmen oder UI. Vollständiges Rohbild visuell geprüft; endgültiger Zuschnitt und DE-/EN-Rahmenprüfung folgen in der Layoutstufe."
+    },
+    {
+      "id": "recall-container",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-03875356-e0da-4d2a-835c-e099174471a9",
+      "title": {
+        "de": "Rückrufcontainer",
+        "en": "Recall Container"
+      },
+      "artifactHash": "6978961de814c6e024100b099d1d99506823d6267941162fd507ac5202029f0c",
+      "status": "draft",
+      "file": "recall-container.png",
+      "sha256": "c43daa5f3aa87ffafb0a14ddfc80e0cd91fc5c9906b30c36747c2a3975aa5673",
+      "promptFile": "recall-container.prompt.txt",
+      "brief": "Originale gemalte Konzern-Noir-Illustration: intakter petrol- und schieferblauer Rückrufcontainer mit zwei Verriegelungen und Hebeösen in einer industriellen Servicebucht. Eine mechanische Prüfklemme öffnet ein generisches Hardwaremodul im ockergelb beleuchteten Prüffach; ein kleiner Teilekorb deutet Materialverwertung an. Kräftige Kontraste, korallenrote Warnlichter, sparsame räumliche Umgebung bis in die oberen Ecken; keine Personen, Schrift, Logos oder Rahmen. Tief platziertes Hauptmotiv im Querformat für den späteren mittigen Node-Zuschnitt. Rohbild visuell geprüft; vollständiger DE/EN-Satz und Prüfung im Kartenrahmen folgen in der Layoutstufe."
     }
   ]
 }
