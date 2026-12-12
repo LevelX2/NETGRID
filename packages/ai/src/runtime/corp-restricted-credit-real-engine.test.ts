@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import {
   applyAction,
@@ -9,6 +10,7 @@ import {
 } from "@netgrid/engine";
 import {
   DEMO_DECKS,
+  type AiDecisionInput,
   type DeckDefinition,
   type GameState,
   type LegalAction,
@@ -64,15 +66,25 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
   it("does not admit a zero-click terminal funding need without an executable head", () => {
     const state = preparedOriginalTerminalReserve(3, 0);
     const input = decisionInput(state, ORIGINAL_DECK);
-    expect(input.legalActions.map((action) => action.type)).toEqual([
-      "end_turn",
-    ]);
     const decision = chooseCorpAction(input);
-    expect(decision.actionId).toBe("c9");
-    expect(
-      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-    ).toBe("corp.complete_turn");
-    expect(apply(state, input.legalActions[0]!).activeSide).toBe("runner");
+    const { action, root, executor, plan } = expectCurrentPlanBinding(
+      input,
+      decision,
+      { root: "corp.complete_turn" },
+    );
+    expect(input.legalActions).toHaveLength(1);
+    expect(executor.instanceId).toBe(root.instanceId);
+    expect(plan.selectedPlan?.moduleId).toBe("corp.complete_turn");
+    expect(action).toMatchObject({
+      type: "end_turn",
+      side: "corp",
+      source: "game_rule",
+      costs: [],
+    });
+    const after = apply(state, action);
+    expect(after.activeSide).toBe("runner");
+    expect(after.corp.credits).toBe(state.corp.credits);
+    expect(after.cardInstances[contractId(state)]!.advancementCounters).toBe(0);
   });
 
   it("completes a profitable unrezzed bank prefix for the exact Defense consumer", () => {
@@ -138,6 +150,8 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
           action.type === "start_run" && action.payload?.serverId === "rd",
       )!,
     );
+    const target = state.run!.approachedIceId!;
+    expect(state.cardInstances[target]!.definitionId).toBe(91);
     for (const type of [
       "activated_card_ability",
       "activated_card_ability",
@@ -152,8 +166,10 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
         head.type,
         JSON.stringify(decision.decisionDebug?.planFirstDecision),
       ).toBe(type);
+      expect(head.source).toBe(type === "rez_ice" ? target : source.instanceId);
       state = apply(state, head);
     }
+    expect(state.cardInstances[target]!.rezzed).toBe(true);
     expect(state.cardInstances[source.instanceId]!.advancementCounters).toBe(0);
     expect(state.corp.credits).toBe(0);
   });
@@ -170,8 +186,7 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     state.corp.credits = 3;
     const input = decisionInput(state, ORIGINAL_DECK);
     expect(preparationsForOriginal(input)).toHaveLength(1);
-    input.playerView.servers.find((server) => server.id === "r1")!.root[0]!
-      .restrictedCreditBankQuote!.expiresAtStateVersion--;
+    contractCard(input).restrictedCreditBankQuote!.expiresAtStateVersion--;
     expect(preparationsForOriginal(input)).toEqual([]);
   });
 
@@ -252,6 +267,7 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
       const payout = fundingInput.legalActions.find(
         (action) => action.actionId === funding.actionId,
       )!;
+      expect(payout.source).toBe(contractId(state));
       expect(payout.payload?.restrictedCreditGainComplete).toBe(true);
       next = apply(next, payout);
       const rezInput = decisionInput(next, ORIGINAL_DECK);
@@ -259,8 +275,9 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
       const rezHead = rezInput.legalActions.find(
         (action) => action.actionId === rez.actionId,
       )!;
-      expect(rezHead.type).toBe("rez_ice");
+      expect(rezHead).toMatchObject({type:"rez_ice", source:next.run!.approachedIceId});
       next = apply(next, rezHead);
+      expect(next.cardInstances[rezHead.source]!.rezzed).toBe(true);
       expect(next.corp.credits).toBe(0);
       expect(next.cardInstances[contractId(state)]!.advancementCounters).toBe(
         0,
@@ -307,8 +324,7 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     tooLate.playerView.own.clicks = 1;
     expect(preparationsForOriginal(tooLate)).toEqual([]);
     const stale = structuredClone(input);
-    stale.playerView.servers.find((server) => server.id === "r1")!.root[0]!
-      .restrictedCreditBankQuote!.expiresAtStateVersion--;
+    contractCard(stale).restrictedCreditBankQuote!.expiresAtStateVersion--;
     expect(preparationsForOriginal(stale)).toEqual([]);
     const missingHead = structuredClone(input);
     missingHead.legalActions = missingHead.legalActions.filter(
@@ -373,13 +389,15 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
   it("keeps restricted-bank capacity private, current, source-bound and allowlisted", () => {
     const state = preparedOriginalTerminalReserve(3, 2);
     const input = decisionInput(state, ORIGINAL_DECK);
-    const root = input.playerView.servers.find((server) => server.id === "r1")!
-      .root[0]!;
+    const root = contractCard(input);
     const original = structuredClone(root.restrictedCreditBankQuote!);
+    expect(original).toMatchObject({
+      sourceCardInstanceId: contractId(state),
+      serverId: "r1",
+      expiresAtStateVersion: state.stateVersion,
+    });
     const sanitizedBank = () =>
-      buildAiDecisionInputDto(input).playerView.servers.find(
-        (server) => server.id === "r1",
-      )!.root[0]!.restrictedCreditBankQuote;
+      contractCard(buildAiDecisionInputDto(input)).restrictedCreditBankQuote;
     Object.assign(root.restrictedCreditBankQuote!, {
       secret: "not-transported",
     });
@@ -408,9 +426,7 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
   it("projects a rezzed counter bank as stored conditional capacity, not liquid payout", () => {
     const state = preparedInstallWindow();
     state.cardInstances[contractId(state)]!.advancementCounters = 0;
-    const bank = decisionInput(state).playerView.servers.find(
-      (server) => server.id === "r1",
-    )!.root[0]!.restrictedCreditBankQuote;
+    const bank = contractCard(decisionInput(state)).restrictedCreditBankQuote;
     expect(bank).toMatchObject({
       advancementCounters: 0,
       creditsPerCounter: 3,
@@ -424,9 +440,7 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     ).toBe(false);
     state.cardInstances[contractId(state)]!.rezzed = false;
     expect(
-      decisionInput(state).playerView.servers.find(
-        (server) => server.id === "r1",
-      )!.root[0]!.restrictedCreditBankQuote,
+      contractCard(decisionInput(state)).restrictedCreditBankQuote,
     ).toMatchObject({ setupRoutes: [] });
   });
 
@@ -434,9 +448,13 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     const state = preparedOriginalRun();
     const input = decisionInput(state, ORIGINAL_DECK);
     const funding = input.corpRestrictedCreditRouteQuotes!.find(
-      (quote) => quote.consumer.actionType === "rez_ice",
+      (quote) => quote.consumer.actionType === "rez_ice" &&
+        quote.consumer.sourceCardInstanceId === state.run!.approachedIceId,
     )!;
+    expect(funding.payoutSourceCardInstanceId).toBe(contractId(state));
     expect(funding.consumer).toMatchObject({
+      serverId: "hq",
+      restrictedCreditsApplied: 3,
       sourceCardDefinitionId: 91,
       creditCost: 6,
       generalCreditsRequired: 3,
@@ -476,7 +494,11 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     )!;
     expect(rez.type).toBe("rez_ice");
     expect(rez.source).toBe(funding.consumer.sourceCardInstanceId);
-    expect(apply(funded, rez).cardInstances[rez.source]!.rezzed).toBe(true);
+    const rezzed = apply(funded, rez);
+    expect(rezzed.cardInstances[rez.source]!.rezzed).toBe(true);
+    expect(rezzed.corp.credits).toBe(0);
+    expect(rezzed.corpTemporaryInstallRezCredits?.remaining ?? 0).toBe(0);
+    expect(rezzed.cardInstances[contractId(state)]!.advancementCounters).toBe(1);
     resetResidentPlanPortfolioMemory();
     expect(chooseCorpAction(decisionInput(state, ORIGINAL_DECK)).actionId).toBe(
       decision.actionId,
@@ -501,9 +523,11 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
       .withRunnerCredits(30);
     const input = decisionInput(state, ORIGINAL_DECK);
     expect(input.corpRestrictedCreditRouteQuotes).toHaveLength(1);
-    expect(
-      input.corpRestrictedCreditRouteQuotes![0]!.consumer.currentRunAccessBlock,
-    ).toBeUndefined();
+    const funding = input.corpRestrictedCreditRouteQuotes!.find(
+      (quote) => quote.consumer.actionType === "rez_ice" &&
+        quote.consumer.sourceCardInstanceId === state.run!.approachedIceId,
+    )!;
+    expect(funding.consumer.currentRunAccessBlock).toBeUndefined();
     expect(corpRestrictedRezDefenseSignals(input, [])).toEqual([]);
   });
 
@@ -675,11 +699,9 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     const state = preparedEconomyWindow();
     state.cardInstances[contractId(state)]!.advancementCounters = 2;
     const input = decisionInput(state);
-    expect(input.corpRestrictedCreditRouteQuotes).toHaveLength(1);
+    const funding = campaignFunding(input);
     const decision = chooseCorpAction(input);
-    expect(decision.actionId).toBe(
-      input.corpRestrictedCreditRouteQuotes![0]!.request.payoutActionId,
-    );
+    expect(decision.actionId).toBe(funding.request.payoutActionId);
     const debug = decision.decisionDebug!.planFirstDecision!;
     expect(debug.selectedPlan?.moduleId).toBe("corp.economy");
     expect(debug.rootPlanInstanceId).not.toBe(debug.leafExecutorInstanceId);
@@ -742,9 +764,7 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     )!;
     expect(rez).toMatchObject({
       type: "rez_card",
-      source:
-        input.corpRestrictedCreditRouteQuotes![0]!.consumer
-          .sourceCardInstanceId,
+      source: funding.consumer.sourceCardInstanceId,
     });
     const rezzed = apply(funded, rez);
     expect(rezzed.corpTemporaryInstallRezCredits?.remaining ?? 0).toBe(0);
@@ -788,14 +808,14 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
 
   it("quotes a currently unaffordable economic root rez with mixed payment", () => {
     const state = preparedEconomyWindow();
-    const request = fundingRequest(state);
-    request.consumer = {
+    const campaign = state.corp.servers.find((s) => s.id === "r2")!.root.find(
+      (id) => state.cardInstances[id]?.definitionId === CAMPAIGN,
+    )!;
+    const request = fundingRequest(state, {
       actionType: "rez_card",
-      sourceCardInstanceId: Object.values(state.cardInstances).find(
-        (card) => card.definitionId === CAMPAIGN,
-      )!.instanceId,
+      sourceCardInstanceId: campaign,
       serverId: "r2",
-    };
+    });
     expect(quoteCorpRestrictedCreditRoute(state, request)).toMatchObject({
       status: "quoted",
       quote: {
@@ -928,7 +948,7 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     const projection = buildActionSemanticCandidates({
       legalActions: [payout!],
       observerSide: "corp",
-    })[0]?.economyProjection;
+    }).find((candidate) => candidate.actionId === payout!.actionId)?.economyProjection;
     expect(projection).toMatchObject({
       kind: "restricted_credit",
       creditRestriction: "restricted",
@@ -1009,7 +1029,7 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
 
   it("rejects stale or foreign quote bindings locally and strips noncontract fields", () => {
     const input = decisionInput(preparedEconomyWindow());
-    const quote = input.corpRestrictedCreditRouteQuotes![0]!;
+    const quote = campaignFunding(input);
     const contaminated = {
       ...quote,
       privatePayload: "forbidden",
@@ -1062,7 +1082,16 @@ function hqInstall(state: GameState) {
   );
 }
 
-function fundingRequest(state: GameState): CorpRestrictedCreditRouteRequest {
+function fundingRequest(
+  state: GameState,
+  consumer: CorpRestrictedCreditRouteRequest["consumer"] = {
+    actionType: "install_card",
+    serverId: "hq",
+    sourceCardInstanceId: state.corp.hq.find(
+      (id) => state.cardInstances[id]?.definitionId === WALL,
+    )!,
+  },
+): CorpRestrictedCreditRouteRequest {
   return {
     matchId: state.matchId,
     side: "corp",
@@ -1073,13 +1102,7 @@ function fundingRequest(state: GameState): CorpRestrictedCreditRouteRequest {
         action.type === "activated_card_ability" &&
         action.source === contractId(state),
     )!.actionId,
-    consumer: {
-      actionType: "install_card",
-      serverId: "hq",
-      sourceCardInstanceId: Object.values(state.cardInstances).find(
-        (card) => card.definitionId === WALL,
-      )!.instanceId,
-    },
+    consumer,
   };
 }
 
@@ -1105,9 +1128,40 @@ function preparedInstallWindow(): GameState {
 }
 
 function contractId(state: GameState) {
-  return Object.values(state.cardInstances).find(
+  const ids = state.corp.servers.find((s) => s.id === "r1")!.root.filter(
+    (id) => state.cardInstances[id]?.definitionId === CONTRACT,
+  );
+  expect(ids).toHaveLength(1);
+  return ids[0]!;
+}
+
+function contractCard(input: AiDecisionInput) {
+  const contract = input.playerView.servers.find((s) => s.id === "r1")!.root.find(
     (card) => card.definitionId === CONTRACT,
-  )!.instanceId;
+  );
+  if (!contract) throw Error("Missing installed Contract in r1");
+  return contract;
+}
+
+function campaignFunding(input: AiDecisionInput) {
+  const campaign = input.playerView.servers.find((s) => s.id === "r2")!.root.find(
+    (card) => card.definitionId === CAMPAIGN,
+  )!;
+  expect(input.corpRestrictedCreditRouteQuotes).toHaveLength(1);
+  const funding = input.corpRestrictedCreditRouteQuotes!.find(
+    (quote) => quote.consumer.sourceCardInstanceId === campaign.instanceId,
+  )!;
+  expect(funding).toMatchObject({
+    payoutSourceCardInstanceId: contractCard(input).instanceId,
+    request: { stateVersion: input.playerView.stateVersion },
+    consumer: {
+      actionType: "rez_card",
+      serverId: "r2",
+      sourceCardDefinitionId: CAMPAIGN,
+      restrictedCreditsApplied: 3,
+    },
+  });
+  return funding;
 }
 
 function preparedEconomyWindow(): GameState {
@@ -1200,7 +1254,7 @@ function preparationsForOriginal(input: ReturnType<typeof decisionInput>) {
     {
       targetIceInstanceId: input.playerView.servers.find(
         (server) => server.id === "rd",
-      )!.ice[0]!.instanceId,
+      )!.ice.find((ice) => ice.definitionId === 91)!.instanceId,
       targetServerId: "rd",
       requiredRezCredits: 6,
     },
