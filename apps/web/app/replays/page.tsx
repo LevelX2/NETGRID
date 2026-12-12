@@ -26,6 +26,10 @@ import { usePersistentCardScaleSettings } from "../../features/cards/usePersiste
 import { ActiveMatchResourceStrip } from "../../features/game-board/ResourceStrip";
 import { ActiveMatchChrome } from "../../features/app-shell/ActiveMatchChrome";
 import { useObservedElementHeight } from "../../features/app-shell/useObservedElementHeight";
+import {
+  BoardLayoutContext,
+  usePhoneBoard,
+} from "../../features/game-board/BoardLayout";
 import { ReplayBoard } from "../../features/replay/ReplayBoard";
 import {
   DEFAULT_REPLAY_BOARD_SETTINGS,
@@ -88,6 +92,7 @@ type ReplayView = {
 };
 
 export default function ReplayPage() {
+  const phone = usePhoneBoard();
   const t = useTranslations("Replay");
   const catalogT = useTranslations("Catalog");
   const [selectedMatchId, setSelectedMatchId] = useState("");
@@ -402,6 +407,7 @@ export default function ReplayPage() {
         <CardScaleSettingsContext.Provider
           value={{
             tooltipPercent: cardScaleSettings.cardTooltipScalePercent,
+            minimums: cardScaleSettings.minimums,
             handPercent: cardScaleSettings.cardHandScalePercent,
             archivePercent: cardScaleSettings.cardArchiveScalePercent,
             zonePercent: cardScaleSettings.cardZoneScalePercent,
@@ -426,20 +432,31 @@ export default function ReplayPage() {
               }}
             >
               <CatalogCardPresentationsProvider value={cardPresentationsById}>
-                <ReplayBoard
-                  frame={currentFrame}
-                  perspective={perspective}
-                  displayNames={replay?.metadata.participantNames ?? {}}
-                  publicEvents={currentPublicEvents}
-                  actionCapacities={replayActionCapacities}
-                  showResourceStats={!resourceStripVisible}
-                  cardPresentationsById={cardPresentationsById}
-                  cardPresentationStatus={presentationIndex?.status ?? "loading"}
-                  cardDetailsById={cardDetailsById}
-                  cardDetailRequests={cardDetailRequests}
-                  cardDisplayMode={boardSettings.cardDisplayMode}
-                  chronicleDetailMode={boardSettings.chronicleDetailMode}
-                />
+                <BoardLayoutContext.Provider
+                  value={{
+                    phone,
+                    columns: phone || boardSettings.fortColumns,
+                    preferColumns: boardSettings.fortColumns,
+                    handInfo: false,
+                  }}
+                >
+                  <ReplayBoard
+                    frame={currentFrame}
+                    perspective={perspective}
+                    displayNames={replay?.metadata.participantNames ?? {}}
+                    publicEvents={currentPublicEvents}
+                    actionCapacities={replayActionCapacities}
+                    showResourceStats={!resourceStripVisible}
+                    cardPresentationsById={cardPresentationsById}
+                    cardPresentationStatus={
+                      presentationIndex?.status ?? "loading"
+                    }
+                    cardDetailsById={cardDetailsById}
+                    cardDetailRequests={cardDetailRequests}
+                    cardDisplayMode={boardSettings.cardDisplayMode}
+                    chronicleDetailMode={boardSettings.chronicleDetailMode}
+                  />
+                </BoardLayoutContext.Provider>
               </CatalogCardPresentationsProvider>
             </CardTooltipSettingsContext.Provider>
           </CardImagePreferenceContext.Provider>

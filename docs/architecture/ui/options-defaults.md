@@ -13,7 +13,10 @@ Für ein neues Browserprofil gelten:
   Hinweisposition: benutzerdefiniert bei 37,56 % horizontal und 55,45 % vertikal.
 - Automatische Corp-Pflichtziehung, Abwurf und Zugende an.
 - Karten-Tooltips als Bild, Verzögerung 1 Sekunde, Größe 135 %;
-  übrige Kartengrößen 100 %, Regelübersetzung aus.
+  übrige Kartengrößen jeweils 100 bis 100 %, Regelübersetzung aus.
+  Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen haben getrennte
+  Unter- und Obergrenzen von 50 bis 170 % in Schritten von 5 Prozentpunkten.
+  Ein bisher gespeicherter Einzelwert gilt für beide Grenzen.
 - Kartendarstellung `placeholder`, Kartensprache Englisch, bevorzugte Bildquelle
   NETGRID (`cardImageSourcePreference: netgrid`), Setkennzeichen an,
   Chronik einfach. Die gewählte Sprache hat bei der Bildauswahl Vorrang;
@@ -21,10 +24,21 @@ Für ein neues Browserprofil gelten:
 - Dunkles Farbschema, fixierte Kopfleiste und Cyberspace-Hintergrund an.
 - Ressourcenleiste automatisch, Aktionspanel angedockt,
   Hervorhebung aufgedeckter Karten an.
+- Die Fortansicht ist zunächst „Klassisch“. „Spielmatte“ zeigt die Forts
+  nebeneinander und dreht ICE-Bilder um 90° nach links. Die Einstellung
+  gilt auch im Replay. „Spielerleisten oben und unten“ ist am Desktop
+  zunächst ausgeschaltet und unabhängig von Fortansicht und Handposition.
+  Die bisherige Auswahl für Kurzinfos neben der Hand bleibt dafür erhalten.
 - Eigene Handkarten im Spielfeld. Unter „Darstellung → Handkarten“ lässt
   sich „Am unteren Fensterrand“ für aktive Partien aus Spielerperspektive
   wählen. Die Browseroption wirkt ab 1181 Pixel Fensterbreite und 640 Pixel
-  Fensterhöhe. In kleineren Fenstern erscheint die Hand im Spielfeld.
+  Fensterhöhe. In kleineren Fenstern erscheint die Hand im Spielfeld,
+  mit einer Ausnahme im Hochformat.
+- Bis einschließlich 600 CSS-Pixel Breite im Hochformat erscheint automatisch
+  die Spielmatte. Im aktiven Spiel aus Spielerperspektive scrollt der Kopf
+  weg. Bei „Auto“ oder „Ein“ erscheinen die Spielerleisten automatisch.
+  Die Navigation darunter öffnet Hand, Rig, Chronik und die aktuelle Entscheidung. Beim
+  Wechsel ins Querformat gelten wieder die gespeicherten Einstellungen.
 - KI-Tempo `paced`, private KI-Debuganzeige und KI-Detailinformationen aus.
 
 Initialisierung und lokale Persistenz liegen in `apps/web/app/page.tsx` und
@@ -51,7 +65,12 @@ die unfixierte Kopfzeile wegscrollt. Das gilt für das aktive Spiel und Replays.
 Auf Mobilgeräten ist die Oberkante des gerade sichtbaren Bildausschnitts
 maßgeblich, auch beim Zoomen und Verschieben. Bei wegscrollender Kopfzeile
 bestimmt ihre gemessene Höhe, wann der Streifen die Oberkante erreicht.
-„Spielstandsstreifen → Ein“ zeigt die Ressourcenzähler dauerhaft im Streifen.
+Bei aktiven Spielerleisten steht der gegnerische Status oben und der eigene
+unten. Sie ersetzen den gemeinsamen Spielstandsstreifen und die beiden
+Statusfelder im Aktionsbereich. Im Hochformat bis 600 CSS-Pixel lässt
+„Spielstandsstreifen → Aus“ die Statusfelder im Aktionsbereich.
+
+Ohne Spielerleisten zeigt „Spielstandsstreifen → Ein“ die Ressourcenzähler dauerhaft im Streifen.
 „Auto“ blendet den Streifen im aktiven Spiel ein, sobald die Ressourcenzähler
 der Statusfelder nach oben aus dem sichtbaren Bereich scrollen. Beim
 Zurückscrollen übernehmen die Statusfelder die Anzeige wieder.
@@ -59,6 +78,12 @@ Zurückscrollen übernehmen die Statusfelder die Anzeige wieder.
 gespeichert.
 
 ## Chronik und visuelle Zustandsmarkierungen
+
+Ab 1181 Pixel Breite halten Aktionsbereich und rechte Seitenleiste beim
+Scrollen unter der sichtbaren Kopfzeile einschließlich Spielerleiste.
+Ab zusätzlich 640 Pixel Höhe nutzt die rechte Seitenleiste den Platz bis
+zur Fußleiste. Die Chronik scrollt unabhängig vom Spielfeld. Einklappen
+der Vorschau gibt der Chronik mehr Platz.
 
 Der Chronikknopf im aktiven Spiel schaltet zyklisch zwischen Aus, Breit,
 Mittel und Schmal und steuert die gemeinsame Seitenleiste für Kartenvorschau

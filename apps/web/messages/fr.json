@@ -152,6 +152,9 @@
       "seconds": "{seconds} secondes"
     },
     "cardSizes": {
+      "min": "Min.",
+      "max": "Max.",
+      "rangeHelp": "NETGRID choisit la plus grande taille pour le moins de rangées possible. Deux valeurs identiques fixent la taille.",
       "title": "Tailles des cartes",
       "localHelp": "Option d'affichage local, ne faisant pas partie de l'état de match",
       "tooltip": "Carte d'info-bulle",
@@ -176,7 +179,7 @@
         "title": "Cartes en main",
         "board": "Sur le plateau",
         "desktop": "En bas de la fenêtre",
-        "help": "Dans une grande fenêtre, votre main reste visible pendant le défilement. Dans une fenêtre plus petite, elle apparaît sur le plateau."
+        "help": "Épinglez la main sur grand écran. Sur téléphone en portrait, ouvrez-la depuis la barre du bas."
       },
       "floatingActions": "Fenêtre d'action flottante",
       "aiDebug": "Afficher la fenêtre de décision de l'IA",
@@ -1350,6 +1353,7 @@
       "chooseActionHint": "Choisissez une action ici, ou sélectionnez une de vos cartes ou un autre objet de jeu visible sur le plateau pour plus d'options.",
       "noAction": "Aucune action dans cette fenêtre.",
       "turnActions": "Tour : actions {turn} {actor}",
+      "barTurn": "Tour {turn} · Actions",
       "remainingActions": "{count} restant"
     },
     "iceRezPayment": {
@@ -1694,6 +1698,27 @@
     }
   },
   "Board": {
+    "layout": {
+      "layout": "Plateau",
+      "classic": "Classique",
+      "columns": "Tapis de jeu",
+      "extras": "Barres des joueurs en haut et en bas",
+      "mobileActive": "Sur téléphone en portrait, le tapis et la barre de main sont automatiques. Les barres des joueurs apparaissent sauf si la bande d’état du jeu est désactivée. Ces réglages s’appliquent aux grands écrans et au mode paysage.",
+      "help": "Le tapis aligne les forts côte à côte. Il est automatique sur téléphone en portrait.",
+      "fort": "Afficher le fort",
+      "run": "Piratage de {fort}",
+      "installed": "{count} en jeu",
+      "close": "Fermer",
+      "hand": "Main",
+      "actions": "Actions",
+      "choice": "Choix",
+      "timeline": "Piratage",
+      "rig": "Rig",
+      "status": "État de la partie",
+      "log": "Journal",
+      "archives": "Défausse",
+      "title": "Contenu · {fort}"
+    },
     "clock": {
       "side": { "runner": "Runner", "corp": "Corp" },
       "expired": "{side} expiré",
@@ -1701,6 +1726,13 @@
       "paused": "Chronomètre en pause",
       "waiting": "En attente",
       "consumed": "utilisé",
+      "matchDuration": "Durée de la partie",
+      "budget": "Temps initial",
+      "usedTime": "Temps utilisé",
+      "timeLeft": "Temps restant",
+      "graceLeft": "Délai restant",
+      "untilExpiry": "Avant expiration",
+      "clockDetails": "Détails du temps de {side}",
       "remaining": "restant",
       "ariaLabel": "Temps du joueur {value} : {owner}",
       "grace": "Grâce {duration}",
@@ -1846,6 +1878,9 @@
       "laneEmpty": "{lane} vide",
       "currentIce": "Actuel ICE",
       "startAction": "Démarrer {action}",
+      "runShort": "Pirater",
+      "chooseRun": "Choisir le piratage de {server}",
+      "runUnavailable": "Piratage de {server} indisponible pour le moment",
       "hiddenCorpHq": "Corp HQ : {count}, cartes cachées",
       "emptyHq": "Aucune carte dans HQ."
     },
@@ -2912,6 +2947,8 @@
       "tagPreventionDeclined": "{subject} : évitement refusé ; {final} {final, select, 1 {marquage reçu} other {marquages reçus}} de {source}.",
       "subroutineDamageWindow": "{source} : la routine {number} ouvre une fenêtre pour {amount} {damage}.",
       "damagePrevention": "{subject} : {prevented} dégâts évités avec {source} ; il reste {final} dégâts.",
+      "programPendingHost": "{subject} choisit les programmes à effacer sur {host} pour y installer {program}.",
+      "programHostedAfterTrash": "{subject} a effacé {cards} et installé {program} sur {host}.",
       "programPendingMu": "{subject} : {program} choisi pour installation ; des UM doivent d'abord être libérées.",
       "programInstalledAfterTrash": "{subject} : {program} installé dans la station après avoir effacé {cards} pour libérer suffisamment d’UM.",
       "programInstallCancelled": "{subject} : installation de {program} annulée, faute d’UM libérées en quantité suffisante.",

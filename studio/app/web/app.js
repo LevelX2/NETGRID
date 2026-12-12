@@ -125,6 +125,7 @@
   const ambiguousCommands = new Map();
   const basicDesignUI = window.NetgridBasicDesign.create({
     getSnapshot: () => snapshot,
+    refresh,
     el,
     button,
     badge,

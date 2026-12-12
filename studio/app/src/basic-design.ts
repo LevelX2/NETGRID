@@ -287,7 +287,17 @@ export type BasicDesignSession = {
   }[];
   returnToBasic: string | null;
 };
+export function isProductionOrder(order: BasicDesignSession) {
+  return (
+    (order.purpose === "card_elaboration" || !!order.production) &&
+    ["elaborating", "producing", "paused", "attention", "queued"].includes(
+      order.status,
+    )
+  );
+}
+
 export type BasicDesignState = {
+  productionPaused?: boolean;
   currentId: string | null;
   sessions: BasicDesignSession[];
   /** Missing only in a pre-registry database; explicit reconciliation is required. */

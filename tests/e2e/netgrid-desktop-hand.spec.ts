@@ -5,11 +5,77 @@ import { expect, test, type Page } from "@playwright/test";
 
 import {
   createHumanVsHumanLobby,
+  createHumanVsAiGame,
   joinHumanVsHumanLobby,
   readyAndWaitForActive,
 } from "./helpers/match-flow";
 
 const desktop = { width: 1440, height: 800 };
+
+test("Runner starts a legal HQ run directly from the playmat", async ({
+  page,
+}) => {
+  await page.setViewportSize(desktop);
+  await createHumanVsAiGame(page, "v1-0-7-ai-desktop");
+  await openHandOptions(page);
+  await page.getByRole("button", { name: "Spielmatte", exact: true }).click();
+  await page.getByRole("checkbox", { name: /Spielerleisten/ }).check();
+  await returnToGame(page);
+  const run = (id: string) =>
+    page.locator(`article[data-server-id="${id}"] .serverRunButton`);
+  for (const id of ["hq", "rd", "archives"]) {
+    await expect(run(id)).toBeEnabled();
+    await expect(run(id).locator(".serverRunGlyph svg")).toBeVisible();
+    await expect(run(id)).toHaveText("Run");
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(run("hq")).toHaveAccessibleName(/Run auf HQ starten/);
+  await run("hq").click();
+  await expect(page.locator('article[data-server-id="hq"]')).toHaveClass(
+    /activeRunTarget/,
+  );
+  await expect(page.locator(".fortRunLink")).toContainText("HQ");
+});
+
+async function checkPinnedRails(page: Page) {
+  // Give both scroll areas enough content without advancing either player's turn.
+  const extra = await page.addStyleTag({
+    content: `
+    .boardPanel { min-height: 2200px }
+    .chronicleList::after { content: ""; display: block; height: 1900px }
+  `,
+  });
+  const list = page.locator(".rightRail .chronicleList");
+  await expect(
+    page.locator(".rightRail > .chroniclePanel:last-child"),
+  ).toBeVisible();
+  await expect(list).toBeVisible();
+  await list.evaluate((el) => {
+    el.scrollTop = 124;
+  });
+  for (const y of [400, 900]) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
+    const header = (await page.locator(".activeMatchChrome").boundingBox())!;
+    const footer = (await page.locator(".handValues").boundingBox())!;
+    for (const selector of [".main > .sidePanel", ".main > .rightRail"]) {
+      const box = (await page.locator(selector).boundingBox())!;
+      expect(box.y - header.y - header.height).toBeCloseTo(10, 0);
+    }
+    const rail = (await page.locator(".main > .rightRail").boundingBox())!;
+    expect(rail.y + rail.height).toBeLessThanOrEqual(footer.y);
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(124);
+  }
+  const before = (await list.boundingBox())!.height;
+  const toggle = page.locator(".rightRail .previewToggle");
+  if ((await toggle.getAttribute("aria-expanded")) === "true") {
+    await toggle.click();
+    expect((await list.boundingBox())!.height).toBeGreaterThan(before);
+    await toggle.click();
+  }
+  await extra.evaluate((el) => (el as HTMLStyleElement).remove());
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
 
 async function openHandOptions(page: Page) {
   await page.getByRole("button", { name: "Optionen öffnen" }).click();
@@ -121,7 +187,25 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
     const runnerHand = runner.locator(".desktopHandPanel");
     const initialHeight = (await runnerHand.boundingBox())!.height;
     await openHandOptions(runner);
-    await runner.getByRole("slider", { name: "Handkarten" }).fill("170");
+    const low = runner.getByRole("slider", { name: "Handkarten · Min." });
+    const high = runner.getByRole("slider", { name: "Handkarten · Max." });
+    await low.fill("70");
+    await high.fill("120");
+    await returnToGame(runner);
+    await expect
+      .poll(() =>
+        runner.evaluate(() =>
+          JSON.parse(
+            localStorage.getItem("netgrid.cardSizeSettings.v1") ?? "{}",
+          ),
+        ),
+      )
+      .toMatchObject({ handPercent: 120, minimums: { handPercent: 70 } });
+    await openHandOptions(runner);
+    await expect(low).toHaveValue("70");
+    await expect(high).toHaveValue("120");
+    await low.fill("170");
+    await expect(high).toHaveValue("170");
     await returnToGame(runner);
     await expect
       .poll(async () => (await runnerHand.boundingBox())?.height ?? 0)
@@ -253,4 +337,205 @@ test("every card and shortcut remains reachable in a densely overlapped hand", a
   await expect(fan).toHaveCount(5);
   await expect.poll(withinViewport).toBe(true);
   await expectBoardClearsHand(page);
+});
+
+test("portrait phone uses a temporary playmat, hand and decisions without changing desktop preferences", async ({
+  browser,
+  page: corp,
+}) => {
+  const ctx = await browser.newContext({ viewport: desktop });
+  try {
+    const runner = await ctx.newPage();
+    await corp.setViewportSize(desktop);
+    const join = await createHumanVsHumanLobby(corp, "phone-board", "corp");
+    await joinHumanVsHumanLobby(runner, join);
+    await readyAndWaitForActive(corp, runner);
+    for (const page of [corp, runner]) {
+      await openHandOptions(page);
+      await page
+        .getByRole("button", { name: "Spielmatte", exact: true })
+        .click();
+      await page.getByRole("checkbox", { name: /Spielerleisten/ }).check();
+      await page
+        .getByRole("button", { name: "Am unteren Fensterrand" })
+        .click();
+      await returnToGame(page);
+      await expect(page.locator(".fortColumns")).toBeVisible();
+      await expect(page.locator(".handValues")).toBeVisible();
+      const mine = page === corp ? "corp" : "runner";
+      const theirs = page === corp ? "runner" : "corp";
+      const lower = page.locator(".handValues");
+      const upper = page.locator(".opponentBar");
+      await expect(
+        lower
+          .locator(".side-" + mine + ".sideStatusPanel")
+          .getByTestId("credit-badge"),
+      ).toBeVisible();
+      await expect(
+        upper
+          .locator(".side-" + theirs + ".sideStatusPanel")
+          .getByTestId("credit-badge"),
+      ).toBeVisible();
+      await expect(
+        page.locator(
+          ".sidePanel .turnActionHeader, .sidePanel .sideStatusPanel, .handContext, .matchResourceStrip",
+        ),
+      ).toHaveCount(0);
+      await expect(page.locator(".playerBar .turnActionHeader")).toHaveCount(1);
+      await expect(page.locator(".sidePanel .turnActionTools")).toBeVisible();
+      await expect(
+        page.locator(".sidePanel .actionPanelFloatToggle"),
+      ).toBeVisible();
+      await expect(
+        page.locator(".priorityHoldToggle[aria-pressed]"),
+      ).toHaveCount(1);
+      await expect(
+        lower.locator(".priorityHoldToggle[aria-pressed]"),
+      ).toBeVisible();
+      await expect(upper.getByTestId("match-clock")).toHaveCount(0);
+      const center = await upper.evaluate((bar) => {
+        const items = Array.from(
+          bar.querySelectorAll(".sideStatusPanel > *, .turnActionHeader"),
+        )
+          .map((item) => item.getBoundingClientRect())
+          .filter((rect) => rect.width > 0);
+        return (
+          (Math.min(...items.map((r) => r.left)) +
+            Math.max(...items.map((r) => r.right))) /
+          2
+        );
+      });
+      expect(center).toBeCloseTo(desktop.width / 2, 0);
+      for (const bar of [upper, lower]) {
+        const clock = bar.locator(".barClock");
+        await clock.hover();
+        const tip = page.locator(".clockDetails");
+        await expect(tip).toContainText("Matchdauer");
+        await expect(tip).toContainText("Verbraucht");
+        await expect(tip).toBeInViewport({ ratio: 1 });
+        await clock.focus();
+        await clock.press("Escape");
+        await expect(tip).toBeHidden();
+      }
+      await expect(
+        page.locator(".boardPanel .clockCluster, .fortNav select"),
+      ).toHaveCount(0);
+      const balance = lower.getByTestId("credit-badge");
+      await expect(balance.locator(".cardCreditCounterIcon")).toBeVisible();
+      await expect(balance.locator(".statValue")).toHaveText(/^\d+$/);
+      await expect(balance.locator("[data-credit-amount]")).toHaveCount(0);
+      await balance.hover();
+      const help = page.locator(".statHelpTooltipFloating");
+      await expect(help).toBeVisible();
+      expect(
+        await help.evaluate((el) => Number(getComputedStyle(el).zIndex)),
+      ).toBeGreaterThan(
+        await page
+          .locator(".desktopHandPanel")
+          .evaluate((el) => Number(getComputedStyle(el).zIndex)),
+      );
+      await lower.locator(".priorityHoldToggle").hover();
+      await expect(page.locator(".priorityHoldTooltip")).toBeVisible();
+      await page.mouse.move(1, 1);
+      await expect(lower.locator(".desktopHandCount")).toHaveCount(1);
+      const handSize = (await lower
+        .locator(".desktopHandCount")
+        .boundingBox())!;
+      expect(handSize.x + handSize.width / 2).toBeCloseTo(desktop.width / 2, 0);
+      await expect(lower.locator(".playerClockSide." + mine)).toBeVisible();
+      await expect(upper.locator(".playerClockSide." + theirs)).toBeVisible();
+      expect((await lower.boundingBox())!.width).toBe(desktop.width);
+      expect((await lower.boundingBox())!.height).toBeLessThan(62);
+      const cards = (await page.locator(".desktopHandCards").boundingBox())!;
+      expect(cards.y + cards.height).toBeLessThanOrEqual(
+        (await lower.boundingBox())!.y + 1,
+      );
+      const row = page.locator(".fortScroller");
+      const left = (await row.locator("article").first().boundingBox())!;
+      const right = (await row.locator("article").last().boundingBox())!;
+      const area = (await row.boundingBox())!;
+      expect(left.x - area.x).toBeCloseTo(
+        area.x + area.width - right.x - right.width,
+        0,
+      );
+      await expect(page.locator(".desktopHandPanel")).toBeVisible();
+      const count = await page
+        .locator(".desktopHandPanel")
+        .getByTestId("known-card")
+        .count();
+      expect(count).toBeGreaterThan(0);
+      await checkPinnedRails(page);
+      await openHandOptions(page);
+      await page
+        .getByRole("button", { name: "Klassisch", exact: true })
+        .click();
+      await returnToGame(page);
+      await expect(page.locator(".fortColumns")).toHaveCount(0);
+      const key = "netgrid.gameplaySettings.v1";
+      const initial = await page.evaluate(
+        (key) => localStorage.getItem(key),
+        key,
+      );
+      for (const width of [600, 390, 360, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        const bar = page.locator(".phoneBoardBar");
+        await expect(bar).toBeVisible();
+        await expect(
+          bar.locator(".handValues .playerClockSide." + mine),
+        ).toBeVisible();
+        await expect(upper.locator(".playerClockSide." + theirs)).toBeVisible();
+        await expect(page.locator(".fortColumns")).toBeVisible();
+        await expect(
+          page.locator(".desktopHandPanel,.runnerGripZone,.corpHqHandPanel"),
+        ).toHaveCount(0);
+        const hand = bar.getByRole("button", { name: /^Hand / });
+        if ((await hand.getAttribute("aria-expanded")) === "false")
+          await hand.click();
+        await expect(bar.getByTestId("known-card")).toHaveCount(count);
+        await expect(bar.getByTestId("known-card").first()).toBeVisible();
+        await expect(
+          bar.getByRole("button", { name: "Aktionen", exact: true }),
+        ).toBeVisible();
+        await bar
+          .getByRole("button", { name: "Aktionen", exact: true })
+          .click();
+        await expect(bar.locator(".phoneDecision")).toBeVisible();
+        await expect(bar.locator(".phoneHand")).toBeHidden();
+        await bar.getByRole("button", { name: "Chronik", exact: true }).click();
+        await expect(bar.locator(".phoneLog")).toBeVisible();
+        await bar.getByRole("button", { name: "Rig", exact: true }).click();
+        await expect(bar.locator(".phoneLog")).toHaveCount(0);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(width);
+      }
+      for (const [width, height] of [
+        [601, 844],
+        [740, 360],
+        [1024, 768],
+        [1180, 640],
+        [1181, 639],
+        [1181, 640],
+        [1366, 768],
+        [1920, 1080],
+      ] as const) {
+        await page.setViewportSize({ width, height });
+        await expect(page.locator(".phoneBoardBar,.fortColumns")).toHaveCount(
+          0,
+        );
+        await expect(page.locator(".desktopHandCards")).toHaveCount(
+          width >= 1181 && height >= 640 ? 1 : 0,
+        );
+        await expect(lower).toBeVisible();
+        await expect(upper).toBeVisible();
+      }
+      await page.setViewportSize(desktop);
+      await expect(page.locator(".desktopHandPanel")).toBeVisible();
+      expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(
+        initial,
+      );
+    }
+  } finally {
+    await ctx.close();
+  }
 });

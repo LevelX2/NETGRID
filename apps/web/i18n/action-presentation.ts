@@ -264,6 +264,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceApplyWithoutSelection: "Apply without selection",
   choiceApplySelection: "Apply selection",
   choiceFreeMemory: "Free MU",
+  choiceReplaceOnHost: "Install in {target} with program replacement",
+  choiceRigMemory: "Free MU in the rig. Hosted programs do not free rig MU.",
+  choiceHostMemory: "Trash programs on {target} to free MU there.",
+  choiceMemoryProgress: "{selected}/{required} MU selected. Confirm selection?",
+  choiceNeedMemory:
+    "{selected}/{required} MU selected. Free another {missing} MU.",
+  choiceConfirmMemory: "Confirm selection",
   choiceTrashProgramsFirst: "Trash programs first?",
   choiceInstallWithoutTrash: "Install without trash",
   choiceDoNotInstall: "Do not install",
@@ -884,6 +891,14 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceApplyWithoutSelection: "Ohne Auswahl übernehmen",
   choiceApplySelection: "Auswahl übernehmen",
   choiceFreeMemory: "MU freimachen",
+  choiceReplaceOnHost: "Mit Programmtrash in {target} installieren",
+  choiceRigMemory:
+    "MU im Rig freimachen. Gehostete Programme geben dort keine MU frei.",
+  choiceHostMemory: "Programme in {target} trashen, um dort MU freizumachen.",
+  choiceMemoryProgress: "{selected}/{required} MU gewählt. Auswahl bestätigen?",
+  choiceNeedMemory:
+    "{selected}/{required} MU gewählt. Noch {missing} MU freimachen.",
+  choiceConfirmMemory: "Auswahl bestätigen",
   choiceTrashProgramsFirst: "Programme vorher trashen?",
   choiceInstallWithoutTrash: "Ohne Trashen installieren",
   choiceDoNotInstall: "Nicht installieren",
@@ -1509,6 +1524,16 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceApplyWithoutSelection: "Appliquer sans sélection",
   choiceApplySelection: "Appliquer la sélection",
   choiceFreeMemory: "Libérer des UM",
+  choiceReplaceOnHost: "Effacer des programmes et installer sur {target}",
+  choiceRigMemory:
+    "Libérez des UM dans la station. Les programmes hébergés n’en libèrent pas.",
+  choiceHostMemory:
+    "Effacez des programmes sur {target} pour y libérer des UM.",
+  choiceMemoryProgress:
+    "{selected}/{required} UM sélectionnées. Confirmer la sélection ?",
+  choiceNeedMemory:
+    "{selected}/{required} UM sélectionnées. Libérez encore {missing} UM.",
+  choiceConfirmMemory: "Confirmer la sélection",
   choiceTrashProgramsFirst: "Effacer des programmes d'abord ?",
   choiceInstallWithoutTrash: "Installer sans effacement",
   choiceDoNotInstall: "Ne pas installer",

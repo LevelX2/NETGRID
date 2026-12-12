@@ -1,5 +1,6 @@
 import type { Side, VisibleCard } from "@netgrid/shared";
-import type { CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
+import { useFittedHandStyle } from "./card-row-fit";
 
 import type { ActionContext } from "../../app/action-board-ui";
 import type {
@@ -52,11 +53,19 @@ export function ActiveHandCards({
   onAction,
   onFocus,
   onActionContextSelect,
+  phone = false,
   desktop = false,
-}: ActiveHandCardsProps & { desktop?: boolean }) {
+}: ActiveHandCardsProps & { desktop?: boolean; phone?: boolean }) {
   const cardActionLabel = useBoardCardActionLabel(view);
   const isCorp = view.side === "corp";
   const hand = view.own.gripOrHq;
+  const phoneRow = useRef<HTMLDivElement>(null);
+  const phoneStyle = useFittedHandStyle(
+    phoneRow,
+    handCardsStyle,
+    phone ? hand.length : 0,
+    "phone",
+  );
 
   const cards = hand.map((card) => {
     const displayCard = enrichCard(card);
@@ -73,7 +82,7 @@ export function ActiveHandCards({
           selectedActionContext.id === card.instanceId
         }
         actions={cardActionsFor(card)}
-        actionMenuAboveMarker={desktop}
+        actionMenuAboveMarker={desktop || phone}
         actionLabelForAction={cardActionLabel}
         actionDisabled={actionDisabled}
         {...(isCorp
@@ -101,6 +110,12 @@ export function ActiveHandCards({
     );
   });
 
+  if (phone)
+    return (
+      <div className="phoneHandCards" ref={phoneRow} style={phoneStyle}>
+        {cards}
+      </div>
+    );
   if (desktop) {
     return <DesktopHandFan style={handCardsStyle}>{cards}</DesktopHandFan>;
   }

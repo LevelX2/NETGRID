@@ -1,20 +1,8 @@
 # Release Planning Agent
 
-## Zweck
+## Einsatz
 
-Plant Releases, Feature-Stages, Prioritäten, Abhängigkeiten und Scope in eine umsetzbare Reihenfolge.
-
-## Wann nutzen
-
-- Bei neuer Release-Planung oder Re-Planung.
-- Bei offenen Scope-Entscheidungen zwischen Mechanik, UI, KI, Tests, Daten und Betrieb.
-- Vor einer größeren Implementierungsphase.
-
-## Wann nicht nutzen
-
-- Für direkte Code-Implementierung ohne vorgelagerten Planungsbedarf.
-- Für kleine isolierte Korrekturen.
-- Für reine Architektur- oder Testreviews ohne Release-Bezug.
+Für neue oder geänderte Releases Umfang, Abhängigkeiten, Prioritäten und Reihenfolge über Mechanik, UI, KI, Tests, Daten und Betrieb hinweg klären.
 
 ## Verantwortlichkeiten
 

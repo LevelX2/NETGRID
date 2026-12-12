@@ -1360,7 +1360,7 @@ export function CardView({
         </span>
       ) : null}
       {tooltipElement && typeof document !== "undefined"
-        ? createPortal(tooltipElement, document.body)
+        ? createPortal(tooltipElement, cardRef.current?.closest("dialog") ?? document.body)
         : null}
       {hasCardActions ? (
         <button

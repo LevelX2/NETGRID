@@ -20,6 +20,7 @@ export function runnerInstalledProgramTrashLoss(
   input: AiDecisionInput,
   card: VisibleCard | undefined,
   printedMemoryCost: (card: VisibleCard) => number,
+  replacementHostId?: string,
 ): { cards: VisibleCard[]; memoryCost: number } {
   const rig = input.playerView.own.rig ?? [];
   const byId = new Map(rig.map((entry) => [entry.instanceId, entry]));
@@ -82,7 +83,9 @@ export function runnerInstalledProgramTrashLoss(
     root.installedAsRunnerProgram?.memoryCost ?? printedMemoryCost(root);
   if (!Number.isSafeInteger(memoryCost) || memoryCost < 0)
     fail("Installed program MU must be a nonnegative integer.");
-  if (root.hostedOn) {
+  if (replacementHostId !== undefined && root.hostedOn !== replacementHostId)
+    fail("The selected program must directly occupy the replacement host.");
+  if (root.hostedOn && replacementHostId === undefined) {
     const host = byId.get(root.hostedOn)!;
     const spec = host.definitionId
       ? planningCardByDefinitionId(host.definitionId)

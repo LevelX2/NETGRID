@@ -45,6 +45,7 @@ export type RunnerProgramInstallOfferHost = {
       state: GameState,
       id: CardInstanceId,
       definition: CardDefinition,
+      programsToTrash?: readonly CardInstanceId[],
     ) => boolean;
   };
   cardImplementation: {
@@ -243,22 +244,23 @@ export function buildRunnerGripProgramInstallActions(
       );
     }
   }
-  if (
-    hasClicks &&
-    definition.type === "program" &&
-    availableProgramCredits() >= runnerInstallCreditCost(state, id) &&
-    shouldOfferRunnerProgramTrashBeforeInstall(state, definition)
-  ) {
+  const pushTrashOffers = (hostOnCardId?: CardInstanceId) => {
     const installBinding = cardImplementationForDefinitionId(
       definition.id,
     )?.installTargetBinding;
     if (installBinding?.kind === "choose_installed_ice_on_install") {
       for (const targetIceId of installedCorpIceTargetIds(state)) {
         pushRunnerProgramInstallAction(
-          buildRunnerProgramTrashBeforeInstallAction(state, id, definition, {
-            kind: "installed_ice",
-            selectedCardId: targetIceId,
-          }),
+          buildRunnerProgramTrashBeforeInstallAction(
+            state,
+            id,
+            definition,
+            {
+              kind: "installed_ice",
+              selectedCardId: targetIceId,
+            },
+            hostOnCardId,
+          ),
           definition,
         );
       }
@@ -271,30 +273,55 @@ export function buildRunnerGripProgramInstallActions(
         "wall",
       ]) {
         pushRunnerProgramInstallAction(
-          buildRunnerProgramTrashBeforeInstallAction(state, id, definition, {
-            kind: "icebreaker_subtype",
-            selectedSubtype: subtype,
-          }),
+          buildRunnerProgramTrashBeforeInstallAction(
+            state,
+            id,
+            definition,
+            {
+              kind: "icebreaker_subtype",
+              selectedSubtype: subtype,
+            },
+            hostOnCardId,
+          ),
           definition,
         );
       }
     } else {
       pushRunnerProgramInstallAction(
-        buildRunnerProgramTrashBeforeInstallAction(state, id, definition),
+        buildRunnerProgramTrashBeforeInstallAction(
+          state,
+          id,
+          definition,
+          undefined,
+          hostOnCardId,
+        ),
         definition,
       );
     }
-  }
+  };
   if (
     hasClicks &&
     definition.type === "program" &&
     availableProgramCredits() >= runnerInstallCreditCost(state, id)
   ) {
+    if (shouldOfferRunnerProgramTrashBeforeInstall(state, definition))
+      pushTrashOffers();
     for (const hostId of [
       ...state.runner.rig.programs,
       ...state.runner.rig.hardware,
     ]) {
-      if (!canHostProgramOnDaemon(state, hostId, definition)) continue;
+      if (!canHostProgramOnDaemon(state, hostId, definition)) {
+        if (!state.runner.rig.programs.includes(hostId)) continue;
+        const guests = state.runner.rig.programs.filter(
+          (guest) => state.cardInstances[guest]?.hostedOn === hostId,
+        );
+        if (
+          guests.length &&
+          canHostProgramOnDaemon(state, hostId, definition, guests)
+        )
+          pushTrashOffers(hostId);
+        continue;
+      }
       const hostDefinition = definitionFor(state, hostId);
       pushRunnerProgramInstallAction(
         buildRunnerHostedProgramInstallAction(state, {

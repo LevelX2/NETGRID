@@ -1098,14 +1098,21 @@ window.NetgridBasicDesign = {
       const stageName = (task) =>
         productionStageNames[task?.basicDesign?.productionStage] ??
         "Ausarbeitung";
-      const running = tasks.find((task) => task.status === "running");
+      const running = tasks.filter((task) => task.status === "running");
       const interrupted = tasks.find((task) =>
         ["failed", "stale"].includes(task.status),
       );
       const queued = tasks.find((task) => task.status === "queued");
+      const retry = tasks.find(
+        (t) =>
+          t.status === "queued" &&
+          t.retryAt &&
+          t.retryAt > Date.parse(state.serverTime),
+      );
       const canResume = ["paused", "attention"].includes(order.status);
       const holder =
         order.production?.sharedWorkspace &&
+        (!queued || queued.basicDesign?.productionStage === "layout") &&
         state.tasks.find(
           (task) => task.id === state.sharedProductionOwnerTaskId,
         );
@@ -1117,8 +1124,10 @@ window.NetgridBasicDesign = {
         );
       let label;
       let reason;
-      if (running) {
-        label = "In Arbeit · " + stageName(running);
+      if (running.length) {
+        label = "In Arbeit · " + running.map(stageName).join(" + ");
+        if (order.production?.workerSlot)
+          reason = "Studio-Worker " + order.production.workerSlot;
       } else if (order.resumeRequested) {
         label = "Wiederaufnahme vorgemerkt";
         reason = order.reason;
@@ -1146,9 +1155,20 @@ window.NetgridBasicDesign = {
             : (statusNames[order.status] ?? order.status);
         reason = order.reason;
       }
+      if (retry)
+        reason =
+          stageName(retry) +
+          " · Modell ausgelastet. Neuer Versuch ab " +
+          new Date(retry.retryAt).toLocaleTimeString("de-DE");
+      else if (
+        state.productionStall &&
+        order.status === "producing" &&
+        !running.length
+      )
+        reason = state.productionStall;
       const pending = pendingResumes.has(order.id);
       const resume =
-        canResume && !order.resumeRequested
+        canResume && !state.productionPaused && !order.resumeRequested
           ? button(
               pending ? "Wird fortgesetzt …" : "Umsetzung fortsetzen",
               async () => {
@@ -1183,7 +1203,16 @@ window.NetgridBasicDesign = {
                 }
               },
               "button button-primary",
-              pending || !canWrite() || !!running,
+              pending ||
+                !canWrite() ||
+                running.some(
+                  (task) =>
+                    !(
+                      order.production?.parallel || order.production?.workerSlot
+                    ) ||
+                    task.basicDesign?.kind !== "production" ||
+                    task.basicDesign.productionStage === "layout",
+                ),
             )
           : null;
       if (resume) resume.id = "resume-" + order.id;
@@ -1746,6 +1775,223 @@ window.NetgridBasicDesign = {
         return group;
       });
     }
+    let productionBusy = false;
+    let productionDetails = false;
+    function productionBar(s) {
+      const orders = s.basicDesignOrders.filter(
+        (o) =>
+          (o.purpose === "card_elaboration" || o.production) &&
+          [
+            "elaborating",
+            "producing",
+            "paused",
+            "attention",
+            "queued",
+          ].includes(o.status),
+      );
+      const byRun = new Map(orders.map((o) => [o.runId, o]));
+      const tasks = s.tasks.filter((t) => byRun.has(t.runId));
+      const running = tasks.filter((t) => t.status === "running");
+      const errors = tasks.filter((t) =>
+        ["failed", "stale"].includes(t.status),
+      );
+      const waiting = tasks.filter(
+        (t) => t.status === "queued" && (t.retryAt || t.conflictRetry),
+      );
+      const held = orders.filter(
+        (o) =>
+          o.status === "attention" ||
+          o.returnToBasic ||
+          o.needsIteration ||
+          errors.some((t) => t.runId === o.runId),
+      );
+      const model = (t) => {
+        const observed = t.execution?.observed;
+        const config = observed || t.execution?.requested;
+        return config
+          ? (observed ? "bestätigt" : "angefordert") +
+              " · " +
+              config.model +
+              " · " +
+              config.reasoningEffort
+          : "Modell nicht belegt";
+      };
+      const row = (t) => {
+        const order = byRun.get(t.runId);
+        const stage =
+          productionStageNames[t.basicDesign?.productionStage] || t.roleId;
+        const slot =
+          t.basicDesign?.productionStage === "implementation" &&
+          order.production?.workerSlot;
+        return el(
+          "li",
+          "",
+          order.title +
+            " · " +
+            stage +
+            (slot ? " · Worker " + slot : "") +
+            " · " +
+            (t.error?.code ||
+              (t.status === "queued"
+                ? t.retryAt
+                  ? "Wiederholung ab " +
+                    new Date(t.retryAt).toLocaleTimeString("de-DE")
+                  : "Konflikt zur Klärung"
+                : model(t))),
+        );
+      };
+      const toggle = async (pause) => {
+        if (productionBusy) return;
+        productionBusy = true;
+        render();
+        try {
+          await command(pause ? "pause_production" : "resume_production", {
+            expectedProductionHash: s.productionControlHash,
+          });
+          notice(
+            pause
+              ? "Neue Produktionsschritte gesperrt."
+              : "Produktion freigegeben. Fehler bleiben zur Einzelprüfung gesperrt.",
+          );
+        } catch (error) {
+          helpers.showError(error.message);
+        } finally {
+          productionBusy = false;
+          render();
+        }
+      };
+      const recent = tasks
+        .filter(
+          (t) =>
+            t.status === "accepted" &&
+            t.basicDesign?.kind === "production" &&
+            t.execution?.observed,
+        )
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        .slice(0, 5);
+      const workers = s.productionWorkerModels;
+      const details = productionDetails
+        ? el(
+            "div",
+            "stack",
+            el("strong", "", "Laufende Schritte · " + running.length),
+            running.length ? el("ul", "", running.map(row)) : null,
+            el("strong", "", "Wiederholungen · " + waiting.length),
+            waiting.length ? el("ul", "", waiting.map(row)) : null,
+            el("strong", "", "Blockierte Karten · " + held.length),
+            held.length
+              ? el(
+                  "ul",
+                  "",
+                  held.map((o) =>
+                    el(
+                      "li",
+                      "",
+                      o.title +
+                        " · " +
+                        (errors.find((t) => t.runId === o.runId)?.error?.code ||
+                          o.reason ||
+                          "Prüfung erforderlich"),
+                    ),
+                  ),
+                )
+              : null,
+            workers.length
+              ? el("strong", "", "Zuletzt bestätigtes Modell je Code-Worker")
+              : null,
+            workers.length
+              ? el(
+                  "ul",
+                  "",
+                  workers.map((w) =>
+                    el(
+                      "li",
+                      "",
+                      "Worker " +
+                        w.slot +
+                        " · " +
+                        w.observed.model +
+                        " · " +
+                        w.observed.reasoningEffort +
+                        " · " +
+                        new Date(w.at).toLocaleString("de-DE"),
+                    ),
+                  ),
+                )
+              : null,
+            recent.length
+              ? el("strong", "", "Zuletzt bestätigte Modelle offener Karten")
+              : null,
+            recent.length ? el("ul", "", recent.map(row)) : null,
+            el(
+              "small",
+              "",
+              "Stand " + new Date(s.serverTime).toLocaleTimeString("de-DE"),
+            ),
+          )
+        : null;
+      return panel(
+        s.productionPaused ? "Produktionspause" : "Produktionssteuerung",
+        el(
+          "div",
+          "panel-body stack",
+          el(
+            "div",
+            "button-row",
+            button(
+              "Produktion pausieren",
+              () => toggle(true),
+              "button button-subtle",
+              productionBusy || !canWrite() || !!s.productionPaused,
+            ),
+            button(
+              "Produktion fortsetzen",
+              () => toggle(false),
+              "button button-primary",
+              productionBusy ||
+                !canWrite() ||
+                running.length > 0 ||
+                (!s.productionPaused &&
+                  !orders.some(
+                    (o) => o.status === "paused" && !held.includes(o),
+                  )),
+            ),
+            button("Produktionsstatus prüfen", async () => {
+              productionDetails = true;
+              await helpers.refresh();
+              render();
+            }),
+            productionDetails
+              ? button("Details schließen", () => {
+                  productionDetails = false;
+                  render();
+                })
+              : null,
+          ),
+          el(
+            "div",
+            "info-line",
+            running.length +
+              " aktiv · " +
+              orders.filter((o) => o.status === "paused").length +
+              " pausiert · " +
+              held.length +
+              " blockiert · " +
+              waiting.length +
+              " Wiederholungen",
+          ),
+          el(
+            "p",
+            "",
+            s.productionPaused
+              ? "Laufende Schritte dürfen fertig werden. Neue Schritte und Wiederholungen sind gesperrt."
+              : "Pausieren lässt laufende Schritte fertig werden. Fortsetzen startet alle fortsetzbaren Karten aller Sets. Fehler bleiben zur Einzelprüfung gesperrt.",
+          ),
+          details,
+        ),
+      );
+    }
+
     function view(production = false) {
       const s = getSnapshot();
       const allCards = s.basicDesignCards.filter(
@@ -1805,9 +2051,10 @@ window.NetgridBasicDesign = {
           "p",
           "info-line",
           production
-            ? "Die Umsetzung läuft nach deiner Freigabe automatisch. Fertige Schritte bleiben an derselben Karte sichtbar. Eine erneute Designrunde führt sie ins Grunddesign zurück."
+            ? "Fertige Schritte bleiben an derselben Karte sichtbar. Eine erneute Designrunde führt sie ins Grunddesign zurück."
             : "Änderungswünsche und Freigaben besprechen wir im begleitenden Chat. Einzelne Karten kannst du hier auch direkt zur Umsetzung freigeben und einen kurzen Hinweis mitgeben.",
         ),
+        production ? productionBar(s) : null,
         other.length
           ? button(
               (production ? "Zum Grunddesign · " : "Zur Umsetzung · ") +

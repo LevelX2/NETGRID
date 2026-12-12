@@ -69,6 +69,15 @@ for (const mode of ["grow", "replace", "missing-image", "wrong-count"] as const)
           ).href,
         ),
       );
+    put(
+      "packages/card-images/src/full-card-encoding.ts",
+      readFileSync(
+        new URL(
+          "../../../packages/card-images/src/full-card-encoding.ts",
+          import.meta.url,
+        ),
+      ),
+    );
     const card = (family: string, id: number) => {
       const printingId = `${family}_${id}`;
       const face = (language: string) => {

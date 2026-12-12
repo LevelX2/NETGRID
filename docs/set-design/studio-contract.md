@@ -590,10 +590,28 @@ Die Kartenressourcen lesen diese Quelle im Hintergrund nach der Übernahme
 eines Arbeitsstands. Ein manueller Reload liest die UI und ihre Quellen neu,
 auch bei gleicher Set- und Datenbankrevision.
 
-Die produktiven Kartenstufen schreiben direkt im gemeinsamen Studio-Worktree.
-Ein Auftrag hält den Schreibplatz bis zum geprüften Stufenabschluss. Der
-Controller speichert das Ergebnis auf dem Arbeitsbranch. Die Übernahme nach
+Der Controller gibt jeden der drei Code-Worktrees nach geprüfter Codeübernahme
+frei. Eine Illustration kann im Auftragsordner auch vor der Codevergabe
+beginnen. Das Layout braucht beide Annahmen und arbeitet in einem eigenen
+Checkout. Die gemeinsame Freigabe und alle Ergebnisse bleiben an der Karte.
+Überlastung des gewählten Modells erlaubt drei begrenzte Wiederholungen der
+Produktionsstufe. Einen Git-Konflikt erhält der zuständige Worker einmal
+zur fachlichen Auflösung mit beiden Eingängen. Unaufgelöste Konflikte
+verhindern die Übernahme. Der Controller meldet einen Stillstand bei
+offener Warteschlange ohne aktive oder zeitlich vorgemerkte Arbeit.
+Jede Änderung
+am gemeinsamen Produktionsbranch wird einzeln übernommen. Die Übernahme nach
 `main` erfordert einen ausdrücklichen Nutzerauftrag.
+
+Die zentrale Produktionspause sperrt Vergaben und automatische Wiederholungen
+über alle Kartenaufträge hinweg, auch nach einem Neustart. Bereits laufende
+Schritte dürfen abschließen. `pause_production` und `resume_production`
+binden die sichtbare Auftragsauswahl mit `expectedProductionHash`. Die
+Fortsetzung wartet auf das Ende aktiver Schritte. Sie lässt Fehler zur
+Einzelprüfung stehen. Bei der Einzel- und Sammelfortsetzung übernehmen
+wartende Schritte Modell und Denkintensität der aktuellen Rolle. Ein Wechsel
+dieser Werte erfordert eine neue Modellsitzung. Bereits gespeicherte
+Versuchsnachweise bleiben erhalten.
 
 Explizite Pause und Abbruch werden beachtet. Nach einem Controllerneustart
 setzt der Scheduler zuvor aktive Kartenproduktionen mit unveränderter

@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import {
   readFileSync,
   writeFileSync,
@@ -21,9 +21,71 @@ export const PRODUCTION_TOOLS = [
   "copy_image",
 ] as const;
 const quote = (value: string) => "'" + value.replaceAll("'", "''") + "'";
+// All SDK tool servers and the controller spawn separate PowerShell processes.
+// A named OS mutex is released with the process, including interrupted runs.
+export function windowsProductionCheck(
+  args: string[],
+  command: string,
+): string {
+  if (!args.some((arg) => /^(?:typecheck(?::.*)?|tsc(?:\.cmd)?)$/.test(arg)))
+    return command;
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    "$gate = [System.Threading.Mutex]::new($false, 'Local\\NETGRID-Studio-TypeScript')",
+    "try {",
+    "  [void]$gate.WaitOne()",
+    "  try {",
+    command,
+    "  } finally { $gate.ReleaseMutex() }",
+    "} finally { $gate.Dispose() }",
+  ].join("\n");
+}
+// pnpm executes each package script in its own directory. A relative cache
+// therefore stays local to both package and worker, including grouped filters.
+export function studioCheckArguments(args: string[]) {
+  if (args.at(-1) !== "typecheck" || args.length < 3 || args.length % 2 === 0)
+    return args;
+  const packages = new Set([
+    "@netgrid/shared",
+    "@netgrid/cards",
+    "@netgrid/engine",
+    "@netgrid/ai",
+  ]);
+  for (let i = 0; i < args.length - 1; i += 2)
+    if (args[i] !== "--filter" || !packages.has(args[i + 1]!)) return args;
+  return [
+    ...args,
+    "--incremental",
+    "--tsBuildInfoFile",
+    ".netgrid-studio.tsbuildinfo",
+  ];
+}
+
+// A path overlap is a warning, not a merge decision. Only compare committed
+// upstream changes with files touched here, never read another worker's edits.
+export function productionOverlaps(workspace: string, source: string) {
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", args, { cwd, encoding: "utf8", windowsHide: true });
+  const head = git(source, "rev-parse", "HEAD").trim();
+  if (head === git(workspace, "rev-parse", "HEAD").trim()) return [];
+  const upstream = new Set(
+    git(workspace, "diff", "--name-only", "-z", "HEAD", head, "--").split("\0"),
+  );
+  return git(workspace, "diff", "--name-only", "-z", "HEAD", "--")
+    .split("\0")
+    .filter(
+      (file) =>
+        file &&
+        upstream.has(file) &&
+        !file.includes("/generated/") &&
+        !file.endsWith("-generated.json"),
+    );
+}
 export class ProductionTools {
   workspace: string;
-  constructor(workspace: string) {
+  sourceRepository?: string;
+  constructor(workspace: string, sourceRepository?: string) {
+    if (sourceRepository) this.sourceRepository = sourceRepository;
     this.workspace = realpathSync(workspace);
   }
   file(value: unknown, write = false): string {
@@ -168,12 +230,20 @@ export class ProductionTools {
     let executable =
       args.program === "node" ? process.execPath : String(args.program);
     let parameters = args.args as string[];
+    if (args.program === "pnpm") parameters = studioCheckArguments(parameters);
+    const overlap =
+      this.sourceRepository && args.program === "pnpm"
+        ? productionOverlaps(this.workspace, this.sourceRepository)
+        : [];
     if (args.program === "pnpm" && process.platform === "win32") {
       executable = "powershell.exe";
       parameters = [
         "-NoProfile",
         "-Command",
-        `& corepack pnpm ${parameters.map(quote).join(" ")}; exit $LASTEXITCODE`,
+        windowsProductionCheck(
+          parameters,
+          `& corepack pnpm ${parameters.map(quote).join(" ")}; exit $LASTEXITCODE`,
+        ),
       ];
     } else if (args.program === "pnpm") {
       executable = "corepack";
@@ -190,7 +260,17 @@ export class ProductionTools {
       child.stderr.on("data", (data) => (output += data));
       child.on("error", reject);
       child.on("close", (code) =>
-        resolve({ exitCode: code, output: output.slice(-24000) }),
+        resolve({
+          exitCode: code,
+          output: output.slice(-24000),
+          ...(overlap.length
+            ? {
+                overlap,
+                notice:
+                  "Auch im Produktionsstand geändert. Beide Änderungen bei der Übergabe berücksichtigen. Keine eigenständige Git-Integration.",
+              }
+            : {}),
+        }),
       );
     });
   }

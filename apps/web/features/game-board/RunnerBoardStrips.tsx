@@ -21,6 +21,7 @@ import {
   type DisplayVisibleCard,
 } from "../cards/card-view-model";
 import { useCardScaleSettings } from "../cards/card-display-settings";
+import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import {
   CARD_SCALE_PERCENT_MIN,
@@ -65,15 +66,8 @@ export function RunnerOpponentZonesStrip({
   onAction(action: LegalAction): void;
 }) {
   const t = useTranslations("Board.runnerZones");
-  const { zonePercent } = useCardScaleSettings();
-  const zoneCardScale = Math.max(
-    CARD_SCALE_PERCENT_MIN / 100,
-    zonePercent / 100,
-  );
-  const zoneCardsStyle = useMemo(
-    () => ({ "--zone-card-scale": String(zoneCardScale) }) as CSSProperties,
-    [zoneCardScale],
-  );
+  const fitZones = useFittedRows("zone");
+  const zoneCardsStyle = useZoneCardStyle();
   const [collapsedZones, setCollapsedZones] = useState<Record<string, boolean>>(
     {},
   );
@@ -120,6 +114,7 @@ export function RunnerOpponentZonesStrip({
   return (
     <section
       className="runnerOpponentZonesStrip"
+      ref={fitZones}
       aria-label={t("runnerZones")}
       data-testid="runner-opponent-zones"
     >
@@ -267,6 +262,7 @@ export function RunnerRigStrip({
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = useLocale();
   const { rigPercent } = useCardScaleSettings();
+  const fitRig = useFittedRows("rig");
   const rigCardScale = Math.max(
     CARD_SCALE_PERCENT_MIN / 100,
     rigPercent / 100,
@@ -307,7 +303,7 @@ export function RunnerRigStrip({
       collapseLabel={t("rig")}
     >
       {groups.length > 0 ? (
-        <div className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups">
+        <div className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups" ref={fitRig}>
           {groups.map((group) => (
             <div
               className="rigGroup rigGroupHorizontal"

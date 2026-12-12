@@ -34,6 +34,10 @@ const decks = Object.fromEntries(
     ];
   }),
 );
+const hostedRunner = {
+  ...decks.runner!,
+  cards: [...decks.runner!.cards, { id: 281, quantity: 1 }],
+};
 beforeEach(() => resetResidentPlanPortfolioMemory());
 
 function apply(state: GameState, action: LegalAction) {
@@ -46,11 +50,11 @@ function apply(state: GameState, action: LegalAction) {
   if (!result.ok) throw Error(result.error.message);
   return result.state;
 }
-function fixture(fullMemory: boolean) {
+function fixture(fullMemory: boolean, hosted = false) {
   let state = createGameAfterSetup({
     seed: "native-paid-program-trash-sibling",
     corpDeck: decks.corp!,
-    runnerDeck: decks.runner!,
+    runnerDeck: hosted ? hostedRunner : decks.runner!,
     traceRulesProfile: "modern_open",
   });
   state = apply(
@@ -67,6 +71,13 @@ function fixture(fullMemory: boolean) {
     .withRunnerCredits(6);
   if (fullMemory) builder.withRunnerProgramInstalled(229);
   state.runner.memoryUsed = fullMemory ? 4 : 3;
+  if (hosted) {
+    const guests = [...state.runner.rig.programs];
+    builder.withRunnerProgramInstalled(281);
+    const host = state.runner.rig.programs.at(-1)!;
+    for (const id of guests) state.cardInstances[id]!.hostedOn = host;
+    state.runner.memoryLimit = state.runner.memoryUsed = 1;
+  }
   state.corp.clicks = 0;
   state = apply(
     state,
@@ -75,8 +86,7 @@ function fixture(fullMemory: boolean) {
   state.runner.clicks = 1;
   return state;
 }
-function input(state: GameState) {
-  const deck = decks.runner!;
+function input(state: GameState, deck = decks.runner!) {
   return buildAiDecisionInput(state, "runner", {
     difficulty: "hard",
     ownDeckSnapshot: {
@@ -86,6 +96,51 @@ function input(state: GameState) {
     },
   });
 }
+
+it("binds a full daemon's direct guest before the native coverage install", () => {
+  const state = fixture(false, true);
+  const actor = input(state, hostedRunner);
+  const host = state.runner.rig.programs.at(-1)!;
+  const routes = actor.legalActions.filter(
+    (a) => a.type === "install_card" && a.payload?.hostOnCardId === host,
+  );
+  expect(routes.length).toBeGreaterThan(0);
+  expect(routes.every((a) => a.payload?.runnerHostMemoryToFree === 1)).toBe(
+    true,
+  );
+  const decision = chooseRunnerAction(actor);
+  expect(
+    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("runner.rig_and_coverage");
+  const route = routes.find((a) => a.actionId === decision.actionId);
+  expect(route).toBeDefined();
+  const pending = apply(state, route!);
+  const choice = chooseRunnerAction(input(pending, hostedRunner));
+  expect(
+    choice.decisionDebug?.planFirstDecision?.executionOrigin.leafPlanInstanceId,
+  ).toBe(decision.decisionDebug!.planFirstDecision!.leafExecutorInstanceId);
+  expect(choice.selectedChoices?.selectedOptionIds).toHaveLength(1);
+  if (!choice.actionId || !choice.selectedChoices)
+    throw Error("missing_hosted_replacement_choice");
+  const resolved = applyAction(pending, {
+    matchId: pending.matchId,
+    side: "runner",
+    actionId: choice.actionId,
+    clientKnownStateVersion: pending.stateVersion,
+    selectedChoices: choice.selectedChoices,
+  });
+  if (!resolved.ok) throw Error(resolved.error.message);
+  expect(
+    resolved.state.cardInstances[String(route!.payload!.cardId)]?.hostedOn,
+  ).toBe(host);
+  expect(resolved.state.runner.memoryUsed).toBe(1);
+  const replay = replayEvents(
+    state,
+    resolved.state.eventLog.slice(state.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(resolved.state));
+});
 
 it("keeps mandatory MU replacement executable across native recurring-credit payment variants", () => {
   const state = fixture(true);

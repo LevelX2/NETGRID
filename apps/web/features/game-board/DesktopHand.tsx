@@ -7,10 +7,15 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 import type { Side } from "@netgrid/shared";
 
-import { serverDisplayLabel } from "../../app/action-board-ui";
+import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
+import {
+  localizedServerDisplayLabel,
+  serverDisplayLabel,
+} from "../../app/action-board-ui";
+import type { PlayerView } from "../../lib/presented-player-view";
 import { HandCardsRow } from "./ZoneFrame";
 import {
   HAND_CARD_ROW_GAP_PX,
@@ -35,12 +40,16 @@ export function useDesktopHandEnabled(enabled: boolean) {
 }
 
 export function DesktopHand({
+  status,
+  statusOnly = false,
   side,
   count,
   limit,
   highlighted,
   children,
 }: {
+  status?: ReactNode;
+  statusOnly?: boolean;
   side: Side;
   count: number;
   limit: number;
@@ -56,26 +65,80 @@ export function DesktopHand({
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
-    const measure = () =>
+    const main = panel.closest<HTMLElement>(".main")!;
+    const bar = panel.querySelector<HTMLElement>(".playerBar");
+    const measure = () => {
       setHeight(Math.ceil(panel.getBoundingClientRect().height));
+      main.style.setProperty(
+        "--match-footer-height",
+        `${bar?.offsetHeight ?? 0}px`,
+      );
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(panel);
-    return () => observer.disconnect();
-  }, []);
+    if (bar) observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      main.style.removeProperty("--match-footer-height");
+    };
+  }, [Boolean(status)]);
 
   return (
     <div className="desktopHandSpace" style={{ height }}>
-      <section ref={panelRef} className="desktopHandPanel" aria-label={label}>
-        {count > 0 ? <div className="desktopHandCards">{children}</div> : null}
-        <span
-          className="desktopHandCount"
-          data-highlighted={highlighted || undefined}
+      <section
+        ref={panelRef}
+        className="desktopHandPanel"
+        data-details={status ? true : undefined}
+        aria-label={label}
+      >
+        {!statusOnly && count > 0 ? (
+          <div className="desktopHandCards">{children}</div>
+        ) : null}
+        <div
+          className={
+            status ? `playerBar handValues side-${side}` : "handCountOnly"
+          }
         >
-          {serverT("handCount", { count, limit })}
-        </span>
+          {status}
+          {!statusOnly && (
+            <span
+              className="desktopHandCount"
+              data-highlighted={highlighted || undefined}
+            >
+              {serverT("handCount", { count, limit })}
+            </span>
+          )}
+        </div>
       </section>
     </div>
+  );
+}
+
+export function HandContext({
+  info,
+  selectedCount,
+}: {
+  info: PlayerView;
+  selectedCount: number;
+}) {
+  const locale = normalizeActionPresentationLocale(useLocale());
+  const t = useTranslations("Board.layout");
+  if (info.pendingChoice?.side === info.side)
+    return (
+      <span className="handContext">
+        {t("choice")} · {selectedCount}/{info.pendingChoice.maxSelections}
+      </span>
+    );
+  if (!info.run) return null;
+  const { attackedServerId, position } = info.run;
+  return (
+    <span className="handContext">
+      {t("run", {
+        fort: localizedServerDisplayLabel(attackedServerId, locale),
+      })}
+      {position?.kind === "ice" ? " · ICE " + (position.iceIndex + 1) : ""}
+    </span>
   );
 }
 

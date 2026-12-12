@@ -109,7 +109,6 @@ function renderHand(view: PlayerView, locale: AppLocale, source: string) {
               viewedApproachIceId={null}
               viewedInstalledExposeCardId={null}
               exposedCardHighlightIds={new Set<string>()}
-              runActionForServer={() => null}
               scoreAreaCardsBySide={() => []}
               onSelectActionContext={noop}
             />

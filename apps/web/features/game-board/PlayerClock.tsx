@@ -1,6 +1,7 @@
-import type { ApiPlayerClockSnapshot } from "@netgrid/shared";
+import type { ApiPlayerClockSnapshot, Side } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
 import {
+  formatMatchTimerDuration,
   formatPlayerClockDuration,
   playerClockIsPaused,
   playerClockLiveConsumed,
@@ -8,12 +9,20 @@ import {
   playerClockLiveRemaining,
 } from "../../app/match-timer-ui";
 
+export function matchDuration(snapshot: ApiPlayerClockSnapshot, nowMs: number) {
+  return formatMatchTimerDuration(
+    (snapshot.matchFinishedAtMs ?? nowMs) - snapshot.matchStartedAtMs,
+  );
+}
+
 export function PlayerClockStrip({
   snapshot,
   nowMs,
+  side,
 }: {
   snapshot: ApiPlayerClockSnapshot;
   nowMs: number;
+  side?: Side;
 }) {
   const t = useTranslations("Board.clock");
   const isNoLimit = snapshot.mode === "none";
@@ -31,31 +40,34 @@ export function PlayerClockStrip({
         ? t("deciding", { side: t(`side.${snapshot.decisionOwnerSide}`) })
         : t("waiting");
   const valueLabel = isNoLimit ? t("consumed") : t("remaining");
+  const clock = (clockSide: Side) => (
+    <span
+      className={`playerClockSide ${clockSide} ${snapshot.decisionOwnerSide === clockSide ? "active" : ""}`}
+    >
+      <strong>{t(`side.${clockSide}`)}</strong>
+      <span className="playerClockValue">
+        {formatPlayerClockDuration(
+          clockSide === "runner" ? runnerValueMs : corpValueMs,
+        )}
+      </span>
+      {isNoLimit || side ? <small>{valueLabel}</small> : null}
+    </span>
+  );
   return (
-    <div
+    <span
       className={`playerClockStrip ${snapshot.warningLevel} ${isNoLimit ? "countUp" : "countDown"}`}
       aria-label={t("ariaLabel", { value: valueLabel, owner: ownerLabel })}
       data-testid="player-clock"
     >
-      <span
-        className={`playerClockSide runner ${snapshot.decisionOwnerSide === "runner" ? "active" : ""}`}
-      >
-        <strong>{t("side.runner")}</strong>
-        <span className="playerClockValue">
-          {formatPlayerClockDuration(runnerValueMs)}
-        </span>
-        {isNoLimit ? <small>{t("consumed")}</small> : null}
-      </span>
-      <span
-        className={`playerClockSide corp ${snapshot.decisionOwnerSide === "corp" ? "active" : ""}`}
-      >
-        <strong>{t("side.corp")}</strong>
-        <span className="playerClockValue">
-          {formatPlayerClockDuration(corpValueMs)}
-        </span>
-        {isNoLimit ? <small>{t("consumed")}</small> : null}
-      </span>
-    </div>
+      {side ? (
+        clock(side)
+      ) : (
+        <>
+          {clock("runner")}
+          {clock("corp")}
+        </>
+      )}
+    </span>
   );
 }
 
@@ -78,7 +90,7 @@ export function playerClockGraceDisplay(
     : labels.over;
 }
 
-function playerClockLiveGraceRemaining(
+export function playerClockLiveGraceRemaining(
   snapshot: ApiPlayerClockSnapshot,
   nowMs: number,
 ): number | null {

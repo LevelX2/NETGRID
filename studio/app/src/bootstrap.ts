@@ -1,3 +1,5 @@
+import { homedir } from "node:os";
+import path from "node:path";
 import { StudioStore } from "./store.ts";
 import { importSources, loadRoles, runtimeRevision } from "./sources.ts";
 import { loadCardReferences } from "./reference-cards.ts";
@@ -28,6 +30,12 @@ export function openStudioStore(
       runtimeRepository: repository,
       workspaceRoot: storage.workspaceRoot,
       sharedWorkspace: true,
+      workerRoot:
+        process.platform === "win32" &&
+        path.resolve(repository) ===
+          path.join(storage.root, "runtime", "active")
+          ? path.join(homedir(), ".codex", "worktrees")
+          : storage.workspaceRoot,
     },
     cardReferences: loadCardReferences(bundle),
     projectTarget: projectTargetFromBrief(bundle.setBrief),

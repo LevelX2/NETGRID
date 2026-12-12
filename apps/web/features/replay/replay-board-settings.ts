@@ -36,6 +36,7 @@ export type ReplayBoardSettings = {
   cardLanguage: CardLanguage;
   cardImageSourcePreference: CardImageSourcePreference;
   resourceStripMode: ResourceStripMode;
+  fortColumns: boolean;
   showSetBadges: boolean;
   topbarStickyEnabled: boolean;
 };
@@ -51,6 +52,7 @@ export const DEFAULT_REPLAY_BOARD_SETTINGS: ReplayBoardSettings = {
   cardLanguage: "en",
   cardImageSourcePreference: "netgrid",
   resourceStripMode: "auto",
+  fortColumns: false,
   showSetBadges: true,
   topbarStickyEnabled: true,
 };
@@ -93,6 +95,7 @@ export function loadReplayBoardSettings(
     cardImageSourcePreference: normalizeCardImageSourcePreference(
       cardImageSettings.cardImageSourcePreference,
     ),
+    fortColumns: gameplaySettings.fortColumns === true,
     resourceStripMode: normalizeResourceStripMode(
       gameplaySettings.resourceStripMode,
     ),

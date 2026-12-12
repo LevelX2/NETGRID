@@ -1,0 +1,546 @@
+.boardPanel:has(.fortColumns) .runnerGripHeapLayout > .runnerRigZone {
+  order: -1;
+}
+.boardPanel:has(.fortColumns) .runnerGripHeapLayout > .runnerGripZone {
+  order: 6;
+}
+.boardPanel:has(.fortColumns) .runnerRigZone:not(.sideZoneFrameCountOnly) {
+  flex-basis: 100%;
+  width: 100%;
+}
+.boardPanel:has(.fortColumns) .opponentRunnerBoardStrip {
+  flex-direction: column;
+  align-items: stretch;
+}
+.boardPanel:has(.fortColumns) .opponentRunnerBoardStrip > .runnerRigZone {
+  order: 5;
+  flex-basis: auto;
+}
+.boardPanel:has(.fortColumns)
+  .opponentRunnerBoardStrip
+  > .runnerOpponentZonesStrip {
+  flex-basis: auto;
+}
+.boardPanel:has(.fortColumns) .runnerRigZone .rigGroupsTrack {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+  width: 100%;
+  align-items: flex-start;
+}
+.boardPanel:has(.fortColumns) .opponentRunnerBoardStrip .rigGroupsTrack {
+  flex-wrap: wrap-reverse;
+}
+.boardPanel:has(.fortColumns) .runnerRigZone .rigGroupHorizontal {
+  max-width: 100%;
+  min-width: 0;
+}
+.boardPanel:has(.fortColumns) .runnerRigZone .sideZoneBody {
+  width: 100%;
+  container-type: inline-size;
+}
+.boardPanel:has(.fortColumns) .runnerRigZone .rigGroupCards {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+/* Keep the host tree intact. Only cards sharing a host overlap. */
+.boardPanel:has(.fortColumns) .runnerRigZone .runnerHostedCardCluster {
+  max-width: 100%;
+}
+@container (max-width: 425px) {
+  .runnerRigZone .runnerHostedCardCluster {
+    flex-direction: column;
+    align-items: center;
+  }
+  .runnerRigZone .runnerHostedCardConnector {
+    margin: 0;
+    transform: rotate(90deg);
+  }
+  .runnerRigZone .runnerHostedCardLane {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .runnerRigZone .runnerHostedCardLaneCards {
+    justify-content: center;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  @container (min-width: 426px) {
+    .runnerRigZone .runnerHostedCardLaneCards {
+      display: grid;
+      max-width: none;
+      justify-items: start;
+    }
+    .runnerRigZone .runnerHostedCardLaneCards > .cardSlot {
+      z-index: 0;
+    }
+    .runnerRigZone
+      .runnerHostedCardLaneCards
+      > .cardSlot:has(+ .cardSlot, + .runnerHostedCardCluster) {
+      max-height: 46px;
+    }
+    .runnerRigZone
+      .runnerHostedCardLaneCards
+      > .cardSlot:is(:hover, :focus-within, .actionMenuOpen) {
+      z-index: 5;
+    }
+    .runnerRigZone .runnerHostedCardLaneCards > .runnerHostedCardCluster {
+      position: relative;
+      z-index: 1;
+      flex-direction: row;
+    }
+    .runnerRigZone
+      .runnerHostedCardLaneCards
+      > .runnerHostedCardCluster
+      > .runnerHostedCardConnector {
+      margin-top: calc(var(--rig-group-card-width) * 0.56);
+      transform: none;
+    }
+  }
+}
+.sidePanel > .runTimelineOverlay,
+.phoneDecision > .runTimelineOverlay {
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+  pointer-events: auto;
+}
+.sidePanel .runTimeline.overlay,
+.phoneDecision .runTimeline.overlay {
+  max-height: none;
+  animation: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.sidePanel .runTimelineDragHandle,
+.phoneDecision .runTimelineDragHandle {
+  cursor: default;
+  touch-action: auto;
+}
+.desktopHandPanel[data-details] {
+  inset-inline: 0;
+  width: 100%;
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr);
+}
+.desktopHandPanel[data-details] > .desktopHandCards {
+  justify-self: center;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+}
+.handCountOnly {
+  display: contents;
+}
+.playerBar {
+  --bar-accent: var(--runner-zone-accent);
+  --bar-font: 13px;
+  --turn-action-header-accent: var(--bar-accent);
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px 14px;
+  padding: 5px 14px;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--bar-accent) 9%, transparent),
+      color-mix(in srgb, var(--bar-accent) 3%, transparent)
+    ),
+    var(--panel);
+  border-block: 1px solid color-mix(in srgb, var(--bar-accent) 50%, var(--line));
+  color: var(--text);
+  pointer-events: auto;
+  font-size: var(--bar-font);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.playerBar .barTimes {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.playerBar .clockCluster {
+  display: contents;
+}
+.playerBar .matchClockStrip {
+  flex: 0 1 auto;
+  min-height: 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.playerBar .matchClockStrip small {
+  margin: 0;
+}
+.playerBar .sideStatusPanel .stats {
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid
+    color-mix(in srgb, var(--bar-accent) 48%, var(--line));
+}
+.playerBar .barClock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+}
+.clockDetails.statHelpTooltipFloating {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 5px 12px;
+  width: min(282px, calc(100vw - 24px));
+  font-variant-numeric: tabular-nums;
+}
+.clockDetails time {
+  text-align: right;
+  color: var(--text);
+}
+.clockDetails .clockDetailSide {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  padding-top: 5px;
+}
+.playerBar .barClock::before {
+  content: "";
+  width: 9px;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--bar-accent) 0 1px,
+    transparent 1px 4px
+  );
+  transform: skew(-25deg);
+  opacity: 0.7;
+}
+@media (min-width: 961px) {
+  .playerBar.opponentBar:has(.barClock) {
+    position: relative;
+    padding-inline: 176px;
+    min-height: 40px;
+  }
+  .playerBar.opponentBar .barTimes:has(.barClock) {
+    position: absolute;
+    inset-inline-end: 14px;
+  }
+  .playerBar .barTimes {
+    margin-inline-start: auto;
+    justify-content: flex-end;
+  }
+}
+.playerBar.side-corp {
+  --bar-accent: var(--corp-status-accent);
+}
+.playerBar.handValues {
+  box-shadow: 0 -4px 14px #0001;
+}
+.playerBar .sideStatusPanel.section,
+.playerBar .barDetails {
+  display: contents;
+}
+@media (min-width: 1181px) {
+  .playerBar:has(.desktopHandCount) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .playerBar:has(.desktopHandCount) .sideStatusPanel.section,
+  .playerBar:has(.desktopHandCount) .barDetails {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 14px;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    min-width: 0;
+  }
+  .playerBar:has(.desktopHandCount) .sideStatusPanel.section {
+    justify-content: flex-end;
+  }
+  .playerBar:has(.desktopHandCount) .barDetails {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+.playerBar .sideStatusPanel h2,
+.playerBar .sideStatusPanel .statusLine,
+.playerBar .turnActionHeader h2,
+.playerBar .turnActionHeader .actionAvailability,
+.playerBar .actionAvailabilityCount,
+.playerBar .barTimes .playerClockValue,
+.playerBar .barTimes .matchClockStrip,
+.playerBar .barTimes small,
+.playerBar .desktopHandCount,
+.playerBar .sideStatusPanel .stat strong {
+  margin: 0;
+  line-height: 1.2;
+  font-family: inherit;
+  font-size: var(--bar-font);
+}
+.playerBar .sideStatusPanel h2 {
+  overflow-wrap: anywhere;
+}
+.playerBar .sideStatusPanel .stats,
+.playerBar .turnActionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.playerBar .sideStatusPanel .stat {
+  min-height: 28px;
+  padding: 3px 7px;
+  width: auto;
+}
+.playerBar .turnActionHeader {
+  padding: 2px 6px;
+  margin: 0;
+  gap: 6px;
+  border-radius: 4px;
+  background: transparent;
+}
+.playerBar .actionAvailability .actionAvailabilityCount,
+.playerBar .turnActionHeader h2 {
+  font-weight: 700;
+}
+.playerBar .barClock .playerClockSide {
+  min-width: 0;
+  min-height: 28px;
+  padding: 4px 8px;
+}
+.playerBar .barClock .playerClockSide strong {
+  display: none;
+}
+.playerBar .desktopHandCount,
+.playerBar .handContext {
+  font-weight: 650;
+  margin: 0;
+  padding: 5px 9px;
+  background: var(--section-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.turnActionTools {
+  --turn-action-header-accent: var(--runner-zone-accent);
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+.turnActionTools.side-corp {
+  --turn-action-header-accent: var(--corp-status-accent);
+}
+@media (max-width: 960px) {
+  .playerBar {
+    --bar-font: 12px;
+    padding: 4px;
+    gap: 4px 8px;
+  }
+  .playerBar .barTimes,
+  .playerBar .matchClockStrip {
+    justify-content: center;
+    gap: 4px 8px;
+  }
+  .playerBar .sideStatusPanel .stat {
+    padding: 2px 4px;
+  }
+  .playerBar .sideStatusPanel .stats {
+    gap: 3px;
+  }
+  .playerBar .turnActionHeader {
+    gap: 4px;
+    padding: 2px 4px;
+  }
+  .playerBar .barClock .playerClockSide small {
+    display: none;
+  }
+  .playerBar .barClock .playerClockSide {
+    padding: 3px;
+  }
+  .playerBar .turnActionHeader .actionAvailability {
+    gap: 4px;
+  }
+  .playerBar .actionSlots .actionSlot {
+    width: 13px;
+    height: 14px;
+  }
+}
+.phoneBoardBar .playerBar {
+  margin-block-end: 4px;
+}
+.phoneBoard .opponentBar .barTimes {
+  display: contents;
+}
+.phoneBoard .opponentBar .matchClockStrip {
+  order: 1;
+  flex-basis: 100%;
+}
+.phoneBoard .playerBar .barClock::before,
+.phoneBoard .playerBar .matchClockStrip .matchClockIcon {
+  display: none;
+}
+.phoneBoard .playerBar .sideStatusPanel .stats {
+  padding-inline-start: 4px;
+}
+@media (max-width: 425px) {
+  .phoneBoard .playerBar {
+    column-gap: 5px;
+  }
+  .phoneBoard .playerBar .sideStatusPanel :is(.stat, .scoreAreaStatButton) {
+    padding-inline: 3px;
+  }
+}
+.phoneBoard .main[data-testid="active-game"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px;
+  min-width: 0;
+}
+.phoneBoard .main > .boardPanel {
+  order: -1;
+  gap: 6px;
+  width: 100%;
+}
+.phoneBoard .main > .sidePanel {
+  position: static;
+  min-width: 0;
+  max-width: 100%;
+}
+.phoneBoard .main > .boardPanel .runnerRigZone {
+  scroll-margin-block: 28dvh;
+}
+.phoneBarSpace {
+  flex: none;
+}
+.phoneBoardBar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 150;
+  padding: 6px max(6px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 24px #0003;
+}
+.phoneBoardBar nav {
+  display: grid;
+  grid-template-columns: 1.35fr 0.75fr 1fr 1.15fr;
+  gap: 4px;
+}
+.phoneBoardBar nav .button {
+  min-height: 44px;
+  min-width: 0;
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  padding: 4px;
+  justify-content: center;
+}
+.phoneBoardBar nav .button[aria-expanded="true"] {
+  border-color: var(--runner);
+  background: color-mix(in srgb, var(--runner) 14%, var(--panel));
+}
+.phoneBoardBar nav .button[data-required] {
+  border-color: var(--run-active-border);
+  font-weight: bold;
+}
+.phoneHand,
+.phoneDecision,
+.phoneLog {
+  max-height: calc(var(--phone-visible-height, 100dvh) * 0.52);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-bottom: 6px;
+  scroll-padding-block: 6px;
+}
+.phoneBoardBar [hidden] {
+  display: none;
+}
+.phoneHand {
+  max-height: calc(var(--phone-visible-height, 100dvh) * 0.38);
+}
+.phoneHandCards {
+  display: flex;
+  width: fit-content;
+  gap: 8px;
+  padding: 6px;
+  margin-inline: auto;
+}
+.phoneHandCards > .cardSlot {
+  width: var(--cards-min-width);
+  flex: none;
+}
+.phoneBoardBar .phoneHandCards .cardActionMarker,
+.phoneBoardBar .phoneHandCards .cardDiscardShortcut,
+.phoneBoardBar .phoneHandCards .cardChoiceShortcut,
+.phoneBoard .fortColumns .lane .cardActionMarker,
+.phoneBoard .fortColumns .lane .cardChoiceShortcut {
+  min-width: 34px;
+  min-height: 34px;
+}
+.phoneBoardBar .phoneDecision .section,
+.phoneBoardBar .phoneLog .section {
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px;
+}
+.phoneBoard .boardPanel .zoneBoardSection {
+  padding: 5px;
+}
+.phoneBoard .boardPanel .clockCluster {
+  gap: 4px;
+}
+.phoneBoard .fortNav {
+  position: sticky;
+  top: var(--fort-nav-top, 0px);
+  z-index: 20;
+  background: var(--panel);
+  padding-block: 4px;
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+.phoneBoard .fortNav select {
+  min-width: 0;
+  max-width: 46%;
+  font-size: 13px;
+}
+.phoneBoard .fortNav .fortRunLink {
+  font-size: 13px;
+  flex: 1;
+  padding: 5px;
+  justify-content: center;
+}
+.phoneBoard .fortColumns .iceCardSlot,
+.phoneBoard .fortColumns .server {
+  scroll-margin-block: 18dvh;
+}
+.phoneBoard .fortColumns .serverRunButton {
+  min-width: 34px;
+}
+.phoneBoard .fortColumns .serverLeadBottom button {
+  min-width: 28px;
+  min-height: 32px;
+}
+.phoneBoard .phoneDecision .actionButton {
+  min-height: 42px;
+}
+.phoneBoard .phoneLog .chronicleEntry {
+  overflow-wrap: anywhere;
+}

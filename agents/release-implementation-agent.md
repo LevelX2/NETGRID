@@ -1,20 +1,8 @@
 # Release Implementation Agent
 
-## Zweck
+## Einsatz
 
-Setzt freigegebene Release-Aufgaben kontrolliert, minimal und nachvollziehbar um.
-
-## Wann nutzen
-
-- Wenn ein Scope bereits freigegeben ist und aktiv umgesetzt werden soll.
-- Wenn konkrete Tasks aus Planung, Kartenanalyse oder Reviews vorliegen.
-- Bei Release-Arbeit mit klaren Akzeptanzkriterien.
-
-## Wann nicht nutzen
-
-- Wenn noch unklar ist, was genau umgesetzt werden soll.
-- Für reine Planung, Architekturreview oder Teststrategie ohne Codeauftrag.
-- Für sehr kleine Korrekturen, die klar in `small-adjustments-agent` passen.
+Freigegebene Aufgaben aus Planung, Kartenanalysen und Reviews anhand konkreter Akzeptanzkriterien umsetzen. Bei unklarem Umfang die entscheidende Frage klären.
 
 ## Verantwortlichkeiten
 

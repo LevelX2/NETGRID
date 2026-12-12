@@ -94,7 +94,7 @@ export function ArchivesDualStackLane({
   const showCorpFacedownBacks =
     viewerSide === "corp" && corpArchivesFacedownView === "backs";
   const archiveCardsStyle = {
-    "--archive-card-scale": String(archiveCardScale),
+    "--archive-card-scale": `var(--fitted-archive-scale, ${archiveCardScale})`,
   } as CSSProperties;
 
   if (collapsed) {

@@ -614,6 +614,53 @@ describe("installed program loss with hosted descendants", () => {
     });
   });
 
+  it("uses only the selected host's direct guests and its quoted deficit", () => {
+    const rig = [
+      ownProgram("outer", 281),
+      ownProgram("inner", 281, "outer"),
+      ownProgram("sibling", 287, "outer"),
+      ownProgram("guest", 287, "inner"),
+      ownProgram("guest2", 287, "inner"),
+      ownProgram("guest3", 287, "inner"),
+    ];
+    const context = contextFor(rig);
+    const input = inputFor(rig, 1);
+    const source = program("incoming", 2);
+    input.playerView.own.gripOrHq = [source];
+    input.playerView.own.scoreArea = [];
+    delete input.playerView.specialZones;
+    const action: LegalAction = {
+      actionId: "host-replacement",
+      label: "Install",
+      side: "runner",
+      type: "install_card",
+      source: source.instanceId,
+      timingPoint: "runner_action.main",
+      costs: [{ clicks: 1 }],
+      targetRequirements: [],
+      visibility: "private_to_actor",
+      expiresAtStateVersion: 7,
+      payload: {
+        cardId: source.instanceId,
+        runnerProgramTrashBeforeInstall: true,
+        hostOnCardId: "inner",
+        runnerHostMemoryToFree: 2,
+      },
+    };
+    const assessment = context.runnerProgramInstallTrashAssessmentForAction(
+      input,
+      action,
+    )!;
+    expect(assessment.candidates.map((c) => c.card?.instanceId).sort()).toEqual(
+      ["guest", "guest2", "guest3"],
+    );
+    expect(assessment.selectedCandidates).toHaveLength(2);
+    delete action.payload!.runnerHostMemoryToFree;
+    expect(() =>
+      context.runnerProgramInstallTrashAssessmentForAction(input, action),
+    ).toThrowError("invalid_player_view_card_projection");
+  });
+
   it("keeps printed MU for a program hosted on a non-daemon", () => {
     const host = ownProgram("ordinary-host", 215);
     const child = ownProgram("child", 259, host.instanceId);

@@ -7,7 +7,10 @@ import type {
   Side,
   VisibleCard,
 } from "@netgrid/shared";
-import type { PlayerView } from "../lib/presented-player-view";
+import {
+  visibleServerCards,
+  type PlayerView,
+} from "../lib/presented-player-view";
 import {
   chronicleActionUseByEventId,
   formatChronicleEffectItems,
@@ -1030,7 +1033,7 @@ function visibleCardsByDefinition(
     ...(view.opponent.discardCards ?? []),
     ...view.opponent.scoreArea,
     ...(view.opponent.rig ?? []),
-    ...view.servers.flatMap((server) => [...server.ice, ...server.root]),
+    ...view.servers.flatMap(visibleServerCards),
     ...(view.run?.encounteredIce ? [view.run.encounteredIce] : []),
     ...(view.run?.accessedCard ? [view.run.accessedCard] : []),
   ];

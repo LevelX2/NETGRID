@@ -9,6 +9,7 @@ import type { PlayerView } from "../../lib/presented-player-view";
 import { useTranslations } from "use-intl/react";
 import { actionSlotDisplay } from "../../app/action-board-ui";
 import { actionSlotSideForView, opponentSide } from "./board-view-helpers";
+import { useBoardLayout } from "./BoardLayout";
 
 const AgendaIcon = Award;
 const TagIcon = Goal;
@@ -128,7 +129,10 @@ function CompactResourceSide({
         {label} · {t(`side.${side}`)}
       </span>
       <span className="resourceStripMetric">
-        <span className="creditCoin" aria-hidden="true" />
+        <span
+          className="cardCreditCounterIcon balanceCreditIcon"
+          aria-hidden="true"
+        />
         <strong>{credits}</strong>
       </span>
       <span className="resourceStripMetric">
@@ -232,7 +236,12 @@ export function CreditBadge({ credits }: { credits: number }) {
   return (
     <Stat
       value={credits}
-      icon={<span className="creditCoin" aria-hidden="true" />}
+      icon={
+        <span
+          className="cardCreditCounterIcon balanceCreditIcon"
+          aria-hidden="true"
+        />
+      }
       helpText={t("creditsHelp")}
       testId="credit-badge"
     />
@@ -356,9 +365,11 @@ export function ScoreAreaStat({
   const t = useTranslations("Board.resources");
   const toggleLabel = open ? t("hideAgendas") : t("showAgendas");
   const agendaHelpText = t("agendaHelp");
+  const { playerBars } = useBoardLayout();
+  const combined = playerBars && interactive && value !== undefined;
   return (
     <>
-      {value !== undefined ? (
+      {value !== undefined && !combined ? (
         <Stat
           value={value}
           icon={<AgendaIcon size={14} />}
@@ -368,6 +379,7 @@ export function ScoreAreaStat({
       ) : null}
       {interactive ? (
         <ScoreAreaToggleButton
+          points={combined ? value : undefined}
           open={open}
           highlighted={highlighted}
           label={`${toggleLabel}. ${agendaHelpText}`}
@@ -380,12 +392,14 @@ export function ScoreAreaStat({
 }
 
 function ScoreAreaToggleButton({
+  points,
   open,
   highlighted,
   label,
   helpText,
   onToggle,
 }: {
+  points: string | undefined;
   open: boolean;
   highlighted: boolean;
   label: string;
@@ -449,12 +463,13 @@ function ScoreAreaToggleButton({
         setHelpPinned((current) => !current);
       }}
       aria-expanded={open}
-      aria-label={label}
+      aria-label={points ? points + " · " + label : label}
     >
       <strong className="scoreAreaToggleGlyphs">
         <span className="statIcon">
           <AgendaIcon size={14} />
         </span>
+        {points && <span data-testid="agenda-points-stat">{points}</span>}
         <span className="scoreAreaOpenButtonIcon" aria-hidden="true">
           {open ? <PanelTopClose size={12} /> : <PanelTopOpen size={12} />}
         </span>
