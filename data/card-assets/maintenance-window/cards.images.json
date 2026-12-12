@@ -2254,6 +2254,23 @@
       }
     },
     {
+      "cardId": 1236,
+      "printingId": "maintenance_window_mw-r67",
+      "title": {
+        "de": "Pico T-5, Bauteiltester",
+        "en": "Pico T-5 Component Tester"
+      },
+      "artifactHash": "bea0a3f44192c8dff4bd724bfad9a19294df769488f0878900f7ab4abe47a6a7",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r67-de-703564656e274dce.webp",
+        "sha256": "703564656e274dce75036d527aefe8ff9400947a3f27917472dae862823a9864"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r67-en-0c1ba7d465161590.webp",
+        "sha256": "0c1ba7d465161590c59b9b2d105a76a3be6cdc124b19df3c26743d44584030bc"
+      }
+    },
+    {
       "cardId": 1237,
       "printingId": "maintenance_window_mw-r68",
       "title": {
