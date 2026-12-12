@@ -208,7 +208,7 @@ export async function rebaseProductionCode(
       child.stdin!.on("error", reject);
       child.stdin!.end(input);
     });
-  const head = (
+  const sourceHead = (
     await git(
       ["rev-parse", "HEAD"],
       undefined,
@@ -223,6 +223,19 @@ export async function rebaseProductionCode(
     "Eine unterbrochene Quellenzusammenführung benötigt die Prüfung ihrer gespeicherten Bäume.",
     409,
   );
+  const saved =
+    production.workerSlot && production.conflictFiles && job.headMergeConflict;
+  const head = saved ? saved.to : sourceHead;
+  if (saved) {
+    ensure(
+      saved.from === job.base &&
+        isDeepStrictEqual(saved.files, production.conflictFiles),
+      "PRODUCTION_CONFLICT_CHANGED",
+      "Die gesicherten Konflikte gehören zu einer anderen Basis.",
+      409,
+    );
+    await git(["merge-base", "--is-ancestor", head, sourceHead]);
+  }
   if (head === job.base) return;
   const selected = generators.filter((generator) =>
     generator.outputs.some((file) => files.includes(file)),
@@ -314,21 +327,34 @@ export async function rebaseProductionCode(
           conflictTree,
           files: lines.slice(1),
         };
-        const temporary = recordFile + ".conflict.tmp";
-        writeFileSync(
-          temporary,
-          JSON.stringify({ ...job, headMergeConflict: conflict }, null, 2) +
-            "\n",
-        );
-        renameSync(temporary, recordFile);
-        ensure(
-          false,
-          "PRODUCTION_REBASE_CONFLICT",
-          `Die aktuellen Quellen benötigen eine echte Konfliktauflösung: ${conflict.files.join(", ")}. Beide Eingänge und der Konfliktbaum sind im Produktionsauftrag gesichert; Autorenarbeit wurde nicht verändert.`,
-          409,
-        );
-      }
-      throw error;
+        if (saved) {
+          ensure(
+            saved.originalTree === originalTree &&
+              saved.canonicalTree === canonicalTree &&
+              isDeepStrictEqual(saved.files, conflict.files),
+            "PRODUCTION_CONFLICT_CHANGED",
+            "Arbeitskopie oder Konfliktliste seit der Sicherung geändert.",
+            409,
+          );
+          // Recomputed from both original inputs. Only the private checkout
+          // receives markers. No automatic choice between either side.
+          sourceMerge = conflictTree;
+        } else {
+          const temporary = recordFile + ".conflict.tmp";
+          writeFileSync(
+            temporary,
+            JSON.stringify({ ...job, headMergeConflict: conflict }, null, 2) +
+              "\n",
+          );
+          renameSync(temporary, recordFile);
+          ensure(
+            false,
+            "PRODUCTION_REBASE_CONFLICT",
+            `Die aktuellen Quellen benötigen eine echte Konfliktauflösung: ${conflict.files.join(", ")}. Beide Eingänge und der Konfliktbaum sind im Produktionsauftrag gesichert; Autorenarbeit wurde nicht verändert.`,
+            409,
+          );
+        }
+      } else throw error;
     }
     const sourceTree = sourceMerge.split(/\r?\n/)[0]!.trim();
     ensure(
@@ -338,41 +364,67 @@ export async function rebaseProductionCode(
       409,
     );
     await git(["read-tree", sourceTree], index);
-    await execFileAsync(
-      "git",
-      [
-        "checkout-index",
-        "--all",
-        `--prefix=${checkout.replaceAll("\\", "/")}/`,
-      ],
-      {
-        cwd: production.workspace,
-        env: { ...process.env, GIT_INDEX_FILE: index },
-        windowsHide: true,
-        maxBuffer: 32_000_000,
-      },
-    );
-    dependencies.prepare(mergedProduction);
-    if (mergedScenarios !== null) {
-      writeFileSync(path.join(checkout, scenarioPath), mergedScenarios);
-      await git(["add", "--", scenarioPath], index, checkout);
+    // A conflict needs the merged sources, not a second full checkout.
+    // Leave derived files at the current source revision until resolution.
+    if (saved) {
+      if (mergedScenarios !== null) {
+        const blob = (
+          await git(
+            ["hash-object", "-w", "--stdin"],
+            index,
+            undefined,
+            mergedScenarios,
+          )
+        ).trim();
+        await git(
+          [
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100644",
+            blob,
+            scenarioPath,
+          ],
+          index,
+        );
+      }
+    } else {
+      await execFileAsync(
+        "git",
+        [
+          "checkout-index",
+          "--all",
+          `--prefix=${checkout.replaceAll("\\", "/")}/`,
+        ],
+        {
+          cwd: production.workspace,
+          env: { ...process.env, GIT_INDEX_FILE: index },
+          windowsHide: true,
+          maxBuffer: 32_000_000,
+        },
+      );
+      dependencies.prepare(mergedProduction);
+      if (mergedScenarios !== null) {
+        writeFileSync(path.join(checkout, scenarioPath), mergedScenarios);
+        await git(["add", "--", scenarioPath], index, checkout);
+      }
+      for (const generator of selected)
+        await execFileAsync(process.execPath, generator.args, {
+          cwd: checkout,
+          windowsHide: true,
+          maxBuffer: 32_000_000,
+        });
+      await git(
+        [
+          "add",
+          "-A",
+          "--",
+          ...selected.flatMap((generator) => generator.outputs),
+        ],
+        index,
+        checkout,
+      );
     }
-    for (const generator of selected)
-      await execFileAsync(process.execPath, generator.args, {
-        cwd: checkout,
-        windowsHide: true,
-        maxBuffer: 32_000_000,
-      });
-    await git(
-      [
-        "add",
-        "-A",
-        "--",
-        ...selected.flatMap((generator) => generator.outputs),
-      ],
-      index,
-      checkout,
-    );
     const mergedTree = (await git(["write-tree"], index)).trim();
     await git(["read-tree", job.base], index);
     await git(["add", "-A", "--", ...files], index);
@@ -393,7 +445,7 @@ export async function rebaseProductionCode(
       )
     ).trim();
     ensure(
-      currentHead === head,
+      currentHead === sourceHead,
       "PRODUCTION_SOURCE_HEAD_CHANGED",
       "Quellstand wurde während der Zusammenführung verändert.",
       409,
@@ -409,13 +461,43 @@ export async function rebaseProductionCode(
       ...job,
       rebase: { from: job.base, to: head, originalTree, mergedTree },
     });
-    await git(["read-tree", originalTree]);
-    await git(["read-tree", "--reset", "-u", mergedTree]);
+    if (production.workerSlot) {
+      // Keep stat data for unchanged files and refuse a late edit instead
+      // of recreating the entire worker checkout.
+      if (files.length) await git(["add", "-A", "--", ...files]);
+      ensure(
+        (await git(["write-tree"])).trim() === originalTree,
+        "PRODUCTION_WORKSPACE_CHANGED",
+        "Der Workerindex wurde vor der Aktualisierung verändert.",
+        409,
+      );
+      await git(["read-tree", "-m", "-u", originalTree, mergedTree]);
+    } else {
+      await git(["read-tree", originalTree]);
+      await git(["read-tree", "--reset", "-u", mergedTree]);
+    }
     await git(["reset", "--soft", head]);
     await git(["reset", "--mixed", "--no-refresh", "--quiet", head]);
-    save({ ...job, base: head, headMergeConflict: undefined });
+    save({
+      ...job,
+      base: head,
+      headMergeConflict: undefined,
+      ...(saved
+        ? {
+            ...(job.resolution
+              ? {
+                  previousResolutions: [
+                    ...(job.previousResolutions ?? []),
+                    job.resolution,
+                  ],
+                }
+              : {}),
+            resolution: { ...saved, openedTree: mergedTree },
+          }
+        : {}),
+    });
   } finally {
-    dependencies.remove(mergedProduction);
+    if (!saved) dependencies.remove(mergedProduction);
     ensure(
       path.dirname(path.resolve(scratch)) === path.resolve(root),
       "PRODUCTION_CLEANUP_PATH",

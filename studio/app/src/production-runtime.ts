@@ -1,3 +1,11 @@
+import {
+  checkWorker,
+  startWorker,
+  prepareIllustration,
+  publishWorker,
+  recoverWorker,
+  workerTree,
+} from "./production-pool.ts";
 import { execFile, execFileSync, spawn } from "node:child_process";
 import {
   existsSync,
@@ -10,9 +18,12 @@ import {
   lstatSync,
   unlinkSync,
   readdirSync,
+  rmdirSync,
   realpathSync,
   constants,
 } from "node:fs";
+import { Worker } from "node:worker_threads";
+import { windowsProductionCheck } from "./production-tools.ts";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -32,6 +43,7 @@ import {
 import { validatePersonalSourceImage } from "./source-set-production.ts";
 import { ensure, textValue, StudioError } from "./validation.ts";
 import {
+  generators,
   rebaseProductionCode,
   withProductionSource,
   type ProductionSourceWait,
@@ -52,6 +64,7 @@ import type {
 } from "./production-contract.ts";
 import {
   prepareSharedStage,
+  commitSharedStage,
   sharedStageFiles,
   sharedStageHead,
 } from "./shared-production.ts";
@@ -450,7 +463,8 @@ export async function publishProductionLayout(
     `Der Layoutauftrag hat Dateien außerhalb der gebundenen Renderquellen und ihrer Dokumentation verändert: ${outsideLayout.join(", ")}.`,
     422,
   );
-  if (!files.length || production.sharedWorkspace) return files;
+  if (!files.length || production.sharedWorkspace || production.privateLayout)
+    return files;
   const patch = await gitAsync(production.workspace, [
     "diff",
     "--binary",
@@ -522,6 +536,15 @@ export async function prepareProduction(
     "Produktion benötigt eine konkrete menschliche Kartenfreigabe.",
     409,
   );
+  if (
+    (production.parallel || production.workerSlot) &&
+    production.stage === "illustration"
+  ) {
+    prepareIllustration(production, approvalHash);
+    return;
+  }
+  if (production.workerSlot && production.stage === "implementation")
+    checkWorker(production);
   if (production.sharedWorkspace) {
     prepareSharedStage(production, approvalHash);
     atomicJson(snapshotFile(production), {
@@ -550,7 +573,7 @@ export async function prepareProduction(
         409,
       );
     ensure(
-      !existsSync(production.workspace),
+      production.workerSlot || !existsSync(production.workspace),
       "PRODUCTION_WORKSPACE_EXISTS",
       "Produktionscheckout existiert ohne gebundenen Auftrag.",
       409,
@@ -558,14 +581,18 @@ export async function prepareProduction(
     const base = (
       await gitAsync(production.sourceRepository, ["rev-parse", "HEAD"])
     ).trim();
-    await gitAsync(production.sourceRepository, [
-      "worktree",
-      "add",
-      "-b",
-      `codex/studio-production-${basic.sessionId}`,
-      production.workspace,
-      base,
-    ]);
+    if (production.workerSlot) startWorker(production, base);
+    else
+      await gitAsync(production.sourceRepository, [
+        "worktree",
+        "add",
+        "-b",
+        production.privateLayout
+          ? `codex/studio-layout-${basic.sessionId}`
+          : `codex/studio-production-${basic.sessionId}`,
+        production.workspace,
+        base,
+      ]);
     // A registered addon may still be an uncommitted source in this private
     // application. Give the author that exact existing definition, so the
     // worker never has to invent a conflicting replacement for the same set.
@@ -579,6 +606,9 @@ export async function prepareProduction(
       artifactHash: production.artifact.hash,
       base,
       workspace: production.workspace,
+      ...(production.privateLayout
+        ? { layoutInitialized: true, layoutBaseTree: base }
+        : {}),
     });
   }
   let job = JSON.parse(readFileSync(recordFile, "utf8"));
@@ -640,6 +670,7 @@ export async function prepareProduction(
     job.artInitialized = true;
     atomicJson(recordFile, job);
   }
+  if (production.privateLayout) checkLayout(production);
   if (production.stage === "layout" && !job.layoutInitialized) {
     const catalog = readAuthoringCatalog(production.sourceRepository);
     for (const relative of [
@@ -662,8 +693,11 @@ export async function prepareProduction(
     job.layoutInitialized = true;
     atomicJson(recordFile, job);
   }
-  prepareProductionDependencies(production);
-  if (production.stage === "implementation")
+  if (!production.workerSlot) prepareProductionDependencies(production);
+  if (
+    production.stage === "implementation" &&
+    (!job.resolution || job.headMergeConflict)
+  )
     await refreshProductionCode(production, signal);
   signal?.throwIfAborted();
   if (production.stage === "implementation") {
@@ -802,9 +836,12 @@ async function checkImplementation(
         [
           "-NoProfile",
           "-Command",
-          existsSync(starter)
-            ? `& ${quoted(starter)} -Repository ${quoted(production.workspace)} -PnpmArguments @(${check.args.map(quoted).join(",")}); exit $LASTEXITCODE`
-            : `& corepack pnpm ${check.args.map(quoted).join(" ")}; exit $LASTEXITCODE`,
+          windowsProductionCheck(
+            check.args,
+            existsSync(starter)
+              ? `& ${quoted(starter)} -Repository ${quoted(production.workspace)} -PnpmArguments @(${check.args.map(quoted).join(",")}); exit $LASTEXITCODE`
+              : `& corepack pnpm ${check.args.map(quoted).join(" ")}; exit $LASTEXITCODE`,
+          ),
         ],
         production.workspace,
         path.join(rootOf(production), `test-${index}.log`),
@@ -1297,6 +1334,16 @@ function publishArt(production: CardProduction): string[] {
               setId: collection.setId,
               assets: [],
             };
+      ensure(
+        !target.assets.some(
+          (item: { id: string; cardId: string }) =>
+            item.cardId !== asset.cardId &&
+            entries.some((entry: { id: string }) => entry.id === item.id),
+        ),
+        "PRODUCTION_ART_COLLISION",
+        "Die Bildkennung gehört bereits zu einer anderen Karte.",
+        409,
+      );
       target.assets = [
         ...target.assets.filter(
           (item: { id: string }) =>
@@ -1309,10 +1356,90 @@ function publishArt(production: CardProduction): string[] {
   }
   return [...new Set(published)];
 }
+let imageWorker: { key: string; worker: Worker } | undefined;
+
+async function activateImages(root: string, validator = root) {
+  const key = JSON.stringify([
+    validator,
+    ...[
+      "scripts/activate-card-image-manifests.mjs",
+      "scripts/check-release-product-boundary.mjs",
+      "packages/card-images/src/full-card-encoding.ts",
+    ].map((file) => {
+      const digest = sha(readFileSync(path.join(root, file)));
+      ensure(
+        validator === root ||
+          digest === sha(readFileSync(path.join(validator, file))),
+        "PRODUCTION_VALIDATOR_DRIFT",
+        "Bildprüfung weicht vom Produktionsstand ab.",
+        409,
+      );
+      return digest;
+    }),
+  ]);
+  if (imageWorker && imageWorker.key !== key) {
+    const previous = imageWorker;
+    imageWorker = undefined;
+    await previous.worker.terminate();
+  }
+  if (!imageWorker) {
+    const worker = new Worker(
+      new URL("./activate-images.mjs", import.meta.url),
+      { execArgv: [] },
+    );
+    imageWorker = { key, worker };
+    worker.once("exit", () => {
+      if (imageWorker?.worker === worker) imageWorker = undefined;
+    });
+  }
+  const { worker } = imageWorker;
+  return new Promise<void>((resolve, reject) => {
+    const clear = () => {
+      worker.off("error", failed);
+      worker.off("exit", exited);
+      worker.off("message", completed);
+      worker.unref();
+    };
+    const failed = (error: Error) => {
+      clear();
+      reject(error);
+    };
+    const exited = (code: number) =>
+      failed(
+        new StudioError(
+          "PRODUCTION_IMAGE_WORKER_EXIT",
+          `Bildprüfung vorzeitig beendet (${code}).`,
+          500,
+        ),
+      );
+    const completed = (result: {
+      error?: { message: string };
+      duration: number;
+      validation?: { files: number; decoded: number };
+    }) => {
+      clear();
+      if (result.error)
+        reject(Object.assign(new Error(result.error.message), result.error));
+      else {
+        console.info(
+          JSON.stringify({ code: "STUDIO_IMAGES_VERIFIED", ...result }),
+        );
+        resolve();
+      }
+    };
+    worker.once("message", completed);
+    worker.once("error", failed);
+    worker.once("exit", exited);
+    worker.ref();
+    worker.postMessage({ root, validator });
+  });
+}
+
 export async function publishProductionImageManifest(
   sourceRepository: string,
   manifest: { cards: unknown[] },
   assertCurrent: () => void,
+  validator = sourceRepository,
 ) {
   const imageManifest = path.join(
     sourceRepository,
@@ -1347,18 +1474,14 @@ export async function publishProductionImageManifest(
   families[0].cardCount = manifest.cards.length;
   atomicJson(imageManifest, manifest);
   atomicJson(configurationFile, configuration);
-  const { activateCardImageManifests } = await import(
-    pathToFileURL(
-      path.join(sourceRepository, "scripts/activate-card-image-manifests.mjs"),
-    ).href
-  );
-  await activateCardImageManifests({ root: sourceRepository });
+  await activateImages(sourceRepository, validator);
   assertCurrent();
 }
 
 async function publishFaces(
   production: CardProduction,
   assertCurrent: () => void,
+  validator = production.sourceRepository,
 ) {
   const { encodeFullCardImage, writeCardImageAtomically } = await import(
     pathToFileURL(
@@ -1464,10 +1587,27 @@ async function publishFaces(
     production.sourceRepository,
     current,
     assertCurrent,
+    validator,
   );
   files.push(
     "data/card-assets/maintenance-window/cards.images.json",
     "scripts/card-image-manifests.json",
+  );
+  if (!production.privateLayout) publishPreviews(production);
+  return {
+    files,
+    faces: previews.records.map(({ locale, imageUrl, sha256 }) => ({
+      locale,
+      imageUrl,
+      sha256,
+    })),
+  };
+}
+
+function publishPreviews(production: CardProduction) {
+  const dir = facesDirectory(production);
+  const manifest = JSON.parse(
+    readFileSync(path.join(dir, "manifest.json"), "utf8"),
   );
   const previewDir = path.join(production.dataDirectory, "card-previews");
   mkdirSync(previewDir, { recursive: true });
@@ -1489,14 +1629,85 @@ async function publishFaces(
   ];
   previous.setRevision = manifest.setRevision;
   atomicJson(previewManifest, previous);
-  return {
-    files,
-    faces: previews.records.map(({ locale, imageUrl, sha256 }) => ({
-      locale,
-      imageUrl,
-      sha256,
-    })),
-  };
+}
+
+function layoutBranch(p: CardProduction) {
+  return "codex/studio-layout-" + path.basename(path.dirname(p.jobDirectory));
+}
+export function checkLayout(p: CardProduction) {
+  const repo = (root: string) =>
+    realpathSync(
+      path.resolve(root, git(root, ["rev-parse", "--git-common-dir"]).trim()),
+    );
+  ensure(
+    p.privateLayout &&
+      path.basename(p.jobDirectory) === "layout" &&
+      path.basename(path.dirname(p.workspace)) === layoutBranch(p).slice(6) &&
+      repo(p.workspace) === repo(p.sourceRepository) &&
+      git(p.workspace, ["branch", "--show-current"]).trim() === layoutBranch(p),
+    "PRODUCTION_LAYOUT_BINDING",
+    "Layout gehört nicht zur gebundenen Arbeitskopie.",
+    409,
+  );
+}
+export function recoverLayout(p: CardProduction, approvalHash: string) {
+  checkLayout(p);
+  const saved = recoverWorker(p, approvalHash);
+  if (saved) publishPreviews(p);
+  return saved;
+}
+export async function cleanupLayout(p: CardProduction) {
+  checkLayout(p);
+  const commit = git(p.workspace, ["rev-parse", "HEAD"]).trim();
+  const saved = JSON.parse(
+    readFileSync(path.join(p.jobDirectory, "worker-output.json"), "utf8"),
+  );
+  ensure(
+    saved.commit === commit &&
+      !git(p.workspace, ["status", "--porcelain"]).trim(),
+    "PRODUCTION_LAYOUT_DIRTY",
+    "Layout enthält weitere Änderungen.",
+    409,
+  );
+  git(p.sourceRepository, ["merge-base", "--is-ancestor", commit, "HEAD"]);
+  removeTemporaryProductionDependencies(p);
+  const leftovers = git(p.workspace, [
+    "ls-files",
+    "--others",
+    "--ignored",
+    "--exclude-standard",
+  ])
+    .trim()
+    .split(/\r?\n/)
+    .filter(Boolean);
+  const expected = new Set(
+    [
+      "manifest.json",
+      ...JSON.parse(
+        readFileSync(path.join(facesDirectory(p), "manifest.json"), "utf8"),
+      ).records.map((r: { file: string }) => r.file),
+    ].map((f) => path.resolve(facesDirectory(p), f)),
+  );
+  ensure(
+    leftovers.every((f) => expected.has(path.resolve(p.workspace, f))),
+    "PRODUCTION_LAYOUT_EXTRA",
+    "Weitere lokale Dateien im Layoutcheckout. Manuell prüfen.",
+    409,
+  );
+  await gitAsync(p.sourceRepository, ["worktree", "remove", p.workspace]);
+  ensure(
+    !existsSync(p.workspace) &&
+      !git(p.sourceRepository, ["worktree", "list", "--porcelain"]).includes(
+        p.workspace.replaceAll("\\", "/"),
+      ),
+    "PRODUCTION_LAYOUT_CLEANUP",
+    "Layoutcheckout nicht vollständig entfernt.",
+    409,
+  );
+  git(p.sourceRepository, ["branch", "-d", layoutBranch(p)]);
+  const directory = path.dirname(p.workspace);
+  if (existsSync(directory) && !readdirSync(directory).length)
+    rmdirSync(directory);
 }
 
 export async function integrateCurrentProductionCode(
@@ -1609,7 +1820,67 @@ export async function verifyProduction(
   if (production.stage === "implementation") {
     const checks = implementationChecks(body.checks);
     progress("Code vorgelegt; warte auf den Prüf- und Übernahmeplatz.");
-    if (production.sharedWorkspace) {
+    if (production.workerSlot) {
+      files = await withProductionSource(
+        production.sourceRepository,
+        async () => {
+          signal.throwIfAborted();
+          assertCurrent();
+          ensure(
+            !git(production.sourceRepository, ["status", "--porcelain"]).trim(),
+            "PRODUCTION_WORKSPACE_DIRTY",
+            "Der gemeinsame Stand enthält ungesicherte Änderungen.",
+            409,
+          );
+          progress(
+            "Aktualisiere den Worker auf den gemeinsamen Produktionsstand.",
+          );
+          if (production.conflictFiles) {
+            for (const file of production.conflictFiles) {
+              ensure(
+                !/^(?:<<<<<<< |=======|>>>>>>> |\|{7} )/m.test(
+                  readFileSync(path.join(production.workspace, file), "utf8"),
+                ),
+                "PRODUCTION_CONFLICT_UNRESOLVED",
+                "Offene Konfliktmarkierung in " + file,
+                409,
+              );
+            }
+            for (const generator of generators) {
+              signal.throwIfAborted();
+              await new Promise<void>((resolve, reject) =>
+                execFile(
+                  process.execPath,
+                  generator.args,
+                  {
+                    cwd: production.workspace,
+                    windowsHide: true,
+                    signal,
+                    maxBuffer: 32000000,
+                  },
+                  (error) => (error ? reject(error) : resolve()),
+                ),
+              );
+            }
+          }
+          await refreshProductionCode(production, signal);
+          const changed = await codeFiles(production);
+          const tree = workerTree(production);
+          await checkImplementation(input, checks, signal, progress);
+          signal.throwIfAborted();
+          assertCurrent();
+          output.productionEvidence = {
+            stage: "implementation",
+            artifactHash: production.artifact.hash,
+            approvalHash: basic.approval!.decisionHash!,
+            files: changed,
+          };
+          publishWorker(production, output, tree);
+          return changed;
+        },
+        sourceWait,
+      );
+    } else if (production.sharedWorkspace) {
       files = await codeFiles(production);
       assertCurrent();
       await checkImplementation(input, checks, signal, progress);
@@ -1721,7 +1992,7 @@ export async function verifyProduction(
       unlinkSync(mapping);
       assertCurrent();
     }
-    if (!production.sharedWorkspace) {
+    if (!production.sharedWorkspace && !production.workerSlot) {
       const record = path.join(rootOf(production), "job.json");
       atomicJson(record, {
         ...JSON.parse(readFileSync(record, "utf8")),
@@ -1733,14 +2004,103 @@ export async function verifyProduction(
     }
   } else if (production.stage === "illustration") {
     assertCurrent();
-    files = publishArt(production);
-  } else {
-    assertCurrent();
+    if (production.parallel || production.workerSlot) {
+      selectedArt(production);
+      files = await withProductionSource(
+        production.sourceRepository,
+        async () => {
+          signal.throwIfAborted();
+          assertCurrent();
+          const target = {
+            ...production,
+            workspace: production.sourceRepository,
+            sharedWorkspace: true as const,
+          };
+          prepareSharedStage(target, basic.approval!.decisionHash!);
+          publishArt(production);
+          const changed = publishArt(target);
+          output.productionEvidence = {
+            stage: "illustration",
+            artifactHash: production.artifact.hash,
+            approvalHash: basic.approval!.decisionHash!,
+            files: changed,
+          };
+          commitSharedStage(target, output);
+          return changed;
+        },
+        sourceWait,
+      );
+    } else files = publishArt(production);
+  } else if (production.privateLayout) {
     ({ files, faces } = await withProductionSource(
       production.sourceRepository,
-      () => publishFaces(production, assertCurrent),
+      async () => {
+        signal.throwIfAborted();
+        assertCurrent();
+        checkLayout(production);
+        const target = production.workspace;
+        const jobFile = path.join(production.jobDirectory, "job.json");
+        const job = JSON.parse(readFileSync(jobFile, "utf8"));
+        const head = git(production.sourceRepository, [
+          "rev-parse",
+          "HEAD",
+        ]).trim();
+        ensure(
+          !git(production.sourceRepository, ["status", "--porcelain"]).trim() &&
+            job.base === git(target, ["rev-parse", "HEAD"]).trim(),
+          "PRODUCTION_LAYOUT_CHANGED",
+          "Ungeklärte Änderungen vor Layoutübernahme.",
+          409,
+        );
+        if (job.base !== head) {
+          const catalog = readAuthoringCatalog(production.sourceRepository);
+          ensure(
+            !git(target, [
+              "diff",
+              "--name-only",
+              job.base,
+              head,
+              "--",
+              authoringCatalogPath,
+              ...renderingSourcePaths(catalog),
+            ]).trim(),
+            "PRODUCTION_LAYOUT_CHANGED",
+            "Renderquellen seit der Layoutprüfung geändert.",
+            409,
+          );
+          await gitAsync(target, ["merge", "--ff-only", head]);
+          job.base = head;
+          job.layoutBaseTree = head;
+          atomicJson(jobFile, job);
+        }
+        const result = await publishFaces(
+          { ...production, sourceRepository: target },
+          assertCurrent,
+          production.sourceRepository,
+        );
+        signal.throwIfAborted();
+        assertCurrent();
+        output.productionEvidence = {
+          stage: "layout",
+          artifactHash: production.artifact.hash,
+          approvalHash: basic.approval!.decisionHash!,
+          ...result,
+        };
+        publishWorker(production, output, workerTree(production));
+        publishPreviews(production);
+        return result;
+      },
       sourceWait,
     ));
+  } else {
+    assertCurrent();
+    ({ files, faces } = production.sharedWorkspace
+      ? await publishFaces(production, assertCurrent)
+      : await withProductionSource(
+          production.sourceRepository,
+          () => publishFaces(production, assertCurrent),
+          sourceWait,
+        ));
   }
   return {
     stage: production.stage,

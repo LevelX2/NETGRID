@@ -52,12 +52,89 @@ anderer Pfad muss ebenfalls ein registrierter Worktree auf einem
 kommen aus diesem Arbeitsstand. Die installierte Programmfassung unter
 `studio/runtime/active/` enthält Controller, SDK, Rollen und ausführbare Skills.
 
-Alle Karten schreiben direkt in diesen Worktree. Code, Illustration und Layout
-teilen einen Schreibplatz. Grunddesign und Fachprüfungen können parallel laufen.
-Der Controller speichert jede geprüfte Stufe lokal auf dem Produktionsbranch.
-Wenn eine Stufe mit ungespeicherten Änderungen scheitert, behält sie den
-Schreibplatz für ihre Korrektur. Auftrag, Freigabe und Nachweise bleiben an der
-Karte. Nach einem Neustart prüft der Controller die gespeicherte Stufenbindung.
+### Parallele Produktion
+
+Vor dem ersten Start drei dauerhafte Arbeitskopien mit eigenen Abhängigkeiten
+bereitstellen. Für den bestehenden Betrieb bezeichnet `$production` den
+oben genannten bestehenden Produktionsworktree. Aus dem primären Checkout
+nur fehlende Worker einrichten und vor der Wiederverwendung Zuordnung,
+Git-Stand und Auftrag prüfen.
+
+```powershell
+foreach ($n in 1..3) {
+  $dir = Join-Path $HOME ".codex/worktrees/studio-worker-$n/NETGRID"
+  git worktree add -b "codex/studio-worker-$n" $dir codex/studio-production
+  if ($LASTEXITCODE) { throw "Git-Worker $n konnte nicht angelegt werden." }
+  corepack pnpm --dir $dir install --frozen-lockfile
+  if ($LASTEXITCODE) { throw "Abhängigkeiten für Worker $n fehlen." }
+}
+```
+
+Der installierte Windows-Controller verwendet diese drei Pfade. Die
+Entwicklungsumgebung verwendet ihre eigene Workspace-Wurzel. Eine neue Karte
+reserviert beim ersten Codeauftrag einen freien `workerSlot` und ihre
+Druck- und Definitionskennung. Die Annahme des geprüften Codes gibt den
+Worker frei, auch wenn Bilder fehlen. Unveröffentlichte Änderungen bleiben
+an den Worker gebunden. Der zusätzliche Illustrationsplatz kann weitere
+freigegebene Karten im eigenen Ordner `jobs/<Auftrags-ID>/illustration`
+vorbereiten, auch wenn alle drei Codeplätze belegt sind. Der Auftrag enthält die exakten Manifestfelder, auch bei leerer Assetliste.
+`node check-art.mjs` prüft im Illustrationsordner über den Studio-Bildkatalog
+die Einträge, Dateien und Kartenbindung vor der Einreichung. Eine abgewiesene
+Bildstufe kann bei weiterlaufendem Code nach der Korrektur ausdrücklich
+wiederholt und fortgesetzt werden. Die gemeinsame Bildsammlung erhält nur
+Beiträge dieser Karte.
+Persönliche Originalbilder und bereits begonnene gemeinsame Stufen behalten
+ihren gebundenen Ablauf.
+
+Vor der Codeübernahme führt der Controller die Arbeitskopie mit dem aktuellen
+Produktionsstand zusammen, erzeugt betroffene Register neu und führt die
+angegebenen Prüfungen im Worker aus. Nur der unveränderte geprüfte Git-Baum
+darf den sauberen Produktionsbranch per Fast-Forward fortschreiben.
+`worker-output.json` sichert Ergebnis und Commit für die Wiederaufnahme.
+Bei einem Quellenkonflikt sichert der Controller Basis, beide Eingänge,
+Konfliktbaum und Dateiliste in `job.json`. Er gibt dem zuständigen Worker
+einmalig einen eigenen Versuch zur Auflösung. Der private Checkout erhält die
+zusammengeführten Quellen erst nach dem Abgleich mit den gesicherten Bäumen.
+Für ältere unterbrochene Aufträge löst **Umsetzung fortsetzen** diesen Weg aus.
+Offene Markierungen, veränderte Eingänge und erneute Konflikte verlangen eine
+gezielte Klärung. Register und KI-Hinweise entstehen nach der Auflösung neu.
+Die regulären Prüfungen laufen vor der Übernahme. Keine Worker zurücksetzen.
+
+Nach Code- und Bildannahme arbeitet das Layout in einem eigenen Worktree
+unter `~/.codex/worktrees/studio-layout-<Auftrags-ID>/NETGRID`. Jeweils ein
+Layout nutzt einen der drei regulären Ausführungsplätze. Es belegt keinen
+nummerierten Code-Worktree. Bereits begonnene gemeinsame Layouts behalten
+ihre Bindung. Neue Layouts prüfen zunächst den privaten Stand einschließlich
+beider Sprachfassungen und der Manifestaktivierung. Code-, Bild- und
+Layoutübernahmen erfolgen einzeln. Der geprüfte Layoutcommit geht per
+Fast-Forward auf den Produktionsbranch. Der Controller räumt den zugehörigen
+Checkout erst nach der Annahme auf. Bei offenen Änderungen oder unbekannten
+Dateien bleibt er für die Nachprüfung erhalten.
+
+Bei `AGENT_STREAM_ERROR` mit der Meldung `Selected model is at capacity`
+bleiben Originalversuch und Verbrauch gespeichert. Der laufende
+Produktionsauftrag erhält bis zu drei neue Versuche nach 30, 120 und
+300 Sekunden mit demselben Modell. Während der Wartezeit werden keine
+weiteren normalen Kartenaufträge an das ausgelastete Modell vergeben.
+Pause, ausdrückliche Einzelwiederholung, Abgabegrenzen und fachliche
+Fehler bleiben wirksam. Die Ansicht zeigt die Wartezeit an der Karte.
+Wenn bei offenen Produktionen eine Minute lang weder Arbeit läuft noch
+eine Vergabe oder geplante Wiederholung möglich ist, meldet
+`production.stalled` die betroffenen Karten und Fehler. Die Vergabe
+prüft die Warteschlange weiter. Ein stiller laufender Modellaufruf allein
+ist kein Nachweis für Stillstand.
+
+Unter Windows teilen sich die pnpm-Typprüfungen der Studio-Werkzeuge und
+des Controllers einen benannten Mutex. Zwei gleichzeitige KI-Typprüfungen
+belegten im ersten Lauf zusammen rund 22 GiB privaten Speicher. Kleinere
+Tests und die Arbeit an den Karten laufen unabhängig davon weiter.
+
+Die gemeinsame Bildaktivierung arbeitet außerhalb der Ereignisschleife des
+Controllers. Sie liest und hasht jede Datei neu. Nur bereits erfolgreich
+dekodierte SHA-256-Inhalte werden innerhalb derselben laufenden Prüffassung
+wiederverwendet. `STUDIO_IMAGES_VERIFIED` nennt Dauer in Millisekunden,
+Dateizahl und erneute Dekodierungen. Änderungen am Prüfcode und Neustarts
+beginnen mit leerem Speicher.
 
 ### Fertige Arbeiten nach main übernehmen
 
@@ -940,8 +1017,9 @@ geben bei Änderungen weiterhin `sessionId` und den aktuellen `draftHash` an.
 `iterate_basic_design` und `start_basic_design` speichern unabhängige Runden
 bei belegtem Arbeitsblock als `design_queued`. Die Karten bleiben im Grunddesign,
 ihre Direktiven gehen nicht verloren und die nächste Runde startet automatisch
-mit einem freien Workerplatz. Unabhängige Kartenaufträge teilen drei Worker;
-der Controller bevorzugt Aufträge mit weniger laufenden Aufgaben. Pausen und
+mit einem freien Workerplatz. Unabhängige Kartenaufträge teilen drei reguläre Worker und einen
+zusätzlichen Platz für Illustrationen. Der Controller bevorzugt Aufträge
+mit weniger laufenden Aufgaben. Pausen und
 Fehler halten nur den betroffenen Auftrag an. Bereits laufende Worker belegen
 ihren Platz bis zum Ende. `select_basic_design` wechselt nur den Sichtkontext. Eine
 Bearbeitung tatsächlich laufender Kartenziele wird mit
@@ -1139,9 +1217,8 @@ in `randzuschnittPx` und maskiert CSV-Werte regulär. Der echte Importparser
 prüft diese vier Seitenwerte; ein einzelnes `0` ist keine gültige Zuordnung.
 Die Produktionsregression prüft den erzeugten CSV-Text mit diesem Parser,
 einschließlich Titel mit CSV-Sonderzeichen.
-Die erfolgreiche Bereinigung des Produktionsworktrees erfolgt nach der letzten
-tatsächlich vorgesehenen Stufe, bei persönlichem Originalbild also nach Code-
-und Bildübernahme statt erst nach einer hier nicht vorhandenen Layoutstufe.
+Bei persönlichem Originalbild endet die Produktion mit der Code- und
+Bildübernahme. Der Produktionsworktree bleibt für weitere Aufträge erhalten.
 
 Nach einem Desktopupdate kann ein laufendes Studio noch einen inzwischen
 entfernten App-Pfad geerbt haben. Bei `PRODUCTION_CODEX_RUNTIME_MISSING` den
@@ -1396,8 +1473,9 @@ verhungern; umgekehrt ersetzt eine lange Prüfung nicht die weitere
 Ideenarbeit. Wiederholter Leerlauf trotz verfügbarer Arbeit ist ein Fehler
 der Vergabe und erhält einen konkreten Ursachenfix.
 
-Die tasklokalen Codes `AGENT_STREAM_ERROR`, `AGENT_TURN_FAILED`,
-`INCOMPLETE_AGENT_TURN` und `TASK_TIMEOUT` lassen den betroffenen Auftrag
+Außerhalb der begrenzten Wiederholungen in der [parallelen Produktion](#parallele-produktion)
+lassen die tasklokalen Codes `AGENT_STREAM_ERROR`, `AGENT_TURN_FAILED`,
+`INCOMPLETE_AGENT_TURN` und `TASK_TIMEOUT` den betroffenen Auftrag
 sichtbar fehlgeschlagen. Seine Originalantwort, Teilantwort und
 Verbrauchsnachweise bleiben erhalten. Nur sein Abhängigkeitszweig wartet;
 unabhängige Aufgaben, Abnahmen und freigegebener Nachschub laufen weiter.
