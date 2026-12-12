@@ -6,6 +6,71 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Ungeeichter Prüfadapter / Uncalibrated Test Adapter (1237, MW-R68) ist am
+12.12.2026 mit der exakt gebundenen `basicDesign.production.layoutCommand`
+als vollständiges deutsches und englisches Kartenbild von jeweils
+756 × 1056 Pixeln erzeugt. Beide fertigen PNGs wurden mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`b9b299aa75e837c8b5e00b77d3ae129e1f1d39ddfe56832dca31ad7b29d1b248`
+und die unveränderte CardSpec mit SHA-256
+`49cb99f5a94cf8fbb7107b2b58db4f256812a641c42c0b10f2ad70b87064cfa8`.
+
+Der erste Standardsatz hielt die Regelschrift ein, setzte aber die
+Nullkosten-Münze nur mit 26,22 beziehungsweise 26,68 Pixeln.
+`normalCardGeometry(1237)` verwendet deshalb ausschließlich für diese
+Hardware `rules.symbolScale: 1`. Arial, die Standardfenster mit
+676 × 528 Pixeln Bildfläche, Regelbeginn y=694, Regelbreite 606 Pixel
+und Textuntergrenze y=977 bleiben erhalten. Deutsch umfasst neun Zeilen
+mit 28,5 Pixeln, Englisch acht Zeilen mit 29 Pixeln; die Nullkosten-Münze
+hat jeweils dieselbe Größe wie die Regelschrift. Die Textunterkanten liegen
+bei y=974,28 und y=943,65; sämtliche Zeilen passen horizontal. Die
+vollständigen Titel verwenden 50,5 beziehungsweise 48 Pixel, beide
+Typzeilen 33 Pixel. Andere Kartenprofile bleiben unverändert.
+
+Installation 2, Aktivierung für 0 Credits, ein eigener aktiver installierter
+Icebreaker als Ziel, die vorherige Wahl zwischen +1 Stärke und W6,
+kein Bonus bei 1–3, +3 Stärke bei 4–6, Begegnungsdauer und höchstens eine
+Nutzung pro Run sind vollständig lesbar. Die schwarze Credit-Münze zeigt
+die weiße 0 zentriert; die Typzeilen lauten „Hardware – Zufall“ und
+„Hardware – Random“. Die lokalisierten Setfußzeilen nennen MW-R68.
+Die aus den Satzzeilen rekonstruierten kanonischen Texte stimmen in beiden
+Sprachen vollständig mit der gebundenen Freigabe und der CardSpec überein.
+Regelinhalt und Werte wurden nicht geändert.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung. Das orange Prüfgerät, Analoganzeige mit Zeiger und grünem
+Bereich, Umschalter, offene Seitenklappe und sichtbare Verdrahtung bleiben
+in beiden Kartenbildern erkennbar. Die Werkstattumgebung setzt sich hinter
+der Titelzone natürlich fort. Äußere Seitenränder werden beschnitten;
+`landscape_window_near_full_frame` beschreibt hier keinen nahezu
+vollständigen Breitenerhalt. Eine Änderung der Bildplatzierung ist nach
+Sichtprüfung nicht erforderlich.
+
+Gemeinsamer Rahmenbefund: Der bestehende Hardware-Kopf zeigt die helle
+Installationskostenziffer 2 über INSTALL ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Diese bereits
+bekannte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt sichtbar;
+die Karte verwendet den gebundenen Hardware-Rahmen. Die Nullkosten im
+Regeltext erfüllen die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, Dateihashes, Karten-, CardSpec- und
+Illustrationsbindungen, vollständige Texte, Mindestgrößen und Satzgrenzen
+sind zusätzlich programmatisch geprüft. Alle acht gemeinsamen
+Satzregressionen in `scripts/lib/card-face-layout.test.mjs` bestehen.
+PNG-SHA-256:
+
+- DE: `bff788e45a41a3bf7a5ae14dcf4295563fc9cbe9d83cdfcb547b36a5cea68964`
+- EN: `c14f3dfa47d1cf0061193d6b2168f018b88236bdcb52d544c3e13ac70b1fbcf4`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Layoutabnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 Gegenlager / Backstop (1235, MW-C66) ist am 12.12.2026 mit der exakt
 gebundenen `basicDesign.production.layoutCommand` als vollständiges deutsches
 und englisches Kartenbild von jeweils 756 × 1056 Pixeln erzeugt. Beide fertigen
