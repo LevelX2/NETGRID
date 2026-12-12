@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { playPremiumAudioCue } from "../lib/audio";
 import {
+  isActionClip,
   PREMIUM_AUDIO_CUE_KEYS,
   PREMIUM_AUDIO_MANIFEST,
   type PremiumAudioCueKey,
@@ -92,7 +93,7 @@ export function AudioLab({
             key={cue}
             type="button"
             className="audioLabCue"
-            disabled={!audioEnabled}
+            disabled={!audioEnabled || (forceFallback && isActionClip(cue))}
             onClick={() => play(cue)}
           >
             <strong>{cue}</strong>

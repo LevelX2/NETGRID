@@ -32,20 +32,38 @@
     {
       "cueKey": "runner-turn",
       "filename": "turns/runner-turn.wav",
-      "prompt": "Short futuristic runner turn cue. Fast upward encrypted-data movement, airy granular stereo shimmer, subtle glass transient and a clean energetic finish. Agile, clever, spatial and slightly unstable, with the bright runner identity but never shrill. No melody, no alarm, no arcade beep, no chiptune, no long tail.",
-      "requestedDurationSeconds": 0.8,
-      "finalDurationSeconds": 0.800021,
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.48,
       "channels": 1,
-      "sha256": "d8f9723d1f2bfd675e6cefbf73aa322bcae289b988567708e393e4d6bb2a5ed7"
+      "sha256": "630033722b27c1993a1d94a89dc46171e4c34f07a315ee5d790bd02405b42075"
     },
     {
       "cueKey": "corp-turn",
       "filename": "turns/corp-turn.wav",
-      "prompt": "Short corporate turn cue for a futuristic strategy game. Deep mechanical power pulse, magnetic system lock and restrained low-frequency authority. Precise, controlled, heavy and ominous, with a clean final latch. No voice, no alarm, no explosion, no retro arcade sound, no long tail.",
-      "requestedDurationSeconds": 0.8,
-      "finalDurationSeconds": 0.452125,
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.48,
       "channels": 1,
-      "sha256": "1d25b776138485ae3ec1a1be43f949da35fc5b0871c88995dfb64706b4b5702e"
+      "sha256": "766d4e3a5c3ff7c4143f82f5330596e7e64497e330f310af92554ddc32499121"
     },
     {
       "cueKey": "run-start",
@@ -68,11 +86,20 @@
     {
       "cueKey": "access",
       "filename": "access/access.wav",
-      "prompt": "Short encrypted data access sound. Fine digital scanning texture, brief decryption shimmer and a precise unlock transient. Mysterious, spatial and high-tech, not cheerful. No cash register, no arcade beep, no melody, no chiptune, no long tail.",
-      "requestedDurationSeconds": 0.5,
-      "finalDurationSeconds": 0.464896,
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
       "channels": 1,
-      "sha256": "b7ce8c428d98455c3d2a44a0ba6b334a3bd1a3cf9150e60fb9cc39d714f8854b"
+      "sha256": "f5c5e525fd971cf75ae79329917f87207f6bab6ddb733b0545f2eac30a365075"
     },
     {
       "cueKey": "gain-tag",
@@ -116,20 +143,38 @@
     {
       "cueKey": "damage-net",
       "filename": "damage/damage-net.wav",
-      "prompt": "Short non-graphic digital neural damage effect. Crystalline data fracture, corrupted packet burst, sharp glitch transient and a brief low-frequency pressure hit. Futuristic, spatial and threatening. No gunshot, no scream, no arcade laser, no chiptune, no long tail.",
-      "requestedDurationSeconds": 0.5,
-      "finalDurationSeconds": 0.480021,
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
       "channels": 1,
-      "sha256": "9f4d7f9ef43e1d75624fdbc17a8487aa83e681ed580aab6e4e9b01f43d920856"
+      "sha256": "f39250e3cd1336e4196f271fa7499d36076b53525eaba3a6e620995d73b21f02"
     },
     {
       "cueKey": "damage-meat",
       "filename": "damage/damage-meat.wav",
-      "prompt": "Short non-graphic physical cybernetic damage impact. Heavy synthetic body shock, dense low-frequency pressure, metallic internal thump and a brief distorted tail. Brutal but clean and controlled. No gore, no scream, no gunshot, no explosion, no long tail.",
-      "requestedDurationSeconds": 0.6,
-      "finalDurationSeconds": 0.480438,
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
       "channels": 1,
-      "sha256": "e3fe25b21797c71f21de1972273a8f9c5bc3df74c19d009d9c8dca2621daeab9"
+      "sha256": "5687d2f7f02f97f4cb36d7ccac7915904f0a80b8cc4f57c09f5137341f2e6ba3"
     },
     {
       "cueKey": "damage-core",
@@ -178,6 +223,420 @@
       "finalDurationSeconds": 1.48,
       "channels": 2,
       "sha256": "157fe864178ee6b5250fb70bc6c844ee90938858eea27c2d502e22a9d5563d77"
+    },
+    {
+      "cueKey": "credit",
+      "filename": "actions/coin.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "6a15c359a9c047de0aa5f060b9e9c27ea3c039fcd3e824016cc382b4944b7013"
+    },
+    {
+      "cueKey": "draw",
+      "filename": "actions/slide0.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.21,
+      "channels": 1,
+      "sha256": "a5a0b05111626fa977cb6ed35fc4f5d308815c0ee01f704a553aefe393cbf1b0"
+    },
+    {
+      "cueKey": "draw",
+      "filename": "actions/slide1.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.21,
+      "channels": 1,
+      "sha256": "9e92e77a5a67b12c1162469d1b80194965b66529f7fdaf45e8e7e78604e2a3d3"
+    },
+    {
+      "cueKey": "draw",
+      "filename": "actions/slide2.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.21,
+      "channels": 1,
+      "sha256": "062a8d6f04d14234482dec36d2b753fc6f525cce26ffbfd782bbda170d889e9b"
+    },
+    {
+      "cueKey": "install_hidden",
+      "filename": "actions/slot.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "e8aa1c2f6f767da6c80d5a1971c610e4dad5e7a34599c455b4d38cfa6af77a35"
+    },
+    {
+      "cueKey": "install_known",
+      "filename": "actions/open.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "c1c5dae659f5072bba6b2783b7357b52449fb12ef774f403cba28101f8d75c52"
+    },
+    {
+      "cueKey": "rez_card",
+      "filename": "actions/rez.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "f92d978fae4f86f7cc9a73b46d4fffc57873764c9819a136ad03ccb071927afc"
+    },
+    {
+      "cueKey": "pump",
+      "filename": "actions/pump.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "53dd210ba8f4fd0b2d0d41b917bae5e475e24ccaf133815c01f0c208f6e9be11"
+    },
+    {
+      "cueKey": "break_subroutine",
+      "filename": "actions/break.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "665a11ee8befdb81c00870bb2c733577f444ed2088052672011691cfe42150e8"
+    },
+    {
+      "cueKey": "jack_out",
+      "filename": "actions/exit.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "928cdb32da4d4435e25bce53fdbd5410c7d1d9b7aba5c727558b7d24fa356635"
+    },
+    {
+      "cueKey": "remove_tag",
+      "filename": "actions/clean.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.48,
+      "channels": 1,
+      "sha256": "5de08e82560fdb3c0b244c9ae1b6b44bf1f3cd5eb8715664904d50bbd0ad2318"
+    },
+    {
+      "cueKey": "trash",
+      "filename": "actions/trash2.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.48,
+      "channels": 1,
+      "sha256": "40d775568e6edf94b4394230b7157b809d650798aa2af221719eb08566d818e8"
+    },
+    {
+      "cueKey": "play",
+      "filename": "actions/play2.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.48,
+      "channels": 1,
+      "sha256": "d08cbcffd68899deedd844cb7c430660f17b6ac79c9e39c153c82c479503ede7"
+    },
+    {
+      "cueKey": "ability",
+      "filename": "actions/ability.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "bc19ba145947fd3abc45ac1e2dc5592393efd91aa24783991932b185a7c0f790"
+    },
+    {
+      "cueKey": "repair",
+      "filename": "actions/repair.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "dc99eedca8773941c674eaba666273c941887d5a6728692e7860f4e75803d765"
+    },
+    {
+      "cueKey": "credit_loss",
+      "filename": "actions/loss.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "8d1db259a0f9bf277d994ad6f9aaf942096e3d34ee491d591beb55e1591c04b4"
+    },
+    {
+      "cueKey": "shield",
+      "filename": "actions/shield.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "c00ea22d79d195596639c787a7036fceca040014c20306769feaa9f7e5dc8ab6"
+    },
+    {
+      "cueKey": "run_stopped",
+      "filename": "actions/stop.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "efc13fe171acb61a50d1c3e011705b68d33baf8f6b243e6905cdeeaba8a1ca93"
+    },
+    {
+      "cueKey": "run_success",
+      "filename": "actions/success.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "7a70fc66f994480103a7f25d1fd9ac8f732c06d433ec1c0f86c54108ebbf887a"
+    },
+    {
+      "cueKey": "trace",
+      "filename": "actions/trace.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "7158aa1e7e3592efbf5ac6e687b6ed5e72019f1cd330533d13aeb266e54e076b"
+    },
+    {
+      "cueKey": "trace_lock",
+      "filename": "actions/lock.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "61a7f361deea7401696e58b7e47eb34c62ec4f6489976aea2fb2ba61592752d3"
+    },
+    {
+      "cueKey": "trace_escape",
+      "filename": "actions/escape.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "f446faea43877437c5d2644ab4133d1768112806c1c14904a41a1f87c5612b8e"
+    },
+    {
+      "cueKey": "purge",
+      "filename": "actions/purge.wav",
+      "generatedAt": "2026-12-12",
+      "provider": "Local NETGRID synthesis",
+      "product": "NETGRID action sounds",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 16-bit PCM, mono",
+      "technicalPostProcessing": "Seeded filtered noise and additive synthesis. Level matched by maximum 50 ms RMS at 45% game volume.",
+      "finalDurationSeconds": 0.32,
+      "channels": 1,
+      "sha256": "8afedd6791c8d77cf6013449000f3a9ab7a33e9836f168c89c48feb53a5f4127"
     }
   ]
 }

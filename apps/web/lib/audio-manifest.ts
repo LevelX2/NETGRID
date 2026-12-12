@@ -1,3 +1,43 @@
+const actionClip = (names: [string, ...string[]], cooldownMs = 65) => ({
+  files: names.map((name) => `/audio/netgrid/actions/${name}.wav`) as [
+    string,
+    ...string[],
+  ],
+  gain: 1,
+  cooldownMs,
+  preload: true,
+  category: "action" as const,
+});
+
+const ACTION_CLIPS = {
+  credit: actionClip(["coin"], 0),
+  draw: actionClip(["slide0", "slide1", "slide2"], 0),
+  install_hidden: actionClip(["slot"], 0),
+  install_known: actionClip(["open"], 0),
+  rez_card: actionClip(["rez"]),
+  pump: actionClip(["pump"], 0),
+  break_subroutine: actionClip(["break"], 0),
+  jack_out: actionClip(["exit"]),
+  remove_tag: actionClip(["clean"]),
+  trash: actionClip(["trash2"]),
+  play: actionClip(["play2"]),
+  ability: actionClip(["ability"]),
+  repair: actionClip(["repair"]),
+  credit_loss: actionClip(["loss"]),
+  shield: actionClip(["shield"]),
+  run_stopped: actionClip(["stop"]),
+  run_success: actionClip(["success"]),
+  trace: actionClip(["trace"]),
+  trace_lock: actionClip(["lock"]),
+  trace_escape: actionClip(["escape"]),
+  purge: actionClip(["purge"]),
+};
+
+export type ActionClip = keyof typeof ACTION_CLIPS;
+export function isActionClip(key: string): key is ActionClip {
+  return Object.hasOwn(ACTION_CLIPS, key);
+}
+
 export const PREMIUM_AUDIO_CUE_KEYS = [
   "match-start",
   "runner-turn",
@@ -14,6 +54,7 @@ export const PREMIUM_AUDIO_CUE_KEYS = [
   "flatline",
   "game-won",
   "game-lost",
+  ...(Object.keys(ACTION_CLIPS) as ActionClip[]),
 ] as const;
 
 export type PremiumAudioCueKey = (typeof PREMIUM_AUDIO_CUE_KEYS)[number];
@@ -24,6 +65,7 @@ export type PremiumAudioCueDefinition = {
   cooldownMs: number;
   preload: boolean;
   category:
+    | "action"
     | "match"
     | "turn"
     | "run"
@@ -39,21 +81,21 @@ const ROOT = "/audio/netgrid";
 export const PREMIUM_AUDIO_MANIFEST = {
   "match-start": {
     files: [`${ROOT}/match/match-start.wav`],
-    gain: 0.78,
+    gain: 0.55,
     cooldownMs: 3200,
     preload: true,
     category: "match",
   },
   "runner-turn": {
     files: [`${ROOT}/turns/runner-turn.wav`],
-    gain: 0.58,
+    gain: 1,
     cooldownMs: 500,
     preload: true,
     category: "turn",
   },
   "corp-turn": {
     files: [`${ROOT}/turns/corp-turn.wav`],
-    gain: 0.62,
+    gain: 1,
     cooldownMs: 500,
     preload: true,
     category: "turn",
@@ -67,21 +109,21 @@ export const PREMIUM_AUDIO_MANIFEST = {
   },
   "ice-rez": {
     files: [`${ROOT}/security/ice-rez.wav`],
-    gain: 0.68,
+    gain: 0.54,
     cooldownMs: 220,
     preload: true,
     category: "security",
   },
   access: {
     files: [`${ROOT}/access/access.wav`],
-    gain: 0.5,
+    gain: 1,
     cooldownMs: 120,
     preload: false,
     category: "access",
   },
   "gain-tag": {
     files: [`${ROOT}/security/gain-tag.wav`],
-    gain: 0.62,
+    gain: 0.48,
     cooldownMs: 180,
     preload: false,
     category: "security",
@@ -95,28 +137,28 @@ export const PREMIUM_AUDIO_MANIFEST = {
   },
   "agenda-corp": {
     files: [`${ROOT}/agenda/agenda-corp.wav`],
-    gain: 0.72,
+    gain: 0.58,
     cooldownMs: 700,
     preload: false,
     category: "agenda",
   },
   "damage-net": {
     files: [`${ROOT}/damage/damage-net.wav`],
-    gain: 0.58,
+    gain: 1,
     cooldownMs: 90,
     preload: true,
     category: "damage",
   },
   "damage-meat": {
     files: [`${ROOT}/damage/damage-meat.wav`],
-    gain: 0.66,
+    gain: 1,
     cooldownMs: 110,
     preload: true,
     category: "damage",
   },
   "damage-core": {
     files: [`${ROOT}/damage/damage-core.wav`],
-    gain: 0.72,
+    gain: 0.32,
     cooldownMs: 140,
     preload: true,
     category: "damage",
@@ -142,6 +184,7 @@ export const PREMIUM_AUDIO_MANIFEST = {
     preload: true,
     category: "result",
   },
+  ...ACTION_CLIPS,
 } as const satisfies Record<PremiumAudioCueKey, PremiumAudioCueDefinition>;
 
 export function isLocalPremiumAudioPath(path: string): boolean {

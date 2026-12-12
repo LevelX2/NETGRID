@@ -5,6 +5,16 @@ directory were generated specifically for NETGRID with ElevenLabs Sound
 Effects on 2026-08-22. They are not stock sounds and do not contain voices or
 third-party recordings.
 
+## Local action sounds and turn cues
+
+All files in `actions/`, both files in `turns/`, `access/access.wav`,
+`damage/damage-net.wav` and `damage/damage-meat.wav` are original NETGRID
+syntheses from 2026-12-12. Layered oscillators, short envelopes and filtered
+noise produce the sounds without samples or provider recordings. Each file
+is mono, 48 kHz, 16-bit PCM. The three slide variants share the draw cue.
+The per-file entries in `audio-provenance.json` identify these assets.
+The ElevenLabs-specific terms below do not apply to them.
+
 ## Locally synthesized victory fanfare
 
 `results/game-won-fanfare.wav` is an original, locally synthesized electronic
