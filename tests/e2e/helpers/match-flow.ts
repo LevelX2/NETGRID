@@ -101,12 +101,15 @@ async function createHumanVsHumanLobbyWithOptions(
 ): Promise<string> {
   await openApp(page);
   await page.getByTestId("play-mode-human-vs-human").click();
+  const swap = options.format === "two_game_side_swap";
   await page
-    .getByTestId(`match-format-${options.format.replaceAll("_", "-")}`)
+    .getByTestId(
+      swap
+        ? "match-format-two-game-side-swap"
+        : "match-format-fixed-pairing-repeat",
+    )
     .click();
-  if (options.format === "two_game_side_swap") {
-    await page.getByTestId("match-series-games").selectOption("2");
-  }
+  await page.getByTestId("match-series-games").selectOption(swap ? "2" : "1");
   if (options.cardPool === "originalset_classic_proteus") {
     await page.locator(".cardSetPickerDisclosure > summary").click();
     await page.getByTestId("match-card-pool-classic").press("Space");

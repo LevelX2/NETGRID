@@ -6,7 +6,7 @@ import {
 } from "@netgrid/shared";
 
 import { Activity, Bot, Link2 } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -20,6 +20,72 @@ import {
   type PlayMode,
 } from "../../app/match-start";
 import { CardSetPicker } from "../cards/CardSetPicker";
+
+function MatchStartChoice({
+  selected,
+  onSelect,
+  testId,
+  description,
+  children,
+}: {
+  selected: boolean;
+  onSelect(): void;
+  testId: string;
+  description: ReactNode;
+  children: ReactNode;
+}) {
+  const tooltipId = useId();
+  const touch = useRef(false);
+  const [help, setHelp] = useState<"hover" | "focus" | "touch" | null>(null);
+  return (
+    <div
+      className="matchStartChoiceItem"
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setHelp("hover");
+      }}
+      onPointerLeave={() => setHelp((open) => (open === "hover" ? null : open))}
+    >
+      <button
+        type="button"
+        className="matchStartChoice"
+        aria-pressed={selected}
+        aria-describedby={tooltipId}
+        data-testid={testId}
+        onPointerDown={(event) => {
+          touch.current = event.pointerType === "touch";
+        }}
+        onFocus={(event) => {
+          if (event.currentTarget.matches(":focus-visible")) setHelp("focus");
+        }}
+        onBlur={() => setHelp(null)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setHelp(null);
+        }}
+        onClick={(event) => {
+          const tap = touch.current && event.detail > 0;
+          touch.current = false;
+          if (tap && selected && help !== "touch") {
+            event.currentTarget.focus({ preventScroll: true });
+            setHelp("touch");
+          } else {
+            setHelp(null);
+            onSelect();
+          }
+        }}
+      >
+        {children}
+      </button>
+      <span
+        className="matchStartChoiceTooltip"
+        id={tooltipId}
+        role="tooltip"
+        data-open={help}
+      >
+        {description}
+      </span>
+    </div>
+  );
+}
 
 export function MatchStartChoiceSections({
   rulesFormatId,
@@ -48,6 +114,25 @@ export function MatchStartChoiceSections({
 }) {
   const t = useTranslations("MatchStart.choices");
   const seriesHelpId = useId();
+  const sideMode =
+    matchFormat === "rules_match" ? "fixed_pairing_repeat" : matchFormat;
+  const swap = sideMode === "two_game_side_swap";
+  const games = matchFormat === "rules_match" ? 1 : seriesGamesPlanned;
+  const counts = swap
+    ? MATCH_SERIES_GAMES_OPTIONS
+    : ([1, ...MATCH_SERIES_GAMES_OPTIONS] as const);
+
+  function selectFormat(
+    mode: typeof sideMode,
+    count: 1 | MatchStartSeriesGames,
+  ) {
+    if (mode === "fixed_pairing_repeat" && count === 1) {
+      onMatchFormat("rules_match");
+      return;
+    }
+    onSeriesGamesPlanned(count === 1 ? 2 : count);
+    onMatchFormat(mode);
+  }
   return (
     <>
       <section className="matchStartSection" aria-label={t("playModeTitle")}>
@@ -62,18 +147,16 @@ export function MatchStartChoiceSections({
                     ? Bot
                     : Activity;
               return (
-                <button
+                <MatchStartChoice
                   key={option}
-                  className="matchStartChoice"
-                  onClick={() => onPlayMode(option)}
-                  type="button"
-                  aria-pressed={playMode === option}
-                  title={t(`playMode.${option}.description`)}
-                  data-testid={`play-mode-${option.replaceAll("_", "-")}`}
+                  onSelect={() => onPlayMode(option)}
+                  selected={playMode === option}
+                  description={t(`playMode.${option}.description`)}
+                  testId={`play-mode-${option.replaceAll("_", "-")}`}
                 >
                   <Icon size={16} aria-hidden="true" />
                   <span>{t(`playMode.${option}.title`)}</span>
-                </button>
+                </MatchStartChoice>
               );
             },
           )}
@@ -84,47 +167,57 @@ export function MatchStartChoiceSections({
         <div className="matchStartFormatRow">
           <div className="matchStartChoices">
             {MATCH_FORMAT_OPTIONS.map((option) => (
-              <button
+              <MatchStartChoice
                 key={option}
-                className="matchStartChoice"
-                onClick={() => onMatchFormat(option)}
-                type="button"
-                aria-pressed={matchFormat === option}
-                title={t(`format.${option}.description`)}
-                data-testid={`match-format-${option.replaceAll("_", "-")}`}
+                onSelect={() => selectFormat(option, games)}
+                selected={sideMode === option}
+                description={
+                  <>
+                    <span>{t(`format.${option}.description`)}</span>
+                    <span>{t("seriesScoring")}</span>
+                  </>
+                }
+                testId={`match-format-${option.replaceAll("_", "-")}`}
               >
                 <span>{t(`format.${option}.title`)}</span>
-              </button>
+              </MatchStartChoice>
             ))}
           </div>
-          {matchFormat !== "rules_match" ? (
-            <select
-              className="matchStartSeriesLength"
-              aria-label={t("seriesAriaLabel")}
-              aria-describedby={seriesHelpId}
-              value={seriesGamesPlanned}
-              onChange={(event) =>
-                onSeriesGamesPlanned(
-                  Number(event.target.value) as MatchStartSeriesGames,
-                )
-              }
-              data-testid="match-series-games"
-            >
-              {MATCH_SERIES_GAMES_OPTIONS.map((games) => (
-                <option key={games} value={games}>
-                  {t("gameCount", { count: games })}
-                </option>
-              ))}
-            </select>
-          ) : null}
+          <select
+            className="matchStartSeriesLength"
+            aria-label={t("seriesAriaLabel")}
+            aria-describedby={seriesHelpId}
+            value={games}
+            onChange={(event) =>
+              selectFormat(
+                sideMode,
+                Number(event.currentTarget.value) as 1 | MatchStartSeriesGames,
+              )
+            }
+            data-testid="match-series-games"
+          >
+            {counts.map((count) => (
+              <option key={count} value={count}>
+                {t("gameCount", { count })}
+              </option>
+            ))}
+          </select>
         </div>
-        {matchFormat !== "rules_match" ? (
-          <p className="matchStartNote matchStartSeriesHelp" id={seriesHelpId}>
-            {matchFormat === "two_game_side_swap"
-              ? t("seriesHelp")
-              : t("repeatHelp")}
-          </p>
-        ) : null}
+        <p
+          className="matchStartNote matchStartSeriesHelp"
+          id={seriesHelpId}
+          aria-live="polite"
+        >
+          {games === 1
+            ? t("singleHelp")
+            : !swap
+              ? t("repeatHelp")
+              : games === 2
+                ? t("pairHelp")
+                : games % 2 === 0
+                  ? t("seriesHelp", { count: games / 2 })
+                  : t("oddSeriesHelp")}
+        </p>
       </section>
       <div className="formGrid matchStartSettings">
         {children}

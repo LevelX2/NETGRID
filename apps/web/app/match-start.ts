@@ -26,11 +26,10 @@ export type MatchFormatSelection =
   | "rules_match"
   | "two_game_side_swap"
   | "fixed_pairing_repeat";
-export const MATCH_FORMAT_OPTIONS: MatchFormatSelection[] = [
-  "rules_match",
+export const MATCH_FORMAT_OPTIONS = [
   "fixed_pairing_repeat",
   "two_game_side_swap",
-];
+] as const satisfies readonly MatchFormatSelection[];
 export const MATCH_SERIES_GAMES_OPTIONS = [2, 3, 4, 5, 6] as const;
 export type MatchStartSeriesGames = (typeof MATCH_SERIES_GAMES_OPTIONS)[number];
 export type MatchCardPoolSelection = ApiMatchCardPool;
@@ -146,15 +145,15 @@ export function matchFormatCardLabel(format: MatchFormatSelection): {
 } {
   if (format === "two_game_side_swap")
     return {
-      title: "Matchserie",
+      title: "Seitenwechsel",
       description: "2–6 Spiele mit wechselnden Seiten",
     };
   if (format === "fixed_pairing_repeat")
     return {
-      title: "Paarung wiederholen",
-      description: "2–6 Spiele mit gleichen Seiten und Decks",
+      title: "Feste Seiten",
+      description: "1–6 Spiele mit gleichen Seiten und Decks",
     };
-  return { title: "Regelmatch", description: "7 Agendapunkte, ein Spiel" };
+  return { title: "Einzelspiel", description: "7 Agendapunkte, ein Spiel" };
 }
 
 export function matchCardPoolCardLabel(cardPool: MatchCardPoolSelection): {
@@ -208,10 +207,10 @@ export function matchStartSummary(input: {
   const playMode = playModeCardLabel(input.playMode).title;
   const format =
     input.matchFormat === "two_game_side_swap"
-      ? `Matchserie · ${input.seriesGamesPlanned ?? 2} Spiele mit Seitenwechsel`
+      ? `Seitenwechsel · ${input.seriesGamesPlanned ?? 2} Spiele`
       : input.matchFormat === "fixed_pairing_repeat"
-        ? `Wiederholte Paarung · ${input.seriesGamesPlanned ?? 2} Spiele mit gleichen Seiten und Decks`
-        : "Regelmatch bis 7 Agendapunkte";
+        ? `Feste Seiten · ${input.seriesGamesPlanned ?? 2} Spiele`
+        : "Einzelspiel bis 7 Agendapunkte";
   const cardPool = matchCardPoolSummaryLabel(input.matchCardPool);
   const side =
     input.playMode === "human_vs_human"
