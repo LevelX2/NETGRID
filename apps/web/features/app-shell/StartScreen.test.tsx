@@ -1,0 +1,145 @@
+import type { ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { describe, it, expect } from "vitest";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import { NETGRID_APP_STATUS_LABEL } from "../../lib/app-build-info";
+import { StartScreen } from "./StartScreen";
+import { MatchSetup } from "../match-start/MatchSetup";
+type Props = ComponentProps<typeof StartScreen>;
+const noop = () => {};
+const lobby: NonNullable<Props["lobbyProps"]> = {
+  lobby: {
+    matchId: "example",
+    matchStatus: "waiting_for_runner",
+    matchVersion: 1,
+    isPublic: false,
+    side: "corp",
+    eventTail: [],
+    opponentStatus: { side: "runner", connected: false },
+  },
+  send: () => true,
+  onCancelMatch: noop,
+  onLeaveMatch: noop,
+  onRecreate: noop,
+  onDiscardLocal: noop,
+  onReturnToSetup: noop,
+  onCopyJoinLink: noop,
+};
+const defaults: Props = {
+  entryTab: "play",
+  onTab: noop,
+  accountActive: false,
+  topbarStickyEnabled: true,
+  topbarRef: null,
+  topbarHeightPx: 63,
+  colorScheme: "dark",
+  brand: {
+    appName: "NETGRID",
+    iconSrc: "/icon.png",
+    wordmarkSrc: "/wordmark.png",
+  },
+  statusLabel: NETGRID_APP_STATUS_LABEL,
+  statusText: "Online",
+  connection: "online",
+  notice: null,
+  lobbyProps: null,
+  panels: {
+    play: "setup-visible",
+    games: "games-visible",
+    catalog: "catalog-visible",
+    decks: "decks-visible",
+    recent: "recent-visible",
+    options: "options-visible",
+    account: "account-visible",
+  },
+};
+const messages = { de, en, fr };
+function screen(props: Partial<Props>, locale: keyof typeof messages = "de") {
+  return renderToStaticMarkup(
+    <IntlProvider messages={messages[locale]} locale={locale} timeZone="UTC">
+      <StartScreen {...defaults} {...props} />
+    </IntlProvider>,
+  );
+}
+describe("start screen", () => {
+  it("shows the current build and aligns navigation with the measured header", () => {
+    const html = screen({});
+    expect(html).toContain(NETGRID_APP_STATUS_LABEL);
+    expect(html).toContain("--entry-tabs-sticky-top:63px");
+    expect(html).not.toContain("topbarStickyDisabled");
+    expect(screen({ topbarStickyEnabled: false })).toContain(
+      "topbarStickyDisabled",
+    );
+  });
+  it.each(["de", "en", "fr"] as const)(
+    "shows exactly the selected workspace and account label in %s",
+    (locale) => {
+      for (const entryTab of Object.keys(
+        defaults.panels,
+      ) as (keyof Props["panels"])[]) {
+        const html = screen({ entryTab, accountActive: true }, locale);
+        expect(html.match(/\w+-visible/g)).toEqual([defaults.panels[entryTab]]);
+        expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+        expect(html).toContain(messages[locale].AppShell.navigation.profile);
+      }
+      expect(screen({}, locale)).toContain(
+        messages[locale].AppShell.navigation.account,
+      );
+    },
+  );
+  it("keeps the lobby while browsing decks and only blocks setup until the lobby ends", () => {
+    const waiting = screen({ lobbyProps: lobby });
+    expect(waiting).toContain('data-testid="start-lobby"');
+    expect(waiting).not.toContain("setup-visible");
+    const decks = screen({ entryTab: "decks", lobbyProps: lobby });
+    expect(decks).toContain('data-testid="start-lobby"');
+    expect(decks).toContain("decks-visible");
+    expect(
+      screen({
+        lobbyProps: {
+          ...lobby,
+          lobby: { ...lobby.lobby, matchStatus: "cancelled" },
+        },
+      }),
+    ).toContain("setup-visible");
+  });
+  it("resumes only while a recoverable session exists and otherwise preserves the setup mode", () => {
+    const setup = (props: Partial<ComponentProps<typeof MatchSetup>>) =>
+      screen({
+        panels: {
+          ...defaults.panels,
+          play: (
+            <MatchSetup
+              mode="join"
+              recoverySelected
+              hasRecentSession={false}
+              showingSessionRecovery={false}
+              selectStartTab={noop}
+              formatError={null}
+              preferencesLoadFailed={false}
+              preferencesLoading={false}
+              retry={noop}
+              host="host-visible"
+              join="join-visible"
+              resume="resume-visible"
+              {...props}
+            />
+          ),
+        },
+      });
+    expect(setup({})).toContain("join-visible");
+    expect(setup({ hasRecentSession: true })).toContain("resume-visible");
+    expect(setup({ showingSessionRecovery: true })).toContain(
+      de.Board.page.reconnect,
+    );
+    expect(setup({ mode: "host", preferencesLoadFailed: true })).toContain(
+      de.Board.page.retryPreferences,
+    );
+    expect(setup({ mode: "host", preferencesLoading: true })).toContain(
+      de.Board.page.preferencesLoading,
+    );
+  });
+});
