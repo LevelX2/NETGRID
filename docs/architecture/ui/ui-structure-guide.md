@@ -182,8 +182,9 @@ der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
 In beiden Leisten haben Credits einen goldgelben Hintergrund und
 Agendapunkte einen blauen. Die Agendafarbe bleibt beim Öffnen erhalten.
-Zug und übrige Aktionen stehen bei der Seite am Zug. Ihre Leiste ist
-zartgrün hinterlegt. Bei einer Reaktion der Gegenseite bleibt die Farbe
+Zug und übrige Aktionen stehen bei der Seite am Zug. Ihre Leiste hat
+einen hellgrünen Hintergrund und eine kräftige grüne Kante zum Spielfeld.
+Bei einer Reaktion der Gegenseite bleibt die Farbe
 bis zum tatsächlichen Zugwechsel auf derselben Seite. Das Pausensymbol
 in der eigenen Leiste schaltet den Halt im nächsten legalen Reaktions-
 oder Rez-Fenster. Aktionen und der Knopf zum Loslösen bleiben im
