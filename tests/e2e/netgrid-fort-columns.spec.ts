@@ -1,0 +1,461 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { expect, test } from "@playwright/test";
+
+const web = new URL("../../apps/web/", import.meta.url);
+const css = new URL("app/globals.css", web);
+const stylesheet = readFileSync(css, "utf8").replace(
+  /@import "([^"]+)";/g,
+  (_, src: string) => readFileSync(new URL(src, css), "utf8"),
+);
+
+test("Rig grows again after six programs need a second row", async ({
+  page,
+}) => {
+  const result = await build({
+    stdin: {
+      resolveDir: fileURLToPath(web),
+      loader: "tsx",
+      contents: `
+        import { createRoot } from "react-dom/client";
+        import { IntlProvider } from "use-intl/react";
+        import de from "./messages/de.json";
+        import { RunnerRigStrip } from "./features/game-board/RunnerBoardStrips";
+        import { CardScaleSettingsContext } from "./features/cards/card-display-settings";
+        import { CatalogCardPresentationsProvider } from "./features/catalog/catalog-card-presentations";
+        const rig = Array.from({length:6}, (_, i) => ({
+          instanceId: "program-" + i, definitionId: 597, title: "Simple Fracter",
+          type: "program", known: true, rezzed: true,
+        }));
+        const noop = () => {};
+        createRoot(document.querySelector("#root")).render(
+          <IntlProvider locale="de" messages={de} timeZone="UTC">
+            <CatalogCardPresentationsProvider value={{}}>
+              <CardScaleSettingsContext.Provider value={{rigPercent:120, minimums:{rigPercent:70}}}>
+                <section className="boardPanel"><div className="fortColumns"/>
+                  <div className="opponentRunnerBoardStrip">
+                    <RunnerRigStrip view={{side:"corp", opponent:{rig,scoreArea:[]}, own:{gripOrHq:[],heapOrArchives:[],scoreArea:[]}, servers:[],legalActions:[]}}
+                      cardDetailsById={{}} displayMode="text-card" contextualActions={[]}
+                      actionDisabled onFocus={noop} onActionContext={noop} onAction={noop} />
+                  </div>
+                </section>
+              </CardScaleSettingsContext.Provider>
+            </CatalogCardPresentationsProvider>
+          </IntlProvider>
+        );
+      `,
+    },
+    bundle: true,
+    outfile: "rig.js",
+    write: false,
+    platform: "browser",
+    format: "iife",
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+    logLevel: "silent",
+  });
+  await page.setContent('<div id="root"></div>');
+  await page.addStyleTag({ content: stylesheet });
+  for (const file of result.outputFiles) {
+    if (file.path.endsWith(".css"))
+      await page.addStyleTag({ content: file.text });
+    else await page.addScriptTag({ content: file.text });
+  }
+  const cards = page.locator(".rigGroupCards .cardSlot");
+  await expect(cards).toHaveCount(6);
+  const layout = () =>
+    cards.evaluateAll((elements) => ({
+      width: Math.round(elements[0]!.getBoundingClientRect().width),
+      rows: new Set(elements.map((el) => el.getBoundingClientRect().top)).size,
+    }));
+  for (const [width, rows] of [
+    [1200, 1],
+    [680, 1],
+    [550, 2],
+    [1200, 1],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect
+      .poll(layout)
+      .toEqual({ rows, width: width === 680 ? 86 : 130 });
+  }
+});
+
+test("Fort columns preserve positions, focus and separate installed Archives cards", async ({
+  page,
+}) => {
+  const result = await build({
+    stdin: {
+      resolveDir: fileURLToPath(web),
+      loader: "tsx",
+      contents: `
+        import { createRoot } from "react-dom/client";
+        import { useState } from "react";
+        import { IntlProvider } from "use-intl/react";
+        import de from "./messages/de.json";
+        import en from "./messages/en.json";
+        import fr from "./messages/fr.json";
+        import { PhoneBoardBar } from "./features/game-board/PhoneBoardBar";
+        import { ActiveServerGrid } from "./features/game-board/ActiveServerGrid";
+        import { CardScaleSettingsContext } from "./features/cards/card-display-settings";
+        import {
+          BoardLayoutContext,
+          usePhoneBoard,
+        } from "./features/game-board/BoardLayout";
+        import { CatalogCardPresentationsProvider } from "./features/catalog/catalog-card-presentations";
+        const noop = () => {};
+        function Fixture() {
+          const [side, setSide] = useState("runner");
+          const phone = usePhoneBoard();
+          const [locale, setLocale] = useState("de");
+          const [choice, request] = useState(null);
+          const [selected, select] = useState(false);
+          const [log, setLog] = useState(false);
+          const [submitted, setSubmitted] = useState(0);
+          const [planning, setPlanning] = useState(false);
+          const [adaptive, setAdaptive] = useState(false);
+          const [runResult, setRunResult] = useState("");
+          const offer = (id, serverId, bonus = false) => ({
+            actionId: id, side: "runner", type: "start_run", source: "basic_action",
+            label: "Run auf " + serverId, costs: bonus ? [] : [{clicks: 1}],
+            targetRequirements: [], payload: {serverId, bonusRunNoClick: bonus}
+          });
+          const card = (id, known = true, type = "upgrade") =>
+            known
+              ? {
+                  instanceId: id,
+                  owner: "corp",
+                  type,
+                  title: id,
+                  known: true,
+                  rezzed: true,
+                }
+              : { instanceId: id, owner: "corp", known: false };
+          const servers = [
+            "hq",
+            "rd",
+            "archives",
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+          ].map((id) => ({
+            id,
+            label: id,
+            root:
+              id === "hq"
+                ? [card("A"), card("B"), card("C")]
+                : id === "r5"
+                  ? Array.from({ length: 6 }, (_, i) => card("U" + i))
+                  : id === "r1"
+                    ? [
+                        card("a", false),
+                        card("b", false),
+                        card("Stellwerk"),
+                        card("Lastregler"),
+                      ]
+                    : id === "archives"
+                      ? [card("Ablagekarte")]
+                      : [],
+            archivesInstalledRoot:
+              id === "archives" ? [card("Sicherheitszone")] : undefined,
+            ice: Array.from({ length: id === "r5" ? 7 : id === "rd" ? 3 : 1 }, (_, i) =>
+              card(id + "-" + i, i !== 0, "ice"),
+            ),
+          }));
+          const view = {
+            side,
+            servers,
+            pendingChoice: choice
+              ? { side, choiceId: choice, minSelections: 1 }
+              : undefined,
+            own: {
+              gripOrHq: Array(12).fill({}),
+              heapOrArchives: [{}],
+              stackOrRdCount: 32,
+              maxHandSize: 5,
+            },
+            opponent: { handCount: 5, maxHandSize: 5, deckCount: 32, discardCount: 1 },
+            run: planning ? undefined : {
+              phase: "encounter_ice",
+              attackedServerId: "rd",
+              position: { kind: "ice", serverId: "rd", iceIndex: 1 },
+            },
+            legalActions: planning ? [
+              offer("direct", "hq"), offer("free", "rd", true), offer("standard", "r1"),
+              {...offer("wilson", "r1"), source: "wilson"},
+            ] : [],
+          };
+          return (
+            <IntlProvider
+              locale={locale}
+              messages={{ de, en, fr }[locale]}
+              timeZone="UTC"
+            >
+              <CatalogCardPresentationsProvider value={{}}>
+                <CardScaleSettingsContext.Provider value={{
+                  archivePercent: adaptive ? 120 : 100,
+                  boardPercent: adaptive ? 120 : 100,
+                  minimums: adaptive ? { archivePercent: 70, boardPercent: 70 } : {},
+                }}>
+                <BoardLayoutContext.Provider
+                  value={{ phone, columns: true, preferColumns: true, handInfo: false }}
+                >
+                  <div className={phone ? "phoneBoard" : ""} style={{ padding: 8 }}>
+                    <button onClick={() => request("stack")}>Stack choice</button>
+                    <button onClick={() => request("hand")}>Hand choice</button>
+                    <button onClick={() => setLocale("fr")}>FR</button>
+                    <button onClick={() => setLocale("en")}>EN</button>
+                    <output data-testid="submitted">{submitted}</output>
+                    <button onClick={() => setPlanning(!planning)}>Plan</button>
+                    <button onClick={() => setAdaptive(!adaptive)}>Fit</button>
+                    <output data-testid="run-result">{runResult}</output>
+                    <button onClick={() => setSide("corp")}>Corp</button>
+                    <ActiveServerGrid
+                      view={view}
+                      actionDisabled={false}
+                      activeHighlight={null}
+                      selectedActionContext={null}
+                      selectedDiscardOptionIdSet={new Set()}
+                      zoneCardsStyle={{}}
+                      boardLaneStyle={{ "--lane-card-scale": 1 }}
+                      handCardsStyle={{}}
+                      desktopHandEnabled
+                      cardDisplayMode="text-card"
+                      boardZoneCollapsedFor={() => false}
+                      toggleBoardZoneCollapsed={noop}
+                      cardActionsFor={() => []}
+                      enrichCard={(card) => card}
+                      discardOptionForCard={() => null}
+                      toggleDiscardOption={noop}
+                      fieldChoiceCardProps={(card) =>
+                        choice === "stack" && card.instanceId === "Stellwerk"
+                          ? { onSelect: () => request(null) }
+                          : {}
+                      }
+                      onAction={a => setRunResult(a.actionId)}
+                      onFocus={noop}
+                      onActionContextSelect={noop}
+                      activeRunTargetIds={["rd"]}
+                      activeRunIceId="rd-1"
+                      viewedApproachIceId={null}
+                      viewedInstalledExposeCardId={null}
+                      exposedCardHighlightIds={new Set()}
+                      showRunActions
+                      scoreAreaCardsBySide={() => []}
+                      onSelectActionContext={context => setRunResult("select-" + context.id)}
+                    />
+                    {phone ? (
+                      <PhoneBoardBar
+                        view={view}
+                        handRequired={choice === "hand"}
+                        serverContext={null}
+                        repairActive={false}
+                        onLog={setLog}
+                        logOpen={log}
+                        log="Game log"
+                        hand={
+                          <div className="phoneHandCards">
+                            {view.own.gripOrHq.map((_, i) => (
+                              <button
+                                key={i}
+                                style={{ width: 95 }}
+                                onClick={() => select(true)}
+                              >
+                                Card {i + 1}
+                              </button>
+                            ))}
+                          </div>
+                        }
+                        decision={
+                          choice === "hand" ? (
+                            <button
+                              disabled={!selected}
+                              onClick={() => {
+                                request(null);
+                                setSubmitted((n) => n + 1);
+                              }}
+                            >
+                              Confirm
+                            </button>
+                          ) : null
+                        }
+                      />
+                    ) : null}
+                  </div>
+                </BoardLayoutContext.Provider>
+                </CardScaleSettingsContext.Provider>
+              </CatalogCardPresentationsProvider>
+            </IntlProvider>
+          );
+        }
+        createRoot(document.querySelector("#root")).render(<Fixture />);
+      `,
+    },
+    bundle: true,
+    outfile: "fixture.js",
+    write: false,
+    platform: "browser",
+    format: "iife",
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+    logLevel: "silent",
+  });
+  await page.setViewportSize({ width: 1100, height: 740 });
+  await page.setContent('<div id="root"></div>');
+  await page.addStyleTag({ content: stylesheet });
+  for (const file of result.outputFiles) {
+    if (file.path.endsWith(".css"))
+      await page.addStyleTag({ content: file.text });
+    else await page.addScriptTag({ content: file.text });
+  }
+  const row = page.locator(".fortScroller");
+  await expect(row.locator("article")).toHaveCount(9);
+  const chooser = page.locator(".fortNav select");
+  await expect(chooser).toBeVisible();
+  const fit = page.getByRole("button", { name: "Fit", exact: true });
+  await fit.click();
+  for (const [width, scale] of [
+    [2300, 1.2],
+    [1600, 0.9],
+    [1100, 0.7],
+  ] as const) {
+    await page.setViewportSize({ width, height: 740 });
+    await expect
+      .poll(() =>
+        row
+          .locator("article")
+          .first()
+          .evaluate((el) =>
+            Number(getComputedStyle(el).getPropertyValue("--lane-card-scale")),
+          ),
+      )
+      .toBe(scale);
+    await expect(chooser).toHaveCount(width === 1100 ? 1 : 0);
+  }
+  await fit.click();
+  await expect(row.locator("article").first()).toHaveCSS(
+    "--lane-card-scale",
+    "1",
+  );
+  await expect(
+    row.locator(".serverContextButton > .zoneIdentityIcon"),
+  ).toHaveCount(9);
+  for (const [server, icon] of [
+    ["hq", "building-2"],
+    ["rd", "flask-conical"],
+    ["archives", "clipboard"],
+    ["r1", "shield"],
+  ]) {
+    await expect(
+      row.locator(
+        `[data-server-id="${server}"] .serverContextButton .lucide-${icon}`,
+      ),
+    ).toBeVisible();
+  }
+  await page.setViewportSize({ width: 2400, height: 900 });
+  await expect(chooser).toHaveCount(0);
+  await expect(page.locator(".fortRunLink")).toBeVisible();
+  await expect(row.getByTestId("server-run-action")).toHaveCount(0);
+  const plan = page.getByRole("button", { name: "Plan", exact: true });
+  await plan.click();
+  const start = (id: string) =>
+    row.locator(`[data-server-id="${id}"] .serverRunButton`);
+  const resultLabel = page.getByTestId("run-result");
+  await expect(start("archives")).toBeDisabled();
+  await expect(start("hq").locator(".costActionIcon")).toBeVisible();
+  await start("hq").click();
+  await expect(resultLabel).toHaveText("direct");
+  await expect(start("rd").locator(".costActionIcon")).toHaveCount(0);
+  await start("rd").click();
+  await expect(resultLabel).toHaveText("free");
+  await start("r1").click();
+  await expect(resultLabel).toHaveText("select-r1");
+  await plan.click();
+  await page.setViewportSize({ width: 1100, height: 740 });
+  await expect(chooser).toBeVisible();
+  const ice = row.locator('article[data-server-id="rd"] .iceCardSlot');
+  await expect(ice.locator(".cardPositionBadge")).toHaveText(["1", "2", "3"]);
+  await expect(ice.nth(1).locator(".runPositionFrame")).toBeVisible();
+  const rotation = await ice
+    .first()
+    .locator(".cardBackImage")
+    .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).b);
+  expect(rotation).toBeCloseTo(-1);
+  const firstIce = (await ice.first().boundingBox())!;
+  expect(firstIce.width).toBeGreaterThan(firstIce.height);
+  expect((await ice.last().boundingBox())!.y).toBeGreaterThan(firstIce.y);
+
+  const open = row.locator('[data-server-id="r1"] .fortExpand');
+  await open.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByTestId("hidden-card")).toHaveCount(2);
+  await expect(dialog.getByTestId("known-card")).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await page.getByText("Stack choice").click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByTestId("card-choice-card").click();
+  await expect(dialog).toHaveCount(0);
+  await row.locator('[data-server-id="hq"] .fortExpand').click();
+  await expect(dialog.getByTestId("known-card")).toHaveCount(3);
+  await page.keyboard.press("Escape");
+  const archive = row.locator('article[data-server-id="archives"]');
+  await expect(
+    archive.getByText("Sicherheitszone", { exact: true }),
+  ).toBeVisible();
+  await archive.locator(".fortExpand").click();
+  await expect(dialog.getByText("Ablagekarte", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Corp", exact: true }).click();
+  expect((await ice.first().boundingBox())!.y).toBeGreaterThan(
+    (await ice.last().boundingBox())!.y,
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("combobox").selectOption("r5");
+  await expect(row.locator('article[data-server-id="r5"]')).toBeInViewport();
+  const remote = row.locator('article[data-server-id="r5"]');
+  await expect(remote.locator(".fortPreview .cardSlot")).toHaveCount(3);
+  await expect(remote.locator(".fortExpand")).toBeInViewport();
+  await remote.locator(".fortExpand").click();
+  await expect(dialog.getByTestId("known-card")).toHaveCount(6);
+  await page.keyboard.press("Escape");
+  await page.locator(".fortRunLink").click();
+  await expect(ice.nth(1)).toBeInViewport();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+
+  const bar = page.locator(".phoneBoardBar");
+  await expect(bar.locator(".phoneHand")).toBeHidden();
+  await page.getByText("Hand choice").click();
+  await expect(bar.locator(".phoneHand")).toBeVisible();
+  await bar.getByText("Card 12").click();
+  await page.setViewportSize({ width: 740, height: 360 });
+  await expect(bar).toHaveCount(0);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await bar.getByText("Auswahl").click();
+  await expect(page.getByTestId("submitted")).toHaveText("0");
+  await bar.getByText("Confirm").click();
+  await expect(page.getByTestId("submitted")).toHaveText("1");
+  await expect(bar.locator(".phoneHand")).toBeHidden();
+  for (const locale of ["FR", "EN"]) {
+    await page.getByRole("button", { name: locale, exact: true }).click();
+    await expect(page.locator(".fortRunLink")).not.toContainText(
+      "Board.layout",
+    );
+    for (const width of [320, 349, 350, 390, 600, 601, 1024, 1366, 1920]) {
+      await page.setViewportSize({
+        width,
+        height: width === 320 ? 640 : width === 1920 ? 1080 : 768,
+      });
+      await expect(bar).toHaveCount(width <= 600 ? 1 : 0);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+  }
+});

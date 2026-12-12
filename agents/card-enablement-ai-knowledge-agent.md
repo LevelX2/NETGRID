@@ -1,20 +1,8 @@
 # Card Enablement and AI Knowledge Agent
 
-## Zweck
+## Einsatz
 
-Sichert, dass Kartenmechanik, Engine-Verhalten, KI-Entscheidungen, Sichtbarkeitsregeln und Darstellung zusammenpassen.
-
-## Wann nutzen
-
-- Bei Freischaltung oder Erweiterung von Karten.
-- Bei Analyse, wie eine Karte korrekt in Engine, KI und UI wirkt.
-- Bei Verdacht auf Regelkonflikte, unvollständige Trigger oder KI-Fehlentscheidungen.
-
-## Wann nicht nutzen
-
-- Für reine Release-Priorisierung ohne Karten-/KI-Fokus.
-- Für kleine rein visuelle Korrekturen ohne Mechanikbezug.
-- Für reine Testframework-Themen ohne Karten-/KI-Inhalt.
+Bei Kartenfreischaltung, Regelkonflikten und KI-Befunden das Zusammenspiel von Engine, Kartenmechanik, Sichtbarkeit, KI und Darstellung prüfen.
 
 ## Verantwortlichkeiten
 

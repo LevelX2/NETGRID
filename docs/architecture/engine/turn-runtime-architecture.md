@@ -21,8 +21,16 @@ verwendeten Host über `hostDefinitionId`.
 Ein Daemon darf bei der Installation in einem anderen Daemon liegen und
 selbst Programme aufnehmen. Das gilt auch für zwei Exemplare von Afrit.
 Jeder Host zählt nur die MU seiner direkten Gäste. Für die Stärke eines
-Icebreakers zählt ausschließlich sein direkter Host. Ein volles Ziel bleibt
-ausgeschlossen. Bereits installierte Programme lassen sich durch diese
+Icebreakers zählt ausschließlich sein direkter Host. Ein voller Daemon
+erlaubt eine Installation mit Programmtrash, wenn das neue Programm nach
+dem Entfernen direkter Gäste hineinpasst. Das Angebot bindet den Daemon über
+`hostOnCardId` und nennt die fehlenden MU in `runnerHostMemoryToFree`.
+Die Fortsetzung behält Host, Ziel und Zahlung. Vor dem Bezahlen prüft die
+Engine die gewählten Gäste und die erreichbare Kapazität erneut. Ein
+ausgewählter Gast wie die Zetatech-Installationshilfe kann gemäß seinem
+Zahlungsvertrag noch zur Installation beitragen. Nach dem Trash prüft die
+normale Installation den Host am aktualisierten Brett. Die Runner-MU
+bleiben dabei unverändert. Bereits installierte Programme lassen sich durch diese
 Aktion nicht umhängen. Siehe [Errata 1.70, Afreet](../../source/Netrunner%20Errata%201.70.md#L1448).
 `canHostProgramOnDaemon` prüft das Angebot und die Ausführung,
 `visibleProgramHostInstallVariants` die öffentliche Projektion. Verlässt der

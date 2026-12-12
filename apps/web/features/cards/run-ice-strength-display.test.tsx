@@ -251,6 +251,32 @@ describe("run ICE strength display", () => {
     );
   });
 
+  it.each(["runner", "corp"] as const)(
+    "shows signed encounter strength below zero to %s",
+    (side) => {
+      const { state, wall } = fixture();
+      const view = getPlayerView(state, side);
+      const ice = view.servers
+        .flatMap((server) => server.ice)
+        .find((card) => card.instanceId === wall)!;
+      ice.strength = 2;
+      ice.effectiveRunQuote!.encounterStrength = -3;
+      const enriched = enrichVisibleCard(ice, detailsFor(ice, 2), view);
+      expect(enriched.strength).toBe(-3);
+      expect(strengthModifierBadgeValue(enriched)).toBe(-5);
+      expect(
+        iceStrengthBadgeValue(
+          enrichVisibleCard(ice, detailsFor(ice, null), view),
+        ),
+      ).toBe(-3);
+      expect(ice.strength).toBe(2);
+      delete ice.strength;
+      expect(enrichVisibleCard(ice, detailsFor(ice, 2), view).strength).toBe(
+        -3,
+      );
+    },
+  );
+
   it("rejects missing or mismatched encounter quotes instead of showing an unboosted value", () => {
     const setup = fixture();
     const state = passCoyote(setup.state, "continue");
@@ -259,6 +285,7 @@ describe("run ICE strength display", () => {
       "instance",
       "definition",
       "strength",
+      "fraction",
     ] as const) {
       const view = getPlayerView(state, "runner");
       const card = view.servers
@@ -271,6 +298,8 @@ describe("run ICE strength display", () => {
         card.effectiveRunQuote!.iceDefinitionId = COYOTE;
       if (invalid === "strength")
         delete card.effectiveRunQuote!.encounterStrength;
+      if (invalid === "fraction")
+        card.effectiveRunQuote!.encounterStrength = -1.5;
       expect(() => enrichVisibleCard(card, detailsFor(card), view)).toThrow(
         "ice_display_encounter_strength_quote_invalid",
       );

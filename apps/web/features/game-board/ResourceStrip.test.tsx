@@ -11,7 +11,38 @@ import {
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import de from "../../messages/de.json";
 import { actionSlotSideForView } from "./board-view-helpers";
-import { ActiveMatchResourceStrip } from "./ResourceStrip";
+import { BoardLayoutContext } from "./BoardLayout";
+import { ActiveMatchResourceStrip, ScoreAreaStat } from "./ResourceStrip";
+
+it.each([false, true])(
+  "shows the agenda total once in the player bar (has cards: %s)",
+  (interactive) => {
+    const html = renderToStaticMarkup(
+      <IntlProvider locale="de" messages={de} timeZone="UTC">
+        <BoardLayoutContext.Provider
+          value={{
+            columns: true,
+            phone: false,
+            preferColumns: true,
+            handInfo: true,
+            playerBars: true,
+          }}
+        >
+          <ScoreAreaStat
+            value="2 / 7"
+            interactive={interactive}
+            open={false}
+            highlighted={false}
+            onToggle={() => undefined}
+          />
+        </BoardLayoutContext.Provider>
+      </IntlProvider>,
+    );
+    expect(html.match(/>2 \/ 7</g)).toHaveLength(1);
+    expect(html.includes("<button")).toBe(interactive);
+    if (interactive) expect(html).toContain('aria-expanded="false"');
+  },
+);
 
 function renderStrip(state: GameState, side: Side) {
   const view = getPlayerView(state, side);

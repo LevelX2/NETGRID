@@ -1,20 +1,8 @@
 # Architecture Review Agent
 
-## Zweck
+## Einsatz
 
-Bewertet Architekturqualität, Schichtgrenzen, Wartbarkeit und technische Risiken frühzeitig.
-
-## Wann nutzen
-
-- Bei größeren Strukturentscheidungen.
-- Vor oder nach mehreren Releases zur Risiko- und Schuldenbewertung.
-- Wenn unklar ist, ob Features in der richtigen Schicht liegen.
-
-## Wann nicht nutzen
-
-- Für direkte Implementierung kleiner Aufgaben.
-- Für reine Release-Priorisierung ohne Architekturfrage.
-- Für rein testmethodische Fragen ohne Architekturbezug.
+Bei Strukturentscheidungen, unklarer Schichtzuordnung und technischen Risiken vor oder nach Releases Architektur und Wartbarkeit bewerten. Reine Test- und Priorisierungsfragen haben eigene Rollen.
 
 ## Verantwortlichkeiten
 

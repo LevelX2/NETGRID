@@ -152,6 +152,9 @@
       "seconds": "{seconds} seconds"
     },
     "cardSizes": {
+      "min": "Min.",
+      "max": "Max.",
+      "rangeHelp": "NETGRID uses the largest size that fits in the fewest rows. Set both values to the same number for a fixed size.",
       "title": "Card sizes",
       "localHelp": "Local display option, not part of match state",
       "tooltip": "Tooltip card",
@@ -176,7 +179,7 @@
         "title": "Hand cards",
         "board": "On the board",
         "desktop": "At the bottom of the window",
-        "help": "In large windows, your hand stays visible as you scroll. In smaller windows, it appears on the board."
+        "help": "Pin the hand on large screens. On portrait phones, expand it from the bottom bar."
       },
       "floatingActions": "Floating action window",
       "aiDebug": "Show AI decision window",
@@ -1392,6 +1395,7 @@
       "chooseActionHint": "Choose an action here, or select one of your cards or another visible game object on the board for more options.",
       "noAction": "No action in this window.",
       "turnActions": "Turn: {turn}  {actor} actions",
+      "barTurn": "Turn {turn} · Actions",
       "remainingActions": "{count} remaining"
     },
     "iceRezPayment": {
@@ -1740,6 +1744,27 @@
     }
   },
   "Board": {
+    "layout": {
+      "layout": "Game board",
+      "classic": "Classic",
+      "columns": "Playmat",
+      "extras": "Player bars at the top and bottom",
+      "mobileActive": "Portrait phones use the playmat and hand bar automatically. Player bars appear unless the game status strip is off. These settings apply to larger screens and landscape mode.",
+      "help": "The playmat arranges forts side by side. It is automatic on portrait phones.",
+      "fort": "Show fort",
+      "run": "Run on {fort}",
+      "installed": "{count} installed",
+      "close": "Close",
+      "hand": "Hand",
+      "actions": "Actions",
+      "choice": "Choice",
+      "timeline": "Run",
+      "rig": "Rig",
+      "status": "Game status",
+      "log": "Log",
+      "archives": "Discards",
+      "title": "Contents · {fort}"
+    },
     "clock": {
       "side": {
         "runner": "Runner",
@@ -1750,6 +1775,13 @@
       "paused": "Player clock paused",
       "waiting": "Waiting",
       "consumed": "used",
+      "matchDuration": "Match duration",
+      "budget": "Time budget",
+      "usedTime": "Used",
+      "timeLeft": "Time left",
+      "graceLeft": "Grace left",
+      "untilExpiry": "Until timeout",
+      "clockDetails": "Clock details for {side}",
       "remaining": "remaining",
       "ariaLabel": "Player time {value}: {owner}",
       "grace": "Grace {duration}",
@@ -1907,6 +1939,9 @@
       "laneEmpty": "{lane} empty",
       "currentIce": "Current ICE",
       "startAction": "Start {action}",
+      "runShort": "Run",
+      "chooseRun": "Choose a run on {server}",
+      "runUnavailable": "Run on {server} currently unavailable",
       "hiddenCorpHq": "Corp HQ: {count}, hidden cards",
       "emptyHq": "No cards in HQ."
     },
@@ -2992,6 +3027,8 @@
       "tagPreventionDeclined": "{subject}: declined tag avoidance; received {final} {final, select, 1 {tag} other {tags}} from {source}.",
       "subroutineDamageWindow": "{source}: subroutine {number} opens a damage window for {amount} {damage}.",
       "damagePrevention": "{subject}: prevented {prevented} damage with {source}; {final} damage remains.",
+      "programPendingHost": "{subject} is choosing programs to trash on {host} to install {program} there.",
+      "programHostedAfterTrash": "{subject} trashed {cards} and installed {program} on {host}.",
       "programPendingMu": "{subject}: selected {program} for installation; MU must be freed first.",
       "programInstalledAfterTrash": "{subject}: installed {program} in the rig and trashed {cards} to free enough MU.",
       "programInstallCancelled": "{subject}: cancelled the installation of {program} because not enough MU was freed.",

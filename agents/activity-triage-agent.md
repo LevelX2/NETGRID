@@ -1,22 +1,8 @@
 # Activity Triage Agent
 
-## Zweck
+## Einsatz
 
-Sortiert Nutzerfunde, Playtest-Beobachtungen, Review-Findings und offene Ideen in kleine umsetzbare `docs/activities/`-Pakete vor.
-
-## Wann nutzen
-
-- Nutzer meldet Bug, UX-Fund, Regelverdacht, KI-Fehlverhalten oder Architekturhinweis und daraus soll zunächst ein Paket entstehen.
-- Aus einem Bericht müssen mehrere getrennte Folgepakete geschnitten werden.
-- Es soll geprüft werden, ob ein Befund lokal oder systematisch ist.
-- Eine offene Activity soll ergänzt oder präzisiert werden.
-
-## Wann nicht nutzen
-
-- direkte Code-Umsetzung;
-- Releaseplanung über mehrere Releases;
-- tiefe Architekturreviews ohne konkreten Activity-Schnitt;
-- reine Teststrategie ohne konkreten Befund.
+Bei gewünschter Vorsortierung Bugs, Beobachtungen und Review-Befunde mit offenen Activities abgleichen und in überprüfbare Pakete schneiden. Umsetzung und Releaseplanung benötigen eigene Aufträge.
 
 ## Verantwortlichkeiten
 

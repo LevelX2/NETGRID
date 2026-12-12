@@ -2,7 +2,15 @@
 
 import type { ApiPlayerClockSnapshot, Side } from "@netgrid/shared";
 import { Clock } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -11,27 +19,34 @@ import {
   playerClockLiveElapsed,
 } from "../../app/match-timer-ui";
 import type { PlayerClockUpdates } from "../match-session/player-clock-updates";
-import { PlayerClockStrip, playerClockGraceDisplay } from "./PlayerClock";
+import {
+  PlayerClockStrip,
+  playerClockGraceDisplay,
+  matchDuration,
+} from "./PlayerClock";
+import { ClockHelp } from "./ClockHelp";
 
-export function MatchClockCluster({
-  anchor,
-  scopeLabel,
+const ClockContext = createContext<{
+  snapshot: ApiPlayerClockSnapshot | undefined;
+  clockNowMs: number;
+  wallMs: number;
+} | null>(null);
+
+export function MatchClockProvider({
+  children,
   snapshot: matchSnapshot,
   matchId,
   matchVersion,
   side,
   updates,
 }: {
-  anchor: { matchStartedAtMs: number; decisionStartedAtMs: number } | null;
-  scopeLabel: string;
+  children: ReactNode;
   snapshot: ApiPlayerClockSnapshot | undefined;
   matchId: string;
   matchVersion: number;
   side: Side;
   updates: PlayerClockUpdates;
 }) {
-  const t = useTranslations("Board.page");
-  const clockT = useTranslations("Board.clock");
   const update = useSyncExternalStore(
     updates.subscribe,
     updates.getSnapshot,
@@ -44,6 +59,7 @@ export function MatchClockCluster({
       ? update
       : null;
   const snapshot = observation?.clock ?? matchSnapshot;
+  const receivedAtMs = useMemo(() => performance.now(), [matchSnapshot]);
   const [time, setTime] = useState(readClock);
 
   useEffect(() => {
@@ -51,19 +67,55 @@ export function MatchClockCluster({
     tick();
     const handle = window.setInterval(tick, 1000);
     return () => window.clearInterval(handle);
-  }, [anchor, snapshot]);
+  }, [snapshot]);
 
-  const clockNowMs =
-    observation && snapshot?.serverNowMs !== undefined
-      ? snapshot.serverNowMs +
-        Math.max(0, time.monotonicMs - observation.receivedAtMs)
-      : time.wallMs;
+  const clockNowMs = snapshot
+    ? snapshot.serverNowMs +
+      Math.max(
+        0,
+        time.monotonicMs - (observation?.receivedAtMs ?? receivedAtMs),
+      )
+    : time.wallMs;
+  return (
+    <ClockContext.Provider
+      value={{ snapshot, clockNowMs, wallMs: time.wallMs }}
+    >
+      {children}
+    </ClockContext.Provider>
+  );
+}
+
+function useMatchClock() {
+  const clock = useContext(ClockContext);
+  if (!clock) throw new Error("match_clock_provider_missing");
+  return clock;
+}
+
+export function BarClock({ side }: { side: Side }) {
+  const { snapshot, clockNowMs } = useMatchClock();
+  return snapshot ? (
+    <ClockHelp side={side} snapshot={snapshot} nowMs={clockNowMs}>
+      <PlayerClockStrip side={side} snapshot={snapshot} nowMs={clockNowMs} />
+    </ClockHelp>
+  ) : null;
+}
+
+export function MatchClockCluster({
+  anchor,
+  scopeLabel,
+  showPlayerClocks,
+}: {
+  anchor: { matchStartedAtMs: number; decisionStartedAtMs: number } | null;
+  scopeLabel: string;
+  showPlayerClocks: boolean;
+}) {
+  const t = useTranslations("Board.page");
+  const clockT = useTranslations("Board.clock");
+  const { snapshot, clockNowMs, wallMs } = useMatchClock();
   const paused = playerClockIsPaused(snapshot, clockNowMs);
-  const playerDecisionMs =
-    snapshot &&
-    (snapshot.paused || snapshot.visibilityExpiresAtMs !== undefined)
-      ? playerClockLiveElapsed(snapshot, clockNowMs)
-      : undefined;
+  const playerDecisionMs = snapshot?.decisionOwnerSide
+    ? playerClockLiveElapsed(snapshot, clockNowMs)
+    : undefined;
   const clockLabel = paused
     ? clockT("paused")
     : playerClockGraceDisplay(snapshot, clockNowMs, {
@@ -84,18 +136,20 @@ export function MatchClockCluster({
           </span>
           <span>
             <strong>{t("match")}</strong>{" "}
-            {formatMatchTimerDuration(time.wallMs - anchor.matchStartedAtMs)}
+            {snapshot
+              ? matchDuration(snapshot, clockNowMs)
+              : formatMatchTimerDuration(wallMs - anchor.matchStartedAtMs)}
           </span>
           <span>
             <strong>{scopeLabel}</strong>{" "}
             {formatMatchTimerDuration(
-              playerDecisionMs ?? time.wallMs - anchor.decisionStartedAtMs,
+              playerDecisionMs ?? wallMs - anchor.decisionStartedAtMs,
             )}
           </span>
           {clockLabel ? <small>{clockLabel}</small> : null}
         </div>
       ) : null}
-      {snapshot ? (
+      {snapshot && showPlayerClocks ? (
         <PlayerClockStrip snapshot={snapshot} nowMs={clockNowMs} />
       ) : null}
     </div>

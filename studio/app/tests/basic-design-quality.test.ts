@@ -57,7 +57,12 @@ const roles: Role[] = [
   executable: true,
 }));
 type Claim = NonNullable<ReturnType<StudioStore["claim"]>>;
-function fixture(t: TestContext, withReferences = false, production = false) {
+function fixture(
+  t: TestContext,
+  withReferences = false,
+  production = false,
+  pool = false,
+) {
   const directory = mkdtempSync(path.join(tmpdir(), "netgrid-basic-design-"));
   const source: SourceBundle = {
     repository,
@@ -155,6 +160,9 @@ export const cardSpec = {
               production: {
                 runtimeRepository: repository,
                 workspaceRoot: path.join(directory, "production"),
+                ...(pool
+                  ? { sharedWorkspace: true as const, workerRoot: directory }
+                  : {}),
               },
             }
           : {}),
@@ -1532,6 +1540,380 @@ for (const paused of [false, true])
       "awaiting_approval",
     );
   });
+
+test("Modellüberlastung wartet begrenzt, behält die Freigabe und meldet anschließend Stillstand", (t) => {
+  const { store } = fixture(t, false, true, true);
+  const project = existingProject(store, 2, 2);
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "all" },
+  });
+  drain(store);
+  approveCard(store, 0);
+  for (let i = 0; i < 5; i++) finish(store, claim(store));
+  store.advanceProject();
+  const code = claim(store);
+  let art = claim(store);
+  finish(store, code);
+  const at = store.now();
+  let now = at;
+  store.now = () => now;
+  for (const delay of [30000, 120000, 300000]) {
+    store.fail(
+      art.task.id,
+      art.task.attemptToken!,
+      new StudioError("AGENT_STREAM_ERROR", "Selected model is at capacity."),
+    );
+    store.advanceProject();
+    assert.equal(store.claim({}), null);
+    assert.equal(store.snapshot().productionStall, undefined);
+    const id = art.task.id;
+    const attempt = art.task.attempt;
+    now += delay;
+    art = claim(store);
+    assert.equal(art.task.id, id);
+    assert.equal(art.task.attempt, attempt + 1);
+    assert.equal(art.task.sessionId, null);
+  }
+  store.fail(
+    art.task.id,
+    art.task.attemptToken!,
+    new StudioError("AGENT_STREAM_ERROR", "Selected model is at capacity."),
+  );
+  store.advanceProject();
+  assert.equal(store.claim({}), null);
+  now += 61000;
+  assert.equal(store.claim({}), null);
+  assert.match(store.snapshot().productionStall!, /AGENT_STREAM_ERROR/);
+  assert.equal(store.claim({}), null);
+  assert.equal(
+    store.snapshot().events.filter((e) => e.type === "production.stalled")
+      .length,
+    1,
+  );
+});
+test("Fehlerhafte Illustration lässt die parallele Umsetzung einschließlich Claim und Wiederaufnahme intakt", (t) => {
+  const { store } = fixture(t, false, true, true);
+  const project = existingProject(store, 2, 2);
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "all" },
+  });
+  drain(store);
+  const order = approveCard(store, 0);
+  for (let i = 0; i < 5; i++) finish(store, claim(store));
+  store.advanceProject();
+  const code = claim(store);
+  const art = claim(store);
+  assert.match(art.input.basicDesign!.protocol, /check-art\.mjs/);
+  store.fail(
+    art.task.id,
+    art.task.attemptToken!,
+    new StudioError("ART_MANIFEST_INVALID", "Ungültiges Manifest"),
+  );
+  store.advanceProject();
+  command(store, "retry", { sessionId: order.id, taskId: art.task.id });
+  command(store, "start", { sessionId: order.id });
+  const retry = claim(store);
+  assert.equal(art.task.id, retry.task.id);
+  assert.equal(retry.task.attempt, 2);
+  store.assertProductionCurrent(code.task.id, code.task.attemptToken!);
+  finish(store, code);
+  assert.equal(store.claim({}), null);
+  finish(store, retry);
+  assert.equal(claim(store).task.basicDesign!.productionStage, "layout");
+});
+
+test("Freigabe während der Produktionspause bleibt bis zur zentralen Fortsetzung eingereiht", (t) => {
+  const { store } = fixture(t, false, true, true);
+  const project = existingProject(store, 2, 2);
+  productionCommand(store, "pause_production");
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "all" },
+  });
+  drain(store);
+  const order = approveCard(store, 0);
+  store.advanceProject();
+  assert.equal(store.claim({}), null);
+  const waiting = store
+    .snapshot()
+    .basicDesignOrders.find((o) => o.id === order.id)!;
+  assert.equal(waiting.status, "queued");
+  assert.ok(waiting.approval);
+  productionCommand(store, "resume_production");
+  store.advanceProject();
+  assert.equal(claim(store).task.basicDesign?.sessionId, order.id);
+});
+
+function queuedCards(t: TestContext, indexes: number[]) {
+  const { store, open } = fixture(t, false, true, true);
+  const project = existingProject(store, 6, 6);
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "all" },
+  });
+  drain(store);
+  const ids = indexes.map((i) => {
+    const order = approveCard(store, i);
+    for (let j = 0; j < 5; j++) finish(store, claim(store));
+    store.advanceProject();
+    command(store, "pause", { sessionId: order.id });
+    return order.id;
+  });
+  return { store, open, ids };
+}
+function productionCommand(
+  store: StudioStore,
+  action: "pause_production" | "resume_production",
+) {
+  return command(store, action, {
+    expectedProductionHash: store.snapshot().productionControlHash,
+  });
+}
+
+test("Zentrale Produktionspause lässt Arbeit auslaufen, sperrt Folgestufen und lässt Konflikte gesperrt", (t) => {
+  const { store, open, ids } = queuedCards(t, [0, 1, 2]);
+  const stale = store.snapshot().productionControlHash;
+  productionCommand(store, "resume_production");
+  assert.throws(
+    () => command(store, "pause_production", { expectedProductionHash: stale }),
+    { code: "PRODUCTION_CONTROL_CHANGED" },
+  );
+  const active = [claim(store), claim(store)];
+  assert.ok(
+    active.every(
+      (c) => c.task.basicDesign?.productionStage === "implementation",
+    ),
+  );
+  productionCommand(store, "pause_production");
+  assert.equal(store.snapshot().productionPaused, true);
+  assert.throws(() => productionCommand(store, "resume_production"), {
+    code: "PRODUCTION_DRAINING",
+  });
+  assert.throws(() => command(store, "start", { sessionId: ids[2] }), {
+    code: "PRODUCTION_PAUSED",
+  });
+  assert.equal(store.claim({}), null);
+  finish(store, active[0]!);
+  store.fail(
+    active[1]!.task.id,
+    active[1]!.task.attemptToken!,
+    new StudioError("PRODUCTION_REBASE_CONFLICT", "Konflikt"),
+  );
+  store.advanceProject();
+  assert.equal(store.claim({}), null);
+  const saved = store
+    .snapshot()
+    .tasks.find((t) => t.id === active[0]!.task.id)!;
+  assert.equal(saved.status, "accepted");
+  assert.equal(
+    saved.productionWorkerSlot,
+    active[0]!.input.basicDesign!.production!.workerSlot,
+  );
+  assert.equal(
+    store.snapshot().tasks.find((t) => t.id === active[1]!.task.id)!.status,
+    "failed",
+  );
+  store.close();
+  const next = open();
+  assert.equal(next.snapshot().productionPaused, true);
+  assert.equal(next.claim({}), null);
+  productionCommand(next, "resume_production");
+  assert.equal(next.snapshot().productionPaused, false);
+  assert.equal(
+    next.snapshot().tasks.find((t) => t.id === saved.id)!.status,
+    "accepted",
+  );
+  assert.equal(
+    next
+      .snapshot()
+      .basicDesignOrders.find((o) => o.runId === active[1]!.task.runId)!.status,
+    "paused",
+  );
+  assert.notEqual(claim(next).task.runId, active[1]!.task.runId);
+});
+test("Modellwechsel bindet wartende Karten beim Fortsetzen an Modell und Denkintensität der neuen Rolle", (t) => {
+  const { store, open, ids } = queuedCards(t, [0]);
+  const old = store
+    .snapshot()
+    .tasks.find((t) => t.basicDesign?.productionStage === "implementation")!;
+  store.transaction((state) => {
+    const pending = state.tasks.find((t) => t.id === old.id)!;
+    pending.execution = {
+      requested: { model: "old", reasoningEffort: "high", source: "fixture" },
+      observed: null,
+    };
+    pending.sessionId = "previous-model";
+  });
+  store.close();
+  const next = open(
+    "basic-test",
+    roles.map((r) =>
+      r.id !== "implementation"
+        ? r
+        : {
+            ...r,
+            revision: hash("new"),
+            execution: {
+              model: "new",
+              reasoningEffort: "max",
+              source: "fixture",
+            },
+          },
+    ),
+  );
+  command(next, "start", { sessionId: ids[0] });
+  const c = claim(next);
+  assert.equal(c.task.id, old.id);
+  assert.equal(c.task.sessionId, null);
+  assert.equal(c.input.execution?.model, "new");
+  assert.equal(c.input.execution?.reasoningEffort, "max");
+  assert.equal(c.task.roleRevision, hash("new"));
+});
+test("Konfliktarme Vergabe bevorzugt andere Kartentypen und nutzt auch den letzten freien Platz", (t) => {
+  const { store, ids } = queuedCards(t, [0, 1, 5]);
+  productionCommand(store, "resume_production");
+  const codes = [claim(store), claim(store), claim(store)];
+  assert.deepEqual(
+    codes.map((c) => c.task.basicDesign?.sessionId),
+    [ids[0], ids[2], ids[1]],
+  );
+  assert.ok(
+    codes.every(
+      (c) => c.task.basicDesign?.productionStage === "implementation",
+    ),
+  );
+});
+
+test("Vorproduktion illustriert die vierte Karte ohne freien Codeplatz und gibt den ersten Platz vor Layoutabschluss frei", (t) => {
+  const { store } = fixture(t, false, true, true);
+  const project = existingProject(store, 4, 4);
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "all" },
+  });
+  drain(store);
+  const prepared = [];
+  for (let i = 0; i < 4; i++) {
+    const order = approveCard(store, i);
+    for (let j = 0; j < 5; j++) finish(store, claim(store));
+    store.advanceProject();
+    command(store, "pause", { sessionId: order.id });
+    prepared.push(order.id);
+  }
+  for (const sessionId of prepared) command(store, "start", { sessionId });
+  const codes: Claim[] = [];
+  const arts: Claim[] = [];
+  for (let i = 0; i < 80; i++) {
+    store.advanceProject();
+    const c = store.claim({});
+    if (!c) break;
+    if (c.task.basicDesign?.productionStage === "implementation") {
+      codes.push(c);
+      continue;
+    }
+    if (c.task.basicDesign?.productionStage === "illustration") arts.push(c);
+    finish(store, c);
+  }
+  assert.equal(codes.length, 3);
+  assert.equal(arts.length, 4);
+  const ahead = arts.find(
+    (a) => !codes.some((c) => a.task.runId === c.task.runId),
+  )!;
+  assert.equal(ahead.input.basicDesign!.production!.workerSlot, undefined);
+  assert.ok(ahead.input.basicDesign!.production!.parallel);
+  finish(store, codes[0]!);
+  const layout = claim(store);
+  assert.equal(layout.task.basicDesign?.productionStage, "layout");
+  assert.equal(layout.input.basicDesign!.production!.workerSlot, undefined);
+  assert.equal(store.snapshot().sharedProductionOwnerTaskId, null);
+  store.fail(
+    layout.task.id,
+    layout.task.attemptToken!,
+    new StudioError("PRODUCTION_LAYOUT_INVALID", "Layout fehlerhaft"),
+  );
+  store.advanceProject();
+  const next = claim(store);
+  assert.equal(next.task.runId, ahead.task.runId);
+  assert.equal(next.task.basicDesign?.productionStage, "implementation");
+  assert.equal(
+    next.input.basicDesign!.production!.workspace,
+    codes[0]!.input.basicDesign!.production!.workspace,
+  );
+});
+test("Drei Worker reservieren getrennte Karten, Illustration läuft vor Codeannahme und Layout wartet auf beide", (t) => {
+  const { store, open } = fixture(t, false, true, true);
+  const project = existingProject(store, 4, 4);
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "all" },
+  });
+  drain(store);
+  const codes: Claim[] = [];
+  let art: Claim | undefined;
+  for (let i = 0; i < 4; i++) approveCard(store, i);
+  for (let i = 0; i < 60; i++) {
+    store.advanceProject();
+    const next = store.claim({});
+    if (!next) break;
+    const stage = next.task.basicDesign?.productionStage;
+    if (stage === "implementation") codes.push(next);
+    else if (stage === "illustration") art = next;
+    else finish(store, next);
+  }
+  assert.equal(codes.length, 3);
+  assert.equal(
+    new Set(codes.map((c) => c.input.basicDesign!.production!.workspace)).size,
+    3,
+  );
+  assert.equal(
+    new Set(codes.map((c) => c.input.basicDesign!.production!.definitionId))
+      .size,
+    3,
+  );
+  assert.equal(
+    new Set(
+      codes.map((c) => c.input.basicDesign!.production!.printing!.printingId),
+    ).size,
+    3,
+  );
+  assert.ok(art);
+  assert.equal(art.task.runId, codes[0]!.task.runId);
+  assert.notEqual(
+    art.input.basicDesign!.production!.workspace,
+    codes[0]!.input.basicDesign!.production!.workspace,
+  );
+  assert.equal(store.claim({}), null);
+  finish(store, art);
+  const secondArt = claim(store);
+  assert.equal(secondArt.task.basicDesign?.productionStage, "illustration");
+  finish(store, codes[0]!);
+  const layout = claim(store);
+  assert.equal(layout.task.basicDesign!.productionStage, "layout");
+  assert.equal(layout.task.runId, codes[0]!.task.runId);
+  assert.equal(
+    layout.input.basicDesign!.production!.sharedWorkspace,
+    undefined,
+  );
+  assert.equal(layout.input.basicDesign!.production!.privateLayout, true);
+  assert.notEqual(
+    layout.input.basicDesign!.production!.workspace,
+    codes[0]!.input.basicDesign!.production!.workspace,
+  );
+  assert.equal(layout.task.dependsOn.length, 2);
+  store.close();
+  const restarted = open();
+  const resumed = claim(restarted);
+  assert.ok(
+    [...codes.slice(1), secondArt, layout].some(
+      (c) =>
+        c.task.id === resumed.task.id &&
+        c.input.basicDesign!.production!.workspace ===
+          resumed.input.basicDesign!.production!.workspace,
+    ),
+  );
+});
 
 for (const interruption of [
   "process_exit",

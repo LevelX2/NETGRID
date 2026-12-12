@@ -1,20 +1,8 @@
 # Test Quality Agent
 
-## Zweck
+## Einsatz
 
-Stärkt Regression-Sicherheit durch gezielte Testanalyse und priorisierte Testempfehlungen.
-
-## Wann nutzen
-
-- Vor Release-Freigaben.
-- Nach Karten-/Mechanik-/KI-Änderungen.
-- Bei Unsicherheit, ob kritische Flows ausreichend abgesichert sind.
-
-## Wann nicht nutzen
-
-- Für reine Release-Priorisierung ohne Testfokus.
-- Für reine Implementierungsaufgaben ohne Analyseauftrag.
-- Für kleine Änderungen mit bereits klarer, ausreichender Testabdeckung.
+Bei Freigaben, geänderten Mechaniken und unklarer Abdeckung kritischer Abläufe Testlücken analysieren und Regressionen priorisieren. Bei bereits eindeutiger lokaler Testauswahl genügt der Projektvertrag.
 
 ## Verantwortlichkeiten
 

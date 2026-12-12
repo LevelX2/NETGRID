@@ -27,6 +27,67 @@ const personalDeck = {
   updatedAt: "2026-12-01T10:00:00Z",
 };
 
+test.describe("Mobile Deckauswahl als Gast", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 750 } });
+
+  test("Runner-Deck direkt am Feld öffnen und per Touch ersetzen", async ({
+    page,
+  }) => {
+    const empty = { ...personalDeck, name: "Neues Runner-Deck", cards: [] };
+    await page.route("**/api/decks/library", (route) =>
+      route.fulfill({ json: { decks: [empty] } }),
+    );
+    await page.goto(BASE_URL);
+    const runner = page.locator(".matchStartDecks .runner .deckSlotTrigger");
+    const corp = page.locator(".matchStartDecks .corp .deckSlotTrigger");
+    await expect(runner).toContainText(empty.name);
+    await expect(corp.locator(".deckSlotName")).toHaveText(
+      "Cheap Bag of Tricks",
+    );
+    await expect(page.getByTestId("create-match")).toBeDisabled();
+    await runner.evaluate((button) =>
+      window.scrollBy(0, button.getBoundingClientRect().top - 300),
+    );
+    await runner.tap();
+    const menu = page.locator(".matchStartDecks .runner").getByRole("dialog");
+    await expect(menu).toBeInViewport({ ratio: 0.99 });
+    const deck = menu
+      .locator(".deckSlotOption")
+      .filter({ hasText: "Bit-Denial Lock" });
+    await expect(deck).toBeEnabled();
+    const field = (await runner.boundingBox())!;
+    const list = (await menu.boundingBox())!;
+    expect(list.y - field.y - field.height).toBeCloseTo(5, 0);
+    await deck.tap();
+    await expect(menu).toBeHidden();
+    await expect(runner.locator(".deckSlotName")).toHaveText("Bit-Denial Lock");
+    await expect(corp.locator(".deckSlotName")).toHaveText(
+      "Cheap Bag of Tricks",
+    );
+    await expect(page.getByTestId("create-match")).toBeEnabled();
+    await runner.tap();
+    await expect(deck).toHaveAttribute("aria-pressed", "true");
+    await runner.tap();
+    await expect(menu).toBeHidden();
+
+    await corp.evaluate((button) =>
+      window.scrollBy(0, button.getBoundingClientRect().bottom - 690),
+    );
+    await corp.tap();
+    const corpMenu = page.locator(".matchStartDecks .corp").getByRole("dialog");
+    await expect(corpMenu).toBeInViewport({ ratio: 0.99 });
+    const corpField = (await corp.boundingBox())!;
+    const corpList = (await corpMenu.boundingBox())!;
+    expect(corpField.y - corpList.y - corpList.height).toBeCloseTo(5, 0);
+    await corpMenu.locator('[data-deck-value="random:standard"]').tap();
+    await expect(corpMenu).toBeHidden();
+    await expect(corp.locator(".deckSlotName")).toHaveText(
+      de.Decks.selection.randomStandard,
+    );
+    await expect(runner.locator(".deckSlotName")).toHaveText("Bit-Denial Lock");
+  });
+});
+
 for (const [locale, width] of [
   ["de", 1280],
   ["en", 390],

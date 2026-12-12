@@ -329,6 +329,40 @@ export function buildPlayerViewProjection(
             ),
           }
         : undefined;
+    const installedRoot = server.root.map((id) => {
+      const visibleRoot = visibleCorpCard(
+        state,
+        id,
+        side,
+        "root",
+        includeRunnerRootObservations,
+      );
+      const continuationQuote =
+        side === "corp" && visibleRoot.type === "agenda"
+          ? visibleCorpScoreContinuationQuote(state, id, server.id)
+          : undefined;
+      const counterBankPreparationQuote =
+        side === "corp"
+          ? visibleCorpCounterBankPreparationQuote(state, id)
+          : undefined;
+      const restrictedCreditBankQuote =
+        side === "corp"
+          ? visibleCorpRestrictedCreditBankQuote(state, id)
+          : undefined;
+      const currentPassTaxRezQuote =
+        side === "corp"
+          ? visibleCorpPassTaxRezQuote(state, id, legalActions)
+          : undefined;
+      return {
+        ...visibleRoot,
+        ...(currentPassTaxRezQuote ? { currentPassTaxRezQuote } : {}),
+        ...(continuationQuote
+          ? { scoreContinuationQuote: continuationQuote }
+          : {}),
+        ...(counterBankPreparationQuote ? { counterBankPreparationQuote } : {}),
+        ...(restrictedCreditBankQuote ? { restrictedCreditBankQuote } : {}),
+      };
+    });
     return {
       id: server.id,
       label: server.label,
@@ -358,44 +392,10 @@ export function buildPlayerViewProjection(
       root:
         server.id === "archives"
           ? visibleCorpArchives(state, side)
-          : server.root.map((id) => {
-              const visibleRoot = visibleCorpCard(
-                state,
-                id,
-                side,
-                "root",
-                includeRunnerRootObservations,
-              );
-              const continuationQuote =
-                side === "corp" && visibleRoot.type === "agenda"
-                  ? visibleCorpScoreContinuationQuote(state, id, server.id)
-                  : undefined;
-              const counterBankPreparationQuote =
-                side === "corp"
-                  ? visibleCorpCounterBankPreparationQuote(state, id)
-                  : undefined;
-              const restrictedCreditBankQuote =
-                side === "corp"
-                  ? visibleCorpRestrictedCreditBankQuote(state, id)
-                  : undefined;
-              const currentPassTaxRezQuote =
-                side === "corp"
-                  ? visibleCorpPassTaxRezQuote(state, id, legalActions)
-                  : undefined;
-              return {
-                ...visibleRoot,
-                ...(currentPassTaxRezQuote ? { currentPassTaxRezQuote } : {}),
-                ...(continuationQuote
-                  ? { scoreContinuationQuote: continuationQuote }
-                  : {}),
-                ...(counterBankPreparationQuote
-                  ? { counterBankPreparationQuote }
-                  : {}),
-                ...(restrictedCreditBankQuote
-                  ? { restrictedCreditBankQuote }
-                  : {}),
-              };
-            }),
+          : installedRoot,
+      ...(server.id === "archives" && installedRoot.length
+        ? { archivesInstalledRoot: installedRoot }
+        : {}),
       ...(statuses.length > 0 ? { statuses } : {}),
       ...counterDisplaysField([
         ...(poxCounterDisplaysForServer(state, server.id) ?? []),

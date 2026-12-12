@@ -2205,6 +2205,12 @@ MU der auswählbaren Wurzel. Gedruckte MU von auf einem Daemon gehosteten
 Kindern wird nicht als zusätzliche Opferkapazität erfunden. Andere kanonische
 Hostmechaniken behalten ihren tatsächlichen MU-Vertrag. Fehlende oder
 zyklische eigene Hostbindungen scheitern mit strukturierter Diagnose.
+Für die Installation mit Programmtrash in einem vollen Daemon bindet der
+Plan das Opfer anhand der Zielinstanz `hostOnCardId` und des von der Engine
+angegebenen Bedarfs `runnerHostMemoryToFree`. Nur direkte Gäste dieses
+Daemons stellen dort MU bereit. Der Verlust ihrer eigenen Gäste fließt
+weiterhin in die Bewertung ein. Die native Regression steht in
+`runner-paid-program-trash-real-engine.test.ts`.
 Choice-ID, StateVersion, Planinstanz, Executor und ursprünglicher Step
 bleiben bei der reinen Optionsauflösung unverändert.
 

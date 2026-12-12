@@ -82,6 +82,7 @@ import {
 type CardDetailsById = Parameters<typeof enrichVisibleCard>[1];
 
 export function RunTimelineOverlay({
+  inline = false,
   view,
   legalActions,
   runActions,
@@ -93,6 +94,7 @@ export function RunTimelineOverlay({
   onChoiceOption,
   onCorpRunAutoPassEnabled,
 }: {
+  inline?: boolean;
   view: PlayerView;
   legalActions: LegalAction[];
   runActions: LegalAction[];
@@ -123,11 +125,12 @@ export function RunTimelineOverlay({
         ),
   );
   useEffect(() => {
+    if (inline) return;
     window.localStorage.setItem(
       RUN_OVERLAY_POSITION_STORAGE_KEY,
       serializeOverlayPositionPreference(position),
     );
-  }, [position]);
+  }, [position, inline]);
   const run = view.run;
   if (!run) return null;
 
@@ -266,7 +269,7 @@ export function RunTimelineOverlay({
     <div
       ref={overlayRef}
       className={`runTimelineOverlay ${position.kind === "custom" ? "custom" : ""}`}
-      style={positionStyle}
+      style={inline ? undefined : positionStyle}
       aria-live="polite"
       aria-atomic="true"
     >
@@ -277,15 +280,15 @@ export function RunTimelineOverlay({
       >
         <div
           className="runTimelineHead runTimelineDragHandle"
-          onPointerDown={startDrag}
+          onPointerDown={inline ? undefined : startDrag}
           onPointerMove={dragOverlay}
           onPointerUp={stopDrag}
           onPointerCancel={stopDrag}
-          title={t("moveWindow")}
-          aria-label={t("moveWindow")}
+          title={inline ? undefined : t("moveWindow")}
+          aria-label={inline ? undefined : t("moveWindow")}
         >
           <Route size={18} />
-          <Move size={15} aria-hidden="true" />
+          {!inline && <Move size={15} aria-hidden="true" />}
           <RunTimelineHeading
             view={view}
             serverLabel={serverDisplayLabel(run.attackedServerId)}
@@ -618,7 +621,7 @@ export function RunTimelineOverlay({
   );
 
   if (typeof document === "undefined") return null;
-  return createPortal(overlay, document.body);
+  return inline ? overlay : createPortal(overlay, document.body);
 }
 
 const RUN_PHASE_OPPORTUNITY_META: Record<

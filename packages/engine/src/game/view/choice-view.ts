@@ -18,6 +18,7 @@ import { projectHqInstallRezOptionQuote } from "../payment";
 import { isBlindTraceProfile } from "../trace/trace-rules-profile";
 import { corpPrintedSubroutineFollowupQuote } from "./printed-subroutine-followup-quote";
 import { runnerProgramTrashQuote } from "./runner-program-trash-quote";
+import { programReplacementMemory } from "../install/program-replacement-memory";
 import { runnerPreventionOptionQuote } from "./runner-prevention-option-quote";
 import { runnerRunPaymentOptionQuote } from "./runner-run-payment-quote";
 import { corpIceInstallChoiceQuote } from "./corp-ice-install-choice-quote";
@@ -93,6 +94,20 @@ export function visibleChoice(
         ? { sourceCardDefinitionId: choice.sourceCardDefinitionId }
         : {}),
       ...(choice.continuation ? { continuation: choice.continuation } : {}),
+      ...(choice.continuation?.family === "runner_program_trash_before_install"
+        ? {
+            programInstallMemory: programReplacementMemory(
+              state,
+              choice.continuation.sourceCardInstanceId,
+              choice.options.map(({ value }) => {
+                if (typeof value !== "string")
+                  throw Error("program_trash_install_option_missing");
+                return value;
+              }),
+              choice.continuation.hostOnCardId,
+            ),
+          }
+        : {}),
       ...(choice.continuation?.family === "corp_scored_agenda_hq_shuffle"
         ? {
             hqAgendaShuffleCreditsPresentation: {

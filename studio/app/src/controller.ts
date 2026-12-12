@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import {
   WorkerFailure,
@@ -13,11 +13,18 @@ import { basicDesignCapacity } from "./basic-design-capacity.ts";
 import { stagesForProduction } from "./production-contract.ts";
 import {
   commitSharedStage,
+  prepareSharedStage,
   readSharedStageOutput,
 } from "./shared-production.ts";
 import { WorkerDeadline } from "./worker-deadline.ts";
-import type { ProductionSourceWait } from "./production-code-rebase.ts";
 import {
+  withProductionSource,
+  type ProductionSourceWait,
+} from "./production-code-rebase.ts";
+import { checkWorker, recoverWorker } from "./production-pool.ts";
+import {
+  cleanupLayout,
+  recoverLayout,
   prepareProduction,
   verifyProduction,
   cleanupProduction,
@@ -135,9 +142,19 @@ export class StudioController {
     }, 1000);
     this.tick();
   }
+  private quietRevision = -1;
+  private nextScan = 0;
   tick(): void {
     if (this.stopped) return;
     this.store.heartbeat();
+    // An unchanged production queue has no new dependency to dispatch.
+    // Commands, activity and completions invalidate this immediately.
+    if (
+      this.quietRevision === this.store.dispatchRevision &&
+      performance.now() < this.nextScan
+    )
+      return;
+    const before = this.store.dispatchRevision;
     this.store.advanceProject();
     const current = this.store.executionState();
     for (const [id, signal] of this.active)
@@ -145,10 +162,15 @@ export class StudioController {
         signal.abort();
     for (
       let slot = this.active.size;
-      slot < (current.run?.limits.concurrency ?? 0);
+      slot <
+      (current.run?.limits.concurrency ?? 0) +
+        (this.store.production?.workerRoot &&
+        current.run?.limits.concurrency === 3
+          ? 1
+          : 0);
       slot++
     ) {
-      const claim = this.store.claim(this.environment());
+      const claim = this.store.claim(() => this.environment());
       if (!claim) break;
       const { task, input } = claim;
       const token = task.attemptToken!;
@@ -163,12 +185,19 @@ export class StudioController {
           ),
         ),
       );
-      const done = this.executeTask(
-        task,
-        input,
-        token,
-        abort,
-        deadline.waitingForSource,
+      const stage = input.basicDesign?.production;
+      const run = () =>
+        this.executeTask(task, input, token, abort, deadline.waitingForSource);
+      // A shared stage owns the checkout until its commit. Isolated workers
+      // take this same queue only when validating and publishing their result.
+      const done = (
+        stage?.sharedWorkspace
+          ? withProductionSource(
+              stage.sourceRepository,
+              run,
+              deadline.waitingForSource,
+            )
+          : run()
       )
         .catch((error) => {
           if (!this.store.closed) this.store.fail(task.id, token, error);
@@ -190,7 +219,30 @@ export class StudioController {
         );
       });
     }
+    if (
+      this.store.production?.workerRoot &&
+      this.store.dispatchRevision === before &&
+      current.run?.limits.maxMinutes === null &&
+      current.tasks.some(
+        (task) =>
+          (task.status === "running" || task.status === "queued") &&
+          task.basicDesign?.kind === "production",
+      )
+    ) {
+      this.quietRevision = before;
+      this.nextScan = performance.now() + 5000;
+    }
     this.onChange();
+  }
+  async clearLayout(input: AgentInput) {
+    try {
+      await cleanupLayout(input.basicDesign!.production!);
+    } catch (error) {
+      this.store.productionCleanupProblem(
+        input.basicDesign!.sessionId,
+        error instanceof Error ? error.message : String(error),
+      );
+    }
   }
   async executeTask(
     task: Task,
@@ -204,6 +256,55 @@ export class StudioController {
     const production = input.basicDesign?.stage === "production";
     if (production) {
       this.store.assertProductionCurrent(task.id, token);
+      const stage = input.basicDesign!.production!;
+      if (
+        (stage.workerSlot || stage.parallel) &&
+        (stage.stage !== "layout" || stage.privateLayout) &&
+        existsSync(
+          path.join(
+            stage.jobDirectory,
+            stage.stage !== "illustration"
+              ? "worker-output.json"
+              : "shared-illustration.json",
+          ),
+        )
+      ) {
+        const saved = await withProductionSource(
+          stage.sourceRepository,
+          async () => {
+            abort.signal.throwIfAborted();
+            this.store.assertProductionCurrent(task.id, token);
+            if (stage.stage === "illustration") {
+              const target = {
+                ...stage,
+                workspace: stage.sourceRepository,
+                sharedWorkspace: true as const,
+              };
+              prepareSharedStage(
+                target,
+                input.basicDesign!.approval!.decisionHash!,
+              );
+              return readSharedStageOutput(target);
+            }
+            if (stage.privateLayout)
+              return recoverLayout(
+                stage,
+                input.basicDesign!.approval!.decisionHash!,
+              );
+            checkWorker(stage);
+            return recoverWorker(
+              stage,
+              input.basicDesign!.approval!.decisionHash!,
+            );
+          },
+          sourceWait,
+        );
+        if (saved) {
+          this.store.finish(task.id, token, saved);
+          if (stage.privateLayout) await this.clearLayout(input);
+          return;
+        }
+      }
       await prepareProduction(input, abort.signal, sourceWait);
       this.store.assertProductionCurrent(task.id, token);
       if (input.basicDesign?.production?.sharedWorkspace) {
@@ -274,9 +375,13 @@ export class StudioController {
             commitSharedStage(input.basicDesign.production, output);
           }
           this.store.finish(task.id, token, output);
+          if (input.basicDesign?.production?.privateLayout)
+            await this.clearLayout(input);
           if (
             production &&
             !input.basicDesign!.production!.sharedWorkspace &&
+            !input.basicDesign!.production!.workerSlot &&
+            !input.basicDesign!.production!.parallel &&
             stagesForProduction(input.basicDesign!.production!).at(-1) ===
               input.basicDesign!.production!.stage
           ) {

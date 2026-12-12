@@ -152,6 +152,9 @@
       "seconds": "{seconds} Sekunden"
     },
     "cardSizes": {
+      "min": "Min.",
+      "max": "Max.",
+      "rangeHelp": "NETGRID nutzt so wenige Reihen wie möglich und wählt dafür die größten Karten. Gleiche Werte legen die Größe fest.",
       "title": "Kartengrößen",
       "localHelp": "Lokale Anzeigeoption, kein Match-State",
       "tooltip": "Tooltip-Karte",
@@ -176,7 +179,7 @@
         "title": "Handkarten",
         "board": "Im Spielfeld",
         "desktop": "Am unteren Fensterrand",
-        "help": "In großen Fenstern bleibt deine Hand beim Scrollen sichtbar. In kleineren Fenstern erscheint sie im Spielfeld."
+        "help": "Am unteren Rand bleibt die Hand auf großen Bildschirmen sichtbar. Im Handy-Hochformat lässt sie sich unten aufklappen."
       },
       "floatingActions": "Aktionsfenster schwebend",
       "aiDebug": "KI-Entscheidungsfenster anzeigen",
@@ -1392,6 +1395,7 @@
       "chooseActionHint": "Wähle hier eine Aktion oder wähle im Spielfeld eine eigene Spielkarte bzw. ein sichtbares Spielobjekt für weitere Optionen.",
       "noAction": "Keine Aktion in diesem Fenster.",
       "turnActions": "Zug: {turn}  {actor} Aktionen",
+      "barTurn": "Zug {turn} · Aktionen",
       "remainingActions": "noch {count}"
     },
     "iceRezPayment": {
@@ -1740,6 +1744,27 @@
     }
   },
   "Board": {
+    "layout": {
+      "layout": "Spielfeld",
+      "classic": "Klassisch",
+      "columns": "Spielmatte",
+      "extras": "Spielerleisten oben und unten",
+      "mobileActive": "Im Hochformat sind Spielmatte und Handleiste automatisch aktiv. Die Spielerleisten erscheinen, solange der Spielstandsstreifen eingeschaltet ist oder auf „Auto“ steht. Die Auswahl hier gilt für größere Fenster und das Querformat.",
+      "help": "Die Spielmatte ordnet Forts nebeneinander an. Auf dem Handy im Hochformat ist sie automatisch aktiv.",
+      "fort": "Fort anzeigen",
+      "run": "Run auf {fort}",
+      "installed": "{count} installiert",
+      "close": "Schließen",
+      "hand": "Hand",
+      "actions": "Aktionen",
+      "choice": "Auswahl",
+      "timeline": "Run",
+      "rig": "Rig",
+      "status": "Spielstand",
+      "log": "Chronik",
+      "archives": "Ablage",
+      "title": "Fortinhalt · {fort}"
+    },
     "clock": {
       "side": {
         "runner": "Runner",
@@ -1750,6 +1775,13 @@
       "paused": "Spieleruhr pausiert",
       "waiting": "Wartet",
       "consumed": "verbraucht",
+      "matchDuration": "Matchdauer",
+      "budget": "Zeitkonto",
+      "usedTime": "Verbraucht",
+      "timeLeft": "Restzeit",
+      "graceLeft": "Restliche Kulanz",
+      "untilExpiry": "Bis zum Zeitablauf",
+      "clockDetails": "Zeitdetails für {side}",
       "remaining": "verbleibend",
       "ariaLabel": "Spielerzeit {value}: {owner}",
       "grace": "Kulanz {duration}",
@@ -1907,6 +1939,9 @@
       "laneEmpty": "{lane} leer",
       "currentIce": "Aktuelles ICE",
       "startAction": "{action} starten",
+      "runShort": "Run",
+      "chooseRun": "Run auf {server} auswählen",
+      "runUnavailable": "Run auf {server} derzeit nicht möglich",
       "hiddenCorpHq": "Korp-HQ: {count}, verdeckte Karten",
       "emptyHq": "Keine Karten in HQ."
     },
@@ -2992,6 +3027,8 @@
       "tagPreventionDeclined": "{subject}: Auf Tag-Vermeidung verzichtet; durch {source} {final} {final, select, 1 {Tag} other {Tags}} erhalten.",
       "subroutineDamageWindow": "{source}: Subroutine {number} eröffnet ein Schadensfenster für {amount} {damage}.",
       "damagePrevention": "{subject}: mit {source} {prevented} Schaden verhindert; {final} Schaden bleibt übrig.",
+      "programPendingHost": "{subject} wählt Programme in {host} zum Trashen aus, um {program} dort zu installieren.",
+      "programHostedAfterTrash": "{subject} hat {cards} getrasht und {program} in {host} installiert.",
       "programPendingMu": "{subject}: {program} zur Installation gewählt; zuerst muss MU freigemacht werden.",
       "programInstalledAfterTrash": "{subject}: {program} im Rig installiert und dafür {cards} getrasht, um genügend MU freizumachen.",
       "programInstallCancelled": "{subject}: Installation von {program} abgebrochen, weil nicht genügend MU freigemacht wurde.",

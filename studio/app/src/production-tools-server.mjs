@@ -19,7 +19,13 @@ if (
   !input.basicDesign.production?.workspace
 )
   throw Error("Kein gebundener Produktionsauftrag.");
-const executor = new ProductionTools(input.basicDesign.production.workspace);
+const production = input.basicDesign.production;
+const executor = new ProductionTools(
+  production.workspace,
+  production.stage === "implementation" && production.workerSlot
+    ? production.sourceRepository
+    : undefined,
+);
 const tools = PRODUCTION_TOOLS.map((name) => ({
   name,
   description: {

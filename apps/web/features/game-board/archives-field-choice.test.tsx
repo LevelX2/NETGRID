@@ -85,7 +85,6 @@ function renderChoice(
         cardDisplayMode="text-card"
         boardZoneCollapsedFor={() => false}
         toggleBoardZoneCollapsed={noop}
-        runActionForServer={() => null}
         cardActionsFor={() => []}
         enrichCard={(card) => card}
         scoreAreaCardsBySide={() => []}

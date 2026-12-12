@@ -164,11 +164,15 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         corpRemoteRezPlanning: _corpRemoteRezPlanning,
         ice,
         root,
+        archivesInstalledRoot,
         ...server
       }) => ({
         ...server,
         ice: ice.map(offerCard),
         root: root.map(offerCard),
+        ...(archivesInstalledRoot
+          ? { archivesInstalledRoot: archivesInstalledRoot.map(offerCard) }
+          : {}),
       }),
     ),
     ...(traceFacts ? { trace: traceFacts } : {}),
