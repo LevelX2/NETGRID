@@ -203,6 +203,7 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   206: "Change breaker subtype",
   205: "Break a subroutine of the selected subtype",
   207: "+1 strength",
+  218: "Convert Socket counters into a Pipe counter",
   251: "Back Door to Rivals: use base link 2",
   252: "Back Door to Rivals: +1 link",
   259: "Deck, The: use base link 5",
@@ -286,6 +287,7 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   206: "Changer le sous-type de brise-glace",
   205: "Neutraliser une routine du sous-type choisi",
   207: "+1 force",
+  218: "Convertir les pions Socket en un pion Pipe",
   251: "Back Door to Rivals : utiliser le Link de base 2",
   252: "Back Door to Rivals : +1 Link",
   259: "Deck, The : utiliser le Link de base 5",
@@ -383,9 +385,9 @@ export function cardCapabilityIdForAction(
 const COMPACT_CARD_CAPABILITY_LABELS: Readonly<
   Record<AppLocale, CardCapabilityActionTranslationCatalog>
 > = {
-  de: { 753: "Aus dem Archiv installieren" },
-  en: { 753: "Install from Archives" },
-  fr: { 753: "Installer depuis les Archives" },
+  de: { 218: "Pipe-Counter erzeugen", 753: "Aus dem Archiv installieren" },
+  en: { 218: "Create a Pipe counter", 753: "Install from Archives" },
+  fr: { 218: "Créer un pion Pipe", 753: "Installer depuis les Archives" },
 };
 
 export function localizedCardCapabilityActionHelp(

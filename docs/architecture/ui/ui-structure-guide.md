@@ -180,6 +180,8 @@ Fensterrand. Eine fixierte Hand liegt direkt darüber. Die Handkartenzahl
 steht einmal mittig unter dem Fächer. Die Leisten können unabhängig von
 der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
+In beiden Leisten haben Credits einen goldgelben Hintergrund und
+Agendapunkte einen blauen. Die Agendafarbe bleibt beim Öffnen erhalten.
 Zug und übrige Aktionen stehen bei der Seite am Zug. Das Pausensymbol
 in der eigenen Leiste schaltet den Halt im nächsten legalen Reaktions-
 oder Rez-Fenster. Aktionen und der Knopf zum Loslösen bleiben im
@@ -228,6 +230,11 @@ behalten Vorrang. Der zugängliche Kartenname ergänzt den lokalisierten Hinweis
 erhalten diese Handkartenmarkierung nicht.
 
 ## Kartenaktionsmenüs
+
+Die Virenpipeline bietet „Pipe-Counter erzeugen“ in der Runner-Aktionsphase
+auch bei den Grundaktionen an. Beide Zugänge verwenden dasselbe Angebot
+`convert_socket_set_to_pipe_counter` der Engine. Im Run bleibt die
+Umwandlung an die dort erlaubten Zeitfenster gebunden.
 
 Für die erste passende Grundentwicklung mit aktiven örtlichen Bonusquellen
 zeigt das Zielkartenmenü unmittelbar die normale Entwicklung und die
