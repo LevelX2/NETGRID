@@ -879,16 +879,18 @@ export function sanitizePlayerView(
     ...(view.pendingChoice
       ? {
           pendingChoice: sanitizeVisibleChoiceRequest(
-            view.pendingChoice,
+            {
+              choice: view.pendingChoice,
+              playerViewStateVersion: view.stateVersion,
+              playerViewSide: view.side,
+              ownCredits: view.own.credits,
+              ownAgendaPoints: view.own.agendaPoints,
+              ownScoreArea: view.own.scoreArea,
+              ownGrip: view.own.gripOrHq,
+              ownRig: view.own.rig ?? [],
+              servers: view.servers,
+            },
             view.run,
-            view.stateVersion,
-            view.side,
-            view.own.credits,
-            view.own.agendaPoints,
-            view.own.scoreArea,
-            view.own.gripOrHq,
-            view.own.rig ?? [],
-            view.servers,
             sanitizeLegalAction,
           ),
         }

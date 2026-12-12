@@ -1,0 +1,217 @@
+import {
+  CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  readCorpSuccessfulRunInterventionSource,
+} from "@netgrid/shared";
+import { isNonEmptyString } from "./values";
+
+import type {
+  ChoiceContext,
+  ChoiceOption,
+  OptionMetadata,
+} from "./choice-context";
+
+export function sanitizeEventMetadata(
+  {
+    choice,
+    playerViewSide,
+    playerViewStateVersion,
+    ownRig,
+    ownGrip,
+  }: Pick<
+    ChoiceContext,
+    | "choice"
+    | "playerViewSide"
+    | "playerViewStateVersion"
+    | "ownRig"
+    | "ownGrip"
+  >,
+  option: ChoiceOption,
+  metadata: OptionMetadata,
+) {
+  const optionKind = option.metadata?.optionKind;
+  if (
+    playerViewSide === "runner" &&
+    choice.side === "runner" &&
+    ([
+      "v120.event_modification.prevent",
+      "v120.event_modification.avoid",
+    ].includes(choice.source) ||
+      choice.source.startsWith("v120.event_modification.trash_targets:")) &&
+    option.metadata?.preventionSourceIndex !== undefined
+  ) {
+    const m = option.metadata;
+    if (
+      !Number.isSafeInteger(m.preventionSourceIndex) ||
+      m.preventionSourceIndex! < 0 ||
+      typeof m.sourceCardInstanceId !== "string" ||
+      !ownRig.some((c) => c.instanceId === m.sourceCardInstanceId && c.known) ||
+      !Number.isSafeInteger(m.creditCost) ||
+      m.creditCost! < 0 ||
+      !Number.isSafeInteger(m.amount) ||
+      m.amount! <= 0 ||
+      (m.maintenanceSourceCardId !== undefined &&
+        m.maintenanceSourceCardId !== m.sourceCardInstanceId) ||
+      (m.tagAvoidanceDrawAmount !== undefined &&
+        (!Number.isSafeInteger(m.tagAvoidanceDrawAmount) ||
+          m.tagAvoidanceDrawAmount <= 0))
+    )
+      throw Error("invalid_current_maintenance_prevention_option");
+    metadata = {
+      ...metadata,
+      sourceCardInstanceId: m.sourceCardInstanceId,
+      preventionSourceIndex: m.preventionSourceIndex!,
+      ...(m.optionKind === "select_protected_cards" ||
+      m.optionKind === "protect_installed_card"
+        ? { optionKind: m.optionKind }
+        : {}),
+      ...(m.optionKind === "protect_installed_card" &&
+      typeof m.targetCardInstanceId === "string" &&
+      ownRig.some((c) => c.known && c.instanceId === m.targetCardInstanceId)
+        ? { targetCardInstanceId: m.targetCardInstanceId }
+        : {}),
+      creditCost: m.creditCost!,
+      ...(m.preventionPoolCreditCost !== undefined &&
+      Number.isSafeInteger(m.preventionPoolCreditCost) &&
+      m.preventionPoolCreditCost >= 0 &&
+      m.preventionPoolCreditCost <= m.creditCost!
+        ? { preventionPoolCreditCost: m.preventionPoolCreditCost }
+        : {}),
+      amount: m.amount!,
+      ...(m.maintenanceSourceCardId
+        ? { maintenanceSourceCardId: m.maintenanceSourceCardId }
+        : {}),
+      ...(m.tagAvoidanceDrawAmount !== undefined
+        ? { tagAvoidanceDrawAmount: m.tagAvoidanceDrawAmount }
+        : {}),
+    };
+  }
+  if (
+    playerViewSide === "runner" &&
+    choice.side === "runner" &&
+    choice.stateVersion === playerViewStateVersion &&
+    choice.source === "v120.event_modification.avoid" &&
+    optionKind === "prevent_tag" &&
+    option.metadata?.tagAvoidanceSpendsMeatProtectionWhileTagged === true
+  ) {
+    metadata = {
+      ...metadata,
+      tagAvoidanceSpendsMeatProtectionWhileTagged: true,
+    };
+  }
+  if (
+    playerViewSide === "runner" &&
+    choice.side === "runner" &&
+    choice.source === "v120.event_modification.prevent" &&
+    optionKind === "prevent_damage"
+  ) {
+    const amount = option.metadata?.amount;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    )
+      throw new Error("invalid_runner_damage_prevention_amount");
+    metadata = { ...metadata, optionKind, amount };
+  }
+  if (
+    playerViewSide === "runner" &&
+    choice.side === "runner" &&
+    choice.source === "v120.event_modification.interrupt" &&
+    (optionKind === "backup_trashed_programs" || optionKind === "allow_trash")
+  ) {
+    if (
+      optionKind === "backup_trashed_programs" &&
+      (!metadata?.sourceCardInstanceId ||
+        !Number.isSafeInteger(option.metadata?.amount) ||
+        Number(option.metadata?.amount) <= 0)
+    )
+      throw new Error("invalid_runner_program_backup_source_binding");
+    metadata = { ...metadata, optionKind };
+  }
+  if (
+    playerViewSide === "runner" &&
+    choice.side === "runner" &&
+    choice.source.startsWith("v120.event_modification.trash_targets:") &&
+    optionKind === "backup_program_target"
+  ) {
+    const target = option.metadata?.targetCardInstanceId;
+    if (
+      !target ||
+      !ownRig.some(
+        (card) =>
+          card.known && card.type === "program" && card.instanceId === target,
+      )
+    )
+      throw new Error("invalid_runner_program_backup_target_binding");
+    metadata = { ...metadata, optionKind, targetCardInstanceId: target };
+  }
+  if (
+    playerViewSide === "runner" &&
+    choice.side === "runner" &&
+    choice.source === "v121.replacement.damage" &&
+    (option.metadata?.optionKind === "flatline_replacement_from_grip" ||
+      option.metadata?.optionKind === "flatline_replacement_installed" ||
+      option.metadata?.optionKind === "play_identity_donor" ||
+      option.metadata?.optionKind === "do_not_replace")
+  ) {
+    metadata = {
+      ...metadata,
+      optionKind: option.metadata.optionKind,
+      ...(Number.isSafeInteger(option.metadata.amount) &&
+      Number(option.metadata.amount) > 0
+        ? { amount: Number(option.metadata.amount) }
+        : {}),
+    };
+  }
+  if (
+    playerViewSide === "runner" &&
+    choice.side === "runner" &&
+    choice.source === "v121.replacement.damage" &&
+    option.metadata?.sourceCardInstanceId !== undefined
+  ) {
+    const sourceId = option.metadata.sourceCardInstanceId;
+    if (
+      !isNonEmptyString(sourceId) ||
+      ![...ownGrip, ...ownRig].some(
+        (card) => card.known && card.instanceId === sourceId,
+      )
+    ) {
+      throw new Error("invalid_runner_damage_replacement_source_binding");
+    }
+    metadata = { ...metadata, sourceCardInstanceId: sourceId };
+  }
+  if (
+    metadata &&
+    playerViewSide === "corp" &&
+    choice.side === "corp" &&
+    readCorpSuccessfulRunInterventionSource(choice.source)?.kind ===
+      CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND &&
+    option.metadata
+  ) {
+    const kinds = option.metadata.temporaryEncounterSubroutineTypes;
+    const additional = option.metadata.temporaryEncounterHasAdditionalMechanics;
+    if (
+      Array.isArray(kinds) &&
+      kinds.every((kind) => typeof kind === "string") &&
+      typeof additional === "boolean"
+    ) {
+      metadata.temporaryEncounterSubroutineTypes = [...kinds];
+      metadata.temporaryEncounterHasAdditionalMechanics = additional;
+    }
+    if (typeof option.metadata.temporaryEncounterBreakQuoteJson === "string") {
+      metadata.temporaryEncounterBreakQuoteJson =
+        option.metadata.temporaryEncounterBreakQuoteJson;
+    }
+  }
+  if (
+    metadata &&
+    playerViewSide === "corp" &&
+    choice.side === "corp" &&
+    choice.source.startsWith("p3_35.access_payment:") &&
+    typeof option.metadata?.accessPaymentNoOpCertified === "boolean"
+  ) {
+    metadata.accessPaymentNoOpCertified =
+      option.metadata.accessPaymentNoOpCertified;
+  }
+  return metadata;
+}
