@@ -4,11 +4,11 @@
 
 Private NETGRID-Webapplikation für regelgeführtes NETGRID-Spiel.
 
-Bei neuen Threads und Projektfragen zuerst `docs/codex/CODEX_STATUS.md`, die
-einschlägigen aktuellen Architektur-, Entscheidungs- und Runbook-Artefakte
-sowie paketlokale `AGENTS.md` lesen. Falls vorhanden, zusätzlich
-`AGENTS.local.md` lesen. Bei Konflikten gelten aktuelle Verträge, Code und
-ausführbare Gates als führend.
+Bei unbekanntem Stand und Statusfragen `docs/codex/CODEX_STATUS.md` nutzen.
+Bei Änderungen betroffene Paketregeln und aktuelle Architektur-, Entscheidungs-
+und Runbook-Verträge lesen. Lokale Vorgaben stehen, soweit vorhanden, in
+`AGENTS.local.md`. Geprüften unveränderten Kontext wiederverwenden.
+Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
 
 ## Arbeitsmodus und Sprache
 
@@ -50,21 +50,12 @@ ausführbare Gates als führend.
   Bildmanifest-Importe ergänzen. Den Ablauf führt
   `docs/architecture/card-asset-retention-2026-07-10.md`.
 
-## Coordinator und Rollenrouting
+## Rollen
 
-Bei klarer Aufgabe direkt arbeiten. Die folgende Rollenübersicht dient als Navigation zu Spezialwissen; eine Rolle nur laden, wenn der Auftrag sie verlangt oder ihre zusätzlichen Regeln fachlich nötig sind. Dann die verwendete Agentendatei kurz nennen. Gemischte Aufgaben rechtfertigen keinen automatischen Stopp; nur eine entscheidungsrelevante Unklarheit gezielt klären. Keine automatische Agent-Kette oder Delegation allein durch Rollenwahl.
-
-## Agentenrouting
-
-- Release-Zuschnitt, Prioritäten, Abhängigkeiten, Gates: `release-planning-agent` (`agents/release-planning-agent.md`).
-- Kartenfreischaltung, Mechanikfolgen, KI-Verhalten: `card-enablement-ai-knowledge-agent` (`agents/card-enablement-ai-knowledge-agent.md`).
-- Nutzerfunde, Playtest-Beobachtungen, Review-Findings und Ideen in kleine `docs/activities/`-Pakete vorsortieren: `activity-triage-agent` (`agents/activity-triage-agent.md`).
-- Geplante Umsetzung in Code und Artefakten: `release-implementation-agent` (`agents/release-implementation-agent.md`).
-- Kleine UI-/Text-/Interaktions-Korrekturen ohne Redesign: `small-adjustments-agent` (`agents/small-adjustments-agent.md`).
-- Strukturqualität, technische Schulden, Schichtgrenzen: `architecture-review-agent` (`agents/architecture-review-agent.md`).
-- Testlücken, Regression-Schutz, Teststrategie: `test-quality-agent` (`agents/test-quality-agent.md`).
-
-Eine kompakte Rollenübersicht liegt in `agents/README.md`.
+Klare Aufgaben direkt bearbeiten. [Rollenübersicht](agents/README.md) für
+Planung, Umsetzung, kleine Anpassungen, Karten, Activities, Architektur und
+Tests nutzen. Nur beauftragte oder fachlich erforderliche Rollen laden und
+die verwendete Agentendatei kurz nennen. Rollenwahl löst keine Delegation aus.
 
 ## Verbindliche NETGRID-Prinzipien
 
@@ -109,30 +100,18 @@ Eine kompakte Rollenübersicht liegt in `agents/README.md`.
 
 Für jede Änderung an produktivem KI-Verhalten, Entscheidungen, Choice-Auflösung, Planung oder Bewertung gelten die Quellen, Owner-Grenzen und Nachweise in `packages/ai/AGENTS.md`, unabhängig davon, in welcher Datei der Patch liegt. Diese Datei vor dem ersten Verhaltenspatch lesen; unveränderten Kontext wiederverwenden. Reine Dokumentations-, Format- oder Testtextkorrekturen lösen keinen vollständigen Architektur-Lesestapel aus.
 
-## Version-0-Umgebung und Legacy-Stand
+## Private Version 0
 
-NETGRID ist bis auf Weiteres eine private Version-0-/Vor-Produktionsumgebung. Es gibt keinen Produktivbetrieb, keine externen Nutzer, keine stabilen Datenmigrationszusagen und keine Pflicht zur Rückwärtskompatibilität für Code, APIs, Datenformate, lokale Runtime-/SQLite-Daten, Replays, Testdaten, UI-Zustände oder Dokumentationsstände.
+Lui ist der einzige, vertrauenswürdige Nutzer. Keine Produktions-, Mandanten-
+oder Migrationszusagen. Karten, Sets und Funktionen direkt in die Anwendung
+integrieren. Zusätzliche Prozess- oder Schutzschritte brauchen einen konkreten
+Nutzen oder einen ausdrücklichen Auftrag. Tests und Reviews auf Korrektheit,
+Spielbarkeit und betroffene Fehlerpfade ausrichten.
 
-Lui ist der einzige Nutzer und arbeitet im Interesse der Anwendung. Die
-Grundannahme ist ein vertrauenswürdiger privater Nutzer, kein feindlicher
-Benutzer und kein kommerzieller Mehrnutzer- oder Mehrmandantenbetrieb.
-
-Normale Funktionen, Karten und zusätzliche Sets werden direkt als reguläre
-Bestandteile der Anwendung implementiert. Keine vorsorglichen Freigabe-,
-Publikations-, Quarantäne- oder zusätzlichen Nachweisketten darum bauen.
-Ein zusätzlicher Schutz- oder Prozessschritt braucht einen konkreten Nutzen
-für diese private Anwendung oder einen ausdrücklichen Nutzerauftrag;
-hypothetische Angreifer und bloße formale Absicherung reichen nicht.
-Tests und fachliche Reviews konzentrieren sich auf Korrektheit, Spielbarkeit
-und tatsächlich betroffene Fehlerpfade.
-
-Wenn ein neuer Stand fachlich besser ist, darf der alte Stand ersetzt, gelöscht oder ignoriert werden. Historische Daten, Legacy-Artefakte, Migrationspfade oder Verweise auf historische Stände werden nicht aus Prinzip erhalten; sie bleiben nur dann relevant, wenn sie ausdrücklich als aktuelle Entscheidungs-, Regel-, Gate- oder Review-Evidence gebraucht werden. Default-Annahme ist: keine Legacy-Pflege, keine History-Konservierung und keine Rückwärtskompatibilitätsarbeit ohne ausdrücklichen aktuellen Nutzen.
-
-Ohne ausdrücklichen Nutzerauftrag entstehen insbesondere keine
-Datenmigrationen, Kompatibilitätsadapter, Dual-Read-/Dual-Write-Pfade,
-veralteten Feldaliasse, historischen Replay-Reparaturen oder Übergangsformate.
-Lokale Entwicklungsdaten, Datenbanken und Fixtures werden stattdessen bei
-Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
+Nur bei aktuellem Bedarf oder ausdrücklichem Auftrag historische Stände,
+Migrationen, Kompatibilitätsadapter, Übergangsformate, alte Feldnamen oder
+Replay-Reparaturen pflegen. Lokale Daten und Fixtures bei Bedarf im bestätigten
+Umfang auf den aktuellen Stand bringen. Erforderliche Nachweise erhalten.
 
 ## Paarungsberichte und Ablage
 
@@ -143,7 +122,7 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
 - Diese Berichte werden künftig nicht mehr routinemäßig per E-Mail versendet.
   Frühere regelmäßige Versandvereinbarungen begründen keine weitere
   Versandpflicht. Ein Versand erfordert einen neuen ausdrücklichen Auftrag.
-- Vorhandene Gmail-Berichte dürfen nach vollständiger Sicherung aller
+- Vorhandene Gmail-Berichte dürfen bei bestätigter Löschung nach vollständiger Sicherung aller
   Mailtexte und Anhänge sowie erfolgreicher Dateiprüfung in den Gmail-
   Papierkorb verschoben werden. Korrekturen bleiben als eigene Fassungen
   erhalten; reine Projektstatusmails fallen nicht unter diese Löschregel.
@@ -170,52 +149,22 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
   erforderlich. Bereits benötigte Worktrees unter `C:\Projekte\NETGRID-worktrees`
   bleiben bis zum Abschluss ihres Auftrags an ihrem bisherigen Ort.
 - Andere Threads dürfen bereits eigene Commit-Stände haben; wir richten den Fokus auf Konflikte gezielt im Integrationspunkt (`main`) aus.
-- Remote `origin` ist konfiguriert; Pushes, Pull Requests und Remote-Integrationen erfolgen nur auf Nutzerwunsch oder über die dafür vorgesehenen Abschluss-/GitHub-Workflows.
-- Lokale Laufzeitdaten, SQLite-Dateien, temporäre Daten, Build-Artefakte, Caches und Secrets werden nicht versioniert.
 
-### Dateipflege und Aufräumen
+- Push, Pull Request und Remote-Integration brauchen eine ausdrückliche Freigabe.
+- Lokale Laufzeitdaten, SQLite-Dateien, temporäre Daten, Builds, Caches und Secrets bleiben unversioniert.
 
-- Jede dauerhaft verbleibende Datei benötigt eine aktuelle Funktion als
-  Produktquelle, Testfixture, Werkzeug, Vertrag, Regelquelle, aktive Aufgabe
-  oder benötigter Nachweis. Alter, Versionsnummer und fehlender Direktimport
-  allein sind keine Löschkriterien; dynamische Consumer und Gates mitprüfen.
-- Abgeschlossene Prozesspläne, Reviews, Diagnoseexports und Activities nach
-  Rückführung der gültigen Erkenntnisse in ihre führende Quelle und Prüfung
-  aller aktiven Referenzen löschen. Keine Archivkopien oder Redirect-Stubs
-  für erledigte Arbeit anlegen; Git hält die Historie versionierter Dateien.
-- Beim Aufgabenabschluss eigene temporäre Skripte, Screenshots, Testausgaben
-  und nicht mehr benötigte Build-/Installer-Zwischenstände entfernen.
-  Ausgaben unter `tmp/`, `.playwright-cli/`, `playwright-report/`,
-  `test-results/` und `output/` sind kein dauerhafter Ablageort.
-- Unversionierte Dateien sind nicht durch Git gesichert. Vor ihrer Löschung
-  Inhalt und aktuelle Verwendung prüfen. Sicherungen uncommitteter Arbeit,
-  unklare Einzelstücke und fremde laufende Arbeit bei Unsicherheit klären.
-- Bei direkten Löschungen unter Windows nach der Bestandsprüfung den
-  aufgelösten absoluten Zielpfad mit `Remove-Item -LiteralPath`
-  standardmäßig ohne `-Force` löschen. Der
-  Löschbefehl steht allein in einem eigenen PowerShell-Aufruf. `-Recurse`
-  nur für einen vollständig geprüften, entbehrlichen Verzeichnisbaum verwenden.
-  Anschließend das Fehlen des Ziels prüfen und die Löschliste abgleichen.
-  Den Ablauf beschreibt das [Cleanup-Runbook](docs/runbooks/netgrid-cleanup.md#direktes-löschen-unter-windows).
-- Laufende Server, ihre Buildverzeichnisse, Runtime-Daten, Secrets, private
-  Kartenquellen und Werkzeuginstallationen bleiben bei allgemeinem Cleanup
-  unangetastet. Worktrees nur nach geprüftem Eigentümer- und Integrationsstand
-  entfernen, niemals allein wegen Name oder Alter.
-- Nach der Integration und bei der täglichen Bereinigung beide Ablageorte
-  prüfen. Abgeschlossene, saubere und vollständig in `main` enthaltene
-  Worktrees nach Prüfung auf aktive Chats, Sperren, Prozesse, lokale Daten
-  und Abhängigkeitslinks zeitnah über Git entfernen. Entbehrliche integrierte
-  Arbeitszweige anschließend mit `git branch -d` entfernen. Fremde Projekte
-  im gemeinsamen Codex-Ordner bleiben unangetastet.
-- Nach jedem `git worktree remove` die Git-Abmeldung und den bisherigen
-  Verzeichnispfad prüfen. Besteht der Rest ausschließlich aus Ordnern und
-  pnpm-Verknüpfungen, deren Ziele alle innerhalb dieses entfernten Worktrees
-  liegen, ihn im selben Arbeitsgang ohne `-Force` beseitigen. Verwaiste
-  pnpm-Verknüpfungen zu anderen Worktrees ebenfalls ohne `-Force` entfernen,
-  sobald deren Git-Abmeldung, die physische Entfernung des Worktree-Pfads und
-  die Entbehrlichkeit des Links geprüft sind. Das Ergebnis prüfen und
-  blockierte Reste nach der Löschlistenregel übergeben.
-  Siehe [pnpm-Reste nach der Worktree-Entfernung](docs/runbooks/netgrid-cleanup.md#pnpm-reste-nach-der-worktree-entfernung).
+### Bereinigung
+
+Für Löschungen die ausdrückliche Bestätigung für den betroffenen Umfang prüfen.
+Das [Cleanup-Runbook](docs/runbooks/netgrid-cleanup.md) regelt Bestandsprüfung,
+Windows-Löschverfahren, Worktrees, pnpm-Reste und die zentrale Übergabeliste.
+
+- Aktive Dateien, dynamische Consumer, Gates, lokale Daten und benötigte Nachweise schützen. Erledigte Aufgaben nach Wissensrückführung und Referenzprüfung bereinigen. Git hält die Historie.
+- Eigene temporäre Ausgaben, Screenshots und Zwischenstände nach Abschluss berücksichtigen. Unversionierte oder fremde Arbeit bei Unsicherheit erhalten. Laufende Server, ihre Builds, private Kartenquellen, Werkzeuge und Secrets schützen.
+- Nach Integration sowie bei täglicher Bereinigung beide Worktree-Orte prüfen. Nur eigene oder eindeutig abgeschlossene, saubere und integrierte Worktrees nach Prüfung auf Chats, Sperren, Prozesse, Daten und Links über Git entfernen. Danach Abmeldung, Restpfad und pnpm-Links prüfen. Nur entbehrliche integrierte Branches mit `git branch -d` entfernen.
+- Direkte Windows-Löschungen nach Pfadprüfung einzeln mit `Remove-Item -LiteralPath` ohne `-Force` ausführen. Rekursiv nur bei vollständig geprüftem Baum. Ergebnis und Löschliste abgleichen.
+- Blockierte Reste vor Abschluss in `C:/Projekte/NETGRID/data/local/workspace-cleanup/pending-deletions.txt` gemäß Runbook übergeben. Die tägliche Bereinigung prüft Einträge erneut. Schutzgrenzen und abgelehnte Freigaben bleiben wirksam.
+
 - Die zentrale KI-Evidence-Registry und ihre Backups sind kein temporärer
   Analysebestand. Benötigte Baselines, offene Nachweise und finale Berichte
   erhalten; Paarungsberichte gehören nach `docs/Berichte/`. Duplikate erst
@@ -230,46 +179,11 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
   Referenzen und Diff prüfen. Tests nur ausführen, wenn ausführbare Quellen,
   Fixtures, Consumer oder deren Verträge betroffen sind.
 
-### Nicht löschbare Reste übergeben
-
-- Kann ein Job nachweislich nicht mehr benötigte eigene Dateien,
-  Verknüpfungen oder Verzeichnisse nicht entfernen, trägt er sie vor seinem
-  Abschluss in die zentrale UTF-8-Textdatei
-  `C:\Projekte\NETGRID\data\local\workspace-cleanup\pending-deletions.txt`
-  ein. Das gilt auch bei Dateisperren, fehlenden Rechten oder einer Ablehnung
-  durch die automatische Freigabeprüfung. Alle Chats und Worktrees verwenden
-  diese Datei im primären Checkout; fehlt sie, wird sie angelegt.
-- Jeder Eintrag nennt Datum, absoluten Zielpfad, zugehörigen Chat oder Job,
-  den Grund der Entbehrlichkeit, vorhandene Abschluss-/Integrationsnachweise,
-  den genauen Löschblocker und die noch nötige Prüfung. Bestehende fremde
-  Einträge bleiben erhalten; derselbe Zielpfad wird ergänzt statt dupliziert.
-  Die lokale Übergabeliste wird nicht versioniert und selbst nicht als
-  temporärer Löschkandidat behandelt.
-- Der tägliche Bereinigungsjob liest diese Liste zusätzlich zur aktuellen
-  Bestandsaufnahme. Er prüft Bedarf, Eigentümer, Integration, Prozesse,
-  Schutzpfade und Abhängigkeitslinks erneut. Eindeutig nicht mehr benötigte,
-  ungeschützte Reste löscht er nach dieser Prüfung selbstständig; eine erneute
-  Nachfrage beim Nutzer ist dafür nicht nötig. Ein Listeneintrag ersetzt den
-  aktuellen Nachweis nicht und hebt keine Schutzregel oder abgelehnte
-  Werkzeugfreigabe auf. Erst nach geprüfter vollständiger Löschung oder
-  nachgewiesenem vorherigem Fehlen wird ein Eintrag ausgetragen. Bei
-  Teillöschungen, offenen Blockern oder geschützten Zielen bleibt der Rest
-  mit aktuellem Prüfdatum und konkretem Grund in der Liste.
-
 ## Testbetrieb
 
-### Shell-Aufrufe und lokaler Test-TEMP
+Unter Windows feststehende zusammengehörige Leseoperationen und Suchen
+bündeln. Abhängige Entscheidungen und Änderungen getrennt prüfen.
 
-- Auf Windows können Codex-Shellstarts wiederholte, teure Defender-Prüfungen
-  der aufrufenden `codex.exe` auslösen. Bereits feststehende, zusammengehörige
-  Leseoperationen und Suchen deshalb in einem Shell-Aufruf bündeln.
-  Mehrere `exec_command`-Aufrufe innerhalb eines Tool-Aufrufs sparen keine
-  Shellstarts. Abhängige Entscheidungen, Änderungen und Prüfungen bleiben
-  getrennt und nachvollziehbar; keine notwendigen Prüfungen auslassen.
-- Laufende Tests über die zurückgegebene Prozess-/Cell-ID weiterverfolgen.
-  Keine neue Shell allein zum Warten oder wiederholten Lesen derselben
-  Testausgabe starten, wenn das Ausführungswerkzeug den bestehenden Lauf
-  fortsetzen kann.
 - Ist unter Windows der lokale Starter
   `%LOCALAPPDATA%\NETGRID\tools\run-tests.ps1` vorhanden, neue pnpm-Testläufe
   darüber starten: `-Repository` erhält den absoluten Pfad des eigenen
@@ -277,11 +191,6 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
   Die Standardargumente des Starters ersetzen nicht die fachlich erforderliche
   Testauswahl. Der Starter begrenzt TEMP/TMP/TMPDIR auf seine Kindprozesse;
   globale Umgebungsvariablen und Defender-Ausnahmen nicht eigenständig ändern.
-- Bereits laufende Tests wegen dieser Optimierung fertiglaufen lassen.
-  Abgeschlossene Prüfungen nicht allein wegen eines neuen TEMP-Pfads oder
-  geänderter Arbeitsanweisungen wiederholen. Danach am nächsten offenen
-  Prüfschritt fortsetzen; erforderliche Regressionstests nach neuen Änderungen
-  bleiben verpflichtend.
 
 ### Auswahl und Ausführung
 
