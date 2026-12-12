@@ -23,6 +23,8 @@ export function restoreFixtureInput<T extends FixtureInput>(stored: T) {
 }
 
 type DecisionReplay = {
+  stateVersion: number;
+  stateHash: string;
   input: AiDecisionInputWithDeckCapabilities;
   runtime: AiRuntimeCheckpointV1;
   validation: Record<string, boolean>;

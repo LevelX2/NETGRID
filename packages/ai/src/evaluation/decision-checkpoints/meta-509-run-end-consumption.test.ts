@@ -1,3 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { afterEach, expect, it } from "vitest";
@@ -19,6 +21,14 @@ import {
 } from "../../runner/run-window/run-window-pure-etr-economics";
 
 function load(key: string) {
+  return readCompactReplay(
+    new URL(
+      "./fixtures/meta-ten-repairs/509-" + key + ".json",
+      import.meta.url,
+    ),
+  );
+}
+function loadRecord(key: string) {
   return JSON.parse(
     readFileSync(
       new URL(`./fixtures/meta-ten-repairs/509-${key}.json`, import.meta.url),
@@ -26,9 +36,11 @@ function load(key: string) {
     ),
   );
 }
-function engineInput(key: string, state = load(key + "-engine") as GameState) {
+function engineInput(
+  key: string,
+  state = loadRecord(key + "-engine") as GameState,
+) {
   const cp = load(key);
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
   const input = {
     ...cp.input,
     playerView: getPlayerView(state, "runner"),
@@ -42,7 +54,7 @@ function decide(key: string) {
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,
-    input.ownDeckSnapshot.deckSnapshotId,
+    input.ownDeckSnapshot!.deckSnapshotId,
     cp.runtime,
   );
   const result = chooseAiAction(input);
@@ -50,12 +62,13 @@ function decide(key: string) {
   expect(result.fallbackUsed).toBe(false);
   expect(result.timeoutUsed).toBe(false);
   const pf = result.decisionDebug!.planFirstDecision!;
-  const original = load(key + "-before").decision.decisionDebug
-    .planFirstDecision;
-  expect(pf.selectedPlan?.moduleId).toBe("runner.convert_run_window");
-  expect(pf.rootPlanInstanceId).toBe(original.rootPlanInstanceId);
-  expect(pf.leafExecutorInstanceId).toBe(original.leafExecutorInstanceId);
-  expect(pf.selectedStep).toEqual(original.selectedStep);
+  const { root, executor } = expectCurrentPlanBinding(input, result, {
+    root: "runner.pressure_central",
+    executor: "runner.convert_run_window",
+  });
+  expect(root.dedupeKey).toBe("central:rd");
+  expect(executor.dedupeKey).toBe("run:" + state.run!.runId);
+  expect(pf.selectedStep?.parentInstanceId).toBe(root.instanceId);
   expect(pf.route).toMatchObject({
     actionId: result.actionId,
     stateVersion: cp.stateVersion,
@@ -82,9 +95,27 @@ afterEach(resetResidentPlanPortfolioMemory);
 
 it("retains the native unused universal source at equal complete current path cost", () => {
   const d = decide("g8d112");
-  expect(d.actionId).toBe("rj.c6y.c6y.c6y.c2tq.41");
+  const early = d.input.playerView.own.rig!.find((c) => c.definitionId === 31)!;
+  expect(
+    d.input.legalActions.find((a) => a.actionId === d.actionId),
+  ).toMatchObject({
+    type: "pump_breaker",
+    source: early.instanceId,
+    costs: [{ credits: 2 }],
+    payload: { iceId: d.state.run!.encounteredIceId },
+  });
   const selected = economics(d.input, d.actionId);
-  const rent = economics(d.input, load("g8d112-before").decision.actionId);
+  const universal = d.input.playerView.own.rig!.find(
+    (c) => c.definitionId === 35,
+  )!;
+  const alternative = d.input.legalActions.find(
+    (a) =>
+      a.type === "pump_breaker" &&
+      a.source === universal.instanceId &&
+      a.payload?.iceId === d.state.run!.encounteredIceId,
+  )!;
+  expect(alternative.costs).toEqual([{ credits: 1 }]);
+  const rent = economics(d.input, alternative.actionId);
   expect(selected).toMatchObject({
     totalCost: 4,
     liquidCreditsAfterPath: 9,
@@ -100,13 +131,10 @@ it("retains the native unused universal source at equal complete current path co
 it("pays the offered Pay-or-ETR credit instead of newly consuming Rent-I-Con at the same cash cost", () => {
   const d = decide("g13d22");
   const payment = d.input.legalActions.find(
-    (a: { payload?: { payOrEndRunSubroutinePayment?: number } }) =>
-      a.payload?.payOrEndRunSubroutinePayment === 1,
+    (a) => a.payload?.payOrEndRunSubroutinePayment === 1,
   )!;
   expect(d.actionId).toBe(payment.actionId);
-  const rent = d.input.playerView.own.rig.find(
-    (c: { title: string }) => c.title === "Rent-I-Con",
-  )!;
+  const rent = d.input.playerView.own.rig!.find((c) => c.definitionId === 35)!;
   const breaking = d.input.legalActions.find(
     (a: { type: string; source: string }) =>
       a.type === "break_subroutine" && a.source === rent.instanceId,
@@ -140,7 +168,17 @@ it.each(["g8d113", "g8d114", "g12d199"])(
   "keeps the actually cheaper native source after sunk payments or necessary gate coverage at %s",
   (key) => {
     const d = decide(key);
-    expect(d.actionId).toBe(load(key + "-before").decision.actionId);
+    const rent = d.input.playerView.own.rig!.find(
+      (c) => c.definitionId === 35,
+    )!;
+    const action = d.input.legalActions.find((a) => a.actionId === d.actionId)!;
+    expect(action).toMatchObject({
+      type: key === "g8d113" ? "pump_breaker" : "break_subroutine",
+      source: rent.instanceId,
+      costs: [{ credits: 1 }],
+      payload: { iceId: d.state.run!.encounteredIceId },
+    });
+    if (key !== "g8d113") expect(action.payload?.subroutineIndex).toBe(0);
   },
 );
 it("counts an already bound source once, leaves it usable in the same run, and projects no private hand", () => {
@@ -149,9 +187,7 @@ it("counts an already bound source once, leaves it usable in the same run, and p
     economics(selected.input, selected.actionId).newRunEndTrashSourceCount,
   ).toBe(0);
   const { input, state, cp } = engineInput("g8d119");
-  const rent = input.playerView.own.rig.find(
-    (c: { definitionId: number }) => c.definitionId === 35,
-  )!;
+  const rent = input.playerView.own.rig!.find((c) => c.definitionId === 35)!;
   for (const side of ["runner", "corp"] as const) {
     const view = getPlayerView(state, side);
     expect(view.opponent).not.toHaveProperty("gripOrHq");
@@ -173,19 +209,19 @@ it("counts an already bound source once, leaves it usable in the same run, and p
   )!;
   expect(economics(input, payment.actionId).newRunEndTrashSourceCount).toBe(0);
   expect(
-    input.playerView.own.rig.some(
+    input.playerView.own.rig!.some(
       (c: { instanceId: string }) => c.instanceId === rent.instanceId,
     ),
   ).toBe(true);
 });
 it("does not count preservation when actual visible inner Gate coverage still consumes the same source", () => {
-  const state = load("g8d112-engine") as GameState;
+  const state = loadRecord("g8d112-engine") as GameState;
   const hq = state.corp.servers.find((s) => s.id === "hq")!;
   const rd = state.corp.servers.find((s) => s.id === "rd")!;
-  const gate = "clq",
-    snow = "clj";
-  expect(hq.ice[1]).toBe(gate);
-  expect(rd.ice[0]).toBe(snow);
+  const gate = hq.ice[1]!,
+    snow = rd.ice[0]!;
+  expect(state.cardInstances[gate]!.definitionId).toBe(97);
+  expect(state.cardInstances[snow]!.definitionId).toBe(96);
   hq.ice[1] = snow;
   rd.ice[0] = gate;
   state.cardInstances[snow]!.zone = {
@@ -203,11 +239,13 @@ it("does not count preservation when actual visible inner Gate coverage still co
   const { input } = engineInput("g8d112", state);
   const early = input.legalActions.find(
     (a: { type: string; source: string }) =>
-      a.type === "pump_breaker" && a.source === "c6y",
+      a.type === "pump_breaker" &&
+      state.cardInstances[a.source]?.definitionId === 31,
   )!;
   const rent = input.legalActions.find(
     (a: { type: string; source: string }) =>
-      a.type === "pump_breaker" && a.source === "c7u",
+      a.type === "pump_breaker" &&
+      state.cardInstances[a.source]?.definitionId === 35,
   )!;
   expect(economics(input, early.actionId).newRunEndTrashSourceCount).toBe(1);
   expect(economics(input, rent.actionId).newRunEndTrashSourceCount).toBe(1);
@@ -218,9 +256,9 @@ it.each([
 ] as const)(
   "keeps the actual current run/access/bank control at %s",
   (key, control, credits) => {
-    let state = load(key + "-engine") as GameState;
+    let state = loadRecord(key + "-engine") as GameState;
     expect(hashGameState(state)).toBe(load(key).stateHash);
-    for (const row of load(control).rows) {
+    for (const row of loadRecord(control).rows) {
       const id = row.actionId ?? row.id;
       expect(
         getLegalActions(state, state.activeSide).some(
@@ -253,7 +291,8 @@ it("rejects malformed public used-source bindings and never binds pump-only use"
   ).toBeUndefined();
   for (const ids of [["x", "x"], [""], [3], "x"]) {
     const bad = structuredClone(input);
-    bad.playerView.run.runEndTrashUsedBreakerIdsThisRun = ids;
+    // @ts-expect-error Deliberately include non-string IDs and a scalar in the public DTO.
+    bad.playerView.run!.runEndTrashUsedBreakerIdsThisRun = ids;
     expect(() => buildAiDecisionInputDto(bad)).toThrow(
       "Invalid Engine public run-end breaker usage.",
     );
@@ -262,8 +301,13 @@ it("rejects malformed public used-source bindings and never binds pump-only use"
 it("requires exact offered open continuation payment and rejects an unknown inner path", () => {
   const { input } = engineInput("g13d22");
   const action = input.legalActions.find(
-    (a: { actionId: string }) => a.actionId === "r5.0.0.1",
+    (a) =>
+      a.type === "continue_run" &&
+      a.payload?.payOrEndRunSubroutinePayment === 1 &&
+      a.payload.encounterWillEndRun === false,
   )!;
+  expect(action.payOrEndRunSubroutineIndexes).toEqual([0]);
+  expect(pureEndRunEncounterPayment(input, action)).toBeDefined();
   for (const altered of [
     { ...action, payload: { ...action.payload, encounterWillEndRun: true } },
     {
@@ -280,13 +324,16 @@ it("requires exact offered open continuation payment and rejects an unknown inne
       payOrEndRunSubroutineIndexes: [0, NaN],
     }),
   ).toThrow("Invalid Engine subroutine indexes.");
-  const state = load("g8d112-engine") as GameState;
-  state.cardInstances["clj"]!.rezzed = false;
-  state.cardInstances["clj"]!.faceup = false;
+  const state = loadRecord("g8d112-engine") as GameState;
+  const snow = state.corp.servers.find((s) => s.id === "rd")!.ice[0]!;
+  expect(state.cardInstances[snow]!.definitionId).toBe(96);
+  state.cardInstances[snow]!.rezzed = false;
+  state.cardInstances[snow]!.faceup = false;
   const unknown = engineInput("g8d112", state).input;
   const early = unknown.legalActions.find(
     (a: { type: string; source: string }) =>
-      a.type === "pump_breaker" && a.source === "c6y",
+      a.type === "pump_breaker" &&
+      state.cardInstances[a.source]?.definitionId === 31,
   )!;
   const payment = pureEndRunEncounterPayment(unknown, early);
   expect(payment).toBeDefined();
@@ -314,13 +361,16 @@ it.each(["source", "capability", "binding"] as const)(
   "rejects an unbound current Break consumption %s",
   (kind) => {
     const { input } = engineInput("g13d22");
-    const rent = input.playerView.own.rig.find(
-      (c: { title: string }) => c.title === "Rent-I-Con",
-    )!;
+    const rent = input.playerView.own.rig!.find((c) => c.definitionId === 35)!;
     const action = input.legalActions.find(
       (a: { type: string; source: string }) =>
         a.type === "break_subroutine" && a.source === rent.instanceId,
     )!;
+    if (
+      !action.abilityRef ||
+      !action.payload?.cardImplementationCapabilityBindingKind
+    )
+      throw Error("Break has no current ability binding");
     if (kind === "source")
       action.abilityRef.sourceCardInstanceId = "other-program";
     if (kind === "capability") action.abilityRef.sourceAbilityId++;
