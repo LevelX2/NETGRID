@@ -1,5 +1,71 @@
 # Wartungsfenster: vollständige Kartenproben
 
+## Vorschaltrelais / Prestage Relay (1249, MW-C72): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`b70adfaca46238bc0974cc2d800b81f730548366da483680115e95a95d740a7e`
+und die unveränderte CardSpec mit SHA-256
+`44ac10e44c6702c10be6cf5b961f0f15f945700d0a599d05b5d194b26286a1b7`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-b70adfaca462.png` beziehungsweise `-en-b70adfaca462.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der erste Standardsatz scheitert mit `RULE_TEXT_EXCEEDS_FRAME`: Deutsch
+benötigt in Arial Narrow 25,5 statt mindestens 28 Pixeln. Ausschließlich
+`normalCardGeometry(1249)` verwendet deshalb Agency FB mit Zeilenhöhe 1
+und `rules.symbolScale: 1`; eine falsche Rahmenfamilie oder ICE-Sorte
+scheitert ausdrücklich. Das Code-Gate-Standardbildfenster 350 × 964 Pixel
+bei x=366/y=42, Regelursprung x=65/y=244, Regelbreite 281 Pixel und
+Textuntergrenze y=746 bleiben erhalten. Deutsch umfasst 18 Zeilen mit
+29 Pixeln, Englisch 17 Zeilen mit 29,5 Pixeln. Die Credit- und
+Subroutinensymbole verwenden dieselben Größen und liegen ebenfalls über
+der Mindestschrift von 28 Pixeln. Die Textunterkanten liegen bei y=737,96
+und y=717,08; sämtliche Zeilen passen horizontal. Beide vollständigen
+Titel verwenden 57 Pixel, die gemeinsamen Typzeilen „Ice-Code-Tor“ und
+„Ice-Code Gate“ jeweils 34 Pixel. Andere Kartenprofile bleiben unverändert.
+
+Rez 3, feste Stärke 3, freie Positionswahl ausschließlich bei normaler
+HQ-Installation, Bindung des unmittelbar inneren Nachbarn, der nächste
+Rez dieses bestimmten ICE bei seiner nächsten Annäherung im selben Run,
+2 Credits Rabatt bis mindestens 0, ungerezzter Zustand, Schutz desselben
+Forts und Ablauf nach dieser Annäherung oder am Runende sind vollständig
+lesbar. Die zweite Subroutine beendet unabhängig davon den Run. Beide
+Subroutinen besitzen links ausgerichtete eigene Marker; Folgezeilen der
+ersten beginnen unter ihrem Text. Die schwarzen Credit-Münzen zeigen die
+weißen Beträge 2 und 0 zentriert. Die Stärke 3 steht im gemeinsamen um
+90° gedrehten Feld links unten. Die lokalisierten Setfußzeilen nennen
+MW-C72. Die aus den Satzzeilen und Symbol-Rohtexten rekonstruierten Texte
+stimmen vollständig mit der gebundenen Freigabe überein; der Renderer
+verwendet die aktuelle CardSpec. Regelinhalt und Werte bleiben unverändert.
+
+Die unveränderte Hochkantillustration von 756 × 2079 Pixeln behält beim
+mittigen Füllen rund 99,84 Prozent ihrer Breite und ihre volle Höhe vor
+der Titelüberdeckung. Das vordere Relais mit Kupferspule und geschlossenem
+Sperrbügel, seine einzelne leuchtende Verbindung und das hintere Zielmodul
+bleiben in beiden Karten gemeinsam erkennbar. Architektur und Netzumgebung
+setzen sich natürlich hinter der Titelzone fort; das Hauptmotiv liegt
+darunter. Eine Änderung der Bildplatzierung ist nicht erforderlich.
+Der generische Ausgabewert `needs_visual_review` bleibt im erzeugten
+Manifest bestehen; die tatsächliche Sichtprüfung ist hier dokumentiert.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, zwei getrennte
+Subroutinen, Mindestschrift, Satzgrenzen sowie Karten-, CardSpec- und
+Illustrationsbindungen wurden zusätzlich programmatisch geprüft.
+Alle acht gemeinsamen Satzregressionen in
+`scripts/lib/card-face-layout.test.mjs` bestehen. PNG-SHA-256:
+
+- DE: `75626367026e8e459f06d373fdaa04eea6fefd1f9b3cab3deb7c2eb5ef23d7e6`
+- EN: `cc72c2d5f1b5bc5063abfa8da0a1345099f89449d929049c84c3d1d0139a5de6`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 ## Wo ist die Lieferung? / Where’s the Shipment? (1248, MW-R74): Layoutprüfung vom 12.12.2026
 
 Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
