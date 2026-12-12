@@ -1,3 +1,4 @@
+import { currentRunBypassesIce } from "./run-analysis/current-run-bypass";
 import { isRemoteServerId } from "@netgrid/shared";
 import { isCardDefinitionId, type MatchEventId } from "@netgrid/shared";
 import {
@@ -442,7 +443,7 @@ function visibleEncounterBreakingProhibited(
     run.nextEncounterNoBreakSubroutines !== true ||
     run.phase === "encounter_ice" ||
     run.position?.kind !== "ice" ||
-    run.pendingAutoPassIceId === ice.instanceId
+    currentRunBypassesIce(run, ice.instanceId)
   )
     return false;
   return (
@@ -540,7 +541,8 @@ export function runnerObservedRemoteAccessNetDamage(
     input.side !== "runner" ||
     !isRemoteServerId(serverId) ||
     !input.playerView.servers.some(
-      (server) => server.id === serverId && server.root.some((card) => !card.known),
+      (server) =>
+        server.id === serverId && server.root.some((card) => !card.known),
     )
   ) {
     return 0;
@@ -1356,7 +1358,9 @@ function publicEventCanBeCorpDamage(event: PublicGameEvent): boolean {
   ) {
     return true;
   }
-  return containsDamageToken(event.type) || containsDamageToken(payload.actionType);
+  return (
+    containsDamageToken(event.type) || containsDamageToken(payload.actionType)
+  );
 }
 
 function recentResolvedCorpDamageEvidence(
@@ -1424,9 +1428,7 @@ function visibleOpponentDamageSignals(
 ): VisibleOpponentDamageSignals {
   const visibleCards = visibleOpponentCards(input);
   const definitionIds = new Set(
-    visibleCards
-      .map((card) => card.definitionId)
-      .filter(isCardDefinitionId),
+    visibleCards.map((card) => card.definitionId).filter(isCardDefinitionId),
   );
   for (const event of history) {
     for (const definitionId of publicEventDefinitionIds(event)) {
@@ -1445,9 +1447,7 @@ function activeOpponentDamageSignals(
   return damageSignalsForKnownSources(
     visibleCards,
     new Set(
-      visibleCards
-        .map((card) => card.definitionId)
-        .filter(isCardDefinitionId),
+      visibleCards.map((card) => card.definitionId).filter(isCardDefinitionId),
     ),
     damageTypes,
   );

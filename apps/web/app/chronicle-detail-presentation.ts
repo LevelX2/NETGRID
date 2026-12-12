@@ -4759,6 +4759,21 @@ export function chronicleEffectDetail(
         count: n("cardsTrashed")!,
       }),
     };
+  if (effect.kind === "bypass_ice") {
+    if (!sourceId || !n("icePosition") || !s("serverId"))
+      throw Error("chronicle_ice_bypass_binding_missing");
+    return say(
+      "innerIceBypassed",
+      {
+        target:
+          publicCardTitle(d("targetCardDefinitionId"), catalog) ??
+          t("card.unknown"),
+        position: n("icePosition")!,
+        server: s("serverLabel") ?? s("serverId")!,
+      },
+      "run",
+    );
+  }
   if (effect.kind === "resolve_subroutine") {
     const subtype = s("subroutineType");
     const number =
@@ -4827,6 +4842,26 @@ export function chronicleEffectDetail(
         },
         "danger",
       );
+    if (subtype === "gain_credits_and_bypass_inner_ice") {
+      if (p.bypassScheduled === false)
+        return say("subroutineInnerBypassNoTarget", { number }, "run");
+      if (p.bypassScheduled !== true || !n("icePosition") || !s("serverId"))
+        throw Error("chronicle_inner_bypass_result_missing");
+      return say(
+        n("amount") === undefined
+          ? "subroutineInnerBypassPending"
+          : "subroutineInnerBypass",
+        {
+          number,
+          target:
+            publicCardTitle(d("targetCardDefinitionId"), catalog) ??
+            t("card.unknown"),
+          position: n("icePosition")!,
+          server: s("serverLabel") ?? s("serverId")!,
+        },
+        "run",
+      );
+    }
     if (subtype === "roll_die_credit_or_optional_draw") {
       const rolled = say(
         n("amount") === undefined

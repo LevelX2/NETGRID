@@ -794,6 +794,7 @@ import { cardSpec as cardSpec789 } from "../specs/maintenance-window/mw_c71_from
 import { cardSpec as cardSpec790 } from "../specs/maintenance-window/mw_r73_spare-parts-catalogue.card-spec";
 import { cardSpec as cardSpec791 } from "../specs/maintenance-window/mw_r74_wheres-the-shipment.card-spec";
 import { cardSpec as cardSpec792 } from "../specs/maintenance-window/mw_c72_prestage-relay.card-spec";
+import { cardSpec as cardSpec793 } from "../specs/maintenance-window/mw_c74_emergency-footbridge.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1597,6 +1598,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec790,
   cardSpec791,
   cardSpec792,
+  cardSpec793,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5554,6 +5556,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1249,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c72_prestage-relay.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1251,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c74_emergency-footbridge.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

@@ -334,6 +334,11 @@ export function printedSubroutineDefinitionForImplementation(
       type: subroutine.kind,
       amount: nextApproachRezReduction(subroutine.amount),
     };
+  if (subroutine.kind === "gain_credits_and_bypass_inner_ice") {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount < 0)
+      throw Error("invalid_inner_ice_credit_amount");
+    return { ...identity, type: subroutine.kind, amount: subroutine.amount };
+  }
   if (subroutine.kind === "roll_die_credit_or_optional_draw")
     return {
       ...identity,

@@ -51,6 +51,36 @@ Die Engine-Szenarien liegen in
 `packages/engine/src/index-tests/maintenance-window/not-my-address.test.ts`.
 Bestehende Tagvermeidungs-/Ziehregressionen bleiben unverändert.
 
+## Prüfplan: Creditgewinn mit Bypass des inneren ICE
+
+Verträge: [generische Engine-Primitive](../../docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig),
+[Positionswahl und gebundener Bypass](../../docs/architecture/card-rules/printed-die-rewards-and-ice-placement.md#creditgewinn-mit-gebundenem-bypass-des-inneren-ice)
+und [öffentliche Engine-Präsentation](../../docs/architecture/localization/engine-presentation-boundaries.md).
+
+| Pfad                                                       | Gemeinsamer Owner                                                                                               | Nachweis                                                                                                                                                                                     |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normale Installation aus HQ, Angebot, Kosten und Einfügung | unverändert `corp-ice-placement.ts` und `install-card.ts`                                                       | alle Positionen, gleicher Preis, fehlende Mittel und veraltete Aktion; bestehende Spot-Check-Fälle sichern relative ICE und Jenny Jett                                                       |
+| Gedruckte und dynamisch kopierte Subroutine                | Cards-Projektion, `printed-subroutine-implementations.ts`, `next-approach-bypass.ts`, gewöhnlicher Creditgewinn | gerezzter/verdeckter Nachbar, kein Nachbar, Bruch, Mengen 0/3/5, Ersatzwahl mit und ohne Umleitung                                                                                           |
+| Zielbindung, Annäherung, Entfernung und Runende            | `run-movement.ts`, `zone-mutation.ts`                                                                           | kein Retarget, Quellenverlust, Fortwechsel mit/ohne Rückkehr, Neuinstallation, zweite Annäherung, Jackout, Replay und Hash                                                                   |
+| Native Entscheidung und Kostenfolgen                       | `runner.convert_run_window`, bestehende Defense, `corp.economy`                                                 | echter angewandter Run-Kopf mit Receipt, Jackout ohne Receipt, bezahlbarer aber nutzloser Aufbau/Rez bleibt ungewählt; reale Credit-Ersatzwahl und gebundene Zugprojektion mit/ohne Pfändung |
+| Native/nummerierte Angebote und tatsächliche Chronik       | gemeinsame Aktionspräsentation und `ChroniclePanel`                                                             | DE/EN/FR, beide Seiten, Quelle/Fort/Position, öffentliche und verdeckte Ziele, Beträge 0/3/5 und wirkungsloser Fall                                                                          |
+
+Die Engine-Fälle liegen in
+`packages/engine/src/index-tests/maintenance-window/emergency-footbridge.test.ts`,
+die nativen KI-Fälle in
+`packages/ai/src/runtime/emergency-footbridge.native.test.ts` und die
+Darstellung in `apps/web/app/emergency-footbridge-presentation.test.tsx`.
+Kontrollierte Topologie- und Kopiersnapshots sind als solche gekennzeichnet;
+ihre folgenden Aktionen und Replayprüfungen sind nativ. Der kontrollierte
+Aufbau vor dem Rez-Gegenfall ist kein positiver KI-Installationsnachweis.
+Die Karte erzeugt selbst keine optionale Zahlung oder neue Auswahl.
+Die bestehende Credit-Ersetzung bleibt beim Wirtschaftsowner.
+Die gemeinsame Ablaufprobe mit einem bereits gebundenen Rezrabatt prüft,
+dass der Bypass das Ziel ungerezzt passiert und dabei beide einmaligen
+Bindungen über den normalen Runbewegungsowner verbraucht.
+Betroffene Typoberflächen, Register, Hints und Paketgrenzen werden mit
+den bestehenden Gates geprüft. Es werden keine Balancepartien behauptet.
+
 ## Prüfplan: Positionswahl und W6-Erträge
 
 Vertrag: [W6-Erträge und freie ICE-Installationspositionen](../../docs/architecture/card-rules/printed-die-rewards-and-ice-placement.md).

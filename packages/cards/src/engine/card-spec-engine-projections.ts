@@ -557,6 +557,15 @@ export function projectPrintedSubroutines(
           type: subroutine.kind,
           amount: nextApproachRezReduction(subroutine.amount),
         } satisfies SubroutineDefinition;
+      if (subroutine.kind === "gain_credits_and_bypass_inner_ice") {
+        if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount < 0)
+          throw Error("card_spec_invalid_inner_ice_credit_amount");
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: subroutine.amount,
+        } satisfies SubroutineDefinition;
+      }
       if (subroutine.kind === "roll_die_credit_or_optional_draw")
         return {
           id: subroutine.capabilityKey,
