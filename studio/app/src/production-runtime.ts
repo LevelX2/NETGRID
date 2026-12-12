@@ -693,7 +693,10 @@ export async function prepareProduction(
     atomicJson(recordFile, job);
   }
   if (!production.workerSlot) prepareProductionDependencies(production);
-  if (production.stage === "implementation" && !job.resolution)
+  if (
+    production.stage === "implementation" &&
+    (!job.resolution || job.headMergeConflict)
+  )
     await refreshProductionCode(production, signal);
   signal?.throwIfAborted();
   if (production.stage === "implementation") {
