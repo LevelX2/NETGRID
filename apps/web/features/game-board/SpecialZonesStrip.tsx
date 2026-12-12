@@ -13,6 +13,11 @@ import {
   type DisplayVisibleCard,
 } from "../cards/card-view-model";
 import { useCardScaleSettings } from "../cards/card-display-settings";
+import {
+  cardRowCount,
+  largestFittingPercent,
+  useScaleBounds,
+} from "./card-row-fit";
 import type { CardDisplayMode } from "../settings/settings-model";
 
 const SPECIAL_ZONE_PREVIEW_LIMIT = 14;
@@ -152,6 +157,7 @@ function SpecialZoneOverlapRow({
   onFocus?(card: DisplayVisibleCard, hiddenSide?: Side): void;
 }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
+  const { min, adaptive } = useScaleBounds("specialZonePercent");
   const previewCards = cards.slice(0, SPECIAL_ZONE_PREVIEW_LIMIT);
   const previewCount = Math.max(1, previewCards.length);
   const [cardWidth, setCardWidth] = useState(SPECIAL_ZONE_CARD_WIDTH_PREFERRED);
@@ -172,7 +178,20 @@ function SpecialZoneOverlapRow({
         SPECIAL_ZONE_CARD_WIDTH_MIN,
         Math.min(SPECIAL_ZONE_CARD_WIDTH_PREFERRED, singleRowWidth),
       );
-      const nextCardWidth = Math.round((baseCardWidth * scalePercent) / 100);
+      const widthAt = (percent: number) =>
+        Math.round((SPECIAL_ZONE_CARD_WIDTH_PREFERRED * percent) / 100);
+      const nextCardWidth = adaptive
+        ? widthAt(
+            largestFittingPercent(min, scalePercent, (percent) =>
+              cardRowCount(
+                availableWidth - parseFloat(getComputedStyle(row).paddingRight),
+                widthAt(percent),
+                SPECIAL_ZONE_CARD_GAP,
+                previewCount,
+              ),
+            ),
+          )
+        : Math.round((baseCardWidth * scalePercent) / 100);
       setCardWidth((current) =>
         current === nextCardWidth ? current : nextCardWidth,
       );
@@ -188,7 +207,7 @@ function SpecialZoneOverlapRow({
 
     window.addEventListener("resize", updateCardWidth);
     return () => window.removeEventListener("resize", updateCardWidth);
-  }, [previewCount, scalePercent]);
+  }, [previewCount, scalePercent, adaptive, min]);
 
   const rowStyle = {
     "--special-zone-card-width": `${cardWidth}px`,

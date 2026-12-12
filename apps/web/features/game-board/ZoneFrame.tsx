@@ -15,6 +15,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Side } from "@netgrid/shared";
 import type { PlayerView } from "../../lib/presented-player-view";
 import { useTranslations } from "use-intl/react";
+import { useFittedHandStyle } from "./card-row-fit";
 
 import {
   HAND_CARD_MINIMUM_VISIBLE_STEP_PX,
@@ -211,7 +212,7 @@ export function SideZoneFrame({
 
 export function HandCardsRow({
   className = "",
-  style,
+  style: fixedStyle,
   count,
   maxRows = 1,
   expandToAvailableWidth = false,
@@ -227,6 +228,14 @@ export function HandCardsRow({
   children: ReactNode;
 }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
+  const style = useFittedHandStyle(
+    rowRef,
+    fixedStyle,
+    count,
+    className === "desktopHandFan" ? "fan" : "inline",
+    maxRows,
+    minimumVisibleStep,
+  );
   const [overlapOffset, setOverlapOffset] = useState<string | null>(null);
   const [cardsPerRow, setCardsPerRow] = useState(Math.max(1, count));
 

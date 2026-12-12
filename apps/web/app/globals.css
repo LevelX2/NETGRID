@@ -14479,6 +14479,40 @@ select,
   gap: 8px;
 }
 
+.cardSizeRange {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px 16px;
+  font-size: 12px;
+}
+.cardSizeRange label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 4ch;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+}
+.cardSizeRange strong {
+  text-align: right;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.cardSizeRange input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--runner);
+}
+.cardSizeRange label:first-of-type input {
+  accent-color: var(--corp-zone-accent);
+}
+@media (max-width: 820px) {
+  .cardSizeRange {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .cardSizeSliderRow {
   display: grid;
   grid-template-columns: minmax(140px, 1fr) minmax(0, 1fr) auto;
@@ -18070,6 +18104,10 @@ select,
 
 .rigGroupCardsFull {
   --rig-group-card-width: var(--cards-min-width, 118px);
+}
+
+.rigGroupsTrack[data-adaptive] .rigGroupCards {
+  --rig-group-card-width: calc(108px * var(--fitted-rig-scale));
 }
 
 .rigProgramEmptyPlaceholder {

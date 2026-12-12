@@ -184,7 +184,25 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
     const runnerHand = runner.locator(".desktopHandPanel");
     const initialHeight = (await runnerHand.boundingBox())!.height;
     await openHandOptions(runner);
-    await runner.getByRole("slider", { name: "Handkarten" }).fill("170");
+    const low = runner.getByRole("slider", { name: "Handkarten · Min." });
+    const high = runner.getByRole("slider", { name: "Handkarten · Max." });
+    await low.fill("70");
+    await high.fill("120");
+    await returnToGame(runner);
+    await expect
+      .poll(() =>
+        runner.evaluate(() =>
+          JSON.parse(
+            localStorage.getItem("netgrid.cardSizeSettings.v1") ?? "{}",
+          ),
+        ),
+      )
+      .toMatchObject({ handPercent: 120, minimums: { handPercent: 70 } });
+    await openHandOptions(runner);
+    await expect(low).toHaveValue("70");
+    await expect(high).toHaveValue("120");
+    await low.fill("170");
+    await expect(high).toHaveValue("170");
     await returnToGame(runner);
     await expect
       .poll(async () => (await runnerHand.boundingBox())?.height ?? 0)
