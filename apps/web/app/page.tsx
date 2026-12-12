@@ -1,4 +1,14 @@
 "use client";
+import { deckEditorControls } from "../features/decks/deck-editor-controls";
+import { useCardPreferences } from "../features/settings/useCardPreferences";
+import { useAudioPreferences } from "../features/settings/useAudioPreferences";
+import { useActionCuePreferences } from "../features/settings/useActionCuePreferences";
+import { useGameplayPreferences } from "../features/settings/useGameplayPreferences";
+import { useStandardDeckCatalog } from "../features/decks/useStandardDeckCatalog";
+import { useMatchLists } from "../features/games/useMatchLists";
+import { useBoardCardStyles } from "../features/game-board/useBoardCardStyles";
+import { usePlayerSession } from "../features/match-session/usePlayerSession";
+import { useBoardChoices } from "../features/game-board/useBoardChoices";
 import {
   DEFAULT_RULES_FORMAT,
   isRulesFormatId,
@@ -65,6 +75,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import type {
+  ComponentProps,
   CSSProperties,
   DragEvent as ReactDragEvent,
   MouseEvent as ReactMouseEvent,
@@ -81,7 +92,6 @@ import type {
   ApiMatchCardPool,
   ApiMatchStartLobbyPayload,
   ApiMatchStatus,
-  ApiRecentResultEntry,
   ApiSeriesResultSummary,
   ApiServerMessage,
   ApiSidePayload,
@@ -94,7 +104,7 @@ import type {
   VisibleRunnerPaymentSupportAbility,
   Winner,
 } from "@netgrid/shared";
-import type { LegalAction, PlayerView } from "../lib/presented-player-view";
+import type { LegalAction } from "../lib/presented-player-view";
 import {
   isApiUserErrorCode,
   isMatchOfferId,
@@ -136,7 +146,10 @@ import {
   type AccessPresentationId,
   type PendingAccessContinuation,
 } from "./access-reveal-ui";
-import { matchOverlayPresentation } from "./match-overlay-presentation";
+import {
+  boardOverlayVisibility,
+  matchOverlayPresentation,
+} from "./match-overlay-presentation";
 import { AudioLab } from "./audio-lab";
 import { hqBottomCardChoiceProps } from "../features/actions/hq-bottom-card-choice";
 import { latestSuccessfulRunOutcomePresentation } from "./successful-run-outcome-presentation";
@@ -146,8 +159,6 @@ import {
   humanAiDecisionProbeMatchesPayload,
 } from "./human-ai-decision-probe";
 import {
-  ACTION_CUE_POSITION_STORAGE_KEY,
-  DEFAULT_CUE_POSITION,
   actionConsumesClick,
   actionContextStillVisible,
   actionCostChips,
@@ -164,12 +175,9 @@ import {
   baseActionSlotCapacity,
   exposedCardInstanceIdsForEvent,
   installedCorpExposeReviewCardId,
-  fieldCardChoiceOptionsForCard,
   groupRunnerRigCards,
   orderedCardContextActions,
-  parseCuePositionPreference,
   isSingleInstalledCorpExposeChoice,
-  isHandDiscardChoice,
   isHqBottomCardChoice,
   latestRetainableAccessRevealEvent,
   retainedAccessRevealEvent,
@@ -178,11 +186,8 @@ import {
   runAwareActionButtonLabel,
   runWindowActions,
   runnerRigMemorySummary,
-  serializeCuePositionPreference,
-  shouldUseFieldCardChoice,
   splitLegalActions,
   type ActionContext,
-  type CuePositionPreference,
   type CuePositionPreset,
   type IceModifierBadgeView,
 } from "./action-board-ui";
@@ -237,7 +242,6 @@ import {
   persistSession,
   removeRecentSession,
   storedSessionMatches,
-  subscribeToRecoverableSessionChanges,
   updateSessionRecovery,
   type RecentSessionInfo,
   type SessionInfo,
@@ -249,18 +253,10 @@ import {
 } from "./ai-decision-debug-prepared-trace";
 import type { AiDecisionDebugTrace } from "./maintenance";
 import {
-  ACTION_CUE_SETTINGS_STORAGE_KEY,
-  ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY,
-  AI_DECISION_DEBUG_OVERLAY_POSITION_STORAGE_KEY,
   AI_PACING_MODE_STORAGE_KEY,
-  AUDIO_STORAGE_KEY,
   CARD_DISPLAY_MODE_STORAGE_KEY,
-  CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
-  CARD_TOOLTIP_SETTINGS_STORAGE_KEY,
-  CHRONICLE_DETAIL_MODE_STORAGE_KEY,
   COLOR_SCHEME_STORAGE_KEY,
   DISPLAY_NAME_STORAGE_KEY,
-  GAMEPLAY_SETTINGS_STORAGE_KEY,
   MATCH_START_SETTINGS_STORAGE_KEY,
   cardPreviewCollapsedStorageKeyFor,
 } from "../lib/storage-keys";
@@ -285,8 +281,6 @@ import {
   bootstrap,
   fetchAiDecisionPreview,
   fetchPreparedAiDecisionDebug,
-  fetchPublicMatches,
-  fetchPersonalRecentGameResults,
   fromInitialResponse,
   fromJoinedResponse,
   lobbyFromInitialResponse,
@@ -300,13 +294,10 @@ import {
   playActionCueSound,
   playMatchStartJingle,
   playResultSound,
-  primeAudio,
   seriesAudioOutcome,
 } from "../lib/audio";
 import {
   clampOverlayPosition,
-  parseOverlayPositionPreference,
-  serializeOverlayPositionPreference,
   type OverlayPositionPreference,
 } from "../lib/overlay-position";
 import {
@@ -399,37 +390,15 @@ import { scoreCardStateBadges } from "../features/cards/ScoredAgendaState";
 import { CardPreviewPanel } from "../features/cards/CardPreviewPanel";
 import { GameOverModal } from "../features/results/GameOverModal";
 import {
-  CARD_SCALE_PERCENT_MIN,
-  CARD_TOOLTIP_HOVER_OPEN_DELAY_MS,
   CARD_TOOLTIP_OUTSIDE_CARD_CLICK_CLOSE_DELAY_MS,
   CARD_TOOLTIP_PIN_EVENT,
-  normalizeActionPanelMode,
   normalizeAiPacingMode,
   normalizeCardDisplayMode,
-  normalizeCardTooltipHoverDelayMs,
-  normalizeCardTooltipMode,
-  normalizeCardLanguage,
-  normalizeCardImageSourcePreference,
-  normalizeChronicleDetailMode,
-  normalizeCueAutoDismissMs,
-  normalizeCueDisplayMode,
-  normalizeResourceStripMode,
-  normalizeHandPlacement,
-  type ActionPanelMode,
   type AiPacingMode,
   type CardDisplayMode,
-  type CardLanguage,
-  type CardImageSourcePreference,
   type CardScaleSettings,
-  type CardTooltipHoverDelayMs,
-  type CardTooltipMode,
   type CardTooltipSettings,
-  type ChronicleDetailMode,
   type ColorScheme,
-  type CueAutoDismissMs,
-  type CueDisplayMode,
-  type ResourceStripMode,
-  type HandPlacement,
 } from "../features/settings/settings-model";
 import {
   BarClock,
@@ -511,7 +480,7 @@ import {
 import { runHiddenContextActionHint } from "../features/actions/run-hidden-context-hint";
 import { RecentGamesPanel } from "../features/recent/RecentGamesPanel";
 import { PublicGamesPanel } from "../features/games/PublicGamesPanel";
-import { shouldRefreshPublicGames } from "../features/games/public-games-model";
+
 import {
   effectiveAiTurnPresentation,
   latestSideUpdate,
@@ -555,10 +524,7 @@ import {
   zoneHighlighted,
 } from "../features/game-board/board-view-helpers";
 import { AccountPanel } from "../features/account/AccountPanel";
-import {
-  loadAccountActivePublicMatchIds,
-  rejoinAccountPublicMatch,
-} from "../features/account/account-client";
+import { rejoinAccountPublicMatch } from "../features/account/account-client";
 import {
   loadAccountMatchStartPreferences,
   saveAccountMatchStartPreferences,
@@ -575,15 +541,7 @@ import {
   type AccountDeck,
   type StandardDeck,
 } from "../features/account/account-deck-client";
-import {
-  INITIAL_STANDARD_DECK_CATALOG_STATE,
-  beginStandardDeckCatalogLoad,
-  completeStandardDeckCatalogLoad,
-  failStandardDeckCatalogLoad,
-  requestStandardDeckCatalog,
-  standardDeckCatalogBlocksSources,
-  standardDeckCatalogDiagnostic,
-} from "../features/account/standard-deck-catalog-state";
+import { standardDeckCatalogBlocksSources } from "../features/account/standard-deck-catalog-state";
 
 const APP_NAME = "NETGRID";
 const APP_STATUS_LABEL = NETGRID_APP_STATUS_LABEL;
@@ -644,16 +602,11 @@ type RetentionProtectionResponse =
   | { ok: true; payload: ClientPayload | LobbyClientPayload }
   | { ok?: false; error: ApiUserErrorPayload };
 
-type VisibleChoice = NonNullable<PlayerView["pendingChoice"]>;
-type VisibleChoiceOption = VisibleChoice["options"][number];
-
 type FocusedCard = {
   card: VisibleCard;
   matchId: string;
   hiddenSide?: Side;
 };
-
-const CARD_DISPLAY_BASE_MIN_WIDTH = 108;
 
 export default function Page() {
   const router = useRouter();
@@ -719,7 +672,7 @@ export default function Page() {
   const accountSession = useAccountSession();
   const deckLibraryAccountIdRef = useRef(accountSession.account?.accountId);
   deckLibraryAccountIdRef.current = accountSession.account?.accountId;
-  const accountIdRef = useRef<string | null>(null);
+
   const accountMatchStartPreferencesBaselineRef = useRef<string | null>(null);
   const accountMatchStartPreferencesRef =
     useRef<AccountMatchStartPreferences | null>(null);
@@ -756,26 +709,13 @@ export default function Page() {
       ? joinCardPoolState.rulesFormatId
       : undefined;
   const [isPublic, setIsPublic] = useState(true);
-  const [openLanMatches, setOpenLanMatches] = useState<PublicMatchEntry[]>([]);
-  const [openLanLoading, setOpenLanLoading] = useState(false);
-  const [openLanError, setOpenLanError] = useState("");
-  const [openLanUpdatedAt, setOpenLanUpdatedAt] = useState<string | null>(null);
-  const [accountRejoinableMatchIds, setAccountRejoinableMatchIds] = useState<
-    string[]
-  >([]);
+
   const [accountRejoiningMatchId, setAccountRejoiningMatchId] = useState<
     string | null
   >(null);
-  const [recentGameResults, setRecentGameResults] = useState<
-    ApiRecentResultEntry[]
-  >([]);
-  const [recentGameResultsLoading, setRecentGameResultsLoading] =
-    useState(false);
-  const [recentGameResultsError, setRecentGameResultsError] = useState("");
-  const [recentGameResultsUpdatedAt, setRecentGameResultsUpdatedAt] = useState<
-    string | null
-  >(null);
-  const [session, setSession] = useState<SessionInfo | null>(null);
+
+  const { session, setSession, sessionRef } = usePlayerSession();
+
   const [payload, setPayload] = useState<ClientPayload | null>(null);
   const [lobby, setLobby] = useState<LobbyClientPayload | null>(null);
   const [matchStartLogoMatchId, setMatchStartLogoMatchId] = useState<
@@ -789,7 +729,14 @@ export default function Page() {
   const notice = matchNotice.text;
   const setNotice = useCallback((text: string) => setMatchNotice({ text }), []);
   const [undoNotice, setUndoNotice] = useState("");
-  const [deckSnapshots, setDeckSnapshots] = useState<DeckSnapshot[]>([]);
+  const {
+    standardDecks,
+    standardDeckCatalogState,
+    deckSnapshots,
+    standardDecksLoaded,
+    reloadStandardDeckCatalog,
+  } = useStandardDeckCatalog();
+
   const [deckTemplates, setDeckTemplates] = useState<DeckTemplate[]>([]);
   const [runnerDeckSource, setRunnerDeckSource] =
     useState<DeckSlotSource>("snapshot");
@@ -835,19 +782,14 @@ export default function Page() {
   const [accountDeckRecords, setAccountDeckRecords] = useState<AccountDeck[]>(
     [],
   );
-  const [standardDecks, setStandardDecks] = useState<StandardDeck[]>([]);
+
   const [standardDeckTablePreviewId, setStandardDeckTablePreviewId] = useState<
     string | null
   >(null);
   const [localDeckTableEditId, setLocalDeckTableEditId] = useState<
     string | null
   >(null);
-  const [standardDecksLoaded, setStandardDecksLoaded] = useState(false);
-  const [standardDeckCatalogState, setStandardDeckCatalogState] = useState(
-    INITIAL_STANDARD_DECK_CATALOG_STATE,
-  );
-  const standardDeckCatalogRequestIdRef = useRef(0);
-  const standardDeckCatalogAttemptRef = useRef(0);
+
   const [accountDeckBusy, setAccountDeckBusy] = useState(false);
   const [savedDeckFingerprints, setSavedDeckFingerprints] = useState<
     Record<string, string>
@@ -864,10 +806,23 @@ export default function Page() {
   const [deckExportText, setDeckExportText] = useState("");
   const [cardDisplayMode, setCardDisplayMode] =
     useState<CardDisplayMode>("placeholder");
-  const [cardLanguage, setCardLanguage] = useState<CardLanguage>("en");
-  const [cardImageSourcePreference, setCardImageSourcePreference] =
-    useState<CardImageSourcePreference>("netgrid");
-  const [showSetBadges, setShowSetBadges] = useState(true);
+  const {
+    cardLanguage,
+    cardImageSourcePreference,
+    showSetBadges,
+    cardTooltipHoverDelayMs,
+    cardTooltipMode,
+    cardTooltipLanguage,
+    chronicleDetailMode,
+    setCardTooltipHoverDelayMs,
+    setCardTooltipMode,
+    setCardTooltipLanguage,
+    setCardLanguage,
+    setCardImageSourcePreference,
+    setShowSetBadges,
+    setChronicleDetailMode,
+  } = useCardPreferences();
+
   const [cardPreviewCollapsed, setCardPreviewCollapsed] = useState(false);
   const [boardZoneCollapsed, setBoardZoneCollapsed] = useState<
     Record<string, boolean>
@@ -899,22 +854,14 @@ export default function Page() {
   const [matchDetailsOpen, setMatchDetailsOpen] = useState(false);
   const [colorScheme, setColorScheme] = useState<ColorScheme>("black");
   const [colorSchemeLoaded, setColorSchemeLoaded] = useState(false);
-  const [audioEnabled, setAudioEnabled] = useState(true);
-  const [audioVolume, setAudioVolume] = useState(0.45);
-  const [audioSettingsLoaded, setAudioSettingsLoaded] = useState(false);
+  const { audioEnabled, audioVolume, updateAudioEnabled, setAudioVolume } =
+    useAudioPreferences();
+
   const [audioLabEnabled, setAudioLabEnabled] = useState(false);
   const [localAiPacingMode, setLocalAiPacingMode] =
     useState<AiPacingMode>("paced");
   const [aiPacingModeLoaded, setAiPacingModeLoaded] = useState(false);
   const [cardDisplayModeLoaded, setCardDisplayModeLoaded] = useState(false);
-  const [cardImageSkinSettingsLoaded, setCardImageSkinSettingsLoaded] =
-    useState(false);
-  const [chronicleDetailMode, setChronicleDetailMode] =
-    useState<ChronicleDetailMode>(() =>
-      normalizeChronicleDetailMode(undefined),
-    );
-  const [chronicleDetailModeLoaded, setChronicleDetailModeLoaded] =
-    useState(false);
 
   const boardZoneCollapsedFor = (key: string): boolean =>
     Boolean(boardZoneCollapsed[key]);
@@ -954,36 +901,68 @@ export default function Page() {
   const [matchDeckGuideOpen, setMatchDeckGuideOpen] = useState(false);
   const [confirmationDialog, setConfirmationDialog] =
     useState<ConfirmationDialogRequest | null>(null);
-  const [actionCuesEnabled, setActionCuesEnabled] = useState(true);
-  const [actionCueAutoDismissMs, setActionCueAutoDismissMs] =
-    useState<CueAutoDismissMs>(2500);
-  const [actionCueDisplayMode, setActionCueDisplayMode] =
-    useState<CueDisplayMode>(() => normalizeCueDisplayMode(undefined));
-  const [automaticEffectCuesEnabled, setAutomaticEffectCuesEnabled] =
-    useState(true);
-  const [actionCueSettingsLoaded, setActionCueSettingsLoaded] = useState(false);
-  const [autoEndTurnEnabled, setAutoEndTurnEnabled] = useState(true);
-  const [autoCorpMandatoryDrawEnabled, setAutoCorpMandatoryDrawEnabled] =
-    useState(true);
-  const [autoDiscardEnabled, setAutoDiscardEnabled] = useState(true);
+  const {
+    actionCueAutoDismissMs,
+    actionCueDisplayMode,
+    actionCuesEnabled,
+    automaticEffectCuesEnabled,
+    cuePosition,
+    setActionCueAutoDismissMs,
+    setActionCueDisplayMode,
+    setActionCuesEnabled,
+    setAutomaticEffectCuesEnabled,
+    setCuePosition,
+  } = useActionCuePreferences();
+
+  const {
+    preferColumns,
+    handInfo,
+    setColumns,
+    setHandInfo,
+    handPlacement,
+    resourceStripMode,
+    actionPanelMode,
+    setStatusPanelsVisible,
+    topbarStickyEnabled,
+    aiDecisionDebugOverlayEnabled,
+    statusPanelsVisible,
+    cyberspaceBackgroundEnabled,
+    exposedCardHighlightEnabled,
+    priorityWindowHoldEnabled,
+    autoCorpMandatoryDrawEnabled,
+    gameplaySettingsLoaded,
+    autoEndTurnEnabled,
+    autoDiscardEnabled,
+    playableHandHighlightEnabled,
+    setAutoCorpMandatoryDrawEnabled,
+    setAutoDiscardEnabled,
+    setAutoEndTurnEnabled,
+    setTopbarStickyEnabled,
+    setCyberspaceBackgroundEnabled,
+    setResourceStripMode,
+    setActionPanelMode,
+    setHandPlacement,
+    setAiDecisionDebugOverlayEnabled,
+    setExposedCardHighlightEnabled,
+    setPlayableHandHighlightEnabled,
+    setPriorityWindowHoldEnabled,
+    actionPanelOverlayPosition,
+    setActionPanelOverlayPosition,
+    aiDecisionDebugOverlayPosition,
+    setAiDecisionDebugOverlayPosition,
+  } = useGameplayPreferences();
+
   const [corpRunAutoPassKey, setCorpRunAutoPassKey] = useState<string | null>(
     null,
   );
-  const [priorityWindowHoldEnabled, setPriorityWindowHoldEnabled] =
-    useState(false);
+
   const [paymentSupportPreselection, setPaymentSupportPreselection] =
     useState<HiddenResourcePaymentPreselection | null>(null);
   const [paymentSupportContinuation, setPaymentSupportContinuation] =
     useState<PendingPaymentSupportContinuation | null>(null);
-  const [topbarStickyEnabled, setTopbarStickyEnabled] = useState(true);
-  const [cyberspaceBackgroundEnabled, setCyberspaceBackgroundEnabled] =
-    useState(true);
-  const [resourceStripMode, setResourceStripMode] =
-    useState<ResourceStripMode>("auto");
-  const [handPlacement, setHandPlacement] = useState<HandPlacement>("board");
+
   const phone = usePhoneBoard();
-  const [preferColumns, setColumns] = useState(false);
-  const [handInfo, setHandInfo] = useState(false);
+
   const columns = phone || preferColumns;
   const boardLayout = {
     phone,
@@ -994,33 +973,11 @@ export default function Page() {
     setHandInfo,
   };
   const desktopHandEnabled = useDesktopHandEnabled(handPlacement === "desktop");
-  const [actionPanelMode, setActionPanelMode] =
-    useState<ActionPanelMode>("docked");
-  const [aiDecisionDebugOverlayEnabled, setAiDecisionDebugOverlayEnabled] =
-    useState(false);
-  const [exposedCardHighlightEnabled, setExposedCardHighlightEnabled] =
-    useState(true);
-  const [playableHandHighlightEnabled, setPlayableHandHighlightEnabled] =
-    useState(true);
+
   const [exposedCardHighlightIds, setExposedCardHighlightIds] = useState<
     string[]
   >([]);
-  const [actionPanelOverlayPosition, setActionPanelOverlayPosition] =
-    useState<RunOverlayPositionPreference>(() =>
-      typeof window === "undefined"
-        ? { kind: "default" }
-        : parseOverlayPositionPreference(
-            readLocalStorage(ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY),
-          ),
-    );
-  const [aiDecisionDebugOverlayPosition, setAiDecisionDebugOverlayPosition] =
-    useState<RunOverlayPositionPreference>(() =>
-      typeof window === "undefined"
-        ? { kind: "default" }
-        : parseOverlayPositionPreference(
-            readLocalStorage(AI_DECISION_DEBUG_OVERLAY_POSITION_STORAGE_KEY),
-          ),
-    );
+
   const [aiDecisionDebugStatus, setAiDecisionDebugStatus] =
     useState<AiDecisionDebugOverlayStatus>("off");
   const [aiDecisionDebugError, setAiDecisionDebugError] = useState("");
@@ -1038,28 +995,7 @@ export default function Page() {
     useState("");
   const [aiDecisionDebugPreviewLoading, setAiDecisionDebugPreviewLoading] =
     useState(false);
-  const [statusPanelsVisible, setStatusPanelsVisible] = useState(true);
-  const [gameplaySettingsLoaded, setGameplaySettingsLoaded] = useState(false);
-  const [discardChoiceSelection, setDiscardChoiceSelection] = useState<{
-    choiceId: SelectionId;
-    selectedOptionIds: SelectionId[];
-  } | null>(null);
-  const [fieldCardChoiceSelection, setFieldCardChoiceSelection] = useState<{
-    choiceId: SelectionId;
-    selectedOptionIds: SelectionId[];
-  } | null>(null);
-  const [cuePosition, setCuePosition] =
-    useState<CuePositionPreference>(DEFAULT_CUE_POSITION);
-  const [cuePositionLoaded, setCuePositionLoaded] = useState(false);
-  const [cardTooltipHoverDelayMs, setCardTooltipHoverDelayMs] =
-    useState<CardTooltipHoverDelayMs>(CARD_TOOLTIP_HOVER_OPEN_DELAY_MS);
-  const [cardTooltipMode, setCardTooltipMode] = useState<CardTooltipMode>(() =>
-    normalizeCardTooltipMode(undefined),
-  );
-  const [cardTooltipLanguage, setCardTooltipLanguage] =
-    useState<CardLanguage>("en");
-  const [cardTooltipSettingsLoaded, setCardTooltipSettingsLoaded] =
-    useState(false);
+
   const {
     minimums,
     setMinimum,
@@ -1089,7 +1025,7 @@ export default function Page() {
   const [recentSession, setRecentSession] = useState<RecentSessionInfo | null>(
     null,
   );
-  const sessionRef = useRef<SessionInfo | null>(null);
+
   const lobbyRef = useRef<LobbyClientPayload | null>(null);
   const lastAnimatedMatchIdRef = useRef<string | null>(null);
   const resultAudioPrimedRef = useRef(false);
@@ -1111,7 +1047,7 @@ export default function Page() {
   const locallyPlayedActionSoundKeysRef = useRef<Set<string>>(new Set());
   const autoEndTurnSubmittedKeyRef = useRef<string | null>(null);
   const autoCorpMandatoryDrawSubmittedKeyRef = useRef<string | null>(null);
-  const autoDiscardSubmittedKeyRef = useRef<string | null>(null);
+
   const corpRunAutoPassSubmittedKeyRef = useRef<string | null>(null);
   const paymentSupportSubmittedKeyRef = useRef<string | null>(null);
   const paymentSupportContinuationSubmittedKeyRef = useRef<string | null>(null);
@@ -1184,33 +1120,6 @@ export default function Page() {
         collapsed ? "true" : "false",
       );
   };
-
-  useEffect(() => {
-    sessionRef.current = session;
-  }, [session]);
-
-  useEffect(
-    () =>
-      subscribeToRecoverableSessionChanges((storedSession) => {
-        const currentSession = sessionRef.current;
-        if (
-          !storedSession ||
-          !currentSession ||
-          storedSession.matchId !== currentSession.matchId ||
-          storedSession.side !== currentSession.side
-        )
-          return;
-        if (
-          storedSession.sessionToken === currentSession.sessionToken &&
-          storedSession.reconnectToken === currentSession.reconnectToken &&
-          storedSession.webSocketUrl === currentSession.webSocketUrl
-        )
-          return;
-        sessionRef.current = storedSession;
-        setSession(storedSession);
-      }),
-    [],
-  );
 
   const {
     closeSocket,
@@ -1550,62 +1459,6 @@ export default function Page() {
   }, [cardDisplayModeLoaded, cardDisplayMode]);
 
   useEffect(() => {
-    const stored = readLocalStorage(CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored) as {
-          cardLanguage?: unknown;
-          cardImageSourcePreference?: unknown;
-          showSetBadges?: unknown;
-        };
-        setCardLanguage(normalizeCardLanguage(parsed.cardLanguage));
-        setCardImageSourcePreference(
-          normalizeCardImageSourcePreference(parsed.cardImageSourcePreference),
-        );
-        if (typeof parsed.showSetBadges === "boolean")
-          setShowSetBadges(parsed.showSetBadges);
-      } catch {
-        removeLocalStorageKey(CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY);
-      }
-    }
-    setCardImageSkinSettingsLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!cardImageSkinSettingsLoaded) return;
-    window.localStorage.setItem(
-      CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
-      JSON.stringify({
-        cardLanguage,
-        cardImageSourcePreference,
-        showSetBadges,
-      }),
-    );
-  }, [
-    cardImageSkinSettingsLoaded,
-    cardLanguage,
-    cardImageSourcePreference,
-    showSetBadges,
-  ]);
-
-  useEffect(() => {
-    setChronicleDetailMode(
-      normalizeChronicleDetailMode(
-        readLocalStorage(CHRONICLE_DETAIL_MODE_STORAGE_KEY),
-      ),
-    );
-    setChronicleDetailModeLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!chronicleDetailModeLoaded) return;
-    window.localStorage.setItem(
-      CHRONICLE_DETAIL_MODE_STORAGE_KEY,
-      chronicleDetailMode,
-    );
-  }, [chronicleDetailModeLoaded, chronicleDetailMode]);
-
-  useEffect(() => {
     if (chronicleWidthPreference.error) {
       setNotice(
         noticeT(
@@ -1695,278 +1548,6 @@ export default function Page() {
       cancelled = true;
     };
   }, [accountSession.status, accountSession.account?.accountId]);
-
-  const reloadStandardDeckCatalog = useCallback(() => {
-    const requestId = standardDeckCatalogRequestIdRef.current + 1;
-    standardDeckCatalogRequestIdRef.current = requestId;
-    const attempt = standardDeckCatalogAttemptRef.current + 1;
-    standardDeckCatalogAttemptRef.current = attempt;
-    setStandardDeckCatalogState((current) =>
-      beginStandardDeckCatalogLoad(current, attempt),
-    );
-    void requestStandardDeckCatalog()
-      .then((data) => {
-        if (standardDeckCatalogRequestIdRef.current !== requestId) return;
-        setStandardDecks(data.catalog.decks);
-        setDeckSnapshots(data.catalog.snapshots);
-        setStandardDeckCatalogState((current) =>
-          completeStandardDeckCatalogLoad(current, new Date().toISOString()),
-        );
-      })
-      .catch((error) => {
-        if (standardDeckCatalogRequestIdRef.current !== requestId) return;
-        const occurredAt = new Date().toISOString();
-        setStandardDeckCatalogState((current) =>
-          failStandardDeckCatalogLoad(
-            current,
-            standardDeckCatalogDiagnostic(error, attempt, occurredAt),
-          ),
-        );
-      })
-      .finally(() => {
-        if (standardDeckCatalogRequestIdRef.current === requestId)
-          setStandardDecksLoaded(true);
-      });
-  }, []);
-
-  useEffect(() => {
-    reloadStandardDeckCatalog();
-    return () => {
-      standardDeckCatalogRequestIdRef.current += 1;
-    };
-  }, [reloadStandardDeckCatalog]);
-
-  useEffect(() => {
-    const storedAudio = readLocalStorage(AUDIO_STORAGE_KEY);
-    if (storedAudio) {
-      try {
-        const parsed = JSON.parse(storedAudio) as {
-          enabled?: boolean;
-          volume?: number;
-        };
-        setAudioEnabled(Boolean(parsed.enabled));
-        if (typeof parsed.volume === "number")
-          setAudioVolume(Math.min(1, Math.max(0, parsed.volume)));
-      } catch {
-        removeLocalStorageKey(AUDIO_STORAGE_KEY);
-      }
-    }
-    setAudioSettingsLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!audioSettingsLoaded) return;
-    window.localStorage.setItem(
-      AUDIO_STORAGE_KEY,
-      JSON.stringify({ enabled: audioEnabled, volume: audioVolume }),
-    );
-  }, [audioSettingsLoaded, audioEnabled, audioVolume]);
-
-  useEffect(() => {
-    const stored = readLocalStorage(ACTION_CUE_SETTINGS_STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored) as {
-          enabled?: boolean;
-          autoDismissMs?: number;
-          displayMode?: unknown;
-          automaticEffectsEnabled?: boolean;
-        };
-        if (typeof parsed.enabled === "boolean")
-          setActionCuesEnabled(parsed.enabled);
-        if (typeof parsed.automaticEffectsEnabled === "boolean")
-          setAutomaticEffectCuesEnabled(parsed.automaticEffectsEnabled);
-        setActionCueAutoDismissMs(
-          normalizeCueAutoDismissMs(parsed.autoDismissMs),
-        );
-        setActionCueDisplayMode(normalizeCueDisplayMode(parsed.displayMode));
-      } catch {
-        removeLocalStorageKey(ACTION_CUE_SETTINGS_STORAGE_KEY);
-      }
-    }
-    setActionCueSettingsLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!actionCueSettingsLoaded) return;
-    window.localStorage.setItem(
-      ACTION_CUE_SETTINGS_STORAGE_KEY,
-      JSON.stringify({
-        enabled: actionCuesEnabled,
-        autoDismissMs: actionCueAutoDismissMs,
-        displayMode: actionCueDisplayMode,
-        automaticEffectsEnabled: automaticEffectCuesEnabled,
-      }),
-    );
-  }, [
-    actionCueSettingsLoaded,
-    actionCuesEnabled,
-    actionCueAutoDismissMs,
-    actionCueDisplayMode,
-    automaticEffectCuesEnabled,
-  ]);
-
-  useEffect(() => {
-    const stored = readLocalStorage(GAMEPLAY_SETTINGS_STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored) as {
-          autoCorpMandatoryDrawEnabled?: unknown;
-          autoDiscardEnabled?: unknown;
-          autoEndTurnEnabled?: unknown;
-          priorityWindowHoldEnabled?: unknown;
-          topbarStickyEnabled?: unknown;
-          cyberspaceBackgroundEnabled?: unknown;
-          resourceStripMode?: unknown;
-          actionPanelMode?: unknown;
-          handPlacement?: unknown;
-          fortColumns?: unknown;
-          handInfo?: unknown;
-          aiDecisionDebugOverlayEnabled?: unknown;
-          exposedCardHighlightEnabled?: unknown;
-          playableHandHighlightEnabled?: unknown;
-        };
-        if (typeof parsed.autoCorpMandatoryDrawEnabled === "boolean")
-          setAutoCorpMandatoryDrawEnabled(parsed.autoCorpMandatoryDrawEnabled);
-        if (typeof parsed.autoEndTurnEnabled === "boolean")
-          setAutoEndTurnEnabled(parsed.autoEndTurnEnabled);
-        if (typeof parsed.autoDiscardEnabled === "boolean")
-          setAutoDiscardEnabled(parsed.autoDiscardEnabled);
-        if (typeof parsed.priorityWindowHoldEnabled === "boolean")
-          setPriorityWindowHoldEnabled(parsed.priorityWindowHoldEnabled);
-        if (typeof parsed.topbarStickyEnabled === "boolean")
-          setTopbarStickyEnabled(parsed.topbarStickyEnabled);
-        if (typeof parsed.cyberspaceBackgroundEnabled === "boolean")
-          setCyberspaceBackgroundEnabled(parsed.cyberspaceBackgroundEnabled);
-        if (typeof parsed.aiDecisionDebugOverlayEnabled === "boolean")
-          setAiDecisionDebugOverlayEnabled(
-            parsed.aiDecisionDebugOverlayEnabled,
-          );
-        if (typeof parsed.exposedCardHighlightEnabled === "boolean")
-          setExposedCardHighlightEnabled(parsed.exposedCardHighlightEnabled);
-        if (typeof parsed.playableHandHighlightEnabled === "boolean")
-          setPlayableHandHighlightEnabled(parsed.playableHandHighlightEnabled);
-        setResourceStripMode(
-          normalizeResourceStripMode(parsed.resourceStripMode),
-        );
-        setActionPanelMode(normalizeActionPanelMode(parsed.actionPanelMode));
-        setHandPlacement(normalizeHandPlacement(parsed.handPlacement));
-        setColumns(parsed.fortColumns === true);
-        setHandInfo(parsed.handInfo === true);
-      } catch {
-        removeLocalStorageKey(GAMEPLAY_SETTINGS_STORAGE_KEY);
-      }
-    }
-    setGameplaySettingsLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!gameplaySettingsLoaded) return;
-    window.localStorage.setItem(
-      GAMEPLAY_SETTINGS_STORAGE_KEY,
-      JSON.stringify({
-        autoCorpMandatoryDrawEnabled,
-        autoDiscardEnabled,
-        autoEndTurnEnabled,
-        priorityWindowHoldEnabled,
-        topbarStickyEnabled,
-        cyberspaceBackgroundEnabled,
-        resourceStripMode,
-        actionPanelMode,
-        handPlacement,
-        fortColumns: preferColumns,
-        handInfo,
-        aiDecisionDebugOverlayEnabled,
-        exposedCardHighlightEnabled,
-        playableHandHighlightEnabled,
-      }),
-    );
-  }, [
-    gameplaySettingsLoaded,
-    autoCorpMandatoryDrawEnabled,
-    autoDiscardEnabled,
-    autoEndTurnEnabled,
-    priorityWindowHoldEnabled,
-    topbarStickyEnabled,
-    cyberspaceBackgroundEnabled,
-    resourceStripMode,
-    actionPanelMode,
-    handPlacement,
-    preferColumns,
-    handInfo,
-    aiDecisionDebugOverlayEnabled,
-    exposedCardHighlightEnabled,
-    playableHandHighlightEnabled,
-  ]);
-
-  useEffect(() => {
-    window.localStorage.setItem(
-      ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY,
-      serializeOverlayPositionPreference(actionPanelOverlayPosition),
-    );
-  }, [actionPanelOverlayPosition]);
-
-  useEffect(() => {
-    window.localStorage.setItem(
-      AI_DECISION_DEBUG_OVERLAY_POSITION_STORAGE_KEY,
-      serializeOverlayPositionPreference(aiDecisionDebugOverlayPosition),
-    );
-  }, [aiDecisionDebugOverlayPosition]);
-
-  useEffect(() => {
-    const stored = readLocalStorage(CARD_TOOLTIP_SETTINGS_STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored) as {
-          hoverOpenDelayMs?: unknown;
-          mode?: unknown;
-          language?: unknown;
-        };
-        setCardTooltipHoverDelayMs(
-          normalizeCardTooltipHoverDelayMs(parsed.hoverOpenDelayMs),
-        );
-        setCardTooltipMode(normalizeCardTooltipMode(parsed.mode));
-        setCardTooltipLanguage(normalizeCardLanguage(parsed.language));
-      } catch {
-        removeLocalStorageKey(CARD_TOOLTIP_SETTINGS_STORAGE_KEY);
-      }
-    }
-    setCardTooltipSettingsLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!cardTooltipSettingsLoaded) return;
-    window.localStorage.setItem(
-      CARD_TOOLTIP_SETTINGS_STORAGE_KEY,
-      JSON.stringify({
-        hoverOpenDelayMs: cardTooltipHoverDelayMs,
-        mode: cardTooltipMode,
-        language: cardTooltipLanguage,
-      }),
-    );
-  }, [
-    cardTooltipSettingsLoaded,
-    cardTooltipHoverDelayMs,
-    cardTooltipMode,
-    cardTooltipLanguage,
-  ]);
-
-  useEffect(() => {
-    setCuePosition(
-      parseCuePositionPreference(
-        readLocalStorage(ACTION_CUE_POSITION_STORAGE_KEY),
-      ),
-    );
-    setCuePositionLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!cuePositionLoaded) return;
-    window.localStorage.setItem(
-      ACTION_CUE_POSITION_STORAGE_KEY,
-      serializeCuePositionPreference(cuePosition),
-    );
-  }, [cuePositionLoaded, cuePosition]);
 
   useEffect(() => {
     if (
@@ -2112,55 +1693,40 @@ export default function Page() {
     payload?.winner,
   ]);
 
-  const activeDiscardChoice =
-    activeView?.pendingChoice && isHandDiscardChoice(activeView.pendingChoice)
-      ? activeView.pendingChoice
-      : null;
-  const activeDiscardOptionIds = useMemo(
-    () =>
-      new Set<SelectionId>(
-        activeDiscardChoice?.options.map((option) => option.id) ?? [],
-      ),
-    [activeDiscardChoice],
-  );
-  const currentDiscardChoiceSelection = discardChoiceSelection;
-  const selectedDiscardOptionIds =
-    currentDiscardChoiceSelection &&
-    currentDiscardChoiceSelection.choiceId === activeDiscardChoice?.choiceId
-      ? currentDiscardChoiceSelection.selectedOptionIds.filter((optionId) =>
-          activeDiscardOptionIds.has(optionId),
-        )
-      : [];
-  const selectedDiscardOptionIdSet = useMemo(
-    () => new Set(selectedDiscardOptionIds),
-    [selectedDiscardOptionIds.join("|")],
-  );
-  const activeFieldCardChoice =
-    activeView?.pendingChoice &&
-    shouldUseFieldCardChoice(activeView.pendingChoice, activeView)
-      ? activeView.pendingChoice
-      : null;
-  const activeFieldCardChoiceOptionIds = useMemo(
-    () =>
-      new Set<SelectionId>(
-        activeFieldCardChoice?.options
-          .filter((option) => option.selectable !== false)
-          .map((option) => option.id) ?? [],
-      ),
-    [activeFieldCardChoice],
-  );
-  const currentFieldCardChoiceSelection = fieldCardChoiceSelection;
-  const selectedFieldCardChoiceOptionIds =
-    currentFieldCardChoiceSelection &&
-    currentFieldCardChoiceSelection.choiceId === activeFieldCardChoice?.choiceId
-      ? currentFieldCardChoiceSelection.selectedOptionIds.filter((optionId) =>
-          activeFieldCardChoiceOptionIds.has(optionId),
-        )
-      : [];
-  const selectedFieldCardChoiceOptionIdSet = useMemo(
-    () => new Set(selectedFieldCardChoiceOptionIds),
-    [selectedFieldCardChoiceOptionIds.join("|")],
-  );
+  const {
+    activeFieldCardChoice,
+    fieldChoiceOptionsForCard,
+    selectedFieldCardChoiceOptionIds,
+    toggleFieldCardChoiceCardOptions,
+    selectedFieldCardChoiceOptionIdSet,
+    activeDiscardChoice,
+    selectedDiscardOptionIds,
+    autoDiscardSubmittedKeyRef,
+    discardOptionForCard,
+    selectedDiscardOptionIdSet,
+    toggleDiscardOption,
+    clearFieldCardChoiceSelection,
+  } = useBoardChoices(activeView);
+  const {
+    openLanMatches,
+    refreshOpenLanMatches,
+    openLanLoading,
+    openLanError,
+    openLanUpdatedAt,
+    accountRejoinableMatchIds,
+    recentGameResults,
+    recentGameResultsLoading,
+    recentGameResultsError,
+    recentGameResultsUpdatedAt,
+    refreshRecentGameResults,
+  } = useMatchLists({
+    accountId: accountSession.account?.accountId,
+    matchId: session?.matchId,
+    hasActivePlayerView: Boolean(session && payload && activeView),
+    entryTab,
+    activeMatchWorkspace,
+  });
+
   const activeFieldCardChoiceAction = activeFieldCardChoice
     ? payload?.playerView.legalActions.find(
         (action) =>
@@ -2652,9 +2218,18 @@ export default function Page() {
     localDecks: matchStartLocalDecks,
     rulesFormatId: selectionRulesFormat,
   };
-  const slotEligible = (side: Side, slot: DeckSlotSelection, secondary = false) =>
+  const slotEligible = (
+    side: Side,
+    slot: DeckSlotSelection,
+    secondary = false,
+  ) =>
     selectionCardPool !== undefined &&
-    matchDeckSlotIsEligible(matchDeckCatalog, side, slot, slotNeedsAi(side, secondary));
+    matchDeckSlotIsEligible(
+      matchDeckCatalog,
+      side,
+      slot,
+      slotNeedsAi(side, secondary),
+    );
   const primaryDecksEligible =
     slotEligible("runner", primaryDeckSlots.runner) &&
     slotEligible("corp", primaryDeckSlots.corp);
@@ -2767,102 +2342,7 @@ export default function Page() {
       );
     }
   };
-  const discardOptionForCard = (
-    card: VisibleCard,
-  ): VisibleChoiceOption | null => {
-    if (!activeDiscardChoice) return null;
-    return (
-      activeDiscardChoice.options.find(
-        (option) => option.value === card.instanceId,
-      ) ?? null
-    );
-  };
-  const fieldChoiceOptionsForCard = (
-    card: VisibleCard,
-  ): VisibleChoiceOption[] => {
-    return activeFieldCardChoice && activeView
-      ? fieldCardChoiceOptionsForCard(activeFieldCardChoice, activeView, card)
-      : [];
-  };
-  const toggleDiscardOption = (optionId: SelectionId) => {
-    if (!activeDiscardChoice) return;
-    const required = activeDiscardChoice.maxSelections;
-    setDiscardChoiceSelection((current) => {
-      const currentSelected =
-        current?.choiceId === activeDiscardChoice.choiceId
-          ? current.selectedOptionIds.filter((id) =>
-              activeDiscardOptionIds.has(id),
-            )
-          : [];
-      const nextSelected = currentSelected.includes(optionId)
-        ? currentSelected.filter((id) => id !== optionId)
-        : currentSelected.length >= required
-          ? currentSelected
-          : [...currentSelected, optionId];
-      return {
-        choiceId: activeDiscardChoice.choiceId,
-        selectedOptionIds: nextSelected,
-      };
-    });
-  };
-  const toggleFieldCardChoiceCardOptions = (optionIds: SelectionId[]) => {
-    if (!activeFieldCardChoice || optionIds.length === 0) return;
-    const minSelections = Math.max(
-      0,
-      Math.floor(activeFieldCardChoice.minSelections),
-    );
-    const maxSelections = Math.max(
-      minSelections,
-      Math.floor(activeFieldCardChoice.maxSelections),
-    );
-    setFieldCardChoiceSelection((current) => {
-      const currentSelected =
-        current?.choiceId === activeFieldCardChoice.choiceId
-          ? current.selectedOptionIds.filter((id) =>
-              activeFieldCardChoiceOptionIds.has(id),
-            )
-          : [];
-      const selectedForCard = optionIds.filter((id) =>
-        currentSelected.includes(id),
-      );
-      const allCardOptionsSelected =
-        selectedForCard.length === optionIds.length;
-      if (allCardOptionsSelected) {
-        return {
-          choiceId: activeFieldCardChoice.choiceId,
-          selectedOptionIds: currentSelected.filter(
-            (id) => !optionIds.includes(id),
-          ),
-        };
-      }
-      const nextOptionId = optionIds.find(
-        (id) => !currentSelected.includes(id),
-      );
-      if (!nextOptionId || currentSelected.length >= maxSelections) {
-        if (nextOptionId && maxSelections === 1) {
-          return {
-            choiceId: activeFieldCardChoice.choiceId,
-            selectedOptionIds: [nextOptionId],
-          };
-        }
-        return {
-          choiceId: activeFieldCardChoice.choiceId,
-          selectedOptionIds: currentSelected,
-        };
-      }
-      return {
-        choiceId: activeFieldCardChoice.choiceId,
-        selectedOptionIds: [...currentSelected, nextOptionId],
-      };
-    });
-  };
-  const clearFieldCardChoiceSelection = () => {
-    if (!activeFieldCardChoice) return;
-    setFieldCardChoiceSelection({
-      choiceId: activeFieldCardChoice.choiceId,
-      selectedOptionIds: [],
-    });
-  };
+
   const fieldChoiceCardProps = (card: VisibleCard): FieldChoiceCardProps => {
     if (iceCounterRepairSelection.active)
       return iceCounterRepairSelection.cardProps(card);
@@ -3286,14 +2766,17 @@ export default function Page() {
       floatingPanelPrimaryActions.length > 0 ||
       floatingPanelContextualActions.length > 0),
   );
-  const showFloatingActionPanel = Boolean(
-    activeMatchIsGame &&
-    !matchEnded &&
-    activeView &&
-    !phoneBoard &&
-    actionPanelMode === "floating" &&
-    (!activeView.run || floatingPanelNeededDuringRun),
-  );
+  const { showFloatingActionPanel, showRunWindow } = boardOverlayVisibility({
+    activeMatchIsGame,
+    matchEnded,
+    hasView: Boolean(activeView),
+    phoneBoard,
+    floating: actionPanelMode === "floating",
+    runActive: Boolean(activeView?.run),
+    inlineRun,
+    pendingChoice: Boolean(activeView?.pendingChoice),
+    floatingPanelNeededDuringRun,
+  });
   const aiDecisionDebugMatchId =
     activeMatchIsGame && session && payload ? session.matchId : "";
   const showAiDecisionDebugOverlay = Boolean(
@@ -3580,53 +3063,6 @@ export default function Page() {
         capture: true,
       });
   }, [selectedActionContext]);
-
-  useEffect(() => {
-    if (!activeDiscardChoice) {
-      setDiscardChoiceSelection(null);
-      autoDiscardSubmittedKeyRef.current = null;
-      return;
-    }
-    setDiscardChoiceSelection((current) => {
-      if (!current || current.choiceId !== activeDiscardChoice.choiceId)
-        return {
-          choiceId: activeDiscardChoice.choiceId,
-          selectedOptionIds: [],
-        };
-      const nextSelected = current.selectedOptionIds.filter((optionId) =>
-        activeDiscardOptionIds.has(optionId),
-      );
-      return nextSelected.length === current.selectedOptionIds.length
-        ? current
-        : {
-            choiceId: activeDiscardChoice.choiceId,
-            selectedOptionIds: nextSelected,
-          };
-    });
-  }, [activeDiscardChoice?.choiceId, activeDiscardOptionIds]);
-
-  useEffect(() => {
-    if (!activeFieldCardChoice) {
-      setFieldCardChoiceSelection(null);
-      return;
-    }
-    setFieldCardChoiceSelection((current) => {
-      if (!current || current.choiceId !== activeFieldCardChoice.choiceId)
-        return {
-          choiceId: activeFieldCardChoice.choiceId,
-          selectedOptionIds: [],
-        };
-      const nextSelected = current.selectedOptionIds.filter((optionId) =>
-        activeFieldCardChoiceOptionIds.has(optionId),
-      );
-      return nextSelected.length === current.selectedOptionIds.length
-        ? current
-        : {
-            choiceId: activeFieldCardChoice.choiceId,
-            selectedOptionIds: nextSelected,
-          };
-    });
-  }, [activeFieldCardChoice?.choiceId, activeFieldCardChoiceOptionIds]);
 
   useEffect(() => {
     if (!payload || !activeView) return;
@@ -4433,117 +3869,6 @@ export default function Page() {
       validateLocalDeck: validateDeckForMatch,
     });
   }
-
-  const refreshAccountRejoinablePublicMatchIds = async () => {
-    const accountId = accountSession.account?.accountId;
-    if (!accountId) {
-      setAccountRejoinableMatchIds([]);
-      return;
-    }
-    try {
-      const response = await loadAccountActivePublicMatchIds();
-      if (accountIdRef.current !== accountId) return;
-      setAccountRejoinableMatchIds(response.matchIds);
-    } catch {
-      if (accountIdRef.current === accountId) setAccountRejoinableMatchIds([]);
-    }
-  };
-
-  const refreshOpenLanMatches = async (silent = false) => {
-    if (!silent) setOpenLanLoading(true);
-    setOpenLanError("");
-    try {
-      const response = await fetchPublicMatches();
-      if (response.error) {
-        setOpenLanMatches([]);
-        setOpenLanError(noticeT("publicGamesLoadFailed"));
-        setOpenLanUpdatedAt(new Date().toISOString());
-        return;
-      }
-      setOpenLanMatches(response.matches ?? []);
-      setOpenLanUpdatedAt(new Date().toISOString());
-      void refreshAccountRejoinablePublicMatchIds();
-    } catch {
-      setOpenLanMatches([]);
-      setOpenLanError(noticeT("publicGamesLoadFailed"));
-      setOpenLanUpdatedAt(new Date().toISOString());
-    } finally {
-      if (!silent) setOpenLanLoading(false);
-    }
-  };
-
-  const refreshRecentGameResults = async () => {
-    if (!accountSession.account) {
-      setRecentGameResults([]);
-      setRecentGameResultsError("");
-      setRecentGameResultsUpdatedAt(null);
-      return;
-    }
-    setRecentGameResultsLoading(true);
-    setRecentGameResultsError("");
-    try {
-      const response = await fetchPersonalRecentGameResults();
-      if (response.error) {
-        setRecentGameResults([]);
-        setRecentGameResultsError(noticeT("recentGamesLoadFailed"));
-        setRecentGameResultsUpdatedAt(new Date().toISOString());
-        return;
-      }
-      setRecentGameResults(response.results ?? []);
-      setRecentGameResultsUpdatedAt(new Date().toISOString());
-    } catch {
-      setRecentGameResults([]);
-      setRecentGameResultsError(noticeT("recentGamesLoadFailed"));
-      setRecentGameResultsUpdatedAt(new Date().toISOString());
-    } finally {
-      setRecentGameResultsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    accountIdRef.current = accountSession.account?.accountId ?? null;
-    if (!accountIdRef.current) setAccountRejoinableMatchIds([]);
-  }, [accountSession.account?.accountId]);
-
-  useEffect(() => {
-    const visible = shouldRefreshPublicGames({
-      hasActivePlayerView: Boolean(session && payload && activeView),
-      entryTab,
-      activeMatchWorkspace,
-    });
-    if (!visible) return;
-    void refreshOpenLanMatches();
-    const timer = window.setInterval(() => {
-      void refreshOpenLanMatches(true);
-    }, 7000);
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, [
-    activeMatchWorkspace,
-    entryTab,
-    session?.matchId,
-    accountSession.account?.accountId,
-  ]);
-
-  useEffect(() => {
-    if (entryTab !== "recent" || session || !accountSession.account) return;
-    void refreshRecentGameResults();
-  }, [entryTab, session?.matchId, accountSession.account?.accountId]);
-
-  useEffect(() => {
-    if (
-      activeMatchWorkspace !== "recent" ||
-      !session ||
-      !accountSession.account
-    )
-      return;
-    void refreshRecentGameResults();
-  }, [
-    activeMatchWorkspace,
-    session?.matchId,
-    accountSession.account?.accountId,
-  ]);
 
   const updateJoinLinkInput = (value: string) => {
     setJoinLinkInput(value);
@@ -6227,48 +5552,14 @@ export default function Page() {
   const canResumeRecentSession = Boolean(
     recentSession && storedSessionMatches(recentSession),
   );
-  const updateAudioEnabled = (enabled: boolean) => {
-    if (enabled) primeAudio(audioVolume);
-    setAudioEnabled(enabled);
-  };
-  const handCardScale = Math.max(
-    CARD_SCALE_PERCENT_MIN / 100,
-    cardHandScalePercent / 100,
-  );
-  const zoneCardScale = Math.max(
-    CARD_SCALE_PERCENT_MIN / 100,
-    cardZoneScalePercent / 100,
-  );
-  const boardCardScale = Math.max(
-    CARD_SCALE_PERCENT_MIN / 100,
-    cardBoardScalePercent / 100,
-  );
-  const rigCardScale = Math.max(
-    CARD_SCALE_PERCENT_MIN / 100,
-    cardRigScalePercent / 100,
-  );
-  const handCardsStyle = useMemo(
-    () =>
-      ({
-        "--cards-min-width": `${Math.round(CARD_DISPLAY_BASE_MIN_WIDTH * handCardScale)}px`,
-      }) as CSSProperties,
-    [handCardScale],
-  );
-  const ownRigCardsStyle = useMemo(
-    () =>
-      ({
-        "--cards-min-width": `${Math.round(CARD_DISPLAY_BASE_MIN_WIDTH * rigCardScale)}px`,
-      }) as CSSProperties,
-    [rigCardScale],
-  );
-  const zoneCardsStyle = useMemo(
-    () => ({ "--zone-card-scale": String(zoneCardScale) }) as CSSProperties,
-    [zoneCardScale],
-  );
-  const boardLaneStyle = useMemo(
-    () => ({ "--lane-card-scale": String(boardCardScale) }) as CSSProperties,
-    [boardCardScale],
-  );
+
+  const { handCardsStyle, boardLaneStyle, zoneCardsStyle, ownRigCardsStyle } =
+    useBoardCardStyles({
+      cardHandScalePercent,
+      cardZoneScalePercent,
+      cardBoardScalePercent,
+      cardRigScalePercent,
+    });
 
   const provideBoardLayout = (children: ReactNode) => (
     <BoardLayoutContext.Provider value={{ ...boardLayout, playerBars }}>
@@ -6287,6 +5578,140 @@ export default function Page() {
       )}
     </BoardLayoutContext.Provider>
   );
+  const publicGamesPanelProps = {
+    matches: openLanMatches,
+    loading: openLanLoading,
+    error: openLanError,
+    updatedAt: openLanUpdatedAt,
+    rejoinableMatchIds: accountRejoinableMatchIds,
+    rejoiningMatchId: accountRejoiningMatchId,
+    onRefresh: () => void refreshOpenLanMatches(),
+    onJoinOpen: selectOpenLanMatch,
+    onRejoin: rejoinAccountPublicGame,
+  } satisfies Omit<ComponentProps<typeof PublicGamesPanel>, "canJoinOpen">;
+  const deckEditorPanelProps = {
+    ...deckEditorControls(
+      deckEditorMode,
+      setDeckEditorMode,
+      reloadStandardDeckCatalog,
+      Boolean(accountSession.account),
+      copyStandardToAccount,
+    ),
+    localDecks,
+    selectedDeck,
+    selectedDeckDirty,
+    storagePath: deckLibraryStoragePath,
+    validation: deckValidation,
+    validatedSnapshot,
+    playableCards: playableCatalogCards,
+    cardDetailsById: deckCatalogDetailsById,
+    catalogStatus: deckCatalogStatus,
+    importText: deckImportText,
+    exportText: deckExportText,
+    onCreateEmpty: createEmptyDeck,
+    onSelectDeck: setSelectedLocalDeckId,
+    onUpdateDeck: updateSelectedDeck,
+    onSave: saveSelectedDeck,
+    onUpdateQuantity: updateDeckCardQuantity,
+    onDuplicate: duplicateSelectedDeck,
+    onDelete: deleteSelectedDeck,
+    onValidate: validateSelectedDeck,
+    onExport: exportSelectedDeck,
+    onImportText: setDeckImportText,
+    onImport: importLocalDeck,
+    standardDecks,
+    standardDeckCatalogPhase: standardDeckCatalogState.phase,
+    standardDeckCatalogRefreshing: standardDeckCatalogState.refreshing,
+    standardCopyBusy: accountDeckBusy,
+    standardDeckPreview: standardDeckTablePreview,
+    openLocalDeckOnTableId: localDeckTableEditId,
+    onLocalDeckTableOpened: () => setLocalDeckTableEditId(null),
+    onCloseStandardDeckPreview: closeStandardDeckTablePreview,
+    onStandardDeckPreviewCopied: finishStandardDeckTablePreviewCopy,
+  } satisfies Omit<ComponentProps<typeof DeckEditorPanel>, "onUseForMatch">;
+  const recentGamesPanelProps = {
+    results: recentGameResults,
+    loading: recentGameResultsLoading,
+    error: recentGameResultsError,
+    updatedAt: recentGameResultsUpdatedAt,
+    accountMode: Boolean(accountSession.account),
+    onRefresh: refreshRecentGameResults,
+  } satisfies ComponentProps<typeof RecentGamesPanel>;
+  const optionsPanelProps = {
+    actionCueAutoDismissMs,
+    actionCueDisplayMode,
+    actionCuesEnabled,
+    automaticEffectCuesEnabled,
+    autoCorpMandatoryDrawEnabled,
+    autoDiscardEnabled,
+    autoEndTurnEnabled,
+    topbarStickyEnabled,
+    cyberspaceBackgroundEnabled,
+    resourceStripMode,
+    actionPanelMode,
+    handPlacement,
+    aiDecisionDebugOverlayEnabled,
+    exposedCardHighlightEnabled,
+    playableHandHighlightEnabled,
+    audioEnabled,
+    audioVolume,
+    cardTooltipHoverDelayMs,
+    cardTooltipMode,
+    cardTooltipLanguage,
+    cardTooltipScalePercent,
+    cardHandScalePercent,
+    cardArchiveScalePercent,
+    cardZoneScalePercent,
+    cardBoardScalePercent,
+    cardRigScalePercent,
+    cardSpecialZoneScalePercent,
+    cardDisplayMode,
+    cardLanguage,
+    cardImageSourcePreference,
+    showSetBadges,
+    chronicleDetailMode,
+    colorScheme,
+    cuePosition,
+    aiPacingMode: localAiPacingMode,
+    onActionCueAutoDismissMs: setActionCueAutoDismissMs,
+    onActionCueDisplayMode: setActionCueDisplayMode,
+    onActionCuesEnabled: setActionCuesEnabled,
+    onAutomaticEffectCuesEnabled: setAutomaticEffectCuesEnabled,
+    onAutoCorpMandatoryDrawEnabled: setAutoCorpMandatoryDrawEnabled,
+    onAutoDiscardEnabled: setAutoDiscardEnabled,
+    onAutoEndTurnEnabled: setAutoEndTurnEnabled,
+    onTopbarStickyEnabled: setTopbarStickyEnabled,
+    onCyberspaceBackgroundEnabled: setCyberspaceBackgroundEnabled,
+    onResourceStripMode: setResourceStripMode,
+    onActionPanelMode: setActionPanelMode,
+    onHandPlacement: setHandPlacement,
+    onAiDecisionDebugOverlayEnabled: setAiDecisionDebugOverlayEnabled,
+    onExposedCardHighlightEnabled: setExposedCardHighlightEnabled,
+    onPlayableHandHighlightEnabled: setPlayableHandHighlightEnabled,
+    onAudioEnabled: updateAudioEnabled,
+    onAudioVolume: setAudioVolume,
+    onCardTooltipHoverDelayMs: setCardTooltipHoverDelayMs,
+    onCardTooltipMode: setCardTooltipMode,
+    onCardTooltipLanguage: setCardTooltipLanguage,
+    onCardTooltipScalePercent: setCardTooltipScalePercent,
+    onCardHandScalePercent: setCardHandScalePercent,
+    onCardArchiveScalePercent: setCardArchiveScalePercent,
+    onCardZoneScalePercent: setCardZoneScalePercent,
+    onCardBoardScalePercent: setCardBoardScalePercent,
+    onCardRigScalePercent: setCardRigScalePercent,
+    onCardSpecialZoneScalePercent: setCardSpecialZoneScalePercent,
+    onCardDisplayMode: setCardDisplayMode,
+    onCardLanguage: setCardLanguage,
+    onCardImageSourcePreference: setCardImageSourcePreference,
+    onShowSetBadges: setShowSetBadges,
+    onChronicleDetailMode: setChronicleDetailMode,
+    onColorScheme: setColorScheme,
+    onCuePosition: setCuePosition,
+    onAiPacingMode: updateLocalAiPacingMode,
+  } satisfies Omit<
+    ComponentProps<typeof OptionsPanel>,
+    "session" | "matchView" | "onCopyReconnectLink" | "onDiscardLocalSession"
+  >;
   if (!session || !payload || !activeView) {
     return provideBoardLayout(
       <CardScaleSettingsContext.Provider
@@ -6712,16 +6137,8 @@ export default function Page() {
                     ) : null}
                     {entryTab === "games" ? (
                       <PublicGamesPanel
-                        matches={openLanMatches}
-                        loading={openLanLoading}
-                        error={openLanError}
-                        updatedAt={openLanUpdatedAt}
+                        {...publicGamesPanelProps}
                         canJoinOpen={!session}
-                        rejoinableMatchIds={accountRejoinableMatchIds}
-                        rejoiningMatchId={accountRejoiningMatchId}
-                        onRefresh={() => void refreshOpenLanMatches()}
-                        onJoinOpen={selectOpenLanMatch}
-                        onRejoin={rejoinAccountPublicGame}
                       />
                     ) : null}
                     {entryTab === "catalog" ? (
@@ -6733,167 +6150,15 @@ export default function Page() {
                     ) : null}
                     {entryTab === "decks" ? (
                       <DeckEditorPanel
-                        mode={deckEditorMode}
-                        onModeChange={setDeckEditorMode}
-                        localDecks={localDecks}
-                        selectedDeck={selectedDeck}
-                        selectedDeckDirty={selectedDeckDirty}
-                        storagePath={deckLibraryStoragePath}
-                        validation={deckValidation}
-                        validatedSnapshot={validatedSnapshot}
-                        playableCards={playableCatalogCards}
-                        cardDetailsById={deckCatalogDetailsById}
-                        catalogStatus={deckCatalogStatus}
-                        importText={deckImportText}
-                        exportText={deckExportText}
-                        onCreateEmpty={createEmptyDeck}
-                        onSelectDeck={setSelectedLocalDeckId}
-                        onUpdateDeck={updateSelectedDeck}
-                        onSave={saveSelectedDeck}
-                        onUpdateQuantity={updateDeckCardQuantity}
-                        onDuplicate={duplicateSelectedDeck}
-                        onDelete={deleteSelectedDeck}
-                        onValidate={validateSelectedDeck}
+                        {...deckEditorPanelProps}
                         onUseForMatch={useValidatedDeckForMatch}
-                        onExport={exportSelectedDeck}
-                        onImportText={setDeckImportText}
-                        onImport={importLocalDeck}
-                        standardDecks={standardDecks}
-                        standardDeckCatalogPhase={
-                          standardDeckCatalogState.phase
-                        }
-                        standardDeckCatalogRefreshing={
-                          standardDeckCatalogState.refreshing
-                        }
-                        standardCopyBusy={accountDeckBusy}
-                        standardDeckPreview={standardDeckTablePreview}
-                        openLocalDeckOnTableId={localDeckTableEditId}
-                        onLocalDeckTableOpened={() =>
-                          setLocalDeckTableEditId(null)
-                        }
-                        onCloseStandardDeckPreview={
-                          closeStandardDeckTablePreview
-                        }
-                        onStandardDeckPreviewCopied={
-                          finishStandardDeckTablePreviewCopy
-                        }
-                        {...(accountSession.account
-                          ? { onCopyStandard: copyStandardToAccount }
-                          : {})}
-                        onReloadStandardDecks={reloadStandardDeckCatalog}
                       />
                     ) : null}
                     {entryTab === "recent" ? (
-                      <RecentGamesPanel
-                        results={recentGameResults}
-                        loading={recentGameResultsLoading}
-                        error={recentGameResultsError}
-                        updatedAt={recentGameResultsUpdatedAt}
-                        accountMode={Boolean(accountSession.account)}
-                        onRefresh={refreshRecentGameResults}
-                      />
+                      <RecentGamesPanel {...recentGamesPanelProps} />
                     ) : null}
                     {entryTab === "options" ? (
-                      <OptionsPanel
-                        actionCueAutoDismissMs={actionCueAutoDismissMs}
-                        actionCueDisplayMode={actionCueDisplayMode}
-                        actionCuesEnabled={actionCuesEnabled}
-                        automaticEffectCuesEnabled={automaticEffectCuesEnabled}
-                        autoCorpMandatoryDrawEnabled={
-                          autoCorpMandatoryDrawEnabled
-                        }
-                        autoDiscardEnabled={autoDiscardEnabled}
-                        autoEndTurnEnabled={autoEndTurnEnabled}
-                        topbarStickyEnabled={topbarStickyEnabled}
-                        cyberspaceBackgroundEnabled={
-                          cyberspaceBackgroundEnabled
-                        }
-                        resourceStripMode={resourceStripMode}
-                        actionPanelMode={actionPanelMode}
-                        handPlacement={handPlacement}
-                        aiDecisionDebugOverlayEnabled={
-                          aiDecisionDebugOverlayEnabled
-                        }
-                        exposedCardHighlightEnabled={
-                          exposedCardHighlightEnabled
-                        }
-                        playableHandHighlightEnabled={
-                          playableHandHighlightEnabled
-                        }
-                        audioEnabled={audioEnabled}
-                        audioVolume={audioVolume}
-                        cardTooltipHoverDelayMs={cardTooltipHoverDelayMs}
-                        cardTooltipMode={cardTooltipMode}
-                        cardTooltipLanguage={cardTooltipLanguage}
-                        cardTooltipScalePercent={cardTooltipScalePercent}
-                        cardHandScalePercent={cardHandScalePercent}
-                        cardArchiveScalePercent={cardArchiveScalePercent}
-                        cardZoneScalePercent={cardZoneScalePercent}
-                        cardBoardScalePercent={cardBoardScalePercent}
-                        cardRigScalePercent={cardRigScalePercent}
-                        cardSpecialZoneScalePercent={
-                          cardSpecialZoneScalePercent
-                        }
-                        cardDisplayMode={cardDisplayMode}
-                        cardLanguage={cardLanguage}
-                        cardImageSourcePreference={cardImageSourcePreference}
-                        showSetBadges={showSetBadges}
-                        chronicleDetailMode={chronicleDetailMode}
-                        colorScheme={colorScheme}
-                        cuePosition={cuePosition}
-                        aiPacingMode={localAiPacingMode}
-                        onActionCueAutoDismissMs={setActionCueAutoDismissMs}
-                        onActionCueDisplayMode={setActionCueDisplayMode}
-                        onActionCuesEnabled={setActionCuesEnabled}
-                        onAutomaticEffectCuesEnabled={
-                          setAutomaticEffectCuesEnabled
-                        }
-                        onAutoCorpMandatoryDrawEnabled={
-                          setAutoCorpMandatoryDrawEnabled
-                        }
-                        onAutoDiscardEnabled={setAutoDiscardEnabled}
-                        onAutoEndTurnEnabled={setAutoEndTurnEnabled}
-                        onTopbarStickyEnabled={setTopbarStickyEnabled}
-                        onCyberspaceBackgroundEnabled={
-                          setCyberspaceBackgroundEnabled
-                        }
-                        onResourceStripMode={setResourceStripMode}
-                        onActionPanelMode={setActionPanelMode}
-                        onHandPlacement={setHandPlacement}
-                        onAiDecisionDebugOverlayEnabled={
-                          setAiDecisionDebugOverlayEnabled
-                        }
-                        onExposedCardHighlightEnabled={
-                          setExposedCardHighlightEnabled
-                        }
-                        onPlayableHandHighlightEnabled={
-                          setPlayableHandHighlightEnabled
-                        }
-                        onAudioEnabled={updateAudioEnabled}
-                        onAudioVolume={setAudioVolume}
-                        onCardTooltipHoverDelayMs={setCardTooltipHoverDelayMs}
-                        onCardTooltipMode={setCardTooltipMode}
-                        onCardTooltipLanguage={setCardTooltipLanguage}
-                        onCardTooltipScalePercent={setCardTooltipScalePercent}
-                        onCardHandScalePercent={setCardHandScalePercent}
-                        onCardArchiveScalePercent={setCardArchiveScalePercent}
-                        onCardZoneScalePercent={setCardZoneScalePercent}
-                        onCardBoardScalePercent={setCardBoardScalePercent}
-                        onCardRigScalePercent={setCardRigScalePercent}
-                        onCardSpecialZoneScalePercent={
-                          setCardSpecialZoneScalePercent
-                        }
-                        onCardDisplayMode={setCardDisplayMode}
-                        onCardLanguage={setCardLanguage}
-                        onCardImageSourcePreference={
-                          setCardImageSourcePreference
-                        }
-                        onShowSetBadges={setShowSetBadges}
-                        onChronicleDetailMode={setChronicleDetailMode}
-                        onColorScheme={setColorScheme}
-                        onCuePosition={setCuePosition}
-                        onAiPacingMode={updateLocalAiPacingMode}
-                      />
+                      <OptionsPanel {...optionsPanelProps} />
                     ) : null}
                     {entryTab === "account" ? (
                       <AccountPanel accountSession={accountSession} />
@@ -6908,6 +6173,13 @@ export default function Page() {
     );
   }
 
+  const matchOptionsPanelProps = {
+    ...optionsPanelProps,
+    session,
+    matchView: activeView,
+    onCopyReconnectLink: copyReconnectLink,
+    onDiscardLocalSession: discardLocalActiveSession,
+  } satisfies ComponentProps<typeof OptionsPanel>;
   const resourcesFor = (side: Side) => ({
     view: activeView,
     showResourceStats: playerBars || resourceStripMode !== "on",
@@ -7053,28 +6325,24 @@ export default function Page() {
       />
     </>
   );
-  const runWindow =
-    activeMatchIsGame &&
-    !matchEnded &&
-    activeView.run &&
-    !(inlineRun && activeView.pendingChoice) ? (
-      <RunTimelineOverlay
-        inline={inlineRun}
-        view={activeView}
-        legalActions={payload.playerView.legalActions}
-        runActions={runActions}
-        cardDetailsById={catalogDetailsById}
-        actionDisabled={actionInputDisabled}
-        highlighted={activeCueHighlight?.kind === "run"}
-        corpRunAutoPassActive={corpRunAutoPassActive}
-        onAction={submitAction}
-        onChoiceOption={submitChoiceOption}
-        onCorpRunAutoPassEnabled={(enabled) => {
-          setCorpRunAutoPassKey(enabled ? currentCorpRunAutoPassKey : null);
-          corpRunAutoPassSubmittedKeyRef.current = null;
-        }}
-      />
-    ) : null;
+  const runWindow = showRunWindow ? (
+    <RunTimelineOverlay
+      inline={inlineRun}
+      view={activeView}
+      legalActions={payload.playerView.legalActions}
+      runActions={runActions}
+      cardDetailsById={catalogDetailsById}
+      actionDisabled={actionInputDisabled}
+      highlighted={activeCueHighlight?.kind === "run"}
+      corpRunAutoPassActive={corpRunAutoPassActive}
+      onAction={submitAction}
+      onChoiceOption={submitChoiceOption}
+      onCorpRunAutoPassEnabled={(enabled) => {
+        setCorpRunAutoPassKey(enabled ? currentCorpRunAutoPassKey : null);
+        corpRunAutoPassSubmittedKeyRef.current = null;
+      }}
+    />
+  ) : null;
   const boardActions =
     runWindow &&
     inlineRun &&
@@ -7448,7 +6716,9 @@ export default function Page() {
                         onChoiceOptions={submitChoiceOptions}
                         onDiscardChoiceToggle={toggleDiscardOption}
                         onFieldCardChoiceClear={clearFieldCardChoiceSelection}
-                        onFieldCardChoiceToggle={toggleFieldCardChoiceCardOptions}
+                        onFieldCardChoiceToggle={
+                          toggleFieldCardChoiceCardOptions
+                        }
                         onPriorityWindowHoldEnabled={
                           setPriorityWindowHoldEnabled
                         }
@@ -7779,154 +7049,15 @@ export default function Page() {
                         deckUsageStatus: catalogDeckUsageStatus,
                       }}
                       deckEditorPanelProps={{
-                        mode: deckEditorMode,
-                        onModeChange: setDeckEditorMode,
-                        localDecks,
-                        selectedDeck,
-                        selectedDeckDirty,
-                        storagePath: deckLibraryStoragePath,
-                        validation: deckValidation,
-                        validatedSnapshot,
-                        playableCards: playableCatalogCards,
-                        cardDetailsById: deckCatalogDetailsById,
-                        catalogStatus: deckCatalogStatus,
-                        importText: deckImportText,
-                        exportText: deckExportText,
-                        onCreateEmpty: createEmptyDeck,
-                        onSelectDeck: setSelectedLocalDeckId,
-                        onUpdateDeck: updateSelectedDeck,
-                        onSave: saveSelectedDeck,
-                        onUpdateQuantity: updateDeckCardQuantity,
-                        onDuplicate: duplicateSelectedDeck,
-                        onDelete: deleteSelectedDeck,
-                        onValidate: validateSelectedDeck,
+                        ...deckEditorPanelProps,
                         onUseForMatch: useValidatedDeckForNextMatch,
-                        onExport: exportSelectedDeck,
-                        onImportText: setDeckImportText,
-                        onImport: importLocalDeck,
-                        standardDecks,
-                        standardDeckCatalogPhase:
-                          standardDeckCatalogState.phase,
-                        standardDeckCatalogRefreshing:
-                          standardDeckCatalogState.refreshing,
-                        standardCopyBusy: accountDeckBusy,
-                        standardDeckPreview: standardDeckTablePreview,
-                        openLocalDeckOnTableId: localDeckTableEditId,
-                        onLocalDeckTableOpened: () =>
-                          setLocalDeckTableEditId(null),
-                        onCloseStandardDeckPreview:
-                          closeStandardDeckTablePreview,
-                        onStandardDeckPreviewCopied:
-                          finishStandardDeckTablePreviewCopy,
-                        ...(accountSession.account
-                          ? { onCopyStandard: copyStandardToAccount }
-                          : {}),
-                        onReloadStandardDecks: reloadStandardDeckCatalog,
                       }}
                       publicGamesPanelProps={{
-                        matches: openLanMatches,
-                        loading: openLanLoading,
-                        error: openLanError,
-                        updatedAt: openLanUpdatedAt,
+                        ...publicGamesPanelProps,
                         canJoinOpen: false,
-                        rejoinableMatchIds: accountRejoinableMatchIds,
-                        rejoiningMatchId: accountRejoiningMatchId,
-                        onRefresh: () => void refreshOpenLanMatches(),
-                        onJoinOpen: selectOpenLanMatch,
-                        onRejoin: rejoinAccountPublicGame,
                       }}
-                      recentGamesPanelProps={{
-                        results: recentGameResults,
-                        loading: recentGameResultsLoading,
-                        error: recentGameResultsError,
-                        updatedAt: recentGameResultsUpdatedAt,
-                        accountMode: Boolean(accountSession.account),
-                        onRefresh: refreshRecentGameResults,
-                      }}
-                      optionsPanelProps={{
-                        actionCueAutoDismissMs,
-                        actionCueDisplayMode,
-                        actionCuesEnabled,
-                        automaticEffectCuesEnabled,
-                        autoCorpMandatoryDrawEnabled,
-                        autoDiscardEnabled,
-                        autoEndTurnEnabled,
-                        topbarStickyEnabled,
-                        cyberspaceBackgroundEnabled,
-                        resourceStripMode,
-                        actionPanelMode,
-                        handPlacement,
-                        aiDecisionDebugOverlayEnabled,
-                        exposedCardHighlightEnabled,
-                        playableHandHighlightEnabled,
-                        audioEnabled,
-                        audioVolume,
-                        cardTooltipHoverDelayMs,
-                        cardTooltipMode,
-                        cardTooltipLanguage,
-                        cardTooltipScalePercent,
-                        cardHandScalePercent,
-                        cardArchiveScalePercent,
-                        cardZoneScalePercent,
-                        cardBoardScalePercent,
-                        cardRigScalePercent,
-                        cardSpecialZoneScalePercent,
-                        cardDisplayMode,
-                        cardLanguage,
-                        cardImageSourcePreference,
-                        showSetBadges,
-                        chronicleDetailMode,
-                        colorScheme,
-                        cuePosition,
-                        aiPacingMode: localAiPacingMode,
-                        session,
-                        matchView: activeView,
-                        onActionCueAutoDismissMs: setActionCueAutoDismissMs,
-                        onActionCueDisplayMode: setActionCueDisplayMode,
-                        onActionCuesEnabled: setActionCuesEnabled,
-                        onAutomaticEffectCuesEnabled:
-                          setAutomaticEffectCuesEnabled,
-                        onAutoCorpMandatoryDrawEnabled:
-                          setAutoCorpMandatoryDrawEnabled,
-                        onAutoDiscardEnabled: setAutoDiscardEnabled,
-                        onAutoEndTurnEnabled: setAutoEndTurnEnabled,
-                        onTopbarStickyEnabled: setTopbarStickyEnabled,
-                        onCyberspaceBackgroundEnabled:
-                          setCyberspaceBackgroundEnabled,
-                        onResourceStripMode: setResourceStripMode,
-                        onActionPanelMode: setActionPanelMode,
-                        onHandPlacement: setHandPlacement,
-                        onAiDecisionDebugOverlayEnabled:
-                          setAiDecisionDebugOverlayEnabled,
-                        onExposedCardHighlightEnabled:
-                          setExposedCardHighlightEnabled,
-                        onPlayableHandHighlightEnabled:
-                          setPlayableHandHighlightEnabled,
-                        onAudioEnabled: updateAudioEnabled,
-                        onAudioVolume: setAudioVolume,
-                        onCardTooltipHoverDelayMs: setCardTooltipHoverDelayMs,
-                        onCardTooltipMode: setCardTooltipMode,
-                        onCardTooltipLanguage: setCardTooltipLanguage,
-                        onCardTooltipScalePercent: setCardTooltipScalePercent,
-                        onCardHandScalePercent: setCardHandScalePercent,
-                        onCardArchiveScalePercent: setCardArchiveScalePercent,
-                        onCardZoneScalePercent: setCardZoneScalePercent,
-                        onCardBoardScalePercent: setCardBoardScalePercent,
-                        onCardRigScalePercent: setCardRigScalePercent,
-                        onCardSpecialZoneScalePercent:
-                          setCardSpecialZoneScalePercent,
-                        onCardDisplayMode: setCardDisplayMode,
-                        onCardLanguage: setCardLanguage,
-                        onCardImageSourcePreference:
-                          setCardImageSourcePreference,
-                        onShowSetBadges: setShowSetBadges,
-                        onChronicleDetailMode: setChronicleDetailMode,
-                        onColorScheme: setColorScheme,
-                        onCuePosition: setCuePosition,
-                        onAiPacingMode: updateLocalAiPacingMode,
-                        onCopyReconnectLink: copyReconnectLink,
-                        onDiscardLocalSession: discardLocalActiveSession,
-                      }}
+                      recentGamesPanelProps={recentGamesPanelProps}
+                      optionsPanelProps={matchOptionsPanelProps}
                     />
                   )}
                   {activeMatchIsGame && showResultModal && resultSummary ? (
@@ -8041,111 +7172,7 @@ export default function Page() {
                     <OptionsDialog
                       onDismiss={() => setOptionsDialogOpen(false)}
                     >
-                      <OptionsPanel
-                        actionCueAutoDismissMs={actionCueAutoDismissMs}
-                        actionCueDisplayMode={actionCueDisplayMode}
-                        actionCuesEnabled={actionCuesEnabled}
-                        automaticEffectCuesEnabled={automaticEffectCuesEnabled}
-                        autoCorpMandatoryDrawEnabled={
-                          autoCorpMandatoryDrawEnabled
-                        }
-                        autoDiscardEnabled={autoDiscardEnabled}
-                        autoEndTurnEnabled={autoEndTurnEnabled}
-                        topbarStickyEnabled={topbarStickyEnabled}
-                        cyberspaceBackgroundEnabled={
-                          cyberspaceBackgroundEnabled
-                        }
-                        resourceStripMode={resourceStripMode}
-                        actionPanelMode={actionPanelMode}
-                        handPlacement={handPlacement}
-                        aiDecisionDebugOverlayEnabled={
-                          aiDecisionDebugOverlayEnabled
-                        }
-                        exposedCardHighlightEnabled={
-                          exposedCardHighlightEnabled
-                        }
-                        playableHandHighlightEnabled={
-                          playableHandHighlightEnabled
-                        }
-                        audioEnabled={audioEnabled}
-                        audioVolume={audioVolume}
-                        cardTooltipHoverDelayMs={cardTooltipHoverDelayMs}
-                        cardTooltipMode={cardTooltipMode}
-                        cardTooltipLanguage={cardTooltipLanguage}
-                        cardTooltipScalePercent={cardTooltipScalePercent}
-                        cardHandScalePercent={cardHandScalePercent}
-                        cardArchiveScalePercent={cardArchiveScalePercent}
-                        cardZoneScalePercent={cardZoneScalePercent}
-                        cardBoardScalePercent={cardBoardScalePercent}
-                        cardRigScalePercent={cardRigScalePercent}
-                        cardSpecialZoneScalePercent={
-                          cardSpecialZoneScalePercent
-                        }
-                        cardDisplayMode={cardDisplayMode}
-                        cardLanguage={cardLanguage}
-                        cardImageSourcePreference={cardImageSourcePreference}
-                        showSetBadges={showSetBadges}
-                        chronicleDetailMode={chronicleDetailMode}
-                        colorScheme={colorScheme}
-                        cuePosition={cuePosition}
-                        aiPacingMode={localAiPacingMode}
-                        modal
-                        session={session}
-                        matchView={activeView}
-                        onActionCueAutoDismissMs={setActionCueAutoDismissMs}
-                        onActionCueDisplayMode={setActionCueDisplayMode}
-                        onActionCuesEnabled={setActionCuesEnabled}
-                        onAutomaticEffectCuesEnabled={
-                          setAutomaticEffectCuesEnabled
-                        }
-                        onAutoCorpMandatoryDrawEnabled={
-                          setAutoCorpMandatoryDrawEnabled
-                        }
-                        onAutoDiscardEnabled={setAutoDiscardEnabled}
-                        onAutoEndTurnEnabled={setAutoEndTurnEnabled}
-                        onTopbarStickyEnabled={setTopbarStickyEnabled}
-                        onCyberspaceBackgroundEnabled={
-                          setCyberspaceBackgroundEnabled
-                        }
-                        onResourceStripMode={setResourceStripMode}
-                        onActionPanelMode={setActionPanelMode}
-                        onHandPlacement={setHandPlacement}
-                        onAiDecisionDebugOverlayEnabled={
-                          setAiDecisionDebugOverlayEnabled
-                        }
-                        onExposedCardHighlightEnabled={
-                          setExposedCardHighlightEnabled
-                        }
-                        onPlayableHandHighlightEnabled={
-                          setPlayableHandHighlightEnabled
-                        }
-                        onAudioEnabled={updateAudioEnabled}
-                        onAudioVolume={setAudioVolume}
-                        onCardTooltipHoverDelayMs={setCardTooltipHoverDelayMs}
-                        onCardTooltipMode={setCardTooltipMode}
-                        onCardTooltipLanguage={setCardTooltipLanguage}
-                        onCardTooltipScalePercent={setCardTooltipScalePercent}
-                        onCardHandScalePercent={setCardHandScalePercent}
-                        onCardArchiveScalePercent={setCardArchiveScalePercent}
-                        onCardZoneScalePercent={setCardZoneScalePercent}
-                        onCardBoardScalePercent={setCardBoardScalePercent}
-                        onCardRigScalePercent={setCardRigScalePercent}
-                        onCardSpecialZoneScalePercent={
-                          setCardSpecialZoneScalePercent
-                        }
-                        onCardDisplayMode={setCardDisplayMode}
-                        onCardLanguage={setCardLanguage}
-                        onCardImageSourcePreference={
-                          setCardImageSourcePreference
-                        }
-                        onShowSetBadges={setShowSetBadges}
-                        onChronicleDetailMode={setChronicleDetailMode}
-                        onColorScheme={setColorScheme}
-                        onCuePosition={setCuePosition}
-                        onAiPacingMode={updateLocalAiPacingMode}
-                        onCopyReconnectLink={copyReconnectLink}
-                        onDiscardLocalSession={discardLocalActiveSession}
-                      />
+                      <OptionsPanel {...matchOptionsPanelProps} modal />
                     </OptionsDialog>
                   ) : null}
                   {confirmationDialog ? (

@@ -1,4 +1,8 @@
-import type { ApiMatchMode, ApiSeriesResultSummary, Side } from "@netgrid/shared";
+import type {
+  ApiMatchMode,
+  ApiSeriesResultSummary,
+  Side,
+} from "@netgrid/shared";
 
 import { isInvalidatingTerminalStatus } from "../features/match-start/lobby-format";
 
@@ -378,5 +382,20 @@ function isKnownMatchStatus(status: string): status is MatchStatus {
     status === "cancelled" ||
     status === "abandoned" ||
     status === "forfeited"
+  );
+}
+
+export function shouldRefreshPlayerSession(
+  current: SessionInfo | null,
+  stored: SessionInfo | null,
+): stored is SessionInfo {
+  return Boolean(
+    current &&
+    stored &&
+    current.matchId === stored.matchId &&
+    current.side === stored.side &&
+    (current.sessionToken !== stored.sessionToken ||
+      current.reconnectToken !== stored.reconnectToken ||
+      current.webSocketUrl !== stored.webSocketUrl),
   );
 }

@@ -1,3 +1,7 @@
+import {
+  boardOverlayVisibility,
+  matchOverlayPresentation,
+} from "./match-overlay-presentation";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createAppBuildInfo } from "../lib/app-build-info";
@@ -54,28 +58,50 @@ describe("web client release status", () => {
     ).toBeUndefined();
   });
 
-  it("uses the match end state to suppress transient active-match overlays", () => {
-    const pageSource = readFileSync(
-      new URL("./page.tsx", import.meta.url),
-      "utf8",
-    );
-    const normalizedPageSource = pageSource.replace(/\s+/g, " ");
-
-    expect(pageSource).toContain("const matchEnded = Boolean(");
-    expect(pageSource).toContain(
-      "const overlayPresentation = matchOverlayPresentation({",
-    );
-    expect(normalizedPageSource).toContain(
-      "const showAccessReveal = overlayPresentation.showAccessReveal;",
-    );
-    expect(normalizedPageSource).toContain(
-      "const showResultModal = overlayPresentation.showResultModal;",
-    );
-    expect(normalizedPageSource).toContain(
-      "const showFloatingActionPanel = Boolean( activeMatchIsGame && !matchEnded",
-    );
-    expect(normalizedPageSource).toContain(
-      "{activeMatchIsGame && !matchEnded && activeView?.run ? (",
-    );
+  it("closes live controls and presents the result when a match ends", () => {
+    const active = {
+      activeMatchIsGame: true,
+      matchEnded: false,
+      hasView: true,
+      phoneBoard: false,
+      floating: true,
+      runActive: true,
+      inlineRun: false,
+      pendingChoice: true,
+      floatingPanelNeededDuringRun: true,
+    };
+    expect(boardOverlayVisibility(active)).toEqual({
+      showFloatingActionPanel: true,
+      showRunWindow: true,
+    });
+    expect(boardOverlayVisibility({ ...active, matchEnded: true })).toEqual({
+      showFloatingActionPanel: false,
+      showRunWindow: false,
+    });
+    expect(
+      boardOverlayVisibility({ ...active, phoneBoard: true, inlineRun: true }),
+    ).toEqual({ showFloatingActionPanel: false, showRunWindow: false });
+    expect(
+      boardOverlayVisibility({
+        ...active,
+        phoneBoard: true,
+        inlineRun: true,
+        pendingChoice: false,
+      }).showRunWindow,
+    ).toBe(true);
+    expect(
+      matchOverlayPresentation({
+        accessRevealAvailable: true,
+        accessRevealDismissed: false,
+        accessRevealKind: "access",
+        accessOutcomeKind: null,
+        matchEnded: true,
+        damagePresentationPending: false,
+        resultAvailable: true,
+        resultDismissed: false,
+        runnerWonByAgendaPoints: false,
+        terminalAccessFlatline: false,
+      }),
+    ).toMatchObject({ showAccessReveal: false, showResultModal: true });
   });
 });
