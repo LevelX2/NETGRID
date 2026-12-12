@@ -6,6 +6,72 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Nicht meine Adresse / Not My Address (1226, MW-R63) ist am 12.12.2026
+mit dem exakt gebundenen Produktionsbefehl als vollständiges deutsches und
+englisches Kartenbild von jeweils 756 × 1056 Pixeln gesetzt und in beiden
+fertigen PNGs mit `netgrid_production.view_image` visuell geprüft.
+Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/bc41f53f-80a2-4a95-91cf-b37ce6e7216d/`
+binden die freigegebene Kartenrevision
+`542b993c4de4e24d5ea11a00e177a40b805bfbd56d91f964f29195ea8928c189`
+und die aktuelle CardSpec mit SHA-256
+`a3ab95ba6dafad5792eb9c8df6bb35503940e33557526005cd238f7b3b18789e`.
+
+Der erste Satzlauf scheiterte sichtbar mit
+`Missing explicit subtype label: hidden`. Die gemeinsame explizite
+Untertypzuordnung im Renderer ergänzt dafür die freigegebenen Bezeichnungen
+„Verdeckt“ und „Hidden“. Der erneut ausgeführte identische Produktionsbefehl
+erzeugt beide Fassungen erfolgreich. Kartenregeln und Werte bleiben gleich;
+die vorhandene Ressourcen-Vorlage benötigt keine Geometrieänderung.
+
+Das dunkle olivgrüne Ressourcenprofil behält das Bildfenster 676 × 528 Pixel,
+den Regelbeginn bei y=694 und die Textuntergrenze y=977. Beide vollständigen
+Titel verwenden 57 Pixel, die Typzeilen 33 Pixel und der Regelsatz 36 Pixel.
+Die kleinsten Regeltext-Tokens messen 33,12 Pixel und liegen über der
+Mindestschrift von 28 Pixeln. Beide Fassungen umfassen vier Regelzeilen
+mit Textunterkante y=835,48. Vollständige Titel, „Ressource – Verdeckt“ /
+„Resource – Hidden“, Installationskosten 1 und die lokalisierten Setfußzeilen
+mit MW-R63 sind lesbar. Verdeckte Installation, freiwillige Reaktion vor
+mindestens einem Tag, Selbsttrash als Kosten, Vermeidung genau eines dieser
+Tags und Ziehen genau einer Karte bleiben vollständig erhalten. Die
+Selbsttrash-Kosten werden gemäß dem gemeinsamen Symbolvertrag als
+Abfalleimer-Symbol vor dem Doppelpunkt gesetzt. Die rekonstruierten
+kanonischen Regeltexte stimmen in beiden Sprachen exakt mit der Freigabe
+und der unveränderten CardSpec überein; kein Text wird abgeschnitten.
+
+Die gebundene Illustration von 1672 × 941 Pixeln behält beim mittigen Füllen
+rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der Titelüberdeckung.
+Zustellfach, abkippende helle Adressfolie, einzelner roter Ortungspunkt,
+dunkler Abwurfschacht und frischer Informationsstreifen bleiben in beiden
+fertigen Kartenbildern gemeinsam sichtbar. Die tiefe Position der Folie
+funktioniert im tatsächlichen Ressourcenfenster; eine Änderung des Zuschnitts
+ist nicht erforderlich. Äußere Seitenränder werden beschnitten; der generische
+Manifestwert `landscape_window_near_full_frame` beschreibt hier keinen nahezu
+vollständigen Breitenerhalt. Maßgeblich sind die numerischen Zuschnittwerte
+und die Sichtprüfung.
+
+Gemeinsamer Rahmenbefund: Das bestehende Ressourcen-Kopfkostenfeld zeigt
+die helle Installationskostenziffer 1 über INSTALL ohne Credit-Münze.
+Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+bekannte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt auch hier
+sichtbar; die Karte verwendet den gebundenen vorhandenen Rahmen. Der
+Regeltext dieser Karte enthält keine Creditbeträge.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Regeltext,
+Selbsttrash-Symbole, Mindestschrift, horizontale und vertikale Satzgrenzen
+sowie Karten-, CardSpec- und Illustrationsbindungen sind zusätzlich
+programmatisch geprüft. PNG-SHA-256:
+
+- DE: `eb957d9dd4c3e25c628bbe5eb160e939c32b7eb53424ead34ea02b115928c849`
+- EN: `2f7f26d14704ed58e0bdd65c83e15f03bf1b3e807d852ff16e80b873c7110a27`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Layoutabnahme schließt die bei
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten und ihre Layoutbefunde bleiben erhalten.
+
 Spindel S-2 / Spindle S-2 (1225, MW-R62) ist am 12.12.2026 mit dem exakt
 gebundenen Produktionsbefehl als vollständiges deutsches und englisches
 Kartenbild von jeweils 756 × 1056 Pixeln gesetzt und in beiden fertigen PNGs
