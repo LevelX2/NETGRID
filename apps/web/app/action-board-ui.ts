@@ -849,6 +849,25 @@ export function counterDisplayTooltipText(
     return actionPresentationText(locale, "tooltipStrengthPenalty", { amount });
   if (display.id === "pattel")
     return actionPresentationText(locale, "tooltipPattel");
+  if (
+    display.counterType === "socket_archives" ||
+    display.counterType === "socket_hq" ||
+    display.counterType === "socket_rd"
+  ) {
+    const server = {
+      socket_archives: "archives",
+      socket_hq: "hq",
+      socket_rd: "rd",
+    } as const;
+    return actionPresentationText(locale, "tooltipSocket", {
+      amount,
+      server: localizedServerDisplayLabel(
+        server[display.counterType],
+        normalizeActionPresentationLocale(locale),
+      ),
+      purgeAction: actionPresentationText(locale, "actionPurgeVirusCounters"),
+    });
+  }
   if (display.counterType === "thought")
     return actionPresentationText(locale, "tooltipThought", {
       amount,
@@ -893,12 +912,6 @@ export function counterDisplayTooltipText(
     }
     case "vienna":
       return `Vienna 22: ${countLabel} geben dem Runner ${amount} zusätzliche ${amount === 1 ? "HQ-Karte" : "HQ-Karten"} beim Zugriff auf HQ. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
-    case "socket_archives":
-      return `Viral Pipeline: Socket-Counter auf dem Archiv. Sobald je 1 Socket auf dem Archiv, HQ und F&E liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
-    case "socket_hq":
-      return `Viral Pipeline: Socket-Counter auf HQ. Sobald je 1 Socket auf dem Archiv, HQ und F&E liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
-    case "socket_rd":
-      return `Viral Pipeline: Socket-Counter auf F&E. Sobald je 1 Socket auf dem Archiv, HQ und F&E liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "pipe":
       return `Viral Pipeline: Zu Beginn jedes Korp-Zugs muss die Korp pro Pipe-Counter 1 Aktion aussetzen. ${PURGEABLE_RUNNER_VIRUS_HELP}`;
     case "spy":
@@ -1274,6 +1287,7 @@ export function splitLegalActions(actions: LegalAction[]): {
 } {
   const primaryActions: LegalAction[] = [];
   const contextualActions: LegalAction[] = [];
+  const conversions: LegalAction[] = [];
   for (const action of normalAdvancePresentationActions(actions)) {
     if (isContextualLegalAction(action)) {
       if (!hasSelectableActionContext(action)) {
@@ -1281,10 +1295,27 @@ export function splitLegalActions(actions: LegalAction[]): {
         primaryActions.push(action);
       } else {
         contextualActions.push(action);
+        // Keep the Rig shortcut and offer the same conversion alongside the basic actions.
+        if (
+          action.side === "runner" &&
+          action.timingPoint === "runner_action.main" &&
+          action.type === "activated_card_ability" &&
+          action.payload?.cardImplementationAbilityKey ===
+            "convert_socket_set_to_pipe_counter"
+        )
+          conversions.push(action);
       }
     } else {
       primaryActions.push(action);
     }
+  }
+  if (conversions.length) {
+    const end = primaryActions.findIndex((action) => action.type === "end_turn");
+    primaryActions.splice(
+      end < 0 ? primaryActions.length : end,
+      0,
+      ...conversions,
+    );
   }
   return { primaryActions, contextualActions };
 }

@@ -12,7 +12,11 @@ import {
 import de from "../../messages/de.json";
 import { actionSlotSideForView } from "./board-view-helpers";
 import { BoardLayoutContext } from "./BoardLayout";
-import { ActiveMatchResourceStrip, ScoreAreaStat } from "./ResourceStrip";
+import {
+  ActiveMatchResourceStrip,
+  CreditBadge,
+  ScoreAreaStat,
+} from "./ResourceStrip";
 
 it.each([false, true])(
   "shows the agenda total once in the player bar (has cards: %s)",
@@ -28,6 +32,7 @@ it.each([false, true])(
             playerBars: true,
           }}
         >
+          <CreditBadge credits={12} />
           <ScoreAreaStat
             value="2 / 7"
             interactive={interactive}
@@ -39,6 +44,8 @@ it.each([false, true])(
       </IntlProvider>,
     );
     expect(html.match(/>2 \/ 7</g)).toHaveLength(1);
+    expect(html.match(/data-resource="credits"/g)).toHaveLength(1);
+    expect(html.match(/data-resource="agenda"/g)).toHaveLength(1);
     expect(html.includes("<button")).toBe(interactive);
     if (interactive) expect(html).toContain('aria-expanded="false"');
   },

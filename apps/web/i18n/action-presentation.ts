@@ -249,6 +249,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Temporary strength modifier: {amount} for this encounter. Already included in the current strength; ends when this encounter ends.",
   tooltipPattel:
     "Pattel’s Virus: Each Pattel counter reduces the strength of this ICE by 1. Pattel counters count as virus counters and are removed by a virus purge.",
+  tooltipSocket:
+    "{amount} × Socket · {server}\nDuring the Runner’s action phase or a paid ability window on a run, the Runner may use Viral Pipeline to exchange 1 Socket each from HQ, R&D and Archives for 1 Pipe counter on the Corp. This costs no action.\n“{purgeAction}” removes all Runner virus counters. The Corp skips its next 3 actions.",
   tooltipThought:
     "{amount} × Thought\nWith 3 or more counters, the Runner may look at the top card of R&D at the start of each of their turns. Each installed copy of Deep Thought gives the Corp 1 counter per successful run on R&D.\n“{purgeAction}” removes all Runner virus counters immediately. The Corp skips its next 3 actions.",
   tooltipTesseractAria:
@@ -922,6 +924,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Temporärer Stärkemodifikator: {amount} für diese Begegnung. In der aktuellen Stärke bereits enthalten; endet mit dieser Begegnung.",
   tooltipPattel:
     "Pattel’s Virus: Jeder Pattel-Counter reduziert die Stärke dieses ICE um 1. Die Pattel-Counter gelten technisch als Virus-Counter und werden durch Virus-Purge entfernt.",
+  tooltipSocket:
+    "{amount} × Socket · {server}\nMit der Virenpipeline kann der Runner je 1 Socket aus HQ, F&E und Archiv gegen 1 Pipe-Counter für die Korp tauschen. Das kostet keine Aktion und geht in der eigenen Aktionsphase sowie in passenden Zeitfenstern während eines Runs.\nMit „{purgeAction}“ entfernt die Korp alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
   tooltipThought:
     "{amount} Thought-Counter\nAb 3 Countern darf der Runner zu Beginn jedes seiner Züge die oberste Karte von F&E ansehen. Jede installierte Kopie von Deep Thought gibt der Korp bei einem erfolgreichen Run auf F&E 1 Counter.\nMit „{purgeAction}“ entfernt die Korp sofort alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
   tooltipTesseractAria:
@@ -1598,6 +1602,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Modificateur temporaire de force : {amount} pour cette rencontre. Déjà inclus dans la force actuelle ; prend fin avec cette rencontre.",
   tooltipPattel:
     "Pattel’s Virus : chaque pion Pattel réduit de 1 la force de cette glace. Les pions Pattel comptent comme des pions Virus et sont retirés par une purge de virus.",
+  tooltipSocket:
+    "{amount} × Socket · {server}\nPendant sa phase d’actions ou dans une fenêtre de capacités payantes en cours de piratage, le Runner peut utiliser Viral Pipeline pour échanger 1 pion Socket du QG, 1 de R&D et 1 des Archives contre 1 pion Pipe pour la Corpo. Cela ne coûte aucune action.\n« {purgeAction} » retire tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
   tooltipThought:
     "{amount} × Thought\nÀ partir de 3 pions, le Runner peut regarder la carte du dessus de R&D au début de chacun de ses tours. Chaque exemplaire installé de Deep Thought donne 1 pion à la Corpo par piratage réussi de R&D.\n« {purgeAction} » retire immédiatement tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
   tooltipTesseractAria:
