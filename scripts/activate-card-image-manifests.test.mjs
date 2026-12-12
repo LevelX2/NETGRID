@@ -178,6 +178,24 @@ test("a complete manifest with an absent image cannot be activated", async (t) =
   await remainsLive(f, "CARD_IMAGE_FILE_UNAVAILABLE");
 });
 
+test("a verified decode is reused only after reading and hashing every edition again", async (t) => {
+  const f = await fixture(t);
+  const data = await f.manifest(f.pending, 2);
+  const options = {
+    root: f.root,
+    onValidation: (report) =>
+      assert.deepEqual(report, { files: 4, decoded: 0 }),
+  };
+  await activateCardImageManifests(options);
+  await f.put(
+    `data/local-assets/card-images/${data.cards[0].en.file}`,
+    Buffer.from("changed"),
+  );
+  await assert.rejects(activateCardImageManifests(options), {
+    code: "CARD_IMAGE_WEBP_INVALID",
+  });
+});
+
 test("a changed image cannot be activated under the old hash", async (t) => {
   const f = await fixture(t);
   const data = await f.manifest(f.pending, 2);
