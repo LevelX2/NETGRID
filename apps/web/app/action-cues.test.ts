@@ -7,6 +7,8 @@ import {
   actionSoundCountForAction,
   actionSoundForActionType,
   coalesceActionCues,
+  deriveEventPresentation,
+  dismissDamageImpact,
   cueHasHiddenLeak,
   damageAudioCueFromPublicPayload,
   deriveDamageImpactCues,
@@ -952,8 +954,9 @@ describe("deriveOpponentActionCues", () => {
     });
   });
 
-  it("marks flatline damage impact from side-safe public counts", () => {
-    const cues = deriveDamageImpactCues({
+  it("keeps the first damage event visible at match end until its own confirmation", () => {
+    const input: CueDerivationInput = {
+      lastPresentedEventId: null,
       viewerSide: "corp",
       playerView: view("corp"),
       events: [
@@ -968,9 +971,26 @@ describe("deriveOpponentActionCues", () => {
           flatline: true,
         }),
       ],
-    });
-
+    };
+    const { cues: flyovers, damageImpacts: cues } = deriveEventPresentation(
+      input,
+      { matchEnded: true, actionCuesEnabled: true },
+    );
+    expect(flyovers).toEqual([]);
+    expect(
+      deriveEventPresentation(
+        { ...input, lastPresentedEventId: input.events[0]!.eventId },
+        { matchEnded: true, actionCuesEnabled: true },
+      ).damageImpacts,
+    ).toEqual([]);
     expect(cues).toHaveLength(1);
+    const previous = { ...cues[0]!, eventId: 125, flatline: false };
+    const remaining = dismissDamageImpact(
+      [previous, ...cues],
+      previous.eventId,
+    );
+    expect(dismissDamageImpact(remaining, previous.eventId)).toEqual(cues);
+    expect(dismissDamageImpact(remaining, cues[0]!.eventId)).toEqual([]);
     expect(cues[0]).toMatchObject({
       damageType: "meat",
       amount: 4,
@@ -1321,7 +1341,7 @@ describe("deriveOpponentActionCues", () => {
     expect(cues).toHaveLength(1);
     expect(cues[0]?.eventId).toBe(136);
     expect(cues[0]?.title).toBe(
-      "Die Runner-KI hat Technician Lover genutzt und die oberste R&D-Karte angesehen.",
+      "Die Runner-KI hat Technician Lover genutzt und die oberste F&E-Karte angesehen.",
     );
     expect(cueHasHiddenLeak(cues[0]!)).toBe(false);
   });
@@ -1463,7 +1483,7 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]?.title).toBe(
-      "Die Korp-KI hat mit Corporate Downsizing keine Agenda aus HQ vorgezeigt, keine Karte in R&D gemischt und 0 Credits erhalten.",
+      "Die Korp-KI hat mit Corporate Downsizing keine Agenda aus HQ vorgezeigt, keine Karte in F&E gemischt und 0 Credits erhalten.",
     );
     expect(cues[0]?.description).toBe(
       "Kombinierte Agendapunkte: 0 Agendapunkte.",
@@ -1496,7 +1516,7 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]?.title).toBe(
-      "Die Korp hat 2 Agenden aus HQ mit Corporate Downsizing vorgezeigt, 2 Karten in R&D gemischt und 10 Credits erhalten.",
+      "Die Korp hat 2 Agenden aus HQ mit Corporate Downsizing vorgezeigt, 2 Karten in F&E gemischt und 10 Credits erhalten.",
     );
     expect(cues[0]?.description).toBe(
       "Gezeigt: Simple Agenda und Hostile Takeover. Kombinierte Agendapunkte: 5 Agendapunkte.",

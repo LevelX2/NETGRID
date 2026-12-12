@@ -16,14 +16,16 @@ import {
 } from "./runner-draw-install-state";
 
 function offers(state: GameState) {
-  const { rule } = runnerDrawInstallBinding(state);
+  const { pending, rule } = runnerDrawInstallBinding(state);
   return runnerGripInstallActionsForEffect(state).filter((action) => {
     const target = state.cardInstances[String(action.payload?.cardId)];
     const type =
       target && engineCardByDefinitionId(target.definitionId)?.cardType;
     return (
       (type === "program" || type === "hardware") &&
-      rule.allowedTypes.includes(type)
+      rule.allowedTypes.includes(type) &&
+      (!pending.searchResult ||
+        target?.instanceId === pending.searchResult.targetCardId)
     );
   });
 }
@@ -66,6 +68,7 @@ export function startRunnerDrawInstall(
 export function resumeRunnerDrawInstall(
   state: GameState,
   action: LegalAction,
+  quotePoolCost?: (state: GameState, install: LegalAction) => number,
 ): void {
   if (!state.pendingRunnerDrawInstall) return;
   if (state.winner) {
@@ -90,6 +93,8 @@ export function resumeRunnerDrawInstall(
     delete state.pendingRunnerDrawInstall;
     return;
   }
+  if (!quotePoolCost)
+    throw Error("runner_optional_install_payment_owner_missing");
   pending.stage = "choosing";
   state.pendingChoice = {
     choiceId: `runner_draw_install_${pending.sourceCardId}_${state.stateVersion + 1}`,
@@ -117,6 +122,7 @@ export function resumeRunnerDrawInstall(
         targetDefinitionId:
           state.cardInstances[String(install.payload?.cardId)]!.definitionId,
         creditCost: install.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+        installPoolCreditCost: quotePoolCost(state, install),
         optionKind:
           install.payload?.runnerProgramTrashBeforeInstall === true
             ? "memory"

@@ -1107,3 +1107,34 @@ function currentRunnerMaxHandSize(
       : playerView.opponent.maxHandSize;
   return nonNegativeIntegerValue(value);
 }
+
+export function dismissDamageImpact(
+  queue: DamageImpactCue[],
+  eventId: number | string | undefined,
+) {
+  return queue.length && queue[0]?.eventId === eventId ? queue.slice(1) : queue;
+}
+
+export function deriveEventPresentation(
+  input: CueDerivationInput,
+  options: { matchEnded: boolean; actionCuesEnabled: boolean },
+) {
+  return {
+    cues:
+      !options.matchEnded && options.actionCuesEnabled
+        ? deriveOpponentActionCues(input)
+        : [],
+    damageImpacts: deriveDamageImpactCues(input),
+  };
+}
+
+export function damagePresentation(
+  cue: DamageImpactCue | null,
+  accessEventId: number | string | undefined,
+) {
+  const inAccess = cue !== null && cue.eventId === accessEventId;
+  return {
+    accessDamageImpact: inAccess ? cue : null,
+    standaloneDamageImpact: inAccess ? null : cue,
+  };
+}

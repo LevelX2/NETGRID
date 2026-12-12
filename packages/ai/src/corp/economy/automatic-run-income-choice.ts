@@ -20,8 +20,9 @@ export type AutomaticRunIncomeBinding = {
   poolGain: number;
 };
 
-/** The public receipt owns automatic income after a run or completed hand
- * discard. Neither caller promised liquid funding before its conditional gain. */
+/** The public receipt owns automatic income after a run, completed hand
+ * discard or resolved conditional subroutine. None promised liquid funding
+ * before the conditional gain. */
 export function automaticRunIncomeFacts(input: AiDecisionInput) {
   const choice = input.playerView.pendingChoice;
   if (
@@ -35,7 +36,13 @@ export function automaticRunIncomeFacts(input: AiDecisionInput) {
   const fromDiscard =
     event?.publicPayload.hiddenZoneAction === "draw_discard" &&
     event.publicPayload.corpDiscardCreditGainPending === true;
-  if (!opened || (!fromRun && !fromDiscard)) return;
+  const innerIceEffect = event?.publicPayload.resolvedEffects?.find(
+    (effect) =>
+      effect.kind === "resolve_subroutine" &&
+      effect.subroutineType === "gain_credits_and_bypass_inner_ice",
+  );
+  if (!opened || (!fromRun && !fromDiscard && !innerIceEffect)) return;
+  const encounter = input.playerView.run?.encounteredIce;
   const discardEffect =
     fromDiscard && opened.sourceDefinitionId
       ? corpHandArchiveFunction(opened.sourceDefinitionId)?.effects[0]
@@ -48,6 +55,18 @@ export function automaticRunIncomeFacts(input: AiDecisionInput) {
     !opened.sourceCardInstanceId ||
     !opened.sourceDefinitionId ||
     (fromRun && !opened.serverId) ||
+    (innerIceEffect &&
+      (event?.type !== "continue_run" ||
+        input.playerView.run?.phase !== "encounter_ice" ||
+        encounter?.instanceId !== opened.sourceCardInstanceId ||
+        encounter?.definitionId !== opened.sourceDefinitionId ||
+        innerIceEffect.sourceDefinitionId !== opened.sourceDefinitionId ||
+        innerIceEffect.bypassScheduled !== true ||
+        !Number.isSafeInteger(innerIceEffect.subroutineIndex) ||
+        innerIceEffect.subroutineIndex! < 0 ||
+        encounter.effectiveRunQuote?.subroutines[
+          innerIceEffect.subroutineIndex!
+        ]?.type !== "gain_credits_and_bypass_inner_ice")) ||
     choice.kind !== "select_option" ||
     choice.minSelections !== 1 ||
     choice.maxSelections !== 1 ||

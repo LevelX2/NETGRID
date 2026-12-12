@@ -1241,6 +1241,7 @@ function contributeCorpActionDispositionForCandidate(
       !facts.candidateIsVisibleCorpAgendaInstall(input, candidate));
   if (
     conditionalPunishAction &&
+    !facts.corpOpenEconomyPlanOwnsAction(domain, candidate.actionId) &&
     (!(
       candidate.actionType === "activated_card_ability" ||
       candidate.actionType === "trigger_ability"

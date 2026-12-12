@@ -1,3 +1,4 @@
+import { installedCardMaterialValue } from "../../run-analysis/installed-card-material-value";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -52,7 +53,7 @@ export function corpAccessPaymentChoiceSignal(
     !decline ||
     !Number.isInteger(creditCost) ||
     creditCost === undefined ||
-    creditCost <= 0 ||
+    creditCost < 0 ||
     creditCost > input.playerView.own.credits ||
     typeof noOpCertified !== "boolean" ||
     !sourceDefinitionId ||
@@ -119,7 +120,44 @@ export function corpAccessPaymentChoiceSignal(
             (outcome.runnerGripCardsLost + outcome.runnerInstalledCardsLost) >
           damageQuote.durableCorpCreditsSpent,
     );
+  const trash =
+    effect.effects.length === 1 &&
+    effect.effects[0]?.kind === "trash_installed_runner_cards" &&
+    effect.effects[0].chooser === "runner"
+      ? effect.effects[0]
+      : undefined;
+  const materialValues = trash
+    ? (input.playerView.opponent.rig ?? [])
+        .filter(
+          (c) =>
+            !c.known ||
+            (trash.target === "daemon"
+              ? c.type === "program" && c.subtypes?.includes("daemon")
+              : c.type === trash.target),
+        )
+        .map(installedCardMaterialValue)
+    : [];
+  const materialKnown = materialValues.every((value) => value !== undefined);
+  const values = materialValues
+    .filter((value): value is number => value !== undefined)
+    .sort((a, b) => (trash?.chooser === "runner" ? a - b : b - a));
+  const sourceCard = input.playerView.servers
+    .flatMap((s) => s.root)
+    .find((c) => c.instanceId === sourceInstanceId);
+  const trashAmount =
+    typeof trash?.amount === "number"
+      ? trash.amount
+      : sourceCard?.advancementCounters;
+  const trashWorthwhile =
+    trash &&
+    materialKnown &&
+    typeof trashAmount === "number" &&
+    Number.isSafeInteger(trashAmount) &&
+    trashAmount > 0 &&
+    values.slice(0, trashAmount).reduce((sum, value) => sum + value, 0) >
+      creditCost;
   const declinePayment =
+    (trash !== undefined && !trashWorthwhile) ||
     noOpCertified ||
     targetExpiry !== undefined ||
     (damageQuote !== undefined && !damagePaymentWorthwhile);
@@ -156,7 +194,13 @@ export function corpAccessPaymentChoiceSignal(
         ? "corp_access_payment_declines_bound_run_end_target_expiry"
         : damageQuote
           ? damageEvidence
-          : "corp_access_payment_current_activation",
+          : trash
+            ? !materialKnown
+              ? "corp_access_payment_material_unknown"
+              : trashWorthwhile
+                ? "corp_access_payment_material_outweighs_cost"
+                : "corp_access_payment_material_does_not_outweigh_cost"
+            : "corp_access_payment_current_activation",
     accessPaymentChoiceBinding: {
       actionId: action.actionId,
       choiceId: choice.choiceId,

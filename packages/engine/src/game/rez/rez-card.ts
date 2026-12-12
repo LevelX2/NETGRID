@@ -3,7 +3,7 @@ import {
   startCorpRezSubtypeChoice,
 } from "./corp-rez-subtype";
 import { iceRezDerezDiscountForAction } from "../payment/corp-ice-rez-derez-discount";
-import { corpVirusRezSurchargeCredits } from "../counters/corp-virus-rez-cost";
+import { quoteCorpRezCost } from "../payment/corp-rez-cost";
 import { recordCorpRezState } from "./corp-rez-state";
 import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
 import { payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
@@ -135,16 +135,35 @@ export function rezCard(
     legalAction && iceRezDerezDiscountForAction(host.state, legalAction);
   const standardRezCost = host.payment.rezCostForCard(cardId);
   const waivedBaseRezCost = Math.max(0, definition.rezCost ?? 0);
+  const variableRez = host.cards.variableRezForDefinition(definition);
+  const waivedQuote =
+    options?.waiveBaseCreditCost === true && definition.type === "ice"
+      ? quoteCorpRezCost(host.state, cardId, {
+          waiveBaseCreditCost: true,
+          ...(variableRez
+            ? {
+                additionalCreditCost: Number(
+                  legalAction?.payload?.variableRezAdditionalCost,
+                ),
+              }
+            : {}),
+        })
+      : undefined;
   let creditCost =
     options?.waiveBaseCreditCost === true
-      ? definition.type === "ice"
-        ? corpVirusRezSurchargeCredits(host.state)
-        : 0
+      ? (waivedQuote?.finalCredits ?? 0)
       : standardRezCost;
-  let quotedVariableCreditCost: number | undefined;
+  if (waivedQuote && legalAction)
+    legalAction.payload = {
+      ...legalAction.payload,
+      ...costQuotePublicPayload(waivedQuote),
+      rezCostPaid: waivedQuote.finalCredits,
+    };
+  let quotedVariableCreditCost = variableRez
+    ? waivedQuote?.finalCredits
+    : undefined;
   let operationCreditReduction = 0;
   let discountedSourceId: CardInstanceId | undefined;
-  const variableRez = host.cards.variableRezForDefinition(definition);
   if (
     variableRez &&
     options?.waiveBaseCreditCost !== true &&
@@ -159,7 +178,15 @@ export function rezCard(
       legalAction,
       additionalCreditCost,
     );
-    if (quote.publicPayload.operationRezEffect === true) {
+    if (quote.publicPayload.nextApproachRezDiscountApplied !== undefined) {
+      // This complete quote includes the variable price before all final reductions.
+      quotedVariableCreditCost = quote.finalCredits;
+      creditCost = quote.finalCredits;
+      legalAction.payload = {
+        ...legalAction.payload,
+        ...costQuotePublicPayload(quote),
+      };
+    } else if (quote.publicPayload.operationRezEffect === true) {
       const baseCredits = quote.publicPayload.operationRezBaseCredits,
         reduction = quote.publicPayload.operationRezCreditReduction;
       if (
@@ -194,6 +221,7 @@ export function rezCard(
     legalAction,
     options?.waiveBaseCreditCost === true,
     operationCreditReduction,
+    quotedVariableCreditCost,
   );
   if (variableIceState) {
     creditCost =
@@ -653,6 +681,7 @@ function variableIceStateForRezAction(
   legalAction?: LegalAction,
   baseCreditCostWaived = false,
   creditReduction = 0,
+  quotedCreditCost?: number,
 ): CardInstance["variableIceState"] | undefined {
   const variableRez = host.cards.variableRezForDefinition(definition);
   if (!variableRez) return undefined;
@@ -669,7 +698,8 @@ function variableIceStateForRezAction(
     !Number.isInteger(value) ||
     value < 0 ||
     rezCostPaid !==
-      Math.max(0, baseRezCost + additionalCost - creditReduction) ||
+      (quotedCreditCost ??
+        Math.max(0, baseRezCost + additionalCost - creditReduction)) ||
     (!baseCreditCostWaived && actionCreditCost !== rezCostPaid) ||
     host.state.corp.credits + corpIceRezCreditsAvailable(host.state) <
       rezCostPaid

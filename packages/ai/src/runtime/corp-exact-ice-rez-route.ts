@@ -1,3 +1,4 @@
+import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpRezStateCostOpportunity } from "../corp/defense/rez-state-cost-opportunity";
 import {
@@ -221,7 +222,7 @@ function projectExactCorpIceRezRouteFacts(params: {
   // still keeps its own Engine-certified admission below.
   if (
     input.playerView.run?.attackedServerId === targetServerId &&
-    input.playerView.run.pendingAutoPassIceId === sourceCard.instanceId
+    currentRunBypassesIce(input.playerView.run, sourceCard.instanceId)
   ) {
     return immediateCorpCreditGain === undefined
       ? undefined

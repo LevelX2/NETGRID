@@ -58,6 +58,11 @@ export function accessConditionMet(
 ): boolean {
   if (!condition) return true;
   switch (condition.kind) {
+    case "runner_has_installed_cards":
+      return (
+        runnerInstalledTrashCandidatesForAccessEffect(host, condition.target)
+          .length > 0
+      );
     case "runner_is_tagged":
       return host.state.runner.tags > 0;
     case "runner_tags_at_least":
@@ -891,6 +896,8 @@ export function executeCardImplementationAccessEffectStep(
         amount,
         resolvedEffects,
         index,
+        step.chooser ?? "corp",
+        typeof step.amount !== "number",
       );
       return;
     }
@@ -1326,6 +1333,8 @@ export function trashRunnerInstalledTargetsForAccessEffect(
   amount: number,
   resolvedEffects: ResolvedGameEffect[],
   effectIndex: number,
+  chooser: "corp" | "runner" = "corp",
+  usesAdvancement = true,
 ): void {
   const legalAction = requireLegalAction(host);
   const eligibleTargetIds = runnerInstalledTrashCandidatesForAccessEffect(
@@ -1344,7 +1353,11 @@ export function trashRunnerInstalledTargetsForAccessEffect(
     };
     return;
   }
-  if (eligibleTargetIds.length > targetCount || targetCount > 1) {
+  if (
+    chooser === "runner" ||
+    eligibleTargetIds.length > targetCount ||
+    targetCount > 1
+  ) {
     const sourceCardId = host.state.run?.accessedCardId;
     if (
       !sourceCardId ||
@@ -1361,6 +1374,8 @@ export function trashRunnerInstalledTargetsForAccessEffect(
               ? "access_daemon_trash"
               : "access_program_trash_by_advancement",
         targetCardType: target,
+        chooser,
+        usesAdvancement,
         minimumTargets: targetCount,
         maximumTargets: targetCount,
         selectionOrdering: "ordered",
@@ -1385,7 +1400,7 @@ export function trashRunnerInstalledTargetsForAccessEffect(
   }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
-    advancementCounterCount: amount,
+    ...(usesAdvancement ? { advancementCounterCount: amount } : {}),
     targetTrashCount: amount,
     trashedCount: selectedTargetIds.length,
     trashedCardDefinitionId: targetDefinitionIds[0] ?? "",

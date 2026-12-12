@@ -42,7 +42,7 @@ import type { VisibleCard } from "@netgrid/shared";
 import { localizedActionButtonLabel } from "./localized-label";
 import { localizedCardCapabilityActionLabel } from "../../i18n/card-capability-action-translations";
 import {
-  stripActionSourcePrefix,
+  normalizeVisibleTerms,
   stripTrailingActionSourceParenthetical,
 } from "./terminology";
 import {
@@ -190,11 +190,17 @@ export function contextualCardActionLabel(
       actionCard,
       true,
     );
-  const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
+  const capabilityLabel = localizedCardCapabilityActionLabel(
+    action,
+    locale,
+    "card",
+  );
   if (capabilityLabel)
     return capabilityActionRunTargetLabel(
       action,
-      stripActionSourcePrefix(capabilityLabel, locale),
+      locale === "de"
+        ? normalizeVisibleTerms(capabilityLabel)
+        : capabilityLabel,
       locale,
     );
   if (action.type === "play_event" && action.payload?.runnerEventRun === true) {

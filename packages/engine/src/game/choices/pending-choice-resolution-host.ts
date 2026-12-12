@@ -55,6 +55,7 @@ export type PendingChoiceResolutionHost = {
   hiddenZone: {
     resolveRunnerDrawInstall?: ResolveChoice;
     resolveReserveTrade?: ResolveChoice;
+    resolveIceReserveLifecycle?: ResolveChoice;
     resolveHqUpgradeInstall?: ResolveChoice;
     resolveUpgradeExchange?: ResolveChoice;
     resolveCorpHandArchiveChoice?: ResolveChoice;
@@ -139,6 +140,7 @@ export type PendingChoiceResolutionHost = {
   access: {
     resolveSuccessfulRunTagCredits?: ResolveChoice;
     resolveProgramReserve?: ResolveChoice;
+    resolveSuccessfulRunSparePart?: ResolveChoice;
     resumeAccessEffectAfterDamagePrevention: ResumeChoice;
     resolveAccessProgramInstallMemoryChoice: ResolveChoice;
     resolveMercenaryCurrentAccessTrashChoice: ResolveChoice;

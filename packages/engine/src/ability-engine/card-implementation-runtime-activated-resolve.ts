@@ -435,6 +435,7 @@ export function resolveActivatedCardImplementationAbility(
         revealToCorp,
         shuffleAfterwards,
         optional,
+        installFoundCard,
       ) =>
         deps.startSearchStackToGripChoice(
           state,
@@ -445,6 +446,7 @@ export function resolveActivatedCardImplementationAbility(
           revealToCorp,
           shuffleAfterwards,
           optional,
+          installFoundCard,
         ),
       moveTopTrashToGrip: () =>
         deps.moveTopTrashToGrip(

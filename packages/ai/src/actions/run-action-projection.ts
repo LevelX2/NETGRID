@@ -191,6 +191,12 @@ export function projectInternalRunnerRunActions(
       ...(runnerCreditGainOnCorpRez !== undefined
         ? { runnerCreditGainOnCorpRez }
         : {}),
+      ...(makeRun?.successfulRunBeforeAccessCreditGain !== undefined
+        ? {
+            successfulRunBeforeAccessCreditGain:
+              makeRun.successfulRunBeforeAccessCreditGain,
+          }
+        : {}),
       ...(successfulRunRunnerCreditGain !== undefined
         ? {
             successfulRunRunnerCreditGain,

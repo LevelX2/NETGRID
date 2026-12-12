@@ -106,6 +106,7 @@ export type CardImplementationRuntimeHiddenDependencies = {
     revealToCorp: boolean,
     shuffleAfterwards: true,
     optional?: true,
+    installFoundCard?: true,
   ) => CardEffectHiddenInfoResult;
   moveTopTrashToGrip: (
     state: GameState,

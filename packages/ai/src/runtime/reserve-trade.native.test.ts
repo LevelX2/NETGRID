@@ -15,7 +15,7 @@ import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation
 import { putCorpIceOnServer } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
-import { boundReserveTradeProjection } from "../runner/hand-development/optional-grip-install";
+import { boundOptionalGripInstallProjection } from "../runner/hand-development/optional-grip-install";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
@@ -116,7 +116,7 @@ function choose(state: GameState) {
   const executor = portfolio?.instances.find(
     (i) => i.instanceId === portfolio.executorInstanceId,
   );
-  const projection = boundReserveTradeProjection(
+  const projection = boundOptionalGripInstallProjection(
     input,
     action,
     executor?.moduleState,

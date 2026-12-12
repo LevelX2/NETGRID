@@ -45,7 +45,7 @@ describe("access reveal UI helpers", () => {
     const steal = legalAction("steal_agenda", "Agenda stehlen");
     const ok = legalAction("decline_trash", "Access abschließen");
 
-    expect(accessDecisionLabel(next, "R&D")).toBe("Nächste R&D-Karte");
+    expect(accessDecisionLabel(next, "R&D")).toBe("Nächste F&E-Karte");
     expect(accessDecisionLabel(trash, "HQ")).toBe("Aus HQ trashen");
     expect(accessDecisionLabel(steal, "Remote 1")).toBe(
       "Agenda aus Remote 1 stehlen",

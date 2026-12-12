@@ -2338,6 +2338,20 @@ for (const interruption of [
         JSON.parse(oldOutcome!.value as string).sessionId,
         sdkSession,
       );
+      assert.throws(
+        () =>
+          reopened.updateWorker(
+            illustration.task.id,
+            illustration.task.attemptToken!,
+            "activity",
+            "Verspätete Meldung",
+          ),
+        { code: "STALE_ATTEMPT" },
+      );
+      assert.throws(() => finish(reopened, illustration), {
+        code: "STALE_ATTEMPT",
+      });
+      assert.equal(reopened.claim({}), null);
       finish(reopened, resumed);
       assert.equal(claim(reopened).task.basicDesign?.productionStage, "layout");
     }
@@ -4556,4 +4570,47 @@ test("Originalset importiert echte Projektbindung, reservierte CM-Identität und
   const project = store.projects.getProject(projectId);
   assert.ok(project.artifactHeads["set-skeleton"]);
   assert.ok(project.artifactHeads["card:cm-c015"]);
+});
+
+test("Produktionspause und Neustart übernehmen keine alte Stillstandsfrist", (t) => {
+  const { store, open } = queuedCards(t, [0]);
+  productionCommand(store, "resume_production");
+  let now = store.now();
+  store.now = () => now;
+  store.claimRun = () => null;
+  assert.equal(store.claim({}), null);
+  productionCommand(store, "pause_production");
+  now += 90000;
+  productionCommand(store, "resume_production");
+  assert.equal(store.claim({}), null);
+  assert.equal(store.snapshot().productionStall, undefined);
+  now += 61000;
+  assert.equal(store.claim({}), null);
+  assert.ok(store.snapshot().productionStall);
+  store.close();
+  const reopened = open();
+  assert.equal(reopened.snapshot().productionStall, undefined);
+  const resumed = claim(reopened);
+  assert.equal(resumed.task.status, "running");
+});
+test("Separate Modellwartezeit verdeckt keinen zweiten startbereiten Codeauftrag", (t) => {
+  const { store, ids } = queuedCards(t, [0, 1, 2]);
+  productionCommand(store, "resume_production");
+  const first = claim(store);
+  let now = store.now();
+  store.now = () => now;
+  const waiting = ids.find((id) => id !== first.task.basicDesign!.sessionId)!;
+  store.transaction((state) => {
+    const delayed = state.tasks.find(
+      (t) =>
+        t.basicDesign?.sessionId === waiting &&
+        t.basicDesign.productionStage === "implementation",
+    )!;
+    delayed.retryAt = now + 120000;
+  });
+  store.claimRun = () => null;
+  assert.equal(store.claim({}), null);
+  now += 61000;
+  assert.equal(store.claim({}), null);
+  assert.match(store.snapshot().productionStall ?? "", /1 von 3/);
 });

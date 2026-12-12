@@ -956,6 +956,7 @@ function postInstallFortProjectionContext(
       option?.value !== iceId ||
       option?.metadata?.targetServerId !== targetServerId ||
       option?.metadata?.creditCost !== choicePlacement.installCredits ||
+      choicePlacement.iceInstallIndex !== option?.metadata?.iceInstallIndex ||
       state.cardInstances[choicePlacement.cardId]?.definitionId !==
         choicePlacement.definitionId
     )
@@ -983,7 +984,7 @@ function postInstallFortProjectionContext(
     targetServerId as ServerId,
     projectedServerId,
     choicePlacement
-      ? undefined
+      ? choicePlacement.iceInstallIndex
       : normalHqIceInstallIndex(
           state,
           action,

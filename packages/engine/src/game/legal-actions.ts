@@ -1,3 +1,8 @@
+import {
+  installTurnIceReserve,
+  resolveIceReserveLifecycle,
+  iceReserveInstallDestinations,
+} from "./install/corp-ice-reserve-lifecycle";
 import { projectRootRezCostAfterInstall } from "./payment/root-support-post-install-rez-quote";
 import { corpIcePostInstallRezProjectionPayload } from "./payment/corp-rez-cost";
 import type { CardInstanceId, ServerId } from "@netgrid/shared";
@@ -816,7 +821,36 @@ export function buildLegalActions(
       () => projectCurrentCardPreparationForQuote(host.state, action),
     );
     if (rootRescue) action.corpRootToHqQuote = rootRescue;
+    const reserveHost = (state: GameState) => ({
+      install: installHostForState(state),
+      iceInstallCost: (
+        id: CardInstanceId,
+        server: import("@netgrid/shared").CorpServer,
+      ) =>
+        defaultHostFactory!(state)
+          .hosts.corpMainActionGenerationHost()
+          .install.corpIceInstallTotalCost(state, id, server).totalCost,
+    });
     const iceReserve = visibleCorpIceReserveQuote(host.state, action, {
+      reserveInstall: (state, sourceId, id, serverId, offer) =>
+        installTurnIceReserve(
+          reserveHost(state),
+          sourceId,
+          id,
+          serverId as import("@netgrid/shared").ServerId,
+          offer,
+        ),
+      reserveResolve: (state, offer, selected) =>
+        resolveIceReserveLifecycle(reserveHost(state), offer, {
+          matchId: state.matchId,
+          side: "corp",
+          actionId: offer.actionId,
+          clientKnownStateVersion: state.stateVersion,
+          selectedChoices: {
+            choiceId: state.pendingChoice!.choiceId,
+            selectedOptionIds: selected,
+          },
+        }),
       rezRoot: (state, id, offer) =>
         defaultHostFactory!(state).actions.rezCorpRootForQuote(id, offer),
       installCost: (state, id, serverId) =>
@@ -825,7 +859,9 @@ export function buildLegalActions(
           .install.corpIceInstallTotalCost(
             state,
             id,
-            state.corp.servers.find((s) => s.id === serverId)!,
+            iceReserveInstallDestinations(state).find(
+              (s) => s.serverId === serverId,
+            )!.server,
           ).totalCost,
       install: (state, id, serverId, offer) =>
         finalizeCorpIceInstallAfterExternalPayment(

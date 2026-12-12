@@ -236,7 +236,7 @@ Describe "Neustart bei neuer Buildkennung oder geänderter Netzwerkbindung" {
     $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot '..\start-netgrid.ps1'), [ref]$null, [ref]$null)
     $serverBranch = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.IfStatementAst] -and $node.Clauses[0].Item1.Extent.Text -like '*$serverReadyLanBefore*browserConnectionReady*' }, $true).Extent.Text
     $checkoutBranch = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.IfStatementAst] -and $node.Clauses[0].Item1.Extent.Text -eq '$serverCheckoutMismatch -and -not $RestartServer' }, $true).Extent.Text
-    $webBranch = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.IfStatementAst] -and $node.Clauses[0].Item2.Extent.Text -like '*$webStatusBefore = Get-NetgridWebStartupStatus*' -and $node.Parent -is [System.Management.Automation.Language.NamedBlockAst] }, $true).Extent.Text
+    $webBranch = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.IfStatementAst] -and $node.Clauses[0].Item2.Extent.Text -like '*$webStatusBefore = Get-NetgridWebStartupStatus*' -and $node.Clauses[0].Item1.Extent.Text -like '*$webReadyLanBefore*' }, $true).Extent.Text
     $startWebBranch = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.IfStatementAst] -and $node.Clauses[0].Item2.Extent.Text -like '*Starting web command*' }, $true).Extent.Text
     $script:webStatus = [pscustomobject]@{ BindingMatches = $true; BuildIdentity = '1.0/9323/0505e46af' }
     Mock Request-NetgridStartupRestart { $true }
@@ -245,6 +245,7 @@ Describe "Neustart bei neuer Buildkennung oder geänderter Netzwerkbindung" {
     Mock Stop-PortListeners {}
     Mock Stop-NetgridWebProcessTrees {}
     Mock Start-NetgridProcess {}
+    $buildRetries = 0
     $RestartServer = $false
     $RestartWeb = $false
     $serverCheckoutMismatch = $false

@@ -25,10 +25,26 @@ finanzierbare Nutzung oder Beitrag zum Spielplan erfüllt den Testzweck nicht.
 Diese redaktionelle Prüfung gehört zum Deckumbau und benötigt keinen
 zusätzlichen Freigabeprozess.
 
+## Wartungsfenster in Revised Constructed
+
+Vier Standarddecks bestehen vollständig aus Wartungsfenster. Je 45 Karten,
+18 Agendapunkte pro Korp und der Pool `maintenance-window` genügen für alle
+vier Paarungen. Die Spielanleitungen sind auf Deutsch und Englisch verfügbar.
+
+| Seite | Deck | Entscheidung im Spiel |
+| --- | --- | --- |
+| Runner | Umweg übers Archiv | Lohnt sich der Umweg für Rückholfaden und den Blick ins HQ oder genügt der Graumarkt für den nächsten Mehrfachzugriff? |
+| Runner | Restwert-Express | Pico T-5 selbst installieren oder als Chip für den Wiedereinbau einer Aster B-3 zurückhalten? |
+| Korp | Noch eine Tür | Das ICE im Archiv sofort für die Servicebucht reservieren oder später über Reservehalle Delta an einem anderen Fort einsetzen? |
+| Korp | Zoll oder Zunder | Das Außendienstbudget als Einkommen nutzen oder für einen getaggten Runner aufbewahren? |
+
+Die Set- und Matchstarttests prüfen Katalog, Spielbarkeit, Anleitungen und
+Startaufstellungen. Die Spielstärke der vier Entwürfe ist noch offen.
+
 ## Historische TRQ-Listen
 
 Der Katalog enthält 62 freigegebene Listen aus den 25 Ausgaben von Top Runners’
-Quarterly, neben 62 weiteren Standarddecks. Alle haben gebundene
+Quarterly, neben 66 weiteren Standarddecks. Alle haben gebundene
 DE-/EN-Anleitungen. Heft, Seiten und PDF-Hash stehen als `source.periodical`
 bei der Liste; ausgewählte offene Alternativen und die Panzer-Anpassung sind
 explizit ausgewiesen. Nur Panzer Division wird um eine Corporate Downsizing
@@ -46,7 +62,7 @@ und keine vollständige Ausführung ihres Plans durch die KI.
 
 ## Übernommene Modellcup-Decks
 
-Die Bibliothek enthält 124 aktive Standarddecks. Auf ausdrücklichen Nutzerwunsch
+Auf ausdrücklichen Nutzerwunsch
 sind die beiden erfolgreichsten Einzeldecks der zweiten Modellcup-Abgabe mit
 unveränderten Kartenmengen als Unlimited-Listen enthalten:
 

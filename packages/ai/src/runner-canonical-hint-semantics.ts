@@ -5,6 +5,29 @@ import type {
   AiHintTargetProfileV1,
 } from "./hint-ontology";
 
+/** A search result is acquired before any separately evaluated installation. */
+export function runnerSearchToGripProfiles(
+  effects: readonly AiHintStructuredEffect[] | undefined,
+) {
+  return (effects ?? []).flatMap((effect) => {
+    const p = effect.searchToGrip;
+    if (!p) return [];
+    if (
+      effect.kind !== "search" ||
+      effect.scope !== "stack" ||
+      !["program", "non_icebreaker_program", "hardware", "any_card"].includes(
+        effect.target ?? "",
+      ) ||
+      typeof p.optional !== "boolean" ||
+      typeof p.revealToCorp !== "boolean" ||
+      p.shuffleAfterwards !== true ||
+      typeof p.installFoundCard !== "boolean"
+    )
+      throw Error("runner_search_to_grip_hint_invalid");
+    return [{ ...p, filter: effect.target! }];
+  });
+}
+
 /** Shared profile for source development, preparation and the next-turn choice. */
 export function runnerReserveTradeProfile(hint: AiCardHint | undefined) {
   const p = hint?.reserveTrade;

@@ -53,6 +53,13 @@ export function corpInstallOption({
         credits: creditLabel(cost),
       },
     );
+    if (metadata.iceInstallIndex !== undefined)
+      return (
+        label +
+        actionPresentationText(locale, "choiceInstallIcePosition", {
+          position: metadata.iceInstallIndex + 1,
+        })
+      );
     return choice.presentationKey !== "corp_hq_upgrade_install" &&
       choice.presentationKey !== "corp_upgrade_exchange" &&
       metadata?.secondaryAmount !== undefined
@@ -91,6 +98,7 @@ export function corpArchivesRootRezOption({
 }
 
 export function iceReserveOption({
+  choice,
   option,
   locale,
   metadata,
@@ -109,6 +117,17 @@ export function iceReserveOption({
     typeof server !== "string"
   )
     throw Error("ice_reserve_choice_binding_missing");
+  if (choice.presentationKey === "ice_reserve_turn") {
+    const index = metadata?.iceInstallIndex;
+    if (!Number.isSafeInteger(index) || index! < 0)
+      throw Error("ice_reserve_position_missing");
+    return actionPresentationText(locale, "choiceInstallTurnIceReserve", {
+      card: cardTitle,
+      server: localizedServerDisplayLabel(server, normalizedLocale),
+      position: index! + 1,
+      credits,
+    });
+  }
   return actionPresentationText(locale, "choiceInstallIceReserve", {
     card: cardTitle,
     server: localizedServerDisplayLabel(server, normalizedLocale),

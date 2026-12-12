@@ -20,7 +20,12 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
 import { icebreakerStrengthModifierFromDeclarativeCounters } from "../../ability-engine/effective-values";
 import { temporaryBreakerStrengthBonusUntilEndOfTurn } from "../state/temporary-breaker-strength";
-import { encounterWasFullyBrokenByRunner } from "./encounter-resolution";
+import {
+  encounterWasFullyBrokenByRunner,
+  encounterSubroutinesForNextContinue,
+  encounterSubroutineIndexesForNextContinue,
+} from "./encounter-resolution";
+import { lastIcePassageResolved } from "./ice-passage-history";
 import {
   breakerSourceCosts,
   canPayBreakerSourceCost,
@@ -427,19 +432,28 @@ export function buildRunnerEncounterActions(
     (subroutine) =>
       subroutine.type === "end_the_run_and_trash_source_at_end_of_turn",
   );
-  const willEndRun = nextSubroutines.some(
-    (subroutine) =>
-      subroutine.type === "end_the_run" ||
-      subroutine.type === "end_the_run_unless_runner_pays" ||
-      subroutine.type === "end_the_run_and_trash_source_at_end_of_turn" ||
-      subroutine.type === "end_the_run_and_runner_forgoes_next_action",
-  );
-  const hardEndRun = nextSubroutines.some(
-    (subroutine) =>
-      subroutine.type === "end_the_run" ||
-      subroutine.type === "end_the_run_and_trash_source_at_end_of_turn" ||
-      subroutine.type === "end_the_run_and_runner_forgoes_next_action",
-  );
+  const conditionalEndRun =
+    nextSubroutines.some(
+      (subroutine) =>
+        subroutine.type === "end_the_run_if_last_passage_resolved",
+    ) && lastIcePassageResolved(host.state);
+  const willEndRun =
+    conditionalEndRun ||
+    nextSubroutines.some(
+      (subroutine) =>
+        subroutine.type === "end_the_run" ||
+        subroutine.type === "end_the_run_unless_runner_pays" ||
+        subroutine.type === "end_the_run_and_trash_source_at_end_of_turn" ||
+        subroutine.type === "end_the_run_and_runner_forgoes_next_action",
+    );
+  const hardEndRun =
+    conditionalEndRun ||
+    nextSubroutines.some(
+      (subroutine) =>
+        subroutine.type === "end_the_run" ||
+        subroutine.type === "end_the_run_and_trash_source_at_end_of_turn" ||
+        subroutine.type === "end_the_run_and_runner_forgoes_next_action",
+    );
   const payOrEndRunEntries = nextSubroutineIndexes
     .map((index) => ({ index, subroutine: encounterSubroutines[index] }))
     .filter(
@@ -973,55 +987,6 @@ function dynamicSubroutinePayload(
     dynamicSourceKind: attribution.modifierKind,
     dynamicSubroutineKind: attribution.subroutineKind,
   };
-}
-
-function encounterSubroutinesForNextContinue(
-  state: GameState,
-  iceDefinition: CardDefinition,
-  run: RunState,
-  subroutines: NonNullable<CardDefinition["subroutines"]>,
-): NonNullable<CardDefinition["subroutines"]> {
-  return encounterSubroutineIndexesForNextContinue(
-    state,
-    iceDefinition,
-    run,
-    subroutines,
-  ).flatMap((index) => {
-    const subroutine = subroutines[index];
-    return subroutine ? [subroutine] : [];
-  });
-}
-
-function encounterSubroutineIndexesForNextContinue(
-  state: GameState,
-  iceDefinition: CardDefinition,
-  run: RunState,
-  subroutines: NonNullable<CardDefinition["subroutines"]>,
-): number[] {
-  const indexes: number[] = [];
-  for (let index = 0; index < subroutines.length; index += 1) {
-    const subroutine = subroutines[index];
-    if (
-      !subroutine ||
-      subroutineIsUnavailable(run, index) ||
-      trodeSetIgnoresSubroutine(state, iceDefinition, subroutine)
-    )
-      continue;
-    if (
-      indexes.length > 0 &&
-      (subroutine.type === "end_the_run_unless_runner_pays" ||
-        subroutine.type === "trash_installed_program_unless_runner_pays")
-    )
-      break;
-    indexes.push(index);
-    if (
-      subroutine.type === "initiate_trace" ||
-      subroutine.type === "end_the_run_unless_runner_pays" ||
-      subroutine.type === "trash_installed_program_unless_runner_pays"
-    )
-      break;
-  }
-  return indexes;
 }
 
 function postPassPayOrEndRunActions(

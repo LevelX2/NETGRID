@@ -1,3 +1,4 @@
+import { nextApproachRezDiscountDetail } from "./chronicle-next-approach-rez-discount";
 import { iceReserveDetail } from "./chronicle-ice-reserve";
 import { programReserveDetail } from "./chronicle-program-reserve";
 import { iceMeasurementDetail } from "./chronicle-ice-measurements";
@@ -57,6 +58,23 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  const discount = nextApproachRezDiscountDetail(event, context);
+  if (discount) {
+    const payload = { ...p };
+    delete payload.nextApproachRezDiscountChanges;
+    const base = chronicleEventDetail(
+      { ...event, publicPayload: payload },
+      side,
+      context,
+      subject,
+      server,
+    );
+    return {
+      ...base,
+      ...discount,
+      title: [base?.title, discount.title].filter(Boolean).join(" · "),
+    };
+  }
   const measurement = iceMeasurementDetail(event, context);
   if (measurement) {
     const payload = { ...p };
@@ -807,6 +825,18 @@ export function chronicleEventDetail(
       },
     );
   }
+  if (hidden === "scored_ice_install") {
+    const status = s("scoreBuildStatus");
+    if (status === "choice") return say("scoreIceInstallChoice");
+    if (status === "declined") return say("scoreIceInstallDeclined");
+    if (status === "unavailable") return say("scoreIceInstallUnavailable");
+    if (status === "installed")
+      return say("scoreIceInstalled", {
+        amount: known(n("scoreBuildCreditsPaid")),
+        position: known(n("scoreBuildIcePosition")),
+        server: chronicleServerLabel(s("scoreBuildServerId"), t),
+      });
+  }
   if (hidden === "score_draw_or_install") {
     const status = s("scoreBuildStatus");
     if (status === "choice")
@@ -1223,6 +1253,17 @@ export function chronicleEventDetail(
     )
       throw Error("chronicle_runner_draw_install_binding_missing");
     const parts: string[] = [];
+    if (
+      b("drawInstallFromSearch") &&
+      d("publicRevealDefinitionId") !== undefined
+    ) {
+      parts.push(
+        t("details.searchInstall_found", {
+          source,
+          target: name(d("publicRevealDefinitionId"))!,
+        }),
+      );
+    }
     if (s("drawTaxDecision")) {
       const taxSource = name(d("sourceDefinitionId", "cardDefinitionId"));
       if (!taxSource) throw Error("chronicle_draw_install_tax_source_missing");
@@ -1274,12 +1315,15 @@ export function chronicleEventDetail(
       );
     }
     parts.push(
-      t(`details.drawInstall_${status}`, {
-        source,
-        amount,
-        ...(target ? { target } : {}),
-        ...(credits === undefined ? {} : { credits }),
-      }),
+      t(
+        `details.${b("drawInstallFromSearch") ? "searchInstall" : "drawInstall"}_${status}`,
+        {
+          source,
+          amount,
+          ...(target ? { target } : {}),
+          ...(credits === undefined ? {} : { credits }),
+        },
+      ),
     );
     return {
       title: parts.join(" "),
@@ -4735,6 +4779,21 @@ export function chronicleEffectDetail(
         count: n("cardsTrashed")!,
       }),
     };
+  if (effect.kind === "bypass_ice") {
+    if (!sourceId || !n("icePosition") || !s("serverId"))
+      throw Error("chronicle_ice_bypass_binding_missing");
+    return say(
+      "innerIceBypassed",
+      {
+        target:
+          publicCardTitle(d("targetCardDefinitionId"), catalog) ??
+          t("card.unknown"),
+        position: n("icePosition")!,
+        server: s("serverLabel") ?? s("serverId")!,
+      },
+      "run",
+    );
+  }
   if (effect.kind === "resolve_subroutine") {
     const subtype = s("subroutineType");
     const number =
@@ -4802,6 +4861,44 @@ export function chronicleEffectDetail(
           damage: t(`damageType.${damageType ?? "unknown"}`),
         },
         "danger",
+      );
+    if (subtype === "gain_credits_and_bypass_inner_ice") {
+      if (p.bypassScheduled === false)
+        return say("subroutineInnerBypassNoTarget", { number }, "run");
+      if (p.bypassScheduled !== true || !n("icePosition") || !s("serverId"))
+        throw Error("chronicle_inner_bypass_result_missing");
+      return say(
+        n("amount") === undefined
+          ? "subroutineInnerBypassPending"
+          : "subroutineInnerBypass",
+        {
+          number,
+          target:
+            publicCardTitle(d("targetCardDefinitionId"), catalog) ??
+            t("card.unknown"),
+          position: n("icePosition")!,
+          server: s("serverLabel") ?? s("serverId")!,
+        },
+        "run",
+      );
+    }
+    if (subtype === "corp_optional_draw") {
+      const amount = en("printedSubroutineDrawAmount");
+      if (ep.printedSubroutineDrawChoiceOpened !== true || amount === undefined)
+        throw Error("chronicle_printed_draw_opening_missing");
+      return {
+        title: t("details.subroutineDrawChoiceOpened", { source, amount }),
+        category: "run",
+        visibility: "public",
+      };
+    }
+    if (subtype === "end_the_run_if_last_passage_resolved")
+      return say(
+        p.endedRun === true
+          ? "subroutineLastPassageEndRun"
+          : "subroutineLastPassageNoEndRun",
+        { number },
+        "run",
       );
     if (subtype === "roll_die_credit_or_optional_draw") {
       const rolled = say(

@@ -60,6 +60,10 @@ export type TraceSuccessEffect =
   | { type: "none" };
 
 export type SubroutineType =
+  | "reduce_next_inner_ice_rez_cost"
+  | "gain_credits_and_bypass_inner_ice"
+  | "corp_optional_draw"
+  | "end_the_run_if_last_passage_resolved"
   | "roll_die_credit_or_optional_draw"
   | "choose_mode"
   | "end_the_run"

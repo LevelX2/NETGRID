@@ -1,3 +1,4 @@
+export { nextApproachRezReduction } from "./next-approach-rez-discount";
 export { printedDieRewardParameters } from "./printed-die-reward";
 export { assertStrengthCounterTransferRule } from "./strength-counter-transfer";
 export { corpStartCreditProfile } from "./corp-start-credit-profile";

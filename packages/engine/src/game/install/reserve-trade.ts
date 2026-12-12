@@ -1,5 +1,4 @@
 import type {
-  CardDefinition,
   CardInstanceId,
   GameState,
   LegalAction,
@@ -10,7 +9,6 @@ import { cloneGameStateForAction } from "../apply-action-state";
 import { runnerReserveTradeInstallActions } from "../legal-actions";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { credits } from "../state/economy-mutation";
-import { definitionFor } from "../state/card-server-lookup";
 import { ensureSpecialZones, removeFromAllZones } from "../state/zone-mutation";
 import { installCard, type InstallCardHost } from "./install-card";
 import {
@@ -38,24 +36,14 @@ function sell(state: GameState) {
   }).creditedAmount;
 }
 
-type PaymentOwner = {
-  spendRunnerInstallCredits: (
-    state: GameState,
-    amount: number,
-    type: CardDefinition["type"],
-    payload?: LegalAction["payload"],
-  ) => import("./runner-program-install-payment").RunnerInstallCreditSpendResult;
-  openRunnerCostPenaltySupportWindow: (
-    state: GameState,
-    action: LegalAction,
-    amount: number,
-    type: CardDefinition["type"],
-  ) => boolean;
-};
+import {
+  quoteRunnerInstallPoolCost,
+  type RunnerInstallPaymentQuoteOwner,
+} from "./runner-install-payment-quote";
 export function openReserveTrade(
   state: GameState,
   sourceId: CardInstanceId,
-  payment: PaymentOwner,
+  payment: RunnerInstallPaymentQuoteOwner,
 ): boolean {
   const targetId = reserveTradeDueTarget(state, sourceId);
   if (!targetId) return false;
@@ -78,25 +66,8 @@ export function openReserveTrade(
     b.rule.saleCredits === null ? null : sell(cloneGameStateForAction(state));
   const actions = runnerReserveTradeInstallActions(state, targetId);
   const targetDefinitionId = state.cardInstances[targetId]!.definitionId;
-  const poolCost = (action: LegalAction) => {
-    const copy = cloneGameStateForAction(state),
-      quote = structuredClone(action);
-    const amount = quote.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
-    const targetType = definitionFor(state, targetId).type;
-    return payment.openRunnerCostPenaltySupportWindow(
-      copy,
-      quote,
-      amount,
-      targetType,
-    )
-      ? 0
-      : payment.spendRunnerInstallCredits(
-          copy,
-          amount,
-          targetType,
-          quote.payload,
-        ).normalCreditsSpent;
-  };
+  const poolCost = (action: LegalAction) =>
+    quoteRunnerInstallPoolCost(state, action, payment);
   state.pendingChoice = {
     choiceId,
     source: RESERVE_TRADE_CHOICE,

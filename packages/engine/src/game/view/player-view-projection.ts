@@ -551,6 +551,29 @@ export function buildPlayerViewProjection(
               ).instanceId,
             }
           : {}),
+        ...(state.run.nextApproachBypasses?.length
+          ? {
+              nextApproachBypassIceIds: [
+                ...new Set(
+                  state.run.nextApproachBypasses
+                    .filter(
+                      (r) =>
+                        r.serverId === state.run!.attackedServerId &&
+                        state.corp.servers.some(
+                          (s) =>
+                            s.id === r.serverId &&
+                            s.ice.includes(r.targetIceId),
+                        ),
+                    )
+                    .map(
+                      (r) =>
+                        visibleCorpCard(state, r.targetIceId, side, "ice")
+                          .instanceId,
+                    ),
+                ),
+              ],
+            }
+          : {}),
         ...(state.run.bypassFirstIceRemaining !== undefined
           ? { bypassFirstIceRemaining: state.run.bypassFirstIceRemaining }
           : {}),

@@ -353,6 +353,7 @@ import {
   runnerAccessPayoffDevelopmentLacksBoundAccessRoute,
   runnerEventInstallChoiceDevelopmentSignals,
   runnerGenericDrawDevelopmentSignals,
+  runnerHardwareSearchDevelopmentSignals,
   runnerHandDevelopmentExplicitlyRejected,
   runnerHandDevelopmentRejectionForCandidate,
   runnerImmediateAgendaPointDevelopmentSignals,
@@ -3644,6 +3645,12 @@ function prepareRunnerDomain(
         ...runnerUniqueCleanupDevelopments(input, candidates),
         ...normalMaintenanceDrawDevelopments(input, candidates),
         ...stackInspectionDevelopments(input, candidates, discardKeepScore),
+        ...runnerHardwareSearchDevelopmentSignals(
+          input,
+          candidates,
+          strategicIntent,
+          minimumHandBuffer,
+        ),
         ...handDiscardDevelopments(input, candidates, discardKeepScore),
         ...optionalGripInstallDevelopments(
           input,

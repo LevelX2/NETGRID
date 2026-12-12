@@ -49,6 +49,8 @@ export const cardSpec = {
     corpIceReserve: {
       capabilityKey: capabilityKey("prepare_archives_ice_reserve"),
       addressability: ["plan", "action", "choice", "quote", "debug"],
+      availability: "installed",
+      preparation: "action",
       fromZone: "archives",
       target: "ice",
       capacity: 1,

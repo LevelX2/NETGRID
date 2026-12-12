@@ -13,8 +13,21 @@ export type CorpIceReserveQuote = {
   sourceId: string;
   sourceDefinitionId: number;
   capabilityId: number;
-  context: "install" | "rez" | "prepare" | "resolve" | "repair";
-  serverId: string;
+  context:
+    | "install"
+    | "rez"
+    | "prepare"
+    | "resolve"
+    | "repair"
+    | "score_prepare"
+    | "turn_install";
+  serverId: string | null;
+  capacity: number;
+  availability: "installed" | "corp_score_area";
+  preparation: "action" | "on_score";
+  installWindow:
+    | "before_successful_run_finalizes_on_this_fort"
+    | "start_of_owner_turn";
   installDiscount: number;
   prepareActions: number;
   currentCredits: number;
@@ -22,6 +35,7 @@ export type CorpIceReserveQuote = {
   targets: Array<
     {
       targetId: string;
+      serverId: string;
       targetDefinitionId: number;
       optionId: string | null;
     } & (

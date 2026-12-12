@@ -3,7 +3,11 @@ import {
   planningCardFactsByDefinitionId,
 } from "@netgrid/cards/planning";
 import { quoteAgendaDefinitionSelfStealCreditCost } from "@netgrid/engine";
-import type { AiDecisionInput, LegalAction, VisibleCard } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  LegalAction,
+  VisibleCard,
+} from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { currentRunEncounterPath } from "../../run-analysis/current-run-path-context";
 import { readExactCurrentInstalledCorpIceRezQuote } from "../../runtime/corp-exact-ice-rez-route";
@@ -36,6 +40,7 @@ export function certifyCurrentTerminalHqStealTaxRez(
     run.position.iceIndex <= 0 ||
     run.bypassFirstIceRemaining ||
     run.pendingAutoPassIceId ||
+    run.nextApproachBypassIceIds?.length ||
     run.prohibitNoisyIcebreakers ||
     run.nextEncounterNoBreakSubroutines ||
     (run.encounterTaxForFutureIce ?? 0) !== 0 ||
@@ -50,7 +55,9 @@ export function certifyCurrentTerminalHqStealTaxRez(
     action.type !== "rez_card" ||
     action.source !== sourceCard.instanceId ||
     sourceCard.rezzed !== false ||
-    hq.root.some((card) => card.rezzed && persistentAgendaStealTaxes(card).length)
+    hq.root.some(
+      (card) => card.rezzed && persistentAgendaStealTaxes(card).length,
+    )
   ) {
     return undefined;
   }
@@ -125,16 +132,24 @@ export function certifyCurrentTerminalHqStealTaxRez(
     ...inputs,
     serverIce: remaining.map((layer) =>
       layer.instanceId === ice.instanceId
-        ? { ...layer, rezzed: true, effectiveRunQuote: postRez.effectiveRunQuote }
+        ? {
+            ...layer,
+            rezzed: true,
+            effectiveRunQuote: postRez.effectiveRunQuote,
+          }
         : layer,
     ),
   });
   const creditsWithIce = creditsOnGuaranteedAccess(withIce);
   if (creditsWithIce === undefined) return undefined;
   const canStealTerminalAgenda = view.own.gripOrHq.some((card) => {
-    if (!card.known || card.type !== "agenda" || !card.definitionId) return false;
+    if (!card.known || card.type !== "agenda" || !card.definitionId)
+      return false;
     const facts = planningCardFactsByDefinitionId(card.definitionId);
-    const selfCost = quoteAgendaDefinitionSelfStealCreditCost(card.definitionId, "hq");
+    const selfCost = quoteAgendaDefinitionSelfStealCreditCost(
+      card.definitionId,
+      "hq",
+    );
     return (
       facts?.agendaPoints !== undefined &&
       facts.agendaPoints >= pointsToWin &&
@@ -149,15 +164,16 @@ export function certifyCurrentTerminalHqStealTaxRez(
 
 function persistentAgendaStealTaxes(card: VisibleCard) {
   return card.known && card.definitionId !== undefined
-    ? (planningCardByDefinitionId(card.definitionId)?.engine.modifiers ?? []).flatMap(
-        (modifier) =>
-          modifier.kind === "steal_cost" &&
-          modifier.activeWhile === "rezzed" &&
-          modifier.visibility === "public" &&
-          modifier.sameServerAsSource &&
-          modifier.persistsForCurrentAccessIfSourceTrashed
-            ? [modifier.amount]
-            : [],
+    ? (
+        planningCardByDefinitionId(card.definitionId)?.engine.modifiers ?? []
+      ).flatMap((modifier) =>
+        modifier.kind === "steal_cost" &&
+        modifier.activeWhile === "rezzed" &&
+        modifier.visibility === "public" &&
+        modifier.sameServerAsSource &&
+        modifier.persistsForCurrentAccessIfSourceTrashed
+          ? [modifier.amount]
+          : [],
       )
     : [];
 }
