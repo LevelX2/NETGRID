@@ -7,6 +7,7 @@ import {
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
+import { runnerOrderedHandProjection } from "./ordered-hand-projection";
 import { onPlayDamageCost } from "./on-play-damage-cost";
 import { controllerHasInstalledUnrezzedIce } from "./installed-unrezzed-ice-condition";
 import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../mechanics/runner-turn-run-history";
@@ -167,7 +168,8 @@ export function deterministicOnPlayResourcePayload(
   }
 
   const hasDirectDraw = drawCardsAmount > 0;
-  if (controller === "runner" && hasDirectDraw) {
+  const hasHandDiscard = effects.some((e) => e.kind === "discard_from_grip");
+  if (controller === "runner" && (hasDirectDraw || hasHandDiscard)) {
     if (state === undefined) {
       throw Object.assign(
         new Error(
@@ -180,10 +182,15 @@ export function deterministicOnPlayResourcePayload(
         },
       );
     }
-    runnerDrawPayload = runnerDirectDrawProjectionPayload(
-      state,
-      directDrawAmounts,
-    );
+    runnerDrawPayload = implementation?.effects.some(
+      (e) => e.kind === "discard_from_grip",
+    )
+      ? runnerOrderedHandProjection(
+          state,
+          implementation.effects,
+          Math.max(0, state.runner.grip.length - 1),
+        )
+      : runnerDirectDrawProjectionPayload(state, directDrawAmounts);
     drawCardsAmount = runnerDrawPayload.projectedGrossDrawCount;
   }
 

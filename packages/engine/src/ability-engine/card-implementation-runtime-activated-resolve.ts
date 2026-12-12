@@ -1,3 +1,4 @@
+import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
   CardCreditGainContinuation,
   CardInstanceId,
@@ -293,6 +294,7 @@ export function resolveActivatedCardImplementationAbility(
       creditGainOrdinalOffset: continuation?.creditGainOrdinal ?? 0,
       isEffectSuspended: () =>
         runnerDrawSuspended ||
+        state.pendingChoice?.source === HAND_DISCARD_SOURCE ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
       gainCredits: (side, amount, gainOrdinal, kind) =>
@@ -312,6 +314,8 @@ export function resolveActivatedCardImplementationAbility(
           sourceDefinitionId: match.definition.id,
           amount,
         }),
+      discardFromGrip: (amount) =>
+        startCardEffectDiscard(state, legalAction, match.cardId, amount),
       drawCards: (side, amount) => {
         const drawn = deps.drawCards(state, side, amount);
         if (
@@ -668,6 +672,20 @@ export function resolveActivatedCardImplementationAbility(
     ...result.publicPayload,
   };
   deps.appendResolvedEffectsToPayload(legalAction, result.resolvedEffects);
+  if (state.pendingChoice?.source === HAND_DISCARD_SOURCE) {
+    if (result.suspendedAtEffectIndex === undefined)
+      throw Error("hand_discard_continuation_not_suspended");
+    state.pendingCardEffectDiscardContinuation = {
+      kind: "card_effect_activated",
+      sourceCardId: match.cardId,
+      sourceDefinitionId: match.definition.id,
+      sourceAbilityId: match.binding.sourceAbilityId,
+      discardEffectIndex: result.suspendedAtEffectIndex,
+      nextEffectIndex: result.suspendedAtEffectIndex + 1,
+      creditGainOrdinal: result.creditGainOrdinal,
+      originalActionPayload: structuredClone(effectPayload ?? {}),
+    };
+  }
   if (
     result.suspendedAtEffectIndex !== undefined &&
     (state.pendingCorpDraw || runnerDrawSuspended) &&
@@ -705,6 +723,9 @@ export function resolveActivatedCardImplementationAbility(
 }
 
 type ActivatedCardEffectContinuation =
+  | (import("@netgrid/shared").CardEffectDiscardContinuation & {
+      kind: "card_effect_activated";
+    })
   | NonNullable<
       Extract<
         import("@netgrid/shared").ChoiceContinuation,

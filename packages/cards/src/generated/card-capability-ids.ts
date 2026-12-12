@@ -1025,4 +1025,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1240, "reinstallation_central_run"],
   [1241, "gain_two_credits"],
   [1242, "prepare_next_turn_reserve_trade"],
+  [1244, "abilities_activated_runner_main_draw_discard_gain"],
 ];

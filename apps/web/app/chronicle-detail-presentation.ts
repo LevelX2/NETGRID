@@ -1167,6 +1167,17 @@ export function chronicleEventDetail(
     };
   }
 
+  if (s("handDiscardStatus")) {
+    const count = n("discardCount");
+    if (count === undefined || !Number.isSafeInteger(count) || count < 0)
+      throw Error("chronicle_hand_discard_result_missing");
+    return say(
+      s("handDiscardStatus") === "pending"
+        ? "handDiscardPending"
+        : "handDiscardResolved",
+      { count },
+    );
+  }
   if (s("tagRemovalStatus") === "resolved") {
     const sourceId = d("tagRemovalSourceDefinitionId");
     const source = name(sourceId);

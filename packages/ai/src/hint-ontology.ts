@@ -76,6 +76,7 @@ export const KNOWN_HINT_EFFECT_KINDS = [
   "survival_payoff",
   "delayed_penalty",
   "random_discard",
+  "discard",
 ] as const;
 
 export const KNOWN_HINT_STRATEGIC_EXCHANGE_KINDS = [

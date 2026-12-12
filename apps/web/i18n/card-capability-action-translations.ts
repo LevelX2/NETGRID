@@ -544,6 +544,34 @@ export function localizedCardCapabilityActionLabel(
           }))
     );
   }
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind === "draw_discard_gain"
+  ) {
+    const draw = action.payload.drawCardsRequestedAmount;
+    const discard = action.payload.discardCardsRequestedAmount;
+    const gain = action.payload.gainCreditsAmount;
+    if (
+      typeof draw !== "number" ||
+      !Number.isSafeInteger(draw) ||
+      draw < 1 ||
+      typeof discard !== "number" ||
+      !Number.isSafeInteger(discard) ||
+      discard < 1 ||
+      typeof gain !== "number" ||
+      !Number.isSafeInteger(gain) ||
+      gain < 0
+    )
+      throw Error("card_action_draw_discard_gain_amount_missing");
+    return actionPresentationText(locale, "actionDrawDiscardGain", {
+      draw,
+      discard,
+      gain,
+      drawCards: actionPresentationNoun(locale, "card", draw),
+      discardCards: actionPresentationNoun(locale, "card", discard),
+      credits: actionPresentationNoun(locale, "credit", gain),
+    });
+  }
   const capabilityId = cardCapabilityIdForAction(action);
   if (
     action.type === "activated_card_ability" &&

@@ -1,3 +1,4 @@
+import { discardHandCard } from "../state/zone-mutation";
 import { resolveHostedCreditWithdrawal } from "../../ability-engine/hosted-credit-withdrawal";
 import { completeCorpDrawPublicResult } from "../hidden-zone/corp-draw-public-result";
 import { resolveProgramReserve } from "../run/open-program-reserve";
@@ -1460,26 +1461,7 @@ export function createPendingChoiceRuntimeHosts(
           throw new Error("Eine Discard-Karte liegt nicht in der Hand.");
       }
 
-      for (const cardId of selectedCards) {
-        deps.removeFromAllZones(state, cardId);
-        if (side === "corp") {
-          state.corp.archives.push(cardId);
-          state.cardInstances[cardId] = {
-            ...deps.mustInstance(state.cardInstances, cardId),
-            faceup: false,
-            rezzed: false,
-            zone: { side: "corp", zone: "archives" },
-          };
-        } else {
-          state.runner.heap.push(cardId);
-          state.cardInstances[cardId] = {
-            ...deps.mustInstance(state.cardInstances, cardId),
-            faceup: true,
-            rezzed: true,
-            zone: { side: "runner", zone: "heap" },
-          };
-        }
-      }
+      for (const cardId of selectedCards) discardHandCard(state, side, cardId);
     }
 
     legalAction.payload = {

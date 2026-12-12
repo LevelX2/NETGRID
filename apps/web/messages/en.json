@@ -2678,6 +2678,8 @@
       "normalMaintenanceDraw_opened": "Maintenance on {target} completed. {source}: the Runner chooses whether to draw {amount} cards.",
       "normalMaintenanceDraw_declined": "{source}: declined the draw after maintenance on {target}.",
       "normalMaintenanceDraw_pending": "{source}: drew {amount} cards so far after maintenance on {target}; draw sequence still pending.",
+      "handDiscardPending": "{source}: the Runner must now discard {count} {count, plural, one {card} other {cards}} of their choice from their hand.",
+      "handDiscardResolved": "{source}: {subject} discards {count} {count, plural, one {card} other {cards}} from their hand to the Heap.",
       "onPlayTagsOffered": "{source}: the Runner may now remove up to {amount} {amount, plural, one {tag} other {tags}} for free.",
       "onPlayTagsDeclined": "{subject}: removed no tags through {source}; {remaining} {remaining, plural, one {tag remains} other {tags remain}}.",
       "onPlayTagsRemoved": "{subject}: removed {amount} {amount, plural, one {tag} other {tags}} through {source}; {remaining} {remaining, plural, one {tag remains} other {tags remain}}.",

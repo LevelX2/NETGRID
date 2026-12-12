@@ -2598,6 +2598,8 @@
       "normalMaintenanceDraw_opened": "Maintenance de {target} terminée. {source} : le Runner choisit s’il pioche {amount} cartes.",
       "normalMaintenanceDraw_declined": "{source} : renonce à la pioche après la maintenance de {target}.",
       "normalMaintenanceDraw_pending": "{source} : {amount} cartes piochées jusqu’ici après la maintenance de {target} ; pioche encore en cours.",
+      "handDiscardPending": "{source} : le Runner doit maintenant défausser {count} {count, plural, one {carte} other {cartes}} de son choix de sa main.",
+      "handDiscardResolved": "{source} : {subject} défausse {count} {count, plural, one {carte} other {cartes}} de sa main dans le Tas.",
       "onPlayTagsOffered": "{source} : le Runner peut maintenant retirer jusqu’à {amount} {amount, plural, one {tag} other {tags}} gratuitement.",
       "onPlayTagsDeclined": "{subject} : aucun tag retiré grâce à {source} ; {remaining} {remaining, plural, one {tag reste} other {tags restent}}.",
       "onPlayTagsRemoved": "{subject} : {amount} {amount, plural, one {tag retiré} other {tags retirés}} grâce à {source} ; {remaining} {remaining, plural, one {tag reste} other {tags restent}}.",

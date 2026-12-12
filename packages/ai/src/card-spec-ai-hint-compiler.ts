@@ -2735,6 +2735,17 @@ function appendGenericAbilityEffect(
     });
     overlay.functionSignals.push("setup.draw");
   }
+  if (effect.kind === "discard_from_grip") {
+    overlay.effects.push({
+      kind: "discard",
+      scope: "runner",
+      timing,
+      resource: "cards",
+      target: "runner.grip",
+      amount: effect.amount,
+      finite: true,
+    });
+  }
   if (effect.kind === "corp_random_discard_from_hq") {
     overlay.effects.push({
       kind: "random_discard",

@@ -99,6 +99,28 @@ export function applyPublicCardAbilityContext(
     context.accessReplacementDecision = replacement.accessReplacementDecision;
     context.accessReplacementSourceDefinitionIds = ids;
   }
+  const handDiscard = legalAction.payload;
+  if (handDiscard?.handDiscardStatus !== undefined) {
+    if (
+      !["pending", "resolved"].includes(
+        String(handDiscard.handDiscardStatus),
+      ) ||
+      !isCardDefinitionId(handDiscard.sourceDefinitionId) ||
+      !Number.isSafeInteger(handDiscard.discardCount) ||
+      Number(handDiscard.discardCount) < 0 ||
+      handDiscard.discardSide !== "runner" ||
+      handDiscard.discardZone !== "heap"
+    )
+      throw Error("public_hand_discard_binding_invalid");
+    for (const key of [
+      "handDiscardStatus",
+      "sourceDefinitionId",
+      "discardCount",
+      "discardSide",
+      "discardZone",
+    ])
+      context[key] = handDiscard[key];
+  }
   const tags = legalAction.payload;
   if (tags?.tagRemovalStatus !== undefined) {
     if (
