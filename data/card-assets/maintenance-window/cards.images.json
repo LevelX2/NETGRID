@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "3ed08debdcc8d03b84cf70341fec5fd867ca99c1b15e44716e124053d53bb8fc",
+  "frameSHA256": "1201b9ff928364dae69971405bb7a7e829e17c9b236318cd232876c47c4fad43",
   "cards": [
     {
       "cardId": 622,
@@ -2081,6 +2081,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-r62-en-51c2056909fe963f.webp",
         "sha256": "51c2056909fe963f35c91e8bcfb3d6240e6fd8e2eda21504dfdb3dc84249a6f7"
+      }
+    },
+    {
+      "cardId": 1226,
+      "printingId": "maintenance_window_mw-r63",
+      "title": {
+        "de": "Nicht meine Adresse",
+        "en": "Not My Address"
+      },
+      "artifactHash": "542b993c4de4e24d5ea11a00e177a40b805bfbd56d91f964f29195ea8928c189",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r63-de-95a5bb5ef6befc5f.webp",
+        "sha256": "95a5bb5ef6befc5fbdb75489d39c28354f8818fcd921209d8fc9b6c8e16f932c"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r63-en-43ba03ffaf2f005e.webp",
+        "sha256": "43ba03ffaf2f005ed6ee71ff54d71e3abaa689d1d8a78492ca2bd6c2a00f000a"
       }
     }
   ]
