@@ -373,7 +373,10 @@ describe("Corp ambush plan signal duplicate scope", () => {
     const previous = {
       instances: [
         {
-          instanceId: "pe5pup97zofoollhlodzvhb7rw",
+          instanceId: planInstanceIdForProposal({
+            moduleId: "corp.ambush_and_bluff",
+            dedupeKey: "score-decoy",
+          }),
           moduleId: "corp.ambush_and_bluff",
           moduleState: {
             kind: "ambush",
@@ -447,10 +450,17 @@ describe("Corp ambush plan signal duplicate scope", () => {
         originalPayloadKeys: ["cardId"],
       },
     } as ActionSemanticCandidate;
+    const scoreInstanceId = planInstanceIdForProposal({
+      moduleId: "corp.score_agenda",
+      dedupeKey: `${source.instanceId}:r1`,
+    });
     const previous = {
       instances: [
         {
-          instanceId: "pd88k490ca5o3bqc16bkmlzir0",
+          instanceId: planInstanceIdForProposal({
+            moduleId: "corp.ambush_and_bluff",
+            dedupeKey: source.instanceId,
+          }),
           moduleId: "corp.ambush_and_bluff",
           viability: "ready",
           moduleState: {
@@ -476,7 +486,7 @@ describe("Corp ambush plan signal duplicate scope", () => {
           },
         },
         {
-          instanceId: "p7kyljsblpxr66h941uncyboom",
+          instanceId: scoreInstanceId,
           moduleId: "corp.score_agenda",
           viability: "ready",
           moduleState: {
@@ -501,10 +511,13 @@ describe("Corp ambush plan signal duplicate scope", () => {
       corpAmbushAdvanceDispositionEvidence(advanceCandidate, signals),
     ).toBeUndefined();
     expect(advanceCandidate.actionId).toBe("advance-installed-agenda-1");
-    expect(previous.instances[1]).toMatchObject({
-      instanceId: "p7kyljsblpxr66h941uncyboom",
+    expect(previous.instances.find((p) => p.instanceId === scoreInstanceId)).toMatchObject({
       moduleId: "corp.score_agenda",
       viability: "ready",
+      moduleState: {
+        kind: "score",
+        signal: { agendaInstanceId: source.instanceId, serverId: "r1" },
+      },
     });
   });
 
@@ -1152,7 +1165,10 @@ function installedTrapFixture(options: {
     previous: {
       instances: [
         {
-          instanceId: "p5k7k9hn2wkixgyrwlb5nrbcav",
+          instanceId: planInstanceIdForProposal({
+            moduleId: "corp.ambush_and_bluff",
+            dedupeKey: trap.instanceId,
+          }),
           moduleId: "corp.ambush_and_bluff",
           viability: "ready",
           moduleState: {
