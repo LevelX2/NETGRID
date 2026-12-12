@@ -27,6 +27,7 @@ export function FieldCardChoicePanel({
   disabled,
   highlighted,
   onClear,
+  onToggle,
   onChoiceOptions,
 }: {
   view?: PlayerView;
@@ -36,6 +37,7 @@ export function FieldCardChoicePanel({
   disabled: boolean;
   highlighted: boolean;
   onClear(): void;
+  onToggle?: ((optionIds: SelectionId[]) => void) | undefined;
   onChoiceOptions(
     action: LegalAction,
     choiceId: SelectionId,
@@ -54,6 +56,31 @@ export function FieldCardChoicePanel({
   const hqBottom = isHqBottomCardChoice(choice);
   const immediate = isImmediateHqBottomCardChoice(choice);
   const auxiliaryOptions = fieldCardChoiceAuxiliaryOptions(choice);
+  const uniqueCopies = choice.presentationKey === "unique_cleanup"
+    ? choice.options.map((option) => {
+        if (!onToggle) throw Error("unique_choice_toggle_missing");
+        const active = selected.includes(option.id);
+        return (
+          <button
+            type="button"
+            key={option.id}
+            className={`button wide uniqueCopyOption${active ? " primary" : ""}`}
+            aria-pressed={active}
+            disabled={disabled || option.selectable === false}
+            onClick={() => onToggle([option.id])}
+          >
+            {active ? <Check size={15} /> : null}
+            {choiceOptionPresentationLabel(
+              choice,
+              option,
+              locale,
+              cardPresentationsById,
+              view,
+            )}
+          </button>
+        );
+      })
+    : null;
   const ambienceClass = interactionAmbienceClassName(
     choiceInteractionAmbience(choice, action),
   );
@@ -78,6 +105,7 @@ export function FieldCardChoicePanel({
       </p>
       {immediate ? null : (
         <div className="fieldChoiceControls">
+          {uniqueCopies}
           <button
             className="button primary wide"
             onClick={() => onChoiceOptions(action, choice.choiceId, selected)}
