@@ -180,6 +180,8 @@ Fensterrand. Eine fixierte Hand liegt direkt darüber. Die Handkartenzahl
 steht einmal mittig unter dem Fächer. Die Leisten können unabhängig von
 der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
+In beiden Leisten haben Credits einen goldgelben Hintergrund und
+Agendapunkte einen blauen. Die Agendafarbe bleibt beim Öffnen erhalten.
 Zug und übrige Aktionen stehen bei der Seite am Zug. Das Pausensymbol
 in der eigenen Leiste schaltet den Halt im nächsten legalen Reaktions-
 oder Rez-Fenster. Aktionen und der Knopf zum Loslösen bleiben im

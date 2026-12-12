@@ -235,6 +235,7 @@ export function CreditBadge({ credits }: { credits: number }) {
   const t = useTranslations("Board.resources");
   return (
     <Stat
+      resource="credits"
       value={credits}
       icon={
         <span
@@ -249,6 +250,7 @@ export function CreditBadge({ credits }: { credits: number }) {
 }
 
 export function Stat({
+  resource,
   label,
   value,
   unit,
@@ -256,6 +258,7 @@ export function Stat({
   helpText,
   testId,
 }: {
+  resource?: "credits" | "agenda";
   label?: string;
   value: number | string;
   unit?: string;
@@ -296,6 +299,7 @@ export function Stat({
   return (
     <div
       ref={statRef}
+      data-resource={resource}
       className={`stat ${helpText ? "hasStatHelp" : ""} ${helpPinned ? "helpPinned" : ""}`}
       tabIndex={helpText ? 0 : undefined}
       aria-label={
@@ -371,6 +375,7 @@ export function ScoreAreaStat({
     <>
       {value !== undefined && !combined ? (
         <Stat
+          resource="agenda"
           value={value}
           icon={<AgendaIcon size={14} />}
           helpText={agendaHelpText}
@@ -439,6 +444,7 @@ function ScoreAreaToggleButton({
   return (
     <button
       ref={buttonRef}
+      data-resource="agenda"
       className={`stat scoreAreaStatCell scoreAreaStatButton hasStatHelp ${open ? "is-open" : ""} ${highlighted ? "cueHighlightSoft" : ""}`}
       type="button"
       onClick={onToggle}
