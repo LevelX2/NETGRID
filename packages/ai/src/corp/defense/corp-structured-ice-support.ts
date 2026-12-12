@@ -68,7 +68,8 @@ export function corpStructuredIceSupportAssessment(
       candidateProfile.targetType === "installed_ice" &&
       (candidateProfile.requiredSubtypes !== undefined ||
         candidateProfile.serverScope !== undefined ||
-        candidateProfile.activeRunConstraint !== undefined),
+        candidateProfile.activeRunConstraint !== undefined ||
+        candidateProfile.installedIcePosition !== undefined),
   );
   if (!profile || !("schemaVersion" in profile)) return undefined;
 
@@ -108,6 +109,13 @@ export function corpStructuredIceSupportAssessment(
   }
   const matchingIceIds = servers.flatMap((server) =>
     server.ice.flatMap((ice, index) => {
+      if (
+        (profile.installedIcePosition === "innermost" && index !== 0) ||
+        (profile.installedIcePosition === "outermost" &&
+          index !== server.ice.length - 1) ||
+        (profile.installedIcePosition === "only" && server.ice.length !== 1)
+      )
+        return [];
       if (
         upcomingIceIndex !== undefined &&
         (server.id !== sourceServerId ||
