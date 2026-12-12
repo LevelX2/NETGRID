@@ -11,6 +11,7 @@ import { execFileSync, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { windowsProductionCheck } from "../src/production-tools.ts";
 import {
+  existsSync,
   mkdtempSync,
   mkdirSync,
   writeFileSync,
@@ -191,6 +192,7 @@ test("Layoutcheckout bewahrt abgelehnte Arbeit, übernimmt nur geprüfte Dateien
   assert.equal(readFileSync(path.join(source, "base.txt"), "utf8"), "layout\n");
   assert.deepEqual(recoverWorker(p, "user"), out);
   await cleanupLayout(p);
+  assert.equal(existsSync(path.dirname(workspace)), false);
   assert.ok(!git(main, "worktree", "list").includes("studio-layout-case"));
 });
 test("Konfliktauftrag öffnet ausschließlich den gebundenen Autorenbaum im eigenen Checkout", async (t) => {

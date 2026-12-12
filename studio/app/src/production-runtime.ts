@@ -18,6 +18,7 @@ import {
   lstatSync,
   unlinkSync,
   readdirSync,
+  rmdirSync,
   realpathSync,
   constants,
 } from "node:fs";
@@ -1704,6 +1705,9 @@ export async function cleanupLayout(p: CardProduction) {
     409,
   );
   git(p.sourceRepository, ["branch", "-d", layoutBranch(p)]);
+  const directory = path.dirname(p.workspace);
+  if (existsSync(directory) && !readdirSync(directory).length)
+    rmdirSync(directory);
 }
 
 export async function integrateCurrentProductionCode(
