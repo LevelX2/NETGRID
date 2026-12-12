@@ -1,4 +1,8 @@
 "use client";
+import { matchEntry } from "../features/match-session/match-entry";
+import { matchTransitions } from "../features/match-session/match-transitions";
+import { matchLifecycle } from "../features/match-session/match-lifecycle";
+import { matchRecovery } from "../features/match-session/match-recovery";
 import { StartScreen, type EntryTab } from "../features/app-shell/StartScreen";
 import { MatchSetup } from "../features/match-start/MatchSetup";
 import { GameScreen } from "../features/game-board/GameScreen";
@@ -78,9 +82,7 @@ import type {
 } from "react";
 import type {
   ApiClientGameMode,
-  ApiCreateMatchResponse,
   ApiGameResultSummary,
-  ApiJoinMatchResponse,
   ApiLifecycleResultSummary,
   ApiLobbyParticipantPayload,
   ApiLobbyPayload,
@@ -90,7 +92,6 @@ import type {
   ApiSeriesResultSummary,
   ApiServerMessage,
   ApiSidePayload,
-  ApiUserErrorPayload,
   MatchEventId,
   PublicGameEvent,
   Side,
@@ -205,7 +206,7 @@ import {
   type MatchStartPlayerClockMinutes,
   type MatchStartPlayerClockMode,
 } from "./match-start-storage";
-import { createMatchSeed, normalizeMatchSeed } from "./match-seed";
+import { createMatchSeed } from "./match-seed";
 import {
   catalogCardMatchesTypeFilters,
   catalogRarityLabel,
@@ -230,15 +231,10 @@ import {
 } from "./hidden-resource-payment-preselection";
 import { actionNeedsRegionReplacementConfirmation } from "./action-payload";
 import {
-  clearStoredSession,
   loadRecentSession,
-  loadStoredSession,
-  persistSession,
-  removeRecentSession,
   storedSessionMatches,
   updateSessionRecovery,
   type RecentSessionInfo,
-  type SessionInfo,
 } from "./session-recovery";
 import {
   preparedAiDecisionDebugMatchesState,
@@ -259,10 +255,10 @@ import {
   rememberDisplayName,
   removeLocalStorageKey,
 } from "../lib/local-storage";
-import { copyTextToClipboard } from "../lib/clipboard";
+
 import { downloadTextFile } from "../lib/download";
 import { runtimeRandomId } from "../lib/runtime-id";
-import { reconnectUrlForSession } from "../lib/session-url";
+
 import { NETGRID_APP_STATUS_LABEL } from "../lib/app-build-info";
 import {
   beginJoinCardPoolPolling,
@@ -272,14 +268,8 @@ import {
 
 import { userErrorMessageKey } from "../i18n/presentation";
 import {
-  bootstrap,
   fetchAiDecisionPreview,
   fetchPreparedAiDecisionDebug,
-  fromInitialResponse,
-  fromJoinedResponse,
-  lobbyFromInitialResponse,
-  lobbyFromJoinedResponse,
-  postJson,
   type AiDecisionPreview,
   type PreparedAiDecisionDebug,
   type PublicMatchEntry,
@@ -351,10 +341,7 @@ import {
   type DeckSlotSelection,
   type DeckSlotSource,
 } from "../features/decks/deck-slot-selection";
-import {
-  buildMatchStartDeckPayload,
-  usesSecondaryDeckSelection,
-} from "../features/match-start/deck-selection-payload";
+import { usesSecondaryDeckSelection } from "../features/match-start/deck-selection-payload";
 import {
   matchDeckSlotIsEligible,
   resolveMatchDeckPair,
@@ -493,9 +480,7 @@ import { MatchJoinConsole } from "../features/match-start/MatchJoinConsole";
 import { MatchResumePanel } from "../features/match-start/MatchResumePanel";
 
 import {
-  isInvalidatingTerminalStatus,
   matchFormatLabel,
-  playerSlotForSide,
   resultReasonLabel,
   seriesStatusText,
 } from "../features/match-start/lobby-format";
@@ -510,7 +495,7 @@ import {
   zoneHighlighted,
 } from "../features/game-board/board-view-helpers";
 import { AccountPanel } from "../features/account/AccountPanel";
-import { rejoinAccountPublicMatch } from "../features/account/account-client";
+
 import {
   loadAccountMatchStartPreferences,
   saveAccountMatchStartPreferences,
@@ -565,21 +550,6 @@ type LobbyParticipant = ApiLobbyParticipantPayload;
 type MatchStartLobby = ApiMatchStartLobbyPayload;
 type LobbyClientPayload = ApiLobbyPayload;
 type ServerMessage = ApiServerMessage;
-type CreateMatchResponse = ApiCreateMatchResponse;
-type JoinMatchResponse = ApiJoinMatchResponse;
-
-type LifecycleActionResponse =
-  | {
-      ok: true;
-      actorPayload: ClientPayload | LobbyClientPayload;
-      opponentPayload?: ClientPayload | LobbyClientPayload;
-      newMatch?: CreateMatchResponse;
-    }
-  | { ok?: false; error: ApiUserErrorPayload };
-
-type RetentionProtectionResponse =
-  | { ok: true; payload: ClientPayload | LobbyClientPayload }
-  | { ok?: false; error: ApiUserErrorPayload };
 
 type FocusedCard = {
   card: VisibleCard;
@@ -1179,15 +1149,7 @@ export default function Page() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setAudioLabEnabled(params.get("audioLab") === "1");
-    const matchId = params.get("matchId");
-    const token = params.get("joinToken");
-    const reconnectToken = params.get("reconnectToken");
-    const reconnectSessionToken = params.get("sessionToken");
-    const reconnectSide = params.get("side");
-    const recovery = params.get("recovery") === "1";
-    const storedDisplayName = readLocalStorage(
-      DISPLAY_NAME_STORAGE_KEY,
-    )?.trim();
+
     const rawMatchStartSettings = readLocalStorage(
       MATCH_START_SETTINGS_STORAGE_KEY,
     );
@@ -1295,108 +1257,7 @@ export default function Page() {
       setSeed(createMatchSeed());
     }
     setMatchStartSettingsLoaded(true);
-    const storedSession = loadStoredSession();
-    if (
-      matchId &&
-      reconnectToken &&
-      (reconnectSide === "runner" || reconnectSide === "corp")
-    ) {
-      setEntryTab("play");
-      selectStartTab("join");
-      void reconnectSession(
-        {
-          matchId,
-          side: reconnectSide,
-          sessionToken:
-            reconnectSessionToken ||
-            (storedSession?.matchId === matchId &&
-            storedSession.side === reconnectSide
-              ? storedSession.sessionToken
-              : ""),
-          reconnectToken,
-          webSocketUrl:
-            storedSession?.matchId === matchId &&
-            storedSession.side === reconnectSide
-              ? storedSession.webSocketUrl
-              : "",
-          displayName: storedDisplayName || noticeT("you"),
-        },
-        noticeT("sessionLoadFailed"),
-        recovery,
-      );
-      return;
-    }
-    if (matchId && token) {
-      if (storedSession && storedSession.matchId === matchId) {
-        setRecoveryTabSelected(true);
-        setSession(storedSession);
-        void bootstrap(storedSession)
-          .then((bootstrapped) => {
-            if (bootstrapped && "playerView" in bootstrapped) {
-              setPayload(bootstrapped);
-              setLobby(null);
-              persistSession(storedSession, bootstrapped);
-              return;
-            }
-            if (bootstrapped) {
-              setLobby(bootstrapped);
-              setPayload(null);
-              persistSession(storedSession, bootstrapped);
-              return;
-            }
-            if (storedSession.reconnectToken) {
-              void reconnectSession(
-                storedSession,
-                noticeT("sessionLoadFailed"),
-              );
-              return;
-            }
-            setNotice(noticeT("sessionLoadFailed"));
-          })
-          .catch(() => {
-            if (storedSession.reconnectToken)
-              void reconnectSession(
-                storedSession,
-                noticeT("sessionLoadFailed"),
-              );
-            else setNotice(noticeT("sessionLoadFailed"));
-          });
-        return;
-      }
-      setEntryTab("play");
-      selectStartTab("join");
-      setJoinLinkInput(window.location.href);
-      setJoinMatchId(matchId);
-      setJoinToken(token);
-      setDisplayName(storedDisplayName || noticeT("participantB"));
-      return;
-    }
-    if (storedDisplayName) setDisplayName(storedDisplayName);
-    if (!storedSession) {
-      setRecentSession(loadRecentSession());
-      return;
-    }
-    setRecoveryTabSelected(true);
-    setSession(storedSession);
-    void bootstrap(storedSession)
-      .then((bootstrapped) => {
-        if (bootstrapped && "playerView" in bootstrapped) {
-          setPayload(bootstrapped);
-          setLobby(null);
-          persistSession(storedSession, bootstrapped);
-        } else if (bootstrapped) {
-          setLobby(bootstrapped);
-          setPayload(null);
-          persistSession(storedSession, bootstrapped);
-        } else if (storedSession.reconnectToken) {
-          void reconnectSession(storedSession, noticeT("sessionLoadFailed"));
-        } else setNotice(noticeT("sessionLoadFailed"));
-      })
-      .catch(() => {
-        if (storedSession.reconnectToken)
-          void reconnectSession(storedSession, noticeT("sessionLoadFailed"));
-        else setNotice(noticeT("sessionLoadFailed"));
-      });
+    void restoreOnStart(new URL(window.location.href));
   }, []);
 
   useEffect(() => {
@@ -3627,210 +3488,125 @@ export default function Page() {
     payload?.winner,
   ]);
 
-  const createMatch = async () => {
-    setNotice("");
-    if (deckSelectionInvalid) {
-      setNotice(noticeT("deckNotReady"));
-      return;
-    }
-    if (standardDeckCatalogBlocksStart) {
-      setNotice(noticeT("standardDecksUnavailable"));
-      return;
-    }
-    if (
-      accountSession.account &&
-      accountMatchStartPreferencesLoadedFor !== accountSession.account.accountId
-    ) {
-      setNotice(noticeT("preferencesStillLoading"));
-      return;
-    }
-    if (accountSession.account) {
-      try {
-        const saved = await saveAccountMatchStartPreferences(
-          currentAccountMatchStartPreferences,
-          accountSession.csrfToken,
-        );
-        accountMatchStartPreferencesBaselineRef.current = JSON.stringify(
-          saved.preferences ?? currentAccountMatchStartPreferences,
-        );
-        if (saved.invalidDeckSlots.length > 0) {
-          setNotice(noticeT("savedDeckSelectionInvalid"));
-          return;
-        }
-      } catch {
-        setNotice(noticeT("preferencesSaveBeforeStartFailed"));
-      }
-    }
-    const matchSeed = normalizeMatchSeed(seed);
-    setSeed(matchSeed);
-    let deckPayload: Record<string, unknown>;
-    try {
-      deckPayload = await matchDeckPayload(matchSeed);
-    } catch {
-      setNotice(noticeT("deckNotReady"));
-      return;
-    }
-    let created: CreateMatchResponse;
-    try {
-      created = await postJson<CreateMatchResponse>("/api/matches", {
-        ...matchStart.createRequest,
-        displayName,
-        seed: matchSeed,
-        runnerDifficulty,
-        corpDifficulty,
-        ...(hasAiOpponent ? { aiPacingMode: "paced" } : {}),
-        ...(hasAiOpponent && aiTraceStartMode !== "off"
-          ? { aiTraceMode: aiTraceStartMode }
-          : {}),
-        ...(isHumanVsHuman ? { countdownSeconds } : {}),
-        isPublic,
-        settings: {
-          matchFormat: effectiveStartMatchFormat,
-          ...(effectiveStartMatchFormat !== "rules_match"
-            ? { seriesGamesPlanned }
-            : {}),
-          cardPool: matchCardPool,
-          rulesFormatId,
-          traceRulesProfile,
-          agendaPointsToWin: effectiveAgendaTarget,
-          playerClock:
-            gameMode !== "ai_vs_ai" && playerClockMode === "player_clock"
-              ? {
-                  mode: "player_clock",
-                  startingTimeMs: playerClockMinutes * 60_000,
-                  gracePeriodMs: playerClockGraceSeconds * 1000,
-                }
-              : { mode: "none" },
-        },
-        ...deckPayload,
-      });
-    } catch {
-      setNotice(noticeT("matchCreateFailed"));
-      return;
-    }
-    if (created.error) {
-      setNotice(localizedUserError(created.error));
-      return;
-    }
-    if (created.mode === "ai_vs_ai") updateLocalAiPacingMode("paced");
-    rememberDisplayName(displayName);
-    setSeed(createMatchSeed());
-    const nextSession: SessionInfo = {
-      matchId: created.matchId,
-      side: created.hostSide,
-      sessionToken: created.hostSessionToken,
-      reconnectToken: created.hostReconnectToken,
-      webSocketUrl: created.webSocketUrl,
-      displayName,
-      mode: created.mode,
-      ...(created.pendingDeckHandshake ? { pendingDeckHandshake: true } : {}),
-      ...(created.joinUrl ? { joinUrl: created.joinUrl } : {}),
-    };
-    persistSession(nextSession);
-    setSession(nextSession);
-    const aiTraceNotice =
-      hasAiOpponent && aiTraceStartMode !== "off"
-        ? noticeT("aiTraceActive")
-        : "";
-    const resolvedDeckNotice = created.playerView?.deckMetadata
-      ? noticeT("deckInfo", {
-          own: created.playerView.deckMetadata.own.deckName,
-          opponent: created.playerView.deckMetadata.opponent.deckName,
-        })
-      : "";
-    if (created.lobby || created.pendingDeckHandshake || !created.playerView) {
-      setPayload(null);
-      setLobby(lobbyFromInitialResponse(created, created.hostSide));
-      setNotice(
-        created.lobby?.sideAssignmentMode === "random_pending"
-          ? noticeT("lobbyCreatedRandom")
-          : noticeT("lobbyCreatedSide", {
-              side: sideLabel(created.hostSide),
-            }),
-      );
-      return;
-    }
-    presentMatchStartLogo(created.matchId);
-    setPayload(fromInitialResponse(created, created.hostSide));
-    setLobby(null);
-    setNotice(
-      created.mode === "ai_vs_ai"
-        ? noticeT("simulationReady", {
-            deckInfo: resolvedDeckNotice,
-            traceInfo: aiTraceNotice,
-          })
-        : noticeT("matchCreated", {
-            side: gameT(`side.${created.hostSide}`),
-            deckInfo: resolvedDeckNotice,
-            traceInfo: aiTraceNotice,
-          }),
-    );
-  };
-
-  const startNextSeriesGame = async () => {
-    if (
-      !session ||
-      !resultSummary?.series?.nextAvailable ||
-      seriesTransitioning
-    )
-      return;
-    setSeriesTransitioning(true);
-    setNotice("");
-    try {
-      const next = await postJson<CreateMatchResponse>(
-        `/api/matches/${encodeURIComponent(session.matchId)}/series-next`,
-        {
-          side: session.side,
-          sessionToken: session.sessionToken,
-          displayName: session.displayName,
-        },
-      );
-      if (next.error) {
-        setNotice(localizedUserError(next.error));
-        return;
-      }
-      const nextSession: SessionInfo = {
-        matchId: next.matchId,
-        side: next.hostSide,
-        sessionToken: next.hostSessionToken,
-        reconnectToken: next.hostReconnectToken,
-        webSocketUrl: next.webSocketUrl,
-        displayName: session.displayName,
-        mode: next.mode,
-        ...(next.joinUrl ? { joinUrl: next.joinUrl } : {}),
-      };
-      persistSession(nextSession);
-      removeRecentSession(session);
-      sessionRef.current = nextSession;
-      setSession(nextSession);
-      presentMatchStartLogo(next.matchId);
-      setPayload(fromInitialResponse(next, next.hostSide));
-      setLobby(null);
-      setDismissedResultKey(null);
-      setNotice(
-        noticeT(next.joinUrl ? "nextSeriesCreatedShare" : "nextSeriesCreated"),
-      );
-    } catch {
-      setNotice(noticeT("nextSeriesFailed"));
-    } finally {
-      setSeriesTransitioning(false);
-    }
-  };
-
-  async function matchDeckPayload(matchSeed: string) {
-    if (gameMode === "ai_vs_ai" && !aiDeckPolicyUsesPrimaryDeckSlots)
-      return { aiDeckPolicy };
-    return buildMatchStartDeckPayload({
-      playMode,
-      matchFormat: effectiveStartMatchFormat,
+  const feedback = { noticeT, setNotice, localizedUserError };
+  const transitions = matchTransitions({
+    setSession,
+    setPayload,
+    setLobby,
+    presentMatchStartLogo,
+  });
+  const { createMatch, joinMatch, rejoinAccountPublicGame } = matchEntry({
+    feedback,
+    transitions,
+    accountSession,
+    gameT,
+    displayName,
+    seed,
+    setSeed,
+    deckPairPayload,
+    host: {
+      deckSelectionInvalid,
+      standardDeckCatalogBlocksStart,
+      accountMatchStartPreferencesLoadedFor,
+      currentAccountMatchStartPreferences,
+      accountMatchStartPreferencesBaselineRef,
+      matchStart,
+      runnerDifficulty,
+      corpDifficulty,
+      aiTraceStartMode,
+      countdownSeconds,
+      isPublic,
+      effectiveStartMatchFormat,
+      seriesGamesPlanned,
+      matchCardPool,
+      rulesFormatId,
+      traceRulesProfile,
+      effectiveAgendaTarget,
+      gameMode,
+      playerClockMode,
+      playerClockMinutes,
+      playerClockGraceSeconds,
+      updateLocalAiPacingMode,
+      aiDeckPolicyUsesPrimaryDeckSlots,
       aiDeckPolicy,
+      playMode,
       testSetupMode,
-      primaryDecks: await deckPairPayload("participant_a", matchSeed),
-      ...(useSecondaryDeckSlots
-        ? { secondaryDecks: await deckPairPayload("participant_b", matchSeed) }
-        : {}),
-    });
-  }
+      useSecondaryDeckSlots,
+    },
+    join: {
+      accountRejoinInFlightRef,
+      setAccountRejoiningMatchId,
+      closeSocket,
+      setEntryTab,
+      setActiveMatchWorkspace,
+      refreshOpenLanMatches,
+      joinMatchIdTrimmed,
+      joinTokenTrimmed,
+      canJoinViaOpenLan,
+    },
+  });
+  const {
+    restoreOnStart,
+    reconnect,
+    resumeRecentSession,
+    reconnectFromRecentSession,
+    discardRecentSession,
+  } = matchRecovery({
+    feedback,
+    transitions,
+    session,
+    sessionRef,
+    recentSession,
+    setRecentSession,
+    setConnection,
+    reconnectSocket,
+    setRecoveryTabSelected,
+    selectStartTab,
+    setEntryTab,
+    setJoinLinkInput,
+    setJoinMatchId,
+    setJoinToken,
+    setDisplayName,
+    reconnectInFlightRef,
+  });
+  const {
+    startNextSeriesGame,
+    cancelMatchLifecycle,
+    leaveMatchLifecycle,
+    recreateMatch,
+    leaveMatch,
+    returnToSetupFromLobby,
+    copyJoinLink,
+    copyReconnectLink,
+    discardLocalActiveSession,
+    returnToStartFromGame,
+    requestForfeitMatch,
+    requestCancelSimulation,
+    returnToMatchCreation,
+    setRetentionProtection,
+  } = matchLifecycle({
+    feedback,
+    transitions,
+    session,
+    sessionRef,
+    lobby,
+    payload,
+    closeSocket,
+    setConnection,
+    setRecentSession,
+    setSeriesTransitioning,
+    setDismissedResultKey,
+    selectStartTab,
+    setEntryTab,
+    setOptionsDialogOpen,
+    setConfirmationDialog,
+    updateLocalAiPacingMode,
+    presentMatchStartLogo,
+    canStartNextSeriesGame,
+    seriesTransitioning,
+    canCancelSimulation,
+    isAiVsAiMatch,
+  });
 
   function deckPairPayload(
     participant: "participant_a" | "participant_b",
@@ -3867,264 +3643,6 @@ export default function Page() {
     setJoinMatchId(entry.matchId);
     setJoinToken("");
     setJoinLinkInput("");
-  };
-
-  const rejoinAccountPublicGame = async (entry: PublicMatchEntry) => {
-    const account = accountSession.account;
-    if (
-      entry.status !== "active" ||
-      !account ||
-      !accountSession.csrfToken ||
-      accountRejoinInFlightRef.current
-    )
-      return;
-    accountRejoinInFlightRef.current = true;
-    setAccountRejoiningMatchId(entry.matchId);
-    try {
-      const rejoined = await rejoinAccountPublicMatch({
-        matchId: entry.matchId,
-        csrfToken: accountSession.csrfToken,
-      });
-      if (rejoined.error) {
-        setNotice(localizedUserError(rejoined.error));
-        return;
-      }
-      if (!rejoined.playerView) {
-        setNotice(noticeT("resumeNotActive"));
-        return;
-      }
-      closeSocket();
-      const nextSession: SessionInfo = {
-        matchId: rejoined.matchId,
-        side: rejoined.side,
-        sessionToken: rejoined.sessionToken,
-        reconnectToken: rejoined.reconnectToken,
-        webSocketUrl: rejoined.webSocketUrl,
-        displayName: account.displayName,
-      };
-      persistSession(nextSession);
-      setSession(nextSession);
-      setPayload(fromJoinedResponse(rejoined));
-      setLobby(null);
-      setEntryTab("play");
-      setActiveMatchWorkspace("game");
-      setNotice(noticeT("gameResumed"));
-      void refreshOpenLanMatches(true);
-    } catch {
-      setNotice(noticeT("gameResumeFailed"));
-    } finally {
-      accountRejoinInFlightRef.current = false;
-      setAccountRejoiningMatchId(null);
-    }
-  };
-
-  const joinMatch = async () => {
-    setNotice("");
-    let deckPayload: Record<string, unknown>;
-    try {
-      deckPayload = await deckPairPayload(
-        "participant_b",
-        normalizeMatchSeed(seed),
-      );
-    } catch {
-      setNotice(noticeT("deckNotReady"));
-      return;
-    }
-    let joined: JoinMatchResponse;
-    try {
-      joined = await postJson<JoinMatchResponse>(
-        `/api/matches/${encodeURIComponent(joinMatchIdTrimmed)}/join`,
-        {
-          token: joinTokenTrimmed,
-          displayName,
-          ...deckPayload,
-        },
-      );
-    } catch {
-      setNotice(noticeT("joinStartFailed"));
-      return;
-    }
-    if (joined.error) {
-      if (canJoinViaOpenLan) {
-        setNotice(noticeT("lanMatchClosed"));
-        void refreshOpenLanMatches(true);
-      } else {
-        setNotice(localizedUserError(joined.error));
-      }
-      return;
-    }
-    rememberDisplayName(displayName);
-    const nextSession: SessionInfo = {
-      matchId: joined.matchId,
-      side: joined.side,
-      sessionToken: joined.sessionToken,
-      reconnectToken: joined.reconnectToken,
-      webSocketUrl: joined.webSocketUrl,
-      displayName,
-    };
-    persistSession(nextSession);
-    setSession(nextSession);
-    if (joined.lobby || !joined.playerView) {
-      setPayload(null);
-      setLobby(lobbyFromJoinedResponse(joined));
-      setNotice(noticeT("joined", { side: gameT(`side.${joined.side}`) }));
-      return;
-    }
-    setPayload(fromJoinedResponse(joined));
-    setLobby(null);
-    setNotice(noticeT("joined", { side: gameT(`side.${joined.side}`) }));
-  };
-
-  const reconnectSession = async (
-    baseSession: SessionInfo,
-    fallbackNotice = noticeT("reconnectFailed"),
-    recovery = false,
-  ) => {
-    if (reconnectInFlightRef.current) return false;
-    reconnectInFlightRef.current = true;
-    try {
-      let reconnected: JoinMatchResponse;
-      try {
-        reconnected = await postJson<JoinMatchResponse>(
-          `/api/matches/${encodeURIComponent(baseSession.matchId)}/reconnect`,
-          {
-            side: baseSession.side,
-            ...(recovery
-              ? { reconnectToken: baseSession.reconnectToken, recovery: true }
-              : {
-                  sessionToken: baseSession.sessionToken,
-                  reconnectToken: baseSession.reconnectToken,
-                }),
-            displayName: baseSession.displayName,
-          },
-        );
-      } catch {
-        setNotice(fallbackNotice);
-        return false;
-      }
-      if (reconnected.error) {
-        setNotice(localizedUserError(reconnected.error));
-        setSession(
-          baseSession.sessionToken.trim() && baseSession.webSocketUrl.trim()
-            ? baseSession
-            : null,
-        );
-        setPayload(null);
-        setLobby(null);
-        setConnection("offline");
-        return false;
-      }
-      const nextSession = {
-        ...baseSession,
-        sessionToken: reconnected.sessionToken,
-        reconnectToken: reconnected.reconnectToken,
-        webSocketUrl: reconnected.webSocketUrl,
-      };
-      persistSession(nextSession, reconnected);
-      setSession(nextSession);
-      if (reconnected.lobby || !reconnected.playerView) {
-        setPayload(null);
-        setLobby(lobbyFromJoinedResponse(reconnected));
-      } else {
-        setPayload(fromJoinedResponse(reconnected));
-        setLobby(null);
-      }
-      reconnectSocket();
-      return true;
-    } finally {
-      reconnectInFlightRef.current = false;
-    }
-  };
-
-  const reconnect = async () => {
-    if (!session || !canReconnect) return;
-    await reconnectSession(session);
-  };
-
-  function applyRemotePayload(
-    remotePayload: ClientPayload | LobbyClientPayload,
-  ) {
-    if ("playerView" in remotePayload) {
-      if (lobbyRef.current?.matchId === remotePayload.matchId)
-        presentMatchStartLogo(remotePayload.matchId);
-      setPayload(remotePayload);
-      setLobby(null);
-    } else {
-      setPayload(null);
-      setLobby(remotePayload);
-    }
-    if (session) {
-      updateSessionRecovery(session, remotePayload);
-      setRecentSession(loadRecentSession());
-    }
-    if (isInvalidatingTerminalStatus(remotePayload.matchStatus)) {
-      if (!session) clearStoredSession();
-      closeSocket();
-      setConnection("offline");
-    }
-  }
-
-  const resumeRecentSession = async () => {
-    if (!recentSession) return;
-    const nextSession = loadStoredSession();
-    if (
-      !nextSession ||
-      nextSession.matchId !== recentSession.matchId ||
-      nextSession.side !== recentSession.side
-    ) {
-      setEntryTab("play");
-      selectStartTab("join");
-      setJoinMatchId(recentSession.matchId);
-      setJoinToken("");
-      setNotice(noticeT("recentNeedsToken"));
-      return;
-    }
-    setSession(nextSession);
-    setRecentSession(null);
-    setNotice(noticeT("recentResuming"));
-    let bootstrapped: ClientPayload | LobbyClientPayload | null;
-    try {
-      bootstrapped = await bootstrap(nextSession);
-    } catch {
-      setNotice(noticeT("recentLoadFailed"));
-      return;
-    }
-    if (bootstrapped && "playerView" in bootstrapped) {
-      setPayload(bootstrapped);
-      setLobby(null);
-      persistSession(nextSession, bootstrapped);
-    } else if (bootstrapped) {
-      setPayload(null);
-      setLobby(bootstrapped);
-      persistSession(nextSession, bootstrapped);
-    } else {
-      setNotice(noticeT("recentLoadFailed"));
-    }
-  };
-
-  const reconnectFromRecentSession = () => {
-    if (!recentSession) return;
-    setEntryTab("play");
-    selectStartTab("join");
-    setJoinMatchId(recentSession.matchId);
-    setJoinToken("");
-    setNotice(noticeT("joinPrepared"));
-  };
-
-  const discardRecentSession = () => {
-    if (!recentSession) return;
-    const discardedSession = recentSession;
-    removeRecentSession(discardedSession);
-    clearStoredSession(discardedSession);
-    const nextRecentSession = loadRecentSession();
-    setRecentSession(nextRecentSession);
-    if (nextRecentSession) {
-      setRecoveryTabSelected(true);
-      setNotice(noticeT("storedDiscardedNext"));
-    } else {
-      selectStartTab("host");
-      setNotice(noticeT("storedDiscardedNone"));
-    }
   };
 
   const playConfirmedActionAudio = (
@@ -4571,218 +4089,6 @@ export default function Page() {
       submitChoiceOptions(action, choiceId, ids, { confirmationAudio: false }),
   });
 
-  const cancelMatchLifecycle = async () => {
-    if (!session) return;
-    let result: LifecycleActionResponse;
-    try {
-      result = await postJson<LifecycleActionResponse>(
-        `/api/matches/${encodeURIComponent(session.matchId)}/cancel`,
-        {
-          side: session.side,
-          sessionToken: session.sessionToken,
-        },
-      );
-    } catch {
-      setNotice(noticeT("matchCancelFailed"));
-      return;
-    }
-    if (!result.ok) {
-      setNotice(localizedUserError(result.error));
-      return;
-    }
-    applyRemotePayload(result.actorPayload);
-    setNotice(
-      noticeT(isAiVsAiMatch ? "simulationCancelled" : "matchCancelled"),
-    );
-  };
-
-  const leaveMatchLifecycle = async () => {
-    if (!session) {
-      leaveMatch();
-      return;
-    }
-    let result: LifecycleActionResponse;
-    try {
-      result = await postJson<LifecycleActionResponse>(
-        `/api/matches/${encodeURIComponent(session.matchId)}/leave`,
-        {
-          side: session.side,
-          sessionToken: session.sessionToken,
-        },
-      );
-    } catch {
-      setNotice(noticeT("lobbyLeaveFailed"));
-      return;
-    }
-    if (!result.ok) {
-      setNotice(localizedUserError(result.error));
-      return;
-    }
-    applyRemotePayload(result.actorPayload);
-    if (result.actorPayload.matchStatus === "pending") {
-      leaveMatch();
-      setEntryTab("play");
-      setNotice(noticeT("lobbyLeftInactive"));
-      return;
-    }
-    setNotice(noticeT("lobbyLeftTerminal"));
-  };
-
-  const forfeitMatch = async () => {
-    if (
-      !session ||
-      !payload ||
-      payload.matchStatus !== "active" ||
-      payload.winner
-    )
-      return;
-    let result: LifecycleActionResponse;
-    try {
-      result = await postJson<LifecycleActionResponse>(
-        `/api/matches/${encodeURIComponent(session.matchId)}/forfeit`,
-        {
-          side: session.side,
-          sessionToken: session.sessionToken,
-        },
-      );
-    } catch {
-      setNotice(noticeT("forfeitFailed"));
-      return;
-    }
-    if (!result.ok) {
-      setNotice(localizedUserError(result.error));
-      return;
-    }
-    applyRemotePayload(result.actorPayload);
-    setNotice(noticeT("forfeited"));
-  };
-
-  const requestForfeitMatch = () => {
-    if (
-      !session ||
-      !payload ||
-      payload.matchStatus !== "active" ||
-      payload.winner
-    )
-      return;
-    setConfirmationDialog({
-      title: noticeT("forfeitTitle"),
-      message: noticeT("forfeitMessage"),
-      confirmLabel: noticeT("forfeitConfirm"),
-      tone: "danger",
-      onConfirm: forfeitMatch,
-    });
-  };
-
-  const requestCancelSimulation = () => {
-    if (!canCancelSimulation) return;
-    updateLocalAiPacingMode("manual");
-    setConfirmationDialog({
-      title: noticeT("cancelSimulationTitle"),
-      message: noticeT("cancelSimulationMessage"),
-      confirmLabel: noticeT("cancelSimulationConfirm"),
-      tone: "danger",
-      onConfirm: cancelMatchLifecycle,
-    });
-  };
-
-  const setRetentionProtection = async (protectedValue: boolean) => {
-    if (!session) return;
-    let result: RetentionProtectionResponse;
-    try {
-      result = await postJson<RetentionProtectionResponse>(
-        `/api/matches/${encodeURIComponent(session.matchId)}/retention-protection`,
-        {
-          side: session.side,
-          sessionToken: session.sessionToken,
-          protected: protectedValue,
-        },
-      );
-    } catch {
-      setNotice(noticeT("retentionFailed"));
-      return;
-    }
-    if (!result.ok) {
-      setNotice(
-        "error" in result
-          ? localizedUserError(result.error)
-          : noticeT("retentionFailed"),
-      );
-      return;
-    }
-    applyRemotePayload(result.payload);
-    setNotice(
-      noticeT(protectedValue ? "retentionProtected" : "retentionUnprotected"),
-    );
-  };
-
-  const recreateMatch = async () => {
-    if (!session) return;
-    let recreated: CreateMatchResponse | LifecycleActionResponse;
-    try {
-      recreated = await postJson<CreateMatchResponse | LifecycleActionResponse>(
-        `/api/matches/${encodeURIComponent(session.matchId)}/recreate`,
-        {
-          side: session.side,
-          sessionToken: session.sessionToken,
-          displayName: session.displayName,
-        },
-      );
-    } catch {
-      setNotice(noticeT("recreateFailed"));
-      return;
-    }
-    if ("error" in recreated && recreated.error) {
-      setNotice(localizedUserError(recreated.error));
-      return;
-    }
-    if (!("matchId" in recreated)) {
-      setNotice(noticeT("recreateUnavailable"));
-      return;
-    }
-    const nextSession: SessionInfo = {
-      matchId: recreated.matchId,
-      side: recreated.hostSide,
-      sessionToken: recreated.hostSessionToken,
-      reconnectToken: recreated.hostReconnectToken,
-      webSocketUrl: recreated.webSocketUrl,
-      displayName: session.displayName,
-      mode: recreated.mode,
-      ...(recreated.pendingDeckHandshake ? { pendingDeckHandshake: true } : {}),
-      ...(recreated.joinUrl ? { joinUrl: recreated.joinUrl } : {}),
-    };
-    persistSession(nextSession);
-    setSession(nextSession);
-    setDismissedResultKey(null);
-    if (
-      recreated.lobby ||
-      recreated.pendingDeckHandshake ||
-      !recreated.playerView
-    ) {
-      setPayload(null);
-      setLobby(lobbyFromInitialResponse(recreated, recreated.hostSide));
-    } else {
-      presentMatchStartLogo(recreated.matchId);
-      setPayload(fromInitialResponse(recreated, recreated.hostSide));
-      setLobby(null);
-    }
-    setEntryTab("play");
-    setNotice(noticeT(recreated.joinUrl ? "recreatedShare" : "recreated"));
-  };
-
-  const returnToSetupFromLobby = () => {
-    if (!session || !lobby) {
-      leaveMatch();
-      setEntryTab("play");
-      return;
-    }
-    const isHost = lobby.startLobby
-      ? playerSlotForSide(lobby.startLobby, lobby.side) === "player_a"
-      : true;
-    if (isHost) void cancelMatchLifecycle();
-    else void leaveMatchLifecycle();
-  };
-
   const advanceAi = (
     mode: "single_step" | "until_human" = "single_step",
   ): boolean => {
@@ -4834,68 +4140,6 @@ export default function Page() {
     setUndoNotice("");
     sendSocketMessage(accepted ? "accept_undo" : "decline_undo", {
       undoRequestId: payload.pendingUndo.undoRequestId,
-    });
-  };
-
-  const clearMatchView = () => {
-    closeSocket();
-    sessionRef.current = null;
-    setSession(null);
-    setPayload(null);
-    setLobby(null);
-    setConnection("offline");
-    setSeriesTransitioning(false);
-    setDismissedResultKey(null);
-    setNotice("");
-  };
-
-  const leaveMatch = () => {
-    clearStoredSession(session ?? undefined);
-    if (session) removeRecentSession(session);
-    setRecentSession(loadRecentSession());
-    clearMatchView();
-  };
-
-  const returnToMatchCreation = () => {
-    leaveMatch();
-    setEntryTab("play");
-    selectStartTab("host");
-  };
-
-  const returnToStartFromGame = () => {
-    if (!session || !payload || !canStartNextSeriesGame) {
-      returnToMatchCreation();
-      return;
-    }
-    updateSessionRecovery(session, payload);
-    setRecentSession(loadRecentSession());
-    clearMatchView();
-    setEntryTab("play");
-    selectStartTab("resume");
-  };
-
-  const copyJoinLink = async () => {
-    if (!session?.joinUrl) return;
-    const copied = await copyTextToClipboard(session.joinUrl);
-    setNotice(noticeT(copied ? "joinLinkCopied" : "copyFailed"));
-  };
-
-  const copyReconnectLink = async () => {
-    if (!session?.reconnectToken) return;
-    const copied = await copyTextToClipboard(reconnectUrlForSession(session));
-    setNotice(noticeT(copied ? "reconnectLinkCopied" : "copyFailed"));
-  };
-
-  const discardLocalActiveSession = () => {
-    setConfirmationDialog({
-      title: noticeT("discardSessionTitle"),
-      message: noticeT("discardSessionMessage"),
-      confirmLabel: noticeT("discardSessionConfirm"),
-      tone: "danger",
-      onConfirm: () => {
-        setOptionsDialogOpen(false);
-        leaveMatch();
-      },
     });
   };
 
