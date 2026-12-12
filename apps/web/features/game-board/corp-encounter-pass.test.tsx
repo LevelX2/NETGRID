@@ -188,7 +188,21 @@ describe("Corp encounter pass presentation", () => {
     const before = getPlayerView(state, "corp");
     const passed = apply(state, "corp", isCorpEncounterPassAction);
     const after = getPlayerView(passed, "corp");
-    expect(after.run).toEqual(before.run);
+    expect(after.run).toMatchObject({
+      runId: before.run!.runId,
+      attackedServerId: before.run!.attackedServerId,
+      phase: before.run!.phase,
+      position: before.run!.position,
+      encounteredIce: { instanceId: ice },
+    });
+    expect(before.run!.encounteredIce!.currentEncounterDefenseQuotes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ sourceCardInstanceId: regulator }),
+      ]),
+    );
+    expect(after.run!.encounteredIce!.currentEncounterDefenseQuotes).toEqual(
+      [],
+    );
     expect(passed.corp.servers).toEqual(state.corp.servers);
     expect(passed.cardInstances[ice]).toEqual(state.cardInstances[ice]);
     expect(passed.cardInstances[regulator]).toEqual(
