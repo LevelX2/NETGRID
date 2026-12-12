@@ -6,6 +6,66 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+## Reservehalle Delta / Delta Reserve Hall (1243, MW-C69): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`4f73031a8f7402827580d9f26b5977e69b968d2230f195203354a1214b2600ce`
+und die unveränderte CardSpec mit SHA-256
+`40f88685201f5ad7aec895b8d83d1dfd36b3cb217e51d148b9e202f8e7e9f6f4`.
+Die Dateinamen enden auf `-de-4f73031a8f74.png` beziehungsweise
+`-en-4f73031a8f74.png`; beide PNGs messen 756 × 1056 Pixel.
+
+Der erste Standardsatz scheitert mit `RULE_TEXT_EXCEEDS_FRAME`: Deutsch
+benötigt in Arial 22 statt mindestens 28 Pixeln. Ausschließlich
+`normalCardGeometry(1243)` verwendet deshalb Agency FB mit Zeilenhöhe 1
+und `rules.symbolScale: 1`. Das Agenda-Standardbildfenster 676 × 528 Pixel
+bei x=40/y=42, Regelursprung x=103/y=708, Regelbreite 563 Pixel und
+Textuntergrenze y=977 bleiben einschließlich der Punktefeld-Aussparung
+erhalten. Beide vollständigen Regelsätze umfassen zehn Zeilen mit
+29 Pixeln auf Deutsch und 29,5 Pixeln auf Englisch. Die Credit-Symbole
+verwenden dieselben Größen und liegen ebenfalls über der Mindestschrift.
+Die Textunterkanten liegen bei y=969,96 und y=974,58; sämtliche Zeilen
+passen horizontal. Beide vollständigen Titel verwenden 57 Pixel,
+die Typzeilen „Agenda – Anlage“ / „Agenda – Asset“ jeweils 33 Pixel.
+Andere Kartenprofile, Regelinhalt und Werte bleiben unverändert.
+
+Entwicklung 4, 2 Agendapunkte, freiwillige Einlagerung von bis zu 2 ICE aus
+Archives bei Wertung, offene Ablage ohne Installation oder aktive Fähigkeiten,
+Punktebereichsbindung, freiwilliger Einbau von 1 Ersatzteil zu Beginn des
+eigenen Zuges ohne zusätzliche Aktion, 2 Credits Installationsrabatt bis
+mindestens 0 und Rückgabe der übrigen Teile offen nach Archives bei Verlassen
+des Punktebereichs sind vollständig lesbar. Die schwarze Credit-Münze zeigt
+die weiße 2 zentriert. Die lokalisierten Setfußzeilen nennen MW-C69.
+Die aus den Satzzeilen und Symbol-Rohtexten rekonstruierten Texte stimmen
+vollständig mit der gebundenen Freigabe und der aktuellen CardSpec überein.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung. Beide unterschiedlichen stillgelegten ICE-Module,
+ihre Lagerschlitten, abgezogene Kupplungen und die Bodenschiene bleiben in
+beiden Karten gemeinsam erkennbar. Hallenträger, Laufsteg und Leitungen
+setzen die Umgebung natürlich hinter der Titelzone fort; das Hauptmotiv
+liegt darunter. Äußere Seitenränder werden beschnitten; der generische
+Ausgabewert `landscape_window_near_full_frame` beschreibt keinen nahezu
+vollständigen Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht nötig.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, Mindestgrößen,
+Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen wurden
+zusätzlich programmatisch geprüft. Alle acht gemeinsamen Satzregressionen
+in `scripts/lib/card-face-layout.test.mjs` bestehen. PNG-SHA-256:
+
+- DE: `8fa26cd6379997fd5097ade3d120fc2f466b0a3c1e7e0f21fc1e1fb2a9e853ee`
+- EN: `0332a1e47812169167db7e97cacf154cf2fc0f55c4cfbd37de2d198a7951c9e2`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 ## Mika Noll, Wareneingang / Mika Noll, Receiving Clerk (1245, MW-C70): Layoutprüfung vom 12.12.2026
 
 Beide vollständigen Kartenbilder wurden mit der exakt gebundenen

@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "ab3dbbfc8bc47c87a3e029cf490c020bd15f745662cee61409847ebaee3b4ac0",
+  "frameSHA256": "b6494618c9e14a3d3191df09bd1fe8f7045c1cb5b159aadcb62d87035dbde29b",
   "cards": [
     {
       "cardId": 622,
@@ -2353,6 +2353,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-r71-en-6c9f1caf91edccb3.webp",
         "sha256": "6c9f1caf91edccb362b1f23ca6e8485e2bb91588e519e5cc6028c47b69330042"
+      }
+    },
+    {
+      "cardId": 1243,
+      "printingId": "maintenance_window_mw-c69",
+      "title": {
+        "de": "Reservehalle Delta",
+        "en": "Delta Reserve Hall"
+      },
+      "artifactHash": "4f73031a8f7402827580d9f26b5977e69b968d2230f195203354a1214b2600ce",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c69-de-b31970aafb419aac.webp",
+        "sha256": "b31970aafb419aac6db822e369204cfeb35f235860ffadc775a6660c2b41b85e"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c69-en-4345ca69aa26e9c0.webp",
+        "sha256": "4345ca69aa26e9c03d6715f26556c2b2ef0eb6aeda0ff7f505aee3ff77950a7c"
       }
     },
     {
