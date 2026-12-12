@@ -1,3 +1,4 @@
+import { planInstanceIdForProposal } from "./plan-instance";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import { agendaRiskFixture } from "../corp/score/agenda-risk.native.test-support";
@@ -15,6 +16,13 @@ import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import { planningHeadMatchesCommittedPhaseRoot } from "./corp-turn-planner-cutover";
 
 afterEach(resetResidentPlanPortfolioMemory);
+
+function scorePlanId(projectId: string) {
+  return planInstanceIdForProposal({
+    moduleId: "corp.score_agenda",
+    dedupeKey: projectId,
+  });
+}
 
 describe("Corp TurnPlanner selected-head binding", () => {
   it("keeps a full-turn draw-saving purge ahead of other P2 heads", () => {
@@ -71,7 +79,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
 
   it("uses a blocked score route's explicit replan witness before its stale self head", () => {
     const projectId = "agenda:project-babylon:r4";
-    const planInstanceId = "pc7wfim8zpglz9gsyoxji7hmn1";
+    const planInstanceId = scorePlanId(projectId);
     const actionId = "cc.project-babylon.r4";
     const needId = "score-protection:project-babylon:r4";
     const roots = corpPlanProgressRoots({
@@ -122,8 +130,10 @@ describe("Corp TurnPlanner selected-head binding", () => {
 
     expect(roots).toEqual([
       expect.objectContaining({
+        moduleId: "corp.score_agenda",
         planInstanceId,
         blocked: true,
+        blockerCode: "corp_score_protection_funding_gap:r4:1",
         requiredNeedId: needId,
         campaignDisposition: "blocked_replan",
         witness: {
@@ -138,7 +148,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
     "replans a score line without an executable provider even when project feasible=%s",
     (feasible) => {
       const projectId = "agenda:priority-requisition:new_remote";
-      const planInstanceId = "p4agjryeicpfg6glkecanrbmcs";
+      const planInstanceId = scorePlanId(projectId);
       const actionId = "cc.priority-requisition.new_remote";
       const needId = "score-protection:priority-requisition:new_remote";
       const roots = corpPlanProgressRoots({
@@ -182,8 +192,10 @@ describe("Corp TurnPlanner selected-head binding", () => {
 
       expect(roots).toEqual([
         expect.objectContaining({
+          moduleId: "corp.score_agenda",
           planInstanceId,
           blocked: true,
+          blockerCode: "selected_line_without_executable_provider",
           requiredNeedId: needId,
           campaignDisposition: "blocked_replan",
           witness: {
@@ -196,7 +208,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
   );
 
   it.each(["same_turn_closeout", "current_turn_budget"] as const)("keeps an urgent %s head inside its exact agenda root", (binding) => {
-    const scoreRoot = "pchlqdcyntxk1pahj3fn7cxz3n";
+    const scoreRoot = scorePlanId("agenda:hostile-takeover:r1");
     const scoreHead = {
       rootPlanInstanceId: scoreRoot,
       rootPlanModuleId: "corp.score_agenda" as const,
@@ -216,12 +228,16 @@ describe("Corp TurnPlanner selected-head binding", () => {
         priorityClass: "P4",
       }),
     ).toBeUndefined();
-    expect(scoreHead).toMatchObject({
-      rootPlanInstanceId: scoreRoot,
-      executorPlanInstanceId: scoreRoot,
-      moduleId: "corp.score_agenda",
-      nextMilestoneId: "advance_score_agenda",
-    });
+    const otherScoreHead = {
+      ...scoreHead,
+      executorPlanInstanceId: scorePlanId("agenda:hostile-takeover:r2"),
+    };
+    expect(corpPlanningHeadContinuationScope(otherScoreHead)).toBeUndefined();
+    expect(corpPlanningHeadPriorityCoverage({
+      urgentPriorityClass: "P3",
+      urgentExactScoreRootAvailable: true,
+      head: otherScoreHead,
+    }).violatedObligationIds).toEqual(["urgent-exact-score-owner:P3"]);
 
     const exactCoverage = corpPlanningHeadPriorityCoverage({
       urgentPriorityClass: "P3",
@@ -234,7 +250,10 @@ describe("Corp TurnPlanner selected-head binding", () => {
       head: {
         ...scoreHead,
         moduleId: "corp.economy",
-        executorPlanInstanceId: "pdcotdsq4fiusvarcf6xpuq08z",
+        executorPlanInstanceId: planInstanceIdForProposal({
+          moduleId: "corp.economy",
+          dedupeKey: "score-support:agenda:tycho:r1",
+        }),
       },
     });
 
@@ -260,19 +279,31 @@ describe("Corp TurnPlanner selected-head binding", () => {
   });
 
   it("returns from an exact defense support leaf to its score root", () => {
-    const scoreRoot = "pbdqaaet57fc1fsqhucpd7r0x4";
+    const scoreRoot = scorePlanId("agenda:agenda-1:r2");
+    const protectionNeed = "score-protection:agenda-1:r2";
     const supportHead = {
       rootPlanInstanceId: scoreRoot,
       rootPlanModuleId: "corp.score_agenda" as const,
       moduleId: "corp.defend_servers" as const,
-      executorPlanInstanceId: "pb4asuxdk3s7jp403ftjy1f34a",
+      executorPlanInstanceId: planInstanceIdForProposal({
+        moduleId: "corp.defend_servers",
+        dedupeKey: protectionNeed,
+      }),
       executorParentPlanInstanceId: scoreRoot,
-      executorParentNeedId: "score-protection:agenda-1:r2",
+      executorParentNeedId: protectionNeed,
       priorityClass: "P4" as const,
       nextMilestoneId: "score_server_protected",
     };
 
     expect(corpPlanningHeadContinuationScope(supportHead)).toBe("same_root");
+    expect(
+      planningHeadMatchesCommittedPhaseRoot(supportHead, {
+        planInstanceId: scorePlanId("agenda:agenda-1:r1"),
+        moduleId: "corp.score_agenda",
+        milestoneId: "score_server_protected",
+        provenance: "admitted_support",
+      }),
+    ).toBe(false);
     expect(
       planningHeadMatchesCommittedPhaseRoot(supportHead, {
         planInstanceId: scoreRoot,
@@ -292,11 +323,15 @@ describe("Corp TurnPlanner selected-head binding", () => {
   });
 
   it("does not let a sibling specialized line suppress an exact funding provider that shares its action", () => {
+    const provider = {
+      moduleId: "corp.economy",
+      dedupeKey: "defense-reserve:rd:ice-1",
+    } as const;
     const shared = {
       routeActionId: "play-accounts",
-      routeModuleId: "corp.economy" as const,
-      routePlanInstanceId: "pkb9qmfqz08nftxe07cix61nn",
-      routeDedupeKey: "defense-reserve:rd:ice-1",
+      routeModuleId: provider.moduleId,
+      routePlanInstanceId: planInstanceIdForProposal(provider),
+      routeDedupeKey: provider.dedupeKey,
       lineActionId: "play-accounts",
       lineOwnerModuleId: "corp.economy" as const,
     };
@@ -304,7 +339,10 @@ describe("Corp TurnPlanner selected-head binding", () => {
     expect(
       specializedPlanningLineMatchesRoute({
         ...shared,
-        linePlanInstanceId: "paz0at5vyrfvy2ol0k6r0275p4",
+        linePlanInstanceId: planInstanceIdForProposal({
+          ...provider,
+          dedupeKey: "defense-reserve:r1:ice-1",
+        }),
       }),
     ).toBe(false);
     expect(
@@ -324,11 +362,17 @@ describe("Corp TurnPlanner selected-head binding", () => {
     const portfolio = residentPlanPortfolioSnapshot(result.input);
 
     expect(result.decision.fallbackUsed).toBe(false);
-    const actionId = result.decision!.actionId!;
-    const root =
-      result.decision!.decisionDebug!.planFirstDecision!.rootPlanInstanceId;
-    const executor =
-      result.decision!.decisionDebug!.planFirstDecision!.leafExecutorInstanceId;
+    const actionId = result.action.actionId;
+    const root = result.trace.rootPlanInstanceId;
+    const executor = result.trace.leafExecutorInstanceId;
+    const owner = portfolio!.instances.find((p) => p.instanceId === root)!;
+    expect(planInstanceIdForProposal(owner)).toBe(root);
+    expect(result.trace.route).toMatchObject({
+      planInstanceId: executor,
+      actionId,
+      stateVersion: result.input.playerView.stateVersion,
+      stepId: result.trace.selectedStep!.stepId,
+    });
     expect(planning).toMatchObject({
       mode: "cutover",
       shadowComparison: {
@@ -356,6 +400,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
         },
       },
     });
+    expect(portfolio?.turnPlanCommitment?.commitmentId).toBeDefined();
     expect(portfolio?.turnPlanExecutionLease?.commitmentId).toBe(
       portfolio?.turnPlanCommitment?.commitmentId,
     );
@@ -365,6 +410,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
           cursor.nodeIndex
         ]
       : undefined;
+    expect(committedNode?.invocation.routeKey).toBeDefined();
     expect(portfolio?.turnPlanExecutionLease?.routeKey).toBe(
       committedNode?.invocation.routeKey,
     );
@@ -373,7 +419,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
 
 describe("Corp defense provider authority", () => {
   const binding = {
-    parentPlanInstanceId: "pdncsswqpavgvqw6oq05011eh1",
+    parentPlanInstanceId: scorePlanId("agenda:one:r1"),
     parentNeedId: "score-protection:one:r1",
   };
   const route = {
