@@ -206,7 +206,7 @@ export function RunTimelineOverlay({
   const headerStatus = runWindowStatusLabel(view, locale);
   const breakerHint = runBreakerActionHint(
     view,
-    legalActions,
+    runActions,
     cardPresentationsById,
     locale,
   );

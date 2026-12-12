@@ -6724,9 +6724,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
     expect(actionButtonLabel(pump)).toBe("Stärke +5 (Matador)");
     expect(contextualCardActionLabel(pump)).toBe("Stärke +5");
     expect(runWindowActionButtonLabel(running, pump)).toBe("Matador +5 Stärke");
-    expect(runBreakerActionHint(running, [pump])).toBe(
-      "Eisbrecher: Matador +5 Stärke",
-    );
+    expect(runBreakerActionHint(running, [pump])).toBeNull();
     expect(actionCostChips(pump)).toEqual([
       { kind: "credit", amount: 3, label: "3 Credits" },
     ]);
@@ -6767,7 +6765,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
     );
   });
 
-  it("keeps the no-matching-breaker hint for the runner action view", () => {
+  it("only warns the runner when continuing would fire subroutines without a breaker action", () => {
     const runnerView = view("runner", {
       activeSide: "runner",
       timingPoint: "run.encounter_ice",
@@ -6783,8 +6781,19 @@ describe("V1.0.6 resource and card-display helpers", () => {
       },
     });
 
-    expect(runBreakerActionHint(runnerView, [])).toBe(
-      "Kein passender Eisbrecher für dieses ICE verfügbar.",
+    const proceed = (unbrokenSubroutineCount: number) =>
+      legalAction(
+        "runner",
+        "continue_run",
+        "game_rule",
+        "Weiter",
+        { encounterContinue: true, unbrokenSubroutineCount },
+        "run.encounter_ice",
+      );
+    expect(runBreakerActionHint(runnerView, [])).toBeNull();
+    expect(runBreakerActionHint(runnerView, [proceed(0)])).toBeNull();
+    expect(runBreakerActionHint(runnerView, [proceed(1)])).toBe(
+      "Derzeit keine Eisbrecheraktion möglich.",
     );
   });
 
