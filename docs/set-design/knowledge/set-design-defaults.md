@@ -1,6 +1,6 @@
 # Globale Vorgaben für das Setdesign
 
-Stand: 2026-12-11
+Stand: 2026-12-12
 
 Diese Grundlage gilt für neue NETGRID-Sets, soweit ihr Setbrief keine
 spezifische Festlegung trifft. Sie beschreibt die gemeinsame Designrichtung.
@@ -12,105 +12,80 @@ Studioaufträge und deren Ergebniszustände, der
 
 ## Führender Arbeitsmodus: Grunddesign, Freigabe, früh spielen
 
-Zuerst entwickeln die drei Designperspektiven das Grunddesign iterativ.
-Arbeitsnamen, vorläufige Werte und verständliche Effekte genügen dafür.
-Die Studioleitung führt konkrete Verbesserungen zusammen und legt einen
-brauchbaren Stand mit seinen Stärken und offenen Fragen dem Menschen vor.
-Nur dessen ausdrückliche Freigabe der konkreten Auswahl und Fassung eröffnet
-die Ausarbeitung. Endgültige Regeltexte, DE/EN, Namen, Bilder und Umsetzung
-sind keine vorgelagerten Pflichtaufgaben des Grunddesigns.
+Die drei Designperspektiven entwickeln das Grunddesign iterativ. Arbeitsnamen,
+grobe Werte und verständliche einsprachige Effektskizzen genügen. Die
+Studioleitung bündelt Verbesserungen und legt den Entwurf mit seinen Stärken
+und offenen Fragen zur Entscheidung vor.
 
-Nach der Freigabe geht ein stimmiger Entwurf mit einem kurzen konkreten
-Mechanikcheck in Ausarbeitung, normale Implementierung, Testdecks und Partien.
-Aus deren Beobachtungen folgen Überarbeitung, Ersatz oder Verwerfen.
-Mechanische Neuentwürfe gehen gezielt zurück ins Grunddesign. Ein zusätzlicher
-theoretischer Balancepass allein zum Erreichen eines Phasenstatus gehört
-nicht zum Default. Eine mögliche starke Kombination verlangt eine konkrete
-Prüffrage; sie begründet keine automatische Abschwächung.
+Erst die ausdrückliche menschliche Freigabe der konkreten Auswahl und Fassung
+eröffnet die Ausarbeitung mit endgültigen Namen, Regeltexten in DE und EN,
+Bildern und Umsetzung. Die Auswahl kann ein neues Set, einzelne bestehende
+Karten, einen Kartentyp oder das ganze Set umfassen. Gib Direktiven und
+aktuelle Fassungen mit. Nicht ausgewählte Karten und ihre Freigaben bleiben
+unberührt. Eine erneute Freigabe gilt nur für die neue Fassung.
 
-Die Designauswahl kann ein neues Set, einzelne bestehende Karten, einen
-Kartentyp oder das ganze Set umfassen. Direktiven und aktuelle Fassungen
-werden mitgegeben. Nicht ausgewählte Karten und ihre Freigaben bleiben
-unberührt; eine erneute menschliche Freigabe gilt nur für die neue Fassung.
+Nach kurzem Mechanikcheck folgen Umsetzung, Testdecks und Partien. Nutze
+Beobachtungen für Überarbeitung, Ersatz oder Verwerfen. Mechanische
+Neuentwürfe gehen zurück ins Grunddesign. Prüfe starke Kombinationen mit
+einer konkreten Frage, ohne sie vorsorglich abzuschwächen.
 
-Die verschiedenen Designperspektiven bleiben erhalten. Sie bearbeiten die
-aktuelle Frage und konkrete Widersprüche; jede Miniänderung benötigt weder
-alle Fachrollen neu noch eine feste Zahl von Reviewrunden. Eine erneute
-Prüfung braucht eine relevante Änderung, einen konkreten Befund oder eine
-neue Spielbeobachtung. Unveränderte bereits beantwortete Fragen werden weiter
-verwendet. Namen, Bilder oder Formatkorrekturen entwerten ohne entsprechende
-Regeländerung keine Mechanik- oder Balancebeobachtung.
+Die drei Perspektiven bleiben erhalten. Wähle weitere Fachrollen nach der
+offenen Frage. Wiederhole eine Prüfung nur bei relevanter Änderung,
+konkretem Befund oder neuer Spielbeobachtung. Ein Phasenwechsel allein
+erfordert keine zusätzliche Balancerunde. Nutze gültige Ergebnisse weiter.
+Namen, Bilder oder Formatkorrekturen ändern für sich keine Mechanik- oder
+Balancebeobachtung.
 
-Die Engine bleibt Regelautorität. Kosten, Timing, Ziele, verdeckte Information,
-deterministischer Replay und tatsächlich geänderte Ausführungspfade werden
-konkret geprüft. Solche Korrektheitsprüfungen begründen keinen zusätzlichen
-Publikations-, Quarantäne- oder Freigabeprozess für normale Setkarten.
-Ein grüner Regeltest, ein Rohbild und ein theoretisches Urteil belegen jeweils
-ihren eigenen Gegenstand. Die Balance eines Sets wird durch praktische
-Versuche verbessert; eine perfekte theoretische Balance wird nicht behauptet.
+Die Engine bleibt Regelautorität. Prüfe Kosten, Timing, Ziele, den Schutz
+verdeckter Information, deterministisches Replay und geänderte Ausführungspfade.
+Daraus entstehen für normale Setkarten keine zusätzlichen Publikations-,
+Quarantäne- oder Freigabeschritte. Regeltest, Rohbild und theoretisches
+Urteil belegen jeweils nur ihren Gegenstand. Praktische Versuche verbessern
+die Balance, ohne perfekte Balance zu versprechen.
 
 ## Geltung und Abweichungen
 
-Für einen Auftrag gelten die Projekt- und Regelverträge, der ausdrückliche
-Nutzerauftrag, der konkrete Setbrief und diese allgemeinen Designvorgaben.
-Eine spezifische Setfestlegung ersetzt nur die von ihr betroffene Vorgabe.
-Alle übrigen Vorgaben gelten weiter. Offene Fragen und Vorschläge sind noch
-keine beschlossenen Abweichungen.
-
-Der Setbrief nennt bei einer Abweichung knapp die betroffene Vorgabe, den
-gewählten Ersatz und den gestalterischen Grund. Das Team entscheidet solche
-Gestaltungsfragen innerhalb des beauftragten Spielraums und holt bei einer
-konkreten Unsicherheit den passenden zweiten Blick hinzu. Explizite
-Nutzergrenzen werden dadurch nicht geändert. Engine-Korrektheit, Schutz
-verdeckter Information und deterministischer Replay bleiben verbindlich.
+Nutzergrenzen, Projekt- und Regelverträge bleiben verbindlich. Der Setbrief
+ersetzt nur ausdrücklich abweichend festgelegte Vorgaben. Er nennt jeweils
+Vorgabe, Ersatz und gestalterischen Grund. Offene Fragen und Vorschläge
+ändern keine Vorgabe. Bei konkreter Unsicherheit holt das Team innerhalb
+seines Gestaltungsspielraums einen passenden zweiten Blick ein.
 
 ## Rolle des Sets und Kartenpool
 
-Vor dem Kartenentwurf benennt der Setbrief Umfang, Zielgruppe, zulässigen
-Kartenpool und die Rolle des Sets: Erweiterung, eigenständig spielbarer
-Grundpool oder Bestandteil einer bestimmten Spielumgebung. Das Team kann
-fehlende gestalterische Festlegungen aus diesen Defaults konkretisieren.
+Der Setbrief nennt vor dem Entwurf Umfang, Zielgruppe, zulässigen Pool und
+Setrolle. Fehlende Gestaltungsentscheidungen darf das Team konkretisieren.
 
-Eine Erweiterung ergänzt vorhandene Karten und darf ihre Grundfunktionen
-nutzen. Ein eigenständig spielbarer Grundpool braucht selbst ausreichend
-Economy, Agenden, Verteidigung, Breaker, Antworten und legale Deckmöglichkeiten
-auf beiden Seiten. Ein beauftragter Ausbau bleibt unter derselben Set-ID,
-ergänzt neue eindeutige Karten- und Printing-IDs und betrachtet die dadurch
-veränderten Wechselwirkungen mit gezielten Spielversuchen. Er eröffnet
-keinen erneuten vollständigen Setstart. Eine Erweiterung wird nicht an einem
-unausgesprochenen Autarkieziel gemessen.
+- Eine Erweiterung darf Grundfunktionen des Bestands nutzen.
+- Ein eigenständig spielbarer Grundpool braucht selbst ausreichend Economy,
+  Agenden, Verteidigung, Breaker, Antworten und legale Decks für beide Seiten.
+- Für eine bestimmte Spielumgebung zählt der dafür vereinbarte Pool.
+- Ein Ausbau behält die Set-ID, ergänzt eindeutige Karten- und Printing-IDs
+  und prüft veränderte Wechselwirkungen in gezielten Partien. Er erfordert
+  keinen vollständigen Neustart.
 
 ## Gemeinsames Motiv und Kartenfunktionen
 
-Ein Set besitzt eine erkennbare Linie aus Spielerlebnis, Motiven und Gestaltung.
-Die Linie entsteht im Gesamtbild. Einzelne Karten dürfen andere Gegenstände
-zeigen und ohne neue Schlüsselwortmechanik auskommen.
-
-Kernkarten tragen das Motiv, Brücken verbinden es mit anderen Strategien,
-und thematisch neutrale Funktionskarten stellen notwendige Werkzeuge bereit.
-Diese Gruppen sind keine Fraktionen und erhalten ohne spezifische
-Setfestlegung keine Themenquoten. Jede Karte braucht eine begründete Funktion
-im Set oder im beauftragten Kartenpool.
+Die gemeinsame Linie entsteht aus Spielerlebnis, Motiven und Gestaltung.
+Kernkarten tragen das Motiv, Brücken verbinden Strategien und neutrale
+Funktionskarten liefern Werkzeuge. Jede Karte braucht eine begründete
+Aufgabe im Set oder Pool. Verschiedene Gegenstände und Karten ohne neue
+Schlüsselwortmechanik sind möglich. Die Gruppen sind keine Fraktionen.
+Themenquoten gelten nur bei konkreter Setfestlegung.
 
 ## Prägende Karten und neue Deckideen
 
-Jedes Set soll einen bewusst gewählten Anteil besonderer Karten besitzen,
-die neue Spielweisen oder Deckideen ermöglichen. Bei einer Erweiterung mit
-ungefähr 60 Karten sind **drei bis vier prägende Karten** der Ausgangspunkt.
-Bei deutlich anderem Umfang bestimmt der Setbrief einen passenden Zuschnitt.
+Bei rund 60 Erweiterungskarten sind **drei bis vier prägende Karten**
+der Ausgangspunkt. Bei deutlich anderem Umfang bestimmt der Setbrief den
+Anteil. Diese Karten dürfen stark sein und sollen neue Spielweisen ermöglichen.
+Benenne Voraussetzungen, Entscheidungen, Unterstützung und Gegenmöglichkeiten.
+Erprobe Deckideen im ganzen beauftragten Pool, auch mit bestehenden Karten.
+Suche für Korp und Runner eigene Möglichkeiten ohne starre Symmetrie.
 
-Diese Karten dürfen spürbar stark sein. Ihr besonderer Spielansatz muss
-Voraussetzungen, Entscheidungen und Gegenmöglichkeiten bieten. Das Team
-benennt Unterstützung und erprobt konkrete Deckideen im gesamten beauftragten
-Pool. Neue Strategien dürfen vorhandene Karten sinnvoll zusammenbringen.
-Für Korp und Runner werden eigene interessante Möglichkeiten gesucht;
-eine starre symmetrische Verteilung ist nicht vorgeschrieben.
-
-Auch die übrigen Karten brauchen einen lohnenden Einsatzgrund. Einfache
-Economy, grundlegende Breaker und gewöhnliche Antworten dürfen diesen Nutzen
-durch klare Funktionen und passende Kosten bereitstellen. Das Team darf
-Kandidaten innerhalb des beauftragten Umfangs überarbeiten, ersetzen und
-streichen; das Gerüst wird entsprechend aktuell gehalten.
+Auch einfache Economy, grundlegende Breaker und gewöhnliche Antworten
+brauchen durch Funktion und Kosten einen lohnenden Einsatzgrund. Das Team
+darf im beauftragten Umfang Kandidaten ändern, ersetzen oder streichen
+und hält das Setgerüst aktuell.
 
 ## Raritätsprofile
 
@@ -156,42 +131,34 @@ weiteren Designvorgaben.
 
 ## Verständlichkeit und Stärke
 
-Strategische Tiefe soll vor allem aus verständlichen Entscheidungen entstehen.
-Wenige zusammengehörige Regeln und sichtbare Zustände halten die Merklast
-überschaubar. Anspruchsvollere Wechselwirkungen bekommen bewusst gewählte
-Plätze. Neue Mechaniken brauchen einen spielerischen Mehrwert für ihren Aufwand.
+Strategische Tiefe entsteht durch klare Entscheidungen. Halte die Merklast
+mit wenigen zusammengehörigen Regeln und sichtbaren Zuständen klein. Setze
+komplexe Wechselwirkungen gezielt ein. Neue Mechaniken müssen ihren Aufwand
+spielerisch rechtfertigen.
 
-Gedruckte Kartentexte beschreiben die spielerischen Regeln und Entscheidungen.
-Gemeinsam definierte Begriffe wie Wartung und Reparatur werden konsequent
-verwendet. Ihre unveränderten Grundregeln müssen nicht auf jeder Karte erneut
-ausgeschrieben werden. Technische Kostenvorprüfungen, atomare Ausführung und
-fehlgeschlagene Engine-Aktionen gehören in die Implementierung; sie verlängern
-den Kartentext nur, wenn daraus eine besondere Spielregel entsteht. Beim
-Kürzen bleiben tatsächliche Bedingungen, Kosten, Ziele und Ausnahmen erhalten.
+Kartentexte nennen Entscheidungen, Bedingungen, Kosten, Ziele und Ausnahmen.
+Nutze gemeinsam definierte Begriffe wie Wartung und Reparatur, ohne ihre
+unveränderten Grundregeln zu wiederholen. Technische Kostenvorprüfungen,
+atomare Ausführung und fehlgeschlagene Engine-Aktionen gehören nur dann in
+den Text, wenn daraus eine besondere Spielregel entsteht.
 
-Karten sollen konkurrenzfähige Alternativen und neue Deckideen ermöglichen.
-Kosten, Nachteile und Gegenmittel werden mit mehreren gesunden Vergleichskarten
-kurz eingeordnet. Konkrete Testdecks zeigen anschließend die Nutzung und das
-Gegenspiel. Eine außergewöhnlich starke Altkarte definiert keinen allgemeinen
-Zielwert. Universelle Pflichtkarten und Vorteile ohne wirksame Gegenmöglichkeiten
-sind gezielte Fragen für weitere Versuche.
+Vergleiche Kosten, Nachteile und Antworten mit mehreren ausgewogenen Karten.
+Eine außergewöhnlich starke Altkarte ist kein allgemeiner Zielwert.
+Erprobe konkurrenzfähige Alternativen, neue Deckideen und Gegenspiel mit
+konkreten Testdecks. Untersuche universelle Pflichtkarten und Vorteile ohne
+wirksame Antwort gezielt.
 
-Beschränkungen wie Einzigartigkeit brauchen einen konkreten spielerischen
-Grund, etwa eine problematische Stapelung oder wiederholte Aktivierung.
-Bei örtlichen Effekten ist zu prüfen, ob ein Exemplar des jeweiligen Titels
-pro Datenfort genügt. Kosten, Selbsttrash und enge Einsatzbedingungen werden
-bei der Begründung weiterer Nachteile gemeinsam berücksichtigt. Eine schmale
-Antwort braucht in ihrer Nische einen lohnenden Nutzen oder eine auch sonst
-brauchbare Grundfunktion; bloße Vorsicht rechtfertigt keine zusätzliche
-Beschränkung.
+Begründe Einzigartigkeit etwa mit problematischer Stapelung oder wiederholter
+Aktivierung. Prüfe bei lokalen Effekten, ob ein Exemplar je Titel und Datenfort
+genügt. Berücksichtige Kosten, Selbsttrash und enge Einsatzbedingungen, bevor
+du weitere Nachteile hinzufügst. Eine schmale Antwort braucht einen lohnenden
+Nischennutzen oder eine allgemein brauchbare Grundfunktion. Bloße Vorsicht
+rechtfertigt keine weitere Beschränkung.
 
-Theoretische Einschätzung, Regeltests, nachgewiesene KI-Nutzung, ausgeführte
-Partien und menschliche Rückmeldung bleiben getrennte Nachweise. Eine
-Rarität oder ein positives Einzelreview belegt keine abschließende Balance.
-Spielnachweise beschreiben Kartenfassung, Decks und tatsächlich beobachtete
-Nutzung, verpasste Gelegenheiten, Wirkung und Gegenspiel. Eine feste
-Nutzungsquote oder Zahl wiederholter Balanceprüfungen ersetzt diese
-Beobachtung nicht.
+Trenne theoretische Einschätzung, Regeltests, belegte KI-Nutzung, gespielte
+Partien und menschliche Rückmeldung. Erfasse Kartenfassung, Decks, Nutzung,
+verpasste Gelegenheiten, Wirkung und Gegenspiel. Weder Rarität, Einzelreview,
+Nutzungsquote noch die Zahl der Balanceprüfungen belegen abschließende Balance.
 
 ## Markertypen und Virusfolgen
 
@@ -273,22 +240,16 @@ Neue Sets werden deutsch und englisch geführt. Eigennamen können identisch
 bleiben. Beide Regeltexte drücken dieselbe Mechanik aus; die Sprachwahl
 verändert die Regelautorität nicht.
 
-Der Setbrief und die Art Direction wählen eine zusammenhängende Bildsprache.
-Verwandte Darstellung, Lesbarkeit und Gestaltung schaffen Zusammenhang,
-ohne denselben Gegenstand auf jeder Karte zu verlangen.
+Setbrief und Art Direction verbinden unterschiedliche Motive durch eine
+gemeinsame Bildsprache, Lesbarkeit und Gestaltung. Zeige
+unterschiedliche Menschen, außer bei ausdrücklich geplanter Kontinuität.
+Auf Gegenstandskarten bleibt der Gegenstand im Vordergrund.
 
-Ohne ausdrücklich geplante Figurenkontinuität zeigen Personenmotive
-unterschiedliche Menschen. Gesichter, Frisuren, Alter und Kleidung werden
-variiert, damit eine ähnliche Figur nicht unbeabsichtigt zur dominierenden
-Hauptfigur des Sets wird. Bei gegenständlichen Karten bleiben Personen dem
-Gegenstand untergeordnet.
-
-Die bereits wiederholt ähnlich dargestellte kurzhaarige Frauenfigur wird
-auch als Nebenfigur bei neuen oder überarbeiteten Bildern bestehender Sets
-nicht fortgeführt. Andere Kleidung oder eine andere Haarfarbe genügen
-nicht, wenn Gesicht und Gesamterscheinung erneut dieselbe Figur nahelegen.
-Jeder Prompt mit Personenmotiven plant unterscheidbare Figuren ein; der
-Galerievergleich prüft auch Gesichtsform, Frisur, Alter und Haltung.
+Die bereits mehrfach ähnlich dargestellte kurzhaarige Frauenfigur entfällt
+auch als Nebenfigur in neuen und überarbeiteten Bildern bestehender Sets.
+Andere Kleidung oder Haarfarbe allein genügen bei gleicher Erscheinung nicht.
+Plane für jeden Personenprompt unterscheidbare Figuren ein. Vergleiche in der
+Galerie Gesichtsform, Frisur, Alter, Kleidung und Haltung.
 
 ### Bildsprache des klassischen Netrunner
 
@@ -430,22 +391,13 @@ allein behebt die Verwechslung selten.
 
 ### Gegenständliche Karten
 
-Für neue und überarbeitete Illustrationen gegenständlicher Karten ist die
-sofortige Wiedererkennbarkeit des namensgebenden Gegenstands maßgeblich.
-Eine charakteristische Form, Silhouette oder prägende Bauteile machen ihn
-zum klaren Hauptmotiv.
+Der namensgebende Gegenstand muss durch Form, Silhouette oder prägende
+Bauteile sofort erkennbar sein. Prüfe das im fertigen Rahmen in Spielgröße.
+Der Art Brief hält die Merkmale von Titel, Kostenfeldern und Beschnitt frei.
 
-Größe und Perspektive richten sich nach dem Motiv. Große Nahaufnahmen,
-etwas weitere Ansichten und stimmige kleinere Darstellungen dürfen im Set
-nebeneinanderstehen; ein fester prozentualer Füllgrad ist nicht vorgegeben.
-Dezente Randdetails und passende Umgebung ergänzen den Gegenstand.
-Farbpaletten, Materialien und Malweise dürfen zwischen Karten variieren;
-die gemeinsame Welt und gute Lesbarkeit schaffen den Zusammenhang.
-
-Die sofortige Erkennbarkeit wird am fertigen Bild im jeweiligen Kartenrahmen
-und in kleiner Spielanzeige geprüft. Titelzeile, Kostenfelder und
-Bildzuschnitt lassen die prägenden Merkmale sichtbar. Der Art Brief plant
-dafür die nötigen Freiräume ein.
+Wähle Größe und Perspektive nach Motiv, von der Nahaufnahme bis zur kleineren
+Ansicht. Es gibt keinen festen Füllgrad. Randdetails und Umgebung ergänzen
+den Gegenstand. Farbpaletten, Materialien und Malweise dürfen variieren.
 
 Bei Bildserien enthält jeder einzelne Erzeugungsaufruf die vollständigen
 Stil-, Motiv-, Format-, Zuschnitt- und Ausschlussvorgaben. Gemeinsame
@@ -459,11 +411,9 @@ Nach einer Dateiübernahme werden Quelldatei, Zieldatei und deren SHA-256
 verglichen. Tool-Rückgaben werden auf Fehler geprüft; eine Erfolgsmeldung
 folgt erst auf die bestätigte Übernahme der ausgewählten Bildfassung.
 
-Illustrationen enthalten ausreichend echte Umgebung um das Hauptmotiv.
-Köpfe, Gesichter, Helme und prägende Bauteile liegen mit Abstand zum Bildrand
-und außerhalb der später überlagerten Titel- und Kostenflächen. Der Art Brief
-plant diese Luft bereits bei der Bilderzeugung ein. Der fertige Bildausschnitt
-füllt das vorgesehene Fenster bis in seine sichtbaren Ecken vollständig aus.
+Plane im Art Brief echte Umgebung und Abstand für Köpfe, Gesichter, Helme
+und prägende Bauteile zu Rand, Titel und Kostenfeldern ein. Die Szene füllt
+das Bildfenster bis in alle sichtbaren Ecken.
 
 ## Kartentyp, Bildformat und fertiges Layout
 
@@ -485,32 +435,25 @@ noch die Anordnung aller Wertefelder fest.
 | Hardware und Ressource   | Installationskosten, Typ und dauerhafte Fähigkeiten                |
 | Operation und Event/Prep | Spielkosten, Spielbedingungen und Effekttext                       |
 
-Vor einem endgültigen Bildzuschnitt wird das Bildfenster des jeweiligen
-Layouts bestimmt. Art Briefs benennen Kartentyp, Bildfenster und freizuhaltende
-Randbereiche. Ein einheitliches Seitenverhältnis der Rohillustrationen
-belegt noch keine Eignung für alle Kartentypen. Wichtige Figuren, Hände und
-technische Verbindungen müssen im tatsächlichen Ausschnitt erhalten bleiben.
+Bestimme das tatsächliche Typfenster vor dem Zuschnitt. Das Rohformat allein
+belegt noch keine Eignung für alle Typen. Der Art Brief nennt
+Kartentyp, Fenster und freie Ränder. Erhalte Figuren, Hände und Verbindungen.
 
-Rohillustration, Rahmen, Werte und Text bleiben getrennte Bestandteile.
-Vor der Fertigstellung wird für jeden verwendeten Kartentyp eine vollständige
-Probekarte deutsch und englisch geprüft, einschließlich langer Titel und
-umfangreicher Regeltexte. Dabei zählen Motivlesbarkeit, unverdeckte
-Wertefelder, korrekte Symbole und lesbarer Text in der tatsächlichen
-Spielanzeige. Ein Layoutproblem wird durch passenden Satz, Zuschnitt oder
-eine überarbeitete Illustration gelöst.
+Halte Illustration, Rahmen, Werte und Text getrennt. Prüfe je verwendetem
+Kartentyp eine vollständige Probekarte in DE und EN in Spielgröße, auch mit
+langen Titeln und Regeltexten. Motiv, Werte und Text müssen lesbar, Symbole
+korrekt und Wertefelder frei sein. Korrigiere Satz, Zuschnitt oder Illustration
+an der Ursache.
 
 ## Gezielter Blick auf das Gesamtset
 
-Der Gesamtblick betrachtet den wirksamen Auftrag aus Defaults und
-Setfestlegungen: Motiv, Funktionsabdeckung, prägende Deckideen,
-Raritätsstruktur, Komplexität, Unterstützung und Gegenmöglichkeiten.
-Begründete Setabweichungen werden an ihrem Zweck betrachtet. Konkrete
-Schwächen gehen mit einem Überarbeitungsziel an den passenden Bearbeiter.
+Prüfe Motiv, Funktionsabdeckung, prägende Deckideen, Raritätsstruktur,
+Komplexität, Unterstützung und Gegenspiel am Setbrief und den übrigen
+Vorgaben. Bewerte Abweichungen nach ihrem Zweck. Gib konkrete Schwächen mit
+Überarbeitungsziel an die zuständige Rolle.
 
-Ein brauchbarer erster Gesamtentwurf wird früh spielbar gemacht. Spätere
-Gesamtbetrachtungen verbinden vorhandene Befunde und echte Spielbeobachtungen.
-Ein unveränderter erfolgreich geprüfter fachlicher Stand benötigt keinen
-weiteren vollständigen Pass wegen eines Phasenwechsels. Ein Ausbau prüft
-gezielt die neue Verteilung und die veränderten Interaktionen. Der aktuelle
-Stand nennt offen, welche Karten bereits implementiert, im normalen Produkt
-sichtbar, tatsächlich gespielt oder vollständig gestaltet sind.
+Mache einen brauchbaren ersten Entwurf früh spielbar. Verbinde später
+Befunde mit Spielbeobachtungen. Beim Ausbau prüfe die veränderte Verteilung
+und die neuen Interaktionen. Nenne die bereits implementierten,
+im normalen Produkt sichtbaren, tatsächlich gespielten und fertig gestalteten
+Karten getrennt.
