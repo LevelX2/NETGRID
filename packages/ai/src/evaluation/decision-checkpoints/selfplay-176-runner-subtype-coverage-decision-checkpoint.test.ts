@@ -15,8 +15,22 @@ describe("selfplay 176 Runner subtype coverage decision checkpoint", () => {
     // The known HQ ICE is Fetch, not a wall. The old expectation paid one
     // credit to make its three-credit trace response unaffordable, then
     // mistook the missing avoidance cost for an improved prepared path.
-    const hq = evaluateRunnerRunTargets({ input: result.input! }).find(
-      (target) => target.actionId === "rs.hq",
+    const wallOffers = result.input.legalActions.filter(
+      (a) =>
+        a.payload?.runnerAbility === "change_icebreaker_subtype" &&
+        a.payload.selectedSubtype === "wall",
+    );
+    expect(wallOffers).toHaveLength(1);
+    expect(wallOffers[0]!.costs).toContainEqual(
+      expect.objectContaining({ credits: 1 }),
+    );
+    expect(result.selectedAction!.actionId).not.toBe(wallOffers[0]!.actionId);
+    const direct = result.input.legalActions.filter(
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    );
+    expect(direct).toHaveLength(1);
+    const hq = evaluateRunnerRunTargets({ input: result.input }).find(
+      (target) => target.actionId === direct[0]!.actionId,
     )!;
     expect(hq.routeQuote?.preRunPreparation).toBeUndefined();
     expect(hq.routeQuote?.knownCost).toBe(3);

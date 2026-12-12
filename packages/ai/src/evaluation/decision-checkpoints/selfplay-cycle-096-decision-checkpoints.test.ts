@@ -1,4 +1,4 @@
-import type { AiDecisionInput } from "@netgrid/shared";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 
 import payEtrAfterBreakJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-selfplay-096-01-pay-etr-after-hard-break-d69.json";
@@ -32,32 +32,72 @@ describe("selfplay cycle 096 decision checkpoints", () => {
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
 
-    const decision = chooseAiAction(capture.input as AiDecisionInput);
-    const selectedAction = capture.input.legalActions.find(
-      (action) => action.actionId === decision.actionId,
-    );
-    expect(selectedAction).toMatchObject({
-      type: "break_subroutine",
-      payload: { subroutineIndex: 0 },
+    const decision = chooseAiAction(capture.input);
+
+    const { input } = capture;
+    const run = input.playerView.run!;
+    expect(run.attackedServerId).toBe("hq");
+    expect(run.encounteredIce).toMatchObject({
+      definitionId: 491,
+      rezzed: true,
     });
+    // Tesseract appends a payable ETR after Wall of Static's unconditional stop.
+    const hq = input.playerView.servers.find(
+      (s) => s.id === run.attackedServerId,
+    )!;
+    expect(hq.root).toContainEqual(
+      expect.objectContaining({ definitionId: 582, rezzed: true }),
+    );
+    expect(continuation.payload).toMatchObject({
+      unbrokenSubroutineCount: 2,
+      encounterWillEndRun: true,
+    });
+    const { root, executor, action, plan } = expectCurrentPlanBinding(
+      input,
+      decision,
+      {
+        root: "runner.pressure_central",
+        executor: "runner.convert_run_window",
+        target: { kind: "server", id: run.attackedServerId },
+      },
+    );
+    const breaker = input.playerView.own.rig!.find(
+      (card) => card.definitionId === 139,
+    )!;
+    expect(action).toMatchObject({
+      type: "break_subroutine",
+      source: breaker.instanceId,
+      costs: [{ credits: 2 }],
+      payload: {
+        iceId: run.encounteredIce!.instanceId,
+        breakerId: breaker.instanceId,
+        subroutineIndex: 0,
+      },
+    });
+    expect(input.legalActions).toContainEqual(
+      expect.objectContaining({
+        type: "break_subroutine",
+        source: breaker.instanceId,
+        costs: [{ credits: 2 }],
+        payload: expect.objectContaining({
+          iceId: run.encounteredIce!.instanceId,
+          subroutineIndex: 1,
+        }),
+      }),
+    );
+    expect(input.playerView.own.credits - action.costs[0]!.credits!).toBe(1);
+    expect(executor.target).toEqual({ kind: "window", id: `run:${run.runId}` });
     expect(decision.decisionDebug?.planKind).toBe("runner.convert_run_window");
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+    expect(plan).toMatchObject({
       selectionAuthority: "turn_plan_commitment",
-      rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-      leafExecutorInstanceId: "p8ll66a5jc2dn8k8p49o2bebs8",
       executionOrigin: {
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        leafPlanInstanceId: "p8ll66a5jc2dn8k8p49o2bebs8",
+        rootPlanInstanceId: root.instanceId,
+        leafPlanInstanceId: executor.instanceId,
       },
-      selectedStep: {
-        planInstanceId: "p8ll66a5jc2dn8k8p49o2bebs8",
-        parentInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-      },
+      selectedStep: { parentInstanceId: root.instanceId },
       route: {
-        planInstanceId: "p8ll66a5jc2dn8k8p49o2bebs8",
         capabilityId: "convert_active_run_window",
-        actionId: selectedAction?.actionId,
-        actionType: "break_subroutine",
+        actionType: action.type,
       },
     });
   });

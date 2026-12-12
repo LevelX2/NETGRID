@@ -1,3 +1,6 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import type { ScoreState } from "../../plans/corp-core-plan-contracts";
+import { isRemoteServerId } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { applyAction, hashGameState } from "@netgrid/engine";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -26,24 +29,6 @@ describe("random standard selfplay loop round one", () => {
     ],
   ])("%s", (_label, json) => {
     const checkpoint = fixture(json);
-    if (json === safeStagedScoreJson) {
-      checkpoint.expectation.acceptableActions = [
-        { actionId: "c8" },
-      ];
-      checkpoint.expectation.planExecution = {
-        acceptablePlanKinds: ["corp.defend_servers"],
-        acceptableCapabilities: ["develop_score_protection"],
-        requiredAssessmentEvidence: [
-          "score_plan_requires_effective_ice_draw:agenda:c2lq:r1:r1",
-        ],
-      };
-    }
-    if (json === terminalRemoteContestJson) checkpoint.expectation = {
-      acceptableActions: [{ type: "gain_credit" }], planExecution: {
-        acceptablePlanKinds: ["runner.economy"], acceptableCapabilities: ["gain_general_liquid_credits"],
-        requiredAssessmentEvidence: ["runner_run_support_terminal_uncertain_path_liquidity:r1:1"],
-      },
-    };
     const result = runAiDecisionCheckpoint(checkpoint);
 
     expect(result.ok, diagnostic(result)).toBe(true);
@@ -53,10 +38,60 @@ describe("random standard selfplay loop round one", () => {
         (section) => section.id === "runtime_why_not",
       ),
     ).toBe(true);
+    if (json === safeStagedScoreJson) {
+      const { root, executor, action, plan } = expectCurrentPlanBinding(
+        result.input,
+        result.decision!,
+        { root: "corp.score_agenda", executor: "corp.defend_servers" },
+      );
+      const project = (root.moduleState as ScoreState).signal;
+      expect(project).toMatchObject({
+        agendaDefinitionId: 421,
+        protectionNeed: {
+          targetServerId: project.serverId,
+          observedAtStateVersion: result.input.playerView.stateVersion,
+        },
+      });
+      expect(executor.parentNeedId).toBe(project.protectionNeed!.needId);
+      expect(plan.selectedStep?.needId).toBe(project.protectionNeed!.needId);
+      expect(action).toMatchObject({
+        type: "draw_card",
+        source: "basic_action",
+        costs: [{ clicks: 1 }],
+      });
+      expect(result.decision!.evidence).toContain(
+        `plan_assessment_evidence:score_plan_requires_effective_ice_draw:${project.projectId}:${project.serverId}`,
+      );
+      return;
+    }
+    const server = occupiedRemote(checkpoint);
+    const { action } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      {
+        root: "runner.contest_remote",
+        executor:
+          json === terminalBrokerFundingJson
+            ? "runner.credit_bank"
+            : "runner.economy",
+        target: { kind: "server", id: server },
+      },
+    );
+    if (json === terminalRemoteContestJson) {
+      expect(action).toMatchObject({
+        type: "gain_credit",
+        source: "basic_action",
+        costs: [{ clicks: 1 }],
+      });
+      expect(result.decision!.evidence).toContain(
+        `plan_assessment_evidence:runner_run_support_terminal_uncertain_path_liquidity:${server}:1`,
+      );
+    }
     if (json === terminalBrokerFundingJson) {
+      const run = basicRun(result.input, server);
       expect(
         evaluateRunnerRunTargets({ input: result.input }).find(
-          (target) => target.actionId === "rs.r1",
+          (target) => target.actionId === run.actionId,
         ),
       ).toMatchObject({ visibleTraceTagHazardUnavoidable: true });
     }
@@ -92,23 +127,55 @@ describe("random standard selfplay loop round one", () => {
       });
       expect(paid.ok).toBe(true);
       if (!paid.ok) throw Error(JSON.stringify(paid.error));
-      expect(paid.state.runner.credits).toBeGreaterThan(before.runner.credits);
+      expect(result.selectedAction).toMatchObject({
+        costs: [{ clicks: 1 }],
+        payload: { hostedCreditTakeMode: "all", hostedCreditTakeAmount: 6 },
+      });
+      expect(paid.state.runner.credits).toBe(before.runner.credits + 6);
+      expect(paid.state.runner.clicks).toBe(before.runner.clicks - 1);
       const next = buildAiDecisionInput(paid.state, "runner", {
         ownDeckSnapshot: checkpoint.deckSnapshot,
         difficulty: "hard",
       });
       const decision = chooseAiAction(next);
-      expect(decision.actionId).toBe("rs.r1");
+      const server = occupiedRemote(checkpoint);
+      const offer = basicRun(next, server);
+      expect(decision.actionId).toBe(offer.actionId);
+      expectCurrentPlanBinding(next, decision, {
+        root: "runner.contest_remote",
+        executor: "runner.contest_remote",
+        target: { kind: "server", id: server },
+      });
       const started = applyAction(paid.state, {
         matchId: paid.state.matchId,
         side: "runner",
         actionId: decision.actionId!,
         clientKnownStateVersion: paid.state.stateVersion,
       });
-      expect(started.ok).toBe(true);
+      if (!started.ok) throw Error(started.error.message);
+      expect(started.state.run?.attackedServerId).toBe(server);
+      expect(started.state.runner.clicks).toBe(paid.state.runner.clicks - 1);
     },
   );
 });
+
+function occupiedRemote(cp: AiDecisionCheckpointV1) {
+  const targets = cp.engine.testOnlyGameState.corp.servers.filter(
+    (s) => isRemoteServerId(s.id) && s.root.length > 0,
+  );
+  expect(targets).toHaveLength(1);
+  return targets[0]!.id;
+}
+function basicRun(
+  input: ReturnType<typeof runAiDecisionCheckpoint>["input"],
+  server: string,
+) {
+  const runs = input.legalActions.filter(
+    (a) => a.type === "start_run" && a.payload?.serverId === server,
+  );
+  expect(runs).toHaveLength(1);
+  return runs[0]!;
+}
 
 function fixture(value: unknown): AiDecisionCheckpointV1 {
   return structuredClone(value) as AiDecisionCheckpointV1;

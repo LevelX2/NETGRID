@@ -1,3 +1,6 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import type { ScoreState } from "../../plans/corp-core-plan-contracts";
+import { applyAction } from "@netgrid/engine";
 import { hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
@@ -53,42 +56,60 @@ describe("Manhunt vs. Coup exact selfplay decision checkpoints", () => {
     expect(result.ok, diagnostic(result)).toBe(true);
   });
 
-  it("does not expose Corporate War and may instead stage its bound defense", () => {
+  it("funds the protected Corporate War plan instead of exposing the agenda at deckout", () => {
     const checkpoint = fixture(deckoutCloseoutJson);
-    checkpoint.expectation = {
-      acceptableActions: [{ actionId: "cb" }],
-      forbiddenActions: [
-        { type: "install_card", sourceDefinitionId: CORPORATE_WAR },
-      ],
-      planExecution: {
-        acceptablePlanKinds: ["corp.economy"],
-        acceptableCapabilities: ["develop_or_convert_corp_economy"],
-      },
-    };
     const result = runAiDecisionCheckpoint(checkpoint);
-
     expect(result.ok, diagnostic(result)).toBe(true);
-    expect(
-      result.decision?.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-    ).toBe(
-      "pcp5j0i0bjrmyiqa675g0xvi8i",
+    const { root, executor, action, plan } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      { root: "corp.score_agenda", executor: "corp.economy" },
     );
+    const signal = (root.moduleState as ScoreState).signal;
+    expect(signal).toMatchObject({
+      agendaDefinitionId: CORPORATE_WAR,
+      terminalScore: true,
+      protectionNeed: { targetServerId: signal.serverId },
+    });
+    expect(executor.parentInstanceId).toBe(root.instanceId);
+    expect(executor.moduleState).toMatchObject({
+      signal: {
+        kind: "parent_funding",
+        gap: 1,
+        parentPlanInstanceId: root.instanceId,
+      },
+    });
+    expect(plan.selectedStep?.needId).toBe(executor.parentNeedId);
+    expect(action).toMatchObject({
+      type: "gain_credit",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+    });
+    const before = checkpoint.engine.testOnlyGameState;
+    const applied = applyAction(before, {
+      matchId: before.matchId,
+      side: "corp",
+      clientKnownStateVersion: before.stateVersion,
+      actionId: action.actionId,
+    });
+    if (!applied.ok) throw Error(applied.error.message);
+    expect(applied.state.corp.credits).toBe(before.corp.credits + 1);
+    expect(applied.state.corp.clicks).toBe(before.corp.clicks - 1);
+    expect(applied.state.corp.hq).toContain(signal.agendaInstanceId);
   });
 
   it("still requires protection with a relaxed deckout clock", () => {
     const relaxedClock = mutateFixture(deckoutCloseoutJson, (checkpoint) => {
       moveArchivesCardsToRd(checkpoint, 6);
       checkpoint.expectation = {
-        acceptableActions: [{ actionId: "cb" }],
+        acceptableActions: [{ type: "gain_credit" }],
         forbiddenActions: [
           { type: "install_card", sourceDefinitionId: CORPORATE_WAR },
         ],
         planExecution: {
           acceptablePlanKinds: ["corp.economy"],
           acceptableCapabilities: ["develop_or_convert_corp_economy"],
-          requiredAssessmentEvidence: [
-            "corp_score_protection_required:r1",
-          ],
+          requiredAssessmentEvidence: ["corp_score_protection_required:r1"],
         },
       };
     });
