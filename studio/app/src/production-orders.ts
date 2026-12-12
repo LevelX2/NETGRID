@@ -1,3 +1,4 @@
+import { resetProductionObservation } from "./production-queue.ts";
 import { readFileSync } from "node:fs";
 import {
   assertSharedProductionRepository,
@@ -485,7 +486,7 @@ export function controlProduction(
         "Produktion pausiert. Laufende Schritte dürfen ihre Ergebnisse speichern.";
       syncDesignCardStatus(data, order);
     }
-    store.writeMeta("production-stall", null);
+    resetProductionObservation(store);
   } else {
     ensure(
       !orders.some((o) => work(o).some((t) => t.status === "running")),
