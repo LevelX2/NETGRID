@@ -1288,6 +1288,7 @@ export type ChoicePresentationKey =
   | "program_reserve"
   | "reserve_trade"
   | "corp_hand_archive_discard"
+  | "card_effect_discard_from_grip"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
   | "corp_root_to_hq"
@@ -1703,7 +1704,25 @@ export type ChoiceRequest = {
   };
 };
 
+export type CardEffectDiscardContinuation = {
+  kind: "card_effect_on_play" | "card_effect_activated";
+  sourceCardId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  sourceAbilityId: CanonicalCapabilityId;
+  discardEffectIndex: number;
+  nextEffectIndex: number;
+  creditGainOrdinal: number;
+  originalActionPayload: LegalActionPayload;
+};
+
 export type ChoiceContinuation =
+  | {
+      family: "card_effect_discard_from_grip";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      createdAtStateVersion: number;
+    }
   | {
       family: "optional_trace";
       originActionId: string;
@@ -3700,6 +3719,7 @@ export type GameState = {
   pendingCorpDraw?: CorpDrawTransaction;
   /** Ordered card effects resume only after the actual Runner draw and its choices. */
   pendingCardEffectDrawContinuation?: CardEffectDrawContinuation;
+  pendingCardEffectDiscardContinuation?: CardEffectDiscardContinuation;
   runnerDrawSequence?: RunnerDrawSequence;
   imminentEvent?: ImminentEvent;
   temporaryProgramInstallReturns?: TemporaryProgramInstallReturn[];
@@ -4352,9 +4372,10 @@ export type RunnerSuccessfulRunFortIceTrashQuote = {
 /**
  * Actor-private planning projection for a currently legal Runner draw action,
  * including direct on-play and installed abilities. Source-card consumption
- * is separate from this draw-only net hand delta.
- * It separates gross draws from the post-draw disposition so consumers do not
- * mistake Crash Everett's extra card visibility for net hand growth.
+ * is separate from this signed net hand delta.
+ * It separates gross draws from mandatory dispositions (draw replacements
+ * and ordered full-hand discards). Dispositions can exceed gross draws when
+ * existing hand cards are discarded, so net hand growth can be negative.
  */
 export type RunnerDrawProjection = {
   schemaVersion: typeof RUNNER_DRAW_PROJECTION_SCHEMA_VERSION;

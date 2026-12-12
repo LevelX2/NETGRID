@@ -1,5 +1,6 @@
 import { boundReserveTradeProjection } from "../runner/hand-development/optional-grip-install";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
+import { boundHandDiscardProjection } from "../runner/hand-development/hand-discard-choice";
 import { boundStackInspectionProjection } from "../runner/hand-development/stack-inspection";
 import { boundRunSpendDeclarationProjection } from "../runner/run-window/run-window-spend-declaration";
 import { boundRunStartExposureProjection } from "../runner/run-window/run-window-start-exposure";
@@ -853,6 +854,10 @@ function offersForHeads(params: {
         params.input.legalActions.find(
           (a) => a.actionId === candidate.actionId,
         )!,
+        record.route.instance.moduleState,
+      ) ??
+      boundHandDiscardProjection(
+        params.input,
         record.route.instance.moduleState,
       ) ??
       boundStackInspectionProjection(

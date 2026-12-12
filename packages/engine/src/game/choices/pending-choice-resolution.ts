@@ -1,3 +1,5 @@
+import { HAND_DISCARD_SOURCE } from "../../ability-engine/hand-discard";
+import { resolveCardEffectDiscard } from "./card-effect-discard";
 import {
   PRINTED_DRAW_SOURCE,
   resolvePrintedDrawChoice,
@@ -308,6 +310,10 @@ function resolvePendingChoiceDomain(
   }
   if (state.pendingChoice.source === "setup.mulligan") {
     host.setup.resolveSetupMulliganChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === HAND_DISCARD_SOURCE) {
+    resolveCardEffectDiscard(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === "discard_phase") {

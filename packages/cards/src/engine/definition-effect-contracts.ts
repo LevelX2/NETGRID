@@ -47,6 +47,11 @@ export type CardEffectImplementation =
   | CancelSuccessfulTraceEffectImplementation
   | AddBadPublicityIfCancelledTraceHasNonTagEffectImplementation
   | DrawCardsEffectImplementation
+  | {
+      kind: "discard_from_grip";
+      amount: number;
+      visibility: "hidden_info_barrier";
+    }
   | LoseCreditsEffectImplementation
   | AddTagsEffectImplementation
   | RemoveTagsEffectImplementation

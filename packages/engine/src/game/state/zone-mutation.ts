@@ -36,6 +36,40 @@ export function trashRunnerGripCardToHeap(
   });
 }
 
+/** Ordinary hand discard, distinct from trash and installed leave effects. */
+export function discardHandCard(
+  state: GameState,
+  side: "runner" | "corp",
+  cardId: CardInstanceId,
+): void {
+  const card = state.cardInstances[cardId];
+  const hand = side === "runner" ? state.runner.grip : state.corp.hq;
+  if (
+    !card ||
+    card.owner !== side ||
+    card.zone.side !== side ||
+    card.zone.zone !== (side === "runner" ? "grip" : "hq") ||
+    !hand.includes(cardId)
+  )
+    throw Error("hand_discard_card_not_in_hand");
+  removeFromAllZones(state, cardId);
+  if (side === "runner") {
+    state.runner.heap.push(cardId);
+    Object.assign(card, {
+      faceup: true,
+      rezzed: true,
+      zone: { side, zone: "heap" },
+    });
+  } else {
+    state.corp.archives.push(cardId);
+    Object.assign(card, {
+      faceup: false,
+      rezzed: false,
+      zone: { side, zone: "archives" },
+    });
+  }
+}
+
 export function ensureSpecialZones(state: GameState): SpecialZoneState {
   state.specialZones ??= { setAside: [], removedFromGame: [] };
   state.specialZones.setAside ??= [];

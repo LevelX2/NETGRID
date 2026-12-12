@@ -1,3 +1,4 @@
+import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
   CardDefinition,
   CardCreditGainContinuation,
@@ -145,8 +146,11 @@ export function executeOnPlayCardImplementationAbility(
         damageSuspended ||
         effectSuspended ||
         runnerDrawSuspended ||
+        state.pendingChoice?.source === HAND_DISCARD_SOURCE ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
+      discardFromGrip: (amount) =>
+        startCardEffectDiscard(state, legalAction, cardId, amount),
       drawCards: (side, amount) => {
         const drawn = deps.drawCards(state, side, amount);
         if (
@@ -501,6 +505,20 @@ export function executeOnPlayCardImplementationAbility(
     ...result.publicPayload,
   };
   deps.appendResolvedEffectsToPayload(legalAction, result.resolvedEffects);
+  if (state.pendingChoice?.source === HAND_DISCARD_SOURCE) {
+    if (result.suspendedAtEffectIndex === undefined)
+      throw Error("hand_discard_continuation_not_suspended");
+    state.pendingCardEffectDiscardContinuation = {
+      kind: "card_effect_on_play",
+      sourceCardId: cardId,
+      sourceDefinitionId: definition.id,
+      sourceAbilityId: binding.sourceAbilityId,
+      discardEffectIndex: result.suspendedAtEffectIndex,
+      nextEffectIndex: result.suspendedAtEffectIndex + 1,
+      creditGainOrdinal: result.creditGainOrdinal,
+      originalActionPayload: structuredClone(effectPayload ?? {}),
+    };
+  }
   if (result.suspendedAtEffectIndex === undefined && deferredTagIndex >= 0)
     suspendRunner(deferredTagIndex, result.creditGainOrdinal, "tag_choice");
   if (result.suspendedAtEffectIndex !== undefined) {

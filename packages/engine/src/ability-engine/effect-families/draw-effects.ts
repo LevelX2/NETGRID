@@ -32,6 +32,20 @@ export function executeDrawEffect(input: CardEffectFamilyInput): boolean {
   const { context, effect, index, publicPayload, resolvedEffects, runtime } =
     input;
 
+  if (effect.kind === "discard_from_grip") {
+    runtime.assertPositiveIntegerAmount("discard_from_grip", effect.amount);
+    runtime.assertHiddenInfoBarrierVisibility(
+      "discard_from_grip",
+      effect.visibility,
+    );
+    if (!context.discardFromGrip)
+      throw Error("discard_from_grip_execution_context_missing");
+    runtime.mergePublicPayload(
+      publicPayload,
+      context.discardFromGrip(effect.amount).publicPayload,
+    );
+    return true;
+  }
   if (effect.kind !== "draw_cards") return false;
 
   runtime.assertPositiveIntegerAmount("draw_cards", effect.amount);

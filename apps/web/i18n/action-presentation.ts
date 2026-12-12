@@ -311,6 +311,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceStoredAccessLimitDecline: "Decline · keep source",
   choicePromptCorpRootToHq:
     "Overload and pay {credits} credits to return 1 other agenda or node from this fort to HQ. Select no card to decline for free.",
+  choicePromptHandDiscard:
+    "Discard the required number of cards of your choice from your hand.",
+  actionDrawDiscardGain:
+    "Draw {draw} {drawCards}, discard {discard} {discardCards} and gain {gain} {credits}",
   choicePromptCorpHandArchiveDiscard:
     "Discard the required number of cards from HQ",
   choicePromptCorpHandArchiveBottom:
@@ -960,6 +964,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceStoredAccessLimitDecline: "Verzichten · Quelle behalten",
   choicePromptCorpRootToHq:
     "Überlasten und {credits} Credits zahlen, um 1 andere Agenda oder 1 anderen Node aus diesem Fort nach HQ zurückzunehmen. Ohne Kartenauswahl kostenfrei verzichten.",
+  choicePromptHandDiscard:
+    "Wirf die geforderte Anzahl Karten deiner Wahl aus deiner Hand ab.",
+  actionDrawDiscardGain:
+    "{draw} {drawCards} ziehen, {discard} {discardCards} abwerfen und {gain} {credits} erhalten",
   choicePromptCorpHandArchiveDiscard:
     "Die geforderte Anzahl Karten aus HQ abwerfen",
   choicePromptCorpHandArchiveBottom:
@@ -1615,6 +1623,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceStoredAccessLimitDecline: "Renoncer · conserver la source",
   choicePromptCorpRootToHq:
     "Surcharger et payer {credits} crédits pour reprendre 1 autre projet ou nœud de ce fort en QG. Ne sélectionner aucune carte pour renoncer gratuitement.",
+  choicePromptHandDiscard:
+    "Défaussez le nombre requis de cartes de votre choix de votre main.",
+  actionDrawDiscardGain:
+    "Piocher {draw} {drawCards}, défausser {discard} {discardCards} et gagner {gain} {credits}",
   choicePromptCorpHandArchiveDiscard:
     "Défausser le nombre requis de cartes du QG",
   choicePromptCorpHandArchiveBottom:

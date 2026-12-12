@@ -416,6 +416,22 @@ function choiceContinuation(
   }
   if (choice.side === "runner") {
     const continuation = choice.continuation;
+    if (continuation?.family === "card_effect_discard_from_grip") {
+      const paid = state.pendingCardEffectDiscardContinuation;
+      if (
+        choice.source !== "card_effect.discard_from_grip" ||
+        choice.kind !== "select_cards" ||
+        choice.visibility !== "hidden_info_barrier" ||
+        continuation.originActionId !== legalAction.actionId ||
+        continuation.createdAtStateVersion !== choice.stateVersion ||
+        continuation.sourceCardInstanceId !== choice.sourceCardInstanceId ||
+        continuation.sourceCardDefinitionId !== choice.sourceCardDefinitionId ||
+        paid?.sourceCardId !== choice.sourceCardInstanceId ||
+        paid?.sourceDefinitionId !== choice.sourceCardDefinitionId
+      )
+        throw Error("hand_discard_continuation_origin_invalid");
+      return continuation;
+    }
     if (
       continuation?.family === "runner_hidden_draw_keep_or_top_replacement" &&
       (continuation.originActionId.length > 0 ||

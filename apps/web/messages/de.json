@@ -2678,6 +2678,8 @@
       "normalMaintenanceDraw_opened": "Wartung an {target} abgeschlossen. {source}: Runner wählt, ob er {amount} Karten zieht.",
       "normalMaintenanceDraw_declined": "{source}: Nach der Wartung an {target} auf das Ziehen verzichtet.",
       "normalMaintenanceDraw_pending": "{source}: Nach der Wartung an {target} bisher {amount} Karten gezogen; Ziehfolge noch offen.",
+      "handDiscardPending": "{source}: Der Runner muss jetzt {count} {count, plural, one {Karte seiner Wahl} other {Karten seiner Wahl}} aus seiner Hand abwerfen.",
+      "handDiscardResolved": "{source}: {subject} wirft {count} {count, plural, one {Karte} other {Karten}} aus der Hand auf den Heap ab.",
       "onPlayTagsOffered": "{source}: Der Runner darf jetzt bis zu {amount} {amount, plural, one {Tag} other {Tags}} kostenlos entfernen.",
       "onPlayTagsDeclined": "{subject}: durch {source} keine Tags entfernt; {remaining} {remaining, plural, one {Tag bleibt} other {Tags bleiben}}.",
       "onPlayTagsRemoved": "{subject}: durch {source} {amount} {amount, plural, one {Tag} other {Tags}} entfernt; {remaining} {remaining, plural, one {Tag bleibt} other {Tags bleiben}}.",

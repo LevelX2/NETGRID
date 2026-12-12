@@ -420,6 +420,10 @@ import { addRunnerRunWindowDispositions } from "../runner/run-window/run-window-
 import { resolvePlanBoundRunnerHiddenDrawChoice } from "../runner/run-window/run-window-hidden-draw-continuation";
 import { normalMaintenanceDrawDevelopments } from "../runner/hand-development/normal-maintenance-draw";
 import {
+  handDiscardChoiceSource,
+  handDiscardDevelopments,
+} from "../runner/hand-development/hand-discard-choice";
+import {
   isStackInspectionChoice,
   stackInspectionDevelopments,
 } from "../runner/hand-development/stack-inspection";
@@ -3640,6 +3644,7 @@ function prepareRunnerDomain(
         ...runnerUniqueCleanupDevelopments(input, candidates),
         ...normalMaintenanceDrawDevelopments(input, candidates),
         ...stackInspectionDevelopments(input, candidates, discardKeepScore),
+        ...handDiscardDevelopments(input, candidates, discardKeepScore),
         ...optionalGripInstallDevelopments(
           input,
           candidates,
@@ -4434,6 +4439,8 @@ function resolveEngineWindow(
       "ice_encounter.optional_counter_subroutine" ||
     context.input.playerView.pendingChoice?.source ===
       "ice_encounter.optional_strength_counter" ||
+    context.input.playerView.pendingChoice?.source ===
+      handDiscardChoiceSource ||
     isStackInspectionChoice(
       context.input.playerView.pendingChoice?.source ?? "",
     ) ||

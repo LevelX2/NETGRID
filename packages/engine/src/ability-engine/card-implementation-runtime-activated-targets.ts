@@ -58,7 +58,7 @@ import type {
   CardEffectImplementation,
 } from "./definition-types";
 import { actionCapacityLegalActionPayloadForEffects } from "./card-implementation-action-capacity";
-import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
+import { runnerOrderedHandProjection } from "./ordered-hand-projection";
 import {
   activatedAbilityBindingPayload,
   type ActivatedAbilityBinding,
@@ -133,16 +133,11 @@ export function activatedAbilityPayload(
     0,
   );
   const runnerDrawPayload =
-    controller === "runner" && directCardDraw > 0 && state
-      ? runnerDirectDrawProjectionPayload(
-          state,
-          ability.effects.flatMap((effect) =>
-            effect.kind === "draw_cards" &&
-            (effect.recipient === "runner" || effect.recipient === "controller")
-              ? [effect.amount]
-              : [],
-          ),
-        )
+    controller === "runner" &&
+    (directCardDraw > 0 ||
+      ability.effects.some((e) => e.kind === "discard_from_grip")) &&
+    state
+      ? runnerOrderedHandProjection(state, ability.effects)
       : undefined;
   const advancementDistribution = distributeAdvancementCountersEffect(ability);
   const advancementMove = ability.effects.find(
@@ -206,6 +201,18 @@ export function activatedAbilityPayload(
     restrictedCreditEffect.visibility === "public" &&
     Number.isSafeInteger(restrictedCreditEffect.amount) &&
     restrictedCreditEffect.amount > 0;
+  const discardEffect = ability.effects[1];
+  const drawDiscardGain =
+    ability.effects.length === 3 &&
+    ability.effects[0]?.kind === "draw_cards" &&
+    discardEffect?.kind === "discard_from_grip" &&
+    ability.effects[2]?.kind === "gain_credits" &&
+    ability.effects[0].recipient === "controller" &&
+    ability.effects[2].recipient === "controller" &&
+    ability.effects[2].condition === undefined &&
+    ability.costs.every(
+      (cost) => cost.kind === "action" || cost.kind === "credit",
+    );
   const totalImmediateCreditGain =
     hostedCreditTakeAmount +
     directCreditGain +
@@ -256,6 +263,14 @@ export function activatedAbilityPayload(
       ? {
           cardImplementationEffectKind: "draw_cards",
           drawCardsRequestedAmount: directCardDraw,
+        }
+      : {}),
+    ...(drawDiscardGain
+      ? {
+          cardImplementationEffectKind: "draw_discard_gain",
+          drawCardsRequestedAmount: directCardDraw,
+          discardCardsRequestedAmount: discardEffect.amount,
+          gainCreditsAmount: directCreditGain,
         }
       : {}),
     ...(directCardDraw > 0

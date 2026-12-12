@@ -18,6 +18,10 @@ import {
 
 import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
 import {
+  handDiscardChoiceSource,
+  selectedHandDiscard,
+} from "../runner/hand-development/hand-discard-choice";
+import {
   isStackInspectionChoice,
   selectedStackInspection,
 } from "../runner/hand-development/stack-inspection";
@@ -555,6 +559,11 @@ export function selectedChoicesForDecision(
       selectableOptions,
       selectedOptionIds,
       resolverId,
+    );
+  if (input.side === "runner" && choice.source === handDiscardChoiceSource)
+    return resolved(
+      selectedHandDiscard(input, action, currentPortfolio),
+      "bound_runner_hand_discard",
     );
   if (input.side === "runner" && isStackInspectionChoice(choice.source))
     return resolved(
