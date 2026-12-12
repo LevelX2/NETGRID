@@ -105,7 +105,7 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
     });
   });
 
-  it.each([7, 12])(
+  it.each([6, 7, 12])(
     "uses only actually funded central defense before extra remote staging: %i credits",
     (credits) => {
       const capture = loadCapture();
@@ -126,23 +126,27 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
         (a) => a.actionId === decision.actionId,
       )!;
       expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
-      if (credits === 7) {
-        expect(action.type).toBe("gain_credit");
-        expectCurrentPlanBinding(input, decision, {
-          root: "corp.economy",
-          executor: "corp.economy",
-        });
+      // The same HQ installation is legal on both sides of the funding boundary.
+      const hqOffer = input.legalActions.find(
+        (offer) =>
+          offer.type === "install_card" &&
+          offer.payload?.serverId === "hq" &&
+          offer.payload.placement === "ice" &&
+          offer.payload.postInstallRezQuoteFinalCredits === 6,
+      );
+      expect(hqOffer?.costs).toEqual([{ clicks: 1, credits: 1 }]);
+      expectCurrentPlanBinding(input, decision, {
+        root: "corp.defend_servers",
+        executor: "corp.defend_servers",
+      });
+      if (credits === 6) {
+        expect(action.type).toBe("draw_card");
       } else {
-        // The current private exposure and payable protection select R&D. HQ is
-        // not entitled to an unconditional installation from its historical name.
         expect(action).toMatchObject({
           type: "install_card",
-          payload: { serverId: "rd" },
+          payload: { placement: "ice", serverId: credits === 7 ? "hq" : "rd" },
         });
-        expectCurrentPlanBinding(input, decision, {
-          root: "corp.defend_servers",
-          executor: "corp.defend_servers",
-        });
+        if (credits === 7) expect(action.actionId).toBe(hqOffer?.actionId);
       }
       if (!decision.actionId) throw Error("Missing current native action");
       const applied = applyAction(model.state, {
@@ -167,7 +171,13 @@ describe("match d602f9af7bf40b06 strategic remote prebuild", () => {
           before.corp.credits -
             action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
         );
-      } else expect(applied.state.corp.credits).toBe(before.corp.credits + 1);
+        expect(applied.state.corp.credits).toBeGreaterThanOrEqual(
+          Number(action.payload?.postInstallRezQuoteFinalCredits),
+        );
+      } else {
+        expect(applied.state.corp.hq).toHaveLength(before.corp.hq.length + 1);
+        expect(applied.state.corp.credits).toBe(before.corp.credits);
+      }
       const replay = replayEvents(
         before,
         applied.state.eventLog.filter(
