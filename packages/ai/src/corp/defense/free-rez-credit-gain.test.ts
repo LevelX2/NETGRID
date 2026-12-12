@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AiDecisionInput, GameState } from "@netgrid/shared";
@@ -136,7 +137,9 @@ describe("Engine-certified costless ICE credit gain under Defense", () => {
   );
   it("retains the native no-gate Minotaur decline", () => {
     const input = inputFor(capture().states.noGateMinotaur);
-    expect(chooseAiAction(input).actionId).toBe("c6");
+    expect(chooseAiAction(input).actionId).toBe(
+      currentOffer(input, "decline_rez").actionId,
+    );
     expect(routeFor(input)).toBeUndefined();
   });
   it("does not claim income consumed by actual Corp credit debt", () => {
@@ -148,7 +151,9 @@ describe("Engine-certified costless ICE credit gain under Defense", () => {
     const before = hashGameState(state),
       input = inputFor(state);
     expect(routeFor(input)).toBeUndefined();
-    expect(chooseAiAction(input).actionId).toBe("c6");
+    expect(chooseAiAction(input).actionId).toBe(
+      currentOffer(input, "decline_rez").actionId,
+    );
     expect(hashGameState(state)).toBe(before);
     expect(state.actionEconomy.corpCreditForfeitDebt.remaining).toBe(3);
   });

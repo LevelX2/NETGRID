@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import type { RunnerRunTargetEvaluation } from "../../run-analysis/runner-run-target-types";
 import type { RunnerPreparedRunOpportunity } from "./recurring-economy-types";
 import { describe, expect, it } from "vitest";
@@ -106,7 +107,7 @@ describe("assessRunnerRecurringEconomyRunHorizon", () => {
     ready: true,
     terminal: false,
     serverId: "hq",
-    parentPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+    parentPlanInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
     value: 1800,
     fundingGap: 0,
   };

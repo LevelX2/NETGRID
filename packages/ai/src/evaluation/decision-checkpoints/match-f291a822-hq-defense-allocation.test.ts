@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { createGameAfterSetup, getLegalActions } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
@@ -55,7 +56,7 @@ describe("match f291a822 HQ defense allocation", () => {
       decision.decisionDebug?.planFirstDecision?.selectedPlan,
     ).toMatchObject({
       moduleId: "corp.defend_servers",
-      instanceId: "penw02zfrkklof54c2nuye5att",
+      instanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
     });
     expect(decision.decisionDebug?.planFirstDecision?.selectionAuthority).toBe(
       "turn_plan_commitment",
@@ -65,7 +66,7 @@ describe("match f291a822 HQ defense allocation", () => {
         0,
       ),
     ).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       rootModuleId: "corp.defend_servers",
       nodes: [{ semanticActionType: "install.card" }],
     });

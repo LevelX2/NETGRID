@@ -181,13 +181,9 @@ describe("hardened decision contracts on real Engine inputs", () => {
         upgradePlacementParams(withIceInput, rasminWithIce),
       ),
     ).toBeUndefined();
-    expect(
-      eligible.decisionDebug?.detailSections?.find(
-        (section) => section.id === "plan_portfolio",
-      )?.items,
-    ).not.toContain(
-      "pd9yivlpfftxr2bt4err26srvo",
-    );
+    const assessment = eligible.decisionDebug!.planFirstDecision!.assessmentEvidenceCodes;
+    expect(assessment).toBeDefined();
+    expect(assessment).not.toContain("corp_missing_concrete_defense_draw:rd");
   });
 
   it("allows Research Bunker placement only for an active Research agenda without granting free action authority", () => {

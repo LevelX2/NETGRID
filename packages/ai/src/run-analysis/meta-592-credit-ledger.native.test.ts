@@ -1,3 +1,5 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -175,7 +177,7 @@ it("does not build a lasting recurring engine from the actual end-of-turn-bounce
   const before = JSON.stringify(input),
     d = chooseAiAction(input);
   expect(input.legalActions.some((a) => a.actionId === d.actionId)).toBe(true);
-  expect(d.actionId).toBe("rb");
+  expect(d.actionId).toBe(currentOffer(input, "gain_credit").actionId);
   expect(
     residentPlanPortfolioSnapshot(input)!.instances.some(
       (x) =>
@@ -197,7 +199,7 @@ it("binds the actual last-chance remote funding head to the one-credit break rou
     cp.runtime,
   );
   const d = chooseAiAction(input);
-  expect(d.actionId).toBe("rb");
+  expect(d.actionId).toBe(currentOffer(input, "gain_credit").actionId);
   expect(d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
     "runner.economy",
   );
@@ -209,7 +211,7 @@ it("binds the actual last-chance remote funding head to the one-credit break rou
   expect((fund!.moduleState as any).need).toMatchObject({
     gap: 1,
     targetCredits: 1,
-    parentPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+    parentPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
   });
   expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
 });

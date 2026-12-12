@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { applyAction, getPlayerView, hashGameState } from "@netgrid/engine";
@@ -81,7 +82,7 @@ it("loads before a recoverable floor payout and funds the same next-turn R&D tar
       );
     }
     let state = f.state;
-    const targetActionId = "rs.rd";
+    let targetActionId: string | undefined;
     const targetCredits = 11;
     const steps: {
       side: Side;
@@ -108,9 +109,11 @@ it("loads before a recoverable floor payout and funds the same next-turn R&D tar
       );
       // Compare both financing routes against the same next-turn R&D action.
       const followingRunnerTurn = side === "runner" && state.turnSerial !== undefined && state.turnSerial > initialTurn;
-      const comparisonActionId = input.playerView.own.credits >= targetCredits
-        ? targetActionId
-        : oldCashout ? "rb" : cashout?.actionId;
+      if (followingRunnerTurn && input.playerView.own.credits >= targetCredits)
+        targetActionId = currentOffer(input, "start_run", "rd").actionId;
+      const comparisonActionId = followingRunnerTurn && oldCashout && !targetActionId
+        ? currentOffer(input, "gain_credit").actionId
+        : targetActionId ?? cashout?.actionId;
       const controlled = followingRunnerTurn || (oldCashout && n === 0);
       const decision = controlled
         ? { actionId: followingRunnerTurn ? comparisonActionId : cashout?.actionId }
@@ -162,6 +165,7 @@ it("loads before a recoverable floor payout and funds the same next-turn R&D tar
       });
       if (action.type === "start_run") break;
     }
+    expect(targetActionId).toBeDefined();
     expect(steps.at(-1)?.actionId).toBe(targetActionId);
     let replay = f.state;
     for (const step of steps) {

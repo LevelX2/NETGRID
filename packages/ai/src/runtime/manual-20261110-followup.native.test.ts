@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -54,7 +55,7 @@ it("passes the captured Classic profile into the known-path trace hazard quote",
   const input = capture("runner-d44");
   expect(input.playerView.traceRulesProfile).toBe("classic_blind");
   const target = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.hq",
+    (t) => t.actionId === currentOffer(input, "start_run", "hq").actionId,
   )!;
   const hazard = target.visibleIceRunHazards!.find(
     (h) => h.kind === "trace_tag",
@@ -84,7 +85,7 @@ it("caps the historical Classic Hunter bid at the cheapest guaranteed fixed effe
 it("keeps the last distinct tag enabler over redundant payoffs in the captured discard", () => {
   const input = capture("corp-d37");
   const result = chooseAiAction(input);
-  expect(result.actionId).toBe("cn");
+  expect(result.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
   expect(result.selectedChoices?.choiceId).toBe(
     input.playerView.pendingChoice!.choiceId,
   );

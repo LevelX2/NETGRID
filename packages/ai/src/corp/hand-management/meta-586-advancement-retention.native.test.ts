@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -29,10 +30,26 @@ it("retains counter creation ahead of a transfer operation without an installed 
     cp.runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("cn");
+  const choice = input.playerView.pendingChoice!;
+  const discard = currentOffer(input, "resolve_choice");
+  const optionFor = (definitionId: number) => {
+    const cards = input.playerView.own.gripOrHq.filter(
+      (card) => card.definitionId === definitionId,
+    );
+    expect(cards).toHaveLength(1);
+    const options = choice.options.filter(
+      (option) => option.value === cards[0]!.instanceId && option.selectable !== false,
+    );
+    expect(options).toHaveLength(1);
+    return options[0]!.id;
+  };
+  const transfer = optionFor(503);
+  const creation = optionFor(516);
+  expect(transfer).not.toBe(creation);
+  expect(decision.actionId).toBe(discard.actionId);
   expect(decision.selectedChoices).toEqual({
-    choiceId: "discard_corp_64",
-    selectedOptionIds: ["card_c33x"],
+    choiceId: choice.choiceId,
+    selectedOptionIds: [transfer],
   });
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,

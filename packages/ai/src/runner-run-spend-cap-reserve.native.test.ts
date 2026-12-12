@@ -1,3 +1,4 @@
+import { currentOffer } from "./test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "./ai-runtime-public-entrypoints";
@@ -54,9 +55,9 @@ it("does not promise ordinary cash beyond the exact run spending cap for unknown
   expect(JSON.stringify(value)).toBe(before);
 });
 it("preserves the unrestricted ordinary run and its cash reserve", () => {
-  expect(
-    targets(input()).find((x) => x.actionId === "rs.rd"),
-  ).toMatchObject({
+  const value = input();
+  const run = currentOffer(value, "start_run", "rd");
+  expect(targets(value).find((x) => x.actionId === run.actionId)).toMatchObject({
     recommendation: "run_now",
     prerunReserveQuote: {
       status: "satisfied",

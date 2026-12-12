@@ -1,3 +1,4 @@
+import { expectedPlanId } from "./test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "./runtime/ai-decision-input";
@@ -64,11 +65,11 @@ describe("native R&D access/removal binding through the AI input DTO", () => {
     );
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
-      leafExecutorInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
+      rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
+      leafExecutorInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
       selectedStep: {
-        planInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
-        stepId: "pa90fufw9vc5bkshp96ztlryxl:pressure:rd",
+        planInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
+        stepId: `${expectedPlanId("runner.pressure_central", "central:rd")}:pressure:rd`,
       },
       route: {
         actionId: "rs.rd",

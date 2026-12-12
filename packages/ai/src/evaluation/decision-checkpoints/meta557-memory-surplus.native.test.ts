@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -96,7 +97,7 @@ describe("pairing 557 memory sacrifice values only the current deficit", () => {
     const pf = result.decisionDebug!.planFirstDecision!;
     expect(result.fallbackUsed).toBe(false);
     expect(result.timeoutUsed).toBe(false);
-    expect(result.actionId).toBe("rn");
+    expect(result.actionId).toBe(currentOffer(cp.input, "resolve_choice").actionId);
     expect(result.selectedChoices).toEqual({
       choiceId: "runner_program_trash_before_install_172",
       selectedOptionIds: [

@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { applyAction, hashGameState, validateGameState } from "@netgrid/engine";
 import type { GameState, PlayerAction } from "@netgrid/shared";
@@ -37,7 +38,7 @@ it("resolves the native Cinderella hardware choice from its numeric definition",
   const decision = chooseAiAction(input, simulationEngineRuntimeOptions(state));
   const selected = decision.selectedChoices;
   if (
-    decision.actionId !== "cn" ||
+    decision.actionId !== currentOffer(input, "resolve_choice").actionId ||
     selected?.choiceId !== choice.choiceId ||
     !Array.isArray(selected.selectedOptionIds) ||
     selected.selectedOptionIds.length !== 1

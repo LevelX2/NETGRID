@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -57,7 +58,7 @@ it("continues the harmless remaining routine without spending the pass-fee reser
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(plan.selectedPlan!.moduleId).toBe("runner.convert_run_window");
   expect(plan.rootPlanInstanceId).toBe(
-    "pa90fufw9vc5bkshp96ztlryxl",
+    expectedPlanId("runner.pressure_central", "central:rd"),
   );
   expect(plan.route).toMatchObject({
     actionId: continuation.actionId,
@@ -93,7 +94,7 @@ it("rejects the unaffordable Rasmin suffix and pumps the funded hosted breaker",
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(plan.selectedPlan!.moduleId).toBe("runner.convert_run_window");
   expect(plan.rootPlanInstanceId).toBe(
-    "pa90fufw9vc5bkshp96ztlryxl",
+    expectedPlanId("runner.pressure_central", "central:rd"),
   );
   expect(plan.route).toMatchObject({
     actionId: action.actionId,

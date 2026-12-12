@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -234,7 +235,7 @@ it("keeps the native terminal remote search with one guaranteed funding click (S
   expect(
     gaps.some(
       (g) =>
-        g.targetRunActionId === "rs.r1" &&
+        g.targetRunActionId === currentOffer(input, "start_run", "r1").actionId &&
         g.directSearchActionIds.includes(d.actionId!),
     ),
   ).toBe(true);

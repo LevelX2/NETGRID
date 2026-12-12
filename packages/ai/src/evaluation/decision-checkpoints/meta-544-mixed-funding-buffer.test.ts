@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
@@ -61,7 +62,7 @@ function funding(cp: ReturnType<typeof native>, server: string) {
     actionCandidates: candidates,
   };
   const targets = evaluateRunnerRunTargets(params);
-  const target = targets.find((t) => t.actionId === "rs." + server)!;
+  const target = targets.find(byCurrentRun(input, server))!;
   expect(target).toBeDefined();
   return {
     target,
@@ -140,7 +141,7 @@ it("uses independent R&D pressure while the remote mixed funding route remains i
   });
   expect(funding(cp, "r1").support?.routeActionIds ?? []).toHaveLength(0);
   const { action, plan, decision } = decide(cp);
-  expect(action.actionId).toBe("rs.rd");
+  expect(action.actionId).toBe(currentOffer(cp.input, "start_run", "rd").actionId);
   expectCurrentPlanBinding(cp.input, decision, {
     root: "runner.pressure_central",
     executor: "runner.pressure_central",
@@ -150,7 +151,7 @@ it("uses independent R&D pressure while the remote mixed funding route remains i
 });
 it("preserves ordinary credit funding when the current hand reserve already fits", () => {
   const cp = native(7, 80);
-  expect(funding(cp, "r1").support?.routeActionIds[0]).toBe("rb");
+  expect(funding(cp, "r1").support?.routeActionIds[0]).toBe(currentOffer(cp.input, "gain_credit").actionId);
   expectCurrentPlanBinding(cp.input, decide(cp).decision, {
     root: "runner.contest_remote",
     executor: "runner.economy",

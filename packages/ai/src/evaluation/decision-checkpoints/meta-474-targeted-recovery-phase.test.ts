@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -65,7 +66,7 @@ it.each([
       );
     }
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("r8");
+    expect(decision.actionId).toBe(currentOffer(input, "draw_card").actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(
       input.legalActions.some(

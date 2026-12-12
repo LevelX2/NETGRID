@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -244,7 +245,7 @@ it.each(["minimum_liquidity", "unknown_path"] as const)(
       deckCapabilities: input.ownDeckCapabilities!,
     }).find((candidate) => candidate.targetServerId === "hq")!;
     expect(["run_now", "run_if_free"]).not.toContain(target.recommendation);
-    expect(action.actionId).not.toBe("rs.hq");
+    expect(action.actionId).not.toBe(currentOffer(input, "start_run", "hq").actionId);
   },
 );
 

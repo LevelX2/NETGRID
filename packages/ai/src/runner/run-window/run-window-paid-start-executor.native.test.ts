@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { expect, it } from "vitest";
@@ -81,7 +82,7 @@ it("resumes the paid Disgruntled Ice Technician Run under the original R&D owner
       result.portfolio,
     ),
   ).toMatchObject({
-    actionId: "rn",
+    actionId: currentOffer(traceInput, "resolve_choice").actionId,
     origin: {
       rootPlanInstanceId: origin.rootPlanInstanceId,
       leafPlanInstanceId: origin.executorInstanceId,

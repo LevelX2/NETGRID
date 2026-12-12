@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -52,7 +53,7 @@ it("continues the admitted terminal unknown-root contest across a nonlethal dama
     d = chooseAiAction(cp.input);
   expect(JSON.stringify(cp.input)).toBe(unchanged);
   expect(d).toMatchObject({
-    actionId: "r5",
+    actionId: currentOffer(cp.input, "continue_run").actionId,
     fallbackUsed: false,
     timeoutUsed: false,
   });

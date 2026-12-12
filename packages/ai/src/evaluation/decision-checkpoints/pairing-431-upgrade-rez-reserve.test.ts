@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expect, it } from "vitest";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-431-upgrade-rez-reserve-d7.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -31,7 +32,7 @@ it("preserves the only funded ICE instead of buying support for an unrezable tar
     capture.runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("c9");
+  expect(decision.actionId).toBe(currentOffer(input, "end_turn").actionId);
   expect(decision.fallbackUsed).toBe(false);
   expect(
     decision.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId,

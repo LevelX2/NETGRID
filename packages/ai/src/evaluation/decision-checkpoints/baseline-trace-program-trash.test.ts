@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -78,7 +79,7 @@ it.each(["classic_blind", "modern_open"] as const)(
     const decision = chooseAiAction(input);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.timeoutUsed).toBe(false);
-    expect(decision.actionId).toBe("cn");
+    expect(decision.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
     const pf = decision.decisionDebug!.planFirstDecision!;
     expect(pf.lane).toBe("plan");
     expect(pf.selectedPlan?.moduleId).toBe("corp.defend_servers");

@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import {
   applyAction,
@@ -147,7 +148,7 @@ it("preserves that choice across the actual consecutive Corp decision inputs", (
     cp = native(11, 60);
   restore(previous);
   const end = chooseAiAction(previous.input);
-  expect(end.actionId).toBe("c9");
+  expect(end.actionId).toBe(currentOffer(previous.input, "end_turn").actionId);
   const { action } = decide(cp);
   expect(action.type).toBe("advance_card");
   expect(action.source).toBe("c2l1");

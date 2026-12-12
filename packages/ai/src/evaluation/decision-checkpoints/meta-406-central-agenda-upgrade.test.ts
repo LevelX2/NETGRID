@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -25,12 +27,12 @@ it("SP-297 does not spend seven credits on a central agenda discount to clear HQ
     "cc.c3md.hq.c3md";
   expect(input.legalActions.some((a) => a.actionId === actionId)).toBe(true);
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("cb");
+  expect(decision.actionId).toBe(currentOffer(input, "gain_credit").actionId);
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     rootPlanInstanceId:
-      "p37hwqpz2stsm5nyrch309q9pr",
+      expectedPlanId("corp.economy", "economy-residual-capacity:corp:16"),
     leafExecutorInstanceId:
-      "p37hwqpz2stsm5nyrch309q9pr",
+      expectedPlanId("corp.economy", "economy-residual-capacity:corp:16"),
     route: {
       actionId: decision.actionId,
       stateVersion: input.playerView.stateVersion,

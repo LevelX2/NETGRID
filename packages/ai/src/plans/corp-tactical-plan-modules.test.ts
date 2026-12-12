@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { compactCampaignId } from "./compact-plan-identity";
 import type { CorpCorePlanDomain } from "./corp-core-plan-contracts";
@@ -470,7 +471,7 @@ describe("Corp tactical plan modules", () => {
       ...signal,
       phase: "draw_for_plan" as const,
       actionIds: [draw.actionId],
-      parentPlanInstanceId: "p2p7bi93nhut6wvl9yi754dfw8",
+      parentPlanInstanceId: expectedPlanId("corp.create_score_window", "target"),
       parentNeedId: "draw-one",
     };
 
@@ -509,7 +510,7 @@ describe("Corp tactical plan modules", () => {
     };
     const handSignal = {
       handPlanId: "draw-for-plan",
-      parentPlanInstanceId: "pa1d7j8c33k25iup8n8nyo9r2g",
+      parentPlanInstanceId: expectedPlanId("corp.score_agenda", "general"),
       parentNeedId: "score-material:general",
       phase: "draw_for_plan" as const,
       agendaCount: 0,

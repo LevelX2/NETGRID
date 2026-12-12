@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
 import captureJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-432-priority-wreck-d306.json";
@@ -23,12 +25,12 @@ it("keeps the central executor and actual access instead of consuming a zero-yie
   );
   const decision = chooseAiAction(capture.input);
   expect(decision).toMatchObject({
-    actionId: "rs.hq",
+    actionId: currentOffer(capture.input, "start_run", "hq").actionId,
     fallbackUsed: false,
   });
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-    leafExecutorInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+    rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
+    leafExecutorInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
   });
 });
 
@@ -44,7 +46,7 @@ it.each([0, 1, 8])(
       referencesDefaultDeckCard(x.actionId, 317),
     )!;
     const basic = evaluations.find(
-      (x) => x.actionId === "rs.hq",
+      (x) => x.actionId === currentOffer(input, "start_run", "hq").actionId,
     )!;
     expect(denial.runActionProjection.accessReplacement).toBe(
       "runner_spend_corp_lose_credits",

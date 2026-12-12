@@ -49,7 +49,7 @@ function expectKnownDefenseSearch(checkpoint: AiDecisionCheckpointV1): void {
   const noEffectInstallations = checkpoint.expectation.acceptableActions;
   expect(noEffectInstallations).toBeDefined();
   checkpoint.expectation = {
-    acceptableActions: [{ actionId: "c8" }],
+    acceptableActions: [{ type: "draw_card" }],
     forbiddenActions: noEffectInstallations!,
     planExecution: {
       acceptablePlanKinds: ["corp.defend_servers"],

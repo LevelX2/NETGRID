@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -57,7 +58,7 @@ it.each(["rez", "pass"])(
     });
     const next = structuredClone(after.input);
     const choice = chooseAiAction(next);
-    expect(choice.actionId).toBe("rn");
+    expect(choice.actionId).toBe(currentOffer(next, "resolve_choice").actionId);
     expect(choice.selectedChoices).toMatchObject({
       choiceId: next.playerView.pendingChoice!.choiceId,
     });

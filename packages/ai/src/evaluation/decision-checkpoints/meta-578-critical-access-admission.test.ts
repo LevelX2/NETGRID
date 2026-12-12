@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -39,7 +40,7 @@ it.each(["before-earlier-run", "before-run"])(
     const target = evaluateRunnerRunTargets({
       input,
       deckCapabilities: input.ownDeckCapabilities!,
-    }).find((t) => t.actionId === "rs.rd")!;
+    }).find(byCurrentRun(input, "rd"))!;
     expect(target.prerunReserveQuote).toMatchObject({
       status: "blocked",
       requiredHandBuffer: 2,
@@ -58,7 +59,7 @@ it.each(["before-earlier-run", "before-run"])(
       result = chooseAiAction(input);
     expect(JSON.stringify(input)).toBe(unchanged);
     expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-    expect(result.actionId).not.toBe("rs.rd");
+    expect(result.actionId).not.toBe(currentOffer(input, "start_run", "rd").actionId);
     expect(
       input.legalActions.find((a) => a.actionId === result.actionId)
         ?.expiresAtStateVersion,
@@ -87,7 +88,7 @@ it("reopens the empty R&D route when the current hand is buffered", () => {
   const target = evaluateRunnerRunTargets({
     input,
     deckCapabilities: input.ownDeckCapabilities!,
-  }).find((t) => t.actionId === "rs.rd")!;
+  }).find(byCurrentRun(input, "rd"))!;
   expect(target.prerunReserveQuote?.status).not.toBe("blocked");
   expect(target.recommendation).toBe("run_now");
 });

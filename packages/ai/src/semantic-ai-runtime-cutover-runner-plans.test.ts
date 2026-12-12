@@ -1,3 +1,4 @@
+import { expectedPlanId } from "./test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "./plans/plan-instance";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
 import { afterEach, describe, expect, it } from "vitest";
@@ -1596,7 +1597,7 @@ describe("Semantic AI runtime cutover — Runner plan and memory contracts", () 
       expect.arrayContaining([
         expect.stringContaining("not_selected_by_plan:"),
         expect.stringContaining(
-          "candidate_plan:p22f66p721g9dgs7gsawwpf6hs:ready",
+          `candidate_plan:${expectedPlanId("runner.pressure_central", "central:archives")}:ready`,
         ),
       ]),
     );
@@ -1674,8 +1675,8 @@ describe("Semantic AI runtime cutover — Runner plan and memory contracts", () 
     expect(
       decision.decisionDebug?.planFirstDecision?.executionOrigin,
     ).toMatchObject({
-      rootPlanInstanceId: "pc27wap6crr7lcn3onawqnjteh",
-      leafPlanInstanceId: "pc27wap6crr7lcn3onawqnjteh",
+      rootPlanInstanceId: expectedPlanId("runner.credit_bank", "rigged-1"),
+      leafPlanInstanceId: expectedPlanId("runner.credit_bank", "rigged-1"),
     });
     expect(actionAlternative(decision, "install-rigged")?.selected).toBe(true);
     expect(JSON.stringify(decision.decisionDebug)).not.toContain(
@@ -2178,7 +2179,7 @@ describe("Semantic AI runtime cutover — Runner plan and memory contracts", () 
     expect(
       planning?.heads.find((head) => head.actionId === "install-interface"),
     ).toMatchObject({
-      executorPlanInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
+      executorPlanInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
       selectedInLine: true,
       rootEligible: false,
       dependencyCandidateIds: [scoreHead?.candidateId],

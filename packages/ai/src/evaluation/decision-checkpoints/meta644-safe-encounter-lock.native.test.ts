@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { createGame, getPlayerView } from "@netgrid/engine";
@@ -62,7 +64,7 @@ function freshlyQuotedSource() {
 it("quotes the native fully known no-break continuation as conditional zero-cost access", () => {
   const input = nativeInput();
   const target = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.r1",
+    (t) => t.actionId === currentOffer(input, "start_run", "r1").actionId,
   )!;
   expect(target).toMatchObject({
     pathPassability: "reachable",
@@ -87,14 +89,14 @@ it("keeps the native remote-contest owner, action and state binding", () => {
   const result = chooseAiAction(input);
   expect(JSON.stringify(input.playerView)).toBe(before);
   expect(result).toMatchObject({
-    actionId: "rs.r1",
+    actionId: currentOffer(input, "start_run", "r1").actionId,
     fallbackUsed: false,
     timeoutUsed: false,
     decisionDebug: {
       planFirstDecision: {
-        rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        leafExecutorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        route: { actionId: "rs.r1", stateVersion: 190 },
+        rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
+        leafExecutorInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
+        route: { actionId: currentOffer(input, "start_run", "r1").actionId, stateVersion: 190 },
       },
     },
   });

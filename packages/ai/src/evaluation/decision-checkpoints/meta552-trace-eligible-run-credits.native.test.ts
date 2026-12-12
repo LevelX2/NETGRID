@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { createHash } from "node:crypto";
@@ -79,7 +80,7 @@ describe("native trace eligibility of run-only money", () => {
       f.runtime,
     );
     const d = chooseAiAction(f.input);
-    expect(d.actionId).toBe("r8");
+    expect(d.actionId).toBe(currentOffer(f.input, "draw_card").actionId);
     expect(d.fallbackUsed).toBe(false);
     expect(d.timeoutUsed).toBe(false);
     expect(f.input.legalActions.some((a) => a.actionId === d.actionId)).toBe(

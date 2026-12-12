@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -114,7 +116,7 @@ it.each([
   (key, knownCost, fundingGap) => {
     const { input } = native(key);
     const target = evaluateRunnerRunTargets({ input }).find(
-      (e) => e.actionId === "rs.rd",
+      (e) => e.actionId === currentOffer(input, "start_run", "rd").actionId,
     )!;
     expect(target).toMatchObject({
       pathPassability: "blocked_unpayable",
@@ -126,7 +128,7 @@ it.each([
       },
     });
     const { d } = decide(input);
-    expect(d.actionId).not.toBe("rs.rd");
+    expect(d.actionId).not.toBe(currentOffer(input, "start_run", "rd").actionId);
   },
 );
 it("keeps the positive Core path and cash floor funded despite a free Archives alternative", () => {
@@ -134,7 +136,7 @@ it("keeps the positive Core path and cash floor funded despite a free Archives a
   expect(runnerArchivesHasQualifiedHiddenPayoff(input)).toBe(true);
   expect(
     evaluateRunnerRunTargets({ input }).find(
-      (e) => e.actionId === "rs.rd",
+      (e) => e.actionId === currentOffer(input, "start_run", "rd").actionId,
     ),
   ).toMatchObject({
     creditsAfterRun: 0,
@@ -168,7 +170,7 @@ it("does not charge for the native outer Mastermind's exact zero Core", () => {
   expect(zero.amount).toBe(0);
   expect(
     evaluateRunnerRunTargets({ input }).find(
-      (e) => e.actionId === "rs.rd",
+      (e) => e.actionId === currentOffer(input, "start_run", "rd").actionId,
     )!.routeQuote,
   ).toMatchObject({
     reachability: "guaranteed_access",
@@ -176,9 +178,9 @@ it("does not charge for the native outer Mastermind's exact zero Core", () => {
     fundingGap: 0,
   });
   const { d, pf } = decide(input);
-  expect(d.actionId).toBe("rb");
+  expect(d.actionId).toBe(currentOffer(input, "gain_credit").actionId);
   expect(pf.rootPlanInstanceId).toBe(
-    "pa90fufw9vc5bkshp96ztlryxl",
+    expectedPlanId("runner.pressure_central", "central:rd"),
   );
 });
 it.each([
@@ -211,11 +213,11 @@ it.each([
           }),
         ).toHaveLength(1);
         state = apply(state, "corp", declines[0]!.actionId);
-        rows.push(declines[0]!.actionId);
+        rows.push(declines[0]!.type);
       } else {
         const { d } = i === 0 ? first : decide(next(state, cp));
         state = apply(state, "runner", d.actionId!, d.selectedChoices);
-        rows.push(d.actionId!);
+        rows.push(runner.find(a=>a.actionId===d.actionId)!.type);
       }
       started ||= Boolean(state.run);
       access ||= state.run?.phase === "access";
@@ -225,8 +227,8 @@ it.each([
     expect(started).toBe(expectAccess);
     expect(access).toBe(expectAccess);
     if (!expectAccess) {
-      expect(rows).toContain("r8");
-      expect(rows.at(-1)).toBe("r9");
+      expect(rows).toContain("draw_card");
+      expect(rows.at(-1)).toBe("end_turn");
     }
     if (!state.winner) expect(state.run).toBeUndefined();
     expect(state.runner.coreDamage).toBe(initial.runner.coreDamage);
@@ -235,10 +237,10 @@ it.each([
     expect(replay.ok).toBe(true);
     expect(hashGameState(replay.state)).toBe(hashGameState(state));
     if (key === "g17d164" && credits === undefined) {
-      expect(rows.slice(0, 2)).toEqual(["rb", "rb"]);
+      expect(rows.slice(0, 2)).toEqual(["gain_credit", "gain_credit"]);
     }
     if (expectAccess)
-      expect(rows.some((id) => id.startsWith("r3"))).toBe(
+      expect(rows.includes("break_subroutine")).toBe(
         true,
       );
   },
@@ -256,7 +258,7 @@ it("feeds the native Corp defense owner complete public fixed-credit post-rez qu
   expect(hashGameState(state)).toBe(before);
   const { d, pf } = decide(input);
   expect(pf.selectedPlan?.moduleId).toBe("corp.defend_servers");
-  expect(d.actionId).toContain("cc.cn2.rd.");
+  const install=input.legalActions.find(a=>a.actionId===d.actionId)!;expect(install).toMatchObject({type:"install_card",costs:[{clicks:1,credits:1}],payload:{placement:"ice",serverId:"rd"}});expect(state.cardInstances[install.source]?.definitionId).toBe(103);
   expect(
     apply(state, "corp", d.actionId!, d.selectedChoices).stateVersion,
   ).toBe(state.stateVersion + 1);

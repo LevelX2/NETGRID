@@ -1,3 +1,5 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import standardDeckCatalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import type { DeckDefinition, GameEvent, PlayerAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
@@ -194,7 +196,7 @@ describe("Last Call at R&D exact choice-window regressions", () => {
       /^runner_run_start\.order:/,
     );
     const choice = chooseAiAction(choiceInput);
-    expect(choice.actionId).toBe("rn");
+    expect(choice.actionId).toBe(currentOffer(choiceInput, "resolve_choice").actionId);
     expect(choice.fallbackUsed).toBe(false);
     expect(choice.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
       source.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
@@ -297,7 +299,7 @@ describe("Last Call at R&D exact choice-window regressions", () => {
       payload: { serverId: "r1" },
     });
     expect(source.fallbackUsed).toBe(false);
-    const root = "p1p4xezjcxov79rno40lq3f7rv";
+    const root = expectedPlanId("runner.contest_remote", "remote:r1");
     expect(source.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId: root,
       leafExecutorInstanceId: root,
@@ -341,7 +343,7 @@ describe("Last Call at R&D exact choice-window regressions", () => {
       }
       const choice = chooseAiAction(input);
       expect(choice).toMatchObject({
-        actionId: "rn",
+        actionId: currentOffer(input, "resolve_choice").actionId,
         fallbackUsed: false,
       });
       expect(choice.decisionDebug?.planFirstDecision).toMatchObject({

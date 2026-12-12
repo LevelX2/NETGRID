@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import { applyAction, getLegalActions } from "@netgrid/engine";
 import {
@@ -4289,7 +4290,7 @@ describe("authoritative plan-first live runtime", () => {
           definitionId: syntheticCardDefinitionId("test-program"),
           phase: "execute",
           purposeCode: "test_specialized_install",
-          assignedDomainPlanIds: ["p2rbkzjiw5oillnc50yws4fyzl"],
+          assignedDomainPlanIds: [expectedPlanId("runner.develop_board_and_hand", "test")],
           duplicateAlreadyInstalled: false,
           affordableOrSupportable: true,
           semanticActionTypes: ["install.card"],

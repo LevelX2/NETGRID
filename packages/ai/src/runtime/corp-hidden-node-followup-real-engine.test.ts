@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
 import { beforeEach, expect, it } from "vitest";
 import {
@@ -65,7 +66,7 @@ function fixture() {
     runnerDeck,
     traceRulesProfile: "modern_open",
   });
-  state = act(state, "corp", "ce");
+  state = act(state, "corp", currentOffer(getLegalActions(state, "corp"), "mandatory_draw").actionId);
   RealEngineFixtureBuilder.forState(state)
     .withCorpHqSize(0)
     .withCorpCredits(12)
@@ -125,7 +126,7 @@ it("keeps an all-agenda overflow concealed through a Score-owned last-click inst
   const after = act(state, "corp", decision.actionId!);
   expect(after.corp.hq).toHaveLength(5);
   expect(after.corp.clicks).toBe(0);
-  const ended = act(after, "corp", "c9");
+  const ended = act(after, "corp", currentOffer(getLegalActions(after, "corp"), "end_turn").actionId);
   expect(ended.activeSide).toBe("runner");
   expect(ended.pendingChoice).toBeUndefined();
   expect(hashState(act(state, "corp", decision.actionId!))).toBe(
@@ -242,7 +243,7 @@ it.each([
       cards: [...runnerDeck.cards, { id: sourceId, quantity: 1 }],
     },
   });
-  state = act(state, "corp", "ce");
+  state = act(state, "corp", currentOffer(getLegalActions(state, "corp"), "mandatory_draw").actionId);
   RealEngineFixtureBuilder.forState(state)
     .withCorpCardInHq(MANHUNT)
     .withCorpCardInHq(514)

@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -50,13 +52,12 @@ function restore(
   restoreResidentPlanPortfolioMemorySnapshot(captured.input, previousPortfolio);
 }
 
-const root = "pa7nez1ioecg7mf06q1uwqq57o";
-const executor = "p9nnvsnhbvwzjnsl1u4k0c830z";
+const root = expectedPlanId("runner.pressure_central", "central:hq");
 
 function expectContinuation(input: AiDecisionInput) {
   const decision = chooseAiAction(input);
   expect(decision).toMatchObject({
-    actionId: "r5",
+    actionId: currentOffer(input, "continue_run").actionId,
     fallbackUsed: false,
     timeoutUsed: false,
   });
@@ -65,7 +66,7 @@ function expectContinuation(input: AiDecisionInput) {
   );
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     rootPlanInstanceId: root,
-    leafExecutorInstanceId: executor,
+    leafExecutorInstanceId: expectedRunExecutor(input),
   });
 }
 
@@ -93,7 +94,7 @@ describe("pairing 472: active-run quotes retain current Engine trace support", (
   it("continues the actual warm HQ start after Corp declines without changing credits or rig", () => {
     const before = checkpoint(162);
     restore(before);
-    expect(chooseAiAction(before.input).actionId).toBe("rs.hq");
+    expect(chooseAiAction(before.input).actionId).toBe(currentOffer(before.input, "start_run", "hq").actionId);
     expectContinuation(checkpoint(164).input);
   });
 

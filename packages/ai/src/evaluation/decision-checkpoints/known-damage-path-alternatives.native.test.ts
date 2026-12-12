@@ -1,3 +1,4 @@
+import { byCurrentRun } from "../../test-fixtures/current-offer.test-support";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -106,7 +107,7 @@ function target(state: GameState) {
     profileId: "native-damage-path",
   };
   return evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.hq",
+    byCurrentRun(input, "hq"),
   )!;
 }
 

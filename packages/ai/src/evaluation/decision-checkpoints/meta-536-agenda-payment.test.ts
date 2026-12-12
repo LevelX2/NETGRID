@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -61,7 +62,7 @@ it("preserves the current payment reserve when an unfinished score needs funding
   );
   const decision = chooseAiAction(input);
   expect(decision).toMatchObject({
-    actionId: "cb",
+    actionId: currentOffer(input, "gain_credit").actionId,
     fallbackUsed: false,
   });
   expect(

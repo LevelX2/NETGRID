@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInput } from "@netgrid/shared";
 import {
@@ -176,7 +177,7 @@ it.each([
     )!.runnerScoringRemoteTrashQuote;
     expect(quote?.alternatives).toHaveLength(4);
     const target = evaluateRunnerRunTargets({ input }).find(
-      (t) => t.actionId === "rs.r1",
+      (t) => t.actionId === currentOffer(input, "start_run", "r1").actionId,
     )!;
     expect(target.creditsAfterRun).toBe(credits - 1);
     expect(target.prerunReserveQuote).toMatchObject({
@@ -306,7 +307,7 @@ it("reserves trash credits for an accessed scoring upgrade that remains installe
     nativeInput(state, "corp").playerView.servers.find((s) => s.id === "r1"),
   ).not.toHaveProperty("runnerScoringRemoteTrashQuote");
   const target = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.r1",
+    (t) => t.actionId === currentOffer(input, "start_run", "r1").actionId,
   )!;
   expect(target.prerunReserveQuote).toMatchObject({
     scoringRemoteTrashCredits: 6,

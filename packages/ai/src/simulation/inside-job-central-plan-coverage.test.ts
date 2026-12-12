@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -131,10 +132,10 @@ describe("Inside Job central plan-first coverage", () => {
       decisionDebug: {
         planKind: "runner.pressure_central",
         planFirstDecision: {
-          rootPlanInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
-          leafExecutorInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
+          rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
+          leafExecutorInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
           selectedStep: {
-            stepId: "pa90fufw9vc5bkshp96ztlryxl:pressure:rd",
+            stepId: `${expectedPlanId("runner.pressure_central", "central:rd")}:pressure:rd`,
           },
         },
         actionAlternatives: expect.arrayContaining([

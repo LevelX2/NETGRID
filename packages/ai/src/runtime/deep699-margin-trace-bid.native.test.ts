@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -53,7 +54,7 @@ it("preserves a losing bid that reduces the exact visible trace margin without c
     actions: input.legalActions,
   });
   const result = chooseAiAction(input);
-  expect(result.actionId).toBe("rn");
+  expect(result.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
   expect(result.selectedChoices).toEqual({
     choiceId: input.playerView.pendingChoice!.choiceId,
     selectedOptionIds: ["bid_6"],

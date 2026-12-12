@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { describe, expect, it } from "vitest";
@@ -47,14 +49,13 @@ function restore(captured: CapturedCheckpoint) {
   );
 }
 
-const root = "pa7nez1ioecg7mf06q1uwqq57o";
-const executor = "p8xv5mggp2pynithya7ltta9cg";
+const root = expectedPlanId("runner.pressure_central", "central:hq");
 
 function expectPaymentContinuation() {
   const captured = checkpoint(260);
   const decision = chooseAiAction(captured.input);
   expect(decision).toMatchObject({
-    actionId: "r5",
+    actionId: currentOffer(captured.input, "continue_run").actionId,
     fallbackUsed: false,
     timeoutUsed: false,
   });
@@ -63,7 +64,7 @@ function expectPaymentContinuation() {
   ).toBe(true);
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     rootPlanInstanceId: root,
-    leafExecutorInstanceId: executor,
+    leafExecutorInstanceId: expectedRunExecutor(captured.input),
   });
 }
 
@@ -73,7 +74,7 @@ describe("pairing 472: forced movement preserves encounter-payment ownership", (
     restore(captured);
     const movement = chooseAiAction(captured.input);
     expect(movement).toMatchObject({
-      actionId: "r5",
+      actionId: currentOffer(captured.input, "continue_run").actionId,
       fallbackUsed: false,
       timeoutUsed: false,
     });
@@ -81,8 +82,8 @@ describe("pairing 472: forced movement preserves encounter-payment ownership", (
       stateVersion: 257,
       pendingRunnerCostPenaltySupportOrigin: {
         rootPlanInstanceId: root,
-        executorInstanceId: executor,
-        originalActionId: "r5",
+        executorInstanceId: expectedRunExecutor(captured.input),
+        originalActionId: currentOffer(captured.input, "continue_run").actionId,
         selectedAtStateVersion: 257,
       },
     });
@@ -95,8 +96,9 @@ describe("pairing 472: forced movement preserves encounter-payment ownership", (
     expect(chooseAiAction(first.input).actionId).toBe(
       first.input.legalActions[0]!.actionId,
     );
-    expect(chooseAiAction(checkpoint(258).input).actionId).toBe(
-      "r5",
+    const movementInput = checkpoint(258).input;
+    expect(chooseAiAction(movementInput).actionId).toBe(
+      currentOffer(movementInput, "continue_run").actionId,
     );
     expectPaymentContinuation();
   });
@@ -133,7 +135,7 @@ describe("pairing 472: forced movement preserves encounter-payment ownership", (
       )!.publicPayload.actionType = "gain_credit";
     if (fault === "wrong_run_window") {
       const instance = captured.runtime.residentPlanPortfolio!.instances.find(
-        (i) => i.instanceId === executor,
+        (i) => i.instanceId === expectedRunExecutor(captured.input),
       )!;
       (
         instance.moduleState as { signal: { windowId: string } }

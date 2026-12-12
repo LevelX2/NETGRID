@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import fixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-manual-20261108-corp-hq-allocation.json";
 import firstRemoteFixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-manual-d09-hq-d30.json";
@@ -91,7 +92,7 @@ it.each([
       .toContain(action!.source);
     expect(decision.evidence).toContain("plan_priority_class:P3");
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       route: {
         actionId: decision.actionId,
         stateVersion: input.playerView.stateVersion,
@@ -178,7 +179,7 @@ it.each([true, false])(
       expect(head?.payload?.postInstallRezQuoteFinalCredits).toBe(3);
     }
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       priority: { effectiveClass: "P2" },
       route: {
         actionId: decision.actionId,

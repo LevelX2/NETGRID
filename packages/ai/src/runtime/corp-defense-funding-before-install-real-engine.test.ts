@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { beforeEach, expect, it } from "vitest";
@@ -123,7 +124,7 @@ it("funds the admitted defense installation before spending its operation thresh
     plan = decision.decisionDebug!.planFirstDecision!;
   expect(decision.actionId).toBe(account.actionId);
   expect(plan.rootPlanInstanceId).toBe(
-    "penw02zfrkklof54c2nuye5att",
+    expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
   );
   expect(plan.selectedPlan?.moduleId).toBe("corp.economy");
   expect(decision.fallbackUsed).toBe(false);
@@ -199,7 +200,7 @@ it("uses a different canonical liquid-credit operation for the same admitted ins
     decision = chooseAiAction(i);
   expect(referencesDefaultDeckCard(decision.actionId, efficiency)).toBe(true);
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "penw02zfrkklof54c2nuye5att",
+    expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
   );
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
@@ -239,7 +240,7 @@ it.each([
       plan = decision.decisionDebug?.planFirstDecision;
     expect(
       plan?.rootPlanInstanceId ===
-        "penw02zfrkklof54c2nuye5att" &&
+        expectedPlanId("corp.defend_servers", "server-defense-portfolio") &&
         plan.selectedPlan?.moduleId === "corp.economy",
     ).toBe(false);
     expect(i.legalActions.some((a) => a.actionId === decision.actionId)).toBe(

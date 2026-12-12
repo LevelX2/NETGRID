@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -35,7 +36,7 @@ function target(input: AiDecisionInputWithDeckCapabilities) {
   return evaluateRunnerRunTargets({
     input,
     deckCapabilities: input.ownDeckCapabilities!,
-  }).find((t) => t.actionId === "rs.rd")!;
+  }).find(byCurrentRun(input, "rd"))!;
 }
 it("prepares for the known Data Darts damage before the unknown access instead of entering an already doomed run", () => {
   const { input, runtime } = checkpoint();
@@ -54,7 +55,7 @@ it("prepares for the known Data Darts damage before the unknown access instead o
     decision = chooseAiAction(input);
   expect(JSON.stringify(input)).toBe(unchanged);
   expect(decision).toMatchObject({
-    actionId: "r8",
+    actionId: currentOffer(input, "draw_card").actionId,
     fallbackUsed: false,
     timeoutUsed: false,
   });

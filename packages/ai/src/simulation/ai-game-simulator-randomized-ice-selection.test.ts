@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
 import {
   CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION,
@@ -203,7 +204,7 @@ describe("AI game simulator Engine-randomized decisions", () => {
                 side: "corp",
                 stateVersion: input.playerView.stateVersion,
                 timingPoint: input.playerView.timingPoint,
-                planStepId: "pavviv4jswd6fqm2mgprldti14",
+                planStepId: expectedPlanId("corp.defend_servers", "simulation-near-tie-test"),
                 candidates: [
                   { actionId: hqIce.actionId, targetServerId: "hq" },
                   { actionId: rdIce.actionId, targetServerId: "rd" },

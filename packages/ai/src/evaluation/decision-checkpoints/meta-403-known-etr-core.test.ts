@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -24,7 +25,7 @@ describe("meta 403 known ETR plus core damage", () => {
       capture.runtime,
     );
     const target = evaluateRunnerRunTargets({ input: capture.input }).find(
-      (e) => e.actionId === "rs.r1",
+      byCurrentRun(capture.input, "r1"),
     );
     expect(target).toMatchObject({
       pathPassability: "blocked_by_visible_damage_hand_buffer",
@@ -34,7 +35,7 @@ describe("meta 403 known ETR plus core damage", () => {
       },
     });
     const decision = chooseAiAction(capture.input);
-    expect(decision.actionId).not.toBe("rs.r1");
+    expect(decision.actionId).not.toBe(currentOffer(capture.input, "start_run", "r1").actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(
       capture.input.legalActions.some((a) => a.actionId === decision.actionId),
@@ -42,7 +43,7 @@ describe("meta 403 known ETR plus core damage", () => {
     expect(decision.decisionDebug?.planFirstDecision?.dispositions).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          actionId: "rs.r1",
+          actionId: currentOffer(capture.input, "start_run", "r1").actionId,
           ownerModuleId: "runner.contest_remote",
           disposition: "explicitly_nonproductive",
         }),

@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { afterEach, expect, it } from "vitest";
 import original from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r03-g26-d349-hazard-bank.json";
@@ -29,7 +30,7 @@ it.each([true, false])(
         (card) => card.definitionId !== 347,
       );
     }
-    const runActionId = "rs.r1";
+    const runActionId = currentOffer(cp.input, "start_run", "r1").actionId;
     const { target } = quoteRunnerRunTarget({
       input: cp.input,
       runActionId,

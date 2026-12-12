@@ -1,3 +1,5 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -84,7 +86,7 @@ it("installs the held cheaper decoder before the same central run under its exac
   expect(action.payload?.runnerProgramTrashBeforeInstall).not.toBe(true);
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(plan.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
-  expect(plan.rootPlanInstanceId).toBe("pa7nez1ioecg7mf06q1uwqq57o");
+  expect(plan.rootPlanInstanceId).toBe(expectedPlanId("runner.pressure_central", "central:hq"));
   expect(plan.selectedPlan?.parentInstanceId).toBe(plan.rootPlanInstanceId);
   expect(plan.route?.actionId).toBe(action.actionId);
   expect(plan.route?.stateVersion).toBe(input.playerView.stateVersion);
@@ -106,7 +108,7 @@ it("installs the held cheaper decoder before the same central run under its exac
     eventTail: installed.state.eventLog,
   });
   const run = chooseAiAction(next);
-  expect(run.actionId).toBe("rs.hq");
+  expect(run.actionId).toBe(currentOffer(next, "start_run", "hq").actionId);
   expect(run.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
     plan.rootPlanInstanceId,
   );
@@ -162,7 +164,7 @@ it.each([
       (c) => c.definitionId === 226 || c.definitionId === 171,
     );
   const target = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.hq",
+    (t) => t.actionId === currentOffer(input, "start_run", "hq").actionId,
   )!;
   const prep = runnerSameTurnBreakerPreparation(
     input,
@@ -195,7 +197,7 @@ it("quotes known savings without treating the opaque outer ICE as guaranteed acc
   expect(hidden.definitionId).toBeUndefined();
   hidden.instanceId = "another_opaque_ice";
   const target = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.hq",
+    (t) => t.actionId === currentOffer(input, "start_run", "hq").actionId,
   )!;
   const prep = runnerSameTurnBreakerPreparation(
     input,

@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
@@ -25,7 +27,7 @@ describe("match b244055277fb21bd terminal remote contest", () => {
     });
     expect(target?.prerunReserveQuote?.creditGap).toBeGreaterThan(0);
     const decision = chooseAiAction(capture.input);
-    expect(decision.actionId).not.toBe("rs.r1");
+    expect(decision.actionId).not.toBe(currentOffer(capture.input, "start_run", "r1").actionId);
     expect(
       capture.input.legalActions.some(
         (action) => action.actionId === decision.actionId,
@@ -47,7 +49,7 @@ describe("match b244055277fb21bd terminal remote contest", () => {
 
     const decision = chooseAiAction(capture.input as AiDecisionInput);
 
-    expect(decision.actionId).toBe("rs.r1");
+    expect(decision.actionId).toBe(currentOffer(capture.input, "start_run", "r1").actionId);
     expect(decision.decisionDebug?.planKind).toBe("runner.contest_remote");
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
@@ -61,7 +63,7 @@ describe("match b244055277fb21bd terminal remote contest", () => {
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan,
     ).toMatchObject({
-      instanceId: "p1p4xezjcxov79rno40lq3f7rv",
+      instanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
       moduleId: "runner.contest_remote",
     });
     expect(
@@ -69,7 +71,7 @@ describe("match b244055277fb21bd terminal remote contest", () => {
         0,
       ),
     ).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+      rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
       rootModuleId: "runner.contest_remote",
       nodes: [{ semanticActionType: "run.start" }],
     });

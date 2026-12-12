@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import "../../../../../tests/maintenance-window/fort-strength-relay/strength-protection.test-support";
 import "../../test-fixtures/maintenance-access-catalog-fixture.test-support";
 import { readFileSync } from "node:fs";
@@ -54,7 +55,18 @@ function currentResponseFixture() {
   mobile.zone = { side: "corp", zone: "serverRoot", serverId: "rd" };
   return state;
 }
-function inspect(active = false, mutate?: (input: AiDecisionInput) => void) {
+function maintenanceOffer(input: AiDecisionInput) {
+  const sources = input.playerView.servers
+    .find((server) => server.id === "hq")!
+    .root.filter((card) => card.definitionId === 626);
+  expect(sources).toHaveLength(1);
+  const offers = input.legalActions.filter(
+    (action) => action.type === "rez_card" && action.source === sources[0]!.instanceId,
+  );
+  expect(offers).toHaveLength(1);
+  return offers[0]!;
+}
+function responseInput(active = false) {
   const state = currentResponseFixture();
   if (active)
     Object.assign(state.cardInstances.c45i!, { rezzed: true, faceup: true });
@@ -63,14 +75,14 @@ function inspect(active = false, mutate?: (input: AiDecisionInput) => void) {
     profileId: "corp-ai-v1.4.2-normal",
     ownDeckSnapshot: fixture.ownDeckSnapshot,
   });
-  mutate?.(input);
-  const action = input.legalActions.find(
-    (a) => a.actionId === "cp.c3v9.hq.c3v9",
-  )!;
+  return { state, input };
+}
+function inspect({ state, input } = responseInput()) {
+  const action = maintenanceOffer(input);
   const candidate = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     observerSide: "corp",
-    stateVersion: 415,
+    stateVersion: input.playerView.stateVersion,
     visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(
       input.playerView,
     ),
@@ -85,8 +97,7 @@ function inspect(active = false, mutate?: (input: AiDecisionInput) => void) {
   };
 }
 function responseFact(input: AiDecisionInput) {
-  const f = input.legalActions
-    .find((a) => a.actionId === "cp.c3v9.hq.c3v9")!
+  const f = maintenanceOffer(input)
     .corpMaintenancePreparationQuote!.currentReceiverFunctions!.find(
       (f) => f.cardInstanceId === "c45i",
     )!;
@@ -146,7 +157,7 @@ it("completes the controlled response fixture using the real completion plan, st
   expect(plan.selectedPlan?.moduleId).toBe("corp.complete_turn");
   expect(plan.route).toMatchObject({
     actionId: chosen.actionId,
-    stateVersion: 415,
+    stateVersion: state.stateVersion,
     planInstanceId: plan.selectedStep!.planInstanceId,
     stepId: plan.selectedStep!.stepId,
   });
@@ -154,7 +165,7 @@ it("completes the controlled response fixture using the real completion plan, st
     matchId: state.matchId,
     side: "corp",
     actionId: chosen.actionId,
-    clientKnownStateVersion: 415,
+    clientKnownStateVersion: state.stateVersion,
   });
   if (!applied.ok) throw Error(applied.error.message);
   expect(validateGameState(applied.state)).toEqual({ ok: true, errors: [] });
@@ -170,7 +181,7 @@ it("completes the controlled response fixture using the real completion plan, st
 it.each([false, true])(
   "keeps the known response family with active=%s outside its window, without manufacturing future value",
   (active) => {
-    const p = inspect(active);
+    const p = inspect(responseInput(active));
     expect(responseFact(p.input)).toMatchObject({ active, actionIds: [] });
     expect(p.assessment.currentHead).toEqual({
       status: "deferred",
@@ -279,16 +290,16 @@ it.each([
   "activity",
   "unknown field",
 ])("rejects current response %s drift", (drift) => {
-  expect(() =>
-    inspect(true, (input) => {
-      const f = responseFact(input);
-      if (drift === "action") f.actionIds = ["c9"];
-      if (drift === "duplicate") f.actionIds = ["c9", "c9"];
-      if (drift === "source") f.cardInstanceId = "c411";
-      if (drift === "definition") f.definitionId = 652;
-      if (drift === "activity") f.active = false;
-      if (drift === "unknown field")
-        Object.assign(f, { futureReductionPrevented: true });
-    }),
-  ).toThrow();
+  const setup = responseInput(true);
+  const f = responseFact(setup.input);
+  if (drift === "action" || drift === "duplicate") {
+    const unrelated = currentOffer(setup.input, "end_turn").actionId;
+    f.actionIds = drift === "action" ? [unrelated] : [unrelated, unrelated];
+  }
+  if (drift === "source") f.cardInstanceId = "c411";
+  if (drift === "definition") f.definitionId = 652;
+  if (drift === "activity") f.active = false;
+  if (drift === "unknown field")
+    Object.assign(f, { futureReductionPrevented: true });
+  expect(() => inspect(setup)).toThrow();
 });

@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta519-g6d144.json";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -26,7 +28,7 @@ it("keeps the paid Asp avoidance cost but removes its prevented residual risk un
   );
   expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
   const rd = evaluateRunnerRunTargets({ input }).find(
-    (x) => x.actionId === "rs.rd",
+    (x) => x.actionId === currentOffer(input, "start_run", "rd").actionId,
   )!;
   expect(rd.routeQuote).toMatchObject({
     reachability: "guaranteed_access",
@@ -37,13 +39,11 @@ it("keeps the paid Asp avoidance cost but removes its prevented residual risk un
   expect(rd.visibleIceHazardPenalty).toBe(0);
   expect(rd.score).toBeGreaterThan(0);
   const chosen = chooseAiAction(input);
-  expect(chosen.actionId).toBe(
-    "rc.c23u.c23u",
-  );
+  const install=input.legalActions.find(a=>a.actionId===chosen.actionId)!;expect(install).toMatchObject({type:"install_card",costs:[{clicks:1,credits:4}]});expect(input.playerView.own.gripOrHq.find(c=>c.instanceId===install.source)?.definitionId).toBe(341);
   expect(chosen.fallbackUsed).toBe(false);
   expect(chosen.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-    leafExecutorInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+    rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
+    leafExecutorInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
     selectedPlan: { moduleId: "runner.pressure_central" },
     route: {
       actionId: chosen.actionId,
@@ -79,12 +79,12 @@ it.each(["credits", "coverage"] as const)(
       cp.runtime,
     );
     const rd = evaluateRunnerRunTargets({ input }).find(
-      (x) => x.actionId === "rs.rd",
+      (x) => x.actionId === currentOffer(input, "start_run", "rd").actionId,
     )!;
     expect(rd.routeQuote?.reachability).not.toBe("guaranteed_access");
     expect(rd.visibleIceHazardPenalty).toBeGreaterThan(0);
     const chosen = chooseAiAction(input);
-    expect(chosen.actionId).not.toBe("rs.rd");
+    expect(chosen.actionId).not.toBe(currentOffer(input, "start_run", "rd").actionId);
     expect(chosen.fallbackUsed).toBe(false);
   },
 );

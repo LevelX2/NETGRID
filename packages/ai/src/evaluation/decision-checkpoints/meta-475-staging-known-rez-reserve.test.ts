@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -152,7 +153,7 @@ describe("pairing 475: local central rez reserve respects current exact allocati
       runtime,
     );
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("cb");
+    expect(decision.actionId).toBe(currentOffer(input, "gain_credit").actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.timeoutUsed).toBe(false);
     const pf = decision.decisionDebug!.planFirstDecision!;

@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-404-corp-inventory-ownership.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -40,9 +41,9 @@ it("SP-293 keeps a Runner bonus-point card outside Corp inventory and rezzes the
     fallbackUsed: false,
     decisionDebug: {
       planFirstDecision: {
-        rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+        rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
         leafExecutorInstanceId:
-          "penw02zfrkklof54c2nuye5att",
+          expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
         route: { actionId: rez.actionId, stateVersion: 320 },
       },
     },

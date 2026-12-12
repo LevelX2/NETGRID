@@ -1,3 +1,5 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { isRemoteServerId } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -141,7 +143,7 @@ it("normal native run executor tries the ETR instead of risking damage on zero C
   expect(a.type).toBe("break_subroutine");
   expect(a.payload?.subroutineIndex).toBe(1);
   expect(d.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p1p4xezjcxov79rno40lq3f7rv",
+    expectedPlanId("runner.contest_remote", "remote:r1"),
   );
   expect(d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
     "runner.convert_run_window",
@@ -177,7 +179,7 @@ it("native three-Core rescue is admitted before guaranteed negative hand limit a
     "runner.convert_run_window",
   );
   expect(d.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "pa7nez1ioecg7mf06q1uwqq57o",
+    expectedPlanId("runner.pressure_central", "central:hq"),
   );
   expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
   const forced = take(
@@ -257,16 +259,23 @@ it("binds the native Downsizing rescue at scoring and consumes exactly that cont
   expect(input.playerView.own.stackOrRdCount).toBe(0);
   expect(input.playerView.own.clicks).toBe(0);
   const score = chooseAiAction(input);
-  expect(score.actionId).toBe("cr.c2ie.c2ie");
+  const agenda = currentOffer(input, "score_agenda");
+  expect(score.actionId).toBe(agenda.actionId);
+  expect(f.state.cardInstances[agenda.source].definitionId).toBe(406);
   expect(score.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
     "corp.score_agenda",
   );
   const scored = take(f.state, score.actionId);
-  expect(scored.corp.scoreArea).toContain("c2ie");
+  expect(scored.corp.scoreArea).toContain(agenda.source);
   expect(scored.pendingChoice).toMatchObject({
     side: "corp",
     stateVersion: scored.stateVersion,
-    source: `scored_agenda.hq_agenda_shuffle_credits:c2ie:2:${scored.stateVersion}`,
+    continuation: {
+      family: "corp_scored_agenda_hq_shuffle",
+      originActionId: score.actionId,
+      agendaInstanceId: agenda.source,
+      creditPerAgendaPoint: 2,
+    },
   });
   const next = buildAiDecisionInput(scored, "corp", {
     difficulty: input.difficulty,
@@ -274,14 +283,15 @@ it("binds the native Downsizing rescue at scoring and consumes exactly that cont
     ownDeckSnapshot: input.ownDeckSnapshot!,
   });
   const choice = chooseAiAction(next);
-  expect(choice.actionId).toBe("cn");
-  expect(choice.selectedChoices).toEqual({
-    choiceId: "scored_agenda_hq_agenda_shuffle_credits_314",
-    selectedOptionIds: ["card_c2iu"],
-  });
+  expect(choice.actionId).toBe(currentOffer(next, "resolve_choice").actionId);
+  expect(choice.selectedChoices?.choiceId).toBe(scored.pendingChoice!.choiceId);
+  expect(choice.selectedChoices?.selectedOptionIds).toHaveLength(1);
   expect(choice.fallbackUsed || choice.timeoutUsed).toBe(false);
   const replenished = take(scored, choice.actionId, choice.selectedChoices);
   expect(getPlayerView(replenished, "corp").own.stackOrRdCount).toBe(1);
+  const [returned] = replenished.corp.rd;
+  expect(scored.corp.hq).toContain(returned);
+  expect(replenished.cardInstances[returned!]?.definitionId).toBe(408);
   expect(replenished.corp.credits).toBe(11);
   const replay = replayEvents(
     f.state,
@@ -300,9 +310,9 @@ it("retains the ordinary empty selection when a real R&D card prevents the next-
   input.playerView = getPlayerView(f.state, "corp");
   restore(f, input);
   const score = chooseAiAction(input);
-  expect(score.actionId).toBe(
-    "cr.c2ie.c2ie",
-  );
+  const agenda = currentOffer(input, "score_agenda");
+  expect(score.actionId).toBe(agenda.actionId);
+  expect(f.state.cardInstances[agenda.source].definitionId).toBe(406);
   const portfolio = residentPlanPortfolioSnapshot(input)!;
   const binding = portfolio.instances.find(
     (i) =>

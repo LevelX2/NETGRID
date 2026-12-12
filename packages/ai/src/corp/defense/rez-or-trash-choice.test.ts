@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
@@ -36,11 +37,12 @@ function currentInput(): AiDecisionInput {
 describe("Corp plan-bound rez-or-trash ICE choice", () => {
   let portfolio: ResidentPlanPortfolio;
   let projects: CorpScoreProjectSignal[];
-  const candidates = [
-    { actionId: "cn", semanticActionType: "choice.resolve" },
-  ] as ActionSemanticCandidate[];
+  let candidates: ActionSemanticCandidate[];
   beforeAll(() => {
     const input = currentInput();
+    candidates = [
+      { actionId: currentOffer(input, "resolve_choice").actionId, semanticActionType: "choice.resolve" },
+    ] as ActionSemanticCandidate[];
     expect(Object.values(native.validation)).toEqual(Array(9).fill(true));
     restoreAiRuntimeCheckpoint(
       input,
@@ -53,7 +55,7 @@ describe("Corp plan-bound rez-or-trash ICE choice", () => {
     projects = portfolio.instances
       .filter((i) => i.moduleId === "corp.score_agenda")
       .map((i) => (i.moduleState as { signal: CorpScoreProjectSignal }).signal);
-    expect(decision.actionId).toBe("cn");
+    expect(decision.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
     expect(decision.selectedChoices).toMatchObject({
       choiceId: input.playerView.pendingChoice!.choiceId,
       selectedOptionIds: ["trash_ice"],
@@ -61,7 +63,7 @@ describe("Corp plan-bound rez-or-trash ICE choice", () => {
     expect(plan.selectedPlan?.moduleId).toBe("corp.defend_servers");
     expect(plan.route).toMatchObject({
       actionId: decision.actionId,
-      stateVersion: 223,
+      stateVersion: input.playerView.stateVersion,
       planInstanceId: portfolio.executorInstanceId,
     });
     expect(plan.rootPlanInstanceId).toBe(portfolio.executorInstanceId);
@@ -69,20 +71,22 @@ describe("Corp plan-bound rez-or-trash ICE choice", () => {
 
   it("keeps the exact native score continuation while an already rezzed ICE stops access", () => {
     const input = currentInput();
+    const agendas = input.playerView.servers.find((s) => s.id === "r2")!
+      .root.filter((card) => card.definitionId === 7);
+    expect(agendas).toHaveLength(1);
     expect(
       corpRezOrTrashDefenseChoiceSignal(input, candidates, projects)
         ?.choiceResolution,
     ).toMatchObject({
       kind: "rez_or_trash_ice",
       selectedOptionId: "trash_ice",
-      preservedScoreProjectId:
-        "agenda:c1p:r2",
-      sourceStateVersion: 223,
+      preservedScoreProjectId: "agenda:" + agendas[0]!.instanceId + ":r2",
+      sourceStateVersion: input.playerView.stateVersion,
     });
     expect(
       selectedCorpRezOrTrashIceOptionId(
         input,
-        input.legalActions[0]!,
+        currentOffer(input, "resolve_choice"),
         input.playerView.pendingChoice!,
         input.playerView.pendingChoice!.options,
         portfolio,
@@ -98,7 +102,7 @@ describe("Corp plan-bound rez-or-trash ICE choice", () => {
       { schemaVersion: native.runtime.schemaVersion },
     );
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("cn");
+    expect(decision.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
     expect(decision.selectedChoices).toMatchObject({
       selectedOptionIds: ["trash_ice"],
     });
@@ -169,7 +173,7 @@ describe("Corp plan-bound rez-or-trash ICE choice", () => {
       input.playerView.pendingChoice!.options.filter(
         (o) => o.id === "trash_ice",
       );
-    input.legalActions[0]!.choiceRequirements![0]!.optionIds = ["trash_ice"];
+    currentOffer(input, "resolve_choice").choiceRequirements![0]!.optionIds = ["trash_ice"];
     expect(
       corpRezOrTrashDefenseChoiceSignal(input, candidates, projects)
         ?.choiceResolution,
@@ -180,20 +184,21 @@ describe("Corp plan-bound rez-or-trash ICE choice", () => {
     "fails closed for %s",
     (defect) => {
       const input = currentInput();
+      const resolve = currentOffer(input, "resolve_choice");
       const ice = input.playerView.servers.find((s) => s.id === "r2")!
         .ice[1]!;
       if (defect === "missing_quote") delete ice.effectiveRezCostQuote;
       if (defect === "stale_quote")
         ice.effectiveRezCostQuote!.expiresAtStateVersion--;
       if (defect === "mismatched_action")
-        input.legalActions[0]!.choiceRequirements![0]!.choiceId = "other";
+        resolve.choiceRequirements![0]!.choiceId = "other";
       expect(
         corpRezOrTrashDefenseChoiceSignal(input, candidates, projects),
       ).toBeUndefined();
       expect(() =>
         selectedCorpRezOrTrashIceOptionId(
           input,
-          input.legalActions[0]!,
+          resolve,
           input.playerView.pendingChoice!,
           input.playerView.pendingChoice!.options,
           portfolio,
@@ -206,11 +211,11 @@ describe("Corp plan-bound rez-or-trash ICE choice", () => {
 
   it("rejects a stale portfolio instead of opening a second decision authority", () => {
     const input = currentInput();
-    const stale = { ...portfolio, stateVersion: 222 };
+    const stale = { ...portfolio, stateVersion: input.playerView.stateVersion - 1 };
     expect(() =>
       selectedCorpRezOrTrashIceOptionId(
         input,
-        input.legalActions[0]!,
+        currentOffer(input, "resolve_choice"),
         input.playerView.pendingChoice!,
         input.playerView.pendingChoice!.options,
         stale,

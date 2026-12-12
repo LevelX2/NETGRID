@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -41,7 +42,7 @@ it("keeps the admitted run-strength ability in the bound deflector break route",
   expect(result.actionId).toBe(boost.actionId);
   expect(result.fallbackUsed).toBe(false);
   expect(result.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+    rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
     selectedPlan: { moduleId: "runner.convert_run_window" },
     route: {
       actionId: boost.actionId,
@@ -49,7 +50,7 @@ it("keeps the admitted run-strength ability in the bound deflector break route",
       semanticActionType: "breaker.boost_strength",
     },
     executionOrigin: {
-      rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+      rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
       leafPlanInstanceId: planInstanceIdForProposal({ moduleId: "runner.convert_run_window", dedupeKey: `run:${input.playerView.run!.runId}` }),
       stateVersion: input.playerView.stateVersion,
     },

@@ -1,4 +1,4 @@
-import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -53,13 +53,25 @@ function funding(
   targetCredits = 9,
   remainingClicks = 1,
 ) {
-  const input = original(),
-    actionId = cardRun ? "rh.c9l.rd.c9l" : "rs.rd";
+  const input = original();
+  const events = input.legalActions.filter(
+    (a) =>
+      a.type === "play_event" &&
+      a.payload?.serverId === "rd" &&
+      input.playerView.own.gripOrHq.some(
+        (card) => card.instanceId === a.source && card.definitionId === 43,
+      ),
+  );
+  expect(events).toHaveLength(1);
+  expect(events[0]!.costs).toEqual([{ clicks: 1, credits: 2 }]);
+  const actionId = cardRun
+    ? events[0]!.actionId
+    : currentOffer(input, "start_run", "rd").actionId;
   const target = evaluateRunnerRunTargets({ input }).find(
     (t) => t.actionId === actionId,
   );
   if (!target) throw new Error("native_target_missing");
-  return runnerExactFundingRouteContract(
+  const route = runnerExactFundingRouteContract(
     input,
     buildActionSemanticCandidates({ legalActions: input.legalActions }),
     {
@@ -75,6 +87,7 @@ function funding(
       paymentWindowTarget: target,
     },
   );
+  return { ...route, input };
 }
 it("does not fund Library Search by randomly discarding the event required by that same parent", () => {
   const input = original(),
@@ -144,13 +157,18 @@ it("does not certify any random-self-damage funding route for the exact grip-bac
   );
 });
 it("retains the original funded basic run when its zero hand buffer needs no grip source", () => {
-  expect(referencesDefaultDeckCard(funding(false).routeActionIds[0], 40)).toBe(
-    true,
+  const route = funding(false);
+  const event = route.input.legalActions.find(
+    (a) => a.actionId === route.routeActionIds[0],
   );
-  expect(funding(false).routeAssessment.status).toBe("covered_guaranteed");
+  expect(event?.type).toBe("play_event");
+  expect(route.input.playerView.own.gripOrHq).toContainEqual(
+    expect.objectContaining({ instanceId: event!.source, definitionId: 40 }),
+  );
+  expect(route.routeAssessment.status).toBe("covered_guaranteed");
 });
 it("keeps ordinary credit funding for the same event when its hand source survives", () => {
   const route = funding(true, false, 7, 2);
-  expect(route.routeActionIds).toEqual(["rb"]);
+  expect(route.routeActionIds).toEqual([currentOffer(route.input, "gain_credit").actionId]);
   expect(route.routeAssessment.status).toBe("covered_guaranteed");
 });

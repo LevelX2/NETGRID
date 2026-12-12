@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
 import { corpMissingConcreteDefenseDrawNeed } from "../../runtime/corp-economy/corp-defensive-draw";
@@ -84,7 +85,7 @@ describe("meta 403 surviving observations and persistent action denial", () => {
       const current = capture(json);
       expect(missingCentralDefense(current.input)).toBeUndefined();
       const result = choose(json);
-      expect(result.actionId).toBe("c8");
+      expect(result.actionId).toBe(currentOffer(current.input, "draw_card").actionId);
       const plan = result.decisionDebug?.planFirstDecision;
       expect(
         plan?.portfolio.find(
@@ -102,7 +103,7 @@ describe("meta 403 surviving observations and persistent action denial", () => {
     const current = capture(funding18Json);
     current.input.playerView.own.credits = 4;
     expect(missingCentralDefense(current.input)?.serverId).toBe("hq");
-    expect(choose(current).actionId).toBe("c8");
+    expect(choose(current).actionId).toBe(currentOffer(current.input, "draw_card").actionId);
   });
   it("does not treat an expired rez quote as a proved funding alternative", () => {
     const current = capture(funding18Json);
@@ -112,7 +113,7 @@ describe("meta 403 surviving observations and persistent action denial", () => {
       if (ice.effectiveRezCostQuote)
         ice.effectiveRezCostQuote.expiresAtStateVersion--;
     expect(missingCentralDefense(current.input)?.serverId).toBe("hq");
-    expect(choose(current).actionId).toBe("c8");
+    expect(choose(current).actionId).toBe(currentOffer(current.input, "draw_card").actionId);
   });
   it("preserves public opaque identity through the DTO and removes only the stolen root", () => {
     const input = buildAiDecisionInputDto(capture(memoryJson).input);
@@ -175,7 +176,7 @@ describe("meta 403 surviving observations and persistent action denial", () => {
   });
   it("does not repeat the known declined remote after stealing its sibling", () => {
     const result = choose(memoryJson);
-    expect(result.actionId).not.toBe("rs.r1");
+    expect(result.actionId).not.toBe(currentOffer(capture(memoryJson).input, "start_run", "r1").actionId);
     const plan = result.decisionDebug?.planFirstDecision;
     expect(plan?.selectedStep?.planInstanceId).toBe(
       plan?.selectedPlan?.instanceId,

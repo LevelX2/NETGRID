@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -154,8 +155,8 @@ function decide(native: ReturnType<typeof fixture>) {
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.selectedChoices?.choiceId).toBe(choiceBefore!.choiceId);
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-    leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
+    rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
+    leafExecutorInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
   });
   expect(input.playerView.pendingChoice).toEqual(choiceBefore);
   return decision.selectedChoices!.selectedOptionIds as string[];

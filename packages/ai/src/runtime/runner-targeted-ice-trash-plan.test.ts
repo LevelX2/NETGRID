@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { instantiatePlanProposal } from "../plans/plan-instance";
 import type { PlanInstance, PlanModuleId } from "../plans/plan-kernel-types";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
@@ -279,7 +280,7 @@ describe("Runner targeted ICE disruption plan", () => {
       candidate,
     ]);
     expect(candidate.actionId).toBe("runner.play.jettison-1");
-    expect(portfolio.executorInstanceId).toBe("pa90fufw9vc5bkshp96ztlryxl");
+    expect(portfolio.executorInstanceId).toBe(expectedPlanId("runner.pressure_central", "central:rd"));
     const continuation = (
       portfolio.instances[0]!.moduleState as {
         choiceContinuation: RunnerTargetedIceTrashChoiceContinuation;
@@ -600,10 +601,10 @@ describe("Runner targeted ICE disruption plan", () => {
       schemaVersion: "resident-plan-portfolio-v2",
       side: "runner",
       stateVersion: 10,
-      executorInstanceId: "p85e2anuqvf9fdg1movaib1a81",
+      executorInstanceId: expectedPlanId("runner.develop_board_and_hand", "unbound-ice-trash"),
       instances: [
         {
-          instanceId: "p85e2anuqvf9fdg1movaib1a81",
+          instanceId: expectedPlanId("runner.develop_board_and_hand", "unbound-ice-trash"),
           moduleId: "runner.develop_board_and_hand",
           executionState: "executor",
           moduleState: { kind: "development" },

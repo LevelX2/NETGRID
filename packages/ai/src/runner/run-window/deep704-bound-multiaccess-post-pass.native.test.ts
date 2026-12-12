@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -103,7 +105,7 @@ it("preserves the bound funded full-path multiaccess instead of a one-credit der
       "runner_post_pass_derez_would_abandon_preserved_access_bonus",
     ]),
   });
-  expect(result["r5"]?.admissible).toBe(true);
+  expect(result[currentOffer(input, "continue_run").actionId]?.admissible).toBe(true);
   expect(JSON.stringify(input)).toBe(before);
 });
 
@@ -117,14 +119,14 @@ it("chooses the exact continuation under the original central parent and run exe
   const before = JSON.stringify(input);
   const decision = chooseAiAction(input);
   expect(decision).toMatchObject({
-    actionId: "r5",
+    actionId: currentOffer(input, "continue_run").actionId,
     fallbackUsed: false,
     timeoutUsed: false,
   });
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
-    leafExecutorInstanceId: "p9o35stfp1b2evq8h4u1jv7k99",
-    route: { actionId: "r5", stateVersion: 113 },
+    rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
+    leafExecutorInstanceId: expectedRunExecutor(input),
+    route: { actionId: currentOffer(input, "continue_run").actionId, stateVersion: 113 },
   });
   expect(JSON.stringify(input)).toBe(before);
 });

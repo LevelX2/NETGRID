@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
@@ -47,15 +49,15 @@ describe("pairing 318 recurring-economy draw-tax checkpoint", () => {
     );
 
     expect(decision).toMatchObject({
-      actionId: "rb",
+      actionId: currentOffer(capture.input, "gain_credit").actionId,
       reasonCode: "plan_first.runner.economy",
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
           rootPlanInstanceId:
-            "p3rn7st7ghsxrsvjkhek2d7lci",
+            expectedPlanId("runner.develop_board_and_hand", "card:c1sp"),
           leafExecutorInstanceId:
-            "p87kpx09485sttvovc3vc1oqf1",
+            expectedPlanId("runner.economy", "development-support:c1sp"),
           route: {
             actionType: "gain_credit",
             semanticActionType: "economy.gain_credit",

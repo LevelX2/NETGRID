@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expect, it } from "vitest";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-461-r9-g5-d207.json";
@@ -35,7 +36,7 @@ it("rezzes installed advancement support as the exact first step of the winning 
   expect(action.type).toBe("rez_card");
   expect(action.source).toBe("c38m");
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p9cjat7so2g0t24r7ujibgxn83",
+    expectedPlanId("corp.score_agenda", "agenda:c2ie:r2"),
   );
   expect(decision.fallbackUsed).toBe(false);
 });

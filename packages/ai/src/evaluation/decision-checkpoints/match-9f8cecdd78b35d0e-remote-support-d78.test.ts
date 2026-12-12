@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { type CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import { describe, expect, it } from "vitest";
 
@@ -73,7 +74,7 @@ describe("match 9f8cecdd78b35d0e Corp remote support D78", () => {
     const instance = instantiatePlanProposal(proposal, 60);
     expect(proposal).toMatchObject({
       parentInstanceId:
-        "p6vrrjl5fc78gjet2n25nst7pp",
+        expectedPlanId("corp.establish_scoring_remote", "strategic-score-remote"),
       parentNeedId,
       initialViability: "ready",
     });

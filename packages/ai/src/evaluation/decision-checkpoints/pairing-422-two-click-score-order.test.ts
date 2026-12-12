@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { expect, it } from "vitest";
@@ -27,9 +28,7 @@ it("keeps both remaining credits after the exact free score instead of erasing t
     clicks: 2,
     agendaPoints: 1,
   });
-  expect(
-    input.legalActions.some((a) => a.actionId === "cb"),
-  ).toBe(true);
+  currentOffer(input, "gain_credit");
   const score = input.legalActions.find((a) => a.type === "score_agenda")!;
   expect(score.costs).toEqual([]);
   resetResidentPlanPortfolioMemory();
@@ -128,7 +127,7 @@ it.each([
     ...corpBasicCreditsDominatedByCurrentScore(input, candidates, [project]),
   ]).toEqual(
     ["bounded", "recovery_only", "advance_only"].includes(variant)
-      ? ["cb"]
+      ? [currentOffer(input, "gain_credit").actionId]
       : [],
   );
 });

@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { bindSyntheticAgendaStealQuotes } from "../../agenda-steal-quotes.test-support";
 import { describe, expect, it } from "vitest";
 import replacementJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-410-replaced-root-d351.json";
@@ -104,7 +105,7 @@ describe("meta 410 current remote identity and access purpose", () => {
 
   it("lets the existing contest owner use the payable last-click threat route", () => {
     const result = choose(replacementJson);
-    expect(result.actionId).toBe("rs.r1");
+    expect(result.actionId).toBe(currentOffer(capture(replacementJson).input, "start_run", "r1").actionId);
     expect(
       result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("runner.contest_remote");
@@ -112,7 +113,7 @@ describe("meta 410 current remote identity and access purpose", () => {
 
   it("does not repeat a known trash target whose access conversion declines unchanged costs", () => {
     const result = choose(trashJson);
-    expect(result.actionId).toBe("rb");
+    expect(result.actionId).toBe(currentOffer(capture(trashJson).input, "gain_credit").actionId);
     expect(
       result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("runner.economy");
@@ -132,7 +133,7 @@ describe("meta 410 current remote identity and access purpose", () => {
       }),
     ).toBeUndefined();
     const result = choose(agendaJson);
-    expect(result.actionId).toContain("rt.");
+    expect(result.actionId).toBe(currentOffer(input, "steal_agenda").actionId);
     expect(
       result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("runner.convert_run_window");

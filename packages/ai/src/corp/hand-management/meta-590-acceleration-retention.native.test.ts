@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -65,8 +67,8 @@ it.each([
   );
   const d = chooseAiAction(input),
     root =
-      "p98g4boid5h2vyqyj8afjjorji";
-  expect(d.actionId).toBe("cn");
+      expectedPlanId("corp.hand_and_agenda_management", "discard-window:discard_corp_221:221");
+  expect(d.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
   expect(d.selectedChoices).toEqual({
     choiceId: "discard_corp_221",
     selectedOptionIds: [
@@ -83,7 +85,7 @@ it.each([
       phase: "discard_window",
     },
     selectedStep: { stepId: root + ":discard_window" },
-    route: { actionId: "cn", stateVersion: 221 },
+    route: { actionId: currentOffer(input, "resolve_choice").actionId, stateVersion: 221 },
   });
   expect(d).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   expect(JSON.stringify(input.playerView)).toBe(view);

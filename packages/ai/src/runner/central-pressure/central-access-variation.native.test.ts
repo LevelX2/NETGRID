@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import {
   applyAction,
@@ -112,7 +113,8 @@ function inputFor(state: GameState) {
 
 function variedAccess(state: GameState) {
   resetResidentPlanPortfolioMemory();
-  const decision = chooseAiAction(inputFor(state), {
+  const input = inputFor(state);
+  const decision = chooseAiAction(input, {
     ...simulationEngineRuntimeOptions(state),
     runnerCentralAccessVariation: true,
   });
@@ -124,8 +126,8 @@ function variedAccess(state: GameState) {
       candidate.weight,
     ]),
   ).toEqual([
-    ["rs.hq", 1],
-    ["rs.rd", 1],
+    [currentOffer(input, "start_run", "hq").actionId, 1],
+    [currentOffer(input, "start_run", "rd").actionId, 1],
   ]);
 
   const result = applySimulationEngineSelection(
@@ -146,13 +148,14 @@ it("varies equal access lines across paired seeds and binds the actual run owner
   for (const seed of seeds) {
     const state = fixture(seed);
     resetResidentPlanPortfolioMemory();
+    const input = inputFor(state);
     const fixed = chooseAiAction(
-      inputFor(state),
+      input,
       simulationEngineRuntimeOptions(state),
     );
     expect(fixed).toMatchObject({
       selectionKind: "direct",
-      actionId: "rs.hq",
+      actionId: currentOffer(input, "start_run", "hq").actionId,
     });
 
     const result = variedAccess(state);
@@ -190,7 +193,7 @@ it("varies equal access lines across paired seeds and binds the actual run owner
       }),
     ).toMatchObject({
       selectionKind: "direct",
-      actionId: "r0",
+      actionId: currentOffer(next, "access_card").actionId,
       decisionDebug: {
         planFirstDecision: {
           rootPlanInstanceId:
@@ -217,13 +220,14 @@ it("chooses the clearly safer R&D route directly when HQ has ICE", () => {
     "hq",
     457,
   );
-  const decision = chooseAiAction(inputFor(state), {
+  const input = inputFor(state);
+  const decision = chooseAiAction(input, {
     ...simulationEngineRuntimeOptions(state),
     runnerCentralAccessVariation: true,
   });
   expect(decision).toMatchObject({
     selectionKind: "direct",
-    actionId: "rs.rd",
+    actionId: currentOffer(input, "start_run", "rd").actionId,
   });
   expect(state.aiTurnPlanRandomCounter ?? 0).toBe(0);
 });

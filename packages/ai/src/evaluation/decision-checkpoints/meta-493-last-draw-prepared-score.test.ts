@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { afterEach, expect, it } from "vitest";
@@ -61,10 +63,10 @@ it("funds the already certified terminal continuation instead of opening an unpr
   });
   const result = decide(cp),
     plan = result.decisionDebug!.planFirstDecision!;
-  expect(result.actionId).toBe("cb");
+  expect(result.actionId).toBe(currentOffer(cp.input, "gain_credit").actionId);
   expect(plan.selectedPlan?.moduleId).toBe("corp.economy");
   expect(plan.rootPlanInstanceId).toBe(
-    "p1rgdikfrnp3ndp5yeqlx1qdaa",
+    expectedPlanId("corp.score_agenda", "agenda:c2nh:r1"),
   );
   expect(plan.priority?.effectiveClass).toBe("P2");
   expect(plan.leafExecutorInstanceId).toBe(plan.selectedPlan?.instanceId);
@@ -104,7 +106,7 @@ it.each(["stale", "incomplete", "nonterminal", "unfundable"] as const)(
         cp.input.playerView.own.credits + cp.input.playerView.own.clicks + 1;
     const result = decide(cp),
       plan = result.decisionDebug!.planFirstDecision!;
-    expect(result.actionId).toBe("cb");
+    expect(result.actionId).toBe(currentOffer(cp.input, "gain_credit").actionId);
     expect(plan.selectedPlan?.moduleId).toBe("corp.economy");
   },
 );

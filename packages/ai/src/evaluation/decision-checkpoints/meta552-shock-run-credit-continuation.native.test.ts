@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -61,7 +62,7 @@ describe("native paid Shock.r mitigation retains its future run pool", () => {
       expect(d.timeoutUsed).toBe(false);
       const p = d.decisionDebug!.planFirstDecision!;
       expect(p.rootPlanInstanceId).toBe(
-        "pa90fufw9vc5bkshp96ztlryxl",
+        expectedPlanId("runner.pressure_central", "central:rd"),
       );
       expect(p.selectedPlan!.moduleId).toBe("runner.convert_run_window");
       expect(p.route).toMatchObject({

@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -35,8 +36,8 @@ function targets() {
   return {
     input,
     runs,
-    hq: runs.find((r) => r.actionId === "rs.hq")!,
-    remote: runs.find((r) => r.actionId === "rs.r4")!,
+    hq: runs.find((r) => r.actionId === currentOffer(input, "start_run", "hq").actionId)!,
+    remote: runs.find((r) => r.actionId === currentOffer(input, "start_run", "r4").actionId)!,
   };
 }
 afterEach(resetResidentPlanPortfolioMemory);
@@ -57,7 +58,7 @@ it("chooses the admitted free unknown remote instead of falsely treating HQ as t
     result = chooseAiAction(input);
   expect(JSON.stringify(input)).toBe(before);
   expect(result).toMatchObject({
-    actionId: "rs.r4",
+    actionId: currentOffer(input, "start_run", "r4").actionId,
     fallbackUsed: false,
     timeoutUsed: false,
   });

@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
@@ -46,7 +47,7 @@ it("does not grant Mole access to an access-replacing private-look run, retainin
   const look = targets.find(
     (t) => t.runActionProjection.accessReplacement === "private_look_top_rd",
   )!;
-  const direct = targets.find((t) => t.actionId === "rs.rd")!;
+  const direct = targets.find((t) => t.actionId === currentOffer(input, "start_run", "rd").actionId)!;
   expect(look).toBeDefined();
   expect(look).toMatchObject({ multiaccessAvailable: false });
   expect(direct).toMatchObject({
@@ -67,15 +68,19 @@ it("selects real hand and credit development instead of the falsely boosted info
   const before = JSON.stringify(input),
     decision = chooseAiAction(input);
   expect(decision).toMatchObject({
-    actionId: "rh.caa.caa.60",
     fallbackUsed: false,
     timeoutUsed: false,
   });
-  expectCurrentPlanBinding(input, decision, {
+  const { action } = expectCurrentPlanBinding(input, decision, {
     root: "runner.develop_board_and_hand",
   });
-  expect(input.legalActions.some((a) => a.actionId === decision.actionId)).toBe(
-    true,
+  expect(action).toMatchObject({
+    type: "play_event",
+    costs: [{ clicks: 2, credits: 1 }],
+    payload: { gainCreditsAmount: 4, drawCardsAmount: 2 },
+  });
+  expect(input.playerView.own.gripOrHq).toContainEqual(
+    expect.objectContaining({ instanceId: action.source, definitionId: 46 }),
   );
   expect(JSON.stringify(input)).toBe(before);
 });
@@ -107,7 +112,7 @@ it("retains liquid credits for held economic development instead of repeating a 
   );
   const decision = chooseAiAction(input);
   expect(decision).toMatchObject({
-    actionId: "rb",
+    actionId: currentOffer(input, "gain_credit").actionId,
     fallbackUsed: false,
     timeoutUsed: false,
   });
@@ -183,7 +188,7 @@ it("does not treat an installed run-start ability as a passive bonus on another 
   const direct = evaluateRunnerRunTargets({
     input,
     deckCapabilities: input.ownDeckCapabilities!,
-  }).find((t) => t.actionId === "rs.rd")!;
+  }).find((t) => t.actionId === currentOffer(input, "start_run", "rd").actionId)!;
   // The real Mole provides 90 immediate access value. Protocol grants no
   // effect at all to this different LegalAction.
   expect(direct.installedRunPayoff).toMatchObject({
@@ -216,7 +221,7 @@ it("does not admit an eight-credit private look through its ordinary-access sibl
   const look = targets.find(
     (t) => t.runActionProjection.accessReplacement === "private_look_top_rd",
   )!;
-  const direct = targets.find((t) => t.actionId === "rs.rd")!;
+  const direct = targets.find((t) => t.actionId === currentOffer(input, "start_run", "rd").actionId)!;
   expect(look).toMatchObject({ pathCost: 8, multiaccessAvailable: false });
   expect(runPurposeForEvaluation(look)).toBe("information");
   expect(look.score).toBeGreaterThan(direct.score);

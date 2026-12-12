@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { expectedRunnerDefenseId } from "../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -25,7 +26,7 @@ describe("SP-335 native counter funding", () => {
     expect(input.legalActions.some(a => a.payload?.runnerAbility === "remove_runner_trace_counter")).toBe(false);
     restoreAiRuntimeCheckpoint(input, cp.input.ownDeckSnapshot.deckSnapshotId, cp.runtime);
     const chosen = chooseAiAction(input);
-    expect(chosen.actionId).toBe("rb");
+    expect(chosen.actionId).toBe(currentOffer(input, "gain_credit").actionId);
     expect(chosen.fallbackUsed).toBe(false);
     expect(chosen.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(expectedRunnerDefenseId);
     expect(chosen.decisionDebug?.planFirstDecision?.selectedPlan?.phase).toBe("fund_persistent_hazard_counter");
@@ -47,17 +48,18 @@ describe("SP-335 native counter funding", () => {
       if (!applied.ok) throw Error(applied.error.message);
       state = applied.state;
     };
-    take("runner", "rb"); take("runner", "r9");
+    take("runner", currentOffer(getLegalActions(state, "runner"), "gain_credit").actionId);
+    take("runner", currentOffer(getLegalActions(state, "runner"), "end_turn").actionId);
     for (const step of corpSegment) take(step.side, step.actionId, step.selectedChoices);
     expect([state.runner.credits, state.runner.clicks, state.runner.tags, state.runner.grip.length]).toEqual([1, 4, 1, 5]);
-    for (const expected of ["rb", "rm", "rb", "counter"] ) {
+    for (const expected of ["gain_credit", "remove_tag", "gain_credit", "counter"] as const) {
       const input = buildAiDecisionInput(state, "runner", { difficulty: "hard", ownDeckSnapshot: cp.input.ownDeckSnapshot });
       const result = chooseAiAction(input);
       expect(result.fallbackUsed).toBe(false);
       expect(result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(expectedRunnerDefenseId);
       const action = input.legalActions.find(a => a.actionId === result.actionId)!;
       if (expected === "counter") expect(action.payload?.runnerAbility).toBe("remove_runner_trace_counter");
-      else expect(result.actionId).toBe(expected);
+      else expect(result.actionId).toBe(currentOffer(input, expected).actionId);
       take("runner", result.actionId!);
     }
     expect([state.runner.tags, state.runner.credits, state.runner.clicks, state.runner.grip.length]).toEqual([0, 0, 0, 5]);

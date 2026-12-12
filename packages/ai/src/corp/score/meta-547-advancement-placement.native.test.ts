@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -51,10 +52,20 @@ describe("exact advancement placement from the chosen score parent", () => {
       before.runtime,
     );
     const first = chooseAiAction(before.input);
-    expect(first).toMatchObject({
-      actionId:
-        "c2.c2mt.c2mt",
-      fallbackUsed: false,
+    const projects = before.input.playerView.servers
+      .flatMap((server) => server.root)
+      .filter((card) => card.definitionId === 426);
+    expect(projects.map((card) => card.advancementCounters)).toEqual(
+      expect.arrayContaining([0, 2]),
+    );
+    const cheaper = projects.filter((card) => card.advancementCounters === 2);
+    expect(cheaper).toHaveLength(1);
+    expect(first.fallbackUsed).toBe(false);
+    expect(before.input.legalActions.find((a) => a.actionId === first.actionId)).toMatchObject({
+      type: "advance_card",
+      source: cheaper[0]!.instanceId,
+      costs: [{ clicks: 1, credits: 1 }],
+      expiresAtStateVersion: before.input.playerView.stateVersion,
     });
   });
   it("binds both counters to the exact current Engine target and replays the distribution", () => {
@@ -123,11 +134,14 @@ describe("exact advancement placement from the chosen score parent", () => {
       ownDeckSnapshot: snapshot,
     });
     const result = chooseAiAction(choice);
+    const pending = choice.playerView.pendingChoice!;
+    const placements = pending.options.filter((option) => option.value === `${agendaId}:2`);
+    expect(placements).toHaveLength(1);
     expect(result).toMatchObject({
-      actionId: "cn",
+      actionId: currentOffer(choice, "resolve_choice").actionId,
       fallbackUsed: false,
       timeoutUsed: false,
-      selectedChoices: { selectedOptionIds: [`placement_${agendaId}_2`] },
+      selectedChoices: { choiceId: pending.choiceId, selectedOptionIds: [placements[0]!.id] },
     });
     const resolved = applyAction(played.state, {
       matchId: initial.matchId,

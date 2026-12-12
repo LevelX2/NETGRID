@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AiDecisionInput, GameState } from "@netgrid/shared";
@@ -23,7 +24,34 @@ import {
   selectedRezCostSetsEqual,
   validMandatoryInstalledRezCosts,
 } from "./defense-validation";
-const installId = "cc.c3i.rd.c3i.3";
+function pointPaidInstall(input: AiDecisionInput) {
+  const cards = input.playerView.own.gripOrHq.filter((card) => card.definitionId === 15);
+  expect(cards).toHaveLength(1);
+  const source = cards[0]!;
+  const offers = input.legalActions.filter(
+    (a) => a.type === "install_card" && a.source === source.instanceId &&
+      a.payload?.serverId === "rd" && a.payload.iceInstallTotalCost === 3,
+  );
+  expect(offers).toHaveLength(1);
+  const action = offers[0]!;
+  expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
+  return { action, source };
+}
+function approachRd(
+  state: () => GameState,
+  apply: (side: "corp" | "runner", actionId: string) => void,
+) {
+  for (const [side, type] of [
+    ["corp", "gain_credit"],
+    ["corp", "end_turn"],
+    ["runner", "gain_credit"],
+    ["runner", "draw_card"],
+    ["runner", "start_run"],
+  ] as const) {
+    const actions = getLegalActions(state(), side);
+    apply(side, currentOffer(actions, type, type === "start_run" ? "rd" : undefined).actionId);
+  }
+}
 const matches = new Set<string>();
 function fixture() {
   const capture = JSON.parse(
@@ -53,10 +81,10 @@ function knownBackgroundFixture() {
   return capture;
 }
 function readNativeSourceBranches(input: AiDecisionInput) {
-  const action = input.legalActions.find((a) => a.actionId === installId)!;
+  const { action, source } = pointPaidInstall(input);
   return readPostInstallSourceRezBranches({
     action,
-    source: input.playerView.own.gripOrHq.find((c) => c.instanceId === "c3i")!,
+    source,
     currentIce: input.playerView.servers.find((s) => s.id === "rd")!.ice,
     targetServerId: "rd",
     stateVersion: input.playerView.stateVersion,
@@ -74,6 +102,7 @@ function nativeInput(capture: ReturnType<typeof fixture>): AiDecisionInput {
 }
 function exactRouteContext(capture: ReturnType<typeof fixture>) {
   const input = nativeInput(capture);
+  const { action } = pointPaidInstall(input);
   const actionCandidates = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     observerSide: input.side,
@@ -83,7 +112,7 @@ function exactRouteContext(capture: ReturnType<typeof fixture>) {
     ),
     cardSemanticProfilesByDefinitionId:
       buildActionCardSemanticProfilesByDefinitionId(),
-  }).filter((c) => c.actionId === installId);
+  }).filter((c) => c.actionId === action.actionId);
   return {
     input,
     actionCandidates,
@@ -104,12 +133,7 @@ describe("Native point-paid Corp Defense install contract", () => {
       ownDeckSnapshot: capture.ownDeckSnapshot,
     });
     const input = { ...native, ...buildAiDecisionInputDto(native) };
-    const source = input.playerView.own.gripOrHq.find(
-      (card) => card.instanceId === "c3i",
-    )!;
-    const action = input.legalActions.find(
-      (action) => action.actionId === installId,
-    )!;
+    const { source, action } = pointPaidInstall(input);
     const currentIce = input.playerView.servers.find(
       (server) => server.id === "rd",
     )!.ice;
@@ -162,7 +186,7 @@ describe("Native point-paid Corp Defense install contract", () => {
       difficulty: "hard",
       ownDeckSnapshot: capture.ownDeckSnapshot,
     });
-    const action = native.legalActions.find((a) => a.actionId === installId)!;
+    const { action } = pointPaidInstall(native);
     expect(action.payload).toMatchObject({
       postInstallRezQuoteMandatoryAgendaPointCost: 1,
       postInstallRezQuoteDomain: "single_source_rez",
@@ -173,7 +197,7 @@ describe("Native point-paid Corp Defense install contract", () => {
       ),
     ).toMatchObject({ complete: false });
     const decision = chooseAiAction(native);
-    expect(decision.actionId).not.toBe(installId);
+    expect(decision.actionId).not.toBe(action.actionId);
     expect(hashGameState(capture.state)).toBe(originalHash);
     // Its separate point-payment arithmetic is valid. That does not supply
     // the missing whole-fort proof required for live installation admission.
@@ -191,7 +215,7 @@ describe("Native point-paid Corp Defense install contract", () => {
       difficulty: "hard",
       ownDeckSnapshot: capture.ownDeckSnapshot,
     });
-    const action = native.legalActions.find((a) => a.actionId === installId)!;
+    const { action } = pointPaidInstall(native);
     expect(action.payload).toMatchObject({
       postInstallRezQuoteComplete: true,
       postInstallRezQuoteMandatoryAgendaPointCost: 1,
@@ -210,7 +234,7 @@ describe("Native point-paid Corp Defense install contract", () => {
     expect(readNativeSourceBranches(native).status).toBe("known");
     const decision = chooseAiAction(native);
     expect(decision).toMatchObject({
-      actionId: installId,
+      actionId: action.actionId,
       fallbackUsed: false,
       timeoutUsed: false,
     });
@@ -224,7 +248,7 @@ describe("Native point-paid Corp Defense install contract", () => {
     );
     expect(plan.selectedStep?.planInstanceId).toBe(plan.leafExecutorInstanceId);
     expect(plan.route).toMatchObject({
-      actionId: installId,
+      actionId: action.actionId,
       stateVersion: state.stateVersion,
       stepId: plan.selectedStep!.stepId,
       planInstanceId: plan.leafExecutorInstanceId,
@@ -259,14 +283,7 @@ describe("Native point-paid Corp Defense install contract", () => {
       if (!applied.ok) throw Error(applied.error.message);
       current = applied.state;
     };
-    for (const [side, actionId] of [
-      ["corp", "cb"],
-      ["corp", "c9"],
-      ["runner", "rb"],
-      ["runner", "r8"],
-      ["runner", "rs.rd"],
-    ] as const)
-      advance(side, actionId);
+    approachRd(() => current, advance);
     const rezInput = buildAiDecisionInput(current, "corp", {
       difficulty: "hard",
       ownDeckSnapshot: capture.ownDeckSnapshot,
@@ -310,7 +327,7 @@ describe("Native point-paid Corp Defense install contract", () => {
       reason: "post_install_source_rez_branches_incomplete",
       engineReason: "mandatory_rez_cost_projection_required",
     });
-    expect(chooseAiAction(input).actionId).not.toBe(installId);
+    expect(chooseAiAction(input).actionId).not.toBe(pointPaidInstall(input).action.actionId);
     expect(hashGameState(state)).toBe(originalHash);
   });
 
@@ -333,9 +350,7 @@ describe("Native point-paid Corp Defense install contract", () => {
       ownDeckSnapshot: capture.ownDeckSnapshot,
     });
     expect(readNativeSourceBranches(input).status).toBe("known");
-    const payload = input.legalActions.find(
-      (a) => a.actionId === installId,
-    )!.payload!;
+    const payload = pointPaidInstall(input).action.payload!;
     const quote = JSON.parse(
       payload.postInstallSourceRezBranchesQuoteJson as string,
     );
@@ -391,13 +406,9 @@ describe("Native point-paid Corp Defense install contract", () => {
       if (!result.ok) throw Error(result.error.message);
       state = result.state;
     };
-    apply("corp", installId);
+    apply("corp", pointPaidInstall(nativeInput(capture)).action.actionId);
     expect(state.corp.credits).toBe(4);
-    apply("corp", "cb");
-    apply("corp", "c9");
-    apply("runner", "rb");
-    apply("runner", "r8");
-    apply("runner", "rs.rd");
+    approachRd(() => state, apply);
     const input = buildAiDecisionInput(state, "corp", {
       difficulty: "hard",
       ownDeckSnapshot: capture.ownDeckSnapshot,
@@ -410,8 +421,14 @@ describe("Native point-paid Corp Defense install contract", () => {
     apply("corp", rez.actionId!, rez.selectedChoices);
     expect(state.corp.credits).toBe(5);
     expect(getPlayerView(state, "corp").own.agendaPoints).toBe(1);
-    apply("corp", "c6");
-    apply("runner", "r5.0,1");
+    apply("corp", currentOffer(getLegalActions(state, "corp"), "decline_rez").actionId);
+    const proceed = currentOffer(getLegalActions(state, "runner"), "continue_run");
+    expect(proceed.payload).toMatchObject({
+      sourceDefinitionId: 15,
+      encounterRemainingSubroutineCount: 2,
+      encounterWillEndRun: true,
+    });
+    apply("runner", proceed.actionId);
     expect(state.run).toBeUndefined();
   });
   it.each([
@@ -432,9 +449,7 @@ describe("Native point-paid Corp Defense install contract", () => {
     expect(corpDefensePortfolioHasExecutableRoute(context, [signal])).toBe(
       true,
     );
-    const payload = context.input.legalActions.find(
-      (a) => a.actionId === installId,
-    )!.payload!;
+    const payload = pointPaidInstall(context.input).action.payload!;
     if (kind === "missing_point_quote")
       delete payload.postInstallRezQuoteMandatoryAgendaPointCost;
     if (kind === "stale_quote")

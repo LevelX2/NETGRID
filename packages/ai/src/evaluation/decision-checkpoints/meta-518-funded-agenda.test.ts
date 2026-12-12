@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { afterEach, expect, it } from "vitest";
 import g9 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta518-g9d132.json";
@@ -51,18 +52,18 @@ function withObservedHqAgenda(input: AiDecisionInputWithDeckCapabilities) {
   return input;
 }
 
-it.each([[g12, "rb", "runner.contest_remote"]])(
+it(
   "binds the proved access route to its parent's exact funding child",
-  (cp, expectedActionId, rootModuleId) => {
-    const input = inputFor(cp);
+  () => {
+    const input = inputFor(g12);
     const decision = chooseAiAction(input);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.timeoutUsed).not.toBe(true);
-    expect(decision.actionId).toBe(expectedActionId);
+    expect(decision.actionId).toBe(currentOffer(input, "gain_credit").actionId);
     const plan = decision.decisionDebug!.planFirstDecision!;
     expect(plan.portfolio.find(
       (instance) => instance.instanceId === plan.rootPlanInstanceId,
-    )?.moduleId).toBe(rootModuleId);
+    )?.moduleId).toBe("runner.contest_remote");
     expect(plan.selectedPlan!.moduleId).toBe("runner.economy");
     expect(plan.route).toMatchObject({
       actionId: decision.actionId,
@@ -88,7 +89,7 @@ it("retains the historical HQ agenda after scoring identifies the other installe
   );
   expect(memory?.knownDefinitions).toContain(62);
   const hq = evaluateRunnerRunTargets({ input }).find(
-    (target) => target.actionId === "rs.hq",
+    byCurrentRun(input, "hq"),
   );
   expect(hq?.accessPayoff).toBe("agenda");
   expect(hq?.accessFacts.knownTargetDefinitionIds).toContain(62);
@@ -97,7 +98,7 @@ it("retains the historical HQ agenda after scoring identifies the other installe
 it("includes the known HQ agenda's self-cost before admitting access", () => {
   const input = withObservedHqAgenda(inputFor(g9));
   const hq = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.hq",
+    byCurrentRun(input, "hq"),
   )!;
   expect(hq.accessPayoff).toBe("agenda");
   expect(hq.accessFacts.knownTargetDefinitionIds).toContain(

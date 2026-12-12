@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import {
   applyAction,
   createGameAfterSetup,
@@ -43,9 +44,11 @@ describe("R&D Interface Dig run-start choice regression", () => {
       expect(state.pendingChoice?.source).toBe(
         `runner_run_start.order:${state.run!.runId}`,
       );
-      const choice = chooseAiAction(fixture.input(state));
+      const choiceInput = fixture.input(state);
+      const choice = chooseAiAction(choiceInput);
       expect(choice).toMatchObject({
-        actionId: "rn",
+        actionId: currentOffer(choiceInput, "resolve_choice").actionId,
+        selectedChoices: { choiceId: choiceInput.playerView.pendingChoice!.choiceId },
         fallbackUsed: false,
         decisionDebug: { planKind: "runner.pressure_central" },
       });

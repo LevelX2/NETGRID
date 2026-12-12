@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
 
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-342-01-corp-hq-agenda-defense-d17.json";
@@ -19,11 +20,11 @@ describe("pairing 342 Corp HQ agenda-defense checkpoint", () => {
       },
     });
     expect(result.decision?.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       leafExecutorInstanceId:
-        "penw02zfrkklof54c2nuye5att",
+        expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       selectedStep: {
-        stepId: "penw02zfrkklof54c2nuye5att:allocate",
+        stepId: `${expectedPlanId("corp.defend_servers", "server-defense-portfolio")}:allocate`,
       },
     });
   });

@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { afterEach, expect, it } from "vitest";
@@ -100,11 +101,11 @@ it.each([
     expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       leafExecutorInstanceId:
-        "penw02zfrkklof54c2nuye5att",
+        expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       selectedStep: {
-        stepId: "penw02zfrkklof54c2nuye5att:allocate",
+        stepId: `${expectedPlanId("corp.defend_servers", "server-defense-portfolio")}:allocate`,
       },
       route: {
         actionId: action.actionId,

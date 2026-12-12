@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { currentRunnerMainBoardCompanion } from "../evaluation/decision-checkpoints/search-preparation-quote.test-support";
 import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import { currentRunnerResourceModel } from "../test-fixtures/current-runner-resource-model.test-support";
@@ -60,7 +61,7 @@ describe("real preparation admission in meta 461", () => {
         a.type === "play_event" && referencesDefaultDeckCard(a.source, 177),
     )!;
     const targets = evaluateRunnerRunTargets({ input });
-    const target = targets.find((r) => r.actionId === "rs.hq")!;
+    const target = targets.find((r) => r.actionId === currentOffer(input, "start_run", "hq").actionId)!;
     expect(
       runnerSameTurnAccessPreparationFitsTarget(
         input,
@@ -357,7 +358,7 @@ describe("preparation preserves an admitted parent after its own spend", () => {
     if (game !== 13) expect(rejected.length).toBeGreaterThan(0);
     const decision = chooseAiAction(input);
     if (game === 13) {
-      expect(decision.actionId).toBe("rs.rd");
+      expect(decision.actionId).toBe(currentOffer(input, "start_run", "rd").actionId);
       expect(decision.evidence).toContain("plan_priority_class:P3");
     } else expect(rejected).not.toContain(decision.actionId);
     expect(
@@ -445,7 +446,11 @@ it("keeps a genuinely convertible bonus and prioritizes its following access", (
     cp.runtime,
   );
   const decision = chooseAiAction(input);
-  expect(referencesDefaultDeckCard(decision.actionId, 177)).toBe(true);
+  const event = input.legalActions.find((a) => a.actionId === decision.actionId);
+  expect(event?.type).toBe("play_event");
+  expect(input.playerView.own.gripOrHq).toContainEqual(
+    expect.objectContaining({ instanceId: event!.source, definitionId: 177 }),
+  );
   expect(decision.evidence).toContain("plan_module:runner.pressure_central");
   expect(decision.fallbackUsed).toBe(false);
 });

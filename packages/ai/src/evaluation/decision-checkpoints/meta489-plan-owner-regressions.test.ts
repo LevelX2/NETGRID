@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -78,11 +79,11 @@ describe("meta489 native plan-owner regressions", () => {
     );
     expect(selected.actionId).toBe(expose?.actionId);
     expect(selected.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+      rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
       leafExecutorInstanceId:
-        "pbq97445607qgijs66ftfj7my5",
+        expectedPlanId("runner.expose_information", "ice:cgv"),
       executionOrigin: {
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+        rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
         stateVersion: 111,
       },
     });

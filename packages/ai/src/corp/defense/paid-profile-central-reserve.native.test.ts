@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -224,24 +225,20 @@ it("retains an ordinary owner route and deterministic replay with the current st
     assessMaintenancePreparation(input, candidate, [], allocation),
   ).toBeUndefined();
   const decision = chooseAiAction(input);
+  const selected = currentOffer(input, "end_turn");
   expect(decision).toMatchObject({
-    actionId: "c9",
+    actionId: selected.actionId,
     fallbackUsed: false,
     timeoutUsed: false,
   });
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(plan.selectedPlan?.moduleId).toBe("corp.complete_turn");
   expect(plan.route).toMatchObject({
-    actionId: "c9",
+    actionId: selected.actionId,
     stateVersion: state.stateVersion,
     planInstanceId: plan.selectedStep!.planInstanceId,
     stepId: plan.selectedStep!.stepId,
   });
-  const selected = input.legalActions.find(
-    (action) => action.actionId === decision.actionId,
-  );
-  if (!selected)
-    throw Error("Chosen original245 action is not a current offer");
   const after = applyAction(state, {
     matchId: state.matchId,
     side: "corp",

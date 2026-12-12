@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -98,7 +99,7 @@ describe("pairing 556 last central counter", () => {
       cp.runtime,
     );
     const result = chooseAiAction(cp.input);
-    expect(result.actionId).toBe("rs.r1");
+    expect(result.actionId).toBe(currentOffer(cp.input, "start_run", "r1").actionId);
     expect(
       result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("runner.contest_remote");

@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import catalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import {
   applyAction,
@@ -114,7 +115,7 @@ it.each([[78, 6]] as const)(
       postInstallRezQuoteVariableMinValueFinalCredits: cost,
     });
     expect(pf).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       selectedPlan: { moduleId: "corp.defend_servers" },
       route: {
         actionId: install.actionId,
@@ -376,7 +377,7 @@ it("funds the exact minimum-X source before its fresh installation and rez", () 
   });
   const funding = chooseAiAction(before);
   const plan = funding.decisionDebug!.planFirstDecision!;
-  const parent = "penw02zfrkklof54c2nuye5att";
+  const parent = expectedPlanId("corp.defend_servers", "server-defense-portfolio");
   expect(plan).toMatchObject({
     rootPlanInstanceId: parent,
     selectedPlan: {

@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { playerView } from "../../semantic-ai-runtime-cutover.test-support";
 import { describe, expect, it } from "vitest";
 import { instantiatePlanProposal } from "../../plans/plan-instance";
@@ -84,8 +85,8 @@ describe("resource lifecycle funding boundary", () => {
           need.kind === "parent_plan_support" && need.parentPlanInstanceId,
       ),
     ).toEqual([
-      "p3wy95clunimknc1spp05kjc12",
-      "p3wy9c8pwr9jb89shzo3mdhanr",
+      expectedPlanId("runner.resource_lifecycle", "loan:loan-1"),
+      expectedPlanId("runner.resource_lifecycle", "loan:loan-2"),
     ]);
     expect(assess().map((a) => a.resourceGaps.map((g) => g.needId))).toEqual([
       ["resource-lifecycle-support:loan-1"],
@@ -98,7 +99,7 @@ describe("resource lifecycle funding boundary", () => {
     const need = fundingNeeds[0]!;
     if (need.kind !== "parent_plan_support")
       throw new Error("expected parent support");
-    need.parentPlanInstanceId = "p3wy9c8pwr9jb89shzo3mdhanr";
+    need.parentPlanInstanceId = expectedPlanId("runner.resource_lifecycle", "loan:loan-2");
     expect(assess()[0]!.resourceGaps).toEqual([]);
   });
 

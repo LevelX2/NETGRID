@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import "../../test-fixtures/maintenance-access-catalog-fixture.test-support";
 import { afterEach, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -276,7 +277,7 @@ it("binds the one-sentry model's rez costs and mandatory ETR minimum, retains bo
     },
   });
   const action = choose(p, "corp.complete_turn", "end_turn");
-  expect(action.actionId).toBe("c9");
+  expect(action.actionId).toBe(currentOffer(p.input, "end_turn").actionId);
   execute(state, action);
   expect(hashState(state)).toBe(before);
   expect(state.cardInstances.c3va!.rezzed).toBe(false);

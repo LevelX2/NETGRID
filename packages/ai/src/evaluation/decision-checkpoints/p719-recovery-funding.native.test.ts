@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { afterEach, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { sanitizeAiDecisionDebug } from "@netgrid/shared";
@@ -33,7 +35,7 @@ it.each([game38, afterRecovery38])(
     const { input, runtime } = structuredClone(
       source,
     ) as unknown as FundingCheckpoint;
-    const runActionId = "rs.r1";
+    const runActionId = currentOffer(input, "start_run", "r1").actionId;
     const { target } = quoteRunnerRunTarget({
       input,
       runActionId,
@@ -88,7 +90,7 @@ it("revalidates the recovered loan when the terminal hazards still need funding"
   expect(
     sanitizeAiDecisionDebug(decision.decisionDebug)?.planFirstDecision,
   ).toMatchObject({
-    rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+    rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
     selectedPlan: {
       moduleId: "runner.economy",
       parentNeedId: "run-support:remote:r1",
@@ -143,14 +145,14 @@ it.each([
       expect(
         sanitizeAiDecisionDebug(decision.decisionDebug)?.planFirstDecision,
       ).toMatchObject({
-        rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+        rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
         route: { actionId: recovery.actionId },
       });
       expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+        rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
         selectedPlan: {
           moduleId: "runner.economy",
-          parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+          parentInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
           parentNeedId: "run-support:remote:r1",
         },
         route: {

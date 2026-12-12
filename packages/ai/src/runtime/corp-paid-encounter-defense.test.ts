@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -144,9 +145,9 @@ describe("paid encounter defense through normal Engine and plan ownership", () =
         decisionDebug: {
           planFirstDecision: {
             rootPlanInstanceId:
-              "penw02zfrkklof54c2nuye5att",
+              expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
             leafExecutorInstanceId:
-              "penw02zfrkklof54c2nuye5att",
+              expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
             route: { actionId: activation.actionId },
           },
         },

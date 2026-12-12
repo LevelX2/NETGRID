@@ -1,6 +1,8 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import {
   applyAction,
   createGameAfterSetup,
+  getLegalActions,
   hashState,
   quoteCorpPunishRoute,
 } from "@netgrid/engine";
@@ -38,7 +40,7 @@ it.each([false, true])(
     const drawn = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
-      actionId: "ce",
+      actionId: currentOffer(getLegalActions(state, "corp"), "mandatory_draw").actionId,
       clientKnownStateVersion: state.stateVersion,
     });
     if (!drawn.ok) throw new Error(drawn.error.message);

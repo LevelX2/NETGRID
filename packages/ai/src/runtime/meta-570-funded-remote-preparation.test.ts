@@ -1,3 +1,5 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -78,7 +80,7 @@ const services = {
 };
 function preparation(input: AiDecisionInputWithDeckCapabilities) {
   const target = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.r2",
+    (t) => t.actionId === currentOffer(input, "start_run", "r2").actionId,
   )!;
   return runnerSameTurnBreakerPreparation(
     input,
@@ -117,7 +119,7 @@ it("funds and installs the decoder and wins the terminal remote contest in the s
       heads.push(action.type);
       expect(
         decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-      ).toBe("p1p4x83h7yolw2hjtvi0ud06dm");
+      ).toBe(expectedPlanId("runner.contest_remote", "remote:r2"));
       expect(
         decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
       ).toBe(action.type === "start_run"
@@ -196,7 +198,7 @@ it.each([
     });
     expect(
       evaluateRunnerRunTargets({ input }).find(
-        (run) => run.actionId === "rs.r2",
+        (run) => run.actionId === currentOffer(input, "start_run", "r2").actionId,
       )!.prerunReserveQuote!.handBufferGap,
     ).toBeGreaterThan(0);
   }

@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -95,7 +96,7 @@ it("publishes assessed zero break cost and installs the decoder under its actual
       ).toBe("runner.rig_and_coverage");
       expect(
         decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-      ).toBe("p1p4xezjcxov79rno40lq3f7rv");
+      ).toBe(expectedPlanId("runner.contest_remote", "remote:r1"));
     }
     const result = applyAction(state, {
       matchId: state.matchId,

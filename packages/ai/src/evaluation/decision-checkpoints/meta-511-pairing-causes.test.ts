@@ -1,3 +1,4 @@
+import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -89,10 +90,10 @@ it("SP-565 admits the original free ETR when every paid continuation is inadmiss
   );
   expect(r.pf.selectedPlan?.moduleId).toBe("runner.convert_run_window");
   expect(r.pf.rootPlanInstanceId).toBe(
-    "pa7nez1ioecg7mf06q1uwqq57o",
+    expectedPlanId("runner.pressure_central", "central:hq"),
   );
   expect(r.pf.leafExecutorInstanceId).toBe(
-    "p9nnvzloeg2xwqxtk4u2gou84s",
+    expectedRunExecutor(r.input),
   );
   const state = applySelected(r);
   expect(state.run).toBeUndefined();

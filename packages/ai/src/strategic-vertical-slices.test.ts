@@ -1,3 +1,4 @@
+import { expectedPlanId } from "./test-fixtures/expected-plan-id.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { afterEach, describe, expect, it } from "vitest";
 import { bindSyntheticAgendaStealQuotes } from "./agenda-steal-quotes.test-support";
@@ -121,7 +122,7 @@ describe("Deck strategy runtime vertical slices", () => {
         "plan_step_capability:pressure_rd_access",
       ]),
     );
-    expect(first.decisionDebug?.planId).toContain("pa90fufw9vc5bkshp96ztlryxl");
+    expect(first.decisionDebug?.planId).toContain(expectedPlanId("runner.pressure_central", "central:rd"));
     expect(second.evidence).toEqual(
       expect.arrayContaining([
         "plan_module:runner.pressure_central",

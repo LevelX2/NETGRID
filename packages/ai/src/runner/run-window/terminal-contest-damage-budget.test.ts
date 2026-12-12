@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -42,7 +44,7 @@ it.each([
   expect(action?.type).toBe(type);
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p1p4x83h7yolw2hjtvi0ud06dm",
+    expectedPlanId("runner.contest_remote", "remote:r2"),
   );
   if (index === 356) {
     expect(action?.payload?.subroutineIndex).toBe(2);
@@ -86,10 +88,10 @@ it("preserves the same accepted damage budget in the movement phase", () => {
     cp.runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("r5");
+  expect(decision.actionId).toBe(currentOffer(input, "continue_run").actionId);
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p1p4x83h7yolw2hjtvi0ud06dm",
+    expectedPlanId("runner.contest_remote", "remote:r2"),
   );
 });
 

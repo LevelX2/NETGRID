@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -407,7 +408,7 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
         s.defenseId.startsWith("terminal-central-rez-reserve:rd:"),
       ),
     ).toBe(false);
-    expect(result.actionId).toBe("c8");
+    expect(result.actionId).toBe(currentOffer(input, "draw_card").actionId);
     expect(
       result.decisionDebug!.planFirstDecision!.priority?.effectiveClass,
     ).toBe("P2");

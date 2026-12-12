@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
@@ -222,7 +223,7 @@ describe("plan-first Remote contest continuation", () => {
       reasonCode: "plan_first.runner.contest_remote",
     });
     expect(root).toMatchObject({
-      instanceId: "p1p4xezjcxov79rno40lq3f7rv",
+      instanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
       moduleState: { signal: { purpose: "information" } },
     });
 
@@ -502,7 +503,7 @@ describe("plan-first Remote contest continuation", () => {
     });
     expect(
       residentPlanPortfolioSnapshot(input)?.instances.some(
-        (instance) => instance.instanceId === "p8dvcw6jj6cbaz1qxlt9ksvoh5",
+        (instance) => instance.instanceId === expectedPlanId("runner.economy", "run-support:remote:r1"),
       ),
     ).toBe(false);
     expect(
@@ -648,7 +649,7 @@ describe("plan-first Remote contest continuation", () => {
       parentNeedId: "coverage:breaker_code_gate:run:run-rd-after-puzzle",
     });
     expect(centralParent).toMatchObject({
-      instanceId: "pa90fufw9vc5bkshp96ztlryxl",
+      instanceId: expectedPlanId("runner.pressure_central", "central:rd"),
       moduleState: {
         signal: {
           supportNeedId: "coverage:breaker_code_gate:run:run-rd-after-puzzle",

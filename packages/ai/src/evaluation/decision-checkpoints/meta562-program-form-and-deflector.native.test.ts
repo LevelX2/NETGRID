@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { applyAction, getLegalActions, hashGameState } from "@netgrid/engine";
 import type { GameState, PlayerAction } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
@@ -84,7 +85,7 @@ it("resolves the original accessed-agenda MU choice with an installed program-fo
   const decision = chooseAiAction(f.memory.input);
   expect(JSON.stringify(f.memory.input)).toBe(before);
   expect(decision).toMatchObject({
-    actionId: "rn",
+    actionId: currentOffer(f.memory.input, "resolve_choice").actionId,
     fallbackUsed: false,
     timeoutUsed: false,
   });
@@ -134,7 +135,7 @@ it("keeps three credits when the original Trapdoor has no subsidiary target", ()
   const decision = chooseAiAction(f.trapdoor.input);
   expect(JSON.stringify(f.trapdoor.input)).toBe(before);
   expect(decision).toMatchObject({
-    actionId: "c6",
+    actionId: currentOffer(f.trapdoor.input, "decline_rez").actionId,
     fallbackUsed: false,
     timeoutUsed: false,
   });

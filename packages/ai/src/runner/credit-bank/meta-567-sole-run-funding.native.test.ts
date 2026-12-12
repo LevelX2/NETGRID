@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import {
   applyAction,
   hashState,
@@ -166,7 +167,7 @@ it("runs the already funded HQ path and keeps the mature Broker stored", () => {
 });
 
 it("keeps the bank stored when the last action must preserve the scoring-remote reserve", () => {
-  const { result, action, portfolio } = decide(
+  const { input, result, action, portfolio } = decide(
     "cp-meta567-broker-last-action-run.json",
   );
   expect(action?.type).toBe("gain_credit");
@@ -185,7 +186,7 @@ it("keeps the bank stored when the last action must preserve the scoring-remote 
       hq.moduleState as {
         signal: { runActionExclusions: Record<string, string[]> };
       }
-    ).signal.runActionExclusions["rs.hq"],
+    ).signal.runActionExclusions[currentOffer(input, "start_run", "hq").actionId],
   ).toContain("runner_central_information_waits_for_scoring_remote_reserve:hq");
   expect(
     portfolio.instances.find((p) => p.moduleId === "runner.credit_bank")!

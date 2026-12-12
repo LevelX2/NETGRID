@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r9-g28-d442.json";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -37,7 +39,7 @@ it("keeps the currently funded score instead of scattering the last two clicks a
     (a) => a.actionId === decision.actionId,
   )!;
   const parent =
-    "pdp0dnl8gjc5wqklj39wad44t3";
+    expectedPlanId("corp.score_agenda", "agenda:c2kf:r1");
   expect(action.type).toBe("advance_card");
   expect(action.source).toBe("c2kf");
   expect(decision.fallbackUsed).toBe(false);
@@ -78,7 +80,7 @@ it("preserves the native terminal HQ-defense interrupt ahead of the nonterminal 
     structuredClone(checkpoint.runtime) as unknown as AiRuntimeCheckpointV1,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("c8");
+  expect(decision.actionId).toBe(currentOffer(input, "draw_card").actionId);
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.defend_servers");

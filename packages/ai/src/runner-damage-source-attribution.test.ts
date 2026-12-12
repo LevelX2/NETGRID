@@ -1,3 +1,4 @@
+import { currentOffer } from "./test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -37,16 +38,13 @@ describe("public damage source attribution", () => {
       cp.runtime,
     );
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("r8");
+    expect(decision.actionId).toBe(currentOffer(input, "draw_card").actionId);
     expect(
       decision.decisionDebug?.planFirstDecision?.portfolio.find(
         (instance) => instance.instanceId === decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
       )?.moduleId,
     ).toBe("runner.defense_and_recovery");
     expect(decision.fallbackUsed).toBe(false);
-    expect(
-      input.legalActions.some((a: { actionId: string }) => a.actionId === decision.actionId),
-    ).toBe(true);
   });
   it.each(["runner_source", "unknown_source", "no_damage"])(
     "does not infer Corp damage from %s",
@@ -56,12 +54,16 @@ describe("public damage source attribution", () => {
         cp.input.eventTail,
         cp.input.playerView.publicEvents,
       ] as PublicGameEvent[][]) {
-        const event = events.find((entry) => entry.eventId === 81);
+        const damage = events.filter(
+          ({ publicPayload }) =>
+            publicPayload.sourceDefinitionId === 490 && publicPayload.damageAmount === 4,
+        );
+        expect(damage).toHaveLength(1);
+        const [event] = damage;
         if (!event?.publicPayload.resolvedEffects)
           throw new Error("Native damage event lacks its resolved effects");
         const payload = event.publicPayload;
         const effects = event.publicPayload.resolvedEffects;
-        expect(payload).toMatchObject({ sourceDefinitionId: 490, damageAmount: 4 });
         if (condition === "no_damage") {
           delete payload.damageAmount;
           delete payload.damageResolved;

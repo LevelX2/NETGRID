@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { applyDeterministicEngineStep } from "../current-engine-step.test-support";
@@ -310,7 +312,7 @@ describe("native pre-rez approach information", () => {
     expect(action.payload?.eventApproachIceExposeBeforeRez).toBe(true);
     const { a, p } = normal(input);
     expect(a.actionId).toBe(action.actionId);
-    expect(p.rootPlanInstanceId).toBe("pa7nez1ioecg7mf06q1uwqq57o");
+    expect(p.rootPlanInstanceId).toBe(expectedPlanId("runner.pressure_central", "central:hq"));
     expect(p.leafExecutorInstanceId).toBe(p.rootPlanInstanceId);
     expect(
       advance(state, { side: "runner", actionId: a.actionId }).stateVersion,
@@ -348,7 +350,7 @@ describe("native pre-rez approach information", () => {
   it("keeps the directly reachable unprotected remote ahead of optional central information", () => {
     const { input } = currentPreparation("unprotected_remote"),
       { a, p } = normal(input);
-    expect(a.actionId).toBe("rs.r1");
+    expect(a.actionId).toBe(currentOffer(input, "start_run", "r1").actionId);
     expect(p.selectedPlan?.moduleId).toBe("runner.contest_remote");
   });
   it("continues through the actual expose owner before any Corp rez decision", () => {
@@ -416,7 +418,7 @@ describe("native pre-rez approach information", () => {
     );
     const continuation = normal(view);
     expect(continuation.p.rootPlanInstanceId).toBe(
-      "pa90fufw9vc5bkshp96ztlryxl",
+      expectedPlanId("runner.pressure_central", "central:rd"),
     );
     expect(continuation.a.payload?.cardId).toBe(a.payload?.cardId);
     expect(

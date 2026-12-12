@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import type { CorpEconomyNeedSignal } from "../corp/economy/economy-types";
 import type {
@@ -151,7 +152,7 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
       gap: 2,
       actionIds: ["gain-credits"],
       immediateDefenseConversion: true,
-      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      parentPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       parentPlanModuleId: "corp.defend_servers",
       parentNeedId: defense.defenseId,
       incrementalDefenseReserve: {
@@ -219,7 +220,7 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
     ]);
     expect(line.nodes.map((node) => node.planInstanceId)).toEqual([
       "pkb9qmfqz08nftxe07cix61nn",
-      "penw02zfrkklof54c2nuye5att",
+      expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
     ]);
     expect(line.evidenceCodes).toContain(
       "defense_funding_support_instance:pkb9qmfqz08nftxe07cix61nn",
@@ -262,7 +263,7 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
       gap: 2,
       actionIds: ["gain-credits"],
       immediateDefenseConversion: true,
-      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      parentPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       parentPlanModuleId: "corp.defend_servers",
       parentNeedId: defense.defenseId,
       incrementalDefenseReserve: {
@@ -357,7 +358,7 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
       gap: 2,
       actionIds: ["gain-credits"],
       immediateDefenseConversion: true,
-      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      parentPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       parentPlanModuleId: "corp.defend_servers",
       parentNeedId: defense.defenseId,
       incrementalDefenseReserve: {
@@ -488,7 +489,7 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
         disposition: "stage_for_later_rez",
         targetServerId: "new_remote",
         supportBinding: {
-          parentPlanInstanceId: "pec2em6rbxev7e1w1qcpuez4fk",
+          parentPlanInstanceId: expectedPlanId("corp.score_agenda", "agenda-1"),
           parentNeedId: "score-protection:agenda-1",
         },
         currentActionId: "install-remote",
@@ -554,7 +555,7 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
       currentActionId: "install-rd",
       disposition: "install_rez_ready",
       supportBinding: {
-        parentPlanInstanceId: "pec2em6rbxev7e1w1qcpuez4fk",
+        parentPlanInstanceId: expectedPlanId("corp.score_agenda", "agenda-1"),
         parentNeedId: "score-protection:agenda-1",
       },
       targetServerId: "rd",
@@ -614,7 +615,7 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
       disposition: "draw_for_ice",
       currentActionId: "draw",
       supportBinding: {
-        parentPlanInstanceId: "pec2em6rbxev7e1w1qcpuez4fk",
+        parentPlanInstanceId: expectedPlanId("corp.score_agenda", "agenda-1"),
         parentNeedId: "score-protection:agenda-1",
       },
       priorityClass: "P4",

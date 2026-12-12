@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
 import type { RunnerCreditBankSignal } from "./credit-bank-types";
 import type { RunnerRemoteContestSignal } from "../../plans/runner-tactical-plan-contracts";
@@ -15,7 +16,7 @@ function bank(): RunnerCreditBankSignal {
     value: 1209,
     evidenceCodes: ["bound_run_funding"],
     runFunding: {
-      parentPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+      parentPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
       needId: "run-support:remote:r1",
       runActionId: "rs.r1",
       stateVersion: 324,
@@ -124,7 +125,7 @@ describe("bank funding revalidation at the actual run-owner boundary", () => {
   it("also requires the exact current central parent and need", () => {
     const original = bank();
     original.runFunding!.parentPlanInstanceId =
-      "pa7nez1ioecg7mf06q1uwqq57o";
+      expectedPlanId("runner.pressure_central", "central:hq");
     original.runFunding!.needId = "run-support:central:hq";
     const central = {
       pressureId: "central:hq",

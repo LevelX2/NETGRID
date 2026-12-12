@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -62,7 +63,7 @@ it("pumps the affordable current Gate under the original R&D root and current le
   expect(selected.expiresAtStateVersion).toBe(input.playerView.stateVersion);
   expect(result.fallbackUsed).toBe(false);
   expect(result.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
+    rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
     route: { actionId: selected.actionId },
   });
   const executor = residentPlanPortfolioSnapshot(input)!.instances.find(

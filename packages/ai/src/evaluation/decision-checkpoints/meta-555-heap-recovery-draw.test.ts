@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -84,19 +86,19 @@ it("admits and materializes the native terminal Coverage draw to a remaining hea
   );
   expect(coverage).toMatchObject({
     viability: "ready",
-    parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+    parentInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
     moduleState: {
       phase: "draw_for_answer",
       gap: {
         deckHasAnswer: true,
-        drawForAnswerActionIds: ["r8"],
+        drawForAnswerActionIds: [currentOffer(input, "draw_card").actionId],
       },
     },
   });
   expect(pf.turnPlanning?.heads).toContainEqual(
     expect.objectContaining({
       moduleId: "runner.rig_and_coverage",
-      actionId: "r8",
+      actionId: currentOffer(input, "draw_card").actionId,
       rootPlanInstanceId: coverage!.parentInstanceId,
       witnessValid: true,
       assessment: expect.objectContaining({
@@ -107,7 +109,7 @@ it("admits and materializes the native terminal Coverage draw to a remaining hea
   );
   expect(pf.turnPlanning?.consideredLines).toContainEqual(
     expect.objectContaining({
-      firstActionId: "r8",
+      firstActionId: currentOffer(input, "draw_card").actionId,
       priorityClass: "P2",
       stopReason: "observation_boundary",
     }),
@@ -119,8 +121,9 @@ it("admits and materializes the native terminal Coverage draw to a remaining hea
   expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
 });
 it("admits draw but keeps direct Stack search and search-engine setup unavailable when all breakers are in Heap", () => {
-  const route = support(fixture().input);
-  expect(route.drawForAnswerActionIds).toContain("r8");
+  const { input } = fixture();
+    const route = support(input);
+  expect(route.drawForAnswerActionIds).toContain(currentOffer(input, "draw_card").actionId);
   expect(route.directSearchActionIds).toEqual([]);
   expect(route.searchEngineSetupActionIds).toEqual([]);
 });
@@ -145,7 +148,7 @@ it.each([
     tool.status = "in_deck";
     tool.cardId = boundary === "stack_search_only" ? 326 : 377;
   }
-  expect(support(input).drawForAnswerActionIds).not.toContain("r8");
+  expect(support(input).drawForAnswerActionIds).not.toContain(currentOffer(input, "draw_card").actionId);
 });
 
 it("preserves the explicit cost-improvement answer restriction", () => {

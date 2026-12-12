@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { afterEach, expect, it } from "vitest";
@@ -53,12 +55,12 @@ it("uses the last terminal Remote opportunity instead of protecting sunk program
       .digest("hex");
   const before = visibleInputHash();
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("rs.r1");
+  expect(decision.actionId).toBe(currentOffer(input, "start_run", "r1").actionId);
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("runner.contest_remote");
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p1p4xezjcxov79rno40lq3f7rv",
+    expectedPlanId("runner.contest_remote", "remote:r1"),
   );
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   // The runtime records the new risk contract in its planning fingerprint.
@@ -71,7 +73,7 @@ it("keeps the investment reserve when the same public Remote is not a terminal t
   input.playerView.opponent.agendaPoints = 2;
   expect(runnerTerminalContestThreat(input)).toBeUndefined();
   const decision = chooseAiAction(input);
-  expect(decision.actionId).not.toBe("rs.r1");
+  expect(decision.actionId).not.toBe(currentOffer(input, "start_run", "r1").actionId);
   const remote = residentPlanPortfolioSnapshot(input)?.instances.find(
     (p) => p.moduleId === "runner.contest_remote",
   );
@@ -98,9 +100,9 @@ it("uses the same last opportunity against the advanced four-point threat", () =
     remoteServerIds: ["r1"],
   });
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("rs.r1");
+  expect(decision.actionId).toBe(currentOffer(input, "start_run", "r1").actionId);
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p1p4xezjcxov79rno40lq3f7rv",
+    expectedPlanId("runner.contest_remote", "remote:r1"),
   );
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
 });

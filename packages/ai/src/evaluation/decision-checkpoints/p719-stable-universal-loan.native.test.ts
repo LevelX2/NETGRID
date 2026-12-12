@@ -1,3 +1,4 @@
+import { byCurrentRun } from "../../test-fixtures/current-offer.test-support";
 import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { afterEach, expect, it } from "vitest";
 import game16 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r04-g16-d309-stable-loan.json";
@@ -82,7 +83,7 @@ it.each([
     const decision = chooseAiAction(cp.input);
     expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
     const target = evaluateRunnerRunTargets({ input: cp.input }).find(
-      (entry) => entry.actionId === "rs.r1",
+      byCurrentRun(cp.input, "r1"),
     )!;
     expect(target.prerunReserveQuote).toMatchObject({
       riskTolerance: "terminal_remote_last_chance",

@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import standardDeckCatalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import {
   applyAction,
@@ -120,10 +121,10 @@ it("binds a real Engine dynamic stop to the existing Defense plan and actual rez
   expect(action.source).toBe(ice.instanceId);
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-    leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
+    rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
+    leafExecutorInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
     selectedStep: {
-      stepId: "penw02zfrkklof54c2nuye5att:allocate",
+      stepId: `${expectedPlanId("corp.defend_servers", "server-defense-portfolio")}:allocate`,
     },
     route: {
       actionId: action.actionId,

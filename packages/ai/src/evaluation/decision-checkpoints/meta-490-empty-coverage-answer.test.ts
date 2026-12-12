@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -48,7 +49,7 @@ it.each([
     }
     if (name === "g38-d208") {
       const target = evaluateRunnerRunTargets({ input }).find(
-        (entry) => entry.actionId === "rs.r1",
+        byCurrentRun(input, "r1"),
       )!;
       expect(target).toMatchObject({
         pathPassability: "blocked_unpayable",
@@ -99,7 +100,7 @@ it.each([
       });
       expect(
         evaluateRunnerRunTargets({ input }).find(
-          (target) => target.actionId === "rs.hq",
+          byCurrentRun(input, "hq"),
         ),
       ).toMatchObject({
         accessPayoff: "unknown",
@@ -120,14 +121,15 @@ it.each([
       expect(hq?.moduleState).not.toHaveProperty("signal.supportNeedId");
       return;
     }
-    expect(decision.actionId).toBe("r8");
+    const draw = currentOffer(input, "draw_card");
+    expect(decision.actionId).toBe(draw.actionId);
     expect(
       input.legalActions.some(
         (action) => action.actionId === decision.actionId,
       ),
     ).toBe(true);
     expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
-      actionId: "r8",
+      actionId: draw.actionId,
       capabilityId: "draw_for_answer_breaker_wall",
       stateVersion: input.playerView.stateVersion,
     });
@@ -144,12 +146,12 @@ it.each([
         answerInHand: false,
         installActionIds: [],
         recoveryMode: "draw_for_known_role",
-        drawForAnswerActionIds: expect.arrayContaining(["r8"]),
+        drawForAnswerActionIds: expect.arrayContaining([draw.actionId]),
       },
     });
     expect(
       decision.decisionDebug?.actionAlternatives?.find(
-        (action) => action.actionId === "r8",
+        (action) => action.actionId === draw.actionId,
       )?.excluded,
     ).not.toBe(true);
   },

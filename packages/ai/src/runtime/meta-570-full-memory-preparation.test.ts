@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -50,7 +51,7 @@ it("replaces the acceptable redundant program, funds and wins the original remot
   let state: GameState = saved.state;
   const initial = state;
   const heads: string[] = [];
-  const root = "p1p4xezjcxov79rno40lq3f7rv";
+  const root = expectedPlanId("runner.contest_remote", "remote:r1");
   for (let n = 0; n < 80 && !state.winner; n++) {
     const side = state.activeSide;
     const input =

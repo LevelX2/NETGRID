@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -39,7 +40,7 @@ it.each([3, 30])(
     const { input, cp } = native(game);
     const previous = cp.runtime.residentPlanPortfolio;
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("rn");
+    expect(decision.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
     expect(decision.selectedChoices).toEqual({
       choiceId: input.playerView.pendingChoice!.choiceId,
       selectedOptionIds: ["source_stack"],

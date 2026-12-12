@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import {
   applyAction,
   createGameAfterSetup,
@@ -152,7 +153,7 @@ it.each([false, true])(
     expect(d.fallbackUsed).toBe(false);
     const pf = d.decisionDebug?.planFirstDecision;
     expect(pf?.rootPlanInstanceId).toBe(
-      "penw02zfrkklof54c2nuye5att",
+      expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
     );
     expect(pf?.leafExecutorInstanceId).toBe(pf?.rootPlanInstanceId);
     expect(pf?.route).toMatchObject({

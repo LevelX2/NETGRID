@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { describe, expect, it } from "vitest";
 import searchJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-430-search-d80.json";
@@ -45,8 +46,9 @@ describe("pairing 430 coverage search answers the actual ICE category", () => {
       // The native sentry state now has a ready P4 R&D run. Isolate the P5
       // search route here; the native precedence is checked separately below.
       if (role === "sentry") {
+        const run = currentOffer(search.input, "start_run", "rd");
         search.input.legalActions = search.input.legalActions.filter(
-          (action) => action.actionId !== "rs.rd",
+          (action) => action.actionId !== run.actionId,
         );
         search.input.playerView.legalActions = search.input.legalActions;
       }
@@ -70,7 +72,7 @@ describe("pairing 430 coverage search answers the actual ICE category", () => {
       ).toBe(planInstanceIdForProposal({ moduleId: "runner.rig_and_coverage", dedupeKey: `coverage:breaker_${role}` }));
       // The selected search action is unchanged, so its historical Engine choice is exact.
       const resolved = chooseAiAction(choice.input);
-      expect(resolved.actionId).toBe("rn");
+      expect(resolved.actionId).toBe(currentOffer(choice.input, "resolve_choice").actionId);
       expect(resolved.fallbackUsed).toBe(false);
       expect(resolved.selectedChoices).toMatchObject({
         choiceId: `p3_37_search_stack_to_grip_${stateVersion}`,
@@ -90,7 +92,7 @@ it("preserves the native ready R&D run ahead of optional sentry coverage search"
     search.runtime,
   );
   const decision = chooseAiAction(search.input);
-  expect(decision.actionId).toBe("rs.rd");
+  expect(decision.actionId).toBe(currentOffer(search.input, "start_run", "rd").actionId);
   expect(decision.fallbackUsed).toBe(false);
   expect(
     decision.decisionDebug?.planFirstDecision?.priority?.effectiveClass,

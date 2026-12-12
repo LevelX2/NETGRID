@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { expectedRunnerDefenseId } from "../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -41,7 +42,7 @@ function original() {
 }
 function rd(input: AiDecisionInputWithDeckCapabilities) {
   return evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.rd",
+    (t) => t.actionId === currentOffer(input, "start_run", "rd").actionId,
   )!;
 }
 
@@ -84,7 +85,7 @@ it("replans the native input through Defense instead of another credit", () => {
   const before = JSON.stringify(input);
   const result = chooseAiAction(input);
   expect(result).toMatchObject({
-    actionId: "r8",
+    actionId: currentOffer(input, "draw_card").actionId,
     fallbackUsed: false,
     timeoutUsed: false,
   });
@@ -118,7 +119,7 @@ it.each(["last_click", "empty_stack", "draw_tax", "stale_draw"] as const)(
 it("preserves the independent lethal core-damage rejection on HQ", () => {
   const input = original();
   const hq = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.hq",
+    (t) => t.actionId === currentOffer(input, "start_run", "hq").actionId,
   )!;
   expect(hq.pathPassability).toBe("blocked_unbreakable");
   const prepared = quoteRunnerRunAfterHandBufferDraws(input, hq);

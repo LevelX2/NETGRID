@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { expect, it } from "vitest";
 import captureJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-432-weather-d25.json";
@@ -22,10 +24,10 @@ it("preserves normal HQ access over fixed denial against an empty Corp pool", ()
     capture.runtime,
   );
   const d = chooseAiAction(capture.input);
-  expect(d.actionId).toBe("rs.hq");
+  expect(d.actionId).toBe(currentOffer(capture.input, "start_run", "hq").actionId);
   expect(d.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-    leafExecutorInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+    rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
+    leafExecutorInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
   });
   expect(d.fallbackUsed).toBe(false);
 });
@@ -43,7 +45,7 @@ it.each([0, 2, 9])(
     const manifestsOffer = input.legalActions.find((a) => definitions[a.source] === 296);
     const weather = e.find((x) => x.actionId === weatherOffer?.actionId)!;
     const manifests = e.find((x) => x.actionId === manifestsOffer?.actionId)!;
-    const basic = e.find((x) => x.actionId === "rs.hq")!;
+    const basic = e.find((x) => x.actionId === currentOffer(input, "start_run", "hq").actionId)!;
     expect(weather.runActionProjection.accessReplacement).toBe(
       "corp_lose_credits",
     );

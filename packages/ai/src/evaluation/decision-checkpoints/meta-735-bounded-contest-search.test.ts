@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { afterEach, expect, it } from "vitest";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { createGameAfterSetup } from "@netgrid/engine";
@@ -14,7 +15,7 @@ import {
 } from "../../runtime/ai-decision-input";
 import { RealEngineFixtureBuilder } from "../real-engine-fixture-builder";
 
-const remoteRoot = "p1p4xezjcxov79rno40lq3f7rv";
+const remoteRoot = expectedPlanId("runner.contest_remote", "remote:r1");
 const aujourdOui = 363;
 afterEach(resetResidentPlanPortfolioMemory);
 

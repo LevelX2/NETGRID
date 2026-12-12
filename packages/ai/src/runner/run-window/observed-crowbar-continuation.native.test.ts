@@ -1,3 +1,4 @@
+import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -50,8 +51,8 @@ it("keeps the only Wall breaker active before unresolved inner ICE in the observ
     cost: 2,
   });
   const plan = decision.decisionDebug!.planFirstDecision!;
-  expect(plan.rootPlanInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
-  expect(plan.leafExecutorInstanceId).toBe("p9nj8o6d5ugb27ex6mx3c47438");
+  expect(plan.rootPlanInstanceId).toBe(expectedPlanId("runner.contest_remote", "remote:r1"));
+  expect(plan.leafExecutorInstanceId).toBe(expectedRunExecutor(input));
   expect(plan.route).toMatchObject({
     actionId: action.actionId,
     stateVersion: 194,

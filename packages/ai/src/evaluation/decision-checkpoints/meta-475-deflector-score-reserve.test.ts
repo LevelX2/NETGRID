@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -63,7 +64,7 @@ it.each([
 
     cp.input.playerView.own.credits = credits;
     const { input, result } = choose(cp);
-    expect(result.actionId).toBe("cn");
+    expect(result.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
     expect(result.selectedChoices).toEqual({
       choiceId: "classic_deflector_317",
       selectedOptionIds: [optionId],

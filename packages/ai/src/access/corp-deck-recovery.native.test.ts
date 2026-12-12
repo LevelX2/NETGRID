@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { afterEach, expect, it } from "vitest";
 import type { DeckDefinition, GameState, LegalAction } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
@@ -232,19 +233,19 @@ it("keeps actual trash cost and reserve checks when the denial source is valuabl
 it("publishes the actual prerun reserve gap to the existing funding owner", () => {
   const { state } = fixture("funding");
   RealEngineFixtureBuilder.forState(state).withCorpIceOnServer("r1", 622);
-  let input = inputFor(state);
-  let target = evaluateRunnerRunTargets({
-    input,
-    deckCapabilities: input.ownDeckCapabilities!,
-  }).find((t) => t.targetServerId === "r1" && t.actionId === "rs.r1")!;
+  const remoteTarget = () => {
+    const input = inputFor(state);
+    const run = currentOffer(input, "start_run", "r1");
+    return evaluateRunnerRunTargets({
+      input,
+      deckCapabilities: input.ownDeckCapabilities!,
+    }).find((t) => t.targetServerId === "r1" && t.actionId === run.actionId)!;
+  };
+  let target = remoteTarget();
   expect(target.prerunReserveQuote).toBeDefined();
   state.runner.credits =
     target.pathCost + target.prerunReserveQuote!.requiredCredits - 1;
-  input = inputFor(state);
-  target = evaluateRunnerRunTargets({
-    input,
-    deckCapabilities: input.ownDeckCapabilities!,
-  }).find((t) => t.targetServerId === "r1" && t.actionId === "rs.r1")!;
+  target = remoteTarget();
   expect(target.prerunReserveQuote?.creditGap).toBe(1);
   expect(target.fundingNeed.postRunFloorGap).toBeGreaterThanOrEqual(1);
   expect(target.fundingNeed.protectedLiquidReserve).toBeGreaterThanOrEqual(

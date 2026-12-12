@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -28,6 +29,15 @@ function checkpoint() {
       restoredFields: string[];
     };
   };
+}
+
+function ordinaryEndTurn(input: AiDecisionInputWithDeckCapabilities) {
+  const end = currentOffer({
+    ...input,
+    legalActions: input.legalActions.filter((action) => action.source === "game_rule"),
+  }, "end_turn");
+  expect(end.costs).toEqual([]);
+  return end.actionId;
 }
 
 function choose(cp: ReturnType<typeof checkpoint>) {
@@ -109,8 +119,8 @@ it("keeps an immediately unpayable lifecycle action out of the executable plan",
       (a) => a.actionId === cp.engineLifecycleQuoteProof.actionId,
     )!.payload!.cardImplementationLifecycleLeavePlayPaymentStatus = "unpayable";
   }
-  const { result } = choose(cp);
-  expect(result.actionId).toBe("r9");
+  const { input, result } = choose(cp);
+  expect(result.actionId).toBe(ordinaryEndTurn(input));
   expect(result.decisionDebug!.planFirstDecision!.selectedPlan!.moduleId).toBe(
     "runner.complete_turn",
   );
@@ -119,8 +129,8 @@ it("keeps an immediately unpayable lifecycle action out of the executable plan",
 it("retains the loan when the visible remaining-turn ceiling does not repay the exit cost", () => {
   const cp = checkpoint();
   cp.input.playerView.opponent.deckCount = 10;
-  const { result } = choose(cp);
-  expect(result.actionId).toBe("r9");
+  const { input, result } = choose(cp);
+  expect(result.actionId).toBe(ordinaryEndTurn(input));
 });
 
 it.each([
@@ -137,6 +147,6 @@ it.each([
       (a) => a.actionId === cp.engineLifecycleQuoteProof.actionId,
     )!.payload![missing];
   }
-  const { result } = choose(cp);
-  expect(result.actionId).toBe("r9");
+  const { input, result } = choose(cp);
+  expect(result.actionId).toBe(ordinaryEndTurn(input));
 });

@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { describe, expect, it } from "vitest";
 
@@ -19,8 +20,8 @@ describe("actionLimitDiagnosisForSimulation", () => {
     expect(actionLimitDiagnosisForSimulation(summary(sequence))).toEqual({
       classified: true,
       owner: "plan_module",
-      planInstanceId: "pdl5beuqtdrahr4fqagyng1zk5",
-      stepId: "pdl5beuqtdrahr4fqagyng1zk5:contest",
+      planInstanceId: expectedPlanId("runner.contest_remote", "r1"),
+      stepId: `${expectedPlanId("runner.contest_remote", "r1")}:contest`,
       noProgressCluster: "action_limit_runner_repeated_no_progress_run",
       noProgressSubcluster: "access_pending",
     });
@@ -77,8 +78,8 @@ describe("actionLimitDiagnosisForSimulation", () => {
     expect(actionLimitDiagnosisForSimulation(summary(sequence))).toMatchObject({
       classified: true,
       owner: "plan_module",
-      planInstanceId: "p38f53wivvzdnt8zjhkltf9hz5",
-      stepId: "p38f53wivvzdnt8zjhkltf9hz5:contest",
+      planInstanceId: expectedPlanId("runner.pressure_central", "hq"),
+      stepId: `${expectedPlanId("runner.pressure_central", "hq")}:contest`,
       noProgressCluster: "action_limit_low_value_repeat",
       noProgressSubcluster: "access_pending",
     });
@@ -105,8 +106,8 @@ describe("actionLimitDiagnosisForSimulation", () => {
 
     expect(actionLimitDiagnosisForSimulation(summary(sequence))).toMatchObject({
       owner: "plan_module",
-      planInstanceId: "p6stm1phkg2qd5r6g7ohfv7iah",
-      stepId: "p6stm1phkg2qd5r6g7ohfv7iah:contest",
+      planInstanceId: expectedPlanId("corp.economy", "none"),
+      stepId: `${expectedPlanId("corp.economy", "none")}:contest`,
     });
   });
 

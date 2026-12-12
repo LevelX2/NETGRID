@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-420-known-ambush-start-d84.json";
 import windowJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-420-known-ambush-window-d88.json";
@@ -92,7 +94,7 @@ describe("meta 420 known ambush run admission", () => {
       runtime,
     );
     const result = chooseAiAction(input);
-    expect(result.actionId).not.toBe("rs.r1");
+    expect(result.actionId).not.toBe(currentOffer(input, "start_run", "r1").actionId);
     expect(input.legalActions.some((a) => a.actionId === result.actionId)).toBe(
       true,
     );
@@ -103,7 +105,7 @@ describe("meta 420 known ambush run admission", () => {
     );
     expect(
       result.decisionDebug?.actionAlternatives
-        ?.find((a) => a.actionId === "rs.r1")
+        ?.find((a) => a.actionId === currentOffer(input, "start_run", "r1").actionId)
         ?.whyNot?.join(" "),
     ).toContain("known_access_damage_ambush");
   });
@@ -124,7 +126,7 @@ describe("meta 420 known ambush run admission", () => {
     expect(result.decisionDebug?.planFirstDecision?.selectedPlan).toMatchObject(
       {
         moduleId: "runner.convert_run_window",
-        parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+        parentInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
       },
     );
     expect(result.fallbackUsed).toBe(false);

@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { runAiDecisionCheckpoint } from "../../evaluation/decision-checkpoints/checkpoint-runner";
 import {
   simulationEngineRuntimeOptions,
@@ -80,6 +81,13 @@ function scenario(
     if (!result.ok) throw new Error(result.error.message);
     state = result.state;
   };
+  const resolve = (side: Side) =>
+    currentOffer(
+      getLegalActions(state, side),
+      "resolve_choice",
+      undefined,
+      state.pendingChoice!.choiceId,
+    ).actionId;
   if (bypass) {
     const event = getLegalActions(state, "runner").find(
       (a) =>
@@ -87,19 +95,19 @@ function scenario(
         state.cardInstances[a.source]?.definitionId === SOCIAL,
     )!;
     apply("runner", event.actionId);
-    apply("runner", "rn", "hide_" + hiddenAmount);
+    apply("runner", resolve("runner"), "hide_" + hiddenAmount);
     if (bypass === "guess")
       return { initial, state: () => state, apply, iceId };
     expect(getPlayerView(state, "corp")).not.toHaveProperty(
       "secretSpendGuessRunSecret",
     );
-    apply("corp", "cn", "guess_3");
+    apply("corp", resolve("corp"), "guess_3");
     const target = state.pendingChoice!.options.find(
       (o) => o.value === "hq|" + iceId,
     )!;
-    apply("runner", "rn", target.id);
+    apply("runner", resolve("runner"), target.id);
   } else {
-    apply("runner", "rs.hq");
+    apply("runner", currentOffer(getLegalActions(state, "runner"), "start_run", "hq").actionId);
   }
   return { initial, state: () => state, apply, iceId };
 }
@@ -131,7 +139,7 @@ describe("public selected auto-pass and Corp rez", () => {
     const decision = chooseAiAction(actorInput);
     if (decision.selectionKind !== "direct")
       throw new Error("Expected the bound direct rez-window action");
-    expect(decision.actionId).toBe("c6");
+    expect(decision.actionId).toBe(currentOffer(actorInput, "decline_rez").actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(
       decision.decisionDebug?.planFirstDecision?.portfolio.find(
@@ -140,7 +148,7 @@ describe("public selected auto-pass and Corp rez", () => {
     ).toBe("corp.defend_servers");
     expect(hashState(s.state())).toBe(before);
     s.apply("corp", decision.actionId);
-    s.apply("runner", "r5");
+    s.apply("runner", currentOffer(getLegalActions(s.state(), "runner"), "continue_run").actionId);
     expect(s.state().corp.credits).toBe(10);
     const replay = replayGameEvents(
       s.initial,
@@ -154,8 +162,11 @@ describe("public selected auto-pass and Corp rez", () => {
     expect(
       getPlayerView(s.state(), "corp").run?.pendingAutoPassIceId,
     ).toBeUndefined();
-    const decision = chooseAiAction(input(s.state()));
-    expect(decision.actionId).toContain("cq");
+    const actorInput = input(s.state());
+    const rez = currentOffer(actorInput, "rez_ice");
+    expect(rez.source).toBe(s.iceId);
+    const decision = chooseAiAction(actorInput);
+    expect(decision.actionId).toBe(rez.actionId);
     expect(decision.fallbackUsed).toBe(false);
   });
   it("mixes legal secret guesses through the replayable AI RNG domain", () => {
@@ -285,7 +296,11 @@ describe("public selected auto-pass and Corp rez", () => {
       expectation: { acceptableActions: [{ type: "resolve_choice" }] },
     });
     expect(result.ok, result.message).toBe(true);
-    expect(result.decision?.actionId).toBe("cn");
+    const choiceId = actor.playerView.pendingChoice!.choiceId;
+    expect(result.decision?.actionId).toBe(
+      currentOffer(actor, "resolve_choice").actionId,
+    );
+    expect(result.decision?.selectedChoices?.choiceId).toBe(choiceId);
     expect(result.decision?.selectedChoices?.selectedOptionIds).toHaveLength(1);
     expect(hashState(state)).toBe(before);
   });
