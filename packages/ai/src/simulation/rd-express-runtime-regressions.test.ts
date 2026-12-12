@@ -1,16 +1,11 @@
 import { planInstanceIdForProposal } from "../plans/plan-instance";
-import standardDeckCatalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
-import profilesData from "../../../../data/decks/deck-format-profiles-0.8.json";
-import profilesData130 from "../../../../data/decks/deck-format-profiles-1.3.0.json";
-import { createRuntimeCardsById } from "@netgrid/catalog";
+import { buildEngineDeck } from "@netgrid/decks";
 import {
-  buildEngineDeck,
-  CLASSIC_FORMAT_PROFILES,
-  createDeckSnapshot,
-  type DeckFormatProfile,
-  type DeckValidationContext,
-  type EditableDeck,
-} from "@netgrid/decks";
+  RUNNER_DECK_ID,
+  standardSnapshot,
+  simulateStandardGame,
+  assertSimulation,
+} from "./rd-express.test-support";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -24,11 +19,6 @@ import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-buil
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
-import type { AiSimulationDecisionCheckpointCapture } from "./ai-simulation-config";
-
-import { simulateAiGame } from "../simulation";
-
-const RUNNER_DECK_ID = "standard_runner_rd_express";
 
 describe("R&D Express selfplay runtime regressions", () => {
   it("pays a current program installation from the renewing pool before liquid credits", () => {
@@ -52,10 +42,14 @@ describe("R&D Express selfplay runtime regressions", () => {
       .withRunnerCardInGrip(287)
       .withRunnerCardInGrip(219);
     const installPool = getLegalActions(state, "runner").find(
-      (action) => action.type === "install_card" && state.cardInstances[action.source]?.definitionId === 287,
+      (action) =>
+        action.type === "install_card" &&
+        state.cardInstances[action.source]?.definitionId === 287,
     )!;
     const installedPool = applyAction(state, {
-      matchId: state.matchId, side: "runner", actionId: installPool.actionId,
+      matchId: state.matchId,
+      side: "runner",
+      actionId: installPool.actionId,
       clientKnownStateVersion: state.stateVersion,
     });
     if (!installedPool.ok) throw new Error(installedPool.error.message);
@@ -71,11 +65,20 @@ describe("R&D Express selfplay runtime regressions", () => {
       ownDeckSnapshot: { ...runner, side: "runner" },
     });
     input.legalActions = input.legalActions.filter(
-      (a) => a.type === "install_card" && state.cardInstances[a.source]!.definitionId === 219 && !a.payload?.runnerProgramTrashBeforeInstall,
+      (a) =>
+        a.type === "install_card" &&
+        state.cardInstances[a.source]!.definitionId === 219 &&
+        !a.payload?.runnerProgramTrashBeforeInstall,
     );
-    expect(input.legalActions.some(a => Number(a.payload?.runnerInstallPaymentHostedCredits) === 2)).toBe(true);
+    expect(
+      input.legalActions.some(
+        (a) => Number(a.payload?.runnerInstallPaymentHostedCredits) === 2,
+      ),
+    ).toBe(true);
     const selected = chooseAiAction(input);
-    const action = input.legalActions.find(a => a.actionId === selected.actionId)!;
+    const action = input.legalActions.find(
+      (a) => a.actionId === selected.actionId,
+    )!;
     expect(action.payload?.runnerInstallPaymentHostedCredits).toBe(2);
     expect(action.type).toBe("install_card");
     expect(state.cardInstances[action.source]!.definitionId).toBe(219);
@@ -87,8 +90,12 @@ describe("R&D Express selfplay runtime regressions", () => {
     });
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error(result.error.message);
-    const printedInstallCost = input.playerView.own.gripOrHq.find(c => c.instanceId === action.source)!.installCost!;
-    expect(result.state.runner.credits).toBe(initial.runner.credits - printedInstallCost + 2);
+    const printedInstallCost = input.playerView.own.gripOrHq.find(
+      (c) => c.instanceId === action.source,
+    )!.installCost!;
+    expect(result.state.runner.credits).toBe(
+      initial.runner.credits - printedInstallCost + 2,
+    );
     expect(
       result.state.cardInstances[installer.instanceId]!.counters?.bit ?? 0,
     ).toBe(0);
@@ -220,89 +227,7 @@ describe("R&D Express selfplay runtime regressions", () => {
       seed: "rd-express-corp-panel-03",
       maxActions: 169,
     },
-    {
-      label:
-        "keeps Vapor Ops score conversion out of terminal action dispositions",
-      corpDeckId: "standard_corp_chrome_rush_bureau",
-      runnerDeckId: "standard_runner_rd_express",
-      seed: "agenda-legal:standard_corp_chrome_rush_bureau:standard_runner_rd_express:1",
-      maxActions: 105,
-    },
-    {
-      label: "resolves the active run plan's Trace Base-Link payload",
-      corpDeckId: "standard_corp_code_rot_bitte_eintreten_2026_07_16",
-      runnerDeckId: "standard_runner_skivviss_mill_pressure",
-      seed: "agenda-legal:standard_corp_code_rot_bitte_eintreten_2026_07_16:standard_runner_skivviss_mill_pressure:1",
-      maxActions: 71,
-    },
-    {
-      label: "chooses the cheapest Engine-priced Dr. Dreff HQ ICE",
-      corpDeckId: "standard_corp_mph465dv",
-      runnerDeckId: "standard_classic_runner_prep_economy_pressure_2026_07_01",
-      seed: "agenda-legal:standard_corp_mph465dv:standard_classic_runner_prep_economy_pressure_2026_07_01:1",
-      maxActions: 213,
-    },
-    {
-      label:
-        "continues Encryption Breakthrough through the resident score parent",
-      corpDeckId: "standard_corp_mph465dv",
-      runnerDeckId: "standard_runner_skivviss_mill_pressure",
-      seed: "agenda-legal:standard_corp_mph465dv:standard_runner_skivviss_mill_pressure:1",
-      maxActions: 99,
-    },
-    {
-      label:
-        "continues Ice Transmutation through the resident score parent against Classic Runner",
-      corpDeckId: "standard_corp_siren_fortress",
-      runnerDeckId: "standard_classic_runner_prep_economy_pressure_2026_07_01",
-      seed: "agenda-legal:standard_corp_siren_fortress:standard_classic_runner_prep_economy_pressure_2026_07_01:2",
-      maxActions: 524,
-    },
-    {
-      label:
-        "continues Ice Transmutation through the resident score parent against Skivviss",
-      corpDeckId: "standard_corp_siren_fortress",
-      runnerDeckId: "standard_runner_skivviss_mill_pressure",
-      seed: "agenda-legal:standard_corp_siren_fortress:standard_runner_skivviss_mill_pressure:2",
-      maxActions: 226,
-    },
-    {
-      label:
-        "rejects unnecessary Executive Boot Camp run credits before an already funded rez",
-      corpDeckId: "standard_corp_syds_ice_pfandhaus_2026_07_09",
-      runnerDeckId: "standard_runner_skivviss_mill_pressure",
-      seed: "agenda-legal:standard_corp_syds_ice_pfandhaus_2026_07_09:standard_runner_skivviss_mill_pressure:2",
-      maxActions: 85,
-    },
-  ])(
-    "$label",
-    ({ runnerDeckId, corpDeckId, seed, maxActions }) => {
-      const diagnostics: ReturnType<typeof captureDiagnostic>[] = [];
-      const summary = simulateStandardGame({
-        ...(runnerDeckId ? { runnerDeckId } : {}),
-        corpDeckId,
-        seed,
-        maxActions,
-        diagnostics,
-      });
-
-      const failureVersions = new Set(
-        (summary.runtimeFailures ?? []).map((failure) => failure.stateVersion),
-      );
-      const relevant = diagnostics.filter(
-        ({ stateVersion }) =>
-          stateVersion >= maxActions - 2 || failureVersions.has(stateVersion),
-      );
-      expect(summary.errors, JSON.stringify(relevant, undefined, 2)).toEqual([]);
-      expect(summary.runtimeFailures).toEqual([]);
-      expect(summary.metrics.illegalActions).toBe(0);
-      expect(summary.replayOk).toBe(true);
-    },
-    // Functional replay/ownership coverage, not a 120-second performance SLA.
-    // The longest 524-action case takes about 231 s in the parallel shard gate.
-    360_000,
-  );
-
+  ])("$label", assertSimulation, 360_000);
   it("keeps Vacuum Link bound across consecutive Runner continuation windows", () => {
     const summary = simulateStandardGame({
       corpDeckId: "standard_corp_mp1ddh7c",
@@ -464,146 +389,3 @@ describe("R&D Express selfplay runtime regressions", () => {
     expect(summary.replayOk).toBe(true);
   }, 120_000);
 });
-
-type StandardDeck = {
-  standardDeckId: string;
-  version: string;
-  name: string;
-  side: "runner" | "corp";
-  identityCardId: number;
-  cards: Array<{ cardId: number; quantity: number }>;
-  cardPoolSnapshotId: string;
-  cardPoolVersion: string;
-  formatProfileId: string;
-  formatProfileVersion: string;
-  deckHash?: string;
-};
-
-function simulateStandardGame(params: {
-  difficulty?: "hard";
-  runnerDeckId?: string;
-  corpDeckId: string;
-  seed: string;
-  maxActions: number;
-  diagnostics?: ReturnType<typeof captureDiagnostic>[];
-}) {
-  const runner = standardSnapshot(params.runnerDeckId ?? RUNNER_DECK_ID);
-  const corp = standardSnapshot(params.corpDeckId);
-  return simulateAiGame({
-    ...(params.difficulty
-      ? {
-          runnerDifficulty: params.difficulty,
-          corpDifficulty: params.difficulty,
-        }
-      : {}),
-    seed: params.seed,
-    maxActions: params.maxActions,
-    runnerDeck: buildEngineDeck(runner),
-    corpDeck: buildEngineDeck(corp),
-    runnerDeckMetadata: runner.publicMetadata,
-    corpDeckMetadata: corp.publicMetadata,
-    runnerControllerMode: "current_candidate",
-    corpControllerMode: "current_candidate",
-    ...(params.diagnostics
-      ? {
-          testOnlyDecisionCheckpointCapture: {
-            actionIndices: Array.from(
-              { length: params.maxActions },
-              (_, index) => index,
-            ),
-            capture: (snapshot: AiSimulationDecisionCheckpointCapture) => {
-              // Avoid retaining every full game state and its growing event log.
-              params.diagnostics!.push(captureDiagnostic(snapshot));
-            },
-          },
-        }
-      : {}),
-  });
-}
-
-function captureDiagnostic(capture: AiSimulationDecisionCheckpointCapture) {
-  return {
-    actionIndex: capture.actionIndex,
-    side: capture.side,
-    stateVersion: capture.state.stateVersion,
-    timingPoint: capture.state.timingPoint,
-    clicks: capture.input.playerView.own.clicks,
-    credits: capture.input.playerView.own.credits,
-    stackOrRdCount: capture.input.playerView.own.stackOrRdCount,
-    agendaPoints: capture.input.playerView.own.agendaPoints,
-    maxHandSize: capture.input.playerView.own.maxHandSize,
-    tags: capture.input.playerView.own.tags,
-    pendingChoice: capture.input.playerView.pendingChoice,
-    eventTail: capture.input.eventTail?.slice(-4),
-    grip: capture.input.playerView.own.gripOrHq.map((card) => ({
-      instanceId: card.instanceId,
-      definitionId: card.definitionId,
-      type: card.type,
-      subtypes: card.subtypes,
-      rulesText: card.rulesText,
-    })),
-    rig: capture.input.playerView.own.rig?.map((card) => ({
-      instanceId: card.instanceId,
-      definitionId: card.definitionId,
-      type: card.type,
-      subtypes: card.subtypes,
-    })),
-    legalActions: capture.input.legalActions.map((action) => ({
-      actionId: action.actionId,
-      type: action.type,
-      source: action.source,
-      payload: action.payload,
-    })),
-  };
-}
-
-function standardDeck(standardDeckId: string): StandardDeck {
-  const deck = (standardDeckCatalog as { decks: StandardDeck[] }).decks.find(
-    (candidate) => candidate.standardDeckId === standardDeckId,
-  );
-  if (!deck) throw new Error(`Missing standard deck ${standardDeckId}.`);
-  return deck;
-}
-
-function standardSnapshot(standardDeckId: string) {
-  const deck = standardDeck(standardDeckId);
-  const profile = [
-    ...(profilesData.profiles as DeckFormatProfile[]),
-    ...(profilesData130.profiles as DeckFormatProfile[]),
-    ...CLASSIC_FORMAT_PROFILES,
-  ]
-    .reverse()
-    .find(
-      (candidate) =>
-        candidate.profileId === deck.formatProfileId &&
-        candidate.version === deck.formatProfileVersion,
-    );
-  if (!profile)
-    throw new Error(`Missing deck format profile for ${standardDeckId}.`);
-
-  const now = `${standardDeckCatalog.curatedAt}T00:00:00.000Z`;
-  const editable: EditableDeck = {
-    deckId: deck.standardDeckId,
-    deckVersion: "1",
-    name: deck.name,
-    side: deck.side,
-    identityCardId: deck.identityCardId,
-    cardPoolSnapshotId: deck.cardPoolSnapshotId,
-    cardPoolVersion: deck.cardPoolVersion,
-    formatProfileId: deck.formatProfileId,
-    formatProfileVersion: deck.formatProfileVersion,
-    cards: deck.cards,
-    createdAt: now,
-    updatedAt: now,
-  };
-  const context: DeckValidationContext = {
-    cardsById: createRuntimeCardsById(),
-    profile,
-  };
-  return createDeckSnapshot(editable, context, {
-    snapshotId: `standard_${deck.standardDeckId}_${deck.version}`,
-    ...(profile.rulesBaselineIds[0]
-      ? { rulesBaselineId: profile.rulesBaselineIds[0] }
-      : {}),
-  });
-}

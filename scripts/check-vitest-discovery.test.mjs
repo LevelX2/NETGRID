@@ -194,7 +194,7 @@ test("Die Dateierkennung erfasst Importtests und deren native Suite läuft regul
   );
 });
 
-test("AI shards keep mocks and internal modules on source through indirect imports", (t) => {
+test("AI shards keep mocks and unresolved imports on source through indirect imports", (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-ai-imports-"));
   t.after(() => rmSync(root, { recursive: true }));
   const files = {
@@ -206,7 +206,8 @@ test("AI shards keep mocks and internal modules on source through indirect impor
     "cycle.ts":
       'import "./helper"; import { vi } from "vitest"; vi.mock("example");',
     "internal.test.ts": 'import "./support";',
-    "support/index.ts": 'export * from "../../../engine/src/index";',
+    "support/index.ts":
+      'export * from "../../../engine/src/test-fixtures/index";',
   };
   mkdirSync(path.join(root, "src", "support"), { recursive: true });
   for (const [file, content] of Object.entries(files))
@@ -215,4 +216,55 @@ test("AI shards keep mocks and internal modules on source through indirect impor
     bundled: ["src/public.test.ts"],
     imports: ["@netgrid/cards/planning"],
   });
+});
+
+test("AI tests share implementation entry points and preserve local support modules", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "netgrid-ai-entries-"));
+  t.after(() => rmSync(root, { recursive: true }));
+  const ai = path.join(root, "ai");
+  const engine = path.join(root, "engine", "src");
+  mkdirSync(engine, { recursive: true });
+  mkdirSync(path.join(ai, "src"), { recursive: true });
+  writeFileSync(path.join(engine, "state.ts"), "export const state = {}");
+  writeFileSync(
+    path.join(ai, "src", "choice.ts"),
+    'export { state } from "../../engine/src/state";',
+  );
+  writeFileSync(
+    path.join(ai, "src", "position.test-support.ts"),
+    'import "./choice.js"; export const url = import.meta.url;',
+  );
+  writeFileSync(
+    path.join(ai, "src", "choice.test.ts"),
+    'import "./position.test-support"; import "../../engine/src/state";',
+  );
+  const fixtures = path.join(engine, "test-fixtures");
+  mkdirSync(fixtures);
+  writeFileSync(
+    path.join(fixtures, "setup.ts"),
+    'import "../state"; import { expect } from "vitest";',
+  );
+  writeFileSync(
+    path.join(fixtures, "spy.ts"),
+    'import { vi } from "vitest"; vi.spyOn(registry,"lookup");',
+  );
+  writeFileSync(
+    path.join(ai, "src", "setup.test.ts"),
+    'import "../../engine/src/test-fixtures/setup";',
+  );
+  writeFileSync(
+    path.join(ai, "src", "mock.test.ts"),
+    'import "../../engine/src/test-fixtures/spy";',
+  );
+  const actual = aiTestImports(ai);
+  assert.deepEqual(actual.bundled.sort(), [
+    "src/choice.test.ts",
+    "src/setup.test.ts",
+  ]);
+  assert.deepEqual(
+    actual.imports,
+    [path.join(ai, "src", "choice.ts"), path.join(engine, "state.ts")]
+      .map((f) => f.replaceAll("\\", "/"))
+      .sort(),
+  );
 });

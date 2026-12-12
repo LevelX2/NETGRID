@@ -1,11 +1,8 @@
 import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
-import standardDeckCatalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
-import type { DeckDefinition, GameEvent, PlayerAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
 import { assertSemanticObjectSideSafe } from "../diagnostics/semantic-redaction";
-import { simulateAiGame } from "../simulation";
 import type { AiSimulationDecisionCheckpointCapture } from "./ai-simulation-config";
 import {
   createGameAfterSetup,
@@ -19,9 +16,13 @@ import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 
-const RUNNER_DECK_ID = "standard_runner_last_call_at_rd";
-const RUNNER_DECK_HASH = "standard-deck:76a00e66";
-
+import {
+  RUNNER_DECK_ID,
+  simulateStandardGame,
+  standardDeck,
+  deckDefinition,
+  assertRegularReplay,
+} from "./last-call-at-rd.test-support";
 describe("Last Call at R&D exact choice-window regressions", () => {
   it("replays the seeded MPH465DV matchup through its actual game result", () => {
     const summary = simulateStandardGame({
@@ -196,7 +197,9 @@ describe("Last Call at R&D exact choice-window regressions", () => {
       /^runner_run_start\.order:/,
     );
     const choice = chooseAiAction(choiceInput);
-    expect(choice.actionId).toBe(currentOffer(choiceInput, "resolve_choice").actionId);
+    expect(choice.actionId).toBe(
+      currentOffer(choiceInput, "resolve_choice").actionId,
+    );
     expect(choice.fallbackUsed).toBe(false);
     expect(choice.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
       source.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
@@ -381,250 +384,42 @@ describe("Last Call at R&D exact choice-window regressions", () => {
     expect(hashGameState(replay.state)).toBe(hashGameState(state));
   });
 
-  it("replays the frozen singleton variant deterministically and resolves its actual start windows legally", () => {
-    const captures: AiSimulationDecisionCheckpointCapture[] = [];
-    const appliedChoiceEvents = new Map<number, GameEvent>();
-    const first = simulateStandardGame({
-      seed: "last-call-panel-fast-advance-batch-01-game-01",
-      corpDeckId: "standard_corp_universal_fast_advance",
-      runnerCards: singletonKeyCardRegressionCards(),
-      runnerDeckHash: "standard-deck:a71c0dcc",
-      captures,
-      onCapture: (snapshot) => {
-        const event = snapshot.state.eventLog.at(-1);
-        if (
-          event &&
-          captures.some(
-            (capture) =>
-              capture.state.stateVersion === event.stateVersionBefore,
-          )
-        )
-          appliedChoiceEvents.set(event.stateVersionBefore, event);
-      },
-      capturePredicate: (snapshot) =>
-        snapshot.input.playerView.pendingChoice?.source.startsWith(
-          "runner_start.order:",
-        ) === true,
-    });
-    const second = simulateStandardGame({
-      seed: "last-call-panel-fast-advance-batch-01-game-01",
-      corpDeckId: "standard_corp_universal_fast_advance",
-      runnerCards: singletonKeyCardRegressionCards(),
-      runnerDeckHash: "standard-deck:a71c0dcc",
-    });
-
-    assertRegularReplay(first);
-    assertRegularReplay(second);
-    expect(first.finalStateHash).toBe(second.finalStateHash);
-    expect(first.actionSequence).toEqual(second.actionSequence);
-
-    // Singleton card counts do not forbid simultaneous effects from different
-    // sources. Window occurrence is gameplay; legal resolution and replay are
-    // the contract for this deterministic full-game comparison.
-    for (const capture of captures) {
-      assertSemanticObjectSideSafe(capture.input, "singletonStartChoiceInput");
-      const resolution = first.actionSequence.find(
-        (entry) => entry.stateVersionBefore === capture.state.stateVersion,
-      );
-      expect(resolution).toMatchObject({
-        side: "runner",
-        actionType: "resolve_choice",
-        fallbackUsed: false,
-      });
-      const event = appliedChoiceEvents.get(capture.state.stateVersion);
-      expect(event).toBeDefined();
-      const recordedAction = event?.privatePayload?.runner?.action as
-        | PlayerAction
-        | undefined;
-      expect(recordedAction).toMatchObject({
-        matchId: capture.state.matchId,
-        side: "runner",
-        clientKnownStateVersion: capture.state.stateVersion,
-      });
-      expect(
-        capture.input.legalActions.some(
-          (action) => action.actionId === recordedAction!.actionId,
-        ),
-      ).toBe(true);
-      const applied = applyAction(capture.state, recordedAction!);
-      expect(applied.ok).toBe(true);
-      if (!applied.ok) throw new Error(applied.error.message);
-      expect(applied.stateHash).toBe(event!.stateHashAfter);
-    }
-  }, 240_000);
-
   it("does not materialize the historical Siren Seed 6 Archives-to-HQ window", () => {
-    const captures: AiSimulationDecisionCheckpointCapture[] = [];
+    const playedOperations: number[] = [];
+    let windows = 0;
+    let observed = 0;
     const summary = simulateStandardGame({
       seed: "last-call-panel-siren-batch-01-game-06",
       maxActions: 720,
       corpDeckId: "standard_corp_siren_fortress",
-      captures,
-      capturePredicate: (snapshot) =>
-        snapshot.input.legalActions.some(
-          (action) =>
-            action.type === "play_operation" &&
-            String(action.source).includes("508"),
-        ) ||
-        snapshot.input.playerView.pendingChoice?.source.startsWith(
-          "v1922.corp_archives_to_hq:",
-        ) === true,
-    });
-
-    if (!summary) throw new Error("Missing Siren simulation summary");
-    assertRegularReplay(summary);
-    const actionSequence = summary.actionSequence ?? [];
-    // This absence regression covers the complete regular game. Offering the
-    // operation at some incidental earlier hand is not a required occurrence.
-    expect(
-      actionSequence.some(
-        (entry) =>
-          entry.actionType === "play_operation" &&
-          entry.selectedActionId?.includes("508"),
-      ),
-    ).toBe(false);
-    expect(
-      captures.find((capture) =>
-        actionSequence
-          .find(
-            (entry) => entry.stateVersionBefore === capture.state.stateVersion,
+      onApplied: ({ stateBefore, legalAction, input }) => {
+        observed++;
+        if (legalAction.type === "play_operation") {
+          const card = stateBefore.cardInstances[legalAction.source];
+          if (!card) throw Error("Missing operation source");
+          playedOperations.push(card.definitionId);
+        }
+        if (
+          input.playerView.pendingChoice?.source.startsWith(
+            "v1922.corp_archives_to_hq:",
           )
-          ?.selectedActionId?.includes("508"),
-      ),
-    ).toBeUndefined();
-    expect(
-      captures.find((capture) =>
-        capture.input.playerView.pendingChoice?.source.startsWith(
-          "v1922.corp_archives_to_hq:",
-        ),
-      ),
-    ).toBeUndefined();
-    captures.forEach((capture, index) =>
-      assertSemanticObjectSideSafe(capture.input, `sirenInput${index}`),
-    );
+        )
+          windows++;
+        if (
+          input.playerView.pendingChoice ||
+          input.legalActions.some(
+            (a) =>
+              a.type === "play_operation" &&
+              stateBefore.cardInstances[a.source]?.definitionId === 508,
+          )
+        )
+          assertSemanticObjectSideSafe(input, "sirenInput");
+      },
+    });
+    assertRegularReplay(summary);
+    expect(observed).toBeGreaterThan(0);
+    expect(observed).toBe(summary.actionSequence.length);
+    expect(playedOperations).not.toContain(508);
+    expect(windows).toBe(0);
   }, 240_000);
 });
-
-type StandardDeck = {
-  standardDeckId: string;
-  version: string;
-  name: string;
-  side: "runner" | "corp";
-  identityCardId: number;
-  cards: Array<{ cardId: number; quantity: number }>;
-  cardPoolSnapshotId: string;
-  cardPoolVersion: string;
-  formatProfileId: string;
-  formatProfileVersion: string;
-  deckHash?: string;
-};
-
-function simulateStandardGame(params: {
-  seed: string;
-  corpDeckId: string;
-  maxActions?: number;
-  captures?: AiSimulationDecisionCheckpointCapture[];
-  runnerCards?: StandardDeck["cards"];
-  runnerDeckHash?: string;
-  capturePredicate?: (
-    snapshot: AiSimulationDecisionCheckpointCapture,
-  ) => boolean;
-  onCapture?: (snapshot: AiSimulationDecisionCheckpointCapture) => void;
-}) {
-  const runner = standardDeck(RUNNER_DECK_ID);
-  const runnerForSimulation =
-    params.runnerCards === undefined
-      ? runner
-      : { ...runner, cards: params.runnerCards };
-  const corp = standardDeck(params.corpDeckId);
-  const maxActions = params.maxActions ?? 480;
-  return simulateAiGame({
-    seed: params.seed,
-    maxActions,
-    runnerDeck: deckDefinition(runnerForSimulation),
-    corpDeck: deckDefinition(corp),
-    runnerDeckMetadata: deckMetadata(
-      runnerForSimulation,
-      params.runnerDeckHash ?? RUNNER_DECK_HASH,
-    ),
-    corpDeckMetadata: deckMetadata(
-      corp,
-      corp.deckHash ?? `standard-deck:${corp.standardDeckId}`,
-    ),
-    runnerControllerMode: "current_candidate",
-    corpControllerMode: "current_candidate",
-    runnerDifficulty: "hard",
-    corpDifficulty: "hard",
-    ...(params.captures && params.capturePredicate
-      ? {
-          testOnlyDecisionCheckpointCapture: {
-            actionIndices: Array.from(
-              { length: maxActions },
-              (_, index) => index,
-            ),
-            capture: (snapshot: AiSimulationDecisionCheckpointCapture) => {
-              params.onCapture?.(snapshot);
-              if (params.capturePredicate!(snapshot))
-                params.captures!.push(snapshot);
-            },
-          },
-        }
-      : {}),
-  });
-}
-
-function singletonKeyCardRegressionCards(): StandardDeck["cards"] {
-  const quantities = new Map([
-    [288, 2],
-    [298, 2],
-    [335, 1],
-    [391, 1],
-  ]);
-  return standardDeck(RUNNER_DECK_ID).cards.map((card) => ({
-    ...card,
-    quantity: quantities.get(card.cardId) ?? card.quantity,
-  }));
-}
-
-function standardDeck(standardDeckId: string): StandardDeck {
-  const deck = (standardDeckCatalog as { decks: StandardDeck[] }).decks.find(
-    (candidate) => candidate.standardDeckId === standardDeckId,
-  );
-  if (!deck) throw new Error(`Missing standard deck ${standardDeckId}.`);
-  return deck;
-}
-
-function deckDefinition(deck: StandardDeck): DeckDefinition {
-  return {
-    id: `${deck.standardDeckId}_${deck.version}`,
-    name: deck.name,
-    side: deck.side,
-    identity: deck.identityCardId,
-    cards: deck.cards.map((card) => ({
-      id: card.cardId,
-      quantity: card.quantity,
-    })),
-  };
-}
-
-function deckMetadata(deck: StandardDeck, deckHash: string) {
-  return {
-    side: deck.side,
-    identityCardId: deck.identityCardId,
-    deckName: deck.name,
-    cardPoolSnapshotId: deck.cardPoolSnapshotId,
-    cardPoolVersion: deck.cardPoolVersion,
-    formatProfileId: deck.formatProfileId,
-    formatProfileVersion: deck.formatProfileVersion,
-    deckHash,
-  };
-}
-
-function assertRegularReplay(summary: ReturnType<typeof simulateAiGame>): void {
-  expect(summary.runtimeFailures).toEqual([]);
-  expect(summary.errors).toEqual([]);
-  expect(summary.terminationKind).toBe("game_result");
-  expect(summary.metrics.illegalActions).toBe(0);
-  expect(summary.replayOk).toBe(true);
-  expect(summary.replayErrors).toEqual([]);
-}

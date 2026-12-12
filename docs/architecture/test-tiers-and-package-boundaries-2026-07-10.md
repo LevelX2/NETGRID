@@ -22,39 +22,47 @@ Worker-Anzahl innerhalb eines Testprozesses einzugehen. Der Sammelbefehl wartet
 alle drei Ergebnisse ab und schlägt fehl, sobald mindestens ein Shard rot ist.
 
 Für den parallelen Lauf bündelt `scripts/run-ai-test-shards.mjs` die
-verwendeten öffentlichen NETGRID-Paketimporte einmal mit esbuild. Jeder Lauf
-hat sein eigenes temporäres Verzeichnis. Die KI-Quellen und die Tests bleiben
-in Vitest. Jede Datei läuft in einem isolierten Prozess. Der Einzelaufruf
-eines Shards und die seriellen Diagnoseläufe verwenden die Originalquellen.
+benötigten KI-Module und Paketimporte einmal mit esbuild. Öffentliche und
+interne Zugriffe auf dasselbe Modul verwenden gemeinsame Codeabschnitte.
+Jeder Lauf hat ein eigenes temporäres Verzeichnis. Vitest lädt Tests und
+Testhilfen an ihren ursprünglichen Pfaden und isoliert jede Testdatei in
+einem eigenen Prozess. Einzelne Shards und serielle Diagnoseläufe verwenden
+die Originalquellen.
 
-`scripts/ai-test-imports.mjs` verfolgt relative TypeScript-Importe einschließlich
-Testhilfen. Tests mit `vi`, Spies oder relativen Codeimporten außerhalb von
-`packages/ai/src` brauchen die ursprünglichen Module. Andernfalls kann eine
-ersetzte Registry von der tatsächlich verwendeten Instanz abweichen.
-`packages/ai/vitest.shards.mjs` ordnet die übrigen erkannten Testdateien dem
-Projekt `bundled` zu. Das Projekt `source` führt die reguläre Testauswahl
-abzüglich dieser Dateien aus. Bei Änderungen an Importpfaden die Zuordnung
-mit `check:test-discovery` und dem vollständigen Shard-Lauf prüfen.
+`scripts/ai-test-imports.mjs` verfolgt die relativen TypeScript-Importe
+einschließlich der Hilfen aus der Engine und dem Verzeichnis `tests/`.
+Die Zuordnung zum Quellpfad vererbt sich über die Importkette, etwa bei
+`vi`, Spies und nicht aufgelösten Modulpfaden. So ersetzen Mocks die
+Registry, die der geprüfte Code tatsächlich verwendet.
+`packages/ai/vitest.shards.mjs` ordnet geeignete Tests dem Projekt
+`bundled` zu. Das Projekt `source` führt die übrige reguläre Auswahl aus.
+Bei Änderungen der Zuordnung `check:test-discovery` und die vollständigen
+Shards prüfen. Für einen Vergleich der Dateiverteilung den Vitest-Sequencer
+verwenden, da `list --filesOnly` auch mit `--shard` alle Dateien liefert.
+
+Lange Simulationsgruppen laufen in getrennten Dateien, damit Vitest sie
+auf mehrere Shards verteilen kann. Die Agendafälle von R&D Express und das
+Singleton-Replay von Last Call at R&D nutzen dieselben Spielaufbauten wie
+die übrigen Fälle der jeweiligen Familie. Seeds, Zuggrenzen und die beiden
+Durchläufe für den Determinismusvergleich bleiben erhalten.
 
 Lokaler Vergleich vom 12.12.2026 unter Windows mit Node 24.22.3 und Vitest
-4.1.5, je ein erfolgreicher Lauf mit 11.930 Tests in 1.395 Dateien.
-Die Zuordnung der je 465 Dateien blieb gleich.
+4.1.5. Die Werte stammen aus je einem vollständigen Lauf einschließlich
+Vorbereitung. Die Laufzeit hängt auch von der Rechnerlast ab.
 
-| Shard | Importe vorher | Importe gebündelt und direkt | Gesamtdauer vorher | Gesamtdauer danach |
+| Importumfang | Dateien | Tests | Dauer | Höchste Speicherstichprobe |
 | --- | ---: | ---: | ---: | ---: |
-| 1 | 1.256 s | 879 s | 1.728 s | 1.386 s |
-| 2 | 1.293 s | 866 s | 2.022 s | 1.676 s |
-| 3 | 1.239 s | 828 s | 1.952 s | 1.627 s |
+| Originalquellen | 1.395 | 11.930 | 2.022,5 s | nicht gemessen |
+| Öffentliche Pakete gebündelt | 1.395 | 11.930 | 1.679,9 s | 8.449 MiB |
+| KI-Module und Paketimporte gebündelt | 1.397 | 11.932 | 1.147,2 s | 6.040 MiB |
 
-Der Sammelbefehl benötigte einschließlich Vorbereitung 1.679,9 statt
-2.022,5 Sekunden. 861 Dateien nutzten das Bündel, 534 die Originalquellen.
-Die höchste Summe der Working Sets der drei Shards und ihrer Worker betrug
-8.449 MiB bei 402 Stichproben im Abstand von rund vier Sekunden. Für den
-Ausgangslauf fehlt ein vergleichbarer Speicherwert. Das Messziel von
-20 Minuten bleibt offen. Auf Shard 2 entfielen noch 866 Sekunden auf
-Importe und 723 Sekunden auf Tests. Die drei Referenzfälle aus
-`scripts/benchmark-ai-checkpoints.mts` lieferten bei identischen Eingaben
-mit den gebündelten Paketen dieselben Ergebnisse wie mit Quellimporten.
+Der letzte Lauf enthält zwei zusätzliche Tests aus dem integrierten Stand.
+1.333 Dateien nutzten das Bündel, 64 den Quellpfad. Die drei Shards brauchten
+991, 1.117 und 1.142 Sekunden, davon jeweils 450, 456 und 439 Sekunden für
+Importe. Die Speichermessung summiert die Working Sets der drei Shards und
+ihrer Worker im Abstand von rund vier Sekunden. Die drei Referenzfälle aus
+`scripts/benchmark-ai-checkpoints.mts` ergaben mit dem gebündelten
+Checkpoint-Runner und den Originalquellen identische Ergebnisse.
 
 Die Shards können zur Diagnose einzeln mit
 `corepack pnpm --filter @netgrid/ai test:shard:1`, `:2` oder `:3` ausgeführt
