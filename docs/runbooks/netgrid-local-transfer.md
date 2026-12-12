@@ -119,6 +119,27 @@ Fehlt die Buildkennung, meldet der Starter
 nach Ablauf der LAN-Bereitschaftsprüfung antwortet. Ein lokal antwortender
 Prozess allein begründet keinen Hinweis auf eine störende alte Instanz.
 
+## Gebündelter lokaler Spielserver
+
+Beim normalen Serverstart baut `scripts/build-local-server.mjs` aus
+`apps/server/src/index.ts` ein neues JavaScript-Modul. Der Spielserver und
+sein KI-Worker laden beide `apps/server/dist/local-server.mjs`. Der Starter
+wartet weiterhin auf die KI-Bereitschaft. Die native Bildbibliothek `sharp`
+wird aus dem Paket `@netgrid/card-images` geladen. Arbeitsverzeichnis des
+Servers bleibt `apps/server`. Benötigt werden Node 24 und die installierten
+Workspace-Abhängigkeiten.
+
+Jeder tatsächliche Serverneustart bündelt die aktuellen lokalen Quellen neu,
+auch bei unveränderter Commitkennung. Für Änderungen am laufenden Server
+`scripts/start-netgrid.ps1 -RestartServer` verwenden. Der Watch-Modus behält
+den TypeScript-Start mit Dateiüberwachung bei. Der Windows-Releasebuild
+bleibt ein eigener Ablauf.
+
+Das generierte Modul liegt im ignorierten `dist`-Ordner. Schlägt das
+Bündeln fehl, bricht der Start ab. Das letzte Modul wird in diesem Fall
+nicht ausgeführt. In `%TEMP%\netgrid\server.log` steht die Buildzeit
+(`local_server_built ms=…`) oder der Fehler (`local_server_build_failed`).
+
 ## Bereitschaft beim lokalen Entwicklungsstart
 
 Ein eigenes Startfenster zeigt die aktuelle Phase und die gesamte Laufzeit,
