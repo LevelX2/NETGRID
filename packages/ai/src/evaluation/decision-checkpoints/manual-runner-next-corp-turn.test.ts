@@ -1,8 +1,12 @@
-import fixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-manual-20261113-runner-next-corp-turn.json";
-import preparationFixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-manual-20261114-runner-punish-preparation.json";
 import creditBankFixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p743-g37-d132.json";
-import knownNextDrawFixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p747-g9-d211.json";
-import observedPayoffFixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p747-g23-d67.json";
+
+import {
+  assertReplayFacts,
+  readCompactReplay,
+} from "../../test-fixtures/compact-input.test-support";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { reconstructBeliefState } from "../../belief-state";
+import { publicRunnerTurnObservations } from "../../runtime/corp-fixed-tag-damage-operation-facts";
 import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -31,6 +35,22 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
+const fixture = new URL(
+  "../../../../../data/scenarios/ai-decision-checkpoints/cp-manual-20261113-runner-next-corp-turn.json",
+  import.meta.url,
+);
+const preparationFixture = new URL(
+  "../../../../../data/scenarios/ai-decision-checkpoints/cp-manual-20261114-runner-punish-preparation.json",
+  import.meta.url,
+);
+const knownNextDrawFixture = new URL(
+  "../../../../../data/scenarios/ai-decision-checkpoints/cp-p747-g9-d211.json",
+  import.meta.url,
+);
+const observedPayoffFixture = new URL(
+  "../../../../../data/scenarios/ai-decision-checkpoints/cp-p747-g23-d67.json",
+  import.meta.url,
+);
 const AUDIT = 495;
 const CHANCE = 496;
 const FALL_GUY = 373;
@@ -45,16 +65,13 @@ const JETTISON_ICE = 292;
 afterEach(resetResidentPlanPortfolioMemory);
 
 it.each([
-  ["a known mandatory draw", knownNextDrawFixture, "fnv1a:87d6a59b", 4],
-  ["a witnessed second tag source", observedPayoffFixture, "fnv1a:65334106", 5],
+  ["a known mandatory draw", knownNextDrawFixture, 4],
+  ["a witnessed second tag source", observedPayoffFixture, 5],
 ] as const)(
   "uses the free Grip buffer for %s before an optional bank deposit",
-  (_label, fixture, hash, damage) => {
-    const { input, runtime, validation, stateHash } = capture(
-      fixture,
-    );
-    expect(stateHash).toBe(hash);
-    expect(Object.values(validation).every(Boolean)).toBe(true);
+  (_label, fixture, damage) => {
+    const { input, runtime } = capture(fixture);
+
     expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
     expect(input.playerView.own.clicks).toBe(1);
     expect(runnerNextCorpTurnThreat(input)).toMatchObject({
@@ -69,31 +86,32 @@ it.each([
 
     const decision = chooseAiAction(input);
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.actionId).toBe("r8");
+    expectBufferDraw(input, decision);
     expect(decision.evidence).toContain("plan_priority_class:P3");
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
-      route: {
-        actionId: "r8",
-        stateVersion: input.playerView.stateVersion,
-      },
-    });
     expect(
-      input.legalActions.find((action) => action.actionId === decision.actionId)
-        ?.costs,
-    ).toEqual([{ clicks: 1 }]);
+      input.legalActions.some(
+        (a) => a.payload?.cardImplementationAddsHostedCredits === true,
+      ),
+    ).toBe(true);
   },
 );
 
 it.each(["unknown top", "unfunded follow-up", "no observed payoff"] as const)(
   "leaves the mandatory-draw threat unestablished with %s",
   (condition) => {
-    const { input } = capture(
-      knownNextDrawFixture,
-    );
+    const { input } = capture(knownNextDrawFixture);
+    expect(runnerNextCorpTurnThreat(input)?.observedPayoffMeatDamage).toBe(4);
     if (condition === "unknown top") {
       changeHistory(input, (events) =>
-        events.filter((event) => event.eventId !== 210),
+        events.filter(
+          (event) =>
+            !(
+              event.type === "access_card" &&
+              event.publicPayload.serverId === "rd" &&
+              event.publicPayload.cardDefinitionId === CHANCE &&
+              event.turnSerial === input.playerView.turnSerial
+            ),
+        ),
       );
     } else if (condition === "unfunded follow-up") {
       input.playerView.opponent.credits = 4;
@@ -104,6 +122,18 @@ it.each(["unknown top", "unfunded follow-up", "no observed payoff"] as const)(
         ),
       );
     }
+    const top =
+      reconstructBeliefState(input).runnerOpponentModel!.rndTopFreshness;
+    if (condition === "unknown top")
+      expect(top.knownTopDefinitionId).toBeUndefined();
+    else expect(top.knownTopDefinitionId).toBe(CHANCE);
+    expect(
+      input.playerView.publicEvents.some(
+        (event) =>
+          event.type === "play_operation" &&
+          event.publicPayload.cardDefinitionId === SCORCHED,
+      ),
+    ).toBe(condition !== "no observed payoff");
     expect(
       runnerNextCorpTurnThreat(input)?.observedPayoffMeatDamage,
     ).toBeUndefined();
@@ -114,12 +144,28 @@ it.each(["unknown top", "unfunded follow-up", "no observed payoff"] as const)(
 );
 
 it("respects the installed tag shield when the observed backup trace has no trigger", () => {
-  const { input } = capture(
-    observedPayoffFixture,
-  );
+  const { input } = capture(observedPayoffFixture);
+  expect(
+    input.playerView.own.rig!.some((c) => c.definitionId === FALL_GUY),
+  ).toBe(true);
+  expect(runnerNextCorpTurnThreat(input)?.observedPayoffMeatDamage).toBe(5);
+  const turn = input.playerView.turnSerial;
+  expect(publicRunnerTurnObservations(input, turn)).toEqual({
+    runs: 2,
+    stoleAgenda: true,
+  });
+  // Combine both observed accesses in one run to isolate the two-run trigger.
+  const secondRun = input.eventTail.filter(
+    (e) => e.type === "start_run" && e.turnSerial === turn,
+  )[1]!;
+  expect(secondRun.publicPayload.serverId).toBe("hq");
   changeHistory(input, (events) =>
-    events.filter((event) => event.eventId !== 61),
+    events.filter((e) => e.eventId !== secondRun.eventId),
   );
+  expect(publicRunnerTurnObservations(input, turn)).toEqual({
+    runs: 1,
+    stoleAgenda: true,
+  });
   expect(
     runnerNextCorpTurnThreat(input)?.observedPayoffMeatDamage,
   ).toBeUndefined();
@@ -172,7 +218,8 @@ it("preserves the known mandatory draw buffer after one run", () => {
   expect(topIndex).toBeGreaterThanOrEqual(0);
   state.corp.rd.unshift(...state.corp.rd.splice(topIndex, 1));
   const run = getLegalActions(state, "runner").find(
-    (action) => action.type === "start_run" && action.payload?.serverId === "rd",
+    (action) =>
+      action.type === "start_run" && action.payload?.serverId === "rd",
   );
   expect(run).toBeDefined();
   state = execute(state, run!);
@@ -202,7 +249,9 @@ it("preserves the known mandatory draw buffer after one run", () => {
   const decision = chooseAiAction(input);
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.actionId).not.toBe(install.actionId);
-  expect(decision.decisionDebug?.planFirstDecision?.dispositions).toContainEqual(
+  expect(
+    decision.decisionDebug?.planFirstDecision?.dispositions,
+  ).toContainEqual(
     expect.objectContaining({
       actionId: install.actionId,
       ownerModuleId: "runner.defense_and_recovery",
@@ -211,15 +260,19 @@ it("preserves the known mandatory draw buffer after one run", () => {
   );
 
   const speculativeRun = input.legalActions.find(
-    (action) => action.type === "start_run" && action.payload?.serverId === "r1",
+    (action) =>
+      action.type === "start_run" && action.payload?.serverId === "r1",
   );
   expect(speculativeRun).toBeDefined();
   expect(decision.actionId).not.toBe(speculativeRun!.actionId);
-  expect(decision.decisionDebug?.planFirstDecision?.dispositions).toContainEqual(
+  expect(
+    decision.decisionDebug?.planFirstDecision?.dispositions,
+  ).toContainEqual(
     expect.objectContaining({
       actionId: speculativeRun!.actionId,
       ownerModuleId: "runner.defense_and_recovery",
-      evidenceCode: "runner_optional_run_would_risk_known_next_corp_turn_hand_buffer",
+      evidenceCode:
+        "runner_optional_run_would_risk_known_next_corp_turn_hand_buffer",
     }),
   );
 
@@ -231,13 +284,14 @@ it("preserves the known mandatory draw buffer after one run", () => {
   changeHistory(unknownDraw, (events) =>
     events.filter((event) => event.type !== "access_card"),
   );
-  expect(runnerNextCorpTurnThreat(unknownDraw)?.conditionalMeatDamage ?? 0).toBe(0);
+  expect(
+    runnerNextCorpTurnThreat(unknownDraw)?.conditionalMeatDamage ?? 0,
+  ).toBe(0);
 });
 
 it("prepares the fifth Grip card at manual D61 when the payoff is known but the tag source is concealed", () => {
-  const { input, runtime, validation, stateHash } = capture(preparationFixture);
-  expect(stateHash).toBe("fnv1a:84ccdf9b");
-  expect(Object.values(validation).every(Boolean)).toBe(true);
+  const { input, runtime } = capture(preparationFixture);
+
   expect(input.playerView.own.gripOrHq).toHaveLength(4);
   expect(input.playerView.own.clicks).toBe(2);
   expect(runnerNextCorpTurnThreat(input)).toMatchObject({
@@ -252,15 +306,15 @@ it("prepares the fifth Grip card at manual D61 when the payoff is known but the 
 
   const decision = chooseAiAction(input);
   expect(decision.fallbackUsed).toBe(false);
-  expect(decision.actionId).toBe("r8");
+  expectBufferDraw(input, decision);
   expect(decision.evidence).toContain("plan_priority_class:P3");
 
   // Recheck planning after the basis draw. The captured Grip remains actor-only.
   const afterDraw = structuredClone(input);
   const { playerView: view } = afterDraw;
-  const drawnCard =
-    planningCardFactsByDefinitionId(JETTISON_ICE)!;
-  if (drawnCard.type !== "event" || drawnCard.playCost === null) throw new Error("Expected a Runner event");
+  const drawnCard = planningCardFactsByDefinitionId(JETTISON_ICE)!;
+  if (drawnCard.type !== "event" || drawnCard.playCost === null)
+    throw new Error("Expected a Runner event");
   view.own.gripOrHq.push({
     instanceId: "c1sz",
     known: true,
@@ -297,7 +351,9 @@ it("prepares the fifth Grip card at manual D61 when the payoff is known but the 
   );
   const continuation = chooseAiAction(afterDraw);
   expect(continuation.fallbackUsed).toBe(false);
-  expect(continuation.actionId).toBe("rs.rd");
+  expect(continuation.actionId).toBe(
+    offered(afterDraw, "start_run", "rd").actionId,
+  );
   expect(
     continuation.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("runner.pressure_central");
@@ -310,17 +366,23 @@ it("prepares the Grip when one Corp credit action funds the concealed-tag punish
     incomingMeatDamage: 0,
     conditionalMeatDamage: 5,
   });
-  restoreAiRuntimeCheckpoint(input, input.ownDeckSnapshot!.deckSnapshotId, runtime);
+  restoreAiRuntimeCheckpoint(
+    input,
+    input.ownDeckSnapshot!.deckSnapshotId,
+    runtime,
+  );
 
   const decision = chooseAiAction(input);
   expect(decision.fallbackUsed).toBe(false);
-  expect(decision.actionId).toBe("r8");
+  expectBufferDraw(input, decision);
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     selectedPlan: { moduleId: "runner.defense_and_recovery" },
-    route: { actionId: "r8", stateVersion: input.playerView.stateVersion },
+    route: {
+      actionId: decision.actionId,
+      stateVersion: input.playerView.stateVersion,
+    },
   });
 });
-
 
 it.each(["unfunded", "known HQ", "inactive trigger"] as const)(
   "does not prepare for a concealed tag source with %s",
@@ -364,9 +426,8 @@ it.each(["unfunded", "known HQ", "inactive trigger"] as const)(
 );
 
 it("prepares the legal tag protection after the two runs at manual D12", () => {
-  const { input, runtime, validation, stateHash } = capture();
-  expect(stateHash).toBe("fnv1a:69f025bc");
-  expect(Object.values(validation).every(Boolean)).toBe(true);
+  const { input, runtime } = capture();
+
   expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
   expect(runnerNextCorpTurnThreat(input)).toMatchObject({
     tagPreventionNeeded: true,
@@ -392,7 +453,14 @@ it.each([
   const { input } = capture();
   if (variant === "one run")
     changeHistory(input, (events) =>
-      events.filter((event) => event.stateVersionAfter !== 20),
+      events.filter(
+        (event) =>
+          !(
+            event.type === "start_run" &&
+            event.publicPayload.serverId === "rd" &&
+            event.turnSerial === input.playerView.turnSerial
+          ),
+      ),
     );
   if (variant === "Hunter only")
     changeHistory(input, (events) =>
@@ -438,7 +506,7 @@ it("draws to the reachable five-card buffer for a known next-turn payoff", () =>
   const input = withKnownDamage([URBAN]);
   expect(runnerNextCorpTurnThreat(input)?.incomingMeatDamage).toBe(5);
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("r8");
+  expectBufferDraw(input, decision);
   expect(decision.evidence).toContain("plan_priority_class:P3");
 });
 
@@ -471,9 +539,11 @@ it("retains the fifth card with the last click even when the economy install is 
 });
 
 it("holds a legal credit bank installation that would spend the fifth Grip card at P743 G37 D132", () => {
-  const { input, runtime, validation, stateHash } = capture(creditBankFixture);
-  expect(stateHash).toBe("fnv1a:16832234");
-  expect(Object.values(validation).every(Boolean)).toBe(true);
+  assertReplayFacts(creditBankFixture.validation);
+  const { input, runtime } = structuredClone(
+    creditBankFixture,
+  ) as unknown as Capture;
+
   expect(input.playerView.own.gripOrHq).toHaveLength(5);
   expect(input.playerView.own.clicks).toBe(1);
   expect(runnerNextCorpTurnThreat(input)?.conditionalMeatDamage).toBe(5);
@@ -482,8 +552,7 @@ it("holds a legal credit bank installation that would spend the fifth Grip card 
       action.type === "install_card" &&
       input.playerView.own.gripOrHq.some(
         (card) =>
-          card.instanceId === action.source &&
-          card.definitionId === 390,
+          card.instanceId === action.source && card.definitionId === 390,
       ),
   );
   expect(install).toBeDefined();
@@ -525,7 +594,9 @@ it("detects a second run from an observed event-started attempt, and counts it o
   const { input } = capture();
   changeHistory(input, (events) =>
     events.map((event) =>
-      event.stateVersionAfter === 20
+      event.type === "start_run" &&
+      event.publicPayload.serverId === "rd" &&
+      event.turnSerial === input.playerView.turnSerial
         ? {
             ...event,
             type: "play_event",
@@ -550,7 +621,14 @@ it("detects a second run from an observed event-started attempt, and counts it o
 it("recognizes the optional run that would activate an unaffordable-to-buffer combination", () => {
   const input = withKnownDamage([SCORCHED, PUNITIVE]);
   changeHistory(input, (events) =>
-    events.filter((event) => event.stateVersionAfter !== 20),
+    events.filter(
+      (event) =>
+        !(
+          event.type === "start_run" &&
+          event.publicPayload.serverId === "rd" &&
+          event.turnSerial === input.playerView.turnSerial
+        ),
+    ),
   );
   expect(runnerNextCorpTurnThreat(input)).toMatchObject({
     additionalRunEnablesPunish: true,
@@ -561,7 +639,7 @@ it("recognizes the optional run that would activate an unaffordable-to-buffer co
     decision.decisionDebug?.planFirstDecision?.dispositions,
   ).toContainEqual(
     expect.objectContaining({
-      actionId: "rs.rd",
+      actionId: offered(input, "start_run", "rd").actionId,
       evidenceCode:
         "runner_optional_run_would_enable_known_next_corp_turn_flatline",
     }),
@@ -571,19 +649,21 @@ it("recognizes the optional run that would activate an unaffordable-to-buffer co
 it("keeps the survival owner for an optional run on empty Archives", () => {
   const input = withKnownDamage([SCORCHED, PUNITIVE]);
   changeHistory(input, (events) =>
-    events.filter((event) => event.stateVersionAfter !== 20),
+    events.filter(
+      (event) =>
+        !(
+          event.type === "start_run" &&
+          event.publicPayload.serverId === "rd" &&
+          event.turnSerial === input.playerView.turnSerial
+        ),
+    ),
   );
   input.playerView.opponent.discardCount = 0;
   const archives = input.playerView.servers.find(
     (server) => server.id === "archives",
   )!;
   expect(archives.root).toEqual([]);
-  expect(input.legalActions).toContainEqual(
-    expect.objectContaining({
-      actionId: "rs.archives",
-      expiresAtStateVersion: input.playerView.stateVersion,
-    }),
-  );
+  const runArchives = offered(input, "start_run", "archives");
   expect(runnerNextCorpTurnThreat(input)?.additionalRunEnablesPunish).toBe(
     true,
   );
@@ -592,14 +672,15 @@ it("keeps the survival owner for an optional run on empty Archives", () => {
   expect(decision.fallbackUsed).toBe(false);
   expect(
     decision.decisionDebug?.planFirstDecision?.dispositions?.filter(
-      (entry) => entry.actionId === "rs.archives",
+      (entry) => entry.actionId === runArchives.actionId,
     ),
   ).toEqual([
     {
-      actionId: "rs.archives",
+      actionId: runArchives.actionId,
       disposition: "explicitly_nonproductive",
       ownerModuleId: "runner.defense_and_recovery",
-      evidenceCode: "runner_optional_run_would_enable_known_next_corp_turn_flatline",
+      evidenceCode:
+        "runner_optional_run_would_enable_known_next_corp_turn_flatline",
     },
   ]);
 });
@@ -653,7 +734,8 @@ it("expires the next-turn payoff when the observed finisher is no longer in HQ",
   changeHistory(input, (events) =>
     events
       .map((event) =>
-        event.publicPayload.actionType === "access_card" && event.publicPayload.cardDefinitionId === URBAN
+        event.publicPayload.actionType === "access_card" &&
+        event.publicPayload.cardDefinitionId === URBAN
           ? {
               ...event,
               eventId: 22,
@@ -726,7 +808,7 @@ it("retains the immediately proven Runner win even with a funded damage threat",
   expect(runnerNextCorpTurnThreat(input)?.incomingMeatDamage).toBe(5);
   input.playerView.opponent.deckCount = 0;
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("r9");
+  expect(decision.actionId).toBe(offered(input, "end_turn").actionId);
   expect(decision.evidence).toContain("plan_priority_class:P1");
 });
 
@@ -748,7 +830,7 @@ it("keeps an immediately executable terminal remote contest above the concealed-
     runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("rs.r1");
+  expect(decision.actionId).toBe(offered(input, "start_run", "r1").actionId);
   expect(decision.evidence).toContain("plan_priority_class:P2");
 });
 
@@ -818,7 +900,9 @@ it("uses the last click to preserve enough Grip already above the current limit"
   expect(decision.evidence).toContain(
     "plan_assessment_evidence:runner_next_corp_turn_extend_hand_limit:6",
   );
-  expect(finishTurn(execute(state, install), "runner").runner.grip).toHaveLength(7);
+  expect(
+    finishTurn(execute(state, install), "runner").runner.grip,
+  ).toHaveLength(7);
 });
 
 it.each([
@@ -855,7 +939,7 @@ it.each([
       "plan_assessment_evidence:runner_next_corp_turn_extend_hand_limit:6",
     );
     if (variant === "clearable tag")
-      expect(decision.actionId).toBe("rm");
+      expect(decision.actionId).toBe(offered(input, "remove_tag").actionId);
     if (variant === "buffer already built") {
       expect(runnerNextCorpTurnThreat(input)?.incomingMeatDamage).toBe(5);
       expect(decision.actionId).not.toBe(install.actionId);
@@ -1131,13 +1215,40 @@ function visibleRetaliationEvents(
   ];
 }
 
-function capture(checkpoint: unknown = fixture) {
-  return structuredClone(checkpoint) as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
-    stateHash: string;
-  };
+type Capture = {
+  input: AiDecisionInputWithDeckCapabilities;
+  runtime: AiRuntimeCheckpointV1;
+};
+function capture(checkpoint = fixture) {
+  return readCompactReplay<Capture>(checkpoint);
+}
+function offered(
+  input: AiDecisionInputWithDeckCapabilities,
+  type: LegalAction["type"],
+  server?: string,
+) {
+  const offers = input.legalActions.filter(
+    (a) =>
+      a.type === type &&
+      (server === undefined || a.payload?.serverId === server),
+  );
+  expect(offers).toHaveLength(1);
+  const [action] = offers;
+  expect(action!.expiresAtStateVersion).toBe(input.playerView.stateVersion);
+  return action!;
+}
+function expectBufferDraw(
+  input: AiDecisionInputWithDeckCapabilities,
+  decision: ReturnType<typeof chooseAiAction>,
+) {
+  const { action } = expectCurrentPlanBinding(input, decision, {
+    root: "runner.defense_and_recovery",
+  });
+  expect(action).toMatchObject({
+    type: "draw_card",
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
+  });
 }
 
 function fallGuyInstall(input: AiDecisionInputWithDeckCapabilities) {
@@ -1156,7 +1267,7 @@ function changeHistory(
   ) => AiDecisionInputWithDeckCapabilities["eventTail"],
 ) {
   input.eventTail = edit(input.eventTail);
-  input.playerView.publicEvents = input.eventTail;
+  input.playerView.publicEvents = edit(input.playerView.publicEvents);
 }
 
 function withKnownDamage(definitions: readonly number[], keepFallGuy = false) {
