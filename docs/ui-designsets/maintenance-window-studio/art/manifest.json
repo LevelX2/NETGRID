@@ -1989,6 +1989,20 @@
       "sha256": "6eb792f17ee055e339d844f77cdf98b11bb72957d9bc2a0705ef3d534f22b07a",
       "promptFile": "einzelabfertigung.prompt.txt",
       "brief": "Originale gemalte Cyberpunk-Illustration: kompakte Datenausgabeschleuse in einer petrolfarbenen Konzern-Wandnische. Genau ein türkisweiß leuchtender Datenträger passiert den Schlitz; eine korallrote Sperrklinke hält weitere Träger zurück. Geöffnetes Einwegmodul mit abgeschertem Sicherungsstift und zwei offene Nebenbuchsen. Messing und dunkler Stahl, klare Farbflächen, keine Personen oder Beschriftungen. Das Gerät sitzt mittig im unteren Bildbereich mit echter Wand- und Kabelumgebung als Reserve für das Upgrade-Bildfenster. Rohillustration; endgültige DE/EN-Rahmenprüfung folgt in der Layoutstufe."
+    },
+    {
+      "id": "gegenlager-85a596a3",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-98c2c964-13ca-4499-bb01-550f53e529c7",
+      "title": {
+        "de": "Gegenlager",
+        "en": "Backstop"
+      },
+      "artifactHash": "85a596a3d283d85aacb0bb1834ed2b744681a17375fbd0a3d479fb761f175394",
+      "status": "draft",
+      "file": "gegenlager-85a596a3.png",
+      "sha256": "51a4d66651d4dadbd03b5521b00a54c1daf6b1e526149e982249c11bdfcb4630",
+      "promptFile": "gegenlager-85a596a3.prompt.txt",
+      "brief": "Originale gemalte Geräteillustration für Gegenlager / Backstop: Zwei gegabelte Stahlwangen und ein kupferoranger Druckblock stützen ausschließlich die dem geschützten Kern nächste violette Netzschutzlamelle; zwei blasse äußere Lamellen bleiben ungestützt. Eingebaute Leittechnik mit Bodenschienen und kurzen Steuerleitungen, Blick vom Kern nach außen. Petrol, Stahl, Kupferorange und Violett, klare Silhouette, kräftige Farbflächen und lokale Lichtkanten; sparsame industrielle Umgebung durchgehend bis zu den oberen Ecken. Seitlich erweiterte 16:9-Rohillustration mit zentralem Hauptgerät in der unteren Bildhälfte und Reserven für das 676 × 528 große Upgradefenster. Ohne Personen, Beschriftungen, Logos, Rahmen oder UI. Vollständiges Rohbild visuell geprüft; endgültiger Zuschnitt und DE-/EN-Rahmenprüfung folgen in der Layoutstufe."
     }
   ]
 }
