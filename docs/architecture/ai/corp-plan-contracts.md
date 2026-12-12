@@ -35,6 +35,51 @@ Verantwortung:
 Der Plan darf nicht pauschal jedes Central mit einem ICE versehen. Er folgt
 Deckstrategie, Hand, Agendaexposition und erwarteter früher Run-Gefahr.
 
+## Deckstrategie für finanzierte Wertungsforts und Markentransfer
+
+`buildCorpDeckPlaybook` verbindet die primären und sekundären Strategien des
+Deckprofils mit den Fähigkeiten und Stückzahlen der eigenen Karten. Bei
+`corp.remote_scoring` prüft die KI die Kombination aus ICE, Mietkauf und
+kurzer Agenda. Bei `corp.fast_advance` erkennt sie übertragbare Marken.
+Für geprüfte Listen ergänzt `corp-deck-playbook.ts` Prioritäten. Die Bindung
+prüft die Quell-ID und den mit der hinterlegten Version berechneten
+Standarddeck-Hash aus Name, Seite, Identität und normalisierter Kartenliste.
+Eine geänderte Liste oder eine private Kopie mit eigener ID behält die
+automatische Analyse. Die Webvorschau löst dafür ihr Präfix
+`standard-preview:` auf. Die Texte im Deckleitfaden dienen der Erklärung.
+
+- `corp.defend_servers` darf ein einzelnes ICE für eine konkrete
+  Agenda vorbereiten, wenn das ICE laut Engine-Projektion den sichtbaren
+  Runner-Aufbau stoppt. Die KI prüft die Operation nach der Installation
+  erneut am tatsächlichen Ziel. Alle laufenden Raten, die nächste Rate des
+  neuen Vertrags, nötige Reserven und die nächste Entwicklung müssen
+  finanzierbar sein. Die Engine liefert die Zahlung über
+  `quoteCorpTermPayment`. Unterbleibt eine Zahlung, verlängert sich die Laufzeit.
+  Die KI berücksichtigt bei einem zweiten Vertrag zur Zentralverteidigung auch
+  das aus den nächsten freien Klicks erzielbare Einkommen. Spielentscheidende
+  Zugriffe haben Vorrang.
+- Bei TRQ 16 – Panzer Division darf ein einzelnes Wertungsziel auch nach
+  einem frühen Zugriff Vorrang bekommen. Fehlt der Stopp, entfällt diese
+  Eröffnung. Bei vergleichbaren Wertungswegen bevorzugt die KI laufendes
+  Einkommen oder bei mehreren Agenden im HQ eine Rückführung mit Auszahlung.
+  Erwartete Gewinne finanzieren keine aktuellen Aktionen.
+- `corp.score_agenda` darf bei dieser Liste höchstens zwei ungeschützte
+  Marken für eine passende kurze Agenda vorbereiten. Der Plan wird nach
+  jeder Aktion neu geprüft. Bei kurzen Agenden im erkannten Schnellwertungsplan
+  darf der Transfer in ein anderes Fort eine reguläre Entwicklung einbeziehen,
+  falls Klicks, Kosten und Zeitpunkt reichen. Wurde die Quelle inzwischen
+  zerstört, muss die KI die Wertung neu planen.
+- Droht auf dem letzten Klick ein erzwungener Agenda-Abwurf in die offenen
+  Archive, darf diese Liste eine Agenda verdeckt hinter vorhandenem ICE
+  installieren, auch wenn ihre spätere Entwicklung noch Geld benötigt.
+  Der Versuch scheidet aus, wenn der Diebstahl die Partie entscheiden würde.
+  Das Ziel gilt dadurch weder als finanziert noch als sicher.
+
+Die Regression `panzer-strategy.test.ts` vergleicht sieben gespeicherte
+Entscheidungen mit und ohne Listenvorgabe. Die kontrollierten Folgezüge
+verwenden eigene Teststapel und einen Runner, der seinen Zug sofort beendet.
+Die Tests prüfen die ausgeführten Aktionen und den StateHash des Replays.
+
 ## 2. `corp.score_agenda`
 
 Für kurze Agendawege vergleicht Score die native Installation mit HQ-Verbleib

@@ -1,0 +1,215 @@
+import type { AiDecisionInput } from "@netgrid/shared";
+import { decisionDerivedValue } from "./decision-derived-cache";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import type { AiDeckStrategyDeckSnapshot } from "./deck-strategy-snapshot";
+import type { AiDecisionInputWithDeckCapabilities } from "./runtime/ai-decision-input";
+import { quoteCorpTermPayment } from "@netgrid/engine";
+
+import { computeStandardDeckGuideSourceHash } from "@netgrid/decks";
+import type { AiDeckStrategyProfile } from "./deck-doctrine-strategy";
+// A reviewed list can set preferences, never provide missing card abilities.
+// The source id AND the validated immutable deck fingerprint must match.
+type Preferences = {
+  version: string;
+  sourceHash: string;
+  opening: "protected_score" | "balanced";
+  economyAgendaFirst: boolean;
+  exposedBankLimit: number;
+  avoidUnfundedDiscard: boolean;
+};
+const reviewed: Readonly<Record<string, Preferences>> = {
+  standard_corp_trq16_a6_1: {
+    version: "1.0.0",
+    sourceHash: "standard-deck:bc253f75",
+    opening: "protected_score",
+    economyAgendaFirst: true,
+    exposedBankLimit: 2,
+    avoidUnfundedDiscard: true,
+  },
+};
+export function installmentOperation(definitionId: number) {
+  const card = planningCardByDefinitionId(definitionId);
+  const a = card?.engine.abilities;
+  if (card?.cardType !== "operation" || a?.length !== 1) return false;
+  const ability = a[0];
+  if (
+    ability?.kind !== "on_play" ||
+    ability.costs !== "printed" ||
+    ability.condition !== undefined ||
+    ability.effects.length !== 1
+  )
+    return false;
+  const effect = ability.effects[0];
+  return (
+    effect?.kind === "free_rez_installed_ice_with_counters" &&
+    effect.counterType === "term" &&
+    effect.amount.kind === "target_rez_cost" &&
+    effect.lifecycle === "rent_to_own_start_corp_turn"
+  );
+}
+function transfers(id: number) {
+  return planningCardByDefinitionId(id)?.engine.abilities?.some(
+    (a) =>
+      a.kind === "activated" &&
+      a.effects.some((e) => e.kind === "move_advancement_counters"),
+  );
+}
+// Bind the reviewed version to the same normalized source as the deck guide.
+// The interactive viewer and a match can have different snapshot ids.
+function reviewedPreferences(deck: AiDeckStrategyDeckSnapshot) {
+  if (!deck.sourceDeckId || !deck.publicMetadata || deck.side !== "corp")
+    return;
+  const policy = reviewed[deck.sourceDeckId];
+  if (!policy) return;
+  const hash = computeStandardDeckGuideSourceHash({
+    standardDeckId: deck.sourceDeckId,
+    version: policy.version,
+    side: deck.side,
+    identityCardId: deck.publicMetadata.identityCardId,
+    name: deck.publicMetadata.deckName,
+    cards: deck.cards,
+  });
+  return hash === policy.sourceHash ? policy : undefined;
+}
+
+function repeatableIncome(definitionId: number) {
+  const abilities = planningCardByDefinitionId(definitionId)?.engine.abilities;
+  return abilities?.some((a) => {
+    if (
+      a.kind !== "activated" ||
+      a.timing !== "corp_main" ||
+      a.condition !== undefined ||
+      a.costs.length !== 1 ||
+      a.effects.length !== 1
+    )
+      return false;
+    const cost = a.costs[0],
+      effect = a.effects[0];
+    return (
+      cost?.kind === "action" &&
+      cost.amount === 2 &&
+      effect?.kind === "gain_credits" &&
+      effect.recipient === "controller" &&
+      effect.amount === 3
+    );
+  });
+}
+
+export function scoredIncomeAvailable(input: AiDecisionInput) {
+  return input.playerView.own.scoreArea.some(
+    (c) => c.known && c.definitionId && repeatableIncome(c.definitionId),
+  );
+}
+
+// A tie-break between comparable non-terminal score routes. No income
+// from cards in HQ is included in a funding proof.
+export function economyAgendaPreference(
+  input: AiDecisionInput,
+  definitionId: number | undefined,
+) {
+  if (!definitionId || !currentCorpPlaybook(input)?.economyAgendaFirst)
+    return 0;
+  const ability = planningCardByDefinitionId(definitionId)?.engine.scoredAgenda;
+  if (
+    ability?.kind === "shuffle_selected_hq_agendas_into_rd_gain_credits" &&
+    input.playerView.own.gripOrHq.filter((c) => c.type === "agenda").length >= 3
+  )
+    return 6;
+  if (repeatableIncome(definitionId) && !scoredIncomeAvailable(input)) return 5;
+  return 0;
+}
+export function shortScoreRequirement(requirement: number | null | undefined) {
+  return typeof requirement === "number" && requirement > 0 && requirement <= 3;
+}
+
+export function buildCorpDeckPlaybook(
+  deck: AiDeckStrategyDeckSnapshot,
+  profile: Pick<
+    AiDeckStrategyProfile,
+    "primaryStrategies" | "secondaryStrategies"
+  >,
+) {
+  const counts = {
+    installments: 0,
+    ice: 0,
+    shortAgendas: 0,
+    transferSources: 0,
+  };
+  for (const { cardId, quantity } of deck.cards) {
+    const card = planningCardByDefinitionId(cardId);
+    if (!card || card.side !== "corp") continue;
+    if (card.cardType === "ice") counts.ice += quantity;
+    if (installmentOperation(cardId)) counts.installments += quantity;
+    if (
+      card.cardType === "agenda" &&
+      shortScoreRequirement(
+        card.engine.characteristics.numeric.advancementRequirement,
+      )
+    )
+      counts.shortAgendas += quantity;
+    if (transfers(cardId)) counts.transferSources += quantity;
+  }
+  const preference = reviewedPreferences(deck);
+  const goals = [...profile.primaryStrategies, ...profile.secondaryStrategies];
+  const financed =
+    goals.includes("corp.remote_scoring") &&
+    counts.ice > 0 &&
+    counts.installments > 0 &&
+    counts.shortAgendas > 0;
+  const banking =
+    goals.includes("corp.fast_advance") &&
+    counts.transferSources > 0 &&
+    counts.shortAgendas > 0;
+  return {
+    source: preference ? ("curated" as const) : ("automatic" as const),
+    counts,
+    financed,
+    banking,
+    opening:
+      financed && preference?.opening === "protected_score"
+        ? ("protected_score" as const)
+        : ("balanced" as const),
+    economyAgendaFirst: !!preference?.economyAgendaFirst && financed,
+    exposedBankLimit: banking && preference ? preference.exposedBankLimit : 0,
+    avoidUnfundedDiscard:
+      !!preference?.avoidUnfundedDiscard && (financed || banking),
+  };
+}
+export function currentCorpPlaybook(input: AiDecisionInput) {
+  const { ownDeckSnapshot: deck, ownDeckStrategyProfile: strategy } =
+    input as AiDecisionInputWithDeckCapabilities;
+  if (deck?.side !== "corp" || !strategy) return undefined;
+  return decisionDerivedValue(input, buildCorpDeckPlaybook, () =>
+    buildCorpDeckPlaybook(deck, strategy),
+  );
+}
+// Only active visible obligations. No future income from a hoped-for score.
+export function termBudget(
+  input: AiDecisionInput,
+  available: number,
+  additionalTerm?: number,
+) {
+  const terms = input.playerView.servers.flatMap((s) =>
+    s.ice.flatMap((c) => (c.counters?.term ? [c.counters.term] : [])),
+  );
+  if (additionalTerm !== undefined && additionalTerm > 0)
+    terms.push(additionalTerm);
+  // Installation-only credits expire before the next payment.
+  const durable = Math.max(
+    0,
+    available - (input.playerView.own.installRezOnlyCredits ?? 0),
+  );
+  let due = 0,
+    creditsAfter = durable;
+  for (const term of terms) {
+    const payment = quoteCorpTermPayment(creditsAfter, term);
+    due += payment.due;
+    creditsAfter = payment.creditsAfter;
+  }
+  return {
+    contracts: terms.length,
+    due,
+    creditsAfter,
+    covered: durable >= due,
+  };
+}
