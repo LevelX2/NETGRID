@@ -2031,6 +2031,20 @@
       "sha256": "8af4e1e5b9e7eed69626ff56c71ea706a4aa9f7df64d59eccfaca5786132bc00",
       "promptFile": "mika-noll-wareneingang.prompt.txt",
       "brief": "Neue originale Rohillustration für Mika Noll, Wareneingang: ältere kräftige Fachkraft mit kahlem Kopf und grauem Schnurrbart im ockerfarbenen Arbeitskittel über petrolfarbenem Hemd. Am industriellen Annahmetisch prüft Mika ein flaches Modul und sortiert ein geripptes Sicherheitsmodul zu einem weiteren Teil in eine korallenrote Rücklaufschale; ein einzelner Metallwafer im Ausgabefach deutet die Materialgutschrift an. Gemalte vereinfachte Formen, kräftige Farbflächen und warmes Arbeitslicht vor sparsamem Konzern-Noir-Hintergrund. Keine Reparatur oder Installation, keine Schrift, Logos oder Kartenrahmen. Beide vorhandenen lokalen Assetlisten waren leer; deshalb Neuproduktion nach gebundenem Fachbrief. Rohbild visuell geprüft; Titelbereich und seitliche Umgebung für den späteren Node-Zuschnitt vorgesehen. Rahmenprobe mit DE-/EN-Titeln und Prüfung in kleiner Spielanzeige bleiben der Layoutstufe vorbehalten. Ausdrücklich an die aktuelle Kartenrevision 13660944150ee52c436cec21fbca435d13b75d0ccf46ec629e1c010e952a38f6 gebunden."
+    },
+    {
+      "id": "night-operations-concession",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-e9eb8639-557d-4517-9521-f4e2180d8bd7",
+      "title": {
+        "de": "Konzession für den Nachtbetrieb",
+        "en": "Night Operations Concession"
+      },
+      "artifactHash": "04c98b262e876369ae901b37efd1fa8ad781d2a1256bf2a6e13feaea072aa00f",
+      "status": "draft",
+      "file": "night-operations-concession.png",
+      "sha256": "e87c8e486bafbcdfdbc7beb19948db1247e2a3309f7fd944fc66f43fd550add1",
+      "promptFile": "night-operations-concession.prompt.txt",
+      "brief": "Nächtliche Frachtabfertigung: Ein älterer dunkelhäutiger Disponent mit grauem Zopf und orangefarbener Arbeitsjacke betätigt einen mechanischen Freigabehebel neben einer geometrisch geprägten Konzessionsplakette. Eine einzelne Frachtkiste ergänzt den beleuchteten Durchgang. Originale gemalte Cyberpunk-Illustration mit prägnanten Formen, Petrol- und Kobaltblau sowie warmem gelbem Arbeitslicht. Kompakte Handlung mittig unten; natürliche Hallenträger, Leitungen und Nachtfenster füllen den oberen Bereich und die Ränder. Ohne Schrift, Logos, Kartenrahmen oder Regelsymbole."
     }
   ]
 }
