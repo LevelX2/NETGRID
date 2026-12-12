@@ -83,13 +83,66 @@ function apply(
   if (!r.ok) throw Error("Native Engine continuation rejected");
   return r.state;
 }
+function basicRemoteRoute(input: AiDecisionInput) {
+  const starts = input.legalActions.filter(
+    (a) => a.type === "start_run" && a.source === "basic_action" && a.payload?.serverId === "r1",
+  );
+  expect(starts).toHaveLength(1);
+  expect(starts[0]!.costs).toEqual([{ clicks: 1 }]);
+  const route = evaluateRunnerRunTargets({ input }).find(
+    (target) => target.actionId === starts[0]!.actionId,
+  )!;
+  expect(route.targetServerId).toBe("r1");
+  expect(route.runActionProjection.sourceKind).toBe("basic_action");
+  return route;
+}
+
+function lucidrineRun(input: AiDecisionInput) {
+  const offers = input.legalActions.filter(
+    (a) => a.type === "play_event" && a.payload?.serverId === "r1" &&
+      input.playerView.own.gripOrHq.some(
+        (card) => card.instanceId === a.source && card.definitionId === 310,
+      ),
+  );
+  expect(offers).toHaveLength(1);
+  const offer = offers[0]!;
+  expect(offer).toMatchObject({
+    costs: [{ clicks: 1, credits: 0 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+    payload: {
+      runnerEventRun: true,
+      runTemporaryCredits: 9,
+      afterRunUnpreventableCoreDamage: 1,
+    },
+  });
+  return offer;
+}
+
+function brokerWithdrawals(input: AiDecisionInput) {
+  const brokers = input.playerView.own.rig!.filter(
+    (card) => card.definitionId === 366 && card.counters?.bit === 3,
+  );
+  return brokers.map((broker) => {
+    const offers = input.legalActions.filter(
+      (a) => a.source === broker.instanceId && a.payload?.hostedCreditTakeMode === "all",
+    );
+    expect(offers).toHaveLength(1);
+    expect(offers[0]).toMatchObject({
+      type: "activated_card_ability",
+      costs: [{ clicks: 1 }],
+      payload: { hostedCreditTakeAmount: 3, gainCreditsAmount: 3 },
+    });
+    return offers[0]!;
+  });
+}
+
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("admits the native G5/D170 Lucidrine remote contest through the live DTO", () => {
   const { input } = native("g5d170");
   const { d, pf } = decide(input);
   expect(pf.selectedPlan?.moduleId).toBe("runner.contest_remote");
-  expect(d.actionId).toBe("rh.c1wx.r1.c1wx.394");
+  expect(d.actionId).toBe(lucidrineRun(input).actionId);
   const route = evaluateRunnerRunTargets({ input }).find(
     (t) => t.actionId === d.actionId,
   )!;
@@ -104,23 +157,19 @@ it.each([true, false])(
     const { input } = native("g8d334");
     if (!terminal) input.playerView.opponent.agendaPoints = 0;
     const { d, pf } = decide(input);
+    const route = basicRemoteRoute(input);
     if (terminal) {
-      const target = evaluateRunnerRunTargets({ input }).find(
-        (candidate) =>
-          candidate.targetServerId === "r1" &&
-          candidate.runActionProjection.sourceKind === "basic_action",
-      )!;
-      expectBoundTerminalCashPreparation(input, d, target);
+      expectBoundTerminalCashPreparation(input, d, route);
     } else {
-      expect(d.actionId).toBe("rb");
+      expect(input.legalActions.find((a) => a.actionId === d.actionId)).toMatchObject({
+        type: "gain_credit", source: "basic_action", costs: [{ clicks: 1 }],
+        payload: { gainCreditsAmount: 1 },
+      });
       expect(pf.selectedPlan?.moduleId).toBe("runner.defense_and_recovery");
       expect(pf.selectedPlan?.evidenceCodes).toContain(
         "runner_damage_locked_hand_reaction_reserve",
       );
     }
-    const route = evaluateRunnerRunTargets({ input }).find(
-      (t) => t.actionId === "rs.r1",
-    )!;
     expect(route.pathPassability).toBe("reachable");
     expect(route.prerunReserveQuote).toMatchObject({
       riskTolerance: terminal ? "terminal_remote_last_chance" : "standard",
@@ -139,11 +188,12 @@ it("keeps the native G6/D186 real sentry gap when no Boon is installed", () => {
   const { input } = native("g6d186");
   bindPublicBoardStealQuoteCompanion(input);
   const { d, pf } = decide(input);
-  expect(d.actionId).toBe("r8");
+  expect(input.playerView.own.rig!.some((card) => card.definitionId === 214)).toBe(false);
+  expect(input.legalActions.find((a) => a.actionId === d.actionId)).toMatchObject({
+    type: "draw_card", source: "basic_action", costs: [{ clicks: 1 }],
+  });
   expect(pf.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
-  const route = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.r1",
-  )!;
+  const route = basicRemoteRoute(input);
   expect(route.pathPassability).toBe("blocked_missing_coverage");
 });
 it("retains mature development cashout as an executable ordinary-priority candidate", () => {
@@ -153,12 +203,15 @@ it("retains mature development cashout as an executable ordinary-priority candid
   const bank = residentPlanPortfolioSnapshot(input)!.instances.find(
     (instance) => instance.moduleId === "runner.credit_bank",
   )!;
+  const withdrawals = brokerWithdrawals(input);
+  expect(withdrawals).toHaveLength(1);
+  expect(bank.target).toEqual({ kind: "bank", id: withdrawals[0]!.source });
   expect(bank.viability).toBe("ready");
   expect(bank.moduleState).toMatchObject({
     phase: "cash_out",
     signal: {
       priorityClass: "P4",
-      actionIds: ["r1.c29d.c29d.activated.441"],
+      actionIds: [withdrawals[0]!.actionId],
       currentStoredCredits: 3,
       estimatedPayout: 3,
     },
@@ -170,36 +223,22 @@ it("keeps both Broker balances when changing the funded remote would leave a saf
   // prioritizes its last Remote contest over a safer optional central run.
   input.playerView.opponent.agendaPoints = 0;
   const { d, pf } = decide(input);
-  expect(d.actionId).toBe("rs.rd");
+  expect(input.legalActions.find((a) => a.actionId === d.actionId)).toMatchObject({
+    type: "start_run", source: "basic_action", costs: [{ clicks: 1 }],
+    payload: { serverId: "rd" },
+  });
   expect(pf.selectedPlan?.moduleId).toBe("runner.pressure_central");
-  const brokerWithdrawals = new Set(
-    input.legalActions
-      .filter((action) => action.payload?.cardImplementationAbilityId === 441)
-      .map((action) => action.actionId),
-  );
-  expect(
-    d.decisionDebug?.actionAlternatives?.filter((entry) =>
-      brokerWithdrawals.has(entry.actionId),
-    ),
-  ).toEqual([
-    expect.objectContaining({
-      whyNot: expect.arrayContaining([
-        expect.stringContaining(
-          "runner_credit_bank_hold_spending_budget_funded",
-        ),
-      ]),
-    }),
-    expect.objectContaining({
-      whyNot: expect.arrayContaining([
-        expect.stringContaining(
-          "runner_credit_bank_hold_spending_budget_funded",
-        ),
-      ]),
-    }),
-  ]);
-  const route = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.r1",
-  )!;
+  const withdrawals = brokerWithdrawals(input);
+  expect(withdrawals).toHaveLength(2);
+  for (const offer of withdrawals) {
+    const alternative = d.decisionDebug?.actionAlternatives?.find(
+      (entry) => entry.actionId === offer.actionId,
+    );
+    expect(alternative?.whyNot).toContainEqual(
+      expect.stringContaining("runner_credit_bank_hold_spending_budget_funded"),
+    );
+  }
+  const route = basicRemoteRoute(input);
   expect(route.pathPassability).toBe("reachable");
   expect(route.routeQuote?.conditionalReasons).toContain(
     "unknown_ice_on_route",
@@ -255,7 +294,16 @@ it("allowlists the Engine's unresolved state without synthesizing numeric streng
 it("preserves the actual seeded Engine strength after the first native run action", () => {
   const cp = load("g5d170");
   let state = load("g5d170", "engine-state") as GameState;
-  state = apply(state, "runner", "rh.c1wx.r1.c1wx.394");
+  expect(hashGameState(state)).toBe(cp.stateHash);
+  const run = lucidrineRun(cp.input);
+  const clicks = state.runner.clicks;
+  state = apply(state, "runner", run.actionId);
+  expect(state.run).toMatchObject({
+    attackedServerId: "r1",
+    runnerRunTemporaryCredits: { sourceDefinitionId: 310, remaining: 9 },
+  });
+  expect(state.runner.clicks).toBe(clicks - 1);
+  expect(state.runner.heap).toContain(run.source);
   const view = getPlayerView(state, "runner"),
     original = view.own.rig!.find((c) => c.definitionId === 214)!;
   expect(original.randomRunStrengthState?.status).toBe("resolved");
@@ -308,9 +356,18 @@ it.each([
 
 it("continues native G32 Shock with the exact legal Boon pump instead of accepting the next-ICE lock", () => {
   const { input } = native("g32d305");
-  const { d, pf } = decide(input);
+  const { legal, pf } = decide(input);
   expect(pf.selectedPlan?.moduleId).toBe("runner.convert_run_window");
-  expect(d.actionId).toBe("rj.c1bm.c1bm.c1bm.c2yt.277");
+  const boon = input.playerView.own.rig!.find((c) => c.definitionId === 214)!;
+  const shock = input.playerView.run!.encounteredIce!;
+  expect(boon.strength).toBe(2);
+  expect(shock).toMatchObject({ definitionId: 480, strength: 3 });
+  expect(legal).toMatchObject({
+    type: "pump_breaker",
+    source: boon.instanceId,
+    costs: [{ credits: 1 }],
+    payload: { breakerId: boon.instanceId, iceId: shock.instanceId, pumpStrengthAmount: 1 },
+  });
 });
 it("quotes a hypothetical pumped resolved breaker without mutating its current public state", () => {
   const { input } = native("g32d305");
@@ -332,6 +389,14 @@ it("executes the native G32 pump, break and remaining run through the current En
   expect(hashGameState(state)).toBe(cp.stateHash);
   const first = decide(input);
   state = apply(state, "runner", first.d.actionId!, first.d.selectedChoices);
+  const shock = input.playerView.run!.encounteredIce!;
+  const boosted = getPlayerView(state, "runner").own.rig!.find(
+    (card) => card.instanceId === first.legal.source,
+  )!;
+  expect(boosted.definitionId).toBe(214);
+  expect(boosted.strength).toBe(shock.strength);
+  expect(state.run!.runnerRunTemporaryCredits!.remaining).toBe(8);
+  expect(state.runner.credits).toBe(input.playerView.own.credits);
   let steps = 1;
   while (state.run && steps < 35) {
     const actions = getLegalActions(state, "runner");
@@ -343,7 +408,14 @@ it("executes the native G32 pump, break and remaining run through the current En
         actionNumber: state.stateVersion + 1,
         ownDeckSnapshot: cp.input.ownDeckSnapshot,
       });
-      const { d } = decide(next);
+      const { d, legal } = decide(next);
+      if (steps === 1) {
+        expect(legal).toMatchObject({
+          type: "break_subroutine",
+          source: boosted.instanceId,
+          payload: { iceId: shock.instanceId, breakerId: boosted.instanceId },
+        });
+      }
       state = apply(state, "runner", d.actionId!, d.selectedChoices);
     } else {
       const corp = getLegalActions(state, "corp");
@@ -351,13 +423,20 @@ it("executes the native G32 pump, break and remaining run through the current En
         expect(corp[0]!.type).toBe("decline_rez");
         state = apply(state, "corp", corp[0]!.actionId);
       } else {
-        const originalRezId = "cq.c31a.c31a";
         expect(corp).toHaveLength(2);
         expect(corp.filter((a) => a.type === "decline_rez")).toHaveLength(1);
-        expect(corp.find((a) => a.actionId === originalRezId)?.type).toBe(
-          "rez_ice",
-        );
-        state = apply(state, "corp", originalRezId);
+        const wall = state.run.approachedIceId!;
+        expect(state.cardInstances[wall]).toMatchObject({
+          definitionId: 491,
+          zone: { zone: "serverIce", serverId: "r2" },
+          rezzed: false,
+        });
+        const rez = corp.find((a) => a.type === "rez_ice" && a.source === wall)!;
+        expect(rez.costs).toEqual([{ credits: 3 }]);
+        const credits = state.corp.credits;
+        state = apply(state, "corp", rez.actionId);
+        expect(state.cardInstances[wall]!.rezzed).toBe(true);
+        expect(state.corp.credits).toBe(credits - 3);
       }
     }
     steps++;

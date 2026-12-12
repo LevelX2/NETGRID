@@ -147,12 +147,27 @@ function fixture() {
   return apply(state, "corp", "end_turn");
 }
 
+function basicRun(input: ReturnType<typeof inputFor>, serverId: "hq" | "rd") {
+  const offers = input.legalActions.filter(
+    (action) =>
+      action.type === "start_run" &&
+      action.source === "basic_action" &&
+      action.payload?.serverId === serverId,
+  );
+  expect(offers).toHaveLength(1);
+  expect(offers[0]).toMatchObject({
+    costs: [{ clicks: 1 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
+  return offers[0]!;
+}
+
 function startProbe(state: GameState, serverId: string): GameState {
   return apply(
     state,
     "runner",
     "start_run",
-    (action) => action.payload?.serverId === serverId,
+    (action) => action.source === "basic_action" && action.payload?.serverId === serverId,
   );
 }
 
@@ -253,17 +268,18 @@ it.each([
     let state = decisionAfterKnownHq(570, credits);
     const input = inputFor(state);
     expect(hqKnowledge(state).knownDefinitions).toEqual([570]);
+    const hq = basicRun(input, "hq");
     const route = evaluateRunnerRunTargets({ input }).find(
-      (target) => target.actionId === "rs.hq",
+      (target) => target.actionId === hq.actionId,
     );
     expect(route?.accessPayoff).toBe(payoff);
-    expect(
-      input.legalActions.some((action) => action.actionId === "rs.rd"),
-    ).toBe(true);
+    basicRun(input, "rd");
     const head = chooseAiAction(input);
+    expect(head).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    expect(input.legalActions.some((a) => a.actionId === head.actionId)).toBe(true);
     if (expectedChoice === "trash_accessed_card")
-      expect(head.actionId).toBe("rs.hq");
-    else expect(head.actionId).not.toBe("rs.hq");
+      expect(head.actionId).toBe(hq.actionId);
+    else expect(head.actionId).not.toBe(hq.actionId);
     // Exercise the real access in both cases, including the legal opposing choice.
     state = startProbe(state, "hq");
     state = apply(state, "runner", "access_card");
@@ -271,7 +287,9 @@ it.each([
     const trash = window.legalActions.find(
       ({ type }) => type === "trash_accessed_card",
     );
-    expect(trash).toMatchObject({ costs: [{ credits: 3 }] });
+    const accessed = state.run!.accessedCardId!;
+    expect(state.cardInstances[accessed]!.definitionId).toBe(570);
+    expect(trash).toMatchObject({ source: accessed, costs: [{ credits: 3 }] });
     const selected = chooseAiAction(window);
     const action = window.legalActions.find(
       ({ actionId }) => actionId === selected.actionId,
@@ -286,6 +304,13 @@ it.each([
       expectedChoice,
       ({ actionId }) => actionId === selected.actionId,
     );
+    if (expectedChoice === "trash_accessed_card") {
+      expect(state.corp.archives).toContain(accessed);
+      expect(state.corp.hq).not.toContain(accessed);
+    } else {
+      expect(state.corp.hq).toContain(accessed);
+      expect(state.corp.archives).not.toContain(accessed);
+    }
     expect(state.runner.credits).toBe(
       credits - (expectedChoice === "trash_accessed_card" ? 3 : 0),
     );
@@ -298,16 +323,16 @@ it.each([
 it("retains a known agenda and actually steals it over a legal R&D route", () => {
   let state = decisionAfterKnownHq(418, 12);
   const input = inputFor(state);
-  expect(input.legalActions.some((action) => action.actionId === "rs.rd")).toBe(
-    true,
-  );
+  basicRun(input, "rd");
   const head = chooseAiAction(input);
-  expect(head.actionId).toBe("rs.hq");
+  expect(head.actionId).toBe(basicRun(input, "hq").actionId);
   expect(head.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
     "runner.pressure_central",
   );
   state = startProbe(state, "hq");
   state = apply(state, "runner", "access_card");
+  const accessed = state.run!.accessedCardId!;
+  expect(state.cardInstances[accessed]!.definitionId).toBe(418);
   const window = inputFor(state);
   const selected = chooseAiAction(window);
   state = apply(
@@ -316,9 +341,8 @@ it("retains a known agenda and actually steals it over a legal R&D route", () =>
     "steal_agenda",
     ({ actionId }) => actionId === selected.actionId,
   );
-  expect(
-    state.runner.scoreArea.map((id) => state.cardInstances[id]!.definitionId),
-  ).toContain(418);
+  expect(state.runner.scoreArea).toContain(accessed);
+  expect(state.corp.hq).not.toContain(accessed);
   expect(hqKnowledge(state).handCount).toBe(0);
 });
 
@@ -337,8 +361,9 @@ it("spends a second click on reachable HQ after a genuine new observation", () =
   moveTestCardToTop(state, 596);
   state = apply(state, "corp", "mandatory_draw");
   state = apply(state, "corp", "end_turn");
-  const started = chooseAiAction(inputFor(state));
-  expect(started.actionId).toBe("rs.hq");
+  const first = inputFor(state);
+  const started = chooseAiAction(first);
+  expect(started.actionId).toBe(basicRun(first, "hq").actionId);
   state = startProbe(state, "hq");
   state = apply(state, "runner", "access_card");
   const after = inputFor(state);
@@ -350,7 +375,7 @@ it("spends a second click on reachable HQ after a genuine new observation", () =
     },
   });
   const followup = chooseAiAction(after);
-  expect(followup.actionId).toBe("rs.hq");
+  expect(followup.actionId).toBe(basicRun(after, "hq").actionId);
   expect(
     followup.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("runner.pressure_central");
@@ -382,9 +407,10 @@ it("projects the current HQ bonus only to the Runner and consumes it in the nati
   const input = inputFor(state);
   expect(input.playerView.own.runnerHqAccessBonus).toBe(1);
   expect(getPlayerView(state, "corp").own.runnerHqAccessBonus).toBeUndefined();
+  const hq = basicRun(input, "hq");
   expect(
     evaluateRunnerRunTargets({ input }).find(
-      (route) => route.actionId === "rs.hq",
+      (route) => route.actionId === hq.actionId,
     )?.hqAccess,
   ).toMatchObject({ quotedDepth: 2 });
   state = startProbe(state, "hq");

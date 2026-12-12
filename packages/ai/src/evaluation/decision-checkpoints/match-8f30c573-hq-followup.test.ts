@@ -52,7 +52,6 @@ function inputAt(decisionIndex: number): AiDecisionInputWithDeckCapabilities {
   expect(publicEvents.at(-1)?.stateHashAfter).toBe(point.stateHash);
   expect(original.matchId).toBe(file.matchId);
   expect(original.playerView.stateVersion).toBe(point.stateVersion);
-  expect(point.originalActionId).toBe(decisionIndex === 142 ? "r7" : "rs.hq");
   const input: AiDecisionInputWithDeckCapabilities = {
     ...original,
     playerView: {
@@ -66,6 +65,19 @@ function inputAt(decisionIndex: number): AiDecisionInputWithDeckCapabilities {
       return event;
     }),
   };
+  const historical = input.legalActions.find(
+    (offer) => offer.actionId === point.originalActionId,
+  );
+  if (decisionIndex === 142) {
+    expect(historical).toMatchObject({
+      type: "decline_trash",
+      source: "game_rule",
+      costs: [],
+      expiresAtStateVersion: point.stateVersion,
+    });
+  } else {
+    expect(historical).toBe(basicRun(input, "hq"));
+  }
   const deckSnapshotId = input.ownDeckSnapshot?.deckSnapshotId;
   if (!deckSnapshotId) throw new Error("Missing historical deck snapshot");
   restoreAiRuntimeCheckpoint(
@@ -77,6 +89,29 @@ function inputAt(decisionIndex: number): AiDecisionInputWithDeckCapabilities {
   return input;
 }
 
+function basicRun(input: AiDecisionInputWithDeckCapabilities, serverId: "hq" | "rd") {
+  const offers = input.legalActions.filter(
+    (action) =>
+      action.type === "start_run" &&
+      action.source === "basic_action" &&
+      action.payload?.serverId === serverId,
+  );
+  expect(offers).toHaveLength(1);
+  expect(offers[0]).toMatchObject({
+    costs: [{ clicks: 1 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
+  return offers[0]!;
+}
+
+function decide(input: AiDecisionInputWithDeckCapabilities) {
+  const decision = chooseAiAction(input);
+  const action = input.legalActions.find((a) => a.actionId === decision.actionId)!;
+  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
+  return { action, decision };
+}
+
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("uses the same Dreff economics at D131 run entry and at D142 offered trash", () => {
@@ -84,8 +119,9 @@ it("uses the same Dreff economics at D131 run entry and at D142 offered trash", 
   const inventory =
     reconstructBeliefState(entry).runnerOpponentModel!.hqHandMemory;
   expect(inventory).toMatchObject({ allCardsKnown: true, knownCount: 5 });
+  const hqRun = basicRun(entry, "hq");
   const hq = evaluateRunnerRunTargets({ input: entry }).find(
-    ({ actionId }) => actionId === "rs.hq",
+    ({ actionId }) => actionId === hqRun.actionId,
   );
   expect(hq).toMatchObject({ pathCost: 0, accessPayoff: "known_low_value" });
   expect(hq?.evidence).toEqual(
@@ -95,21 +131,26 @@ it("uses the same Dreff economics at D131 run entry and at D142 offered trash", 
       "runner_access_trash_required_reserve:10",
     ]),
   );
-  const alternative = chooseAiAction(entry);
-  expect(alternative.actionId).toBe("rs.rd");
+  const { action, decision: alternative } = decide(entry);
+  expect(action).toBe(basicRun(entry, "rd"));
   expect(
     alternative.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("runner.pressure_central");
 
   const window = inputAt(142);
+  const accessed = window.playerView.run!.accessedCard!;
+  expect(window.playerView.run!.attackedServerId).toBe("hq");
+  expect(accessed.definitionId).toBe(570);
+  expect(window.playerView.own.credits).toBe(12);
   expect(window.legalActions).toContainEqual(
     expect.objectContaining({
       type: "trash_accessed_card",
+      source: accessed.instanceId,
       costs: [{ credits: 3 }],
     }),
   );
-  const outcome = chooseAiAction(window);
-  expect(outcome.actionId).toBe("r7");
+  const { decision: outcome, action: decline } = decide(window);
+  expect(decline).toMatchObject({ type: "decline_trash", costs: [] });
   expect(outcome.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
     "runner.convert_run_window",
   );
@@ -117,18 +158,16 @@ it("uses the same Dreff economics at D131 run entry and at D142 offered trash", 
 
 it("consumes the HQ cadence after a repeated observation at D146", () => {
   const input = inputAt(146);
+  const offer = basicRun(input, "hq");
   const route = evaluateRunnerRunTargets({ input }).find(
-    ({ actionId }) => actionId === "rs.hq",
+    ({ actionId }) => actionId === offer.actionId,
   );
   expect(route?.hqAccess?.informationChance).toBeGreaterThan(0);
-  expect(input.legalActions.some(({ actionId }) => actionId === "rs.hq")).toBe(
-    true,
-  );
-  const decision = chooseAiAction(input);
+  const { decision, action } = decide(input);
   const hq = decision.decisionDebug?.actionAlternatives?.find(
-    ({ actionId }) => actionId === "rs.hq",
+    ({ actionId }) => actionId === offer.actionId,
   );
-  expect(decision.actionId).not.toBe("rs.hq");
+  expect(action).not.toBe(offer);
   expect(
     hq?.whyNot?.some((reason) => reason.includes("cadence_consumed:hq")),
   ).toBe(true);
@@ -136,12 +175,13 @@ it("consumes the HQ cadence after a repeated observation at D146", () => {
 
 it("keeps the two-credit route legal at D306 and uses its actual cost against limited information", () => {
   const input = inputAt(306);
+  const offer = basicRun(input, "hq");
   const route = evaluateRunnerRunTargets({ input }).find(
-    ({ actionId }) => actionId === "rs.hq",
+    ({ actionId }) => actionId === offer.actionId,
   );
   expect(route).toMatchObject({
     pathCost: 2,
     hqAccess: { informationChance: 0.2 },
   });
-  expect(chooseAiAction(input).actionId).not.toBe("rs.hq");
+  expect(decide(input).action).not.toBe(offer);
 });
