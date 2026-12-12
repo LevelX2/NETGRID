@@ -1,3 +1,8 @@
+import { planInstanceIdForProposal } from "./plan-instance";
+import {
+  agendaCampaignIdentity,
+  compactCampaignId,
+} from "./compact-plan-identity";
 import { describe, expect, it } from "vitest";
 import type { PlanProposal } from "./plan-kernel-types";
 import {
@@ -19,7 +24,7 @@ describe("resident plan portfolio", () => {
       stateVersion: 10,
       timingPoint: "runner_action.main",
       proposals,
-      selectedExecutorInstanceId: "p28phkw5qwv4dizb6tuofkopus",
+      selectedExecutorInstanceId: planInstanceIdForProposal(proposals[0]!),
     });
 
     expect(portfolio.instances).toHaveLength(7);
@@ -45,7 +50,7 @@ describe("resident plan portfolio", () => {
       stateVersion: 20,
       timingPoint: "runner_action.main",
       proposals: [economy, defense],
-      selectedExecutorInstanceId: "pbx8c10wae2gnt77urgbqjfsd1",
+      selectedExecutorInstanceId: planInstanceIdForProposal(economy),
     });
     const preempted = reconcileResidentPlanPortfolio({
       side: "runner",
@@ -53,7 +58,7 @@ describe("resident plan portfolio", () => {
       timingPoint: "runner_action.main",
       proposals: [economy, defense],
       previous: first,
-      selectedExecutorInstanceId: "pb4erro8qttkpchca88a54jjqk",
+      selectedExecutorInstanceId: planInstanceIdForProposal(defense),
       selectionReason: "preempted_by_higher_class",
     });
     const resumed = reconcileResidentPlanPortfolio({
@@ -62,12 +67,13 @@ describe("resident plan portfolio", () => {
       timingPoint: "runner_action.main",
       proposals: [economy, defense],
       previous: preempted,
-      selectedExecutorInstanceId: "pbx8c10wae2gnt77urgbqjfsd1",
+      selectedExecutorInstanceId: planInstanceIdForProposal(economy),
     });
 
     expect(
       preempted.instances.find(
-        (instance) => instance.instanceId === "pbx8c10wae2gnt77urgbqjfsd1",
+        (instance) =>
+          instance.instanceId === planInstanceIdForProposal(economy),
       ),
     ).toMatchObject({
       createdAtStateVersion: 20,
@@ -75,7 +81,8 @@ describe("resident plan portfolio", () => {
     });
     expect(
       resumed.instances.find(
-        (instance) => instance.instanceId === "pbx8c10wae2gnt77urgbqjfsd1",
+        (instance) =>
+          instance.instanceId === planInstanceIdForProposal(economy),
       ),
     ).toMatchObject({
       createdAtStateVersion: 20,
@@ -93,7 +100,7 @@ describe("resident plan portfolio", () => {
       stateVersion: 30,
       timingPoint: "corp_action.main",
       proposals: [plan],
-      selectedExecutorInstanceId: "p4e71671o1xr33brpcqfj9p953",
+      selectedExecutorInstanceId: planInstanceIdForProposal(plan),
     });
     const second = reconcileResidentPlanPortfolio({
       side: "corp",
@@ -101,7 +108,7 @@ describe("resident plan portfolio", () => {
       timingPoint: "corp_action.main",
       proposals: [plan],
       previous: first,
-      selectedExecutorInstanceId: "p4e71671o1xr33brpcqfj9p953",
+      selectedExecutorInstanceId: planInstanceIdForProposal(plan),
     });
 
     expect(second.executorInstanceId).toBe(first.executorInstanceId);
@@ -150,12 +157,12 @@ describe("resident plan portfolio", () => {
       stateVersion: 50,
       timingPoint: "runner_action.main",
       proposals: [plan],
-      selectedExecutorInstanceId: "pbx8c10wae2gnt77urgbqjfsd1",
+      selectedExecutorInstanceId: planInstanceIdForProposal(plan),
     });
     const progressed = applyPlanOutcomeReceipt(
       initial,
       {
-        planInstanceId: "pbx8c10wae2gnt77urgbqjfsd1",
+        planInstanceId: planInstanceIdForProposal(plan),
         stateVersionBefore: 50,
         stateVersionAfter: 51,
         progress: "progress",
@@ -187,12 +194,12 @@ describe("resident plan portfolio", () => {
       stateVersion: 60,
       timingPoint: "corp_action.main",
       proposals: [plan],
-      selectedExecutorInstanceId: "pbssu6w4a6b68gk1xfrejca535",
+      selectedExecutorInstanceId: planInstanceIdForProposal(plan),
     });
     const completed = applyPlanOutcomeReceipt(
       initial,
       {
-        planInstanceId: "pbssu6w4a6b68gk1xfrejca535",
+        planInstanceId: planInstanceIdForProposal(plan),
         stateVersionBefore: 60,
         stateVersionAfter: 61,
         progress: "completed",
@@ -206,7 +213,7 @@ describe("resident plan portfolio", () => {
     expect(completed.instances).toHaveLength(0);
     expect(completed.completionHistory).toEqual([
       expect.objectContaining({
-        instanceId: "pbssu6w4a6b68gk1xfrejca535",
+        instanceId: planInstanceIdForProposal(plan),
         terminalViability: "completed",
         retainUntilStateVersion: 64,
       }),
@@ -216,7 +223,7 @@ describe("resident plan portfolio", () => {
   it("allows a ready parent when its resident child has no active need", () => {
     const parent = proposal("runner.pressure", "rd");
     const child = proposal("runner.economy", "fund-rd", {
-      parentInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+      parentInstanceId: planInstanceIdForProposal(parent),
     });
 
     const portfolio = reconcileResidentPlanPortfolio({
@@ -224,19 +231,19 @@ describe("resident plan portfolio", () => {
       stateVersion: 70,
       timingPoint: "runner_action.main",
       proposals: [parent, child],
-      selectedExecutorInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+      selectedExecutorInstanceId: planInstanceIdForProposal(parent),
     });
 
     expect(portfolio).toMatchObject({
-      rootForegroundInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
-      executorInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+      rootForegroundInstanceId: planInstanceIdForProposal(parent),
+      executorInstanceId: planInstanceIdForProposal(parent),
     });
     expect(
       portfolio.instances.find(
-        (instance) => instance.instanceId === "p7h62odrfsugk2kjdyoydubpx9",
+        (instance) => instance.instanceId === planInstanceIdForProposal(child),
       ),
     ).toMatchObject({
-      parentInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+      parentInstanceId: planInstanceIdForProposal(parent),
       executionState: "idle",
       portfolioRole: "background",
     });
@@ -245,7 +252,7 @@ describe("resident plan portfolio", () => {
   it("preserves an exact parent need across refresh and clears it when omitted", () => {
     const parent = proposal("runner.pressure", "rd");
     const supportWithNeed = proposal("runner.economy", "fund-rd", {
-      parentInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+      parentInstanceId: planInstanceIdForProposal(parent),
       parentNeedId: "need:credits:runner-pressure-rd",
     });
     const initial = reconcileResidentPlanPortfolio({
@@ -255,11 +262,12 @@ describe("resident plan portfolio", () => {
       proposals: [parent, supportWithNeed],
     });
     const initialSupport = initial.instances.find(
-      (instance) => instance.instanceId === "p7h62odrfsugk2kjdyoydubpx9",
+      (instance) =>
+        instance.instanceId === planInstanceIdForProposal(supportWithNeed),
     );
 
     expect(initialSupport).toMatchObject({
-      parentInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+      parentInstanceId: planInstanceIdForProposal(parent),
       parentNeedId: "need:credits:runner-pressure-rd",
     });
 
@@ -274,11 +282,12 @@ describe("resident plan portfolio", () => {
       previous: persisted,
     });
     const refreshedSupport = refreshed.instances.find(
-      (instance) => instance.instanceId === "p7h62odrfsugk2kjdyoydubpx9",
+      (instance) =>
+        instance.instanceId === planInstanceIdForProposal(supportWithNeed),
     );
 
     expect(refreshedSupport).toMatchObject({
-      parentInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+      parentInstanceId: planInstanceIdForProposal(parent),
       parentNeedId: "need:credits:runner-pressure-rd",
       createdAtStateVersion: 75,
       updatedAtStateVersion: 76,
@@ -291,17 +300,18 @@ describe("resident plan portfolio", () => {
       proposals: [
         parent,
         proposal("runner.economy", "fund-rd", {
-          parentInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+          parentInstanceId: planInstanceIdForProposal(parent),
         }),
       ],
       previous: refreshed,
     });
     const clearedSupport = cleared.instances.find(
-      (instance) => instance.instanceId === "p7h62odrfsugk2kjdyoydubpx9",
+      (instance) =>
+        instance.instanceId === planInstanceIdForProposal(supportWithNeed),
     );
 
     expect(clearedSupport).toMatchObject({
-      parentInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+      parentInstanceId: planInstanceIdForProposal(parent),
       createdAtStateVersion: 75,
       updatedAtStateVersion: 77,
     });
@@ -311,7 +321,7 @@ describe("resident plan portfolio", () => {
   it("invalidates exact support providers in the same transition that removes their parent", () => {
     const parent = proposal("runner.pressure", "rd");
     const support = proposal("runner.economy", "fund-rd", {
-      parentInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+      parentInstanceId: planInstanceIdForProposal(parent),
       parentNeedId: "need:credits:runner-pressure-rd",
     });
     const initial = reconcileResidentPlanPortfolio({
@@ -319,23 +329,28 @@ describe("resident plan portfolio", () => {
       stateVersion: 78,
       timingPoint: "runner_action.main",
       proposals: [parent, support],
-      selectedExecutorInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+      selectedExecutorInstanceId: planInstanceIdForProposal(parent),
     });
 
     const selected = selectResidentPlanPortfolioExecutor({
       portfolio: initial,
-      selectedExecutorInstanceId: "p7h62odrfsugk2kjdyoydubpx9",
+      selectedExecutorInstanceId: planInstanceIdForProposal(support),
       timingPoint: "runner_action.main",
       reason: "preempted_by_validated_value",
     });
     expect(
-      selected.instances.find(({ instanceId }) => instanceId === selected.rootForegroundInstanceId),
-    ).toMatchObject({ portfolioRole: "foreground", executionState: "preempted" });
+      selected.instances.find(
+        ({ instanceId }) => instanceId === selected.rootForegroundInstanceId,
+      ),
+    ).toMatchObject({
+      portfolioRole: "foreground",
+      executionState: "preempted",
+    });
 
     const completed = applyPlanOutcomeReceipt(
       selected,
       {
-        planInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+        planInstanceId: planInstanceIdForProposal(parent),
         stateVersionBefore: 78,
         stateVersionAfter: 79,
         progress: "completed",
@@ -351,7 +366,7 @@ describe("resident plan portfolio", () => {
     expect(completed.rootForegroundInstanceId).toBeUndefined();
     expect(completed.transitions).toContainEqual(
       expect.objectContaining({
-        instanceId: "p7h62odrfsugk2kjdyoydubpx9",
+        instanceId: planInstanceIdForProposal(support),
         reason: "invalidated",
         detailCode: "support_parent_not_resident",
       }),
@@ -363,7 +378,7 @@ describe("resident plan portfolio", () => {
       dormantStateVersionTtl: 0,
     });
     const support = proposal("runner.economy", "fund-rd", {
-      parentInstanceId: "p1tfih4bygfn0mpf9s6e2eyji2",
+      parentInstanceId: planInstanceIdForProposal(parent),
       parentNeedId: "need:credits:runner-pressure-rd",
       dormantStateVersionTtl: 4,
     });
@@ -385,7 +400,7 @@ describe("resident plan portfolio", () => {
     expect(reconciled.instances).toHaveLength(0);
     expect(reconciled.transitions).toContainEqual(
       expect.objectContaining({
-        instanceId: "p7h62odrfsugk2kjdyoydubpx9",
+        instanceId: planInstanceIdForProposal(support),
         reason: "invalidated",
         detailCode: "support_parent_not_resident",
       }),
@@ -393,18 +408,19 @@ describe("resident plan portfolio", () => {
   });
 
   it("does not accept action-id-shaped outcome receipts", () => {
+    const plan = proposal("runner.economy", "general");
     const portfolio = reconcileResidentPlanPortfolio({
       side: "runner",
       stateVersion: 80,
       timingPoint: "runner_action.main",
-      proposals: [proposal("runner.economy", "general")],
+      proposals: [plan],
     });
 
     expect(() =>
       applyPlanOutcomeReceipt(
         portfolio,
         {
-          planInstanceId: "pbx8c10wae2gnt77urgbqjfsd1",
+          planInstanceId: planInstanceIdForProposal(plan),
           stateVersionBefore: 80,
           stateVersionAfter: 81,
           progress: "progress",
@@ -428,14 +444,16 @@ describe("resident plan portfolio", () => {
       timingPoint: "corp_action.main",
       proposals: [plan],
     });
+    const identity = agendaCampaignIdentity(plan.dedupeKey);
     initial.campaigns = [
       {
         schemaVersion: RESIDENT_CORP_CAMPAIGN_SCHEMA_VERSION,
-        campaignId: "k4qc7wr2pe482r64rilo527xdv", identity: {"ownerModuleId":"corp.score_agenda","objectiveKey":"agenda:remote-1"},
+        campaignId: compactCampaignId(identity),
+        identity,
         kind: "agenda",
         status: "awaiting_opponent_outcome",
         origin: {
-          rootPlanInstanceId: "p4el07bg8uegolxdbizdlbgbjm",
+          rootPlanInstanceId: planInstanceIdForProposal(plan),
           moduleId: "corp.score_agenda",
           targetServerId: "r1",
           targetCardInstanceId: "agenda-1",

@@ -398,6 +398,55 @@ function alternativeWallBreakerForUpgradeSelection(): BreakerCapability {
   };
 }
 
+const runnerDefensePlanId = planInstanceIdForProposal({
+  moduleId: "runner.defense_and_recovery",
+  dedupeKey: "runner",
+});
+const hqPressurePlanId = planInstanceIdForProposal({
+  moduleId: "runner.pressure_central",
+  dedupeKey: "central:hq",
+});
+const rdPressurePlanId = planInstanceIdForProposal({
+  moduleId: "runner.pressure_central",
+  dedupeKey: "central:rd",
+});
+const remoteContestPlanId = planInstanceIdForProposal({
+  moduleId: "runner.contest_remote",
+  dedupeKey: "remote:r1",
+});
+const serverDefensePlanId = planInstanceIdForProposal({
+  moduleId: "corp.defend_servers",
+  dedupeKey: "server-defense-portfolio",
+});
+const generalScorePlanId = planInstanceIdForProposal({
+  moduleId: "corp.score_agenda",
+  dedupeKey: "general",
+});
+const loanLifecycleId = planInstanceIdForProposal({
+  moduleId: "runner.resource_lifecycle",
+  dedupeKey: "380:loan-1",
+});
+const loanSupportId = planInstanceIdForProposal({
+  moduleId: "runner.economy",
+  dedupeKey: "resource-lifecycle-support:loan-1",
+});
+const remoteFundingPlanId = planInstanceIdForProposal({
+  moduleId: "runner.economy",
+  dedupeKey: "run-support:remote:r1",
+});
+const wallCoveragePlanId = planInstanceIdForProposal({
+  moduleId: "runner.rig_and_coverage",
+  dedupeKey: "coverage:breaker_wall",
+});
+const exposeIcePlanId = planInstanceIdForProposal({
+  moduleId: "runner.expose_information",
+  dedupeKey: "ice:corp_private_ice_1",
+});
+const choiceRemotePlanId = planInstanceIdForProposal({
+  moduleId: "runner.contest_remote",
+  dedupeKey: "r1",
+});
+
 describe("authoritative plan-first live runtime", () => {
   it("coalesces repeated same-owner Runner action dispositions", () => {
     const action = legalAction(
@@ -492,6 +541,7 @@ describe("authoritative plan-first live runtime", () => {
           drawAllowed: true,
           tagClearFundingNeed: {
             needId: "runner-defense-tag-clear-funding",
+            // The input contract for tagClearFundingNeed requires this literal.
             parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
             targetCredits: 2,
             currentCreditsAtRevalidation: 1,
@@ -1013,8 +1063,8 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
-          rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-          leafExecutorInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+          rootPlanInstanceId: hqPressurePlanId,
+          leafExecutorInstanceId: hqPressurePlanId,
           selectedPlan: {
             moduleId: "runner.pressure_central",
           },
@@ -1089,8 +1139,8 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
-          rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-          leafExecutorInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+          rootPlanInstanceId: hqPressurePlanId,
+          leafExecutorInstanceId: hqPressurePlanId,
           selectedPlan: { moduleId: "runner.pressure_central" },
         },
       },
@@ -1891,7 +1941,7 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: { planKind: "runner.defense_and_recovery" },
     });
     expect(decision.evidence).toContain(
-      "plan_step_id:p1gzjb6yfcv4zbzow512kexs33:clear_tags",
+      `plan_step_id:${runnerDefensePlanId}:clear_tags`,
     );
   });
 
@@ -2434,10 +2484,10 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(decision.evidence).toEqual(
-      expect.arrayContaining(["plan_first_root:pa90fufw9vc5bkshp96ztlryxl"]),
+      expect.arrayContaining([`plan_first_root:${rdPressurePlanId}`]),
     );
     const campaign = residentPlanPortfolioSnapshot(input)?.instances.find(
-      (instance) => instance.instanceId === "pa90fufw9vc5bkshp96ztlryxl",
+      (instance) => instance.instanceId === rdPressurePlanId,
     );
     expect(campaign).toMatchObject({
       moduleId: "runner.pressure_central",
@@ -2590,12 +2640,12 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
-      rootForegroundInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
-      executorInstanceId: "p4hgig9inzb7tp4daxv63lizqe",
+      rootForegroundInstanceId: rdPressurePlanId,
+      executorInstanceId: planInstanceIdForProposal({ moduleId: "runner.economy", dedupeKey: "access-payoff-support:central:rd:payoff-card" }),
     });
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
-        "plan_priority_delegated_from:pa90fufw9vc5bkshp96ztlryxl",
+        `plan_priority_delegated_from:${rdPressurePlanId}`,
         "plan_priority_need:access-payoff-support:central:rd:payoff-card",
       ]),
     );
@@ -2743,12 +2793,12 @@ describe("authoritative plan-first live runtime", () => {
     expect(residentPlanPortfolioSnapshot(input)?.instances).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          instanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+          instanceId: hqPressurePlanId,
           openNeedIds: ["coverage:breaker_wall:run:run-hq"],
         }),
         expect.objectContaining({
           moduleId: "runner.rig_and_coverage",
-          parentInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+          parentInstanceId: hqPressurePlanId,
           parentNeedId: "coverage:breaker_wall:run:run-hq",
           moduleState: expect.objectContaining({
             phase: "draw_for_answer",
@@ -2850,7 +2900,7 @@ describe("authoritative plan-first live runtime", () => {
       expect.arrayContaining([
         expect.objectContaining({
           moduleId: "runner.rig_and_coverage",
-          parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+          parentInstanceId: remoteContestPlanId,
         }),
       ]),
     );
@@ -2980,7 +3030,7 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(decision.evidence).toEqual(
-      expect.arrayContaining(["plan_first_root:pa90fufw9vc5bkshp96ztlryxl"]),
+      expect.arrayContaining([`plan_first_root:${rdPressurePlanId}`]),
     );
   });
 
@@ -3192,7 +3242,7 @@ describe("authoritative plan-first live runtime", () => {
         planKind: "corp.defend_servers",
         planFirstDecision: {
           selectedPlan: {
-            instanceId: "penw02zfrkklof54c2nuye5att",
+            instanceId: serverDefensePlanId,
             target: {
               id: "allocate_server_defense",
             },
@@ -3313,7 +3363,7 @@ describe("authoritative plan-first live runtime", () => {
           planKind: "corp.defend_servers",
           planFirstDecision: {
             selectedPlan: {
-              instanceId: "penw02zfrkklof54c2nuye5att",
+              instanceId: serverDefensePlanId,
             },
             route: {
               actionId: expectedAction.actionId,
@@ -3407,7 +3457,7 @@ describe("authoritative plan-first live runtime", () => {
           planKind: "corp.defend_servers",
           planFirstDecision: {
             selectedPlan: {
-              instanceId: "penw02zfrkklof54c2nuye5att",
+              instanceId: serverDefensePlanId,
             },
             route: {
               actionId: expectedAction.actionId,
@@ -6723,8 +6773,8 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "corp.defend_servers",
         planFirstDecision: {
-          rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-          leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
+          rootPlanInstanceId: serverDefensePlanId,
+          leafExecutorInstanceId: serverDefensePlanId,
           route: { actionId: endRun.actionId },
           turnPlanning: {
             coverage: { status: "pass", coveragePercent: 100 },
@@ -11243,7 +11293,7 @@ describe("authoritative plan-first live runtime", () => {
       "score-material:general",
     );
     expect(JSON.stringify(residentPlanPortfolioSnapshot(input))).not.toContain(
-      "pa1d7j8c33k25iup8n8nyo9r2g",
+      generalScorePlanId,
     );
 
     const afterDraw = structuredClone(input);
@@ -11940,12 +11990,14 @@ describe("authoritative plan-first live runtime", () => {
     expect(decision.evidence).toContain(
       "plan_assessment_evidence:corp_defense_exact_route_funding_required:r1:install-data-wall-remote-1",
     );
-    expect(portfolio).toContain(
-      '"parentInstanceId":"penw02zfrkklof54c2nuye5att"',
-    );
-    expect(portfolio).toContain(
-      '"parentNeedId":"install:r1:install-data-wall-remote-1"',
-    );
+    const { executor, root } = expectCurrentPlanBinding(input, decision, {
+      root: "corp.defend_servers",
+      executor: "corp.economy",
+    });
+    expect(executor).toMatchObject({
+      parentInstanceId: root.instanceId,
+      parentNeedId: "install:r1:install-data-wall-remote-1",
+    });
     expect(portfolio).toContain('"parentPriorityClass":"P6"');
     expect(portfolio).not.toContain('"kind":"score_protection_draw"');
   });
@@ -13518,8 +13570,8 @@ describe("authoritative plan-first live runtime", () => {
 
     resetResidentPlanPortfolioMemory();
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
-    const scoreRoot = "p4xwxf2i2w3l1k9ezoonaaazsi";
-    const scoreSupport = "p522ng60bcoxe6499s52xwqnqh";
+    const scoreRoot = planInstanceIdForProposal({ moduleId: "corp.score_agenda", dedupeKey: "agenda:agenda-protected:r1" });
+    const scoreSupport = planInstanceIdForProposal({ moduleId: "corp.economy", dedupeKey: "score-support:agenda:agenda-protected:r1" });
     expect(decision).toMatchObject({
       actionId: credit.actionId,
       reasonCode: "plan_first.corp.economy",
@@ -14061,8 +14113,8 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
-          rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-          leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
+          rootPlanInstanceId: serverDefensePlanId,
+          leafExecutorInstanceId: serverDefensePlanId,
         },
       },
     });
@@ -14631,7 +14683,7 @@ describe("authoritative plan-first live runtime", () => {
     });
     expect(firstCredit.evidence).toEqual(
       expect.arrayContaining([
-        "plan_first_root:penw02zfrkklof54c2nuye5att",
+        `plan_first_root:${serverDefensePlanId}`,
         "plan_priority_class:P2",
         "plan_assessment_evidence:corp_terminal_central_rez_reserve_required:rd:rd-crystal-wall:gap_2",
       ]),
@@ -14872,7 +14924,7 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(JSON.stringify(residentPlanPortfolioSnapshot(input))).not.toContain(
-      "pa1d7j8c33k25iup8n8nyo9r2g",
+      generalScorePlanId,
     );
   });
 
@@ -15085,7 +15137,7 @@ describe("authoritative plan-first live runtime", () => {
     input.playerView.legalActions = input.legalActions;
 
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
-    const parentInstanceId = "pe7a0bgouywh4y2yzngesz9af3";
+    const parentInstanceId = planInstanceIdForProposal({ moduleId: "corp.score_agenda", dedupeKey: "agenda:agenda:r1" });
     const parentNeedId = "score-setup:agenda:agenda:r1:chicago";
 
     expect(decision).toMatchObject({
@@ -15339,7 +15391,7 @@ describe("authoritative plan-first live runtime", () => {
             parentNeedId: "resource-lifecycle-support:loan-1",
           },
           selectedPlan: {
-            parentInstanceId: "pepsyg36y5sum0h62cw7oot5u5",
+            parentInstanceId: loanLifecycleId,
             parentNeedId: "resource-lifecycle-support:loan-1",
           },
           route: { actionId: credit.actionId },
@@ -15348,20 +15400,20 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(decision.evidence).toContain(
-      "plan_first_executor:p7vfjrggeonfh8zjd7ujz7lfxa",
+      `plan_first_executor:${loanSupportId}`,
     );
     expect(decision.evidence).toContain("plan_priority_class:P5");
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
-      rootForegroundInstanceId: "pepsyg36y5sum0h62cw7oot5u5",
-      executorInstanceId: "p7vfjrggeonfh8zjd7ujz7lfxa",
+      rootForegroundInstanceId: loanLifecycleId,
+      executorInstanceId: loanSupportId,
       instances: expect.arrayContaining([
         expect.objectContaining({
-          instanceId: "pepsyg36y5sum0h62cw7oot5u5",
+          instanceId: loanLifecycleId,
           openNeedIds: ["resource-lifecycle-support:loan-1"],
         }),
         expect.objectContaining({
-          instanceId: "p7vfjrggeonfh8zjd7ujz7lfxa",
-          parentInstanceId: "pepsyg36y5sum0h62cw7oot5u5",
+          instanceId: loanSupportId,
+          parentInstanceId: loanLifecycleId,
           parentNeedId: "resource-lifecycle-support:loan-1",
         }),
       ]),
@@ -15416,7 +15468,7 @@ describe("authoritative plan-first live runtime", () => {
       "resource-lifecycle-support:loan-1",
     );
     expect(decision.evidence).toContain(
-      "plan_portfolio_blocked_evidence:pepsyg36y5sum0h62cw7oot5u5:runner_resource_exact_funding_route_unavailable",
+      `plan_portfolio_blocked_evidence:${loanLifecycleId}:runner_resource_exact_funding_route_unavailable`,
     );
   });
 
@@ -15467,7 +15519,7 @@ describe("authoritative plan-first live runtime", () => {
       "resource-lifecycle-support:loan-1",
     );
     expect(decision.evidence).toContain(
-      "plan_portfolio_blocked_evidence:pepsyg36y5sum0h62cw7oot5u5:runner_resource_leave_payment_quote_unknown",
+      `plan_portfolio_blocked_evidence:${loanLifecycleId}:runner_resource_leave_payment_quote_unknown`,
     );
   });
 
@@ -15688,7 +15740,7 @@ describe("authoritative plan-first live runtime", () => {
     expect(decision.reasonCode).toBe("plan_first.runner.economy");
     expect(decision.actionId).not.toBe(loanEnd.actionId);
     expect(decision.evidence).toContain(
-      "plan_portfolio_blocked_evidence:pepsyg36y5sum0h62cw7oot5u5:runner_resource_leave_deferred_until_capacity_spent",
+      `plan_portfolio_blocked_evidence:${loanLifecycleId}:runner_resource_leave_deferred_until_capacity_spent`,
     );
   });
 
@@ -16429,7 +16481,7 @@ describe("authoritative plan-first live runtime", () => {
   });
 
   it("keeps only an exact current parent need on a shared-server coverage gap", () => {
-    const requesterPlanInstanceId = "pa90fufw9vc5bkshp96ztlryxl";
+    const requesterPlanInstanceId = rdPressurePlanId;
     const acceptedNeedId = "coverage:breaker_sentry:run:basic-rd";
     const alternativeNeedId = "coverage:breaker_sentry:run:event-rd";
     const gap = (gapId: string) =>
@@ -18247,8 +18299,8 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
-      rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId: "p8dvcw6jj6cbaz1qxlt9ksvoh5",
+      rootForegroundInstanceId: remoteContestPlanId,
+      executorInstanceId: remoteFundingPlanId,
     });
   });
 
@@ -18421,16 +18473,16 @@ describe("authoritative plan-first live runtime", () => {
         expect(decision.evidence).toContain(fundingEvidence);
         expect(decision.evidence).toContain("plan_priority_class:P2");
         expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
-          rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-          executorInstanceId: "p8dvcw6jj6cbaz1qxlt9ksvoh5",
+          rootForegroundInstanceId: remoteContestPlanId,
+          executorInstanceId: remoteFundingPlanId,
           instances: expect.arrayContaining([
             expect.objectContaining({
-              instanceId: "p1p4xezjcxov79rno40lq3f7rv",
+              instanceId: remoteContestPlanId,
               openNeedIds: ["run-support:remote:r1"],
             }),
             expect.objectContaining({
-              instanceId: "p8dvcw6jj6cbaz1qxlt9ksvoh5",
-              parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+              instanceId: remoteFundingPlanId,
+              parentInstanceId: remoteContestPlanId,
               parentNeedId: "run-support:remote:r1",
             }),
           ]),
@@ -18959,8 +19011,8 @@ describe("authoritative plan-first live runtime", () => {
         },
       },
     );
-    const planInstanceId = "p586l5wo9x2ct5dx2uesmcphlf";
-    const fundingLeafInstanceId = "p96izgmfv03o70ua4yxx7zrhck";
+    const planInstanceId = planInstanceIdForProposal({ moduleId: "runner.develop_board_and_hand", dedupeKey: "card:saloon-engine-card" });
+    const fundingLeafInstanceId = planInstanceIdForProposal({ moduleId: "runner.economy", dedupeKey: "development-support:saloon-engine-card" });
     const expectedOwnedDecision = (
       actionId: string,
       phase: "fund" | "execute",
@@ -19302,8 +19354,8 @@ describe("authoritative plan-first live runtime", () => {
       ]),
     );
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
-      rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId: "p8dvcw6jj6cbaz1qxlt9ksvoh5",
+      rootForegroundInstanceId: remoteContestPlanId,
+      executorInstanceId: remoteFundingPlanId,
     });
   });
 
@@ -19513,8 +19565,8 @@ describe("authoritative plan-first live runtime", () => {
         ]),
       );
       expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
-        rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        executorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+        rootForegroundInstanceId: remoteContestPlanId,
+        executorInstanceId: remoteContestPlanId,
       });
       if (restrictedCapacity) {
         expect(
@@ -20593,7 +20645,7 @@ describe("authoritative plan-first live runtime", () => {
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
       instances: expect.arrayContaining([
         expect.objectContaining({
-          instanceId: expect.stringContaining("p733uotpiopu5okw9e71l7nxbx"),
+          instanceId: planInstanceIdForProposal({ moduleId: "runner.develop_board_and_hand", dedupeKey: "card:valu-pak-card" }),
           viability: "blocked",
           phase: "prepare_restricted_sequence",
         }),
@@ -21983,7 +22035,7 @@ describe("authoritative plan-first live runtime", () => {
         fallbackUsed: false,
       });
       expect(decision.evidence, malformed.label).toContain(
-        "plan_portfolio_blocked_evidence:pa7nez1ioecg7mf06q1uwqq57o:runner_central_pressure_cadence_event_turn_invalid:hq:" +
+        `plan_portfolio_blocked_evidence:${hqPressurePlanId}:runner_central_pressure_cadence_event_turn_invalid:hq:` +
           malformedHistory.eventTail[0]!.eventId,
       );
     }
@@ -23071,7 +23123,7 @@ describe("authoritative plan-first live runtime", () => {
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
         expect.stringContaining(
-          "plan_portfolio_blocked:pa90fufw9vc5bkshp96ztlryxl",
+          `plan_portfolio_blocked:${rdPressurePlanId}`,
         ),
       ]),
     );
@@ -25308,7 +25360,7 @@ describe("authoritative plan-first live runtime", () => {
         "plan_priority_class:P2",
         "plan_priority_reason:survival_threat",
         "plan_step_capability:fund_install_breaker_wall",
-        "plan_priority_delegated_from:p1p4xezjcxov79rno40lq3f7rv",
+        `plan_priority_delegated_from:${remoteContestPlanId}`,
       ]),
     );
     expect(
@@ -25499,11 +25551,11 @@ describe("authoritative plan-first live runtime", () => {
         "plan_priority_class:P2",
         "plan_priority_reason:survival_threat",
         "plan_step_capability:fund_install_breaker_code_gate",
-        "plan_priority_delegated_from:p1p4xezjcxov79rno40lq3f7rv",
+        `plan_priority_delegated_from:${remoteContestPlanId}`,
       ]),
     );
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
-      rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+      rootForegroundInstanceId: remoteContestPlanId,
       executorInstanceId: planReferenceMatching(
         residentPlanPortfolioSnapshot(input)?.instances,
         "runner.rig_and_coverage",
@@ -25511,14 +25563,14 @@ describe("authoritative plan-first live runtime", () => {
       ),
       instances: expect.arrayContaining([
         expect.objectContaining({
-          instanceId: "p1p4xezjcxov79rno40lq3f7rv",
+          instanceId: remoteContestPlanId,
           openNeedIds: expect.arrayContaining([
             expect.stringContaining("coverage:breaker_code_gate"),
           ]),
         }),
         expect.objectContaining({
           moduleId: "runner.rig_and_coverage",
-          parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+          parentInstanceId: remoteContestPlanId,
           moduleState: expect.objectContaining({
             phase: "fund_answer",
             gap: expect.objectContaining({
@@ -25552,7 +25604,7 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(residentPlanPortfolioSnapshot(funded)).toMatchObject({
-      rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+      rootForegroundInstanceId: remoteContestPlanId,
       executorInstanceId: planReferenceMatching(
         residentPlanPortfolioSnapshot(funded)?.instances,
         "runner.rig_and_coverage",
@@ -25579,8 +25631,8 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(residentPlanPortfolioSnapshot(installed)).toMatchObject({
-      rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+      rootForegroundInstanceId: remoteContestPlanId,
+      executorInstanceId: remoteContestPlanId,
     });
   });
 
@@ -25819,7 +25871,7 @@ describe("authoritative plan-first live runtime", () => {
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
         "plan_step_capability:search_answer_breaker_wall",
-        "plan_priority_delegated_from:pa7nez1ioecg7mf06q1uwqq57o",
+        `plan_priority_delegated_from:${hqPressurePlanId}`,
         "plan_assessment_evidence:coverage_upgrade:hq:265",
       ]),
     );
@@ -26286,14 +26338,14 @@ describe("authoritative plan-first live runtime", () => {
     expect(residentPlanPortfolioSnapshot(input)?.instances).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          instanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+          instanceId: hqPressurePlanId,
           openNeedIds: [
             "coverage:breaker_wall:efficiency:hq:run:run-costly-hq-wall",
           ],
         }),
         expect.objectContaining({
           instanceId: "p71cmemj9qvcmv3668j49ua5l",
-          parentInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+          parentInstanceId: hqPressurePlanId,
           parentNeedId:
             "coverage:breaker_wall:efficiency:hq:run:run-costly-hq-wall",
         }),
@@ -26594,7 +26646,7 @@ describe("authoritative plan-first live runtime", () => {
       need: {
         targetCredits: 13,
         gap: 4,
-        parentPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+        parentPlanInstanceId: hqPressurePlanId,
       },
     });
   });
@@ -26735,7 +26787,7 @@ describe("authoritative plan-first live runtime", () => {
       expect.arrayContaining([
         "plan_step_capability:search_answer_breaker_code_gate",
         "plan_priority_class:P4",
-        "plan_priority_delegated_from:pa7nez1ioecg7mf06q1uwqq57o",
+        `plan_priority_delegated_from:${hqPressurePlanId}`,
       ]),
     );
     const executor = residentPlanPortfolioSnapshot(input)?.instances.find(
@@ -27303,20 +27355,20 @@ describe("authoritative plan-first live runtime", () => {
         "plan_priority_class:P2",
         "plan_assessment_evidence:terminal_remote_coverage:r1",
         "plan_step_capability:search_answer_breaker_wall",
-        "plan_priority_delegated_from:p1p4xezjcxov79rno40lq3f7rv",
+        `plan_priority_delegated_from:${remoteContestPlanId}`,
       ]),
     );
     expect(residentPlanPortfolioSnapshot(repeatedScoringRemote)).toMatchObject({
-      rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId: "p6c0cqw460f4dpux5zmx6n3hjf",
+      rootForegroundInstanceId: remoteContestPlanId,
+      executorInstanceId: wallCoveragePlanId,
       instances: expect.arrayContaining([
         expect.objectContaining({
-          instanceId: "p1p4xezjcxov79rno40lq3f7rv",
+          instanceId: remoteContestPlanId,
           openNeedIds: ["coverage:breaker_wall"],
         }),
         expect.objectContaining({
-          instanceId: "p6c0cqw460f4dpux5zmx6n3hjf",
-          parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+          instanceId: wallCoveragePlanId,
+          parentInstanceId: remoteContestPlanId,
           parentNeedId: "coverage:breaker_wall",
         }),
       ]),
@@ -27356,11 +27408,11 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(residentPlanPortfolioSnapshot(visibleAgendaRemote)).toMatchObject({
-      rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId: "p6c0cqw460f4dpux5zmx6n3hjf",
+      rootForegroundInstanceId: remoteContestPlanId,
+      executorInstanceId: wallCoveragePlanId,
       instances: expect.arrayContaining([
         expect.objectContaining({
-          instanceId: "p1p4xezjcxov79rno40lq3f7rv",
+          instanceId: remoteContestPlanId,
           openNeedIds: ["coverage:breaker_wall"],
         }),
       ]),
@@ -27463,7 +27515,7 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: { planKind: "runner.rig_and_coverage" },
     });
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
-      rootForegroundInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+      rootForegroundInstanceId: hqPressurePlanId,
       executorInstanceId: planReferenceMatching(
         residentPlanPortfolioSnapshot(input)?.instances,
         "runner.rig_and_coverage",
@@ -27472,7 +27524,7 @@ describe("authoritative plan-first live runtime", () => {
       instances: expect.arrayContaining([
         expect.objectContaining({
           moduleId: "runner.rig_and_coverage",
-          parentInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+          parentInstanceId: hqPressurePlanId,
           moduleState: expect.objectContaining({
             phase: "prepare_coverage",
           }),
@@ -28715,10 +28767,10 @@ describe("plan-bound approach-ICE information continuation", () => {
       priorInput.playerView.stateVersion = priorStateVersion;
       priorInput.legalActions = [];
       priorInput.playerView.legalActions = [];
-      const runPlanInstanceId = "p1p4xezjcxov79rno40lq3f7rv";
+      const runPlanInstanceId = remoteContestPlanId;
       const executorInstanceId =
         binding === "continued-run-lease"
-          ? "p8liuwahqoajnbws8jijc5ch5i"
+          ? planInstanceIdForProposal({ moduleId: "runner.convert_run_window", dedupeKey: "run:79" })
           : runPlanInstanceId;
       rememberResidentPlanPortfolio(priorInput, {
         schemaVersion: "resident-plan-portfolio-v2",
@@ -28869,10 +28921,10 @@ describe("plan-bound approach-ICE information continuation", () => {
           planKind: "runner.expose_information",
           planFirstDecision: {
             rootPlanInstanceId: runPlanInstanceId,
-            leafExecutorInstanceId: "pec8eprbhbwqw5kzg83nfa0uop",
+            leafExecutorInstanceId: exposeIcePlanId,
             executionOrigin: {
               rootPlanInstanceId: runPlanInstanceId,
-              leafPlanInstanceId: "pec8eprbhbwqw5kzg83nfa0uop",
+              leafPlanInstanceId: exposeIcePlanId,
             },
           },
         },
@@ -29182,9 +29234,9 @@ describe("plan-bound Corp delayed-success continuation", () => {
             : 196;
       priorInput.playerView.stateVersion = priorStateVersion;
       delete priorInput.playerView.pendingChoice;
-      const defensePlanInstanceId = "penw02zfrkklof54c2nuye5att";
-      const completionPlanInstanceId = "p6yjycy2qsqgb3jl5pov75ajtq";
-      const handPlanInstanceId = "p2irh7fxqayie84tcjytn318uc";
+      const defensePlanInstanceId = serverDefensePlanId;
+      const completionPlanInstanceId = planInstanceIdForProposal({ moduleId: "corp.complete_turn", dedupeKey: "standard-turn-completion" });
+      const handPlanInstanceId = planInstanceIdForProposal({ moduleId: "corp.hand_and_agenda_management", dedupeKey: "discard-window:test" });
       if (planOrigin === "reactive" || planOrigin === "reactive_event") {
         const endTurn = legalAction(
           "c9",
@@ -29472,8 +29524,8 @@ describe("plan-bound broken-ICE virus-counter continuation", () => {
     delete priorInput.playerView.pendingChoice;
     priorInput.legalActions = [];
     priorInput.playerView.legalActions = [];
-    const rootPlanInstanceId = "pdl5beuqtdrahr4fqagyng1zk5";
-    const executorInstanceId = "p8lpowaw69ltc9qfdkfmg9pns8";
+    const rootPlanInstanceId = choiceRemotePlanId;
+    const executorInstanceId = planInstanceIdForProposal({ moduleId: "runner.convert_run_window", dedupeKey: "run:42" });
     rememberResidentPlanPortfolio(priorInput, {
       schemaVersion: "resident-plan-portfolio-v2",
       side: "runner",
@@ -29661,7 +29713,7 @@ describe("plan-bound Trace Base-Link continuation", () => {
     delete priorInput.playerView.pendingChoice;
     priorInput.legalActions = [];
     priorInput.playerView.legalActions = [];
-    const runPlanInstanceId = "pdl5beuqtdrahr4fqagyng1zk5";
+    const runPlanInstanceId = choiceRemotePlanId;
     rememberResidentPlanPortfolio(priorInput, {
       schemaVersion: "resident-plan-portfolio-v2",
       side: "runner",
@@ -29833,7 +29885,7 @@ describe("plan-bound Trace success-cancel continuation", () => {
     delete priorInput.playerView.pendingChoice;
     priorInput.legalActions = [];
     priorInput.playerView.legalActions = [];
-    const runPlanInstanceId = "p38stoh90qlansmp2rmcijavgw";
+    const runPlanInstanceId = planInstanceIdForProposal({ moduleId: "runner.pressure_central", dedupeKey: "rd" });
     rememberResidentPlanPortfolio(priorInput, {
       schemaVersion: "resident-plan-portfolio-v2",
       side: "runner",
@@ -29922,6 +29974,20 @@ describe("match_f291a822af543d48 Corp Ambush continuation", () => {
       definitionId: 120,
       title: "Lesley Major",
     });
+    const virusTestSite = visibleCard("c3gm", "corp", "asset", {
+      definitionId: 560,
+      title: "Virus Test Site",
+      advancementCounters: 0,
+    });
+    const vaporOps = visibleCard("c3ge", "corp", "asset", {
+      definitionId: 559,
+      title: "Vapor Ops",
+      advancementCounters: 0,
+    });
+    // The existing remotes persist through the install. This unmodified
+    // board has a fixed two-credit rez price for the new asset.
+    const rezCredits = planningCardFactsByDefinitionId(558)!.rezCost;
+    expect(rezCredits).toBe(2);
     const install = legalAction(
       `cc.${source.instanceId}.new_remote.${source.instanceId}`,
       "corp",
@@ -29933,6 +29999,15 @@ describe("match_f291a822af543d48 Corp Ambush continuation", () => {
         payload: {
           cardId: source.instanceId,
           serverId: "new_remote",
+          postInstallRezQuoteCardId: source.instanceId,
+          postInstallRezQuoteTargetServerId: "new_remote",
+          postInstallRezQuoteProjectedServerId: "r3",
+          postInstallRezQuoteExpiresAtStateVersion: 1,
+          postInstallRezQuoteComplete: true,
+          postInstallRezQuoteCostKind: "fixed",
+          postInstallRezQuoteBaseCredits: rezCredits!,
+          postInstallRezQuoteFinalCredits: rezCredits!,
+          postInstallRezQuoteMandatoryAgendaPointCost: 0,
           placement: "root",
         },
       },
@@ -29941,7 +30016,13 @@ describe("match_f291a822af543d48 Corp Ambush continuation", () => {
     first.playerView.own.credits = 10;
     first.playerView.own.clicks = 2;
     first.playerView.own.gripOrHq = [source, support];
-    first.playerView.servers = [server("hq"), server("rd"), server("archives")];
+    first.playerView.servers = [
+      server("hq"),
+      server("rd"),
+      server("archives"),
+      server("r1", [], [virusTestSite]),
+      server("r2", [], [vaporOps]),
+    ];
     (first as AiDecisionInputWithDeckCapabilities).ownCorpStrategicIntent = {
       schemaVersion: "corp-strategic-intent-profile-v1",
       side: "corp",
@@ -30010,16 +30091,6 @@ describe("match_f291a822af543d48 Corp Ambush continuation", () => {
         },
       },
     );
-    const virusTestSite = visibleCard("c3gm", "corp", "asset", {
-      definitionId: 560,
-      title: "Virus Test Site",
-      advancementCounters: 0,
-    });
-    const vaporOps = visibleCard("c3ge", "corp", "asset", {
-      definitionId: 559,
-      title: "Vapor Ops",
-      advancementCounters: 0,
-    });
     const advanceVirusTestSite = legalAction(
       `c2.${virusTestSite.instanceId}.${virusTestSite.instanceId}`,
       "corp",
