@@ -9,6 +9,19 @@ import type { RunnerEconomyPosture } from "../../runner-run-target-evaluation";
 import type { PlanActionDisposition } from "../../plans/plan-scheduler";
 import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 
+import { deckTactic, reinstallationRun } from "../../deck-tactics";
+
+function workshopFollowUp(input: AiDecisionInput) {
+  return (
+    deckTactic(input) === "workshop_reinstallation" &&
+    input.playerView.own.gripOrHq.some(
+      (c) => c.known && c.definitionId && reinstallationRun(c.definitionId),
+    ) &&
+    (input.playerView.opponent.handCount > 1 ||
+      input.playerView.opponent.deckCount > 1)
+  );
+}
+
 function surplus(input: AiDecisionInput, card: VisibleCard) {
   const need = runnerPreparedCardNeed({ input }, card);
   return (
@@ -108,11 +121,17 @@ export function assessReserveTradeSource(
       economy.minimumCreditFloor &&
     input.playerView.own.clicks >=
       profile.actions + action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
+  const workshop =
+    admitted &&
+    !!material &&
+    profile.fromZone === "heap" &&
+    workshopFollowUp(input);
   return {
     admitted,
-    value: admitted ? 160 : 0,
-    priorityClass: "P5" as const,
+    value: admitted ? (workshop ? 220 : 160) : 0,
+    priorityClass: workshop ? ("P4" as const) : ("P5" as const),
     evidenceCodes: [
+      ...(workshop ? ["deck_tactic:workshop_reinstallation"] : []),
       `reserve_trade_source:${admitted ? "admitted" : "deferred"}`,
       ...(target ? [`reserve_trade_target:${target.instanceId}`] : []),
       ...(material ? [`reserve_trade_material:${material.instanceId}`] : []),
@@ -136,6 +155,8 @@ export function runnerReserveTradePreparations(
       productiveReserve(input, f.target, f.profile) &&
       (!f.material || materialValue > 0);
     if (!admitted) return [];
+    const workshop =
+      !!f.material && f.profile.fromZone === "heap" && workshopFollowUp(input);
     return [
       {
         developmentId: `reserve-trade-prepare:${action.actionId}`,
@@ -149,8 +170,10 @@ export function runnerReserveTradePreparations(
         semanticActionTypes: ["card_ability.trigger"],
         actionIds: [action.actionId],
         priorityClass: "P4",
-        value: 180 + Math.min(200, materialValue),
-        evidenceCode: "reserve_trade_productive_preparation",
+        value: (workshop ? 240 : 180) + Math.min(200, materialValue),
+        evidenceCode: workshop
+          ? "deck_tactic:workshop_reinstallation"
+          : "reserve_trade_productive_preparation",
         evidenceCodes: [
           `reserve_trade_target:${f.target.instanceId}`,
           ...(f.material

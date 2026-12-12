@@ -1,3 +1,4 @@
+import { deckTactic } from "../../deck-tactics";
 import {
   CORP_FORT_RUN_ICE_RESERVE_KIND,
   readCorpSuccessfulRunInterventionSource,
@@ -147,9 +148,17 @@ function payoff(
   if (!benefit.known || expense > input.playerView.own.credits) return 0;
   // A free stock choice creates an option. It neither pays nor forces the
   // quoted later install and rez. Prefer the less expensive equal benefit.
-  if (store && t.currentCredits === 0 && q.currentClicks === 0)
-    return benefit.gain / (1 + t.conditionalCredits);
-  return Math.max(0, benefit.gain - expense * 10);
+  const net =
+    store && t.currentCredits === 0 && q.currentClicks === 0
+      ? benefit.gain / (1 + t.conditionalCredits)
+      : Math.max(0, benefit.gain - expense * 10);
+  if (!net || deckTactic(input) !== "ice_reserve") return net;
+  // Only rank positive, affordable alternatives. No stock or protection is
+  // credited to the remote until the actual later window.
+  const scoringFort = input.playerView.servers
+    .find((s) => s.id === t.serverId)
+    ?.root.some((c) => c.known && c.type === "agenda");
+  return scoringFort ? net * 1.25 : net;
 }
 
 /** Resources and defensive value belong to Defense, including funded refusal. */
