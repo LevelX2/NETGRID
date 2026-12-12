@@ -3247,8 +3247,8 @@ for (const [reviewRole, targetKind] of [
 ] as const)
   test(
     targetKind === "set-rules"
-      ? `Der echte gemeinsame Vertragsreview ${reviewRole} überlebt 15 Minuten und endet nach 45 mit Originalbeleg`
-      : `Der normale Kartenreview ${reviewRole} behält mit seinen Kollegen die 15-Minuten-Grenze`,
+      ? `Gemeinsamer Vertragsreview ${reviewRole} endet mit parallelen Prüfungen nach 45 Minuten und behält die Originalbelege`
+      : `Kartenreview ${reviewRole} endet mit parallelen Prüfungen nach 45 Minuten und behält die Originalbelege`,
     async (t) => {
       const { store } = fixture(t);
       const team = new FakeTeam();
@@ -3399,46 +3399,28 @@ for (const [reviewRole, targetKind] of [
           assert.deepEqual(entry.input.project!.targetIds, expectedTargets);
           assert.equal(entry.input.project!.taskKind, "review");
         }
-        const balance = entries.find(
-          (entry) => entry.input.role === reviewRole,
-        )!;
-        t.mock.timers.tick(15 * 60000);
-        await flush(
-          () => controller.active.size === (targetKind === "set-rules" ? 2 : 0),
-        );
-        assert.equal(balance.signal.aborted, targetKind === "card");
-        assert.equal(
-          store
-            .snapshot()
-            .tasks.find((task) => task.id === balance.input.task.id)!.status,
-          targetKind === "set-rules" ? "running" : "failed",
-        );
+        assert.ok(entries.some((entry) => entry.input.role === reviewRole));
+        t.mock.timers.tick(45 * 60000 - 1);
+        assert.equal(controller.active.size, entries.length);
+        const running = store.snapshot().tasks;
         for (const entry of entries) {
-          const longContractReview =
-            targetKind === "set-rules" &&
-            ["balance-reviewer", "rules-editor"].includes(entry.input.role);
-          assert.equal(entry.signal.aborted, !longContractReview);
-          if (!longContractReview)
-            assert.equal(
-              store
-                .snapshot()
-                .tasks.find((task) => task.id === entry.input.task.id)!.error!
-                .code,
-              "TASK_TIMEOUT",
-            );
+          assert.equal(entry.signal.aborted, false);
+          assert.equal(
+            running.find((t) => t.id === entry.input.task.id)!.status,
+            "running",
+          );
         }
-        if (targetKind === "set-rules") {
-          t.mock.timers.tick(30 * 60000 - 1);
-          assert.equal(balance.signal.aborted, false);
-          t.mock.timers.tick(1);
-        }
+        t.mock.timers.tick(1);
         await flush(() => controller.active.size === 0);
-        const failed = store
-          .snapshot()
-          .tasks.find((task) => task.id === balance.input.task.id)!;
-        assert.equal(failed.status, "failed");
-        assert.equal(failed.error!.code, "TASK_TIMEOUT");
-        assert.equal(failed.attempt, 1);
+        const completed = store.snapshot().tasks;
+        for (const entry of entries) {
+          const task = completed.find((t) => t.id === entry.input.task.id)!;
+          assert.equal(entry.signal.aborted, true);
+          assert.equal(task.status, "failed");
+          assert.equal(task.error?.code, "TASK_TIMEOUT");
+          assert.equal(task.attempt, 1);
+        }
+
         for (const entry of entries) {
           const id = entry.input.task.id;
           assert.equal(

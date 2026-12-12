@@ -556,7 +556,7 @@ test("Bildplatzierung bleibt an die Illustration gebunden und weist ungültige A
   }
 });
 
-test("Aktuelle Bildentwürfe decken alle Setplätze ab und binden wiederverwendete Motive an die neue Fassung", () => {
+test("Aktuelle Bildentwürfe decken die ursprünglichen 60 Setplätze ab", () => {
   const catalog = artworkCatalog(
     path.join(repository, "docs/ui-designsets/maintenance-window-studio/art"),
   );
@@ -564,28 +564,37 @@ test("Aktuelle Bildentwürfe decken alle Setplätze ab und binden wiederverwende
   for (const side of ["c", "r"])
     for (let slot = 1; slot <= 30; slot++)
       assert.ok(cardIds.has(`card:mw-${side}${String(slot).padStart(2, "0")}`));
-  for (const [originalId, reuseId] of [
-    ["mw-c02-liquidity-release-v1", "mw-c02-liquidity-release-reuse-v2"],
-    [
-      "mw-c04-restoration-blueprint-v1",
-      "mw-c04-restoration-blueprint-reuse-v2",
-    ],
-    ["mw-r20-pit-crew-v1", "mw-r20-pit-crew-reuse-v2"],
-    ["mw-r21-front-money-v1", "mw-r21-front-money-reuse-v2"],
-  ]) {
-    const original = catalog.assets.find((asset) => asset.id === originalId)!;
-    const reuse = catalog.assets.find((asset) => asset.id === reuseId)!;
-    assert.ok(original && reuse);
-    assert.equal(reuse.cardId, original.cardId);
-    assert.equal(reuse.sha256, original.sha256);
-    assert.notEqual(reuse.artifactHash, original.artifactHash);
-  }
   assert.ok(
     catalog.assets.every(
       (asset) =>
         asset.status === "draft" && asset.imageUrl.includes(asset.sha256),
     ),
   );
+});
+
+test("Ein wiederverwendetes Motiv bleibt für beide Kartenfassungen getrennt abrufbar", async (t) => {
+  const f = await artFixture(t);
+  const reuse = {
+    ...f.asset,
+    id: "mw-c02-fixture-v2",
+    artifactHash: "2".repeat(64),
+  };
+  f.manifest.assets.push(reuse);
+  f.writeManifest();
+  const { assets } = artworkCatalog(f.directory);
+  assert.equal(assets.length, 2);
+  for (const version of [f.asset, reuse]) {
+    const entry = assets.find(
+      (asset) => asset.artifactHash === version.artifactHash,
+    );
+    assert.ok(entry);
+    assert.equal(entry.cardId, version.cardId);
+    assert.equal(entry.sha256, version.sha256);
+    assert.equal(
+      entry.imageUrl,
+      "/api/artworks/" + version.id + "/" + version.sha256 + ".png",
+    );
+  }
 });
 
 test("Bildliste und hashgebundenes PNG verlangen eine Sitzung und liefern nur Manifestdateien", async (t) => {
