@@ -83,12 +83,14 @@ Describe "Bereitschaft beim Kaltstart" {
   $starterAst = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot '..\start-netgrid.ps1'), [ref]$null, [ref]$null)
   $waitDefinition = $starterAst.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Wait-Endpoint' }, $true)
   Invoke-Expression $waitDefinition.Extent.Text
+  function Write-NetgridStatus { param($Message) throw 'Status must be mocked' }
   function Test-Endpoint { param($Url) throw 'Endpoint must be mocked' }
 
   BeforeEach {
     $script:startupClock = [datetime]'2026-12-04T15:00:00'
     $script:serverReadyAt = $script:startupClock.AddSeconds(45)
     $script:webReadyAt = $script:startupClock.AddSeconds(115)
+    Mock Write-NetgridStatus {}
     Mock Get-Date { $script:startupClock }
     Mock Start-Sleep { param($Seconds) $script:startupClock = $script:startupClock.AddSeconds($Seconds) }
     Mock Test-Endpoint {
@@ -99,28 +101,60 @@ Describe "Bereitschaft beim Kaltstart" {
   }
 
   It "führt nach 45 Sekunden Serverstart und 70 Sekunden Webkompilierung weiter" {
-    Wait-Endpoint -Url 'http://192.168.68.58:8787/health' | Should Be $true
+    Wait-Endpoint -Service 'Spielserver' -Url 'http://192.168.68.58:8787/health' | Should Be $true
     $script:startupClock | Should Be $script:serverReadyAt
-    Wait-Endpoint -Url 'http://192.168.68.58:3100' | Should Be $true
+    Wait-Endpoint -Service 'Webclient' -Url 'http://192.168.68.58:3100' | Should Be $true
     $script:startupClock | Should Be $script:webReadyAt
   }
 
   It "verzögert einen bereits erreichbaren Server nicht" {
     $script:serverReadyAt = $script:startupClock
-    Wait-Endpoint -Url 'http://192.168.68.58:8787/health' | Should Be $true
+    Wait-Endpoint -Service 'Spielserver' -Url 'http://192.168.68.58:8787/health' | Should Be $true
     Assert-MockCalled Start-Sleep -Scope It -Times 0 -Exactly
   }
 
-  It "bricht bei dauerhaft fehlender Antwort nach zwei Minuten ab" {
+  It "nimmt den verspäteten Server an der bisherigen 120-Sekunden-Grenze an" {
+    $script:serverReadyAt = $script:startupClock.AddSeconds(120)
+    Wait-Endpoint -Service 'Spielserver' -Url 'http://192.168.68.58:8787/health' | Should Be $true
+    Assert-MockCalled Write-NetgridStatus -Scope It -Times 3 -Exactly -ParameterFilter { $Message -like 'Spielserver antwortet noch nicht*' }
+    Assert-MockCalled Write-NetgridStatus -Scope It -ParameterFilter { $Message -like 'Spielserver ist erreichbar*120 s*' }
+  }
+
+  It "prüft an der neuen Frist noch einmal die LAN-Adresse" {
+    $script:serverReadyAt = $script:startupClock.AddSeconds(180)
+    Wait-Endpoint -Service 'Spielserver' -Url 'http://192.168.68.58:8787/health' | Should Be $true
+    $script:startupClock | Should Be $script:serverReadyAt
+  }
+
+  It "wiederholt die LAN-Prüfung auch nach einer die Frist überschreitenden Anfrage" {
+    $script:attempts = 0
+    Mock Test-Endpoint {
+      $script:attempts++
+      $script:startupClock = $script:startupClock.AddSeconds(4)
+      return $script:attempts -eq 2
+    }
+    Wait-Endpoint -Service 'Webclient' -Url 'http://192.168.68.58:3100' -Seconds 3 | Should Be $true
+    $script:attempts | Should Be 2
+    Assert-MockCalled Start-Sleep -Scope It -Times 0 -Exactly
+  }
+
+  It "beendet das Warten bei Prozessende sofort und nennt den Exitcode" {
+    $process = [pscustomobject]@{ HasExited = $true; ExitCode = 17 }
+    Wait-Endpoint -Service 'Webclient' -Url 'http://192.168.68.58:3100' -StartedProcess $process | Should Be $false
+    Assert-MockCalled Test-Endpoint -Scope It -Times 0 -Exactly
+    Assert-MockCalled Write-NetgridStatus -Scope It -ParameterFilter { $Message -like '*Exitcode 17*' }
+  }
+
+  It "bricht bei dauerhaft fehlender Antwort nach drei Minuten ab" {
     $script:serverReadyAt = $script:startupClock.AddMinutes(10)
-    $deadline = $script:startupClock.AddSeconds(120)
-    Wait-Endpoint -Url 'http://192.168.68.58:8787/health' | Should Be $false
+    $deadline = $script:startupClock.AddSeconds(180)
+    Wait-Endpoint -Service 'Spielserver' -Url 'http://192.168.68.58:8787/health' | Should Be $false
     $script:startupClock | Should Be $deadline
   }
 
   It "beachtet weiterhin die kürzere Frist für die abschließende Zielseite" {
     $deadline = $script:startupClock.AddSeconds(10)
-    Wait-Endpoint -Url 'http://192.168.68.58:3100' -Seconds 10 | Should Be $false
+    Wait-Endpoint -Service 'Webclient' -Url 'http://192.168.68.58:3100' -Seconds 10 | Should Be $false
     $script:startupClock | Should Be $deadline
   }
 }
@@ -192,6 +226,7 @@ Describe "Buildkennung des laufenden Servers" {
 }
 
 Describe "Neustart bei neuer Buildkennung oder geänderter Netzwerkbindung" {
+  function Write-NetgridStatus { param($Message) }
   function Request-NetgridStartupRestart { param($Message) throw 'Dialog must be mocked' }
   function Write-LauncherLog { param($Message) throw 'Log must be mocked' }
   function Stop-PortListeners { param($Ports) throw 'Stop must be mocked' }
@@ -335,12 +370,14 @@ Describe "Buildkennung des aktuellen Checkouts" {
 }
 
 Describe "Startdiagnose bei spät antwortendem Server" {
+  function Write-NetgridStatus { param($Message) }
   function Test-Endpoint { param($Url) throw 'Endpoint must be mocked' }
   BeforeEach {
     $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot '..\start-netgrid.ps1'), [ref]$null, [ref]$null)
-    $diagnosticStatements = $ast.EndBlock.Statements | Where-Object {
-      $_.Extent.StartLineNumber -gt ($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.IfStatementAst] -and $_.Clauses[0].Item1.Extent.Text -eq '$browserReady -and $buildsMatch' }).Extent.EndLineNumber -and
-      $_.Extent.EndLineNumber -lt ($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.AssignmentStatementAst] -and $_.Left.Extent.Text -eq '$diagnostic' }).Extent.StartLineNumber
+    $startup = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Invoke-NetgridStartup' }, $true).Body
+    $diagnosticStatements = $startup.EndBlock.Statements | Where-Object {
+      $_.Extent.StartLineNumber -gt ($startup.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.IfStatementAst] -and $_.Clauses[0].Item1.Extent.Text -eq '$browserReady -and $buildsMatch' }).Extent.EndLineNumber -and
+      $_.Extent.EndLineNumber -lt ($startup.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.AssignmentStatementAst] -and $_.Left.Extent.Text -eq '$diagnostic' }).Extent.StartLineNumber
     }
     $diagnosticBranch = ($diagnosticStatements.Extent.Text -join "`n")
     Mock Test-Endpoint { $true }
@@ -368,10 +405,68 @@ Describe "Startdiagnose bei spät antwortendem Server" {
     $hint | Should Not Match 'startup_server_build_unavailable'
     $hint | Should Match 'startup_server_lan_not_ready'
   }
+  It "unterscheidet einen vorzeitig beendeten Server vom Timeout" {
+    Mock Test-Endpoint { $false }
+    $serverProcess = [pscustomobject]@{ HasExited = $true; ExitCode = 25 }
+    Invoke-Expression $diagnosticBranch
+    $hint | Should Match 'Exitcode 25.*startup_server_exited'
+    $hint | Should Not Match 'startup_server_timeout'
+  }
+  It "meldet den Prozessabbruch des Webclients separat" {
+    Mock Test-Endpoint { $false }
+    $serverReady = $true
+    $serverBuild = '1.0/10209/79a01bc74'
+    $webProcess = [pscustomobject]@{ HasExited = $true; ExitCode = 13 }
+    Invoke-Expression $diagnosticBranch
+    $hint | Should Match 'Exitcode 13.*startup_web_exited'
+    $hint | Should Not Match 'startup_web_timeout|startup_server_timeout'
+  }
   It "fragt bei fehlender lokaler Antwort keine Buildkennung ab" {
     Mock Test-Endpoint { $false }
     Invoke-Expression $diagnosticBranch
-    $hint | Should BeNullOrEmpty
+    $hint | Should Match 'startup_server_timeout'
     Assert-MockCalled Get-NetgridServerBuildIdentity -Scope It -Times 0 -Exactly
+  }
+}
+
+Describe "Gebündelter lokaler Spielserver" {
+  It "behält für Watch den TypeScript-Entwicklungsserver bei" {
+    Get-NetgridServerCommand -ProjectRoot $TestDrive -Watch | Should Be 'corepack pnpm --filter @netgrid/server dev'
+  }
+
+  It "startet bei Buildfehlern kein altes Paket und lädt nach Erfolg die neuen Quellen" {
+    $root = Join-Path $TestDrive 'Spiel mit Leerzeichen'
+    [void][IO.Directory]::CreateDirectory((Join-Path $root 'scripts'))
+    [void][IO.Directory]::CreateDirectory((Join-Path $root 'apps\server\dist'))
+    $builder = Join-Path $root 'scripts\build-local-server.mjs'
+    $entry = Join-Path $root 'apps\server\dist\local-server.mjs'
+    $log = Join-Path $root 'server.log'
+    [IO.File]::WriteAllText($entry, 'console.log("stale")')
+    [IO.File]::WriteAllText($builder, 'console.error("NETGRID local_server_build_failed"); process.exitCode = 17')
+    $cmd = (Get-NetgridServerCommand -ProjectRoot $root) + ' >> "' + $log + '" 2>&1'
+    & cmd.exe /d /c $cmd
+    $LASTEXITCODE | Should Be 17
+    Get-NetgridStartupDiagnostic -LogPath $log -StartOffset 0 | Should Match 'local_server_build_failed'
+    [IO.File]::WriteAllText($builder, 'import {writeFileSync} from "node:fs"; writeFileSync(new URL("../apps/server/dist/local-server.mjs", import.meta.url), "console.log(42)")')
+    & cmd.exe /d /c $cmd
+    $LASTEXITCODE | Should Be 0
+    $output = [IO.File]::ReadAllText($log)
+    $output | Should Match '42'
+    $output | Should Not Match 'stale'
+  }
+
+  It "erkennt Starter, Build und Server nur aus dem angegebenen Checkout" {
+    $root = Join-Path $TestDrive 'Eigener Checkout'
+    $other = Join-Path $TestDrive 'Fremder Checkout'
+    $cmd = 'cmd.exe /d /c set "HOST=0.0.0.0" && ' + (Get-NetgridServerCommand -ProjectRoot $root)
+    Test-NetgridBundledServerProcess $root 'cmd.exe' $cmd | Should Be $true
+    Test-NetgridBundledServerProcess $other 'cmd.exe' $cmd | Should Be $false
+    foreach ($path in @('apps\server\dist\local-server.mjs', 'scripts\build-local-server.mjs')) {
+      $line = '"C:\Program Files\nodejs\node.exe" "' + (Join-Path $root $path) + '"'
+      Test-NetgridBundledServerProcess $root 'node.exe' $line | Should Be $true
+      Test-NetgridBundledServerProcess $other 'node.exe' $line | Should Be $false
+      Test-NetgridBundledServerProcess $root 'node.exe' ($line.Replace('.mjs', '.mjs.test')) | Should Be $false
+      Test-NetgridBundledServerProcess $root 'powershell.exe' $line | Should Be $false
+    }
   }
 }
