@@ -718,9 +718,11 @@ function restrictedPoolCounterDisplays(
   )
     return undefined;
   const runStartQuote = quoteRunStartHostedCredits(state, id);
-  const tracePoolSource =
+  const traceCounterAsset =
     implementation?.remainingReplacementLongtail?.kind ===
-      "trace_bit_counter_pool_asset" ||
+    "trace_bit_counter_pool_asset";
+  const tracePoolSource =
+    traceCounterAsset ||
     implementation?.fortRunWindows?.some(
       (window) => window.kind === "corp_trace_bits_during_runs_on_this_fort",
     );
@@ -730,7 +732,7 @@ function restrictedPoolCounterDisplays(
     : restrictedPoolDisplayLabel(restrictedSource?.usableFor ?? []);
   return [
     {
-      id: "restricted_pool",
+      id: traceCounterAsset ? "trace_bit_counter_pool_asset" : "restricted_pool",
       amount,
       displayKind: "restricted_pool",
       label,
