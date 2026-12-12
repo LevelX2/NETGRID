@@ -88,8 +88,55 @@
   margin: 0;
   align-self: center;
 }
-.fortColumns .serverLeadBottom .zoneIdentityIcon {
+.fortColumns .serverLeadTop .serverContextButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.fortColumns .serverContextButton .zoneIdentityIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: transparent;
+}
+.fortColumns .serverRunButton.serverRunButtonSide {
+  min-width: 42px;
+  min-height: 44px;
+  padding: 3px;
+  gap: 2px;
+  color: var(--text);
+  border-color: var(--runner-zone-accent);
+  background: color-mix(in srgb, var(--runner-zone-accent) 15%, var(--panel));
+}
+.fortColumns .serverRunButton:enabled:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--runner-zone-accent) 32%, var(--panel));
+}
+.fortColumns .serverRunButton .serverRunActionIcon {
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.fortColumns .serverRunButton .costActionIcon {
+  width: 10px;
+  height: 10px;
+}
+.fortColumns .serverRunButton[data-tooltip]::before {
   display: none;
+}
+.fortColumns .serverLead .serverRunButton[data-tooltip]::after {
+  inset: calc(100% + 4px) 0 auto auto;
+  width: max-content;
+  max-width: 120px;
+  white-space: normal;
+  transform: none;
 }
 .fortColumns .server .pairedServerLane,
 .fortColumns .server .pairedServerLane .lane {

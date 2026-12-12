@@ -22,6 +22,8 @@ import { useLocale, useTranslations } from "use-intl/react";
 import type { BoardHighlight } from "../../app/action-cues";
 import {
   actionButtonLabel,
+  actionConsumesClick,
+  serverTargetIdForAction,
   iceModifierBadgesForServer,
   runPositionStatusLabel,
   serverBoardRows,
@@ -31,7 +33,11 @@ import {
 import { IcePositionBadge } from "../cards/CardBadges";
 import { CardView } from "../cards/CardView";
 import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
-import { useCardScaleSettings } from "../cards/card-display-settings";
+import {
+  useFittedRows,
+  useScaleBounds,
+  useZoneCardStyle,
+} from "./card-row-fit";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import { scoreCardStateBadges } from "../cards/ScoredAgendaState";
@@ -89,7 +95,7 @@ export function ActiveServerGrid({
   cardDisplayMode,
   boardZoneCollapsedFor,
   toggleBoardZoneCollapsed,
-  runActionForServer,
+  showRunActions = false,
   cardActionsFor,
   enrichCard,
   scoreAreaCardsBySide,
@@ -120,7 +126,7 @@ export function ActiveServerGrid({
   cardDisplayMode: CardDisplayMode;
   boardZoneCollapsedFor(key: string): boolean;
   toggleBoardZoneCollapsed(key: string): void;
-  runActionForServer(serverId: string): LegalAction | null;
+  showRunActions?: boolean;
   cardActionsFor(card: VisibleCard): LegalAction[];
   enrichCard(card: VisibleCard): DisplayVisibleCard;
   scoreAreaCardsBySide(side: Side): VisibleCard[];
@@ -136,12 +142,22 @@ export function ActiveServerGrid({
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = normalizeActionPresentationLocale(useLocale());
   const cardActionLabel = useBoardCardActionLabel(view);
-  const { archivePercent } = useCardScaleSettings();
+  const fitServers = useFittedRows("board");
+  const fitOpponentHand = useFittedRows("zone");
+  const opponentHandStyle = useZoneCardStyle(zoneCardsStyle);
+  const board = useScaleBounds("boardPercent");
+  const archive = useScaleBounds("archivePercent");
+  const fortLaneStyle = board.adaptive
+    ? ({
+        ...boardLaneStyle,
+        "--lane-card-scale": `var(--fitted-board-scale, ${board.max / 100})`,
+      } as CSSProperties)
+    : boardLaneStyle;
   const archiveLaneStyle = {
     ...boardLaneStyle,
-    "--lane-card-scale": String(
-      Math.max(CARD_SCALE_PERCENT_MIN / 100, archivePercent / 100),
-    ),
+    "--lane-card-scale": archive.adaptive
+      ? `var(--fitted-archive-scale, ${archive.max / 100})`
+      : String(Math.max(CARD_SCALE_PERCENT_MIN / 100, archive.max / 100)),
   } as CSSProperties;
   const handCardWidth =
     Number.parseFloat(
@@ -167,6 +183,19 @@ export function ActiveServerGrid({
     `lane ${lane.kind === "ice" ? "iceLane" : "rootLane"}${lane.kind === "ice" && lane.cards.length >= 7 ? " scrollableIceLane" : ""}`;
 
   const { columns } = useBoardLayout();
+  const liveRunner =
+    showRunActions &&
+    view.side === "runner" &&
+    !view.run &&
+    view.phase !== "setup";
+  const runs = liveRunner
+    ? view.legalActions.filter(
+        (action) =>
+          action.type === "start_run" &&
+          action.side === "runner" &&
+          action.payload?.runnerCostPenaltySupportContinuation !== true,
+      )
+    : [];
   const rows = serverBoardRows(view.servers, columns ? "runner" : view.side);
   const servers = rows.flatMap((row) => row.servers);
   const choice = view.pendingChoice;
@@ -179,7 +208,7 @@ export function ActiveServerGrid({
       ? servers.filter((s) => visibleServerCards(s).some(isCandidate))
       : [];
   const grid = (
-    <div className="serverGrid">
+    <div className="serverGrid" ref={fitServers}>
       {(columns ? [{ kind: "columns", servers }] : rows).map((row) =>
         row.servers.length > 0 ? (
           <div
@@ -188,9 +217,13 @@ export function ActiveServerGrid({
             data-testid={`server-row-${row.kind}`}
           >
             {row.servers.map((server) => {
-              const zoneLabel = localizedServerDisplayLabel(
-                server.id,
-                locale,
+              const zoneLabel = localizedServerDisplayLabel(server.id, locale);
+              const zoneIcon = (
+                <ZoneIdentityIcon
+                  side="corp"
+                  kind={serverZoneIdentityIconKind(server.id)}
+                  label={zoneLabel}
+                />
               );
               const countLabel =
                 server.id === "hq"
@@ -219,10 +252,30 @@ export function ActiveServerGrid({
                               : (view.opponent.discardCount ?? 0),
                         })
                       : null;
-              const runAction = runActionForServer(server.id);
+              const offers = runs.filter(
+                (action) => serverTargetIdForAction(action) === server.id,
+              );
+              const direct = offers.length === 1 ? offers[0] : undefined;
+              const runLabel = direct
+                ? t("startAction", {
+                    action: actionButtonLabel(
+                      direct,
+                      cardPresentationsById,
+                      locale,
+                    ),
+                  })
+                : t(offers.length ? "chooseRun" : "runUnavailable", {
+                    server: zoneLabel,
+                  });
+              const selectServer = () =>
+                onSelectActionContext({
+                  kind: "server",
+                  id: server.id,
+                  label: zoneLabel,
+                });
               const lanes = serverLanesForSide(view.side, server);
               const serverLaneStyle =
-                server.id === "archives" ? archiveLaneStyle : boardLaneStyle;
+                server.id === "archives" ? archiveLaneStyle : fortLaneStyle;
               const isOwnCorpHq = view.side === "corp" && server.id === "hq";
               const isOpponentCorpHq =
                 view.side === "runner" && server.id === "hq";
@@ -450,15 +503,11 @@ export function ActiveServerGrid({
                       <div className="serverLeadTop">
                         <button
                           className={`serverContextButton serverContextSideButton rigGroupSideLabel ${zoneSideClass("corp")}`}
+                          aria-label={zoneLabel}
                           type="button"
-                          onClick={() =>
-                            onSelectActionContext({
-                              kind: "server",
-                              id: server.id,
-                              label: zoneLabel,
-                            })
-                          }
+                          onClick={selectServer}
                         >
+                          {columns && zoneIcon}
                           {zoneLabel}
                         </button>
                         {countLabel !== null ? (
@@ -469,45 +518,36 @@ export function ActiveServerGrid({
                           </span>
                         ) : null}
                       </div>
-                      {runAction ? (
+                      {offers.length > 0 || (columns && liveRunner) ? (
                         <button
                           className="serverRunButton serverRunButtonSide serverRunButtonCorner"
                           type="button"
-                          onClick={() => onAction(runAction)}
-                          disabled={actionDisabled}
-                          aria-label={t("startAction", {
-                            action: actionButtonLabel(
-                              runAction,
-                              cardPresentationsById,
-                              locale,
-                            ),
-                          })}
-                          data-tooltip={actionButtonLabel(
-                            runAction,
-                            cardPresentationsById,
-                            locale,
-                          )}
+                          onClick={
+                            direct ? () => onAction(direct) : selectServer
+                          }
+                          disabled={actionDisabled || !offers.length}
+                          aria-label={runLabel}
+                          data-tooltip={runLabel}
                           data-testid="server-run-action"
                           data-server-id={server.id}
                           style={columns ? serverLaneStyle : undefined}
                         >
                           <span className="serverRunGlyph" aria-hidden="true">
-                            <RunIcon size={14} />
+                            <RunIcon size={columns ? 17 : 14} />
                           </span>
                           <span
                             className="serverRunActionIcon"
                             aria-hidden="true"
                           >
-                            <span className="costActionIcon" />
+                            {direct && actionConsumesClick(direct) && (
+                              <span className="costActionIcon" />
+                            )}
+                            {(columns || !direct) && t("runShort")}
                           </span>
                         </button>
                       ) : null}
                       <div className="serverLeadBottom">
-                        <ZoneIdentityIcon
-                          side="corp"
-                          kind={serverZoneIdentityIconKind(server.id)}
-                          label={zoneLabel}
-                        />
+                        {!columns && zoneIcon}
                         <ZoneCollapseButton
                           side="corp"
                           label={zoneLabel}
@@ -582,9 +622,10 @@ export function ActiveServerGrid({
                                 {opponentCorpHqPreviewCards.length > 0 ? (
                                   <div
                                     className="corpOpponentHqPreview"
+                                    ref={fitOpponentHand}
                                     style={
                                       {
-                                        ...zoneCardsStyle,
+                                        ...opponentHandStyle,
                                         "--corp-hq-visible-steps": String(
                                           Math.max(
                                             0,

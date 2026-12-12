@@ -407,6 +407,7 @@ export default function ReplayPage() {
         <CardScaleSettingsContext.Provider
           value={{
             tooltipPercent: cardScaleSettings.cardTooltipScalePercent,
+            minimums: cardScaleSettings.minimums,
             handPercent: cardScaleSettings.cardHandScalePercent,
             archivePercent: cardScaleSettings.cardArchiveScalePercent,
             zonePercent: cardScaleSettings.cardZoneScalePercent,

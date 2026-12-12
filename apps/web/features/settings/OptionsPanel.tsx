@@ -1,4 +1,5 @@
 import { BoardLayoutSettings } from "../game-board/BoardLayout";
+import { useCardScaleSettings } from "../cards/card-display-settings";
 import {
   Activity,
   CircleHelp,
@@ -41,6 +42,7 @@ import {
   normalizeCardTooltipHoverDelayMs,
   normalizeCueAutoDismissMs,
   type ActionPanelMode,
+  type ScalableZone,
   type AiPacingMode,
   type CardDisplayMode,
   type CardLanguage,
@@ -970,7 +972,9 @@ function CardSizeSettings({
         max={CARD_SCALE_PERCENT_MAX}
         onChange={onTooltipPercent}
       />
+      <p className="meta">{t("rangeHelp")}</p>
       <CardSizeSliderRow
+        zone="handPercent"
         label={t("hand")}
         value={handPercent}
         min={CARD_SCALE_PERCENT_MIN}
@@ -979,6 +983,7 @@ function CardSizeSettings({
       />
       <CardSizeSliderRow
         label={t("archives")}
+        zone="archivePercent"
         value={archivePercent}
         min={CARD_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
@@ -986,6 +991,7 @@ function CardSizeSettings({
       />
       <CardSizeSliderRow
         label={t("stackHeap")}
+        zone="zonePercent"
         value={zonePercent}
         min={CARD_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
@@ -993,6 +999,7 @@ function CardSizeSettings({
       />
       <CardSizeSliderRow
         label={t("boardRemotes")}
+        zone="boardPercent"
         value={boardPercent}
         min={CARD_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
@@ -1000,6 +1007,7 @@ function CardSizeSettings({
       />
       <CardSizeSliderRow
         label={t("rig")}
+        zone="rigPercent"
         value={rigPercent}
         min={CARD_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
@@ -1007,6 +1015,7 @@ function CardSizeSettings({
       />
       <CardSizeSliderRow
         label={t("specialZones")}
+        zone="specialZonePercent"
         value={specialZonePercent}
         min={CARD_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
@@ -1017,18 +1026,60 @@ function CardSizeSettings({
 }
 
 function CardSizeSliderRow({
+  zone,
   label,
   value,
   min,
   max,
   onChange,
 }: {
+  zone?: ScalableZone;
   label: string;
   value: number;
   min: number;
   max: number;
   onChange(value: number): void;
 }) {
+  const { minimums, setMinimum } = useCardScaleSettings();
+  const t = useTranslations("Settings.cardSizes");
+  if (zone && setMinimum) {
+    const low = minimums?.[zone] ?? value;
+    return (
+      <div className="cardSizeRange" role="group" aria-label={label + " (%)"}>
+        <span>{label}</span>
+        {(["min", "max"] as const).map((bound) => {
+          const current = bound === "min" ? low : value;
+          return (
+            <label key={bound}>
+              {t(bound)}
+              <input
+                type="range"
+                min={min}
+                max={max}
+                step={CARD_SCALE_PERCENT_STEP}
+                aria-label={label + " · " + t(bound)}
+                aria-valuetext={current + "%"}
+                value={current}
+                onChange={(event) => {
+                  const next = normalizeCardScalePercent(
+                    event.target.value,
+                    min,
+                    max,
+                  );
+                  setMinimum(
+                    zone,
+                    bound === "min" ? next : Math.min(low, next),
+                  );
+                  onChange(bound === "max" ? next : Math.max(value, next));
+                }}
+              />
+              <strong>{current}%</strong>
+            </label>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <label className="cardSizeSliderRow">
       <span>{label}</span>

@@ -92,9 +92,21 @@ Reihenfolge HQ, F&E, Archiv, numerisch sortierte Remotes. Die eigene Seite
 liegt unten. ICE 1 liegt am nächsten am Fort. Die Bildfläche dreht sich
 90° nach links, Positionsnummern, Menüs und Textkarten bleiben aufrecht.
 Die Fortreihe steht mittig, solange sie vollständig ins Fenster passt.
-Bei Überbreite bleibt der Anfang der Reihe erreichbar. Die Fortwahl und
-der Rücksprung zum Run ergänzen horizontales Scrollen.
+Vor jedem Fortnamen steht das gemeinsame `ZoneIdentityIcon` des Forts.
+Bei Überbreite bleibt der Anfang der Reihe erreichbar. Nur wenn die Reihe
+horizontal scrollbar ist, erscheint „Fort anzeigen“. Der Rücksprung zum
+laufenden Run bleibt unabhängig davon verfügbar.
 Bei verändertem Ziel oder ICE-Index rückt die aktuelle Position ins Bild.
+
+Im aktiven Spiel zeigt die Spielmatte dem Runner vor einem Run den
+Run-Knopf neben jedem Fortnamen. Ein einzelnes `start_run`-Angebot für
+dieses Fort startet den Run direkt, einschließlich eines Bonus-Runs.
+Das Aktionssymbol erscheint nur für einen angebotenen Klickpreis.
+Bei mehreren Angeboten öffnet der Knopf die Fortauswahl im Aktionsbereich.
+Ohne Angebot bleibt der Knopf deaktiviert. Die Fortzuordnung folgt
+`serverTargetIdForAction`. Die Fortsetzung einer unterbrochenen Zahlung
+bleibt im Aktionsbereich. Korp, Replay und KI-Beobachtung zeigen keine
+Run-Knöpfe an den Forts.
 
 Bis zu zwei installierte Karten stehen direkt im Fort. Ab drei Karten
 öffnet die gezählte Vorschau einen Dialog mit allen Karten in der für die
@@ -138,6 +150,27 @@ Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.
 
+## Kartengrößen im Spielfeld
+
+Für Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen legt der
+Spieler jeweils eine Unter- und Obergrenze fest. Gleiche Werte behalten
+die feste Skalierung bei. Die Tooltipgröße bleibt ein Einzelwert.
+Die Einstellungen werden lokal gespeichert und gelten auch bei der
+Wiedergabe für die dort verwendeten Spielfeldkomponenten.
+
+`card-row-fit.ts` bestimmt bei der kleinsten erlaubten Größe die nötige
+Reihenzahl und sucht in Schritten von fünf Prozentpunkten die größte
+Größe mit derselben Reihenzahl. Nach jedem nötigen Umbruch darf die
+Darstellung wieder wachsen. Für Gruppen zählen die tatsächlichen
+Kartenplätze einschließlich gehosteter Gruppen. Überstehende Marker
+belegen keinen eigenen Platz. Bei Forts mit Archiv wachsen die beiden
+Skalierungen gemeinsam innerhalb ihrer jeweiligen Grenzen.
+
+Die Fortspalten auf der Spielmatte, der Handfächer und die Handyhand
+bleiben einreihig. Reicht der Platz am Minimum nicht aus, bleiben
+Überlagerung bzw. horizontales Scrollen verfügbar. Im klassischen HQ
+gilt weiterhin die Obergrenze von zwei Handreihen.
+
 ## Spielerleisten
 
 Die Einstellung `handInfo` aktiviert im Spiel aus Spielerperspektive
@@ -146,13 +179,17 @@ Fensterrand. Eine fixierte Hand liegt direkt darüber. Die Handkartenzahl
 steht einmal mittig unter dem Fächer. Die Leisten können unabhängig von
 der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
-Zug und übrige Aktionen stehen bei der Seite am Zug. Aktionen und
-Bedienelemente bleiben im Aktionsbereich. Die eigene Leiste zeigt am
-Desktop auch die aktuelle Auswahl oder Run-Position.
+Zug und übrige Aktionen stehen bei der Seite am Zug. Das Pausensymbol
+in der eigenen Leiste schaltet den Halt im nächsten legalen Reaktions-
+oder Rez-Fenster. Aktionen und der Knopf zum Loslösen bleiben im
+Aktionsbereich. Die eigene Leiste zeigt am Desktop auch die aktuelle
+Auswahl oder Run-Position. Die Hilfetexte liegen über dem Handfächer.
 
 `MatchClockProvider` versorgt beide Spieleruhren und die gemeinsame
 Anzeige für Match- und Entscheidungszeit mit derselben Zeitbasis.
-Ohne Spielerleisten zeigt `MatchClockCluster` auch die Spieleruhren.
+Mit Spielerleisten stehen Match- und Entscheidungszeit oben bei der
+gegnerischen Uhr, die eigene Uhr unten. Ohne Spielerleisten zeigt
+`MatchClockCluster` alle Zeiten über dem Spielfeld.
 
 Im Hochformat bis 600 CSS-Pixel bestimmt der Spielstandsstreifen die
 Anzeige der Spielerleisten. „Auto“ und „Ein“ aktivieren sie, „Aus“ lässt
@@ -470,6 +507,11 @@ Beträge und angebotene variable Kosten wie `X`. Maßgeblich ist die gemeinsame
 [Credit-Layoutvorgabe](../card-rules/card-rule-text-formatting-spec.md#credit-symbol)
 für UI, Kartenbilder, Textkarten, Tooltips und Kostenbuttons.
 
+Für das sichtbare Guthaben verwenden Statusfelder, Spielstandsstreifen
+und Guthabenänderungen das achteckige C der Kartenzähler
+(`cardCreditCounterIcon`) mit dem Betrag rechts daneben.
+Der Auffrischungspfeil bleibt wiederkehrenden Guthaben auf Karten vorbehalten.
+
 Chronik und Aktionsknöpfe verwenden gemeinsam
 `features/credits/CreditAmount.tsx`: eine schwarze Münze mit hellem gezacktem
 Rand und dem vollständigen Betrag als weißer Zahl. In der Chronik gilt dies
@@ -547,7 +589,9 @@ Während eines Runs verwendet die Kartenanzeige für bekanntes, gerezztes ICE
 an der aktuellen oder einer noch kommenden Position die `encounterStrength`
 aus seiner Engine-Quote `effectiveRunQuote`. Dadurch erscheinen auch
 kumulierte laufbezogene Stärkeboni wie die von Coyote im normalen
-Stärke-Badge. Bereits passierte ICE und andere Server behalten ihre aktuelle
+Stärke-Badge. Begegnungsstärken sind vorzeichenbehaftete sichere Ganzzahlen.
+Nur die Engine wendet die für den jeweiligen Effekt geltende Untergrenze an.
+Bereits passierte ICE und andere Server behalten ihre aktuelle
 Stärke. Bei Bezahlung zum Aufheben eines Bonus sowie bei Runende aktualisiert
 sich die Anzeige aus dem neuen PlayerView. Spieltisch, Run-Fenster, Tooltip
 und Replay verwenden dieselbe Darstellung; der autoritative PlayerView bleibt

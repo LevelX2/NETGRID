@@ -38,7 +38,20 @@ export type CardTooltipSettings = {
   language: CardLanguage;
 };
 
+export const scalableZones = [
+  "handPercent",
+  "archivePercent",
+  "zonePercent",
+  "boardPercent",
+  "rigPercent",
+  "specialZonePercent",
+] as const;
+export type ScalableZone = (typeof scalableZones)[number];
+export type ScaleMinimums = Partial<Record<ScalableZone, number>>;
+
 export type CardScaleSettings = {
+  minimums?: ScaleMinimums;
+  setMinimum?: (zone: ScalableZone, percent: number) => void;
   tooltipPercent: number;
   handPercent: number;
   archivePercent: number;

@@ -112,7 +112,7 @@ export function enrichVisibleCard(
     card.memoryCost,
     detail.numeric.memoryCost,
   );
-  addNumeric(enriched, "strength", card.strength, detail.numeric.strength);
+  addNumeric(enriched, "strength", enriched.strength, detail.numeric.strength);
   addPrintedStrength(enriched, detail.numeric.strength);
   addNumeric(enriched, "rezCost", card.rezCost, detail.numeric.rezCost);
   addNumeric(enriched, "trashCost", card.trashCost, detail.numeric.trashCost);
@@ -195,8 +195,7 @@ function remainingIceEncounterStrength(
     quote.iceInstanceId !== card.instanceId ||
     quote.iceDefinitionId !== card.definitionId ||
     typeof encounterStrength !== "number" ||
-    !Number.isSafeInteger(encounterStrength) ||
-    encounterStrength < 0
+    !Number.isSafeInteger(encounterStrength)
   )
     throw new Error("ice_display_encounter_strength_quote_invalid");
   return encounterStrength;
@@ -265,7 +264,7 @@ export function iceStrengthBadgeValue(
   ) {
     return null;
   }
-  return Math.max(0, Math.floor(card.strength));
+  return Math.floor(card.strength);
 }
 
 export function aiBoonRunStrengthBadgeValue(

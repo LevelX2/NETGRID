@@ -181,7 +181,6 @@ import {
   runnerRigMemorySummary,
   serializeCuePositionPreference,
   shouldUseFieldCardChoice,
-  serverDisplayLabel,
   splitLegalActions,
   type ActionContext,
   type CuePositionPreference,
@@ -471,6 +470,7 @@ import {
 import {
   ActionPanelDockPlaceholder,
   CostChips,
+  PriorityWindowHoldToggle,
 } from "../features/actions/ActionControls";
 import {
   LegalActionsPanel,
@@ -1067,6 +1067,8 @@ export default function Page() {
   const [cardTooltipSettingsLoaded, setCardTooltipSettingsLoaded] =
     useState(false);
   const {
+    minimums,
+    setMinimum,
     cardTooltipScalePercent,
     cardHandScalePercent,
     cardArchiveScalePercent,
@@ -3386,19 +3388,6 @@ export default function Page() {
     setPaymentSupportPreselection(next);
     paymentSupportSubmittedKeyRef.current = null;
     setNotice(noticeT("paymentMarked", { ability: ability.label }));
-  };
-  const runActionForServer = (serverId: string): LegalAction | null => {
-    const serverContext = {
-      kind: "server" as const,
-      id: serverId,
-      label: serverDisplayLabel(serverId),
-    };
-    const runActions = legalActionSplit.contextualActions.filter(
-      (action) =>
-        action.type === "start_run" &&
-        actionMatchesContext(action, serverContext),
-    );
-    return runActions.length === 1 ? runActions[0]! : null;
   };
   const activeRunTargetIds = activeView ? runTargetServerIds(activeView) : [];
   const activeRunIceId = activeView ? activeRunIceInstanceId(activeView) : null;
@@ -6308,6 +6297,8 @@ export default function Page() {
     return provideBoardLayout(
       <CardScaleSettingsContext.Provider
         value={{
+          minimums,
+          setMinimum,
           tooltipPercent: cardTooltipScalePercent,
           handPercent: cardHandScalePercent,
           archivePercent: cardArchiveScalePercent,
@@ -6964,6 +6955,18 @@ export default function Page() {
       {!playerBars && scoredActions}
     </PlayerPanel>
   );
+  const matchClock =
+    activeMatchClockAnchor || payload.playerClock ? (
+      <MatchClockCluster
+        anchor={activeMatchClockAnchor}
+        showPlayerClocks={!playerBars}
+        scopeLabel={
+          payload.winner
+            ? gameT("gameEnded")
+            : matchTimerScopeLabel(activeView, payload.playerView.legalActions)
+        }
+      />
+    ) : null;
   const statusFor = (side: Side) => (
     <>
       {side === activeView.side ? playerPanel : opponentPanel}
@@ -6977,7 +6980,12 @@ export default function Page() {
               activeAiSide={aiTurnPresentation?.activeAiSide ?? undefined}
             />
           )}
-        <BarClock side={side} />
+        {side === activeView.side && !matchEnded && (
+          <PriorityWindowHoldToggle
+            enabled={priorityWindowHoldEnabled}
+            onToggle={setPriorityWindowHoldEnabled}
+          />
+        )}
         {side === activeView.side && !phoneBoard && (
           <HandContext
             info={activeView}
@@ -6987,6 +6995,10 @@ export default function Page() {
             }
           />
         )}
+        <div className="barTimes">
+          {side === otherSide && matchClock}
+          <BarClock side={side} />
+        </div>
       </div>
     </>
   );
@@ -7127,6 +7139,8 @@ export default function Page() {
   return provideBoardLayout(
     <CardScaleSettingsContext.Provider
       value={{
+        minimums,
+        setMinimum,
         tooltipPercent: cardTooltipScalePercent,
         handPercent: cardHandScalePercent,
         archivePercent: cardArchiveScalePercent,
@@ -7578,20 +7592,7 @@ export default function Page() {
                         className="board boardPanel"
                         data-testid="active-board"
                       >
-                        {activeMatchClockAnchor || payload.playerClock ? (
-                          <MatchClockCluster
-                            anchor={activeMatchClockAnchor}
-                            showPlayerClocks={!playerBars}
-                            scopeLabel={
-                              payload.winner
-                                ? gameT("gameEnded")
-                                : matchTimerScopeLabel(
-                                    activeView,
-                                    payload.playerView.legalActions,
-                                  )
-                            }
-                          />
-                        ) : null}
+                        {!playerBars && matchClock}
                         {activeView.side === "corp" ? (
                           <section
                             className="opponentRunnerBoardStrip"
@@ -7681,7 +7682,7 @@ export default function Page() {
                           cardDisplayMode={cardDisplayMode}
                           boardZoneCollapsedFor={boardZoneCollapsedFor}
                           toggleBoardZoneCollapsed={toggleBoardZoneCollapsed}
-                          runActionForServer={runActionForServer}
+                          showRunActions={!isAiVsAiMatch && !matchEnded}
                           cardActionsFor={cardActionsFor}
                           enrichCard={enrichCard}
                           scoreAreaCardsBySide={scoreAreaCardsBySide}

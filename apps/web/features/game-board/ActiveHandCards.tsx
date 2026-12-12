@@ -1,5 +1,6 @@
 import type { Side, VisibleCard } from "@netgrid/shared";
-import type { CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
+import { useFittedHandStyle } from "./card-row-fit";
 
 import type { ActionContext } from "../../app/action-board-ui";
 import type {
@@ -58,6 +59,13 @@ export function ActiveHandCards({
   const cardActionLabel = useBoardCardActionLabel(view);
   const isCorp = view.side === "corp";
   const hand = view.own.gripOrHq;
+  const phoneRow = useRef<HTMLDivElement>(null);
+  const phoneStyle = useFittedHandStyle(
+    phoneRow,
+    handCardsStyle,
+    phone ? hand.length : 0,
+    "phone",
+  );
 
   const cards = hand.map((card) => {
     const displayCard = enrichCard(card);
@@ -104,7 +112,7 @@ export function ActiveHandCards({
 
   if (phone)
     return (
-      <div className="phoneHandCards" style={handCardsStyle}>
+      <div className="phoneHandCards" ref={phoneRow} style={phoneStyle}>
         {cards}
       </div>
     );
