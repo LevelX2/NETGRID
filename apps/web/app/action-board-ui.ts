@@ -14,6 +14,7 @@ import type { AccessPresentationId } from "./access-reveal-ui";
 import {
   readInstalledBreakerCounterSource,
   programInstallMemoryForSelection,
+  RULES_FORMAT_PRESENTATION,
   isCardDefinitionId,
   isRemoteServerId,
   maintenanceWindowGermanCardTerms,
@@ -4445,6 +4446,26 @@ export function fieldCardChoiceInfo(
   const exactSelection = minSelections === maxSelections;
   const canSubmit =
     selectedCount >= minSelections && selectedCount <= maxSelections;
+  if (choice.presentationKey === "unique_cleanup") {
+    const card = choice.options[0]?.card;
+    if (!view || !card?.known) throw Error("unique_choice_context_missing");
+    const title = requirePublicCardTitle(
+      card.definitionId,
+      cardPresentationsById,
+      normalizeActionPresentationLocale(locale),
+    );
+    return {
+      title: `${title} · Unique`,
+      prompt: actionPresentationText(locale, "choiceUniqueFormat", {
+        format: RULES_FORMAT_PRESENTATION[view.rulesFormatId].name,
+      }),
+      counterLabel: `${selectedCount}/${maxSelections}`,
+      canSubmit,
+      canClear: selectedCount > 0,
+      submitLabel: actionPresentationText(locale, "choiceUniqueConfirm"),
+      clearLabel: actionPresentationText(locale, "choiceClearSelection"),
+    };
+  }
   const install = runnerProgramInstallTrashChoiceInfo(
     choice,
     view,
@@ -5767,6 +5788,32 @@ export function choiceOptionPresentationLabel(
         metadata.amount < 1
       )
         throw Error("unique_copy_presentation_missing");
+      if (view && choice.side === "runner") {
+        const rig = view.own.rig ?? [];
+        const copy = rig.find((c) => c.instanceId === option.value);
+        if (!copy?.known || copy.instanceId !== option.card?.instanceId)
+          throw Error("unique_rig_copy_missing");
+        const marker = runnerRigCardInstanceMarker(rig, copy.instanceId);
+        if (!marker) throw Error("unique_rig_copy_marker_missing");
+        const kind = metadata.optionKind;
+        if (kind !== "unique_new" && kind !== "unique_existing" && kind !== "unique_copy")
+          throw Error("unique_copy_kind_invalid");
+        const label =
+          kind === "unique_new"
+            ? actionPresentationText(locale, "choiceUniqueNew")
+            : kind === "unique_existing"
+              ? actionPresentationText(locale, "choiceUniqueExisting")
+              : cardTitle;
+        const host = copy.hostedOn
+          ? rigHostLabel(
+              view,
+              copy.hostedOn,
+              cardPresentationsById,
+              normalizedLocale,
+            )
+          : undefined;
+        return [`${label} ${marker}`, host].filter(Boolean).join(" · ");
+      }
       const key =
         metadata.optionKind === "unique_new"
           ? "choiceUniqueKeepNew"

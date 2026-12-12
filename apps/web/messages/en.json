@@ -520,9 +520,9 @@
       },
       "matchFormat": {
         "single_game": "Single game",
-        "two_game_side_swap": "Match series",
-        "fixed_pairing_repeat": "Repeated pairing",
-        "rules_match": "Rules match"
+        "two_game_side_swap": "Swap sides",
+        "fixed_pairing_repeat": "Fixed sides",
+        "rules_match": "Single game"
       },
       "gameCount": "{count, plural, one {# game} other {# games}}",
       "host": "Host",
@@ -584,10 +584,10 @@
         "ai_vs_ai": "AI vs AI"
       },
       "matchFormat": {
-        "single_game": "Rules match",
-        "rules_match": "Rules match",
-        "two_game_side_swap": "Private match series",
-        "fixed_pairing_repeat": "Repeated pairing"
+        "single_game": "Single game",
+        "rules_match": "Single game",
+        "two_game_side_swap": "Swap sides",
+        "fixed_pairing_repeat": "Fixed sides"
       },
       "gameNumber": "Game {number}/{total}",
       "agendaScoreAria": "Final score Runner {runner} to Corp {corp}",
@@ -725,23 +725,22 @@
         }
       },
       "format": {
-        "rules_match": {
-          "title": "Rules match",
-          "description": "One game using the selected rules"
-        },
         "two_game_side_swap": {
-          "title": "Match series",
-          "description": "Multiple games with side swaps"
+          "title": "Swap sides",
+          "description": "Play 2 to 6 games. Switch sides after each game and use the deck for that side. In two games, everyone plays Runner once and Corp once."
         },
         "fixed_pairing_repeat": {
-          "title": "Repeat pairing",
-          "description": "Multiple games with the same sides and decks"
+          "title": "Fixed sides",
+          "description": "Play 1 to 6 games. Each player keeps the same side and deck. Decks are shuffled before each game."
         }
       },
-      "seriesGames": "Games in the series",
-      "seriesHelp": "Sides swap after every game.",
-      "repeatHelp": "Sides and selected decks stay the same in every game.",
-      "seriesAriaLabel": "Games in the match series",
+      "singleHelp": "The match ends after one game.",
+      "repeatHelp": "Sides and decks stay the same. Decks are shuffled before each game.",
+      "pairHelp": "Play once as Runner and once as Corp. Both games count towards one total.",
+      "seriesHelp": "Switch sides after each game. Each player plays {count} games as Runner and {count} as Corp.",
+      "oddSeriesHelp": "Switch sides after each game. Each player plays their starting side one extra time.",
+      "seriesScoring": "For 2 or more games, add up the match points from all games. A win earns 10 points. Otherwise, you score your agenda points.",
+      "seriesAriaLabel": "Number of games",
       "gameCount": "{count, plural, one {# game} other {# games}}",
       "cardPool": "Card pool",
       "rulesFormat": "Rules format"
@@ -832,7 +831,7 @@
         "aiVsAi": "AI vs AI",
         "series": "{count} games with side swaps",
         "fixedPairingRepeat": "{count} games with the same sides and decks",
-        "rulesMatch": "Rules match to 7 agenda points",
+        "rulesMatch": "Single game to 7 agenda points",
         "testSetup": "Test setup with both deck pairs",
         "joinerDecks": "Participant B chooses decks when joining",
         "aiPolicy": {
@@ -938,10 +937,10 @@
       "matchFormat": {
         "single_game": "Single game",
         "quick_match": "Quick Match",
-        "rules_match": "Rules match"
+        "rules_match": "Single game"
       },
-      "matchSeries": "{count, plural, one {Match series · # game} other {Match series · # games}}",
-      "fixedPairingRepeat": "{count, plural, one {Repeated pairing · # game} other {Repeated pairing · # games}}",
+      "matchSeries": "{count, plural, one {Swap sides · # game} other {Swap sides · # games}}",
+      "fixedPairingRepeat": "{count, plural, one {Fixed sides · # game} other {Fixed sides · # games}}",
       "agendaTargetHelp": "Agenda points required to win the game.",
       "agendaTarget": "Target {count} agenda points",
       "playerTimeHelp": "Player-time setting for this match.",
@@ -1700,9 +1699,9 @@
       },
       "format": {
         "single_game": "Single game",
-        "rules_match": "Standard game",
-        "two_game_side_swap": "Match series",
-        "fixed_pairing_repeat": "Repeated pairing"
+        "rules_match": "Single game",
+        "two_game_side_swap": "Swap sides",
+        "fixed_pairing_repeat": "Fixed sides"
       },
       "reason": {
         "agenda_points": "The decisive agenda points were reached.",

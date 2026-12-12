@@ -27,11 +27,13 @@ it("registers the approved bilingual Common and revalidates the native four-cred
   expect(Object.keys(view.localizations!).sort()).toEqual(["de", "en"]);
   expect(view.localizations!.de).toMatchObject({
     title: "Schleiereule",
+    flavorText: cardSpec.text.localizations.de.flavorText,
     rulesText:
-      "→ Trace 4: Bei Erfolg erhält der Runner 1 Tag.\n→ Beende den Run.",
+      "→ Aufspüren 4: Bei Erfolg erhält der Runner 1 Tag.\n→ Beende den Run.",
   });
   expect(view.localizations!.en).toMatchObject({
     title: "Barn Owl",
+    flavorText: cardSpec.text.flavorText,
     rulesText:
       "→ Trace 4: If successful, the Runner takes 1 tag.\n→ End the run.",
   });

@@ -98,6 +98,7 @@ export function LegalActionsPanel({
   onChoiceOptions,
   onDiscardChoiceToggle,
   onFieldCardChoiceClear,
+  onFieldCardChoiceToggle,
   onPriorityWindowHoldEnabled,
   onFloatPanel,
   enrichCard,
@@ -133,6 +134,7 @@ export function LegalActionsPanel({
   ): void;
   onDiscardChoiceToggle(optionId: SelectionId): void;
   onFieldCardChoiceClear(): void;
+  onFieldCardChoiceToggle?(optionIds: SelectionId[]): void;
   onPriorityWindowHoldEnabled(enabled: boolean): void;
   onFloatPanel?: (() => void) | undefined;
   enrichCard(card: VisibleCard): DisplayVisibleCard;
@@ -284,6 +286,7 @@ export function LegalActionsPanel({
           disabled={disabled}
           highlighted={highlighted}
           onClear={onFieldCardChoiceClear}
+          onToggle={onFieldCardChoiceToggle}
           onChoiceOptions={onChoiceOptions}
         />
       );
