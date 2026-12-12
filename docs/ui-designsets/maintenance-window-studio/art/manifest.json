@@ -2171,6 +2171,20 @@
       "sha256": "2f2da85a1a1470893eae84df563638fb52a724a5d6690df510f642799133738b",
       "promptFile": "wo-ist-die-lieferung-13617be9.prompt.txt",
       "brief": "Originale gemalte Cyberpunk-Illustration für die Runner-Prep: Ein gedrungener älterer Mann mit Glatze, grauem Schnurrbart, ockerfarbenem Kuriermantel und dunklen Handschuhen lenkt mit einer fragenden Geste ab und schiebt genau ein wartendes, geripptes Ersatzmodul mit korallenrotem Anschluss in den Rückführschacht derselben Servicebucht. Die fest montierte Hostanlage bleibt intakt. Prägnante Silhouetten, vereinfachte Formen und Pinselstruktur mit kräftigem Petrol, Korallrot und Ocker verbinden Konzern-Noir und industrielle Infrastruktur. Breites Rohbild mit tief und mittig angeordneter Handlung; die natürliche Hallenarchitektur reicht ohne künstlichen Titelbalken bis zum oberen Rand und bietet Reserve für den späteren Prep-Zuschnitt. Keine Schrift, Logos oder Kartenrahmen."
+    },
+    {
+      "id": "vorschaltrelais-b70adfaca462-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-c5f8cf21-cdea-4165-8e66-9bed7b67bba0",
+      "title": {
+        "de": "Vorschaltrelais",
+        "en": "Prestage Relay"
+      },
+      "artifactHash": "b70adfaca46238bc0974cc2d800b81f730548366da483680115e95a95d740a7e",
+      "status": "draft",
+      "file": "vorschaltrelais-b70adfaca462-v1.png",
+      "sha256": "63eed6b52942c3e61c9aaedaa46b055272a93e80fe49949cfe537c0e1f309313",
+      "promptFile": "vorschaltrelais-b70adfaca462-v1.prompt.txt",
+      "brief": "Originale gemalte Code-Gate-Illustration: schwebendes hufeisenförmiges Keramikrelais mit offener Kupferspule und cyanfarbener Kontaktbrücke. Genau eine Verbindung führt zu einem dunklen inneren Modul; ein separater kupferoranger Sperrbügel bleibt geschlossen. Schmale vertikale Tiefenstaffelung im virtuellen Konzern-Datenkanal, Petrol und Keramikblau mit warmen Kupferakzenten, prägnante Silhouette und sparsame Rasterarchitektur bis zum oberen Rand. Hauptmotiv und Zielmodul liegen unterhalb der oberen Titelzone; keine Personen, Schrift, Logos, Rahmen oder Regelsymbole. Nach Korrektur der zunächst zu breiten Komposition wurde die übernommene Rohillustration mit netgrid_production.view_image gesichtet. Die abschließende Zuschnitt- und Titelmaskenprüfung im vollständigen deutschen und englischen Code-Gate-Rahmen steht für die Layoutstufe aus."
     }
   ]
 }
