@@ -14149,18 +14149,19 @@
   "expectation": {
     "acceptableActions": [
       {
-        "type": "gain_credit"
+        "type": "install_card",
+        "sourceDefinitionId": 247
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "runner.economy"
+        "runner.recurring_economy"
       ],
       "acceptableCapabilities": [
-        "gain_general_liquid_credits"
+        "recurring_economy_install"
       ],
       "requiredAssessmentEvidence": [
-        "runner_development_funding:card:c2ea"
+        "runner_restricted_run_economy_install_ready"
       ]
     }
   },

@@ -21294,9 +21294,6 @@
       }
     ],
     "planExecution": {
-      "acceptablePlanIds": [
-        "pf0wbtspdkhsgytgy7y4jsto42"
-      ],
       "acceptablePlanKinds": [
         "corp.score_agenda"
       ],

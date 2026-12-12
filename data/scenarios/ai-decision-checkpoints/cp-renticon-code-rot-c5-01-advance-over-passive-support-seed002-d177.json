@@ -18800,9 +18800,6 @@
       }
     ],
     "planExecution": {
-      "acceptablePlanIds": [
-        "pdc5zwqnz4q02ktqqayb2q6p3s"
-      ],
       "acceptablePlanKinds": [
         "corp.economy"
       ],

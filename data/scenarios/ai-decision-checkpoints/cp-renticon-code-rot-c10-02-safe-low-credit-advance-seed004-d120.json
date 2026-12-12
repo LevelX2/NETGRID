@@ -14395,13 +14395,10 @@
     ],
     "forbiddenActions": [
       {
-        "actionId": "cb"
+        "type": "gain_credit"
       }
     ],
     "planExecution": {
-      "acceptablePlanIds": [
-        "pdc5zwqnz4q02ktqqayb2q6p3s"
-      ],
       "acceptablePlanKinds": [
         "corp.economy"
       ],
@@ -14409,7 +14406,7 @@
         "develop_or_convert_corp_economy"
       ],
       "requiredAssessmentEvidence": [
-        "corp_engine_certified_immediate_operation_conversion:502"
+        "corp_score_protection_funding_gap:r1:2"
       ]
     }
   },

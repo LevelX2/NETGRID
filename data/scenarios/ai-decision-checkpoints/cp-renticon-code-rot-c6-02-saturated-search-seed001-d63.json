@@ -8730,7 +8730,7 @@
         "runner.rig_and_coverage"
       ],
       "acceptableCapabilities": [
-        "install_breaker_code_gate"
+        "install_breaker_sentry"
       ]
     }
   },

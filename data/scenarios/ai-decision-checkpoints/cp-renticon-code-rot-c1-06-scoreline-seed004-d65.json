@@ -9753,9 +9753,6 @@
       }
     ],
     "planExecution": {
-      "acceptablePlanIds": [
-        "p2tcxni66t4khx105fvo2h746t"
-      ],
       "acceptablePlanKinds": [
         "corp.score_agenda"
       ],
