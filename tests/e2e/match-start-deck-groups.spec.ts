@@ -216,10 +216,19 @@ for (const [locale, width] of [
     await expect(humanVsHuman).toHaveAttribute("aria-pressed", "true");
     const seriesLength = page.getByTestId("match-series-games");
     const format = page.getByTestId("match-format-two-game-side-swap");
+    await expect(page.locator(".matchStartFormatRow button")).toHaveCount(2);
+    await expect(seriesLength).toHaveValue("1");
+    await expect(seriesLength.locator("option")).toHaveCount(6);
     await format.click();
+    await expect(seriesLength).toHaveValue("2");
+    await expect(seriesLength.locator("option")).toHaveCount(5);
     await expect(format).toHaveAttribute("aria-pressed", "true");
     await expect(seriesLength).toHaveAccessibleDescription(
-      messages.MatchStart.choices.seriesHelp,
+      messages.MatchStart.choices.pairHelp,
+    );
+    await seriesLength.selectOption("3");
+    await expect(seriesLength).toHaveAccessibleDescription(
+      messages.MatchStart.choices.oddSeriesHelp,
     );
     await seriesLength.selectOption("4");
     const repeat = page.getByTestId("match-format-fixed-pairing-repeat");
@@ -229,8 +238,23 @@ for (const [locale, width] of [
     await expect(seriesLength).toHaveAccessibleDescription(
       messages.MatchStart.choices.repeatHelp,
     );
-    await page.getByTestId("match-format-rules-match").click();
-    await expect(seriesLength).toHaveCount(0);
+    await seriesLength.selectOption("1");
+    await expect(seriesLength).toHaveAccessibleDescription(
+      messages.MatchStart.choices.singleHelp,
+    );
+    await expect(repeat).toHaveAttribute("aria-pressed", "true");
+    await seriesLength.selectOption("6");
+    await expect(seriesLength).toHaveValue("6");
+    await seriesLength.selectOption("1");
+    await seriesLength.press("Shift+Tab");
+    const tooltip = page.locator(".matchStartFormatRow").getByRole("tooltip");
+    await expect(tooltip).toContainText(
+      messages.MatchStart.choices.seriesScoring,
+    );
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toBeHidden();
+    await format.click();
+    await expect(seriesLength).toHaveValue("2");
   });
 }
 
