@@ -9,18 +9,7 @@ import type { RunnerEconomyPosture } from "../../runner-run-target-evaluation";
 import type { PlanActionDisposition } from "../../plans/plan-scheduler";
 import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 
-import { deckTactic, reinstallationRun } from "../../deck-tactics";
-
-function workshopFollowUp(input: AiDecisionInput) {
-  return (
-    deckTactic(input) === "workshop_reinstallation" &&
-    input.playerView.own.gripOrHq.some(
-      (c) => c.known && c.definitionId && reinstallationRun(c.definitionId),
-    ) &&
-    (input.playerView.opponent.handCount > 1 ||
-      input.playerView.opponent.deckCount > 1)
-  );
-}
+import { workshopFollowUp } from "./workshop-follow-up";
 
 function surplus(input: AiDecisionInput, card: VisibleCard) {
   const need = runnerPreparedCardNeed({ input }, card);
@@ -125,7 +114,12 @@ export function assessReserveTradeSource(
     admitted &&
     !!material &&
     profile.fromZone === "heap" &&
-    workshopFollowUp(input);
+    workshopFollowUp(
+      input,
+      target,
+      profile.installDiscount,
+      action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+    );
   return {
     admitted,
     value: admitted ? (workshop ? 220 : 160) : 0,
@@ -156,7 +150,14 @@ export function runnerReserveTradePreparations(
       (!f.material || materialValue > 0);
     if (!admitted) return [];
     const workshop =
-      !!f.material && f.profile.fromZone === "heap" && workshopFollowUp(input);
+      !!f.material &&
+      f.profile.fromZone === "heap" &&
+      workshopFollowUp(
+        input,
+        f.target,
+        f.profile.installDiscount,
+        action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+      );
     return [
       {
         developmentId: `reserve-trade-prepare:${action.actionId}`,

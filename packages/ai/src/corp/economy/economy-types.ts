@@ -123,6 +123,7 @@ export type CorpEconomyLiquidityDevelopmentSignal = CorpEconomySignalBase & {
 
 export type CorpEconomyDevelopmentSignal = CorpEconomySignalBase & {
   kind: "develop_campaign";
+  deferVoluntaryCashout?: true;
   sourceInstanceId: string;
   sourceDefinitionId: number;
   phase: "install" | "advance" | "rez" | "load";

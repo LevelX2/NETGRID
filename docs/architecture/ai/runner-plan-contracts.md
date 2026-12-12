@@ -55,6 +55,13 @@ Der Plan endet, sobald:
 
 ## 2. `runner.pressure_central`
 
+Die geprüften Wartungsfenster-Listen verwenden `deck-tactics.ts`. Die KI
+prüft die Quell-ID, den versionierten Hash der Standardliste und die
+mechanischen Fähigkeiten. Private Kopien und geänderte Listen behalten die
+automatische Analyse. „Umweg übers Archiv“ bevorzugt die Kombination aus
+Bergung und HQ-Aufklärung bei einem kostenfreien, sicher bewerteten Run
+ohne konkurrierendes Agendaziel.
+
 Ein vollständig bekannter, bereits finanzierter Zugriffspfad ohne offene
 ICE-Folgen darf seine laufende Entwicklungsreserve verwenden. Nach den
 Engine-gequoteten Zahlungen bleiben der Mindestkreditboden, die aktuelle
@@ -2580,6 +2587,13 @@ Auswahl. Der gespeicherte Zustand 471/R3/G5/D135 und Gegenfälle sichern
 Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
+
+Bei „Restwert-Express“ erhöht ein finanzierbarer Folgezug mit Mehrfachzugriff
+den Wert einer bereits zugelassenen Werkstattvorbereitung. Beim Pflichtabwurf
+erhält der letzte Chip einen Haltebonus, wenn Werkstatt, Hardware im Heap
+und der Run vorliegen. Die Rechnung mit gedruckten Kosten ist eine
+Planungshilfe. Erst die Engine-Angebote im jeweiligen Fenster bestätigen
+Einbau und Run.
 
 Eine begrenzte Stack-Sichtung mit optionaler Übernahme gefilterter
 Nicht-Programmkarten ist ein eigener Suchkopf. Die Aktionssemantik bindet

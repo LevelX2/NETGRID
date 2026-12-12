@@ -48,6 +48,21 @@ Eine geänderte Liste oder eine private Kopie mit eigener ID behält die
 automatische Analyse. Die Webvorschau löst dafür ihr Präfix
 `standard-preview:` auf. Die Texte im Deckleitfaden dienen der Erklärung.
 
+Für Wartungsfenster prüft `deck-tactics.ts` dieselbe Listenbindung und
+zählt die passenden Fähigkeiten im Planungskatalog. Bei „Noch eine Tür“
+erhält eine Reserveagenda mit ICE in den Archiven einen kleinen Vorteil
+bei der Auswahl. Die Verteidigung bevorzugt das Wertungsfort nur bei
+positivem, bezahlbarem Schutzgewinn. Ein Würfelbonus für die Korp zählt
+für sich genommen nicht als Zugriffsstopp. Die Reservevorschau berücksichtigt
+automatisch verwendete ICE-Credits und endet vor offenen Zahlungswahlen.
+
+Bei „Zoll oder Zunder“ kann ein öffentlicher Run im vorigen Runnerzug eine
+finanzierte Falle mit sichtbarem Ziel aufwerten. Für eine noch unbekannte
+wirksame Falle stuft die Ökonomie das freiwillige Rezzen zur Auszahlung
+zurück, sofern keine Wertungsfinanzierung fehlt und der zentrale Schutz
+bezahlbar bleibt. Die KI prüft Ziel, Wissen und Budget im nächsten Fenster
+erneut. Die Auszahlung bleibt verfügbar.
+
 - `corp.defend_servers` darf ein einzelnes ICE für eine konkrete
   Agenda vorbereiten, wenn das ICE laut Engine-Projektion den sichtbaren
   Runner-Aufbau stoppt. Die KI prüft die Operation nach der Installation
