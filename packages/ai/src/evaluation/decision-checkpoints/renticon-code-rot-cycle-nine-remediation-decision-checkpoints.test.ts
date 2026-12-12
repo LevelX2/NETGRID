@@ -1,18 +1,55 @@
 import { describe, expect, it } from "vitest";
 
 import affordableHqIceJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-renticon-code-rot-c9-01-affordable-hq-ice-seed002-d200.json";
-import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { applyNativeDecision } from "./native-checkpoint-position.test-support";
+import type { ScoreState } from "../../plans/corp-core-plan-contracts";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 
 describe("Rent-I-Con versus CODE ROT cycle-nine remediation checkpoint", () => {
   it("uses the last click for liquidity instead of over-layering HQ", () => {
-    const result = runAiDecisionCheckpoint(
-      structuredClone(affordableHqIceJson) as unknown as AiDecisionCheckpointV1,
-    );
+    const checkpoint = structuredClone(
+      affordableHqIceJson,
+    ) as unknown as AiDecisionCheckpointV1;
+    const result = runAiDecisionCheckpoint(checkpoint);
 
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-    expect(result.decision?.actionId).toBe("cb");
+
+    const state = checkpoint.engine.testOnlyGameState;
+    state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+    const { root, executor, action, portfolio, plan } =
+      expectCurrentPlanBinding(result.input, result.decision!, {
+        root: "corp.score_agenda",
+        executor: "corp.economy",
+      });
+    const project = (root.moduleState as ScoreState).signal;
+    expect(project).toMatchObject({
+      agendaDefinitionId: 409,
+      serverId: "r1",
+      phase: "install_agenda",
+      fundingGap: 1,
+    });
+    expect(state.corp.hq).toContain(project.agendaInstanceId);
+    expect(state.cardInstances[project.agendaInstanceId!]!.definitionId).toBe(
+      409,
+    );
+    expect(executor.parentNeedId).toBeDefined();
+    expect(executor.parentNeedId).toBe(plan.priority?.parentNeedId);
+    expect(plan.priority?.delegatedFromPlanInstanceId).toBe(root.instanceId);
+    expect(action).toMatchObject({
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+      payload: { gainCreditsAmount: 1 },
+    });
+    expect(state.corp.clicks).toBe(1);
+    const after = applyNativeDecision(state, "corp", result.decision!);
+    expect(after.corp.clicks).toBe(0);
+    expect(after.corp.credits).toBe(state.corp.credits + 1);
+    expect(after.corp.servers.find((s) => s.id === "hq")!.ice).toEqual(
+      state.corp.servers.find((s) => s.id === "hq")!.ice,
+    );
+    const { actionId } = action;
     expect(result.decision?.evidence).toEqual(
       expect.arrayContaining([
         "plan_module:corp.economy",
@@ -29,36 +66,28 @@ describe("Rent-I-Con versus CODE ROT cycle-nine remediation checkpoint", () => {
     expect(planning).toMatchObject({
       mode: "cutover",
       shadowComparison: {
-        liveActionId: "cb",
-        shadowActionId: "cb",
+        liveActionId: actionId,
+        shadowActionId: actionId,
         agreement: true,
       },
       commitment: {
         status: "active",
         rematerialization: {
           status: "executable",
-          actionId: "cb",
+          actionId,
         },
       },
     });
 
-    const portfolio = residentPlanPortfolioSnapshot(result.input);
-    // Equal-valued remainder lines retain the module's exact current executor
-    // before the technical line hash. Keep its selected agenda parent and
-    // every delegation/commitment binding under test.
-    const scoreParent =
-      "p67hposp6f7x1fw9zv0ogip3z0";
-    expect(portfolio?.rootForegroundInstanceId).toBe(scoreParent);
-    expect(portfolio?.executorInstanceId).toBe(
-      "p39559tmrm8c45ipbjzwgbe7h3",
-    );
+    expect(portfolio.rootForegroundInstanceId).toBe(root.instanceId);
+    expect(portfolio.executorInstanceId).toBe(executor.instanceId);
     expect(result.decision?.evidence).toContain(
-      `plan_priority_delegated_from:${scoreParent}`,
+      `plan_priority_delegated_from:${root.instanceId}`,
     );
     expect(portfolio).toMatchObject({
       turnPlanCommitment: { status: "active" },
       turnPlanExecutionLease: {
-        currentBinding: { actionId: "cb" },
+        currentBinding: { actionId },
       },
     });
     expect(portfolio?.turnPlanExecutionLease?.sourcePlanId).toBe(
@@ -73,7 +102,8 @@ describe("Rent-I-Con versus CODE ROT cycle-nine remediation checkpoint", () => {
           cursor.nodeIndex
         ]
       : undefined;
-    expect(portfolio?.turnPlanExecutionLease?.routeKey).toBe(
+    expect(committedNode).toBeDefined();
+    expect(portfolio.turnPlanExecutionLease!.routeKey).toBe(
       committedNode?.invocation.routeKey,
     );
   });

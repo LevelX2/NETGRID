@@ -12,7 +12,10 @@ import scorelineSeed004D247Json from "../../../../../data/scenarios/ai-decision-
 import matchpointSeed004Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-renticon-code-rot-c1-08-matchpoint-central-seed004-d295.json";
 import nestedChoiceSeed001Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-renticon-code-rot-c1-09-nested-choice-seed001-d246.json";
 import nestedChoiceSeed005Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-renticon-code-rot-c1-10-nested-choice-seed005-d193.json";
-import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { applyNativeDecision } from "./native-checkpoint-position.test-support";
+import type { ScoreState } from "../../plans/corp-core-plan-contracts";
+import type { GameState } from "@netgrid/shared";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 
@@ -50,19 +53,77 @@ const BEHAVIOR_FIXTURES = [
 
 describe("Rent-I-Con versus CODE ROT five-game remediation checkpoints", () => {
   it.each(BEHAVIOR_FIXTURES)("%s", (_label, json) => {
-    const result = runAiDecisionCheckpoint(fixture(json));
-    expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-    if (
-      _label ===
-      "funds visible liquidity instead of adding an unproven fourth matchpoint defense layer"
-    ) {
-      expectBoundTurnPlan(result, {
-        actionId: "cb",
-        planKind: "corp.economy",
-        capability: "develop_or_convert_corp_economy",
-        executorInstanceId:
-          "p4gj7mjn9buqqlpbcttnuemgfj",
+    const checkpoint = fixture(json);
+    const result = expectCheckpointToPass(checkpoint);
+    const { state, after, action } = playCorpAction(checkpoint, result);
+    if (json === matchpointSeed004Json) {
+      expectLiquidity(result, state, after);
+    } else if (json === scorelineSeed004D55Json) {
+      expectOperation(result, state, after);
+    } else if (json === deadFirstSeed002Json || json === deadFirstSeed004Json) {
+      const { root, executor, plan } = expectCurrentPlanBinding(
+        result.input,
+        result.decision!,
+        {
+          root: "corp.score_agenda",
+          executor: "corp.defend_servers",
+        },
+      );
+      const agendas = state.corp.hq.filter(
+        (id) => state.cardInstances[id]!.definitionId === 405,
+      );
+      expect(agendas).toHaveLength(1);
+      const project = (root.moduleState as ScoreState).signal;
+      expect(project).toMatchObject({
+        agendaInstanceId: agendas[0],
+        agendaDefinitionId: 405,
+        phase: "install_agenda",
+        serverId: "new_remote",
+        protectionNeed: {
+          targetServerId: "new_remote",
+          observedAtStateVersion: state.stateVersion,
+        },
       });
+      const need = project.protectionNeed!.needId;
+      expect(root.openNeedIds).toContain(need);
+      expect(executor.parentNeedId).toBe(need);
+      expect(plan.selectedStep?.needId).toBe(need);
+      expect(plan.assessmentEvidenceCodes).toContain(
+        `score_plan_requires_effective_ice_draw:${project.projectId}:${project.serverId}`,
+      );
+      expect(action).toMatchObject({
+        source: "basic_action",
+        costs: [{ clicks: 1 }],
+      });
+      expect(after.corp.hq).toHaveLength(state.corp.hq.length + 1);
+      expect(after.corp.hq).toContain(state.corp.rd[0]);
+      expect(after.corp.credits).toBe(state.corp.credits);
+    } else {
+      const { root, executor } = expectCurrentPlanBinding(
+        result.input,
+        result.decision!,
+        {
+          root: "corp.score_agenda",
+        },
+      );
+      expect(executor.instanceId).toBe(root.instanceId);
+      const agenda = action.source!;
+      expect(state.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+        agenda,
+      );
+      expect(root.moduleState).toMatchObject({
+        signal: {
+          agendaDefinitionId: 405,
+          agendaInstanceId: agenda,
+          serverId: "r1",
+          phase: "advance_agenda",
+        },
+      });
+      expect(action.costs).toEqual([{ clicks: 1, credits: 1 }]);
+      expect(after.corp.credits).toBe(state.corp.credits - 1);
+      expect(after.cardInstances[agenda]!.advancementCounters).toBe(
+        state.cardInstances[agenda]!.advancementCounters + 1,
+      );
     }
   });
 
@@ -97,12 +158,17 @@ describe("Rent-I-Con versus CODE ROT five-game remediation checkpoints", () => {
         };
       });
       const result = expectCheckpointToPass(checkpoint);
+      const { state, after, action } = playCorpAction(checkpoint, result);
       expectBoundTurnPlan(result, {
-        actionId: result.selectedAction!.actionId,
         planKind: "corp.defend_servers",
         capability: "allocate_server_defense",
-        executorInstanceId: "penw02zfrkklof54c2nuye5att",
       });
+      expect(state.corp.hq).toContain(action.source);
+      expect(action.costs).toEqual([{ clicks: 1, credits: layerCount }]);
+      expect(after.corp.credits).toBe(state.corp.credits - layerCount);
+      const ice = after.corp.servers.find((s) => s.id === "rd")!.ice;
+      expect(ice).toHaveLength(layerCount + 1);
+      expect(ice).toContain(action.source);
     },
   );
 
@@ -179,39 +245,22 @@ describe("Rent-I-Con versus CODE ROT five-game remediation checkpoints", () => {
       };
     });
 
-    expectCheckpointToPass(checkpoint);
+    const result = expectCheckpointToPass(checkpoint);
+    const { state, after, action } = playCorpAction(checkpoint, result);
+    expect(state.corp.hq).toContain(action.source);
+    expect(after.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+      action.source,
+    );
   });
 
   it("keeps exact immediate economy without certifying mature Score protection against a rich runner", () => {
     const checkpoint = mutateFixture(scorelineSeed004D55Json, (candidate) => {
       candidate.engine.testOnlyGameState.runner.credits = 30;
-      candidate.expectation = {
-        acceptableActions: [
-          {
-            type: "play_operation",
-            sourceDefinitionId: 502,
-          },
-        ],
-        planExecution: {
-          acceptablePlanIds: [
-            "pdc5ziw907bu45fhsncnzfkqwe",
-          ],
-          acceptablePlanKinds: ["corp.economy"],
-          acceptableCapabilities: ["develop_or_convert_corp_economy"],
-          requiredAssessmentEvidence: [
-            "corp_engine_certified_immediate_operation_conversion:502",
-          ],
-        },
-      };
     });
 
     const result = expectCheckpointToPass(checkpoint);
-    expect(result.decision?.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_first_root:pdc5ziw907bu45fhsncnzfkqwe",
-        "plan_first_executor:pdc5ziw907bu45fhsncnzfkqwe",
-      ]),
-    );
+    const { state, after } = playCorpAction(checkpoint, result);
+    expectOperation(result, state, after);
   });
 
   it("does not force central protection and takes exact basic liquidity below runner matchpoint", () => {
@@ -248,16 +297,75 @@ describe("Rent-I-Con versus CODE ROT five-game remediation checkpoints", () => {
     });
 
     const result = expectCheckpointToPass(checkpoint);
-    expectBoundTurnPlan(result, {
-      actionId: "cb",
-      planKind: "corp.economy",
-      capability: "develop_or_convert_corp_economy",
-      assessmentEvidence: "corp_engine_certified_basic_liquidity_development",
-      executorInstanceId:
-        "p4gj7mjn9buqqlpbcttnuemgfj",
-    });
+    const { state, after } = playCorpAction(checkpoint, result);
+    expectLiquidity(result, state, after);
   });
 });
+
+function playCorpAction(
+  checkpoint: AiDecisionCheckpointV1,
+  result: ReturnType<typeof runAiDecisionCheckpoint>,
+) {
+  const state = checkpoint.engine.testOnlyGameState;
+  state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+  const after = applyNativeDecision(
+    structuredClone(state),
+    "corp",
+    result.decision!,
+  );
+  expect(after.corp.clicks).toBe(state.corp.clicks - 1);
+  return { state, after, action: result.selectedAction! };
+}
+
+function expectLiquidity(
+  result: ReturnType<typeof runAiDecisionCheckpoint>,
+  state: GameState,
+  after: GameState,
+) {
+  const { root, action } = expectBoundTurnPlan(result, {
+    planKind: "corp.economy",
+    capability: "develop_or_convert_corp_economy",
+    assessmentEvidence: "corp_engine_certified_basic_liquidity_development",
+  });
+  expect(action).toMatchObject({
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
+    payload: { gainCreditsAmount: 1 },
+  });
+  expect(root.moduleState).toMatchObject({ signal: { targetCredits: 8 } });
+  expect(after.corp.credits).toBe(8);
+  expect(after.corp.credits).toBe(state.corp.credits + 1);
+}
+
+function expectOperation(
+  result: ReturnType<typeof runAiDecisionCheckpoint>,
+  state: GameState,
+  after: GameState,
+) {
+  const source = result.selectedAction!.source!;
+  const { root, executor, action } = expectCurrentPlanBinding(
+    result.input,
+    result.decision!,
+    {
+      root: "corp.economy",
+      target: { kind: "card", id: source },
+    },
+  );
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(result.decision!.evidence).toEqual(
+    expect.arrayContaining([
+      `plan_first_root:${root.instanceId}`,
+      `plan_first_executor:${executor.instanceId}`,
+    ]),
+  );
+  expect(action).toMatchObject({
+    costs: [{ clicks: 1, credits: 0 }],
+    payload: { gainCreditsAmount: 3 },
+  });
+  expect(state.corp.hq).toContain(source);
+  expect(after.cardInstances[source]!.zone.zone).toBe("archives");
+  expect(after.corp.credits).toBe(state.corp.credits + 3);
+}
 
 function fixture(value: unknown): AiDecisionCheckpointV1 {
   return structuredClone(value) as AiDecisionCheckpointV1;
@@ -284,14 +392,21 @@ function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1) {
 function expectBoundTurnPlan(
   result: ReturnType<typeof runAiDecisionCheckpoint>,
   expected: Readonly<{
-    actionId: string;
     planKind: string;
     capability: string;
     assessmentEvidence?: string;
-    executorInstanceId: string;
   }>,
-): void {
-  expect(result.decision?.actionId).toBe(expected.actionId);
+) {
+  const binding = expectCurrentPlanBinding(result.input, result.decision!, {
+    root: expected.planKind,
+    executor: expected.planKind,
+  });
+  const {
+    portfolio,
+    executor,
+    action: { actionId },
+  } = binding;
+  expect(portfolio.executorInstanceId).toBe(executor.instanceId);
   expect(result.decision?.decisionDebug?.planKind).toBe(expected.planKind);
   expect(result.decision?.evidence).toEqual(
     expect.arrayContaining([
@@ -309,25 +424,23 @@ function expectBoundTurnPlan(
   expect(planning).toMatchObject({
     mode: "cutover",
     shadowComparison: {
-      liveActionId: expected.actionId,
-      shadowActionId: expected.actionId,
+      liveActionId: actionId,
+      shadowActionId: actionId,
       agreement: true,
     },
     commitment: {
       status: "active",
       rematerialization: {
         status: "executable",
-        actionId: expected.actionId,
+        actionId: actionId,
       },
     },
   });
 
-  const portfolio = residentPlanPortfolioSnapshot(result.input);
-  expect(portfolio?.executorInstanceId).toBe(expected.executorInstanceId);
   expect(portfolio).toMatchObject({
     turnPlanCommitment: { status: "active" },
     turnPlanExecutionLease: {
-      currentBinding: { actionId: expected.actionId },
+      currentBinding: { actionId: actionId },
     },
   });
   expect(portfolio?.turnPlanExecutionLease?.sourcePlanId).toBe(
@@ -336,13 +449,15 @@ function expectBoundTurnPlan(
   expect(portfolio?.turnPlanExecutionLease?.commitmentId).toBe(
     portfolio?.turnPlanCommitment?.commitmentId,
   );
-  const cursor = portfolio?.turnPlanCommitment?.cursor;
+  const cursor = portfolio.turnPlanCommitment!.cursor;
   const committedNode = cursor
     ? portfolio?.turnPlanCommitment?.phases[cursor.phaseIndex]?.nodes[
         cursor.nodeIndex
       ]
     : undefined;
-  expect(portfolio?.turnPlanExecutionLease?.routeKey).toBe(
+  expect(committedNode).toBeDefined();
+  expect(portfolio.turnPlanExecutionLease!.routeKey).toBe(
     committedNode?.invocation.routeKey,
   );
+  return binding;
 }

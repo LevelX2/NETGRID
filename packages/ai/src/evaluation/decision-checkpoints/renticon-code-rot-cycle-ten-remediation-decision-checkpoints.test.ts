@@ -1,4 +1,6 @@
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { applyNativeDecision } from "./native-checkpoint-position.test-support";
+import type { ScoreState } from "../../plans/corp-core-plan-contracts";
 import { describe, expect, it } from "vitest";
 
 import fundExposedRemoteJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-renticon-code-rot-c10-01-fund-exposed-remote-seed003-d117.json";
@@ -33,24 +35,31 @@ describe("Rent-I-Con versus CODE ROT cycle-ten remediation checkpoints", () => {
       const checkpoint = structuredClone(
         json,
       ) as unknown as AiDecisionCheckpointV1;
-      if (json === safeLowCreditAdvanceJson)
-        checkpoint.expectation = {
-          acceptableActions: [
-            { type: "play_operation", sourceDefinitionId: 502 },
-          ],
-          planExecution: {
-            acceptablePlanKinds: ["corp.economy"],
-            acceptableCapabilities: ["develop_or_convert_corp_economy"],
-          },
-        };
       const result = runAiDecisionCheckpoint(checkpoint);
 
       expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
       expect(result.decision?.evidence).toContain(
         `plan_priority_class:${expectedPriorityClass}`,
       );
+      const state = checkpoint.engine.testOnlyGameState;
+      state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+      const action = result.selectedAction!;
+      const basic = json === fundExposedRemoteJson;
+      const gain = basic ? 1 : 3;
+      expect(action.costs).toEqual(
+        basic ? [{ clicks: 1 }] : [{ clicks: 1, credits: 0 }],
+      );
+      expect(action.payload?.gainCreditsAmount).toBe(gain);
+      const after = applyNativeDecision(state, "corp", result.decision!);
+      expect(after.corp.clicks).toBe(state.corp.clicks - 1);
+      expect(after.corp.credits).toBe(state.corp.credits + gain);
+      if (basic) expect(action.source).toBe("basic_action");
+      else {
+        expect(state.corp.hq).toContain(action.source);
+        expect(after.cardInstances[action.source!]!.zone.zone).toBe("archives");
+      }
       if (expectsDelegation) {
-        const { root, plan } = expectCurrentPlanBinding(
+        const { root, executor, plan } = expectCurrentPlanBinding(
           result.input,
           result.decision!,
           {
@@ -62,9 +71,29 @@ describe("Rent-I-Con versus CODE ROT cycle-ten remediation checkpoints", () => {
           root.instanceId,
         );
         expect(plan.priority?.parentNeedId).toBeDefined();
-        const signal = (root.moduleState as { signal: { fundingGap?: number } })
-          .signal;
-        expect(signal.fundingGap).toBeGreaterThan(0);
+        expect(executor.parentNeedId).toBe(plan.priority!.parentNeedId);
+        const signal = (root.moduleState as ScoreState).signal;
+        const remote = state.corp.servers.find((s) => s.id === "r1")!;
+        expect(signal).toMatchObject({
+          agendaDefinitionId: 405,
+          serverId: remote.id,
+          phase: "advance_agenda",
+          fundingGap: basic ? 4 : 2,
+        });
+        expect(remote.root).toContain(signal.agendaInstanceId);
+        expect(
+          state.cardInstances[signal.agendaInstanceId!]!.definitionId,
+        ).toBe(405);
+      } else {
+        const { root, executor } = expectCurrentPlanBinding(
+          result.input,
+          result.decision!,
+          {
+            root: "corp.economy",
+            target: { kind: "card", id: action.source! },
+          },
+        );
+        expect(root.instanceId).toBe(executor.instanceId);
       }
     },
   );

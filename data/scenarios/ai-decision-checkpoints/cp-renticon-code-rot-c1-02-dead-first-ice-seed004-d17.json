@@ -5895,17 +5895,11 @@
       }
     ],
     "planExecution": {
-      "acceptablePlanIds": [
-        "penw02zfrkklof54c2nuye5att"
-      ],
       "acceptablePlanKinds": [
         "corp.defend_servers"
       ],
       "acceptableCapabilities": [
         "develop_score_protection"
-      ],
-      "requiredAssessmentEvidence": [
-        "score_plan_requires_effective_ice_draw:agenda:c2i6:new_remote:new_remote"
       ]
     }
   },

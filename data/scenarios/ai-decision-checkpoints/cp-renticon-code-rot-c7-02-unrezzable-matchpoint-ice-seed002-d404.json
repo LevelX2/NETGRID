@@ -38245,9 +38245,18 @@
   "expectation": {
     "acceptableActions": [
       {
-        "type": "advance_card"
+        "type": "advance_card",
+        "sourceDefinitionId": 63
       }
-    ]
+    ],
+    "planExecution": {
+      "acceptablePlanKinds": [
+        "corp.score_agenda"
+      ],
+      "acceptableCapabilities": [
+        "advance_score_agenda"
+      ]
+    }
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

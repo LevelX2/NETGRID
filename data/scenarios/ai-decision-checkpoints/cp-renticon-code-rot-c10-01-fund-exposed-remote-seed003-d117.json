@@ -13950,7 +13950,7 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "cb"
+        "type": "gain_credit"
       }
     ],
     "forbiddenActions": [
@@ -13959,9 +13959,6 @@
       }
     ],
     "planExecution": {
-      "acceptablePlanIds": [
-        "p2wcw20puido10jlcmnsxczj59"
-      ],
       "acceptablePlanKinds": [
         "corp.economy"
       ],

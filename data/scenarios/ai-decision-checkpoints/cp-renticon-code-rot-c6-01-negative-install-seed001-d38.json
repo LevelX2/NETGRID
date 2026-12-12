@@ -6722,7 +6722,7 @@
         "runner.rig_and_coverage"
       ],
       "acceptableCapabilities": [
-        "search_answer_breaker_code_gate"
+        "search_answer_breaker_wall"
       ]
     }
   },
