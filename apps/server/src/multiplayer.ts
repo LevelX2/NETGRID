@@ -9788,11 +9788,7 @@ function matchResultSnapshotFor(
 export function successfulRunCountForResult(
   events: readonly EventRecord[],
 ): number {
-  return events.filter(
-    (event) =>
-      event.publicPayload.type === "access_card" &&
-      event.publicPayload.publicPayload.accessIndex === 0,
-  ).length;
+  return publicEventHistorySummary({ eventLog: events }).successfulRunCount;
 }
 
 export function stolenAgendaCountForResult(

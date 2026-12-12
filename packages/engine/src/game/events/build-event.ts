@@ -162,6 +162,12 @@ export function buildEventWithHost(
     resolvedEffects ??= [];
     resolvedEffects.push({ ...change, effectId: resolvedEffects.length });
   }
+  // Success can precede a choice or end the run in this very transition.
+  if (
+    state.lastSuccessfulRunId !== undefined &&
+    state.lastSuccessfulRunId !== previousState.lastSuccessfulRunId
+  )
+    actionContext.runBecameSuccessful = true;
   const startedRun =
     state.run && state.run.runId !== previousState.run?.runId
       ? state.run
