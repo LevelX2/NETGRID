@@ -762,6 +762,27 @@ test(
       activeCard.getByText("Wird gerade bearbeitet", { exact: true }),
     ).toBeVisible();
     await expect(activeCard).toHaveCSS("box-shadow", /inset/);
+    state.controller.online = false;
+    await f.page.reload();
+    await expect(f.page.locator("#connection-status")).toHaveText(
+      "Controller inaktiv",
+    );
+    await expect(activeCard).toBeVisible();
+    await expect(activeCard).not.toHaveClass(/is-active/, { timeout: 2000 });
+    await expect(
+      activeCard.getByText("Wird gerade bearbeitet", { exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      f.page.getByText("Workeraktivität unbestätigt", { exact: false }).first(),
+    ).toBeVisible();
+    await expect(
+      f.page.getByRole("button", { name: "Produktion pausieren" }),
+    ).toBeDisabled();
+    state.controller.online = true;
+    await f.page.reload();
+    await expect(
+      activeCard.getByText("Wird gerade bearbeitet", { exact: true }),
+    ).toBeVisible();
     await expect(
       f.page.locator(`.basic-sketch[data-target-id="${cards[2]!.targetId}"]`),
     ).not.toHaveClass(/is-active/);
