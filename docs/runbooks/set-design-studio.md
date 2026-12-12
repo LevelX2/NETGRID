@@ -107,6 +107,15 @@ Beiträge dieser Karte.
 Persönliche Originalbilder und bereits begonnene gemeinsame Stufen behalten
 ihren gebundenen Ablauf.
 
+Sobald derselbe Vitest-Fall zwei verschiedene Code-Worker blockiert, meldet
+das Studio den gemeinsamen Fehler in allen Ansichten. Die Warnung nennt
+Worker, Karte, Paket, Testdatei und Testname. Sie bleibt auch bei laufender
+Arbeit auf anderen Plätzen sichtbar. Der Verlauf vermerkt das Ereignis
+`production.shared_test_failure`. Ein gleicher Exitcode allein genügt
+nicht. Nach dem Wiederanlauf verschwindet die Warnung, sobald weniger als
+zwei Worker am selben Test stehen. Die Einzelprüfung und die Sicherung
+der Arbeitskopien bleiben unverändert.
+
 Bei gleicher Auslastung bevorzugt der Controller bei neuen Codeaufträgen
 andere Kartentypen und Spielseiten als die bereits laufenden Umsetzungen.
 Das ist eine Heuristik. Sind ausschließlich ähnliche Karten verfügbar, darf

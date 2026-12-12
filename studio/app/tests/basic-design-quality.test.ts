@@ -12,8 +12,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, type TestContext } from "node:test";
 import { StudioStore } from "../src/store.ts";
+import {
+  failedTestNames,
+  ProductionCheckFailure,
+} from "../src/production-checks.ts";
 import { StudioController } from "../src/controller.ts";
 import {
+  WorkerFailure,
   resultSchemaForInput,
   type AgentInput,
   type WorkerOutput,
@@ -1671,6 +1676,86 @@ function productionCommand(
     expectedProductionHash: store.snapshot().productionControlHash,
   });
 }
+
+test("Gemeinsamer Testfehler meldet nur identische Vitest-Fälle getrennter Worker auch neben aktiver Arbeit", (t) => {
+  const { store } = queuedCards(t, [0, 1, 2]);
+  productionCommand(store, "resume_production");
+  const [first, second, active] = [
+    claim(store),
+    claim(store),
+    claim(store),
+  ] as [Claim, Claim, Claim];
+  const output = (n: number, pkg: string, title: string) =>
+    " RUN  v4.1.5 C:/Worktrees/worker-" +
+    n +
+    "/NETGRID/packages/" +
+    pkg +
+    "\r\n" +
+    "\x1b[31m FAIL \x1b[0m src/card-spec-validation.test.ts > CardSpec > " +
+    title +
+    "\r\nAssertionError: details\r\n";
+  const log = output(1, "cards", "Hand und Heap");
+  assert.deepEqual(failedTestNames(log + log), [
+    "packages/cards/src/card-spec-validation.test.ts > CardSpec > Hand und Heap",
+  ]);
+  assert.deepEqual(
+    failedTestNames(
+      "Exit 1\nFAIL src/card-spec-validation.test.ts > Kein Paket",
+    ),
+    [],
+  );
+  assert.notDeepEqual(
+    failedTestNames(log),
+    failedTestNames(output(2, "engine", "Hand und Heap")),
+  );
+  assert.notDeepEqual(
+    failedTestNames(log),
+    failedTestNames(output(2, "cards", "Anderer Test")),
+  );
+  const fail = (c: Claim, n: number) =>
+    store.fail(
+      c.task.id,
+      c.task.attemptToken!,
+      new WorkerFailure(
+        new ProductionCheckFailure(
+          1,
+          "test-" + n + ".log",
+          output(n, "cards", "Hand und Heap"),
+        ),
+        null,
+      ),
+    );
+  fail(first, 1);
+  assert.deepEqual(store.snapshot().sharedCheckFailures, []);
+  fail(second, 2);
+  const snapshot = store.snapshot();
+  assert.equal(snapshot.sharedCheckFailures.length, 1);
+  assert.equal(
+    snapshot.events.filter((e) => e.type === "production.shared_test_failure")
+      .length,
+    1,
+  );
+  assert.equal(
+    snapshot.tasks.find((t) => t.id === active.task.id)?.status,
+    "running",
+  );
+  assert.deepEqual(
+    snapshot.sharedCheckFailures[0]!.workers.map((w) => w.slot),
+    [1, 2],
+  );
+  assert.equal(
+    snapshot.tasks.find((t) => t.id === second.task.id)?.error?.code,
+    "PRODUCTION_CHECK_FAILED",
+  );
+  store.advanceProject();
+  command(store, "retry", {
+    sessionId: first.task.basicDesign!.sessionId,
+    taskId: first.task.id,
+    expectedAttempt: first.task.attempt,
+    expectedInputHash: first.task.inputHash,
+  });
+  assert.deepEqual(store.snapshot().sharedCheckFailures, []);
+});
 
 test("Zentrale Produktionspause lässt Arbeit auslaufen, sperrt Folgestufen und lässt Konflikte gesperrt", (t) => {
   const { store, open, ids } = queuedCards(t, [0, 1, 2]);
