@@ -99,6 +99,28 @@ export function applyPublicCardAbilityContext(
     context.accessReplacementDecision = replacement.accessReplacementDecision;
     context.accessReplacementSourceDefinitionIds = ids;
   }
+  const handDiscard = legalAction.payload;
+  if (handDiscard?.handDiscardStatus !== undefined) {
+    if (
+      !["pending", "resolved"].includes(
+        String(handDiscard.handDiscardStatus),
+      ) ||
+      !isCardDefinitionId(handDiscard.sourceDefinitionId) ||
+      !Number.isSafeInteger(handDiscard.discardCount) ||
+      Number(handDiscard.discardCount) < 0 ||
+      handDiscard.discardSide !== "runner" ||
+      handDiscard.discardZone !== "heap"
+    )
+      throw Error("public_hand_discard_binding_invalid");
+    for (const key of [
+      "handDiscardStatus",
+      "sourceDefinitionId",
+      "discardCount",
+      "discardSide",
+      "discardZone",
+    ])
+      context[key] = handDiscard[key];
+  }
   const tags = legalAction.payload;
   if (tags?.tagRemovalStatus !== undefined) {
     if (
@@ -526,6 +548,20 @@ export function applyPublicCardAbilityContext(
   }
   if (typeof legalAction.payload?.runnerAbility === "string") {
     context.runnerAbility = legalAction.payload.runnerAbility;
+    if (legalAction.payload.runnerAbility === "boost_icebreaker_for_run") {
+      for (const key of [
+        "sourceCardDefinitionId",
+        "targetCardDefinitionId",
+        "strengthBoostMode",
+        "strengthBoostDuration",
+        "strengthBonusApplied",
+        "strengthBoostDieRoll",
+        "selfTrashed",
+      ]) {
+        const value = legalAction.payload[key];
+        if (value !== undefined) context[key] = value;
+      }
+    }
     for (const key of [
       "removedCounterAmount",
       "remainingCounters",

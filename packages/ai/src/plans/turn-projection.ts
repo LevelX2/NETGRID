@@ -1,8 +1,14 @@
+import {
+  currentRunnerReserveTradePreparation,
+  currentRunnerReserveTradeSelection,
+} from "../actions/runner-reserve-trade-facts";
 import { automaticRunIncomeFacts } from "../corp/economy/automatic-run-income-choice";
 import { currentRunnerSparePartMemoryFacts } from "../actions/runner-spare-part-memory-facts";
 import { currentRunnerInstalledCardCostQuote } from "../actions/runner-installed-card-cost-quote";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
+import { currentCorpIceReserveSelection } from "../corp/defense/ice-reserve";
 import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
+import { currentStoredAccessLimitSelection } from "../corp/defense/stored-access-limit";
 import { currentRootRezPreparationFacts } from "../actions/root-rez-preparation-facts";
 import { currentRunnerActivatedDrawFacts } from "../actions/runner-activated-draw-facts";
 import { inputAfterRunnerRunAction } from "../actions/runner-run-action-quote";
@@ -162,6 +168,9 @@ export type BoundCurrentStepProjection = {
   liquidCreditCost: number;
   /** Current bound standard gain after allocation, before Engine debt settlement. */
   corpStandardCreditGain?: number;
+  /** Actual current Runner gain, quoted by the native credit owner. */
+  runnerCreditGain?: number;
+  handCountDelta?: number;
   boundaryKind: TurnBoundaryKind;
   immediateOutcomeCodes?: string[];
   selfDamageOutcome?: CurrentSelfDamageOutcome;
@@ -229,6 +238,50 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  const trade = currentRunnerReserveTradeSelection(
+    input,
+    action,
+    archiveOptions,
+  );
+  if (trade)
+    return {
+      liquidCreditCost: trade.poolCost,
+      runnerCreditGain: trade.gain,
+      handCountDelta: trade.kind === "return" ? 1 : 0,
+      boundaryKind: "engine_continuation",
+      immediateOutcomeCodes: [`reserve_trade_${trade.kind}`],
+    };
+  const tradePreparation = currentRunnerReserveTradePreparation(input, action);
+  if (tradePreparation)
+    return {
+      liquidCreditCost: 0,
+      handCountDelta: -(
+        Number(tradePreparation.profile.fromZone === "grip") +
+        Number(!!tradePreparation.material)
+      ),
+      boundaryKind: "engine_continuation",
+      knownZoneMoves: [
+        ...(tradePreparation.profile.fromZone === "grip"
+          ? [
+              {
+                instanceId: tradePreparation.target.instanceId,
+                fromZoneId: "own_hand" as const,
+                toZoneId: "projected_committed" as const,
+              },
+            ]
+          : []),
+        ...(tradePreparation.material
+          ? [
+              {
+                instanceId: tradePreparation.material.instanceId,
+                fromZoneId: "own_hand" as const,
+                toZoneId: "projected_committed" as const,
+              },
+            ]
+          : []),
+      ],
+      immediateOutcomeCodes: ["reserve_trade_prepared_no_current_income"],
+    };
   const income = automaticRunIncomeFacts(input);
   if (income && income.action.actionId === action.actionId) {
     const selected =
@@ -275,7 +328,19 @@ export function boundCurrentStepProjection(
   const handArchive =
     currentCorpHandArchiveAbility(input, action) ??
     currentCorpHandArchiveRestoration(input, action);
+  const limit = currentStoredAccessLimitSelection(input);
+  if (limit?.action.actionId === action.actionId)
+    return {
+      liquidCreditCost: 0,
+      boundaryKind: "engine_continuation",
+      immediateOutcomeCodes: [
+        limit.selectedOptionId === "use"
+          ? "stored_access_limit_source_trashed"
+          : "stored_access_limit_source_preserved",
+      ],
+    };
   const rescue = currentCorpRootToHqSelection(input);
+  const iceReserve = currentCorpIceReserveSelection(input);
   if (
     !encounterStrength &&
     !(
@@ -283,6 +348,7 @@ export function boundCurrentStepProjection(
     ) &&
     !handChoicePrice &&
     rescue?.action.actionId !== action.actionId &&
+    iceReserve?.action.actionId !== action.actionId &&
     !handArchive &&
     !runPayment &&
     !breakerPayment &&
@@ -498,6 +564,11 @@ export function boundCurrentStepProjection(
         prevention.drawAmount > 0
           ? "private_observation"
           : "engine_continuation",
+    };
+  if (iceReserve?.action.actionId === action.actionId && extras.length === 0)
+    return {
+      liquidCreditCost: iceReserve.paidCredits,
+      boundaryKind: "engine_continuation",
     };
   if (rescue?.action.actionId === action.actionId && extras.length === 0)
     return {
@@ -1244,9 +1315,10 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
       ? { agendaPointDelta: exactRange(-exactAgendaPointCost(candidate)) }
       : {}),
     handCountDelta: exactRange(
-      (params.currentStepProjection?.handInstall
-        ? -1
-        : selfDamage?.handCountDelta) ??
+      params.currentStepProjection?.handCountDelta ??
+        (params.currentStepProjection?.handInstall
+          ? -1
+          : selfDamage?.handCountDelta) ??
         exactImmediateHandDelta(candidate) ??
         0,
     ),
@@ -1296,6 +1368,11 @@ export function exactCreditDelta(
   currentStepProjection?: BoundCurrentStepProjection,
   corpCreditGainDebt = 0,
 ): number {
+  if (currentStepProjection?.runnerCreditGain !== undefined)
+    return (
+      currentStepProjection.runnerCreditGain -
+      currentStepProjection.liquidCreditCost
+    );
   if (currentStepProjection?.corpStandardCreditGain !== undefined)
     return (
       settleCorpCreditGainDebt(

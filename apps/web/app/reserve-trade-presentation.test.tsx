@@ -1,0 +1,199 @@
+import { createTranslator } from "use-intl/core";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
+import * as registry from "../../../packages/engine/src/card-implementations/registry";
+import {
+  reserveTradeFixture,
+  installMarket,
+  prepareTrade,
+  nextTradeTurn,
+  applyChoice,
+} from "../../../packages/engine/src/test-fixtures/reserve-trade-fixture";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { CardView } from "../features/cards/CardView";
+import {
+  boardCardActionLabel,
+  choiceOptionPresentationLabel,
+  choicePromptPresentationLabel,
+} from "./action-board-ui";
+import { actionPresentationText } from "../i18n/action-presentation";
+import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+const messages = { de, en, fr };
+afterEach(() => vi.restoreAllMocks());
+it.each(["de", "en", "fr"] as const)(
+  "renders preparation, all delivery options and actual chronicle in %s",
+  (locale) => {
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (e) => {
+        throw e;
+      },
+    }) as unknown as ChronicleTranslate;
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    const original = registry.cardImplementationForDefinitionId;
+    for (const [actions, saleCredits, installDiscount] of [
+      [1, 4, 2],
+      [2, 6, 3],
+    ] as const) {
+      vi.spyOn(
+        registry,
+        "cardImplementationForDefinitionId",
+      ).mockImplementation((id) => {
+        const impl = original(id);
+        return id === 1238
+          ? {
+              ...impl!,
+              runnerReserveTrade: {
+                ...impl!.runnerReserveTrade!,
+                actions,
+                saleCredits,
+                installDiscount,
+              },
+            }
+          : impl;
+      });
+      for (const mode of ["sell", "return", "install"]) {
+        const f = reserveTradeFixture();
+        let state = installMarket(f.state, f.source);
+        for (const view of [
+          getPlayerView(state, "runner"),
+          buildMatchPlayerOffer(getPlayerView(state, "runner")),
+        ]) {
+          const offer = view.legalActions.find(
+            (a) =>
+              a.payload?.cardImplementationEffectKind ===
+              "prepare_next_turn_reserve_trade",
+          )!;
+          expect(offer.costs).toEqual([{ clicks: actions }]);
+          const label = boardCardActionLabel(view, offer, titles, locale);
+          expect(label).toContain(titles[351]!.title);
+          expect(label).not.toContain(titles[1238]!.title);
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <CardView
+                card={view.own.rig!.find((c) => c.instanceId === f.source)!}
+                displayMode="text-card"
+                selected
+                actions={[offer]}
+                actionLabelForAction={(a) =>
+                  boardCardActionLabel(view, a, titles, locale)
+                }
+                onAction={() => {}}
+              />
+            </IntlProvider>,
+          );
+          expect(html).toContain("card-action-button");
+          expect(html.replaceAll("&amp;", "&")).toContain(label);
+        }
+        state = prepareTrade(state, f.source, f.target);
+        const snapshots = [state];
+        state = nextTradeTurn(state);
+        snapshots.push(state);
+        for (const view of [
+          getPlayerView(state, "runner"),
+          buildMatchPlayerOffer(getPlayerView(state, "runner")),
+        ]) {
+          const choice = view.pendingChoice!;
+          expect(choicePromptPresentationLabel(choice, locale)).toBe(
+            actionPresentationText(locale, "choicePromptReserveTrade"),
+          );
+          const labels = choice.options.map((o) =>
+            choiceOptionPresentationLabel(choice, o, locale, titles, view),
+          );
+          expect(new Set(labels).size).toBe(labels.length);
+          expect(labels).toContain(
+            actionPresentationText(locale, "choiceSellReserveTrade", {
+              card: titles[351]!.title,
+              credits: saleCredits,
+            }),
+          );
+          expect(labels).toContain(
+            actionPresentationText(locale, "choiceReturnReserveTrade", {
+              card: titles[351]!.title,
+            }),
+          );
+          expect(
+            labels.find((l) => l !== labels[0] && l !== labels.at(-1)),
+          ).toContain(String(4 - installDiscount));
+        }
+        const option = state.pendingChoice!.options.find((o) =>
+          mode === "install" ? !!o.runnerInstallAction : o.id === mode,
+        )!;
+        state = applyChoice(state, "runner", option.id);
+        snapshots.push(state);
+        for (const snapshot of snapshots)
+          for (const side of ["runner", "corp"] as const) {
+            const events = getPlayerView(snapshot, side).publicEvents.slice(
+              f.state.eventLog.length,
+            );
+            const expected: string[] = [];
+            for (const event of events)
+              for (const c of event.publicPayload.programReserveChanges ?? []) {
+                const key =
+                  c.status === "prepared" ? "trade_prepared" : c.status;
+                const text = t(`details.programReserve_${key}`, {
+                  source: titles[1238]!.title,
+                  target: titles[351]!.title,
+                  actions,
+                  ...(c.credits === undefined ? {} : { credits: c.credits }),
+                });
+                expect(
+                  formatChronicleEvent(event, side, {
+                    translate: t,
+                    cardPresentationsById: titles,
+                  }).title,
+                ).toContain(text);
+                expected.push(text);
+              }
+            const html = renderToStaticMarkup(
+              <IntlProvider
+                locale={locale}
+                messages={messages[locale]}
+                timeZone="UTC"
+              >
+                <ChroniclePanel
+                  events={events}
+                  side={side}
+                  cardDetailsById={{}}
+                  cardPresentationsById={titles}
+                  displayMode="text-card"
+                  detailMode="simple"
+                  cardLanguage="en"
+                  onFocusCard={() => {}}
+                />
+              </IntlProvider>,
+            );
+            const text = html
+              .replace(/<[^>]*>/g, "")
+              .replaceAll("&#x27;", "'")
+              .replaceAll("&amp;", "&");
+            for (const line of expected)
+              expect(text).toContain(
+                line.replace(/\s(?:Credits?|credits?|crédits?)\b/g, ""),
+              );
+            expect(text).not.toMatch(
+              /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined/,
+            );
+          }
+      }
+      vi.restoreAllMocks();
+    }
+  },
+);

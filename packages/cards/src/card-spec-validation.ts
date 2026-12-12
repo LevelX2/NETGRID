@@ -119,12 +119,14 @@ const ENGINE_KEY_LIST = [
   "relativeIce",
   "remainingReplacementLongtail",
   "restrictedHostedCreditSource",
+  "corpIceReserve",
   "runEncounterInterventions",
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
   "runnerProgramReserve",
   "runnerSparePartMemory",
+  "runnerReserveTrade",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -246,12 +248,14 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "printedSubroutines",
   "relativeIce",
   "remainingReplacementLongtail",
+  "corpIceReserve",
   "runEncounterInterventions",
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
   "runnerProgramReserve",
   "runnerSparePartMemory",
+  "runnerReserveTrade",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -401,6 +405,58 @@ export function assertCardSpecContract(spec: CardSpec): void {
     characteristics.strength,
     "$cardSpec.engine.characteristics.strength",
   );
+  if (engine.runnerReserveTrade !== undefined) {
+    const path = "$cardSpec.engine.runnerReserveTrade";
+    const rule = closedObject(
+      engine.runnerReserveTrade,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "timing",
+        "fromZone",
+        "target",
+        "capacity",
+        "actions",
+        "resolveAt",
+        "saleCredits",
+        "retainOnDecline",
+        "trashGripSubtype",
+        "installDiscount",
+        "installActions",
+        "onSourceLeave",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      engine.runnerProgramReserve !== undefined ||
+      engine.runnerSparePartMemory !== undefined ||
+      rule.timing !== "owner_main_outside_run" ||
+      (rule.fromZone !== "grip" && rule.fromZone !== "heap") ||
+      (rule.retainOnDecline !== undefined && rule.retainOnDecline !== true) ||
+      (rule.trashGripSubtype !== undefined &&
+        (typeof rule.trashGripSubtype !== "string" ||
+          !rule.trashGripSubtype.trim())) ||
+      !Array.isArray(rule.target) ||
+      !rule.target.length ||
+      new Set(rule.target).size !== rule.target.length ||
+      rule.target.some((t) => t !== "program" && t !== "hardware") ||
+      rule.capacity !== 1 ||
+      !Number.isSafeInteger(rule.actions) ||
+      Number(rule.actions) < 1 ||
+      rule.resolveAt !== "next_owner_turn_start" ||
+      (rule.saleCredits !== null &&
+        (!Number.isSafeInteger(rule.saleCredits) ||
+          Number(rule.saleCredits) < 0)) ||
+      !Number.isSafeInteger(rule.installDiscount) ||
+      Number(rule.installDiscount) < 0 ||
+      rule.installActions !== 0 ||
+      rule.onSourceLeave !== "return_to_heap" ||
+      rule.visibility !== "public"
+    )
+      invalid(path, "invalid delayed reserve trade");
+  }
   if (engine.runnerSparePartMemory !== undefined) {
     const path = "$cardSpec.engine.runnerSparePartMemory";
     const reserve = closedObject(
@@ -434,6 +490,39 @@ export function assertCardSpecContract(spec: CardSpec): void {
       reserve.visibility !== "public"
     )
       invalid(path, "invalid spare-part memory reserve");
+  }
+  if (engine.corpIceReserve !== undefined) {
+    const path = "$cardSpec.engine.corpIceReserve";
+    const reserve = closedObject(
+      engine.corpIceReserve,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "fromZone",
+        "target",
+        "capacity",
+        "prepareActions",
+        "installWindow",
+        "installDiscount",
+        "onSourceLeave",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "corp" ||
+      reserve.fromZone !== "archives" ||
+      reserve.target !== "ice" ||
+      reserve.capacity !== 1 ||
+      reserve.prepareActions !== 1 ||
+      reserve.installWindow !==
+        "before_successful_run_finalizes_on_this_fort" ||
+      reserve.onSourceLeave !== "return_to_archives_faceup" ||
+      reserve.visibility !== "public" ||
+      !Number.isSafeInteger(reserve.installDiscount) ||
+      Number(reserve.installDiscount) < 0
+    )
+      invalid(path, "invalid open ICE reserve");
   }
   if (engine.runnerProgramReserve !== undefined) {
     const path = "$cardSpec.engine.runnerProgramReserve";
@@ -499,6 +588,61 @@ export function assertCardSpecContract(spec: CardSpec): void {
           );
       },
     );
+  }
+  if (engine.runnerRunStrengthBoost !== undefined) {
+    const path = "$cardSpec.engine.runnerRunStrengthBoost";
+    const boost = closedObject(
+      engine.runnerRunStrengthBoost,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "timing",
+        "cost",
+        "target",
+        "amount",
+        "dieAlternative",
+        "duration",
+        "visibility",
+      ]),
+      path,
+    );
+    const cost = closedObject(
+      boost.cost,
+      new Set(["tap", "trashSelf"]),
+      path + ".cost",
+    );
+    if (
+      Object.values(cost).some((v) => v !== true) ||
+      boost.timing !== "during_ice_encounter" ||
+      boost.target !== "installed_runner_icebreaker" ||
+      !Number.isSafeInteger(boost.amount) ||
+      Number(boost.amount) <= 0 ||
+      !["current_run", "current_encounter"].includes(String(boost.duration)) ||
+      boost.visibility !== "public"
+    )
+      invalid(
+        path,
+        "requires active installed breaker support, positive amount and explicit duration",
+      );
+    if (boost.dieAlternative !== undefined) {
+      const die = closedObject(
+        boost.dieAlternative,
+        new Set(["sides", "successAtLeast", "amount"]),
+        path + ".dieAlternative",
+      );
+      if (
+        die.sides !== 6 ||
+        !Number.isSafeInteger(die.successAtLeast) ||
+        Number(die.successAtLeast) < 1 ||
+        Number(die.successAtLeast) > 6 ||
+        !Number.isSafeInteger(die.amount) ||
+        Number(die.amount) <= 0
+      )
+        invalid(
+          path,
+          "requires a positive W6 reward and a threshold from 1 to 6",
+        );
+    }
   }
   if (engine.maintenanceEntryCreditReward !== undefined) {
     const path = "$cardSpec.engine.maintenanceEntryCreditReward";
@@ -815,6 +959,48 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires a positive divisor, distinct installed card types and a public run-end subroutine",
       );
   }
+  if (Array.isArray(engine.successfulRunFollowups)) {
+    const limits = engine.successfulRunFollowups.filter(
+      (r) => r?.kind === "corp_stored_access_limit",
+    );
+    if (limits.length > 1)
+      invalid(
+        "$cardSpec.engine.successfulRunFollowups",
+        "requires one unambiguous stored-access ceiling per source",
+      );
+    engine.successfulRunFollowups.forEach((raw, index) => {
+      if (raw?.kind !== "corp_stored_access_limit") return;
+      const path = `$cardSpec.engine.successfulRunFollowups[${index}]`;
+      const rule = closedObject(
+        raw,
+        new Set([
+          "capabilityKey",
+          "addressability",
+          "kind",
+          "timing",
+          "target",
+          "maximum",
+          "cost",
+          "visibility",
+        ]),
+        path,
+      );
+      const cost = closedObject(rule.cost, new Set(["kind"]), `${path}.cost`);
+      if (
+        identity.side !== "corp" ||
+        rule.timing !== "after_successful_run_before_first_access" ||
+        rule.target !== "stored_cards_in_source_fort" ||
+        !Number.isSafeInteger(rule.maximum) ||
+        Number(rule.maximum) < 1 ||
+        cost.kind !== "trash_source" ||
+        rule.visibility !== "public"
+      )
+        invalid(
+          path,
+          "requires a public Corp stored-access ceiling with positive maximum and source-trash cost before first access",
+        );
+    });
+  }
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);
   assertIcebreakerStrengthModifiers(engine.modifiers, identity.side);
@@ -1062,6 +1248,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
   assertTraceStartFailureEffects(engine.abilities);
   assertTraceInitiationEffects(engine.abilities, identity.side);
   assertCurrentEncounterIceStrengthEffects(engine.abilities, identity.side);
+  assertPreparedIceEncounterEffects(engine.abilities, identity.side);
   if (engine.relativeIce !== undefined) {
     const relative = engine.relativeIce as Record<string, unknown>;
     if (
@@ -1746,6 +1933,7 @@ function assertCreditPoolConditions(value: unknown, path: string): void {
   const record = value as Record<string, unknown>;
   if (
     record.kind === "corp_installed_ice_last_turn" ||
+    record.kind === "runner_reinstalled_card_this_turn" ||
     record.kind === "source_fort_no_successful_run_last_runner_turn"
   )
     closedObject(value, new Set(["kind"]), path);
@@ -2099,6 +2287,59 @@ function assertActivatedAbilityTimingExtensions(value: unknown): void {
         );
       seen.add(timing.timing);
     }
+  }
+}
+
+function assertPreparedIceEncounterEffects(
+  value: unknown,
+  side: unknown,
+): void {
+  if (value === undefined) return;
+  for (const [index, raw] of denseArray(
+    value,
+    "$cardSpec.engine.abilities",
+  ).entries()) {
+    const ability = raw as Record<string, unknown>;
+    const effects = Array.isArray(ability.effects) ? ability.effects : [];
+    if (!effects.some((e) => e?.kind === "prepare_ice_encounter_strength"))
+      continue;
+    const path = `$cardSpec.engine.abilities[${index}]`;
+    if (
+      side !== "runner" ||
+      ability.kind !== "activated" ||
+      ability.timing !== "runner_main" ||
+      ability.additionalTimings !== undefined ||
+      effects.length !== 1
+    )
+      invalid(path, "prepared ICE requires one runner_main activated effect");
+    const effect = closedObject(
+      effects[0],
+      new Set(["kind", "target", "amount", "exposeUnrezzed", "visibility"]),
+      path + ".effects[0]",
+    );
+    if (
+      effect.target !== "chosen_installed_ice" ||
+      effect.visibility !== "public" ||
+      !Number.isSafeInteger(effect.amount) ||
+      effect.amount === 0 ||
+      typeof effect.exposeUnrezzed !== "boolean"
+    )
+      invalid(
+        path,
+        "prepared ICE requires a nonzero signed amount and independent exposure flag",
+      );
+    const costs = denseArray(ability.costs, path + ".costs");
+    if (
+      costs.some(
+        (c) =>
+          !c ||
+          typeof c !== "object" ||
+          !["credit", "action"].includes(
+            String((c as Record<string, unknown>).kind),
+          ),
+      )
+    )
+      invalid(path, "prepared ICE supports ordinary action and credit payment");
   }
 }
 
@@ -2683,7 +2924,7 @@ function assertIceStrengthModifierBindings(value: unknown): void {
     if (appliesTo.position !== undefined)
       enumValue(
         appliesTo.position,
-        ["outermost", "only"],
+        ["outermost", "innermost", "only"],
         `${path}.appliesTo.position`,
       );
     if (modifier.repeat !== undefined) {

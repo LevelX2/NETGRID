@@ -9,7 +9,17 @@ import {
   corpRootToHqRepairRejectionEvidence,
   isCorpRootToHqSource,
 } from "./root-to-hq-preparation";
+import {
+  iceReserveProfile,
+  corpIceReservePreparationSignal,
+  corpIceReserveChoiceSignal,
+} from "./ice-reserve";
 import { corpRootToHqSignal } from "./root-to-hq";
+import {
+  isStoredAccessLimitSource,
+  storedAccessLimitSignal,
+  storedAccessLimitPreparationSignal,
+} from "./stored-access-limit";
 import { corpTraceStartBoostSignal } from "./trace-start-boost";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -565,16 +575,22 @@ function bindDefenseCandidates(
     signal.phase === "resolve_trace_boost" ||
     signal.phase === "resolve_rez_subtype" ||
     signal.phase === "resolve_encounter_augmentation" ||
-    signal.phase === "resolve_root_to_hq"
+    signal.phase === "resolve_root_to_hq" ||
+    signal.phase === "resolve_ice_reserve" ||
+    signal.phase === "resolve_stored_access_limit"
   ) {
     const current = (
-      signal.phase === "resolve_trace_boost"
-        ? corpTraceStartBoostSignal
-        : signal.phase === "resolve_rez_subtype"
-          ? corpRezSubtypeChoiceSignal
-          : signal.phase === "resolve_root_to_hq"
-            ? corpRootToHqSignal
-            : corpEncounterAugmentationSignal
+      signal.phase === "resolve_stored_access_limit"
+        ? storedAccessLimitSignal
+        : signal.phase === "resolve_trace_boost"
+          ? corpTraceStartBoostSignal
+          : signal.phase === "resolve_rez_subtype"
+            ? corpRezSubtypeChoiceSignal
+            : signal.phase === "resolve_root_to_hq"
+              ? corpRootToHqSignal
+              : signal.phase === "resolve_ice_reserve"
+                ? corpIceReserveChoiceSignal
+                : corpEncounterAugmentationSignal
     )(context.input, context.actionCandidates);
     if (
       !current ||
@@ -809,6 +825,28 @@ function bindDefenseCandidates(
           context.input,
           context.domain,
         );
+        if (iceReserveProfile(candidate.sourceDefinitionId)) {
+          return (
+            corpIceReservePreparationSignal(
+              context.input,
+              candidate,
+              facts.scoreProjects,
+              facts.centralDefenseAllocation,
+            )?.defenseId === signal.defenseId
+          );
+        }
+        if (isStoredAccessLimitSource(candidate.sourceDefinitionId)) {
+          const actual = storedAccessLimitPreparationSignal(
+            context.input,
+            candidate,
+            facts.scoreProjects,
+            facts.centralDefenseAllocation,
+          );
+          return (
+            actual?.defenseId === signal.defenseId &&
+            actual.value === signal.value
+          );
+        }
         if (isCorpRootToHqSource(candidate.sourceDefinitionId)) {
           const actual = corpRootToHqPreparationSignal(
             context.input,

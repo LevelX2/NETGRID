@@ -14,6 +14,10 @@ import type {
 } from "@netgrid/shared";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import {
+  preparedIceEncounterEffect,
+  boundInstalledIceTarget,
+} from "./prepared-ice-encounters";
+import {
   canPayActivatedCardImplementationCosts,
   validateActivatedAbilityCosts,
 } from "./card-implementation-runtime-activated-costs";
@@ -259,6 +263,17 @@ export function validateActivatedCardImplementationAbility(
           JSON.stringify(bindPrepaidRunQuote(legalAction, route))
       )
         throw Error("prepaid_run_route_binding_invalid");
+    }
+    const preparation = preparedIceEncounterEffect(ability);
+    if (preparation) {
+      boundInstalledIceTarget(state, legalAction);
+      if (
+        legalAction.payload?.preparedIceEncounterAmount !==
+          preparation.amount ||
+        legalAction.payload?.preparedIceEncounterExpose !==
+          preparation.exposeUnrezzed
+      )
+        throw Error("prepared_ice_effect_parameter_binding_invalid");
     }
     const exposeEffect = exposeInstalledCardEffect(ability);
     if (exposeEffect) {

@@ -11,7 +11,11 @@ type Result = Extract<CorpDrawContinuation, { kind: "public_draw_result" }>;
 type Source = Pick<Result, "sourceCardId" | "sourceDefinitionId">;
 type Report = Omit<Result, "kind" | "transactionId">;
 
-function appendResult(state: GameState, action: LegalAction, result: Report) {
+export function appendCorpDrawResult(
+  state: GameState,
+  action: LegalAction,
+  result: Report,
+) {
   const definition = definitionFor(state, result.sourceCardId);
   if (definition.id !== result.sourceDefinitionId)
     throw Error("corp_draw_result_source_unbound");
@@ -52,7 +56,7 @@ export function drawCorpCardsForAction(
       ...result,
       transactionId: state.pendingCorpDraw.transactionId,
     };
-  } else appendResult(state, action, result);
+  } else appendCorpDrawResult(state, action, result);
 }
 
 export function completeCorpDrawPublicResult(
@@ -71,7 +75,7 @@ export function completeCorpDrawPublicResult(
     receipt.drawnCount !== result.drawnCount
   )
     throw Error("corp_draw_result_receipt_unbound");
-  appendResult(state, action, result);
+  appendCorpDrawResult(state, action, result);
 }
 
 /** Public progress comes from the actual transaction, without its drawn identities. */

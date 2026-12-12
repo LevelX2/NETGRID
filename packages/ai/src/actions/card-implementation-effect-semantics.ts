@@ -15,6 +15,48 @@ export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (
+    action.payload?.cardImplementationEffectKind ===
+    "prepare_next_turn_reserve_trade"
+  ) {
+    const rule =
+      candidate.sourceDefinitionId === undefined
+        ? undefined
+        : planningCardByDefinitionId(candidate.sourceDefinitionId)?.engine
+            .runnerReserveTrade;
+    if (
+      !rule ||
+      candidate.abilityBindingMethod !== "canonical_capability_id" ||
+      canonicalCapabilityId(
+        candidate.sourceDefinitionId!,
+        rule.capabilityKey,
+      ) !== candidate.abilityId ||
+      action.source !== action.abilityRef?.sourceCardInstanceId ||
+      action.source !== action.payload.cardId ||
+      candidate.stateVersion !== action.expiresAtStateVersion ||
+      action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) !== rule.actions ||
+      action.payload.reserveTradeSaleCredits !==
+        (rule.saleCredits === null ? undefined : rule.saleCredits) ||
+      action.payload.reserveTradeFromZone !== rule.fromZone ||
+      action.payload.reserveTradeRetainOnDecline !== rule.retainOnDecline ||
+      action.payload.reserveTradeTrashGripSubtype !== rule.trashGripSubtype ||
+      action.payload.reserveTradeInstallDiscount !== rule.installDiscount
+    )
+      throw Error("reserve_trade_canonical_semantics_unbound");
+    return {
+      ...candidate,
+      semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Bound public spare preparation; no immediate credits or installation",
+      ],
+    };
+  }
   if (validateRunnerSparePartMemoryQuote(action)) {
     return {
       ...candidate,
@@ -76,7 +118,7 @@ export function applyCardImplementationEffectSemantics(
       ),
       evidence: [
         ...candidate.evidence,
-        "Canonical pure unrezzed ICE exposure preserves the Engine's current public fort-position target",
+        "Canonical ICE information action preserves the current fort-position and optional first-encounter preparation; it promises no future encounter",
       ],
     };
   }
@@ -456,7 +498,12 @@ function isCanonicalBoundIceExposeAction(
     ability?.kind === "activated" &&
     ability.timing === "runner_main" &&
     ability.effects.length === 1 &&
-    ability.effects[0]?.kind === "expose_installed_card" &&
-    ability.effects[0].cardType === "ice"
+    ((ability.effects[0]?.kind === "expose_installed_card" &&
+      ability.effects[0].cardType === "ice") ||
+      (ability.effects[0]?.kind === "prepare_ice_encounter_strength" &&
+        ability.effects[0].amount ===
+          action.payload.preparedIceEncounterAmount &&
+        ability.effects[0].exposeUnrezzed ===
+          action.payload.preparedIceEncounterExpose))
   );
 }

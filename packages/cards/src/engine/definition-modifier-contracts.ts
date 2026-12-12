@@ -150,7 +150,7 @@ export type CardIceStrengthModifierImplementation = {
     encounteredOnly?: boolean;
     sourceCardOnly?: boolean;
     /** Uses installed ICE order, including unrezzed and unidentified ICE. */
-    position?: "outermost" | "only";
+    position?: "outermost" | "innermost" | "only";
   };
   repeat?: {
     kind: "for_each_installed_ice";

@@ -1,3 +1,4 @@
+import { executeRunnerReserveTrade } from "../turn/runner-reserve-trade-actions";
 import { executeRunnerSparePartMemory } from "../turn/runner-spare-part-memory-actions";
 import { executeRunnerProgramSwap } from "../play/runner-program-swap-execution";
 import type {
@@ -219,6 +220,7 @@ export function createPerformActionExecutorFromDependencies(
     cardImplementation: {
       handleActivatedCardImplementationAction: (legalAction) => {
         if (executeRunnerSparePartMemory(state, legalAction)) return;
+        if (executeRunnerReserveTrade(state, legalAction)) return;
         if (
           executeRunnerProgramSwap(
             state,

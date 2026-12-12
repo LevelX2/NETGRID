@@ -2,6 +2,7 @@ import type { GameState, RestrictedActionGrantBucket } from "@netgrid/shared";
 import { validateNormalAdvanceState } from "./normal-advance-invariants";
 import { validateFirstDamageRewards } from "./first-damage-invariants";
 import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
+import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 
 export function validateIdentityAbilityUsage(
   errors: string[],
@@ -311,6 +312,30 @@ export function validateTurnState(errors: string[], state: GameState): void {
       errors.push(
         "runnerTurnFlags.runnerRunLockCreditCost must be a non-negative integer.",
       );
+  }
+  if (state.preparedIceEncounters) {
+    const sources = new Set<string>();
+    for (const record of state.preparedIceEncounters) {
+      const source = state.cardInstances[record.sourceCardInstanceId];
+      if (
+        sources.has(record.sourceCardInstanceId) ||
+        !source ||
+        source.definitionId !== record.sourceDefinitionId ||
+        source.controller !== "runner" ||
+        !isInstalledRunnerCard(state, record.sourceCardInstanceId) ||
+        !state.corp.servers.some((s) => s.ice.includes(record.targetIceId)) ||
+        !Number.isSafeInteger(record.amount) ||
+        record.amount === 0 ||
+        !Number.isSafeInteger(record.createdAtStateVersion) ||
+        record.createdAtStateVersion < 0 ||
+        record.createdAtStateVersion > state.stateVersion ||
+        (record.runId !== null && record.runId !== state.run?.runId)
+      )
+        errors.push(
+          "Prepared ICE encounter has an invalid source, installation, amount or run binding.",
+        );
+      sources.add(record.sourceCardInstanceId);
+    }
   }
   if (state.runnerDelayedEffectInstances) {
     const ids = new Set<string>();

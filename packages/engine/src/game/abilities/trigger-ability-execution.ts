@@ -1,3 +1,12 @@
+import { executeCorpIceReservePreparation } from "../install/corp-ice-reserve";
+import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
+import {
+  canUseRunnerStrengthBoost,
+  strengthBoostTargetSurvivesCost,
+  eligibleStrengthBoostTarget,
+  completeRunnerStrengthBoost,
+  runnerStrengthBoostForSource,
+} from "../run/runner-strength-boost";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -109,6 +118,14 @@ export function handleTriggerAbilityExecution(
   if (legalAction.type !== "trigger_ability") return { handled: false };
 
   const { state } = host;
+  if (legalAction.payload?.corpIceReserveAction === "prepare") {
+    executeCorpIceReservePreparation(
+      state,
+      legalAction,
+      host.actions.spendClick,
+    );
+    return handled(legalAction);
+  }
   const runnerCreditCost = legalAction.costs[0]?.credits ?? 0;
   if (legalAction.side === "runner" && runnerCreditCost > 0) {
     if (
@@ -403,45 +420,29 @@ export function handleTriggerAbilityExecution(
     return handled(legalAction);
   }
   if (legalAction.payload?.runnerAbility === "boost_icebreaker_for_run") {
-    if (legalAction.side !== "runner")
-      throw new Error("Nur der Runner darf den Icebreaker verstärken.");
-    if (!state.run)
-      throw new Error("Die Stärkeverstärkung gilt nur während eines Runs.");
-    if (state.run.phase !== "encounter_ice")
-      throw new Error(
-        "Die Stärkeverstärkung ist nur während einer ICE-Begegnung erlaubt.",
-      );
-    const sourceCardId = String(
-      legalAction.payload?.cardId ?? "",
-    ) as CardInstanceId;
+    const sourceCardId = String(legalAction.payload.cardId) as CardInstanceId;
     const targetCardId = String(
-      legalAction.payload?.targetCardId ?? "",
+      legalAction.payload.targetCardId,
     ) as CardInstanceId;
-    if (!state.runner.rig.programs.includes(sourceCardId))
-      throw new Error("Die Support-Quelle ist nicht installiert.");
-    if (!state.runner.rig.programs.includes(targetCardId))
-      throw new Error("Das Ziel-Icebreaker-Programm ist nicht installiert.");
-    const targetDefinition = host.cards.definitionFor(state, targetCardId);
-    if (!targetDefinition.subtypes.includes("icebreaker"))
-      throw new Error("Das Ziel ist kein Icebreaker.");
-    const boost = host.cards.cardImplementationForDefinitionId?.(
-      host.cards.definitionFor(state, sourceCardId).id,
-    )?.runnerRunStrengthBoost;
-    if (!boost)
-      throw new Error("Die Support-Quelle hat keine Run-Verstärkung.");
-    if (boost.cost.tap && state.cardInstances[sourceCardId]?.tapped)
-      throw new Error("Die Support-Quelle ist bereits getappt.");
-    const used = state.run.runStrengthBoostUsedSourceIds ?? [];
-    if (used.includes(sourceCardId))
-      throw new Error(
-        "Diese Support-Quelle wurde in diesem Run bereits genutzt.",
-      );
-    if (boost.cost?.tap) {
-      state.cardInstances[sourceCardId] = {
-        ...state.cardInstances[sourceCardId]!,
-        tapped: true,
-      };
-    }
+    const boost = runnerStrengthBoostForSource(state, sourceCardId);
+    const mode = legalAction.payload.strengthBoostMode;
+    if (
+      legalAction.side !== "runner" ||
+      !boost ||
+      !canUseRunnerStrengthBoost(state, sourceCardId, boost) ||
+      !eligibleStrengthBoostTarget(state, targetCardId) ||
+      !strengthBoostTargetSurvivesCost(
+        state,
+        targetCardId,
+        sourceCardId,
+        boost,
+      ) ||
+      (mode !== "safe" && mode !== "die") ||
+      (mode === "die" && !boost.dieAlternative) ||
+      legalAction.payload.strengthBoostDuration !== boost.duration
+    )
+      throw Error("runner_strength_boost_binding_invalid");
+    if (boost.cost.tap) state.cardInstances[sourceCardId]!.tapped = true;
     if (boost.cost.trashSelf) {
       const sourceDefinitionId = host.cards.definitionFor(
         state,
@@ -460,34 +461,30 @@ export function handleTriggerAbilityExecution(
           sourceCardId,
           sourceDefinitionId,
           targetCardId,
-          runId: state.run.runId,
+          runId: state.run!.runId,
           amount: boost.amount,
+          duration: boost.duration,
+          mode,
+          ...(boost.dieAlternative
+            ? { dieAlternative: { ...boost.dieAlternative } }
+            : {}),
         };
         legalAction.payload = {
-          ...(legalAction.payload ?? {}),
+          ...legalAction.payload,
           trashCostPreventionWindowOpened: true,
         };
         return handled(legalAction);
       }
       host.runner.trashInstalledCardToHeap(state, sourceCardId, legalAction);
     }
-    state.run.runStrengthBoostUsedSourceIds = [...used, sourceCardId].sort();
-    state.run.remainderStrengthBonusByBreaker = {
-      ...(state.run.remainderStrengthBonusByBreaker ?? {}),
-      [targetCardId]:
-        Math.max(
-          0,
-          Math.floor(
-            state.run.remainderStrengthBonusByBreaker?.[targetCardId] ?? 0,
-          ),
-        ) + boost.amount,
-    };
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      strengthBonusApplied: boost.amount,
-      ...(boost.cost.trashSelf ? { selfTrashed: true } : {}),
-      targetDefinitionId: targetDefinition.id,
-    };
+    completeRunnerStrengthBoost(
+      state,
+      legalAction,
+      sourceCardId,
+      targetCardId,
+      boost,
+      mode,
+    );
     return handled(legalAction);
   }
   if (
@@ -563,12 +560,9 @@ export function resumePreventableTrashCostContinuation(
   const continuation = state.pendingPreventableTrashCostContinuation;
   if (!continuation) return;
   delete state.pendingPreventableTrashCostContinuation;
-  const sourceStillInstalled = state.runner.rig.programs.includes(
-    continuation.sourceCardId,
-  );
-  if (sourceStillInstalled) {
+  if (isInstalledRunnerCard(state, continuation.sourceCardId)) {
     legalAction.payload = {
-      ...(legalAction.payload ?? {}),
+      ...legalAction.payload,
       trashCostPrevented: true,
       effectResolved: false,
     };
@@ -578,46 +572,32 @@ export function resumePreventableTrashCostContinuation(
     !state.run ||
     state.run.runId !== continuation.runId ||
     state.run.phase !== "encounter_ice" ||
-    !state.runner.rig.programs.includes(continuation.targetCardId)
+    !eligibleStrengthBoostTarget(state, continuation.targetCardId)
   )
-    throw new Error(
-      "Die Fortsetzung der preventable Trash-Kosten ist nicht mehr legal.",
-    );
-  const implementation = cardImplementationForDefinitionId(
+    throw Error("runner_strength_boost_continuation_target_invalid");
+  const rule = cardImplementationForDefinitionId(
     continuation.sourceDefinitionId,
   )?.runnerRunStrengthBoost;
   if (
-    !implementation ||
-    implementation.cost.trashSelf !== true ||
-    implementation.amount !== continuation.amount
+    !rule ||
+    rule.cost.trashSelf !== true ||
+    rule.amount !== continuation.amount ||
+    rule.duration !== continuation.duration ||
+    JSON.stringify(rule.dieAlternative) !==
+      JSON.stringify(continuation.dieAlternative)
   )
-    throw new Error(
-      "Der Trash-Kostenvertrag hat sich während der Choice geändert.",
-    );
-  const used = state.run.runStrengthBoostUsedSourceIds ?? [];
-  if (used.includes(continuation.sourceCardId))
-    throw new Error("Die Trash-Kostenquelle wurde bereits verwendet.");
-  state.run.runStrengthBoostUsedSourceIds = [
-    ...used,
+    throw Error("runner_strength_boost_continuation_rule_changed");
+  completeRunnerStrengthBoost(
+    state,
+    legalAction,
     continuation.sourceCardId,
-  ].sort();
-  state.run.remainderStrengthBonusByBreaker = {
-    ...(state.run.remainderStrengthBonusByBreaker ?? {}),
-    [continuation.targetCardId]:
-      Math.max(
-        0,
-        Math.floor(
-          state.run.remainderStrengthBonusByBreaker?.[
-            continuation.targetCardId
-          ] ?? 0,
-        ),
-      ) + continuation.amount,
-  };
+    continuation.targetCardId,
+    rule,
+    continuation.mode,
+  );
   legalAction.payload = {
-    ...(legalAction.payload ?? {}),
+    ...legalAction.payload,
     trashCostPaid: true,
-    selfTrashed: true,
-    strengthBonusApplied: continuation.amount,
     effectResolved: true,
   };
 }

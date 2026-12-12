@@ -150,14 +150,15 @@ export type CardImplementationRuntimeHiddenDependencies = {
   ) => CardEffectHiddenInfoResult;
   startLookTopStackTakeMatchingChoice: (
     state: GameState,
-    legalAction: LegalAction,
+    legalAction: LegalAction | undefined,
     sourceCardId: CardInstanceId,
     sourceDefinitionId: CardDefinition["id"],
     count: number,
     allowedTypes: readonly ("program" | "event" | "hardware" | "resource")[],
     costPerTaken: number,
     revealTakenToCorp: true,
-    shuffleRemainder: true,
+    shuffleRemainder: boolean,
+    maxTaken?: number,
   ) => CardEffectHiddenInfoResult;
   startLookTopStackTakeOneArrangeRestChoice: (
     state: GameState,

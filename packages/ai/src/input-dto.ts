@@ -30,6 +30,7 @@ import { validatePreEncounterInstallQuote } from "./actions/pre-encounter-instal
 import { validateInitialPoolInstallQuote } from "./actions/initial-pool-install-quote";
 import { validatePrivateRdOrderQuote } from "./actions/private-rd-order-quote";
 import { validateRunnerRunActionQuote } from "./actions/runner-run-action-quote";
+import { validateRunnerStrengthBoostQuote } from "./actions/runner-strength-boost-quote";
 import { validPostPassCounterPreparation } from "./actions/post-pass-counter-preparation";
 import { sanitizeRunnerProgramTrashQuote } from "./actions/runner-program-trash-quote";
 import { sanitizeRunnerTraceSupportQuote } from "./actions/runner-trace-support-quote";
@@ -184,6 +185,13 @@ export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
 // Nested AI-input payloads are positive allowlists. New engine/public payload
 // shapes must be added here deliberately instead of being deep-copied.
 const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
+  "strengthBoostMode",
+  "strengthBoostDuration",
+  "strengthBoostAmount",
+  "strengthBoostDieThreshold",
+  "strengthBoostDieAmount",
+  "sourceCardDefinitionId",
+  "targetCardDefinitionId",
   "sourceServerId",
   "sourceIceIndex",
   "targetIceIndex",
@@ -331,6 +339,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "corpRootRezPreparationQuoteJson",
   "corpEconomyRootInstallationPriceJson",
   "corpTrashProtectionQuoteJson",
+  "corpIceReserveQuoteJson",
+  "corpStoredAccessLimitQuoteJson",
   "discountedRezSourceDefinitionId",
   "discountedRezCostBase",
   "temporaryDerezAfterRun",
@@ -504,6 +514,13 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationPrimitiveKind",
   "cardImplementationEffectKind",
   "sparePartMemoryBonus",
+  "reserveTradeFromZone",
+  "reserveTradeRetainOnDecline",
+  "reserveTradeTrashGripSubtype",
+  "reserveTradeMaterialDefinitionId",
+  "reserveTradeSaleCredits",
+  "reserveTradeInstallDiscount",
+  "reserveTradeOriginActionId",
   "sparePartTargetDefinitionId",
   "cardImplementationTagMode",
   "cardImplementationTagAmount",
@@ -520,6 +537,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationSearchTargetIds",
   "cardImplementationOptionalSearch",
   "cardImplementationRunEncounterIceStrengthDelta",
+  "preparedIceEncounterAmount",
+  "preparedIceEncounterExpose",
   "cardImplementationRemoveSourceCost",
   "runActionKind",
   "runServerId",
@@ -1138,6 +1157,22 @@ function sanitizePlayerView(
     ...view.servers.flatMap((s) => s.ice),
     ...(view.run?.encounteredIce ? [view.run.encounteredIce] : []),
   ]) {
+    const preparation = ice.effectiveRunQuote?.preparedIceEncounter;
+    if (
+      preparation &&
+      (preparation.stateVersion !== view.stateVersion ||
+        preparation.boundRunId !== (view.run?.runId ?? null) ||
+        preparation.sources.some(
+          (source) =>
+            !(conditionalRig ?? []).some(
+              (card) =>
+                card.known &&
+                card.instanceId === source.sourceCardInstanceId &&
+                card.definitionId === source.sourceDefinitionId,
+            ),
+        ))
+    )
+      throw Error("prepared_ice_encounter_quote_frame_invalid");
     const q = ice.effectiveRunQuote?.conditionalIcebreakerStrength;
     if (!q) continue;
     if (!conditionalRig || q.stateVersion !== view.stateVersion)
@@ -4051,6 +4086,41 @@ function sanitizeVisibleChoiceRequest(
           };
         }
       }
+      if (choice.source === "successful_run.corp_stored_access_limit") {
+        const m = option.metadata;
+        if (
+          playerViewSide !== "corp" ||
+          choice.side !== "corp" ||
+          choice.stateVersion !== playerViewStateVersion ||
+          !isCardDefinitionId(choice.sourceCardDefinitionId) ||
+          !choice.sourceCardInstanceId ||
+          !["use", "decline"].includes(option.id) ||
+          value !== option.id ||
+          m?.optionKind !== option.id ||
+          typeof m.amount !== "number" ||
+          !Number.isSafeInteger(m.amount) ||
+          m.amount < 1 ||
+          (m.targetServerId !== "hq" && m.targetServerId !== "rd") ||
+          !servers.some(
+            (s) =>
+              s.id === m.targetServerId &&
+              s.root.some(
+                (c) =>
+                  c.instanceId === choice.sourceCardInstanceId &&
+                  c.known &&
+                  c.rezzed &&
+                  !c.maintenance &&
+                  c.definitionId === choice.sourceCardDefinitionId,
+              ),
+          )
+        )
+          throw Error("stored_access_limit_choice_metadata_invalid");
+        metadata = {
+          optionKind: m.optionKind,
+          amount: m.amount,
+          targetServerId: m.targetServerId,
+        };
+      }
       if (choice.source === "successful_run.tag_toll") {
         const m = option.metadata;
         if (
@@ -4486,11 +4556,49 @@ function sanitizeVisibleChoiceRequest(
         };
         metadata = { ...metadata, amount: option.metadata!.amount! };
       }
+      if (
+        choice.source === "runner_start.reserve_trade" &&
+        playerViewSide === "runner"
+      ) {
+        const m = option.metadata;
+        if (
+          choice.side !== "runner" ||
+          !option.card?.known ||
+          option.card.instanceId !== option.value ||
+          option.card.programReserve?.sourceCardId !==
+            choice.sourceCardInstanceId ||
+          !m ||
+          !["sell", "return", "keep", "install"].includes(m.optionKind ?? "") ||
+          (option.id === "sell" &&
+            (typeof m.creditAmount !== "number" ||
+              !Number.isSafeInteger(m.creditAmount) ||
+              m.creditAmount < 0))
+        )
+          throw Error("invalid_reserve_trade_option");
+        if (
+          m.optionKind === "install" &&
+          (!Number.isSafeInteger(m.installPoolCreditCost) ||
+            m.installPoolCreditCost! < 0)
+        )
+          throw Error("invalid_reserve_trade_payment_quote");
+        metadata = {
+          ...metadata,
+          optionKind: m.optionKind!,
+          ...(m.optionKind === "install"
+            ? { installPoolCreditCost: m.installPoolCreditCost! }
+            : {}),
+          ...(option.id === "sell" ? { creditAmount: m.creditAmount! } : {}),
+        };
+      }
       let runnerInstallAction: LegalAction | undefined;
       if (
         playerViewSide === "runner" &&
         choice.side === "runner" &&
-        choice.source === "runner.draw_then_optional_grip_install"
+        (choice.source === "runner.draw_then_optional_grip_install" ||
+          (choice.source === "runner_start.reserve_trade" &&
+            option.id !== "sell" &&
+            option.id !== "keep" &&
+            option.id !== "return"))
       ) {
         const q = option.runnerInstallAction;
         if (
@@ -4637,10 +4745,34 @@ function sanitizeVisibleChoiceRequest(
     ...(choice.selectionOrdering
       ? { selectionOrdering: choice.selectionOrdering }
       : {}),
+    ...(choice.deckTopOrderPresentation
+      ? {
+          deckTopOrderPresentation: sanitizeDeckOrderPresentation(
+            choice.deckTopOrderPresentation,
+          ),
+        }
+      : {}),
     stateVersion: choice.stateVersion,
     visibility: choice.visibility,
     ...(stackSearchResolution ? { stackSearchResolution } : {}),
     ...(cardSearchPresentation ? { cardSearchPresentation } : {}),
+  };
+}
+
+function sanitizeDeckOrderPresentation(
+  value: NonNullable<VisibleChoiceRequest["deckTopOrderPresentation"]>,
+) {
+  if (
+    (value.deck !== "rd" && value.deck !== "stack") ||
+    !Number.isSafeInteger(value.drawCount) ||
+    value.drawCount < 0 ||
+    (value.placement !== undefined && value.placement !== "bottom")
+  )
+    throw Error("invalid_deck_order_presentation");
+  return {
+    deck: value.deck,
+    drawCount: value.drawCount,
+    ...(value.placement ? { placement: value.placement } : {}),
   };
 }
 
@@ -4743,6 +4875,16 @@ function sanitizeChoiceContinuation(
   ) {
     return { ...value };
   }
+  if (
+    value.family === "card_effect_discard_from_grip" &&
+    playerViewSide === "runner" &&
+    choiceSide === "runner" &&
+    isNonEmptyString(value.sourceCardInstanceId) &&
+    value.sourceCardInstanceId === sourceCardInstanceId &&
+    isCardDefinitionId(value.sourceCardDefinitionId) &&
+    value.sourceCardDefinitionId === sourceCardDefinitionId
+  )
+    return { ...value };
   if (
     value.family === "runner_hidden_draw_keep_or_top_replacement" &&
     playerViewSide === "runner" &&
@@ -5188,6 +5330,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const initialPoolInstall = validateInitialPoolInstallQuote(action);
   const privateRdOrder = validatePrivateRdOrderQuote(action);
   const runActionQuote = validateRunnerRunActionQuote(action);
+  const strengthBoostQuote = validateRunnerStrengthBoostQuote(action);
   const encounterStrength = validateRunnerEncounterIceStrengthQuote(action);
   const reservePreparation = validateCorpIceRezReservePreparation(action);
   const iceRezPayment = validateCorpIceRezPaymentQuote(action);
@@ -5238,6 +5381,22 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       ? {
           corpRootInstallOptionQuotes:
             sanitizeCorpRootInstallOptionQuotes(action),
+        }
+      : {}),
+    ...(strengthBoostQuote
+      ? {
+          runnerStrengthBoostQuote: strengthBoostQuote.complete
+            ? {
+                ...strengthBoostQuote,
+                outcomes: strengthBoostQuote.outcomes.map((o) => ({
+                  ...o,
+                  after: sanitizeRunnerRunContinuationBoard(
+                    o.after,
+                    strengthBoostQuote.stateVersion,
+                  ),
+                })),
+              }
+            : strengthBoostQuote,
         }
       : {}),
     ...(runActionQuote
@@ -5789,6 +5948,21 @@ function sanitizePublicPayload(
   }
   if (payload.corpRdDrawOrderUnresolved === true)
     result.corpRdDrawOrderUnresolved = true;
+  if (payload.hiddenZoneAction === "draw_discard") {
+    for (const key of ["movedCount", "corpDiscardCreditsGained"] as const) {
+      const amount = payload[key];
+      if (
+        typeof amount !== "number" ||
+        !Number.isSafeInteger(amount) ||
+        amount < 0
+      )
+        throw Error("corp_discard_public_result_amount_invalid");
+      result[key] = amount;
+    }
+    if (typeof payload.corpDiscardCreditGainPending !== "boolean")
+      throw Error("corp_discard_public_result_pending_invalid");
+    result.corpDiscardCreditGainPending = payload.corpDiscardCreditGainPending;
+  }
   // The Engine projects this ordered definition list only for the Runner who
   // resolved the private look. Counts and numeric identity tokens survive DTO.
   const privateLookDefinitionsKey =
@@ -6243,6 +6417,19 @@ function sanitizeChoiceOptionMetadata(
   const amount = metadata.amount;
   if (typeof amount === "number" && Number.isSafeInteger(amount) && amount >= 0)
     result.amount = amount;
+  if (metadata.discardCreditGainUnknown === true) {
+    if (metadata.discardCreditGain !== undefined)
+      throw Error("corp_discard_reward_unknown_with_amount");
+    result.discardCreditGainUnknown = true;
+  } else if (metadata.discardCreditGain !== undefined) {
+    if (
+      typeof metadata.discardCreditGain !== "number" ||
+      !Number.isSafeInteger(metadata.discardCreditGain) ||
+      metadata.discardCreditGain < 0
+    )
+      throw Error("corp_discard_reward_amount_invalid");
+    result.discardCreditGain = metadata.discardCreditGain;
+  }
   const creditCost = metadata.creditCost;
   if (
     typeof creditCost === "number" &&
@@ -6365,7 +6552,15 @@ function sanitizeCardSearchPresentation(
   value: VisibleChoiceRequest["cardSearchPresentation"],
 ): VisibleChoiceRequest["cardSearchPresentation"] | undefined {
   if (!value) return undefined;
+  if (
+    value.costPerTaken !== undefined &&
+    (!Number.isSafeInteger(value.costPerTaken) || value.costPerTaken < 0)
+  )
+    throw Error("invalid_card_search_price");
   return {
+    ...(value.costPerTaken === undefined
+      ? {}
+      : { costPerTaken: value.costPerTaken }),
     sourceZone: value.sourceZone,
     selectableFilter: value.selectableFilter,
     reveal: value.reveal,

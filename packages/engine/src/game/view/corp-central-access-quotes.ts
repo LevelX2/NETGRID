@@ -9,6 +9,7 @@ import {
   quoteCentralAccessCounterModifiers,
 } from "../../ability-engine/access-count-modifiers";
 import { successfulRunEffectTargetMatches } from "../run/run-server-identities";
+import { remainingStoredAccessCount } from "../access/stored-access-limit";
 
 /**
  * Produces Corp-private, state-version-bound forecasts for central access.
@@ -62,6 +63,8 @@ export function quoteCorpCurrentCentralAccess(
       (serverId === "hq" ? forecast.effectiveAccessCount - 1 : 0);
   }
   if (!Number.isSafeInteger(accessCount) || accessCount < 0) return undefined;
+  if (!run.breach)
+    accessCount = remainingStoredAccessCount(run, serverId, accessCount);
   return {
     stateVersion: state.stateVersion,
     runId: run.runId,

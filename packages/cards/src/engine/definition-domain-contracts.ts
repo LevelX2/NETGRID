@@ -580,6 +580,14 @@ export type CardAccessEffectStepImplementation =
 
 export type CardSuccessfulRunFollowupImplementation =
   | {
+      kind: "corp_stored_access_limit";
+      timing: "after_successful_run_before_first_access";
+      target: "stored_cards_in_source_fort";
+      maximum: number;
+      cost: { kind: "trash_source" };
+      visibility: "public";
+    }
+  | {
       kind: "runner_pay_or_take_tags";
       timing: "after_successful_run_before_first_access";
       creditCost: number;

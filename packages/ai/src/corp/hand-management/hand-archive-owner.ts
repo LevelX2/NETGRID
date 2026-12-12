@@ -402,7 +402,17 @@ export function corpHandArchiveChoiceSignal(
       c,
       c.options,
       keep,
-      inventory ? { inventory } : undefined,
+      {
+        ...(inventory ? { inventory } : {}),
+        // Same finite hand-value scale as paid hand recovery. A new gain
+        // response promises no amount; it never becomes a guaranteed bonus.
+        discardRewardValues: new Map(
+          q.cards.map(({ option, card }) => [
+            card.instanceId,
+            (option.metadata?.discardCreditGain ?? 0) * 10,
+          ]),
+        ),
+      },
     );
     if (!batch)
       throw unresolvedChoiceFailure(

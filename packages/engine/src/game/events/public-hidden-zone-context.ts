@@ -7,6 +7,20 @@ export function applyPublicHandArchiveChoiceContext(
   const sequence = state.corpHandArchiveSequence;
   const choice = state.pendingChoice;
   if (
+    sequence?.kind === "draw_discard" &&
+    sequence.stage === "choose" &&
+    choice?.source === `corp_hand_archive.draw_discard:${sequence.sourceId}` &&
+    choice.stateVersion === state.stateVersion
+  ) {
+    const drawn = state.corp.hq.length - sequence.hqCountBeforeDraw;
+    if (!Number.isSafeInteger(drawn) || drawn < 0)
+      throw Error("public_corp_discard_draw_result_unbound");
+    context.corpDiscardSelectionStarted = true;
+    context.corpDiscardDrawnCount = drawn;
+    context.corpDiscardSelectionCount = choice.minSelections;
+    context.sourceDefinitionId = sequence.sourceDefinitionId;
+  }
+  if (
     sequence?.kind === "access_recovery" &&
     choice?.source ===
       `corp_hand_archive.access_recovery:${sequence.sourceId}` &&
@@ -82,6 +96,20 @@ export function applyPublicHiddenZoneContext(
   if (legalAction.payload?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
+    if (legalAction.payload.hiddenZoneAction === "draw_discard") {
+      if (
+        !Number.isSafeInteger(legalAction.payload.sourceDefinitionId) ||
+        !Number.isSafeInteger(legalAction.payload.corpDiscardCreditsGained) ||
+        typeof legalAction.payload.corpDiscardCreditGainPending !== "boolean"
+      )
+        throw Error("public_corp_discard_result_unbound");
+      for (const key of [
+        "sourceDefinitionId",
+        "corpDiscardCreditsGained",
+        "corpDiscardCreditGainPending",
+      ])
+        context[key] = legalAction.payload[key];
+    }
     if (legalAction.payload.hiddenZoneAction === "archives_bottom") {
       if (!Number.isSafeInteger(legalAction.payload.sourceDefinitionId))
         throw Error("public_archives_bottom_source_unbound");
@@ -185,6 +213,10 @@ export function applyPublicHiddenZoneContext(
       context.selectedCount = legalAction.payload.selectedCount;
     if (typeof legalAction.payload.searchedCount === "number")
       context.searchedCount = legalAction.payload.searchedCount;
+    if (typeof legalAction.payload.takenCardCount === "number")
+      context.takenCardCount = legalAction.payload.takenCardCount;
+    if (typeof legalAction.payload.paidCredits === "number")
+      context.paidCredits = legalAction.payload.paidCredits;
     if (typeof legalAction.payload.movedCardCount === "number")
       context.movedCardCount = legalAction.payload.movedCardCount;
     if (typeof legalAction.payload.movedToGripCount === "number")
@@ -390,6 +422,10 @@ export function applyPublicHiddenZoneContext(
       context.corpLostCredits = legalAction.payload.corpLostCredits;
     if (typeof legalAction.payload.privateLookZone === "string")
       context.privateLookZone = legalAction.payload.privateLookZone;
+    if (typeof legalAction.payload.stackRemainderCount === "number")
+      context.stackRemainderCount = legalAction.payload.stackRemainderCount;
+    if (typeof legalAction.payload.stackRemainderPending === "boolean")
+      context.stackRemainderPending = legalAction.payload.stackRemainderPending;
     if (typeof legalAction.payload.privateLookCount === "number")
       context.privateLookCount = legalAction.payload.privateLookCount;
     if (typeof legalAction.payload.movedCount === "number")

@@ -43,7 +43,7 @@ describe("Boreas: declarative installed-position strength", () => {
 
   it("rejects unsupported positions and source bindings instead of making them unconditional", () => {
     for (const change of [
-      { position: "innermost" },
+      { position: "middle" },
       { sourceCardOnly: "true" },
       { unknownPositionRule: true },
     ]) {

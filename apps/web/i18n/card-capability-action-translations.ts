@@ -180,6 +180,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   884: "Karte opfern: 1 Entwicklungsmarker legen",
   885: "Ziehe 3 Karten",
   899: "Ziehe 3 Karten",
+  932: "ICE vermessen",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -399,6 +400,23 @@ export function localizedCardCapabilityActionLabel(
 ): string | null {
   if (
     action.payload?.cardImplementationEffectKind ===
+    "prepare_next_turn_reserve_trade"
+  )
+    return actionPresentationText(locale, "actionPrepareReserveTrade");
+  if (action.payload?.preparedIceEncounterAmount !== undefined) {
+    const amount = action.payload.preparedIceEncounterAmount;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount === 0
+    )
+      throw Error("ice_measurement_action_amount_invalid");
+    return actionPresentationText(locale, "actionMeasureIce", {
+      amount: amount > 0 ? "+" + amount : "−" + Math.abs(amount),
+    });
+  }
+  if (
+    action.payload?.cardImplementationEffectKind ===
     "reserve_heap_card_for_memory"
   ) {
     const amount = action.payload.sparePartMemoryBonus;
@@ -442,6 +460,7 @@ export function localizedCardCapabilityActionLabel(
     if (kind === "gain_credits")
       return actionPresentationText(locale, "actionPlayGainCredits", {
         amount,
+        credits: actionPresentationNoun(locale, "credit", amount),
       });
     if (kind === "damage" && action.payload.damageRecipient === "runner") {
       const key = {
@@ -487,6 +506,22 @@ export function localizedCardCapabilityActionLabel(
   }
   if (
     action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind === "gain_credits"
+  ) {
+    const amount = action.payload.gainCreditsAmount;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw new Error("card_action_credit_gain_amount_missing");
+    return actionPresentationText(locale, "actionPlayGainCredits", {
+      amount,
+      credits: actionPresentationNoun(locale, "credit", amount),
+    });
+  }
+  if (
+    action.type === "activated_card_ability" &&
     action.payload?.cardImplementationEffectKind === "draw_cards"
   ) {
     const count = action.payload.drawCardsRequestedAmount;
@@ -508,6 +543,69 @@ export function localizedCardCapabilityActionLabel(
             cards: actionPresentationNoun(locale, "card", count),
           }))
     );
+  }
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind === "corp_draw_then_discard"
+  ) {
+    const draw = action.payload.drawCardsRequestedAmount;
+    const discard = action.payload.discardCardsRequestedAmount;
+    const bonus = action.payload.iceDiscardCreditBonus;
+    if (
+      typeof draw !== "number" ||
+      !Number.isSafeInteger(draw) ||
+      draw < 1 ||
+      typeof discard !== "number" ||
+      !Number.isSafeInteger(discard) ||
+      discard < 1 ||
+      (bonus !== undefined &&
+        (typeof bonus !== "number" ||
+          !Number.isSafeInteger(bonus) ||
+          bonus < 0))
+    )
+      throw Error("card_action_corp_draw_discard_amount_invalid");
+    return (
+      actionPresentationText(locale, "actionCorpDrawDiscard", {
+        draw,
+        discard,
+        drawCards: actionPresentationNoun(locale, "card", draw),
+        discardCards: actionPresentationNoun(locale, "card", discard),
+      }) +
+      (typeof bonus === "number"
+        ? actionPresentationText(locale, "actionCorpDiscardIceBonus", {
+            gain: bonus,
+            credits: actionPresentationNoun(locale, "credit", bonus),
+          })
+        : "")
+    );
+  }
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind === "draw_discard_gain"
+  ) {
+    const draw = action.payload.drawCardsRequestedAmount;
+    const discard = action.payload.discardCardsRequestedAmount;
+    const gain = action.payload.gainCreditsAmount;
+    if (
+      typeof draw !== "number" ||
+      !Number.isSafeInteger(draw) ||
+      draw < 1 ||
+      typeof discard !== "number" ||
+      !Number.isSafeInteger(discard) ||
+      discard < 1 ||
+      typeof gain !== "number" ||
+      !Number.isSafeInteger(gain) ||
+      gain < 0
+    )
+      throw Error("card_action_draw_discard_gain_amount_missing");
+    return actionPresentationText(locale, "actionDrawDiscardGain", {
+      draw,
+      discard,
+      gain,
+      drawCards: actionPresentationNoun(locale, "card", draw),
+      discardCards: actionPresentationNoun(locale, "card", discard),
+      credits: actionPresentationNoun(locale, "credit", gain),
+    });
   }
   const capabilityId = cardCapabilityIdForAction(action);
   if (
