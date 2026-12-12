@@ -1961,6 +1961,20 @@
       "sha256": "a300b7f2fe1283d01feef064f24f5a5d3c843b5fa8b3e615c1cc610e3ec0ee1f",
       "promptFile": "anika-pell-security-officer.prompt.txt",
       "brief": "Nach erledigtem Einsatz: Anika Pell, etwa 55 Jahre alt, dunkelbraune Haut und lange silbergraue Zöpfe, bestätigt am eigenen örtlichen Sicherheitsarbeitsplatz einen abgeschlossenen Abwehrvorgang. Anthrazitfarbene Dienstjacke mit ockerfarbenem Kragen, mechanischer Quittierungshebel, zwei unbeschriftete Creditwafer im Ausgabefach und eine rote Signalspur auf dem eingebauten Display. Eigenständige gemalte Cyberpunk-Szene mit vereinfachten Formen, sichtbarem Pinselduktus, Petrol und Stahlgrau sowie bernsteinfarbenem Arbeitslicht. Querformat mit zusätzlicher industrieller Umgebung für den mittigen Upgrade-Zuschnitt; Kopf, Hände, Hebel und Ausgabefach unterhalb der Titelzone. Keine Schrift, Logos oder Kartenrahmen. Rohillustration visuell betrachtet; endgültige Rahmen- und Satzprüfung folgt in der Layoutstufe."
+    },
+    {
+      "id": "puls-l-2-logikanalysator",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-40cf6198-8c48-4b93-8c44-8a2b97af4aba",
+      "title": {
+        "de": "Puls L-2, Logikanalysator",
+        "en": "Pulse L-2 Logic Analyzer"
+      },
+      "artifactHash": "23effcabafc3d3ca7f207ea63813686cd41c576dc1fbc41a6e2f5f1b2fe1ee83",
+      "status": "draft",
+      "file": "puls-l-2-logikanalysator.png",
+      "sha256": "0ce74150fc3241d1fdd86b0f33902f09e1598efc885dcd7795258c37f564c8ce",
+      "promptFile": "puls-l-2-logikanalysator.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Geräteillustration: elfenbein- und petrolfarbener tragbarer Logikanalysator mit vollständigem Tragebügel, drei korallenroten Eingangsbuchsen und tief eingelassenem türkisgrünem Schirm. Eine einzelne helle rechteckige Signalspur zeigt den fixierten Messmoment; eine kurze Messleitung mit gegabelter Prüfspitze liegt auf der Wartungsablage. Menschenleere schieferblaue Wartungsnische mit Wandfugen, Kabelkanal und dunklem Glas; kräftige Farbflächen und klare Gerätesilhouette. Keine Schrift, Logos oder Kartenrahmen. Rohillustration im Querformat, ausdrücklich an die aktuelle Kartenrevision gebunden. Der endgültige Hardware-Zuschnitt mit DE-/EN-Titel wird erst in der Layoutstufe geprüft."
     }
   ]
 }
