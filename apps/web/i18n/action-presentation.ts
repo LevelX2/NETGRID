@@ -242,6 +242,24 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipUnknownCounter: "{countLabel}: card-dependent counter.",
   tooltipUnknownStatus: "{source}: active server status.",
   tooltipRemap: "{amount} Remap: Spend 1 Remap counter to end the run.",
+  badgeTerm: "Term",
+  tooltipTerm:
+    "Term counters: {amount}. At the start of the Corp’s turn, if the Corp has at least 2 credits, it loses 2 and removes one counter. Otherwise, add one counter.",
+  badgeKludge: "Kludge",
+  tooltipKludge:
+    "Kludge counters: {amount}. Remove one at the start of the Corp’s turn. Trash this ICE when the last one is removed.",
+  badgeDrip: "Drip",
+  tooltipDrip:
+    "Drip counters: {amount}. At the start of the Runner’s turn, remove both counters and take 1 unpreventable brain damage if there are two. Otherwise, add one and gain an action.",
+  badgeBoon: "Boon",
+  tooltipBoon:
+    "Boon counters: {amount}. Once during each Corp turn, the Corp may spend one to gain an action.",
+  badgePdca: "PDCA",
+  tooltipPdca:
+    "PDCA counters: {amount}. Once during each Corp turn, the Corp may spend one to gain an action.",
+  badgeRebuild: "Rebuild",
+  tooltipRebuild:
+    "Rebuild counters: {amount}. Spend an action and one counter to install a face-up node or upgrade from Archives.",
   tooltipIceStrain:
     "Wear counters: {amount}. Each counter reduces this ICE's strength by 1 (minimum total strength 0). Repair removes wear counters as specified on the card.",
   badgeEncounterStrength: "{amount} this encounter",
@@ -917,6 +935,24 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipUnknownStatus: "{source}: aktiver Serverstatus.",
   tooltipRemap:
     "{amount} Remap: Gib 1 Remap-Counter aus, um den Run zu beenden.",
+  badgeTerm: "Term",
+  tooltipTerm:
+    "{amount} Term-Marker. Hat der Konzern zu Beginn seines Zugs mindestens 2 Credits, verliert er 2 Credits und entfernt einen Marker. Sonst kommt ein Marker hinzu.",
+  badgeKludge: "Kludge",
+  tooltipKludge:
+    "{amount} Kludge-Marker. Zu Beginn jedes Konzernzugs wird ein Marker entfernt. Mit dem letzten Marker wird dieses ICE getrasht.",
+  badgeDrip: "Drip",
+  tooltipDrip:
+    "{amount} Drip-Counter. Liegen zu Beginn des Runnerzugs zwei Counter hier, werden beide entfernt und der Runner erleidet 1 unverhinderbaren Hirnschaden. Sonst kommt ein Counter hinzu und der Runner erhält eine Aktion.",
+  badgeBoon: "Bonus",
+  tooltipBoon:
+    "{amount} Bonusmarker. Einmal pro eigenem Zug kann der Konzern einen Marker für eine zusätzliche Aktion ausgeben.",
+  badgePdca: "PDCA",
+  tooltipPdca:
+    "{amount} PDCA-Counter. Einmal pro eigenem Zug kann der Konzern einen Counter für eine zusätzliche Aktion ausgeben.",
+  badgeRebuild: "Wiederaufbau",
+  tooltipRebuild:
+    "{amount} Wiederaufbaumarker. Für eine Aktion und einen Marker kann der Konzern einen offenen Datenknoten oder ein offenes Upgrade aus dem Archiv installieren.",
   tooltipIceStrain:
     "{amount} Verschleißmarker. Je Marker −1 Stärke für dieses ICE (Gesamtstärke mindestens 0). Reparatur entfernt Verschleißmarker gemäß Kartentext.",
   badgeEncounterStrength: "{amount} diese Begegnung",
@@ -1595,6 +1631,24 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipUnknownStatus: "{source} : état actif du serveur.",
   tooltipRemap:
     "{amount} Remap : Dépensez 1 compteur Remap pour mettre fin au piratage.",
+  badgeTerm: "Terme",
+  tooltipTerm:
+    "Marqueurs Terme : {amount}. Au début de son tour, si la Corpo a au moins 2 crédits, elle en perd 2 et retire un marqueur. Sinon, ajoutez un marqueur.",
+  badgeKludge: "Kludge",
+  tooltipKludge:
+    "Marqueurs Kludge : {amount}. Retirez un marqueur au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",
+  badgeDrip: "Drip",
+  tooltipDrip:
+    "Marqueurs Drip : {amount}. Au début du tour du Runner, s’il y a deux marqueurs, retirez les deux et le Runner subit 1 dégât cérébral inévitable. Sinon, ajoutez un marqueur et le Runner gagne une action.",
+  badgeBoon: "Boon",
+  tooltipBoon:
+    "Marqueurs Boon : {amount}. Une fois pendant son tour, la Corpo peut dépenser un marqueur pour gagner une action.",
+  badgePdca: "PDCA",
+  tooltipPdca:
+    "Pions PDCA : {amount}. Une fois pendant son tour, la Corpo peut dépenser un pion pour gagner une action.",
+  badgeRebuild: "Reconstruction",
+  tooltipRebuild:
+    "Marqueurs de reconstruction : {amount}. Dépensez une action et un marqueur pour installer un nœud ou une extension face visible depuis les Archives.",
   tooltipIceStrain:
     "Pions Tension : {amount}. Chaque pion réduit de 1 la force de cette glace (force totale minimale : 0). La réparation retire les pions Tension selon le texte de la carte.",
   badgeEncounterStrength: "{amount} cette rencontre",

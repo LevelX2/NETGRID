@@ -19,6 +19,8 @@ import {
   isRemoteServerId,
   maintenanceWindowGermanCardTerms,
   type CardDefinitionId,
+  type CounterDisplay,
+  type CounterType,
   type MatchEventId,
   type PublicGameEvent,
   type Side,
@@ -42,6 +44,7 @@ import {
   actionPresentationNoun,
   actionPresentationText,
   normalizeActionPresentationLocale,
+  type ActionPresentationMessageKey,
 } from "../i18n/action-presentation";
 import { localizedCardCapabilityActionLabel } from "../i18n/card-capability-action-translations";
 import { virusHandActionPresentation } from "../i18n/virus-hand-action-presentation";
@@ -806,12 +809,44 @@ function strengthCounterName(
     keys[counter as keyof typeof keys][amount === 1 ? 0 : 1],
   );
 }
+
+const cardCounterMessages: Partial<
+  Record<
+    CounterType,
+    [label: ActionPresentationMessageKey, tooltip: ActionPresentationMessageKey]
+  >
+> = {
+  term: ["badgeTerm", "tooltipTerm"],
+  kludge: ["badgeKludge", "tooltipKludge"],
+  drip: ["badgeDrip", "tooltipDrip"],
+  boon: ["badgeBoon", "tooltipBoon"],
+  pdca: ["badgePdca", "tooltipPdca"],
+  rebuild: ["badgeRebuild", "tooltipRebuild"],
+};
+
+export function localizedCardCounterDisplay(
+  display: CounterDisplay,
+  locale: string,
+): CounterDisplay {
+  const messages =
+    display.counterType && cardCounterMessages[display.counterType];
+  if (!messages) return display;
+  return {
+    ...display,
+    label: actionPresentationText(locale, messages[0]),
+    ariaLabel: counterDisplayTooltipText(display, locale),
+  };
+}
+
 export function counterDisplayTooltipText(
   display: NonNullable<VisibleCard["counterDisplays"]>[number],
   locale: AppLocale | string = "de",
   effectiveSubroutineCount?: number,
 ): string {
   const amount = safeCounterDisplayAmount(display.amount);
+  const messages =
+    display.counterType && cardCounterMessages[display.counterType];
+  if (messages) return actionPresentationText(locale, messages[1], { amount });
   const countLabel = `${amount} ${counterDisplayShortLabel(display.label)}`;
   if (display.creditPool?.reserved)
     return actionPresentationText(locale, "tooltipHostedCreditsReserved", {

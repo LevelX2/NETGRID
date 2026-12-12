@@ -55,6 +55,15 @@ Zuordnung stammt aus den `counterDisplays` der Spieleransicht. Die gemeinsame
 Darstellung gilt auch für gewertete Agenden und Replays und skaliert mit der
 Kartengröße.
 
+Die Engine liefert positive Kartenmarker über `counterDisplays` der bekannten
+Karteninstanz. Dazu gehören Term- und Kludge-Marker auf ICE, Drip-Counter auf
+Hardware sowie Bonus-, PDCA- und Wiederaufbaumarker auf gewerteten Agenden.
+Die Hacker-Ortungszentrale zeigt ihren Trace-Vorrat als zweckgebundene Credits.
+Bei null entfällt das Badge. Die UI berechnet keine Raten oder Zugwechsel.
+`features/cards/card-counter-display.test.tsx` prüft beide Spielersichten,
+die drei Sprachen, das Zusammenspiel mit Verschleiß und die Zugfolge des
+Mietkaufvertrags bis zur letzten Rate einschließlich Replay.
+
 Eine gewählte ICE-Sorte aus `VisibleCard.selectedSubtypeLabel` erscheint als
 eigenes Badge in derselben Fläche, etwa bei der Kalibrierstation. Das Badge
 zeigt die aktuelle Einstellung direkt und erklärt sie über den lokalisierten
