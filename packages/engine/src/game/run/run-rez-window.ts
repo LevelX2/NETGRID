@@ -1,3 +1,4 @@
+import { currentNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import {
   currentIceRezDerezDiscounts,
   exactIceRezDerezDiscount,
@@ -212,12 +213,19 @@ function buildCanonicalPaidIceRezVariant(
       options.derezDiscount.sourceCardInstanceId,
       options.derezDiscount.donorIceInstanceId,
     );
+  const approachDiscounts = currentNextApproachRezDiscounts(host.state, iceId);
+  const approachReduction = approachDiscounts.reduce(
+    (sum, record) => sum + record.amount,
+    0,
+  );
   const reductions =
+    approachReduction +
     Number(
       operationSourceId
         ? operationIceRezCreditReduction(host.state, operationSourceId)
         : 0,
-    ) + (derezDiscount?.discountCredits ?? 0);
+    ) +
+    (derezDiscount?.discountCredits ?? 0);
   const regularQuote =
     operationSourceId || derezDiscount
       ? quoteCorpRezCost(host.state, iceId, {
@@ -230,12 +238,19 @@ function buildCanonicalPaidIceRezVariant(
     host,
     iceId,
     definition,
-    regularQuote,
+    {
+      ...regularQuote,
+      // Enumeration needs the unsaturated reduction; each real price is re-quoted below.
+      finalCredits:
+        regularQuote.finalCredits +
+        Number(regularQuote.publicPayload.nextApproachRezDiscountApplied ?? 0),
+    },
     reductions,
   );
   if (variableRezForDefinition(definition))
     return variableActions.flatMap((candidate) => {
-      if (!operationSourceId && !derezDiscount) return [candidate];
+      if (!operationSourceId && !derezDiscount && !approachDiscounts.length)
+        return [candidate];
       const additionalCreditCost = candidate.payload?.variableRezAdditionalCost;
       if (typeof additionalCreditCost !== "number")
         throw Error("Variable Rez-Kosten fehlen.");

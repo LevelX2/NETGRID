@@ -12,6 +12,7 @@ import {
 
 // One shared read-only fact contract for current and hypothetical visible ICE.
 const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
+  reduce_next_inner_ice_rez_cost: true,
   roll_die_credit_or_optional_draw: true,
   choose_mode: true,
   end_the_run: true,

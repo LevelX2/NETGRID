@@ -1,3 +1,4 @@
+import { nextApproachRezDiscountDetail } from "./chronicle-next-approach-rez-discount";
 import { iceReserveDetail } from "./chronicle-ice-reserve";
 import { programReserveDetail } from "./chronicle-program-reserve";
 import { iceMeasurementDetail } from "./chronicle-ice-measurements";
@@ -57,6 +58,23 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  const discount = nextApproachRezDiscountDetail(event, context);
+  if (discount) {
+    const payload = { ...p };
+    delete payload.nextApproachRezDiscountChanges;
+    const base = chronicleEventDetail(
+      { ...event, publicPayload: payload },
+      side,
+      context,
+      subject,
+      server,
+    );
+    return {
+      ...base,
+      ...discount,
+      title: [base?.title, discount.title].filter(Boolean).join(" · "),
+    };
+  }
   const measurement = iceMeasurementDetail(event, context);
   if (measurement) {
     const payload = { ...p };

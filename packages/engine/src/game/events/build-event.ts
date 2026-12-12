@@ -1,3 +1,4 @@
+import { publicNextApproachRezDiscountChanges } from "./public-next-approach-rez-discount-context";
 import { publicIceReserveChanges } from "./public-ice-reserve-context";
 import { publicProgramReserveChanges } from "./public-program-reserve-context";
 import { publicIceMeasurementChanges } from "./public-ice-measurement-context";
@@ -147,6 +148,13 @@ export function buildEventWithHost(
             );
     }
   }
+  const approachDiscountChanges = publicNextApproachRezDiscountChanges(
+    previousState,
+    state,
+    legalAction,
+  );
+  if (approachDiscountChanges.length)
+    actionContext.nextApproachRezDiscountChanges = approachDiscountChanges;
   const measurementChanges = publicIceMeasurementChanges(
     previousState,
     state,

@@ -9,6 +9,25 @@ Kosten, Choices, deutsche und englische Texte, Hidden-Information-Grenzen, Repla
 sowie die jeweils belegten KI-Owner. Ein bestandener Fall ist keine gespielte
 Partie und kein allgemeiner Balance- oder Optimalitätsnachweis.
 
+## Prüfplan: Rabatt bei der nächsten Annäherung
+
+Vertrag: [instanzgebundener Rezrabatt](../../docs/architecture/card-rules/next-approach-rez-discount.md).
+Vorschaltrelais bindet die vorhandene normale HQ-Positionsberechtigung und
+den neuen gemeinsamen Subroutinenparameter `amount: 2`.
+
+| Aufrufpfad                                              | Owner                                                                                         | Nachweis                                                                                                                                                                                                           |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| HQ-Installation, Position und vollständiges Nachherfort | `corp-ice-placement`, normale Installationskosten und bestehende Fortprojektion               | Reguläre Karteninstallation, alle Positionen und Replay; bestehende Spot-Check-Szenarien für Jenny Jett und relative Empfänger                                                                                     |
+| Subroutine, Zielbindung, Rezpreis, Zahlung und Ablauf   | `next-approach-rez-discount`, `quoteCorpRezCost`, `rezCard`, Begegnung/Passieren/Runende      | `packages/engine/src/index-tests/maintenance-window/prestage-relay.test.ts`: getrennte Brüche, kein Nachbar, Quelle/Ziel, Rabatt 0/2/9, Kalibrierstation, variable Preise, bezahlte Choice, Sichtschutz und Replay |
+| Effektgetriebener kostenloser Rez                       | derselbe Kosten- und Rezabschlussowner                                                        | `rez-card.test.ts`: Parameter 0/2/8, kein Gewinn, tatsächlicher Verbrauch                                                                                                                                          |
+| Native Vorbereitung und aktuelle Reaktion               | `corp.defend_servers`, generierte Semantik, gemeinsame LegalAction-Preise und Zahlungsbindung | `packages/ai/src/runtime/prestage-relay.native.test.ts`: Installationskopf, Rez, Preisgrenze, optionaler Vorratsverbrauch und begründeter Verzicht trotz Guthaben                                                  |
+| Angebote und tatsächlich gerenderte Chronik             | normale Aktionspräsentation, `build-event` und gemeinsame Chronik                             | `apps/web/app/prestage-relay-presentation.test.tsx`: DE/EN/FR, beide Seiten, native/nummerierte Angebote, Parameter und Ablauf                                                                                     |
+
+Fokussierte Prüfungen laufen in den regulären Engine-, AI- und Web-Paketpfaden.
+Die gemeinsamen Typoberflächen, Register und Hints erhalten ihre betroffenen
+Typechecks und Strukturgates. Die bestehenden Karten und Bildquellen bleiben
+eigenständige Quellen.
+
 ## Prüfplan: Verdeckte Tagvermeidung mit Ziehfolge
 
 Verträge: [generische Engine-Primitive](../../docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig),

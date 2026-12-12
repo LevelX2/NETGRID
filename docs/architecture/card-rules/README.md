@@ -58,6 +58,9 @@ Aktuelle gemeinsame Mechaniken:
   unabhängige Positionszulassung, zufälliger Credit- oder optionaler Ziehertrag,
   vollständige Fortprojektion und gebundene Hand-Entscheidung.
 
+- [Instanzgebundener Rezrabatt](next-approach-rez-discount.md): nächster innerer
+  Nachbar, genau eine Annäherung, gemeinsame variable Rezkosten und Ablauf.
+
 - [Offene ICE-Ersatzteile](ice-reserves.md): Bereitstellung aus Archives,
   innere Installation vor Runerfolg und getrennte Rezkosten; native Defense-Vorbereitung.
 

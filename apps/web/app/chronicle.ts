@@ -7049,6 +7049,7 @@ export function shouldSuppressChronicleEventItem(
     payload.hiddenZoneAction === "expose_installed_card_finish" ||
     payload.hiddenZoneAction === "p3_37_look_top_stack_take_matching" ||
     payload.hiddenZoneAction === "stack_inspection_remainder" ||
+    payload.nextApproachRezDiscountChanges !== undefined ||
     payload.iceMeasurementChanges !== undefined ||
     payload.programReserveChanges !== undefined ||
     payload.iceReserveChanges !== undefined ||
