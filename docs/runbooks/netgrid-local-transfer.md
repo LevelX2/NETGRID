@@ -121,13 +121,21 @@ Prozess allein begründet keinen Hinweis auf eine störende alte Instanz.
 
 ## Bereitschaft beim lokalen Entwicklungsstart
 
-Der Starter wartet für Server und Webclient jeweils bis zu 120 Sekunden auf
-eine HTTP-Antwort. Beim Kaltstart können das Laden der TypeScript-Quellen
-und die erste Next.js-Kompilierung länger als 35 Sekunden dauern. Sobald
-der jeweilige Dienst antwortet, läuft der Start sofort weiter. Die
-abschließende Prüfung der Zielseite verwendet weiterhin zehn Sekunden.
-Vor dem Öffnen des Browsers müssen Server, Webclient und Checkout denselben
-Build melden und die Browser-Origin sowie die Serverbindung stimmen.
+Ein eigenes Startfenster zeigt die aktuelle Phase und die gesamte Laufzeit,
+auch wenn die Desktop-Verknüpfung PowerShell minimiert startet. Die Meldungen
+stehen zusätzlich in der Konsole und mit Zeitstempel in `%TEMP%\netgrid\launcher.log`.
+Der Starter wartet für Spielserver und Webclient jeweils bis zu 180 Sekunden.
+Etwa alle 30 Sekunden zeigt er die Wartezeit für den aktuellen Dienst an.
+An der Zeitgrenze sendet er eine letzte Anfrage an dieselbe Adresse. Das gilt
+auch, wenn die vorherige Anfrage die Frist überschritten hat. Die Zielseite
+behält zehn Sekunden Prüffrist. Einzelne HTTP-Anfragen können jeweils bis zu
+vier Sekunden zusätzlich dauern. Antwortet ein Dienst früher, geht es sofort
+weiter. Beendet sich ein vom Starter gestarteter Prozess vorzeitig, meldet
+der Starter den Exitcode und beendet die Wartephase.
+
+Eine Antwort über Loopback dient bei fehlender LAN-Bereitschaft nur der
+Diagnose. Vor dem Öffnen des Browsers müssen Server, Webclient und Checkout
+denselben Build melden und die Browser-Origin sowie die Serverbindung stimmen.
 
 ## Neustart des Webclients
 
