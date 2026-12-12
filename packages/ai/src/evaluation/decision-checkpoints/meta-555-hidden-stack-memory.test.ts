@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -102,7 +103,7 @@ it("binds the exact hidden Stack target and sufficient MU sacrifice before the r
     runtime,
   );
   const decision = chooseAiAction(next.input);
-  expect(decision.actionId).toBe("rn");
+  expect(decision.actionId).toBe(currentOffer(next.input, "resolve_choice").actionId);
   expect(decision.selectedChoices).toEqual({
     choiceId: next.input.playerView.pendingChoice!.choiceId,
     selectedOptionIds: sacrifices.map((c) => "card_" + c.cardInstanceId),

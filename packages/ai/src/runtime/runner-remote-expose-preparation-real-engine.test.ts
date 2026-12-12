@@ -1,3 +1,5 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, expect, it } from "vitest";
@@ -131,7 +133,7 @@ it("replaces the original blind run with exact Remote information preparation", 
   expect(referencesDefaultDeckCard(decision.actionId, 270)).toBe(true);
   expect(decision.reasonCode).toBe("plan_first.runner.contest_remote");
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p1p4xezjcxov79rno40lq3f7rv",
+    expectedPlanId("runner.contest_remote", "remote:r1"),
   );
   expect(decision.fallbackUsed).toBe(false);
   expect(
@@ -190,7 +192,7 @@ it("preserves the native hand reserve before an unknown-root information prepara
   RealEngineFixtureBuilder.forState(state).withRunnerGripSize(1);
   const current = input(state);
   const target = evaluateRunnerRunTargets({ input: current }).find(
-    (evaluation) => evaluation.actionId === "rs.r1",
+    (evaluation) => evaluation.actionId === currentOffer(current, "start_run", "r1").actionId,
   )!;
   expect(target.prerunReserveQuote).toMatchObject({
     status: "blocked",
@@ -234,7 +236,7 @@ it("keeps a financed root preparation when a more advanced remote lacks a funded
   const first = chooseAiAction(input(state));
   expect(referencesDefaultDeckCard(first.actionId, 270)).toBe(true);
   expect(first.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p1p4xezjcxov79rno40lq3f7rv",
+    expectedPlanId("runner.contest_remote", "remote:r1"),
   );
   const after = apply(state, first.actionId!),
     choice = input(after),
@@ -302,7 +304,7 @@ it("keeps the native G14/D49 financed information head despite the general econo
   expect(decision.reasonCode).toBe("plan_first.runner.contest_remote");
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(plan.rootPlanInstanceId).toBe(
-    "p1p4xezjcxov79rno40lq3f7rv",
+    expectedPlanId("runner.contest_remote", "remote:r1"),
   );
   expect(plan.route?.actionId).toBe(decision.actionId);
   expect(plan.route?.stateVersion).toBe(cp.input.playerView.stateVersion);

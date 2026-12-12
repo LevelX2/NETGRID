@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
@@ -62,7 +63,7 @@ describe("native deep672 terminal HQ relocation", () => {
     ).toBe("corp.score_agenda");
     const choice = chooseAiAction(after.input);
     expect(choice.fallbackUsed).toBe(false);
-    expect(choice.actionId).toBe("cn");
+    expect(choice.actionId).toBe(currentOffer(after.input, "resolve_choice").actionId);
     expect(choice.selectedChoices).toEqual({
       choiceId: after.input.playerView.pendingChoice!.choiceId,
       selectedOptionIds: ["card_c2iv"],

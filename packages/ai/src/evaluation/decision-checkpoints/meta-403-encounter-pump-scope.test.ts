@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
@@ -28,7 +29,7 @@ describe("meta 403 pump strength lasts through all subroutines in one encounter"
   it("quotes the live mixed ETR/run-lock route once per encounter", () => {
     const input = captureInput();
     const route = evaluateRunnerRunTargets({ input }).find(
-      (q) => q.actionId === "rs.r1",
+      byCurrentRun(input, "r1"),
     )!;
     expect(route.routeQuote!.guaranteedKnownCost).toBe(9);
     expect(route.routeQuote!.reachability).toBe("guaranteed_access");
@@ -66,7 +67,7 @@ describe("meta 403 pump strength lasts through all subroutines in one encounter"
       runtime.residentPlanPortfolio,
     );
     const result = chooseAiAction(input, { runnerTurnPlannerMode: "cutover" });
-    expect(result.actionId).toBe("rs.r1");
+    expect(result.actionId).toBe(currentOffer(input, "start_run", "r1").actionId);
     expect(input.legalActions.some((a) => a.actionId === result.actionId)).toBe(
       true,
     );

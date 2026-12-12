@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -63,11 +65,11 @@ function expectTerminalHqClosure(input: AiDecisionInput) {
   expect(action).toMatchObject({ type: "install_card", payload: { serverId: "hq" } });
   expect(visibleSourceDefinitionsByInstanceId(input.playerView)[action.source]).toBe(456);
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-    leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
+    rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
+    leafExecutorInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
     priority: { effectiveClass: "P2" },
     selectedStep: {
-      stepId: "penw02zfrkklof54c2nuye5att:allocate",
+      stepId: `${expectedPlanId("corp.defend_servers", "server-defense-portfolio")}:allocate`,
     },
   });
 }
@@ -95,7 +97,7 @@ describe("pairing 472: exact terminal central-defense ownership", () => {
     const forgo = chooseAiAction(first.input, {
       persistTacticalPlanMemory: false,
     });
-    expect(forgo.actionId).toBe("ca");
+    expect(forgo.actionId).toBe(currentOffer(first.input, "forgo_action").actionId);
     expect(forgo.fallbackUsed || forgo.timeoutUsed).toBe(false);
 
     const applied = applyAction(position.state, {

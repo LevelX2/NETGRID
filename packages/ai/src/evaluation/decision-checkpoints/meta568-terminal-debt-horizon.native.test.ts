@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
@@ -18,7 +20,7 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
-const remote = "p1p4xezjcxov79rno40lq3f7rv";
+const remote = expectedPlanId("runner.contest_remote", "remote:r1");
 function fixture(name = "first-prefix") {
   return JSON.parse(
     readFileSync(
@@ -34,7 +36,7 @@ function fixture(name = "first-prefix") {
     validation: Record<string, boolean>;
   };
 }
-function facts(input: AiDecisionInputWithDeckCapabilities) {
+function facts(input: AiDecisionInputWithDeckCapabilities, runActionId = currentOffer(input, "start_run", "r1").actionId) {
   const deckCapabilities = buildDeckCapabilityProfileFromInput(input);
   const candidates = buildActionSemanticCandidates({
     legalActions: input.legalActions,
@@ -47,7 +49,7 @@ function facts(input: AiDecisionInputWithDeckCapabilities) {
       buildActionCardSemanticProfilesByDefinitionId(),
   });
   const targets = evaluateRunnerRunTargets({ input, deckCapabilities });
-  const target = targets.find((t) => t.actionId === "rs.r1")!;
+  const target = targets.find((t) => t.actionId === runActionId)!;
   const economy = buildRunnerEconomyPosture({ input, deckCapabilities });
   return {
     target,
@@ -90,7 +92,7 @@ it("does not certify the first affordable prefix as the whole terminal funding r
     fundingGap: 2,
     reachability: "no_access",
   });
-  expect(support?.routeActionIds).not.toContain("rb");
+  expect(support?.routeActionIds).not.toContain(currentOffer(input, "gain_credit").actionId);
   expect(JSON.stringify(input)).toBe(before);
 });
 
@@ -197,7 +199,7 @@ it("keeps an already sufficient Broker payout ahead of debt for the same run", (
 
 it("requires the same current run binding before certifying any terminal funding", () => {
   const { input } = fixture();
-  input.legalActions.find((a) => a.actionId === "rs.r1")!
-    .expiresAtStateVersion--;
-  expect(facts(input).support?.routeActionIds ?? []).toEqual([]);
+  const run = currentOffer(input, "start_run", "r1");
+  run.expiresAtStateVersion--;
+  expect(facts(input, run.actionId).support?.routeActionIds ?? []).toEqual([]);
 });

@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -26,7 +28,7 @@ const read = (name: string) =>
   JSON.parse(
     readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"),
   );
-const root = "pa7nez1ioecg7mf06q1uwqq57o";
+const root = expectedPlanId("runner.pressure_central", "central:hq");
 const SMARTEYE = 277;
 const BLOCKS = 75;
 const runnerDeck: DeckDefinition = {
@@ -120,8 +122,9 @@ function checkpoint() {
         })),
       },
     });
-  const start = chooseAiAction(build(state));
-  expect(start.actionId).toBe("rs.hq");
+  const startInput = build(state);
+  const start = chooseAiAction(startInput);
+  expect(start.actionId).toBe(currentOffer(startInput, "start_run", "hq").actionId);
   expect(start.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(root);
   state = apply(state, "runner", start.actionId!);
   const expose = chooseAiAction(build(state));

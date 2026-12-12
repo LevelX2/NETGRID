@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
@@ -28,16 +30,16 @@ describe("pairing 081 terminal contest reserve", () => {
 
     const decision = chooseAiAction(capture.input as AiDecisionInput);
 
-    expect(decision.actionId).toBe("rs.r1");
+    expect(decision.actionId).toBe(currentOffer(capture.input, "start_run", "r1").actionId);
     expect(decision.decisionDebug?.planKind).toBe("runner.contest_remote");
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      leafExecutorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+      rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
+      leafExecutorInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
       selectedStep: {
-        planInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+        planInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
       },
       route: {
-        actionId: "rs.r1",
+        actionId: currentOffer(capture.input, "start_run", "r1").actionId,
         capabilityId: "contest_remote",
       },
     });

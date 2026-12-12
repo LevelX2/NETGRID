@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
@@ -38,7 +39,7 @@ describe("pairing 343 Runner strategic MU control checkpoint", () => {
     const portfolio = residentPlanPortfolioSnapshot(capture.input);
 
     expect(decision).toMatchObject({
-      actionId: "rs.rd",
+      actionId: currentOffer(capture.input, "start_run", "rd").actionId,
       reasonCode: "plan_first.runner.pressure_central",
       fallbackUsed: false,
     });

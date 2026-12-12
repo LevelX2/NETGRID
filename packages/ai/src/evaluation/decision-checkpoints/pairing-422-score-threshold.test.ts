@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
@@ -42,7 +43,7 @@ it("funds a reachable conditional score threshold before a nonterminal free scor
   });
   const score = input.legalActions.find((a) => a.type === "score_agenda")!;
   expect(score.costs).toEqual([]);
-  expect(input.legalActions.find((a) => a.actionId === "cb")).toMatchObject({
+  expect(currentOffer(input, "gain_credit")).toMatchObject({
     costs: [{ clicks: 1 }],
     payload: { gainCreditsAmount: 1 },
   });
@@ -57,7 +58,7 @@ it("funds a reachable conditional score threshold before a nonterminal free scor
     runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("cb");
+  expect(decision.actionId).toBe(currentOffer(input, "gain_credit").actionId);
   expect(decision.fallbackUsed).toBe(false);
   const portfolio = residentPlanPortfolioSnapshot(input)!;
   const root = portfolio.instances.find(
@@ -124,7 +125,7 @@ it("binds a two-credit gap only when both basic credits fit in the current turn"
     runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("cb");
+  expect(decision.actionId).toBe(currentOffer(input, "gain_credit").actionId);
   const portfolio = residentPlanPortfolioSnapshot(input)!;
   expect(
     portfolio.instances.find(

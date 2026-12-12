@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { describe, expect, it, afterEach } from "vitest";
 import {
   createGameAfterSetup,
@@ -100,14 +101,19 @@ const pressure: RunnerPressureSignal = {
   reachable: true,
   marginalValue: 100,
   evidenceCode: "test_admitted_hq_access",
-  runActionIds: ["rs.hq"],
 };
+function hqPressure(input: ReturnType<typeof inputFor>): RunnerPressureSignal {
+  return {
+    ...pressure,
+    runActionIds: [currentOffer(input, "start_run", "hq").actionId],
+  };
+}
 function signals(state: GameState) {
   const input = inputFor(state);
   return runnerPostBreakTrashPreparationSignals(
     input,
     buildActionSemanticCandidates(input),
-    [pressure],
+    [hqPressure(input)],
   );
 }
 afterEach(resetResidentPlanPortfolioMemory);
@@ -140,15 +146,13 @@ describe("SP-350 current Engine post-break trash preparation", () => {
       )!;
       const signal = (prior.moduleState as { signal: RunnerPressureSignal })
         .signal;
+      const run = currentOffer(input, "start_run", "rd");
       const currentSignal = {
         ...signal,
         reachable: true,
-        runActionIds: ["rs.rd"],
+        runActionIds: [run.actionId],
       };
-      const run = input.legalActions.find(
-        (a: LegalAction) => a.actionId === "rs.rd",
-      )!;
-      const quote = JSON.parse(run.payload.runnerPostBreakTrashQuoteJson);
+      const quote = JSON.parse(run.payload!.runnerPostBreakTrashQuoteJson as string);
       if (condition === "source_removed")
         input.playerView.own.rig = input.playerView.own.rig.filter(
           (c: { instanceId: string }) =>
@@ -162,7 +166,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
       if (condition === "unaffordable") input.playerView.own.credits = 0;
       if (condition === "cost_changed") {
         quote.targets[0].trashCredits = 3;
-        run.payload.runnerPostBreakTrashQuoteJson = JSON.stringify(quote);
+        run.payload!.runnerPostBreakTrashQuoteJson = JSON.stringify(quote);
       }
       const result = runnerPostBreakTrashPreparationSignals(
         input,
@@ -201,7 +205,16 @@ describe("SP-350 current Engine post-break trash preparation", () => {
       first.runtime,
     );
     const preparation = chooseAiAction(first.input);
-    expect(preparation.actionId).toContain("rc.c1qa");
+    const install = first.input.legalActions.find(
+      (a: LegalAction) => a.actionId === preparation.actionId,
+    );
+    expect(install).toMatchObject({
+      type: "install_card",
+      costs: [{ clicks: 1, credits: 0 }],
+    });
+    expect(first.input.playerView.own.gripOrHq).toContainEqual(
+      expect.objectContaining({ instanceId: install.source, definitionId: 280 }),
+    );
     for (const cp of checkpoints.slice(1)) {
       const decision = chooseAiAction(cp.input);
       const action = cp.input.legalActions.find(
@@ -231,7 +244,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
       expect(owner.moduleState).toMatchObject({
         signal: {
           postBreakTrashCommitment: {
-            sourceCardInstanceId: "c1qa",
+            sourceCardInstanceId: install.source,
             serverId: "rd",
           },
         },
@@ -246,7 +259,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
     const [prepared] = runnerPostBreakTrashPreparationSignals(
       input,
       buildActionSemanticCandidates(input),
-      [pressure],
+      [hqPressure(input)],
     );
     expect(prepared).toBeDefined();
     expect(prepared!.priorityClass).toBe(pressure.priorityClass);
@@ -300,7 +313,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
     const { state, startup, ice } = fixture();
     const input = inputFor(state);
     for (const actions of [input.legalActions, input.playerView.legalActions]) {
-      const raw = actions.find((a) => a.actionId === "rs.hq")?.payload
+      const raw = currentOffer(actions, "start_run", "hq").payload
         ?.runnerPostBreakTrashQuoteJson;
       expect(typeof raw).toBe("string");
       expect(JSON.parse(raw as string)).toMatchObject({
@@ -355,7 +368,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
       state.runner.credits = credits;
       state.runner.clicks = clicks;
       const input = inputFor(state);
-      const runActionId = "rs.hq";
+      const runActionId = currentOffer(input, "start_run", "hq").actionId;
       const result = runnerPostBreakTrashPreparationSignals(
         input,
         buildActionSemanticCandidates(input),
@@ -436,19 +449,19 @@ describe("SP-350 current Engine post-break trash preparation", () => {
     (condition) => {
       const { state } = fixture();
       const input = inputFor(state);
-      const run = input.legalActions.find((a) => a.actionId === "rs.hq")!;
+      const run = currentOffer(input, "start_run", "hq");
       const quote = JSON.parse(
         run.payload!.runnerPostBreakTrashQuoteJson as string,
       );
       if (condition === "stale_state") quote.stateVersion--;
-      if (condition === "wrong_action") quote.actionId = "rs.rd";
+      if (condition === "wrong_action") quote.actionId = currentOffer(input, "start_run", "rd").actionId;
       run.payload!.runnerPostBreakTrashQuoteJson =
         condition === "invalid_json" ? "{" : JSON.stringify(quote);
       expect(() =>
         runnerPostBreakTrashPreparationSignals(
           input,
           buildActionSemanticCandidates(input),
-          [pressure],
+          [hqPressure(input)],
         ),
       ).toThrow("missing_action_semantics");
     },
@@ -488,9 +501,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
       const input = inputFor(state);
       // Isolate this real, already admitted server route; all retained actions
       // are unchanged Engine actions, including the full encounter menu.
-      input.legalActions = input.legalActions.filter(
-        (a) => state.run || a.actionId === "rs.hq",
-      );
+      if (!state.run) input.legalActions = [currentOffer(input, "start_run", "hq")];
       input.playerView.legalActions = input.legalActions;
       const decision = chooseAiAction(input);
       const action = input.legalActions.find(

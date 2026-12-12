@@ -1,7 +1,8 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { readFileSync } from "node:fs";
-import { cardInstanceIdForCopy } from "../../../../engine/src/game/state/card-instance-id";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -13,6 +14,27 @@ import {
 import { currentRuleTagRemovalCounterInput } from "./current-rule-tag-removal-counter.test-support";
 import { bindPublicBoardStealQuoteCompanion } from "../../public-board-steal-quotes.test-support";
 import { runnerTerminalContestThreat } from "../../runtime/runner-terminal-contest-threat";
+
+function selfDamageFunding(input: AiDecisionInputWithDeckCapabilities) {
+  const sources = input.playerView.own.gripOrHq.filter((card) => card.definitionId === 40);
+  expect(sources).toHaveLength(1);
+  const offers = input.legalActions.filter(
+    (action) => action.type === "play_event" && action.source === sources[0]!.instanceId,
+  );
+  expect(offers.length).toBeGreaterThan(0);
+  return offers;
+}
+
+function fundingForDamage(input: AiDecisionInputWithDeckCapabilities, amount: number) {
+  const offers = selfDamageFunding(input).filter((action) => action.payload?.damageAmount === amount);
+  expect(offers).toHaveLength(1);
+  expect(offers[0]).toMatchObject({
+    expiresAtStateVersion: input.playerView.stateVersion,
+    costs: [{ clicks: 1, credits: 0 }],
+    payload: { damageType: "core", damageCannotBePrevented: true, gainCreditsAmount: 4 * amount },
+  });
+  return offers[0]!;
+}
 
 function replay(
   game: number,
@@ -71,9 +93,9 @@ function replay(
           evidenceCodes: expect.arrayContaining(
             ordinaryCompanion
               ? [
-                  "runner_funding_consumer_buffer_budget_uncovered:rh.c8x.c8x.1",
+                  `runner_funding_consumer_buffer_budget_uncovered:${fundingForDamage(input, 1).actionId}`,
                   "runner_funding_consumer_hand_after_funding:2|required:4",
-                  "runner_funding_consumer_buffer_repair_reserved:2|clicks:2|credits:0|action:r8",
+                  `runner_funding_consumer_buffer_repair_reserved:2|clicks:2|credits:0|action:${currentOffer(input, "draw_card").actionId}`,
                 ]
               : ["runner_funding_consumer_hand_buffer_preserved:5|required:0"],
           ),
@@ -89,13 +111,18 @@ function replay(
     )!;
     expectBoundTerminalCashPreparation(input, decision, target);
   }
-  return decision;
+  return { input, decision };
 }
 
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("rejects self-damage funding when buffer repair and the bound run cannot fit: G7 D420", () => {
-  expect(replay(7, 420).actionId).not.toContain("runner_40");
+  const { input, decision } = replay(7, 420);
+  const offers = selfDamageFunding(input);
+  expect(offers.map((offer) => offer.actionId)).not.toContain(decision.actionId);
+  expect(input.legalActions).toContainEqual(
+    expect.objectContaining({ actionId: decision.actionId, expiresAtStateVersion: input.playerView.stateVersion }),
+  );
 });
 
 it.each([
@@ -109,9 +136,9 @@ it.each([
 ] as const)(
   "preserves same-turn funding and its buffer: G%i D%i amount%i ordinary%s",
   (game, number, amount, ordinaryCompanion) => {
-    const decision = replay(game, number, game === 33, ordinaryCompanion);
+    const { input, decision } = replay(game, number, game === 33, ordinaryCompanion);
     if (game === 9 && !ordinaryCompanion) {
-      expect(decision.actionId).toBe("rb");
+      expect(decision.actionId).toBe(currentOffer(input, "gain_credit").actionId);
       expect(
         decision.decisionDebug?.planFirstDecision?.selectedPlan,
       ).toMatchObject({
@@ -128,8 +155,7 @@ it.each([
       ).toBe("runner.economy");
       return;
     }
-    const source = cardInstanceIdForCopy("runner", 40, game === 33 ? 2 : 1);
-    expect(decision.actionId).toBe(`rh.${source}.${source}.${amount}`);
+    expect(decision.actionId).toBe(fundingForDamage(input, amount).actionId);
     const plan = decision.decisionDebug!.planFirstDecision!;
     expect(
       plan.portfolio.find((p) => p.instanceId === plan.rootPlanInstanceId),

@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import {
   applyAction,
   createGameAfterSetup,
@@ -260,7 +261,8 @@ describe("Runner start-of-turn order choice", () => {
       (option) => option.value === agendaId,
     );
     expect(choice.source).toBe("runner_start.order:" + state.stateVersion);
-    expect(input.legalActions.map((offer) => offer.actionId)).toEqual(["rn"]);
+    expect(input.legalActions).toHaveLength(1);
+    const resolve = currentOffer(input, "resolve_choice", undefined, choice.choiceId);
     expect(choice.options.map((option) => option.value)).toEqual(
       expect.arrayContaining([agendaId, resourceId]),
     );
@@ -271,7 +273,7 @@ describe("Runner start-of-turn order choice", () => {
 
     const decision = chooseAiAction(input);
     expect(agendaOption?.metadata?.runnerStartDelayedAgendaPoints).toBe(4);
-    expect(decision.actionId).toBe("rn");
+    expect(decision.actionId).toBe(resolve.actionId);
     expect(decision.selectedChoices).toEqual({
       choiceId: choice.choiceId,
       selectedOptionIds: [agendaOption!.id],

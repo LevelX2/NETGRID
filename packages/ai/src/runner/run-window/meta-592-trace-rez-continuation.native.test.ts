@@ -1,4 +1,4 @@
-import { referencesDefaultDeckCard } from "../../evaluation/decision-checkpoints/compact-card-reference.test-support";
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -28,6 +28,7 @@ function original(decision: number) {
 afterEach(resetResidentPlanPortfolioMemory);
 it("keeps the original run executor through untargeted Corp rez passes, Hunter trace and Swiss payment (SP-168)", () => {
   const origin = original(149).cp.runtime.residentPlanPortfolio;
+  let originalActionId: string | undefined;
   for (const d of [149, 151, 152]) {
     const { cp, input } = original(d);
     expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
@@ -41,6 +42,11 @@ it("keeps the original run executor through untargeted Corp rez passes, Hunter t
       result = chooseAiAction(input),
       portfolio = residentPlanPortfolioSnapshot(input)!;
     expect(JSON.stringify(input)).toBe(before);
+    if (d === 149 || d === 151) {
+      const offer = currentOffer(input, d === 149 ? "continue_run" : "resolve_choice");
+      expect(result.actionId).toBe(offer.actionId);
+      originalActionId = offer.actionId;
+    }
     expect(result.fallbackUsed || result.timeoutUsed).toBe(false);
     expect(portfolio.stateVersion).toBe(input.playerView.stateVersion);
     expect(portfolio.rootForegroundInstanceId).toBe(
@@ -50,24 +56,19 @@ it("keeps the original run executor through untargeted Corp rez passes, Hunter t
     expect(portfolio.pendingRunnerCostPenaltySupportOrigin).toMatchObject({
       rootPlanInstanceId: origin.rootForegroundInstanceId,
       executorInstanceId: origin.executorInstanceId,
-      originalActionId:
-        d === 149
-          ? "r5.0"
-          : "rn",
+      originalActionId,
       selectedAtStateVersion: d === 149 ? 148 : 150,
     });
-    if (d === 149)
-      expect(result.actionId).toBe(
-        "r5.0",
-      );
     if (d === 151)
       expect(result.selectedChoices?.selectedOptionIds).toEqual(["bid_5"]);
     if (d === 152) {
-      expect(
-        input.legalActions.find((a: any) => a.actionId === result.actionId)
-          ?.payload.costPenaltySupportOriginalActionId,
-      ).toBe("rn");
-      expect(referencesDefaultDeckCard(result.actionId, 210)).toBe(true);
+      const support = input.legalActions.find(
+        (a: { actionId: string }) => a.actionId === result.actionId,
+      );
+      expect(support.payload.costPenaltySupportOriginalActionId).toBe(originalActionId);
+      expect(input.playerView.own.rig).toContainEqual(
+        expect.objectContaining({ instanceId: support.source, definitionId: 210 }),
+      );
     }
   }
 });

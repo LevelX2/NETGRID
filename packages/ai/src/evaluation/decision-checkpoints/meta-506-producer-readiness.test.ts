@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -79,7 +80,7 @@ it.each([
     const { input, cp } = native(game, decision);
     expect(input.playerView.own.gripOrHq).toHaveLength(3);
     const result = chooseAiAction(input);
-    expect(result.actionId).toBe("r8");
+    expect(result.actionId).toBe(currentOffer(input, "draw_card").actionId);
     expect(result.fallbackUsed).toBe(false);
     expect(
       result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
@@ -102,7 +103,7 @@ it.each([
 it("keeps the funded basic HQ reserve separate from the blocked paid event at G21/D105", () => {
   const { input } = native(21, 105);
   const offers = evaluateRunnerRunTargets({ input });
-  expect(offers.find((offer) => offer.actionId === "rs.hq")).toMatchObject({
+  expect(offers.find(byCurrentRun(input, "hq"))).toMatchObject({
     prerunReserveQuote: { status: "satisfied", handBufferGap: 0 },
   });
   const definitions = visibleSourceDefinitionsByInstanceId(input.playerView);

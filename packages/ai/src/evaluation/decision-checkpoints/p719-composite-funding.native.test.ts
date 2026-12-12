@@ -1,3 +1,4 @@
+import { byCurrentRun } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { afterEach, expect, it } from "vitest";
@@ -37,7 +38,7 @@ it.each([game27, game25])(
     if (source === game27) {
       expect(
         evaluateRunnerRunTargets({ input: cp.input }).find(
-          (target) => target.actionId === "rs.r1",
+          byCurrentRun(cp.input, "r1"),
         )?.prerunReserveQuote,
       ).toMatchObject({
         requiredCredits: 0,

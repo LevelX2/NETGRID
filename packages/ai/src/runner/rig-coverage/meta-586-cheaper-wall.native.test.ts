@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -78,7 +79,7 @@ describe("native same-turn cheaper breaker replacement", () => {
     expect(install).toBeDefined();
     expect(
       evaluateRunnerRunTargets({ input }).find(
-        (run) => run.actionId === "rs.r1",
+        (run) => run.actionId === currentOffer(input, "start_run", "r1").actionId,
       ),
     ).toMatchObject({ knownAccessState: "known_no_current_payoff" });
     resetResidentPlanPortfolioMemory();

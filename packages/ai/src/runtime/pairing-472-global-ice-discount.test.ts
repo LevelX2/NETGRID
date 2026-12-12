@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import {
   applyAction,
   createGameAfterSetup,
@@ -118,7 +119,7 @@ describe("pairing 472: actual Engine global ICE discount through the productive 
     expect(state.cardInstances[action.source!]!.definitionId).toBe(fortress);
     expect(chosen).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     expect(chosen.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       priority: { effectiveClass: "P3" },
     });
     const rezzed = apply(state, action);

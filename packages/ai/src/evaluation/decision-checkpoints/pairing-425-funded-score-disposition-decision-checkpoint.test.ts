@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expect, it } from "vitest";
 import captureJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-425-funded-score-disposition-d196.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -45,9 +46,9 @@ it.each([false, true])(
     const plan = decision.decisionDebug?.planFirstDecision;
     expect(plan).toMatchObject({
       rootPlanInstanceId:
-        "pdvpqdj4cqkxou94gx0fkps709",
+        expectedPlanId("corp.score_agenda", "agenda:c2l1:r1"),
       leafExecutorInstanceId:
-        "pdvpqdj4cqkxou94gx0fkps709",
+        expectedPlanId("corp.score_agenda", "agenda:c2l1:r1"),
       turnPlanning: {
         coverage: {
           status: "pass",

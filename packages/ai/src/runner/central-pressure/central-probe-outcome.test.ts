@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -40,7 +41,7 @@ describe("central information admission after an observed free stop", () => {
       const serverId =
         transition === "decline" || transition === "hosted" ? "hq" : "rd";
       const target = evaluateRunnerRunTargets({ input }).find(
-        (e) => e.actionId === `rs.${serverId}`,
+        (e) => e.actionId === currentOffer(input, "start_run", serverId).actionId,
       )!;
       expect(runnerRepeatedFreeStopProbeEvidence(input, target)).toContain(
         "free_stop_already_observed",
@@ -85,7 +86,7 @@ describe("central information admission after an observed free stop", () => {
       const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
       const serverId = game === 3 ? "hq" : "rd";
       const target = evaluateRunnerRunTargets({ input }).find(
-        (e) => e.actionId === `rs.${serverId}`,
+        (e) => e.actionId === currentOffer(input, "start_run", serverId).actionId,
       )!;
       expect(runnerRepeatedFreeStopProbeEvidence(input, target)).toContain(
         "free_stop_already_observed",
@@ -118,10 +119,10 @@ describe("central information admission after an observed free stop", () => {
     const input = buildAiDecisionInputDto(fixture().input);
     const targets = evaluateRunnerRunTargets({ input });
     const hq = targets.find(
-      (target) => target.actionId === "rs.hq",
+      (target) => target.actionId === currentOffer(input, "start_run", "hq").actionId,
     )!;
     const rd = targets.find(
-      (target) => target.actionId === "rs.rd",
+      (target) => target.actionId === currentOffer(input, "start_run", "rd").actionId,
     )!;
     expect(runnerRepeatedFreeStopProbeEvidence(input, hq)).toContain(
       "free_stop_already_observed",
@@ -152,7 +153,7 @@ describe("central information admission after an observed free stop", () => {
     }
     const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
     const target = evaluateRunnerRunTargets({ input }).find(
-      (e) => e.actionId === "rs.hq",
+      (e) => e.actionId === currentOffer(input, "start_run", "hq").actionId,
     )!;
     expect(runnerRepeatedFreeStopProbeEvidence(input, target)).toBeUndefined();
   });
@@ -187,7 +188,7 @@ describe("central information admission after an observed free stop", () => {
       }
       const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
       const target = evaluateRunnerRunTargets({ input }).find(
-        (e) => e.actionId === "rs.rd",
+        (e) => e.actionId === currentOffer(input, "start_run", "rd").actionId,
       )!;
       expect(
         runnerRepeatedFreeStopProbeEvidence(input, target),
@@ -227,7 +228,7 @@ describe("central information admission after an observed free stop", () => {
     (condition) => {
       const input: AiDecisionInput = fixture().input;
       const target = evaluateRunnerRunTargets({ input }).find(
-        (e) => e.actionId === "rs.hq",
+        (e) => e.actionId === currentOffer(input, "start_run", "hq").actionId,
       )!;
       if (condition === "next_turn") input.playerView.turnSerial!++;
       if (condition === "paid_defense" || condition === "untyped_outcome") {
@@ -283,7 +284,7 @@ describe("free-stop observation across neutral movement in P926", () => {
       ...buildAiDecisionInputDto(capture.input),
     };
     const target = evaluateRunnerRunTargets({ input }).find(
-      (route) => route.actionId === "rs.rd",
+      (route) => route.actionId === currentOffer(input, "start_run", "rd").actionId,
     )!;
     expect(target).toMatchObject({
       runCommitment: "probe_only",

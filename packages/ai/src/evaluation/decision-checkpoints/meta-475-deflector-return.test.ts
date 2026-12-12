@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -74,7 +75,7 @@ it.each([
     const cp = checkpoint(game);
 
     const result = choose(cp);
-    expect(result.actionId).toBe("cn");
+    expect(result.actionId).toBe(currentOffer(cp.input, "resolve_choice").actionId);
     expect(result.selectedChoices).toEqual({
       choiceId: cp.input.playerView.pendingChoice!.choiceId,
       selectedOptionIds: [optionId],

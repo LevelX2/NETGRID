@@ -1,3 +1,4 @@
+import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-remaining-encounter-break.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -29,8 +30,8 @@ it("SP-346 pays the last open ETR without rebudgeting a previously broken subrou
     fallbackUsed: false,
     decisionDebug: {
       planFirstDecision: {
-        rootPlanInstanceId: "p1p4x83h7yolw2hjtvi0ud06dm",
-        leafExecutorInstanceId: "p88qtxmq6zxcw4rwvkgmwcfggn",
+        rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r2"),
+        leafExecutorInstanceId: expectedRunExecutor(input),
         route: { actionId: action.actionId },
       },
     },

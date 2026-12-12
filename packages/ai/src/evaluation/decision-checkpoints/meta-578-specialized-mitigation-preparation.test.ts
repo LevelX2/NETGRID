@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -50,7 +51,7 @@ function decide(name: string) {
 it("prepares the native cheaper full mitigation route instead of calling Codecracker functionally dead", () => {
   const { input, result } = decide("codecracker");
   const original = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.rd",
+    byCurrentRun(input, "rd"),
   )!;
   expect(original).toMatchObject({
     pathCost: 18,
@@ -108,6 +109,6 @@ it("retains the hand buffer while funding before the currently unsafe installati
   });
 });
 it("does not install a same-turn preparation after the native final click", () => {
-  const { result } = decide("last-click");
-  expect(result.actionId).toBe("rb");
+  const { input, result } = decide("last-click");
+  expect(result.actionId).toBe(currentOffer(input, "gain_credit").actionId);
 });

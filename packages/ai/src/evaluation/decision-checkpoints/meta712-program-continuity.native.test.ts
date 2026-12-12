@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { afterEach, expect, it } from "vitest";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import checkpoint from "./fixtures/meta712-d245-program-continuity.json";
@@ -24,6 +26,14 @@ const services = createRunnerProgramInstallTrashContext({
   rolesForCardId: (id) => cardRolesForId(id, AI_HINTS_BY_CARD),
 });
 
+function trashOption(input: AiDecisionInputWithDeckCapabilities, definitionId: number) {
+  const sources = input.playerView.own.rig!.filter(c=>c.definitionId===definitionId);
+  expect(sources).toHaveLength(1);
+  const options=input.playerView.pendingChoice!.options.filter(o=>o.value===sources[0]!.instanceId && o.selectable!==false);
+  expect(options).toHaveLength(1);
+  return options[0]!.id;
+}
+
 it("does not declare the only stable breaker redundant to an incoming random-loss breaker", () => {
   expect(Object.values(checkpoint.validation).every(Boolean)).toBe(true);
   const input = structuredClone<unknown>(
@@ -46,7 +56,7 @@ it("does not declare the only stable breaker redundant to an incoming random-los
       choice,
       choice.options,
     ),
-  ).toEqual(["card_c1oa"]);
+  ).toEqual([trashOption(input,271)]);
 });
 
 it("preserves the previously bound historical choice and its plan owner", () => {
@@ -64,23 +74,29 @@ it("preserves the previously bound historical choice and its plan owner", () => 
       typeof restoreResidentPlanPortfolioMemorySnapshot
     >[1],
   );
+  const owners=checkpoint.runtime.residentPlanPortfolio.instances.filter(i=>i.moduleId==="runner.rig_and_coverage");
+  expect(owners).toHaveLength(1);
+  const owner=owners[0]!;
+  expect(owner).toMatchObject({target:{kind:"capability",id:"breaker_universal"},moduleState:{gap:{targetServerId:"rd",requiredRole:"breaker_universal"}}});
+  const coverageId=expectedPlanId("runner.rig_and_coverage",owner.dedupeKey);
+  expect(owner.instanceId).toBe(coverageId);
   const before = JSON.stringify(input.playerView);
   const result = chooseAiAction(input);
   expect(JSON.stringify(input.playerView)).toBe(before);
   expect(result).toMatchObject({
-    actionId: "rn",
+    actionId: currentOffer(input, "resolve_choice").actionId,
     selectedChoices: {
-      choiceId: "runner_program_trash_before_install_244",
-      selectedOptionIds: ["card_c1ju"],
+      choiceId: input.playerView.pendingChoice!.choiceId,
+      selectedOptionIds: [trashOption(input,251)],
     },
     fallbackUsed: false,
     timeoutUsed: false,
     decisionDebug: {
       planFirstDecision: {
         rootPlanInstanceId:
-          "pegqo75sg3y86rnv0cxwj4jnrf",
+          coverageId,
         leafExecutorInstanceId:
-          "pegqo75sg3y86rnv0cxwj4jnrf",
+          coverageId,
       },
     },
   });

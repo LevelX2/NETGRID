@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { CURRENT_RULES_BASELINE } from "@netgrid/shared";
 import {
   buildPlanningRulesContext,
@@ -35,7 +37,7 @@ it("resolves the real Deadeye window with the converted agenda in the complete l
     planningStateIdentity: buildPlanningStateIdentity(dto),
   };
   const decision = chooseAiAction(enriched);
-  expect(decision.actionId).toBe("cn");
+  expect(decision.actionId).toBe(currentOffer(enriched, "resolve_choice").actionId);
   expect(decision.selectedChoices).toEqual({
     choiceId: "trash_installed_program_42",
     selectedOptionIds: ["card_c1e9"],
@@ -43,8 +45,8 @@ it("resolves the real Deadeye window with the converted agenda in the complete l
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     stateVersion: 42,
     lane: "plan",
-    rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-    leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
+    rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
+    leafExecutorInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
   });
   const after = apply((decision.selectedChoices!.selectedOptionIds as string[])[0]!);
   expect(after.runner.heap).toContain("c1e9");

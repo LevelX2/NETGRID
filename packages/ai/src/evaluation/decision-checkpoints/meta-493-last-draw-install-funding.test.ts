@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -76,7 +77,7 @@ it("funds the financeable terminal last-draw parent before installation instead 
   });
   const result = decide(cp),
     plan = result.decisionDebug!.planFirstDecision!;
-  expect(result.actionId).toBe("cb");
+  expect(result.actionId).toBe(currentOffer(cp.input, "gain_credit").actionId);
   expect(
     plan?.portfolio.find(
       (instance) => instance.instanceId === plan.rootPlanInstanceId,

@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { describe, expect, it } from "vitest";
 
@@ -663,7 +664,7 @@ describe("plan-first Corp conditional root-rez contract", () => {
       expect(decision.evidence).toEqual(
         expect.arrayContaining([
           "plan_module:corp.defend_servers",
-          "plan_scheduler:route:corp_window.decline_rez:penw02zfrkklof54c2nuye5att",
+          `plan_scheduler:route:corp_window.decline_rez:${expectedPlanId("corp.defend_servers", "server-defense-portfolio")}`,
         ]),
       );
     },

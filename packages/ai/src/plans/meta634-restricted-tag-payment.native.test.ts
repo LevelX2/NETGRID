@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { expectedRunnerDefenseId } from "../test-fixtures/current-plan-binding.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { readFileSync } from "node:fs";
@@ -25,15 +26,17 @@ function source() {
     ...structuredClone(cp.input),
     ...buildAiDecisionInputDto(structuredClone(cp.input)),
   };
-  const action = input.legalActions.find(
-    (a) => a.actionId === "rm",
-  )!;
+  const action = currentOffer(input, "remove_tag");
+  expect(action).toMatchObject({
+    source: "basic_action",
+    costs: [{ clicks: 1, credits: 2 }],
+  });
   const candidate = buildActionSemanticCandidates({
     legalActions: [action],
     observerSide: "runner",
-    stateVersion: 304,
+    stateVersion: input.playerView.stateVersion,
   })[0]!;
-  return { input, candidate };
+  return { input, candidate, action };
 }
 it("quotes zero liquid payment for the Engine-legal restricted tag removal", () => {
   const { input, candidate } = source();
@@ -46,7 +49,7 @@ it("quotes zero liquid payment for the Engine-legal restricted tag removal", () 
 });
 it("materializes the original defense step rather than failing current route admission", () => {
   expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
-  const { input } = source();
+  const { input, action } = source();
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,
@@ -55,7 +58,7 @@ it("materializes the original defense step rather than failing current route adm
   const before = JSON.stringify(input.playerView);
   const decision = chooseAiAction(input);
   expect(decision).toMatchObject({
-    actionId: "rm",
+    actionId: action.actionId,
     fallbackUsed: false,
     timeoutUsed: false,
   });
@@ -65,8 +68,8 @@ it("materializes the original defense step rather than failing current route adm
   );
   expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
   expect(plan.route).toMatchObject({
-    actionId: "rm",
-    stateVersion: 304,
+    actionId: action.actionId,
+    stateVersion: input.playerView.stateVersion,
   });
   expect(JSON.stringify(input.playerView)).toBe(before);
   expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");

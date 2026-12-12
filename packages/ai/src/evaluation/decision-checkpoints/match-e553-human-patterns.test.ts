@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -58,7 +60,7 @@ describe("e553 human-pattern historical evidence", () => {
     expect(rd.prerunReserveQuote!.evidence).toContain(
       "prerun_reserve_program_install_investment_credits:5",
     );
-    expect(decision.actionId).toBe("rb");
+    expect(decision.actionId).toBe(currentOffer(input, "gain_credit").actionId);
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan,
     ).toMatchObject({
@@ -82,7 +84,7 @@ describe("e553 human-pattern historical evidence", () => {
   });
   it("keeps the early blocked remote and its exact coverage child resident", () => {
     const { decision } = replay(earlyRemoteJson);
-    const parent = "p1p4xezjcxov79rno40lq3f7rv";
+    const parent = expectedPlanId("runner.contest_remote", "remote:r1");
     const need = "coverage:breaker_sentry:run:rs.r1";
     expect(decision.decisionDebug?.planFirstDecision?.portfolio).toEqual(
       expect.arrayContaining([
@@ -112,11 +114,11 @@ describe("e553 human-pattern historical evidence", () => {
       selectedPlan: {
         moduleId: "runner.rig_and_coverage",
         phase: "search_answer",
-        parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+        parentInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
         target: { id: "breaker_sentry" },
       },
       executionOrigin: {
-        rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+        rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
         stateVersion: input.playerView.stateVersion,
       },
       priority: { effectiveClass: "P4" },
@@ -138,14 +140,14 @@ describe("e553 human-pattern historical evidence", () => {
           (entry) =>
             entry.moduleId === "runner.rig_and_coverage" &&
             entry.parentInstanceId ===
-              "p1p4xezjcxov79rno40lq3f7rv",
+              expectedPlanId("runner.contest_remote", "remote:r1"),
         ),
       ).toBe(false);
     },
   );
   it("keeps liquidity instead of paying for an incomplete matchpoint answer at D147", () => {
     const { input, decision } = replay(lateShellJson);
-    expect(decision.actionId).toBe("r8");
+    expect(decision.actionId).toBe(currentOffer(input, "draw_card").actionId);
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("runner.defense_and_recovery");

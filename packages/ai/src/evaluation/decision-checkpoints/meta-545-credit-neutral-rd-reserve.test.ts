@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { aiLiveRuntimeDependencies } from "../../ai-runtime-public-entrypoints";
@@ -41,10 +43,10 @@ describe("marginal R&D reserve consumption", () => {
     );
     const results = fixtures.map((f) => runtime.chooseAiAction(f.input));
     expect(results.slice(0, 2).map((r) => r.actionId)).toEqual([
-      "rb",
-      "rb",
+      currentOffer(fixtures[0]!.input, "gain_credit").actionId,
+      currentOffer(fixtures[1]!.input, "gain_credit").actionId,
     ]);
-    expect(results[2]!.actionId).toBe("rs.rd");
+    expect(results[2]!.actionId).toBe(currentOffer(fixtures[2]!.input, "start_run", "rd").actionId);
     for (let i = 0; i < 3; i++) {
       const f = fixtures[i]!,
         r = results[i]!,
@@ -52,7 +54,7 @@ describe("marginal R&D reserve consumption", () => {
       expect(r.fallbackUsed).toBe(false);
       expect(r.timeoutUsed).toBe(false);
       expect(pf.rootPlanInstanceId).toBe(
-        "pa90fufw9vc5bkshp96ztlryxl",
+        expectedPlanId("runner.pressure_central", "central:rd"),
       );
       expect(pf.route).toMatchObject({
         actionId: r.actionId,
@@ -69,7 +71,7 @@ describe("marginal R&D reserve consumption", () => {
     const third = observations
       .filter((o) => o.sv === 522)
       .at(-1)!
-      .targets.find((t) => t.actionId === "rs.rd")!;
+      .targets.find((t) => t.actionId === currentOffer(fixtures[2]!.input, "start_run", "rd").actionId)!;
     expect(third).toMatchObject({
       recommendation: "run_now",
       creditsAfterRun: 4,

@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -59,7 +60,8 @@ function decide(index: 7 | 12 | 62 | 139) {
 }
 
 it("D7 yields after the first nonterminal Coverage draw to a held economic action", () => {
-  const { action, plan } = decide(7);
+  const { input, action, plan } = decide(7);
+  const draw = currentOffer(input, "draw_card");
   expect(["play_event", "install_card"]).toContain(action.type);
   expect(["c1wp", "c29e"]).toContain(action.source);
   expect(["runner.economy", "runner.credit_bank"]).toContain(
@@ -68,7 +70,7 @@ it("D7 yields after the first nonterminal Coverage draw to a held economic actio
   expect(
     plan.turnPlanning!.heads.some(
       (head) =>
-        head.moduleId === "runner.rig_and_coverage" && head.actionId === "r8",
+        head.moduleId === "runner.rig_and_coverage" && head.actionId === draw.actionId,
     ),
   ).toBe(false);
 });
@@ -114,7 +116,8 @@ it("D139 admits known unprotected recurring-income targets alongside other strat
   const { input, action, plan } = decide(139);
   expect(input.playerView.own.credits).toBe(18);
   expect(action.type).toBe("start_run");
-  for (const actionId of ["rs.r1", "rs.r2", "rs.r4"]) {
+  for (const server of ["r1", "r2", "r4"]) {
+    const { actionId } = currentOffer(input, "start_run", server);
     expect(
       plan.turnPlanning!.heads.some(
         (head) =>

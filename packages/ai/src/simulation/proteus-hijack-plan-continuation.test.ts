@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import {
   applyAction,
@@ -224,7 +225,8 @@ describe("Proteus Hijack plan continuation", () => {
     if (!memorySelectedChoices)
       throw new Error("Hijack memory choice was not bound");
     expect(memoryDecision).toMatchObject({
-      actionId: "rn",
+      actionId: currentOffer(memoryChoiceInput, "resolve_choice").actionId,
+      selectedChoices: { choiceId: memoryChoiceInput.playerView.pendingChoice!.choiceId },
       fallbackUsed: false,
       decisionDebug: { planKind: "runner.develop_board_and_hand" },
     });

@@ -1,3 +1,5 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -47,11 +49,17 @@ function original(index = 98) {
   );
   return input;
 }
-const install =
-    "rc.cvd.cvd",
-  root = "p1p4xezjcxov79rno40lq3f7rv",
-  executor =
-    "peva6bp6lh8hz7bnk1xotgorx4";
+const root = expectedPlanId("runner.contest_remote", "remote:r1");
+function executor(input: AiDecisionInputWithDeckCapabilities) {
+  const run = currentOffer(input, "start_run", "r1");
+  return expectedPlanId("runner.rig_and_coverage", "coverage:breaker_wall:run:" + run.actionId);
+}
+function expectCard(input: AiDecisionInputWithDeckCapabilities, actionId: string, definitionId: number, credits: number) {
+  const offer = input.legalActions.find(a => a.actionId === actionId)!;
+  expect(input.playerView.own.gripOrHq.find(c => c.instanceId === offer.source)?.definitionId).toBe(definitionId);
+  expect(offer.costs).toEqual([{ clicks: 1, credits }]);
+  return offer;
+}
 function pool(input: AiDecisionInputWithDeckCapabilities) {
   const display = input.playerView.own
     .rig!.flatMap((c) => c.counterDisplays ?? [])
@@ -80,7 +88,8 @@ function selected(input: AiDecisionInputWithDeckCapabilities) {
         a.expiresAtStateVersion === input.playerView.stateVersion,
     ),
   ).toBe(true);
-  return result;
+  if (!result.actionId) throw Error("Expected a current legal action");
+  return { ...result, actionId: result.actionId };
 }
 it("installs the exact remote answer without funding a path already covered by the current compatible pool", () => {
   const input = original();
@@ -88,15 +97,17 @@ it("installs the exact remote answer without funding a path already covered by t
   expect(input.playerView.own.gripOrHq).toHaveLength(4);
   expect(pool(input).amount).toBe(2);
   const result = selected(input);
-  expect(result.actionId).toBe(install);
+  const install = expectCard(input, result.actionId, 141, 3);
+  expect(install.type).toBe("install_card");
+  expect(install.payload?.runnerProgramTrashBeforeInstall).not.toBe(true);
   expect(result.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
     root,
   );
   expect(result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(
-    executor,
+    executor(input),
   );
   const child = residentPlanPortfolioSnapshot(input)!.instances.find(
-    (p) => p.instanceId === executor,
+    (p) => p.instanceId === executor(input),
   )!;
   const coverage = child.moduleState as CoverageState;
   expect(coverage.kind).toBe("coverage");
@@ -113,9 +124,7 @@ it("preserves the native low-hand rejection after the old funding prefix", () =>
   const input = original(100);
   expect(input.playerView.own.gripOrHq).toHaveLength(2);
   const result = selected(input);
-  expect(result.actionId).toContain(
-    "rc.c1k1",
-  );
+  expect(expectCard(input, result.actionId, 252, 4).type).toBe("install_card");
   const parent = residentPlanPortfolioSnapshot(input)!.instances.find(
     (p) => p.instanceId === root,
   )!;
@@ -134,25 +143,25 @@ it("does not refill a spent recurring pool during the current turn", () => {
   const input = original();
   pool(input).amount = 0;
   const result = selected(input);
-  expect(result.actionId).toContain(
-    "rh.c1z5",
-  );
+  expect(expectCard(input, result.actionId, 320, 5)).toMatchObject({
+    type: "play_event", payload: { effectKind: "gain_credits", gainCreditsAmount: 9 },
+  });
   expect(result.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
     root,
   );
   expect(result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(
-    executor,
+    executor(input),
   );
 });
 it("does not spend killer-only credits on the missing wall breaker", () => {
   const input = original();
   pool(input).creditPool!.uses = ["using_killer_during_run"];
   const result = selected(input);
-  expect(result.actionId).toContain(
-    "rh.c1z5",
-  );
+  expect(expectCard(input, result.actionId, 320, 5)).toMatchObject({
+    type: "play_event", payload: { effectKind: "gain_credits", gainCreditsAmount: 9 },
+  });
   expect(result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(
-    executor,
+    executor(input),
   );
 });
 it("retains ordinary cash funding when the restricted pool is empty", () => {
@@ -160,11 +169,13 @@ it("retains ordinary cash funding when the restricted pool is empty", () => {
   pool(input).amount = 0;
   input.playerView.own.credits = 8;
   const result = selected(input);
-  expect(result.actionId).toBe(install);
+  const install = expectCard(input, result.actionId, 141, 3);
+  expect(install.type).toBe("install_card");
+  expect(install.payload?.runnerProgramTrashBeforeInstall).not.toBe(true);
   expect(result.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
     root,
   );
   expect(result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(
-    executor,
+    executor(input),
   );
 });

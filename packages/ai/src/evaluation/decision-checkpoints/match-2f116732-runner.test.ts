@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
@@ -39,11 +40,10 @@ describe("match 2f116732 Runner decisions", () => {
       root: "runner.convert_run_window",
       executor: "runner.convert_run_window",
     });
-    expect(input.legalActions.find((a) => a.actionId === "r5")?.costs).toEqual(
-      [],
-    );
+    const continuation = currentOffer(input, "continue_run");
+    expect(continuation.costs).toEqual([]);
     expect(decision).toMatchObject({
-      actionId: "r5",
+      actionId: continuation.actionId,
       fallbackUsed: false,
       decisionDebug: {
         planKind: "runner.convert_run_window",
@@ -62,7 +62,7 @@ describe("match 2f116732 Runner decisions", () => {
     if (!rig) throw new Error("Missing captured Runner rig");
     capture.input.playerView.own.rig = rig.filter((c) => c.type !== "resource");
     const { decision } = replay(capture);
-    expect(decision.actionId).toBe("rd");
+    expect(decision.actionId).toBe(currentOffer(capture.input, "jack_out").actionId);
     expect(decision.decisionDebug?.planKind).toBe("runner.convert_run_window");
   });
   it("D112 never turns an unknown root or an unfinished ICE path into a safe reward", () => {
@@ -107,12 +107,13 @@ describe("match 2f116732 Runner decisions", () => {
       fundingNeed: { reason: "none", protectedLiquidReserve: 3 },
       recommendation: "run_now",
     });
+    const rdRun = currentOffer(input, "start_run", "rd");
     expect(
-      targets.find((t) => t.targetServerId === "rd" && t.actionId === "rs.rd")
+      targets.find((t) => t.targetServerId === "rd" && t.actionId === rdRun.actionId)
         ?.prerunReserveQuote?.status,
     ).toBe("blocked");
     expect(decision).toMatchObject({
-      actionId: "rs.hq",
+      actionId: currentOffer(input, "start_run", "hq").actionId,
       fallbackUsed: false,
       decisionDebug: {
         planKind: "runner.pressure_central",
@@ -127,7 +128,7 @@ describe("match 2f116732 Runner decisions", () => {
   });
   it("D112 does not pay for the completion reward or ignore a known damage access", () => {
     const paid = structuredClone<unknown>(successJson) as Capture;
-    paid.input.legalActions.find((a) => a.actionId === "r5")!.costs = [
+    currentOffer(paid.input, "continue_run").costs = [
       { credits: 1 },
     ];
     expect(

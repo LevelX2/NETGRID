@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -43,7 +44,7 @@ describe("HQ success-window value belongs to its admitted route", () => {
         (projection) => projection.accessReplacement === replacement,
       )!;
       const basic = projections.find(
-        (projection) => projection.actionId === "rs.hq",
+        (projection) => projection.actionId === currentOffer(input, "start_run", "hq").actionId,
       )!;
       expect(runnerCentralPressureRunTracePurpose(input, event)).toBe(
         isCreditDenial ? "Execute credit-denial pressure on hq." : undefined,
@@ -73,7 +74,7 @@ describe("HQ success-window value belongs to its admitted route", () => {
       cp.runtime,
     );
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("rs.hq");
+    expect(decision.actionId).toBe(currentOffer(input, "start_run", "hq").actionId);
     expect(decision.fallbackUsed).toBe(false);
     expectCurrentPlanBinding(input, decision, {
       root: "runner.pressure_central",
@@ -106,7 +107,7 @@ describe("HQ success-window value belongs to its admitted route", () => {
         ...buildAiDecisionInputDto(cp.input),
       };
       const targets = evaluateRunnerRunTargets({ input });
-      const basic = targets.find((e) => e.actionId === "rs.hq")!;
+      const basic = targets.find((e) => e.actionId === currentOffer(input, "start_run", "hq").actionId)!;
       const event = targets.find(
         (e) => e.targetServerId === "hq" && e.actionId !== basic.actionId,
       )!;

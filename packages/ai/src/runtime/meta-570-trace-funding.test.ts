@@ -1,3 +1,5 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -44,7 +46,7 @@ function assess(input: ReturnType<typeof buildAiDecisionInput>) {
   });
   const targets = evaluateRunnerRunTargets({ input });
   const target = targets.find(
-    (t) => t.actionId === "rs.r2",
+    (t) => t.actionId === currentOffer(input, "start_run", "r2").actionId,
   )!;
   return {
     candidates,
@@ -113,16 +115,16 @@ it("retains the exact avoidance deficit but admits the cheaper complete fixed-ta
   expect(JSON.stringify(input)).toBe(unchanged);
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p1p4x83h7yolw2hjtvi0ud06dm",
+    expectedPlanId("runner.contest_remote", "remote:r2"),
   );
-  expect(decision.actionId).toBe("rs.r2");
+  expect(decision.actionId).toBe(currentOffer(input, "start_run", "r2").actionId);
 });
 it("does not certify the old three-credit prefix while a known trace hazard remains", () => {
   const input = original().checkpoint.input;
   const { target, candidates } = assess(input);
   const route = runnerExactFundingRouteContract(input, candidates, {
     demandId: "native-incomplete-trace-prefix",
-    sourcePlanId: "p1p4x83h7yolw2hjtvi0ud06dm",
+    sourcePlanId: expectedPlanId("runner.contest_remote", "remote:r2"),
     purpose: "current_run",
     priority: "acute_hard_plan_blocker",
     hardness: "hard",
@@ -162,7 +164,7 @@ it.each([
     const initial = state,
       heads: string[] = [];
     let forcedCorpBids = 0;
-    const root = "p1p4x83h7yolw2hjtvi0ud06dm";
+    const root = expectedPlanId("runner.contest_remote", "remote:r2");
     for (let n = 0; n < 80 && !state.winner; n++) {
       const side = state.activeSide;
       const input = buildAiDecisionInput(state, side, {

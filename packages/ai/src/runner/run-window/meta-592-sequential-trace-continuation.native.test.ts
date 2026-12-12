@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { afterEach, expect, it } from "vitest";
@@ -31,6 +32,7 @@ function original(d: number) {
 afterEach(resetResidentPlanPortfolioMemory);
 it("retains the direct central run root across both real Pocket traces and Chiba support (SP-168)", () => {
   const initial = original(124).cp.runtime.residentPlanPortfolio;
+  let originalActionId: string | undefined;
   for (const d of [124, 126, 127]) {
     const { cp, input } = original(d);
     if (d === 124)
@@ -43,6 +45,11 @@ it("retains the direct central run root across both real Pocket traces and Chiba
       z = chooseAiAction(input),
       p = residentPlanPortfolioSnapshot(input)!;
     expect(JSON.stringify(input)).toBe(before);
+    if (d === 124 || d === 126) {
+      const offer = currentOffer(input, d === 124 ? "continue_run" : "resolve_choice");
+      expect(z.actionId).toBe(offer.actionId);
+      originalActionId = offer.actionId;
+    }
     expect(z.fallbackUsed || z.timeoutUsed).toBe(false);
     expect(p.rootForegroundInstanceId).toBe(initial.rootForegroundInstanceId);
     expect(p.executorInstanceId).toBe(initial.executorInstanceId);
@@ -51,13 +58,13 @@ it("retains the direct central run root across both real Pocket traces and Chiba
       rootPlanInstanceId: initial.rootForegroundInstanceId,
       executorInstanceId: initial.executorInstanceId,
       selectedAtStateVersion: d === 124 ? 123 : 125,
-      originalActionId: d === 124 ? "r5.1" : "rn",
+      originalActionId,
     });
     if (d === 126)
       expect(z.selectedChoices?.selectedOptionIds).toEqual(["bid_6"]);
     if (d === 127) {
       const a = input.legalActions.find((a: any) => a.actionId === z.actionId)!;
-      expect(a.payload.costPenaltySupportOriginalActionId).toBe("rn");
+      expect(a.payload.costPenaltySupportOriginalActionId).toBe(originalActionId);
       expect(a.payload.costPenaltySupportWindowId).toBe(126);
       expect(
         input.playerView.own.rig.find(

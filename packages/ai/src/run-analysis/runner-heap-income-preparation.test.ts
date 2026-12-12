@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r05-g28-d378-recovery-funding.json";
@@ -25,10 +26,11 @@ function facts() {
     cardSemanticProfilesByDefinitionId:
       buildActionCardSemanticProfilesByDefinitionId(),
   });
+  const run = currentOffer(input, "start_run", "r1");
   const target = evaluateRunnerRunTargets({
     input,
     deckCapabilities: input.ownDeckCapabilities!,
-  }).find((entry) => entry.actionId === "rs.r1")!;
+  }).find((entry) => entry.actionId === run.actionId)!;
   const action = input.legalActions.find(
     (entry) =>
       entry.payload?.cardImplementationEffectKind === "move_top_trash_to_grip",
@@ -95,10 +97,13 @@ it.each([
     if (variant === "wrong_server")
       target.targetServerId = "not_the_bound_remote";
     if (variant === "nonterminal") input.playerView.opponent.agendaPoints = 0;
+    const credit = currentOffer(input, "gain_credit");
     const available =
       variant === "no_basic_credit"
-        ? candidates.filter((entry) => entry.actionId !== "rb")
+        ? candidates.filter((entry) => entry.actionId !== credit.actionId)
         : candidates;
+    if (variant === "no_basic_credit")
+      expect(available).toHaveLength(candidates.length - 1);
     expect(
       runnerHeapIncomePreparation(input, available, target),
     ).toBeUndefined();

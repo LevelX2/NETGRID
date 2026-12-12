@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import {
   applyAction,
   hashState,
@@ -97,7 +98,7 @@ describe("native meta499 HQ conversion", () => {
       cp.runtime,
     );
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("rs.hq");
+    expect(decision.actionId).toBe(currentOffer(input, "start_run", "hq").actionId);
     expect(decision.fallbackUsed).toBe(false);
     const owner = residentPlanPortfolioSnapshot(input)!.instances.find(
       (p) => p.moduleId === "runner.pressure_central" && p.target?.id === "hq",

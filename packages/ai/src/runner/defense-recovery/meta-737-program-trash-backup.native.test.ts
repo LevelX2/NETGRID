@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -127,8 +128,9 @@ function input(state: GameState) {
 it("binds both native backup choices to defense and preserves the program for retrieval", () => {
   const { state, target } = fixture();
   expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
-  const offer = chooseRunnerAction(input(state));
-  expect(offer.actionId).toBe("rn");
+  const offerInput = input(state);
+  const offer = chooseRunnerAction(offerInput);
+  expect(offer.actionId).toBe(currentOffer(offerInput, "resolve_choice").actionId);
   expect(offer.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
     "runner.defense_and_recovery",
   );
@@ -146,8 +148,9 @@ it("binds both native backup choices to defense and preserves the program for re
     (a) => a.actionId === offer.actionId,
     offer.selectedChoices,
   );
-  const decision = chooseRunnerAction(input(targets));
-  expect(decision.actionId).toBe("rn");
+  const targetInput = input(targets);
+  const decision = chooseRunnerAction(targetInput);
+  expect(decision.actionId).toBe(currentOffer(targetInput, "resolve_choice").actionId);
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("runner.defense_and_recovery");

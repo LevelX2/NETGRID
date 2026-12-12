@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { bindSyntheticAgendaStealQuotes } from "../../agenda-steal-quotes.test-support";
 import { currentRemoteReserveFixture } from "./current-remote-reserve.test-support";
@@ -28,7 +30,7 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
-const parentId = "p1p4xezjcxov79rno40lq3f7rv";
+const parentId = expectedPlanId("runner.contest_remote", "remote:r1");
 const needId = "run-support:remote:r1";
 
 function engineFactsHash(input: AiDecisionInputWithDeckCapabilities) {
@@ -73,7 +75,7 @@ function facts(input: AiDecisionInputWithDeckCapabilities) {
     stateVersion: input.playerView.stateVersion,
   });
   const targets = evaluateRunnerRunTargets({ input, deckCapabilities: caps });
-  const target = targets.find((t) => t.actionId === "rs.r1")!;
+  const target = targets.find((t) => t.actionId === currentOffer(input, "start_run", "r1").actionId)!;
   const economy = buildRunnerEconomyPosture({ input, deckCapabilities: caps });
   const banks = candidates
     .filter((c) => c.economyProjection?.payoutMode === "all_available")
@@ -144,7 +146,7 @@ describe("native unknown-ICE reserve bank support", () => {
         (a) => a.actionId === result.actionId,
       )!;
       if (game === 20) {
-        expect(action.actionId).toBe("rs.r1");
+        expect(action.actionId).toBe(currentOffer(input, "start_run", "r1").actionId);
         expect(result.fallbackUsed).toBe(false);
         expect(result.decisionDebug?.planFirstDecision).toMatchObject({
           rootPlanInstanceId: parentId,
@@ -296,7 +298,7 @@ describe("native unknown-ICE reserve bank support", () => {
     );
     const result = chooseAiAction(input);
     expect(result.fallbackUsed).toBe(false);
-    expect(result.actionId).not.toBe("rs.r1");
+    expect(result.actionId).not.toBe(currentOffer(input, "start_run", "r1").actionId);
     expect(
       residentPlanPortfolioSnapshot(input)!.instances.filter(
         (p) => p.parentNeedId === needId && p.moduleId === "runner.credit_bank",

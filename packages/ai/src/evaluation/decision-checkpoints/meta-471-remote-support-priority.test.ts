@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-471-r4-g4-d44.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -63,11 +64,11 @@ it("allocates the fully funded HQ stop before ordinary empty-remote prebuild in 
   const decision = chooseAiAction(input);
   expect(decision.actionId).toBe(hq.actionIds![0]);
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "penw02zfrkklof54c2nuye5att",
+    expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
   );
   expect(
     decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-  ).toBe("penw02zfrkklof54c2nuye5att");
+  ).toBe(expectedPlanId("corp.defend_servers", "server-defense-portfolio"));
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.timeoutUsed).toBe(false);
 });

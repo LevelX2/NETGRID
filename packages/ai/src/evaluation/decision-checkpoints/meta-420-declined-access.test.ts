@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { describe, expect, it } from "vitest";
 import lateJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-420-declined-access-g8-d222.json";
 import earlyJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-420-declined-access-g33-d43.json";
@@ -29,14 +30,14 @@ describe("meta 420 declined access run ownership", () => {
     expect(
       input.legalActions.some((action) => action.actionId === result.actionId),
     ).toBe(true);
-    expect(result.actionId).not.toBe("rs.r1");
+    expect(result.actionId).not.toBe(currentOffer(input, "start_run", "r1").actionId);
     const plan = result.decisionDebug!.planFirstDecision!;
     expect(plan.selectedStep!.planInstanceId).toBe(
       plan.selectedPlan!.instanceId,
     );
     expect(
       result.decisionDebug?.actionAlternatives
-        ?.find((action) => action.actionId === "rs.r1")
+        ?.find(byCurrentRun(input, "r1"))
         ?.whyNot?.join(" "),
     ).toContain("runner_remote_run_declined_trash_memory_active:r1");
   });

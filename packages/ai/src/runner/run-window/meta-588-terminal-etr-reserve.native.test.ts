@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -66,7 +67,7 @@ it("spends an affordable mandatory ETR payment on the last action of the bound t
   expect(d.actionId).toBe(action.actionId);
   expect(d.fallbackUsed).toBe(false);
   expect(d.timeoutUsed).toBe(false);
-  expect(p.rootPlanInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
+  expect(p.rootPlanInstanceId).toBe(expectedPlanId("runner.contest_remote", "remote:r1"));
   expect(p.selectedPlan!.moduleId).toBe("runner.convert_run_window");
   expect(p.route).toMatchObject({
     actionId: action.actionId,
@@ -116,7 +117,7 @@ it("keeps the free ETR break after paying Skeleton's strength in the same termin
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.timeoutUsed).toBe(false);
   expect(decision.decisionDebug!.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+    rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
     selectedPlan: { moduleId: "runner.convert_run_window" },
     route: { actionId: action.actionId, stateVersion: 342 },
   });

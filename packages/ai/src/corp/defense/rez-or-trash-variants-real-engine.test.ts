@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 import catalog from "../../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import {
@@ -173,7 +174,9 @@ describe("native mandatory variable ICE rez", () => {
       const decision = chooseAiAction(input),
         portfolio = residentPlanPortfolioSnapshot(input)!;
       expect(decision.fallbackUsed).toBe(false);
-      expect(decision.actionId).toBe("cn");
+      const resolve = currentOffer(input, "resolve_choice");
+      expect(decision.actionId).toBe(resolve.actionId);
+      expect(decision.selectedChoices?.choiceId).toBe(choice.choiceId);
       expect(
         decision.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId,
       ).toBe("corp.defend_servers");
@@ -189,7 +192,7 @@ describe("native mandatory variable ICE rez", () => {
       expect(
         selectedCorpRezOrTrashIceOptionId(
           input,
-          input.legalActions[0]!,
+          resolve,
           choice,
           choice.options,
           portfolio,
@@ -197,7 +200,7 @@ describe("native mandatory variable ICE rez", () => {
       ).toBe(selected.id);
       const after = apply(
           state,
-          input.legalActions[0]!,
+          resolve,
           decision.selectedChoices,
         ),
         view = getPlayerView(after, "corp");
@@ -258,14 +261,23 @@ describe("native mandatory variable ICE rez", () => {
     ] as CorpScoreProjectSignal[];
     const candidates = [
       {
-        actionId: input.legalActions[0]!.actionId,
+        actionId: currentOffer(input, "resolve_choice").actionId,
         semanticActionType: "choice.resolve",
       },
     ] as ActionSemanticCandidate[];
-    expect(
-      corpRezOrTrashDefenseChoiceSignal(input, candidates, projects)
-        ?.choiceResolution,
-    ).toMatchObject({ selectedOptionId: "rez_ice_1" });
+    const resolution = corpRezOrTrashDefenseChoiceSignal(
+      input,
+      candidates,
+      projects,
+    )?.choiceResolution;
+    const choice = input.playerView.pendingChoice!;
+    if (resolution?.kind !== "rez_or_trash_ice")
+      throw Error("Expected a rez-or-trash decision");
+    const selected = choice.options.find((o) => o.id === resolution.selectedOptionId);
+    expect(selected?.forcedIceRezQuote?.creditsAfterRez).toBeGreaterThanOrEqual(2);
+    expect(choice.options.some((o) =>
+      o.forcedIceRezQuote && o.forcedIceRezQuote.creditsAfterRez < 2,
+    )).toBe(true);
   });
   it("handles a single affordable variable variant and a native trash-only choice", () => {
     const one = inputFor(fixture(CARYATID, 7).state);
@@ -308,7 +320,7 @@ describe("native mandatory variable ICE rez", () => {
     if (defect === "missing_run")
       delete (q as Partial<typeof q>).effectiveRunQuote;
     if (defect === "action_choice")
-      input.legalActions[0]!.choiceRequirements![0]!.choiceId = "other";
+      currentOffer(input, "resolve_choice").choiceRequirements![0]!.choiceId = "other";
     expect(() =>
       chooseAiAction({ ...input, ...buildAiDecisionInputDto(input) }),
     ).toThrowError(

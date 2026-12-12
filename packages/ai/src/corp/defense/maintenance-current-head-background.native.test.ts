@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import "../../test-fixtures/maintenance-access-catalog-fixture.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -86,7 +87,7 @@ it.each([274, 318])(
         .unknown,
     ).toBe(true);
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("c9");
+    expect(decision.actionId).toBe(currentOffer(input, "end_turn").actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.timeoutUsed).toBe(false);
     const plan = decision.decisionDebug!.planFirstDecision!;

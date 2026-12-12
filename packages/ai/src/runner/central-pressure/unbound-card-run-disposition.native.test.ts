@@ -1,7 +1,8 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { applyAction, createGameAfterSetup } from "@netgrid/engine";
-import { DEMO_DECKS } from "@netgrid/shared";
+import { DEMO_DECKS, type LegalAction } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -52,9 +53,21 @@ it("keeps every native G38 action owned when one activated R&D route violates it
     actionId: decision.actionId,
     stateVersion: 154,
   });
+  const multiaccess = input.legalActions.filter(
+    (a: LegalAction) => a.payload?.runAccessCount === 3,
+  );
+  const rd = currentOffer(
+    { ...input, legalActions: multiaccess },
+    "activated_card_ability",
+    "rd",
+  );
+  expect(rd).toMatchObject({
+    costs: [{ clicks: 1 }, { maintenanceSourceCardId: rd.source }],
+    payload: { runActionKind: "make_run", runStartTaxCredits: 0 },
+  });
   expect(plan.dispositions).toContainEqual(
     expect.objectContaining({
-      actionId: "r1.c4bt.rd.c4bt.activated.827",
+      actionId: rd.actionId,
       ownerModuleId: "runner.pressure_central",
       disposition: "explicitly_nonproductive",
     }),

@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import {
   applyAction,
   createGameAfterSetup,
@@ -101,7 +102,7 @@ function route(state: GameState, gap: number, bound = true) {
       kind: "parent_funding",
       needId: "fund-exact-score",
       ...(bound
-        ? { parentPlanInstanceId: "p3r0zxxuomp6ltzg492fos0sab" }
+        ? { parentPlanInstanceId: expectedPlanId("corp.score_agenda", "exact") }
         : {}),
       parentNeedId: "score-credit-gap",
       gap,

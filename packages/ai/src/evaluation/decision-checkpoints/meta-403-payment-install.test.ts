@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { bindCurrentFortIceTrashQuotes } from "../../test-fixtures/current-fort-ice-trash-quote.test-support";
 import { bindSyntheticAgendaStealQuotes } from "../../agenda-steal-quotes.test-support";
@@ -75,7 +76,7 @@ describe("SP-286 prospective payment setup for the exact run", () => {
         moduleId: executor,
       });
       if (index === 1) expect(action.source).toBe("c16h");
-      if (index === 2) expect(action.actionId).toBe("rs.r1");
+      if (index === 2) expect(action.actionId).toBe(currentOffer(input, "start_run", "r1").actionId);
     },
   );
 

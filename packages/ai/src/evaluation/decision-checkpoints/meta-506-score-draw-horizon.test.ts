@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -50,7 +51,7 @@ it("retains the actual current Engine draw fact through the DTO and holds the no
   const score = input.legalActions.find((a) => a.type === "score_agenda")!;
   expect(score.payload).toMatchObject(cp.postFixLegalAction.payload);
   const result = chooseAiAction(input);
-  expect(result.actionId).toBe("c9");
+  expect(result.actionId).toBe(currentOffer(input, "end_turn").actionId);
   expect(result.fallbackUsed).toBe(false);
   expect(result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
     "corp.complete_turn",

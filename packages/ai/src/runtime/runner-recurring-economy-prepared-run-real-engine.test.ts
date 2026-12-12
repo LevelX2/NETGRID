@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import standardDeckCatalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import {
   applyAction,
@@ -302,7 +303,7 @@ it.each(["missing", "stale", "unfunded"] as const)(
             value: 1800,
             fundingGap: violation === "unfunded" ? 1 : 0,
             serverId: "hq",
-            parentPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+            parentPlanInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
           },
         ],
       ),

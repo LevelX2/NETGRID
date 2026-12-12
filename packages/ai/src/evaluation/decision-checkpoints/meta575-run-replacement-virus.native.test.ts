@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { applyAction, hashGameState } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
@@ -88,7 +89,7 @@ describe("pairing 575 successful-run replacement before broken-ICE counters", ()
       const before = JSON.stringify(input);
       const decision = chooseAiAction(input);
       expect(JSON.stringify(input)).toBe(before);
-      expect(decision.actionId).toBe("rn");
+      expect(decision.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
       expect(decision.fallbackUsed).toBe(false);
       expect(decision.timeoutUsed).toBe(false);
       const portfolio = residentPlanPortfolioSnapshot(input)!;
@@ -144,7 +145,7 @@ describe("pairing 575 successful-run replacement before broken-ICE counters", ()
     const { positive } = fixture();
     restoreLive(positive);
     const decision = chooseAiAction(positive.input);
-    expect(decision.actionId).toBe("rn");
+    expect(decision.actionId).toBe(currentOffer(positive.input, "resolve_choice").actionId);
     expect(decision.selectedChoices?.selectedOptionIds).toHaveLength(1);
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId:
@@ -176,7 +177,7 @@ describe("pairing 575 successful-run replacement before broken-ICE counters", ()
     const version = input.playerView.stateVersion;
     const result: Extract<PlanSchedulerResult, { lane: "engine_window" }> = {
       lane: "engine_window",
-      actionId: "rn",
+      actionId: currentOffer(input, "resolve_choice").actionId,
       origin: {
         rootPlanInstanceId: `run:${run.runId}`,
         leafPlanInstanceId: "rules.window_resolution",

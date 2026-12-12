@@ -1,3 +1,4 @@
+import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -56,8 +57,8 @@ it.each([5, 6])(
     expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      leafExecutorInstanceId: "p88p4obahzd4so5y47hmvj9wag",
+      rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
+      leafExecutorInstanceId: expectedRunExecutor(input),
       route: {
         actionId: action.actionId,
         stateVersion: input.playerView.stateVersion,
@@ -195,7 +196,7 @@ it("still admits optional damage protection when current breaks and the bound re
   expect(action.type).toBe("break_subroutine");
   expect(action.payload?.subroutineIndex).toBe(0);
   expect(decision.evidence).toContain(
-    "plan_first_root:p1p4xezjcxov79rno40lq3f7rv",
+    `plan_first_root:${expectedPlanId("runner.contest_remote", "remote:r1")}`,
   );
   expect(decision.fallbackUsed).toBe(false);
 });

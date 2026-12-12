@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r10-g6-d190.json";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -51,7 +52,7 @@ it("finishes the cheaper installed agenda before the prospective equal-point sib
   expect(action.type).toBe("advance_card");
   expect(action.source).toBe("c2kd");
   const parent =
-    "p9zaxr028shneph2natwhsp7ql";
+    expectedPlanId("corp.score_agenda", "agenda:c2kd:r1");
   const plan = decision.decisionDebug?.planFirstDecision;
   expect(plan?.rootPlanInstanceId).toBe(parent);
   expect(plan?.leafExecutorInstanceId).toBe(parent);

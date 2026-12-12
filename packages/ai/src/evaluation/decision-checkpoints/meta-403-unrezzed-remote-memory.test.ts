@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
 import { deriveObservedRemoteNoProgressAccessMemory } from "../../access/access-outcome-memory";
@@ -98,7 +99,7 @@ describe("meta 403 remembered unrezzed remote access", () => {
     const result = chooseAiAction(current, {
       runnerTurnPlannerMode: "cutover",
     });
-    expect(result.actionId).not.toBe("rs.r1");
+    expect(result.actionId).not.toBe(currentOffer(current, "start_run", "r1").actionId);
     expect(
       deriveObservedRemoteNoProgressAccessMemory(current, "r1"),
     ).toMatchObject({

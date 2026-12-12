@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -74,7 +75,7 @@ it("retains the contest owner through rez, two mandatory traces and the selected
       expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
         stateVersion: 182,
         pendingRunnerCostPenaltySupportOrigin: {
-          rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+          rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
           executorInstanceId: runExecutor,
           originalActionId: a.actionId,
           selectedAtStateVersion: 182,
@@ -84,7 +85,7 @@ it("retains the contest owner through rez, two mandatory traces and the selected
       support++;
       expect(d.decisionDebug?.planFirstDecision?.executionOrigin).toMatchObject(
         {
-          rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+          rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
           leafPlanInstanceId: runExecutor,
         },
       );

@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { afterEach, expect, it } from "vitest";
 import capture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-738-r1-g14-d300.json";
 import quoteFixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-738-r1-g14-d300-archives-quote.json";
@@ -26,7 +28,7 @@ const together = [
   "agenda_purge_c3x_archives_fixed",
   "agenda_purge_c3z_archives_fixed",
 ];
-const owner = "penw02zfrkklof54c2nuye5att";
+const owner = expectedPlanId("corp.defend_servers", "server-defense-portfolio");
 afterEach(resetResidentPlanPortfolioMemory);
 
 function decide(
@@ -51,7 +53,7 @@ function decide(
     checkpoint.runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("cn");
+  expect(decision.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     rootPlanInstanceId: owner,

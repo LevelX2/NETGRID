@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
@@ -65,7 +66,7 @@ it.each([
     });
     // With the now explicit two-tag quote, G29's two tags are cleared by the
     // event; G28's single tag still uses the cheaper basic action.
-    expect(decision.actionId).toBe(g === 29 ? meat.actionId : "rm");
+    expect(decision.actionId).toBe(g === 29 ? meat.actionId : currentOffer(input, "remove_tag").actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(input.legalActions).toContainEqual(
       expect.objectContaining({

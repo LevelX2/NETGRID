@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { afterEach, expect, it } from "vitest";
 import setupCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-486-projected-encounter-effect-scope.json";
 import windowCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-486-projected-encounter-effect-window.json";
@@ -42,7 +44,7 @@ it("SP-459 consumes the real next-encounter lock at Canis before the deeper Keep
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.decisionDebug?.actionAlternatives).toContainEqual(
     expect.objectContaining({
-      actionId: "rs.hq",
+      actionId: currentOffer(input, "start_run", "hq").actionId,
       whyNot: expect.arrayContaining([
         "runner_central_information_probe_known_path_not_admitted:hq",
       ]),
@@ -103,8 +105,8 @@ it("SP-460 binds remainder demand to the actual still-open Engine subroutine IDs
   const decision = chooseAiAction(input);
   expect(input.legalActions.some((a) => a.actionId === decision.actionId)).toBe(true);
   expect(decision).toMatchObject({ fallbackUsed: false, decisionDebug: { planFirstDecision: {
-    rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-    leafExecutorInstanceId: "p8xsra75q57j4g52ue8hdzpsby",
+    rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
+    leafExecutorInstanceId: expectedRunExecutor(input),
   } } });
 });
 

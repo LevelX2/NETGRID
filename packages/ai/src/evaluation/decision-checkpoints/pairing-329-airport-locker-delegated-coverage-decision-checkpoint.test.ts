@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
@@ -40,7 +42,7 @@ describe("pairing 329 delegated Airport Locker coverage checkpoint", () => {
     );
 
     expect(decision).toMatchObject({
-      actionId: "rn",
+      actionId: currentOffer(capture.input, "resolve_choice").actionId,
       reasonCode: "plan_first.engine_window",
       fallbackUsed: false,
       selectedChoices: {
@@ -50,7 +52,7 @@ describe("pairing 329 delegated Airport Locker coverage checkpoint", () => {
     });
     expect(portfolio).toMatchObject({
       stateVersion: 239,
-      rootForegroundInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
+      rootForegroundInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
       executorInstanceId: executor?.instanceId,
     });
     expect(executor).toMatchObject({

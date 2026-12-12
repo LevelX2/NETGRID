@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { runnerCoverageInstallActionValues } from "../../runner/rig-coverage/coverage-recovery";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
@@ -116,7 +118,7 @@ describe("pairing 401 source-bound recovery and coverage", () => {
     });
     const choice = chooseAiAction(choiceInput as AiDecisionInput);
     expect(choice).toMatchObject({
-      actionId: "rn",
+      actionId: currentOffer(choiceInput, "resolve_choice").actionId,
       fallbackUsed: false,
       selectedChoices: {
         choiceId: "p3_37_search_trash_to_grip_195",
@@ -132,7 +134,7 @@ describe("pairing 401 source-bound recovery and coverage", () => {
     expect(input.playerView.own.gripOrHq).toHaveLength(6);
     expect(input.playerView.own.maxHandSize).toBe(5);
     expect(chooseAiAction(input as AiDecisionInput)).toMatchObject({
-      actionId: "rs.hq",
+      actionId: currentOffer(input, "start_run", "hq").actionId,
       fallbackUsed: false,
     });
   });
@@ -144,7 +146,7 @@ describe("pairing 401 source-bound recovery and coverage", () => {
       (instance) => instance.instanceId === portfolio.executorInstanceId,
     )!;
     expect(decision).toMatchObject({
-      actionId: "r8",
+      actionId: currentOffer(input, "draw_card").actionId,
       reasonCode: "plan_first.runner.defense_and_recovery",
       fallbackUsed: false,
     });
@@ -167,7 +169,7 @@ describe("pairing 401 source-bound recovery and coverage", () => {
     const recovery = portfolio.instances.find(
       (instance) =>
         instance.instanceId ===
-        "p3ggw3dmvvj82saxy786ahiu1s",
+        expectedPlanId("runner.develop_board_and_hand", "recovery:c1ux:c1zm"),
     )!;
     expect(recovery).toMatchObject({
       moduleId: "runner.develop_board_and_hand",

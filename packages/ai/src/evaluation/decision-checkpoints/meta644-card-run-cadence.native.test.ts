@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import type { CreateGameConfig, PlayerAction } from "@netgrid/shared";
@@ -138,8 +139,8 @@ it("keeps central-pressure ownership for the native affordable known-agenda run"
     timeoutUsed: false,
     decisionDebug: {
       planFirstDecision: {
-        rootPlanInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
-        leafExecutorInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
+        rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
+        leafExecutorInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
         route: { actionId: action!.actionId, stateVersion: 47 },
       },
     },

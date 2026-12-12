@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { expect, it } from "vitest";
@@ -58,7 +59,7 @@ it("retains the admitted HQ access purpose through the original committed run an
   input.playerView.legalActions = input.legalActions;
   resetResidentPlanPortfolioMemory();
   restoreResidentPlanPortfolioMemorySnapshot(input, runtime.residentPlanPortfolio);
-  expect(chooseAiAction(input).actionId).toBe("rs.hq");
+  expect(chooseAiAction(input).actionId).toBe(currentOffer(input, "start_run", "hq").actionId);
   const p = residentPlanPortfolioSnapshot(input)!;
   const ex = p.instances.find((i) => i.instanceId === p.executorInstanceId)!;
   expect(ex.moduleId).toBe("runner.pressure_central");
@@ -74,7 +75,7 @@ it("retains the admitted HQ access purpose through the original committed run an
   expect(chooseAiAction(next).actionId).toBe(next.legalActions[0]!.actionId);
   const final = structuredClone(choice.input);
   const decision = chooseAiAction(final);
-  expect(decision.actionId).toBe("rn");
+  expect(decision.actionId).toBe(currentOffer(final, "resolve_choice").actionId);
   expect(decision.selectedChoices).toMatchObject({
     choiceId: final.playerView.pendingChoice!.choiceId,
   });

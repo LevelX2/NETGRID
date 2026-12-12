@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { corpAccessPaymentChoiceSignal } from "../corp/ambush/corp-access-payment-choice";
 import { readFileSync } from "node:fs";
@@ -84,7 +85,7 @@ it.each(["g3d108", "g4d180"])(
     ).toBe(originalInput);
     expect(hashGameState(f.state)).toBe(originalState);
     const choiceId = f.input.playerView.pendingChoice!.choiceId;
-    const paid = take(f.state, "corp", "cn", {
+    const paid = take(f.state, "corp", currentOffer(f.input, "resolve_choice", undefined, choiceId).actionId, {
       choiceId,
       selectedOptionIds: ["pay"],
     });
@@ -132,7 +133,7 @@ it("retains the useful penalty on the native unused Rental target after access c
     f.input.playerView.run!.runEndTrashUsedBreakerIdsThisRun,
   ).toBeUndefined();
   const choiceId = f.input.playerView.pendingChoice!.choiceId;
-  const paid = take(f.state, "corp", "cn", {
+  const paid = take(f.state, "corp", currentOffer(f.input, "resolve_choice", undefined, choiceId).actionId, {
     choiceId,
     selectedOptionIds: ["pay"],
   });

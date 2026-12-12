@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { buildDeckCapabilityProfileFromInput } from "../../deck-capabilities";
@@ -41,19 +43,19 @@ it("recognizes the public installed mode before requesting another Code-Gate ans
     true,
   );
   expect(decision).toMatchObject({
-    actionId: "rb",
+    actionId: currentOffer(input, "gain_credit").actionId,
     decisionDebug: {
       planFirstDecision: {
         rootPlanInstanceId:
-          "pc7ebuiw5dxhlbzbf1nhcs4p4z",
+          expectedPlanId("runner.economy", "runner-portfolio-credit-reserve"),
         leafExecutorInstanceId:
-          "pc7ebuiw5dxhlbzbf1nhcs4p4z",
+          expectedPlanId("runner.economy", "runner-portfolio-credit-reserve"),
         selectedStep: {
           stepId:
-            "pc7ebuiw5dxhlbzbf1nhcs4p4z:fund:runner-portfolio-credit-reserve",
+            `${expectedPlanId("runner.economy", "runner-portfolio-credit-reserve")}:fund:runner-portfolio-credit-reserve`,
         },
         route: {
-          actionId: "rb",
+          actionId: currentOffer(input, "gain_credit").actionId,
           stateVersion: input.playerView.stateVersion,
         },
       },

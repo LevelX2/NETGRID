@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { runnerDefenseHandBufferFacts } from "../../runner/defense-recovery/defense-signals";
 import { runnerCostEffectiveCoverageRecovery } from "../../runner/rig-coverage/coverage-recovery";
@@ -68,8 +69,8 @@ function centralAndRemoteRoutes(input: AiDecisionInputWithDeckCapabilities) {
       ? { deckCapabilities: input.ownDeckCapabilities }
       : {}),
   });
-  const hq = routes.find((route) => route.actionId === "rs.hq");
-  const remote = routes.find((route) => route.actionId === "rs.r1");
+  const hq = routes.find(byCurrentRun(input, "hq"));
+  const remote = routes.find(byCurrentRun(input, "r1"));
   if (!hq || !remote) throw new Error("Expected both recorded run routes.");
   return { hq, remote, routes };
 }
@@ -199,7 +200,7 @@ describe("Runner contest recovery", () => {
       input.playerView.own.credits = 11;
       const install = cheaperBreakerInstall(input);
       const hq = evaluateRunnerRunTargets({ input }).find(
-        (route) => route.actionId === "rs.hq",
+        byCurrentRun(input, "hq"),
       );
       if (!hq) throw new Error("Expected the recorded HQ route.");
       expect(hq).toMatchObject({
@@ -344,13 +345,13 @@ describe("Runner contest recovery", () => {
 
     const decision = chooseAiAction(input);
     expect(decision).toMatchObject({
-      actionId: "rs.archives",
+      actionId: currentOffer(input, "start_run", "archives").actionId,
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
           selectedPlan: { moduleId: "runner.pressure_central" },
           route: {
-            actionId: "rs.archives",
+            actionId: currentOffer(input, "start_run", "archives").actionId,
             stateVersion: view.stateVersion,
           },
         },
@@ -384,7 +385,7 @@ describe("Runner contest recovery", () => {
     )!;
     expect(offered.pathPassability).toBe("reachable");
     expect(chooseAiAction(input)).toMatchObject({
-      actionId: "rs.r1",
+      actionId: currentOffer(input, "start_run", "r1").actionId,
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
@@ -419,7 +420,7 @@ describe("Runner contest recovery", () => {
     }
 
     const decision = chooseAiAction(input);
-    expect(decision.actionId).not.toBe("rs.r1");
+    expect(decision.actionId).not.toBe(currentOffer(input, "start_run", "r1").actionId);
     expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
     expect(
       centralAndRemoteRoutes(input).remote.prerunReserveQuote?.riskTolerance,
@@ -443,9 +444,7 @@ describe("Runner contest recovery", () => {
         serverId: id,
       },
     });
-    const run = input.legalActions.find(
-      (action) => action.actionId === "rs.r1",
-    )!;
+    const run = currentOffer(input, "start_run", "r1");
     input.legalActions.push({
       ...run,
       actionId: "rs." + id,
@@ -494,7 +493,7 @@ describe("Runner contest recovery", () => {
       accessPayoffContestable: false,
     });
     const decision = chooseAiAction(input);
-    expect(decision.actionId).not.toBe("rs.r2");
+    expect(decision.actionId).not.toBe(currentOffer(input, "start_run", "r2").actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(
       input.legalActions.some(
@@ -638,7 +637,7 @@ describe("Runner contest recovery", () => {
       const selected = targets.find(
         (target) => target.actionId === decision.actionId,
       );
-      const rd = targets.find((target) => target.actionId === "rs.rd");
+      const rd = targets.find(byCurrentRun(sideSafe, "rd"));
       const rdDebug = decision.decisionDebug?.actionAlternatives?.find(
         (alternative) => alternative.actionId === rd?.actionId,
       );

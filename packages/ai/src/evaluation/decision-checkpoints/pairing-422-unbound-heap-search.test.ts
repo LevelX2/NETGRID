@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -59,7 +60,7 @@ it("classifies an unbound canonical heap search without inventing a recovery tar
   // The current information-route quote requires H4. Defense first prepares
   // that exact need; it still must not invent a target for the heap search.
   expect(input.playerView.own.gripOrHq).toHaveLength(3);
-  expect(decision.actionId).toBe("r8");
+  expect(decision.actionId).toBe(currentOffer(input, "draw_card").actionId);
   expect(
     input.legalActions.some((action) => action.actionId === decision.actionId),
   ).toBe(true);

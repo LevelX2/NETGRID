@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import {
   applyPostSetupDeckOrder,
   type PostSetupDeckOrder,
@@ -201,7 +202,7 @@ it("discards the newly drawn duplicate Gate breaker when another copy is install
       }),
     );
   const draw = decide(state);
-  expect(draw.actionId).toBe("r8");
+  expect(draw.actionId).toBe(currentOffer(getLegalActions(state, "runner"), "draw_card").actionId);
   const drawn = applyAction(state, {
     matchId: state.matchId,
     side: "runner",

@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { instantiatePlanProposal } from "../plans/plan-instance";
 import type { PlanInstance, PlanModuleId } from "../plans/plan-kernel-types";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
@@ -424,10 +425,10 @@ describe("Runner targeted-bypass resident continuation", () => {
         {
           lane: "plan",
           route: {
-            planInstanceId: "peqzdkrbqbs36rumlp8ogaju0u",
+            planInstanceId: expectedPlanId("runner.develop_board_and_hand", "unbound-bypass"),
             step: {},
             head: {
-              planInstanceId: "peqzdkrbqbs36rumlp8ogaju0u",
+              planInstanceId: expectedPlanId("runner.develop_board_and_hand", "unbound-bypass"),
               stepId: "play-social",
               actionId: candidate.actionId,
               actionType: candidate.actionType,
@@ -439,10 +440,10 @@ describe("Runner targeted-bypass resident continuation", () => {
             schemaVersion: "resident-plan-portfolio-v2",
             side: "runner",
             stateVersion: 10,
-            executorInstanceId: "peqzdkrbqbs36rumlp8ogaju0u",
+            executorInstanceId: expectedPlanId("runner.develop_board_and_hand", "unbound-bypass"),
             instances: [
               {
-                instanceId: "peqzdkrbqbs36rumlp8ogaju0u",
+                instanceId: expectedPlanId("runner.develop_board_and_hand", "unbound-bypass"),
                 moduleId: "runner.develop_board_and_hand",
                 executionState: "executor",
                 moduleState: { kind: "development" },

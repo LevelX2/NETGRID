@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -50,6 +51,26 @@ function native(key: string) {
   expect(hashGameState(state)).toBe(cp.stateHash);
   return { cp, input, state };
 }
+function installFromGrip(input: AiDecisionInput, definitionId: number) {
+  const sources = input.playerView.own.gripOrHq
+    .filter((card) => card.definitionId === definitionId)
+    .map((card) => card.instanceId);
+  const offers = input.legalActions.filter(
+    (action) => action.type === "install_card" && sources.includes(action.source),
+  );
+  for (const offer of offers) {
+    expect(offer.expiresAtStateVersion).toBe(input.playerView.stateVersion);
+    expect(offer.costs).toEqual([{ clicks: 1, credits: 1 }]);
+  }
+  return offers;
+}
+
+function developmentInstall(input: AiDecisionInput) {
+  const offers = installFromGrip(input, 389);
+  expect(offers).toHaveLength(1);
+  return offers[0]!;
+}
+
 function decide(input: AiDecisionInput) {
   const d = chooseAiAction(input),
     pf = d.decisionDebug!.planFirstDecision!;
@@ -142,7 +163,7 @@ it("rejects G9/D18 last-action bank installation at the existing four-card hand 
 it("rejects G27/D109 optional installation and an automatic load with no marginal income advantage", () => {
   const { input } = native("g27d109"),
     { d, pf } = decide(input);
-  expect(d.actionId).toBe("rb");
+  expect(d.actionId).toBe(currentOffer(input, "gain_credit").actionId);
   expect(pf.selectedPlan?.moduleId).toBe("runner.economy");
   const bank = pf.portfolio.find(
     (instance) => instance.moduleId === "runner.credit_bank",
@@ -158,7 +179,7 @@ it("rejects G27/D109 optional installation and an automatic load with no margina
   expect(pf.dispositions).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
-        actionId: "rc.c2ei.c2ei",
+        actionId: developmentInstall(input).actionId,
         ownerModuleId: "runner.develop_board_and_hand",
         disposition: "explicitly_nonproductive",
       }),
@@ -168,23 +189,23 @@ it("rejects G27/D109 optional installation and an automatic load with no margina
 it("retains G34/D307 development with a genuine spare hand and followup action", () => {
   const { input } = native("g34d307"),
     { d, pf } = decide(input);
-  expect(d.actionId).toBe("rc.c2eh.c2eh");
+  expect(d.actionId).toBe(developmentInstall(input).actionId);
   expect(pf.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
 });
 it("keeps safe last-action development after an actual native G34 credit action", () => {
   const { cp, state } = native("g34d307"),
-    afterGain = apply(state, "runner", "rb"),
+    afterGain = apply(state, "runner", currentOffer(getLegalActions(state, "runner"), "gain_credit").actionId),
     input = next(afterGain, cp),
     { d, pf } = decide(input);
   expect(input.playerView.own.clicks).toBe(1);
   expect(input.playerView.own.gripOrHq).toHaveLength(8);
-  expect(d.actionId).toBe("rc.c2eh.c2eh");
+  expect(d.actionId).toBe(developmentInstall(input).actionId);
   expect(pf.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
   expect(apply(afterGain, "runner", d.actionId!).runner.grip).toHaveLength(7);
 });
 it("admits the real G9/D16 bank after Draw when installation preserves the four-card floor", () => {
   const { cp, state } = native("g9d16"),
-    afterDraw = apply(state, "runner", "r8"),
+    afterDraw = apply(state, "runner", currentOffer(getLegalActions(state, "runner"), "draw_card").actionId),
     input = next(afterDraw, cp),
     targets = evaluateRunnerRunTargets({ input }),
     facts = runnerDefenseHandBufferFacts(input, targets, () => false);
@@ -226,7 +247,11 @@ it("admits the real G9/D16 bank after Draw when installation preserves the four-
     },
   );
   expect(facts.minimumHandBuffer).toBe(4);
-  const id = "rc.c1a9.c1a9";
+  const bank = installFromGrip(input, 208).find((offer) =>
+    signals.some((signal) => signal.phase === "install" && signal.actionIds?.includes(offer.actionId)),
+  );
+  expect(bank).toBeDefined();
+  const id = bank!.actionId;
   expect(signals).toEqual(
     expect.arrayContaining([
       expect.objectContaining({

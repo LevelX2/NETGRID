@@ -1,3 +1,4 @@
+import { byCurrentRun } from "../../test-fixtures/current-offer.test-support";
 import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { expect, it } from "vitest";
 import first from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-g35-d371-bank-original.json";
@@ -38,7 +39,7 @@ it.each([
     expect(decision.fallbackUsed).toBe(false);
     expect(
       evaluateRunnerRunTargets({ input: cp.input }).find(
-        (target) => target.actionId === "rs.r1",
+        byCurrentRun(cp.input, "r1"),
       )?.prerunReserveQuote,
     ).toMatchObject({
       riskTolerance: "terminal_remote_last_chance",

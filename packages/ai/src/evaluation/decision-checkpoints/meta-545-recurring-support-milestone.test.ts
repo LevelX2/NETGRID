@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -98,7 +99,7 @@ describe("admitted recurring support milestone", () => {
       first.runtime,
     );
     const setup = runtime.chooseAiAction(first.input);
-    expect(setup.actionId).toBe("rs.hq");
+    expect(setup.actionId).toBe(currentOffer(first.input, "start_run", "hq").actionId);
     expectBoundRoute(first.input, setup);
     expect(setup.decisionDebug?.actionAlternatives).toContainEqual(
       expect.objectContaining({

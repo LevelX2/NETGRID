@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -45,7 +46,7 @@ it("withdraws prospective bank funding when the actual remote parent owns ICE pr
   expect(result.fallbackUsed).toBe(false);
   expect(result.timeoutUsed).toBe(false);
   const pf = result.decisionDebug!.planFirstDecision!;
-  expect(pf.rootPlanInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
+  expect(pf.rootPlanInstanceId).toBe(expectedPlanId("runner.contest_remote", "remote:r1"));
   expect(pf.leafExecutorInstanceId).toBe(pf.rootPlanInstanceId);
   expect(pf.selectedPlan!.moduleId).toBe("runner.contest_remote");
   expect(pf.route!.actionId).toBe(action.actionId);
@@ -77,7 +78,7 @@ it("withdraws prospective bank funding when the actual remote parent owns ICE pr
     }),
   ).toBe(engineFacts);
   const bank = residentPlanPortfolioSnapshot(input)!.instances.find(
-    (p) => p.instanceId === "pdeck54mcc1lshdzs9k74eyxih",
+    (p) => p.instanceId === expectedPlanId("runner.credit_bank", "c29d"),
   )!;
   expect(bank.parentNeedId).toBeUndefined();
   expect(bank.moduleState).toMatchObject({

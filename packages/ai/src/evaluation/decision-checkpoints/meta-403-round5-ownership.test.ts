@@ -1,3 +1,4 @@
+import { expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -116,12 +117,12 @@ describe("meta 403 round 5 exact owner regressions", () => {
   });
 
   it("breaks the affordable program-trash subroutine inside the existing run executor", () => {
-    const { selected, plan } = choose(programJson);
+    const { input, selected, plan } = choose(programJson);
     expect(selected.type).toBe("break_subroutine");
     expect(selected.payload?.subroutineIndex).toBe(0);
     expect(plan?.selectedPlan?.moduleId).toBe("runner.convert_run_window");
     expect(plan?.leafExecutorInstanceId).toBe(
-      "p8lbz795irfbx5hejm5zh6ui1v",
+      expectedRunExecutor(input),
     );
   });
 

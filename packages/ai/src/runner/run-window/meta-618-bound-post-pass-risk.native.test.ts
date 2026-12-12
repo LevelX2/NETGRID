@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -67,7 +68,7 @@ it("keeps the native run root, executor, route and input while retaining the las
   expect(result.timeoutUsed).toBe(false);
   const plan = result.decisionDebug!.planFirstDecision!;
   expect(plan.rootPlanInstanceId).toBe(
-    "pa90fufw9vc5bkshp96ztlryxl",
+    expectedPlanId("runner.pressure_central", "central:rd"),
   );
   expect(plan.leafExecutorInstanceId).toBe(
     planInstanceIdForProposal({ moduleId: "runner.convert_run_window", dedupeKey: `run:${input.playerView.run.runId}` }),

@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -40,7 +41,7 @@ it.each([
       runtime,
     );
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("cb");
+    expect(decision.actionId).toBe(currentOffer(input, "gain_credit").actionId);
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
       route: {
         actionId: decision.actionId,
@@ -79,7 +80,7 @@ it("keeps multi-obligation funding reachable and does not impose the Corp deadli
     input.ownDeckSnapshot!.deckSnapshotId,
     runtime,
   );
-  expect(chooseAiAction(input).actionId).toBe("cb");
+  expect(chooseAiAction(input).actionId).toBe(currentOffer(input, "gain_credit").actionId);
   input.playerView.activeSide = "runner";
   expect(currentCorpCreditObligation(input)).toBeUndefined();
 });

@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-471-r3-g5-d135.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -45,18 +47,18 @@ it("keeps the exact coverage target and fills the grip search with complementary
   const definitions = payload.selectedOptionIds.map(
     (id) => choice.options.find((o) => o.id === id)!.card!.definitionId,
   );
-  expect(decision.actionId).toBe("rn");
+  expect(decision.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
   expect(payload.choiceId).toBe(choice.choiceId);
   expect(payload.selectedOptionIds).toHaveLength(5);
   expect(definitions[0]).toBe(34);
   expect(new Set(definitions).size).toBe(5);
   expect(definitions).toContain(31);
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "p5s1qdgqrafrs3n2kss1t9ct7m",
+    expectedPlanId("runner.rig_and_coverage", "coverage:breaker_code_gate"),
   );
   expect(
     decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-  ).toBe("p5s1qdgqrafrs3n2kss1t9ct7m");
+  ).toBe(expectedPlanId("runner.rig_and_coverage", "coverage:breaker_code_gate"));
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.timeoutUsed).toBe(false);
 });
@@ -74,7 +76,7 @@ it("preserves the complete offered set while excluding a disabled option", () =>
     selectedOptionIds: string[];
   };
 
-  expect(decision.actionId).toBe("rn");
+  expect(decision.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
   expect(payload.choiceId).toBe(choice.choiceId);
   expect(payload.selectedOptionIds).toHaveLength(5);
   expect(payload.selectedOptionIds).not.toContain(disabled.id);

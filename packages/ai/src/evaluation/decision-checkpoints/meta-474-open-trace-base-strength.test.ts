@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -74,7 +75,7 @@ describe("pairing 474: open Trace base strength is already funded", () => {
     );
     const decision = chooseAiAction(input);
     expect(decision).toMatchObject({
-      actionId: "cn",
+      actionId: currentOffer(input, "resolve_choice").actionId,
       fallbackUsed: false,
       timeoutUsed: false,
       selectedChoices: {

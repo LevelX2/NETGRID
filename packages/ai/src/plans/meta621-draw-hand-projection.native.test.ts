@@ -1,3 +1,5 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -26,10 +28,10 @@ it("projects the known hand gain before the private defense-draw boundary", () =
   );
   const before = JSON.stringify(input.playerView);
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("c8");
+  expect(decision.actionId).toBe(currentOffer(input, "draw_card").actionId);
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(plan.rootPlanInstanceId).toBe(
-    "penw02zfrkklof54c2nuye5att",
+    expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
   );
   expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
   expect(plan.route).toMatchObject({

@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -193,7 +194,7 @@ it("does not invent a whole mixed encounter when even Worm cannot be funded", ()
   const r = source("g11d190", (state) => {
     state.runner.credits = 10;
   });
-  expect(decide(r.input, r.state).decision.actionId).toContain("r5.");
+  expect(decide(r.input, r.state).action.type).toBe("continue_run");
 });
 const permanent = "cq.c2s5.c2s5";
 const temporary = "cq.c2s5.hq.c2s5.c3jx";
@@ -204,8 +205,12 @@ it("values same-ICE paid rez lifetime and actually preserves it over three Engin
   expect(decision.actionId).toBe(permanent);
   let state = take(r.state, "corp", decision.actionId);
   for (let i = 0; i < 3; i++) {
-    if (i > 0) state = take(state, "runner", "rs.hq");
-    state = take(state, "runner", "r5.0");
+    if (i > 0) {
+      const run = currentOffer(getLegalActions(state, "runner"), "start_run", "hq");
+      state = take(state, "runner", run.actionId);
+    }
+    const advance = currentOffer(getLegalActions(state, "runner"), "continue_run");
+    state = take(state, "runner", advance.actionId);
     expect(state.run).toBeUndefined();
   }
   expect(state.corp.credits).toBe(3);
@@ -228,8 +233,12 @@ it("preserves the same generic paid lifetime for the three currently funded Quan
   expect(decision.actionId).toBe("cq.c2xa.c2xa");
   let state = take(r.state, "corp", decision.actionId);
   for (let i = 0; i < 3; i++) {
-    if (i > 0) state = take(state, "runner", "rs.rd");
-    state = take(state, "runner", "r5.0");
+    if (i > 0) {
+      const run = currentOffer(getLegalActions(state, "runner"), "start_run", "rd");
+      state = take(state, "runner", run.actionId);
+    }
+    const advance = currentOffer(getLegalActions(state, "runner"), "continue_run");
+    state = take(state, "runner", advance.actionId);
     expect(state.run).toBeUndefined();
   }
   expect(state.corp.credits).toBe(6);

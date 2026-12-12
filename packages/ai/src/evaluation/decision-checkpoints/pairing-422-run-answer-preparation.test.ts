@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -82,13 +84,13 @@ it("prepares the exposed heap top for an affordable same-turn buried coverage an
     (p) => p.instanceId === portfolio.executorInstanceId,
   )!;
   expect(executor.moduleId).toBe("runner.rig_and_coverage");
-  expect(executor.parentInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
+  expect(executor.parentInstanceId).toBe(expectedPlanId("runner.contest_remote", "remote:r1"));
   expect(capture.input.playerView.own.clicks).toBe(4);
 });
 
 it("builds the quoted missing hand buffer instead of credits that cannot close it", () => {
-  const { decision, portfolio } = replay(handJson);
-  expect(decision.actionId).toBe("r8");
+  const { capture, decision, portfolio } = replay(handJson);
+  expect(decision.actionId).toBe(currentOffer(capture.input, "draw_card").actionId);
   expect(decision.fallbackUsed).toBe(false);
   expect(
     portfolio.instances.find(
@@ -101,7 +103,7 @@ it("temporarily exceeds the cleanup limit to finish a funded contest buffer", ()
   const { capture, decision, portfolio } = replay(temporaryHandJson);
   expect(capture.input.playerView.own.maxHandSize).toBe(2);
   expect(capture.input.playerView.own.gripOrHq).toHaveLength(3);
-  expect(decision.actionId).toBe("r8");
+  expect(decision.actionId).toBe(currentOffer(capture.input, "draw_card").actionId);
   expect(
     portfolio.instances.find(
       (p) => p.instanceId === portfolio.executorInstanceId,

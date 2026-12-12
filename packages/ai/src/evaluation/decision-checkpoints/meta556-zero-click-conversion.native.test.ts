@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -51,7 +52,7 @@ describe("pairing 556 zero-click accumulated-pressure conversion", () => {
       expect(result.timeoutUsed).toBe(false);
       expect(pf?.selectedPlan?.moduleId).toBe("runner.pressure_central");
       expect(pf?.rootPlanInstanceId).toBe(
-        "p22f66p721g9dgs7gsawwpf6hs",
+        expectedPlanId("runner.pressure_central", "central:archives"),
       );
       expect(pf?.leafExecutorInstanceId).toBe(pf?.rootPlanInstanceId);
       expect(pf?.route).toMatchObject({

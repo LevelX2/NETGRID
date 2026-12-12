@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -48,7 +49,10 @@ describe("match 678d D50 central opening", () => {
     );
 
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("rc.c1q9.c1q9");
+    const install = input.legalActions.find(a => a.actionId === decision.actionId)!;
+    expect(install).toMatchObject({ type: "install_card", costs: [{ clicks: 1, credits: 0 }] });
+    expect(install.payload?.runnerProgramTrashBeforeInstall).not.toBe(true);
+    expect(input.playerView.own.gripOrHq.find(c => c.instanceId === install.source)?.definitionId).toBe(280);
     const plan = decision.decisionDebug?.planFirstDecision;
     expect(plan?.route).toMatchObject({
       planInstanceId: expect.toBeOneOf(
@@ -65,7 +69,7 @@ describe("match 678d D50 central opening", () => {
     expect(plan?.portfolio).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          instanceId: "pa90fufw9vc5bkshp96ztlryxl",
+          instanceId: expectedPlanId("runner.pressure_central", "central:rd"),
           viability: "ready",
           phase: "develop_payoff",
         }),

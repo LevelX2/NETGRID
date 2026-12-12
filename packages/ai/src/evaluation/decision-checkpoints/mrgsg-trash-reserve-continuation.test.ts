@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { applyAction, hashGameState } from "@netgrid/engine";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import type { AiDecision, GameState } from "@netgrid/shared";
@@ -38,7 +39,7 @@ describe("MRGSG recurring draw-tax removal and reserve recovery", () => {
       ...event,
     }));
     checkpoint.expectation = {
-      acceptableActions: [{ actionId: "rs.r1" }],
+      acceptableActions: [{ type: "start_run", targetServerId: "r1" }],
       planExecution: {
         acceptablePlanKinds: ["runner.contest_remote"],
         acceptableCapabilities: ["contest_remote"],
@@ -121,15 +122,10 @@ describe("MRGSG recurring draw-tax removal and reserve recovery", () => {
           targetCredits: 10,
           currentCreditsAtRevalidation: 8,
           gap: 2,
-          routeActionIds: ["rb"],
+          routeActionIds: [currentOffer(recoveryInput, "gain_credit").actionId],
         },
       },
     });
-    expect(
-      recoveryInput.legalActions.some(
-        (action) => action.actionId === "rb",
-      ),
-    ).toBe(true);
   });
 });
 

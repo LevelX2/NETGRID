@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -887,7 +888,7 @@ function executedRemoteInstall() {
       },
     },
   ] as AiDecisionInput["eventTail"];
-  const rootId = "p6vrrjl5fc78gjet2n25nst7pp";
+  const rootId = expectedPlanId("corp.establish_scoring_remote", "strategic-score-remote");
   const previous = {
     side: "corp",
     stateVersion: 9,

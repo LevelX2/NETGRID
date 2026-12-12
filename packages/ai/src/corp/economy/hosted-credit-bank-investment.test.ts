@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
 import { corpHostedBankLoadMatches } from "./hosted-credit-bank-facts";
 import { afterEach, describe, expect, it } from "vitest";
@@ -259,7 +260,7 @@ describe("Department demand-bound multi-turn investment", () => {
           kind: "parent_funding",
           needId: "remote-budget",
           parentNeedId: "remote-budget",
-          parentPlanInstanceId: "p3ssvqclmebloi1upe4m6xfsjs", parentPlanModuleId: "corp.establish_scoring_remote",
+          parentPlanInstanceId: expectedPlanId("corp.establish_scoring_remote", "future"), parentPlanModuleId: "corp.establish_scoring_remote",
           gap: 6,
           actionIds: ["department-cash"],
           parentPriorityClass: "P6",
@@ -285,7 +286,7 @@ describe("Department demand-bound multi-turn investment", () => {
             needId: "defense-now",
             parentNeedId: "defense-now",
             parentPlanInstanceId:
-              "penw02zfrkklof54c2nuye5att", parentPlanModuleId: "corp.defend_servers",
+              expectedPlanId("corp.defend_servers", "server-defense-portfolio"), parentPlanModuleId: "corp.defend_servers",
             gap: 6,
             actionIds: ["department-cash"],
             parentPriorityClass: "P2",
@@ -306,7 +307,7 @@ describe("Department demand-bound multi-turn investment", () => {
     expect(decision.decisionDebug?.fallbackUsed).toBe(false);
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId:
-        "par3l96pmrdm5ql6fdoite25y8",
+        expectedPlanId("corp.economy", "economy-hosted-bank-investment:department"),
       route: { actionId: "department-load", stateVersion: 1 },
     });
   });

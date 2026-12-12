@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -31,7 +32,7 @@ it("executes the exact bound funding provider before the currently unfunded urge
     capture.runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("cb");
+  expect(decision.actionId).toBe(currentOffer(input, "gain_credit").actionId);
   expect(
     input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
   ).toBe("gain_credit");

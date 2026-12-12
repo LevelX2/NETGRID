@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
 import beforeJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-425-coverage-search-d159.json";
 import afterJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-425-ice-trash-support-d160.json";
@@ -88,8 +89,8 @@ describe("pairing 425 targeted ICE trash replaces a coverage support need", () =
   it("keeps the real coverage child before the preparation card is drawn", () => {
     const { portfolio } = replay(beforeJson);
     expect(portfolio).toMatchObject({
-      rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId: "pde8a64nmn1hkbrzgi9sbuf6fo",
+      rootForegroundInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
+      executorInstanceId: expectedPlanId("runner.rig_and_coverage", "coverage:breaker_sentry"),
     });
     const executor = portfolio!.instances.find(
       (instance) => instance.instanceId === portfolio!.executorInstanceId,
@@ -103,8 +104,8 @@ describe("pairing 425 targeted ICE trash replaces a coverage support need", () =
   it("executes the exact ICE-trash preparation without inheriting the superseded need", () => {
     const { decision, portfolio } = replay(afterJson);
     expect(portfolio).toMatchObject({
-      rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+      rootForegroundInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
+      executorInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
     });
     const executor = portfolio!.instances.find(
       (instance) => instance.instanceId === portfolio!.executorInstanceId,

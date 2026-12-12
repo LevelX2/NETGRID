@@ -1,3 +1,4 @@
+import { byCurrentRun } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { bindCurrentFortIceTrashQuotes } from "../../test-fixtures/current-fort-ice-trash-quote.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
@@ -182,7 +183,7 @@ describe("native equivalent funding and independent finite liquidity", () => {
         remainingClicks: 2,
         requiredEndTurnHandBuffer: 3,
         paymentWindowTarget: evaluateRunnerRunTargets({ input: f.input }).find(
-          (t) => t.actionId === "rs.rd",
+          byCurrentRun(f.input, "rd"),
         )!,
       };
     const positive = runnerExactFundingRouteContract(f.input, cs, request);

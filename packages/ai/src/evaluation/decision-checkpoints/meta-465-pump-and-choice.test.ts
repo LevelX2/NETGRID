@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { applyAction } from "@netgrid/engine";
@@ -36,7 +38,7 @@ it.each([
     expect(result.actionId).toBe(pump.actionId);
     expect(result.fallbackUsed).toBe(false);
     expect(result.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+      rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
       route: {
         actionId: pump.actionId,
         stateVersion: input.playerView.stateVersion,
@@ -75,10 +77,10 @@ it("resolves the original mandatory placement without inventing a credit head", 
   expect(input.playerView.own.clicks).toBe(1);
   expect(input.legalActions.map((a) => a.type)).toEqual(["resolve_choice"]);
   const result = chooseAiAction(input);
-  expect(result.actionId).toBe("cn");
+  expect(result.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
   expect(result.fallbackUsed).toBe(false);
   expect(result.decisionDebug?.planFirstDecision?.route).toMatchObject({
-    actionId: "cn",
+    actionId: currentOffer(input, "resolve_choice").actionId,
     stateVersion: 352,
   });
   expect(

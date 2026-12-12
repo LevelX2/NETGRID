@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { beforeEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -60,7 +61,7 @@ function fixture(
     runnerDeck,
     traceRulesProfile: "modern_open",
   });
-  s = apply(s, "corp", "ce");
+  s = apply(s, "corp", currentOffer(getLegalActions(s, "corp"), "mandatory_draw").actionId);
   const f = RealEngineFixtureBuilder.forState(s)
     .withCorpHqSize(0)
     .withCorpCardInHq(62)
@@ -90,8 +91,8 @@ function fixture(
       .ice.at(-1)!;
   }
   s.corp.clicks = 0;
-  s = apply(s, "corp", "c9");
-  s = apply(s, "runner", "rs.hq");
+  s = apply(s, "corp", currentOffer(getLegalActions(s, "corp"), "end_turn").actionId);
+  s = apply(s, "runner", currentOffer(getLegalActions(s, "runner"), "start_run", "hq").actionId);
   for (let i = 0; !s.run?.postPassPayOrEndRun && i < 10; i++) {
     const selection = selectAiDecisionSideForState(s);
     if (selection.terminal || !selection.side)

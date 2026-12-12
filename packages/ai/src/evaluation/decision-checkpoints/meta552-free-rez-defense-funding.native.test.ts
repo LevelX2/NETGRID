@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
@@ -220,7 +222,7 @@ describe("native free rez before Defense funding", () => {
     )!;
     const basic = advance(structuredClone(state), {
       side: "corp",
-      actionId: "cb",
+      actionId: currentOffer(getLegalActions(state, "corp"), "gain_credit").actionId,
     });
     let improved = advance(structuredClone(state), {
       side: "corp",
@@ -314,7 +316,7 @@ describe("native free rez before Defense funding", () => {
     ).toEqual(expected);
     expect(expected).toMatchObject({
       stateVersion: 25,
-      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      parentPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       parentNeedId: signal.parentNeedId,
       poolCreditsOnRez: 16,
       payoutCredits: 2,

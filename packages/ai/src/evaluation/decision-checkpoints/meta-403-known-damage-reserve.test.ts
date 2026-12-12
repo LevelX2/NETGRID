@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { describe, expect, it } from "vitest";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-known-damage-reserve-d135.json";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
@@ -24,7 +25,7 @@ describe("meta 403 known damage cannot consume the unknown-ICE reserve", () => {
         ...buildAiDecisionInputDto(capture.input),
       };
       const quote = evaluateRunnerRunTargets({ input: capture.input }).find(
-        (q) => q.actionId === "rs.rd",
+        byCurrentRun(capture.input, "rd"),
       )!;
       expect(quote.pathPassability).toBe(
         credits === 8 ? "blocked_by_visible_damage_hand_buffer" : "reachable",
@@ -37,7 +38,7 @@ describe("meta 403 known damage cannot consume the unknown-ICE reserve", () => {
           capture.runtime,
         );
         const result = chooseAiAction(capture.input);
-        expect(result.actionId).not.toBe("rs.rd");
+        expect(result.actionId).not.toBe(currentOffer(capture.input, "start_run", "rd").actionId);
         expect(result.fallbackUsed).toBe(false);
       }
     },

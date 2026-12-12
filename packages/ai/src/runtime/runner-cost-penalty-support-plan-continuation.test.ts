@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import {
   instantiatePlanProposal,
   planInstanceIdForProposal,
@@ -773,7 +774,7 @@ describe("Runner cost/penalty support plan continuation", () => {
       selectedAtStateVersion: 65,
       immediateChoicePolicy: "resolve_runner_run_start_order",
       continuedThroughStateVersion: 65,
-      sourceStepId: "p1p4xezjcxov79rno40lq3f7rv:contest",
+      sourceStepId: `${expectedPlanId("runner.contest_remote", "remote:r1")}:contest`,
       sourceActionType: "start_run",
     };
     const traceInput = traceBidInput(69, [originalAction]);

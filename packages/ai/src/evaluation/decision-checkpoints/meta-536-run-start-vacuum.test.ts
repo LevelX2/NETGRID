@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { beforeEach, expect, it } from "vitest";
 import type { PlanSchedulerResult } from "../../plans/plan-scheduler";
@@ -124,7 +125,7 @@ it("retains the exact native run owner across its certified run-start ordering",
   restore(cp);
   const decision = chooseAiAction(cp.input);
   expect(decision).toMatchObject({
-    actionId: "rn",
+    actionId: currentOffer(cp.input, "resolve_choice").actionId,
     fallbackUsed: false,
     selectedChoices: {
       choiceId: cp.input.playerView.pendingChoice!.choiceId,

@@ -359,6 +359,13 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Ereigniskarte und der Basis-Run dürfen dabei verschiedene Restbudgets
   haben. Bei negativen Auswahltests die relevante Alternative im aktuellen
   Angebot nachweisen, sofern gerade die Wahl zwischen Alternativen geprüft wird.
+- In KI-Tests ermittelt `currentOffer` ein eindeutiges aktuelles Angebot.
+  Bei Basisaktionen prüft die Hilfe auch Quelle und Klickkosten, bei einer
+  Auswahl die offene Choice. Bei mehreren passenden Karten oder Varianten
+  die gewählte Aktion anhand von Quelle, Ziel, Kosten und Wirkung prüfen.
+  Für die Bindung an einen konkreten Plan leitet `expectedPlanId` die ID aus
+  dem erwarteten Modul und fachlichen Ziel ab. Bei einem laufenden Run
+  verwendet `expectedRunExecutor` die Run-ID der geprüften Position.
 - Synthetische LegalActions enthalten dieselben aktuellen Bindungen wie die
   Engine: StateVersion, kanonische Fähigkeit, betroffene Subroutinen und
   vollständige Kosten-/Wirkungsquotes. Ein Funding-Kandidat braucht eine

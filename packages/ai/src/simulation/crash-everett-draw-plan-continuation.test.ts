@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import {
   applyAction,
   createGameAfterSetup,
@@ -185,7 +186,8 @@ describe("Crash Everett draw-plan continuation", () => {
       fallbackUsed: false,
     });
     expect(choiceDecision).toMatchObject({
-      actionId: "rn",
+      actionId: currentOffer(choiceInput, "resolve_choice").actionId,
+      selectedChoices: { choiceId: choiceInput.playerView.pendingChoice!.choiceId },
       reasonCode: drawDecision.reasonCode,
       fallbackUsed: false,
     });
@@ -251,7 +253,8 @@ describe("Crash Everett draw-plan continuation", () => {
       );
       const taxDecision = chooseRunnerAction(taxInput);
       expect(taxDecision).toMatchObject({
-        actionId: "rn",
+        actionId: currentOffer(taxInput, "resolve_choice").actionId,
+        selectedChoices: { choiceId: taxInput.playerView.pendingChoice!.choiceId },
         fallbackUsed: false,
       });
       state = applyDecision(state, "runner", taxDecision);
@@ -283,7 +286,8 @@ describe("Crash Everett draw-plan continuation", () => {
       },
     });
     expect(choiceDecision).toMatchObject({
-      actionId: "rn",
+      actionId: currentOffer(choiceInput, "resolve_choice").actionId,
+      selectedChoices: { choiceId: choiceInput.playerView.pendingChoice!.choiceId },
       reasonCode: drawDecision.reasonCode,
       fallbackUsed: false,
     });

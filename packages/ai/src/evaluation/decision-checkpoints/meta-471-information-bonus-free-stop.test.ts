@@ -1,3 +1,4 @@
+import { byCurrentRun } from "../../test-fixtures/current-offer.test-support";
 import {
   bindCurrentRunnerPreparationQuotes,
   bindCurrentRunnerMainComponentQuotes,
@@ -43,7 +44,7 @@ it.each([false, true])(
       });
     }
     const target = evaluateRunnerRunTargets({ input }).find(
-      (e) => e.actionId === "rs.hq",
+      byCurrentRun(input, "hq"),
     )!;
     expect(target).toMatchObject({
       accessPayoff: passiveMultiaccess ? "access_bonus" : "unknown",
@@ -73,7 +74,7 @@ it.each(["guaranteed_access", "known_agenda", "new_installation"])(
     const input = { ...current, ...buildAiDecisionInputDto(current) };
     bindCurrentRunnerMainComponentQuotes(input);
     const target = evaluateRunnerRunTargets({ input }).find(
-      (e) => e.actionId === "rs.hq",
+      byCurrentRun(input, "hq"),
     )!;
     if (condition === "guaranteed_access")
       target.routeQuote!.reachability = "guaranteed_access";

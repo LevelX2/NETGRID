@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { fixedSourceRezBranchFixture } from "../test-fixtures/fixed-source-rez-branch.test-support";
 import { describe, expect, it, vi } from "vitest";
 import type {
@@ -101,7 +102,7 @@ describe("plan-first live Corp central-defense allocation contract", () => {
       (instance) => instance.moduleId === "corp.defend_servers",
     );
     expect(defense).toMatchObject({
-      instanceId: "penw02zfrkklof54c2nuye5att",
+      instanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       moduleState: {
         kind: "defense",
         centralAllocation: {
@@ -196,7 +197,7 @@ describe("plan-first live Corp central-defense allocation contract", () => {
     const defenseParent = fundingPortfolio?.instances.find(
       (instance) => instance.moduleId === "corp.defend_servers",
     );
-    expect(defenseParent?.instanceId).toBe("penw02zfrkklof54c2nuye5att");
+    expect(defenseParent?.instanceId).toBe(expectedPlanId("corp.defend_servers", "server-defense-portfolio"));
     expect(defenseParent?.moduleState).toMatchObject({
       kind: "defense",
       centralAllocation: {

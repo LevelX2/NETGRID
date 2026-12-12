@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { describe, expect, it } from "vitest";
 
@@ -397,7 +398,7 @@ describe("runner rig-demand coverage adapter", () => {
     expect(corollaDemand).toMatchObject({
       ownerModuleId: "runner.develop_board_and_hand",
       sourceKind: "admission_checked_development",
-      sourcePlanInstanceId: "pdum14c647e1adjkclr9orxekd",
+      sourcePlanInstanceId: expectedPlanId("runner.develop_board_and_hand", "card:corolla"),
       sourceNeedId: "sentry",
       horizon: "next_rig_milestone",
       guarantee: "forecast",

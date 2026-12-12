@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -128,7 +129,7 @@ describe("Department rest-turn funding with a new Remote protection need", () =>
       stateIdentity,
       signal,
       actionId: signal.actionIds[0]!,
-      planInstanceId: "pbvzi7n89vb00w56yjo6nh4puo",
+      planInstanceId: expectedPlanId("corp.economy", "native-bank-cycle"),
     };
     const quote = corpHostedBankTurnPlanningQuote(params)!;
     expect(quote.campaignQuote).toMatchObject({

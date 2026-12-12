@@ -1,3 +1,4 @@
+import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expect, it } from "vitest";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r12-fixed-trace-run-g25.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -25,7 +26,7 @@ it("funds the central parent when even the base trace prevents access", () => {
     runtime,
   );
   const target = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.hq",
+    byCurrentRun(input, "hq"),
   );
   expect(target).toMatchObject({
     pathPassability: "blocked_unpayable",
@@ -37,7 +38,7 @@ it("funds the central parent when even the base trace prevents access", () => {
     },
   });
   const decision = chooseAiAction(input);
-  expect(decision.actionId).not.toBe("rs.hq");
+  expect(decision.actionId).not.toBe(currentOffer(input, "start_run", "hq").actionId);
   expect(decision.fallbackUsed).toBe(false);
   expect(input.legalActions.some((a) => a.actionId === decision.actionId)).toBe(
     true,
@@ -46,7 +47,7 @@ it("funds the central parent when even the base trace prevents access", () => {
     decision.decisionDebug?.planFirstDecision?.dispositions,
   ).toContainEqual(
     expect.objectContaining({
-      actionId: "rs.hq",
+      actionId: currentOffer(input, "start_run", "hq").actionId,
       ownerModuleId: "runner.pressure_central",
       disposition: "explicitly_nonproductive",
     }),
@@ -62,7 +63,7 @@ it.each([
     const { input } = checkpoint();
     input.playerView.own.credits = credits;
     const target = evaluateRunnerRunTargets({ input }).find(
-      (t) => t.actionId === "rs.hq",
+      byCurrentRun(input, "hq"),
     );
     expect(target?.routeQuote?.reachability).toBe(reachability);
     expect(target?.routeQuote?.noAccessReason).toBeUndefined();

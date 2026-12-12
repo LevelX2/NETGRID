@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -40,7 +42,7 @@ it.each([
     const target = evaluateRunnerRunTargets({
       input,
       deckCapabilities: buildDeckCapabilityProfileFromInput(input),
-    }).find((entry) => entry.actionId === "rs.r1")!;
+    }).find((entry) => entry.actionId === currentOffer(input, "start_run", "r1").actionId)!;
     expect(target.pathPassability).toBe("reachable");
     expect(target.visibleTraceTagHazardUnavoidable).toBe(!admitted);
     if (!admitted) {
@@ -63,15 +65,15 @@ it.each([
     const before = JSON.stringify(input);
     const decision = chooseAiAction(input);
     if (admitted) {
-      expect(decision.actionId).toBe("rs.r1");
+      expect(decision.actionId).toBe(currentOffer(input, "start_run", "r1").actionId);
       expect(
         decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
       ).toBe("runner.contest_remote");
       expect(
         decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-      ).toBe("p1p4xezjcxov79rno40lq3f7rv");
+      ).toBe(expectedPlanId("runner.contest_remote", "remote:r1"));
     } else {
-      expect(decision.actionId).not.toBe("rs.r1");
+      expect(decision.actionId).not.toBe(currentOffer(input, "start_run", "r1").actionId);
     }
     expect(
       input.legalActions.some(

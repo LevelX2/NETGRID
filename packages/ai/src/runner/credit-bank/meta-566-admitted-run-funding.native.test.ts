@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -60,7 +62,7 @@ it("pays out a mature bank for the admitted HQ funding parent instead of three b
       priorityClass: "P4",
       estimatedPayout: 9,
       runFunding: {
-        parentPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+        parentPlanInstanceId: expectedPlanId("runner.pressure_central", "central:hq"),
         needId: "run-support:central:hq",
         runActionId: "rs.hq",
         stateVersion: 121,
@@ -102,7 +104,7 @@ function fundingParams() {
       input,
       deckCapabilities: input.ownDeckCapabilities!,
     }),
-    target = targets.find((t) => t.actionId === "rs.hq")!,
+    target = targets.find((t) => t.actionId === currentOffer(input, "start_run", "hq").actionId)!,
     cash = candidates.find(
       (c) =>
         c.planOwnerBinding?.owner === "runner.credit_bank" &&

@@ -1,3 +1,4 @@
+import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -80,8 +81,8 @@ describe("exposed ICE safety in the selected Run window (SP-520)", () => {
     const selected = chooseAiAction(projected);
     expect(selected.actionId).toBe(input.legalActions[1]!.actionId);
     expect(selected.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      leafExecutorInstanceId: "p9o0ybqdl0g4jnrccern68xwdj",
+      rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
+      leafExecutorInstanceId: expectedRunExecutor(projected),
     });
     expect(
       selected.decisionDebug?.planFirstDecision?.assessmentEvidenceCodes.join(

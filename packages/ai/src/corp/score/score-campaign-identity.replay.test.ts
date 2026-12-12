@@ -26,6 +26,15 @@ type Replay = {
 
 afterEach(resetResidentPlanPortfolioMemory);
 
+function campaignAgenda(input: AiDecisionInputWithDeckCapabilities) {
+  const agendas = [
+    ...input.playerView.own.gripOrHq,
+    ...input.playerView.servers.find((server) => server.id === "r1")!.root,
+  ].filter((card) => card.definitionId === 656);
+  expect(agendas).toHaveLength(1);
+  return agendas[0]!.instanceId;
+}
+
 function requiredCampaigns(
   portfolio: AiRuntimeCheckpointV1["residentPlanPortfolio"],
 ) {
@@ -47,12 +56,19 @@ function restore(json: unknown, preserveLiveCommitment = true): Replay {
 
 it("keeps the dormant prepared agenda campaign when its installation becomes affordable", () => {
   const { input, runtime } = restore(beforeInstallJson);
+  const agenda = campaignAgenda(input);
   const original = requiredCampaigns(runtime.residentPlanPortfolio).find(
-    (campaign) => campaign.origin.targetCardInstanceId === "c41y",
+    (campaign) => campaign.origin.targetCardInstanceId === agenda,
   )!;
-  expect(original.identity.objectiveKey).toBe("agenda:c41y:new_remote");
+  expect(original.identity.objectiveKey).toBe(`agenda:${agenda}:new_remote`);
   const decision = chooseAiAction(input, { persistTacticalPlanMemory: true });
-  expect(decision.actionId).toBe("cc.c41y.r1.c41y");
+  expect(input.legalActions.find((a) => a.actionId === decision.actionId)).toMatchObject({
+    type: "install_card",
+    source: agenda,
+    payload: { serverId: "r1", placement: "root" },
+    costs: [{ clicks: 1 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
     original.origin.rootPlanInstanceId,
   );
@@ -65,7 +81,7 @@ it("keeps the dormant prepared agenda campaign when its installation becomes aff
   ).toBe(original.origin.rootPlanInstanceId);
   expect(
     after.input.legalActions.find((a) => a.actionId === continuation.actionId),
-  ).toMatchObject({ type: "advance_card", source: "c41y" });
+  ).toMatchObject({ type: "advance_card", source: agenda });
 });
 
 it.each([true, false])(
@@ -75,6 +91,7 @@ it.each([true, false])(
       afterInstallJson,
       preserveLiveCommitment,
     );
+    const agenda = campaignAgenda(input);
     const owner = runtime.residentPlanPortfolio!.rootForegroundInstanceId;
     const decision = chooseAiAction(input, { persistTacticalPlanMemory: true });
     expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
@@ -82,10 +99,10 @@ it.each([true, false])(
     );
     expect(
       input.legalActions.find((a) => a.actionId === decision.actionId),
-    ).toMatchObject({ type: "advance_card", source: "c41y" });
+    ).toMatchObject({ type: "advance_card", source: agenda });
     const campaigns = requiredCampaigns(
       residentPlanPortfolioSnapshot(input),
-    ).filter((campaign) => campaign.origin.targetCardInstanceId === "c41y");
+    ).filter((campaign) => campaign.origin.targetCardInstanceId === agenda);
     expect(campaigns.filter((c) => c.status !== "abandoned")).toHaveLength(1);
     expect(
       campaigns.find((c) => c.origin.rootPlanInstanceId !== owner),
@@ -120,6 +137,7 @@ it("still rejects conflicting agenda identities without an exact resident owner"
 
 it("keeps one current campaign through its final development and score", () => {
   const { input: before } = restore(beforeInstallJson);
+  const agenda = campaignAgenda(before);
   const install = chooseAiAction(before, { persistTacticalPlanMemory: true });
   const planId = install.decisionDebug?.planFirstDecision?.rootPlanInstanceId;
   expect(planId).toBeDefined();
@@ -127,7 +145,7 @@ it("keeps one current campaign through its final development and score", () => {
   const { input, state: initial } = corpVisibleBoardCompanion(after.input, {
     omitOpaqueRunnerInstallations: true,
     modify: (state) => {
-      state.cardInstances.c41y!.advancementCounters = 3;
+      state.cardInstances[agenda]!.advancementCounters = 3;
     },
   });
   let state = initial;
@@ -147,7 +165,7 @@ it("keeps one current campaign through its final development and score", () => {
     const action = current.legalActions.find(
       (a) => a.actionId === decision.actionId,
     );
-    expect(action).toMatchObject({ type: actionType, source: "c41y" });
+    expect(action).toMatchObject({ type: actionType, source: agenda });
     expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
       planId,
     );
@@ -156,7 +174,7 @@ it("keeps one current campaign through its final development and score", () => {
       (instance) =>
         instance.moduleId === "corp.score_agenda" &&
         (instance.moduleState as ScoreState).signal.agendaInstanceId ===
-          "c41y" &&
+          agenda &&
         instance.viability === "ready",
     );
     expect(liveInstances.map((instance) => instance.instanceId)).toEqual([
@@ -182,7 +200,7 @@ it("keeps one current campaign through its final development and score", () => {
     if (!result.ok) throw Error(result.error.message);
     state = result.state;
   }
-  expect(state.corp.scoreArea).toContain("c41y");
+  expect(state.corp.scoreArea).toContain(agenda);
   const replay = replayEvents(
     initial,
     state.eventLog.slice(initial.eventLog.length),

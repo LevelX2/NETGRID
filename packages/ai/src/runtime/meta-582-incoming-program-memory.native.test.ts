@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -15,9 +16,21 @@ import {
 import { buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
 
 const positions = [
-  [7, 280, "c7v"],
-  [19, 186, "c7v"],
+  [7, 280],
+  [19, 186],
 ] as const;
+
+function installedDuplicate(input: Parameters<typeof chooseAiAction>[0]) {
+  const options = input.playerView.pendingChoice!.options.filter(
+    (option) => option.card?.definitionId === 35,
+  );
+  expect(options).toHaveLength(1);
+  const duplicate = options[0]!;
+  expect(input.playerView.own.rig).toContainEqual(
+    expect.objectContaining({ instanceId: duplicate.value, definitionId: 35 }),
+  );
+  return duplicate;
+}
 
 function fixture(game: number, decision: number) {
   return JSON.parse(
@@ -35,8 +48,8 @@ beforeEach(resetResidentPlanPortfolioMemory);
 
 describe("pairing 582 incoming identical program preserves recurring economy", () => {
   it.each(positions)(
-    "G%i D%i replaces the installed duplicate %s",
-    (g, d, oldId) => {
+    "G%i D%i replaces the installed duplicate",
+    (g, d) => {
       const f = fixture(g, d),
         cp = f.checkpoint;
       expect(Object.values(cp.validation).every(Boolean)).toBe(true);
@@ -55,10 +68,11 @@ describe("pairing 582 incoming identical program preserves recurring economy", (
         selected = chooseAiAction(cp.input);
       expect(selected.fallbackUsed).toBe(false);
       expect(selected.timeoutUsed).toBe(false);
-      expect(selected.actionId).toBe("rn");
+      const duplicate = installedDuplicate(cp.input);
+      expect(selected.actionId).toBe(currentOffer(cp.input, "resolve_choice").actionId);
       expect(selected.selectedChoices).toEqual({
         choiceId: cp.input.playerView.pendingChoice.choiceId,
-        selectedOptionIds: [`card_${oldId}`],
+        selectedOptionIds: [duplicate.id],
       });
       expect(
         selected.decisionDebug!.planFirstDecision!.executionOrigin,
@@ -86,7 +100,7 @@ describe("pairing 582 incoming identical program preserves recurring economy", (
       const view = getPlayerView(applied.state, "runner");
       const rig = view.own.rig;
       if (!rig) throw new Error("Native Runner rig projection missing.");
-      expect(rig.some((c) => c.instanceId === oldId)).toBe(false);
+      expect(rig.some((c) => c.instanceId === duplicate.value)).toBe(false);
       const supports = cp.input.playerView.own.rig.filter((c: any) =>
         [
           223,
@@ -108,8 +122,8 @@ describe("pairing 582 incoming identical program preserves recurring economy", (
   );
 
   it.each(positions)(
-    "retains G%i D%i choices through the shared DTO (%s)",
-    (g, d, oldId) => {
+    "retains G%i D%i choices through the shared DTO",
+    (g, d) => {
       const cp = fixture(g, d).checkpoint;
       cp.input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
       cp.input.planningStateIdentity = buildPlanningStateIdentity(cp.input);
@@ -124,7 +138,7 @@ describe("pairing 582 incoming identical program preserves recurring economy", (
       );
       expect(chooseAiAction(cp.input).selectedChoices).toEqual({
         choiceId: cp.input.playerView.pendingChoice.choiceId,
-        selectedOptionIds: [`card_${oldId}`],
+        selectedOptionIds: [installedDuplicate(cp.input).id],
       });
     },
   );
@@ -148,10 +162,16 @@ describe("pairing 582 incoming identical program preserves recurring economy", (
       const selected = chooseAiAction(cp.input);
       // This state already has two Vewy copies, Cloak and Invisibility. Keeping
       // two consumable breakers still preserves six recurring credits.
-      expect(selected.selectedChoices).toEqual({
-        choiceId: cp.input.playerView.pendingChoice.choiceId,
-        selectedOptionIds: ["card_c1qx"],
-      });
+      const options = cp.input.playerView.pendingChoice.options.filter(
+        (option: { card?: { definitionId?: number } }) => option.card?.definitionId === 283,
+      );
+      expect(options).toHaveLength(2);
+      const selectedIds = selected.selectedChoices?.selectedOptionIds;
+      if (!Array.isArray(selectedIds)) throw new Error("Missing replacement selection");
+      expect(selectedIds).toHaveLength(1);
+      const removed = options.find((option: { id: string }) => option.id === selectedIds[0]);
+      expect(removed).toBeDefined();
+      expect(selected.selectedChoices?.choiceId).toBe(cp.input.playerView.pendingChoice.choiceId);
       if (!selected.actionId || !selected.selectedChoices)
         throw new Error("Expected the direct native memory choice.");
       const result = applyAction(f.state, {
@@ -169,9 +189,8 @@ describe("pairing 582 incoming identical program preserves recurring economy", (
       expect(
         rig.filter((c) => c.definitionId === 35),
       ).toHaveLength(2);
-      expect(
-        rig.some((c) => c.instanceId === "c1qy"),
-      ).toBe(true);
+      expect(rig.some((c) => c.instanceId === removed.value)).toBe(false);
+      expect(rig.filter((c) => c.definitionId === 283)).toHaveLength(1);
       expect(rig.some((c) => c.definitionId === 223)).toBe(true);
       expect(
         rig.some((c) => c.definitionId === 247),

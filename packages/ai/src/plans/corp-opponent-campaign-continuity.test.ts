@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import type {
   AiDecisionInput,
@@ -593,7 +594,7 @@ function agendaDescriptor(): CorpCampaignDescriptor {
     },
     kind: "agenda",
     moduleId: "corp.score_agenda",
-    rootPlanInstanceId: "pbdq9qo2j7h919e58ns3d9h9nh",
+    rootPlanInstanceId: expectedPlanId("corp.score_agenda", "agenda:agenda-1:r1"),
     originStateVersion: 10,
     milestoneId: "install_agenda",
     targetServerId: "r1",

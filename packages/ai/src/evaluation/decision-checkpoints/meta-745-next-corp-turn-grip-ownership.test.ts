@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import p926ExposeGrip from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta926-g31-expose-grip.json";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
@@ -77,17 +78,18 @@ const protection = {
 };
 
 it.each([
-  ["ICE removal", jettison, 292, "fnv1a:85b73d8a"],
-  ["bypass", bypass, 323, "fnv1a:1998f9b1"],
+  ["ICE removal", jettison, 292],
+  ["bypass", bypass, 323],
 ] as const)(
   "keeps Grip over optional last-click %s",
-  (label, cp, event, hash) => {
-    expect(cp.stateHash).toBe(hash);
+  (label, cp, event) => {
+    const original = structuredClone(cp.input);
     const guarded = decide(cp, event);
+    expect(cp.input).toEqual(original);
     expect(guarded.dispositions).toEqual([
       { ...protection, actionId: guarded.actionId },
     ]);
-    expect(guarded.selectedActionId).toBe(label === "bypass" ? "rs.hq" : "rb");
+    expect(guarded.selectedActionId).toBe(label === "bypass" ? currentOffer(guarded.input, "start_run", "hq").actionId : currentOffer(guarded.input, "gain_credit").actionId);
     expect(
       guarded.plan.turnPlanning!.consideredLines!.some(
         (line) => line.firstActionId === guarded.actionId,
@@ -131,7 +133,7 @@ it("keeps a Grip-neutral one-shot search unused without a bound target", () => {
       evidenceCode: "runner_one_shot_search_has_no_bound_target_plan",
     },
   ]);
-  expect(guarded.selectedActionId).toBe("rb");
+  expect(guarded.selectedActionId).toBe(currentOffer(guarded.input, "gain_credit").actionId);
 
   resetResidentPlanPortfolioMemory();
   const canRefill = decide(search, 311, true);

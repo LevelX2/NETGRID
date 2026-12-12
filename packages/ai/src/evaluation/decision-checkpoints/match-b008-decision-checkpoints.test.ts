@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { hashGameState } from "@netgrid/engine";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { describe, expect, it } from "vitest";
@@ -52,7 +53,7 @@ describe("match B008 older decision checkpoints", () => {
     const result = runAiDecisionCheckpoint(openRnd);
     expect(result.ok, result.message).toBe(true);
     expect(result.decision?.decisionDebug?.planFirstDecision?.rootPlanInstanceId)
-      .toBe("p5s1qdgqrafrs3n2kss1t9ct7m");
+      .toBe(expectedPlanId("runner.rig_and_coverage", "coverage:breaker_code_gate"));
     expect(
       result.input.legalActions.some(
         (action) =>

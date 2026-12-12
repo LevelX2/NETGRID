@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
 
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
@@ -123,7 +124,7 @@ describe("plan-first Central information-action ownership", () => {
     });
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
-        "plan_first_root:pa7nez1ioecg7mf06q1uwqq57o",
+        `plan_first_root:${expectedPlanId("runner.pressure_central", "central:hq")}`,
         "plan_step_capability:central_pressure_convert_accumulated_pressure",
         "plan_priority_class:P3",
       ]),
@@ -465,7 +466,7 @@ describe("plan-first Central information-action ownership", () => {
     });
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
-        "plan_priority_delegated_from:pa90fufw9vc5bkshp96ztlryxl",
+        `plan_priority_delegated_from:${expectedPlanId("runner.pressure_central", "central:rd")}`,
       ]),
     );
   });
@@ -523,7 +524,7 @@ describe("plan-first Central information-action ownership", () => {
     expect(
       residentPlanPortfolioSnapshot(input)?.instances.find(
         (instance) =>
-          instance.instanceId === "pa90fufw9vc5bkshp96ztlryxl",
+          instance.instanceId === expectedPlanId("runner.pressure_central", "central:rd"),
       ),
     ).toMatchObject({
       moduleId: "runner.pressure_central",

@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { afterEach, expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-486-resolved-break-lock.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -60,7 +62,7 @@ it("SP-458 preserves the installed breaker by the existing run-window jack-out r
     fallbackUsed: false,
     decisionDebug: {
       planFirstDecision: {
-        leafExecutorInstanceId: "p8xqhbkzpiuechoo267e6gas23",
+        leafExecutorInstanceId: expectedRunExecutor(input),
         route: { actionId: "rd" },
       },
     },
@@ -72,7 +74,7 @@ it("keeps the actual historical continuation without the resolved restriction", 
   delete input.playerView.run!.nextEncounterNoBreakSubroutines;
   expect(path(input)).toMatchObject({ canReachAccess: true });
   expect(chooseAiAction(input)).toMatchObject({
-    actionId: "r5",
+    actionId: currentOffer(input, "continue_run").actionId,
     fallbackUsed: false,
   });
 });

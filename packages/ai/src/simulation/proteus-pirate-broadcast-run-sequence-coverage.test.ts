@@ -27,18 +27,23 @@ describe("Proteus restricted multi-run plan-first coverage", () => {
       },
     });
 
-    const rdActionId =
-      "rs.rd.bonus_run.174";
-    const rdCapture = captures.find((snapshot) =>
-      snapshot.input.legalActions.some(
-        (action) => action.actionId === rdActionId,
-      ),
-    );
-
-    expect(rdCapture).toBeDefined();
-    if (!rdCapture) {
-      throw new Error("Missing Pirate Broadcast R&D sequence-leg capture");
-    }
+    const sequenceLeg = (serverId: "rd" | "archives") => {
+      const legs = captures.filter((snapshot) =>
+        snapshot.input.legalActions.some(
+          (action) => action.type === "start_run" &&
+            action.payload?.serverId === serverId &&
+            action.payload.bonusRunSource === 174 &&
+            action.payload.bonusRunNoClick === true,
+        ),
+      );
+      expect(legs).toHaveLength(1);
+      const capture = legs[0]!;
+      expect(capture.input.legalActions).toHaveLength(1);
+      const action = capture.input.legalActions[0]!;
+      expect(action.expiresAtStateVersion).toBe(capture.state.stateVersion);
+      return { capture, actionId: action.actionId };
+    };
+    const { capture: rdCapture, actionId: rdActionId } = sequenceLeg("rd");
     expect(rdCapture.state.timingPoint).toBe("runner_action.main");
     expect(rdCapture.state.run).toBeUndefined();
     expect(rdCapture.input.legalActions).toEqual([
@@ -101,8 +106,7 @@ describe("Proteus restricted multi-run plan-first coverage", () => {
       ]),
     });
 
-    const archivesActionId =
-      "rs.archives.bonus_run.174";
+    const { actionId: archivesActionId } = sequenceLeg("archives");
     expect(
       summary.actionSequence.find((entry) =>
         entry.evidence.includes(

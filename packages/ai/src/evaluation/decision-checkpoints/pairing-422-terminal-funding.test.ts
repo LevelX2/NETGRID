@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { allocateCorpCentralDefenseFromAiFacts } from "../../corp/defense/corp-central-defense-facts-adapter";
@@ -48,7 +49,7 @@ it("funds an installed blocker against a terminal multi-point HQ steal before in
     capture.runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("cb");
+  expect(decision.actionId).toBe(currentOffer(input, "gain_credit").actionId);
   expect(decision.fallbackUsed).toBe(false);
   const portfolio = residentPlanPortfolioSnapshot(input)!;
   const root = portfolio.instances.find(
@@ -66,7 +67,7 @@ it("funds an installed blocker against a terminal multi-point HQ steal before in
     parentInstanceId: root.instanceId,
     needId: `terminal-central-rez-reserve:hq:${ice.instanceId}`,
   });
-  const basic = input.legalActions.find((a) => a.actionId === "cb")!;
+  const basic = currentOffer(input, "gain_credit");
   expect(basic).toMatchObject({
     type: "gain_credit",
     expiresAtStateVersion: 28,
@@ -268,7 +269,7 @@ it("preserves funding against nominal capacity but gives genuinely productive sa
   };
   expect(install.installRoute!.projection.effect).toBe("no_progress");
   expect(
-    corpDefenseReserveNeeds(input, [reserve, install], ["cb"], [], []),
+    corpDefenseReserveNeeds(input, [reserve, install], [currentOffer(input, "gain_credit").actionId], [], []),
   ).toHaveLength(1);
   const productive = structuredClone(install);
   productive.installRoute = {
@@ -276,6 +277,6 @@ it("preserves funding against nominal capacity but gives genuinely productive sa
     projection: { ...productive.installRoute!.projection, effect: "progress" },
   };
   expect(
-    corpDefenseReserveNeeds(input, [reserve, productive], ["cb"], [], []),
+    corpDefenseReserveNeeds(input, [reserve, productive], [currentOffer(input, "gain_credit").actionId], [], []),
   ).toEqual([]);
 });

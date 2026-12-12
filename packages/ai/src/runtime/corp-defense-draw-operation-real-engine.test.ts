@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { beforeEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -163,7 +164,11 @@ it.each([DAY, ANNUAL])(
       expect(after.corp.credits).toBe(state.corp.credits + 1);
       expect(after.corp.clicks).toBe(state.corp.clicks - 1);
     } else {
-      expect(decision.actionId).toBe("c8");
+      expect(decision.actionId).toBe(currentOffer(i, "draw_card").actionId);
+      const after = apply(state, decision.actionId!, decision.selectedChoices);
+      expect(after.corp.hq).toHaveLength(state.corp.hq.length + 1);
+      expect(after.corp.clicks).toBe(state.corp.clicks - 1);
+      expect(after.corp.credits).toBe(state.corp.credits);
     }
   },
 );
@@ -275,7 +280,7 @@ it("retains the basic draw when a three-card operation would overflow HQ", () =>
     i = input(state);
   const operation = operationFor(state, i.legalActions, ANNUAL);
   expect(corpOptionalDrawCapacity(i, operation).eligible).toBe(false);
-  expect(chooseCorpAction(i).actionId).toBe("c8");
+  expect(chooseCorpAction(i).actionId).toBe(currentOffer(i, "draw_card").actionId);
 });
 it("keeps a terminal score ahead of the admitted defense draw", () => {
   const state = fixture();

@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { expect, it } from "vitest";
 import captureJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-432-terminal-steal-d464.json";
@@ -70,7 +71,7 @@ it("preserves the nonterminal score owner while funding equal-cost exposure alte
   );
   const terminal = lines.find((line) =>
     line.evidenceCodes.includes(
-      "root_plan_instance:pa259nwrj5iy1ei7hkibktm0rb",
+      `root_plan_instance:${expectedPlanId("corp.score_agenda", "agenda:c2n1:r1")}`,
     ),
   );
   expect(coup?.evidenceCodes).toContain("score_route_exposure:known");
@@ -102,7 +103,7 @@ it("preserves the nonterminal score owner while funding equal-cost exposure alte
   });
   expect(
     portfolio.instances.find(
-      (plan) => plan.instanceId === "pa259nwrj5iy1ei7hkibktm0rb",
+      (plan) => plan.instanceId === expectedPlanId("corp.score_agenda", "agenda:c2n1:r1"),
     )?.moduleState,
   ).toMatchObject({
     kind: "score",

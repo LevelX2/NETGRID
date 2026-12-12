@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
@@ -29,7 +30,7 @@ it("preserves the financing threshold while known central reserve protection sus
     decision = chooseAiAction(cp.input);
   expect(decision.actionId).toBe(account.actionId);
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-    "pdcamubibo7tjbarb3t4ixoxpi",
+    expectedPlanId("corp.economy", "economy-immediate-operation:c31p"),
   );
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(

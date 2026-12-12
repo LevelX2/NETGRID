@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { CORP_DEFENSE_PORTFOLIO } from "./compact-plan-identity";
 import { planInstanceIdForProposal } from "./plan-instance";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
@@ -5667,7 +5668,7 @@ describe("Corp core plan modules", () => {
     [
       "wrong",
       {
-        parentPlanInstanceId: "p3sjy6onnxlxa4l4aysul1jlr1",
+        parentPlanInstanceId: expectedPlanId("corp.defend_servers", "wrong-defense-portfolio"),
       },
     ],
     ["mismatched gap", { gap: 3 }],

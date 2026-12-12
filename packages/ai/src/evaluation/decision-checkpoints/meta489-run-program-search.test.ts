@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -9,8 +11,7 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import { resolvePlanBoundRunnerRunProgramSearchChoice } from "../../runner/run-window/run-window-program-search-binding";
 
 const sourceId = "c1o9";
-const root = "p1p4xezjcxov79rno40lq3f7rv";
-const leaf = "p9nyoe3wdsw0j74ikqi7ockkcs";
+const root = expectedPlanId("runner.contest_remote", "remote:r1");
 const read = (name: string) =>
   JSON.parse(
     readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"),
@@ -53,10 +54,10 @@ function selectSource() {
   });
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     rootPlanInstanceId: root,
-    leafExecutorInstanceId: leaf,
+    leafExecutorInstanceId: expectedRunExecutor(input),
     executionOrigin: {
       rootPlanInstanceId: root,
-      leafPlanInstanceId: leaf,
+      leafPlanInstanceId: expectedRunExecutor(input),
       stateVersion: 137,
     },
   });
@@ -75,17 +76,17 @@ describe("native in-run program search (SP-333)", () => {
     selectSource();
     const input = nextSearchInput();
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("rn");
+    expect(decision.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
     expect(decision.selectedChoices).toEqual({
-      choiceId: "p3_38_search_stack_install_138",
+      choiceId: input.playerView.pendingChoice!.choiceId,
       selectedOptionIds: ["card_c1e9"],
     });
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId: root,
-      leafExecutorInstanceId: leaf,
+      leafExecutorInstanceId: expectedRunExecutor(input),
       executionOrigin: {
         rootPlanInstanceId: root,
-        leafPlanInstanceId: leaf,
+        leafPlanInstanceId: expectedRunExecutor(input),
         stateVersion: 138,
       },
     });
@@ -103,8 +104,8 @@ describe("native in-run program search (SP-333)", () => {
     expect(
       resolvePlanBoundRunnerRunProgramSearchChoice(context, undefined),
     ).toMatchObject({
-      actionId: "rn",
-      origin: { rootPlanInstanceId: root, leafPlanInstanceId: leaf },
+      actionId: currentOffer(input, "resolve_choice").actionId,
+      origin: { rootPlanInstanceId: root, leafPlanInstanceId: expectedRunExecutor(input) },
     });
     input.legalActions.find(
       (action) => action.type === "resolve_choice",

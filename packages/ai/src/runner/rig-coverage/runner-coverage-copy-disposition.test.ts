@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import {
@@ -112,7 +113,7 @@ describe("exact Runner coverage-copy ownership", () => {
       gap.installActionIds.pop();
       Object.assign(gap, {
         requesterModuleId: "runner.pressure_central",
-        requesterPlanInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
+        requesterPlanInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
         requesterNeedId: gap.gapId,
       });
       const parent = {
@@ -150,7 +151,7 @@ describe("exact Runner coverage-copy ownership", () => {
       domain.centralPressure.pop();
       Object.assign(gap, {
         requesterModuleId: "runner.contest_remote",
-        requesterPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+        requesterPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
       });
       const remoteParent = {
         ...parent,

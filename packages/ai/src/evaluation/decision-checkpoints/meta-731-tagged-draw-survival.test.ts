@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { afterEach, expect, it } from "vitest";
 import capture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-731-r1-g11-d63.json";
@@ -35,9 +36,7 @@ function decide(adjust?: (input: AiDecisionInputWithDeckCapabilities) => void) {
 it("binds the real taxed draw to Defense while the existing damage exposure cannot be removed", () => {
   expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
   const { input, decision } = decide();
-  const draw = input.legalActions.find(
-    (action) => action.actionId === "r8",
-  )!;
+  const draw = currentOffer(input, "draw_card");
   expect(runnerDrawTaxLiabilityProjection(input, draw)).toMatchObject({
     drawCount: 1,
     sourceCount: 2,
@@ -104,13 +103,13 @@ it.each([
 ] as const)(
   "keeps the current-rule tax restriction with %s",
   (_label, adjust) => {
-    const { decision } = decide(adjust);
-    expect(decision.actionId).not.toBe("r8");
+    const { input, decision } = decide(adjust);
+    expect(decision.actionId).not.toBe(currentOffer(input, "draw_card").actionId);
     expect(
       decision.decisionDebug?.planFirstDecision?.dispositions,
     ).toContainEqual(
       expect.objectContaining({
-        actionId: "r8",
+        actionId: currentOffer(input, "draw_card").actionId,
         ownerModuleId: "runner.defense_and_recovery",
         evidenceCode: "runner_confirmed_damage_draw_tax_tag_unsafe",
       }),

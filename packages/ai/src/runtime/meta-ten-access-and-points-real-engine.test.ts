@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -137,7 +138,7 @@ it("admits HQ access via empty Archives while rejecting the ordinary Archives ru
   });
   expect(
     decision.decisionDebug?.actionAlternatives
-      ?.find((a) => a.actionId === "rs.archives")
+      ?.find((a) => a.actionId === currentOffer(input, "start_run", "archives").actionId)
       ?.whyNot?.join("|"),
   ).toContain("runner_archives_visible_state_has_no_agenda_payoff");
 });
@@ -164,7 +165,7 @@ it.each(["rd", "r1"] as const)(
       cardSemanticProfilesByDefinitionId:
         buildActionCardSemanticProfilesByDefinitionId(),
     });
-    const actionId = "rs." + serverId;
+    const actionId = currentOffer(input, "start_run", serverId).actionId;
     expect(
       actionCandidates.some((candidate) => candidate.actionId === actionId),
     ).toBe(true);

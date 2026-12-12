@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
@@ -120,7 +121,7 @@ describe("match e8047b3e Runner remediation checkpoints", () => {
     expect(boundContest?.moduleId).toBe("runner.contest_remote");
 
     expect(decision).toMatchObject({
-      actionId: "r5.0",
+      actionId: currentOffer(input, "continue_run").actionId,
       fallbackUsed: false,
       decisionDebug: {
         planKind: "runner.convert_run_window",

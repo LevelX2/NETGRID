@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -140,7 +141,7 @@ describe("pairing 474: current selected partial defense and exact discounted rez
       input.legalActions.some((a) => a.actionId === decision.actionId),
     ).toBe(true);
     const plan = decision.decisionDebug!.planFirstDecision!;
-    expect(plan.rootPlanInstanceId).toBe("penw02zfrkklof54c2nuye5att");
+    expect(plan.rootPlanInstanceId).toBe(expectedPlanId("corp.defend_servers", "server-defense-portfolio"));
     expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
     expect(plan.selectedStep!.planInstanceId).toBe(plan.rootPlanInstanceId);
     expect(plan.route).toMatchObject({

@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { readFileSync } from "node:fs";
@@ -32,8 +33,14 @@ it("funds the current terminal Remote's exact coverage under its resident parent
   const { state, options } = loadScenario();
   const input = buildAiDecisionInput(state, "runner", options);
   const first = chooseAiAction(input, { persistTacticalPlanMemory: true });
+  const withdrawal = input.legalActions.find((a) => a.actionId === first.actionId);
+  expect(withdrawal).toMatchObject({
+    type: "activated_card_ability",
+    costs: [{ clicks: 1 }],
+    payload: { cardImplementationAbilityKey: "withdraw_credits", hostedCreditTakeAmount: 6 },
+  });
+  expect(state.cardInstances[withdrawal!.source]?.definitionId).toBe(366);
   expect(first).toMatchObject({
-    actionId: "r1.c29f.c29f.activated.441",
     reasonCode: "plan_first.runner.credit_bank",
     fallbackUsed: false,
     timeoutUsed: false,
@@ -93,10 +100,9 @@ it("funds the current terminal Remote's exact coverage under its resident parent
   expect(install).toMatchObject({
     type: "install_card",
     expiresAtStateVersion: afterPayout.stateVersion,
-    source: "c1pt",
-    payload: { cardId: "c1pt" },
+    payload: { cardId: install!.source },
   });
-  expect(afterPayout.cardInstances.c1pt?.definitionId).toBe(278);
+  expect(afterPayout.cardInstances[install!.source]?.definitionId).toBe(278);
   const installed = applyAction(afterPayout, {
     matchId: state.matchId,
     side: "runner",
@@ -108,21 +114,26 @@ it("funds the current terminal Remote's exact coverage under its resident parent
   expect(installed.state.runner.clicks).toBe(1);
   const afterInstall = buildAiDecisionInput(installed.state, "runner", options);
   expect(chooseAiAction(afterInstall)).toMatchObject({
-    actionId: "rs.r1",
+    actionId: currentOffer(afterInstall, "start_run", "r1").actionId,
     reasonCode: "plan_first.runner.contest_remote",
   });
 });
 
 it.each([
-  ["insufficient cash", "rs.rd", "runner.pressure_central"],
-  ["missing run click", "rs.rd", "runner.pressure_central"],
-  ["unrezzed ICE", "rs.r1", "runner.contest_remote"],
+  ["insufficient cash", "rd", "runner.pressure_central"],
+  ["missing run click", "rd", "runner.pressure_central"],
+  ["unrezzed ICE", "r1", "runner.contest_remote"],
 ] as const)(
   "does not open guaranteed coverage funding with %s",
-  (constraint, runAction, owner) => {
+  (constraint, serverId, owner) => {
     const { state, options } = loadScenario();
-    if (constraint === "insufficient cash")
-      state.cardInstances.c29f!.counters!.bit = 3;
+    if (constraint === "insufficient cash") {
+      const brokers = state.runner.rig.resources
+        .map((id) => state.cardInstances[id]!)
+        .filter((card) => card.definitionId === 366 && card.counters?.bit === 6);
+      expect(brokers).toHaveLength(1);
+      brokers[0]!.counters!.bit = 3;
+    }
     if (constraint === "missing run click") state.runner.clicks = 2;
     if (constraint === "unrezzed ICE") {
       const fort = state.corp.servers.find((server) => server.id === "r1")!;
@@ -143,7 +154,7 @@ it.each([
       expectBoundTerminalCashPreparation(input, selected, target);
     } else
       expect(selected).toMatchObject({
-        actionId: runAction,
+        actionId: currentOffer(input, "start_run", serverId).actionId,
         reasonCode: "plan_first." + owner,
       });
     expect(residentPlanPortfolioSnapshot(input)?.instances).not.toContainEqual(

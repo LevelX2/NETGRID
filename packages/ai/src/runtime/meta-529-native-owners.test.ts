@@ -1,3 +1,5 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { expectedPlanId, expectedRunExecutor } from "../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -189,10 +191,10 @@ describe("Paarung 529 native owner regressions", () => {
         input,
       )?.pendingRunnerCostPenaltySupportOrigin;
     expect(pending).toMatchObject({
-      originalActionId: "rn",
+      originalActionId: currentOffer(input, "resolve_choice").actionId,
       selectedAtStateVersion: 204,
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId: "p8xlvcehu7tgdpjs14ucm1iv1m",
+      rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
+      executorInstanceId: expectedRunExecutor(input),
     });
     let state = take(before, "runner", bid.actionId!, bid.selectedChoices);
     expect(state.runner.credits).toBe(6);
@@ -206,7 +208,7 @@ describe("Paarung 529 native owner regressions", () => {
       (a) => a.actionId === support.actionId,
     )!;
     expect(supportAction.payload?.costPenaltySupportOriginalActionId).toBe(
-      "rn",
+      currentOffer(input, "resolve_choice").actionId,
     );
     expect(supportAction.payload?.costPenaltySupportWindowId).toBe(205);
     expect(
@@ -220,7 +222,7 @@ describe("Paarung 529 native owner regressions", () => {
       ownDeckSnapshot: cp.input.ownDeckSnapshot,
     });
     const continued = chooseAiAction(continuedInput);
-    expect(continued.actionId).toBe("rn");
+    expect(continued.actionId).toBe(currentOffer(continuedInput, "resolve_choice").actionId);
     expect(continued.selectedChoices?.selectedOptionIds).toEqual(["bid_7"]);
     expect(continued.fallbackUsed).toBe(false);
     expect(

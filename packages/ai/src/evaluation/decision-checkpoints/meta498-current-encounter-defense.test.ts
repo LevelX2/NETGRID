@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -40,9 +41,9 @@ describe("native current encounter defense (SP-528)", () => {
     expect(decision.actionId).toBe(decline.actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
       leafExecutorInstanceId:
-        "penw02zfrkklof54c2nuye5att",
+        expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
     });
   });
 });

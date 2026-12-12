@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import {
   applyAction,
   createGameAfterSetup,
@@ -328,7 +329,7 @@ it("resolves the next real expose action toward an unseen target under its selec
   const before = hashState(state);
   const decision = chooseAiAction(current);
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
-  expect(decision.actionId).toBe("rn");
+  expect(decision.actionId).toBe(currentOffer(current, "resolve_choice").actionId);
   expect(decision.selectedChoices).toEqual({
     choiceId: state.pendingChoice!.choiceId,
     selectedOptionIds: [expected.id],

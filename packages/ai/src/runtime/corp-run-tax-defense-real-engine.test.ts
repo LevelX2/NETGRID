@@ -1,3 +1,4 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
 import { beforeEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -84,7 +85,7 @@ function fixture(
     runnerDeck: decks.runner!,
     traceRulesProfile: "modern_open",
   });
-  s = act(s, "corp", "ce");
+  s = act(s, "corp", currentOffer(getLegalActions(s, "corp"), "mandatory_draw").actionId);
   const f = RealEngineFixtureBuilder.forState(s)
     .withCorpHqSize(0)
     .withCorpCredits(12)
@@ -100,7 +101,7 @@ function fixture(
       kind === "fixed_trace" ? 440 : HOMING,
     );
   s.corp.clicks = 0;
-  s = act(s, "corp", "c9");
+  s = act(s, "corp", currentOffer(getLegalActions(s, "corp"), "end_turn").actionId);
   const start = getLegalActions(s, "runner").find(
     (a) => a.type === "start_run" && a.payload?.serverId === "hq",
   )!;

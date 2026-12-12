@@ -30,7 +30,17 @@ function historicalPayment() {
   };
   expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
   const { input } = cp;
-  const action = input.legalActions.find((a) => a.actionId === "rh.c8h.c8h")!;
+  const offers = input.legalActions.filter(
+    (a) => a.type === "play_event" && input.playerView.own.gripOrHq.some(
+      (card) => card.definitionId === 38 && card.instanceId === a.source,
+    ),
+  );
+  expect(offers).toHaveLength(1);
+  const action = offers[0]!;
+  expect(action).toMatchObject({
+    costs: [{ clicks: 1, credits: 7 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
   const [candidate] = buildActionSemanticCandidates({
     legalActions: [action],
     observerSide: "runner",

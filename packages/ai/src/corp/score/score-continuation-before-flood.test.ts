@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -8,11 +9,20 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 
-function fixture() {
+function agendaId(
+  cards: readonly { definitionId?: number; instanceId: string }[],
+  definitionId: number,
+) {
+  const agendas = cards.filter((card) => card.definitionId === definitionId);
+  expect(agendas).toHaveLength(1);
+  return agendas[0]!.instanceId;
+}
+
+function fixture(scenario: "r7-score-continuation-g14" | "r12-score-continuation-g40") {
   return JSON.parse(
     readFileSync(
       new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r7-score-continuation-g14.json",
+        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-${scenario}.json`,
         import.meta.url,
       ),
       "utf8",
@@ -22,30 +32,23 @@ function fixture() {
 afterEach(resetResidentPlanPortfolioMemory);
 describe("existing terminal score continuation before emergency agenda flood", () => {
   it("funds a nonterminal installed agenda that can score this turn before opening new flood targets", () => {
-    const cp = JSON.parse(
-      readFileSync(
-        new URL(
-          "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r12-score-continuation-g40.json",
-          import.meta.url,
-        ),
-        "utf8",
-      ),
-    );
+    const cp = fixture("r12-score-continuation-g40");
     restoreAiRuntimeCheckpoint(
       cp.input,
       cp.input.ownDeckSnapshot.deckSnapshotId,
       cp.runtime,
     );
     const decision = chooseAiAction(cp.input);
-    expect(decision.actionId).toBe("cb");
+    expect(decision.actionId).toBe(currentOffer(cp.input, "gain_credit").actionId);
     expect(decision.reasonCode).toBe("plan_first.corp.economy");
     expect(decision.fallbackUsed).toBe(false);
     const portfolio = residentPlanPortfolioSnapshot(cp.input)!;
+    const remote = cp.input.playerView.servers.find((s: { id: string }) => s.id === "r1");
+    const installed = agendaId(remote.root, 400);
     const score = portfolio.instances.find(
       (i) =>
         i.moduleId === "corp.score_agenda" &&
-        i.dedupeKey ===
-          "agenda:c2h1:r1",
+        i.dedupeKey === `agenda:${installed}:r1`,
     )!;
     expect(score.moduleState).toMatchObject({
       signal: {
@@ -62,26 +65,27 @@ describe("existing terminal score continuation before emergency agenda flood", (
     expect(support.parentInstanceId).toBe(score.instanceId);
   });
   it("funds the current Engine-certified G14 agenda through its existing Score parent", () => {
-    const cp = fixture();
+    const cp = fixture("r7-score-continuation-g14");
     restoreAiRuntimeCheckpoint(
       cp.input,
       cp.input.ownDeckSnapshot.deckSnapshotId,
       cp.runtime,
     );
     const decision = chooseAiAction(cp.input);
-    expect(decision.actionId).toBe("cb");
+    expect(decision.actionId).toBe(currentOffer(cp.input, "gain_credit").actionId);
     expect(decision.reasonCode).toBe("plan_first.corp.economy");
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining("c2km"),
-      ]),
-    );
-    const owner = residentPlanPortfolioSnapshot(cp.input)!.instances.find(
+    const remote = cp.input.playerView.servers.find((s: { id: string }) => s.id === "r1");
+    const installed = agendaId(remote.root, 416);
+    const portfolio = residentPlanPortfolioSnapshot(cp.input)!;
+    const owner = portfolio.instances.find(
       (i) =>
         i.moduleId === "corp.score_agenda" &&
-        i.dedupeKey === "agenda:c2km:r1",
+        i.dedupeKey === `agenda:${installed}:r1`,
     )!;
+    expect(
+      portfolio.instances.find((instance) => instance.instanceId === portfolio.executorInstanceId),
+    ).toMatchObject({ moduleId: "corp.economy", parentInstanceId: owner.instanceId });
     expect(owner.moduleState).toMatchObject({
       signal: {
         terminalScore: true,
@@ -91,15 +95,7 @@ describe("existing terminal score continuation before emergency agenda flood", (
     });
   });
   it("keeps emergency development available when nonterminal funding and advancement no longer fit this turn", () => {
-    const cp = JSON.parse(
-      readFileSync(
-        new URL(
-          "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r12-score-continuation-g40.json",
-          import.meta.url,
-        ),
-        "utf8",
-      ),
-    );
+    const cp = fixture("r12-score-continuation-g40");
     cp.input.playerView.own.clicks = 1;
     restoreAiRuntimeCheckpoint(
       cp.input,
@@ -107,7 +103,7 @@ describe("existing terminal score continuation before emergency agenda flood", (
       cp.runtime,
     );
     const decision = chooseAiAction(cp.input);
-    expect(decision.actionId).toBe("cb");
+    expect(decision.actionId).toBe(currentOffer(cp.input, "gain_credit").actionId);
     expect(decision.reasonCode).toBe("plan_first.corp.economy");
     expect(decision.fallbackUsed).toBe(false);
     const portfolio = residentPlanPortfolioSnapshot(cp.input)!;
@@ -118,7 +114,7 @@ describe("existing terminal score continuation before emergency agenda flood", (
     // its unprotected terminal steal. Nonterminal flood alternatives remain.
     expect(root.moduleState).toMatchObject({
       signal: {
-        projectId: "agenda:c2o5:new_remote",
+        projectId: `agenda:${agendaId(cp.input.playerView.own.gripOrHq, 432)}:new_remote`,
         phase: "install_agenda",
         feasible: false,
         routeAssessment: "corp_score_protection_required",
@@ -156,7 +152,7 @@ describe("existing terminal score continuation before emergency agenda flood", (
   )(
     "uses HQ protection when continuation is $condition and HQ is $hq",
     ({ condition, hq }) => {
-      const cp = fixture();
+      const cp = fixture("r7-score-continuation-g14");
       // At zero credits, unrezzed positive-cost HQ ICE leaves the agendas
       // exposed. This keeps the deck population and remote-install costs intact.
       if (hq === "exposed")
@@ -189,7 +185,7 @@ describe("existing terminal score continuation before emergency agenda flood", (
         cp.runtime,
       );
       const decision = chooseAiAction(cp.input);
-      expect(decision.actionId).toBe("cb");
+      expect(decision.actionId).toBe(currentOffer(cp.input, "gain_credit").actionId);
       expect(decision.reasonCode).toBe("plan_first.corp.economy");
       if (hq === "exposed") {
         const portfolio = residentPlanPortfolioSnapshot(cp.input)!;
@@ -201,7 +197,7 @@ describe("existing terminal score continuation before emergency agenda flood", (
         // separate HQ-agenda escape project retains its real multi-turn need.
         expect(root.moduleState).toMatchObject({
           signal: {
-            projectId: "agenda:c2kn:r2",
+            projectId: `agenda:${agendaId(cp.input.playerView.own.gripOrHq, 416)}:r2`,
             routeAssessment: "corp_deckout_agenda_flood_score_install",
             fundingMilestone: { deadline: "multi_turn", targetCredits: 5 },
           },

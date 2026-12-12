@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r11-g13-d500.json";
@@ -63,7 +64,7 @@ it("quotes Babylon without Overtime and selects the newly reachable terminal Tyc
     source: "c35b",
   });
   const parent =
-    "pe8hzlbxfkyax7wyprfhxj50v7";
+    expectedPlanId("corp.score_agenda", "agenda:c2o6:r1");
   const plan = result.decisionDebug?.planFirstDecision;
   expect(plan?.rootPlanInstanceId).toBe(parent);
   expect(plan?.leafExecutorInstanceId).toBe(parent);

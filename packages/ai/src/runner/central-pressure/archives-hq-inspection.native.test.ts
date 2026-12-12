@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
   onrV1Game,
@@ -44,10 +45,10 @@ it("uses the open Archives run to learn the HQ hand and does not repeat the look
     JSON.stringify({
       targets,
       archives: trace?.dispositions?.filter(
-        (d) => d.actionId === "rs.archives",
+        (d) => d.actionId === currentOffer(input, "start_run", "archives").actionId,
       ),
       lines: trace?.turnPlanning?.heads
-        ?.filter((h) => JSON.stringify(h).includes("rs.archives"))
+        ?.filter((h) => JSON.stringify(h).includes(currentOffer(input, "start_run", "archives").actionId))
         .map((h) => Object.keys(h)),
     }),
   ).toMatchObject({ type: "start_run", payload: { serverId: "archives" } });
@@ -138,7 +139,7 @@ it.each([
     expect(memory.knownCount).toBe(2);
     expect(memory.handCount - memory.knownCount).toBe(1);
     const target = evaluateRunnerRunTargets({ input }).find(
-      (candidate) => candidate.actionId === "rs.archives",
+      (candidate) => candidate.actionId === currentOffer(input, "start_run", "archives").actionId,
     )!;
     if (deferred) {
       expect(target.evidence).toContain(

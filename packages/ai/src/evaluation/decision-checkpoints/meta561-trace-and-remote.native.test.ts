@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { applyAction, hashGameState } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -122,7 +123,7 @@ describe("pairing 561 native Trace payment and installed-source memory", () => {
       // the separately captured later frame is not its state binding.
       if (step === 1) expect(state.runner.credits).toBe(9);
     }
-    expect(actions[0]).toBe("rn");
+    expect(actions[0]).toBe(currentOffer(f.bid.input, "resolve_choice").actionId);
     expect(actions[1]).toBe(
       f.payment.input.legalActions.find(
         (action) => action.payload?.cardImplementationAbilityId === 272,
@@ -162,7 +163,7 @@ describe("pairing 561 native Trace payment and installed-source memory", () => {
     const input = bid.input;
     const result: Extract<PlanSchedulerResult, { lane: "engine_window" }> = {
       lane: "engine_window",
-      actionId: "rn",
+      actionId: currentOffer(input, "resolve_choice").actionId,
       origin: {
         rootPlanInstanceId: "rules",
         leafPlanInstanceId: "rules.window_resolution",

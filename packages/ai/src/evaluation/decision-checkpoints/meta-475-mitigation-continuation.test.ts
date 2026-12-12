@@ -1,3 +1,4 @@
+import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -103,9 +104,9 @@ describe("SP-135: the paid mitigation pump keeps its exact break purpose", () =>
       expect(decision.timeoutUsed).toBe(false);
       expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
       const plan = decision.decisionDebug!.planFirstDecision!;
-      expect(plan.rootPlanInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
+      expect(plan.rootPlanInstanceId).toBe(expectedPlanId("runner.contest_remote", "remote:r1"));
       expect(plan.selectedPlan?.moduleId).toBe("runner.convert_run_window");
-      expect(plan.leafExecutorInstanceId).toBe("p89fxqr6ohtx681gt369mg21g5");
+      expect(plan.leafExecutorInstanceId).toBe(expectedRunExecutor(input));
       expect(plan.route?.actionId).toBe(action.actionId);
       expect(plan.route?.stateVersion).toBe(input.playerView.stateVersion);
       expect(plan.selectedStep?.planInstanceId).toBe(

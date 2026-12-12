@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -23,7 +24,7 @@ describe("terminal central access preserves its quoted preparation", () => {
       ...buildAiDecisionInputDto(checkpoint.input),
     };
     const rd = evaluateRunnerRunTargets({ input }).find(
-      (target) => target.actionId === "rs.rd",
+      (target) => target.actionId === currentOffer(input, "start_run", "rd").actionId,
     )!;
     expect(rd.recommendation).toBe("run_now");
     expect(rd.routeQuote?.fundingGap).toBe(0);

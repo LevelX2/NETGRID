@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { assessCorpTerminalAgendaDefense } from "../../corp/defense/corp-terminal-agenda-defense";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, describe, expect, it } from "vitest";
@@ -147,7 +148,7 @@ describe("pairing 475: current-run reserve requires a fundable inner stopping re
         timeoutUsed: false,
       });
       const plan = decision.decisionDebug!.planFirstDecision!;
-      expect(plan.rootPlanInstanceId).toBe("penw02zfrkklof54c2nuye5att");
+      expect(plan.rootPlanInstanceId).toBe(expectedPlanId("corp.defend_servers", "server-defense-portfolio"));
       expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
       expect(plan.selectedStep!.planInstanceId).toBe(plan.rootPlanInstanceId);
       expect(plan.route).toMatchObject({

@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { aiLiveRuntimeDependencies } from "../../ai-runtime-public-entrypoints";
@@ -32,15 +34,15 @@ describe("material funding competitor admission", () => {
     );
     const start = runtime.chooseAiAction(first.input);
     expect(start.decisionDebug!.planFirstDecision!.rootPlanInstanceId).toBe(
-      "pa90fufw9vc5bkshp96ztlryxl",
+      expectedPlanId("runner.pressure_central", "central:rd"),
     );
     const result = runtime.chooseAiAction(second.input),
       pf = result.decisionDebug!.planFirstDecision!;
     expect(pf.rootPlanInstanceId).toBe(
-      "pa90fufw9vc5bkshp96ztlryxl",
+      expectedPlanId("runner.pressure_central", "central:rd"),
     );
     expect(pf.selectedStep!.needId).toBe("run-support:central:rd");
-    expect(result.actionId).toBe("rb");
+    expect(result.actionId).toBe(currentOffer(second.input, "gain_credit").actionId);
     expect(result.fallbackUsed).toBe(false);
     expect(result.timeoutUsed).toBe(false);
     expect(pf.route).toMatchObject({

@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -10,9 +11,6 @@ import {
 import { runnerImmediateExposedIceSafetyExit } from "../../runner/run-window/run-window-expose-viewing";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
-
-const hqRun = "rs.hq";
-const rdRun = "rs.rd";
 
 function nativeReentryFixture(name: string) {
   return JSON.parse(
@@ -54,11 +52,12 @@ describe("SP-523: an immediate repeat after a lethal exposed ICE exit", () => {
 
   it("keeps the exact earlier safety choice and drops the unchanged HQ retry", () => {
     const { entry, portfolio } = replaySelectedExit();
+    const hqRun = currentOffer(entry, "start_run", "hq").actionId;
     expect(runnerImmediateExposedIceSafetyExit(entry, portfolio)).toEqual({
       actionId: hqRun,
       evidenceCode: "runner_repeated_basic_run_after_lethal_expose_exit:hq",
     });
-    expect(entry.legalActions.some((action) => action.actionId === rdRun)).toBe(true);
+    currentOffer(entry, "start_run", "rd");
     const selected = chooseAiAction(entry);
     expect(selected.actionId).not.toBe(hqRun);
     expect(selected.decisionDebug?.planFirstDecision?.dispositions).toContainEqual(
@@ -86,7 +85,7 @@ describe("SP-523: an immediate repeat after a lethal exposed ICE exit", () => {
       if (change === "observed action") delete entry.observedTurnPlanAction;
       if (change === "lease") delete portfolio.turnPlanExecutionLease;
       if (change === "card route") {
-        const basicRun = entry.legalActions.find((action) => action.actionId === hqRun)!;
+        const basicRun = currentOffer(entry, "start_run", "hq");
         basicRun.source = "runner-independent-card-run";
       }
       expect(runnerImmediateExposedIceSafetyExit(entry, portfolio)).toBeUndefined();

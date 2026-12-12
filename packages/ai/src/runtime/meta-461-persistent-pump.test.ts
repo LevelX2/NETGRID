@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -45,7 +46,7 @@ describe("meta 461 current-turn pump survives the future path projection", () =>
         fallbackUsed: false,
         decisionDebug: {
           planFirstDecision: {
-            rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+            rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
             leafExecutorInstanceId: planInstanceIdForProposal({ moduleId: "runner.convert_run_window", dedupeKey: `run:${input.playerView.run!.runId}` }),
             route: {
               actionId: pump.actionId,

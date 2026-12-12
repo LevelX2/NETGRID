@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -95,7 +96,7 @@ it("converts the original free winning access without trashing and running Archi
   expect(after.action.costs).toEqual([]);
   expect(
     after.decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-  ).toBe("pa7nez1ioecg7mf06q1uwqq57o");
+  ).toBe(expectedPlanId("runner.pressure_central", "central:hq"));
   expect(getPlayerView(after.state, "runner")).toMatchObject({
     winner: "runner",
     own: { agendaPoints: 8 },

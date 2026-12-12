@@ -1,3 +1,4 @@
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
 import {
@@ -15,7 +16,7 @@ describe("plan instance identity and orthogonal states", () => {
     const instance = instantiatePlanProposal(proposal, 12);
 
     expect(instance).toMatchObject({
-      instanceId: "p3y8akwutpkfukc2ikuk2ue9vw",
+      instanceId: expectedPlanId("runner.economy", "neutral_credit"),
       dedupeKey: "neutral_credit",
       moduleId: "runner.economy",
       moduleVersion: "1",
@@ -139,7 +140,7 @@ describe("plan instance identity and orthogonal states", () => {
   });
 
   it("persists an exact parent need edge and rejects an orphan need edge", () => {
-    const parentInstanceId = "pa1d7j8c33k25iup8n8nyo9r2g";
+    const parentInstanceId = expectedPlanId("corp.score_agenda", "general");
     const proposal: PlanProposal = {
       ...readyRunnerProposal(),
       parentInstanceId,

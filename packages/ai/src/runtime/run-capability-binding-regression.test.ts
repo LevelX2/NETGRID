@@ -57,12 +57,17 @@ function capture() {
 }
 
 function deferredRun(input: AiDecisionInputWithDeckCapabilities): LegalAction {
-  const action = input.legalActions.find(
-    (a) => a.actionId === "rh.c1zv.c1zv.407",
+  const matches = input.legalActions.filter(
+    (a) => a.type === "play_event" && input.playerView.own.gripOrHq.some(
+      (card) => card.instanceId === a.source && card.definitionId === 323,
+    ),
   );
+  expect(matches).toHaveLength(1);
+  const [action] = matches;
   expect(action).toMatchObject({
     type: "play_event",
-    expiresAtStateVersion: 42,
+    expiresAtStateVersion: input.playerView.stateVersion,
+    costs: [{ clicks: 1, credits: 1 }],
     payload: {
       cardImplementationAbilityId: 407,
       cardImplementationEffectKind:
@@ -74,7 +79,7 @@ function deferredRun(input: AiDecisionInputWithDeckCapabilities): LegalAction {
 
 it("resolves the captured live failure through an existing bound plan, deterministically", () => {
   const input = capture();
-  deferredRun(input);
+  const deferred = deferredRun(input);
   const before = JSON.stringify({
     playerView: input.playerView,
     legalActions: input.legalActions,
@@ -94,7 +99,7 @@ it("resolves the captured live failure through an existing bound plan, determini
     actionId: decision.actionId,
     stateVersion: 42,
   });
-  expect(decision.actionId).not.toBe("rh.c1zv.c1zv.407");
+  expect(decision.actionId).not.toBe(deferred.actionId);
   expect(
     JSON.stringify({
       playerView: input.playerView,

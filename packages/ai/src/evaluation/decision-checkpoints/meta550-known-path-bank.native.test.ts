@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -21,7 +23,7 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
-const parentId = "p1p4xezjcxov79rno40lq3f7rv";
+const parentId = expectedPlanId("runner.contest_remote", "remote:r1");
 const needId = "run-support:remote:r1";
 
 function capture() {
@@ -44,7 +46,7 @@ function capture() {
 function facts(input: AiDecisionInputWithDeckCapabilities) {
   const deckCapabilities = buildDeckCapabilityProfileFromInput(input);
   const target = evaluateRunnerRunTargets({ input, deckCapabilities }).find(
-    (t) => t.actionId === "rs.r1",
+    (t) => t.actionId === currentOffer(input, "start_run", "r1").actionId,
   )!;
   const banks = buildActionSemanticCandidates({
     legalActions: input.legalActions,
@@ -138,7 +140,7 @@ describe("terminal known-path bank support", () => {
         runFunding: {
           parentPlanInstanceId: parentId,
           needId,
-          runActionId: "rs.r1",
+          runActionId: currentOffer(input, "start_run", "r1").actionId,
           stateVersion: input.playerView.stateVersion,
           // The admitted current path is short two credits, as proved above.
           // The full six-credit cashout still needs its funded consumer quote.

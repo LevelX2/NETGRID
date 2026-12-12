@@ -1,3 +1,5 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { bindSyntheticAgendaStealQuotes } from "../../agenda-steal-quotes.test-support";
 import { withCurrentPrintedLockCompanion } from "./current-printed-lock.test-support";
 import { createRunnerProgramInstallTrashContext } from "../../runtime/runner-program-install-trash-context";
@@ -85,7 +87,7 @@ it.each([
 ])("quotes only an executable, worthwhile preparation: %s", (variant) => {
   const { input } = capture(163);
   const target = evaluateRunnerRunTargets({ input }).find(
-    (e) => e.actionId === "rs.r1",
+    (e) => e.actionId === currentOffer(input, "start_run", "r1").actionId,
   )!;
   if (variant === "short_cash") input.playerView.own.credits = 13;
   if (variant === "last_click") input.playerView.own.clicks = 1;
@@ -175,7 +177,7 @@ it("installs the exact cheaper breaker under the remote parent at db3d/163", () 
   const debug = decision.decisionDebug!.planFirstDecision!;
   expect(debug.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
   expect(debug.selectedPlan?.parentInstanceId).toBe(
-    "p1p4xezjcxov79rno40lq3f7rv",
+    expectedPlanId("runner.contest_remote", "remote:r1"),
   );
   expect(debug.selectedStep?.planInstanceId).toBe(debug.leafExecutorInstanceId);
   expect(JSON.stringify(debug)).toContain(
@@ -266,11 +268,11 @@ it("revalidates the installed cheaper breaker and starts the remote only with th
   );
   expect(path.visibleBreakCost).toBe(10);
   const reserve = evaluateRunnerRunTargets({ input: nextInput }).find(
-    (target) => target.actionId === "rs.r1",
+    (target) => target.actionId === currentOffer(nextInput, "start_run", "r1").actionId,
   )!.prerunReserveQuote!;
   expect(reserve.status).toBe("blocked");
   expect(reserve.creditGap).toBeGreaterThan(0);
-  expect(chooseRunnerAction(nextInput).actionId).not.toBe("rs.r1");
+  expect(chooseRunnerAction(nextInput).actionId).not.toBe(currentOffer(nextInput, "start_run", "r1").actionId);
   const preparationReplay = replayEvents(
     initial,
     state.eventLog.slice(eventStart),

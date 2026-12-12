@@ -1,3 +1,5 @@
+import { currentOffer } from "../test-fixtures/current-offer.test-support";
+import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r05-g27-d211-composite-funding.json";
 import bankDebtCredit from "../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r06-g25-d351-bank-debt-credit.json";
@@ -33,7 +35,7 @@ function facts(
   const target = evaluateRunnerRunTargets({
     input,
     deckCapabilities: input.ownDeckCapabilities!,
-  }).find((entry) => entry.actionId === "rs.r1")!;
+  }).find((entry) => entry.actionId === currentOffer(input, "start_run", "r1").actionId)!;
   const bankAction = input.legalActions.find(
     (action) => action.payload?.cardImplementationTakesHostedCredits === true,
   );
@@ -102,7 +104,7 @@ it("certifies bank plus two basic credits without installed tag prevention and e
     bank.actionId,
   );
   expect(quote).toMatchObject({
-    parentPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+    parentPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r1"),
     needId: "run-support:remote:r1",
     routeActionIds: [bank.actionId],
     routeAssessment: {

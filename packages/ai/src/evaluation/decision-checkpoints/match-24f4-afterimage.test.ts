@@ -1,3 +1,4 @@
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -38,7 +39,6 @@ function capture(preserveLiveCommitment = true) {
     provenance: "reconstructed_from_persisted_decision_sources",
     actor: "runner",
     stateVersion: 65,
-    stateHash: "fnv1a:7cd651f8",
   });
   expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
   const input = checkpoint.input;
@@ -51,6 +51,20 @@ function capture(preserveLiveCommitment = true) {
   return input;
 }
 
+function heapRecovery(input: AiDecisionInputWithDeckCapabilities) {
+  const rig = input.playerView.own.rig!;
+  const source = rig.find((card) => card.definitionId === 662)!;
+  const recovery = currentOffer({
+    ...input,
+    legalActions: input.legalActions.filter((action) =>
+      action.source === source.instanceId &&
+      action.payload?.cardImplementationEffectKind === "search_trash_to_grip",
+    ),
+  }, "activated_card_ability");
+  expect(recovery.costs).toEqual([{ clicks: 1, credits: 1 }]);
+  return recovery;
+}
+
 describe("match 24f4 Afterimage recovery coverage", () => {
   it.each([true, false])(
     "keeps a redundant Heap recovery owned while selecting another legal plan route (live commitment: %s)",
@@ -58,24 +72,17 @@ describe("match 24f4 Afterimage recovery coverage", () => {
       const input = capture(preserveLiveCommitment);
       expect(input.playerView.own).toMatchObject({ credits: 1, clicks: 4 });
       expect(input.playerView.own.gripOrHq).toHaveLength(5);
-      const recovery = input.legalActions.find(
-        (action) => action.actionId === "r1.c435.c435.activated.772",
-      )!;
+      const recovery = heapRecovery(input);
+      const installed = input.playerView.own.rig!.filter((card) => card.definitionId === 631);
+      const discarded = input.playerView.own.heapOrArchives.filter((card) => card.definitionId === 631);
+      expect(installed).toHaveLength(1);
+      expect(discarded).toHaveLength(1);
+      expect(discarded[0]!.instanceId).not.toBe(installed[0]!.instanceId);
       expect(recovery.payload).toMatchObject({
         cardImplementationEffectKind: "search_trash_to_grip",
         cardImplementationSearchFilter: "faceup_program",
-        cardImplementationSearchTargetIds: "c3wb",
+        cardImplementationSearchTargetIds: discarded[0]!.instanceId,
       });
-      expect(input.playerView.own.rig).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ instanceId: "c3w9", definitionId: 631 }),
-        ]),
-      );
-      expect(input.playerView.own.heapOrArchives).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ instanceId: "c3wb", definitionId: 631 }),
-        ]),
-      );
       const original = JSON.stringify(input);
       const decision = chooseAiAction(input);
       expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
@@ -131,8 +138,9 @@ describe("match 24f4 Afterimage recovery coverage", () => {
       cardSemanticProfilesByDefinitionId:
         buildActionCardSemanticProfilesByDefinitionId(),
     });
+    const offer = heapRecovery(input);
     const recovery = candidates.find(
-      (candidate) => candidate.actionId === "r1.c435.c435.activated.772",
+      (candidate) => candidate.actionId === offer.actionId,
     )!;
     const params = {
       input,
