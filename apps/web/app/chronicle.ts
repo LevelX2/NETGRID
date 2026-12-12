@@ -7074,6 +7074,8 @@ export function shouldSuppressChronicleEventItem(
     payload.tagCreditStatus !== undefined ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
+    payload.runnerInstallationDrawOpenedSourceDefinitionId !== undefined ||
+    payload.runnerInstallationDrawStatus !== undefined ||
     payload.firstDamageDrawOpenedSourceDefinitionId !== undefined ||
     payload.firstDamageDrawStatus !== undefined ||
     payload.tagRemovalStatus !== undefined ||

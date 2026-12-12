@@ -47,6 +47,7 @@ export type CardSpecCardImplementation = {
   | "maintenance"
   | "maintenanceEntryCreditReward"
   | "normalMaintenanceReward"
+  | "runnerInstallationReward"
   | "firstDamageReward"
   | "normalAdvanceReward"
   | "modifiers"
@@ -219,6 +220,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "maintenance",
   "maintenanceEntryCreditReward",
   "normalMaintenanceReward",
+  "runnerInstallationReward",
   "firstDamageReward",
   "normalAdvanceReward",
   "modifiers",

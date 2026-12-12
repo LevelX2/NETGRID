@@ -1,3 +1,5 @@
+import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
+import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
 import type { RandomPurpose } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -178,6 +180,8 @@ export function createHiddenZoneSearchRuntime(
     cardId: CardInstanceId,
     definition: CardDefinition,
   ): void {
+    const origin = captureRunnerInstallationOrigin(state, cardId);
+    deps.removeFromAllZones(state, cardId);
     completeRunnerProgramRigInstall({
       state,
       cardId,
@@ -191,6 +195,7 @@ export function createHiddenZoneSearchRuntime(
         deps.addCardCounter(state, targetCardId, counterType, amount),
       shouldLoadLegacyRecurringCredits: deps.shouldLoadLegacyRecurringCredits,
     });
+    recordRunnerReinstallation(state, cardId, definition, origin);
   }
 
   function installRunnerProgramFromStackWithoutClick(
@@ -218,7 +223,6 @@ export function createHiddenZoneSearchRuntime(
       definition.installCost ?? 0,
       "program",
     );
-    deps.removeFromAllZones(state, cardId);
     completeHiddenZoneRunnerProgramInstall(state, cardId, definition);
     deps.executeCardImplementationLifecycleEffects(
       deps.cardImplementationRuntimeDeps,
@@ -285,7 +289,6 @@ export function createHiddenZoneSearchRuntime(
         definition.installCost ?? 0,
         "program",
       );
-    deps.removeFromAllZones(state, cardId);
     completeHiddenZoneRunnerProgramInstall(state, cardId, definition);
     deps.executeCardImplementationLifecycleEffects(
       deps.cardImplementationRuntimeDeps,
@@ -360,7 +363,6 @@ export function createHiddenZoneSearchRuntime(
         options.memoryError ??
           "Nicht genug Memory fuer die temporaere Programminstallation.",
       );
-    deps.removeFromAllZones(state, cardId);
     completeHiddenZoneRunnerProgramInstall(state, cardId, definition);
     deps.executeCardImplementationLifecycleEffects(
       deps.cardImplementationRuntimeDeps,

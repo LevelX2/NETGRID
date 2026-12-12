@@ -3563,8 +3563,7 @@ export function serverBoardRows<T extends { id: string }>(
 }
 
 export function normalizeVisibleTerms(value: string): string {
-  const cardPrefix =
-    /^(?!(?:R&D|Archives?):)[^:\n]+: /u.exec(value)?.[0] ?? "";
+  const cardPrefix = /^(?!(?:R&D|Archives?):)[^:\n]+: /u.exec(value)?.[0] ?? "";
   const zoneLabel = value
     .slice(cardPrefix.length)
     .replace(/\bR&D\b/g, "F&E")
@@ -3581,7 +3580,8 @@ export function normalizeVisibleTerms(value: string): string {
 
 export function serverDisplayLabel(serverIdOrLabel: string): string {
   if (serverIdOrLabel === "hq" || serverIdOrLabel === "HQ") return "HQ";
-  if (/^(rd|r&d|f&e)$/i.test(serverIdOrLabel)) return actionPresentationText("de", "serverRd");
+  if (/^(rd|r&d|f&e)$/i.test(serverIdOrLabel))
+    return actionPresentationText("de", "serverRd");
   if (/^archiv(?:es?)?$/i.test(serverIdOrLabel))
     return actionPresentationText("de", "serverArchives");
   if (serverIdOrLabel === "new_remote") return "neuem Remote";
@@ -3596,7 +3596,9 @@ export function localizedServerDisplayLabel(
 ): string {
   if (locale === "de") return serverDisplayLabel(serverIdOrLabel);
   if (serverIdOrLabel === "hq" || serverIdOrLabel === "HQ") return "HQ";
-  const central = /^(rd|r&d|f&e|archiv(?:es?)?)(-root)?$/i.exec(serverIdOrLabel);
+  const central = /^(rd|r&d|f&e|archiv(?:es?)?)(-root)?$/i.exec(
+    serverIdOrLabel,
+  );
   if (central) {
     const key = /^archiv/i.test(central[1]!) ? "serverArchives" : "serverRd";
     const label = actionPresentationText(locale, key);
@@ -6543,6 +6545,7 @@ export function choiceOptionPresentationLabel(
         return actionPresentationText(locale, "choiceOptionalTraceDecline");
       break;
     case "first_damage_draw":
+    case "runner_installation_draw":
     case "normal_maintenance_draw":
       if (optionPresentation(option) === "draw")
         return actionPresentationText(locale, "choiceNormalMaintenanceDraw", {
@@ -7019,6 +7022,12 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptFirstDamageDraw", {
         amount: normalMaintenanceDrawAmount(choice),
       });
+    case "runner_installation_draw":
+      return actionPresentationText(
+        locale,
+        "choicePromptRunnerInstallationDraw",
+        { amount: normalMaintenanceDrawAmount(choice) },
+      );
     case "normal_maintenance_draw":
       return actionPresentationText(
         locale,

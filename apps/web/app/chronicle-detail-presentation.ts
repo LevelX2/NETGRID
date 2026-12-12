@@ -6,7 +6,10 @@ import {
 } from "./chronicle-advancement-placement";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import { corpDrawPublicProgress } from "./chronicle-corp-draw";
-import { firstDamageDrawPresentation } from "./chronicle-first-damage-draw";
+import {
+  firstDamageDrawPresentation,
+  runnerInstallationDrawPresentation,
+} from "./chronicle-first-damage-draw";
 import { accessInstalledTrashDetail } from "./chronicle-access-trash";
 import { chronicleRandomBreakOutcome } from "./chronicle-random-break";
 import {
@@ -1353,14 +1356,21 @@ export function chronicleEventDetail(
       chips: [name(cardDefinitionId)!],
     };
   }
+  const completionPrefix =
+    d("runnerInstallationDrawOpenedSourceDefinitionId") ||
+    s("runnerInstallationDrawStatus")
+      ? "runnerInstallation"
+      : "normalMaintenance";
   if (
-    d("normalMaintenanceDrawOpenedSourceDefinitionId") ||
-    s("normalMaintenanceDrawStatus")
+    (completionPrefix === "normalMaintenance" ||
+      b("runnerInstallationDrawDecision") === true) &&
+    (d(completionPrefix + "DrawOpenedSourceDefinitionId") ||
+      s(completionPrefix + "DrawStatus"))
   ) {
     const target =
-      name(d("normalMaintenanceTargetDefinitionId")) ?? t("card.unknown");
-    const openedId = d("normalMaintenanceDrawOpenedSourceDefinitionId");
-    const resultId = d("normalMaintenanceDrawSourceDefinitionId");
+      name(d(completionPrefix + "TargetDefinitionId")) ?? t("card.unknown");
+    const openedId = d(completionPrefix + "DrawOpenedSourceDefinitionId");
+    const resultId = d(completionPrefix + "DrawSourceDefinitionId");
     const parts: string[] = [];
     // Keep the child draw owner's actual costs and dispositions visible.
     if (s("drawTaxDecision"))
@@ -1400,9 +1410,9 @@ export function chronicleEventDetail(
         ),
       );
     }
-    const status = s("normalMaintenanceDrawStatus");
+    const status = s(completionPrefix + "DrawStatus");
     if (status) {
-      const amount = n("normalMaintenanceDrawnCount");
+      const amount = n(completionPrefix + "DrawnCount");
       const source = name(resultId);
       if (
         !source ||
@@ -1411,7 +1421,7 @@ export function chronicleEventDetail(
       )
         throw Error("chronicle_normal_maintenance_result_missing");
       parts.push(
-        t(`details.normalMaintenanceDraw_${status}`, {
+        t(`details.${completionPrefix}Draw_${status}`, {
           source,
           target,
           amount,
@@ -1420,11 +1430,11 @@ export function chronicleEventDetail(
     }
     if (openedId) {
       const source = name(openedId);
-      const amount = n("normalMaintenanceDrawOfferedAmount");
+      const amount = n(completionPrefix + "DrawOfferedAmount");
       if (!source || amount === undefined)
         throw Error("chronicle_normal_maintenance_offer_missing");
       parts.push(
-        t("details.normalMaintenanceDraw_opened", { source, target, amount }),
+        t(`details.${completionPrefix}Draw_opened`, { source, target, amount }),
       );
     }
     const cardDefinitionId = resultId ?? openedId!;
@@ -3456,6 +3466,15 @@ export function chronicleEventSupplement(
   if (damageDraw.result && p.firstDamageDrawDecision !== true)
     outcomes.push(damageDraw.result.text);
   if (damageDraw.opened) outcomes.push(damageDraw.opened.text);
+  const installationDraw = runnerInstallationDrawPresentation(
+    p,
+    context.cardPresentationsById,
+    t,
+  );
+  if (p.runnerInstallationDrawDecision !== true) {
+    if (installationDraw.result) outcomes.push(installationDraw.result.text);
+    if (installationDraw.opened) outcomes.push(installationDraw.opened.text);
+  }
   const add = (key: string, values: Record<string, string | number>) =>
     lines.push(t(`details.${key}`, values));
   const known = (v: number | undefined) => v ?? t("details.unknown");

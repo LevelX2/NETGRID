@@ -157,6 +157,14 @@ in der Chronik und übernimmt dessen Aktionsnummer. Offene Auswahlen bleiben
 sichtbar; zusätzliche Kosten, Ziehsteuer, Rezzen und Ziehersatz behalten ihre
 eigenen Einträge. Engine-Ereignisse und Replay werden dabei nicht verändert.
 
+Der Wiederinstallationsnachzug ergänzt den ursprünglichen Installationseintrag
+um sein Auswahlangebot; Herkunft und vollständige Kosten bleiben sichtbar.
+Entscheidungen und fortgesetzte Ziehfolgen nennen Quelle, Ziel und tatsächliche
+Ziehzahl. Nach Auflösung entfällt nur der überholte Prompt, während
+Installation, Steuern, Rez und Ziehersatz erhalten bleiben. Die gerenderte
+Regression `runner-installation-reward-presentation.test.tsx` prüft DE/EN/FR,
+beide Sichten, beide Detailmodi und unabhängige Ziehmengen.
+
 Die gemeinsame Projektion `apps/web/app/chronicle-choice-progress.ts` fasst
 auch kumulative Upgrade-Installationen, den abgeschlossenen Programmaustausch
 und reine Subroutinen-Modusauswahlen zusammen. Überholte Auswahlhinweise für

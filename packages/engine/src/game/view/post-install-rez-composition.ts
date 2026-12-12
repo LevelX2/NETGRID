@@ -92,6 +92,7 @@ const FAMILIES = {
   maintenanceEntryCreditReward: "maintenance_reward",
   // Normal maintenance completion never fires on installation or rez.
   normalMaintenanceReward: "local",
+  runnerInstallationReward: "local",
   firstDamageReward: "local",
   // Basic Advance rewards do not fire on installation or rez.
   normalAdvanceReward: "local",

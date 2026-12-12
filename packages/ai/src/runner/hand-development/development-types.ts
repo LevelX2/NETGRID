@@ -87,6 +87,7 @@ export type RunnerDevelopmentSignal = (
     choiceId: string;
     choiceSource:
       | "maintenance.normal_completion_draw"
+      | "installation.first_reinstallation_draw"
       | "damage.first_suffered_draw";
     actionId: string;
     stateVersion: number;

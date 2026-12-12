@@ -188,7 +188,10 @@ function resolvePendingChoiceDomain(
     );
     return;
   }
-  if (state.pendingChoice.source === "maintenance.normal_completion_draw") {
+  if (
+    state.pendingChoice.source === "maintenance.normal_completion_draw" ||
+    state.pendingChoice.source === "installation.first_reinstallation_draw"
+  ) {
     if (!host.hiddenZone.resolveNormalMaintenanceDrawChoice)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.hiddenZone.resolveNormalMaintenanceDrawChoice(

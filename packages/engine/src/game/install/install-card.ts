@@ -3,6 +3,11 @@ import {
   normalHqIceInstallIndex,
 } from "./corp-ice-placement";
 import { assertProgramReserveInstall } from "./program-reserve-state";
+import {
+  captureRunnerInstallationOrigin,
+  type RunnerInstallationOrigin,
+} from "./runner-installation-origin";
+import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
 import { placeCorpRoot } from "./corp-root-placement";
 import {
   isGrantedGripInstall,
@@ -185,6 +190,7 @@ export type InstallCardHost = {
 export function installCard(
   host: InstallCardHost,
   legalAction: LegalAction,
+  paidOrigin?: RunnerInstallationOrigin,
 ): void {
   const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
   const definition = host.cards.definitionFor(cardId);
@@ -266,7 +272,7 @@ export function installCard(
   }
   if (!noAdditionalAction) host.payment.spendClick(legalAction.side);
   if (legalAction.side === "runner") {
-    installRunnerCard(host, legalAction, cardId, definition);
+    installRunnerCard(host, legalAction, cardId, definition, paidOrigin);
     // Installation has completed even if its normal lifecycle immediately moves the card again.
     if (programSwapInstall) delete host.state.pendingRunnerProgramSwap;
     if (grantedGripInstall) finishGrantedGripInstall(host.state, legalAction);
@@ -280,6 +286,7 @@ function installRunnerCard(
   legalAction: LegalAction,
   cardId: CardInstanceId,
   definition: CardDefinition,
+  paidOrigin?: RunnerInstallationOrigin,
 ): void {
   const { state } = host;
   const hostOnCardId =
@@ -406,6 +413,13 @@ function installRunnerCard(
       ...runnerInstallPaymentPublicPayload(paymentResult),
     };
   }
+  if (
+    paidOrigin &&
+    legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true
+  )
+    throw Error("runner_installation_prepaid_origin_without_payment");
+  const installationOrigin =
+    paidOrigin ?? captureRunnerInstallationOrigin(state, cardId);
   host.zones.removeFromAllZones(cardId);
   let runnerRigInstallFinalized = false;
   if (definition.type === "hardware") {
@@ -465,6 +479,7 @@ function installRunnerCard(
       programReserveStatus: "installed",
       programReserveTargetDefinitionId: definition.id,
     };
+  recordRunnerReinstallation(state, cardId, definition, installationOrigin);
   host.lifecycle.executeOnInstall(legalAction, definition, cardId);
 }
 

@@ -560,6 +560,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     (choice.source === "maintenance.normal_completion_draw" ||
+      choice.source === "installation.first_reinstallation_draw" ||
       choice.source === "damage.first_suffered_draw")
   )
     return resolved(

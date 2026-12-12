@@ -295,6 +295,48 @@ export function applyPublicCardAbilityContext(
         maintenance.normalMaintenanceDrawStatus;
     }
   }
+  const installation = legalAction.payload;
+  if (
+    installation?.runnerInstallationDrawOpenedSourceDefinitionId !==
+      undefined ||
+    installation?.runnerInstallationDrawStatus !== undefined
+  ) {
+    for (const key of [
+      "runnerInstallationDrawOpenedSourceDefinitionId",
+      "runnerInstallationDrawSourceDefinitionId",
+      "runnerInstallationTargetDefinitionId",
+    ] as const) {
+      const value = installation[key];
+      if (value !== undefined) {
+        if (!isCardDefinitionId(value))
+          throw Error("public_runner_installation_identity_invalid");
+        context[key] = value;
+      }
+    }
+    for (const key of [
+      "runnerInstallationDrawOfferedAmount",
+      "runnerInstallationDrawnCount",
+    ] as const) {
+      const value = installation[key];
+      if (value !== undefined) {
+        if (!Number.isSafeInteger(value) || Number(value) < 0)
+          throw Error("public_runner_installation_count_invalid");
+        context[key] = value;
+      }
+    }
+    if (installation.runnerInstallationDrawStatus !== undefined) {
+      if (
+        !["declined", "pending", "completed"].includes(
+          String(installation.runnerInstallationDrawStatus),
+        )
+      )
+        throw Error("public_runner_installation_status_invalid");
+      context.runnerInstallationDrawStatus =
+        installation.runnerInstallationDrawStatus;
+      if (installation.runnerInstallationDrawDecision === true)
+        context.runnerInstallationDrawDecision = true;
+    }
+  }
   if (
     legalAction.type === "play_operation" &&
     legalAction.payload?.cardImplementationEffectKind ===
