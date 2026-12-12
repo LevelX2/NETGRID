@@ -10,6 +10,14 @@ Choice-Quote ohne LegalAction. Nichtterminale Wertungsfolgen behalten ihre
 native Auswahl. `terminal-score-choice.native.test.ts` prüft beide
 ICE-Installationsfamilien, beide PlayerViews und das Ereignis-Replay.
 
+Valu-Pak verwendet für Programminstallationen aus dem Grip dieselben
+Angebote wie die normale Runner-Aktion. Host, Ziel, Speicherersatz und
+Zahlungsvariante bleiben an die jeweilige Aktion gebunden. Die Sequenz
+ergänzt die Aktionsbeschränkung und verbraucht pro abgeschlossener
+Installation genau eine Bonusaktion. Ein gehostetes Programm belegt den
+Speicher des Hosts. Die öffentliche Installation nennt den tatsächlich
+verwendeten Host über `hostDefinitionId`.
+
 Direkte Runner-Ziehaktionen veröffentlichen dieselbe aktuelle Brutto-/Abgabe-/
 Nettoquote für Basisdraw, Event und installierte Fähigkeit. Die Quote zählt
 den begrenzten Stackbestand und die verpflichtende Ersatzkartenabgabe; der

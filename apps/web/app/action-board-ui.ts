@@ -2346,6 +2346,16 @@ export function boardCardActionLabel(
   if (operationRezLabel) return operationRezLabel;
   if (action.type === "rez_card" || action.type === "rez_ice")
     return viewRezActionLabel(view, action, cardPresentationsById, locale);
+  if (isRunnerProgramInstallContextAction(action) && action.payload?.hostOnCardId) {
+    const host = view.own.rig?.find(
+      (card) => card.instanceId === action.payload!.hostOnCardId,
+    );
+    const title =
+      host?.known &&
+      publicCardTitle(host.definitionId, cardPresentationsById, locale);
+    if (!title) throw Error("card_action_program_install_host_missing");
+    return runnerProgramInstallContextLabel(action, locale, title);
+  }
   const label = contextualCardActionLabel(
     action,
     cardPresentationsById,
