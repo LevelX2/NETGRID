@@ -261,7 +261,10 @@ describe("Maintenance Window action languages", () => {
         const label = localizedCardCapabilityActionLabel(action, locale);
         expect(label).toBeTruthy();
         expect(actionButtonLabel(action, undefined, locale)).toBe(label);
-        const withoutSource = label!.replace(/^[^:]+:\s*/u, "");
+        const title = card.localizations?.[locale]?.title ?? card.title;
+        const withoutSource = label!.startsWith(title)
+          ? label!.replace(/^[^:]+:\s*/u, "")
+          : label!;
         expect(contextualCardActionLabel(action, undefined, locale)).toBe(
           locale === "de"
             ? withoutSource.replace(/\bArchives\b/gu, "Archive")
@@ -297,12 +300,12 @@ describe("Maintenance Window action languages", () => {
     );
     if (!action) throw new Error("Helix R-4's credit action was not offered");
     const original = structuredClone(view);
-    for (const [locale, list, menu] of [
-      ["de", "Helix R-4: Erhalte 2 Credits", "Erhalte 2 Credits"],
-      ["en", "Helix R-4: Gain 2 credits", "Gain 2 credits"],
-      ["fr", "Helix R-4 : Gagner 2 crédits", "Gagner 2 crédits"],
+    for (const [locale, menu] of [
+      ["de", "Erhalte 2 Credits"],
+      ["en", "Gain 2 credits"],
+      ["fr", "Gagner 2 crédits"],
     ] as const) {
-      expect(actionButtonLabel(action, undefined, locale)).toBe(list);
+      expect(actionButtonLabel(action, undefined, locale)).toBe(menu);
       expect(boardCardActionLabel(view, action, undefined, locale)).toBe(menu);
     }
     expect(view).toEqual(original);
@@ -454,7 +457,7 @@ describe("Maintenance Window action languages", () => {
       );
       const rd = { ...base, payload: { ...base.payload, serverId: "rd" } };
       expect(contextualCardActionLabel(rd, undefined, locale)).toBe(
-        `${prefix} R&D`,
+        `${prefix} ${locale === "de" ? "F&E" : "R&D"}`,
       );
     }
     expect(() =>

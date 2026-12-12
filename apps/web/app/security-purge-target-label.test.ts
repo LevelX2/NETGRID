@@ -41,8 +41,8 @@ describe("Security Purge target labels", () => {
       "de",
       [
         "In HQ installieren",
-        "In R&D installieren",
-        "In den Archiven installieren",
+        "In F&E installieren",
+        "In dem Archiv installieren",
         "In Remote 1 installieren",
         "In einem neuen Remote installieren",
       ],
@@ -91,10 +91,10 @@ describe("Security Purge target labels", () => {
         subtype,
       ].map((option) => choiceOptionPresentationLabel(choice, option, "de")),
     ).toEqual([
-      "In R&D installieren",
-      "In R&D installieren (X=3)",
-      "In R&D installieren (2 ETR-Subroutinen)",
-      "In R&D installieren (Sentry/AP)",
+      "In F&E installieren",
+      "In F&E installieren (X=3)",
+      "In F&E installieren (2 ETR-Subroutinen)",
+      "In F&E installieren (Sentry/AP)",
     ]);
   });
 

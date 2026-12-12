@@ -403,7 +403,7 @@ describe("card capability action translations", () => {
     },
     {
       cardId: 726,
-      de: ["Erhalte 2 Credits", "Überlastung für +3 Trace-Basisstärke"],
+      de: ["Erhalte 2 Credits", "Überlastung für +3 Basisstärke beim Aufspürversuch"],
       en: ["Gain 2 credits", "Overload for +3 trace base strength"],
       fr: [
         "Gagner 2 crédits",

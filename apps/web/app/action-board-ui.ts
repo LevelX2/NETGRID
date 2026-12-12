@@ -3036,10 +3036,10 @@ function stripActionSourcePrefix(
   label: string,
   locale: AppLocale = "de",
 ): string {
+  const prefix = label.split(":", 1)[0]?.trim();
   if (
-    label.startsWith(
-      actionPresentationText(locale, "actionEnterMaintenance") + ":",
-    )
+    prefix === actionPresentationText(locale, "actionEnterMaintenance") ||
+    (locale === "de" && prefix === "Überlastung")
   )
     return label;
   const stripped = /^[^:]+:\s*(.+)$/.exec(label.trim())?.[1] ?? label;

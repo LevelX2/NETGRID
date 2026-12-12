@@ -325,7 +325,9 @@ it.each(["de", "en", "fr"] as const)(
       );
       expect(html).toContain("card-choice-install-route");
       expect(html).toContain(choicePromptPresentationLabel(choice, locale));
-      expect(html).toContain("Imp");
+      expect(html).toContain(
+        titles[drawn.cardInstances.host!.definitionId]!.title,
+      );
       expect(html).not.toContain("Optional ein Programm");
     }
     const bound = fixture();
