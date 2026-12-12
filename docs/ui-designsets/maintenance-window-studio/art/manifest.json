@@ -1891,6 +1891,20 @@
       "sha256": "5175dd51693de9ab913c0991447e6d63112650ba4b9de5ef13cd15cbb2ceb73c",
       "promptFile": "north-quay-leasing-d5b9d4eec180.prompt.txt",
       "brief": "Neue Originalillustration für die aktuelle Kartenrevision. Petrolblaue Leasing-Abrechnungsstation mit drei verriegelten Fächern, verbundener Ausgabeschiene und offener Schale mit einzelnen Creditwafern in einer überdachten Industriebucht am Kai. Die drei Fächer sind eine Bildmetapher, keine zusätzliche Pflichtzahlung oder Laufzeitregel. Gemalte, vereinfachte industrielle Konzern-Noir-Bildsprache mit Kupfer, Elfenbein und orangefarbenen Lichtakzenten. Keine Personen, Schrift, Logos oder Kartenrahmen. Rohbild mit netgrid_production.view_image betrachtet; PNG-Signatur und Maße 1672 × 941 Pixel geprüft. Werkzeugformat nahezu 16:9, geringfügige Abweichung vom exakten Verhältnis. Für das Node-Standardfenster 676 × 528 liegt das Hauptmotiv im unteren zentralen Bereich; beim mittigen Füllen bleiben rund 72 Prozent der Rohbildbreite. Die endgültige Prüfung mit Node-Rahmen und vollständigen DE-/EN-Titeln steht für die Layoutstufe aus; keine vollständigen Kartenbilder erzeugt."
+    },
+    {
+      "id": "oskar-lehn-teilekundler-0451c386",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-fbcb6dff-8542-4ef3-94f0-ab7302d00e56",
+      "title": {
+        "de": "Oskar Lehn, Teilekundler",
+        "en": "Oskar Lehn, Parts Expert"
+      },
+      "artifactHash": "0451c386ba0b73a7b2842ae19ecbe9874cc448d07a9efa41b9882f685e4d8e0c",
+      "status": "draft",
+      "file": "oskar-lehn-teilekundler-0451c386.png",
+      "sha256": "f8dee89e7a2eedfbd646cc5571ff4c5b87f86d10b541d3502c4718f8febed1c3",
+      "promptFile": "oskar-lehn-teilekundler-0451c386.prompt.txt",
+      "brief": "Der passende Anschlussplan: eigenständiges gemaltes Kontaktporträt nach dem gebundenen Bildbrief. Älterer Teilekundler mit grauem Zopf, Bart und runder Lesebrille, ockerfarbener Schürze und petrolfarbenem Hemd. Er zeigt auf eine unbeschriftete Leiterbahnverzweigung neben einem bereits wieder eingebauten gebrauchten Steckmodul; Wissen statt Verkauf oder Reparatur. Petrol-/schieferblaue Werkstatt, warmes Ocker und Cyanakzent, kräftige vereinfachte Farbflächen. Nach Kompositionskorrektur: zusammenhängende Umgebung bis zum oberen Rand, zentrale tiefer platzierte Figur, beide Hände, Plan und vollständiger Geräteschacht mit Abstand zum Rand. Finale native Rohillustration 1672 × 941 Pixel, annähernd 16:9. Im leeren zugewiesenen Bildmanifest und seiner Typvariante war kein vorhandenes Oskar-Asset gebunden. Bild und beide tatsächlich verwendeten Prompts sind neu gespeichert; ausdrücklich an die aktuelle Kartenrevision gebunden. Rohbild im nativen Werkzeugergebnis visuell geprüft und lokale Datei über view_image aufgerufen. Keine vollständigen Kartenbilder erzeugt. Sichtprüfung mit Ressourcenrahmen und vollständigen DE-/EN-Titeln sowie Lesbarkeit in kleiner Spielanzeige bleiben der Layoutstufe vorbehalten."
     }
   ]
 }
