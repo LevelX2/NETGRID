@@ -2305,6 +2305,23 @@
       }
     },
     {
+      "cardId": 1239,
+      "printingId": "maintenance_window_mw-c67",
+      "title": {
+        "de": "Rückrufcontainer",
+        "en": "Recall Container"
+      },
+      "artifactHash": "6978961de814c6e024100b099d1d99506823d6267941162fd507ac5202029f0c",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c67-de-fa693369c736c7e0.webp",
+        "sha256": "fa693369c736c7e0c6c8a63c4bff976e1c66462ff286336f0724d601915562ae"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c67-en-58ffff8604e916bd.webp",
+        "sha256": "58ffff8604e916bd77eefcb0f463865ff8279c6db750d62ba0e8eb42d2d180e1"
+      }
+    },
+    {
       "cardId": 1240,
       "printingId": "maintenance_window_mw-r70",
       "title": {

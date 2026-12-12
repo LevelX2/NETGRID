@@ -1,5 +1,71 @@
 # Wartungsfenster: vollständige Kartenproben
 
+## Rückrufcontainer / Recall Container (1239, MW-C67): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`6978961de814c6e024100b099d1d99506823d6267941162fd507ac5202029f0c`
+und die unveränderte CardSpec mit SHA-256
+`a26a20c448f1a0a441402dc016a590877cc03bff65501ad4598702ff15ba5c18`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-6978961de814.png` beziehungsweise `-en-6978961de814.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der vorhandene Node-Platinenrahmen benötigt keine kartenspezifische
+Anpassung. Bildfenster 676 × 528 Pixel bei x=40/y=42, Regelursprung
+x=96/y=694, Regelbreite 580 Pixel und Textuntergrenze y=977 bleiben erhalten.
+Beide vollständigen Regelsätze umfassen sieben Zeilen in Arial, mit
+31 Pixeln auf Deutsch und 33,5 Pixeln auf Englisch. Die kleinsten gemessenen
+Tokens einschließlich der Symbole messen 28,52 beziehungsweise 30,82 Pixel
+und liegen über der Mindestgröße von 28 Pixeln. Die Textunterkanten liegen
+bei y=939,48 und y=961,68; sämtliche Zeilen passen horizontal und beachten
+die Aussparung des Trashgehäuses. Beide vollständigen Titel verwenden
+57 Pixel, die Typzeilen „Datenknoten – Hinterhalt“ / „Node – Ambush“ 33 Pixel.
+
+Rez 2, Trash 1, Zugriff auf die installierte Karte, vorhandene Runner-Hardware,
+freiwillige Zahlung von 2 Credits auch ungerezzt und der anschließende
+Pflichttrash von 1 eigener installierter Hardware nach Wahl des Runners
+sind vollständig lesbar. Die getrennte Aktionsfähigkeit zeigt 1 Aktion und
+Selbsttrash als Kosten sowie den Gewinn von 4 Credits. Aktions- und
+Selbsttrash-Symbole sowie schwarze Credit-Münzen mit weißen, zentrierten
+Beträgen 2 und 4 sind klar erkennbar. Die lokalisierten Setfußzeilen nennen
+MW-C67. Die aus den Satzzeilen rekonstruierten Texte stimmen exakt mit der
+gebundenen Freigabe und der aktuellen CardSpec überein. Werte und
+Regelinhalt bleiben unverändert.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung. Container mit beiden Verriegelungen und Hebeösen,
+mechanische Prüfklemme, geöffnetes Hardwaremodul und Teilekorb bleiben in
+beiden Karten gemeinsam erkennbar. Wand, Laufsteg und Rohrleitung setzen
+die Servicebucht natürlich hinter der Titelzone fort; das Hauptmotiv liegt
+darunter. Äußere Seitenränder werden beschnitten; der generische
+Ausgabewert `landscape_window_near_full_frame` beschreibt keinen nahezu
+vollständigen Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht nötig.
+
+Gemeinsamer Rahmenbefund: Der bestehende Node-Kopf zeigt die helle
+Rezkostenziffer 2 über REZ ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt
+sichtbar; diese Karte verwendet den gebundenen Node-Rahmen. Die bezifferten
+Creditnennungen im Regeltext erfüllen die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, Mindestgrößen,
+Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen wurden
+zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `f0ae19d75ffe26e309aa1380205673d1723c917b515321c52050187c74fd40c0`
+- EN: `91e09efc50f302a9800c95b5aadac2a08f9af8d0ef2062687225095a713313b8`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 ## Ersatzteilkatalog / Spare Parts Catalogue (1247, MW-R73): Layoutprüfung vom 12.12.2026
 
 Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
