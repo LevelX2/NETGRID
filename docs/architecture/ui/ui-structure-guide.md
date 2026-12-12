@@ -568,7 +568,9 @@ Während eines Runs verwendet die Kartenanzeige für bekanntes, gerezztes ICE
 an der aktuellen oder einer noch kommenden Position die `encounterStrength`
 aus seiner Engine-Quote `effectiveRunQuote`. Dadurch erscheinen auch
 kumulierte laufbezogene Stärkeboni wie die von Coyote im normalen
-Stärke-Badge. Bereits passierte ICE und andere Server behalten ihre aktuelle
+Stärke-Badge. Begegnungsstärken sind vorzeichenbehaftete sichere Ganzzahlen.
+Nur die Engine wendet die für den jeweiligen Effekt geltende Untergrenze an.
+Bereits passierte ICE und andere Server behalten ihre aktuelle
 Stärke. Bei Bezahlung zum Aufheben eines Bonus sowie bei Runende aktualisiert
 sich die Anzeige aus dem neuen PlayerView. Spieltisch, Run-Fenster, Tooltip
 und Replay verwenden dieselbe Darstellung; der autoritative PlayerView bleibt
