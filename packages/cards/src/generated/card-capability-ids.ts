@@ -1013,4 +1013,8 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1228, "first_reinstallation_optional_draw"],
   [1230, "exchange_rezzed_upgrade_from_rd"],
   [1231, "heap_spare_part_memory"],
+  [
+    1233,
+    "fort_run_windows_gain_credits_after_unsuccessful_run_on_same_fort_after_unsuccessful_run_on_this_fort",
+  ],
 ];

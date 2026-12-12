@@ -1,3 +1,4 @@
+import { automaticRunIncomeSignals } from "./automatic-run-income-choice";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { type CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
@@ -160,6 +161,7 @@ export function buildCorpEconomySignals({
     [
       ...requiredEconomyNeeds,
       ...corpHostedReserveSignals(input, candidates),
+      ...automaticRunIncomeSignals(input),
       ...corpMaintenanceIncomeRepairs(input, candidates, scoreProjects),
       ...((): CorpCorePlanDomain["economyNeeds"] => {
         const due = currentCorpCreditObligation(input);
@@ -259,6 +261,7 @@ export function buildCorpEconomySignals({
           signal.kind === "prepare_immediate_operation" ||
           signal.kind === "develop_liquidity" ||
           signal.kind === "resolve_reserve_withdrawal" ||
+          signal.kind === "resolve_automatic_run_income" ||
           signal.kind === "resolve_normal_advance_reward" ||
           signal.kind === "resolve_start_rez_choice" ||
           signal.kind === "resolve_optional_action_capacity_offer"

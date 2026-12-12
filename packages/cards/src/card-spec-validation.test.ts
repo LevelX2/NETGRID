@@ -21,6 +21,7 @@ import { cardSpec as incidentLogSpec } from "./specs/maintenance-window/mw_c728_
 import { cardSpec as patienceSpec } from "./specs/chrysalid-matrix/cm_r004_patience.card-spec";
 import { cardSpec as dummyPlugSpec } from "./specs/maintenance-window/mw_r58_dummy-plug.card-spec";
 import { cardSpec as programReserveSpec } from "./specs/maintenance-window/mw_r59_recovery-thread.card-spec";
+import { cardSpec as runIncomeSpec } from "./specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec";
 import { cardSpec as runAwardSpec } from "./specs/chrysalid-matrix/cm_r007_snowball-in-beta.card-spec";
 
 function untypedSpec(): Record<string, unknown> {
@@ -39,6 +40,31 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it("validates the independent unsuccessful-run amount and first-event limit", () => {
+    for (const amount of [1, 3])
+      for (const limited of [false, true]) {
+        const spec = JSON.parse(JSON.stringify(runIncomeSpec));
+        spec.engine.fortRunWindows[0].amount = amount;
+        if (!limited) delete spec.engine.fortRunWindows[0].limit;
+        expect(() => assertCardSpecContract(spec)).not.toThrow();
+      }
+    for (const patch of [
+      { amount: 0 },
+      { amount: -1 },
+      { amount: 1.5 },
+      { limit: "first_per_game" },
+      { timing: "at_run_start" },
+      { visibility: "hidden" },
+      { ignored: true },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(runIncomeSpec));
+      Object.assign(spec.engine.fortRunWindows[0], patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+  });
+
   it("validates independent reserve server/discount parameters and rejects unsupported rules", () => {
     for (const server of ["hq", "rd", "archives"])
       for (const installDiscount of [0, 2, 5]) {

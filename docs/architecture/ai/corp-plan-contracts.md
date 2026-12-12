@@ -4222,6 +4222,12 @@ Replay mit veralteten StateHashes nachzuladen.
 
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
 
+[Örtliches Einkommen nach erfolglosen Runs](../card-rules/unsuccessful-run-income.md)
+verwendet denselben Aufbauowner mit vollständigen Installations-/Rezkosten und
+begrenzter bedingter Amortisation. Automatische Auszahlungen binden ihre
+Investment-Firm-Auswahl an den tatsächlichen öffentlichen Ereignisursprung;
+Economy bewertet Liquidität und Pfändung vor der Payloadbindung.
+
 Die Engine veröffentlicht die ausstehende Pfändung künftiger Creditgewinne
 nur in der eigenen Corp-Sicht. Funding und Zugprojektion verwenden dieselbe
 Tilgungsrechnung wie die Engine. Bruttogewinn, Tilgung und im Pool verfügbare

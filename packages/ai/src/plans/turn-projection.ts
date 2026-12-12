@@ -1,3 +1,4 @@
+import { automaticRunIncomeFacts } from "../corp/economy/automatic-run-income-choice";
 import { currentRunnerSparePartMemoryFacts } from "../actions/runner-spare-part-memory-facts";
 import { currentRunnerInstalledCardCostQuote } from "../actions/runner-installed-card-cost-quote";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
@@ -159,6 +160,8 @@ export type BoundaryActionAssessment = {
 
 export type BoundCurrentStepProjection = {
   liquidCreditCost: number;
+  /** Current bound standard gain after allocation, before Engine debt settlement. */
+  corpStandardCreditGain?: number;
   boundaryKind: TurnBoundaryKind;
   immediateOutcomeCodes?: string[];
   selfDamageOutcome?: CurrentSelfDamageOutcome;
@@ -226,6 +229,24 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  const income = automaticRunIncomeFacts(input);
+  if (income && income.action.actionId === action.actionId) {
+    const selected =
+      archiveOptions?.length === 1
+        ? income.choice.options.find((o) => o.id === archiveOptions[0])
+        : undefined;
+    if (!selected)
+      throw new TurnProjectionError("candidate_not_projectable", [
+        "automatic_income_option_not_bound",
+      ]);
+    return {
+      liquidCreditCost: 0,
+      corpStandardCreditGain:
+        income.opened.requestedCredits - selected.metadata!.amount!,
+      boundaryKind: "engine_continuation",
+      immediateOutcomeCodes: ["bound_unsuccessful_run_income"],
+    };
+  }
   const sparePart = currentRunnerSparePartMemoryFacts(input, action);
   if (sparePart)
     return {
@@ -1195,15 +1216,20 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
   const exactEconomy = economyProjectionIsExact(candidate);
   const debt = params.frame.corpCreditGainDebt ?? 0;
   const debtPaid =
-    exactEconomy &&
-    (!params.currentStepProjection ||
-      params.currentStepProjection.liquidCreditCost ===
-        candidate.costProfile.creditCost)
+    params.currentStepProjection?.corpStandardCreditGain !== undefined
       ? settleCorpCreditGainDebt(
-          candidate.economyProjection.corpStandardCreditGain ?? 0,
+          params.currentStepProjection.corpStandardCreditGain,
           debt,
         ).intercepted
-      : 0;
+      : exactEconomy &&
+          (!params.currentStepProjection ||
+            params.currentStepProjection.liquidCreditCost ===
+              candidate.costProfile.creditCost)
+        ? settleCorpCreditGainDebt(
+            candidate.economyProjection.corpStandardCreditGain ?? 0,
+            debt,
+          ).intercepted
+        : 0;
   return {
     schemaVersion: TURN_PROJECTION_DELTA_SCHEMA_VERSION,
     deltaId: `candidate:${candidate.actionId}`,
@@ -1270,6 +1296,13 @@ export function exactCreditDelta(
   currentStepProjection?: BoundCurrentStepProjection,
   corpCreditGainDebt = 0,
 ): number {
+  if (currentStepProjection?.corpStandardCreditGain !== undefined)
+    return (
+      settleCorpCreditGainDebt(
+        currentStepProjection.corpStandardCreditGain,
+        corpCreditGainDebt,
+      ).poolGain - currentStepProjection.liquidCreditCost
+    );
   if (
     currentStepProjection &&
     currentStepProjection.liquidCreditCost !== candidate.costProfile.creditCost

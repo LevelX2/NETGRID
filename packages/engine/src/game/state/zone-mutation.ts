@@ -268,6 +268,11 @@ export function cleanupEmptyRemotes(state: GameState): void {
       state.turnServerRunRestrictions = state.turnServerRunRestrictions.filter(
         (entry) => remainingServerIds.has(entry.serverId),
       );
+    if (state.unsuccessfulRunnerTurnRuns)
+      state.unsuccessfulRunnerTurnRuns.serverIds =
+        state.unsuccessfulRunnerTurnRuns.serverIds.filter((id) =>
+          remainingServerIds.has(id),
+        );
     const history = requireRunnerTurnRunHistory(state);
     for (const key of ["current", "previous"] as const) {
       if (history[key] !== null)

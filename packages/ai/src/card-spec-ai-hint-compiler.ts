@@ -1445,6 +1445,17 @@ function deriveGenericTypedHintOverlay(
     }
   }
   for (const window of engine.fortRunWindows ?? []) {
+    if (window.kind === "gain_credits_after_unsuccessful_run_on_same_fort") {
+      overlay.effects.push({
+        kind: "unsuccessful_run_economy",
+        scope: "fort",
+        timing: "after_unsuccessful_run",
+        resource: "credits",
+        amount: window.amount,
+        unsuccessfulRunLimit: window.limit ?? "each",
+        repeatable: true,
+      });
+    }
     if (window.kind === "expose_unrezzed_ice_at_run_start") {
       overlay.effects.push({
         kind: "expose_info",
@@ -13497,6 +13508,12 @@ function derivedStrategyEvidence(
       add("action.corp_burst", "score.fast_advance_action_support");
   }
   if (strategyId === "corp.asset_economy") {
+    if (
+      engine.fortRunWindows?.some(
+        (w) => w.kind === "gain_credits_after_unsuccessful_run_on_same_fort",
+      )
+    )
+      add("economy.corp_installed_engine");
     if (
       corpStartCreditProfile(engine) !== undefined ||
       abilityEffects.some((effect) =>

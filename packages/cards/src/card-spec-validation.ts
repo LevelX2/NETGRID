@@ -1798,6 +1798,38 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
   ).entries()) {
     if (
       (entry as Record<string, unknown>).kind ===
+      "gain_credits_after_unsuccessful_run_on_same_fort"
+    ) {
+      const path = `$cardSpec.engine.fortRunWindows[${i}]`;
+      const rule = closedObject(
+        entry,
+        new Set([
+          "kind",
+          "timing",
+          "amount",
+          "limit",
+          "visibility",
+          "capabilityKey",
+          "addressability",
+        ]),
+        path,
+      );
+      if (
+        rule.timing !== "after_unsuccessful_run_on_this_fort" ||
+        rule.visibility !== "public" ||
+        !Number.isSafeInteger(rule.amount) ||
+        Number(rule.amount) <= 0 ||
+        (rule.limit !== undefined &&
+          rule.limit !== "first_per_fort_per_runner_turn")
+      )
+        invalid(
+          path,
+          "requires a positive local run-end gain and a supported first-event limit",
+        );
+      continue;
+    }
+    if (
+      (entry as Record<string, unknown>).kind ===
       "boost_other_fort_ice_at_run_start"
     ) {
       const path = `$cardSpec.engine.fortRunWindows[${i}]`;

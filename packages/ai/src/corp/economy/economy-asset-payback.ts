@@ -32,6 +32,7 @@ export function assessCorpEconomyAssetPayback(params: {
   cadence:
     | "finite_pool"
     | "automatic_start_of_turn"
+    | "unsuccessful_run"
     | "repeatable_action_income";
   baselineHorizonTurns: number;
   finitePoolCredits: number;
@@ -79,11 +80,22 @@ export function assessCorpEconomyAssetPayback(params: {
         : contestability?.contestable === true
           ? ("protected_contestable" as const)
           : ("protection_unknown" as const);
+  const passive =
+    params.cadence === "automatic_start_of_turn" ||
+    params.cadence === "unsuccessful_run";
+  // Run income remains conditional on an opponent attack; never current funding.
+  // Require already active ICE, so setup cannot spend the protection it assumes.
+  if (
+    params.cadence === "unsuccessful_run" &&
+    (!server?.ice.length ||
+      server.ice.some((ice) => !ice.rezzed || ice.maintenance))
+  )
+    return;
   const riskAdjustedHorizonTurns = Math.max(
     params.currentStartPayoutCredits !== undefined ? 1 : 0,
     protectionState === "protected_not_contestable"
       ? params.baselineHorizonTurns
-      : params.cadence !== "automatic_start_of_turn"
+      : !passive
         ? Math.min(1, params.baselineHorizonTurns)
         : 0,
   );
@@ -128,18 +140,16 @@ export function assessCorpEconomyAssetPayback(params: {
   };
   const count = (payouts: readonly number[]) =>
     payouts.reduce((sum, executions) => sum + executions, 0);
-  const projectedPayoutsByTurn =
-    params.cadence !== "automatic_start_of_turn"
-      ? payoutsByTurn(riskAdjustedHorizonTurns)
-      : undefined;
+  const projectedPayoutsByTurn = !passive
+    ? payoutsByTurn(riskAdjustedHorizonTurns)
+    : undefined;
   const automaticExecutions = (horizon: number) =>
     params.currentStartPayoutCredits === undefined
       ? horizon
       : Math.max(0, horizon - 1) + Number(params.currentStartPayoutCredits > 0);
-  const unadjustedPayoutExecutions =
-    params.cadence !== "automatic_start_of_turn"
-      ? count(payoutsByTurn(params.baselineHorizonTurns))
-      : automaticExecutions(params.baselineHorizonTurns);
+  const unadjustedPayoutExecutions = !passive
+    ? count(payoutsByTurn(params.baselineHorizonTurns))
+    : automaticExecutions(params.baselineHorizonTurns);
   const projectedPayoutExecutions = projectedPayoutsByTurn
     ? count(projectedPayoutsByTurn)
     : automaticExecutions(riskAdjustedHorizonTurns);
@@ -212,6 +222,12 @@ export function assessCorpEconomyAssetPayback(params: {
     projectedOpportunityCostCredits,
     projectedNetCredits,
     evidenceCodes: [
+      ...(params.cadence === "unsuccessful_run"
+        ? [
+            "corp_income_conditional_on_local_unsuccessful_run",
+            "corp_income_forecast_at_most_one_per_turn",
+          ]
+        : []),
       `corp_economy_asset_server:${params.serverId}`,
       `corp_economy_asset_protection:${protectionState}`,
       `corp_economy_asset_baseline_horizon:${params.baselineHorizonTurns}`,

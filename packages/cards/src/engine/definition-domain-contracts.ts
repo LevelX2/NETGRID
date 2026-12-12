@@ -866,6 +866,8 @@ export type CardFortRunWindowImplementation =
       kind: "gain_credits_after_unsuccessful_run_on_same_fort";
       timing: "after_unsuccessful_run_on_this_fort";
       amount: number;
+      /** First local failure is recorded even without an active source. */
+      limit?: "first_per_fort_per_runner_turn";
       visibility: Extract<EventVisibilityClass, "public">;
     };
 
