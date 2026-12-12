@@ -610,6 +610,13 @@ export function corpEconomyPriorityClass(
   if (signal.kind === "restore_income") return "P5";
   if (
     signal.kind === "develop_campaign" &&
+    signal.phase === "rez" &&
+    signal.cadence.kind === "fixed_source_cashout" &&
+    signal.deferVoluntaryCashout
+  )
+    return "P5";
+  if (
+    signal.kind === "develop_campaign" &&
     signal.cadence.kind === "repeatable_action_income" &&
     signal.payback.projectedNetCredits === 0
   )

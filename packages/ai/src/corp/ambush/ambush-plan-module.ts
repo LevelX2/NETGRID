@@ -1,3 +1,4 @@
+import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
 import { deckTactic } from "../../deck-tactics";
 import { publicRunnerTurnObservations } from "../../runtime/corp-fixed-tag-damage-operation-facts";
 import {
@@ -215,6 +216,22 @@ function currentEmptyRdRecovery(
   );
 }
 
+function visibleTrapTarget(
+  context: PlanSchedulerContext,
+  signal: CorpAmbushSignal,
+) {
+  const card = context.input.playerView.own.gripOrHq.find(
+    (c) => c.instanceId === signal.sourceInstanceId,
+  );
+  if (!card?.known || !card.definitionId) return false;
+  const effect = projectKnownCorpCardAccessEffect({
+    input: context.input,
+    sourceDefinitionId: card.definitionId,
+    sourceCard: card,
+  });
+  return effect.status === "complete" && effect.threatValue > 0;
+}
+
 function fundedAccessTrap(
   signal: CorpAmbushSignal,
   context: PlanSchedulerContext,
@@ -227,7 +244,8 @@ function fundedAccessTrap(
     !signal.defenseNeed?.fundingGap &&
     turn !== undefined &&
     deckTactic(context.input) === "access_traps" &&
-    publicRunnerTurnObservations(context.input, turn - 1).runs > 0
+    publicRunnerTurnObservations(context.input, turn - 1).runs > 0 &&
+    visibleTrapTarget(context, signal)
   );
 }
 

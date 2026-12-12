@@ -1,5 +1,6 @@
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { preferConcealedAccessEffect } from "./concealed-access-effect";
 import { corpStartIncomeProfile } from "./start-income-profile";
 import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -396,8 +397,14 @@ export function corpEconomyDevelopmentCampaigns(
           cost -
           fixedCashout.actions;
         if (input.playerView.own.credits >= cost && net > 0) {
+          const conceal = preferConcealedAccessEffect(
+            input,
+            card,
+            scoreProjects,
+          );
           signals.push({
             kind: "develop_campaign",
+            ...(conceal ? { deferVoluntaryCashout: true as const } : {}),
             needId: `economy-fixed-cashout:${card.instanceId}:rez`,
             sourceInstanceId: card.instanceId,
             sourceDefinitionId: card.definitionId,
@@ -419,7 +426,9 @@ export function corpEconomyDevelopmentCampaigns(
               expectedState: "installed_rezzed",
             },
             urgentForScore: false,
-            evidenceCode: "corp_conditional_one_use_source_cashout_after_rez",
+            evidenceCode: conceal
+              ? "deck_tactic:access_traps"
+              : "corp_conditional_one_use_source_cashout_after_rez",
           });
           return;
         }
