@@ -414,6 +414,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Install {card} at {server}, ICE 1 (innermost), for {credits} credits; rez separately",
   choicePromptIceReserve:
     "Install the spare part innermost before access? The Runner approaches it; rez remains a separate payment.",
+  choiceReturnSparePart: "Put {card} into Archives face up",
+  choicePromptSparePartReturn:
+    "Put a face-up spare part from this fort into Archives?",
   choicePrepareProgramReserve: "Set {card} aside as a spare part",
   choicePromptProgramReserve:
     "Prepare a program from your heap for installation on a later turn?",
@@ -1084,6 +1087,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} an {server}, ICE 1 (ganz innen), für {credits} Credits installieren; separat rezzen",
   choicePromptIceReserve:
     "Ersatzteil vor dem Zugriff ganz innen installieren? Der Runner nähert sich ihm; Rez bleibt eine eigene Zahlung.",
+  choiceReturnSparePart: "{card} offen ins Archiv legen",
+  choicePromptSparePartReturn:
+    "Ein offenes Ersatzteil dieses Forts ins Archiv legen?",
   choicePrepareProgramReserve: "{card} als Ersatzteil bereitstellen",
   choicePromptProgramReserve:
     "Ein Programm aus deinem Heap für die Installation in einem späteren Zug bereitstellen?",
@@ -1758,6 +1764,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Installer {card} à {server}, GLACE 1 (la plus intérieure), pour {credits} crédits ; activation séparée",
   choicePromptIceReserve:
     "Installer la pièce de rechange en position la plus intérieure avant l’accès ? Le Runner s’en approche ; l’activation reste un paiement séparé.",
+  choiceReturnSparePart: "Placer {card} face visible dans les Archives",
+  choicePromptSparePartReturn:
+    "Placer une pièce de rechange face visible de ce fort dans les Archives ?",
   choicePrepareProgramReserve: "Mettre {card} de côté comme pièce de rechange",
   choicePromptProgramReserve:
     "Préparer un programme de votre pile de défausse pour une installation lors d’un prochain tour ?",

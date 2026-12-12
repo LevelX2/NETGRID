@@ -1,4 +1,5 @@
 import type { GameState, LegalAction, PublicGameEvent } from "@netgrid/shared";
+import { SPARE_PART_RETURN_CHOICE } from "../run/successful-run-spare-part";
 import {
   ICE_RESERVE_SCORE,
   ICE_RESERVE_TURN,
@@ -14,6 +15,62 @@ export function publicIceReserveChanges(
   > = [];
   const p = action.payload,
     sourceId = p?.iceReserveSourceId;
+  if (typeof p?.beforeAccessRewardSourceId === "string") {
+    const source = before.cardInstances[p.beforeAccessRewardSourceId];
+    if (
+      !source ||
+      typeof p.beforeAccessRewardCredits !== "number" ||
+      typeof p.beforeAccessRewardServerId !== "string"
+    )
+      throw Error("before_access_reward_public_binding_invalid");
+    result.push({
+      status: "success_reward",
+      sourceDefinitionId: source.definitionId,
+      credits: p.beforeAccessRewardCredits,
+      serverId: p.beforeAccessRewardServerId as NonNullable<
+        (typeof result)[number]["serverId"]
+      >,
+    });
+  }
+  if (typeof p?.sparePartReturnSourceId === "string") {
+    const source = before.cardInstances[p.sparePartReturnSourceId];
+    const target =
+      typeof p.sparePartReturnTargetId === "string"
+        ? before.cardInstances[p.sparePartReturnTargetId]
+        : undefined;
+    if (
+      !source ||
+      !["sabotaged", "sabotage_declined"].includes(
+        String(p.sparePartReturnStatus),
+      ) ||
+      typeof p.sparePartReturnServerId !== "string" ||
+      (p.sparePartReturnStatus === "sabotaged" &&
+        (!target?.iceReserve ||
+          !target.faceup ||
+          !after.corp.archives.includes(target.instanceId)))
+    )
+      throw Error("spare_part_return_public_binding_invalid");
+    result.push({
+      status: p.sparePartReturnStatus as "sabotaged" | "sabotage_declined",
+      sourceDefinitionId: source.definitionId,
+      serverId: p.sparePartReturnServerId as NonNullable<
+        (typeof result)[number]["serverId"]
+      >,
+      ...(target ? { targetDefinitionId: target.definitionId } : {}),
+    });
+  }
+  if (
+    after.pendingChoice?.source === SPARE_PART_RETURN_CHOICE &&
+    after.pendingChoice.choiceId !== before.pendingChoice?.choiceId
+  ) {
+    if (!after.run || !after.pendingChoice.sourceCardDefinitionId)
+      throw Error("spare_part_return_opened_binding_missing");
+    result.push({
+      status: "sabotage_opened",
+      sourceDefinitionId: after.pendingChoice.sourceCardDefinitionId,
+      serverId: after.run.attackedServerId,
+    });
+  }
   if (typeof sourceId === "string") {
     const source = before.cardInstances[sourceId];
     const server = before.corp.servers.find((s) => s.root.includes(sourceId));
@@ -85,6 +142,7 @@ export function publicIceReserveChanges(
   for (const [id, card] of Object.entries(before.cardInstances)) {
     if (
       !card.iceReserve ||
+      p?.sparePartReturnTargetId === id ||
       after.cardInstances[id]?.iceReserve ||
       !after.corp.archives.includes(id)
     )

@@ -3558,6 +3558,18 @@ function appendMakeRunProjection(
     });
     overlay.functionSignals.push("economy.run_credits");
   }
+  if (effect.successfulRunBeforeAccessCreditGain !== undefined) {
+    overlay.effects.push({
+      kind: "economy",
+      scope: "runner",
+      timing: "successful_run",
+      resource: "credits",
+      target: "run.before_access_credit_gain",
+      amount: effect.successfulRunBeforeAccessCreditGain,
+      finite: true,
+    });
+    overlay.functionSignals.push("economy.burst_credit");
+  }
   if (effect.successfulRunRunnerCreditGain !== undefined) {
     overlay.effects.push({
       kind: "economy",

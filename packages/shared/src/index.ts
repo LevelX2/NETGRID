@@ -964,7 +964,11 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       | "score_returned"
       | "turn_opened"
       | "turn_declined"
-      | "turn_installed";
+      | "turn_installed"
+      | "success_reward"
+      | "sabotage_opened"
+      | "sabotage_declined"
+      | "sabotaged";
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
     serverId?: Exclude<ServerId, "new_remote">;
@@ -1300,6 +1304,7 @@ export type ChoicePresentationKey =
   | "ice_reserve_prepare"
   | "ice_reserve_turn"
   | "program_reserve"
+  | "spare_part_return"
   | "reserve_trade"
   | "corp_hand_archive_discard"
   | "card_effect_discard_from_grip"
@@ -2379,6 +2384,8 @@ export type RunState = {
   successfulRunRunnerTagGain?: number;
   successfulRunCorpDraw?: number;
   successfulRunRunnerCreditGain?: number;
+  successfulRunBeforeAccessCreditGain?: number;
+  successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
   /** Private Runner permutation before breach construction; consumed once. */

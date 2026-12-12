@@ -242,6 +242,12 @@ function resolvePendingChoiceDomain(
     host.run.resolveSuccessfulRunTagToll(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice.source === "successful_run.return_spare_part") {
+    if (!host.access.resolveSuccessfulRunSparePart)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.access.resolveSuccessfulRunSparePart(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "successful_run.program_reserve") {
     if (!host.access.resolveProgramReserve)
       throw new MissingChoiceResolverError(state.pendingChoice.source);

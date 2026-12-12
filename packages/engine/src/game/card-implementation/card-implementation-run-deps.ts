@@ -122,6 +122,15 @@ export function startRunForCardImplementation(
     serverId,
     forwardedOptions.accessCount ?? 1,
     {
+      ...(options.successfulRunBeforeAccessCreditGain !== undefined
+        ? {
+            successfulRunBeforeAccessCreditGain:
+              options.successfulRunBeforeAccessCreditGain,
+          }
+        : {}),
+      ...(options.successfulRunReturnSparePart !== undefined
+        ? { successfulRunReturnSparePart: options.successfulRunReturnSparePart }
+        : {}),
       ...(options.successfulRunAllowedServers
         ? { successfulRunAllowedServers: options.successfulRunAllowedServers }
         : {}),

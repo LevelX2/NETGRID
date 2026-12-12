@@ -21,12 +21,19 @@ export function iceReserveDetail(
       context.cardPresentationsById,
     );
     const noTarget = [
+      "success_reward",
+      "sabotage_opened",
+      "sabotage_declined",
       "preparation_opened",
       "preparation_declined",
       "turn_opened",
       "turn_declined",
     ].includes(change.status);
     const needsServer = [
+      "success_reward",
+      "sabotage_opened",
+      "sabotage_declined",
+      "sabotaged",
       "opened",
       "declined",
       "installed",

@@ -792,6 +792,7 @@ import { cardSpec as cardSpec787 } from "../specs/maintenance-window/mw_r72_nuri
 import { cardSpec as cardSpec788 } from "../specs/maintenance-window/mw_c70_mika-noll-receiving-clerk.card-spec";
 import { cardSpec as cardSpec789 } from "../specs/maintenance-window/mw_c71_from-prototype-to-production.card-spec";
 import { cardSpec as cardSpec790 } from "../specs/maintenance-window/mw_r73_spare-parts-catalogue.card-spec";
+import { cardSpec as cardSpec791 } from "../specs/maintenance-window/mw_r74_wheres-the-shipment.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1593,6 +1594,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec788,
   cardSpec789,
   cardSpec790,
+  cardSpec791,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5540,6 +5542,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1247,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r73_spare-parts-catalogue.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1248,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r74_wheres-the-shipment.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

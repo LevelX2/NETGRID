@@ -88,9 +88,30 @@ export function executeRunSequenceEffect(
           effect.successfulRunRdTopReorderCount < 1)
       )
         throw new Error("RUN_RD_REORDER_COUNT_INVALID");
+      if (
+        effect.successfulRunBeforeAccessCreditGain !== undefined &&
+        (!Number.isSafeInteger(effect.successfulRunBeforeAccessCreditGain) ||
+          effect.successfulRunBeforeAccessCreditGain < 0)
+      )
+        throw Error("RUN_BEFORE_ACCESS_CREDIT_AMOUNT_INVALID");
       const runResult = context.startRun(serverId, {
+        ...(effect.successfulRunBeforeAccessCreditGain !== undefined
+          ? {
+              successfulRunBeforeAccessCreditGain:
+                effect.successfulRunBeforeAccessCreditGain,
+            }
+          : {}),
+        ...(effect.successfulRunReturnSparePart !== undefined
+          ? {
+              successfulRunReturnSparePart: effect.successfulRunReturnSparePart,
+            }
+          : {}),
+
         ...(effect.successfulRunRdTopReorderCount !== undefined
-          ? { successfulRunRdTopReorderCount: effect.successfulRunRdTopReorderCount }
+          ? {
+              successfulRunRdTopReorderCount:
+                effect.successfulRunRdTopReorderCount,
+            }
           : {}),
         ...(effect.successfulRunAllowedServers
           ? { successfulRunAllowedServers: effect.successfulRunAllowedServers }

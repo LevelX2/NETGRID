@@ -906,7 +906,10 @@ export function deriveMechanicTokens(
         for (const effect of ability.effects ?? []) {
           if (effect.kind === "make_run") {
             tokens.add("start_run");
-            if ((effect.successfulRunRunnerCreditGain ?? 0) > 0)
+            if (
+              (effect.successfulRunRunnerCreditGain ?? 0) > 0 ||
+              (effect.successfulRunBeforeAccessCreditGain ?? 0) > 0
+            )
               tokens.add("successful_run_bonus");
           } else tokens.add(effect.kind);
         }

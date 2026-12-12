@@ -94,6 +94,48 @@ ICE-Rückgabe-/Swap-/Trashpfade löschen diese Bindung beim Verlassen.
 Bereitstellung und Einbau zeigen nur das gewählte öffentliche Teil;
 die private Quote erscheint nicht in nummerierten Spielerangeboten.
 
+## Erfolgreicher Run: Prämie und optionale Entnahme
+
+Der gemeinsame `make_run`-Vertrag hält
+`successfulRunBeforeAccessCreditGain` (nichtnegative ganze Credits) und
+`successfulRunReturnSparePart` (optional genau ein offenes Korp-Ersatzteil)
+unabhängig. Beide gehören zum erzeugten Run. Die vorhandene ursprüngliche
+Fortbindung gilt auch für diese Wirkungen; nach Umleitung, Misserfolg oder
+Abbruch entstehen keine Vorteile am falschen Fort oder in einem späteren Run.
+Der gewöhnliche `successfulRunRunnerCreditGain` ohne Zugriffsersatz bleibt
+eine Runende-Prämie mit eigenem Zeitpunkt.
+
+Vor dem Aufbau der Breach-Queue wird die Vorzugriffsprämie genau einmal durch
+`applyCreditGain` ausgeführt. Danach entsteht, falls zulässige Ziele bestehen,
+eine öffentliche Runner-Choice einschließlich ausdrücklichem Verzicht.
+Ohne Ziel und bei Verzicht bleibt die Prämie bestehen. Zulässige Teile besitzen
+eine offene Reservebindung auf einer aktuell am angegriffenen Fort
+installierten Korp-Karte. Gerezzter oder aktiver Host ist keine Voraussetzung.
+Andere Forts, gewöhnliches installiertes ICE und Hosts im Punktebereich sind
+ausgeschlossen. Der gemeinsame Zonenowner bewegt das Teil offen nach Archives
+und entfernt seine Reservebindung ohne Trashwirkung. Host und normale Zugriffe
+bleiben bestehen; ein Archives-Breach wird erst nach dieser Bewegung aufgebaut.
+
+Ergänzung des vorhandenen Umsetzungs-/Prüfplans:
+
+| Pfad                      | Vertrag und Owner                                                                                                                                                                                                                                                                                                                            |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter                 | `MakeRunEffectImplementation`, Effektinterpreter, Runtime-Adapter und `StartRunOptions`; Ausspielen einschließlich suspendierter Bank-Zahlung und normale aktivierte Fähigkeiten erhalten beide unabhängigen Felder. Der separat geschlossene Wartungs-Vorauszahlungspfad weist zusätzliche Runparameter weiterhin ausdrücklich zurück.      |
+| Erfolg und Choice         | `run-access-transition.ts` und `successful-run-spare-part.ts`; erst erfolgreiche Fortbindung, dann einmalige Zahlung, aktuelle Zielmenge und genau eine Auswahl, anschließend normale Zugriffserzeugung.                                                                                                                                     |
+| Zonenwechsel und Ergebnis | `moveCorpCardToArchivesFaceup` in `zone-mutation.ts` dient auch der bisherigen Rückgabe beim Hostverlust; `public-ice-reserve-context.ts` veröffentlicht tatsächliche Prämie, Auswahlbeginn, Verzicht und Entnahme ohne doppelte Rückgabemeldung.                                                                                            |
+| KI                        | Central-/Remote-Owner wählen den normalen Runkopf. `run-window-optional-choices.ts` erhält Root und Executor; `run-window-spare-part-return.ts` bewertet die angebotene öffentliche Reserve beim bestehenden Run-Owner. Der Druckpreis dient nur der begrenzten Materialbewertung, nicht als behauptete künftige Brech- oder Rezkostenquote. |
+| Darstellung               | Bestehende Choicepräsentation und `chronicle-ice-reserve.ts`; native und nummerierte Angebote sowie sichtbare Ergebnisse in DE/EN/FR aus beiden Sichten.                                                                                                                                                                                     |
+| Nachweise                 | `spare-part-return*.test.ts`, native KI-Fortsetzung und `spare-part-return-presentation.test.tsx`: Timing, fehlende/0/5 Credits unabhängig von Entnahme, suspendierte Zahlung, Quellen-/Ziel-/Versionsbindung, örtliche/fortfremde/gewertete/vor Erfolg eingebaute Teile, normale Zugriffe, Gegenbedingungen und Replay.                     |
+
+Die gemeinsame Run-Choice-Verzweigung erhält unabhängig davon den vorhandenen
+Pfad für `card_implementation.runner_installed_multi_trash`. Beide Familien
+binden ihre Auswahl an denselben bestehenden Run-Root und Executor und
+verwenden jeweils ihre fachliche Materialbewertung. Die kombinierte Prüfung
+umfasst `recall-container.native.test.ts`, `program-reserve.native.test.ts`
+und `spare-part-return.native.test.ts` sowie die Engine- und
+DE-/EN-/FR-Darstellungsregressionen der Ersatzteilentnahme und des
+Rückrufcontainers.
+
 ## Ausführbare Nachweise
 
 - `scored-ice-reserve.test.ts` und `scored-ice-reserve-boundaries.test.ts`

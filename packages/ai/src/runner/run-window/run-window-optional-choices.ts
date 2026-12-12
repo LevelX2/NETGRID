@@ -1,5 +1,6 @@
 import { runnerInstalledTrashSelection } from "./run-window-installed-trash";
 import { runnerProgramReserveSelection } from "./run-window-program-reserve";
+import { runnerSparePartReturnSelection } from "./run-window-spare-part-return";
 import { boundOwner } from "./run-window-choice-origin";
 import { boundRunnerRdReorderChoice } from "./run-window-rd-reorder-choice";
 import { runnerTagCreditSelection } from "./run-window-tag-credits";
@@ -30,6 +31,8 @@ function family(choice: PendingChoice | undefined) {
     choice.source === "card_implementation.runner_installed_multi_trash"
   )
     return "installed_trash" as const;
+  if (choice?.source === "successful_run.return_spare_part")
+    return "spare_part_return" as const;
   if (choice?.source === "successful_run.program_reserve")
     return "program_reserve" as const;
   if (choice?.source === "successful_run.tag_toll") return "tag_toll" as const;
@@ -181,6 +184,8 @@ export function bindRunnerOptionalRunChoice(
   let selectedOptionIds: string[];
   if (family(choice) === "installed_trash") {
     selectedOptionIds = runnerInstalledTrashSelection(input, action);
+  } else if (family(choice) === "spare_part_return") {
+    selectedOptionIds = runnerSparePartReturnSelection(input, action);
   } else if (family(choice) === "program_reserve") {
     selectedOptionIds = runnerProgramReserveSelection(input, action);
   } else if (family(choice) === "tag_toll") {

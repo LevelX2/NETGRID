@@ -77,6 +77,20 @@ export function ensureSpecialZones(state: GameState): SpecialZoneState {
   return state.specialZones;
 }
 
+/** A face-up zone move, without trash prevention or trash consequences. */
+export function moveCorpCardToArchivesFaceup(
+  state: GameState,
+  cardId: CardInstanceId,
+): void {
+  const card = state.cardInstances[cardId];
+  if (!card || card.owner !== "corp") throw Error("corp_archives_move_invalid");
+  removeFromAllZones(state, cardId);
+  state.corp.archives.unshift(cardId);
+  card.faceup = true;
+  card.rezzed = false;
+  card.zone = { side: "corp", zone: "archives" };
+}
+
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
   removePreparedIceEncountersForCard(state, cardId);
@@ -85,11 +99,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
     delete instanceBeforeMove.publiclyKnownInstallation;
   for (const [id, reserved] of Object.entries(state.cardInstances)) {
     if (reserved.iceReserve?.sourceCardId !== cardId) continue;
-    removeFromAllZones(state, id);
-    state.corp.archives.unshift(id);
-    reserved.faceup = true;
-    reserved.rezzed = false;
-    reserved.zone = { side: "corp", zone: "archives" };
+    moveCorpCardToArchivesFaceup(state, id);
   }
   // Moving the reserved card consumes its binding. Leaving the source returns
   // only still-bound cards, without invoking installed-card trash effects.
