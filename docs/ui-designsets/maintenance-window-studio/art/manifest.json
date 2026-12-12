@@ -180,9 +180,9 @@
       "artifactHash": "233903958a480f3cea4a2be5fb32776d4093a497a93b3aa09eaa211fc5e3c4bd",
       "status": "draft",
       "file": "mw-c13-1996.png",
-      "sha256": "db37dec53dbe7ed8c76b11cc672b3a24f991d1a0092cf850551b45da18b84258",
+      "sha256": "3056e46135c961b93972dadc488f0217c0bdbf76ccf08857697b414d0d0f0c09",
       "promptFile": "mw-c13-1996.prompt.txt",
-      "brief": "Der Waran kriecht aus dem Drahtgitter. Die gespaltete Zunge ragt fast aus dem Bild."
+      "brief": "Das Auge des Warans hält die einzige Lichtspur vor dem leeren Fort fest."
     },
     {
       "id": "mw-c14-1996",
@@ -208,9 +208,9 @@
       "artifactHash": "c5984c34f2adc190abb53710c7058fba252aeeac5009f273a79c819fb1ec8547",
       "status": "draft",
       "file": "mw-c15-1996.png",
-      "sha256": "623f0571124c10cd6d6ce433313721cf7dd791c7a666571c3ededc31f2965f92",
+      "sha256": "456690c00a157aa71a8abd733368a3ca6f0137398665cf87140b939ee0e5a5ff",
       "promptFile": "mw-c15-1996.prompt.txt",
-      "brief": "Das orange Gliedertier läuft wie ein Reißverschluss über ein Kabelbündel."
+      "brief": "Aus den Steckplätzen einer Platine wächst ein Tausendfüßler aus immer neuen Kontaktbeinen."
     },
     {
       "id": "mw-c16-1996",
@@ -334,9 +334,9 @@
       "artifactHash": "d40ea8c71f975928cfd0892db5c18071eedce1eb7a1c3fcf1858b19ab5f61757",
       "status": "draft",
       "file": "mw-c24-1996.png",
-      "sha256": "91fdb0d6e98c3196dcbbb18aac6cb0656b80da2eb04467e1c394a99404b69ea6",
+      "sha256": "4860da05a23588ae3efe5598ba25658f6f878e01e3e798efa79750ab53d816e3",
       "promptFile": "mw-c24-1996.prompt.txt",
-      "brief": "Die Messringe laufen über dem eingespannten Bauteil zusammen."
+      "brief": "Drei farbige Lichtkegel fallen an der Spitze eines Prüfkörpers zusammen."
     },
     {
       "id": "mw-c25-1996",
@@ -376,9 +376,9 @@
       "artifactHash": "a9ef470b14aba06cedc8f21a562f25f77f090c528e4c596549c53dec29850a2b",
       "status": "draft",
       "file": "mw-c27-1996.png",
-      "sha256": "b408c194452c5bf0b04ed0a8a5200ae9e79c34ed20ad1c40e376f121582a56a9",
+      "sha256": "df41b55bc85fe32dd7195aff337303fecf96d72f9b10803441e46774421dfc2b",
       "promptFile": "mw-c27-1996.prompt.txt",
-      "brief": "Vier helle Koffer treffen im nächtlichen Wareneingang ein."
+      "brief": "Vier beleuchtete Transportkisten passieren das winzige Fenster der nächtlichen Warenannahme."
     },
     {
       "id": "mw-c28-1996",
@@ -390,9 +390,9 @@
       "artifactHash": "d10bc5a1dcee13c96d8b4a74ddc3914c2dfbf0e1c6eea3f99490cbb16b4e708a",
       "status": "draft",
       "file": "mw-c28-1996.png",
-      "sha256": "e2c69eabff918d2093cab82b0b8977c1d751f00d5d892069ae2d721d2b7accd7",
+      "sha256": "d532aa0209aee63c048bc4fac4cc18ddcf832a7f934e3da3c66fadcfc2f53aa9",
       "promptFile": "mw-c28-1996.prompt.txt",
-      "brief": "Drei grinsende Gesichter und ein erhobener Daumen kommentieren den Geldsegen."
+      "brief": "Die ausgeschnittenen Köpfe des Vorstands nicken im selben Takt über der Renditekurve."
     },
     {
       "id": "mw-c29-1996",
@@ -516,9 +516,9 @@
       "artifactHash": "6fa286a7fd8c7c397be0a2c5b7e290bb0799fc16156dc711b50d1471f4a91731",
       "status": "draft",
       "file": "mw-c37-1996.png",
-      "sha256": "78f8ada07de84d08495020f92b9bc954cf152b66b9de3676d6330ffa4ec0b5c8",
+      "sha256": "de2b53a6327a4ffca4eba35d715828ff5c33829fc82a209579d01d0f9bf3c743",
       "promptFile": "mw-c37-1996.prompt.txt",
-      "brief": "Mit einer Ratsche zieht ein Techniker die Kupplungen fest."
+      "brief": "Zwei verrußte Baugruppen kommen im selben Ultraschallbad wieder zum Vorschein."
     },
     {
       "id": "mw-c38-1996",
@@ -698,9 +698,9 @@
       "artifactHash": "7bc9e40dd9a93ca7b5ee983ebe6a93131b50db606c66bbd7fe1efacc7e213f35",
       "status": "draft",
       "file": "mw-c50-1996.png",
-      "sha256": "2ddc770dd1906af2b38fd0079d694b026eca523f254f30d0ad11116f1bfadf98",
+      "sha256": "1221b685d6b00d0df4a0dd078d729f40df1cb5def4be77b9208f5e3dd35ecec8",
       "promptFile": "mw-c50-1996.prompt.txt",
-      "brief": "Zwei Generationen beobachten die Versuchspresse beim Zusammenfügen eines Werkstücks."
+      "brief": "Ein fleckiges Werksfoto zeigt Vater und Söhne vor einem haushohen Prozessorkern."
     },
     {
       "id": "mw-c51-1996",
@@ -754,9 +754,9 @@
       "artifactHash": "5ad12b71ca51d9eab0be7e910e3ca4909b73d5a94eef31e8406995a15b92654c",
       "status": "draft",
       "file": "mw-c54-1996.png",
-      "sha256": "4b7c4aca1dbf00ae06add72910e3c5fc616906bf859b2b5f414aaada09700039",
+      "sha256": "85831320840b9be1e1178f0b93dd4e6c3845253807ff6cb3a4b990a0c0ade8e1",
       "promptFile": "mw-c54-1996.prompt.txt",
-      "brief": "Die Zugangskontrolle prüft einen anonymen Ausweis mit einer riesigen Linse."
+      "brief": "Aus den Rillen eines Fingerabdrucks setzt sich ein zerrissenes Fahndungsfoto zusammen."
     },
     {
       "id": "mw-c55-1996",
@@ -838,9 +838,9 @@
       "artifactHash": "43faed20ad6d45c2f3cda6c64e7a787aceb2e0521ea948ab9b5ab8ee364f8e74",
       "status": "draft",
       "file": "mw-r01-1996.png",
-      "sha256": "6777264546ba0399a7c69272b80adc8e82f5ef239b04cef7485bcc10d3348e7b",
+      "sha256": "fcf51eb67518c92703e3b11bd8e14a4964f7fc748e3bc151042b65a5487879b3",
       "promptFile": "mw-r01-1996.prompt.txt",
-      "brief": "Ein verschlungenes Band dringt zwischen die Rippen des Gatters."
+      "brief": "Ein flüssiges Band fädelt sich durch die starre Geometrie eines Code-Tors."
     },
     {
       "id": "mw-r02-1996",
@@ -1006,9 +1006,9 @@
       "artifactHash": "fe19ac18fc7e37746a59d7587c8fc1d630b206de4f4a986a12d14106741d065a",
       "status": "draft",
       "file": "mw-r13-1996.png",
-      "sha256": "5136196f845b0b6327413273c0bbd294678ca78b056961b173113997e980f99a",
+      "sha256": "d6cda8ed64397634a15ee9de269238674468fe44b69b987b5aae7d0ceba30177",
       "promptFile": "mw-r13-1996.prompt.txt",
-      "brief": "Der Notfallwagen fängt einen violetten Störimpuls im Vorbeifahren ab."
+      "brief": "Auf dem regennassen Boden eilt das Spiegelbild eines medizinischen Gerätewagens voraus."
     },
     {
       "id": "mw-r14-1996",
@@ -1104,9 +1104,9 @@
       "artifactHash": "04cd03cfb5f5a72f0ca5588fbf8a9a8ddad62a509ed107bc0e0e7b64b1ceffd2",
       "status": "draft",
       "file": "mw-r20-1996.png",
-      "sha256": "52e1f7bb4a0a6c79c0495f0658b000e52f0c4217a8e175b2a7d7db5f678a0b40",
+      "sha256": "67d5dcb147abc7f46482603fb5ae6fa2550ab2299ad165db45570e748ced50e6",
       "promptFile": "mw-r20-1996.prompt.txt",
-      "brief": "Drei Techniker beugen sich gleichzeitig über die Ausrüstung."
+      "brief": "Aus der Sicht eines geöffneten Decks werden drei Werkzeuge gleichzeitig ins Licht gehalten."
     },
     {
       "id": "mw-r21-1996",
@@ -1132,9 +1132,9 @@
       "artifactHash": "263b76007d050a4949cc80854de433cb3e7d56e4870b1aa898ff01f73b5c146e",
       "status": "draft",
       "file": "mw-r22-1996.png",
-      "sha256": "597cc57c7ee968e6126455d01cd53db8096b59e1e3a6a230799c4d55135f7447",
+      "sha256": "eb89c7bfa2b21d8e6d40d176dc31d3b7461935b50b7163e4b80510818d2d39af",
       "promptFile": "mw-r22-1996.prompt.txt",
-      "brief": "Ein erhobener Handteller verdeckt dem Überwachungsgerät den Blick auf die Seitentür."
+      "brief": "Auf dem Überwachungsbild eines leeren Tresens ist im feuchten Glasrand noch ein Auge zu sehen."
     },
     {
       "id": "mw-r23-1996",
@@ -1160,9 +1160,9 @@
       "artifactHash": "f666a5b295049b0158b3a163e0f46b153f2cdd0088974199fc07ad11047e717b",
       "status": "draft",
       "file": "mw-r24-1996.png",
-      "sha256": "3d96d0671a716e05066bbe2783ef06148ae3e84dfde24d61376ae2fc0a145501",
+      "sha256": "2c100f4269a4ec7e8772d43c0cd68fc7dac5203f61c93d9a273540f414721a94",
       "promptFile": "mw-r24-1996.prompt.txt",
-      "brief": "Der Runner greift hinter der Ausgabeklappe nach seinem Gewinn."
+      "brief": "Vier goldene Scheiben rollen aus dem Schatten einer unberührten Datentür davon."
     },
     {
       "id": "mw-r25-1996",
@@ -1188,9 +1188,9 @@
       "artifactHash": "98377f3ca706e502653a6700b8c10db5cc7548b9c3ac411d09b4a3b19f1b763d",
       "status": "draft",
       "file": "mw-r26-1996.png",
-      "sha256": "4d85978ce7fbc96028eeae4b5f66b85e67bf6ce37012cb15e88a364bad25c1a9",
+      "sha256": "84e3e270e1912e7bb51f6672e8f0ff240af44122828e1079b308d74f299b8c54",
       "promptFile": "mw-r26-1996.prompt.txt",
-      "brief": "Ein Fahrradkurier streckt vier unbeschriftete Umschläge in den Vordergrund."
+      "brief": "Ein verschnürtes Paket wirft vier lange Schatten in den leeren Hausflur."
     },
     {
       "id": "mw-r27-1996",
@@ -1230,9 +1230,9 @@
       "artifactHash": "5c9a64ca650610cab14938355c18912ad9cebb6155b02764a4e2fea3c71f07ab",
       "status": "draft",
       "file": "mw-r29-1996.png",
-      "sha256": "b892059a390b468383efd3d1f6bc2c4a44cb7e2abdf4c2f1ce8b3056f4065496",
+      "sha256": "cd813bde1c573694fdb0768defa459bf478b38915bd0c1a18b01c35eed5f25c7",
       "promptFile": "mw-r29-1996.prompt.txt",
-      "brief": "Die Runnerin vergleicht die beiden Module unmittelbar über dem offenen Deck."
+      "brief": "Der Spiegel im geöffneten Deck zeigt schon das rote Modul, während das helle noch im Sockel sitzt."
     },
     {
       "id": "mw-r30-1996",
@@ -1258,9 +1258,9 @@
       "artifactHash": "02629ec19cd6f4325dbd29f18879bb3820f6ad4569e36910608e6500818d6c2a",
       "status": "draft",
       "file": "mw-r31-1996.png",
-      "sha256": "1d97c64a5fba3108d082854607680f42ae46dfe40ca911e07878382d7d02fcdd",
+      "sha256": "666cf61495f4e5a25bb19e83f2afe765398b40ce76bb7f2ba744236b2453a705",
       "promptFile": "mw-r31-1996.prompt.txt",
-      "brief": "Ein geübter Handgriff ordnet die durchscheinenden Karten am Lesegerät."
+      "brief": "Die obersten drei Ebenen eines Datenstapels wechseln in der Luft ihren Platz."
     },
     {
       "id": "mw-r32-1996",
@@ -1314,9 +1314,9 @@
       "artifactHash": "64e704b8253346737423d4b3c84fd7b67bf0679569e9b9d0c7d9dd9011070559",
       "status": "draft",
       "file": "mw-r35-1996.png",
-      "sha256": "7f42b44c0b518ec4b755d35cd71a6d1cf456be366cf8839587a59008deed77a2",
+      "sha256": "892cbe4298adc9143a6e76f20cc0fb7b6d8224f905242377ab3c369a9fb7bc4f",
       "promptFile": "mw-r35-1996.prompt.txt",
-      "brief": "Über dem übersteuerten Deck kräuselt sich der Rauch zu einer Fratze."
+      "brief": "Über einem durchgebrannten Anschluss teilt sich der Rauch in zwei Fenster mit Blick auf die Konzernstadt."
     },
     {
       "id": "mw-r36-1996",
@@ -1412,9 +1412,9 @@
       "artifactHash": "f745aecbfe7ec86fe5ed1dbeea055c6d08ccf4996196bc8c31ce51659fb99811",
       "status": "draft",
       "file": "mw-r42-1996.png",
-      "sha256": "cb2dcf33b08959ded33e27897db0101f946432bacd710d61e2be66c1b4b3ea7c",
+      "sha256": "78077687b00ffd638dc0c34381168c87a0cdc19af3d06d618812c9931df8871e",
       "promptFile": "mw-r42-1996.prompt.txt",
-      "brief": "Der Schild fängt die Klaue ab. Im Schutz des Leibwächters bleibt Platz für ein kleines grünes Programm."
+      "brief": "Ein hünenhafter Schatten schützt ein kleines Licht vor dem grellen Suchstrahl."
     },
     {
       "id": "mw-r43-1996",
@@ -1524,9 +1524,9 @@
       "artifactHash": "32f961ac296446f2ef7462182b2d7fb87bcac4e8faf6889ab03ab7b6a81f90cc",
       "status": "draft",
       "file": "mw-r50-1996.png",
-      "sha256": "e20a94d1b3b8154578d45b59a3310e4f693389a25ad9e3869838066d1518bfdc",
+      "sha256": "559003aa5534f46088a6394ec05452dc902934dcadfaeccfb8d8ca5730c23398",
       "promptFile": "mw-r50-1996.prompt.txt",
-      "brief": "Beim Ausschlag des Zeigers zerfällt das Gesicht der Testperson in Bildzeilen."
+      "brief": "Zwei Messkurven lösen sich vom Profil einer Testperson und schlagen aus."
     },
     {
       "id": "mw-r51-1996",
@@ -1538,9 +1538,9 @@
       "artifactHash": "36d004f72a77a3b857bb2c58cc58763bb8a8c9b266c66769b14682a809574e13",
       "status": "draft",
       "file": "mw-r51-1996.png",
-      "sha256": "54036bfa8aa267dc3619a1ad308b2f14cd349c5dcd7192647d8177977c885f97",
+      "sha256": "15e89f701a089f527550bf3c2181a5f64e8ef00c8cc41b7206103385639c4ead",
       "promptFile": "mw-r51-1996.prompt.txt",
-      "brief": "Der Blick geht aus der Buchse direkt auf die Steckerstifte und den Runner dahinter."
+      "brief": "Eine winzige Person setzt über einen Strombogen zwischen zwei gewaltigen Kontakten."
     },
     {
       "id": "mw-r52-1996",
@@ -1622,9 +1622,9 @@
       "artifactHash": "37da1ca1e266025be15dc26e5a594a6ce8e914a780b449e87a6a10fdb83e670b",
       "status": "draft",
       "file": "mw-r57-1996.png",
-      "sha256": "6c03ba1ffaf06b30fe0a7726ec836c102a1bf2a58c2ced5a8c78d292fc503628",
+      "sha256": "05d77ee5b289b78093b9238aac4503b6bd8c6a6af9e5337b74d6bfc6d6bb6805",
       "promptFile": "mw-r57-1996.prompt.txt",
-      "brief": "Aus dem offenen Puppenmund löst sich ein zweites Gesicht aus Schallwellen."
+      "brief": "Ein stummer Porzellankopf wirft einen Schatten, der an seiner Stelle spricht."
     },
     {
       "id": "mw-r58-1996",
