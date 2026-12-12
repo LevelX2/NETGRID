@@ -1,4 +1,4 @@
-import type { LegalAction } from "./index";
+import type { LegalAction } from "./legal-actions";
 
 /** Validates the actor-private binding; contains no resource or strategy choice. */
 export function corpInstalledCardCostQuote(action: LegalAction) {

@@ -1,7 +1,7 @@
 import type {
   TraceCorpPaymentChoice,
   TraceCorpPaymentSourceOffer,
-} from "./index";
+} from "./trace-state";
 
 type PaymentAmount = Pick<TraceCorpPaymentSourceOffer, "kind" | "maxAmount"> & {
   amount: number;
