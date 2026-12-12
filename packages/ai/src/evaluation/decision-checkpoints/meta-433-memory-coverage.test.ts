@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-433-g1-d208.json";
 import boundChoice from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-433-g1-d209.json";
@@ -26,38 +27,44 @@ function fixture(capture: unknown) {
 it("SP-366 distinguishes canonical Wall and Code-Gate functions before binding the MU sacrifice", () => {
   const input = fixture(checkpoint);
   const rig = input.playerView.own.rig!;
-  expect(
-    visibleBreakerRoles(
-      rig.find((x) => x.definitionId === 153)!,
-    ),
-  ).toEqual(["decoder"]);
-  const action = input.legalActions.find((x) => x.type === "install_card")!;
-  const decision = chooseAiAction(input);
-  expect(decision).toMatchObject({
-    actionId: action.actionId,
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId:
-          "pde8a64nmn1hkbrzgi9sbuf6fo",
-        leafExecutorInstanceId:
-          "pde8a64nmn1hkbrzgi9sbuf6fo",
-        route: {
-          actionId: action.actionId,
-          stateVersion: input.playerView.stateVersion,
-        },
-      },
+  expect(visibleBreakerRoles(rig.find((x) => x.definitionId === 153)!)).toEqual(
+    ["decoder"],
+  );
+  const breaker = input.playerView.own.gripOrHq.find(
+    (c) => c.definitionId === 137,
+  )!;
+  const sacrifice = rig.find((c) => c.definitionId === 158)!;
+  const { root, executor, action, plan } = expectCurrentPlanBinding(
+    input,
+    chooseAiAction(input),
+    {
+      root: "runner.rig_and_coverage",
+      target: { kind: "capability", id: "breaker_sentry" },
+    },
+  );
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(plan.route).toMatchObject({ capabilityId: "install_breaker_sentry" });
+  expect(action).toMatchObject({
+    type: "install_card",
+    source: breaker.instanceId,
+    costs: [{ clicks: 1, credits: 2 }],
+    payload: {
+      cardId: breaker.instanceId,
+      runnerProgramTrashBeforeInstall: true,
     },
   });
   expect(
     residentPlanPortfolioSnapshot(input)?.selectedActionOrigin,
   ).toMatchObject({
+    rootPlanInstanceId: root.instanceId,
+    executorInstanceId: executor.instanceId,
+    sourceCardInstanceId: breaker.instanceId,
     selectedActionId: action.actionId,
     selectedAtStateVersion: input.playerView.stateVersion,
     requiredMemoryToFree: 1,
     selectedCards: [
       {
-        cardInstanceId: "cz5",
+        cardInstanceId: sacrifice.instanceId,
         memoryCost: 1,
       },
     ],
@@ -66,11 +73,55 @@ it("SP-366 distinguishes canonical Wall and Code-Gate functions before binding t
 
 it("does not reopen an already bound historical memory choice", () => {
   const input = fixture(boundChoice);
-  expect(chooseAiAction(input)).toMatchObject({
-    actionId: "rn",
+  const choice = input.playerView.pendingChoice!;
+  const origin = residentPlanPortfolioSnapshot(input)!.selectedActionOrigin!;
+  const decoder = input.playerView.own.rig!.find(
+    (c) => c.definitionId === 153,
+  )!;
+  expect(origin).toMatchObject({
+    immediateChoicePolicy: "resolve_runner_program_trash_before_install",
+    selectedCards: [{ cardInstanceId: decoder.instanceId, memoryCost: 1 }],
+  });
+  expect(choice.continuation).toMatchObject({
+    family: "runner_program_trash_before_install",
+    sourceCardDefinitionId: 137,
+    originActionId: origin.selectedActionId,
+  });
+  const option = choice.options.find((o) => o.value === decoder.instanceId)!;
+  const decision = chooseAiAction(input);
+  const action = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  expect(action).toMatchObject({
+    type: "resolve_choice",
+    source: "game_rule",
+    costs: [],
+    expiresAtStateVersion: input.playerView.stateVersion,
+    choiceRequirements: [
+      {
+        choiceId: choice.choiceId,
+        optionIds: expect.arrayContaining([option.id]),
+      },
+    ],
+  });
+  expect(decision).toMatchObject({
     fallbackUsed: false,
+    timeoutUsed: false,
     selectedChoices: {
-      selectedOptionIds: ["card_cy2"],
+      choiceId: choice.choiceId,
+      selectedOptionIds: [option.id],
+    },
+  });
+  expect(decision.decisionDebug!.planFirstDecision).toMatchObject({
+    rootPlanInstanceId: origin.rootPlanInstanceId,
+    leafExecutorInstanceId: origin.executorInstanceId,
+    selectedStep: {
+      planInstanceId: origin.executorInstanceId,
+      stepId: choice.choiceId,
+    },
+    executionOrigin: {
+      windowId: choice.choiceId,
+      stateVersion: input.playerView.stateVersion,
     },
   });
 });

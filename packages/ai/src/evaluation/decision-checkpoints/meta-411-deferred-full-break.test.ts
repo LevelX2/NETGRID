@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import fixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-411-deferred-full-break-d388.json";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
@@ -90,11 +91,17 @@ describe("meta 411 conditional next-encounter full break", () => {
       runtime,
     );
     const result = chooseAiAction(input, { runnerTurnPlannerMode: "cutover" });
-    expect(result.actionId).toBe("rs.r1");
-    expect(result.fallbackUsed).toBe(false);
-    expect(input.legalActions.some((a) => a.actionId === result.actionId)).toBe(
-      true,
-    );
+    const { root, executor, action } = expectCurrentPlanBinding(input, result, {
+      root: "runner.contest_remote",
+      target: { kind: "server", id: "r1" },
+    });
+    expect(root.instanceId).toBe(executor.instanceId);
+    expect(action).toMatchObject({
+      type: "start_run",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+      payload: { serverId: "r1" },
+    });
     const debug = result.decisionDebug!.planFirstDecision!;
     expect(debug.selectedPlan!.moduleId).toBe("runner.contest_remote");
     expect(debug.selectedStep!.planInstanceId).toBe(

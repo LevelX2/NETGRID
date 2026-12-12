@@ -1,5 +1,6 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
+
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-405-configurable-breaker-coverage.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -21,29 +22,35 @@ it("SP-250 binds the legal configurable breaker installation to the missing deco
     input.ownDeckSnapshot!.deckSnapshotId,
     runtime,
   );
+  const fubar = input.playerView.own.gripOrHq.find(
+    (c) => c.definitionId === 146,
+  )!;
   const install = input.legalActions.find(
     (a) =>
       a.type === "install_card" &&
-      referencesDefaultDeckCard(a.source, 146) &&
+      a.source === fubar.instanceId &&
       a.payload?.runnerProgramTrashBeforeInstall !== true,
   )!;
-  expect(install.expiresAtStateVersion).toBe(281);
-  const d = chooseAiAction(input);
-  expect(d).toMatchObject({
-    actionId: install.actionId,
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        route: {
-          actionId: install.actionId,
-          stateVersion: 281,
-          capabilityId: "install_breaker_code_gate",
-        },
-        leafExecutorInstanceId:
-          "p5s1qdgqrafrs3n2kss1t9ct7m",
-      },
+  const { root, executor, action, plan } = expectCurrentPlanBinding(
+    input,
+    chooseAiAction(input),
+    {
+      root: "runner.contest_remote",
+      target: { kind: "server", id: "r1" },
+      executor: "runner.rig_and_coverage",
     },
+  );
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "capability", id: "breaker_code_gate" },
+  });
+  expect(action).toMatchObject({
+    actionId: install.actionId,
+    costs: [{ clicks: 1, credits: 10 }],
+    payload: { cardId: fubar.instanceId },
+  });
+  expect(plan.route).toMatchObject({
+    capabilityId: "install_breaker_code_gate",
   });
 });
 
