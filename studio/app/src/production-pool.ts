@@ -1,0 +1,207 @@
+import { execFileSync } from "node:child_process";
+import {
+  existsSync,
+  readFileSync,
+  mkdirSync,
+  copyFileSync,
+  realpathSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { ensure } from "./validation.ts";
+import { assertSharedProductionRepository } from "./shared-production.ts";
+import type { CardProduction } from "./production-contract.ts";
+import type { WorkerOutput } from "./adapter.ts";
+import {
+  readAuthoringCatalog,
+  authoringCatalogPath,
+} from "./authoring-sources.ts";
+
+const git = (cwd: string, ...args: string[]) =>
+  execFileSync("git", args, {
+    cwd,
+    encoding: "utf8",
+    windowsHide: true,
+  }).trim();
+const record = (p: CardProduction) =>
+  path.join(p.jobDirectory, "worker-output.json");
+function write(file: string, data: unknown) {
+  const temp = file + "." + randomUUID() + ".tmp";
+  writeFileSync(temp, JSON.stringify(data) + "\n");
+  renameSync(temp, file);
+}
+export function checkWorker(p: CardProduction) {
+  const dir = p.workspace;
+  assertSharedProductionRepository(dir);
+  const common = (repo: string) =>
+    realpathSync(
+      path.resolve(repo, git(repo, "rev-parse", "--git-common-dir")),
+    );
+  ensure(
+    [1, 2, 3].includes(p.workerSlot!) &&
+      git(dir, "branch", "--show-current") ===
+        "codex/studio-worker-" + p.workerSlot &&
+      common(dir) === common(p.sourceRepository) &&
+      realpathSync(dir) !== realpathSync(p.sourceRepository),
+    "PRODUCTION_WORKER_INVALID",
+    "Arbeitskopie, Repository und reservierter Worker stimmen nicht überein.",
+    409,
+  );
+}
+
+export function startWorker(p: CardProduction, head: string) {
+  checkWorker(p);
+  ensure(
+    !git(p.workspace, "status", "--porcelain"),
+    "PRODUCTION_WORKER_DIRTY",
+    "Der Worker enthält ungesicherte Vorarbeit.",
+    409,
+  );
+  git(p.workspace, "merge", "--ff-only", head);
+  ensure(
+    git(p.workspace, "rev-parse", "HEAD") === head,
+    "PRODUCTION_WORKER_DIVERGED",
+    "Worker und Produktionsbranch sind auseinander gelaufen.",
+    409,
+  );
+}
+
+// Only move a worker's index after proving that every byte in the checkout
+// is already present in the published commit. Never discard worktree files.
+export function recoverWorker(
+  p: CardProduction,
+  approvalHash: string,
+): WorkerOutput | null {
+  if (!existsSync(record(p))) return null;
+  const { commit, base, output, workspace } = JSON.parse(
+    readFileSync(record(p), "utf8"),
+  );
+  const head = git(p.workspace, "rev-parse", "HEAD");
+  ensure(
+    workspace === p.workspace &&
+      (head === base || head === commit) &&
+      output.productionEvidence?.stage === "implementation" &&
+      output.productionEvidence.approvalHash === approvalHash &&
+      output.productionEvidence.artifactHash === p.artifact.hash,
+    "PRODUCTION_WORKER_BINDING",
+    "Gesicherte Codeprüfung gehört zu einer anderen Arbeitskopie oder Freigabe.",
+    409,
+  );
+  if (git(p.sourceRepository, "rev-parse", "HEAD") === base) {
+    ensure(
+      !git(p.sourceRepository, "status", "--porcelain") &&
+        git(p.workspace, "rev-parse", commit + "^") === base,
+      "PRODUCTION_WORKER_UNPUBLISHED",
+      "Gemeinsame Quelle vor der Übernahme verändert.",
+      409,
+    );
+    git(p.sourceRepository, "merge", "--ff-only", commit);
+  }
+  git(p.sourceRepository, "merge-base", "--is-ancestor", commit, "HEAD");
+  ensure(
+    !git(p.workspace, "diff", "--name-only", commit) &&
+      !git(p.workspace, "ls-files", "--others", "--exclude-standard"),
+    "PRODUCTION_WORKER_DRIFT",
+    "Der Worker enthält Änderungen außerhalb der geprüften Übernahme.",
+    409,
+  );
+  if (head !== commit) git(p.workspace, "reset", "--mixed", "--quiet", commit);
+  return output;
+}
+export function workerTree(p: CardProduction) {
+  git(p.workspace, "add", "-A");
+  git(p.workspace, "diff", "--cached", "--check");
+  return git(p.workspace, "write-tree");
+}
+
+export function publishWorker(
+  p: CardProduction,
+  output: WorkerOutput,
+  tree: string,
+) {
+  const job = JSON.parse(
+    readFileSync(path.join(p.jobDirectory, "job.json"), "utf8"),
+  );
+  ensure(
+    job.workspace === p.workspace &&
+      job.base === git(p.workspace, "rev-parse", "HEAD") &&
+      job.base === git(p.sourceRepository, "rev-parse", "HEAD") &&
+      job.approvalHash === output.productionEvidence?.approvalHash &&
+      job.artifactHash === p.artifact.hash &&
+      workerTree(p) === tree,
+    "PRODUCTION_WORKER_DRIFT",
+    "Quellen oder Arbeitskopie wurden seit der Prüfung verändert.",
+    409,
+  );
+  const commit = git(
+    p.workspace,
+    "commit-tree",
+    tree,
+    "-p",
+    job.base,
+    "-m",
+    `NETGRID Studio ${path.basename(p.jobDirectory)} implementation ${job.artifactHash}`,
+  );
+  write(record(p), { commit, base: job.base, workspace: p.workspace, output });
+  recoverWorker(p, job.approvalHash);
+}
+
+export function prepareIllustration(p: CardProduction, approvalHash: string) {
+  const root = p.workspace;
+  const binding = path.join(p.jobDirectory, "illustration.json");
+  ensure(
+    root === path.join(p.jobDirectory, "illustration"),
+    "PRODUCTION_ART_WORKSPACE",
+    "Ungültiger Illustrationsordner.",
+    409,
+  );
+  if (existsSync(binding)) {
+    const prior = JSON.parse(readFileSync(binding, "utf8"));
+    ensure(
+      prior.approvalHash === approvalHash &&
+        prior.hash === p.artifact.hash &&
+        existsSync(root),
+      "PRODUCTION_ART_BINDING",
+      "Gespeicherte Illustration gehört zu einer anderen Freigabe.",
+      409,
+    );
+    return;
+  }
+  const source = p.sourceRepository;
+  const catalog = readAuthoringCatalog(source);
+  const copy = (file: string) => {
+    const dest = path.join(root, file);
+    mkdirSync(path.dirname(dest), { recursive: true });
+    copyFileSync(path.join(source, file), dest);
+  };
+  for (const file of [
+    "AGENTS.md",
+    authoringCatalogPath,
+    ...catalog.documents.map((d) => d.path),
+  ])
+    copy(file);
+  // Only this card's original artwork belongs in the isolated authoring folder.
+  for (const suffix of ["", "type-variants"]) {
+    const dir = path.join(catalog.rendering.artworkDirectory, suffix);
+    const file = path.join(dir, "manifest.json");
+    const manifest = JSON.parse(readFileSync(path.join(source, file), "utf8"));
+    manifest.assets = manifest.assets.filter(
+      (a: { cardId: string }) => a.cardId === p.artifact.artifactId,
+    );
+    mkdirSync(path.join(root, dir), { recursive: true });
+    for (const entry of manifest.assets)
+      for (const name of [entry.file, entry.promptFile]) {
+        ensure(
+          path.basename(name) === name,
+          "PRODUCTION_ART_PATH",
+          "Ungültige Bilddatei.",
+          422,
+        );
+        copy(path.join(dir, name));
+      }
+    write(path.join(root, file), manifest);
+  }
+  write(binding, { hash: p.artifact.hash, approvalHash });
+}

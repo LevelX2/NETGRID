@@ -590,9 +590,11 @@ Die Kartenressourcen lesen diese Quelle im Hintergrund nach der Übernahme
 eines Arbeitsstands. Ein manueller Reload liest die UI und ihre Quellen neu,
 auch bei gleicher Set- und Datenbankrevision.
 
-Die produktiven Kartenstufen schreiben direkt im gemeinsamen Studio-Worktree.
-Ein Auftrag hält den Schreibplatz bis zum geprüften Stufenabschluss. Der
-Controller speichert das Ergebnis auf dem Arbeitsbranch. Die Übernahme nach
+Der Controller reserviert für bis zu drei freigegebene Karten je einen
+Code-Worktree. Ein zusätzlicher Illustrationsauftrag kann im eigenen
+Auftragsordner laufen. Code und Bild beruhen auf derselben Freigabe und
+werden getrennt geprüft. Das Layout wartet auf beide Annahmen. Jede Änderung
+am gemeinsamen Produktionsbranch wird einzeln übernommen. Die Übernahme nach
 `main` erfordert einen ausdrücklichen Nutzerauftrag.
 
 Explizite Pause und Abbruch werden beachtet. Nach einem Controllerneustart

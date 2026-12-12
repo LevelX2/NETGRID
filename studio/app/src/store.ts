@@ -222,6 +222,7 @@ export class StudioStore {
     runtimeRepository: string;
     workspaceRoot: string;
     sharedWorkspace?: true;
+    workerRoot?: string;
   } | null;
   dataDirectory: string;
   projects: SetProjectRepository;
@@ -248,6 +249,7 @@ export class StudioStore {
         runtimeRepository: string;
         workspaceRoot: string;
         sharedWorkspace?: true;
+        workerRoot?: string;
       };
       cardReferences?: CardReferenceCorpus;
       designDefaults?: { body: string; hash: string; sourcePath: string };
@@ -614,7 +616,10 @@ export class StudioStore {
   writeMeta(key: string, value: unknown): void {
     this.writeEncodedMeta(key, JSON.stringify(value));
   }
+  // Monotonic invalidation within this controller. Heartbeats only update owner.
+  dispatchRevision = 0;
   private writeEncodedMeta(key: string, value: string): void {
+    if (key !== "owner") this.dispatchRevision++;
     this.db
       .prepare(
         "INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
@@ -3142,7 +3147,7 @@ export class StudioStore {
         });
         if (productionEvidence?.faces)
           session.production.faces = productionEvidence.faces;
-        if (session.production.sharedWorkspace)
+        if (this.readMeta<string>("shared-production-owner") === task.id)
           this.writeMeta("shared-production-owner", null);
       }
       if (binding.kind === "specialist") {
@@ -8881,10 +8886,12 @@ export class StudioStore {
   claim(environment: unknown): { task: Task; input: AgentInput } | null {
     return this.transaction((state) => {
       const limit = state.run?.limits.concurrency ?? 0;
-      if (
-        state.tasks.filter((task) => task.status === "running").length >= limit
-      )
-        return null;
+      const running = state.tasks.filter((task) => task.status === "running");
+      const extraArt = this.production?.workerRoot && limit === 3;
+      if (running.length >= limit + (extraArt ? 1 : 0)) return null;
+      // One snapshot per dispatch, even with many queued cards.
+      const data = this.basicDesignState();
+      const byRun = new Map(data.sessions.map((order) => [order.runId, order]));
       const runningCount = (run: Run) =>
         state.tasks.filter(
           (task) => task.runId === run.id && task.status === "running",
@@ -8893,7 +8900,7 @@ export class StudioStore {
         .filter(
           (run) =>
             run.status === "running" &&
-            (run.id === state.run?.id || this.basicDesignForRun(run.id)),
+            (run.id === state.run?.id || byRun.has(run.id)),
         )
         .sort(
           (a, b) =>
@@ -8901,7 +8908,13 @@ export class StudioStore {
             a.createdAt.localeCompare(b.createdAt),
         );
       for (const run of runs) {
-        const selected = this.claimRun(state, run, environment);
+        const selected = this.claimRun(
+          state,
+          run,
+          environment,
+          data,
+          byRun.get(run.id),
+        );
         if (selected) return selected;
       }
       return null;
@@ -8911,12 +8924,13 @@ export class StudioStore {
     state: State,
     run: Run,
     environment: unknown,
+    data: BasicDesignState,
+    basic: BasicDesignSession | undefined,
   ): { task: Task; input: AgentInput } | null {
     if (run.status !== "running") return null;
     const workflow = this.workflow();
     if (workflow && workflow.runId === run.id && workflow.status !== "active")
       return null;
-    const basic = this.basicDesignForRun(run.id);
     const basicRun = basic?.runId === run.id;
     if (basicRun && basic.returnToBasic) return null;
     const sharedOwner = this.readMeta<string>("shared-production-owner");
@@ -8924,6 +8938,7 @@ export class StudioStore {
       basicRun &&
       basic.status === "producing" &&
       basic.production?.sharedWorkspace &&
+      !this.production?.workerRoot &&
       sharedOwner &&
       !state.tasks.some(
         (task) => task.runId === run.id && task.id === sharedOwner,
@@ -9215,6 +9230,17 @@ export class StudioStore {
       }
       return null;
     }
+    const running = state.tasks.filter((t) => t.status === "running");
+    const illustrating = (t: Task) =>
+      t.basicDesign?.productionStage === "illustration";
+    if (
+      this.production?.workerRoot &&
+      state.run?.limits.concurrency === 3 &&
+      (illustrating(task)
+        ? running.some(illustrating)
+        : running.filter((t) => !illustrating(t)).length >= 3)
+    )
+      return null;
     const role = state.roles.find((r) => r.id === task.roleId)!;
     const card = this.taskCard(state, task);
     if (
@@ -9269,8 +9295,58 @@ export class StudioStore {
         "Dieser Auftrag benötigt die Bindung an den gemeinsamen Produktionsworktree.",
         409,
       );
-      if (sharedOwner && sharedOwner !== task.id) return null;
-      this.writeMeta("shared-production-owner", task.id);
+      const production = basic.production;
+      // Bind untouched cards on their first claim. In-flight shared stages
+      // retain their original checkout, dependencies and recovery records.
+      if (
+        this.production.workerRoot &&
+        !production.workerSlot &&
+        task.basicDesign.productionStage === "implementation" &&
+        !production.personalImage &&
+        !production.savedWork &&
+        !production.results.length &&
+        task.attempt === 0 &&
+        sharedOwner !== task.id
+      ) {
+        const used = new Set(
+          data.sessions
+            .filter((order) => order.status !== "implemented")
+            .map((order) => order.production?.workerSlot),
+        );
+        const slot = [1, 2, 3].find((n) => !used.has(n));
+        if (!slot) return null;
+        const art = tasks.find(
+          (t) => t.basicDesign?.productionStage === "illustration",
+        );
+        const layout = tasks.find(
+          (t) => t.basicDesign?.productionStage === "layout",
+        );
+        ensure(
+          art?.status === "queued" &&
+            !art.attempt &&
+            layout?.status === "queued" &&
+            !layout.attempt,
+          "PRODUCTION_STAGE_BINDING",
+          "Die freigegebene Karte benötigt unbegonnene Bildstufen.",
+          409,
+        );
+        art.dependsOn = [...task.dependsOn];
+        layout.dependsOn = [task.id, art.id];
+        production.workerSlot = slot;
+        this.writeMeta("basic-design", data);
+        this.event(
+          "production.worker_assigned",
+          task.id,
+          `Studio-Worker ${slot} für ${basic.title} reserviert.`,
+        );
+      }
+      if (
+        !production.workerSlot ||
+        task.basicDesign.productionStage === "layout"
+      ) {
+        if (sharedOwner && sharedOwner !== task.id) return null;
+        this.writeMeta("shared-production-owner", task.id);
+      }
     }
     const returnedPlan = this.returnedPlanSource(state, task);
     task.attempt++;
@@ -9442,7 +9518,9 @@ export class StudioStore {
       dependencies,
       environment:
         role.id === "studio-quality"
-          ? environment
+          ? typeof environment === "function"
+            ? environment()
+            : environment
           : {
               sourceManifest: this.bundle.manifest.filter(
                 (m) => !m.path.startsWith("packages/cards/"),
@@ -9506,11 +9584,34 @@ export class StudioStore {
             !skeleton.slots.some((slot) => `card:${slot.id}` === targetId),
         );
       }
+      const assigned = basic.production ? { ...basic.production } : undefined;
+      if (
+        task.basicDesign.kind === "production" &&
+        assigned?.workerSlot &&
+        task.basicDesign.productionStage !== "layout"
+      ) {
+        ensure(
+          this.production?.workerRoot &&
+            [1, 2, 3].includes(assigned.workerSlot),
+          "PRODUCTION_SLOT_INVALID",
+          "Die gespeicherte Arbeitskopie ist nicht eingerichtet.",
+          409,
+        );
+        delete assigned.sharedWorkspace;
+        assigned.workspace =
+          task.basicDesign.productionStage === "illustration"
+            ? path.join(assigned.jobDirectory, "illustration")
+            : path.join(
+                this.production.workerRoot,
+                `studio-worker-${assigned.workerSlot}`,
+                "NETGRID",
+              );
+      }
       const integration =
         task.basicDesign.kind === "production" &&
         task.basicDesign.productionStage === "implementation" &&
-        !basic.production!.sharedWorkspace
-          ? sourceIntegrationContext(basic.production!)
+        !assigned!.sharedWorkspace
+          ? sourceIntegrationContext(assigned!)
           : undefined;
       input.basicDesign = {
         ...(newSlotTargets ? { newSlotTargets } : {}),
@@ -9543,9 +9644,9 @@ export class StudioStore {
         ...(task.basicDesign.kind === "production"
           ? {
               production: {
-                ...basic.production!,
+                ...assigned!,
                 stage: task.basicDesign.productionStage!,
-                layoutCommand: layoutCommand(basic.production!),
+                layoutCommand: layoutCommand(assigned!),
                 ...(integration ? { sourceIntegration: integration } : {}),
               },
             }

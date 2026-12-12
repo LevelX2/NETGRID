@@ -52,12 +52,50 @@ anderer Pfad muss ebenfalls ein registrierter Worktree auf einem
 kommen aus diesem Arbeitsstand. Die installierte Programmfassung unter
 `studio/runtime/active/` enthält Controller, SDK, Rollen und ausführbare Skills.
 
-Alle Karten schreiben direkt in diesen Worktree. Code, Illustration und Layout
-teilen einen Schreibplatz. Grunddesign und Fachprüfungen können parallel laufen.
-Der Controller speichert jede geprüfte Stufe lokal auf dem Produktionsbranch.
-Wenn eine Stufe mit ungespeicherten Änderungen scheitert, behält sie den
-Schreibplatz für ihre Korrektur. Auftrag, Freigabe und Nachweise bleiben an der
-Karte. Nach einem Neustart prüft der Controller die gespeicherte Stufenbindung.
+### Parallele Produktion
+
+Vor dem ersten Start drei dauerhafte Arbeitskopien mit eigenen Abhängigkeiten
+bereitstellen. Für den bestehenden Betrieb bezeichnet `$production` den
+oben genannten bestehenden Produktionsworktree. Aus dem primären Checkout
+nur fehlende Worker einrichten und vor der Wiederverwendung Zuordnung,
+Git-Stand und Auftrag prüfen.
+
+```powershell
+foreach ($n in 1..3) {
+  $dir = Join-Path $HOME ".codex/worktrees/studio-worker-$n/NETGRID"
+  git worktree add -b "codex/studio-worker-$n" $dir codex/studio-production
+  if ($LASTEXITCODE) { throw "Git-Worker $n konnte nicht angelegt werden." }
+  corepack pnpm --dir $dir install --frozen-lockfile
+  if ($LASTEXITCODE) { throw "Abhängigkeiten für Worker $n fehlen." }
+}
+```
+
+Der installierte Windows-Controller verwendet diese drei Pfade. Die
+Entwicklungsumgebung verwendet ihre eigene Workspace-Wurzel. Eine neue Karte
+reserviert beim ersten Codeauftrag einen freien `workerSlot` und ihre
+Druck- und Definitionskennung. Der Platz bleibt bis zum Kartenabschluss
+einschließlich Pausen und Korrekturen gebunden. Ein eigener Bildauftrag
+arbeitet unter `jobs/<Auftrags-ID>/illustration` parallel am freigegebenen
+Motiv. Die gemeinsame Bildsammlung erhält nur Beiträge dieser Karte.
+Persönliche Originalbilder und bereits begonnene gemeinsame Stufen behalten
+ihren gebundenen Ablauf.
+
+Vor der Codeübernahme führt der Controller die Arbeitskopie mit dem aktuellen
+Produktionsstand zusammen, erzeugt betroffene Register neu und führt die
+angegebenen Prüfungen im Worker aus. Nur der unveränderte geprüfte Git-Baum
+darf den sauberen Produktionsbranch per Fast-Forward fortschreiben.
+`worker-output.json` sichert Ergebnis und Commit für die Wiederaufnahme.
+Bei Konflikten oder ungeklärten Änderungen bleiben die Dateien am Platz.
+Keine Worker zurücksetzen. Das Layout beginnt nach Code- und Bildannahme
+im gemeinsamen Checkout. Codeübernahme, Bildübernahme und Layout teilen
+die gleiche Warteschlange.
+
+Die gemeinsame Bildaktivierung arbeitet außerhalb der Ereignisschleife des
+Controllers. Sie liest und hasht jede Datei neu. Nur bereits erfolgreich
+dekodierte SHA-256-Inhalte werden innerhalb derselben laufenden Prüffassung
+wiederverwendet. `STUDIO_IMAGES_VERIFIED` nennt Dauer in Millisekunden,
+Dateizahl und erneute Dekodierungen. Änderungen am Prüfcode und Neustarts
+beginnen mit leerem Speicher.
 
 ### Fertige Arbeiten nach main übernehmen
 
@@ -940,8 +978,9 @@ geben bei Änderungen weiterhin `sessionId` und den aktuellen `draftHash` an.
 `iterate_basic_design` und `start_basic_design` speichern unabhängige Runden
 bei belegtem Arbeitsblock als `design_queued`. Die Karten bleiben im Grunddesign,
 ihre Direktiven gehen nicht verloren und die nächste Runde startet automatisch
-mit einem freien Workerplatz. Unabhängige Kartenaufträge teilen drei Worker;
-der Controller bevorzugt Aufträge mit weniger laufenden Aufgaben. Pausen und
+mit einem freien Workerplatz. Unabhängige Kartenaufträge teilen drei reguläre Worker und einen
+zusätzlichen Platz für Illustrationen. Der Controller bevorzugt Aufträge
+mit weniger laufenden Aufgaben. Pausen und
 Fehler halten nur den betroffenen Auftrag an. Bereits laufende Worker belegen
 ihren Platz bis zum Ende. `select_basic_design` wechselt nur den Sichtkontext. Eine
 Bearbeitung tatsächlich laufender Kartenziele wird mit
@@ -1139,9 +1178,8 @@ in `randzuschnittPx` und maskiert CSV-Werte regulär. Der echte Importparser
 prüft diese vier Seitenwerte; ein einzelnes `0` ist keine gültige Zuordnung.
 Die Produktionsregression prüft den erzeugten CSV-Text mit diesem Parser,
 einschließlich Titel mit CSV-Sonderzeichen.
-Die erfolgreiche Bereinigung des Produktionsworktrees erfolgt nach der letzten
-tatsächlich vorgesehenen Stufe, bei persönlichem Originalbild also nach Code-
-und Bildübernahme statt erst nach einer hier nicht vorhandenen Layoutstufe.
+Bei persönlichem Originalbild endet die Produktion mit der Code- und
+Bildübernahme. Der Produktionsworktree bleibt für weitere Aufträge erhalten.
 
 Nach einem Desktopupdate kann ein laufendes Studio noch einen inzwischen
 entfernten App-Pfad geerbt haben. Bei `PRODUCTION_CODEX_RUNTIME_MISSING` den

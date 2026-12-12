@@ -1076,13 +1076,13 @@ Führend ist
 
 Studioquellen, installierter Server und dauerhafte Daten sind unter
 `studio/` im primären NETGRID-Verzeichnis gebündelt. Die Kartenproduktion
-arbeitet direkt im gemeinsamen Worktree `studio-production`.
+verwendet drei feste Worker-Worktrees und `studio-production` für die gemeinsame Übernahme.
 Der Controller speichert geprüfte Stufen auf dessen Branch. Die Übernahme
 nach `main` beginnt auf ausdrücklichen Auftrag.
 
 Das lokale Studio ordnet Grunddesign, Umsetzung und Kartenpool nach Set.
-Grunddesign und Fachprüfungen können parallel laufen. Die Kartenproduktion
-verwendet einen gemeinsamen Schreibplatz.
+Grunddesign und Fachprüfungen können parallel laufen. Die Illustration
+entsteht unabhängig vom Regelcode. Das Layout benötigt beide Ergebnisse.
 Der Kartenpool umfasst registrierte Karten aller gespeicherten Studio-Sets,
 auch wenn bereits ein neuer Setauftrag ausgewählt ist. Aktive Umsetzungen
 sind direkt an der Karte markiert. Bedienung und Betriebsdiagnose führen

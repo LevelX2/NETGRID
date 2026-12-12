@@ -57,7 +57,12 @@ const roles: Role[] = [
   executable: true,
 }));
 type Claim = NonNullable<ReturnType<StudioStore["claim"]>>;
-function fixture(t: TestContext, withReferences = false, production = false) {
+function fixture(
+  t: TestContext,
+  withReferences = false,
+  production = false,
+  pool = false,
+) {
   const directory = mkdtempSync(path.join(tmpdir(), "netgrid-basic-design-"));
   const source: SourceBundle = {
     repository,
@@ -155,6 +160,9 @@ export const cardSpec = {
               production: {
                 runtimeRepository: repository,
                 workspaceRoot: path.join(directory, "production"),
+                ...(pool
+                  ? { sharedWorkspace: true as const, workerRoot: directory }
+                  : {}),
               },
             }
           : {}),
@@ -1532,6 +1540,71 @@ for (const paused of [false, true])
       "awaiting_approval",
     );
   });
+
+test("Drei Worker reservieren getrennte Karten, Illustration läuft vor Codeannahme und Layout wartet auf beide", (t) => {
+  const { store, open } = fixture(t, false, true, true);
+  const project = existingProject(store, 4, 4);
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "all" },
+  });
+  drain(store);
+  const codes: Claim[] = [];
+  let art: Claim | undefined;
+  for (let i = 0; i < 4; i++) approveCard(store, i);
+  for (let i = 0; i < 60; i++) {
+    store.advanceProject();
+    const next = store.claim({});
+    if (!next) break;
+    const stage = next.task.basicDesign?.productionStage;
+    if (stage === "implementation") codes.push(next);
+    else if (stage === "illustration") art = next;
+    else finish(store, next);
+  }
+  assert.equal(codes.length, 3);
+  assert.equal(
+    new Set(codes.map((c) => c.input.basicDesign!.production!.workspace)).size,
+    3,
+  );
+  assert.equal(
+    new Set(codes.map((c) => c.input.basicDesign!.production!.definitionId))
+      .size,
+    3,
+  );
+  assert.equal(
+    new Set(
+      codes.map((c) => c.input.basicDesign!.production!.printing!.printingId),
+    ).size,
+    3,
+  );
+  assert.ok(art);
+  assert.equal(art.task.runId, codes[0]!.task.runId);
+  assert.notEqual(
+    art.input.basicDesign!.production!.workspace,
+    codes[0]!.input.basicDesign!.production!.workspace,
+  );
+  assert.equal(store.claim({}), null);
+  finish(store, art);
+  const secondArt = claim(store);
+  assert.equal(secondArt.task.basicDesign?.productionStage, "illustration");
+  finish(store, codes[0]!);
+  const layout = claim(store);
+  assert.equal(layout.task.basicDesign!.productionStage, "layout");
+  assert.equal(layout.task.runId, codes[0]!.task.runId);
+  assert.equal(layout.input.basicDesign!.production!.sharedWorkspace, true);
+  assert.equal(layout.task.dependsOn.length, 2);
+  store.close();
+  const restarted = open();
+  const resumed = claim(restarted);
+  assert.ok(
+    [...codes.slice(1), secondArt, layout].some(
+      (c) =>
+        c.task.id === resumed.task.id &&
+        c.input.basicDesign!.production!.workspace ===
+          resumed.input.basicDesign!.production!.workspace,
+    ),
+  );
+});
 
 for (const interruption of [
   "process_exit",

@@ -38,6 +38,8 @@ export type CardProduction = {
     reviewTaskId: string;
   }[];
   workspace: string;
+  /** Reserved until this card finishes, including pauses and retries. */
+  workerSlot?: number;
   sharedWorkspace?: true;
   savedWork?: SavedProductionWork;
   /** Durable metadata and evidence, independent of the temporary worktree. */

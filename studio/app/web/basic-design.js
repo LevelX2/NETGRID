@@ -1098,7 +1098,7 @@ window.NetgridBasicDesign = {
       const stageName = (task) =>
         productionStageNames[task?.basicDesign?.productionStage] ??
         "Ausarbeitung";
-      const running = tasks.find((task) => task.status === "running");
+      const running = tasks.filter((task) => task.status === "running");
       const interrupted = tasks.find((task) =>
         ["failed", "stale"].includes(task.status),
       );
@@ -1106,6 +1106,7 @@ window.NetgridBasicDesign = {
       const canResume = ["paused", "attention"].includes(order.status);
       const holder =
         order.production?.sharedWorkspace &&
+        (!queued || queued.basicDesign?.productionStage === "layout") &&
         state.tasks.find(
           (task) => task.id === state.sharedProductionOwnerTaskId,
         );
@@ -1117,8 +1118,10 @@ window.NetgridBasicDesign = {
         );
       let label;
       let reason;
-      if (running) {
-        label = "In Arbeit · " + stageName(running);
+      if (running.length) {
+        label = "In Arbeit · " + running.map(stageName).join(" + ");
+        if (order.production?.workerSlot)
+          reason = "Studio-Worker " + order.production.workerSlot;
       } else if (order.resumeRequested) {
         label = "Wiederaufnahme vorgemerkt";
         reason = order.reason;
