@@ -252,6 +252,7 @@ test("every card and shortcut remains reachable in a densely overlapped hand", a
       contents: `
         import {createRoot} from "react-dom/client";
         import {useState} from "react";
+        import {Play} from "lucide-react";
         import {IntlProvider} from "use-intl/react";
         import messages from "./messages/de.json";
         import {DesktopHand, DesktopHandFan} from "./features/game-board/DesktopHand";
@@ -270,7 +271,9 @@ test("every card and shortcut remains reachable in a densely overlapped hand", a
                   {Array.from({ length: count }, (_, index) =>
                     <div className="cardSlot" key={index}>
                       <button className="card textCard" onClick={() => setSelected("card " + index)}>Card {index}</button>
-                      <button className="cardActionMarker" aria-label={"Action " + index} onClick={() => setSelected("action " + index)} />
+                      <button className="cardActionMarker" aria-label={"Action " + index} onClick={() => setSelected("action " + index)}>
+                        <Play size={10} strokeWidth={2.35} />
+                      </button>
                     </div>
                   )}
                 </DesktopHandFan>
@@ -309,6 +312,21 @@ test("every card and shortcut remains reachable in a densely overlapped hand", a
   await expectBoardClearsHand(page);
 
   const selected = page.getByTestId("fan-selection");
+  for (const theme of ["white", "black"]) {
+    await page.evaluate((name) => {
+      document.documentElement.dataset.theme = name;
+    }, theme);
+    const marker = fan.first().locator(".cardActionMarker");
+    await expect(marker).toHaveCSS(
+      "background-color",
+      theme === "white" ? "rgb(21, 101, 216)" : "rgb(82, 214, 184)",
+    );
+    await expect(marker.locator("svg")).toHaveCSS("opacity", "1");
+    await expect(marker.locator("svg")).toHaveCSS(
+      "fill",
+      theme === "white" ? "rgb(255, 255, 255)" : "rgb(6, 17, 15)",
+    );
+  }
   for (let index = 0; index < count; index++) {
     const marker = page.getByRole("button", {
       name: `Action ${index}`,
@@ -317,9 +335,18 @@ test("every card and shortcut remains reachable in a densely overlapped hand", a
     expect(
       await marker.evaluate((element) => {
         const button = element as HTMLButtonElement;
-        return button.offsetTop + button.offsetHeight;
+        const slot = button.offsetParent as HTMLElement;
+        const shift = new DOMMatrixReadOnly(getComputedStyle(button).transform)
+          .m41;
+        return {
+          centerOffset:
+            button.offsetLeft +
+            shift +
+            (button.offsetWidth - slot.clientWidth) / 2,
+          gap: -(button.offsetTop + button.offsetHeight),
+        };
       }),
-    ).toBeLessThan(0);
+    ).toEqual({ centerOffset: 0, gap: 6 });
     await marker.click({ timeout: 2_000 });
     await expect(selected).toHaveText(`action ${index}`);
     const face = page.getByRole("button", {
