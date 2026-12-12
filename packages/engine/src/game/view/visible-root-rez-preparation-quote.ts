@@ -127,10 +127,22 @@ export function visibleRootRezPreparationQuote(
     (subtypeChoice && !discount)
   )
     return;
+  const rdExchange =
+    installing &&
+    installation !== undefined &&
+    choice?.source === "corp.exchange_rezzed_upgrade_from_rd" &&
+    state.corpUpgradeExchange?.stage === "search" &&
+    state.corpUpgradeExchange.serverId === server.id &&
+    choice.choiceId === installation.choiceId &&
+    choice.options.some(
+      (o) => o.id === installation.optionId && o.value === source.instanceId,
+    );
   if (
     installing &&
-    (source.zone.zone !== "hq" ||
-      !state.corp.hq.includes(source.instanceId) ||
+    ((rdExchange
+      ? source.zone.zone !== "rd" || !state.corp.rd.includes(source.instanceId)
+      : source.zone.zone !== "hq" ||
+        !state.corp.hq.includes(source.instanceId)) ||
       (!installation && action.payload?.cardId !== source.instanceId))
   )
     throw Error("root_rez_preparation_installation_unbound");
@@ -264,39 +276,41 @@ export function visibleRootRezPreparationQuote(
       return {
         ...base,
         kind: "local_root_trash_tax",
-        receivers: server.root.flatMap((id) => {
-          const card = state.cardInstances[id]!,
-            definition = definitionFor(state, id);
-          if (
-            id === source.instanceId ||
-            card.controller !== "corp" ||
-            !["asset", "upgrade"].includes(definition.type) ||
-            !Number.isSafeInteger(definition.trashCost)
-          )
-            return [];
-          const before = quoteAccessTrashCost(
-              state,
-              id,
-              definition,
-              definition.trashCost!,
-            ),
-            after = quoteAccessTrashCost(
-              projected,
-              id,
-              definition,
-              definition.trashCost!,
-            );
-          return after.totalCost > before.totalCost
-            ? [
-                {
-                  cardInstanceId: id,
-                  definitionId: card.definitionId,
-                  beforeCredits: before.totalCost,
-                  afterCredits: after.totalCost,
-                },
-              ]
-            : [];
-        }),
+        receivers: installed.corp.servers
+          .find((s) => s.id === server.id)!
+          .root.flatMap((id) => {
+            const card = state.cardInstances[id]!,
+              definition = definitionFor(state, id);
+            if (
+              id === source.instanceId ||
+              card.controller !== "corp" ||
+              !["asset", "upgrade"].includes(definition.type) ||
+              !Number.isSafeInteger(definition.trashCost)
+            )
+              return [];
+            const before = quoteAccessTrashCost(
+                state,
+                id,
+                definition,
+                definition.trashCost!,
+              ),
+              after = quoteAccessTrashCost(
+                projected,
+                id,
+                definition,
+                definition.trashCost!,
+              );
+            return after.totalCost > before.totalCost
+              ? [
+                  {
+                    cardInstanceId: id,
+                    definitionId: card.definitionId,
+                    beforeCredits: before.totalCost,
+                    afterCredits: after.totalCost,
+                  },
+                ]
+              : [];
+          }),
       };
     if (
       !implementation?.rezTargetBinding ||
@@ -408,7 +422,14 @@ export function visibleEconomyRootInstallationPrice(
   const card = state.cardInstances[action.source];
   if (!card || card.zone.zone !== "hq") return;
   const spec = engineCardByDefinitionId(card.definitionId);
-  if (spec?.cardType !== "asset") return;
+  const runIncome = spec?.engine.fortRunWindows?.some(
+    (w) => w.kind === "gain_credits_after_unsuccessful_run_on_same_fort",
+  );
+  if (
+    spec?.cardType !== "asset" &&
+    !(spec?.cardType === "upgrade" && runIncome)
+  )
+    return;
   const incomeEffects = [
     ...(spec.engine.lifecycle?.start_of_corp_turn ?? []).flatMap(
       (a) => a.effects,
@@ -416,6 +437,7 @@ export function visibleEconomyRootInstallationPrice(
     ...(spec.engine.abilities ?? []).flatMap((a) => a.effects),
   ];
   if (
+    !runIncome &&
     !incomeEffects.some(
       (e) => e.kind === "gain_credits" || e.kind === "take_hosted_credits",
     )

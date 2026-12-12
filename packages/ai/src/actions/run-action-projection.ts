@@ -21,11 +21,17 @@ import type {
 
 const AI_HINTS_BY_CARD = createAiHintsByCard();
 
-/** Whether this exact projected route still performs ordinary card access. */
-export function runnerHqBasicAccessCoversHand(view: AiDecisionInput["playerView"]): boolean {
-  const count = view.opponent.handCount;
-  return Number.isSafeInteger(count) && count >= 0 &&
-    count <= 1 + (view.own.runnerHqAccessBonus ?? 0);
+/** Whether ordinary central access already covers the publicly counted stock. */
+export function runnerBasicCentralAccessCoversStoredCards(
+  view: AiDecisionInput["playerView"],
+  server: "hq" | "rd",
+): boolean {
+  const count =
+    server === "hq" ? view.opponent.handCount : view.opponent.deckCount;
+  // R&D's ordinary single access already covers a pile of at most one.
+  // This bound needs no forecast of later draws or unquoted R&D modifiers.
+  const depth = server === "hq" ? 1 + (view.own.runnerHqAccessBonus ?? 0) : 1;
+  return Number.isSafeInteger(count) && count >= 0 && count <= depth;
 }
 
 export function runnerRunProjectionPreservesNormalAccess(
@@ -137,8 +143,7 @@ export function projectInternalRunnerRunActions(
       sourceCardId,
     );
 
-    const successfulRunSelfTags =
-      makeRun?.successfulRunRunnerTagGain ?? 0;
+    const successfulRunSelfTags = makeRun?.successfulRunRunnerTagGain ?? 0;
     const successfulRunRunnerCreditGain =
       makeRun?.successfulRunRunnerCreditGain;
     const successfulRunRunnerCreditGainRequiresOpponentCredits =
@@ -149,9 +154,9 @@ export function projectInternalRunnerRunActions(
     ]);
     const corpRezCostSurcharge = corpRezCostSurchargeForRunAction(action);
     const accessReplacement = runAccessReplacement(action, makeRun);
-    const accessReplacementLookCount = makeRun?.successfulRunPrivateLookCount ?? numberPayloadValue(action, [
-      "successfulRunPrivateLookCount",
-    ]);
+    const accessReplacementLookCount =
+      makeRun?.successfulRunPrivateLookCount ??
+      numberPayloadValue(action, ["successfulRunPrivateLookCount"]);
     const baseProjection = {
       action,
       actionId: action.actionId,
@@ -989,11 +994,7 @@ function runAccessReplacement(
       return { accessReplacement: replacement };
     }
     const amount = effect.successfulRunCreditLoss;
-    if (
-      typeof amount !== "number" ||
-      !Number.isFinite(amount) ||
-      amount < 0
-    ) {
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0) {
       throw new Error(
         "run_access_replacement_credit_loss_missing_or_ambiguous",
       );

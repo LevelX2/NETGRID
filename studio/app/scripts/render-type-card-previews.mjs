@@ -207,6 +207,7 @@ const subtypeLabels = {
   decoder: "Decoder",
   detection: "Detection",
   connection: "Connection",
+  hidden: { de: "Verdeckt", en: "Hidden" },
   deck: "Deck",
   stealth: { de: "Tarnung", en: "Stealth" },
 };

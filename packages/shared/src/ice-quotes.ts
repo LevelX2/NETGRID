@@ -4,7 +4,7 @@ import type {
   MaintenanceEntryCostDefinition,
 } from "./card-definitions";
 import type { DamageType } from "./game-types";
-import type { CardDefinitionId, CardInstanceId } from "./identifiers";
+import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
 
 export type VisibleEffectiveSubroutine = {
   dieReward?: {
@@ -68,6 +68,17 @@ export type IceEncounterGeometry =
 
 export type VisibleEffectiveIceRunQuote = {
   /** Exact current receipt or explicitly conditional entry using the same board. */
+  preparedIceEncounter?: {
+    assumption: "same_installations_at_first_target_encounter";
+    stateVersion: number;
+    boundRunId: RunId | null;
+    sources: Array<{
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      createdAtStateVersion: number;
+    }>;
+  };
   installedCardEncounter?: {
     assumption: "current_encounter" | "same_installed_cards_at_entry";
     stateVersion: number;

@@ -1,5 +1,8 @@
 import { printedDieRewardParameters } from "@netgrid/cards/engine";
-import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
+import {
+  installedCardEncounterProjection,
+  preparedIceEncounterQuote,
+} from "./installed-card-encounter-projection";
 import type { RunEncounterStrengthEffect } from "@netgrid/shared";
 import { conditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
 import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
@@ -78,6 +81,9 @@ export function visibleEffectiveIceRunQuote(
   return {
     iceInstanceId: visibleIce.instanceId,
     iceDefinitionId: definitionId,
+    ...(preparedIceEncounterQuote(state, iceId)
+      ? { preparedIceEncounter: preparedIceEncounterQuote(state, iceId)! }
+      : {}),
     ...(snapshot
       ? {
           installedCardEncounter: {

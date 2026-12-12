@@ -106,6 +106,16 @@ export function sanitizeChoiceContinuation(
     return { ...value };
   }
   if (
+    value.family === "card_effect_discard_from_grip" &&
+    playerViewSide === "runner" &&
+    choiceSide === "runner" &&
+    isNonEmptyString(value.sourceCardInstanceId) &&
+    value.sourceCardInstanceId === sourceCardInstanceId &&
+    isCardDefinitionId(value.sourceCardDefinitionId) &&
+    value.sourceCardDefinitionId === sourceCardDefinitionId
+  )
+    return { ...value };
+  if (
     value.family === "runner_hidden_draw_keep_or_top_replacement" &&
     playerViewSide === "runner" &&
     choiceSide === "runner" &&

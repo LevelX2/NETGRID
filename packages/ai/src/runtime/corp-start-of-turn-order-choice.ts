@@ -1,5 +1,5 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
-import { hostedReserveProfile } from "../corp/economy/hosted-credit-reserve-facts";
+import { hostedWithdrawalProfile } from "../corp/economy/hosted-credit-reserve-facts";
 
 import {
   corpStartOfTurnOptionalDrawProfile,
@@ -95,7 +95,7 @@ function boundCorpStartOption(
   if (
     installed &&
     (corpStartOfTurnPureCreditProfile(installed.definitionId) ||
-      (hostedReserveProfile(installed.definitionId) &&
+      (hostedWithdrawalProfile(installed.definitionId) &&
         (installed.counters?.bit ?? 0) > 0))
   )
     return {

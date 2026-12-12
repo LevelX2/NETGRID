@@ -182,6 +182,9 @@ export function openEventModificationWindow(
           imminentDamageType: damageTypePayload(event),
         }
       : {}),
+    ...(event.eventType === "add_tag"
+      ? { imminentTagAmount: numberPayload(event, "amount") }
+      : {}),
     candidateCount: window.candidates.length,
     redactedKind: "event_modification",
   };

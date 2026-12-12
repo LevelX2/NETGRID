@@ -51,6 +51,7 @@ export type CardEffectExecutionContext = {
   addRunnerTagsWithPrevention?: (amount: number) => boolean;
   isEffectSuspended?: () => boolean;
   drawCards?: (side: Side, amount: number) => CardEffectDrawCardsResult;
+  discardFromGrip?: (amount: number) => CardEffectHiddenInfoResult;
   damageRunner?: (
     damageType: Extract<DamageType, "meat" | "net" | "core">,
     amount: number,
@@ -182,7 +183,8 @@ export type CardEffectExecutionContext = {
     allowedTypes: readonly ("program" | "event" | "hardware" | "resource")[],
     costPerTaken: number,
     revealTakenToCorp: true,
-    shuffleRemainder: true,
+    shuffleRemainder: boolean,
+    maxTaken?: number,
   ) => CardEffectHiddenInfoResult;
   startLookTopStackTakeOneArrangeRest?: (
     count: 5,

@@ -1,4 +1,5 @@
 import type { CardInstanceId, GameState, VisibleCard } from "@netgrid/shared";
+import { consumePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import {
   installedCardEncounterProfile,
   hasPublicInstalledCardEncounterInputs,
@@ -21,18 +22,19 @@ export function installedCardEncounterProjection(
       >["reason"];
     } {
   const profile = installedCardEncounterProfile(state, iceId);
-  if (!profile || state.cardInstances[iceId]?.maintenance)
+  const prepared = preparedIceEncounterQuote(state, iceId);
+  if ((!profile && !prepared) || state.cardInstances[iceId]?.maintenance)
     return { complete: true, state, current: true };
   if (
     state.run?.phase === "encounter_ice" &&
     state.run.encounteredIceId === iceId
   ) {
-    requireInstalledCardEncounterSnapshot(state, iceId);
+    if (profile) requireInstalledCardEncounterSnapshot(state, iceId);
     return { complete: true, state, current: true };
   }
   // Inspect public presence before any hidden definition. Resources are outside
   // the declared count, including concealed resources.
-  if (!hasPublicInstalledCardEncounterInputs(state, iceId))
+  if (profile && !hasPublicInstalledCardEncounterInputs(state, iceId))
     return { complete: false, reason: "installed_card_visibility_unproven" };
   const server = state.corp.servers.find((s) => s.ice.includes(iceId));
   if (!server || !state.cardInstances[iceId]?.rezzed)
@@ -68,5 +70,43 @@ export function installedCardEncounterProjection(
   delete projected.run!.encounterTemporaryTraceCredits;
   delete projected.run!.encounterEndIceCounters;
   captureInstalledCardEncounterSnapshot(projected, iceId);
+  if (prepared) {
+    projected.preparedIceEncounters = (state.preparedIceEncounters ?? [])
+      .filter((r) => r.targetIceId === iceId)
+      .map((r) => ({ ...r, runId: projected.run!.runId }));
+    consumePreparedIceEncounters(projected);
+  }
   return { complete: true, state: projected, current: false };
+}
+
+/** A conditional entry receipt, never a promised run or a future action. */
+export function preparedIceEncounterQuote(
+  state: GameState,
+  iceId: CardInstanceId,
+) {
+  const server = state.corp.servers.find((s) => s.ice.includes(iceId));
+  if (!server || (state.run && state.run.attackedServerId !== server.id))
+    return undefined;
+  const records = (state.preparedIceEncounters ?? []).filter(
+    (r) => r.targetIceId === iceId && r.runId === (state.run?.runId ?? null),
+  );
+  if (!records.length) return undefined;
+  return {
+    assumption: "same_installations_at_first_target_encounter" as const,
+    stateVersion: state.stateVersion,
+    boundRunId: state.run?.runId ?? null,
+    sources: records.map(
+      ({
+        sourceCardInstanceId,
+        sourceDefinitionId,
+        amount,
+        createdAtStateVersion,
+      }) => ({
+        sourceCardInstanceId,
+        sourceDefinitionId,
+        amount,
+        createdAtStateVersion,
+      }),
+    ),
+  };
 }

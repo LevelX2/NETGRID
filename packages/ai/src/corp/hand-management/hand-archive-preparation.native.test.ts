@@ -50,7 +50,15 @@ function initial(id: number, fromHq = false) {
   let state = createGameAfterSetup({
     matchId,
     seed: `hand-rez-${id}`,
-    corpDeck: fixture.decks.corp as DeckDefinition,
+    corpDeck: {
+      ...fixture.decks.corp,
+      cards: [
+        ...fixture.decks.corp.cards,
+        ...(fixture.decks.corp.cards.some((c) => c.id === id)
+          ? []
+          : [{ id, quantity: 1 }]),
+      ],
+    } as DeckDefinition,
     runnerDeck: fixture.decks.runner as DeckDefinition,
   });
   state = apply(
@@ -82,7 +90,17 @@ function initial(id: number, fromHq = false) {
 function choose(state: GameState) {
   const input = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
-    ownDeckSnapshot: fixture.snapshots.corp as AiDeckStrategyDeckSnapshot,
+    ownDeckSnapshot: {
+      ...fixture.snapshots.corp,
+      cards: [
+        ...fixture.snapshots.corp.cards,
+        ...(Object.values(state.cardInstances).some(
+          (c) => c.definitionId === 1245,
+        )
+          ? [{ cardId: 1245, quantity: 1 }]
+          : []),
+      ],
+    } as AiDeckStrategyDeckSnapshot,
   });
   Object.assign(input, buildAiDecisionInputDto(input));
   expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
@@ -91,7 +109,7 @@ function choose(state: GameState) {
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   return { input, decision, action };
 }
-it.each([674, 675, 683])(
+it.each([674, 675, 683, 1245])(
   "prepares and really uses installed hand/archive function %s through its Hand owner",
   (id) => {
     let state = initial(id);
@@ -208,6 +226,7 @@ it.each([
   [674, false],
   [683, false],
   [674, true],
+  [1245, false],
 ] as const)(
   "prepares hand function %s through rez and draw with an existing fort %s",
   (id, existingFort) => {

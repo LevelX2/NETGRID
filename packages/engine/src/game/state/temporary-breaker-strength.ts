@@ -1,5 +1,17 @@
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 
+/** Encounter pumps and external support share the same transient strength. */
+export function addEncounterBreakerStrength(
+  state: GameState,
+  breakerId: CardInstanceId,
+  amount: number,
+): void {
+  const card = state.cardInstances[breakerId];
+  if (!card || !Number.isSafeInteger(amount))
+    throw Error("encounter_breaker_strength_invalid");
+  card.strengthModifier += amount;
+}
+
 export function runRemainderStrengthBonusForBreaker(
   run: GameState["run"],
   breakerId: CardInstanceId,

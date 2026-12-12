@@ -45,6 +45,7 @@ import {
 } from "../i18n/action-presentation";
 import { localizedCardCapabilityActionLabel } from "../i18n/card-capability-action-translations";
 import { virusHandActionPresentation } from "../i18n/virus-hand-action-presentation";
+import { upgradeExchangeActionPresentation } from "../i18n/upgrade-exchange-action-presentation";
 import type { AppLocale } from "../i18n/locale";
 import { maintenancePaymentLabel } from "../i18n/maintenance-payment-presentation";
 import { printedSubroutineModeNumber } from "../features/actions/printed-subroutine-mode-presentation";
@@ -1566,6 +1567,12 @@ export function cardActionModePresentation(
   locale: AppLocale = "de",
 ) {
   return (
+    upgradeExchangeActionPresentation(
+      action,
+      cardPresentationsById,
+      locale,
+      (server) => localizedServerDisplayLabel(server, locale),
+    ) ??
     normalAdvanceActionPresentation(action, cardPresentationsById, locale) ??
     virusHandActionPresentation(
       action,
@@ -1576,12 +1583,43 @@ export function cardActionModePresentation(
   );
 }
 
+function iceReservePreparationActionLabel(
+  action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | undefined {
+  if (action.payload?.corpIceReserveAction !== "prepare") return;
+  const id = action.payload.targetDefinitionId;
+  const title = publicCardTitle(
+    typeof id === "number" ? id : undefined,
+    cardPresentationsById,
+    locale,
+  );
+  if (!title) throw Error("ice_reserve_prepare_target_missing");
+  return actionPresentationText(locale, "actionPrepareIceReserve", {
+    card: title,
+  });
+}
+
 export function actionButtonLabel(
   action: LegalAction,
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.runnerAbility === "boost_icebreaker_for_run")
+    return localizedActionButtonLabel(
+      action,
+      locale,
+      cardPresentationsById,
+      actionCard,
+    );
+  const reserve = iceReservePreparationActionLabel(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (reserve) return reserve;
   if (isCorpEncounterPassAction(action))
     return actionPresentationText(locale, "actionCorpEncounterPass");
   if (
@@ -1826,22 +1864,42 @@ function localizedActionButtonLabel(
     action.type === "trigger_ability" &&
     action.payload?.runnerAbility === "boost_icebreaker_for_run"
   ) {
-    const source = localizedActionDefinitionTitle(
-      action.payload?.sourceCardDefinitionId,
-      cardPresentationsById,
-    );
     const target = localizedActionDefinitionTitle(
-      action.payload?.targetCardDefinitionId,
+      action.payload.targetCardDefinitionId,
       cardPresentationsById,
     );
-    const amount = Number(action.payload?.strengthBoostAmount);
-    if (source && target && Number.isFinite(amount) && amount > 0) {
-      return actionPresentationText(locale, "actionBoostCardStrengthForRun", {
-        source,
-        target,
-        amount,
-      });
-    }
+    const mode = action.payload.strengthBoostMode;
+    const encounter =
+      action.payload.strengthBoostDuration === "current_encounter";
+    const amount = Number(
+      mode === "die"
+        ? action.payload.strengthBoostDieAmount
+        : action.payload.strengthBoostAmount,
+    );
+    const threshold = Number(action.payload.strengthBoostDieThreshold);
+    if (
+      !target ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      !["safe", "die"].includes(String(mode)) ||
+      !["current_encounter", "current_run"].includes(
+        String(action.payload.strengthBoostDuration),
+      ) ||
+      (mode === "die" &&
+        (!Number.isSafeInteger(threshold) || threshold < 1 || threshold > 6))
+    )
+      throw Error("strength_support_action_presentation_invalid");
+    return actionPresentationText(
+      locale,
+      mode === "die"
+        ? encounter
+          ? "actionRollCardStrengthForEncounter"
+          : "actionRollCardStrengthForRun"
+        : encounter
+          ? "actionBoostCardStrengthForEncounter"
+          : "actionBoostCardStrengthForRun",
+      { target, amount, threshold },
+    );
   }
   const title =
     (action.type === "repair_card" &&
@@ -2261,6 +2319,12 @@ export function boardCardActionLabel(
     return installPaymentLabels(view, action, cardPresentationsById, locale)[
       installLabel
     ];
+  const reserve = iceReservePreparationActionLabel(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (reserve) return reserve;
   const playCost = installedCardPlayCostLabel(
     view,
     action,
@@ -2376,6 +2440,7 @@ export function boardCardActionLabel(
     rezCardForAction(view, action),
   );
   const target =
+    sparePartMemoryTargetDetail(view, action, cardPresentationsById, locale) ??
     traceSuccessResourceTargetDetail(
       view,
       action,
@@ -2478,6 +2543,54 @@ function archivesRootInstallActionTargetDetail(
     ? ` · ${localizedServerDisplayLabel("archives", locale)} ${index + 1}`
     : "";
   return `${title}${location} → ${localizedServerDisplayLabel(serverId, locale)}`;
+}
+
+function sparePartMemoryTargetDetail(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  const trade =
+    action.payload?.cardImplementationEffectKind ===
+    "prepare_next_turn_reserve_trade";
+  if (
+    !trade &&
+    action.payload?.cardImplementationEffectKind !==
+      "reserve_heap_card_for_memory"
+  )
+    return null;
+  const cards =
+    trade && action.payload?.reserveTradeFromZone === "grip"
+      ? view.own.gripOrHq
+      : view.own.heapOrArchives;
+  const target = cards.find(
+    (c) => c.instanceId === action.payload?.targetCardId,
+  );
+  if (!target?.known)
+    throw Error("spare_part_memory_presentation_target_missing");
+  const title =
+    publicCardTitle(target.definitionId, presentations, locale) ?? target.title;
+  if (!title) throw Error("spare_part_memory_presentation_title_missing");
+  const copies = cards.filter((c) => c.definitionId === target.definitionId);
+  const targetLabel =
+    copies.length > 1 ? `${title} · ${cards.indexOf(target) + 1}` : title;
+  if (trade && action.payload?.secondTargetCardId !== undefined) {
+    const material = view.own.gripOrHq.find(
+      (c) => c.instanceId === action.payload?.secondTargetCardId,
+    );
+    if (!material?.known)
+      throw Error("reserve_trade_material_presentation_missing");
+    const name =
+      publicCardTitle(material.definitionId, presentations, locale) ??
+      material.title;
+    if (!name) throw Error("reserve_trade_material_title_missing");
+    const duplicates =
+      view.own.gripOrHq.filter((c) => c.definitionId === material.definitionId)
+        .length > 1;
+    return `${targetLabel} · ${actionPresentationText(locale, "actionTrashReserveMaterial", { card: duplicates ? `${name} · ${view.own.gripOrHq.indexOf(material) + 1}` : name })}`;
+  }
+  return targetLabel;
 }
 
 function programSwapActionTargetDetail(
@@ -2590,6 +2703,24 @@ function installedIceActionTargetDetail(
       throw Error("card_action_install_ice_position_missing");
     targetCardId = server.ice[position - 1]!.instanceId;
   }
+  if (
+    targetCardId === undefined &&
+    action.payload?.targetIceIndex !== undefined
+  ) {
+    const server = view.servers.find(
+      (s) => s.id === action.payload?.targetServerId,
+    );
+    const index = action.payload.targetIceIndex;
+    if (
+      !server ||
+      typeof index !== "number" ||
+      !Number.isSafeInteger(index) ||
+      index < 0 ||
+      !server.ice[index]
+    )
+      throw Error("card_action_bound_ice_position_missing");
+    targetCardId = server.ice[index]!.instanceId;
+  }
   if (typeof targetCardId !== "string") return null;
   for (const server of view.servers) {
     const iceIndex = server.ice.findIndex(
@@ -2639,6 +2770,20 @@ export function contextualCardActionLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  const reserve = iceReservePreparationActionLabel(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (reserve) return reserve;
+  if (action.payload?.runnerAbility === "boost_icebreaker_for_run")
+    return localizedActionButtonLabel(
+      action,
+      locale,
+      cardPresentationsById,
+      actionCard,
+      true,
+    );
   if (action.payload?.strengthCounterTransfer === true) {
     const label = postPassActionButtonLabel(
       action,
@@ -3713,8 +3858,7 @@ export function serverBoardRows<T extends { id: string }>(
 }
 
 export function normalizeVisibleTerms(value: string): string {
-  const cardPrefix =
-    /^(?!(?:R&D|Archives?):)[^:\n]+: /u.exec(value)?.[0] ?? "";
+  const cardPrefix = /^(?!(?:R&D|Archives?):)[^:\n]+: /u.exec(value)?.[0] ?? "";
   const zoneLabel = value
     .slice(cardPrefix.length)
     .replace(/\bR&D\b/g, "F&E")
@@ -3731,7 +3875,8 @@ export function normalizeVisibleTerms(value: string): string {
 
 export function serverDisplayLabel(serverIdOrLabel: string): string {
   if (serverIdOrLabel === "hq" || serverIdOrLabel === "HQ") return "HQ";
-  if (/^(rd|r&d|f&e)$/i.test(serverIdOrLabel)) return actionPresentationText("de", "serverRd");
+  if (/^(rd|r&d|f&e)$/i.test(serverIdOrLabel))
+    return actionPresentationText("de", "serverRd");
   if (/^archiv(?:es?)?$/i.test(serverIdOrLabel))
     return actionPresentationText("de", "serverArchives");
   if (serverIdOrLabel === "new_remote") return "neuem Remote";
@@ -3746,7 +3891,9 @@ export function localizedServerDisplayLabel(
 ): string {
   if (locale === "de") return serverDisplayLabel(serverIdOrLabel);
   if (serverIdOrLabel === "hq" || serverIdOrLabel === "HQ") return "HQ";
-  const central = /^(rd|r&d|f&e|archiv(?:es?)?)(-root)?$/i.exec(serverIdOrLabel);
+  const central = /^(rd|r&d|f&e|archiv(?:es?)?)(-root)?$/i.exec(
+    serverIdOrLabel,
+  );
   if (central) {
     const key = /^archiv/i.test(central[1]!) ? "serverArchives" : "serverRd";
     const label = actionPresentationText(locale, key);
@@ -5296,38 +5443,11 @@ function paymentSupportContinuationLabel(action: LegalAction): string {
 
 export function runBreakerActionHint(
   view: PlayerView,
-  actions: LegalAction[],
+  runActions: LegalAction[],
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string | null {
   if (view.run?.phase !== "encounter_ice") return null;
-  const breakerActions = encounterBreakerActions(view, actions);
-  if (breakerActions.length > 0) {
-    const labels = Array.from(
-      new Set(
-        breakerActions.map((action) => {
-          const label = runWindowActionButtonLabel(
-            view,
-            action,
-            cardPresentationsById,
-            locale,
-          );
-          if (locale === "de") return label;
-          const source = sourceCardTitleForAction(
-            view,
-            action,
-            cardPresentationsById,
-            locale,
-          );
-          if (!source) throw Error("run_breaker_hint_source_missing");
-          return `${source}: ${label}`;
-        }),
-      ),
-    ).slice(0, 2);
-    return actionPresentationText(locale, "runBreakerActionsHint", {
-      actions: `${labels.join(", ")}${breakerActions.length > labels.length ? " …" : ""}`,
-    });
-  }
   if (view.side !== "runner") {
     const visibleBreakers = visibleMatchingRunnerBreakers(view);
     if (visibleBreakers.length > 0)
@@ -5352,7 +5472,21 @@ export function runBreakerActionHint(
       );
     return null;
   }
-  return actionPresentationText(locale, "runNoMatchingBreakerHint");
+  if (
+    hasLegalAction(runActions, "pump_breaker") ||
+    hasLegalAction(runActions, "break_subroutine")
+  )
+    return null;
+  const hasOpenSubroutines = runActions.some(
+    (action) =>
+      action.type === "continue_run" &&
+      action.payload?.encounterContinue === true &&
+      typeof action.payload.unbrokenSubroutineCount === "number" &&
+      action.payload.unbrokenSubroutineCount > 0,
+  );
+  return hasOpenSubroutines
+    ? actionPresentationText(locale, "runNoBreakerActionHint")
+    : null;
 }
 
 function compactRunWindowBreakerLabel(
@@ -5780,6 +5914,30 @@ export function choiceOptionPresentationLabel(
   };
 
   switch (choice.presentationKey) {
+    case "corp_stored_access_limit": {
+      if (
+        !metadata ||
+        !["use", "decline"].includes(metadata.optionKind ?? "") ||
+        typeof metadata.amount !== "number" ||
+        !Number.isSafeInteger(metadata.amount) ||
+        metadata.amount < 1 ||
+        (metadata.targetServerId !== "hq" && metadata.targetServerId !== "rd")
+      )
+        throw Error("choice_stored_access_limit_option_invalid");
+      return actionPresentationText(
+        locale,
+        metadata.optionKind === "use"
+          ? "choiceStoredAccessLimitUse"
+          : "choiceStoredAccessLimitDecline",
+        {
+          maximum: metadata.amount,
+          server: localizedServerDisplayLabel(
+            metadata.targetServerId,
+            normalizedLocale,
+          ),
+        },
+      );
+    }
     case "unique_cleanup": {
       if (
         !cardTitle ||
@@ -5854,6 +6012,7 @@ export function choiceOptionPresentationLabel(
           : cardTitle;
       }
       break;
+    case "corp_upgrade_exchange":
     case "corp_hq_upgrade_install":
     case "corp_score_draw_or_install":
     case "corp_scored_ice_install": {
@@ -5895,8 +6054,9 @@ export function choiceOptionPresentationLabel(
             credits: creditLabel(cost),
           },
         );
-        return choice.presentationKey !== "corp_hq_upgrade_install" &&
-          metadata?.secondaryAmount !== undefined
+        return !["corp_hq_upgrade_install", "corp_upgrade_exchange"].includes(
+          choice.presentationKey,
+        ) && metadata?.secondaryAmount !== undefined
           ? label +
               actionPresentationText(locale, "choiceReplaceRootPosition", {
                 position: metadata.secondaryAmount,
@@ -5922,6 +6082,28 @@ export function choiceOptionPresentationLabel(
           credits: creditLabel(cost),
         });
       return `[missing choice option: corp_archives_root_rez/${option.id}]`;
+    }
+    case "ice_reserve": {
+      if (
+        optionPresentation(option) === "decline" ||
+        option.value === "decline"
+      )
+        return actionPresentationText(locale, "choicePass");
+      const credits = metadata?.creditCost,
+        server = metadata?.targetServerId;
+      if (
+        !cardTitle ||
+        typeof credits !== "number" ||
+        !Number.isSafeInteger(credits) ||
+        credits < 0 ||
+        typeof server !== "string"
+      )
+        throw Error("ice_reserve_choice_binding_missing");
+      return actionPresentationText(locale, "choiceInstallIceReserve", {
+        card: cardTitle,
+        server: localizedServerDisplayLabel(server, normalizedLocale),
+        credits,
+      });
     }
     case "program_reserve":
       if (option.value === "decline")
@@ -6639,6 +6821,28 @@ export function choiceOptionPresentationLabel(
         option.value === 0 ? "choiceKeepTags" : "choiceRemoveTags",
         { amount: option.value },
       );
+    case "reserve_trade":
+      if (!cardTitle) throw Error("reserve_trade_title_missing");
+      if (option.metadata?.optionKind === "sell") {
+        const credits = option.metadata.creditAmount;
+        if (!Number.isSafeInteger(credits) || credits! < 0)
+          throw Error("reserve_trade_sale_amount_missing");
+        return actionPresentationText(locale, "choiceSellReserveTrade", {
+          card: cardTitle,
+          credits: credits!,
+        });
+      }
+      if (option.metadata?.optionKind === "keep")
+        return actionPresentationText(locale, "choiceKeepReserveTrade", {
+          card: cardTitle,
+        });
+      if (option.metadata?.optionKind === "return")
+        return actionPresentationText(locale, "choiceReturnReserveTrade", {
+          card: cardTitle,
+        });
+      if (option.metadata?.optionKind !== "install")
+        throw Error("reserve_trade_option_invalid");
+    // Every install variant uses the shared native install and payment presentation.
     case "runner_draw_install": {
       if (!view || !option.runnerInstallAction || !cardTitle)
         throw Error("runner_draw_install_presentation_binding_missing");
@@ -6703,6 +6907,7 @@ export function choiceOptionPresentationLabel(
         return actionPresentationText(locale, "choiceOptionalTraceDecline");
       break;
     case "first_damage_draw":
+    case "runner_installation_draw":
     case "normal_maintenance_draw":
       if (optionPresentation(option) === "draw")
         return actionPresentationText(locale, "choiceNormalMaintenanceDraw", {
@@ -6995,6 +7200,8 @@ export function choicePromptPresentationLabel(
   )
     return actionPresentationText(locale, "choicePromptOrderedCards");
   switch (choice.presentationKey) {
+    case "corp_upgrade_exchange":
+      return actionPresentationText(locale, "choicePromptUpgradeExchange");
     case "corp_hq_upgrade_install":
       return actionPresentationText(
         locale,
@@ -7010,8 +7217,12 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptCorpArchivesRootRez");
     case "corp_ice_rez_payment":
       return actionPresentationText(locale, "choicePromptCorpIceRezPayment");
+    case "ice_reserve":
+      return actionPresentationText(locale, "choicePromptIceReserve");
     case "program_reserve":
       return actionPresentationText(locale, "choicePromptProgramReserve");
+    case "reserve_trade":
+      return actionPresentationText(locale, "choicePromptReserveTrade");
     case "successful_run_tags_for_credits":
       return actionPresentationText(locale, "choicePromptTagsForCredits");
     case "successful_run_credit_replacement":
@@ -7019,6 +7230,8 @@ export function choicePromptPresentationLabel(
         locale,
         "choicePromptSuccessfulRunCreditReplacement",
       );
+    case "card_effect_discard_from_grip":
+      return actionPresentationText(locale, "choicePromptHandDiscard");
     case "corp_hand_archive_discard":
       return actionPresentationText(
         locale,
@@ -7045,6 +7258,28 @@ export function choicePromptPresentationLabel(
           metadata.creditCost,
         ),
         tagLabel: actionPresentationNoun(locale, "tag", metadata.amount),
+      });
+    }
+    case "corp_stored_access_limit": {
+      const m = choice.options[0]?.metadata;
+      if (
+        typeof m?.amount !== "number" ||
+        !Number.isSafeInteger(m.amount) ||
+        m.amount < 1 ||
+        (m.targetServerId !== "hq" && m.targetServerId !== "rd") ||
+        !choice.options.every(
+          (o) =>
+            o.metadata?.amount === m.amount &&
+            o.metadata?.targetServerId === m.targetServerId,
+        )
+      )
+        throw Error("choice_stored_access_limit_prompt_invalid");
+      return actionPresentationText(locale, "choicePromptStoredAccessLimit", {
+        maximum: m.amount,
+        server: localizedServerDisplayLabel(
+          m.targetServerId,
+          normalizeActionPresentationLocale(locale),
+        ),
       });
     }
     case "corp_root_to_hq": {
@@ -7179,6 +7414,12 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptFirstDamageDraw", {
         amount: normalMaintenanceDrawAmount(choice),
       });
+    case "runner_installation_draw":
+      return actionPresentationText(
+        locale,
+        "choicePromptRunnerInstallationDraw",
+        { amount: normalMaintenanceDrawAmount(choice) },
+      );
     case "normal_maintenance_draw":
       return actionPresentationText(
         locale,

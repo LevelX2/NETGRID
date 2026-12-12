@@ -121,12 +121,28 @@ export type LegalAction = EncounterActionTargets & {
   corpAdvancementSacrificeQuote?: import("./corp-advancement-sacrifice-quote").CorpAdvancementSacrificeQuote;
   corpInstalledCardCostQuote?: CorpInstalledCardCostQuote;
   runnerEncounterIceStrengthQuote?: import("./runner-encounter-ice-strength-quote").RunnerEncounterIceStrengthQuote;
+  runnerStrengthBoostQuote?: import("./runner-strength-boost-quote").RunnerStrengthBoostQuote;
+  runnerSparePartMemoryQuote?: {
+    schemaVersion: "runner-spare-part-memory-v1";
+    boundary: "after_current_reserve_placement";
+    actionId: string;
+    stateVersion: number;
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetCardId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    capabilityId: number;
+    memoryLimitBefore: number;
+    memoryLimitAfter: number;
+    memoryUsed: number;
+  };
   runnerProgramSwapQuote?: RunnerProgramSwapQuote;
   corpIceRezReservePreparationQuote?: import("./corp-ice-rez-payment").CorpIceRezReservePreparationQuote;
   corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
   corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
   runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
   runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
+  runnerInstallationRewardQuote?: import("./runner-installation-reward-quote").RunnerInstallationRewardQuote;
   runnerNormalMaintenancePreparationQuote?: import("./runner-normal-maintenance-preparation-quote").RunnerNormalMaintenancePreparationQuote;
   corpHandPreparationQuote?: import("./corp-hand-preparation-quote").CorpHandPreparationQuote;
   corpScoreDrawQuote?: import("./corp-score-draw-quote").CorpScoreDrawQuote;

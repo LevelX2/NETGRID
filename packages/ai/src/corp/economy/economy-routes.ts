@@ -1,3 +1,4 @@
+import { automaticRunIncomeFacts } from "./automatic-run-income-choice";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { reserveLoadFacts } from "./hosted-credit-reserve-facts";
@@ -52,6 +53,19 @@ export function economyCandidates(
   context: PlanSchedulerContext,
   signal: CorpEconomyNeedSignal,
 ): PlanMaterialization["candidates"] {
+  if (signal.kind === "resolve_automatic_run_income") {
+    const f = automaticRunIncomeFacts(context.input);
+    return f &&
+      f.action.actionId === signal.automaticIncome.actionId &&
+      f.optionsFingerprint === signal.automaticIncome.optionsFingerprint
+      ? context.actionCandidates
+          .filter((c) => c.actionId === f.action.actionId)
+          .map((candidate) => ({
+            candidate,
+            stepValue: 100 + signal.automaticIncome.poolGain * 20,
+          }))
+      : [];
+  }
   if (signal.kind === "resolve_reserve_withdrawal") {
     const f = reserveWithdrawalFacts(context.input);
     return f &&

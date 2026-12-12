@@ -325,6 +325,21 @@ function sanitizePublicPayload(
   }
   if (payload.corpRdDrawOrderUnresolved === true)
     result.corpRdDrawOrderUnresolved = true;
+  if (payload.hiddenZoneAction === "draw_discard") {
+    for (const key of ["movedCount", "corpDiscardCreditsGained"] as const) {
+      const amount = payload[key];
+      if (
+        typeof amount !== "number" ||
+        !Number.isSafeInteger(amount) ||
+        amount < 0
+      )
+        throw Error("corp_discard_public_result_amount_invalid");
+      result[key] = amount;
+    }
+    if (typeof payload.corpDiscardCreditGainPending !== "boolean")
+      throw Error("corp_discard_public_result_pending_invalid");
+    result.corpDiscardCreditGainPending = payload.corpDiscardCreditGainPending;
+  }
   // The Engine projects this ordered definition list only for the Runner who
   // resolved the private look. Counts and numeric identity tokens survive DTO.
   const privateLookDefinitionsKey =
@@ -362,6 +377,9 @@ function sanitizePublicPayload(
         (replacement as Record<string, unknown>)[phase],
         new Set([
           "choiceId",
+          "reason",
+          "serverId",
+          "serverLabel",
           "requestedCredits",
           "sourceCardInstanceId",
           "sourceDefinitionId",

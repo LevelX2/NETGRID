@@ -16,6 +16,7 @@ import type { ServerId } from "./server-ids";
 import type { AccessProgress } from "./run-state";
 
 export type ResolvedGameEffectKind =
+  | "look_top_stack_take_matching"
   | "prohibit_server_run"
   | "start_run"
   | "gain_credits"
@@ -193,6 +194,23 @@ export function isPublicResolvedGameEffectId(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
+export type PublicIceMeasurementChange = {
+  status:
+    | "prepared"
+    | "replaced"
+    | "consumed"
+    | "run_ended"
+    | "source_left"
+    | "target_left"
+    | "installation_ended";
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  targetDefinitionId?: CardDefinitionId;
+  serverId: Exclude<ServerId, "new_remote">;
+  iceIndex: number;
+  amount: number;
+};
+
 export type PublicCreditChange = {
   side: Side;
   before: number;
@@ -200,6 +218,9 @@ export type PublicCreditChange = {
 };
 
 export type PublicCreditGainWindow = {
+  serverId?: Exclude<ServerId, "new_remote">;
+  serverLabel?: string;
+  reason?: "unsuccessful_run";
   choiceId: string;
   requestedCredits: number;
   sourceCardInstanceId?: CardInstanceId;
@@ -251,12 +272,32 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       targetDefinitionId?: CardDefinitionId;
     };
   };
+  iceMeasurementChanges?: PublicIceMeasurementChange[];
   /** Public reserve lifecycle: only the selected, openly prepared card is named. */
-  programReserveChanges?: Array<{
+  iceReserveChanges?: Array<{
     status: "opened" | "prepared" | "declined" | "installed" | "returned";
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
+    serverId?: Exclude<ServerId, "new_remote">;
     credits?: number;
+  }>;
+  programReserveChanges?: Array<{
+    status:
+      | "opened"
+      | "prepared"
+      | "declined"
+      | "installed"
+      | "returned"
+      | "sold"
+      | "reclaimed"
+      | "kept"
+      | "trade_opened";
+    sourceDefinitionId: CardDefinitionId;
+    targetDefinitionId?: CardDefinitionId;
+    credits?: number;
+    memoryBonus?: number;
+    actions?: number;
+    materialDefinitionId?: CardDefinitionId;
   }>;
   hostedCreditWithdrawal?: {
     opened?: {

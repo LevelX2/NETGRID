@@ -16,6 +16,7 @@ import type {
 import type { LegalAction } from "./legal-actions";
 import type {
   Cost,
+  LegalActionPayload,
   RunnerDrawProjection,
   CorpRootRezCreditOutcomeQuote,
 } from "./action-payload";
@@ -45,17 +46,22 @@ export type ChoicePresentationKey =
   | "turn_start_order"
   | "corp_scored_ice_install"
   | "corp_score_draw_or_install"
+  | "corp_upgrade_exchange"
   | "corp_hq_upgrade_install"
   | "corp_archives_root_rez"
   | "corp_ice_rez_payment"
   | "successful_run_credit_replacement"
   | "successful_run_tag_toll"
   | "successful_run_tags_for_credits"
+  | "ice_reserve"
   | "program_reserve"
+  | "reserve_trade"
   | "corp_hand_archive_discard"
+  | "card_effect_discard_from_grip"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
   | "corp_root_to_hq"
+  | "corp_stored_access_limit"
   | "corp_hand_archive_recovery"
   | "delayed_install_destination"
   | "access_ability"
@@ -72,6 +78,7 @@ export type ChoicePresentationKey =
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
   | "normal_maintenance_draw"
+  | "runner_installation_draw"
   | "first_damage_draw"
   | "normal_advance_reward"
   | "runner_draw_install"
@@ -192,7 +199,14 @@ export type ChoiceOption = {
   selectable?: boolean;
   forcedIceRezQuote?: CorpForcedIceRezChoiceQuote;
   metadata?: {
+    /** Current HQ-discard reward if this option belongs to the selected batch.
+     * Nonadditive: the batch receives the maximum once. Choice/source/version
+     * bind these actor-visible facts; an unresolved credit replacement has no number. */
+    discardCreditGain?: number;
+    discardCreditGainUnknown?: true;
     creditCost?: number;
+    /** Current install-option pool debit quoted by the native payment owner; funding opens with zero debit. */
+    installPoolCreditCost?: number;
     maintenanceSourceCardId?: CardInstanceId;
     targetDefinitionId?: CardDefinitionId;
     preventionSourceIndex?: number;
@@ -280,6 +294,8 @@ export type CardSearchPresentation = StackSearchResolution & {
     | "hardware"
     | "matching_cards";
   showNonMatchingCards: boolean;
+  /** Engine-bound price for each card taken into the grip, including zero. */
+  costPerTaken?: number;
   temporaryReturnAtEndOfTurn?: boolean;
 };
 
@@ -355,10 +371,11 @@ export type ChoiceRequest = {
   minSelections: number;
   maxSelections: number;
   selectionOrdering?: "ordered" | "unordered";
-  /** Position 1 becomes the deck top; drawing uses the ordinary draw pipeline. */
+  /** Position 1 is drawn first within the ordered group; default placement is top. */
   deckTopOrderPresentation?: {
     deck: "rd" | "stack";
     drawCount: number;
+    placement?: "bottom";
   };
   stateVersion: number;
   visibility: EventVisibilityClass;
@@ -374,7 +391,25 @@ export type ChoiceRequest = {
   };
 };
 
+export type CardEffectDiscardContinuation = {
+  kind: "card_effect_on_play" | "card_effect_activated";
+  sourceCardId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  sourceAbilityId: CanonicalCapabilityId;
+  discardEffectIndex: number;
+  nextEffectIndex: number;
+  creditGainOrdinal: number;
+  originalActionPayload: LegalActionPayload;
+};
+
 export type ChoiceContinuation =
+  | {
+      family: "card_effect_discard_from_grip";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      createdAtStateVersion: number;
+    }
   | {
       family: "optional_trace";
       originActionId: string;

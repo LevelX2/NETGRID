@@ -5,6 +5,29 @@ import type {
   AiHintTargetProfileV1,
 } from "./hint-ontology";
 
+/** Shared profile for source development, preparation and the next-turn choice. */
+export function runnerReserveTradeProfile(hint: AiCardHint | undefined) {
+  const p = hint?.reserveTrade;
+  if (!p) return;
+  if (
+    !p.capabilityKey ||
+    !p.target.length ||
+    new Set(p.target).size !== p.target.length ||
+    p.target.some((t) => t !== "program" && t !== "hardware") ||
+    !Number.isSafeInteger(p.actions) ||
+    p.actions < 1 ||
+    (p.saleCredits !== null &&
+      (!Number.isSafeInteger(p.saleCredits) || p.saleCredits < 0)) ||
+    (p.fromZone !== "grip" && p.fromZone !== "heap") ||
+    (p.retainOnDecline !== undefined && p.retainOnDecline !== true) ||
+    (p.trashGripSubtype !== undefined && !p.trashGripSubtype.trim()) ||
+    !Number.isSafeInteger(p.installDiscount) ||
+    p.installDiscount < 0
+  )
+    throw Error("reserve_trade_hint_invalid");
+  return p;
+}
+
 /** One typed profile for preparation and the later successful-run response. */
 export function runnerProgramReserveProfile(hint: AiCardHint | undefined) {
   const p = hint?.programReserve;
@@ -18,6 +41,22 @@ export function runnerProgramReserveProfile(hint: AiCardHint | undefined) {
     p.wait !== "before_current_turn"
   )
     throw Error("program_reserve_hint_invalid");
+  return p;
+}
+
+/** Typed reserve parameters are shared by development admission and current actions. */
+export function runnerSparePartMemoryProfile(hint: AiCardHint | undefined) {
+  const p = hint?.sparePartMemory;
+  if (!p) return;
+  if (
+    !p.capabilityKey ||
+    !["hardware", "program"].includes(p.target) ||
+    !Number.isSafeInteger(p.actions) ||
+    p.actions <= 0 ||
+    !Number.isSafeInteger(p.memoryBonus) ||
+    p.memoryBonus <= 0
+  )
+    throw Error("spare_part_memory_hint_invalid");
   return p;
 }
 

@@ -150,7 +150,7 @@ export type CardIceStrengthModifierImplementation = {
     encounteredOnly?: boolean;
     sourceCardOnly?: boolean;
     /** Uses installed ICE order, including unrezzed and unidentified ICE. */
-    position?: "outermost" | "only";
+    position?: "outermost" | "innermost" | "only";
   };
   repeat?: {
     kind: "for_each_installed_ice";
@@ -166,12 +166,19 @@ export type CardIcebreakerStrengthModifierImplementation = {
   amount: number;
   activeWhile: "installed";
   sourceZone: "runner_installed";
-  target: "own_active_installed_icebreakers";
-  condition: {
-    kind: "encountered_ice_counter_at_least";
-    counterType: Extract<CounterType, "strain">;
-    minimum: number;
-  };
+  target:
+    | "own_active_installed_icebreakers"
+    | "source_active_installed_icebreaker";
+  condition:
+    | {
+        kind: "encountered_ice_counter_at_least";
+        counterType: Extract<CounterType, "strain">;
+        minimum: number;
+      }
+    | {
+        kind: "installed_card_this_turn";
+        cardType: Extract<CardType, "hardware" | "program" | "resource">;
+      };
   visibility: "public";
 };
 

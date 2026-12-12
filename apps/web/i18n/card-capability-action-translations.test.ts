@@ -1,5 +1,11 @@
-import { canonicalCapabilityId, listPublicCardViews } from "@netgrid/cards/server";
+import {
+  canonicalCapabilityId,
+  listPublicCardViews,
+} from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
+import { cardSpecDefinitionById } from "@netgrid/cards/engine";
+import { activatedAbilityBindingsForDefinition } from "../../../packages/engine/src/ability-engine/card-capability-binding";
+import { activatedAbilityPayload } from "../../../packages/engine/src/ability-engine/card-implementation-runtime-activated-targets";
 import type { LegalAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
@@ -16,12 +22,55 @@ import {
 import {
   CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS,
   cardCapabilityIdForAction,
+  localizedCardCapabilityActionLabel,
 } from "./card-capability-action-translations";
 
 const MINIMUM_MULTI_CAPABILITY_CARD_COUNT = 23;
 const MINIMUM_MULTI_CAPABILITY_LABEL_COUNT = 50;
 
 describe("card capability action translations", () => {
+  it.each([0, 1, 2, 5])(
+    "localizes a structured fixed credit gain of %s without a card-specific label",
+    (amount) => {
+      const action = {
+        type: "activated_card_ability" as const,
+        source: "income_source",
+        costs: [{ clicks: 1 }],
+        payload: {
+          cardImplementationEffectKind: "gain_credits",
+          gainCreditsAmount: amount,
+        },
+      };
+      for (const [locale, label] of [
+        ["de", `Erhalte ${amount} ${amount === 1 ? "Credit" : "Credits"}`],
+        ["en", `Gain ${amount} ${amount === 1 ? "credit" : "credits"}`],
+        ["fr", `Gagner ${amount} ${amount === 1 ? "crédit" : "crédits"}`],
+      ] as const) {
+        expect(localizedCardCapabilityActionLabel(action, locale)).toBe(label);
+        if (amount > 0)
+          expect(
+            localizedCardCapabilityActionLabel(
+              {
+                ...action,
+                type: "play_operation",
+                payload: { ...action.payload, onPlaySelection: true },
+              },
+              locale,
+            ),
+          ).toBe(label);
+        expect(() =>
+          localizedCardCapabilityActionLabel(
+            {
+              ...action,
+              payload: { cardImplementationEffectKind: "gain_credits" },
+            },
+            locale,
+          ),
+        ).toThrow("card_action_credit_gain_amount_missing");
+      }
+    },
+  );
+
   it("binds every authored German capability label to its canonical translation", () => {
     const differences: {
       card: string;
@@ -38,8 +87,32 @@ describe("card capability action translations", () => {
         const source = card.localizations?.de.capabilityText?.find(
           (text) => text.capabilityKey === entry.capabilityKey,
         )?.actionLabel;
-        const translated =
+        let translated =
           CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS.de[capabilityId];
+        if (translated === undefined) {
+          const definition = cardSpecDefinitionById(card.cardDefinitionId)!;
+          const binding = activatedAbilityBindingsForDefinition(
+            definition,
+          ).find((candidate) => candidate.sourceAbilityId === capabilityId);
+          if (binding) {
+            const payload = activatedAbilityPayload(
+              "capability-source",
+              binding.ability,
+              binding,
+            );
+            if (payload.cardImplementationEffectKind === "gain_credits")
+              translated =
+                localizedCardCapabilityActionLabel(
+                  {
+                    type: "activated_card_ability",
+                    source: "capability-source",
+                    costs: [],
+                    payload,
+                  },
+                  "de",
+                ) ?? undefined;
+          }
+        }
         if (!source || translated !== source)
           differences.push({
             card: card.title,
@@ -115,12 +188,17 @@ describe("card capability action translations", () => {
     "shows the offered payout with %i credits on BBS in the card menu and action list",
     (balance, de, en, fr) => {
       let state = MECHANIC_SMOKE_GAMES.assetNodeEffects("bbs-action-menu");
-      state = apply(state, "corp", (action) => action.type === "mandatory_draw");
+      state = apply(
+        state,
+        "corp",
+        (action) => action.type === "mandatory_draw",
+      );
       const bbsId = putCorpRootInRemote(state, 521);
       state = apply(
         state,
         "corp",
-        (action) => action.type === "rez_card" && action.payload?.cardId === bbsId,
+        (action) =>
+          action.type === "rez_card" && action.payload?.cardId === bbsId,
       );
       state.cardInstances[bbsId]!.counters = { bit: balance };
       const view = buildMatchPlayerOffer(getPlayerView(state, "corp"));
@@ -134,7 +212,9 @@ describe("card capability action translations", () => {
         ["en", en],
         ["fr", fr],
       ] as const) {
-        expect(boardCardActionLabel(view, action, undefined, locale)).toBe(text);
+        expect(boardCardActionLabel(view, action, undefined, locale)).toBe(
+          text,
+        );
         expect(actionButtonLabel(action, undefined, locale)).toBe(
           `BBS Whispering Campaign${locale === "fr" ? " :" : ":"} ${text}`,
         );
@@ -143,8 +223,7 @@ describe("card capability action translations", () => {
   );
 
   it("names Data Fort Remapping and its run-ending effect without needing a catalog lookup", () => {
-    const capabilityId =
-      4;
+    const capabilityId = 4;
     const action: LegalAction = {
       actionId: "remap_action",
       side: "corp",
@@ -166,9 +245,7 @@ describe("card capability action translations", () => {
       },
     };
     const original = structuredClone(action);
-    expect(actionButtonLabel(action, undefined, "de")).toBe(
-      "Run beenden",
-    );
+    expect(actionButtonLabel(action, undefined, "de")).toBe("Run beenden");
     expect(actionButtonLabel(action, undefined, "en")).toBe(
       "Data Fort Remapping: End the run",
     );
@@ -200,7 +277,10 @@ describe("card capability action translations", () => {
     for (const card of multiCapabilityCards) {
       const sourceLabels = card.capabilityText ?? [];
       for (const entry of sourceLabels) {
-        const capabilityId = canonicalCapabilityId(card.cardDefinitionId, entry.capabilityKey);
+        const capabilityId = canonicalCapabilityId(
+          card.cardDefinitionId,
+          entry.capabilityKey,
+        );
         expect(
           CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS.en[capabilityId],
           `${capabilityId} must have an English execution label`,
@@ -220,7 +300,10 @@ describe("card capability action translations", () => {
           sourceLabels.map(
             (entry) =>
               CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][
-                canonicalCapabilityId(card.cardDefinitionId, entry.capabilityKey)
+                canonicalCapabilityId(
+                  card.cardDefinitionId,
+                  entry.capabilityKey,
+                )
               ],
           ),
         );
@@ -233,10 +316,7 @@ describe("card capability action translations", () => {
   });
 
   it("renders Broker store and cash-out actions distinctly in every locale", () => {
-    const store = brokerAction(
-      "store_credits",
-      "Store 3 credits",
-    );
+    const store = brokerAction("store_credits", "Store 3 credits");
     const withdraw = brokerAction(
       "withdraw_credits",
       "Withdraw all stored credits",
@@ -244,10 +324,7 @@ describe("card capability action translations", () => {
 
     expect(
       [store, withdraw].map((action) => actionButtonLabel(action)),
-    ).toEqual([
-      "3 Credits hinterlegen",
-      "Alle hinterlegten Credits nehmen",
-    ]);
+    ).toEqual(["3 Credits hinterlegen", "Alle hinterlegten Credits nehmen"]);
     expect(
       [store, withdraw].map((action) =>
         contextualCardActionLabel(action, undefined, "de"),
@@ -315,14 +392,47 @@ describe("card capability action translations", () => {
     {
       cardId: 679,
       de: ["Ungerezztes ICE exposen", "Bis zu zwei ICE beim Runstart exposen"],
-      en: ["Expose an unrezzed piece of ice", "Expose up to two ice at run start"],
-      fr: ["Exposer une glace non activée", "Exposer jusqu’à deux glaces au début du piratage"],
+      en: [
+        "Expose an unrezzed piece of ice",
+        "Expose up to two ice at run start",
+      ],
+      fr: [
+        "Exposer une glace non activée",
+        "Exposer jusqu’à deux glaces au début du piratage",
+      ],
     },
     {
       cardId: 726,
       de: ["Erhalte 2 Credits", "Überlastung für +3 Trace-Basisstärke"],
       en: ["Gain 2 credits", "Overload for +3 trace base strength"],
-      fr: ["Gagner 2 crédits", "Surcharger pour +3 à la force de base de la Trace"],
+      fr: [
+        "Gagner 2 crédits",
+        "Surcharger pour +3 à la force de base de la Trace",
+      ],
+    },
+    {
+      cardId: 1232,
+      de: ["ICE vermessen"],
+      en: ["Measure ice"],
+      fr: ["Mesurer la glace"],
+    },
+    {
+      cardId: 1244,
+      de: ["2 Karten ziehen, 1 Karte abwerfen und 1 Credit erhalten"],
+      en: ["Draw 2 cards, discard 1 card and gain 1 credit"],
+      fr: ["Piocher 2 cartes, défausser 1 carte et gagner 1 crédit"],
+    },
+    {
+      cardId: 1245,
+      de: [
+        "3 Karten ziehen, 2 abwerfen; bei abgeworfenem ICE 1 Credit erhalten",
+      ],
+      en: [
+        "Draw 3 cards, discard 2; gain 1 credit if any discarded card is ICE",
+      ],
+      fr: [
+        "Piocher 3 cartes, en défausser 2 et gagner 1 crédit si une glace est défaussée",
+      ],
     },
     {
       cardId: 1183,
@@ -336,7 +446,8 @@ describe("card capability action translations", () => {
       const card = listPublicCardViews().find(
         (entry) => entry.cardDefinitionId === expected.cardId,
       );
-      if (!card?.capabilityText) throw new Error("Missing public capabilities.");
+      if (!card?.capabilityText)
+        throw new Error("Missing public capabilities.");
       const actions = card.capabilityText.map((entry): LegalAction => {
         const capabilityId = canonicalCapabilityId(
           card.cardDefinitionId,
@@ -362,14 +473,18 @@ describe("card capability action translations", () => {
       });
       const original = structuredClone(actions);
       expect(
-        card.localizations?.de.capabilityText?.map((entry) => entry.actionLabel),
+        card.localizations?.de.capabilityText?.map(
+          (entry) => entry.actionLabel,
+        ),
       ).toEqual(expected.de);
       for (const locale of ["de", "en", "fr"] as const) {
         expect(
           actions.map((action) => actionButtonLabel(action, undefined, locale)),
         ).toEqual(expected[locale]);
         expect(
-          actions.map((action) => contextualCardActionLabel(action, undefined, locale)),
+          actions.map((action) =>
+            contextualCardActionLabel(action, undefined, locale),
+          ),
         ).toEqual(expected.contextual?.[locale] ?? expected[locale]);
       }
       expect(actions).toEqual(original);
@@ -383,9 +498,7 @@ describe("card capability action translations", () => {
     );
     const original = structuredClone(action);
 
-    expect(cardCapabilityIdForAction(action)).toBe(
-      440,
-    );
+    expect(cardCapabilityIdForAction(action)).toBe(440);
     expect(actionButtonLabel(action, undefined, "en")).toBe(
       "Broker: place 3 credits on Broker",
     );

@@ -70,7 +70,7 @@ import {
   projectInternalRunnerRunActions,
   publicRunActionProjection,
   runnerRunProjectionPreservesNormalAccess,
-  runnerHqBasicAccessCoversHand,
+  runnerBasicCentralAccessCoversStoredCards,
   type InternalRunActionProjection,
 } from "./actions/run-action-projection";
 import {
@@ -2378,14 +2378,19 @@ function runActionPayoffForTarget(
     targetKind,
     "multiaccess",
   );
-  const hqAccessCapped =
-    targetKind === "hq" && runnerHqBasicAccessCoversHand(input.playerView);
-  const multiaccessAvailable = expressedMultiaccess && !hqAccessCapped;
+  const storedAccessCapped =
+    (targetKind === "hq" || targetKind === "rd") &&
+    runnerBasicCentralAccessCoversStoredCards(input.playerView, targetKind);
+  const multiaccessAvailable = expressedMultiaccess && !storedAccessCapped;
   if (multiaccessAvailable) {
     values.immediateAccessValue += 90;
     evidence.add(`run_action_payoff:${targetKind}:multiaccess`);
   } else if (expressedMultiaccess) {
-    evidence.add("run_action_payoff:hq:additional_access_capped_by_hand_count");
+    evidence.add(
+      targetKind === "hq"
+        ? "run_action_payoff:hq:additional_access_capped_by_hand_count"
+        : "run_action_payoff:rd:additional_access_capped_by_deck_count",
+    );
   }
   if (projectionHasAccessSignal(projection, targetKind, "hq_info")) {
     values.immediateAccessValue += 60;
@@ -3026,7 +3031,6 @@ function accessReplacementPayoffForTarget(
     ],
   };
 }
-
 
 function rankedAccessTargetForServer(
   rankedAccessTargets: readonly RankedKnownRemoteAccessCandidate[] | undefined,

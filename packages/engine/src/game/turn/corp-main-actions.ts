@@ -1,3 +1,4 @@
+import { corpIceReservePrepareActions } from "../install/corp-ice-reserve";
 import { normalHqIceInstallIndexes } from "../install/corp-ice-placement";
 import { basicAdvanceQuote } from "../../mechanics/corp-development";
 import { normalAdvanceMenuActions } from "./normal-advance-menu-actions";
@@ -395,6 +396,7 @@ export function buildCorpMainActions(
     if (edgerunnerTempsInstallActionsRemaining(state) > 0) return [];
     return filterActionsForRestrictedExtraActions(state, "corp", [rez]);
   }
+  actions.push(...corpIceReservePrepareActions(state));
   for (const server of state.corp.servers) {
     for (const id of server.root) {
       const definition = definitionFor(state, id);

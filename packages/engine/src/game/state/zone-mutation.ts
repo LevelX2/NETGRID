@@ -8,7 +8,67 @@ import { mustInstance, runnerInstalledCardIds } from "./card-server-lookup";
 import { nextCanonicalRemoteServerId } from "./remote-server-id";
 import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 import { clearCardCounters } from "./turn-flags-counters";
+import { removePreparedIceEncountersForCard } from "../../ability-engine/prepared-ice-encounters";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+
+/** Hand-card trash has no installed-card leave effects or installed prevention. */
+export function trashRunnerGripCardToHeap(
+  state: Pick<GameState, "runner" | "cardInstances">,
+  cardId: CardInstanceId,
+  remove: (cardId: CardInstanceId) => void,
+): void {
+  const card = state.cardInstances[cardId];
+  if (
+    !card ||
+    card.owner !== "runner" ||
+    card.controller !== "runner" ||
+    card.zone.side !== "runner" ||
+    card.zone.zone !== "grip" ||
+    !state.runner.grip.includes(cardId)
+  )
+    throw Error("runner_grip_trash_source_invalid");
+  remove(cardId);
+  state.runner.heap.push(cardId);
+  Object.assign(card, {
+    faceup: true,
+    rezzed: false,
+    zone: { side: "runner", zone: "heap" },
+  });
+}
+
+/** Ordinary hand discard, distinct from trash and installed leave effects. */
+export function discardHandCard(
+  state: GameState,
+  side: "runner" | "corp",
+  cardId: CardInstanceId,
+): void {
+  const card = state.cardInstances[cardId];
+  const hand = side === "runner" ? state.runner.grip : state.corp.hq;
+  if (
+    !card ||
+    card.owner !== side ||
+    card.zone.side !== side ||
+    card.zone.zone !== (side === "runner" ? "grip" : "hq") ||
+    !hand.includes(cardId)
+  )
+    throw Error("hand_discard_card_not_in_hand");
+  removeFromAllZones(state, cardId);
+  if (side === "runner") {
+    state.runner.heap.push(cardId);
+    Object.assign(card, {
+      faceup: true,
+      rezzed: true,
+      zone: { side, zone: "heap" },
+    });
+  } else {
+    state.corp.archives.push(cardId);
+    Object.assign(card, {
+      faceup: false,
+      rezzed: false,
+      zone: { side, zone: "archives" },
+    });
+  }
+}
 
 export function ensureSpecialZones(state: GameState): SpecialZoneState {
   state.specialZones ??= { setAside: [], removedFromGame: [] };
@@ -19,6 +79,18 @@ export function ensureSpecialZones(state: GameState): SpecialZoneState {
 
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
+  removePreparedIceEncountersForCard(state, cardId);
+  if (instanceBeforeMove?.iceReserve) delete instanceBeforeMove.iceReserve;
+  if (instanceBeforeMove?.publiclyKnownInstallation)
+    delete instanceBeforeMove.publiclyKnownInstallation;
+  for (const [id, reserved] of Object.entries(state.cardInstances)) {
+    if (reserved.iceReserve?.sourceCardId !== cardId) continue;
+    removeFromAllZones(state, id);
+    state.corp.archives.unshift(id);
+    reserved.faceup = true;
+    reserved.rezzed = false;
+    reserved.zone = { side: "corp", zone: "archives" };
+  }
   // Moving the reserved card consumes its binding. Leaving the source returns
   // only still-bound cards, without invoking installed-card trash effects.
   if (instanceBeforeMove?.programReserve)
@@ -244,7 +316,9 @@ export function cleanupEmptyRemotes(state: GameState): void {
       server.kind !== "remote" ||
       server.ice.length > 0 ||
       server.root.length > 0 ||
-      state.run?.attackedServerId === server.id,
+      state.run?.attackedServerId === server.id ||
+      (state.corpUpgradeExchange?.stage === "install" &&
+        state.corpUpgradeExchange.serverId === server.id),
   );
   const remainingServerIds = new Set(
     state.corp.servers.map((server) => server.id),
@@ -266,6 +340,11 @@ export function cleanupEmptyRemotes(state: GameState): void {
       state.turnServerRunRestrictions = state.turnServerRunRestrictions.filter(
         (entry) => remainingServerIds.has(entry.serverId),
       );
+    if (state.unsuccessfulRunnerTurnRuns)
+      state.unsuccessfulRunnerTurnRuns.serverIds =
+        state.unsuccessfulRunnerTurnRuns.serverIds.filter((id) =>
+          remainingServerIds.has(id),
+        );
     const history = requireRunnerTurnRunHistory(state);
     for (const key of ["current", "previous"] as const) {
       if (history[key] !== null)

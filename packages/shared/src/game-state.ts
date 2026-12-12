@@ -8,6 +8,7 @@ import type {
 } from "./identifiers";
 import type { ServerId } from "./server-ids";
 import type {
+  CardType,
   Side,
   TraceRulesProfile,
   Phase,
@@ -19,6 +20,7 @@ import type {
 } from "./game-types";
 import type { LegalAction } from "./legal-actions";
 import type {
+  CardEffectDiscardContinuation,
   ChoiceRequest,
   PendingChoice,
   TemporaryProgramInstallReturn,
@@ -34,6 +36,7 @@ import type {
 import type { GameJournalEvent } from "./events";
 import type { SetupState, DeckPublicMetadata } from "./game-setup";
 import type {
+  PreparedIceEncounter,
   HqInstallRezSequenceState,
   PendingAddTagContinuation,
   TagAvoidanceDrawFrame,
@@ -109,6 +112,30 @@ export type GameState = {
     basicAdvanceCount: number;
     continuouslyInstalledCardIds: CardInstanceId[];
   };
+  /** First failed run per fort in this Runner turn, independent of reward sources. */
+  unsuccessfulRunnerTurnRuns?: {
+    turnSerial: number;
+    serverIds: Array<Exclude<ServerId, "new_remote">>;
+  };
+  /** Captured run-end gains survive run deletion and sequential gain replacement. */
+  pendingRunEndCreditRewards?: {
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      sourceTitle: string;
+      amount: number;
+      runId: RunId;
+      serverId: Exclude<ServerId, "new_remote">;
+      serverLabel?: string;
+    }>;
+    returnActiveSide?: Side;
+    suspendedChoice?: ChoiceRequest;
+  };
+  /** Completed Runner installations, independent of surviving cards or bonus sources. */
+  runnerInstalledCardTypesThisTurn?: {
+    turnSerial: number;
+    cardTypes: Array<Extract<CardType, "program" | "hardware" | "resource">>;
+  };
   /** Actual positive receipt, even when no scored reaction source exists yet. */
   runnerTagReceiptTurnSerial?: number;
   pendingTagDamageReactions?: {
@@ -155,6 +182,17 @@ export type GameState = {
       drawSequenceId?: number;
     };
   };
+  /** First completed qualifying install, recorded even without reward sources. */
+  firstRunnerReinstallationThisTurn?: {
+    turnSerial: number;
+    stateVersion: number;
+    targetCardId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    origin: "heap" | "spare_parts";
+  };
+  pendingRunnerInstallationRewards?: NonNullable<
+    GameState["pendingNormalMaintenanceRewards"]
+  >;
   /** Completed normal maintenance, including turns with no reward source. */
   normalMaintenanceThisTurn?: { turnSerial: number; controllers: Side[] };
   /** First actual basic Advance inside each fort, regardless of reward sources. */
@@ -187,6 +225,19 @@ export type GameState = {
     stage: "effects" | "tag_choice";
     selectedTagAmount?: number;
   };
+  /** Next-turn reserve choice and its exact, possibly suspended installation. */
+  pendingRunnerReserveTrade?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetCardId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    preparedTurnSerial: number;
+    turnSerial: number;
+    originActionId: string;
+    stage: "choosing" | "installing" | "complete";
+    normalInstallActionId?: string;
+    installAction?: LegalAction;
+  };
   /** Ordered draw, then one optional ordinary hand installation without another action. */
   pendingRunnerDrawInstall?: {
     sourceCardId: CardInstanceId;
@@ -200,6 +251,7 @@ export type GameState = {
     installAction?: LegalAction;
   };
   pendingNormalMaintenanceRewards?: {
+    returnActiveSide?: Side;
     turnSerial: number;
     targetCardId: CardInstanceId;
     remaining: Array<{
@@ -260,6 +312,17 @@ export type GameState = {
     originalLegalAction: LegalAction;
     createdAtStateVersion: number;
   };
+  corpUpgradeExchange?: {
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    predecessorId: CardInstanceId;
+    predecessorDefinitionId: CardDefinitionId;
+    serverId: Exclude<ServerId, "new_remote">;
+    stage: "search" | "install" | "complete";
+    replacementId?: CardInstanceId;
+    replacementRezzed?: boolean;
+    creditsPaid: number;
+  };
   hqUpgradeInstallSequence?: {
     originActionId: string;
     sourceId: CardInstanceId;
@@ -297,6 +360,10 @@ export type GameState = {
         sourceId: CardInstanceId;
         sourceDefinitionId: CardDefinitionId;
         discardCount: number;
+        iceDiscardCreditBonus?: number;
+        /** HQ snapshot across the exclusive native draw/replacement transaction. */
+        hqCountBeforeDraw: number;
+        drawTransaction: { transactionId: number; drawnCount: number };
         stage: "drawing" | "choose";
       }
     | {
@@ -382,6 +449,8 @@ export type GameState = {
     sourceCardId?: CardInstanceId;
     sourceKind: string;
     sourceReason: string;
+    serverId?: Exclude<ServerId, "new_remote">;
+    serverLabel?: string;
     continuation?: CardCreditGainContinuation;
   };
   pendingRunStartSourceOrder?: {
@@ -398,6 +467,9 @@ export type GameState = {
     targetCardId: CardInstanceId;
     runId: RunId;
     amount: number;
+    duration: "current_run" | "current_encounter";
+    mode: "safe" | "die";
+    dieAlternative?: { sides: 6; successAtLeast: number; amount: number };
   };
   pendingRevealedStackProgramInstall?: {
     choice: ChoiceRequest;
@@ -482,6 +554,7 @@ export type GameState = {
   pendingCorpDraw?: CorpDrawTransaction;
   /** Ordered card effects resume only after the actual Runner draw and its choices. */
   pendingCardEffectDrawContinuation?: CardEffectDrawContinuation;
+  pendingCardEffectDiscardContinuation?: CardEffectDiscardContinuation;
   runnerDrawSequence?: RunnerDrawSequence;
   imminentEvent?: ImminentEvent;
   temporaryProgramInstallReturns?: TemporaryProgramInstallReturn[];
@@ -566,6 +639,8 @@ export type GameState = {
     resolveAt: "runner_start_turn";
   }>;
   runnerDelayedEffectInstances?: RunnerDelayedEffectInstance[];
+  /** Cleared by real installation loss, never by position changes or turn refresh. */
+  preparedIceEncounters?: PreparedIceEncounter[];
   activeObligationDebtCount?: number;
   corpTemporaryInstallRezCredits?: {
     sourceCardInstanceId: CardInstanceId;

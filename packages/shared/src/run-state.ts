@@ -82,6 +82,15 @@ export type RunState = {
   };
   corpHqBeforeAccessDecidedSourceIds?: CardInstanceId[];
   corpRootToHqDecidedSourceIds?: CardInstanceId[];
+  corpStoredAccessLimitDecidedSourceIds?: CardInstanceId[];
+  storedAccessLimits?: Array<{
+    runId: RunId;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    serverId: "hq" | "rd";
+    maximum: number;
+  }>;
+  storedCardsAccessed?: Partial<Record<"hq" | "rd", number>>;
   /** Active local sources captured at success; each obligation survives its source. */
   successfulRunTagTolls?: Array<{
     sourceCardId: CardInstanceId;
@@ -470,6 +479,7 @@ export type RunState = {
   temporaryDiscountedRezzedIceIds?: CardInstanceId[];
   successfulRunInterventionUsedSourceIds?: CardInstanceId[];
   successfulRunInterventionWindowClosed?: boolean;
+  successfulRunInterventionDeclinedSourceIds?: CardInstanceId[];
   secretSpendGuessRunAutoPassIceId?: CardInstanceId;
   delayedSuccessfulRun?: {
     originalServerId: Exclude<ServerId, "new_remote">;

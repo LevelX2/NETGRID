@@ -1,3 +1,9 @@
+import { projectRootRezCostAfterInstall } from "./payment/root-support-post-install-rez-quote";
+import { corpIcePostInstallRezProjectionPayload } from "./payment/corp-rez-cost";
+import type { CardInstanceId, ServerId } from "@netgrid/shared";
+import { installUpgradeExchangeSelection } from "./install/corp-upgrade-exchange";
+import { visibleCorpIceReserveQuote } from "./view/corp-ice-reserve-quote";
+import { finalizeCorpIceInstallAfterExternalPayment } from "./install/install-card";
 import { bindRunnerInstalledCardCostQuote } from "./view/runner-installed-card-cost-quote";
 import { runnerBreakerSourceCostQuote } from "./view/runner-breaker-source-cost-quote";
 import { strengthCounterTransferActions } from "./run/strength-counter-transfer-actions";
@@ -8,6 +14,7 @@ import { visibleRunnerTagCreditExchangeQuote } from "./view/runner-tag-credit-ex
 import { visibleRunnerPostPassDerezQuote } from "./view/runner-post-pass-derez-quote";
 import { visibleRunnerTagActionQuote } from "./view/runner-tag-action-quote";
 import { visibleRunnerNormalMaintenancePreparationQuote } from "./view/runner-normal-maintenance-preparation-quote";
+import { visibleRunnerInstallationRewardQuote } from "./view/runner-installation-reward-quote";
 import { visibleCorpHandPreparationQuote } from "./view/corp-hand-preparation-quote";
 import { visibleCorpScoreDrawQuote } from "./view/corp-score-draw-quote";
 import { visibleRunnerInstallDiscountQuote } from "./view/runner-install-discount-quote";
@@ -22,6 +29,7 @@ import {
 } from "./hidden-zone/corp-zone-transition-projection";
 import type { EncounterSpecialWindowHost } from "./run/encounter-special-windows";
 import { visibleCorpRootToHqQuote } from "./view/visible-corp-root-to-hq-quote";
+import { visibleStoredAccessLimitQuote } from "./view/visible-stored-access-limit-quote";
 import { quoteCorpAccessRecovery } from "./hidden-zone/corp-access-recovery";
 import { bindRunEncounterProjectionQuote } from "./view/run-encounter-projection-quote";
 import { quoteCorpAdvancementSacrifice } from "./view/corp-advancement-sacrifice-quote";
@@ -42,6 +50,7 @@ import {
 import { visibleCorpRezStateCostQuote } from "./view/visible-corp-rez-state-cost-quote";
 import { visibleTrashProtectionQuote } from "./view/visible-trash-protection-quote";
 import { visibleRunnerEncounterIceStrengthQuote } from "./view/runner-encounter-ice-strength-quote";
+import { visibleRunnerStrengthBoostQuote } from "./view/runner-strength-boost-quote";
 import { buildPreEncounterInstallActions } from "./run/pre-encounter-install-actions";
 import type {
   ChoiceRequest,
@@ -129,7 +138,8 @@ export type LegalActionGenerationHost = {
       selectedChoices?: string[],
     ) => void;
     installCorpRootForQuote: (action: LegalAction) => void;
-    rezCorpRootForQuote: (sourceId: string) => void;
+    rezCorpRootForQuote: (sourceId: string, action?: LegalAction) => void;
+    rezCorpIceForQuote?: (sourceId: string, action: LegalAction) => void;
   };
   counters: {
     purgeableRunnerVirusCounterTotal: HostFn<number>;
@@ -161,6 +171,26 @@ export function runnerGripInstallActionsForEffect(
     ...buildRunnerGripProgramInstallActions(host, id, { spendAction: false }),
     ...buildRunnerGripHardwareInstallActions(host, id, false),
   ]);
+}
+
+export function runnerReserveTradeInstallActions(
+  state: GameState,
+  targetId: CardInstanceId,
+): LegalAction[] {
+  if (!defaultHostFactory) throw Error("reserve_trade_install_host_missing");
+  const host = defaultHostFactory(state).hosts.runnerMainActionGenerationHost();
+  return [
+    ...buildRunnerGripProgramInstallActions(host, targetId, {
+      spendAction: false,
+      from: "program_reserve",
+    }),
+    ...buildRunnerGripHardwareInstallActions(
+      host,
+      targetId,
+      false,
+      "reserve_trade",
+    ),
+  ];
 }
 
 function projectCurrentCardPreparationForQuote(
@@ -571,6 +601,17 @@ export function buildLegalActions(
         .filter((q) => q !== undefined);
       if (quotes.length) action.runnerTagCreditExchangeRunQuotes = quotes;
     }
+    const installationReward = visibleRunnerInstallationRewardQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("installation_reward_quote_host_missing");
+        return buildLegalActionsUnchecked(defaultHostFactory(state), "runner");
+      },
+    );
+    if (installationReward)
+      action.runnerInstallationRewardQuote = installationReward;
     const maintenanceDraw = visibleRunnerNormalMaintenancePreparationQuote(
       host.state,
       action,
@@ -662,7 +703,10 @@ export function buildLegalActions(
     if (drawHorizon) action.corpDrawHorizonQuote = drawHorizon;
     if (
       action.type === "resolve_choice" &&
-      host.state.pendingChoice?.source === "corp.install_hq_upgrades_same_fort"
+      (host.state.pendingChoice?.source ===
+        "corp.install_hq_upgrades_same_fort" ||
+        host.state.pendingChoice?.source ===
+          "corp.exchange_rezzed_upgrade_from_rd")
     ) {
       action.corpRootInstallOptionQuotes =
         host.state.pendingChoice.options.flatMap((option) => {
@@ -672,12 +716,19 @@ export function buildLegalActions(
             () => {
               const clone = cloneGameStateForAction(host.state);
               delete clone.pendingChoice;
-              installCorpRootCardFromEffect(
-                installHostForState(clone),
-                structuredClone(action),
-                String(option.value),
-                option.metadata!.targetServerId!,
-              );
+              if (clone.corpUpgradeExchange)
+                installUpgradeExchangeSelection(
+                  installHostForState(clone),
+                  structuredClone(action),
+                  String(option.value),
+                );
+              else
+                installCorpRootCardFromEffect(
+                  installHostForState(clone),
+                  structuredClone(action),
+                  String(option.value),
+                  option.metadata!.targetServerId!,
+                );
               return clone;
             },
             {
@@ -765,12 +816,82 @@ export function buildLegalActions(
       () => projectCurrentCardPreparationForQuote(host.state, action),
     );
     if (rootRescue) action.corpRootToHqQuote = rootRescue;
+    const iceReserve = visibleCorpIceReserveQuote(host.state, action, {
+      rezRoot: (state, id, offer) =>
+        defaultHostFactory!(state).actions.rezCorpRootForQuote(id, offer),
+      installCost: (state, id, serverId) =>
+        defaultHostFactory!(state)
+          .hosts.corpMainActionGenerationHost()
+          .install.corpIceInstallTotalCost(
+            state,
+            id,
+            state.corp.servers.find((s) => s.id === serverId)!,
+          ).totalCost,
+      install: (state, id, serverId, offer) =>
+        finalizeCorpIceInstallAfterExternalPayment(
+          installHostForState(state),
+          id,
+          state.corp.servers.find((s) => s.id === serverId)!,
+          offer,
+          { placement: "innermost" },
+        ),
+      rezIce: (state, id, offer) => {
+        const rez = defaultHostFactory!(state).actions.rezCorpIceForQuote;
+        if (!rez) throw Error("ice_reserve_rez_owner_missing");
+        rez(id, offer);
+      },
+    });
+    if (iceReserve)
+      action.payload = {
+        ...action.payload,
+        corpIceReserveQuoteJson: JSON.stringify(iceReserve),
+      };
+    const storedLimit = visibleStoredAccessLimitQuote(
+      host.state,
+      action,
+      () => projectCurrentCardPreparationForQuote(host.state, action),
+      (state, id) => {
+        if (!defaultHostFactory)
+          throw Error("stored_access_limit_quote_host_missing");
+        defaultHostFactory(state).actions.rezCorpRootForQuote(id);
+      },
+      (state, id, paid) => {
+        if (!defaultHostFactory)
+          throw Error("stored_access_limit_quote_host_missing");
+        defaultHostFactory(state)
+          .hosts.installCardHost()
+          .zones.trashCorpInstalledCardToArchives(id, paid);
+      },
+    );
+    if (storedLimit)
+      action.payload = {
+        ...action.payload,
+        corpStoredAccessLimitQuoteJson: JSON.stringify(storedLimit),
+      };
     let preparedRoot: GameState | undefined;
     const projectRoot = () =>
       (preparedRoot ??= projectCurrentCardPreparationForQuote(
         host.state,
         action,
       ));
+    if (
+      action.side === "corp" &&
+      action.type === "install_card" &&
+      action.payload?.placement === "root" &&
+      typeof action.payload.serverId === "string"
+    ) {
+      const price = projectRootRezCostAfterInstall(
+        host.state,
+        action.source,
+        action.payload.serverId as ServerId,
+        projectRoot,
+      );
+      if (price)
+        action.payload = {
+          ...action.payload,
+          ...corpIcePostInstallRezProjectionPayload(price),
+        };
+    }
     const rootPreparation = visibleRootRezPreparationQuote(
       host.state,
       action,
@@ -837,6 +958,8 @@ export function buildLegalActions(
       };
     const breakerSourceCost = runnerBreakerSourceCostQuote(host.state, action);
     if (breakerSourceCost) action.runnerRunActionQuote = breakerSourceCost;
+    const strengthBoost = visibleRunnerStrengthBoostQuote(host.state, action);
+    if (strengthBoost) action.runnerStrengthBoostQuote = strengthBoost;
     const encounterStrength = visibleRunnerEncounterIceStrengthQuote(
       host.state,
       action,

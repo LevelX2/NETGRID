@@ -18,6 +18,7 @@ import {
 import { successfulRunServerId } from "./run-server-identities";
 import { successfulRunVirusTriggerMatches } from "@netgrid/cards/engine";
 import { isRemoteServerId } from "@netgrid/shared";
+import { recordUnsuccessfulRunnerTurnRun } from "../../mechanics/runner-turn-run-history";
 
 export type RunnerVirusCounterPreventionSummary = {
   added: number;
@@ -563,30 +564,58 @@ export function startBrokenIceVirusCounterChoice(
   }
 }
 
-export function unsuccessfulRunCorpCreditBonus(
+export function captureUnsuccessfulRunCreditRewards(
   host: RunEndCleanupHost,
   run: GameState["run"],
   successful: boolean,
-): RunEndAftermathResult & { amount: number } {
-  if (!run || successful) return { handled: false, amount: 0 };
-  const attackedServer = host.state.corp.servers.find(
-    (server) => server.id === run.attackedServerId,
+): void {
+  if (!run || successful) return;
+  const first = recordUnsuccessfulRunnerTurnRun(
+    host.state,
+    run.attackedServerId,
   );
-  if (!attackedServer) return { handled: false, amount: 0 };
-  const sourceCardId = attackedServer.root.find((cardId) => {
-    const instance = host.cards.cardInstanceFor(cardId);
-    return (
-      instance.rezzed && host.aftermath.isTokyoUnsuccessfulRunSource(cardId)
-    );
-  });
-  if (!sourceCardId) return { handled: false, amount: 0 };
-  const amount =
-    host.aftermath.tokyoUnsuccessfulRunAmountForCard(sourceCardId) ?? 2;
-  return {
-    handled: amount > 0,
-    amount,
-    gainedCredits: amount,
-    sourceCardId,
-    sourceDefinitionId: host.cards.definitionFor(sourceCardId).id,
-  };
+  const server = host.state.corp.servers.find(
+    (s) => s.id === run.attackedServerId,
+  );
+  if (!server) throw Error("unsuccessful_run_fort_missing");
+  const rewards = server.root
+    .slice()
+    .sort()
+    .flatMap((sourceCardId) => {
+      const source = host.cards.cardInstanceFor(sourceCardId);
+      if (!source.rezzed || source.maintenance) return [];
+      const profile =
+        host.aftermath.unsuccessfulRunCreditProfileForCard(sourceCardId);
+      if (
+        !profile ||
+        (profile.limit === "first_per_fort_per_runner_turn" && !first)
+      )
+        return [];
+      if (!Number.isSafeInteger(profile.amount) || profile.amount <= 0)
+        throw Error("unsuccessful_run_credit_amount_invalid");
+      const definition = host.cards.definitionFor(sourceCardId);
+      return [
+        {
+          sourceCardId,
+          sourceDefinitionId: definition.id,
+          sourceTitle: definition.title,
+          amount: profile.amount,
+          runId: run.runId,
+          serverId: run.attackedServerId,
+          ...(host.servers.publicServerLabel(run.attackedServerId)
+            ? {
+                serverLabel: host.servers.publicServerLabel(
+                  run.attackedServerId,
+                )!,
+              }
+            : {}),
+        },
+      ];
+    });
+  if (rewards.length) {
+    const pending = (host.state.pendingRunEndCreditRewards ??= {
+      remaining: [],
+    });
+    pending.remaining.push(...rewards);
+  }
 }

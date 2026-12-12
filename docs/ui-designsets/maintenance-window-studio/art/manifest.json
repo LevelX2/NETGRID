@@ -1681,6 +1681,286 @@
       "sha256": "6306c00bc7fc5a7ec7366b836743a29d4e3b58054dc21d2b26d65ef8e32c4375",
       "promptFile": "mw-c60-spot-check-v1.prompt.txt",
       "brief": "Eine geschlossene modulare Kontrollwand trägt einen kupfergefassten Stichprobenmechanismus mit einem elfenbeinfarbenen W6 in einer gläsernen Prüftrommel. Ein cyanfarbener Datenstrang wird als kleine bernsteinfarbene Probe abgezweigt; zwei untergeordnete Ausgabeschalen mit Creditwafern beziehungsweise einer opaken Dokumenthülle deuten die alternativen kleinen Korp-Vorteile an. Die verriegelte Stahlwand dahinter bleibt unabhängig davon geschlossen. Keine Runnerzahlung, Schadenswirkung oder geöffnete Passage. Abgegriffener blauer Stahl, oxidiertes Kupfer, Keramik und sichtbarer Acryl-/Gouacheauftrag führen die eigene industrielle Cyberpunk-Bildsprache fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Hauptmanifest und passend benannte lokale Dateien enthielten keine eigene Illustration dieser Karte. Neue Originalillustration mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert über copy_image in den zugewiesenen Checkout übernommen. Der genaue Erzeugungsprompt ist separat gespeichert. Über cardId und artifactHash ausdrücklich an die aktuelle freigegebene Kartenrevision gebunden. Das vollständige Werkzeugbild wurde visuell gesichtet; view_image zeigte die kopierte lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Checkoutdatei wurden gelesen. Originalformat 756 × 2080 Pixel, nahezu das Seitenverhältnis des Wall-Standardbildfensters 350 × 964. Natürliche Korridorarchitektur reicht bis zum oberen Rand; Prüftrommel, Probe, Ausgabeschalen und Sperrriegel liegen deutlich unterhalb der Titelzone. Beim endgültigen Zuschnitt diese Motivgruppe gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Wall-Rahmen stehen aus."
+    },
+    {
+      "id": "mw-r61-still-worth-something-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-bd8bb9f6-ecdf-4ff9-b851-8d49a82e5d01",
+      "title": {
+        "de": "Hat noch Restwert",
+        "en": "Still Worth Something"
+      },
+      "artifactHash": "b01d98c390657a6e8e2af3c9d935e61ebb8ca744b22786712f45522038449ca1",
+      "status": "draft",
+      "file": "mw-r61-still-worth-something-v1.png",
+      "sha256": "f34bd3115c12c56d9a97d927b9bf3dce4b98209c1da1f8dea3b49915a1aeb2dd",
+      "promptFile": "mw-r61-still-worth-something-v1.prompt.txt",
+      "brief": "Gebrauchte Runner-Hardware wird am Rücknahmeschalter gegen unbeschriftete Creditwafer abgegeben. Eine olivfarbene Arbeitshandschuhhand schiebt das abgegriffene Keramik-Metall-Gerät auf eine Annahmeschale; eine bloße Hand mit ockerfarbenem Ärmel reicht die Bezahlung zurück. Kupferkontakte und ein frei liegendes Kabelende zeigen die aus dem Rig gelöste Hardware. Ein kleiner unbeschrifteter Beleg bleibt untergeordnet. Keine Reparatur, Neuinstallation oder Zerstörung. Indigo-/Petroltiefen, oxidiertes Kupfer, warmes Bernsteinlicht und sichtbarer Acryl-/Gouacheauftrag führen die eigene industrielle Cyberpunk-Bildsprache fort. Keine Gesichter, Beschriftungen, Logos oder Kartenrahmen. Hauptmanifest, Typvariantenmanifest und passend benannte lokale Dateien enthielten keine eigene Illustration dieser Karte. Neue Originalillustration mit dem nativen Bildwerkzeug erzeugt und die tatsächliche PNG unverändert über copy_image in den zugewiesenen Checkout übernommen. Der genaue Erzeugungsprompt ist separat gespeichert. Über cardId und artifactHash ausdrücklich an die aktuelle freigegebene Kartenrevision gebunden. Das vollständige Werkzeugbild wurde visuell gesichtet; view_image zeigte die kopierte lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Checkoutdatei wurden gelesen; der SHA-256 der vollständigen Werkzeugausgabe stimmt mit der kopierten Datei überein. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht von den gewünschten 1792 × 1008 Pixeln und geringfügig vom exakten Seitenverhältnis ab. Natürliche Ladenarchitektur reicht bis zum oberen Rand; Geräteübergabe und Bezahlung liegen unterhalb der geplanten Titelzone. Komposition für das Prep-Standardbildfenster von 676 × 528 Pixeln vorbereitet. Beim endgültigen Zuschnitt vollständiges Gerät, Kupferkontakte, freies Kabelende, beide Austauschhände, Annahmeschale und Bezahlung gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Prep-Rahmen stehen aus."
+    },
+    {
+      "id": "mw-r62-spindle-s-2-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-995aa703-5800-480a-82b6-b8e1cc6a4e24",
+      "title": {
+        "de": "Spindel S-2",
+        "en": "Spindle S-2"
+      },
+      "artifactHash": "ed5166dcd2a52249a943ae8c75b9eafc9a711d92f40bf43620ea281652400333",
+      "status": "draft",
+      "file": "mw-r62-spindle-s-2-v1.png",
+      "sha256": "f40142854b9d812c3551bafd0ad0a09fa5a78ceb4b4d051566b48d56864bc1f0",
+      "promptFile": "mw-r62-spindle-s-2-v1.prompt.txt",
+      "brief": "Eine schwebende Software-Spindel mit zwei elfenbeinfarbenen Keramikflanschen und kupfernem Schaft wickelt einen einzelnen bernsteinfarbenen Sperrfaden aus einer verschachtelten Zugangssperre. Die übrigen Sperren bleiben intakt. Eine kleinere, frisch eingesetzte Graphit-Hardwarekartusche mit offenen Halteklammern und sichtbaren Kupferkontakten speist über ein cyanfarbenes Geflecht zusätzliche Rechenleistung in den Decoder. Kein Ausfallzustand, keine Reparatur und kein universeller Zugang. Indigo-/Petroltiefen, industrielle Netzarchitektur, abgegriffene Keramik, Kupfer und sichtbarer Acryl-/Gouacheauftrag führen die eigene Bildsprache des Sets fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Hauptmanifest, Typvariantenmanifest und passend benannte lokale Dateien enthielten keine eigene Illustration dieser Karte. Neue Originalillustration mit dem nativen Bildwerkzeug erzeugt und für den späteren mittigen Beschnitt zu einer kompakteren, tiefer platzierten Motivgruppe überarbeitet. Die ausgewählte tatsächliche PNG wurde mit copy_image in den zugewiesenen Checkout übernommen. Erzeugungs- und abschließender Bearbeitungsprompt sind wortgetreu separat gespeichert. Über cardId und artifactHash ausdrücklich an die aktuelle freigegebene Kartenrevision gebunden. Das vollständige Werkzeugbild wurde visuell gesichtet; view_image zeigte die kopierte lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Checkoutdatei wurden gelesen; der SHA-256 der vollständigen Werkzeugausgabe stimmt mit der kopierten Datei überein. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht von den gewünschten 1792 × 1008 Pixeln und geringfügig vom exakten Seitenverhältnis ab. Natürliche Netzarchitektur reicht bis zum oberen Rand; die Motivgruppe liegt deutlich unterhalb der geplanten Titelzone. Komposition für das Standard-Icebreaker-Bildfenster von 676 × 528 Pixeln vorbereitet. Beim endgültigen Zuschnitt beide Flansche, Hakenspitze, Sperrfaden, kompakte Zugangssperre, Hardwarekartusche, Kupferkontakte, Halteklammern und verbindendes Geflecht gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Icebreaker-Rahmen stehen aus."
+    },
+    {
+      "id": "not-my-address-542b993c",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-d691d5fb-d2aa-4c9c-937d-8e87fd00408a",
+      "title": {
+        "de": "Nicht meine Adresse",
+        "en": "Not My Address"
+      },
+      "artifactHash": "542b993c4de4e24d5ea11a00e177a40b805bfbd56d91f964f29195ea8928c189",
+      "status": "draft",
+      "file": "not-my-address-542b993c.png",
+      "sha256": "de594df256d534775e20bc19fa61be2905a10298e9b789ddca447ddde0811f08",
+      "promptFile": "not-my-address-542b993c.prompt.txt",
+      "brief": "Die verbrauchte Scheinadresse: unbewohntes Zustellfach im industriellen Liefergang; eine unbeschriftete helle Adressfolie mit genau einem roten Ortungspunkt kippt in einen Abwurfschacht. Daneben erscheint ein frischer Informationsstreifen. Originale gemalte Cyberpunk-Illustration in Petrol, Ocker und Elfenbein; keine Personen, Schrift, Logos oder eingebauten Kartenrahmen. Das zuvor leere Manifest enthielt keine wiederverwendbare Illustration. Neu mit dem nativen Bildwerkzeug erzeugt und ausdrücklich an diese Kartenrevision gebunden. Das vollständige Rohbild wurde betrachtet, die übernommene lokale PNG-Datei mit view_image geöffnet; PNG-Signatur, Abmessungen und Zielhash wurden gelesen. Die Hauptgruppe liegt unterhalb der natürlich fortgesetzten oberen Wandumgebung. Die Folie reicht tiefer als die im Bildbrief geplanten 82 Prozent der Höhe, bleibt aber vollständig innerhalb des Bildes. Vorgesehen ist der mittige Zuschnitt in das Ressourcenfenster 676 × 528; Titel-/Kostenüberlagerung und DE-/EN-Rahmen wurden in dieser Illustrationsstufe noch nicht geprüft. Keine vollständigen Kartenbilder erzeugt."
+    },
+    {
+      "id": "north-quay-leasing-d5b9d4eec180",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-a334063f-f912-4696-a865-f3193666df36",
+      "title": {
+        "de": "Nordkai Leasing",
+        "en": "North Quay Leasing"
+      },
+      "artifactHash": "d5b9d4eec180b99fad374b552b5a4c63f8628708dd2a3dab8a7ca8750cce6178",
+      "status": "draft",
+      "file": "north-quay-leasing-d5b9d4eec180.png",
+      "sha256": "5175dd51693de9ab913c0991447e6d63112650ba4b9de5ef13cd15cbb2ceb73c",
+      "promptFile": "north-quay-leasing-d5b9d4eec180.prompt.txt",
+      "brief": "Neue Originalillustration für die aktuelle Kartenrevision. Petrolblaue Leasing-Abrechnungsstation mit drei verriegelten Fächern, verbundener Ausgabeschiene und offener Schale mit einzelnen Creditwafern in einer überdachten Industriebucht am Kai. Die drei Fächer sind eine Bildmetapher, keine zusätzliche Pflichtzahlung oder Laufzeitregel. Gemalte, vereinfachte industrielle Konzern-Noir-Bildsprache mit Kupfer, Elfenbein und orangefarbenen Lichtakzenten. Keine Personen, Schrift, Logos oder Kartenrahmen. Rohbild mit netgrid_production.view_image betrachtet; PNG-Signatur und Maße 1672 × 941 Pixel geprüft. Werkzeugformat nahezu 16:9, geringfügige Abweichung vom exakten Verhältnis. Für das Node-Standardfenster 676 × 528 liegt das Hauptmotiv im unteren zentralen Bereich; beim mittigen Füllen bleiben rund 72 Prozent der Rohbildbreite. Die endgültige Prüfung mit Node-Rahmen und vollständigen DE-/EN-Titeln steht für die Layoutstufe aus; keine vollständigen Kartenbilder erzeugt."
+    },
+    {
+      "id": "oskar-lehn-teilekundler-0451c386",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-fbcb6dff-8542-4ef3-94f0-ab7302d00e56",
+      "title": {
+        "de": "Oskar Lehn, Teilekundler",
+        "en": "Oskar Lehn, Parts Expert"
+      },
+      "artifactHash": "0451c386ba0b73a7b2842ae19ecbe9874cc448d07a9efa41b9882f685e4d8e0c",
+      "status": "draft",
+      "file": "oskar-lehn-teilekundler-0451c386.png",
+      "sha256": "f8dee89e7a2eedfbd646cc5571ff4c5b87f86d10b541d3502c4718f8febed1c3",
+      "promptFile": "oskar-lehn-teilekundler-0451c386.prompt.txt",
+      "brief": "Der passende Anschlussplan: eigenständiges gemaltes Kontaktporträt nach dem gebundenen Bildbrief. Älterer Teilekundler mit grauem Zopf, Bart und runder Lesebrille, ockerfarbener Schürze und petrolfarbenem Hemd. Er zeigt auf eine unbeschriftete Leiterbahnverzweigung neben einem bereits wieder eingebauten gebrauchten Steckmodul; Wissen statt Verkauf oder Reparatur. Petrol-/schieferblaue Werkstatt, warmes Ocker und Cyanakzent, kräftige vereinfachte Farbflächen. Nach Kompositionskorrektur: zusammenhängende Umgebung bis zum oberen Rand, zentrale tiefer platzierte Figur, beide Hände, Plan und vollständiger Geräteschacht mit Abstand zum Rand. Finale native Rohillustration 1672 × 941 Pixel, annähernd 16:9. Im leeren zugewiesenen Bildmanifest und seiner Typvariante war kein vorhandenes Oskar-Asset gebunden. Bild und beide tatsächlich verwendeten Prompts sind neu gespeichert; ausdrücklich an die aktuelle Kartenrevision gebunden. Rohbild im nativen Werkzeugergebnis visuell geprüft und lokale Datei über view_image aufgerufen. Keine vollständigen Kartenbilder erzeugt. Sichtprüfung mit Ressourcenrahmen und vollständigen DE-/EN-Titeln sowie Lesbarkeit in kleiner Spielanzeige bleiben der Layoutstufe vorbehalten."
+    },
+    {
+      "id": "servicebucht-0888a509",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-d2fa6135-568a-45cb-b893-944aa8a1f5e6",
+      "title": {
+        "de": "Servicebucht",
+        "en": "Service Bay"
+      },
+      "artifactHash": "0888a5097b589eb90e18628c652415d5be833104e92cd844afc3075cf22219e5",
+      "status": "draft",
+      "file": "servicebucht-0888a509.png",
+      "sha256": "18bc1101f9eb2cb52e10ebc6eb59b541b74fa3233029166eab7d158f8b485c60",
+      "promptFile": "servicebucht-0888a509.prompt.txt",
+      "brief": "Originale gemalte Cyberpunkillustration: fest in die Fortarchitektur eingelassene Servicebucht mit genau einem gebrauchten, dunklen und inaktiven keilförmigen ICE-Ersatzmodul auf einem offenen Führungsschlitten. Zwei orange-kupferfarbene Verriegelungen, getrennte Kontaktaufnahme und durchgehende Schienen vermitteln die vorbereitete Reserve vor dem späteren innersten Einbau. Petrolblaue Schatten, stahlgraue Kanten, kräftige Farbflächen und natürliche industrielle Umgebung bis in alle Bildecken; keine Personen, Schrift, Logos oder Kartenrahmen. Hauptmotiv tief für den späteren mittigen Zuschnitt im Upgradefenster 676 × 528 Pixel angelegt. Rohbild visuell geprüft; vollständige DE-/EN-Rahmen- und Zuschnittprüfung folgt in der Layoutstufe."
+    },
+    {
+      "id": "ersatz-laut-stueckliste-5481c767",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-38f0111f-c8a5-4783-bb24-8c2763354c58",
+      "title": {
+        "de": "Ersatz laut Stückliste",
+        "en": "Replacement by Parts List"
+      },
+      "artifactHash": "5481c767b8fe3a527498be4fe062ae0b049dc6ee00f7f4a7c294da53d0b23fea",
+      "status": "draft",
+      "file": "ersatz-laut-stueckliste-5481c767.png",
+      "sha256": "06fd5b44debc3a0bb3ec8b047e97e7425bc9581a7bf84dd8a06b1db0bb597625",
+      "promptFile": "ersatz-laut-stueckliste-5481c767.prompt.txt",
+      "brief": "Geordneter Austausch kompatibler Steuergeräte am erhaltenen Sockel eines Konzern-Schaltschranks. Gebrauchtes unzerstörtes Altgerät links in Rücknahmewanne, anders geformtes elfenbeinfarbenes Ersatzmodell rechts auf derselben Einbauschiene, gleiche orangefarbene gekerbte Anschlüsse und aufgeschlagene Stückliste mit Bauteilsilhouetten ohne Schrift. Gemaltes industrielles Konzern-Noir in Petrol und Graphit, warmes Arbeitslicht, keine aktive Statusanzeige, keine Personen oder Logos. Hauptmotiv mittig unten mit natürlicher Industrieumgebung bis in alle Ecken und Freiraum für den späteren Operationsrahmen. Originalillustration für die aktuelle Kartenrevision; endgültiger DE-/EN-Rahmensatz und dessen Sichtprüfung gehören zur Layoutstufe."
+    },
+    {
+      "id": "sockeladapter-k-2",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-9b2f9c4c-f241-469d-8207-d11ae7685aa4",
+      "title": {
+        "de": "Sockeladapter K-2",
+        "en": "K-2 Socket Adapter"
+      },
+      "artifactHash": "9c06eb698d1413d5a9b434c72245d5c6a3ad2b6eb7e14db2e9046bd7a33c9d8c",
+      "status": "draft",
+      "file": "sockeladapter-k-2.png",
+      "sha256": "abbc7095fb9554941a21e3aa695a2b1959d9f01ff9c8d201e519da839c541f7b",
+      "promptFile": "sockeladapter-k-2.prompt.txt",
+      "brief": "Geräteporträt eines U-förmigen Aluminium-Sockeladapters mit bernsteinfarbenem Kontaktsockel, genau einer eingespannten gebrauchten olivgrünen Altplatine und Verbindung zum neueren Rig. Gemalte, kontrastreiche Cyberpunk-Bildsprache; petrolfarbene Werkbanknische, eisblauer Anschlussakzent, keine Personen oder Beschriftungen. Für das Hardware-Bildfenster zentrale Motivgruppe und natürliche obere Umgebungsreserve."
+    },
+    {
+      "id": "anika-pell-security-officer",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-125f6c4e-7e3f-415c-b4b1-5c0a4bfa9815",
+      "title": {
+        "de": "Anika Pell, Sicherheitsdienst",
+        "en": "Anika Pell, Security Officer"
+      },
+      "artifactHash": "e62f229c614628ff9fcf93cc202fe5230fbbdd1fb5c1894570b52a36fcf30fe2",
+      "status": "draft",
+      "file": "anika-pell-security-officer.png",
+      "sha256": "a300b7f2fe1283d01feef064f24f5a5d3c843b5fa8b3e615c1cc610e3ec0ee1f",
+      "promptFile": "anika-pell-security-officer.prompt.txt",
+      "brief": "Nach erledigtem Einsatz: Anika Pell, etwa 55 Jahre alt, dunkelbraune Haut und lange silbergraue Zöpfe, bestätigt am eigenen örtlichen Sicherheitsarbeitsplatz einen abgeschlossenen Abwehrvorgang. Anthrazitfarbene Dienstjacke mit ockerfarbenem Kragen, mechanischer Quittierungshebel, zwei unbeschriftete Creditwafer im Ausgabefach und eine rote Signalspur auf dem eingebauten Display. Eigenständige gemalte Cyberpunk-Szene mit vereinfachten Formen, sichtbarem Pinselduktus, Petrol und Stahlgrau sowie bernsteinfarbenem Arbeitslicht. Querformat mit zusätzlicher industrieller Umgebung für den mittigen Upgrade-Zuschnitt; Kopf, Hände, Hebel und Ausgabefach unterhalb der Titelzone. Keine Schrift, Logos oder Kartenrahmen. Rohillustration visuell betrachtet; endgültige Rahmen- und Satzprüfung folgt in der Layoutstufe."
+    },
+    {
+      "id": "puls-l-2-logikanalysator",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-40cf6198-8c48-4b93-8c44-8a2b97af4aba",
+      "title": {
+        "de": "Puls L-2, Logikanalysator",
+        "en": "Pulse L-2 Logic Analyzer"
+      },
+      "artifactHash": "23effcabafc3d3ca7f207ea63813686cd41c576dc1fbc41a6e2f5f1b2fe1ee83",
+      "status": "draft",
+      "file": "puls-l-2-logikanalysator.png",
+      "sha256": "0ce74150fc3241d1fdd86b0f33902f09e1598efc885dcd7795258c37f564c8ce",
+      "promptFile": "puls-l-2-logikanalysator.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Geräteillustration: elfenbein- und petrolfarbener tragbarer Logikanalysator mit vollständigem Tragebügel, drei korallenroten Eingangsbuchsen und tief eingelassenem türkisgrünem Schirm. Eine einzelne helle rechteckige Signalspur zeigt den fixierten Messmoment; eine kurze Messleitung mit gegabelter Prüfspitze liegt auf der Wartungsablage. Menschenleere schieferblaue Wartungsnische mit Wandfugen, Kabelkanal und dunklem Glas; kräftige Farbflächen und klare Gerätesilhouette. Keine Schrift, Logos oder Kartenrahmen. Rohillustration im Querformat, ausdrücklich an die aktuelle Kartenrevision gebunden. Der endgültige Hardware-Zuschnitt mit DE-/EN-Titel wird erst in der Layoutstufe geprüft."
+    },
+    {
+      "id": "einzelabfertigung",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-607ef238-c48a-4f36-bc1e-918f8409b763",
+      "title": {
+        "de": "Einzelabfertigung",
+        "en": "One at a Time"
+      },
+      "artifactHash": "2a8b1b1312a8fc40143df49bf3ea6760e3f578110e594b9feab1d84ff4636650",
+      "status": "draft",
+      "file": "einzelabfertigung.png",
+      "sha256": "6eb792f17ee055e339d844f77cdf98b11bb72957d9bc2a0705ef3d534f22b07a",
+      "promptFile": "einzelabfertigung.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Illustration: kompakte Datenausgabeschleuse in einer petrolfarbenen Konzern-Wandnische. Genau ein türkisweiß leuchtender Datenträger passiert den Schlitz; eine korallrote Sperrklinke hält weitere Träger zurück. Geöffnetes Einwegmodul mit abgeschertem Sicherungsstift und zwei offene Nebenbuchsen. Messing und dunkler Stahl, klare Farbflächen, keine Personen oder Beschriftungen. Das Gerät sitzt mittig im unteren Bildbereich mit echter Wand- und Kabelumgebung als Reserve für das Upgrade-Bildfenster. Rohillustration; endgültige DE/EN-Rahmenprüfung folgt in der Layoutstufe."
+    },
+    {
+      "id": "gegenlager-85a596a3",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-98c2c964-13ca-4499-bb01-550f53e529c7",
+      "title": {
+        "de": "Gegenlager",
+        "en": "Backstop"
+      },
+      "artifactHash": "85a596a3d283d85aacb0bb1834ed2b744681a17375fbd0a3d479fb761f175394",
+      "status": "draft",
+      "file": "gegenlager-85a596a3.png",
+      "sha256": "51a4d66651d4dadbd03b5521b00a54c1daf6b1e526149e982249c11bdfcb4630",
+      "promptFile": "gegenlager-85a596a3.prompt.txt",
+      "brief": "Originale gemalte Geräteillustration für Gegenlager / Backstop: Zwei gegabelte Stahlwangen und ein kupferoranger Druckblock stützen ausschließlich die dem geschützten Kern nächste violette Netzschutzlamelle; zwei blasse äußere Lamellen bleiben ungestützt. Eingebaute Leittechnik mit Bodenschienen und kurzen Steuerleitungen, Blick vom Kern nach außen. Petrol, Stahl, Kupferorange und Violett, klare Silhouette, kräftige Farbflächen und lokale Lichtkanten; sparsame industrielle Umgebung durchgehend bis zu den oberen Ecken. Seitlich erweiterte 16:9-Rohillustration mit zentralem Hauptgerät in der unteren Bildhälfte und Reserven für das 676 × 528 große Upgradefenster. Ohne Personen, Beschriftungen, Logos, Rahmen oder UI. Vollständiges Rohbild visuell geprüft; endgültiger Zuschnitt und DE-/EN-Rahmenprüfung folgen in der Layoutstufe."
+    },
+    {
+      "id": "mika-noll-wareneingang",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-83663b83-b048-4018-bbf0-bf4746c1d862",
+      "title": {
+        "de": "Mika Noll, Wareneingang",
+        "en": "Mika Noll, Receiving Clerk"
+      },
+      "artifactHash": "13660944150ee52c436cec21fbca435d13b75d0ccf46ec629e1c010e952a38f6",
+      "status": "draft",
+      "file": "mika-noll-wareneingang.png",
+      "sha256": "8af4e1e5b9e7eed69626ff56c71ea706a4aa9f7df64d59eccfaca5786132bc00",
+      "promptFile": "mika-noll-wareneingang.prompt.txt",
+      "brief": "Neue originale Rohillustration für Mika Noll, Wareneingang: ältere kräftige Fachkraft mit kahlem Kopf und grauem Schnurrbart im ockerfarbenen Arbeitskittel über petrolfarbenem Hemd. Am industriellen Annahmetisch prüft Mika ein flaches Modul und sortiert ein geripptes Sicherheitsmodul zu einem weiteren Teil in eine korallenrote Rücklaufschale; ein einzelner Metallwafer im Ausgabefach deutet die Materialgutschrift an. Gemalte vereinfachte Formen, kräftige Farbflächen und warmes Arbeitslicht vor sparsamem Konzern-Noir-Hintergrund. Keine Reparatur oder Installation, keine Schrift, Logos oder Kartenrahmen. Beide vorhandenen lokalen Assetlisten waren leer; deshalb Neuproduktion nach gebundenem Fachbrief. Rohbild visuell geprüft; Titelbereich und seitliche Umgebung für den späteren Node-Zuschnitt vorgesehen. Rahmenprobe mit DE-/EN-Titeln und Prüfung in kleiner Spielanzeige bleiben der Layoutstufe vorbehalten. Ausdrücklich an die aktuelle Kartenrevision 13660944150ee52c436cec21fbca435d13b75d0ccf46ec629e1c010e952a38f6 gebunden."
+    },
+    {
+      "id": "night-operations-concession",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-e9eb8639-557d-4517-9521-f4e2180d8bd7",
+      "title": {
+        "de": "Konzession für den Nachtbetrieb",
+        "en": "Night Operations Concession"
+      },
+      "artifactHash": "04c98b262e876369ae901b37efd1fa8ad781d2a1256bf2a6e13feaea072aa00f",
+      "status": "draft",
+      "file": "night-operations-concession.png",
+      "sha256": "e87c8e486bafbcdfdbc7beb19948db1247e2a3309f7fd944fc66f43fd550add1",
+      "promptFile": "night-operations-concession.prompt.txt",
+      "brief": "Nächtliche Frachtabfertigung: Ein älterer dunkelhäutiger Disponent mit grauem Zopf und orangefarbener Arbeitsjacke betätigt einen mechanischen Freigabehebel neben einer geometrisch geprägten Konzessionsplakette. Eine einzelne Frachtkiste ergänzt den beleuchteten Durchgang. Originale gemalte Cyberpunk-Illustration mit prägnanten Formen, Petrol- und Kobaltblau sowie warmem gelbem Arbeitslicht. Kompakte Handlung mittig unten; natürliche Hallenträger, Leitungen und Nachtfenster füllen den oberen Bereich und die Ränder. Ohne Schrift, Logos, Kartenrahmen oder Regelsymbole."
+    },
+    {
+      "id": "freshly-rigged",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-e749e390-0280-4e50-96af-5dfccb94ca9f",
+      "title": {
+        "de": "Frisch zusammengesteckt",
+        "en": "Freshly Rigged"
+      },
+      "artifactHash": "23b46710ced16c7f936db50ba176e749e82af1fa2e0476c436bda616a2e588e2",
+      "status": "draft",
+      "file": "freshly-rigged.png",
+      "sha256": "6690a5d9274120a02df26816c921a6334184cbe1fd035f9c315bc51d9da543f0",
+      "promptFile": "freshly-rigged.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Rohillustration für die Runner-Prep Frisch zusammengesteckt / Freshly Rigged nach dem gebundenen Bildbrief. Zwei unterschiedlich abgenutzte gebrauchte Module sitzen bereits verriegelt in einer alten Deckkonsole; eine blanke Kupferbrücke verbindet sie. Ein türkisgrüner Lichtkeil führt diagonal in einen kantigen surrealen Datenkorridor. Abgelegter Schraubendreher und leere Teilemulde zeigen die gerade beendete Arbeit. Petrol, stumpfes Ocker, Kupfer und ein limettengrünes Aktivierungslicht; klare Formen und kräftige Hell-Dunkel-Kontraste. Kupferbrücke und Verriegelung liegen mittig unterhalb des oberen Drittels, natürliche Wandgliederung und Kabel reichen bis in die Ecken; Beschnittreserve für das Prep-Fenster. Keine Personen, Schrift, Logos, Rahmen, Funken oder Schäden. Rohbild im Checkout visuell geprüft; vollständige DE-/EN-Karten und deren Rahmeneignung sind Gegenstand der späteren Layoutstufe."
+    },
+    {
+      "id": "pico-t-5-component-tester",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-2753651d-7ded-4cc5-8bf9-a0560fac6291",
+      "title": {
+        "de": "Pico T-5, Bauteiltester",
+        "en": "Pico T-5 Component Tester"
+      },
+      "artifactHash": "bea0a3f44192c8dff4bd724bfad9a19294df769488f0878900f7ab4abe47a6a7",
+      "status": "draft",
+      "file": "pico-t-5-component-tester.png",
+      "sha256": "8fa50ccfd4305767e2b7807d2ac90d01c9f431b0e536e4ff50e9f7c600813a95",
+      "promptFile": "pico-t-5-component-tester.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Rohillustration für Runner-Hardware – Chip: intaktes petrolfarbenes Diagnosemodul mit offener Platine, heller Keramikkante und fünf deutlich getrennten federnden Kupfer-Prüfkontakten. Der Kontaktkamm prüft eine separate Geräteplatine in einer offenen Werkbankaufnahme; eine mintgrüne Prüfleuchte setzt einen Akzent. Warmes orangefarbenes Werkbanklicht gegen kühles Schieferblau, kräftige malerische Flächen und natürliche Werkstattumgebung bis zum oberen Rand. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Hauptmotiv mit seitlicher Beschnittreserve unterhalb der oberen Umgebungszone; endgültiger DE-/EN-Rahmen- und Titeltest folgt in der Layoutstufe."
+    },
+    {
+      "id": "uncalibrated-test-adapter-b9b299aa",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-f3ba2038-7134-475d-9069-1d79d951156d",
+      "title": {
+        "de": "Ungeeichter Prüfadapter",
+        "en": "Uncalibrated Test Adapter"
+      },
+      "artifactHash": "b9b299aa75e837c8b5e00b77d3ae129e1f1d39ddfe56832dca31ad7b29d1b248",
+      "status": "draft",
+      "file": "uncalibrated-test-adapter-b9b299aa.png",
+      "sha256": "5c51e1ecaaac890a9f673e2e2ab2d57b4782f033f747bd0e1b9a55587be9f7d2",
+      "promptFile": "uncalibrated-test-adapter-b9b299aa.prompt.txt",
+      "brief": "Originale gemalte Cyberpunkillustration: orangefarbener keilförmiger externer Prüfadapter auf einer Wartungsablage, schräges analoges Zeigerinstrument, physischer Kippschalter zwischen schwachem gleichmäßigem und kräftigem limettengrünem Messweg, offene Seitenabdeckung mit improvisierter Drahtbrücke. Verriegelte Anschlüsse verbinden das intakte Gerät mit untergeordneten Interfaces. Petrolfarbene Werkstatt, kräftige vereinfachte Formen und Pinseltextur; keine Personen, Beschriftungen, Logos oder Kartenrahmen. Hauptmotiv tief und mittig für den späteren Hardwarezuschnitt, natürliche Wand und Kabel bis zum oberen Rand. Neue Rohillustration ausdrücklich an die aktuelle Kartenrevision gebunden; vollständiger DE/EN-Kartensatz und Rahmenprüfung folgen in der Layoutstufe."
+    },
+    {
+      "id": "werkstatt-unter-gleis-vier-b7bebc924e48",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-b5db7e17-7d74-4d4b-a80a-4fb41a4fb14b",
+      "title": {
+        "de": "Werkstatt unter Gleis vier",
+        "en": "Workshop Under Track Four"
+      },
+      "artifactHash": "b7bebc924e481353efcb0d0e6dc8c7e33d9e52c8a5f9d3efb282cff28d5c7213",
+      "status": "draft",
+      "file": "werkstatt-unter-gleis-vier-b7bebc924e48.png",
+      "sha256": "f2cff1a9ba560eadd2842b41935a11e729493cf3ebadc32f9baa122acc13bc31",
+      "promptFile": "werkstatt-unter-gleis-vier-b7bebc924e48.prompt.txt",
+      "brief": "Personenlose Elektronikwerkstatt in einer Betonbucht unter einer Hochbahn. Genau ein geöffnetes, stromloses Hardwaregerät wartet in einer Reparaturmulde; getrennt daneben Chipmaterial in einer Schale und ein abgezogener Versorgungsstecker. Eigenständige gemalte Cyberpunkillustration mit prägnanten Silhouetten, Schieferblau und Graphit, bernsteinfarbenem Werklicht und kleinem Magentaakzent. Die zentrale Motivgruppe berücksichtigt den späteren seitlichen Beschnitt des Ressourcenfensters; die Architektur setzt sich natürlich bis in die Bildecken fort. Rohillustration ohne Schrift, Personen, Logos oder Kartenrahmen; gebunden an die aktuelle freigegebene Kartenrevision."
+    },
+    {
+      "id": "nuri-fenn-parts-inspector-2d4261886fc9",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-ae4531cc-4bc8-4c4c-b305-7f308c2822f3",
+      "title": {
+        "de": "Nuri Fenn, Teileprüfer",
+        "en": "Nuri Fenn, Parts Inspector"
+      },
+      "artifactHash": "2d4261886fc9f3fd3dc325c450445ec008aec8a435212c86457ce903e296df7f",
+      "status": "draft",
+      "file": "nuri-fenn-parts-inspector-2d4261886fc9.png",
+      "sha256": "d0f0ba235fe8a1b6a1318efacd615774a6502777110c77f0bc08318bf6eb8b0c",
+      "promptFile": "nuri-fenn-parts-inspector-2d4261886fc9.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Rohillustration im annähernden 16:9-Format: älterer männlicher Teileprüfer mit breitem kantigem Gesicht, kahler Stirn, grauem Seitenhaar und dichtem Schnurrbart, Ockerschürze und petrolfarbenem Hemd. Nuri prüft ein brauchbares Modul auf einer Matte und legt mit der anderen Hand ein ausgesondertes Modul in eine offene Wiederverwendungsschale; daneben liegt ein einzelner unbeschrifteter Creditwafer. Kräftige vereinfachte Formen und warme bernsteinfarbene Beleuchtung gegen kühles Petrol, sparsame industrielle Umgebung bis in alle Ecken. Auswahl und Vergütung sind eine Bildmetapher; keine Hardwarebeschränkung oder Reparaturregel. Gesicht und Handlung liegen zentral unter der fortgesetzten Werkstattumgebung; seitliche Umgebung ist als Beschnittreserve angelegt. Rohbild visuell betrachtet, PNG-Signatur, Abmessungen und SHA-256 geprüft. Das Ressourcenfenster 676 × 528 erfordert später seitlichen Beschnitt; die tatsächliche Titelüberdeckung und der endgültige DE-/EN-Zuschnitt sind erst in der Layoutstufe zu prüfen. Keine vollständigen Kartenbilder erzeugt."
+    },
+    {
+      "id": "graumarkt-am-ring-010b3235",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-709f45eb-bafe-4cfd-bc29-b74b12a35a26",
+      "title": {
+        "de": "Graumarkt am Ring",
+        "en": "Ring Road Grey Market"
+      },
+      "artifactHash": "010b32354250a2b50984e5723022559d189203230f24946e975a74c60ad0510f",
+      "status": "draft",
+      "file": "graumarkt-am-ring-010b3235.png",
+      "sha256": "9c931d42a3387ccbf66fddde7501aff6451570e6ae226faddfe0252ea8320256",
+      "promptFile": "graumarkt-am-ring-010b3235.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Rohillustration: offener technischer Graumarkt an einer Ringstraße im Morgenlicht. Genau ein gebrauchtes, unverkabeltes Elektronikmodul mit Kühlrippen, asymmetrischem Tragebügel und eingelassener Datenkassette liegt in einer rostorangefarbenen Transportwanne zur Abholung bereit. Schieferblaue Straßenschatten, warmer Lichtakzent und türkise Standbeleuchtung; keine Personen oder Beschriftungen. Für das Ressourcenfenster tief und mittig angelegtes Hauptmotiv mit zusätzlicher seitlicher Umgebung; natürliche Architektur bis an den oberen Rand. Native Ausgabe 1672 × 941 Pixel statt der bevorzugten 1920 × 1080; kein vollständiges Kartenbild und noch keine DE/EN-Rahmenabnahme."
     }
   ]
 }

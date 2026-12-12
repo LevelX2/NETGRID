@@ -66,8 +66,7 @@ export function runnerPreventionChoiceFacts(input: AiDecisionInput) {
         },
         (c) => c,
       );
-      if (!q?.complete || (!input.playerView.run && q.eventType !== "damage"))
-        return fail();
+      if (!q?.complete) return fail();
       const card =
         q.sourceCardInstanceId === null
           ? undefined

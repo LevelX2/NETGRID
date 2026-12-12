@@ -1,3 +1,4 @@
+import { sparePartMemoryBonus } from "./card-reserve-facts";
 /**
  * Calculates effective game values derived from CardImplementation modifiers.
  *
@@ -173,6 +174,7 @@ export function runnerMemoryLimit(state: GameState): number {
     0,
     runnerBaseMemoryLimit(state) +
       cardImplementationMemoryUnitModifier(state) +
+      sparePartMemoryBonus(state) +
       temporaryRunnerMemoryLimitModifier(state),
   );
 }

@@ -1,3 +1,6 @@
+import { validateRunnerSparePartMemoryQuote } from "../actions/runner-spare-part-memory-facts";
+import { validateRunnerStrengthBoostQuote } from "../actions/runner-strength-boost-quote";
+import { validateRunnerInstallationRewardQuote } from "../actions/runner-installation-reward-facts";
 import { sanitizeCorpScoreDevelopmentQuote } from "../corp/score/score-development-quote";
 import { currentSelfDamageEconomyQuote } from "../actions/runner-self-damage-economy-quote";
 import { currentProgramPreservationQuote } from "../actions/runner-program-preservation-quote";
@@ -77,12 +80,14 @@ export function sanitizeAction(
   const initialPoolInstall = validateInitialPoolInstallQuote(action);
   const privateRdOrder = validatePrivateRdOrderQuote(action);
   const runActionQuote = validateRunnerRunActionQuote(action);
+  const strengthBoostQuote = validateRunnerStrengthBoostQuote(action);
   const encounterStrength = validateRunnerEncounterIceStrengthQuote(action);
   const reservePreparation = validateCorpIceRezReservePreparation(action);
   const iceRezPayment = validateCorpIceRezPaymentQuote(action);
   const handRepairQuote = validateRunnerMaintenanceHandRepairQuote(action);
   const activatedDraw = validateRunnerActivatedDrawQuote(action);
   const corpActivatedDraw = validateCorpActivatedDrawQuote(action);
+  const installationReward = validateRunnerInstallationRewardQuote(action);
   const maintenanceDraw =
     validateRunnerNormalMaintenancePreparationQuote(action);
   const handPreparation = validateCorpHandPreparationQuote(action);
@@ -92,6 +97,7 @@ export function sanitizeAction(
     validateRunnerProgramSearchPreparationQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
+  const sparePartMemory = validateRunnerSparePartMemoryQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
   const accessRecoveryQuote = validateCorpAccessRecoveryQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
@@ -125,6 +131,22 @@ export function sanitizeAction(
       ? {
           corpRootInstallOptionQuotes:
             sanitizeCorpRootInstallOptionQuotes(action),
+        }
+      : {}),
+    ...(strengthBoostQuote
+      ? {
+          runnerStrengthBoostQuote: strengthBoostQuote.complete
+            ? {
+                ...strengthBoostQuote,
+                outcomes: strengthBoostQuote.outcomes.map((o) => ({
+                  ...o,
+                  after: sanitizeRunnerRunContinuationBoard(
+                    o.after,
+                    strengthBoostQuote.stateVersion,
+                  ),
+                })),
+              }
+            : strengthBoostQuote,
         }
       : {}),
     ...(runActionQuote
@@ -299,6 +321,9 @@ export function sanitizeAction(
       : {}),
     ...(activatedDraw ? { runnerActivatedDrawQuote: activatedDraw } : {}),
     ...(corpActivatedDraw ? { corpActivatedDrawQuote: corpActivatedDraw } : {}),
+    ...(installationReward
+      ? { runnerInstallationRewardQuote: installationReward }
+      : {}),
     ...(maintenanceDraw
       ? {
           runnerNormalMaintenancePreparationQuote: maintenanceDraw.complete
@@ -364,6 +389,7 @@ export function sanitizeAction(
       ? { runnerMaintenanceHandRepairQuote: handRepairQuote }
       : {}),
     ...(programSwapQuote ? { runnerProgramSwapQuote: programSwapQuote } : {}),
+    ...(sparePartMemory ? { runnerSparePartMemoryQuote: sparePartMemory } : {}),
     ...(corpAdvancementSacrificeQuote(action)
       ? {
           corpAdvancementSacrificeQuote: structuredClone(
