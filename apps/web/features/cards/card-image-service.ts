@@ -4,7 +4,10 @@ import { isCardDefinitionId, type CardDefinitionId } from "@netgrid/shared";
 import {
   createContext,
   createElement,
+  Fragment,
   useContext,
+  useEffect,
+  useState,
   type ImgHTMLAttributes,
   type ReactNode,
   type SyntheticEvent,
@@ -32,6 +35,7 @@ type CardImageProps = Omit<
   decorative?: boolean;
   onUnavailable?: (event: SyntheticEvent<HTMLImageElement>) => void;
   priority?: boolean;
+  loadingTitle?: string;
   variant?: "thumb" | "preview" | "full" | "master";
 };
 
@@ -46,6 +50,21 @@ export function CardImageCollectionRevisionProvider({
   children: ReactNode;
   revision: number | undefined;
 }) {
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
+    // Next compiles the dynamic route on demand. OPTIONS loads the module
+    // without looking up a card, reading a private image or rendering a variant.
+    const timer = window.setTimeout(() => {
+      void fetch("/api/card-images/warmup", { method: "OPTIONS" })
+        .then((response) => {
+          if (!response.ok) throw new Error(String(response.status));
+        })
+        .catch((error: unknown) => {
+          console.error("NETGRID card image route warmup failed", error);
+        });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   return createElement(
     CardImageCollectionRevisionContext.Provider,
     { value: revision },
@@ -110,17 +129,20 @@ export function CardImage({
   decorative = false,
   onUnavailable,
   priority = false,
+  loadingTitle,
+  onLoad,
   variant = "full",
   onError,
   ...props
 }: CardImageProps) {
   const collectionRevision = useContext(CardImageCollectionRevisionContext);
+  const [loaded, setLoaded] = useState<string>();
   if (!src) return null;
   const variantSrc = withCardImageCollectionRevision(
     withCardImageVariant(src, variant),
     collectionRevision,
   );
-  return createElement("img", {
+  const image = createElement("img", {
     ...props,
     key: variantSrc,
     src: variantSrc,
@@ -129,11 +151,28 @@ export function CardImage({
     loading: priority ? "eager" : "lazy",
     fetchPriority: priority ? "high" : props.fetchPriority,
     decoding: "async",
+    onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
+      if (loadingTitle) setLoaded(variantSrc);
+      onLoad?.(event);
+    },
     onError: (event: SyntheticEvent<HTMLImageElement>) => {
       onUnavailable?.(event);
       onError?.(event);
     },
   });
+  if (!loadingTitle) return image;
+  return createElement(
+    Fragment,
+    null,
+    image,
+    loaded !== variantSrc
+      ? createElement(
+          "span",
+          { className: "cardImagePending", "aria-hidden": true },
+          loadingTitle,
+        )
+      : null,
+  );
 }
 
 export { isGeneratedCardImageId };

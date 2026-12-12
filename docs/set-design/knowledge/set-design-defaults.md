@@ -1,6 +1,6 @@
 # Globale Vorgaben für das Setdesign
 
-Stand: 2026-12-02
+Stand: 2026-12-11
 
 Diese Grundlage gilt für neue NETGRID-Sets, soweit ihr Setbrief keine
 spezifische Festlegung trifft. Sie beschreibt die gemeinsame Designrichtung.
@@ -298,24 +298,79 @@ Kartenaufträge im Chat und für die Bilderstellung im NETGRID-Designstudio.
 Der Setbrief führt die Motive des Sets und begründet abweichende
 Stilentscheidungen ausdrücklich.
 
-- Setze eine Figur, einen Gegenstand oder eine Handlung als klar lesbares
-  Vordergrundmotiv. Prägnante Silhouetten und wenige charakteristische
-  Details tragen die Wiedererkennbarkeit in kleiner Kartengröße.
-- Arbeite mit kräftigen, auch grellen Farbakzenten, deutlichen Hell-Dunkel-
-  Kontrasten und gut unterscheidbaren Farbflächen. Eine gemalte, vereinfachte
-  Darstellung gehört zum Stil.
-- Halte den Hintergrund sparsam. Farbfelder, Raster, einzelne Fluchtlinien
-  oder wenige Umgebungselemente genügen, wenn sie das Motiv tragen. Führe
-  diese Umgebung bis zum oberen Bildrand fort und plane die Titelzone nach
-  der folgenden Regel.
-- Gestalte Motive, Figuren und Kompositionen eigenständig. Die alten Drucke
-  dienen als Stilreferenz. Im fertigen Bildsatz kommen NETGRID-Rahmen,
-  Symbole und Beschriftung aus den gemeinsamen Renderquellen hinzu.
+Die Welt zeigt die Zukunft, wie man sie sich Mitte der 1990er-Jahre
+vorstellte. Klobige Elektronik, Röhrenmonitore, sichtbare Steckverbindungen,
+Implantate und improvisierte Geräte treffen auf Konzernmacht und Überwachung.
+Im Netz dürfen Größenverhältnisse, Körper und Raum der eigenen Logik eines
+Programms folgen. Schwarzer Humor und groteske Übertreibung gehören ebenso
+zur Welt wie nüchterner Arbeitsalltag und Bedrohung.
 
-Der Art Brief und jeder zugehörige Erzeugungsprompt binden diese Merkmale
-an den konkreten Kartentyp und Bildausschnitt. Die
+- **Bildidee.** Entscheide, was beim ersten Blick auf die kleine Karte
+  hängen bleibt. Ein Gesicht, eine Geste, ein Gegenstand, eine erzählte
+  Situation oder eine abstrakte Form können die Idee tragen. Eine visuelle
+  Metapher darf die Wirkung der Karte überraschend deuten. So vermittelt
+  etwa eine sich ablösende Stadtansicht den Widerspruch zwischen einem
+  Konzernversprechen und seinen Folgen.
+- **Blickwinkel.** Wechsle zwischen extremer Nähe, weiter Szene, schrägen
+  Bildachsen, starker Verkürzung und unmöglicher Perspektive. Nebenformen
+  dürfen aus dem Bild laufen. Silhouette, Blickrichtung und Hell-Dunkel-
+  Verteilung führen den Blick auch in einer dichten Komposition. Die
+  entscheidende Geste oder Verbindung übersteht Beschnitt und Titelzone.
+- **Farbe und Licht.** Wähle eine dominante Farbstimmung und setze gezielte
+  Gegenfarben. Ultramarin, Magenta, Giftgrün, Signalgelb oder Orange dürfen
+  gegen tiefe Schatten leuchten. Farbige Hautschatten und unnatürliches
+  Licht sind möglich. Gedämpfte und fast einfarbige Bilder mit deutlichen
+  Helligkeitsunterschieden bereichern die Serie.
+- **Technik.** Wähle pro Motiv eine passende Handschrift. Das Spektrum
+  reicht von Acryl, Gouache und Airbrush über Tusche, Comiczeichnung und
+  expressive Pinselarbeit bis zu Collage und früher Computergrafik.
+  Drahtgitter, kantige Polygonkörper, künstliche Verläufe oder gerasterte
+  Schatten können selbst Teil der Bildidee sein. Druckkorn bleibt dezent.
+- **Umgebung.** Farbflächen und wenige Fluchtlinien können genügen.
+  Schichten aus Mustern, eine belebte Straße oder eine detailreiche
+  Werkstatt sind ebenso möglich, wenn sie die Bildidee stützen. Führe die
+  Umgebung bis zum oberen Bildrand fort.
+
+Die alten Drucke zeigen die Bandbreite. In Limited tragen bei *Project
+Consultants* die Spiegelungen in einer Brille die Szene, bei *Asp* eine
+leuchtende Kurve und bei *Newsgroup Filter* ein dichtes abstraktes Muster.
+In Proteus stehen die extreme Nähe von *Credit Consolidation* und die
+weite Raumansicht von *AI Board Member* nebeneinander. Motive, Figuren
+und Kompositionen für NETGRID entstehen eigenständig. Rahmen, Symbole und
+Beschriftung kommen aus den gemeinsamen Renderquellen.
+
+Art Brief und jeder Erzeugungsprompt benennen für die jeweilige Karte
+Bildidee, Perspektive, Farbkontrast, Technik, Umgebung und den im Typfenster
+sichtbaren Ausschnitt. Prüfe die Ergebnisse zusammen als Galerie. Sie sollen
+wie die Arbeiten verschiedener Illustratoren derselben Welt wirken. Vermeide
+eine Folge mittig ausgestellter Einzelobjekte, einheitliche Farbfilter,
+fotorealistischen Hochglanz, moderne holografische Bedienflächen und
+gleichförmig ausgeleuchtete Filmszenen. Die
 [Illustrationen von Repeat Intrusion Patterns](../../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
-zeigen die Umsetzung für verschiedene Kartentypen.
+zeigen den besonders reduzierten, farbkräftigen Teil dieses Spektrums.
+
+### Unterschiedliche Handschriften im selben Set
+
+Bei Classic steht die kantige Computergrafik von *MS-todon* neben der
+überlagerten Zeichnung von *Omnitech Wet Drive*. In *Superglue* hängt eine
+kleine Figur in einem fast leeren dunklen Raum. *Crash Space* erzählt mit
+einem durchgelegenen Sofa und seiner Umgebung vom Leben des Runners.
+Diese Wechsel von Medium, Maßstab und Erzählweise gehören zur Bildsprache.
+
+Lege für jedes Motiv fest, wodurch die Karte im Gedächtnis bleibt. Probiere
+bei einem abstrakten Vorgang auch eine sichtbare Wirkung auf das Bild
+selbst aus. Bei *Hirnentzug* kann sich etwa ein Gesicht in Bildzeilen
+auflösen. Ein Programm darf wie ein früher Computerversuch aussehen.
+Harte Schlagschatten, glatte mathematische Körper und leere Flächen tragen
+dann die Idee. Eine universelle Vorgabe für Pinselstruktur, Druckkorn,
+Detailfülle oder dramatische Beleuchtung würde diesen Unterschied aufheben.
+
+Prüfe die Serie in kleiner Darstellung mit abgedeckten Titeln. Sind die
+Bilder auch an ihrer Flächenaufteilung, Strichführung und Materialwirkung
+voneinander zu unterscheiden? Stehen neben Nahaufnahmen auch Distanz,
+Stille oder eine zunächst rätselhafte Situation? Bei zu ähnlichen Bildern
+wechsle für einzelne Motive das Medium und die Art, wie sie den Vorgang
+erzählen. Erhalte die Eigenheiten der gelungenen Bilder.
 
 ### Titelzone und Motivlesbarkeit
 
@@ -346,6 +401,32 @@ Details brauchen ausreichend lokale Helligkeit und Kontrast, damit der
 Zusammenhang mit dem Kartennamen auch in kleiner Spielanzeige erkennbar ist.
 Die Prüfung erfolgt am vollständigen Rohbild und mit aufgelegtem Rahmen
 und gesetztem Titel in DE/EN.
+
+Für den Bildauftrag zählt die **sichtbare Handlung**. Benenne konkret,
+welche Teile im Fenster zusammenbleiben müssen, etwa Auge und Suchstrahl,
+Stecker und Buchse oder beide Hände bei einer Übergabe. Lege ihre Lage
+relativ zueinander und zur Titelunterkante fest. Bei einem Porträt gehören
+Augen und Mimik in die freie Fläche. Bei einem Objekt kann die markante
+Außenkontur wichtiger sein als ein dekoratives Detail im Zentrum.
+
+Bei mittigem, flächenfüllendem Zuschnitt eines 16:9-Bilds auf 676 × 528
+Pixel bleiben rund 72 Prozent der Breite. Die äußeren rund 14 Prozent
+je Seite können also nur entbehrliche Umgebung tragen. Das schmale Fenster
+von 350 × 964 Pixeln verlangt eine eigene Hochkantkomposition. Hier lassen
+sich etwa Gesicht, Hand und angebotener Gegenstand übereinander anordnen.
+Andere Fenster und Ausgangsformate brauchen ihre eigene Rechnung.
+
+Beurteile die erste Fassung in kleiner Spielgröße. Fehlt ein wichtiges
+Detail, rücke die zusammengehörigen Teile näher zusammen oder drehe ihre
+Achse. Eine Diagonale kann etwa Griff und Spitze eines langen Werkzeugs
+erhalten. Prüfe bei größerem Aufnahmeabstand erneut, ob die entscheidende
+Form noch deutlich zu erkennen ist. Wiederhole die Prüfung bei Kontakt
+mit der Titelkante, verlorenen Verbindungen und zu kleinen Hauptmotiven.
+
+Vergleiche benachbarte Karten auch ohne Titel. Wenn dieselbe Handbewegung,
+dieselbe Geräteform oder dieselbe Lichtfarbe mehrere Karten austauschbar
+macht, ändere zuerst die Bildidee oder den Blickwinkel. Ein neuer Farbton
+allein behebt die Verwechslung selten.
 
 ### Gegenständliche Karten
 

@@ -16,6 +16,12 @@ export type {
 } from "./action-plan-owner-contracts";
 
 export type AiCardHint = AiHintOntologyExtension & {
+  printedDieRewards?: readonly {
+    subroutineId: string;
+    creditOnResults: readonly number[];
+    creditAmount: number;
+    drawAmount: number;
+  }[];
   programReserve?: {
     capabilityKey: Parameters<typeof canonicalCapabilityId>[1];
     server: "archives" | "hq" | "rd";

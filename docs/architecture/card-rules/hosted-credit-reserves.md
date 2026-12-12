@@ -68,6 +68,51 @@ Startzugresolver setzt anschließend seine Reihenfolge fort, ohne den
 bereits begonnenen Trigger erneut auszulösen. Mehrere Kopien bleiben
 eigenständige Quellen.
 
+## Aktivierte Mengenwahl
+
+`take_hosted_credits.mode: "chosen_up_to_amount"` bietet jede ganze Menge
+von null bis zum Minimum aus `amount` und tatsächlichem Vorrat als eigene
+Variante derselben aktivierten Fähigkeit an. Null verbraucht die normalen
+Aktivierungskosten. Der geschlossene Vertrag erlaubt einen öffentlichen
+Take-Effekt, optional gefolgt von `trash_source_when_empty`, die Bedingung
+`source_has_hosted_credits` und unabhängige Aktions-/Creditkosten.
+Andere Effekte und Aufrufarten werden bei der CardSpec-Validierung abgewiesen.
+
+Der gemeinsame Parameterowner `engine/hosted-credit-selection.ts` in Cards
+validiert Profil, Obergrenze und Auswahl. Engine-Angebot, Revalidierung und
+Interpreter verwenden ihn. `hostedCreditTakeAmount` bindet die gewählte Menge
+an die native Action; zusammen mit `gainCreditsAmount` quotiert es genau diese
+Variante einschließlich null. Zahlung und Transfer verwenden unverändert
+die Aktivierungskosten- und Hosted-Credit-Owner. Bezahlte Fortsetzungen
+erhalten die ursprüngliche Actionpayload. Der generierte Semantikhint
+kennzeichnet den Ertrag als dynamisch und erhält `withdrawalMaximum`;
+`runner.credit_bank` bewertet die aktuell quotierten Beträge.
+Der DTO erhält die endliche Wiederholungsgrenze. Der Bankowner darf eine
+stärkere Auszahlung an einen bestehenden P6-Liquiditäts- oder
+Portfolioreservebedarf binden. Er übernimmt dessen Wert, Version und Route;
+`runnerNeutralFundingNeedValue` führt den gemeinsamen Elternwert.
+Die Mengenwahl erzeugt weder einen eigenen Bedarf noch Vorrang vor einem
+bereits sinnvollen Run.
+
+Eine endliche `restrictedHostedCreditSource` mit leerer `usableFor`-Liste
+erlaubt keine direkte Zahlung. Ihre Entnahmefähigkeit bleibt unabhängig.
+`availability: "runner_installed"` und `onEmpty: "trash_source"` verwenden
+den bestehenden Nachaktionscheckpoint auch nach fremder Entleerung, erst
+nach vollständiger Installation und initialer Ladung. Vorzeitiger Trash
+zahlt keinen Rest aus.
+
+Prüfplan: `workers-fund.test.ts` prüft Installation und Wiederinstallation,
+0/1/2/3, Restmengen, unabhängige Kopien, Leercheckpoint, nativen Trash,
+Revalidierung und Replay. `selected-hosted-credit.test.ts` variiert
+Obergrenze und Kosten unabhängig, prüft beide Seiten und die bezahlte
+Fortsetzung. `hosted-credit-selection.test.ts` sichert den geschlossenen
+Autorenvertrag ab.
+`workers-fund.native.test.ts` prüft native Aufbau-/Auszahlungsköpfe des
+Bankowners samt tatsächlichem Betrag und Gegenfall. Native und nummerierte
+Mengen sowie gerenderte Chronik in DE/EN/FR aus beiden Sichten werden durch
+`workers-fund-presentation.test.tsx` geprüft. Bestehende feste Take-Aufrufer
+behalten ihre automatische, am Vorrat begrenzte Entnahme.
+
 ## Owner und Aufrufpfade
 
 - Autorenvertrag: `packages/cards/src/engine/definition-effect-contracts.ts`,
@@ -251,6 +296,7 @@ Modus. `one-hand-clapping-chronicle.test.tsx` prüft Installation, Bruch und
 Auffüllung mit Preisen 0, 2 und 3 in DE/EN/FR aus beiden Sichten sowie native
 und nummerierte Angebote; die Zahlungsowner-Regression prüft auch
 gemischte Pool-/Runmittel und inaktive verdeckte Quellen.
+
 ## Rungebundene Zahlungsreserven
 
 `restrictedHostedCreditSource.refresh` unterstützt zusätzlich

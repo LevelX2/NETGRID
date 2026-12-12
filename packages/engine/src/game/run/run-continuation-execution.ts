@@ -1,4 +1,5 @@
 import type { RandomPurpose } from "@netgrid/shared";
+import { resolvePrintedDieReward } from "./printed-die-reward";
 import { openPrintedSubroutineModeChoice } from "./printed-subroutine-modes";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type {
@@ -205,6 +206,12 @@ export function continueRun(
       );
       if (resolvedEffect)
         resolvedEffect.runnerForgoneActionOrdinal = runnerForgoneActionOrdinal;
+    }
+    if (subroutine.type === "roll_die_credit_or_optional_draw") {
+      if (!legalAction) throw Error("printed_die_reward_action_missing");
+      if (resolvePrintedDieReward(state, subroutine, index, legalAction))
+        return;
+      if (state.pendingChoice || state.winner) return;
     }
     if (subroutine.type === "initiate_trace") {
       startTraceFromPrintedSubroutine(

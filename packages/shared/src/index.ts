@@ -471,6 +471,7 @@ export type TraceSuccessEffect =
   | { type: "none" };
 
 export type SubroutineType =
+  | "roll_die_credit_or_optional_draw"
   | "choose_mode"
   | "end_the_run"
   | "end_the_run_unless_runner_pays"
@@ -525,6 +526,9 @@ export type SubroutineDefinition = {
   damageType?: DamageType;
   dieFaces?: 6;
   damageOnResults?: number[];
+  creditOnResults?: readonly number[];
+  creditAmount?: number;
+  drawAmount?: number;
   traceLimit?: number;
   traceSuccessEffect?: TraceSuccessEffect;
   runFutureStrengthCancelPaymentAmount?: number;
@@ -1296,6 +1300,7 @@ export type ChoicePresentationKey =
   | "expose_fort"
   | "expose_prevention"
   | "extra_draw"
+  | "printed_subroutine_draw"
   | "free_rez_ice"
   | "gypsy_reveal"
   | "hidden_resource_after_meat_damage"
@@ -1612,6 +1617,13 @@ export type ChoiceRequest = {
     usedServerIds: Exclude<ServerId, "new_remote">[];
   };
   corpIceRezPayment?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
+  /** Already rolled optional draw; resolving it never consumes randomness again. */
+  printedSubroutineDraw?: {
+    runId: RunId;
+    subroutineIndex: number;
+    originalSubroutine: SubroutineDefinition;
+    returnActiveSide: Side;
+  };
   /** Server-owned receipt: a paid mode survives the source's maintenance. */
   printedSubroutineResolution?: {
     phase: "mode" | "payment";
@@ -3884,6 +3896,7 @@ export type LegalAction = EncounterActionTargets & {
   corpDrawHorizonQuote?: import("./corp-draw-horizon").CorpDrawHorizonQuote;
   corpRootInstallOptionQuotes?: import("./corp-root-rez-preparation").CorpRootRezPreparationQuote[];
   runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;
+  runnerInstalledCardCostQuote?: import("./runner-installed-card-cost-quote").RunnerInstalledCardCostQuote;
   normalAdvanceOutcomes?: Array<{
     sourceDefinitionId: CardDefinitionId;
     status: "paid" | "declined";
@@ -4767,6 +4780,12 @@ export type VisibleServerStatus =
   | VisibleServerDuringRunIceRezSupportStatus;
 
 export type VisibleEffectiveSubroutine = {
+  dieReward?: {
+    dieFaces: 6;
+    creditOnResults: readonly number[];
+    creditAmount: number;
+    drawAmount: number;
+  };
   programTarget?: "faceup_runner_controlled_programs";
   eligibleProgramTargetCount?: number;
   id: string;

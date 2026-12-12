@@ -7,6 +7,18 @@ import type {
 
 export const RUNNER_TURN_LIQUIDITY_WITHIN_CLASS_VALUE = -9_999;
 
+/** Both a neutral funding parent and its alternate executor inherit this value. */
+export function runnerNeutralFundingNeedValue(
+  need: Extract<
+    RunnerFundingNeedSignal,
+    { kind: "develop_liquidity" | "portfolio_reserve" }
+  >,
+): number {
+  return need.kind === "develop_liquidity"
+    ? RUNNER_TURN_LIQUIDITY_WITHIN_CLASS_VALUE
+    : need.gap * 10;
+}
+
 export type RunnerFundingRouteAssessment = {
   stateVersion: number;
   routeId: string;

@@ -1,3 +1,5 @@
+import { runnerInstalledCardCostExclusion } from "../runner/economy/installed-card-cost-assessment";
+import { corpPrintedDrawChoiceSignal } from "../corp/hand-management/printed-draw-choice";
 import { isRunnerInstalledExposureChoice } from "../runner/expose-information/expose-installed-choice-plan";
 import { resolveRunnerFundingDamageChoice } from "../runner/economy/self-damage-funding-continuation";
 import { currentRunnerTagReduction } from "../actions/tag-effect-semantics";
@@ -1701,6 +1703,14 @@ export function runnerActionDispositions(
       )
     )
       continue;
+    const installedCostExclusion = runnerInstalledCardCostExclusion(
+      input,
+      candidate,
+    );
+    if (installedCostExclusion) {
+      add(candidate.actionId, "runner.economy", installedCostExclusion);
+      continue;
+    }
     const strategicExchangeExclusion = runnerStrategicExchangeHardExclusion(
       input,
       candidate,
@@ -3316,7 +3326,10 @@ function prepareRunnerDomain(
         {
           hasExactRunUrgency: (target) =>
             runnerRunHasExactUrgency(input, target),
-          turnLiquidityFundingNeeds,
+          turnLiquidityFundingNeeds: [
+            ...portfolioReserveFundingNeeds,
+            ...turnLiquidityFundingNeeds,
+          ],
           requiredPostRunReserve: (target) =>
             runnerRunRequiredPostRunReserve(input, candidates, economy, target),
           terminalVisibleHazardFundingGap: (target) =>
@@ -3749,6 +3762,7 @@ function corpContext(
       rawDomain.scoreProjects,
       rawDomain.centralDefenseAllocation,
     ) ??
+    corpPrintedDrawChoiceSignal(input, sourceBoundCandidates) ??
     corpScoreBuildChoiceSignal(input, sourceBoundCandidates) ??
     corpHandArchiveChoiceSignal(
       input,
@@ -4257,7 +4271,12 @@ function resolveEngineWindow(
     return undefined;
 
   if (
-    context.input.playerView.pendingChoice?.source.startsWith(scoreBuildPrefix)
+    context.input.playerView.pendingChoice?.source.startsWith(
+      scoreBuildPrefix,
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "printed_subroutine.optional_draw:",
+    )
   )
     return undefined;
   if (

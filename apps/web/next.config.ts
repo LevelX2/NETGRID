@@ -33,6 +33,8 @@ const nextConfig: NextConfig = {
   ...(releaseBuild
     ? { output: "standalone" as const, outputFileTracingRoot: repositoryRoot }
     : {}),
+  // Keep the dev server's image route compiled across turns and setup.
+  onDemandEntries: { maxInactiveAge: 15 * 60_000, pagesBufferLength: 5 },
   transpilePackages: [
     "@netgrid/shared",
     "@netgrid/engine",

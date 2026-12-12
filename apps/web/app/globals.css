@@ -1389,11 +1389,6 @@ select {
   }
 }
 
-.advancedMatchGrid {
-  padding: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .sideSelectionField {
   --side-selection-accent: var(--runner);
 }
@@ -1471,28 +1466,6 @@ select {
   overflow-wrap: anywhere;
 }
 
-.matchStartTraceToggle {
-  justify-self: start;
-  max-width: 100%;
-}
-
-.aiDeckReadiness {
-  display: grid;
-  gap: 2px;
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.3;
-}
-
-.aiDeckReadiness.ready strong {
-  color: var(--success);
-}
-
-.aiDeckReadiness.blocked strong {
-  color: var(--danger);
-}
-
 .advancedMatchOptions {
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1500,7 +1473,7 @@ select {
   padding: 0;
 }
 
-.advancedMatchOptions summary {
+.advancedMatchOptions > summary {
   min-height: 40px;
   display: flex;
   align-items: center;
@@ -1514,8 +1487,7 @@ select {
   padding-bottom: 12px;
 }
 
-.advancedMatchOptions[open] summary {
-  margin-bottom: 12px;
+.advancedMatchOptions[open] > summary {
   border-bottom: 1px solid var(--line);
 }
 
@@ -3478,6 +3450,16 @@ select {
   margin: 0 auto;
   overflow: hidden;
   border-radius: 8px;
+}
+
+.catalogPreviewFace {
+  height: 100%;
+}
+
+.catalogImagePreview[aria-busy="true"] .catalogPreviewFace:last-child {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
 }
 
 .catalogImagePreview .cardSlot,
@@ -8166,6 +8148,7 @@ select {
 }
 
 .turnActionHeader {
+  grid-template-columns: minmax(0, 1fr);
   --turn-action-header-accent: var(--runner-zone-accent);
   display: grid;
   gap: 5px;
@@ -8291,6 +8274,10 @@ select {
   align-items: center;
   gap: 10px;
   margin: 0 0 8px;
+}
+
+.actionAvailability .actionSlots {
+  flex-wrap: wrap;
 }
 
 .actionAvailabilityCount {
@@ -11130,6 +11117,13 @@ section[data-testid="legal-actions"].cueHighlight {
   text-overflow: clip;
   white-space: normal;
   word-break: normal;
+}
+
+.cardActionButton[data-install-payment] .actionButtonLabel {
+  display: block;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
 }
 
 .cardActionButton .costChips {
@@ -16820,6 +16814,25 @@ select,
   min-height: 0;
 }
 
+.cardImagePending {
+  /* The button is a stacking context. A decoded image must already cover
+     the label even if React has not processed its load event yet. */
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 8%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(145deg, var(--lane-bg), var(--card-bg));
+  color: var(--text);
+  font-size: clamp(9px, 10cqi, 16px);
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+
 .cardImage {
   display: block;
   width: 100%;
@@ -17947,6 +17960,16 @@ select,
   );
 }
 
+.runnerHostedCardLaneCards > .runnerHostedCardCluster {
+  flex-direction: column;
+  max-width: 100%;
+}
+
+.runnerHostedCardLaneCards > .runnerHostedCardCluster > .runnerHostedCardConnector {
+  margin: 0;
+  transform: rotate(90deg);
+}
+
 .runnerHostedCardConnector {
   align-self: flex-start;
   margin-top: calc(var(--rig-group-card-width, 118px) * 0.56);
@@ -18671,8 +18694,7 @@ select,
   }
 
   .matchStartSection,
-  .matchStartDecks > .deckSlotSelect,
-  .advancedMatchGrid {
+  .matchStartDecks > .deckSlotSelect {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -18740,10 +18762,6 @@ select,
     max-width: 112px;
   }
 
-  .entryTabs {
-    grid-template-columns: 1fr;
-  }
-
   .setup.v07Entry > *,
   .entryContent,
   .accountPanel,
@@ -18788,7 +18806,6 @@ select,
     background: none;
   }
 
-  .setup.v07Entry .entryTabs,
   .setup.v07Entry .setupPanel,
   .setup.v07Entry .resumeSessionPanel,
   .setup.v07Entry .catalogPanel,

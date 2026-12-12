@@ -1,5 +1,11 @@
+export { printedDieRewardParameters } from "./printed-die-reward";
 export { assertStrengthCounterTransferRule } from "./strength-counter-transfer";
 export { corpStartCreditProfile } from "./corp-start-credit-profile";
+export {
+  selectedHostedCreditEffect,
+  selectedHostedCreditMaximum,
+  selectedHostedCreditAmount,
+} from "./hosted-credit-selection";
 export type {
   CorpStartCreditProfile,
   CorpStartCreditCondition,

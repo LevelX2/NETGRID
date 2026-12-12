@@ -20,7 +20,8 @@ Standardgrößen von Bildfenster und Textbox sind fest; zu lange Kartentexte
 gehen in die Regelredaktion. Automatisches Vergrößern der Textbox ist kein
 zulässiger Weg zum fertigen Kartenbild.
 
-Rahmen und Illustrationen sind eigene Gestaltungen. Die gemalte Bildsprache
+Rahmen und Illustrationen sind eigene Gestaltungen. Die
+[Bildsprache](../../set-design/knowledge/set-design-defaults.md#bildsprache-des-klassischen-netrunner)
 verbindet Konzern-Noir, industrielle Technik und surreale Netzmetaphern.
 Offizielle Originalbilder und Kartenrahmen werden nicht übernommen. Die
 normalen Kartenbilder werden über das Designstudio erzeugt und veröffentlicht;
@@ -47,7 +48,8 @@ geprüft.
   oder mit `--normal-card-images` die aktuellen CardSpec-Texte. Derselbe Renderer
   wird für normale Kartenaufträge und Studioarbeit verwendet.
 - Die eigenen Illustrationen und ihr Zuschnitt kommen aus
-  `docs/ui-designsets/maintenance-window-studio/art/manifest.json` und dessen Typvarianten.
+  `docs/ui-designsets/maintenance-window-studio/art/manifest.json`.
+  Die Hochformate sind direkt den jeweiligen Karten zugeordnet.
 
 Rahmen, Illustration und Beschriftung bleiben getrennt. Die SVGs besitzen
 Gruppen für Rahmen, Illustration, Titel, Kosten, Typ, Regeln und Zusatzwerte.
@@ -56,7 +58,7 @@ gesetzt. Programm und Icebreaker verwenden verwandte Profile mit unterschiedlich
 Zusatzfeldern. Frühere Pilotstudien führen keine aktuellen Kartentexte.
 
 Programme und Upgrades verwenden ein Bildfenster von 676 × 528 Pixeln.
-Programmregeln beginnen bei y=694, Upgraderegeln bei y=720. Alle 100 Karten
+Programmregeln beginnen bei y=694, Upgraderegeln bei y=720. Alle 120 Karten
 behalten ihre typabhängigen Standardfenster in beiden Sprachen. Die zwölf
 längeren Texte sind in ihren CardSpecs gekürzt; feste kartenspezifische
 Vergrößerungen entfallen. Der vollständige Satz berücksichtigt Fettdruck,
@@ -89,7 +91,7 @@ Olivgrüne runde Spangen und Kabelzüge unterscheiden Ressourcen; Aubergine,
 Kupfersteg, Kontaktmodul und seitliche Kabel die Preps. Die gemeinsame Renderquelle wählt
 diese Profile regulär und bindet sie in den Quellenhash ein.
 
-Alle 49 eigenen Runnerkarten verwenden in Deutsch und Englisch diese
+Alle 60 eigenen Runnerkarten verwenden in Deutsch und Englisch diese
 Rahmen und die Standardfenster. Aktuelle CardSpec-Texte, vorhandene
 Illustrationen und gemeinsame Symbole werden zusammen gesetzt. Die
 [Runner-Bildübersicht](../runner-frames/README.md) führt Bestand, Gestaltung,
@@ -104,10 +106,8 @@ Beiger Hintergrund bis zum linken und unteren Innenrand und eine offene
 Unterkante ersetzen die gleichmäßige gemusterte Umrandung. Alle Sets und
 Sprachen nutzen diese gemeinsame Quelle.
 
-Die elf Wartungsfenster-Operations sind in DE/EN neu gesetzt. Die
-Motive bleiben erhalten. Einmal durchwischen besitzt mehr reale Bildumgebung um
-den vollständigen Kopf und erhält für beide Modi gemessenen zusätzlichen
-Textraum. Reproduzierbar mit
+Die 13 Wartungsfenster-Operations verwenden das gemeinsame Standardfenster.
+Der separate Satz dieser Kartenfamilie erfolgt mit
 `node --import tsx scripts/render-maintenance-window-operations.mjs`.
 
 ## Node-Rahmen: Platinenmodul
@@ -127,7 +127,7 @@ Bild-/Textgrenze auch bei erweitertem Regelraum. Die bestehenden Symbole und
 die Lesbarkeitsmarke von 28 Pixeln bleiben erhalten; die ausdrücklich
 freigegebene Helix R-4-Fassung verwendet das oben beschriebene feste Profil.
 
-Alle zehn aktuellen Wartungsfenster-Nodes sind als vollständige deutsche
+Alle zwölf aktuellen Wartungsfenster-Nodes sind als vollständige deutsche
 und englische Kartenbilder neu gesetzt und visuell geprüft. Die gemeinsame
 Renderquelle bindet das neue Rahmenmodul in ihren Quellenhash ein.
 
@@ -138,10 +138,8 @@ Schriftmaßen, Zahlenfeldern und Bildfenstern in allen unterstützten Sprachen.
 Normale Bilder werden durch
 `studio/app/scripts/publish-normal-card-images.mjs` unter ihren
 regulären Printing-IDs übernommen. Die normale Oberfläche skaliert das fertige
-PNG; sie setzt Rahmen und Regeln nicht erneut zusammen.
+WebP-Bild. Sie setzt Rahmen und Regeln nicht erneut zusammen.
 
 Vorhandene passende eigene Illustrationen werden weiterverwendet. Eine neue
 Illustration, ein typgerechter Rahmen oder ein erfolgreicher Satz belegen
 jeweils ihren eigenen Gegenstand und keine abschließende Spielbalance.
-Die gemalten Motive zeigen Konzern-Noir, industrielle Technik und surreale
-Netzmetaphern; Bildausschnitte richten sich nach dem jeweiligen Typfenster.

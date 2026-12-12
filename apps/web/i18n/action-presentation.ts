@@ -66,6 +66,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionConfirmDecision: "Confirm decision",
   actionInstall: "Install",
   actionInstallProtectServer: "Protect {server}",
+  actionInstallProtectServerPosition:
+    "Install protecting {server}, ICE position {position}",
+  choiceDeclineDraw: "Decline to draw",
+  choicePromptPrintedDraw: "Draw cards after this subroutine’s roll?",
   actionInstallInServer: "Install in {server}",
   actionInstallReplaceAsset: "Install in {server} (replace asset)",
   actionInstallReplaceNamedAsset:
@@ -74,6 +78,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionSelectInstallServer: "Target {server}",
   actionCreateRemote: "Create new remote",
   actionInstallNormal: "Install normally",
+  installNoCardCredits: "No card credits",
+  installOneBit: "1 bit",
+  installBits: "{amount} bits",
   actionInstallWithProgramTrash: "Install with program replacement",
   actionPlay: "Play",
   actionPlayGainCredits: "Gain {amount} credits",
@@ -101,6 +108,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionRezAsSubtype: "Rez as {subtypes}",
   actionTrash: "Trash",
   actionThisCard: "this card",
+  actionPlayWithInstalledTrash: "Play: trash {target} (hardware {position})",
   actionTrashForAdvancement:
     "Trash {target}: place {amount} advancement counters",
   actionSteal: "Steal",
@@ -675,6 +683,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionConfirmDecision: "Entscheidung bestätigen",
   actionInstall: "Installieren",
   actionInstallProtectServer: "Vor {server}",
+  actionInstallProtectServerPosition:
+    "Vor {server} an ICE-Position {position} installieren",
+  choiceDeclineDraw: "Auf das Ziehen verzichten",
+  choicePromptPrintedDraw: "Nach dem Wurf dieser Subroutine Karten ziehen?",
   actionInstallInServer: "In {server}",
   actionInstallReplaceAsset: "In {server} (Node ersetzen)",
   actionInstallReplaceNamedAsset:
@@ -683,6 +695,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionSelectInstallServer: "Auf {server} ausrichten",
   actionCreateRemote: "Neues Remote erstellen",
   actionInstallNormal: "Normal installieren",
+  installNoCardCredits: "Ohne Kartencredits",
+  installOneBit: "1 Bit",
+  installBits: "{amount} Bits",
   actionInstallWithProgramTrash: "Mit Programmtrash installieren",
   actionPlay: "Spielen",
   actionPlayGainCredits: "Erhalte {amount} Credits",
@@ -710,6 +725,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionRezAsSubtype: "Als {subtypes} rezzen",
   actionTrash: "Trashen",
   actionThisCard: "diese Karte",
+  actionPlayWithInstalledTrash:
+    "Spielen: {target} trashen (Hardware {position})",
   actionTrashForAdvancement:
     "{target} trashen: {amount} Entwicklungsmarker legen",
   actionSteal: "Stehlen",
@@ -1290,6 +1307,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionConfirmDecision: "Confirmer la décision",
   actionInstall: "Installer",
   actionInstallProtectServer: "Devant {server}",
+  actionInstallProtectServerPosition:
+    "Installer devant {server}, position de GLACE {position}",
+  choiceDeclineDraw: "Renoncer à piocher",
+  choicePromptPrintedDraw: "Piocher des cartes après le jet de cette routine ?",
   actionInstallInServer: "Installer dans {server}",
   actionInstallReplaceAsset: "Installer dans {server} (remplacer l’actif)",
   actionInstallReplaceNamedAsset:
@@ -1298,6 +1319,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionSelectInstallServer: "Cibler {server}",
   actionCreateRemote: "Créer un serveur distant",
   actionInstallNormal: "Installer normalement",
+  installNoCardCredits: "Sans crédits de carte",
+  installOneBit: "1 bit",
+  installBits: "{amount} bits",
   actionInstallWithProgramTrash: "Effacer des programmes et installer",
   actionPlay: "Jouer",
   actionPlayGainCredits: "Gagner {amount} crédits",
@@ -1325,6 +1349,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionRezAsSubtype: "Activer en tant que {subtypes}",
   actionTrash: "Effacer",
   actionThisCard: "cette carte",
+  actionPlayWithInstalledTrash:
+    "Jouer : effacer {target} (matériel {position})",
   actionTrashForAdvancement:
     "Effacer {target} : placer {amount} pions avancement",
   actionSteal: "Voler",

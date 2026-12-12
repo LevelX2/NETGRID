@@ -1,3 +1,5 @@
+import { stillWorthSomethingFixture } from "../../../../packages/engine/src/test-fixtures/still-worth-something";
+import { removeEverywhere } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   getPlayerView,
   buildMatchPlayerOffer,
@@ -9,7 +11,10 @@ import {
   toRunnerTurn,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { corporationOperationFixture } from "../../../../tests/card-images/corporation-operation-fixture";
-import { fixture as repairOperationFixture, operations as repairOperations } from "../../../../tests/maintenance-window/while-were-at-it/fixture";
+import {
+  fixture as repairOperationFixture,
+  operations as repairOperations,
+} from "../../../../tests/maintenance-window/while-were-at-it/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
@@ -42,6 +47,7 @@ import { ActiveRunnerZoneBoard } from "./ActiveRunnerZoneBoard";
 
 const messages = { de, en, fr };
 const rezVerbs = { de: "Rezzen", en: "Rez", fr: "Activer" };
+const rdNames = { de: "F&E", en: "R&D", fr: "R&D" };
 const targetNames = { de: "Bekannte Mauer", en: "Known Wall", fr: "Mur connu" };
 const presentations: PublicCardPresentationsById = {
   [definitionId("Wall of Static")]: {
@@ -128,6 +134,92 @@ function menuLabels(html: string): string[] {
   ].map((match) => match[1]!.replace(/<[^>]+>/g, "").replaceAll("&amp;", "&"));
 }
 
+describe("installed hardware play costs in hand-card menus", () => {
+  it.each(APP_LOCALES)(
+    "renders each native and numbered target consistently in %s",
+    (locale) => {
+      const f = stillWorthSomethingFixture();
+      const second = Object.values(f.state.cardInstances).find(
+        (c) => c.definitionId === 668 && c.instanceId !== f.target,
+      )!;
+      removeEverywhere(f.state, second.instanceId);
+      f.state.runner.rig.hardware.push(second.instanceId);
+      second.zone = { side: "runner", zone: "rig" };
+      second.faceup = second.rezzed = true;
+      const native = getPlayerView(f.state, "runner");
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const actions = view.legalActions.filter(
+          (a) => a.type === "play_event" && a.source === f.source,
+        );
+        expect(actions).toHaveLength(2);
+        const html = renderHand(view, locale, f.source);
+        const labels = actions.map((a) =>
+          boardCardActionLabel(view, a, presentations, locale),
+        );
+        expect(new Set(labels).size).toBe(2);
+        actions.forEach((action, index) => {
+          expect(labels[index]).toContain("Aster B-3");
+          expect(labels[index]).toContain(String(index + 1));
+          expect(labels[index]).not.toContain("Still Worth Something");
+          expect(labels[index]).not.toContain("Hat noch Restwert");
+          expect(labels[index]).toContain(
+            { de: "Spielen:", en: "Play:", fr: "Jouer :" }[locale],
+          );
+          expect(
+            runAwareActionButtonLabel(view, action, presentations, locale),
+          ).toBe(labels[index]);
+          expect(html).toContain(labels[index]);
+        });
+        // Independent cost and run-target parameters retain both targets.
+        const runNative = {
+          ...native,
+          legalActions: native.legalActions
+            .filter(
+              (action) =>
+                action.type === "play_event" && action.source === f.source,
+            )
+            .flatMap((action) =>
+              ["hq", "rd"].map((serverId) => ({
+                ...action,
+                actionId: `${action.actionId}:${serverId}`,
+                payload: { ...action.payload, runnerEventRun: true, serverId },
+              })),
+            ),
+        };
+        const runView =
+          typeof actions[0]!.actionId === "number"
+            ? buildMatchPlayerOffer(runNative)
+            : runNative;
+        const runActions = runView.legalActions;
+        const runHtml = renderHand(runView, locale, f.source);
+        const runLabels = runActions.map((action) =>
+          boardCardActionLabel(runView, action, presentations, locale),
+        );
+        expect(new Set(runLabels).size).toBe(4);
+        runActions.forEach((action, index) => {
+          const expected = `${labels[Math.floor(index / 2)]} (${index % 2 ? rdNames[locale] : "HQ"})`;
+          expect(runLabels[index]).toBe(expected);
+          expect(
+            runAwareActionButtonLabel(runView, action, presentations, locale),
+          ).toBe(expected);
+          expect(runHtml.replaceAll("&amp;", "&")).toContain(expected);
+        });
+        expect(() =>
+          boardCardActionLabel(
+            view,
+            {
+              ...actions[0]!,
+              payload: { ...actions[0]!.payload, onPlayTrashCardId: "missing" },
+            },
+            presentations,
+            locale,
+          ),
+        ).toThrow("card_action_installed_play_cost_binding_invalid");
+      }
+    },
+  );
+});
+
 describe("compact run targets in hand-card menus", () => {
   it.each(APP_LOCALES)(
     "names the actual run target and retains the effect tooltip in %s",
@@ -157,7 +249,7 @@ describe("compact run targets in hand-card menus", () => {
           "rd",
         ]);
         const prefix = { de: "Run auf", en: "Run on", fr: "Pirater" }[locale];
-        const expected = [`${prefix} HQ`, `${prefix} R&D`];
+        const expected = [`${prefix} HQ`, `${prefix} ${rdNames[locale]}`];
         const html = renderHand(view, locale, source);
         const buttons = [
           ...html.matchAll(
@@ -202,25 +294,42 @@ describe("compact run targets in hand-card menus", () => {
 });
 
 describe("shared installed ICE targets in hand-card menus", () => {
-  it.each(APP_LOCALES)("renders both bound maintenance targets in the actual hand menu and numbered offer in %s", (locale) => {
-    const f = repairOperationFixture();
-    const view = getPlayerView(f.state, "corp");
-    const pair = repairOperations(f).find((a) => a.payload?.maintenanceRepairSecondTargetId)!;
-    const label = boardCardActionLabel(view, pair, presentations, locale);
-    expect(label).toContain("ICE 1");
-    expect(label).toContain("Iris");
-    expect(label).toContain(locale === "de" ? "Helix R-4" : "Helix R-4");
-    expect(label).not.toMatch(/In einem Aufwasch|While We're at It/);
-    expect(menuLabels(renderHand(view, locale, f.source)).some((entry) => entry.includes(label))).toBe(true);
-    const numbered = buildMatchPlayerOffer(view);
-    const offered = numbered.legalActions.find((a) =>
-      a.source === f.source && a.payload?.maintenanceRepairSecondTargetId === f.second,
-    )!;
-    expect(offered).toBeDefined();
-    expect(offered.payload?.maintenanceRepairSecondTargetId).toBe(f.second);
-    expect(boardCardActionLabel(numbered, offered, presentations, locale)).toBe(label);
-    expect(menuLabels(renderHand(numbered, locale, f.source)).some((entry) => entry.includes(label))).toBe(true);
-  });
+  it.each(APP_LOCALES)(
+    "renders both bound maintenance targets in the actual hand menu and numbered offer in %s",
+    (locale) => {
+      const f = repairOperationFixture();
+      const view = getPlayerView(f.state, "corp");
+      const pair = repairOperations(f).find(
+        (a) => a.payload?.maintenanceRepairSecondTargetId,
+      )!;
+      const label = boardCardActionLabel(view, pair, presentations, locale);
+      expect(label).toContain("ICE 1");
+      expect(label).toContain("Iris");
+      expect(label).toContain(locale === "de" ? "Helix R-4" : "Helix R-4");
+      expect(label).not.toMatch(/In einem Aufwasch|While We're at It/);
+      expect(
+        menuLabels(renderHand(view, locale, f.source)).some((entry) =>
+          entry.includes(label),
+        ),
+      ).toBe(true);
+      const numbered = buildMatchPlayerOffer(view);
+      const offered = numbered.legalActions.find(
+        (a) =>
+          a.source === f.source &&
+          a.payload?.maintenanceRepairSecondTargetId === f.second,
+      )!;
+      expect(offered).toBeDefined();
+      expect(offered.payload?.maintenanceRepairSecondTargetId).toBe(f.second);
+      expect(
+        boardCardActionLabel(numbered, offered, presentations, locale),
+      ).toBe(label);
+      expect(
+        menuLabels(renderHand(numbered, locale, f.source)).some((entry) =>
+          entry.includes(label),
+        ),
+      ).toBe(true);
+    },
+  );
   it.each(APP_LOCALES)(
     "renders real Switch It On, Please offers with target names and positions in %s",
     (locale) => {
@@ -276,7 +385,9 @@ describe("shared installed ICE targets in hand-card menus", () => {
       expect(actions.length).toBeGreaterThan(1);
       const labels = menuLabels(renderHand(view, locale, source));
       expect(new Set(labels).size).toBe(actions.length);
-      expect(labels.every((label) => label.includes("R&D ICE 1"))).toBe(true);
+      expect(
+        labels.every((label) => label.includes(`${rdNames[locale]} ICE 1`)),
+      ).toBe(true);
       expect(labels.some((label) => label.includes("X=0"))).toBe(true);
     },
   );
@@ -317,7 +428,7 @@ describe("shared installed ICE targets in hand-card menus", () => {
         legalActions: [action],
       };
       expect(menuLabels(renderHand(view, locale, action.source))[0]).toContain(
-        `R&D ICE 1 · ${targetNames.en}`,
+        `${rdNames[locale]} ICE 1 · ${targetNames.en}`,
       );
       const target = view.servers
         .flatMap((server) => server.ice)
@@ -325,7 +436,7 @@ describe("shared installed ICE targets in hand-card menus", () => {
       target.known = false;
       target.title = "Hidden sentinel";
       const hidden = menuLabels(renderHand(view, locale, action.source))[0]!;
-      expect(hidden).toContain("R&D ICE 1");
+      expect(hidden).toContain(`${rdNames[locale]} ICE 1`);
       expect(hidden).not.toContain(targetNames.en);
       expect(hidden).not.toContain("Hidden sentinel");
     },
@@ -372,9 +483,11 @@ describe("shared installed ICE targets in hand-card menus", () => {
           ),
         );
         expect(new Set(labels).size).toBe(variants.length);
-        expect(labels.every((label) => label.includes(`: R&D ICE 1 · `))).toBe(
-          true,
-        );
+        expect(
+          labels.every((label) =>
+            label.includes(`: ${rdNames[locale]} ICE 1 · `),
+          ),
+        ).toBe(true);
         expect(
           labels.every((label) => label.includes(targetNames[locale])),
         ).toBe(true);

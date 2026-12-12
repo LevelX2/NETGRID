@@ -1,3 +1,7 @@
+import {
+  PRINTED_DRAW_SOURCE,
+  boundPrintedDrawAmount,
+} from "../run/printed-die-reward";
 import type {
   ChoiceOption,
   ChoiceRequest,
@@ -12,6 +16,27 @@ export function corpDrawChoiceQuote(
   choice: ChoiceRequest,
   option: ChoiceOption,
 ): CorpDrawChoiceQuote | undefined {
+  if (choice.source.startsWith(PRINTED_DRAW_SOURCE + ":")) {
+    const maximum = boundPrintedDrawAmount(state);
+    const amount = option.value;
+    if (
+      choice !== state.pendingChoice ||
+      choice.side !== "corp" ||
+      (amount !== 0 && amount !== maximum) ||
+      option.id !== `draw_${amount}` ||
+      option.metadata?.amount !== amount
+    )
+      throw Error("printed_draw_quote_binding_invalid");
+    return {
+      schemaVersion: 1,
+      choiceId: choice.choiceId,
+      optionId: option.id,
+      stateVersion: state.stateVersion,
+      sourceCardInstanceId: choice.sourceCardInstanceId!,
+      sourceDefinitionId: choice.sourceCardDefinitionId!,
+      ...corpDrawCountFacts(state, amount),
+    };
+  }
   const optional = choice.source.startsWith("scored_agenda.score_draw:");
   const build = choice.source.startsWith("scored_agenda.draw_or_install:");
   if (

@@ -1,3 +1,4 @@
+import { runnerInstalledCardLiquidationCandidate } from "./installed-card-cost-assessment";
 import { uniqueBy } from "../../runtime/collection";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -96,7 +97,8 @@ export function buildRunnerEconomySignals(params: {
           !handDevelopmentOwnedImmediateEconomyActionIds.has(
             candidate.actionId,
           ) &&
-          runnerTurnLiquidityCandidateIsMaterializable(candidate) &&
+          (runnerTurnLiquidityCandidateIsMaterializable(candidate) ||
+            runnerInstalledCardLiquidationCandidate(input, candidate)) &&
           input.playerView.own.gripOrHq.length +
             candidate.economyProjection!.netHandDelta >=
             preservedHandBuffer &&

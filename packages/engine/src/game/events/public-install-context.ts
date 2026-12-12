@@ -88,6 +88,7 @@ export function applyPublicInstallContext(
       "deckUniqueReplacement",
       "forfeitedAgendaCardId",
       "spentAgendaCardId",
+      "iceInstallIndex",
       "iceInstallBaseCost",
       "iceInstallAdditionalCost",
       "iceInstallIncreaseSourceDefinitionIds",
@@ -106,6 +107,10 @@ export function applyPublicInstallContext(
     ]) {
       const value = legalAction.payload?.[key];
       if (value !== undefined) context[key] = value;
+    }
+    if (definition?.type === "program" && cardId) {
+      const hostId = state.cardInstances[cardId]?.hostedOn;
+      if (hostId) context.hostDefinitionId = deps.definitionFor(state, hostId).id;
     }
     const selectedCardId = legalAction.payload?.selectedCardId;
     const selectedTargetIsPublic = (legalAction.targetRequirements ?? []).some(

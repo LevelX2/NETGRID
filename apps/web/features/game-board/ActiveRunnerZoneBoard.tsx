@@ -8,7 +8,6 @@ import { useTranslations } from "use-intl/react";
 
 import type { BoardHighlight } from "../../app/action-cues";
 import {
-  runnerHostedCardsForHost,
   runnerRigCardInstanceMarker,
   type ActionContext,
 } from "../../app/action-board-ui";
@@ -266,10 +265,7 @@ export function ActiveRunnerZoneBoard({
                           <RunnerHostedCardCluster
                             key={card.instanceId}
                             hostCard={card}
-                            hostedCards={runnerHostedCardsForHost(
-                              runnerRig,
-                              card.instanceId,
-                            )}
+                            rig={runnerRig}
                             renderCard={(rigCard) => {
                               const displayCard = enrichCard(rigCard);
                               return (

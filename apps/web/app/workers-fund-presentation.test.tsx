@@ -1,0 +1,121 @@
+import { expect, it } from "vitest";
+import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
+import { createTranslator } from "use-intl/core";
+import { IntlProvider } from "use-intl/react";
+import { renderToStaticMarkup } from "react-dom/server";
+import {
+  workersFundFixture,
+  withdraw,
+  withdrawals,
+} from "../../../packages/engine/src/test-fixtures/workers-fund-fixture";
+import { boardCardActionLabel } from "./action-board-ui";
+import {
+  actionPresentationText,
+  actionPresentationNoun,
+} from "../i18n/action-presentation";
+import {
+  formatChronicleEvent,
+  shouldSuppressChronicleEventItem,
+  type ChronicleTranslate,
+} from "./chronicle";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+const messages = { de, en, fr };
+const cards = {
+  1222: {
+    title: "Workers' Fund",
+    localizations: { de: { title: "Belegschaftskasse", rulesText: "" } },
+  },
+};
+it.each(["de", "en", "fr"] as const)(
+  "presents every native/numbered amount and actual Chronicle in %s, both views",
+  (locale) => {
+    const f = workersFundFixture();
+    const view = getPlayerView(f.state, "runner");
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (e) => {
+        throw e;
+      },
+    }) as unknown as ChronicleTranslate;
+    const native = withdrawals(f.state, f.source);
+    const numbered = buildMatchPlayerOffer(view).legalActions.filter(
+      (a) => a.type === "activated_card_ability" && a.source === f.source,
+    );
+    expect(numbered).toHaveLength(4);
+    for (const actions of [native, numbered]) {
+      expect(new Set(actions.map((a) => a.actionId)).size).toBe(4);
+      for (const action of actions) {
+        const count = Number(action.payload?.hostedCreditTakeAmount);
+        const label = boardCardActionLabel(view, action, cards, locale);
+        expect(label).toContain(
+          actionPresentationText(locale, "actionTakeCredits", {
+            count,
+            credits: actionPresentationNoun(locale, "credit", count),
+          }),
+        );
+        expect(label).not.toContain("Workers");
+      }
+    }
+    let emptied = f.state;
+    for (let n = 0; n < 3; n++) emptied = withdraw(emptied, f.source, 3);
+    const states = [
+      f.state,
+      ...[0, 1, 2, 3].map((n) => withdraw(f.state, f.source, n)),
+      emptied,
+    ];
+    for (const side of ["corp", "runner"] as const) {
+      for (const s of states) {
+        const event = getPlayerView(s, side).publicEvents.at(-1)!;
+        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        const item = formatChronicleEvent(event, side, {
+          translate,
+          cardPresentationsById: cards,
+        });
+        expect(item.title).not.toMatch(
+          /Aktion ausgeführt|Auswahl aufgelöst|choice resolved|missing/i,
+        );
+        const effect = event.publicPayload.resolvedEffects?.find(
+          (e) => e.kind === "take_hosted_credits",
+        );
+        if (effect) expect(item.title).toContain(String(effect.amount));
+        for (const detailMode of ["simple", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={[event]}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={cards}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          expect(html).toMatch(/Workers|Belegschaftskasse/);
+          const creditEffect = event.publicPayload.resolvedEffects?.find(
+            (e) =>
+              e.kind === "take_hosted_credits" ||
+              e.kind === "add_hosted_credits",
+          );
+          if (creditEffect)
+            expect(html).toContain(
+              `data-credit-amount="${creditEffect.amount}"`,
+            );
+          if (s === emptied)
+            expect(html).toMatch(/trash|zerstört|détrui|défauss|effacée/i);
+        }
+      }
+    }
+  },
+);

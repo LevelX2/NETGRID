@@ -34,7 +34,7 @@ bindet jede Vollkarte an CardSpec, Regeltext, Stimmungstext, Illustration,
 bestehendes deutsches Bild und gemeinsame Renderquellen. Die Illustrationen
 stammen unverändert aus dem
 [deutschen Quellmanifest](../../../data/card-assets/localized/de/cards.de.json).
-Die englischen PNGs liegen unter
+Die englischen WebP-Dateien liegen unter
 `data/local-assets/card-images/generated-corporation-operations/`.
 
 ## Produktion und Einbindung
@@ -55,7 +55,7 @@ node --import tsx --test scripts/lib/corporation-operation-card-renderer.test.mj
 corepack pnpm --filter @netgrid/web exec vitest run app/corporation-operation-card-images.test.tsx
 ```
 
-Die Regression prüft die tatsächlichen PNG-Dateien, API-Auflösung, beide
+Die Regression prüft die tatsächlichen WebP-Dateien, API-Auflösung, beide
 Kartensprachen, vollständigen Satz, Stimmungstext und gerenderte Deck-/Spielansichten.
 Alle 38 Operations werden aus vorbereiteten Testzuständen nativ ausgespielt
 und ihre Auswahlen aufgelöst. Replay und StateHash stimmen überein. Die

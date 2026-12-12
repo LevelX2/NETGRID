@@ -6,6 +6,7 @@ import {
   Keyboard,
   Moon,
   Shield,
+  SlidersHorizontal,
   Sun,
   Trash2,
   Volume2,
@@ -227,7 +228,8 @@ export function OptionsPanel({
     <section className={`optionsPanel panel${modal ? " inModal" : ""}`}>
       {!modal ? (
         <div className="catalogHeader">
-          <div>
+          <div className="entryTitle">
+            <SlidersHorizontal aria-hidden="true" size={22} />
             <h2>{t("title")}</h2>
             <p className="meta">{t("subtitle")}</p>
           </div>

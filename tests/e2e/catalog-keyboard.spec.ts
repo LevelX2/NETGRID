@@ -47,6 +47,47 @@ test("catalog opens the list and selected preview while the text index and detai
   await expect(page.locator(".catalogDetailInfo .catalogText")).toBeVisible();
 });
 
+test("catalog keeps the last decoded face through rapid selections", async ({
+  page,
+}) => {
+  const items = await openCatalog(page);
+  const preview = page.locator(".catalogImagePreview");
+  const visible = preview.locator("img.cardImage:visible");
+  await expect(visible).toHaveJSProperty("complete", true);
+  await expect(preview.locator(".cardImagePending")).toHaveCount(0);
+  const original = await visible.getAttribute("src");
+  expect(original).toBeTruthy();
+
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const requests: string[] = [];
+  await page.route("**/api/card-images/**", async (route) => {
+    requests.push(route.request().url());
+    if (requests.length === 1) await held;
+    await route.continue();
+  });
+  try {
+    await items.nth(1).click();
+    await expect.poll(() => requests.length).toBe(1);
+    await expect(preview).toHaveAttribute("aria-busy", "true");
+    await expect(visible).toHaveAttribute("src", original!);
+    await expect(visible).toHaveJSProperty("complete", true);
+    await expectSelected(page, items.nth(1));
+
+    await page.keyboard.press("ArrowDown");
+    await expectSelected(page, items.nth(2));
+    await expect.poll(() => requests.length).toBe(2);
+    await expect(preview).toHaveAttribute("aria-busy", "false");
+    await expect(visible).toHaveJSProperty("src", requests[1]!);
+  } finally {
+    release();
+  }
+  await expect(preview.locator(".card")).toHaveCount(1);
+  await expect(visible).toHaveJSProperty("src", requests[1]!);
+});
+
 async function expectSelected(page: Page, item: Locator) {
   await expect(item).toBeFocused();
   await expect(item).toHaveClass(/\bactive\b/);

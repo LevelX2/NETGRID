@@ -65,6 +65,7 @@ export const RandomPurposeCode = {
   AiTurnPlanSelection: 60,
   IceInstallSelection: 61,
   TraceBidSelection: 62,
+  PrintedDieReward: 63,
 } as const;
 
 type SideCode = 0 | 1;
@@ -100,6 +101,7 @@ type RandomPurposeArguments = {
     iceId: CardInstanceId,
   ];
   16: [runId: RunId, iceId: CardInstanceId, subroutineIndex: number];
+  63: [runId: RunId, iceId: CardInstanceId, subroutineIndex: number];
   17: [runId: RunId, iceId: CardInstanceId];
   18: [
     sourceDefinitionId: CardDefinitionId,
@@ -234,6 +236,7 @@ const shapes = {
   14: ["positive", "integer", "card", "integer"],
   15: ["positive", "positive", "card"],
   16: ["positive", "card", "integer"],
+  63: ["positive", "card", "integer"],
   17: ["positive", "card"],
   18: ["positive", "positive", "card", "card"],
   19: ["positive", "positive", "card", "card"],

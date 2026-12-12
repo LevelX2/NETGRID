@@ -1,3 +1,4 @@
+import { currentRunnerInstalledCardCostQuote } from "../actions/runner-installed-card-cost-quote";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
 import { currentRootRezPreparationFacts } from "../actions/root-rez-preparation-facts";
@@ -361,6 +362,23 @@ export function boundCurrentStepProjection(
       handCapacityDelta:
         sourceBreak.quote.after.own.maxHandSize -
         input.playerView.own.maxHandSize,
+    };
+  }
+  const runnerInstalledCost = currentRunnerInstalledCardCostQuote(
+    input,
+    action,
+  );
+  if (
+    runnerInstalledCost?.complete &&
+    extras.length === 1 &&
+    extras[0] === "trashInstalledCardId"
+  ) {
+    return {
+      liquidCreditCost: runnerInstalledCost.normalCreditsSpent,
+      boundaryKind: "private_observation",
+      handCapacityDelta:
+        runnerInstalledCost.after.own.maxHandSize -
+        runnerInstalledCost.before.own.maxHandSize,
     };
   }
   const installedCardCost = corpInstalledCardCostQuote(action);

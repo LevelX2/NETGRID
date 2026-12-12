@@ -281,21 +281,16 @@ erkennbar; diese Überarbeitung kommt ohne Personen aus. Zusammenhalt
 entsteht durch Bildsprache und Welt, nicht durch dieselbe Person auf vielen
 Karten.
 
-Die angenommene Kombination lässt unterschiedliche Motivgrößen und
-Farbstimmungen nebeneinander zu. Phantomsender und Aster B-3 zeigen ihre
-vertrauten Geräte etwas kleiner mit wenigen passenden Randdetails;
-Schieferblau und kühles Licht beziehungsweise Bordeaux und warmes
-Werkbanklicht unterscheiden die Varianten. Die übrigen Geräteporträts
-bleiben kräftige Nahaufnahmen. Wiedererkennbarkeit führt die Bildwahl;
-ein gleicher Bildanteil oder dieselbe Farbpalette für alle Karten ist kein
-Gestaltungsziel.
+Die freigegebene Bildauswahl vom 11.12.2026 gibt die Spannweite für das
+gesamte Set vor. Argus verdichtet Überwachung zu einem Bogen aus Augen.
+Bei „Für eine bessere Zukunft“ gibt das abgezogene Stadtplakat den Blick
+auf die Vertriebenen frei. Die Nachtapotheke erzählt mit Gesten und wenig
+Licht, der Generalschlüssel mit frühen Computergrafiken. Solche Kontraste
+sollen auch innerhalb einer Kartenfamilie sichtbar bleiben.
 
-Die bisher erzeugten Bilder sind Rohillustrationen. Die abschließende
-Gestaltung verwendet die zum jeweiligen Kartentyp passenden Bildfenster,
-Rahmen und Wertefelder gemäß den globalen Designvorgaben. Der vorhandene
-Projekt-/Agenda-Rahmen ist kein universeller Rahmen für sämtliche Karten.
-Bildzuschnitt und vollständiger DE/EN-Satz werden parallel zur mechanischen
-Entwicklung vorbereitet und vor dem fertigen Set für alle Typen geprüft.
+Die [Bildquellen](../../../ui-designsets/maintenance-window-studio/art/manifest.json)
+binden jedes Motiv an seine Karte. Die [Typfenster](../../../ui-designsets/maintenance-window-studio/type-card-previews.md#typen-und-bildfenster)
+bestimmen, welche Teile im fertigen Bild sichtbar bleiben müssen.
 
 ## Maßvolle Gesamtprüfung
 

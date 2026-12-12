@@ -96,7 +96,15 @@ export function runnerDrawTaxQuote(
     state.runnerCostPenaltySupportWindow ||
     (!activation &&
       action.costs.some((c) =>
-        Object.keys(c).some((k) => k !== "clicks" && k !== "credits"),
+        Object.keys(c).some(
+          (k) =>
+            k !== "clicks" &&
+            k !== "credits" &&
+            !(
+              k === "trashInstalledCardId" &&
+              action.runnerInstalledCardCostQuote?.complete
+            ),
+        ),
       )) ||
     (deferred &&
       (activation !== undefined ||

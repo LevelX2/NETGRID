@@ -18,6 +18,22 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
+  if (
+    p?.printedSubroutineDrawChoiceOpened === true ||
+    typeof p?.printedSubroutineDrawDeclined === "boolean"
+  ) {
+    if (!isCardDefinitionId(p.sourceDefinitionId))
+      throw Error("public_printed_draw_source_unbound");
+    context.sourceDefinitionId = p.sourceDefinitionId;
+    for (const key of [
+      "printedSubroutineDrawChoiceOpened",
+      "printedSubroutineDrawDeclined",
+      "printedSubroutineDrawAmount",
+      "printedSubroutineDrawSubroutineIndex",
+    ])
+      if (typeof p[key] === "boolean" || typeof p[key] === "number")
+        context[key] = p[key];
+  }
   if (p?.strengthCounterTransferStage || p?.strengthCounterSelfTrashed) {
     for (const key of [
       "strengthCounterTransferStage",

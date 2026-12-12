@@ -30,12 +30,11 @@ export async function openApp(page: Page): Promise<void> {
   await page.goto(BASE_URL);
   await expect(page.getByTestId("setup-screen")).toBeVisible();
   if (await hasAccountSession(page)) {
-    await expect(
-      page.getByText(
-        "Deine Matchstart-Vorbelegung wird privat im Account gespeichert.",
-        { exact: true },
-      ),
-    ).toBeVisible();
+    await expect(page.getByTestId("match-start-account-name")).toBeVisible();
+    await expect(page.locator(".matchStartConsole")).toHaveAttribute(
+      "aria-busy",
+      "false",
+    );
   }
 }
 

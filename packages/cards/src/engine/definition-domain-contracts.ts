@@ -874,6 +874,10 @@ export type CardRegionBaselineImplementation = {
 
 export type CardInstallCapabilityImplementation =
   | {
+      kind: "choose_position_on_normal_hq_install";
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "rez_on_install";
       installOnlyIfRezAffordable: true;
       visibility: Extract<EventVisibilityClass, "public">;

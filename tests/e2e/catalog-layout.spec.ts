@@ -41,10 +41,13 @@ async function showCatalog(page: Page, activeMatch = false) {
     </section>`;
   await page.setContent(
     activeMatch
-      ? `<main class="app activeMatch"><div class="activeMatchChrome"><header class="topbar">NETGRID</header>${navigation}</div><div class="activeMatchWorkspace">${catalog}</div></main>`
-      : `<main class="app"><header class="topbar">NETGRID</header><div class="setup v07Entry">${navigation}<div class="entryContent">${catalog}</div></div></main>`,
+      ? `<main class="app activeMatch"><div class="activeMatchChrome"><header class="topbar">NETGRID</header>${navigation}</div><div class="activeMatchWorkspace workspaceSurface">${catalog}</div></main>`
+      : `<main class="app"><header class="topbar">NETGRID</header><div class="setup v07Entry">${navigation}<div class="entryContent workspaceSurface">${catalog}</div></div></main>`,
   );
   await page.addStyleTag({ content: stylesheet });
+  await page.addStyleTag({
+    content: readFileSync(new URL("./styles/entry.css", stylesheetUrl), "utf8"),
+  });
 }
 
 async function geometry(page: Page) {
