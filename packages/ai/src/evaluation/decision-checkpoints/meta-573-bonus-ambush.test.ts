@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -37,15 +38,26 @@ it.each(["g8d11", "g10d105"])(
     const before = JSON.stringify(input);
     const result = chooseAiAction(input);
     expect(JSON.stringify(input)).toBe(before);
-    expect(result).toMatchObject({
-      actionId: "rx.decline_optional_bonus_run",
-      reasonCode: "plan_first.runner.convert_run_window",
-      fallbackUsed: false,
-      timeoutUsed: false,
+    const { root, executor, action } = expectCurrentPlanBinding(input, result, {
+      root: "runner.convert_run_window",
     });
-    expect(
-      input.legalActions.find((a) => a.actionId === result.actionId)
-        ?.expiresAtStateVersion,
-    ).toBe(input.playerView.stateVersion);
+    expect(executor.instanceId).toBe(root.instanceId);
+    expect(result.reasonCode).toBe("plan_first.runner.convert_run_window");
+    expect(action).toMatchObject({
+      type: "trigger_ability",
+      source: "game_rule",
+      costs: [],
+      payload: {
+        runnerAbility: "decline_optional_bonus_run",
+        abilityId: "decline_optional_bonus_run",
+      },
+    });
+    expect(root.moduleState).toMatchObject({
+      kind: "run_window",
+      signal: {
+        purposeCode: "continue_engine_restricted_run_sequence",
+        leafPlanInstanceId: root.instanceId,
+      },
+    });
   },
 );

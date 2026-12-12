@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { runnerPostRunSelfTagHandSafety } from "../../run-analysis/runner-self-tag-safety";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -45,6 +46,21 @@ function decide(f: ReturnType<typeof fixture>) {
   ).toBe(i.playerView.stateVersion);
   return d;
 }
+function basicHqRun(input: AiDecisionInputWithDeckCapabilities) {
+  const basic = input.legalActions.find(
+    (a) =>
+      a.type === "start_run" &&
+      a.source === "basic_action" &&
+      a.payload?.serverId === "hq",
+  )!;
+  expect(basic).toMatchObject({
+    costs: [{ clicks: 1 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
+  return evaluateRunnerRunTargets({ input }).find(
+    (t) => t.actionId === basic.actionId,
+  )!;
+}
 function shipping(i: AiDecisionInputWithDeckCapabilities) {
   return evaluateRunnerRunTargets({ input: i }).find((t) =>
     t.runActionProjection.riskSignals.includes("tag_self:successful_run"),
@@ -53,12 +69,30 @@ function shipping(i: AiDecisionInputWithDeckCapabilities) {
 it("aborts the native central access with one card after public Data Darts damage", () => {
   const f = fixture("g14-d12"),
     d = decide(f);
-  expect(d.actionId).toBe("rd");
-  expect(
-    d.decisionDebug?.planFirstDecision?.portfolio.find(
-      (instance) => instance.instanceId === d.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-    )?.moduleId,
-  ).toBe("runner.convert_run_window");
+
+  const {
+    root: parent,
+    executor,
+    action,
+    plan,
+  } = expectCurrentPlanBinding(f.input, d, {
+    root: "runner.pressure_central",
+    executor: "runner.convert_run_window",
+    target: { kind: "server", id: "rd" },
+  });
+  const run = f.input.playerView.run!;
+  expect(run.attackedServerId).toBe("rd");
+  expect(executor).toMatchObject({
+    parentInstanceId: parent.instanceId,
+    target: { kind: "window", id: `run:${run.runId}` },
+  });
+  expect(plan.selectedStep?.parentInstanceId).toBe(parent.instanceId);
+  expect(action).toMatchObject({
+    type: "jack_out",
+    source: "game_rule",
+    costs: [],
+  });
+  expect(f.input.playerView.own.gripOrHq).toHaveLength(1);
   expect(d.evidence?.join("|")).toContain(
     "runner_critical_low_grip_unknown_central_access_requires_jack_out",
   );
@@ -75,11 +109,7 @@ it("does not spend the native final click on a self-tag event leaving less than 
 });
 it("keeps the ordinary HQ run separate from the self-tag route", () => {
   const f = fixture();
-  expect(
-    evaluateRunnerRunTargets({ input: f.input }).find(
-      (t) => t.actionId === "rs.hq",
-    )!.pathPassability,
-  ).toBe("reachable");
+  expect(basicHqRun(f.input).pathPassability).toBe("reachable");
 });
 it("retains the self-tag run with a surviving hand floor", () => {
   const f = fixture();
@@ -137,12 +167,10 @@ it("retains a current installed free tag-avoidance source", () => {
   expect(shipping(f.input).pathPassability).toBe("reachable");
 });
 it("projects the exact successful-run tag amount without transferring it to basic runs", () => {
-  const f = fixture(),
-    ts = evaluateRunnerRunTargets({ input: f.input });
+  const f = fixture();
   expect(shipping(f.input).runActionProjection.successfulRunSelfTags).toBe(1);
   expect(
-    ts.find((t) => t.actionId === "rs.hq")!.runActionProjection
-      .successfulRunSelfTags,
+    basicHqRun(f.input).runActionProjection.successfulRunSelfTags,
   ).toBeUndefined();
 });
 
