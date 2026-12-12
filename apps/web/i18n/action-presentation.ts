@@ -155,6 +155,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionAddIceStrain: "Add {amount} wear counters",
   actionMeasureIce: "Measure ice ({amount} strength)",
   actionPrepareSparePartMemory: "Attach a spare part for +{amount} MU",
+  actionPrepareReserveTrade: "Prepare a spare part for next turn",
+  choiceSellReserveTrade:
+    "Remove {card} from the game and gain {credits} credits",
+  choiceReturnReserveTrade: "Return {card} to hand",
+  choicePromptReserveTrade: "Sell, install or reclaim the spare part",
   actionReserveHostedCredits: "Keep credits in reserve",
   actionReleaseHostedCredits: "Release credits",
   actionReserveNamedHostedCredits: "{card}: keep credits in reserve",
@@ -796,6 +801,12 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionAddIceStrain: "{amount} Verschleißmarker legen",
   actionMeasureIce: "ICE vermessen ({amount} Stärke)",
   actionPrepareSparePartMemory: "Ersatzteil für +{amount} MU anbringen",
+  actionPrepareReserveTrade: "Ersatzteil für den nächsten Zug bereitstellen",
+  choiceSellReserveTrade:
+    "{card} aus dem Spiel entfernen und {credits} Credits erhalten",
+  choiceReturnReserveTrade: "{card} auf die Hand nehmen",
+  choicePromptReserveTrade:
+    "Ersatzteil verkaufen, installieren oder zurücknehmen",
   actionReserveHostedCredits: "Vorrat aufbewahren",
   actionReleaseHostedCredits: "Vorrat freigeben",
   actionReserveNamedHostedCredits: "{card}: Vorrat aufbewahren",
@@ -1442,6 +1453,13 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionAddIceStrain: "Ajouter {amount} marqueurs de tension",
   actionMeasureIce: "Mesurer la glace ({amount} force)",
   actionPrepareSparePartMemory: "Fixer une pièce de rechange pour +{amount} MU",
+  actionPrepareReserveTrade:
+    "Préparer une pièce de rechange pour le prochain tour",
+  choiceSellReserveTrade:
+    "Retirer {card} de la partie et gagner {credits} crédits",
+  choiceReturnReserveTrade: "Reprendre {card} en main",
+  choicePromptReserveTrade:
+    "Vendre, installer ou reprendre la pièce de rechange",
   actionReserveHostedCredits: "Conserver les crédits",
   actionReleaseHostedCredits: "Libérer les crédits",
   actionReserveNamedHostedCredits: "{card} : conserver les crédits",

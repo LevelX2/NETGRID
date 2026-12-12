@@ -115,6 +115,7 @@ const FAMILIES = {
   corpIceReserve: "local",
   runnerProgramReserve: "local",
   runnerSparePartMemory: "local",
+  runnerReserveTrade: "local",
   runnerProgramSwap: "local",
   damagePreventionSources: "local",
   flatlineReplacementSources: "local",

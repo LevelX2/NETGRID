@@ -5,6 +5,26 @@ import type {
   AiHintTargetProfileV1,
 } from "./hint-ontology";
 
+/** Shared profile for source development, preparation and the next-turn choice. */
+export function runnerReserveTradeProfile(hint: AiCardHint | undefined) {
+  const p = hint?.reserveTrade;
+  if (!p) return;
+  if (
+    !p.capabilityKey ||
+    !p.target.length ||
+    new Set(p.target).size !== p.target.length ||
+    p.target.some((t) => t !== "program" && t !== "hardware") ||
+    !Number.isSafeInteger(p.actions) ||
+    p.actions < 1 ||
+    !Number.isSafeInteger(p.saleCredits) ||
+    p.saleCredits < 0 ||
+    !Number.isSafeInteger(p.installDiscount) ||
+    p.installDiscount < 0
+  )
+    throw Error("reserve_trade_hint_invalid");
+  return p;
+}
+
 /** One typed profile for preparation and the later successful-run response. */
 export function runnerProgramReserveProfile(hint: AiCardHint | undefined) {
   const p = hint?.programReserve;

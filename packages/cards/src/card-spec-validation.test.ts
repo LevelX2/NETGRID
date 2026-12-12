@@ -24,6 +24,7 @@ import { cardSpec as programReserveSpec } from "./specs/maintenance-window/mw_r5
 import { cardSpec as runIncomeSpec } from "./specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec";
 import { cardSpec as storedAccessLimitSpec } from "./specs/maintenance-window/mw_c65_one-at-a-time.card-spec";
 import { cardSpec as runAwardSpec } from "./specs/chrysalid-matrix/cm_r007_snowball-in-beta.card-spec";
+import { cardSpec as reserveTradeSpec } from "./specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec";
 import { cardSpec as measurementSpec } from "./specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec";
 import { cardSpec as strengthSupportSpec } from "./specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec";
 
@@ -43,6 +44,51 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it("validates independent reserve-trade parameters and closed source/target semantics", () => {
+    for (const actions of [1, 2])
+      for (const saleCredits of [0, 6])
+        for (const installDiscount of [0, 3])
+          for (const target of [
+            ["program"],
+            ["hardware"],
+            ["program", "hardware"],
+          ]) {
+            const spec = JSON.parse(JSON.stringify(reserveTradeSpec));
+            Object.assign(spec.engine.runnerReserveTrade, {
+              actions,
+              saleCredits,
+              installDiscount,
+              target,
+            });
+            expect(() => finalizeCardSpec(spec)).not.toThrow();
+          }
+    for (const patch of [
+      { actions: 0 },
+      { saleCredits: -1 },
+      { installDiscount: 1.5 },
+      { target: [] },
+      { target: ["resource"] },
+      { target: ["program", "program"] },
+      { fromZone: "heap" },
+      { installActions: 1 },
+      { resolveAt: "this_owner_turn_end" },
+      { onSourceLeave: "keep" },
+      { ignored: true },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(reserveTradeSpec));
+      Object.assign(spec.engine.runnerReserveTrade, patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+    const ambiguous = JSON.parse(JSON.stringify(reserveTradeSpec));
+    ambiguous.engine.runnerProgramReserve = JSON.parse(
+      JSON.stringify(programReserveSpec.engine.runnerProgramReserve),
+    );
+    expect(() => assertCardSpecContract(ambiguous)).toThrow(
+      CardSpecValidationError,
+    );
+  });
   it("accepts positive stored-access ceilings and rejects altered timing, costs or ambiguous sources", () => {
     for (const maximum of [1, 2, 4]) {
       const spec = JSON.parse(JSON.stringify(storedAccessLimitSpec));

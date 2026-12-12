@@ -5,6 +5,7 @@ import {
   resolveSuccessfulRunTagCredits,
   resumeSuccessfulRunTagCredits,
 } from "../run/successful-run-tag-credits";
+import { resolveReserveTrade } from "../install/reserve-trade";
 import { resolveRunnerDrawInstall } from "../install/runner-draw-install";
 import { resolveUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
@@ -878,6 +879,8 @@ export function createPendingChoiceRuntimeHosts(
               playerAction,
             ),
           ),
+        resolveReserveTrade: (state, action, player) =>
+          resolveReserveTrade(deps.installCardHost(state), action, player),
         resolveRunnerDrawInstall: (state, action, player) =>
           resolveRunnerDrawInstall(deps.installCardHost(state), action, player),
         resolveUpgradeExchange: (state, action, player) =>

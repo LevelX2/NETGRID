@@ -31,6 +31,8 @@ export type CardContext = {
   installOrPlayCost?: number;
   memoryCost?: number;
   memoryAvailable?: number;
+  /** Loss valued by the existing program-sacrifice owner for this exact choice route. */
+  installSacrificePenalty?: number;
   duplicateInstalled: boolean;
   sameTurnAccessFollowupAvailable?: boolean;
   hostableIcebreakerAvailable?: boolean;

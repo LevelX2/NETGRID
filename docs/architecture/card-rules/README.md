@@ -58,6 +58,10 @@ Aktuelle gemeinsame Mechaniken:
 - [Offene Programmreserven](open-program-reserves.md): erfolgreiche zentrale Runs,
   konkrete Heap-Programme, getrennte Quellen und rabattierte spätere Installation.
 
+- [Offene Ersatzteile mit verzögerter Handelswahl](reserve-trade.md): Handkarte
+  vorbereiten, am nächsten Zugbeginn verkaufen, regulär installieren oder zurücknehmen;
+  unabhängige Quellen und fortsetzbare Installation.
+
 - [Icebreaker-Stärkevergleich und eigene Stealth-Vorräte](icebreaker-strength-payment.md):
   exakter Vergleich, signierte Anpassungen und Ersatz tatsächlich bezahlter Credits.
 

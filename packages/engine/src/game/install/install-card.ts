@@ -3,6 +3,10 @@ import {
   normalHqIceInstallIndex,
   placeCorpIce,
 } from "./corp-ice-placement";
+import {
+  isGrantedReserveTradeInstall,
+  finishReserveTradeInstall,
+} from "./reserve-trade-state";
 import { assertProgramReserveInstall } from "./program-reserve-state";
 import {
   captureRunnerInstallationOrigin,
@@ -210,11 +214,16 @@ export function installCard(
     host.state,
     legalAction,
   );
+  const grantedTradeInstall = isGrantedReserveTradeInstall(
+    host.state,
+    legalAction,
+  );
   const grantedGripInstall = isGrantedGripInstall(host.state, legalAction);
   const noAdditionalAction =
     payPreEncounterInstallCost(host.state, legalAction) ||
     programSwapInstall ||
-    grantedGripInstall;
+    grantedGripInstall ||
+    grantedTradeInstall;
   if (
     legalAction.side === "runner" &&
     definition.type === "program" &&
@@ -277,6 +286,7 @@ export function installCard(
     // Installation has completed even if its normal lifecycle immediately moves the card again.
     if (programSwapInstall) delete host.state.pendingRunnerProgramSwap;
     if (grantedGripInstall) finishGrantedGripInstall(host.state, legalAction);
+    if (grantedTradeInstall) finishReserveTradeInstall(host.state, legalAction);
     return;
   }
   installCorpCard(host, legalAction, cardId, definition, corpIceInstallQuote);

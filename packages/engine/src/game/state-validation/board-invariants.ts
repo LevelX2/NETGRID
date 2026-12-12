@@ -73,7 +73,6 @@ export function validateCardPlacement(
       try {
         const binding = cardReserveBinding(state, id)!;
         if (
-          definitionFor(state, id).type !== binding.rule.target ||
           instance.rezzed ||
           instance.hostedOn ||
           reserveSources.has(binding.sourceCardId)

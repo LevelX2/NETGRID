@@ -514,6 +514,9 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationPrimitiveKind",
   "cardImplementationEffectKind",
   "sparePartMemoryBonus",
+  "reserveTradeSaleCredits",
+  "reserveTradeInstallDiscount",
+  "reserveTradeOriginActionId",
   "sparePartTargetDefinitionId",
   "cardImplementationTagMode",
   "cardImplementationTagAmount",
@@ -4549,11 +4552,48 @@ function sanitizeVisibleChoiceRequest(
         };
         metadata = { ...metadata, amount: option.metadata!.amount! };
       }
+      if (
+        choice.source === "runner_start.reserve_trade" &&
+        playerViewSide === "runner"
+      ) {
+        const m = option.metadata;
+        if (
+          choice.side !== "runner" ||
+          !option.card?.known ||
+          option.card.instanceId !== option.value ||
+          option.card.programReserve?.sourceCardId !==
+            choice.sourceCardInstanceId ||
+          !m ||
+          !["sell", "return", "install"].includes(m.optionKind ?? "") ||
+          (option.id === "sell" &&
+            (typeof m.creditAmount !== "number" ||
+              !Number.isSafeInteger(m.creditAmount) ||
+              m.creditAmount < 0))
+        )
+          throw Error("invalid_reserve_trade_option");
+        if (
+          m.optionKind === "install" &&
+          (!Number.isSafeInteger(m.installPoolCreditCost) ||
+            m.installPoolCreditCost! < 0)
+        )
+          throw Error("invalid_reserve_trade_payment_quote");
+        metadata = {
+          ...metadata,
+          optionKind: m.optionKind!,
+          ...(m.optionKind === "install"
+            ? { installPoolCreditCost: m.installPoolCreditCost! }
+            : {}),
+          ...(option.id === "sell" ? { creditAmount: m.creditAmount! } : {}),
+        };
+      }
       let runnerInstallAction: LegalAction | undefined;
       if (
         playerViewSide === "runner" &&
         choice.side === "runner" &&
-        choice.source === "runner.draw_then_optional_grip_install"
+        (choice.source === "runner.draw_then_optional_grip_install" ||
+          (choice.source === "runner_start.reserve_trade" &&
+            option.id !== "sell" &&
+            option.id !== "return"))
       ) {
         const q = option.runnerInstallAction;
         if (

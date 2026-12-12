@@ -61,6 +61,7 @@ export type CardSpecCardImplementation = {
   | "corpIceReserve"
   | "runnerProgramReserve"
   | "runnerSparePartMemory"
+  | "runnerReserveTrade"
   | "runnerProgramSwap"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
@@ -236,6 +237,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "corpIceReserve",
   "runnerProgramReserve",
   "runnerSparePartMemory",
+  "runnerReserveTrade",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",

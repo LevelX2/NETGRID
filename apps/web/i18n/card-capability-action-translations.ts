@@ -398,6 +398,11 @@ export function localizedCardCapabilityActionLabel(
   >,
   locale: AppLocale,
 ): string | null {
+  if (
+    action.payload?.cardImplementationEffectKind ===
+    "prepare_next_turn_reserve_trade"
+  )
+    return actionPresentationText(locale, "actionPrepareReserveTrade");
   if (action.payload?.preparedIceEncounterAmount !== undefined) {
     const amount = action.payload.preparedIceEncounterAmount;
     if (

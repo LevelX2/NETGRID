@@ -295,7 +295,14 @@ it.each(["heap", "stack"] as const)(
 it("binds immediate origins and both card types at the shared completion owner, including turn-start and opposing-turn boundaries", () => {
   const f = runnerInstallationRewardFixture(1, false, 220, [
     { id: 340, quantity: 1 },
+    { id: 1238, quantity: 1 },
   ]);
+  const hardwareSource = moveRunnerCardCopyToGrip(f.state, 1238);
+  f.state = apply(
+    f.state,
+    "runner",
+    (a) => a.type === "install_card" && a.source === hardwareSource,
+  );
   for (const definitionId of [220, 340])
     for (const originKind of [
       "heap",
@@ -326,7 +333,13 @@ it("binds immediate origins and both card types at the shared completion owner, 
             visibility: "public",
           };
           card.faceup = true;
-          if (originKind === "spare_parts") card.programReserve = binding;
+          card.rezzed = false;
+          if (originKind === "spare_parts")
+            card.programReserve = {
+              ...binding,
+              sourceCardId:
+                definitionId === 340 ? hardwareSource : binding.sourceCardId,
+            };
         }
         if (turn === "corp") state.runnerTurnRunHistory!.current = null;
         if (turn === "runner_start") startRunnerTurn(state);

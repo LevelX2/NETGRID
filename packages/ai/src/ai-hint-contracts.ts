@@ -22,6 +22,13 @@ export type AiCardHint = AiHintOntologyExtension & {
     creditAmount: number;
     drawAmount: number;
   }[];
+  reserveTrade?: {
+    capabilityKey: Parameters<typeof canonicalCapabilityId>[1];
+    target: readonly ("program" | "hardware")[];
+    actions: number;
+    saleCredits: number;
+    installDiscount: number;
+  };
   sparePartMemory?: {
     capabilityKey: Parameters<typeof canonicalCapabilityId>[1];
     target: "hardware" | "program";

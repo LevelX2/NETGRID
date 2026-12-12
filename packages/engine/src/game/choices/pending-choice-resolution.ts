@@ -168,6 +168,12 @@ function resolvePendingChoiceDomain(
     resolveOnPlayTagChoice(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice.source === "runner_start.reserve_trade") {
+    if (!host.hiddenZone.resolveReserveTrade)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveReserveTrade(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "runner.draw_then_optional_grip_install") {
     if (!host.hiddenZone.resolveRunnerDrawInstall)
       throw new MissingChoiceResolverError(state.pendingChoice.source);

@@ -126,6 +126,7 @@ const ENGINE_KEY_LIST = [
   "runnerEventTargetedEffect",
   "runnerProgramReserve",
   "runnerSparePartMemory",
+  "runnerReserveTrade",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -254,6 +255,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "runnerEventTargetedEffect",
   "runnerProgramReserve",
   "runnerSparePartMemory",
+  "runnerReserveTrade",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -403,6 +405,51 @@ export function assertCardSpecContract(spec: CardSpec): void {
     characteristics.strength,
     "$cardSpec.engine.characteristics.strength",
   );
+  if (engine.runnerReserveTrade !== undefined) {
+    const path = "$cardSpec.engine.runnerReserveTrade";
+    const rule = closedObject(
+      engine.runnerReserveTrade,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "timing",
+        "fromZone",
+        "target",
+        "capacity",
+        "actions",
+        "resolveAt",
+        "saleCredits",
+        "installDiscount",
+        "installActions",
+        "onSourceLeave",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      engine.runnerProgramReserve !== undefined ||
+      engine.runnerSparePartMemory !== undefined ||
+      rule.timing !== "owner_main_outside_run" ||
+      rule.fromZone !== "grip" ||
+      !Array.isArray(rule.target) ||
+      !rule.target.length ||
+      new Set(rule.target).size !== rule.target.length ||
+      rule.target.some((t) => t !== "program" && t !== "hardware") ||
+      rule.capacity !== 1 ||
+      !Number.isSafeInteger(rule.actions) ||
+      Number(rule.actions) < 1 ||
+      rule.resolveAt !== "next_owner_turn_start" ||
+      !Number.isSafeInteger(rule.saleCredits) ||
+      Number(rule.saleCredits) < 0 ||
+      !Number.isSafeInteger(rule.installDiscount) ||
+      Number(rule.installDiscount) < 0 ||
+      rule.installActions !== 0 ||
+      rule.onSourceLeave !== "return_to_heap" ||
+      rule.visibility !== "public"
+    )
+      invalid(path, "invalid delayed reserve trade");
+  }
   if (engine.runnerSparePartMemory !== undefined) {
     const path = "$cardSpec.engine.runnerSparePartMemory";
     const reserve = closedObject(

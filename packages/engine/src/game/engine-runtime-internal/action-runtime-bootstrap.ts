@@ -544,6 +544,23 @@ export function configureActionRuntimeBootstrap({
           !state.replacementWindow
         )
           delete state.runnerTurnFlags?.currentRunnerActionOrdinal;
+        if (
+          state.pendingRunnerReserveTrade?.stage === "complete" &&
+          !state.pendingChoice &&
+          !state.eventModificationWindow &&
+          !state.replacementWindow &&
+          !state.runnerDrawSequence &&
+          !state.pendingAddTagContinuation
+        ) {
+          delete state.pendingRunnerReserveTrade;
+          const effects: import("@netgrid/shared").ResolvedGameEffect[] = [];
+          runtimePorts.applyRunnerStartOfTurnEffects(
+            state,
+            effects,
+            "after_delayed_install_choice",
+          );
+          runtimePorts.appendResolvedEffectsToPayload(legalAction, effects);
+        }
         if (state.corpUpgradeExchange)
           resumeUpgradeExchange(
             runtimePorts.installCardHost(state),

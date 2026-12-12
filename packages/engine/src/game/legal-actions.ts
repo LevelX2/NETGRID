@@ -1,6 +1,6 @@
 import { projectRootRezCostAfterInstall } from "./payment/root-support-post-install-rez-quote";
 import { corpIcePostInstallRezProjectionPayload } from "./payment/corp-rez-cost";
-import type { ServerId } from "@netgrid/shared";
+import type { CardInstanceId, ServerId } from "@netgrid/shared";
 import { installUpgradeExchangeSelection } from "./install/corp-upgrade-exchange";
 import { visibleCorpIceReserveQuote } from "./view/corp-ice-reserve-quote";
 import { finalizeCorpIceInstallAfterExternalPayment } from "./install/install-card";
@@ -171,6 +171,26 @@ export function runnerGripInstallActionsForEffect(
     ...buildRunnerGripProgramInstallActions(host, id, { spendAction: false }),
     ...buildRunnerGripHardwareInstallActions(host, id, false),
   ]);
+}
+
+export function runnerReserveTradeInstallActions(
+  state: GameState,
+  targetId: CardInstanceId,
+): LegalAction[] {
+  if (!defaultHostFactory) throw Error("reserve_trade_install_host_missing");
+  const host = defaultHostFactory(state).hosts.runnerMainActionGenerationHost();
+  return [
+    ...buildRunnerGripProgramInstallActions(host, targetId, {
+      spendAction: false,
+      from: "program_reserve",
+    }),
+    ...buildRunnerGripHardwareInstallActions(
+      host,
+      targetId,
+      false,
+      "reserve_trade",
+    ),
+  ];
 }
 
 function projectCurrentCardPreparationForQuote(

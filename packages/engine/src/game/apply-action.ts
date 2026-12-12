@@ -464,7 +464,8 @@ function choiceContinuation(
         continuation.allowedTypes.length
     )
       return continuation;
-    const grant = state.pendingRunnerDrawInstall;
+    const grant =
+      state.pendingRunnerDrawInstall ?? state.pendingRunnerReserveTrade;
     if (
       continuation?.family === "runner_program_trash_before_install" &&
       grant?.stage === "installing" &&
@@ -477,7 +478,9 @@ function choiceContinuation(
       choice.sourceCardInstanceId === continuation.sourceCardInstanceId &&
       continuation.createdAtStateVersion === choice.stateVersion &&
       legalAction.side === "runner" &&
-      legalAction.payload?.gripInstallOriginActionId === grant.originActionId &&
+      (legalAction.payload?.gripInstallOriginActionId ??
+        legalAction.payload?.reserveTradeOriginActionId) ===
+        grant.originActionId &&
       choice.kind === "select_cards" &&
       choice.visibility === "hidden_info_barrier"
     )

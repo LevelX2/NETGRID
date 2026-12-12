@@ -63,6 +63,7 @@ const EXPECTED_FAMILIES = [
   "runnerInstallationReward",
   "runnerProgramReserve",
   "runnerSparePartMemory",
+  "runnerReserveTrade",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -180,7 +181,7 @@ describe("compileProspectiveCapabilities", () => {
       Object.values(PROSPECTIVE_CLASS_BY_FAMILY).filter(
         (value) => value === "requires_engine_quote",
       ),
-    ).toHaveLength(44);
+    ).toHaveLength(45);
     expect(PROSPECTIVE_CLASS_BY_FAMILY.corpIceReserve).toBe(
       "requires_engine_quote",
     );

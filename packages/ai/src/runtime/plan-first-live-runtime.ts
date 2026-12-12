@@ -4447,6 +4447,8 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "runner.draw_then_optional_grip_install" ||
     context.input.playerView.pendingChoice?.source ===
+      "runner_start.reserve_trade" ||
+    context.input.playerView.pendingChoice?.source ===
       "runner.on_play_remove_tags"
   ) {
     return undefined;
