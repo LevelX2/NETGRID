@@ -1,3 +1,4 @@
+import { buildRunnerProgramInstallAction } from "./runner-install-actions";
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import type {
   CardDefinition,
@@ -41,16 +42,14 @@ describe("runner special zone install action builders", () => {
     const before = structuredClone(state);
     const cardId = "valu_pak_program" as CardInstanceId;
 
-    const install = buildRunnerValuPakInstallAction(state, {
+    const offer = buildRunnerProgramInstallAction(
+      state,
       cardId,
-      definition: runnerCardDefinition(
-        cardId,
-        "program",
-        "Valu-Pak Program",
-        1,
-      ),
-      remainingActions: 5,
-    });
+      runnerCardDefinition(cardId, "program", "Valu-Pak Program", 1),
+    );
+    const beforeGrant = structuredClone(offer);
+    const install = buildRunnerValuPakInstallAction(offer, 5);
+    expect(offer).toEqual(beforeGrant);
     const endSequence = buildRunnerValuPakSequenceEndAction(state, 5);
 
     expect(install).toMatchObject({

@@ -878,6 +878,12 @@ Der Spielstandsstreifen und der Kopf des Aktionspanels zeigen die
 verbleibenden Aktionen der Zugseite aus der Spielphase. Während eines Runs
 bleibt der Runner sichtbar, auch wenn die Korp über das Rezzen von ICE
 entscheidet. Die Kapazität der Aktionsleiste gehört zum jeweiligen Zug.
+Im Aktionspanel brechen die Symbole bei Platzmangel neben der Restzahl
+auf weitere Zeilen um. Überschrift und Bedienelemente bleiben im Panel.
+Die Chronik unterscheidet den Gewinn der Valu-Pak-Aktionen, die einzelnen
+Installationen und den Verzicht auf verbleibende Aktionen.
+`valu-pak-install.test.tsx` prüft die Hostwahl und die sichtbaren Ergebnisse
+in beiden Spieleransichten.
 
 Bewegung, Zugriff, Damage, Trace, Pumpen und Trash erhalten ihre Ambience aus
 dem fachlichen Präsentationszustand, nicht aus dem Kartentyp. Ein Zugriff auf
