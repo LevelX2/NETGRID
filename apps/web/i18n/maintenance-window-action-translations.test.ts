@@ -379,9 +379,35 @@ describe("Maintenance Window action languages", () => {
         undefined,
         locale,
       );
-      expect(label).toBe(
-        `${CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][765]} (${locale === "de" ? "Codeknacker" : "Codecracker"} → Raptor)`,
+      const hand = view.own.gripOrHq;
+      const target = hand.find((card) => card.instanceId === fixture.target);
+      if (!target?.known) throw new Error("Missing visible swap target");
+      const copies = hand.filter(
+        (card) => card.known && card.definitionId === target.definitionId,
       );
+      expect(copies.length).toBeGreaterThan(1);
+      for (const copy of copies) {
+        const offer = view.legalActions.find(
+          (entry) =>
+            entry.source === fixture.event &&
+            entry.payload?.targetCardId === fixture.returned &&
+            entry.payload?.secondTargetCardId === copy.instanceId &&
+            entry.payload?.hostOnCardId === undefined &&
+            entry.payload?.runnerProgramTrashBeforeInstall !== true,
+        );
+        if (!offer)
+          throw new Error("Missing swap offer for a duplicate program");
+        const expected = `${CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][765]} (${locale === "de" ? "Codeknacker" : "Codecracker"} → Raptor · ${hand.indexOf(copy) + 1})`;
+        expect(
+          boardCardActionLabel(
+            view,
+            { ...offer, label: "technical-label" },
+            undefined,
+            locale,
+          ),
+        ).toBe(expected);
+        if (copy === target) expect(label).toBe(expected);
+      }
       const anotherTarget = view.own.gripOrHq.find(
         (card) => card.known && card.title === "Disintegrator",
       );

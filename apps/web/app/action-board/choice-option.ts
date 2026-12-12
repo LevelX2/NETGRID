@@ -1,0 +1,491 @@
+import { type OptionContext, optionContext } from "./option-context";
+import {
+  corpStoredAccessLimitOption,
+  successfulRunTagsForCreditsOption,
+  successfulRunCreditReplacementOption,
+  successfulRunTagTollOption,
+  accessAbilityOption,
+  startRunRedirectOption,
+} from "./option-run";
+import {
+  uniqueCleanupOption,
+  genericSelectOption,
+  runnerDrawTaxRezOption,
+  extraDrawOption,
+  corpEconomyCreditChoiceOption,
+  playfulAiSplitOption,
+  gypsyRevealOption,
+  onPlayRemoveTagsOption,
+  hostedCreditWithdrawalOption,
+} from "./option-card";
+import {
+  corpInstallOption,
+  corpArchivesRootRezOption,
+  iceReserveOption,
+  advancementPlacementOption,
+  advancementMoveOption,
+  corpStartRezOption,
+  reserveTradeOption,
+  runnerDrawInstallOption,
+  normalAdvanceRewardOption,
+  securityPurgeTargetsOption,
+} from "./option-install";
+import {
+  actionPresentationText,
+  actionPresentationNoun,
+  normalizeActionPresentationLocale,
+} from "../../i18n/action-presentation";
+import {
+  optionPresentation,
+  type PlayerView,
+  type VisibleChoiceOption,
+  optionBidAmount,
+  optionServer,
+} from "../../lib/presented-player-view";
+import {
+  recoveryChoiceCreditCost,
+  LEGACY_CHOICE_CARD_IDS,
+  normalMaintenanceDrawAmount,
+  encounterAugmentationAmount,
+} from "./choice-values";
+import {
+  damageReplacementOption,
+  damagePreventionOption,
+  investmentFirmRedirectOption,
+} from "./option-prevention";
+import {
+  incubatorTransformOption,
+  encounterCounterSubroutineOption,
+  printedSubroutinePaymentOption,
+} from "./option-encounter";
+import {
+  requirePublicCardTitle,
+  type PublicCardPresentationsById,
+} from "../public-card-presentation";
+import {
+  tracePostBidLinkOption,
+  optionalTraceOption,
+  traceStartReactionOption,
+} from "./option-trace";
+import type { AppLocale } from "../../i18n/locale";
+import { isHqBottomCardChoice, isHandDiscardChoice } from "./card-choice";
+import { localizedServerDisplayLabel } from "./servers";
+
+function specificOptionLabel(data: OptionContext): string | undefined {
+  const {
+    option,
+    locale,
+    cardTitle,
+    choice,
+    creditLabel,
+    metadata,
+    numericValue,
+    cardLabel,
+    cardPresentationsById,
+    normalizedLocale,
+    rezVariantLabel,
+  } = data;
+  switch (choice.presentationKey) {
+    case "corp_stored_access_limit":
+      return corpStoredAccessLimitOption(data);
+    case "unique_cleanup":
+      return uniqueCleanupOption(data);
+    case "generic_select_option":
+      return genericSelectOption(data);
+    case "corp_upgrade_exchange":
+    case "corp_hq_upgrade_install":
+    case "corp_score_draw_or_install":
+    case "corp_scored_ice_install":
+      return corpInstallOption(data);
+    case "corp_archives_root_rez":
+      return corpArchivesRootRezOption(data);
+    case "ice_reserve":
+      return iceReserveOption(data);
+    case "program_reserve":
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choicePass");
+      if (!cardTitle) throw Error("program_reserve_choice_title_missing");
+      return actionPresentationText(locale, "choicePrepareProgramReserve", {
+        card: cardTitle,
+      });
+    case "successful_run_tags_for_credits":
+      return successfulRunTagsForCreditsOption(data);
+    case "successful_run_credit_replacement":
+      return successfulRunCreditReplacementOption(data);
+    case "corp_ice_rez_payment":
+    case "trace_corp_payment":
+      return cardTitle ?? option.label;
+    case "corp_hand_archive_recovery":
+      if (optionPresentation(option) === "pass")
+        return actionPresentationText(locale, "choicePass");
+      if (optionPresentation(option) === "recover")
+        return actionPresentationText(locale, "choiceCorpHandArchiveRecovery", {
+          credits: recoveryChoiceCreditCost(choice),
+          creditUnit: creditLabel(recoveryChoiceCreditCost(choice)),
+        });
+      return undefined;
+    case "delayed_install_destination":
+      if (optionPresentation(option) === "rig")
+        return actionPresentationText(locale, "choiceInstallInMemory");
+      if (cardTitle)
+        return actionPresentationText(locale, "choiceInstallOnHost", {
+          card: cardTitle,
+        });
+      return undefined;
+    case "successful_run_tag_toll":
+      return successfulRunTagTollOption(data);
+    case "runner_draw_tax":
+      if (optionPresentation(option) === "pay_credit")
+        return actionPresentationText(locale, "choicePayOneCredit");
+      if (optionPresentation(option) === "take_tag")
+        return actionPresentationText(locale, "choiceTakeOneTag");
+      return undefined;
+    case "runner_draw_tax_rez":
+      return runnerDrawTaxRezOption(data);
+    case "access_ability":
+      return accessAbilityOption(data);
+    case "printed_subroutine_draw":
+      if (option.value === 0 && metadata?.amount === 0)
+        return actionPresentationText(locale, "choiceDeclineDraw");
+      return extraDrawOption(data);
+    case "extra_draw":
+      return extraDrawOption(data);
+    case "pdca_damage_replacement":
+      const amount = Number(metadata?.amount ?? option.value);
+      if (Number.isFinite(amount))
+        return actionPresentationText(
+          locale,
+          amount === 0 ? "choiceReplaceNoDamage" : "choiceUsePdcaCounters",
+          { amount },
+        );
+      return undefined;
+    case "damage_replacement":
+      return damageReplacementOption(data);
+    case "trash_prevention_targets":
+      if (!cardTitle)
+        throw new Error("trash_prevention_target_presentation_missing");
+      return cardTitle;
+    case "damage_prevention":
+      return damagePreventionOption(data);
+    case "investment_firm_redirect":
+      return investmentFirmRedirectOption(data);
+    case "black_ice_or_bad_publicity":
+      if (optionPresentation(option) === "derez" && cardTitle)
+        return actionPresentationText(locale, "choiceDerezCard", {
+          card: cardTitle,
+        });
+      if (optionPresentation(option) === "bad_publicity")
+        return actionPresentationText(locale, "choiceTakeBadPublicity", {
+          amount: 2,
+        });
+      return undefined;
+    case "hidden_resource_after_meat_damage":
+      if (cardTitle && Number.isFinite(numericValue))
+        return actionPresentationText(locale, "choiceUseHiddenResource", {
+          card: cardTitle,
+          amount: numericValue,
+          cards: cardLabel(numericValue),
+        });
+      return undefined;
+    case "advancement_placement":
+      return advancementPlacementOption(data);
+    case "advancement_move":
+      return advancementMoveOption(data);
+    case "corp_economy_credit_choice":
+      return corpEconomyCreditChoiceOption(data);
+    case "expose_prevention":
+      if (metadata?.optionKind === "rez" && cardTitle)
+        return actionPresentationText(locale, "choiceRezCard", {
+          card: cardTitle,
+        });
+      if (metadata?.optionKind === "prevent_expose" && cardTitle)
+        return actionPresentationText(locale, "choicePreventExposeWithCard", {
+          card: cardTitle,
+        });
+      return undefined;
+    case "start_run_redirect":
+      return startRunRedirectOption(data);
+    case "run_bit_spend":
+      if (Number.isFinite(numericValue))
+        return actionPresentationText(locale, "choiceRunBitAmount", {
+          amount: numericValue,
+        });
+      return undefined;
+    case "playful_ai_split":
+      return playfulAiSplitOption(data);
+    case "rez_or_trash_ice":
+      if (cardTitle && metadata?.optionKind === "rez")
+        return actionPresentationText(locale, "choiceRezCard", {
+          card: cardTitle,
+        });
+      if (cardTitle && metadata?.optionKind === "trash")
+        return actionPresentationText(locale, "choiceTrashCard", {
+          card: cardTitle,
+        });
+      return undefined;
+    case "paid_source_return":
+      if (optionPresentation(option) === "leave_in_heap")
+        return actionPresentationText(locale, "choiceLeaveInHeap");
+      if (optionPresentation(option) === "pay_1_return_to_grip")
+        return actionPresentationText(locale, "choicePayOneReturnToGrip");
+      return undefined;
+    case "counter_prevention":
+      if (optionPresentation(option) === "pass")
+        return actionPresentationText(locale, "choiceReceiveVirusCounter");
+      if (cardTitle)
+        return actionPresentationText(locale, "choicePayOneWithCard", {
+          card: cardTitle,
+        });
+      return undefined;
+    case "corp_start_rez":
+      return corpStartRezOption(data);
+    case "satellite_monitors":
+      if (optionPresentation(option) === "use")
+        return actionPresentationText(locale, "choiceResolveDiceSeries");
+      return undefined;
+    case "incubator_transform":
+      return incubatorTransformOption(data);
+    case "vacuum_link":
+      if (optionPresentation(option) === "resume_from_rezzed_ice_back")
+        return actionPresentationText(
+          locale,
+          "choiceContinueFromDesignatedIce",
+        );
+      if (optionPresentation(option) === "jack_out")
+        return actionPresentationText(locale, "choiceJackOut");
+      return undefined;
+    case "aardvark_rez":
+      if (optionPresentation(option) === "rez_trash_worm")
+        return actionPresentationText(locale, "choiceRezCard", {
+          card: requirePublicCardTitle(
+            LEGACY_CHOICE_CARD_IDS.aardvark,
+            cardPresentationsById,
+            normalizedLocale,
+          ),
+        });
+      return undefined;
+    case "shuffle_grip":
+      if (optionPresentation(option) === "shuffle_grip")
+        return actionPresentationText(locale, "choiceShuffleRunnerGrip");
+      return undefined;
+    case "gypsy_reveal":
+      return gypsyRevealOption(data);
+    case "credit_loss_spend":
+      if (Number.isFinite(numericValue))
+        return actionPresentationText(locale, "choicePayCredits", {
+          amount: numericValue,
+          credits: creditLabel(numericValue),
+        });
+      return undefined;
+    case "rd_cut":
+      if (Number.isFinite(numericValue))
+        return actionPresentationText(locale, "choiceCutCards", {
+          amount: numericValue,
+          cards: cardLabel(numericValue),
+        });
+      return undefined;
+    case "jack_out_after_rez":
+      if (optionPresentation(option) === "jack_out")
+        return actionPresentationText(locale, "choiceJackOut");
+      return undefined;
+    case "trace_base_link":
+      if (optionPresentation(option) === "pass")
+        return actionPresentationText(locale, "choiceDoNotUseBaseLink");
+      if (cardTitle && Number.isFinite(numericValue))
+        return actionPresentationText(locale, "choiceUseBaseLinkCard", {
+          card: cardTitle,
+          amount: numericValue,
+        });
+      return undefined;
+    case "trace_link_payment":
+      if (Number.isSafeInteger(numericValue))
+        return actionPresentationText(locale, "choicePayCredits", {
+          amount: numericValue,
+          credits: creditLabel(numericValue),
+        });
+      return undefined;
+    case "trace_post_bid_link":
+      return tracePostBidLinkOption(data);
+    case "on_play_remove_tags":
+      return onPlayRemoveTagsOption(data);
+    case "reserve_trade":
+      return reserveTradeOption(data);
+    case "runner_draw_install":
+      return runnerDrawInstallOption(data);
+    case "hosted_credit_withdrawal":
+      return hostedCreditWithdrawalOption(data);
+    case "normal_advance_reward":
+      return normalAdvanceRewardOption(data);
+    case "optional_trace":
+      return optionalTraceOption(data);
+    case "first_damage_draw":
+    case "runner_installation_draw":
+    case "normal_maintenance_draw":
+      if (optionPresentation(option) === "draw")
+        return actionPresentationText(locale, "choiceNormalMaintenanceDraw", {
+          amount: normalMaintenanceDrawAmount(choice),
+        });
+      if (optionPresentation(option) === "decline")
+        return actionPresentationText(locale, "choiceNormalMaintenanceDecline");
+      return undefined;
+    case "encounter_strength_counter":
+      if (optionPresentation(option) === "use")
+        return actionPresentationText(locale, "choiceEncounterStrengthAdd", {
+          strength: encounterAugmentationAmount(choice, "strength"),
+          amount: encounterAugmentationAmount(choice),
+        });
+      if (optionPresentation(option) === "decline")
+        return actionPresentationText(locale, "choiceEncounterStrengthDecline");
+      return undefined;
+    case "encounter_counter_subroutine":
+      return encounterCounterSubroutineOption(data);
+    case "printed_subroutine_mode":
+      if (optionPresentation(option) === "normal")
+        return actionPresentationText(locale, "choicePrintedNormalMode");
+      if (optionPresentation(option) === "maintenance")
+        return actionPresentationText(locale, "choicePrintedMaintenanceMode");
+      return undefined;
+    case "printed_subroutine_payment":
+      return printedSubroutinePaymentOption(data);
+    case "trace_start_boost":
+      if (optionPresentation(option) === "pass")
+        return actionPresentationText(locale, "choiceKeepTraceSource");
+      if (cardTitle && typeof metadata?.amount === "number")
+        return actionPresentationText(locale, "choiceTraceBoost", {
+          card: cardTitle,
+          amount: metadata.amount,
+        });
+      return undefined;
+    case "trace_start_reaction":
+      return traceStartReactionOption(data);
+    case "trace_success_cancel":
+      if (optionPresentation(option) === "pass")
+        return actionPresentationText(locale, "choiceDoNotCancelTrace");
+      if (cardTitle)
+        return actionPresentationText(locale, "choiceCancelTraceWithCard", {
+          card: cardTitle,
+        });
+      return undefined;
+    case "crash_draw":
+      if (cardTitle && metadata?.optionKind === "trash")
+        return actionPresentationText(locale, "choiceTrashCard", {
+          card: cardTitle,
+        });
+      if (cardTitle && metadata?.optionKind === "top_of_stack")
+        return actionPresentationText(locale, "choicePutCardOnTop", {
+          card: cardTitle,
+        });
+      return undefined;
+    case "delayed_success":
+      if (cardTitle)
+        return actionPresentationText(locale, "choiceSelectIce", {
+          card: cardTitle,
+        });
+      return undefined;
+    case "resource_trash_for_credits":
+      if (optionPresentation(option) === "card")
+        return cardTitle ?? option.label;
+      return undefined;
+    case "free_rez_ice":
+      if (cardTitle) return rezVariantLabel(cardTitle);
+      return undefined;
+    case "security_purge_targets":
+      return securityPurgeTargetsOption(data);
+  }
+}
+
+export function choiceOptionPresentationLabel(
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+  option: VisibleChoiceOption,
+  locale: AppLocale | string = "de",
+  cardPresentationsById?: PublicCardPresentationsById,
+  view?: PlayerView,
+): string {
+  if (
+    isHqBottomCardChoice(choice) &&
+    option.metadata?.optionKind === "overload_without_targets"
+  )
+    return actionPresentationText(locale, "choiceHqBottomOverloadZero");
+  const data = optionContext(
+    choice,
+    option,
+    locale,
+    cardPresentationsById,
+    view,
+  );
+  const specific = specificOptionLabel(data);
+  if (specific !== undefined) return specific;
+  const { normalizedLocale, cardTitle } = data;
+  switch (optionPresentation(option)) {
+    case "keep":
+      return actionPresentationText(locale, "choiceKeepHand");
+    case "mulligan":
+      return actionPresentationText(locale, "choiceMulligan");
+    case "skip":
+      return actionPresentationText(locale, "choiceSkip");
+    case "done":
+      return actionPresentationText(locale, "choiceDone");
+    case "pass":
+      return actionPresentationText(locale, "choicePass");
+    case "decline":
+      return actionPresentationText(locale, "choiceDecline");
+  }
+  const amount = optionBidAmount(option);
+  if (amount !== undefined) {
+    return actionPresentationText(locale, "choiceBid", {
+      amount,
+      credits: actionPresentationNoun(locale, "credit", amount),
+    });
+  }
+  if (
+    choice.presentationKey === "generic_bid_amount" &&
+    typeof option.value === "number" &&
+    Number.isFinite(option.value)
+  ) {
+    return new Intl.NumberFormat(normalizedLocale).format(option.value);
+  }
+  const serverId = optionServer(option);
+  if (serverId) {
+    return localizedServerDisplayLabel(
+      serverId,
+      normalizeActionPresentationLocale(locale),
+    );
+  }
+  if (
+    isHandDiscardChoice(choice) ||
+    isHqBottomCardChoice(choice) ||
+    (choice.kind === "select_cards" &&
+      option.card?.known &&
+      option.value === option.card.instanceId) ||
+    optionPresentation(option) === "card"
+  ) {
+    return cardTitle ?? option.label;
+  }
+  if (choice.presentationKey && normalizedLocale !== "de")
+    return `[missing choice option: ${choice.presentationKey}/${option.id}]`;
+  return option.label;
+}
+
+export function choiceOptionPresentationTooltip(
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+  option: VisibleChoiceOption,
+  locale: AppLocale | string = "de",
+): string | undefined {
+  if (choice.presentationKey !== "encounter_counter_subroutine")
+    return undefined;
+  switch (optionPresentation(option)) {
+    case "use":
+      return actionPresentationText(
+        locale,
+        "choiceEncounterAugmentationAddHint",
+        { amount: encounterAugmentationAmount(choice) },
+      );
+    case "decline":
+      return actionPresentationText(
+        locale,
+        "choiceEncounterAugmentationDeclineHint",
+      );
+    default:
+      throw Error("choice_encounter_augmentation_option_presentation_missing");
+  }
+}

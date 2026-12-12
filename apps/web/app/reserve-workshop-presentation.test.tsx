@@ -16,6 +16,7 @@ import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { CardView } from "../features/cards/CardView";
 import {
   boardCardActionLabel,
+  runAwareActionButtonLabel,
   choiceOptionPresentationLabel,
   choicePromptPresentationLabel,
 } from "./action-board-ui";
@@ -62,6 +63,9 @@ it.each(["de", "en", "fr"] as const)(
               a.payload?.secondTargetCardId === f.material,
           )!;
           const label = boardCardActionLabel(view, offer, titles, locale);
+          expect(runAwareActionButtonLabel(view, offer, titles, locale)).toBe(
+            label,
+          );
           expect(label).toContain(titles[targetId!]!.title);
           expect(label).toContain(
             actionPresentationText(locale, "actionTrashReserveMaterial", {

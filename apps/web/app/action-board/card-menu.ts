@@ -1,0 +1,305 @@
+import { installedActionLabel } from "./installed-actions";
+import type { PlayerView, LegalAction } from "../../lib/presented-player-view";
+import { type PublicCardPresentationsById } from "../public-card-presentation";
+import type { AppLocale } from "../../i18n/locale";
+import {
+  type InstallMenuLabel,
+  hasInstallPayment,
+  installPaymentLabels,
+  isRunnerProgramInstallContextAction,
+  runnerProgramInstallContextLabel,
+  installHostLabel,
+  installContextLabel,
+  isNewRemoteInstallAction,
+} from "./install";
+import {
+  iceReservePreparationActionLabel,
+  capabilityActionRunTargetLabel,
+  cardActionModePresentation,
+  actionButtonLabel,
+  cardContextFallbackLabel,
+  triggerAbilityActionLabel,
+} from "./action-label";
+import { installedCardPlayCostLabel } from "../installed-card-play-cost-presentation";
+import {
+  scoredAgendaAbilityContextLabel,
+  installedCardAbilityContextLabel,
+} from "./abilities";
+import { postPassActionButtonLabel } from "./post-pass";
+import {
+  actionTargetDetail,
+  archivesRootInstallActionTargetDetail,
+  operationIceRezActionLabel,
+} from "./targets";
+import {
+  localizedServerDisplayLabel,
+  serverTargetIdForAction,
+  serverDisplayLabel,
+} from "./servers";
+import { actionPresentationText } from "../../i18n/action-presentation";
+import { viewRezActionLabel, rezCardForAction, rezActionLabel } from "./rez";
+import type { VisibleCard } from "@netgrid/shared";
+import { localizedActionButtonLabel } from "./localized-label";
+import { localizedCardCapabilityActionLabel } from "../../i18n/card-capability-action-translations";
+import {
+  stripActionSourcePrefix,
+  stripTrailingActionSourceParenthetical,
+} from "./terminology";
+import {
+  pumpBreakerActionLabel,
+  breakSubroutineActionLabel,
+} from "./subroutines";
+import { stealCostPaymentLabel } from "./access";
+import { normalAdvancePresentationActions } from "../normal-advance-actions";
+
+export function boardCardActionLabel(
+  view: PlayerView,
+  action: LegalAction,
+  cardPresentationsById?: PublicCardPresentationsById,
+  locale: AppLocale = "de",
+  installLabel: InstallMenuLabel = "full",
+): string {
+  if (hasInstallPayment(action))
+    return installPaymentLabels(view, action, cardPresentationsById, locale)[
+      installLabel
+    ];
+  const reserve = iceReservePreparationActionLabel(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (reserve) return reserve;
+  const playCost = installedCardPlayCostLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (playCost) return capabilityActionRunTargetLabel(action, playCost, locale);
+  const installed = installedActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (installed) return installed;
+  const mode = cardActionModePresentation(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (mode) return mode.label;
+  const archivesTarget = archivesRootInstallActionTargetDetail(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (archivesTarget)
+    return `${actionButtonLabel(action, cardPresentationsById, locale)} (${archivesTarget})`;
+  const operationRezLabel = operationIceRezActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (operationRezLabel) return operationRezLabel;
+  if (action.type === "rez_card" || action.type === "rez_ice")
+    return viewRezActionLabel(view, action, cardPresentationsById, locale);
+  if (
+    isRunnerProgramInstallContextAction(action) &&
+    action.payload?.hostOnCardId
+  )
+    return runnerProgramInstallContextLabel(
+      action,
+      locale,
+      installHostLabel(view, action, cardPresentationsById, locale),
+    );
+  const label = contextualCardActionLabel(
+    action,
+    cardPresentationsById,
+    locale,
+    rezCardForAction(view, action),
+  );
+  const target = actionTargetDetail(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+    label,
+  );
+  return target ? `${label} (${target})` : label;
+}
+
+export function contextualCardActionLabel(
+  action: LegalAction,
+  cardPresentationsById?: PublicCardPresentationsById,
+  locale: AppLocale = "de",
+  actionCard?: VisibleCard,
+): string {
+  const reserve = iceReservePreparationActionLabel(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (reserve) return reserve;
+  if (action.payload?.runnerAbility === "boost_icebreaker_for_run")
+    return localizedActionButtonLabel(
+      action,
+      locale,
+      cardPresentationsById,
+      actionCard,
+      true,
+    );
+  if (action.payload?.strengthCounterTransfer === true) {
+    const label = postPassActionButtonLabel(
+      action,
+      cardPresentationsById,
+      locale,
+    );
+    if (!label) throw Error("strength_counter_transfer_context_label_missing");
+    return label;
+  }
+  const mode = cardActionModePresentation(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (mode) return mode.label;
+  if (action.type === "play_event" && action.payload?.runnerEventRun === true) {
+    const serverId = serverTargetIdForAction(action);
+    if (!serverId) throw new Error("card_action_run_target_missing");
+    return actionPresentationText(locale, "actionRunOn", {
+      server: localizedServerDisplayLabel(serverId, locale),
+    });
+  }
+  if (isRunnerProgramInstallContextAction(action))
+    return runnerProgramInstallContextLabel(action, locale);
+  if (action.type === "rez_card" || action.type === "rez_ice")
+    return rezActionLabel(action, locale);
+  if (
+    action.type === "enter_maintenance" ||
+    action.type === "decline_maintenance" ||
+    action.type === "repair_card" ||
+    action.type === "set_hosted_credit_reservation"
+  )
+    return localizedActionButtonLabel(
+      action,
+      locale,
+      cardPresentationsById,
+      actionCard,
+      true,
+    );
+  const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
+  if (capabilityLabel)
+    return capabilityActionRunTargetLabel(
+      action,
+      stripActionSourcePrefix(capabilityLabel, locale),
+      locale,
+    );
+  if (action.type === "play_event" && action.payload?.runnerEventRun === true) {
+    const serverId = serverTargetIdForAction(action);
+    if (!serverId) throw new Error("card_action_run_target_missing");
+    return actionPresentationText(locale, "actionRunOn", {
+      server: localizedServerDisplayLabel(serverId, locale),
+    });
+  }
+  if (locale !== "de")
+    return localizedActionButtonLabel(
+      action,
+      locale,
+      cardPresentationsById,
+      actionCard,
+      true,
+    );
+  switch (action.type) {
+    case "gain_credit":
+      return (
+        scoredAgendaAbilityContextLabel(action) ??
+        installedCardAbilityContextLabel(action) ??
+        cardContextFallbackLabel(action)
+      );
+    case "activated_card_ability":
+      return cardContextFallbackLabel(action);
+    case "install_card":
+      return installContextLabel(action);
+    case "play_event":
+      return playEventContextLabel(action);
+    case "start_run":
+      return cardContextFallbackLabel(action);
+    case "play_operation":
+      return "Spielen";
+    case "advance_card":
+      return "Ausbauen";
+    case "score_agenda":
+      return scoreAgendaContextLabel(action);
+    case "pump_breaker":
+      return stripTrailingActionSourceParenthetical(
+        pumpBreakerActionLabel(action),
+      );
+    case "break_subroutine":
+      return stripTrailingActionSourceParenthetical(
+        breakSubroutineActionLabel(action),
+      );
+    case "trash_accessed_card":
+    case "trash_resource":
+      return "Trashen";
+    case "steal_agenda":
+      return stealCostPaymentLabel(action.payload) ?? "Stehlen";
+    case "trigger_ability":
+      return triggerAbilityActionLabel(action, true, cardPresentationsById);
+    default:
+      return cardContextFallbackLabel(action);
+  }
+}
+
+export function orderedCardContextActions(
+  actions: LegalAction[],
+): LegalAction[] {
+  return normalAdvancePresentationActions(actions)
+    .map((action, index) => ({ action, index }))
+    .sort((left, right) => {
+      const leftPriority = cardContextActionOrderPriority(left.action);
+      const rightPriority = cardContextActionOrderPriority(right.action);
+      return leftPriority - rightPriority || left.index - right.index;
+    })
+    .map(({ action }) => action);
+}
+
+function cardContextActionOrderPriority(action: LegalAction): number {
+  if (action.type === "score_agenda") return 2;
+  if (isNewRemoteInstallAction(action)) return 1;
+  return 0;
+}
+
+function playEventContextLabel(action: LegalAction): string {
+  const serverId =
+    typeof action.payload?.serverId === "string"
+      ? action.payload.serverId
+      : null;
+  if (!serverId)
+    return action.payload?.xValue !== undefined
+      ? cardContextFallbackLabel(action)
+      : "Spielen";
+  const serverLabel = serverDisplayLabel(serverId);
+  const fullLabel = actionButtonLabel(action);
+  if (
+    action.payload?.runnerEventRun === true ||
+    /\bRun\b/i.test(fullLabel) ||
+    /\bDeep Dive\b/i.test(fullLabel)
+  )
+    return `Run auf ${serverLabel}`;
+  return `Spielen auf ${serverLabel}`;
+}
+
+function scoreAgendaContextLabel(action: LegalAction): string {
+  const selectedServerLabel =
+    typeof action.payload?.selectedServerLabel === "string"
+      ? action.payload.selectedServerLabel
+      : typeof action.payload?.selectedServerId === "string"
+        ? serverDisplayLabel(action.payload.selectedServerId)
+        : null;
+  return selectedServerLabel
+    ? `Scoren: ${selectedServerLabel} wählen`
+    : "Scoren";
+}

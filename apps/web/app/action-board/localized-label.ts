@@ -1,0 +1,250 @@
+import type { LegalAction } from "../../lib/presented-player-view";
+import type { AppLocale } from "../../i18n/locale";
+import {
+  type PublicCardPresentationsById,
+  publicCardTitle,
+} from "../public-card-presentation";
+import type { VisibleCard } from "@netgrid/shared";
+import {
+  localizedActionDefinitionTitle,
+  localizedActionCardTitle,
+  localizedActionCreditAmount,
+} from "./terminology";
+import {
+  actionPresentationText,
+  actionPresentationNoun,
+} from "../../i18n/action-presentation";
+import { visibleRezCardTitle } from "./rez";
+import { serverInstallActionLabel } from "./install";
+import {
+  serverTargetIdForAction,
+  localizedServerDisplayLabel,
+} from "./servers";
+import { maintenancePaymentLabel } from "../../i18n/maintenance-payment-presentation";
+import {
+  signedPumpStrengthAmount,
+  selectedSubroutineIndexes,
+} from "./subroutines";
+
+export function localizedActionButtonLabel(
+  action: LegalAction,
+  locale: AppLocale,
+  cardPresentationsById?: PublicCardPresentationsById,
+  actionCard?: VisibleCard,
+  cardContext = false,
+): string {
+  if (
+    action.type === "trigger_ability" &&
+    action.payload?.runnerAbility === "boost_icebreaker_for_run"
+  ) {
+    const target = localizedActionDefinitionTitle(
+      action.payload.targetCardDefinitionId,
+      cardPresentationsById,
+    );
+    const mode = action.payload.strengthBoostMode;
+    const encounter =
+      action.payload.strengthBoostDuration === "current_encounter";
+    const amount = Number(
+      mode === "die"
+        ? action.payload.strengthBoostDieAmount
+        : action.payload.strengthBoostAmount,
+    );
+    const threshold = Number(action.payload.strengthBoostDieThreshold);
+    if (
+      !target ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      !["safe", "die"].includes(String(mode)) ||
+      !["current_encounter", "current_run"].includes(
+        String(action.payload.strengthBoostDuration),
+      ) ||
+      (mode === "die" &&
+        (!Number.isSafeInteger(threshold) || threshold < 1 || threshold > 6))
+    )
+      throw Error("strength_support_action_presentation_invalid");
+    return actionPresentationText(
+      locale,
+      mode === "die"
+        ? encounter
+          ? "actionRollCardStrengthForEncounter"
+          : "actionRollCardStrengthForRun"
+        : encounter
+          ? "actionBoostCardStrengthForEncounter"
+          : "actionBoostCardStrengthForRun",
+      { target, amount, threshold },
+    );
+  }
+  const title =
+    (action.type === "repair_card" &&
+    actionCard?.known &&
+    actionCard.instanceId === action.source
+      ? (publicCardTitle(
+          actionCard.definitionId,
+          cardPresentationsById,
+          locale,
+        ) ?? actionCard.title)
+      : null) ??
+    visibleRezCardTitle(action, actionCard, cardPresentationsById) ??
+    localizedActionCardTitle(action, cardPresentationsById);
+  const named = (
+    key:
+      | "actionUseNamedCardAbility"
+      | "actionInstallCard"
+      | "actionPlayCard"
+      | "actionAdvanceNamedCard"
+      | "actionScoreCard"
+      | "actionRezCard"
+      | "actionOverloadCard"
+      | "actionMaintainCard"
+      | "actionReserveNamedHostedCredits"
+      | "actionReleaseNamedHostedCredits"
+      | "actionTrashCard"
+      | "actionStealCard",
+    fallbackKey:
+      | "actionUseCardAbility"
+      | "actionInstall"
+      | "actionPlay"
+      | "actionAdvance"
+      | "actionScore"
+      | "actionRez"
+      | "actionEnterMaintenance"
+      | "actionRepairCard"
+      | "actionReserveHostedCredits"
+      | "actionReleaseHostedCredits"
+      | "actionTrash"
+      | "actionSteal"
+      | "actionStealAgenda",
+  ): string =>
+    title && !cardContext
+      ? actionPresentationText(locale, key, { card: title })
+      : actionPresentationText(locale, fallbackKey);
+  switch (action.type) {
+    case "set_hosted_credit_reservation":
+      return action.payload?.reserveHostedCredits === true
+        ? named("actionReserveNamedHostedCredits", "actionReserveHostedCredits")
+        : named(
+            "actionReleaseNamedHostedCredits",
+            "actionReleaseHostedCredits",
+          );
+    case "mandatory_draw":
+      return actionPresentationText(locale, "actionMandatoryDraw");
+    case "gain_credit": {
+      if (action.source === "basic_action")
+        return actionPresentationText(locale, "actionGainCredit");
+      const amount = localizedActionCreditAmount(action);
+      return amount !== null
+        ? actionPresentationText(locale, "actionTakeCredits", {
+            count: amount,
+            credits: actionPresentationNoun(locale, "credit", amount),
+          })
+        : named("actionUseNamedCardAbility", "actionUseCardAbility");
+    }
+    case "draw_card":
+      return actionPresentationText(locale, "actionDrawCard");
+    case "activated_card_ability":
+    case "trigger_ability":
+      return named("actionUseNamedCardAbility", "actionUseCardAbility");
+    case "install_card":
+      return (
+        serverInstallActionLabel(action, locale) ??
+        named("actionInstallCard", "actionInstall")
+      );
+    case "play_event":
+    case "play_operation":
+      return named("actionPlayCard", "actionPlay");
+    case "advance_card":
+      return named("actionAdvanceNamedCard", "actionAdvance");
+    case "score_agenda":
+      return named("actionScoreCard", "actionScore");
+    case "start_run": {
+      const serverId = serverTargetIdForAction(action);
+      return serverId
+        ? actionPresentationText(locale, "actionRunOn", {
+            server: localizedServerDisplayLabel(serverId, locale),
+          })
+        : actionPresentationText(locale, "groupRun");
+    }
+    case "jack_out":
+      return actionPresentationText(locale, "actionJackOut");
+    case "rez_ice":
+    case "rez_card":
+      return named("actionRezCard", "actionRez");
+    case "decline_rez":
+      return actionPresentationText(locale, "actionDeclineRez");
+    case "enter_maintenance":
+      return named("actionOverloadCard", "actionEnterMaintenance");
+    case "decline_maintenance":
+      return actionPresentationText(locale, "actionDeclineMaintenance");
+    case "repair_card": {
+      const payment = maintenancePaymentLabel(
+        action,
+        cardPresentationsById,
+        locale,
+      );
+      const base = named("actionMaintainCard", "actionRepairCard");
+      return payment ? `${base} (${payment})` : base;
+    }
+    case "continue_run":
+      return actionPresentationText(locale, "actionContinueRun");
+    case "access_card":
+      return actionPresentationText(locale, "actionAccessCard");
+    case "decline_trash":
+      return actionPresentationText(locale, "actionFinishAccess");
+    case "steal_agenda":
+      return named("actionStealCard", "actionStealAgenda");
+    case "trash_accessed_card":
+    case "trash_resource":
+      return named("actionTrashCard", "actionTrash");
+    case "pump_breaker":
+      return actionPresentationText(locale, "actionStrengthIncrease", {
+        amount: signedPumpStrengthAmount(action),
+      });
+    case "break_subroutine": {
+      const indexes = selectedSubroutineIndexes(action);
+      if (indexes.length > 1)
+        return actionPresentationText(
+          locale,
+          "actionBreakNumberedSubroutines",
+          {
+            numbers: indexes.map((index) => index + 1).join(", "),
+          },
+        );
+      const count = Number(action.payload?.breakSubroutineCount ?? 1);
+      const subroutineIndex = indexes[0];
+      return subroutineIndex !== undefined &&
+        Number.isInteger(subroutineIndex) &&
+        subroutineIndex >= 0
+        ? actionPresentationText(locale, "actionBreakSubroutine", {
+            number: subroutineIndex + 1,
+          })
+        : count > 1
+          ? actionPresentationText(locale, "actionBreakSubroutines", { count })
+          : actionPresentationText(locale, "actionBreakSubroutine", {
+              number: 1,
+            });
+    }
+    case "remove_tag":
+      return actionPresentationText(locale, "actionRemoveTag");
+    case "purge_virus_counters":
+    case "purge_runner_virus_counters":
+      return actionPresentationText(locale, "actionPurgeVirusCounters");
+    case "forgo_action":
+      return actionPresentationText(locale, "actionForgoAction");
+    case "end_turn":
+      return actionPresentationText(locale, "actionEndTurn");
+    case "move_to_set_aside":
+      return actionPresentationText(locale, "actionMoveToSetAside");
+    case "move_to_removed_from_game":
+      return actionPresentationText(locale, "actionMoveToRemoved");
+    case "return_from_set_aside":
+      return actionPresentationText(locale, "actionReturnFromSetAside");
+    case "change_card_control":
+      return actionPresentationText(locale, "actionChangeControl");
+    case "stop_restricted_action_sequence":
+      return actionPresentationText(locale, "actionStopInstallSequence");
+    case "resolve_choice":
+      return actionPresentationText(locale, "actionConfirmDecision");
+    default:
+      return actionPresentationText(locale, "actionGeneric");
+  }
+}
