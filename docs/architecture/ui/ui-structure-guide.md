@@ -91,7 +91,9 @@ Der Wechsel der Fenstergröße schreibt keine Einstellungen zurück.
 Reihenfolge HQ, F&E, Archiv, numerisch sortierte Remotes. Die eigene Seite
 liegt unten. ICE 1 liegt am nächsten am Fort. Die Bildfläche dreht sich
 90° nach links, Positionsnummern, Menüs und Textkarten bleiben aufrecht.
-Die Fortwahl und der Rücksprung zum Run ergänzen horizontales Scrollen.
+Die Fortreihe steht mittig, solange sie vollständig ins Fenster passt.
+Bei Überbreite bleibt der Anfang der Reihe erreichbar. Die Fortwahl und
+der Rücksprung zum Run ergänzen horizontales Scrollen.
 Bei verändertem Ziel oder ICE-Index rückt die aktuelle Position ins Bild.
 
 Bis zu zwei installierte Karten stehen direkt im Fort. Ab drei Karten
@@ -105,8 +107,14 @@ mit derselben Sichtfilterung wie in anderen Forts. Das nummerierte Angebot
 entfernt auch dort private Aktionsbezüge. Die Anzeige trennt die beiden
 Bereiche in beiden Layouts ohne Rückschlüsse aus dem Kartentyp.
 
-Programme stehen auf der dem ICE zugewandten Seite des Rig. Bei angedockten
-Aktionen zeigt die Spielmatte die Run-Steuerung im Aktionsbereich.
+Die Spielmatte zentriert die Gruppen im Rig und die Karten jeder Gruppe.
+Programme stehen auf der dem ICE zugewandten Seite des Rig. Ab 426 Pixel
+Platz im Rig überlappen sich die Karten desselben Hosts bei Mausbedienung.
+Mauszeiger, Tastaturfokus oder ein geöffnetes Aktionsmenü holen die Karte
+nach vorn. Ein gehosteter Daemon mit eigenen Gästen bleibt als Gruppe
+erkennbar. Auf Touchgeräten bleiben alle Karten einzeln zugänglich.
+Bei angedockten Aktionen zeigt die Spielmatte die Run-Steuerung im
+Aktionsbereich.
 Eine anstehende Auswahl verwendet die vorhandenen Auswahlkomponenten.
 Die Firefox-Szenarien in `netgrid-fort-columns.spec.ts` und
 `netgrid-desktop-hand.spec.ts` prüfen Fortfolge, Dialoge und Wechsel der
@@ -130,8 +138,25 @@ Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.
 
-Mit `handInfo` erscheinen ab 1350 Pixel Breite links Credits und Aktionen
-sowie rechts die Auswahl, die aktuelle Run-Position oder der Handstand.
+## Spielerleisten
+
+Die Einstellung `handInfo` aktiviert im Spiel aus Spielerperspektive
+die gegnerische Leiste unter der Kopfzeile und die eigene am unteren
+Fensterrand. Eine fixierte Hand liegt direkt darüber. Die Handkartenzahl
+steht einmal mittig unter dem Fächer. Die Leisten können unabhängig von
+der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
+Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
+Zug und übrige Aktionen stehen bei der Seite am Zug. Aktionen und
+Bedienelemente bleiben im Aktionsbereich. Die eigene Leiste zeigt am
+Desktop auch die aktuelle Auswahl oder Run-Position.
+
+`MatchClockProvider` versorgt beide Spieleruhren und die gemeinsame
+Anzeige für Match- und Entscheidungszeit mit derselben Zeitbasis.
+Ohne Spielerleisten zeigt `MatchClockCluster` auch die Spieleruhren.
+
+Im Hochformat bis 600 CSS-Pixel bestimmt der Spielstandsstreifen die
+Anzeige der Spielerleisten. „Auto“ und „Ein“ aktivieren sie, „Aus“ lässt
+die Statusfelder im Aktionsbereich. Die Desktop-Auswahl bleibt erhalten.
 Auf dem Handy im Hochformat ersetzt `PhoneBoardBar` die eigene Hand im
 Brett und das Aktionsfenster. Sie reserviert ihre gemessene Höhe am
 Brettende. Die Hand startet geschlossen. Bei einer erforderlichen Handwahl

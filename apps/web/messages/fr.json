@@ -1350,6 +1350,7 @@
       "chooseActionHint": "Choisissez une action ici, ou sélectionnez une de vos cartes ou un autre objet de jeu visible sur le plateau pour plus d'options.",
       "noAction": "Aucune action dans cette fenêtre.",
       "turnActions": "Tour : actions {turn} {actor}",
+      "barTurn": "Tour {turn} · Actions",
       "remainingActions": "{count} restant"
     },
     "iceRezPayment": {
@@ -1698,8 +1699,8 @@
       "layout": "Plateau",
       "classic": "Classique",
       "columns": "Tapis de jeu",
-      "extras": "Résumé à côté de la main fixe",
-      "mobileActive": "Sur téléphone en portrait, le tapis et la barre de main sont automatiques. Ces réglages concernent les écrans plus grands.",
+      "extras": "Barres des joueurs en haut et en bas",
+      "mobileActive": "Sur téléphone en portrait, le tapis et la barre de main sont automatiques. Les barres des joueurs apparaissent sauf si la bande d’état du jeu est désactivée. Ces réglages s’appliquent aux grands écrans et au mode paysage.",
       "help": "Le tapis aligne les forts côte à côte. Il est automatique sur téléphone en portrait.",
       "fort": "Afficher le fort",
       "run": "Piratage de {fort}",
@@ -1711,7 +1712,6 @@
       "timeline": "Piratage",
       "rig": "Rig",
       "status": "État de la partie",
-      "summary": "{credits} crédits · {actions} actions",
       "log": "Journal",
       "archives": "Défausse",
       "title": "Contenu · {fort}"

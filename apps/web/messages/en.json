@@ -1392,6 +1392,7 @@
       "chooseActionHint": "Choose an action here, or select one of your cards or another visible game object on the board for more options.",
       "noAction": "No action in this window.",
       "turnActions": "Turn: {turn}  {actor} actions",
+      "barTurn": "Turn {turn} · Actions",
       "remainingActions": "{count} remaining"
     },
     "iceRezPayment": {
@@ -1744,8 +1745,8 @@
       "layout": "Game board",
       "classic": "Classic",
       "columns": "Playmat",
-      "extras": "Show details beside pinned hand",
-      "mobileActive": "Portrait phones use the playmat and hand bar automatically. These settings apply to larger screens.",
+      "extras": "Player bars at the top and bottom",
+      "mobileActive": "Portrait phones use the playmat and hand bar automatically. Player bars appear unless the game status strip is off. These settings apply to larger screens and landscape mode.",
       "help": "The playmat arranges forts side by side. It is automatic on portrait phones.",
       "fort": "Show fort",
       "run": "Run on {fort}",
@@ -1757,7 +1758,6 @@
       "timeline": "Run",
       "rig": "Rig",
       "status": "Game status",
-      "summary": "{credits} credits · {actions} actions",
       "log": "Log",
       "archives": "Discards",
       "title": "Contents · {fort}"

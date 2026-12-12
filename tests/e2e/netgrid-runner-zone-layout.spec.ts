@@ -11,6 +11,70 @@ const stylesheet = readFileSync(stylesheetUrl, "utf8").replace(
 );
 
 const zoneOrder = ["grip", "stack", "rig", "heap"] as const;
+
+test("playmat centers the Rig and keeps nested hosted programs reachable", async ({
+  page,
+}) => {
+  const card = (name: string) =>
+    `<div class="cardSlot"><button class="card" style="width:108px;height:151px">${name}</button></div>`;
+  const cluster = (name: string, contents: string) => `
+    <div class="runnerHostedCardCluster">${card(name)}
+      <span class="runnerHostedCardConnector">→</span>
+      <div class="runnerHostedCardLane">
+        <div class="runnerHostedCardLaneCards">${contents}</div>
+      </div>
+    </div>`;
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.setContent(`<section class="boardPanel"><div class="fortColumns"></div>
+    <div class="runnerGripHeapLayout"><div class="sideZoneFrame runner runnerRigZone">
+      <div class="sideZoneLead">Rig</div><div class="sideZoneBody">
+        <div class="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups">
+          <div class="rigGroup rigGroupHorizontal" style="--cards-min-width:108px">
+            <div class="rigGroupLead">MU</div><div class="rigGroupCards rigGroupCardsFull">
+              ${cluster("Daemon", card("A") + card("B") + cluster("Nested", card("C")))}
+              ${card("D")}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div></section>`);
+  await page.addStyleTag({ content: stylesheet });
+  const body = (await page.locator(".sideZoneBody").boundingBox())!;
+  const group = (await page.locator(".rigGroup").boundingBox())!;
+  expect(group.x + group.width / 2).toBeCloseTo(body.x + body.width / 2, 0);
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const a = (await button("A").boundingBox())!;
+  const b = (await button("B").boundingBox())!;
+  expect(b.y - a.y).toBeGreaterThan(32);
+  expect(b.y - a.y).toBeLessThan(a.height / 2);
+  const topCard = () =>
+    page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.textContent, {
+      x: b.x + 40,
+      y: b.y + 10,
+    });
+  expect(await topCard()).toBe("B");
+  await button("A").hover({ position: { x: 40, y: 12 } });
+  expect(await topCard()).toBe("A");
+  await page.mouse.move(2, 2);
+  await button("A").focus();
+  expect(await topCard()).toBe("A");
+  await page.keyboard.press("Tab");
+  await expect(button("B")).toBeFocused();
+  expect(await topCard()).toBe("B");
+  await button("C").click();
+  await expect(button("C")).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const narrowA = (await button("A").boundingBox())!;
+  const narrowB = (await button("B").boundingBox())!;
+  expect(
+    narrowB.y >= narrowA.y + narrowA.height ||
+      narrowB.x >= narrowA.x + narrowA.width,
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});
 type Zone = (typeof zoneOrder)[number];
 type Perspective = "own" | "opponent";
 

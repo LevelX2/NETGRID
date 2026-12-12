@@ -271,13 +271,55 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
       await page
         .getByRole("button", { name: "Spielmatte", exact: true })
         .click();
-      await page.getByRole("checkbox", { name: /Kurzinfos/ }).check();
+      await page.getByRole("checkbox", { name: /Spielerleisten/ }).check();
       await page
         .getByRole("button", { name: "Am unteren Fensterrand" })
         .click();
       await returnToGame(page);
       await expect(page.locator(".fortColumns")).toBeVisible();
       await expect(page.locator(".handValues")).toBeVisible();
+      const mine = page === corp ? "corp" : "runner";
+      const theirs = page === corp ? "runner" : "corp";
+      const lower = page.locator(".handValues");
+      const upper = page.locator(".opponentBar");
+      await expect(
+        lower
+          .locator(".side-" + mine + ".sideStatusPanel")
+          .getByTestId("credit-badge"),
+      ).toBeVisible();
+      await expect(
+        upper
+          .locator(".side-" + theirs + ".sideStatusPanel")
+          .getByTestId("credit-badge"),
+      ).toBeVisible();
+      await expect(
+        page.locator(
+          ".sidePanel .turnActionHeader, .sidePanel .sideStatusPanel, .handContext, .matchResourceStrip",
+        ),
+      ).toHaveCount(0);
+      await expect(page.locator(".playerBar .turnActionHeader")).toHaveCount(1);
+      await expect(page.locator(".sidePanel .turnActionTools")).toBeVisible();
+      await expect(lower.locator(".desktopHandCount")).toHaveCount(1);
+      const handSize = (await lower
+        .locator(".desktopHandCount")
+        .boundingBox())!;
+      expect(handSize.x + handSize.width / 2).toBeCloseTo(desktop.width / 2, 0);
+      await expect(lower.locator(".playerClockSide." + mine)).toBeVisible();
+      await expect(upper.locator(".playerClockSide." + theirs)).toBeVisible();
+      expect((await lower.boundingBox())!.width).toBe(desktop.width);
+      expect((await lower.boundingBox())!.height).toBeLessThan(62);
+      const cards = (await page.locator(".desktopHandCards").boundingBox())!;
+      expect(cards.y + cards.height).toBeLessThanOrEqual(
+        (await lower.boundingBox())!.y + 1,
+      );
+      const row = page.locator(".fortScroller");
+      const left = (await row.locator("article").first().boundingBox())!;
+      const right = (await row.locator("article").last().boundingBox())!;
+      const area = (await row.boundingBox())!;
+      expect(left.x - area.x).toBeCloseTo(
+        area.x + area.width - right.x - right.width,
+        0,
+      );
       await expect(page.locator(".desktopHandPanel")).toBeVisible();
       const count = await page
         .locator(".desktopHandPanel")
@@ -299,6 +341,10 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
         await page.setViewportSize({ width, height: 844 });
         const bar = page.locator(".phoneBoardBar");
         await expect(bar).toBeVisible();
+        await expect(
+          bar.locator(".handValues .playerClockSide." + mine),
+        ).toBeVisible();
+        await expect(upper.locator(".playerClockSide." + theirs)).toBeVisible();
         await expect(page.locator(".fortColumns")).toBeVisible();
         await expect(
           page.locator(".desktopHandPanel,.runnerGripZone,.corpHqHandPanel"),
@@ -338,9 +384,11 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
         await expect(page.locator(".phoneBoardBar,.fortColumns")).toHaveCount(
           0,
         );
-        await expect(page.locator(".desktopHandPanel")).toHaveCount(
+        await expect(page.locator(".desktopHandCards")).toHaveCount(
           width >= 1181 && height >= 640 ? 1 : 0,
         );
+        await expect(lower).toBeVisible();
+        await expect(upper).toBeVisible();
       }
       await page.setViewportSize(desktop);
       await expect(page.locator(".desktopHandPanel")).toBeVisible();

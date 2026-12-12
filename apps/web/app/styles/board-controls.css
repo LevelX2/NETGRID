@@ -24,6 +24,8 @@
 .boardPanel:has(.fortColumns) .runnerRigZone .rigGroupsTrack {
   display: flex;
   flex-flow: row wrap;
+  justify-content: center;
+  width: 100%;
   align-items: flex-start;
 }
 .boardPanel:has(.fortColumns) .opponentRunnerBoardStrip .rigGroupsTrack {
@@ -33,10 +35,70 @@
   max-width: 100%;
   min-width: 0;
 }
+.boardPanel:has(.fortColumns) .runnerRigZone .sideZoneBody {
+  width: 100%;
+  container-type: inline-size;
+}
 .boardPanel:has(.fortColumns) .runnerRigZone .rigGroupCards {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   min-width: 0;
+}
+/* Keep the host tree intact. Only cards sharing a host overlap. */
+.boardPanel:has(.fortColumns) .runnerRigZone .runnerHostedCardCluster {
+  max-width: 100%;
+}
+@container (max-width: 425px) {
+  .runnerRigZone .runnerHostedCardCluster {
+    flex-direction: column;
+    align-items: center;
+  }
+  .runnerRigZone .runnerHostedCardConnector {
+    margin: 0;
+    transform: rotate(90deg);
+  }
+  .runnerRigZone .runnerHostedCardLane {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .runnerRigZone .runnerHostedCardLaneCards {
+    justify-content: center;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  @container (min-width: 426px) {
+    .runnerRigZone .runnerHostedCardLaneCards {
+      display: grid;
+      max-width: none;
+      justify-items: start;
+    }
+    .runnerRigZone .runnerHostedCardLaneCards > .cardSlot {
+      z-index: 0;
+    }
+    .runnerRigZone
+      .runnerHostedCardLaneCards
+      > .cardSlot:has(+ .cardSlot, + .runnerHostedCardCluster) {
+      max-height: 46px;
+    }
+    .runnerRigZone
+      .runnerHostedCardLaneCards
+      > .cardSlot:is(:hover, :focus-within, .actionMenuOpen) {
+      z-index: 5;
+    }
+    .runnerRigZone .runnerHostedCardLaneCards > .runnerHostedCardCluster {
+      position: relative;
+      z-index: 1;
+      flex-direction: row;
+    }
+    .runnerRigZone
+      .runnerHostedCardLaneCards
+      > .runnerHostedCardCluster
+      > .runnerHostedCardConnector {
+      margin-top: calc(var(--rig-group-card-width) * 0.56);
+      transform: none;
+    }
+  }
 }
 .sidePanel > .runTimelineOverlay,
 .phoneDecision > .runTimelineOverlay {
@@ -58,41 +120,181 @@
   cursor: default;
   touch-action: auto;
 }
-.desktopHandPanel[data-details] .handValues,
-.desktopHandPanel[data-details] .handContext {
-  align-self: center;
-  text-align: center;
-  border-radius: 10px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  font-size: 13px;
-  font-weight: 650;
-  padding: 9px;
-  color: var(--text);
-  overflow-wrap: anywhere;
-  display: none;
+.desktopHandPanel[data-details] {
+  inset-inline: 0;
+  width: 100%;
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr);
 }
-@media (min-width: 1350px) {
-  .desktopHandPanel[data-details] {
-    grid-template-columns: 176px minmax(0, 1fr) 176px;
-    gap: 0 12px;
-    max-width: calc(100% - 24px);
+.desktopHandPanel[data-details] > .desktopHandCards {
+  justify-self: center;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+}
+.handCountOnly {
+  display: contents;
+}
+.playerBar {
+  --bar-accent: var(--runner-zone-accent);
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px 18px;
+  padding: 5px 12px;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--bar-accent) 9%, transparent),
+      color-mix(in srgb, var(--bar-accent) 3%, transparent)
+    ),
+    var(--panel);
+  border-block: 1px solid color-mix(in srgb, var(--bar-accent) 50%, var(--line));
+  color: var(--text);
+  pointer-events: auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.playerBar.side-corp {
+  --bar-accent: var(--corp-status-accent);
+}
+.playerBar.handValues {
+  box-shadow: 0 -4px 14px #0001;
+}
+.playerBar .sideStatusPanel.section,
+.playerBar .barDetails {
+  display: contents;
+}
+@media (min-width: 1181px) {
+  .playerBar:has(.desktopHandCount) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
-  .desktopHandPanel[data-details] .desktopHandCount,
-  .desktopHandPanel[data-details] .desktopHandCards {
-    grid-column: 2;
-    max-width: 1120px;
+  .playerBar:has(.desktopHandCount) .sideStatusPanel.section,
+  .playerBar:has(.desktopHandCount) .barDetails {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 14px;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    min-width: 0;
   }
-  .desktopHandPanel[data-details] .handValues,
-  .desktopHandPanel[data-details] .handContext {
-    display: block;
+  .playerBar:has(.desktopHandCount) .sideStatusPanel.section {
+    justify-content: flex-end;
+  }
+  .playerBar:has(.desktopHandCount) .barDetails {
+    grid-column: 3;
     grid-row: 1;
   }
-  .desktopHandPanel[data-details] .handValues {
-    grid-column: 1;
+}
+.playerBar .sideStatusPanel h2,
+.playerBar .sideStatusPanel .statusLine,
+.playerBar .turnActionHeader h2,
+.playerBar .turnActionHeader .actionAvailability {
+  margin: 0;
+  line-height: 1.2;
+  font-size: 13px;
+}
+.playerBar .sideStatusPanel h2 {
+  overflow-wrap: anywhere;
+}
+.playerBar .sideStatusPanel .stats,
+.playerBar .turnActionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.playerBar .sideStatusPanel .stat {
+  min-height: 28px;
+  padding: 3px 7px;
+  width: auto;
+}
+.playerBar .sideStatusPanel .stat strong {
+  font-size: 14px;
+}
+.playerBar .turnActionHeader {
+  padding: 3px 8px;
+  margin: 0;
+  gap: 10px;
+}
+.playerBar .barClock .playerClockSide {
+  min-width: 0;
+  min-height: 28px;
+  padding: 4px 8px;
+}
+.playerBar .barClock .playerClockSide strong {
+  display: none;
+}
+.playerBar .desktopHandCount,
+.playerBar .handContext {
+  font-weight: 650;
+  margin: 0;
+  padding: 5px 9px;
+  background: var(--section-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.turnActionTools {
+  --turn-action-header-accent: var(--runner-zone-accent);
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+.turnActionTools.side-corp {
+  --turn-action-header-accent: var(--corp-status-accent);
+}
+@media (max-width: 960px) {
+  .playerBar {
+    padding: 4px;
+    gap: 4px 8px;
   }
-  .desktopHandPanel[data-details] .handContext {
-    grid-column: 3;
+  .playerBar .sideStatusPanel .statusLine,
+  .playerBar .turnActionHeader h2,
+  .playerBar .sideStatusPanel h2,
+  .playerBar .sideStatusPanel .stat strong {
+    font-size: 12px;
+  }
+  .playerBar .sideStatusPanel .stat {
+    padding: 2px 4px;
+  }
+  .playerBar .sideStatusPanel .stats {
+    gap: 3px;
+  }
+  .playerBar .turnActionHeader {
+    gap: 4px;
+    padding: 2px 4px;
+  }
+  .playerBar .barClock .playerClockSide small {
+    display: none;
+  }
+  .playerBar .barClock .playerClockSide {
+    padding: 3px;
+  }
+  .playerBar .turnActionHeader .actionAvailability {
+    gap: 4px;
+  }
+  .playerBar .actionSlots .actionSlot {
+    width: 13px;
+    height: 14px;
+  }
+}
+.phoneBoardBar .playerBar {
+  margin-block-end: 4px;
+}
+@media (max-width: 425px) {
+  .phoneBoard .playerBar .sideStatusPanel .statusLine {
+    font-size: 11px;
+  }
+  .phoneBoard .playerBar .sideStatusPanel :is(.stat, .scoreAreaStatButton) {
+    padding-inline: 3px;
   }
 }
 .phoneBoard .main[data-testid="active-game"] {
