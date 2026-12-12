@@ -9,6 +9,8 @@ import {
   scoreAgendaWindowRiskCost,
 } from "./score-route-risk";
 import { scoreQuotedResourceCost } from "./score-quoted-resource-cost";
+import { deckTactic } from "../../deck-tactics";
+import { planningCardByDefinitionId as planningAgenda } from "@netgrid/cards/planning";
 import { economyAgendaPreference } from "../../corp-deck-playbook";
 import type { CorpEconomyNeedSignal } from "../economy/economy-types";
 
@@ -414,6 +416,26 @@ export function campaignDisposition(
   return "continue";
 }
 
+// A small tie-break within admitted, non-terminal score lines. Scoring
+// creates a stock opportunity, not an installed or rezzed layer.
+function reserveAgendaPreference(
+  input: AiDecisionInput,
+  definitionId: number | undefined,
+) {
+  if (
+    !definitionId ||
+    deckTactic(input) !== "ice_reserve" ||
+    planningAgenda(definitionId)?.engine.corpIceReserve?.preparation !==
+      "on_score"
+  )
+    return 0;
+  return input.playerView.own.heapOrArchives.some(
+    (c) => c.known && c.type === "ice",
+  )
+    ? 5
+    : 0;
+}
+
 function createLine(
   params: {
     input: AiDecisionInput;
@@ -541,6 +563,10 @@ function createLine(
           (params.project.terminalScore
             ? 10
             : Math.max(1, params.project.agendaPoints) * 10 +
+              reserveAgendaPreference(
+                params.input,
+                params.project.agendaDefinitionId,
+              ) +
               economyAgendaPreference(
                 params.input,
                 params.project.agendaDefinitionId,

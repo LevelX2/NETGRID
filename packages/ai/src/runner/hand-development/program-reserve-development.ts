@@ -1,3 +1,4 @@
+import { deckTactic } from "../../deck-tactics";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { runnerProgramReserveProfile } from "../../runner-canonical-hint-semantics";
@@ -65,11 +66,24 @@ export function assessProgramReserveDevelopment(
     own.tags === 0 &&
     safePresentOpportunity &&
     !targets.some((t) => t.scoreThreat || t.accessPayoff === "agenda");
+  const coupled =
+    admitted &&
+    deckTactic(input) === "archive_recovery" &&
+    targets.some(
+      (t) =>
+        t.targetServerId === profile.server &&
+        t.hqInspection &&
+        t.pathPassability === "reachable" &&
+        t.recommendation === "run_now" &&
+        !t.unrezzedIceRiskUnderfunded &&
+        !t.unavoidableVisibleIceHazardCount,
+    );
   return {
     admitted,
     value: admitted ? Math.min(200, 80 + target.value) : 0,
-    priorityClass: "P5" as const,
+    priorityClass: coupled ? ("P4" as const) : ("P5" as const),
     evidenceCodes: [
+      ...(coupled ? ["deck_tactic:archive_recovery"] : []),
       `program_reserve_development:${admitted ? "admitted" : "deferred"}`,
       `program_reserve_trigger:${profile.server}`,
       ...(target
