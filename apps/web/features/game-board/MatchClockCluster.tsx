@@ -6,6 +6,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -18,7 +19,12 @@ import {
   playerClockLiveElapsed,
 } from "../../app/match-timer-ui";
 import type { PlayerClockUpdates } from "../match-session/player-clock-updates";
-import { PlayerClockStrip, playerClockGraceDisplay } from "./PlayerClock";
+import {
+  PlayerClockStrip,
+  playerClockGraceDisplay,
+  matchDuration,
+} from "./PlayerClock";
+import { ClockHelp } from "./ClockHelp";
 
 const ClockContext = createContext<{
   snapshot: ApiPlayerClockSnapshot | undefined;
@@ -53,6 +59,7 @@ export function MatchClockProvider({
       ? update
       : null;
   const snapshot = observation?.clock ?? matchSnapshot;
+  const receivedAtMs = useMemo(() => performance.now(), [matchSnapshot]);
   const [time, setTime] = useState(readClock);
 
   useEffect(() => {
@@ -62,11 +69,13 @@ export function MatchClockProvider({
     return () => window.clearInterval(handle);
   }, [snapshot]);
 
-  const clockNowMs =
-    observation && snapshot?.serverNowMs !== undefined
-      ? snapshot.serverNowMs +
-        Math.max(0, time.monotonicMs - observation.receivedAtMs)
-      : time.wallMs;
+  const clockNowMs = snapshot
+    ? snapshot.serverNowMs +
+      Math.max(
+        0,
+        time.monotonicMs - (observation?.receivedAtMs ?? receivedAtMs),
+      )
+    : time.wallMs;
   return (
     <ClockContext.Provider
       value={{ snapshot, clockNowMs, wallMs: time.wallMs }}
@@ -85,9 +94,9 @@ function useMatchClock() {
 export function BarClock({ side }: { side: Side }) {
   const { snapshot, clockNowMs } = useMatchClock();
   return snapshot ? (
-    <div className="barClock">
+    <ClockHelp side={side} snapshot={snapshot} nowMs={clockNowMs}>
       <PlayerClockStrip side={side} snapshot={snapshot} nowMs={clockNowMs} />
-    </div>
+    </ClockHelp>
   ) : null;
 }
 
@@ -104,11 +113,9 @@ export function MatchClockCluster({
   const clockT = useTranslations("Board.clock");
   const { snapshot, clockNowMs, wallMs } = useMatchClock();
   const paused = playerClockIsPaused(snapshot, clockNowMs);
-  const playerDecisionMs =
-    snapshot &&
-    (snapshot.paused || snapshot.visibilityExpiresAtMs !== undefined)
-      ? playerClockLiveElapsed(snapshot, clockNowMs)
-      : undefined;
+  const playerDecisionMs = snapshot?.decisionOwnerSide
+    ? playerClockLiveElapsed(snapshot, clockNowMs)
+    : undefined;
   const clockLabel = paused
     ? clockT("paused")
     : playerClockGraceDisplay(snapshot, clockNowMs, {
@@ -129,7 +136,9 @@ export function MatchClockCluster({
           </span>
           <span>
             <strong>{t("match")}</strong>{" "}
-            {formatMatchTimerDuration(wallMs - anchor.matchStartedAtMs)}
+            {snapshot
+              ? matchDuration(snapshot, clockNowMs)
+              : formatMatchTimerDuration(wallMs - anchor.matchStartedAtMs)}
           </span>
           <span>
             <strong>{scopeLabel}</strong>{" "}

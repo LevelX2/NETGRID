@@ -194,6 +194,9 @@ export type ApiPlayerClockConfig = {
 
 export type ApiPlayerClockSnapshot = {
   schemaVersion: "player-clock-v1";
+  matchStartedAtMs: number;
+  matchFinishedAtMs?: number;
+  serverNowMs: number;
   mode: ApiPlayerClockMode;
   remainingMs?: { runner: number; corp: number };
   consumedMs?: { runner: number; corp: number };
@@ -207,7 +210,6 @@ export type ApiPlayerClockSnapshot = {
   pausesWhenHidden?: true;
   paused?: true;
   visibilityExpiresAtMs?: number;
-  serverNowMs?: number;
   warningLevel: "none" | "grace" | "charging" | "critical" | "expired";
   expiredSide?: Side;
 };
@@ -219,7 +221,18 @@ Startoptionen müssen in Shared/API-Contracts abgebildet und serverseitig validi
 
 ## UI-Vertrag
 
-Der bevorzugte Ort ist ein horizontaler Zeitbalken direkt unter der Statusleiste. Runner- und Korp-Panels dürfen optional kurze Sekundärwerte zeigen, sind aber nicht der primäre Ort.
+Wie das Spielergebnis misst die Matchdauer ab `record.match.createdAt`.
+Bei einer beendeten Partie begrenzt `matchFinishedAtMs` die Anzeige auf
+den Ergebniszeitpunkt. Die Dauer enthält Wartezeiten und Pausen. Die UI
+zählt ab `serverNowMs` mit der seit Empfang verstrichenen Zeit weiter.
+Ein erneutes Öffnen des Spiels ändert den Startzeitpunkt nicht.
+
+Mit Spielerleisten sind die Uhren auf Kopf- und Fußleiste verteilt.
+Ihre Zeitdetails zeigen die laufende Entscheidung sowie den Verbrauch
+der jeweiligen Seite. Die aktive Seite sieht während der Grundfrist
+zusätzlich die Summe aus Restguthaben und verbleibender Grundfrist
+für die aktuelle Entscheidung. Ohne Spielerleisten gibt es einen
+gemeinsamen Zeitbalken.
 
 Der Zeitbalken zeigt:
 

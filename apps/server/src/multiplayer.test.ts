@@ -6806,6 +6806,8 @@ describe("MVP 0.2 multiplayer service", () => {
     if ("error" in reconnected) throw new Error(reconnected.error.message);
     expect(reconnected.playerClock).toMatchObject({
       mode: "player_clock",
+      matchStartedAtMs: startMs,
+      serverNowMs: startMs + 7_000,
       decisionOwnerSide: "corp",
       remainingMs: { runner: 120_000, corp: 118_000 },
       consumedMs: { runner: 0, corp: 2_000 },
@@ -6833,6 +6835,8 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(payload.matchStatus).toBe("finished");
     expect(payload.playerClock).toMatchObject({
       mode: "player_clock",
+      matchStartedAtMs: startMs,
+      matchFinishedAtMs: nowMs,
       expiredSide: "corp",
       warningLevel: "expired",
     });
@@ -6991,9 +6995,10 @@ describe("MVP 0.2 multiplayer service", () => {
         remainingMs: { runner: 120_000 },
       });
       elapsed += 6 * 3_600_000;
-      expect((await bootstrap(service, matchId, session)).playerClock).toEqual(
-        paused,
-      );
+      expect((await bootstrap(service, matchId, session)).playerClock).toEqual({
+        ...paused,
+        serverNowMs: start + elapsed,
+      });
       const resumed = await report(true);
       expect(resumed.paused).toBeUndefined();
       expect(resumed).toMatchObject({
@@ -7226,6 +7231,8 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(before.playerClock).toMatchObject({
       schemaVersion: "player-clock-v1",
       mode: "none",
+      matchStartedAtMs: startMs,
+      serverNowMs: startMs,
       decisionOwnerSide: "corp",
       consumedMs: { runner: 0, corp: 0 },
       warningLevel: "none",

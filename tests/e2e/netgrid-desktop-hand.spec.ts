@@ -46,6 +46,9 @@ async function checkPinnedRails(page: Page) {
   `,
   });
   const list = page.locator(".rightRail .chronicleList");
+  await expect(
+    page.locator(".rightRail > .chroniclePanel:last-child"),
+  ).toBeVisible();
   await expect(list).toBeVisible();
   await list.evaluate((el) => {
     el.scrollTop = 124;
@@ -389,7 +392,31 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
       await expect(
         lower.locator(".priorityHoldToggle[aria-pressed]"),
       ).toBeVisible();
-      await expect(upper.getByTestId("match-clock")).toBeVisible();
+      await expect(upper.getByTestId("match-clock")).toHaveCount(0);
+      const center = await upper.evaluate((bar) => {
+        const items = Array.from(
+          bar.querySelectorAll(".sideStatusPanel > *, .turnActionHeader"),
+        )
+          .map((item) => item.getBoundingClientRect())
+          .filter((rect) => rect.width > 0);
+        return (
+          (Math.min(...items.map((r) => r.left)) +
+            Math.max(...items.map((r) => r.right))) /
+          2
+        );
+      });
+      expect(center).toBeCloseTo(desktop.width / 2, 0);
+      for (const bar of [upper, lower]) {
+        const clock = bar.locator(".barClock");
+        await clock.hover();
+        const tip = page.locator(".clockDetails");
+        await expect(tip).toContainText("Matchdauer");
+        await expect(tip).toContainText("Verbraucht");
+        await expect(tip).toBeInViewport({ ratio: 1 });
+        await clock.focus();
+        await clock.press("Escape");
+        await expect(tip).toBeHidden();
+      }
       await expect(
         page.locator(".boardPanel .clockCluster, .fortNav select"),
       ).toHaveCount(0);
