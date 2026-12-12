@@ -26,7 +26,7 @@ export function ActiveMatchWorkspaceArea({
 }) {
   return (
     <div
-      className={`activeMatchWorkspace ${workspace === "decks" ? "deckWorkspaceView" : ""}`}
+      className={`activeMatchWorkspace workspaceSurface ${workspace === "decks" ? "deckWorkspaceView" : ""}`}
       data-testid={`active-match-${workspace}`}
     >
       {workspace === "catalog" ? <CatalogPanel {...catalogPanelProps} /> : null}
