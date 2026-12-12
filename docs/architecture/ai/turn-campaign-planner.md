@@ -46,8 +46,8 @@ Konzeptionelle Namen ohne entsprechendes Symbol begründen keinen neuen Hook.
 | `PriorityObligationRegistry`                                                  | `ValidatedPriorityObligation` und `PriorityCoverage`, produziert/validiert in den Plannerverträgen; keine zusätzliche Registry-Instanz dieses Namens                               |
 | `CorpHandPlanningRecord`                                                      | `CorpHandInventoryFacts` und `CorpHandRouteCoverageRecord` in [hand-inventory-facts.ts](../../../packages/ai/src/corp/hand-management/hand-inventory-facts.ts)                     |
 | `TurnPlanRandomizationEligibility`                                            | `randomizationEligibility` einer zulässigen Corp-Agenda-Linie; kein allgemeiner Randomisierungsfreibrief                                                                           |
-| `PersistedTurnPlanRandomizationDecision`                                      | Engine-Quote/Command/Receipt `EngineRandomizedTurnPlanSelection*` in [shared](../../../packages/shared/src/index.ts); kein gleichnamiges allgemeines Feld des `TurnPlanCommitment` |
-| `TurnPlannerTrace`                                                            | `AiTurnPlanningDebug` in [shared](../../../packages/shared/src/index.ts) und seine Runtime-Projektion                                                                              |
+| `PersistedTurnPlanRandomizationDecision`                                      | Engine-Quote/Command/Receipt `EngineRandomizedTurnPlanSelection*` in [Shared](../../../packages/shared/src/randomized-selection.ts) ohne eigenes Feld im `TurnPlanCommitment` |
+| `TurnPlannerTrace`                                                            | `AiTurnPlanningDebug` in [Shared](../../../packages/shared/src/ai-turn-planning-debug.ts) und seine Runtime-Projektion                                                                 |
 
 Die Beispiele erläutern bestehende Anforderungen. Eine dort zusätzlich
 skizzierte Datenstruktur ist weder ein bereits vorhandenes Symbol noch ein

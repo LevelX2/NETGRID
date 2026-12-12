@@ -1,6 +1,6 @@
 # Teststufen und Paketgrenzen
 
-Stand: 2026-12-08
+Stand: 2026-12-12
 
 ## Verbindliche Teststufen
 
@@ -605,6 +605,15 @@ Spielbereiche beziehen ihre Typen direkt aus dem jeweiligen Modul.
 `player-action.ts` beschreibt die eingereichte Aktion, `randomized-selection.ts`
 die deterministischen Auswahlen und `engine-results.ts` die Ergebnisse.
 Die Engine bestimmt weiterhin, welche Informationen eine Seite sehen darf.
+
+Die KI erhält ihre Eingaben und liefert ihre Entscheidung über die Typen
+in `ai-decision.ts`. Die Diagnoseverträge für die Entscheidung, den
+ausgewählten Plan und die Zugplanung stehen in `ai-decision-debug.ts`,
+`ai-plan-first-debug.ts` und `ai-turn-planning-debug.ts`.
+`sanitizeAiDecisionDebug` in `ai-decision-sanitizer.ts` ist der öffentliche
+Einstieg für die Bereinigung. Die Feldprüfungen und die Prüfung verschachtelter
+Pläne bleiben paketintern. Die [Grenzen des Entscheidungslogs](ai/decision-trace-contract.md)
+gelten auch für neue Diagnosefelder.
 
 `check:package-boundaries` prüft die relativen Modulabhängigkeiten im
 Shared-Quellcode auf Zyklen. Typimporte, Inline-Typimporte und Reexporte
