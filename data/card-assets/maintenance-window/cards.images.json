@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "b2d966d1bafd4035bd24194591312439ea0db8ec5355c96e151465f0fbfa5f0f",
+  "frameSHA256": "df62883e45e4c8e02227d745209e59865e7ce91cc71deff805981b2259ad2c49",
   "cards": [
     {
       "cardId": 622,
@@ -2132,6 +2132,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-r64-en-1defd542f85ae887.webp",
         "sha256": "1defd542f85ae8875cc411c6a5cb766b188acb26cc4fe3ea033993a020020001"
+      }
+    },
+    {
+      "cardId": 1229,
+      "printingId": "maintenance_window_mw-c62",
+      "title": {
+        "de": "Servicebucht",
+        "en": "Service Bay"
+      },
+      "artifactHash": "0888a5097b589eb90e18628c652415d5be833104e92cd844afc3075cf22219e5",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c62-de-2b68be36da6737ee.webp",
+        "sha256": "2b68be36da6737ee897900a87cfe16b5a9ba4b4e375a2fc0f566f8f188177334"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c62-en-3ac5a72f96231dce.webp",
+        "sha256": "3ac5a72f96231dcef20a55724537e6f6f859f0d83c665582d7c8f3ade57e5d0f"
       }
     },
     {

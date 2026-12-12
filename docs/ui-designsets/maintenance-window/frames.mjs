@@ -88,7 +88,7 @@ export function geometry(family, iceKind = "wall", { rulesInset: requestedRulesI
   };
 }
 
-export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
+export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall", locale) {
   // Normal cards retain their type's standard picture and text windows.
   // Longer rules need editing in the canonical CardSpec, never a larger box.
   const result = geometry(family, iceKind);
@@ -119,6 +119,16 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
       lineHeight: 1,
       // Rule tokens render at 92% of nominal size; retain at least 28px.
       min: 30.5,
+    });
+  }
+  // Service Bay retains every approved clause in the standard Upgrade window.
+  if (cardDefinitionId === 1229) {
+    if (family !== "upgrade") throw new Error("Service Bay requires the Upgrade frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Tw Cen MT Condensed",Arial,sans-serif',
+      lineHeight: locale === "en" ? 1 : 0.9,
+      // Keep symbols at the full rule size, including the 28px minimum.
+      symbolScale: 1,
     });
   }
   // Replacement by Parts List retains all approved clauses in the standard window.
