@@ -1,5 +1,67 @@
 # Wartungsfenster: vollständige Kartenproben
 
+## Ersatzteilkatalog / Spare Parts Catalogue (1247, MW-R73): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`8e41556fcf11ee23c7511d4e79ae6b82534e088998be56cd11947bac2ca56726`
+und die unveränderte CardSpec mit SHA-256
+`5ce4eb716bc4391f64dd8844b36da7bd5aac150f9f03d9b89e0341a79376a537`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-8e41556fcf11.png` beziehungsweise `-en-8e41556fcf11.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der bestehende auberginefarbene Prep-Rahmen benötigt keine kartenspezifische
+Anpassung. Bildfenster 676 × 528 Pixel bei x=40/y=42, Regelbeginn
+x=72/y=694, Regelbreite 606 Pixel und Textuntergrenze y=977 bleiben erhalten.
+Beide vollständigen Regelsätze umfassen sieben Zeilen mit 36 Pixeln Arial,
+oberhalb der Mindestschrift von 28 Pixeln. Textzeichen erben diese
+Regelschrift; das rechnerische `size`-Feld der Text-Tokens ist kein eigenes
+SVG-Schriftattribut. Die Textunterkante liegt jeweils bei y=961,84;
+sämtliche Zeilen passen horizontal. Die vollständigen Titel verwenden
+57 Pixel auf Deutsch und 56 Pixel auf Englisch, beide Typzeilen 33 Pixel.
+
+Spielkosten 1, Suche nach bis zu 1 Hardware im Stack, Vorzeigen, Handaufnahme,
+Mischen und anschließende freiwillige Installation derselben gefundenen
+Hardware zu normalen Kosten ohne zusätzliche Aktion sind vollständig lesbar.
+Die aus den Satz-Tokens rekonstruierten Texte stimmen exakt mit der
+gebundenen Freigabe und der aktuellen CardSpec überein. „Vorbereitung“ /
+„Prep“ und die lokalisierten Setfußzeilen mit MW-R73 sind unbeschnitten.
+Werte und Regelinhalt bleiben unverändert.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und die gesamte Höhe vor der
+Titelüberdeckung. Aufgeschlagener Katalog, markiertes orangefarbenes
+Hardwaremodul und das passende reale Gerät in seiner Schale bleiben
+gemeinsam erkennbar. Schubladenwand, Träger und Leitungen setzen die
+Werkstattumgebung natürlich hinter der Titelzone fort; das Hauptmotiv
+liegt darunter. Äußere Seitenränder werden beschnitten; der generische
+Ausgabewert `landscape_window_near_full_frame` beschreibt keinen nahezu
+vollständigen Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht nötig.
+
+Gemeinsamer Rahmenbefund: Der bestehende Prep-Kopf zeigt die helle
+Spielkostenziffer 1 über KOSTEN/COST ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Diese bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt
+sichtbar; die Karte verwendet den gebundenen Prep-Rahmen. Im Regeltext
+stehen keine bezifferten Creditbeträge.
+
+PNG-Signaturen, Abmessungen, Dateihashes, Karten-, CardSpec- und
+Illustrationsbindungen, vollständige Texte, Mindestschrift und Satzgrenzen
+wurden zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `f67ce131646e1bf9a78e7945ab7f83eeebffb1a989fe71e8af9ac950132594c5`
+- EN: `2ba65c63e2829b206c1d48bee20a479e9f703bbc8bafb333b826e74fd682b5b6`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 Layoutprüfungen, Schriftmesswerte und Zuschnittabnahmen werden in dieser
 Layoutquelle dokumentiert. Die Illustrationsmanifeste unter `art/` binden
 die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
