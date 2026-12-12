@@ -5743,6 +5743,30 @@ und R&D auffüllen. Zentralverteidigung kann den aktuellen Draw zur Antwortsuche
 nutzen, wenn seine Klickkosten und die übrigen Bedarfs- und Kapazitätsgrenzen
 passen. Zurückgemischte HQ-Karten zählen danach nicht als bekannte Abwurfreserve.
 
+Bei einer freien Nebenfestung mit finanzierbarem Run-Ende und ohne
+eigene Agenda in HQ oder einer Nebenfestung kann die Corp einmal pro Zug
+nach einer Agenda suchen. Die KI prüft das sichtbare Rig sowie bekannte
+Breaker in der Ablage mit nutzbarer Rückholung und beiseitegelegte
+Breaker. Eine verdeckte Installation im Rig schließt diese Gelegenheit
+aus. Die Hand des Runners bleibt unbekannt.
+
+Die Handplanung bindet dafür einen einfachen Ziehklick oder eine reine
+Ziehoperation. Mindestens ein Klick muss verbleiben, bei mehreren Karten
+zwei. Reserven für zentrale Forts und den ICE-Rez bleiben erhalten.
+Der gemeinsame Kapazitätsvergleich schützt die Pflichtzüge und verlangt
+genügend bereits bekannte Nicht-Agenden für den gesamten möglichen
+Überhang. Die Suche darf höchstens eine Karte mehr Überhang erzeugen,
+als Klicks verbleiben. Der Plan endet am Ziehen.
+
+Für eine Installation auf dem letzten Klick darf dem finanzierten
+Score-Plan genau ein Fortschritt über den nächsten Corp-Zug hinaus fehlen.
+Das gilt bei freiem Fort ohne sichtbare Breaker-Vorbereitung, solange
+die einzelne Agenda den Runner nicht zum Sieg bringt. Die KI reserviert
+alle Fortschritte und die nach der Wertung benötigten Credits. Die
+Engine-Projektion muss im ersten Runner-Zug über alle Forts zusammen
+null zugängliche Punkte ausweisen. Der zweite Runner-Zug bleibt offen.
+Ein später auftauchender Breaker verlangt eine neue Bewertung.
+
 `hand-start-draw.ts` entscheidet optionale Scored-Agenda-Startdraws vor der
 Payload-Auflösung als exakte Handplan-Choice. `corpStartDrawQuote` stammt aus
 derselben Engine-Zusammenfassung wie der folgende Pflichtdraw: Pflichtkarte,

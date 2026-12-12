@@ -174,7 +174,7 @@ export function corpInstalledIceInteractionRezQuote(
   return quote;
 }
 
-function corpIceHasExactPostRezRunFriction(
+export function corpIceHasExactPostRezRunFriction(
   input: AiDecisionInput,
   ice: VisibleCard,
   serverId: string,

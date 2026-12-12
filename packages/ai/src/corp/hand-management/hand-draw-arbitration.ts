@@ -331,6 +331,21 @@ export function arbitrateCorpHandConversionBeforeDraw(
       return [{ ...signal, actionIds: admittedActionIds }];
     });
   const handManagement = domain.handManagement.map((signal) => {
+    if (signal.phase === "search_agenda") {
+      return {
+        ...signal,
+        actionIds: signal.actionIds.filter((actionId) =>
+          assess({
+            routeId: signal.handPlanId,
+            ownerModuleId: "corp.hand_and_agenda_management",
+            actionId,
+            purpose: "agenda_search",
+            priorityClass: corpHandPriorityClass(signal),
+            remainingAttempts: 1,
+          }),
+        ),
+      };
+    }
     if (signal.phase !== "draw_for_plan" || signal.actionIds.length === 0) {
       return signal;
     }
