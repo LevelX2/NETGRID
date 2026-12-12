@@ -30,6 +30,7 @@ import { validatePreEncounterInstallQuote } from "./actions/pre-encounter-instal
 import { validateInitialPoolInstallQuote } from "./actions/initial-pool-install-quote";
 import { validatePrivateRdOrderQuote } from "./actions/private-rd-order-quote";
 import { validateRunnerRunActionQuote } from "./actions/runner-run-action-quote";
+import { validateRunnerStrengthBoostQuote } from "./actions/runner-strength-boost-quote";
 import { validPostPassCounterPreparation } from "./actions/post-pass-counter-preparation";
 import { sanitizeRunnerProgramTrashQuote } from "./actions/runner-program-trash-quote";
 import { sanitizeRunnerTraceSupportQuote } from "./actions/runner-trace-support-quote";
@@ -184,6 +185,13 @@ export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
 // Nested AI-input payloads are positive allowlists. New engine/public payload
 // shapes must be added here deliberately instead of being deep-copied.
 const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
+  "strengthBoostMode",
+  "strengthBoostDuration",
+  "strengthBoostAmount",
+  "strengthBoostDieThreshold",
+  "strengthBoostDieAmount",
+  "sourceCardDefinitionId",
+  "targetCardDefinitionId",
   "sourceServerId",
   "sourceIceIndex",
   "targetIceIndex",
@@ -5243,6 +5251,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const initialPoolInstall = validateInitialPoolInstallQuote(action);
   const privateRdOrder = validatePrivateRdOrderQuote(action);
   const runActionQuote = validateRunnerRunActionQuote(action);
+  const strengthBoostQuote = validateRunnerStrengthBoostQuote(action);
   const encounterStrength = validateRunnerEncounterIceStrengthQuote(action);
   const reservePreparation = validateCorpIceRezReservePreparation(action);
   const iceRezPayment = validateCorpIceRezPaymentQuote(action);
@@ -5293,6 +5302,22 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       ? {
           corpRootInstallOptionQuotes:
             sanitizeCorpRootInstallOptionQuotes(action),
+        }
+      : {}),
+    ...(strengthBoostQuote
+      ? {
+          runnerStrengthBoostQuote: strengthBoostQuote.complete
+            ? {
+                ...strengthBoostQuote,
+                outcomes: strengthBoostQuote.outcomes.map((o) => ({
+                  ...o,
+                  after: sanitizeRunnerRunContinuationBoard(
+                    o.after,
+                    strengthBoostQuote.stateVersion,
+                  ),
+                })),
+              }
+            : strengthBoostQuote,
         }
       : {}),
     ...(runActionQuote

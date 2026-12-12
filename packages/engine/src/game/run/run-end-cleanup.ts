@@ -781,6 +781,14 @@ export function resolveBrokenIceVirusCounterChoice(
 }
 
 export function resetBreakerStrength(state: GameState): void {
+  if (state.run?.breakerState) {
+    for (const [id, modifiers] of Object.entries(
+      state.run.breakerState.strengthModifiersByBreakerInstanceId,
+    )) {
+      state.run.breakerState.strengthModifiersByBreakerInstanceId[id] =
+        modifiers?.filter((m) => m.duration !== "current_encounter");
+    }
+  }
   for (const id of state.runner.rig.programs) {
     const instance = state.cardInstances[id];
     if (!instance) throw new Error(`CardInstance fehlt: ${id}`);

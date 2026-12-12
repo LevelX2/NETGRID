@@ -976,6 +976,19 @@ function boundaryForRunnerCandidate(
     });
   }
   if (
+    input.legalActions.find((a) => a.actionId === candidate.actionId)
+      ?.runnerStrengthBoostQuote?.mode === "die"
+  ) {
+    return assessTurnObservationBoundary({
+      boundaryKind: "public_random_outcome",
+      remainingActionCapacity,
+      residualTurnValueBasis: "public_outcome_distribution",
+      immediateOutcomeCodes: ["runner_strength_support_roll_observed"],
+      uncertainty: [{ code: "post_random_replanning_required" }],
+      assumptionIds: ["runner_strength_support_all_outcomes_preserve_parent"],
+    });
+  }
+  if (
     candidate.semanticActionType.startsWith("run.") ||
     candidate.semanticActionType.startsWith("access.") ||
     candidate.semanticActionType.startsWith("breaker.") ||

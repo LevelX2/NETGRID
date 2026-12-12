@@ -1600,6 +1600,13 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.runnerAbility === "boost_icebreaker_for_run")
+    return localizedActionButtonLabel(
+      action,
+      locale,
+      cardPresentationsById,
+      actionCard,
+    );
   const reserve = iceReservePreparationActionLabel(
     action,
     cardPresentationsById,
@@ -1850,22 +1857,42 @@ function localizedActionButtonLabel(
     action.type === "trigger_ability" &&
     action.payload?.runnerAbility === "boost_icebreaker_for_run"
   ) {
-    const source = localizedActionDefinitionTitle(
-      action.payload?.sourceCardDefinitionId,
-      cardPresentationsById,
-    );
     const target = localizedActionDefinitionTitle(
-      action.payload?.targetCardDefinitionId,
+      action.payload.targetCardDefinitionId,
       cardPresentationsById,
     );
-    const amount = Number(action.payload?.strengthBoostAmount);
-    if (source && target && Number.isFinite(amount) && amount > 0) {
-      return actionPresentationText(locale, "actionBoostCardStrengthForRun", {
-        source,
-        target,
-        amount,
-      });
-    }
+    const mode = action.payload.strengthBoostMode;
+    const encounter =
+      action.payload.strengthBoostDuration === "current_encounter";
+    const amount = Number(
+      mode === "die"
+        ? action.payload.strengthBoostDieAmount
+        : action.payload.strengthBoostAmount,
+    );
+    const threshold = Number(action.payload.strengthBoostDieThreshold);
+    if (
+      !target ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      !["safe", "die"].includes(String(mode)) ||
+      !["current_encounter", "current_run"].includes(
+        String(action.payload.strengthBoostDuration),
+      ) ||
+      (mode === "die" &&
+        (!Number.isSafeInteger(threshold) || threshold < 1 || threshold > 6))
+    )
+      throw Error("strength_support_action_presentation_invalid");
+    return actionPresentationText(
+      locale,
+      mode === "die"
+        ? encounter
+          ? "actionRollCardStrengthForEncounter"
+          : "actionRollCardStrengthForRun"
+        : encounter
+          ? "actionBoostCardStrengthForEncounter"
+          : "actionBoostCardStrengthForRun",
+      { target, amount, threshold },
+    );
   }
   const title =
     (action.type === "repair_card" &&
@@ -2705,6 +2732,14 @@ export function contextualCardActionLabel(
     locale,
   );
   if (reserve) return reserve;
+  if (action.payload?.runnerAbility === "boost_icebreaker_for_run")
+    return localizedActionButtonLabel(
+      action,
+      locale,
+      cardPresentationsById,
+      actionCard,
+      true,
+    );
   if (action.payload?.strengthCounterTransfer === true) {
     const label = postPassActionButtonLabel(
       action,

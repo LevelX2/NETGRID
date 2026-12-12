@@ -3583,6 +3583,9 @@ export type GameState = {
     targetCardId: CardInstanceId;
     runId: RunId;
     amount: number;
+    duration: "current_run" | "current_encounter";
+    mode: "safe" | "die";
+    dieAlternative?: { sides: 6; successAtLeast: number; amount: number };
   };
   pendingRevealedStackProgramInstall?: {
     choice: ChoiceRequest;
@@ -4016,6 +4019,7 @@ export type LegalAction = EncounterActionTargets & {
   corpAdvancementSacrificeQuote?: import("./corp-advancement-sacrifice-quote").CorpAdvancementSacrificeQuote;
   corpInstalledCardCostQuote?: CorpInstalledCardCostQuote;
   runnerEncounterIceStrengthQuote?: import("./runner-encounter-ice-strength-quote").RunnerEncounterIceStrengthQuote;
+  runnerStrengthBoostQuote?: import("./runner-strength-boost-quote").RunnerStrengthBoostQuote;
   runnerSparePartMemoryQuote?: {
     schemaVersion: "runner-spare-part-memory-v1";
     boundary: "after_current_reserve_placement";

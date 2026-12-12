@@ -25,6 +25,7 @@ import { cardSpec as runIncomeSpec } from "./specs/maintenance-window/mw_c64_ani
 import { cardSpec as storedAccessLimitSpec } from "./specs/maintenance-window/mw_c65_one-at-a-time.card-spec";
 import { cardSpec as runAwardSpec } from "./specs/chrysalid-matrix/cm_r007_snowball-in-beta.card-spec";
 import { cardSpec as measurementSpec } from "./specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec";
+import { cardSpec as strengthSupportSpec } from "./specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec";
 
 function untypedSpec(): Record<string, unknown> {
   return JSON.parse(JSON.stringify(minimalCardSpec())) as Record<
@@ -71,6 +72,54 @@ describe("CardSpec validation", () => {
     expect(() => assertCardSpecContract(duplicate)).toThrow(
       CardSpecValidationError,
     );
+  });
+
+  it("validates independent strength amounts, die thresholds, durations and source costs", () => {
+    for (const duration of ["current_run", "current_encounter"])
+      for (const cost of [
+        {},
+        { tap: true },
+        { trashSelf: true },
+        { tap: true, trashSelf: true },
+      ])
+        for (const threshold of [1, 4, 6]) {
+          const spec = JSON.parse(JSON.stringify(strengthSupportSpec));
+          Object.assign(spec.engine.runnerRunStrengthBoost, {
+            duration,
+            cost,
+            amount: 2,
+            dieAlternative: { sides: 6, successAtLeast: threshold, amount: 5 },
+          });
+          expect(() => assertCardSpecContract(spec)).not.toThrow();
+        }
+    for (const patch of [
+      { amount: 0 },
+      { amount: -1 },
+      { amount: 1.5 },
+      { cost: { tap: false } },
+      { cost: { credits: 2 } },
+      { duration: "forever" },
+      { target: "any_card" },
+      { visibility: "hidden" },
+      { dieAlternative: { sides: 8, successAtLeast: 4, amount: 3 } },
+      { dieAlternative: { sides: 6, successAtLeast: 0, amount: 3 } },
+      { dieAlternative: { sides: 6, successAtLeast: 7, amount: 3 } },
+      { dieAlternative: { sides: 6, successAtLeast: 4, amount: 0 } },
+      {
+        dieAlternative: {
+          sides: 6,
+          successAtLeast: 4,
+          amount: 3,
+          ignored: true,
+        },
+      },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(strengthSupportSpec));
+      Object.assign(spec.engine.runnerRunStrengthBoost, patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
   });
 
   it("validates the independent unsuccessful-run amount and first-event limit", () => {

@@ -50,6 +50,7 @@ import {
 import { visibleCorpRezStateCostQuote } from "./view/visible-corp-rez-state-cost-quote";
 import { visibleTrashProtectionQuote } from "./view/visible-trash-protection-quote";
 import { visibleRunnerEncounterIceStrengthQuote } from "./view/runner-encounter-ice-strength-quote";
+import { visibleRunnerStrengthBoostQuote } from "./view/runner-strength-boost-quote";
 import { buildPreEncounterInstallActions } from "./run/pre-encounter-install-actions";
 import type {
   ChoiceRequest,
@@ -937,6 +938,8 @@ export function buildLegalActions(
       };
     const breakerSourceCost = runnerBreakerSourceCostQuote(host.state, action);
     if (breakerSourceCost) action.runnerRunActionQuote = breakerSourceCost;
+    const strengthBoost = visibleRunnerStrengthBoostQuote(host.state, action);
+    if (strengthBoost) action.runnerStrengthBoostQuote = strengthBoost;
     const encounterStrength = visibleRunnerEncounterIceStrengthQuote(
       host.state,
       action,

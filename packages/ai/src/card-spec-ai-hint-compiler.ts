@@ -6086,7 +6086,7 @@ function deriveRoles(
         "ice_strength_reduce_per_counter")
   ) {
     roles.add("icebreaker_support");
-    roles.add("program");
+    roles.add(entry.facts.type);
   }
   for (const access of entry.planning.engine.accessEffects ?? []) {
     for (const effect of access.effects)
