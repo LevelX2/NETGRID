@@ -2213,6 +2213,20 @@
       "sha256": "64892b13849c2cd4cfebbb37b3729d83fe84f08e705b4dfcac76e885b2d81e82",
       "promptFile": "notsteg.prompt.txt",
       "brief": "Eigenständige gemalte Cyberpunk-Illustration im schmalen Code-Gate-Hochformat: Ein provisorischer orangefarbener Metallgittersteg mit sichtbaren Klemmfüßen umgeht genau eine geschlossene Kontrollstation und verbindet sich dahinter wieder mit demselben Wartungsgang. Schieferblaue und petrolfarbene Schachtarchitektur, säuregrünes Torlicht und ein kleiner warmer Speicher am vorderen Anschluss. Beide Anschlüsse sichtbar; natürliche Umgebung bis zum oberen Rand. Ohne Personen, Schrift, Logos oder Kartenrahmen. Rohbild 756 × 2079; vollständiger DE-/EN-Rahmenabgleich folgt in der Layoutstufe."
+    },
+    {
+      "id": "graumarkt-am-ring-010b3235",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-709f45eb-bafe-4cfd-bc29-b74b12a35a26",
+      "title": {
+        "de": "Graumarkt am Ring",
+        "en": "Ring Road Grey Market"
+      },
+      "artifactHash": "010b32354250a2b50984e5723022559d189203230f24946e975a74c60ad0510f",
+      "status": "draft",
+      "file": "graumarkt-am-ring-010b3235.png",
+      "sha256": "9c931d42a3387ccbf66fddde7501aff6451570e6ae226faddfe0252ea8320256",
+      "promptFile": "graumarkt-am-ring-010b3235.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Rohillustration: offener technischer Graumarkt an einer Ringstraße im Morgenlicht. Genau ein gebrauchtes, unverkabeltes Elektronikmodul mit Kühlrippen, asymmetrischem Tragebügel und eingelassener Datenkassette liegt in einer rostorangefarbenen Transportwanne zur Abholung bereit. Schieferblaue Straßenschatten, warmer Lichtakzent und türkise Standbeleuchtung; keine Personen oder Beschriftungen. Für das Ressourcenfenster tief und mittig angelegtes Hauptmotiv mit zusätzlicher seitlicher Umgebung; natürliche Architektur bis an den oberen Rand. Native Ausgabe 1672 × 941 Pixel statt der bevorzugten 1920 × 1080; kein vollständiges Kartenbild und noch keine DE/EN-Rahmenabnahme."
     }
   ]
 }
