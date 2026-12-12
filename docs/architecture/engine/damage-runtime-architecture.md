@@ -257,3 +257,11 @@ City-Surveillance-Zahlungen, eine darin erneut gewählte Vermeidung und private
 Zieh-Choices laufen vollständig durch ihre bestehenden Owner. Nur der
 abgeschlossene innerste Frame setzt seinen Elternzustand fort; weder Ziehen
 noch Tags werden durch direkte Handmutation oder einen Ersatzresolver erzeugt.
+
+Die Quellenzahlungs-/Ziehquote verwendet dieselben Owner auch außerhalb eines
+Runs. Verdeckte Runner-Ressourcen bleiben nur dem Runner bekannt; ihre
+Hypothesenquotes gelangen nicht in öffentliche oder nummerierte Angebote.
+Die öffentliche Öffnung führt ausschließlich die anstehende Tagmenge als
+`imminentTagAmount`. Die gemeinsame Chronik ergänzt damit auch einen
+abgeschlossenen Trace um die noch offene Tagentscheidung, ohne den
+verdeckten Vermeidungsträger vorwegzunehmen.

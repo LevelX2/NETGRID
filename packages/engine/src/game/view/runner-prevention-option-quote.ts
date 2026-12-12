@@ -33,7 +33,6 @@ export function runnerPreventionOptionQuote(
   const event = state.imminentEvent,
     window = state.eventModificationWindow;
   if (
-    (!state.run && event?.eventType !== "damage") ||
     view.side !== "runner" ||
     choice.side !== "runner" ||
     ![

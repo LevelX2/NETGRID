@@ -2991,6 +2991,7 @@
       "preventionMaintenance": "{source} is inactive until maintained.",
       "damagePreventionDeclined": "{subject}: declined damage prevention; took {amount} {damage} from {source}.",
       "damagePreventionDeclinedWithSources": "{subject}: declined prevention from {sources}; took {amount} {damage} from {source}.",
+      "tagPreventionOpened": "{source}: The Runner is about to receive {amount} {amount, plural, one {tag} other {tags}} and chooses whether to avoid tags.",
       "tagPreventionDeclined": "{subject}: declined tag avoidance; received {final} {final, select, 1 {tag} other {tags}} from {source}.",
       "subroutineDamageWindow": "{source}: subroutine {number} opens a damage window for {amount} {damage}.",
       "damagePrevention": "{subject}: prevented {prevented} damage with {source}; {final} damage remains.",
