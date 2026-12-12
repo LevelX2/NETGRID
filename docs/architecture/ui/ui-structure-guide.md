@@ -278,6 +278,16 @@ erlaubter leerer Auswahl bricht „Nicht installieren“ die Installation ab.
 `features/cards/card-action-install-menu.test.tsx` prüft native und nummerierte
 Angebote, die Abbuchung, verschachtelte Hosts und die Chronik in DE/EN/FR.
 
+Öffnet die Engine nach der Installation `unique_cleanup`, wählt der Spieler
+die **verbleibende** Kopie. Das Feld nennt Karte und Regelformat. Es zeigt
+für Runner-Kopien die Nummern aus dem Rig und bei gehosteten Karten auch
+den direkten Host mit seiner Rig-Nummer. Die Auswahl im Feld und auf dem
+Brett ist dieselbe. Erst die Bestätigung übermittelt sie. So bleibt die
+[Unique-Regel](../deck-library/format-validation.md#unique-während-des-spiels)
+auch nach einem abgebrochenen Programmtausch erkennbar.
+`features/actions/unique-hosted-program.test.tsx` prüft die Virenpipeline
+in Afrit #3 und #5 in Revised Constructed und Unlimited.
+
 Überlastungsfähigkeiten mit Creditgewinn und anschließendem Run, etwa
 Vorschuss, bündeln ihre angebotenen Fortvarianten in zwei Menüstufen. Die
 erste Stufe bietet die normale Creditaktion und den reinen Navigationseintrag
@@ -1077,9 +1087,15 @@ Unter **Erweiterte Optionen** stehen die Schalter zusammen. Zeit pro Seite und K
 Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.
 Die aktive Taste trägt eine leuchtende Unterkante. Ein Lichtreflex läuft beim
 Auswählen einmal über die Taste und entfällt bei reduzierter Bewegung.
-Bei Wiederholungen und Serien steht die Spielanzahl am Matchformat. Der Hinweis
-darunter erklärt, ob die Seiten und Decks gleich bleiben oder die Seiten
-wechseln. Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
+Die Spielanzahl bleibt sichtbar. „Feste Seiten“ startet bei einem Spiel ein
+Einzelspiel (`rules_match`), bei 2–6 Spielen eine feste Paarung (`fixed_pairing_repeat`).
+„Seitenwechsel“ (`two_game_side_swap`) umfasst 2–6 einzelne Spiele mit gemeinsamer
+Wertung. Beim Wechsel vom Einzelspiel sind es zwei. Eine gewählte Serienlänge
+bleibt beim Wechsel der Seitenoption erhalten. Der Hinweis erklärt die aktuelle
+Auswahl. Die Tooltips für Spielart und Format öffnen sich bei Mauszeigerkontakt,
+Tastaturfokus oder erneutem Antippen der aktiven Taste.
+
+Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
 Die eingeklappte Kartenpool-Auswahl zeigt nur die Anzahl gewählter Sets von
 allen verfügbaren Sets. Die geöffnete Auswahl nennt die einzelnen Sets und
 erklärt, dass mindestens ein Set ausgewählt bleibt. Auch das Originalset

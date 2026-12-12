@@ -7121,6 +7121,7 @@ export default function Page() {
         onChoiceOptions={submitChoiceOptions}
         onDiscardChoiceToggle={toggleDiscardOption}
         onFieldCardChoiceClear={clearFieldCardChoiceSelection}
+        onFieldCardChoiceToggle={toggleFieldCardChoiceCardOptions}
         onPriorityWindowHoldEnabled={setPriorityWindowHoldEnabled}
         onFloatPanel={
           phoneBoard ? undefined : () => setActionPanelMode("floating")
@@ -7447,6 +7448,7 @@ export default function Page() {
                         onChoiceOptions={submitChoiceOptions}
                         onDiscardChoiceToggle={toggleDiscardOption}
                         onFieldCardChoiceClear={clearFieldCardChoiceSelection}
+                        onFieldCardChoiceToggle={toggleFieldCardChoiceCardOptions}
                         onPriorityWindowHoldEnabled={
                           setPriorityWindowHoldEnabled
                         }

@@ -11,10 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Draw 3 cards.\nYou may remove 1 tag.",
+    flavorText:
+      "“They’re looking for a man in a yellow coat.”\n“Good. How much for the blue one?”",
     localizations: {
       de: {
         title: "Einen Schritt voraus",
         rulesText: "Ziehe 3 Karten.\nDu darfst 1 Tag entfernen.",
+        flavorText:
+          "„Sie suchen einen Mann im gelben Mantel.“\n„Gut. Was kostet der blaue?“",
       },
     },
   },

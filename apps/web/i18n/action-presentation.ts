@@ -325,6 +325,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
   choicePromptGenericSelectCards: "Select cards",
   choicePromptUniqueCleanup: "Choose the Unique copy to keep; trash the others",
+  choiceUniqueFormat:
+    "In {format}, only one copy can stay in play. Select the copy to keep. All others will be trashed.",
+  choiceUniqueConfirm: "Keep selected copy",
+  choiceUniqueExisting: "Existing copy",
+  choiceUniqueNew: "New copy",
   choiceUniqueKeepCopy: "{card}: keep copy {amount}",
   choiceUniqueKeepNew: "{card}: keep newly installed copy {amount}",
   choiceUniqueKeepExisting: "{card}: keep existing copy {amount}",
@@ -955,6 +960,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptGenericSelectCards: "Karten auswählen",
   choicePromptUniqueCleanup:
     "Unique-Kopie zum Behalten wählen; die übrigen werden getrasht",
+  choiceUniqueFormat:
+    "In {format} darf nur eine Kopie bleiben. Wähle die Kopie, die du behalten möchtest. Alle übrigen werden getrasht.",
+  choiceUniqueConfirm: "Markierte Kopie behalten",
+  choiceUniqueExisting: "Vorhandene Kopie",
+  choiceUniqueNew: "Neue Kopie",
   choiceUniqueKeepCopy: "{card}: Kopie {amount} behalten",
   choiceUniqueKeepNew: "{card}: neu installierte Kopie {amount} behalten",
   choiceUniqueKeepExisting: "{card}: vorhandene Kopie {amount} behalten",
@@ -1590,6 +1600,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptGenericSelectCards: "Choisir des cartes",
   choicePromptUniqueCleanup:
     "Choisir l’exemplaire Unique à conserver ; détruire les autres",
+  choiceUniqueFormat:
+    "En {format}, un seul exemplaire peut rester en jeu. Choisissez celui à conserver. Les autres seront effacés.",
+  choiceUniqueConfirm: "Conserver l’exemplaire sélectionné",
+  choiceUniqueExisting: "Exemplaire existant",
+  choiceUniqueNew: "Nouvel exemplaire",
   choiceUniqueKeepCopy: "{card} : conserver l’exemplaire {amount}",
   choiceUniqueKeepNew: "{card} : conserver le nouvel exemplaire {amount}",
   choiceUniqueKeepExisting: "{card} : conserver l’exemplaire existant {amount}",

@@ -505,10 +505,10 @@
         "ai_vs_ai": "IA contre IA"
       },
       "matchFormat": {
-        "single_game": "Jeu unique",
-        "two_game_side_swap": "Série de matchs",
-        "fixed_pairing_repeat": "Affrontement répété",
-        "rules_match": "Match des règles"
+        "single_game": "Partie unique",
+        "two_game_side_swap": "Alternance",
+        "fixed_pairing_repeat": "Camps fixes",
+        "rules_match": "Partie unique"
       },
       "gameCount": "{count, plural, one {# partie} other {# parties}}",
       "host": "Hôte",
@@ -570,10 +570,10 @@
         "ai_vs_ai": "IA contre IA"
       },
       "matchFormat": {
-        "single_game": "Match des règles",
-        "rules_match": "Match des règles",
-        "two_game_side_swap": "Série de matchs privés",
-        "fixed_pairing_repeat": "Affrontement répété"
+        "single_game": "Partie unique",
+        "rules_match": "Partie unique",
+        "two_game_side_swap": "Alternance",
+        "fixed_pairing_repeat": "Camps fixes"
       },
       "gameNumber": "Jeu {number}/{total}",
       "agendaScoreAria": "Note finale Runner {runner} à Corp {corp}",
@@ -704,23 +704,22 @@
         }
       },
       "format": {
-        "rules_match": {
-          "title": "Match des règles",
-          "description": "Un jeu utilisant les règles sélectionnées"
-        },
         "two_game_side_swap": {
-          "title": "Série de matchs",
-          "description": "Plusieurs jeux avec des échanges latéraux"
+          "title": "Alternance",
+          "description": "Jouez de 2 à 6 parties. Changez de camp après chaque partie et utilisez le deck correspondant. En 2 parties, chacun joue une fois Runner et une fois Corp."
         },
         "fixed_pairing_repeat": {
-          "title": "Répéter l’affrontement",
-          "description": "Plusieurs parties avec les mêmes camps et decks"
+          "title": "Camps fixes",
+          "description": "Jouez de 1 à 6 parties. Chacun garde son camp et son deck. Les decks sont mélangés avant chaque partie."
         }
       },
-      "seriesGames": "Jeux de la série",
-      "seriesHelp": "Les côtés changent après chaque match.",
-      "repeatHelp": "Les camps et les decks sélectionnés restent identiques à chaque partie.",
-      "seriesAriaLabel": "Jeux dans la série de matchs",
+      "singleHelp": "Le match se termine après une partie.",
+      "repeatHelp": "Chacun garde son camp et son deck. Les decks sont mélangés avant chaque partie.",
+      "pairHelp": "Une fois Runner, une fois Corp. Les deux parties comptent pour un seul résultat.",
+      "seriesHelp": "Changez de camp après chaque partie. Chacun joue {count} fois Runner et {count} fois Corp.",
+      "oddSeriesHelp": "Changez de camp après chaque partie. Chacun joue une fois de plus dans son camp de départ.",
+      "seriesScoring": "Dès 2 parties, les points de match se cumulent. Une victoire rapporte 10 points. Sinon, vous marquez vos points d’agenda.",
+      "seriesAriaLabel": "Nombre de parties",
       "gameCount": "{count, plural, one {# partie} other {# parties}}",
       "cardPool": "Pool de cartes",
       "rulesFormat": "Format de règles"
@@ -808,7 +807,7 @@
         "aiVsAi": "IA contre IA",
         "series": "Jeux {count} avec échanges latéraux",
         "fixedPairingRepeat": "{count} parties avec les mêmes camps et decks",
-        "rulesMatch": "Les règles correspondent à 7 points de l'ordre du jour",
+        "rulesMatch": "Partie unique en 7 points d’agenda",
         "testSetup": "Testez la configuration avec les deux paires de platines",
         "joinerDecks": "Le participant B choisit les decks lors de son adhésion",
         "aiPolicy": {
@@ -909,12 +908,12 @@
         "actionLimit": "Limite d'action atteinte"
       },
       "matchFormat": {
-        "single_game": "Jeu unique",
+        "single_game": "Partie unique",
         "quick_match": "Match rapide",
-        "rules_match": "Match des règles"
+        "rules_match": "Partie unique"
       },
-      "matchSeries": "{count, plural, one {Série · # partie} other {Série · # parties}}",
-      "fixedPairingRepeat": "{count, plural, one {Affrontement répété · # partie} other {Affrontement répété · # parties}}",
+      "matchSeries": "{count, plural, one {Alternance · # partie} other {Alternance · # parties}}",
+      "fixedPairingRepeat": "{count, plural, one {Camps fixes · # partie} other {Camps fixes · # parties}}",
       "agendaTargetHelp": "Points d'ordre du jour requis pour gagner la partie.",
       "agendaTarget": "Cibler les points de l'ordre du jour {count}",
       "playerTimeHelp": "Réglage du temps des joueurs pour ce match.",
@@ -1653,10 +1652,10 @@
         "draw": "Dessiner"
       },
       "format": {
-        "single_game": "Jeu unique",
-        "rules_match": "Partie standard",
-        "two_game_side_swap": "Série de matchs",
-        "fixed_pairing_repeat": "Affrontement répété"
+        "single_game": "Partie unique",
+        "rules_match": "Partie unique",
+        "two_game_side_swap": "Alternance",
+        "fixed_pairing_repeat": "Camps fixes"
       },
       "reason": {
         "agenda_points": "Les points décisifs de l'ordre du jour ont été atteints.",

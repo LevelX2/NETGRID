@@ -12,11 +12,15 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "→ Trace 4: If successful, the Runner takes 1 tag.\n→ End the run.",
+    flavorText:
+      "“Something rustled on the line.\nThat’s when I realized I was the mouse.”",
     localizations: {
       de: {
         title: "Schleiereule",
         rulesText:
           "→ Aufspüren 4: Bei Erfolg erhält der Runner 1 Tag.\n→ Beende den Run.",
+        flavorText:
+          "„Es raschelte in der Leitung.\nDa begriff ich, dass ich die Maus war.“",
       },
     },
   },

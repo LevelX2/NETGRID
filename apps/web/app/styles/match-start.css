@@ -43,6 +43,66 @@
   background: color-mix(in srgb, var(--start-control) 75%, var(--start-panel));
   border-radius: 10px;
 }
+.matchStartFormatRow {
+  container-type: inline-size;
+}
+@container (max-width: 310px) {
+  .matchStartFormatRow > .matchStartChoices,
+  .matchStartSeriesLength {
+    grid-column: 1 / -1;
+  }
+}
+.matchStartChoiceItem {
+  display: grid;
+  position: relative;
+  min-width: 0;
+}
+.matchStartChoiceTooltip {
+  max-width: min(320px, 85vw);
+  border-color: color-mix(in srgb, var(--start-accent) 60%, var(--line));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.matchStartChoiceTooltip span + span {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.matchStartChoiceItem:first-child .matchStartChoiceTooltip {
+  left: 0;
+  --workspace-tooltip-offset: 0px;
+}
+.matchStartChoiceItem:last-child .matchStartChoiceTooltip {
+  left: auto;
+  right: 0;
+  --workspace-tooltip-offset: 0px;
+}
+.matchStartChoiceTooltip[data-open] {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(var(--workspace-tooltip-offset, -50%));
+  transition-delay: 0s;
+}
+.matchStartChoiceTooltip[data-open="hover"] {
+  transition-delay: 500ms;
+}
+@media (max-width: 720px) {
+  .matchStartSection > .matchStartChoices,
+  .matchStartFormatRow {
+    position: relative;
+  }
+  .matchStartChoiceItem {
+    position: static;
+  }
+  .matchStartSection .matchStartChoiceItem .matchStartChoiceTooltip {
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    max-width: 100%;
+    --workspace-tooltip-offset: 0px;
+  }
+}
 .matchStartChoice[aria-pressed="true"] {
   position: relative;
   isolation: isolate;

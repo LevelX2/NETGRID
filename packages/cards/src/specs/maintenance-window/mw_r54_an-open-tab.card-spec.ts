@@ -12,11 +12,14 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "The first time one of your runs becomes successful during each of your turns, you may take 1 tag. If you receive 1 tag from this ability, gain 4 credits.",
+    flavorText: "I got the cash.\nCorporate Security got the carbon copy.",
     localizations: {
       de: {
         title: "Offene Rechnung",
         rulesText:
           "Wenn in deinem Zug erstmals einer deiner Runs erfolgreich wird, darfst du 1 Tag nehmen. Wenn du durch diese Fähigkeit 1 Tag erhältst, erhalte 4 Credits.",
+        flavorText:
+          "Ich bekam das Bargeld.\nDie Konzernsicherheit den Durchschlag.",
       },
     },
   },
