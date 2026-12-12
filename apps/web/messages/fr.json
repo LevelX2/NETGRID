@@ -245,7 +245,10 @@
     },
     "audio": {
       "title": "Audio",
-      "volume": "Volume",
+      "volume": "Volume général",
+      "actions": "Actions de jeu",
+      "warnings": "Alertes et dégâts",
+      "music": "Début, tours et résultat",
       "disable": "Désactiver les effets audio",
       "enable": "Activer les effets audio · tester le son"
     }

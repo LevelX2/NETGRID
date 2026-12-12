@@ -2,12 +2,20 @@ import type { ApiGameResultSummary } from "@netgrid/shared";
 
 import type { ActionSoundKind } from "../app/action-cues";
 import { AudioAssetEngine } from "./audio-assets";
-import type { PremiumAudioCueKey } from "./audio-manifest";
+import { audioOutput } from "./audio-mix";
+import {
+  isActionClip,
+  type ActionClip,
+  type PremiumAudioCueKey,
+} from "./audio-manifest";
 
 type GameResultSummary = ApiGameResultSummary;
 
 let sharedAudioContext: AudioContext | null = null;
-const premiumAudioEngine = new AudioAssetEngine({ context: audioContext });
+const premiumAudioEngine = new AudioAssetEngine({
+  context: audioContext,
+  output: audioOutput,
+});
 
 export function seriesAudioOutcome(
   result: GameResultSummary,
@@ -38,6 +46,7 @@ export function playResultSound(
   outcome: GameResultSummary["viewerOutcome"],
   volume: number,
 ): void {
+  if (volume <= 0) return;
   const premiumCue =
     outcome === "won"
       ? "game-won"
@@ -79,13 +88,14 @@ function playSyntheticResultSound(
     );
     gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.17);
     oscillator.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(audioOutput(context, "game_end"));
     oscillator.start(start);
     oscillator.stop(start + 0.19);
   });
 }
 
 export function playMatchStartJingle(volume: number): void {
+  if (volume <= 0) return;
   playPremiumWithFallback("match-start", volume, () =>
     playSyntheticMatchStartJingle(volume),
   );
@@ -98,6 +108,7 @@ function playSyntheticMatchStartJingle(volume: number): void {
   const now = context.currentTime;
 
   scheduleTone(context, {
+    group: "match-start",
     start: now,
     frequency: 146.83,
     endFrequency: 73.42,
@@ -113,6 +124,7 @@ function playSyntheticMatchStartJingle(volume: number): void {
     { offset: 0.46, frequency: 880, type: "sine" as const },
   ].forEach((note, index) => {
     scheduleTone(context, {
+      group: "match-start",
       start: now + note.offset,
       frequency: note.frequency,
       duration: index === 3 ? 0.34 : 0.2,
@@ -123,6 +135,7 @@ function playSyntheticMatchStartJingle(volume: number): void {
 
   [293.66, 440, 587.33, 880].forEach((frequency, index) => {
     scheduleTone(context, {
+      group: "match-start",
       start: now + 0.74,
       frequency,
       duration: 0.58,
@@ -136,8 +149,13 @@ export function playActionCueSound(
   kind: ActionSoundKind,
   volume: number,
   repeatCount = 1,
-  options: { forceFallback?: boolean } = {},
+  options: { forceFallback?: boolean; delay?: number } = {},
 ): void {
+  if (volume <= 0) return;
+  if (isActionClip(kind)) {
+    playActionClip(kind, volume, repeatCount, options.delay);
+    return;
+  }
   const premiumCue = premiumCueForActionSound(kind);
   if (premiumCue) {
     playPremiumWithFallback(
@@ -156,11 +174,29 @@ export function playActionCueSound(
   playSyntheticActionCueSound(kind, volume, repeatCount);
 }
 
+function playActionClip(
+  cue: ActionClip,
+  volume: number,
+  intensity: number,
+  delay = 0,
+) {
+  void premiumAudioEngine
+    .play(cue, volume, { intensity, delay })
+    .then((played) => {
+      if (!played) console.error("netgrid_audio_clip_unavailable", { cue });
+    });
+}
+
 export function playPremiumAudioCue(
   cue: PremiumAudioCueKey,
   volume: number,
   options: { forceFallback?: boolean; intensity?: number } = {},
 ): void {
+  if (volume <= 0) return;
+  if (isActionClip(cue)) {
+    playActionClip(cue, volume, options.intensity ?? 1);
+    return;
+  }
   const fallback = () => {
     if (cue === "match-start") {
       playSyntheticMatchStartJingle(volume);
@@ -187,14 +223,6 @@ function playSyntheticActionCueSound(
   const context = audioContext();
   if (!context) return;
   const safeVolume = Math.min(1, Math.max(0, volume));
-  if (kind === "draw") {
-    playCardDrawSnap(context, safeVolume, repeatCount);
-    return;
-  }
-  if (kind === "credit") {
-    playCoinClink(context, safeVolume);
-    return;
-  }
   if (kind === "advance") {
     playAdvancementSound(context, safeVolume);
     return;
@@ -217,7 +245,7 @@ function playSyntheticActionCueSound(
     );
     gain.gain.exponentialRampToValueAtTime(0.0001, start + note.duration);
     oscillator.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(audioOutput(context, kind));
     oscillator.start(start);
     oscillator.stop(start + note.duration + 0.02);
   });
@@ -286,7 +314,9 @@ function syntheticActionSoundKind(kind: ActionSoundKind): ActionSoundKind {
   }
 }
 
-function actionSoundForPremiumCue(cue: PremiumAudioCueKey): ActionSoundKind {
+function actionSoundForPremiumCue(
+  cue: Exclude<PremiumAudioCueKey, ActionClip>,
+): ActionSoundKind {
   switch (cue) {
     case "runner-turn":
       return "runner_turn";
@@ -322,6 +352,7 @@ function actionSoundForPremiumCue(cue: PremiumAudioCueKey): ActionSoundKind {
 function scheduleTone(
   context: AudioContext,
   tone: {
+    group: "advance" | "match-start";
     start: number;
     frequency: number;
     endFrequency?: number;
@@ -347,7 +378,7 @@ function scheduleTone(
   );
   gain.gain.exponentialRampToValueAtTime(0.0001, tone.start + tone.duration);
   oscillator.connect(gain);
-  gain.connect(context.destination);
+  gain.connect(audioOutput(context, tone.group));
   oscillator.start(tone.start);
   oscillator.stop(tone.start + tone.duration + 0.02);
 }
@@ -356,6 +387,7 @@ function playAdvancementSound(context: AudioContext, volume: number): void {
   const now = context.currentTime;
   // A damped mechanical contact settles into two overlapping notes a major third apart.
   scheduleTone(context, {
+    group: "advance",
     start: now,
     frequency: 250,
     endFrequency: 155,
@@ -364,6 +396,7 @@ function playAdvancementSound(context: AudioContext, volume: number): void {
     type: "triangle",
   });
   scheduleTone(context, {
+    group: "advance",
     start: now + 0.075,
     frequency: 293.66,
     duration: 0.41,
@@ -371,6 +404,7 @@ function playAdvancementSound(context: AudioContext, volume: number): void {
     type: "triangle",
   });
   scheduleTone(context, {
+    group: "advance",
     start: now + 0.095,
     frequency: 369.99,
     duration: 0.46,
@@ -399,7 +433,7 @@ function playDamageLaserBursts(
     );
     laserGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.12);
     laser.connect(laserGain);
-    laserGain.connect(context.destination);
+    laserGain.connect(audioOutput(context, "damage"));
     laser.start(start);
     laser.stop(start + 0.13);
 
@@ -415,89 +449,9 @@ function playDamageLaserBursts(
     );
     sparkGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.045);
     spark.connect(sparkGain);
-    sparkGain.connect(context.destination);
+    sparkGain.connect(audioOutput(context, "damage"));
     spark.start(start);
     spark.stop(start + 0.05);
-  }
-}
-
-function playCoinClink(context: AudioContext, volume: number): void {
-  const now = context.currentTime;
-  [
-    { frequency: 2100, offset: 0 },
-    { frequency: 2800, offset: 0.055 },
-    { frequency: 2400, offset: 0.125 },
-  ].forEach(({ frequency, offset }) => {
-    const start = now + offset;
-    // Inharmonic partials and sharp attacks give each small impact a metallic
-    // ring; the whole coin cluster stays short regardless of credit amount.
-    [1, 2.76].forEach((ratio, partial) => {
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      const duration = partial === 0 ? 0.13 : 0.065;
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(frequency * ratio, start);
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(
-        Math.max(0.0001, volume * (partial === 0 ? 0.075 : 0.025)),
-        start + 0.002,
-      );
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start(start);
-      oscillator.stop(start + duration + 0.01);
-    });
-  });
-}
-
-function playCardDrawSnap(
-  context: AudioContext,
-  volume: number,
-  repeatCount: number,
-): void {
-  const safeCount = Math.min(5, Math.max(1, Math.floor(repeatCount)));
-  for (let index = 0; index < safeCount; index += 1) {
-    const start = context.currentTime + index * 0.085;
-    const noiseBuffer = context.createBuffer(
-      1,
-      Math.max(1, Math.floor(context.sampleRate * 0.035)),
-      context.sampleRate,
-    );
-    const samples = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < samples.length; i += 1) {
-      const decay = 1 - i / samples.length;
-      samples[i] = (Math.random() * 2 - 1) * decay;
-    }
-    const noise = context.createBufferSource();
-    const noiseGain = context.createGain();
-    const highpass = context.createBiquadFilter();
-    noise.buffer = noiseBuffer;
-    highpass.type = "highpass";
-    highpass.frequency.setValueAtTime(1800, start);
-    noiseGain.gain.setValueAtTime(Math.max(0.0001, volume * 0.14), start);
-    noiseGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.045);
-    noise.connect(highpass);
-    highpass.connect(noiseGain);
-    noiseGain.connect(context.destination);
-    noise.start(start);
-    noise.stop(start + 0.05);
-
-    const click = context.createOscillator();
-    const clickGain = context.createGain();
-    click.type = "square";
-    click.frequency.setValueAtTime(1220, start);
-    click.frequency.exponentialRampToValueAtTime(520, start + 0.035);
-    clickGain.gain.setValueAtTime(0.0001, start);
-    clickGain.gain.exponentialRampToValueAtTime(
-      Math.max(0.0001, volume * 0.07),
-      start + 0.004,
-    );
-    clickGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.04);
-    click.connect(clickGain);
-    clickGain.connect(context.destination);
-    click.start(start);
-    click.stop(start + 0.055);
   }
 }
 
@@ -508,20 +462,6 @@ function actionSoundPattern(kind: ActionSoundKind): Array<{
   type: OscillatorType;
 }> {
   switch (kind) {
-    case "draw":
-      return [{ frequency: 660, duration: 0.11, gain: 0.07, type: "sine" }];
-    case "install_hidden":
-      return [{ frequency: 185, duration: 0.12, gain: 0.05, type: "triangle" }];
-    case "install_known":
-      return [
-        { frequency: 262, duration: 0.05, gain: 0.045, type: "triangle" },
-        { frequency: 392, duration: 0.08, gain: 0.04, type: "triangle" },
-      ];
-    case "play":
-      return [
-        { frequency: 440, duration: 0.09, gain: 0.06, type: "sine" },
-        { frequency: 554, duration: 0.1, gain: 0.05, type: "sine" },
-      ];
     case "rez":
       return [
         { frequency: 110, duration: 0.08, gain: 0.055, type: "sawtooth" },
@@ -540,11 +480,6 @@ function actionSoundPattern(kind: ActionSoundKind): Array<{
       return [
         { frequency: 523, duration: 0.1, gain: 0.07, type: "sine" },
         { frequency: 784, duration: 0.14, gain: 0.06, type: "sine" },
-      ];
-    case "trash":
-      return [
-        { frequency: 196, duration: 0.055, gain: 0.055, type: "sawtooth" },
-        { frequency: 98, duration: 0.12, gain: 0.035, type: "triangle" },
       ];
     case "gain_tag":
       return [

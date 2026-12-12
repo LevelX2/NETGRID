@@ -32,24 +32,28 @@ export function localActionSoundKey(
 export function localActionSoundKind(
   action: LegalAction,
 ): ActionSoundKind | undefined {
-  if (action.type === "end_turn") return undefined;
-  const visibility =
-    action.side === "corp" &&
-    (action.type === "install_card" || action.type === "advance_card")
-      ? "redacted"
-      : "public";
-  return actionSoundForActionType(action.type, visibility) ?? "choice";
+  // These acknowledgements are final. Choices, installs, abilities and run
+  // outcomes need the resolved public event, including any deferral.
+  switch (action.type) {
+    case "advance_card":
+    case "gain_credit":
+    case "play_event":
+    case "play_operation":
+      return actionSoundForActionType(action.type, "public");
+    default:
+      return undefined;
+  }
 }
 
 export function resourceEffectSounds(event: PublicGameEvent): Array<{
-  sound: "credit" | "draw";
+  sound: "credit" | "draw" | "credit_loss";
   soundCount: number;
 }> {
   const primarySound = actionSoundForActionType(
     eventActionType(event),
     "public",
   );
-  const counts = new Map<"credit" | "draw", number>();
+  const counts = new Map<"credit" | "draw" | "credit_loss", number>();
   for (const effect of event.publicPayload.resolvedEffects ?? []) {
     const amount = effect.amount;
     if (
@@ -64,13 +68,15 @@ export function resourceEffectSounds(event: PublicGameEvent): Array<{
         ? "credit"
         : effect.kind === "draw_cards"
           ? "draw"
-          : undefined;
+          : effect.kind === "lose_credits"
+            ? "credit_loss"
+            : undefined;
     // Basic credit/draw actions already play their primary sound. Card effects
-    // are confirmed separately, even when the local play sound ran on submit.
+    // are confirmed separately, even when a local play acknowledgement sounded.
     if (!sound || sound === primarySound) continue;
     counts.set(
       sound,
-      sound === "credit" ? 1 : Math.min(5, (counts.get(sound) ?? 0) + amount),
+      sound !== "draw" ? 1 : Math.min(5, (counts.get(sound) ?? 0) + amount),
     );
   }
   return Array.from(counts, ([sound, soundCount]) => ({ sound, soundCount }));
