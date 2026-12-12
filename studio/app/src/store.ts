@@ -1,3 +1,8 @@
+import {
+  productionWait,
+  diagnoseProductionQueue,
+  resetProductionObservation,
+} from "./production-queue.ts";
 import * as basicDesignOrders from "./basic-design-orders.ts";
 import * as productionOrders from "./production-orders.ts";
 import * as projectAcceptance from "./project-acceptance.ts";
@@ -584,6 +589,7 @@ export class StudioStore {
       this.writeMeta("state", state);
       this.writeMeta("sources", bundle);
       this.writeMeta("runtime-revision", options.runtimeRevision ?? null);
+      resetProductionObservation(this);
       this.writeMeta("owner", this.owner());
       this.event(
         "controller.started",
@@ -7093,86 +7099,6 @@ export class StudioStore {
     }
     if (changed) this.writeMeta("basic-design", data);
   }
-  private idleSince?: number;
-  private diagnoseQueue(
-    state: State,
-    data: BasicDesignState,
-    dispatched: boolean,
-  ) {
-    if (!this.production?.workerRoot) return;
-    const running = state.tasks.filter((t) => t.status === "running");
-    const busy = running.filter(
-      (t) => t.basicDesign?.productionStage !== "illustration",
-    ).length;
-    const partial = running.length > 0;
-    const ready =
-      partial &&
-      busy < Math.min(3, state.run?.limits.concurrency ?? 0) &&
-      state.tasks.some(
-        (t) =>
-          t.status === "queued" &&
-          t.basicDesign?.productionStage === "implementation" &&
-          data.sessions.some(
-            (o) =>
-              o.runId === t.runId &&
-              o.status === "producing" &&
-              o.production?.sharedWorkspace &&
-              !o.production.savedWork &&
-              !o.production.personalImage,
-          ) &&
-          t.dependsOn.every((id) =>
-            state.tasks.some((d) => d.id === id && d.status === "accepted"),
-          ),
-      );
-    const pending =
-      dispatched || data.productionPaused || (partial && !ready)
-        ? []
-        : data.sessions.filter(
-            (o) =>
-              o.production && ["producing", "attention"].includes(o.status),
-          );
-    const prior = this.readMeta<string>("production-stall");
-    if (
-      !pending.length ||
-      state.tasks.some(
-        (t) =>
-          t.status === "queued" &&
-          t.retryAt &&
-          t.retryAt > this.now() &&
-          pending.some((o) => o.runId === t.runId),
-      )
-    ) {
-      delete this.idleSince;
-      if (prior) this.writeMeta("production-stall", null);
-      return;
-    }
-    this.idleSince ??= this.now();
-    if (this.now() - this.idleSince < 60000) return;
-    const blocked = pending.flatMap((o) =>
-      state.tasks
-        .filter(
-          (t) =>
-            t.runId === o.runId &&
-            (t.status === "failed" || t.status === "stale"),
-        )
-        .map((t) => o.title + " (" + (t.error?.code ?? t.status) + ")"),
-    );
-    const reason =
-      (partial
-        ? `Seit mindestens einer Minute sind nur ${busy} von ${state.run?.limits.concurrency} Plätzen belegt, obwohl Codeaufträge warten. `
-        : "Seit mindestens einer Minute kein ausführbarer Produktionsschritt. ") +
-      (blocked.length
-        ? blocked.join(", ")
-        : "Belegungen und Abhängigkeiten prüfen.");
-    if (prior !== reason) {
-      this.writeMeta("production-stall", reason);
-      this.event(
-        partial ? "production.underutilized" : "production.stalled",
-        null,
-        reason,
-      );
-    }
-  }
   claim(environment: unknown): { task: Task; input: AgentInput } | null {
     return this.transaction((state) => {
       const limit = state.run?.limits.concurrency ?? 0;
@@ -7255,11 +7181,12 @@ export class StudioStore {
           byRun.get(run.id),
         );
         if (selected) {
-          this.diagnoseQueue(state, data, true);
+          if (this.production?.workerRoot) resetProductionObservation(this);
           return selected;
         }
       }
-      this.diagnoseQueue(state, data, false);
+      if (this.production?.workerRoot)
+        diagnoseProductionQueue(this, state, data);
       return null;
     });
   }
@@ -7458,29 +7385,10 @@ export class StudioStore {
             ),
         )
       : undefined;
-    const capacityWait = state.tasks
-      .filter(
-        (t) =>
-          t.status === "queued" &&
-          t.retryAt &&
-          t.retryAt > this.now() &&
-          byActiveRun(t),
-      )
-      .map((t) => t.execution?.requested.model)
-      .filter(Boolean);
-    function byActiveRun(t: Task) {
-      return data.sessions.some(
-        (o) => o.runId === t.runId && o.status === "producing",
-      );
-    }
+    const waiting = productionWait(state.tasks, data, this.now());
     const available = (t: Task) => {
-      if (t.retryAt && t.retryAt > this.now()) return false;
+      if (waiting(t, !!pool?.parallel)) return false;
       if (!pool?.parallel) return true;
-      if (
-        t.execution?.requested.model &&
-        capacityWait.includes(t.execution.requested.model)
-      )
-        return false;
       if (t === code && !pool.workerSlot && !free) return false;
       if (
         t === layout &&
