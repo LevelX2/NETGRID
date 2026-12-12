@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "c672cc98e186bfd73d88577dffd75ba42488faf7bd2472d2bfa0d3e3d11fb73c",
+  "frameSHA256": "ab3dbbfc8bc47c87a3e029cf490c020bd15f745662cee61409847ebaee3b4ac0",
   "cards": [
     {
       "cardId": 622,
@@ -2336,6 +2336,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-c68-en-c101c8ca8ad280da.webp",
         "sha256": "c101c8ca8ad280da52af1de6eb02ea13fcffb3947c899e21d8b1b64d53e9a9f8"
+      }
+    },
+    {
+      "cardId": 1242,
+      "printingId": "maintenance_window_mw-r71",
+      "title": {
+        "de": "Werkstatt unter Gleis vier",
+        "en": "Workshop Under Track Four"
+      },
+      "artifactHash": "b7bebc924e481353efcb0d0e6dc8c7e33d9e52c8a5f9d3efb282cff28d5c7213",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r71-de-9c11180721bbf953.webp",
+        "sha256": "9c11180721bbf953f15b5edcab5be376a942574ff2005fb10f5c3da7c4481399"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r71-en-6c9f1caf91edccb3.webp",
+        "sha256": "6c9f1caf91edccb362b1f23ca6e8485e2bb91588e519e5cc6028c47b69330042"
       }
     }
   ]
