@@ -3714,7 +3714,11 @@ function appendGenericTargetProfile(
 
 function appendTypedCondition(
   conditions: NonNullable<AiCardHint["conditions"]>,
-  condition: PlanningAbility["condition"],
+  condition:
+    | PlanningAbility["condition"]
+    | NonNullable<
+        PlanningEntry["planning"]["engine"]["accessEffects"]
+      >[number]["condition"],
 ): void {
   if (condition === undefined) return;
   if (condition.kind === "all_of") {
@@ -3727,6 +3731,13 @@ function appendTypedCondition(
     condition.kind === "runner_tags_at_least"
   )
     conditions.push({ kind: "requires_runner_tagged" });
+  if (condition.kind === "runner_has_installed_cards")
+    conditions.push({
+      kind:
+        condition.target === "hardware"
+          ? "requires_installed_hardware"
+          : "requires_installed_program",
+    });
   if (condition.kind === "source_has_hosted_credits")
     conditions.push({ kind: "requires_credit_pool" });
   if (condition.kind === "source_has_advancement_counters")

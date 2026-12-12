@@ -1315,6 +1315,7 @@ export type ChoicePresentationKey =
   | "generic_confirm"
   | "run_start_exposure"
   | "generic_select_cards"
+  | "trash_own_installed_cards"
   | "corp_draw_extra_then_bottom_one"
   | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
@@ -3718,6 +3719,8 @@ export type GameState = {
       | "access_program_trash_by_advancement"
       | "access_daemon_trash";
     targetCardType: "resource" | "hardware" | "program" | "daemon";
+    chooser?: "corp" | "runner";
+    usesAdvancement?: boolean;
     minimumTargets: number;
     maximumTargets: number;
     selectionOrdering: "ordered" | "unordered";

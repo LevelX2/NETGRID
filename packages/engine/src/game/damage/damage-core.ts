@@ -179,6 +179,9 @@ export function openRunnerInstalledTrashPreventionWindow(
       ? (legalAction.payload.sourceDefinitionId as CardDefinitionId)
       : undefined,
   );
+  if (typeof legalAction.payload?.accessTrashUsesAdvancement === "boolean")
+    event.payload.accessTrashUsesAdvancement =
+      legalAction.payload.accessTrashUsesAdvancement;
   return openEventModificationWindow(state, event, legalAction);
 }
 

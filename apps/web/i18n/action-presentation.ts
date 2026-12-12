@@ -344,7 +344,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptRunnerDrawTax: "{card}: pay 1 credit or take 1 tag?",
   choicePromptRunStartExposure:
     "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
+  actionTrashSourceAndGain: "Trash this card: gain {amount} {credits}",
   choicePromptGenericSelectCards: "Select cards",
+  choicePromptTrashOwnInstalledCards:
+    "Choose {count} of your installed cards to trash",
   choicePromptUniqueCleanup: "Choose the Unique copy to keep; trash the others",
   choiceUniqueKeepCopy: "{card}: keep copy {amount}",
   choiceUniqueKeepNew: "{card}: keep newly installed copy {amount}",
@@ -1008,7 +1011,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax: "{card}: 1 Credit zahlen oder 1 Tag nehmen?",
   choicePromptRunStartExposure:
     "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
+  actionTrashSourceAndGain: "Diese Karte trashen: {amount} {credits} erhalten",
   choicePromptGenericSelectCards: "Karten auswählen",
+  choicePromptTrashOwnInstalledCards:
+    "Wähle {count} eigene installierte Karte(n) zum Trashen",
   choicePromptUniqueCleanup:
     "Unique-Kopie zum Behalten wählen; die übrigen werden getrasht",
   choiceUniqueKeepCopy: "{card}: Kopie {amount} behalten",
@@ -1678,7 +1684,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax: "{card} : payer 1 crédit ou prendre 1 tag ?",
   choicePromptRunStartExposure:
     "Exposer {count} glaces non activées pour {credits} crédit(s) et mettre la source en maintenance, ou renoncer",
+  actionTrashSourceAndGain: "Effacer cette carte : gagner {amount} {credits}",
   choicePromptGenericSelectCards: "Choisir des cartes",
+  choicePromptTrashOwnInstalledCards:
+    "Choisissez {count} de vos cartes installées à effacer",
   choicePromptUniqueCleanup:
     "Choisir l’exemplaire Unique à conserver ; détruire les autres",
   choiceUniqueKeepCopy: "{card} : conserver l’exemplaire {amount}",

@@ -497,7 +497,12 @@ export type CardAccessEffectImplementation = {
     | "any_rez_state";
   ignoreIfAccessedFrom?: readonly CardAccessZone[];
   revealIfAccessedFrom?: readonly Extract<CardAccessZone, "rd">[];
-  condition?: CardConditionImplementation;
+  condition?:
+    | CardConditionImplementation
+    | {
+        kind: "runner_has_installed_cards";
+        target: "program" | "hardware" | "daemon";
+      };
   cost?:
     | { kind: "corp_may_pay_credits"; amount: number }
     | { kind: "tap_source" }
@@ -540,6 +545,8 @@ export type CardAccessEffectStepImplementation =
     }
   | {
       kind: "trash_installed_runner_cards";
+      /** The Corp chooses unless this effect explicitly delegates to the Runner. */
+      chooser?: "corp" | "runner";
       target: "program" | "hardware" | "daemon";
       amount:
         | number

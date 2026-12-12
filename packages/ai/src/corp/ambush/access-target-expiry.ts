@@ -1,4 +1,5 @@
-import type { RunId } from "@netgrid/shared";
+import type { RunId, LegalAction } from "@netgrid/shared";
+import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import { isRunId } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -39,6 +40,37 @@ export function currentPaidAccessEffect(
   )
     return undefined;
   return effect;
+}
+
+/** Consume the already bound option; never choose again while pricing a step. */
+export function currentAccessPaymentChoicePrice(
+  input: AiDecisionInput,
+  action: LegalAction,
+  selectedOptionIds?: readonly string[],
+): { credits: number } | undefined {
+  const choice = input.playerView.pendingChoice;
+  if (
+    !selectedOptionIds ||
+    input.side !== "corp" ||
+    !choice?.source.startsWith("p3_35.access_payment:")
+  )
+    return;
+  const pay = choice.options.find((o) => o.id === "pay"),
+    price = pay?.metadata?.creditCost;
+  if (
+    typeof price !== "number" ||
+    !Number.isSafeInteger(price) ||
+    price < 0 ||
+    !currentPaidAccessEffect(choice, price) ||
+    exactCurrentChoiceAction(input, choice) !== action ||
+    selectedOptionIds.length !== 1 ||
+    !["pay", "decline"].includes(selectedOptionIds[0]!) ||
+    !choice.options.some(
+      (o) => o.id === selectedOptionIds[0] && o.selectable !== false,
+    )
+  )
+    throw Error("corp_access_payment_step_price_unbound");
+  return { credits: selectedOptionIds[0] === "pay" ? price : 0 };
 }
 
 /** A strength penalty cannot survive the Engine's already bound Run-end

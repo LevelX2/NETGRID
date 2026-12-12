@@ -131,6 +131,23 @@ export function projectKnownCorpCardAccessEffect(params: {
           ...evidence,
           "known_access_effect_advancement_threshold_not_met",
         ]);
+    } else if (accessEffect.condition.kind === "runner_has_installed_cards") {
+      const target = accessEffect.condition.target;
+      if (
+        !runnerRig.some(
+          (c) =>
+            c.known &&
+            (target === "daemon"
+              ? c.type === "program" && c.subtypes?.includes("daemon")
+              : c.type === target),
+        )
+      )
+        return result(
+          params.sourceDefinitionId,
+          runnerRig.some((c) => !c.known) ? "unknown" : "not_applicable",
+          0,
+          [...evidence, "known_access_effect_no_known_installed_targets"],
+        );
     } else {
       return result(params.sourceDefinitionId, "unknown", 0, [
         ...evidence,

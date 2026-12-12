@@ -93,7 +93,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   440: "3 Credits hinterlegen",
   441: "Alle hinterlegten Credits nehmen",
   445: "Bis zu drei Tags entfernen",
-  450: "Oberste Karte aus der Ablage auf die Hand nehmen",
+  450: "Oberste Karte der Ablage auf die Hand nehmen",
   454: "Trashen",
   455: "Oberste vier Karten nach Preps und Ressourcen durchsuchen",
   456: "Einen Tag entfernen",
@@ -135,13 +135,13 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   666: "Entwicklungsmarker verschieben",
   731: "Lastregler: +4 Stärke für diese Begegnung",
   742: "Ziehe 2 Karten",
-  751: "Trace endgültig erfolglos beenden",
-  753: "Offene Node oder offenes Upgrade aus dem Archiv installieren",
+  751: "Aufspürversuch endgültig erfolglos beenden",
+  753: "Offenen Datenknoten oder offenes Upgrade aus dem Archiv installieren",
   758: "Programm vor der Begegnung installieren",
   759: "Erhalte 2 Credits",
   760: "Erhalte 4 Credits und beginne einen Run",
   765: "Installiertes Programm gegen Handprogramm austauschen",
-  771: "Programm ohne Icebreaker suchen",
+  771: "Programm ohne ICE-Brecher suchen",
   772: "Offenes Programm aus der Ablage zurückholen",
   778: "Bruchlinie: −3 ICE-Stärke für diese Begegnung",
   781: "Ungerezztes ICE exposen",
@@ -175,7 +175,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   872: "Basisverbindung 2 verwenden",
   873: "Für 2 Karten zerstören",
   877: "Erhalte 2 Credits",
-  878: "Überlastung für +3 Trace-Basisstärke",
+  878: "Überlastung für +3 Basisstärke beim Aufspürversuch",
   882: "Creditreserve auffüllen",
   884: "Karte opfern: 1 Entwicklungsmarker legen",
   885: "Ziehe 3 Karten",
@@ -397,6 +397,7 @@ export function localizedCardCapabilityActionLabel(
     "type" | "abilityRef" | "payload" | "source" | "costs"
   >,
   locale: AppLocale,
+  context: "action" | "card" = "action",
 ): string | null {
   if (
     action.payload?.cardImplementationEffectKind ===
@@ -607,6 +608,20 @@ export function localizedCardCapabilityActionLabel(
       credits: actionPresentationNoun(locale, "credit", gain),
     });
   }
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.effectKind === "gain_credits" &&
+    action.payload.cardImplementationTrashSourceCost === true &&
+    action.payload.cardImplementationTakesHostedCredits !== true
+  ) {
+    const count = action.payload.gainCreditsAmount;
+    if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 0)
+      throw Error("card_action_credit_gain_amount_missing");
+    return actionPresentationText(locale, "actionTrashSourceAndGain", {
+      amount: count,
+      credits: actionPresentationNoun(locale, "credit", count),
+    });
+  }
   const capabilityId = cardCapabilityIdForAction(action);
   if (
     action.type === "activated_card_ability" &&
@@ -629,16 +644,39 @@ export function localizedCardCapabilityActionLabel(
       throw new Error(
         `card_action_invalid_hosted_credit_take_amount:${capabilityId}`,
       );
-    return actionPresentationText(locale, "actionTakeCreditsFromThisCard", {
-      card: "BBS Whispering Campaign",
-      count,
-      credits: actionPresentationNoun(locale, "credit", count),
-    });
+    return sourcePrefixedCapabilityLabel(
+      actionPresentationText(locale, "actionTakeCreditsFromThisCard", {
+        card: "BBS Whispering Campaign",
+        count,
+        credits: actionPresentationNoun(locale, "credit", count),
+      }),
+      locale,
+      context,
+    );
   }
-  return capabilityId
+  const label = capabilityId
     ? (COMPACT_CARD_CAPABILITY_LABELS[locale][capabilityId] ??
-        localizedCardCapabilityLabel(capabilityId, locale))
+      localizedCardCapabilityLabel(capabilityId, locale))
     : null;
+  return sourcePrefixedCapabilityLabel(label, locale, context);
+}
+
+/** Apply only where the producer includes a source name, never to generic
+ * effect/cost labels such as "Trash this card: gain …". */
+function sourcePrefixedCapabilityLabel(
+  label: string | null,
+  locale: AppLocale,
+  context: "action" | "card",
+): string | null {
+  if (
+    !label ||
+    context === "action" ||
+    label.startsWith(
+      actionPresentationText(locale, "actionEnterMaintenance") + ":",
+    )
+  )
+    return label;
+  return /^[^:]+:\s*(.+)$/.exec(label.trim())?.[1] ?? label;
 }
 
 export function localizedCardCapabilityLabel(
