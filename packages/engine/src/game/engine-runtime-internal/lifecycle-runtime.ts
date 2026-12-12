@@ -381,6 +381,7 @@ export function createLifecycleRuntime(
     void _hostedOn;
     const faceup = visibility === "preserve" ? instance.faceup : true;
     deps.removeFromAllZones(state, cardId);
+    delete withoutHost.publiclyKnownInstallation;
     state.corp.archives.push(cardId);
     state.cardInstances[cardId] = {
       ...deps.withoutVariableIceState(withoutHost),
@@ -740,6 +741,9 @@ export function createLifecycleRuntime(
       const damageDraw = state.pendingFirstDamageRewards?.drawing;
       if (damageDraw?.drawSequenceId === sequence.sequenceId)
         damageDraw.drawnCount = sequence.drawnCardIds.length;
+      const installationDraw = state.pendingRunnerInstallationRewards?.drawing;
+      if (installationDraw?.drawSequenceId === sequence.sequenceId)
+        installationDraw.drawnCount = sequence.drawnCardIds.length;
       const maintenanceDraw = state.pendingNormalMaintenanceRewards?.drawing;
       if (maintenanceDraw?.drawSequenceId === sequence.sequenceId)
         maintenanceDraw.drawnCount = sequence.drawnCardIds.length;

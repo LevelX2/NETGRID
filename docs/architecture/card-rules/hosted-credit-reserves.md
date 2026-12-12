@@ -59,7 +59,22 @@ jede gebrochene Subroutine auch bei Gruppenbrüchen und bezahlter Fortsetzung.
 `source_has_hosted_credits`. Die gültigen Optionen sind alle ganzen Mengen
 von null bis zum Minimum aus Effektmaximum und vorhandenem Vorrat.
 Leere Quellen öffnen keine Auswahl. Null ist ein ausdrücklich gültiger
-Verzicht; das Leeren trasht die Quelle nicht.
+Verzicht. Die unabhängige `restrictedHostedCreditSource.onEmpty`-Angabe
+bestimmt, ob die Quelle bei Entleerung erhalten bleibt oder getrasht wird.
+Eine leere `usableFor`-Liste erlaubt keine direkte Zahlung. ICE-Rezangebote
+lesen nur Quellen mit dem tatsächlichen Zweck `rez_ice`.
+
+Der gemeinsame Korp-Leercheckpoint `hosted-credit-checkpoint.ts` prüft
+aktive `corp_rezzed_root`-Quellen nach der vollständigen Aktion, also nach
+der Rezbefüllung. Er verwendet den bestehenden Interpretereffekt
+`trash_source_when_empty`, dessen Zonenowner und öffentliche Ergebnisse.
+Er gilt auch nach fremder Entleerung; ungerezzte oder abgeschaltete Quellen
+bleiben bestehen. Er erzeugt keine Restgutschrift.
+
+Startzugentnahmen bleiben während ihrer gesamten Reihenfolge und Mengenwahl
+im normalen Startzugfenster. Der gemeinsame Credit-Gain-Owner schließt dort
+Investment-Firm-Umleitungen aus. Die Auswahlfortsetzung erhält dieses
+Timing; sie wird nicht als gewöhnliche Hauptzugaktivierung ausgeführt.
 
 `hosted-credit-withdrawal.ts` bindet Quelle, Definition, Choice-ID,
 StateVersion und vollständige Optionen. Nach erneuter Prüfung führt der
@@ -67,6 +82,29 @@ bestehende Take-Owner die gewählte Menge aus. Der gemeinsame
 Startzugresolver setzt anschließend seine Reihenfolge fort, ohne den
 bereits begonnenen Trigger erneut auszulösen. Mehrere Kopien bleiben
 eigenständige Quellen.
+
+Umsetzungs- und Prüfplan für endliche Startzugreserven:
+
+- CardSpec: Rezladung, Startmaximum und Leerungsfolge sind unabhängig.
+  `north-quay-leasing.test.ts` prüft 0/1/2/3, andere Maxima, Restmengen,
+  Nullzahlung, Installation, erneuten Rez, Kopien, Quellenaktivität,
+  externe Entleerung, ungültige Choices, den Ausschluss direkter ICE-Zahlungen
+  aus diesem Vorrat und Replay.
+- Engineowner: Lifecycle-Start → `hosted-credit-withdrawal.ts` →
+  `card-implementation-effect-adapters.ts` → Credit-Gain-/Zonenowner;
+  `action-runtime-bootstrap.ts` führt den gemeinsamen Leercheckpoint aus.
+  Feste Kampagnen und der normale Nicht-Start-Gewinn bleiben Gegenfälle.
+- KI: `corp.economy` verwendet den bestehenden endlichen Aufbaupfad;
+  `hostedWithdrawalProfile` verbindet dessen reine Rezreserve mit dem
+  bestehenden Mengenowner. Eine geleerte Quelle ohne andere Funktion hat
+  keinen künftigen Ertrag. `north-quay-leasing.native.test.ts` führt echte
+  Installations-, Rez- und Auszahlungsköpfe samt Restmenge aus und prüft
+  fehlende heutige Rezliquidität als Gegenfall.
+- Darstellung: `public-hosted-credit-withdrawal-context.ts` bindet das
+  Ergebnis an die zuvor öffentliche Quelle, auch nach deren Selbsttrash.
+  `north-quay-leasing-presentation.test.tsx` prüft native/nummerierte
+  Optionen und gerenderte Chronik für DE/EN/FR aus beiden Sichten,
+  einschließlich Nullmenge, verbleibendem Vorrat und Leerungsgrund.
 
 ## Aktivierte Mengenwahl
 

@@ -86,10 +86,9 @@ import {
   type FortPassWindowHost,
 } from "./fort-pass-window";
 import {
-  isTokyoUnsuccessfulRunSource,
   fortTraceBitPoolSource,
   runnerCanUseBreakerOnCurrentFort,
-  tokyoUnsuccessfulRunAmountForCard,
+  unsuccessfulRunCreditProfileForCard,
   type FortRunSideFamiliesHost,
 } from "./fort-run-side-families";
 import {
@@ -1104,13 +1103,8 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           host.callbacks.virusCounterImplementationForCard(state, cardId),
       },
       aftermath: {
-        tokyoUnsuccessfulRunAmountForCard: (cardId) =>
-          tokyoUnsuccessfulRunAmountForCard(
-            fortRunSideFamiliesHostForState(state),
-            cardId,
-          ),
-        isTokyoUnsuccessfulRunSource: (cardId) =>
-          isTokyoUnsuccessfulRunSource(
+        unsuccessfulRunCreditProfileForCard: (cardId) =>
+          unsuccessfulRunCreditProfileForCard(
             fortRunSideFamiliesHostForState(state),
             cardId,
           ),

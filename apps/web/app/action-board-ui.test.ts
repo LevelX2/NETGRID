@@ -802,15 +802,17 @@ describe("localized action presentation", () => {
         targetCardDefinitionId: 248,
         runnerAbility: "boost_icebreaker_for_run",
         strengthBoostAmount: 2,
+        strengthBoostMode: "safe",
+        strengthBoostDuration: "current_run",
       },
     );
 
     expect(
       actionButtonLabelWithoutCatalog(action, TEST_CARD_PRESENTATIONS, "en"),
-    ).toBe("Lockjaw: give Jackhammer +2 strength for this run");
+    ).toBe("Give Jackhammer +2 strength for this run");
     expect(
       actionButtonLabelWithoutCatalog(action, TEST_CARD_PRESENTATIONS, "fr"),
-    ).toBe("Lockjaw : donner +2 de force à Jackhammer pour ce piratage");
+    ).toBe("Donner +2 de force à Jackhammer pour ce piratage");
   });
 
   it("localizes common structured choices and adjacent run presentation", () => {

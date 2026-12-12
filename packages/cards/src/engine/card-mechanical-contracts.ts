@@ -115,6 +115,14 @@ export type CardMechanicalDefinition = {
     effect: { kind: "draw_cards"; amount: number };
     visibility: "public";
   };
+  /** One shared first event across both card types and immediate origins. */
+  runnerInstallationReward?: {
+    availability: "runner_installed";
+    trigger: "first_own_program_or_hardware_from_heap_or_spare_parts";
+    optional: true;
+    effect: { kind: "draw_cards"; amount: number };
+    visibility: "public";
+  };
   /** Optional per-copy draw after the first actual Runner damage event of either turn. */
   firstDamageReward?: {
     availability: "runner_installed";
@@ -185,7 +193,20 @@ export type CardMechanicalDefinition = {
     cost: { tap?: true; trashSelf?: true };
     target: "installed_runner_icebreaker";
     amount: number;
-    duration: "current_run";
+    /** Both alternatives share one use per physical source and run. */
+    dieAlternative?: { sides: 6; successAtLeast: number; amount: number };
+    duration: "current_run" | "current_encounter";
+    visibility: "public";
+  };
+  /** Public inactive ICE bound to a source, deployed at the final fort window. */
+  corpIceReserve?: {
+    fromZone: "archives";
+    target: "ice";
+    capacity: 1;
+    prepareActions: 1;
+    installWindow: "before_successful_run_finalizes_on_this_fort";
+    installDiscount: number;
+    onSourceLeave: "return_to_archives_faceup";
     visibility: "public";
   };
   /** Open, inactive, source-bound reserve; normal program installation after a turn boundary. */
@@ -198,6 +219,36 @@ export type CardMechanicalDefinition = {
     wait: "before_current_turn";
     installDiscount: number;
     installActions: 1;
+    onSourceLeave: "return_to_heap";
+    visibility: "public";
+  };
+  /** An action binds an inactive heap card; the installed source supplies its MU. */
+  runnerSparePartMemory?: {
+    timing: "owner_main_outside_run";
+    fromZone: "heap";
+    target: "hardware" | "program";
+    capacity: 1;
+    actions: number;
+    memoryBonus: number;
+    onSourceLeave: "return_to_heap";
+    visibility: "public";
+  };
+  /** Open spare with independent acquisition cost and next-turn settlement options. */
+  runnerReserveTrade?: {
+    timing: "owner_main_outside_run";
+    fromZone: "grip" | "heap";
+    /** Optional cost: trash one different card of this subtype from the grip. */
+    trashGripSubtype?: string;
+    target: readonly ("program" | "hardware")[];
+    capacity: 1;
+    actions: number;
+    resolveAt: "next_owner_turn_start";
+    /** null disables selling; zero is a legal sale with no base income. */
+    saleCredits: number | null;
+    /** Omitted: return to grip. Present: keep the spare for a later owner turn. */
+    retainOnDecline?: true;
+    installDiscount: number;
+    installActions: 0;
     onSourceLeave: "return_to_heap";
     visibility: "public";
   };
@@ -327,6 +378,7 @@ type AddressableMechanicalFamilyKey =
   | "rezTargetBinding"
   | "maintenanceEntryCreditReward"
   | "normalMaintenanceReward"
+  | "runnerInstallationReward"
   | "firstDamageReward"
   | "normalAdvanceReward"
   | "printedSubroutines"
@@ -336,7 +388,10 @@ type AddressableMechanicalFamilyKey =
   | "runnerCounterEffects"
   | "runnerEventLongtail"
   | "runnerEventTargetedEffect"
+  | "corpIceReserve"
   | "runnerProgramReserve"
+  | "runnerSparePartMemory"
+  | "runnerReserveTrade"
   | "runnerProgramSwap"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
@@ -378,6 +433,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "maintenance"
     | "maintenanceEntryCreditReward"
     | "normalMaintenanceReward"
+    | "runnerInstallationReward"
     | "firstDamageReward"
     | "normalAdvanceReward"
     | "modifiers"
@@ -395,7 +451,10 @@ type CanonicalMechanicalFamilies = Omit<
     | "icebreakerSubtypeChange"
     | "runnerRunStrengthBoost"
     | "runnerEventTargetedEffect"
+    | "corpIceReserve"
     | "runnerProgramReserve"
+    | "runnerSparePartMemory"
+    | "runnerReserveTrade"
     | "runnerProgramSwap"
     | "damagePreventionSources"
     | "flatlineReplacementSources"

@@ -1,4 +1,5 @@
 import type { CardEffectFamilyInput } from "./family-runtime";
+import { prepareIceEncounter } from "../prepared-ice-encounters";
 
 export function executeHiddenInformationEffect(
   input: CardEffectFamilyInput,
@@ -49,6 +50,34 @@ export function executeHiddenInformationEffect(
         effect.insteadOfAccess,
       );
       mergePublicPayload(publicPayload, lookResult.publicPayload);
+      return true;
+    }
+    case "prepare_ice_encounter_strength": {
+      assertPublicVisibility(effect.kind, effect.visibility);
+      if (
+        effect.target !== "chosen_installed_ice" ||
+        !context.targetCardId ||
+        typeof effect.exposeUnrezzed !== "boolean" ||
+        (effect.exposeUnrezzed && !context.exposeInstalledCard)
+      )
+        throw Error("prepared_ice_effect_context_missing");
+      const change = prepareIceEncounter(
+        input.state,
+        context.sourceCardId,
+        context.targetCardId,
+        effect.amount,
+      );
+      mergePublicPayload(publicPayload, {
+        iceMeasurementChangesJson: JSON.stringify([change]),
+      });
+      if (
+        effect.exposeUnrezzed &&
+        !input.state.cardInstances[context.targetCardId]!.rezzed
+      )
+        mergePublicPayload(
+          publicPayload,
+          context.exposeInstalledCard!("any_installed").publicPayload,
+        );
       return true;
     }
     case "expose_installed_card": {

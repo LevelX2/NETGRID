@@ -1,3 +1,4 @@
+import { trashRunnerGripCardToHeap } from "../state/zone-mutation";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -226,8 +227,10 @@ function corpHqRetainPrice(
   sourceCardId: CardInstanceId,
 ): number {
   const definition = host.cards.definitionFor(sourceCardId);
-  const effects = engineCardByDefinitionId(definition.id)?.engine.abilities
-    ?.flatMap((ability) => ability.kind === "on_play" ? ability.effects : [])
+  const effects = engineCardByDefinitionId(definition.id)
+    ?.engine.abilities?.flatMap((ability) =>
+      ability.kind === "on_play" ? ability.effects : [],
+    )
     .filter((effect) => effect.kind === "corp_discard_hq_with_retain_payment");
   const effect = effects?.length === 1 ? effects[0] : undefined;
   if (
@@ -301,7 +304,11 @@ export function startCorpDiscardHqWithRetainPaymentChoice(
     };
     return { publicPayload: host.legalAction.payload ?? {} };
   }
-  startCorpHqRetainPaymentChoice(host, input.sourceCardId, input.retainCostPerCard);
+  startCorpHqRetainPaymentChoice(
+    host,
+    input.sourceCardId,
+    input.retainCostPerCard,
+  );
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     v1922RunnerEventAbility: "successful_hq_run_corp_pay_to_retain_hq",
@@ -1193,13 +1200,9 @@ function moveRunnerGripCardToHeap(
   host: HiddenZoneNonSearchChoiceHandlerHost,
   cardId: CardInstanceId,
 ): void {
-  host.zones.removeFromAllZones(cardId);
-  host.state.runner.heap.push(cardId);
-  host.state.cardInstances[cardId] = {
-    ...host.cards.mustInstance(cardId),
-    faceup: true,
-    zone: { side: "runner", zone: "heap" },
-  };
+  trashRunnerGripCardToHeap(host.state, cardId, (id) =>
+    host.zones.removeFromAllZones(id),
+  );
 }
 
 function moveRunnerInstalledCardToHeap(

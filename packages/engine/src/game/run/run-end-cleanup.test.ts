@@ -9,6 +9,8 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { captureUnsuccessfulRunCreditRewards } from "./run-end-counter-triggers";
+import { resolveRunEndCreditRewards } from "../economy/run-end-credit-rewards";
 import {
   clearEncounterTemporaryTraceCredits,
   handleRunEndCleanup,
@@ -86,6 +88,7 @@ function makeHost(
     definitions?: Record<string, CardDefinition>;
     tokyoSourceIds?: CardInstanceId[];
     tokyoAmount?: number;
+    runIncomeLimit?: "first_per_fort_per_runner_turn";
     dupreSourceIds?: CardInstanceId[];
     runEndTrashSourceIds?: CardInstanceId[];
     resolveRunnerInstalledProgramTrash?: (
@@ -178,6 +181,7 @@ function makeHost(
     },
     cardInstances: instances,
     runnerTurnRunHistory: { current: [], previous: null },
+    turnSerial: 1,
     run:
       options.run ??
       ({
@@ -344,9 +348,15 @@ function makeHost(
         virusImplementations[cardId],
     },
     aftermath: {
-      tokyoUnsuccessfulRunAmountForCard: (cardId) =>
-        tokyoSourceIds.has(cardId) ? (options.tokyoAmount ?? 2) : undefined,
-      isTokyoUnsuccessfulRunSource: (cardId) => tokyoSourceIds.has(cardId),
+      unsuccessfulRunCreditProfileForCard: (cardId) =>
+        tokyoSourceIds.has(cardId)
+          ? {
+              amount: options.tokyoAmount ?? 2,
+              ...(options.runIncomeLimit
+                ? { limit: options.runIncomeLimit }
+                : {}),
+            }
+          : undefined,
     },
     followups: {
       applySuccessfulRunEndCreditTriggers: () => ({ handled: false }),
@@ -385,6 +395,62 @@ function makeHost(
     cleanupDelayedCount: () => cleanupDelayedCount,
   };
 }
+
+describe("unsuccessful run income parameters at the common owner", () => {
+  it.each(
+    [1, 3].flatMap((amount) =>
+      [false, true].map((limited) => ({ amount, limited })),
+    ),
+  )(
+    "keeps amount $amount independent from limited=$limited across event and continuation",
+    ({ amount, limited }) => {
+      const f = makeHost({
+        tokyoAmount: amount,
+        ...(limited
+          ? { runIncomeLimit: "first_per_fort_per_runner_turn" as const }
+          : {}),
+      });
+      const run = f.state.run!;
+      const end = (successful: boolean) => {
+        captureUnsuccessfulRunCreditRewards(f.host, run, successful);
+        resolveRunEndCreditRewards(f.state, f.legalAction);
+      };
+      end(true);
+      expect(f.state.unsuccessfulRunnerTurnRuns).toBeUndefined();
+      end(false);
+      expect(f.state.corp.credits).toBe(4 + amount);
+      end(false);
+      expect(f.state.corp.credits).toBe(4 + amount * (limited ? 1 : 2));
+      f.state.runnerTurnRunHistory!.current = null; // Corp turn, irrespective of active priority.
+      f.state.turnSerial = 2;
+      const before = f.state.corp.credits;
+      end(false);
+      expect(f.state.corp.credits).toBe(before + (limited ? 0 : amount));
+      f.state.runnerTurnRunHistory!.current = [];
+      f.state.turnSerial = 3;
+      end(false);
+      expect(f.state.corp.credits).toBe(
+        before + (limited ? amount : 2 * amount),
+      );
+    },
+  );
+  it.each(["absent", "maintenance"] as const)(
+    "records the first failure with a %s source and does not reset it on restoration",
+    (mode) => {
+      const f = makeHost({ runIncomeLimit: "first_per_fort_per_runner_turn" });
+      const server = f.state.corp.servers[0]!;
+      if (mode === "absent") server.root = [];
+      else f.state.cardInstances.tokyo!.maintenance = true;
+      captureUnsuccessfulRunCreditRewards(f.host, f.state.run, false);
+      expect(f.state.pendingRunEndCreditRewards).toBeUndefined();
+      server.root = ["tokyo" as CardInstanceId];
+      delete f.state.cardInstances.tokyo!.maintenance;
+      captureUnsuccessfulRunCreditRewards(f.host, f.state.run, false);
+      expect(f.state.pendingRunEndCreditRewards).toBeUndefined();
+      expect(f.state.unsuccessfulRunnerTurnRuns?.serverIds).toEqual(["r1"]);
+    },
+  );
+});
 
 describe("multi-server success sequence run-end cleanup", () => {
   it("continues the sequence after an unsuccessful run and remembers the failure", () => {
@@ -1427,7 +1493,8 @@ describe("run end cleanup", () => {
       fixture.legalAction,
     );
 
-    expect(result.gainedCredits).toBe(3);
+    resolveRunEndCreditRewards(fixture.state, fixture.legalAction);
+    expect(result.handled).toBe(true);
     expect(fixture.state.corp.credits).toBe(7);
     expect(
       fixture.state.runnerTurnFlags?.successfulRunThisTurn,

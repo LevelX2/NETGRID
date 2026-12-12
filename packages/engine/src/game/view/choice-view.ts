@@ -235,7 +235,8 @@ export function visibleChoice(
             : {}),
           ...(value !== undefined ? { value } : {}),
           ...(choice.side === "runner" &&
-          choice.source === "runner.draw_then_optional_grip_install" &&
+          (choice.source === "runner.draw_then_optional_grip_install" ||
+            choice.source === "runner_start.reserve_trade") &&
           option.runnerInstallAction
             ? {
                 runnerInstallAction: structuredClone(
@@ -407,7 +408,8 @@ function isRunnerStackSearchChoice(choice: ChoiceRequest): boolean {
 function isRunnerStackArrangeChoice(choice: ChoiceRequest): boolean {
   return (
     choice.kind === "select_cards" &&
-    (choice.source.startsWith("v098.arrange_stack_top2") ||
+    (choice.source.startsWith("p3_37.look_top_stack_order_remainder:") ||
+      choice.source.startsWith("v098.arrange_stack_top2") ||
       choice.source.startsWith("v1911.arrange_stack_top2") ||
       choice.source.startsWith(
         "v1922.runner_stack_top5_choose_one_arrange_rest",
@@ -533,6 +535,17 @@ export function visibleChoiceCardForOption(
   choice: ChoiceRequest,
   option: ChoiceRequest["options"][number],
 ): VisibleCard | undefined {
+  if (choice.source === "runner_start.reserve_trade") {
+    const p = state.pendingRunnerReserveTrade;
+    if (
+      !p ||
+      p.stage !== "choosing" ||
+      option.value !== p.targetCardId ||
+      choice.sourceCardInstanceId !== p.sourceCardId
+    )
+      throw Error("reserve_trade_view_binding_invalid");
+    return visibleOwnCard(state, p.targetCardId);
+  }
   if (choice.presentationKey === "corp_hand_archive_hq") {
     const sequence = state.corpHandArchiveSequence;
     if (
@@ -576,6 +589,16 @@ export function visibleChoiceCardForOption(
   );
   if (agendaPurgeCardId) return visibleOwnCard(state, agendaPurgeCardId);
   const cardId = option.value as CardInstanceId;
+  if (choice.source === "corp.exchange_rezzed_upgrade_from_rd") {
+    if (
+      choice.side !== "corp" ||
+      !state.corp.rd.includes(cardId) ||
+      state.cardInstances[cardId]?.controller !== "corp" ||
+      definitionFor(state, cardId).type !== "upgrade"
+    )
+      throw Error("upgrade_exchange_private_card_binding_invalid");
+    return visibleOwnCard(state, cardId);
+  }
   if (choice.source === "rules.unique_cleanup") {
     const instance = state.cardInstances[cardId];
     if (!instance || instance.owner !== choice.side)

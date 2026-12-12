@@ -1,3 +1,5 @@
+import { bindRunnerSparePartMemoryCoverage } from "../runner/rig-coverage/coverage-spare-part-memory";
+import { isCorpIceReserveChoice } from "../corp/defense/ice-reserve";
 import { runnerInstalledCardCostExclusion } from "../runner/economy/installed-card-cost-assessment";
 import { corpPrintedDrawChoiceSignal } from "../corp/hand-management/printed-draw-choice";
 import { isRunnerInstalledExposureChoice } from "../runner/expose-information/expose-installed-choice-plan";
@@ -24,6 +26,11 @@ import {
   hqUpgradeChoiceSignal,
   hqUpgradeSource,
 } from "../corp/hand-management/hq-upgrade-install";
+import {
+  upgradeExchangeSearchSignals,
+  upgradeExchangeChoiceSignal,
+  upgradeExchangeSource,
+} from "../corp/hand-management/upgrade-exchange";
 import { corpHandArchivePreparationSignals } from "../corp/hand-management/hand-archive-preparation";
 import { corpHqRetainPaymentSignal } from "../corp/hand-management/hq-retain-payment-choice";
 import { isCorpHqRetainPaymentChoice } from "./corp-hq-retain-payment-facts";
@@ -101,6 +108,7 @@ import {
   corpEconomyFundingActionIds,
   withCorpHostedBankRestTurnDevelopment,
 } from "../corp/economy/economy-discovery";
+import { automaticRunIncomeFacts } from "../corp/economy/automatic-run-income-choice";
 import {
   bindSelectedCorpLiquidGain,
   resolveCorpLiquidGainWindow,
@@ -411,6 +419,14 @@ import { buildRunnerRunWindowSignals } from "../runner/run-window/run-window-dis
 import { addRunnerRunWindowDispositions } from "../runner/run-window/run-window-dispositions";
 import { resolvePlanBoundRunnerHiddenDrawChoice } from "../runner/run-window/run-window-hidden-draw-continuation";
 import { normalMaintenanceDrawDevelopments } from "../runner/hand-development/normal-maintenance-draw";
+import {
+  handDiscardChoiceSource,
+  handDiscardDevelopments,
+} from "../runner/hand-development/hand-discard-choice";
+import {
+  isStackInspectionChoice,
+  stackInspectionDevelopments,
+} from "../runner/hand-development/stack-inspection";
 import { optionalGripInstallDevelopments } from "../runner/hand-development/optional-grip-install";
 import { runnerUniqueCleanupDevelopments } from "../runner/hand-development/unique-cleanup";
 import { corpUniqueCleanupSignal } from "../corp/hand-management/unique-cleanup";
@@ -3011,13 +3027,20 @@ function prepareRunnerDomain(
   const remainingClicks = input.playerView.own.clicks;
   const projectedCoverageGaps =
     discoveredCoverageGaps ?? discoverRunnerCoverageForFrame(context, facts);
-  const coverageGaps = rigDemandProjection
+  const rigCoverageGaps = rigDemandProjection
     ? bindRunnerRigDemandProjectionToCoverageGaps({
         input,
         coverageGaps: projectedCoverageGaps,
         projection: rigDemandProjection,
       })
     : projectedCoverageGaps;
+  const coverageGaps = bindRunnerSparePartMemoryCoverage(
+    input,
+    rigCoverageGaps,
+    handDevelopment,
+    discardKeepScore,
+    assessProgramInstallTarget,
+  );
 
   let runOwners: ReturnType<typeof buildRunOwners> | undefined;
   function buildRunOwners() {
@@ -3620,6 +3643,8 @@ function prepareRunnerDomain(
       const developments = [
         ...runnerUniqueCleanupDevelopments(input, candidates),
         ...normalMaintenanceDrawDevelopments(input, candidates),
+        ...stackInspectionDevelopments(input, candidates, discardKeepScore),
+        ...handDiscardDevelopments(input, candidates, discardKeepScore),
         ...optionalGripInstallDevelopments(
           input,
           candidates,
@@ -3742,6 +3767,7 @@ function corpContext(
         rawDomain.ambushes,
       ),
       ...hqUpgradeActivationSignals(input, sourceBoundCandidates),
+      ...upgradeExchangeSearchSignals(input, sourceBoundCandidates),
       ...rawDomain.handManagement,
     ],
   };
@@ -3754,6 +3780,12 @@ function corpContext(
     [],
   );
   const forcedHandChoiceSignal =
+    upgradeExchangeChoiceSignal(
+      input,
+      sourceBoundCandidates,
+      rawDomain.scoreProjects,
+      rawDomain.centralDefenseAllocation,
+    ) ??
     corpUniqueCleanupSignal(input, sourceBoundCandidates) ??
     corpHqRetainPaymentSignal(input, sourceBoundCandidates, discardKeepScore) ??
     hqUpgradeChoiceSignal(
@@ -4225,6 +4257,7 @@ function resolveEngineWindow(
   context: PlanSchedulerContext,
   previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
+  if (automaticRunIncomeFacts(context.input)) return undefined;
   if (isCorpHqRetainPaymentChoice(context.input)) return undefined;
   if (
     isRunnerInstalledExposureChoice(context.input) &&
@@ -4260,6 +4293,8 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
     "corp_start.hosted_credit_withdrawal"
   )
+    return undefined;
+  if (context.input.playerView.pendingChoice?.source === upgradeExchangeSource)
     return undefined;
   if (context.input.playerView.pendingChoice?.source === hqUpgradeSource)
     return undefined;
@@ -4405,9 +4440,19 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "ice_encounter.optional_strength_counter" ||
     context.input.playerView.pendingChoice?.source ===
+      handDiscardChoiceSource ||
+    isStackInspectionChoice(
+      context.input.playerView.pendingChoice?.source ?? "",
+    ) ||
+    isCorpIceReserveChoice(context.input) ||
+    context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_root_to_hq" ||
     context.input.playerView.pendingChoice?.source ===
+      "successful_run.corp_stored_access_limit" ||
+    context.input.playerView.pendingChoice?.source ===
       "maintenance.normal_completion_draw" ||
+    context.input.playerView.pendingChoice?.source ===
+      "installation.first_reinstallation_draw" ||
     context.input.playerView.pendingChoice?.source ===
       "card_effect.optional_trace" ||
     context.input.playerView.pendingChoice?.source ===
@@ -4416,6 +4461,8 @@ function resolveEngineWindow(
       "damage.first_suffered_draw" ||
     context.input.playerView.pendingChoice?.source ===
       "runner.draw_then_optional_grip_install" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner_start.reserve_trade" ||
     context.input.playerView.pendingChoice?.source ===
       "runner.on_play_remove_tags"
   ) {

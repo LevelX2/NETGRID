@@ -20,6 +20,10 @@ export function runnerRemembersInstalledExposure(
       p.installedServerId,
       p.sourceServerId,
       p.targetServerId,
+      p.revealedInstalledServerId,
+      p.upgradeExchangeServerId,
+      p.upgradeBuildServerId,
+      p.scoreBuildServerId,
     ];
     const boardMutation =
       [
@@ -30,6 +34,16 @@ export function runnerRemembersInstalledExposure(
         "swap_card",
         "score_agenda",
       ].includes(String(action)) ||
+      (p.hiddenZoneAction === "upgrade_exchange" &&
+        ["installed", "complete"].includes(String(p.upgradeExchangeStatus))) ||
+      (p.hiddenZoneAction === "hq_upgrade_install" &&
+        ["installed", "choice", "drawing", "complete"].includes(
+          String(p.upgradeBuildStatus),
+        ) &&
+        Number(p.upgradeBuildInstalledCount) > 0) ||
+      (p.hiddenZoneAction === "score_draw_or_install" &&
+        p.scoreBuildStatus === "installed") ||
+      p.archivesRootInstalled === true ||
       p.hiddenZoneAction === "hq_ice_swap_swap" ||
       (typeof p.movedIceCount === "number" && p.movedIceCount > 0) ||
       (typeof p.reorderedIceCount === "number" && p.reorderedIceCount > 0);
@@ -40,6 +54,13 @@ export function runnerRemembersInstalledExposure(
       (placement === undefined || placement === area)
     )
       observed = false;
+    if (
+      p.publicRevealKind === "reveal" &&
+      p.revealedInstalledCardInstanceId === cardId &&
+      p.revealedInstalledCardDefinitionId === instance.definitionId &&
+      p.revealedInstalledServerId === server.id
+    )
+      observed = true;
     if (p.publicRevealKind !== "expose" && p.revealKind !== "expose") continue;
     if (p.revealedCount === 0) continue;
     if (

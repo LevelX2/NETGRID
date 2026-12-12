@@ -1,5 +1,8 @@
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type { CardImplementationRuntimeDependencies } from "../../ability-engine/card-implementation-runtime-dependency-types";
+import { executeOnPlayCardImplementationAbility } from "../../ability-engine/card-implementation-runtime-onplay";
+import { resolveActivatedCardImplementationAbility } from "../../ability-engine/card-implementation-runtime-activated-resolve";
+import { definitionFor } from "../state/card-server-lookup";
 import { resumeOnPlayCardImplementationAfterDraw } from "../../ability-engine/card-implementation-runtime-onplay";
 import { resumeActivatedCardImplementationAfterDraw } from "../../ability-engine/card-implementation-runtime-activated-resolve";
 
@@ -11,7 +14,7 @@ export function resumePendingCardEffectDraw(
 ): void {
   const continuation = state.pendingCardEffectDrawContinuation;
   if (
-    !continuation ||
+    (!continuation && !state.pendingCardEffectDiscardContinuation) ||
     state.pendingChoice ||
     state.runnerDrawSequence ||
     state.pendingCorpDraw ||
@@ -21,6 +24,33 @@ export function resumePendingCardEffectDraw(
     state.tagAvoidanceDrawFrames?.length
   )
     return;
+  const discard = state.pendingCardEffectDiscardContinuation;
+  if (discard) {
+    delete state.pendingCardEffectDiscardContinuation;
+    if (state.winner) return;
+    if (discard.kind === "card_effect_activated") {
+      resolveActivatedCardImplementationAbility(deps, state, action, {
+        ...discard,
+        kind: "card_effect_activated",
+      });
+    } else {
+      executeOnPlayCardImplementationAbility(
+        deps,
+        state,
+        action,
+        definitionFor(state, discard.sourceCardId),
+        discard.sourceCardId,
+        {
+          startEffectIndex: discard.nextEffectIndex,
+          creditGainOrdinal: discard.creditGainOrdinal,
+          skipLegalityCheck: true,
+          originalActionPayload: discard.originalActionPayload,
+        },
+      );
+    }
+    return;
+  }
+  if (!continuation) throw Error("card_effect_continuation_missing");
   delete state.pendingCardEffectDrawContinuation;
   if (state.winner) return;
   if (continuation.kind === "card_effect_on_play")

@@ -3,6 +3,11 @@ import { isAppLocale, type AppLocale } from "./locale";
 export const DEFAULT_ACTION_PRESENTATION_LOCALE: AppLocale = "en";
 
 const EN_ACTION_PRESENTATION_MESSAGES = {
+  actionUpgradeExchange: "Exchange {card} in {server}",
+  actionUpgradeExchangeDetails:
+    "Search R&D for a differently named compatible replacement for {card} in {server}. Pay normal installation and mandatory rez costs; shuffle R&D.",
+  choicePromptUpgradeExchange:
+    "Choose up to 1 affordable replacement from R&D, or keep the existing upgrade.",
   choicePromptDelayedInstallDestination:
     "{card}: choose where to install the program",
   choiceInstallInMemory: "Install in program memory (trash programs if needed)",
@@ -20,7 +25,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionUseCardAbility: "Use card ability",
   actionHiddenResourceTarget: "Hidden resource #{number}",
   actionBoostCardStrengthForRun:
-    "{source}: give {target} +{amount} strength for this run",
+    "Give {target} +{amount} strength for this run",
+  actionRollCardStrengthForRun:
+    "Roll a D6 for {target}: +{amount} strength on {threshold}–6 for this run",
+  actionBoostCardStrengthForEncounter:
+    "Give {target} a safe +{amount} strength for this encounter",
+  actionRollCardStrengthForEncounter:
+    "Roll a D6 for {target}: +{amount} strength on {threshold}–6 for this encounter",
   actionJackOut: "Jack out",
   actionDeclineRez: "Do not rez",
   actionContinueToApproach: "Continue to approach",
@@ -83,7 +94,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   installBits: "{amount} bits",
   actionInstallWithProgramTrash: "Install with program replacement",
   actionPlay: "Play",
-  actionPlayGainCredits: "Gain {amount} credits",
+  actionPlayGainCredits: "Gain {amount} {credits}",
   actionPlayMeatDamage: "Do {amount} meat damage to the Runner",
   actionPlayNetDamage: "Do {amount} net damage to the Runner",
   actionPlayCoreDamage: "Do {amount} core damage to the Runner",
@@ -145,6 +156,15 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   iceRepairSelectTarget: "Select ice for repair",
   iceRepairUnselectTarget: "Remove ice from repair selection",
   actionAddIceStrain: "Add {amount} wear counters",
+  actionMeasureIce: "Measure ice ({amount} strength)",
+  actionPrepareSparePartMemory: "Attach a spare part for +{amount} MU",
+  actionPrepareReserveTrade: "Prepare a spare part for next turn",
+  choiceSellReserveTrade:
+    "Remove {card} from the game and gain {credits} credits",
+  actionTrashReserveMaterial: "trash {card} from hand",
+  choiceKeepReserveTrade: "Keep {card} as a spare part",
+  choiceReturnReserveTrade: "Return {card} to hand",
+  choicePromptReserveTrade: "Decide what to do with the spare part",
   actionReserveHostedCredits: "Keep credits in reserve",
   actionReleaseHostedCredits: "Release credits",
   actionReserveNamedHostedCredits: "{card}: keep credits in reserve",
@@ -296,8 +316,21 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Before the first access: pay {credits} {creditLabel} or take {tags} {tagLabel}. The run continues.",
   choiceTagTollPay: "Pay {amount} {credits}",
   choiceTagTollTake: "Take {amount} {tags}",
+  choicePromptStoredAccessLimit:
+    "Before the first access: trash this source to limit stored-card accesses in {server} to at most {maximum} for this run. Root accesses are unaffected.",
+  choiceStoredAccessLimitUse:
+    "Trash source · access limit for stored cards in {server}: {maximum}",
+  choiceStoredAccessLimitDecline: "Decline · keep source",
   choicePromptCorpRootToHq:
     "Overload and pay {credits} credits to return 1 other agenda or node from this fort to HQ. Select no card to decline for free.",
+  choicePromptHandDiscard:
+    "Discard the required number of cards of your choice from your hand.",
+  actionDrawDiscardGain:
+    "Draw {draw} {drawCards}, discard {discard} {discardCards} and gain {gain} {credits}",
+  actionCorpDrawDiscard:
+    "Draw {draw} {drawCards}, then discard {discard} {discardCards} from HQ",
+  actionCorpDiscardIceBonus:
+    "; gain {gain} {credits} if any discarded card is ICE",
   choicePromptCorpHandArchiveDiscard:
     "Discard the required number of cards from HQ",
   choicePromptCorpHandArchiveBottom:
@@ -384,6 +417,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "You may install another upgrade from HQ in the same fort at normal cost. Then draw 1 card.",
   actionTrashSourceAndDraw: "Trash this card: Draw {amount} cards",
   choiceDrawCards: "Draw {amount} cards",
+  actionPrepareIceReserve: "Set {card} aside from Archives as a spare part",
+  choiceInstallIceReserve:
+    "Install {card} at {server}, ICE 1 (innermost), for {credits} credits; rez separately",
+  choicePromptIceReserve:
+    "Install the spare part innermost before access? The Runner approaches it; rez remains a separate payment.",
   choicePrepareProgramReserve: "Set {card} aside as a spare part",
   choicePromptProgramReserve:
     "Prepare a program from your heap for installation on a later turn?",
@@ -473,6 +511,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Install up to 1 program or hardware from your hand at its normal cost, without another action?",
   choicePromptNormalMaintenanceDraw:
     "Draw {amount} cards after the first normal maintenance of your turn?",
+  choicePromptRunnerInstallationDraw:
+    "Draw {amount} cards after the first qualifying installation of your turn?",
   choicePromptFirstDamageDraw:
     "Draw {amount} cards after the first damage suffered this turn?",
   choiceEncounterAugmentationAdd: "Add subroutine for {amount} wear counter",
@@ -630,6 +670,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  actionUpgradeExchange: "{card} in {server} austauschen",
+  actionUpgradeExchangeDetails:
+    "Suche in F&E einen andersnamigen passenden Ersatz für {card} in {server}. Zahle normale Installations- und Pflicht-Rezkosten; mische F&E.",
+  choicePromptUpgradeExchange:
+    "Wähle bis zu 1 bezahlbaren Ersatz aus F&E oder behalte das vorhandene Upgrade.",
   choicePromptDelayedInstallDestination:
     "{card}: Installationsziel für das Programm wählen",
   choiceInstallInMemory:
@@ -648,7 +693,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionUseCardAbility: "Kartenfähigkeit nutzen",
   actionHiddenResourceTarget: "Verdeckte Ressource #{number}",
   actionBoostCardStrengthForRun:
-    "{source}: {target} für diesen Run +{amount} Stärke geben",
+    "{target} für diesen Run +{amount} Stärke geben",
+  actionRollCardStrengthForRun:
+    "W6 für {target}: bei {threshold}–6 +{amount} Stärke für diesen Run",
+  actionBoostCardStrengthForEncounter:
+    "{target} für diese Begegnung sicher +{amount} Stärke geben",
+  actionRollCardStrengthForEncounter:
+    "W6 für {target}: bei {threshold}–6 +{amount} Stärke für diese Begegnung",
   actionJackOut: "Run abbrechen (Jack-out)",
   actionDeclineRez: "Nicht rezzen",
   actionContinueToApproach: "Weiter zur Annäherung",
@@ -714,7 +765,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   installBits: "{amount} Bits",
   actionInstallWithProgramTrash: "Mit Programmtrash installieren",
   actionPlay: "Spielen",
-  actionPlayGainCredits: "Erhalte {amount} Credits",
+  actionPlayGainCredits: "Erhalte {amount} {credits}",
   actionPlayMeatDamage: "Verursache beim Runner {amount} Körperschaden",
   actionPlayNetDamage: "Verursache beim Runner {amount} Netzschaden",
   actionPlayCoreDamage: "Verursache beim Runner {amount} Hirnschaden",
@@ -778,6 +829,15 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   iceRepairSelectTarget: "ICE zur Reparatur auswählen",
   iceRepairUnselectTarget: "ICE aus der Reparaturauswahl entfernen",
   actionAddIceStrain: "{amount} Verschleißmarker legen",
+  actionMeasureIce: "ICE vermessen ({amount} Stärke)",
+  actionPrepareSparePartMemory: "Ersatzteil für +{amount} MU anbringen",
+  actionPrepareReserveTrade: "Ersatzteil für den nächsten Zug bereitstellen",
+  choiceSellReserveTrade:
+    "{card} aus dem Spiel entfernen und {credits} Credits erhalten",
+  actionTrashReserveMaterial: "{card} aus der Hand trashen",
+  choiceKeepReserveTrade: "{card} als Ersatzteil liegen lassen",
+  choiceReturnReserveTrade: "{card} auf die Hand nehmen",
+  choicePromptReserveTrade: "Über das Ersatzteil entscheiden",
   actionReserveHostedCredits: "Vorrat aufbewahren",
   actionReleaseHostedCredits: "Vorrat freigeben",
   actionReserveNamedHostedCredits: "{card}: Vorrat aufbewahren",
@@ -930,8 +990,20 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Vor dem ersten Zugriff: {credits} {creditLabel} bezahlen oder {tags} {tagLabel} nehmen. Der Run geht weiter.",
   choiceTagTollPay: "{amount} {credits} bezahlen",
   choiceTagTollTake: "{amount} {tags} nehmen",
+  choicePromptStoredAccessLimit:
+    "Vor dem ersten Zugriff: Diese Quelle trashen, um die Zugriffe auf gespeicherte Karten in {server} für diesen Run auf höchstens {maximum} zu begrenzen. Wurzelzugriffe bleiben unberührt.",
+  choiceStoredAccessLimitUse:
+    "Quelle trashen · Zugriffslimit für gespeicherte Karten in {server}: {maximum}",
+  choiceStoredAccessLimitDecline: "Verzichten · Quelle behalten",
   choicePromptCorpRootToHq:
     "Überlasten und {credits} Credits zahlen, um 1 andere Agenda oder 1 anderen Node aus diesem Fort nach HQ zurückzunehmen. Ohne Kartenauswahl kostenfrei verzichten.",
+  choicePromptHandDiscard:
+    "Wirf die geforderte Anzahl Karten deiner Wahl aus deiner Hand ab.",
+  actionDrawDiscardGain:
+    "{draw} {drawCards} ziehen, {discard} {discardCards} abwerfen und {gain} {credits} erhalten",
+  actionCorpDrawDiscard:
+    "{draw} {drawCards} ziehen, dann {discard} {discardCards} aus HQ abwerfen",
+  actionCorpDiscardIceBonus: "; bei abgeworfenem ICE {gain} {credits} erhalten",
   choicePromptCorpHandArchiveDiscard:
     "Die geforderte Anzahl Karten aus HQ abwerfen",
   choicePromptCorpHandArchiveBottom:
@@ -1021,6 +1093,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Diese Karte trashen: {amount} Karten ziehen",
   choiceDrawCards: "{amount} Karten ziehen",
   choiceDrawAmount: "{amount} {cards} ziehen",
+  actionPrepareIceReserve: "{card} aus Archives als Ersatzteil bereitstellen",
+  choiceInstallIceReserve:
+    "{card} an {server}, ICE 1 (ganz innen), für {credits} Credits installieren; separat rezzen",
+  choicePromptIceReserve:
+    "Ersatzteil vor dem Zugriff ganz innen installieren? Der Runner nähert sich ihm; Rez bleibt eine eigene Zahlung.",
   choicePrepareProgramReserve: "{card} als Ersatzteil bereitstellen",
   choicePromptProgramReserve:
     "Ein Programm aus deinem Heap für die Installation in einem späteren Zug bereitstellen?",
@@ -1111,6 +1188,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Bis zu 1 Programm oder Hardware aus deiner Hand zu normalen Kosten ohne weitere Aktion installieren?",
   choicePromptNormalMaintenanceDraw:
     "Nach der ersten normalen Wartung deines Zugs {amount} Karten ziehen?",
+  choicePromptRunnerInstallationDraw:
+    "Nach der ersten passenden Wiederinstallation deines Zugs {amount} Karten ziehen?",
   choicePromptFirstDamageDraw:
     "Nach dem ersten erlittenen Schaden dieses Zugs {amount} Karten ziehen?",
   choiceEncounterAugmentationAdd: "Subroutine für {amount} Verschleißmarker",
@@ -1269,6 +1348,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  actionUpgradeExchange: "Remplacer {card} dans {server}",
+  actionUpgradeExchangeDetails:
+    "Cherchez dans R&D un remplacement compatible de nom différent pour {card} dans {server}. Payez les frais normaux d’installation et d’activation obligatoire ; mélangez R&D.",
+  choicePromptUpgradeExchange:
+    "Choisissez jusqu’à 1 remplacement abordable dans R&D ou conservez l’extension actuelle.",
   choicePromptDelayedInstallDestination:
     "{card} : choisir où installer le programme",
   choiceInstallInMemory:
@@ -1287,7 +1371,13 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionUseCardAbility: "Utiliser la capacité de la carte",
   actionHiddenResourceTarget: "Ressource cachée n°{number}",
   actionBoostCardStrengthForRun:
-    "{source} : donner +{amount} de force à {target} pour ce piratage",
+    "Donner +{amount} de force à {target} pour ce piratage",
+  actionRollCardStrengthForRun:
+    "Lancer un D6 pour {target} : +{amount} de force sur {threshold}–6 pour ce piratage",
+  actionBoostCardStrengthForEncounter:
+    "Donner à {target} +{amount} de force garantie pour cette rencontre",
+  actionRollCardStrengthForEncounter:
+    "Lancer un D6 pour {target} : +{amount} de force sur {threshold}–6 pour cette rencontre",
   actionJackOut: "Déconnecter",
   actionDeclineRez: "Ne pas activer",
   actionContinueToApproach: "Passer à l’approche",
@@ -1352,7 +1442,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   installBits: "{amount} bits",
   actionInstallWithProgramTrash: "Effacer des programmes et installer",
   actionPlay: "Jouer",
-  actionPlayGainCredits: "Gagner {amount} crédits",
+  actionPlayGainCredits: "Gagner {amount} {credits}",
   actionPlayMeatDamage: "Infliger {amount} dégâts physiques au Runner",
   actionPlayNetDamage: "Infliger {amount} dégâts réseau au Runner",
   actionPlayCoreDamage: "Infliger {amount} dégâts cérébraux au Runner",
@@ -1416,6 +1506,16 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   iceRepairSelectTarget: "Sélectionner la glace à réparer",
   iceRepairUnselectTarget: "Retirer la glace de la sélection de réparation",
   actionAddIceStrain: "Ajouter {amount} marqueurs de tension",
+  actionMeasureIce: "Mesurer la glace ({amount} force)",
+  actionPrepareSparePartMemory: "Fixer une pièce de rechange pour +{amount} MU",
+  actionPrepareReserveTrade:
+    "Préparer une pièce de rechange pour le prochain tour",
+  choiceSellReserveTrade:
+    "Retirer {card} de la partie et gagner {credits} crédits",
+  actionTrashReserveMaterial: "effacer {card} depuis la main",
+  choiceKeepReserveTrade: "Garder {card} comme pièce de rechange",
+  choiceReturnReserveTrade: "Reprendre {card} en main",
+  choicePromptReserveTrade: "Décider du sort de la pièce de rechange",
   actionReserveHostedCredits: "Conserver les crédits",
   actionReleaseHostedCredits: "Libérer les crédits",
   actionReserveNamedHostedCredits: "{card} : conserver les crédits",
@@ -1570,8 +1670,21 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Avant le premier accès : payer {credits} {creditLabel} ou recevoir {tags} {tagLabel}. Le piratage continue.",
   choiceTagTollPay: "Payer {amount} {credits}",
   choiceTagTollTake: "Recevoir {amount} {tags}",
+  choicePromptStoredAccessLimit:
+    "Avant le premier accès : effacer cette source pour limiter les accès aux cartes stockées dans {server} à {maximum} au plus pour ce piratage. Les accès à la racine restent inchangés.",
+  choiceStoredAccessLimitUse:
+    "Effacer la source · au plus {maximum} accès aux cartes stockées dans {server}",
+  choiceStoredAccessLimitDecline: "Renoncer · conserver la source",
   choicePromptCorpRootToHq:
     "Surcharger et payer {credits} crédits pour reprendre 1 autre projet ou nœud de ce fort en QG. Ne sélectionner aucune carte pour renoncer gratuitement.",
+  choicePromptHandDiscard:
+    "Défaussez le nombre requis de cartes de votre choix de votre main.",
+  actionDrawDiscardGain:
+    "Piocher {draw} {drawCards}, défausser {discard} {discardCards} et gagner {gain} {credits}",
+  actionCorpDrawDiscard:
+    "Piocher {draw} {drawCards}, puis défausser {discard} {discardCards} du QG",
+  actionCorpDiscardIceBonus:
+    " ; gagner {gain} {credits} si une glace est défaussée",
   choicePromptCorpHandArchiveDiscard:
     "Défausser le nombre requis de cartes du QG",
   choicePromptCorpHandArchiveBottom:
@@ -1661,6 +1774,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Effacer cette carte : piocher {amount} cartes",
   choiceDrawCards: "Piocher {amount} cartes",
   choiceDrawAmount: "Piocher {amount} {cards}",
+  actionPrepareIceReserve:
+    "Mettre {card} des Archives de côté comme pièce de rechange",
+  choiceInstallIceReserve:
+    "Installer {card} à {server}, GLACE 1 (la plus intérieure), pour {credits} crédits ; activation séparée",
+  choicePromptIceReserve:
+    "Installer la pièce de rechange en position la plus intérieure avant l’accès ? Le Runner s’en approche ; l’activation reste un paiement séparé.",
   choicePrepareProgramReserve: "Mettre {card} de côté comme pièce de rechange",
   choicePromptProgramReserve:
     "Préparer un programme de votre pile de défausse pour une installation lors d’un prochain tour ?",
@@ -1754,6 +1873,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Installer jusqu’à 1 programme ou matériel de votre main à son coût normal, sans action supplémentaire ?",
   choicePromptNormalMaintenanceDraw:
     "Piocher {amount} cartes après la première maintenance normale de votre tour ?",
+  choicePromptRunnerInstallationDraw:
+    "Piocher {amount} cartes après la première réinstallation admissible de votre tour ?",
   choicePromptFirstDamageDraw:
     "Piocher {amount} cartes après les premiers dégâts subis ce tour-ci ?",
   choiceEncounterAugmentationAdd:

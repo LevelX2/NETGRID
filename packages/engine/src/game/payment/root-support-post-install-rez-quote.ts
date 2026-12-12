@@ -14,6 +14,7 @@ export function projectRootRezCostAfterInstall(
   state: GameState,
   cardId: CardInstanceId,
   targetServerId: ServerId,
+  projectInstallation?: () => GameState,
 ): VisibleCorpRezCostQuote | undefined {
   const card = state.cardInstances[cardId];
   const definition = card && CARD_DEFINITIONS_BY_ID[card.definitionId];
@@ -25,6 +26,60 @@ export function projectRootRezCostAfterInstall(
     (definition?.type !== "asset" && definition?.type !== "upgrade")
   ) {
     return undefined;
+  }
+  // Positional passive support uses the same paid installation owner as the
+  // offered action. Its following price is conditional, not a future offer.
+  const positionalSupport =
+    Object.keys(implementation).every((k) =>
+      ["cardDefinitionId", "modifiers"].includes(k),
+    ) &&
+    implementation.modifiers?.length &&
+    implementation.modifiers.every(
+      (m) =>
+        m.kind === "ice_strength" &&
+        m.activeWhile === "rezzed" &&
+        m.sourceZone === "corp_root" &&
+        m.visibility === "public" &&
+        m.appliesTo.position !== undefined,
+    );
+  if (positionalSupport) {
+    if (!projectInstallation) return;
+    const binding = {
+      context: "post_install" as const,
+      cardId,
+      targetServerId,
+      expiresAtStateVersion: state.stateVersion,
+    };
+    const installed = projectInstallation();
+    const source = installed.cardInstances[cardId];
+    if (
+      installed.pendingChoice ||
+      source?.zone.zone !== "serverRoot" ||
+      (targetServerId !== "new_remote" &&
+        source.zone.serverId !== targetServerId)
+    )
+      return { ...binding, complete: false };
+    const payment = projectInstalledCorpSequenceRezPayment(
+      installed,
+      cardId,
+      0,
+    );
+    if (!payment.complete) return { ...binding, complete: false };
+    return {
+      ...binding,
+      complete: true,
+      projectedServerId: source.zone.serverId,
+      costKind: "fixed",
+      baseCredits: payment.baseCredits,
+      finalCredits: payment.finalCredits,
+      mandatoryAdditionalCosts: payment.mandatoryAdditionalCosts,
+      ...(payment.reductionSourceDefinitionIds
+        ? { reductionSourceDefinitionIds: payment.reductionSourceDefinitionIds }
+        : {}),
+      ...(payment.increaseSourceDefinitionIds
+        ? { increaseSourceDefinitionIds: payment.increaseSourceDefinitionIds }
+        : {}),
+    };
   }
   const globalIceSupport =
     definition.type === "asset" &&

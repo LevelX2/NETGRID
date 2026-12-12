@@ -4,7 +4,7 @@ import {
   exactCurrentChoiceAction,
   unresolvedChoiceFailure,
 } from "../runtime/plan-bound-choice-contract";
-import { hostedReserveProfile } from "./economy/hosted-credit-reserve-facts";
+import { hostedWithdrawalProfile } from "./economy/hosted-credit-reserve-facts";
 export const HOSTED_RESERVE_CHOICE = "corp_start.hosted_credit_withdrawal";
 export type ReserveWithdrawalBinding = {
   actionId: string;
@@ -25,7 +25,7 @@ export function reserveWithdrawalFacts(input: AiDecisionInput) {
   const source = input.playerView.servers
     .flatMap((s) => s.root)
     .find((c) => c.instanceId === choice.sourceCardInstanceId);
-  const profile = hostedReserveProfile(source?.definitionId);
+  const profile = hostedWithdrawalProfile(source?.definitionId);
   const stored = source?.counters?.bit;
   if (
     !action ||

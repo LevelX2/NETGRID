@@ -9,31 +9,15 @@ import {
   definitionFor,
   runnerInstalledCardIds,
 } from "../state/card-server-lookup";
-import { ensureSpecialZones, removeFromAllZones } from "../state/zone-mutation";
+import {
+  cardReserveEmpty,
+  cardReserveTargets,
+} from "../../ability-engine/card-reserve-facts";
+import { placeCardInReserve } from "../install/card-reserve-state";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { successfulRunServerId } from "./run-server-identities";
 
 export const PROGRAM_RESERVE_CHOICE = "successful_run.program_reserve";
-
-function emptyReserve(state: GameState, sourceId: CardInstanceId) {
-  return !Object.values(state.cardInstances).some(
-    (c) => c.programReserve?.sourceCardId === sourceId,
-  );
-}
-function targets(state: GameState) {
-  return state.runner.heap
-    .filter((id) => {
-      const card = state.cardInstances[id];
-      return (
-        card?.controller === "runner" &&
-        card.owner === "runner" &&
-        card.zone.side === "runner" &&
-        card.zone.zone === "heap" &&
-        definitionFor(state, id).type === "program"
-      );
-    })
-    .sort();
-}
 
 export function openProgramReserve(
   state: GameState,
@@ -47,17 +31,18 @@ export function openProgramReserve(
     .filter((id) => {
       const rule = activeProgramReserveRule(state, id);
       return (
-        rule?.server === successfulRunServerId(run) && emptyReserve(state, id)
+        rule?.server === successfulRunServerId(run) &&
+        cardReserveEmpty(state, id)
       );
     });
   while (run.programReservePendingSourceIds.length) {
     const sourceId = run.programReservePendingSourceIds[0]!;
     const rule = activeProgramReserveRule(state, sourceId);
-    const ids = targets(state);
+    const ids = cardReserveTargets(state, sourceId);
     if (
       !rule ||
       rule.server !== successfulRunServerId(run) ||
-      !emptyReserve(state, sourceId) ||
+      !cardReserveEmpty(state, sourceId) ||
       !ids.length
     ) {
       run.programReservePendingSourceIds.shift();
@@ -140,13 +125,16 @@ export function resolveProgramReserve(
     !run.successful ||
     run.phase !== "access" ||
     successfulRunServerId(run) !== rule.server ||
-    !emptyReserve(state, sourceId) ||
+    !cardReserveEmpty(state, sourceId) ||
     selected.length !== 1 ||
     !choice.options.some((o) => o.id === selected[0] && o.value === selected[0])
   )
     throw Error("program_reserve_choice_binding_invalid");
   const targetId = selected[0]!;
-  if (targetId !== "decline" && !targets(state).includes(targetId))
+  if (
+    targetId !== "decline" &&
+    !cardReserveTargets(state, sourceId).includes(targetId)
+  )
     throw Error("program_reserve_target_changed");
   if (!Number.isSafeInteger(state.turnSerial))
     throw Error("program_reserve_turn_missing");
@@ -159,22 +147,8 @@ export function resolveProgramReserve(
     programReserveStatus: targetId === "decline" ? "declined" : "prepared",
   };
   if (targetId !== "decline") {
-    removeFromAllZones(state, targetId);
-    ensureSpecialZones(state).setAside.push(targetId);
+    placeCardInReserve(state, sourceId, targetId);
     const card = state.cardInstances[targetId]!;
-    delete card.hostedOn;
-    delete card.counters;
-    delete card.maintenance;
-    state.cardInstances[targetId] = {
-      ...card,
-      faceup: true,
-      rezzed: false,
-      zone: { side: "special", zone: "set_aside", visibility: "public" },
-      programReserve: {
-        sourceCardId: sourceId,
-        preparedTurnSerial: state.turnSerial!,
-      },
-    };
     action.payload.programReserveTargetDefinitionId = card.definitionId;
   }
   resume();

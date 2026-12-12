@@ -1,4 +1,6 @@
+import { iceReserveDetail } from "./chronicle-ice-reserve";
 import { programReserveDetail } from "./chronicle-program-reserve";
+import { iceMeasurementDetail } from "./chronicle-ice-measurements";
 import { strengthCounterTransferDetail } from "./chronicle-strength-counter-transfer";
 import {
   advancementPlacementDetails,
@@ -6,7 +8,10 @@ import {
 } from "./chronicle-advancement-placement";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import { corpDrawPublicProgress } from "./chronicle-corp-draw";
-import { firstDamageDrawPresentation } from "./chronicle-first-damage-draw";
+import {
+  firstDamageDrawPresentation,
+  runnerInstallationDrawPresentation,
+} from "./chronicle-first-damage-draw";
 import { accessInstalledTrashDetail } from "./chronicle-access-trash";
 import { chronicleRandomBreakOutcome } from "./chronicle-random-break";
 import {
@@ -52,6 +57,23 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  const measurement = iceMeasurementDetail(event, context);
+  if (measurement) {
+    const payload = { ...p };
+    delete payload.iceMeasurementChanges;
+    const base = chronicleEventDetail(
+      { ...event, publicPayload: payload },
+      side,
+      context,
+      subject,
+      server,
+    );
+    return {
+      ...base,
+      ...measurement,
+      title: [base?.title, measurement.title].filter(Boolean).join(" · "),
+    };
+  }
   if (p.printedSubroutineDrawChoiceOpened === true) {
     const source = publicCardTitle(
       firstDefinitionId(p, ["sourceDefinitionId"]),
@@ -88,6 +110,8 @@ export function chronicleEventDetail(
       visibility: "public",
     };
   }
+  const iceReserve = iceReserveDetail(event, context);
+  if (iceReserve) return iceReserve;
   const reserve = programReserveDetail(event, context);
   if (reserve) return reserve;
   const strengthTransfer = strengthCounterTransferDetail(event, context);
@@ -108,6 +132,17 @@ export function chronicleEventDetail(
           pool: resolved.poolCredits,
         }),
       );
+    for (const effect of p.resolvedEffects ?? []) {
+      if (
+        effect.kind === "trash_source_when_empty" &&
+        effect.sourceDefinitionId
+      )
+        parts.push(
+          t("details.hostedWithdrawalEmpty", {
+            source: sourceName(effect.sourceDefinitionId),
+          }),
+        );
+    }
     if (opened)
       parts.push(
         t("details.hostedWithdrawalOpened", {
@@ -144,6 +179,7 @@ export function chronicleEventDetail(
   const sourceId = d(
     "programSwapSourceDefinitionId",
     "upgradeBuildSourceDefinitionId",
+    "upgradeExchangeSourceDefinitionId",
     "scoreBuildSourceDefinitionId",
     "encounterAugmentationSourceDefinitionId",
     "sourceDefinitionId",
@@ -600,6 +636,58 @@ export function chronicleEventDetail(
     };
   }
   if (
+    d("storedAccessLimitOpenedDefinitionId") ||
+    b("storedAccessLimitUsed") !== undefined
+  ) {
+    const opened = d("storedAccessLimitOpenedDefinitionId");
+    const result = d("storedAccessLimitSourceDefinitionId");
+    const parts: string[] = [];
+    if (b("storedAccessLimitUsed") !== undefined) {
+      if (
+        !name(result) ||
+        !s("storedAccessLimitServerId") ||
+        n("storedAccessLimitMaximum") === undefined
+      )
+        throw Error("chronicle_stored_access_limit_result_invalid");
+      parts.push(
+        detail(
+          b("storedAccessLimitUsed")
+            ? "storedAccessLimitUsed"
+            : "storedAccessLimitDeclined",
+          {
+            source: name(result)!,
+            server: chronicleServerLabel(s("storedAccessLimitServerId"), t),
+            maximum: n("storedAccessLimitMaximum")!,
+          },
+        ),
+      );
+    }
+    if (opened) {
+      if (
+        !name(opened) ||
+        !s("storedAccessLimitOpenedServerId") ||
+        n("storedAccessLimitOpenedMaximum") === undefined
+      )
+        throw Error("chronicle_stored_access_limit_offer_invalid");
+      parts.push(
+        detail("storedAccessLimitOpened", {
+          source: name(opened)!,
+          server: chronicleServerLabel(s("storedAccessLimitOpenedServerId"), t),
+          maximum: n("storedAccessLimitOpenedMaximum")!,
+        }),
+      );
+    }
+    const cardDefinitionId = result ?? opened!;
+    return {
+      title: parts.join(" "),
+      category: "run",
+      visibility: "public",
+      cardDefinitionId,
+      cardTitle: name(cardDefinitionId)!,
+      chips: [name(cardDefinitionId)!],
+    };
+  }
+  if (
     d("corpRootToHqOpenedDefinitionId") ||
     b("corpRootToHqReturned") !== undefined
   ) {
@@ -653,6 +741,38 @@ export function chronicleEventDetail(
       {},
       undefined,
       "run",
+    );
+  }
+  if (hidden === "upgrade_exchange") {
+    const status = s("upgradeExchangeStatus"),
+      target = name(d("upgradeExchangePredecessorDefinitionId"));
+    const serverId = s("upgradeExchangeServerId"),
+      credits = n("upgradeExchangeCreditsPaid");
+    if (sourceId === undefined || !target || !serverId || credits === undefined)
+      throw Error("chronicle_upgrade_exchange_binding_missing");
+    const values = {
+      target,
+      server: chronicleServerLabel(serverId, t),
+      credits,
+    };
+    if (status === "search") return say("upgradeExchangeSearch", values);
+    if (status === "declined") return say("upgradeExchangeDeclined", values);
+    const replacement = name(d("upgradeExchangeReplacementDefinitionId"));
+    if (
+      !replacement ||
+      !["installed", "complete"].includes(status ?? "") ||
+      typeof p.upgradeExchangeRezzed !== "boolean"
+    )
+      throw Error("chronicle_upgrade_exchange_result_missing");
+    return say(
+      status === "installed"
+        ? "upgradeExchangeInstalled"
+        : "upgradeExchangeComplete",
+      {
+        ...values,
+        replacement,
+        rez: p.upgradeExchangeRezzed ? t("details.upgradeExchangeRez") : "",
+      },
     );
   }
   if (hidden === "hq_upgrade_install") {
@@ -760,15 +880,24 @@ export function chronicleEventDetail(
     const { opened, resolved } = replacement;
     const gainSourceId =
       resolved?.sourceDefinitionId ?? opened?.sourceDefinitionId;
-    const gainSource = name(gainSourceId) ?? t("card.unknown");
+    const gainFort = resolved?.serverLabel ?? opened?.serverLabel;
+    const gainSource = [name(gainSourceId) ?? t("card.unknown"), gainFort]
+      .filter(Boolean)
+      .join(" · ");
     const opening = opened
       ? detail(
           action === "play_operation"
             ? "creditGainChoicePlayed"
             : "creditGainChoiceOpened",
           {
-            subject,
-            source: name(opened.sourceDefinitionId) ?? t("card.unknown"),
+            subject:
+              opened.reason === "unsuccessful_run" ? t("side.corp") : subject,
+            source: [
+              name(opened.sourceDefinitionId) ?? t("card.unknown"),
+              opened.serverLabel,
+            ]
+              .filter(Boolean)
+              .join(" · "),
             amount: opened.requestedCredits,
           },
         )
@@ -794,6 +923,10 @@ export function chronicleEventDetail(
       visibility: "public",
       groupLabel: t("group.economy"),
       title: [
+        opened && hidden === "draw_discard"
+          ? say("corpDiscardGainPending", { count: known(n("movedCount")) })
+              .title
+          : undefined,
         completion,
         resolved?.interceptedCredits
           ? detail("creditGainIntercepted", {
@@ -1038,6 +1171,17 @@ export function chronicleEventDetail(
     };
   }
 
+  if (s("handDiscardStatus")) {
+    const count = n("discardCount");
+    if (count === undefined || !Number.isSafeInteger(count) || count < 0)
+      throw Error("chronicle_hand_discard_result_missing");
+    return say(
+      s("handDiscardStatus") === "pending"
+        ? "handDiscardPending"
+        : "handDiscardResolved",
+      { count },
+    );
+  }
   if (s("tagRemovalStatus") === "resolved") {
     const sourceId = d("tagRemovalSourceDefinitionId");
     const source = name(sourceId);
@@ -1342,14 +1486,21 @@ export function chronicleEventDetail(
       chips: [name(cardDefinitionId)!],
     };
   }
+  const completionPrefix =
+    d("runnerInstallationDrawOpenedSourceDefinitionId") ||
+    s("runnerInstallationDrawStatus")
+      ? "runnerInstallation"
+      : "normalMaintenance";
   if (
-    d("normalMaintenanceDrawOpenedSourceDefinitionId") ||
-    s("normalMaintenanceDrawStatus")
+    (completionPrefix === "normalMaintenance" ||
+      b("runnerInstallationDrawDecision") === true) &&
+    (d(completionPrefix + "DrawOpenedSourceDefinitionId") ||
+      s(completionPrefix + "DrawStatus"))
   ) {
     const target =
-      name(d("normalMaintenanceTargetDefinitionId")) ?? t("card.unknown");
-    const openedId = d("normalMaintenanceDrawOpenedSourceDefinitionId");
-    const resultId = d("normalMaintenanceDrawSourceDefinitionId");
+      name(d(completionPrefix + "TargetDefinitionId")) ?? t("card.unknown");
+    const openedId = d(completionPrefix + "DrawOpenedSourceDefinitionId");
+    const resultId = d(completionPrefix + "DrawSourceDefinitionId");
     const parts: string[] = [];
     // Keep the child draw owner's actual costs and dispositions visible.
     if (s("drawTaxDecision"))
@@ -1389,9 +1540,9 @@ export function chronicleEventDetail(
         ),
       );
     }
-    const status = s("normalMaintenanceDrawStatus");
+    const status = s(completionPrefix + "DrawStatus");
     if (status) {
-      const amount = n("normalMaintenanceDrawnCount");
+      const amount = n(completionPrefix + "DrawnCount");
       const source = name(resultId);
       if (
         !source ||
@@ -1400,7 +1551,7 @@ export function chronicleEventDetail(
       )
         throw Error("chronicle_normal_maintenance_result_missing");
       parts.push(
-        t(`details.normalMaintenanceDraw_${status}`, {
+        t(`details.${completionPrefix}Draw_${status}`, {
           source,
           target,
           amount,
@@ -1409,11 +1560,11 @@ export function chronicleEventDetail(
     }
     if (openedId) {
       const source = name(openedId);
-      const amount = n("normalMaintenanceDrawOfferedAmount");
+      const amount = n(completionPrefix + "DrawOfferedAmount");
       if (!source || amount === undefined)
         throw Error("chronicle_normal_maintenance_offer_missing");
       parts.push(
-        t("details.normalMaintenanceDraw_opened", { source, target, amount }),
+        t(`details.${completionPrefix}Draw_opened`, { source, target, amount }),
       );
     }
     const cardDefinitionId = resultId ?? openedId!;
@@ -1691,8 +1842,21 @@ export function chronicleEventDetail(
       "run",
     );
   }
+  if (b("corpDiscardSelectionStarted") === true)
+    return say("corpDiscardStarted", {
+      drawn: known(n("corpDiscardDrawnCount")),
+      count: known(n("corpDiscardSelectionCount")),
+    });
   if (hidden === "draw_discard" && action === "resolve_choice")
-    return say("handDiscarded", { count: known(n("movedCount")) });
+    return say(
+      b("corpDiscardCreditGainPending") === true
+        ? "corpDiscardGainPending"
+        : "corpDiscardCompleted",
+      {
+        count: known(n("movedCount")),
+        gain: known(n("corpDiscardCreditsGained")),
+      },
+    );
   if (hidden === "archives_bottom" && action === "activated_card_ability")
     return say("archivesBottomStarted");
   if (
@@ -1800,6 +1964,48 @@ export function chronicleEventDetail(
       detail("iceNotPassed"),
       "run",
     );
+  if (
+    ability === "boost_icebreaker_for_run" &&
+    n("strengthBonusApplied") !== undefined
+  ) {
+    const mode = s("strengthBoostMode");
+    const duration = s("strengthBoostDuration");
+    const amount = n("strengthBonusApplied");
+    const roll = n("strengthBoostDieRoll");
+    const source = name(d("sourceCardDefinitionId"));
+    const target = name(d("targetCardDefinitionId"));
+    if (
+      !source ||
+      !target ||
+      amount === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      !["safe", "die"].includes(mode ?? "") ||
+      !["current_run", "current_encounter"].includes(duration ?? "") ||
+      (mode === "die" &&
+        (roll === undefined ||
+          !Number.isSafeInteger(roll) ||
+          roll < 1 ||
+          roll > 6))
+    )
+      throw Error("chronicle_strength_support_result_invalid");
+    return say(
+      mode === "die" ? "strengthSupportDie" : "strengthSupportSafe",
+      {
+        source,
+        target,
+        amount,
+        roll: roll ?? "",
+        duration: detail(
+          duration === "current_run"
+            ? "strengthSupportRun"
+            : "strengthSupportEncounter",
+        ),
+      },
+      b("selfTrashed") ? detail("sourceTrashed", { source }) : undefined,
+      "run",
+    );
+  }
   const randomBreak =
     action === "break_subroutine" ? chronicleRandomBreakOutcome(p) : undefined;
   if (randomBreak) {
@@ -2564,9 +2770,47 @@ export function chronicleEventDetail(
       cards: titles("trashedCardDefinitionIds").join(", "),
       count: known(n("trashedCount", "trashedProgramCount")),
     });
+  if (hidden === "stack_inspection_remainder")
+    return say("stackInspectionOrdered", {
+      count: known(n("stackRemainderCount")),
+    });
+  if (hidden === "p3_37_look_top_stack_take_matching") {
+    if (n("takenCardCount") === undefined || action === "install_card")
+      return say(
+        action === "install_card"
+          ? "stackInspectionInstalled"
+          : "stackInspectionOpened",
+        { count: known(n("privateLookCount")) },
+      );
+    const count = n("takenCardCount")!;
+    const result = say(
+      count ? "stackInspectionTaken" : "stackInspectionDeclined",
+      {
+        cards: titles("publicRevealDefinitionIds").join(", "),
+        count,
+        paid: known(n("paidCredits")),
+      },
+    );
+    const remainder = n("stackRemainderCount");
+    if (remainder !== undefined)
+      result.title +=
+        " " +
+        detail(
+          b("stackRemainderPending")
+            ? "stackInspectionOrderPending"
+            : "stackInspectionBottomDone",
+          { count: remainder },
+        );
+    else if (b("shufflePerformed"))
+      result.description = detail("stackShuffled");
+    return result;
+  }
   if (hidden === "sneak_preview_choose_source")
     return say("sneakSource", {
-      zone: s("searchSource") === "runner_heap" ? t("server.runnerDiscard") : "Stack",
+      zone:
+        s("searchSource") === "runner_heap"
+          ? t("server.runnerDiscard")
+          : "Stack",
     });
   if (hidden === "v1911_short_circuit_search")
     return say(
@@ -2633,6 +2877,11 @@ export function chronicleEventDetail(
     };
   if (hidden === "schematics_search_engine_expose_installed_cards_finish")
     return say("exposeReviewFinished");
+  if (hidden === "expose_installed_card_finish")
+    return say("exposeSingleReviewFinished", {
+      card: name(d("publicRevealDefinitionId")) ?? target,
+      location: chronicleServerLabel(s("exposedServerId")!, context.translate!),
+    });
   if (hidden === "expose_installed_card_review")
     return say("exposeSingle", {
       card:
@@ -3440,6 +3689,19 @@ export function chronicleEventSupplement(
     publicCardTitle(id, context.cardPresentationsById);
   const lines: string[] = [];
   const outcomes: string[] = trashProtectionOutcomes(p, context);
+  if (!p.hostedCreditWithdrawal) {
+    for (const effect of p.resolvedEffects ?? []) {
+      if (
+        effect.kind === "trash_source_when_empty" &&
+        effect.reason === "empty_credit_reserve"
+      ) {
+        const source = name(effect.sourceDefinitionId);
+        if (!source)
+          throw Error("chronicle_empty_credit_reserve_source_missing");
+        outcomes.push(t("details.hostedWithdrawalEmpty", { source }));
+      }
+    }
+  }
   let hasCompactOutcomes = false;
   const damageDraw = firstDamageDrawPresentation(
     p,
@@ -3449,6 +3711,15 @@ export function chronicleEventSupplement(
   if (damageDraw.result && p.firstDamageDrawDecision !== true)
     outcomes.push(damageDraw.result.text);
   if (damageDraw.opened) outcomes.push(damageDraw.opened.text);
+  const installationDraw = runnerInstallationDrawPresentation(
+    p,
+    context.cardPresentationsById,
+    t,
+  );
+  if (p.runnerInstallationDrawDecision !== true) {
+    if (installationDraw.result) outcomes.push(installationDraw.result.text);
+    if (installationDraw.opened) outcomes.push(installationDraw.opened.text);
+  }
   const add = (key: string, values: Record<string, string | number>) =>
     lines.push(t(`details.${key}`, values));
   const known = (v: number | undefined) => v ?? t("details.unknown");
@@ -3456,6 +3727,26 @@ export function chronicleEventSupplement(
   const source =
     item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
   const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
+  if (
+    s("imminentEventType") === "add_tag" &&
+    boolean(p, "eventModificationWindowOpened") === true
+  ) {
+    const amount = n("imminentTagAmount");
+    if (amount === undefined || !Number.isSafeInteger(amount) || amount < 1)
+      throw Error("chronicle_tag_window_binding_missing");
+    outcomes.push(
+      t("details.tagPreventionOpened", {
+        source:
+          name(
+            firstDefinitionId(p, [
+              "eventModificationCauseDefinitionId",
+              "sourceDefinitionId",
+            ]),
+          ) ?? source,
+        amount,
+      }),
+    );
+  }
   if (s("tagRemovalStatus") === "offered") {
     const source = name(firstDefinitionId(p, ["tagRemovalSourceDefinitionId"]));
     const amount = n("tagRemovalMaximum");
@@ -3603,7 +3894,7 @@ export function chronicleEventSupplement(
         n("hostedCreditsTaken") !== undefined) ||
       (effect.kind === "add_hosted_credits" &&
         n("hostedCreditsAdded") !== undefined &&
-        action !== "install_card" &&
+        !["install_card", "rez_card", "rez_ice"].includes(action) &&
         s("drawInstallStatus") !== "installed")
     )
       continue;
@@ -4094,6 +4385,11 @@ export function chronicleEffectDetail(
         }
       : {}),
   });
+  if (effect.kind === "look_top_stack_take_matching") {
+    if (!sourceId || !Number.isSafeInteger(n("amount")) || n("amount")! < 0)
+      throw Error("chronicle_automatic_stack_inspection_binding_missing");
+    return say("stackInspectionOpened", { count: n("amount")! }, "card");
+  }
   if (
     effect.kind === "counter_change" &&
     effect.reason === "installed_breaker_counter_choice"

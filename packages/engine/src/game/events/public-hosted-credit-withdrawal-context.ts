@@ -17,7 +17,8 @@ export function publicHostedCreditWithdrawalContext(
     prior?.source === HOSTED_CREDIT_WITHDRAWAL &&
     action.type === "resolve_choice"
   ) {
-    const source = state.cardInstances[prior.sourceCardInstanceId!];
+    // The public source can leave play at the empty-reserve checkpoint.
+    const source = before.cardInstances[prior.sourceCardInstanceId!];
     const effect = action.resolvedEffects?.find(
       (e) =>
         e.kind === "take_hosted_credits" &&

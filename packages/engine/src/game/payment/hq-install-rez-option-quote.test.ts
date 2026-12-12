@@ -32,7 +32,7 @@ describe("Data Fort Reclamation sequence rez payment projection", () => {
     });
   });
 
-  it("refuses a sequence payment projection outside the new remote", () => {
+  it("quotes installed central ICE for shared preparation payments", () => {
     const state = createGameAfterSetup({
       seed: "data-fort-central-rez-projection",
     });
@@ -51,8 +51,16 @@ describe("Data Fort Reclamation sequence rez payment projection", () => {
       zone: { side: "corp", zone: "serverIce", serverId: "hq" },
     };
 
-    expect(projectInstalledCorpSequenceRezPayment(state, cardId, 10)).toEqual({
-      complete: false,
+    expect(
+      projectInstalledCorpSequenceRezPayment(state, cardId, 10),
+    ).toMatchObject({
+      complete: true,
+      cardType: "ice",
+      baseCredits: 3,
+      finalCredits: 3,
+      temporaryCreditsApplied: 3,
+      regularCreditsRequired: 0,
+      affordable: true,
     });
   });
 });

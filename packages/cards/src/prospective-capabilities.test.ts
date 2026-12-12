@@ -21,6 +21,7 @@ const EXPECTED_FAMILIES = [
   "accessHooks",
   "advanceable",
   "agendaAccessReplacement",
+  "corpIceReserve",
   "corpRootRezCreditOutcome",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
@@ -59,6 +60,10 @@ const EXPECTED_FAMILIES = [
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "runnerInstallationReward",
+  "runnerProgramReserve",
+  "runnerSparePartMemory",
+  "runnerReserveTrade",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -176,7 +181,13 @@ describe("compileProspectiveCapabilities", () => {
       Object.values(PROSPECTIVE_CLASS_BY_FAMILY).filter(
         (value) => value === "requires_engine_quote",
       ),
-    ).toHaveLength(40);
+    ).toHaveLength(45);
+    expect(PROSPECTIVE_CLASS_BY_FAMILY.corpIceReserve).toBe(
+      "requires_engine_quote",
+    );
+    expect(PROSPECTIVE_CLASS_BY_FAMILY.runnerSparePartMemory).toBe(
+      "requires_engine_quote",
+    );
     expect(PROSPECTIVE_CLASS_BY_FAMILY.creditLossRecovery).toBe(
       "requires_engine_quote",
     );

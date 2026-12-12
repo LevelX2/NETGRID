@@ -1,4 +1,5 @@
 import { bindActivatedDrawQuote } from "./activated-draw-quote";
+import { preparedIceEncounterEffect } from "./prepared-ice-encounters";
 import {
   selectedHostedCreditEffect,
   selectedHostedCreditMaximum,
@@ -322,6 +323,30 @@ export function pushActivatedCardImplementationActionsForTiming(
         );
         action.runnerPrepaidRunQuote = bindPrepaidRunQuote(action, route);
         actions.push(action);
+      }
+      continue;
+    }
+    const preparation = preparedIceEncounterEffect(ability);
+    if (preparation) {
+      for (const server of state.corp.servers) {
+        for (const [iceIndex, targetId] of server.ice.entries()) {
+          const target = state.cardInstances[targetId];
+          if (
+            !target ||
+            target.owner !== "corp" ||
+            target.controller !== "corp"
+          )
+            continue;
+          actions.push(
+            createBoundAction("ICE vermessen", {
+              ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+              targetServerId: server.id,
+              targetIceIndex: iceIndex,
+              preparedIceEncounterAmount: preparation.amount,
+              preparedIceEncounterExpose: preparation.exposeUnrezzed,
+            }),
+          );
+        }
       }
       continue;
     }

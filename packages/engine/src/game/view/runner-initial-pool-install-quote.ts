@@ -2,7 +2,9 @@ import type { GameState, LegalAction } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { visibleRunnerRunContinuationBoard } from "./runner-run-continuation-board";
 
-/** The callback is the native paid installer; never synthesize initial counters. */
+/** Shared paid installation quote for initial pools and installation-dependent
+ * strength. The callback executes placement, history and the native checkpoint;
+ * all receivers are rederived, never patched from the previous board. */
 export function visibleRunnerInitialPoolInstallQuote(
   state: GameState,
   action: LegalAction,
@@ -17,9 +19,24 @@ export function visibleRunnerInitialPoolInstallQuote(
   )
     return;
   const target = state.cardInstances[action.source]!;
+  const installed = [
+    ...state.runner.rig.programs,
+    ...state.runner.rig.hardware,
+    ...state.runner.rig.resources,
+  ];
+  const installationStrength = [...installed, target.instanceId].some((id) =>
+    cardImplementationForDefinitionId(
+      state.cardInstances[id]!.definitionId,
+    )?.modifiers?.some(
+      (m) =>
+        m.kind === "icebreaker_strength" &&
+        m.condition.kind === "installed_card_this_turn",
+    ),
+  );
   if (
     !cardImplementationForDefinitionId(target.definitionId)
-      ?.restrictedHostedCreditSource
+      ?.restrictedHostedCreditSource &&
+    !installationStrength
   )
     return;
   if (action.expiresAtStateVersion !== state.stateVersion)

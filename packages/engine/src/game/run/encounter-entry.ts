@@ -1,4 +1,5 @@
 import { captureInstalledCardEncounterSnapshot } from "../../ability-engine/encounter-installed-card-snapshot";
+import { consumePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 import { openEncounterAugmentation } from "./encounter-augmentation";
 import { openPreEncounterInstallWindow } from "./pre-encounter-install-window";
@@ -211,6 +212,7 @@ export function beginEncounter(
     encounteredIceId,
     legalAction,
   );
+  consumePreparedIceEncounters(host.state, legalAction);
   const roadblockResult = resolveRandomStrengthOrDerezAutoPassEncounter(
     host,
     run,

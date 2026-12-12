@@ -2,6 +2,7 @@ import type { GameState, RestrictedActionGrantBucket } from "@netgrid/shared";
 import { validateNormalAdvanceState } from "./normal-advance-invariants";
 import { validateFirstDamageRewards } from "./first-damage-invariants";
 import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
+import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 
 export function validateIdentityAbilityUsage(
   errors: string[],
@@ -42,6 +43,22 @@ export function validateIdentityAbilityUsage(
 export function validateTurnState(errors: string[], state: GameState): void {
   validateNormalAdvanceState(errors, state);
   validateFirstDamageRewards(errors, state);
+  const installations = state.runnerInstalledCardTypesThisTurn;
+  if (
+    installations &&
+    (!Number.isSafeInteger(installations.turnSerial) ||
+      installations.turnSerial < 0 ||
+      !Number.isSafeInteger(state.turnSerial) ||
+      installations.turnSerial > state.turnSerial! ||
+      !Array.isArray(installations.cardTypes) ||
+      installations.cardTypes.length === 0 ||
+      new Set(installations.cardTypes).size !==
+        installations.cardTypes.length ||
+      installations.cardTypes.some(
+        (type) => !["program", "hardware", "resource"].includes(type),
+      ))
+  )
+    errors.push("runner_installation_history_invalid");
   const receiptSerial = state.runnerTagReceiptTurnSerial;
   if (
     receiptSerial !== undefined &&
@@ -146,6 +163,52 @@ export function validateTurnState(errors: string[], state: GameState): void {
         "pendingNormalMaintenanceRewards must retain exact turn, target and copy bindings.",
       );
   }
+  const installed = state.firstRunnerReinstallationThisTurn;
+  if (
+    installed &&
+    (!Number.isSafeInteger(installed.turnSerial) ||
+      installed.turnSerial < 0 ||
+      installed.turnSerial > state.turnSerial! ||
+      !Number.isSafeInteger(installed.stateVersion) ||
+      installed.stateVersion < 0 ||
+      installed.stateVersion > state.stateVersion ||
+      state.cardInstances[installed.targetCardId]?.definitionId !==
+        installed.targetDefinitionId ||
+      !["heap", "spare_parts"].includes(installed.origin))
+  )
+    errors.push("runner_reinstallation_receipt_invalid");
+  const installationRewards = state.pendingRunnerInstallationRewards;
+  if (installationRewards) {
+    const rewards = [
+      ...installationRewards.remaining,
+      ...(installationRewards.drawing ? [installationRewards.drawing] : []),
+    ];
+    if (
+      installationRewards.turnSerial !== state.turnSerial ||
+      installed?.turnSerial !== state.turnSerial ||
+      installed.targetCardId !== installationRewards.targetCardId ||
+      !["runner", "corp"].includes(
+        installationRewards.returnActiveSide ?? "",
+      ) ||
+      rewards.some(
+        (reward) =>
+          state.cardInstances[reward.sourceCardId]?.definitionId !==
+            reward.sourceDefinitionId ||
+          !Number.isSafeInteger(reward.amount) ||
+          reward.amount <= 0,
+      ) ||
+      new Set(rewards.map((r) => r.sourceCardId)).size !== rewards.length ||
+      (installationRewards.drawing &&
+        (!Number.isSafeInteger(installationRewards.drawing.drawnCount) ||
+          installationRewards.drawing.drawnCount < 0 ||
+          (installationRewards.drawing.drawSequenceId !== undefined &&
+            (!Number.isSafeInteger(
+              installationRewards.drawing.drawSequenceId,
+            ) ||
+              installationRewards.drawing.drawSequenceId < 0))))
+    )
+      errors.push("runner_installation_reward_binding_invalid");
+  }
   const entry = state.maintenanceEntryThisTurn;
   if (
     entry &&
@@ -157,6 +220,42 @@ export function validateTurnState(errors: string[], state: GameState): void {
   )
     errors.push(
       "maintenanceEntryThisTurn must bind a turn and unique controllers.",
+    );
+  const failures = state.unsuccessfulRunnerTurnRuns;
+  if (
+    failures &&
+    (!Number.isSafeInteger(failures.turnSerial) ||
+      failures.turnSerial < 0 ||
+      failures.turnSerial > (state.turnSerial ?? 0) ||
+      !Array.isArray(failures.serverIds) ||
+      new Set(failures.serverIds).size !== failures.serverIds.length ||
+      failures.serverIds.some(
+        (id) => !state.corp.servers.some((s) => s.id === id),
+      ))
+  )
+    errors.push(
+      "unsuccessfulRunnerTurnRuns must bind a turn and distinct existing forts.",
+    );
+  const runRewards = state.pendingRunEndCreditRewards;
+  if (
+    runRewards &&
+    (!Array.isArray(runRewards.remaining) ||
+      runRewards.remaining.some(
+        (r) =>
+          state.cardInstances[r.sourceCardId]?.definitionId !==
+            r.sourceDefinitionId ||
+          !Number.isSafeInteger(r.amount) ||
+          r.amount <= 0 ||
+          !Number.isSafeInteger(r.runId) ||
+          r.runId < 0 ||
+          r.runId > state.stateVersion ||
+          typeof r.sourceTitle !== "string",
+      ) ||
+      (runRewards.suspendedChoice !== undefined &&
+        !state.pendingCorpCreditGainReplacement))
+  )
+    errors.push(
+      "pendingRunEndCreditRewards must retain exact sources and replacement continuation.",
     );
   const rewards = state.pendingMaintenanceEntryCreditRewards;
   if (
@@ -213,6 +312,30 @@ export function validateTurnState(errors: string[], state: GameState): void {
       errors.push(
         "runnerTurnFlags.runnerRunLockCreditCost must be a non-negative integer.",
       );
+  }
+  if (state.preparedIceEncounters) {
+    const sources = new Set<string>();
+    for (const record of state.preparedIceEncounters) {
+      const source = state.cardInstances[record.sourceCardInstanceId];
+      if (
+        sources.has(record.sourceCardInstanceId) ||
+        !source ||
+        source.definitionId !== record.sourceDefinitionId ||
+        source.controller !== "runner" ||
+        !isInstalledRunnerCard(state, record.sourceCardInstanceId) ||
+        !state.corp.servers.some((s) => s.ice.includes(record.targetIceId)) ||
+        !Number.isSafeInteger(record.amount) ||
+        record.amount === 0 ||
+        !Number.isSafeInteger(record.createdAtStateVersion) ||
+        record.createdAtStateVersion < 0 ||
+        record.createdAtStateVersion > state.stateVersion ||
+        (record.runId !== null && record.runId !== state.run?.runId)
+      )
+        errors.push(
+          "Prepared ICE encounter has an invalid source, installation, amount or run binding.",
+        );
+      sources.add(record.sourceCardInstanceId);
+    }
   }
   if (state.runnerDelayedEffectInstances) {
     const ids = new Set<string>();

@@ -184,7 +184,7 @@ function visibleKnownCardWithReferenceViewer(
     definition.type === "program" &&
     isInstalledRunnerCard(state, id) &&
     conditionalIcebreakerStrengthSourceIds(state).length > 0
-      ? icebreakerStrengthModifier(state, id)
+      ? icebreakerStrengthModifier(state, id, undefined, "encounter")
       : undefined;
   const randomRunStrengthState = hasRunStartRandomStrength
     ? typeof runStartStrength === "number"
@@ -234,6 +234,7 @@ function visibleKnownCardWithReferenceViewer(
     title: definition.title,
     definitionId: definition.id,
     type: definition.type,
+    ...(instance.iceReserve ? { iceReserve: { ...instance.iceReserve } } : {}),
     ...(instance.programReserve
       ? { programReserve: { ...instance.programReserve } }
       : {}),
@@ -1416,7 +1417,10 @@ export function visibleCorpCard(
   const visible =
     (viewer === "corp" && corpViewerCanSeeCorpCard(state, id, instance)) ||
     (!privateRunnerRdAccess &&
-      (instance.faceup || instance.rezzed || exposedBySpyCounter)) ||
+      (instance.faceup ||
+        instance.rezzed ||
+        instance.publiclyKnownInstallation ||
+        exposedBySpyCounter)) ||
     (viewer === "runner" && accessed) ||
     accessedInstalledRootDuringBreach ||
     viewedApproachedIce ||
