@@ -209,6 +209,17 @@ export type CardMechanicalDefinition = {
     onSourceLeave: "return_to_heap";
     visibility: "public";
   };
+  /** An action binds an inactive heap card; the installed source supplies its MU. */
+  runnerSparePartMemory?: {
+    timing: "owner_main_outside_run";
+    fromZone: "heap";
+    target: "hardware" | "program";
+    capacity: 1;
+    actions: number;
+    memoryBonus: number;
+    onSourceLeave: "return_to_heap";
+    visibility: "public";
+  };
   runnerProgramSwap?: {
     kind: "return_installed_program_then_install_grip_program";
     timing: "owner_main_outside_run";
@@ -346,6 +357,7 @@ type AddressableMechanicalFamilyKey =
   | "runnerEventLongtail"
   | "runnerEventTargetedEffect"
   | "runnerProgramReserve"
+  | "runnerSparePartMemory"
   | "runnerProgramSwap"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
@@ -406,6 +418,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerRunStrengthBoost"
     | "runnerEventTargetedEffect"
     | "runnerProgramReserve"
+    | "runnerSparePartMemory"
     | "runnerProgramSwap"
     | "damagePreventionSources"
     | "flatlineReplacementSources"

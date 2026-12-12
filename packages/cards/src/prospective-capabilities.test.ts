@@ -59,6 +59,9 @@ const EXPECTED_FAMILIES = [
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "runnerInstallationReward",
+  "runnerProgramReserve",
+  "runnerSparePartMemory",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -176,7 +179,7 @@ describe("compileProspectiveCapabilities", () => {
       Object.values(PROSPECTIVE_CLASS_BY_FAMILY).filter(
         (value) => value === "requires_engine_quote",
       ),
-    ).toHaveLength(40);
+    ).toHaveLength(43);
     expect(PROSPECTIVE_CLASS_BY_FAMILY.creditLossRecovery).toBe(
       "requires_engine_quote",
     );

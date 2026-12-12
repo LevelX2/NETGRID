@@ -59,6 +59,7 @@ export type CardSpecCardImplementation = {
   | "runnerEventLongtail"
   | "runnerEventTargetedEffect"
   | "runnerProgramReserve"
+  | "runnerSparePartMemory"
   | "runnerProgramSwap"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
@@ -232,6 +233,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
   "runnerProgramReserve",
+  "runnerSparePartMemory",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",

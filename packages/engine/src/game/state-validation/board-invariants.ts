@@ -1,4 +1,4 @@
-import { programReserveBinding } from "../install/program-reserve-state";
+import { cardReserveBinding } from "../../ability-engine/card-reserve-facts";
 import type { CardInstance, CardInstanceId, GameState } from "@netgrid/shared";
 import { isReservableRunnerCreditSource } from "../payment/runner-hosted-credit-reservation";
 import { definitionFor } from "../state/card-server-lookup";
@@ -56,9 +56,9 @@ export function validateCardPlacement(
   for (const [id, instance] of Object.entries(state.cardInstances)) {
     if (instance.programReserve) {
       try {
-        const binding = programReserveBinding(state, id)!;
+        const binding = cardReserveBinding(state, id)!;
         if (
-          definitionFor(state, id).type !== "program" ||
+          definitionFor(state, id).type !== binding.rule.target ||
           instance.rezzed ||
           instance.hostedOn ||
           reserveSources.has(binding.sourceCardId)

@@ -3105,7 +3105,8 @@
       "counter_data_raven": "pions Data-Raven",
       "optionalTraceOffered": "{subject} : {source} propose une traque facultative de force {strength} contre le Runner.",
       "optionalTraceDeclined": "{subject} : renonce à la traque de {source}.",
-      "uniqueCleanup": "{subject} : règle Unique résolue pour {card} ; un exemplaire conservé et {count} autres détruits."
+      "uniqueCleanup": "{subject} : règle Unique résolue pour {card} ; un exemplaire conservé et {count} autres détruits.",
+      "programReserve_memory": "{source} fixe {target} comme pièce de rechange inactive pour {actions, plural, one {# action} other {# actions}} et fournit +{amount} MU supplémentaires."
     }
   },
   "Errors": {

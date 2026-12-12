@@ -113,6 +113,7 @@ const FAMILIES = {
   runnerRunStrengthBoost: "local",
   runnerEventTargetedEffect: "local",
   runnerProgramReserve: "local",
+  runnerSparePartMemory: "local",
   runnerProgramSwap: "local",
   damagePreventionSources: "local",
   flatlineReplacementSources: "local",

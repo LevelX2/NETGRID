@@ -1,3 +1,4 @@
+import { executeRunnerSparePartMemory } from "../turn/runner-spare-part-memory-actions";
 import { executeRunnerProgramSwap } from "../play/runner-program-swap-execution";
 import type {
   CardInstanceId,
@@ -217,6 +218,7 @@ export function createPerformActionExecutorFromDependencies(
     },
     cardImplementation: {
       handleActivatedCardImplementationAction: (legalAction) => {
+        if (executeRunnerSparePartMemory(state, legalAction)) return;
         if (
           executeRunnerProgramSwap(
             state,

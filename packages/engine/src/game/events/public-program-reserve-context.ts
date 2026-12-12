@@ -32,6 +32,12 @@ export function publicProgramReserveChanges(
       ...(status === "installed"
         ? { credits: p.installCostPaid as number }
         : {}),
+      ...(typeof p.sparePartMemoryActionsPaid === "number"
+        ? {
+            actions: p.sparePartMemoryActionsPaid,
+            memoryBonus: Number(p.sparePartMemoryBonus),
+          }
+        : {}),
     });
   }
   for (const [id, card] of Object.entries(before.cardInstances)) {
