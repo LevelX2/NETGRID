@@ -35,7 +35,13 @@ function params() {
   });
   const economy = buildRunnerEconomyPosture({ input });
   const targets = evaluateRunnerRunTargets({ input });
-  const target = targets.find((entry) => entry.actionId === "rs.r1")!;
+  const remote = input.legalActions.filter(
+    (a) => a.type === "start_run" && a.payload?.serverId === "r1",
+  );
+  expect(remote).toHaveLength(1);
+  const target = targets.find(
+    (entry) => entry.actionId === remote[0]!.actionId,
+  )!;
   const admission = assessRunnerRunFundingAdmission({
     input,
     target,
@@ -80,7 +86,7 @@ it("quotes the complete funded payoff before rejecting an unfunded negative-scor
       moduleId: "runner.contest_remote",
       dedupeKey: `remote:${p.target.targetServerId}`,
     }),
-    runActionId: "rs.r1",
+    runActionId: p.target.actionId,
     stateVersion: p.input.playerView.stateVersion,
     routeAssessment: {
       status: "covered_guaranteed",

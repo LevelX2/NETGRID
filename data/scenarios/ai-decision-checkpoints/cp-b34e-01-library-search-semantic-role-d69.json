@@ -7778,9 +7778,13 @@
     },
     "runTargets": [
       {
-        "actionId": "rh.c9m.rd.c9m",
         "pathPassability": "blocked_unbreakable",
-        "recommendation": "do_not_run_now"
+        "recommendation": "do_not_run_now",
+        "targetServerId": "rd",
+        "action": {
+          "type": "play_event",
+          "sourceDefinitionId": 43
+        }
       }
     ]
   },
