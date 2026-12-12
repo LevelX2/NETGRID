@@ -1,4 +1,4 @@
-import { hashGameState } from "@netgrid/engine";
+import { applyAction, getLegalActions, hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
 import librarySearchRoleJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-b34e-01-library-search-semantic-role-d69.json";
@@ -16,8 +16,6 @@ import { bindHistoricalRunEventCadence } from "./checkpoint-cadence-fixture.test
 import { RealEngineFixtureBuilder } from "../real-engine-fixture-builder";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
-
-const PSYCHIC_FRIEND_ID = "c7l";
 
 describe("match B34E runner decision checkpoints", () => {
   it.each([
@@ -49,10 +47,6 @@ describe("match B34E runner decision checkpoints", () => {
     [
       "chooses immediate closeout pressure over Networking at D102",
       closeoutNetworkingD102Json,
-    ],
-    [
-      "continues through Viral-15 without unnecessary spending at D54",
-      viral15SpendD54Json,
     ],
   ])("%s", (_label, json) => {
     const current = fixture(json);
@@ -86,27 +80,52 @@ describe("match B34E runner decision checkpoints", () => {
     expectCheckpointToPass(fixture(remoteAnswerDrawD104Json));
   });
 
-  it("keeps a real jack-out safety decision available", () => {
-    expectCheckpointToPass(fixture(jackOutFireWallD92Json));
+  it("accepts the Fire Wall end of run without spending on an insufficient pump", () => {
+    const checkpoint = fixture(jackOutFireWallD92Json);
+    const { selectedAction, input } = expectCheckpointToPass(checkpoint);
+    const state = checkpoint.engine.testOnlyGameState,
+      ice = state.run!.encounteredIceId!;
+    expect(state.cardInstances[ice]!.definitionId).toBe(457);
+    expect(input.legalActions).toContainEqual(
+      expect.objectContaining({
+        type: "pump_breaker",
+        payload: expect.objectContaining({ iceId: ice }),
+        costs: [{ credits: 2 }],
+      }),
+    );
+    expect(selectedAction).toMatchObject({
+      type: "continue_run",
+      payload: { encounterWillEndRun: true },
+      costs: [],
+    });
+    const after = resolveEncounter(checkpoint, selectedAction!.actionId);
+    expect(after.run).toBeUndefined();
+    expect(after.runner.credits).toBe(state.runner.credits);
+  });
+  it("spends one credit to unlock both Viral-15 breaks", () => {
+    expectViralMitigation(fixture(viral15SpendD54Json));
   });
 
   it("applies required encounter mitigation against Viral-15", () => {
     const valuableProgram = mutateFixture(viral15SpendD54Json, (checkpoint) => {
       const state = checkpoint.engine.testOnlyGameState;
-      state.runner.grip = state.runner.grip.filter(
-        (instanceId) => instanceId !== PSYCHIC_FRIEND_ID,
+      const friend = state.runner.grip.find(
+        (id) => state.cardInstances[id]!.definitionId === 34,
       );
-      state.runner.rig.programs.push(PSYCHIC_FRIEND_ID);
+      if (!friend) throw Error("Missing Psychic Friend in grip");
+      state.runner.grip = state.runner.grip.filter(
+        (instanceId) => instanceId !== friend,
+      );
+      state.runner.rig.programs.push(friend);
       state.runner.memoryUsed += 1;
-      state.cardInstances[PSYCHIC_FRIEND_ID] = {
-        ...state.cardInstances[PSYCHIC_FRIEND_ID]!,
+      state.cardInstances[friend] = {
+        ...state.cardInstances[friend]!,
         zone: { side: "runner", zone: "rig" },
       };
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "B34E-C02-VIRAL15-VALUABLE-PROGRAM";
       checkpoint.expectation = {
-        acceptableActions: [{ type: "pump_breaker" }],
-        forbiddenActions: [{ type: "break_subroutine" }],
+        acceptableActions: [{ type: "pump_breaker", sourceDefinitionId: 35 }],
         planExecution: {
           acceptablePlanKinds: ["runner.convert_run_window"],
           acceptableCapabilities: ["convert_active_run_window"],
@@ -117,10 +136,58 @@ describe("match B34E runner decision checkpoints", () => {
       };
     });
 
-    expectCheckpointToPass(valuableProgram);
+    expectViralMitigation(valuableProgram);
   });
 });
 
+function resolveEncounter(
+  checkpoint: AiDecisionCheckpointV1,
+  actionId: string,
+) {
+  const state = checkpoint.engine.testOnlyGameState;
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: "runner",
+    actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!result.ok) throw Error(result.error.message);
+  return result.state;
+}
+function expectViralMitigation(checkpoint: AiDecisionCheckpointV1) {
+  const { input, selectedAction } = expectCheckpointToPass(checkpoint);
+  const state = checkpoint.engine.testOnlyGameState;
+  const ice = state.run!.encounteredIceId!;
+  expect(state.cardInstances[ice]!.definitionId).toBe(488);
+  expect(input.legalActions.some((a) => a.type === "break_subroutine")).toBe(
+    false,
+  );
+  const breaker = selectedAction!.source;
+  expect(selectedAction).toMatchObject({
+    type: "pump_breaker",
+    costs: [{ credits: 1 }],
+    payload: {
+      breakerId: breaker,
+      iceId: ice,
+      pumpStrengthAmount: 1,
+    },
+  });
+  const after = resolveEncounter(checkpoint, selectedAction!.actionId);
+  expect(after.runner.credits).toBe(state.runner.credits - 1);
+  expect(after.run).toMatchObject({
+    phase: "encounter_ice",
+    encounteredIceId: ice,
+    brokenSubroutineIndexes: [],
+  });
+  const breaks = getLegalActions(after, "runner").filter(
+    (a) =>
+      a.type === "break_subroutine" &&
+      a.source === breaker &&
+      a.payload?.iceId === ice,
+  );
+  expect(breaks.map((a) => a.payload?.subroutineIndex).sort()).toEqual([0, 1]);
+  for (const action of breaks) expect(action.costs).toEqual([{ credits: 1 }]);
+}
 function fixture(value: unknown): AiDecisionCheckpointV1 {
   return bindHistoricalRunEventCadence(
     structuredClone(value) as AiDecisionCheckpointV1,
