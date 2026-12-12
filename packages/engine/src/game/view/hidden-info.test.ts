@@ -229,6 +229,14 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
     return { initial, state, hiddenResourceId };
   }
 
+  function firstHiddenResourceSlot(state: GameState) {
+    const slot = getPlayerView(state, "corp").opponent.rig?.find(
+      (card) => !card.known && card.hiddenRunnerResource,
+    );
+    if (!slot) throw new Error("Missing concealed resource in Corp view");
+    return slot.instanceId;
+  }
+
   it("projects the same resource target for different concealed definitions and resolves each private card", () => {
     ensureHiddenResourceHarnessCard();
     makeExistingCardImplementationResourceHiddenForHarness();
@@ -280,15 +288,16 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
       getPlayerView(scenarios[1]!.state, "corp"),
     );
     for (const { state, cardId, definitionId } of scenarios) {
+      const slotId = firstHiddenResourceSlot(state);
       const result = apply(
         state,
         "corp",
         (action) =>
-          action.type === "trash_resource" && action.payload?.cardId === "s0",
+          action.type === "trash_resource" && action.payload?.cardId === slotId,
       );
       expect(result.runner.heap).toContain(cardId);
       expect(result.eventLog.at(-1)?.publicPayload).toMatchObject({
-        hiddenResourceSlotId: "s0",
+        hiddenResourceSlotId: slotId,
         publicRevealDefinitionId: definitionId,
       });
       const replay = replayEvents(
@@ -300,10 +309,26 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
     }
   });
 
+  function toCorpTrashWindow(installed: GameState, credits: number): GameState {
+    const draw = apply(
+      installed,
+      "runner",
+      (action) => action.type === "end_turn",
+    );
+    const state = apply(
+      draw,
+      "corp",
+      (action) => action.type === "mandatory_draw",
+    );
+    state.corp.credits = credits;
+    state.runner.tags = 1;
+    return state;
+  }
+
   it("rejects an old slot action after removal shifts the next resource into that position", () => {
     const { state: installed, hiddenResourceId } =
       installHiddenResource("hidden-slot-reuse");
-    const state = structuredClone(installed);
+    let state = structuredClone(installed);
     const nextId = Object.keys(state.cardInstances).find(
       (id) =>
         id !== hiddenResourceId &&
@@ -317,17 +342,13 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
       faceup: false,
       rezzed: false,
     });
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.corp.clicks = 3;
-    state.corp.credits = 6;
-    state.runner.tags = 1;
+    state = toCorpTrashWindow(state, 6);
+    const slotId = firstHiddenResourceSlot(state);
     const oldAction = mustAction(
       state,
       "corp",
       (action) =>
-        action.type === "trash_resource" && action.payload?.cardId === "s0",
+        action.type === "trash_resource" && action.payload?.cardId === slotId,
     );
     const firstTrash = apply(
       state,
@@ -337,7 +358,7 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
     expect(firstTrash.runner.heap).toContain(hiddenResourceId);
     expect(firstTrash.runner.rig.resources).toEqual([nextId]);
     expect(getPlayerView(firstTrash, "corp").opponent.rig).toContainEqual(
-      expect.objectContaining({ instanceId: "s0", known: false }),
+      expect.objectContaining({ instanceId: slotId, known: false }),
     );
     expect(
       applyAction(firstTrash, {
@@ -351,7 +372,7 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
       firstTrash,
       "corp",
       (action) =>
-        action.type === "trash_resource" && action.payload?.cardId === "s0",
+        action.type === "trash_resource" && action.payload?.cardId === slotId,
     );
     expect(secondTrash.runner.rig.resources).toEqual([]);
     expect(secondTrash.runner.heap).toEqual(
@@ -437,17 +458,8 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
     const { state: installed, hiddenResourceId } = installHiddenResource(
       "hidden-resource-trash",
     );
-    let state = installed;
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.corp.clicks = 3;
-    state.corp.credits = 5;
-    state.runner.tags = 1;
-
-    const hiddenSlotId = getPlayerView(state, "corp").opponent.rig?.find(
-      (card) => card.known === false,
-    )?.instanceId;
+    let state = toCorpTrashWindow(installed, 5);
+    const hiddenSlotId = firstHiddenResourceSlot(state);
     const trashAction = mustAction(
       state,
       "corp",
