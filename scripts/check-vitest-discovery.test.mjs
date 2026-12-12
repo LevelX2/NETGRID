@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { aiTestImports } from "./ai-test-imports.mjs";
 
 test("Vitest entdeckt die angeforderten Projekttests ohne lokale Produktionskopien", (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-test-discovery-"));
@@ -191,4 +192,27 @@ test("Die Dateierkennung erfasst Importtests und deren native Suite läuft regul
     (error) =>
       error.status === 1 && error.stderr.includes("missing test command"),
   );
+});
+
+test("AI shards keep mocks and internal modules on source through indirect imports", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "netgrid-ai-imports-"));
+  t.after(() => rmSync(root, { recursive: true }));
+  const files = {
+    "public.test.ts":
+      'import "@netgrid/cards/planning"; import "../example.json";',
+    "spy.test.ts": 'import { vi } from "vitest"; vi.spyOn(registry, "lookup");',
+    "fixture.test.ts": 'import "./helper";',
+    "helper.ts": 'import "./cycle";',
+    "cycle.ts":
+      'import "./helper"; import { vi } from "vitest"; vi.mock("example");',
+    "internal.test.ts": 'import "./support";',
+    "support/index.ts": 'export * from "../../../engine/src/index";',
+  };
+  mkdirSync(path.join(root, "src", "support"), { recursive: true });
+  for (const [file, content] of Object.entries(files))
+    writeFileSync(path.join(root, "src", file), content);
+  assert.deepEqual(aiTestImports(root), {
+    bundled: ["src/public.test.ts"],
+    imports: ["@netgrid/cards/planning"],
+  });
 });

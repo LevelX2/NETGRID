@@ -1,3 +1,6 @@
+import { build } from "esbuild";
+import { aiTestImports } from "./ai-test-imports.mjs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +19,22 @@ process.stdout.write(
   `Starting ${shards.length} AI test shards in parallel (one Vitest worker per shard).\n`,
 );
 
-const results = await Promise.all(shards.map(runShard));
+// One fresh dependency graph per invocation. Keep AI sources, test doubles
+// and fixtures in Vitest and evaluate the shared chunks in isolated forks.
+const directory = mkdtempSync(
+  path.join(aiPackageRoot, "node_modules", ".ai-shards-"),
+);
+let results;
+try {
+  const { bundled, imports } = aiTestImports(aiPackageRoot);
+  const aliases = await bundleDependencies(directory, imports);
+  const manifest = path.join(directory, "manifest.json");
+  writeFileSync(manifest, JSON.stringify({ aliases, bundled }));
+  results = await Promise.all(shards.map((shard) => runShard(shard, manifest)));
+} finally {
+  rmSync(directory, { recursive: true, maxRetries: 3 });
+}
+
 const durationSeconds = ((performance.now() - startedAt) / 1_000).toFixed(1);
 const failed = results.filter(({ code }) => code !== 0);
 
@@ -33,20 +51,47 @@ if (failed.length === 0) {
   process.exitCode = 1;
 }
 
-function runShard({ label, value }) {
+async function bundleDependencies(outdir, imports) {
+  const entries = imports.map((id) => [id.replaceAll("/", "_"), id]);
+  await build({
+    absWorkingDir: aiPackageRoot,
+    entryPoints: Object.fromEntries(entries),
+    outdir,
+    platform: "node",
+    target: "node24",
+    format: "esm",
+    bundle: true,
+    splitting: true,
+    sourcemap: "linked",
+    outExtension: { ".js": ".mjs" },
+  });
+  return Object.fromEntries(
+    entries.map(([name, id]) => [
+      id,
+      path.join(outdir, name + ".mjs").replaceAll("\\", "/"),
+    ]),
+  );
+}
+
+function runShard({ label, value }, manifest) {
   return new Promise((resolve) => {
     const child = spawn(
       process.execPath,
       [
         vitestCli,
         "run",
+        "--config=vitest.shards.mjs",
         "--maxWorkers=1",
         "--testTimeout=30000",
         `--shard=${value}`,
       ],
       {
         cwd: aiPackageRoot,
-        env: process.env,
+        env: {
+          ...process.env,
+          NETGRID_AI_TEST_MANIFEST: manifest,
+          NODE_COMPILE_CACHE: path.join(directory, "compile"),
+        },
         stdio: "inherit",
       },
     );

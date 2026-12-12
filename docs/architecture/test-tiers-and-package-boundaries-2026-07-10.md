@@ -21,6 +21,41 @@ Determinismus-, Speicher- und Zustandsrisiken einer beliebig hohen
 Worker-Anzahl innerhalb eines Testprozesses einzugehen. Der Sammelbefehl wartet
 alle drei Ergebnisse ab und schlägt fehl, sobald mindestens ein Shard rot ist.
 
+Für den parallelen Lauf bündelt `scripts/run-ai-test-shards.mjs` die
+verwendeten öffentlichen NETGRID-Paketimporte einmal mit esbuild. Jeder Lauf
+hat sein eigenes temporäres Verzeichnis. Die KI-Quellen und die Tests bleiben
+in Vitest. Jede Datei läuft in einem isolierten Prozess. Der Einzelaufruf
+eines Shards und die seriellen Diagnoseläufe verwenden die Originalquellen.
+
+`scripts/ai-test-imports.mjs` verfolgt relative TypeScript-Importe einschließlich
+Testhilfen. Tests mit `vi`, Spies oder relativen Codeimporten außerhalb von
+`packages/ai/src` brauchen die ursprünglichen Module. Andernfalls kann eine
+ersetzte Registry von der tatsächlich verwendeten Instanz abweichen.
+`packages/ai/vitest.shards.mjs` ordnet die übrigen erkannten Testdateien dem
+Projekt `bundled` zu. Das Projekt `source` führt die reguläre Testauswahl
+abzüglich dieser Dateien aus. Bei Änderungen an Importpfaden die Zuordnung
+mit `check:test-discovery` und dem vollständigen Shard-Lauf prüfen.
+
+Lokaler Vergleich vom 12.12.2026 unter Windows mit Node 24.22.3 und Vitest
+4.1.5, je ein erfolgreicher Lauf mit 11.930 Tests in 1.395 Dateien.
+Die Zuordnung der je 465 Dateien blieb gleich.
+
+| Shard | Importe vorher | Importe gebündelt und direkt | Gesamtdauer vorher | Gesamtdauer danach |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 1.256 s | 879 s | 1.728 s | 1.386 s |
+| 2 | 1.293 s | 866 s | 2.022 s | 1.676 s |
+| 3 | 1.239 s | 828 s | 1.952 s | 1.627 s |
+
+Der Sammelbefehl benötigte einschließlich Vorbereitung 1.679,9 statt
+2.022,5 Sekunden. 861 Dateien nutzten das Bündel, 534 die Originalquellen.
+Die höchste Summe der Working Sets der drei Shards und ihrer Worker betrug
+8.449 MiB bei 402 Stichproben im Abstand von rund vier Sekunden. Für den
+Ausgangslauf fehlt ein vergleichbarer Speicherwert. Das Messziel von
+20 Minuten bleibt offen. Auf Shard 2 entfielen noch 866 Sekunden auf
+Importe und 723 Sekunden auf Tests. Die drei Referenzfälle aus
+`scripts/benchmark-ai-checkpoints.mts` lieferten bei identischen Eingaben
+mit den gebündelten Paketen dieselben Ergebnisse wie mit Quellimporten.
+
 Die Shards können zur Diagnose einzeln mit
 `corepack pnpm --filter @netgrid/ai test:shard:1`, `:2` oder `:3` ausgeführt
 werden. Für nachweislich speicherarme oder instabile Umgebungen gibt es den
