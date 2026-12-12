@@ -39,6 +39,8 @@ export type RunPathProjection = {
 };
 
 export type VisibleDeflectorContext = {
+  /** A complete one-ICE basic route, never an encounter fragment. */
+  singleStopFromRig?: boolean;
   /** Quote the success branch of random attempts; risk admission remains at the Run owner. */
   allowRandomBreakAttempts?: boolean;
   /** Engine-certified resolved tax; entry to the current encounter was already paid. */
@@ -302,6 +304,8 @@ export type KnownRezzedIcePathAssessment = {
   blocked: boolean;
   /** Sources paid into maintenance by this projected path; still installed. */
   maintenanceSourceIds?: string[];
+  /** Removed at the sole break, before any access payoff. */
+  consumedBreakerId?: string;
   /** Run-end trash obligations of the selected path; sources remain usable inside it. */
   runEndTrashSourceIds?: string[];
   /** ICE fully broken by the selected, already paid visible path. */

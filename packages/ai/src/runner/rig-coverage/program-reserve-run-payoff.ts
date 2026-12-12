@@ -8,10 +8,7 @@ export function programReserveRunPayoff(
   input: AiDecisionInput,
   successfulServerId: string | undefined,
 ) {
-  const candidates = assessProgramReserveTargets(
-    input,
-    input.playerView.own.heapOrArchives,
-  );
+  let candidates: ReturnType<typeof assessProgramReserveTargets> | undefined;
   const evidence: string[] = [];
   const sourceCardInstanceIds: string[] = [],
     targetCardInstanceIds: string[] = [];
@@ -31,6 +28,10 @@ export function programReserveRunPayoff(
       )
     )
       continue;
+    candidates ??= assessProgramReserveTargets(
+      input,
+      input.playerView.own.heapOrArchives,
+    );
     const target = candidates.shift();
     if (!target) break;
     sourceCardInstanceIds.push(source.instanceId);

@@ -1167,6 +1167,12 @@ function evaluateRunnerRunPath(
         params.input.playerView.opponent.credits,
         {
           ...visibleRunnerPathTraceContext(params.input),
+          singleStopFromRig:
+            !params.input.playerView.run &&
+            projection.sourceKind === "basic_action" &&
+            server?.ice.length === 1 &&
+            path.length === 1 &&
+            server.ice[0]?.instanceId === path[0]?.instanceId,
           quoteNextEncounterDamageForHandBudget: true,
           requireCoreDamageProtection:
             targetKind !== "remote" ||
@@ -1526,6 +1532,7 @@ function evaluateRunnerRunPath(
       projection.action,
       creditsAfterRun,
       path.canReachAccess &&
+        !path.consumedBreakerId &&
         !path.maintenanceSourceIds?.length &&
         !path.runEndTrashSourceIds?.length &&
         !path.visibleIceRunHazards?.length &&
@@ -1549,6 +1556,7 @@ function evaluateRunnerRunPath(
           ...params.input.playerView.own,
           rig: (params.input.playerView.own.rig ?? []).filter(
             (c) =>
+              path.consumedBreakerId !== c.instanceId &&
               !path.maintenanceSourceIds?.includes(c.instanceId) &&
               !path.runEndTrashSourceIds?.includes(c.instanceId) &&
               !tolls.consumedSourceIds.includes(c.instanceId),
