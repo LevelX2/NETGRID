@@ -38,11 +38,15 @@ Checkout einen gemeinsamen Worktree anlegen, dort Workspace-Abhängigkeiten
 installieren und gebundene private Bildquellen bei Bedarf lokal bereitstellen.
 
 ```powershell
-git worktree add -b codex/studio-production C:/Projekte/NETGRID-worktrees/studio-production main
-./scripts/start-set-design-studio.ps1 -Background -OpenBrowser
+$production = 'C:/Users/Lui/.codex/worktrees/studio-production/NETGRID'
+git worktree add -b codex/studio-production $production main
+./scripts/start-set-design-studio.ps1 -SourceRepository $production -WorkspaceRoot (Split-Path $production -Parent) -Background -OpenBrowser
 ```
 
-Der Starter verwendet diesen Worktree als `SourceRepository`. Ein expliziter
+Der bestehende Produktionsworktree unter `C:/Projekte/NETGRID-worktrees/studio-production`
+bleibt für laufende Aufträge und den lokalen Starter gebunden. Die Neuanlage
+oben gilt nur bei einer Neueinrichtung. Dann auch den lokalen Starter an die
+neue Quelle binden. Ein expliziter
 anderer Pfad muss ebenfalls ein registrierter Worktree auf einem
 `codex/`-Branch sein. Fachquellen, aktueller Kartenpool und Produktionsdateien
 kommen aus diesem Arbeitsstand. Die installierte Programmfassung unter
