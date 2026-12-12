@@ -6,6 +6,65 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Spindel S-2 / Spindle S-2 (1225, MW-R62) ist am 12.12.2026 mit dem exakt
+gebundenen Produktionsbefehl als vollständiges deutsches und englisches
+Kartenbild von jeweils 756 × 1056 Pixeln gesetzt und in beiden fertigen PNGs
+mit `netgrid_production.view_image` visuell geprüft. Ausgabemanifest und PNGs
+unter `data/local/set-design-studio/produced-faces/f78ebae9-3fd3-4c3f-9c66-b5e41244b459/`
+binden die freigegebene Kartenrevision
+`ed5166dcd2a52249a943ae8c75b9eafc9a711d92f40bf43620ea281652400333`
+und die aktuelle CardSpec mit SHA-256
+`e4c2720fa066102c4b120574370274278b17b8662cc783a6f9bab425b6066a86`.
+Das gemeinsame Decoderprofil behält das Bildfenster 676 × 528 Pixel,
+den Regelbeginn bei y=694 und die Textuntergrenze y=977. Beide vollständigen
+Titel verwenden 57 Pixel, die Typzeilen 33 Pixel und der Regelsatz 36 Pixel.
+Die kleinsten Regeltext-Tokens messen 33,12 Pixel und liegen über der
+Mindestschrift von 28 Pixeln. Deutsch umfasst fünf, Englisch vier Regelzeilen;
+die Textunterkanten liegen bei y=879,76 beziehungsweise y=835,48.
+
+Titel, Programmtyp mit lokalisiertem Icebreaker-Untertyp, 1 MU,
+Installationskosten 4, Grundstärke 2 und die lokalisierten Setfußzeilen mit
+MW-R62 sind vollständig lesbar. Die Hardwarebedingung mit +2 Stärke für
+diesen Zug sowie beide getrennten bezahlten Fähigkeiten sind vollständig:
+1 Credit für 1 Code-Gate-Subroutine und 1 Credit für +1 Stärke für diese
+Begegnung. Die Creditbeträge stehen weiß in schwarzen Münzen; Code-Gate
+beziehungsweise code gate ist fett gesetzt. Wortlaut, Zahlen und Wirkung
+stimmen mit der CardSpec und der freigegebenen Kartenrevision überein.
+Text und Stärkefeld überdecken sich nicht. Eine kartenspezifische Änderung
+an Vorlage oder Regeltext ist nicht erforderlich.
+
+Die Illustration von 1672 × 941 Pixeln behält beim mittigen Füllen rund
+72,06 Prozent ihrer Breite und ihre volle Höhe vor der Titelüberdeckung.
+Schwebende kupferfarbene Spindel, angeschlossenes kleines Hardwaremodul,
+leuchtende Verbindungen und rechter Entschlüsselungsring bleiben in beiden
+Kartenfenstern gemeinsam erkennbar. Äußere Seitenränder werden beschnitten;
+der generische Manifestwert `landscape_window_near_full_frame` beschreibt
+hier keinen nahezu vollständigen Breitenerhalt. Maßgeblich sind die
+numerischen Zuschnittwerte und die Sichtprüfung. Das gebundene, nahezu
+16:9 große Werkzeugbild benötigt keine Änderung seiner Platzierung.
+
+Gemeinsamer Rahmenbefund: Das bestehende Icebreaker-Kopfkostenfeld zeigt
+die helle Installationskostenziffer 4 über INSTALL ohne Credit-Münze.
+Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+bekannte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt auch
+hier sichtbar; die Karte verwendet den gebundenen vorhandenen Rahmen.
+Beide Creditbeträge im Regeltext erfüllen die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Regeltext,
+Mindestschrift, horizontale und vertikale Satzgrenzen sowie Karten-,
+CardSpec- und Illustrationsbindungen sind zusätzlich programmatisch geprüft.
+PNG-SHA-256:
+
+- DE: `08db6719af76de67daa33918d1e87641bda8c9fcfaced72a43bff8c6edac2af6`
+- EN: `f27b7af9079f8665d39a254b0cf521a1132070aa980500c4610a2d3bcca41822`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Layoutabnahme schließt die bei
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten und ihre Layoutbefunde bleiben erhalten.
+
 Hat noch Restwert / Still Worth Something (1224, MW-R61) ist am 12.12.2026
 mit dem exakt gebundenen Produktionsbefehl als vollständiges deutsches und
 englisches Kartenbild von jeweils 756 × 1056 Pixeln gesetzt und in beiden
