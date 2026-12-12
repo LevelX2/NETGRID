@@ -26,6 +26,7 @@ import {
 } from "./access-flow-context";
 
 import { cleanupCurrentAccessProtection } from "../state/maintenance-state";
+import { recordStoredAccess } from "./stored-access-limit";
 
 export function accessCurrentCard(
   host: AccessFlowHost,
@@ -40,6 +41,7 @@ export function accessCurrentCard(
       return { handled: true, runFinished: true, accessFinished: true };
     }
     const cardId = entry.cardInstanceId;
+    recordStoredAccess(run, entry.zone);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       accessedCardId: cardId,

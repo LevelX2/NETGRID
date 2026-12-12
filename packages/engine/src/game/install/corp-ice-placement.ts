@@ -4,6 +4,7 @@ import type {
   GameState,
   LegalAction,
 } from "@netgrid/shared";
+import { removeFromAllZones } from "../state/zone-mutation";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
 /** Only the ordinary own-HQ caller grants this permission; effects own their placement. */
@@ -42,6 +43,23 @@ export function normalHqIceInstallIndex(
   if (typeof position !== "number" || !indexes.includes(position))
     throw Error("normal_hq_ice_install_position_invalid");
   return position;
+}
+
+/** Shared physical placement, including the reserve binding and known identity. */
+export function placeCorpIce(
+  state: GameState,
+  server: CorpServer,
+  cardId: CardInstanceId,
+  index: number,
+): void {
+  const known = state.cardInstances[cardId]?.iceReserve !== undefined;
+  removeFromAllZones(state, cardId);
+  insertCorpIceAtPosition(server, cardId, index);
+  const card = state.cardInstances[cardId]!;
+  card.faceup = false;
+  card.rezzed = false;
+  card.zone = { side: "corp", zone: "serverIce", serverId: server.id };
+  if (known) card.publiclyKnownInstallation = true;
 }
 
 /** One topology mutation for execution and all conditional placement projections. */

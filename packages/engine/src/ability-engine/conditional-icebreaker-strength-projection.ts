@@ -14,6 +14,7 @@ const modifiers = (card: VisibleCard) =>
       ).filter(
         (m) =>
           m.kind === "icebreaker_strength" &&
+          m.condition.kind === "encountered_ice_counter_at_least" &&
           isPublicRunnerInstalledModifier(m),
       );
 
@@ -29,7 +30,10 @@ export function projectVisibleConditionalStrengthForRig(
   | { status: "complete"; rig: VisibleCard[]; ice: VisibleCard[] }
   | {
       status: "unknown";
-      reason: "unbound_current_conditional_strength" | "unknown_projected_rig";
+      reason:
+        | "unbound_current_conditional_strength"
+        | "unknown_projected_rig"
+        | "native_installation_projection_required";
     } {
   if (
     projectedRig.some(
@@ -41,6 +45,25 @@ export function projectVisibleConditionalStrengthForRig(
     )
   )
     return { status: "unknown", reason: "unknown_projected_rig" };
+  const originalIds = new Set(originalRig.map((c) => c.instanceId));
+  const prospectiveIds = new Set(projectedRig.map((c) => c.instanceId));
+  if (
+    (projectedRig.some((c) => !originalIds.has(c.instanceId)) ||
+      originalRig.some((c) => !prospectiveIds.has(c.instanceId))) &&
+    [...originalRig, ...projectedRig].some(
+      (c) =>
+        c.definitionId !== undefined &&
+        cardImplementationForDefinitionId(c.definitionId)?.modifiers?.some(
+          (m) =>
+            m.kind === "icebreaker_strength" &&
+            m.condition.kind === "installed_card_this_turn",
+        ),
+    )
+  )
+    return {
+      status: "unknown",
+      reason: "native_installation_projection_required",
+    };
   const originalSources = originalRig
     .filter((c) => modifiers(c).length > 0)
     .map((c) => c.instanceId)
@@ -104,6 +127,9 @@ export function projectVisibleConditionalStrengthForRig(
         for (const target of rig) {
           if (
             target.type !== "program" ||
+            (modifier.kind === "icebreaker_strength" &&
+              modifier.target === "source_active_installed_icebreaker" &&
+              target.instanceId !== source.instanceId) ||
             !target.subtypes?.includes("icebreaker") ||
             target.maintenance ||
             target.rezzed === false

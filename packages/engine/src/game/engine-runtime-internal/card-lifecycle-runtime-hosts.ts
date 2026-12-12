@@ -1,3 +1,5 @@
+import { openReserveTrade } from "../install/reserve-trade";
+import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import {
   programReserveBinding,
   programReserveReady,
@@ -742,7 +744,8 @@ export function createCardLifecycleRuntimeHosts(
       throw new Error("runner_program_swap_memory_origin_invalid");
     const preEncounterWithoutAction =
       continuation.preEncounterInstallOriginActionId !== undefined;
-    const granted = state.pendingRunnerDrawInstall;
+    const trade = state.pendingRunnerReserveTrade;
+    const granted = state.pendingRunnerDrawInstall ?? trade;
     const grantInstall =
       granted?.stage === "installing" &&
       granted.installAction?.actionId === continuation.originActionId &&
@@ -814,8 +817,14 @@ export function createCardLifecycleRuntimeHosts(
       if (withoutAction && state.run?.preEncounterInstallWindow)
         delete state.run.preEncounterInstallWindow.installation;
       if (grantInstall) {
-        reportRunnerDrawInstall(state, legalAction, "declined");
-        delete state.pendingRunnerDrawInstall;
+        if (trade) {
+          // Declining MU sacrifice keeps the explicit three-way delivery choice.
+          delete state.pendingRunnerReserveTrade;
+          openReserveTrade(state, trade.sourceCardId, deps);
+        } else {
+          reportRunnerDrawInstall(state, legalAction, "declined");
+          delete state.pendingRunnerDrawInstall;
+        }
       }
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
@@ -850,7 +859,9 @@ export function createCardLifecycleRuntimeHosts(
         ? { selectedSubtype: continuation.selectedSubtype }
         : {}),
       ...(grantInstall
-        ? { gripInstallOriginActionId: granted.originActionId }
+        ? trade
+          ? { reserveTradeOriginActionId: trade.originActionId }
+          : { gripInstallOriginActionId: granted!.originActionId }
         : {}),
       ...(swapInstall && swap
         ? { runnerProgramSwapOriginActionId: swap.originActionId }
@@ -883,12 +894,16 @@ export function createCardLifecycleRuntimeHosts(
       ...(legalAction.payload ?? {}),
       ...runnerInstallPaymentPublicPayload(paymentResult),
     };
+    const installationOrigin = captureRunnerInstallationOrigin(
+      state,
+      sourceCardId,
+    );
     // Payment commits this target to the install before MU costs can remove
     // its source. It is no longer a remaining spare to return to the heap.
     if (reserve) delete state.cardInstances[sourceCardId]!.programReserve;
     for (const cardId of uniqueTrashIds)
       deps.trashRunnerInstalledCardToHeap(state, cardId);
-    executeInstallCard(installCardHost(state), legalAction);
+    executeInstallCard(installCardHost(state), legalAction, installationOrigin);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       hiddenZoneBarrier: true,

@@ -142,6 +142,7 @@ export type CorpEconomyDevelopmentSignal = CorpEconomySignalBase & {
     kind:
       | "finite_pool"
       | "automatic_start_of_turn"
+      | "unsuccessful_run"
       | "repeatable_action_income"
       | "immediate_on_rez"
       | "hosted_start_reserve"
@@ -320,7 +321,13 @@ export type CorpEconomyReserveWithdrawalSignal = CorpEconomySignalBase & {
   reserveWithdrawal: import("../hosted-credit-withdrawal-choice").ReserveWithdrawalBinding;
 };
 
+export type CorpEconomyAutomaticRunIncomeSignal = CorpEconomySignalBase & {
+  kind: "resolve_automatic_run_income";
+  actionIds: [string];
+  automaticIncome: import("./automatic-run-income-choice").AutomaticRunIncomeBinding;
+};
 export type CorpEconomyNeedSignal =
+  | CorpEconomyAutomaticRunIncomeSignal
   | CorpEconomyReserveWithdrawalSignal
   | CorpEconomyNormalAdvanceSignal
   | CorpEconomyIncomeRepairSignal

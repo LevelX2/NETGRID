@@ -225,7 +225,8 @@ export type RunnerHandDevelopmentEvaluation = {
     kind:
       | "normal_maintenance_funding"
       | "normal_maintenance_discount"
-      | "program_install_discount";
+      | "program_install_discount"
+      | "runner_installation_reward";
     actionId: string;
     receiverCardIds: string[];
     priorityClass: "P4" | "P5";

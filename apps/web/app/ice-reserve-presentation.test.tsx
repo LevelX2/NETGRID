@@ -1,0 +1,197 @@
+import { createTranslator } from "use-intl/core";
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { expect, it } from "vitest";
+import {
+  apply,
+  applyChoice,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  iceReserveFixture,
+  prepareIceReserve,
+  approachIceReserve,
+  deployIceReserve,
+} from "../../../packages/engine/src/test-fixtures/ice-reserve-fixture";
+import { accessNext } from "../../../packages/engine/src/test-fixtures/central-trash-tax";
+import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import {
+  actionButtonLabel,
+  contextualCardActionLabel,
+  boardCardActionLabel,
+  choiceOptionPresentationLabel,
+  choicePromptPresentationLabel,
+} from "./action-board-ui";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+const messages = { de, en, fr };
+it.each(["de", "en", "fr"] as const)(
+  "renders native and numbered offers and actual public lifecycle in %s",
+  (locale) => {
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+    });
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    for (const mode of ["free", "paid", "decline", "return"] as const) {
+      const f = iceReserveFixture();
+      if (mode === "paid")
+        for (let i = 0; i < 3; i++) {
+          const c = Object.values(f.state.cardInstances).find(
+            (c) =>
+              c.definitionId === 491 &&
+              c.instanceId !== f.target &&
+              c.zone.zone !== "serverIce",
+          )!;
+          removeFromAllZones(f.state, c.instanceId);
+          f.state.corp.hq.push(c.instanceId);
+          c.zone = { side: "corp", zone: "hq" };
+          f.state = apply(
+            f.state,
+            "corp",
+            (a) =>
+              a.type === "install_card" &&
+              a.source === c.instanceId &&
+              a.payload?.serverId === "hq",
+          );
+        }
+      let state = apply(
+        f.state,
+        "corp",
+        (a) =>
+          a.type === "install_card" &&
+          a.source === f.source &&
+          a.payload?.serverId === "hq",
+      );
+      state = apply(
+        state,
+        "corp",
+        (a) => a.type === "rez_card" && a.source === f.source,
+      );
+      for (const v of [
+        getPlayerView(state, "corp"),
+        buildMatchPlayerOffer(getPlayerView(state, "corp")),
+      ]) {
+        const a = v.legalActions.find(
+          (a) =>
+            a.payload?.corpIceReserveAction === "prepare" &&
+            a.payload.targetCardId === f.target,
+        )!;
+        const label = boardCardActionLabel(v, a, titles, locale);
+        expect(actionButtonLabel(a, titles, locale)).toBe(label);
+        expect(contextualCardActionLabel(a, titles, locale)).toBe(label);
+        expect(label).toContain(titles[491]!.title);
+        expect(label).not.toContain(titles[1229]!.title);
+        expect(label).toContain(
+          { de: "Ersatzteil", en: "spare part", fr: "pièce de rechange" }[
+            locale
+          ],
+        );
+      }
+      state = apply(
+        state,
+        "corp",
+        (a) =>
+          a.payload?.corpIceReserveAction === "prepare" &&
+          a.payload.targetCardId === f.target,
+      );
+      state = approachIceReserve(state);
+      for (const v of [
+        getPlayerView(state, "corp"),
+        buildMatchPlayerOffer(getPlayerView(state, "corp")),
+      ]) {
+        const choice = v.pendingChoice!;
+        expect(choicePromptPresentationLabel(choice, locale)).not.toMatch(
+          /missing|undefined/,
+        );
+        const option = choice.options.find((o) => o.value === f.target)!;
+        const label = choiceOptionPresentationLabel(
+          choice,
+          option,
+          locale,
+          titles,
+          v,
+        );
+        expect(label).toContain(titles[491]!.title);
+        expect(label).toContain("HQ");
+        expect(label).toContain(locale === "fr" ? "GLACE 1" : "ICE 1");
+        expect(label).toContain(String(mode === "paid" ? 1 : 0));
+        expect(
+          choice.options
+            .map((o) =>
+              choiceOptionPresentationLabel(choice, o, locale, titles, v),
+            )
+            .join(" "),
+        ).not.toMatch(/missing|undefined/);
+        if (typeof choice.choiceId === "number")
+          expect(
+            v.legalActions.every(
+              (a) => a.payload?.corpIceReserveQuoteJson === undefined,
+            ),
+          ).toBe(true);
+      }
+      const snapshots = [state];
+      state =
+        mode === "decline" || mode === "return"
+          ? applyChoice(state, "corp", "decline")
+          : deployIceReserve(state, f.target);
+      snapshots.push(state);
+      if (mode === "return") {
+        state = accessNext(state, f.source);
+        state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
+        expect(state.corp.archives).toContain(f.target);
+        snapshots.push(state);
+      }
+      for (const snapshot of snapshots)
+        for (const side of ["runner", "corp"] as const) {
+          const events = getPlayerView(snapshot, side).publicEvents.slice(
+            f.state.eventLog.length,
+          );
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={events}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={titles}
+                displayMode="text-card"
+                detailMode="simple"
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          const text = html.replace(/<[^>]*>/g, "");
+          expect(text).not.toMatch(
+            /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|missing|undefined/,
+          );
+          for (const event of events)
+            for (const c of event.publicPayload.iceReserveChanges ?? []) {
+              expect(text).toContain(
+                t(`details.iceReserve_${c.status}`, {
+                  source: titles[1229]!.title,
+                  target: titles[491]!.title,
+                  ...(c.serverId ? { server: "HQ" } : {}),
+                  ...(c.credits === undefined ? {} : { credits: c.credits }),
+                })
+                  .slice(0, -1)
+                  .replace(/ (Credits|credits|crédits)/g, ""),
+              );
+            }
+        }
+    }
+  },
+);

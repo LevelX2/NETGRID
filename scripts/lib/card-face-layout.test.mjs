@@ -6,6 +6,7 @@ import { ruleTextGroups } from "./card-rule-symbols.mjs";
 import {
   cardSvg,
   geometry,
+  normalCardGeometry,
   templateCard,
 } from "../../docs/ui-designsets/maintenance-window/frames.mjs";
 
@@ -376,6 +377,90 @@ test("long original titles retain their full name and minimum font in the normal
       layoutCardFaces(page, [{ ...card, title: "A very long title that exceeds the permitted ten percent horizontal condensation" }]),
       /Title does not fit/,
     );
+  } finally {
+    await browser.close();
+  }
+});
+
+test("Service Bay retains complete DE/EN rules and 28px symbols in the standard Upgrade window", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const cases = [
+      {
+        locale: "de",
+        title: "Servicebucht",
+        typeLabel: "Upgrade – Leittechnik",
+        rulesText:
+          "1 Aktion: Lege 1 ICE aus Archives offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\nNachdem der Runner das letzte ICE dieses Forts passiert oder hier einen Run ohne ICE beginnt, darfst du das Ersatzteil ohne Aktion ganz innen an diesem Fort installieren. Senke dabei die Installationskosten um 2 Credits (Minimum 0). Der Runner nähert sich dem neuen ICE.\nWenn diese Karte die Installation verlässt, lege ihr verbliebenes Ersatzteil offen nach Archives.",
+      },
+      {
+        locale: "en",
+        title: "Service Bay",
+        typeLabel: "Upgrade – Control System",
+        rulesText:
+          "1 action: Place 1 ice from Archives face up on this card as a spare part if there is no spare part here.\nThe spare part is not installed and its abilities are inactive.\nAfter the Runner passes this fort’s last ice or starts a run here with no ice, you may install the spare part at this fort’s innermost position without spending an action. Reduce its installation cost by 2 credits (minimum 0). The Runner approaches the new ice.\nWhen this card ceases to be installed, put its remaining spare part into Archives face up.",
+      },
+    ];
+    for (const { locale, title, typeLabel, rulesText } of cases) {
+      const card = {
+        ...templateCard("upgrade"),
+        id: `service-bay-${locale}`,
+        locale,
+        unique: false,
+        title,
+        typeLabel,
+        rulesText,
+        ruleGroups: [
+          ruleTextGroups(rulesText, {
+            cardTitle: title,
+            germanMaintenanceWindowTerms: locale === "de",
+            cardType: "upgrade",
+            cardTypeReferences: true,
+          }),
+        ],
+        geometry: normalCardGeometry(1229, "upgrade", undefined, locale),
+      };
+      assert.deepEqual(card.geometry.art, geometry("upgrade").art);
+      for (const field of ["x", "y", "width", "bottom", "exclusions"])
+        assert.deepEqual(
+          card.geometry.rules[field],
+          geometry("upgrade").rules[field],
+        );
+      const layout = (await layoutCardFaces(page, [card]))[card.id];
+      assert.equal(layout.belowProfileMinimum, false);
+      assert.ok(layout.ruleFont >= 28);
+      assert.ok(layout.bottom <= card.geometry.rules.bottom);
+      assert.ok(
+        layout.lines.every((line) => line.width <= line.availableWidth),
+      );
+      const items = layout.lines.flatMap((line) => line.items);
+      assert.ok(items.some((item) => item.symbol === "action"));
+      assert.ok(
+        items.some((item) => item.symbol === "gridmark" && item.amount === 2),
+      );
+      assert.ok(items.every((item) => item.size >= 28));
+      assert.equal(
+        layout.lines
+          .map((line) => line.text)
+          .join(" ")
+          .replace(/\s+/gu, " ")
+          .trim(),
+        rulesText.replace(/\s+/gu, " ").trim(),
+      );
+      await page.setContent(
+        cardSvg(card, layout, { illustration: "placeholder" }),
+      );
+      const textSizes = await page
+        .locator('[id$="-field-rules"] text')
+        .evaluateAll((elements) =>
+          elements.map((element) =>
+            parseFloat(getComputedStyle(element).fontSize),
+          ),
+        );
+      assert.ok(textSizes.length > 0);
+      assert.ok(textSizes.every((size) => size >= 28));
+    }
   } finally {
     await browser.close();
   }

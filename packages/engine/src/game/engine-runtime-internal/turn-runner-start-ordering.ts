@@ -1,4 +1,5 @@
 import type { CardInstanceId, GameState } from "@netgrid/shared";
+import { reserveTradeDueTarget } from "../install/reserve-trade-state";
 import { definitionFor } from "../state/card-server-lookup";
 import { delayedInstallPreparedTargetIds } from "../abilities/runner-special-trigger-execution";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -46,7 +47,8 @@ export function hasAdditionalRunnerStartOfTurnPath(
   sourceId: CardInstanceId,
   isDelayedAgendaSource: boolean,
 ): boolean {
-  if (isDelayedAgendaSource) return true;
+  if (isDelayedAgendaSource || reserveTradeDueTarget(state, sourceId))
+    return true;
   const runnerUtility = deps.runnerUtilityLongtailImplementationForCard(
     state,
     sourceId,

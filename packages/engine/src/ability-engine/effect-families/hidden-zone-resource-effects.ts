@@ -3,13 +3,7 @@ import type { CardEffectFamilyInput } from "./family-runtime";
 export function executeHiddenZoneResourceEffect(
   input: CardEffectFamilyInput,
 ): boolean {
-  const {
-    state,
-    context,
-    effect,
-    publicPayload,
-    runtime,
-  } = input;
+  const { state, context, effect, publicPayload, runtime } = input;
   const {
     assertPositiveIntegerAmount,
     assertPublicVisibility,
@@ -56,9 +50,17 @@ export function executeHiddenZoneResourceEffect(
         throw new Error(
           "look_top_stack_take_matching costPerTaken must be a non-negative integer.",
         );
-      if (effect.revealTakenToCorp !== true || effect.shuffleRemainder !== true)
+      if (effect.maxTaken !== undefined)
+        assertPositiveIntegerAmount(
+          "look_top_stack_take_matching.maxTaken",
+          effect.maxTaken,
+        );
+      if (
+        effect.revealTakenToCorp !== true ||
+        typeof effect.shuffleRemainder !== "boolean"
+      )
         throw new Error(
-          "look_top_stack_take_matching must reveal taken cards and shuffle remainder.",
+          "look_top_stack_take_matching requires public selection and an explicit remainder policy.",
         );
       if (!context.startLookTopStackTakeMatching)
         throw new Error(
@@ -70,6 +72,7 @@ export function executeHiddenZoneResourceEffect(
         effect.costPerTaken,
         effect.revealTakenToCorp,
         effect.shuffleRemainder,
+        effect.maxTaken,
       );
       mergePublicPayload(publicPayload, lookResult.publicPayload);
       return true;

@@ -10,7 +10,8 @@ export function turnStartOrderSide(
   if (instance.controller === "runner") {
     if (instance.zone.side !== "runner" || instance.zone.zone !== "rig")
       return undefined;
-    return implementation?.lifecycle?.start_of_runner_turn?.length ||
+    return implementation?.runnerReserveTrade ||
+      implementation?.lifecycle?.start_of_runner_turn?.length ||
       implementation?.runnerUtilityLongtail?.kind ===
         "start_turn_random_effect_table" ||
       implementation?.uniqueDirectLongtail?.kind ===

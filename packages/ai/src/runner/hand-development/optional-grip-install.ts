@@ -1,3 +1,7 @@
+import { currentRunnerReserveTradeSelection } from "../../actions/runner-reserve-trade-facts";
+import { AI_HINTS_BY_CARD } from "../../ai-hints";
+import { runnerReserveTradeProfile } from "../../runner-canonical-hint-semantics";
+import { runnerPreparedCardNeed } from "./hand-development-evaluation";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -17,7 +21,53 @@ const source = "runner.draw_then_optional_grip_install";
 
 function facts(input: AiDecisionInput) {
   const choice = input.playerView.pendingChoice;
-  if (input.side !== "runner" || choice?.source !== source) return;
+  if (
+    input.side !== "runner" ||
+    (choice?.source !== source &&
+      choice?.source !== "runner_start.reserve_trade")
+  )
+    return;
+  const trade = choice.source === "runner_start.reserve_trade";
+  if (trade) {
+    const profile = runnerReserveTradeProfile(
+      AI_HINTS_BY_CARD.get(choice.sourceCardDefinitionId!),
+    );
+    const action = exactCurrentChoiceAction(input, choice);
+    const sell = choice.options.find((o) => o.id === "sell");
+    const back = choice.options.find(
+      (o) => o.id === (profile?.retainOnDecline ? "keep" : "return"),
+    );
+    if (
+      !profile ||
+      !action ||
+      (profile.saleCredits === null ? !!sell : !sell) ||
+      !back ||
+      choice.kind !== "select_option" ||
+      choice.minSelections !== 1 ||
+      choice.maxSelections !== 1 ||
+      !choice.sourceCardInstanceId ||
+      choice.visibility !== "public" ||
+      (sell &&
+        (typeof sell.metadata?.creditAmount !== "number" ||
+          sell.metadata.creditAmount < 0)) ||
+      choice.options.some(
+        (o) =>
+          !o.card?.known ||
+          !o.card.programReserve ||
+          o.card.programReserve.sourceCardId !== choice.sourceCardInstanceId ||
+          o.value !== back.value ||
+          o.card.instanceId !== o.value ||
+          (o.id !== "sell" &&
+            o.id !== back.id &&
+            (!o.runnerInstallAction ||
+              o.runnerInstallAction.payload?.cardId !== o.value ||
+              o.runnerInstallAction.expiresAtStateVersion !==
+                input.playerView.stateVersion)),
+      )
+    )
+      throw Error("reserve_trade_choice_engine_binding_invalid");
+    return { choice, action, trade: true };
+  }
   const action = exactCurrentChoiceAction(input, choice);
   const rule =
     choice.sourceCardDefinitionId === undefined
@@ -43,7 +93,7 @@ function facts(input: AiDecisionInput) {
     )
   )
     throw Error("runner_optional_grip_install_engine_binding_invalid");
-  return { choice, action };
+  return { choice, action, trade: false };
 }
 
 /** Development re-evaluates the now visible hand, using only actual Engine routes.
@@ -69,6 +119,7 @@ export function optionalGripInstallDevelopments(
   )
     throw Error("runner_optional_grip_install_semantics_missing");
   const ranked = f.choice.options
+    .filter((o) => o.runnerInstallAction)
     .flatMap((option) => {
       const quote = option.runnerInstallAction!;
       const memory = quote.payload?.runnerProgramTrashBeforeInstall === true;
@@ -92,7 +143,9 @@ export function optionalGripInstallDevelopments(
           "runner_optional_grip_install_persistent_evaluation_missing",
         );
       const fit = evaluation.persistentInstallEvaluation.finalInstallFit;
-      if (fit <= 0) return [];
+      // A positive marginal fit does not override the same owner's liquidity,
+      // demand or replacement deferral. This is still a voluntary installation.
+      if (evaluation.deferReason !== "none" || fit <= 0) return [];
       return [
         {
           option,
@@ -109,14 +162,31 @@ export function optionalGripInstallDevelopments(
         a.cost - b.cost ||
         a.option.id.localeCompare(b.option.id),
     );
-  const selected = ranked[0]?.option;
+  let selected = ranked[0]?.option;
+  if (f.trade) {
+    const target = f.choice.options[0]!.card!;
+    const need = runnerPreparedCardNeed({ input }, target);
+    const redundant =
+      need.currentNeed === "none" ||
+      need.developmentRole === "duplicate_or_low_value";
+    const sale = f.choice.options.find((o) => o.id === "sell");
+    // Preserve a still-useful but currently unaffordable card. Sell actual surplus;
+    // a productive, affordable installation uses the ordinary install fit above.
+    if (redundant || !selected)
+      selected =
+        redundant && sale && sale.metadata!.creditAmount! > 0
+          ? sale
+          : f.choice.options.find((o) => o.id === "return" || o.id === "keep")!;
+  }
   return [
     {
       developmentId: `optional-grip-install:${f.choice.choiceId}`,
       targetKind: "capability",
       definitionId: f.choice.sourceCardDefinitionId!,
       phase: "resolve_event_install_choice",
-      purposeCode: "resolve_current_optional_grip_install",
+      purposeCode: f.trade
+        ? "resolve_current_reserve_trade"
+        : "resolve_current_optional_grip_install",
       assignedDomainPlanIds: [],
       duplicateAlreadyInstalled: false,
       affordableOrSupportable: true,
@@ -124,9 +194,11 @@ export function optionalGripInstallDevelopments(
       actionIds: [f.action.actionId],
       priorityClass: "P3",
       value: 1000,
-      evidenceCode: selected
-        ? "postdraw_current_hand_install"
-        : "postdraw_no_productive_install",
+      evidenceCode: f.trade
+        ? `reserve_trade_${selected!.id}`
+        : selected
+          ? "postdraw_current_hand_install"
+          : "postdraw_no_productive_install",
       optionalGripInstallChoice: {
         choiceId: f.choice.choiceId,
         actionId: f.action.actionId,
@@ -139,6 +211,38 @@ export function optionalGripInstallDevelopments(
       },
     },
   ];
+}
+
+/** Prices the already selected Development option; makes no new choice. */
+export function boundReserveTradeProjection(
+  input: AiDecisionInput,
+  action: LegalAction,
+  state: unknown,
+) {
+  if (input.playerView.pendingChoice?.source !== "runner_start.reserve_trade")
+    return;
+  const development = state as DevelopmentState | undefined;
+  const binding = development?.signal?.optionalGripInstallChoice;
+  if (
+    development?.kind !== "development" ||
+    !binding ||
+    binding.actionId !== action.actionId ||
+    binding.stateVersion !== input.playerView.stateVersion ||
+    binding.choiceId !== input.playerView.pendingChoice.choiceId
+  )
+    throw Error("reserve_trade_projection_development_binding_missing");
+  const selection = currentRunnerReserveTradeSelection(
+    input,
+    action,
+    binding.selectedOptionIds,
+  )!;
+  return {
+    liquidCreditCost: selection.poolCost,
+    runnerCreditGain: selection.gain,
+    handCountDelta: selection.kind === "return" ? 1 : 0,
+    boundaryKind: "engine_continuation" as const,
+    immediateOutcomeCodes: [`reserve_trade_${selection.kind}`],
+  };
 }
 
 export function selectedOptionalGripInstall(
@@ -166,6 +270,7 @@ export function selectedOptionalGripInstall(
     binding.sourceCardId !== f.choice.sourceCardInstanceId ||
     !current.signal.actionIds.includes(action.actionId) ||
     binding.selectedOptionIds.length > 1 ||
+    (f.trade && binding.selectedOptionIds.length !== 1) ||
     binding.selectedOptionIds.some(
       (id) => !f.choice.options.some((o) => o.id === id),
     )

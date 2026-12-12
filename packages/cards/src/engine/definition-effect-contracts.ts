@@ -47,6 +47,11 @@ export type CardEffectImplementation =
   | CancelSuccessfulTraceEffectImplementation
   | AddBadPublicityIfCancelledTraceHasNonTagEffectImplementation
   | DrawCardsEffectImplementation
+  | {
+      kind: "discard_from_grip";
+      amount: number;
+      visibility: "hidden_info_barrier";
+    }
   | LoseCreditsEffectImplementation
   | AddTagsEffectImplementation
   | RemoveTagsEffectImplementation
@@ -119,6 +124,7 @@ export type CardEffectImplementation =
   | ReplaceFortCardsFromHqEffectImplementation
   | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation
   | AddCurrentEncounterIceStrengthEffectImplementation
+  | PrepareIceEncounterStrengthEffectImplementation
   | RemoveIceCountersEffectImplementation
   | IgnoreRunnerIceStrengthReductionsEffectImplementation;
 
@@ -148,6 +154,8 @@ export type CorpHandArchiveEffectImplementation =
       kind: "corp_draw_then_discard";
       drawCount: number;
       discardCount: number;
+      /** Nonnegative credits, once per actual discard batch containing ICE. */
+      iceDiscardCreditBonus?: number;
       visibility: "hidden_info_barrier";
     }
   | {
@@ -421,6 +429,15 @@ export type DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
+/** One installed source binds one ICE until its first encounter in the next run. */
+export type PrepareIceEncounterStrengthEffectImplementation = {
+  kind: "prepare_ice_encounter_strength";
+  target: "chosen_installed_ice";
+  amount: number;
+  exposeUnrezzed: boolean;
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
 export type AddCurrentEncounterIceStrengthEffectImplementation = {
   kind: "add_current_encounter_ice_strength";
   target: "encountered_ice_on_source_fort" | "encountered_ice";
@@ -553,7 +570,10 @@ export type LookTopStackTakeMatchingEffectImplementation = {
   >[];
   costPerTaken: number;
   revealTakenToCorp: true;
-  shuffleRemainder: true;
+  /** false: put the inspected remainder on the stack bottom in controller order. */
+  shuffleRemainder: boolean;
+  /** Optional independent cap, before the affordability limit. */
+  maxTaken?: number;
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
 };
 

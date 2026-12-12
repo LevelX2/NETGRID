@@ -368,6 +368,8 @@ function minimalState(input: {
     rulesFormatId: "unlimited",
     rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 1,
+    turnSerial: 1,
+    runnerTurnRunHistory: { current: [], previous: null },
     randomCounter: 0,
     activeSide: "runner",
     phase: "runner_action_phase",
