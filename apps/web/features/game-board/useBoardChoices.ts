@@ -4,7 +4,7 @@ import {
   type BoardSelection,
 } from "./board-choice-selection";
 import { type SelectionId } from "../../lib/presented-player-view";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { VisibleCard } from "@netgrid/shared";
 import type { PlayerView } from "../../lib/presented-player-view";
 import {
@@ -20,7 +20,6 @@ export function useBoardChoices(activeView: PlayerView | undefined) {
     useState<BoardSelection | null>(null);
   const [fieldCardChoiceSelection, setFieldCardChoiceSelection] =
     useState<BoardSelection | null>(null);
-  const autoDiscardSubmittedKeyRef = useRef<string | null>(null);
   const activeDiscardChoice =
     activeView?.pendingChoice && isHandDiscardChoice(activeView.pendingChoice)
       ? activeView.pendingChoice
@@ -179,7 +178,6 @@ export function useBoardChoices(activeView: PlayerView | undefined) {
   useEffect(() => {
     if (!activeDiscardChoice) {
       setDiscardChoiceSelection(null);
-      autoDiscardSubmittedKeyRef.current = null;
       return;
     }
     setDiscardChoiceSelection((current) =>
@@ -211,7 +209,6 @@ export function useBoardChoices(activeView: PlayerView | undefined) {
     selectedFieldCardChoiceOptionIdSet,
     activeDiscardChoice,
     selectedDiscardOptionIds,
-    autoDiscardSubmittedKeyRef,
     discardOptionForCard,
     selectedDiscardOptionIdSet,
     toggleDiscardOption,

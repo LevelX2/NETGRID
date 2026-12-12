@@ -26,8 +26,8 @@ function renderProgress(
     kind: "access",
     actorSide: "runner",
     viewerSide: "runner",
-    serverLabel: "R&D",
-    serverTitleLabel: "R&D-Root",
+    serverLabel: locale === "de" ? "F&E" : "R&D",
+    serverTitleLabel: locale === "de" ? "F&E-Root" : "R&D-Root",
     serverLocationPhrase: "",
     description: "",
     accessProgress: progress,
@@ -59,11 +59,11 @@ describe("access modal progress groups", () => {
   });
   it("highlights the R&D group, keeps the upgrade visible and labels the current position", () => {
     const markup = renderProgress(serverProgress);
-    expect(markup).toContain("R&amp;D-Karte 1 von 3");
-    expect(markup).toContain("Zugriff auf R&amp;D</h2>");
-    expect(markup).not.toContain("R&amp;D-Root</h2>");
+    expect(markup).toContain("F&amp;E-Karte 1 von 3");
+    expect(markup).toContain("Zugriff auf F&amp;E</h2>");
+    expect(markup).not.toContain("F&amp;E-Root</h2>");
     expect(markup).toMatch(
-      /class="accessProgressGroup is-active" aria-current="step"[^]*?R&amp;D-Stapel/,
+      /class="accessProgressGroup is-active" aria-current="step"[^]*?F&amp;E-Stapel/,
     );
     expect(markup).toMatch(
       /class="accessProgressGroup is-completed"[^]*?Installierte Upgrades/,
@@ -86,7 +86,7 @@ describe("access modal progress groups", () => {
   });
 
   it.each([
-    ["de", "R&amp;D-Stapel", "1 von 3"],
+    ["de", "F&amp;E-Stapel", "1 von 3"],
     ["en", "R&amp;D deck", "1 of 3"],
     ["fr", "Pioche R&amp;D", "1 sur 3"],
   ] as const)("localizes the progress in %s", (locale, label, count) => {

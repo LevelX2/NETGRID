@@ -16,6 +16,8 @@ import { useStandardDeckCatalog } from "../features/decks/useStandardDeckCatalog
 import { useMatchLists } from "../features/games/useMatchLists";
 import { useBoardCardStyles } from "../features/game-board/useBoardCardStyles";
 import { usePlayerSession } from "../features/match-session/usePlayerSession";
+import { applyMatchMessage } from "../features/match-session/match-messages";
+import { useAutomaticActions } from "../features/actions/useAutomaticActions";
 import { useBoardChoices } from "../features/game-board/useBoardChoices";
 import {
   DEFAULT_RULES_FORMAT,
@@ -165,9 +167,6 @@ import {
   actionMatchesContext,
   activeRunIceInstanceId,
   approachIceExposeViewingIceId,
-  automaticCorpMandatoryDrawAction,
-  automaticCorpRunPassAction,
-  automaticEndTurnAction,
   baseActionSlotCapacity,
   exposedCardInstanceIdsForEvent,
   installedCorpExposeReviewCardId,
@@ -220,10 +219,9 @@ import {
   actionBelongsToRunnerPaymentSupportWindow,
   createHiddenResourcePaymentPreselection,
   hiddenResourcePaymentPreselectionEquals,
-  hiddenResourcePaymentPreselectionIsAvailable,
+  resolvePaymentForView,
   paymentSupportSubmitKey,
   pendingPaymentSupportContinuation,
-  resolveHiddenResourcePaymentPreselection,
   resolvePaymentSupportContinuation,
   shouldSubmitPaymentSupportAction,
   type HiddenResourcePaymentPreselection,
@@ -231,9 +229,7 @@ import {
 } from "./hidden-resource-payment-preselection";
 import { actionNeedsRegionReplacementConfirmation } from "./action-payload";
 import {
-  loadRecentSession,
   storedSessionMatches,
-  updateSessionRecovery,
   type RecentSessionInfo,
 } from "./session-recovery";
 import {
@@ -454,16 +450,8 @@ import { runHiddenContextActionHint } from "../features/actions/run-hidden-conte
 import { RecentGamesPanel } from "../features/recent/RecentGamesPanel";
 import { PublicGamesPanel } from "../features/games/PublicGamesPanel";
 
-import {
-  effectiveAiTurnPresentation,
-  latestSideUpdate,
-} from "../features/match-session/client-payload-helpers";
-import {
-  noticeAfterActionReceipt,
-  noticeAfterServerError,
-  noticeAfterStateUpdate,
-  type MatchNotice,
-} from "../features/match-session/match-notice";
+import { effectiveAiTurnPresentation } from "../features/match-session/client-payload-helpers";
+import { type MatchNotice } from "../features/match-session/match-notice";
 import { useMatchTransport } from "../features/match-session/useMatchTransport";
 import {
   ChroniclePanel,
@@ -993,10 +981,7 @@ export default function Page() {
   const lastTurnStartAudioStateRef = useRef<TurnStartAudioState | null>(null);
   const lastTurnStartAudioCueKeyRef = useRef<string | null>(null);
   const locallyPlayedActionSoundKeysRef = useRef<Set<string>>(new Set());
-  const autoEndTurnSubmittedKeyRef = useRef<string | null>(null);
-  const autoCorpMandatoryDrawSubmittedKeyRef = useRef<string | null>(null);
 
-  const corpRunAutoPassSubmittedKeyRef = useRef<string | null>(null);
   const paymentSupportSubmittedKeyRef = useRef<string | null>(null);
   const paymentSupportContinuationSubmittedKeyRef = useRef<string | null>(null);
   const pendingAccessContinuationRef = useRef<PendingAccessContinuation | null>(
@@ -1540,7 +1525,6 @@ export default function Page() {
     selectedFieldCardChoiceOptionIdSet,
     activeDiscardChoice,
     selectedDiscardOptionIds,
-    autoDiscardSubmittedKeyRef,
     discardOptionForCard,
     selectedDiscardOptionIdSet,
     toggleDiscardOption,
@@ -3777,12 +3761,14 @@ export default function Page() {
       paymentSupportSubmittedKeyRef.current = null;
       return;
     }
+    const resolution = resolvePaymentForView(
+      paymentSupportPreselection,
+      session.matchId,
+      payload.playerView,
+    );
     if (
-      !hiddenResourcePaymentPreselectionIsAvailable(
-        paymentSupportPreselection,
-        session.matchId,
-        payload.playerView,
-      )
+      resolution.kind === "unavailable" ||
+      session.matchId !== payload.matchId
     ) {
       setPaymentSupportPreselection(null);
       paymentSupportSubmittedKeyRef.current = null;
@@ -3798,21 +3784,7 @@ export default function Page() {
         selectedRunId: payload.playerView.run.runId,
       });
     }
-  }, [paymentSupportPreselection, session, payload]);
-
-  useEffect(() => {
-    if (
-      !paymentSupportPreselection ||
-      !session ||
-      !payload ||
-      session.side !== "runner" ||
-      connection !== "online"
-    )
-      return;
-    const resolution = resolveHiddenResourcePaymentPreselection(
-      paymentSupportPreselection,
-      payload.playerView.legalActions,
-    );
+    if (connection !== "online" || payload.pendingUndo) return;
     if (resolution.kind === "waiting") return;
     if (resolution.kind === "invalid") {
       setPaymentSupportPreselection(null);
@@ -3896,109 +3868,8 @@ export default function Page() {
       corpRunAutoPassKey !== currentCorpRunAutoPassKey
     ) {
       setCorpRunAutoPassKey(null);
-      corpRunAutoPassSubmittedKeyRef.current = null;
     }
   }, [corpRunAutoPassKey, currentCorpRunAutoPassKey]);
-
-  useEffect(() => {
-    if (
-      !session ||
-      !payload ||
-      session.side !== "corp" ||
-      connection !== "online" ||
-      !currentCorpRunAutoPassKey ||
-      corpRunAutoPassKey !== currentCorpRunAutoPassKey
-    )
-      return;
-    const action = automaticCorpRunPassAction(
-      payload.playerView,
-      payload.playerView.legalActions,
-      session.side,
-    );
-    if (!action) return;
-    const key = `${currentCorpRunAutoPassKey}:${payload.playerView.stateVersion}:${action.actionId}`;
-    if (corpRunAutoPassSubmittedKeyRef.current === key) return;
-    if (submitAction(action, { confirmationAudio: false }))
-      corpRunAutoPassSubmittedKeyRef.current = key;
-  }, [
-    session,
-    payload,
-    connection,
-    currentCorpRunAutoPassKey,
-    corpRunAutoPassKey,
-    submitAction,
-  ]);
-
-  useEffect(() => {
-    if (
-      !autoCorpMandatoryDrawEnabled ||
-      !gameplaySettingsLoaded ||
-      !session ||
-      !payload ||
-      connection !== "online"
-    )
-      return;
-    const action = automaticCorpMandatoryDrawAction(
-      payload.playerView,
-      payload.playerView.legalActions,
-      session.side,
-    );
-    if (!action) return;
-    const key = `${session.matchId}:${session.side}:${payload.playerView.stateVersion}:${action.actionId}`;
-    if (autoCorpMandatoryDrawSubmittedKeyRef.current === key) return;
-    if (submitAction(action, { confirmationAudio: false }))
-      autoCorpMandatoryDrawSubmittedKeyRef.current = key;
-  }, [
-    autoCorpMandatoryDrawEnabled,
-    gameplaySettingsLoaded,
-    session,
-    payload,
-    connection,
-    submitAction,
-  ]);
-
-  useEffect(() => {
-    if (
-      !autoEndTurnEnabled ||
-      !gameplaySettingsLoaded ||
-      !session ||
-      !payload ||
-      connection !== "online"
-    )
-      return;
-    const action = automaticEndTurnAction(
-      payload.playerView,
-      payload.playerView.legalActions,
-      session.side,
-      {
-        accessRevealVisible: showAccessReveal || showSuccessfulRunOutcome,
-        exposeReviewVisible: showExposeReview,
-        damageImpactVisible: Boolean(currentDamageImpact),
-        confirmationVisible: Boolean(confirmationDialog),
-        actionCueVisible:
-          Boolean(currentActionCue) || actionCueQueue.length > 0,
-      },
-    );
-    if (!action) return;
-    const key = `${session.matchId}:${session.side}:${payload.playerView.stateVersion}:${action.actionId}`;
-    if (autoEndTurnSubmittedKeyRef.current === key) return;
-    if (submitAction(action, { confirmationAudio: false }))
-      autoEndTurnSubmittedKeyRef.current = key;
-  }, [
-    autoEndTurnEnabled,
-    gameplaySettingsLoaded,
-    session,
-    payload,
-    connection,
-    submitAction,
-    showAccessReveal,
-    showSuccessfulRunOutcome,
-    showExposeReview,
-    currentDamageImpact,
-    confirmationDialog,
-    currentActionCue,
-    actionCueQueue.length,
-  ]);
 
   const submitChoiceOption = (
     action: LegalAction,
@@ -4033,50 +3904,27 @@ export default function Page() {
     });
   };
 
-  useEffect(() => {
-    if (
-      !autoDiscardEnabled ||
-      !gameplaySettingsLoaded ||
-      !session ||
-      !payload ||
-      connection !== "online" ||
-      !activeDiscardChoice
-    )
-      return;
-    const discardAction = payload.playerView.legalActions.find(
-      (action) =>
-        action.type === "resolve_choice" &&
-        action.payload?.choiceId === activeDiscardChoice.choiceId,
-    );
-    const required = activeDiscardChoice.maxSelections;
-    if (
-      !discardAction ||
-      required <= 0 ||
-      selectedDiscardOptionIds.length !== required
-    )
-      return;
-    const key = `${session.matchId}:${session.side}:${payload.playerView.stateVersion}:${discardAction.actionId}:${selectedDiscardOptionIds.join(".")}`;
-    if (autoDiscardSubmittedKeyRef.current === key) return;
-    if (
-      submitChoiceOptions(
-        discardAction,
-        activeDiscardChoice.choiceId,
-        selectedDiscardOptionIds,
-        { confirmationAudio: false },
-      )
-    )
-      autoDiscardSubmittedKeyRef.current = key;
-  }, [
-    autoDiscardEnabled,
-    gameplaySettingsLoaded,
+  useAutomaticActions({
     session,
     payload,
     connection,
+    corpRunAutoPassKey,
+    gameplaySettingsLoaded,
+    autoCorpMandatoryDrawEnabled,
+    autoEndTurnEnabled,
+    autoDiscardEnabled,
     activeDiscardChoice,
     selectedDiscardOptionIds,
+    submitAction,
     submitChoiceOptions,
-  ]);
-
+    overlays: {
+      accessRevealVisible: showAccessReveal || showSuccessfulRunOutcome,
+      exposeReviewVisible: showExposeReview,
+      damageImpactVisible: Boolean(currentDamageImpact),
+      confirmationVisible: Boolean(confirmationDialog),
+      actionCueVisible: Boolean(currentActionCue) || actionCueQueue.length > 0,
+    },
+  });
   useAutomaticTurnStartOrder({
     matchId: session?.matchId,
     view: payload?.playerView,
@@ -4651,93 +4499,32 @@ export default function Page() {
   }
 
   function applyServerMessage(message: ServerMessage) {
-    if (message.type === "lobby_update") {
-      const next = message.payload;
-      const activeSession = sessionRef.current;
-      if (
-        !activeSession ||
-        activeSession.matchId !== next.matchId ||
-        activeSession.side !== next.side
-      )
-        return;
-      setLobby(next);
-      setPayload(null);
-      updateSessionRecovery(activeSession, next);
-      return;
-    }
-    if (message.type === "state_update") {
-      const next = message.payload;
-      const activeSession = sessionRef.current;
-      if (
-        !activeSession ||
-        activeSession.matchId !== next.matchId ||
-        activeSession.side !== next.side
-      )
-        return;
-      setMatchNotice((current) =>
-        noticeAfterStateUpdate(current, {
-          matchId: next.matchId,
-          side: next.side,
-          stateVersion: next.playerView.stateVersion,
-        }),
-      );
-      pendingAiAdvanceKeyRef.current = null;
-      const activeLobby = lobbyRef.current;
-      if (activeLobby) presentMatchStartLogo(activeLobby.matchId);
-      if (next.pendingUndo) {
+    applyMatchMessage(message, {
+      activeSession: sessionRef.current,
+      activeLobby: lobbyRef.current,
+      payload,
+      setLobby,
+      setPayload,
+      setMatchNotice,
+      presentMatchStartLogo,
+      setRecentSession,
+      setUndoNotice,
+      setUndoPanelOpen,
+      localizedUserError,
+      clearAiAdvance: () => {
+        pendingAiAdvanceKeyRef.current = null;
+      },
+      clearContinuation: () => {
+        setPaymentSupportContinuation(null);
+        paymentSupportContinuationSubmittedKeyRef.current = null;
+      },
+      clearPayments: () => {
         setPaymentSupportPreselection(null);
         paymentSupportSubmittedKeyRef.current = null;
         setPaymentSupportContinuation(null);
         paymentSupportContinuationSubmittedKeyRef.current = null;
-      }
-      setPayload((current) => latestSideUpdate(current, next));
-      setLobby(null);
-      if (next.matchStatus !== "active") {
-        updateSessionRecovery(activeSession, next);
-        setRecentSession(loadRecentSession());
-      }
-      return;
-    }
-    if (message.type === "opponent_status") {
-      setPayload((current) =>
-        current ? { ...current, opponentStatus: message.payload } : current,
-      );
-      setLobby((current) =>
-        current ? { ...current, opponentStatus: message.payload } : current,
-      );
-      return;
-    }
-    if (message.type === "action_receipt") {
-      setMatchNotice((current) =>
-        noticeAfterActionReceipt(current, message.payload),
-      );
-      return;
-    }
-    if (message.type === "error") {
-      pendingAiAdvanceKeyRef.current = null;
-      setPaymentSupportContinuation(null);
-      paymentSupportContinuationSubmittedKeyRef.current = null;
-      const localizedError = errorT(userErrorMessageKey(message.payload.code));
-      setMatchNotice((current) =>
-        noticeAfterServerError(
-          current,
-          message.payload.code,
-          localizedError,
-          sessionRef.current &&
-            message.payload.currentStateVersion !== undefined
-            ? {
-                matchId: sessionRef.current.matchId,
-                side: sessionRef.current.side,
-                stateVersion: message.payload.currentStateVersion,
-              }
-            : undefined,
-        ),
-      );
-      if (message.payload.code.startsWith("undo_")) {
-        setUndoNotice(localizedError);
-        setUndoPanelOpen(true);
-      }
-    }
+      },
+    });
   }
 
   const statusText = useMemo(() => {
@@ -5324,7 +5111,6 @@ export default function Page() {
       onChoiceOption={submitChoiceOption}
       onCorpRunAutoPassEnabled={(enabled) => {
         setCorpRunAutoPassKey(enabled ? currentCorpRunAutoPassKey : null);
-        corpRunAutoPassSubmittedKeyRef.current = null;
       }}
     />
   ) : null;

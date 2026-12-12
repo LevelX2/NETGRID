@@ -88,8 +88,6 @@ describe("run window layering", () => {
     expect(runTimelineOverlaySource).toContain('t("autoPassRest")');
     expect(runTimelineOverlaySource).toContain('t("autoPassActive")');
     expect(runTimelineOverlaySource).toContain('view.side === "corp"');
-    expect(pageSource).toContain("automaticCorpRunPassAction(");
-    expect(pageSource).toContain("corpRunAutoPassSubmittedKeyRef");
     expect(pageSource).toContain(
       "humanCorpRunServerActionBlocksAutomaticRunnerAiAdvance(",
     );

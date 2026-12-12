@@ -1,3 +1,4 @@
+import { applyMatchMessage } from "./match-messages";
 import {
   createGameAfterSetup,
   getPlayerView,
@@ -476,5 +477,86 @@ describe("recovery and lobby outcomes", () => {
     );
     expect(ui.setLobby).toHaveBeenCalledWith(null);
     expect(ui.presentMatchStartLogo).toHaveBeenCalledWith(created.matchId);
+  });
+});
+
+describe("incoming match updates", () => {
+  function context() {
+    return {
+      activeSession: session,
+      activeLobby: null,
+      payload: active,
+      setLobby: vi.fn(),
+      setPayload: vi.fn(),
+      setMatchNotice: vi.fn(),
+      presentMatchStartLogo: vi.fn(),
+      setRecentSession: vi.fn(),
+      setUndoNotice: vi.fn(),
+      setUndoPanelOpen: vi.fn(),
+      localizedUserError: vi.fn(() => "Fehler"),
+      clearPayments: vi.fn(),
+      clearContinuation: vi.fn(),
+      clearAiAdvance: vi.fn(),
+    };
+  }
+  it("keeps the active board and recovery data on delayed lobby and foreign state messages", () => {
+    const ui = context();
+    applyMatchMessage(
+      {
+        type: "lobby_update",
+        payload: {
+          matchId: session.matchId,
+          side: session.side,
+          matchStatus: "ready_check",
+          isPublic: false,
+          matchVersion: active.matchVersion - 1,
+          eventTail: [],
+          opponentStatus: active.opponentStatus,
+        },
+      },
+      ui,
+    );
+    applyMatchMessage(
+      { type: "state_update", payload: { ...active, matchId: "unrelated" } },
+      ui,
+    );
+    expect(ui.setPayload).not.toHaveBeenCalled();
+    expect(ui.setLobby).not.toHaveBeenCalled();
+    expect(ui.clearAiAdvance).not.toHaveBeenCalled();
+    expect(io.updateSessionRecovery).not.toHaveBeenCalled();
+  });
+  it("moves from the matching lobby to the board and clears queued payments on undo", () => {
+    const ui = context();
+    const next = {
+      ...active,
+      matchVersion: 2,
+      pendingUndo: {
+        undoRequestId: "request",
+        requestedBy: "corp" as const,
+        targetEventId: 1,
+        needsResponse: true,
+      },
+    };
+    applyMatchMessage(
+      { type: "state_update", payload: next },
+      {
+        ...ui,
+        payload: null,
+        activeLobby: {
+          matchId: session.matchId,
+          side: session.side,
+          matchStatus: "ready_check",
+          isPublic: false,
+          matchVersion: 1,
+          eventTail: [],
+          opponentStatus: active.opponentStatus,
+        },
+      },
+    );
+    expect(ui.presentMatchStartLogo).toHaveBeenCalledWith(session.matchId);
+    expect(ui.setLobby).toHaveBeenCalledWith(null);
+    expect(ui.setPayload.mock.calls[0]![0](null)).toBe(next);
+    expect(ui.clearPayments).toHaveBeenCalledOnce();
+    expect(ui.clearAiAdvance).toHaveBeenCalledOnce();
   });
 });

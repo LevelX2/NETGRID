@@ -67,6 +67,8 @@ export function openMatchConnection(
   let joined = false;
   let settled = false;
   let pendingAction: PendingAction | undefined;
+  // A lobby snapshot advances the match version but cannot serve as a delta base.
+  let latestMatchVersion: number | undefined;
   let latestState: ApiSidePayload | undefined;
   let resync:
     | {
@@ -171,8 +173,8 @@ export function openMatchConnection(
         return;
       }
       if (
-        latestState &&
-        message.payload.matchVersion <= latestState.matchVersion
+        latestMatchVersion !== undefined &&
+        message.payload.matchVersion <= latestMatchVersion
       )
         return;
       const payload =
@@ -211,10 +213,11 @@ export function openMatchConnection(
         return;
       }
       if (
-        latestState &&
-        message.payload.matchVersion < latestState.matchVersion
+        latestMatchVersion !== undefined &&
+        message.payload.matchVersion < latestMatchVersion
       )
         return;
+      latestMatchVersion = message.payload.matchVersion;
       latestState =
         message.type === "state_update" ? message.payload : undefined;
       if (resync) {
@@ -224,6 +227,14 @@ export function openMatchConnection(
       }
       if (message.type === "state_update") releaseAcceptedAction();
     }
+    if (
+      message.type === "action_receipt" &&
+      ((message.payload.side !== undefined &&
+        message.payload.side !== session.side) ||
+        (message.payload.matchId !== undefined &&
+          message.payload.matchId !== session.matchId))
+    )
+      return;
     if (
       message.type === "action_receipt" &&
       pendingAction &&
