@@ -1024,6 +1024,27 @@ Bei gemischten Zahlungen zeigt die Zeile den Betrag, der tatsächlich vom
 Konto abging. Bei zusammengefassten KI-Pumps reicht die Anzeige vom ersten
 bis zum letzten Stand der Gruppe.
 
+### Ereignisse, Schaden und automatische Fortsetzung
+
+Die Hooks unter `apps/web/features/actions/` arbeiten mit der öffentlichen
+Ereignisliste der aktuellen Spielseite. `useAccessEvents` verarbeitet Zugriffe
+und Markierungen aufgedeckter Karten gemeinsam. `useActionCueEvents` wartet
+für Hinweise und Schaden auf den Kartenkatalog. Beim Einstieg bildet die
+vorhandene Chronik den Ausgangspunkt. War sie leer, zählt bereits das erste
+nachfolgende Ereignis.
+
+Die erste unbestätigte Schadensmeldung bleibt sichtbar, auch bei Spielende.
+Gehört sie zum sichtbaren Zugriff, zeigt sie das Zugriffsfenster. Andernfalls
+erscheint sie im eigenen Schadensfenster. Eine Bestätigung entfernt nur die
+passende erste Meldung. Weitere Meldungen folgen in Ereignisreihenfolge.
+
+`useAccessContinuation` und `usePaymentSupport` prüfen nach einem Update
+die aktuell angebotenen Aktionen. `useAiPacing` plant einen KI-Schritt nur
+für die verbundene Partie und Seite. Offene Undo-Anfragen sperren alle drei
+Fortsetzungen. Ein abgelehnter Versand lässt den Hinweis stehen. Bei einem
+erfolgreichen KI-Schritt bleiben offene Zugriffs- und Trace-Hinweise bis zum
+zugehörigen Ergebnis erhalten.
+
 Schwebende Aktionshinweise starten aus neuen bestätigten Ereignissen im
 Spielupdate. Die Anzeige arbeitet die Ereignisse eigenständig und in ihrer
 Reihenfolge ab. Wartet bereits ein weiterer Hinweis, verkürzt sich die

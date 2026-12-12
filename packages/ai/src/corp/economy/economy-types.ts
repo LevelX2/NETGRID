@@ -148,7 +148,8 @@ export type CorpEconomyDevelopmentSignal = CorpEconomySignalBase & {
       | "hosted_start_reserve"
       | "hosted_credit_bank_cycle"
       | "hosted_credit_bank_investment"
-      | "counter_cashout_development";
+      | "counter_cashout_development"
+      | "fixed_source_cashout";
     maximumSetupExecutions: 1;
   };
   payback: {
@@ -243,7 +244,8 @@ export type CorpEconomyVisibleCardWithdrawalSignal = CorpEconomySignalBase & {
     payoutSource:
       | "hosted_credit_pool"
       | "advancement_counter_cashout"
-      | "repeatable_action_income";
+      | "repeatable_action_income"
+      | "fixed_source_cashout";
     hostedCreditTakeMode?: "up_to_amount_if_available" | "all";
   };
   cadence: {

@@ -1,6 +1,9 @@
 import { currentRunnerReserveTradeSelection } from "../../actions/runner-reserve-trade-facts";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
-import { runnerReserveTradeProfile } from "../../runner-canonical-hint-semantics";
+import {
+  runnerSearchToGripProfiles,
+  runnerReserveTradeProfile,
+} from "../../runner-canonical-hint-semantics";
 import { runnerPreparedCardNeed } from "./hand-development-evaluation";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
@@ -66,7 +69,7 @@ function facts(input: AiDecisionInput) {
       )
     )
       throw Error("reserve_trade_choice_engine_binding_invalid");
-    return { choice, action, trade: true };
+    return { choice, action, trade: true, respectDeferral: true };
   }
   const action = exactCurrentChoiceAction(input, choice);
   const rule =
@@ -74,9 +77,13 @@ function facts(input: AiDecisionInput) {
       ? undefined
       : planningCardByDefinitionId(choice.sourceCardDefinitionId)?.engine
           .runnerEventLongtail;
+  const afterDraw = rule?.kind === "draw_then_optional_grip_install";
   if (
     !action ||
-    rule?.kind !== "draw_then_optional_grip_install" ||
+    (!afterDraw &&
+      !runnerSearchToGripProfiles(
+        AI_HINTS_BY_CARD.get(choice.sourceCardDefinitionId!)?.effects,
+      ).some((p) => p.installFoundCard)) ||
     choice.kind !== "select_cards" ||
     choice.minSelections !== 0 ||
     choice.maxSelections !== 1 ||
@@ -93,7 +100,7 @@ function facts(input: AiDecisionInput) {
     )
   )
     throw Error("runner_optional_grip_install_engine_binding_invalid");
-  return { choice, action, trade: false };
+  return { choice, action, trade: false, respectDeferral: !afterDraw };
 }
 
 /** Development re-evaluates the now visible hand, using only actual Engine routes.
@@ -143,8 +150,10 @@ export function optionalGripInstallDevelopments(
           "runner_optional_grip_install_persistent_evaluation_missing",
         );
       const fit = evaluation.persistentInstallEvaluation.finalInstallFit;
-      // A reserved card can wait. A post-draw install offer expires with this choice.
-      if (fit <= 0 || (f.trade && evaluation.deferReason !== "none")) return [];
+      // Reserved cards and the exact search result can wait. A post-draw
+      // offer is evaluated for the current hand at this choice only.
+      if (fit <= 0 || (f.respectDeferral && evaluation.deferReason !== "none"))
+        return [];
       return [
         {
           option,
@@ -213,12 +222,16 @@ export function optionalGripInstallDevelopments(
 }
 
 /** Prices the already selected Development option; makes no new choice. */
-export function boundReserveTradeProjection(
+export function boundOptionalGripInstallProjection(
   input: AiDecisionInput,
   action: LegalAction,
   state: unknown,
 ) {
-  if (input.playerView.pendingChoice?.source !== "runner_start.reserve_trade")
+  const choice = input.playerView.pendingChoice;
+  if (
+    choice?.source !== "runner_start.reserve_trade" &&
+    choice?.source !== source
+  )
     return;
   const development = state as DevelopmentState | undefined;
   const binding = development?.signal?.optionalGripInstallChoice;
@@ -227,9 +240,34 @@ export function boundReserveTradeProjection(
     !binding ||
     binding.actionId !== action.actionId ||
     binding.stateVersion !== input.playerView.stateVersion ||
-    binding.choiceId !== input.playerView.pendingChoice.choiceId
+    binding.choiceId !== choice.choiceId
   )
     throw Error("reserve_trade_projection_development_binding_missing");
+  if (choice.source === source) {
+    if (binding.selectedOptionIds.length > 1)
+      throw Error("optional_install_projection_multiple_targets");
+    const option = binding.selectedOptionIds.length
+      ? choice.options.find((o) => o.id === binding.selectedOptionIds[0])
+      : undefined;
+    if (
+      binding.selectedOptionIds.length &&
+      (!option?.runnerInstallAction ||
+        option.card?.instanceId !== binding.targetCardInstanceId ||
+        !Number.isSafeInteger(option.metadata?.installPoolCreditCost) ||
+        option.metadata!.installPoolCreditCost! < 0)
+    )
+      throw Error("optional_install_projection_quote_missing");
+    return {
+      liquidCreditCost: option ? option.metadata!.installPoolCreditCost! : 0,
+      runnerCreditGain: 0,
+      boundaryKind: "engine_continuation" as const,
+      immediateOutcomeCodes: [
+        option
+          ? "optional_grip_install_selected"
+          : "optional_grip_install_declined",
+      ],
+    };
+  }
   const selection = currentRunnerReserveTradeSelection(
     input,
     action,

@@ -515,8 +515,10 @@ export type SearchTrashToGripEffectImplementation = {
 
 export type SearchStackToGripEffectImplementation = {
   kind: "search_stack_to_grip";
-  filter: "program" | "non_icebreaker_program" | "any_card";
+  filter: "program" | "non_icebreaker_program" | "hardware" | "any_card";
   optional?: true;
+  /** Offer only the found program/hardware for a normal, optional clickless install. */
+  installFoundCard?: true;
   revealToCorp: boolean;
   shuffleAfterwards: true;
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
@@ -779,6 +781,10 @@ export type MakeRunEffectImplementation = {
   successfulRunCreditLoss?: number;
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
+  /** Independent, once-only reward before constructing the breach. */
+  successfulRunBeforeAccessCreditGain?: number;
+  /** Optionally return one public spare part from an installed Corp host at this fort. */
+  successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
   successfulRunRdTopReorderCount?: number;

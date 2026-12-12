@@ -54,7 +54,10 @@ export type ChoicePresentationKey =
   | "successful_run_tag_toll"
   | "successful_run_tags_for_credits"
   | "ice_reserve"
+  | "ice_reserve_prepare"
+  | "ice_reserve_turn"
   | "program_reserve"
+  | "spare_part_return"
   | "reserve_trade"
   | "corp_hand_archive_discard"
   | "card_effect_discard_from_grip"
@@ -70,6 +73,7 @@ export type ChoicePresentationKey =
   | "generic_confirm"
   | "run_start_exposure"
   | "generic_select_cards"
+  | "trash_own_installed_cards"
   | "corp_draw_extra_then_bottom_one"
   | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
@@ -255,6 +259,9 @@ export type ChoiceOption = {
     /** Corp-private Engine response for an exact temporary HQ encounter. */
     temporaryEncounterBreakQuoteJson?: string;
     targetServerId?: ServerId;
+    /** Zero-based insertion gap in the destination ICE array: 0 is innermost,
+     * the existing ICE count is outermost. Shared by reserve and scored installs. */
+    iceInstallIndex?: number;
     targetIcePosition?: number;
     /** Corp-private complete target set for one offered run-start overload. */
     targetCardIds?: string;
@@ -283,6 +290,8 @@ export type StackSearchResolution = {
 };
 
 export type CardSearchPresentation = StackSearchResolution & {
+  /** The result, not another hand card, may be installed after the shuffle. */
+  installFoundCard?: true;
   sourceZone: "stack" | "heap";
   selectableFilter:
     | "program"
@@ -336,6 +345,8 @@ export type ChoiceRequest = {
     sourceServerId?: Exclude<ServerId, "new_remote">;
   };
   corpScoredIceInstall?: {
+    /** Captured before scoring; never recomputed during continuation. */
+    allowAnyPosition: boolean;
     remaining: number;
     usedServerIds: Exclude<ServerId, "new_remote">[];
   };

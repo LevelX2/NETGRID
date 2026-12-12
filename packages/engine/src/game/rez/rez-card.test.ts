@@ -311,6 +311,109 @@ describe("rez card execution", () => {
     });
   });
 
+  it.each([0, 2, 8])(
+    "consumes a bound discount after an effect-driven free rez, amount %i",
+    (amount) => {
+      const iceId = "effect_target";
+      const sourceId = "effect_source";
+      const target = CARD_DEFINITIONS_BY_ID[491]!;
+      const source = CARD_DEFINITIONS_BY_ID[1249]!;
+      const state = minimalState({
+        cardInstances: {
+          [iceId]: instance(iceId, target.id, "serverIce"),
+          [sourceId]: instance(sourceId, source.id, "serverIce"),
+        },
+      });
+      state.run!.nextApproachRezDiscounts = [
+        {
+          sourceCardInstanceId: sourceId,
+          sourceDefinitionId: source.id,
+          targetIceId: iceId,
+          serverId: "r1",
+          runId: state.run!.runId,
+          createdAtStateVersion: 1,
+          amount,
+        },
+      ];
+      const action = rezAction(iceId, { rezCostPaid: 0 });
+      rezCard(
+        testHost(state, { [target.id]: target, [source.id]: source }),
+        iceId,
+        false,
+        action,
+        { runContinuation: "none", waiveBaseCreditCost: true },
+      );
+      expect(state.corp.credits).toBe(10);
+      expect(state.cardInstances[iceId]!.rezzed).toBe(true);
+      expect(state.run!.nextApproachRezDiscounts).toBeUndefined();
+      expect(
+        JSON.parse(String(action.payload?.nextApproachRezDiscountChangesJson)),
+      ).toMatchObject([{ status: "consumed", amount, applied: 0 }]);
+    },
+  );
+
+  it.each([0, 2, 8])(
+    "applies amount %i after variable extras even when the printed rez price is waived",
+    (amount) => {
+      const iceId = "effect_variable_target";
+      const sourceId = "effect_source";
+      const target = CARD_DEFINITIONS_BY_ID[78]!;
+      const source = CARD_DEFINITIONS_BY_ID[1249]!;
+      const state = minimalState({
+        cardInstances: {
+          [iceId]: instance(iceId, target.id, "serverIce"),
+          [sourceId]: instance(sourceId, source.id, "serverIce"),
+        },
+      });
+      state.run!.nextApproachRezDiscounts = [
+        {
+          sourceCardInstanceId: sourceId,
+          sourceDefinitionId: source.id,
+          targetIceId: iceId,
+          serverId: "r1",
+          runId: state.run!.runId,
+          createdAtStateVersion: 1,
+          amount,
+        },
+      ];
+      const action = rezAction(iceId, {
+        variableRezKind: "x_strength",
+        variableRezValue: 3,
+        variableRezCap: 6,
+        variableRezAdditionalCost: 3,
+        effectiveStrengthAfterRez: 3,
+        rezCostPaid: Math.max(0, 3 - amount),
+      });
+      action.costs = [];
+      rezCard(
+        testHost(
+          state,
+          { [target.id]: target, [source.id]: source },
+          testCalls(),
+          {
+            variableRez: cardImplementationForDefinitionId(target.id)!
+              .variableRez!,
+          },
+        ),
+        iceId,
+        false,
+        action,
+        { runContinuation: "none", waiveBaseCreditCost: true },
+      );
+      expect(state.corp.credits).toBe(10 - Math.max(0, 3 - amount));
+      expect(state.cardInstances[iceId]!.variableIceState).toMatchObject({
+        value: 3,
+        additionalCostPaid: Math.max(0, 3 - amount),
+      });
+      expect(state.run!.nextApproachRezDiscounts).toBeUndefined();
+      expect(
+        JSON.parse(String(action.payload?.nextApproachRezDiscountChangesJson)),
+      ).toMatchObject([
+        { status: "consumed", amount, applied: Math.min(3, amount) },
+      ]);
+    },
+  );
+
   it("does not import from index.ts", () => {
     const source = readFileSync(
       new URL("./rez-card.ts", import.meta.url),

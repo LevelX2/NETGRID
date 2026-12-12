@@ -4,6 +4,7 @@ import type {
   GameState,
   LegalAction,
 } from "@netgrid/shared";
+import { consumeNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { consumeCorpVirusRezCounters } from "../counters/corp-virus-rez-cost";
 import { credits } from "../state/economy-mutation";
 
@@ -25,6 +26,7 @@ export function recordCorpRezState(
           .replace(/^_+|_+$/g, "") === subtype,
     );
   if (definition.type === "ice") {
+    consumeNextApproachRezDiscounts(state, cardId, legalAction);
     consumeCorpVirusRezCounters(state, legalAction);
     const flags = ensureRunnerTurnFlags();
     flags.corpRezzedIceThisTurn =

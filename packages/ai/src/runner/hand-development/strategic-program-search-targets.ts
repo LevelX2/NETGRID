@@ -9,6 +9,7 @@ import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { runnerEffectsProvideNonNoisyBreakerCredits } from "../../runner-canonical-hint-semantics";
 function runnerUnrepresentedProgramDevelopmentTargets(
   input: AiDecisionInput,
+  cardType: "program" | "hardware",
 ): number[] | undefined {
   const deckSnapshot = (input as AiDecisionInputWithDeckCapabilities)
     .ownDeckSnapshot;
@@ -41,7 +42,7 @@ function runnerUnrepresentedProgramDevelopmentTargets(
     const definition = planningCardFactsByDefinitionId(entry.cardId);
     const plausibleStackCopies =
       entry.quantity - (outsideStackByDefinition.get(entry.cardId)?.size ?? 0);
-    return definition?.type === "program" &&
+    return definition?.type === cardType &&
       plausibleStackCopies > 0 &&
       !representedDefinitions.has(entry.cardId)
       ? [entry.cardId]
@@ -63,8 +64,12 @@ export type RunnerStrategicProgramSearchTarget = {
 export function runnerStrategicProgramSearchTargets(
   input: AiDecisionInput,
   strategicIntent: RunnerStrategicIntentProfile,
+  cardType: "program" | "hardware" = "program",
 ): RunnerStrategicProgramSearchTarget[] | undefined {
-  const unrepresented = runnerUnrepresentedProgramDevelopmentTargets(input);
+  const unrepresented = runnerUnrepresentedProgramDevelopmentTargets(
+    input,
+    cardType,
+  );
   if (!unrepresented) return undefined;
   const strategicState = (input as AiDecisionInputWithDeckCapabilities)
     .ownStrategicIntentState;
@@ -94,7 +99,7 @@ export function runnerStrategicProgramSearchTargets(
   return unrepresented
     .flatMap((definitionId): RunnerStrategicProgramSearchTarget[] => {
       const definition = planningCardFactsByDefinitionId(definitionId);
-      if (!definition || definition.type !== "program") return [];
+      if (!definition || definition.type !== cardType) return [];
       const roles = rolesForDeckDoctrineCard(definitionId);
       const subtypes = new Set(
         (definition.subtypes ?? []).map((subtype) =>
@@ -136,7 +141,17 @@ export function runnerStrategicProgramSearchTargets(
       if (
         (definition.memoryLimitBonus ?? 0) > 0 &&
         memoryRemaining !== undefined &&
-        memoryRemaining <= 1
+        memoryRemaining <= 1 &&
+        (cardType === "program" ||
+          input.playerView.own.gripOrHq.some(
+            (card) =>
+              card.known &&
+              card.type === "program" &&
+              (card.memoryCost ?? 0) > memoryRemaining &&
+              !(input.playerView.own.rig ?? []).some(
+                (installed) => installed.definitionId === card.definitionId,
+              ),
+          ))
       ) {
         return [
           {

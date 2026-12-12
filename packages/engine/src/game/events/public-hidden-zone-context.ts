@@ -173,7 +173,11 @@ export function applyPublicHiddenZoneContext(
           context[key] = value;
       }
     }
-    if (legalAction.payload.hiddenZoneAction === "score_draw_or_install") {
+    if (
+      ["score_draw_or_install", "scored_ice_install"].includes(
+        String(legalAction.payload.hiddenZoneAction),
+      )
+    ) {
       for (const key of [
         "scoreBuildSourceDefinitionId",
         "scoreBuildStatus",
@@ -181,6 +185,7 @@ export function applyPublicHiddenZoneContext(
         "scoreBuildCreditsPaid",
         "scoreBuildServerId",
         "scoreBuildPlacement",
+        "scoreBuildIcePosition",
       ]) {
         const value = legalAction.payload[key];
         if (typeof value === "number" || typeof value === "string")

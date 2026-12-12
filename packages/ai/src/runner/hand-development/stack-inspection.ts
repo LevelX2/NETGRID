@@ -1,4 +1,6 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { runnerStrategicProgramSearchTargets } from "./strategic-program-search-targets";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import {
   compareDiscardKeepScores,
@@ -17,6 +19,8 @@ import type {
 
 export function isStackInspectionChoice(source: string): boolean {
   return (
+    (source.startsWith("p3_37.search_stack_to_grip:") &&
+      source.split(":")[3] === "hardware") ||
     (source.startsWith("p3_37.look_top_stack_take_matching:") &&
       source.split(":")[7] === "bottom") ||
     source.startsWith("p3_37.look_top_stack_order_remainder:")
@@ -43,14 +47,17 @@ function facts(input: AiDecisionInput) {
     (!ordering && !choice.cardSearchPresentation)
   )
     throw Error("runner_stack_inspection_binding_invalid");
-  const costPerTaken = ordering
-    ? 0
-    : choice.cardSearchPresentation?.costPerTaken;
+  const costPerTaken =
+    ordering || choice.source.startsWith("p3_37.search_stack_to_grip:")
+      ? 0
+      : choice.cardSearchPresentation?.costPerTaken;
   if (
     costPerTaken === undefined ||
     !Number.isSafeInteger(costPerTaken) ||
     costPerTaken < 0 ||
-    (!ordering && Number(choice.source.split(":")[5]) !== costPerTaken)
+    (!ordering &&
+      !choice.source.startsWith("p3_37.search_stack_to_grip:") &&
+      Number(choice.source.split(":")[5]) !== costPerTaken)
   )
     throw Error("runner_stack_inspection_price_invalid");
   return { choice, action, ordering, costPerTaken };
@@ -79,10 +86,21 @@ export function stackInspectionDevelopments(
     )
   )
     throw Error("runner_stack_inspection_semantics_missing");
+  const strategy = (input as AiDecisionInputWithDeckCapabilities)
+    .ownRunnerStrategicIntent;
+  const hardwareTargets =
+    f.choice.cardSearchPresentation?.selectableFilter === "hardware" && strategy
+      ? runnerStrategicProgramSearchTargets(input, strategy, "hardware")
+      : undefined;
+  const strategicRank = (definitionId: number | undefined) =>
+    hardwareTargets?.find((target) => target.definitionId === definitionId)
+      ?.rank ?? 0;
   const ranked = selectableChoiceOptions(f.choice.options)
     .map((option) => ({ option, score: keepScore(input, option.card!) }))
     .sort(
       (a, b) =>
+        strategicRank(b.option.card?.definitionId) -
+          strategicRank(a.option.card?.definitionId) ||
         compareDiscardKeepScores(b.score, a.score) ||
         a.option.id.localeCompare(b.option.id),
     );

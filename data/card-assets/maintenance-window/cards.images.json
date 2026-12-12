@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "ab3dbbfc8bc47c87a3e029cf490c020bd15f745662cee61409847ebaee3b4ac0",
+  "frameSHA256": "02bb3b3e69098d8e81e527811199d795684051e7334c7e4d07e2e32f77e744d0",
   "cards": [
     {
       "cardId": 622,
@@ -2305,6 +2305,23 @@
       }
     },
     {
+      "cardId": 1239,
+      "printingId": "maintenance_window_mw-c67",
+      "title": {
+        "de": "Rückrufcontainer",
+        "en": "Recall Container"
+      },
+      "artifactHash": "6978961de814c6e024100b099d1d99506823d6267941162fd507ac5202029f0c",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c67-de-fa693369c736c7e0.webp",
+        "sha256": "fa693369c736c7e0c6c8a63c4bff976e1c66462ff286336f0724d601915562ae"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c67-en-58ffff8604e916bd.webp",
+        "sha256": "58ffff8604e916bd77eefcb0f463865ff8279c6db750d62ba0e8eb42d2d180e1"
+      }
+    },
+    {
       "cardId": 1240,
       "printingId": "maintenance_window_mw-r70",
       "title": {
@@ -2356,6 +2373,23 @@
       }
     },
     {
+      "cardId": 1243,
+      "printingId": "maintenance_window_mw-c69",
+      "title": {
+        "de": "Reservehalle Delta",
+        "en": "Delta Reserve Hall"
+      },
+      "artifactHash": "4f73031a8f7402827580d9f26b5977e69b968d2230f195203354a1214b2600ce",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c69-de-b31970aafb419aac.webp",
+        "sha256": "b31970aafb419aac6db822e369204cfeb35f235860ffadc775a6660c2b41b85e"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c69-en-4345ca69aa26e9c0.webp",
+        "sha256": "4345ca69aa26e9c03d6715f26556c2b2ef0eb6aeda0ff7f505aee3ff77950a7c"
+      }
+    },
+    {
       "cardId": 1244,
       "printingId": "maintenance_window_mw-r72",
       "title": {
@@ -2387,6 +2421,108 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-c70-en-53c79ae91d5b49ba.webp",
         "sha256": "53c79ae91d5b49ba9b35998d449500ccd15fc7040a4b8cde79fea3d4849999f0"
+      }
+    },
+    {
+      "cardId": 1246,
+      "printingId": "maintenance_window_mw-c71",
+      "title": {
+        "de": "Vom Versuch in die Serie",
+        "en": "From Prototype to Production"
+      },
+      "artifactHash": "fccc7b301b554667af19ab2c1de48dfa4b94ca03f37ca15e0e8efcd2624408ff",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c71-de-bd2a7dbadff7071a.webp",
+        "sha256": "bd2a7dbadff7071a299c45f4fdab1eaf4bada17ed049bc605676c84c33272c60"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c71-en-010b2fef7d4ba42a.webp",
+        "sha256": "010b2fef7d4ba42a0f67e336f9fac9d148cdde8bdf577eaa42ceb6bf1b424bbd"
+      }
+    },
+    {
+      "cardId": 1247,
+      "printingId": "maintenance_window_mw-r73",
+      "title": {
+        "de": "Ersatzteilkatalog",
+        "en": "Spare Parts Catalogue"
+      },
+      "artifactHash": "8e41556fcf11ee23c7511d4e79ae6b82534e088998be56cd11947bac2ca56726",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r73-de-a0c15272fd6af5e1.webp",
+        "sha256": "a0c15272fd6af5e1b78122a831fcf913cd93f8c82a969a35f1bf2c2ace291916"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r73-en-1230d7c805d92cce.webp",
+        "sha256": "1230d7c805d92cce1196db3557ea6c515beb204cfb9f70e778816f0288c4f006"
+      }
+    },
+    {
+      "cardId": 1248,
+      "printingId": "maintenance_window_mw-r74",
+      "title": {
+        "de": "Wo ist die Lieferung?",
+        "en": "Where’s the Shipment?"
+      },
+      "artifactHash": "13617be9c64583ed453520ad4907585ad906cfc0c559ea1db3a7f79bab8a2199",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r74-de-6742c9bd42642cd1.webp",
+        "sha256": "6742c9bd42642cd11a93bdd1a6e65e8067b8b5d5bc602e2ae1be03159d572610"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r74-en-36306698103e2329.webp",
+        "sha256": "36306698103e2329a42ac2b3e294458feee1be4166d8dca0ba7bae750d3702d7"
+      }
+    },
+    {
+      "cardId": 1249,
+      "printingId": "maintenance_window_mw-c72",
+      "title": {
+        "de": "Vorschaltrelais",
+        "en": "Prestage Relay"
+      },
+      "artifactHash": "b70adfaca46238bc0974cc2d800b81f730548366da483680115e95a95d740a7e",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c72-de-4e613c63cfa4a350.webp",
+        "sha256": "4e613c63cfa4a35015d2b5d59876347c89430b0406d01646b9cb6026c7873f3e"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c72-en-1fafc8d18713907f.webp",
+        "sha256": "1fafc8d18713907fe17f8283831acc885b3994eca42d33acee7c6c904bcaf0e4"
+      }
+    },
+    {
+      "cardId": 1250,
+      "printingId": "maintenance_window_mw-c73",
+      "title": {
+        "de": "Revisor",
+        "en": "Auditor"
+      },
+      "artifactHash": "65cee7f06969aaee6b837073ded69ecb95e1f6f14c457c6172815df7c4c22d78",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c73-de-552571f31ec0865a.webp",
+        "sha256": "552571f31ec0865ae7caec50a28968a59ca72dac0dd516de0152056e6fe149e0"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c73-en-679fca9b22f017f5.webp",
+        "sha256": "679fca9b22f017f578e54d7932229953de303880c4a265c9fe9159deecae021c"
+      }
+    },
+    {
+      "cardId": 1251,
+      "printingId": "maintenance_window_mw-c74",
+      "title": {
+        "de": "Notsteg",
+        "en": "Emergency Footbridge"
+      },
+      "artifactHash": "2ac1c08c75b10b98067d2a911a7d0c42937d5d4662d1b02ad64f16898cf72cc4",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c74-de-08b8b0f010a56a2f.webp",
+        "sha256": "08b8b0f010a56a2f13e9dee68517b30640c59ec1bc143fda7d70e9bb15c064dc"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c74-en-fc3fea171522d354.webp",
+        "sha256": "fc3fea171522d354671ef5a76e47d50c8fc9553d515c9692133fcc53dfdd0ec9"
       }
     }
   ]

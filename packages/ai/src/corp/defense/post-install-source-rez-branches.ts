@@ -1,6 +1,7 @@
 import type { VisibleCorpIcePostInstallSourceRezBranchesQuote } from "@netgrid/shared";
 import {
   matchesPostInstallQuoteBinding,
+  expectedPostInstallIce,
   postInstallProjectionPayload,
   nonnegativeInteger,
   object,
@@ -70,10 +71,8 @@ export function readPostInstallSourceRezBranches(
     )
   )
     return drift;
-  const expected = [
-    ...params.currentIce,
-    { ...params.source, known: true, rezzed: false },
-  ];
+  const expected = expectedPostInstallIce(params);
+  if (!expected) return drift;
   if (parsed.complete === false) {
     if (
       "branches" in parsed ||
@@ -190,7 +189,7 @@ function validLayers(
   if (layers.length !== expected.length) return false;
   return layers.every((ice, index) => {
     const identity = expected[index]!;
-    const rezzed = index < expected.length - 1 || sourceRezzed;
+    const rezzed = identity.rezzed === true || sourceRezzed;
     if (
       !object(ice) ||
       identity.known !== true ||

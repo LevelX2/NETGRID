@@ -1013,9 +1013,11 @@ export function appendResolvedSubroutineEffect(
     ...(options.cardsTrashed !== undefined
       ? { cardsTrashed: options.cardsTrashed }
       : {}),
-    ...(subroutine.type === "end_the_run" || options.endedRun
+    ...(subroutine.type === "end_the_run"
       ? { endedRun: true }
-      : {}),
+      : options.endedRun !== undefined
+        ? { endedRun: options.endedRun }
+        : {}),
   } satisfies ResolvedGameEffect;
   legalAction.resolvedEffects =
     existingIndex >= 0
@@ -1047,7 +1049,7 @@ export function recordRunFullyBrokenIce(
   run.fullyBrokenIceIds = [...current, iceId].sort();
 }
 
-function encounterSubroutinesForNextContinue(
+export function encounterSubroutinesForNextContinue(
   state: GameState,
   iceDefinition: CardDefinition,
   run: ActiveRun,
@@ -1061,7 +1063,7 @@ function encounterSubroutinesForNextContinue(
   ).flatMap((index) => (subroutines[index] ? [subroutines[index]!] : []));
 }
 
-function encounterSubroutineIndexesForNextContinue(
+export function encounterSubroutineIndexesForNextContinue(
   state: GameState,
   iceDefinition: CardDefinition,
   run: ActiveRun,
@@ -1085,6 +1087,7 @@ function encounterSubroutineIndexesForNextContinue(
     indexes.push(index);
     if (
       subroutine.type === "choose_mode" ||
+      subroutine.type === "corp_optional_draw" ||
       subroutine.type === "initiate_trace" ||
       subroutine.type === "end_the_run_unless_runner_pays" ||
       subroutine.type === "trash_installed_program_unless_runner_pays"

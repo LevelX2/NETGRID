@@ -1,6 +1,6 @@
 # Agentengestütztes NETGRID-Designstudio
 
-Stand: 2026-12-06
+Stand: 2026-12-12
 
 Status: Lokales Designstudio mit dauerhaften Setaufträgen, versionierten
 Entwurfsfassungen, unabhängigen Reviews, Controller, Leitstand, dreizehn
@@ -24,6 +24,26 @@ Kartenproben und externe Kartennachweise aus seinem Datenverzeichnis.
 Renderer und gemeinsame Kartenquellen führt weiterhin der Quellenkatalog
 des gewählten Set-Checkouts. Ein eingefrorener Setstand bleibt dadurch auch
 während eines Studio-Updates unabhängig vom aktuellen `main`.
+
+## Zuständigkeiten im Studio
+
+`studio/app/src/store.ts` hält die SQLite-Transaktionen, die Bindung an
+den Controller und den gemeinsamen Einstieg für Befehle und Abfragen.
+Die Fachmodule nutzen jeweils die benötigten Teile dieser Schnittstelle.
+
+| Modul unter `studio/app/src/` | Aufgabe |
+| --- | --- |
+| `basic-design-orders.ts` | Zielauswahl, Auftragsumfang, Iterationen und Ausarbeitung |
+| `production-orders.ts` | Produktionsbindung, Übernahme bestehender Aufträge, Pause und Fortsetzung |
+| `production-queue.ts` | Wartezeiten je Modell und Beobachtung der Warteschlange |
+| `project-acceptance.ts` | Projektabnahmen, Rückgaben, offene Befunde und Freigabestand |
+| `worker-acceptance.ts` | Prüfziele, Abgabeentscheidungen und Nachweise abgelehnter Versuche |
+| `studio-inspection.ts` | Laufdetails, Verbrauchsnachweise und Abfragen zu Kartenreviews |
+
+`web/production-panel.js` zeigt die Produktionssteuerung aller Sets.
+`web/app.js` stellt Navigation, Karten und Produktionspanel denselben
+Verbindungsstatus bereit. Die Aktivität gilt nur bei bestehender Verbindung
+und einem als online bestätigten Controller als aktuell.
 
 ## Führender Phasenablauf
 

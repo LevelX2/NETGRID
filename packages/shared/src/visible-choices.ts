@@ -57,6 +57,7 @@ export type CorpOptionalRezChoiceQuote = CorpOptionalRezChoiceQuoteBinding &
   );
 
 export type CardToGripSearchFilter =
+  | "hardware"
   | "program"
   | "non_icebreaker_program"
   | "faceup_program"
@@ -94,6 +95,8 @@ export type CorpIceInstallChoiceQuote = {
   definitionId: CardDefinitionId;
   targetServerId: ServerId;
   installCredits: number;
+  /** Explicit zero-based placement; absent means the effect installs outermost. */
+  iceInstallIndex?: number;
   projection: LegalActionPayload;
 };
 

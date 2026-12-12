@@ -1,3 +1,4 @@
+import type { CardToGripSearchFilter } from "./visible-choices";
 import type {
   CardInstanceId,
   CardDefinitionId,
@@ -238,7 +239,7 @@ export type GameState = {
     normalInstallActionId?: string;
     installAction?: LegalAction;
   };
-  /** Ordered draw, then one optional ordinary hand installation without another action. */
+  /** Ordered acquisition, then one optional ordinary hand installation without another action. */
   pendingRunnerDrawInstall?: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -246,6 +247,10 @@ export type GameState = {
     turnSerial: number;
     stage: "drawing" | "choosing" | "installing";
     drawnCount: number;
+    searchResult?: {
+      targetCardId: CardInstanceId;
+      filter: CardToGripSearchFilter;
+    };
     drawSequenceId?: number;
     normalInstallActionId?: string;
     installAction?: LegalAction;
@@ -516,6 +521,8 @@ export type GameState = {
       | "access_program_trash_by_advancement"
       | "access_daemon_trash";
     targetCardType: "resource" | "hardware" | "program" | "daemon";
+    chooser?: "corp" | "runner";
+    usesAdvancement?: boolean;
     minimumTargets: number;
     maximumTargets: number;
     selectionOrdering: "ordered" | "unordered";

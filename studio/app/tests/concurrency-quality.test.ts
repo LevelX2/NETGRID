@@ -1220,7 +1220,7 @@ for (const kind of ["review", "final_review"] as const)
     }
   });
 
-test("Ein manueller Auftrag ohne setweite Projektbindung behält auch für set-reviewer die 15-Minuten-Grenze", async (t) => {
+test("Auch ein manueller Setreview ohne Projektbindung endet nach 45 Minuten", async (t) => {
   const { store } = fixture(t);
   createRun(store, 1);
   const expected = enqueue(store, "set-reviewer");
@@ -1232,7 +1232,7 @@ test("Ein manueller Auftrag ohne setweite Projektbindung behält auch für set-r
     controller.tick();
     assert.equal(team.entries.length, 1);
     assert.equal(team.entries[0]!.input.task.id, expected.id);
-    t.mock.timers.tick(15 * 60000 - 1);
+    t.mock.timers.tick(45 * 60000 - 1);
     assert.equal(team.entries[0]!.signal.aborted, false);
     t.mock.timers.tick(1);
     await until(() => controller.active.size === 0);
@@ -2119,14 +2119,17 @@ test("Der gebundene Projektgesamtprüfer erzeugt beim Übergang queued zu runnin
   assert.equal(before.length, 1);
   for (let i = 0; i < 4; i++)
     assert.equal(store.claim({ fixture: "no-duplicate-global" }), null);
-  assert.deepEqual(
-    store.snapshot().tasks.filter((task) => task.roleId === "set-reviewer"),
-    before,
-  );
-  assert.equal(
-    store.snapshot().tasks.find((task) => task.id === review.task.id)!.status,
-    "running",
-  );
+  const reviews = store
+    .snapshot()
+    .tasks.filter((task) => task.roleId === "set-reviewer");
+  assert.equal(reviews.length, 1);
+  const current = reviews[0]!;
+  assert.equal(current.id, review.task.id);
+  assert.equal(current.status, "running");
+  assert.equal(current.attemptToken, review.task.attemptToken);
+  assert.equal(current.attempt, before[0]!.attempt);
+  assert.equal(current.inputHash, before[0]!.inputHash);
+  assert.deepEqual(current.workflow?.targetIds, before[0]!.workflow?.targetIds);
 });
 
 test("Expliziter Resume belegt den ungeplanten gescheiterten Doppelreview und bewahrt den vollständigen gültigen Leser samt Originalen", (t) => {

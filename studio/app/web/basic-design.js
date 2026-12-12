@@ -4,6 +4,7 @@ window.NetgridBasicDesign = {
   create(helpers) {
     const {
       getSnapshot,
+      activityConfirmed,
       el,
       button,
       badge,
@@ -1125,7 +1126,9 @@ window.NetgridBasicDesign = {
       let label;
       let reason;
       if (running.length) {
-        label = "In Arbeit · " + running.map(stageName).join(" + ");
+        label =
+          (activityConfirmed() ? "In Arbeit · " : "Zuletzt aktiv · ") +
+          running.map(stageName).join(" + ");
         if (order.production?.workerSlot)
           reason = "Studio-Worker " + order.production.workerSlot;
       } else if (order.resumeRequested) {
@@ -1161,6 +1164,7 @@ window.NetgridBasicDesign = {
           " · Modell ausgelastet. Neuer Versuch ab " +
           new Date(retry.retryAt).toLocaleTimeString("de-DE");
       else if (
+        activityConfirmed() &&
         state.productionStall &&
         order.status === "producing" &&
         !running.length
@@ -1261,12 +1265,14 @@ window.NetgridBasicDesign = {
       node.id = cardAnchor(record);
       node.dataset.targetId = record.targetId;
       node.dataset.setId = record.setId;
-      const active = getSnapshot().tasks.some(
-        (task) =>
-          task.status === "running" &&
-          task.basicDesign?.sessionId === record.currentOrderId &&
-          task.basicDesign.targetIds.includes(record.targetId),
-      );
+      const active =
+        activityConfirmed() &&
+        getSnapshot().tasks.some(
+          (task) =>
+            task.status === "running" &&
+            task.basicDesign?.sessionId === record.currentOrderId &&
+            task.basicDesign.targetIds.includes(record.targetId),
+        );
       if (active) {
         node.classList.add("is-active");
         const label = badge("Wird gerade bearbeitet", "green");
@@ -1407,7 +1413,7 @@ window.NetgridBasicDesign = {
               roles.includes(task.roleId),
           );
           if (tasks.some((task) => task.status === "running"))
-            return "In Arbeit";
+            return activityConfirmed() ? "In Arbeit" : "Zuletzt aktiv";
           if (tasks.some((task) => ["failed", "stale"].includes(task.status)))
             return "Klärung erforderlich";
           return record.status === "queued"
@@ -1427,7 +1433,9 @@ window.NetgridBasicDesign = {
               task.basicDesign?.productionStage === name,
           );
           return task?.status === "running"
-            ? "In Arbeit"
+            ? activityConfirmed()
+              ? "In Arbeit"
+              : "Zuletzt aktiv"
             : ["failed", "stale"].includes(task?.status)
               ? "Klärung erforderlich"
               : record.status === "paused"
@@ -1775,223 +1783,10 @@ window.NetgridBasicDesign = {
         return group;
       });
     }
-    let productionBusy = false;
-    let productionDetails = false;
-    function productionBar(s) {
-      const orders = s.basicDesignOrders.filter(
-        (o) =>
-          (o.purpose === "card_elaboration" || o.production) &&
-          [
-            "elaborating",
-            "producing",
-            "paused",
-            "attention",
-            "queued",
-          ].includes(o.status),
-      );
-      const byRun = new Map(orders.map((o) => [o.runId, o]));
-      const tasks = s.tasks.filter((t) => byRun.has(t.runId));
-      const running = tasks.filter((t) => t.status === "running");
-      const errors = tasks.filter((t) =>
-        ["failed", "stale"].includes(t.status),
-      );
-      const waiting = tasks.filter(
-        (t) => t.status === "queued" && (t.retryAt || t.conflictRetry),
-      );
-      const held = orders.filter(
-        (o) =>
-          o.status === "attention" ||
-          o.returnToBasic ||
-          o.needsIteration ||
-          errors.some((t) => t.runId === o.runId),
-      );
-      const model = (t) => {
-        const observed = t.execution?.observed;
-        const config = observed || t.execution?.requested;
-        return config
-          ? (observed ? "bestätigt" : "angefordert") +
-              " · " +
-              config.model +
-              " · " +
-              config.reasoningEffort
-          : "Modell nicht belegt";
-      };
-      const row = (t) => {
-        const order = byRun.get(t.runId);
-        const stage =
-          productionStageNames[t.basicDesign?.productionStage] || t.roleId;
-        const slot =
-          t.basicDesign?.productionStage === "implementation" &&
-          order.production?.workerSlot;
-        return el(
-          "li",
-          "",
-          order.title +
-            " · " +
-            stage +
-            (slot ? " · Worker " + slot : "") +
-            " · " +
-            (t.error?.code ||
-              (t.status === "queued"
-                ? t.retryAt
-                  ? "Wiederholung ab " +
-                    new Date(t.retryAt).toLocaleTimeString("de-DE")
-                  : "Konflikt zur Klärung"
-                : model(t))),
-        );
-      };
-      const toggle = async (pause) => {
-        if (productionBusy) return;
-        productionBusy = true;
-        render();
-        try {
-          await command(pause ? "pause_production" : "resume_production", {
-            expectedProductionHash: s.productionControlHash,
-          });
-          notice(
-            pause
-              ? "Neue Produktionsschritte gesperrt."
-              : "Produktion freigegeben. Fehler bleiben zur Einzelprüfung gesperrt.",
-          );
-        } catch (error) {
-          helpers.showError(error.message);
-        } finally {
-          productionBusy = false;
-          render();
-        }
-      };
-      const recent = tasks
-        .filter(
-          (t) =>
-            t.status === "accepted" &&
-            t.basicDesign?.kind === "production" &&
-            t.execution?.observed,
-        )
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-        .slice(0, 5);
-      const workers = s.productionWorkerModels;
-      const details = productionDetails
-        ? el(
-            "div",
-            "stack",
-            el("strong", "", "Laufende Schritte · " + running.length),
-            running.length ? el("ul", "", running.map(row)) : null,
-            el("strong", "", "Wiederholungen · " + waiting.length),
-            waiting.length ? el("ul", "", waiting.map(row)) : null,
-            el("strong", "", "Blockierte Karten · " + held.length),
-            held.length
-              ? el(
-                  "ul",
-                  "",
-                  held.map((o) =>
-                    el(
-                      "li",
-                      "",
-                      o.title +
-                        " · " +
-                        (errors.find((t) => t.runId === o.runId)?.error?.code ||
-                          o.reason ||
-                          "Prüfung erforderlich"),
-                    ),
-                  ),
-                )
-              : null,
-            workers.length
-              ? el("strong", "", "Zuletzt bestätigtes Modell je Code-Worker")
-              : null,
-            workers.length
-              ? el(
-                  "ul",
-                  "",
-                  workers.map((w) =>
-                    el(
-                      "li",
-                      "",
-                      "Worker " +
-                        w.slot +
-                        " · " +
-                        w.observed.model +
-                        " · " +
-                        w.observed.reasoningEffort +
-                        " · " +
-                        new Date(w.at).toLocaleString("de-DE"),
-                    ),
-                  ),
-                )
-              : null,
-            recent.length
-              ? el("strong", "", "Zuletzt bestätigte Modelle offener Karten")
-              : null,
-            recent.length ? el("ul", "", recent.map(row)) : null,
-            el(
-              "small",
-              "",
-              "Stand " + new Date(s.serverTime).toLocaleTimeString("de-DE"),
-            ),
-          )
-        : null;
-      return panel(
-        s.productionPaused ? "Produktionspause" : "Produktionssteuerung",
-        el(
-          "div",
-          "panel-body stack",
-          el(
-            "div",
-            "button-row",
-            button(
-              "Produktion pausieren",
-              () => toggle(true),
-              "button button-subtle",
-              productionBusy || !canWrite() || !!s.productionPaused,
-            ),
-            button(
-              "Produktion fortsetzen",
-              () => toggle(false),
-              "button button-primary",
-              productionBusy ||
-                !canWrite() ||
-                running.length > 0 ||
-                (!s.productionPaused &&
-                  !orders.some(
-                    (o) => o.status === "paused" && !held.includes(o),
-                  )),
-            ),
-            button("Produktionsstatus prüfen", async () => {
-              productionDetails = true;
-              await helpers.refresh();
-              render();
-            }),
-            productionDetails
-              ? button("Details schließen", () => {
-                  productionDetails = false;
-                  render();
-                })
-              : null,
-          ),
-          el(
-            "div",
-            "info-line",
-            running.length +
-              " aktiv · " +
-              orders.filter((o) => o.status === "paused").length +
-              " pausiert · " +
-              held.length +
-              " blockiert · " +
-              waiting.length +
-              " Wiederholungen",
-          ),
-          el(
-            "p",
-            "",
-            s.productionPaused
-              ? "Laufende Schritte dürfen fertig werden. Neue Schritte und Wiederholungen sind gesperrt."
-              : "Pausieren lässt laufende Schritte fertig werden. Fortsetzen startet alle fortsetzbaren Karten aller Sets. Fehler bleiben zur Einzelprüfung gesperrt.",
-          ),
-          details,
-        ),
-      );
-    }
-
+    const productionBar = window.NetgridProductionPanel.create(
+      helpers,
+      productionStageNames,
+    );
     function view(production = false) {
       const s = getSnapshot();
       const allCards = s.basicDesignCards.filter(

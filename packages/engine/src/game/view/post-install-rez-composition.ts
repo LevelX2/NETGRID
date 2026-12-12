@@ -274,6 +274,7 @@ const FIXED_ROUTINE_TYPES: ReadonlySet<SubroutineDefinition["type"]> = new Set([
   "set_next_encounter_no_break_subroutines",
 ]);
 const NO_BREAK_VISIBLE_FIELDS = {
+  lastPassageCondition: false,
   dieReward: false,
   programTarget: false,
   eligibleProgramTargetCount: false,

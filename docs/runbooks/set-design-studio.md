@@ -1,6 +1,6 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-12-07
+Stand: 2026-12-12
 
 ## Start und Isolation
 
@@ -62,7 +62,8 @@ Unter **Umsetzung** gelten die drei Aktionen für die Karten aller Sets.
   Schritten ist die Produktion zum Stillstand gekommen. Neue Freigaben
   bleiben eingereiht. Grunddesign bleibt unabhängig verfügbar.
 - **Produktionsstatus prüfen** lädt den aktuellen Stand. Die Anzeige trennt
-  laufende Schritte, Wiederholungen und blockierte Karten. Während des Laufs
+  laufende Schritte, wartende und pausierte Karten,
+  Wiederholungen und blockierte Karten. Während des Laufs
   ist das angeforderte Modell sichtbar. Das zuletzt bestätigte Modell je
   Code-Worker stammt aus dem Ausführungsnachweis eines abgeschlossenen
   Versuchs mit gespeicherter Workerzuordnung.
@@ -196,8 +197,19 @@ eine Vergabe oder geplante Wiederholung möglich ist, meldet
 prüft die Warteschlange weiter. Wenn bei aktiver Produktion seit einer
 Minute reguläre Plätze frei bleiben und weitere Codeaufträge mit erfüllten
 Abhängigkeiten warten, meldet der Controller `production.underutilized`.
-Eine neue Vergabe hebt die Meldung auf. Ein stiller laufender Modellaufruf allein
-ist kein Nachweis für Stillstand.
+Die Prüfung berücksichtigt Wartefristen je Aufgabe und angefordertem
+Modell. Eine ausstehende Wiederholung verdeckt keine unabhängigen
+Codeaufträge. Die Warnfrist beginnt nach einer Produktionspause, einem
+Controllerneustart oder einem Wechsel der betroffenen Aufträge neu.
+Bei einer Vergabe oder wenn die Ursache entfällt, entfernt der Controller
+die Warnung und meldet `production.stall_cleared` an den Leitstand.
+Ein stiller laufender Modellaufruf allein ist kein Nachweis für Stillstand.
+
+Während einer Pause zeigt der Leitstand an, ob noch aktive Schritte
+auslaufen oder die Produktion bereits angehalten ist. Bei inaktivem
+Controller oder Verbindungsverlust bleiben die gespeicherten Aufträge
+sichtbar. Grüne Aktivitätsmarkierungen erscheinen erst wieder mit einem
+bestätigten Stand.
 
 Unter Windows teilen sich die pnpm-Typprüfungen der Studio-Werkzeuge und
 des Controllers einen benannten Mutex. Zwei gleichzeitige KI-Typprüfungen

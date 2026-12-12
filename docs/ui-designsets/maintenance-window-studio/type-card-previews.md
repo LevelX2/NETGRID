@@ -1,10 +1,523 @@
 # Wartungsfenster: vollständige Kartenproben
 
+## Revisor / Auditor (1250, MW-C73): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`65cee7f06969aaee6b837073ded69ecb95e1f6f14c457c6172815df7c4c22d78`
+und die unveränderte CardSpec mit SHA-256
+`71191aea9760216ee7c7df3cba58eebcb11466537f907c452538f96513bfa35b`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-65cee7f06969.png` beziehungsweise `-en-65cee7f06969.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der erste Standardsatz passt mit 29 Pixeln auf Deutsch und 28 Pixeln
+auf Englisch, verkleinert jedoch die Subroutinenmarker auf 26,68
+beziehungsweise 25,76 Pixel. Ausschließlich `normalCardGeometry(1250)`
+setzt deshalb `rules.symbolScale: 1`; eine falsche Rahmenfamilie oder
+ICE-Sorte scheitert ausdrücklich. Arial Narrow, Zeilenhöhe 1,15,
+Sentry-Standardbildfenster 676 × 522 Pixel bei x=40/y=42, Regelursprung
+x=90/y=676, Regelbreite 598 Pixel und Textuntergrenze y=982 bleiben
+einschließlich der linken Stärkefeld-Aussparung erhalten. Deutsch umfasst
+zehn Zeilen mit 29 Pixeln, Englisch neun Zeilen mit 28 Pixeln.
+Beide Subroutinenmarker verwenden nun dieselben Größen und erreichen
+die Mindestgröße von 28 Pixeln. Textzeichen erben die nominale
+Regelschrift; ihr rechnerisches Token-`size` ist kein eigenes
+SVG-Schriftattribut. Die Textunterkanten liegen bei y=977,11
+beziehungsweise y=933,32; sämtliche Zeilen passen horizontal.
+Beide vollständigen Titel verwenden 57 Pixel, die Typzeilen
+„Ice-Wächter“ und „Ice-Sentry“ jeweils 34 Pixel.
+Andere Kartenprofile, Regelinhalt und Werte bleiben unverändert.
+
+Rez 3, feste Stärke 4, freie Positionswahl ausschließlich bei normaler
+HQ-Installation, freiwilliges Ziehen von 1 Karte, die vor Begegnungsbeginn
+festgelegte letzte ICE-Passage desselben Runs und deren ausgeführte
+Subroutine als Bedingung für das Run-Ende sind vollständig lesbar.
+Auch der abschließende Satz über ungerezztes oder umgangenes ICE ist
+vollständig enthalten. Beide Subroutinen besitzen links ausgerichtete
+eigene Marker; Folgezeilen berücksichtigen den hängenden Einzug und das
+Stärkefeld. Die Stärke 4 steht im gemeinsamen um 90° gedrehten Feld links
+unten. Die lokalisierten Setfußzeilen nennen MW-C73. Die aus den Satz-Tokens
+rekonstruierten Texte stimmen vollständig mit der gebundenen Freigabe und
+der aktuellen CardSpec überein.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,88 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung. Vollständiger Kopf, erhobene Stopphand, gehaltenes
+bernsteinfarbenes Prüfblatt und dessen Hand bleiben gemeinsam erkennbar.
+Leitungen und die industrielle Netzarchitektur setzen die Szene natürlich
+hinter der Titelzone fort; das Hauptmotiv liegt darunter. Äußere Seitenränder
+werden beschnitten; der generische Ausgabewert
+`landscape_window_near_full_frame` beschreibt keinen nahezu vollständigen
+Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht erforderlich.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, zwei getrennte
+Subroutinen, Mindestgrößen, Satzgrenzen sowie Karten-, CardSpec- und
+Illustrationsbindungen wurden zusätzlich programmatisch geprüft.
+Alle acht gemeinsamen Satzregressionen in
+`scripts/lib/card-face-layout.test.mjs` bestehen. PNG-SHA-256:
+
+- DE: `94b6e35e55d507087049594e825a1460c15b64c1807500d2bec6f86764afe382`
+- EN: `671fe92242ff4e73206888fca687818994642f73741fc7dd54cec850c3185dec`
+
+Die Typentabelle dieser Quelle nennt nun die aktuellen Sentry-Regelmaße
+x=90 und Breite 598 statt der veralteten Werte 82 und 606, entsprechend
+der gemeinsamen Rahmenquelle und der Textformatierungsspezifikation.
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
+## Notsteg / Emergency Footbridge (1251, MW-C74): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`2ac1c08c75b10b98067d2a911a7d0c42937d5d4662d1b02ad64f16898cf72cc4`
+und die unveränderte CardSpec mit SHA-256
+`df8b790423967d86fda691848b4d5d1d8aedef3f2e18564131de00bd587cba85`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-2ac1c08c75b1.png` beziehungsweise `-en-2ac1c08c75b1.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der erste Standardsatz passt mit 29 Pixeln auf Deutsch und 30,5 Pixeln
+auf Englisch, verkleinert jedoch die deutschen Credit- und
+Subroutinensymbole auf 26,68 Pixel. Ausschließlich
+`normalCardGeometry(1251)` setzt deshalb `rules.symbolScale: 1`;
+eine falsche Rahmenfamilie oder ICE-Sorte scheitert ausdrücklich.
+Arial Narrow, Zeilenhöhe 1,15, Code-Gate-Standardbildfenster 350 × 964 Pixel
+bei x=366/y=42, Regelursprung x=65/y=244, Regelbreite 281 Pixel und
+Textuntergrenze y=746 bleiben erhalten. Deutsch umfasst 16 Zeilen mit
+29 Pixeln, Englisch 15 Zeilen mit 30,5 Pixeln. Die Symbole verwenden nun
+dieselben Größen; Text und Symbole erfüllen die Mindestgröße von 28 Pixeln.
+Die Textunterkanten liegen bei y=745,21 und y=737,37; sämtliche Zeilen
+passen horizontal. Beide vollständigen Titel sind lesbar, mit 57 Pixeln
+auf Deutsch und 56 Pixeln auf Englisch. Die gemeinsamen Typzeilen
+„Ice-Code-Tor“ und „Ice-Code Gate“ verwenden jeweils 34 Pixel.
+Andere Kartenprofile bleiben unverändert.
+
+Rez 1, feste Stärke 4, freie Positionswahl ausschließlich bei normaler
+HQ-Installation, der unmittelbar innere Nachbar, sofortiger Gewinn von
+3 Credits und das gekoppelte Umgehen genau dieses ICE bei seiner nächsten
+Annäherung im selben Run unter fortbestehendem Schutz desselben Forts
+sind vollständig lesbar. Die einzige Subroutine besitzt einen eigenen
+links ausgerichteten Marker; ihre Folgezeilen beginnen unter dem Text.
+Die schwarze Credit-Münze zeigt die weiße 3 zentriert. Die Stärke 4 steht
+im gemeinsamen um 90° gedrehten Feld links unten. Die lokalisierten
+Setfußzeilen nennen MW-C74. Die aus den Satzzeilen rekonstruierten Texte
+stimmen vollständig mit der gebundenen Freigabe überein; der Renderer
+verwendet die aktuelle CardSpec. Regelinhalt und Werte bleiben unverändert.
+
+Die unveränderte Hochkantillustration von 756 × 2079 Pixeln behält beim
+mittigen Füllen rund 99,84 Prozent ihrer Breite und ihre volle Höhe vor
+der Titelüberdeckung. Der orange provisorische Steg mit seinen Übergängen
+führt erkennbar um genau die grün beleuchtete Kontrollstation herum.
+Schachtarchitektur und Leitungen setzen die Szene hinter der Titelzone
+natürlich fort; das Hauptmotiv bleibt darunter vollständig erkennbar.
+Eine Änderung der Bildplatzierung ist nicht erforderlich. Der generische
+Ausgabewert `needs_visual_review` bleibt im erzeugten Manifest bestehen;
+die tatsächliche Sichtprüfung ist hier dokumentiert.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, eine einzelne
+Subroutine, Mindestgrößen, Satzgrenzen sowie Karten-, CardSpec- und
+Illustrationsbindungen wurden zusätzlich programmatisch geprüft.
+Alle acht gemeinsamen Satzregressionen in
+`scripts/lib/card-face-layout.test.mjs` bestehen. PNG-SHA-256:
+
+- DE: `5039952112ce9a5e8d5f26562697a339bf01b04849a5c60ecb879692d2c32f0e`
+- EN: `bbe64758deaac18021902b8203a35171ed64b4dc5388f39335ef43bb6effcaa7`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
+## Vorschaltrelais / Prestage Relay (1249, MW-C72): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`b70adfaca46238bc0974cc2d800b81f730548366da483680115e95a95d740a7e`
+und die unveränderte CardSpec mit SHA-256
+`44ac10e44c6702c10be6cf5b961f0f15f945700d0a599d05b5d194b26286a1b7`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-b70adfaca462.png` beziehungsweise `-en-b70adfaca462.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der erste Standardsatz scheitert mit `RULE_TEXT_EXCEEDS_FRAME`: Deutsch
+benötigt in Arial Narrow 25,5 statt mindestens 28 Pixeln. Ausschließlich
+`normalCardGeometry(1249)` verwendet deshalb Agency FB mit Zeilenhöhe 1
+und `rules.symbolScale: 1`; eine falsche Rahmenfamilie oder ICE-Sorte
+scheitert ausdrücklich. Das Code-Gate-Standardbildfenster 350 × 964 Pixel
+bei x=366/y=42, Regelursprung x=65/y=244, Regelbreite 281 Pixel und
+Textuntergrenze y=746 bleiben erhalten. Deutsch umfasst 18 Zeilen mit
+29 Pixeln, Englisch 17 Zeilen mit 29,5 Pixeln. Die Credit- und
+Subroutinensymbole verwenden dieselben Größen und liegen ebenfalls über
+der Mindestschrift von 28 Pixeln. Die Textunterkanten liegen bei y=737,96
+und y=717,08; sämtliche Zeilen passen horizontal. Beide vollständigen
+Titel verwenden 57 Pixel, die gemeinsamen Typzeilen „Ice-Code-Tor“ und
+„Ice-Code Gate“ jeweils 34 Pixel. Andere Kartenprofile bleiben unverändert.
+
+Rez 3, feste Stärke 3, freie Positionswahl ausschließlich bei normaler
+HQ-Installation, Bindung des unmittelbar inneren Nachbarn, der nächste
+Rez dieses bestimmten ICE bei seiner nächsten Annäherung im selben Run,
+2 Credits Rabatt bis mindestens 0, ungerezzter Zustand, Schutz desselben
+Forts und Ablauf nach dieser Annäherung oder am Runende sind vollständig
+lesbar. Die zweite Subroutine beendet unabhängig davon den Run. Beide
+Subroutinen besitzen links ausgerichtete eigene Marker; Folgezeilen der
+ersten beginnen unter ihrem Text. Die schwarzen Credit-Münzen zeigen die
+weißen Beträge 2 und 0 zentriert. Die Stärke 3 steht im gemeinsamen um
+90° gedrehten Feld links unten. Die lokalisierten Setfußzeilen nennen
+MW-C72. Die aus den Satzzeilen und Symbol-Rohtexten rekonstruierten Texte
+stimmen vollständig mit der gebundenen Freigabe überein; der Renderer
+verwendet die aktuelle CardSpec. Regelinhalt und Werte bleiben unverändert.
+
+Die unveränderte Hochkantillustration von 756 × 2079 Pixeln behält beim
+mittigen Füllen rund 99,84 Prozent ihrer Breite und ihre volle Höhe vor
+der Titelüberdeckung. Das vordere Relais mit Kupferspule und geschlossenem
+Sperrbügel, seine einzelne leuchtende Verbindung und das hintere Zielmodul
+bleiben in beiden Karten gemeinsam erkennbar. Architektur und Netzumgebung
+setzen sich natürlich hinter der Titelzone fort; das Hauptmotiv liegt
+darunter. Eine Änderung der Bildplatzierung ist nicht erforderlich.
+Der generische Ausgabewert `needs_visual_review` bleibt im erzeugten
+Manifest bestehen; die tatsächliche Sichtprüfung ist hier dokumentiert.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, zwei getrennte
+Subroutinen, Mindestschrift, Satzgrenzen sowie Karten-, CardSpec- und
+Illustrationsbindungen wurden zusätzlich programmatisch geprüft.
+Alle acht gemeinsamen Satzregressionen in
+`scripts/lib/card-face-layout.test.mjs` bestehen. PNG-SHA-256:
+
+- DE: `75626367026e8e459f06d373fdaa04eea6fefd1f9b3cab3deb7c2eb5ef23d7e6`
+- EN: `cc72c2d5f1b5bc5063abfa8da0a1345099f89449d929049c84c3d1d0139a5de6`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
+## Wo ist die Lieferung? / Where’s the Shipment? (1248, MW-R74): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`13617be9c64583ed453520ad4907585ad906cfc0c559ea1db3a7f79bab8a2199`
+und die unveränderte CardSpec mit SHA-256
+`66475f8edbff94047b2d47c897989bf54a7f0cc1e6a1ee541dc8e832139b7820`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-13617be9c645.png` beziehungsweise `-en-13617be9c645.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der vorhandene auberginefarbene Prep-Rahmen benötigt keine kartenspezifische
+Anpassung. Bildfenster 676 × 528 Pixel bei x=40/y=42, Regelbreite 606 Pixel
+und Textuntergrenze y=977 bleiben erhalten. Beide vollständigen Regelsätze
+umfassen sieben Zeilen in Arial, mit 35,5 Pixeln auf Deutsch und 36 Pixeln
+auf Englisch. Die Textzeichen erben diese Regelschrift; das rechnerische
+`size`-Feld der Text-Tokens ist kein eigenes SVG-Schriftattribut.
+Die Credit-Symbole messen 32,66 beziehungsweise 33,12 Pixel. Beide
+Sprachfassungen erfüllen die Mindestschrift von 28 Pixeln. Die Textunterkanten
+liegen bei y=957,12 und y=961,84; sämtliche Zeilen passen horizontal.
+Die vollständigen Titel verwenden 57 Pixel auf Deutsch und 53,5 Pixel auf
+Englisch, die Typzeilen „Vorbereitung – Sabotage“ / „Prep – Sabotage“ 33 Pixel.
+
+Spielkosten 1, freie Fortwahl, Erfolg ausschließlich auf dem gewählten Fort,
+2 Credits vor den Zugriffen und die anschließende freiwillige Verlagerung
+von 1 offenem Ersatzteil auf einer dort installierten Korp-Karte offen nach
+Archives sind vollständig lesbar. Die schwarze Credit-Münze zeigt die weiße
+2 zentriert; die Ersatzteilmenge 1 bleibt normaler Text. Die lokalisierten
+Setfußzeilen nennen MW-R74. Die aus den Satzzeilen rekonstruierten Texte
+stimmen exakt mit der aktuellen CardSpec und der gebundenen Freigabe überein.
+Werte und Regelinhalt bleiben unverändert.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und die gesamte Höhe vor der
+Titelüberdeckung. Vollständiger Kopf, beide Hände, das herausgezogene
+Ersatzteil und die intakte Hostanlage bleiben in beiden Karten gemeinsam
+erkennbar. Dachträger, Leitungen und Hallenumgebung setzen sich natürlich
+hinter der Titelzone fort; das Hauptmotiv liegt darunter. Äußere Seitenränder
+werden beschnitten; der generische Ausgabewert
+`landscape_window_near_full_frame` beschreibt keinen nahezu vollständigen
+Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht erforderlich.
+
+Gemeinsamer Rahmenbefund: Der bestehende Prep-Kopf zeigt die helle
+Spielkostenziffer 1 über KOSTEN/COST ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt
+sichtbar; diese Karte verwendet den gebundenen Prep-Rahmen. Die bezifferte
+Creditnennung im Regeltext erfüllt die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, Mindestschrift,
+Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen wurden
+zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `edfd0953f11e84981e887c36a1294623a12eefb4a27dc28f0d5331d8797a218d`
+- EN: `4bef1b2f62c864b18bc5f5db776e49ddf66dd881712210bd0be796678990eefa`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
+## Vom Versuch in die Serie / From Prototype to Production (1246, MW-C71): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`fccc7b301b554667af19ab2c1de48dfa4b94ca03f37ca15e0e8efcd2624408ff`
+und die unveränderte CardSpec mit SHA-256
+`bc87be4d5929dd43b1aa3a4c25b2a420344b4f437a97862e2945763b8275b4cb`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-fccc7b301b55.png` beziehungsweise `-en-fccc7b301b55.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der vorhandene Agenda-Rahmen benötigt keine kartenspezifische Anpassung.
+Bildfenster 676 × 528 Pixel bei x=40/y=42, Regelursprung x=103/y=708,
+Regelbreite 563 Pixel und Textuntergrenze y=977 bleiben einschließlich
+der Punktefeld-Aussparung erhalten. Deutsch umfasst acht Zeilen mit
+30,5 Pixeln Arial, Englisch sieben Zeilen mit 28 Pixeln Arial. Die
+Textzeichen erben diese Regelschrift; das rechnerische `size`-Feld der
+Text-Tokens ist kein eigenes SVG-Schriftattribut. Beide Sprachfassungen
+erfüllen die Mindestschrift von 28 Pixeln. Die Textunterkanten liegen bei
+y=972,925 und y=913,36; sämtliche Zeilen passen horizontal.
+Die vollständigen Titel verwenden 50 Pixel auf Deutsch und 43 Pixel auf
+Englisch, die Typzeilen „Agenda – Forschung“ / „Agenda – Research“ 33 Pixel.
+
+Entwicklung 3, 2 Agendapunkte, freiwillige Installation von 1 ICE aus HQ bei
+eigener Wertung zu normalen Installationskosten ohne zusätzliche Aktion und
+freie Positionswahl ausschließlich bei einer unmittelbar zuvor im eigenen
+Punktebereich liegenden Forschungsagenda sind vollständig lesbar. Die
+lokalisierten Setfußzeilen nennen MW-C71. Die aus den Satz-Tokens
+rekonstruierten Texte stimmen exakt mit der gebundenen Freigabe und der
+aktuellen CardSpec überein. Werte und Regelinhalt bleiben unverändert.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und die gesamte Höhe vor der
+Titelüberdeckung. Roboterarm mit gehaltenem Sicherheitsmodul, freie
+Einbauposition zwischen vorhandenen Modulen und der separate Prototyp auf
+dem Prüfstand bleiben in beiden Karten gemeinsam erkennbar. Träger,
+Leitungen und die industrielle Umgebung setzen die Szene natürlich hinter
+der Titelzone fort; das Hauptmotiv liegt darunter. Äußere Seitenränder
+werden beschnitten; der generische Ausgabewert
+`landscape_window_near_full_frame` beschreibt keinen nahezu vollständigen
+Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht erforderlich.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, Mindestschrift,
+Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen wurden
+zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `9e5e2a6ef657f4c40d255129b805b2c45d741c7c59021fccc9ff1ffd9ea8b7d2`
+- EN: `c5a08ec5f9f2c05ef2c7f0733af2b3a01068623e53467aa6221e6ed3fdc534aa`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
+## Rückrufcontainer / Recall Container (1239, MW-C67): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`6978961de814c6e024100b099d1d99506823d6267941162fd507ac5202029f0c`
+und die unveränderte CardSpec mit SHA-256
+`a26a20c448f1a0a441402dc016a590877cc03bff65501ad4598702ff15ba5c18`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-6978961de814.png` beziehungsweise `-en-6978961de814.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der vorhandene Node-Platinenrahmen benötigt keine kartenspezifische
+Anpassung. Bildfenster 676 × 528 Pixel bei x=40/y=42, Regelursprung
+x=96/y=694, Regelbreite 580 Pixel und Textuntergrenze y=977 bleiben erhalten.
+Beide vollständigen Regelsätze umfassen sieben Zeilen in Arial, mit
+31 Pixeln auf Deutsch und 33,5 Pixeln auf Englisch. Die kleinsten gemessenen
+Tokens einschließlich der Symbole messen 28,52 beziehungsweise 30,82 Pixel
+und liegen über der Mindestgröße von 28 Pixeln. Die Textunterkanten liegen
+bei y=939,48 und y=961,68; sämtliche Zeilen passen horizontal und beachten
+die Aussparung des Trashgehäuses. Beide vollständigen Titel verwenden
+57 Pixel, die Typzeilen „Datenknoten – Hinterhalt“ / „Node – Ambush“ 33 Pixel.
+
+Rez 2, Trash 1, Zugriff auf die installierte Karte, vorhandene Runner-Hardware,
+freiwillige Zahlung von 2 Credits auch ungerezzt und der anschließende
+Pflichttrash von 1 eigener installierter Hardware nach Wahl des Runners
+sind vollständig lesbar. Die getrennte Aktionsfähigkeit zeigt 1 Aktion und
+Selbsttrash als Kosten sowie den Gewinn von 4 Credits. Aktions- und
+Selbsttrash-Symbole sowie schwarze Credit-Münzen mit weißen, zentrierten
+Beträgen 2 und 4 sind klar erkennbar. Die lokalisierten Setfußzeilen nennen
+MW-C67. Die aus den Satzzeilen rekonstruierten Texte stimmen exakt mit der
+gebundenen Freigabe und der aktuellen CardSpec überein. Werte und
+Regelinhalt bleiben unverändert.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung. Container mit beiden Verriegelungen und Hebeösen,
+mechanische Prüfklemme, geöffnetes Hardwaremodul und Teilekorb bleiben in
+beiden Karten gemeinsam erkennbar. Wand, Laufsteg und Rohrleitung setzen
+die Servicebucht natürlich hinter der Titelzone fort; das Hauptmotiv liegt
+darunter. Äußere Seitenränder werden beschnitten; der generische
+Ausgabewert `landscape_window_near_full_frame` beschreibt keinen nahezu
+vollständigen Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht nötig.
+
+Gemeinsamer Rahmenbefund: Der bestehende Node-Kopf zeigt die helle
+Rezkostenziffer 2 über REZ ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt
+sichtbar; diese Karte verwendet den gebundenen Node-Rahmen. Die bezifferten
+Creditnennungen im Regeltext erfüllen die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, Mindestgrößen,
+Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen wurden
+zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `f0ae19d75ffe26e309aa1380205673d1723c917b515321c52050187c74fd40c0`
+- EN: `91e09efc50f302a9800c95b5aadac2a08f9af8d0ef2062687225095a713313b8`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
+## Ersatzteilkatalog / Spare Parts Catalogue (1247, MW-R73): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`8e41556fcf11ee23c7511d4e79ae6b82534e088998be56cd11947bac2ca56726`
+und die unveränderte CardSpec mit SHA-256
+`5ce4eb716bc4391f64dd8844b36da7bd5aac150f9f03d9b89e0341a79376a537`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-8e41556fcf11.png` beziehungsweise `-en-8e41556fcf11.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der bestehende auberginefarbene Prep-Rahmen benötigt keine kartenspezifische
+Anpassung. Bildfenster 676 × 528 Pixel bei x=40/y=42, Regelbeginn
+x=72/y=694, Regelbreite 606 Pixel und Textuntergrenze y=977 bleiben erhalten.
+Beide vollständigen Regelsätze umfassen sieben Zeilen mit 36 Pixeln Arial,
+oberhalb der Mindestschrift von 28 Pixeln. Textzeichen erben diese
+Regelschrift; das rechnerische `size`-Feld der Text-Tokens ist kein eigenes
+SVG-Schriftattribut. Die Textunterkante liegt jeweils bei y=961,84;
+sämtliche Zeilen passen horizontal. Die vollständigen Titel verwenden
+57 Pixel auf Deutsch und 56 Pixel auf Englisch, beide Typzeilen 33 Pixel.
+
+Spielkosten 1, Suche nach bis zu 1 Hardware im Stack, Vorzeigen, Handaufnahme,
+Mischen und anschließende freiwillige Installation derselben gefundenen
+Hardware zu normalen Kosten ohne zusätzliche Aktion sind vollständig lesbar.
+Die aus den Satz-Tokens rekonstruierten Texte stimmen exakt mit der
+gebundenen Freigabe und der aktuellen CardSpec überein. „Vorbereitung“ /
+„Prep“ und die lokalisierten Setfußzeilen mit MW-R73 sind unbeschnitten.
+Werte und Regelinhalt bleiben unverändert.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und die gesamte Höhe vor der
+Titelüberdeckung. Aufgeschlagener Katalog, markiertes orangefarbenes
+Hardwaremodul und das passende reale Gerät in seiner Schale bleiben
+gemeinsam erkennbar. Schubladenwand, Träger und Leitungen setzen die
+Werkstattumgebung natürlich hinter der Titelzone fort; das Hauptmotiv
+liegt darunter. Äußere Seitenränder werden beschnitten; der generische
+Ausgabewert `landscape_window_near_full_frame` beschreibt keinen nahezu
+vollständigen Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht nötig.
+
+Gemeinsamer Rahmenbefund: Der bestehende Prep-Kopf zeigt die helle
+Spielkostenziffer 1 über KOSTEN/COST ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Diese bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt
+sichtbar; die Karte verwendet den gebundenen Prep-Rahmen. Im Regeltext
+stehen keine bezifferten Creditbeträge.
+
+PNG-Signaturen, Abmessungen, Dateihashes, Karten-, CardSpec- und
+Illustrationsbindungen, vollständige Texte, Mindestschrift und Satzgrenzen
+wurden zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `f67ce131646e1bf9a78e7945ab7f83eeebffb1a989fe71e8af9ac950132594c5`
+- EN: `2ba65c63e2829b206c1d48bee20a479e9f703bbc8bafb333b826e74fd682b5b6`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 Layoutprüfungen, Schriftmesswerte und Zuschnittabnahmen werden in dieser
 Layoutquelle dokumentiert. Die Illustrationsmanifeste unter `art/` binden
 die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
+
+## Reservehalle Delta / Delta Reserve Hall (1243, MW-C69): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`4f73031a8f7402827580d9f26b5977e69b968d2230f195203354a1214b2600ce`
+und die unveränderte CardSpec mit SHA-256
+`40f88685201f5ad7aec895b8d83d1dfd36b3cb217e51d148b9e202f8e7e9f6f4`.
+Die Dateinamen enden auf `-de-4f73031a8f74.png` beziehungsweise
+`-en-4f73031a8f74.png`; beide PNGs messen 756 × 1056 Pixel.
+
+Der erste Standardsatz scheitert mit `RULE_TEXT_EXCEEDS_FRAME`: Deutsch
+benötigt in Arial 22 statt mindestens 28 Pixeln. Ausschließlich
+`normalCardGeometry(1243)` verwendet deshalb Agency FB mit Zeilenhöhe 1
+und `rules.symbolScale: 1`. Das Agenda-Standardbildfenster 676 × 528 Pixel
+bei x=40/y=42, Regelursprung x=103/y=708, Regelbreite 563 Pixel und
+Textuntergrenze y=977 bleiben einschließlich der Punktefeld-Aussparung
+erhalten. Beide vollständigen Regelsätze umfassen zehn Zeilen mit
+29 Pixeln auf Deutsch und 29,5 Pixeln auf Englisch. Die Credit-Symbole
+verwenden dieselben Größen und liegen ebenfalls über der Mindestschrift.
+Die Textunterkanten liegen bei y=969,96 und y=974,58; sämtliche Zeilen
+passen horizontal. Beide vollständigen Titel verwenden 57 Pixel,
+die Typzeilen „Agenda – Anlage“ / „Agenda – Asset“ jeweils 33 Pixel.
+Andere Kartenprofile, Regelinhalt und Werte bleiben unverändert.
+
+Entwicklung 4, 2 Agendapunkte, freiwillige Einlagerung von bis zu 2 ICE aus
+Archives bei Wertung, offene Ablage ohne Installation oder aktive Fähigkeiten,
+Punktebereichsbindung, freiwilliger Einbau von 1 Ersatzteil zu Beginn des
+eigenen Zuges ohne zusätzliche Aktion, 2 Credits Installationsrabatt bis
+mindestens 0 und Rückgabe der übrigen Teile offen nach Archives bei Verlassen
+des Punktebereichs sind vollständig lesbar. Die schwarze Credit-Münze zeigt
+die weiße 2 zentriert. Die lokalisierten Setfußzeilen nennen MW-C69.
+Die aus den Satzzeilen und Symbol-Rohtexten rekonstruierten Texte stimmen
+vollständig mit der gebundenen Freigabe und der aktuellen CardSpec überein.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung. Beide unterschiedlichen stillgelegten ICE-Module,
+ihre Lagerschlitten, abgezogene Kupplungen und die Bodenschiene bleiben in
+beiden Karten gemeinsam erkennbar. Hallenträger, Laufsteg und Leitungen
+setzen die Umgebung natürlich hinter der Titelzone fort; das Hauptmotiv
+liegt darunter. Äußere Seitenränder werden beschnitten; der generische
+Ausgabewert `landscape_window_near_full_frame` beschreibt keinen nahezu
+vollständigen Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht nötig.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, Mindestgrößen,
+Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen wurden
+zusätzlich programmatisch geprüft. Alle acht gemeinsamen Satzregressionen
+in `scripts/lib/card-face-layout.test.mjs` bestehen. PNG-SHA-256:
+
+- DE: `8fa26cd6379997fd5097ade3d120fc2f466b0a3c1e7e0f21fc1e1fb2a9e853ee`
+- EN: `0332a1e47812169167db7e97cacf154cf2fc0f55c4cfbd37de2d198a7951c9e2`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
 
 ## Mika Noll, Wareneingang / Mika Noll, Receiving Clerk (1245, MW-C70): Layoutprüfung vom 12.12.2026
 
@@ -1126,10 +1639,10 @@ Bildfenster. `normalCardGeometry` führt diese Vorgabe unabhängig von den
 Studioentwürfen. Überlauf scheitert sichtbar; Schrift und Bildfenster werden
 bei dieser festen Vorgabe nicht automatisch verändert.
 
-Der normale Bestand umfasst 120 Karten mit je einer deutschen und englischen
+Der normale Bestand umfasst 148 Karten mit je einer deutschen und englischen
 Vollkarte sowie der französischen Argus-Fassung. Titel, Regeltext, Werte,
 Untertypen, MU und Einzigartigkeit kommen aus den aktuellen CardSpecs. Die
-Satzmessung prüft alle 241 Fassungen einschließlich Fettdruck und Hinweisen.
+Satzmessung berücksichtigt Fettdruck und Hinweise.
 
 Beim Motivwechsel lohnt sich der Vergleich mit verdeckten Titeln. In
 Wartungsfenster stehen etwa die Fotomontage von *Der Vorstand sagt Ja*,
@@ -1263,17 +1776,17 @@ Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
 
 | Typvorlage | Karten | Bildfenster x/y · Breite × Höhe | Regelfeld x/y · Breite · Untergrenze | Gedruckte Zusatzfelder                      |
 | ---------- | -----: | ------------------------------- | ------------------------------------ | ------------------------------------------- |
-| Agenda     |      9 | 40/42 · 676 × 528               | 103/708 · 563 · 977, Rundung rechts  | Entwicklungsbedarf, Agendapunkte            |
-| ICE Wall / Code Gate |     11 | 366/42 · 350 × 964          | 65/244 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
-| ICE Sentry |      6 | 40/42 · 676 × 522               | 82/676 · 606 · 982, Rundung links   | Rezkosten, Untertypen, Stärke               |
-| Node       |     12 | 40/42 · 676 × 528               | 96/694 · 580 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
-| Upgrade    |      8 | 40/42 · 676 × 528               | 116/720 · 524 · 977, Trashgehäuse rechts | Rezkosten, Trashkosten                   |
-| Operation  |     13 | 40/42 · 676 × 528               | 104/717 · 548 · 957                 | Ausspielkosten                              |
+| Agenda     |     12 | 40/42 · 676 × 528               | 103/708 · 563 · 977, Rundung rechts  | Entwicklungsbedarf, Agendapunkte            |
+| ICE Wall / Code Gate |     14 | 366/42 · 350 × 964          | 65/244 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
+| ICE Sentry |      7 | 40/42 · 676 × 522               | 90/676 · 598 · 982, Rundung links   | Rezkosten, Untertypen, Stärke               |
+| Node       |     15 | 40/42 · 676 × 528               | 96/694 · 580 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
+| Upgrade    |     12 | 40/42 · 676 × 528               | 116/720 · 524 · 977, Trashgehäuse rechts | Rezkosten, Trashkosten                   |
+| Operation  |     14 | 40/42 · 676 × 528               | 104/717 · 548 · 957                 | Ausspielkosten                              |
 | Programm   |     10 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts   | Installationskosten, MU, Untertypen, Technikfenster ohne Stärkewert |
-| Icebreaker |     11 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts   | Installationskosten, MU, Untertypen, Stärke |
-| Hardware   |     11 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten                         |
-| Ressource  |     11 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, Untertypen             |
-| Prep       |     16 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
+| Icebreaker |     12 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts   | Installationskosten, MU, Untertypen, Stärke |
+| Hardware   |     15 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten                         |
+| Ressource  |     17 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, Untertypen             |
+| Prep       |     20 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
 
 Walls und Code Gates verwenden den geteilten Hochkantaufbau mit Regeln links
 und Illustration rechts. Sentrys und andere Typen zeigen Bild oben und Regeln unten.
@@ -1299,9 +1812,10 @@ beschreiben die Prüfung in kleiner Darstellung.
 ## Satzbefund
 
 Das [Vollkartenmanifest](../../../data/card-assets/maintenance-window/cards.images.json)
-führt 120 deutsche und 120 englische Karten sowie Argus auf Französisch.
-Alle 241 Fassungen nutzen die Standardfenster und passen vollständig ins
-jeweilige Profil. 239 erreichen nominal mindestens 28 Pixel. Helix R-4
+führt 148 deutsche und 148 englische Karten sowie Argus auf Französisch.
+Die Einzelbefunde der nachfolgenden Studioproduktion ergänzen die ursprüngliche
+Satzmessung. Von den ursprünglich geprüften 241 Fassungen erreichten 239
+nominal mindestens 28 Pixel. Helix R-4
 behält in beiden Sprachen die freigegebenen 23,5 Pixel. Kern & Söhne
 und Peilzentrale verwenden Arial Narrow. Rückholfaden verwendet Agency FB
 mit einer Profiluntergrenze von 30,5 Pixeln für die verkleinerten Tokens.

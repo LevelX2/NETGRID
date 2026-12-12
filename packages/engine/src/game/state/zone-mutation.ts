@@ -8,6 +8,7 @@ import { mustInstance, runnerInstalledCardIds } from "./card-server-lookup";
 import { nextCanonicalRemoteServerId } from "./remote-server-id";
 import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 import { clearCardCounters } from "./turn-flags-counters";
+import { removeNextApproachRezDiscountTarget } from "../../mechanics/next-approach-rez-discount";
 import { removePreparedIceEncountersForCard } from "../../ability-engine/prepared-ice-encounters";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
@@ -77,19 +78,30 @@ export function ensureSpecialZones(state: GameState): SpecialZoneState {
   return state.specialZones;
 }
 
+/** A face-up zone move, without trash prevention or trash consequences. */
+export function moveCorpCardToArchivesFaceup(
+  state: GameState,
+  cardId: CardInstanceId,
+): void {
+  const card = state.cardInstances[cardId];
+  if (!card || card.owner !== "corp") throw Error("corp_archives_move_invalid");
+  removeFromAllZones(state, cardId);
+  state.corp.archives.unshift(cardId);
+  card.faceup = true;
+  card.rezzed = false;
+  card.zone = { side: "corp", zone: "archives" };
+}
+
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
+  removeNextApproachRezDiscountTarget(state, cardId);
   removePreparedIceEncountersForCard(state, cardId);
   if (instanceBeforeMove?.iceReserve) delete instanceBeforeMove.iceReserve;
   if (instanceBeforeMove?.publiclyKnownInstallation)
     delete instanceBeforeMove.publiclyKnownInstallation;
   for (const [id, reserved] of Object.entries(state.cardInstances)) {
     if (reserved.iceReserve?.sourceCardId !== cardId) continue;
-    removeFromAllZones(state, id);
-    state.corp.archives.unshift(id);
-    reserved.faceup = true;
-    reserved.rezzed = false;
-    reserved.zone = { side: "corp", zone: "archives" };
+    moveCorpCardToArchivesFaceup(state, id);
   }
   // Moving the reserved card consumes its binding. Leaving the source returns
   // only still-bound cards, without invoking installed-card trash effects.
@@ -166,6 +178,13 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
         );
       if (!state.run.pendingBreakerHostedCredits.length)
         delete state.run.pendingBreakerHostedCredits;
+    }
+    if (state.run?.nextApproachBypasses) {
+      state.run.nextApproachBypasses = state.run.nextApproachBypasses.filter(
+        (receipt) => receipt.targetIceId !== cardId,
+      );
+      if (!state.run.nextApproachBypasses.length)
+        delete state.run.nextApproachBypasses;
     }
     // Installation-bound effects cannot follow this object through a leave/reinstall.
     // Source-bound uses and aftermath on OTHER targets intentionally survive.

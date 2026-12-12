@@ -1,3 +1,4 @@
+import { currentNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { requireCorpRezSubtype } from "../rez/corp-rez-subtype";
 import { effectiveSubtypesForCard } from "../../ability-engine/card-implementation-modifiers";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -67,6 +68,7 @@ import { corpIceRezCreditsAvailable } from "./corp-ice-rez-payment";
 export { corpServerIdForInstalledCard } from "../../ability-engine/card-implementation-modifiers";
 
 export type CorpRezCostOptions = {
+  waiveBaseCreditCost?: true;
   derezDiscount?: {
     sourceCardInstanceId: CardInstanceId;
     donorIceInstanceId: CardInstanceId;
@@ -432,6 +434,24 @@ function projectExactCorpRezCost(
         projectedServerId,
         selectedIceSubtypes: variableRez.alternateSubtypes,
       }).finalCredits
+  )
+    return incompleteCorpRezCostProjection(
+      originalState,
+      context,
+      cardId,
+      targetServerId,
+      projectedServerId,
+    );
+  // This compact quote has a linear base + X shape. A saturated one-use
+  // reduction is non-linear; current native variants still carry exact prices.
+  const approachReduction = currentNextApproachRezDiscounts(
+    originalState,
+    cardId,
+  ).reduce((sum, record) => sum + record.amount, 0);
+  if (
+    variableRez &&
+    approachReduction >
+      Number(quote.publicPayload.nextApproachRezDiscountApplied ?? 0)
   )
     return incompleteCorpRezCostProjection(
       originalState,
@@ -1555,18 +1575,20 @@ export function quoteCorpRezCost(
     definition.type === "ice"
       ? activeCorpSelfRezCostModifiersForIce(state, iceId, definition)
       : [];
-  const regularFinalCredits = Math.max(
-    0,
-    baseCredits -
-      existingModifierMatches.reduce(
-        (sum, match) => sum + match.modifier.amount,
+  const regularFinalCredits = options.waiveBaseCreditCost
+    ? 0
+    : Math.max(
         0,
-      ) -
-      selfModifierMatches.reduce(
-        (sum, match) => sum + match.modifier.amount,
-        0,
-      ),
-  );
+        baseCredits -
+          existingModifierMatches.reduce(
+            (sum, match) => sum + match.modifier.amount,
+            0,
+          ) -
+          selfModifierMatches.reduce(
+            (sum, match) => sum + match.modifier.amount,
+            0,
+          ),
+      );
   const existingSourceDefinitionIds = [
     ...existingModifierMatches,
     ...selfModifierMatches,
@@ -1633,7 +1655,9 @@ export function quoteCorpRezCost(
       publicPayload.rezCostPaid = finalCredits;
     }
   }
-  const runRezSurcharge = currentRunRezSurcharge(state, iceId, baseCredits);
+  const runRezSurcharge = options.waiveBaseCreditCost
+    ? undefined
+    : currentRunRezSurcharge(state, iceId, baseCredits);
   if (runRezSurcharge && runRezSurcharge.amount > 0) {
     finalCredits += runRezSurcharge.amount;
     publicPayload.corpRezCostSurchargeAmount = runRezSurcharge.amount;
@@ -1707,6 +1731,25 @@ export function quoteCorpRezCost(
       label: definitionFor(state, derezDiscount.sourceCardInstanceId).title,
       amount: applied,
     });
+  }
+
+  const approachDiscounts = currentNextApproachRezDiscounts(state, iceId);
+  let approachReduction = 0;
+  for (const record of approachDiscounts) {
+    const applied = Math.min(finalCredits, record.amount);
+    finalCredits -= applied;
+    approachReduction += applied;
+    modifiers.push({
+      kind: "reduction",
+      sourceCardInstanceId: record.sourceCardInstanceId,
+      sourceDefinitionId: record.sourceDefinitionId,
+      label: CARD_DEFINITIONS_BY_ID[record.sourceDefinitionId]!.title,
+      amount: applied,
+    });
+  }
+  if (approachDiscounts.length) {
+    publicPayload.nextApproachRezDiscountApplied = approachReduction;
+    publicPayload.rezCostPaid = finalCredits;
   }
 
   return {
@@ -2080,6 +2123,10 @@ export function assertCorpRezCostQuoteValid(
       );
   }
   const derezDiscount = iceRezDerezDiscountForAction(state, legalAction);
+  const quotesAdditionalCost =
+    operationRezEffect ||
+    derezDiscount ||
+    currentNextApproachRezDiscounts(state, iceId).length > 0;
   const quote = quoteCorpRezCost(state, iceId, {
     ...(derezDiscount
       ? {
@@ -2094,13 +2141,12 @@ export function assertCorpRezCostQuoteValid(
     ...(operationRezEffect && typeof operationSourceId === "string"
       ? { operationCreditReductionSourceCardId: operationSourceId }
       : {}),
-    ...(operationRezEffect || derezDiscount ? { additionalCreditCost } : {}),
+    ...(quotesAdditionalCost ? { additionalCreditCost } : {}),
   });
   if (!Number.isSafeInteger(additionalCreditCost) || additionalCreditCost < 0)
     throw new Error("Zusaetzliche variable Rez-Kosten sind ungueltig.");
   const totalCreditCost =
-    quote.finalCredits +
-    (operationRezEffect || derezDiscount ? 0 : additionalCreditCost);
+    quote.finalCredits + (quotesAdditionalCost ? 0 : additionalCreditCost);
   if (
     !quote.canPay ||
     state.corp.credits + corpIceRezCreditsAvailable(state) < totalCreditCost

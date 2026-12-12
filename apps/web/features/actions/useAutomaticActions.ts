@@ -1,3 +1,4 @@
+import { isCurrentPlay } from "./current-play";
 import { useEffect, useRef } from "react";
 import type { ApiSidePayload } from "@netgrid/shared";
 import type { SessionInfo } from "../../app/session-recovery";
@@ -54,9 +55,7 @@ export function submitAutomaticAction(
     !session ||
     !payload ||
     input.connection !== "online" ||
-    session.matchId !== payload.matchId ||
-    session.side !== payload.side ||
-    payload.pendingUndo
+    !isCurrentPlay(session, payload)
   )
     return;
   const view = payload.playerView;

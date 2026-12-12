@@ -87,6 +87,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "pumpStrengthAmount",
   "subroutineIndex",
   "placement",
+  "iceInstallIndex",
   "iceInstallBaseCost",
   "iceInstallAdditionalCost",
   "iceInstallReduction",

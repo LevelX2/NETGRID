@@ -10,6 +10,7 @@ import type {
   VisibleEffectiveSubroutine,
 } from "@netgrid/shared";
 import { readVisiblePrintedModeFamily } from "../run-analysis/visible-modal-subroutine";
+import { isVisibleHardEndRunSubroutine } from "../run-analysis/visible-subroutine-semantics";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate";
 import { AI_HINTS_BY_CARD } from "../ai-hints";
 import {
@@ -265,15 +266,11 @@ function visibleRunnerBreakForRezzedIce(
 
 function visibleEndTheRunSubroutineCount(sourceCard: {
   definitionId?: number;
-  effectiveRunQuote?: { subroutines?: readonly { type?: string }[] };
+  effectiveRunQuote?: { subroutines?: readonly VisibleEffectiveSubroutine[] };
 }): number {
   const subroutines = sourceCard.effectiveRunQuote?.subroutines;
   if (subroutines !== undefined) {
-    return subroutines.filter(
-      ({ type }) =>
-        type === "end_the_run" ||
-        type === "end_the_run_and_trash_source_at_end_of_turn",
-    ).length;
+    return subroutines.filter(isVisibleHardEndRunSubroutine).length;
   }
   return sourceCard.definitionId
     ? endTheRunSubroutineCount(sourceCard.definitionId)
@@ -310,6 +307,7 @@ export function visibleCorpIceDefenseProfile(
     sourceCard.definitionId !== undefined
       ? AI_HINTS_BY_CARD.get(sourceCard.definitionId)
       : undefined;
+  currentEncounterSubroutines ??= sourceCard.effectiveRunQuote?.subroutines;
   const quotedSubroutines = currentEncounterSubroutines ?? [
     ...visibleSubroutineArray(
       (sourceCard as { subroutines?: unknown }).subroutines,
@@ -476,6 +474,10 @@ function subroutineType(subroutine: unknown): string | undefined {
 
 function subroutineLooksLikeImmediateStop(subroutine: unknown): boolean {
   const type = subroutineType(subroutine);
+  if (type === "end_the_run_if_last_passage_resolved")
+    return isVisibleHardEndRunSubroutine(
+      subroutine as VisibleEffectiveSubroutine,
+    );
   if (
     type === "end_the_run" ||
     type === "end_the_run_and_trash_source_at_end_of_turn" ||
@@ -504,6 +506,9 @@ function subroutineLooksLikeTaxOrDamage(subroutine: unknown): boolean {
     type === "initiate_trace" ||
     type === "give_tag" ||
     type === "corp_gain_credit" ||
+    // Optional drawing is qualitative encounter pressure, never guaranteed
+    // access prevention or income booked into a future turn budget.
+    type === "corp_optional_draw" ||
     type === "set_run_break_subroutine_cost_modifier" ||
     type === "set_run_encounter_tax" ||
     type === "trash_installed_program" ||

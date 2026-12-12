@@ -285,10 +285,14 @@ export function createCorpRuntimeResolvers(
     selectionOrdering: "ordered" | "unordered",
     effectKind: "trash_runner_resources" | "trash_runner_resources_if_tagged",
   ): void {
-    if (!Number.isSafeInteger(minimumTargets) || minimumTargets < 0 ||
-        !Number.isSafeInteger(maximumTargets) || maximumTargets < 1 ||
-        maximumTargets < minimumTargets ||
-        (selectionOrdering !== "ordered" && selectionOrdering !== "unordered"))
+    if (
+      !Number.isSafeInteger(minimumTargets) ||
+      minimumTargets < 0 ||
+      !Number.isSafeInteger(maximumTargets) ||
+      maximumTargets < 1 ||
+      maximumTargets < minimumTargets ||
+      (selectionOrdering !== "ordered" && selectionOrdering !== "unordered")
+    )
       throw new Error("corp_resource_trash_target_range_invalid");
     const resourceIds = state.runner.rig.resources.filter(
       (id) =>
@@ -328,6 +332,8 @@ export function createCorpRuntimeResolvers(
         GameState["pendingRunnerInstalledMultiTrash"]
       >["effectKind"];
       targetCardType: "resource" | "hardware" | "program" | "daemon";
+      chooser?: "corp" | "runner";
+      usesAdvancement?: boolean;
       minimumTargets: number;
       maximumTargets: number;
       selectionOrdering: "ordered" | "unordered";
@@ -362,8 +368,11 @@ export function createCorpRuntimeResolvers(
     };
     state.pendingChoice = {
       choiceId: `runner_installed_multi_trash_${state.stateVersion + 1}`,
-      side: "corp",
+      side: input.chooser ?? "corp",
       source: "card_implementation.runner_installed_multi_trash",
+      ...(input.chooser === "runner"
+        ? { presentationKey: "trash_own_installed_cards" as const }
+        : {}),
       ...(input.targetCardType === "program" ||
       input.targetCardType === "daemon"
         ? { runnerProgramTrashProjection: true as const }
@@ -396,6 +405,10 @@ export function createCorpRuntimeResolvers(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       runnerInstalledMultiTrashChoiceOpened: true,
+      runnerInstalledMultiTrashChooser: input.chooser ?? "corp",
+      ...(input.usesAdvancement !== undefined
+        ? { accessTrashUsesAdvancement: input.usesAdvancement }
+        : {}),
       runnerInstalledMultiTrashMinimumTargets: input.minimumTargets,
       runnerInstalledMultiTrashMaximumTargets: input.maximumTargets,
       runnerInstalledMultiTrashOrdering: input.selectionOrdering,
@@ -419,7 +432,9 @@ export function createCorpRuntimeResolvers(
     if (
       !choice ||
       choice.source !== "card_implementation.runner_installed_multi_trash" ||
-      !continuation
+      !continuation ||
+      choice.side !== (continuation.chooser ?? "corp") ||
+      playerAction.side !== choice.side
     )
       throw new Error("Es ist keine Runner-Multi-Trash-Choice offen.");
     const selectedValues = deps.selectedChoiceCardIds(choice, playerAction);
@@ -479,6 +494,9 @@ export function createCorpRuntimeResolvers(
       ...(legalAction.payload ?? {}),
       cardId: continuation.sourceCardInstanceId,
       sourceDefinitionId: continuation.sourceDefinitionId,
+      ...(continuation.usesAdvancement !== undefined
+        ? { accessTrashUsesAdvancement: continuation.usesAdvancement }
+        : {}),
     };
     trashRunnerInstalledCardsAsBatch(
       state,
@@ -544,7 +562,8 @@ export function createCorpRuntimeResolvers(
                 state,
                 String(legalAction.payload?.cardId ?? "") as CardInstanceId,
               ).id,
-              ...(effectKind === "access_daemon_trash"
+              ...(effectKind === "access_daemon_trash" ||
+              legalAction.payload?.accessTrashUsesAdvancement === false
                 ? {}
                 : {
                     advancementCounterCount: Math.max(
@@ -639,7 +658,13 @@ export function createCorpRuntimeResolvers(
     label: string;
     publicLabel: string;
     value: string;
-    metadata?: { placements: Array<{ definitionId: CardDefinitionId; title: string; amount: number }> };
+    metadata?: {
+      placements: Array<{
+        definitionId: CardDefinitionId;
+        title: string;
+        amount: number;
+      }>;
+    };
   }> {
     const targets = advanceableInstalledCardTargets(state) as CardInstanceId[];
     const options: Array<{
@@ -649,7 +674,13 @@ export function createCorpRuntimeResolvers(
       label: string;
       publicLabel: string;
       value: string;
-      metadata?: { placements: Array<{ definitionId: CardDefinitionId; title: string; amount: number }> };
+      metadata?: {
+        placements: Array<{
+          definitionId: CardDefinitionId;
+          title: string;
+          amount: number;
+        }>;
+      };
     }> = [];
     for (let firstIndex = 0; firstIndex < targets.length; firstIndex += 1) {
       const firstTargetId = mustArrayValue(
@@ -685,10 +716,24 @@ export function createCorpRuntimeResolvers(
           metadata: {
             placements: splitTargets
               ? [
-                  { definitionId: definitionFor(state, firstTargetId).id, title: firstTitle, amount: 1 },
-                  { definitionId: definitionFor(state, secondTargetId).id, title: secondTitle, amount: 1 },
+                  {
+                    definitionId: definitionFor(state, firstTargetId).id,
+                    title: firstTitle,
+                    amount: 1,
+                  },
+                  {
+                    definitionId: definitionFor(state, secondTargetId).id,
+                    title: secondTitle,
+                    amount: 1,
+                  },
                 ]
-              : [{ definitionId: definitionFor(state, firstTargetId).id, title: firstTitle, amount: 2 }],
+              : [
+                  {
+                    definitionId: definitionFor(state, firstTargetId).id,
+                    title: firstTitle,
+                    amount: 2,
+                  },
+                ],
           },
         });
       }

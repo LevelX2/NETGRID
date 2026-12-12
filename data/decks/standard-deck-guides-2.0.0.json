@@ -2,7 +2,7 @@
   "schemaVersion": "netgrid-standard-deck-guides-v2",
   "guideSetId": "netgrid-standard-deck-guides-2.0.0",
   "catalogId": "netgrid-standard-decks-1.0.0",
-  "analyzedAt": "2026-12-09",
+  "analyzedAt": "2026-12-12",
   "guides": [
     {
       "standardDeckId": "standard_corp_express_shutdown",
@@ -12935,6 +12935,468 @@
             "Es gibt keinen Breaker-Tutor. Trotz dreizehn Breakerkopien kann der fehlende Typ einen entscheidenden Run verzögern.",
             "Durch die Funken verlangt einen unverhinderbaren Netzschaden als Spielpreis. Splitterfänger kann diesen Preis nicht verhindern.",
             "Tiefe ICE-Schichten zehren am Geld. Wiederholte Wartung kostet Aktionen und Credits; zu früher Unterstützungsaufbau kann das Rig verzögern."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_umweg_uebers_archiv",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:bfe98822",
+      "sourceAnalysisHash": "deck-analysis:90c91143",
+      "sourceAnalysisInputHash": "deck-analysis-input:5bbc274a",
+      "reviewedAt": "2026-12-12",
+      "analysis": {
+        "primaryStrategyIds": ["runner.hq_pressure", "runner.rig_first"],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "en": {
+          "summary": "Take the long way into HQ. Recover a spent Dummy Plug through Archives and use a look at HQ to pick your next target.",
+          "deckIdea": "Dummy Plug breaks the one subroutine your rig cannot handle. It lands in the heap, where Recovery Thread can pick it up after a successful run on Archives. Starting next turn, one action installs it for zero credits and enables Freshly Rigged.",
+          "gamePlan": {
+            "opening": "Start with Just a Small Favor or Workers' Fund. Install the breaker that opens a useful route. Nuri Fenn can put a spare program straight into the heap.",
+            "midgame": "When Archives is cheap, set a program aside. The Walls Have Ears lets you trade all accesses for a look at HQ. Keep R&D in mind because the Corp gets a turn before you can reinstall that program.",
+            "endgame": "Reinstall the spare and use Freshly Rigged to access up to three stored cards. If an agenda is now in reach in a remote, save the plug for that run."
+          },
+          "keyCards": [
+            {
+              "cardId": 1220,
+              "title": "Dummy Plug",
+              "role": "Pay 2 credits and trash it to break one subroutine regardless of strength."
+            },
+            {
+              "cardId": 1221,
+              "title": "Recovery Thread",
+              "role": "Sets aside a program from the heap. It must be ready before your turn begins to qualify for installation."
+            },
+            {
+              "cardId": 698,
+              "title": "The Walls Have Ears",
+              "role": "Trades all accesses on a successful Archives run for a look at HQ."
+            },
+            {
+              "cardId": 1238,
+              "title": "Ring Road Grey Market",
+              "role": "Set aside a program or hardware from your hand. Next turn you can sell it, install it or take it back."
+            },
+            {
+              "cardId": 1228,
+              "title": "Oskar Lehn, Parts Expert",
+              "role": "Offers a draw on your first qualifying reinstall each turn of your own."
+            },
+            {
+              "cardId": 1240,
+              "title": "Freshly Rigged",
+              "role": "Spend one credit to run HQ or R&D with two extra accesses on success."
+            }
+          ],
+          "pilotingTips": [
+            "Three regular breakers and Recovery Thread fill four MU. Aster B-3 makes room for the plug and supplies three credits for breaker abilities.",
+            "Sell a duplicate at the market for 4 credits if cash matters more than extra accesses. Only installation enables the event."
+          ],
+          "weaknesses": [
+            "An expensive Archives route makes the detour unattractive. Use the market to set up instead.",
+            "One plug answers a single dangerous subroutine. Multiple stops need additional answers."
+          ]
+        },
+        "de": {
+          "summary": "Der Weg ins HQ führt durchs Archiv. Hole dort deinen Blindstecker zurück und entscheide mit Blick auf die Hand der Korp, wo du als Nächstes zugreifst.",
+          "deckIdea": "Ein Blindstecker bricht genau die Subroutine, für die dir gerade der passende Breaker fehlt. Nach dem Einsatz liegt er im Heap. Rückholfaden legt ihn beim nächsten erfolgreichen Archiv-Run als Ersatzteil bereit. Ab dem nächsten Zug kostet der Einbau eine Aktion und null Credits. Damit ist der Weg für Frisch zusammengesteckt frei.",
+          "gamePlan": {
+            "opening": "Beginne mit Nur eine Kleinigkeit oder der Belegschaftskasse. Installiere den passenden Breaker für ein offenes Ziel. Mit Nuri Fenn kannst du ein überzähliges Programm direkt in den Heap legen.",
+            "midgame": "Ist das Archiv billig zu erreichen, bereite ein Programm vor. Mit Die Wände haben Ohren kannst du auf die Zugriffe verzichten und HQ ansehen. Lege auch dann einen Plan für F&E bereit, denn die Korp spielt noch vor deinem nächsten Zug.",
+            "endgame": "Baue das Ersatzteil ein und greife mit Frisch zusammengesteckt auf bis zu drei gespeicherte Karten zu. Ist inzwischen eine Agenda im Außenfort in Reichweite, nutze den Blindstecker lieber dort."
+          },
+          "keyCards": [
+            {
+              "cardId": 1220,
+              "title": "Dummy Plug",
+              "role": "Zahle 2 Credits und opfere ihn für eine einzelne Subroutine unabhängig von der ICE-Stärke."
+            },
+            {
+              "cardId": 1221,
+              "title": "Recovery Thread",
+              "role": "Reserviert ein Programm aus dem Heap. Für den Einbau muss es schon vor Zugbeginn bereitliegen."
+            },
+            {
+              "cardId": 698,
+              "title": "The Walls Have Ears",
+              "role": "Tauscht beim erfolgreichen Archiv-Run sämtliche Zugriffe gegen einen Blick ins HQ."
+            },
+            {
+              "cardId": 1238,
+              "title": "Ring Road Grey Market",
+              "role": "Lege ein Programm oder Hardware aus der Hand bereit. Wähle im nächsten Zug zwischen Verkauf, Einbau und Rücknahme."
+            },
+            {
+              "cardId": 1228,
+              "title": "Oskar Lehn, Parts Expert",
+              "role": "Zieht beim ersten passenden Wiedereinbau im eigenen Zug eine Karte, wenn du möchtest."
+            },
+            {
+              "cardId": 1240,
+              "title": "Freshly Rigged",
+              "role": "Ein Credit startet den Run auf HQ oder F&E mit zwei zusätzlichen Zugriffen bei Erfolg."
+            }
+          ],
+          "pilotingTips": [
+            "Drei reguläre Breaker und Rückholfaden belegen vier MU. Aster B-3 schafft Platz für den Blindstecker und bringt drei Credits für Breakerfähigkeiten mit.",
+            "Verkaufe am Graumarkt eine Dublette für 4 Credits, wenn du das Geld dringender brauchst als den Mehrfachzugriff. Nur der Einbau schaltet ihn frei."
+          ],
+          "weaknesses": [
+            "Ein teures Archiv macht den Umweg unattraktiv. Dann übernimmt der Graumarkt die Vorbereitung.",
+            "Ein Blindstecker reicht gegen eine einzelne gefährliche Subroutine. Bei mehreren Stopps brauchst du weitere Antworten."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_restwert_express",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:20ae2de0",
+      "sourceAnalysisHash": "deck-analysis:0bc0225b",
+      "sourceAnalysisInputHash": "deck-analysis-input:a049f155",
+      "reviewedAt": "2026-12-12",
+      "analysis": {
+        "primaryStrategyIds": ["runner.rig_first"],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "en": {
+          "summary": "Spend the same Aster B-3 twice. Its credits pay for breaking ICE, then its scrap value funds the next attack.",
+          "deckIdea": "Spend the three run credits on Aster, then trash it for Still Worth Something. Workshop Under Track Four turns it into a spare at the cost of a Pico from hand. At the start of your next turn, one credit buys back a fully stocked Aster, boosts Spindle S-2 and enables Freshly Rigged.",
+          "gamePlan": {
+            "opening": "Install Pico T-5 to look for Aster or another chip among the top five cards. Once a workshop is in sight, hold a Pico in hand.",
+            "midgame": "With a second Pico in hand, you can cash in the first one and reinstall it to look for hardware again. The market can also prepare a card straight from your hand for the next turn.",
+            "endgame": "Time the reinstall for a turn when HQ or R&D is affordable. Use the strength bonus against a code gate. Through the Sparks offers a second attempt if you can take the damage."
+          },
+          "keyCards": [
+            {
+              "cardId": 1236,
+              "title": "Pico T-5 Component Tester",
+              "role": "Install the chip to find hardware or keep it in hand to pay the workshop."
+            },
+            {
+              "cardId": 668,
+              "title": "Aster B-3",
+              "role": "Provides one MU and three credits for breaker abilities during runs."
+            },
+            {
+              "cardId": 1224,
+              "title": "Still Worth Something",
+              "role": "Trades installed hardware for 4 credits and a card."
+            },
+            {
+              "cardId": 1242,
+              "title": "Workshop Under Track Four",
+              "role": "Spend a chip from hand to set aside a different piece of hardware from the heap. Installing it at turn start saves up to 2 credits and an action."
+            },
+            {
+              "cardId": 1225,
+              "title": "Spindle S-2",
+              "role": "Installing hardware raises its strength from 2 to 4 for the turn."
+            },
+            {
+              "cardId": 1240,
+              "title": "Freshly Rigged",
+              "role": "After installing a spare, run a central fort for two extra accesses on success."
+            }
+          ],
+          "pilotingTips": [
+            "You can delay the workshop installation if the run is still too expensive.",
+            "Watch for missing breakers in the five cards you inspect. The remaining cards go to the bottom of the stack.",
+            "Find Pico T-5 with Spare Parts Catalogue and keep it in hand if the workshop needs a chip. If Aster is missing, find it instead and install it immediately at normal cost."
+          ],
+          "weaknesses": [
+            "The five Picos are your only chips. A chip already in play cannot pay the workshop cost.",
+            "Through the Sparks costs one unpreventable net damage, even with Fragment Catcher installed."
+          ]
+        },
+        "de": {
+          "summary": "Gib dieselbe Aster B-3 zweimal aus. Erst bezahlt sie deine Breaker, dann finanziert ihr Restwert den nächsten Angriff.",
+          "deckIdea": "Verbrauche die drei Run-Credits der Aster und trashe sie für Hat noch Restwert. In der Werkstatt unter Gleis vier wird sie mit einem Pico aus der Hand zum Ersatzteil. Beim nächsten Zugbeginn kostet der Einbau einen Credit. Die frische Aster lädt wieder drei Credits, stärkt Spindel S-2 und ermöglicht Frisch zusammengesteckt.",
+          "gamePlan": {
+            "opening": "Installiere Pico T-5 und suche unter den obersten fünf Karten nach Aster oder einem weiteren Chip. Behalte einen Pico auf der Hand, sobald die Werkstatt in Reichweite ist.",
+            "midgame": "Wenn du einen zweiten Pico hast, kannst du auch den ersten verwerten und später erneut einbauen. So suchst du wieder nach Hardware. Über den Graumarkt kannst du direkt eine Handkarte für den nächsten Zug vorbereiten.",
+            "endgame": "Wähle für den Wiedereinbau einen Zug mit bezahlbarem Weg zu HQ oder F&E. Nutze den Stärkebonus gegen ein Code-Tor. Durch die Funken bietet einen zweiten Anlauf, falls du den Schaden verkraftest."
+          },
+          "keyCards": [
+            {
+              "cardId": 1236,
+              "title": "Pico T-5 Component Tester",
+              "role": "Der Chip sucht Hardware oder bezahlt aus der Hand die Werkstatt."
+            },
+            {
+              "cardId": 668,
+              "title": "Aster B-3",
+              "role": "Bringt eine MU und drei Credits für Breakerfähigkeiten während Runs."
+            },
+            {
+              "cardId": 1224,
+              "title": "Still Worth Something",
+              "role": "Tauscht installierte Hardware gegen 4 Credits und eine Karte."
+            },
+            {
+              "cardId": 1242,
+              "title": "Workshop Under Track Four",
+              "role": "Ein Chip aus der Hand reserviert eine andere Hardware aus dem Heap. Der Einbau zu Zugbeginn spart bis zu 2 Credits und eine Aktion."
+            },
+            {
+              "cardId": 1225,
+              "title": "Spindle S-2",
+              "role": "Nach einer Hardwareinstallation steigt die Stärke für den Zug von 2 auf 4."
+            },
+            {
+              "cardId": 1240,
+              "title": "Freshly Rigged",
+              "role": "Erlaubt nach dem Einbau aus der Ablage zwei zusätzliche Zugriffe bei Erfolg."
+            }
+          ],
+          "pilotingTips": [
+            "Du kannst den Einbau in der Werkstatt verschieben. Warte, falls dir der Run noch zu teuer ist.",
+            "Behalte bei der Suche auch deine fehlenden Breaker im Blick. Die übrigen angesehenen Karten wandern unter den Stack.",
+            "Suche mit Ersatzteilkatalog gezielt nach Pico T-5. Behalte ihn auf der Hand, wenn du ihn als Chip für die Werkstatt brauchst. Fehlt dir die Aster selbst, kannst du sie stattdessen suchen und sofort zum normalen Preis installieren."
+          ],
+          "weaknesses": [
+            "Fünf Pico sind die einzigen Chips für die Werkstatt. Ein installierter Chip kann ihre Kosten nicht mehr bezahlen.",
+            "Durch die Funken kostet einen unverhinderbaren Netzwerkschaden. Auch Splitterfänger hilft hier nicht."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_noch_eine_tuer",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:b40b33ab",
+      "sourceAnalysisHash": "deck-analysis:659b2680",
+      "sourceAnalysisInputHash": "deck-analysis-input:0452220b",
+      "reviewedAt": "2026-12-12",
+      "analysis": {
+        "primaryStrategyIds": ["corp.remote_scoring", "corp.rush_score"],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "en": {
+          "summary": "The Runner can see the last door before the run. You decide whether to put it in place once the Runner gets there.",
+          "deckIdea": "Mika Noll discards ICE into Archives. Service Bay holds it face up until the Runner passes the last ICE. Install it innermost and Backstop immediately boosts the new arrival. If the Runner spends time saving up, score behind the threat.",
+          "gamePlan": {
+            "opening": "Cover a central fort with The Tollkeeper or Sheet Pile. Play Security Pays while ICE is unrezzed. Use Mika to find a small agenda and discard affordable ICE.",
+            "midgame": "Equip the scoring fort with Service Bay and keep the rez cost available. Threaten Mule if the Runner lacks a sentry breaker. Even The Tollkeeper is dangerous when money is tight.",
+            "endgame": "Once the spare is installed, play Replacement by Parts List to turn the empty bay into a Backstop from R&D. Use the stronger fort to score again."
+          },
+          "keyCards": [
+            {
+              "cardId": 1245,
+              "title": "Mika Noll, Receiving Clerk",
+              "role": "Draw three and discard two. Discarding ICE earns one credit."
+            },
+            {
+              "cardId": 1229,
+              "title": "Service Bay",
+              "role": "Reserves ICE from Archives and saves up to 2 credits on its later installation."
+            },
+            {
+              "cardId": 1235,
+              "title": "Backstop",
+              "role": "The current innermost ICE gains two strength."
+            },
+            {
+              "cardId": 1230,
+              "title": "Replacement by Parts List",
+              "role": "Swap a rezzed Service Bay for Backstop or vice versa. Both are control systems."
+            },
+            {
+              "cardId": 656,
+              "title": "On Standby",
+              "role": "Sets aside five credits for ICE rez costs when scored."
+            },
+            {
+              "cardId": 1243,
+              "title": "Delta Reserve Hall",
+              "role": "Reserve up to two ICE from Archives when you score it. Install one at the start of each of your turns with a discount of up to two credits."
+            }
+          ],
+          "pilotingTips": [
+            "Keep the spare for a more important run if you wish. A run on a fort with no ICE can also trigger the bay.",
+            "Bastion has two end-the-run subroutines. Budget five credits to rez it.",
+            "Only one ICE in Archives? Load the bay if the scoring fort is under threat. Save it for Delta Reserve Hall if you need to cover a different route after scoring."
+          ],
+          "weaknesses": [
+            "The Runner sees the spare and can find the right breaker or switch targets.",
+            "Replacing a loaded bay sends its spare back to Archives. The bay discounts installation only."
+          ]
+        },
+        "de": {
+          "summary": "Der Runner sieht die letzte Tür schon vor dem Run. Ob du sie wirklich einbaust, entscheidest du erst, wenn er davorsteht.",
+          "deckIdea": "Mika Noll sortiert ICE ins Archiv. In der Servicebucht liegt es offen bereit, bis der Runner das letzte ICE passiert. Dann kannst du es ganz innen einschieben. Ein Gegenlager verstärkt sofort das neue innerste ICE. Spart der Runner deshalb für den Durchbruch, nutze die Zeit zum Werten.",
+          "gamePlan": {
+            "opening": "Sichere eine Zentrale mit dem Zöllner oder der Spundwand. Spiele Sicherheit zahlt sich aus, solange ICE ungerezzt liegt. Suche mit Mika nach einer kleinen Agenda und lege ein bezahlbares ICE ins Archiv.",
+            "midgame": "Rüste das Wertungsfort mit der Servicebucht aus. Halte die Rezkosten des Ersatzteils bereit. Der Runner hat noch keinen passenden Wächterbrecher? Dann drohe mit dem Maultier. Gegen knappe Credits ist auch der Zöllner gefährlich.",
+            "endgame": "Ist das ICE eingebaut und die Bucht leer, tausche sie per Ersatz laut Stückliste gegen ein Gegenlager aus F&E. Nutze das verstärkte Fort gleich für die nächste Agenda."
+          },
+          "keyCards": [
+            {
+              "cardId": 1245,
+              "title": "Mika Noll, Receiving Clerk",
+              "role": "Ziehe drei Karten und wirf zwei ab. Ist ICE dabei, bekommst du einen Credit."
+            },
+            {
+              "cardId": 1229,
+              "title": "Service Bay",
+              "role": "Legt ICE aus dem Archiv bereit. Der spätere Einbau spart bis zu 2 Credits an Installationskosten."
+            },
+            {
+              "cardId": 1235,
+              "title": "Backstop",
+              "role": "Das aktuell innerste ICE hat zwei Stärke mehr."
+            },
+            {
+              "cardId": 1230,
+              "title": "Replacement by Parts List",
+              "role": "Tausche eine gerezzte Servicebucht gegen ein Gegenlager oder umgekehrt. Beide sind Steuerungssysteme."
+            },
+            {
+              "cardId": 656,
+              "title": "On Standby",
+              "role": "Legt nach der Wertung fünf Credits für ICE-Rezkosten bereit."
+            },
+            {
+              "cardId": 1243,
+              "title": "Delta Reserve Hall",
+              "role": "Lege bei der Wertung bis zu zwei ICE aus dem Archiv bereit. Installiere zu Beginn deiner Züge je eines davon mit bis zu zwei Credits Rabatt."
+            }
+          ],
+          "pilotingTips": [
+            "Du darfst das Ersatzteil für einen wichtigeren Run aufheben. Auch ein Run auf ein Fort ohne ICE kann die Bucht auslösen.",
+            "Bastion hat zwei Subroutinen, die den Run beenden. Plane fünf Credits für den Rez ein.",
+            "Nur ein ICE im Archiv? Reserviere es in der Bucht, wenn das Wertungsfort bedroht ist. Hebe es für Reservehalle Delta auf, wenn du nach der Wertung eine andere Route absichern willst."
+          ],
+          "weaknesses": [
+            "Die Reserve liegt offen. Der Runner kann den passenden Breaker besorgen oder eine andere Route wählen.",
+            "Beim Austausch einer gefüllten Bucht geht das Ersatzteil zurück ins Archiv. Der Rabatt der Bucht gilt nur für die Installation."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_zoll_oder_zunder",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:2719580c",
+      "sourceAnalysisHash": "deck-analysis:01c611cd",
+      "sourceAnalysisInputHash": "deck-analysis-input:37cf8403",
+      "reviewedAt": "2026-12-12",
+      "analysis": {
+        "primaryStrategyIds": [
+          "corp.ambush_bluff",
+          "corp.remote_scoring",
+          "corp.rush_score"
+        ],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "en": {
+          "summary": "Two credits or a tag? Make the Runner choose before finding out whether a sealed shipment is waiting inside.",
+          "deckIdea": "Identification, Please forces a decision after a successful run. Once you score Emergency Mandate, the first tag each turn deals two net damage. The next access might reveal an agenda or a Sealed Shipment for three more damage. A cautious Runner who pays has less money for the next run.",
+          "gamePlan": {
+            "opening": "Use cheap ICE to establish a scoring fort. Scoring Night Operations Concession early gives you a lasting money action. Spend Field Operations Budget on income if you need it.",
+            "midgame": "Alternate agendas and shipments behind Identification, Please. Keep two credits ready for the shipment. If the Runner ignores it, spend an action and trash it to draw three cards.",
+            "endgame": "After a turn in which the Runner ran, Incident Log can land a fresh tag. If the Runner is tagged when you play Field Operations Budget, choose three meat damage for two credits. Keep scoring if the Runner plays cautiously."
+          },
+          "keyCards": [
+            {
+              "cardId": 725,
+              "title": "Identification, Please",
+              "role": "Demands two credits or a tag before the first access."
+            },
+            {
+              "cardId": 724,
+              "title": "Emergency Mandate",
+              "role": "Once scored, the first tag each turn deals two net damage."
+            },
+            {
+              "cardId": 723,
+              "title": "Sealed Shipment",
+              "role": "Pay two credits on access to deal three net damage, even while unrezzed."
+            },
+            {
+              "cardId": 728,
+              "title": "Incident Log",
+              "role": "Gives income and offers a base 3 trace if the Runner ran last turn."
+            },
+            {
+              "cardId": 727,
+              "title": "Field Operations Budget",
+              "role": "Take five credits or deal three meat damage to a tagged Runner."
+            },
+            {
+              "cardId": 1234,
+              "title": "One at a Time",
+              "role": "Caps accesses to stored cards in HQ or R&D at one for a single run."
+            }
+          ],
+          "pilotingTips": [
+            "Overload Direction-Finding Hub on a crucial trace. With We Call It Efficiency scored, the first overload of the turn can earn two credits.",
+            "A tag on the Runner turn and a new one on the Corp turn can each trigger Emergency Mandate. Keeping a previous tag does not trigger it.",
+            "Recall Container is the second bluff. Pay two credits on access to make the Runner trash an installed piece of hardware of their choice if possible. If Aster is the only one, it has to go."
+          ],
+          "weaknesses": [
+            "Tag avoidance and damage prevention can defuse the attack. Keep a scoring route open.",
+            "One at a Time protects stored cards. The Runner can still access upgrades in the root."
+          ]
+        },
+        "de": {
+          "summary": "Zwei Credits oder ein Tag? Lass den Runner vor dem Zugriff entscheiden, ob er sich das Risiko einer versiegelten Lieferung leisten kann.",
+          "deckIdea": "Bitte ausweisen verlangt die Entscheidung nach dem Runerfolg. Eine gewertete Notfallvollmacht macht den ersten Tag eines Zugs zu zwei Netzwerkschaden. Dahinter kann eine Agenda liegen oder eine Versiegelte Lieferung, die für weitere drei Schaden sorgt. Wer vorsichtig bezahlt, hat weniger Geld für den nächsten Run.",
+          "gamePlan": {
+            "opening": "Errichte mit billigem ICE ein Wertungsfort. Eine frühe Konzession für den Nachtbetrieb gibt dir dauerhaft eine Geldaktion. Nutze das Außendienstbudget bei Bedarf sofort für die Wirtschaft.",
+            "midgame": "Installiere hinter Bitte ausweisen abwechselnd echte Agenden und Lieferungen. Lege für die Lieferung zwei Credits zurück. Ignoriert der Runner sie, kannst du sie für eine Aktion trashen und drei Karten ziehen.",
+            "endgame": "Nach einem Runnerzug mit Run kann Einsatzprotokoll einen frischen Tag setzen. Hat der Runner beim Ausspielen des Außendienstbudgets noch einen Tag, kannst du für zwei Credits drei Körperschaden wählen. Bleibt der Runner vorsichtig, werte weiter."
+          },
+          "keyCards": [
+            {
+              "cardId": 725,
+              "title": "Identification, Please",
+              "role": "Verlangt vor dem ersten Zugriff zwei Credits oder einen Tag."
+            },
+            {
+              "cardId": 724,
+              "title": "Emergency Mandate",
+              "role": "Nach der Wertung löst der erste Tag in jedem Zug zwei Netzwerkschaden aus."
+            },
+            {
+              "cardId": 723,
+              "title": "Sealed Shipment",
+              "role": "Auch ungerezzt drohen beim Zugriff drei Netzwerkschaden für zwei Credits."
+            },
+            {
+              "cardId": 728,
+              "title": "Incident Log",
+              "role": "Bringt Geld und erlaubt nach einem Run im letzten Runnerzug einen Aufspürversuch mit Basisstärke 3."
+            },
+            {
+              "cardId": 727,
+              "title": "Field Operations Budget",
+              "role": "Wähle fünf Credits oder gegen einen markierten Runner drei Körperschaden."
+            },
+            {
+              "cardId": 1234,
+              "title": "One at a Time",
+              "role": "Begrenzt für einen Run die Zugriffe auf gespeicherte Karten in HQ oder F&E auf höchstens einen."
+            }
+          ],
+          "pilotingTips": [
+            "Überlaste die Peilzentrale für einen entscheidenden Aufspürversuch. Mit gewertetem Wir nennen das Effizienz kann die erste Überlastung des Zugs zwei Credits bringen.",
+            "Ein Tag im Runnerzug und ein neuer Tag im Korpzug können die Notfallvollmacht je einmal auslösen. Ein alter Tag allein genügt dafür nicht.",
+            "Der Rückrufcontainer ist der zweite Bluff. Für zwei Credits muss der Runner beim Zugriff eine eigene installierte Hardware seiner Wahl trashen, falls vorhanden. Liegt nur eine Aster aus, trifft es genau sie."
+          ],
+          "weaknesses": [
+            "Tagvermeidung und Schadensschutz können den ganzen Angriff entschärfen. Halte den Weg zum Punktesieg offen.",
+            "Einzelabfertigung schützt die gespeicherten Karten. Der Runner kann weiterhin auf die Upgrades in der Wurzel zugreifen."
           ]
         }
       }

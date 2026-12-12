@@ -123,6 +123,15 @@ export function sanitizeRunnerDrawOption(
       q.costs.some((cost) => (cost.clicks ?? 0) !== 0)
     )
       throw Error("invalid_runner_optional_grip_install_quote");
+    if (
+      !Number.isSafeInteger(option.metadata?.installPoolCreditCost) ||
+      option.metadata!.installPoolCreditCost! < 0
+    )
+      throw Error("invalid_runner_optional_install_pool_quote");
+    metadata = {
+      ...metadata,
+      installPoolCreditCost: option.metadata!.installPoolCreditCost!,
+    };
     runnerInstallAction = sanitizeLegalAction(q);
   }
   return { metadata, runnerDrawProjection, runnerInstallAction };

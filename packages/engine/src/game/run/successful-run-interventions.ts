@@ -157,7 +157,10 @@ function canonicalPrimitiveActionMetadata(
 export function successfulRunInterventionKindForDefinition(
   definitionId: CardDefinitionId,
 ): SuccessfulRunInterventionKind | undefined {
-  if (cardImplementationForDefinitionId(definitionId)?.corpIceReserve)
+  if (
+    cardImplementationForDefinitionId(definitionId)?.corpIceReserve
+      ?.installWindow === "before_successful_run_finalizes_on_this_fort"
+  )
     return CORP_FORT_RUN_ICE_RESERVE_KIND;
   const window = cardImplementationForDefinitionId(
     definitionId,

@@ -1,5 +1,6 @@
 import { quoteCorpTermPayment } from "../corp/term-payment";
 import { CORP_BASE_TURN_ACTIONS } from "../turn/corp-future-action-budget";
+import { startTurnIceReserve, dueTurnIceReserve } from "../install/corp-ice-reserve-lifecycle";
 import { loseCorpCreditsFromCard } from "../economy/credit-loss";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
@@ -876,6 +877,13 @@ export function createTurnCorpStartRuntimeResolvers(
       sourceId,
     );
     if (state.pendingChoice) return;
+    if (dueTurnIceReserve(state, sourceId)) {
+      startTurnIceReserve({
+        install: deps.installCardHost(state),
+        iceInstallCost: (id, server) => deps.corpIceInstallTotalCost(state, id, server).totalCost,
+      }, sourceId);
+      return;
+    }
     const definition = definitionFor(state, sourceId);
     const scoredAgenda =
       deps.scoredAgendaImplementationForDefinition(definition);
