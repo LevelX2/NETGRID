@@ -1,3 +1,4 @@
+import { queueFoundGripInstall } from "../install/runner-draw-install-state";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -46,6 +47,14 @@ export function createHiddenZoneSearchRuntime(
         trashRunnerInstalledCardToHeap: (cardId) =>
           deps.trashRunnerInstalledCardToHeap(state, cardId),
       },
+      queueFoundGripInstall: (sourceCardId, targetCardId, filter) =>
+        queueFoundGripInstall(
+          state,
+          legalAction,
+          sourceCardId,
+          targetCardId,
+          filter,
+        ),
       shuffleRunnerStack: (purpose) => shuffleRunnerStack(state, purpose),
       trashRunnerInstalledCardWithPrevention: (cardId, sourceDefinitionId) => {
         if (

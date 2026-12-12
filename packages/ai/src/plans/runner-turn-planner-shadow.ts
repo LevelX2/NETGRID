@@ -1,4 +1,4 @@
-import { boundReserveTradeProjection } from "../runner/hand-development/optional-grip-install";
+import { boundOptionalGripInstallProjection } from "../runner/hand-development/optional-grip-install";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
 import { boundHandDiscardProjection } from "../runner/hand-development/hand-discard-choice";
 import { boundStackInspectionProjection } from "../runner/hand-development/stack-inspection";
@@ -849,7 +849,7 @@ function offersForHeads(params: {
           "Project the exact candidate already bound by this materialized owner route.",
       });
     const currentStepProjection =
-      boundReserveTradeProjection(
+      boundOptionalGripInstallProjection(
         params.input,
         params.input.legalActions.find(
           (a) => a.actionId === candidate.actionId,

@@ -93,6 +93,11 @@ export type HiddenZoneSearchChoiceHandlerHost = {
     addToGrip: (cardId: CardInstanceId) => void;
     trashRunnerInstalledCardToHeap: (cardId: CardInstanceId) => void;
   };
+  queueFoundGripInstall?: (
+    sourceCardId: CardInstanceId,
+    targetCardId: CardInstanceId,
+    filter: import("@netgrid/shared").CardToGripSearchFilter,
+  ) => void;
   shuffleRunnerStack: (purpose: RandomPurpose) => void;
   trashRunnerInstalledCardWithPrevention: (
     cardId: CardInstanceId,
@@ -767,6 +772,18 @@ function handleCardImplementationSearchToGripChoice(
     ...(host.legalAction.payload ?? {}),
     ...move.payload,
   };
+  if (
+    choice.cardSearchPresentation?.installFoundCard &&
+    selection.selectedCardIds.length
+  ) {
+    if (!host.queueFoundGripInstall || selection.selectedCardIds.length !== 1)
+      throw Error("search_found_install_continuation_missing");
+    host.queueFoundGripInstall(
+      selection.sourceCardId,
+      selection.selectedCardIds[0]!,
+      selection.filter,
+    );
+  }
   return {
     handled: true,
     stateChanged: true,

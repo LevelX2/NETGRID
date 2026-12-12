@@ -1,6 +1,9 @@
 import { currentRunnerReserveTradeSelection } from "../../actions/runner-reserve-trade-facts";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
-import { runnerReserveTradeProfile } from "../../runner-canonical-hint-semantics";
+import {
+  runnerSearchToGripProfiles,
+  runnerReserveTradeProfile,
+} from "../../runner-canonical-hint-semantics";
 import { runnerPreparedCardNeed } from "./hand-development-evaluation";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
@@ -76,7 +79,10 @@ function facts(input: AiDecisionInput) {
           .runnerEventLongtail;
   if (
     !action ||
-    rule?.kind !== "draw_then_optional_grip_install" ||
+    (rule?.kind !== "draw_then_optional_grip_install" &&
+      !runnerSearchToGripProfiles(
+        AI_HINTS_BY_CARD.get(choice.sourceCardDefinitionId!)?.effects,
+      ).some((p) => p.installFoundCard)) ||
     choice.kind !== "select_cards" ||
     choice.minSelections !== 0 ||
     choice.maxSelections !== 1 ||
@@ -214,12 +220,16 @@ export function optionalGripInstallDevelopments(
 }
 
 /** Prices the already selected Development option; makes no new choice. */
-export function boundReserveTradeProjection(
+export function boundOptionalGripInstallProjection(
   input: AiDecisionInput,
   action: LegalAction,
   state: unknown,
 ) {
-  if (input.playerView.pendingChoice?.source !== "runner_start.reserve_trade")
+  const choice = input.playerView.pendingChoice;
+  if (
+    choice?.source !== "runner_start.reserve_trade" &&
+    choice?.source !== source
+  )
     return;
   const development = state as DevelopmentState | undefined;
   const binding = development?.signal?.optionalGripInstallChoice;
@@ -228,9 +238,34 @@ export function boundReserveTradeProjection(
     !binding ||
     binding.actionId !== action.actionId ||
     binding.stateVersion !== input.playerView.stateVersion ||
-    binding.choiceId !== input.playerView.pendingChoice.choiceId
+    binding.choiceId !== choice.choiceId
   )
     throw Error("reserve_trade_projection_development_binding_missing");
+  if (choice.source === source) {
+    if (binding.selectedOptionIds.length > 1)
+      throw Error("optional_install_projection_multiple_targets");
+    const option = binding.selectedOptionIds.length
+      ? choice.options.find((o) => o.id === binding.selectedOptionIds[0])
+      : undefined;
+    if (
+      binding.selectedOptionIds.length &&
+      (!option?.runnerInstallAction ||
+        option.card?.instanceId !== binding.targetCardInstanceId ||
+        !Number.isSafeInteger(option.metadata?.installPoolCreditCost) ||
+        option.metadata!.installPoolCreditCost! < 0)
+    )
+      throw Error("optional_install_projection_quote_missing");
+    return {
+      liquidCreditCost: option ? option.metadata!.installPoolCreditCost! : 0,
+      runnerCreditGain: 0,
+      boundaryKind: "engine_continuation" as const,
+      immediateOutcomeCodes: [
+        option
+          ? "optional_grip_install_selected"
+          : "optional_grip_install_declined",
+      ],
+    };
+  }
   const selection = currentRunnerReserveTradeSelection(
     input,
     action,

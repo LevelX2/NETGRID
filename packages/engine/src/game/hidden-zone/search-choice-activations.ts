@@ -178,6 +178,7 @@ export function startSearchStackToGripActivation(
     shuffleAfterwards: true;
     selectionCount?: number;
     optional?: true;
+    installFoundCard?: true;
   },
 ): HiddenZoneSearchActivationResult {
   if (host.state.pendingChoice)
@@ -193,6 +194,7 @@ export function startSearchStackToGripActivation(
     revealToCorp: input.revealToCorp,
     shuffleAfterwards: input.shuffleAfterwards,
     ...(input.optional ? { optional: true } : {}),
+    ...(input.installFoundCard ? { installFoundCard: true } : {}),
     ...(input.selectionCount !== undefined
       ? { selectionCount: input.selectionCount }
       : {}),

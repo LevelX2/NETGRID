@@ -1223,6 +1223,17 @@ export function chronicleEventDetail(
     )
       throw Error("chronicle_runner_draw_install_binding_missing");
     const parts: string[] = [];
+    if (
+      b("drawInstallFromSearch") &&
+      d("publicRevealDefinitionId") !== undefined
+    ) {
+      parts.push(
+        t("details.searchInstall_found", {
+          source,
+          target: name(d("publicRevealDefinitionId"))!,
+        }),
+      );
+    }
     if (s("drawTaxDecision")) {
       const taxSource = name(d("sourceDefinitionId", "cardDefinitionId"));
       if (!taxSource) throw Error("chronicle_draw_install_tax_source_missing");
@@ -1274,12 +1285,15 @@ export function chronicleEventDetail(
       );
     }
     parts.push(
-      t(`details.drawInstall_${status}`, {
-        source,
-        amount,
-        ...(target ? { target } : {}),
-        ...(credits === undefined ? {} : { credits }),
-      }),
+      t(
+        `details.${b("drawInstallFromSearch") ? "searchInstall" : "drawInstall"}_${status}`,
+        {
+          source,
+          amount,
+          ...(target ? { target } : {}),
+          ...(credits === undefined ? {} : { credits }),
+        },
+      ),
     );
     return {
       title: parts.join(" "),

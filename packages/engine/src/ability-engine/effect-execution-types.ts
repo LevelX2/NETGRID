@@ -158,6 +158,7 @@ export type CardEffectExecutionContext = {
     revealToCorp: boolean,
     shuffleAfterwards: true,
     optional?: true,
+    installFoundCard?: true,
   ) => CardEffectHiddenInfoResult;
   moveTopTrashToGrip?: () => CardEffectHiddenInfoResult;
   moveTopHostedProgramToGrip?: () => CardEffectHiddenInfoResult;

@@ -31,6 +31,9 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Stack-Suche mit optionaler Installation des Ergebnisses](search-found-grip-install.md):
+  unabhängige Suchfilter und Offenlegung, genaue Zielinstanz und gewöhnliche bezahlte Installation.
+
 - [Obergrenze für gespeicherte Central-Karten](../engine/access-runtime-architecture.md#obergrenze-für-gespeicherte-central-karten):
   freiwilliger Selbsttrash vor dem ersten Zugriff, rungebundene Obergrenze
   nach allen Boni und unveränderte Rootzugriffe.
