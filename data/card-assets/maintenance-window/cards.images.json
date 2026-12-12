@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "ee5b4a39f36b5ee77fb972788e29e6278a31db7d227b3b575dca7a44a73e8546",
+  "frameSHA256": "9228ff564d00891c1f83e6b9f95dc1b0b4f07c8397a7ade59ecbfa9c4760cb53",
   "cards": [
     {
       "cardId": 622,
@@ -2149,6 +2149,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-c63-en-b409efdb68e1110d.webp",
         "sha256": "b409efdb68e1110d6cb7f8bfb502aef79b8091c1da4266a90660b19473c06165"
+      }
+    },
+    {
+      "cardId": 1231,
+      "printingId": "maintenance_window_mw-r65",
+      "title": {
+        "de": "Sockeladapter K-2",
+        "en": "K-2 Socket Adapter"
+      },
+      "artifactHash": "9c06eb698d1413d5a9b434c72245d5c6a3ad2b6eb7e14db2e9046bd7a33c9d8c",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r65-de-dd32062219c991d5.webp",
+        "sha256": "dd32062219c991d56d35c0ac46726c1985554182369a500249638fa007622baf"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r65-en-d4d33c29d2eb8a78.webp",
+        "sha256": "d4d33c29d2eb8a780c32fcfda43622fa98ab2b3a79211c2c414e678481690732"
       }
     }
   ]
