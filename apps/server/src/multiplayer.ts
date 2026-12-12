@@ -6205,6 +6205,11 @@ export class MultiplayerService {
         clock.visibilityExpiresAtMs === undefined ||
         nowMs >= clock.visibilityExpiresAtMs);
     const activityProjection = {
+      matchStartedAtMs: Date.parse(record.match.createdAt),
+      serverNowMs: nowMs,
+      ...(isTerminalStatus(record.match.status)
+        ? { matchFinishedAtMs: Date.parse(record.match.updatedAt) }
+        : {}),
       ...(decisionOwnerSide ? { decisionOwnerSide } : {}),
       ...(activity && !paused
         ? { activityStartedAtMs: activity.startedAtMs }
@@ -6217,7 +6222,6 @@ export class MultiplayerService {
       clock.visibilityExpiresAtMs !== undefined
         ? {
             visibilityExpiresAtMs: clock.visibilityExpiresAtMs,
-            serverNowMs: nowMs,
           }
         : {}),
     };

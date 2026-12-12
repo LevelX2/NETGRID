@@ -307,6 +307,8 @@ describe("V1.0.4 match start derivation", () => {
     expect(
       matchStartPlayerClockLabel({
         schemaVersion: "player-clock-v1",
+        matchStartedAtMs: 0,
+        serverNowMs: 0,
         mode: "none",
         consumedMs: { runner: 0, corp: 0 },
         warningLevel: "none",
@@ -315,6 +317,8 @@ describe("V1.0.4 match start derivation", () => {
     expect(
       matchStartPlayerClockLabel({
         schemaVersion: "player-clock-v1",
+        matchStartedAtMs: 0,
+        serverNowMs: 0,
         mode: "player_clock",
         startingTimeMs: 20 * 60_000,
         gracePeriodMs: 15_000,
