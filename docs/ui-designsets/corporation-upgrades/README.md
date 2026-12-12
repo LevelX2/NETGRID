@@ -16,7 +16,7 @@ Die aktuellen CardSpecs führen die englischen Originalnamen, vollständigen
 Regeln, Untertypen, Rezkosten und Trashkosten. Das
 [Bildmanifest](../../../data/card-assets/corporation-upgrades/cards.images.json)
 bindet jede Vollkarte an CardSpec, Regeltext, Illustration, bestehendes
-deutsches Vollbild und gemeinsame Renderquellen. Die englischen PNGs liegen
+deutsches Vollbild und gemeinsame Renderquellen. Die englischen WebP-Dateien liegen
 unter `data/local-assets/card-images/generated-corporation-upgrades/`.
 Die Illustrationen stammen unverändert aus dem
 [deutschen Quellmanifest](../../../data/card-assets/localized/de/cards.de.json).
@@ -62,7 +62,7 @@ node --import tsx --test scripts/lib/corporation-upgrade-card-renderer.test.mjs 
 corepack pnpm --filter @netgrid/web exec vitest run app/corporation-upgrade-card-images.test.tsx
 ```
 
-Die Regression prüft die tatsächlichen PNG-Dateien, API-Auflösung, beide
+Die Regression prüft die tatsächlichen WebP-Dateien, API-Auflösung, beide
 Kartensprachen, vollständigen Satz und gerenderte Deck-/Spielansichten.
 Native Installation und Rezzen aller 44 Karten laufen durch Engine und
 Replayprüfung. Die sichtbare Chronik wird in DE/EN/FR aus beiden Sichten und

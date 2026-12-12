@@ -33,10 +33,9 @@ KI-Planungsdaten bleiben unverändert.
 
 Das [Illustrationsmanifest](../../../data/card-assets/runner-preps/art/manifest.json)
 bindet alle 80 eigenen PNG-Motive an ihre Karten. Es führt die tatsächlichen
-Erzeugungs- und Bearbeitungsprompts, das integrierte ImageGen-Werkzeug,
+Erzeugungsprompts, das integrierte ImageGen-Werkzeug,
 Abmessungen und SHA-256. Die Sprachfassungen einer Karte teilen dieselbe
-Illustration. Beschriftungen, Logos und störende Bildüberlagerungen wurden
-entfernt; enge Figurenmotive erhielten zusätzlichen Umgebungsraum.
+Illustration. Der Satz ergänzt Titel, Werte und Regeln im jeweiligen Rahmen.
 
 Der [gemeinsame Quellenkatalog](../../architecture/card-rules/card-authoring-sources.json)
 führt Rahmen, Satz und Symbole. Der normale Rahmen aus
@@ -51,7 +50,7 @@ Nullkosten und variable Creditbeträge in den Regeln bleiben sichtbar.
 
 Das [Bildmanifest](../../../data/card-assets/runner-preps/cards.images.json)
 bindet 160 vollständige Bilder mit 756 × 1056 Pixeln an ihre Printing-ID,
-Sprache, aktuelle CardSpec-Quelle und den Inhaltshash. Die PNGs liegen unter
+Sprache, aktuelle CardSpec-Quelle und den Inhaltshash. Die WebP-Dateien liegen unter
 `data/local-assets/card-images/generated-runner-preps/`. Katalog, Deckbau,
 Spiel und Chronik verwenden die gemeinsame Bild- und Namenspräsentation.
 

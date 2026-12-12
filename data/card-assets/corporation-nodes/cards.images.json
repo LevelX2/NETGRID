@@ -21,21 +21,26 @@
       "printedSpecSHA256": "da5f51f45416ae45dd4db5aa521786ce4a260d3dbb75982e4b943c02e5e232af",
       "rulesTextSHA256": "322c46a037a8f944a9e154dc933d9d7139d8415b8a6487ed2e611cdbe5f262a5",
       "subtypes": ["transactions"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Transactions",
-      "header": { "rezCost": 0, "trashCost": 0 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_308_acme-savings-and-loan.png",
-        "sha256": "2efa05857b7509e339af54912fe2b6ed53028d690b569186c634011323ad9ccd"
+        "sha256": "8d8829a1874d320bea29b5f009edf67b3f4328bb9402e1e19c965f78827117ca"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_308_acme-savings-and-loan.webp",
-        "sha256": "faa9a0ca37cff60c5c98c8346efc751da3115aeecd24b8aea47ed586c61ee655"
+        "sha256": "00318b84bd9dcf4d8453693fc1468200b5a59ae36efa3a082bbe9370ee414b70"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-en-379a8ce5ab6daf0e.webp",
-        "sha256": "379a8ce5ab6daf0e02a6fb6238f13ed24660b264b8e19c109ae7b74925f55ed3",
+        "file": "generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-en-5bf6286e88347052.webp",
+        "sha256": "5bf6286e88347052dc6bc493f3415c090854084bbf0d9e65b58ef4253346f2a5",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 54,
@@ -51,25 +56,33 @@
       "printingId": "onr_v1_309_bbs-whispering-campaign",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "309",
-      "title": { "en": "BBS Whispering Campaign", "de": "BBS-Flüsterkampagne" },
+      "title": {
+        "en": "BBS Whispering Campaign",
+        "de": "BBS-Flüsterkampagne"
+      },
       "printedSpecSHA256": "4b0c661581e077dd79eec893a8a824f17b0523f3e7828e23754f75afb5fae947",
       "rulesTextSHA256": "999f0c7aa7866c99881185055a96543e43ccaf82c1a8c6d69aa2497e21d19b03",
       "subtypes": ["advertisement"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Advertisement",
-      "header": { "rezCost": 0, "trashCost": 4 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_309_bbs-whispering-campaign.png",
-        "sha256": "7a2c41412c557f33b954a66b45120170ed123e31252be284dc1cfb279c2bb2d2"
+        "sha256": "53ede1dc3ecd7492e8b80204d7108fe9c591fcf8c8505fc2db29ddb52d9b0d5c"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_309_bbs-whispering-campaign.webp",
-        "sha256": "7650e9ace73e046fc2a7f3cffd34fc795464e4f4bae09e596de5850c22549a0c"
+        "sha256": "fc949d9937bd9067575a5249e398f5bdeb6f5c978af797fdd90c1c56c556fa37"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_309_bbs-whispering-campaign-en-db089f8598215281.webp",
-        "sha256": "db089f8598215281255b22c9fece991f0a6f258d99a1eb186cf2cec1e64043c3",
+        "file": "generated-corporation-nodes/onr_v1_309_bbs-whispering-campaign-en-3b54d4eec6e339a3.webp",
+        "sha256": "3b54d4eec6e339a35ac16df8c6cdee19afa9425785c5611d3df9e5e782a74d1a",
         "layout": {
           "ruleFont": 36,
           "titleFont": 47,
@@ -85,25 +98,33 @@
       "printingId": "onr_v1_310_blood-cat",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "310",
-      "title": { "en": "Blood Cat", "de": "Blutkatze" },
+      "title": {
+        "en": "Blood Cat",
+        "de": "Blutkatze"
+      },
       "printedSpecSHA256": "66ccf1e6f269e1dfad53e56d5409633347a715a283ce2eb7fcfe4e253023e476",
       "rulesTextSHA256": "2575473b933cef7109ec022efbd766fba78aa7eab6757b402f9c878c8cb938d6",
       "subtypes": ["ai"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – AI",
-      "header": { "rezCost": 6, "trashCost": 0 },
+      "header": {
+        "rezCost": 6,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_310_blood-cat.png",
-        "sha256": "7d8c3fb3fb9be610cdf57d02250fb4e39f26b8c1e612f10f596a12602ca97810"
+        "sha256": "9d7117b4af1d1fe5bb72ca623ef0838132b573b36db83bc22a7a75c090c9561c"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_310_blood-cat.webp",
-        "sha256": "610df220a3566c85cfdb17d0d63b6f7cba3e1c0666310d43ca558cb506e41c04"
+        "sha256": "8aa4f114ccce9703d5aa53b16ad63cc8df1cb6b56ccec9bf0407bd0b2d561f73"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_310_blood-cat-en-168b2de8190aca80.webp",
-        "sha256": "168b2de8190aca807a05b5ed5ff5ce27513daabbcccffdae8738236a9f541839",
+        "file": "generated-corporation-nodes/onr_v1_310_blood-cat-en-b4d3e036c4908a27.webp",
+        "sha256": "b4d3e036c4908a270a6d13e76fc9263733ca3087f1cb200051890502ee8a5f4b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -119,25 +140,33 @@
       "printingId": "onr_v1_311_braindance-campaign",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "311",
-      "title": { "en": "Braindance Campaign", "de": "Braindance-Kampagne" },
+      "title": {
+        "en": "Braindance Campaign",
+        "de": "Braindance-Kampagne"
+      },
       "printedSpecSHA256": "0929500e9062a2c53ec8ec52dafc0a422f34155a6516893159eafc8d31672075",
       "rulesTextSHA256": "e6d44a9859a546c535c0e7d0a7fe095e4614eca3f0ebb94a7f91792a07f578e1",
       "subtypes": ["advertisement", "gray ops"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Advertisement / Gray Ops",
-      "header": { "rezCost": 6, "trashCost": 7 },
+      "header": {
+        "rezCost": 6,
+        "trashCost": 7
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_311_braindance-campaign.png",
-        "sha256": "66b2bb81bd619a3aace145d0b3937434f9e6502a26adf363c0f575962a073039"
+        "sha256": "b30fd28984ee8c13f0154def7b272e2780c95da15c83f6ce226baa78953c1484"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_311_braindance-campaign.webp",
-        "sha256": "c1a9390cadf4cb025fb2baabc43aa95ef6c96341a1ed1cce950dab1dd7ee9fcf"
+        "sha256": "5758f51e9c6edbdfa6421073290aa198e794310882f1b1536054844e0a2af812"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_311_braindance-campaign-en-c2c210828b7674ca.webp",
-        "sha256": "c2c210828b7674cab27be14d22e9daad1cc37d5284e6354e20d1aeb4813ae1b4",
+        "file": "generated-corporation-nodes/onr_v1_311_braindance-campaign-en-6fb0d4924999f27f.webp",
+        "sha256": "6fb0d4924999f27f8d17acfdc64eb7b4d87b30b583018386c14134c25439d313",
         "layout": {
           "ruleFont": 36,
           "titleFont": 56,
@@ -153,25 +182,33 @@
       "printingId": "onr_v1_312_chicago-branch",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "312",
-      "title": { "en": "Chicago Branch", "de": "Niederlassung Chicago" },
+      "title": {
+        "en": "Chicago Branch",
+        "de": "Niederlassung Chicago"
+      },
       "printedSpecSHA256": "7a473cdf8b14fe3752772387143a6175e8edefeb23dd7f02ccee0da9e532bb69",
       "rulesTextSHA256": "2be9e34bdfcfa6ef1b36061afd1173aa5d3376a7f5349a5729b4a9fb7d13286f",
       "subtypes": ["asset"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Asset",
-      "header": { "rezCost": 2, "trashCost": 1 },
+      "header": {
+        "rezCost": 2,
+        "trashCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_312_chicago-branch.png",
-        "sha256": "58138acb58a146b4fb94355a6f6059542f7e7c4c2ee30f256c261dd86ee07074"
+        "sha256": "b47d9b69a9d3cfb3199f7421ccf7a5e4e999922baf5df17f655d825cbe836834"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_312_chicago-branch.webp",
-        "sha256": "4922543827d03d28721021250a7ae2c1cce1ac40b0ca61b1d44ab735568ce0f7"
+        "sha256": "55cb4f99820c3894fb6e23499fc265f5bcf4f39545ae37e7803caa6c3b7918e7"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_312_chicago-branch-en-92dbf92b9ae8e60c.webp",
-        "sha256": "92dbf92b9ae8e60c8bbd096e805ff15215196e0b0b047a88c96c5cf80311ecef",
+        "file": "generated-corporation-nodes/onr_v1_312_chicago-branch-en-88715e63da32bfcf.webp",
+        "sha256": "88715e63da32bfcfd0cc8bda8aef81f50fea498fc77942b588cd47cf0a4a38e4",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -187,25 +224,33 @@
       "printingId": "onr_v1_313_city-surveillance",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "313",
-      "title": { "en": "City Surveillance", "de": "Stadtüberwachung" },
+      "title": {
+        "en": "City Surveillance",
+        "de": "Stadtüberwachung"
+      },
       "printedSpecSHA256": "914f139c38fe4ea67d2c4568c8398485eeab1ac863d9be1866d482ef4e83ca5d",
       "rulesTextSHA256": "dd2f284f9ec014eadfadf7d115d8525626efd237a95cb359cc3d9190886fbfc4",
       "subtypes": ["gray ops"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Gray Ops",
-      "header": { "rezCost": 1, "trashCost": 2 },
+      "header": {
+        "rezCost": 1,
+        "trashCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_313_city-surveillance.png",
-        "sha256": "5b97b717257c9beb407b0ac75dcf0c75eb9e2e1640889a58883aba7fbf73e1c4"
+        "sha256": "6a9a8d7e1820cced172eb83ac2a27484cef2b3dbac949d37220d7ef6e2d35da8"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_313_city-surveillance.webp",
-        "sha256": "b7e3866748ef367573e61eeb18bd3dd7ba036711d222829cd2e70a7c764888f3"
+        "sha256": "d447677b19a09df07035219624cbb3cd65e1ee5d94a841f0ad5089da4e9490f1"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-en-0334d5dcc6bb5114.webp",
-        "sha256": "0334d5dcc6bb511463bfbd25044bbbb20e724e987f8f007d215e86aa0b707100",
+        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-en-dd7d400a223afeea.webp",
+        "sha256": "dd7d400a223afeea2189d8050269453e99fbca409d1c99d4f4177e4798657427",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -228,21 +273,26 @@
       "printedSpecSHA256": "4deff78930bbcfdacd95e342365484933be8ffa9d6dca8e4ada55e32c2730694",
       "rulesTextSHA256": "a321510b4aecec31fa5847d7f0ffc2c11f64a200dc5723099580bcfb683e7b6a",
       "subtypes": ["asset"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Asset",
-      "header": { "rezCost": 0, "trashCost": 3 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_314_corporate-negotiating-center.png",
-        "sha256": "241807eefb55022ccfc70998ab0ef801a21435a9256fbd2958828b368b832217"
+        "sha256": "ff977acf29c8b2aadea12c29578ade2ad56c3b0bee8f389e449bdbaa5ea1626b"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_314_corporate-negotiating-center.webp",
-        "sha256": "71554627477c30e3a42d0f0cd25bd19d8db993857f613ade5e2c8b7b2324e368"
+        "sha256": "037eae63652ed1ab89dc9fa4046fbaf43f8fd348886782d19e8ab328e4879e3e"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_314_corporate-negotiating-center-en-d6862c8df0ace5c7.webp",
-        "sha256": "d6862c8df0ace5c7850f9ca2b73be0c2d773308dc2d1258fce18740158d96d7f",
+        "file": "generated-corporation-nodes/onr_v1_314_corporate-negotiating-center-en-f24eb62ee0d79795.webp",
+        "sha256": "f24eb62ee0d79795ad0651ee3f973d417efab6c3a3f732efc8a52c482148ca44",
         "layout": {
           "ruleFont": 36,
           "titleFont": 42.5,
@@ -265,21 +315,26 @@
       "printedSpecSHA256": "3a9ac5511d537365f5f5a1c1e954a44f3bf8396a54cefdc116aa4ea1769dd1d2",
       "rulesTextSHA256": "b31be93f853325c02f62ebbfd3bf13ddcdda78db471a231a004a9a7887ca3546",
       "subtypes": ["ambush"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Ambush",
-      "header": { "rezCost": 2, "trashCost": 0 },
+      "header": {
+        "rezCost": 2,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_315_corprunners-shattered-remains.png",
-        "sha256": "c5f007811d40dff2a04ed4a4151094f6f3a6de537d9045d637547e16cab3e053"
+        "sha256": "8f2b2df1091f8f0537ad8aeb4c3dc230db7891ec16f82cd84aa8c69a46608de2"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_315_corprunners-shattered-remains.webp",
-        "sha256": "a3c1e19a02f370d95f07bd62dc01a414d869027092af7b58124753955cc0890a"
+        "sha256": "e998f54a83713a027bfe6ca39a4d048b295f8f2e90caeb368d2723593c72189b"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_315_corprunners-shattered-remains-en-75e9f23305662e3f.webp",
-        "sha256": "75e9f23305662e3f3c8f926bbb746498dee2ad4cba97840b10da1835795443ca",
+        "file": "generated-corporation-nodes/onr_v1_315_corprunners-shattered-remains-en-bda50c48f2636374.webp",
+        "sha256": "bda50c48f2636374ed4a25bd7444b5c61b82167dc246b98538d07964da90b7dc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 38,
@@ -295,25 +350,33 @@
       "printingId": "onr_v1_316_cowboy-sysop",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "316",
-      "title": { "en": "Cowboy Sysop", "de": "Cowboy-Sysop" },
+      "title": {
+        "en": "Cowboy Sysop",
+        "de": "Cowboy-Sysop"
+      },
       "printedSpecSHA256": "d0981dce1c7d932704b51f3f47333a578090c164a6bcb66b42f368382d3a24b6",
       "rulesTextSHA256": "d62aac33b9952f3be33aab666d47a48ad2ff824efe8d1a7ad7d006df198bbcc4",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 0, "trashCost": 3 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_316_cowboy-sysop.png",
-        "sha256": "3d6a152f4a5476bb7e2da5a6b88615639d469c73c588e9d1babbd2c8b3c1e1d3"
+        "sha256": "cb077f7d3a9f9f8289a5fa8acd5ded9c9bae7d9ac3c16d9c8f751d013ef81e57"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_316_cowboy-sysop.webp",
-        "sha256": "b4039e23c7c05a0522ac0af18df2d3f7b137d5cde4ea2029ca0e0d3aae115a57"
+        "sha256": "8d49ca998ed6a3ff9ab0394b6b9bbfa6f040c1211ca12777c148366ea7cfb309"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_316_cowboy-sysop-en-67c33bf42404020e.webp",
-        "sha256": "67c33bf42404020eadbdce0c8a10544e089c0d8abf3c3eaa67ad16cc0c7a6aa9",
+        "file": "generated-corporation-nodes/onr_v1_316_cowboy-sysop-en-10abe6a219b18a28.webp",
+        "sha256": "10abe6a219b18a2832bfc2351d6fdb7b75232d1fc6a564afcd674960f05d12d0",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -329,25 +392,33 @@
       "printingId": "onr_v1_317_data-masons",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "317",
-      "title": { "en": "Data Masons", "de": "Datenmaurer" },
+      "title": {
+        "en": "Data Masons",
+        "de": "Datenmaurer"
+      },
       "printedSpecSHA256": "224ee5ce30e3375808bb5ce4f8146fde2f59f587d5c87dc084298c6a343e2296",
       "rulesTextSHA256": "3e9c873cc1b4b4a66f3e9e62b04d3d2a80805e6827c9b5b0c42d138e535032c9",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 1, "trashCost": 1 },
+      "header": {
+        "rezCost": 1,
+        "trashCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_317_data-masons.png",
-        "sha256": "6d3fecd5f2ccd61fe3f70181aa930707f54dfd0ba7b045235399958963d638af"
+        "sha256": "6482c92b988c05ee491fc47790bb6d6ede89d08e3a7ea9822725b059aac1f7b8"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_317_data-masons.webp",
-        "sha256": "640392d2d28b1616616e1143a1a21a21de24a42c085fd985522aa457bd2cce3b"
+        "sha256": "1d46617e779c8c9e58f9564487856c94175ce82094f4425e81cc1dd8acf5e7ae"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_317_data-masons-en-61d9bd7a1b52872e.webp",
-        "sha256": "61d9bd7a1b52872e8b272cccd95216a9e9b3e1038cb3affd80f262c761f048a8",
+        "file": "generated-corporation-nodes/onr_v1_317_data-masons-en-a747b45f03fb9366.webp",
+        "sha256": "a747b45f03fb93661d34a329ce256dcc578f67dbc86953a397e883e2df8dd8e8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -370,21 +441,26 @@
       "printedSpecSHA256": "bc5ebf514fd0f364849375cf29ab56f6af68d34a323ca11ab607ae91f729357d",
       "rulesTextSHA256": "989a74878187d54280443d96182d1861fd8d7417929a2ddb40efc76c0034250c",
       "subtypes": ["gray ops"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Gray Ops",
-      "header": { "rezCost": 2, "trashCost": 1 },
+      "header": {
+        "rezCost": 2,
+        "trashCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_318_department-of-truth-enhancement.png",
-        "sha256": "1001d421940788f8289149091075f576a878b3436e6f300b97f9c8118a9acfc1"
+        "sha256": "4581f8b7fd59f82191327d8f8f1f2b7ccae5d1056e8500e4552c413f612ed783"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_318_department-of-truth-enhancement.webp",
-        "sha256": "4b0c0f504537725679b20543db21cd1613a9ce8152a320efff94cba7c47d827e"
+        "sha256": "f812378852a1b64dcf3535e6b811d48ce0cc6861adff0b8f4243b492f4885223"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-en-94bf21d3ddb6876b.webp",
-        "sha256": "94bf21d3ddb6876b04640f8cead06f8270c782c63c1c5c4bc860365689b615f3",
+        "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-en-188e99f08abc1d7c.webp",
+        "sha256": "188e99f08abc1d7ccc34848a0481574bf510a86014a28f9c2cfa8e982f504ac0",
         "layout": {
           "ruleFont": 36,
           "titleFont": 38,
@@ -400,25 +476,33 @@
       "printingId": "onr_v1_319_disinfectant-inc",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "319",
-      "title": { "en": "Disinfectant, Inc.", "de": "Desinfektion AG" },
+      "title": {
+        "en": "Disinfectant, Inc.",
+        "de": "Desinfektion AG"
+      },
       "printedSpecSHA256": "18769791b97df7a4edf42a8cf990c46a23424902826927b7210acbfe789037c4",
       "rulesTextSHA256": "b26a3d9bf1c69f2f7fcb4a436ebcf83d7c4345ba9902c1a753a0f1c9579c0de1",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 0, "trashCost": 4 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_319_disinfectant-inc.png",
-        "sha256": "74b7f351d7f0f1ca66eee24d169cb5e41155dcc52e0586bc902c3c41385b5b8e"
+        "sha256": "2938ce92cdad1d91417d3632564cd3c1db478910e90d4d78d34d971ec0989b54"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_319_disinfectant-inc.webp",
-        "sha256": "1be2f725fffb15359beb6732255026e162fa7740650afc809f4143b42390e1e1"
+        "sha256": "bcc00fc877a442f6aef9cac43ad21c5229e91001b3954700f4e94dcc83115598"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_319_disinfectant-inc-en-1056cfdf2372059f.webp",
-        "sha256": "1056cfdf2372059f51ffcb90f4490a63bffbdd2ddf4c02a1c7d12c7c581dd01d",
+        "file": "generated-corporation-nodes/onr_v1_319_disinfectant-inc-en-2a26eca8a4818ef5.webp",
+        "sha256": "2a26eca8a4818ef5834432399f46a0b9af63b7dc4559096be84cd8799eb09090",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -434,25 +518,33 @@
       "printingId": "onr_v1_320_encoder-inc",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "320",
-      "title": { "en": "Encoder, Inc.", "de": "Encoder AG" },
+      "title": {
+        "en": "Encoder, Inc.",
+        "de": "Encoder AG"
+      },
       "printedSpecSHA256": "8b61f5e7b39de4f5fe76bc95e6f3986743826cb15b06488e09c9f2961114d146",
       "rulesTextSHA256": "20f697ea973829ee7bf8ed9b9a7efb22d1df12b8e0a7b0cd9dfc16180cadcb3e",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 0, "trashCost": 1 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_320_encoder-inc.png",
-        "sha256": "4bf2edb058e713531810d4396ef9f07d2c198fec2a165ac4d87313b644d8ae27"
+        "sha256": "c4116bf50582536a2bf9c62fb51fff0959788e7995730130e0822e7c819812f9"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_320_encoder-inc.webp",
-        "sha256": "e0250d22188576a03458886e68315ea31165e289ab5cd2fc4340d1125dcc4923"
+        "sha256": "90d937402e43a8f41eaa12b67917d93bd39a85e46ad654f189e70255946bd39c"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_320_encoder-inc-en-7d526d7ec63e7e50.webp",
-        "sha256": "7d526d7ec63e7e50b89f71ee0ec564c225ab9060228d991702b80053bced5bcd",
+        "file": "generated-corporation-nodes/onr_v1_320_encoder-inc-en-7102349cd5781c62.webp",
+        "sha256": "7102349cd5781c62b89e15ced6dd36703af27def9132b465b6d0fcba971bfc54",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -468,25 +560,33 @@
       "printingId": "onr_v1_321_esa-contract",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "321",
-      "title": { "en": "ESA Contract", "de": "ESA-Vertrag" },
+      "title": {
+        "en": "ESA Contract",
+        "de": "ESA-Vertrag"
+      },
       "printedSpecSHA256": "8d26358de8bedd33e45cfe43c4d8698259c7c0d263ff9a47a58e5a65382282bb",
       "rulesTextSHA256": "0e88a9e77587962228ade3a311310c97613e43f102f37eb5e925ce9a2a8c894f",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 0, "trashCost": 3 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_321_esa-contract.png",
-        "sha256": "643380f0afb7beafecc5cc3d2f99c6997795bff2c0874ad71a90d4477a26ec03"
+        "sha256": "582a79137354e12c926aabc4ba91c18b6de37eecf819fd10cb4cfffa3469ccd4"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_321_esa-contract.webp",
-        "sha256": "0aa7738d9a104b9e9618182646b70e4313a2993c9450d84d28f15ec9e8f6011b"
+        "sha256": "0249ab8539b817508db837b9f877031aaa21b6d8f413f84d99bcc0b13768e818"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_321_esa-contract-en-1c20d73a87ee03c1.webp",
-        "sha256": "1c20d73a87ee03c192ccaba86ddd6cc54dd89e754d9f97468fd6bbbb6b2f2d2e",
+        "file": "generated-corporation-nodes/onr_v1_321_esa-contract-en-8bc054fad2c1d886.webp",
+        "sha256": "8bc054fad2c1d8862fa425b6552ed367d30958c6fe2ad6749d9c9712edbd07ce",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -502,25 +602,33 @@
       "printingId": "onr_v1_322_euromarket-consortium",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "322",
-      "title": { "en": "Euromarket Consortium", "de": "Euromarkt-Konsortium" },
+      "title": {
+        "en": "Euromarket Consortium",
+        "de": "Euromarkt-Konsortium"
+      },
       "printedSpecSHA256": "8b7a7b53eab8f0cd65c71de7a483a99d9a38db91b1b97d41d84eb720edb39653",
       "rulesTextSHA256": "2e7cf3a0a178e94c93cfa86e23ed72b11bb10b5f0ef19e07e6355c2ff122e511",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 2, "trashCost": 4 },
+      "header": {
+        "rezCost": 2,
+        "trashCost": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_322_euromarket-consortium.png",
-        "sha256": "f2a9b4598303a8d350a0fa169507cb9586c1988b4dcba6d1a70f74cbd8e33b99"
+        "sha256": "535e106bda5680f76de444059184befd99d5d9203bf976b24c9b3232dcb3a6e6"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_322_euromarket-consortium.webp",
-        "sha256": "1f5e2b2334e022ef93bf51e962f9be0fa2b17afd7ce01505981286195e78ee2a"
+        "sha256": "c63686c4bcc2cac2daa46e486cffa578550e42977a0261fd8e10e131df19990e"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_322_euromarket-consortium-en-431dac1a23ffba39.webp",
-        "sha256": "431dac1a23ffba39d5e6c3bfd15a1a01d4252ce23a69c6e922d0fbd01ab1a62d",
+        "file": "generated-corporation-nodes/onr_v1_322_euromarket-consortium-en-b047e2a51c359cdc.webp",
+        "sha256": "b047e2a51c359cdc50147c610f1d2e3edf28c01d0d6e078e244557624e5bfb05",
         "layout": {
           "ruleFont": 36,
           "titleFont": 52.5,
@@ -536,25 +644,33 @@
       "printingId": "onr_v1_323_experimental-ai",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "323",
-      "title": { "en": "Experimental AI", "de": "Experimentelle KI" },
+      "title": {
+        "en": "Experimental AI",
+        "de": "Experimentelle KI"
+      },
       "printedSpecSHA256": "d5db82bef84dac39bf0fe1de66cf555677d18fb776bae835f3b76d14bdd4b271",
       "rulesTextSHA256": "863040cd7be8a8423eefc198c99c0c012502c1361579cf2f5fea0ddbe9c9b14d",
       "subtypes": ["ai", "ambush"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – AI / Ambush",
-      "header": { "rezCost": 2, "trashCost": 0 },
+      "header": {
+        "rezCost": 2,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_323_experimental-ai.png",
-        "sha256": "0980a8136d83ce8702fb309931a099a8579cfc13021f1dfe4237f272a8eec39c"
+        "sha256": "75aaba84764ae832d31ed9d12509304376afda4f1f07c5829fe82dd4a8a7d018"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_323_experimental-ai.webp",
-        "sha256": "be6091c13a19957c7c620234c017aa91ceba1fc65059d1ca9e65a73a57ebed4b"
+        "sha256": "5063dc9987ac25a015e186116641dda39be02c93ad082366809fcd4e67f8d2fc"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_323_experimental-ai-en-0c3d622e6db2a9b1.webp",
-        "sha256": "0c3d622e6db2a9b13ad54a2f74ec9629c895a95d6966bcdbfb43ca6e7daabc73",
+        "file": "generated-corporation-nodes/onr_v1_323_experimental-ai-en-263a0a883a3df58d.webp",
+        "sha256": "263a0a883a3df58d9e25f6cbaeafc327d4f545ff8f06cb87798fcd628d9bfdb1",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -570,25 +686,33 @@
       "printingId": "onr_v1_324_fortress-architects",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "324",
-      "title": { "en": "Fortress Architects", "de": "Festungsarchitekten" },
+      "title": {
+        "en": "Fortress Architects",
+        "de": "Festungsarchitekten"
+      },
       "printedSpecSHA256": "08bc5f07cbbc87d721628579a38ce0d56e217ffc2fd859fd1cf29f00d731d5a7",
       "rulesTextSHA256": "f41d17bc24188df732c22e1faf4d61a27bfed35a3c92d5281601a0500a7a91d4",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 0, "trashCost": 3 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_324_fortress-architects.png",
-        "sha256": "a56ba3e1d224fa0a90e1a75d6f1007d5f7175ba49bf611d1627d2421b004ff7a"
+        "sha256": "e52ac0c110ba919d977131c8e66ed0c9f9078174be43ce7e9da8fc1d95fd1f99"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_324_fortress-architects.webp",
-        "sha256": "a17a9350163474dd3ebb935fa0bd23ba724e9891e08b5d2e3af444dd188fcf3c"
+        "sha256": "9a0ce6628e06a1c90983cc6b4554bf4e6076468dfd21fd88d28aa13e0dfb30a1"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_324_fortress-architects-en-7f4657374f9c5af6.webp",
-        "sha256": "7f4657374f9c5af6dcfa6879ddbdff8ec0e036bff5f6bda3b1ddfdcce03a62c5",
+        "file": "generated-corporation-nodes/onr_v1_324_fortress-architects-en-3d3646eff8e4c3ac.webp",
+        "sha256": "3d3646eff8e4c3ac520265ab4d4d2380b38c5c161d4d35419b9a459524540cf8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -611,21 +735,26 @@
       "printedSpecSHA256": "86d3936ba6a5bf6c6e4de551e4582c8fb8bc49949dbbba9d578fb7b059b59b9e",
       "rulesTextSHA256": "a70d88f39ca6b5beedc78364d12b8107377c059192ccbaaf1e8b9bdbefc72644",
       "subtypes": ["asset"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Asset",
-      "header": { "rezCost": 0, "trashCost": 2 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_325_hacker-tracker-central.png",
-        "sha256": "603254464322c61b523fad07c69b1a6f1e8c139c302cae0b57c5b5dcf75ee5bc"
+        "sha256": "a4a399432c913b953f376fe41cb61e4e9a65ff07879d1ae861871533dcd169e5"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_325_hacker-tracker-central.webp",
-        "sha256": "1b5eabea0247e2141343415cc7aca58575b1696d6d52bb03f221ed172e396930"
+        "sha256": "e72c6dbc91590eb50e3c7e607449f93af3133688e86996ca61ab4c099488f195"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_325_hacker-tracker-central-en-7f2130bd1289ff7d.webp",
-        "sha256": "7f2130bd1289ff7dc08e3bac67156a00a8d15ebc21b3de183aeef548aa8c5d88",
+        "file": "generated-corporation-nodes/onr_v1_325_hacker-tracker-central-en-5976effb2fa1ee13.webp",
+        "sha256": "5976effb2fa1ee132c0947fe73d81ffb803b1bbcc742383393801ee48971f9fd",
         "layout": {
           "ruleFont": 36,
           "titleFont": 54,
@@ -641,25 +770,33 @@
       "printingId": "onr_v1_326_holovid-campaign",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "326",
-      "title": { "en": "Holovid Campaign", "de": "Holovid-Kampagne" },
+      "title": {
+        "en": "Holovid Campaign",
+        "de": "Holovid-Kampagne"
+      },
       "printedSpecSHA256": "6cbbb9022a4205e2d8d23cbe3e612e9b4c32ff8a396afe3dd0fbf9e0cc150e44",
       "rulesTextSHA256": "f28c4326eecdc791a3209e368ecb2971aa5a5d7c249904ec3d06d4f09465c8f6",
       "subtypes": ["advertisement"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Advertisement",
-      "header": { "rezCost": 4, "trashCost": 7 },
+      "header": {
+        "rezCost": 4,
+        "trashCost": 7
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_326_holovid-campaign.png",
-        "sha256": "dad01b4a042ac49175e1482727a3a37c33cc3ec7306d432aa3ee687ba931e9d4"
+        "sha256": "1259dd01febe37fbefbc43b4bb7cf87e13ef11dbe6c5252e6029e0fd639c551b"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_326_holovid-campaign.webp",
-        "sha256": "d4923d34b64a4fc9217eb67f6225d914204b48ad7d806d4d41282d3876c24cdc"
+        "sha256": "2e82656799c6f3086ec073864eba15746571157bb7134644014eaebd46bafdaa"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_326_holovid-campaign-en-f1a3a4f957125629.webp",
-        "sha256": "f1a3a4f957125629f6d3ee87def3fb5e36f63a4502e8112a9ecfd6a382adee54",
+        "file": "generated-corporation-nodes/onr_v1_326_holovid-campaign-en-8bfa9d9aca2e178d.webp",
+        "sha256": "8bfa9d9aca2e178d50fbae9ac9dfc69417991cf97402b9920c17220b4fae6be7",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -675,25 +812,33 @@
       "printingId": "onr_v1_327_i-got-a-rock",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "327",
-      "title": { "en": "I Got a Rock", "de": "Ich hab einen Stein" },
+      "title": {
+        "en": "I Got a Rock",
+        "de": "Ich hab einen Stein"
+      },
       "printedSpecSHA256": "3a8b692e2e44e612b599907ad40c13f617b11387f8b6be12c642ec7caf1d6925",
       "rulesTextSHA256": "f7b568873e01e857e2a2e032d95907c81584ba65e2d2d8270049972a74079c40",
       "subtypes": ["black ops"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Black Ops",
-      "header": { "rezCost": 3, "trashCost": 2 },
+      "header": {
+        "rezCost": 3,
+        "trashCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_327_i-got-a-rock.png",
-        "sha256": "eb5c525ad0b389a57b08bf6ebbb943d7eed6d983de2cb008154f48eba8687f55"
+        "sha256": "ab52e8a6c97d7fcebbe6bd8b6e64f522949bfee762e65bf499fa908728d983d5"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_327_i-got-a-rock.webp",
-        "sha256": "c87fb0cee0b1b28f6475d6a3c47ff701d64b33728650d7b220689ceb7c94c2bb"
+        "sha256": "c44edb3e26e52537487e8c08ad69a7839d0f4bbba21ceaa0afb512cab0363432"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-en-34a9ab0f17de7ab5.webp",
-        "sha256": "34a9ab0f17de7ab5c1cd1cd08b4a79a332401e31e5abae7df4ec275bde8945c1",
+        "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-en-bede1f5948c3fef5.webp",
+        "sha256": "bede1f5948c3fef544ca2084f0c101d6802230eef0038bd6dbb108c374498fa2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -709,25 +854,33 @@
       "printingId": "onr_v1_328_information-laundering",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "328",
-      "title": { "en": "Information Laundering", "de": "Informationswäsche" },
+      "title": {
+        "en": "Information Laundering",
+        "de": "Informationswäsche"
+      },
       "printedSpecSHA256": "d6932bbb7cb0bbc37345060e845a59c6a2bbf2f59085293738eb4ed30fa32337",
       "rulesTextSHA256": "9aec9d57f409078f6838ec90daab3d1fb26523c52e511b34049129b58c2cbcef",
       "subtypes": ["transactions"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Transactions",
-      "header": { "rezCost": 0, "trashCost": 1 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_328_information-laundering.png",
-        "sha256": "dee1eb7e709fc544171270a036ae5131fb518d8e3f019be1684a177e6ab64925"
+        "sha256": "47471654cbfe79d1079644e893719f621c115c2660d05b3b60e07d6d44225c95"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_328_information-laundering.webp",
-        "sha256": "38dbdf0703d1f49ff09f79e1ba045f0d9eea0e02c2bbdf0753b9ae9443dcdd17"
+        "sha256": "b5ed1d2ce702dccd4ea6dda99588076682f92ffcbf7991e8257a0d1636bd93c1"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_328_information-laundering-en-b564b7fc52dc0ae0.webp",
-        "sha256": "b564b7fc52dc0ae0a1a8437c6fbb8013da32052495c51d81087deb7b0c85d210",
+        "file": "generated-corporation-nodes/onr_v1_328_information-laundering-en-bfa0c0f6c01cca64.webp",
+        "sha256": "bfa0c0f6c01cca648e74359ea235babcda091b4f694678d53be7fe18410bef08",
         "layout": {
           "ruleFont": 36,
           "titleFont": 53,
@@ -743,25 +896,33 @@
       "printingId": "onr_v1_329_investment-firm",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "329",
-      "title": { "en": "Investment Firm", "de": "Investmentgesellschaft" },
+      "title": {
+        "en": "Investment Firm",
+        "de": "Investmentgesellschaft"
+      },
       "printedSpecSHA256": "a34359c168e14cb38e7f92b5bebfd87abb0c1254fea92c2476e0e63d72b3bc8b",
       "rulesTextSHA256": "3372f7f04353b91ae177fbb5250072ed6ac23c4f1465e1d34e200e316d78b27d",
       "subtypes": ["transactions"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Transactions",
-      "header": { "rezCost": 1, "trashCost": 2 },
+      "header": {
+        "rezCost": 1,
+        "trashCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_329_investment-firm.png",
-        "sha256": "87f24deba21adb36b1c088f86a317ebb143406c67cf6db545b41cc54008b8b4b"
+        "sha256": "049fed073c1dbd7c790b1666cd65180e172ee76760af5ae2f456e3f27a396f00"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_329_investment-firm.webp",
-        "sha256": "8627da725f72fd762001b4a99b6375b223d1f7c2b10c4eb10b1a9b5fbc956ebd"
+        "sha256": "1372e36542fa43daeea1b26f1412ac969fac5156c616c156c99db487ce658c32"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_329_investment-firm-en-7a9f925d58801534.webp",
-        "sha256": "7a9f925d588015341c4a8cf78222f75fe6964b71ffd94f4ad9803786cd65c107",
+        "file": "generated-corporation-nodes/onr_v1_329_investment-firm-en-2c31da1445de9684.webp",
+        "sha256": "2c31da1445de9684fddb862fb448122821c6462aa1873204df9d61341ce79cc3",
         "layout": {
           "ruleFont": 32,
           "titleFont": 57,
@@ -777,25 +938,33 @@
       "printingId": "onr_v1_330_krumz",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "330",
-      "title": { "en": "Krumz", "de": "Krumz" },
+      "title": {
+        "en": "Krumz",
+        "de": "Krumz"
+      },
       "printedSpecSHA256": "b2416e725e1ab8bdf13bf63ac8b7c27f03de6175d23781a285f6cbbf2af9d9b1",
       "rulesTextSHA256": "9660e2cb9a957c7d3dd7bfdd824c577906a32461a4d10f50036df543acd84eed",
       "subtypes": ["ai"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – AI",
-      "header": { "rezCost": 0, "trashCost": 2 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_330_krumz.png",
-        "sha256": "d7c4d9da1004ad239affe5d01072308a1ef1a407a1a0f01c05e6e16ff4f4f4a7"
+        "sha256": "efbebc3cb9e1e8cb3e4e09c96228800103574357ab730edcb92390d749078aa5"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_330_krumz.webp",
-        "sha256": "02c97d3f9aefd63efbae38a25488dd81b148982735acde531ddd1e2722c1d87e"
+        "sha256": "a6125c8032d81e82ab880d09f230d547e000f461921bc0a22dc484f30b1208c1"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_330_krumz-en-5a97c250de945908.webp",
-        "sha256": "5a97c250de94590895f48141e1267efe5698e7cf3a62cdf22b561451a28ca4b0",
+        "file": "generated-corporation-nodes/onr_v1_330_krumz-en-f9cba3d163c34d1e.webp",
+        "sha256": "f9cba3d163c34d1ece655c6f96a6979936f941539497ffc4f7ff61041b4b5301",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -811,25 +980,33 @@
       "printingId": "onr_v1_331_nevinyrral",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "331",
-      "title": { "en": "Nevinyrral", "de": "Nevinyrral" },
+      "title": {
+        "en": "Nevinyrral",
+        "de": "Nevinyrral"
+      },
       "printedSpecSHA256": "8c3277467c8ce363fd438ed075a923a555a6c40f19b9609d1c8739b461603b8c",
       "rulesTextSHA256": "7b5925c2415f35ceb0cdb0bbe35fb433d1a2ae11f3964ae99a98d546f8c1c433",
       "subtypes": ["ai", "unique"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": true,
       "typeLabel": "Node – AI / Unique",
-      "header": { "rezCost": 3, "trashCost": 5 },
+      "header": {
+        "rezCost": 3,
+        "trashCost": 5
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_331_nevinyrral.png",
-        "sha256": "35666f6e18d24f6c28e0a20f25812bdb9d8012960c5641ba5fe9b6c8c85f951c"
+        "sha256": "5e8b1bcf04b119cbb8ef8f671764f87227efe6a716a22a59d780963c47c4f1b7"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_331_nevinyrral.webp",
-        "sha256": "d2ed8341b8074773ad5d9a4973b3650c9a992f7a140273d86bc02feb2b31a3dc"
+        "sha256": "49e529a0e67379625a742e95d77dc81ed21ba81dc7c5e6e69a957918558c4c10"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_331_nevinyrral-en-7f4ff17739fff43b.webp",
-        "sha256": "7f4ff17739fff43b324d05856b29e399d71366679063357851d92f0eb9c96b65",
+        "file": "generated-corporation-nodes/onr_v1_331_nevinyrral-en-ebdad87f4ccddab1.webp",
+        "sha256": "ebdad87f4ccddab105c781b5055a18fdcdd43333e101aa9f11129d89914e5e55",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -845,25 +1022,33 @@
       "printingId": "onr_v1_332_newsgroup-taunting",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "332",
-      "title": { "en": "Newsgroup Taunting", "de": "Newsgroup-Provokation" },
+      "title": {
+        "en": "Newsgroup Taunting",
+        "de": "Newsgroup-Provokation"
+      },
       "printedSpecSHA256": "99bb8d92ccc4fba831f6a9b17925d82ee5920ed31a0c052afd6014f4c25692fb",
       "rulesTextSHA256": "d9b711e7bc3ffe334c18a266ffe94d6907a6ff26e2590e3be75066d1f36ae59f",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 1, "trashCost": 0 },
+      "header": {
+        "rezCost": 1,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_332_newsgroup-taunting.png",
-        "sha256": "08a4b559e4519ced25a62ae3b46ac5240813db54c7ba4c2a76df6f073132999a"
+        "sha256": "4cead1899fa4aa621de53f98eef5106fc5dffe97be6c1c4162188d8f34c82b90"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_332_newsgroup-taunting.webp",
-        "sha256": "c7d465eb55a0fa8f039582c08fa4af08135dda28eadd0e010001b65dcac008f9"
+        "sha256": "ec6b6b997e33ad7cbc09e67db24c2c3e12744fc4bffe895ee368233627406513"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_332_newsgroup-taunting-en-8b084da481c80245.webp",
-        "sha256": "8b084da481c80245841c3c5c6ea4bcf7ce8787e4b98de88d1b678105630194cb",
+        "file": "generated-corporation-nodes/onr_v1_332_newsgroup-taunting-en-3afc0255a2982df9.webp",
+        "sha256": "3afc0255a2982df9aa621b49fe29a3511adc538883e5fefc17f4e992ee581112",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -886,21 +1071,26 @@
       "printedSpecSHA256": "75a183f6a73ab4c621257f6f11baca1d87d4346e1fe100ebdf33b526d91f2a15",
       "rulesTextSHA256": "21ca11b5a886eeee27a2e0e37e959ae0b5677da1b29e421c67e48b4a1245ba54",
       "subtypes": ["gray ops"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Gray Ops",
-      "header": { "rezCost": 0, "trashCost": 1 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_333_omniscience-foundation.png",
-        "sha256": "c21b5665d440356bbe0d2492a7d575a81ab4af07427915cacd42be466a6af538"
+        "sha256": "e952b516313b9fff573a78f0246cdd5ef178cf9776cf92e0136ce41ed3079753"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_333_omniscience-foundation.webp",
-        "sha256": "db5464e07b65310daf15ad39a2a606d524e342dcc36f2c5faa2fb2ab5c2320d3"
+        "sha256": "ca927cb631cce920dfe66873bf0d2c9e4d6ceb3c94262ba8ee15e312fc985288"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_333_omniscience-foundation-en-d83e5f0755733fab.webp",
-        "sha256": "d83e5f0755733fab06ef8dc6803268c46f38f62ae99531b8e3402bb645139a50",
+        "file": "generated-corporation-nodes/onr_v1_333_omniscience-foundation-en-dc162149dd606055.webp",
+        "sha256": "dc162149dd6060556fb502861b33d840e0f824f0b622c8343724d913119e4196",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50.5,
@@ -916,25 +1106,33 @@
       "printingId": "onr_v1_334_pacifica-regional-ai",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "334",
-      "title": { "en": "Pacifica Regional AI", "de": "Pacifica-Regional-KI" },
+      "title": {
+        "en": "Pacifica Regional AI",
+        "de": "Pacifica-Regional-KI"
+      },
       "printedSpecSHA256": "ec4332ec3495efcc0ad508b64a3c2d5e1f7a69964a31474f7c6615d226987004",
       "rulesTextSHA256": "5bf275c4c8f6e633f8b8857508ab4ab14cbb53c4460cdb2ed33d49b96286d0f1",
       "subtypes": ["ai"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – AI",
-      "header": { "rezCost": 0, "trashCost": 0 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_334_pacifica-regional-ai.png",
-        "sha256": "e5a4df03b793f17fa2118dee5bf10d7e69aef29f41226b1a8345caa7bc32cb80"
+        "sha256": "80b2449fae5db384a4639179142b4415129fcce93eb32b03195c6986dcecc9de"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_334_pacifica-regional-ai.webp",
-        "sha256": "05e147fc10e46f87d8e2a6c70a7f7a85ae0b656ad8818a71870ccaee737b5865"
+        "sha256": "61c935e19e126ba6d971951e4d01026d8e896e4c90bd735d6f3cfcb01c1f43c1"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_334_pacifica-regional-ai-en-e2464672af7e8425.webp",
-        "sha256": "e2464672af7e84257d6ad5db26ce70970e5d209f574c9dc53f56a9d92659f46a",
+        "file": "generated-corporation-nodes/onr_v1_334_pacifica-regional-ai-en-958feaa3aad205a5.webp",
+        "sha256": "958feaa3aad205a5311e5d7d356ffb4fe49dcc4468a3272de77804bd2d5ab496",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -950,25 +1148,33 @@
       "printingId": "onr_v1_335_remote-facility",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "335",
-      "title": { "en": "Remote Facility", "de": "Außenanlage" },
+      "title": {
+        "en": "Remote Facility",
+        "de": "Außenanlage"
+      },
       "printedSpecSHA256": "2b361677381f0ca5ed43a532a0d60c00b71c5cddf3b17ca0bb7cbf06386cf5d4",
       "rulesTextSHA256": "5c70137601a7e5a003b264e306ffbc11ff020977722b99b04f6cf94280e1949e",
       "subtypes": ["asset"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Asset",
-      "header": { "rezCost": 5, "trashCost": 1 },
+      "header": {
+        "rezCost": 5,
+        "trashCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_335_remote-facility.png",
-        "sha256": "755d5945b42afa2eb3b4a7fa7a46b6ec0c5e5298553fc4814e4326ad411732a0"
+        "sha256": "f0c5214c3f0869f92330800bfd2ac35dd3cac5ce188aa45d514fd1f74d3b34b8"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_335_remote-facility.webp",
-        "sha256": "1f3a2a2e22847a762c20fd64757932c0df5d51661a18b66e7e81250174bd8e5d"
+        "sha256": "bc4c91d92d9fbc6db79d7f9480e5eb9532dd7ed98018e7e43ccc272a1e074007"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_335_remote-facility-en-333b22e54212d2ab.webp",
-        "sha256": "333b22e54212d2abafe9c03f1860c816cdb42ddc32a9124fdc37479bd1cb5b50",
+        "file": "generated-corporation-nodes/onr_v1_335_remote-facility-en-65139d20608580d8.webp",
+        "sha256": "65139d20608580d83339ac2c7c6b85da3f9e9c3a72ba0a4d84aecd9e4985099e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -984,25 +1190,33 @@
       "printingId": "onr_v1_336_rescheduler",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "336",
-      "title": { "en": "Rescheduler", "de": "Terminplaner" },
+      "title": {
+        "en": "Rescheduler",
+        "de": "Terminplaner"
+      },
       "printedSpecSHA256": "2c618cbb414e6bedec7b4b42aafaa8add96f8bf072f82a8bdbfc6e9b855a200c",
       "rulesTextSHA256": "bd82a5f29d30c6c2529c6edfd158be4aa74a0a714ee9b7cbcc36537678e76f86",
       "subtypes": ["gray ops"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Gray Ops",
-      "header": { "rezCost": 0, "trashCost": 3 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_336_rescheduler.png",
-        "sha256": "99791f21cd0055f6dd704ffb4ae47cb54324d9ee8f0c44c601013b4c841fedbc"
+        "sha256": "bcbb3ea8ed2297726be94af97078730dbbdb1d912c9d0014e57f73e169eb6020"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_336_rescheduler.webp",
-        "sha256": "db5a70c11346cc9fc1fbf4431785570cbb62562123a1101c01fd862b5f573a4f"
+        "sha256": "c133d77acf4194843bccd59fcf6d73a399ca74cf9d26572cd2f13209e5ced29d"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_336_rescheduler-en-f5946b9914cdfdb8.webp",
-        "sha256": "f5946b9914cdfdb8f7b3c5008bdf3da1a5749b3ac221bf63f68d5fbeada7781c",
+        "file": "generated-corporation-nodes/onr_v1_336_rescheduler-en-b874fb3f1a0b4dad.webp",
+        "sha256": "b874fb3f1a0b4dade8cfbb572708ffa5ca137fff38fa35191bd697a86c95ef27",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1018,25 +1232,33 @@
       "printingId": "onr_v1_337_rockerboy-promotion",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "337",
-      "title": { "en": "Rockerboy Promotion", "de": "Rockerboy-Promotion" },
+      "title": {
+        "en": "Rockerboy Promotion",
+        "de": "Rockerboy-Promotion"
+      },
       "printedSpecSHA256": "e07dea19915fcecacb63aa59e8476f08ccd70ef45c4e8268b63c2012126f4384",
       "rulesTextSHA256": "62612dd9803366b54630a813395da8856fd7960fffcd9b51220e6852ee9db41e",
       "subtypes": ["advertisement"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Advertisement",
-      "header": { "rezCost": 4, "trashCost": 3 },
+      "header": {
+        "rezCost": 4,
+        "trashCost": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_337_rockerboy-promotion.png",
-        "sha256": "f80505e34ceec4fc52e7ae16a5d85625f06825a6edd656bc2dd66afc39b79651"
+        "sha256": "d8b8825e1ddccbf76e0032a278902b2bb518df267742b90bdd1f26897aebcccc"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_337_rockerboy-promotion.webp",
-        "sha256": "6ac3279808244a11dcc1f99a0e575325fb455595a4f964cb5753571cdd22cde6"
+        "sha256": "8c1f394dec95dbb35693c8b0935dd1141543f0d2d707d2e1cf9fc4995a017fae"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_337_rockerboy-promotion-en-3d9fccb5cd802a27.webp",
-        "sha256": "3d9fccb5cd802a27f7a11abe996621ffddf361c683d336df34b8025a9349b321",
+        "file": "generated-corporation-nodes/onr_v1_337_rockerboy-promotion-en-564e36c233176c14.webp",
+        "sha256": "564e36c233176c1480e508d79a25ec42495f16de8bbea60830c969fd0e6370eb",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1059,21 +1281,26 @@
       "printedSpecSHA256": "f68214d8c938d2d737e5f075716fb4e6b56ecb9972139360321860f6dabb0c00",
       "rulesTextSHA256": "8cc89c260b6444965bc72f6b3ee4210409b16bff3cc36fd1ab209a5f19ecdb53",
       "subtypes": ["asset"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Asset",
-      "header": { "rezCost": 0, "trashCost": 2 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_338_rustbelt-hq-branch.png",
-        "sha256": "4d12be3c6cf79bb0f466eafdc566df3220fcdf56c9d19cd745c19a460cf35724"
+        "sha256": "890069cab7e2d06ea782d94dc66c5197599d5644512809b77d6b297822f1df3b"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_338_rustbelt-hq-branch.webp",
-        "sha256": "0b888cacd234ddc198cda82e6dc9b09b4740e93b47a26b07cac5ff9f92d58a76"
+        "sha256": "be6116eca5290139f4760594fe77a6e8de71b268677bb04dbcec90fa1da94880"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_338_rustbelt-hq-branch-en-5a870b14ecbdc772.webp",
-        "sha256": "5a870b14ecbdc772337ffac0ad0f3d876693b16724b5c19b7b631ff0836304cc",
+        "file": "generated-corporation-nodes/onr_v1_338_rustbelt-hq-branch-en-2217a06c47aae8e2.webp",
+        "sha256": "2217a06c47aae8e26a880471bf61980aac0fa21ff769f867dfea14434422ed98",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1089,25 +1316,33 @@
       "printingId": "onr_v1_339_schlaghund",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "339",
-      "title": { "en": "Schlaghund", "de": "Schlaghund" },
+      "title": {
+        "en": "Schlaghund",
+        "de": "Schlaghund"
+      },
       "printedSpecSHA256": "ea3e4deaeb80ab9240448ae1d148863d2bcff49ba394662db578190b0012cdbb",
       "rulesTextSHA256": "f18d4ff8c9aee92a02e0b9d64b53fa6fcffa62d82cdc447aa2b4208700c7c58c",
       "subtypes": ["black ops", "random"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Black Ops / Random",
-      "header": { "rezCost": 2, "trashCost": 4 },
+      "header": {
+        "rezCost": 2,
+        "trashCost": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_339_schlaghund.png",
-        "sha256": "48d4414f06e8c06ff22a7264349c8379562394b68f8a84826ecefb24bc129bea"
+        "sha256": "ef0f574c415ae2e878623cc4ae662158f7afd52f15d47d60a854f443824c2ae0"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_339_schlaghund.webp",
-        "sha256": "434aadfebb33534c4a295b64e2676fc25c82c27388d1ace08a839212333f1988"
+        "sha256": "a47ec7e8a86a9b363300449dbc50c6942561b585325bbf313613696dd49434a2"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_339_schlaghund-en-c98d86a6463f284b.webp",
-        "sha256": "c98d86a6463f284b111c3586943945b85c2ab869390065a33ac1d6a55dc3fa27",
+        "file": "generated-corporation-nodes/onr_v1_339_schlaghund-en-4ea0195425d79535.webp",
+        "sha256": "4ea0195425d7953573cd8e5be98125c64cc9d0c577dabcd57a5a585c8e9779c5",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1123,25 +1358,33 @@
       "printingId": "onr_v1_340_setup",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "340",
-      "title": { "en": "Setup!", "de": "Abgekartetes Spiel!" },
+      "title": {
+        "en": "Setup!",
+        "de": "Abgekartetes Spiel!"
+      },
       "printedSpecSHA256": "f22c7d1092623577cecf383b4ee50aa33ae2f49db4daaf02deb9eac03af4c47d",
       "rulesTextSHA256": "4630ae5956b3cc39d3a07bc45bd27408e5f0be66310aa32b34e88905fcda082c",
       "subtypes": ["ambush"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Ambush",
-      "header": { "rezCost": 0, "trashCost": 0 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_340_setup.png",
-        "sha256": "9b7440387a50efe7e48dd08655e0abaef552a3ee4d9fa9b6b97809bfbc8d73ee"
+        "sha256": "9469ac22dc3e6e38b7a5e63601e3d592b13b06ed3e772582ced0142776792f42"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_340_setup.webp",
-        "sha256": "1c80ca571e92ed0cc32d94ebcf755ae5d4c9f387d06f75666f794ffc25571511"
+        "sha256": "99c95eb03d126dc874c6c8599c8055ec9394ae0c466bd59d21d4806dbe78e6f4"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_340_setup-en-47d924d1ea9033b1.webp",
-        "sha256": "47d924d1ea9033b14c28db045420117463d567f65b27f5c80ac85ecbdd8f8066",
+        "file": "generated-corporation-nodes/onr_v1_340_setup-en-85cf1585b07389d3.webp",
+        "sha256": "85cf1585b07389d37dc92d62e3d925b8b90ba839980e0c4aac1f4186edaff031",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1164,21 +1407,26 @@
       "printedSpecSHA256": "b5a4f6fcd0334a264159e5670a07505abe6aa9c4a4309e961ecac9bf1c832b44",
       "rulesTextSHA256": "6b86693c8c75f32359fa18b2efe73774c8a2e4ca43cbf09a662f3e20238e9ab1",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 0, "trashCost": 2 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_341_skalderviken-sa-beta-test-site.png",
-        "sha256": "e1178a417d3386ccee2241fa3a03a9cce20078dba4df4bc68695b4846a7d8427"
+        "sha256": "8ea5693956f41abfe69e2e1537cc1bd7aa982435c11e177b41dcfb74641989b0"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_341_skalderviken-sa-beta-test-site.webp",
-        "sha256": "f7db6fb05d0629a80f94821ad7fb4be0a9438282ac8641b34885ddc74c1d9247"
+        "sha256": "df1d0240d646a3bed4f63944a2ad6479af358e2daf5f2044897baeccad0861a9"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_341_skalderviken-sa-beta-test-site-en-2e16bce8f5803fa3.webp",
-        "sha256": "2e16bce8f5803fa331001a745cbd2a40849a1b2c603c09613dd97cd46ed40e55",
+        "file": "generated-corporation-nodes/onr_v1_341_skalderviken-sa-beta-test-site-en-a4a1fbb949ef4c54.webp",
+        "sha256": "a4a1fbb949ef4c5448811005f52ced0c9237017b44fc144ba1efa66f78fd871b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 41.5,
@@ -1194,25 +1442,33 @@
       "printingId": "onr_v1_342_solo-squad",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "342",
-      "title": { "en": "Solo Squad", "de": "Solo-Trupp" },
+      "title": {
+        "en": "Solo Squad",
+        "de": "Solo-Trupp"
+      },
       "printedSpecSHA256": "4f6d208c1b64233a7b8dcc299b3f4c1e19ad51783df1caf0a90a86e79c0639e8",
       "rulesTextSHA256": "8ee9ecd8e49c9998448270646d1636b35bdeeb6fcf9bc0d53ed525d10f489c88",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 0, "trashCost": 3 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_342_solo-squad.png",
-        "sha256": "396e74cb5bf8e8bbbfd8f9f570fa760864471257029c4a978dc832bbed77cf3b"
+        "sha256": "7ba59044307135cf2bd20e2972d6149736fc89af77a794c9ed4ffd8e92f2c50f"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_342_solo-squad.webp",
-        "sha256": "4d02a1f7dd8f2d8bc166b8f1119128e50d2f125de5ea17df151d66c66162f053"
+        "sha256": "578f6d39b6329fefb6fdf9524f53d7168dab49c1664ecb21bc8f6ba7f5227aec"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_342_solo-squad-en-711b4a1b459d0e24.webp",
-        "sha256": "711b4a1b459d0e24d8a6570479127eb345fc08adf8baf8ad96114c0b53f1d795",
+        "file": "generated-corporation-nodes/onr_v1_342_solo-squad-en-e6f8cacabb97a177.webp",
+        "sha256": "e6f8cacabb97a177208b3be1f61702d0c8d7db30ff8b935dee9f1b26e9c80e56",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1235,21 +1491,26 @@
       "printedSpecSHA256": "259295a4cea3a827ad4b02a901665cc044b3d8e1b316e5c9dfa4373da38fd693",
       "rulesTextSHA256": "0840a256fe4911d8d059786c3015929edabcea6aa05ae63d1be4605cd8a8ce00",
       "subtypes": ["transactions"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Transactions",
-      "header": { "rezCost": 0, "trashCost": 1 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_343_south-african-mining-corp.png",
-        "sha256": "2d23d2f05d655eef9218280b12bfc8e54269383a7ffe15af37fa182b6d8b0ae0"
+        "sha256": "d1d616dbd35590837c171d69bca479e67a352010715298cd6ae430f3c5f324fa"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_343_south-african-mining-corp.webp",
-        "sha256": "e4781b24d88a3d814b4a58a6ae0fd5ff220b175723d6f83bdd0ff43ddc724729"
+        "sha256": "88db897b30f67ce95767ec79a670837674e9d9ab4caa4d1727a083af20e9070b"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_343_south-african-mining-corp-en-afd7ea756cdb875b.webp",
-        "sha256": "afd7ea756cdb875be2f35721b0a0999db45b59aa4fb06e6db84a22a0062e174b",
+        "file": "generated-corporation-nodes/onr_v1_343_south-african-mining-corp-en-3e4e90b56086d2b7.webp",
+        "sha256": "3e4e90b56086d2b769dda903fc28725871ac4933bfb55a1d6c47120968bddedd",
         "layout": {
           "ruleFont": 36,
           "titleFont": 48,
@@ -1265,25 +1526,33 @@
       "printingId": "onr_v1_344_spinn-public-relations",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "344",
-      "title": { "en": "Spinn® Public Relations", "de": "Spinn®-PR-Agentur" },
+      "title": {
+        "en": "Spinn® Public Relations",
+        "de": "Spinn®-PR-Agentur"
+      },
       "printedSpecSHA256": "dca7ccd6e27552dbba50a1c5ba6f1e354cbffd4c3c2f8773bebcd691c6f6d517",
       "rulesTextSHA256": "c0057deeb73c612457a2ecf8ed64ce356f61ad37ea37b956d73b266bcb798acf",
       "subtypes": ["transactions"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Transactions",
-      "header": { "rezCost": 1, "trashCost": 4 },
+      "header": {
+        "rezCost": 1,
+        "trashCost": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_344_spinn-public-relations.png",
-        "sha256": "1a324a1cc8a4f2fd22e8364e961d9868527cdfc0d61aab7cad5d703e0d49a549"
+        "sha256": "e975ba2e00f786eaee950ad233b62ebca0a85386583d2f36e1b878a88b578b49"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_344_spinn-public-relations.webp",
-        "sha256": "b61cd1fc9aa2fb7395c708fee69f7384f67caf6c2ac993c10954b956cf26e98b"
+        "sha256": "94d5313711661acc6a2819e19df5a9f84c2950360c89eaca3533b033d9c5ed36"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-en-35c5687b212e131e.webp",
-        "sha256": "35c5687b212e131e1b8ce08b8e428fc7efd04848d99ec79f55935a26deca0f67",
+        "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-en-f7738341b9f91eee.webp",
+        "sha256": "f7738341b9f91eee7f2685080e94ea222885920143bdf397619957af742f8819",
         "layout": {
           "ruleFont": 36,
           "titleFont": 51,
@@ -1299,25 +1568,33 @@
       "printingId": "onr_v1_345_trap",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "345",
-      "title": { "en": "TRAP!", "de": "FALLE!" },
+      "title": {
+        "en": "TRAP!",
+        "de": "FALLE!"
+      },
       "printedSpecSHA256": "0f9b3b09bf6aeea44f5ec8d874bc1d139aedf4ba2b0bf15110682db84636772a",
       "rulesTextSHA256": "188b08b96f5738d3f029fd9cfd19c46fbd8970d9aa7aabda3a7d6a17bf1683c5",
       "subtypes": ["ambush"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Ambush",
-      "header": { "rezCost": 0, "trashCost": 0 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_345_trap.png",
-        "sha256": "e82aae66d279908cbfadff755e2072921a3193726f67461d47278ef094308fed"
+        "sha256": "335963d63d26b2600205348c27bac075400c2df387b1515215ea9172bfefca19"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_345_trap.webp",
-        "sha256": "97e76b3c6201d53642462b15af1f9a14082f4ad641826c0f9fe3e08383c069c7"
+        "sha256": "41fa0797ddfb1217791647a073ef600ecead6df5659414b52b4d05091b10b249"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_345_trap-en-ab5ff9ab3fb4e896.webp",
-        "sha256": "ab5ff9ab3fb4e896de1316a2791a692843017cc431ef45dc2a4c1366db780d1b",
+        "file": "generated-corporation-nodes/onr_v1_345_trap-en-e3318c9562c56bf7.webp",
+        "sha256": "e3318c9562c56bf7252911c5bc0fe6f192979ccb4e72ec0267c724ccd9a68fec",
         "layout": {
           "ruleFont": 34.5,
           "titleFont": 57,
@@ -1333,25 +1610,33 @@
       "printingId": "onr_v1_346_vacant-soulkiller",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "346",
-      "title": { "en": "Vacant Soulkiller", "de": "Leerer Seelenkiller" },
+      "title": {
+        "en": "Vacant Soulkiller",
+        "de": "Leerer Seelenkiller"
+      },
       "printedSpecSHA256": "06af12037076a0cc39c3dc47a0288e8fb5b5be6a56ad306130bdbc95129515ca",
       "rulesTextSHA256": "a7472a3feeae123af5ca82fca0888e8f164d73398917b3488f34178232a84076",
       "subtypes": ["ambush"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Ambush",
-      "header": { "rezCost": 2, "trashCost": 0 },
+      "header": {
+        "rezCost": 2,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_346_vacant-soulkiller.png",
-        "sha256": "16c90ff2305a51ee82cdf770199554a73662287bc1a8b85992fc6c3adb51aaa6"
+        "sha256": "6058ef735f24971a7a949ee9425b40dce5acaad8abea5f0f077a625b130c9720"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_346_vacant-soulkiller.webp",
-        "sha256": "568f8e00bb948b773265b277228750fab030df7fa1b68276d9791c586d078cf7"
+        "sha256": "72591448e54238f6f3d5f26297838945942c7cfb00ecb5f040746ec57bba0f3f"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_346_vacant-soulkiller-en-0f06cd89048c25cf.webp",
-        "sha256": "0f06cd89048c25cf68569d1085f4093127d9405ce15be14fe262a603f6c276e4",
+        "file": "generated-corporation-nodes/onr_v1_346_vacant-soulkiller-en-22b12e5db842a9df.webp",
+        "sha256": "22b12e5db842a9dfe1a545b693c6c946e53d2bc2aa314023b89d846fd7d736e3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1367,25 +1652,33 @@
       "printingId": "onr_v1_347_vapor-ops",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "347",
-      "title": { "en": "Vapor Ops", "de": "Scheinoperationen" },
+      "title": {
+        "en": "Vapor Ops",
+        "de": "Scheinoperationen"
+      },
       "printedSpecSHA256": "4d2eef0c227a83332a02c11eda15478f74a898e6a6274dcfbc9f588c69eb8bc6",
       "rulesTextSHA256": "04c54ad89adb52a176748743e07716e9c259f2c447972a065cfae68ba48162da",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 0, "trashCost": 1 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_347_vapor-ops.png",
-        "sha256": "e65cb65755303ab6300d1a8a256d0084e50ced768d80f8acdaf0935b8b96b8fa"
+        "sha256": "1032bb015e53897fd08c96bdb8bae53d49bd4c635fe346b8dd2c709ae27b1617"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_347_vapor-ops.webp",
-        "sha256": "b26de85c9d9da2a5ea4e4d9db609f0bea24742b244567cc5321515ab44d2aa41"
+        "sha256": "0cb01eeb8d66210449630349ffb46579283740f0cc18ab9ca38c7fd9d796ba94"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_347_vapor-ops-en-e54bd23eb37511f2.webp",
-        "sha256": "e54bd23eb37511f26d79233c0514d2cfb4ab674ae43266f161ab32df7def004b",
+        "file": "generated-corporation-nodes/onr_v1_347_vapor-ops-en-7ecdbc859e5af7ab.webp",
+        "sha256": "7ecdbc859e5af7ab8019450f0ceb4526d494ca2e845631f30539e9ba14e4787a",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -1401,25 +1694,33 @@
       "printingId": "onr_v1_348_virus-test-site",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "348",
-      "title": { "en": "Virus Test Site", "de": "Virustestgelände" },
+      "title": {
+        "en": "Virus Test Site",
+        "de": "Virustestgelände"
+      },
       "printedSpecSHA256": "238816fff9bffe83110a9361123fe1d074d5bff82a45f8e3191a1d059a84d0ff",
       "rulesTextSHA256": "12fc00a583ff0d447393a29a3dc57040c2882127be4db2054ad8c5f50b94b72a",
       "subtypes": ["ambush"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Ambush",
-      "header": { "rezCost": 0, "trashCost": 0 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_348_virus-test-site.png",
-        "sha256": "7b1888c25e990ed757c7dc0be67aae9de6869b6d264fe708166984002acc24b8"
+        "sha256": "63772b580caeeea9b739ca6d29494f0ddbca623bfe6b75946df6d7b8e29e1c9f"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_348_virus-test-site.webp",
-        "sha256": "ba5d8411690b7d81cf10a93d98137c2315be5f21fdcd34bca0f65ca0a927baa2"
+        "sha256": "334c6a9e9bfb5653d751557a4460b882758ab39186c67129231e03a8543f97b1"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_348_virus-test-site-en-f0c9a8c527cfe7f0.webp",
-        "sha256": "f0c9a8c527cfe7f0dc983dd57510323435926311b5f2379d3b0cf7970a9ecb2d",
+        "file": "generated-corporation-nodes/onr_v1_348_virus-test-site-en-3c45663b2267cd20.webp",
+        "sha256": "3c45663b2267cd2045d980664590a8f74fc13469fea0289c7f3832d9948221de",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1435,25 +1736,33 @@
       "printingId": "onr_proteus_054_bel-digmo-antibody",
       "sourceSetId": "proteus",
       "collectorNumber": "P054",
-      "title": { "en": "Bel-Digmo Antibody", "de": "Bel-Digmo-Antikörper" },
+      "title": {
+        "en": "Bel-Digmo Antibody",
+        "de": "Bel-Digmo-Antikörper"
+      },
       "printedSpecSHA256": "aebbb40b16553ef3c4e9517dc6867f5dfc87f3435d980aec8caf1a8eedc662bb",
       "rulesTextSHA256": "1d3c3805b8c598e0390d5490bd52ef14fbd5123ef8e16c1411cb9cea7d6eeb0c",
       "subtypes": ["ambush", "node", "virus"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Ambush / Virus",
-      "header": { "rezCost": 0, "trashCost": 0 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_054_bel-digmo-antibody.png",
-        "sha256": "1557a6f7e290ef448193a379f7ae7a4b222ccdc535600df470bd2dd3acefb535"
+        "sha256": "377341891a7bc4a172e93fb3dfad49cd52c6ff306de57361e09da3a261d86016"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_054_bel-digmo-antibody.webp",
-        "sha256": "126077504a9b78cc615499be5c4e2fdbb5549f073555efd30dddc49bc8b001b1"
+        "sha256": "4bf4868532e5e3251de4d7612ee768479792cb73dcff6c45bfb825b13903e6d9"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-en-8a06ac72f3858f7c.webp",
-        "sha256": "8a06ac72f3858f7c0d27848a0b99c08b73a8b48c5217fb6e29108f6024f83b0d",
+        "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-en-e3b509ab3dce17b1.webp",
+        "sha256": "e3b509ab3dce17b13b98b0f6a26657606e02209779bc556edc47092c47c1bb69",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1469,25 +1778,33 @@
       "printingId": "onr_proteus_055_cybertech-think-tank",
       "sourceSetId": "proteus",
       "collectorNumber": "P055",
-      "title": { "en": "Cybertech Think Tank", "de": "Cybertech-Denkfabrik" },
+      "title": {
+        "en": "Cybertech Think Tank",
+        "de": "Cybertech-Denkfabrik"
+      },
       "printedSpecSHA256": "bf3dfc78bb73a1e9b224fa9a667b413ee40b8d44541e66fc3220aa28e274df96",
       "rulesTextSHA256": "4c52e448cc1129f6b4f15a50c4ee0d0eb35ce9618eeb0e5d43c748e4de15c730",
       "subtypes": ["asset", "node"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Asset",
-      "header": { "rezCost": 1, "trashCost": 3 },
+      "header": {
+        "rezCost": 1,
+        "trashCost": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_055_cybertech-think-tank.png",
-        "sha256": "33979830470e47f26d7b8c0c381a5e2959646ed658aa93c4397d40b64a7f3517"
+        "sha256": "4ae21a85ae6127110c0c89c44f2084dbfa54bc6ee1b4383ec51ecb7099a72a66"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_055_cybertech-think-tank.webp",
-        "sha256": "75be9cbbcf84deaa5e2e7976457c2200831be551b3b77b8f8e52ff4fb73bfa36"
+        "sha256": "c12f5023b2b3bbaab87ba08ec3df2d09ded062a0b82264bd0d767ea137677088"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-en-f2ce0385c0bfd7c1.webp",
-        "sha256": "f2ce0385c0bfd7c1581bf46e049d4fbefcc9daae75b30649d0ac5ff9ef010d31",
+        "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-en-a9459c18fa2e18ee.webp",
+        "sha256": "a9459c18fa2e18eee6be97013a100cf274e4c1703425070f079260cf9bef0b24",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1510,21 +1827,26 @@
       "printedSpecSHA256": "cdb79543208868faa72bd6343905e6667cfd7017e7c31e4d3b5d2caeadbfad38",
       "rulesTextSHA256": "8494d03c138b94193a5ef44538a4de7a894131ccba8095416996c1be3be8624b",
       "subtypes": ["asset", "node"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Asset",
-      "header": { "rezCost": 0, "trashCost": 4 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_056_department-of-misinformation.png",
-        "sha256": "26d6109dad60635755bb8834ea2617632f494060d9b733c5504516050123f3b0"
+        "sha256": "d5c86766f01912e65b20e41376584cb84be1b246271d64695853c6c936c2beac"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_056_department-of-misinformation.webp",
-        "sha256": "17f1dc05f7da04c6e0b555f37338e25c68b2a56ec166af23fa39da397c062636"
+        "sha256": "ac6f817e338cae39568be92b0c027d8ae3783a9034daef3090e0931df8ec1bf9"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-en-f646371f8879e488.webp",
-        "sha256": "f646371f8879e48832f82f053dc2f75f152c1fbc51a01f06c97fbd6837c77e3a",
+        "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-en-8a0864d4784e0756.webp",
+        "sha256": "8a0864d4784e0756eb77afd3729c2421d66ca5ed9a3049f4edc08cb86f84234c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 41.5,
@@ -1547,21 +1869,26 @@
       "printedSpecSHA256": "efe75145a2ebeddeb8a9f1ddb04148633935efe3260ae39c1b3ba0341423f272",
       "rulesTextSHA256": "6186a712a2d6f153de7a1370af6965224ce388c3975915005ae127831fb82603",
       "subtypes": ["ambush", "node", "virus"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Ambush / Virus",
-      "header": { "rezCost": 0, "trashCost": 0 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_057_doppelganger-antibody.png",
-        "sha256": "c4b452c06138031fad988136d0a79e4b587a9b93347761e9bb66010e84a4caa3"
+        "sha256": "43df8d7ad512d9fd9b417733cb95067b10fb132890e5fe134b37644fbf988e90"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_057_doppelganger-antibody.webp",
-        "sha256": "5a0b6faa93f929d90c135dc51a18979e12d2dd69734a8dc8377ae816137c0d32"
+        "sha256": "e042cf8e89494914db89ecf57df5c67c88416fc3a428743bf3855b211b9c4b92"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_057_doppelganger-antibody-en-27b5ffd855da514e.webp",
-        "sha256": "27b5ffd855da514e715779e867233efc8407f02857b679c4bc87381fc41c1a39",
+        "file": "generated-corporation-nodes/onr_proteus_057_doppelganger-antibody-en-efe2f43a8a1c822e.webp",
+        "sha256": "efe2f43a8a1c822e33c9ba3cb08d08474349d5febbe300c12dece4663aa0ebf0",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 53.5,
@@ -1577,25 +1904,33 @@
       "printingId": "onr_proteus_058_executive-boot-camp",
       "sourceSetId": "proteus",
       "collectorNumber": "P058",
-      "title": { "en": "Executive Boot Camp", "de": "Führungskräfte-Drill" },
+      "title": {
+        "en": "Executive Boot Camp",
+        "de": "Führungskräfte-Drill"
+      },
       "printedSpecSHA256": "1cdcae8c66f9c1cbdfb12b25fed143c052ce4c8c8ae4123ab36381d45c8e6dcc",
       "rulesTextSHA256": "f7b2e9980daaf488be3b92f61b5fc5ed58af2df2b223eeba02d62606c12ea695",
       "subtypes": ["node"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 0, "trashCost": 2 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_058_executive-boot-camp.png",
-        "sha256": "e4fe532e726c8a53e49ed7ab6578af46ea943ffb526498c53ef201720e788a1c"
+        "sha256": "7b6a3e7b384213dc0312559158224c8fc335da171fd51977249fcd96ff1dc782"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_058_executive-boot-camp.webp",
-        "sha256": "a0019ff4ad01d3ff7e3dc8d68151d558bbe72e477b0100536a932406a33ac869"
+        "sha256": "f3a7cf6d26999d9374f8e4bad9d252f09f6580e9f136bd7647e9b149125f2e07"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_058_executive-boot-camp-en-d19f4a044b5d7879.webp",
-        "sha256": "d19f4a044b5d78793a9dfc355fa3e34ce5f8dacb6eed5f43fce2cb70575ce946",
+        "file": "generated-corporation-nodes/onr_proteus_058_executive-boot-camp-en-e904ccdfd49ee9b9.webp",
+        "sha256": "e904ccdfd49ee9b947037b8cbb4c478f25faca4c2302bb33bcc0b25e2340d52b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1611,25 +1946,33 @@
       "printingId": "onr_proteus_059_government-contract",
       "sourceSetId": "proteus",
       "collectorNumber": "P059",
-      "title": { "en": "Government Contract", "de": "Staatsauftrag" },
+      "title": {
+        "en": "Government Contract",
+        "de": "Staatsauftrag"
+      },
       "printedSpecSHA256": "3c1fa8963937da5b455d3c16738c6251ac67fec804b66995ba419e4761b7e485",
       "rulesTextSHA256": "cc8686b22c32d2886bf132c58381d081d7a176b0e7544f8a0a9d179e527884fe",
       "subtypes": ["asset", "node"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Asset",
-      "header": { "rezCost": 2, "trashCost": 2 },
+      "header": {
+        "rezCost": 2,
+        "trashCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_059_government-contract.png",
-        "sha256": "fc7a002bd51ebd5c542517862afea29ac6db5b953278bb6a7a44fd69e0a23beb"
+        "sha256": "306ceea8e861128b1bdf1f32305c6b908e09d27ab16f8aab457efb3c43ee8f24"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_059_government-contract.webp",
-        "sha256": "fb6faff8128ae28817dc4f9860397c1bcdd03ef80753a96f8e5526d57a3f70f7"
+        "sha256": "f0548d167caa824f5c42c5a1eadd70b7c46eb500cfff122f67db2c9768890ff4"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_059_government-contract-en-e17009513c9fe5d8.webp",
-        "sha256": "e17009513c9fe5d8be50cf047dcf041fbc27e8a8cac3f27d78bc3e5bc11afa66",
+        "file": "generated-corporation-nodes/onr_proteus_059_government-contract-en-f15fd598473db9fe.webp",
+        "sha256": "f15fd598473db9fe0b210570e7e874f87561f226d81a4959c38d3aa0ec921f3e",
         "layout": {
           "ruleFont": 33.5,
           "titleFont": 57,
@@ -1645,25 +1988,33 @@
       "printingId": "onr_proteus_061_ldl-traffic-analyzers",
       "sourceSetId": "proteus",
       "collectorNumber": "P061",
-      "title": { "en": "LDL Traffic Analyzers", "de": "LDL-Verkehrsanalyse" },
+      "title": {
+        "en": "LDL Traffic Analyzers",
+        "de": "LDL-Verkehrsanalyse"
+      },
       "printedSpecSHA256": "4a240b58f869001f9b7ae48610d08dff4aece882d9e9cae7de2e1a89d2f30abe",
       "rulesTextSHA256": "3da81e3563861e24e779f50e3d69f8746777d898c1c46024f2bb7b4212026e2d",
       "subtypes": ["asset", "node"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Asset",
-      "header": { "rezCost": 0, "trashCost": 4 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_061_ldl-traffic-analyzers.png",
-        "sha256": "f302b81c9929e6c66bb1ea1546a0397812ade00991a73c0df1de82a4993edf37"
+        "sha256": "cded2bb2023c174fe61a4ee27d15accf808cc55769d17a200898bb3a96952093"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_061_ldl-traffic-analyzers.webp",
-        "sha256": "46f38a041a40b685ce7bb9f424cd6ce01af01e4db9f459553e0fff3b6b0df703"
+        "sha256": "57ea69ee9bd4cd5b9d506eca2295d00e9d19f37d02d4c57eb4a8b7a08f2cd843"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-en-3575a3e07d61c242.webp",
-        "sha256": "3575a3e07d61c2420bc70a73728523a6b3209767f17b3294b9e6b3252b92afc2",
+        "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-en-5e798993ec975255.webp",
+        "sha256": "5e798993ec9752554136402ce787425676a02d31f9e402e1cc47678d787c1f26",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -1679,25 +2030,33 @@
       "printingId": "onr_proteus_068_pattel-antibody",
       "sourceSetId": "proteus",
       "collectorNumber": "P068",
-      "title": { "en": "Pattel Antibody", "de": "Pattel-Antikörper" },
+      "title": {
+        "en": "Pattel Antibody",
+        "de": "Pattel-Antikörper"
+      },
       "printedSpecSHA256": "01345ce27b42f5fd87e33479021c0924d1500637e19f05f9a604b1739ada3354",
       "rulesTextSHA256": "a70bb56377373a01b1f4ff2d34133f577f0930f84cc2bc90a784551a64f54fd2",
       "subtypes": ["ambush", "node", "virus"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Ambush / Virus",
-      "header": { "rezCost": 0, "trashCost": 0 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_068_pattel-antibody.png",
-        "sha256": "74af7ec5979a12f58632a5e1899d4c0274175d6b67e3486a01dc97d80b72fab8"
+        "sha256": "bdaaee037d212fa83cc4d93336b69fbab47dba20b08e135e2c562f7f86b3d7d8"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_068_pattel-antibody.webp",
-        "sha256": "0e4923889fac478285cca119794c62e6722fb4d0ab1f6bc18ab11caa80f83f48"
+        "sha256": "c969076e056fe219e104d5fe61d7bd5ecae68aac5faa1541672099a295400357"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-en-cea7bc58f4d92563.webp",
-        "sha256": "cea7bc58f4d9256341ca34d428286548e5f0cef6beac85ac82ff43848f8df890",
+        "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-en-9aa64ad70767c102.webp",
+        "sha256": "9aa64ad70767c102a7f5af62a35f5c7e06974e69060bbb1087b0fbdd39c3759b",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -1713,25 +2072,33 @@
       "printingId": "onr_proteus_074_siren",
       "sourceSetId": "proteus",
       "collectorNumber": "P074",
-      "title": { "en": "Siren", "de": "Sirene" },
+      "title": {
+        "en": "Siren",
+        "de": "Sirene"
+      },
       "printedSpecSHA256": "1aac2e9a2a59da405ebe425ae3e0adf7517fc775762464160497ff008f4cfd43",
       "rulesTextSHA256": "ff2b4979dc4d2f9633fb4ab237e41d1606d51711db98e9458ddc1bfeefde41d2",
       "subtypes": ["node"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 3, "trashCost": 0 },
+      "header": {
+        "rezCost": 3,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_074_siren.png",
-        "sha256": "3145c143e5b44a05a9dfb3ac115f75bb163874a67aa0db3520c4e9beb3cacadc"
+        "sha256": "e80602e4c25d5c98c1876776110e318da43f36b6776c2b1de498c544a5e93590"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_074_siren.webp",
-        "sha256": "416571b7fab1b908cdf5ede1acdfd161143e7277ae870987659a442fdca99f13"
+        "sha256": "b4daafd75c99552f160e348a569a604fcb07552dc789ee4c848e2faf655ae1fa"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_074_siren-en-06a7720dd2ce4581.webp",
-        "sha256": "06a7720dd2ce4581a323488df840514ccad7312d8b7639936801323ec3686fd4",
+        "file": "generated-corporation-nodes/onr_proteus_074_siren-en-858fdc554d423bdf.webp",
+        "sha256": "858fdc554d423bdf73433e83511b26fc9fc23ffebdd175df112fece19680d44d",
         "layout": {
           "ruleFont": 34,
           "titleFont": 57,
@@ -1747,25 +2114,33 @@
       "printingId": "onr_proteus_075_stereogram-antibody",
       "sourceSetId": "proteus",
       "collectorNumber": "P075",
-      "title": { "en": "Stereogram Antibody", "de": "Stereogramm-Antikörper" },
+      "title": {
+        "en": "Stereogram Antibody",
+        "de": "Stereogramm-Antikörper"
+      },
       "printedSpecSHA256": "79f61f18e7673f5dd2c5a283d3d795fee8f910f7c38696bbd47bdddeae942228",
       "rulesTextSHA256": "afc0f4e2c5d5a1cf24958ec646828f496116607b3eefee548f314b330142e0a0",
       "subtypes": ["ambush", "node", "virus"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Ambush / Virus",
-      "header": { "rezCost": 0, "trashCost": 0 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_075_stereogram-antibody.png",
-        "sha256": "7eb23bc73e3027e7a190ae5d3a24a23f63c10d850c3eeba9b997764bdb617da3"
+        "sha256": "da98647209ec1b9ad501ea7f0761442f6f00b71b4a6cf779eddff12eff5883e7"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_075_stereogram-antibody.webp",
-        "sha256": "b7aa56dc6a01830dcb2021b9f5e68d0b9c8886318d44799b5fbbbe627755b937"
+        "sha256": "f77b51f748aa9e618acd33675f09452a4cc46168025939cb20a5ec693ba4c544"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_075_stereogram-antibody-en-97642bb4fb4545c4.webp",
-        "sha256": "97642bb4fb4545c419c93541dbb0fbf8e81348affe5ccc7ecfe3c932e24269d9",
+        "file": "generated-corporation-nodes/onr_proteus_075_stereogram-antibody-en-17f197ad5a612721.webp",
+        "sha256": "17f197ad5a6127214e81abf631da498c7685de756876dc16197c71bf8f0fd81e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1781,25 +2156,33 @@
       "printingId": "onr_proteus_076_syd-meyer-superstores",
       "sourceSetId": "proteus",
       "collectorNumber": "P076",
-      "title": { "en": "Syd Meyer Superstores", "de": "Syd-Meyer-Megamärkte" },
+      "title": {
+        "en": "Syd Meyer Superstores",
+        "de": "Syd-Meyer-Megamärkte"
+      },
       "printedSpecSHA256": "b568e1390d6c0db51a944f55c2e2d675ebbfb0d2d0c111b1b399291abf1eb4d2",
       "rulesTextSHA256": "578f3e45a9ea340ea5271f038bc0315f9d8c4446000f80b309cb65581eabb990",
       "subtypes": ["asset", "node"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Asset",
-      "header": { "rezCost": 0, "trashCost": 2 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_076_syd-meyer-superstores.png",
-        "sha256": "e1239d00c6de4a98cd9f8d7a8757da116465a8552308ba587aa215efaa529a58"
+        "sha256": "57c97c42387afb083451236765e26cdf883acd91a70dbfca958e267fe6960bca"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_076_syd-meyer-superstores.webp",
-        "sha256": "bb80021f9a84b7c06f6e62a73bbf3f8b2275815455f923a70bf1b4f27b183c79"
+        "sha256": "86dc82df474db02c76f3b1d73bcd317aed999119daca8d2d14c8879e083d3971"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_076_syd-meyer-superstores-en-c84f5ac6580a68ae.webp",
-        "sha256": "c84f5ac6580a68aef8827afcbbc09c16b995757e86c0fc8ff67dd402a657f9d7",
+        "file": "generated-corporation-nodes/onr_proteus_076_syd-meyer-superstores-en-b437b841d6473553.webp",
+        "sha256": "b437b841d64735537395cd5dbd6209378f545a6bd2b8828af1cc57146ac2eb34",
         "layout": {
           "ruleFont": 36,
           "titleFont": 54,
