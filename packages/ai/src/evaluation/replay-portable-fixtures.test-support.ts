@@ -1,3 +1,4 @@
+import { withEffectiveRunQuote } from "../effective-run-quote.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import type {
   AiDecisionInput,
@@ -20,7 +21,8 @@ export type ReplayPortableDecisionFixture = {
   };
   input: AiDecisionInput;
   expected: {
-    actionId: string;
+    offered: boolean;
+    serverId: "rd";
     actionType: LegalAction["type"];
     reason: string;
   };
@@ -51,12 +53,19 @@ export function coverageRunGapPortableFixture(): ReplayPortableDecisionFixture {
     server(
       "r1",
       [
-        visibleCard("portable.visible.remote_ice", "ice", {
-          owner: "corp",
-          controller: "corp",
-          rezzed: true,
-          subtypes: ["Wall"],
-        }),
+        withEffectiveRunQuote(
+          visibleCard("portable.visible.remote_ice", "ice", {
+            owner: "corp",
+            controller: "corp",
+            rezzed: true,
+            subtypes: ["wall"],
+            strength: 3,
+          }),
+          {
+            effectiveStrength: 3,
+            subroutines: [{ id: "remote-wall-end", type: "end_the_run" }],
+          },
+        ),
       ],
       [
         visibleCard("portable.visible.remote_root", "agenda", {
@@ -77,7 +86,8 @@ export function coverageRunGapPortableFixture(): ReplayPortableDecisionFixture {
     },
     input,
     expected: {
-      actionId: run.actionId,
+      offered: true,
+      serverId: "rd",
       actionType: "start_run",
       reason:
         "A clearly positive visible central run must beat generic draw/credit coverage fallback.",
@@ -88,16 +98,9 @@ export function coverageRunGapPortableFixture(): ReplayPortableDecisionFixture {
 }
 
 export function coverageRunGapNoRunNegativeFixture(): ReplayPortableDecisionFixture {
-  const draw = legalAction("portable.no_run.draw", "draw_card", "Draw 1");
-  const gain = legalAction(
-    "portable.no_run.gain_credit",
-    "gain_credit",
-    "Gain 1",
-  );
-  const input = aiInput([draw, gain]);
-  input.playerView.own.credits = 3;
-  input.playerView.own.clicks = 2;
-  input.playerView.servers = [server("hq"), server("rd"), server("archives")];
+  const { input } = coverageRunGapPortableFixture();
+  input.legalActions = input.legalActions.filter((a) => a.type !== "start_run");
+  input.playerView.legalActions = input.legalActions;
   return {
     schemaVersion: REPLAY_PORTABLE_FIXTURE_SCHEMA_VERSION,
     fixtureId: "ai-replay-coverage-run-gap-no-run-negative-v1",
@@ -109,7 +112,8 @@ export function coverageRunGapNoRunNegativeFixture(): ReplayPortableDecisionFixt
     },
     input,
     expected: {
-      actionId: "not_start_run",
+      offered: false,
+      serverId: "rd",
       actionType: "start_run",
       reason:
         "Without a start_run LegalAction, the portable fixture must not select one.",
