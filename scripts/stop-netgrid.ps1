@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "netgrid-start-preflight.ps1")
 
 $logDir = Join-Path $env:TEMP "netgrid"
 $launcherLog = Join-Path $logDir "launcher.log"
@@ -77,7 +78,7 @@ function Stop-ProcessTrees {
 }
 
 function Stop-NetgridProcessTrees {
-  $projectRoot = "C:\Projekte\NETGRID"
+  $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
   $processes = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
   $roots = @(
     $processes |
@@ -85,7 +86,7 @@ function Stop-NetgridProcessTrees {
         $commandLine = [string]$_.CommandLine
         $isProjectProcess = $commandLine -match [regex]::Escape($projectRoot)
         $isServerDev = $commandLine -match "pnpm\s+--filter\s+@netgrid/server\s+dev"
-        $isServerNormal = $commandLine -match "pnpm\s+--filter\s+@netgrid/server\s+exec\s+tsx\s+src/index\.ts"
+        $isServerNormal = Test-NetgridBundledServerProcess -ProjectRoot $projectRoot -ProcessName $_.Name -CommandLine $commandLine
         $isServerTsxWatch = $commandLine -match "apps\\server" -and $commandLine -match "tsx" -and $commandLine -match "watch\s+src/index\.ts"
         $isWebDev = $commandLine -match "pnpm\s+--filter\s+@netgrid/web\s+exec\s+next\s+dev"
         $isNextDev = $commandLine -match "apps\\web" -and $commandLine -match "next" -and $commandLine -match "dev"

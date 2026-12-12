@@ -428,3 +428,45 @@ Describe "Startdiagnose bei spät antwortendem Server" {
     Assert-MockCalled Get-NetgridServerBuildIdentity -Scope It -Times 0 -Exactly
   }
 }
+
+Describe "Gebündelter lokaler Spielserver" {
+  It "behält für Watch den TypeScript-Entwicklungsserver bei" {
+    Get-NetgridServerCommand -ProjectRoot $TestDrive -Watch | Should Be 'corepack pnpm --filter @netgrid/server dev'
+  }
+
+  It "startet bei Buildfehlern kein altes Paket und lädt nach Erfolg die neuen Quellen" {
+    $root = Join-Path $TestDrive 'Spiel mit Leerzeichen'
+    [void][IO.Directory]::CreateDirectory((Join-Path $root 'scripts'))
+    [void][IO.Directory]::CreateDirectory((Join-Path $root 'apps\server\dist'))
+    $builder = Join-Path $root 'scripts\build-local-server.mjs'
+    $entry = Join-Path $root 'apps\server\dist\local-server.mjs'
+    $log = Join-Path $root 'server.log'
+    [IO.File]::WriteAllText($entry, 'console.log("stale")')
+    [IO.File]::WriteAllText($builder, 'console.error("NETGRID local_server_build_failed"); process.exitCode = 17')
+    $cmd = (Get-NetgridServerCommand -ProjectRoot $root) + ' >> "' + $log + '" 2>&1'
+    & cmd.exe /d /c $cmd
+    $LASTEXITCODE | Should Be 17
+    Get-NetgridStartupDiagnostic -LogPath $log -StartOffset 0 | Should Match 'local_server_build_failed'
+    [IO.File]::WriteAllText($builder, 'import {writeFileSync} from "node:fs"; writeFileSync(new URL("../apps/server/dist/local-server.mjs", import.meta.url), "console.log(42)")')
+    & cmd.exe /d /c $cmd
+    $LASTEXITCODE | Should Be 0
+    $output = [IO.File]::ReadAllText($log)
+    $output | Should Match '42'
+    $output | Should Not Match 'stale'
+  }
+
+  It "erkennt Starter, Build und Server nur aus dem angegebenen Checkout" {
+    $root = Join-Path $TestDrive 'Eigener Checkout'
+    $other = Join-Path $TestDrive 'Fremder Checkout'
+    $cmd = 'cmd.exe /d /c set "HOST=0.0.0.0" && ' + (Get-NetgridServerCommand -ProjectRoot $root)
+    Test-NetgridBundledServerProcess $root 'cmd.exe' $cmd | Should Be $true
+    Test-NetgridBundledServerProcess $other 'cmd.exe' $cmd | Should Be $false
+    foreach ($path in @('apps\server\dist\local-server.mjs', 'scripts\build-local-server.mjs')) {
+      $line = '"C:\Program Files\nodejs\node.exe" "' + (Join-Path $root $path) + '"'
+      Test-NetgridBundledServerProcess $root 'node.exe' $line | Should Be $true
+      Test-NetgridBundledServerProcess $other 'node.exe' $line | Should Be $false
+      Test-NetgridBundledServerProcess $root 'node.exe' ($line.Replace('.mjs', '.mjs.test')) | Should Be $false
+      Test-NetgridBundledServerProcess $root 'powershell.exe' $line | Should Be $false
+    }
+  }
+}

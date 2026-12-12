@@ -75,7 +75,8 @@ function Start-NetgridProcess {
   param(
     [Parameter(Mandatory = $true)][string]$Command,
     [Parameter(Mandatory = $true)][string]$LogPath,
-    [hashtable]$Environment = @{}
+    [hashtable]$Environment = @{},
+    [string]$WorkingDirectory = $projectRoot
   )
 
   $environmentPrefix = ""
@@ -88,7 +89,7 @@ function Start-NetgridProcess {
 
   $cmd = "$environmentPrefix$Command >> `"$LogPath`" 2>&1"
   Write-LauncherLog "Start-NetgridProcess command=$Command log=$LogPath"
-  Start-Process -FilePath "cmd.exe" -ArgumentList @("/d", "/c", $cmd) -WorkingDirectory $projectRoot -WindowStyle Hidden -PassThru
+  Start-Process -FilePath "cmd.exe" -ArgumentList @("/d", "/c", $cmd) -WorkingDirectory $WorkingDirectory -WindowStyle Hidden -PassThru
 }
 
 function Wait-Endpoint {
@@ -96,13 +97,18 @@ function Wait-Endpoint {
     [Parameter(Mandatory = $true)][string]$Url,
     [Parameter(Mandatory = $true)][string]$Service,
     [int]$Seconds = 180,
-    $StartedProcess
+    $StartedProcess,
+    [string]$StartMessage
   )
 
   $start = Get-Date
   $deadline = $start.AddSeconds($Seconds)
   $nextUpdate = $start.AddSeconds(30)
-  Write-NetgridStatus "$Service wird geprüft. Wartezeit bis zu $Seconds Sekunden."
+  if ($StartMessage) {
+    Write-NetgridStatus $StartMessage
+  } else {
+    Write-NetgridStatus "$Service wird geprüft. Wartezeit bis zu $Seconds Sekunden."
+  }
   while ($true) {
     if ($StartedProcess -and $StartedProcess.HasExited) {
       Write-NetgridStatus "$Service wurde vorzeitig beendet (Exitcode $($StartedProcess.ExitCode))."
@@ -295,7 +301,7 @@ function Stop-NetgridServerProcessTrees {
       Where-Object {
         $commandLine = [string]$_.CommandLine
         $isServerDev = $commandLine -match "pnpm\s+--filter\s+@netgrid/server\s+dev"
-        $isServerNormal = $commandLine -match "pnpm\s+--filter\s+@netgrid/server\s+exec\s+tsx\s+src/index\.ts"
+        $isServerNormal = Test-NetgridBundledServerProcess -ProjectRoot $projectRoot -ProcessName $_.Name -CommandLine $commandLine
         $isServerTsxWatch = $commandLine -match "apps\\server" -and $commandLine -match "tsx" -and $commandLine -match "watch\s+src/index\.ts"
         $isServerRoot = $isServerDev -or $isServerNormal -or ($commandLine -match [regex]::Escape($projectRoot) -and $isServerTsxWatch)
         $isServerRoot
@@ -350,11 +356,7 @@ function Invoke-NetgridStartup {
     $targetWebUrl = $webUrl
   }
   $serverMode = if ($ServerWatchMode) { "watch" } else { "normal" }
-  $serverCommand = if ($ServerWatchMode) {
-    "corepack pnpm --filter @netgrid/server dev"
-  } else {
-    "corepack pnpm --filter @netgrid/server exec tsx src/index.ts"
-  }
+  $serverCommand = Get-NetgridServerCommand -ProjectRoot $projectRoot -Watch:$ServerWatchMode
   Write-LauncherLog "Launcher start lanIp=$lanIp webUrl=$webUrl serverUrl=$serverUrl openUrl=$targetOpenUrl serverMode=$serverMode restartServer=$($RestartServer.IsPresent)"
 
   $serverEnvironment = @{
@@ -416,19 +418,25 @@ function Invoke-NetgridStartup {
     $serverReadyLocalBefore = $false
   }
 
+  $serverStartMessage = $null
   $serverProcess = $null
   $webProcess = $null
   $serverLogStartOffset = $null
   if (-not $serverReadyLanBefore) {
     Stop-PortListeners -Ports @(8787)
     Stop-NetgridServerProcessTrees
-    Write-NetgridStatus "Starte den Spielserver mit KI …"
+    $serverStartMessage = if ($ServerWatchMode) {
+      "Starte den Spielserver im Watch-Modus …"
+    } else {
+      "Erstelle das Serverpaket und starte den Spielserver mit KI …"
+    }
+    $serverDirectory = if ($ServerWatchMode) { $projectRoot } else { Join-Path $projectRoot "apps\server" }
     Write-LauncherLog "Starting server command mode=$serverMode"
     $serverLogStartOffset = if (Test-Path -LiteralPath $serverLog) { (Get-Item -LiteralPath $serverLog).Length } else { 0L }
-    $serverProcess = Start-NetgridProcess -Command $serverCommand -LogPath $serverLog -Environment $serverEnvironment
+    $serverProcess = Start-NetgridProcess -Command $serverCommand -LogPath $serverLog -Environment $serverEnvironment -WorkingDirectory $serverDirectory
   }
 
-  $serverReady = Wait-Endpoint -Url $serverUrl -Service 'Spielserver' -StartedProcess $serverProcess
+  $serverReady = Wait-Endpoint -Url $serverUrl -Service 'Spielserver' -StartedProcess $serverProcess -StartMessage $serverStartMessage
   $serverBuild = if ($serverReady) { Get-NetgridServerBuildIdentity -Url $serverUrl }
 
   if ($serverBuild) { Write-NetgridStatus "Prüfe den Webclient für Build $serverBuild …" }
