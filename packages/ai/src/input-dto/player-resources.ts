@@ -1,0 +1,216 @@
+import { sanitizeRunnerTraceSupportQuote } from "../actions/runner-trace-support-quote";
+import { type PlayerView } from "@netgrid/shared";
+import { isNonNegativeSafeInteger } from "./values";
+import {
+  sanitizeVisibleCard,
+  sanitizeVisibleCardWithOptions,
+} from "./visible-card";
+
+export function validateRunStartCreditPools(view: PlayerView): void {
+  for (const card of [...(view.own.rig ?? []), ...(view.opponent.rig ?? [])]) {
+    for (const display of card.counterDisplays ?? []) {
+      const pool = display.creditPool;
+      const quote = pool?.runStartQuote;
+      if (!quote) continue;
+      if (
+        view.run ||
+        !card.known ||
+        card.maintenance ||
+        pool.reserved ||
+        quote.stateVersion !== view.stateVersion ||
+        quote.sourceCardInstanceId !== card.instanceId ||
+        quote.sourceDefinitionId !== card.definitionId ||
+        pool.refresh?.timing !== "run_start" ||
+        pool.refresh.behavior !== "reset_to_capacity" ||
+        pool.expires !== "run_end" ||
+        quote.amount !== pool.capacity
+      )
+        throw new Error("runner_run_start_credit_quote_binding_invalid");
+    }
+  }
+}
+
+export function validateInstallRezCredits(view: PlayerView): void {
+  if (
+    view.own.installRezOnlyCredits !== undefined &&
+    (view.side !== "corp" ||
+      !Number.isSafeInteger(view.own.installRezOnlyCredits) ||
+      view.own.installRezOnlyCredits < 0 ||
+      view.own.installRezOnlyCredits > view.own.credits)
+  )
+    throw new Error("Invalid Engine Corp install/rez-only credit pool.");
+  if (
+    view.opponent.installRezOnlyCredits !== undefined &&
+    (view.side !== "runner" ||
+      !Number.isSafeInteger(view.opponent.installRezOnlyCredits) ||
+      view.opponent.installRezOnlyCredits < 0 ||
+      view.opponent.installRezOnlyCredits > view.opponent.credits)
+  )
+    throw new Error(
+      "Invalid Engine visible Corp install/rez-only credit pool.",
+    );
+}
+
+export function validateCorpResources(view: PlayerView) {
+  const futureCorpClicks = view.own.corpFutureFlexibleClicks;
+  if (
+    futureCorpClicks !== undefined &&
+    (view.side !== "corp" ||
+      !Array.isArray(futureCorpClicks) ||
+      futureCorpClicks.length !== 2 ||
+      !futureCorpClicks.every(isNonNegativeSafeInteger))
+  ) {
+    throw new Error("Invalid Engine Corp future flexible-click forecast.");
+  }
+  const creditGainDebt = view.own.corpCreditGainDebt;
+  if (
+    creditGainDebt !== undefined &&
+    (view.side !== "corp" ||
+      !Number.isSafeInteger(creditGainDebt) ||
+      creditGainDebt <= 0)
+  ) {
+    throw new Error("Invalid Engine Corp credit-gain debt.");
+  }
+  const obligation = view.own.corpEndTurnCreditObligation;
+  if (
+    obligation !== undefined &&
+    (view.side !== "corp" ||
+      !Number.isSafeInteger(obligation.creditsDue) ||
+      obligation.creditsDue <= 0 ||
+      obligation.expiresAtStateVersion !== view.stateVersion ||
+      obligation.deadline !== "end_of_corp_turn" ||
+      obligation.consequence !== "lose_game")
+  ) {
+    throw new Error("Invalid current Corp end-turn credit obligation quote.");
+  }
+  return { futureCorpClicks, creditGainDebt, obligation };
+}
+
+export function projectPlayers(
+  view: PlayerView,
+  {
+    futureCorpClicks,
+    creditGainDebt,
+    obligation,
+  }: ReturnType<typeof validateCorpResources>,
+): Pick<PlayerView, "own" | "opponent"> {
+  return {
+    own: {
+      identity: sanitizeVisibleCard(view.own.identity),
+      credits: view.own.credits,
+      ...(view.side === "corp" && view.own.installRezOnlyCredits !== undefined
+        ? { installRezOnlyCredits: view.own.installRezOnlyCredits }
+        : {}),
+      ...(futureCorpClicks
+        ? {
+            corpFutureFlexibleClicks: [...futureCorpClicks] as [number, number],
+          }
+        : {}),
+      ...(creditGainDebt !== undefined
+        ? { corpCreditGainDebt: creditGainDebt }
+        : {}),
+      ...(obligation
+        ? {
+            corpEndTurnCreditObligation: {
+              creditsDue: obligation.creditsDue,
+              expiresAtStateVersion: obligation.expiresAtStateVersion,
+              deadline: obligation.deadline,
+              consequence: obligation.consequence,
+            },
+          }
+        : {}),
+      clicks: view.own.clicks,
+      agendaPoints: view.own.agendaPoints,
+      gripOrHq: view.own.gripOrHq.map((card) =>
+        sanitizeVisibleCardWithOptions(card, {
+          allowCorpCounterBankPreparationQuote:
+            view.side === "corp" &&
+            card.known &&
+            card.owner === "corp" &&
+            card.controller === "corp",
+          expectedCorpCounterBankLocation: "corp_hq",
+          expectedCorpCounterBankStateVersion: view.stateVersion,
+        }),
+      ),
+      stackOrRdCount: view.own.stackOrRdCount,
+      heapOrArchives: view.own.heapOrArchives.map(sanitizeVisibleCard),
+      scoreArea: view.own.scoreArea.map(sanitizeVisibleCard),
+      ...(view.own.rig
+        ? {
+            rig: view.own.rig.map((card) =>
+              sanitizeVisibleCardWithOptions(card, {
+                allowRunnerPaymentSupport: view.side === "runner",
+              }),
+            ),
+          }
+        : {}),
+      ...(view.own.memoryUsed !== undefined
+        ? { memoryUsed: view.own.memoryUsed }
+        : {}),
+      ...(view.own.memoryLimit !== undefined
+        ? { memoryLimit: view.own.memoryLimit }
+        : {}),
+      maxHandSize: view.own.maxHandSize,
+      ...(view.own.coreDamage !== undefined
+        ? { coreDamage: view.own.coreDamage }
+        : {}),
+      tags: view.own.tags,
+      ...(view.own.freeNetOrCoreDamagePreventionRemaining !== undefined
+        ? {
+            freeNetOrCoreDamagePreventionRemaining:
+              view.own.freeNetOrCoreDamagePreventionRemaining,
+          }
+        : {}),
+      ...(view.own.runnerTraceSupportQuote
+        ? {
+            runnerTraceSupportQuote: sanitizeRunnerTraceSupportQuote(
+              view.own.runnerTraceSupportQuote,
+            ),
+          }
+        : {}),
+      ...(view.side === "runner" &&
+      typeof view.own.runnerHqAccessBonus === "number" &&
+      Number.isSafeInteger(view.own.runnerHqAccessBonus) &&
+      view.own.runnerHqAccessBonus >= 0
+        ? { runnerHqAccessBonus: view.own.runnerHqAccessBonus }
+        : {}),
+      ...(view.own.availableBadPublicityRunCredits !== undefined
+        ? {
+            availableBadPublicityRunCredits:
+              view.own.availableBadPublicityRunCredits,
+          }
+        : {}),
+    },
+    opponent: {
+      identity: sanitizeVisibleCard(view.opponent.identity),
+      credits: view.opponent.credits,
+      ...(view.side === "runner" &&
+      view.opponent.installRezOnlyCredits !== undefined
+        ? { installRezOnlyCredits: view.opponent.installRezOnlyCredits }
+        : {}),
+      clicks: view.opponent.clicks,
+      agendaPoints: view.opponent.agendaPoints,
+      tags: view.opponent.tags,
+      handCount: view.opponent.handCount,
+      maxHandSize: view.opponent.maxHandSize,
+      ...(view.opponent.coreDamage !== undefined
+        ? { coreDamage: view.opponent.coreDamage }
+        : {}),
+      deckCount: view.opponent.deckCount,
+      discardCount: view.opponent.discardCount,
+      ...(view.side === "corp" && view.opponent.discardCards !== undefined
+        ? { discardCards: view.opponent.discardCards.map(sanitizeVisibleCard) }
+        : {}),
+      scoreArea: view.opponent.scoreArea.map(sanitizeVisibleCard),
+      ...(view.opponent.rig
+        ? { rig: view.opponent.rig.map(sanitizeVisibleCard) }
+        : {}),
+      ...(view.opponent.memoryUsed !== undefined
+        ? { memoryUsed: view.opponent.memoryUsed }
+        : {}),
+      ...(view.opponent.memoryLimit !== undefined
+        ? { memoryLimit: view.opponent.memoryLimit }
+        : {}),
+    },
+  };
+}
