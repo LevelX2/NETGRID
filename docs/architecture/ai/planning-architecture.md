@@ -276,6 +276,9 @@ Die Module unter `packages/ai/src/input-dto/` prüfen die einzelnen Inhalte.
   `public-event.ts` begrenzt öffentliche Ereignisse auf zulässige Felder.
 - `player-view.ts` verbindet die sichtbaren Karten, Server und offenen
   Entscheidungen aus `visible-card.ts`, `servers.ts` und `choice.ts`.
+  `player-resources.ts` trennt eigene und gegnerische Ressourcen.
+  `run-view.ts` prüft den aktuellen Run und seine Fortsetzung,
+  `turn-forecasts.ts` die Prognosen für Klicks, Karten und Credits.
   Bei Auswahloptionen prüft `choice.ts` zuerst den gemeinsamen Kontext.
   Die fachlichen Prüfungen in `run-option.ts`, `corp-option.ts`,
   `event-option.ts`, `install-option.ts` und `runner-draw-option.ts` erhalten
