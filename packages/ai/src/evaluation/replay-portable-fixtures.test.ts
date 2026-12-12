@@ -16,6 +16,13 @@ describe("replay portable fixtures", () => {
     const fixture = coverageRunGapPortableFixture();
 
     expect(containsForbiddenSemanticMarker(fixture)).toBe(false);
+    expect(
+      fixture.input.legalActions.some(
+        (a) =>
+          a.type === fixture.expected.actionType &&
+          a.payload?.serverId === fixture.expected.serverId,
+      ),
+    ).toBe(fixture.expected.offered);
 
     const decision = chooseRunnerAction(fixture.input, {
       persistTacticalPlanMemory: false,
@@ -25,8 +32,12 @@ describe("replay portable fixtures", () => {
       (action) => action.actionId === decision.actionId,
     );
 
-    expect(decision.actionId).toBe(fixture.expected.actionId);
-    expect(selected?.type).toBe("start_run");
+    expect(selected).toMatchObject({
+      type: fixture.expected.actionType,
+      payload: { serverId: fixture.expected.serverId },
+      costs: [{ clicks: 1, credits: 0 }],
+      expiresAtStateVersion: fixture.input.playerView.stateVersion,
+    });
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
         "plan_first_runtime:true",
@@ -52,9 +63,19 @@ describe("replay portable fixtures", () => {
       (action) => action.actionId === decision.actionId,
     );
 
-    expect(selected?.type).not.toBe("start_run");
+    expect(selected).toBeDefined();
+    expect(["draw_card", "gain_credit"]).toContain(selected!.type);
+    const original = coverageRunGapPortableFixture().input;
+    const remaining = original.legalActions.filter(
+      (a) => a.type !== fixture.expected.actionType,
+    );
+    expect(fixture.input).toEqual({
+      ...original,
+      legalActions: remaining,
+      playerView: { ...original.playerView, legalActions: remaining },
+    });
     expect(
       fixture.input.legalActions.some((action) => action.type === "start_run"),
-    ).toBe(false);
+    ).toBe(fixture.expected.offered);
   });
 });
