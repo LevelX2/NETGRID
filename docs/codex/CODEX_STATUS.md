@@ -1081,8 +1081,11 @@ Der Controller speichert geprüfte Stufen auf dessen Branch. Die Übernahme
 nach `main` beginnt auf ausdrücklichen Auftrag.
 
 Das lokale Studio ordnet Grunddesign, Umsetzung und Kartenpool nach Set.
-Grunddesign und Fachprüfungen können parallel laufen. Die Illustration
-entsteht unabhängig vom Regelcode. Das Layout benötigt beide Ergebnisse.
+Grunddesign und Fachprüfungen können parallel laufen. Nach der Codeannahme
+wird der Worker sofort frei. Eine Illustration kann bereits vor der
+Codevergabe starten. Das Layout wartet auf beide Ergebnisse und verwendet
+eine eigene Arbeitskopie. Der Controller meldet blockierte Warteschlangen
+und wiederholt Modellüberlastungen begrenzt.
 Der Kartenpool umfasst registrierte Karten aller gespeicherten Studio-Sets,
 auch wenn bereits ein neuer Setauftrag ausgewählt ist. Aktive Umsetzungen
 sind direkt an der Karte markiert. Bedienung und Betriebsdiagnose führen

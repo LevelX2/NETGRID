@@ -23,6 +23,8 @@ import {
 } from "./production-code-rebase.ts";
 import { checkWorker, recoverWorker } from "./production-pool.ts";
 import {
+  cleanupLayout,
+  recoverLayout,
   prepareProduction,
   verifyProduction,
   cleanupProduction,
@@ -223,13 +225,24 @@ export class StudioController {
       current.run?.limits.maxMinutes === null &&
       current.tasks.some(
         (task) =>
-          task.status === "running" && task.basicDesign?.kind === "production",
+          (task.status === "running" || task.status === "queued") &&
+          task.basicDesign?.kind === "production",
       )
     ) {
       this.quietRevision = before;
       this.nextScan = performance.now() + 5000;
     }
     this.onChange();
+  }
+  async clearLayout(input: AgentInput) {
+    try {
+      await cleanupLayout(input.basicDesign!.production!);
+    } catch (error) {
+      this.store.productionCleanupProblem(
+        input.basicDesign!.sessionId,
+        error instanceof Error ? error.message : String(error),
+      );
+    }
   }
   async executeTask(
     task: Task,
@@ -245,12 +258,12 @@ export class StudioController {
       this.store.assertProductionCurrent(task.id, token);
       const stage = input.basicDesign!.production!;
       if (
-        stage.workerSlot &&
-        stage.stage !== "layout" &&
+        (stage.workerSlot || stage.parallel) &&
+        (stage.stage !== "layout" || stage.privateLayout) &&
         existsSync(
           path.join(
             stage.jobDirectory,
-            stage.stage === "implementation"
+            stage.stage !== "illustration"
               ? "worker-output.json"
               : "shared-illustration.json",
           ),
@@ -273,6 +286,11 @@ export class StudioController {
               );
               return readSharedStageOutput(target);
             }
+            if (stage.privateLayout)
+              return recoverLayout(
+                stage,
+                input.basicDesign!.approval!.decisionHash!,
+              );
             checkWorker(stage);
             return recoverWorker(
               stage,
@@ -283,6 +301,7 @@ export class StudioController {
         );
         if (saved) {
           this.store.finish(task.id, token, saved);
+          if (stage.privateLayout) await this.clearLayout(input);
           return;
         }
       }
@@ -356,10 +375,13 @@ export class StudioController {
             commitSharedStage(input.basicDesign.production, output);
           }
           this.store.finish(task.id, token, output);
+          if (input.basicDesign?.production?.privateLayout)
+            await this.clearLayout(input);
           if (
             production &&
             !input.basicDesign!.production!.sharedWorkspace &&
             !input.basicDesign!.production!.workerSlot &&
+            !input.basicDesign!.production!.parallel &&
             stagesForProduction(input.basicDesign!.production!).at(-1) ===
               input.basicDesign!.production!.stage
           ) {

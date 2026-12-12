@@ -1541,6 +1541,57 @@ for (const paused of [false, true])
     );
   });
 
+test("Modellüberlastung wartet begrenzt, behält die Freigabe und meldet anschließend Stillstand", (t) => {
+  const { store } = fixture(t, false, true, true);
+  const project = existingProject(store, 2, 2);
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "all" },
+  });
+  drain(store);
+  approveCard(store, 0);
+  for (let i = 0; i < 5; i++) finish(store, claim(store));
+  store.advanceProject();
+  const code = claim(store);
+  let art = claim(store);
+  finish(store, code);
+  const at = store.now();
+  let now = at;
+  store.now = () => now;
+  for (const delay of [30000, 120000, 300000]) {
+    store.fail(
+      art.task.id,
+      art.task.attemptToken!,
+      new StudioError("AGENT_STREAM_ERROR", "Selected model is at capacity."),
+    );
+    store.advanceProject();
+    assert.equal(store.claim({}), null);
+    assert.equal(store.snapshot().productionStall, undefined);
+    const id = art.task.id;
+    const attempt = art.task.attempt;
+    now += delay;
+    art = claim(store);
+    assert.equal(art.task.id, id);
+    assert.equal(art.task.attempt, attempt + 1);
+    assert.equal(art.task.sessionId, null);
+  }
+  store.fail(
+    art.task.id,
+    art.task.attemptToken!,
+    new StudioError("AGENT_STREAM_ERROR", "Selected model is at capacity."),
+  );
+  store.advanceProject();
+  assert.equal(store.claim({}), null);
+  now += 61000;
+  assert.equal(store.claim({}), null);
+  assert.match(store.snapshot().productionStall!, /AGENT_STREAM_ERROR/);
+  assert.equal(store.claim({}), null);
+  assert.equal(
+    store.snapshot().events.filter((e) => e.type === "production.stalled")
+      .length,
+    1,
+  );
+});
 test("Fehlerhafte Illustration lässt die parallele Umsetzung einschließlich Claim und Wiederaufnahme intakt", (t) => {
   const { store } = fixture(t, false, true, true);
   const project = existingProject(store, 2, 2);
@@ -1573,6 +1624,62 @@ test("Fehlerhafte Illustration lässt die parallele Umsetzung einschließlich Cl
   assert.equal(claim(store).task.basicDesign!.productionStage, "layout");
 });
 
+test("Vorproduktion illustriert die vierte Karte ohne freien Codeplatz und gibt den ersten Platz vor Layoutabschluss frei", (t) => {
+  const { store } = fixture(t, false, true, true);
+  const project = existingProject(store, 4, 4);
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "all" },
+  });
+  drain(store);
+  const prepared = [];
+  for (let i = 0; i < 4; i++) {
+    const order = approveCard(store, i);
+    for (let j = 0; j < 5; j++) finish(store, claim(store));
+    store.advanceProject();
+    command(store, "pause", { sessionId: order.id });
+    prepared.push(order.id);
+  }
+  for (const sessionId of prepared) command(store, "start", { sessionId });
+  const codes: Claim[] = [];
+  const arts: Claim[] = [];
+  for (let i = 0; i < 80; i++) {
+    store.advanceProject();
+    const c = store.claim({});
+    if (!c) break;
+    if (c.task.basicDesign?.productionStage === "implementation") {
+      codes.push(c);
+      continue;
+    }
+    if (c.task.basicDesign?.productionStage === "illustration") arts.push(c);
+    finish(store, c);
+  }
+  assert.equal(codes.length, 3);
+  assert.equal(arts.length, 4);
+  const ahead = arts.find(
+    (a) => !codes.some((c) => a.task.runId === c.task.runId),
+  )!;
+  assert.equal(ahead.input.basicDesign!.production!.workerSlot, undefined);
+  assert.ok(ahead.input.basicDesign!.production!.parallel);
+  finish(store, codes[0]!);
+  const layout = claim(store);
+  assert.equal(layout.task.basicDesign?.productionStage, "layout");
+  assert.equal(layout.input.basicDesign!.production!.workerSlot, undefined);
+  assert.equal(store.snapshot().sharedProductionOwnerTaskId, null);
+  store.fail(
+    layout.task.id,
+    layout.task.attemptToken!,
+    new StudioError("PRODUCTION_LAYOUT_INVALID", "Layout fehlerhaft"),
+  );
+  store.advanceProject();
+  const next = claim(store);
+  assert.equal(next.task.runId, ahead.task.runId);
+  assert.equal(next.task.basicDesign?.productionStage, "implementation");
+  assert.equal(
+    next.input.basicDesign!.production!.workspace,
+    codes[0]!.input.basicDesign!.production!.workspace,
+  );
+});
 test("Drei Worker reservieren getrennte Karten, Illustration läuft vor Codeannahme und Layout wartet auf beide", (t) => {
   const { store, open } = fixture(t, false, true, true);
   const project = existingProject(store, 4, 4);
@@ -1623,7 +1730,15 @@ test("Drei Worker reservieren getrennte Karten, Illustration läuft vor Codeanna
   const layout = claim(store);
   assert.equal(layout.task.basicDesign!.productionStage, "layout");
   assert.equal(layout.task.runId, codes[0]!.task.runId);
-  assert.equal(layout.input.basicDesign!.production!.sharedWorkspace, true);
+  assert.equal(
+    layout.input.basicDesign!.production!.sharedWorkspace,
+    undefined,
+  );
+  assert.equal(layout.input.basicDesign!.production!.privateLayout, true);
+  assert.notEqual(
+    layout.input.basicDesign!.production!.workspace,
+    codes[0]!.input.basicDesign!.production!.workspace,
+  );
   assert.equal(layout.task.dependsOn.length, 2);
   store.close();
   const restarted = open();

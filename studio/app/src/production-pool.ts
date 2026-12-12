@@ -33,6 +33,12 @@ function write(file: string, data: unknown) {
   writeFileSync(temp, JSON.stringify(data) + "\n");
   renameSync(temp, file);
 }
+export function readConflictFiles(p: CardProduction): string[] | undefined {
+  const file = path.join(p.jobDirectory, "job.json");
+  if (!existsSync(file)) return;
+  const job = JSON.parse(readFileSync(file, "utf8"));
+  return (job.headMergeConflict ?? job.resolution)?.files;
+}
 export function checkWorker(p: CardProduction) {
   const dir = p.workspace;
   assertSharedProductionRepository(dir);
@@ -83,11 +89,19 @@ export function recoverWorker(
   ensure(
     workspace === p.workspace &&
       (head === base || head === commit) &&
-      output.productionEvidence?.stage === "implementation" &&
+      output.productionEvidence?.stage ===
+        (p.privateLayout ? "layout" : "implementation") &&
       output.productionEvidence.approvalHash === approvalHash &&
       output.productionEvidence.artifactHash === p.artifact.hash,
     "PRODUCTION_WORKER_BINDING",
     "Gesicherte Codeprüfung gehört zu einer anderen Arbeitskopie oder Freigabe.",
+    409,
+  );
+  ensure(
+    !git(p.workspace, "diff", "--name-only", commit) &&
+      !git(p.workspace, "ls-files", "--others", "--exclude-standard"),
+    "PRODUCTION_WORKER_DRIFT",
+    "Arbeitskopie weicht vor der Übernahme vom geprüften Stand ab.",
     409,
   );
   if (git(p.sourceRepository, "rev-parse", "HEAD") === base) {
@@ -143,7 +157,7 @@ export function publishWorker(
     "-p",
     job.base,
     "-m",
-    `NETGRID Studio ${path.basename(p.jobDirectory)} implementation ${job.artifactHash}`,
+    `NETGRID Studio ${path.basename(p.privateLayout ? path.dirname(p.jobDirectory) : p.jobDirectory)} ${p.privateLayout ? "layout" : "implementation"} ${job.artifactHash}`,
   );
   write(record(p), { commit, base: job.base, workspace: p.workspace, output });
   recoverWorker(p, job.approvalHash);

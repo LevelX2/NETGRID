@@ -4,11 +4,11 @@ import { pathToFileURL } from "node:url";
 
 // Keep the common activation module and its verified hashes off the scheduler's
 // event loop. The caller serializes publications and checks the source revision.
-parentPort.on("message", async (root) => {
+parentPort.on("message", async ({ root, validator }) => {
   try {
     const { activateCardImageManifests } = await import(
       pathToFileURL(
-        path.join(root, "scripts/activate-card-image-manifests.mjs"),
+        path.join(validator, "scripts/activate-card-image-manifests.mjs"),
       ).href
     );
     let validation;

@@ -73,10 +73,11 @@ foreach ($n in 1..3) {
 Der installierte Windows-Controller verwendet diese drei Pfade. Die
 Entwicklungsumgebung verwendet ihre eigene Workspace-Wurzel. Eine neue Karte
 reserviert beim ersten Codeauftrag einen freien `workerSlot` und ihre
-Druck- und Definitionskennung. Der Platz bleibt bis zum Kartenabschluss
-einschließlich Pausen und Korrekturen gebunden. Ein eigener Bildauftrag
-arbeitet unter `jobs/<Auftrags-ID>/illustration` parallel am freigegebenen
-Motiv. Der Auftrag enthält die exakten Manifestfelder, auch bei leerer Assetliste.
+Druck- und Definitionskennung. Die Annahme des geprüften Codes gibt den
+Worker frei, auch wenn Bilder fehlen. Unveröffentlichte Änderungen bleiben
+an den Worker gebunden. Der zusätzliche Illustrationsplatz kann weitere
+freigegebene Karten im eigenen Ordner `jobs/<Auftrags-ID>/illustration`
+vorbereiten, auch wenn alle drei Codeplätze belegt sind. Der Auftrag enthält die exakten Manifestfelder, auch bei leerer Assetliste.
 `node check-art.mjs` prüft im Illustrationsordner über den Studio-Bildkatalog
 die Einträge, Dateien und Kartenbindung vor der Einreichung. Eine abgewiesene
 Bildstufe kann bei weiterlaufendem Code nach der Korrektur ausdrücklich
@@ -90,10 +91,38 @@ Produktionsstand zusammen, erzeugt betroffene Register neu und führt die
 angegebenen Prüfungen im Worker aus. Nur der unveränderte geprüfte Git-Baum
 darf den sauberen Produktionsbranch per Fast-Forward fortschreiben.
 `worker-output.json` sichert Ergebnis und Commit für die Wiederaufnahme.
-Bei Konflikten oder ungeklärten Änderungen bleiben die Dateien am Platz.
-Keine Worker zurücksetzen. Das Layout beginnt nach Code- und Bildannahme
-im gemeinsamen Checkout. Codeübernahme, Bildübernahme und Layout teilen
-die gleiche Warteschlange.
+Bei einem Quellenkonflikt sichert der Controller Basis, beide Eingänge,
+Konfliktbaum und Dateiliste in `job.json`. Er gibt dem zuständigen Worker
+einmalig einen eigenen Versuch zur Auflösung. Der private Checkout erhält die
+zusammengeführten Quellen erst nach dem Abgleich mit den gesicherten Bäumen.
+Für ältere unterbrochene Aufträge löst **Umsetzung fortsetzen** diesen Weg aus.
+Offene Markierungen, veränderte Eingänge und erneute Konflikte verlangen eine
+gezielte Klärung. Register und KI-Hinweise entstehen nach der Auflösung neu.
+Die regulären Prüfungen laufen vor der Übernahme. Keine Worker zurücksetzen.
+
+Nach Code- und Bildannahme arbeitet das Layout in einem eigenen Worktree
+unter `~/.codex/worktrees/studio-layout-<Auftrags-ID>/NETGRID`. Jeweils ein
+Layout nutzt einen der drei regulären Ausführungsplätze. Es belegt keinen
+nummerierten Code-Worktree. Bereits begonnene gemeinsame Layouts behalten
+ihre Bindung. Neue Layouts prüfen zunächst den privaten Stand einschließlich
+beider Sprachfassungen und der Manifestaktivierung. Code-, Bild- und
+Layoutübernahmen erfolgen einzeln. Der geprüfte Layoutcommit geht per
+Fast-Forward auf den Produktionsbranch. Der Controller räumt den zugehörigen
+Checkout erst nach der Annahme auf. Bei offenen Änderungen oder unbekannten
+Dateien bleibt er für die Nachprüfung erhalten.
+
+Bei `AGENT_STREAM_ERROR` mit der Meldung `Selected model is at capacity`
+bleiben Originalversuch und Verbrauch gespeichert. Der laufende
+Produktionsauftrag erhält bis zu drei neue Versuche nach 30, 120 und
+300 Sekunden mit demselben Modell. Während der Wartezeit werden keine
+weiteren normalen Kartenaufträge an das ausgelastete Modell vergeben.
+Pause, ausdrückliche Einzelwiederholung, Abgabegrenzen und fachliche
+Fehler bleiben wirksam. Die Ansicht zeigt die Wartezeit an der Karte.
+Wenn bei offenen Produktionen eine Minute lang weder Arbeit läuft noch
+eine Vergabe oder geplante Wiederholung möglich ist, meldet
+`production.stalled` die betroffenen Karten und Fehler. Die Vergabe
+prüft die Warteschlange weiter. Ein stiller laufender Modellaufruf allein
+ist kein Nachweis für Stillstand.
 
 Unter Windows teilen sich die pnpm-Typprüfungen der Studio-Werkzeuge und
 des Controllers einen benannten Mutex. Zwei gleichzeitige KI-Typprüfungen
@@ -1444,8 +1473,9 @@ verhungern; umgekehrt ersetzt eine lange Prüfung nicht die weitere
 Ideenarbeit. Wiederholter Leerlauf trotz verfügbarer Arbeit ist ein Fehler
 der Vergabe und erhält einen konkreten Ursachenfix.
 
-Die tasklokalen Codes `AGENT_STREAM_ERROR`, `AGENT_TURN_FAILED`,
-`INCOMPLETE_AGENT_TURN` und `TASK_TIMEOUT` lassen den betroffenen Auftrag
+Außerhalb der begrenzten Wiederholungen in der [parallelen Produktion](#parallele-produktion)
+lassen die tasklokalen Codes `AGENT_STREAM_ERROR`, `AGENT_TURN_FAILED`,
+`INCOMPLETE_AGENT_TURN` und `TASK_TIMEOUT` den betroffenen Auftrag
 sichtbar fehlgeschlagen. Seine Originalantwort, Teilantwort und
 Verbrauchsnachweise bleiben erhalten. Nur sein Abhängigkeitszweig wartet;
 unabhängige Aufgaben, Abnahmen und freigegebener Nachschub laufen weiter.

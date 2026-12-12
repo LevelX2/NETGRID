@@ -1103,6 +1103,12 @@ window.NetgridBasicDesign = {
         ["failed", "stale"].includes(task.status),
       );
       const queued = tasks.find((task) => task.status === "queued");
+      const retry = tasks.find(
+        (t) =>
+          t.status === "queued" &&
+          t.retryAt &&
+          t.retryAt > Date.parse(state.serverTime),
+      );
       const canResume = ["paused", "attention"].includes(order.status);
       const holder =
         order.production?.sharedWorkspace &&
@@ -1149,6 +1155,17 @@ window.NetgridBasicDesign = {
             : (statusNames[order.status] ?? order.status);
         reason = order.reason;
       }
+      if (retry)
+        reason =
+          stageName(retry) +
+          " · Modell ausgelastet. Neuer Versuch ab " +
+          new Date(retry.retryAt).toLocaleTimeString("de-DE");
+      else if (
+        state.productionStall &&
+        order.status === "producing" &&
+        !running.length
+      )
+        reason = state.productionStall;
       const pending = pendingResumes.has(order.id);
       const resume =
         canResume && !order.resumeRequested
@@ -1186,7 +1203,16 @@ window.NetgridBasicDesign = {
                 }
               },
               "button button-primary",
-              pending || !canWrite() || !!running,
+              pending ||
+                !canWrite() ||
+                running.some(
+                  (task) =>
+                    !(
+                      order.production?.parallel || order.production?.workerSlot
+                    ) ||
+                    task.basicDesign?.kind !== "production" ||
+                    task.basicDesign.productionStage === "layout",
+                ),
             )
           : null;
       if (resume) resume.id = "resume-" + order.id;

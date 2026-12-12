@@ -177,6 +177,9 @@ export type Run = {
   reason: string | null;
 };
 export type Task = {
+  capacityFailures?: number;
+  retryAt?: number;
+  conflictRetry?: true;
   basicDesign?: BasicTask;
   supersededSetReview?: {
     kind: "unplanned_macro_review";
@@ -241,6 +244,7 @@ export type Snapshot = {
   basicDesignOrders: BasicDesignSessionView[];
   basicDesignNeedsReconciliation: boolean;
   sharedProductionOwnerTaskId: string | null;
+  productionStall?: string;
   setProject: SetProjectSnapshot | null;
   usageCoverage: UsageCoverage;
   previousRuns: Run[];
