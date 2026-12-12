@@ -6,6 +6,65 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+## Frisch zusammengesteckt / Freshly Rigged (1240, MW-R70): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`23b46710ced16c7f936db50ba176e749e82af1fa2e0476c436bda616a2e588e2`
+und den unveränderten CardSpec-Quellenhash
+`2496a00729c098173cb359868e5552ab78e7bcba57810e92ddff4366f9cef442`.
+Die Dateinamen enden auf `-de-23b46710ced1.png` beziehungsweise
+`-en-23b46710ced1.png`; beide PNGs messen 756 × 1056 Pixel.
+
+Der bestehende auberginefarbene Prep-Rahmen benötigt keine kartenspezifische
+Anpassung. Bildfenster 676 × 528 Pixel, Regelbreite 606 Pixel und
+Textuntergrenze y=977 bleiben erhalten. Deutsch umfasst neun Zeilen mit
+29 Pixeln, Englisch acht Zeilen mit 31,5 Pixeln. Die tatsächlichen
+Textzeichen erben diese Regelschrift; das rechnerische `size`-Feld der
+Text-Tokens ist kein eigenes SVG-Schriftattribut. Beide Texte enthalten
+keine Regelsymbole. Die Unterkanten y=972,36 und y=962,16 sowie alle
+Zeilenbreiten liegen innerhalb der Satzgrenzen. Die vollständigen Titel
+verwenden 47,5 beziehungsweise 57 Pixel, beide Typzeilen 33 Pixel.
+
+Spielkosten 1, die vorherige Installation mindestens eines Programms oder
+einer Hardwarekarte aus Heap oder eigener offener Ersatzteilablage im
+laufenden Zug, HQ/F&E beziehungsweise HQ/R&D als Runziel und zwei zusätzliche
+gespeicherte Karten bei Erfolg auf dem gewählten Fort sind vollständig
+lesbar. Die aus den Satz-Tokens rekonstruierten Texte stimmen mit Freigabe
+und CardSpec überein. „Vorbereitung“ / „Prep“ und die lokalisierten
+Setfußzeilen mit MW-R70 sind unbeschnitten. Werte und Regelinhalt bleiben gleich.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und die gesamte Höhe vor der
+Titelüberdeckung. Zusammengestecktes Gerät, kupferfarbene Verbindungsspange,
+grüne Bereitschaftsanzeige, Schraubendreher, leere Ersatzteilschale und
+türkisfarbener Angriffsimpuls bleiben gemeinsam erkennbar. Die industrielle
+Umgebung reicht natürlich hinter die Titelzone. Äußere Seitenränder werden
+beschnitten; `landscape_window_near_full_frame` belegt hier keinen nahezu
+vollständigen Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht nötig.
+
+Gemeinsamer Rahmenbefund: Der bestehende Prep-Kopf zeigt die helle
+Spielkostenziffer 1 über KOSTEN/COST ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Diese bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt
+sichtbar; die Karte verwendet den gebundenen Prep-Rahmen.
+
+PNG-Signaturen, Abmessungen, Dateihashes, Karten-, CardSpec- und
+Illustrationsbindungen, vollständige Texte, tatsächliche Mindestschrift
+und Satzgrenzen sind zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `cec7de0e12a34e4644528270f00c6b194e91a027fd6ca745032f469b9cd7b56b`
+- EN: `b6a3a63bf9c721845ad16b817240f46cdacf5042c39bd591a8740e1ff124f64f`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 Konzession für den Nachtbetrieb / Night Operations Concession (1241, MW-C68)
 ist am 12.12.2026 mit der exakt gebundenen
 `basicDesign.production.layoutCommand` als vollständiges deutsches und

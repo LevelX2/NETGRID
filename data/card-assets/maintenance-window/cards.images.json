@@ -2288,6 +2288,23 @@
       }
     },
     {
+      "cardId": 1240,
+      "printingId": "maintenance_window_mw-r70",
+      "title": {
+        "de": "Frisch zusammengesteckt",
+        "en": "Freshly Rigged"
+      },
+      "artifactHash": "23b46710ced16c7f936db50ba176e749e82af1fa2e0476c436bda616a2e588e2",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r70-de-47e7615ca1ec7fd7.webp",
+        "sha256": "47e7615ca1ec7fd7c79017b610bf58359cef7ce9a6bfda2e1117bb08d95d9716"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r70-en-2810be4483068085.webp",
+        "sha256": "2810be4483068085220abb5ffd0f8fbd20c93fc8a7e24ec9b5f09cfa520a11dd"
+      }
+    },
+    {
       "cardId": 1241,
       "printingId": "maintenance_window_mw-c68",
       "title": {
