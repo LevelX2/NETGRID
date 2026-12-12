@@ -70,6 +70,20 @@ Vollkarte sowie der französischen Argus-Fassung. Titel, Regeltext, Werte,
 Untertypen, MU und Einzigartigkeit kommen aus den aktuellen CardSpecs. Die
 Satzmessung prüft alle 241 Fassungen einschließlich Fettdruck und Hinweisen.
 
+Beim Motivwechsel lohnt sich der Vergleich mit verdeckten Titeln. In
+Wartungsfenster stehen etwa die Fotomontage von *Der Vorstand sagt Ja*,
+die geflochtenen 3D-Körper von *Flechtwerk* und das grüne Überwachungsbild
+von *Du warst nie hier* neben der Comiczeichnung von *Falsch zugestellt*.
+Bei der Auswahl auch auf wiederkehrende Gesten und Blickwinkel achten.
+
+Ein Stimmungstext kann die Pointe des Bildes ergänzen. Bei *Bitte ausweisen*
+bleibt der Fingerabdruck zurück, bei *Bezahlter Stresstest* hat der zweite
+Ausschlag der Messkurve eine persönliche Folge. Für solche Ergänzungen
+`text.flavorText` und `text.localizations.de.flavorText` gemeinsam setzen.
+Die Satzpläne vor und nach der Ergänzung in beiden Sprachen vergleichen.
+Regelschrift, Zeilenumbrüche und Erinnerungstexte behalten ihren Platz.
+Fehlt der Raum in einer Sprache, bleibt die Karte ohne zusätzlichen Text.
+
 Mit `--normal-card-images` erzeugt derselbe Renderer vollständige normale
 Kartenbilder ohne Entwurfsfußzeile. Der Publisher
 `studio/app/scripts/publish-normal-card-images.mjs` übernimmt

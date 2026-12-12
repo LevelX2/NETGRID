@@ -3953,6 +3953,20 @@
       focused instanceof HTMLInputElement
         ? [focused.selectionStart, focused.selectionEnd]
         : null;
+    const alert = $("#production-check-alert");
+    const shared = snapshot.sharedCheckFailures
+      .map(
+        (issue) =>
+          "Gemeinsamer Testfehler · " +
+          issue.workers
+            .map((w) => "Worker " + w.slot + " – " + w.title)
+            .join(", ") +
+          "\n" +
+          issue.test,
+      )
+      .join("\n\n");
+    if (alert.textContent !== shared) alert.textContent = shared;
+    alert.hidden = !shared;
     $("#page-title").textContent = viewNames[currentView];
     $("#page-eyebrow").textContent = snapshot.run
       ? snapshot.run.name

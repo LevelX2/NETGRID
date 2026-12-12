@@ -409,6 +409,24 @@ test(
         "Revision " + new Intl.NumberFormat("de-DE").format(state.revision),
       );
     };
+    const alert = f.page.locator("#production-check-alert");
+    state.sharedCheckFailures = [
+      {
+        test: "packages/cards/src/card-spec-validation.test.ts > Hand und Heap",
+        workers: [
+          { taskId: "a", slot: 2, title: "Rückrufcontainer" },
+          { taskId: "b", slot: 3, title: "Reservehalle Delta" },
+        ],
+      },
+    ];
+    await next();
+    await expect(alert).toContainText("Gemeinsamer Testfehler");
+    await expect(alert).toContainText("Worker 2 – Rückrufcontainer");
+    await expect(alert).toContainText("Worker 3 – Reservehalle Delta");
+    await expect(alert).toContainText("Hand und Heap");
+    state.sharedCheckFailures = [];
+    await next();
+    await expect(alert).toBeHidden();
     const setline = task("setline-fixture", null, "set-reviewer");
     setline.workflow = {
       projectId: "fixture-project",

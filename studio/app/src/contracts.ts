@@ -227,7 +227,7 @@ export type Task = {
   updatedAt: string;
   lastActivityAt: string | null;
   result: WorkerResult | null;
-  error: { code: string; message: string } | null;
+  error: { code: string; message: string; failedTests?: string[] } | null;
   reviewFeedback: string | null;
   usage: { input: number; cached: number; output: number } | null;
 };
@@ -246,6 +246,10 @@ export type Snapshot = {
   basicDesignNeedsReconciliation: boolean;
   sharedProductionOwnerTaskId: string | null;
   productionStall?: string;
+  sharedCheckFailures: {
+    test: string;
+    workers: { taskId: string; slot: number; title: string }[];
+  }[];
   productionPaused: boolean;
   productionControlHash: string;
   productionWorkerModels: {
