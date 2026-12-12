@@ -2048,6 +2048,23 @@
         "file": "generated-maintenance-window/maintenance_window_mw-c60-en-272ced09dadb479b.webp",
         "sha256": "272ced09dadb479be6a7036b111ccd3878454a0e675b01f3c7093368ff0289cc"
       }
+    },
+    {
+      "cardId": 1224,
+      "printingId": "maintenance_window_mw-r61",
+      "title": {
+        "de": "Hat noch Restwert",
+        "en": "Still Worth Something"
+      },
+      "artifactHash": "b01d98c390657a6e8e2af3c9d935e61ebb8ca744b22786712f45522038449ca1",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r61-de-5cab515c7feb3223.webp",
+        "sha256": "5cab515c7feb32236fa20a60cae84cd6d0c81a2fcdaeb8122759ed4fc23b701d"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r61-en-84ae9d261fed66a7.webp",
+        "sha256": "84ae9d261fed66a7b4622606b7408752ca07b38e7c2815b4ff6dec1ab6c989fa"
+      }
     }
   ]
 }
