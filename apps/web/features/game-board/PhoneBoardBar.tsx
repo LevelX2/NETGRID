@@ -11,6 +11,7 @@ export function PhoneBoardBar({
   hand,
   decision,
   handRequired,
+  status,
   log,
   logOpen,
   onLog,
@@ -21,6 +22,7 @@ export function PhoneBoardBar({
   hand: ReactNode;
   decision: ReactNode;
   handRequired: boolean;
+  status?: ReactNode;
   log: ReactNode;
   logOpen: boolean;
   onLog: (open: boolean) => void;
@@ -109,6 +111,11 @@ export function PhoneBoardBar({
           {decision}
         </div>
         {logOpen && <div className="phoneLog">{log}</div>}
+        {status && (
+          <div className={`playerBar handValues side-${view.side}`}>
+            {status}
+          </div>
+        )}
         <nav aria-label={t("layout")}>
           <button
             type="button"

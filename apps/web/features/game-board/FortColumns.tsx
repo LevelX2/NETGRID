@@ -25,7 +25,7 @@ export function FortColumns({
   style: CSSProperties;
 }) {
   const row = useRef<HTMLDivElement>(null);
-  const { phone } = useBoardLayout();
+  const { phone, playerBars } = useBoardLayout();
   const t = useTranslations("Board.layout");
   const locale = normalizeActionPresentationLocale(useLocale());
   const label = (id: string) => localizedServerDisplayLabel(id, locale);
@@ -63,7 +63,7 @@ export function FortColumns({
     const section = row.current!.parentElement!;
     const strip = section
       .closest(".phoneBoard")
-      ?.querySelector(".matchResourceStrip");
+      ?.querySelector(".matchResourceStrip, .opponentBar");
     if (!strip) return;
     const update = () =>
       section.style.setProperty(
@@ -74,7 +74,7 @@ export function FortColumns({
     observer.observe(strip);
     update();
     return () => observer.disconnect();
-  }, [phone]);
+  }, [phone, playerBars]);
   const ice = view.run?.position;
   const position = ice?.kind === "ice" ? ice.iceIndex : null;
   useEffect(() => {

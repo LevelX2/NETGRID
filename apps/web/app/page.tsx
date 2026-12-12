@@ -433,7 +433,11 @@ import {
   type ResourceStripMode,
   type HandPlacement,
 } from "../features/settings/settings-model";
-import { MatchClockCluster } from "../features/game-board/MatchClockCluster";
+import {
+  BarClock,
+  MatchClockCluster,
+  MatchClockProvider,
+} from "../features/game-board/MatchClockCluster";
 import {
   RunnerOpponentZonesStrip,
   RunnerRigStrip,
@@ -447,6 +451,7 @@ import {
 } from "../features/game-board/BoardLayout";
 import {
   DesktopHand,
+  HandContext,
   useDesktopHandEnabled,
 } from "../features/game-board/DesktopHand";
 import { ActiveServerGrid } from "../features/game-board/ActiveServerGrid";
@@ -467,7 +472,10 @@ import {
   ActionPanelDockPlaceholder,
   CostChips,
 } from "../features/actions/ActionControls";
-import { LegalActionsPanel } from "../features/actions/LegalActionsPanel";
+import {
+  LegalActionsPanel,
+  TurnActionSummary,
+} from "../features/actions/LegalActionsPanel";
 import { DamageImpactOverlay } from "../features/actions/DamageImpactOverlay";
 import { OpponentActionOverlay } from "../features/actions/OpponentActionOverlay";
 import {
@@ -2541,7 +2549,9 @@ export default function Page() {
   const isAiVsAiMatch = session?.mode === "ai_vs_ai";
   const phoneBoard = phone && !isAiVsAiMatch;
   const [phoneLog, setPhoneLog] = useState(false);
-  const showDesktopHand = desktopHandEnabled && !isAiVsAiMatch;
+  const showDesktopHand = desktopHandEnabled && !isAiVsAiMatch && !phoneBoard;
+  const playerBars =
+    !isAiVsAiMatch && (phoneBoard ? resourceStripMode !== "off" : handInfo);
   const handOutsideBoard = showDesktopHand || phoneBoard;
   const inlineRun = phoneBoard || (columns && actionPanelMode === "docked");
   const humanOpponentIsAi = isHumanVsAiMatchMode(session?.mode);
@@ -3193,7 +3203,7 @@ export default function Page() {
   const activeMatchClockAnchor =
     matchClockAnchor?.matchId === payload?.matchId ? matchClockAnchor : null;
   useEffect(() => {
-    if (!activeMatchIsGame || resourceStripMode !== "auto") {
+    if (!activeMatchIsGame || playerBars || resourceStripMode !== "auto") {
       setStatusPanelsVisible(true);
       return;
     }
@@ -3233,6 +3243,7 @@ export default function Page() {
     payload?.matchId,
     resourceStripMode,
     phoneBoard,
+    playerBars,
     topbarHeightPx,
     topbarStickyEnabled,
   ]);
@@ -3418,8 +3429,9 @@ export default function Page() {
   };
   const effectiveAgendaTarget = activeView?.agendaPointsToWin ?? 7;
   const resourceStripVisible =
-    resourceStripMode === "on" ||
-    (resourceStripMode === "auto" && (phoneBoard || !statusPanelsVisible));
+    !playerBars &&
+    (resourceStripMode === "on" ||
+      (resourceStripMode === "auto" && !statusPanelsVisible));
   const activeMatchClassName = [
     "app",
     "activeMatch",
@@ -6276,8 +6288,20 @@ export default function Page() {
   );
 
   const provideBoardLayout = (children: ReactNode) => (
-    <BoardLayoutContext.Provider value={boardLayout}>
-      {children}
+    <BoardLayoutContext.Provider value={{ ...boardLayout, playerBars }}>
+      {session && payload && activeView ? (
+        <MatchClockProvider
+          matchId={payload.matchId}
+          matchVersion={payload.matchVersion}
+          side={payload.side}
+          updates={playerClockUpdates}
+          snapshot={payload.playerClock}
+        >
+          {children}
+        </MatchClockProvider>
+      ) : (
+        children
+      )}
     </BoardLayoutContext.Provider>
   );
   if (!session || !payload || !activeView) {
@@ -6899,6 +6923,73 @@ export default function Page() {
     );
   }
 
+  const resourcesFor = (side: Side) => ({
+    view: activeView,
+    showResourceStats: playerBars || resourceStripMode !== "on",
+    scoreAreaCards: scoreAreaCardsBySide(side),
+    scoreAreaOpen: scoreAreaOverlays[side],
+    agendaPointsToWin: effectiveAgendaTarget,
+    scoreAreaHighlighted: zoneHighlighted(
+      activeCueHighlight,
+      side,
+      "scoreArea",
+    ),
+    onToggleScoreArea: () => toggleScoreAreaOverlay(side),
+  });
+  const otherSide = opponentSide(activeView.side);
+  const opponentPanel = (
+    <OpponentPanel
+      {...resourcesFor(otherSide)}
+      {...(payload.opponentStatus.displayName
+        ? { displayName: payload.opponentStatus.displayName }
+        : {})}
+    />
+  );
+  const scoredActions =
+    activeView.side === "corp" && !isAiVsAiMatch ? (
+      <ScoredAgendaActions
+        view={activeView}
+        actions={payload.playerView.legalActions}
+        disabled={actionInputDisabled}
+        onAction={submitAction}
+      />
+    ) : null;
+  const playerPanel = (
+    <PlayerPanel
+      {...resourcesFor(activeView.side)}
+      title={gameT(isAiVsAiMatch ? "aiPlayerTitle" : "youTitle", {
+        side: gameT(`side.${activeView.side}`),
+      })}
+    >
+      {!playerBars && scoredActions}
+    </PlayerPanel>
+  );
+  const statusFor = (side: Side) => (
+    <>
+      {side === activeView.side ? playerPanel : opponentPanel}
+      <div className="barDetails">
+        {!matchEnded &&
+          activeView.phase !== "setup" &&
+          actionSlotSideForView(activeView) === side && (
+            <TurnActionSummary
+              view={activeView}
+              actionCapacities={actionSlotCapacities}
+              activeAiSide={aiTurnPresentation?.activeAiSide ?? undefined}
+            />
+          )}
+        <BarClock side={side} />
+        {side === activeView.side && !phoneBoard && (
+          <HandContext
+            info={activeView}
+            selectedCount={
+              selectedFieldCardChoiceOptionIds.length +
+              selectedDiscardOptionIds.length
+            }
+          />
+        )}
+      </div>
+    </>
+  );
   const handRequired = Boolean(
     phoneBoard &&
     activeView.pendingChoice?.side === activeView.side &&
@@ -7160,7 +7251,13 @@ export default function Page() {
                         setAiDecisionDebugPreviewLoading(false);
                       }}
                     />
-                    {activeMatchIsGame && activeView ? (
+                    {activeMatchIsGame && playerBars ? (
+                      <div
+                        className={`playerBar opponentBar side-${otherSide}`}
+                      >
+                        {statusFor(otherSide)}
+                      </div>
+                    ) : activeMatchIsGame && activeView ? (
                       <ActiveMatchResourceStrip
                         ref={resourceStripRef}
                         view={activeView}
@@ -7435,32 +7532,7 @@ export default function Page() {
                         className="column panel sidePanel"
                         ref={statusPanelsRef}
                       >
-                        <OpponentPanel
-                          view={activeView}
-                          showResourceStats={resourceStripMode !== "on"}
-                          scoreAreaCards={scoreAreaCardsBySide(
-                            opponentSide(activeView.side),
-                          )}
-                          scoreAreaOpen={
-                            scoreAreaOverlays[opponentSide(activeView.side)]
-                          }
-                          agendaPointsToWin={effectiveAgendaTarget}
-                          scoreAreaHighlighted={zoneHighlighted(
-                            activeCueHighlight,
-                            opponentSide(activeView.side),
-                            "scoreArea",
-                          )}
-                          onToggleScoreArea={() =>
-                            toggleScoreAreaOverlay(
-                              opponentSide(activeView.side),
-                            )
-                          }
-                          {...(payload.opponentStatus.displayName
-                            ? {
-                                displayName: payload.opponentStatus.displayName,
-                              }
-                            : {})}
-                        />
+                        {!playerBars && opponentPanel}
                         {showAiPacingFallbackControls ? (
                           <AiPacingControls
                             presentation={aiTurnPresentation}
@@ -7490,39 +7562,7 @@ export default function Page() {
                         ) : (
                           boardActions
                         )}
-                        <PlayerPanel
-                          view={activeView}
-                          showResourceStats={resourceStripMode !== "on"}
-                          title={
-                            isAiVsAiMatch
-                              ? gameT("aiPlayerTitle", {
-                                  side: gameT(`side.${activeView.side}`),
-                                })
-                              : gameT("youTitle", {
-                                  side: gameT(`side.${activeView.side}`),
-                                })
-                          }
-                          scoreAreaCards={scoreAreaCardsBySide(activeView.side)}
-                          scoreAreaOpen={scoreAreaOverlays[activeView.side]}
-                          agendaPointsToWin={effectiveAgendaTarget}
-                          scoreAreaHighlighted={zoneHighlighted(
-                            activeCueHighlight,
-                            activeView.side,
-                            "scoreArea",
-                          )}
-                          onToggleScoreArea={() =>
-                            toggleScoreAreaOverlay(activeView.side)
-                          }
-                        >
-                          {activeView.side === "corp" && !isAiVsAiMatch ? (
-                            <ScoredAgendaActions
-                              view={activeView}
-                              actions={payload.playerView.legalActions}
-                              disabled={actionInputDisabled}
-                              onAction={submitAction}
-                            />
-                          ) : null}
-                        </PlayerPanel>
+                        {playerBars ? scoredActions : playerPanel}
                         <SpecialZonesStrip
                           onAction={submitAction}
                           actionDisabled={actionInputDisabled}
@@ -7541,10 +7581,7 @@ export default function Page() {
                         {activeMatchClockAnchor || payload.playerClock ? (
                           <MatchClockCluster
                             anchor={activeMatchClockAnchor}
-                            matchId={payload.matchId}
-                            matchVersion={payload.matchVersion}
-                            side={payload.side}
-                            updates={playerClockUpdates}
+                            showPlayerClocks={!playerBars}
                             scopeLabel={
                               payload.winner
                                 ? gameT("gameEnded")
@@ -7553,7 +7590,6 @@ export default function Page() {
                                     payload.playerView.legalActions,
                                   )
                             }
-                            snapshot={payload.playerClock}
                           />
                         ) : null}
                         {activeView.side === "corp" ? (
@@ -7725,6 +7761,7 @@ export default function Page() {
                           key={session.matchId}
                           view={activeView}
                           hand={bottomHand}
+                          status={playerBars && statusFor(activeView.side)}
                           decision={
                             <>
                               {runWindow}
@@ -7739,13 +7776,10 @@ export default function Page() {
                           repairActive={iceCounterRepairSelection.active}
                         />
                       )}
-                      {showDesktopHand ? (
+                      {showDesktopHand || (playerBars && !phoneBoard) ? (
                         <DesktopHand
-                          info={handInfo ? activeView : undefined}
-                          selectedCount={
-                            selectedFieldCardChoiceOptionIds.length +
-                            selectedDiscardOptionIds.length
-                          }
+                          statusOnly={!showDesktopHand}
+                          status={playerBars && statusFor(activeView.side)}
                           side={activeView.side}
                           count={activeView.own.gripOrHq.length}
                           limit={activeView.own.maxHandSize}

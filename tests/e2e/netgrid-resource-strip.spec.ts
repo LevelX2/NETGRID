@@ -122,6 +122,21 @@ test("der Spielstandsstreifen bleibt unabhängig von der Kopfzeile fixiert", asy
   const strip = page.getByTestId("match-resource-strip");
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator(".matchDetailsToggle").click();
+  const upper = page.locator(".opponentBar");
+  await expect(upper).toBeVisible();
+  await expect(page.locator(".phoneBoardBar .handValues")).toBeVisible();
+  await expect(strip).toHaveCount(0);
+  await scrollGame(page);
+  await expect
+    .poll(async () => Math.round((await upper.boundingBox())!.y))
+    .toBe(0);
+  await setEmulatedViewportTop(page, 96);
+  await expect
+    .poll(async () => Math.round((await upper.boundingBox())!.y))
+    .toBe(96);
+  await setEmulatedViewportTop(page, null);
+  await page.setViewportSize({ width: 820, height: 760 });
+  await expect(upper).toHaveCount(0);
   await expectStripBelowHeader(page);
   await scrollGame(page);
   await expectStripBelowHeader(page);

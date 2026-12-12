@@ -40,24 +40,22 @@ export function useDesktopHandEnabled(enabled: boolean) {
 }
 
 export function DesktopHand({
-  info,
-  selectedCount = 0,
+  status,
+  statusOnly = false,
   side,
   count,
   limit,
   highlighted,
   children,
 }: {
-  info?: PlayerView | undefined;
-  selectedCount?: number;
+  status?: ReactNode;
+  statusOnly?: boolean;
   side: Side;
   count: number;
   limit: number;
   highlighted: boolean;
   children: ReactNode;
 }) {
-  const locale = normalizeActionPresentationLocale(useLocale());
-  const t = useTranslations("Board.layout");
   const runnerT = useTranslations("Board.runnerZones");
   const serverT = useTranslations("Board.servers");
   const panelRef = useRef<HTMLElement>(null);
@@ -80,47 +78,56 @@ export function DesktopHand({
       <section
         ref={panelRef}
         className="desktopHandPanel"
-        data-details={info ? true : undefined}
+        data-details={status ? true : undefined}
         aria-label={label}
       >
-        {info && (
-          <span className="handValues">
-            {t("summary", {
-              credits: info.own.credits,
-              actions: info.own.clicks,
-            })}
-          </span>
-        )}
-        {count > 0 ? <div className="desktopHandCards">{children}</div> : null}
-        {info && (
-          <span className="handContext">
-            {info.pendingChoice?.side === info.side
-              ? t("choice") +
-                " · " +
-                selectedCount +
-                "/" +
-                info.pendingChoice.maxSelections
-              : info.run
-                ? t("run", {
-                    fort: localizedServerDisplayLabel(
-                      info.run.attackedServerId,
-                      locale,
-                    ),
-                  }) +
-                  (info.run.position?.kind === "ice"
-                    ? " · ICE " + (info.run.position.iceIndex + 1)
-                    : "")
-                : label + " · " + count + "/" + limit}
-          </span>
-        )}
-        <span
-          className="desktopHandCount"
-          data-highlighted={highlighted || undefined}
+        {!statusOnly && count > 0 ? (
+          <div className="desktopHandCards">{children}</div>
+        ) : null}
+        <div
+          className={
+            status ? `playerBar handValues side-${side}` : "handCountOnly"
+          }
         >
-          {serverT("handCount", { count, limit })}
-        </span>
+          {status}
+          {!statusOnly && (
+            <span
+              className="desktopHandCount"
+              data-highlighted={highlighted || undefined}
+            >
+              {serverT("handCount", { count, limit })}
+            </span>
+          )}
+        </div>
       </section>
     </div>
+  );
+}
+
+export function HandContext({
+  info,
+  selectedCount,
+}: {
+  info: PlayerView;
+  selectedCount: number;
+}) {
+  const locale = normalizeActionPresentationLocale(useLocale());
+  const t = useTranslations("Board.layout");
+  if (info.pendingChoice?.side === info.side)
+    return (
+      <span className="handContext">
+        {t("choice")} · {selectedCount}/{info.pendingChoice.maxSelections}
+      </span>
+    );
+  if (!info.run) return null;
+  const { attackedServerId, position } = info.run;
+  return (
+    <span className="handContext">
+      {t("run", {
+        fort: localizedServerDisplayLabel(attackedServerId, locale),
+      })}
+      {position?.kind === "ice" ? " · ICE " + (position.iceIndex + 1) : ""}
+    </span>
   );
 }
 

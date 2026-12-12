@@ -1,6 +1,7 @@
 "use client";
 
-import { useContext } from "react";
+import { useContext, type ReactNode } from "react";
+import { useBoardLayout } from "../game-board/BoardLayout";
 import {
   optionPresentation,
   type SelectionId,
@@ -579,7 +580,46 @@ function TurnActionHeader({
   onFloatPanel: (() => void) | undefined;
   showControls?: boolean;
 }) {
+  const { playerBars } = useBoardLayout();
+  const controls = showControls ? (
+    <>
+      <PriorityWindowHoldToggle
+        enabled={priorityWindowHoldEnabled}
+        onToggle={onPriorityWindowHoldEnabled}
+      />
+      {onFloatPanel && <ActionPanelFloatButton onFloat={onFloatPanel} />}
+    </>
+  ) : null;
+  if (playerBars)
+    return (
+      <div className={`turnActionTools side-${actionSlotSideForView(view)}`}>
+        {controls}
+      </div>
+    );
+  return (
+    <TurnActionSummary
+      view={view}
+      actionCapacities={actionCapacities}
+      activeAiSide={activeAiSide}
+    >
+      {controls}
+    </TurnActionSummary>
+  );
+}
+
+export function TurnActionSummary({
+  view,
+  actionCapacities,
+  activeAiSide,
+  children,
+}: {
+  view: PlayerView;
+  actionCapacities: Record<Side, number>;
+  activeAiSide?: Side | undefined;
+  children?: ReactNode;
+}) {
   const t = useTranslations("Actions.panel");
+  const { playerBars } = useBoardLayout();
   const currentTurnSide = actionSlotSideForView(view);
   const currentTurnClicks =
     currentTurnSide === view.side ? view.own.clicks : view.opponent.clicks;
@@ -595,24 +635,18 @@ function TurnActionHeader({
     <div className={`turnActionHeader side-${currentTurnSide}`}>
       <div className="turnActionHeaderTop">
         <h2>
-          {t("turnActions", {
-            turn: currentTurnNumberForView(view),
-            actor: t(
-              activeAiSide === currentTurnSide
-                ? `sideAi.${currentTurnSide}`
-                : `side.${currentTurnSide}`,
-            ),
-          })}
+          {playerBars
+            ? t("barTurn", { turn: currentTurnNumberForView(view) })
+            : t("turnActions", {
+                turn: currentTurnNumberForView(view),
+                actor: t(
+                  activeAiSide === currentTurnSide
+                    ? `sideAi.${currentTurnSide}`
+                    : `side.${currentTurnSide}`,
+                ),
+              })}
         </h2>
-        {showControls ? (
-          <PriorityWindowHoldToggle
-            enabled={priorityWindowHoldEnabled}
-            onToggle={onPriorityWindowHoldEnabled}
-          />
-        ) : null}
-        {showControls && onFloatPanel ? (
-          <ActionPanelFloatButton onFloat={onFloatPanel} />
-        ) : null}
+        {children}
       </div>
       <div
         className={`actionAvailability side-${currentTurnSide}`}

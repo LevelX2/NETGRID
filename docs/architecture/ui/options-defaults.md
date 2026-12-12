@@ -23,8 +23,9 @@ Für ein neues Browserprofil gelten:
   Hervorhebung aufgedeckter Karten an.
 - Die Fortansicht ist zunächst „Klassisch“. „Spielmatte“ zeigt die Forts
   nebeneinander und dreht ICE-Bilder um 90° nach links. Die Einstellung
-  gilt auch im Replay. Kurzinfos neben der fixierten Hand sind zunächst
-  ausgeschaltet. Ab 1350 Pixel Breite lassen sie sich zusätzlich anzeigen.
+  gilt auch im Replay. „Spielerleisten oben und unten“ ist am Desktop
+  zunächst ausgeschaltet und unabhängig von Fortansicht und Handposition.
+  Die bisherige Auswahl für Kurzinfos neben der Hand bleibt dafür erhalten.
 - Eigene Handkarten im Spielfeld. Unter „Darstellung → Handkarten“ lässt
   sich „Am unteren Fensterrand“ für aktive Partien aus Spielerperspektive
   wählen. Die Browseroption wirkt ab 1181 Pixel Fensterbreite und 640 Pixel
@@ -32,8 +33,8 @@ Für ein neues Browserprofil gelten:
   mit einer Ausnahme im Hochformat.
 - Bis einschließlich 600 CSS-Pixel Breite im Hochformat erscheint automatisch
   die Spielmatte. Im aktiven Spiel aus Spielerperspektive scrollt der Kopf
-  weg und der automatische Spielstandsstreifen bleibt sichtbar. Die untere
-  Leiste öffnet Hand, Rig, Chronik und die aktuelle Entscheidung. Beim
+  weg. Bei „Auto“ oder „Ein“ erscheinen die Spielerleisten automatisch.
+  Die Navigation darunter öffnet Hand, Rig, Chronik und die aktuelle Entscheidung. Beim
   Wechsel ins Querformat gelten wieder die gespeicherten Einstellungen.
 - KI-Tempo `paced`, private KI-Debuganzeige und KI-Detailinformationen aus.
 
@@ -61,7 +62,12 @@ die unfixierte Kopfzeile wegscrollt. Das gilt für das aktive Spiel und Replays.
 Auf Mobilgeräten ist die Oberkante des gerade sichtbaren Bildausschnitts
 maßgeblich, auch beim Zoomen und Verschieben. Bei wegscrollender Kopfzeile
 bestimmt ihre gemessene Höhe, wann der Streifen die Oberkante erreicht.
-„Spielstandsstreifen → Ein“ zeigt die Ressourcenzähler dauerhaft im Streifen.
+Bei aktiven Spielerleisten steht der gegnerische Status oben und der eigene
+unten. Sie ersetzen den gemeinsamen Spielstandsstreifen und die beiden
+Statusfelder im Aktionsbereich. Im Hochformat bis 600 CSS-Pixel lässt
+„Spielstandsstreifen → Aus“ die Statusfelder im Aktionsbereich.
+
+Ohne Spielerleisten zeigt „Spielstandsstreifen → Ein“ die Ressourcenzähler dauerhaft im Streifen.
 „Auto“ blendet den Streifen im aktiven Spiel ein, sobald die Ressourcenzähler
 der Statusfelder nach oben aus dem sichtbaren Bereich scrollen. Beim
 Zurückscrollen übernehmen die Statusfelder die Anzeige wieder.

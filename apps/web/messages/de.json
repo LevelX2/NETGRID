@@ -1392,6 +1392,7 @@
       "chooseActionHint": "Wähle hier eine Aktion oder wähle im Spielfeld eine eigene Spielkarte bzw. ein sichtbares Spielobjekt für weitere Optionen.",
       "noAction": "Keine Aktion in diesem Fenster.",
       "turnActions": "Zug: {turn}  {actor} Aktionen",
+      "barTurn": "Zug {turn} · Aktionen",
       "remainingActions": "noch {count}"
     },
     "iceRezPayment": {
@@ -1744,8 +1745,8 @@
       "layout": "Spielfeld",
       "classic": "Klassisch",
       "columns": "Spielmatte",
-      "extras": "Kurzinfos neben der fixierten Hand",
-      "mobileActive": "Im Hochformat sind Spielmatte und Handleiste automatisch aktiv. Die Auswahl gilt für größere Fenster.",
+      "extras": "Spielerleisten oben und unten",
+      "mobileActive": "Im Hochformat sind Spielmatte und Handleiste automatisch aktiv. Die Spielerleisten erscheinen, solange der Spielstandsstreifen eingeschaltet ist oder auf „Auto“ steht. Die Auswahl hier gilt für größere Fenster und das Querformat.",
       "help": "Die Spielmatte ordnet Forts nebeneinander an. Auf dem Handy im Hochformat ist sie automatisch aktiv.",
       "fort": "Fort anzeigen",
       "run": "Run auf {fort}",
@@ -1757,7 +1758,6 @@
       "timeline": "Run",
       "rig": "Rig",
       "status": "Spielstand",
-      "summary": "{credits} Credits · {actions} Aktionen",
       "log": "Chronik",
       "archives": "Ablage",
       "title": "Fortinhalt · {fort}"

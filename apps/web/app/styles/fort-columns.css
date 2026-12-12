@@ -6,6 +6,7 @@
 }
 .fortNav {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
@@ -34,6 +35,7 @@
 }
 .fortColumns .serverRow.columns {
   flex-wrap: nowrap;
+  justify-content: safe center;
   align-items: flex-start;
   gap: 10px;
 }

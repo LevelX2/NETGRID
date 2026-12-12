@@ -22,6 +22,7 @@ export const BoardLayoutContext = createContext<{
   phone: boolean;
   preferColumns: boolean;
   handInfo: boolean;
+  playerBars?: boolean;
   setColumns?: (value: boolean) => void;
   setHandInfo?: (value: boolean) => void;
 }>({ columns: false, phone: false, preferColumns: false, handInfo: false });
