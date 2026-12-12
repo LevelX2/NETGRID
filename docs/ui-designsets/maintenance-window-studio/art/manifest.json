@@ -2059,6 +2059,20 @@
       "sha256": "f324cf42e4342c63a35c5ef9e0eadd02e725d0d493ed6134e4ba317b83a0845e",
       "promptFile": "reservehalle-delta.prompt.txt",
       "brief": "Originale gemalte Cyberpunk-Illustration einer festen Reservehalle mit genau zwei unterscheidbaren, stillgelegten ICE-Modulen in vorbereiteten Lagerbuchten. Gerippte Kassette und schlankes Gitterlinsenmodul auf Schlitten, abgezogene Kupplungen, kurze Bodenschiene. Petrol, Stahlblau und warmes Ocker; kompakte Motivgruppe unterhalb der Titelzone und innerhalb der mittleren Bildbreite. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Rohillustration; endgültige DE-/EN-Rahmen- und Zuschnittprüfung folgt in der Layoutstufe."
+    },
+    {
+      "id": "freshly-rigged",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-e749e390-0280-4e50-96af-5dfccb94ca9f",
+      "title": {
+        "de": "Frisch zusammengesteckt",
+        "en": "Freshly Rigged"
+      },
+      "artifactHash": "23b46710ced16c7f936db50ba176e749e82af1fa2e0476c436bda616a2e588e2",
+      "status": "draft",
+      "file": "freshly-rigged.png",
+      "sha256": "6690a5d9274120a02df26816c921a6334184cbe1fd035f9c315bc51d9da543f0",
+      "promptFile": "freshly-rigged.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Rohillustration für die Runner-Prep Frisch zusammengesteckt / Freshly Rigged nach dem gebundenen Bildbrief. Zwei unterschiedlich abgenutzte gebrauchte Module sitzen bereits verriegelt in einer alten Deckkonsole; eine blanke Kupferbrücke verbindet sie. Ein türkisgrüner Lichtkeil führt diagonal in einen kantigen surrealen Datenkorridor. Abgelegter Schraubendreher und leere Teilemulde zeigen die gerade beendete Arbeit. Petrol, stumpfes Ocker, Kupfer und ein limettengrünes Aktivierungslicht; klare Formen und kräftige Hell-Dunkel-Kontraste. Kupferbrücke und Verriegelung liegen mittig unterhalb des oberen Drittels, natürliche Wandgliederung und Kabel reichen bis in die Ecken; Beschnittreserve für das Prep-Fenster. Keine Personen, Schrift, Logos, Rahmen, Funken oder Schäden. Rohbild im Checkout visuell geprüft; vollständige DE-/EN-Karten und deren Rahmeneignung sind Gegenstand der späteren Layoutstufe."
     }
   ]
 }
