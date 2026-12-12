@@ -38,13 +38,13 @@ Die [66 Illustrationsbindungen](../../../data/card-assets/runner-resources/art/m
 führen tatsächlichen Prompt, Motiv, Karte, Printing-ID, Dateimaße und SHA-256.
 Die Bilder wurden einzeln mit dem eingebauten `image_gen` erstellt. Kontakte,
 Personen, Orte, Firmen, Einrichtungen und Netzmetaphern besitzen eigene
-Motive. Personen variieren und bleiben vollständig im Kartenausschnitt;
-Zusammenhang entsteht durch gemalten Cyberpunk und Konzern-Noir. Illustration,
+Motive. Porträts, gemalte Alltagsszenen und ungewöhnliche Netzansichten
+wechseln sich in der Galerie ab. Illustration,
 Rahmen und gesetzte Beschriftung bleiben getrennt.
 
 Das [Bildmanifest](../../../data/card-assets/runner-resources/cards.images.json)
 bindet die vollständigen Bilder an CardSpec, Illustration, Renderer,
-gemeinsame Renderquellen und tatsächliche PNG-Hashes. Runtime-Datenpaket und
+gemeinsame Renderquellen und tatsächliche WebP-Hashes. Runtime-Datenpaket und
 Webclient verwenden diese normalen Bildbindungen. Deckbau und Spiel legen
 keinen zweiten Rahmen oder Namen darüber.
 

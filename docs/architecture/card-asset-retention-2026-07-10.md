@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-11
+Stand: 2026-12-12
 
 ## Current-State-Vertrag
 
@@ -17,7 +17,7 @@ Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
 Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
 belegen **744051398 Byte**.
 
-Der aktuelle Bestand umfasst **727 Karten** und **1455 WebP-Vollkarten**.
+Der aktuelle Bestand umfasst **729 Karten** und **1459 WebP-Vollkarten**.
 `assets:activate` prüft die Bildmanifeste.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
@@ -93,8 +93,8 @@ Originalsets**, Collector-Nummern 188–220 und aktuelle Definitions-IDs 400–4
 `data/card-assets/localized/de/cards.de.json` enthält pro Karte einen
 deutschen Titel, Regeltext, Originalreferenz und Bildpfade. Alle 33
 separaten Illustrationen unter `art/` und alle 33 vollständigen Kartenbilder
-unter `rendered/full/` sind vorhanden. Die ursprünglichen Entwürfe stammen
-vom 24.05.2026. Der Bestand ist über
+unter `rendered/full/` sind vorhanden. Die aktuellen Motive folgen der
+[Bildsprache von 1996](../set-design/knowledge/set-design-defaults.md#bildsprache-des-klassischen-netrunner). Der Bestand ist über
 `apps/web/app/card-image-manifest.ts` in die deutsche Kartensprache eingebunden.
 
 Alle **33 Originalset-Agenden** sind im gemeinsamen Wartungsfenster-Rahmen
