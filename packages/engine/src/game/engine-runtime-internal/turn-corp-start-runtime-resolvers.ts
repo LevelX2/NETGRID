@@ -1,3 +1,4 @@
+import { quoteCorpTermPayment } from "../corp/term-payment";
 import { CORP_BASE_TURN_ACTIONS } from "../turn/corp-future-action-budget";
 import { loseCorpCreditsFromCard } from "../economy/credit-loss";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -19,7 +20,6 @@ import {
   markAbilityUsageSourceUsed,
 } from "../../ability-engine/card-implementation-ability-limits";
 import {
-  addCardCounter,
   cardCounter,
   ensureCorpTurnFlags,
   ensureRunnerTurnFlags,
@@ -560,12 +560,9 @@ export function createTurnCorpStartRuntimeResolvers(
         }
         const term = cardCounter(state, iceId, "term");
         if (term > 0) {
-          if (state.corp.credits >= 2) {
-            state.corp.credits -= 2;
-            setCardCounter(state, iceId, "term", term - 1);
-          } else {
-            addCardCounter(state, iceId, "term", 1);
-          }
+          const payment = quoteCorpTermPayment(state.corp.credits, term);
+          state.corp.credits = payment.creditsAfter;
+          setCardCounter(state, iceId, "term", payment.termAfter);
         }
       }
     }
@@ -670,7 +667,8 @@ export function createTurnCorpStartRuntimeResolvers(
           !Number.isSafeInteger(recurringTracePool.tagOn) ||
           recurringTracePool.tagOn < 1 ||
           recurringTracePool.tagOn > recurringTracePool.dieFaces
-        ) throw Error("corp_start_turn_tag_roll_face_invalid");
+        )
+          throw Error("corp_start_turn_tag_roll_face_invalid");
         if (recurringTracePool.optional && runCount > 0) {
           if (!legalAction)
             throw new Error(
