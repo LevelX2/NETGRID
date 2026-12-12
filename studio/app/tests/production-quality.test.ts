@@ -18,6 +18,7 @@ import { test } from "node:test";
 import { ProductionTools } from "../src/production-tools.ts";
 import {
   validProductionTestArguments,
+  implementationChecks,
   validProductionCheckArguments,
   integrateProductionCode,
   integrateCurrentProductionCode,
@@ -2309,6 +2310,22 @@ test("Produktionsdateien können weder durch relative Pfade noch über eine Date
     "bewahren",
   );
 });
+test("Gebundene Fehlerprüfung läuft auch bei verkürzter Prüfliste genau einmal", () => {
+  const tests = { args: ["exec", "vitest", "run", "src/card.test.ts"] };
+  const required = ["--filter", "@netgrid/cards", "typecheck"];
+  const submitted = [tests];
+  const checked = implementationChecks(submitted, required);
+  assert.deepEqual(checked, [tests, { args: required }]);
+  assert.deepEqual(implementationChecks(checked, required), checked);
+  assert.deepEqual(submitted, [tests]);
+  assert.throws(() => implementationChecks(submitted, ["dev"]), {
+    code: "PRODUCTION_CHECKS_INVALID",
+  });
+  assert.throws(() => implementationChecks([], required), {
+    code: "PRODUCTION_CHECKS_MISSING",
+  });
+});
+
 test("Ausführungsprüfung akzeptiert pnpm Testscripte sowie Vitest und den Node-Testläufer, lehnt leere oder ungeeignete Angaben ab", () => {
   for (const args of [
     ["--filter", "@netgrid/engine", "test", "src/card.test.ts"],

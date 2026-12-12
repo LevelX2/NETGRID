@@ -25,6 +25,7 @@ import {
 import { tmpdir } from "node:os";
 import {
   prepareIllustration,
+  provisionReserve,
   startWorker,
   workerTree,
   publishWorker,
@@ -389,6 +390,69 @@ test("Konfliktauftrag öffnet ausschließlich den gebundenen Autorenbaum im eige
   assert.equal(reopened.base, git(source, "rev-parse", "HEAD"));
   assert.equal(git(source, "status", "--porcelain"), "");
 });
+test("Reservearbeitskopie bleibt von vorgemerkten und unversionierten Dateien der gestoppten Karte getrennt", async (t) => {
+  const { root, source, git, base } = gitFixture(t);
+  const workerCheckout = "studio-worker-reserve-1";
+  const parked = path.join(root, "studio-worker-1", "NETGRID");
+  git(source, "worktree", "add", "-b", "codex/studio-worker-1", parked, base);
+  writeFileSync(path.join(parked, "base.txt"), "autorenstand");
+  git(parked, "add", "base.txt");
+  writeFileSync(path.join(parked, "vorarbeit.txt"), "nicht eingecheckt");
+  const staged = git(parked, "write-tree");
+  const p = {
+    workerSlot: 1,
+    workerCheckout,
+    workspace: path.join(root, workerCheckout, "NETGRID"),
+    jobDirectory: path.join(root, "job"),
+    sourceRepository: source,
+  } as CardProduction;
+  const add = async (args: string[]) => git(source, ...args);
+  await provisionReserve(p, add);
+  startWorker(p, base);
+  assert.equal(
+    git(p.workspace, "branch", "--show-current"),
+    "codex/" + workerCheckout,
+  );
+  assert.equal(
+    readFileSync(path.join(p.workspace, "base.txt"), "utf8"),
+    "base\n",
+  );
+  assert.equal(existsSync(path.join(p.workspace, "vorarbeit.txt")), false);
+  await provisionReserve(p, async () =>
+    assert.fail("Keine Neuanlage bei Wiederholung"),
+  );
+  writeFileSync(path.join(p.workspace, "fremd.txt"), "offen");
+  assert.throws(() => startWorker(p, base), {
+    code: "PRODUCTION_WORKER_DIRTY",
+  });
+  assert.equal(git(parked, "write-tree"), staged);
+  assert.equal(
+    readFileSync(path.join(parked, "vorarbeit.txt"), "utf8"),
+    "nicht eingecheckt",
+  );
+  assert.equal(
+    readFileSync(path.join(parked, "base.txt"), "utf8"),
+    "autorenstand",
+  );
+  mkdirSync(p.jobDirectory);
+  writeFileSync(path.join(p.jobDirectory, "job.json"), "{}");
+  await assert.rejects(
+    provisionReserve(
+      {
+        ...p,
+        workerCheckout: "studio-worker-reserve-2",
+        workspace: path.join(root, "studio-worker-reserve-2", "NETGRID"),
+      },
+      add,
+    ),
+    { code: "PRODUCTION_WORKSPACE_CHANGED" },
+  );
+  await assert.rejects(
+    provisionReserve({ ...p, workerCheckout: "../fremd" }, add),
+    { code: "PRODUCTION_WORKER_INVALID" },
+  );
+});
+
 test("Drei Git-Worker erhalten die Arbeiten der anderen, prüfen den neuen Stand und geben nur integrierte Dateien frei", async (t) => {
   const { root, main, source, git, base } = gitFixture(t);
   const cards = [1, 2, 3].map((workerSlot) => {

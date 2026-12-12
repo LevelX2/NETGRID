@@ -42,7 +42,9 @@ export type CardProduction = {
   parallel?: true;
   privateLayout?: true;
   conflictFiles?: string[];
-  /** Only unaccepted code reserves a numbered checkout. */
+  /** A parked job retains its checkout even after releasing its execution slot. */
+  workerCheckout?: string;
+  requiredCheck?: string[];
   workerSlot?: number;
   sharedWorkspace?: true;
   savedWork?: SavedProductionWork;
