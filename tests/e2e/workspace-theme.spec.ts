@@ -1,6 +1,50 @@
 import { expect, test } from "@playwright/test";
 import { createHumanVsAiGame } from "./helpers/match-flow";
 
+test("known board cards show their own names while their images load", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    (url) =>
+      url.pathname.startsWith("/api/card-images/") &&
+      url.searchParams.get("variant") === "thumb",
+    async (route) => {
+      await held;
+      await route.continue();
+    },
+  );
+  const board = page.getByTestId("active-game");
+  const face = board.locator(".card.withImage[data-known=true]").first();
+  try {
+    await createHumanVsAiGame(page, "board-image-load", "corp");
+    const title = face.locator(".cardImagePending");
+    await expect(title).toBeVisible();
+    await expect(title).toHaveCSS("z-index", "-1");
+    await expect(title).toHaveText(/\S/);
+    expect(await face.getAttribute("aria-label")).toContain(
+      await title.innerText(),
+    );
+    await expect(face.locator("img.cardImage")).toHaveAttribute(
+      "loading",
+      "eager",
+    );
+    await expect(
+      board.locator(".card[data-known=false] .cardImagePending"),
+    ).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(face.locator("img.cardImage")).toHaveJSProperty(
+    "complete",
+    true,
+  );
+  await expect(face.locator(".cardImagePending")).toHaveCount(0);
+});
+
 test("the running game reuses the start screen panel styles in both themes", async ({
   page,
 }) => {
