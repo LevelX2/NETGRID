@@ -15,20 +15,39 @@ export function corpIceReserveRule(state: GameState, sourceId: CardInstanceId) {
     cardImplementationForDefinitionId(source.definitionId)?.corpIceReserve
   );
 }
+export function corpIceReserveSourcePresent(
+  state: GameState,
+  sourceId: CardInstanceId,
+) {
+  const source = state.cardInstances[sourceId],
+    rule = corpIceReserveRule(state, sourceId);
+  if (
+    !source ||
+    !rule ||
+    source.controller !== "corp" ||
+    source.zone.side !== "corp"
+  )
+    return false;
+  return rule.availability === "corp_score_area"
+    ? source.zone.zone === "scoreArea" &&
+        state.corp.scoreArea.includes(sourceId)
+    : source.zone.zone === "serverRoot" &&
+        state.corp.servers.some((s) => s.root.includes(sourceId));
+}
 export function activeCorpIceReserve(
   state: GameState,
   sourceId: CardInstanceId,
 ) {
-  const source = state.cardInstances[sourceId];
+  const source = state.cardInstances[sourceId],
+    rule = corpIceReserveRule(state, sourceId);
   if (
-    !source ||
-    source.controller !== "corp" ||
-    !source.rezzed ||
-    source.maintenance ||
-    !state.corp.servers.some((s) => s.root.includes(sourceId))
+    !rule ||
+    !corpIceReserveSourcePresent(state, sourceId) ||
+    (rule.availability === "installed" &&
+      (!source!.rezzed || source!.maintenance))
   )
     return;
-  return corpIceReserveRule(state, sourceId);
+  return rule;
 }
 export function reservedIceIds(
   state: GameState,
@@ -43,8 +62,8 @@ export function corpIceReserveBinding(
   state: GameState,
   targetId: CardInstanceId,
 ) {
-  const card = state.cardInstances[targetId];
-  const sourceId = card?.iceReserve?.sourceCardId;
+  const card = state.cardInstances[targetId],
+    sourceId = card?.iceReserve?.sourceCardId;
   if (!sourceId) return;
   const source = state.cardInstances[sourceId],
     rule = corpIceReserveRule(state, sourceId);
@@ -52,8 +71,7 @@ export function corpIceReserveBinding(
   if (
     !source ||
     !rule ||
-    !server ||
-    source.controller !== "corp" ||
+    !corpIceReserveSourcePresent(state, sourceId) ||
     card.owner !== "corp" ||
     card.controller !== "corp" ||
     !card.faceup ||
@@ -64,13 +82,13 @@ export function corpIceReserveBinding(
     card.zone.visibility !== "public" ||
     !state.specialZones?.setAside.includes(targetId) ||
     definitionFor(state, targetId).type !== "ice" ||
-    reservedIceIds(state, sourceId).length !== 1
+    reservedIceIds(state, sourceId).length > rule.capacity
   )
     throw Error("corp_ice_reserve_binding_invalid");
   return {
     sourceCardId: sourceId,
     sourceDefinitionId: source.definitionId,
-    serverId: server.id,
+    serverId: server?.id,
     installDiscount: rule.installDiscount,
   };
 }
@@ -88,14 +106,16 @@ export function corpIceReserveTargets(state: GameState) {
     })
     .sort();
 }
+/** Shared movement for action preparation, score preparation and conditional quotes. */
 export function prepareCorpIceReserve(
   state: GameState,
   sourceId: CardInstanceId,
   targetId: CardInstanceId,
 ) {
+  const rule = activeCorpIceReserve(state, sourceId);
   if (
-    !activeCorpIceReserve(state, sourceId) ||
-    reservedIceIds(state, sourceId).length ||
+    !rule ||
+    reservedIceIds(state, sourceId).length >= rule.capacity ||
     !corpIceReserveTargets(state).includes(targetId)
   )
     throw Error("corp_ice_reserve_prepare_invalid");
@@ -104,6 +124,7 @@ export function prepareCorpIceReserve(
   delete card.hostedOn;
   delete card.counters;
   delete card.maintenance;
+  delete card.tapped;
   card.faceup = true;
   card.rezzed = false;
   card.zone = { side: "special", zone: "set_aside", visibility: "public" };
@@ -115,47 +136,54 @@ export function corpIceReservePrepareActions(state: GameState): LegalAction[] {
     state.phase !== "corp_action_phase" ||
     state.activeSide !== "corp" ||
     state.run ||
-    state.pendingChoice ||
-    state.corp.clicks < 1
+    state.pendingChoice
   )
     return [];
-  return state.corp.servers.flatMap((server) =>
-    server.root.flatMap((sourceId) => {
-      const rule = activeCorpIceReserve(state, sourceId);
-      if (!rule || reservedIceIds(state, sourceId).length) return [];
-      const definition = definitionFor(state, sourceId);
-      const canonical = engineCardByDefinitionId(definition.id)?.engine
-        .corpIceReserve;
-      if (!canonical) throw Error("corp_ice_reserve_capability_missing");
-      const id = canonicalCapabilityId(definition.id, canonical.capabilityKey);
-      return corpIceReserveTargets(state).map((targetId) =>
-        buildLegalAction(
-          state,
-          "corp",
-          "trigger_ability",
-          "ICE als Ersatzteil bereitstellen",
-          sourceId,
-          [{ clicks: rule.prepareActions }],
-          {
-            corpIceReserveAction: "prepare",
-            cardId: sourceId,
-            targetCardId: targetId,
-            targetDefinitionId: definitionFor(state, targetId).id,
-            cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-            cardImplementationAbilityKey: canonical.capabilityKey,
-            cardImplementationAbilityId: id,
-            sourceDefinitionId: definition.id,
-            serverId: server.id,
-            installDiscount: rule.installDiscount,
-          },
-          {
-            abilityRef: { sourceCardInstanceId: sourceId, sourceAbilityId: id },
-            effectRef: `effect.${id}`,
-          },
-        ),
-      );
-    }),
-  );
+  return [
+    ...state.corp.servers.flatMap((s) => s.root),
+    ...state.corp.scoreArea,
+  ].flatMap((sourceId) => {
+    const rule = activeCorpIceReserve(state, sourceId);
+    if (
+      !rule ||
+      rule.preparation !== "action" ||
+      state.corp.clicks < rule.prepareActions ||
+      reservedIceIds(state, sourceId).length >= rule.capacity
+    )
+      return [];
+    const definition = definitionFor(state, sourceId);
+    const canonical = engineCardByDefinitionId(definition.id)?.engine
+      .corpIceReserve;
+    if (!canonical) throw Error("corp_ice_reserve_capability_missing");
+    const id = canonicalCapabilityId(definition.id, canonical.capabilityKey);
+    const server = state.corp.servers.find((s) => s.root.includes(sourceId));
+    return corpIceReserveTargets(state).map((targetId) =>
+      buildLegalAction(
+        state,
+        "corp",
+        "trigger_ability",
+        "ICE als Ersatzteil bereitstellen",
+        sourceId,
+        [{ clicks: rule.prepareActions }],
+        {
+          corpIceReserveAction: "prepare",
+          cardId: sourceId,
+          targetCardId: targetId,
+          targetDefinitionId: definitionFor(state, targetId).id,
+          cardImplementationCapabilityBindingKind: "card_spec_capability_key",
+          cardImplementationAbilityKey: canonical.capabilityKey,
+          cardImplementationAbilityId: id,
+          sourceDefinitionId: definition.id,
+          ...(server ? { serverId: server.id } : {}),
+          installDiscount: rule.installDiscount,
+        },
+        {
+          abilityRef: { sourceCardInstanceId: sourceId, sourceAbilityId: id },
+          effectRef: `effect.${id}`,
+        },
+      ),
+    );
+  });
 }
 export function executeCorpIceReservePreparation(
   state: GameState,
@@ -174,7 +202,8 @@ export function executeCorpIceReservePreparation(
     )
   )
     throw Error("corp_ice_reserve_action_invalid");
-  spendClick(state, "corp");
+  const rule = activeCorpIceReserve(state, sourceId)!;
+  for (let i = 0; i < rule.prepareActions; i++) spendClick(state, "corp");
   prepareCorpIceReserve(state, sourceId, targetId);
   action.payload = {
     ...action.payload,

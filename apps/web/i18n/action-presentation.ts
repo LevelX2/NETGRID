@@ -400,6 +400,12 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "You may install another upgrade from HQ in the same fort at normal cost. Then draw 1 card.",
   actionTrashSourceAndDraw: "Trash this card: Draw {amount} cards",
   choiceDrawCards: "Draw {amount} cards",
+  choiceInstallTurnIceReserve:
+    "Install {card} at {server}, ICE {position} (outermost), for {credits} credits; rez separately",
+  choicePromptIceReservePrepare:
+    "Set aside up to {amount} ice from Archives as face-up, inactive spare parts?",
+  choicePromptIceReserveTurn:
+    "Install one spare part at the start of your turn? Rez remains separate.",
   actionPrepareIceReserve: "Set {card} aside from Archives as a spare part",
   choiceInstallIceReserve:
     "Install {card} at {server}, ICE 1 (innermost), for {credits} credits; rez separately",
@@ -1059,6 +1065,12 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Diese Karte trashen: {amount} Karten ziehen",
   choiceDrawCards: "{amount} Karten ziehen",
   choiceDrawAmount: "{amount} {cards} ziehen",
+  choiceInstallTurnIceReserve:
+    "{card} an {server}, ICE {position} (ganz außen), für {credits} Credits installieren; separat rezzen",
+  choicePromptIceReservePrepare:
+    "Bis zu {amount} ICE aus Archives offen als inaktive Ersatzteile einlagern?",
+  choicePromptIceReserveTurn:
+    "Ein Ersatzteil zu Beginn deines Zuges installieren? Rez bleibt getrennt.",
   actionPrepareIceReserve: "{card} aus Archives als Ersatzteil bereitstellen",
   choiceInstallIceReserve:
     "{card} an {server}, ICE 1 (ganz innen), für {credits} Credits installieren; separat rezzen",
@@ -1722,6 +1734,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Effacer cette carte : piocher {amount} cartes",
   choiceDrawCards: "Piocher {amount} cartes",
   choiceDrawAmount: "Piocher {amount} {cards}",
+  choiceInstallTurnIceReserve:
+    "Installer {card} à {server}, GLACE {position} (la plus extérieure), pour {credits} crédits ; rez séparé",
+  choicePromptIceReservePrepare:
+    "Mettre de côté jusqu’à {amount} glaces des Archives, face visible, comme pièces de rechange inactives ?",
+  choicePromptIceReserveTurn:
+    "Installer une pièce de rechange au début de votre tour ? Le rez reste séparé.",
   actionPrepareIceReserve:
     "Mettre {card} des Archives de côté comme pièce de rechange",
   choiceInstallIceReserve:

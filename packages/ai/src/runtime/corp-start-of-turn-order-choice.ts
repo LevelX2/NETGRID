@@ -1,5 +1,9 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { hostedWithdrawalProfile } from "../corp/economy/hosted-credit-reserve-facts";
+import {
+  iceReserveProfile,
+  corpIceReserveStartOrder,
+} from "../corp/defense/ice-reserve";
 
 import {
   corpStartOfTurnOptionalDrawProfile,
@@ -17,13 +21,14 @@ type BoundCorpStartOption = Readonly<{
   sourceCardInstanceId: string;
   definitionId: number;
   drawCount: number;
-  orderClass: "optional_draw" | "pure_credit_gain";
+  orderClass: "optional_draw" | "pure_credit_gain" | "optional_ice_install";
 }>;
 
 /**
  * Completes mandatory Engine ordering for equivalent optional-draw copies or
  * a complete set of commuting pure credit gains. It makes no strategic choice;
  * later optional draws and hosted withdrawal amounts remain with their plan owner.
+ * Reserve sources delegate their ordering policy to Defense after these bindings.
  */
 export function selectedCorpStartOfTurnOrderChoiceOptionId(
   input: AiDecisionInput,
@@ -54,6 +59,13 @@ export function selectedCorpStartOfTurnOrderChoiceOptionId(
   );
   if (bound.some((option) => option === undefined)) return undefined;
   const complete = bound as BoundCorpStartOption[];
+  if (
+    new Set(complete.map((option) => option.sourceCardInstanceId)).size !==
+    complete.length
+  )
+    return undefined;
+  if (complete.some((option) => option.orderClass === "optional_ice_install"))
+    return corpIceReserveStartOrder(complete);
   if (
     new Set(complete.map((option) => option.sourceCardInstanceId)).size !==
       complete.length ||
@@ -111,6 +123,20 @@ function boundCorpStartOption(
       card.known !== false &&
       typeof card.definitionId === "number",
   );
+  const reserveSource = installed ?? source;
+  const reserve = iceReserveProfile(reserveSource?.definitionId);
+  if (
+    reserveSource?.definitionId &&
+    reserve?.installWindow === "start_of_owner_turn" &&
+    (reserve.availability === "installed" ? !!installed : !!source)
+  )
+    return {
+      optionId: option.id,
+      sourceCardInstanceId: reserveSource.instanceId,
+      definitionId: reserveSource.definitionId,
+      drawCount: 0,
+      orderClass: "optional_ice_install",
+    };
   const profile = corpStartOfTurnOptionalDrawProfile(source?.definitionId);
   return source?.definitionId && profile
     ? {

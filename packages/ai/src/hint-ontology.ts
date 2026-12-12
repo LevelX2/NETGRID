@@ -718,7 +718,13 @@ export type AiHintStructuredEffect = {
   iceReserve?: {
     capabilityId: number;
     installDiscount: number;
-    prepareActions: 1;
+    prepareActions: number;
+    capacity: number;
+    availability: "installed" | "corp_score_area";
+    preparation: "action" | "on_score";
+    installWindow:
+      | "before_successful_run_finalizes_on_this_fort"
+      | "start_of_owner_turn";
   };
   trashProtection?: {
     cardType: "asset" | "upgrade";

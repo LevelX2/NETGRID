@@ -302,6 +302,10 @@ export function deriveCardSpecAiHint(
             capabilityKey: iceReserve.capabilityKey,
             installDiscount: iceReserve.installDiscount,
             prepareActions: iceReserve.prepareActions,
+            capacity: iceReserve.capacity,
+            availability: iceReserve.availability,
+            preparation: iceReserve.preparation,
+            installWindow: iceReserve.installWindow,
           },
         }
       : {}),
@@ -4533,9 +4537,12 @@ function deriveClosedMechanicalHintOverlay(
     overlay.effects.push({
       kind: "card_recovery",
       scope: "archives",
-      timing: "action",
+      timing:
+        engine.corpIceReserve.preparation === "on_score"
+          ? "when_scored"
+          : "action",
       target: "open_ice_reserve",
-      amount: 1,
+      amount: engine.corpIceReserve.capacity,
       resource: "cards",
       iceReserve: {
         capabilityId: canonicalCapabilityId(
@@ -4544,6 +4551,10 @@ function deriveClosedMechanicalHintOverlay(
         ),
         installDiscount: engine.corpIceReserve.installDiscount,
         prepareActions: engine.corpIceReserve.prepareActions,
+        capacity: engine.corpIceReserve.capacity,
+        availability: engine.corpIceReserve.availability,
+        preparation: engine.corpIceReserve.preparation,
+        installWindow: engine.corpIceReserve.installWindow,
       },
     });
     overlay.functionSignals.push("setup.recovery");
@@ -9017,10 +9028,20 @@ function deriveClosedExtendedTargetProfile(
       targetType: "icebreaker",
       hiddenInfoPolicy: "public_or_controller_known_only",
     };
+  if (engine.corpIceReserve !== undefined)
+    return {
+      ...planningFields,
+      kind: "use_target",
+      timing:
+        engine.corpIceReserve.preparation === "on_score"
+          ? "on_score"
+          : "paid_action",
+      targetType: "card",
+      hiddenInfoPolicy: "public_or_controller_known_only",
+    };
   if (
     engine.runnerSparePartMemory !== undefined ||
-    engine.runnerReserveTrade !== undefined ||
-    engine.corpIceReserve !== undefined
+    engine.runnerReserveTrade !== undefined
   )
     return {
       ...planningFields,

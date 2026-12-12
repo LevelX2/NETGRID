@@ -786,8 +786,9 @@ import { cardSpec as cardSpec781 } from "../specs/maintenance-window/mw_r69_ring
 import { cardSpec as cardSpec782 } from "../specs/maintenance-window/mw_r70_freshly-rigged.card-spec";
 import { cardSpec as cardSpec783 } from "../specs/maintenance-window/mw_c68_night-operations-concession.card-spec";
 import { cardSpec as cardSpec784 } from "../specs/maintenance-window/mw_r71_workshop-under-track-four.card-spec";
-import { cardSpec as cardSpec785 } from "../specs/maintenance-window/mw_r72_nuri-fenn-parts-inspector.card-spec";
-import { cardSpec as cardSpec786 } from "../specs/maintenance-window/mw_c70_mika-noll-receiving-clerk.card-spec";
+import { cardSpec as cardSpec785 } from "../specs/maintenance-window/mw_c69_delta-reserve-hall.card-spec";
+import { cardSpec as cardSpec786 } from "../specs/maintenance-window/mw_r72_nuri-fenn-parts-inspector.card-spec";
+import { cardSpec as cardSpec787 } from "../specs/maintenance-window/mw_c70_mika-noll-receiving-clerk.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1585,6 +1586,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec784,
   cardSpec785,
   cardSpec786,
+  cardSpec787,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5502,6 +5504,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1242,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r71_workshop-under-track-four.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1243,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c69_delta-reserve-hall.card-spec.ts",
   },
   {
     cardDefinitionId: 1244,

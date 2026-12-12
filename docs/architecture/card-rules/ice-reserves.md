@@ -1,8 +1,44 @@
 # Offene ICE-Ersatzteile
 
-Die CardSpec-Familie `corpIceReserve` bindet ein öffentliches, nicht installiertes und inaktives ICE aus Archives an eine installierte Quelle. Bereitstellung kostet die deklarierte Hauptaktion; eine Quelle hält höchstens ein Teil. Derezzieren belässt es. Beim Verlassen der Installation kehrt nur das noch gebundene Teil offen nach Archives zurück.
+Die CardSpec-Familie `corpIceReserve` bindet öffentliche, nicht installierte und inaktive ICE aus Archives an eine Quelle. `availability` führt ihren gültigen Quellenort, `capacity` die endliche Kapazität und `preparation` die Bereitstellung als Hauptaktion oder bei Wertung. Derezzieren einer installierten Quelle belässt den Vorrat, deaktiviert aber ihre Fähigkeiten. Beim Verlassen des gebundenen Quellenorts kehren nur die noch gebundenen Teile offen nach Archives zurück; dies ist kein Trash.
 
-Der Einbau verwendet das bestehende Fenster vor Runerfolg nach dem letzten ICE oder bei Runbeginn ohne ICE. Er erfolgt dauerhaft ganz innen, ungerezzt, ohne zusätzliche Aktion, mit normaler Installationskostenableitung und parametrischem Rabatt (Minimum null). Rez bleibt getrennt. Bekannte Identität bleibt erhalten. Jede Quelle erhält eine eigene Entscheidung; nach Passieren einer neu eingefügten Schicht können weitere Quellen reagieren. Die Einmal-pro-Run-Grenze anderer Interventionskarten bleibt auf diese Karten beschränkt.
+Das Einbaufenster `before_successful_run_finalizes_on_this_fort` verwendet das bestehende Fenster vor Runerfolg nach dem letzten ICE oder bei Runbeginn ohne ICE. Er erfolgt dauerhaft ganz innen, ungerezzt, ohne zusätzliche Aktion, mit normaler Installationskostenableitung und parametrischem Rabatt (Minimum null). Rez bleibt getrennt. Bekannte Identität bleibt erhalten. Jede Quelle erhält eine eigene Entscheidung; nach Passieren einer neu eingefügten Schicht können weitere Quellen reagieren. Die Einmal-pro-Run-Grenze anderer Interventionskarten bleibt auf diese Karten beschränkt.
+
+## Wertung und Zugbeginn
+
+`availability` bindet unabhängig vom Einbaufenster die installierte Quelle
+oder den Korp-Punktebereich. `preparation: on_score` eröffnet nur bei
+tatsächlicher Korp-Wertung eine optionale Auswahl von null bis `capacity`
+verschiedenen Archives-ICE; ungewählte verdeckte Karten bleiben privat.
+`preparation: action` verwendet die deklarierten Hauptaktionen und den
+freien Platz der Quelle. Es gibt keine automatische Wiederauffüllung.
+
+`installWindow: start_of_owner_turn` bindet je Quelle genau eine optionale
+Installation an die bestehende Zugbeginnreihenfolge. Alle normalen Fortziele
+einschließlich neuer Forts bleiben möglich. Der gemeinsame Installationsowner
+setzt das ICE ganz außen, ohne zusätzliche Aktion und mit parametrischem
+Rabatt bis null ein. HQ-spezifische Positionsrechte gelten dabei nicht.
+Das endgültige Angebot und seine Ausführung teilen Preis- und Zielprüfung;
+ein späterer Rez bleibt unabhängig. Installierte Quellen können dieses
+Fenster ebenfalls verwenden; das örtliche Runfenster verlangt dagegen
+ausdrücklich eine installierte Quelle.
+
+Der bestehende Umsetzungs-/Prüfplan wird wie folgt erweitert:
+
+| Pfad                  | Vertrag, Owner und betroffene Aufrufe                                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quellenbindung        | `corp-ice-reserve.ts`, Kapazität und explizite Verfügbarkeit; Hauptaktion, Wertung, Zugbeginn und bisheriges Runfenster                                                       |
+| Auslösung/Fortsetzung | `scored-economy-runtime-hosts.ts`, `turn-corp-start-ordering.ts` und `corp-ice-reserve-lifecycle.ts`; native Wertung, Auswahl und Wiederaufnahme der Zugbeginnreihenfolge     |
+| Kosten/Einbau         | normale ICE-Installationskosten, `spendCorpInstallRezCredits`, `finalizeCorpIceInstallAfterExternalPayment`; aktuelles Angebot, erneute Prüfung und bedingte Einbauprojektion |
+| KI                    | `corp.defend_servers` über `ice-reserve.ts`; reservierte Auswahl, späterer bezahlter Einbau und begründeter Verzicht anhand neu abgeleiteter Ganzbrettfakten                  |
+| Nachweise             | native Kapazitäts-/Rabattvarianten, Quellenverlust, getrennte Kopien, beide Eintrittsarten, tatsächliche KI-Choices, Replay und DE/EN/FR-Chronik                              |
+
+Der gemeinsame Choice-Host `pending-choice-runtime-hosts.ts` bindet
+`resolveIceReserveLifecycle` für Wertung und Zugbeginn sowie unabhängig davon
+`discardHandCard` für den regulären Handkartenabwurf. Beide Pfade verwenden
+weiter ihre eigenen Mutationsowner; Reservefortsetzungen ersetzen keine
+Abwurf- oder Zonenwechselwirkungen. Die Prüfung umfasst deshalb auch den
+nativen Abwurf am Zugende.
 
 ## Umsetzungs- und Prüfvertrag
 
@@ -31,7 +67,21 @@ unaufgelöste Folgeauswahlen, variable Rezkosten und nicht vollständig
 bewertbare Zusatzkosten bleiben ausdrücklich unbekannt, ohne Schutzwerte.
 
 Die Defense-Bewertung vergleicht Vorbereitung und aktuelle Reaktion getrennt.
-Im aktuellen Fenster sind die bisherigen ICE bereits passiert; nur die neue
+Bei Zugbeginn wird der vollständige künftige Pfad betrachtet. Die bestehende
+Quellenreihenfolge bindet die aktuellen Optionen; Defense öffnet angebotene
+Einnahmen und Kartenziehen vor optionalen Einbauten und danach die Reserven
+in stabiler Quellenreihenfolge. Dies behauptet keine Austauschbarkeit
+unterschiedlicher Vorräte. Jede spätere Einbauauswahl bewertet Preis und
+Brett erneut, einschließlich eines begründeten Verzichts trotz Guthabens.
+
+Ein gültiges leeres Engine-Paket einer ausschließlich dynamisch wiederholten
+Run-Ende-Fähigkeit bedeutet null aktuelle Subroutinen. Der gemeinsame
+`corp-score-protection-assessment.ts`-Owner ersetzt es nicht durch die
+statische Katalogkennzeichnung. Ohne diese Engine-Bindung und bei anderen
+Widersprüchen bleibt die Bewertung unbekannt; es entsteht keine eigene
+Nachzählung äußerer ICE in der KI.
+
+Im bisherigen Runfenster sind die bisherigen ICE bereits passiert; nur die neue
 innere Schicht liegt noch vor dem Runner. Andere veränderte Empfänger bleiben
 Teil der Ganzbrettprüfung. `turn-projection.ts` bindet ausschließlich den
 gewählten aktuellen Einbaupreis; ein späterer Rez wird separat neu entschieden.
@@ -45,6 +95,24 @@ Bereitstellung und Einbau zeigen nur das gewählte öffentliche Teil;
 die private Quote erscheint nicht in nummerierten Spielerangeboten.
 
 ## Ausführbare Nachweise
+
+- `scored-ice-reserve.test.ts` und `scored-ice-reserve-boundaries.test.ts`
+  unter den Engine-Mechanikszenarien prüfen native Wertung mit 0/1/2 Teilen,
+  Diebstahl, getrennte Kopien und Zugbeginnreihenfolge, Kosten 0/0/0/1 bei
+  0/1/2/3 vorhandenen ICE, neue Forts, normale Schwierigkeitsmodifikatoren,
+  HQ-Positionsrechte, dynamische Empfänger, Sichtbarkeit und Replay.
+  Quellenverlust wird am gemeinsamen Zonen- und öffentlichen Ergebnisowner
+  geprüft. Kombinationsfälle verwenden Aktionseinlagerung an installierten
+  und gewerteten Quellen, Kapazität 2 in beiden Einbaufenstern und Rabatte
+  0/2/5; die produktiven Kartenparameter bleiben unverändert.
+- `packages/ai/src/corp/defense/scored-ice-reserve.native.test.ts` prüft
+  `chooseAiAction` bis zur angewendeten Engineaktion: Einlagern, kostenloser
+  und bezahlter Einbau mit aktuellem Zugpreis, mehrere Quellen und Verzicht.
+  Die gemeinsame Schutzbewertung verarbeitet auch dynamisch leere ICE-Pakete.
+- `apps/web/app/scored-ice-reserve-presentation.test.tsx` prüft native und
+  nummerierte Optionen sowie die tatsächlich gerenderte Chronik für Wertung,
+  Einlagern, Zugbeginn, Einbau und Verzicht aus beiden Sichten in DE/EN/FR.
+  Die Rückgabedarstellung verwendet den gemeinsamen Ergebnisowner.
 
 - `packages/engine/src/index-tests/mechanics/ice-reserve.test.ts`:
   beide Fenstereintritte, Kapazität, getrennte Rezkosten, Verzicht,

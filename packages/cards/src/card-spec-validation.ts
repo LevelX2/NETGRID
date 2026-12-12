@@ -496,6 +496,8 @@ export function assertCardSpecContract(spec: CardSpec): void {
     const reserve = closedObject(
       engine.corpIceReserve,
       new Set([
+        "availability",
+        "preparation",
         "capabilityKey",
         "addressability",
         "fromZone",
@@ -513,10 +515,25 @@ export function assertCardSpecContract(spec: CardSpec): void {
       identity.side !== "corp" ||
       reserve.fromZone !== "archives" ||
       reserve.target !== "ice" ||
-      reserve.capacity !== 1 ||
-      reserve.prepareActions !== 1 ||
-      reserve.installWindow !==
-        "before_successful_run_finalizes_on_this_fort" ||
+      !["installed", "corp_score_area"].includes(
+        String(reserve.availability),
+      ) ||
+      !["action", "on_score"].includes(String(reserve.preparation)) ||
+      !Number.isSafeInteger(reserve.capacity) ||
+      Number(reserve.capacity) < 1 ||
+      !Number.isSafeInteger(reserve.prepareActions) ||
+      Number(reserve.prepareActions) < 0 ||
+      (reserve.preparation === "on_score" &&
+        (reserve.availability !== "corp_score_area" ||
+          identity.cardType !== "agenda" ||
+          reserve.prepareActions !== 0)) ||
+      ![
+        "before_successful_run_finalizes_on_this_fort",
+        "start_of_owner_turn",
+      ].includes(String(reserve.installWindow)) ||
+      (reserve.installWindow ===
+        "before_successful_run_finalizes_on_this_fort" &&
+        reserve.availability !== "installed") ||
       reserve.onSourceLeave !== "return_to_archives_faceup" ||
       reserve.visibility !== "public" ||
       !Number.isSafeInteger(reserve.installDiscount) ||
