@@ -1,9 +1,8 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { corpPunishPreparationConflictsScoreServer } from "../../corp/punish/punish-preparation";
 import { afterEach, expect, it } from "vitest";
-import cp184 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-r1-g29-d184.json";
-import cp185 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-r1-g29-d185.json";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
@@ -15,6 +14,19 @@ import {
   restoreResidentPlanPortfolioMemorySnapshot,
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
+
+const cp184 = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-r1-g29-d184.json",
+    import.meta.url,
+  ),
+);
+const cp185 = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-r1-g29-d185.json",
+    import.meta.url,
+  ),
+);
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([cp184, cp185])(
   "does not prepare a persistent punish asset in the reserved score root at state $stateVersion",
@@ -60,9 +72,7 @@ it.each([cp184, cp185])(
 );
 
 it("limits the root-slot reservation to conflicting persistent asset placement", () => {
-  const x = structuredClone(
-    cp184.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const x = structuredClone(cp184.input);
   const candidates = buildActionSemanticCandidates({
     legalActions: x.legalActions,
     observerSide: "corp",

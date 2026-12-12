@@ -1,7 +1,6 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
-import reserveJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-access-reserve-d18.json";
-import campaignJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-unrezzed-campaign-d31.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -12,6 +11,19 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const reserveJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-access-reserve-d18.json",
+    import.meta.url,
+  ),
+);
+const campaignJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-unrezzed-campaign-d31.json",
+    import.meta.url,
+  ),
+);
 
 describe("pairing 422 access value checkpoints", () => {
   it.each([

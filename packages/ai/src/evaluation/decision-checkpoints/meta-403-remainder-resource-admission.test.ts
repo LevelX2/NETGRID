@@ -1,7 +1,6 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
-import purgeCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-purge-action-debt.json";
-import creditCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-upfront-credit-admission.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -10,6 +9,19 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const purgeCheckpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-purge-action-debt.json",
+    import.meta.url,
+  ),
+);
+const creditCheckpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-upfront-credit-admission.json",
+    import.meta.url,
+  ),
+);
 
 it.each([
   {

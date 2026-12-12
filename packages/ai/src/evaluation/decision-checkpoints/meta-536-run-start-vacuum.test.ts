@@ -1,8 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { beforeEach, expect, it } from "vitest";
-import ordered from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-536-r2-g27-d81-vacuum-link.json";
-import start from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-536-r2-g27-d80-vacuum-link.json";
-import forced from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-536-r2-g27-d84-vacuum-link.json";
-import choice from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-536-r2-g27-d85-vacuum-link.json";
 import type { PlanSchedulerResult } from "../../plans/plan-scheduler";
 import { bindSelectedPlanActionOrigin } from "../../runner/run-window/run-window-selected-origin";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -13,6 +10,31 @@ import {
 } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import type { AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
+
+const ordered = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-536-r2-g27-d81-vacuum-link.json",
+    import.meta.url,
+  ),
+);
+const start = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-536-r2-g27-d80-vacuum-link.json",
+    import.meta.url,
+  ),
+);
+const forced = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-536-r2-g27-d84-vacuum-link.json",
+    import.meta.url,
+  ),
+);
+const choice = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-536-r2-g27-d85-vacuum-link.json",
+    import.meta.url,
+  ),
+);
 
 beforeEach(resetResidentPlanPortfolioMemory);
 function native(source: { validation: Record<string, boolean> } = choice) {

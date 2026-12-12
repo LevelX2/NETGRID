@@ -1,6 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
-import coverage from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-terminal-coverage-overfull.json";
-import protection from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-unverified-combined-protection.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory, residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { bindPublicBoardStealQuoteCompanion } from "../../public-board-steal-quotes.test-support";
@@ -9,6 +8,19 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const coverage = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-terminal-coverage-overfull.json",
+    import.meta.url,
+  ),
+);
+const protection = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-unverified-combined-protection.json",
+    import.meta.url,
+  ),
+);
 
 function decide(
   json: unknown,

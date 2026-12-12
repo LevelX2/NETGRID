@@ -1,7 +1,6 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-run-bank-funding-d188.json";
-import paymentJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-run-bank-payment-d186.json";
 import originJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-run-bank-origin-d26.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -13,14 +12,23 @@ import { residentPlanPortfolioSnapshot, resetResidentPlanPortfolioMemory } from 
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-run-bank-funding-d188.json",
+    import.meta.url,
+  ),
+);
+const paymentJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-run-bank-payment-d186.json",
+    import.meta.url,
+  ),
+);
+
 function checkpoint() {
-  return structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  return structuredClone(checkpointJson);
 }
 
 function expectPaymentOffers(input: AiDecisionInputWithDeckCapabilities) {

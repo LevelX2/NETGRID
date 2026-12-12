@@ -1,5 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-known-barrier-d280.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -9,11 +9,15 @@ import type { VisibleCard } from "@netgrid/shared";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { restoreAiRuntimeCheckpoint, type AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
 
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-known-barrier-d280.json",
+    import.meta.url,
+  ),
+);
+
 it("does not waive a known break lock and ETR as a last-chance damage floor", () => {
-  const { input, runtime } = structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(checkpointJson);
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(input, input.ownDeckSnapshot!.deckSnapshotId, runtime);
   const target = evaluateRunnerRunTargets({ input }).find(

@@ -1,5 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-free-score-d234.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { costProfileForAction } from "../../actions/action-cost-timing";
 import {
@@ -7,11 +7,16 @@ import {
   restoreResidentPlanPortfolioMemorySnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import { restoreStrategicIntentMemorySnapshot } from "../../strategic-intent-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import type { AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { corpBasicCreditsDominatedByCurrentScore } from "../../corp/score/score-conditional-credit-funding";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-free-score-d234.json",
+    import.meta.url,
+  ),
+);
 
 describe("meta 403 free score retains exact Engine cost evidence", () => {
   it.each([
@@ -25,9 +30,7 @@ describe("meta 403 free score retains exact Engine cost evidence", () => {
   ] as const)(
     "limits score-pool ordering to exact executable scope: %s",
     (variant) => {
-      const input = structuredClone(
-        checkpointJson.input,
-      ) as unknown as AiDecisionInputWithDeckCapabilities;
+      const input = structuredClone(checkpointJson.input);
       const score = input.legalActions.find((a) => a.type === "score_agenda")!;
       const project: CorpScoreProjectSignal = {
         projectId: "current-pool-score",
@@ -61,10 +64,7 @@ describe("meta 403 free score retains exact Engine cost evidence", () => {
     },
   );
   it("admits the real free score instead of stripping its completed advancement counters", () => {
-    const capture = structuredClone(checkpointJson) as unknown as {
-      input: AiDecisionInputWithDeckCapabilities;
-      runtime: AiRuntimeCheckpointV1;
-    };
+    const capture = structuredClone(checkpointJson);
     const { input, runtime } = capture;
     const score = input.legalActions.find((a) => a.type === "score_agenda")!;
     expect(score.costs).toEqual([]);

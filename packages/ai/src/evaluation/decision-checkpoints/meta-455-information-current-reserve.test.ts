@@ -1,5 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
-import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r5-g39-d202.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import {
@@ -11,17 +11,19 @@ import {
   reassessActiveInformationRunParent,
 } from "../../runner/run-window/run-window-origin";
 import { runnerRunRiskContractReassessment } from "../../runner/run-window/run-window-assessment";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
+const checkpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r5-g39-d202.json",
+    import.meta.url,
+  ),
+);
+
 function fixture() {
-  const cp = structuredClone(checkpoint) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const cp = structuredClone(checkpoint);
   return { cp, input: { ...cp.input, ...buildAiDecisionInputDto(cp.input) } };
 }
 

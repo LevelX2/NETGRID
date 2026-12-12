@@ -1,6 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { beforeEach, expect, it } from "vitest";
-import before from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-493-vacuum-d148.json";
-import after from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-493-vacuum-d149.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   restoreAiRuntimeCheckpoint,
@@ -12,6 +11,19 @@ import {
   restoreResidentPlanPortfolioMemorySnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+
+const before = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-493-vacuum-d148.json",
+    import.meta.url,
+  ),
+);
+const after = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-493-vacuum-d149.json",
+    import.meta.url,
+  ),
+);
 
 beforeEach(resetResidentPlanPortfolioMemory);
 function fixture(source: typeof after | typeof before = after) {

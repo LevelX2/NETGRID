@@ -1,23 +1,30 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-information-damage-d89.json";
-import paymentJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-damage-payment-d278.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { runnerCurrentEncounterRequiresDamagePreservingBreak } from "../../runner/run-window/run-window-assessment";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-information-damage-d89.json",
+    import.meta.url,
+  ),
+);
+const paymentJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-damage-payment-d278.json",
+    import.meta.url,
+  ),
+);
+
 it("continues the selected pump in its payment window without reassessing encounter damage", () => {
-  const { input, runtime } = structuredClone(paymentJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(paymentJson);
   const pending =
     runtime.residentPlanPortfolio!.pendingRunnerCostPenaltySupportOrigin!;
   expect(input.legalActions.map((a) => a.type)).toEqual([
@@ -43,9 +50,7 @@ it("continues the selected pump in its payment window without reassessing encoun
 });
 
 it("still fails closed when a real encounter omits its remaining-subroutine quote", () => {
-  const input = structuredClone(
-    checkpointJson.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const input = structuredClone(checkpointJson.input);
   const continuation = input.legalActions.find(
     (a) => a.type === "continue_run",
   )!;
@@ -56,10 +61,7 @@ it("still fails closed when a real encounter omits its remaining-subroutine quot
 });
 
 it("preserves a payable damage response after an information boundary rejects full access", () => {
-  const { input, runtime } = structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(checkpointJson);
   expect(input.playerView.own.credits).toBe(7);
   expect(input.playerView.own.gripOrHq).toHaveLength(3);
   expect(
@@ -98,10 +100,7 @@ it("preserves a payable damage response after an information boundary rejects fu
 it.each([2, 3])(
   "buys the remaining path only when the post-break budget pays both ETRs and the inner Filter: %s",
   (credits) => {
-    const { input, runtime } = structuredClone(checkpointJson) as unknown as {
-      input: AiDecisionInputWithDeckCapabilities;
-      runtime: AiRuntimeCheckpointV1;
-    };
+    const { input, runtime } = structuredClone(checkpointJson);
     // A post-payment companion must advance strength, remaining subroutines,
     // spendable pools and offered break actions together.
     input.playerView.own.credits = credits;
@@ -182,10 +181,7 @@ it.each([2, 3])(
 );
 
 it("keeps the remaining end-the-run barrier after damage subroutines are broken", () => {
-  const { input, runtime } = structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(checkpointJson);
   const continuation = input.legalActions.find(
     (a) => a.type === "continue_run",
   )!;

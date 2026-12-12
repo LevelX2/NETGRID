@@ -1,25 +1,27 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-two-click-score-order-d157.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { corpBasicCreditsDominatedByCurrentScore } from "../../corp/score/score-conditional-credit-funding";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-two-click-score-order-d157.json",
+    import.meta.url,
+  ),
+);
+
 it("keeps both remaining credits after the exact free score instead of erasing the first", () => {
-  const { input, runtime } = structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(checkpointJson);
   expect(input.playerView.own).toMatchObject({
     credits: 3,
     clicks: 2,
@@ -65,9 +67,7 @@ it.each([
   "unknown_card",
   "live_run",
 ] as const)("requires a closed two-click score-order proof: %s", (variant) => {
-  const input = structuredClone(
-    checkpointJson.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const input = structuredClone(checkpointJson.input);
   const score = input.legalActions.find((a) => a.type === "score_agenda")!;
   const project: CorpScoreProjectSignal = {
     projectId: "current-score",

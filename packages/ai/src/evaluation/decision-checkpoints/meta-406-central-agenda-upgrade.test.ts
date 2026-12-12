@@ -1,18 +1,20 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
-import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-406-central-agenda-upgrade-d101.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+
+const checkpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-406-central-agenda-upgrade-d101.json",
+    import.meta.url,
+  ),
+);
 
 it("SP-297 does not spend seven credits on a central agenda discount to clear HQ overflow", () => {
-  const { input, runtime } = structuredClone(checkpoint) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(checkpoint);
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,

@@ -1,7 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
-import heapJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-buried-heap-answer-d375.json";
-import handJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-prerun-hand-buffer-d222.json";
-import temporaryHandJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-temporary-hand-buffer-d288.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -18,6 +16,25 @@ import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { runnerDefenseHandBufferFacts } from "../../runner/defense-recovery/defense-signals";
 import { bindSyntheticAgendaStealQuotes } from "../../agenda-steal-quotes.test-support";
 import { withNewUnknownRemoteRoot } from "./new-unknown-remote-root.test-support";
+
+const heapJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-buried-heap-answer-d375.json",
+    import.meta.url,
+  ),
+);
+const handJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-prerun-hand-buffer-d222.json",
+    import.meta.url,
+  ),
+);
+const temporaryHandJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-temporary-hand-buffer-d288.json",
+    import.meta.url,
+  ),
+);
 
 function currentContestInput(input: AiDecisionInputWithDeckCapabilities) {
   // Explicit current companion: no public steal surcharge and no known agenda.
@@ -101,9 +118,7 @@ it.each([
   "stale_action",
   "unknown_ice",
 ] as const)("binds only a complete heap preparation: %s", (variant) => {
-  const input = structuredClone(
-    heapJson.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const input = structuredClone(heapJson.input);
   currentContestInput(input);
   const evaluation = evaluateRunnerRunTargets({ input }).find(
     (t) => t.targetServerId === "r1",
@@ -153,9 +168,7 @@ it.each([
 ] as const)(
   "binds a temporary hand reserve only to a reachable same-turn payoff: %s",
   (variant) => {
-    const input = structuredClone(
-      handJson.input,
-    ) as unknown as AiDecisionInputWithDeckCapabilities;
+    const input = structuredClone(handJson.input);
     currentContestInput(input);
     const evaluation = evaluateRunnerRunTargets({ input }).find(
       (t) => t.targetServerId === "r1",

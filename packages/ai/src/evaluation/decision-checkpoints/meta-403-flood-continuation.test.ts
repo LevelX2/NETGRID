@@ -1,6 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
-import twoClicks from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-flood-continuation-d418.json";
-import lastClick from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-flood-continuation-d419.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -9,14 +8,24 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
+const twoClicks = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-flood-continuation-d418.json",
+    import.meta.url,
+  ),
+);
+const lastClick = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-flood-continuation-d419.json",
+    import.meta.url,
+  ),
+);
+
 describe("meta 403 deckout flood score continuation", () => {
   it.each([0, 20])(
     "keeps the deckout boundary and feasible terminal progress at %i R&D cards",
     (remainingCards) => {
-      const { input, runtime } = structuredClone(lastClick) as unknown as {
-        input: AiDecisionInputWithDeckCapabilities;
-        runtime: AiRuntimeCheckpointV1;
-      };
+      const { input, runtime } = structuredClone(lastClick);
       input.playerView.own.stackOrRdCount = remainingCards;
       resetResidentPlanPortfolioMemory();
       restoreAiRuntimeCheckpoint(

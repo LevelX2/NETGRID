@@ -1,7 +1,6 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
-import heapJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-heap-coverage-d360.json";
-import breakJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-pooled-break-d228.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -14,6 +13,19 @@ import {
 } from "./runtime-checkpoint";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { projectRunnerEncounterCashCost } from "../../actions/runner-encounter-cost-projection";
+
+const heapJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-heap-coverage-d360.json",
+    import.meta.url,
+  ),
+);
+const breakJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-pooled-break-d228.json",
+    import.meta.url,
+  ),
+);
 
 function replay(json: unknown) {
   const capture = structuredClone(json) as {

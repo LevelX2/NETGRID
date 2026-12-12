@@ -1,6 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
-import g10 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-406-obligation-g10.json";
-import g12 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-406-obligation-g12.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
@@ -10,6 +9,19 @@ import {
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
+
+const g10 = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-406-obligation-g10.json",
+    import.meta.url,
+  ),
+);
+const g12 = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-406-obligation-g12.json",
+    import.meta.url,
+  ),
+);
 
 it.each([
   ["last-click spending", g10],
@@ -44,9 +56,7 @@ it.each([
 );
 
 it("preserves only the typed current obligation in the AI input and rejects stale facts", () => {
-  const input = structuredClone(
-    g12.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const input = structuredClone(g12.input);
   const dto = buildAiDecisionInputDto({
     ...input,
     profileId: input.profileId!,
@@ -61,10 +71,7 @@ it("preserves only the typed current obligation in the AI input and rejects stal
 });
 
 it("keeps multi-obligation funding reachable and does not impose the Corp deadline in a Runner turn", () => {
-  const { input, runtime } = structuredClone(g12) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(g12);
   input.playerView.own.corpEndTurnCreditObligation!.creditsDue = 2;
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(

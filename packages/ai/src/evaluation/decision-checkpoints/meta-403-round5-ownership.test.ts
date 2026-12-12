@@ -1,8 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
-import deckoutJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-deckout-maturity-d427.json";
-import deckoutContinuationJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-deckout-maturity-d428.json";
-import discardJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-discard-search-d125.json";
-import programJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-probe-program-safety-d32.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
@@ -11,6 +8,31 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const deckoutJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-deckout-maturity-d427.json",
+    import.meta.url,
+  ),
+);
+const deckoutContinuationJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-deckout-maturity-d428.json",
+    import.meta.url,
+  ),
+);
+const discardJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-discard-search-d125.json",
+    import.meta.url,
+  ),
+);
+const programJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-probe-program-safety-d32.json",
+    import.meta.url,
+  ),
+);
 
 type Capture = {
   input: AiDecisionInputWithDeckCapabilities;

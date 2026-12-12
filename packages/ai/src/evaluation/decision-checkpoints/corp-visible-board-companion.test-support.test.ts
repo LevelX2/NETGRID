@@ -1,3 +1,4 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import {
   applyAction,
   createGameAfterSetup,
@@ -9,8 +10,6 @@ import { ORIGINALSET_DEFAULT_DECKS } from "@netgrid/shared";
 import { putCorpIceOnServer } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { expect, it } from "vitest";
-import publicBoardJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-score-threshold-d222.json";
-import opaqueBoardJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-score-progress-provider.json";
 import hqBoardJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-471-r4-g4-d44.json";
 import delegatedBoardJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-493-r1-g24-d96.json";
 import fireBoardJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta563-fire-defense-install-original.json";
@@ -24,9 +23,22 @@ import {
 } from "./runtime-checkpoint";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 
+const publicBoardJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-score-threshold-d222.json",
+    import.meta.url,
+  ),
+);
+const opaqueBoardJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-score-progress-provider.json",
+    import.meta.url,
+  ),
+);
+
 it.each(["corp_bonus", "corp_spend", "runner_spend"] as const)(
   "preserves the primary public score with a declared current point allocation: %s", allocation => {
-    const captured = structuredClone(publicBoardJson.input) as unknown as AiDecisionInputWithDeckCapabilities;
+    const captured = structuredClone(publicBoardJson.input);
     const view = captured.playerView;
     if (allocation === "corp_bonus") view.own.agendaPoints++;
     if (allocation === "corp_spend") {
@@ -47,7 +59,7 @@ it.each(["corp_bonus", "corp_spend", "runner_spend"] as const)(
 );
 
 it("keeps public global virus pools separate from physical identity counters", () => {
-  const captured = structuredClone(publicBoardJson.input) as unknown as AiDecisionInputWithDeckCapabilities;
+  const captured = structuredClone(publicBoardJson.input);
   captured.playerView.own.identity.counterDisplays = [{ id: "runner_virus_corp_thought", counterType: "thought", amount: 2,
     displayKind: "virus", label: "Thought", ariaLabel: "2 Thought-Zähler" }];
   const { state, input } = corpVisibleBoardCompanion(captured);
@@ -59,7 +71,7 @@ it("keeps public global virus pools separate from physical identity counters", (
 });
 
 it.each([false, true])("preserves a current end-turn obligation and rejects a stale binding: stale=%s", stale => {
-  const captured = structuredClone(publicBoardJson.input) as unknown as AiDecisionInputWithDeckCapabilities;
+  const captured = structuredClone(publicBoardJson.input);
   const obligation = { creditsDue: 4, expiresAtStateVersion: captured.playerView.stateVersion - (stale ? 1 : 0),
     deadline: "end_of_corp_turn" as const, consequence: "lose_game" as const };
   captured.playerView.own.corpEndTurnCreditObligation = obligation;
@@ -70,9 +82,7 @@ it.each([false, true])("preserves a current end-turn obligation and rejects a st
 it.each([6, 11])(
   "produces and executes a genuine current %i-credit install quote while retaining observed public facts",
   (credits) => {
-    const captured = structuredClone(
-      publicBoardJson.input,
-    ) as unknown as AiDecisionInputWithDeckCapabilities;
+    const captured = structuredClone(publicBoardJson.input);
     const before = JSON.stringify(captured);
     const { state, input } = corpVisibleBoardCompanion(captured, {
       missingVisibility: "standard_installation",
@@ -140,9 +150,7 @@ it.each([6, 11])(
 );
 
 it("refuses an opaque opposing installation without guessing its definition", () => {
-  const captured = structuredClone(
-    opaqueBoardJson.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const captured = structuredClone(opaqueBoardJson.input);
   expect(() => corpVisibleBoardCompanion(captured)).toThrow(
     "cannot infer a concealed Runner installation",
   );
@@ -188,9 +196,7 @@ it("preserves known Corp ICE visibility and Maintenance instead of reactivating 
 });
 
 it("refuses missing visibility without an explicit authored scenario declaration", () => {
-  const captured = structuredClone(
-    publicBoardJson.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const captured = structuredClone(publicBoardJson.input);
   delete captured.playerView.own.gripOrHq[0]!.faceup;
   expect(() => corpVisibleBoardCompanion(captured)).toThrow(
     "requires explicit visibility",

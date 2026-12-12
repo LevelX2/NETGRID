@@ -1,3 +1,4 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { applyAction, hashState, replayEvents } from "@netgrid/engine";
 import { afterEach, describe, expect, it } from "vitest";
@@ -297,18 +298,12 @@ describe("terminal Remote reserve belongs to the current contest", () => {
   });
 
   it("retains a known break lock and hard stop in an otherwise terminal contest", () => {
-    const replay = JSON.parse(
-      readFileSync(
-        new URL(
-          "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-known-barrier-d280.json",
-          import.meta.url,
-        ),
-        "utf8",
+    const replay = readCompactReplay(
+      new URL(
+        "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-known-barrier-d280.json",
+        import.meta.url,
       ),
-    ) as {
-      input: AiDecisionInputWithDeckCapabilities;
-      runtime: AiRuntimeCheckpointV1;
-    };
+    );
     restoreAiRuntimeCheckpoint(
       replay.input,
       replay.input.ownDeckSnapshot!.deckSnapshotId,

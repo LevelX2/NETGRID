@@ -1,8 +1,6 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { expect, it } from "vitest";
-import start from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-r2-g32-d9.json";
-import encounter from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-r2-g32-d11.json";
-import choice from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-r2-g32-d12.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -10,12 +8,27 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import type { AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
+
+const start = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-r2-g32-d9.json",
+    import.meta.url,
+  ),
+);
+const encounter = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-r2-g32-d11.json",
+    import.meta.url,
+  ),
+);
+const choice = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-r2-g32-d12.json",
+    import.meta.url,
+  ),
+);
 function fixture() {
-  return structuredClone(start) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  return structuredClone(start);
 }
 function prepareHqAccess(input: AiDecisionInputWithDeckCapabilities) {
   const definitions = visibleSourceDefinitionsByInstanceId(input.playerView);
@@ -57,13 +70,9 @@ it("retains the admitted HQ access purpose through the original committed run an
       runRiskContract: expect.any(Object),
     },
   });
-  const next = structuredClone(
-    encounter.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const next = structuredClone(encounter.input);
   expect(chooseAiAction(next).actionId).toBe(next.legalActions[0]!.actionId);
-  const final = structuredClone(
-    choice.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const final = structuredClone(choice.input);
   const decision = chooseAiAction(final);
   expect(decision.actionId).toBe("rn");
   expect(decision.selectedChoices).toMatchObject({
@@ -74,10 +83,7 @@ it("retains the admitted HQ access purpose through the original committed run an
   );
 });
 it("still rejects a captured continuation whose access purpose is absent", () => {
-  const c = structuredClone(choice) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const c = structuredClone(choice);
   resetResidentPlanPortfolioMemory();
   restoreResidentPlanPortfolioMemorySnapshot(
     c.input,

@@ -1,3 +1,4 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { allocateCorpCentralDefenseFromAiFacts } from "../../corp/defense/corp-central-defense-facts-adapter";
 import { corpTerminalCentralRezReserveSignals } from "../../corp/defense/defense-discovery-support";
@@ -8,7 +9,6 @@ import {
   projectCorpFundedIceInstallRoute,
 } from "../../runtime/corp-funded-score-protection";
 import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-terminal-hq-funding-d29.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import {
@@ -18,14 +18,17 @@ import {
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-terminal-hq-funding-d29.json",
+    import.meta.url,
+  ),
+);
+
 it("funds an installed blocker against a terminal multi-point HQ steal before ineffective capacity staging", () => {
-  const capture = structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const capture = structuredClone(checkpointJson);
   const input = capture.input;
   expect(
     input.playerView.agendaPointsToWin - input.playerView.opponent.agendaPoints,
@@ -165,10 +168,7 @@ it("uses the current threat facts instead of treating every central as terminal"
   ).toEqual([]);
 });
 it("preserves funding against nominal capacity but gives genuinely productive same-band installation precedence", () => {
-  const capture = structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const capture = structuredClone(checkpointJson);
   const { runtime } = capture;
   const { input } = corpVisibleBoardCompanion(capture.input, {
     missingVisibility: "standard_installation",

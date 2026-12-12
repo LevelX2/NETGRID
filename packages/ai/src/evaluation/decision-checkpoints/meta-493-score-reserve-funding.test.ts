@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
@@ -10,24 +10,16 @@ import { withCorpSameTurnScoreDefenseReserve } from "../../corp/score/score-rese
 import { corpFundedCentralProtectionReserve } from "../../corp/defense/corp-server-protection-reserve";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function checkpoint(runnerCredits = 0) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-493-r6-g8-d86.json",
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-493-r6-g8-d86.json",
+      import.meta.url,
     ),
-  ) as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  );
   // Synthetic reserve contrast: with the native two credits plus three
   // preparation clicks the Runner can now pay In the Face. Zero current
   // credits leaves that exact five-credit protection route meaningful.

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { corpInstalledAdvancementPreparations } from "../../plans/corp-installed-advancement-preparation";
@@ -7,25 +7,17 @@ import {
   resetResidentPlanPortfolioMemory,
 } from "../../plans/resident-plan-portfolio-memory";
 import { corpSameTurnScoreConversionPaths } from "../../plans/tactical-plan-corp-score-conversion";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
 it("does not project archived support into Babylon score protection or a current conversion", () => {
-  const checkpoint = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-492-r4-g1-d171.json",
-        import.meta.url,
-      ),
-      "utf8",
+  const checkpoint = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-492-r4-g1-d171.json",
+      import.meta.url,
     ),
-  ) as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  );
   const input = checkpoint.input;
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(

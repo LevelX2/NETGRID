@@ -1,20 +1,22 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
-import capture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-r2-g22-d279.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
   restoreResidentPlanPortfolioMemorySnapshot,
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import type { AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
+
+const capture = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-r2-g22-d279.json",
+    import.meta.url,
+  ),
+);
 it.each([false, true])(
   "declines an empty Archives bonus run while the decline remains legal (optional=%s)",
   (optional) => {
-    const c = structuredClone(capture) as unknown as {
-      input: AiDecisionInputWithDeckCapabilities;
-      runtime: AiRuntimeCheckpointV1;
-    };
+    const c = structuredClone(capture);
     // The Engine producer regression verifies this corrected action metadata.
     // Hold the empty Archives target and decline offer fixed in both controls.
     c.input.legalActions = c.input.legalActions.filter(

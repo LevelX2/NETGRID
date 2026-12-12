@@ -1,6 +1,6 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-search-payment-d321.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -12,6 +12,13 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-search-payment-d321.json",
+    import.meta.url,
+  ),
+);
 
 it("restores the preempted coverage search before resolving its source and program choices", () => {
   const { input, runtime, nextInputs } = structuredClone(

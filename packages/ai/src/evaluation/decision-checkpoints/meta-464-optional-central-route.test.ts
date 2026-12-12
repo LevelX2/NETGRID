@@ -1,4 +1,4 @@
-import capture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-control-g22-d248.json";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
@@ -6,13 +6,15 @@ import {
   restoreResidentPlanPortfolioMemorySnapshot,
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import type { AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
+
+const capture = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-464-control-g22-d248.json",
+    import.meta.url,
+  ),
+);
 it("preserves a Central-owner admitted optional Archives run with qualified hidden matchpoint payoff", () => {
-  const c = structuredClone(capture) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const c = structuredClone(capture);
   resetResidentPlanPortfolioMemory();
   restoreResidentPlanPortfolioMemorySnapshot(
     c.input,
@@ -28,10 +30,7 @@ it("preserves a Central-owner admitted optional Archives run with qualified hidd
   ).toBe("runner.pressure_central");
 });
 it("still declines after every Archives card is known and no agenda remains", () => {
-  const c = structuredClone(capture) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const c = structuredClone(capture);
   const archives = c.input.playerView.servers.find((s) => s.id === "archives")!;
   expect(archives.root.every((c) => c.known && c.type !== "agenda")).toBe(true);
   c.input.playerView.opponent.discardCount = archives.root.length;

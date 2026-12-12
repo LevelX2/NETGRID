@@ -1,6 +1,6 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
-import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-score-progress-provider.json";
 import currentControl from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta563-fire-defense-install-original.json";
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import type { ScoreState } from "../../plans/corp-core-plan-contracts";
@@ -12,10 +12,15 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
+const checkpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-score-progress-provider.json",
+    import.meta.url,
+  ),
+);
+
 it("keeps SP-194's incomplete historical protection offer closed", () => {
-  const { input } = structuredClone(checkpoint) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-  };
+  const { input } = structuredClone(checkpoint);
   const ice = input.playerView.own.gripOrHq.find((card) => card.definitionId === 441)!;
   const offers = input.legalActions.filter(
     (offer) => offer.source === ice.instanceId && offer.type === "install_card" &&
