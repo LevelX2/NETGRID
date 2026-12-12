@@ -10,25 +10,28 @@ describe("All-Nighter restricted run-window plan-first coverage", () => {
       allNighterJson,
     ) as unknown as AiDecisionCheckpointV1;
 
-    expect(checkpoint.expectation).toMatchObject({
-      acceptableActions: [
-        {
-          actionId: "rs.rd.bonus_run.288",
-        },
-      ],
-      forbiddenActions: [
-        {
-          actionId: "rs.archives.bonus_run.288",
-        },
-      ],
-      planExecution: {
-        acceptablePlanKinds: ["runner.convert_run_window"],
-        acceptableCapabilities: ["continue_engine_restricted_run_sequence"],
-      },
-    });
-
     const result = runAiDecisionCheckpoint(checkpoint);
 
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+    const bonus = result.input.legalActions.filter(
+      (a) =>
+        a.type === "start_run" &&
+        a.payload?.bonusRunSource === 288 &&
+        a.payload.bonusRunNoClick === true,
+    );
+    expect(bonus.map((a) => a.payload?.serverId)).toEqual(
+      expect.arrayContaining(["archives", "rd"]),
+    );
+    expect(result.selectedAction).toMatchObject({
+      type: "start_run",
+      costs: [],
+      payload: { serverId: "rd", bonusRunSource: 288, bonusRunNoClick: true },
+    });
+    expect(
+      result.decision?.decisionDebug?.planFirstDecision?.route,
+    ).toMatchObject({
+      actionId: result.selectedAction!.actionId,
+      capabilityId: "continue_engine_restricted_run_sequence",
+    });
   });
 });

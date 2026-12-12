@@ -27,6 +27,7 @@ export type AiDecisionCheckpointActionMatcher = {
   sourceDefinitionId?: number;
   runnerAbility?: string;
   abilityId?: string;
+  bonusRunSource?: number;
   selectedSubtype?: string;
   hostedCreditTakeAmount?: number;
   hostedCreditAddAmount?: number;

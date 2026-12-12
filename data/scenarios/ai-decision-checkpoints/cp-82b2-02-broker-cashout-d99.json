@@ -11573,17 +11573,22 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "r1.c29e.c29e.activated.441"
+        "type": "activated_card_ability",
+        "sourceDefinitionId": 366,
+        "hostedCreditTakeAmount": 12
       }
     ],
     "forbiddenActions": [
       {
-        "actionId": "rb"
+        "type": "gain_credit"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
         "runner.credit_bank"
+      ],
+      "acceptableCapabilities": [
+        "credit_bank_cash_out"
       ]
     }
   },
