@@ -2,7 +2,7 @@ import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { actionClickCost } from "../runtime/action-cost";
 import {
-  runnerHqBasicAccessCoversHand,
+  runnerBasicCentralAccessCoversStoredCards,
   runnerRunProjectionPreservesNormalAccess,
 } from "../actions/run-action-projection";
 import type {
@@ -32,11 +32,13 @@ export function compareRunnerCentralAccessRoutes(
       )
       .map((action) => [action.actionId, actionClickCost(action)]),
   );
-  const hqAccessCapped = runnerHqBasicAccessCoversHand(input.playerView);
-  const equivalentOpenHqAccess = (target: RunnerRunTargetEvaluation) =>
-    hqAccessCapped &&
-    target.targetServerId === "hq" &&
-    target.accessServerId === "hq" &&
+  const equivalentOpenCentralAccess = (target: RunnerRunTargetEvaluation) =>
+    (target.targetServerId === "hq" || target.targetServerId === "rd") &&
+    target.accessServerId === target.targetServerId &&
+    runnerBasicCentralAccessCoversStoredCards(
+      input.playerView,
+      target.targetServerId,
+    ) &&
     target.routeQuote?.reachability === "guaranteed_access" &&
     target.routeQuote.effects.length === 0 &&
     (target.routeQuote.conditionalRiskReasons?.length ?? 0) === 0 &&
@@ -55,7 +57,7 @@ export function compareRunnerCentralAccessRoutes(
         target.knownAccessState === "fresh") &&
         target.accessFacts.knownTargetDefinitionIds.length === 0 &&
         !target.multiaccessAvailable) ||
-        equivalentOpenHqAccess(target)) &&
+        equivalentOpenCentralAccess(target)) &&
       target.pathPassability === "reachable" &&
       target.accessPayoffContestable !== false &&
       target.routeQuote?.fundingGap === 0 &&
@@ -71,7 +73,7 @@ export function compareRunnerCentralAccessRoutes(
       (target.routeQuote.conditionalRiskReasons?.length ?? 0) === 0 &&
       (target.creditsAfterRun >= protectedReserve ||
         (target.runActionProjection.structure === "direct_start_run" &&
-          equivalentOpenHqAccess(target))) &&
+          equivalentOpenCentralAccess(target))) &&
       target.score > 0 &&
       !target.runActionProjection.postRunSelfDamage &&
       !target.runActionProjection.successfulRunSelfTags &&
@@ -117,8 +119,8 @@ export function compareRunnerCentralAccessRoutes(
       const preservesCappedAccessEvent =
         preferred.runActionProjection.structure === "direct_start_run" &&
         alternative.runActionProjection.structure === "event_run" &&
-        equivalentOpenHqAccess(preferred) &&
-        equivalentOpenHqAccess(alternative) &&
+        equivalentOpenCentralAccess(preferred) &&
+        equivalentOpenCentralAccess(alternative) &&
         preferred.creditsAfterRun >= alternative.creditsAfterRun;
       if (
         !(
