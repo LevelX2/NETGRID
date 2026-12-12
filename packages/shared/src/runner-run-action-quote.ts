@@ -1,4 +1,5 @@
-import type { LegalAction, PlayerView, RunId } from "./index";
+import type { LegalAction, PlayerView } from "./index";
+import type { RunId } from "./identifiers";
 import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 
 /** Current, source-bound run ability after its complete payment and effects. */

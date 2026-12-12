@@ -1,4 +1,4 @@
-import type { CardDefinitionId, CardInstanceId } from "./index";
+import type { CardDefinitionId, CardInstanceId } from "./identifiers";
 
 /** Corp-private count facts shared by committed and prepared draws. */
 export type CorpDrawCountFacts = {

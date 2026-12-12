@@ -1,13 +1,11 @@
+import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
 import type {
-  CardDefinitionId,
-  CardInstanceId,
   CorpIceRezPaymentSource,
-  RunId,
-  ServerId,
-  TraceRulesProfile,
   VisibleEffectiveIceRunQuote,
   VisibleEffectiveSubroutine,
 } from "./index";
+import type { ServerId } from "./server-ids";
+import type { TraceRulesProfile } from "./game-types";
 
 export type VisiblePrintedTraceResponse = {
   responseId: string;

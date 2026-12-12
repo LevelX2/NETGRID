@@ -1,4 +1,6 @@
-import type { CardInstanceId, ServerId, VisibleCard } from "./index";
+import type { CardInstanceId } from "./identifiers";
+import type { ServerId } from "./server-ids";
+import type { VisibleCard } from "./index";
 
 /** Conditional on removal succeeding; prevention and subsequent effects remain unchosen. */
 export type RunnerProgramTrashQuote = {

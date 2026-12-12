@@ -1,9 +1,5 @@
-import type {
-  CardDefinitionId,
-  CardInstanceId,
-  RunId,
-  VisibleCard,
-} from "./index";
+import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
+import type { VisibleCard } from "./index";
 
 /** Actor-private result of the offered canonical current-encounter action.
  * The Engine continuation still requires a fresh decision after application. */

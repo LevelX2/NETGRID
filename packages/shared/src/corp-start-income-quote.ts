@@ -1,4 +1,5 @@
-import type { CardInstanceId, ServerId } from "./index";
+import type { CardInstanceId } from "./identifiers";
+import type { ServerId } from "./server-ids";
 
 /** Corp-private eligibility for the actual previous completed Runner turn.
  * Base credits are requests before gain modifiers, never future liquidity. */

@@ -5,7 +5,7 @@ import {
   type CardInstanceId,
   type RunId,
   type SubroutineProvenance,
-} from "./index";
+} from "./identifiers";
 
 export type DamageRandomSource =
   | readonly ["s", RunId, CardInstanceId, SubroutineProvenance]

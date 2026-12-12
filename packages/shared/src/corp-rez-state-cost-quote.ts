@@ -1,4 +1,4 @@
-import type { CardInstanceId, RunId } from "./index";
+import type { CardInstanceId, RunId } from "./identifiers";
 import type { CorpBoardRunProjection } from "./corp-board-run-projection";
 
 /** Corp-private conditional board, with payment authority retained by the

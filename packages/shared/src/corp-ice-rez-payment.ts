@@ -1,7 +1,8 @@
-import type { CardDefinitionId, CardInstanceId, ServerId } from "./index";
+import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
+import type { ServerId } from "./server-ids";
 
 export type CorpIceRezDerezDiscount = {
-  runId: import("./index").RunId;
+  runId: RunId;
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
   sourceServerId: Exclude<ServerId, "new_remote">;

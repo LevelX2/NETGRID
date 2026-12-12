@@ -1,4 +1,5 @@
-import type { RunId, Winner } from "./index";
+import type { RunId } from "./identifiers";
+import type { Winner } from "./game-types";
 
 export type RunnerKnownAccessOutcome = {
   kind: "outcome";
