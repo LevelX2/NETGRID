@@ -17,8 +17,6 @@ export function visibleProgramHostInstallVariants(
   ) {
     return { complete: false, reason: "invalid_public_program" };
   }
-  if (program.subtypes?.includes("daemon"))
-    return { complete: true, cards: [] };
   const cards: VisibleCard[] = [];
   for (const host of rig) {
     // The public type alone can rule out a host. A face-down resource must
@@ -32,7 +30,9 @@ export function visibleProgramHostInstallVariants(
     if (!host.known) return { complete: false, reason: "unknown_public_host" };
     if (
       !host.definitionId ||
-      host.hostedOn ||
+      host.instanceId === program.instanceId ||
+      (host.hostedOn &&
+        !rig.some((parent) => parent.instanceId === host.hostedOn)) ||
       (host.type !== "program" && host.type !== "hardware")
     )
       continue;

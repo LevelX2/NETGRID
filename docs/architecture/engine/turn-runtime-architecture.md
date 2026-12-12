@@ -18,6 +18,18 @@ Installation genau eine Bonusaktion. Ein gehostetes Programm belegt den
 Speicher des Hosts. Die öffentliche Installation nennt den tatsächlich
 verwendeten Host über `hostDefinitionId`.
 
+Ein Daemon darf bei der Installation in einem anderen Daemon liegen und
+selbst Programme aufnehmen. Das gilt auch für zwei Exemplare von Afrit.
+Jeder Host zählt nur die MU seiner direkten Gäste. Für die Stärke eines
+Icebreakers zählt ausschließlich sein direkter Host. Ein volles Ziel bleibt
+ausgeschlossen. Bereits installierte Programme lassen sich durch diese
+Aktion nicht umhängen. Siehe [Errata 1.70, Afreet](../../source/Netrunner%20Errata%201.70.md#L1448).
+`canHostProgramOnDaemon` prüft das Angebot und die Ausführung,
+`visibleProgramHostInstallVariants` die öffentliche Projektion. Verlässt der
+äußere Daemon das Spiel, erfasst der Programmtrash auch die nachgeordneten
+Programme. Die Rückkehr durch Viral Breeding Ground zählt alle tatsächlich
+entfernten Gäste in `daemonHostedTrashCount`.
+
 Direkte Runner-Ziehaktionen veröffentlichen dieselbe aktuelle Brutto-/Abgabe-/
 Nettoquote für Basisdraw, Event und installierte Fähigkeit. Die Quote zählt
 den begrenzten Stackbestand und die verpflichtende Ersatzkartenabgabe; der

@@ -2241,12 +2241,19 @@ function installedCardSacrificeActionLabel(
   });
 }
 
+export type InstallMenuLabel = "mode" | "heading" | "payment" | "full";
+
 export function boardCardActionLabel(
   view: PlayerView,
   action: LegalAction,
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
+  installLabel: InstallMenuLabel = "full",
 ): string {
+  if (hasInstallPayment(action))
+    return installPaymentLabels(view, action, cardPresentationsById, locale)[
+      installLabel
+    ];
   const playCost = installedCardPlayCostLabel(
     view,
     action,
@@ -2346,16 +2353,15 @@ export function boardCardActionLabel(
   if (operationRezLabel) return operationRezLabel;
   if (action.type === "rez_card" || action.type === "rez_ice")
     return viewRezActionLabel(view, action, cardPresentationsById, locale);
-  if (isRunnerProgramInstallContextAction(action) && action.payload?.hostOnCardId) {
-    const host = view.own.rig?.find(
-      (card) => card.instanceId === action.payload!.hostOnCardId,
+  if (
+    isRunnerProgramInstallContextAction(action) &&
+    action.payload?.hostOnCardId
+  )
+    return runnerProgramInstallContextLabel(
+      action,
+      locale,
+      installHostLabel(view, action, cardPresentationsById, locale),
     );
-    const title =
-      host?.known &&
-      publicCardTitle(host.definitionId, cardPresentationsById, locale);
-    if (!title) throw Error("card_action_program_install_host_missing");
-    return runnerProgramInstallContextLabel(action, locale, title);
-  }
   const label = contextualCardActionLabel(
     action,
     cardPresentationsById,
@@ -3203,6 +3209,111 @@ function isRunnerProgramInstallContextAction(action: LegalAction): boolean {
   );
 }
 
+export function hasInstallPayment(action: LegalAction): boolean {
+  return (
+    isRunnerProgramInstallContextAction(action) &&
+    (action.payload?.runnerInstallPaymentSourceIds !== undefined ||
+      action.payload?.runnerInstallPaymentSourceAmounts !== undefined)
+  );
+}
+
+function installHostLabel(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | undefined {
+  const hostId = action.payload?.hostOnCardId;
+  if (hostId === undefined) return undefined;
+  const rig = view.own.rig ?? [];
+  const host = rig.find((c) => c.instanceId === hostId);
+  if (!host?.known) throw Error("card_action_program_install_host_missing");
+  const title = publicCardTitle(host.definitionId, presentations, locale);
+  if (!title) throw Error("card_action_program_install_host_missing");
+  return [title, runnerRigCardInstanceMarker(rig, host.instanceId)]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function installPaymentLabels(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): Record<InstallMenuLabel, string> {
+  const ids = action.payload?.runnerInstallPaymentSourceIds;
+  const amounts = action.payload?.runnerInstallPaymentSourceAmounts;
+  if (typeof ids !== "string" || typeof amounts !== "string")
+    throw Error("runner_install_payment_presentation_missing");
+  const sources = ids.split(",");
+  const values = amounts.split(",");
+  if (
+    sources.length !== values.length ||
+    new Set(sources).size !== sources.length
+  )
+    throw Error("runner_install_payment_presentation_invalid");
+  const rig = view.own.rig ?? [];
+  const payments = sources.map((id, index) => {
+    const raw = values[index]!;
+    const amount = Number(raw);
+    if (!/^\d+$/u.test(raw) || !Number.isSafeInteger(amount))
+      throw Error("runner_install_payment_presentation_invalid");
+    const card = rig.find((c) => c.instanceId === id);
+    if (!card?.known) throw Error("runner_install_payment_source_missing");
+    const title = publicCardTitle(card.definitionId, presentations, locale);
+    if (!title) throw Error("runner_install_payment_source_title_missing");
+    const marker = runnerRigCardInstanceMarker(rig, id);
+    const bits = actionPresentationText(
+      locale,
+      amount === 1 ? "installOneBit" : "installBits",
+      { amount },
+    );
+    return { title, marker, amount, bits };
+  });
+  const hostTitle = installHostLabel(view, action, presentations, locale);
+  const base = runnerProgramInstallModeLabel(action, locale, hostTitle);
+  const ice = installedIceActionTargetDetail(
+    view,
+    action,
+    presentations,
+    locale,
+    base,
+  );
+  const mode = [
+    base,
+    action.payload?.runnerProgramTrashBeforeInstall && hostTitle,
+    typeof action.payload?.selectedSubtype === "string" &&
+      formatSubtypeLabel(action.payload.selectedSubtype),
+    ice,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const titles = new Set(payments.map((p) => p.title));
+  const active = payments
+    .filter((p) => p.amount > 0)
+    .sort((a, b) =>
+      (a.marker ?? "").localeCompare(b.marker ?? "", locale, { numeric: true }),
+    );
+  const describe = (short: boolean) => {
+    if (!active.length)
+      return actionPresentationText(locale, "installNoCardCredits");
+    return active
+      .map(({ title, marker, bits }) => {
+        const source = [short && titles.size === 1 ? null : title, marker]
+          .filter(Boolean)
+          .join(" ");
+        return source ? `${source}: ${bits}` : bits;
+      })
+      .join(" + ");
+  };
+  return {
+    mode,
+    heading: titles.size === 1 ? `${mode} · ${payments[0]!.title}` : mode,
+    payment: describe(true),
+    full: `${mode} · ${describe(false)}`,
+  };
+}
+
 function runnerProgramInstallContextLabel(
   action: LegalAction,
   locale: AppLocale,
@@ -3214,6 +3325,14 @@ function runnerProgramInstallContextLabel(
       : null;
   if (locale === "de" && runnerInstallPaymentLabel)
     return installContextLabel(action, knownHostTitle);
+  return runnerProgramInstallModeLabel(action, locale, knownHostTitle);
+}
+
+function runnerProgramInstallModeLabel(
+  action: LegalAction,
+  locale: AppLocale,
+  knownHostTitle?: string,
+): string {
   if (action.payload?.runnerProgramTrashBeforeInstall === true)
     return actionPresentationText(locale, "actionInstallWithProgramTrash");
   if (typeof action.payload?.hostOnCardId === "string") {
@@ -6469,38 +6588,7 @@ export function choiceOptionPresentationLabel(
         normalizedLocale,
       );
       const credits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
-      const parts = [
-        `${cardTitle}: ${label} · ${credits} ${creditLabel(credits)}`,
-      ];
-      const ids = action.payload?.runnerInstallPaymentSourceIds;
-      const amounts = action.payload?.runnerInstallPaymentSourceAmounts;
-      if (ids !== undefined || amounts !== undefined) {
-        if (typeof ids !== "string" || typeof amounts !== "string")
-          throw Error("runner_install_payment_presentation_missing");
-        const sources = ids.length ? ids.split(",") : [];
-        const values = amounts.length ? amounts.split(",").map(Number) : [];
-        if (
-          sources.length !== values.length ||
-          values.some((v) => !Number.isSafeInteger(v) || v < 0)
-        )
-          throw Error("runner_install_payment_presentation_invalid");
-        for (const [index, id] of sources.entries()) {
-          const card = view.own.rig?.find((c) => c.instanceId === id);
-          if (!card?.known)
-            throw Error("runner_install_payment_source_missing");
-          const title = publicCardTitle(
-            card.definitionId,
-            cardPresentationsById,
-            normalizedLocale,
-          );
-          if (!title)
-            throw Error("runner_install_payment_source_title_missing");
-          parts.push(
-            `${title} #${index + 1}: ${values[index]} ${creditLabel(values[index]!)}`,
-          );
-        }
-      }
-      return parts.join(" · ");
+      return `${cardTitle}: ${label} · ${credits} ${creditLabel(credits)}`;
     }
     case "hosted_credit_withdrawal": {
       const amount = option.value;

@@ -31,7 +31,28 @@ describe("public program host install projection", () => {
     });
     expect(program.hostedOn).toBeUndefined();
   });
-  it("rejects full hosts, nested hosts and unknown occupancy", () => {
+  it("quotes daemon installs and charges only the immediate host's strength penalty", () => {
+    const outer = card(213, "outer");
+    const inner = card(213, "inner");
+    expect(visibleProgramHostInstallVariants(inner, [outer])).toMatchObject({
+      complete: true,
+      cards: [{ hostedOn: outer.instanceId }],
+    });
+    const breaker = card(228);
+    expect(
+      visibleProgramHostInstallVariants(breaker, [
+        outer,
+        { ...inner, hostedOn: outer.instanceId },
+      ]),
+    ).toMatchObject({
+      complete: true,
+      cards: [
+        { hostedOn: outer.instanceId, strength: breaker.strength! - 1 },
+        { hostedOn: inner.instanceId, strength: breaker.strength! - 1 },
+      ],
+    });
+  });
+  it("rejects full hosts, detached hosts and unknown occupancy", () => {
     const host = card(213);
     const program = card(228);
     const occupant = {

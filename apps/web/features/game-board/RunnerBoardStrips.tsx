@@ -12,7 +12,6 @@ import {
   groupRunnerRigCards,
   opponentRunnerRigCardActions,
   runAwareActionButtonLabel,
-  runnerHostedCardsForHost,
   runnerRigCardInstanceMarker,
   runnerRigMemorySummary,
   type ActionContext,
@@ -335,10 +334,7 @@ export function RunnerRigStrip({
                       <RunnerHostedCardCluster
                         key={card.instanceId}
                         hostCard={card}
-                        hostedCards={runnerHostedCardsForHost(
-                          runnerRig,
-                          card.instanceId,
-                        )}
+                        rig={runnerRig}
                         renderCard={(rigCard) => {
                           const displayCard = enrichVisibleCard(
                             rigCard,

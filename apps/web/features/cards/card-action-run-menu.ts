@@ -1,22 +1,49 @@
 import type { LegalAction } from "../../lib/presented-player-view";
 import { cardCapabilityIdForAction } from "../../i18n/card-capability-action-translations";
-import { localizedServerDisplayLabel } from "../../app/action-board-ui";
+import {
+  hasInstallPayment,
+  localizedServerDisplayLabel,
+} from "../../app/action-board-ui";
 import type { AppLocale } from "../../i18n/locale";
 
 export type CardActionMenuEntry =
   | { kind: "action"; action: LegalAction }
-  | { kind: "run"; key: string; actions: LegalAction[] };
+  | { kind: "run" | "install"; key: string; actions: LegalAction[] };
 
-/** Group the offered routes of one overload/income ability; keep every action intact. */
+/** Keep every concrete action intact. Only the choice of payment or run target varies. */
 export function cardActionMenuEntries(
   actions: LegalAction[],
 ): CardActionMenuEntry[] {
   const entries: CardActionMenuEntry[] = [];
-  const groups = new Map<
-    string,
-    Extract<CardActionMenuEntry, { kind: "run" }>
-  >();
+  const groups = new Map<string, LegalAction[]>();
+  const addToGroup = (
+    kind: "run" | "install",
+    key: string,
+    action: LegalAction,
+  ) => {
+    const existing = groups.get(key);
+    if (existing) existing.push(action);
+    else {
+      const actions = [action];
+      groups.set(key, actions);
+      entries.push({ kind, key, actions });
+    }
+  };
   for (const action of actions) {
+    if (hasInstallPayment(action)) {
+      const key = JSON.stringify([
+        "install",
+        action.source,
+        action.expiresAtStateVersion,
+        action.costs,
+        action.payload?.runnerInstallPaymentSourceIds,
+        Object.entries(action.payload!).filter(
+          ([name]) => !name.startsWith("runnerInstallPayment"),
+        ),
+      ]);
+      addToGroup("install", key, action);
+      continue;
+    }
     if (
       action.type !== "activated_card_ability" ||
       action.payload?.runActionKind !== "make_run" ||
@@ -45,15 +72,13 @@ export function cardActionMenuEntries(
       action.expiresAtStateVersion,
       amount,
     ]);
-    const existing = groups.get(key);
-    if (existing) existing.actions.push(action);
-    else {
-      const group = { kind: "run" as const, key, actions: [action] };
-      groups.set(key, group);
-      entries.push(group);
-    }
+    addToGroup("run", key, action);
   }
-  return entries;
+  return entries.map((entry) =>
+    entry.kind === "install" && entry.actions.length === 1
+      ? { kind: "action", action: entry.actions[0]! }
+      : entry,
+  );
 }
 
 export function cardRunTargetLabel(
