@@ -1,5 +1,62 @@
 # Wartungsfenster: vollständige Kartenproben
 
+## Vom Versuch in die Serie / From Prototype to Production (1246, MW-C71): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`fccc7b301b554667af19ab2c1de48dfa4b94ca03f37ca15e0e8efcd2624408ff`
+und die unveränderte CardSpec mit SHA-256
+`bc87be4d5929dd43b1aa3a4c25b2a420344b4f437a97862e2945763b8275b4cb`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-fccc7b301b55.png` beziehungsweise `-en-fccc7b301b55.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der vorhandene Agenda-Rahmen benötigt keine kartenspezifische Anpassung.
+Bildfenster 676 × 528 Pixel bei x=40/y=42, Regelursprung x=103/y=708,
+Regelbreite 563 Pixel und Textuntergrenze y=977 bleiben einschließlich
+der Punktefeld-Aussparung erhalten. Deutsch umfasst acht Zeilen mit
+30,5 Pixeln Arial, Englisch sieben Zeilen mit 28 Pixeln Arial. Die
+Textzeichen erben diese Regelschrift; das rechnerische `size`-Feld der
+Text-Tokens ist kein eigenes SVG-Schriftattribut. Beide Sprachfassungen
+erfüllen die Mindestschrift von 28 Pixeln. Die Textunterkanten liegen bei
+y=972,925 und y=913,36; sämtliche Zeilen passen horizontal.
+Die vollständigen Titel verwenden 50 Pixel auf Deutsch und 43 Pixel auf
+Englisch, die Typzeilen „Agenda – Forschung“ / „Agenda – Research“ 33 Pixel.
+
+Entwicklung 3, 2 Agendapunkte, freiwillige Installation von 1 ICE aus HQ bei
+eigener Wertung zu normalen Installationskosten ohne zusätzliche Aktion und
+freie Positionswahl ausschließlich bei einer unmittelbar zuvor im eigenen
+Punktebereich liegenden Forschungsagenda sind vollständig lesbar. Die
+lokalisierten Setfußzeilen nennen MW-C71. Die aus den Satz-Tokens
+rekonstruierten Texte stimmen exakt mit der gebundenen Freigabe und der
+aktuellen CardSpec überein. Werte und Regelinhalt bleiben unverändert.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und die gesamte Höhe vor der
+Titelüberdeckung. Roboterarm mit gehaltenem Sicherheitsmodul, freie
+Einbauposition zwischen vorhandenen Modulen und der separate Prototyp auf
+dem Prüfstand bleiben in beiden Karten gemeinsam erkennbar. Träger,
+Leitungen und die industrielle Umgebung setzen die Szene natürlich hinter
+der Titelzone fort; das Hauptmotiv liegt darunter. Äußere Seitenränder
+werden beschnitten; der generische Ausgabewert
+`landscape_window_near_full_frame` beschreibt keinen nahezu vollständigen
+Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht erforderlich.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, Mindestschrift,
+Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen wurden
+zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `9e5e2a6ef657f4c40d255129b805b2c45d741c7c59021fccc9ff1ffd9ea8b7d2`
+- EN: `c5a08ec5f9f2c05ef2c7f0733af2b3a01068623e53467aa6221e6ed3fdc534aa`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 ## Rückrufcontainer / Recall Container (1239, MW-C67): Layoutprüfung vom 12.12.2026
 
 Beide vollständigen Kartenbilder wurden mit der exakt gebundenen

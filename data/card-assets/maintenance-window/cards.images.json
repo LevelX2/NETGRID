@@ -2424,6 +2424,23 @@
       }
     },
     {
+      "cardId": 1246,
+      "printingId": "maintenance_window_mw-c71",
+      "title": {
+        "de": "Vom Versuch in die Serie",
+        "en": "From Prototype to Production"
+      },
+      "artifactHash": "fccc7b301b554667af19ab2c1de48dfa4b94ca03f37ca15e0e8efcd2624408ff",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c71-de-bd2a7dbadff7071a.webp",
+        "sha256": "bd2a7dbadff7071a299c45f4fdab1eaf4bada17ed049bc605676c84c33272c60"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c71-en-010b2fef7d4ba42a.webp",
+        "sha256": "010b2fef7d4ba42a0f67e336f9fac9d148cdde8bdf577eaa42ceb6bf1b424bbd"
+      }
+    },
+    {
       "cardId": 1247,
       "printingId": "maintenance_window_mw-r73",
       "title": {
