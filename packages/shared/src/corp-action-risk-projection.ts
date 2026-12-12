@@ -47,4 +47,12 @@ export type CorpRunnerWindowRiskProjection =
       additionalActions: 0 | 1;
       projectedView: Omit<PlayerView, "legalActions" | "publicEvents">;
     }>
+  | Readonly<{
+      complete: true;
+      additionalActions: 2;
+      /** Risk-only representative of every native single discard. No option
+       * is selected for execution. Hand re-evaluates the actual choice. */
+      equivalentNonAgendaDiscards: readonly string[];
+      projectedView: Omit<PlayerView, "legalActions" | "publicEvents">;
+    }>
   | Readonly<{ complete: false; reason: string }>;

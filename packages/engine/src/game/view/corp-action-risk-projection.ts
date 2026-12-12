@@ -10,6 +10,7 @@ import {
   type VisibleCard,
 } from "@netgrid/shared";
 import { applyAction } from "../apply-action";
+import { getLegalActions } from "../legal-actions";
 import { activeEndTurnTagSourceIds } from "../turn/end-turn-tag-continuation";
 import {
   projectCurrentPlayerView,
@@ -144,6 +145,17 @@ function projectCorpActionRisk(
       after.timingPoint === "runner_action.main"
         ? { complete: true, additionalActions: 0, projectedView }
         : { complete: false, reason: "runner_window_not_reached" };
+  } else if (
+    projectedView.own.gripOrHq.length === projectedView.own.maxHandSize + 1 &&
+    projectedView.own.gripOrHq.every(
+      (c) => c.known && c.type && c.type !== "agenda",
+    ) &&
+    (action.type === "install_card" || action.type === "advance_card") &&
+    projectedView.servers.some((s) =>
+      s.root.some((c) => c.instanceId === action.source && c.type === "agenda"),
+    )
+  ) {
+    runnerWindow = singleDiscardRiskWindow(after, _actions, knownAfter);
   } else {
     const end = _actions.find((item) => item.type === "end_turn");
     const closing = end
@@ -189,7 +201,10 @@ function projectCorpActionRisk(
       )
         continue;
       const continuation = projectCorpActionRisk(
-        after, followup, false, knownAfter,
+        after,
+        followup,
+        false,
+        knownAfter,
       );
       if (!continuation)
         throw new Error("native_corp_risk_continuation_missing");
@@ -236,9 +251,136 @@ function projectCorpActionRisk(
     complete: true,
     projectedView,
     runnerWindow,
-    ...(includeAgendaContinuations
-      ? { agendaInstallContinuations }
-      : {}),
+    ...(includeAgendaContinuations ? { agendaInstallContinuations } : {}),
+  };
+}
+
+/** Only the location of one already known non-agenda may vary. Evaluate
+ * every legal option via the native transition, including discard rewards.
+ * The representative is for risk facts only and carries no future action. */
+function singleDiscardRiskWindow(
+  state: GameState,
+  actions: readonly LegalAction[],
+  known: ReadonlyMap<string, VisibleCard["definitionId"]>,
+): CorpRunnerWindowRiskProjection {
+  const pending = { complete: false, reason: "pending_resolution" } as const;
+  const boundary = { complete: false, reason: "information_boundary" } as const;
+  const end = actions.find((a) => a.type === "end_turn");
+  if (
+    !end ||
+    (state.runnerTurnFlags?.runnerReceivedTagThisTurn &&
+      activeEndTurnTagSourceIds(state).length > 0)
+  )
+    return pending;
+  const close = applyAction(
+    state,
+    {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: end.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    },
+    { publicEventsMode: "latest" },
+  );
+  if (!close.ok) return pending;
+  const discard = close.state;
+  const choice = discard.pendingChoice;
+  if (
+    discard.timingPoint !== "corp_discard.select_cards" ||
+    choice?.source !== "discard_phase" ||
+    choice.side !== "corp" ||
+    choice.minSelections !== 1 ||
+    choice.maxSelections !== 1 ||
+    choice.stateVersion !== discard.stateVersion ||
+    !sameOrder(state.corp.hq, discard.corp.hq) ||
+    choice.options.length !== state.corp.hq.length ||
+    choice.options.some((option, i) => option.value !== state.corp.hq[i])
+  )
+    return pending;
+  const resolve = getLegalActions(discard, "corp").find(
+    (a) => a.type === "resolve_choice",
+  );
+  if (!resolve) return pending;
+  const unchanged = (s: GameState) =>
+    s.randomCounter === state.randomCounter &&
+    sameOrder(s.corp.rd, state.corp.rd) &&
+    sameOrder(s.runner.grip, state.runner.grip) &&
+    sameOrder(s.runner.stack, state.runner.stack);
+  if (!unchanged(discard)) return boundary;
+  let representative:
+    | Omit<PlayerView, "legalActions" | "publicEvents">
+    | undefined;
+  let signature: string | undefined;
+  for (const option of choice.options) {
+    const result = applyAction(
+      discard,
+      {
+        matchId: discard.matchId,
+        side: "corp",
+        actionId: resolve.actionId,
+        clientKnownStateVersion: discard.stateVersion,
+        selectedChoices: {
+          choiceId: choice.choiceId,
+          selectedOptionIds: [option.id],
+        },
+      },
+      { publicEventsMode: "latest" },
+    );
+    if (!result.ok) return pending;
+    const s = result.state;
+    if (!unchanged(s)) return boundary;
+    if (
+      s.activeSide !== "runner" ||
+      s.timingPoint !== "runner_action.main" ||
+      s.pendingChoice ||
+      s.pendingCorpCreditGainReplacement ||
+      !sameOrder(
+        s.corp.hq,
+        state.corp.hq.filter((id) => id !== option.value),
+      )
+    )
+      return pending;
+    const {
+      legalActions: _actions,
+      publicEvents: _events,
+      ...view
+    } = projectCurrentPlayerView(s, "corp", { publicEventLimit: 0 });
+    if (
+      visibleCards(view).some(
+        (c) => c.known && known.get(c.instanceId) !== c.definitionId,
+      )
+    )
+      return boundary;
+    if (
+      !view.own.heapOrArchives.some(
+        (c) => c.instanceId === option.value && c.known && c.type !== "agenda",
+      )
+    )
+      return pending;
+    const retained = (c: VisibleCard) => c.instanceId !== option.value;
+    const key = JSON.stringify({
+      ...view,
+      own: {
+        ...view.own,
+        gripOrHq: undefined,
+        heapOrArchives: view.own.heapOrArchives.filter(retained),
+      },
+      servers: view.servers.map((server) =>
+        server.id === "archives"
+          ? { ...server, root: server.root.filter(retained) }
+          : server,
+      ),
+    });
+    if (signature !== undefined && key !== signature) return pending;
+    representative ??= view;
+    signature = key;
+  }
+  if (!representative) return pending;
+  return {
+    complete: true,
+    additionalActions: 2,
+    projectedView: representative,
+    equivalentNonAgendaDiscards: [...state.corp.hq],
   };
 }
 
