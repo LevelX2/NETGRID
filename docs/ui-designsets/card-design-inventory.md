@@ -1,6 +1,6 @@
 # Kartenbestand nach Design und Sprache
 
-Stand: 06.12.2026
+Stand: 12.12.2026
 
 ## Was gezählt wird
 
@@ -10,98 +10,55 @@ Sprache. Pro Printing-ID und Sprache zählt eine Vollkarte. Rohillustrationen,
 Kontaktbögen, übersetzte Tooltips und eine englische Ersatzanzeige erhöhen
 keine Sprachabdeckung.
 
-Grundgesamtheit sind die 689 regulären Karten aus Originalset, Proteus,
-Classic und Wartungsfenster. Systemidentitäten und interne Testkarten sind
-ausgeschlossen. Die gezählten Sprachfassungen sind im aktuellen Checkout
-gebunden. Die regulären Vollkarten werden verlustfrei als WebP mit
-756 × 1056 px gespeichert; die getrennten Originalillustrationen bleiben PNG.
+Gezählt werden die 729 regulären Karten der sechs Sets in den
+[aktiven Bildfamilien](../../scripts/card-image-manifests.json).
+Systemidentitäten und interne Testkarten bleiben separat. Die Vollkarten
+sind verlustfreie WebP-Dateien mit 756 × 1056 Pixeln. Deutsch und Englisch
+teilen sich jeweils das PNG-Motiv. Argus aus Wartungsfenster hat zusätzlich
+eine französische Fassung. Zusammen sind es 1459 Vollkarten.
 
 ## Sprachabdeckung
 
-| Sprache     | Vorhanden | Fehlt | Gesamt |
-| ----------- | --------: | ----: | -----: |
-| Deutsch     |       689 |     0 |    689 |
-| Englisch    |       689 |     0 |    689 |
-| Französisch |         1 |   688 |    689 |
-
-Zusammen sind 1379 vollständige Sprachfassungen vorhanden. Die französische
-Fassung ist Argus aus Wartungsfenster, Definition 658, Printing MW-C11.
+| Sprache | Vorhanden | Fehlt | Gesamt |
+| --- | ---: | ---: | ---: |
+| Deutsch | 729 | 0 | 729 |
+| Englisch | 729 | 0 | 729 |
+| Französisch | 1 | 728 | 729 |
 
 ## Sets und Seiten
 
-| Set             | Seite       | Karten | Deutsch | Englisch | Französisch |
-| --------------- | ----------- | -----: | ------: | -------: | ----------: |
-| Originalset     | Corporation |    187 |     187 |      187 |           0 |
-| Originalset     | Runner      |    187 |     187 |      187 |           0 |
-| Proteus         | Corporation |     77 |      77 |       77 |           0 |
-| Proteus         | Runner      |     77 |      77 |       77 |           0 |
-| Classic         | Corporation |     27 |      27 |       27 |           0 |
-| Classic         | Runner      |     27 |      27 |       27 |           0 |
-| Wartungsfenster | Corporation |     58 |      58 |       58 |           1 |
-| Wartungsfenster | Runner      |     49 |      49 |       49 |           0 |
-| Gesamt          |             |    689 |     689 |      689 |           1 |
-
-Die 80 Preps aus den drei alten Sets besitzen jeweils eine neue eigene
-Illustration und deutsche sowie englische Vollbilder. Die
-[Prep-Galerie](runner-preps/gallery.html) zeigt alle 160 Fassungen mit Sprach-
-und Setfilter. Auch die 105 Programme einschließlich 47 Icebreakern aus diesen
-Sets besitzen eigene Illustrationen und 210 vollständige DE-/EN-Kartenbilder.
-Ihre [Programmgalerie](runner-programs/gallery.html) filtert zusätzlich nach Brechprofil.
-Auch die 40 Hardwarekarten besitzen neue Illustrationen und 80 vollständige
-DE-/EN-Bilder. Ihre [Hardware-Galerie](runner-hardware/gallery.html) führt alle
-Karten aus Originalset (29), Proteus (6) und Classic (5). Auch die 66 Ressourcen
-aus Originalset (40), Proteus (21) und Classic (5) besitzen 132 vollständige
-DE-/EN-Bilder. Ihre [Ressourcengalerie](runner-resources/gallery.html) zeigt alle
-Karten. Damit sind sämtliche 291 Runnerkarten der alten Sets zweisprachig
-im eigenen Design vorhanden.
-
-Die 106 ICE der alten Sets besitzen zusätzlich englische Vollbilder mit den
-vorhandenen Illustrationen und Rahmen: Originalset 60, Proteus 35 und Classic 11.
-Die [ICE-Galerie](corporation-ice/gallery.html) zeigt englische und vorhandene
-deutsche Fassungen mit Sprach-, Set- und Typfilter. Damit sind alle 123
-regulären ICE in Deutsch und Englisch vollständig.
-
-Auch die 56 Nodes der alten Sets besitzen englische Vollbilder mit den
-vorhandenen Illustrationen und Rahmen: Originalset 41, Proteus elf und
-Classic vier. Die [Node-Galerie](corporation-nodes/gallery.html) zeigt die
-englischen und bestehenden deutschen Fassungen. Damit sind alle 68
-regulären Nodes in Deutsch und Englisch vollständig.
-
-Auch die 47 Agenden der alten Sets besitzen englische Vollbilder mit den
-vorhandenen Illustrationen und Rahmen: Originalset 33, Proteus zehn und
-Classic vier. Die [Agenda-Galerie](corporation-agendas/gallery.html) zeigt die
-englischen und bestehenden deutschen Fassungen. Damit sind alle 56
-regulären Agenden in Deutsch und Englisch vollständig.
-
-Auch die 44 Upgrades der alten Sets besitzen englische Vollbilder mit den
-vorhandenen Illustrationen und Rahmen: Originalset 26, Proteus 13 und
-Classic fünf. Die [Upgrade-Galerie](corporation-upgrades/gallery.html) zeigt
-englische und bestehende deutsche Fassungen. Damit sind alle 52 regulären
-Upgrades in Deutsch und Englisch vollständig.
-
-Auch die 38 Operations der alten Sets besitzen englische Vollbilder mit den
-vorhandenen Illustrationen und Rahmen: Originalset 27, Proteus acht und
-Classic drei. Die [Operations-Galerie](corporation-operations/gallery.html)
-zeigt englische und bestehende deutsche Fassungen. Damit sind alle 50
-regulären Operations in Deutsch und Englisch vollständig.
+| Set | Konzern | Runner | Deutsch | Englisch | Französisch |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Originalset | 187 | 187 | 374 | 374 | 0 |
+| Proteus | 77 | 77 | 154 | 154 | 0 |
+| Classic | 27 | 27 | 54 | 54 | 0 |
+| Wartungsfenster | 60 | 60 | 120 | 120 | 1 |
+| Repeat Intrusion Patterns | 8 | 4 | 12 | 12 | 0 |
+| Chrysalid Matrix | 10 | 5 | 15 | 15 | 0 |
+| Gesamt | 369 | 360 | 729 | 729 | 1 |
 
 ## Kartentypen
 
-| Kartentyp                            | Karten | Deutsch | Englisch | Französisch |
-| ------------------------------------ | -----: | ------: | -------: | ----------: |
-| Agenden                              |     55 |      55 |       55 |           0 |
-| ICE                                  |    121 |     121 |      121 |           1 |
-| Nodes                                |     66 |      66 |       66 |           0 |
-| Operations                           |     49 |      49 |       49 |           0 |
-| Upgrades                             |     51 |      51 |       51 |           0 |
-| Programme einschließlich Icebreakern |    123 |     123 |      123 |           0 |
-| Preps                                |     93 |      93 |       93 |           0 |
-| Ressourcen                           |     75 |      75 |       75 |           0 |
-| Hardware                             |     49 |      49 |       49 |           0 |
-| Gesamt                               |    689 |     689 |      689 |           1 |
+Die Galerien der einzelnen Kartentypen zeigen die 582 Karten aus Originalset,
+Proteus und Classic. Die Summen enthalten zusätzlich die 147 Karten der
+drei anderen Sets. Die [gemeinsamen Bildvorgaben](../set-design/knowledge/set-design-defaults.md#unterschiedliche-handschriften-im-selben-set)
+beschreiben den Wechsel zwischen Malerei, Collage, Videobild, Zeichnung und
+früher Computergrafik. Die tatsächlich verwendeten Prompts stehen bei den
+Konzernkarten in der deutschen Bildquelle und bei den Runnerkarten im
+jeweiligen Illustrationsmanifest.
 
-Alle 689 regulären Karten dieser vier Sets sind deutsch und englisch
-vollständig. Damit fehlen in diesen beiden Sprachen keine Kartenbilder mehr.
+| Kartentyp | Deutsch | Englisch | Französisch |
+| --- | ---: | ---: | ---: |
+| [Agenden](corporation-agendas/gallery.html) | 58 | 58 | 0 |
+| [ICE](corporation-ice/gallery.html) | 134 | 134 | 1 |
+| [Nodes](corporation-nodes/gallery.html) | 69 | 69 | 0 |
+| [Operations](corporation-operations/gallery.html) | 52 | 52 | 0 |
+| [Upgrades](corporation-upgrades/gallery.html) | 56 | 56 | 0 |
+| [Programme einschließlich Icebreakern](runner-programs/gallery.html) | 133 | 133 | 0 |
+| [Preps](runner-preps/gallery.html) | 96 | 96 | 0 |
+| [Ressourcen](runner-resources/gallery.html) | 78 | 78 | 0 |
+| [Hardware](runner-hardware/gallery.html) | 53 | 53 | 0 |
+| Gesamt | 729 | 729 | 1 |
 
 ## Persönliche Sammlung
 
@@ -119,23 +76,23 @@ folgen dem [gemeinsamen Anzeigevertrag](../architecture/card-images/personal-car
   [cards.de.json](../../data/card-assets/localized/de/cards.de.json), 291 Fassungen.
 - Englische ICE der alten Sets:
   [cards.images.json](../../data/card-assets/corporation-ice/cards.images.json),
-  106 Fassungen mit unveränderten Illustrationen und Rahmen;
+  106 Fassungen mit denselben Illustrationen und Rahmen wie im Deutschen. Siehe
   [Bild- und Satzvertrag](corporation-ice/README.md).
 - Englische Nodes der alten Sets:
   [cards.images.json](../../data/card-assets/corporation-nodes/cards.images.json),
-  56 Fassungen mit unveränderten Illustrationen und Rahmen;
+  56 Fassungen mit denselben Illustrationen und Rahmen wie im Deutschen. Siehe
   [Bild- und Satzvertrag](corporation-nodes/README.md).
 - Englische Agenden der alten Sets:
   [cards.images.json](../../data/card-assets/corporation-agendas/cards.images.json),
-  47 Fassungen mit unveränderten Illustrationen und Rahmen;
+  47 Fassungen mit denselben Illustrationen und Rahmen wie im Deutschen. Siehe
   [Bild- und Satzvertrag](corporation-agendas/README.md).
 - Englische Upgrades der alten Sets:
   [cards.images.json](../../data/card-assets/corporation-upgrades/cards.images.json),
-  44 Fassungen mit unveränderten Illustrationen und Rahmen;
+  44 Fassungen mit denselben Illustrationen und Rahmen wie im Deutschen. Siehe
   [Bild- und Satzvertrag](corporation-upgrades/README.md).
 - Englische Operations der alten Sets:
   [cards.images.json](../../data/card-assets/corporation-operations/cards.images.json),
-  38 Fassungen mit unveränderten Illustrationen und Rahmen;
+  38 Fassungen mit denselben Illustrationen und Rahmen wie im Deutschen. Siehe
   [Bild- und Satzvertrag](corporation-operations/README.md).
 - Zweisprachige Preps der alten Sets:
   [cards.images.json](../../data/card-assets/runner-preps/cards.images.json),
@@ -157,7 +114,9 @@ folgen dem [gemeinsamen Anzeigevertrag](../architecture/card-images/personal-car
   66 Karten und 132 Fassungen; [Bild- und Satzvertrag](runner-resources/README.md).
 - Wartungsfenster:
   [cards.images.json](../../data/card-assets/maintenance-window/cards.images.json),
-  100 Karten, 200 DE-/EN-Fassungen und Argus auf Französisch.
+  120 Karten, 240 DE-/EN-Fassungen und Argus auf Französisch.
+- [Repeat Intrusion Patterns](../../data/card-assets/repeat-intrusion-patterns/cards.images.json) mit zwölf Karten und 24 Sprachfassungen.
+- [Chrysalid Matrix](../../data/card-assets/chrysalid-matrix/cards.images.json) mit 15 Karten und 30 Sprachfassungen.
 - [Corporation-Galerien](corporation-de/README.md) und
   [Runner-Rahmen](runner-frames/README.md).
 

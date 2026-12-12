@@ -32,7 +32,7 @@ Das Profil folgt den nativen Brechzielen in der CardSpec: 8 Code-Gate-, 13 Wall-
 
 ## Bildanbindung und reproduzierbare Prüfung
 
-Das [Bildmanifest](../../../data/card-assets/runner-programs/cards.images.json) bindet 210 vollständige Bilder mit 756 × 1056 Pixeln an Printing-ID, Sprache, aktuelle CardSpec-Quelle, Illustration und Inhaltshash. Die PNGs liegen unter `data/local-assets/card-images/generated-runner-programs/`. Katalog, Deckbau, Spiel und Chronik verwenden die gemeinsame Bild- und Namenspräsentation.
+Das [Bildmanifest](../../../data/card-assets/runner-programs/cards.images.json) bindet 210 vollständige Bilder mit 756 × 1056 Pixeln an Printing-ID, Sprache, aktuelle CardSpec-Quelle, Illustration und Inhaltshash. Die WebP-Dateien liegen unter `data/local-assets/card-images/generated-runner-programs/`. Katalog, Deckbau, Spiel und Chronik verwenden die gemeinsame Bild- und Namenspräsentation.
 
 - `node --import tsx scripts/render-runner-program-card-assets.mjs` setzt und veröffentlicht alle 210 Bilder über die gemeinsamen Rahmen- und Satzquellen.
 - `node --import tsx scripts/render-runner-program-card-assets.mjs --measure-only` prüft den vollständigen DE-/EN-Satz im Standardrahmen.
