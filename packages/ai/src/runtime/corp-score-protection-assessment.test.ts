@@ -12,6 +12,18 @@ import {
 const QUARTER: ExactProbability = { numerator: 1, denominator: 4 };
 
 describe("assessCorpScoreProtection", () => {
+  it.each([false, true])("separates the printed die reward from the actual stop with breaker %s", (breaker) => {
+    expect(assessCorpScoreProtection({
+      serverIce: [ice("die-wall", 1223)],
+      runnerRig: breaker ? [runnerProgram("wedge", 630)] : [],
+      runnerCredits: 30,
+      maximumRunnerAccessSuccessProbability: QUARTER,
+    })).toMatchObject({
+      knowledge: "known",
+      protectsScore: !breaker,
+      runnerAccessSuccessProbability: { numerator: breaker ? 1 : 0, denominator: 1 },
+    });
+  });
   it("keeps direct access conservatively possible for deflection instead of claiming a guaranteed stop", () => {
     expect(assessCorpScoreProtection({
       serverIce: [ice("trapdoor", 18)], runnerRig: [], runnerCredits: 0,
