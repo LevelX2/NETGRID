@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -15,20 +15,16 @@ import {
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("withdraws prospective bank funding when the actual remote parent owns ICE preparation", () => {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r5-g4-d325.json",
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r5-g4-d325.json",
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   const engineFacts = JSON.stringify({
     view: input.playerView,

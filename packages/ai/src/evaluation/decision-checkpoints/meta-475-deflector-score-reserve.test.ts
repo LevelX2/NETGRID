@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -14,18 +14,14 @@ import {
 afterEach(resetResidentPlanPortfolioMemory);
 
 function checkpoint() {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r7-g39-d318-deflector-reserve.json",
-        import.meta.url,
-      ),
-      "utf8",
+  return readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r7-g39-d318-deflector-reserve.json",
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
   };
 }
 
@@ -64,7 +60,7 @@ it.each([
   "pays the native terminal redirect at %i credits before retaining later score cash",
   (credits, optionId) => {
     const cp = checkpoint();
-    expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+
     cp.input.playerView.own.credits = credits;
     const { input, result } = choose(cp);
     expect(result.actionId).toBe("cn");

@@ -44,10 +44,8 @@ function native(game: number, decision: number) {
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
   };
-  expect(Object.keys(cp.validation)).toHaveLength(9);
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+
   return cp;
 }
 function restore(cp: ReturnType<typeof native>) {

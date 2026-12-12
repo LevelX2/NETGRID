@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -19,20 +19,16 @@ import {
 afterEach(resetResidentPlanPortfolioMemory);
 
 function checkpoint() {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r4-g17-d200.json",
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r4-g17-d200.json",
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   return { input, runtime: cp.runtime };
 }

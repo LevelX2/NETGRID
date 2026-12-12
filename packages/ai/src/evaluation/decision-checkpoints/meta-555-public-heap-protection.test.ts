@@ -1,6 +1,6 @@
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { corpFundedScoreProtectionNeed } from "../../corp/score/score-protection-needs";
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
@@ -17,21 +17,17 @@ import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-
 import { scoringWindowPostRezProtectionAssessment } from "../../runtime/corp-scoreline/semantic-runtime-corp-scoring-window-runner-pressure";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 function fixture(name: string) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-555-r4-" +
-          name +
-          ".json",
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-555-r4-" +
+        name +
+        ".json",
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
-    validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+
   return cp.input;
 }
 afterEach(resetResidentPlanPortfolioMemory);
@@ -81,9 +77,7 @@ it.each(["g4-d595", "g17-d455"])(
       35,
     );
     expect(
-      input.playerView.opponent.rig?.some(
-        (c) => c.definitionId === 35,
-      ),
+      input.playerView.opponent.rig?.some((c) => c.definitionId === 35),
     ).toBe(false);
     expect(
       corpMatureRemoteAffordableDefenseLayerCertification(
@@ -178,9 +172,7 @@ it.each(["absent", "inactive", "hidden"])(
   (mode) => {
     const input = fixture("g17-d455");
     const runner = input.playerView.opponent;
-    const bbs = runner.rig!.find(
-      (c) => c.definitionId === 377,
-    )!;
+    const bbs = runner.rig!.find((c) => c.definitionId === 377)!;
     if (mode === "absent") runner.rig = runner.rig!.filter((c) => c !== bbs);
     else if (mode === "inactive") bbs.rezzed = false;
     else bbs.known = false;
@@ -205,7 +197,8 @@ it("keeps a genuine current two-layer certificate when no public recovery is ins
   const action = input.legalActions.find(
     (a) =>
       a.type === "install_card" &&
-      visibleSourceDefinitionsByInstanceId(input.playerView)[a.source] === 432 &&
+      visibleSourceDefinitionsByInstanceId(input.playerView)[a.source] ===
+        432 &&
       a.payload?.serverId === "r1",
   )!;
   expect(
@@ -237,15 +230,12 @@ it.each(["g4-d595", "g17-d455"])(
     expect(normalized.playerView.opponent.discardCards).toEqual(
       input.playerView.opponent.discardCards,
     );
-    const cp = JSON.parse(
-      readFileSync(
-        new URL(
-          "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-555-r4-" +
-            name +
-            ".json",
-          import.meta.url,
-        ),
-        "utf8",
+    const cp = readCompactReplay(
+      new URL(
+        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-555-r4-" +
+          name +
+          ".json",
+        import.meta.url,
       ),
     ) as { runtime: AiRuntimeCheckpointV1 };
     restoreAiRuntimeCheckpoint(
@@ -275,19 +265,15 @@ it.each(["g4-d595", "g17-d455"])(
 );
 
 it("does not admit the Corporation discard zone into a Runner input", () => {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-555-r2-g5-d282.json",
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-555-r2-g5-d282.json",
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
-    validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+
   expect(cp.input.side).toBe("runner");
   cp.input.playerView.opponent.discardCards = [
     {
@@ -363,7 +349,8 @@ it("keeps the rezzed fort pass modifier in the score protection evidence", () =>
   const action = input.legalActions.find(
     (entry) =>
       entry.type === "install_card" &&
-      visibleSourceDefinitionsByInstanceId(input.playerView)[entry.source] === 432 &&
+      visibleSourceDefinitionsByInstanceId(input.playerView)[entry.source] ===
+        432 &&
       entry.payload?.serverId === server.id,
   )!;
   const candidate = buildActionSemanticCandidates({

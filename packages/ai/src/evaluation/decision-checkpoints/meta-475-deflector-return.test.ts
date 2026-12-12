@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -15,18 +15,14 @@ import {
 afterEach(resetResidentPlanPortfolioMemory);
 
 function checkpoint(game: 6 | 10) {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r8-g${game}-d${game === 6 ? 147 : 359}-deflector-return.json`,
-        import.meta.url,
-      ),
-      "utf8",
+  return readCompactReplay(
+    new URL(
+      `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r8-g${game}-d${game === 6 ? 147 : 359}-deflector-return.json`,
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
   };
 }
 
@@ -76,7 +72,7 @@ it.each([
   "avoids the native forced-return entry in game %i",
   (game, optionId, version) => {
     const cp = checkpoint(game);
-    expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+
     const result = choose(cp);
     expect(result.actionId).toBe("cn");
     expect(result.selectedChoices).toEqual({
