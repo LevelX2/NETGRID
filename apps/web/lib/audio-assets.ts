@@ -18,6 +18,7 @@ type ActiveSource = {
 
 export type AudioAssetEngineDependencies = {
   context: () => AudioContext | null;
+  output?: (context: AudioContext, cue: PremiumAudioCueKey) => AudioNode;
   fetchAsset?: typeof fetch;
   now?: () => number;
 };
@@ -25,6 +26,7 @@ export type AudioAssetEngineDependencies = {
 export type AudioAssetPlayOptions = {
   forceFallback?: boolean;
   intensity?: number;
+  delay?: number;
 };
 
 export function clampAudioVolume(volume: number): number {
@@ -46,6 +48,7 @@ export class AudioAssetEngine {
   private readonly fetchAsset: typeof fetch;
   private readonly now: () => number;
   private damageEpoch = 0;
+  private pumpStep = 0;
 
   constructor(private readonly dependencies: AudioAssetEngineDependencies) {
     this.fetchAsset = dependencies.fetchAsset ?? ((...args) => fetch(...args));
@@ -90,34 +93,55 @@ export class AudioAssetEngine {
     }
     const damageEpoch = this.damageEpoch;
 
-    const variantIndex = this.roundRobin.get(cue) ?? 0;
-    const path = definition.files[variantIndex % definition.files.length]!;
-    this.roundRobin.set(cue, variantIndex + 1);
-
-    let buffer: AudioBuffer;
+    const damage = DAMAGE_CUES.has(cue);
+    const intensity = options.intensity ?? 1;
+    const count = damage
+      ? boundedDamageImpulseCount(intensity)
+      : cue === "draw" && Number.isFinite(intensity)
+        ? Math.max(1, Math.min(5, Math.floor(intensity)))
+        : 1;
+    const first = this.roundRobin.get(cue) ?? 0;
+    this.roundRobin.set(cue, first + count);
+    if (cue === "pump") {
+      this.pumpStep =
+        previousRequest !== undefined && requestedAt - previousRequest < 1200
+          ? Math.min(3, this.pumpStep + 1)
+          : 0;
+    }
+    const step = cue === "pump" ? this.pumpStep : 0;
+    const requestedStart = context.currentTime + (options.delay ?? 0);
+    let buffers: AudioBuffer[];
     try {
-      buffer = await this.loadBuffer(context, path);
+      buffers = await Promise.all(
+        Array.from({ length: count }, (_, i) =>
+          this.loadBuffer(
+            context,
+            definition.files[(first + i) % definition.files.length]!,
+          ),
+        ),
+      );
     } catch {
       this.lastRequestedAt.delete(cue);
       return false;
     }
-
-    if (DAMAGE_CUES.has(cue) && damageEpoch !== this.damageEpoch) return true;
-    const impulseCount = DAMAGE_CUES.has(cue)
-      ? boundedDamageImpulseCount(options.intensity ?? 1)
-      : 1;
-    const intensityGain = DAMAGE_CUES.has(cue)
-      ? Math.min(1.18, 0.88 + Math.max(0, (options.intensity ?? 1) - 1) * 0.06)
-      : 1;
-    for (let index = 0; index < impulseCount; index += 1) {
+    if (damage && damageEpoch !== this.damageEpoch) return true;
+    const start = Math.max(requestedStart, context.currentTime);
+    buffers.forEach((buffer, index) => {
+      const level =
+        cue === "draw"
+          ? [1, 0.82, 0.74, 0.69, 0.65][index]!
+          : damage
+            ? Math.pow(0.84, index)
+            : 1 - step * 0.125;
       this.startBuffer(
         context,
         cue,
         buffer,
-        safeVolume * definition.gain * intensityGain,
-        index * 0.14,
+        safeVolume * definition.gain * level,
+        start + index * (damage ? 0.14 : 0.084),
+        1 + step * 0.045,
       );
-    }
+    });
     return true;
   }
 
@@ -136,7 +160,7 @@ export class AudioAssetEngine {
     const cached = this.bufferCache.get(path);
     if (cached) return cached;
     const pending = this.fetchAsset(path, {
-      cache: "force-cache",
+      cache: "default",
       credentials: "same-origin",
     })
       .then((response) => {
@@ -157,7 +181,8 @@ export class AudioAssetEngine {
     cue: PremiumAudioCueKey,
     buffer: AudioBuffer,
     gainValue: number,
-    delay: number,
+    start: number,
+    rate: number,
   ): void {
     while (this.activeSources.length >= MAX_ACTIVE_SOURCES) {
       const oldest = this.activeSources.shift();
@@ -170,12 +195,12 @@ export class AudioAssetEngine {
     const source = context.createBufferSource();
     const gain = context.createGain();
     source.buffer = buffer;
-    gain.gain.setValueAtTime(
-      Math.max(0.0001, Math.min(0.8, gainValue)),
-      context.currentTime + delay,
-    );
+    if (rate !== 1) source.playbackRate.setValueAtTime(rate, start);
+    gain.gain.setValueAtTime(Math.max(0.0001, Math.min(0.8, gainValue)), start);
     source.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(
+      this.dependencies.output?.(context, cue) ?? context.destination,
+    );
     const active = { cue, source };
     this.activeSources.push(active);
     source.onended = () => {
@@ -184,7 +209,7 @@ export class AudioAssetEngine {
       source.disconnect();
       gain.disconnect();
     };
-    source.start(context.currentTime + delay);
+    source.start(start);
   }
 
   private stopActiveDamageSources(): void {

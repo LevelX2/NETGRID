@@ -685,8 +685,14 @@ export default function Page() {
   const [matchDetailsOpen, setMatchDetailsOpen] = useState(false);
   const [colorScheme, setColorScheme] = useState<ColorScheme>("black");
   const [colorSchemeLoaded, setColorSchemeLoaded] = useState(false);
-  const { audioEnabled, audioVolume, updateAudioEnabled, setAudioVolume } =
-    useAudioPreferences();
+  const {
+    audioEnabled,
+    audioVolume,
+    audioMix,
+    setAudioMix,
+    updateAudioEnabled,
+    setAudioVolume,
+  } = useAudioPreferences();
 
   const [audioLabEnabled, setAudioLabEnabled] = useState(false);
   const [localAiPacingMode, setLocalAiPacingMode] =
@@ -4112,6 +4118,8 @@ export default function Page() {
     onPlayableHandHighlightEnabled: setPlayableHandHighlightEnabled,
     onAudioEnabled: updateAudioEnabled,
     onAudioVolume: setAudioVolume,
+    audioMix,
+    onAudioMix: setAudioMix,
     onCardTooltipHoverDelayMs: setCardTooltipHoverDelayMs,
     onCardTooltipMode: setCardTooltipMode,
     onCardTooltipLanguage: setCardTooltipLanguage,

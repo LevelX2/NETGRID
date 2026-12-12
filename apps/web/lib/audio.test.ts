@@ -51,34 +51,28 @@ describe("playMatchStartJingle", () => {
   });
 });
 
-describe("synthetic action sound playback", () => {
+describe("action sound playback", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("plays a short metallic coin cluster at the configured volume", async () => {
+  it("plays a single local coin cluster regardless of amount and respects mute", async () => {
     vi.resetModules();
     const context = testAudioContext();
     vi.stubGlobal("window", { AudioContext: context.AudioContext });
+    const fetch = vi.fn(async () => ({
+      ok: true,
+      arrayBuffer: async () => new ArrayBuffer(8),
+    }));
+    vi.stubGlobal("fetch", fetch);
     const { playActionCueSound } = await import("./audio");
 
+    playActionCueSound("credit", 0, 100);
+    expect(fetch).not.toHaveBeenCalled();
     playActionCueSound("credit", 0.5, 100);
-
-    expect(context.oscillators).toHaveLength(6);
-    expect(
-      context.oscillators.every((oscillator) => oscillator.type === "sine"),
-    ).toBe(true);
-    expect(
-      context.oscillators.every(
-        (oscillator) =>
-          oscillator.startedAt! >= 10 && oscillator.stoppedAt! < 10.3,
-      ),
-    ).toBe(true);
-    const peaks = context.gains.flatMap((gain) =>
-      gain.gain.ramps.map((ramp) => ramp.value),
-    );
-    expect(Math.max(...peaks)).toBeCloseTo(0.5 * 0.075);
-    expect(context.sources).toHaveLength(0);
+    await vi.waitFor(() => expect(context.sources).toHaveLength(1));
+    expect(fetch.mock.calls[0]).toContain("/audio/netgrid/actions/coin.wav");
+    expect(context.gains[0]?.gain.initial).toBe(0.5);
   });
 
   it("plays advancement as a damped contact with a warm, overlapping major third", async () => {
@@ -99,9 +93,13 @@ describe("synthetic action sound playback", () => {
     expect(context.oscillators[1]?.startedAt).toBeCloseTo(10.075);
     expect(context.oscillators[2]?.startedAt).toBeCloseTo(10.095);
     expect(context.oscillators[2]?.stoppedAt).toBeCloseTo(10.575);
-    const peaks = context.gains.map((gain) => gain.gain.ramps[0]!.value);
+    const peaks = context.gains.flatMap((gain) =>
+      gain.gain.ramps.slice(0, 1).map((r) => r.value),
+    );
     playActionCueSound("advance", 0.25);
-    const quieterPeaks = context.gains.slice(3).map((gain) => gain.gain.ramps[0]!.value);
+    const quieterPeaks = context.gains
+      .flatMap((gain) => gain.gain.ramps.slice(0, 1).map((r) => r.value))
+      .slice(3);
     expect(quieterPeaks).toEqual(peaks.map((peak) => peak / 2));
   });
 
@@ -116,20 +114,19 @@ describe("synthetic action sound playback", () => {
       vi.stubGlobal("window", { AudioContext: context.AudioContext });
       const { playActionCueSound } = await import("./audio");
 
+      const fetch = vi.fn(async () => ({
+        ok: true,
+        arrayBuffer: async () => new ArrayBuffer(8),
+      }));
+      vi.stubGlobal("fetch", fetch);
       playActionCueSound("draw", 0.4, amount);
-
-      expect(context.sources).toHaveLength(count);
-      expect(context.oscillators).toHaveLength(count);
-      expect(
-        context.sources.every((source) =>
-          source.buffer?.getChannelData(0).some((sample) => sample !== 0),
-        ),
-      ).toBe(true);
-      expect(
-        context.sources.every(
-          (source) => source.startedAt! >= 10 && source.stoppedAt! < 10.5,
-        ),
-      ).toBe(true);
+      await vi.waitFor(() => expect(context.sources).toHaveLength(count));
+      expect(fetch).toHaveBeenCalledTimes(3);
+      expect(context.sources.map((source) => source.startedAt)).toEqual(
+        Array.from({ length: count }, (_, i) => 10 + i * 0.084),
+      );
+      expect(context.gains[0]?.gain.initial).toBe(0.4);
+      expect(context.gains.at(-1)?.gain.initial).toBeLessThan(0.4);
     },
   );
 });
@@ -167,6 +164,7 @@ class FakeOscillator {
 }
 
 class FakeGain {
+  constructor(public context?: unknown) {}
   gain = new FakeAudioParam();
 
   connect() {}
@@ -181,6 +179,9 @@ function testAudioContext() {
     state = "running";
     destination = {};
     sampleRate = 48000;
+    async decodeAudioData() {
+      return { duration: 0.21 };
+    }
 
     createOscillator() {
       const oscillator = new FakeOscillator();
@@ -189,7 +190,7 @@ function testAudioContext() {
     }
 
     createGain() {
-      const gain = new FakeGain();
+      const gain = new FakeGain(this);
       gains.push(gain);
       return gain;
     }
