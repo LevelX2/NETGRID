@@ -2157,6 +2157,20 @@
       "sha256": "9c752f2e4f2d36a5160e5c359cf28b405d7b3e91ff83a88d5cc31d20fbb27252",
       "promptFile": "ersatzteilkatalog.prompt.txt",
       "brief": "Runner-Prep: Ein aufgeschlagener bebilderter Ersatzteilkatalog markiert ein orangefarbenes Hardwaremodul; das passende reale Gerät liegt daneben zur bezahlten Installation bereit. Eigenständige gemalte Cyberpunk-Illustration mit Konzern-Noir und industrieller Werkstatt, kräftigen Kupfer-/Türkisakzenten und Aubergineschatten. Breite Rohillustration mit zentral tiefer platziertem Katalog und Modul, seitlicher Beschnittreserve und natürlich fortgesetzter Umgebung in der oberen Titelzone. Ohne Personen, Schrift, Logos oder Kartenrahmen. Motiv und Asset sind an die aktuelle Kartenrevision gebunden; vollständiger DE-/EN-Satz und Prüfung im Typrahmen folgen in der Layoutstufe."
+    },
+    {
+      "id": "wo-ist-die-lieferung-13617be9",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-bad03f69-9681-4f8d-8b1f-52d3ca720d3a",
+      "title": {
+        "de": "Wo ist die Lieferung?",
+        "en": "Where’s the Shipment?"
+      },
+      "artifactHash": "13617be9c64583ed453520ad4907585ad906cfc0c559ea1db3a7f79bab8a2199",
+      "status": "draft",
+      "file": "wo-ist-die-lieferung-13617be9.png",
+      "sha256": "2f2da85a1a1470893eae84df563638fb52a724a5d6690df510f642799133738b",
+      "promptFile": "wo-ist-die-lieferung-13617be9.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Illustration für die Runner-Prep: Ein gedrungener älterer Mann mit Glatze, grauem Schnurrbart, ockerfarbenem Kuriermantel und dunklen Handschuhen lenkt mit einer fragenden Geste ab und schiebt genau ein wartendes, geripptes Ersatzmodul mit korallenrotem Anschluss in den Rückführschacht derselben Servicebucht. Die fest montierte Hostanlage bleibt intakt. Prägnante Silhouetten, vereinfachte Formen und Pinselstruktur mit kräftigem Petrol, Korallrot und Ocker verbinden Konzern-Noir und industrielle Infrastruktur. Breites Rohbild mit tief und mittig angeordneter Handlung; die natürliche Hallenarchitektur reicht ohne künstlichen Titelbalken bis zum oberen Rand und bietet Reserve für den späteren Prep-Zuschnitt. Keine Schrift, Logos oder Kartenrahmen."
     }
   ]
 }
