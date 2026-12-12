@@ -96,13 +96,30 @@ function choose(input: AiDecisionInputWithDeckCapabilities) {
   const selected = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   );
-  expect(selected).toBeDefined();
+  expect(selected?.expiresAtStateVersion).toBe(input.playerView.stateVersion);
   const plan = decision.decisionDebug?.planFirstDecision;
   expect(plan?.route?.actionId).toBe(decision.actionId);
   expect(plan?.route?.stateVersion).toBe(input.playerView.stateVersion);
   expect(plan?.selectedStep?.planInstanceId).toBe(plan?.leafExecutorInstanceId);
   expect(JSON.stringify(input)).toBe(before);
   return { decision, selected: selected!, plan: plan! };
+}
+
+function remoteRoute(input: AiDecisionInputWithDeckCapabilities) {
+  const starts = input.legalActions.filter(
+    (a) => a.type === "start_run" && a.source === "basic_action" && a.payload?.serverId === "r1",
+  );
+  expect(starts).toHaveLength(1);
+  const [start] = starts;
+  expect(start).toMatchObject({
+    costs: [{ clicks: 1 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
+  const target = evaluateRunnerRunTargets({ input }).find(
+    (t) => t.actionId === start!.actionId,
+  )!;
+  expect(target.targetServerId).toBe("r1");
+  return target;
 }
 
 describe("match 8b16 Runner income, funding and development", () => {
@@ -166,6 +183,8 @@ describe("match 8b16 Runner income, funding and development", () => {
     const { selected, plan } = choose(input);
     expect(selected).toMatchObject({
       type: "start_run",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
       payload: { serverId: "rd" },
     });
     expect(plan.selectedPlan?.moduleId).toBe("runner.pressure_central");
@@ -186,6 +205,8 @@ describe("match 8b16 Runner income, funding and development", () => {
     const { selected, plan } = choose(input);
     expect(selected).toMatchObject({
       type: "start_run",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
       payload: { serverId: "r2" },
     });
     expect(plan.selectedPlan?.moduleId).toBe("runner.contest_remote");
@@ -205,42 +226,57 @@ describe("match 8b16 Runner income, funding and development", () => {
     expect(
       input.ownDeckCapabilities?.runner?.breakerCoverageMatrix.wall.installed,
     ).toBe(true);
-    const target = evaluateRunnerRunTargets({ input }).find(
-      (t) => t.actionId === "rs.r1",
-    )!;
+    const target = remoteRoute(input);
     expect(target.pathPassability).toBe("blocked_unpayable");
     expect(target.missingCoverage).toBeUndefined();
     expect(target.pathCost).toBe(8);
     expect(target.routeQuote?.fundingGap).toBe(1);
     const funded = structuredClone(input);
     funded.playerView.own.credits += 1;
-    const after = evaluateRunnerRunTargets({ input: funded }).find(
-      (t) => t.actionId === "rs.r1",
-    )!;
+    const after = remoteRoute(funded);
+    expect(after.routeQuote?.fundingGap).toBe(0);
     expect(after.pathPassability).toBe("reachable");
     expect(after.pathCost).toBe(8);
   });
 
   it("does not delegate the credit shortfall to an identical second Wallbreaker", () => {
-    const { selected, plan } = choose(capture(104));
-    expect(selected.source).not.toBe("c4du");
+    const input = capture(104);
+    const own = input.playerView.own;
+    const installed = own.rig!.filter((card) => card.definitionId === 710);
+    const copies = own.gripOrHq.filter((card) => card.definitionId === 710);
+    expect(installed).toHaveLength(1);
+    expect(copies).toHaveLength(1);
+    const duplicate = copies[0]!.instanceId;
+    expect(duplicate).not.toBe(installed[0]!.instanceId);
+    expect(input.legalActions).toContainEqual(
+      expect.objectContaining({
+        type: "install_card",
+        source: duplicate,
+        costs: [{ clicks: 1, credits: 3 }],
+      }),
+    );
+    const { selected, plan } = choose(input);
+    expect(selected.source).not.toBe(duplicate);
     expect(plan.selectedPlan?.moduleId).not.toBe("runner.rig_and_coverage");
   });
 
   it("funds the same existing breaker route even before the run-credit installation at D103", () => {
     const input = capture(103);
-    const target = evaluateRunnerRunTargets({ input }).find(
-      (t) => t.actionId === "rs.r1",
-    )!;
+    const target = remoteRoute(input);
     expect(target.pathPassability).toBe("blocked_unpayable");
     expect(target.routeQuote?.fundingGap).toBe(1);
     const { selected } = choose(input);
-    expect(selected.type).toBe("gain_credit");
+    expect(selected).toMatchObject({
+      type: "gain_credit",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+      payload: { gainCreditsAmount: 1 },
+    });
     input.playerView.own.credits += 1;
-    expect(
-      evaluateRunnerRunTargets({ input }).find((t) => t.actionId === "rs.r1")
-        ?.pathPassability,
-    ).toBe("reachable");
+    const funded = remoteRoute(input);
+    expect(funded.pathPassability).toBe("reachable");
+    expect(funded.pathCost).toBe(target.pathCost);
+    expect(funded.routeQuote?.fundingGap).toBe(0);
   });
 
   it("still reports genuinely absent Wall coverage", () => {
@@ -249,9 +285,7 @@ describe("match 8b16 Runner income, funding and development", () => {
       (c) => c.definitionId !== 710,
     );
     input.playerView.own.credits = 20;
-    const target = evaluateRunnerRunTargets({ input }).find(
-      (t) => t.actionId === "rs.r1",
-    )!;
+    const target = remoteRoute(input);
     expect(target.pathPassability).toBe("blocked_missing_coverage");
     expect(target.missingCoverage).toContain("wall");
   });
