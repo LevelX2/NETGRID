@@ -215,6 +215,11 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall", l
       symbolScale: 1,
     });
   }
+  // Emergency Footbridge keeps both rule symbols at the full readable rule size.
+  if (cardDefinitionId === 1251) {
+    if (family !== "ice" || iceKind !== "code_gate") throw new Error("Emergency Footbridge requires the Code Gate frame.");
+    result.rules.symbolScale = 1;
+  }
   // Approved DE/EN Priority Relay print: compact type, full-size illustration.
   if (cardDefinitionId === 671) {
     if (family !== "node") throw new Error("Priority Relay requires the Node frame.");
