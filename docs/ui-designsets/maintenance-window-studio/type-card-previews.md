@@ -2549,3 +2549,80 @@ Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
 `brief`-Felder bleiben unverändert. Der dortige Hinweis auf die ausstehende
 Layoutprüfung beschreibt den Stand bei Illustrationserstellung und wird
 nicht redigiert; die abgeschlossene Abnahme steht hier.
+
+## Sockeladapter K-2 / K-2 Socket Adapter (1231, MW-R65): Layoutprüfung vom 12.12.2026
+
+Kartenrevision: `9c06eb698d1413d5a9b434c72245d5c6a3ad2b6eb7e14db2e9046bd7a33c9d8c`.
+Printing: `maintenance_window_mw-r65`. Der exakt gebundene Aufruf aus
+`basicDesign.production.layoutCommand` erzeugt beide vollständigen normalen
+DE-/EN-Kartenbilder mit jeweils 756 × 1056 Pixeln unter
+`data/local/set-design-studio/produced-faces/104aecff-1bf0-4118-90b3-9147d0360691/`.
+Dateinamen mit Sprachkennung und Revisionspräfix `9c06eb698d14` sowie das
+Ausgabemanifest binden beide PNGs an den vollständigen Kartenhash.
+Die gedruckte CardSpec-Quelle hat SHA-256
+`6f673501f3bbc60b654857185d13706b5d0e66a889d8ce0812212f23e158648b`.
+
+Der erste Standardsatz scheitert sichtbar mit `RULE_TEXT_EXCEEDS_FRAME`:
+Deutsch benötigt nominal 25,5 Pixel und unterschreitet die Mindestschrift.
+Die vorhandene Vorlage `normalCardGeometry` verwendet deshalb ausschließlich
+für Definition 1231 die verfügbare schmale Schrift Agency FB, Zeilenabstand 1
+und eine nominale Mindestgröße von 30,5 Pixeln. Diese Untergrenze schützt
+auch das mit 92 Prozent skalierte Aktionssymbol. Die gewöhnlichen Textzeichen
+erben die nominale Schriftgröße. Das Standardbildfenster 676 × 528 Pixel
+bei x=40/y=42, Typgrundlinie y=645, Regelursprung x=72/y=694,
+Regelbreite 606 Pixel und Untergrenze y=977 bleiben erhalten.
+Dies ist eine kartenspezifische Satzanpassung im beauftragten Layout;
+Wortlaut, Mechanik, Werte und andere Kartenprofile bleiben unverändert.
+
+Der abschließende identische Renderaufruf setzt acht deutsche Regelzeilen
+mit 34,5 Pixeln und neun englische mit 34 Pixeln. Die Aktionssymbole messen
+31,74 beziehungsweise 31,28 Pixel; sämtliche Regelzeichen und Symbole
+bleiben über der Mindestschrift von 28 Pixeln. Die gemessenen
+Textuntergrenzen liegen bei y=942,78 beziehungsweise y=972,16 und damit
+innerhalb des festen Fensters. Alle Zeilen passen horizontal. Die tatsächlichen
+Zeichenkonturen benachbarter Textzeilen haben mindestens 0,5 beziehungsweise
+1 Pixel vertikalen Abstand und überschneiden sich nicht. Beide vollständigen
+Titel verwenden 57 Pixel, die Typzeilen 33 Pixel.
+
+Beide fertigen PNGs wurden mit `netgrid_production.view_image` gesichtet.
+Titel, Installationskosten 1, Hardware ohne Untertyp, das Aktionssymbol und
+die lokalisierten Setfußzeilen mit MW-R65 sind lesbar und unbeschnitten.
+Alle fünf Regelabschnitte bleiben vollständig: +1 MU; für 1 Aktion genau
+1 Hardware aus dem eigenen Heap offen als Ersatzteil nur bei freiem Platz;
+Nichtinstallation und inaktive Fähigkeiten des Ersatzteils; +1 weitere MU
+bei vorhandenem Ersatzteil; Rückführung des Ersatzteils in den eigenen Heap,
+wenn der Adapter die Installation verlässt. Beide vollständigen Regeltexte
+stimmen mit der freigegebenen Revision und der aktuellen CardSpec überein.
+
+Der mittige Standardzuschnitt erhält die volle Höhe und rund 72,06 Prozent
+der Breite der Illustration von 1672 × 941 Pixeln vor der Titelüberdeckung.
+U-förmiger Adapter, bernsteinfarbener Kontaktsockel, genau eine eingespannte
+gebrauchte Platine und Verbindung zum neueren Rig bleiben gemeinsam
+erkennbar. Die petrolfarbene Werkbanknische reicht hinter die Titelzone.
+Die äußeren Seitenränder werden beschnitten; der generische Manifestwert
+`landscape_window_near_full_frame` bezeichnet hier keinen nahezu
+vollständigen Breitenerhalt. Maßgeblich sind die numerischen Zuschnittwerte
+und die Sichtprüfung. Eine Änderung der Illustration oder ihrer Platzierung
+ist nicht erforderlich.
+
+Gemeinsamer Rahmenbefund: Das bestehende Hardware-Kopfkostenfeld zeigt die
+helle 1 direkt über INSTALL ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+dokumentierte gemeinsame Abweichung bleibt auch hier sichtbar; die Karte
+verwendet den gebundenen vorhandenen Hardware-Rahmen. Ihr Regeltext enthält
+keine Creditbeträge.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Satz gegen
+CardSpec und freigegebene Revision, tatsächliche Mindestschrift, Satzgrenzen,
+Abstand der Zeichenkonturen sowie Karten-, CardSpec- und Illustrationsbindungen
+sind zusätzlich programmatisch geprüft. Alle sieben bestehenden Tests in
+`scripts/lib/card-face-layout.test.mjs` bestehen. PNG-SHA-256:
+
+- DE: `430494096f762cc81d4aaf83f3bb5adc7d4220d807481feabd277bee48c2daac`
+- EN: `aa120a80e2ac8233b23a2ce643b43c922dc83c4a7fc686035510670953084145`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Die Unverändertheit beider Manifeste
+ist zusätzlich per SHA-256 geprüft. Vorhandene Karten und ihre Layoutbefunde
+bleiben erhalten; die abgeschlossene Rahmen- und Zuschnittprüfung steht hier.
