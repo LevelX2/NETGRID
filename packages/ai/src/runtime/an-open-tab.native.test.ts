@@ -20,6 +20,7 @@ import { releaseAiMatchRuntime } from "./match-runtime-memory";
 import { runnerTagCreditSelection } from "../runner/run-window/run-window-tag-credits";
 import {
   fixture,
+  start as startRun,
   advance,
   apply,
   assertReplay,
@@ -45,6 +46,36 @@ afterEach(() => {
   resetResidentPlanPortfolioMemory();
   releaseAiMatchRuntime("an-open-tab-native");
 });
+it("keeps the offered exchange independent of option order and rejects stale choices", () => {
+  const input = inputFor(advance(startRun(fixture())));
+  const choice = input.playerView.pendingChoice!;
+  const exchange = choice.options.find(
+    (option) => option.value === "take_tags",
+  )!;
+  Object.assign(exchange.metadata!, { creditCost: 42, privateExtra: true });
+  const reordered = { ...choice, options: [...choice.options].reverse() };
+  const project = (stateVersion: number) =>
+    buildAiDecisionInputDto({
+      ...input,
+      playerView: {
+        ...input.playerView,
+        pendingChoice: { ...reordered, stateVersion },
+      },
+    }).playerView.pendingChoice!;
+  const projected = project(choice.stateVersion);
+  expect(
+    projected.options.find((option) => option.value === "take_tags")?.metadata,
+  ).toEqual({ tagAmount: 1, creditAmount: 4 });
+  const decline = projected.options.find(
+    (option) => option.value === "decline",
+  );
+  expect(decline).toBeDefined();
+  expect(decline?.metadata).toBeUndefined();
+  expect(() => project(choice.stateVersion - 1)).toThrow(
+    /invalid_successful_run_tag_credit_metadata/,
+  );
+});
+
 it.each([true, false])(
   "natively resolves the source-bound exchange with cleanup capacity %s",
   (recoverable) => {
@@ -106,7 +137,10 @@ it.each([true, false])(
       executorInstanceId: debug.leafExecutorInstanceId,
     });
     const tampered = structuredClone(choiceInput);
-    tampered.playerView.pendingChoice!.options[0]!.metadata!.creditAmount = 999;
+    const exchange = tampered.playerView.pendingChoice!.options.find(
+      (option) => option.value === "take_tags",
+    )!;
+    exchange.metadata!.creditAmount = 999;
     expect(() => runnerTagCreditSelection(tampered, action)).toThrow();
     state = apply(state, action, decision.selectedChoices);
     expect(state.runner.tags).toBe(recoverable ? 1 : 0);

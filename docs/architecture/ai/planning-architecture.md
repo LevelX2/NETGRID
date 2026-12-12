@@ -276,6 +276,10 @@ Die Module unter `packages/ai/src/input-dto/` prüfen die einzelnen Inhalte.
   `public-event.ts` begrenzt öffentliche Ereignisse auf zulässige Felder.
 - `player-view.ts` verbindet die sichtbaren Karten, Server und offenen
   Entscheidungen aus `visible-card.ts`, `servers.ts` und `choice.ts`.
+  Bei Auswahloptionen prüft `choice.ts` zuerst den gemeinsamen Kontext.
+  Die fachlichen Prüfungen in `run-option.ts`, `corp-option.ts`,
+  `event-option.ts`, `install-option.ts` und `runner-draw-option.ts` erhalten
+  die jeweils benötigten Angaben aus `choice-context.ts`.
 - `legal-action.ts` prüft Aktionen. Für neue Aktionsdaten sind die Positivliste
   in `action-fields.ts` und die Bindungsprüfungen in `legal-action-payload.ts`
   maßgeblich. Projektionen innerhalb einer Risikobewertung verwenden dieselbe
