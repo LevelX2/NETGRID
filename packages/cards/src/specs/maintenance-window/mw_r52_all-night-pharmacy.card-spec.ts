@@ -12,6 +12,8 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "1 action + 1 credit: Draw 3 cards.\nAfter you suffer at least 1 damage for the first time each turn, you may draw 1 card.",
+    flavorText:
+      "“The green stuff is for the shakes. Pay me when you can get the card back in the slot.”",
     capabilityText: [
       {
         capabilityKey: capabilityKey("paid_draw_three"),
@@ -29,6 +31,8 @@ export const cardSpec = {
         ],
         rulesText:
           "1 Aktion + 1 Credit: Ziehe 3 Karten.\nNachdem du zum ersten Mal in einem Zug mindestens 1 Schaden erlitten hast, darfst du 1 Karte ziehen.",
+        flavorText:
+          "„Das Grüne ist gegen das Zittern. Zahlen kannst du, wenn du die Karte wieder in den Schlitz kriegst.“",
       },
     },
   },
