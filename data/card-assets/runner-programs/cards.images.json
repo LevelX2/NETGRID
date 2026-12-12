@@ -5,8 +5,8 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-programs",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
-  "rendererSHA256": "b2d583b0c7d40481b1ea34d386bf606ce52c5e5260854646348b101127b8eb9f",
+  "frameSHA256": "d873d0aac4e5a01de676c902eb04c13695e78ad22fc3bc309a0a23b1d1923731",
+  "rendererSHA256": "5a1bfc47c8fd2c6319a1c42ac2ca734213a9262ece37cde7b6e5bd55ba99da11",
   "cards": [
     {
       "cardId": 213,
@@ -4440,25 +4440,25 @@
         "sha256": "ff4bf69cc4828a989952a2877fe2a3e038792703758ec305f9210efde647f014"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_094_scaldan-de-b0595a8adef8a7a9.webp",
-        "sha256": "b0595a8adef8a7a9930b80ddab69a8a2adc3b50f9528430e153b7585bdf7ac40",
+        "file": "generated-runner-programs/onr_proteus_094_scaldan-de-7b2a2a544d37143f.webp",
+        "sha256": "7b2a2a544d37143f5e759797f3143cb9b2837c1c1162d85a5004dcd5f448bad1",
         "layout": {
-          "ruleFont": 30.5,
+          "ruleFont": 29,
           "titleFont": 57,
           "typeFont": 23.5,
-          "bottom": 846.38,
+          "bottom": 822.7200000000003,
           "limit": 977,
           "lineCount": 5
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_proteus_094_scaldan-en-49c1a715bf43de04.webp",
-        "sha256": "49c1a715bf43de0436cacc7eb45f640f3a962e54e1fe138f888a50ae928ed802",
+        "file": "generated-runner-programs/onr_proteus_094_scaldan-en-62c89b2dcdb16b9a.webp",
+        "sha256": "62c89b2dcdb16b9a04714403a04bb5245cff0f7c01b2eeb1c5962e50f511f476",
         "layout": {
-          "ruleFont": 28.5,
+          "ruleFont": 29,
           "titleFont": 57,
           "typeFont": 26,
-          "bottom": 834.0599999999998,
+          "bottom": 822.7200000000003,
           "limit": 977,
           "lineCount": 5
         }
@@ -4681,25 +4681,25 @@
         "sha256": "10ae68dc7ae1af659d01ddfb0af38344397f4ee5fdefba05b181e6a7a82e2054"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-de-43e305d66f8f0b4d.webp",
-        "sha256": "43e305d66f8f0b4d4773526fd84faf649c2054202c027c8afcc8436f01b7a488",
+        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-de-2495d39e905bf6dc.webp",
+        "sha256": "2495d39e905bf6dcfcbb1518b13ce0b75fb84dadc4093e0f9688aa48ca00e5c8",
         "layout": {
           "ruleFont": 28,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 877.8000000000002,
+          "bottom": 861.0000000000002,
           "limit": 977,
           "lineCount": 6
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-en-da871f993f82c057.webp",
-        "sha256": "da871f993f82c0578dde1d809b781d2c7857431ae4aef04b04473c7365773b2f",
+        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-en-84f607bc29f57e3e.webp",
+        "sha256": "84f607bc29f57e3e9a20a5d7309cc51afc6e87c553d349d7cd990581217571a7",
         "layout": {
-          "ruleFont": 29,
+          "ruleFont": 28,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 907.9799999999998,
+          "bottom": 879.2000000000003,
           "limit": 977,
           "lineCount": 7
         }

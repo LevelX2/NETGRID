@@ -39,6 +39,7 @@ type MatchStartLocalDeck = {
 export function MatchStartAdvancedOptions({
   rulesFormatId,
   useSecondaryDeckSlots,
+  showAiDeckPair,
   isHumanVsHuman,
   isHumanVsAi,
   isAiVsAi,
@@ -92,6 +93,7 @@ export function MatchStartAdvancedOptions({
   rulesFormatId: RulesFormatId | undefined;
   isHumanVsHuman: boolean;
   useSecondaryDeckSlots: boolean;
+  showAiDeckPair: boolean;
   isHumanVsAi: boolean;
   isAiVsAi: boolean;
   isAiVsAiSeries: boolean;
@@ -325,6 +327,7 @@ export function MatchStartAdvancedOptions({
           <label>
             {t("aiDecks")}
             <select
+              aria-label={t("aiDecks")}
               value={aiDeckPolicy}
               onChange={(event) =>
                 onAiDeckPolicy(event.target.value as AiDeckPolicy)
@@ -341,6 +344,8 @@ export function MatchStartAdvancedOptions({
               <small role="alert" className="aiDeckUnavailable">
                 {t("aiDeckUnavailable")}
               </small>
+            ) : showAiDeckPair ? (
+              <small>{t("aiDeckPairHelp")}</small>
             ) : null}
           </label>
         </div>
@@ -354,9 +359,7 @@ export function MatchStartAdvancedOptions({
               label={
                 isAiVsAiSeries
                   ? t("aiBRunnerDeck")
-                  : hasAiOpponent
-                    ? t("aiRunnerDeck")
-                    : t("participantBRunnerDeck")
+                  : t("participantBRunnerDeck")
               }
               side="runner"
               snapshots={runnerSnapshots}
@@ -375,11 +378,7 @@ export function MatchStartAdvancedOptions({
               rulesFormatId={rulesFormatId}
               requireAiSupported={hasAiOpponent}
               label={
-                isAiVsAiSeries
-                  ? t("aiBCorpDeck")
-                  : hasAiOpponent
-                    ? t("aiCorpDeck")
-                    : t("participantBCorpDeck")
+                isAiVsAiSeries ? t("aiBCorpDeck") : t("participantBCorpDeck")
               }
               side="corp"
               snapshots={corpSnapshots}

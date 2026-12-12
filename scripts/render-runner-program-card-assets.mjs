@@ -73,6 +73,19 @@ const checkOnly = process.argv.includes("--check");
 const cardOption = process.argv.indexOf("--card");
 const requestedCard =
   cardOption < 0 ? null : Number(process.argv[cardOption + 1]);
+function formatReminderFor(cardSpec, locale) {
+  const formats = cardSpec.engine.unique?.onlyInFormats;
+  if (!formats) return null;
+  assert.deepEqual(
+    formats,
+    ["revised_constructed"],
+    "Unsupported Unique format",
+  );
+  return locale === "de"
+    ? "(Einzigartig nur in Revised Constructed.)"
+    : "(Unique only in Revised Constructed.)";
+}
+
 const printed = [];
 const cards = [];
 for (const source of catalog) {
@@ -166,12 +179,41 @@ for (const source of catalog) {
           `UNSUPPORTED_PRINTED_PROGRAM_STRENGTH: ${source.printingId}`,
         );
     } else assert.equal(source.strengthModel.kind, "not_applicable");
+    const formatReminder = formatReminderFor(cardSpec, locale);
+    const paragraphs = text.rulesText.split(/\n\s*\n/u);
+    const ruleGroups = paragraphs.map((p) =>
+      ruleTextGroups(p, {
+        cardTitle: text.title,
+        cardType: "program",
+        cardTypeReferences: true,
+      }),
+    );
+    const geometry = normalCardGeometry(source.catalogCardId, family);
+    if (formatReminder) {
+      // Keep the entire format note together below the printed virus reminder.
+      assert.match(paragraphs.at(-1), /^\(.+\)$/u, source.printingId);
+      ruleGroups.at(-1).push({
+        raw: formatReminder,
+        items: [
+          {
+            kind: "text",
+            raw: formatReminder,
+            text: formatReminder,
+            bold: true,
+          },
+        ],
+      });
+      geometry.rules.lineHeight = 1.11;
+    }
     cards.push({
       id: `${source.printingId}-${locale}`,
       cardId: source.catalogCardId,
       locale,
       title: text.title,
-      rulesText: text.rulesText,
+      formatReminder,
+      rulesText: formatReminder
+        ? `${text.rulesText}\n${formatReminder}`
+        : text.rulesText,
       family,
       consoleKind,
       side: "runner",
@@ -182,17 +224,9 @@ for (const source of catalog) {
       points: null,
       trash: null,
       footer: `${setLabels[source.setId]} / ${source.collectorNumber}`,
-      paragraphs: text.rulesText
-        .split(/\n\s*\n/u)
-        .map((p) => p.replace(/\n/gu, " ")),
-      ruleGroups: text.rulesText.split(/\n\s*\n/u).map((p) =>
-        ruleTextGroups(p, {
-          cardTitle: text.title,
-          cardType: "program",
-          cardTypeReferences: true,
-        }),
-      ),
-      geometry: normalCardGeometry(source.catalogCardId, family),
+      paragraphs: paragraphs.map((p) => p.replace(/\n/gu, " ")),
+      ruleGroups,
+      geometry,
     });
   }
   printed.push(record);
@@ -265,6 +299,10 @@ try {
   });
   await page.setContent("<html><body></body></html>");
   const layouts = await layoutCardFaces(page, cards);
+  for (const card of cards.filter((c) => c.formatReminder)) {
+    const { reminder } = layouts[card.id];
+    assert.equal(reminder?.lines.at(-1).text, card.formatReminder, card.id);
+  }
   const undersized = cards.filter((c) => layouts[c.id].belowProfileMinimum);
   if (undersized.length)
     throw Error(

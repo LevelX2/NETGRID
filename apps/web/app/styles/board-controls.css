@@ -285,8 +285,6 @@
   }
 }
 .playerBar .sideStatusPanel h2,
-.playerBar .sideStatusPanel .statusLine,
-.playerBar .turnActionHeader h2,
 .playerBar .turnActionHeader .actionAvailability,
 .playerBar .actionAvailabilityCount,
 .playerBar .barTimes .playerClockValue,
@@ -301,6 +299,17 @@
 }
 .playerBar .sideStatusPanel h2 {
   overflow-wrap: anywhere;
+}
+.playerBar .barPlayerStatus {
+  border-inline-start: 1px solid var(--bar-accent);
+  padding-inline-start: 0.55em;
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.playerBar .turnActive .barPlayerStatus {
+  border-color: var(--ok);
+  font-weight: 700;
 }
 .playerBar .sideStatusPanel .stats,
 .playerBar .turnActionHeader {
@@ -348,8 +357,7 @@
   border-radius: 4px;
   background: transparent;
 }
-.playerBar .actionAvailability .actionAvailabilityCount,
-.playerBar .turnActionHeader h2 {
+.playerBar .actionAvailability .actionAvailabilityCount {
   font-weight: 700;
 }
 .playerBar .barClock .playerClockSide {

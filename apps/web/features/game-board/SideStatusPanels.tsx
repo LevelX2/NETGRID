@@ -6,7 +6,12 @@ import { useTranslations } from "use-intl/react";
 
 import { CreditBadge, ScoreAreaStat, Stat } from "./ResourceStrip";
 import { IdentityCounterStrip } from "./CounterStrips";
-import { opponentSide, turnSideForView } from "./board-view-helpers";
+import { useBoardLayout } from "./BoardLayout";
+import {
+  currentTurnNumberForView,
+  opponentSide,
+  turnSideForView,
+} from "./board-view-helpers";
 
 export function OpponentPanel({
   view,
@@ -29,10 +34,8 @@ export function OpponentPanel({
 }) {
   const t = useTranslations("Board.status");
   const side = opponentSide(view.side);
-  const turnSide = turnSideForView(view);
-  const isTurn = turnSide === side;
+  const { isTurn, headingStatus, statusLine } = useSideStatus(view, side);
   const RoleIcon = side === "runner" ? Fingerprint : Building2;
-  const status = sideStatusForView(view, side);
   return (
     <section
       className={`section sideStatusPanel side-${side} ${isTurn ? "turnActive" : ""}`}
@@ -42,6 +45,7 @@ export function OpponentPanel({
         {displayName
           ? `${displayName} · ${t(`side.${side}`)}`
           : t(`side.${side}`)}
+        {headingStatus}
       </h2>
       {showResourceStats || scoreAreaCards.length > 0 ? (
         <div className="stats">
@@ -79,11 +83,7 @@ export function OpponentPanel({
         displays={view.opponent.identity.counterDisplays}
         side={side}
       />
-      <p className="meta statusLine">
-        {status.key === "turnOtherDecides"
-          ? t(status.key, { side: t(`side.${status.side}`) })
-          : t(status.key)}
-      </p>
+      {statusLine}
     </section>
   );
 }
@@ -110,10 +110,8 @@ export function PlayerPanel({
   children?: ReactNode;
 }) {
   const t = useTranslations("Board.status");
-  const turnSide = turnSideForView(view);
-  const isTurn = turnSide === view.side;
+  const { isTurn, headingStatus, statusLine } = useSideStatus(view, view.side);
   const RoleIcon = view.side === "runner" ? Fingerprint : Building2;
-  const status = sideStatusForView(view, view.side);
   return (
     <section
       className={`section sideStatusPanel side-${view.side} ${isTurn ? "turnActive" : ""}`}
@@ -121,6 +119,7 @@ export function PlayerPanel({
       <h2>
         <RoleIcon size={16} />
         {title}
+        {headingStatus}
       </h2>
       {showResourceStats || scoreAreaCards.length > 0 ? (
         <div className="stats">
@@ -158,27 +157,38 @@ export function PlayerPanel({
         displays={view.own.identity.counterDisplays}
         side={view.side}
       />
-      <p className="meta statusLine">
-        {status.key === "turnOtherDecides"
-          ? t(status.key, { side: t(`side.${status.side}`) })
-          : t(status.key)}
-      </p>
+      {statusLine}
       {children}
     </section>
   );
 }
 
-function sideStatusForView(
-  view: PlayerView,
-  side: Side,
-):
-  | { key: "deciding" | "waiting" | "turn" }
-  | { key: "turnOtherDecides"; side: Side } {
-  if (view.pendingChoice?.side === side) return { key: "deciding" };
-  const turnSide = turnSideForView(view);
-  if (turnSide !== side) return { key: "waiting" };
-  const choiceOwner = view.pendingChoice?.side;
-  if (choiceOwner && choiceOwner !== side)
-    return { key: "turnOtherDecides", side: choiceOwner };
-  return { key: "turn" };
+function useSideStatus(view: PlayerView, side: Side) {
+  const t = useTranslations("Board.status");
+  const { playerBars } = useBoardLayout();
+  const isTurn = turnSideForView(view) === side;
+  const deciding = view.pendingChoice?.side;
+  const status =
+    deciding === side
+      ? t("deciding")
+      : !isTurn
+        ? t("waiting")
+        : deciding
+          ? t("turnOtherDecides", { side: t(`side.${deciding}`) })
+          : t("turn");
+
+  if (!playerBars)
+    return { isTurn, statusLine: <p className="meta statusLine">{status}</p> };
+
+  return {
+    isTurn,
+    headingStatus: (
+      <span className="barPlayerStatus">
+        {isTurn
+          ? t("barTurn", { turn: currentTurnNumberForView(view) })
+          : status}
+        {isTurn && deciding === side && ` · ${t("deciding")}`}
+      </span>
+    ),
+  };
 }

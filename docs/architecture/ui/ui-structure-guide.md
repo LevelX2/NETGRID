@@ -219,7 +219,11 @@ der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
 In beiden Leisten haben Credits einen goldgelben Hintergrund und
 Agendapunkte einen blauen. Die Agendafarbe bleibt beim Öffnen erhalten.
-Zug und übrige Aktionen stehen bei der Seite am Zug. Ihre Leiste hat
+Die Zugnummer steht direkt beim Namen der Seite am Zug, die übrigen
+Aktionen bei den Aktionssymbolen. Spielerleisten und Aktionsbereich
+verwenden `PlayerView.turnSerial + 1`. Jeder Seitenwechsel beginnt einen
+neuen Zug. Die begrenzte Ereignisliste eignet sich nicht zum Nachzählen.
+Die Leiste der Seite am Zug hat
 einen hellgrünen Hintergrund und eine kräftige grüne Kante zum Spielfeld.
 Bei einer Reaktion der Gegenseite bleibt die Farbe
 bis zum tatsächlichen Zugwechsel auf derselben Seite. Das Pausensymbol
@@ -1199,6 +1203,11 @@ oder Fokuswechsel nach außen. Der mobile Gastfall steht in
 Vorschau und Deckanleitung stehen als beschriftete Symbolschaltflächen am Deck. Auf
 schmalen Ansichten rückt die Deckauswahl unter ihre Beschriftung. Die Hinweise
 unter den Decks nennen zusätzliche Angaben zur KI-Deckwahl oder zum Testaufbau.
+Serien gegen die KI verwenden standardmäßig die eigenen beiden Decks.
+Wer in den erweiterten Optionen separate KI-Decks wählt, sieht und bearbeitet
+beide KI-Felder direkt unter den eigenen Decks vor „Match erstellen“.
+Die [Deckbindung](../deck-library/local-file-deck-library-2026-05-07.md)
+gilt auch nach dem erneuten Laden des Kontos oder Gastprofils.
 
 ## Deckeditorlayout
 

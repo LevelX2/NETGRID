@@ -14,6 +14,7 @@ import {
   type PlayMode,
 } from "./match-start";
 import type { TraceRulesProfile } from "@netgrid/shared";
+import type { AiDeckPair } from "../features/match-start/ai-deck-selection";
 
 export type MatchStartMode = "host" | "join";
 export type MatchStartDeckSource = "snapshot" | "local" | "random_standard";
@@ -37,6 +38,7 @@ export type MatchStartStorageSettings = {
   runnerDifficulty: MatchStartAiDifficulty;
   corpDifficulty: MatchStartAiDifficulty;
   aiDeckPolicy: MatchStartAiDeckPolicy;
+  aiDecks?: AiDeckPair;
   testSetupMode: boolean;
   countdownSeconds: MatchStartCountdownSeconds;
   playerClockMode: MatchStartPlayerClockMode;
@@ -98,6 +100,27 @@ export function parseMatchStartSettingsFromStorage(
       next.corpDifficulty = parsed.corpDifficulty;
     if (isMatchStartAiDeckPolicy(parsed.aiDeckPolicy))
       next.aiDeckPolicy = parsed.aiDeckPolicy;
+    if (parsed.aiDecks && typeof parsed.aiDecks === "object") {
+      next.aiDecks = {};
+      for (const side of ["runner", "corp"] as const) {
+        const deck = parsed.aiDecks[side];
+        if (deck?.kind === "random_standard")
+          next.aiDecks[side] = { kind: deck.kind };
+        if (
+          deck?.kind === "standard" &&
+          typeof deck.standardDeckId === "string"
+        )
+          next.aiDecks[side] = {
+            kind: deck.kind,
+            standardDeckId: deck.standardDeckId,
+          };
+        if (deck?.kind === "account" && typeof deck.cloudDeckId === "string")
+          next.aiDecks[side] = {
+            kind: deck.kind,
+            cloudDeckId: deck.cloudDeckId,
+          };
+      }
+    }
     if (typeof parsed.testSetupMode === "boolean")
       next.testSetupMode = parsed.testSetupMode;
     if (isMatchStartCountdownSeconds(parsed.countdownSeconds))

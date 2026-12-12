@@ -858,6 +858,7 @@
         "random": "Aléatoire déterministe"
       },
       "aiDeckUnavailable": "Ce choix de decks IA est indisponible pour les cartes sélectionnées.",
+      "aiDeckPairHelp": "Choisissez les deux decks de l’IA plus haut, juste sous les vôtres.",
       "aiBRunnerDeck": "IA B · Deck Runner",
       "aiRunnerDeck": "IA · Plate-forme Runner",
       "participantBRunnerDeck": "Participant B · Deck Runner",
@@ -1352,7 +1353,7 @@
       "chooseActionHint": "Choisissez une action ici, ou sélectionnez une de vos cartes ou un autre objet de jeu visible sur le plateau pour plus d'options.",
       "noAction": "Aucune action dans cette fenêtre.",
       "turnActions": "Tour : actions {turn} {actor}",
-      "barTurn": "Tour {turn} · Actions",
+      "barActions": "{count, plural, =1 {# action restante} other {# actions restantes}}",
       "remainingActions": "{count} restant"
     },
     "iceRezPayment": {
@@ -1757,6 +1758,7 @@
       "deciding": "Décider",
       "waiting": "En attente",
       "turn": "À tour de rôle",
+      "barTurn": "Tour {turn}",
       "turnOtherDecides": "À tour de rôle · {side} décide"
     },
     "zone": {

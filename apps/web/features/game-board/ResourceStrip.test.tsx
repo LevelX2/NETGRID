@@ -1,16 +1,32 @@
-import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
-import type { GameState, Side } from "@netgrid/shared";
+import {
+  buildMatchPlayerOffer,
+  createGameAfterSetup,
+  getPlayerView,
+} from "@netgrid/engine";
+import {
+  SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+  type GameState,
+  type Side,
+} from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
 import {
   apply,
+  applyChoice,
   MECHANIC_SMOKE_DECKS,
   putCorpIceOnServer,
   toRunnerTurn,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import de from "../../messages/de.json";
-import { actionSlotSideForView } from "./board-view-helpers";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import { TurnActionSummary } from "../actions/LegalActionsPanel";
+import { OpponentPanel, PlayerPanel } from "./SideStatusPanels";
+import {
+  actionSlotSideForView,
+  currentTurnNumberForView,
+} from "./board-view-helpers";
 import { BoardLayoutContext } from "./BoardLayout";
 import {
   ActiveMatchResourceStrip,
@@ -65,6 +81,110 @@ function renderStrip(state: GameState, side: Side) {
   );
 }
 
+function renderTurn(
+  state: GameState,
+  side: Side,
+  playerBars = true,
+  locale: "de" | "en" | "fr" = "de",
+) {
+  const view = buildMatchPlayerOffer(
+    getPlayerView(state, side, {
+      publicEventLimit: SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+    }),
+  );
+  const props = {
+    view,
+    agendaPointsToWin: view.agendaPointsToWin,
+    scoreAreaCards: [],
+    scoreAreaOpen: false,
+    scoreAreaHighlighted: false,
+    onToggleScoreArea: () => {},
+  };
+  return renderToStaticMarkup(
+    <IntlProvider
+      locale={locale}
+      messages={{ de, en, fr }[locale]}
+      timeZone="UTC"
+    >
+      <BoardLayoutContext.Provider
+        value={{
+          columns: true,
+          phone: false,
+          preferColumns: true,
+          handInfo: playerBars,
+          playerBars,
+        }}
+      >
+        <OpponentPanel {...props} />
+        <PlayerPanel {...props} title="Du" />
+        <TurnActionSummary
+          view={view}
+          actionCapacities={{ corp: 3, runner: 4 }}
+        />
+      </BoardLayoutContext.Provider>
+    </IntlProvider>,
+  );
+}
+
+describe("turn number in player bars and the standalone action panel", () => {
+  it("counts each side once across a truncated live event history", () => {
+    let state = createGameAfterSetup({ seed: "bar-turn-27" });
+    expect(renderTurn(state, "corp")).toContain("Zug 1");
+    for (let round = 0; round < 13; round++) {
+      state = toRunnerTurn(state);
+      for (let click = 0; click < 4; click++)
+        state = apply(state, "runner", (a) => a.type === "gain_credit");
+      state = apply(state, "runner", (a) => a.type === "end_turn");
+    }
+    expect(state.eventLog.length).toBeGreaterThan(
+      SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+    );
+    for (const side of ["corp", "runner"] as const) {
+      const html = renderTurn(state, side);
+      expect(html.match(/Zug 27/g)).toHaveLength(1);
+      expect(html).toContain('class="barPlayerStatus">Zug 27</span></h2>');
+      expect(html).toContain("Wartet");
+      expect(html).toContain("Noch 3 Aktionen");
+      expect(renderTurn(state, side, false)).toContain("Zug: 27");
+    }
+    const runner = toRunnerTurn(state);
+    for (const side of ["corp", "runner"] as const) {
+      expect(renderTurn(runner, side)).toContain("Zug 28");
+      expect(renderTurn(runner, side)).toContain("Noch 4 Aktionen");
+    }
+    expect(renderTurn(runner, "runner", true, "en")).toContain("Turn 28");
+    expect(renderTurn(runner, "runner", true, "fr")).toContain("Tour 28");
+  });
+
+  it("keeps the number during discard and switches after the choice", () => {
+    let state = createGameAfterSetup({ seed: "bar-turn-discard" });
+    state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+    state = apply(state, "corp", (a) => a.type === "gain_credit");
+    state = apply(state, "corp", (a) => a.type === "gain_credit");
+    expect(renderTurn(state, "corp")).toContain("Noch 1 Aktion<");
+    state = apply(state, "corp", (a) => a.type === "end_turn");
+    expect(state.phase).toBe("corp_discard_phase");
+    expect(renderTurn(state, "corp")).toContain("Zug 1 · Entscheidet");
+    expect(renderTurn(state, "runner")).toContain("Zug 1");
+    const runner = applyChoice(
+      state,
+      "corp",
+      state.pendingChoice!.options[0]!.id,
+    );
+    expect(renderTurn(runner, "corp")).toContain("Zug 2");
+    expect(renderTurn(runner, "runner")).toContain("Zug 2");
+  });
+
+  it("rejects a missing or invalid serial instead of guessing from events", () => {
+    expect(() => currentTurnNumberForView({})).toThrow(
+      "player_view_turn_serial_invalid",
+    );
+    expect(() => currentTurnNumberForView({ turnSerial: -1 })).toThrow(
+      "player_view_turn_serial_invalid",
+    );
+  });
+});
+
 describe("turn actions in the resource strip", () => {
   it.each([
     ["corp_draw_phase", "runner", "corp"],
@@ -111,6 +231,7 @@ describe("turn actions in the resource strip", () => {
         "Runner am Zug, 4 Aktionen",
       );
       for (const runState of [approach, encounter]) {
+        expect(renderTurn(runState, side)).toContain("Zug 2");
         const strip = renderStrip(runState, side);
         expect(strip).toContain("Runner am Zug, 3 Aktionen");
         expect(strip).toContain("resourceStripTurn side-runner");
