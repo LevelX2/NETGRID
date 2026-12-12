@@ -18,6 +18,10 @@ describe("Maintenance Window standard-deck selection", () => {
       "standard_corp_mauerwerk_zum_werkspreis",
       "standard_corp_modellcup_auftragstakt",
       "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
+      "standard_runner_umweg_uebers_archiv",
+      "standard_runner_restwert_express",
+      "standard_corp_noch_eine_tuer",
+      "standard_corp_zoll_oder_zunder",
     ]);
     for (const deck of decks) {
       for (const pool of [
@@ -45,6 +49,10 @@ describe("Maintenance Window standard-deck selection", () => {
           "standard_corp_geplanter_verschleiss",
           "standard_corp_modellcup_auftragstakt",
           "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
+          "standard_runner_umweg_uebers_archiv",
+          "standard_runner_restwert_express",
+          "standard_corp_noch_eine_tuer",
+          "standard_corp_zoll_oder_zunder",
         ].includes(deck.standardDeckId),
       );
       for (const pool of [
