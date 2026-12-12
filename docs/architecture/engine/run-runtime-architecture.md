@@ -255,6 +255,15 @@ ihnen aber nicht zurückimportiert.
   Zählautorität. Ein fehlender oder ungültiger Gesamtzähler führt bei der
   Ergebnisprojektion zu einer strukturierten Vertragsdiagnose.
 
+- Nach dem letzten möglichen Eingriff vor dem Run-Erfolg hält
+  `recordSuccessfulRunnerTurnRun` die ID des erfolgreichen Runs in
+  `GameState.lastSuccessfulRunId` fest. Beim Wechsel dieser ID setzt
+  `buildEventWithHost` einmalig `runBecameSuccessful: true` im öffentlichen
+  Ereignis. Eine fortgesetzte Wahl und das Run-Ende zur selben ID lösen
+  keine zweite Zählung aus. Auch ein sofort beendeter Run auf ein leeres
+  Archiv zählt. Der [Server](../maintenance/action-persistence-contract.md)
+  führt den Zähler über die Grenze des geladenen Ereignisverlaufs hinweg fort.
+
 - Ein aktiver verzögerter Agenda-Zugriffsersatz wird bereits in der freien
   oder bezahlten `steal_agenda`-LegalAction als
   `agendaAccessReplacement: delay_score_until_runner_next_turn_start`

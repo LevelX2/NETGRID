@@ -199,6 +199,11 @@ export function validateRunState(errors: string[], state: GameState): void {
     errors.push("Run resolved subroutine index list is missing.");
   if (state.run && !isRunId(state.run.runId))
     errors.push("Run id must be a positive safe integer.");
+  if (
+    state.lastSuccessfulRunId !== undefined &&
+    !isRunId(state.lastSuccessfulRunId)
+  )
+    errors.push("Last successful run id must be a positive safe integer.");
   for (const bonus of state.run?.encounterIceStrengthBonuses ?? []) {
     const run = state.run!;
     const source = state.cardInstances[bonus.sourceCardInstanceId];

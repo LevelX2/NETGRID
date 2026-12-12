@@ -1,4 +1,5 @@
 import {
+  BASE_CARD_SET_ID,
   isCardDefinitionId,
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
   RULES_FORMAT_REVISION,
@@ -3567,6 +3568,9 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
           actor,
           actionType,
           ...(accessIndex !== undefined ? { accessIndex } : {}),
+          ...(index === 1 || index === 3
+            ? { runBecameSuccessful: true as const }
+            : {}),
           ...(runnerEventRun ? { runnerEventRun } : {}),
           ...(agendaPoints !== undefined ? { agendaPoints } : {}),
           marker:
@@ -8937,6 +8941,7 @@ describe("MVP 0.2 multiplayer service", () => {
       serverId: "archives",
       remainingCount: 1,
     });
+    expect(started.publicEvent?.publicPayload.runBecameSuccessful).toBe(true);
     expect(JSON.stringify(started.actorPayload)).toContain(
       "Simple Economy Asset",
     );
@@ -8970,6 +8975,9 @@ describe("MVP 0.2 multiplayer service", () => {
       "Simple Economy Asset",
     );
     expect(JSON.stringify(firstAccess.actorPayload)).toContain("Simple Agenda");
+    expect(
+      firstAccess.publicEvent?.publicPayload.runBecameSuccessful,
+    ).toBeUndefined();
 
     const duplicate = await match.service.submitAction({
       matchId: match.matchId,
@@ -9996,20 +10004,23 @@ describe("MVP 0.2 multiplayer service", () => {
   });
 
   it("counts a multiaccess breach as one successful run", () => {
-    const accessEvent = (eventId: number, accessIndex: number): EventRecord =>
+    const runEvent = (eventId: number, accessIndex?: number): EventRecord =>
       ({
         eventId,
         matchId: "multiaccess-result-test",
-        stateVersionBefore: accessIndex,
-        stateVersionAfter: accessIndex + 1,
+        stateVersionBefore: eventId - 1,
+        stateVersionAfter: eventId,
         stateHashAfter: `fnv1a:${eventId}`,
         publicPayload: {
           eventId,
-          type: "access_card",
-          stateVersionBefore: accessIndex,
-          stateVersionAfter: accessIndex + 1,
+          type: accessIndex === undefined ? "start_run" : "access_card",
+          stateVersionBefore: eventId - 1,
+          stateVersionAfter: eventId,
           stateHashAfter: `fnv1a:${eventId}`,
-          publicPayload: { accessIndex },
+          publicPayload:
+            accessIndex === undefined
+              ? { runBecameSuccessful: true }
+              : { accessIndex },
         },
         privatePayloadLocalOnly: false,
         hiddenInfoBarrier: true,
@@ -10017,10 +10028,12 @@ describe("MVP 0.2 multiplayer service", () => {
 
     expect(
       successfulRunCountForResult([
-        accessEvent(2, 0),
-        accessEvent(3, 1),
-        accessEvent(4, 2),
-        accessEvent(5, 0),
+        runEvent(1),
+        runEvent(2, 0),
+        runEvent(3, 1),
+        runEvent(4, 2),
+        runEvent(5),
+        runEvent(6, 14),
       ]),
     ).toBe(2);
   });
@@ -16261,8 +16274,9 @@ function currentMatchFixture(
     {
       cardsById,
       profile: classicFormatProfile("unlimited"),
-      matchCardPool: matchCardPoolFromSelection(
-        Object.fromEntries(
+      matchCardPool: matchCardPoolFromSelection({
+        [BASE_CARD_SET_ID]: true,
+        ...Object.fromEntries(
           cards
             .map((entry) => cardsById[entry.cardId]!.setId)
             .filter(
@@ -16270,7 +16284,7 @@ function currentMatchFixture(
             )
             .map((setId) => [setId, true]),
         ),
-      ),
+      }),
     },
     { snapshotId },
   );
