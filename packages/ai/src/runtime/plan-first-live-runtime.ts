@@ -230,6 +230,7 @@ import { runnerDevelopmentCardAdmission } from "../plans/runner-development-cont
 
 import type { RunnerFundingNeedSignal } from "../plans/runner-funding-contracts";
 import { runnerMaintenanceIncomeRepairSignals } from "../runner/economy/maintenance-income-repair";
+import { runnerReserveTradeDispositions } from "../runner/hand-development/reserve-trade-development";
 import { runnerCentralMultiaccessRepairDispositions } from "../runner/hand-development/central-multiaccess-repair";
 import { ActiveRunnerRunRoot } from "../plans/runner-run-origin-contract";
 import {
@@ -2545,6 +2546,12 @@ export function runnerActionDispositions(
     boundActionIds: developmentOwnedActionIds,
     existingDispositions: dispositions,
   }))
+    addDisposition(disposition);
+  for (const disposition of runnerReserveTradeDispositions(
+    input,
+    developmentOwnedActionIds,
+    dispositions,
+  ))
     addDisposition(disposition);
   for (const disposition of runnerCentralMultiaccessRepairDispositions({
     input,

@@ -1,5 +1,14 @@
 # AI Simulation Test Matrix
 
+Bei einem Vergleich kuratierter und automatisch abgeleiteter Strategien
+erhält `simulateAiGame` das Matchformat über `rulesFormatId` und die
+vollständigen geprüften Listen über `deckSnapshots`. Für jede so gebundene
+Seite stammen Engine-Deck, öffentliche Metadaten und private KI-Quelle aus
+demselben Snapshot. Eine zweite Deckangabe für diese Seite oder eine
+abweichende Formatbindung bricht vor dem Start ab. Rohe Decklisten bleiben
+ohne kuratierte Quellenkennung. `simulation/deck-binding.native.test.ts`
+vergleicht eine Standardliste mit ihrer privaten Kopie.
+
 Status: active_current
 Stand: 2026-11-15
 

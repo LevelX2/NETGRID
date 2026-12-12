@@ -10,7 +10,7 @@ import {
   type VisibleCard,
 } from "@netgrid/shared";
 
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input-types";
 import {
   allocateCorpCentralDefense,
   type CorpCentralDefenseAllocation,
