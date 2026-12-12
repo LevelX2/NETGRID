@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { afterEach, expect, it } from "vitest";
 import capture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-731-r1-g11-d63.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -53,8 +54,8 @@ it("binds the real taxed draw to Defense while the existing damage exposure cann
     fallbackUsed: false,
     decisionDebug: {
       planFirstDecision: {
-        rootPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
-        leafExecutorInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+        rootPlanInstanceId: expectedRunnerDefenseId,
+        leafExecutorInstanceId: expectedRunnerDefenseId,
         route: {
           actionId: draw.actionId,
           stateVersion: input.playerView.stateVersion,

@@ -1,3 +1,4 @@
+import { RUNNER_DEFENSE_PLAN_ID } from "./defense-identity";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { createRunnerCreditDemand } from "../../plans/credit-demand";
@@ -61,7 +62,7 @@ export function quoteRunnerTagClearBankFunding(
   if (bank.length === 0) return undefined;
   const demand = createRunnerCreditDemand({
     demandId: "runner-defense-tag-clear-funding",
-    sourcePlanId: "p1gzjb6yfcv4zbzow512kexs33",
+    sourcePlanId: RUNNER_DEFENSE_PLAN_ID,
     purpose: "foreground_plan",
     priority: "acute_hard_plan_blocker",
     hardness: "hard",

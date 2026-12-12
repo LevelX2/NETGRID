@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -38,7 +39,7 @@ it("funds the publicly quoted draw tax before the defensive hand-buffer draw", (
   expect(decision.fallbackUsed).toBe(false);
   const portfolio = residentPlanPortfolioSnapshot(input)!;
   expect(portfolio.rootForegroundInstanceId).toBe(
-    "p1gzjb6yfcv4zbzow512kexs33",
+    expectedRunnerDefenseId,
   );
   expect(portfolio.executorInstanceId).toBe(portfolio.rootForegroundInstanceId);
   expect(

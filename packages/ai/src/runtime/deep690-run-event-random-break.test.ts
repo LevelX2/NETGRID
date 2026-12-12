@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../test-fixtures/current-plan-binding.test-support";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -82,7 +83,7 @@ describe("native P690 D115 run-event random-break hand buffer", () => {
     expect(selected.fallbackUsed).toBe(false);
     expect(selected.actionId).toBe("r8");
     expect(selected.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      "p1gzjb6yfcv4zbzow512kexs33",
+      expectedRunnerDefenseId,
     );
     expect(selected.decisionDebug?.planFirstDecision?.route).toMatchObject({
       actionId: selected.actionId,

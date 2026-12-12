@@ -541,8 +541,7 @@ describe("authoritative plan-first live runtime", () => {
           drawAllowed: true,
           tagClearFundingNeed: {
             needId: "runner-defense-tag-clear-funding",
-            // The input contract for tagClearFundingNeed requires this literal.
-            parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+            parentPlanInstanceId: runnerDefensePlanId,
             targetCredits: 2,
             currentCreditsAtRevalidation: 1,
             gap: 1,

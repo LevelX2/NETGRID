@@ -1,3 +1,4 @@
+import { RUNNER_DEFENSE_PLAN_ID } from "./defense-identity";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
@@ -176,7 +177,7 @@ function missingRunnerDiscardCoverage(
       ? [actionId]
       : input.legalActions.map((action) => action.actionId),
     owner: "plan_module",
-    planInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+    planInstanceId: RUNNER_DEFENSE_PLAN_ID,
     removalCondition,
   });
 }

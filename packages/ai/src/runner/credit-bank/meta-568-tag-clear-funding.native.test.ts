@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -58,7 +59,7 @@ it("funds the current Defense tag clear through Broker before losing the three e
     payload: { cardImplementationAbilityKey: "withdraw_credits" },
   });
   expect(result.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+    rootPlanInstanceId: expectedRunnerDefenseId,
     selectedPlan: { moduleId: "runner.credit_bank" },
     route: {
       actionId: result.actionId,
@@ -69,7 +70,7 @@ it("funds the current Defense tag clear through Broker before losing the three e
   expect(
     portfolio.instances.find((p) => p.moduleId === "runner.credit_bank"),
   ).toMatchObject({
-    parentInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+    parentInstanceId: expectedRunnerDefenseId,
     parentNeedId: "runner-defense-tag-clear-funding",
     moduleState: { phase: "cash_out", signal: { priorityClass: "P2" } },
   });

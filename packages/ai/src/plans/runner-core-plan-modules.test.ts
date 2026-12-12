@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../test-fixtures/current-plan-binding.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { type RunnerCorePlanDomain } from "./runner-core-plan-contracts";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -2163,7 +2164,7 @@ describe("Runner core plan modules", () => {
 
   it("funds active tag removal before spending on a persistent hazard counter", () => {
     const defense = coreModule("runner.defense_and_recovery");
-    const defenseId = defenseFundingParent();
+    const defenseId = expectedRunnerDefenseId;
     const gainCredit = candidate("gain-tag-clear-credit");
     const clearHazardCounter = candidate(
       "clear-trace-counter",
@@ -2225,7 +2226,7 @@ describe("Runner core plan modules", () => {
 
   it("builds an explicit last-click reaction reserve under confirmed damage pressure", () => {
     const defense = coreModule("runner.defense_and_recovery");
-    const defenseId = defenseFundingParent();
+    const defenseId = expectedRunnerDefenseId;
     const gainCredit = candidate("gain-reaction-credit");
     const runnerContext = context([gainCredit], {
       defense: {
@@ -2277,39 +2278,48 @@ describe("Runner core plan modules", () => {
     ]);
   });
 
-  it("fails closed when the defense funding need is stale or arithmetically incomplete", () => {
-    const defense = coreModule("runner.defense_and_recovery");
-    const defenseId = defenseFundingParent();
-    const gainCredit = candidate("gain-reaction-credit");
-    const [proposal] = defense.discover(
-      context([gainCredit], {
-        defense: {
-          reactionReserveNeed: {
-            needId: "runner-defense-reaction-reserve",
-            parentPlanInstanceId: defenseId,
-            targetCredits: 10,
-            currentCreditsAtRevalidation: 4,
-            gap: 5,
-            actionIds: ["gain-reaction-credit"],
-            revalidation: {
-              stateVersion: 9,
-              status: "defense_parent_open",
+  it.each(["parent", "version", "gap"])(
+    "rejects a reaction reserve with a wrong %s",
+    (fault) => {
+      const defense = coreModule("runner.defense_and_recovery");
+      const defenseId = expectedRunnerDefenseId;
+      const gainCredit = candidate("gain-reaction-credit");
+      const [proposal] = defense.discover(
+        context([gainCredit], {
+          defense: {
+            reactionReserveNeed: {
+              needId: "runner-defense-reaction-reserve",
+              parentPlanInstanceId:
+                fault === "parent"
+                  ? planInstanceIdForProposal({
+                      moduleId: "runner.economy",
+                      dedupeKey: "runner",
+                    })
+                  : defenseId,
+              targetCredits: 10,
+              currentCreditsAtRevalidation: 4,
+              gap: fault === "gap" ? 5 : 6,
+              actionIds: ["gain-reaction-credit"],
+              revalidation: {
+                stateVersion: fault === "version" ? 9 : 10,
+                status: "defense_parent_open",
+              },
+              evidenceCode: "runner_damage_locked_hand_reaction_reserve",
             },
-            evidenceCode: "runner_damage_locked_hand_reaction_reserve",
           },
-        },
-      }),
-    );
+        }),
+      );
 
-    expect(proposal).toMatchObject({
-      moduleId: defense.moduleId,
-      dedupeKey: "runner",
-      target: { kind: "player", id: "runner" },
-      phase: "build_reaction_reserve",
-      initialViability: "blocked",
-      blockers: [{ code: "invalid_reaction_reserve_need" }],
-    });
-  });
+      expect(proposal).toMatchObject({
+        moduleId: defense.moduleId,
+        dedupeKey: "runner",
+        target: { kind: "player", id: "runner" },
+        phase: "build_reaction_reserve",
+        initialViability: "blocked",
+        blockers: [{ code: "invalid_reaction_reserve_need" }],
+      });
+    },
+  );
 
   it("forgoes restricted run capacity when the required hand buffer cannot be built", () => {
     const defense = coreModule("runner.defense_and_recovery");
@@ -2705,18 +2715,6 @@ function remoteParent(supportNeedId: string) {
   );
 }
 
-// RunnerDefenseSignals requires this literal parent on every funding need.
-// Compare it to the real plan key here so a contract change fails at the binding.
-function defenseFundingParent() {
-  const id = planInstanceIdForProposal({
-    moduleId: "runner.defense_and_recovery",
-    dedupeKey: "runner",
-  });
-  if (id !== "p1gzjb6yfcv4zbzow512kexs33")
-    throw Error("Runner defense funding parent differs from its plan key");
-  return id as typeof id;
-}
-
 function coreModule(
   moduleId: string,
   rolesForDefinitionId?: (definitionId: number) => readonly string[],
@@ -2803,14 +2801,26 @@ function context(
         const boundScore = domain.installedAgendaScores?.find(
           (signal) => signal.actionId === value.actionId,
         );
-        if (!boundScore)
-          return { actionId: value.actionId, type: value.actionType };
+        if (!boundScore) {
+          const { clickCost, creditCost } = value.costProfile;
+          return {
+            actionId: value.actionId,
+            type: value.actionType,
+            side: value.actorSide,
+            expiresAtStateVersion: value.stateVersion,
+            costs: [
+              ...(clickCost === undefined ? [] : [{ clicks: clickCost }]),
+              ...(creditCost === undefined ? [] : [{ credits: creditCost }]),
+            ],
+          };
+        }
         value.sourceCardInstanceId = boundScore.sourceCardInstanceId;
         return {
           actionId: value.actionId,
           type: value.actionType,
           side: "runner",
           source: boundScore.sourceCardInstanceId,
+          costs: [],
           timingPoint: "runner_action.main",
           expiresAtStateVersion: boundScore.observedAtStateVersion,
           abilityRef: { sourceCardInstanceId: boundScore.sourceCardInstanceId },
@@ -2862,7 +2872,11 @@ function candidate(
     conditions: [],
     risks: [],
     constraints: [],
-    costProfile: { costKnownStatus: "known", additionalCosts: [] },
+    costProfile: {
+      costKnownStatus: "known",
+      additionalCosts: [],
+      ...(actionType === "gain_credit" ? { clickCost: 1 } : {}),
+    },
     timingProfile: {},
     boardContext: {
       source: "ai_decision_input",

@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, expect, it } from "vitest";
 import {
@@ -75,10 +76,10 @@ it("binds the native reactive grip replacement to the existing defense owner", (
   });
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     selectedPlan: { moduleId: "runner.defense_and_recovery" },
-    rootPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
-    leafExecutorInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+    rootPlanInstanceId: expectedRunnerDefenseId,
+    leafExecutorInstanceId: expectedRunnerDefenseId,
     route: {
-      stepId: "p1gzjb6yfcv4zbzow512kexs33:replace_damage",
+      stepId: `${expectedRunnerDefenseId}:replace_damage`,
     },
   });
 });

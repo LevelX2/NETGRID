@@ -1,3 +1,4 @@
+import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -90,7 +91,7 @@ describe("native trace eligibility of run-only money", () => {
       phase: "build_hand_buffer",
     });
     expect(p?.rootPlanInstanceId).toBe(
-      "p1gzjb6yfcv4zbzow512kexs33",
+      expectedRunnerDefenseId,
     );
     expect(p?.route).toMatchObject({
       actionId: d.actionId,
