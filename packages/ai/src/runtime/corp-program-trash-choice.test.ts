@@ -26,7 +26,12 @@ describe("rankCorpProgramTrashChoiceOptionIds", () => {
         choice.options,
         () => [],
       ),
-    ).toEqual({ optionIds: ["card_utility_1"], coverageStatus: "complete" });
+    ).toEqual({
+      optionIds: [
+        choice.options.find((o) => o.value === converted.instanceId)!.id,
+      ],
+      coverageStatus: "complete",
+    });
     delete converted.installedAsRunnerProgram;
     expect(
       rankCorpProgramTrashChoiceOptionIds(
@@ -40,6 +45,10 @@ describe("rankCorpProgramTrashChoiceOptionIds", () => {
   });
   it("binds the exact public encounter choice and distinguishes a compiled breaker from support", () => {
     const { input, action, choice } = fixture();
+    const breaker = input.playerView.opponent.rig!.find(
+      (card) =>
+        card.definitionId === syntheticCardDefinitionId("breaker_program"),
+    )!;
 
     expect(
       rankCorpProgramTrashChoiceOptionIds(
@@ -52,7 +61,26 @@ describe("rankCorpProgramTrashChoiceOptionIds", () => {
             ? ["icebreaker", "universal_breaker"]
             : ["icebreaker_support"],
       ),
-    ).toEqual({ optionIds: ["card_breaker_1"], coverageStatus: "complete" });
+    ).toEqual({
+      optionIds: [
+        choice.options.find((o) => o.value === breaker.instanceId)!.id,
+      ],
+      coverageStatus: "complete",
+    });
+  });
+
+  it("requires a removal projection even without rezzed ICE coverage", () => {
+    const { input, action, choice } = fixture();
+    delete choice.options[0]!.runnerProgramTrashQuote;
+    expect(() =>
+      rankCorpProgramTrashChoiceOptionIds(
+        input,
+        action,
+        choice,
+        choice.options,
+        () => [],
+      ),
+    ).toThrow(expect.objectContaining({ code: "missing_action_semantics" }));
   });
 
   it("rejects a trace-success source that falsely retains an active encounter", () => {
@@ -218,6 +246,29 @@ function fixture(): {
     legalActions: [],
   } as unknown as AiDecisionInput;
   const choice = input.playerView.pendingChoice!;
+  const rig = input.playerView.opponent.rig!;
+  for (const option of choice.options) {
+    const target = rig.find((card) => card.instanceId === option.value);
+    if (!target) throw new Error("Unbound program in choice fixture");
+    // No rezzed ICE contributes to coverage here. Each removal still has
+    // a distinct projected rig, even when both coverage losses are zero.
+    option.runnerProgramTrashQuote = {
+      schemaVersion: 1,
+      context: "after_program_removal_before_followup",
+      choiceId: choice.choiceId,
+      choiceSource: choice.source,
+      stateVersion: input.playerView.stateVersion,
+      optionId: option.id,
+      targetProgramInstanceId: target.instanceId,
+      status: "complete",
+      runnerRig: rig.filter((card) => card !== target),
+      servers: input.playerView.servers.map(({ id }) => ({
+        id,
+        root: [],
+        ice: [],
+      })),
+    };
+  }
   const action = {
     actionId: "cn",
     side: "corp",
