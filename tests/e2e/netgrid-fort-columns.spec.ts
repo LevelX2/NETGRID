@@ -40,6 +40,13 @@ test("Fort columns preserve positions, focus and separate installed Archives car
           const [selected, select] = useState(false);
           const [log, setLog] = useState(false);
           const [submitted, setSubmitted] = useState(0);
+          const [planning, setPlanning] = useState(false);
+          const [runResult, setRunResult] = useState("");
+          const offer = (id, serverId, bonus = false) => ({
+            actionId: id, side: "runner", type: "start_run", source: "basic_action",
+            label: "Run auf " + serverId, costs: bonus ? [] : [{clicks: 1}],
+            targetRequirements: [], payload: {serverId, bonusRunNoClick: bonus}
+          });
           const card = (id, known = true, type = "upgrade") =>
             known
               ? {
@@ -98,12 +105,15 @@ test("Fort columns preserve positions, focus and separate installed Archives car
               maxHandSize: 5,
             },
             opponent: { handCount: 5, maxHandSize: 5, deckCount: 32, discardCount: 1 },
-            run: {
+            run: planning ? undefined : {
               phase: "encounter_ice",
               attackedServerId: "rd",
               position: { kind: "ice", serverId: "rd", iceIndex: 1 },
             },
-            legalActions: [],
+            legalActions: planning ? [
+              offer("direct", "hq"), offer("free", "rd", true), offer("standard", "r1"),
+              {...offer("wilson", "r1"), source: "wilson"},
+            ] : [],
           };
           return (
             <IntlProvider
@@ -121,6 +131,8 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                     <button onClick={() => setLocale("fr")}>FR</button>
                     <button onClick={() => setLocale("en")}>EN</button>
                     <output data-testid="submitted">{submitted}</output>
+                    <button onClick={() => setPlanning(!planning)}>Plan</button>
+                    <output data-testid="run-result">{runResult}</output>
                     <button onClick={() => setSide("corp")}>Corp</button>
                     <ActiveServerGrid
                       view={view}
@@ -144,7 +156,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                           ? { onSelect: () => request(null) }
                           : {}
                       }
-                      onAction={noop}
+                      onAction={a => setRunResult(a.actionId)}
                       onFocus={noop}
                       onActionContextSelect={noop}
                       activeRunTargetIds={["rd"]}
@@ -152,9 +164,9 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                       viewedApproachIceId={null}
                       viewedInstalledExposeCardId={null}
                       exposedCardHighlightIds={new Set()}
-                      runActionForServer={() => null}
+                      showRunActions
                       scoreAreaCardsBySide={() => []}
-                      onSelectActionContext={noop}
+                      onSelectActionContext={context => setRunResult("select-" + context.id)}
                     />
                     {phone ? (
                       <PhoneBoardBar
@@ -221,6 +233,44 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   }
   const row = page.locator(".fortScroller");
   await expect(row.locator("article")).toHaveCount(9);
+  const chooser = page.locator(".fortNav select");
+  await expect(chooser).toBeVisible();
+  await expect(
+    row.locator(".serverContextButton > .zoneIdentityIcon"),
+  ).toHaveCount(9);
+  for (const [server, icon] of [
+    ["hq", "building-2"],
+    ["rd", "flask-conical"],
+    ["archives", "clipboard"],
+    ["r1", "shield"],
+  ]) {
+    await expect(
+      row.locator(
+        `[data-server-id="${server}"] .serverContextButton .lucide-${icon}`,
+      ),
+    ).toBeVisible();
+  }
+  await page.setViewportSize({ width: 2400, height: 900 });
+  await expect(chooser).toHaveCount(0);
+  await expect(page.locator(".fortRunLink")).toBeVisible();
+  await expect(row.getByTestId("server-run-action")).toHaveCount(0);
+  const plan = page.getByRole("button", { name: "Plan", exact: true });
+  await plan.click();
+  const start = (id: string) =>
+    row.locator(`[data-server-id="${id}"] .serverRunButton`);
+  const resultLabel = page.getByTestId("run-result");
+  await expect(start("archives")).toBeDisabled();
+  await expect(start("hq").locator(".costActionIcon")).toBeVisible();
+  await start("hq").click();
+  await expect(resultLabel).toHaveText("direct");
+  await expect(start("rd").locator(".costActionIcon")).toHaveCount(0);
+  await start("rd").click();
+  await expect(resultLabel).toHaveText("free");
+  await start("r1").click();
+  await expect(resultLabel).toHaveText("select-r1");
+  await plan.click();
+  await page.setViewportSize({ width: 1100, height: 740 });
+  await expect(chooser).toBeVisible();
   const ice = row.locator('article[data-server-id="rd"] .iceCardSlot');
   await expect(ice.locator(".cardPositionBadge")).toHaveText(["1", "2", "3"]);
   await expect(ice.nth(1).locator(".runPositionFrame")).toBeVisible();
@@ -229,9 +279,9 @@ test("Fort columns preserve positions, focus and separate installed Archives car
     .locator(".cardBackImage")
     .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).b);
   expect(rotation).toBeCloseTo(-1);
-  const start = (await ice.first().boundingBox())!;
-  expect(start.width).toBeGreaterThan(start.height);
-  expect((await ice.last().boundingBox())!.y).toBeGreaterThan(start.y);
+  const firstIce = (await ice.first().boundingBox())!;
+  expect(firstIce.width).toBeGreaterThan(firstIce.height);
+  expect((await ice.last().boundingBox())!.y).toBeGreaterThan(firstIce.y);
 
   const open = row.locator('[data-server-id="r1"] .fortExpand');
   await open.click();

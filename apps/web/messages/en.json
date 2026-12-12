@@ -1929,6 +1929,9 @@
       "laneEmpty": "{lane} empty",
       "currentIce": "Current ICE",
       "startAction": "Start {action}",
+      "runShort": "Run",
+      "chooseRun": "Choose a run on {server}",
+      "runUnavailable": "Run on {server} currently unavailable",
       "hiddenCorpHq": "Corp HQ: {count}, hidden cards",
       "emptyHq": "No cards in HQ."
     },

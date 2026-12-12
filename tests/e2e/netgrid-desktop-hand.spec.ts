@@ -5,11 +5,74 @@ import { expect, test, type Page } from "@playwright/test";
 
 import {
   createHumanVsHumanLobby,
+  createHumanVsAiGame,
   joinHumanVsHumanLobby,
   readyAndWaitForActive,
 } from "./helpers/match-flow";
 
 const desktop = { width: 1440, height: 800 };
+
+test("Runner starts a legal HQ run directly from the playmat", async ({
+  page,
+}) => {
+  await page.setViewportSize(desktop);
+  await createHumanVsAiGame(page, "v1-0-7-ai-desktop");
+  await openHandOptions(page);
+  await page.getByRole("button", { name: "Spielmatte", exact: true }).click();
+  await page.getByRole("checkbox", { name: /Spielerleisten/ }).check();
+  await returnToGame(page);
+  const run = (id: string) =>
+    page.locator(`article[data-server-id="${id}"] .serverRunButton`);
+  for (const id of ["hq", "rd", "archives"]) {
+    await expect(run(id)).toBeEnabled();
+    await expect(run(id).locator(".serverRunGlyph svg")).toBeVisible();
+    await expect(run(id)).toHaveText("Run");
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(run("hq")).toHaveAccessibleName(/Run auf HQ starten/);
+  await run("hq").click();
+  await expect(page.locator('article[data-server-id="hq"]')).toHaveClass(
+    /activeRunTarget/,
+  );
+  await expect(page.locator(".fortRunLink")).toContainText("HQ");
+});
+
+async function checkPinnedRails(page: Page) {
+  // Give both scroll areas enough content without advancing either player's turn.
+  const extra = await page.addStyleTag({
+    content: `
+    .boardPanel { min-height: 2200px }
+    .chronicleList::after { content: ""; display: block; height: 1900px }
+  `,
+  });
+  const list = page.locator(".rightRail .chronicleList");
+  await expect(list).toBeVisible();
+  await list.evaluate((el) => {
+    el.scrollTop = 124;
+  });
+  for (const y of [400, 900]) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
+    const header = (await page.locator(".activeMatchChrome").boundingBox())!;
+    const footer = (await page.locator(".handValues").boundingBox())!;
+    for (const selector of [".main > .sidePanel", ".main > .rightRail"]) {
+      const box = (await page.locator(selector).boundingBox())!;
+      expect(box.y - header.y - header.height).toBeCloseTo(10, 0);
+    }
+    const rail = (await page.locator(".main > .rightRail").boundingBox())!;
+    expect(rail.y + rail.height).toBeLessThanOrEqual(footer.y);
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(124);
+  }
+  const before = (await list.boundingBox())!.height;
+  const toggle = page.locator(".rightRail .previewToggle");
+  if ((await toggle.getAttribute("aria-expanded")) === "true") {
+    await toggle.click();
+    expect((await list.boundingBox())!.height).toBeGreaterThan(before);
+    await toggle.click();
+  }
+  await extra.evaluate((el) => (el as HTMLStyleElement).remove());
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
 
 async function openHandOptions(page: Page) {
   await page.getByRole("button", { name: "Optionen öffnen" }).click();
@@ -299,6 +362,36 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
       ).toHaveCount(0);
       await expect(page.locator(".playerBar .turnActionHeader")).toHaveCount(1);
       await expect(page.locator(".sidePanel .turnActionTools")).toBeVisible();
+      await expect(
+        page.locator(".sidePanel .actionPanelFloatToggle"),
+      ).toBeVisible();
+      await expect(
+        page.locator(".priorityHoldToggle[aria-pressed]"),
+      ).toHaveCount(1);
+      await expect(
+        lower.locator(".priorityHoldToggle[aria-pressed]"),
+      ).toBeVisible();
+      await expect(upper.getByTestId("match-clock")).toBeVisible();
+      await expect(
+        page.locator(".boardPanel .clockCluster, .fortNav select"),
+      ).toHaveCount(0);
+      const balance = lower.getByTestId("credit-badge");
+      await expect(balance.locator(".cardCreditCounterIcon")).toBeVisible();
+      await expect(balance.locator(".statValue")).toHaveText(/^\d+$/);
+      await expect(balance.locator("[data-credit-amount]")).toHaveCount(0);
+      await balance.hover();
+      const help = page.locator(".statHelpTooltipFloating");
+      await expect(help).toBeVisible();
+      expect(
+        await help.evaluate((el) => Number(getComputedStyle(el).zIndex)),
+      ).toBeGreaterThan(
+        await page
+          .locator(".desktopHandPanel")
+          .evaluate((el) => Number(getComputedStyle(el).zIndex)),
+      );
+      await lower.locator(".priorityHoldToggle").hover();
+      await expect(page.locator(".priorityHoldTooltip")).toBeVisible();
+      await page.mouse.move(1, 1);
       await expect(lower.locator(".desktopHandCount")).toHaveCount(1);
       const handSize = (await lower
         .locator(".desktopHandCount")
@@ -326,6 +419,7 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
         .getByTestId("known-card")
         .count();
       expect(count).toBeGreaterThan(0);
+      await checkPinnedRails(page);
       await openHandOptions(page);
       await page
         .getByRole("button", { name: "Klassisch", exact: true })

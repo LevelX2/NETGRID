@@ -76,6 +76,12 @@ gespeichert.
 
 ## Chronik und visuelle Zustandsmarkierungen
 
+Ab 1181 Pixel Breite halten Aktionsbereich und rechte Seitenleiste beim
+Scrollen unter der sichtbaren Kopfzeile einschließlich Spielerleiste.
+Ab zusätzlich 640 Pixel Höhe nutzt die rechte Seitenleiste den Platz bis
+zur Fußleiste. Die Chronik scrollt unabhängig vom Spielfeld. Einklappen
+der Vorschau gibt der Chronik mehr Platz.
+
 Der Chronikknopf im aktiven Spiel schaltet zyklisch zwischen Aus, Breit,
 Mittel und Schmal und steuert die gemeinsame Seitenleiste für Kartenvorschau
 und Spielchronik. Ohne gültige gespeicherte Auswahl ist der Anfangszustand

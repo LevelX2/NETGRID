@@ -1868,6 +1868,9 @@
       "laneEmpty": "{lane} vide",
       "currentIce": "Actuel ICE",
       "startAction": "Démarrer {action}",
+      "runShort": "Pirater",
+      "chooseRun": "Choisir le piratage de {server}",
+      "runUnavailable": "Piratage de {server} indisponible pour le moment",
       "hiddenCorpHq": "Corp HQ : {count}, cartes cachées",
       "emptyHq": "Aucune carte dans HQ."
     },

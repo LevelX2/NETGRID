@@ -169,7 +169,10 @@ export function OpponentActionOverlay({
               after,
             })}
           >
-            <span className="creditCoin" aria-hidden="true" />
+            <span
+              className="cardCreditCounterIcon balanceCreditIcon"
+              aria-hidden="true"
+            />
             {creditChanges.length > 1 || side !== cue.actor ? sideLabel : null}
             <span>{before}</span>
             <span>→</span>
