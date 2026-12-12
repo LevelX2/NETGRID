@@ -42,14 +42,16 @@ describe("match Manhunt exact decision checkpoints", () => {
     const result = runAiDecisionCheckpoint(checkpoint);
 
     expect(result.ok, result.message).toBe(true);
+    const campaign = result.selectedAction!.source;
     const initial = structuredClone(checkpoint.engine.testOnlyGameState);
+    expect(initial.cardInstances[campaign]?.definitionId).toBe(521);
     initial.eventLog = structuredClone(checkpoint.engine.eventPrefix);
     let state = initial;
     for (let index = 0; index < 3; index++) {
       const action = getLegalActions(state, "corp").find((candidate) =>
         index === 0
           ? candidate.actionId === result.decision!.actionId
-          : candidate.source === "c37y" &&
+          : candidate.source === campaign &&
             (index === 1
               ? candidate.type === "rez_card"
               : candidate.payload?.cardImplementationTakesHostedCredits ===
@@ -181,7 +183,6 @@ describe("match Manhunt exact decision checkpoints", () => {
         new Set([AUDIT_OF_CALL_RECORDS, URBAN_RENEWAL]),
       );
       restoreCorpScoredAgendaToRd(fixture);
-      fixture.expectation = campaignDevelopmentExpectation();
     });
 
     const result = runAiDecisionCheckpoint(noVisibleKillPair);
@@ -228,29 +229,7 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
   const checkpoint = bindHistoricalRunEventCadence(
     structuredClone(value) as unknown as AiDecisionCheckpointV1,
   );
-  if (value === cp05Json)
-    checkpoint.expectation = campaignDevelopmentExpectation();
   return checkpoint;
-}
-
-function campaignDevelopmentExpectation(): AiDecisionCheckpointV1["expectation"] {
-  return {
-    ...(structuredClone(cp05Json) as unknown as AiDecisionCheckpointV1).expectation,
-    acceptableActions: [
-      {
-        actionId:
-          "cc.c37y.r1.c37y",
-      },
-    ],
-    planExecution: {
-      acceptablePlanKinds: ["corp.economy"],
-      acceptableCapabilities: ["develop_or_convert_corp_economy"],
-      requiredAssessmentEvidence: [
-        "corp_visible_economy_campaign:install:r1:protected_contestable",
-      ],
-      forbiddenPlanKinds: ["corp.execute_punish_sequence"],
-    },
-  };
 }
 
 function mutateFixture(

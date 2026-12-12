@@ -22,9 +22,12 @@ describe("Manhunt execution refinement exact decision checkpoints", () => {
   it.each([cp04Json, cp05Json])(
     "keeps concealed Runner background closed in capture $checkpointId",
     (json) => {
-      expectConcealedRunnerFutureQuotesClosed(
-        structuredClone(json) as unknown as AiDecisionCheckpointV1,
-      );
+      const original = structuredClone(
+        json,
+      ) as unknown as AiDecisionCheckpointV1;
+      expectConcealedRunnerFutureQuotesClosed(original);
+      const result = runAiDecisionCheckpoint(original);
+      expect(result.ok, diagnostic(result)).toBe(true);
     },
   );
   it("reacts to repeated R&D access before opening another remote", () => {
@@ -79,6 +82,7 @@ describe("Manhunt execution refinement exact decision checkpoints", () => {
     const result = runAiDecisionCheckpoint(fixture(cp04Json));
 
     expect(result.ok, diagnostic(result)).toBe(true);
+    expectFundedStaging(result);
   });
 
   it("draws toward missing R&D defense when City Surveillance has no legal punish route", () => {
@@ -108,6 +112,7 @@ describe("Manhunt execution refinement exact decision checkpoints", () => {
     const result = runAiDecisionCheckpoint(fixture(cp05Json));
 
     expect(result.ok, diagnostic(result)).toBe(true);
+    expectFundedStaging(result);
     expect(result.decision?.decisionDebug?.planKind).toBe(
       "corp.defend_servers",
     );
@@ -188,9 +193,22 @@ const URBAN_RENEWAL = 519;
 
 function fixture(value: unknown): AiDecisionCheckpointV1 {
   const checkpoint = structuredClone(value) as AiDecisionCheckpointV1;
-  return value === cp04Json || value === cp05Json
-    ? withPublicRunnerRigCompanion(checkpoint)
-    : checkpoint;
+  if (value !== cp04Json && value !== cp05Json) return checkpoint;
+  const companion = withPublicRunnerRigCompanion(checkpoint);
+  companion.expectation = {
+    acceptableActions: [
+      {
+        type: "install_card",
+        sourceDefinitionId: 491,
+        targetServerId: "new_remote",
+      },
+    ],
+    planExecution: {
+      acceptablePlanKinds: ["corp.defend_servers"],
+      acceptableCapabilities: ["improve_remote_protection_path"],
+    },
+  };
+  return companion;
 }
 
 function mutateFixture(
@@ -299,4 +317,22 @@ function diagnostic(result: AiDecisionCheckpointRunResult): string {
     lastEvent: result.input.eventTail.at(-1)?.publicPayload,
     scoreBreakdown: result.decision?.decisionDebug?.scoreBreakdown,
   });
+}
+
+function expectFundedStaging(
+  result: ReturnType<typeof runAiDecisionCheckpoint>,
+) {
+  const action = result.selectedAction!;
+  expect(action).toMatchObject({
+    costs: [{ clicks: 1 }],
+    payload: {
+      placement: "ice",
+      postInstallRezQuoteComplete: true,
+      postInstallRezQuoteFinalCredits: 3,
+    },
+  });
+  expect(result.input.playerView.own.credits).toBeGreaterThanOrEqual(3);
+  expect(result.decision?.evidence).toContain(
+    `plan_assessment_evidence:corp_layered_remote_ice_staging:remote:strategic-score-remote:new_remote:${action.actionId}:layers_0:unrezzed_0:rez_gap_0`,
+  );
 }

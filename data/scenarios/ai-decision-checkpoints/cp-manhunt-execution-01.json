@@ -4157,7 +4157,9 @@
   "expectation": {
     "forbiddenActions": [
       {
-        "actionId": "cc.c2v9.new_remote.c2v9"
+        "type": "install_card",
+        "sourceDefinitionId": 464,
+        "targetServerId": "new_remote"
       }
     ]
   },
