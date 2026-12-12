@@ -144,6 +144,22 @@ vollständigen Effekt. Einmal durchwischen verwendet „Ziehe 3 Karten“ bezieh
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
 verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
 
+Bei mehreren Zahlungen für dieselbe Programminstallation wählt der Runner
+zuerst Installationsart und Ziel, dann die Zahlung. Eine einzige angebotene
+Zahlung bleibt direkt ausführbar. Bei gleichen Karten nennt die Überschrift
+den gemeinsamen Namen. Die Zeilen zeigen pro verwendeter Kopie die Markierung
+aus dem Rig und den Betrag, etwa „#1: 1 Bit + #2: 1 Bit“. Der Tooltip nennt
+die vollständigen Kartennamen. Die Zuordnung folgt den Instanzen in
+`runnerInstallPaymentSourceIds` und den zugehörigen Beträgen in
+`runnerInstallPaymentSourceAmounts`. Die Reihenfolge der Zahlungsquellen
+bestimmt keine Kartennummer. Erst die Wahl einer Zahlung sendet die
+unveränderte Aktion.
+
+Gleichnamige Hosts tragen dieselben Nummern wie im Rig. Beide Spielersichten
+zeigen auch die Gäste eines gehosteten Daemons unter ihrem direkten Host.
+`features/cards/card-action-install-menu.test.tsx` prüft native und nummerierte
+Angebote, die Abbuchung, verschachtelte Hosts und die Chronik in DE/EN/FR.
+
 Überlastungsfähigkeiten mit Creditgewinn und anschließendem Run, etwa
 Vorschuss, bündeln ihre angebotenen Fortvarianten in zwei Menüstufen. Die
 erste Stufe bietet die normale Creditaktion und den reinen Navigationseintrag

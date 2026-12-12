@@ -156,7 +156,7 @@ describe("Proteus Phase 8c Viral Breeding Ground", () => {
     ).toBe(hashState(state));
   });
 
-  it("opens a Corp access choice to return installed Runner programs and trash hosted programs", () => {
+  it.each([false, true])("counts daemon trash (nested=%s)", (nested) => {
     let state = createGame({
       seed: "proteus-8c-vbg-access",
       setupMode: "completed",
@@ -179,15 +179,17 @@ describe("Proteus Phase 8c Viral Breeding Ground", () => {
     server.root.unshift(agendaId);
     const daemonId = "proteus_8c_succubus" as CardInstanceId;
     const hostedId = "proteus_8c_dwarf" as CardInstanceId;
-    state.cardInstances[daemonId] = runnerProgram(
-      daemonId,
-      281,
-    );
+    const innerId = "proteus_8c_afreet" as CardInstanceId;
+    state.cardInstances[daemonId] = runnerProgram(daemonId, 281);
     state.cardInstances[hostedId] = runnerProgram(
       hostedId,
       233,
-      daemonId,
+      nested ? innerId : daemonId,
     );
+    if (nested) {
+      state.cardInstances[innerId] = runnerProgram(innerId, 213, daemonId);
+      state.runner.rig.programs.push(innerId);
+    }
     state.runner.rig.programs.push(daemonId, hostedId);
     state.activeSide = "runner";
     state.phase = "run";
@@ -226,7 +228,7 @@ describe("Proteus Phase 8c Viral Breeding Ground", () => {
     expect(state.pendingChoice).toMatchObject({
       side: "corp",
       kind: "select_cards",
-      maxSelections: 2,
+      maxSelections: nested ? 3 : 2,
     });
     const daemonOptionId = state.pendingChoice?.options.find(
       (option) => option.value === daemonId,
@@ -241,12 +243,13 @@ describe("Proteus Phase 8c Viral Breeding Ground", () => {
 
     expect(state.runner.grip).toContain(daemonId);
     expect(state.runner.heap).toContain(hostedId);
+    if (nested) expect(state.runner.heap).toContain(innerId);
     expect(state.runner.rig.programs).not.toContain(daemonId);
     expect(state.runner.rig.programs).not.toContain(hostedId);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       hiddenZoneAction: "proteus_return_installed_runner_programs_to_grip",
       returnedProgramCount: 1,
-      daemonHostedTrashCount: 1,
+      daemonHostedTrashCount: nested ? 2 : 1,
     });
     expect(
       replayEvents(initial, state.eventLog.slice(initial.eventLog.length))

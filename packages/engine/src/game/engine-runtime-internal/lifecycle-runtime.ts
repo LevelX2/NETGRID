@@ -330,8 +330,9 @@ export function createLifecycleRuntime(
       const hostedIds = deps.hostedCardsOn(state, cardId);
       for (const hostedId of hostedIds) {
         if (!state.runner.rig.programs.includes(hostedId)) continue;
+        const before = state.runner.rig.programs.length;
         trashRunnerInstalledCardToHeap(state, hostedId);
-        daemonHostedTrashCount += 1;
+        daemonHostedTrashCount += before - state.runner.rig.programs.length;
       }
       returnedDefinitionIds.push(deps.definitionFor(state, cardId).id);
       returnRunnerInstalledCardToGrip(state, cardId);
