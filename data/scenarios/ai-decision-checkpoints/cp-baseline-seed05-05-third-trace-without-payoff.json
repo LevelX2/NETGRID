@@ -47726,7 +47726,11 @@
     "contractKind": "correctness",
     "acceptableActions": [
       {
-        "actionId": "cb"
+        "type": "gain_credit"
+      },
+      {
+        "type": "advance_card",
+        "sourceDefinitionId": 402
       }
     ],
     "forbiddenActions": [
@@ -47737,13 +47741,12 @@
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "corp.economy"
+        "corp.economy",
+        "corp.score_agenda"
       ],
       "acceptableCapabilities": [
-        "develop_or_convert_corp_economy"
-      ],
-      "requiredAssessmentEvidence": [
-        "corp_score_protection_funding_gap:r2:1"
+        "develop_or_convert_corp_economy",
+        "advance_score_agenda"
       ]
     }
   },

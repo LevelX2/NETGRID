@@ -9144,25 +9144,20 @@
     }
   },
   "expectation": {
-    "forbiddenActions": [
+    "acceptableActions": [
       {
         "type": "draw_card"
       }
     ],
-    "acceptableActions": [
-      {
-        "type": "gain_credit"
-      }
-    ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "runner.economy"
+        "runner.rig_and_coverage"
       ],
       "acceptableCapabilities": [
-        "gain_general_liquid_credits"
+        "draw_for_answer_breaker_sentry"
       ],
       "requiredAssessmentEvidence": [
-        "runner_development_funding:card:c97"
+        "runner_known_path_coverage_project:rd"
       ]
     }
   },

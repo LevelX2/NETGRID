@@ -35157,7 +35157,6 @@
     ],
     "runTargets": [
       {
-        "actionId": "r1.c1ma.rd.c1ma.activated.341",
         "targetServerId": "rd",
         "pathPassability": "reachable",
         "pathCost": 27,
@@ -35167,7 +35166,12 @@
           "visible_ice_hazard:trace_damage",
           "run_target_route_funding_gap:12",
           "visible_corp_max_trace_funding_gap:7"
-        ]
+        ],
+        "action": {
+          "type": "activated_card_ability",
+          "sourceDefinitionId": 262,
+          "targetServerId": "rd"
+        }
       }
     ]
   },

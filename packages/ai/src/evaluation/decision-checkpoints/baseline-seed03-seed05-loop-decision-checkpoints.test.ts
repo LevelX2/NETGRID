@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 
 import brokerOverTargetJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-baseline-seed03-01-broker-over-target.json";
@@ -43,23 +44,39 @@ describe("baseline seed 03 and seed 05 exact loop checkpoints", () => {
     ],
   ])("%s", (_label, json) => {
     const checkpoint = fixture(json);
-    if (json === thirdTraceWithoutPayoffJson) {
-      // The current exact protection path already permits advancement. Keep
-      // the original no-conversion-tag veto, rather than forcing one old
-      // financing click before valid score progress.
-      checkpoint.expectation.acceptableActions = [
-        { type: "gain_credit" },
-        { type: "advance_card" },
-      ];
-      checkpoint.expectation.planExecution = {
-        acceptablePlanKinds: ["corp.economy", "corp.score_agenda"],
-        acceptableCapabilities: [
-          "develop_or_convert_corp_economy",
-          "advance_score_agenda",
-        ],
-      };
+    const result = expectCheckpointToPass(checkpoint);
+    if (json === postRemediationNewsgroupLoopJson) {
+      const { action } = expectCurrentPlanBinding(
+        result.input,
+        result.decision!,
+        { root: "runner.contest_remote", executor: "runner.contest_remote" },
+      );
+      expect(action).toMatchObject({
+        costs: [{ clicks: 1, credits: 2 }],
+        payload: { abilityId: "pay_to_remove_run_lock" },
+      });
     }
-    expectCheckpointToPass(checkpoint);
+    if (json === backgroundBankYieldsJson) {
+      const { action } = expectCurrentPlanBinding(
+        result.input,
+        result.decision!,
+        { root: "runner.contest_remote", executor: "runner.economy" },
+      );
+      expect(action).toMatchObject({
+        costs: [{ clicks: 1 }],
+        payload: { effectKind: "gain_credits", gainCreditsAmount: 2 },
+      });
+    }
+    if (json === thirdTraceWithoutPayoffJson) {
+      const advancing = result.selectedAction!.type === "advance_card";
+      expect(result.decision?.decisionDebug?.planKind).toBe(
+        advancing ? "corp.score_agenda" : "corp.economy",
+      );
+      if (advancing)
+        expect(result.selectedAction?.costs).toEqual([
+          { clicks: 1, credits: 1 },
+        ]);
+    }
   });
 
   it("installs recurring economy while the runner is below reserve", () => {
@@ -71,7 +88,8 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
   return structuredClone(value) as AiDecisionCheckpointV1;
 }
 
-function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1): void {
+function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1) {
   const result = runAiDecisionCheckpoint(checkpoint);
   expect(result.ok, `${result.code ?? "ok"}: ${result.message}`).toBe(true);
+  return result;
 }

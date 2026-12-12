@@ -29044,13 +29044,17 @@
     ],
     "runTargets": [
       {
-        "actionId": "r1.c1m9.rd.c1m9.activated.341",
         "targetServerId": "rd",
         "pathPassability": "blocked_by_visible_damage_hand_buffer",
         "recommendation": "draw_for_damage_buffer",
         "requiredEvidence": [
           "run_action_projection_access_replacement:private_look_top_rd"
-        ]
+        ],
+        "action": {
+          "type": "activated_card_ability",
+          "sourceDefinitionId": 262,
+          "targetServerId": "rd"
+        }
       }
     ]
   },

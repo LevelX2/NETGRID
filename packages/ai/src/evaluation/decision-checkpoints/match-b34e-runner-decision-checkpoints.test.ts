@@ -76,6 +76,21 @@ describe("match B34E runner decision checkpoints", () => {
     }
   });
 
+  it("draws for a missing Sentry answer on the known R&D path at D97", () => {
+    const checkpoint = fixture(productiveD97Json);
+    const result = expectCheckpointToPass(checkpoint);
+    expect(result.selectedAction).toMatchObject({
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+    });
+    expect(result.input.playerView.own.clicks).toBe(1);
+    expect(
+      result.input.playerView.servers
+        .find((s) => s.id === "rd")
+        ?.ice.filter((c) => c.rezzed).length,
+    ).toBeGreaterThan(0);
+  });
+
   it("keeps answer draw available before an urgent remote contest", () => {
     expectCheckpointToPass(fixture(remoteAnswerDrawD104Json));
   });
