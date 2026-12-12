@@ -2519,6 +2519,11 @@
       }
     },
     "details": {
+      "iceReserve_opened": "{source} : {target} peut être installé en position la plus intérieure de {server} avant l’accès.",
+      "iceReserve_prepared": "{source} : {target} est mis de côté face visible à {server} comme pièce de rechange inactive.",
+      "iceReserve_declined": "{source} : {target} reste une pièce de rechange ; aucune installation à {server}.",
+      "iceReserve_installed": "{source} : {target} installé en position la plus intérieure de {server} (GLACE 1) pour {credits} crédits. Le Runner s’en approche ; la GLACE reste non activée.",
+      "iceReserve_returned": "{source} quitte l’installation : {target} retourne aux Archives face visible.",
       "programReserve_opened": "{source} : préparer un programme de la pile de défausse comme pièce de rechange ?",
       "iceMeasurement_prepared": "{source} : mesure de {server}, glace {position} ({target}) préparée ; {amount} force lors de la première rencontre avec la cible au prochain piratage.",
       "iceMeasurement_replaced": "{source} : mesure précédente remplacée par {server}, glace {position} ({target}) ; {amount} force lors de la première rencontre avec la cible au prochain piratage.",

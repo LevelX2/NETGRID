@@ -1,4 +1,5 @@
 import { bindRunnerSparePartMemoryCoverage } from "../runner/rig-coverage/coverage-spare-part-memory";
+import { isCorpIceReserveChoice } from "../corp/defense/ice-reserve";
 import { runnerInstalledCardCostExclusion } from "../runner/economy/installed-card-cost-assessment";
 import { corpPrintedDrawChoiceSignal } from "../corp/hand-management/printed-draw-choice";
 import { isRunnerInstalledExposureChoice } from "../runner/expose-information/expose-installed-choice-plan";
@@ -4428,6 +4429,7 @@ function resolveEngineWindow(
       "ice_encounter.optional_counter_subroutine" ||
     context.input.playerView.pendingChoice?.source ===
       "ice_encounter.optional_strength_counter" ||
+    isCorpIceReserveChoice(context.input) ||
     context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_root_to_hq" ||
     context.input.playerView.pendingChoice?.source ===

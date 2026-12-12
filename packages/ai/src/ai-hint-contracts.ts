@@ -28,6 +28,11 @@ export type AiCardHint = AiHintOntologyExtension & {
     actions: number;
     memoryBonus: number;
   };
+  iceReserve?: {
+    capabilityKey: Parameters<typeof canonicalCapabilityId>[1];
+    installDiscount: number;
+    prepareActions: 1;
+  };
   programReserve?: {
     capabilityKey: Parameters<typeof canonicalCapabilityId>[1];
     server: "archives" | "hq" | "rd";

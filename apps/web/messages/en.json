@@ -2599,6 +2599,11 @@
       }
     },
     "details": {
+      "iceReserve_opened": "{source}: {target} may be installed innermost at {server} before access.",
+      "iceReserve_prepared": "{source}: {target} is set aside face up at {server} as an inactive spare part.",
+      "iceReserve_declined": "{source}: {target} remains a spare part; no installation at {server}.",
+      "iceReserve_installed": "{source}: installed {target} innermost at {server} (ICE 1) for {credits} credits. The Runner approaches it; it remains unrezzed.",
+      "iceReserve_returned": "{source} ceased to be installed: {target} returns to Archives face up.",
       "programReserve_opened": "{source}: Prepare a program from the heap as a spare part?",
       "iceMeasurement_prepared": "{source}: Measurement of {server}, ice {position} ({target}) prepared; {amount} strength at the first target encounter in the next run.",
       "iceMeasurement_replaced": "{source}: Previous measurement replaced with {server}, ice {position} ({target}); {amount} strength at the first target encounter in the next run.",

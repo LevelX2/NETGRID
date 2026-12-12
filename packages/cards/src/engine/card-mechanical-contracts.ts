@@ -196,6 +196,17 @@ export type CardMechanicalDefinition = {
     duration: "current_run";
     visibility: "public";
   };
+  /** Public inactive ICE bound to a source, deployed at the final fort window. */
+  corpIceReserve?: {
+    fromZone: "archives";
+    target: "ice";
+    capacity: 1;
+    prepareActions: 1;
+    installWindow: "before_successful_run_finalizes_on_this_fort";
+    installDiscount: number;
+    onSourceLeave: "return_to_archives_faceup";
+    visibility: "public";
+  };
   /** Open, inactive, source-bound reserve; normal program installation after a turn boundary. */
   runnerProgramReserve?: {
     trigger: "successful_run";
@@ -356,6 +367,7 @@ type AddressableMechanicalFamilyKey =
   | "runnerCounterEffects"
   | "runnerEventLongtail"
   | "runnerEventTargetedEffect"
+  | "corpIceReserve"
   | "runnerProgramReserve"
   | "runnerSparePartMemory"
   | "runnerProgramSwap"
@@ -417,6 +429,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "icebreakerSubtypeChange"
     | "runnerRunStrengthBoost"
     | "runnerEventTargetedEffect"
+    | "corpIceReserve"
     | "runnerProgramReserve"
     | "runnerSparePartMemory"
     | "runnerProgramSwap"

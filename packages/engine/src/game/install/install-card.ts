@@ -1,6 +1,7 @@
 import {
   insertCorpIceAtPosition,
   normalHqIceInstallIndex,
+  placeCorpIce,
 } from "./corp-ice-placement";
 import { assertProgramReserveInstall } from "./program-reserve-state";
 import {
@@ -740,19 +741,13 @@ export function finalizeCorpIceInstallAfterExternalPayment(
     throw new Error("Der externe Corp-ICE-Installpfad braucht ICE.");
 
   assertCorpIceInstallAllowed(definition, server);
-  host.zones.removeFromAllZones(cardId);
-  insertCorpIceAtPosition(
+  placeCorpIce(
+    host.state,
     server,
     cardId,
     options.index ??
       (options.placement === "innermost" ? 0 : server.ice.length),
   );
-  host.state.cardInstances[cardId] = {
-    ...host.cards.mustInstance(cardId),
-    faceup: false,
-    rezzed: false,
-    zone: { side: "corp", zone: "serverIce", serverId: server.id },
-  };
   if (host.state.activeSide === "corp")
     ensureCorpTurnFlags(host.state).installedIceThisTurn = true;
   host.corp.expireScoredAgendaInstallRezCreditAbilities();

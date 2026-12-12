@@ -2,6 +2,10 @@ import {
   selectedUpgradeExchange,
   upgradeExchangeSource,
 } from "../corp/hand-management/upgrade-exchange";
+import {
+  selectedDefenseIceReserve,
+  isCorpIceReserveChoice,
+} from "../corp/defense/ice-reserve";
 import { selectedCorpPrintedDrawChoice } from "../corp/hand-management/printed-draw-choice";
 import { selectedRunnerFundingDamageResponse } from "../runner/economy/self-damage-funding-continuation";
 import { selectedRunnerRunSpendDeclaration } from "../runner/run-window/run-window-spend-declaration";
@@ -629,6 +633,11 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedDefenseRootToHq(input, action, currentPortfolio),
       "resident_corp_root_to_hq",
+    );
+  if (isCorpIceReserveChoice(input))
+    return resolved(
+      selectedDefenseIceReserve(input, action, currentPortfolio),
+      "resident_corp_ice_reserve",
     );
   if (input.side === "corp" && choice.source === "corp.rez_ice_subtype")
     return resolved(

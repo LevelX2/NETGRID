@@ -86,6 +86,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "corpIceReserve",
   "runnerProgramReserve",
   "runnerSparePartMemory",
   "runnerProgramSwap",
@@ -248,6 +249,7 @@ export function deriveCardSpecAiHint(
     throw Error("strength_counter_transfer_hint_ambiguous");
   const transfer = transfers[0];
   if (transfer) assertStrengthCounterTransferRule(transfer);
+  const iceReserve = entry.planning.engine.corpIceReserve;
   const reserve = entry.planning.engine.runnerProgramReserve;
   const sparePartMemory = entry.planning.engine.runnerSparePartMemory;
   const dieRewards = (entry.planning.engine.printedSubroutines ?? []).flatMap(
@@ -271,6 +273,15 @@ export function deriveCardSpecAiHint(
             target: sparePartMemory.target,
             actions: sparePartMemory.actions,
             memoryBonus: sparePartMemory.memoryBonus,
+          },
+        }
+      : {}),
+    ...(iceReserve
+      ? {
+          iceReserve: {
+            capabilityKey: iceReserve.capabilityKey,
+            installDiscount: iceReserve.installDiscount,
+            prepareActions: iceReserve.prepareActions,
           },
         }
       : {}),
@@ -4446,6 +4457,25 @@ function deriveClosedMechanicalHintOverlay(
     overlay.functionSignals.push("setup.memory");
     overlay.roles.push("memory", "setup");
   }
+  if (engine.corpIceReserve) {
+    overlay.effects.push({
+      kind: "card_recovery",
+      scope: "archives",
+      timing: "action",
+      target: "open_ice_reserve",
+      amount: 1,
+      resource: "cards",
+      iceReserve: {
+        capabilityId: canonicalCapabilityId(
+          entry.facts.id,
+          engine.corpIceReserve.capabilityKey,
+        ),
+        installDiscount: engine.corpIceReserve.installDiscount,
+        prepareActions: engine.corpIceReserve.prepareActions,
+      },
+    });
+    overlay.functionSignals.push("setup.recovery");
+  }
   if (engine.runnerProgramReserve) {
     overlay.effects.push({
       kind: "card_recovery",
@@ -5078,6 +5108,7 @@ function usesClosedExtendedMechanicalProfile(
     ) === true;
   return (
     simpleReviewedBreaker ||
+    engine.corpIceReserve !== undefined ||
     engine.maintenance !== undefined ||
     closedCurrentRunAdditionalAccess(entry) !== null ||
     engine.agendaAccessReplacement?.kind === "install_as_runner_program" ||
@@ -5697,6 +5728,7 @@ function usesExtendedMechanicalSemantics(
 ): boolean {
   const engine = entry.planning.engine;
   return (
+    engine.corpIceReserve !== undefined ||
     engine.agendaAccessReplacement !== undefined ||
     engine.corpUtility !== undefined ||
     engine.damagePreventionSources !== undefined ||
@@ -8043,6 +8075,7 @@ function hasClosedTargetPreferenceOwner(
 ): boolean {
   return (
     engine.variableRez?.kind === "alternate_subtype" ||
+    engine.corpIceReserve !== undefined ||
     engine.variableRez?.kind === "x_strength" ||
     engine.variableRez?.kind === "paid_end_the_run_subroutines" ||
     engine.fortRunWindows !== undefined ||
@@ -8872,7 +8905,10 @@ function deriveClosedExtendedTargetProfile(
       targetType: "icebreaker",
       hiddenInfoPolicy: "public_or_controller_known_only",
     };
-  if (engine.runnerSparePartMemory !== undefined)
+  if (
+    engine.runnerSparePartMemory !== undefined ||
+    engine.corpIceReserve !== undefined
+  )
     return {
       ...planningFields,
       kind: "use_target",

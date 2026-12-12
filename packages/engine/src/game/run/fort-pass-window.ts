@@ -781,6 +781,7 @@ export function resolveHqIceSwapChoice(
   const hqIndex = host.state.corp.hq.indexOf(hqIceId);
   host.state.corp.hq[hqIndex] = targetIceId;
   server.ice[iceIndex] = hqIceId;
+  delete targetInstance.publiclyKnownInstallation;
   host.state.cardInstances[targetIceId] = {
     ...withoutVariableIceState(targetInstance),
     faceup: false,

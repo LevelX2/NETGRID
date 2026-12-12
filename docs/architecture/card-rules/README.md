@@ -48,6 +48,9 @@ Aktuelle gemeinsame Mechaniken:
   unabhängige Positionszulassung, zufälliger Credit- oder optionaler Ziehertrag,
   vollständige Fortprojektion und gebundene Hand-Entscheidung.
 
+- [Offene ICE-Ersatzteile](ice-reserves.md): Bereitstellung aus Archives,
+  innere Installation vor Runerfolg und getrennte Rezkosten; native Defense-Vorbereitung.
+
 - [Offene Programmreserven](open-program-reserves.md): erfolgreiche zentrale Runs,
   konkrete Heap-Programme, getrennte Quellen und rabattierte spätere Installation.
 

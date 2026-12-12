@@ -2,6 +2,7 @@ import { automaticRunIncomeFacts } from "../corp/economy/automatic-run-income-ch
 import { currentRunnerSparePartMemoryFacts } from "../actions/runner-spare-part-memory-facts";
 import { currentRunnerInstalledCardCostQuote } from "../actions/runner-installed-card-cost-quote";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
+import { currentCorpIceReserveSelection } from "../corp/defense/ice-reserve";
 import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
 import { currentRootRezPreparationFacts } from "../actions/root-rez-preparation-facts";
 import { currentRunnerActivatedDrawFacts } from "../actions/runner-activated-draw-facts";
@@ -276,6 +277,7 @@ export function boundCurrentStepProjection(
     currentCorpHandArchiveAbility(input, action) ??
     currentCorpHandArchiveRestoration(input, action);
   const rescue = currentCorpRootToHqSelection(input);
+  const iceReserve = currentCorpIceReserveSelection(input);
   if (
     !encounterStrength &&
     !(
@@ -283,6 +285,7 @@ export function boundCurrentStepProjection(
     ) &&
     !handChoicePrice &&
     rescue?.action.actionId !== action.actionId &&
+    iceReserve?.action.actionId !== action.actionId &&
     !handArchive &&
     !runPayment &&
     !breakerPayment &&
@@ -498,6 +501,11 @@ export function boundCurrentStepProjection(
         prevention.drawAmount > 0
           ? "private_observation"
           : "engine_continuation",
+    };
+  if (iceReserve?.action.actionId === action.actionId && extras.length === 0)
+    return {
+      liquidCreditCost: iceReserve.paidCredits,
+      boundaryKind: "engine_continuation",
     };
   if (rescue?.action.actionId === action.actionId && extras.length === 0)
     return {

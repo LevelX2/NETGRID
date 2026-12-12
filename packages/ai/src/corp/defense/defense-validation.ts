@@ -611,6 +611,7 @@ export function genericDefensePhase(
     value === "resolve_rez_subtype" ||
     value === "resolve_encounter_augmentation" ||
     value === "resolve_root_to_hq" ||
+    value === "resolve_ice_reserve" ||
     value === "resolve_archives_root_rez" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
@@ -1498,6 +1499,34 @@ function validDefenseChoiceResolution(
               "classic_blind",
               "classic_blind_corp_ties",
             ].includes(String(r.traceRulesProfile))) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_ice_reserve": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "choiceSource",
+            "sourceStateVersion",
+            "sourceCardId",
+            "runId",
+            "selectedOptionId",
+            "paidCredits",
+          ]),
+        ) &&
+        r.kind === "ice_reserve" &&
+        [r.choiceId, r.choiceSource, r.sourceCardId, r.selectedOptionId].every(
+          nonEmptyString,
+        ) &&
+        isRunId(r.runId) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        knownNonNegativeInteger(r.paidCredits) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
       );

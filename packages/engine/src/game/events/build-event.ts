@@ -1,3 +1,4 @@
+import { publicIceReserveChanges } from "./public-ice-reserve-context";
 import { publicProgramReserveChanges } from "./public-program-reserve-context";
 import { publicIceMeasurementChanges } from "./public-ice-measurement-context";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -153,6 +154,13 @@ export function buildEventWithHost(
   );
   if (measurementChanges.length)
     actionContext.iceMeasurementChanges = measurementChanges;
+  const iceReserveChanges = publicIceReserveChanges(
+    previousState,
+    state,
+    legalAction,
+  );
+  if (iceReserveChanges.length)
+    actionContext.iceReserveChanges = iceReserveChanges;
   const reserveChanges = publicProgramReserveChanges(
     previousState,
     state,
