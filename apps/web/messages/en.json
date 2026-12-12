@@ -3185,7 +3185,8 @@
       "counter_data_raven": "Data-Raven counters",
       "optionalTraceOffered": "{subject}: {source} offers an optional Trace {strength} against the Runner.",
       "optionalTraceDeclined": "{subject}: declined the trace from {source}.",
-      "uniqueCleanup": "{subject}: resolved Unique for {card}; kept one copy and trashed {count} others."
+      "uniqueCleanup": "{subject}: resolved Unique for {card}; kept one copy and trashed {count} others.",
+      "programReserve_memory": "{source} binds {target} as an inactive spare part for {actions, plural, one {# action} other {# actions}} and provides +{amount} additional MU."
     }
   },
   "Errors": {

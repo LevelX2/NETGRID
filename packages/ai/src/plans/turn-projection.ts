@@ -1,3 +1,4 @@
+import { currentRunnerSparePartMemoryFacts } from "../actions/runner-spare-part-memory-facts";
 import { currentRunnerInstalledCardCostQuote } from "../actions/runner-installed-card-cost-quote";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
@@ -224,6 +225,14 @@ export function boundCurrentStepProjection(
     action.expiresAtStateVersion !== input.playerView.stateVersion
   )
     return undefined;
+
+  const sparePart = currentRunnerSparePartMemoryFacts(input, action);
+  if (sparePart)
+    return {
+      liquidCreditCost: 0,
+      boundaryKind: "engine_continuation",
+      immediateOutcomeCodes: ["spare_part_memory_prepared"],
+    };
 
   const completion = action.corpTurnCompletionQuote;
   if (completion && completion.transition !== "engine_continuation") {

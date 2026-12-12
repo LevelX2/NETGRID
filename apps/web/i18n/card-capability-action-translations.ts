@@ -397,6 +397,21 @@ export function localizedCardCapabilityActionLabel(
   >,
   locale: AppLocale,
 ): string | null {
+  if (
+    action.payload?.cardImplementationEffectKind ===
+    "reserve_heap_card_for_memory"
+  ) {
+    const amount = action.payload.sparePartMemoryBonus;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    )
+      throw Error("spare_part_memory_presentation_amount_missing");
+    return actionPresentationText(locale, "actionPrepareSparePartMemory", {
+      amount,
+    });
+  }
   if (action.payload?.hostedCreditPoolGroupSize !== undefined) {
     const amount = action.payload.hostedCreditAddAmount;
     if (

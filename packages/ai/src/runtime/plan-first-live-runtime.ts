@@ -1,3 +1,4 @@
+import { bindRunnerSparePartMemoryCoverage } from "../runner/rig-coverage/coverage-spare-part-memory";
 import { runnerInstalledCardCostExclusion } from "../runner/economy/installed-card-cost-assessment";
 import { corpPrintedDrawChoiceSignal } from "../corp/hand-management/printed-draw-choice";
 import { isRunnerInstalledExposureChoice } from "../runner/expose-information/expose-installed-choice-plan";
@@ -3016,13 +3017,20 @@ function prepareRunnerDomain(
   const remainingClicks = input.playerView.own.clicks;
   const projectedCoverageGaps =
     discoveredCoverageGaps ?? discoverRunnerCoverageForFrame(context, facts);
-  const coverageGaps = rigDemandProjection
+  const rigCoverageGaps = rigDemandProjection
     ? bindRunnerRigDemandProjectionToCoverageGaps({
         input,
         coverageGaps: projectedCoverageGaps,
         projection: rigDemandProjection,
       })
     : projectedCoverageGaps;
+  const coverageGaps = bindRunnerSparePartMemoryCoverage(
+    input,
+    rigCoverageGaps,
+    handDevelopment,
+    discardKeepScore,
+    assessProgramInstallTarget,
+  );
 
   let runOwners: ReturnType<typeof buildRunOwners> | undefined;
   function buildRunOwners() {

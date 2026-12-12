@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:ac61ef360ea07b62"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:9bb9b9c11467367d"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -58,7 +58,7 @@
     732, 733, 734, 1015, 1016, 1017, 1018, 1021, 1023, 1025, 1026, 1027, 1029,
     1041, 1044, 1045, 1046, 1053, 1102, 1108, 1119, 1126, 1133, 1139, 1153,
     1164, 1182, 1183, 1188, 1215, 1216, 1217, 1218, 1219, 1220, 1221, 1222,
-    1223, 1224, 1225, 1226, 1227, 1228, 1230
+    1223, 1224, 1225, 1226, 1227, 1228, 1230, 1231
   ],
   "cards": [
     {
@@ -61518,6 +61518,52 @@
           "subtype_gray_ops",
           "trash_own_upgrade"
         ]
+      }
+    },
+    {
+      "cardId": 1231,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:167e3ef803d63abc",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:ebc06817281534a3",
+      "hint": {
+        "sparePartMemory": {
+          "capabilityKey": "heap_spare_part_memory",
+          "target": "hardware",
+          "actions": 1,
+          "memoryBonus": 1
+        },
+        "cardId": 1231,
+        "side": "runner",
+        "cardType": "hardware",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["memory", "setup"],
+        "planRoles": ["build_rig"],
+        "valueHints": {},
+        "effects": [
+          {
+            "kind": "global_modifier",
+            "scope": "runner",
+            "timing": "persistent",
+            "resource": "memory",
+            "amount": 1
+          }
+        ],
+        "functionSignals": ["setup.memory"],
+        "actionTacticSignals": [
+          "effect:global_modifier",
+          "effect_scope:runner",
+          "effect_timing:persistent"
+        ],
+        "costProfile": { "clicks": 1, "credits": 1 },
+        "riskTags": ["install_runner"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": ["install_hardware", "memory_modifier"]
       }
     }
   ]

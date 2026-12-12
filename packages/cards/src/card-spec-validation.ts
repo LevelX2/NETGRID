@@ -124,6 +124,7 @@ const ENGINE_KEY_LIST = [
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
   "runnerProgramReserve",
+  "runnerSparePartMemory",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -250,6 +251,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
   "runnerProgramReserve",
+  "runnerSparePartMemory",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
@@ -399,6 +401,40 @@ export function assertCardSpecContract(spec: CardSpec): void {
     characteristics.strength,
     "$cardSpec.engine.characteristics.strength",
   );
+  if (engine.runnerSparePartMemory !== undefined) {
+    const path = "$cardSpec.engine.runnerSparePartMemory";
+    const reserve = closedObject(
+      engine.runnerSparePartMemory,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "timing",
+        "fromZone",
+        "target",
+        "capacity",
+        "actions",
+        "memoryBonus",
+        "onSourceLeave",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      engine.runnerProgramReserve !== undefined ||
+      reserve.timing !== "owner_main_outside_run" ||
+      reserve.fromZone !== "heap" ||
+      !["hardware", "program"].includes(String(reserve.target)) ||
+      reserve.capacity !== 1 ||
+      !Number.isSafeInteger(reserve.actions) ||
+      Number(reserve.actions) <= 0 ||
+      !Number.isSafeInteger(reserve.memoryBonus) ||
+      Number(reserve.memoryBonus) <= 0 ||
+      reserve.onSourceLeave !== "return_to_heap" ||
+      reserve.visibility !== "public"
+    )
+      invalid(path, "invalid spare-part memory reserve");
+  }
   if (engine.runnerProgramReserve !== undefined) {
     const path = "$cardSpec.engine.runnerProgramReserve";
     const reserve = closedObject(

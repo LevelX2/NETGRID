@@ -1,3 +1,4 @@
+import { validateRunnerSparePartMemoryQuote } from "./actions/runner-spare-part-memory-facts";
 import { sanitizeShellHardwareQuotes } from "./runner/shell-traders/shell-traders-hardware";
 import { sanitizeCorpScoreDevelopmentQuote } from "./corp/score/score-development-quote";
 import {
@@ -502,6 +503,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationScoresSourceAsAgenda",
   "cardImplementationPrimitiveKind",
   "cardImplementationEffectKind",
+  "sparePartMemoryBonus",
+  "sparePartTargetDefinitionId",
   "cardImplementationTagMode",
   "cardImplementationTagAmount",
   "removeTagAmount",
@@ -5201,6 +5204,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     validateRunnerProgramSearchPreparationQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
+  const sparePartMemory = validateRunnerSparePartMemoryQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
   const accessRecoveryQuote = validateCorpAccessRecoveryQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
@@ -5476,6 +5480,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       ? { runnerMaintenanceHandRepairQuote: handRepairQuote }
       : {}),
     ...(programSwapQuote ? { runnerProgramSwapQuote: programSwapQuote } : {}),
+    ...(sparePartMemory ? { runnerSparePartMemoryQuote: sparePartMemory } : {}),
     ...(corpAdvancementSacrificeQuote(action)
       ? {
           corpAdvancementSacrificeQuote: structuredClone(

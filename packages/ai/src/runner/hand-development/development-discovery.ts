@@ -1,3 +1,4 @@
+import { runnerSparePartMemoryDevelopments } from "./spare-part-memory-development";
 import { assessProgramReserveDevelopment } from "./program-reserve-development";
 import { runnerProgramSwapDevelopments } from "./program-swap-development";
 import { runnerHandRepairDevelopments } from "./maintenance-hand-repair";
@@ -115,10 +116,19 @@ export function buildRunnerCardDevelopmentSignals({
   cardDevelopments: RunnerPlanDomain["developments"];
   developmentFundingNeeds: RunnerCorePlanDomain["fundingNeeds"];
 } {
+  const sparePartMemory = runnerSparePartMemoryDevelopments(
+    input,
+    handDevelopment,
+    discardKeepScore,
+    assessProgramInstallTarget,
+  ).filter(
+    (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
+  );
   const programSwaps = runnerProgramSwapDevelopments(input).filter(
     (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
   );
   const specialistOwnedActionIds = new Set([
+    ...sparePartMemory.flatMap((signal) => signal.actionIds),
     ...programSwaps.flatMap((signal) => signal.actionIds),
     ...creditBanks.flatMap((signal) => [
       ...signal.actionIds,
@@ -778,6 +788,7 @@ export function buildRunnerCardDevelopmentSignals({
     ...runnerPostBreakDerezRepairDevelopments(input, runTargets, economy),
     ...runnerHandRepairDevelopments(input),
     ...programSwaps,
+    ...sparePartMemory,
     ...handCardDevelopments,
     ...installedRecoveryDevelopments,
   ];

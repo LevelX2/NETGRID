@@ -87,6 +87,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
   "runnerProgramReserve",
+  "runnerSparePartMemory",
   "runnerProgramSwap",
   "runEncounterInterventions",
   "runnerRunStrengthBoost",
@@ -248,6 +249,7 @@ export function deriveCardSpecAiHint(
   const transfer = transfers[0];
   if (transfer) assertStrengthCounterTransferRule(transfer);
   const reserve = entry.planning.engine.runnerProgramReserve;
+  const sparePartMemory = entry.planning.engine.runnerSparePartMemory;
   const dieRewards = (entry.planning.engine.printedSubroutines ?? []).flatMap(
     (routine, index) =>
       routine.kind === "roll_die_credit_or_optional_draw"
@@ -262,6 +264,16 @@ export function deriveCardSpecAiHint(
         : [],
   );
   const hint = {
+    ...(sparePartMemory
+      ? {
+          sparePartMemory: {
+            capabilityKey: sparePartMemory.capabilityKey,
+            target: sparePartMemory.target,
+            actions: sparePartMemory.actions,
+            memoryBonus: sparePartMemory.memoryBonus,
+          },
+        }
+      : {}),
     ...(dieRewards.length ? { printedDieRewards: dieRewards } : {}),
     ...(reserve
       ? {
@@ -4396,6 +4408,10 @@ function deriveClosedMechanicalHintOverlay(
     );
   }
 
+  if (engine.runnerSparePartMemory) {
+    overlay.functionSignals.push("setup.memory");
+    overlay.roles.push("memory", "setup");
+  }
   if (engine.runnerProgramReserve) {
     overlay.effects.push({
       kind: "card_recovery",
@@ -5043,6 +5059,7 @@ function usesClosedExtendedMechanicalProfile(
     engine.runnerEventLongtail !== undefined ||
     engine.runnerEventTargetedEffect !== undefined ||
     engine.runnerProgramReserve !== undefined ||
+    engine.runnerSparePartMemory !== undefined ||
     engine.runnerProgramSwap !== undefined ||
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerUtilityLongtail !== undefined ||
@@ -5659,6 +5676,7 @@ function usesExtendedMechanicalSemantics(
     engine.runnerEventLongtail !== undefined ||
     engine.runnerEventTargetedEffect !== undefined ||
     engine.runnerProgramReserve !== undefined ||
+    engine.runnerSparePartMemory !== undefined ||
     engine.runnerProgramSwap !== undefined ||
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerUtilityLongtail !== undefined ||
@@ -7999,6 +8017,7 @@ function hasClosedTargetPreferenceOwner(
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerEventTargetedEffect !== undefined ||
     engine.runnerProgramReserve !== undefined ||
+    engine.runnerSparePartMemory !== undefined ||
     engine.runnerProgramSwap !== undefined ||
     engine.hostedProgramCapacity !== undefined ||
     engine.restrictedHostedCreditSource !== undefined ||
@@ -8814,6 +8833,14 @@ function deriveClosedExtendedTargetProfile(
       kind: "use_target",
       timing: "during_ice_encounter",
       targetType: "icebreaker",
+      hiddenInfoPolicy: "public_or_controller_known_only",
+    };
+  if (engine.runnerSparePartMemory !== undefined)
+    return {
+      ...planningFields,
+      kind: "use_target",
+      timing: "paid_action",
+      targetType: "card",
       hiddenInfoPolicy: "public_or_controller_known_only",
     };
   if (engine.runnerProgramReserve !== undefined)

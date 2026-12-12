@@ -2360,6 +2360,7 @@ export function boardCardActionLabel(
     rezCardForAction(view, action),
   );
   const target =
+    sparePartMemoryTargetDetail(view, action, cardPresentationsById, locale) ??
     traceSuccessResourceTargetDetail(
       view,
       action,
@@ -2462,6 +2463,33 @@ function archivesRootInstallActionTargetDetail(
     ? ` · ${localizedServerDisplayLabel("archives", locale)} ${index + 1}`
     : "";
   return `${title}${location} → ${localizedServerDisplayLabel(serverId, locale)}`;
+}
+
+function sparePartMemoryTargetDetail(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  if (
+    action.payload?.cardImplementationEffectKind !==
+    "reserve_heap_card_for_memory"
+  )
+    return null;
+  const target = view.own.heapOrArchives.find(
+    (c) => c.instanceId === action.payload?.targetCardId,
+  );
+  if (!target?.known)
+    throw Error("spare_part_memory_presentation_target_missing");
+  const title =
+    publicCardTitle(target.definitionId, presentations, locale) ?? target.title;
+  if (!title) throw Error("spare_part_memory_presentation_title_missing");
+  const copies = view.own.heapOrArchives.filter(
+    (c) => c.definitionId === target.definitionId,
+  );
+  return copies.length > 1
+    ? `${title} · ${view.own.heapOrArchives.indexOf(target) + 1}`
+    : title;
 }
 
 function programSwapActionTargetDetail(

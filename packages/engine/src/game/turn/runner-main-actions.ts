@@ -1,3 +1,4 @@
+import { buildRunnerSparePartMemoryActions } from "./runner-spare-part-memory-actions";
 import { bindOnPlayInstalledCardCostOffers } from "./on-play-installed-card-cost-offers";
 import { buildRunnerGripHardwareInstallActions } from "./runner-hardware-install-offers";
 import { isGrantedGripInstall } from "../install/runner-draw-install-state";
@@ -431,6 +432,7 @@ export function buildRunnerMainActions(
     ...state.runner.rig.hardware,
     ...state.runner.rig.resources,
   ]) {
+    actions.push(...buildRunnerSparePartMemoryActions(state, id));
     if (
       engineCardByDefinitionId(state.cardInstances[id]!.definitionId)?.engine
         .runnerProgramSwap

@@ -32,6 +32,22 @@ export function programReserveDetail(
         change.credits < 0)
     )
       throw Error("program_reserve_paid_cost_missing");
+    if (change.memoryBonus !== undefined) {
+      if (
+        change.status !== "prepared" ||
+        !Number.isSafeInteger(change.memoryBonus) ||
+        change.memoryBonus <= 0 ||
+        !Number.isSafeInteger(change.actions) ||
+        change.actions! <= 0
+      )
+        throw Error("spare_part_memory_public_result_invalid");
+      return t("details.programReserve_memory", {
+        source,
+        target: target!,
+        amount: change.memoryBonus,
+        actions: change.actions!,
+      });
+    }
     return t(`details.programReserve_${change.status}`, {
       source,
       ...(target ? { target } : {}),

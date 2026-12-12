@@ -3185,7 +3185,8 @@
       "counter_data_raven": "Data-Raven-Counter",
       "optionalTraceOffered": "{subject}: {source} bietet einen freiwilligen Trace {strength} gegen den Runner an.",
       "optionalTraceDeclined": "{subject}: durch {source} auf den Trace verzichtet.",
-      "uniqueCleanup": "{subject}: Unique-Regel für {card} aufgelöst; eine Kopie behalten und {count} weitere getrasht."
+      "uniqueCleanup": "{subject}: Unique-Regel für {card} aufgelöst; eine Kopie behalten und {count} weitere getrasht.",
+      "programReserve_memory": "{source} bindet {target} für {actions, plural, one {# Aktion} other {# Aktionen}} als inaktives Ersatzteil und liefert +{amount} weitere MU."
     }
   },
   "Errors": {

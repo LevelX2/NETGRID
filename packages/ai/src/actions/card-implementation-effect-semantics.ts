@@ -1,3 +1,4 @@
+import { validateRunnerSparePartMemoryQuote } from "./runner-spare-part-memory-facts";
 import { applyRunnerInformationRepairFacts } from "./runner-information-repair-facts";
 import { applyPostBreakDerezRepairFacts } from "./post-break-derez-repair-facts";
 import { applyCentralMultiaccessRepairFacts } from "./central-multiaccess-repair-facts";
@@ -14,6 +15,24 @@ export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (validateRunnerSparePartMemoryQuote(action)) {
+    return {
+      ...candidate,
+      semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      actionTacticSignals: [
+        ...new Set([...candidate.actionTacticSignals, "setup.memory"]),
+      ],
+      evidence: [
+        ...candidate.evidence,
+        "Current Engine reserve placement quotes the resulting memory capacity",
+      ],
+    };
+  }
   if (action.runnerEncounterIceStrengthQuote)
     return applyRunnerEncounterIceStrengthFacts(candidate, action);
   const informationRepair = applyRunnerInformationRepairFacts(

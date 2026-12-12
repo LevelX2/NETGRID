@@ -21,6 +21,22 @@ export function runnerProgramReserveProfile(hint: AiCardHint | undefined) {
   return p;
 }
 
+/** Typed reserve parameters are shared by development admission and current actions. */
+export function runnerSparePartMemoryProfile(hint: AiCardHint | undefined) {
+  const p = hint?.sparePartMemory;
+  if (!p) return;
+  if (
+    !p.capabilityKey ||
+    !["hardware", "program"].includes(p.target) ||
+    !Number.isSafeInteger(p.actions) ||
+    p.actions <= 0 ||
+    !Number.isSafeInteger(p.memoryBonus) ||
+    p.memoryBonus <= 0
+  )
+    throw Error("spare_part_memory_hint_invalid");
+  return p;
+}
+
 type HintWithStructuredEffects = {
   readonly effects?: readonly AiHintStructuredEffect[];
 };

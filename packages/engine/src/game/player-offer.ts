@@ -198,6 +198,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         runnerPrivateRdOrderQuote: _runnerPrivateRdOrderQuote,
         runnerEncounterIceStrengthQuote: _runnerEncounterIceStrengthQuote,
         runnerProgramSwapQuote: _runnerProgramSwapQuote,
+        runnerSparePartMemoryQuote: _runnerSparePartMemoryQuote,
         corpScoreRecoveryQuote: _corpScoreRecoveryQuote,
         corpMaintenanceAccessQuote: _corpMaintenanceAccessQuote,
         corpMaintenancePreparationQuote: _corpMaintenancePreparationQuote,
