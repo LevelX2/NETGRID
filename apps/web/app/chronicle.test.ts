@@ -2677,6 +2677,29 @@ describe("formatChronicleEvent", () => {
     );
   });
 
+  it.each(["gain_credit", "trigger_ability"])(
+    "reports the paid counter removal instead of a credit gain for %s",
+    (actionType) => {
+      const item = formatChronicleEvent(
+        makeEvent(actionType, {
+          actor: "runner",
+          runnerAbility: "remove_runner_trace_counter",
+          counterType: "trace_tag_counter",
+          removedCounterAmount: 1,
+          remainingCounters: 2,
+          counterRemoveCreditCost: 3,
+        }),
+        "runner",
+      );
+
+      expect(item.title).toBe("Du hast 1 Data-Raven-Counter entfernt.");
+      expect(item.chips).toEqual(
+        expect.arrayContaining(["-1", "2 übrig", "3 Credits"]),
+      );
+      expect(item.chips).not.toContain("+1 Credit");
+    },
+  );
+
   it("describes a Doppelganger counter removal emitted as a trigger ability", () => {
     const item = formatChronicleEvent(
       makeEvent("trigger_ability", {

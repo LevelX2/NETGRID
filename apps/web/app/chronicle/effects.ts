@@ -1,0 +1,262 @@
+import type { PublicGameEvent, Side } from "@netgrid/shared";
+import type { PublicCardPresentationsById } from "../public-card-presentation";
+import type {
+  ChronicleTranslate,
+  ChronicleContext,
+  ChronicleItem,
+} from "./types";
+import {
+  resolvedEffectsFromPayload,
+  stringValue,
+  payloadNumberValue,
+  payloadBooleanValue,
+} from "./payload";
+import { SOCIAL_ENGINEERING_ID } from "./card-ids";
+import {
+  resolvedRunStartServer,
+  chronicleStartTurnEffectGroupFromEvent,
+} from "./grouping";
+import {
+  endTurnTrashChronicleItems,
+  recurringCreditPayoutCounterEffects,
+  shouldSuppressPaymentSupportCreditEffect,
+  successfulRunCreditGainChronicleItem,
+  aiBoonRunStrengthChronicleItem,
+  encounterTaxChronicleItem,
+  traceHardwareWreckerChronicleItem,
+  runnerForgoneActionChronicleItem,
+  insideJobAutoPassChronicleItem,
+  tagGainChronicleItem,
+  terminalFlatlineChronicleItem,
+} from "./effect-details";
+import { hasAccessInstalledTrashResult } from "../chronicle-access-trash";
+import { isAdvancementPlacementEffect } from "../chronicle-advancement-placement";
+import { shouldMergeCardResolverEffect } from "./card-summary";
+import { turnStartOrderChronicleItem } from "../chronicle-turn-start-order";
+import { endTurnCreditPayoutChronicleItem } from "./effect-outcomes";
+import { formatSemanticChronicleEffect } from "./localized-effect";
+import { chronicleEffectDetail } from "../chronicle-detail-presentation";
+import { chronicleTurnNarration } from "../chronicle-narration";
+import { formatChronicleEffect } from "./effect";
+
+export function formatChronicleEffectItems(
+  event: PublicGameEvent,
+  side: Side,
+  cardPresentationsById?: PublicCardPresentationsById,
+  translate?: ChronicleTranslate,
+  context: Omit<ChronicleContext, "side"> = {},
+): ChronicleItem[] {
+  const effects = resolvedEffectsFromPayload(
+    event.publicPayload.resolvedEffects,
+  );
+  const payload = event.publicPayload;
+  const actionType = stringValue(payload.actionType) ?? event.type;
+  const chosenIcePosition = payloadNumberValue(payload, "chosenIcePosition");
+  const socialEngineeringStart =
+    actionType === "resolve_choice" &&
+    payload.sourceDefinitionId === SOCIAL_ENGINEERING_ID &&
+    payloadBooleanValue(payload, "autoPassChosenIce") === true &&
+    chosenIcePosition !== undefined &&
+    Number.isInteger(chosenIcePosition) &&
+    chosenIcePosition >= 0;
+  const prepaidRunStartServer =
+    typeof payload.prepaidRunActivationPaid === "boolean" &&
+    payload.prepaidRunPaymentPending === false
+      ? resolvedRunStartServer(event)
+      : undefined;
+  const shownRunStartServer =
+    prepaidRunStartServer ??
+    ((actionType === "play_event" && payload.runnerEventRun === true) ||
+    socialEngineeringStart
+      ? stringValue(payload.serverId)
+      : undefined);
+  const turnEndTrashItems = endTurnTrashChronicleItems(
+    event,
+    cardPresentationsById,
+    translate,
+  );
+  const mergedRecurringCreditPayoutCounters =
+    recurringCreditPayoutCounterEffects(effects);
+  const displayedEffects = effects.filter(
+    (effect) =>
+      !(
+        payload.eventModificationWindowOpened === true &&
+        payload.imminentEventType === "damage" &&
+        typeof payload.damagePreventionSourceDefinitionIds === "string" &&
+        payload.damagePreventionSourceDefinitionIds.length > 0 &&
+        effect.kind === "resolve_subroutine" &&
+        effect.subroutineType === "do_damage" &&
+        effect.sourceDefinitionId === payload.sourceDefinitionId
+      ) &&
+      !(
+        translate &&
+        hasAccessInstalledTrashResult(payload) &&
+        effect.kind === "trash_card" &&
+        effect.reason === "access_effect" &&
+        effect.sourceDefinitionId === payload.ambushDefinitionId
+      ) &&
+      !(
+        translate &&
+        isAdvancementPlacementEffect(effect) &&
+        (payload.advancementCounterChoiceResolved === true ||
+          payload.normalAdvanceOutcomes !== undefined)
+      ) &&
+      !(
+        shownRunStartServer !== undefined &&
+        effect.kind === "start_run" &&
+        effect.visibility === "public" &&
+        effect.serverId === shownRunStartServer
+      ) &&
+      !mergedRecurringCreditPayoutCounters.has(effect) &&
+      !(
+        translate &&
+        typeof payload.subroutineModeSelected === "string" &&
+        effect.kind === "resolve_subroutine" &&
+        effect.visibility === "public" &&
+        effect.sourceDefinitionId === payload.sourceDefinitionId &&
+        effect.subroutineIndex === payload.subroutineIndex
+      ) &&
+      !shouldMergeCardResolverEffect(event, effect) &&
+      !shouldSuppressPaymentSupportCreditEffect(event, effect),
+  );
+  const successfulRunCreditItem = successfulRunCreditGainChronicleItem(
+    event,
+    side,
+    cardPresentationsById,
+    translate,
+  );
+  if (translate) {
+    const turnStartOrderItem = turnStartOrderChronicleItem(
+      event,
+      side,
+      translate,
+      cardPresentationsById,
+    );
+    const extraItems = [
+      aiBoonRunStrengthChronicleItem(event, translate),
+      encounterTaxChronicleItem(event, side, cardPresentationsById, translate),
+      endTurnCreditPayoutChronicleItem(
+        event,
+        side,
+        cardPresentationsById,
+        translate,
+      ),
+      traceHardwareWreckerChronicleItem(
+        event,
+        side,
+        cardPresentationsById,
+        translate,
+      ),
+      runnerForgoneActionChronicleItem(event, effects, translate),
+    ].filter((item): item is ChronicleItem => item !== undefined);
+    const insideJobAutoPassItem = insideJobAutoPassChronicleItem(
+      event,
+      side,
+      cardPresentationsById,
+      translate,
+    );
+    const effectItems = displayedEffects.map((effect) => {
+      const item = formatSemanticChronicleEffect(
+        event,
+        effect,
+        side,
+        translate,
+        cardPresentationsById,
+      );
+      return {
+        ...item,
+        ...chronicleEffectDetail(
+          event,
+          effect,
+          item,
+          side,
+          translate,
+          cardPresentationsById,
+        ),
+      };
+    });
+    const tagGainItem = tagGainChronicleItem(
+      event,
+      side,
+      effects,
+      cardPresentationsById,
+      translate,
+    );
+    const terminalItem = terminalFlatlineChronicleItem(event, side, translate);
+    return [
+      ...extraItems,
+      ...(insideJobAutoPassItem ? [insideJobAutoPassItem] : []),
+      ...(successfulRunCreditItem ? [successfulRunCreditItem] : []),
+      ...(tagGainItem ? [tagGainItem] : []),
+      ...effectItems,
+      ...turnEndTrashItems,
+      ...(turnStartOrderItem ? [turnStartOrderItem] : []),
+      ...(terminalItem ? [terminalItem] : []),
+    ].map((item) => {
+      const startTurnGroup = chronicleStartTurnEffectGroupFromEvent(
+        event,
+        context.turnNumber,
+        item,
+        translate,
+      );
+      return chronicleTurnNarration(
+        item,
+        side,
+        {
+          ...context,
+          ...(cardPresentationsById ? { cardPresentationsById } : {}),
+          ...(startTurnGroup ? { turnSide: startTurnGroup.kind } : {}),
+        },
+        translate,
+      );
+    });
+  }
+  const effectItems = displayedEffects.map((effect) =>
+    formatChronicleEffect(event, effect, side, cardPresentationsById),
+  );
+  const payloadItem = endTurnCreditPayoutChronicleItem(
+    event,
+    side,
+    cardPresentationsById,
+  );
+  const traceHardwareWreckerItem = traceHardwareWreckerChronicleItem(
+    event,
+    side,
+    cardPresentationsById,
+  );
+  const tagGainItem = tagGainChronicleItem(
+    event,
+    side,
+    effects,
+    cardPresentationsById,
+  );
+  const aiBoonRunStrengthItem = aiBoonRunStrengthChronicleItem(event);
+  const insideJobAutoPassItem = insideJobAutoPassChronicleItem(
+    event,
+    side,
+    cardPresentationsById,
+  );
+  const encounterTaxItem = encounterTaxChronicleItem(
+    event,
+    side,
+    cardPresentationsById,
+  );
+  const runnerForgoneActionItem = runnerForgoneActionChronicleItem(
+    event,
+    effects,
+  );
+  const terminalItem = terminalFlatlineChronicleItem(event, side);
+  return [
+    ...(aiBoonRunStrengthItem ? [aiBoonRunStrengthItem] : []),
+    ...(insideJobAutoPassItem ? [insideJobAutoPassItem] : []),
+    ...(encounterTaxItem ? [encounterTaxItem] : []),
+    ...(successfulRunCreditItem ? [successfulRunCreditItem] : []),
+    ...(payloadItem ? [payloadItem] : []),
+    ...(traceHardwareWreckerItem ? [traceHardwareWreckerItem] : []),
+    ...(tagGainItem ? [tagGainItem] : []),
+    ...effectItems,
+    ...turnEndTrashItems,
+    ...(runnerForgoneActionItem ? [runnerForgoneActionItem] : []),
+    ...(terminalItem ? [terminalItem] : []),
+  ];
+}
