@@ -1,5 +1,76 @@
 # Wartungsfenster: vollständige Kartenproben
 
+## Revisor / Auditor (1250, MW-C73): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`65cee7f06969aaee6b837073ded69ecb95e1f6f14c457c6172815df7c4c22d78`
+und die unveränderte CardSpec mit SHA-256
+`71191aea9760216ee7c7df3cba58eebcb11466537f907c452538f96513bfa35b`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-65cee7f06969.png` beziehungsweise `-en-65cee7f06969.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der erste Standardsatz passt mit 29 Pixeln auf Deutsch und 28 Pixeln
+auf Englisch, verkleinert jedoch die Subroutinenmarker auf 26,68
+beziehungsweise 25,76 Pixel. Ausschließlich `normalCardGeometry(1250)`
+setzt deshalb `rules.symbolScale: 1`; eine falsche Rahmenfamilie oder
+ICE-Sorte scheitert ausdrücklich. Arial Narrow, Zeilenhöhe 1,15,
+Sentry-Standardbildfenster 676 × 522 Pixel bei x=40/y=42, Regelursprung
+x=90/y=676, Regelbreite 598 Pixel und Textuntergrenze y=982 bleiben
+einschließlich der linken Stärkefeld-Aussparung erhalten. Deutsch umfasst
+zehn Zeilen mit 29 Pixeln, Englisch neun Zeilen mit 28 Pixeln.
+Beide Subroutinenmarker verwenden nun dieselben Größen und erreichen
+die Mindestgröße von 28 Pixeln. Textzeichen erben die nominale
+Regelschrift; ihr rechnerisches Token-`size` ist kein eigenes
+SVG-Schriftattribut. Die Textunterkanten liegen bei y=977,11
+beziehungsweise y=933,32; sämtliche Zeilen passen horizontal.
+Beide vollständigen Titel verwenden 57 Pixel, die Typzeilen
+„Ice-Wächter“ und „Ice-Sentry“ jeweils 34 Pixel.
+Andere Kartenprofile, Regelinhalt und Werte bleiben unverändert.
+
+Rez 3, feste Stärke 4, freie Positionswahl ausschließlich bei normaler
+HQ-Installation, freiwilliges Ziehen von 1 Karte, die vor Begegnungsbeginn
+festgelegte letzte ICE-Passage desselben Runs und deren ausgeführte
+Subroutine als Bedingung für das Run-Ende sind vollständig lesbar.
+Auch der abschließende Satz über ungerezztes oder umgangenes ICE ist
+vollständig enthalten. Beide Subroutinen besitzen links ausgerichtete
+eigene Marker; Folgezeilen berücksichtigen den hängenden Einzug und das
+Stärkefeld. Die Stärke 4 steht im gemeinsamen um 90° gedrehten Feld links
+unten. Die lokalisierten Setfußzeilen nennen MW-C73. Die aus den Satz-Tokens
+rekonstruierten Texte stimmen vollständig mit der gebundenen Freigabe und
+der aktuellen CardSpec überein.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,88 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung. Vollständiger Kopf, erhobene Stopphand, gehaltenes
+bernsteinfarbenes Prüfblatt und dessen Hand bleiben gemeinsam erkennbar.
+Leitungen und die industrielle Netzarchitektur setzen die Szene natürlich
+hinter der Titelzone fort; das Hauptmotiv liegt darunter. Äußere Seitenränder
+werden beschnitten; der generische Ausgabewert
+`landscape_window_near_full_frame` beschreibt keinen nahezu vollständigen
+Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht erforderlich.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, zwei getrennte
+Subroutinen, Mindestgrößen, Satzgrenzen sowie Karten-, CardSpec- und
+Illustrationsbindungen wurden zusätzlich programmatisch geprüft.
+Alle acht gemeinsamen Satzregressionen in
+`scripts/lib/card-face-layout.test.mjs` bestehen. PNG-SHA-256:
+
+- DE: `94b6e35e55d507087049594e825a1460c15b64c1807500d2bec6f86764afe382`
+- EN: `671fe92242ff4e73206888fca687818994642f73741fc7dd54cec850c3185dec`
+
+Die Typentabelle dieser Quelle nennt nun die aktuellen Sentry-Regelmaße
+x=90 und Breite 598 statt der veralteten Werte 82 und 606, entsprechend
+der gemeinsamen Rahmenquelle und der Textformatierungsspezifikation.
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 ## Notsteg / Emergency Footbridge (1251, MW-C74): Layoutprüfung vom 12.12.2026
 
 Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
@@ -1781,7 +1852,7 @@ Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
 | ---------- | -----: | ------------------------------- | ------------------------------------ | ------------------------------------------- |
 | Agenda     |      8 | 40/42 · 676 × 528               | 103/708 · 563 · 977, Rundung rechts  | Entwicklungsbedarf, Agendapunkte            |
 | ICE Wall / Code Gate | 10 | 366/42 · 350 × 964          | 65/244 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
-| ICE Sentry |      5 | 40/42 · 676 × 522               | 82/676 · 606 · 982, Rundung links   | Rezkosten, Untertypen, Stärke               |
+| ICE Sentry |      5 | 40/42 · 676 × 522               | 90/676 · 598 · 982, Rundung links   | Rezkosten, Untertypen, Stärke               |
 | Node       |     10 | 40/42 · 676 × 528               | 96/694 · 580 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
 | Upgrade    |      7 | 40/42 · 676 × 528               | 116/720 · 524 · 977, Trashgehäuse rechts | Rezkosten, Trashkosten                   |
 | Operation  |     11 | 40/42 · 676 × 528               | 104/717 · 548 · 957                 | Ausspielkosten                              |

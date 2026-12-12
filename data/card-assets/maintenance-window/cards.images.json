@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "eb039f6d9f4c0626bdd9a99b8beb90c61b0b93ebd94cc5939cfa5712e44d6155",
+  "frameSHA256": "02bb3b3e69098d8e81e527811199d795684051e7334c7e4d07e2e32f77e744d0",
   "cards": [
     {
       "cardId": 622,
@@ -2489,6 +2489,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-c72-en-1fafc8d18713907f.webp",
         "sha256": "1fafc8d18713907fe17f8283831acc885b3994eca42d33acee7c6c904bcaf0e4"
+      }
+    },
+    {
+      "cardId": 1250,
+      "printingId": "maintenance_window_mw-c73",
+      "title": {
+        "de": "Revisor",
+        "en": "Auditor"
+      },
+      "artifactHash": "65cee7f06969aaee6b837073ded69ecb95e1f6f14c457c6172815df7c4c22d78",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c73-de-552571f31ec0865a.webp",
+        "sha256": "552571f31ec0865ae7caec50a28968a59ca72dac0dd516de0152056e6fe149e0"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c73-en-679fca9b22f017f5.webp",
+        "sha256": "679fca9b22f017f578e54d7932229953de303880c4a265c9fe9159deecae021c"
       }
     },
     {
