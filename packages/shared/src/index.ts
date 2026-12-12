@@ -3186,6 +3186,11 @@ export type GameState = {
     basicAdvanceCount: number;
     continuouslyInstalledCardIds: CardInstanceId[];
   };
+  /** Completed Runner installations, independent of surviving cards or bonus sources. */
+  runnerInstalledCardTypesThisTurn?: {
+    turnSerial: number;
+    cardTypes: Array<Extract<CardType, "program" | "hardware" | "resource">>;
+  };
   /** Actual positive receipt, even when no scored reaction source exists yet. */
   runnerTagReceiptTurnSerial?: number;
   pendingTagDamageReactions?: {

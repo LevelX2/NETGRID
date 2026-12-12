@@ -2538,11 +2538,25 @@ function assertIcebreakerStrengthModifiers(
       ]),
       path,
     );
+    const kind = (rule.condition as Record<string, unknown> | undefined)?.kind;
     const condition = closedObject(
       rule.condition,
-      new Set(["kind", "counterType", "minimum"]),
+      new Set(
+        kind === "installed_card_this_turn"
+          ? ["kind", "cardType"]
+          : ["kind", "counterType", "minimum"],
+      ),
       `${path}.condition`,
     );
+    const validCondition =
+      kind === "installed_card_this_turn"
+        ? ["program", "hardware", "resource"].includes(
+            String(condition.cardType),
+          )
+        : kind === "encountered_ice_counter_at_least" &&
+          condition.counterType === "strain" &&
+          Number.isSafeInteger(condition.minimum) &&
+          Number(condition.minimum) > 0;
     if (
       side !== "runner" ||
       rule.operation !== "increase" ||
@@ -2550,16 +2564,16 @@ function assertIcebreakerStrengthModifiers(
       Number(rule.amount) <= 0 ||
       rule.activeWhile !== "installed" ||
       rule.sourceZone !== "runner_installed" ||
-      rule.target !== "own_active_installed_icebreakers" ||
+      ![
+        "own_active_installed_icebreakers",
+        "source_active_installed_icebreaker",
+      ].includes(String(rule.target)) ||
       rule.visibility !== "public" ||
-      condition.kind !== "encountered_ice_counter_at_least" ||
-      condition.counterType !== "strain" ||
-      !Number.isSafeInteger(condition.minimum) ||
-      Number(condition.minimum) <= 0
+      !validCondition
     )
       invalid(
         path,
-        "requires active installed Runner icebreakers and a positive encountered ICE counter threshold",
+        "requires active installed Runner icebreakers and a supported installation or encountered ICE condition",
       );
   });
 }
