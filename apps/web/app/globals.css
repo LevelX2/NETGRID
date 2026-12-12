@@ -11119,6 +11119,13 @@ section[data-testid="legal-actions"].cueHighlight {
   word-break: normal;
 }
 
+.cardActionButton[data-install-payment] .actionButtonLabel {
+  display: block;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
+}
+
 .cardActionButton .costChips {
   grid-column: 2;
   grid-row: 1;
@@ -17951,6 +17958,16 @@ select,
     var(--runner-zone-accent),
     var(--section-bg) 94%
   );
+}
+
+.runnerHostedCardLaneCards > .runnerHostedCardCluster {
+  flex-direction: column;
+  max-width: 100%;
+}
+
+.runnerHostedCardLaneCards > .runnerHostedCardCluster > .runnerHostedCardConnector {
+  margin: 0;
+  transform: rotate(90deg);
 }
 
 .runnerHostedCardConnector {

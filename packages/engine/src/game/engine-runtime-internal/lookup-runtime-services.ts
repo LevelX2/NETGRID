@@ -188,9 +188,12 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
       )
     )
       return false;
-    if (cardHasSubtype(programDefinition, "daemon")) return false;
-    const hostInstance = mustInstance(state.cardInstances, hostId);
-    if (hostInstance.hostedOn) return false;
+    // A hosted daemon is still installed. Only direct children use its MU.
+    if (
+      !state.runner.rig.programs.includes(hostId) &&
+      !state.runner.rig.hardware.includes(hostId)
+    )
+      return false;
     const hostDefinition = definitionFor(state, hostId);
     if (hostDefinition.type !== "program" && hostDefinition.type !== "hardware")
       return false;
