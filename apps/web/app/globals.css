@@ -8138,6 +8138,7 @@ select {
 }
 
 .turnActionHeader {
+  grid-template-columns: minmax(0, 1fr);
   --turn-action-header-accent: var(--runner-zone-accent);
   display: grid;
   gap: 5px;
@@ -8263,6 +8264,10 @@ select {
   align-items: center;
   gap: 10px;
   margin: 0 0 8px;
+}
+
+.actionAvailability .actionSlots {
+  flex-wrap: wrap;
 }
 
 .actionAvailabilityCount {

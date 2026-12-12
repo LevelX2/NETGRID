@@ -2850,8 +2850,15 @@ export function chronicleEventDetail(
     );
   if (hidden === "shuffle_source_into_corp_rd")
     return say("sourceShuffledIntoRd", {}, undefined, "card");
+  if (action === "stop_restricted_action_sequence" && b("valuPakSequenceStopped")) {
+    const actions = n("valuPakRestrictedActionsForgone");
+    const credits = n("valuPakTemporaryCreditsReturned");
+    if (actions === undefined || credits === undefined)
+      throw Error("chronicle_program_install_stop_missing");
+    return say("programInstallStopped", { actions, credits }, undefined, "turn");
+  }
   if (
-    ability === "program_install_action_bundle" ||
+    (action === "play_event" && ability === "program_install_action_bundle") ||
     ability === "install_action_bundle"
   )
     return say(
