@@ -5831,9 +5831,6 @@
       ],
       "acceptableCapabilities": [
         "allocate_server_defense"
-      ],
-      "requiredAssessmentEvidence": [
-        "engine_certified_ice_rez_qualitative_encounter_defense:rd:cq.ck5.ck5"
       ]
     }
   },

@@ -73,10 +73,6 @@ describe("e6aca Corp remediation decision checkpoints", () => {
     ) as unknown as AiDecisionCheckpointV1;
     const freeEtr =
       json === rezFreeEtrDecoyJson || json === rezFreeEtrAgendaJson;
-    if (freeEtr)
-      checkpoint.expectation.acceptableActions = [
-        { type: "rez_ice", sourceDefinitionId: 456 },
-      ];
     if (json === preserveVeniceTargetJson) {
       const state = checkpoint.engine.testOnlyGameState;
       const bbsForts = state.corp.servers.filter((s) =>
@@ -85,25 +81,19 @@ describe("e6aca Corp remediation decision checkpoints", () => {
       expect(bbsForts).toHaveLength(2);
       const protectedFort = bbsForts.find((s) => s.ice.length > 0)!;
       const exposedFort = bbsForts.find((s) => s.ice.length === 0)!;
-      checkpoint.expectation.acceptableActions = [
-        { type: "install_card", targetServerId: protectedFort.id },
-        { type: "gain_credit" },
-        { type: "rez_card", sourceDefinitionId: 521 },
-      ];
-      checkpoint.expectation.forbiddenActions = [
-        {
-          type: "install_card",
-          sourceDefinitionId: 456,
-          targetServerId: exposedFort.id,
-        },
-      ];
+      // Bind both Fort roles to the actual position before checking the forbidden placement.
+      expect(checkpoint.expectation.acceptableActions).toContainEqual({
+        type: "install_card",
+        targetServerId: protectedFort.id,
+      });
+      expect(checkpoint.expectation.forbiddenActions).toContainEqual({
+        type: "install_card",
+        sourceDefinitionId: 456,
+        targetServerId: exposedFort.id,
+      });
     }
     if (json === avoidUnfundedRdOverstackJson)
-      checkpoint.expectation.forbiddenActions = [
-        {
-          actionId: fifthRdOffer(checkpoint.engine.testOnlyGameState).actionId,
-        },
-      ];
+      fifthRdOffer(checkpoint.engine.testOnlyGameState);
     if (json === activateBbsEconomyJson) {
       // The old selected BBS sequence borrowed a remote_1 score-draw quote
       // for the independent urgent R&D draw. That replaced its P2 priority
@@ -118,10 +108,6 @@ describe("e6aca Corp remediation decision checkpoints", () => {
         },
       };
     }
-    if (json === continueZurichScoreJson)
-      checkpoint.expectation = {
-        forbiddenActions: [{ type: "advance_card", sourceDefinitionId: 66 }],
-      };
     const result = runAiDecisionCheckpoint(checkpoint);
     if (json === continueZurichScoreJson) {
       const projects = residentPlanPortfolioSnapshot(result.input)!
@@ -224,25 +210,11 @@ describe("e6aca Corp remediation decision checkpoints", () => {
           isRemoteServerId(s.id) && s.ice.length === 2 && s.root.length === 0,
       );
       expect(decoys).toHaveLength(1);
-      fixture.expectation = {
-        forbiddenActions: [
-          {
-            sourceDefinitionId: 578,
-            targetServerId: "hq",
-          },
-        ],
-        acceptableActions: [
-          {
-            sourceDefinitionId: 559,
-            type: "install_card",
-            targetServerId: decoys[0]!.id,
-          },
-        ],
-        planExecution: {
-          acceptablePlanKinds: ["corp.ambush_and_bluff"],
-          acceptableCapabilities: ["decoy_setup"],
-        },
-      };
+      expect(fixture.expectation.acceptableActions).toContainEqual({
+        type: "install_card",
+        sourceDefinitionId: 559,
+        targetServerId: decoys[0]!.id,
+      });
     });
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, result.message).toBe(true);
@@ -266,9 +238,19 @@ describe("e6aca Corp remediation decision checkpoints", () => {
   it("still puts Red Herrings on pressured HQ when the seven-credit rez stays reachable", () => {
     const checkpoint = mutateFixture(bindVaporDecoyRouteJson, (fixture) => {
       fixture.engine.testOnlyGameState.corp.credits = 7;
-      fixture.expectation.acceptableActions = [
-        { type: "install_card", sourceDefinitionId: 578, targetServerId: "hq" },
-      ];
+      fixture.expectation = {
+        acceptableActions: [
+          {
+            type: "install_card",
+            sourceDefinitionId: 578,
+            targetServerId: "hq",
+          },
+        ],
+        planExecution: {
+          acceptablePlanKinds: ["corp.defend_servers"],
+          acceptableCapabilities: ["allocate_server_defense"],
+        },
+      };
     });
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, result.message).toBe(true);

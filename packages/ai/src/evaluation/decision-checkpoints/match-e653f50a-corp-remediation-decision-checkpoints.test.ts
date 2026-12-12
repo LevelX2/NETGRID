@@ -23,7 +23,7 @@ describe("match e653f50a Corp remediation decision checkpoints", () => {
       validHostileSameTurnJson,
     ],
     [
-      "uses exact basic liquidity instead of unaffordable R&D protection or a background scoring remote",
+      "uses HQ capacity to install the first R&D layer before opening a remote, even though rez remains unfunded",
       rdBeforeBackgroundRemoteJson,
     ],
     [
@@ -35,6 +35,16 @@ describe("match e653f50a Corp remediation decision checkpoints", () => {
     const result = runAiDecisionCheckpoint(checkpoint);
 
     expect(result.ok, `${result.code ?? "ok"}: ${result.message}`).toBe(true);
+    if (json === rdBeforeBackgroundRemoteJson) {
+      expect(result.decision?.evidence).toContain(
+        `plan_assessment_evidence:corp_agenda_capacity_defense_conversion:rd:${result.selectedAction!.actionId}`,
+      );
+      expect(result.selectedAction).toMatchObject({
+        costs: [{ clicks: 1 }],
+        payload: { placement: "ice", postInstallRezQuoteFinalCredits: 13 },
+      });
+      expect(result.input.playerView.own.credits).toBe(5);
+    }
     if (
       json === tychoFalseSameTurnJson &&
       result.selectedAction?.type === "draw_card"

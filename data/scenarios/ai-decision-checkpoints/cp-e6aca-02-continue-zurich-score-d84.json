@@ -11022,12 +11022,11 @@
     }
   },
   "expectation": {
-    "acceptableActions": [
-      {
-        "actionId": "c2.cet.cet"
-      }
-    ],
     "forbiddenActions": [
+      {
+        "type": "advance_card",
+        "sourceDefinitionId": 66
+      },
       {
         "type": "draw_card"
       }
