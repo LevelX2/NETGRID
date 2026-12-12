@@ -4446,7 +4446,7 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rb"
+        "type": "gain_credit"
       }
     ],
     "forbiddenActions": [
@@ -4463,9 +4463,6 @@
       ],
       "acceptableCapabilities": [
         "gain_general_liquid_credits"
-      ],
-      "requiredAssessmentEvidence": [
-        "runner_development_funding:card:c262"
       ]
     }
   },

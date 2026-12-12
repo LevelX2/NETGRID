@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { applyNativeDecision } from "./native-checkpoint-position.test-support";
 import { hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
@@ -22,7 +24,9 @@ describe("match DFE6 exact decision checkpoints", () => {
     ["DFE6-F02 draw over redundant Fall Guy", cp04Json],
     ["DFE6-F03 unaffordable Liche break score contract", cp06Json],
   ])("satisfies %s", (_label, json) => {
-    expectCheckpointToPass(fixture(json));
+    const checkpoint = fixture(json);
+    const result = expectCheckpointToPass(checkpoint);
+    if (json === cp03Json) expectCentralRun(checkpoint, result, "hq");
   });
 
   it("keeps the first useful Fall Guy install available", () => {
@@ -46,11 +50,17 @@ describe("match DFE6 exact decision checkpoints", () => {
         return false;
       });
       checkpoint.source.kind = "synthetic_companion";
-      checkpoint.expectation = structuredClone(
-        cp03Json.expectation,
-      ) as AiDecisionCheckpointV1["expectation"];
+      checkpoint.expectation = {
+        ...checkpoint.expectation,
+        acceptableActions: [{ type: "start_run", targetServerId: "rd" }],
+        planExecution: {
+          acceptablePlanKinds: ["runner.pressure_central"],
+          acceptableCapabilities: ["pressure_rd_access"],
+          requiredAssessmentEvidence: ["target:rd"],
+        },
+      };
     });
-    expectCheckpointToPass(cp);
+    expectCentralRun(cp, expectCheckpointToPass(cp), "rd");
   });
 
   it("does not infer an Archives payoff merely from a low Corp deck count", () => {
@@ -100,25 +110,36 @@ describe("match DFE6 exact decision checkpoints", () => {
 });
 
 function fixture(value: unknown): AiDecisionCheckpointV1 {
-  const checkpoint = bindHistoricalRunEventCadence(
+  return bindHistoricalRunEventCadence(
     structuredClone(value) as AiDecisionCheckpointV1,
     ["cp-dfe6-03-archives-before-winning-rd"],
   );
-  if (checkpoint.checkpointId === "cp-dfe6-03-archives-before-winning-rd") {
-    // Both current central access routes have the same public marginal value.
-    // The owner's deterministic choice is HQ; a hidden winning R&D top card
-    // cannot qualify that alternative for preferential treatment.
-    checkpoint.expectation = {
-      ...checkpoint.expectation,
-      acceptableActions: [{ actionId: "rs.hq" }],
-      planExecution: {
-        acceptablePlanKinds: ["runner.pressure_central"],
-        acceptableCapabilities: ["pressure_hq_information"],
-        requiredAssessmentEvidence: ["target:hq"],
-      },
-    };
-  }
-  return checkpoint;
+}
+
+function expectCentralRun(
+  checkpoint: AiDecisionCheckpointV1,
+  result: ReturnType<typeof runAiDecisionCheckpoint>,
+  serverId: "hq" | "rd",
+) {
+  const { root, executor, action } = expectCurrentPlanBinding(
+    result.input,
+    result.decision!,
+    {
+      root: "runner.pressure_central",
+      target: { kind: "server", id: serverId },
+    },
+  );
+  expect(root.instanceId).toBe(executor.instanceId);
+  expect(action).toMatchObject({
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
+    payload: { serverId },
+  });
+  const state = checkpoint.engine.testOnlyGameState;
+  state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+  const after = applyNativeDecision(state, "runner", result.decision!);
+  expect(after.run?.attackedServerId).toBe(serverId);
+  expect(after.runner.clicks).toBe(state.runner.clicks - 1);
 }
 
 function mutateFixture(
@@ -131,7 +152,8 @@ function mutateFixture(
   return result;
 }
 
-function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1): void {
+function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1) {
   const result = runAiDecisionCheckpoint(checkpoint);
   expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+  return result;
 }

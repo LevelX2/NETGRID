@@ -9131,7 +9131,8 @@
     "contractKind": "correctness",
     "acceptableActions": [
       {
-        "actionId": "rs.rd"
+        "type": "start_run",
+        "targetServerId": "hq"
       }
     ],
     "forbiddenActions": [
@@ -9145,10 +9146,10 @@
         "runner.pressure_central"
       ],
       "acceptableCapabilities": [
-        "pressure_rd_access"
+        "pressure_hq_information"
       ],
       "requiredAssessmentEvidence": [
-        "target:rd"
+        "target:hq"
       ]
     }
   },

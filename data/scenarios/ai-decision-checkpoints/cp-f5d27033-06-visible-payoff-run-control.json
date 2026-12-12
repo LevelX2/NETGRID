@@ -4794,18 +4794,25 @@
   "expectation": {
     "acceptableActions": [
       {
-        "type": "install_card",
-        "sourceDefinitionId": 251
+        "type": "gain_credit"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "runner.rig_and_coverage"
+        "runner.defense_and_recovery"
       ],
       "acceptableCapabilities": [
-        "install_breaker_code_gate"
+        "build_damage_reaction_reserve"
+      ],
+      "requiredAssessmentEvidence": [
+        "runner_damage_locked_hand_reaction_reserve"
       ]
-    }
+    },
+    "forbiddenActions": [
+      {
+        "sourceDefinitionId": 358
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

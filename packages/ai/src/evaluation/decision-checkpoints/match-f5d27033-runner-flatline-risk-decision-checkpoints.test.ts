@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { applyNativeDecision } from "./native-checkpoint-position.test-support";
 import { describe, expect, it } from "vitest";
 import { hashGameState } from "@netgrid/engine";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
@@ -20,34 +22,63 @@ describe("match F5D27033 runner flatline-risk checkpoints", () => {
       knownDamageAmbushJson,
     ],
     [
-      "lets a much stronger action displace a marginal memory install",
-      marginalMemoryInstallJson,
-    ],
-    [
       "keeps reaction reserve under confirmed damage and a locked hand buffer",
       confirmedDamageReserveJson,
     ],
+    ["continues an unambiguous safe remote run", safeRemoteContinueJson],
   ])("%s", (_label, json) => {
     expectCheckpointToPass(fixture(json));
   });
 
   it.each([
-    ["continues an unambiguous safe remote run", safeRemoteContinueJson],
     [
-      "keeps the useful breaker resident while contesting the certified remote",
+      "funds the reaction reserve before installing marginal memory",
+      marginalMemoryInstallJson,
+    ],
+    [
+      "keeps the useful breaker resident while funding the reaction reserve",
       usefulBreakerInstallJson,
     ],
-    ["still takes a run with visible immediate payoff", visiblePayoffRunJson],
-  ])("control: %s", (_label, json) => {
-    expectCheckpointToPass(fixture(json));
+    [
+      "funds the final reserve credit before the paid-off R&D run",
+      visiblePayoffRunJson,
+    ],
+  ])("%s", (_label, json) => {
+    const checkpoint = fixture(json);
+    const result = expectCheckpointToPass(checkpoint);
+    const { root, action } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      {
+        root: "runner.defense_and_recovery",
+        target: { kind: "player", id: "runner" },
+      },
+    );
+    expect(root.moduleState).toMatchObject({
+      phase: "build_reaction_reserve",
+      signals: { handSize: 3, minimumHandBuffer: 3, drawAllowed: false },
+    });
+    expect(action).toMatchObject({
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+      payload: { gainCreditsAmount: 1 },
+    });
+    const state = checkpoint.engine.testOnlyGameState;
+    state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+    expect(state.runner.credits).toBe(9);
+    const after = applyNativeDecision(state, "runner", result.decision!);
+    expect(after.runner.credits).toBe(10);
+    expect(after.runner.clicks).toBe(state.runner.clicks - 1);
+    expect(after.runner.grip).toEqual(state.runner.grip);
+    expect(after.runner.rig).toEqual(state.runner.rig);
   });
 
   it("does not expose the later hidden flatline combo to the reserve decision", () => {
     const checkpoint = fixture(confirmedDamageReserveJson);
-    const publicPrefix = JSON.stringify(checkpoint.engine.eventPrefix);
-
-    expect(publicPrefix).not.toContain(496);
-    expect(publicPrefix).not.toContain(519);
+    const publicPrefix = JSON.stringify(
+      checkpoint.engine.eventPrefix.map((e) => e.publicPayload),
+    );
+    expect(publicPrefix).not.toMatch(/"\w*definitionId":(?:496|519)\b/i);
     expect(publicPrefix).not.toContain("Chance Observation");
     expect(publicPrefix).not.toContain("Urban Renewal");
   });
@@ -55,9 +86,7 @@ describe("match F5D27033 runner flatline-risk checkpoints", () => {
   it("still contests the known agenda once its ambush-free route is certified", () => {
     const checkpoint = fixture(marginalMemoryInstallJson);
     const state = checkpoint.engine.testOnlyGameState;
-    const remote = state.corp.servers.find(
-      (server) => server.id === "r1",
-    )!;
+    const remote = state.corp.servers.find((server) => server.id === "r1")!;
     for (const id of remote.ice.slice()) {
       removeFromAllZones(state, id);
       state.corp.archives.push(id);
@@ -70,13 +99,16 @@ describe("match F5D27033 runner flatline-risk checkpoints", () => {
     state.cardInstances[remote.root[0]!]!.faceup = true;
     checkpoint.source.kind = "synthetic_companion";
     checkpoint.engine.stateHash = hashGameState(state);
-    checkpoint.expectation = structuredClone(
-      marginalMemoryInstallJson.expectation,
-    );
-    checkpoint.expectation.planExecution!.requiredAssessmentEvidence = [
-      "visible_known_agenda_remote",
-    ];
-    expectCheckpointToPass(checkpoint);
+    checkpoint.expectation = {
+      ...checkpoint.expectation,
+      acceptableActions: [{ type: "start_run", targetServerId: remote.id }],
+      planExecution: {
+        acceptablePlanKinds: ["runner.contest_remote"],
+        acceptableCapabilities: ["contest_remote"],
+        requiredAssessmentEvidence: ["visible_known_agenda_remote"],
+      },
+    };
+    expectRun(checkpoint, remote.id, "runner.contest_remote");
   });
 
   it("uses the reachable paid-off R&D run once the reaction reserve is funded", () => {
@@ -86,53 +118,62 @@ describe("match F5D27033 runner flatline-risk checkpoints", () => {
     checkpoint.engine.stateHash = hashGameState(
       checkpoint.engine.testOnlyGameState,
     );
-    checkpoint.expectation = { acceptableActions: [{ actionId: "rs.rd" }], planExecution: {
-      acceptablePlanKinds: ["runner.pressure_central"], acceptableCapabilities: ["pressure_rd_access"],
-    } };
-    const result = runAiDecisionCheckpoint(checkpoint);
-    expect(result.ok, result.message).toBe(true);
-    expect(evaluateRunnerRunTargets({ input: result.input }).find(t => t.actionId === "rs.rd")).toMatchObject({
-      pathPassability: "reachable", recommendation: "run_now",
+    checkpoint.expectation = {
+      acceptableActions: [{ type: "start_run", targetServerId: "rd" }],
+      planExecution: {
+        acceptablePlanKinds: ["runner.pressure_central"],
+        acceptableCapabilities: ["pressure_rd_access"],
+      },
+    };
+    const result = expectRun(checkpoint, "rd", "runner.pressure_central");
+    expect(
+      evaluateRunnerRunTargets({ input: result.input }).find(
+        (target) => target.actionId === result.selectedAction!.actionId,
+      ),
+    ).toMatchObject({
+      targetServerId: "rd",
+      pathPassability: "reachable",
+      recommendation: "run_now",
     });
   });
 });
 
+function expectRun(
+  checkpoint: AiDecisionCheckpointV1,
+  serverId: string,
+  owner: string,
+) {
+  const result = runAiDecisionCheckpoint(checkpoint);
+  expect(result.ok, result.message).toBe(true);
+  const { action } = expectCurrentPlanBinding(result.input, result.decision!, {
+    root: owner,
+    target: { kind: "server", id: serverId },
+  });
+  expect(action).toMatchObject({
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
+    payload: { serverId },
+  });
+  const state = checkpoint.engine.testOnlyGameState;
+  state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+  const after = applyNativeDecision(state, "runner", result.decision!);
+  expect(after.run?.attackedServerId).toBe(serverId);
+  expect(after.runner.clicks).toBe(state.runner.clicks - 1);
+  return result;
+}
+
 function fixture(value: unknown): AiDecisionCheckpointV1 {
-  const checkpoint = bindHistoricalRunEventCadence(
+  return bindHistoricalRunEventCadence(
     structuredClone(value) as AiDecisionCheckpointV1,
     [
       "cp-f5d27033-05-useful-breaker-install-control",
       "cp-f5d27033-06-visible-payoff-run-control",
     ],
   );
-  if (
-    [
-      "cp-f5d27033-02-marginal-memory-install-yield",
-      "cp-f5d27033-05-useful-breaker-install-control",
-      "cp-f5d27033-06-visible-payoff-run-control",
-    ].includes(checkpoint.checkpointId)
-  ) {
-    // Nine credits and a full three-card damage-locked hand leave the
-    // current ten-credit reaction reserve incomplete. The remote in 02/05
-    // has an unknown root and unrezzed Fang, so it supplies no immediate payoff.
-    checkpoint.expectation = {
-      acceptableActions: [{ actionId: "rb" }],
-      forbiddenActions: [
-        { sourceDefinitionId: 358 },
-      ],
-      planExecution: {
-        acceptablePlanKinds: ["runner.defense_and_recovery"],
-        acceptableCapabilities: ["build_damage_reaction_reserve"],
-        requiredAssessmentEvidence: [
-          "runner_damage_locked_hand_reaction_reserve",
-        ],
-      },
-    };
-  }
-  return checkpoint;
 }
 
-function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1): void {
+function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1) {
   const result = runAiDecisionCheckpoint(checkpoint);
   expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+  return result;
 }

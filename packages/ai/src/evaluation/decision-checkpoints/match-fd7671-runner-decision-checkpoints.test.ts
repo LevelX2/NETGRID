@@ -1,3 +1,6 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { applyNativeDecision } from "./native-checkpoint-position.test-support";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
@@ -10,26 +13,34 @@ import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 
 describe("match FD7671 runner decision checkpoints", () => {
-  it.each([
-    [
-      "does not let a no-need tutor plan suppress the free HQ run",
-      noNeedTutorJson,
-    ],
-    [
-      "pressures the score-remote ICE before run-lock release",
-      releaseRunLockJson,
-    ],
-  ])("%s", (_label, json) => {
-    const checkpoint = fixture(json);
-    if (json === noNeedTutorJson) {
-      // The visible HQ is a free information check. A successful-run window
-      // alone does not certify material access payoff.
-      checkpoint.expectation.planExecution = {
-        acceptablePlanKinds: ["runner.pressure_central"],
-        acceptableCapabilities: ["pressure_hq_information"],
-      };
-    }
-    expectCheckpointToPass(checkpoint);
+  it("does not let a no-need tutor suppress the free HQ information run", () => {
+    const checkpoint = fixture(noNeedTutorJson);
+    const result = expectCheckpointToPass(checkpoint);
+    const { action } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      {
+        root: "runner.pressure_central",
+        target: { kind: "server", id: "hq" },
+      },
+    );
+    expect(action).toMatchObject({
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+      payload: { serverId: "hq" },
+    });
+    const after = play(checkpoint, result);
+    expect(after.run?.attackedServerId).toBe("hq");
+    expect(after.runner.credits).toBe(
+      checkpoint.engine.testOnlyGameState.runner.credits,
+    );
+    expect(after.runner.clicks).toBe(
+      checkpoint.engine.testOnlyGameState.runner.clicks - 1,
+    );
+  });
+
+  it("pressures the score-remote ICE before run-lock release", () => {
+    expectIcePressure(fixture(releaseRunLockJson));
   });
 
   it("rejects the historical installed-Seeya choice without its Remote execution origin", () => {
@@ -47,11 +58,14 @@ describe("match FD7671 runner decision checkpoints", () => {
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "FD7671-C01-NO-FOLLOW-UP-CLICK";
       checkpoint.expectation = {
-        forbiddenActions: [{ actionId: "rx" }],
+        ...checkpoint.expectation,
+        forbiddenActions: [
+          { type: "trigger_ability", abilityId: "pay_to_remove_run_lock" },
+        ],
       };
     });
 
-    expectCheckpointToPass(noFollowUpClick);
+    expectIcePressure(noFollowUpClick);
   });
 
   it("keeps the first HQ check run available before installing missing decoder coverage", () => {
@@ -73,19 +87,34 @@ describe("match FD7671 runner decision checkpoints", () => {
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "FD7671-C02-EARLY-CHECK-BEFORE-COVERAGE";
       checkpoint.expectation = {
-        acceptableActions: [{ actionId: "rs.hq" }, { type: "gain_credit" }],
-        forbiddenActions: [{ sourceDefinitionId: 311 }],
-        runTargets: [
-          {
-            actionId: "rs.hq",
-            pathPassability: "reachable",
-            recommendation: "run_if_free",
-          },
+        acceptableActions: [
+          { type: "start_run", targetServerId: "hq" },
+          { type: "gain_credit" },
         ],
+        forbiddenActions: [{ sourceDefinitionId: 311 }],
       };
     });
 
-    expectCheckpointToPass(missingDecoder);
+    const result = expectCheckpointToPass(missingDecoder);
+    const hq = result.input.legalActions.filter(
+      (a) =>
+        a.type === "start_run" &&
+        a.source === "basic_action" &&
+        a.payload?.serverId === "hq",
+    );
+    expect(hq).toHaveLength(1);
+    expect(hq[0]!.costs).toEqual([{ clicks: 1 }]);
+    expect(
+      evaluateRunnerRunTargets({ input: result.input }).find(
+        (t) => t.actionId === hq[0]!.actionId,
+      ),
+    ).toMatchObject({
+      targetServerId: "hq",
+      pathPassability: "reachable",
+      recommendation: "run_if_free",
+    });
+    if (result.selectedAction!.type === "start_run")
+      expect(result.selectedAction).toBe(hq[0]);
   });
 
   it("denies the prospective HQ campaign pool while distinguishing it from current cash", () => {
@@ -97,10 +126,6 @@ describe("match FD7671 runner decision checkpoints", () => {
       checkpoint.engine.testOnlyGameState.runner.credits = 12;
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "FD7671-C03-TRASH-SURPLUS";
-      checkpoint.expectation = {
-        acceptableActions: [{ type: "trash_accessed_card" }],
-        planExecution: { acceptablePlanKinds: ["runner.convert_run_window"] },
-      };
     });
 
     expectProspectiveCampaignTrash(surplusCredits);
@@ -111,10 +136,6 @@ describe("match FD7671 runner decision checkpoints", () => {
       checkpoint.engine.testOnlyGameState.runner.clicks = 0;
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "FD7671-C05-TRASH-WITHOUT-RUN-CLICK";
-      checkpoint.expectation = {
-        acceptableActions: [{ type: "trash_accessed_card" }],
-        planExecution: { acceptablePlanKinds: ["runner.convert_run_window"] },
-      };
     });
 
     expectProspectiveCampaignTrash(noFollowUpClick);
@@ -124,13 +145,20 @@ describe("match FD7671 runner decision checkpoints", () => {
     const soleTarget = mutateFixture(exposeTargetJson, (checkpoint) => {
       const pendingChoice = checkpoint.engine.testOnlyGameState.pendingChoice;
       if (!pendingChoice) throw new Error("Expected expose choice");
-      pendingChoice.options = pendingChoice.options.filter(
-        (option) => option.id === "card_h12xsk9g",
+      const state = checkpoint.engine.testOnlyGameState;
+      const remote = state.corp.servers.find((s) => s.id === "r1")!;
+      const hiddenRoots = remote.root.filter(
+        (id) => !state.cardInstances[id]!.faceup,
       );
+      expect(hiddenRoots).toHaveLength(1);
+      pendingChoice.options = pendingChoice.options.filter(
+        (option) => option.value === hiddenRoots[0],
+      );
+      expect(pendingChoice.options).toHaveLength(1);
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "FD7671-C04-SOLE-EXPOSE-TARGET";
       checkpoint.expectation = {
-        choice: { mustSelectOptionIds: ["card_h12xsk9g"] },
+        choice: { mustSelectOptionIds: [pendingChoice.options[0]!.id] },
       };
     });
 
@@ -143,18 +171,24 @@ describe("match FD7671 runner decision checkpoints", () => {
 function expectProspectiveCampaignTrash(
   checkpoint: AiDecisionCheckpointV1,
 ): void {
-  checkpoint.expectation = {
-    acceptableActions: [
-      {
-        type: "trash_accessed_card",
-        actionId: "rv.c3e5.3",
-      },
-    ],
-    planExecution: { acceptablePlanKinds: ["runner.convert_run_window"] },
-  };
-  const result = runAiDecisionCheckpoint(checkpoint);
-  expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-  expect(result.selectedAction?.costs).toEqual([{ credits: 3 }]);
+  const result = expectCheckpointToPass(checkpoint);
+  const state = checkpoint.engine.testOnlyGameState;
+  const accessed = state.run!.accessedCardId!;
+  expect(state.run!.attackedServerId).toBe("rd");
+  expect(state.cardInstances[accessed]!.definitionId).toBe(549);
+  const { action } = expectCurrentPlanBinding(result.input, result.decision!, {
+    root: "runner.convert_run_window",
+  });
+  expect(action).toMatchObject({
+    source: accessed,
+    costs: [{ credits: 3 }],
+    payload: { accessTrashTotalCost: 3 },
+  });
+  const after = play(checkpoint, result);
+  expect(after.corp.archives).toContain(accessed);
+  expect(after.corp.rd).not.toContain(accessed);
+  expect(after.runner.credits).toBe(state.runner.credits - 3);
+  expect(after.runner.clicks).toBe(state.runner.clicks);
   expect(result.decision?.evidence).toEqual(
     expect.arrayContaining([
       "plan_action_assessment_evidence:runner_access_trash_visible_stored_credits:0",
@@ -182,7 +216,67 @@ function mutateFixture(
   return result;
 }
 
-function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1): void {
+function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1) {
   const result = runAiDecisionCheckpoint(checkpoint);
   expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+  return result;
+}
+
+function play(
+  checkpoint: AiDecisionCheckpointV1,
+  result: ReturnType<typeof runAiDecisionCheckpoint>,
+) {
+  const state = checkpoint.engine.testOnlyGameState;
+  state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+  return applyNativeDecision(state, "runner", result.decision!);
+}
+
+function expectIcePressure(checkpoint: AiDecisionCheckpointV1) {
+  const result = expectCheckpointToPass(checkpoint);
+  const { root, action, plan } = expectCurrentPlanBinding(
+    result.input,
+    result.decision!,
+    {
+      root: "runner.contest_remote",
+      target: { kind: "server", id: "r1" },
+    },
+  );
+  const remote = result.input.playerView.servers.find((s) => s.id === "r1")!;
+  const position = 3;
+  const target = remote.ice[position]!;
+  expect(plan.assessmentEvidenceCodes).toContain(
+    `runner_targeted_ice_trash_preflight:${remote.id}:${target.instanceId}`,
+  );
+  expect(root.moduleState).toMatchObject({
+    signal: {
+      targetedIceTrashCommitment: {
+        sourceActionId: action.actionId,
+        sourceCardInstanceId: action.source,
+        sourceDefinitionId: 298,
+        plannedAtStateVersion: result.input.playerView.stateVersion,
+        serverId: remote.id,
+        targetIcePosition: position,
+        targetIceInstanceId: target.instanceId,
+        targetIceState: "rez_or_trash",
+      },
+    },
+  });
+  expect(action.costs).toEqual([{ clicks: 1, credits: 1 }]);
+  const state = checkpoint.engine.testOnlyGameState;
+  const after = play(checkpoint, result);
+  expect(after.runner.clicks).toBe(state.runner.clicks - 1);
+  expect(after.runner.credits).toBe(state.runner.credits - 1);
+  expect(after.runnerTurnFlags?.runnerRunLockCreditCost).toBe(2);
+  const iceId = state.corp.servers.find((s) => s.id === remote.id)!.ice[
+    position
+  ]!;
+  expect(after.pendingChoice?.options).toContainEqual(
+    expect.objectContaining({
+      value: iceId,
+      metadata: expect.objectContaining({
+        targetServerId: remote.id,
+        targetIcePosition: position,
+      }),
+    }),
+  );
 }

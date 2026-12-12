@@ -6491,7 +6491,8 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rs.hq"
+        "type": "start_run",
+        "targetServerId": "hq"
       }
     ],
     "forbiddenActions": [
@@ -6504,10 +6505,10 @@
         "runner.pressure_central"
       ],
       "acceptableCapabilities": [
-        "pressure_hq_access"
+        "pressure_hq_information"
       ],
       "requiredAssessmentEvidence": [
-        "runner_hq_success_window_setup:292"
+        "target:hq"
       ]
     }
   },

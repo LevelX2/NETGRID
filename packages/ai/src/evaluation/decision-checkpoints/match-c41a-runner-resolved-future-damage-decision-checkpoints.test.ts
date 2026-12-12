@@ -30,8 +30,20 @@ describe("match c41a runner resolved future damage decision checkpoint", () => {
     });
     expect(risk.projectedHandAfterDamage).toBeLessThan(risk.requiredHandFloor);
     const result = currentNativeDecision(p.input);
-    expect(result.action.type).toBe("jack_out");
-    expect(result.root?.moduleId).toBe("runner.contest_remote");
+    expect(result.action).toMatchObject({
+      type: "jack_out",
+      source: "game_rule",
+      costs: [],
+    });
+    expect(p.input.legalActions.some((a) => a.type === "continue_run")).toBe(
+      true,
+    );
+    expect(run.attackedServerId).toBe("r1");
+    expect(result.root).toMatchObject({
+      moduleId: "runner.contest_remote",
+      target: { kind: "server", id: run.attackedServerId },
+    });
+    expect(result.plan.route?.capabilityId).toBe("convert_active_run_window");
     expect(result.executor?.moduleId).toBe("runner.convert_run_window");
     expect(result.executor?.parentInstanceId).toBe(result.root!.instanceId);
     expect(result.plan.assessmentEvidenceCodes).toContain(risk.evidenceCode);
