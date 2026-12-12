@@ -1,4 +1,5 @@
-import { hashGameState } from "@netgrid/engine";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { applyAction, hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
 import staleFundingJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-7d14-01-urgent-run-over-stale-funding.json";
@@ -9,13 +10,49 @@ import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 
 describe("match 7D14 runner decision checkpoints", () => {
-  it("installs HQ Interface to open its exact central-pressure payoff", () => {
-    expectCheckpointToPass(fixture(staleFundingJson));
-  });
-
-  it("keeps the funded HQ Interface install bound to the central plan", () => {
-    expectCheckpointToPass(fixture(fundedInstallJson));
-  });
+  it.each([
+    ["stale funding", staleFundingJson],
+    ["funded", fundedInstallJson],
+  ] as const)(
+    "installs HQ Interface for the exact central-pressure payoff with %s",
+    (_name, json) => {
+      const cp = fixture(json);
+      const { input, decision } = expectCheckpointToPass(cp);
+      const { root, executor, action, plan } = expectCurrentPlanBinding(
+        input,
+        decision!,
+        {
+          root: "runner.pressure_central",
+          target: { kind: "server", id: "hq" },
+        },
+      );
+      expect(executor.instanceId).toBe(root.instanceId);
+      const source = interfaceInGrip(cp);
+      expect(action).toMatchObject({
+        type: "install_card",
+        source,
+        costs: [{ clicks: 1, credits: 4 }],
+        payload: { cardId: source },
+      });
+      expect(plan.assessmentEvidenceCodes).toContain(
+        "runner_access_payoff_campaign:hq:" + source,
+      );
+      const before = cp.engine.testOnlyGameState;
+      const state = structuredClone(before);
+      state.eventLog = structuredClone(cp.engine.eventPrefix);
+      const installed = applyAction(state, {
+        matchId: before.matchId,
+        side: "runner",
+        actionId: action.actionId,
+        clientKnownStateVersion: before.stateVersion,
+      });
+      if (!installed.ok) throw new Error(installed.error.message);
+      expect(installed.state.runner.rig.hardware).toContain(source);
+      expect(installed.state.runner.grip).not.toContain(source);
+      expect(installed.state.runner.credits).toBe(before.runner.credits - 4);
+      expect(installed.state.runner.clicks).toBe(before.runner.clicks - 1);
+    },
+  );
 
   it("retains HQ closeout and immediate liquidity at matchpoint discard", () => {
     expectCheckpointToPass(fixture(matchpointDiscardJson));
@@ -30,7 +67,8 @@ describe("match 7D14 runner decision checkpoints", () => {
         acceptableActions: [{ type: "draw_card" }],
         runTargets: [
           {
-            actionId: "rs.rd",
+            action: { type: "start_run" },
+            targetServerId: "rd",
             pathPassability: "blocked_unpayable",
           },
         ],
@@ -52,9 +90,8 @@ describe("match 7D14 runner decision checkpoints", () => {
       matchpointDiscardJson,
       (checkpoint) => {
         const state = checkpoint.engine.testOnlyGameState;
-        const handInstanceId = "c23t";
-        const installedInstanceId =
-          "runner_341_companion_installed";
+        const handInstanceId = interfaceInGrip(checkpoint);
+        const installedInstanceId = "runner_341_companion_installed";
         const handCard = state.cardInstances[handInstanceId];
         if (!handCard) throw new Error("Expected HQ Interface in grip");
         state.cardInstances[installedInstanceId] = {
@@ -98,7 +135,17 @@ function mutateFixture(
   return result;
 }
 
-function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1): void {
+function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1) {
   const result = runAiDecisionCheckpoint(checkpoint);
   expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+  return result;
+}
+
+function interfaceInGrip(cp: AiDecisionCheckpointV1) {
+  const state = cp.engine.testOnlyGameState;
+  const copies = state.runner.grip.filter(
+    (id) => state.cardInstances[id]!.definitionId === 341,
+  );
+  expect(copies).toHaveLength(1);
+  return copies[0]!;
 }

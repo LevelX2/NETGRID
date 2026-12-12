@@ -6858,7 +6858,13 @@
       "requiredAssessmentEvidence": [
         "runner_viable_followup_run_lock_release"
       ]
-    }
+    },
+    "acceptableActions": [
+      {
+        "type": "trigger_ability",
+        "abilityId": "pay_to_remove_run_lock"
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

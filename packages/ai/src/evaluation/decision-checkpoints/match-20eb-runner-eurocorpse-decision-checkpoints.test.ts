@@ -1,4 +1,10 @@
-import { getPlayerView, hashGameState } from "@netgrid/engine";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import {
+  applyAction,
+  getLegalActions,
+  getPlayerView,
+  hashGameState,
+} from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
 import repeatedEarlyBankJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-20eb-01-background-bank-cadence-d39.json";
@@ -12,26 +18,15 @@ import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 
-const KRASH_INSTANCE_ID = "c1jt";
+const KRASH = 251;
+const unlock = { type: "trigger_ability", abilityId: "pay_to_remove_run_lock" };
 const STREETWARE_DEFINITION_ID = 208;
 
 describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
   it.each([
     [
-      "lets a meaningful draw outrank a repeated background-bank load",
+      "lets a productive action outrank a repeated background-bank load",
       repeatedEarlyBankJson,
-    ],
-    [
-      "releases a cheap run lock when a credible funded follow-up remains",
-      viableRunLockReleaseJson,
-    ],
-    [
-      "releases the funded run lock instead of installing an empty Eurocorpse",
-      emptyEurocorpseJson,
-    ],
-    [
-      "hosts the available breaker instead of drawing beyond the hand limit",
-      hostBeforeOverflowJson,
     ],
     [
       "does not load a delayed bank at opposing matchpoint without a funding need",
@@ -40,6 +35,56 @@ describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
   ])("%s", (_label, json) => {
     expectCheckpointToPass(fixture(json));
   });
+
+  it.each([
+    ["D54", viableRunLockReleaseJson],
+    ["D55", emptyEurocorpseJson],
+    ["D59", hostBeforeOverflowJson],
+  ] as const)(
+    "pays the one-credit lock and leaves a legal HQ run at %s",
+    (_name, json) => {
+      const cp = fixture(json);
+      const { input, decision } = expectCheckpointToPass(cp);
+      const { root, executor, action, plan } = expectCurrentPlanBinding(
+        input,
+        decision!,
+        {
+          root: "runner.pressure_central",
+          target: { kind: "server", id: "hq" },
+        },
+      );
+      expect(root.instanceId).toBe(executor.instanceId);
+      expect(plan.route).toMatchObject({ capabilityId: "pressure_hq_access" });
+      expect(action).toMatchObject({
+        type: "trigger_ability",
+        source: "game_rule",
+        costs: [{ clicks: 1, credits: 1 }],
+        payload: { abilityId: unlock.abilityId },
+      });
+      const before = cp.engine.testOnlyGameState;
+      expect(before.runnerTurnFlags!.runnerRunLockCreditCost).toBe(1);
+      const state = structuredClone(before);
+      state.eventLog = structuredClone(cp.engine.eventPrefix);
+      const paid = applyAction(state, {
+        matchId: before.matchId,
+        side: "runner",
+        actionId: action.actionId,
+        clientKnownStateVersion: before.stateVersion,
+      });
+      if (!paid.ok) throw new Error(paid.error.message);
+      expect(paid.state.runnerTurnFlags!.runnerRunLockCreditCost).toBe(0);
+      expect(paid.state.runner.credits).toBe(before.runner.credits - 1);
+      expect(paid.state.runner.clicks).toBe(before.runner.clicks - 1);
+      expect(getLegalActions(paid.state, "runner")).toContainEqual(
+        expect.objectContaining({
+          type: "start_run",
+          source: "basic_action",
+          payload: expect.objectContaining({ serverId: "hq" }),
+          expiresAtStateVersion: paid.state.stateVersion,
+        }),
+      );
+    },
+  );
 
   it("keeps early bank loading executable while current coverage search takes priority", () => {
     const control = mutateFixture(firstEarlyBankLoadJson, (checkpoint) => {
@@ -131,7 +176,7 @@ describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
         checkpoint.source.kind = "synthetic_companion";
         checkpoint.source.findingId = "20EB-C02-NO-FOLLOW-UP-CLICK";
         checkpoint.expectation = {
-          forbiddenActions: [{ actionId: "rx" }],
+          forbiddenActions: [unlock],
         };
       },
     );
@@ -142,19 +187,23 @@ describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
   it("keeps a hostable Eurocorpse development below a productive P4 central-pressure run", () => {
     const hostableBreaker = mutateFixture(emptyEurocorpseJson, (checkpoint) => {
       const state = checkpoint.engine.testOnlyGameState;
-      state.runner.stack = state.runner.stack.filter(
-        (instanceId) => instanceId !== KRASH_INSTANCE_ID,
+      const krash = state.runner.stack.find(
+        (id) => state.cardInstances[id]!.definitionId === KRASH,
       );
-      state.runner.grip.push(KRASH_INSTANCE_ID);
+      if (!krash) throw new Error("Missing Krash in stack");
+      state.runner.stack = state.runner.stack.filter(
+        (instanceId) => instanceId !== krash,
+      );
+      state.runner.grip.push(krash);
       state.runnerTurnFlags!.runnerRunLockCreditCost = 0;
-      state.cardInstances[KRASH_INSTANCE_ID] = {
-        ...state.cardInstances[KRASH_INSTANCE_ID]!,
+      state.cardInstances[krash] = {
+        ...state.cardInstances[krash]!,
         zone: { side: "runner", zone: "grip" },
       };
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "20EB-C03-HOSTABLE-EUROCORPSE";
       checkpoint.expectation = {
-        acceptableActions: [{ actionId: "rs.rd" }],
+        acceptableActions: [{ type: "start_run", targetServerId: "rd" }],
         planExecution: {
           acceptablePlanKinds: ["runner.pressure_central"],
           acceptableCapabilities: ["pressure_rd_information"],
@@ -172,7 +221,8 @@ describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
       (checkpoint) => {
         const state = checkpoint.engine.testOnlyGameState;
         const expendableId = state.runner.grip.find(
-          (instanceId) => instanceId !== KRASH_INSTANCE_ID,
+          (instanceId) =>
+            state.cardInstances[instanceId]!.definitionId !== KRASH,
         );
         if (!expendableId) throw new Error("Expected an expendable grip card");
         state.runner.grip = state.runner.grip.filter(
@@ -186,7 +236,7 @@ describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
         checkpoint.source.kind = "synthetic_companion";
         checkpoint.source.findingId = "20EB-C04-DRAW-BELOW-HAND-LIMIT";
         checkpoint.expectation = {
-          acceptableActions: [{ actionId: "r8" }, { actionId: "rx" }],
+          acceptableActions: [{ type: "draw_card" }, unlock],
         };
       },
     );
@@ -255,10 +305,11 @@ function mutateFixture(
   return result;
 }
 
-function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1): void {
+function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1) {
   const result = runAiDecisionCheckpoint(checkpoint);
   expect(
     result.ok,
     `${result.code}: ${result.message}; evidence=${JSON.stringify(result.decision?.evidence ?? [])}`,
   ).toBe(true);
+  return result;
 }

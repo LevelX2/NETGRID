@@ -11066,7 +11066,7 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rn"
+        "type": "resolve_choice"
       }
     ],
     "discardChoice": {
