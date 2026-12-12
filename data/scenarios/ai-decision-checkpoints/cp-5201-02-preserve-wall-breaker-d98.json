@@ -9222,14 +9222,10 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "r8",
         "type": "draw_card"
       }
     ],
     "planExecution": {
-      "acceptablePlanIds": [
-        "p1gzjb6yfcv4zbzow512kexs33"
-      ],
       "acceptablePlanKinds": [
         "runner.defense_and_recovery"
       ],

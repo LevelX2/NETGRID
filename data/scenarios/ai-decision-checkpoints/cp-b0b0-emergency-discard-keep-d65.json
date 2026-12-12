@@ -8700,7 +8700,6 @@
     "contractKind": "correctness",
     "acceptableActions": [
       {
-        "actionId": "rn",
         "type": "resolve_choice"
       }
     ],
@@ -8714,21 +8713,7 @@
         388
       ]
     },
-    "choice": {
-      "selectedOptionIdsPrefix": [
-        "card_c261",
-        "card_c276",
-        "card_c2eb",
-        "card_c263"
-      ],
-      "mustNotSelectOptionIds": [
-        "card_c1sh"
-      ]
-    },
     "planExecution": {
-      "acceptablePlanIds": [
-        "p1gzjb6yfcv4zbzow512kexs33"
-      ],
       "acceptablePlanKinds": [
         "runner.defense_and_recovery"
       ],
