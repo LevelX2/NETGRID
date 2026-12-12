@@ -125,6 +125,7 @@
   const ambiguousCommands = new Map();
   const basicDesignUI = window.NetgridBasicDesign.create({
     getSnapshot: () => snapshot,
+    activityConfirmed,
     refresh,
     el,
     button,
@@ -345,6 +346,9 @@
   function groupLabel(value) {
     return value === "pilot" ? "Pilotgruppe" : "Redline / Override";
   }
+  function activityConfirmed() {
+    return Boolean(connected && snapshot?.controller.online);
+  }
   function canWrite() {
     return !!(
       snapshot &&
@@ -425,7 +429,7 @@
   }
 
   function updateNavigationCounts() {
-    const confirmed = connected && snapshot?.controller.online;
+    const confirmed = activityConfirmed();
     const cards = snapshot ? basicDesignUI.cardCounts() : null;
     for (const node of document.querySelectorAll("[data-card-phase]")) {
       const count = cards?.[node.dataset.cardPhase];
@@ -586,7 +590,8 @@
           invalidateConnection();
           scheduleReconnect();
         }
-        if (!snapshot)
+        if (snapshot) render();
+        else
           $("#main").replaceChildren(
             empty(
               "Studio nicht erreichbar",
@@ -1218,7 +1223,7 @@
           run ? statusBadge(run.status, runNames) : badge("Noch kein Lauf"),
           badge(
             num(running.length) +
-              (connected ? " aktuell aktiv" : " zuletzt aktiv"),
+              (activityConfirmed() ? " aktuell aktiv" : " zuletzt aktiv"),
             running.length ? "blue" : "neutral",
           ),
         ),
@@ -1247,9 +1252,11 @@
       "section",
       "active-work-section",
       sectionHeading(
-        "Jetzt in Arbeit",
+        activityConfirmed() ? "Jetzt in Arbeit" : "Zuletzt gemeldete Arbeit",
         running.length
-          ? "Laufende Aufträge · Dauer seit dem bestätigten Start"
+          ? activityConfirmed()
+            ? "Laufende Aufträge · Dauer seit dem bestätigten Start"
+            : "Workeraktivität unbestätigt"
           : "Im geladenen Stand wird gerade kein Auftrag bearbeitet.",
         button(
           "Alle Aufträge",
@@ -1949,7 +1956,10 @@
           "Gleichzeitig erlaubt",
           `Bis zu ${num(snapshot.run?.limits.concurrency ?? 0)}`,
         ],
-        ["Aktuell aktiv", num(activeTasks().length)],
+        [
+          activityConfirmed() ? "Aktuell aktiv" : "Zuletzt aktiv",
+          num(activeTasks().length),
+        ],
       ]),
       current.reason &&
         !(currentView === "overview" && current.reason === snapshot.run?.reason)
