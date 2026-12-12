@@ -117,10 +117,9 @@ export function readPostInstallFortRunQuote(
     return drift;
   }
   if (!object(parsed)) return drift;
-  const expectedOrder = [
-    ...currentIce.map((ice) => ice.instanceId),
-    source.instanceId,
-  ];
+  const identities = expectedPostInstallIce(params);
+  if (!identities) return drift;
+  const expectedOrder = identities.map((ice) => ice.instanceId);
   if (!matchesPostInstallQuoteBinding(parsed, params, "post_install_fort"))
     return drift;
   if (parsed.complete === false) {
@@ -148,7 +147,6 @@ export function readPostInstallFortRunQuote(
     "unavailableIceId" in parsed
   )
     return drift;
-  const identities = [...currentIce, { ...source, known: true, rezzed: false }];
   for (let index = 0; index < identities.length; index++) {
     const expected = identities[index]!;
     const ice: unknown = parsed.ice[index];
@@ -213,10 +211,9 @@ export function matchesPostInstallQuoteBinding(
   context: "post_install_fort" | "post_install_source_rez_branches",
 ): boolean {
   const { action, source, currentIce, targetServerId, stateVersion } = params;
-  const expectedOrder = [
-    ...currentIce.map((ice) => ice.instanceId),
-    source.instanceId,
-  ];
+  const identities = expectedPostInstallIce(params);
+  if (!identities) return false;
+  const expectedOrder = identities.map((ice) => ice.instanceId);
   const iceOrder = parsed.iceOrder;
   const choice = params.choiceInstall;
   const payload = postInstallProjectionPayload(params);
@@ -261,6 +258,25 @@ export function matchesPostInstallQuoteBinding(
     new Set(expectedOrder).size !== expectedOrder.length ||
     expectedOrder.some((id, index) => iceOrder[index] !== id)
   );
+}
+
+/** Bind the Engine's placement variant; this does not grant install permission. */
+function expectedPostInstallIce(
+  params: PostInstallQuoteBindingInput,
+): IceIdentity[] | undefined {
+  const { action, choiceInstall, currentIce, source } = params;
+  const position = choiceInstall ? undefined : action.payload?.iceInstallIndex;
+  const index = position === undefined ? currentIce.length : position;
+  if (
+    typeof index !== "number" ||
+    !Number.isSafeInteger(index) ||
+    index < 0 ||
+    index > currentIce.length
+  )
+    return undefined;
+  const ice: IceIdentity[] = [...currentIce];
+  ice.splice(index, 0, { ...source, known: true, rezzed: false });
+  return ice;
 }
 
 export function postInstallProjectionPayload(

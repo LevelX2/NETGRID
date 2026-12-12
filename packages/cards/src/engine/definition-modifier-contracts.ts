@@ -613,6 +613,14 @@ export type CardTrashPreventionSourceImplementation = {
 
 export type CardResolvedPrintedSubroutineImplementation =
   | {
+      kind: "roll_die_credit_or_optional_draw";
+      dieFaces: 6;
+      creditOnResults: readonly number[];
+      creditAmount: number;
+      drawAmount: number;
+      text: string;
+    }
+  | {
       kind: "end_the_run";
       text: "*End the run.";
     }

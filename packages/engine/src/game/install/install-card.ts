@@ -1,3 +1,7 @@
+import {
+  insertCorpIceAtPosition,
+  normalHqIceInstallIndex,
+} from "./corp-ice-placement";
 import { assertProgramReserveInstall } from "./program-reserve-state";
 import { placeCorpRoot } from "./corp-root-placement";
 import {
@@ -236,6 +240,7 @@ export function installCard(
       definition,
       server ?? { id: "new_remote", kind: "remote" },
     );
+    normalHqIceInstallIndex(host.state, legalAction, server?.ice.length ?? 0);
   }
   const runnerInstallCostsPrepaid =
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid === true;
@@ -637,6 +642,13 @@ function installCorpCard(
       cardId,
       installServer,
       legalAction,
+      {
+        index: normalHqIceInstallIndex(
+          state,
+          legalAction,
+          installServer.ice.length,
+        ),
+      },
     );
     return installServer;
   }
@@ -706,7 +718,7 @@ export function finalizeCorpIceInstallAfterExternalPayment(
   cardId: CardInstanceId,
   server: CorpServer,
   legalAction: LegalAction,
-  options: { placement?: "outermost" | "innermost" } = {},
+  options: { placement?: "outermost" | "innermost"; index?: number } = {},
 ): void {
   const definition = host.cards.definitionFor(cardId);
   if (definition.type !== "ice")
@@ -714,8 +726,12 @@ export function finalizeCorpIceInstallAfterExternalPayment(
 
   assertCorpIceInstallAllowed(definition, server);
   host.zones.removeFromAllZones(cardId);
-  if (options.placement === "innermost") server.ice.unshift(cardId);
-  else server.ice.push(cardId);
+  insertCorpIceAtPosition(
+    server,
+    cardId,
+    options.index ??
+      (options.placement === "innermost" ? 0 : server.ice.length),
+  );
   host.state.cardInstances[cardId] = {
     ...host.cards.mustInstance(cardId),
     faceup: false,

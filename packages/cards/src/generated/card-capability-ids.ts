@@ -1001,4 +1001,9 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1044, "icebreaker_abilities_increase_strength"],
   [1220, "icebreaker_abilities_break_subroutine"],
   [1221, "successful_run_program_reserve"],
+  [1222, "abilities_activated_runner_main_take_hosted_credits"],
+  null,
+  [1223, "printed_die_reward"],
+  [1223, "printed_end_the_run"],
+  [1224, "installed_hardware_cost_income_and_draw"],
 ];

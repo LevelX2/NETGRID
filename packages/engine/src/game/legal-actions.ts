@@ -1,3 +1,4 @@
+import { bindRunnerInstalledCardCostQuote } from "./view/runner-installed-card-cost-quote";
 import { runnerBreakerSourceCostQuote } from "./view/runner-breaker-source-cost-quote";
 import { strengthCounterTransferActions } from "./run/strength-counter-transfer-actions";
 import { visibleRunnerSelfDamageEconomyQuote } from "./view/runner-self-damage-economy-quote";
@@ -741,6 +742,7 @@ export function buildLegalActions(
         ...action.payload,
         corpTrashProtectionQuoteJson: JSON.stringify(trashProtection),
       };
+    bindRunnerInstalledCardCostQuote(host.state, action);
     const drawTax = runnerDrawTaxQuote(host.state, action);
     if (drawTax) action.runnerDrawTaxQuote = drawTax;
     const accessRecovery = quoteCorpAccessRecovery(host.state, action);

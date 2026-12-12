@@ -3,6 +3,7 @@
 import {
   SELECTABLE_CARD_SETS,
   type CardDefinitionId,
+  type CardDefinitionNumericFields,
   type CardType,
 } from "@netgrid/shared";
 import type { AppLocale } from "../../i18n/locale";
@@ -10,6 +11,7 @@ import {
   ChevronDown,
   ChevronUp,
   Layers3,
+  ListFilter,
   Search,
   SlidersHorizontal,
   X,
@@ -18,7 +20,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { Side } from "@netgrid/shared";
 
-import { CardView } from "../cards/CardView";
+import { CatalogCardPreview } from "./CatalogCardPreview";
 import { enrichVisibleCard } from "../cards/card-view-model";
 import { handleCardListKeyDown } from "../cards/card-list-keyboard";
 import { formatCardTypeLine } from "../cards/card-text-lines";
@@ -90,7 +92,7 @@ type CatalogCardDetail = CatalogCardSummary & {
   setName: string;
   collectorNumber: string;
   text: string;
-  numeric: Record<string, number | null>;
+  numeric: Partial<CardDefinitionNumericFields>;
   engineCardId: CardDefinitionId | null;
   aiHints?: CatalogAiHints | null;
   aiInspector?: CatalogAiInspector | null;
@@ -219,7 +221,8 @@ export function CatalogPanel({
   return (
     <section className="catalogPanel panel">
       <div className="catalogHeader">
-        <div>
+        <div className="entryTitle">
+          <ListFilter aria-hidden="true" size={22} />
           <h2>{t("title")}</h2>
           <p className="meta">{t("summary", { cards: cards.length })}</p>
         </div>
@@ -425,15 +428,7 @@ export function CatalogPanel({
                   {t(`sideValue.${selectedCard.side}`)}
                 </span>
               </div>
-              <div className="catalogImagePreview">
-                <CardView
-                  key={selectedCard.catalogCardId}
-                  card={previewCard}
-                  preview
-                  imagePriority
-                  displayMode="placeholder"
-                />
-              </div>
+              <CatalogCardPreview card={previewCard} />
               {detail ? (
                 <div className="catalogDetailInfo">
                   <button
@@ -469,14 +464,20 @@ export function CatalogPanel({
                     ))}
                   </p>
                   <div className="catalogMetaGrid">
-                    {Object.entries(detail.numeric)
-                      .filter(([, value]) => value !== null)
-                      .map(([key, value]) => (
+                    {(
+                      Object.keys(
+                        detail.numeric,
+                      ) as (keyof CardDefinitionNumericFields)[]
+                    ).map((key) => {
+                      const value = detail.numeric[key];
+                      if (value == null) return null;
+                      return (
                         <span key={key}>
                           <strong>{value}</strong>
-                          {key}
+                          {t(`numeric.${key}`)}
                         </span>
-                      ))}
+                      );
+                    })}
                     {detailRarityLabel ? (
                       <span>
                         <strong>{detailRarityLabel}</strong>

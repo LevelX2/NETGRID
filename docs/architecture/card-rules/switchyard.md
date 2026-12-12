@@ -20,9 +20,8 @@ verwendet schlicht „2 Credits“ beziehungsweise „2 credits“; die normalen
 Zahlungsregeln bestimmen bereits die zulässigen Creditquellen. Die
 redaktionelle Kürzung verändert weder Timing noch Ziele oder Kosten.
 
-Die neue Illustration `mw-c23-switchyard-region-v3.png` zeigt einen festen
-Schaltbezirk mit Schaltwarte, Datenbrücken und umgeleiteter Verteidigung.
-Das frühere Geräteporträt wird ersetzt. Beide Sprachfassungen verwenden das
+Die Illustration `mw-c23-1996.png` zeigt einen übergroßen Schalthebel
+am Knotenpunkt mehrerer Datenbrücken. Beide Sprachfassungen verwenden das
 Standardbildfenster 676 × 528 und die feste Regelgrundlinie y=720. Der
 Renderer vergrößert die Textbox nicht; unpassender Text geht in die Redaktion.
 

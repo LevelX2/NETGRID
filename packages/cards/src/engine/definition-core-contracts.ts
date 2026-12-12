@@ -21,6 +21,8 @@ export type OnPlayCardAbilityCostImplementation =
       additionalClicks: 0 | 1;
       /** Runner damage paid after the played card leaves grip, before its effects. */
       additionalUnpreventableNetDamage?: number;
+      /** A bound owned installed card, trashed before on-play effects. */
+      additionalInstalledCardTrash?: { cardType: "hardware"; amount: 1 };
     };
 
 export type CardConditionImplementation =

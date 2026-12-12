@@ -1,6 +1,6 @@
 # Runner-Kartenrahmen
 
-Stand: 05.12.2026
+Stand: 11.12.2026
 
 Die vom Nutzer gewählte Gestaltung unterscheidet Programme, ICE-Brecher,
 Hardware, Ressourcen und Vorbereitungen durch Material, Kontur und Applikationen.
@@ -53,9 +53,10 @@ bei beiden Familien die Ecke aus; Bildfenster und übrige Textbox bleiben gleich
 
 ## Vorhandener Kartenbestand
 
-Die 57 eigenen Runnerkarten aus Wartungsfenster verwenden die Rahmen in
-beiden Sprachfassungen und ergeben 114 deutsche und englische Vollkarten. Illustrationen, gedruckte Werte und Kartentexte stammen aus dem
-vorhandenen Bestand beziehungsweise den aktuellen regulären CardSpecs.
+Die 60 Runnerkarten aus Wartungsfenster verwenden die Rahmen in beiden
+Sprachfassungen und ergeben 120 deutsche und englische Vollkarten.
+Beide Fassungen verwenden dieselbe Illustration. Gedruckte Werte und
+Kartentexte stammen aus den aktuellen regulären CardSpecs.
 
 - [Kartenübersicht mit Sprach- und Typauswahl](gallery.html)
 - [Deutsche Typübersicht](runner-cards-de.png)
@@ -119,5 +120,5 @@ Die 80 Preps aus Originalset, Proteus und Classic verwenden denselben
 ausgewählten Prep-Rahmen. Eigene Illustrationen, deutsche Namen und
 englische Originaltitel sind in 160 vollständigen Sprachfassungen gesetzt.
 Die [Prep-Galerie](../runner-preps/README.md) führt alle Karten und
-Kontaktbögen; die Galerie dieser Seite zeigt weiterhin die 49 Runnerkarten
+Kontaktbögen. Die Galerie dieser Seite zeigt die 60 Runnerkarten
 aus Wartungsfenster.

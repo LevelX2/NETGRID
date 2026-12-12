@@ -26,7 +26,10 @@ export type RunnerCreditBankSignal = {
     parentPlanInstanceId: string;
     needId: string;
     stateVersion: number;
-    need: Extract<RunnerFundingNeedSignal, { kind: "develop_liquidity" }>;
+    need: Extract<
+      RunnerFundingNeedSignal,
+      { kind: "develop_liquidity" | "portfolio_reserve" }
+    >;
   };
   runFunding?: {
     parentPlanInstanceId: string;

@@ -274,6 +274,9 @@ export function resolveActivatedCardImplementationAbility(
         ? { targetCardId: effectPayload.targetCardId as CardInstanceId }
         : {}),
       xValue: Math.floor(Number(effectPayload.xValue ?? 0)),
+      ...(typeof effectPayload.hostedCreditTakeAmount === "number"
+        ? { selectedHostedCreditAmount: effectPayload.hostedCreditTakeAmount }
+        : {}),
       targetRezCost: Math.floor(Number(effectPayload.targetRezCost ?? 0)),
       controller: deps.mustInstance(state.cardInstances, match.cardId)
         .controller,

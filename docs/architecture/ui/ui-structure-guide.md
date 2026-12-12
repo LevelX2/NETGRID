@@ -144,6 +144,22 @@ vollständigen Effekt. Einmal durchwischen verwendet „Ziehe 3 Karten“ bezieh
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
 verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
 
+Bei mehreren Zahlungen für dieselbe Programminstallation wählt der Runner
+zuerst Installationsart und Ziel, dann die Zahlung. Eine einzige angebotene
+Zahlung bleibt direkt ausführbar. Bei gleichen Karten nennt die Überschrift
+den gemeinsamen Namen. Die Zeilen zeigen pro verwendeter Kopie die Markierung
+aus dem Rig und den Betrag, etwa „#1: 1 Bit + #2: 1 Bit“. Der Tooltip nennt
+die vollständigen Kartennamen. Die Zuordnung folgt den Instanzen in
+`runnerInstallPaymentSourceIds` und den zugehörigen Beträgen in
+`runnerInstallPaymentSourceAmounts`. Die Reihenfolge der Zahlungsquellen
+bestimmt keine Kartennummer. Erst die Wahl einer Zahlung sendet die
+unveränderte Aktion.
+
+Gleichnamige Hosts tragen dieselben Nummern wie im Rig. Beide Spielersichten
+zeigen auch die Gäste eines gehosteten Daemons unter ihrem direkten Host.
+`features/cards/card-action-install-menu.test.tsx` prüft native und nummerierte
+Angebote, die Abbuchung, verschachtelte Hosts und die Chronik in DE/EN/FR.
+
 Überlastungsfähigkeiten mit Creditgewinn und anschließendem Run, etwa
 Vorschuss, bündeln ihre angebotenen Fortvarianten in zwei Menüstufen. Die
 erste Stufe bietet die normale Creditaktion und den reinen Navigationseintrag
@@ -878,6 +894,12 @@ Der Spielstandsstreifen und der Kopf des Aktionspanels zeigen die
 verbleibenden Aktionen der Zugseite aus der Spielphase. Während eines Runs
 bleibt der Runner sichtbar, auch wenn die Korp über das Rezzen von ICE
 entscheidet. Die Kapazität der Aktionsleiste gehört zum jeweiligen Zug.
+Im Aktionspanel brechen die Symbole bei Platzmangel neben der Restzahl
+auf weitere Zeilen um. Überschrift und Bedienelemente bleiben im Panel.
+Die Chronik unterscheidet den Gewinn der Valu-Pak-Aktionen, die einzelnen
+Installationen und den Verzicht auf verbleibende Aktionen.
+`valu-pak-install.test.tsx` prüft die Hostwahl und die sichtbaren Ergebnisse
+in beiden Spieleransichten.
 
 Bewegung, Zugriff, Damage, Trace, Pumpen und Trash erhalten ihre Ambience aus
 dem fachlichen Präsentationszustand, nicht aus dem Kartentyp. Ein Zugriff auf
@@ -917,7 +939,15 @@ die Panels nicht verbreitern oder über deren Rand schieben.
 In den Optionen können Titel und Schalter umbrechen. Die Auswahl der
 Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
 
+## Gemeinsame Gestaltung der Startseiten und Match-Ansichten
+
+Startseite und laufende Partie verwenden für Katalog, Deck-Editor, Spiele, Meine Spiele und Optionen dieselben Panels. Beide Container tragen die Klasse `workspaceSurface` und teilen sich in `apps/web/app/styles/entry.css` die Farben für Day und Night, das Raster, die Leiterbahnen, die Navigationsleisten und die Schalter. Die Akzentfarbe markiert aktive Elemente. Violett kennzeichnet Runner, Blau die Korp. Die Seitenüberschriften verwenden das jeweilige Navigationssymbol im Sechseck. Im Deck-Editor kennzeichnen dunkle Kopfzeilen die einzelnen Bereiche. Kartenbilder und Eingabefelder liegen auf ruhigen Flächen. Die Match-Navigation behält den Rückweg zur Partie. Spielbrett, kompakte Spielnavigation und Dialoge stehen außerhalb der gemeinsamen Fläche.
+
 ## Spielstart
+
+Die Gestaltung in `apps/web/app/styles/match-start.css` verwendet die Seitenfarben des Spielbretts für Runner und Korp. Die Startnavigation bleibt auf kleinen Bildschirmen zweizeilig. Die Kontoauswahl lädt mit `aria-busy` am Formular. Gespeicherte Einstellungen werden weiterhin automatisch angewendet und aktualisiert. Am Spielstart entfällt die dauerhafte Speicher- und Rücksetzzeile.
+
+Unter **Erweiterte Optionen** stehen die Schalter zusammen. Zeit pro Seite und Kulanz erscheinen bei aktiver Spielerzeit. Beim Ausschalten der Uhr bleiben die Werte erhalten. Die Trace-Auswahl zeigt den Modus, der Begleittext erläutert Gebote und Gleichstand.
 
 Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.
 Bei Wiederholungen und Serien steht die Spielanzahl am Matchformat. Der Hinweis
@@ -978,6 +1008,18 @@ Flächen stehen Überschrift, Karte und Informationen untereinander. Die
 Vorschau reserviert ihre vollständige Höhe; die scrollbare Detailfläche
 komprimiert ihre Inhaltszeilen nicht. Mengenfelder und lange Namen dürfen
 umbrechen. Die Firefox-Geometrieprüfung führt `tests/e2e/catalog-layout.spec.ts`.
+
+Beim Blättern aktualisieren sich Auswahl und Überschrift sofort.
+`CatalogCardPreview` hält die letzte sichtbare Karte ohne Interaktion im
+Katalog, bis Firefox das neue Bild dekodiert hat. Nur die aktuelle Auswahl
+darf die Vorschau ersetzen. Bei einem Bildfehler erscheint die Textkarte der
+aktuellen Auswahl. Auf dem Spielbrett zeigt die Ladefläche ausschließlich
+den Namen der gerade sichtbaren Karte. Verdeckte Karten behalten ihre Rückseite.
+
+Im lokalen Entwicklungsbetrieb lädt der Webclient beim Start die Bildroute
+per `OPTIONS`. So kann Next.js die Route vor dem ersten Bildabruf kompilieren,
+ohne dafür auf eine konkrete Karte zuzugreifen. Der Entwicklungsserver hält
+seine Einträge nach dem letzten Zugriff 15 Minuten vor.
 
 Die Katalogvorschau verwendet dieselbe `CardView` wie das Spiel. Ihr Tooltip
 übernimmt die gemeinsamen Einstellungen für Sprache, Bild/Text/Kompakt,

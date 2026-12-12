@@ -1,3 +1,4 @@
+import { printedDieRewardParameters } from "@netgrid/cards/engine";
 import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
 import type { RunEncounterStrengthEffect } from "@netgrid/shared";
 import { conditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
@@ -237,6 +238,9 @@ function visibleEffectiveSubroutine(
   return {
     id: subroutine.id,
     type: subroutine.type,
+    ...(subroutine.type === "roll_die_credit_or_optional_draw"
+      ? { dieReward: printedDieRewardParameters(subroutine) }
+      : {}),
     ...(subroutine.modes
       ? {
           modes: subroutine.modes.map((mode) => ({

@@ -240,6 +240,9 @@ const FIXED_ROUTINE_FIELDS = {
   damageType: true,
   dieFaces: false,
   damageOnResults: false,
+  creditOnResults: false,
+  creditAmount: false,
+  drawAmount: false,
   traceLimit: false,
   traceSuccessEffect: false,
   runFutureStrengthCancelPaymentAmount: false,
@@ -267,6 +270,7 @@ const FIXED_ROUTINE_TYPES: ReadonlySet<SubroutineDefinition["type"]> = new Set([
   "set_next_encounter_no_break_subroutines",
 ]);
 const NO_BREAK_VISIBLE_FIELDS = {
+  dieReward: false,
   programTarget: false,
   eligibleProgramTargetCount: false,
   modes: false,

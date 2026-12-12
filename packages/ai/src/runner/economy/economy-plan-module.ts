@@ -1,9 +1,13 @@
+import {
+  runnerInstalledCardLiquidationCandidate,
+  runnerInstalledCardCostExclusion,
+} from "./installed-card-cost-assessment";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import { selfDamageFundingCandidate } from "./self-damage-funding-outcome";
 import type { RunnerFundingNeedSignal } from "../../plans/runner-funding-contracts";
 import { runnerHeapIncomePreparationMatchesCandidate } from "../../run-analysis/runner-heap-income-preparation";
 import {
-  RUNNER_TURN_LIQUIDITY_WITHIN_CLASS_VALUE,
+  runnerNeutralFundingNeedValue,
   validRunnerFundingNeedContract,
 } from "../../plans/runner-funding-contracts";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -168,9 +172,9 @@ export function createRunnerEconomyModule(): PlanModule {
         instance,
         need.priorityClass,
         routeExists,
-        need.kind === "develop_liquidity"
-          ? RUNNER_TURN_LIQUIDITY_WITHIN_CLASS_VALUE
-          : (parentMaterialValue ?? need.gap * 10),
+        need.kind === "parent_plan_support"
+          ? (parentMaterialValue ?? need.gap * 10)
+          : runnerNeutralFundingNeedValue(need),
         portfolio.executorInstanceId,
       );
       if (!parentIsResidentAndMaterial && need.kind === "parent_plan_support") {
@@ -423,12 +427,17 @@ function economyCandidates(
         ? fundingOutcome
         : undefined,
     );
-    if (!candidate) return [];
+    if (
+      !candidate ||
+      runnerInstalledCardCostExclusion(context.input, candidate)
+    )
+      return [];
     const currentCredits = context.input.playerView.own.credits;
     let netLiquidCreditGain: number;
     if (
       need.kind === "develop_liquidity" &&
-      runnerTurnLiquidityCandidateIsMaterializable(candidate)
+      (runnerTurnLiquidityCandidateIsMaterializable(candidate) ||
+        runnerInstalledCardLiquidationCandidate(context.input, candidate))
     ) {
       netLiquidCreditGain = candidate.economyProjection!.netLiquidCreditGain!;
     } else if (need.kind === "develop_liquidity") {

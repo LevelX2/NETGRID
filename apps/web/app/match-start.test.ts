@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MATCH_FORMAT_OPTIONS,
-  aiDeckReadinessLabel,
+  isAiDeckPolicyAvailable,
   deriveMatchStart,
   matchCardPoolCardLabel,
   matchCardPoolFromSelection,
@@ -279,38 +279,17 @@ describe("V1.0.4 match start derivation", () => {
     expect(summary.join(" ")).not.toContain("Seitenwechsel");
   });
 
-  it("distinguishes Proteus selected-deck and default-pool readiness", () => {
-    expect(aiDeckReadinessLabel("selected", "originalset_proteus")).toEqual({
-      title: "Proteus-KI: Selected/Pilot freigegeben",
-      detail: "Explizit gewählte KI-Decks · side-sicherer Playtest-Stand",
-      ready: true,
-    });
-    expect(
-      aiDeckReadinessLabel(
-        "same_as_participant_a",
-        "originalset_classic_proteus",
-      ).title,
-    ).toBe("Proteus-KI: Selected/Pilot freigegeben");
-    expect(aiDeckReadinessLabel("fixed", "originalset_proteus")).toEqual({
-      title: "Proteus-KI: Standardpool freigegeben",
-      detail: "Vier qualifizierte Pilotdecks · Fixed und Seeded Random",
-      ready: true,
-    });
-    expect(
-      aiDeckReadinessLabel("seeded_random", "originalset_classic_proteus")
-        .title,
-    ).toBe("Proteus-KI: Standardpool freigegeben");
-  });
-
-  it("keeps non-Proteus readiness labels pool-generic", () => {
-    expect(aiDeckReadinessLabel("selected", "originalset")).toMatchObject({
-      title: "Auswahlmodus freigegeben",
-      ready: true,
-    });
-    expect(aiDeckReadinessLabel("fixed", "originalset_classic")).toMatchObject({
-      title: "Standardpool freigegeben",
-      ready: true,
-    });
+  it.each([
+    "selected",
+    "same_as_participant_a",
+    "fixed",
+    "seeded_random",
+  ] as const)("supports %s AI decks with and without Proteus", (policy) => {
+    expect(isAiDeckPolicyAvailable(policy, "originalset")).toBe(true);
+    expect(isAiDeckPolicyAvailable(policy, "originalset_proteus")).toBe(true);
+    expect(isAiDeckPolicyAvailable(policy, "originalset_classic_proteus")).toBe(
+      true,
+    );
   });
 
   it("does not let terminal lobby statuses block the match-start setup", () => {

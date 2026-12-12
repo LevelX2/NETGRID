@@ -162,11 +162,13 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
   auch wenn `main` inzwischen weitere Commits enthält.
 - Neue oder ergänzte Activity-Pakete unter `docs/activities/` werden direkt im primären `main`-Checkout angelegt und committed. Dafür wird kein Worktree verwendet, außer der Nutzer verlangt für genau diese Activity-Arbeit ausdrücklich einen Worktree.
 - Bei erwarteter Parallelität auf derselben Datei oder potenziellen Kollisionen arbeitet der Thread mit einem separaten Branch mit Präfix `codex/` (z. B. für mehrere aktive Änderungsstränge).
-- Neue NETGRID-Worktrees werden immer unter
-  `C:\Projekte\NETGRID-worktrees\<Arbeitsname>` angelegt. Der Zielpfad ist
-  vor jedem manuellen oder toolgestützten Anlegen ausdrücklich zu setzen;
-  das gilt auch für Worker- und Produktions-Worktrees. Ein abweichender
-  Ablageort erfordert einen ausdrücklichen Nutzerauftrag.
+- Neue NETGRID-Worktrees einschließlich Worker- und Produktions-Worktrees
+  verwenden den Codex-Standardpfad
+  `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID`. Diesen Pfad bei
+  `git worktree add` ausdrücklich setzen und den Checkout mit dem zugehörigen
+  Chat verbinden. Dafür ist keine zusätzliche Pfadfreigabe durch den Nutzer
+  erforderlich. Bereits benötigte Worktrees unter `C:\Projekte\NETGRID-worktrees`
+  bleiben bis zum Abschluss ihres Auftrags an ihrem bisherigen Ort.
 - Andere Threads dürfen bereits eigene Commit-Stände haben; wir richten den Fokus auf Konflikte gezielt im Integrationspunkt (`main`) aus.
 - Remote `origin` ist konfiguriert; Pushes, Pull Requests und Remote-Integrationen erfolgen nur auf Nutzerwunsch oder über die dafür vorgesehenen Abschluss-/GitHub-Workflows.
 - Lokale Laufzeitdaten, SQLite-Dateien, temporäre Daten, Build-Artefakte, Caches und Secrets werden nicht versioniert.
@@ -199,6 +201,12 @@ Bedarf zurückgesetzt oder auf den aktuellen Stand gebracht.
   Kartenquellen und Werkzeuginstallationen bleiben bei allgemeinem Cleanup
   unangetastet. Worktrees nur nach geprüftem Eigentümer- und Integrationsstand
   entfernen, niemals allein wegen Name oder Alter.
+- Nach der Integration und bei der täglichen Bereinigung beide Ablageorte
+  prüfen. Abgeschlossene, saubere und vollständig in `main` enthaltene
+  Worktrees nach Prüfung auf aktive Chats, Sperren, Prozesse, lokale Daten
+  und Abhängigkeitslinks zeitnah über Git entfernen. Entbehrliche integrierte
+  Arbeitszweige anschließend mit `git branch -d` entfernen. Fremde Projekte
+  im gemeinsamen Codex-Ordner bleiben unangetastet.
 - Nach jedem `git worktree remove` die Git-Abmeldung und den bisherigen
   Verzeichnispfad prüfen. Besteht der Rest ausschließlich aus Ordnern und
   pnpm-Verknüpfungen, deren Ziele alle innerhalb dieses entfernten Worktrees

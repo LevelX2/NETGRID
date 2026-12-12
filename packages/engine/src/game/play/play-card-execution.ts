@@ -1,4 +1,6 @@
 import { ensureSpecialZones } from "../state/zone-mutation";
+import { boundOnPlayInstalledCardCost } from "../../mechanics/on-play-installed-card-cost";
+import { payOnPlayInstalledCardCost } from "./on-play-installed-card-cost";
 import {
   executeRunnerProgramSwap,
   type RunnerProgramSwapExecutionServices,
@@ -145,6 +147,7 @@ function executePlayEventAction(
     if ((legalAction.costs[0]?.clicks ?? 1) !== expectedClicks)
       throw new Error("Die Event-Klickkosten sind nicht mehr gueltig.");
   }
+  boundOnPlayInstalledCardCost(host.state, legalAction);
   const creditCost = expectedCreditCost;
   if (creditCost > 0) {
     const availableWithoutSupport =
@@ -197,6 +200,7 @@ function executePlayEventAction(
       zone: { side: "runner", zone: "heap" },
     };
   }
+  payOnPlayInstalledCardCost(host.state, legalAction);
   const resolver = host.events.runnerEventResolver(definition);
   if (
     host.cardImplementation.resolveRunnerTargetedEventImplementation(

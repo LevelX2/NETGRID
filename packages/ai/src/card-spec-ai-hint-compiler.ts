@@ -247,7 +247,21 @@ export function deriveCardSpecAiHint(
   const transfer = transfers[0];
   if (transfer) assertStrengthCounterTransferRule(transfer);
   const reserve = entry.planning.engine.runnerProgramReserve;
+  const dieRewards = (entry.planning.engine.printedSubroutines ?? []).flatMap(
+    (routine, index) =>
+      routine.kind === "roll_die_credit_or_optional_draw"
+        ? [
+            {
+              subroutineId: index.toString(36),
+              creditOnResults: [...routine.creditOnResults],
+              creditAmount: routine.creditAmount,
+              drawAmount: routine.drawAmount,
+            },
+          ]
+        : [],
+  );
   const hint = {
+    ...(dieRewards.length ? { printedDieRewards: dieRewards } : {}),
     ...(reserve
       ? {
           programReserve: {
@@ -1875,7 +1889,7 @@ function deriveGenericTypedHintOverlay(
       entry.facts.side,
       effect,
       "install",
-      engine.restrictedHostedCreditSource !== undefined,
+      (engine.restrictedHostedCreditSource?.usableFor.length ?? 0) > 0,
     );
   for (const effect of engine.lifecycle?.on_score ?? []) {
     appendHostedCreditLifecycleEffect(
@@ -1883,7 +1897,7 @@ function deriveGenericTypedHintOverlay(
       entry.facts.side,
       effect,
       "when_scored",
-      engine.restrictedHostedCreditSource !== undefined,
+      (engine.restrictedHostedCreditSource?.usableFor.length ?? 0) > 0,
     );
     if (effect.kind === "gain_credits") {
       if (
@@ -1911,7 +1925,7 @@ function deriveGenericTypedHintOverlay(
       entry.facts.side,
       effect,
       "on_rez",
-      engine.restrictedHostedCreditSource !== undefined,
+      (engine.restrictedHostedCreditSource?.usableFor.length ?? 0) > 0,
     );
   for (const trigger of engine.lifecycle?.start_of_corp_turn ?? []) {
     appendTypedCondition(overlay.conditions, trigger.condition);
@@ -1921,7 +1935,7 @@ function deriveGenericTypedHintOverlay(
         entry.facts.side,
         effect,
         "start_of_turn",
-        engine.restrictedHostedCreditSource !== undefined,
+        (engine.restrictedHostedCreditSource?.usableFor.length ?? 0) > 0,
       );
     }
   }
@@ -2140,6 +2154,23 @@ function appendGenericAbilityCosts(
   entry: PlanningEntry,
   ability: PlanningAbility,
 ): void {
+  if (
+    ability.kind === "on_play" &&
+    ability.costs !== "printed" &&
+    ability.costs.additionalInstalledCardTrash
+  ) {
+    const cost = ability.costs.additionalInstalledCardTrash;
+    overlay.effects.push({
+      kind: "hardware_trash",
+      scope: "hardware",
+      timing: "action",
+      resource: "cards",
+      target: "installed_card_trash_cost",
+      amount: cost.amount,
+      finite: true,
+    });
+    overlay.functionSignals.push("risk.trash_own_installed_cards");
+  }
   if (Array.isArray(ability.costs))
     for (const cost of ability.costs) {
       if (cost.kind !== "corp_random_discard_hq") continue;
@@ -3085,9 +3116,12 @@ function appendGenericAbilityEffect(
           : "economy.hosted_credit_cashout",
       ...(effect.mode === "all"
         ? { amountKind: "all_available" as const }
-        : effect.amount === undefined
+        : effect.mode === "chosen_up_to_amount" || effect.amount === undefined
           ? { amountKind: "dynamic" as const }
           : { amount: effect.amount, amountKind: "fixed" as const }),
+      ...(effect.mode === "chosen_up_to_amount"
+        ? { withdrawalMaximum: effect.amount }
+        : {}),
       economyMode: effect.mode === "all" ? "bank_cashout" : "liquid_payout",
       finite: true,
     });
@@ -5126,6 +5160,12 @@ function deriveExtendedRequiredMechanics(
   for (const ability of engine.abilities ?? []) {
     if (ability.kind === "activated") mechanics.add("activated_ability");
     if (
+      ability.kind === "on_play" &&
+      ability.costs !== "printed" &&
+      ability.costs.additionalInstalledCardTrash
+    )
+      mechanics.add("trash_installed_card_cost");
+    if (
       Array.isArray(ability.costs) &&
       ability.costs.some((cost) => cost.kind === "action" && cost.amount > 1)
     )
@@ -6690,6 +6730,12 @@ function deriveClosedExtendedRiskTags(
 
   for (const ability of engine.abilities ?? []) {
     if (additionalClickAmount(ability.costs) === 1) risks.add("double_action");
+    if (
+      ability.kind === "on_play" &&
+      ability.costs !== "printed" &&
+      ability.costs.additionalInstalledCardTrash
+    )
+      risks.add("board_or_hand_sacrifice");
     for (const cost of Array.isArray(ability.costs) ? ability.costs : []) {
       if (cost.kind === "credit") risks.add("credit_cost");
       if (cost.kind === "tap_source" || cost.kind === "trash_source")

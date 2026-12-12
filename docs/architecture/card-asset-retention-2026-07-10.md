@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-11
+Stand: 2026-12-12
 
 ## Current-State-Vertrag
 
@@ -17,7 +17,7 @@ Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
 Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
 belegen **744051398 Byte**.
 
-Der aktuelle Bestand umfasst **727 Karten** und **1455 WebP-Vollkarten**.
+Der aktuelle Bestand umfasst **729 Karten** und **1459 WebP-Vollkarten**.
 `assets:activate` prüft die Bildmanifeste.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
@@ -93,8 +93,8 @@ Originalsets**, Collector-Nummern 188–220 und aktuelle Definitions-IDs 400–4
 `data/card-assets/localized/de/cards.de.json` enthält pro Karte einen
 deutschen Titel, Regeltext, Originalreferenz und Bildpfade. Alle 33
 separaten Illustrationen unter `art/` und alle 33 vollständigen Kartenbilder
-unter `rendered/full/` sind vorhanden. Die ursprünglichen Entwürfe stammen
-vom 24.05.2026. Der Bestand ist über
+unter `rendered/full/` sind vorhanden. Die aktuellen Motive folgen der
+[Bildsprache von 1996](../set-design/knowledge/set-design-defaults.md#bildsprache-des-klassischen-netrunner). Der Bestand ist über
 `apps/web/app/card-image-manifest.ts` in die deutsche Kartensprache eingebunden.
 
 Alle **33 Originalset-Agenden** sind im gemeinsamen Wartungsfenster-Rahmen
@@ -179,6 +179,26 @@ TENEBRUM™ Runabout führen ihre Eigennamen; Snowball trägt den Zusatz „(Bet
 Die englischen Originale sind lokal über die
 [persönliche Bildsammlung](card-images/personal-card-image-import.md#bevorzugte-bildquelle)
 verfügbar.
+
+## Wartungsfenster
+
+Die 120 Karten verwenden je eine eigene Illustration aus dem
+[Studiomanifest](../ui-designsets/maintenance-window-studio/art/manifest.json).
+Die sieben Mauern und fünf Code-Tore nutzen direkt ein Hochformat.
+Das zusätzliche Manifest unter `type-variants/` bleibt für den gemeinsamen
+Renderer vorhanden und enthält derzeit keine weiteren Varianten.
+Karte, Fassungsbindung, Motiv, Bilddatei, Prüfsumme und tatsächlich
+verwendeter Prompt gehören zusammen.
+
+Der [gemeinsame Satz](../ui-designsets/maintenance-window-studio/type-card-previews.md#erzeugung-und-studioanzeige)
+verwendet `--normal-card-images` und die regulären CardSpecs. Das
+[Bildmanifest](../../data/card-assets/maintenance-window/cards.images.json)
+enthält 120 deutsche und 120 englische WebP-Bilder sowie Argus auf
+Französisch. Nach der Veröffentlichung aktualisiert
+`node --import tsx scripts/build-runner-frame-gallery.mjs` die
+[Runner-Galerie](../ui-designsets/runner-frames/gallery.html) und die
+Typübersichten. Damit verweisen sie vor der Bereinigung alter Derivate
+bereits auf die aktuellen Dateinamen.
 
 ## Repeat Intrusion Patterns
 

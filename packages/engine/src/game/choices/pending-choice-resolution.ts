@@ -1,3 +1,7 @@
+import {
+  PRINTED_DRAW_SOURCE,
+  resolvePrintedDrawChoice,
+} from "../run/printed-die-reward";
 import { INSTALLED_BREAKER_COUNTER_SOURCE } from "@netgrid/shared";
 import { resolveInstalledBreakerCounterChoice } from "../run/installed-breaker-strength-counters";
 import { ON_PLAY_TAG_CHOICE } from "../../ability-engine/runner-onplay-continuation-state";
@@ -250,6 +254,10 @@ function resolvePendingChoiceDomain(
   }
   if (state.pendingChoice.continuation?.family === "corp_ice_rez_payment") {
     host.corp.resolveIceRezPaymentChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source.startsWith(PRINTED_DRAW_SOURCE + ":")) {
+    resolvePrintedDrawChoice(state, legalAction, playerAction);
     return;
   }
   if (

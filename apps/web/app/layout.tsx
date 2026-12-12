@@ -9,6 +9,8 @@ import { currentPersonalCardImageCollectionRevision } from "../server/card-image
 import { NETGRID_BUILD_INFO } from "../lib/app-build-info";
 import { configuredServerHttp } from "../lib/server-endpoint";
 import "./globals.css";
+import "./styles/entry.css";
+import "./styles/match-start.css";
 
 export const metadata: Metadata = {
   title: "NETGRID",

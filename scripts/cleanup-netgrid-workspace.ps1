@@ -61,6 +61,7 @@ function Get-Inventory([string[]]$OnlyPaths = @()) {
     processes = $processes
     tempRoot = [IO.Path]::GetTempPath()
     localAppRoot = $env:LOCALAPPDATA
+    codexWorktreeRoot = Join-Path $env:USERPROFILE '.codex/worktrees'
   }
   if ($OnlyPaths.Count -gt 0) { $request.onlyPaths = @($OnlyPaths) }
   $inputFile = [IO.Path]::GetTempFileName()

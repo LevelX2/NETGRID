@@ -87,7 +87,8 @@ temporäre Arbeitsdateien. Es berücksichtigt außerdem direkte `netgrid`- und
 `netgrid-*`-Einträge im aktuellen Benutzer-TEMP sowie Einträge unter
 `%LOCALAPPDATA%/NETGRID/tmp`, `workspace-cleanup` und `retired-worktrees`.
 Andere Projekte werden im Benutzer-TEMP nicht durchsucht. Nicht registrierte
-NETGRID-Unterverzeichnisse in den erkannten Codex-Worktree-Verzeichnissen
+NETGRID-Unterverzeichnisse im Codex-Standardordner (auch nach Abmeldung
+des letzten Worktrees), in weiteren registrierten Codex-Worktree-Verzeichnissen
 und nicht registrierte direkte Unterordner von `C:/Projekte/NETGRID-worktrees`
 erscheinen als geschützte Prüffälle. Ein solcher Ordner ist kein Nachweis
 eines noch bestehenden Git-Worktrees: Nach einer Git-Entfernung können
@@ -152,7 +153,7 @@ zugehörige `ownerThreadId`:
   "schemaVersion": 1,
   "paths": [
     {
-      "path": "C:/Projekte/NETGRID-worktrees/mein-aktiver-auftrag",
+      "path": "C:/Users/Lui/.codex/worktrees/mein-aktiver-auftrag/NETGRID",
       "reason": "Auftrag läuft weiter; Worktree und Arbeitsdateien werden benötigt."
     }
   ]
@@ -354,8 +355,14 @@ hat. Für neue Kandidaten ist eine neue Inhalts- und Referenzprüfung erforderli
 
 ## Große Selbstspiel-Datenbanken und tägliche Speicherprüfung
 
-Die Speicherprüfung berücksichtigt zusätzlich die NETGRID-Worktrees unter
-`C:\Projekte\NETGRID-worktrees` und `C:\Users\Lui\.codex\worktrees` sowie
+Für neue NETGRID-Aufträge gilt `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID`.
+Bei der Übernahme in `main` den Abschluss und die weitere Verwendung prüfen.
+Entbehrliche Worktrees nach obiger Prüfung über Git entfernen, anschließend
+den integrierten Arbeitszweig mit `git branch -d` löschen. Sperren, aktive
+Aufträge und dauerhaft benötigte Produktions-Worktrees bleiben erhalten.
+Im gemeinsam genutzten Codex-Stamm nur NETGRID zugeordnete Pfade prüfen.
+Die tägliche Speicherprüfung erfasst auch den bisherigen Ablageort
+`C:\Projekte\NETGRID-worktrees` sowie
 `%LOCALAPPDATA%\NETGRID\selfplay-jobs`, `selfplay` und `retired-worktrees`.
 Abgeschlossene 40er- und 100er-Serien können große Matchdatenbanken und
 Registry-JSON-Exporte in ihren eigenen `data/local`- oder Runtime-Verzeichnissen

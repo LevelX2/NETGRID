@@ -7,13 +7,6 @@ import type {
 } from "@netgrid/shared";
 import { buildLegalAction } from "./action-builders";
 
-export type RunnerValuPakInstallActionInput = {
-  cardId: CardInstanceId;
-  definition: CardDefinition;
-  remainingActions: number;
-  runnerProgramTrashBeforeInstall?: boolean;
-};
-
 export type RunnerDelayedInstallSetAsideActionInput = {
   sourceCardId: CardInstanceId;
   sourceTitle: string;
@@ -34,26 +27,17 @@ export type RunnerDelayedInstallRemoveCounterActionInput = {
 };
 
 export function buildRunnerValuPakInstallAction(
-  state: GameState,
-  input: RunnerValuPakInstallActionInput,
+  install: LegalAction,
+  remainingActions: number,
 ): LegalAction {
-  if (
-    !Number.isInteger(input.remainingActions) ||
-    input.remainingActions <= 0
-  ) {
+  if (!Number.isInteger(remainingActions) || remainingActions <= 0)
     throw new Error(
       "Valu-Pak Software Bundle requires positive restricted actions.",
     );
-  }
-  return buildLegalAction(
-    state,
-    "runner",
-    "install_card",
-    `${input.definition.title}${input.runnerProgramTrashBeforeInstall ? " mit Programmtrash" : ""} installieren`,
-    input.cardId,
-    [{ clicks: 1, credits: input.definition.installCost ?? 0 }],
-    {
-      cardId: input.cardId,
+  return {
+    ...install,
+    payload: {
+      ...install.payload,
       v1922ValuPakInstallAction: true,
       actionCapacityRestriction: "program_install_only",
       actionCapacityAllowedActionType: "install_card",
@@ -62,12 +46,9 @@ export function buildRunnerValuPakInstallAction(
       actionCapacityExpiresAt: "side_turn_end",
       restrictedActionGrantActionType: "install_card",
       restrictedActionGrantCostProfile: "temporary_credit_bundle",
-      restrictedActionGrantRemainingActions: input.remainingActions,
-      ...(input.runnerProgramTrashBeforeInstall
-        ? { runnerProgramTrashBeforeInstall: true }
-        : {}),
+      restrictedActionGrantRemainingActions: remainingActions,
     },
-  );
+  };
 }
 
 export function buildRunnerValuPakSequenceEndAction(

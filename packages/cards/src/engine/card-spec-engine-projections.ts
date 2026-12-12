@@ -1,3 +1,4 @@
+import { printedDieRewardParameters } from "./printed-die-reward";
 import type {
   CardDefinitionId,
   ResolvedCardDefinition,
@@ -540,6 +541,12 @@ export function projectPrintedSubroutines(
           ...(subroutine.breakTags === undefined
             ? {}
             : { breakTags: [...subroutine.breakTags] }),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "roll_die_credit_or_optional_draw")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          ...printedDieRewardParameters(subroutine),
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "random_damage")
         return {

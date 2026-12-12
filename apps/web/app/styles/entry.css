@@ -1,0 +1,621 @@
+/* Shared panels at the start screen and beside an active game. */
+.workspaceSurface {
+  --start-accent: #65e9ce;
+  --start-highlight: #143f44;
+  --start-panel: #0c202a;
+  --start-grid: rgb(109 236 227 / 4%);
+  --start-control: #112d39;
+  --start-action: linear-gradient(110deg, #23cbb9, #74edcf);
+  --start-action-text: #04242b;
+}
+
+:root[data-theme="white"] .workspaceSurface {
+  --start-accent: #006a70;
+  --start-highlight: #cdf6ee;
+  --start-panel: #edf7f8;
+  --start-grid: rgb(20 103 120 / 5%);
+  --start-control: #fff;
+  --start-action: linear-gradient(110deg, #005065, #007776);
+  --start-action-text: #fff;
+}
+
+:is(.setup.v07Entry, .app.activeMatch)
+  .workspaceSurface
+  > :is(
+    .setupPanel,
+    .catalogPanel,
+    .deckPanel,
+    .optionsPanel,
+    .accountPanel,
+    .publicGamesPanel,
+    .recentGamesPanel
+  ) {
+  min-width: 0;
+  --runner: var(--start-accent);
+  --muted: color-mix(in srgb, var(--text) 30%, var(--chronicle-system));
+  --line: color-mix(in srgb, var(--start-accent) 22%, var(--panel-soft));
+  --success: var(--ok);
+  --field-bg: var(--start-control);
+  color: var(--text);
+  background:
+    url("/brand/match-circuit.svg") right top var(--circuit-y, 0px) /
+      var(--circuit-width, min(45%, 420px)) auto no-repeat,
+    linear-gradient(var(--start-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--start-grid) 1px, transparent 1px) 0 0 / 24px
+      24px,
+    linear-gradient(125deg, var(--start-highlight), transparent 40%),
+    var(--start-panel);
+  border: 1px solid
+    color-mix(in srgb, var(--start-accent) 48%, var(--start-panel));
+  box-shadow: 0 14px 42px #04192352;
+  border-radius: 14px;
+}
+.workspaceSurface > .setupPanel {
+  --circuit-y: 42px;
+  --circuit-width: 460px;
+}
+.activeMatchWorkspace.workspaceSurface {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  background: url("/backgrounds/netgrid-startscreen-cyberworld.png") center /
+    cover no-repeat;
+}
+.setup.v07Entry > .entryTabs,
+.activeWorkspaceNav:not(.compact) {
+  gap: 3px;
+  --entry-tabs-bg: #102937;
+  background: var(--entry-tabs-bg);
+  border-color: #48717a;
+  box-shadow: 0 6px 24px #04172140;
+}
+.activeWorkspaceNav:not(.compact) {
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+.activeWorkspaceNav:not(.compact) .activeWorkspaceButton {
+  background: transparent;
+  border-color: transparent;
+  color: #d3e6ee;
+}
+.activeWorkspaceNav:not(.compact) .activeWorkspaceButton.runningGame {
+  background: #143f44;
+  border-color: #65e9ce;
+  color: #86ffe0;
+}
+.activeWorkspaceNav:not(.compact) .activeWorkspaceButton.runningGame:hover {
+  background: #20585e;
+}
+.entryTabs .entryTab {
+  color: #d3e6ee;
+  font-size: 14px;
+  padding: 4px;
+  overflow-wrap: anywhere;
+}
+.activeWorkspaceNav:not(.compact) .activeWorkspaceButton:hover,
+.entryTabs .entryTab:hover,
+:is(
+  .setupPanel > .tabs .tab,
+  .workspaceSurface > .optionsPanel .optionsTabs button
+):hover {
+  background: #214554;
+  color: #fff;
+}
+.activeWorkspaceNav:not(.compact) .activeWorkspaceButton.active,
+.entryTabs .entryTab.active {
+  background: #79ebd3;
+  color: #082731;
+  border-color: transparent;
+}
+.setupPanel > .tabs,
+.workspaceSurface > .optionsPanel .optionsTabs {
+  border: 0;
+  background: #102937;
+}
+:is(
+  .setupPanel > .tabs .tab,
+  .workspaceSurface > .optionsPanel .optionsTabs button
+) {
+  background: transparent;
+  border-color: #31505d;
+  color: #c8dfe8;
+  font-size: 15px;
+  min-height: 46px;
+  height: auto;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+:is(
+  .setupPanel > .tabs .tab,
+  .workspaceSurface > .optionsPanel .optionsTabs button
+).active {
+  color: #86ffe0;
+  background: linear-gradient(180deg, transparent, #1a494e);
+  box-shadow: inset 0 -3px #68eace;
+}
+
+:is(.matchStartSwitch, .workspaceSurface .settingsToggle)
+  input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 36px;
+  height: 21px;
+  margin: 0;
+  padding: 2px;
+  background: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 20px;
+  cursor: pointer;
+}
+:is(.matchStartSwitch, .workspaceSurface .settingsToggle)
+  input[type="checkbox"]::before {
+  content: "";
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--start-control);
+}
+:is(.matchStartSwitch, .workspaceSurface .settingsToggle)
+  input[type="checkbox"]:checked {
+  background: var(--start-accent);
+}
+:is(.matchStartSwitch, .workspaceSurface .settingsToggle)
+  input[type="checkbox"]:checked::before {
+  transform: translateX(15px);
+}
+@media (forced-colors: active) {
+  :is(.matchStartSwitch, .workspaceSurface .settingsToggle)
+    input[type="checkbox"] {
+    appearance: auto;
+  }
+  :is(.matchStartSwitch, .workspaceSurface .settingsToggle)
+    input[type="checkbox"]::before {
+    display: none;
+  }
+}
+@media (max-width: 1080px) {
+  .activeWorkspaceNav:not(.compact) {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: 100%;
+  }
+  .activeWorkspaceNav:not(.compact) .activeWorkspaceButton {
+    flex-direction: column;
+    height: auto;
+    min-height: 46px;
+    min-width: 0;
+    padding: 4px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .activeWorkspaceNav:not(.compact) .workspaceLabel {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 940px) {
+  .entryTabs .entryTab {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .activeWorkspaceNav:not(.compact) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .activeMatchWorkspace.workspaceSurface {
+    padding: 12px;
+    background-position: 64% center;
+  }
+  .setup.v07Entry > .entryTabs {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .entryTabs .entryTab:nth-child(5) {
+    grid-column-start: 2;
+    grid-column-end: span 2;
+  }
+  .entryTabs .entryTab {
+    grid-column: span 2;
+    font-size: 11px;
+  }
+  .workspaceSurface .setupPanel > .tabs .tab {
+    font-size: 13px;
+  }
+  .workspaceSurface > .setupPanel {
+    --circuit-width: 55%;
+  }
+}
+
+/* Keep controls opaque above the grid. Side colours stay independent of the action colour. */
+.workspaceSurface
+  > :is(
+    .catalogPanel,
+    .deckPanel,
+    .optionsPanel,
+    .accountPanel,
+    .publicGamesPanel,
+    .recentGamesPanel
+  ) {
+  --panel: var(--start-control);
+  --panel-soft: color-mix(
+    in srgb,
+    var(--start-control) 74%,
+    var(--start-highlight)
+  );
+  --section-bg: var(--start-control);
+  --settings-bg: var(--start-control);
+  --accent: var(--start-accent);
+  --button-bg: var(--start-control);
+  --button-hover-bg: var(--start-highlight);
+  --primary-bg: var(--start-action);
+  --primary-text: var(--start-action-text);
+  --primary-border: var(--start-accent);
+  --segmented-bg: var(--start-panel);
+  --segmented-active-text: var(--start-action-text);
+  --active-control-text: var(--start-accent);
+  --active-control-border: var(--start-accent);
+  --catalog-active-bg: var(--start-highlight);
+  --catalog-active-text: var(--start-accent);
+  --focus: var(--start-accent);
+  accent-color: var(--start-accent);
+}
+.workspaceSurface .button.primary:enabled:hover {
+  filter: brightness(1.09);
+}
+.workspaceSurface .entryTitle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  min-width: 0;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.workspaceSurface .entryTitle > svg {
+  grid-row: 1 / 3;
+  width: 44px;
+  height: 48px;
+  padding: 10px;
+  color: #85f8de;
+  background: linear-gradient(145deg, #126072, #102937 74%);
+  clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
+}
+.entryTitle h2 {
+  font-size: clamp(18px, 2.4vw, 23px);
+  line-height: 1.15;
+}
+.entryTitle .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  margin-bottom: 3px;
+}
+.entryTitle .meta {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+.workspaceSurface > .catalogPanel {
+  --circuit-width: min(48%, 360px);
+}
+.workspaceSurface .catalogList,
+.workspaceSurface .catalogDetail {
+  border-radius: 10px;
+}
+.workspaceSurface .catalogItem.active {
+  box-shadow: inset 4px 0 var(--start-accent);
+  background: linear-gradient(
+    100deg,
+    var(--start-highlight),
+    var(--start-panel)
+  );
+}
+.workspaceSurface .catalogDetail {
+  background:
+    linear-gradient(
+      var(--start-control) 30%,
+      color-mix(in srgb, var(--start-control) 80%, transparent)
+    ),
+    url("/brand/match-circuit.svg") right bottom / min(75%, 460px) auto
+      no-repeat,
+    var(--start-control);
+}
+.workspaceSurface .catalogMetaGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+}
+.workspaceSurface .catalogMetaGrid > span {
+  background: var(--start-panel);
+  border-left: 3px solid var(--start-accent);
+  align-content: start;
+}
+.workspaceSurface .catalogMetaGrid strong {
+  color: var(--start-accent);
+}
+.workspaceSurface > .entryNotice {
+  padding: 10px 14px;
+  color: var(--text);
+  background: var(--start-panel);
+  border-left: 4px solid var(--start-accent);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1081px) {
+  .workspaceSurface > .catalogPanel {
+    --circuit-width: 0px;
+  }
+  .workspaceSurface > .catalogPanel > .catalogHeader::before {
+    content: "";
+    order: 1;
+    flex: 1 0 0;
+    align-self: stretch;
+    background: url("/brand/match-circuit.svg") right center/auto 120% no-repeat;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 38%,
+      #000 85%,
+      transparent
+    );
+  }
+  .workspaceSurface > .catalogPanel > .catalogHeader .catalogQuickTools {
+    order: 2;
+  }
+}
+.workspaceSurface :is(.sideBadge.runner, .deckRunner, .deckSideFilter .runner) {
+  --side-color: var(--runner-zone-accent);
+}
+.workspaceSurface :is(.sideBadge.corp, .deckCorp, .deckSideFilter .corp) {
+  --side-color: var(--corp-zone-accent);
+}
+.workspaceSurface
+  :is(
+    .sideBadge,
+    .button.deckRunner,
+    .button.deckCorp,
+    .deckSideFilter button.runner,
+    .deckSideFilter button.corp
+  ) {
+  color: color-mix(in srgb, var(--side-color) 76%, var(--text));
+  border-color: color-mix(in srgb, var(--side-color) 55%, var(--line));
+  background: color-mix(in srgb, var(--side-color) 10%, var(--start-control));
+  font-weight: 700;
+}
+.workspaceSurface :is(.button.deckRunner, .button.deckCorp):hover,
+.workspaceSurface .deckSideFilter button:is(.runner, .corp).active {
+  background: var(--side-color);
+  color: var(--start-action-text);
+}
+.workspaceSurface .deckPanel {
+  --circuit-width: 0px;
+}
+.workspaceSurface
+  :is(.deckPickerPanel, .deckLibraryPanel, .deckDetailsPanel, .deckListPanel) {
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 10px;
+}
+.workspaceSurface
+  :is(.deckPickerHeader, .deckDetailsHeader, .deckBuilderPanelHeader) {
+  --line: #426675;
+  --text: #edf6fb;
+  --muted: #c0d8dd;
+  --field-bg: #112d39;
+  --button-bg: #143340;
+  --button-hover-bg: #20505b;
+  --runner: #7cebd6;
+  --panel: #102937;
+  --panel-soft: #143340;
+  --focus: #86ffe0;
+  color: var(--text);
+  margin: -10px -10px 0;
+  padding: 11px 12px;
+  border-radius: 9px 9px 0 0;
+  background:
+    linear-gradient(100deg, #102937 27%, #10293766),
+    url("/brand/match-circuit.svg") right center / auto 100% no-repeat,
+    #104453;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.workspaceSurface :is(.deckPickerPanel, .deckDetailsPanel).collapsed {
+  padding-block: 10px;
+}
+.workspaceSurface .collapsed > :is(.deckPickerHeader, .deckDetailsHeader) {
+  margin-bottom: -10px;
+  border-radius: 9px;
+}
+.workspaceSurface
+  :is(.deckPickerHeader, .deckDetailsHeader, .deckBuilderPanelHeader)
+  h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.workspaceSurface
+  :is(.deckPickerHeader, .deckDetailsHeader, .deckBuilderPanelHeader)
+  h3::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 14px;
+  background: repeating-linear-gradient(
+    90deg,
+    #76efda 0 3px,
+    transparent 3px 5px
+  );
+  transform: skewX(-22deg);
+  margin-left: 3px;
+}
+.workspaceSurface .deckLibraryHeaderActions .deckLibraryFilterButton {
+  color: var(--text);
+  background: var(--button-bg);
+}
+.workspaceSurface
+  .deckLibraryHeaderActions
+  .deckLibraryFilterButton:is(.active, :hover) {
+  background: #79ebd3;
+  color: #082731;
+}
+.workspaceSurface
+  :is(.deckPickerHeader, .deckDetailsHeader, .deckBuilderPanelHeader)
+  > div:first-child {
+  min-width: 0;
+  flex: 1 1 7rem;
+}
+.workspaceSurface .deckBuilderPanelHeader .deckTableEnterButton {
+  max-width: 100%;
+  white-space: normal;
+}
+.workspaceSurface .deckStorageMeta {
+  margin-top: 0;
+}
+.workspaceSurface .deckCreateActions {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.workspaceSurface .deckFormatReview,
+.workspaceSurface .deckEmpty {
+  background: var(--start-control);
+}
+.workspaceSurface .deckCreateActions .button {
+  min-height: 38px;
+}
+.workspaceSurface .deckPickerPanel .deckSideFilter {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.workspaceSurface .deckSideFilter button {
+  padding-inline: 3px;
+  overflow-wrap: anywhere;
+}
+.workspaceSurface .deckLibraryCard.selected {
+  box-shadow: inset 3px 0 var(--start-accent);
+}
+.workspaceSurface .optionsTabs {
+  padding: 0;
+  gap: 0;
+}
+.workspaceSurface .optionsTabs button {
+  border: 0;
+  border-radius: 0;
+}
+.workspaceSurface .optionsTabs button + button {
+  border-left: 1px solid #31505d;
+}
+.workspaceSurface .optionsPanel .catalogHeader {
+  border: 0;
+}
+.workspaceSurface .optionsContent > div {
+  border-radius: 10px;
+  padding: clamp(10px, 2vw, 16px);
+}
+.workspaceSurface .settingsTitle {
+  color: var(--start-accent);
+  font-weight: 750;
+}
+.workspaceSurface .settingsToggleGroup {
+  justify-content: flex-start;
+}
+.workspaceSurface .settingsToggle {
+  cursor: pointer;
+  background: var(--start-panel);
+  min-height: 40px;
+  color: var(--text);
+  font-weight: 600;
+}
+.workspaceSurface .settingsToggle.checked {
+  border-color: var(--start-accent);
+  background: var(--start-highlight);
+}
+.workspaceSurface .accountPanel {
+  padding: clamp(12px, 2vw, 22px);
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.workspaceSurface .accountSegment {
+  background: var(--start-control);
+  border-radius: 10px;
+}
+.workspaceSurface .accountSegment[open] > summary {
+  background: linear-gradient(
+    105deg,
+    var(--start-highlight),
+    var(--start-panel)
+  );
+  color: var(--start-accent);
+}
+.workspaceSurface .accountSegment > summary:hover {
+  background: var(--start-highlight);
+}
+.workspaceSurface .accountRoleBadge {
+  background: var(--start-control);
+  border-color: var(--line);
+  font-size: 12px;
+  font-weight: 700;
+}
+.workspaceSurface .accountForm .button.primary {
+  min-height: 44px;
+  font-weight: 700;
+}
+.workspaceSurface :is(.accountForm, .accountFacts > div) {
+  background: var(--start-panel);
+  min-width: 0;
+}
+.workspaceSurface .accountSegment .accountStatisticsPanel {
+  border-color: var(--line);
+  background: var(--start-panel);
+}
+.workspaceSurface
+  .accountStatisticsPanel
+  :is(
+    .accountStatisticsKpi,
+    .accountStatisticsBreakdown,
+    .accountStatisticsHistoryEntry
+  ) {
+  border-color: var(--line);
+  background: var(--start-control);
+}
+.workspaceSurface .accountStatisticsKpi {
+  align-content: start;
+  grid-template-rows: minmax(1.8rem, auto) auto auto;
+
+  box-shadow: inset 0 3px var(--start-accent);
+}
+.workspaceSurface .accountStatisticsKpi.positive {
+  box-shadow: inset 0 3px var(--ok);
+}
+.workspaceSurface .accountStatisticsKpi.negative {
+  box-shadow: inset 0 3px var(--danger);
+}
+.workspaceSurface .accountFormGrid,
+.workspaceSurface .accountFacts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.workspaceSurface .accountPanel :is(input, select) {
+  min-height: 42px;
+  min-width: 0;
+}
+.workspaceSurface .accountPanel :is(dd, .muted, .button) {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .workspaceSurface .entryTitle {
+    column-gap: 8px;
+  }
+  .entryTitle > svg {
+    width: 34px;
+    height: 38px;
+    padding: 8px;
+  }
+  .workspaceSurface .optionsPanel .optionsTabs button {
+    font-size: 12px;
+    padding: 6px 3px;
+  }
+  .workspaceSurface .accountSegmentContent,
+  .workspaceSurface .accountForm {
+    padding: 10px;
+  }
+  .workspaceSurface .accountStatisticsKpi {
+    grid-template-rows: auto;
+  }
+  .workspaceSurface .accountPanel :is(input, select) {
+    font-size: 16px;
+  }
+}

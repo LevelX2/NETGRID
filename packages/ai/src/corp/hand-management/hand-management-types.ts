@@ -94,6 +94,14 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
         };
       }
     | {
+        phase: "subroutine_draw_window";
+        printedDrawChoiceBinding: CurrentHandChoice & {
+          sourceId: string;
+          fingerprint: string;
+          selectedOptionId: string;
+        };
+      }
+    | {
         phase: "score_build_window";
         scoreBuildChoiceBinding: CurrentHandChoice & {
           sourceId: string;

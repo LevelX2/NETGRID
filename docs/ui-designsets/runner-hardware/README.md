@@ -34,12 +34,12 @@ Die 40 Illustrationen wurden einzeln mit dem eingebauten `image_gen` erstellt.
 Das [Illustrationsmanifest](../../../data/card-assets/runner-hardware/art/manifest.json)
 bindet tatsächlichen Prompt, Motiv, Karte, Printing-ID, Dateimaße und SHA-256.
 Die Motive zeigen erkennbare Geräte, Fahrzeuge, Speicher und Cybertechnik in
-gemalten Cyberpunk-Szenen; Schrift, Logos und gesetzte Kartenbestandteile
-werden separat gerendert.
+gemalten Szenen, technischen Zeichnungen und frühen Computergrafiken.
+Schrift und Rahmen setzt der Kartenrenderer.
 
 Das [Bildmanifest](../../../data/card-assets/runner-hardware/cards.images.json)
 bindet jede Sprachfassung an CardSpec, Illustration, Renderer, gemeinsame
-Renderquellen und tatsächlichen PNG-Hash. Die Bilder werden über das reguläre
+Renderquellen und tatsächlichen WebP-Hash. Die Bilder werden über das reguläre
 Runtime-Datenpaket und dieselbe Bild-API wie die übrigen Vollkarten ausgeliefert.
 Deckbau und Spiel legen keinen zweiten Titel oder Rahmen darüber. Die
 zugehörige Regression prüft beide Bildfassungen, native Installationsvarianten,

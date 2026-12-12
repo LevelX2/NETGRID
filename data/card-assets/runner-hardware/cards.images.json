@@ -5,7 +5,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-hardware",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "eb47c049eca1623dd5dc9f5bd9ed2e1f088939fa3428d108c81efe29411aa3ea",
+  "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
   "rendererSHA256": "9a3760a12671d3ba7f24d0e2ff4f7e59e4441f24fd70376c048933ee3723ef30",
   "cards": [
     {
@@ -19,14 +19,16 @@
         "en": "Arasaka Portable Prototype"
       },
       "subtypes": ["deck"],
-      "header": { "installCost": 11 },
+      "header": {
+        "installCost": 11
+      },
       "artwork": {
         "file": "art/onr_v1_119_arasaka-portable-prototype.png",
-        "sha256": "7b170ae8fa349de1aec933a2bd315a11a1fad5a01405cb2d0154827121e53d91"
+        "sha256": "6eb51a2d713e1c7398033a265556fa6a22cc3a7e400306b4f190daea251251e1"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_119_arasaka-portable-prototype-de-34ce9337f67351a3.webp",
-        "sha256": "34ce9337f67351a33929142f5ebb07493b2a11ef0b25b0044e35fc70713de575",
+        "file": "generated-runner-hardware/onr_v1_119_arasaka-portable-prototype-de-422b771ed1e2fa50.webp",
+        "sha256": "422b771ed1e2fa5044be519474b62580db96e5e277c29847036301b2aed0c53d",
         "layout": {
           "ruleFont": 28,
           "titleFont": 57,
@@ -37,8 +39,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_119_arasaka-portable-prototype-en-d930074d481dfed5.webp",
-        "sha256": "d930074d481dfed5107441b13fe7d265a3264a7e871659e1d9a78416f958008e",
+        "file": "generated-runner-hardware/onr_v1_119_arasaka-portable-prototype-en-949e8cd31c4184a9.webp",
+        "sha256": "949e8cd31c4184a9ae0a4d979185e6b6d63d2c29c0567b8e6f93182d59a125e9",
         "layout": {
           "ruleFont": 31,
           "titleFont": 46,
@@ -60,14 +62,16 @@
         "en": "“Armadillo” Armored Road Home"
       },
       "subtypes": ["vehicle"],
-      "header": { "installCost": 2 },
+      "header": {
+        "installCost": 2
+      },
       "artwork": {
         "file": "art/onr_v1_120_armadillo-armored-road-home.png",
-        "sha256": "5dc714753424b8413516fc4d79b9a19a61ccf072e027994b4f212c8ff4016cc5"
+        "sha256": "b01b94091f2f65c3fb818d856de7a90cf2ef3bb87415af7224a14c64181b6683"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_120_armadillo-armored-road-home-de-360e0dacff81e45a.webp",
-        "sha256": "360e0dacff81e45aa04963f80020629cf7c656f930c66dc46592c304d2512f69",
+        "file": "generated-runner-hardware/onr_v1_120_armadillo-armored-road-home-de-086711758229137c.webp",
+        "sha256": "086711758229137c60a2022323bbb28adeaa1e423c56db3ae42433ddb1df1318",
         "layout": {
           "ruleFont": 35,
           "titleFont": 51,
@@ -78,8 +82,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_120_armadillo-armored-road-home-en-b7ea4268b2d914d9.webp",
-        "sha256": "b7ea4268b2d914d9af7ee293c97c0e1a2f507190ccd5382c7328c1ccc7030d8b",
+        "file": "generated-runner-hardware/onr_v1_120_armadillo-armored-road-home-en-b3e7a5fa84332ae0.webp",
+        "sha256": "b3e7a5fa84332ae00a5301ee477d5e5c669df6b920f10b2b597a644e553b09f7",
         "layout": {
           "ruleFont": 35,
           "titleFont": 39,
@@ -96,16 +100,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "121",
       "printedSpecSHA256": "8b9543ca4cf5912e8cb6f859618b79db82733a06a8ea43fc9f6d354e2807cc31",
-      "title": { "de": "Gepanzerter Kühlschrank", "en": "Armored Fridge" },
+      "title": {
+        "de": "Gepanzerter Kühlschrank",
+        "en": "Armored Fridge"
+      },
       "subtypes": [],
-      "header": { "installCost": 3 },
+      "header": {
+        "installCost": 3
+      },
       "artwork": {
         "file": "art/onr_v1_121_armored-fridge.png",
-        "sha256": "17d26c9cc5eafbb647f409183d4be5c55f92819d44bf9d9ede2411ff9c02e679"
+        "sha256": "ccc6cbeaf52448680c14604e4553ed31d2fee21289ab34e4aa7031828c05b6fe"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_121_armored-fridge-de-d4f59f81d3bf2f85.webp",
-        "sha256": "d4f59f81d3bf2f85ed53deeec9457a0b71e0e036a3519e494f593effe6e6d056",
+        "file": "generated-runner-hardware/onr_v1_121_armored-fridge-de-817c83d8adfc2f9c.webp",
+        "sha256": "817c83d8adfc2f9cc17095d5d66a9eb67fa22e35007531d6841ff915c9d30b85",
         "layout": {
           "ruleFont": 36,
           "titleFont": 49,
@@ -116,8 +125,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_121_armored-fridge-en-db977570368191df.webp",
-        "sha256": "db977570368191df134c9004e971b3fae052f3367d2dd5ec78ebe5ed8936042a",
+        "file": "generated-runner-hardware/onr_v1_121_armored-fridge-en-97e9dba5df4aa9d2.webp",
+        "sha256": "97e9dba5df4aa9d25c3e2f10e16e6ea531a664935f0fdc70509c5b5d4eed862c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -134,16 +143,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "122",
       "printedSpecSHA256": "2c7de080dbe4fdd04e199623697ad5b625dbaf4c23ab5888222c51a7e04b5738",
-      "title": { "de": "Artemis 2020", "en": "Artemis 2020" },
+      "title": {
+        "de": "Artemis 2020",
+        "en": "Artemis 2020"
+      },
       "subtypes": ["deck"],
-      "header": { "installCost": 10 },
+      "header": {
+        "installCost": 10
+      },
       "artwork": {
         "file": "art/onr_v1_122_artemis-2020.png",
-        "sha256": "875119d780dce648bfbebdec0d292daa62e078cb57728b5bcf5c3773c0301a8d"
+        "sha256": "c651c13371909662398cde528d56a63e0a1df0495b112f5b085c8e1573f69be4"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_122_artemis-2020-de-2baecdaab402a347.webp",
-        "sha256": "2baecdaab402a347fe6a03a502ee64d7362320d37d6f2837ec722cd3b047f60b",
+        "file": "generated-runner-hardware/onr_v1_122_artemis-2020-de-85811e0de5699791.webp",
+        "sha256": "85811e0de5699791585ca6ac9972773b54518536628e98ff9eeb746832ace282",
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -154,8 +168,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_122_artemis-2020-en-a0ef40628bf66267.webp",
-        "sha256": "a0ef40628bf662671e3fe46c8f1ca91d1f75abaecebf15986159b934b3edb4c5",
+        "file": "generated-runner-hardware/onr_v1_122_artemis-2020-en-3d10761431ab2b59.webp",
+        "sha256": "3d10761431ab2b59405bc2f9332137b16f010330a88e262c3572f61c7e5707b5",
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -177,14 +191,16 @@
         "en": "Bodyweight™ Data Crèche"
       },
       "subtypes": ["deck"],
-      "header": { "installCost": 3 },
+      "header": {
+        "installCost": 3
+      },
       "artwork": {
         "file": "art/onr_v1_123_bodyweight-data-creche.png",
-        "sha256": "434b6583c8d1d045735e9d9f412de04c92b4d7711063c8fceb7efff229544a67"
+        "sha256": "b5f51441300fb860c9f98f1d29c44551f416efb7f5714b0a01feda7068b06911"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-de-bbfd04c4fe3d6e92.webp",
-        "sha256": "bbfd04c4fe3d6e928bdf45515678e6b605aa22f59922a37dc1846fd39e96e564",
+        "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-de-04d982208b64b03a.webp",
+        "sha256": "04d982208b64b03ab08691c3a3c24a8bb34452e37f3520662adbd40ce9ddd720",
         "layout": {
           "ruleFont": 36,
           "titleFont": 51,
@@ -195,8 +211,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-en-79bfa898f6ad51af.webp",
-        "sha256": "79bfa898f6ad51aff40b33d1aa5f848559a1c35fc714138745774d88068dcb5f",
+        "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-en-88cf03f64b4d4766.webp",
+        "sha256": "88cf03f64b4d47667d149846079e881ffbca9fcc86996139ca7125ecbb165e46",
         "layout": {
           "ruleFont": 36,
           "titleFont": 47.5,
@@ -218,14 +234,16 @@
         "en": "Corolla Speed Chip"
       },
       "subtypes": ["chip"],
-      "header": { "installCost": 1 },
+      "header": {
+        "installCost": 1
+      },
       "artwork": {
         "file": "art/onr_v1_124_corolla-speed-chip.png",
-        "sha256": "f0e4666863692a803a783a12b6f255df4f23f89578a1b27835e2b9d25db63435"
+        "sha256": "ca75df04006a67364a4d7eacfe588100d943355a6c327ad9bb3b004fbcc0c259"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-de-dbe6b1121498b662.webp",
-        "sha256": "dbe6b1121498b6627a1bbc3395de36d2bbd84ebe3ec7700e352bcbd03bed9f93",
+        "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-de-6f100aad48ef6be8.webp",
+        "sha256": "6f100aad48ef6be889904a14be74eb48e112cec7e18d6b509cdd1f0641b1ef67",
         "layout": {
           "ruleFont": 36,
           "titleFont": 46,
@@ -236,8 +254,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-en-0a849932e21ca1a4.webp",
-        "sha256": "0a849932e21ca1a44304acc337e327ec69420515e98320ecf0b55988659c4639",
+        "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-en-4268aa013da21c74.webp",
+        "sha256": "4268aa013da21c74a712533b3edc603f3821692b92a33ec40b0eb4907c30de27",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -259,14 +277,16 @@
         "en": "Dermatech Bodyplating"
       },
       "subtypes": ["cybernetics"],
-      "header": { "installCost": 0 },
+      "header": {
+        "installCost": 0
+      },
       "artwork": {
         "file": "art/onr_v1_125_dermatech-bodyplating.png",
-        "sha256": "681cd6476a6b5448f1257c8776eeeb01ac2cdae31d4f070a43a1235256e06271"
+        "sha256": "97c754f5d794c9c80c5d3674a33b82d86af67e5eb0b82b38d932f7e013cba286"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-de-206131eebf9943b0.webp",
-        "sha256": "206131eebf9943b0c32bdde7eacbd6755b9d3903040c465158ff29558f4b31aa",
+        "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-de-b83db1b823dc8e1f.webp",
+        "sha256": "b83db1b823dc8e1f215f3cfc22b43c711ea165b4ad00f0b28cc504ac3a7b4dfc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 43,
@@ -277,8 +297,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-en-667408cc9ccb1658.webp",
-        "sha256": "667408cc9ccb165897de9679bd7df5ec61f19a5cbb929d32e244f6e89214a1a8",
+        "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-en-ac63be948f3f113f.webp",
+        "sha256": "ac63be948f3f113f3cb644de481335e4b916ae31c05636ecd88672fc272d1ec8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 53,
@@ -300,14 +320,16 @@
         "en": "“Drifter” Mobile Environment"
       },
       "subtypes": ["vehicle"],
-      "header": { "installCost": 0 },
+      "header": {
+        "installCost": 0
+      },
       "artwork": {
         "file": "art/onr_v1_126_drifter-mobile-environment.png",
-        "sha256": "c27b9d2249ee021abca7d2f9260959c474b2ff8b1ce84708fa1f30d0fe70736b"
+        "sha256": "8c1061748ac1ea910d9ad04ca932831653a5a13b6b3eebe7d38290779a2df544"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_126_drifter-mobile-environment-de-22f848ea5adf09b0.webp",
-        "sha256": "22f848ea5adf09b0f88bf344441d73d485fce418e7f65a9f02895c6b5a7b554e",
+        "file": "generated-runner-hardware/onr_v1_126_drifter-mobile-environment-de-5188b32062a73930.webp",
+        "sha256": "5188b32062a73930db22b58dcecaf6f7e353925d94f2d0fcc6d3e106435724e2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -318,8 +340,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_126_drifter-mobile-environment-en-78f3ac88aab8a436.webp",
-        "sha256": "78f3ac88aab8a4366ac7a7744b61c09c22a7af8f6fae4abb3cbd3630ced9ca96",
+        "file": "generated-runner-hardware/onr_v1_126_drifter-mobile-environment-en-1a7186f266770e91.webp",
+        "sha256": "1a7186f266770e91260cd1b02e390b042b68c4d23f3bc2a1d165ac30c872d7df",
         "layout": {
           "ruleFont": 36,
           "titleFont": 44,
@@ -336,16 +358,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "127",
       "printedSpecSHA256": "bca2be78f3dcbaebb4ef3994317e43a36a9ee664bafd276c3e640978a150dad5",
-      "title": { "de": "Vollkörper-Konversion", "en": "Full Body Conversion" },
+      "title": {
+        "de": "Vollkörper-Konversion",
+        "en": "Full Body Conversion"
+      },
       "subtypes": ["cybernetics"],
-      "header": { "installCost": 0 },
+      "header": {
+        "installCost": 0
+      },
       "artwork": {
         "file": "art/onr_v1_127_full-body-conversion.png",
-        "sha256": "44a83bbf42abc279b516f64375a5c065c757d009a06bcf382e4b1ab410172fd0"
+        "sha256": "f6d0ade23a69db94417b85e021fe08e8d4f2534442b125d95f7bd46086d27bdc"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_127_full-body-conversion-de-c3532ac1343b4f3d.webp",
-        "sha256": "c3532ac1343b4f3d3d9322e0012b97198fff93ee7fa84707b145e9cdb9f50a8f",
+        "file": "generated-runner-hardware/onr_v1_127_full-body-conversion-de-5c86928b6719b4e5.webp",
+        "sha256": "5c86928b6719b4e567f8543cd39f204a809b699436e86c7080ee89d332e0ba76",
         "layout": {
           "ruleFont": 36,
           "titleFont": 55,
@@ -356,8 +383,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_127_full-body-conversion-en-d5fc031617e21ace.webp",
-        "sha256": "d5fc031617e21aceb14e4f3a611bcb70595afb1d27691d16a97dc851700e8426",
+        "file": "generated-runner-hardware/onr_v1_127_full-body-conversion-en-42b589f589ac3ffe.webp",
+        "sha256": "42b589f589ac3ffe89ba95a1a2d98f3a1e7f7dd8819e5b2936820204bef752b8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -379,14 +406,16 @@
         "en": "“Green Knight” Surge Buffers"
       },
       "subtypes": [],
-      "header": { "installCost": 0 },
+      "header": {
+        "installCost": 0
+      },
       "artwork": {
         "file": "art/onr_v1_128_green-knight-surge-buffers.png",
-        "sha256": "4f0523e959d0876f172bfa3a62f96997d842d4b726f288852a07ca7e4ebe46be"
+        "sha256": "3809c6005385885f0c62a40fcb3a0922826580161095f962ffffaaf5640bec0f"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-de-7abc6eee38b825e2.webp",
-        "sha256": "7abc6eee38b825e2c4821dd277b20c7525d16ea9f283e3683989d07f386b5839",
+        "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-de-9c8778a36f16d282.webp",
+        "sha256": "9c8778a36f16d2823704d111e30be9dbec77594a5fa108acf77776d25b36f89c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 45,
@@ -397,8 +426,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-en-319dd38af0687155.webp",
-        "sha256": "319dd38af06871558272ca6fd8da06dd18f2b1ebafcd803409cfd6ecc47fe087",
+        "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-en-0da5ade7c928026b.webp",
+        "sha256": "0da5ade7c928026bc69c099fd2cc0555294d0ddf6ba2d0b87f19c76fbd3a1fb3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 43.5,
@@ -415,16 +444,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "129",
       "printedSpecSHA256": "3a0620dc5600039ca3a51872861b8268e5b3288663c748592cf5854792916493",
-      "title": { "de": "HQ-Schnittstelle", "en": "HQ Interface" },
+      "title": {
+        "de": "HQ-Schnittstelle",
+        "en": "HQ Interface"
+      },
       "subtypes": [],
-      "header": { "installCost": 4 },
+      "header": {
+        "installCost": 4
+      },
       "artwork": {
         "file": "art/onr_v1_129_hq-interface.png",
-        "sha256": "9996267903d5b906fe88e6ee18018cbb3679e2a1bc1bcabdbf9bcaa34b351305"
+        "sha256": "14b085317038afa68dd3fe23e833f6cf72bb69657c33f5dbba814b194b7ec318"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_129_hq-interface-de-7c689ab59f05b1d0.webp",
-        "sha256": "7c689ab59f05b1d02a738a1922669ea350beeffccb2c1164ea54c6dd34e5845b",
+        "file": "generated-runner-hardware/onr_v1_129_hq-interface-de-10ff3d07d5899066.webp",
+        "sha256": "10ff3d07d5899066d44983d638180f1d7ae4fa0b06f37922a001c1acd4deac0b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -435,8 +469,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_129_hq-interface-en-d884b7203a71c5eb.webp",
-        "sha256": "d884b7203a71c5eb5ef22b198970dbfbc7662ca5147a35a1a7737d0210920d08",
+        "file": "generated-runner-hardware/onr_v1_129_hq-interface-en-0273866ea7cdf640.webp",
+        "sha256": "0273866ea7cdf6406d384f0bc1e262854f618ac9ea1f9dc521eaed09df511d42",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -458,14 +492,16 @@
         "en": "Lifesaver™ Nanosurgeons"
       },
       "subtypes": ["cybernetics"],
-      "header": { "installCost": 1 },
+      "header": {
+        "installCost": 1
+      },
       "artwork": {
         "file": "art/onr_v1_130_lifesaver-nanosurgeons.png",
-        "sha256": "81a0b89c7ca5f46463ed42623d832e172f7b4910783943d41fcced3abea8aea6"
+        "sha256": "ca1fca80bbc2f131d2f5dae342a0665e61d0f2d1e46845bf4f3f4fe49cefa8c6"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-de-afffbdf8f390befa.webp",
-        "sha256": "afffbdf8f390befada6fc2c4afcdb74adefee634b303f69e37f80d45f77eee20",
+        "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-de-33f514823179947e.webp",
+        "sha256": "33f514823179947e3318205d34b7224705956d6edd627575aba69e4f6a6e2a10",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50,
@@ -476,8 +512,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-en-2df2db83b8a5eca9.webp",
-        "sha256": "2df2db83b8a5eca90f8a3d5ebeeccc878d2e05410bd93696eeac8559924dd5b2",
+        "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-en-2bfca7501aaf6232.webp",
+        "sha256": "2bfca7501aaf62327612182118f32daa4b8f9bb06e736cc10c3ade1b9fda98db",
         "layout": {
           "ruleFont": 36,
           "titleFont": 48,
@@ -499,14 +535,16 @@
         "en": "Microtech Backup Drive"
       },
       "subtypes": [],
-      "header": { "installCost": 0 },
+      "header": {
+        "installCost": 0
+      },
       "artwork": {
         "file": "art/onr_v1_131_microtech-backup-drive.png",
-        "sha256": "e8d168f5eafe5eec1063397f4bffdeb2482aab1ee7282b1fe540cc95b4732112"
+        "sha256": "b9a932886ac32e7179e9a522fc58cd2abd604605bf6831a80c82eab4291eca02"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_131_microtech-backup-drive-de-6b2a89b17c0faaa2.webp",
-        "sha256": "6b2a89b17c0faaa287ac72f72705f0f401f5f0e26e8944b368da338e92b0937f",
+        "file": "generated-runner-hardware/onr_v1_131_microtech-backup-drive-de-68f168703cdf1a3d.webp",
+        "sha256": "68f168703cdf1a3d885f4fc43a1037d9099014da2701929a2097ad011bb46c9a",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 40,
@@ -517,8 +555,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_131_microtech-backup-drive-en-5b7855b58bbfb9ad.webp",
-        "sha256": "5b7855b58bbfb9ad6f7d55f7e677186c70f6566aab41e9bb8d5c33b46c7f29a6",
+        "file": "generated-runner-hardware/onr_v1_131_microtech-backup-drive-en-8d13ab9bd27b5712.webp",
+        "sha256": "8d13ab9bd27b5712c24e7b4b8826cdd7a5fff35dcafa27f293928eeb3dc18c84",
         "layout": {
           "ruleFont": 31,
           "titleFont": 52.5,
@@ -540,14 +578,16 @@
         "en": "Microtech ’Trode Set"
       },
       "subtypes": [],
-      "header": { "installCost": 1 },
+      "header": {
+        "installCost": 1
+      },
       "artwork": {
         "file": "art/onr_v1_132_microtech-trode-set.png",
-        "sha256": "4c731cba3aa39250a409adf31750cc4bd87f9f03640f3a67a5e0fef76c9fad4d"
+        "sha256": "40d8d69382dadcff8614e53bb9db0205ae95aeda7693470959093da597491bd4"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_132_microtech-trode-set-de-a0a523ebe9eab345.webp",
-        "sha256": "a0a523ebe9eab345640c0341159da39dd8e7c8276626b2bede0c08591035451f",
+        "file": "generated-runner-hardware/onr_v1_132_microtech-trode-set-de-87cadd75bc6920da.webp",
+        "sha256": "87cadd75bc6920daef85f117bfaccd1703021e3bb3635f181fe797275f7117ee",
         "layout": {
           "ruleFont": 35.5,
           "titleFont": 48.5,
@@ -558,8 +598,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_132_microtech-trode-set-en-11cb9894523af0fe.webp",
-        "sha256": "11cb9894523af0fe19109beea95c176efc1a708217363ae5b9c21f6ad99e5c95",
+        "file": "generated-runner-hardware/onr_v1_132_microtech-trode-set-en-9059f071714609ef.webp",
+        "sha256": "9059f071714609ef3cbe1467ed3a74da7e4db22c817953da67678442f2257460",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -576,16 +616,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "133",
       "printedSpecSHA256": "de934a89e10af203fa644ef974ef6ff1dde7805e346bf77abed93c75c0b2d88c",
-      "title": { "de": "Militech-MRAM-Chip", "en": "Militech MRAM Chip" },
+      "title": {
+        "de": "Militech-MRAM-Chip",
+        "en": "Militech MRAM Chip"
+      },
       "subtypes": ["chip", "cybernetics"],
-      "header": { "installCost": 2 },
+      "header": {
+        "installCost": 2
+      },
       "artwork": {
         "file": "art/onr_v1_133_militech-mram-chip.png",
-        "sha256": "65c19f5e0e0d47b68bde2820dca6e7f952aee83c1dd79bd34165878303b76410"
+        "sha256": "44bb44909af31c409d45bda6c352c9af8909959d83e3dad8da7b86e5f1bdc54b"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-de-9f59b84604234840.webp",
-        "sha256": "9f59b846042348409bcbe89db75a9d2c47774c5407ec5b27781081affa9bb977",
+        "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-de-a4955e521ca11e4f.webp",
+        "sha256": "a4955e521ca11e4f6972dddb156de6c9b1f547233dacbb069e3dc0719311c122",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -596,8 +641,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-en-9ac91e5bd3e11106.webp",
-        "sha256": "9ac91e5bd3e111066d9fe2dc3a015a8a25c51c109dd6188c33593a4a9dfaf0e1",
+        "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-en-b5467bc01f55371b.webp",
+        "sha256": "b5467bc01f55371b22fe1e6a14022fc0c4f62fc2a03b7bc9bd58d9f645b6a2dc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -614,16 +659,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "134",
       "printedSpecSHA256": "950cca8884cc30ab9928e68121b533b55c40c6f81fcf853d89e4f6533e8cd0ee",
-      "title": { "de": "MRAM-Chip", "en": "MRAM Chip" },
+      "title": {
+        "de": "MRAM-Chip",
+        "en": "MRAM Chip"
+      },
       "subtypes": ["chip", "cybernetics"],
-      "header": { "installCost": 1 },
+      "header": {
+        "installCost": 1
+      },
       "artwork": {
         "file": "art/onr_v1_134_mram-chip.png",
-        "sha256": "9ec3d4fe626aa4968e1c2c552a69cc164dd75302629aee302c2d41b4c793c433"
+        "sha256": "5e93b6e4494353dfd18394d1b6889313c939f3f7a7b93ecb00a36c7ba01a3c41"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_134_mram-chip-de-c7a4c5e5895bd879.webp",
-        "sha256": "c7a4c5e5895bd879f324469c431b7bdbcab39a6386ffe65fcf402f1741bf3ad8",
+        "file": "generated-runner-hardware/onr_v1_134_mram-chip-de-80d8c0322b68d65f.webp",
+        "sha256": "80d8c0322b68d65f1f5482bc2f9ff80440a2bc15b2b71b3dae10014a1f89f93e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -634,8 +684,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_134_mram-chip-en-d9f76bb22dfb92b9.webp",
-        "sha256": "d9f76bb22dfb92b98974dccc0c1bb5a192b3648f26ea794940173f5efc2a6356",
+        "file": "generated-runner-hardware/onr_v1_134_mram-chip-en-c31a39de9b52c168.webp",
+        "sha256": "c31a39de9b52c168ec50f1b5449fab27bacf8c2f6dfc4732a27bf9a17af1e292",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -652,16 +702,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "135",
       "printedSpecSHA256": "32fdeb4737b2429e92049b2ff9d5c2f71a98e2c2d4f859fcf3de4a7bc252e3dc",
-      "title": { "de": "Nasuko-Motorrad", "en": "Nasuko Cycle" },
+      "title": {
+        "de": "Nasuko-Motorrad",
+        "en": "Nasuko Cycle"
+      },
       "subtypes": ["vehicle"],
-      "header": { "installCost": 1 },
+      "header": {
+        "installCost": 1
+      },
       "artwork": {
         "file": "art/onr_v1_135_nasuko-cycle.png",
-        "sha256": "4f82ff6b3002a8f9045db37172a27955620b1fc890f9cf8aa9fceff96f5710a6"
+        "sha256": "770631bc79f2df6c817792015b448885a11a49662765d886c4eb8ab52236a68a"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_135_nasuko-cycle-de-67e680a24d66f8b4.webp",
-        "sha256": "67e680a24d66f8b43ded6993ff2c89abd91536764a88d9912ad34555f4d70ca3",
+        "file": "generated-runner-hardware/onr_v1_135_nasuko-cycle-de-3fc355fdc7774554.webp",
+        "sha256": "3fc355fdc777455444617a4f117f8bb4c835a5a77bc4099256fa6c1964cd4fac",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -672,8 +727,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_135_nasuko-cycle-en-7ce3740f43f03545.webp",
-        "sha256": "7ce3740f43f035450c7704674b235ddc18a47096e7f51d5fcac8a4d73fe4d3db",
+        "file": "generated-runner-hardware/onr_v1_135_nasuko-cycle-en-5345256f3e4d82de.webp",
+        "sha256": "5345256f3e4d82de87c4aae54b055b4485a4fd830cf56a5538e3ec584c1a7789",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -690,16 +745,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "136",
       "printedSpecSHA256": "b07be8404ba176dee65bc7b3fb1b45814d915de8c4a83b5afb17d37ecf69c07e",
-      "title": { "de": "Pandoras Deck", "en": "Pandora’s Deck" },
+      "title": {
+        "de": "Pandoras Deck",
+        "en": "Pandora’s Deck"
+      },
       "subtypes": ["deck"],
-      "header": { "installCost": 6 },
+      "header": {
+        "installCost": 6
+      },
       "artwork": {
         "file": "art/onr_v1_136_pandoras-deck.png",
-        "sha256": "9c4ab94e5f71ea18e23c148191c8b67b9c41dfe2779898b1dbaf4a502c27ac7d"
+        "sha256": "ac1b5878d85c923a31e61d2951e45db5ab5fdac4dec39f3d888955599ce6b81c"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_136_pandoras-deck-de-9204af1fd5cb33dc.webp",
-        "sha256": "9204af1fd5cb33dc0f6d0acf64e405de9a51e35ced66dd8dd9be5d81ffa69f15",
+        "file": "generated-runner-hardware/onr_v1_136_pandoras-deck-de-333deba848d5b8f7.webp",
+        "sha256": "333deba848d5b8f74c28b6c8a2008165ed8f5fbddb6c4d0a800603f008406904",
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -710,8 +770,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_136_pandoras-deck-en-edb6405d30ffc102.webp",
-        "sha256": "edb6405d30ffc102270656414605392d4d77e46721814df7c415889e9d075000",
+        "file": "generated-runner-hardware/onr_v1_136_pandoras-deck-en-a9a18b5683b63b23.webp",
+        "sha256": "a9a18b5683b63b23fe8ba830cb8e22f11ac5ac3de8bd7fd9315387e550533e1d",
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -728,16 +788,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "137",
       "printedSpecSHA256": "ffbb2baab7e2f2e9d3bb78651559b13784b02774d06dee51f49003ebd134ef12",
-      "title": { "de": "Parraline 5750", "en": "Parraline 5750" },
+      "title": {
+        "de": "Parraline 5750",
+        "en": "Parraline 5750"
+      },
       "subtypes": ["deck"],
-      "header": { "installCost": 5 },
+      "header": {
+        "installCost": 5
+      },
       "artwork": {
         "file": "art/onr_v1_137_parraline-5750.png",
-        "sha256": "fca60992b96dcfe7287d9366b103dbc26b617a127550bc45f4f98dd807740d2a"
+        "sha256": "4c294dcd895e31c5e91af1287926aa9c6059b511712681aeecb496a25d51422e"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_137_parraline-5750-de-8dc18b9e755d8541.webp",
-        "sha256": "8dc18b9e755d85417a8d659bd91c1dc6609f24aa4ce5a1d970a0782d73f87e8e",
+        "file": "generated-runner-hardware/onr_v1_137_parraline-5750-de-852723fc0d1a4d09.webp",
+        "sha256": "852723fc0d1a4d092c021db75a6a132d643d013ad6592291ff98cb7a5878105f",
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -748,8 +813,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_137_parraline-5750-en-b7c8cb9a531d77a4.webp",
-        "sha256": "b7c8cb9a531d77a4b717b607c2b34a4e265cd54b1aaae9b9d6ad51d2e356933c",
+        "file": "generated-runner-hardware/onr_v1_137_parraline-5750-en-a097ebc7ea0428cb.webp",
+        "sha256": "a097ebc7ea0428cb4fac30c3faec39be3375846ec60bcc58efb230c123639314",
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -766,16 +831,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "138",
       "printedSpecSHA256": "b94e30230da39839e115e2b2b42cc65ef214e0a0cfda8c7cbd653b184f7802a4",
-      "title": { "de": "PK-6089a", "en": "PK-6089a" },
+      "title": {
+        "de": "PK-6089a",
+        "en": "PK-6089a"
+      },
       "subtypes": ["deck"],
-      "header": { "installCost": 4 },
+      "header": {
+        "installCost": 4
+      },
       "artwork": {
         "file": "art/onr_v1_138_pk-6089a.png",
-        "sha256": "0c722799ea87a153cb3e43bdc55f7606c021c79a4b7f36773727e58919907a61"
+        "sha256": "1f69bbfeba91287d0f2037cb35a3f53f135f5b58a5fbf23c8b1dbbec62db81ac"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_138_pk-6089a-de-710c888dd5a0e8c2.webp",
-        "sha256": "710c888dd5a0e8c2884d497a8e593642fa1a58b7ac3ef6bcd976c8fa62006b87",
+        "file": "generated-runner-hardware/onr_v1_138_pk-6089a-de-cd81dcc1ff73cd7d.webp",
+        "sha256": "cd81dcc1ff73cd7da7eebf7f9916fdc7da34630bbf1f2690dbcf5bb2b98765b6",
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -786,8 +856,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_138_pk-6089a-en-3d7b018b4375ca4c.webp",
-        "sha256": "3d7b018b4375ca4cebe16bdbf2617212f3af725ecd5e0f74c999c01461c5ec4b",
+        "file": "generated-runner-hardware/onr_v1_138_pk-6089a-en-3fee494a7a6ec2c7.webp",
+        "sha256": "3fee494a7a6ec2c756ae5d8bd915e892347841d5e2be1e60b30f69b03cbac5a9",
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -804,16 +874,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "139",
       "printedSpecSHA256": "063544d6688ef9e19688bf6267b78f6ad7d4a8fe2316d331c6935e12b41817b3",
-      "title": { "de": "F&E-Schnittstelle", "en": "R&D Interface" },
+      "title": {
+        "de": "F&E-Schnittstelle",
+        "en": "R&D Interface"
+      },
       "subtypes": [],
-      "header": { "installCost": 4 },
+      "header": {
+        "installCost": 4
+      },
       "artwork": {
         "file": "art/onr_v1_139_r-and-d-interface.png",
-        "sha256": "639ce6d4259865a70504ed4551d19439b2d521433130bdf1cfdadd218cc294fb"
+        "sha256": "571212ce55fc8716454c6536daa3fb334b735c01145d7a69fb8193543ac33d4d"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_139_r-and-d-interface-de-b1b0970151fc176e.webp",
-        "sha256": "b1b0970151fc176e2d41b8ab8b5e36f979ec2d95059b6869b8fe9dc774fb17d9",
+        "file": "generated-runner-hardware/onr_v1_139_r-and-d-interface-de-ca157211d5fda5e0.webp",
+        "sha256": "ca157211d5fda5e012b6e1477b9cb80ee9d1178b339bc4897d6c69135ec73161",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -824,8 +899,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_139_r-and-d-interface-en-15b98b739f764c76.webp",
-        "sha256": "15b98b739f764c7620b171210aa5e520d9ee49f5364792334f3cde2567cbe04b",
+        "file": "generated-runner-hardware/onr_v1_139_r-and-d-interface-en-9e42c10f6ce004d1.webp",
+        "sha256": "9e42c10f6ce004d1f11a20b10a13e3a49f41eadfb531296e4df4ac0283435b8b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -842,16 +917,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "140",
       "printedSpecSHA256": "48ec8e6cbbeb8862735a3c351dba2b0d14ea1215e081f5addb63a6147f73497c",
-      "title": { "de": "Raven Microcyb „Adler“", "en": "Raven Microcyb Eagle" },
+      "title": {
+        "de": "Raven Microcyb „Adler“",
+        "en": "Raven Microcyb Eagle"
+      },
       "subtypes": ["deck"],
-      "header": { "installCost": 6 },
+      "header": {
+        "installCost": 6
+      },
       "artwork": {
         "file": "art/onr_v1_140_raven-microcyb-eagle.png",
-        "sha256": "42a3604e53f6e83f443deb1bb400ef8423d1101cc6d3fc7d2c9f67cdeb4999f4"
+        "sha256": "f3de6626bb0b4451d0218f4f6c700ee6bc51ea0ca671f192ef79adb34c84da4c"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_140_raven-microcyb-eagle-de-3075e187fe933d3f.webp",
-        "sha256": "3075e187fe933d3feadca3ada578af92e553ea8f03f3495c2b8ea61a4c548d8a",
+        "file": "generated-runner-hardware/onr_v1_140_raven-microcyb-eagle-de-bfc20d40ff72764d.webp",
+        "sha256": "bfc20d40ff72764d353a154deedac67fbbcc6d7da287846c04db6996f6e1d849",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 53.5,
@@ -862,8 +942,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_140_raven-microcyb-eagle-en-ffbe5927ac5656fa.webp",
-        "sha256": "ffbe5927ac5656fa0cd40106fafdce1bf0a300ba5db32d9dd617d44a506a8b2b",
+        "file": "generated-runner-hardware/onr_v1_140_raven-microcyb-eagle-en-24473179f07b8662.webp",
+        "sha256": "24473179f07b8662e4df66b6898d2c88d32671142c75913a1c8752ff3bfaa699",
         "layout": {
           "ruleFont": 28,
           "titleFont": 57,
@@ -880,16 +960,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "141",
       "printedSpecSHA256": "b3ec412ba29ec91d96214f6cea908436088dc4bf60a199ed6e28f7de6b755589",
-      "title": { "de": "Raven Microcyb „Eule“", "en": "Raven Microcyb Owl" },
+      "title": {
+        "de": "Raven Microcyb „Eule“",
+        "en": "Raven Microcyb Owl"
+      },
       "subtypes": ["deck", "stealth"],
-      "header": { "installCost": 11 },
+      "header": {
+        "installCost": 11
+      },
       "artwork": {
         "file": "art/onr_v1_141_raven-microcyb-owl.png",
-        "sha256": "f25e9e29c1613d6d80ea669396105f24c1f3b8e5f086bde0ce41180114e1c590"
+        "sha256": "67b7925b2e1b4888b2bdb6e537292e5f68d42d777454cd2bbd9ca5f871c7c1df"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-de-d0a64bf18ea1e622.webp",
-        "sha256": "d0a64bf18ea1e62272626822479122dbad4ae75e51e2dc60ee06883a7aaaf3a5",
+        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-de-97168d084b7c8862.webp",
+        "sha256": "97168d084b7c8862ea253c83923c416e9d0b0cf94f776c01307c0fc11d505a3d",
         "layout": {
           "ruleFont": 29,
           "titleFont": 56.5,
@@ -900,8 +985,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-en-5fd5470e22ef9668.webp",
-        "sha256": "5fd5470e22ef9668c9f98a6d0dea2f407746c73a1c4e0a5a2090707fa5ddc4c7",
+        "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-en-d72a4820c211b78d.webp",
+        "sha256": "d72a4820c211b78d9044668fce7cf01f5f77f043c76e14fe675f3429dfa7ed65",
         "layout": {
           "ruleFont": 28,
           "titleFont": 57,
@@ -918,16 +1003,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "142",
       "printedSpecSHA256": "20994d2014e27c1f6f4fad01d05a56df92d3149fd2715f6bebc1b858683765a1",
-      "title": { "de": "Datenrekonstruktor", "en": "Record Reconstructor" },
+      "title": {
+        "de": "Datenrekonstruktor",
+        "en": "Record Reconstructor"
+      },
       "subtypes": [],
-      "header": { "installCost": 0 },
+      "header": {
+        "installCost": 0
+      },
       "artwork": {
         "file": "art/onr_v1_142_record-reconstructor.png",
-        "sha256": "e974e5753d4d393ce57bea859dfcb5db9cc4f9272ba078377745b796d75a0819"
+        "sha256": "826c82feb527a25f3730daceb7b64928d6cc2a822cca784d9cb8a2c9da719912"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_142_record-reconstructor-de-27c4d9fc7abee684.webp",
-        "sha256": "27c4d9fc7abee6840173865418528acf86b97beeb4c8f1378b2429cf85f15f2b",
+        "file": "generated-runner-hardware/onr_v1_142_record-reconstructor-de-66d4a11ffdfd005a.webp",
+        "sha256": "66d4a11ffdfd005a9eb3496d4452c9c6d7fc379de37ef915cbb0259be66de6bf",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -938,8 +1028,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_142_record-reconstructor-en-ce29856f7bd2ceb1.webp",
-        "sha256": "ce29856f7bd2ceb1819841878105d4ebeb4caf0fbaccccbda04efda488595f13",
+        "file": "generated-runner-hardware/onr_v1_142_record-reconstructor-en-ecfcfce19bdfc02b.webp",
+        "sha256": "ecfcfce19bdfc02b4af6a1a3301cd0f54e8e8e53319be56d28da2b79397d4dbd",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -961,14 +1051,16 @@
         "en": "Techtronica™ Utility Suit"
       },
       "subtypes": ["deck"],
-      "header": { "installCost": 6 },
+      "header": {
+        "installCost": 6
+      },
       "artwork": {
         "file": "art/onr_v1_143_techtronica-utility-suit.png",
-        "sha256": "f9a71dcaea7a2d07bf4290951dbe877ef5285948589f18a2be01a688b61dcf91"
+        "sha256": "1bf56fd74a75078d8b6dc0dc51a891a1210d969d5303a81d4fb59dec330c4b72"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-de-597a6bbb2101d7cd.webp",
-        "sha256": "597a6bbb2101d7cdf9fa706187f3818092e7d750bd042de7b6758246ab9e7ec7",
+        "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-de-87b063cf6a7109f2.webp",
+        "sha256": "87b063cf6a7109f2456153e3aecb99ce90267148a85ce8d5f12007168967d87d",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 48.5,
@@ -979,8 +1071,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-en-dae26ded71c4bdf0.webp",
-        "sha256": "dae26ded71c4bdf0aab88c5f5f650ea169958acdcc51bfc0c3cb547cb7f42823",
+        "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-en-3dcf979b02fb1a0c.webp",
+        "sha256": "3dcf979b02fb1a0c00a5b9d54e08d1033af737a950d3a08890fd5ec248c2f3c6",
         "layout": {
           "ruleFont": 28,
           "titleFont": 50.5,
@@ -997,16 +1089,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "144",
       "printedSpecSHA256": "3fd6e50fa47cccbdbb91e1803e522d5d2dbdc1882eb06decb2907bdd6ae59af1",
-      "title": { "de": "Tycho-Speicherchip", "en": "Tycho Mem Chip" },
+      "title": {
+        "de": "Tycho-Speicherchip",
+        "en": "Tycho Mem Chip"
+      },
       "subtypes": ["chip"],
-      "header": { "installCost": 5 },
+      "header": {
+        "installCost": 5
+      },
       "artwork": {
         "file": "art/onr_v1_144_tycho-mem-chip.png",
-        "sha256": "041046f28ad1607eb24333cfe971102563f5e7bb1dd02a79b72fc0572071f87a"
+        "sha256": "e11850688a486b7ce01d38d35944bf9ec1a88ec9f9593aac0cacb5d48ac3ba17"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-de-7dd95edece6f988b.webp",
-        "sha256": "7dd95edece6f988b537f1ea979cdd079f2ec79b72e21512f940ef2e0c2a6e0e6",
+        "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-de-6a40ebb9d9a60c32.webp",
+        "sha256": "6a40ebb9d9a60c320cc4292bb4c0f2d2302e6a8ac5274fe99a5f4e16e7c63a97",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1017,8 +1114,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-en-ab35d68d7a57183a.webp",
-        "sha256": "ab35d68d7a57183ab071ba5c198f7bfe77606ee85efe99b1712075a13fe66a0e",
+        "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-en-0cacbb09a75057a3.webp",
+        "sha256": "0cacbb09a75057a35cf337fce274e698b0d988acbaf94ce3d7f5bc17c787e5a4",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1035,16 +1132,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "145",
       "printedSpecSHA256": "5bcbd0c0b893bfdb47c9a72cac6dd9726b976a171ac1d5e0afc928e844775b0c",
-      "title": { "de": "WuTech-Speicherchip", "en": "WuTech Mem Chip" },
+      "title": {
+        "de": "WuTech-Speicherchip",
+        "en": "WuTech Mem Chip"
+      },
       "subtypes": ["chip"],
-      "header": { "installCost": 1 },
+      "header": {
+        "installCost": 1
+      },
       "artwork": {
         "file": "art/onr_v1_145_wutech-mem-chip.png",
-        "sha256": "84fcb942c82af56182fc617f074a8c15805412be16c1086a1bd75ff6bff9fe94"
+        "sha256": "57b83289dd87a9d19362cfae6f308b9ca663526deb76c04ba14c3c8d6cab4e77"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-de-0db0cc516a3d7d6d.webp",
-        "sha256": "0db0cc516a3d7d6d096b2f49361938949c0628af4a496e5130ba072e755cdb05",
+        "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-de-254f7abaccbcb35b.webp",
+        "sha256": "254f7abaccbcb35b066d9f46ba8c80352eaf21c046890389cfcb13145c118924",
         "layout": {
           "ruleFont": 36,
           "titleFont": 56,
@@ -1055,8 +1157,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-en-31d366db0348addb.webp",
-        "sha256": "31d366db0348addbe37f1f85500fcfb416780dc5794764d55d0b2ce68f45c0b2",
+        "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-en-f38b4d1c04a191d1.webp",
+        "sha256": "f38b4d1c04a191d19e473cf45c3f9226cbc98f6af64f997608aa12d1d15d5e17",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1073,16 +1175,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "146",
       "printedSpecSHA256": "b833f2cf6bcf19ad4c6d9828af0dc25b6ac56c78a5cad2d63b31c33c1637bfbc",
-      "title": { "de": "Zetatech-Speicherchip", "en": "Zetatech Mem Chip" },
+      "title": {
+        "de": "Zetatech-Speicherchip",
+        "en": "Zetatech Mem Chip"
+      },
       "subtypes": ["chip"],
-      "header": { "installCost": 3 },
+      "header": {
+        "installCost": 3
+      },
       "artwork": {
         "file": "art/onr_v1_146_zetatech-mem-chip.png",
-        "sha256": "e131837e0189eab78847b483cf480c92390b5a023bde994d0e9214ddf6283c05"
+        "sha256": "1e8119793754df8580f9dde9cce73dfcb40181e595c4142018a2a437858ec270"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-de-85561dade9336aec.webp",
-        "sha256": "85561dade9336aec0220e94a2633eea7f16e5aceb1a00a068e739d0fb2f543c1",
+        "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-de-253664b756ae8fd6.webp",
+        "sha256": "253664b756ae8fd66fc733438584d7524161dc0de7800e6089721eb07f8236c7",
         "layout": {
           "ruleFont": 36,
           "titleFont": 54.5,
@@ -1093,8 +1200,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-en-44aa7f8620fa2256.webp",
-        "sha256": "44aa7f8620fa2256d1bdf50d77ad04e9e72ee1d72edb5ac2ce1ef42464fe371c",
+        "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-en-46292995b228be03.webp",
+        "sha256": "46292995b228be03d7070dc62b3c4886c62bfd2e4f7d8dc39071f944d512c64f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1111,16 +1218,21 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "147",
       "printedSpecSHA256": "bf7785e74af410024315521dcf4fbc0bd8346bb0078d98560834cb79643a75a6",
-      "title": { "de": "ZZ22-Beschleunigerchip", "en": "ZZ22 Speed Chip" },
+      "title": {
+        "de": "ZZ22-Beschleunigerchip",
+        "en": "ZZ22 Speed Chip"
+      },
       "subtypes": ["chip"],
-      "header": { "installCost": 5 },
+      "header": {
+        "installCost": 5
+      },
       "artwork": {
         "file": "art/onr_v1_147_zz22-speed-chip.png",
-        "sha256": "19ffafdfcf5f07e6f39e0e65d2116baadf615b48bd911c2aa245972ae3acc1d4"
+        "sha256": "4775cf37fe9e6f32d7c3633cb6aa3d4843a77672e9e973ef3439c53c379c0ace"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_147_zz22-speed-chip-de-2afc919d4920bef6.webp",
-        "sha256": "2afc919d4920bef6fe5648f0c32d765086f839fd7e9f93ffc91d7551c0244390",
+        "file": "generated-runner-hardware/onr_v1_147_zz22-speed-chip-de-6c77dba2ec6a0a3e.webp",
+        "sha256": "6c77dba2ec6a0a3ea0c2a14a5ca6bc88011db947da0141c05787a46f781bae90",
         "layout": {
           "ruleFont": 36,
           "titleFont": 51.5,
@@ -1131,8 +1243,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_147_zz22-speed-chip-en-2e9ff2e4402ba099.webp",
-        "sha256": "2e9ff2e4402ba09912decb989d46f9bdbd84789f6e5a2e939a129787e75537de",
+        "file": "generated-runner-hardware/onr_v1_147_zz22-speed-chip-en-a39502a6024fe3db.webp",
+        "sha256": "a39502a6024fe3dbdaaaa8a6424648a5e4b914bc1f734944d1e0fcb987325e7d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1149,16 +1261,21 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P134",
       "printedSpecSHA256": "6f213ab3d019f4f5cc4ac0287e6758a81a9701bee0571be577ba83437f745e80",
-      "title": { "de": "Kortikales Cybermodem", "en": "Cortical Cybermodem" },
+      "title": {
+        "de": "Kortikales Cybermodem",
+        "en": "Cortical Cybermodem"
+      },
       "subtypes": ["cybernetics", "deck"],
-      "header": { "installCost": 11 },
+      "header": {
+        "installCost": 11
+      },
       "artwork": {
         "file": "art/onr_proteus_134_cortical-cybermodem.png",
-        "sha256": "4323d490cd08c862570fd1b5e00bebb25ae7283c9a8e07a7654387cf1b7e6b17"
+        "sha256": "750ac13d4ab1c7a63c21ef5b2a2c0dc1ebd40170f0b96135de84133941d79e45"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-de-d5a03aaea1f743ae.webp",
-        "sha256": "d5a03aaea1f743ae30c5b8d183f58db223842ee4a4c2e141d94a47661af1f1ce",
+        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-de-8cd85cb872cde70c.webp",
+        "sha256": "8cd85cb872cde70c563a7ff51207b4d3d35074cb9842de3aa64e6cf6fe8d312b",
         "layout": {
           "ruleFont": 31,
           "titleFont": 51.5,
@@ -1169,8 +1286,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-86c66efdd38d8b94.webp",
-        "sha256": "86c66efdd38d8b94a043035a916810fe25067ff72eac7799e1f64c4130062759",
+        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-f10073beda770375.webp",
+        "sha256": "f10073beda770375524954aa01878be0b17724cb94f2be26b04ae40b69be78ae",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 57,
@@ -1187,16 +1304,21 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P135",
       "printedSpecSHA256": "3ff467d73d7fde3d32f205dc6ddac78b3ffa3c08a486477e6854106c99f1f51a",
-      "title": { "de": "Kortikale Stimulatoren", "en": "Cortical Stimulators" },
+      "title": {
+        "de": "Kortikale Stimulatoren",
+        "en": "Cortical Stimulators"
+      },
       "subtypes": ["cybernetics"],
-      "header": { "installCost": 1 },
+      "header": {
+        "installCost": 1
+      },
       "artwork": {
         "file": "art/onr_proteus_135_cortical-stimulators.png",
-        "sha256": "c4a42ba929b38d5bfeb87a0cc8779ca22715a7dcaca16be5e0808096216504d8"
+        "sha256": "f16e890d3ff2f60e8eaacc071af5ad8d94ca6e54895a6148c75946e488de40e6"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-de-dc6c4792c8537822.webp",
-        "sha256": "dc6c4792c85378223e190e0e2e861ded6987a0f170fb1ab8414a38327816b942",
+        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-de-b872d0d403629822.webp",
+        "sha256": "b872d0d40362982234429960c170fcdfafb9719caca95f56a8013f51650d2588",
         "layout": {
           "ruleFont": 36,
           "titleFont": 55,
@@ -1207,8 +1329,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-en-203f92afb13183f9.webp",
-        "sha256": "203f92afb13183f99e0b8830f6ab222cf74f5da4857a1a58a60a23c7056fa493",
+        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-en-0449a3840bbbbd9f.webp",
+        "sha256": "0449a3840bbbbd9f16e3fef1bc54f4bb5f2a16d380765c8b5d4956cc69fd00c9",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1225,16 +1347,21 @@
       "sourceSetId": "proteus",
       "collectorNumber": "P138",
       "printedSpecSHA256": "97ab4fa53193633108718cb267e63efca0c672066792ea896c6acf2a17100eb0",
-      "title": { "de": "Das Deck", "en": "Deck, The" },
+      "title": {
+        "de": "Das Deck",
+        "en": "Deck, The"
+      },
       "subtypes": ["base_link", "deck"],
-      "header": { "installCost": 11 },
+      "header": {
+        "installCost": 11
+      },
       "artwork": {
         "file": "art/onr_proteus_138_deck-the.png",
-        "sha256": "33c917b857768722e99e382022af22346b90ec612706e83aa2e1b2d4ae5cc725"
+        "sha256": "99003957cc0b20ca9fb06dc9229c6bcab6cedde6e339f11ef2751f5e7abb41d6"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_138_deck-the-de-ee70bdf0099d7c90.webp",
-        "sha256": "ee70bdf0099d7c9010387ff3d5d915acf3a2748cc1e0aeac153225ba017cf4bd",
+        "file": "generated-runner-hardware/onr_proteus_138_deck-the-de-5b9b9e0731ee095a.webp",
+        "sha256": "5b9b9e0731ee095a4637721080553f4180c60933688cbae61ffa59d54b07d89b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1245,8 +1372,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_proteus_138_deck-the-en-f7c98abef6b8e714.webp",
-        "sha256": "f7c98abef6b8e7143e2b6cbf384d91db7304cb9653e25babb9fcd3155939dd13",
+        "file": "generated-runner-hardware/onr_proteus_138_deck-the-en-755559ab0a28fc59.webp",
+        "sha256": "755559ab0a28fc5936c7a1c88f6bb93bb0d487b8081680f733786bacfdbfd4bc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1268,14 +1395,16 @@
         "en": "Eurocorpse (TM) Spin Chip"
       },
       "subtypes": ["chip"],
-      "header": { "installCost": 6 },
+      "header": {
+        "installCost": 6
+      },
       "artwork": {
         "file": "art/onr_proteus_139_eurocorpse-tm-spin-chip.png",
-        "sha256": "dca04131e320fad38c648dbae1d7ab01003b4487a988eac21b067ba01643d9ff"
+        "sha256": "25ebe61576667e320664ca9a51da770bdc732222921e9045c402b9372567b1e2"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-de-8b82f6a61a26bf6a.webp",
-        "sha256": "8b82f6a61a26bf6ac8b9314753565d0a9d2789986869df98f86648a3d3caa1ae",
+        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-de-cafb4e51e84de12b.webp",
+        "sha256": "cafb4e51e84de12b90ea5cd5a2ffe59a5bfaae1fd5a96b74f5c0cc44f0d81ec0",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -1286,8 +1415,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-en-a1684523e50f37fb.webp",
-        "sha256": "a1684523e50f37fb828fd500421e2678f588c38f48dc095059c19b0802974df4",
+        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-en-06a294486bf8d527.webp",
+        "sha256": "06a294486bf8d527861c5fe6c6f2c6b96972c3b06d651ea58d6b2bf28d4956e4",
         "layout": {
           "ruleFont": 32,
           "titleFont": 47.5,
@@ -1309,14 +1438,16 @@
         "en": "Lucidrine™ Drip Feed"
       },
       "subtypes": [],
-      "header": { "installCost": 8 },
+      "header": {
+        "installCost": 8
+      },
       "artwork": {
         "file": "art/onr_proteus_144_lucidrinetm-drip-feed.png",
-        "sha256": "f9e1b18b832ddb708e958058aad5cb92ec0a67100e8aa6c0af5cb21695ca0c8d"
+        "sha256": "c6c22b2ffd603f734c88ca57796fc8f52707232c1e7b15b3bb7fe505666112ec"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-de-7cdd2c81c6f4f7fc.webp",
-        "sha256": "7cdd2c81c6f4f7fc3361213a2183cfe9a142a9ed37cae796aa258b8c084e665d",
+        "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-de-c117ab1897127549.webp",
+        "sha256": "c117ab189712754957444f5a595da9d36e2faa8d8a78ee0e874b8d90d8c83512",
         "layout": {
           "ruleFont": 36,
           "titleFont": 53,
@@ -1327,8 +1458,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-en-fdaff9feda5296d0.webp",
-        "sha256": "fdaff9feda5296d04f39d8debbebca9e8d2a96aa1d2d24738fee7b42f555475a",
+        "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-en-59d66eb1cb5d9d44.webp",
+        "sha256": "59d66eb1cb5d9d44f8af29d5f4eea9d09beb458ddb57e57e31381d12d067c1f6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1350,14 +1481,16 @@
         "en": "Sunburst Cranial Interface"
       },
       "subtypes": ["cybernetics", "deck", "stealth"],
-      "header": { "installCost": 5 },
+      "header": {
+        "installCost": 5
+      },
       "artwork": {
         "file": "art/onr_proteus_151_sunburst-cranial-interface.png",
-        "sha256": "14cb4ba13ff3db3ccaf6bbaf27795bf32afcd81496291fc1ac833f25a5e9478d"
+        "sha256": "2f50b6dfbb6ad0be40f1a55cdffdcba15e1f3ce37d82c9824eadd5bc64614cd9"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-de-8249d838fd8f0fc6.webp",
-        "sha256": "8249d838fd8f0fc6ae6b4a8f55f280cd8c9e94566dbbb161df517a821c4e3b71",
+        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-de-4d1a1b2fa4ead477.webp",
+        "sha256": "4d1a1b2fa4ead4776ce8bc808711d17756bbe5d175791d8160394c4bfb2c170c",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 40.5,
@@ -1368,8 +1501,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-en-f235e637fe20406c.webp",
-        "sha256": "f235e637fe20406ce272be6131f0b38127ec91d7ab2dca26b643b45f73382c64",
+        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-en-be79b5404806fb5b.webp",
+        "sha256": "be79b5404806fb5b84361d6adeb66a95551eecfc4cd7f71f1064113deb1bf5b1",
         "layout": {
           "ruleFont": 29,
           "titleFont": 47,
@@ -1386,16 +1519,21 @@
       "sourceSetId": "classic",
       "collectorNumber": "C047",
       "printedSpecSHA256": "7588fdc9790003a20d8aa208afc251205c17abe5a643321388cb445ee79e7bae",
-      "title": { "de": "Kleine schwarze Box", "en": "Little Black Box" },
+      "title": {
+        "de": "Kleine schwarze Box",
+        "en": "Little Black Box"
+      },
       "subtypes": ["deck"],
-      "header": { "installCost": 4 },
+      "header": {
+        "installCost": 4
+      },
       "artwork": {
         "file": "art/onr_classic_047_little-black-box.png",
-        "sha256": "e34f109531d4907e9a6a12cb2ee2a2dc5704f92a85322e5e485b9a79e0e16a21"
+        "sha256": "cd3f7dc21cd1bce599f91e0a686463b28fdb3a78acb548f40a86db00c91e49d9"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_classic_047_little-black-box-de-76da2df1594d4e57.webp",
-        "sha256": "76da2df1594d4e579d51f10c8c29846b561fe600d4ecb8b91d22713d069912c1",
+        "file": "generated-runner-hardware/onr_classic_047_little-black-box-de-92073cfc1ded0804.webp",
+        "sha256": "92073cfc1ded0804cba576a3d079351f848604f06ebbdc7c29dd8863dcad8e1b",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -1406,8 +1544,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_047_little-black-box-en-acbbcab448faf3c8.webp",
-        "sha256": "acbbcab448faf3c840d1a2753147e876bbf91d4fc170b4a1ba64361973eb7082",
+        "file": "generated-runner-hardware/onr_classic_047_little-black-box-en-7c9973de8105fe8e.webp",
+        "sha256": "7c9973de8105fe8ec34b459cb1a141fb3cc275602a6f06501b8d21089a41f108",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -1429,14 +1567,16 @@
         "en": "Omnitech \"Spinal Tap\" Cybermodem"
       },
       "subtypes": ["deck", "random"],
-      "header": { "installCost": 5 },
+      "header": {
+        "installCost": 5
+      },
       "artwork": {
         "file": "art/onr_classic_048_omnitech-spinal-tap-cybermodem.png",
-        "sha256": "218bb77d4889c74fe8d88d89beeab4846ea07da551f740b30e8087730f6f0953"
+        "sha256": "e8d3121153f8ec926a58e8684fd3b6e6fd511590f7b654c13290d44810cbd39c"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-de-711600bfd7fb7248.webp",
-        "sha256": "711600bfd7fb724890daed4b7883f307c35cbc2223986f7265b6c389997966a3",
+        "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-de-4fc64ecc6011df52.webp",
+        "sha256": "4fc64ecc6011df52096c88d0fa5624699ee9fac87362da32c1f4cb024ea5415d",
         "layout": {
           "ruleFont": 30.5,
           "titleFont": 56.5,
@@ -1447,8 +1587,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-en-42f8570eba4635ad.webp",
-        "sha256": "42f8570eba4635ad1c2ca09c4d08931c12b9268645b4e51354c3a1056aa20341",
+        "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-en-21964740a6a0b92f.webp",
+        "sha256": "21964740a6a0b92f18a5dd35ba2197b982ace1b3e7ad39ef0736559115405bfd",
         "layout": {
           "ruleFont": 30,
           "titleFont": 38,
@@ -1465,16 +1605,21 @@
       "sourceSetId": "classic",
       "collectorNumber": "C049",
       "printedSpecSHA256": "0499fdea99fada9c2e894d2bce2bd4260f8f7f0a0b99e6097f189b1afa441a1b",
-      "title": { "de": "Omnitech-Nassspeicher", "en": "Omnitech Wet Drive" },
+      "title": {
+        "de": "Omnitech-Nassspeicher",
+        "en": "Omnitech Wet Drive"
+      },
       "subtypes": ["cybernetics"],
-      "header": { "installCost": 0 },
+      "header": {
+        "installCost": 0
+      },
       "artwork": {
         "file": "art/onr_classic_049_omnitech-wet-drive.png",
-        "sha256": "2b1756e5283443e52179e23198af77930c747cd7759221614c42a13726a26066"
+        "sha256": "805a51e97ad5e5604739517675d8f3b4a89abe5da2d7d06a9bc071cb58f482be"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-de-12ddb558483311e7.webp",
-        "sha256": "12ddb558483311e7904a4cb21d3662212c1b2833023337315d6e2040b7f28263",
+        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-de-eadf15fba6bbf76f.webp",
+        "sha256": "eadf15fba6bbf76f1a7895adbb9bc01538a57c6f93d551733492b66987523e58",
         "layout": {
           "ruleFont": 36,
           "titleFont": 51.5,
@@ -1485,8 +1630,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-en-2d0f186060189642.webp",
-        "sha256": "2d0f1860601896429b67cca2790910d41ea2819692f43d196f818770d99f9b2a",
+        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-en-128c51a281e6d2c7.webp",
+        "sha256": "128c51a281e6d2c7ce414d29d692a1493d864d7e77269be3cba39c7e86d43fb3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1503,16 +1648,21 @@
       "sourceSetId": "classic",
       "collectorNumber": "C051",
       "printedSpecSHA256": "c1d3e9ca1b0e2bcdccfd8c7c6c831886c76b7e433d80ea0521406d78e4763d8a",
-      "title": { "de": "Camaro-Oldtimer", "en": "Vintage Camaro" },
+      "title": {
+        "de": "Camaro-Oldtimer",
+        "en": "Vintage Camaro"
+      },
       "subtypes": ["vehicle"],
-      "header": { "installCost": 1 },
+      "header": {
+        "installCost": 1
+      },
       "artwork": {
         "file": "art/onr_classic_051_vintage-camaro.png",
-        "sha256": "7a9284d2c9afa2895c29f65f38a73b3430d1cb06bccf5d03aeb81265999fcf12"
+        "sha256": "fba97123a7f33e8f03c35e1d04e164ab8a88ed7cc3ab801d202c1fb9ee6f4659"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-de-34e058b86b29bb33.webp",
-        "sha256": "34e058b86b29bb338c4a2a24a97c6b9a1b44454e332dd481a6c831d57121930a",
+        "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-de-d9fecfb85551965f.webp",
+        "sha256": "d9fecfb85551965fcc84831f6a9140065b37e5d5f8124e0321243cc865a51167",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1523,8 +1673,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-en-99a58a0deec7fbb3.webp",
-        "sha256": "99a58a0deec7fbb34bbe305765fd09a846ea5342a8e6e415bfba1051843b0c17",
+        "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-en-fd7e6ca7dd4ec8e6.webp",
+        "sha256": "fd7e6ca7dd4ec8e6600283254d17005b84feaf75b4cfb7ebc47a222642592c35",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1541,16 +1691,21 @@
       "sourceSetId": "classic",
       "collectorNumber": "C052",
       "printedSpecSHA256": "86612ddbd72a6a861af57864f4a15cdc6b675abceed0d4415bc0f6411bd2fe8f",
-      "title": { "de": "Zetatech-Tragestation", "en": "Zetatech Portastation" },
+      "title": {
+        "de": "Zetatech-Tragestation",
+        "en": "Zetatech Portastation"
+      },
       "subtypes": [],
-      "header": { "installCost": 3 },
+      "header": {
+        "installCost": 3
+      },
       "artwork": {
         "file": "art/onr_classic_052_zetatech-portastation.png",
-        "sha256": "1dfe5720b263858fda62311e9b0cd23dc6f88e63137a02580a881e88adc7e8e5"
+        "sha256": "6c774ea7a10d7b2b2e1746d253199db810dd8c4fd4aa996c2fc7a2e2d3d119f0"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-de-11318087fd4547ad.webp",
-        "sha256": "11318087fd4547ada0db5bee1d2478ff162dbcb6e37b80a91acbca153f5866f5",
+        "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-de-556ca5608b643eaa.webp",
+        "sha256": "556ca5608b643eaae78163e6dab88a7308ae0b3c4d2072b45d0691190f6df88c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 56.5,
@@ -1561,8 +1716,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-en-aa764681ca0401bf.webp",
-        "sha256": "aa764681ca0401bfb8cf7f802ac59b405ec2b3dada4e36a207f003fa0a57f577",
+        "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-en-9b31a22bca2a21f7.webp",
+        "sha256": "9b31a22bca2a21f71606abd010113bb358de36466595e54531c19684c697cc02",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

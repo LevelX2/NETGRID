@@ -5,6 +5,7 @@ Set-StrictMode -Version Latest
 $cleanup = Join-Path $PSScriptRoot 'cleanup-netgrid-workspace.ps1'
 $originalTemp = [IO.Path]::GetTempPath()
 $originalLocalApp = $env:LOCALAPPDATA
+$originalUserProfile = $env:USERPROFILE
 $originalTmp = $env:TMP
 $originalTempVariable = $env:TEMP
 $root = Join-Path $originalTemp ('netgrid-workspace-tests-' + [guid]::NewGuid().ToString('N'))
@@ -58,6 +59,7 @@ function Throws([scriptblock]$Action, [string]$Pattern) {
 function Pass([string]$Message) { $script:passed++; Write-Host "OK $script:passed - $Message" }
 
 try {
+  $env:USERPROFILE = Join-Path $root 'profile'
   $env:TEMP = Join-Path $root 'system-temp'
   $env:TMP = $env:TEMP
   $env:LOCALAPPDATA = Join-Path $root 'local-app'
@@ -68,11 +70,19 @@ try {
     $directory = Join-Path (Split-Path -Parent $f.repository) ((Split-Path -Leaf $f.repository) + '-worktrees')
     $remainder = Join-Path $directory 'completed-checkout'
     Write-File (Join-Path $remainder 'node_modules/generated.txt') 'generated dependency'
+    $container = Join-Path $env:USERPROFILE '.codex/worktrees/completed'
+    $codexRemainder = Join-Path $container (Split-Path -Leaf $f.repository)
+    Write-File (Join-Path $codexRemainder 'node_modules/generated.txt')
+    $other = Join-Path $container 'other-project'
+    Write-File (Join-Path $other 'source.txt')
     $scan = Scan $f
+    $codexEntry = Entry $scan $codexRemainder
+    Assert ($codexEntry.kind -eq 'orphan' -and $codexEntry.status -eq 'blocked') 'Codex-Reste bleiben nach Abmeldung des letzten Worktrees sichtbar und geschützt.'
+    Assert (@($scan.entries | Where-Object target -eq $other).Count -eq 0) 'Fremde Projekte bleiben unberührt.'
     $entry = Entry $scan $remainder
-    Assert ($entry.kind -eq 'orphan' -and $entry.status -eq 'blocked') 'Abgemeldeter Rest im aktuellen Worktree-Verzeichnis wird erfasst und verlangt Inhaltsprüfung.'
+    Assert ($entry.kind -eq 'orphan' -and $entry.status -eq 'blocked') 'Abgemeldeter Rest im bisherigen Worktree-Verzeichnis wird erfasst und verlangt Inhaltsprüfung.'
     Assert (Test-Path -LiteralPath (Join-Path $remainder 'node_modules/generated.txt')) 'Die Bestandsaufnahme verändert den Rest nicht.'
-    Pass 'Direkte Reste im aktuellen NETGRID-Worktree-Verzeichnis'
+    Pass 'Reste im Codex- und bisherigen NETGRID-Worktree-Verzeichnis'
     return
   }
 
@@ -306,6 +316,7 @@ try {
 
   Write-Host "NETGRID-Workspace-Cleanup: $passed Prüfgruppen bestanden. Echte Projektdaten wurden nicht verändert."
 } finally {
+  $env:USERPROFILE = $originalUserProfile
   $env:TEMP = $originalTempVariable
   $env:TMP = $originalTmp
   $env:LOCALAPPDATA = $originalLocalApp
