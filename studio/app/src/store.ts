@@ -77,6 +77,11 @@ import type {
 } from "./contracts.ts";
 import type { AgentInput, WorkerOutput } from "./adapter.ts";
 import { WorkerFailure } from "./adapter.ts";
+import {
+  ProductionCheckFailure,
+  sharedCheckFailures,
+  bindBlockedChecks,
+} from "./production-checks.ts";
 import { MAX_PROPOSAL_BODY_CHARACTERS } from "./contracts.ts";
 import { reconcileFirstAttemptUsage, type ObservedUsage } from "./execution.ts";
 import { hash, type SourceBundle } from "./sources.ts";
@@ -539,6 +544,7 @@ export class StudioStore {
         this.saveWorkflow(projectWorkflow);
       }
       const basicData = this.basicDesignState();
+      bindBlockedChecks(this.dataDirectory, basicData, state.tasks);
       for (const basicSession of basicData.sessions.filter((session) =>
         ["designing", "elaborating", "producing"].includes(session.status),
       )) {
@@ -7662,6 +7668,7 @@ export class StudioStore {
         ) ?? null,
       basicDesignCards: basicData.cards ?? [],
       productionPaused: !!basicData.productionPaused,
+      sharedCheckFailures: sharedCheckFailures(basicData, state.tasks),
       productionControlHash: this.productionControlHash(basicData),
       productionWorkerModels: [1, 2, 3].flatMap((slot) => {
         const latest = state.tasks
@@ -10545,6 +10552,26 @@ export class StudioStore {
       task.leaseUntil = null;
       task.updatedAt = this.iso();
       this.event("task.failed", task.id, `${task.error.code}: ${message}`);
+      const check = error instanceof WorkerFailure ? error.cause : error;
+      if (check instanceof ProductionCheckFailure && check.tests.length) {
+        task.error.failedTests = check.tests;
+        for (const issue of sharedCheckFailures(
+          this.basicDesignState(),
+          state.tasks,
+        )) {
+          if (issue.workers.some((w) => w.taskId === task.id))
+            this.event(
+              "production.shared_test_failure",
+              task.id,
+              "Gemeinsamer Testfehler bei " +
+                issue.workers
+                  .map((w) => "Worker " + w.slot + " (" + w.title + ")")
+                  .join(", ") +
+                " · " +
+                issue.test,
+            );
+        }
+      }
       if (error instanceof WorkerFailure) {
         task.usageDiagnostic = error.usageDiagnostic;
         if (error.observedUsage)
