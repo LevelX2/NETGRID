@@ -5275,38 +5275,11 @@ function paymentSupportContinuationLabel(action: LegalAction): string {
 
 export function runBreakerActionHint(
   view: PlayerView,
-  actions: LegalAction[],
+  runActions: LegalAction[],
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string | null {
   if (view.run?.phase !== "encounter_ice") return null;
-  const breakerActions = encounterBreakerActions(view, actions);
-  if (breakerActions.length > 0) {
-    const labels = Array.from(
-      new Set(
-        breakerActions.map((action) => {
-          const label = runWindowActionButtonLabel(
-            view,
-            action,
-            cardPresentationsById,
-            locale,
-          );
-          if (locale === "de") return label;
-          const source = sourceCardTitleForAction(
-            view,
-            action,
-            cardPresentationsById,
-            locale,
-          );
-          if (!source) throw Error("run_breaker_hint_source_missing");
-          return `${source}: ${label}`;
-        }),
-      ),
-    ).slice(0, 2);
-    return actionPresentationText(locale, "runBreakerActionsHint", {
-      actions: `${labels.join(", ")}${breakerActions.length > labels.length ? " …" : ""}`,
-    });
-  }
   if (view.side !== "runner") {
     const visibleBreakers = visibleMatchingRunnerBreakers(view);
     if (visibleBreakers.length > 0)
@@ -5331,7 +5304,21 @@ export function runBreakerActionHint(
       );
     return null;
   }
-  return actionPresentationText(locale, "runNoMatchingBreakerHint");
+  if (
+    hasLegalAction(runActions, "pump_breaker") ||
+    hasLegalAction(runActions, "break_subroutine")
+  )
+    return null;
+  const hasOpenSubroutines = runActions.some(
+    (action) =>
+      action.type === "continue_run" &&
+      action.payload?.encounterContinue === true &&
+      typeof action.payload.unbrokenSubroutineCount === "number" &&
+      action.payload.unbrokenSubroutineCount > 0,
+  );
+  return hasOpenSubroutines
+    ? actionPresentationText(locale, "runNoBreakerActionHint")
+    : null;
 }
 
 function compactRunWindowBreakerLabel(
