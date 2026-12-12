@@ -1,0 +1,220 @@
+import type { CardInstanceId, CardDefinitionId } from "./identifiers";
+import type { Side, ActionType, TimingPointId } from "./game-types";
+import type { ServerId } from "./server-ids";
+import type { CorpScoreDevelopmentQuote } from "./corp-score-development-quote";
+import type { RunnerPostPassDerezQuote } from "./runner-post-pass-derez-quote";
+import type { RunnerRunActionQuote } from "./runner-run-action-quote";
+import type { AbilityRef } from "./card-definitions";
+import type {
+  ResolvedGameEffect,
+  PublicCounterMutation,
+  PublicCounterThresholdVisibilityTransition,
+} from "./events";
+import type {
+  LegalActionPayload,
+  CorpRootRezCreditOutcomeQuote,
+} from "./action-payload";
+import type { VisibleCorpRezCostQuote } from "./rez-quotes";
+
+export type ChoiceRequirement = {
+  choiceId: string;
+  minSelections: number;
+  maxSelections: number;
+  optionIds: string[];
+};
+
+export type Cost = {
+  trashInstalledCardId?: CardInstanceId;
+  derezCardId?: CardInstanceId;
+  maintenanceSourceCardId?: CardInstanceId;
+  returnProgramToGripCardId?: CardInstanceId;
+  clicks?: number;
+  credits?: number;
+};
+
+export type TargetRequirement = {
+  id: string;
+  kind: "card" | "server" | "subroutine" | "side";
+  zoneScope?: string[];
+  side?: Side;
+  visibility?: "known_to_actor" | "public" | "engine_only";
+  allowedServers?: ServerId[];
+  sourceIceRef?: CardInstanceId;
+  targetCardRef?: CardInstanceId;
+  allowedSides?: Side[];
+};
+
+/** The exact encounter scope and array indexes in the current offer. */
+export type EncounterActionTargets = {
+  encounterSubroutineIds?: readonly string[];
+  encounterRemainingSubroutineIds?: readonly string[];
+  subroutineIndexes?: readonly number[];
+  payOrEndRunSubroutineIndexes?: readonly number[];
+  payOrTrashProgramSubroutineIndexes?: readonly number[];
+};
+
+export type RunnerMaintenanceHandRepairQuote = {
+  schemaVersion: "runner-maintenance-hand-repair-v1";
+  actionId: string;
+  stateVersion: number;
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  cost: { clicks: number; credits: number };
+  handLimitBefore: number;
+  handLimitAfter: number;
+};
+
+/** Private current Engine receipt for one prebound program exchange. */
+export type RunnerProgramSwapQuote = {
+  schemaVersion: "runner-program-swap-v1";
+  actionId: string;
+  stateVersion: number;
+  sourceCardId: CardInstanceId;
+  returnedProgramId: CardInstanceId;
+  programCardId: CardInstanceId;
+  normalInstallActionId: string;
+  removedInstalledCardIds: CardInstanceId[];
+  memoryUsedAfterReturn: number;
+  memoryLimitAfterReturn: number;
+  installCredits: number;
+};
+
+export type CorpInstalledCardCostQuote = {
+  schemaVersion: "corp-installed-card-cost-v1";
+  actionId: string;
+  stateVersion: number;
+  sourceCardId: CardInstanceId;
+  sacrificedCardId: CardInstanceId;
+  sourceServerId: Exclude<ServerId, "new_remote">;
+  /** Only the paid-cost state is certified; effect choices remain boundaries. */
+  assumption: "after_full_activation_costs_before_effect";
+  targets: Array<{ cardId: CardInstanceId; advancementRequirement?: number }>;
+  removedInstalledCardIds: CardInstanceId[];
+  handLimitBefore: number;
+  handLimitAfter: number | null;
+  cleanupOptionIds?: string[];
+};
+
+export type CorpTurnCompletionQuote = {
+  actionId: string;
+  stateVersion: number;
+} & (
+  | {
+      transition:
+        | "corp_discard"
+        | "runner_turn_start"
+        | "obligation_debt_unpaid";
+      creditsPaid: number;
+    }
+  | { transition: "engine_continuation" }
+);
+
+export type LegalAction = EncounterActionTargets & {
+  /** Engine-declared scalar execution selectors, bound to equal current payload
+   * values. Quotes and presentation/provenance metadata do not belong here. */
+  executionParameters?: Record<string, string | number | boolean>;
+
+  /** Actor-private fact for the current Corp action-window exit. */
+  corpTurnCompletionQuote?: CorpTurnCompletionQuote;
+  corpDrawHorizonQuote?: import("./corp-draw-horizon").CorpDrawHorizonQuote;
+  corpRootInstallOptionQuotes?: import("./corp-root-rez-preparation").CorpRootRezPreparationQuote[];
+  runnerDrawTaxQuote?: import("./runner-draw-tax-quote").RunnerDrawTaxQuote;
+  runnerInstalledCardCostQuote?: import("./runner-installed-card-cost-quote").RunnerInstalledCardCostQuote;
+  normalAdvanceOutcomes?: Array<{
+    sourceDefinitionId: CardDefinitionId;
+    status: "paid" | "declined";
+    paidCredits: number;
+    placementEffectId?: string;
+  }>;
+  corpAdvancementSacrificeQuote?: import("./corp-advancement-sacrifice-quote").CorpAdvancementSacrificeQuote;
+  corpInstalledCardCostQuote?: CorpInstalledCardCostQuote;
+  runnerEncounterIceStrengthQuote?: import("./runner-encounter-ice-strength-quote").RunnerEncounterIceStrengthQuote;
+  runnerStrengthBoostQuote?: import("./runner-strength-boost-quote").RunnerStrengthBoostQuote;
+  runnerSparePartMemoryQuote?: {
+    schemaVersion: "runner-spare-part-memory-v1";
+    boundary: "after_current_reserve_placement";
+    actionId: string;
+    stateVersion: number;
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetCardId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    capabilityId: number;
+    memoryLimitBefore: number;
+    memoryLimitAfter: number;
+    memoryUsed: number;
+  };
+  runnerProgramSwapQuote?: RunnerProgramSwapQuote;
+  corpIceRezReservePreparationQuote?: import("./corp-ice-rez-payment").CorpIceRezReservePreparationQuote;
+  corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
+  corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
+  runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
+  runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
+  runnerInstallationRewardQuote?: import("./runner-installation-reward-quote").RunnerInstallationRewardQuote;
+  runnerNormalMaintenancePreparationQuote?: import("./runner-normal-maintenance-preparation-quote").RunnerNormalMaintenancePreparationQuote;
+  corpHandPreparationQuote?: import("./corp-hand-preparation-quote").CorpHandPreparationQuote;
+  corpScoreDrawQuote?: import("./corp-score-draw-quote").CorpScoreDrawQuote;
+  corpScoreDevelopmentQuote?: CorpScoreDevelopmentQuote;
+  runnerInstallDiscountQuote?: import("./runner-install-discount-quote").RunnerInstallDiscountQuote;
+  runnerProgramSearchPreparationQuote?: import("./runner-program-search-preparation-quote").RunnerProgramSearchPreparationQuote;
+  corpActivatedDrawQuote?: import("./corp-activated-draw-quote").CorpActivatedDrawQuote;
+  runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
+  runnerPostPassDerezQuote?: RunnerPostPassDerezQuote;
+  runnerInitialPoolInstallQuote?: import("./runner-initial-pool-install-quote").RunnerInitialPoolInstallQuote;
+  runnerPreEncounterInstallQuote?: import("./runner-pre-encounter-install-quote").RunnerPreEncounterInstallQuote;
+  runnerPrivateRdOrderQuote?: import("./runner-private-rd-order-quote").RunnerPrivateRdOrderQuote;
+  runnerRunActionQuote?: RunnerRunActionQuote;
+  runnerTagActionQuote?: import("./runner-tag-receipt-quote").RunnerTagActionQuote;
+  runnerSelfDamageEconomyQuote?: import("./runner-self-damage-economy-quote").RunnerSelfDamageEconomyQuote;
+  runnerProgramPreservationQuote?: import("./runner-program-preservation-quote").RunnerProgramPreservationQuote;
+  runnerTagCreditExchangeQuote?: import("./runner-tag-credit-exchange-quote").RunnerTagCreditExchangeQuote;
+  runnerTagCreditExchangeRunQuotes?: import("./runner-tag-credit-exchange-quote").RunnerTagCreditExchangeQuote[];
+  /** Corp-private current access cost projection; never a public offer field. */
+  corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
+  corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
+  corpAccessDamagePaymentQuote?: import("./corp-access-damage-payment-quote").CorpAccessDamagePaymentQuote;
+  corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
+  corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
+  runnerPrepaidRunQuote?: import("./runner-prepaid-run-quote").RunnerPrepaidRunQuote;
+  maintenanceIncomeRepairQuote?: import("./maintenance-income-repair-quote").MaintenanceIncomeRepairQuote;
+  corpIceMaintenanceRepairQuote?: import("./corp-ice-maintenance-repair-quote").CorpIceMaintenanceRepairQuote;
+  /** Actor-private Engine certificate for one exact Archives root installation. */
+  corpArchivesRootInstallQuote?: CorpArchivesRootInstallQuote;
+  /** Actor-private Engine quote for recovery of unconditional score support. */
+  corpScoreRecoveryQuote?: import("./corp-score-recovery-quote").CorpScoreRecoveryQuote;
+  actionId: string;
+  side: Side;
+  type: ActionType;
+  label: string;
+  source: CardInstanceId | "basic_action" | "game_rule";
+  timingPoint: TimingPointId;
+  costs: Cost[];
+  targetRequirements: TargetRequirement[];
+  choiceRequirements?: ChoiceRequirement[];
+  abilityRef?: AbilityRef;
+  effectRef?: string;
+  resolvedEffects?: ResolvedGameEffect[];
+  counterMutations?: PublicCounterMutation[];
+  publicVisibilityTransitions?: PublicCounterThresholdVisibilityTransition[];
+  visibility: "public" | "private_to_actor";
+  expiresAtStateVersion: number;
+  payload?: LegalActionPayload;
+};
+
+export type CorpArchivesRootInstallQuote = {
+  schemaVersion: "corp-archives-root-install-v1";
+  sourceCardInstanceId: CardInstanceId;
+  sourceCapabilityKey: string;
+  actionId: string;
+  expiresAtStateVersion: number;
+  targetCardInstanceId: CardInstanceId;
+  targetDefinitionId: CardDefinitionId;
+  targetServerId: ServerId;
+  normalInstallCredits: number;
+  mandatoryRezOnInstall: boolean;
+  normalRezCostQuote: VisibleCorpRezCostQuote;
+  normalRezCreditOutcome?: Pick<
+    CorpRootRezCreditOutcomeQuote,
+    "resolution" | "grossCreditGain" | "netCreditGain"
+  >;
+};

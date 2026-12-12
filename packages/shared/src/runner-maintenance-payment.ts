@@ -1,5 +1,5 @@
 import type { CardInstanceId } from "./identifiers";
-import type { LegalAction } from "./index";
+import type { LegalAction } from "./legal-actions";
 
 export type RunnerMaintenancePayment = {
   poolCredits: number;

@@ -1,9 +1,9 @@
 import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
+import type { CorpIceRezPaymentSource } from "./corp-ice-rez-payment";
 import type {
-  CorpIceRezPaymentSource,
   VisibleEffectiveIceRunQuote,
   VisibleEffectiveSubroutine,
-} from "./index";
+} from "./ice-quotes";
 import type { ServerId } from "./server-ids";
 import type { TraceRulesProfile } from "./game-types";
 
@@ -78,7 +78,7 @@ export type CorpPrintedModeFollowupEncounter = {
   mode?: {
     subroutineIndex: number;
     id: string;
-    costs: import("./index").MaintenanceEntryCostDefinition[];
+    costs: import("./card-definitions").MaintenanceEntryCostDefinition[];
     subroutine: VisibleEffectiveSubroutine;
     sourceMaintenance: boolean;
     repairCost?: { actions: number; credits: number };

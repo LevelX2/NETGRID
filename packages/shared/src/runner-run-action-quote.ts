@@ -1,4 +1,5 @@
-import type { LegalAction, PlayerView } from "./index";
+import type { LegalAction } from "./legal-actions";
+import type { PlayerView } from "./index";
 import type { RunId } from "./identifiers";
 import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 

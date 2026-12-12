@@ -1,6 +1,6 @@
 import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 import type { CardInstanceId, RunId } from "./identifiers";
-import type { LegalAction } from "./index";
+import type { LegalAction } from "./legal-actions";
 
 export type RunnerPostPassDerezOutcome = {
   targetIceId: CardInstanceId;
