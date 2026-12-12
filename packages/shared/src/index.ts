@@ -473,6 +473,7 @@ export type TraceSuccessEffect =
   | { type: "none" };
 
 export type SubroutineType =
+  | "reduce_next_inner_ice_rez_cost"
   | "roll_die_credit_or_optional_draw"
   | "choose_mode"
   | "end_the_run"
@@ -950,6 +951,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
     };
   };
   iceMeasurementChanges?: PublicIceMeasurementChange[];
+  nextApproachRezDiscountChanges?: PublicNextApproachRezDiscountChange[];
   /** Public reserve lifecycle: only the selected, openly prepared card is named. */
   iceReserveChanges?: Array<{
     status:
@@ -2247,7 +2249,35 @@ export type MultiServerSuccessSequenceState = {
   resolveAfterAllRuns: true;
 };
 
+export type NextApproachRezDiscount = {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  targetIceId: CardInstanceId;
+  serverId: Exclude<ServerId, "new_remote">;
+  runId: RunId;
+  createdAtStateVersion: number;
+  amount: number;
+};
+
+export type PublicNextApproachRezDiscountChange = {
+  status:
+    | "prepared"
+    | "no_target"
+    | "consumed"
+    | "approach_ended"
+    | "run_ended"
+    | "target_left";
+  sourceDefinitionId: CardDefinitionId;
+  serverId: Exclude<ServerId, "new_remote">;
+  /** Zero-based current public position; omitted once the target has left. */
+  iceIndex?: number;
+  targetDefinitionId?: CardDefinitionId;
+  amount: number;
+  applied?: number;
+};
+
 export type RunState = {
+  nextApproachRezDiscounts?: NextApproachRezDiscount[];
   /** Installed sources captured at the actual run initiation, never at approach. */
   runStartExposure?: {
     stage: "awaiting_start_effects" | "optional_exposure";

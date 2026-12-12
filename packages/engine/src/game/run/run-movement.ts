@@ -1,3 +1,4 @@
+import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import {
   captureStrengthCounterTransfer,
   openStrengthCounterTransfer,
@@ -531,6 +532,8 @@ function movePastCurrentIcePosition(
   const server = host.servers.mustServer(run.position.serverId);
   const nextIndex = run.position.iceIndex - 1;
   const passedIceId = run.encounteredIceId ?? run.approachedIceId;
+  if (passedIceId)
+    expireNextApproachRezDiscounts(state, passedIceId, legalAction);
   if (
     passedIceId &&
     host.state.cardInstances[passedIceId] &&

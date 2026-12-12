@@ -8,6 +8,7 @@ import { mustInstance, runnerInstalledCardIds } from "./card-server-lookup";
 import { nextCanonicalRemoteServerId } from "./remote-server-id";
 import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 import { clearCardCounters } from "./turn-flags-counters";
+import { removeNextApproachRezDiscountTarget } from "../../mechanics/next-approach-rez-discount";
 import { removePreparedIceEncountersForCard } from "../../ability-engine/prepared-ice-encounters";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
@@ -93,6 +94,7 @@ export function moveCorpCardToArchivesFaceup(
 
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
+  removeNextApproachRezDiscountTarget(state, cardId);
   removePreparedIceEncountersForCard(state, cardId);
   if (instanceBeforeMove?.iceReserve) delete instanceBeforeMove.iceReserve;
   if (instanceBeforeMove?.publiclyKnownInstallation)

@@ -9712,6 +9712,16 @@ function deriveHintEffects(
         timing: "encounter_resolution",
         target: "corp_ice.end_run",
       });
+    if (subroutine.kind === "reduce_next_inner_ice_rez_cost")
+      effects.push({
+        kind: "rez_discount",
+        scope: "ice",
+        timing: "during_run",
+        resource: "credits",
+        amount: subroutine.amount,
+        finite: true,
+        target: "ice.bound_inner_next_approach",
+      });
     if (subroutine.kind === "corp_gain_credit")
       effects.push({
         kind: "economy",

@@ -620,6 +620,12 @@ export type CardTrashPreventionSourceImplementation = {
 
 export type CardResolvedPrintedSubroutineImplementation =
   | {
+      /** Bind the immediate inner neighbour; next rez only in its next approach this run. */
+      kind: "reduce_next_inner_ice_rez_cost";
+      amount: number;
+      text: string;
+    }
+  | {
       kind: "roll_die_credit_or_optional_draw";
       dieFaces: 6;
       creditOnResults: readonly number[];

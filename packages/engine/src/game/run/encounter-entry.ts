@@ -1,3 +1,4 @@
+import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { captureInstalledCardEncounterSnapshot } from "../../ability-engine/encounter-installed-card-snapshot";
 import { consumePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
@@ -83,6 +84,7 @@ export function beginEncounter(
   legalAction?: LegalAction,
 ): EncounterEntryResult {
   const run = mustRun(host.state);
+  expireNextApproachRezDiscounts(host.state, encounteredIceId, legalAction);
   if (run.encounterEndIceCounters?.length)
     throw Error("ENCOUNTER_ENTRY_HAS_UNRESOLVED_ICE_COUNTERS");
   if (openPreEncounterInstallWindow(host.state, encounteredIceId))

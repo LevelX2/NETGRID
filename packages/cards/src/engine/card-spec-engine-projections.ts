@@ -1,3 +1,4 @@
+import { nextApproachRezReduction } from "./next-approach-rez-discount";
 import { printedDieRewardParameters } from "./printed-die-reward";
 import type {
   CardDefinitionId,
@@ -549,6 +550,12 @@ export function projectPrintedSubroutines(
           ...(subroutine.breakTags === undefined
             ? {}
             : { breakTags: [...subroutine.breakTags] }),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "reduce_next_inner_ice_rez_cost")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: nextApproachRezReduction(subroutine.amount),
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "roll_die_credit_or_optional_draw")
         return {

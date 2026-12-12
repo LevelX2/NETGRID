@@ -1033,4 +1033,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1239, "abilities_activated_corp_main_gain_credits"],
   [1239, "installed_access_paid_hardware_trash"],
   [1248, "successful_run_spare_part_return"],
+  [1249, "printed_subroutines_end_the_run"],
+  [1249, "printed_subroutines_reduce_next_inner_ice_rez_cost"],
 ];

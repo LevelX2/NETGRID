@@ -1,3 +1,5 @@
+import { iceEncounterGeometry } from "./ice-encounter-geometry";
+import { prepareNextInnerIceRezDiscount } from "../../mechanics/next-approach-rez-discount";
 import { mustServer } from "../state/card-server-lookup";
 import { openInstalledBreakerCounterChoice } from "./installed-breaker-strength-counters";
 import { resetBreakerStrength } from "./run-end-cleanup";
@@ -198,6 +200,18 @@ export function resolveEncounterPrintedNonTraceEffect(
   const run = mustRun(host.state);
   const source = sourceMetadata(run, definition, subroutine);
 
+  if (subroutine.type === "reduce_next_inner_ice_rez_cost") {
+    if (!run.encounteredIceId || subroutine.amount === undefined)
+      throw Error("next_approach_rez_subroutine_binding_missing");
+    prepareNextInnerIceRezDiscount(
+      host.state,
+      run.encounteredIceId,
+      subroutine.amount,
+      legalAction,
+      iceEncounterGeometry(host.state, run.encounteredIceId),
+    );
+    return { handled: true, ...source, stateChanged: true };
+  }
   if (subroutine.type === "corp_gain_credit") {
     gainCorpCreditsForPrintedSubroutine(
       host.state,
