@@ -1,0 +1,498 @@
+import type {
+  CardInstanceId,
+  CardDefinitionId,
+  RunId,
+  CanonicalCapabilityId,
+} from "./identifiers";
+import type { ServerId } from "./server-ids";
+import type {
+  VisibleEffectiveIceRunQuote,
+  VisibleEffectiveSubroutine,
+} from "./ice-quotes";
+import type { LegalAction, Cost } from "./legal-actions";
+import type {
+  RunnerDrawProjection,
+  CorpRootRezCreditOutcomeQuote,
+} from "./action-payload";
+import type {
+  MaintenanceEntryCostDefinition,
+  SubroutineType,
+  SubroutineDefinition,
+  TraceSuccessEffect,
+} from "./card-definitions";
+import type {
+  TraceCorpPaymentSourceOffer,
+  TraceCorpPaymentChoice,
+} from "./trace-state";
+import type { Side } from "./game-types";
+import type { EventVisibilityClass } from "./event-windows";
+import type { CardCreditGainContinuation } from "./pending-effects";
+
+export type ChoiceKind =
+  | "select_option"
+  | "select_cards"
+  | "bid_amount"
+  | "confirm";
+
+export type ChoicePresentationKey =
+  | "unique_cleanup"
+  | "hosted_credit_withdrawal"
+  | "turn_start_order"
+  | "corp_scored_ice_install"
+  | "corp_score_draw_or_install"
+  | "corp_hq_upgrade_install"
+  | "corp_archives_root_rez"
+  | "corp_ice_rez_payment"
+  | "successful_run_credit_replacement"
+  | "successful_run_tag_toll"
+  | "successful_run_tags_for_credits"
+  | "program_reserve"
+  | "corp_hand_archive_discard"
+  | "corp_hand_archive_bottom"
+  | "corp_hand_archive_hq"
+  | "corp_root_to_hq"
+  | "corp_hand_archive_recovery"
+  | "delayed_install_destination"
+  | "access_ability"
+  | "generic_bid_amount"
+  | "classic_runner_bid_without_base_link"
+  | "generic_confirm"
+  | "run_start_exposure"
+  | "generic_select_cards"
+  | "corp_draw_extra_then_bottom_one"
+  | "scored_agenda_hq_shuffle_credits"
+  | "trash_installed_program"
+  | "installed_breaker_strength_counter"
+  | "generic_select_option"
+  | "encounter_counter_subroutine"
+  | "encounter_strength_counter"
+  | "normal_maintenance_draw"
+  | "first_damage_draw"
+  | "normal_advance_reward"
+  | "runner_draw_install"
+  | "on_play_remove_tags"
+  | "printed_subroutine_mode"
+  | "printed_subroutine_payment"
+  | "aardvark_rez"
+  | "advancement_move"
+  | "advancement_placement"
+  | "black_ice_or_bad_publicity"
+  | "credit_loss_spend"
+  | "corp_economy_credit_choice"
+  | "corp_start_rez"
+  | "counter_prevention"
+  | "crash_draw"
+  | "damage_prevention"
+  | "trash_prevention_targets"
+  | "damage_replacement"
+  | "delayed_success"
+  | "expose_fort"
+  | "expose_prevention"
+  | "extra_draw"
+  | "printed_subroutine_draw"
+  | "free_rez_ice"
+  | "gypsy_reveal"
+  | "hidden_resource_after_meat_damage"
+  | "incubator_transform"
+  | "investment_firm_redirect"
+  | "jack_out_after_rez"
+  | "paid_source_return"
+  | "pdca_damage_replacement"
+  | "playful_ai_split"
+  | "rd_cut"
+  | "resource_trash_for_credits"
+  | "review_card"
+  | "review_installed_corp_cards"
+  | "rez_or_trash_ice"
+  | "run_bit_spend"
+  | "runner_draw_tax"
+  | "runner_draw_tax_rez"
+  | "satellite_monitors"
+  | "security_purge_targets"
+  | "setup_mulligan"
+  | "shuffle_grip"
+  | "start_run_redirect"
+  | "trace_base_link"
+  | "trace_corp_payment"
+  | "trace_post_bid_link"
+  | "trace_link_payment"
+  | "trace_start_reaction"
+  | "trace_start_boost"
+  | "optional_trace"
+  | "trace_success_cancel"
+  | "vacuum_link";
+
+/** Corp-private facts for one mandatory, variable ICE rez option. */
+export type CorpForcedIceRezChoiceQuote = {
+  schemaVersion: 1;
+  choiceId: string;
+  choiceSource: string;
+  optionId: string;
+  stateVersion: number;
+  iceInstanceId: CardInstanceId;
+  iceDefinitionId: CardDefinitionId;
+  serverId: ServerId;
+  rezActionId: string;
+  rezCredits: number;
+  mandatoryAgendaPointCost: number;
+  creditsBeforeRez: number;
+  creditsAfterRez: number;
+  agendaPointsBeforeRez: number;
+  agendaPointsAfterRez: number;
+  effectiveSubtypes: string[];
+  effectiveRunQuote: VisibleEffectiveIceRunQuote;
+};
+
+export type ChoiceOption = {
+  /** Actor-private replacement-aware count facts for one current draw option. */
+  corpDrawChoiceQuote?: import("./corp-draw-choice-quote").CorpDrawChoiceQuote;
+  /** Actor-private ordinary install route offered by a paid card effect. */
+  runnerInstallAction?: LegalAction;
+  /** Actor-private bounded draw facts for an exact optional draw offer. */
+  runnerDrawProjection?: RunnerDrawProjection;
+  /** Exact public mechanics of an option in a committed ICE subroutine choice. */
+  subroutineModeQuote?: {
+    schemaVersion: 1;
+    choiceId: string;
+    optionId: string;
+    stateVersion: number;
+    runId: RunId;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    subroutineIndex: number;
+    costs: readonly MaintenanceEntryCostDefinition[];
+    subroutine: VisibleEffectiveSubroutine;
+    runnerCanPay?: boolean;
+    fixedTagsOnAutomaticSuccess?: number;
+    runnerHasTraceStartFailureResponse?: boolean;
+    outcomeQuote?: import("./printed-subroutine-mode-quote").VisiblePrintedSubroutineModeOutcomeQuote;
+  };
+  corpArchivesRootRezQuote?: {
+    targetCardId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    targetServerId: Exclude<ServerId, "new_remote">;
+    expiresAtStateVersion: number;
+    regularCreditsAvailable: number;
+    costs: Cost[];
+    costPayload: Record<string, string | number | boolean>;
+    creditOutcome?: Pick<
+      CorpRootRezCreditOutcomeQuote,
+      "resolution" | "grossCreditGain" | "netCreditGain"
+    >;
+  };
+  id: string;
+  label: string;
+  publicLabel?: string;
+  value?: string | number | boolean;
+  selectable?: boolean;
+  forcedIceRezQuote?: CorpForcedIceRezChoiceQuote;
+  metadata?: {
+    creditCost?: number;
+    maintenanceSourceCardId?: CardInstanceId;
+    targetDefinitionId?: CardDefinitionId;
+    preventionSourceIndex?: number;
+    /** Current pool debit if this paid trash-prevention target is confirmed; hosted/run credits and payment-support boundaries are already accounted for. */
+    preventionPoolCreditCost?: number;
+    tagAvoidanceDrawAmount?: number;
+    /** Exact public reserve offer: current successful server and later install discount. */
+    successfulRunServerId?: Exclude<ServerId, "new_remote">;
+    installDiscount?: number;
+    /** Optional successful-run exchange, both independently Engine-bound. */
+    tagAmount?: number;
+    creditAmount?: number;
+    /** Corp-private certificate: this exact paid access effect has no target or other effect. False makes no optimality claim. */
+    accessPaymentNoOpCertified?: boolean;
+    /** Runner-private fact on an offered tag reaction. This choice trashes a usable meat-prevention source and cannot leave the Runner untagged. */
+    tagAvoidanceSpendsMeatProtectionWhileTagged?: true;
+    amount?: number;
+    /** Public optional encounter strength bonus; amount carries its delayed strain. */
+    strength?: number;
+    secondaryAmount?: number;
+    cardTitle?: string;
+    sourceTitle?: string;
+    sourceDefinitionId?: CardDefinitionId;
+    targetTitle?: string;
+    firstTargetTitle?: string;
+    secondTargetTitle?: string;
+    optionKind?: string;
+    placements?: Array<{
+      definitionId: CardDefinitionId;
+      title: string;
+      amount: number;
+      serverId?: ServerId;
+      rootPosition?: number;
+    }>;
+    traceCorpPaymentSource?: TraceCorpPaymentSourceOffer;
+    corpIceRezPaymentSource?: import("./corp-ice-rez-payment").CorpIceRezPaymentSource;
+    postBidTraceLinkDelta?: number;
+    /** Runner-private Engine value of this due, previously accessed agenda in the current start-order choice. */
+    runnerStartDelayedAgendaPoints?: number;
+    delayedInstallRemainingCounters?: number;
+    /** Engine fact for this exact delayed-install destination; no program is displaced when false. */
+    delayedInstallRequiresProgramTrash?: boolean;
+    /** Corp-private facts on an exact temporary HQ-ICE encounter option. */
+    temporaryEncounterSubroutineTypes?: SubroutineType[];
+    temporaryEncounterHasAdditionalMechanics?: boolean;
+    /** Corp-private Engine response for an exact temporary HQ encounter. */
+    temporaryEncounterBreakQuoteJson?: string;
+    targetServerId?: ServerId;
+    targetIcePosition?: number;
+    /** Corp-private complete target set for one offered run-start overload. */
+    targetCardIds?: string;
+    targetIceCount?: number;
+    strengthBonus?: number;
+    /** Public origin binding for an exact installed-ICE movement option. */
+    sourceServerId?: Exclude<ServerId, "new_remote">;
+    sourceIcePosition?: number;
+    /** Second installed rezzed ICE in a simultaneous cross-fort position swap. */
+    exchangedCardInstanceId?: CardInstanceId;
+    exchangedDefinitionId?: CardDefinitionId;
+    sourceRootPosition?: number;
+    /** Exact root-rez expense in this paid marker branch; not a future LegalAction. */
+    targetRezQuoteComplete?: boolean;
+    targetRezCredits?: number;
+    sourceCardInstanceId?: CardInstanceId;
+    targetCardInstanceId?: CardInstanceId;
+  };
+};
+
+export type StackSearchResolution = {
+  reveal: "public" | "hidden";
+  destination: "grip" | "install_program";
+  shuffleAfter: boolean;
+  publicRevealKind?: string;
+};
+
+export type CardSearchPresentation = StackSearchResolution & {
+  sourceZone: "stack" | "heap";
+  selectableFilter:
+    | "program"
+    | "non_icebreaker_program"
+    | "faceup_program"
+    | "any_card"
+    | "event"
+    | "resource"
+    | "hardware"
+    | "matching_cards";
+  showNonMatchingCards: boolean;
+  temporaryReturnAtEndOfTurn?: boolean;
+};
+
+export type TemporaryProgramInstallReturn = {
+  cardId: CardInstanceId;
+  sourceCardDefinitionId: CardDefinitionId;
+};
+
+export type AdvancementDistributionParameters = {
+  amount: number;
+  distribution:
+    | "single_target"
+    | "any_combination"
+    | "exactly_two_targets"
+    | "up_to_distinct_targets_one_each";
+  installedSinceTurnStart?: true;
+  /** Restricts targets to the source fort captured before costs. */
+  sameServerAsSource?: true;
+};
+
+export type ChoiceRequest = {
+  source: string;
+  runnerRunStartExposure?: import("./runner-run-start-exposure").RunnerRunStartExposureQuote;
+  /** Exact actor receipt for the temporary Runner purge-preservation window. */
+  virusPurgePreservation?: {
+    originActionId: string;
+    createdAtStateVersion: number;
+    returnActiveSide: Side;
+  };
+  /** Requests a conditional Engine projection of each selectable program removal. */
+  runnerProgramTrashProjection?: true;
+  /** Private receipt for the already paid, exactly bound distribution effect. */
+  advancementDistribution?: {
+    originActionId: string;
+    sourceAbilityId: number;
+    effectIndex: number;
+    effect: AdvancementDistributionParameters;
+    sourceServerId?: Exclude<ServerId, "new_remote">;
+  };
+  corpScoredIceInstall?: {
+    remaining: number;
+    usedServerIds: Exclude<ServerId, "new_remote">[];
+  };
+  corpIceRezPayment?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
+  /** Already rolled optional draw; resolving it never consumes randomness again. */
+  printedSubroutineDraw?: {
+    runId: RunId;
+    subroutineIndex: number;
+    originalSubroutine: SubroutineDefinition;
+    returnActiveSide: Side;
+  };
+  /** Server-owned receipt: a paid mode survives the source's maintenance. */
+  printedSubroutineResolution?: {
+    phase: "mode" | "payment";
+    runId: RunId;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    subroutineIndex: number;
+    originalSubroutine: SubroutineDefinition;
+    selectedModeId?: string;
+    committedSubroutine?: SubroutineDefinition;
+  };
+  choiceId: string;
+  side: Side;
+  sourceCardInstanceId?: CardInstanceId;
+  sourceCardDefinitionId?: CardDefinitionId;
+  continuation?: ChoiceContinuation;
+  prompt: string;
+  presentationKey?: ChoicePresentationKey;
+  resolutionKind?: "corp_credit_gain_allocation";
+  kind: ChoiceKind;
+  options: ChoiceOption[];
+  minSelections: number;
+  maxSelections: number;
+  selectionOrdering?: "ordered" | "unordered";
+  /** Position 1 becomes the deck top; drawing uses the ordinary draw pipeline. */
+  deckTopOrderPresentation?: {
+    deck: "rd" | "stack";
+    drawCount: number;
+  };
+  stateVersion: number;
+  visibility: EventVisibilityClass;
+  stackSearchResolution?: StackSearchResolution;
+  cardSearchPresentation?: CardSearchPresentation;
+  traceCorpPayment?: TraceCorpPaymentChoice;
+  corpStartDrawQuote?: {
+    sourceCardInstanceId: CardInstanceId;
+    observedAtStateVersion: number;
+    additionalDrawCount: number;
+    committedDrawCount: number;
+    mandatoryDrawCount: number;
+  };
+};
+
+export type ChoiceContinuation =
+  | {
+      family: "optional_trace";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      traceLimit: number;
+      successEffect: TraceSuccessEffect;
+      returnActiveSide: Side;
+      createdAtStateVersion: number;
+    }
+  | {
+      family: "corp_rez_subtype";
+      sourceCardInstanceId: CardInstanceId;
+      originActionId: string;
+      createdAtStateVersion: number;
+      after: "complete" | "hq_install_rez" | "run_root_rez";
+    }
+  | {
+      family: "corp_ice_rez_payment";
+      originActionId: string;
+      createdAtStateVersion: number;
+      rezAction: LegalAction;
+      runContinuation: "default" | "none";
+    }
+  | {
+      family: "corp_archives_root_install_rez";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      sourceCapabilityKey: string;
+      targetCardInstanceId: CardInstanceId;
+      targetCardDefinitionId: CardDefinitionId;
+      targetServerId: Exclude<ServerId, "new_remote">;
+      createdAtStateVersion: number;
+    }
+  | {
+      family: "corp_fort_capacity_cleanup";
+      paidActivatedAbility?: Extract<
+        CardCreditGainContinuation,
+        { kind: "card_effect_activated" }
+      > & { sourceServerId?: Exclude<ServerId, "new_remote"> };
+      originActionId: string;
+      sourceCardDefinitionId: CardDefinitionId;
+      serverId: Exclude<ServerId, "new_remote">;
+      candidateCardInstanceIds: CardInstanceId[];
+      createdAtStateVersion: number;
+    }
+  | {
+      family: "corp_advancement_counter";
+      mode: "place" | "move" | "reward";
+      sourceCapabilityId?: CanonicalCapabilityId;
+      sourceServerId?: Exclude<ServerId, "new_remote">;
+      originActionId: string;
+      createdAtStateVersion: number;
+    }
+  | {
+      family: "corp_start_turn_tag_roll";
+      originActionId: string;
+      createdAtStateVersion: number;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      runAttempts: number;
+      dieFaces: 6;
+      tagOn: number;
+    }
+  | {
+      family: "corp_scored_agenda_hq_shuffle";
+      originActionId: string;
+      agendaInstanceId: CardInstanceId;
+      creditPerAgendaPoint: number;
+      createdAtStateVersion: number;
+    }
+  | {
+      family: "corp_hq_agenda_reveal_credits";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      creditPerRevealedAgenda: number;
+      createdAtStateVersion: number;
+    }
+  | {
+      family: "runner_grip_install_with_temporary_credits";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      sourceCapabilityKey: string;
+      temporaryCredits: number;
+      allowedTypes: Array<"hardware" | "program">;
+      createdAtStateVersion: number;
+    }
+  | {
+      family: "runner_hidden_draw_keep_or_top_replacement";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      drawnCardInstanceIds: CardInstanceId[];
+      createdAtStateVersion: number;
+    }
+  | {
+      family: "runner_program_trash_before_install";
+      hostOnCardId?: CardInstanceId;
+      preEncounterInstallOriginActionId?: string;
+      programSwapOriginActionId?: string;
+      programReserve?: {
+        sourceCardId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        preparedTurnSerial: number;
+        installDiscount: number;
+      };
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      selectedCardId?: CardInstanceId;
+      selectedSubtype?: string;
+      createdAtStateVersion: number;
+    }
+  | {
+      family: "runner_post_break_stealth_loss";
+      originActionId: string;
+      breakerInstanceId: CardInstanceId;
+      requiredLoss: number;
+      sourceMode: "single_stealth_card" | "any_stealth_cards";
+      createdAtStateVersion: number;
+    };
+
+export type PendingChoice = ChoiceRequest;

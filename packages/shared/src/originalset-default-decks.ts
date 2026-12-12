@@ -1,4 +1,4 @@
-import type { DeckDefinition } from "./index";
+import type { DeckDefinition } from "./game-setup";
 
 export const ORIGINALSET_DEFAULT_DECKS: Readonly<{
   runner: DeckDefinition;

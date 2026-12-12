@@ -1,5 +1,6 @@
 import type { MatchEventId, StateHash } from "./identifiers";
-import type { PlayerView, PublicGameEvent } from "./index";
+import type { PlayerView } from "./index";
+import type { PublicGameEvent } from "./events";
 import type { Side, TraceRulesProfile, Winner } from "./game-types";
 import type {
   ApiLobbyPresentationDescriptor,

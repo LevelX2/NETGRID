@@ -1,6 +1,5 @@
+import type { ChoiceRequirement, LegalAction } from "./legal-actions";
 import type {
-  ChoiceRequirement,
-  LegalAction,
   PlayerView,
   VisibleChoiceOption,
   VisibleChoiceRequest,
