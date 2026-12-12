@@ -2729,6 +2729,41 @@ export function chronicleEventDetail(
       cards: titles("trashedCardDefinitionIds").join(", "),
       count: known(n("trashedCount", "trashedProgramCount")),
     });
+  if (hidden === "stack_inspection_remainder")
+    return say("stackInspectionOrdered", {
+      count: known(n("stackRemainderCount")),
+    });
+  if (hidden === "p3_37_look_top_stack_take_matching") {
+    if (n("takenCardCount") === undefined || action === "install_card")
+      return say(
+        action === "install_card"
+          ? "stackInspectionInstalled"
+          : "stackInspectionOpened",
+        { count: known(n("privateLookCount")) },
+      );
+    const count = n("takenCardCount")!;
+    const result = say(
+      count ? "stackInspectionTaken" : "stackInspectionDeclined",
+      {
+        cards: titles("publicRevealDefinitionIds").join(", "),
+        count,
+        paid: known(n("paidCredits")),
+      },
+    );
+    const remainder = n("stackRemainderCount");
+    if (remainder !== undefined)
+      result.title +=
+        " " +
+        detail(
+          b("stackRemainderPending")
+            ? "stackInspectionOrderPending"
+            : "stackInspectionBottomDone",
+          { count: remainder },
+        );
+    else if (b("shufflePerformed"))
+      result.description = detail("stackShuffled");
+    return result;
+  }
   if (hidden === "sneak_preview_choose_source")
     return say("sneakSource", {
       zone:
@@ -4302,6 +4337,11 @@ export function chronicleEffectDetail(
         }
       : {}),
   });
+  if (effect.kind === "look_top_stack_take_matching") {
+    if (!sourceId || !Number.isSafeInteger(n("amount")) || n("amount")! < 0)
+      throw Error("chronicle_automatic_stack_inspection_binding_missing");
+    return say("stackInspectionOpened", { count: n("amount")! }, "card");
+  }
   if (
     effect.kind === "counter_change" &&
     effect.reason === "installed_breaker_counter_choice"

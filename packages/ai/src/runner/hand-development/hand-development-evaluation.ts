@@ -790,6 +790,14 @@ function roleAdjustedByPersistentInstall(
 ): RunnerHandDevelopmentRole {
   if (
     role === "duplicate_or_low_value" &&
+    evaluation?.newFunctionalCoverage.includes("install_stack_inspection") &&
+    evaluation.finalInstallFit > 0
+  ) {
+    // A previous installation has already consumed its own private observation.
+    return roleForCard({ ...context, duplicateInstalled: false }, params);
+  }
+  if (
+    role === "duplicate_or_low_value" &&
     evaluation?.stackabilityClass === "cumulative_capacity" &&
     evaluation.capabilityDelta === "cumulative_capacity" &&
     evaluation.duplicateRole === "useful_backup" &&
@@ -1529,6 +1537,7 @@ function evaluateRunnerPersistentInstall(
   const profile = persistentFunctionalProfileForCard(
     context.card,
     context.signals.text,
+    params.input.playerView.own.stackOrRdCount > 0,
   );
   const installedPersistentCards = (params.input.playerView.own.rig ?? [])
     .filter((card) => card.known !== false)

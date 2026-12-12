@@ -712,6 +712,7 @@ export function isRunnerPaymentWindowId(
 }
 
 export type ResolvedGameEffectKind =
+  | "look_top_stack_take_matching"
   | "prohibit_server_run"
   | "start_run"
   | "gain_credits"
@@ -1565,6 +1566,8 @@ export type CardSearchPresentation = StackSearchResolution & {
     | "hardware"
     | "matching_cards";
   showNonMatchingCards: boolean;
+  /** Engine-bound price for each card taken into the grip, including zero. */
+  costPerTaken?: number;
   temporaryReturnAtEndOfTurn?: boolean;
 };
 
@@ -1678,10 +1681,11 @@ export type ChoiceRequest = {
   minSelections: number;
   maxSelections: number;
   selectionOrdering?: "ordered" | "unordered";
-  /** Position 1 becomes the deck top; drawing uses the ordinary draw pipeline. */
+  /** Position 1 is drawn first within the ordered group; default placement is top. */
   deckTopOrderPresentation?: {
     deck: "rd" | "stack";
     drawCount: number;
+    placement?: "bottom";
   };
   stateVersion: number;
   visibility: EventVisibilityClass;

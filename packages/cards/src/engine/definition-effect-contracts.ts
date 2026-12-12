@@ -563,7 +563,10 @@ export type LookTopStackTakeMatchingEffectImplementation = {
   >[];
   costPerTaken: number;
   revealTakenToCorp: true;
-  shuffleRemainder: true;
+  /** false: put the inspected remainder on the stack bottom in controller order. */
+  shuffleRemainder: boolean;
+  /** Optional independent cap, before the affordability limit. */
+  maxTaken?: number;
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
 };
 

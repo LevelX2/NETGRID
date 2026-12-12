@@ -185,6 +185,10 @@ export function applyPublicHiddenZoneContext(
       context.selectedCount = legalAction.payload.selectedCount;
     if (typeof legalAction.payload.searchedCount === "number")
       context.searchedCount = legalAction.payload.searchedCount;
+    if (typeof legalAction.payload.takenCardCount === "number")
+      context.takenCardCount = legalAction.payload.takenCardCount;
+    if (typeof legalAction.payload.paidCredits === "number")
+      context.paidCredits = legalAction.payload.paidCredits;
     if (typeof legalAction.payload.movedCardCount === "number")
       context.movedCardCount = legalAction.payload.movedCardCount;
     if (typeof legalAction.payload.movedToGripCount === "number")
@@ -390,6 +394,10 @@ export function applyPublicHiddenZoneContext(
       context.corpLostCredits = legalAction.payload.corpLostCredits;
     if (typeof legalAction.payload.privateLookZone === "string")
       context.privateLookZone = legalAction.payload.privateLookZone;
+    if (typeof legalAction.payload.stackRemainderCount === "number")
+      context.stackRemainderCount = legalAction.payload.stackRemainderCount;
+    if (typeof legalAction.payload.stackRemainderPending === "boolean")
+      context.stackRemainderPending = legalAction.payload.stackRemainderPending;
     if (typeof legalAction.payload.privateLookCount === "number")
       context.privateLookCount = legalAction.payload.privateLookCount;
     if (typeof legalAction.payload.movedCount === "number")

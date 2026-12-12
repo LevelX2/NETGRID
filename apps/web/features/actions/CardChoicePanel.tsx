@@ -698,10 +698,15 @@ function cardChoiceEffectHint(
 ): string | null {
   const deckOrder = choice.deckTopOrderPresentation;
   if (deckOrder) {
-    const positionHint = t("effect.deckTopOrder", {
-      deck: t(`order.deck.${deckOrder.deck}`),
-      count: choice.maxSelections,
-    });
+    const positionHint = t(
+      deckOrder.placement === "bottom"
+        ? "effect.deckBottomOrder"
+        : "effect.deckTopOrder",
+      {
+        deck: t(`order.deck.${deckOrder.deck}`),
+        count: choice.maxSelections,
+      },
+    );
     return deckOrder.drawCount > 0
       ? `${positionHint} ${t("effect.drawAfterOrder", { count: deckOrder.drawCount })}`
       : positionHint;
@@ -747,11 +752,14 @@ function cardChoiceEffectHint(
     });
   }
   if (resolution?.destination === "grip") {
-    return t("effect.toGrip", {
+    const movement = t("effect.toGrip", {
       position: heapPositionHint ? `${heapPositionHint} ` : "",
       reveal: resolution.reveal === "public" ? t("effect.revealed") : "",
       shuffle: resolution.shuffleAfter ? t("effect.shuffle") : "",
     });
+    return presentation?.costPerTaken === undefined
+      ? movement
+      : `${movement} ${t("effect.acquisitionPrice", { cost: presentation.costPerTaken })}`;
   }
   if (choice.source.startsWith("corp.start_of_run_redirect.herman_reorder"))
     return t("effect.herman");

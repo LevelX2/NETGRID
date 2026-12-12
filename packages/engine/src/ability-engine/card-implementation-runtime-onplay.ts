@@ -334,6 +334,7 @@ export function executeOnPlayCardImplementationAbility(
         costPerTaken,
         revealTakenToCorp,
         shuffleRemainder,
+        maxTaken,
       ) =>
         deps.startLookTopStackTakeMatchingChoice(
           state,
@@ -345,6 +346,7 @@ export function executeOnPlayCardImplementationAbility(
           costPerTaken,
           revealTakenToCorp,
           shuffleRemainder,
+          maxTaken,
         ),
       startLookTopStackTakeOneArrangeRest: (count) =>
         deps.startLookTopStackTakeOneArrangeRestChoice(

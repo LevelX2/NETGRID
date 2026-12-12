@@ -216,6 +216,7 @@ export function hostableIcebreakerAvailableAfterInstall(
 export function persistentFunctionalProfileForCard(
   card: VisibleCard,
   text: string,
+  includeInstallOutputs = false,
 ): PersistentFunctionalProfile {
   const breakerCoverage = breakerCoverageForPersistentCard(card, text);
   const randomBreakOrDamageProfile =
@@ -290,7 +291,20 @@ export function persistentFunctionalProfileForCard(
     runnerHintProvidesExposeInformation(hint) ||
     runnerHintProvidesMultiaccess(hint) ||
     looksLikeAccessPayoff(text);
+  const installationInspectionOnly =
+    hint?.effects?.some(
+      (effect) =>
+        effect.kind === "topdeck_info" &&
+        effect.scope === "stack" &&
+        effect.timing === "install",
+    ) === true &&
+    hint.effects.every(
+      (effect) =>
+        (effect.kind === "topdeck_info" || effect.kind === "search") &&
+        effect.timing === "install",
+    );
   const searchSupport =
+    !installationInspectionOnly &&
     !onlyNormalMaintenanceDraw(hint?.effects) &&
     !onlyRunnerInstallationDraw(hint?.effects) &&
     (reactiveOutputs === undefined || reactiveOutputs.drawOrSearch) &&
@@ -355,6 +369,9 @@ export function persistentFunctionalProfileForCard(
     ...(accessSupport ? ["access_support"] : []),
     ...(postPassCounter ? ["post_pass_counter_pressure"] : []),
     ...(searchSupport ? ["search_support"] : []),
+    ...(installationInspectionOnly && includeInstallOutputs
+      ? ["install_stack_inspection"]
+      : []),
     ...(onlyRunnerInstallationDraw(hint?.effects)
       ? ["reinstallation_draw"]
       : []),

@@ -34,6 +34,9 @@ Aktuelle gemeinsame Mechaniken:
 - [Obergrenze für gespeicherte Central-Karten](../engine/access-runtime-architecture.md#obergrenze-für-gespeicherte-central-karten):
   freiwilliger Selbsttrash vor dem ersten Zugriff, rungebundene Obergrenze
   nach allen Boni und unveränderte Rootzugriffe.
+- [Begrenzte Stack-Sichtung](top-stack-inspection.md): unabhängige Typfilter,
+  Aufnahmegrenzen und Preise, private Restreihenfolge oder Mischen sowie
+  gemeinsame Installations-, Spiel- und Aktivierungseinstiege.
 
 - [Einkommen nach erfolglosen Runs](unsuccessful-run-income.md): örtlicher Erstnachweis,
   unabhängige Quellen und fortsetzbare Gewinne über den gemeinsamen Credit-Owner.
