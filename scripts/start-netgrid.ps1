@@ -410,71 +410,92 @@ function Invoke-NetgridStartup {
   }
   Write-LauncherLog "Server precheck lan=$serverReadyLanBefore local=$serverReadyLocalBefore activeMode=$activeServerMode requestedMode=$serverMode modeMismatch=$serverModeMismatch checkoutBuild=$checkoutBuild activeBuild=$activeServerBuild checkoutMismatch=$serverCheckoutMismatch maintenanceRequested=$maintenanceRequested"
 
-  if ($RestartServer -or $serverModeMismatch) {
-    Write-NetgridStatus "Beende den bisherigen Server …"
-    Stop-PortListeners -Ports @(8787)
-    Stop-NetgridServerProcessTrees
-    $serverReadyLanBefore = $false
-    $serverReadyLocalBefore = $false
-  }
-
-  $serverStartMessage = $null
-  $serverProcess = $null
-  $webProcess = $null
-  $serverLogStartOffset = $null
-  if (-not $serverReadyLanBefore) {
-    Stop-PortListeners -Ports @(8787)
-    Stop-NetgridServerProcessTrees
-    $serverStartMessage = if ($ServerWatchMode) {
-      "Starte den Spielserver im Watch-Modus …"
-    } else {
-      "Erstelle das Serverpaket und starte den Spielserver mit KI …"
+  $RestartServer = $RestartServer -or $serverModeMismatch -or -not $serverReadyLanBefore
+  $buildRetries = 0
+  $maxBuildRetries = 2
+  while ($true) {
+    $serverStartMessage = $null
+    $serverProcess = $null
+    $webProcess = $null
+    $serverLogStartOffset = $null
+    if ($RestartServer) {
+      if ($serverReadyLanBefore -and $buildRetries -eq 0) { Write-NetgridStatus "Beende den bisherigen Server …" }
+      Stop-PortListeners -Ports @(8787)
+      Stop-NetgridServerProcessTrees
+      $serverStartMessage = if ($ServerWatchMode) {
+        "Starte den Spielserver im Watch-Modus …"
+      } else {
+        "Erstelle das Serverpaket und starte den Spielserver mit KI …"
+      }
+      $serverDirectory = if ($ServerWatchMode) { $projectRoot } else { Join-Path $projectRoot "apps\server" }
+      Write-LauncherLog "Starting server command mode=$serverMode"
+      $serverLogStartOffset = if (Test-Path -LiteralPath $serverLog) { (Get-Item -LiteralPath $serverLog).Length } else { 0L }
+      $serverProcess = Start-NetgridProcess -Command $serverCommand -LogPath $serverLog -Environment $serverEnvironment -WorkingDirectory $serverDirectory
     }
-    $serverDirectory = if ($ServerWatchMode) { $projectRoot } else { Join-Path $projectRoot "apps\server" }
-    Write-LauncherLog "Starting server command mode=$serverMode"
-    $serverLogStartOffset = if (Test-Path -LiteralPath $serverLog) { (Get-Item -LiteralPath $serverLog).Length } else { 0L }
-    $serverProcess = Start-NetgridProcess -Command $serverCommand -LogPath $serverLog -Environment $serverEnvironment -WorkingDirectory $serverDirectory
-  }
 
-  $serverReady = Wait-Endpoint -Url $serverUrl -Service 'Spielserver' -StartedProcess $serverProcess -StartMessage $serverStartMessage
-  $serverBuild = if ($serverReady) { Get-NetgridServerBuildIdentity -Url $serverUrl }
+    $serverReady = Wait-Endpoint -Url $serverUrl -Service 'Spielserver' -StartedProcess $serverProcess -StartMessage $serverStartMessage
+    $serverBuild = if ($serverReady) { Get-NetgridServerBuildIdentity -Url $serverUrl }
 
-  if ($serverBuild) { Write-NetgridStatus "Prüfe den Webclient für Build $serverBuild …" }
-  $webPortListeningBefore = $serverBuild -and (Test-NetgridLocalPortListener -Port 3100)
-  $webReadyLanBefore = if ($webPortListeningBefore) { Test-Endpoint -Url $webUrl } else { $false }
-  $webReadyLocalBefore = if ($webPortListeningBefore) { Test-Endpoint -Url $localWebUrl } else { $false }
-  Write-LauncherLog "Web precheck lan=$webReadyLanBefore local=$webReadyLocalBefore"
-
-  if ($serverBuild -and $webReadyLanBefore -and -not $RestartWeb) {
-    $webStatusBefore = Get-NetgridWebStartupStatus -ServerUrl $serverEnvironment.NETGRID_SERVER_BASE_URL -WebUrl $targetWebUrl
-    if (-not $webStatusBefore.BindingMatches) {
-      if (-not (Request-NetgridStartupRestart "Der Webclient verwendet eine veraltete Serveradresse.`n`nMit OK wird der Webclient jetzt neu gestartet und NETGRID anschließend geöffnet.")) { exit 0 }
-      $RestartWeb = $true
-    } elseif ($webStatusBefore.BuildIdentity -cne $serverBuild) {
-      Write-LauncherLog "Restarting web for build change web=$($webStatusBefore.BuildIdentity) server=$serverBuild"
-      $RestartWeb = $true
+    if ($buildRetries -eq 0) {
+      if ($serverBuild) { Write-NetgridStatus "Prüfe den Webclient für Build $serverBuild …" }
+      $webPortListeningBefore = $serverBuild -and (Test-NetgridLocalPortListener -Port 3100)
+      $webReadyLanBefore = if ($webPortListeningBefore) { Test-Endpoint -Url $webUrl } else { $false }
+      $webReadyLocalBefore = if ($webPortListeningBefore) { Test-Endpoint -Url $localWebUrl } else { $false }
+      Write-LauncherLog "Web precheck lan=$webReadyLanBefore local=$webReadyLocalBefore"
     }
-  }
 
-  if ($serverBuild -and ($RestartWeb -or -not $webReadyLanBefore)) {
-    Write-NetgridStatus "Starte den Webclient für die aktuelle Version …"
-    Stop-NetgridWebProcessTrees
-    Stop-PortListeners -Ports @(3100)
-    Write-LauncherLog "Starting web command"
-    $webProcess = Start-NetgridProcess -Command "corepack pnpm --filter @netgrid/web exec next dev --webpack --hostname 0.0.0.0 --port 3100" -LogPath $webLog -Environment $webEnvironment
-  }
+    if ($buildRetries -eq 0 -and $serverBuild -and $webReadyLanBefore -and -not $RestartWeb) {
+      $webStatusBefore = Get-NetgridWebStartupStatus -ServerUrl $serverEnvironment.NETGRID_SERVER_BASE_URL -WebUrl $targetWebUrl
+      if (-not $webStatusBefore.BindingMatches) {
+        if (-not (Request-NetgridStartupRestart "Der Webclient verwendet eine veraltete Serveradresse.`n`nMit OK wird der Webclient jetzt neu gestartet und NETGRID anschließend geöffnet.")) { exit 0 }
+        $RestartWeb = $true
+      } elseif ($webStatusBefore.BuildIdentity -cne $serverBuild) {
+        Write-LauncherLog "Restarting web for build change web=$($webStatusBefore.BuildIdentity) server=$serverBuild"
+        $RestartWeb = $true
+      }
+    }
 
-  $webReady = $serverBuild -and (Wait-Endpoint -Url $webUrl -Service 'Webclient' -StartedProcess $webProcess)
-  $targetWebReady = $webReady -and (Wait-Endpoint -Url $targetWebUrl -Service 'Zielseite' -Seconds 10)
-  $webStatusAfter = if ($targetWebReady) {
-    Write-NetgridStatus "Prüfe die Browserfreigabe und vergleiche die Versionen …"
-    Get-NetgridWebStartupStatus -ServerUrl $serverEnvironment.NETGRID_SERVER_BASE_URL -WebUrl $targetWebUrl
+    if ($serverBuild -and ($RestartWeb -or ($buildRetries -eq 0 -and -not $webReadyLanBefore))) {
+      if ($buildRetries -gt 0 -and -not $RestartServer) {
+        Write-NetgridStatus $updateMessage
+      } else {
+        Write-NetgridStatus "Starte den Webclient für die aktuelle Version …"
+      }
+      Stop-NetgridWebProcessTrees
+      Stop-PortListeners -Ports @(3100)
+      Write-LauncherLog "Starting web command"
+      $webProcess = Start-NetgridProcess -Command "corepack pnpm --filter @netgrid/web exec next dev --webpack --hostname 0.0.0.0 --port 3100" -LogPath $webLog -Environment $webEnvironment
+    }
+
+    $webReady = $serverBuild -and (Wait-Endpoint -Url $webUrl -Service 'Webclient' -StartedProcess $webProcess)
+    $targetWebReady = $webReady -and (Wait-Endpoint -Url $targetWebUrl -Service 'Zielseite' -Seconds 10)
+    $webStatusAfter = if ($targetWebReady) {
+      Write-NetgridStatus "Prüfe die Browserfreigabe und vergleiche die Versionen …"
+      Get-NetgridWebStartupStatus -ServerUrl $serverEnvironment.NETGRID_SERVER_BASE_URL -WebUrl $targetWebUrl
+    }
+    $browserReady = $targetWebReady -and $webStatusAfter.BindingMatches -and
+      (Test-NetgridBrowserConnection -ServerUrl $serverEnvironment.NETGRID_SERVER_BASE_URL -WebUrl $targetWebUrl)
+    $serverBuildAfter = if ($browserReady) { Get-NetgridServerBuildIdentity -Url $serverUrl }
+    # A merge may have finished between the server build and the first web response.
+    $canCompareBuilds = $browserReady -and $serverBuildAfter -and $webStatusAfter.BuildIdentity
+    if ($canCompareBuilds) {
+      $checkoutBuild = Get-NetgridCheckoutBuildIdentity -ProjectRoot $projectRoot
+    }
+    $buildsMatch = $serverBuildAfter -and $serverBuildAfter -ceq $webStatusAfter.BuildIdentity -and $serverBuildAfter -ceq $checkoutBuild
+    Write-LauncherLog "Postcheck serverReady=$serverReady webReady=$webReady targetWebReady=$targetWebReady browserReady=$browserReady buildsMatch=$buildsMatch checkoutBuild=$checkoutBuild retry=$buildRetries serverBuild=$serverBuildAfter webBuild=$($webStatusAfter.BuildIdentity) targetWebUrl=$targetWebUrl"
+
+    if (-not $canCompareBuilds -or $buildsMatch -or $buildRetries -ge $maxBuildRetries) { break }
+
+    # Initial restart switches apply only to the first pass. An already current
+    # component must survive a version change in its counterpart.
+    $buildRetries++
+    $RestartServer = $serverBuildAfter -cne $checkoutBuild
+    $RestartWeb = $webStatusAfter.BuildIdentity -cne $checkoutBuild
+    $components = if ($RestartServer -and $RestartWeb) { "Server und Webclient" } elseif ($RestartServer) { "Server" } else { "Webclient" }
+    Write-LauncherLog "Build retry $buildRetries/$maxBuildRetries checkout=$checkoutBuild restartServer=$RestartServer restartWeb=$RestartWeb"
+    $updateMessage = "Versionswechsel beim Start. Aktualisiere $components automatisch ($buildRetries/$maxBuildRetries) …"
+    if ($RestartServer) { Write-NetgridStatus $updateMessage }
   }
-  $browserReady = $targetWebReady -and $webStatusAfter.BindingMatches -and
-    (Test-NetgridBrowserConnection -ServerUrl $serverEnvironment.NETGRID_SERVER_BASE_URL -WebUrl $targetWebUrl)
-  $serverBuildAfter = if ($browserReady) { Get-NetgridServerBuildIdentity -Url $serverUrl }
-  $buildsMatch = $serverBuildAfter -and $serverBuildAfter -ceq $webStatusAfter.BuildIdentity -and $serverBuildAfter -ceq $checkoutBuild
-  Write-LauncherLog "Postcheck serverReady=$serverReady webReady=$webReady targetWebReady=$targetWebReady browserReady=$browserReady buildsMatch=$buildsMatch serverBuild=$serverBuildAfter webBuild=$($webStatusAfter.BuildIdentity) targetWebUrl=$targetWebUrl"
 
   if ($browserReady -and $buildsMatch) {
     Write-NetgridStatus "NETGRID ist bereit. Öffne den Browser …"
@@ -504,12 +525,11 @@ function Invoke-NetgridStartup {
   }
   if (($serverReady -and -not $serverBuild) -or ($browserReady -and -not $serverBuildAfter) -or ($localServerStillRunning -and -not $serverBuildAtFailure)) {
     $hint += "`nDer Server meldet keine gültige Buildkennung unter /health. Prüfe den laufenden NETGRID-Server (startup_server_build_unavailable)."
-  } elseif ($serverBuildAfter -and $serverBuildAfter -cne $checkoutBuild) {
-    $hint += "`nDer Server ($serverBuildAfter) entspricht nicht dem aktuellen Checkout ($checkoutBuild). Starte NETGRID erneut mit -RestartServer (startup_checkout_build_mismatch)."
   } elseif ($browserReady -and -not $webStatusAfter.BuildIdentity) {
     $hint += "`nDer Webclient liefert keine Buildkennung. Prüfe den gestarteten Webclient (startup_web_build_unavailable)."
   } elseif ($browserReady -and -not $buildsMatch) {
-    $hint += "`nServer ($serverBuildAfter) und Webclient ($($webStatusAfter.BuildIdentity)) melden unterschiedliche Builds. Starte NETGRID erneut mit -RestartServer (startup_build_mismatch)."
+    $code = if ($serverBuildAfter -cne $checkoutBuild) { 'startup_checkout_build_mismatch' } else { 'startup_build_mismatch' }
+    $hint += "`nNach $buildRetries automatischen Aktualisierungen stimmen die Versionen noch nicht überein ($code).`nLokale Version: $checkoutBuild`nServer: $serverBuildAfter`nWebclient: $($webStatusAfter.BuildIdentity)`nWarte, bis die Änderungen abgeschlossen sind, und öffne NETGRID erneut."
   }
   if (-not $serverReady -and $localServerStillRunning) {
     $hint += "`nDer Server antwortet lokal, war beim Start aber nicht rechtzeitig unter der LAN-Adresse erreichbar. Prüfe Startprotokolle und Netzwerkadresse (startup_server_lan_not_ready)."
