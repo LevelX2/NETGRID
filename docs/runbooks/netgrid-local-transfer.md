@@ -119,15 +119,44 @@ Fehlt die Buildkennung, meldet der Starter
 nach Ablauf der LAN-Bereitschaftsprüfung antwortet. Ein lokal antwortender
 Prozess allein begründet keinen Hinweis auf eine störende alte Instanz.
 
+## Gebündelter lokaler Spielserver
+
+Beim normalen Serverstart baut `scripts/build-local-server.mjs` aus
+`apps/server/src/index.ts` ein neues JavaScript-Modul. Der Spielserver und
+sein KI-Worker laden beide `apps/server/dist/local-server.mjs`. Der Starter
+wartet weiterhin auf die KI-Bereitschaft. Die native Bildbibliothek `sharp`
+wird aus dem Paket `@netgrid/card-images` geladen. Arbeitsverzeichnis des
+Servers bleibt `apps/server`. Benötigt werden Node 24 und die installierten
+Workspace-Abhängigkeiten.
+
+Jeder tatsächliche Serverneustart bündelt die aktuellen lokalen Quellen neu,
+auch bei unveränderter Commitkennung. Für Änderungen am laufenden Server
+`scripts/start-netgrid.ps1 -RestartServer` verwenden. Der Watch-Modus behält
+den TypeScript-Start mit Dateiüberwachung bei. Der Windows-Releasebuild
+bleibt ein eigener Ablauf.
+
+Das generierte Modul liegt im ignorierten `dist`-Ordner. Schlägt das
+Bündeln fehl, bricht der Start ab. Das letzte Modul wird in diesem Fall
+nicht ausgeführt. In `%TEMP%\netgrid\server.log` steht die Buildzeit
+(`local_server_built ms=…`) oder der Fehler (`local_server_build_failed`).
+
 ## Bereitschaft beim lokalen Entwicklungsstart
 
-Der Starter wartet für Server und Webclient jeweils bis zu 120 Sekunden auf
-eine HTTP-Antwort. Beim Kaltstart können das Laden der TypeScript-Quellen
-und die erste Next.js-Kompilierung länger als 35 Sekunden dauern. Sobald
-der jeweilige Dienst antwortet, läuft der Start sofort weiter. Die
-abschließende Prüfung der Zielseite verwendet weiterhin zehn Sekunden.
-Vor dem Öffnen des Browsers müssen Server, Webclient und Checkout denselben
-Build melden und die Browser-Origin sowie die Serverbindung stimmen.
+Ein eigenes Startfenster zeigt die aktuelle Phase und die gesamte Laufzeit,
+auch wenn die Desktop-Verknüpfung PowerShell minimiert startet. Die Meldungen
+stehen zusätzlich in der Konsole und mit Zeitstempel in `%TEMP%\netgrid\launcher.log`.
+Der Starter wartet für Spielserver und Webclient jeweils bis zu 180 Sekunden.
+Etwa alle 30 Sekunden zeigt er die Wartezeit für den aktuellen Dienst an.
+An der Zeitgrenze sendet er eine letzte Anfrage an dieselbe Adresse. Das gilt
+auch, wenn die vorherige Anfrage die Frist überschritten hat. Die Zielseite
+behält zehn Sekunden Prüffrist. Einzelne HTTP-Anfragen können jeweils bis zu
+vier Sekunden zusätzlich dauern. Antwortet ein Dienst früher, geht es sofort
+weiter. Beendet sich ein vom Starter gestarteter Prozess vorzeitig, meldet
+der Starter den Exitcode und beendet die Wartephase.
+
+Eine Antwort über Loopback dient bei fehlender LAN-Bereitschaft nur der
+Diagnose. Vor dem Öffnen des Browsers müssen Server, Webclient und Checkout
+denselben Build melden und die Browser-Origin sowie die Serverbindung stimmen.
 
 ## Neustart des Webclients
 
