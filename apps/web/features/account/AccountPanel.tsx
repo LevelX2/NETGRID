@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
@@ -75,7 +75,8 @@ export function AccountPanel({
     return (
       <section className="accountPanel">
         <div className="accountPanelHeader">
-          <div>
+          <div className="entryTitle">
+            <UserRound aria-hidden="true" size={22} />
             <p className="eyebrow">{t("signedIn")}</p>
             <h2>{accountSession.account.displayName}</h2>
           </div>
@@ -312,7 +313,8 @@ export function AccountPanel({
     return (
       <section className="accountPanel">
         <div className="accountPanelHeader">
-          <div>
+          <div className="entryTitle">
+            <UserRound aria-hidden="true" size={22} />
             <p className="eyebrow">{t("simpleMode")}</p>
             <h2>{t("chooseProfile")}</h2>
           </div>
@@ -367,7 +369,8 @@ export function AccountPanel({
   return (
     <section className="accountPanel">
       <div className="accountPanelHeader">
-        <div>
+        <div className="entryTitle">
+          <UserRound aria-hidden="true" size={22} />
           <p className="eyebrow">{t("profile")}</p>
           <h2>{t("guestOrAccount")}</h2>
         </div>

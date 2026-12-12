@@ -1326,6 +1326,16 @@
       "warnings": "Warnungen",
       "missing": "Ohne KI-Hinweise"
     },
+    "numeric": {
+      "cost": "Kosten",
+      "installCost": "Installkosten",
+      "memoryCost": "Speicher",
+      "strength": "Stärke",
+      "rezCost": "Rez-Kosten",
+      "trashCost": "Trashkosten",
+      "advancementRequirement": "Entwicklungsziel",
+      "agendaPoints": "Agenda-Punkte"
+    },
     "rarity": "Rarität",
     "rarityFilter": {
       "all": "Alle Raritäten",

@@ -917,6 +917,10 @@ die Panels nicht verbreitern oder über deren Rand schieben.
 In den Optionen können Titel und Schalter umbrechen. Die Auswahl der
 Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
 
+## Gemeinsame Gestaltung der Startseiten
+
+Die Startseiten teilen sich in `apps/web/app/styles/entry.css` die Farben für Day und Night, das Raster, die Leiterbahnen, die Navigationsleisten und die Schalter. Die Akzentfarbe markiert aktive Elemente. Violett kennzeichnet Runner, Blau die Korp. Die Seitenüberschriften verwenden das jeweilige Navigationssymbol im Sechseck. Im Deck-Editor kennzeichnen dunkle Kopfzeilen die einzelnen Bereiche. Kartenbilder und Eingabefelder liegen auf ruhigen Flächen. Diese Regeln sind auf die Startseiten begrenzt, damit das Spielbrett und seine Dialoge ihre eigene Gestaltung behalten.
+
 ## Spielstart
 
 Die Gestaltung in `apps/web/app/styles/match-start.css` verwendet die Seitenfarben des Spielbretts für Runner und Korp. Die Startnavigation bleibt auf kleinen Bildschirmen zweizeilig. Die Kontoauswahl lädt mit `aria-busy` am Formular. Gespeicherte Einstellungen werden weiterhin automatisch angewendet und aktualisiert. Am Spielstart entfällt die dauerhafte Speicher- und Rücksetzzeile.
