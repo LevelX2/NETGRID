@@ -1,3 +1,4 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -21,6 +22,14 @@ import { corpGlobalDefenseInstallRouteAssessment } from "../../corp/defense/corp
 import { CORP_DEFENSE_DOMAIN_SIGNAL_FACTS } from "../../corp/defense/defense-discovery-support";
 
 function load(key: string) {
+  return readCompactReplay(
+    new URL(
+      "./fixtures/meta-ten-repairs/508-" + key + ".json",
+      import.meta.url,
+    ),
+  );
+}
+function loadRecord(key: string) {
   return JSON.parse(
     readFileSync(
       new URL(`./fixtures/meta-ten-repairs/508-${key}.json`, import.meta.url),
@@ -32,12 +41,11 @@ function decide(
   cp: ReturnType<typeof load>,
   expectedOwner = "corp.defend_servers",
 ) {
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,
-    input.ownDeckSnapshot.deckSnapshotId,
+    input.ownDeckSnapshot!.deckSnapshotId,
     cp.runtime,
   );
   const result = chooseAiAction(input),
@@ -60,14 +68,34 @@ function decide(
 }
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([
-  ["g1d9", "c6"],
-  ["g4d81", "cq.c30v.c30v"],
-])("keeps current native future-effect ownership for %s", (key, actionId) =>
-  expect(decide(load(key)).actionId).toBe(actionId),
+  ["g1d9", "rd", "decline_rez"],
+  ["g4d81", "hq", "rez_ice"],
+] as const)(
+  "keeps current native future-effect ownership for %s",
+  (key, server, type) => {
+    const cp = load(key),
+      { playerView: view, legalActions } = cp.input;
+    const ice = view.servers
+      .find((s) => s.id === server)!
+      .ice.find((c) => c.definitionId === 489)!;
+    expect(view.run).toMatchObject({
+      attackedServerId: server,
+      phase: "approach_ice",
+    });
+    const offer = legalActions.find(
+      (a) => a.type === "rez_ice" && a.source === ice.instanceId,
+    );
+    expect(offer?.costs).toEqual([{ credits: 2 }]);
+    const decision = decide(cp);
+    const selected = legalActions.find((a) => a.actionId === decision.actionId);
+    expect(selected?.type).toBe(type);
+    if (type === "rez_ice") expect(selected).toBe(offer);
+    else expect(selected?.costs).toEqual([]);
+  },
 );
 it("uses the public actual HQ access destination on the physical Archives path and stops the native terminal access", () => {
   const cp = load("g29d316");
-  let state = load("g29d316-engine") as GameState;
+  let state = loadRecord("g29d316-engine") as GameState;
   expect(hashGameState(state)).toBe(cp.stateHash);
   // Current public-rig companion of the old state. Current run depth and all
   // exact post-rez/source quotes come from the Engine, including the override.
@@ -80,11 +108,24 @@ it("uses the public actual HQ access destination on the physical Archives path a
   cp.input.playerView = getPlayerView(state, "corp");
   cp.input.legalActions = getLegalActions(state, "corp");
   const original = structuredClone(cp);
-  delete original.input.playerView.run.accessServerOverride;
+  delete original.input.playerView.run!.accessServerOverride;
   delete original.input.playerView.corpCurrentCentralAccessQuote;
-  expect(decide(original).actionId).toBe("c6");
+  const declined = decide(original);
+  expect(
+    original.input.legalActions.find((a) => a.actionId === declined.actionId)
+      ?.type,
+  ).toBe("decline_rez");
   const decision = decide(cp);
-  expect(decision.actionId).toBe("cq.c2va.c2va");
+  const ice = cp.input.playerView.servers
+    .find((s) => s.id === "archives")!
+    .ice.find((c) => c.definitionId === 464)!;
+  expect(
+    cp.input.legalActions.find((a) => a.actionId === decision.actionId),
+  ).toMatchObject({
+    type: "rez_ice",
+    source: ice.instanceId,
+    costs: [{ credits: 4 }],
+  });
   const before = getPlayerView(state, "runner").own.agendaPoints;
   for (const side of ["corp", "runner"] as const) {
     const view = getPlayerView(state, side);
@@ -131,7 +172,7 @@ it("binds possible off-server paths to real current own agenda exposure, without
     accessServerIds: ["hq"],
   });
   const action = positive.legalActions.find(
-    (a: { type: string; source: string; payload?: { serverId?: string } }) =>
+    (a) =>
       a.type === "install_card" &&
       a.payload?.serverId === "archives" &&
       positive.playerView.own.gripOrHq.some(
@@ -139,7 +180,7 @@ it("binds possible off-server paths to real current own agenda exposure, without
           c.instanceId === a.source && c.definitionId === 462,
       ),
   );
-  expect(action).toBeDefined();
+  if (!action) throw Error("No Archives installation offered");
   const candidate = buildActionSemanticCandidates({
     legalActions: [action],
     observerSide: "corp",
@@ -189,7 +230,7 @@ it("binds possible off-server paths to real current own agenda exposure, without
     readCorpPublicOffServerAccessThreat(missing, "archives"),
   ).toBeUndefined();
   const stale = structuredClone(positive);
-  stale.playerView.corpCentralAccessQuotes[0].stateVersion--;
+  stale.playerView.corpCentralAccessQuotes![0]!.stateVersion--;
   expect(
     readCorpPublicOffServerAccessThreat(stale, "archives"),
   ).toBeUndefined();
@@ -205,7 +246,7 @@ it("binds possible off-server paths to real current own agenda exposure, without
     accessServerIds: [],
   });
   const hidden = structuredClone(positive);
-  hidden.playerView.opponent.rig.forEach(
+  hidden.playerView.opponent.rig!.forEach(
     (card: { known: boolean }) => (card.known = false),
   );
   expect(readCorpPublicOffServerAccessThreat(hidden, "archives")).toEqual({
@@ -215,7 +256,7 @@ it("binds possible off-server paths to real current own agenda exposure, without
   // The current authored fixture has a complete, explicitly empty Heap.
   // Deliberately declare an unmatched physical discard count for the negative.
   expect(negative.playerView.opponent.discardCount).toBe(
-    negative.playerView.opponent.discardCards.length,
+    negative.playerView.opponent.discardCards!.length,
   );
   const incompleteHeap = structuredClone(negative);
   incompleteHeap.playerView.opponent.discardCount++;
@@ -240,7 +281,7 @@ it("uses the current breach destination and validates the public DTO destination
   const cp = load("g29d316"),
     input = cp.input;
   expect(corpCurrentRunAccessServerId(input)).toBe("hq");
-  input.playerView.run.breach = {
+  input.playerView.run!.breach = {
     breachId: "b",
     serverId: "rd",
     currentIndex: 0,
@@ -248,7 +289,8 @@ it("uses the current breach destination and validates the public DTO destination
     completed: false,
   };
   expect(corpCurrentRunAccessServerId(input)).toBe("rd");
-  input.playerView.run.accessServerOverride = "nonexistent";
+  // @ts-expect-error Verify rejection of a destination outside the server ID domain.
+  input.playerView.run!.accessServerOverride = "nonexistent";
   expect(() => buildAiDecisionInputDto(input)).toThrow(
     "Invalid Engine public run access destination.",
   );

@@ -1,3 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -10,11 +12,18 @@ import type { GameState, LegalAction } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 import { applyDeterministicEngineStep } from "../current-engine-step.test-support";
 
 function load(key: string) {
+  return readCompactReplay(
+    new URL(
+      "./fixtures/meta-ten-repairs/510-" + key + ".json",
+      import.meta.url,
+    ),
+  );
+}
+function loadRecord(key: string) {
   return JSON.parse(
     readFileSync(
       new URL(`./fixtures/meta-ten-repairs/510-${key}.json`, import.meta.url),
@@ -24,12 +33,11 @@ function load(key: string) {
 }
 function native(key: string) {
   const cp = load(key);
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,
-    input.ownDeckSnapshot.deckSnapshotId,
+    input.ownDeckSnapshot!.deckSnapshotId,
     cp.runtime,
   );
   return { cp, input };
@@ -69,7 +77,7 @@ it.each(["g13d70", "g22d65", "g29d120", "g38d80"])(
     );
     expect(input.playerView.run).toBeUndefined();
     const source = input.playerView.servers
-      .flatMap((s: { ice: any[] }) => s.ice)
+      .flatMap((s) => s.ice)
       .find(
         (c: { instanceId: string; effectiveRunQuote?: unknown }) =>
           c.effectiveRunQuote &&
@@ -78,17 +86,19 @@ it.each(["g13d70", "g22d65", "g29d120", "g38d80"])(
       )!;
     expect(source.rezzed).toBe(true);
     expect(source.effectivePostRezRunQuote).toBeUndefined();
-    expect(decision.actionId).toBe("cn");
+    const { action } = expectCurrentPlanBinding(input, decision, {
+      root: "corp.defend_servers",
+      executor: "corp.defend_servers",
+    });
+    expect(action.type).toBe("resolve_choice");
     expect(decision.selectedChoices).toEqual({
-      choiceId: input.playerView.pendingChoice.choiceId,
-      selectedOptionIds: input.playerView.pendingChoice.options.map(
+      choiceId: input.playerView.pendingChoice!.choiceId,
+      selectedOptionIds: input.playerView.pendingChoice!.options.map(
         (o: { id: string }) => o.id,
       ),
     });
-    expect(decision.decisionDebug!.planFirstDecision!.rootPlanInstanceId).toBe(
-      "penw02zfrkklof54c2nuye5att",
-    );
-    const before = load(key + "-engine") as GameState;
+
+    const before = loadRecord(key + "-engine") as GameState;
     expect(hashGameState(before)).toBe(cp.stateHash);
     const completion = getPlayerView(before, "corp").publicEvents.at(-1)!;
     expect(input.eventTail.at(-1)?.publicPayload).toMatchObject({
@@ -112,7 +122,7 @@ it.each(["g13d70", "g22d65", "g29d120", "g38d80"])(
       expect(result.state.runner.grip.length).toBe(
         before.runner.grip.length - 2,
       );
-      const hardware = input.playerView.pendingChoice.options[0].value;
+      const hardware = input.playerView.pendingChoice!.options[0]!.value;
       expect(result.state.runner.rig.hardware).not.toContain(hardware);
       expect(result.state.runner.heap).toContain(hardware);
       return hashGameState(result.state);
@@ -122,6 +132,7 @@ it.each(["g13d70", "g22d65", "g29d120", "g38d80"])(
 );
 
 it.each([
+  "valid",
   "missing",
   "source",
   "definition",
@@ -137,23 +148,22 @@ it.each([
   "option_binding",
   "cost",
 ])(
-  "rejects corrupt current rezzed-source facts without quote substitution: %s",
+  "requires valid current rezzed-source facts despite a complete hypothetical quote: %s",
   (kind) => {
     const { input } = native("g13d70");
-    const choice = input.playerView.pendingChoice;
-    const payload = input.eventTail.at(-1).publicPayload;
+    const choice = input.playerView.pendingChoice!;
+    const payload = input.eventTail.at(-1)!.publicPayload;
     const source = input.playerView.servers
-      .flatMap((s: { ice: any[] }) => s.ice)
-      .find(
-        (c: { instanceId: string }) =>
-          payload.traceSourceCardInstanceId === c.instanceId,
-      )!;
-    const current = source.effectiveRunQuote;
+      .flatMap((s) => s.ice)
+      .find((c) => payload.traceSourceCardInstanceId === c.instanceId)!;
+    const current = source.effectiveRunQuote!;
     // Even a complete hypothetical quote is not authority for an actually rezzed source.
     const derezzed = load("temporary-derez")
-      .input.playerView.servers.flatMap((s: { ice: any[] }) => s.ice)
-      .find((c: { instanceId: string }) => c.instanceId === "c2px");
-    const hypothetical = structuredClone(derezzed.effectivePostRezRunQuote);
+      .input.playerView.servers.flatMap((s) => s.ice)
+      .find((c) => c.definitionId === 440)!;
+    const hypothetical = structuredClone(derezzed.effectivePostRezRunQuote!);
+    if (!hypothetical.complete)
+      throw Error("Expected a complete post-rez quote");
     hypothetical.cardId = source.instanceId;
     hypothetical.targetServerId = "rd";
     hypothetical.projectedServerId = "rd";
@@ -162,34 +172,59 @@ it.each([
     source.effectivePostRezRunQuote = hypothetical;
     if (kind === "missing") delete source.effectiveRunQuote;
     if (kind === "source") current.iceInstanceId = "absent-source";
-    if (kind === "definition") current.iceDefinitionId = "absent-definition";
+    if (kind === "definition") current.iceDefinitionId = 441;
+    const sub = current.subroutines[0]!;
+    const effect = sub.traceSuccessEffect;
+    if (effect?.type !== "end_run_trash_hardware_and_unpreventable_meat_damage")
+      throw Error("Expected hardware trash and meat damage");
     if (kind === "effect")
-      current.subroutines[0].traceSuccessEffect = { type: "none" };
-    if (kind === "amount") current.subroutines[0].traceSuccessEffect.amount = 0;
+      sub.traceSuccessEffect = { type: "add_tag", amount: 2 };
+    if (kind === "amount") effect.amount = 0;
     if (kind === "subroutine") payload.traceSourceSubroutineIndex = 9;
     if (kind === "unknown_rez") delete source.rezzed;
     if (kind === "event")
-      input.eventTail.at(-1).publicPayload.traceStep = "corp_bid";
-    if (kind === "trace_id") payload.traceId++;
+      input.eventTail.at(-1)!.publicPayload.traceStep = "corp_bid";
+    if (kind === "trace_id") {
+      if (typeof payload.traceId !== "number") throw Error("Missing trace ID");
+      payload.traceId++;
+    }
     if (kind === "trace_outcome")
-      input.eventTail.at(-1).publicPayload.traceSuccessful = false;
+      input.eventTail.at(-1)!.publicPayload.traceSuccessful = false;
     if (kind === "choice_state") choice.stateVersion--;
-    if (kind === "action_state") input.legalActions[0].expiresAtStateVersion--;
-    if (kind === "option_binding")
-      input.legalActions[0].choiceRequirements[0].optionIds[0] =
-        "absent-option";
+    const resolve = input.legalActions.find(
+      (a) =>
+        a.type === "resolve_choice" &&
+        a.choiceRequirements?.some((r) => r.choiceId === choice.choiceId),
+    )!;
+    const requirement = resolve.choiceRequirements!.find(
+      (r) => r.choiceId === choice.choiceId,
+    )!;
+    expect(requirement.optionIds).toEqual(choice.options.map((o) => o.id));
+    if (kind === "action_state") resolve.expiresAtStateVersion--;
+    if (kind === "option_binding") requirement.optionIds![0] = "absent-option";
     if (kind === "cost")
-      delete input.playerView.opponent.rig.find(
-        (c: { type: string }) => c.type === "hardware",
-      ).installCost;
-    expect(() => chooseAiAction(input)).toThrow(PlanResolutionFailure);
+      delete input.playerView.opponent.rig!.find((c) => c.type === "hardware")!
+        .installCost;
+    if (kind === "valid") {
+      const decision = chooseAiAction(input);
+      const { action } = expectCurrentPlanBinding(input, decision, {
+        root: "corp.defend_servers",
+        executor: "corp.defend_servers",
+      });
+      expect(action).toBe(resolve);
+      expect(decision.selectedChoices?.choiceId).toBe(choice.choiceId);
+      return;
+    }
+    expect(() => chooseAiAction(input)).toThrow(
+      expect.objectContaining({ code: "window_origin_missing" }),
+    );
   },
 );
 
 it("removes imaginary protection and selects the existing funded advance at g7d343", () => {
   const key = "g7d343";
   const { cp, input, decision } = assertOwnedDecision(key, "corp.score_agenda");
-  const before = load(key + "-before").decision;
+  const before = loadRecord(key + "-before").decision;
   expect(before.decisionDebug.planFirstDecision.selectedPlan.moduleId).toBe(
     "corp.score_agenda",
   );
@@ -199,7 +234,7 @@ it("removes imaginary protection and selects the existing funded advance at g7d3
       (action: LegalAction) => action.actionId === decision.actionId,
     )?.type,
   ).toBe("advance_card");
-  const state = load(key + "-engine") as GameState;
+  const state = loadRecord(key + "-engine") as GameState;
   expect(hashGameState(state)).toBe(cp.stateHash);
   expect(
     getLegalActions(state, "corp").some(
@@ -216,23 +251,35 @@ it("removes imaginary protection and selects the existing funded advance at g7d3
 });
 
 it("keeps the existing native score campaign ahead of optional agenda-flood installs", () => {
-  const { input, decision } = assertOwnedDecision("g11d307", "corp.score_agenda");
-  const state = load("g11d307-engine") as GameState;
-  const action = input.legalActions.find((a: LegalAction) => a.actionId === decision.actionId)!;
+  const { input, decision } = assertOwnedDecision(
+    "g11d307",
+    "corp.score_agenda",
+  );
+  const state = loadRecord("g11d307-engine") as GameState;
+  const action = input.legalActions.find(
+    (a: LegalAction) => a.actionId === decision.actionId,
+  )!;
   expect(action.type).toBe("advance_card");
-  const remote = state.corp.servers.find(s => s.root.includes(action.source))!;
+  const remote = state.corp.servers.find((s) =>
+    s.root.includes(action.source),
+  )!;
   expect(remote).toBeDefined();
   const agenda = state.cardInstances[action.source]!;
   expect(agenda.definitionId).toBe(416);
   const pf = decision.decisionDebug!.planFirstDecision!;
-  expect(pf.selectedPlan?.dedupeKey).toBe(`agenda:${action.source}:${remote.id}`);
+  expect(pf.selectedPlan?.dedupeKey).toBe(
+    `agenda:${action.source}:${remote.id}`,
+  );
   const applied = applyAction(state, {
-    matchId: state.matchId, side: "corp", actionId: action.actionId,
+    matchId: state.matchId,
+    side: "corp",
+    actionId: action.actionId,
     clientKnownStateVersion: state.stateVersion,
   });
   if (!applied.ok) throw Error(applied.error.message);
-  expect(applied.state.cardInstances[action.source]!.advancementCounters)
-    .toBe(agenda.advancementCounters + 1);
+  expect(applied.state.cardInstances[action.source]!.advancementCounters).toBe(
+    agenda.advancementCounters + 1,
+  );
   expect(applied.state.corp.hq).toEqual(state.corp.hq);
 });
 
@@ -241,14 +288,18 @@ it("keeps a genuinely funded same-turn advancement and score project", () => {
     "g30d334",
     "corp.score_agenda",
   );
-  expect(decision.actionId).toBe(load("g30d334-before").decision.actionId);
+  expect(decision.actionId).toBe(
+    loadRecord("g30d334-before").decision.actionId,
+  );
   expect(
     input.legalActions.find(
       (action: LegalAction) => action.actionId === decision.actionId,
     )?.type,
   ).toBe("advance_card");
-  let state = load("g30d334-engine") as GameState;
-  for (const row of load("funded-score-finite-control").rows) {
+  let state = loadRecord("g30d334-engine") as GameState;
+  const rows = loadRecord("funded-score-finite-control").rows;
+  expect(rows[0].actionId).toBe(decision.actionId);
+  for (const row of rows) {
     expect(row.targets).toBeUndefined();
     const request = {
       matchId: state.matchId,
@@ -270,8 +321,12 @@ it.each([
 ])(
   "replays the finite legal held-agenda control %s without inventing a whole winner",
   (key) => {
-    let state = load("g7d343-engine") as GameState;
-    for (const row of load(key).steps) {
+    let state = loadRecord("g7d343-engine") as GameState;
+    const held = state.corp.hq.find(
+      (id) => state.cardInstances[id]!.definitionId === 403,
+    );
+    if (!held) throw Error("Missing held agenda in HQ");
+    for (const row of loadRecord(key).steps) {
       expect(row.targets).toBeUndefined();
       const request = {
         matchId: state.matchId,
@@ -286,7 +341,7 @@ it.each([
     }
     expect(getPlayerView(state, "runner").own.agendaPoints).toBe(6);
     expect(getPlayerView(state, "corp").own.agendaPoints).toBe(0);
-    expect(state.corp.hq).toContain("c2hq");
+    expect(state.corp.hq).toContain(held);
     expect(state.corp.servers.some((s) => s.id === "r2")).toBe(false);
     expect(state.winner).toBeNull();
   },
