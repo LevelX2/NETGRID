@@ -1,4 +1,4 @@
-import type { CanonicalCapabilityId, RunId } from "./index";
+import type { CanonicalCapabilityId, RunId } from "./identifiers";
 
 /** Conditional current-board facts, not a future LegalAction or opponent-turn guarantee. */
 export type CorpArchivesRecyclingBudget = {

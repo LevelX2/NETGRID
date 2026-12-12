@@ -1,12 +1,6 @@
-import type {
-  MatchEventId,
-  PlayerView,
-  PublicGameEvent,
-  Side,
-  StateHash,
-  TraceRulesProfile,
-  Winner,
-} from "./index";
+import type { MatchEventId, StateHash } from "./identifiers";
+import type { PlayerView, PublicGameEvent } from "./index";
+import type { Side, TraceRulesProfile, Winner } from "./game-types";
 import type {
   ApiLobbyPresentationDescriptor,
   ApiUserErrorPayload,

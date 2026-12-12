@@ -1,4 +1,4 @@
-import type { CardDefinitionId, CardInstanceId } from "./index";
+import type { CardDefinitionId, CardInstanceId } from "./identifiers";
 
 /** Count-only, actor-private receipt after the real activation cost owner. */
 export type CorpActivatedDrawQuote = {

@@ -1,9 +1,6 @@
-import type {
-  CardDefinitionId,
-  CardInstanceId,
-  ServerId,
-  VisibleEffectiveIceRunQuote,
-} from "./index";
+import type { CardDefinitionId, CardInstanceId } from "./identifiers";
+import type { ServerId } from "./server-ids";
+import type { VisibleEffectiveIceRunQuote } from "./index";
 
 export type CorpRepairedActiveIceFact = {
   instanceId: CardInstanceId;

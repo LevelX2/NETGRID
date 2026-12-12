@@ -1,4 +1,8 @@
-import type { CanonicalCapabilityId, CardDefinitionId, RunId } from "./index";
+import type {
+  CanonicalCapabilityId,
+  CardDefinitionId,
+  RunId,
+} from "./identifiers";
 
 export const CORP_RESTRICTED_CREDIT_ROUTE_QUOTE_VERSION =
   "corp-restricted-credit-route-v1" as const;

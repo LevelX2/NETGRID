@@ -1,4 +1,4 @@
-import type { RunId } from "./index";
+import type { RunId } from "./identifiers";
 import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 
 /** Actor-private current option, after the real run-payment owner and before effects. */

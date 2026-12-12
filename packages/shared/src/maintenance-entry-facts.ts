@@ -1,6 +1,5 @@
+import type { CardDefinitionId, CardInstanceId } from "./identifiers";
 import type {
-  CardDefinitionId,
-  CardInstanceId,
   VisibleCard,
   VisibleEffectiveIceRunQuote,
   VisibleCorpRezCostQuote,

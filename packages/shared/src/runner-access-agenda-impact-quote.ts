@@ -1,4 +1,5 @@
-import type { CardInstanceId, ServerId } from "./index";
+import type { CardInstanceId } from "./identifiers";
+import type { ServerId } from "./server-ids";
 
 export type RunnerAccessAgendaImpactQuote = {
   schemaVersion: "runner-access-agenda-impact-v1";

@@ -2,10 +2,10 @@ import type {
   ChoiceRequirement,
   LegalAction,
   PlayerView,
-  Side,
   VisibleChoiceOption,
   VisibleChoiceRequest,
 } from "./index";
+import type { Side } from "./game-types";
 import { isRemoteServerId, type ServerId } from "./server-ids";
 
 export type MatchActionId = number;

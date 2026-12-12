@@ -1,4 +1,4 @@
-import type { CardDefinitionId, CardInstanceId, RunId } from "./index";
+import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
 
 export type CorpAccessDamagePaymentOutcome = {
   runnerGripCardsLost: number;

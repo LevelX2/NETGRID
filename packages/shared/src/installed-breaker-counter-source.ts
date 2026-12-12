@@ -1,4 +1,4 @@
-import type { CardInstanceId, RunId } from "./index";
+import type { CardInstanceId, RunId } from "./identifiers";
 
 export const INSTALLED_BREAKER_COUNTER_SOURCE =
   "subroutine.installed_breaker_strength_counter";

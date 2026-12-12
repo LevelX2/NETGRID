@@ -2,7 +2,8 @@ import type {
   CorpBoardRunProjection,
   CorpRunStartIceMoveTarget,
 } from "./corp-board-run-projection";
-import type { CardDefinitionId, CardInstanceId, ServerId } from "./index";
+import type { CardDefinitionId, CardInstanceId } from "./identifiers";
+import type { ServerId } from "./server-ids";
 
 export type CorpRootRezPreparationReceiver = {
   cardInstanceId: CardInstanceId;

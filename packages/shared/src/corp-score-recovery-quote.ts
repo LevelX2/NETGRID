@@ -1,4 +1,4 @@
-import type { CardDefinitionId } from "./index";
+import type { CardDefinitionId } from "./identifiers";
 
 /** Own-side facts for one current Archives recovery action, not future actions. */
 export type CorpScoreRecoveryQuote = Readonly<{

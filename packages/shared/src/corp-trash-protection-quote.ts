@@ -1,9 +1,5 @@
-import type {
-  CardDefinitionId,
-  CardInstanceId,
-  ServerId,
-  RunId,
-} from "./index";
+import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
+import type { ServerId } from "./server-ids";
 
 export type CorpTrashProtectionQuote = {
   schemaVersion: "corp-trash-protection-v1";

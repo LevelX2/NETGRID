@@ -1,4 +1,5 @@
-import type { CardInstanceId, CardDefinitionId, TimingPointId } from "./index";
+import type { CardInstanceId, CardDefinitionId } from "./identifiers";
+import type { TimingPointId } from "./game-types";
 
 /** Count-only upper bounds across the current effect's finite installation choices.
  * No card identities from future draws and no future LegalActions are projected. */

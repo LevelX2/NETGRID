@@ -1,4 +1,9 @@
-import type { CardDefinitionId, CardInstanceId, RunId, TraceId } from "./index";
+import type {
+  CardDefinitionId,
+  CardInstanceId,
+  RunId,
+  TraceId,
+} from "./identifiers";
 import {
   isDamageRandomSource,
   type DamageRandomSource,

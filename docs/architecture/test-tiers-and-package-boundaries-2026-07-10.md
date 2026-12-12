@@ -576,6 +576,14 @@ welche anderen NETGRID-Pakete eine Schicht direkt importieren darf.
 | `engine`                 | `cards/engine`, `shared`                                                 |
 | `ai`                     | `cards/planning`, `catalog`, `decks`, `engine`, `runtime-data`, `shared` |
 
+Der öffentliche Einstieg für Shared bleibt `@netgrid/shared`. Innerhalb
+von `packages/shared/src/` kommen Spielgrundtypen wie Seite, Phase und
+Aktionsart direkt aus `game-types.ts`, Kennungen und ihre Prüfungen aus
+`identifiers.ts` und Fortkennungen aus `server-ids.ts`. So können auch
+Zufallsquellen Run- und Kartenkennungen prüfen, ohne beim Laden erneut den
+öffentlichen Einstieg aufzurufen. Die drei Grundmodule sind unabhängig von
+Spielzustand, Spieleransicht und den übrigen Paketmodulen.
+
 Normale Webclient-Module erhalten Spielinformationen über die Sicht der
 jeweiligen Seite. Der Guard sperrt direkte Engine-, KI- und Katalogimporte
 und erlaubt für Kartenspezifikationen den Einstieg `@netgrid/cards/public`.

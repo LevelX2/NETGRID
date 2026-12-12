@@ -1,4 +1,4 @@
-import type { CardDefinitionId, CardInstanceId, RunId } from "./index";
+import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
 import type { CorpAccessTrashPrice } from "./maintenance-access-quote";
 import type { MaintenanceEntryFacts } from "./maintenance-entry-facts";
 export type CorpMaintenanceReceiverFunction = {

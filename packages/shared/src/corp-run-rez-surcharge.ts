@@ -1,4 +1,4 @@
-import type { CardDefinitionId } from "./index";
+import type { CardDefinitionId } from "./identifiers";
 
 export type CorpRunRezSurchargeDefinition =
   | { kind: "matching_printed_rez_cost" }

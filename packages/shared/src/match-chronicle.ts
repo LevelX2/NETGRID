@@ -1,5 +1,5 @@
 import type { ApiChronicleDeltaMessage, ApiSidePayload } from "./api-contracts";
-import type { MatchEventId, StateHash } from "./index";
+import type { MatchEventId, StateHash } from "./identifiers";
 
 export const SIDE_PAYLOAD_EVENT_TAIL_LIMIT = 80;
 

@@ -1,9 +1,5 @@
-import type {
-  CardDefinitionId,
-  CardInstanceId,
-  RunId,
-  ServerId,
-} from "./index";
+import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
+import type { ServerId } from "./server-ids";
 export type CorpMaintenanceAccessFrame = {
   schemaVersion: "corp-maintenance-access-quote-v1";
   visibility: "corp_private";

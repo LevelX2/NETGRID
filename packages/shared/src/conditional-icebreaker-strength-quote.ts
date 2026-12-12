@@ -1,4 +1,4 @@
-import type { CardDefinitionId, CardInstanceId } from "./index";
+import type { CardDefinitionId, CardInstanceId } from "./identifiers";
 
 /** Additive contributions under the current board's encounter assumption.
  * No future lifecycle choice or changed counter is included. */

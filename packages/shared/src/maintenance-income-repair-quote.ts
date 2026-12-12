@@ -2,7 +2,7 @@ import type {
   CanonicalCapabilityId,
   CardDefinitionId,
   CardInstanceId,
-} from "./index";
+} from "./identifiers";
 
 /** Current repair and restored unconditional income function. Later activations
  * remain conditional on a fresh Engine offer; this receipt grants no credits. */

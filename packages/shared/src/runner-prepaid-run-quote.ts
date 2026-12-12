@@ -2,8 +2,8 @@ import type {
   CanonicalCapabilityId,
   CardDefinitionId,
   CardInstanceId,
-  ServerId,
-} from "./index";
+} from "./identifiers";
+import type { ServerId } from "./server-ids";
 
 /** Current Engine receipt for an atomic source shutdown, income and run route.
  * The remaining normal-credit value is a guaranteed lower bound: optional

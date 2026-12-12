@@ -2,9 +2,9 @@ import type {
   CanonicalCapabilityId,
   CardDefinitionId,
   CardInstanceId,
-  ChoiceRequest,
   RunId,
-} from "./index";
+} from "./identifiers";
+import type { ChoiceRequest } from "./index";
 import type { ServerId } from "./server-ids";
 
 export const RUNNER_RUN_START_EXPOSURE_SOURCE = "runner_run_start.expose_ice";

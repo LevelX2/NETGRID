@@ -1,4 +1,5 @@
-import type { LegalAction, PlayerView, RunId } from "./index";
+import type { LegalAction, PlayerView } from "./index";
+import type { RunId } from "./identifiers";
 import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 
 /** Actor-private facts after the current native install, before encounter entry. */

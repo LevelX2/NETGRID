@@ -1,4 +1,5 @@
-import type { DamageType, VisibleCard, PlayerView } from "./index";
+import type { DamageType } from "./game-types";
+import type { VisibleCard, PlayerView } from "./index";
 
 /** Conditional on this exact source payment. Packet discards, drawn identities,
  * later prevention and new Corp responses remain unchosen. */
