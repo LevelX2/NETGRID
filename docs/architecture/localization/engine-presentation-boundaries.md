@@ -544,6 +544,28 @@ erforderlich. Die normale Pflichtziehung bleibt ein eigener Eintrag.
 
 ## Semantische Chronikdetails und Regressionen
 
+Der öffentliche Einstieg bleibt `apps/web/app/chronicle.ts`. Die Module in
+`apps/web/app/chronicle/` teilen die Darstellung nach Aufgaben auf.
+
+- `projection.ts` ordnet zusammengehörige Ereignisse zu und entscheidet, welche
+  Einträge entfallen. `grouping.ts` liefert die Zug- und Rungruppen.
+- `event.ts` wählt bei vorhandenem Übersetzer `localized-event.ts`. Dieser Weg
+  nutzt weiterhin die übersetzten Detailtexte aus `chronicle-detail-presentation.ts`
+  im übergeordneten Verzeichnis. Ohne Übersetzer bereitet `event-facts.ts`
+  die Angaben für einen Eintrag vor. `actions.ts` wählt die Darstellung nach
+  Aktion und prüft bei `resolve_choice` die Auswahlarten in fester Reihenfolge.
+  Nur die erste passende Beschreibung wird angewandt.
+- `card-titles.ts` bindet Kartennamen an den übergebenen Katalog. Beide Wege
+  verwenden `card-details.ts` für die sichtbaren Kartenfelder. Bei verdeckten
+  Einträgen entfallen Kennung, Titel, Text und Detailzeilen der Karte. Nach
+  Ergänzung der übersetzten Details wird die Sichtbarkeit erneut geprüft.
+- `effects.ts` verarbeitet die Folgeeffekte. Die Texte stehen in `effect.ts`
+  und `localized-effect.ts`. Die Sichtbarkeit einzelner Effekte prüft
+  `chronicleEffectVisibility` in `effect-outcomes.ts`.
+
+Die thematische Prüfung läuft mit `corepack pnpm --filter @netgrid/web test chronicle`.
+Sie umfasst die direkte Formatierung, den Sprachkorpus und die gerenderte Chronik.
+
 Zufallsbasierte Brechversuche verwenden ausschließlich den aktuellen
 `randomBreakOutcomeKind`-/`randomBreakOutcomeRoll`-/
 `randomBreakOutcomeSuccess`-/`randomBreakOutcomeDamageAmount`-Vertrag.

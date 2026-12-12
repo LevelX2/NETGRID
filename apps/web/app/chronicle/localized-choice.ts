@@ -1,0 +1,213 @@
+import type { Side } from "@netgrid/shared";
+import type { ChronicleTranslate, ChronicleItem } from "./types";
+import { semanticChronicleSubject } from "./wording";
+import {
+  numberValue,
+  payloadBooleanValue,
+  payloadNumberValue,
+} from "./payload";
+import { tagGainAmountFromPublicPayload } from "./damage-and-tags";
+
+export function semanticTraceChoicePresentation(
+  payload: Record<string, unknown>,
+  side: Side,
+  actor: Side | undefined,
+  isAi: boolean,
+  translate: ChronicleTranslate,
+): { title: string; description?: string; chips: string[] } | undefined {
+  if (
+    (payload.traceRulesProfile === "classic_blind" ||
+      payload.traceRulesProfile === "classic_blind_corp_ties") &&
+    payload.traceBidsRevealed === false
+  ) {
+    const subject = semanticChronicleSubject(actor, side, isAi, translate);
+    return {
+      title: translate(
+        actor === side ? "trace.blindBidYou" : "trace.blindBidOther",
+        { subject },
+      ),
+      chips: [translate("trace.label"), translate("trace.blindBidChip")],
+    };
+  }
+  if (payload.traceStep === "corp_bid") {
+    const corpBid = numberValue(payload.corpBid) ?? 0;
+    const traceValue = numberValue(payload.traceValue);
+    const runnerLink = numberValue(payload.runnerLink);
+    const subject = semanticChronicleSubject(actor, side, isAi, translate);
+    return {
+      title: translate(actor === side ? "trace.bidYou" : "trace.bidOther", {
+        subject,
+        amount: corpBid,
+      }),
+      ...(traceValue !== undefined
+        ? {
+            description: translate(
+              runnerLink !== undefined
+                ? "trace.bidStatusWithLink"
+                : "trace.bidStatus",
+              {
+                traceValue,
+                ...(runnerLink !== undefined ? { runnerLink } : {}),
+              },
+            ),
+          }
+        : {}),
+      chips: [
+        translate("trace.label"),
+        translate("trace.corpBidChip", { amount: corpBid }),
+        ...(traceValue !== undefined
+          ? [translate("trace.valueChip", { value: traceValue })]
+          : []),
+        ...(runnerLink !== undefined
+          ? [translate("trace.linkChip", { value: runnerLink })]
+          : []),
+      ],
+    };
+  }
+
+  if (
+    (payload.traceStep !== "runner_bid" &&
+      payload.traceStep !== "post_bid_link") ||
+    typeof payload.traceSuccessful !== "boolean"
+  )
+    return undefined;
+  const corpBid = numberValue(payload.corpBid) ?? 0;
+  const runnerBid = numberValue(payload.runnerBid) ?? 0;
+  const traceValue = numberValue(payload.traceValue);
+  const runnerStrength = numberValue(payload.runnerStrength);
+  const tagsAdded = tagGainAmountFromPublicPayload(payload);
+  const successful = payload.traceSuccessful === true;
+  const runEnded =
+    payload.runnerRunEnded === true || payload.fangRunEnded === true;
+  const runLockCreditCost = numberValue(payload.runnerRunLockCreditCost);
+  const corpLabel =
+    side === "corp" ? translate("actor.you") : translate("side.corp");
+  const runnerLabel =
+    side === "runner" ? translate("actor.you") : translate("side.runner");
+  const outcome = translate(
+    successful ? "trace.successful" : "trace.unsuccessful",
+  );
+  const tagOutcome =
+    tagsAdded > 0
+      ? translate(side === "runner" ? "trace.tagsYou" : "trace.tagsRunner", {
+          amount: tagsAdded,
+        })
+      : undefined;
+  const bidDescription = translate("trace.payments", {
+    corp: corpLabel,
+    corpBid,
+    runner: runnerLabel,
+    runnerBid,
+  });
+  return {
+    title: translate(tagOutcome ? "trace.resolvedWithTags" : "trace.resolved", {
+      traceValue: traceValue ?? translate("trace.strengthUnknown"),
+      runnerStrength: runnerStrength ?? translate("trace.strengthUnknown"),
+      outcome,
+      ...(tagOutcome ? { tagOutcome } : {}),
+    }),
+    ...(traceValue !== undefined && runnerStrength !== undefined
+      ? {
+          description: `${bidDescription} ${translate(
+            runEnded && runLockCreditCost !== undefined
+              ? "trace.resolvedStatusWithRunLock"
+              : runEnded
+                ? "trace.resolvedStatusRunEnded"
+                : "trace.resolvedStatus",
+            {
+              traceValue,
+              runnerStrength,
+              ...(runLockCreditCost !== undefined ? { runLockCreditCost } : {}),
+            },
+          )}`,
+        }
+      : { description: bidDescription }),
+    chips: [
+      translate("trace.label"),
+      translate("trace.corpBidChip", { amount: corpBid }),
+      translate("trace.runnerBidChip", { amount: runnerBid }),
+      ...(traceValue !== undefined && runnerStrength !== undefined
+        ? [
+            translate("trace.resultChip", {
+              traceValue,
+              runnerStrength,
+            }),
+          ]
+        : []),
+      outcome,
+      ...(tagsAdded > 0
+        ? [translate("effect.tagsAddedChip", { amount: tagsAdded })]
+        : []),
+      ...(runEnded ? [translate("trace.runEndedChip")] : []),
+      ...(runEnded && runLockCreditCost !== undefined
+        ? [translate("trace.runLockChip", { amount: runLockCreditCost })]
+        : []),
+    ],
+  };
+}
+
+export function semanticSocialEngineeringChoicePresentation(
+  payload: Record<string, unknown>,
+  subject: string,
+  server: string,
+  translate: ChronicleTranslate,
+): Pick<
+  ChronicleItem,
+  "title" | "description" | "chips" | "category" | "visibility"
+> {
+  const card = "Social Engineering";
+  const base = {
+    chips: [card],
+    category: "card" as const,
+    visibility: "public" as const,
+  };
+  if (payloadBooleanValue(payload, "autoPassChosenIce") === true) {
+    const position = payloadNumberValue(payload, "chosenIcePosition");
+    if (position !== undefined && Number.isInteger(position) && position >= 0) {
+      return {
+        ...base,
+        category: "run",
+        title: translate("socialEngineering.targetChosen", {
+          subject,
+          server,
+          number: position + 1,
+        }),
+        description: translate("socialEngineering.rezOpportunity"),
+      };
+    }
+    return { ...base, title: translate("socialEngineering.resultMissing") };
+  }
+  const correct = payloadBooleanValue(
+    payload,
+    "secretSpendGuessRunGuessCorrect",
+  );
+  if (correct !== undefined) {
+    const hidden = payloadNumberValue(payload, "secretHiddenAmountRevealed");
+    const guess = payloadNumberValue(payload, "secretGuessAmount");
+    if (hidden === undefined || guess === undefined) {
+      return { ...base, title: translate("socialEngineering.resultMissing") };
+    }
+    const outcome = translate(
+      correct ? "socialEngineering.correct" : "socialEngineering.incorrect",
+    );
+    return {
+      ...base,
+      title: translate("socialEngineering.result", { hidden, guess, outcome }),
+      description: correct
+        ? translate("socialEngineering.creditsLost", { amount: hidden })
+        : translate(
+            payloadBooleanValue(payload, "secretSpendGuessRunNoIceTarget") ===
+              true
+              ? "socialEngineering.noIceTarget"
+              : "socialEngineering.chooseTarget",
+          ),
+      chips: [card, outcome],
+    };
+  }
+  return {
+    ...base,
+    visibility: "redacted",
+    title: translate("socialEngineering.hiddenChoice", { subject }),
+    description: translate("socialEngineering.hiddenUntilGuess"),
+  };
+}

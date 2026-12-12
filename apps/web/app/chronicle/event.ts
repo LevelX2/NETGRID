@@ -1,0 +1,116 @@
+import { visibleCardFields } from "./card-details";
+import type { PublicGameEvent, Side } from "@netgrid/shared";
+import type { ChronicleContext, ChronicleItem } from "./types";
+import { formatSemanticChronicleEvent } from "./localized-event";
+import { prepareEvent, type EventFacts, type EventDraft } from "./event-facts";
+import { successfulRunCreditLossChronicleSummary } from "./access";
+import { ensurePeriod, phrase, uniqueChips } from "./wording";
+import { groupLabelFor } from "./grouping";
+import { describeAction } from "./actions";
+import { applyCounterDetails } from "./counters";
+import { applyInstallationDetails } from "./installation";
+import { citySurveillanceChronicleDetails } from "./card-summary";
+
+export function formatChronicleEvent(
+  event: PublicGameEvent,
+  side: Side,
+  context: Omit<ChronicleContext, "side"> = {},
+): ChronicleItem {
+  if (context.translate)
+    return formatSemanticChronicleEvent(event, side, {
+      ...context,
+      translate: context.translate,
+    });
+  const { facts, item } = prepareEvent(event, side, context);
+  const { payload, actor, actionUse, subject, label, turnNumber, turnSide } =
+    facts;
+  const successfulRunCreditLoss = successfulRunCreditLossChronicleSummary(
+    payload,
+    item.cardTitle,
+    context.cardPresentationsById,
+  );
+  if (successfulRunCreditLoss) {
+    return {
+      id: String(event.eventId),
+      category: "economy",
+      importance: "important",
+      visibility: "public",
+      ...(actor ? { actor } : {}),
+      ...(actionUse ? { actionUse } : {}),
+      title: ensurePeriod(phrase(subject, successfulRunCreditLoss.title)),
+      description: ensurePeriod(successfulRunCreditLoss.description),
+      chips: uniqueChips([...item.chips, ...successfulRunCreditLoss.chips]),
+      cardDefinitionId: successfulRunCreditLoss.cardDefinitionId,
+      cardTitle: successfulRunCreditLoss.sourceTitle,
+      cardDetailLines: item.cardDetailLines,
+      groupLabel: groupLabelFor(
+        "run",
+        actor,
+        label,
+        successfulRunCreditLoss.serverLabel,
+        turnNumber,
+        turnSide,
+      ),
+    };
+  }
+  describeAction(facts, item);
+  return finishEvent(facts, item);
+}
+
+function finishEvent(facts: EventFacts, item: EventDraft): ChronicleItem {
+  const {
+    actionType,
+    payload,
+    effect,
+    side,
+    event,
+    actor,
+    actionUse,
+    label,
+    serverLabel,
+    turnNumber,
+    turnSide,
+  } = facts;
+  applyCounterDetails(facts, item);
+  if (actionType === "install_card") applyInstallationDetails(facts, item);
+  if (effect.sentence && !item.description) item.description = effect.sentence;
+
+  const citySurveillanceDetails = citySurveillanceChronicleDetails(
+    payload,
+    side,
+  );
+  if (citySurveillanceDetails) {
+    if (actionType !== "resolve_choice") {
+      item.description = item.description
+        ? `${item.description} ${citySurveillanceDetails.sentence}`
+        : citySurveillanceDetails.sentence;
+      item.chips.push(...citySurveillanceDetails.chips);
+    }
+    if (citySurveillanceDetails.tagsAdded > 0 && item.importance === "normal")
+      item.importance = "important";
+  }
+
+  return {
+    id: String(event.eventId),
+    category: item.category,
+    importance: item.importance,
+    visibility: item.visibility,
+    ...(item.icon ? { icon: item.icon } : {}),
+    ...(actor ? { actor } : {}),
+    ...(actionUse ? { actionUse } : {}),
+    title: ensurePeriod(item.title),
+    ...(item.description
+      ? { description: ensurePeriod(item.description) }
+      : {}),
+    chips: uniqueChips(item.chips.filter(Boolean)),
+    ...visibleCardFields(item.visibility, item),
+    groupLabel: groupLabelFor(
+      item.category,
+      actor,
+      label,
+      serverLabel,
+      turnNumber,
+      turnSide,
+    ),
+  };
+}
