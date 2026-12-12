@@ -27,6 +27,9 @@ import { MatchStartAdvancedOptions } from "./MatchStartAdvancedOptions";
 import { MatchStartChoiceSections } from "./MatchStartChoiceSections";
 import { StandardDeckCatalogStatus } from "./StandardDeckCatalogStatus";
 import { usesSecondaryDeckSelection } from "./deck-selection-payload";
+import { primaryDeckNeedsAi } from "./ai-deck-selection";
+import type { DeckSlotSelection } from "../decks/deck-slot-selection";
+import type { AccountMatchStartDeckSelection } from "../account/account-match-start-preferences-client";
 import type { TraceRulesProfile } from "@netgrid/shared";
 
 type AiDifficulty = "easy" | "normal" | "hard";
@@ -90,12 +93,8 @@ export function MatchHostConsole({
   seed,
   aiTraceStartMode,
   aiDeckPolicy,
-  participantBRunnerDeckSource,
-  participantBCorpDeckSource,
-  selectedParticipantBRunnerSnapshotId,
-  selectedParticipantBCorpSnapshotId,
-  selectedParticipantBRunnerLocalDeckId,
-  selectedParticipantBCorpLocalDeckId,
+  secondaryDeckSlots,
+  onAiDeck,
   aiSlotDisabled,
   onPlayMode,
   onMatchFormat,
@@ -174,12 +173,8 @@ export function MatchHostConsole({
   seed: string;
   aiTraceStartMode: AiTraceStartMode;
   aiDeckPolicy: AiDeckPolicy;
-  participantBRunnerDeckSource: DeckSlotSource;
-  participantBCorpDeckSource: DeckSlotSource;
-  selectedParticipantBRunnerSnapshotId: string;
-  selectedParticipantBCorpSnapshotId: string;
-  selectedParticipantBRunnerLocalDeckId: string;
-  selectedParticipantBCorpLocalDeckId: string;
+  secondaryDeckSlots: Record<"runner" | "corp", DeckSlotSelection>;
+  onAiDeck(side: "runner" | "corp", deck: AccountMatchStartDeckSelection): void;
   aiSlotDisabled: boolean;
   onPlayMode(mode: PlayMode): void;
   onRulesFormat(format: RulesFormatId): void;
@@ -219,6 +214,21 @@ export function MatchHostConsole({
   onSelectedParticipantBCorpLocalDeckId(deckId: string): void;
 }) {
   const t = useTranslations("MatchStart.host");
+  const advanced = useTranslations("MatchStart.advanced");
+  const separate = usesSecondaryDeckSelection({
+    playMode,
+    matchFormat,
+    aiDeckPolicy,
+    testSetupMode,
+  });
+  const needsAi = (side: "runner" | "corp") =>
+    primaryDeckNeedsAi(
+      playMode,
+      matchFormat,
+      aiDeckPolicy,
+      humanAiSideSelection,
+      side,
+    );
   const isAiVsAiSeries =
     gameMode === "ai_vs_ai" && matchFormat === "two_game_side_swap";
   const isObserver = gameMode === "ai_vs_ai";
@@ -229,7 +239,9 @@ export function MatchHostConsole({
         ? t("summary.testSetup")
         : null
       : playMode === "human_vs_ai"
-        ? t(`summary.aiPolicy.${aiDeckPolicy}`)
+        ? t(
+            `summary.aiPolicy.${aiDeckPolicy === "selected" ? "same_as_participant_a" : aiDeckPolicy}`,
+          )
         : t(`summary.simulationPolicy.${aiDeckPolicy}`);
   return (
     <div
@@ -326,12 +338,7 @@ export function MatchHostConsole({
           />
           <DeckSlotSelect
             rulesFormatId={rulesFormatId}
-            requireAiSupported={
-              gameMode === "ai_vs_ai" ||
-              (isHumanVsAi &&
-                matchFormat === "rules_match" &&
-                humanAiSideSelection !== "runner")
-            }
+            requireAiSupported={needsAi("runner")}
             label={
               gameMode === "ai_vs_ai"
                 ? t("aiRunnerDeck", {
@@ -355,12 +362,7 @@ export function MatchHostConsole({
           />
           <DeckSlotSelect
             rulesFormatId={rulesFormatId}
-            requireAiSupported={
-              gameMode === "ai_vs_ai" ||
-              (isHumanVsAi &&
-                matchFormat === "rules_match" &&
-                humanAiSideSelection !== "corp")
-            }
+            requireAiSupported={needsAi("corp")}
             label={
               gameMode === "ai_vs_ai"
                 ? t("aiCorpDeck", {
@@ -387,7 +389,50 @@ export function MatchHostConsole({
           ) : null}
         </div>
       ) : null}
-      {setupNote ? <p className="matchStartNote">{setupNote}</p> : null}
+      {isHumanVsAi && separate ? (
+        <div
+          className="deckSlotGrid matchStartDecks"
+          data-testid="ai-deck-pair"
+        >
+          {(["runner", "corp"] as const).map((side) => {
+            const snapshots =
+              side === "runner" ? runnerSnapshots : corpSnapshots;
+            return (
+              <DeckSlotSelect
+                key={side}
+                side={side}
+                label={advanced(
+                  side === "runner" ? "aiRunnerDeck" : "aiCorpDeck",
+                )}
+                rulesFormatId={rulesFormatId}
+                requireAiSupported
+                snapshots={snapshots}
+                localDecks={localDecks.filter((deck) => deck.side === side)}
+                {...secondaryDeckSlots[side]}
+                onSource={(source) => {
+                  if (source === "random_standard")
+                    onAiDeck(side, { kind: source });
+                }}
+                onSnapshot={(id) => {
+                  const standardDeckId = snapshots.find(
+                    (entry) => entry.deckSnapshotId === id,
+                  )?.sourceDeckId;
+                  if (!standardDeckId)
+                    throw new Error("match_start_standard_deck_id_missing");
+                  onAiDeck(side, { kind: "standard", standardDeckId });
+                }}
+                onLocalDeck={(cloudDeckId) =>
+                  onAiDeck(side, { kind: "account", cloudDeckId })
+                }
+                onOpenStandardDeck={onOpenStandardDeck}
+                onOpenLocalDeck={onOpenLocalDeck}
+              />
+            );
+          })}
+        </div>
+      ) : setupNote ? (
+        <p className="matchStartNote">{setupNote}</p>
+      ) : null}
       <button
         className="button primary wide"
         onClick={onCreateMatch}
@@ -420,12 +465,8 @@ export function MatchHostConsole({
       </button>
       <MatchStartAdvancedOptions
         rulesFormatId={rulesFormatId}
-        useSecondaryDeckSlots={usesSecondaryDeckSelection({
-          playMode,
-          matchFormat,
-          aiDeckPolicy,
-          testSetupMode,
-        })}
+        showAiDeckPair={isHumanVsAi && separate}
+        useSecondaryDeckSlots={!isHumanVsAi && separate}
         isHumanVsHuman={isHumanVsHuman}
         isHumanVsAi={isHumanVsAi}
         isAiVsAi={gameMode === "ai_vs_ai"}
@@ -448,17 +489,19 @@ export function MatchHostConsole({
         runnerSnapshots={runnerSnapshots}
         corpSnapshots={corpSnapshots}
         localDecks={localDecks}
-        participantBRunnerDeckSource={participantBRunnerDeckSource}
-        participantBCorpDeckSource={participantBCorpDeckSource}
+        participantBRunnerDeckSource={secondaryDeckSlots.runner.source}
+        participantBCorpDeckSource={secondaryDeckSlots.corp.source}
         selectedParticipantBRunnerSnapshotId={
-          selectedParticipantBRunnerSnapshotId
+          secondaryDeckSlots.runner.selectedSnapshotId
         }
-        selectedParticipantBCorpSnapshotId={selectedParticipantBCorpSnapshotId}
+        selectedParticipantBCorpSnapshotId={
+          secondaryDeckSlots.corp.selectedSnapshotId
+        }
         selectedParticipantBRunnerLocalDeckId={
-          selectedParticipantBRunnerLocalDeckId
+          secondaryDeckSlots.runner.selectedLocalDeckId
         }
         selectedParticipantBCorpLocalDeckId={
-          selectedParticipantBCorpLocalDeckId
+          secondaryDeckSlots.corp.selectedLocalDeckId
         }
         aiSlotDisabled={aiSlotDisabled}
         onCountdownSeconds={onCountdownSeconds}

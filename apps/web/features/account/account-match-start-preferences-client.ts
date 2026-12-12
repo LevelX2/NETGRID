@@ -38,6 +38,10 @@ export type AccountMatchStartPreferences = {
   playerClockGraceSeconds: 0 | 5 | 10 | 15 | 30;
   runnerDeck?: AccountMatchStartDeckSelection;
   corpDeck?: AccountMatchStartDeckSelection;
+  aiDecks?: {
+    runner?: AccountMatchStartDeckSelection;
+    corp?: AccountMatchStartDeckSelection;
+  };
 };
 
 export type AccountMatchStartPreferencesResponse = {

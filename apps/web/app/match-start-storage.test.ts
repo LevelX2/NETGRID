@@ -18,6 +18,10 @@ const settings: MatchStartStorageSettings = {
   runnerDifficulty: "normal",
   corpDifficulty: "hard",
   aiDeckPolicy: "selected",
+  aiDecks: {
+    runner: { kind: "random_standard" },
+    corp: { kind: "standard", standardDeckId: "ai_corp" },
+  },
   testSetupMode: true,
   countdownSeconds: 10,
   playerClockMode: "player_clock",

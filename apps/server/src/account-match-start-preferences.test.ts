@@ -21,6 +21,51 @@ import {
 } from "./storage-sqlite";
 
 describe("account match-start preferences", () => {
+  it("preserves the separate AI pair and checks ownership only when used", async () => {
+    const decks = new AccountDeckService(new InMemoryAccountDeckStorage());
+    const service = new AccountMatchStartPreferenceService(
+      new InMemoryAccountMatchStartPreferenceStorage(),
+      decks,
+    );
+    const own = await decks.copyStandard(
+      "owner",
+      "standard_corp_original_speed_v10",
+    );
+    const aiDecks = {
+      runner: { kind: "random_standard" },
+      corp: { kind: "account", cloudDeckId: own.cloudDeckId },
+    } as const;
+    const selected = preference({
+      playMode: "human_vs_ai",
+      matchFormat: "two_game_side_swap",
+      aiDecks,
+    });
+    await service.save("owner", selected);
+    expect(await service.load("owner")).toMatchObject({
+      preferences: { aiDecks },
+      invalidDeckSlots: [],
+    });
+    expect((await service.save("other", selected)).invalidDeckSlots).toEqual([
+      "corp",
+    ]);
+    expect(
+      (
+        await service.save("other", {
+          ...selected,
+          aiDeckPolicy: "same_as_participant_a",
+        })
+      ).invalidDeckSlots,
+    ).toEqual([]);
+    expect(
+      (
+        await service.save("owner", {
+          ...selected,
+          aiDecks: { runner: aiDecks.runner },
+        })
+      ).invalidDeckSlots,
+    ).toEqual(["corp"]);
+  });
+
   it("saves and restores a pool without the Original Set", async () => {
     const service = new AccountMatchStartPreferenceService(
       new InMemoryAccountMatchStartPreferenceStorage(),
