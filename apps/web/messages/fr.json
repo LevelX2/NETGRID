@@ -1290,6 +1290,16 @@
       "warnings": "Avertissements",
       "missing": "Sans indices d'IA"
     },
+    "numeric": {
+      "cost": "Coût",
+      "installCost": "Installation",
+      "memoryCost": "Mémoire",
+      "strength": "Force",
+      "rezCost": "Coût de rez",
+      "trashCost": "Coût d’effacement",
+      "advancementRequirement": "Seuil d’avancement",
+      "agendaPoints": "Points d’agenda"
+    },
     "rarity": "Rareté",
     "rarityFilter": {
       "all": "Toutes les raretés",

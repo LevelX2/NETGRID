@@ -47,7 +47,8 @@ export function RecentGamesPanel({
       data-testid="recent-games-panel"
     >
       <div className="recentGamesHeader">
-        <div>
+        <div className="entryTitle">
+          <Award aria-hidden="true" size={22} />
           <p className="eyebrow">{t("title")}</p>
           <h2>{t("subtitle")}</h2>
         </div>

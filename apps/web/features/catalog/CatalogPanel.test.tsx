@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
 import { CardImagePreferenceContext } from "../cards/card-display-settings";
 import { CatalogPanel } from "./CatalogPanel";
 import { CatalogCardPresentationsProvider } from "./catalog-card-presentations";
@@ -44,6 +45,20 @@ describe("catalog detail heading", () => {
     },
   );
 });
+
+it.each([
+  ["de", "Installkosten", "Stärke"],
+  ["en", "Install cost", "Strength"],
+  ["fr", "Installation", "Force"],
+] as const)(
+  "labels card values in the %s interface language",
+  (locale, install, strength) => {
+    const markup = renderCatalog(card, locale, "en", card.title);
+    expect(markup).toContain(`<strong>6</strong>${install}`);
+    expect(markup).toContain(`<strong>5</strong>${strength}`);
+    expect(markup).not.toContain("memoryCost");
+  },
+);
 
 it("renders German Node attributes in the filter, card list and detail heading", () => {
   const markup = renderCatalog(
@@ -144,7 +159,7 @@ it("starts the selected card image with priority before the detail arrives", () 
 
 function renderCatalog(
   card: PanelCard & { localizedTitles?: { de?: string } },
-  locale: "de" | "en",
+  locale: AppLocale,
   cardLanguage: AppLocale,
   displayTitle: string,
   detail: PanelCard | null = card,
@@ -152,7 +167,7 @@ function renderCatalog(
   return renderToStaticMarkup(
     <IntlProvider
       locale={locale}
-      messages={locale === "de" ? de : en}
+      messages={{ de, en, fr }[locale]}
       timeZone="UTC"
     >
       <CardImagePreferenceContext.Provider

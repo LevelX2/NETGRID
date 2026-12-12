@@ -4,6 +4,7 @@ import {
   Crown,
   Download,
   Eye,
+  Gamepad2,
   History,
   LogIn,
   RotateCcw,
@@ -77,7 +78,8 @@ export function PublicGamesPanel({
       data-testid="public-games-panel"
     >
       <div className="publicGamesHeader">
-        <div>
+        <div className="entryTitle">
+          <Gamepad2 aria-hidden="true" size={22} />
           <p className="eyebrow">{t("title")}</p>
           <h2>{t("subtitle")}</h2>
         </div>

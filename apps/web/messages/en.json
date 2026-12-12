@@ -1326,6 +1326,16 @@
       "warnings": "Warnings",
       "missing": "Without AI hints"
     },
+    "numeric": {
+      "cost": "Cost",
+      "installCost": "Install cost",
+      "memoryCost": "Memory",
+      "strength": "Strength",
+      "rezCost": "Rez cost",
+      "trashCost": "Trash cost",
+      "advancementRequirement": "Advancement",
+      "agendaPoints": "Agenda points"
+    },
     "rarity": "Rarity",
     "rarityFilter": {
       "all": "All rarities",
