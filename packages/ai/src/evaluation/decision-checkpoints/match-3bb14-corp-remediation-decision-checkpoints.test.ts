@@ -1,4 +1,6 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
+import type { ScoreState } from "../../plans/corp-core-plan-contracts";
 import { applyAction } from "@netgrid/engine";
 
 import scoredOnlyTimingJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-3bb14-01-scored-only-tag-timing-d39.json";
@@ -21,94 +23,180 @@ describe("match 3bb14 Corp remediation decision checkpoints", () => {
       );
     },
   );
-  it.each([
-    [
-      "funds terminal HQ defense while keeping Kali protection open beside an independent ambush",
-      scoredOnlyTimingJson,
-      [
-        "plan_priority_class:P2",
-        "plan_priority_delegated_from:penw02zfrkklof54c2nuye5att",
-      ],
-    ],
-    [
-      "protects terminal central access before developing the slow Strike Force Kali score parent",
-      realisticScoreHorizonJson,
-      [
-        "plan_priority_class:P2",
-        "plan_module:corp.defend_servers",
-        "plan_assessment_evidence:engine_certified_global_defense_access_probability_reduced",
-      ],
-    ],
-  ] as const)("%s", (_label, json, requiredDecisionEvidence) => {
-    const checkpoint = fixture(json);
-    if (json === realisticScoreHorizonJson) {
-      checkpoint.expectation.acceptableActions = [
-        { actionId: "cc.c2yt.rd.c2yt.1" },
-      ];
-      checkpoint.expectation.planExecution = {
-        acceptablePlanKinds: ["corp.defend_servers"],
-        acceptableCapabilities: ["allocate_server_defense"],
-        requiredAssessmentEvidence: [
-          "engine_certified_global_defense_access_probability_reduced",
-        ],
-      };
-    }
-    const result = runAiDecisionCheckpoint(checkpoint);
-    expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-    for (const evidence of requiredDecisionEvidence) {
-      expect(result.decision?.evidence).toContain(evidence);
-    }
-  });
-
-  it("keeps both agendas in HQ and the current score-maturity support bound after terminal-defense funding", () => {
+  it("funds terminal HQ defense while keeping both agendas and the independent Kali protection need open", () => {
     const checkpoint = fixture(scoredOnlyTimingJson);
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, result.message).toBe(true);
-    const portfolio =
-      result.decision?.decisionDebug?.planFirstDecision?.portfolio;
-    const pf = result.decision!.decisionDebug!.planFirstDecision!;
-    expect(pf.selectedPlan).toMatchObject({
-      moduleId: "corp.economy", parentInstanceId: pf.rootPlanInstanceId,
+    const { root, executor, action, plan, portfolio } =
+      expectCurrentPlanBinding(result.input, result.decision!, {
+        root: "corp.defend_servers",
+        executor: "corp.economy",
+      });
+    const view = result.input.playerView;
+    const hq = view.servers.find((s) => s.id === "hq")!;
+    const blocker = hq.ice[0]!;
+    expect(blocker).toMatchObject({
+      definitionId: 471,
+      rezzed: false,
+      effectiveRezCostQuote: { complete: true, finalCredits: 5 },
     });
-    expect(portfolio!.some((p) => p.moduleId === "corp.score_agenda")).toBe(true);
-    expect(portfolio!.find((p) => p.instanceId === pf.rootPlanInstanceId)!.moduleId)
-      .toBe("corp.defend_servers");
+    expect(view.own).toMatchObject({ credits: 3, clicks: 2 });
+    const need = executor.parentNeedId;
+    expect(need).toBeDefined();
+    expect(root.openNeedIds).toContain(need);
+    expect(root.moduleState).toMatchObject({
+      signals: expect.arrayContaining([
+        expect.objectContaining({
+          defenseId: need,
+          phase: "fund_rez_reserve",
+          serverId: hq.id,
+          sourceDefinitionIds: [blocker.definitionId],
+        }),
+      ]),
+    });
+    expect(plan.selectedPlan).toMatchObject({
+      moduleId: "corp.economy",
+      instanceId: executor.instanceId,
+      parentInstanceId: root.instanceId,
+      parentNeedId: need,
+    });
+    expect(plan.selectedStep?.needId).toBe(need);
+    expect(action).toMatchObject({
+      type: "gain_credit",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+    });
+    const evidence = `corp_terminal_central_rez_reserve_required:hq:${blocker.instanceId}:gap_2`;
+    expect(executor.moduleState).toMatchObject({
+      signal: {
+        kind: "parent_funding",
+        gap: 2,
+        parentPlanInstanceId: root.instanceId,
+        parentNeedId: need,
+        incrementalDefenseReserve: {
+          targetCredits: 5,
+          serverId: hq.id,
+          iceInstanceId: blocker.instanceId,
+        },
+        fundingRouteAssessment: {
+          headActionId: action.actionId,
+          fundingProgress: { targetCredits: 5, projectedCredits: 5 },
+        },
+        evidenceCode: evidence,
+      },
+    });
+    expect(plan.assessmentEvidenceCodes).toContain(evidence);
+    expect(result.decision!.evidence).toEqual(
+      expect.arrayContaining([
+        "plan_priority_class:P2",
+        `plan_priority_delegated_from:${root.instanceId}`,
+      ]),
+    );
+
+    const agendas = view.own.gripOrHq.filter((c) => c.type === "agenda");
+    expect(agendas).toHaveLength(2);
+    const kali = agendas.find((c) => c.definitionId === 429)!;
+    const remote = view.servers.find((s) =>
+      s.root.some((c) => c.definitionId === 583),
+    )!;
+    const projects = portfolio.instances
+      .filter((p) => p.moduleId === "corp.score_agenda")
+      .map((p) => (p.moduleState as ScoreState).signal);
+    expect(projects).toContainEqual(
+      expect.objectContaining({
+        agendaInstanceId: kali.instanceId,
+        serverId: remote.id,
+        phase: "install_agenda",
+        protectionNeed: expect.objectContaining({ targetServerId: remote.id }),
+      }),
+    );
+    expect(
+      portfolio.instances.some((p) => p.moduleId === "corp.ambush_and_bluff"),
+    ).toBe(true);
+
     const state = structuredClone(checkpoint.engine.testOnlyGameState);
-    state.eventLog = checkpoint.engine.eventPrefix.map((event) => ({
-      ...event,
-    }));
-    const actionId = result.decision?.actionId;
-    if (!actionId) throw new Error("Missing checkpoint action");
+    state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
     const after = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
-      actionId,
+      actionId: action.actionId,
       clientKnownStateVersion: state.stateVersion,
     });
-    if (!after.ok) throw new Error(after.error.message);
-    expect(after.state.corp.credits).toBe(state.corp.credits + 1);
+    if (!after.ok) throw Error(after.error.message);
+    expect(after.state.corp).toMatchObject({ credits: 4, clicks: 1 });
     expect(after.state.corp.hq).toEqual(state.corp.hq);
     expect(after.state.corp.servers).toEqual(state.corp.servers);
   });
 
-  it("keeps the native terminal HQ reserve ahead of the independent Score funding need", () => {
-    const checkpoint = fixture(scoredOnlyTimingJson);
-    checkpoint.expectation = {
-      acceptableActions: [{ actionId: "cb" }],
-      planExecution: {
-        acceptablePlanKinds: ["corp.economy"],
-        acceptableCapabilities: ["develop_or_convert_corp_economy"],
-        requiredAssessmentEvidence: [
-          "corp_terminal_central_rez_reserve_required:hq:c2wt:gap_2",
-        ],
-      },
-    };
+  it("installs Shock.r outside the existing R&D ICE before developing Strike Force Kali", () => {
+    const checkpoint = fixture(realisticScoreHorizonJson);
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, result.message).toBe(true);
-    expect(result.decision?.evidence).toContain("plan_priority_class:P2");
-    expect(
-      result.decision?.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-    ).toBe("penw02zfrkklof54c2nuye5att");
+    const { root, executor, action, plan } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      { root: "corp.defend_servers" },
+    );
+    expect(executor.instanceId).toBe(root.instanceId);
+    expect(plan.selectedPlan).toMatchObject({
+      moduleId: root.moduleId,
+      instanceId: root.instanceId,
+    });
+    expect(result.decision!.evidence).toEqual(
+      expect.arrayContaining([
+        "plan_priority_class:P2",
+        "plan_module:corp.defend_servers",
+        "plan_assessment_evidence:engine_certified_global_defense_access_probability_reduced",
+      ]),
+    );
+    const state = structuredClone(checkpoint.engine.testOnlyGameState);
+    state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+    const rd = state.corp.servers.find((s) => s.id === "rd")!;
+    expect(rd.ice).toHaveLength(1);
+    expect(state.cardInstances[rd.ice[0]!]).toMatchObject({
+      definitionId: 457,
+      rezzed: true,
+    });
+    const shock = state.corp.hq.find(
+      (id) => state.cardInstances[id]?.definitionId === 480,
+    )!;
+    expect(action).toMatchObject({
+      type: "install_card",
+      source: shock,
+      costs: [{ clicks: 1, credits: 1 }],
+      payload: {
+        placement: "ice",
+        cardId: shock,
+        serverId: "rd",
+        postInstallRezQuoteCardId: shock,
+        postInstallRezQuoteFinalCredits: 1,
+      },
+    });
+    expect(root.moduleState).toMatchObject({
+      signals: expect.arrayContaining([
+        expect.objectContaining({
+          serverId: "rd",
+          phase: "install_ice",
+          actionIds: [action.actionId],
+          sourceDefinitionIds: [480],
+        }),
+      ]),
+    });
+    const after = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!after.ok) throw Error(after.error.message);
+    expect(after.state.corp.servers.find((s) => s.id === "rd")!.ice).toEqual([
+      ...rd.ice,
+      shock,
+    ]);
+    expect(after.state.corp.hq).toEqual(
+      state.corp.hq.filter((id) => id !== shock),
+    );
+    expect(after.state.corp).toMatchObject({ credits: 2, clicks: 0 });
   });
 
   it("counts a public Shell-Traders breaker when it is reachable before scoring", () => {
@@ -183,13 +271,5 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
   const checkpoint = bindHistoricalRunEventCadence(
     structuredClone(value) as AiDecisionCheckpointV1,
   );
-  if (value === scoredOnlyTimingJson)
-    checkpoint.expectation.planExecution = {
-      acceptablePlanKinds: ["corp.economy"],
-      acceptableCapabilities: ["develop_or_convert_corp_economy"],
-      requiredAssessmentEvidence: [
-        "corp_terminal_central_rez_reserve_required:hq:c2wt:gap_2",
-      ],
-    };
   return withPublicRunnerRigCompanion(checkpoint);
 }

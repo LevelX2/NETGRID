@@ -1,5 +1,7 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
-import { hashGameState } from "@netgrid/engine";
+import type { ScoreState } from "../../plans/corp-core-plan-contracts";
+import { applyAction, getLegalActions, hashGameState } from "@netgrid/engine";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 
 import defensiveDrawD9Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-3bb14-03-defensive-draw-d9.json";
@@ -24,8 +26,7 @@ describe("match 3bb14 Corp draw near-tie decision checkpoints", () => {
       defensiveDrawD11Json,
     ],
   ])("%s", (_label, json) => {
-    const result = runAiDecisionCheckpoint(fixture(json));
-    expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+    expectFirstRdLayer(fixture(json));
   });
 
   it("uses the productive R&D install when HQ is already full", () => {
@@ -35,27 +36,7 @@ describe("match 3bb14 Corp draw near-tie decision checkpoints", () => {
     checkpoint.engine.stateHash = hashGameState(
       checkpoint.engine.testOnlyGameState,
     );
-    checkpoint.expectation = {
-      acceptableActions: [
-        {
-          type: "install_card",
-          sourceDefinitionId: 449,
-          targetServerId: "rd",
-        },
-      ],
-      forbiddenActions: [{ type: "gain_credit" }],
-      planExecution: {
-        acceptablePlanKinds: ["corp.defend_servers"],
-        acceptableCapabilities: ["allocate_server_defense"],
-        requiredAssessmentEvidence: [
-          "engine_certified_global_defense_access_probability_reduced",
-        ],
-      },
-    };
-
-    const result = runAiDecisionCheckpoint(checkpoint);
-
-    expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+    expectFirstRdLayer(checkpoint);
   });
 
   it("does not claim access prevention from Shock.r alone on empty R&D", () => {
@@ -68,13 +49,45 @@ describe("match 3bb14 Corp draw near-tie decision checkpoints", () => {
       planExecution: {
         acceptablePlanKinds: ["corp.defend_servers"],
         acceptableCapabilities: ["develop_score_protection"],
-        requiredAssessmentEvidence: [
-          "score_plan_requires_effective_ice_draw:agenda:c2nh:new_remote:new_remote",
-        ],
       },
     };
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, result.message).toBe(true);
+    const { root, executor, plan, action } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      { root: "corp.score_agenda", executor: "corp.defend_servers" },
+    );
+    const project = (root.moduleState as ScoreState).signal;
+    const kali = result.input.playerView.own.gripOrHq.find(
+      (c) => c.definitionId === 429,
+    )!;
+    expect(project).toMatchObject({
+      agendaInstanceId: kali.instanceId,
+      serverId: "new_remote",
+      protectionNeed: { targetServerId: "new_remote" },
+    });
+    expect(root.openNeedIds).toContain(project.protectionNeed!.needId);
+    expect(executor.parentNeedId).toBe(project.protectionNeed!.needId);
+    expect(plan.selectedStep?.needId).toBe(project.protectionNeed!.needId);
+    expect(plan.assessmentEvidenceCodes).toContain(
+      `score_plan_requires_effective_ice_draw:${project.projectId}:${project.serverId}`,
+    );
+    expect(action).toMatchObject({
+      type: "draw_card",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+    });
+    expect(
+      result.input.playerView.servers.find((s) => s.id === "rd")!.ice,
+    ).toHaveLength(0);
+    expect(result.input.legalActions).toContainEqual(
+      expect.objectContaining({
+        type: "install_card",
+        source: hqCopy(checkpoint, 480),
+        payload: expect.objectContaining({ serverId: "rd", placement: "ice" }),
+      }),
+    );
   });
 
   it("uses last-click liquidity instead of overflowing HQ", () => {
@@ -108,12 +121,24 @@ describe("match 3bb14 Corp draw near-tie decision checkpoints", () => {
 
   it("does not install unfunded expensive ICE and funds the exact R&D defense route", () => {
     const checkpoint = fixture(defensiveDrawD9Json);
-    const shock =
-      checkpoint.engine.testOnlyGameState.cardInstances[
-        "c2yu"
-      ];
-    if (!shock) throw new Error("Missing captured Shock.r instance");
-    shock.definitionId = 475;
+    const state = checkpoint.engine.testOnlyGameState;
+    const expensive = hqCopy(checkpoint, 449);
+    state.cardInstances[expensive]!.definitionId = 475;
+    const offer = getLegalActions(state, "corp").find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === expensive &&
+        a.payload?.serverId === "rd",
+    )!;
+    expect(offer).toMatchObject({
+      costs: [{ clicks: 1 }],
+      payload: {
+        placement: "ice",
+        postInstallRezQuoteCardId: expensive,
+        postInstallRezQuoteFinalCredits: 8,
+      },
+    });
+    expect(state.corp.credits).toBe(6);
     checkpoint.engine.stateHash = hashGameState(
       checkpoint.engine.testOnlyGameState,
     );
@@ -124,7 +149,7 @@ describe("match 3bb14 Corp draw near-tie decision checkpoints", () => {
         acceptablePlanKinds: ["corp.economy"],
         acceptableCapabilities: ["develop_or_convert_corp_economy"],
         requiredAssessmentEvidence: [
-          "corp_defense_exact_route_funding_required:rd:cc.c2yu.rd.c2yu.0",
+          `corp_defense_exact_route_funding_required:rd:${offer.actionId}`,
         ],
       },
     };
@@ -132,8 +157,53 @@ describe("match 3bb14 Corp draw near-tie decision checkpoints", () => {
     const result = runAiDecisionCheckpoint(checkpoint);
 
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+    const { root, executor, plan, action } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      { root: "corp.defend_servers", executor: "corp.economy" },
+    );
+    const need = executor.parentNeedId;
+    expect(need).toBeDefined();
+    expect(root.openNeedIds).toContain(need);
+    expect(root.moduleState).toMatchObject({
+      signals: expect.arrayContaining([
+        expect.objectContaining({
+          defenseId: need,
+          phase: "install_ice",
+          serverId: "rd",
+          actionIds: [offer.actionId],
+          sourceDefinitionIds: [475],
+        }),
+      ]),
+    });
+    expect(plan.selectedStep?.needId).toBe(need);
+    expect(executor).toMatchObject({
+      parentInstanceId: root.instanceId,
+      moduleState: {
+        signal: {
+          kind: "parent_funding",
+          gap: 2,
+          parentPlanInstanceId: root.instanceId,
+          parentNeedId: need,
+          incrementalDefenseReserve: {
+            targetCredits: 8,
+            serverId: "rd",
+            iceInstanceId: expensive,
+          },
+          fundingRouteAssessment: {
+            headActionId: action.actionId,
+            fundingProgress: { targetCredits: 8, projectedCredits: 8 },
+          },
+        },
+      },
+    });
+    expect(action).toMatchObject({
+      type: "gain_credit",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+    });
     expect(result.decision?.evidence).toContain(
-      "plan_priority_delegated_from:penw02zfrkklof54c2nuye5att",
+      `plan_priority_delegated_from:${root.instanceId}`,
     );
   });
 
@@ -171,12 +241,18 @@ describe("match 3bb14 Corp draw near-tie decision checkpoints", () => {
     const selected = new Set(decisions.map((decision) => decision.actionId));
 
     expect(selected.size).toBe(1);
-    expect(
-      [...selected].every(
-        (actionId) =>
-          actionId === "cb" || actionId === "c8",
-      ),
-    ).toBe(true);
+    expect(basicEconomyActions.map((a) => a.type).sort()).toEqual([
+      "draw_card",
+      "gain_credit",
+    ]);
+    const selectedAction = basicEconomyActions.find(
+      (a) => a.actionId === decisions[0]!.actionId,
+    );
+    expect(selectedAction).toMatchObject({
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+      expiresAtStateVersion: input.playerView.stateVersion,
+    });
     expect(
       decisions.every(
         (decision) =>
@@ -191,18 +267,67 @@ describe("match 3bb14 Corp draw near-tie decision checkpoints", () => {
   });
 });
 
+function hqCopy(checkpoint: AiDecisionCheckpointV1, definitionId: number) {
+  const state = checkpoint.engine.testOnlyGameState;
+  const copies = state.corp.hq.filter(
+    (id) => state.cardInstances[id]?.definitionId === definitionId,
+  );
+  expect(copies).toHaveLength(1);
+  return copies[0]!;
+}
+
+function expectFirstRdLayer(checkpoint: AiDecisionCheckpointV1) {
+  const result = runAiDecisionCheckpoint(checkpoint);
+  expect(result.ok, result.message).toBe(true);
+  const { root, executor, action } = expectCurrentPlanBinding(
+    result.input,
+    result.decision!,
+    { root: "corp.defend_servers" },
+  );
+  expect(executor.instanceId).toBe(root.instanceId);
+  const state = structuredClone(checkpoint.engine.testOnlyGameState);
+  state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+  expect(state.corp.servers.find((s) => s.id === "rd")!.ice).toHaveLength(0);
+  const ice = hqCopy(checkpoint, 449);
+  expect(action).toMatchObject({
+    type: "install_card",
+    source: ice,
+    costs: [{ clicks: 1 }],
+    payload: {
+      serverId: "rd",
+      placement: "ice",
+      postInstallRezQuoteCardId: ice,
+      postInstallRezQuoteFinalCredits: 1,
+    },
+  });
+  const after = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!after.ok) throw Error(after.error.message);
+  expect(after.state.corp.servers.find((s) => s.id === "rd")!.ice).toEqual([
+    ice,
+  ]);
+  expect(after.state.corp.credits).toBe(state.corp.credits);
+  expect(after.state.corp.clicks).toBe(state.corp.clicks - 1);
+}
+
 function fixture(value: unknown): AiDecisionCheckpointV1 {
-  const checkpoint = structuredClone(value) as unknown as AiDecisionCheckpointV1;
+  const checkpoint = structuredClone(
+    value,
+  ) as unknown as AiDecisionCheckpointV1;
   // Current positive control: Shock.r's next-encounter lock cannot protect
   // an empty server. Give this installation test a canonical stopping ICE.
   checkpoint.engine.testOnlyGameState.cardInstances[
-    "c2yu"
+    hqCopy(checkpoint, 480)
   ]!.definitionId = 449;
   const state = checkpoint.engine.testOnlyGameState;
   const agendas = state.corp.hq.filter(
     (id) =>
-      planningCardFactsByDefinitionId(state.cardInstances[id]!.definitionId)?.type ===
-      "agenda",
+      planningCardFactsByDefinitionId(state.cardInstances[id]!.definitionId)
+        ?.type === "agenda",
   );
   state.corp.hq = state.corp.hq.filter((id) => !agendas.includes(id));
   state.corp.rd.push(...agendas);
@@ -211,8 +336,7 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
   checkpoint.engine.stateHash = hashGameState(state);
   checkpoint.source.kind = "synthetic_companion";
   for (const action of checkpoint.expectation.acceptableActions ?? []) {
-    if (action.sourceDefinitionId === 480)
-      action.sourceDefinitionId = 449;
+    if (action.sourceDefinitionId === 480) action.sourceDefinitionId = 449;
   }
   return checkpoint;
 }
