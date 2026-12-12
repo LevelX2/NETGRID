@@ -152,6 +152,9 @@
       "seconds": "{seconds} Sekunden"
     },
     "cardSizes": {
+      "min": "Min.",
+      "max": "Max.",
+      "rangeHelp": "NETGRID nutzt so wenige Reihen wie möglich und wählt dafür die größten Karten. Gleiche Werte legen die Größe fest.",
       "title": "Kartengrößen",
       "localHelp": "Lokale Anzeigeoption, kein Match-State",
       "tooltip": "Tooltip-Karte",
@@ -1929,6 +1932,9 @@
       "laneEmpty": "{lane} leer",
       "currentIce": "Aktuelles ICE",
       "startAction": "{action} starten",
+      "runShort": "Run",
+      "chooseRun": "Run auf {server} auswählen",
+      "runUnavailable": "Run auf {server} derzeit nicht möglich",
       "hiddenCorpHq": "Korp-HQ: {count}, verdeckte Karten",
       "emptyHq": "Keine Karten in HQ."
     },

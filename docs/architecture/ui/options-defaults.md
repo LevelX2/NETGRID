@@ -13,7 +13,10 @@ Für ein neues Browserprofil gelten:
   Hinweisposition: benutzerdefiniert bei 37,56 % horizontal und 55,45 % vertikal.
 - Automatische Corp-Pflichtziehung, Abwurf und Zugende an.
 - Karten-Tooltips als Bild, Verzögerung 1 Sekunde, Größe 135 %;
-  übrige Kartengrößen 100 %, Regelübersetzung aus.
+  übrige Kartengrößen jeweils 100 bis 100 %, Regelübersetzung aus.
+  Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen haben getrennte
+  Unter- und Obergrenzen von 50 bis 170 % in Schritten von 5 Prozentpunkten.
+  Ein bisher gespeicherter Einzelwert gilt für beide Grenzen.
 - Kartendarstellung `placeholder`, Kartensprache Englisch, bevorzugte Bildquelle
   NETGRID (`cardImageSourcePreference: netgrid`), Setkennzeichen an,
   Chronik einfach. Die gewählte Sprache hat bei der Bildauswahl Vorrang;
@@ -75,6 +78,12 @@ Zurückscrollen übernehmen die Statusfelder die Anzeige wieder.
 gespeichert.
 
 ## Chronik und visuelle Zustandsmarkierungen
+
+Ab 1181 Pixel Breite halten Aktionsbereich und rechte Seitenleiste beim
+Scrollen unter der sichtbaren Kopfzeile einschließlich Spielerleiste.
+Ab zusätzlich 640 Pixel Höhe nutzt die rechte Seitenleiste den Platz bis
+zur Fußleiste. Die Chronik scrollt unabhängig vom Spielfeld. Einklappen
+der Vorschau gibt der Chronik mehr Platz.
 
 Der Chronikknopf im aktiven Spiel schaltet zyklisch zwischen Aus, Breit,
 Mittel und Schmal und steuert die gemeinsame Seitenleiste für Kartenvorschau

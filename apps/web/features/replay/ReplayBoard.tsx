@@ -341,7 +341,6 @@ export function ReplayBoard({
                 [key]: !current[key],
               }))
             }
-            runActionForServer={() => null}
             cardActionsFor={() => EMPTY_ACTIONS}
             enrichCard={enrichCard}
             scoreAreaCardsBySide={scoreAreaCardsBySide}

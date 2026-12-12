@@ -65,13 +65,24 @@ export function DesktopHand({
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
-    const measure = () =>
+    const main = panel.closest<HTMLElement>(".main")!;
+    const bar = panel.querySelector<HTMLElement>(".playerBar");
+    const measure = () => {
       setHeight(Math.ceil(panel.getBoundingClientRect().height));
+      main.style.setProperty(
+        "--match-footer-height",
+        `${bar?.offsetHeight ?? 0}px`,
+      );
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(panel);
-    return () => observer.disconnect();
-  }, []);
+    if (bar) observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      main.style.removeProperty("--match-footer-height");
+    };
+  }, [Boolean(status)]);
 
   return (
     <div className="desktopHandSpace" style={{ height }}>

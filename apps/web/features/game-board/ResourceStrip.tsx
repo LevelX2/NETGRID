@@ -129,7 +129,10 @@ function CompactResourceSide({
         {label} · {t(`side.${side}`)}
       </span>
       <span className="resourceStripMetric">
-        <span className="creditCoin" aria-hidden="true" />
+        <span
+          className="cardCreditCounterIcon balanceCreditIcon"
+          aria-hidden="true"
+        />
         <strong>{credits}</strong>
       </span>
       <span className="resourceStripMetric">
@@ -233,7 +236,12 @@ export function CreditBadge({ credits }: { credits: number }) {
   return (
     <Stat
       value={credits}
-      icon={<span className="creditCoin" aria-hidden="true" />}
+      icon={
+        <span
+          className="cardCreditCounterIcon balanceCreditIcon"
+          aria-hidden="true"
+        />
+      }
       helpText={t("creditsHelp")}
       testId="credit-badge"
     />

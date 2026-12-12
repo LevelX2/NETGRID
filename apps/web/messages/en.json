@@ -152,6 +152,9 @@
       "seconds": "{seconds} seconds"
     },
     "cardSizes": {
+      "min": "Min.",
+      "max": "Max.",
+      "rangeHelp": "NETGRID uses the largest size that fits in the fewest rows. Set both values to the same number for a fixed size.",
       "title": "Card sizes",
       "localHelp": "Local display option, not part of match state",
       "tooltip": "Tooltip card",
@@ -1929,6 +1932,9 @@
       "laneEmpty": "{lane} empty",
       "currentIce": "Current ICE",
       "startAction": "Start {action}",
+      "runShort": "Run",
+      "chooseRun": "Choose a run on {server}",
+      "runUnavailable": "Run on {server} currently unavailable",
       "hiddenCorpHq": "Corp HQ: {count}, hidden cards",
       "emptyHq": "No cards in HQ."
     },
