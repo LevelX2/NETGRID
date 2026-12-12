@@ -9,6 +9,34 @@ Kosten, Choices, deutsche und englische Texte, Hidden-Information-Grenzen, Repla
 sowie die jeweils belegten KI-Owner. Ein bestandener Fall ist keine gespielte
 Partie und kein allgemeiner Balance- oder Optimalitätsnachweis.
 
+## Prüfplan: Letzte ICE-Passage und optionales Ziehen
+
+Verträge: [ICE-Passagen](../../docs/architecture/card-rules/ice-passage-history.md)
+und [normale HQ-Positionswahl](../../docs/architecture/card-rules/printed-die-rewards-and-ice-placement.md).
+Revisor bindet freie normale HQ-Installation, `corp_optional_draw.amount: 1`
+und `end_the_run_if_last_passage_resolved`. Diese Parameter bleiben unabhängig.
+
+| Aufrufpfad                                               | Gemeinsamer Owner                                                                              | Nachweis                                                                                                                                                                                                                                                      |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Angebot, Kosten, Einfügung und vollständiges Nachherfort | `corp-ice-placement`, normale Installations-/Rezowner, gemeinsame Fortprojektion               | `auditor/engine.test.ts`: alle Positionen, volle Kosten, Sentry/Minotaur, verdeckte Identität, Replay; bestehende Spot-Check-Fälle für andere Installationswirkungen und relative Empfänger                                                                   |
+| Begegnung, Passage und neue Runs                         | `ice-passage-history`, Begegnungseintritt, Fortbewegung und tatsächliche Subroutinenausführung | fehlender Vorgänger, Verzicht als Ausführung, getrennte Brüche, vollständig gebrochene, ungerezzte, umgangene und subroutinenlose Passage, Umleitung, Wiederbegegnung, neuer Run                                                                              |
+| Ziehwahl und Fortsetzung                                 | `printed-die-reward`, gemeinsame Zieh-/Ersatz- und Ergebnisowner                               | Mengen 1/2, Ziehen/Verzicht, leeres R&D, veraltete Bindung, öffentliche temporäre Dreff-Begegnung; bestehende W6-Aufrufer bleiben geprüft                                                                                                                     |
+| Native KI durch DTO und Zugrestsuche                     | `corp.defend_servers`, `corp.hand_and_agenda_management`, `runner.convert_run_window`          | `packages/ai/src/runtime/auditor.native.test.ts`: bezahlte innere Installation, Rez und tatsächliches Runende; fehlender Rezcredit; keine sichere Sperre am ersten ICE; Pflichtziehreserve mit/ohne Ersatz, Handkapazität, temporäre Quelle und native Brüche |
+| Native/nummerierte Angebote und sichtbare Chronik        | gemeinsame Aktionspräsentation und `ChroniclePanel`                                            | `apps/web/app/auditor-presentation.test.tsx`: DE/EN/FR, beide Sichten, Positionsmenüs, Auswahlbeginn, Mengen 1/2, Verzicht, Ziehen, erfülltes/nicht erfülltes Runende, keine gezogenen Identitäten                                                            |
+
+Register und Hints werden über ihre Generatoren erneuert. Die betroffenen
+Pakettypen, Struktur- und Lokalisierungsgates ergänzen die fokussierten Tests.
+Die Tests belegen keine gespielte Balance.
+
+Die kombinierte Regression in `emergency-footbridge.test.ts` verbindet
+`consumeNextApproachBypass` mit `recordCompletedIcePassage`: Nach ausgeführter
+Credit-Subroutine ersetzt der gerezzte oder ungerezzte umgangene Nachbar den
+Passagenbeleg mit null Ausführungen. Der folgende Revisor beendet den Run
+nicht; seine eigene Passage zählt anschließend wieder regulär. Replay prüft
+die ganze Folge. `auditor.native.test.ts` führt dieselbe Bindung durch den
+positiven DTO bis zur nativen Runner- und Korp-Entscheidung; der vorhandene
+Gegenfall ohne Bypass verlangt bei ausgeführter Vorpassage einen echten Bruch.
+
 ## Prüfplan: Rabatt bei der nächsten Annäherung
 
 Vertrag: [instanzgebundener Rezrabatt](../../docs/architecture/card-rules/next-approach-rez-discount.md).

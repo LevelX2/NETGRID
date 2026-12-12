@@ -643,6 +643,7 @@ export type ActionCardAbilitySemanticProfile = {
 
 export type ActionCardSemanticProfile = {
   printedDieRewards?: import("./ai-hint-contracts").AiCardHint["printedDieRewards"];
+  printedOptionalDraws?: import("./ai-hint-contracts").AiCardHint["printedOptionalDraws"];
   cardId: CardDefinitionId;
   tacticSignals: readonly string[];
   functionalEffects?: readonly AiHintStructuredEffect[];

@@ -475,6 +475,8 @@ export type TraceSuccessEffect =
 export type SubroutineType =
   | "reduce_next_inner_ice_rez_cost"
   | "gain_credits_and_bypass_inner_ice"
+  | "corp_optional_draw"
+  | "end_the_run_if_last_passage_resolved"
   | "roll_die_credit_or_optional_draw"
   | "choose_mode"
   | "end_the_run"
@@ -2281,8 +2283,39 @@ export type PublicNextApproachRezDiscountChange = {
   applied?: number;
 };
 
+export type IcePassageReceipt = {
+  runId: RunId;
+  passageNumber: number;
+  iceId: CardInstanceId;
+  stateVersion: number;
+  kind: "encounter" | "unrezzed" | "bypassed";
+  executedSubroutineCount: number;
+};
+
+export type LastIcePassageConditionQuote = {
+  stateVersion: number;
+  iceInstanceId: CardInstanceId;
+  runId: RunId | null;
+} & (
+  | { status: "unknown"; assumption: "unresolved_prior_passage" }
+  | {
+      status: "met" | "not_met";
+      assumption: "current_encounter" | "next_encounter" | "first_ice";
+      passageNumber: number | null;
+    }
+);
+
 export type RunState = {
   nextApproachRezDiscounts?: NextApproachRezDiscount[];
+  lastIcePassage?: IcePassageReceipt;
+  encounterPassageContext?: {
+    runId: RunId;
+    iceId: CardInstanceId;
+    startedAtStateVersion: number;
+    previousPassage: IcePassageReceipt | null;
+  };
+  executedSubroutineCountThisEncounter?: number;
+  bypassedCurrentIce?: true;
   /** Installed sources captured at the actual run initiation, never at approach. */
   runStartExposure?: {
     stage: "awaiting_start_effects" | "optional_exposure";
@@ -5058,6 +5091,7 @@ export type VisibleServerStatus =
   | VisibleServerDuringRunIceRezSupportStatus;
 
 export type VisibleEffectiveSubroutine = {
+  lastPassageCondition?: LastIcePassageConditionQuote;
   dieReward?: {
     dieFaces: 6;
     creditOnResults: readonly number[];

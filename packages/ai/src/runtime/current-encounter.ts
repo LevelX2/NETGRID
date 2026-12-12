@@ -1,5 +1,6 @@
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
+import { isVisibleHardEndRunSubroutine } from "../run-analysis/visible-subroutine-semantics";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 
@@ -41,7 +42,7 @@ export function encounterHasImmediateUnbrokenThreat(
           ? damageTypeValue.toLowerCase()
           : undefined;
       return (
-        type === "end_the_run" ||
+        isVisibleHardEndRunSubroutine(subroutine) ||
         type === "end_the_run_unless_runner_pays" ||
         type === "do_damage" ||
         type === "random_damage" ||

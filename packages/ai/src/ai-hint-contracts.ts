@@ -16,6 +16,7 @@ export type {
 } from "./action-plan-owner-contracts";
 
 export type AiCardHint = AiHintOntologyExtension & {
+  printedOptionalDraws?: readonly { subroutineId: string; amount: number }[];
   printedDieRewards?: readonly {
     subroutineId: string;
     creditOnResults: readonly number[];

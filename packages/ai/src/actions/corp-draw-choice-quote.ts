@@ -17,44 +17,56 @@ import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 export function currentPrintedDrawBinding(
   choice: VisibleChoiceRequest,
   servers: ReadonlyArray<PlayerView["servers"][number]>,
+  run?: PlayerView["run"],
 ) {
   const prefix = "printed_subroutine.optional_draw:";
   if (!choice.source.startsWith(prefix)) return;
-  const source = servers
-    .flatMap((s) => s.ice)
-    .find((c) => c.instanceId === choice.sourceCardInstanceId);
+  const source =
+    run && run.encounteredIce?.instanceId === choice.sourceCardInstanceId
+      ? run.encounteredIce
+      : servers
+          .flatMap((s) => s.ice)
+          .find((c) => c.instanceId === choice.sourceCardInstanceId);
   const subroutineId = choice.source.slice(prefix.length);
   const routine = sanitizeVisibleEffectiveSubroutine(
     source?.effectiveRunQuote?.subroutines.find((s) => s.id === subroutineId),
   );
   if (
     !source?.known ||
-    !source.rezzed ||
+    (!source.rezzed &&
+      source.effectiveRunQuote?.iceGeometry?.kind !== "temporary") ||
     source.definitionId !== choice.sourceCardDefinitionId ||
-    routine?.type !== "roll_die_credit_or_optional_draw" ||
-    !routine.dieReward ||
+    !routine ||
+    (routine.type !== "roll_die_credit_or_optional_draw" &&
+      routine.type !== "corp_optional_draw") ||
     !routine.sourceDefinitionId
   )
     throw Error("printed_draw_current_subroutine_unbound");
-  if (
-    !routine.dynamicSourceKind &&
-    !buildActionCardSemanticProfilesByDefinitionId()[
-      source.definitionId!
-    ]?.printedDieRewards?.some(
-      (p) =>
-        p.drawAmount === routine.dieReward!.drawAmount &&
-        p.creditAmount === routine.dieReward!.creditAmount &&
-        JSON.stringify(p.creditOnResults) ===
-          JSON.stringify(routine.dieReward!.creditOnResults),
-    )
-  )
+  const profile =
+    buildActionCardSemanticProfilesByDefinitionId()[source.definitionId!];
+  const drawAmount =
+    routine.type === "corp_optional_draw"
+      ? routine.amount!
+      : routine.dieReward!.drawAmount;
+  const boundProfile =
+    routine.type === "corp_optional_draw"
+      ? profile?.printedOptionalDraws?.some((p) => p.amount === drawAmount)
+      : profile?.printedDieRewards?.some(
+          (p) =>
+            p.drawAmount === drawAmount &&
+            p.creditAmount === routine.dieReward!.creditAmount &&
+            JSON.stringify(p.creditOnResults) ===
+              JSON.stringify(routine.dieReward!.creditOnResults),
+        );
+  if (!routine.dynamicSourceKind && !boundProfile)
     throw Error("printed_draw_semantic_profile_unbound");
   // Dynamic copied routines are current Engine facts, not printed capabilities of
   // the recipient or copier. Their exact values remain bound to this live id.
   return {
     subroutineId,
     sourceDefinitionId: routine.sourceDefinitionId,
-    ...routine.dieReward,
+    drawAmount,
+    sourceCard: source,
   };
 }
 

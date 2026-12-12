@@ -29,16 +29,13 @@ function facts(input: AiDecisionInput, action: LegalAction) {
       action,
       "Bind the current printed draw choice to its exact Hand route.",
     );
-  const source = input.playerView.servers
-    .flatMap((s) => s.ice)
-    .find((c) => c.instanceId === choice.sourceCardInstanceId);
-  if (
-    !source?.known ||
-    !source.rezzed ||
-    source.definitionId !== choice.sourceCardDefinitionId
-  )
-    throw Error("printed_draw_source_unbound");
-  const binding = currentPrintedDrawBinding(choice, input.playerView.servers);
+  const binding = currentPrintedDrawBinding(
+    choice,
+    input.playerView.servers,
+    input.playerView.run,
+  );
+  const source = binding?.sourceCard;
+  if (!source) throw Error("printed_draw_source_unbound");
   const options = choice.options.map((option) => {
     const quote = validateCorpDrawChoiceQuote(choice, option, binding);
     if (
@@ -62,7 +59,7 @@ function facts(input: AiDecisionInput, action: LegalAction) {
   };
 }
 
-/** The Hand owner values the reward only after the open die result, using the
+/** The Hand owner values an actually open optional draw, using the
  * same replacement-aware draw horizon and capacity as other optional draws. */
 export function corpPrintedDrawChoiceSignal(
   input: AiDecisionInput,

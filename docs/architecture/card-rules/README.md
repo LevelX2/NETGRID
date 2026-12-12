@@ -58,6 +58,9 @@ Aktuelle gemeinsame Mechaniken:
   unabhängige Positionszulassung, zufälliger Credit- oder optionaler Ziehertrag,
   vollständige Fortprojektion und gebundene Hand-Entscheidung.
 
+- [ICE-Passagen und bedingtes Runende](ice-passage-history.md): eingefrorene letzte
+  Passage, optionale Ziehung und getrennte Vorbereitung beziehungsweise aktuelle Sperre.
+
 - [Instanzgebundener Rezrabatt](next-approach-rez-discount.md): nächster innerer
   Nachbar, genau eine Annäherung, gemeinsame variable Rezkosten und Ablauf.
 

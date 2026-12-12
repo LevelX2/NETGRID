@@ -1754,6 +1754,19 @@ begründeter Verzicht trotz Guthaben sind in
 `fort-trash-protection.native.test.ts` geprüft. Es entstehen weder ein neuer
 Chooser noch eine neue Schutzgarantie für den restlichen Runpfad.
 
+Bei bekannter terminaler Zentralbedrohung darf eine exakte Aufbauroute an
+einem anderen, nicht terminal bedrohten Fort eine finanzierte qualitative
+ICE-Vorbereitung nicht global unterdrücken. `defense-discovery.ts` erhält
+die Dringlichkeit des Zielorts; der bestehende Staging-Owner prüft weiterhin
+Installationspreis, Rezreserve und tatsächlichen Druck. Eine bedingte innere
+Sperre bleibt bis zur ausgeführten Vorpassage unbekannt und wird nicht zum
+garantierten Runstopp. Die normale LegalAction bewahrt ihren `iceInstallIndex`
+durch den positiven KI-DTO. `auditor.native.test.ts` belegt den bezahlten
+inneren Installationskopf bis zum späteren Rez und Runende sowie Finanzierung
+des fehlenden Rezcredits im Gegenfall.
+Der [Passagenvertrag](../card-rules/ice-passage-history.md) führt Regel und
+Enginefakten.
+
 Die örtliche Rücknahme vor dem ersten Zugriff gehört diesem Owner
 (`root-to-hq.ts`). Er bewertet ausschließlich die aktuelle private
 Engine-Auswahl: Agendapunkte haben Vorrang, danach werden gewöhnliche Nodes

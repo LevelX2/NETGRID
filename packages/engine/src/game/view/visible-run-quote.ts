@@ -1,3 +1,4 @@
+import { lastIcePassageConditionQuote } from "../run/ice-passage-history";
 import { printedDieRewardParameters } from "@netgrid/cards/engine";
 import {
   installedCardEncounterProjection,
@@ -57,6 +58,8 @@ export function visibleEffectiveIceRunQuote(
     ...visibleEffectiveSubroutine(subroutine, {
       definitionId,
       title: definition.title,
+      state,
+      iceId,
     }),
     ...(subroutine.programTarget === "faceup_runner_controlled_programs"
       ? {
@@ -235,7 +238,12 @@ function iceIsOnCurrentRunServer(
 
 function visibleEffectiveSubroutine(
   subroutine: SubroutineDefinition,
-  source: { definitionId: CardDefinitionId; title: string },
+  source: {
+    definitionId: CardDefinitionId;
+    title: string;
+    state: GameState;
+    iceId: CardInstanceId;
+  },
 ): VisibleEffectiveSubroutine {
   const dynamic = dynamicSubroutineAttributionFor(subroutine);
   const unbrokenRunEffect = visibleUnbrokenRunEffectForSubroutine(subroutine);
@@ -244,6 +252,14 @@ function visibleEffectiveSubroutine(
   return {
     id: subroutine.id,
     type: subroutine.type,
+    ...(subroutine.type === "end_the_run_if_last_passage_resolved"
+      ? {
+          lastPassageCondition: lastIcePassageConditionQuote(
+            source.state,
+            source.iceId,
+          ),
+        }
+      : {}),
     ...(subroutine.type === "roll_die_credit_or_optional_draw"
       ? { dieReward: printedDieRewardParameters(subroutine) }
       : {}),

@@ -3164,6 +3164,8 @@
       "innerIceBypassed": "{source}: the Runner bypasses {target} (ICE position {position}, {server}).",
       "subroutineDieCredits": "{source}: subroutine {number} rolls {roll}; the Corp gains {amount} credits.",
       "subroutineDieRoll": "{source}: subroutine {number} rolls {roll}.",
+      "subroutineLastPassageEndRun": "{source}: subroutine {number} ends the run; a subroutine resolved in the last ice passage before this encounter.",
+      "subroutineLastPassageNoEndRun": "{source}: subroutine {number} does not end the run; the last ice passage before this encounter supplies no resolved subroutine.",
       "subroutineDrawChoiceOpened": "{source}: the Corp may draw {amount, plural, one {1 card} other {# cards}} or decline.",
       "subroutineDrawDeclined": "{source}: the Corp declines to draw.",
       "corpIcePositionInstalled": "{subject}: installed ice protecting {server} in position {position}.",
