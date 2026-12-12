@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "b6494618c9e14a3d3191df09bd1fe8f7045c1cb5b159aadcb62d87035dbde29b",
+  "frameSHA256": "0db8a9000ece23f404b446c1432b6bcbabe8e54236f83ea1a7468819d9e252e2",
   "cards": [
     {
       "cardId": 622,
@@ -2472,6 +2472,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-r74-en-36306698103e2329.webp",
         "sha256": "36306698103e2329a42ac2b3e294458feee1be4166d8dca0ba7bae750d3702d7"
+      }
+    },
+    {
+      "cardId": 1249,
+      "printingId": "maintenance_window_mw-c72",
+      "title": {
+        "de": "Vorschaltrelais",
+        "en": "Prestage Relay"
+      },
+      "artifactHash": "b70adfaca46238bc0974cc2d800b81f730548366da483680115e95a95d740a7e",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c72-de-4e613c63cfa4a350.webp",
+        "sha256": "4e613c63cfa4a35015d2b5d59876347c89430b0406d01646b9cb6026c7873f3e"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c72-en-1fafc8d18713907f.webp",
+        "sha256": "1fafc8d18713907fe17f8283831acc885b3994eca42d33acee7c6c904bcaf0e4"
       }
     }
   ]
