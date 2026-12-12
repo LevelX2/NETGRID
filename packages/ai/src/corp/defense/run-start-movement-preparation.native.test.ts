@@ -1,3 +1,4 @@
+import { assessCorpBoardProtectionDelta } from "./board-protection-delta";
 import { afterEach, expect, it } from "vitest";
 import {
   createGameAfterSetup,
@@ -57,7 +58,11 @@ function input(s: GameState) {
     },
   });
 }
-function fixture(kind: "move" | "swap", mode: "useful" | "blocked" | "budget") {
+function fixture(
+  kind: "move" | "swap",
+  mode: "useful" | "blocked" | "budget",
+  donorDefinition = 622,
+) {
   const id = kind === "move" ? 652 : 709;
   const baseDeck = kind === "move" ? moveDeck : swapDeck;
   const corpDeck = {
@@ -83,7 +88,7 @@ function fixture(kind: "move" | "swap", mode: "useful" | "blocked" | "budget") {
     .withCorpCredits(mode === "budget" ? (kind === "move" ? 3 : 4) : 20)
     .withRunnerCredits(2);
   const local = addRezzedCorpIceForTest(s, 491, "r1", "prep_local"),
-    donor = addRezzedCorpIceForTest(s, 622, "r2", "prep_donor");
+    donor = addRezzedCorpIceForTest(s, donorDefinition, "r2", "prep_donor");
   for (const server of ["hq", "rd", "archives"] as const)
     addRezzedCorpIceForTest(s, 622, server, "prep_blocked_" + server);
   if (mode !== "blocked")
@@ -97,11 +102,50 @@ function fixture(kind: "move" | "swap", mode: "useful" | "blocked" | "budget") {
   expect(validateGameState(s)).toEqual({ ok: true, errors: [] });
   return { state: s, source, local, donor };
 }
-it.each(["move", "swap"] as const)(
-  "prepares a funded useful %s from HQ through native install, rez and actual movement",
-  (kind) => {
-    const f = fixture(kind, "useful"),
-      before = structuredClone(f.state),
+function inactiveOuter(f: ReturnType<typeof fixture>) {
+  const id = addRezzedCorpIceForTest(f.state, 705, "r1", "optional_outer");
+  Object.assign(f.state.cardInstances[id]!, { rezzed: false, faceup: false });
+  expect(validateGameState(f.state).ok).toBe(true);
+}
+it("does not count the outermost strength bonus of an ICE swapped behind an inactive layer", () => {
+  const f = fixture("swap", "useful");
+  inactiveOuter(f);
+  const current = input(f.state);
+  const install = current.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.payload?.serverId === "r1" &&
+      a.source === f.source,
+  )!;
+  const q = currentRootRezPreparationFacts(current, install)!.quote;
+  if (q.kind !== "run_start_ice_move" || !q.projection.complete)
+    throw Error("Missing swap projection");
+  const route = q.projection.routes.find(
+    (r) => r.target.iceInstanceId === f.donor,
+  )!;
+  expect(
+    assessCorpBoardProtectionDelta(
+      current,
+      q.projection.before,
+      route.after,
+      q.sourceServerId,
+      "swap_active_layers",
+    ),
+  ).toMatchObject({ known: true, gain: 0 });
+  expect(chooseAiAction(current).actionId).not.toBe(install.actionId);
+});
+it.each([
+  ["move", false],
+  ["swap", false],
+  ["swap", true],
+] as const)(
+  "prepares a funded useful %s from HQ through native install, rez and actual movement (inactive outer ICE: %s)",
+  (kind, outer) => {
+    const f = fixture(kind, "useful", outer ? 691 : 622);
+    if (outer) {
+      inactiveOuter(f);
+    }
+    const before = structuredClone(f.state),
       current = input(f.state),
       d = chooseAiAction(current);
     const head = current.legalActions.find((a) => a.actionId === d.actionId)!;

@@ -16,6 +16,7 @@ export function assessCorpBoardProtectionDelta(
   beforeBoard: CorpBoardRunProjection,
   afterBoard: CorpBoardRunProjection,
   targetServerId: string,
+  comparisonScope: "whole_board" | "swap_active_layers" = "whole_board",
 ): { known: true; gain: number } | { known: false; reason: string } {
   const q = { before: beforeBoard, after: afterBoard, targetServerId };
   const fail = (): never => {
@@ -47,7 +48,18 @@ export function assessCorpBoardProtectionDelta(
       sameStructure(q.before.runnerRig, q.after.runnerRig)
     )
       continue;
-    if (before.ice.some((c) => c.rezzed !== true))
+    // A swap preserves slots. Compare the active paths with the same optional
+    // outer ICE left down on both sides. Retain the full quoted geometry.
+    const activeSwap =
+      comparisonScope === "swap_active_layers" &&
+      before.id === targetServerId &&
+      before.ice.length === after.ice.length &&
+      before.ice.every((ice, i) =>
+        ice.rezzed === true
+          ? after.ice[i]?.rezzed === true
+          : ice.rezzed === false && sameStructure(ice, after.ice[i]),
+      );
+    if (!activeSwap && before.ice.some((c) => c.rezzed !== true))
       return { known: false, reason: "future_rez_unresolved" };
     const assess = (board: typeof q.before, fort: typeof before) =>
       assessCorpScoreProtection({
@@ -58,7 +70,7 @@ export function assessCorpBoardProtectionDelta(
                 fort.id,
                 fort.ice,
                 fort.ice.length - 1,
-              )
+              ).filter((ice) => !activeSwap || ice.rezzed)
             : fort.ice,
         serverRoot: fort.root,
         runnerRig: board.runnerRig,

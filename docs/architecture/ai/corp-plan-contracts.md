@@ -1845,6 +1845,13 @@ Schutzgewinne, bedrohte Spender, verlorene Positionsstärke bis zum tatsächlich
 Zugriff, echte Zahlungen, DTO, öffentliche Grenzen und Replay. Die bestehenden
 Stärkeübertragungsfälle verwenden denselben Vergleich.
 
+Für einen Tausch darf am Zielfort ein inaktives ICE an derselben Position
+verdeckt bleiben, wenn die Engine es vor und nach dem Tausch identisch
+ausweist. Die KI vergleicht dann nur die aktiven Schichten. Ihre Stärke
+berücksichtigt weiterhin die vollständige Reihenfolge. Der Spender unterliegt
+weiter dem vollständigen Schutzvergleich. Eine reine Verschiebung kann die
+Positionen verändern und erhält diese Ausnahme nicht.
+
 Derselbe Vergleich beginnt auch vor der Quelle in HQ. Der bestehende
 `CorpRootRezPreparationQuote` trägt für Verschiebung und Tausch den tatsächlichen
 Installationspreis, verbleibenden Rez, Aktivierung und bedingte Nachherbretter.
