@@ -107,7 +107,9 @@ describe("match f06f Corp score and defense remediation checkpoints", () => {
       value.expectation = {
         acceptableActions: [
           {
-            actionId: "cc.cfx.rd.cfx.4",
+            type: "install_card",
+            sourceDefinitionId: 71,
+            targetServerId: "rd",
           },
         ],
         planExecution: {
@@ -117,7 +119,15 @@ describe("match f06f Corp score and defense remediation checkpoints", () => {
       };
     });
 
-    expectCheckpointToPass(checkpoint);
+    const result = runAiDecisionCheckpoint(checkpoint);
+    expect(result.ok, result.message).toBe(true);
+    expect(
+      result.input.playerView.servers.find((s) => s.id === "rd")?.ice,
+    ).toHaveLength(4);
+    expect(result.selectedAction).toMatchObject({
+      costs: [{ clicks: 1, credits: 4 }],
+      payload: { placement: "ice" },
+    });
   });
 });
 

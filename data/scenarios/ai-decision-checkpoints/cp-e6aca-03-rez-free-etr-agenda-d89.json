@@ -11517,7 +11517,8 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "cq.c2th.c2th"
+        "type": "rez_ice",
+        "sourceDefinitionId": 456
       }
     ],
     "forbiddenActions": [

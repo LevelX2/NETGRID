@@ -13035,7 +13035,9 @@
     ],
     "forbiddenActions": [
       {
-        "actionId": "cc.c2ti.r3.c2ti.0"
+        "type": "install_card",
+        "sourceDefinitionId": 456,
+        "targetServerId": "r3"
       }
     ]
   },

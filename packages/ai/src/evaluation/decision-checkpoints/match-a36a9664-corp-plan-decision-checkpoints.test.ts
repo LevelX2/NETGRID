@@ -48,6 +48,15 @@ describe("match a36a9664 Corp plan decision checkpoints", () => {
     }
     const result = runAiDecisionCheckpoint(current);
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+    if (json === turnCompletionJson) {
+      expect(result.decision?.evidence).toContain(
+        `plan_assessment_evidence:corp_agenda_capacity_defense_conversion:rd:${result.selectedAction!.actionId}`,
+      );
+      expect(result.selectedAction).toMatchObject({
+        costs: [{ clicks: 1, credits: 1 }],
+        payload: { placement: "ice", postInstallRezQuoteFinalCredits: 0 },
+      });
+    }
   });
 
   it("keeps the terminal central fallback tied to the exact matchpoint", () => {

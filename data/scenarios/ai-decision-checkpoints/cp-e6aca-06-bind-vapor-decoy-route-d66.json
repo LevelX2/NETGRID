@@ -9813,17 +9813,26 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "cc.c3kl.hq.c3kl"
+        "type": "install_card",
+        "sourceDefinitionId": 559,
+        "targetServerId": "r1"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "corp.defend_servers"
+        "corp.ambush_and_bluff"
       ],
       "acceptableCapabilities": [
-        "allocate_server_defense"
+        "decoy_setup"
       ]
-    }
+    },
+    "forbiddenActions": [
+      {
+        "type": "install_card",
+        "sourceDefinitionId": 578,
+        "targetServerId": "hq"
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

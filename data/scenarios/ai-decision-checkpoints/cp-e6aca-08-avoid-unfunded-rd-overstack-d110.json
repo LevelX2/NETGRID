@@ -13245,7 +13245,9 @@
     ],
     "forbiddenActions": [
       {
-        "actionId": "cc.cfx.rd.cfx.4"
+        "type": "install_card",
+        "sourceDefinitionId": 71,
+        "targetServerId": "rd"
       }
     ],
     "planExecution": {
