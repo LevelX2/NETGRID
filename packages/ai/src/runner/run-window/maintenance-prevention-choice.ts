@@ -21,8 +21,6 @@ export function isMaintenancePreventionChoice(input: AiDecisionInput) {
   if (
     input.side !== "runner" ||
     !c ||
-    (c.source === "v120.event_modification.avoid" &&
-      (!input.playerView.run || input.playerView.activeSide !== "runner")) ||
     ![
       "v120.event_modification.prevent",
       "v120.event_modification.avoid",
@@ -32,7 +30,9 @@ export function isMaintenancePreventionChoice(input: AiDecisionInput) {
   if (
     (!input.playerView.run || input.playerView.activeSide !== "runner") &&
     !c.options.some(
-      (option) => option.metadata?.maintenanceSourceCardId !== undefined,
+      (option) =>
+        option.metadata?.maintenanceSourceCardId !== undefined ||
+        option.metadata?.tagAvoidanceDrawAmount !== undefined,
     )
   )
     return false;

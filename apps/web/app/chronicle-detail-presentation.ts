@@ -2553,7 +2553,10 @@ export function chronicleEventDetail(
     });
   if (hidden === "sneak_preview_choose_source")
     return say("sneakSource", {
-      zone: s("searchSource") === "runner_heap" ? t("server.runnerDiscard") : "Stack",
+      zone:
+        s("searchSource") === "runner_heap"
+          ? t("server.runnerDiscard")
+          : "Stack",
     });
   if (hidden === "v1911_short_circuit_search")
     return say(
@@ -3436,6 +3439,26 @@ export function chronicleEventSupplement(
   const source =
     item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
   const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
+  if (
+    s("imminentEventType") === "add_tag" &&
+    boolean(p, "eventModificationWindowOpened") === true
+  ) {
+    const amount = n("imminentTagAmount");
+    if (amount === undefined || !Number.isSafeInteger(amount) || amount < 1)
+      throw Error("chronicle_tag_window_binding_missing");
+    outcomes.push(
+      t("details.tagPreventionOpened", {
+        source:
+          name(
+            firstDefinitionId(p, [
+              "eventModificationCauseDefinitionId",
+              "sourceDefinitionId",
+            ]),
+          ) ?? source,
+        amount,
+      }),
+    );
+  }
   if (s("tagRemovalStatus") === "offered") {
     const source = name(firstDefinitionId(p, ["tagRemovalSourceDefinitionId"]));
     const amount = n("tagRemovalMaximum");

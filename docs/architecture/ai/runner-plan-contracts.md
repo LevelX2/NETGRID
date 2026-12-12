@@ -7413,8 +7413,15 @@ verwendet dieselben Engine-Quotes und die gemeinsame Bewertung. Sie bindet
 Quelle, Modus, Menge, Creditpreis, Choice, Action und StateVersion vor dem
 Payloadtransfer. Der generische Pflichtfensterresolver übernimmt diese
 freiwillige Abschaltung nicht. Die native Regression führt
-`packages/ai/src/runtime/fragment-catcher.native.test.ts`. Normale Prävention
-ohne Abschaltungspreis behält ihren bisherigen Owner.
+`packages/ai/src/runtime/fragment-catcher.native.test.ts`.
+Tagvermeidung mit gebundener Ziehfolge verwendet außerhalb des eigenen Runs
+ebenfalls diesen Defense-Step und denselben Folgenvergleich. Die Engine liefert
+dafür ihre aktuelle Quellenzahlungs-/Ziehquote auch ohne Run; der Faktenleser
+erhält Choice, Option, Quelle und Version unverändert. Verzicht bei nachteiligen
+Ziehsteuern sowie native Installation und Reaktion prüft
+`packages/ai/src/runtime/not-my-address.native.test.ts`.
+Normale Prävention ohne Abschaltungspreis oder Ziehfolge behält außerhalb des
+Runs ihren bisherigen Owner.
 
 Die zweistufige ICE-Trashverhinderung verwendet denselben Run-Owner und
 dieselbe aktuelle Planinstanz für Quellen- und Zielwahl. Der Owner bindet nur

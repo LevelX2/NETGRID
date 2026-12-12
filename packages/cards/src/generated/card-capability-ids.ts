@@ -1009,4 +1009,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   null,
   [1225, "icebreaker_abilities_break_subroutine"],
   [1225, "icebreaker_abilities_increase_strength"],
+  [1226, "tag_prevention_sources_avoid_tag"],
 ];
