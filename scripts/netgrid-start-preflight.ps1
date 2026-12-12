@@ -14,6 +14,9 @@
     try { $output = $reader.ReadToEnd() } finally { $reader.Dispose() }
   } finally { $stream.Dispose() }
 
+  if ($output -match 'NETGRID local_server_build_failed') {
+    return "Das lokale Serverpaket konnte nicht erstellt werden. Prüfe die Buildmeldung in server.log (local_server_build_failed)."
+  }
   if ($output -match 'Die Kontodatenbank nutzt kein unterstütztes Kontoschema\.') {
     return "Das Schema der lokalen Kontodatenbank passt nicht zu dieser NETGRID-Version. Prüfe NETGRID_ACCOUNT_SQLITE_PATH oder bei gemeinsamer Datenbank NETGRID_SQLITE_STORAGE_PATH.`nBei einem älteren Schema die betroffene SQLite-Datei bei gestopptem Server sichern und zurücksetzen. Konten und Kontodecks befinden sich danach in der Sicherung. Bei gemeinsamer Datenbank gilt das auch für bisherige Partien."
   }
@@ -116,4 +119,26 @@ function Test-NetgridLocalPortListener {
   } catch {
     return $false
   }
+}
+
+function Get-NetgridServerCommand {
+  param([string]$ProjectRoot, [switch]$Watch)
+  if ($Watch) { return 'corepack pnpm --filter @netgrid/server dev' }
+
+  # Group both commands so the launcher redirects both logs. Only a
+  # successful fresh build may start Node, even if an old file exists.
+  $builder = Join-Path $ProjectRoot 'scripts\build-local-server.mjs'
+  $entry = Join-Path $ProjectRoot 'apps\server\dist\local-server.mjs'
+  return "(node `"$builder`" && node `"$entry`")"
+}
+
+function Test-NetgridBundledServerProcess {
+  param([string]$ProjectRoot, [string]$ProcessName, [string]$CommandLine)
+  if ($ProcessName -eq 'cmd.exe') {
+    $command = Get-NetgridServerCommand -ProjectRoot $ProjectRoot
+    return $CommandLine.IndexOf($command, [StringComparison]::OrdinalIgnoreCase) -ge 0
+  }
+  if ($ProcessName -ne 'node.exe') { return $false }
+  $root = [regex]::Escape($ProjectRoot)
+  return $CommandLine -match ('^"?(?:[^"]*\\)?node(?:\.exe)?"?\s+"?' + $root + '\\(?:scripts\\build-local-server|apps\\server\\dist\\local-server)\.mjs(?=["\s)]|$)')
 }
