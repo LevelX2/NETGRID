@@ -1,4 +1,8 @@
 "use client";
+import { usePaymentSupport } from "../features/actions/usePaymentSupport";
+import { useAccessContinuation } from "../features/actions/useAccessContinuation";
+import { useAiPacing, sendAiAdvance } from "../features/actions/useAiPacing";
+import { isCurrentPlay } from "../features/actions/current-play";
 import { useAccessEvents } from "../features/actions/useAccessEvents";
 import { useActionCueEvents } from "../features/actions/useActionCueEvents";
 import { dismissDamageImpact } from "./action-cues";
@@ -62,7 +66,6 @@ import type {
   Side,
   TraceRulesProfile,
   VisibleCard,
-  VisibleRunnerPaymentSupportAbility,
 } from "@netgrid/shared";
 import type { LegalAction } from "../lib/presented-player-view";
 import {
@@ -86,7 +89,6 @@ import {
 } from "./access-presentation";
 import { dismissPendingAccessPresentationEvent } from "./access-presentation-queue";
 import {
-  confirmedNextAccessAction,
   shouldKeepAccessRevealOpen,
   type AccessPresentationId,
   type PendingAccessContinuation,
@@ -106,7 +108,6 @@ import {
   actionContextStillVisible,
   aiAdvanceRequestMode,
   aiPacingFallbackDelayMs,
-  aiPacingDelayMs,
   humanCorpRunServerActionBlocksAutomaticRunnerAiAdvance,
   actionMatchesContext,
   activeRunIceInstanceId,
@@ -148,18 +149,7 @@ import { createMatchSeed } from "./match-seed";
 import { isCatalogVisibleCard } from "./catalog-ui";
 
 import { isCardActionSurfaceTarget } from "./card-action-menu-ui";
-import {
-  actionBelongsToRunnerPaymentSupportWindow,
-  createHiddenResourcePaymentPreselection,
-  hiddenResourcePaymentPreselectionEquals,
-  resolvePaymentForView,
-  paymentSupportSubmitKey,
-  pendingPaymentSupportContinuation,
-  resolvePaymentSupportContinuation,
-  shouldSubmitPaymentSupportAction,
-  type HiddenResourcePaymentPreselection,
-  type PendingPaymentSupportContinuation,
-} from "./hidden-resource-payment-preselection";
+
 import { actionNeedsRegionReplacementConfirmation } from "./action-payload";
 import {
   storedSessionMatches,
@@ -796,11 +786,6 @@ export default function Page() {
     null,
   );
 
-  const [paymentSupportPreselection, setPaymentSupportPreselection] =
-    useState<HiddenResourcePaymentPreselection | null>(null);
-  const [paymentSupportContinuation, setPaymentSupportContinuation] =
-    useState<PendingPaymentSupportContinuation | null>(null);
-
   const phone = usePhoneBoard();
 
   const columns = phone || preferColumns;
@@ -874,8 +859,6 @@ export default function Page() {
 
   const locallyPlayedActionSoundKeysRef = useRef<Set<string>>(new Set());
 
-  const paymentSupportSubmittedKeyRef = useRef<string | null>(null);
-  const paymentSupportContinuationSubmittedKeyRef = useRef<string | null>(null);
   const pendingAccessContinuationRef = useRef<PendingAccessContinuation | null>(
     null,
   );
@@ -884,7 +867,7 @@ export default function Page() {
   const accountRejoinInFlightRef = useRef(false);
   const aiDecisionDebugPreviewRequestKeyRef = useRef<string | null>(null);
   const aiDecisionDebugPreviewContextRef = useRef<ActionContext | null>(null);
-  const localAiPacingModeRef = useRef<AiPacingMode>("paced");
+
   const hasStoredMatchStartSettingsRef = useRef(false);
   const statusPanelsRef = useRef<HTMLElement | null>(null);
   const resourceStripRef = useRef<HTMLElement | null>(null);
@@ -2565,34 +2548,7 @@ export default function Page() {
       ),
     );
   };
-  const togglePaymentSupportAbility = (
-    card: VisibleCard,
-    ability: VisibleRunnerPaymentSupportAbility,
-  ) => {
-    if (!payload || !activeView || activeView.side !== "runner") return;
-    if (
-      hiddenResourcePaymentPreselectionEquals(
-        paymentSupportPreselection,
-        card.instanceId,
-        ability,
-      )
-    ) {
-      setPaymentSupportPreselection(null);
-      paymentSupportSubmittedKeyRef.current = null;
-      setNotice(noticeT("paymentUnmarked", { ability: ability.label }));
-      return;
-    }
-    const next = createHiddenResourcePaymentPreselection({
-      matchId: payload.matchId,
-      view: activeView,
-      card,
-      ability,
-    });
-    if (!next) return;
-    setPaymentSupportPreselection(next);
-    paymentSupportSubmittedKeyRef.current = null;
-    setNotice(noticeT("paymentMarked", { ability: ability.label }));
-  };
+
   const activeRunTargetIds = activeView ? runTargetServerIds(activeView) : [];
   const activeRunIceId = activeView ? activeRunIceInstanceId(activeView) : null;
   const hiddenContextHint = activeView
@@ -2873,7 +2829,6 @@ export default function Page() {
   ]);
 
   const updateLocalAiPacingMode = (mode: AiPacingMode) => {
-    localAiPacingModeRef.current = mode;
     pendingAiAdvanceKeyRef.current = null;
     setLocalAiPacingMode(mode);
   };
@@ -3024,105 +2979,6 @@ export default function Page() {
     currentActionCueId,
     dismissActionCue,
     holdActionCue,
-  ]);
-
-  useEffect(() => {
-    if (
-      !payload ||
-      !aiTurnPresentation?.canAdvanceAi ||
-      payload.winner ||
-      connection !== "online" ||
-      priorityWindowHoldEnabled ||
-      humanCorpRunServerActionBlocksAiPacing ||
-      aiDecisionDebugShouldWaitForPreparation ||
-      interactionPresentationBlocked ||
-      traceTagConfirmationRequired
-    )
-      return;
-    const delayMs = aiPacingDelayMs(
-      localAiPacingMode,
-      Boolean(currentActionCue) || actionCueQueue.length > 0,
-      actionCueAutoDismissMs,
-    );
-    if (delayMs === null) return;
-    const advanceKey = `${payload.matchId}:${payload.matchVersion}:${payload.playerView.stateVersion}:${localAiPacingMode}`;
-    if (pendingAiAdvanceKeyRef.current === advanceKey) return;
-    pendingAiAdvanceKeyRef.current = advanceKey;
-    const timeout = window.setTimeout(() => {
-      if (
-        localAiPacingModeRef.current !== localAiPacingMode ||
-        localAiPacingModeRef.current === "manual"
-      ) {
-        if (pendingAiAdvanceKeyRef.current === advanceKey)
-          pendingAiAdvanceKeyRef.current = null;
-        return;
-      }
-      if (currentActionCue) dismissActionCueForAiAdvance();
-      const sent = advanceAi(
-        aiAdvanceRequestMode(localAiPacingModeRef.current, isAiVsAiMatch),
-      );
-      if (!sent && pendingAiAdvanceKeyRef.current === advanceKey)
-        pendingAiAdvanceKeyRef.current = null;
-    }, delayMs);
-    const retryTimeout = window.setTimeout(
-      () => {
-        if (pendingAiAdvanceKeyRef.current === advanceKey)
-          pendingAiAdvanceKeyRef.current = null;
-      },
-      Math.max(delayMs + 2500, 3200),
-    );
-    return () => {
-      window.clearTimeout(timeout);
-      window.clearTimeout(retryTimeout);
-      if (pendingAiAdvanceKeyRef.current === advanceKey)
-        pendingAiAdvanceKeyRef.current = null;
-    };
-  }, [
-    actionCueAutoDismissMs,
-    actionCueQueue.length,
-    aiTurnPresentation?.canAdvanceAi,
-    aiDecisionDebugShouldWaitForPreparation,
-    connection,
-    currentActionCue,
-    dismissActionCueForAiAdvance,
-    interactionPresentationBlocked,
-    traceTagConfirmationRequired,
-    isAiVsAiMatch,
-    localAiPacingMode,
-    payload?.matchId,
-    payload?.matchVersion,
-    payload?.playerView.stateVersion,
-    payload?.winner,
-    priorityWindowHoldEnabled,
-    humanCorpRunServerActionBlocksAiPacing,
-  ]);
-
-  useEffect(() => {
-    if (
-      !aiTurnPresentation?.canAdvanceAi ||
-      payload?.winner ||
-      aiPacingFallbackDelay === null
-    ) {
-      setAiPacingFallbackVisible(false);
-      return;
-    }
-    if (aiPacingFallbackDelay === 0) {
-      setAiPacingFallbackVisible(true);
-      return;
-    }
-    setAiPacingFallbackVisible(false);
-    const timeout = window.setTimeout(
-      () => setAiPacingFallbackVisible(true),
-      aiPacingFallbackDelay,
-    );
-    return () => window.clearTimeout(timeout);
-  }, [
-    aiPacingFallbackDelay,
-    aiTurnPresentation?.canAdvanceAi,
-    payload?.matchId,
-    payload?.matchVersion,
-    payload?.playerView.stateVersion,
-    payload?.winner,
   ]);
 
   const feedback = { noticeT, setNotice, localizedUserError };
@@ -3354,166 +3210,35 @@ export default function Page() {
       actionMatchesContext(action, selectedActionContext)
     )
       setSelectedActionContext(null);
-    const paymentSupportContinuation = pendingPaymentSupportContinuation(
-      session.matchId,
-      action,
-      stateVersion,
-    );
-    if (actionBelongsToRunnerPaymentSupportWindow(action)) {
-      setPaymentSupportPreselection(null);
-      paymentSupportSubmittedKeyRef.current = null;
-      paymentSupportContinuationSubmittedKeyRef.current = null;
-      // A support ability is chosen inside an already-authoritative payment
-      // window. Its original action is still revalidated from fresh
-      // LegalActions below, but the player must not be asked to select the
-      // same break/pump/install action a second time.
-      setPaymentSupportContinuation(paymentSupportContinuation);
-    }
+    recordPaymentAction(session.matchId, action, stateVersion);
     return true;
   };
 
-  useEffect(() => {
-    const continuation = pendingAccessContinuationRef.current;
-    if (!continuation) return;
-    if (!session || !payload || connection !== "online") {
-      pendingAccessContinuationRef.current = null;
-      return;
-    }
-    if (
-      latestAccessRevealEvent &&
-      latestAccessRevealEvent.eventId !== continuation.accessEventId
-    ) {
-      pendingAccessContinuationRef.current = null;
-      dismissAccessPresentation(continuation.accessEventId);
-      return;
-    }
-    if (continuation.nextAccessSubmitted) return;
-    const nextAccessAction = confirmedNextAccessAction(
-      continuation,
-      payload.playerView,
-      payload.playerView.legalActions,
-    );
-    if (!nextAccessAction) return;
-    continuation.nextAccessSubmitted = true;
-    if (!submitAction(nextAccessAction))
-      continuation.nextAccessSubmitted = false;
-  }, [
-    actionPending,
-    connection,
-    dismissAccessPresentation,
-    latestAccessRevealEvent?.eventId,
-    payload?.playerView.legalActions,
-    payload?.playerView,
+  useAccessContinuation({
     session,
-  ]);
+    payload,
+    connection,
+    actionPending,
+    pendingAccessContinuationRef,
+    latestEventId: latestAccessRevealEvent?.eventId,
+    dismissAccessPresentation,
+    submitAction,
+  });
 
-  useEffect(() => {
-    if (!paymentSupportPreselection) return;
-    if (!session || !payload || session.side !== "runner") {
-      setPaymentSupportPreselection(null);
-      paymentSupportSubmittedKeyRef.current = null;
-      return;
-    }
-    const resolution = resolvePaymentForView(
-      paymentSupportPreselection,
-      session.matchId,
-      payload.playerView,
-    );
-    if (
-      resolution.kind === "unavailable" ||
-      session.matchId !== payload.matchId
-    ) {
-      setPaymentSupportPreselection(null);
-      paymentSupportSubmittedKeyRef.current = null;
-      setNotice(noticeT("paymentUnavailable"));
-      return;
-    }
-    if (
-      paymentSupportPreselection.selectedRunId === undefined &&
-      payload.playerView.run?.runId
-    ) {
-      setPaymentSupportPreselection({
-        ...paymentSupportPreselection,
-        selectedRunId: payload.playerView.run.runId,
-      });
-    }
-    if (connection !== "online" || payload.pendingUndo) return;
-    if (resolution.kind === "waiting") return;
-    if (resolution.kind === "invalid") {
-      setPaymentSupportPreselection(null);
-      paymentSupportSubmittedKeyRef.current = null;
-      setNotice(noticeT("paymentUnavailableHere"));
-      return;
-    }
-    const submitKey = paymentSupportSubmitKey(
-      session.matchId,
-      resolution.windowId,
-      resolution.action,
-    );
-    if (
-      !shouldSubmitPaymentSupportAction(
-        paymentSupportSubmittedKeyRef.current,
-        submitKey,
-      )
-    )
-      return;
-    if (submitAction(resolution.action, { confirmationAudio: false })) {
-      paymentSupportSubmittedKeyRef.current = submitKey;
-      setPaymentSupportContinuation(
-        pendingPaymentSupportContinuation(
-          session.matchId,
-          resolution.action,
-          payload.playerView.stateVersion,
-        ),
-      );
-      setPaymentSupportPreselection(null);
-      setNotice(noticeT("paymentUsing", { action: resolution.action.label }));
-    }
-  }, [paymentSupportPreselection, session, payload, connection, submitAction]);
-
-  useEffect(() => {
-    if (!paymentSupportContinuation) return;
-    if (
-      !session ||
-      !payload ||
-      session.side !== "runner" ||
-      session.matchId !== paymentSupportContinuation.matchId
-    ) {
-      setPaymentSupportContinuation(null);
-      paymentSupportContinuationSubmittedKeyRef.current = null;
-      return;
-    }
-    if (connection !== "online") return;
-    const resolution = resolvePaymentSupportContinuation(
-      paymentSupportContinuation,
-      payload.playerView.stateVersion,
-      payload.playerView.legalActions,
-    );
-    if (resolution.kind === "waiting") return;
-    if (resolution.kind === "invalid") {
-      setPaymentSupportContinuation(null);
-      paymentSupportContinuationSubmittedKeyRef.current = null;
-      setNotice(noticeT("paymentNeedsDecision"));
-      return;
-    }
-    const submitKey = paymentSupportSubmitKey(
-      session.matchId,
-      paymentSupportContinuation.windowId,
-      resolution.action,
-    );
-    if (
-      !shouldSubmitPaymentSupportAction(
-        paymentSupportContinuationSubmittedKeyRef.current,
-        submitKey,
-      )
-    )
-      return;
-    if (submitAction(resolution.action, { confirmationAudio: false })) {
-      paymentSupportContinuationSubmittedKeyRef.current = submitKey;
-      setPaymentSupportContinuation(null);
-      setNotice(noticeT("paymentContinued"));
-    }
-  }, [paymentSupportContinuation, session, payload, connection, submitAction]);
+  const {
+    paymentSupportPreselection,
+    togglePaymentSupportAbility,
+    clearContinuation,
+    clearPayments,
+    recordPaymentAction,
+  } = usePaymentSupport({
+    session,
+    payload,
+    connection,
+    submitAction,
+    noticeT,
+    setNotice,
+  });
 
   useEffect(() => {
     if (
@@ -3584,6 +3309,7 @@ export default function Page() {
     settings: turnStartOrderSettings,
     disabled:
       actionInputDisabled ||
+      !isCurrentPlay(session, payload) ||
       Boolean(confirmationDialog) ||
       aiTurnPresentation?.activeAiSide === session?.side,
     submit: (action, choiceId, ids) =>
@@ -3593,36 +3319,65 @@ export default function Page() {
   const advanceAi = (
     mode: "single_step" | "until_human" = "single_step",
   ): boolean => {
-    if (!session || !payload || !aiTurnPresentation?.canAdvanceAi) return false;
+    if (
+      !session ||
+      !payload ||
+      !isCurrentPlay(session, payload) ||
+      !aiTurnPresentation?.canAdvanceAi
+    )
+      return false;
     if (aiDecisionDebugShouldWaitForPreparation) {
       setNotice(noticeT("aiPreparing"));
       return false;
     }
     if (!ensureSocketConnected()) return false;
     try {
-      setPreparedAiDecisionDebug(null);
-      setAiDecisionDebugPreview(null);
-      setAiDecisionDebugPreviewError("");
-      sendSocketMessage("advance_ai", {
-        knownStateVersion: payload.playerView.stateVersion,
-        knownMatchVersion: payload.matchVersion,
-        mode,
-      });
-      return true;
+      const sent = sendAiAdvance(
+        () =>
+          sendSocketMessage("advance_ai", {
+            knownStateVersion: payload.playerView.stateVersion,
+            knownMatchVersion: payload.matchVersion,
+            mode,
+          }),
+        () => {
+          setPreparedAiDecisionDebug(null);
+          setAiDecisionDebugPreview(null);
+          setAiDecisionDebugPreviewError("");
+          dismissActionCueForAiAdvance();
+        },
+      );
+      if (!sent) setNotice(noticeT("aiStepFailed"));
+      return sent;
     } catch {
       pendingAiAdvanceKeyRef.current = null;
       setNotice(noticeT("aiStepFailed"));
       return false;
     }
   };
-
+  useAiPacing({
+    payload,
+    session,
+    connection,
+    canAdvance: aiTurnPresentation?.canAdvanceAi === true,
+    priorityWindowHoldEnabled,
+    humanCorpRunServerActionBlocksAiPacing,
+    aiDecisionDebugShouldWaitForPreparation,
+    interactionPresentationBlocked,
+    traceTagConfirmationRequired,
+    localAiPacingMode,
+    hasPendingCue: Boolean(currentActionCue) || actionCueQueue.length > 0,
+    actionCueAutoDismissMs,
+    pendingAiAdvanceKeyRef,
+    advanceAi,
+    isAiVsAiMatch,
+    aiPacingFallbackDelay,
+    setAiPacingFallbackVisible,
+  });
   const requestUndo = () => {
     if (!payload || latestEventId === undefined || !ensureSocketConnected())
       return;
-    setPaymentSupportPreselection(null);
-    paymentSupportSubmittedKeyRef.current = null;
-    setPaymentSupportContinuation(null);
-    paymentSupportContinuationSubmittedKeyRef.current = null;
+    clearPayments();
+    pendingAccessContinuationRef.current = null;
     setUndoNotice("");
     sendSocketMessage("request_undo", {
       targetEventId: latestEventId,
@@ -3633,10 +3388,8 @@ export default function Page() {
   const resolveUndo = (accepted: boolean) => {
     if (!payload?.pendingUndo || !ensureSocketConnected()) return;
     if (accepted) {
-      setPaymentSupportPreselection(null);
-      paymentSupportSubmittedKeyRef.current = null;
-      setPaymentSupportContinuation(null);
-      paymentSupportContinuationSubmittedKeyRef.current = null;
+      clearPayments();
+      pendingAccessContinuationRef.current = null;
     }
     setUndoNotice("");
     sendSocketMessage(accepted ? "accept_undo" : "decline_undo", {
@@ -4167,16 +3920,8 @@ export default function Page() {
       clearAiAdvance: () => {
         pendingAiAdvanceKeyRef.current = null;
       },
-      clearContinuation: () => {
-        setPaymentSupportContinuation(null);
-        paymentSupportContinuationSubmittedKeyRef.current = null;
-      },
-      clearPayments: () => {
-        setPaymentSupportPreselection(null);
-        paymentSupportSubmittedKeyRef.current = null;
-        setPaymentSupportContinuation(null);
-        paymentSupportContinuationSubmittedKeyRef.current = null;
-      },
+      clearContinuation,
+      clearPayments,
     });
   }
 
@@ -5070,7 +4815,7 @@ export default function Page() {
                 if (currentActionCueId) dismissActionCue(currentActionCueId);
               }}
               onAdvanceAi={() => {
-                dismissActionCueForAiAdvance();
+                pendingAiAdvanceKeyRef.current = null;
                 advanceAi(
                   aiAdvanceRequestMode(localAiPacingMode, isAiVsAiMatch),
                 );

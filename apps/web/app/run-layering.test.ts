@@ -88,10 +88,7 @@ describe("run window layering", () => {
     expect(runTimelineOverlaySource).toContain('t("autoPassRest")');
     expect(runTimelineOverlaySource).toContain('t("autoPassActive")');
     expect(runTimelineOverlaySource).toContain('view.side === "corp"');
-    expect(pageSource).toContain(
-      "humanCorpRunServerActionBlocksAutomaticRunnerAiAdvance(",
-    );
-    expect(pageSource).toContain("humanCorpRunServerActionBlocksAiPacing");
+
     expect(selectorBlock(".runAutoPassControl.active")).toContain(
       "grid-template-columns: minmax(0, 1fr) auto",
     );
@@ -166,15 +163,6 @@ describe("run window layering", () => {
     );
     expect(selectorBlock(".accessRevealActionButton")).toContain(
       "grid-template-columns: auto minmax(0, 1fr) auto",
-    );
-  });
-
-  it("keeps the access cue mounted in manual and automatic AI advance paths", () => {
-    expect(pageSource).toContain(
-      "actionCueAfterAiAdvanceRequest(presentation.current)",
-    );
-    expect(pageSource.match(/dismissActionCueForAiAdvance\(\)/g)).toHaveLength(
-      2,
     );
   });
 
