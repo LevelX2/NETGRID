@@ -590,10 +590,16 @@ Die Kartenressourcen lesen diese Quelle im Hintergrund nach der Übernahme
 eines Arbeitsstands. Ein manueller Reload liest die UI und ihre Quellen neu,
 auch bei gleicher Set- und Datenbankrevision.
 
-Der Controller reserviert für bis zu drei freigegebene Karten je einen
-Code-Worktree. Ein zusätzlicher Illustrationsauftrag kann im eigenen
-Auftragsordner laufen. Code und Bild beruhen auf derselben Freigabe und
-werden getrennt geprüft. Das Layout wartet auf beide Annahmen. Jede Änderung
+Der Controller gibt jeden der drei Code-Worktrees nach geprüfter Codeübernahme
+frei. Eine Illustration kann im Auftragsordner auch vor der Codevergabe
+beginnen. Das Layout braucht beide Annahmen und arbeitet in einem eigenen
+Checkout. Die gemeinsame Freigabe und alle Ergebnisse bleiben an der Karte.
+Überlastung des gewählten Modells erlaubt drei begrenzte Wiederholungen der
+Produktionsstufe. Einen Git-Konflikt erhält der zuständige Worker einmal
+zur fachlichen Auflösung mit beiden Eingängen. Unaufgelöste Konflikte
+verhindern die Übernahme. Der Controller meldet einen Stillstand bei
+offener Warteschlange ohne aktive oder zeitlich vorgemerkte Arbeit.
+Jede Änderung
 am gemeinsamen Produktionsbranch wird einzeln übernommen. Die Übernahme nach
 `main` erfordert einen ausdrücklichen Nutzerauftrag.
 

@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
+import {
+  checkLayout,
+  cleanupLayout,
+  facesDirectory,
+} from "../src/production-runtime.ts";
 import path from "node:path";
 import { execFileSync, execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -98,7 +103,7 @@ test("Isolierte Illustration prüft ein echtes Manifest, lehnt fehlende Metadate
   });
 });
 
-test("Drei Git-Worker erhalten die Arbeiten der anderen, prüfen den neuen Stand und geben nur integrierte Dateien frei", async (t) => {
+function gitFixture(t: TestContext) {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-pool-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const main = path.join(root, "main"),
@@ -119,6 +124,123 @@ test("Drei Git-Worker erhalten die Arbeiten der anderen, prüfen den neuen Stand
   git(main, "commit", "-m", "base");
   const base = git(main, "rev-parse", "HEAD");
   git(main, "worktree", "add", "-b", "codex/studio-production", source, "main");
+  return { root, main, source, git, base };
+}
+
+test("Layoutcheckout bewahrt abgelehnte Arbeit, übernimmt nur geprüfte Dateien und wird erst nach Übernahme freigegeben", async (t) => {
+  const { root, main, source, git, base } = gitFixture(t);
+  const workspace = path.join(root, "studio-layout-case", "NETGRID");
+  const jobDirectory = path.join(root, "case", "layout");
+  mkdirSync(jobDirectory, { recursive: true });
+  git(
+    main,
+    "worktree",
+    "add",
+    "-b",
+    "codex/studio-layout-case",
+    workspace,
+    base,
+  );
+  const p = {
+    workspace,
+    sourceRepository: source,
+    jobDirectory,
+    privateLayout: true,
+    parallel: true,
+    artifact: { hash: "card" },
+  } as CardProduction;
+  checkLayout(p);
+  assert.throws(() => checkLayout({ ...p, workspace: source }), {
+    code: "PRODUCTION_LAYOUT_BINDING",
+  });
+  writeFileSync(
+    path.join(jobDirectory, "job.json"),
+    JSON.stringify({
+      workspace,
+      base,
+      approvalHash: "user",
+      artifactHash: "card",
+    }),
+  );
+  writeFileSync(path.join(workspace, "base.txt"), "layout\n");
+  const dir = facesDirectory(p);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    path.join(dir, "manifest.json"),
+    JSON.stringify({ records: [] }),
+  );
+  writeFileSync(path.join(main, ".git", "info", "exclude"), "data/local/\\n");
+  const out = {
+    productionEvidence: {
+      approvalHash: "user",
+      artifactHash: "card",
+      stage: "layout",
+      files: ["base.txt"],
+    },
+  } as WorkerOutput;
+  assert.throws(() => publishWorker(p, out, "not-the-tree"), {
+    code: "PRODUCTION_WORKER_DRIFT",
+  });
+  assert.equal(git(source, "status", "--porcelain"), "");
+  assert.equal(
+    readFileSync(path.join(workspace, "base.txt"), "utf8"),
+    "layout\n",
+  );
+  publishWorker(p, out, workerTree(p));
+  assert.equal(readFileSync(path.join(source, "base.txt"), "utf8"), "layout\n");
+  assert.deepEqual(recoverWorker(p, "user"), out);
+  await cleanupLayout(p);
+  assert.ok(!git(main, "worktree", "list").includes("studio-layout-case"));
+});
+test("Konfliktauftrag öffnet ausschließlich den gebundenen Autorenbaum im eigenen Checkout", async (t) => {
+  const { root, main, source, git, base } = gitFixture(t);
+
+  const workspace = path.join(root, "worker");
+  git(main, "worktree", "add", "-b", "codex/studio-worker-1", workspace, base);
+  const jobDirectory = path.join(root, "job");
+  mkdirSync(jobDirectory);
+  const file = path.join(jobDirectory, "job.json");
+  writeFileSync(file, JSON.stringify({ base, workspace }));
+  const p = {
+    workerSlot: 1,
+    sourceRepository: source,
+    workspace,
+    jobDirectory,
+  } as CardProduction;
+  writeFileSync(path.join(source, "base.txt"), "integriert\n");
+  git(source, "commit", "-am", "other card");
+  writeFileSync(path.join(workspace, "base.txt"), "eigene Karte\n");
+  const merge = () =>
+    rebaseProductionCode(p, ["base.txt"], {
+      prepare: () => {},
+      remove: () => {},
+    });
+  await assert.rejects(merge(), { code: "PRODUCTION_REBASE_CONFLICT" });
+  assert.equal(
+    readFileSync(path.join(workspace, "base.txt"), "utf8"),
+    "eigene Karte\n",
+  );
+  p.conflictFiles = ["base.txt"];
+  writeFileSync(path.join(workspace, "base.txt"), "abweichend\n");
+  await assert.rejects(merge(), { code: "PRODUCTION_CONFLICT_CHANGED" });
+  writeFileSync(path.join(workspace, "base.txt"), "eigene Karte\n");
+  await merge();
+  const text = readFileSync(path.join(workspace, "base.txt"), "utf8");
+  assert.match(
+    text,
+    /<<<<<<<[\s\S]+integriert[\s\S]+eigene Karte[\s\S]+>>>>>>>/,
+  );
+  assert.equal(
+    readFileSync(path.join(source, "base.txt"), "utf8"),
+    "integriert\n",
+  );
+  const job = JSON.parse(readFileSync(file, "utf8"));
+  assert.equal(job.base, git(source, "rev-parse", "HEAD"));
+  assert.ok(job.resolution.originalTree);
+  assert.equal(git(source, "status", "--porcelain"), "");
+});
+test("Drei Git-Worker erhalten die Arbeiten der anderen, prüfen den neuen Stand und geben nur integrierte Dateien frei", async (t) => {
+  const { root, main, source, git, base } = gitFixture(t);
   const cards = [1, 2, 3].map((workerSlot) => {
     const workspace = path.join(root, "worker-" + workerSlot);
     git(

@@ -38,7 +38,11 @@ export type CardProduction = {
     reviewTaskId: string;
   }[];
   workspace: string;
-  /** Reserved until this card finishes, including pauses and retries. */
+  /** Bound stages may outlive their code checkout. */
+  parallel?: true;
+  privateLayout?: true;
+  conflictFiles?: string[];
+  /** Only unaccepted code reserves a numbered checkout. */
   workerSlot?: number;
   sharedWorkspace?: true;
   savedWork?: SavedProductionWork;
@@ -88,10 +92,10 @@ export function productionProtocol(stage: ProductionStage): string {
     sharedSources +
     work +
     (stage === "illustration"
-      ? ' Im isolierten Bildordner ist die Assetliste bei neuen Karten leer. Das Manifest enthält genau schemaVersion, setId und assets. Jeder Eintrag in assets hat exakt diese Felder: {"id":"eindeutige-kleinbuchstaben-und-ziffern-mit-bindestrichen","cardId":"<artifact.artifactId>","title":{"de":"<deutscher Titel>","en":"<englischer Titel>"},"artifactHash":"<artifact.hash>","status":"draft","file":"motiv.png","sha256":"<64 kleine Hexziffern der PNG-Datei>","promptFile":"motiv.prompt.txt","brief":"<Motiv und Gestaltung>"}. file und promptFile sind Dateinamen ohne Verzeichnisse. Keine weiteren Pfad- oder Größenfelder eintragen. Im isolierten Ordner (production.workerSlot) vor Einreichung mit run_command, program node, args ["check-art.mjs"] die Karte prüfen und alle gemeldeten Fehler beheben. '
+      ? ' Im isolierten Bildordner ist die Assetliste bei neuen Karten leer. Das Manifest enthält genau schemaVersion, setId und assets. Jeder Eintrag in assets hat exakt diese Felder: {"id":"eindeutige-kleinbuchstaben-und-ziffern-mit-bindestrichen","cardId":"<artifact.artifactId>","title":{"de":"<deutscher Titel>","en":"<englischer Titel>"},"artifactHash":"<artifact.hash>","status":"draft","file":"motiv.png","sha256":"<64 kleine Hexziffern der PNG-Datei>","promptFile":"motiv.prompt.txt","brief":"<Motiv und Gestaltung>"}. file und promptFile sind Dateinamen ohne Verzeichnisse. Keine weiteren Pfad- oder Größenfelder eintragen. Im isolierten Ordner (production.parallel) vor Einreichung mit run_command, program node, args ["check-art.mjs"] die Karte prüfen und alle gemeldeten Fehler beheben. '
       : "") +
     (stage === "implementation"
-      ? ' Die Freigabequelle muss in rules.references exakt als {source:"project_ruling",reference:"studio:<artifact.artifactId>:<artifact.hash>"} stehen. Eine gedruckte Originalquelle mit source:"card_text" bleibt bei Originalimporten ein eigener Beleg; der Studiohash ist die Projektfreigabe und erhält immer source:"project_ruling". '
+      ? ' Bei production.conflictFiles liegt im eigenen Checkout eine gesicherte Zusammenführung vor. Prüfe jede genannte Datei und verbinde die Absicht beider Seiten fachlich. Erhalte bereits integrierte Karten, löse alle Git-Markierungen, prüfe die angrenzenden Imports und Verzweigungen und lies vor KI-Änderungen packages/ai/AGENTS.md. Erzeuge betroffene Register und Hints über die Projektgeneratoren erneut, dann prüfe die kombinierte Umsetzung. Keine Git-Operationen an Branch oder Index. Die Freigabequelle muss in rules.references exakt als {source:"project_ruling",reference:"studio:<artifact.artifactId>:<artifact.hash>"} stehen. Eine gedruckte Originalquelle mit source:"card_text" bleibt bei Originalimporten ein eigener Beleg; der Studiohash ist die Projektfreigabe und erhält immer source:"project_ruling". '
       : "") +
     (stage === "implementation"
       ? " Wenn basicDesign.production.sourceIntegration vorhanden ist, liegt unter dessen relativeWorkspace eine eigene, gebundene Zusammenführung mit der aktuellen Hauptarbeitskopie. Lies diesen Kontext zuerst. Die ursprüngliche Kartenumsetzung bleibt im äußeren Checkout; ändere für diese Zusammenführung ausschließlich Dateien aus sourceIntegration.files innerhalb der separaten Integrationsarbeitskopie. sourceIntegration.conflictFiles benennt die markierten Textkonflikte. Löse die diff3-Markierungen durch eine fachliche Verbindung beider Änderungsabsichten, ohne fremde Arbeit oder Kartenwirkungen zu entfernen. Behebe auch nachgewiesene Zusammenführungsfehler in anderen bereits gebundenen Dateien aus sourceIntegration.files, etwa doppelte Imports; diese notwendigen Ursachenfixes gehören zum vorhandenen Umsetzungsauftrag und benötigen keine zusätzliche Freigabe. Unabhängige Quellen außerhalb dieses Umfangs bleiben unverändert. Lies vor KI-Anpassungen auch dort packages/ai/AGENTS.md. Erzeugte Register nicht von Hand auflösen. Vor eigenen Tests dieser Kopie die zu den benannten files gehörenden Register mit den bestehenden Generierungsbefehlen erzeugen; der Controller regeneriert sie anschließend erneut. Tests dieser Kopie mit pnpm --dir <relativeWorkspace> ausführen; der Controller führt anschließend alle angegebenen Prüfungen im tatsächlich zusammengeführten Projektstand aus und prüft nach sauberem Quellenfortschritt den aktualisierten Stand erneut. Behalte in files und checks die regulären Quellpfade und Prüfargumente des äußeren Checkouts. "
