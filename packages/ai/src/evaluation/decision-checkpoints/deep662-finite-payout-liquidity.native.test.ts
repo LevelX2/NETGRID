@@ -1,5 +1,7 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
-import { planInstanceIdForProposal } from "../../plans/plan-instance";
+
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -20,7 +22,7 @@ function native(file: string) {
   const cp = JSON.parse(
     readFileSync(new URL(`./fixtures/${file}.json`, import.meta.url), "utf8"),
   ).checkpoint;
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const input: AiDecisionInputWithDeckCapabilities = {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),
@@ -51,14 +53,35 @@ it("binds a stronger last finite bank payout to the current P6 liquidity need", 
   });
   const decision = chooseAiAction(input);
   expect(decision.actionId).toBe(action.actionId);
-  const plan = decision.decisionDebug!.planFirstDecision!;
-  expect(plan.rootPlanInstanceId).toBe("pd33orsvhdwaw0vbqxnupb5l5z");
-  expect(plan.leafExecutorInstanceId).toBe("pdik19o9yaib81mgcygdsofecq");
-  expect(plan.route).toMatchObject({
-    actionId: action.actionId,
-    stateVersion: 61,
+  const { root, executor, plan } = expectCurrentPlanBinding(input, decision, {
+    root: "runner.economy",
+    target: {
+      kind: "capability",
+      id: "economy-liquidity-development:runner:" + input.playerView.turnSerial,
+    },
+    executor: "runner.credit_bank",
   });
-  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  const source = input.playerView.own.rig!.find(
+    (c) => c.instanceId === action.source,
+  )!;
+  expect(source).toMatchObject({ definitionId: 390, counters: { bit: 2 } });
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "bank", id: source.instanceId },
+  });
+  expect(action).toMatchObject({
+    type: "activated_card_ability",
+    costs: [{ clicks: 1 }],
+    payload: {
+      cardId: source.instanceId,
+      hostedCreditTakeAmount: 2,
+      gainCreditsAmount: 2,
+    },
+  });
+  expect(plan).toMatchObject({
+    priority: { effectiveClass: "P6" },
+    route: { capabilityId: "credit_bank_cash_out" },
+  });
   expect(
     JSON.stringify({ view: input.playerView, legal: input.legalActions }),
   ).toBe(before);
@@ -78,12 +101,15 @@ it("keeps a real higher-priority run ahead of residual bank liquidation", () => 
     type: "play_event",
   });
   expect(["hq", "rd"]).toContain(action?.payload?.serverId);
-  expect(decision.decisionDebug!.planFirstDecision!.rootPlanInstanceId).toBe(
-    planInstanceIdForProposal({
-      moduleId: "runner.pressure_central",
-      dedupeKey: `central:${action!.payload!.serverId}`,
-    }),
-  );
+  const { root, executor } = expectCurrentPlanBinding(input, decision, {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: String(action!.payload!.serverId) },
+  });
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(action).toMatchObject({
+    costs: [{ clicks: 1, credits: 2 }],
+    payload: { runnerEventRun: true, bypassFirstIce: true },
+  });
   const targets = evaluateRunnerRunTargets({ input });
   const hqVariant = input.legalActions.find(
     (candidate) =>

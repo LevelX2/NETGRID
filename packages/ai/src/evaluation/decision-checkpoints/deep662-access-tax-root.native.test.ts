@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -16,7 +18,7 @@ function native() {
     ),
   );
   const cp = fixture.checkpoint;
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const input: AiDecisionInputWithDeckCapabilities = {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),
@@ -33,23 +35,28 @@ function native() {
   return { input, action, source };
 }
 it("binds the latest access-tax rez to the real HQ destination of the Archives run", () => {
-  const { input, action } = native();
+  const { input, action, source } = native();
   const before = JSON.stringify({
     view: input.playerView,
     legal: input.legalActions,
   });
   const decision = chooseAiAction(input);
   expect(decision.actionId).toBe(action.actionId);
-  const plan = decision.decisionDebug!.planFirstDecision!;
-  expect(plan.rootPlanInstanceId).toBe(
-    "penw02zfrkklof54c2nuye5att",
-  );
-  expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
-  expect(plan.route).toMatchObject({
-    actionId: action.actionId,
-    stateVersion: 256,
+  const { root, executor, plan } = expectCurrentPlanBinding(input, decision, {
+    root: "corp.defend_servers",
+    target: { kind: "capability", id: "allocate_server_defense" },
   });
-  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  expect(root.instanceId).toBe(executor.instanceId);
+  expect(plan.route).toMatchObject({ capabilityId: "allocate_server_defense" });
+  expect(input.playerView.run).toMatchObject({
+    attackedServerId: "archives",
+    accessServerOverride: "hq",
+  });
+  expect(source.definitionId).toBe(578);
+  expect(action).toMatchObject({
+    costs: [{ credits: 1 }],
+    payload: { serverId: "hq", rootRez: true, cardId: source.instanceId },
+  });
   expect(
     JSON.stringify({ view: input.playerView, legal: input.legalActions }),
   ).toBe(before);
