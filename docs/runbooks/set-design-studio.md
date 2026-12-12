@@ -76,7 +76,12 @@ reserviert beim ersten Codeauftrag einen freien `workerSlot` und ihre
 Druck- und Definitionskennung. Der Platz bleibt bis zum Kartenabschluss
 einschließlich Pausen und Korrekturen gebunden. Ein eigener Bildauftrag
 arbeitet unter `jobs/<Auftrags-ID>/illustration` parallel am freigegebenen
-Motiv. Die gemeinsame Bildsammlung erhält nur Beiträge dieser Karte.
+Motiv. Der Auftrag enthält die exakten Manifestfelder, auch bei leerer Assetliste.
+`node check-art.mjs` prüft im Illustrationsordner über den Studio-Bildkatalog
+die Einträge, Dateien und Kartenbindung vor der Einreichung. Eine abgewiesene
+Bildstufe kann bei weiterlaufendem Code nach der Korrektur ausdrücklich
+wiederholt und fortgesetzt werden. Die gemeinsame Bildsammlung erhält nur
+Beiträge dieser Karte.
 Persönliche Originalbilder und bereits begonnene gemeinsame Stufen behalten
 ihren gebundenen Ablauf.
 

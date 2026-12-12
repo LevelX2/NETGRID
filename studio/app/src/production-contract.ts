@@ -87,6 +87,9 @@ export function productionProtocol(stage: ProductionStage): string {
     common +
     sharedSources +
     work +
+    (stage === "illustration"
+      ? ' Im isolierten Bildordner ist die Assetliste bei neuen Karten leer. Das Manifest enthält genau schemaVersion, setId und assets. Jeder Eintrag in assets hat exakt diese Felder: {"id":"eindeutige-kleinbuchstaben-und-ziffern-mit-bindestrichen","cardId":"<artifact.artifactId>","title":{"de":"<deutscher Titel>","en":"<englischer Titel>"},"artifactHash":"<artifact.hash>","status":"draft","file":"motiv.png","sha256":"<64 kleine Hexziffern der PNG-Datei>","promptFile":"motiv.prompt.txt","brief":"<Motiv und Gestaltung>"}. file und promptFile sind Dateinamen ohne Verzeichnisse. Keine weiteren Pfad- oder Größenfelder eintragen. Im isolierten Ordner (production.workerSlot) vor Einreichung mit run_command, program node, args ["check-art.mjs"] die Karte prüfen und alle gemeldeten Fehler beheben. '
+      : "") +
     (stage === "implementation"
       ? ' Die Freigabequelle muss in rules.references exakt als {source:"project_ruling",reference:"studio:<artifact.artifactId>:<artifact.hash>"} stehen. Eine gedruckte Originalquelle mit source:"card_text" bleibt bei Originalimporten ein eigener Beleg; der Studiohash ist die Projektfreigabe und erhält immer source:"project_ruling". '
       : "") +

@@ -1614,7 +1614,14 @@ export class StudioStore {
         !session.needsElaboration &&
         ["paused", "attention"].includes(session.status) &&
         tasks.length > 0 &&
-        tasks.every((task) => ["queued", "accepted"].includes(task.status)),
+        tasks.every(
+          (task) =>
+            ["queued", "accepted"].includes(task.status) ||
+            (session.production?.workerSlot &&
+              task.status === "running" &&
+              task.basicDesign?.kind === "production" &&
+              task.basicDesign.productionStage !== "layout"),
+        ),
       "BASIC_DESIGN_BUSY",
       "Offene Fehler zuerst ausdrücklich wiederholen; nur pausierte Arbeit fortsetzen.",
       409,
@@ -1874,7 +1881,7 @@ export class StudioStore {
     if (
       command === "start" &&
       current &&
-      current.runId !== state.run?.id &&
+      (current.runId !== state.run?.id || current.production?.workerSlot) &&
       (state.run?.status === "running" ||
         state.tasks.some((task) => task.status === "running"))
     ) {
