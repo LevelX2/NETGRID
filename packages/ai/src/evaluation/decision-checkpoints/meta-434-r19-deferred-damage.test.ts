@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
@@ -26,10 +27,7 @@ function load(game: number, decision: number, credits?: number) {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
-  bindExplicitZeroPublicStealQuotes(
-    input,
-    game === 33 ? [575] : [564],
-  );
+  bindExplicitZeroPublicStealQuotes(input, game === 33 ? [575] : [564]);
   if (credits !== undefined) input.playerView.own.credits = credits;
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
@@ -45,7 +43,8 @@ it.each([14, 16])(
   (credits) => {
     const input = load(33, 241, credits);
     const loan = input.legalActions.find(
-      (a) => a.type === "install_card" && referencesDefaultDeckCard(a.source, 380),
+      (a) =>
+        a.type === "install_card" && referencesDefaultDeckCard(a.source, 380),
     )!;
     const result = chooseAiAction(input);
     expect(result.actionId).not.toBe(loan.actionId);
@@ -54,25 +53,27 @@ it.each([14, 16])(
       actionId: result.actionId,
       stateVersion: input.playerView.stateVersion,
     });
+    const { root, executor, action } = expectCurrentPlanBinding(input, result, {
+      root: "runner.contest_remote",
+      target: { kind: "server", id: "r1" },
+      executor: credits === 16 ? "runner.contest_remote" : "runner.economy",
+    });
     if (credits === 16) {
-      expect(result.actionId).toBe("rs.r1");
-      expect(
-        result.decisionDebug?.planFirstDecision?.portfolio.find(
-          (instance) => instance.instanceId === result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-        )?.moduleId,
-      ).toBe("runner.contest_remote");
-      expect(
-        result.decisionDebug?.planFirstDecision?.portfolio.find(
-          (instance) => instance.instanceId === result.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-        )?.moduleId,
-      ).toBe("runner.contest_remote");
+      expect(executor.instanceId).toBe(root.instanceId);
+      expect(action).toMatchObject({
+        type: "start_run",
+        source: "basic_action",
+        costs: [{ clicks: 1 }],
+        payload: { serverId: "r1" },
+      });
     } else {
-      expect(result.actionId).toBe("rb");
-      expect(
-        result.decisionDebug?.planFirstDecision?.portfolio.find(
-          (instance) => instance.instanceId === result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-        )?.moduleId,
-      ).toBe("runner.economy");
+      expect(executor.parentInstanceId).toBe(root.instanceId);
+      expect(action).toMatchObject({
+        type: "gain_credit",
+        source: "basic_action",
+        costs: [{ clicks: 1 }],
+        payload: { gainCreditsAmount: 1 },
+      });
     }
   },
 );

@@ -34,7 +34,11 @@ it("excludes the event whose own hand cost already violates its unknown-ICE rese
     (t) =>
       t.targetServerId === "hq" && t.runActionProjection.sourceKind === "event",
   )!;
-  const basic = targets.find((t) => t.actionId === "rs.hq")!;
+  const basic = targets.find(
+    (t) =>
+      t.targetServerId === "hq" &&
+      t.runActionProjection.sourceKind === "basic_action",
+  )!;
   expect(event.prerunReserveQuote).toMatchObject({
     status: "blocked",
     requiredHandBuffer: 3,

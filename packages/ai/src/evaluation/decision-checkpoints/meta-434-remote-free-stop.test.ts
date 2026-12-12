@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -33,7 +34,9 @@ it.each([
 ])("does not replace current route or payoff evidence: %s", (condition) => {
   const { input } = fixture();
   const target = evaluateRunnerRunTargets({ input }).find(
-    (e) => e.actionId === "rs.r2",
+    (e) =>
+      e.targetServerId === "r2" &&
+      e.runActionProjection.sourceKind === "basic_action",
   )!;
   if (condition === "guaranteed_access")
     target.routeQuote!.reachability = "guaranteed_access";
@@ -55,7 +58,9 @@ it.each([
 it("declines the repeated free remote stop through the exact Remote owner while preserving the known trash payoff", () => {
   const { cp, input } = fixture();
   const target = evaluateRunnerRunTargets({ input }).find(
-    (e) => e.actionId === "rs.r2",
+    (e) =>
+      e.targetServerId === "r2" &&
+      e.runActionProjection.sourceKind === "basic_action",
   )!;
   expect(target.accessPayoff).toBe("trash_affordable");
   expect(target.runCommitment).toBe("probe_only");
@@ -68,8 +73,7 @@ it("declines the repeated free remote stop through the exact Remote owner while 
   expect(decision.actionId).not.toBe(target.actionId);
   expect(decision.fallbackUsed).toBe(false);
   const owner = residentPlanPortfolioSnapshot(input)!.instances.find(
-    (i) =>
-      i.moduleId === "runner.contest_remote" && i.target?.id === "r2",
+    (i) => i.moduleId === "runner.contest_remote" && i.target?.id === "r2",
   )!;
   expect(owner.moduleState).toMatchObject({
     signal: {
@@ -109,17 +113,28 @@ it.each(["paid_defense", "next_turn", "new_installation"])(
       cp.runtime,
     );
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe("rs.r2");
+    const { root, executor, action } = expectCurrentPlanBinding(
+      input,
+      decision,
+      { root: "runner.contest_remote", target: { kind: "server", id: "r2" } },
+    );
+    expect(root.instanceId).toBe(executor.instanceId);
+    expect(action).toMatchObject({
+      type: "start_run",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+      payload: { serverId: "r2" },
+    });
+
     expect(decision.fallbackUsed).toBe(false);
     expect(
       residentPlanPortfolioSnapshot(input)!.instances.find(
-        (i) =>
-          i.moduleId === "runner.contest_remote" && i.target?.id === "r2",
+        (i) => i.moduleId === "runner.contest_remote" && i.target?.id === "r2",
       )!.moduleState,
     ).toMatchObject({
       signal: {
         runActionAssessments: {
-          "rs.r2": { verdict: "executable" },
+          [action.actionId]: { verdict: "executable" },
         },
       },
     });

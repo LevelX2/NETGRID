@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -28,6 +29,39 @@ function fixture(game: number, decision: number) {
 }
 
 afterEach(resetResidentPlanPortfolioMemory);
+function expectWindow(
+  input: AiDecisionInputWithDeckCapabilities,
+  decision: ReturnType<typeof chooseAiAction>,
+  serverId: "hq" | "r1" | "r3",
+) {
+  const { root, executor, plan, action } = expectCurrentPlanBinding(
+    input,
+    decision,
+    {
+      root:
+        serverId === "hq" ? "runner.pressure_central" : "runner.contest_remote",
+      target: { kind: "server", id: serverId },
+      executor: "runner.convert_run_window",
+    },
+  );
+  const run = input.playerView.run!;
+  expect(run.attackedServerId).toBe(serverId);
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "window", id: "run:" + run.runId },
+  });
+  expect(plan.selectedStep!.parentInstanceId).toBe(root.instanceId);
+  expect(decision.evidence).toContain("plan_first_root:" + root.instanceId);
+  if (action.type === "continue_run") expect(action.costs).toEqual([]);
+  else
+    expect(action).toMatchObject({
+      costs: [{ credits: 2 }],
+      payload: {
+        breakerId: action.source,
+        iceId: run.encounteredIce!.instanceId,
+      },
+    });
+}
 
 it("resets current encounter strength before quoting the inner risk reserve", () => {
   const { cp, input } = fixture(3, 489);
@@ -62,16 +96,15 @@ it.each([
     expect(selected?.payload?.encounterWillEndRun).toBe(true);
     expect(selected?.expiresAtStateVersion).toBe(input.playerView.stateVersion);
     expect(decision.fallbackUsed).toBe(false);
-    const root =
-      game === 21
-        ? "pa7nez1ioecg7mf06q1uwqq57o"
-        : "p1p4xezjcxov79rno40lq3f7rv";
-    expect(decision.evidence).toContain(`plan_first_root:${root}`);
+    expectWindow(input, decision, game === 21 ? "hq" : "r1");
     const execution = decision.decisionDebug!.planFirstDecision!;
     expect(execution.selectedPlan).toMatchObject({
-      instanceId: execution.leafExecutorInstanceId, moduleId: "runner.convert_run_window",
+      instanceId: execution.leafExecutorInstanceId,
+      moduleId: "runner.convert_run_window",
     });
-    expect(decision.evidence).toContain(`plan_first_executor:${execution.leafExecutorInstanceId}`);
+    expect(decision.evidence).toContain(
+      `plan_first_executor:${execution.leafExecutorInstanceId}`,
+    );
   },
 );
 
@@ -89,9 +122,7 @@ it.each([10, 12])(
     expect(
       input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
     ).toBe("break_subroutine");
-    expect(decision.evidence).toContain(
-      "plan_first_root:p1p4xezjcxov79rno40lq3f7rv",
-    );
+    expectWindow(input, decision, "r1");
     expect(decision.fallbackUsed).toBe(false);
   },
 );
@@ -107,9 +138,7 @@ it("preserves the original break that keeps a later jack-out available", () => {
   expect(
     input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
   ).toBe("break_subroutine");
-  expect(decision.evidence).toContain(
-    "plan_first_root:p1p4x0bu4pvfpkxrd7jjbdjjah",
-  );
+  expectWindow(input, decision, "r3");
   expect(decision.fallbackUsed).toBe(false);
 });
 
@@ -128,9 +157,7 @@ it.each(["liquid", "run-only"])(
     expect(
       input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
     ).toBe("pump_breaker");
-    expect(decision.evidence).toContain(
-      "plan_first_root:p1p4xezjcxov79rno40lq3f7rv",
-    );
+    expectWindow(input, decision, "r1");
     expect(decision.fallbackUsed).toBe(false);
   },
 );

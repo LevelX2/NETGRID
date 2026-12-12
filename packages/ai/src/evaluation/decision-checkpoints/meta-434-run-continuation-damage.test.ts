@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -36,20 +37,31 @@ it("continues the exact R&D parent when the remaining known damage fits the hand
     input.legalActions.find((action) => action.actionId === result.actionId)
       ?.type,
   ).toBe("continue_run");
-  expect(result).toMatchObject({
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        selectedStep: {
-          planInstanceId: "p8lite39yht80qie4exs7eynqm",
-          parentInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
-        },
-        route: {
-          actionId: result.actionId,
-          stateVersion: input.playerView.stateVersion,
-        },
-      },
-    },
+  const {
+    root,
+    executor,
+    action: chosen,
+    plan,
+  } = expectCurrentPlanBinding(input, result, {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: "rd" },
+    executor: "runner.convert_run_window",
+  });
+  const run = input.playerView.run!;
+  expect(run.attackedServerId).toBe("rd");
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "window", id: "run:" + run.runId },
+  });
+  expect(plan).toMatchObject({
+    selectedStep: { parentInstanceId: root.instanceId },
+    route: { capabilityId: "convert_active_run_window" },
+  });
+  expect(run.phase).toBe("movement");
+  expect(chosen).toMatchObject({
+    type: "continue_run",
+    source: "game_rule",
+    costs: [],
   });
 });
 
