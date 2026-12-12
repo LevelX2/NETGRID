@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-run-only-pump-d224.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -29,17 +30,28 @@ describe("meta 403 run-only credits survive the pump viability quote", () => {
         capture.runtime,
       );
       const decision = chooseAiAction(capture.input);
-      const selected = capture.input.legalActions.find(
-        (action) => action.actionId === decision.actionId,
-      )!;
-      expect(selected.type).toBe(
-        runCredits === 1 ? "pump_breaker" : "continue_run",
-      );
-      expect(decision.fallbackUsed).toBe(false);
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        leafExecutorInstanceId: "p8xhdzm1gtmsozr6wnhctz7c8h",
+      const { action, executor } = expectCurrentPlanBinding(capture.input, decision, {
+        root: "runner.pressure_central",
+        executor: "runner.convert_run_window",
+        target: { kind: "server", id: "hq" },
       });
+      const run = capture.input.playerView.run!;
+      expect(executor.target).toEqual({ kind: "window", id: `run:${run.runId}` });
+      expect(capture.input.playerView.own.credits).toBe(9);
+      const breaker = capture.input.playerView.own.rig!.find(
+        (card) => card.definitionId === 251,
+      )!;
+      const ice = run.encounteredIce!;
+      expect(ice.definitionId).toBe(478);
+      const pump = capture.input.legalActions.find(
+        (offer) => offer.type === "pump_breaker" && offer.source === breaker.instanceId,
+      )!;
+      expect(pump).toMatchObject({
+        costs: [{ credits: 2 }],
+        payload: { breakerId: breaker.instanceId, iceId: ice.instanceId, pumpStrengthAmount: 1 },
+      });
+      if (runCredits === 1) expect(action).toBe(pump);
+      else expect(action).toMatchObject({ type: "continue_run", costs: [] });
     },
   );
 });

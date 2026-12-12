@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-run-bank-funding-d188.json";
 import paymentJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-run-bank-payment-d186.json";
@@ -8,7 +9,7 @@ import {
   assessKnownRezzedIcePath,
   runnerRunPathCreditBudgetWithVisiblePools,
 } from "../../visible-run-analysis";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { residentPlanPortfolioSnapshot, resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
@@ -22,6 +23,76 @@ function checkpoint() {
   };
 }
 
+function expectPaymentOffers(input: AiDecisionInputWithDeckCapabilities) {
+  const original = input.legalActions.find(
+    (action) => action.payload?.runnerCostPenaltySupportContinuation === true,
+  )!;
+  const bank = input.legalActions.find(
+    (action) => action.payload?.costPenaltySupportOriginalActionId === original.actionId,
+  )!;
+  const ice = input.playerView.run!.encounteredIce!;
+  expect(input.playerView.own.rig).toContainEqual(
+    expect.objectContaining({ instanceId: bank.source, definitionId: 191 }),
+  );
+  expect(original).toMatchObject({
+    type: "break_subroutine",
+    costs: [{ credits: 2 }],
+    payload: { iceId: ice.instanceId, breakerId: original.source, subroutineIndex: 0 },
+  });
+  const windowId = original.payload!.runnerCostPenaltySupportWindowId;
+  expect(windowId).toBeDefined();
+  expect(bank).toMatchObject({
+    type: "activated_card_ability",
+    costs: [{ credits: 1 }],
+    payload: {
+      costPenaltySupportWindowId: windowId,
+      cardImplementationTrashSourceCost: true,
+      gainCreditsAmount: 4,
+    },
+  });
+  return { original, bank };
+}
+
+function expectBreakContinuation(
+  input: AiDecisionInputWithDeckCapabilities,
+  decision: ReturnType<typeof chooseAiAction>,
+  original: AiDecisionInputWithDeckCapabilities["legalActions"][number],
+) {
+  const selected = input.legalActions.find((a) => a.actionId === decision.actionId)!;
+  expect(selected).toMatchObject({
+    actionId: original.actionId,
+    type: "break_subroutine",
+    source: original.source,
+    expiresAtStateVersion: input.playerView.stateVersion,
+    costs: original.costs,
+    payload: {
+      iceId: original.payload!.iceId,
+      subroutineIndex: original.payload!.subroutineIndex,
+      runnerCostPenaltySupportWindowId: original.payload!.runnerCostPenaltySupportWindowId,
+    },
+  });
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  expect(plan).toMatchObject({
+    selectionAuthority: "engine_window",
+    selectedStep: {
+      planInstanceId: plan.leafExecutorInstanceId,
+      stepId: String(original.payload!.runnerCostPenaltySupportWindowId),
+    },
+  });
+  const portfolio = residentPlanPortfolioSnapshot(input)!;
+  const root = portfolio.instances.find((p) => p.instanceId === plan.rootPlanInstanceId)!;
+  const executor = portfolio.instances.find((p) => p.instanceId === plan.leafExecutorInstanceId)!;
+  const run = input.playerView.run!;
+  expect(root.target).toEqual({ kind: "server", id: run.attackedServerId });
+  expect(executor).toMatchObject({
+    moduleId: "runner.convert_run_window",
+    parentInstanceId: root.instanceId,
+    target: { kind: "window", id: `run:${run.runId}` },
+  });
+  return { root, executor };
+}
+
 describe("meta 403 installed payment source funds the remaining run", () => {
   it("preserves the original break across a voluntarily selected run-owner bank action", () => {
     const capture = structuredClone(originJson) as unknown as ReturnType<
@@ -33,23 +104,22 @@ describe("meta 403 installed payment source funds the remaining run", () => {
       capture.input.ownDeckSnapshot!.deckSnapshotId,
       capture.runtime,
     );
-    const support = chooseAiAction(capture.input);
-    expect(
-      capture.input.legalActions.find(
-        (action) => action.actionId === support.actionId,
-      )?.type,
-    ).toBe("activated_card_ability");
-    const continuation = chooseAiAction(capture.nextInput);
-    expect(continuation.actionId).toBe(
-      capture.nextInput.legalActions[0]!.actionId,
+    const { original, bank } = expectPaymentOffers(capture.input);
+    expect(bank.payload!.costPenaltySupportAmountDue).toBe(2);
+    const support = expectCurrentPlanBinding(capture.input, chooseAiAction(capture.input), {
+      root: "runner.pressure_central",
+      executor: "runner.convert_run_window",
+      target: { kind: "server", id: "rd" },
+    });
+    expect(support.action).toBe(bank);
+    expect(capture.nextInput.playerView.own.credits).toBe(
+      capture.input.playerView.own.credits + 4 - 1,
     );
-    expect(continuation.fallbackUsed).toBe(false);
-    expect(
-      continuation.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-    ).toBe(support.decisionDebug?.planFirstDecision?.rootPlanInstanceId);
-    expect(
-      continuation.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-    ).toBe(support.decisionDebug?.planFirstDecision?.leafExecutorInstanceId);
+    const continuation = expectBreakContinuation(
+      capture.nextInput, chooseAiAction(capture.nextInput), original,
+    );
+    expect(continuation.root.instanceId).toBe(support.root.instanceId);
+    expect(continuation.executor.instanceId).toBe(support.executor.instanceId);
   });
   it("preserves only owner-visible installed payment abilities through the live DTO", () => {
     const { input } = checkpoint();
@@ -86,27 +156,26 @@ describe("meta 403 installed payment source funds the remaining run", () => {
         capture.input.ownDeckSnapshot!.deckSnapshotId,
         capture.runtime,
       );
-      const original = capture.input.legalActions.find(
-        (action) =>
-          action.payload?.runnerCostPenaltySupportContinuation === true,
-      )!;
-      const bank = capture.input.legalActions.find(
-        (action) =>
-          action.payload?.costPenaltySupportOriginalActionId ===
-          original.actionId,
-      )!;
+      const { original, bank } = expectPaymentOffers(capture.input);
       // This old capture predates the explicit Engine cash-target projection.
       // Its exact pending break costs 2, with no restricted or run-only pool.
       bank.payload!.costPenaltySupportRunnerCreditTarget = 2;
       const decision = chooseAiAction(capture.input);
-      expect(decision.actionId).toBe(
-        credits === 2 ? bank.actionId : original.actionId,
-      );
-      expect(decision.fallbackUsed).toBe(false);
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        leafExecutorInstanceId: "p9nntvskbhm8fdkamt2qgvyl4p",
-      });
+      if (credits === 2) {
+        const { action, executor } = expectCurrentPlanBinding(capture.input, decision, {
+          root: "runner.contest_remote",
+          executor: "runner.convert_run_window",
+          target: { kind: "server", id: "r1" },
+        });
+        expect(action).toBe(bank);
+        expect(executor.target).toEqual({
+          kind: "window", id: `run:${capture.input.playerView.run!.runId}`,
+        });
+      } else {
+        const { root } = expectBreakContinuation(capture.input, decision, original);
+        expect(root.moduleId).toBe("runner.contest_remote");
+        expect(root.target?.id).toBe("r1");
+      }
     },
   );
   it.each([true, false])(
@@ -129,13 +198,18 @@ describe("meta 403 installed payment source funds the remaining run", () => {
         capture.runtime,
       );
       const decision = chooseAiAction(capture.input);
-      expect(decision.actionId).toBe(
-        withBank ? "r5" : "rd",
-      );
-      expect(decision.fallbackUsed).toBe(false);
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        leafExecutorInstanceId: "p9nntvskbhm8fdkamt2qgvyl4p",
+      const { action, executor } = expectCurrentPlanBinding(capture.input, decision, {
+        root: "runner.contest_remote",
+        executor: "runner.convert_run_window",
+        target: { kind: "server", id: "r1" },
+      });
+      const run = capture.input.playerView.run!;
+      expect(run).toMatchObject({ phase: "movement", attackedServerId: "r1" });
+      expect(executor.target).toEqual({ kind: "window", id: `run:${run.runId}` });
+      expect(action).toMatchObject({
+        type: withBank ? "continue_run" : "jack_out",
+        source: "game_rule",
+        costs: [],
       });
     },
   );

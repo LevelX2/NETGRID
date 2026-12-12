@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-next-encounter-break-lock.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -39,16 +40,14 @@ it("SP-289 binds the legal jack-out when a public break lock makes known next da
   expect(input.playerView.own.gripOrHq).toHaveLength(0);
   expect(input.playerView.run?.nextEncounterNoBreakSubroutines).toBe(true);
   const jackout = input.legalActions.find((a) => a.type === "jack_out")!;
-  expect(chooseAiAction(input)).toMatchObject({
-    actionId: jackout.actionId,
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        leafExecutorInstanceId: "p8kwng8rkk16azjc9z5wybsbs8",
-        route: { actionId: jackout.actionId },
-      },
-    },
+  const { action, executor } = expectCurrentPlanBinding(input, chooseAiAction(input), {
+    root: "runner.pressure_central",
+    executor: "runner.convert_run_window",
+    target: { kind: "server", id: "hq" },
   });
+  expect(executor.target).toEqual({ kind: "window", id: `run:${input.playerView.run!.runId}` });
+  expect(action).toBe(jackout);
+  expect(action.costs).toEqual([]);
 });
 
 it("does not invent a break lock and still honors exact damage prevention", () => {

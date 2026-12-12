@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-cross-role-recovery.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -9,6 +10,12 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+function visibleCodeGateAnswer(input: AiDecisionInputWithDeckCapabilities) {
+  const sources = input.playerView.own.gripOrHq.filter((card) => card.definitionId === 226);
+  expect(sources).toHaveLength(1);
+  return sources[0]!.instanceId;
+}
 
 it("SP-288 installs the visible Code Gate answer that funds the whole mixed ICE path", () => {
   const { input, runtime } = structuredClone(checkpoint) as unknown as {
@@ -23,25 +30,21 @@ it("SP-288 installs the visible Code Gate answer that funds the whole mixed ICE 
     runtime,
   );
   expect(input.playerView.stateVersion).toBe(274);
+  const source = visibleCodeGateAnswer(input);
   const install = input.legalActions.find(
     (action) =>
       action.type === "install_card" &&
-      action.source === "c1e9" &&
+      action.source === source &&
       !action.payload?.runnerProgramTrashBeforeInstall,
   )!;
-  expect(install).toBeDefined();
-  expect(chooseAiAction(input)).toMatchObject({
-    actionId: install.actionId,
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        leafExecutorInstanceId:
-          "p3irvs1p4ikzay8409i4vxmj0z",
-        route: { actionId: install.actionId },
-      },
-    },
+  expect(install.costs).toEqual([{ clicks: 1, credits: 2 }]);
+  const { action, executor } = expectCurrentPlanBinding(input, chooseAiAction(input), {
+    root: "runner.contest_remote",
+    executor: "runner.rig_and_coverage",
+    target: { kind: "server", id: "r1" },
   });
+  expect(action).toBe(install);
+  expect(executor.target).toEqual({ kind: "capability", id: "breaker_code_gate" });
 });
 
 it("searches cheaper Wall coverage without inventing the absent Code Gate installation", () => {
@@ -50,8 +53,9 @@ it("searches cheaper Wall coverage without inventing the absent Code Gate instal
     runtime: AiRuntimeCheckpointV1;
   };
   bindSyntheticAgendaStealQuotes(input, "r1", 0, {});
+  const source = visibleCodeGateAnswer(input);
   input.legalActions = input.legalActions.filter(
-    (action) => action.source !== "c1e9",
+    (action) => action.source !== source,
   );
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
@@ -60,23 +64,21 @@ it("searches cheaper Wall coverage without inventing the absent Code Gate instal
     runtime,
   );
   const result = chooseAiAction(input);
-  expect(result).toMatchObject({
-    actionId: "r8",
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        leafExecutorInstanceId:
-          "pco521cmfo9gztpetfgjoqpmvp",
-        route: {
-          capabilityId: "draw_for_answer_breaker_wall",
-          actionId: "r8",
-        },
-      },
-    },
+  const { action, executor, plan } = expectCurrentPlanBinding(input, result, {
+    root: "runner.contest_remote",
+    executor: "runner.rig_and_coverage",
+    target: { kind: "server", id: "r1" },
+  });
+  expect(executor.target).toEqual({ kind: "capability", id: "breaker_wall" });
+  expect(plan.route?.capabilityId).toBe("draw_for_answer_breaker_wall");
+  expect(action).toMatchObject({
+    type: "draw_card",
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
   });
   expect(
     input.legalActions.some(
-      (action) => action.source === "c1e9",
+      (action) => action.source === source,
     ),
   ).toBe(false);
   expect(result.evidence).toContain(
@@ -92,10 +94,6 @@ it("searches cheaper Wall coverage without inventing the absent Code Gate instal
     accessPayoffRequiresFunding: true,
     fundingNeed: { reason: "route_funding_gap", routeFundingGap: 10 },
   });
-  expect(result.fallbackUsed).toBe(false);
-  expect(
-    input.legalActions.some((action) => action.actionId === result.actionId),
-  ).toBe(true);
 });
 
 it("does not invent a contest budget for the unmodified capture", () => {

@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-bank-reserve-d204.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -38,23 +39,59 @@ describe("meta 403 bank funding materializes the bound run reserve", () => {
         capture.runtime,
       );
       const beforePayment = chooseAiAction(capture.previousInput);
-      expect(
-        capture.previousInput.legalActions.find(
-          (a) => a.actionId === beforePayment.actionId,
-        )?.type,
-      ).toBe("break_subroutine");
-      const result = chooseAiAction(capture.input);
-      const selected = capture.input.legalActions.find(
-        (a) => a.actionId === result.actionId,
-      )!;
-      expect(selected.type).toBe(
-        reserve === 4 ? "activated_card_ability" : "break_subroutine",
+      const owner = {
+        root: "runner.pressure_central",
+        executor: "runner.convert_run_window",
+        target: { kind: "server", id: "rd" },
+      };
+      const previous = expectCurrentPlanBinding(
+        capture.previousInput,
+        beforePayment,
+        owner,
       );
-      expect(result.fallbackUsed).toBe(false);
-      expect(result.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
-        leafExecutorInstanceId: "p9nja6dky0xmostbarhugukxi4",
+      const ice = capture.input.playerView.run!.encounteredIce!;
+      expect(ice.definitionId).toBe(478);
+      expect(previous.action).toMatchObject({
+        type: "break_subroutine",
+        costs: [{ credits: 2 }],
+        payload: { iceId: ice.instanceId, subroutineIndex: 0 },
       });
+      const result = chooseAiAction(capture.input);
+      expect(previous.root.instanceId).toBe(parent.instanceId);
+      expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+      const plan = result.decisionDebug!.planFirstDecision!;
+      expect(plan.rootPlanInstanceId).toBe(previous.root.instanceId);
+      expect(plan.leafExecutorInstanceId).toBe(previous.executor.instanceId);
+      expect(plan.selectedStep?.planInstanceId).toBe(previous.executor.instanceId);
+      const continuation = capture.input.legalActions.find(
+        (offer) => offer.payload?.runnerCostPenaltySupportContinuation === true,
+      )!;
+      expect(continuation).toMatchObject({
+        actionId: previous.action.actionId,
+        source: previous.action.source,
+        type: "break_subroutine",
+        costs: [{ credits: 2 }],
+        payload: { iceId: ice.instanceId, subroutineIndex: 0 },
+      });
+      if (reserve === 0) {
+        expect(result.actionId).toBe(continuation.actionId);
+        expect(plan.selectedStep?.stepId).toBe(String(continuation.payload!.runnerCostPenaltySupportWindowId));
+      } else {
+        const { action } = expectCurrentPlanBinding(capture.input, result, owner);
+        expect(action).toMatchObject({
+          type: "activated_card_ability",
+          costs: [{ credits: 1 }],
+          payload: {
+            costPenaltySupportOriginalActionId: continuation.actionId,
+            costPenaltySupportWindowId: continuation.payload!.runnerCostPenaltySupportWindowId,
+            cardImplementationTrashSourceCost: true,
+            gainCreditsAmount: 4,
+          },
+        });
+        expect(capture.input.playerView.own.rig).toContainEqual(
+          expect.objectContaining({ instanceId: action.source, definitionId: 191 }),
+        );
+      }
     },
   );
 });
