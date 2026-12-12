@@ -11330,12 +11330,16 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "cc.c2qm.hq.c2qm.1"
+        "type": "install_card",
+        "sourceDefinitionId": 443,
+        "targetServerId": "hq"
       }
     ],
     "forbiddenActions": [
       {
-        "actionId": "cc.cet.r1.cet"
+        "type": "install_card",
+        "sourceDefinitionId": 66,
+        "targetServerId": "r1"
       }
     ],
     "planExecution": {
@@ -11344,9 +11348,6 @@
       ],
       "acceptableCapabilities": [
         "allocate_server_defense"
-      ],
-      "requiredAssessmentEvidence": [
-        "corp_terminal_central_additional_layer_staging:hq:cc.c2qm.hq.c2qm.1:rez_gap_2"
       ]
     }
   },

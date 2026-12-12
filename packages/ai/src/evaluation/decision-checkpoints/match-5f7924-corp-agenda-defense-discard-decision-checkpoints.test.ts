@@ -77,7 +77,15 @@ describe("match 5F7924 Corp agenda, defense and discard checkpoints", () => {
   });
 
   it("develops score protection before exposing Marked Accounts after Efficiency Experts", () => {
-    expectCheckpointToPass(turn7AgendaDefenseJson);
+    const result = runAiDecisionCheckpoint(fixture(turn7AgendaDefenseJson));
+    expect(result.ok, result.message).toBe(true);
+    const marked = result.input.playerView.own.gripOrHq.filter(
+      (c) => c.definitionId === 63,
+    );
+    expect(marked).toHaveLength(1);
+    expect(result.decision?.evidence).toContain(
+      `plan_assessment_evidence:score_protection_staging_install:agenda:${marked[0]!.instanceId}:new_remote:new_remote:development_risk_unmodeled_access_path`,
+    );
   });
 
   it("builds both bound defensive layers before deferring the four-advance agenda", () => {

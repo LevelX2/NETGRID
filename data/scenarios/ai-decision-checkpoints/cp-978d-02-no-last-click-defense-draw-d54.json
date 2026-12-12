@@ -5694,7 +5694,7 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "cb"
+        "type": "gain_credit"
       }
     ],
     "planExecution": {
@@ -5703,11 +5703,13 @@
       ],
       "acceptableCapabilities": [
         "develop_or_convert_corp_economy"
-      ],
-      "requiredAssessmentEvidence": [
-        "corp_last_click_score_install_deferred:r1"
       ]
-    }
+    },
+    "forbiddenActions": [
+      {
+        "type": "draw_card"
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

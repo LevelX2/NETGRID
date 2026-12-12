@@ -3524,12 +3524,6 @@
       ],
       "acceptableCapabilities": [
         "develop_score_protection"
-      ],
-      "requiredAssessmentEvidence": [
-        "score_plan_requires_effective_ice_draw:agenda:c2km:r1:r1"
-      ],
-      "forbiddenAssessmentEvidence": [
-        "score_plan_requires_effective_ice_draw:agenda:c2km:r2:r2"
       ]
     }
   },

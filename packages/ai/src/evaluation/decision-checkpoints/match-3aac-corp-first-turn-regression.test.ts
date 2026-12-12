@@ -34,12 +34,9 @@ describe("match 3aac Corp regression evidence", () => {
     });
     expect(before.corp.credits).toBe(5);
     const fundingEvidence = `corp_defense_exact_route_funding_required:hq:${offer.actionId}`;
-    checkpoint.expectation.acceptableActions = [{ type: "gain_credit" }];
-    checkpoint.expectation.planExecution = {
-      acceptablePlanKinds: ["corp.economy"],
-      acceptableCapabilities: ["develop_or_convert_corp_economy"],
-      requiredAssessmentEvidence: [fundingEvidence],
-    };
+    checkpoint.expectation.planExecution!.requiredAssessmentEvidence = [
+      fundingEvidence,
+    ];
     const result = runAiDecisionCheckpoint(checkpoint);
 
     expect(checkpoint.difficulty).toBe("hard");

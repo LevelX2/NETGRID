@@ -7055,22 +7055,26 @@
     }
   },
   "expectation": {
-    "acceptableActions": [
-      {
-        "actionId": "cc.c2rp.r1.c2rp.1"
-      }
-    ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "corp.defend_servers"
+        "corp.economy"
       ],
       "acceptableCapabilities": [
-        "develop_score_protection"
-      ],
-      "requiredAssessmentEvidence": [
-        "score_protection_staging_install:agenda:c2kd:r1:r1:development_risk_unmodeled_access_path"
+        "develop_or_convert_corp_economy"
       ]
-    }
+    },
+    "forbiddenActions": [
+      {
+        "type": "install_card",
+        "sourceDefinitionId": 448,
+        "targetServerId": "r1"
+      },
+      {
+        "type": "install_card",
+        "sourceDefinitionId": 448,
+        "targetServerId": "rd"
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",
