@@ -20,7 +20,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { Side } from "@netgrid/shared";
 
-import { CardView } from "../cards/CardView";
+import { CatalogCardPreview } from "./CatalogCardPreview";
 import { enrichVisibleCard } from "../cards/card-view-model";
 import { handleCardListKeyDown } from "../cards/card-list-keyboard";
 import { formatCardTypeLine } from "../cards/card-text-lines";
@@ -428,15 +428,7 @@ export function CatalogPanel({
                   {t(`sideValue.${selectedCard.side}`)}
                 </span>
               </div>
-              <div className="catalogImagePreview">
-                <CardView
-                  key={selectedCard.catalogCardId}
-                  card={previewCard}
-                  preview
-                  imagePriority
-                  displayMode="placeholder"
-                />
-              </div>
+              <CatalogCardPreview card={previewCard} />
               {detail ? (
                 <div className="catalogDetailInfo">
                   <button

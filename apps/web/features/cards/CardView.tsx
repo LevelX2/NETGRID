@@ -121,7 +121,7 @@ export function CardView({
   card,
   compact = false,
   preview = false,
-  imagePriority = false,
+  imagePriority = !preview,
   displayMode,
   hiddenSide,
   installedCorpCard = false,
@@ -1096,6 +1096,7 @@ export function CardView({
             src={visualImageUrl}
             variant={preview ? "preview" : "thumb"}
             priority={imagePriority}
+            loadingTitle={displayTitle}
             decorative
             onUnavailable={() => setCardImageUnavailable(true)}
           />

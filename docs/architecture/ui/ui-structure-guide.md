@@ -993,6 +993,18 @@ Vorschau reserviert ihre vollständige Höhe; die scrollbare Detailfläche
 komprimiert ihre Inhaltszeilen nicht. Mengenfelder und lange Namen dürfen
 umbrechen. Die Firefox-Geometrieprüfung führt `tests/e2e/catalog-layout.spec.ts`.
 
+Beim Blättern aktualisieren sich Auswahl und Überschrift sofort.
+`CatalogCardPreview` hält die letzte sichtbare Karte ohne Interaktion im
+Katalog, bis Firefox das neue Bild dekodiert hat. Nur die aktuelle Auswahl
+darf die Vorschau ersetzen. Bei einem Bildfehler erscheint die Textkarte der
+aktuellen Auswahl. Auf dem Spielbrett zeigt die Ladefläche ausschließlich
+den Namen der gerade sichtbaren Karte. Verdeckte Karten behalten ihre Rückseite.
+
+Im lokalen Entwicklungsbetrieb lädt der Webclient beim Start die Bildroute
+per `OPTIONS`. So kann Next.js die Route vor dem ersten Bildabruf kompilieren,
+ohne dafür auf eine konkrete Karte zuzugreifen. Der Entwicklungsserver hält
+seine Einträge nach dem letzten Zugriff 15 Minuten vor.
+
 Die Katalogvorschau verwendet dieselbe `CardView` wie das Spiel. Ihr Tooltip
 übernimmt die gemeinsamen Einstellungen für Sprache, Bild/Text/Kompakt,
 Größe und Verzögerung sowie Fokusbedienung und Anheften per Doppelklick.
