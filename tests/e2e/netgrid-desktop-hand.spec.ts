@@ -46,6 +46,9 @@ async function checkPinnedRails(page: Page) {
   `,
   });
   const list = page.locator(".rightRail .chronicleList");
+  await expect(
+    page.locator(".rightRail > .chroniclePanel:last-child"),
+  ).toBeVisible();
   await expect(list).toBeVisible();
   await list.evaluate((el) => {
     el.scrollTop = 124;

@@ -15352,13 +15352,6 @@ select,
       var(--panel-soft);
     padding-right: 4px;
   }
-  .activeMatch .rightRail .diagnosticsDrawer {
-    max-height: 25dvh;
-    overflow: auto;
-  }
-  .activeMatch .rightRail:has(.diagnosticsDrawer) .previewModeShell {
-    --preview-height: max(64px, calc(var(--rail-height) - 320px - 25dvh));
-  }
 }
 
 .sidePanel {
@@ -18361,31 +18354,6 @@ select,
 
 .cardPreviewPanel .card.textCard.preview {
   margin-top: 0;
-}
-
-.diagnosticsDrawer dl {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-}
-
-.diagnosticsDrawer div {
-  display: grid;
-  gap: 3px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--section-bg);
-}
-
-.diagnosticsDrawer dt {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.diagnosticsDrawer dd {
-  margin: 0;
-  overflow-wrap: anywhere;
 }
 
 @media (max-width: 1180px) {

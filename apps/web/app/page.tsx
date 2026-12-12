@@ -35,7 +35,6 @@ import {
   ListFilter,
   Move,
   Moon,
-  PanelRightOpen,
   PanelTopOpen,
   Pause,
   Play,
@@ -532,10 +531,6 @@ import {
   FloatingAiDecisionDebugOverlay,
   type AiDecisionDebugOverlayStatus,
 } from "../features/debug/AiDecisionDebugOverlay";
-import {
-  DiagnosticsDrawer,
-  shortDiagnosticsHash,
-} from "../features/debug/DiagnosticsDrawer";
 import { AiPacingControls } from "../features/debug/AiPacingControls";
 import { MatchHostConsole } from "../features/match-start/MatchHostConsole";
 import { accountMatchStartPreferencesFromUi } from "../features/match-start/account-match-start-preferences";
@@ -901,7 +896,6 @@ export default function Page() {
     dismissExposeReview,
     dismissSuccessfulRunOutcome,
   } = useMatchPresentationDismissals(payload, pendingAccessPresentationEvents);
-  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const [matchDetailsOpen, setMatchDetailsOpen] = useState(false);
   const [colorScheme, setColorScheme] = useState<ColorScheme>("black");
   const [colorSchemeLoaded, setColorSchemeLoaded] = useState(false);
@@ -7734,27 +7728,7 @@ export default function Page() {
 
                       {!phoneBoard && (
                         <aside className="log panel rightRail">
-                          {!rightRailCollapsed ? (
-                            <>
-                              {logContent}
-                              <section className="section">
-                                <button
-                                  className="button wide"
-                                  onClick={() =>
-                                    setDiagnosticsOpen((current) => !current)
-                                  }
-                                >
-                                  <PanelRightOpen size={15} />
-                                  Diagnostics
-                                </button>
-                              </section>
-                              <DiagnosticsDrawer
-                                open={diagnosticsOpen}
-                                payload={payload}
-                                connection={connection}
-                              />
-                            </>
-                          ) : null}
+                          {!rightRailCollapsed && logContent}
                         </aside>
                       )}
                       {phoneBoard && (

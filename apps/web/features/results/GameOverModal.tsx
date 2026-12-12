@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "use-intl/react";
 
 import { ConfirmationDialog } from "../app-shell/ConfirmationDialog";
 import { Stat } from "../game-board/ResourceStrip";
-import { shortDiagnosticsHash } from "../debug/DiagnosticsDrawer";
+import { shortDiagnosticsHash } from "./short-diagnostics-hash";
 import {
   gameStandingForResult,
   resultWinnerMotifFor,
