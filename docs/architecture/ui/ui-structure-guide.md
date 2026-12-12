@@ -264,10 +264,14 @@ unveränderte Aktion.
 
 Gleichnamige Hosts tragen dieselben Nummern wie im Rig. Beide Spielersichten
 zeigen auch die Gäste eines gehosteten Daemons unter ihrem direkten Host.
-Beim Programmtrash unterscheidet das Handmenü die Installation im Rig
-vom Austausch in einem bestimmten Daemon. Die Feldauswahl und der
-Kartendialog lesen aus `programInstallMemory` den Bedarf am gewählten Ziel
-und den Beitrag jeder angebotenen Karte. Eine unzureichende Auswahl zeigt
+Beim Programmtrash bietet das Handmenü die allgemeine Installation und
+den Austausch in einem bestimmten Daemon an. Die Überschrift nennt die
+Aktion mit dem Namen der Handkarte, etwa „Sukkubus installieren“.
+Bei der allgemeinen Auswahl mit fehlenden Rig-MU bestimmt die Markierung
+direkter Gäste eines einzelnen angebotenen Daemons das Austauschziel.
+„Auswahl leeren“ hebt diese Zuordnung wieder auf. Die Feldauswahl und der
+Kartendialog zeigen das Ziel und lesen aus `programInstallMemory` den Bedarf
+und den Beitrag der Karten an diesem Ziel. Eine unzureichende Auswahl zeigt
 die noch fehlenden MU und sperrt die Bestätigung. Bei Pflichtbedarf und
 erlaubter leerer Auswahl bricht „Nicht installieren“ die Installation ab.
 `features/cards/card-action-install-menu.test.tsx` prüft native und nummerierte
