@@ -48,6 +48,33 @@ Eine geänderte Liste oder eine private Kopie mit eigener ID behält die
 automatische Analyse. Die Webvorschau löst dafür ihr Präfix
 `standard-preview:` auf. Die Texte im Deckleitfaden dienen der Erklärung.
 
+Auch die Simulation übernimmt die Quell-ID des eingefrorenen Decks über
+`buildEngineDeck`. Aus Namen oder Simulations-IDs wird keine Zuordnung
+abgeleitet. Die automatische Profilanalyse bleibt für jede Liste erhalten.
+
+- Bei „Geplanter Verschleiß“ bevorzugt Score in vergleichbaren, nicht
+  spielentscheidenden Linien vier Fortschritte. Sofortige Einnahmen samt
+  Überlastungsertrag und danach zweckgebundene ICE-Rez-Credits entscheiden
+  zwischen diesen Agenden. Für das belegte kurze Wertungsfenster mit
+  Entwicklung in diesem Zug reserviert der Vergleich alle Fortschritte
+  und den Restbedarf nach dem Werten. Einen laufenden Vertrag, aktive
+  Verschleiß-Subroutinen und reale Zahlungen bewerten die vorhandenen
+  Owner weiterhin aus den Engine-Fakten.
+- Für einen Bluff beobachtet Score verdeckte, unbewachte Nicht-Agenden
+  über mindestens zwei abgeschlossene Runner-Züge ohne Run oder Zugriff
+  auf ihr Fort. Die geprüfte Liste verlangt einen solchen Köder, die
+  allgemeine Strategie zwei. Ein sichtbarer Eisbrecher, ein bekannter
+  Zugriffsvergleich ohne mögliche Entscheidung der Partie und die
+  finanzierte Entwicklung bis zum nächsten Korp-Zug sind erforderlich.
+  Höchstens zwei Punkte dürfen auf dem Spiel stehen. Ein besserer
+  ausführbarer Wertungsweg geht vor. Die Zugriffswahrscheinlichkeit
+  bleibt unverändert. Sind für dieselbe Agenda ein neues und ein
+  bestehendes Fort praktisch gleichwertig, prüft der Zugplan beide
+  P4-Routen auf gleiche Kosten, Reserven und Exposition. Innerhalb von
+  20 Wertungseinheiten erhält das bestehende Fort Gewicht zwei und das
+  neue Gewicht eins. Die Engine zieht im TurnPlan-Zufallsstrom, die
+  folgende Beobachtung erfordert eine neue Planung.
+
 - `corp.defend_servers` darf ein einzelnes ICE für eine konkrete
   Agenda vorbereiten, wenn das ICE laut Engine-Projektion den sichtbaren
   Runner-Aufbau stoppt. Die KI prüft die Operation nach der Installation
@@ -5871,6 +5898,17 @@ nach einer Agenda suchen. Die KI prüft das sichtbare Rig sowie bekannte
 Breaker in der Ablage mit nutzbarer Rückholung und beiseitegelegte
 Breaker. Eine verdeckte Installation im Rig schließt diese Gelegenheit
 aus. Die Hand des Runners bleibt unbekannt.
+
+Defense bewertet jedes freie Fort mit dem sichtbaren Aufbau und der
+öffentlich möglichen Vorbereitung für den nächsten Runner-Zug. Ein
+vorhandener Eisbrecher sperrt den einzelnen Ziehklick nur, wenn der
+finanzierte Stopp entfällt oder unbekannt bleibt. Bei sichtbarer
+Breaker-Vorbereitung oder genau einer Karte Überhang ist nur ein
+einzelner normaler Ziehklick zulässig. Größerer bestehender Überhang
+schließt die Suche aus. Für „Geplanter Verschleiß“ hat der frühe Zugriff
+auf eine neue Karte zusätzlichen Wert, wenn nach dem Ziehen noch
+Installation und Entwicklung möglich sind und nach den Reserven
+mindestens drei dauerhafte Credits verbleiben.
 
 Die Handplanung bindet dafür einen einfachen Ziehklick oder eine reine
 Ziehoperation. Mindestens ein Klick muss verbleiben, bei mehreren Karten

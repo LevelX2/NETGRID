@@ -1,5 +1,6 @@
 import { bindRunnerSparePartMemoryCoverage } from "../runner/rig-coverage/coverage-spare-part-memory";
 import { isCorpIceReserveChoice } from "../corp/defense/ice-reserve";
+import { scoreBluffVariation } from "../corp/score/score-bluff-variation";
 import { runnerInstalledCardCostExclusion } from "../runner/economy/installed-card-cost-assessment";
 import { corpPrintedDrawChoiceSignal } from "../corp/hand-management/printed-draw-choice";
 import { isRunnerInstalledExposureChoice } from "../runner/expose-information/expose-installed-choice-plan";
@@ -979,6 +980,18 @@ export function choosePlanFirstLiveAction(
     options,
     turnPlanningDebug,
     runnerAccessVariation,
+    input.side === "corp" &&
+      result.lane === "plan" &&
+      turnPlannerCutover &&
+      turnPlannerCutover.head.currentBinding.actionId === result.route.head.actionId &&
+      previous?.turnPlanCommitment?.status !== "active"
+      ? scoreBluffVariation(
+          input,
+          turnPlannerCutover,
+          (context.domain as CorpPlanDomain).scoreProjects,
+          options,
+        )
+      : undefined,
   );
   if (result.lane === "plan" && decision.engineCommand) {
     const lease = result.portfolio.turnPlanExecutionLease;
@@ -4583,6 +4596,7 @@ function decisionFromScheduler(
   options: AiDecisionRuntimeOptions,
   turnPlanningDebug?: AiTurnPlanningDebug,
   runnerAccessVariation?: RunnerCentralAccessVariation,
+  bluffVariation?: ReturnType<typeof scoreBluffVariation>,
 ): AiDecision {
   const randomizedIceInstallNearTie =
     result.lane === "plan"
@@ -5266,6 +5280,12 @@ function decisionFromScheduler(
       ),
     };
   }
+  if (bluffVariation)
+    return {
+      ...decisionBase,
+      selectionKind: "engine_randomized_turn_plan_selection",
+      engineCommand: bluffVariation,
+    };
   if (randomizedAgendaSlice) {
     const matchId = input.matchId?.trim();
     const quoteSelection = options.quoteRandomizedTurnPlanSelection;

@@ -1,11 +1,8 @@
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { AiDecisionInput } from "@netgrid/shared";
-import {
-  corpIceHasExactPostRezRunFriction,
-  corpInstalledIceInteractionRezQuote,
-  corpRemoteHasEngineQuotedFundableScoreFriction,
-} from "./corp-score-defense-continuity";
+import { corpRemoteHasEngineQuotedFundableScoreFriction } from "./corp-score-defense-continuity";
+import { vacantFortStopCost } from "../defense/corp-server-protection-reserve";
 
 export function runnerHasNoVisibleBreakerPreparation(input: AiDecisionInput) {
   const rig = input.playerView.opponent.rig;
@@ -26,33 +23,15 @@ export function corpStartDrawAgendaSearchServerId(
   return agendaSearchServers(input)[0]?.id;
 }
 
-export function cheapestAgendaSearchStop(input: AiDecisionInput) {
+export function cheapestAgendaSearchStop(
+  input: AiDecisionInput,
+  centralReserve: number,
+) {
   return agendaSearchServers(input)
-    .flatMap((server) =>
-      server.ice.flatMap((ice) => {
-        if (ice.rezzed === true)
-          return ice.effectiveRunQuote?.subroutines.some(
-            (s) => s.type === "end_the_run",
-          )
-            ? [{ serverId: server.id, rez: 0 }]
-            : [];
-        const post = ice.effectivePostRezRunQuote;
-        if (
-          !corpIceHasExactPostRezRunFriction(input, ice, server.id) ||
-          !post?.complete ||
-          !post.effectiveRunQuote.subroutines.some(
-            (s) => s.type === "end_the_run",
-          )
-        )
-          return [];
-        const quote = corpInstalledIceInteractionRezQuote(
-          input,
-          ice,
-          server.id,
-        );
-        return quote ? [{ serverId: server.id, rez: quote.finalCredits }] : [];
-      }),
-    )
+    .flatMap((server) => {
+      const rez = vacantFortStopCost(input, server, centralReserve);
+      return rez === undefined ? [] : [{ serverId: server.id, rez }];
+    })
     .sort((a, b) => a.rez - b.rez)[0];
 }
 
