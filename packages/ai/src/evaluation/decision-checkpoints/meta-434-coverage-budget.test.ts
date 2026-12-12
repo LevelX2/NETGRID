@@ -1,5 +1,6 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
-import type { LegalAction, VisibleCard } from "@netgrid/shared";
+import type { VisibleCard } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -27,7 +28,9 @@ it.each([17, 21, 22, 24])(
     const { input } = fixture();
     input.playerView.own.credits = credits;
     const target = evaluateRunnerRunTargets({ input }).find(
-      (t) => t.actionId === "rs.r1",
+      (t) =>
+        t.targetServerId === "r1" &&
+        t.runActionProjection.sourceKind === "basic_action",
     )!;
     expect(target.routeQuote?.reachability).toBe("no_access");
     expect(target.pathPassability).toBe("blocked_unpayable");
@@ -45,25 +48,31 @@ it("does not install a duplicate breaker in the original Remote support chain", 
     cp.runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("r8");
-  expect(decision.fallbackUsed).toBe(false);
+  const { root, executor, plan, action } = expectCurrentPlanBinding(
+    input,
+    decision,
+    {
+      root: "runner.develop_board_and_hand",
+      target: { kind: "capability", id: "runner_option_development" },
+    },
+  );
+  expect(root.instanceId).toBe(executor.instanceId);
+  expect(action).toMatchObject({
+    type: "draw_card",
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
+    payload: { projectedNetHandDelta: 1 },
+  });
   expect(decision.evidence).not.toContain(
     "plan_module:runner.rig_and_coverage",
   );
   expect(decision.evidence).toEqual(
     expect.arrayContaining([
-      "plan_first_root:p6hb5l9cujr02om3vqn7gbqr35",
-      "plan_first_executor:p6hb5l9cujr02om3vqn7gbqr35",
-      "plan_step_id:p6hb5l9cujr02om3vqn7gbqr35:execute",
+      "plan_first_root:" + root.instanceId,
+      "plan_first_executor:" + executor.instanceId,
+      "plan_step_id:" + plan.selectedStep!.stepId,
     ]),
   );
-  expect(
-    input.legalActions.some(
-      (a: LegalAction) =>
-        a.actionId === decision.actionId &&
-        a.expiresAtStateVersion === input.playerView.stateVersion,
-    ),
-  ).toBe(true);
 });
 
 it("preserves actual missing coverage when the installed breaker is absent", () => {
@@ -72,7 +81,9 @@ it("preserves actual missing coverage when the installed breaker is absent", () 
     (c: VisibleCard) => c.type !== "program",
   );
   const target = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.r1",
+    (t) =>
+      t.targetServerId === "r1" &&
+      t.runActionProjection.sourceKind === "basic_action",
   )!;
   expect(["blocked_unbreakable", "blocked_missing_coverage"]).toContain(
     target.pathPassability,
@@ -84,7 +95,9 @@ it("retains the same installed breaker and admits its fully funded path", () => 
   const { input } = fixture();
   input.playerView.own.credits = 26;
   const target = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.r1",
+    (t) =>
+      t.targetServerId === "r1" &&
+      t.runActionProjection.sourceKind === "basic_action",
   )!;
   expect(target.pathPassability).toBe("reachable");
   expect(target.routeQuote?.reachability).toBe("guaranteed_access");

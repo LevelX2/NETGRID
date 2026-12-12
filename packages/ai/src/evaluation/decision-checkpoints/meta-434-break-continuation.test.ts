@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -41,19 +42,35 @@ it("breaks the current Data Wall under the exact run parent when the inner tax a
   const cp = checkpoint();
   const { result, action } = decide(cp);
   expect(action?.type).toBe("break_subroutine");
-  expect(result).toMatchObject({
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        selectedStep: {
-          planInstanceId: "p8xlvq8syvqbhdmr8piyj72ys4",
-          parentInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
-        },
-        route: {
-          actionId: result.actionId,
-          stateVersion: cp.input.playerView.stateVersion,
-        },
-      },
+  const {
+    root,
+    executor,
+    action: chosen,
+    plan,
+  } = expectCurrentPlanBinding(cp.input, result, {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: "rd" },
+    executor: "runner.convert_run_window",
+  });
+  const run = cp.input.playerView.run!;
+  expect(run.attackedServerId).toBe("rd");
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "window", id: "run:" + run.runId },
+  });
+  expect(plan).toMatchObject({
+    selectedStep: { parentInstanceId: root.instanceId },
+    route: { capabilityId: "convert_active_run_window" },
+  });
+  const ice = run.encounteredIce!;
+  expect(ice.definitionId).toBe(449);
+  expect(chosen).toMatchObject({
+    type: "break_subroutine",
+    costs: [{ credits: 2 }],
+    payload: {
+      iceId: ice.instanceId,
+      breakerId: chosen.source,
+      subroutineIndex: 0,
     },
   });
 });

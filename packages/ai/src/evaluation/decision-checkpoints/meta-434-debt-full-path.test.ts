@@ -33,7 +33,9 @@ function checkpoint(name = "debt-full-path") {
 it("does not certify a debt exit from the first unaffordable ICE instead of the complete route", () => {
   const { input, runtime } = checkpoint();
   const before = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.r1",
+    (t) =>
+      t.targetServerId === "r1" &&
+      t.runActionProjection.sourceKind === "basic_action",
   )!;
   expect(before).toMatchObject({
     pathCost: 8,
@@ -60,7 +62,9 @@ it("does not certify a debt exit from the first unaffordable ICE instead of the 
     (a) => a.actionId === result.actionId,
   )!;
   expect(selected).toBeDefined();
-  expect(selected.source).not.toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 380));
+  expect(selected.source).not.toSatisfy((reference: string | undefined) =>
+    referencesDefaultDeckCard(reference, 380),
+  );
   expect(result.fallbackUsed).toBe(false);
   expect(result.decisionDebug?.planFirstDecision?.route).toMatchObject({
     actionId: result.actionId,
@@ -71,7 +75,9 @@ it("does not certify a debt exit from the first unaffordable ICE instead of the 
 it("includes the remaining subroutines even when the unfunded path already reached the last ICE", () => {
   const { input, runtime } = checkpoint("debt-last-ice");
   const before = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.r2",
+    (t) =>
+      t.targetServerId === "r2" &&
+      t.runActionProjection.sourceKind === "basic_action",
   )!;
   expect(before).toMatchObject({ pathCost: 26, creditsAfterRun: -2 });
   const funded = structuredClone(input);
@@ -93,6 +99,8 @@ it("includes the remaining subroutines even when the unfunded path already reach
   const result = chooseAiAction(input);
   expect(
     input.legalActions.find((a) => a.actionId === result.actionId)?.source,
-  ).not.toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 380));
+  ).not.toSatisfy((reference: string | undefined) =>
+    referencesDefaultDeckCard(reference, 380),
+  );
   expect(result.fallbackUsed).toBe(false);
 });

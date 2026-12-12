@@ -30,7 +30,9 @@ it.each([8, 9, 10, 11])(
     const input = structuredClone(checkpoint.input);
     input.playerView.own.credits = credits;
     const target = evaluateRunnerRunTargets({ input }).find(
-      (candidate) => candidate.actionId === "rs.r1",
+      (candidate) =>
+        candidate.targetServerId === "r1" &&
+        candidate.runActionProjection.sourceKind === "basic_action",
     );
     // Wall of Static: six; Ball and Chain's tax: two; inner Data Wall: two.
     expect(target).toMatchObject({

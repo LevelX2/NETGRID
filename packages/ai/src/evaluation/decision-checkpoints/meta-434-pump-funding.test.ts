@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -31,57 +32,66 @@ function inputWithCredits(credits: number) {
   return input;
 }
 
+function expectPumpDecision(
+  input: AiDecisionInputWithDeckCapabilities,
+  pump: boolean,
+) {
+  const {
+    root,
+    executor,
+    action: chosen,
+    plan,
+  } = expectCurrentPlanBinding(input, chooseAiAction(input), {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: "hq" },
+    executor: "runner.convert_run_window",
+  });
+  const run = input.playerView.run!;
+  expect(run.attackedServerId).toBe("hq");
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "window", id: "run:" + run.runId },
+  });
+  expect(plan).toMatchObject({
+    selectedStep: { parentInstanceId: root.instanceId },
+    route: { capabilityId: "convert_active_run_window" },
+  });
+
+  if (pump) {
+    const ice = run.encounteredIce!;
+    expect(ice.definitionId).toBe(470);
+    expect(chosen).toMatchObject({
+      type: "pump_breaker",
+      costs: [{ credits: 2 }],
+      payload: {
+        iceId: ice.instanceId,
+        breakerId: chosen.source,
+        pumpStrengthAmount: 1,
+      },
+    });
+  } else
+    expect(chosen).toMatchObject({
+      type: "continue_run",
+      source: "game_rule",
+      costs: [],
+      payload: { encounterContinue: true, encounterWillEndRun: false },
+    });
+}
+
 it.each([8, 9])(
   "rejects four two-credit pumps when %i credits cannot also fund a break",
   (credits) => {
-    const input = inputWithCredits(credits);
-    const action = input.legalActions.find((a) => a.type === "continue_run")!;
-    expect(chooseAiAction(input)).toMatchObject({
-      actionId: action.actionId,
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-          leafExecutorInstanceId: "p8liupgidim017mpug1t4bs92t",
-          route: {
-            actionId: action.actionId,
-            stateVersion: input.playerView.stateVersion,
-          },
-        },
-      },
-    });
+    expectPumpDecision(inputWithCredits(credits), false);
   },
 );
-
 it("retains a funded damage-mitigation pump under the same run owner", () => {
-  const input = inputWithCredits(10);
-  const action = input.legalActions.find((a) => a.type === "pump_breaker")!;
-  expect(chooseAiAction(input)).toMatchObject({
-    actionId: action.actionId,
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        leafExecutorInstanceId: "p8liupgidim017mpug1t4bs92t",
-        route: {
-          actionId: action.actionId,
-          stateVersion: input.playerView.stateVersion,
-        },
-      },
-    },
-  });
+  expectPumpDecision(inputWithCredits(10), true);
 });
-
 it("includes a spendable run credit in the complete pump and break budget", () => {
   const input = inputWithCredits(9);
   input.playerView.run!.badPublicityCredits = 1;
-  const action = input.legalActions.find((a) => a.type === "pump_breaker")!;
-  expect(chooseAiAction(input)).toMatchObject({
-    actionId: action.actionId,
-    fallbackUsed: false,
-  });
+  expectPumpDecision(input, true);
 });
-
 it.each([10, 11])(
   "charges the Engine's additional break fee after pumping with %i credits",
   (credits) => {
@@ -92,12 +102,6 @@ it.each([10, 11])(
       .flatMap((s) => s.ice)
       .find((c) => c.instanceId === encountered.instanceId)!;
     onServer.effectiveRunQuote!.breakSubroutineAdditionalCostPerSubroutine = 1;
-    const action = input.legalActions.find(
-      (a) => a.type === (credits === 10 ? "continue_run" : "pump_breaker"),
-    )!;
-    expect(chooseAiAction(input)).toMatchObject({
-      actionId: action.actionId,
-      fallbackUsed: false,
-    });
+    expectPumpDecision(input, credits === 11);
   },
 );

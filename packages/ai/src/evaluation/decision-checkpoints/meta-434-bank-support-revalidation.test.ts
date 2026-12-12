@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -24,10 +25,41 @@ const checkpoint = JSON.parse(
   input: AiDecisionInputWithDeckCapabilities;
   runtime: AiRuntimeCheckpointV1;
 };
-const parentId = "p1p4xezjcxov79rno40lq3f7rv";
-const bankId = "pdeckcw9fkuryyxs8xionefklm";
-const cashoutId =
-  "r1.c29e.c29e.activated.441";
+function funding(input: AiDecisionInputWithDeckCapabilities) {
+  const brokers = input.playerView.own.rig!.filter(
+    (c) => c.definitionId === 366 && c.counters?.bit === 3,
+  );
+  expect(brokers).toHaveLength(1);
+  const broker = brokers[0]!;
+  const offers = input.legalActions.filter(
+    (a) =>
+      a.type === "activated_card_ability" &&
+      a.source === broker.instanceId &&
+      a.payload?.hostedCreditTakeAmount === 3,
+  );
+  expect(offers).toHaveLength(1);
+  const payout = offers[0]!;
+  expect(payout).toMatchObject({
+    costs: [{ clicks: 1 }],
+    payload: {
+      cardId: broker.instanceId,
+      hostedCreditTakeMode: "all",
+      gainCreditsAmount: 3,
+    },
+  });
+  const run = input.legalActions.find(
+    (a) =>
+      a.type === "start_run" &&
+      a.source === "basic_action" &&
+      a.payload?.serverId === "r1",
+  )!;
+  expect(run).toMatchObject({
+    costs: [{ clicks: 1 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
+  return { broker, payout, run };
+}
+
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("preserves exact Remote funding through the generic matchpoint focus", () => {
@@ -38,25 +70,29 @@ it("preserves exact Remote funding through the generic matchpoint focus", () => 
     runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision).toMatchObject({ actionId: cashoutId, fallbackUsed: false });
-  expect(
-    input.legalActions.find((a) => a.actionId === decision.actionId)
-      ?.expiresAtStateVersion,
-  ).toBe(input.playerView.stateVersion);
-  expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: parentId,
-    leafExecutorInstanceId: bankId,
+  const { broker, payout, run } = funding(input);
+  const {
+    root: parent,
+    executor,
+    action,
+    plan,
+  } = expectCurrentPlanBinding(input, decision, {
+    root: "runner.contest_remote",
+    target: { kind: "server", id: "r1" },
+    executor: "runner.credit_bank",
+  });
+  expect(executor).toMatchObject({
+    parentInstanceId: parent.instanceId,
+    target: { kind: "bank", id: broker.instanceId },
+  });
+  expect(plan).toMatchObject({
     selectedStep: {
-      planInstanceId: bankId,
-      stepId: `${bankId}:cash_out`,
-      parentInstanceId: parentId,
+      parentInstanceId: parent.instanceId,
       needId: "run-support:remote:r1",
     },
-    route: { actionId: cashoutId, stateVersion: input.playerView.stateVersion },
+    route: { capabilityId: "credit_bank_cash_out" },
   });
-  const parent = residentPlanPortfolioSnapshot(input)!.instances.find(
-    (p) => p.instanceId === parentId,
-  )!;
+  expect(action.actionId).toBe(payout.actionId);
   const signal = (parent.moduleState as { signal: RunnerRemoteContestSignal })
     .signal;
   expect(signal).toMatchObject({
@@ -64,9 +100,7 @@ it("preserves exact Remote funding through the generic matchpoint focus", () => 
     reachable: false,
     supportNeedId: "run-support:remote:r1",
   });
-  expect(
-    signal.runActionAssessments["rs.r1"],
-  ).toMatchObject({
+  expect(signal.runActionAssessments[run.actionId]).toMatchObject({
     verdict: "explicitly_nonproductive",
   });
 });
@@ -75,10 +109,11 @@ it.each(["insufficient_payout", "no_cashout", "no_conversion_click"] as const)(
   "does not turn general matchpoint focus into a funded route: %s",
   (boundary) => {
     const { input, runtime } = structuredClone(checkpoint);
+    const { broker, payout, run } = funding(input);
     if (boundary === "insufficient_payout") input.playerView.own.credits = 12;
     if (boundary === "no_cashout")
       input.legalActions = input.legalActions.filter(
-        (a) => a.actionId !== cashoutId,
+        (a) => a.actionId !== payout.actionId,
       );
     if (boundary === "no_conversion_click") input.playerView.own.clicks = 1;
     restoreAiRuntimeCheckpoint(
@@ -88,9 +123,12 @@ it.each(["insufficient_payout", "no_cashout", "no_conversion_click"] as const)(
     );
     const decision = chooseAiAction(input);
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.actionId).not.toBe("rs.r1");
+    expect(decision.actionId).not.toBe(run.actionId);
     const provider = residentPlanPortfolioSnapshot(input)!.instances.find(
-      (p) => p.instanceId === bankId,
+      (p) =>
+        p.moduleId === "runner.credit_bank" &&
+        p.target?.kind === "bank" &&
+        p.target.id === broker.instanceId,
     );
     expect(provider?.parentNeedId).toBeUndefined();
   },

@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -33,20 +34,40 @@ it.each([5, 7])(
       input.ownDeckSnapshot!.deckSnapshotId,
       runtime,
     );
+    const top = input.playerView.own.heapOrArchives.at(-1)!;
+    expect(top.definitionId).toBe(356);
     const recovery = input.legalActions.find(
-      (a) => a.payload?.targetCardId === "c275",
+      (a) =>
+        a.payload?.targetCardId === top.instanceId &&
+        a.payload.cardImplementationEffectKind === "move_top_trash_to_grip",
     )!;
     const result = chooseAiAction(input);
     expect(result.actionId).not.toBe(recovery.actionId);
     if (maxHandSize === 7) {
-      expect(result.actionId).toBe("r8");
+      const {
+        root,
+        executor: drawOwner,
+        action,
+      } = expectCurrentPlanBinding(input, result, {
+        root: "runner.develop_board_and_hand",
+        target: { kind: "capability", id: "runner_option_development" },
+      });
+      expect(drawOwner.instanceId).toBe(root.instanceId);
+      expect(action).toMatchObject({
+        type: "draw_card",
+        source: "basic_action",
+        costs: [{ clicks: 1 }],
+        payload: { projectedNetHandDelta: 1 },
+      });
       expect(result.decisionDebug?.planFirstDecision?.portfolio).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
             moduleId: "runner.develop_board_and_hand",
             viability: "ready",
             evidenceCodes: expect.arrayContaining([
-              "runner_recovery_search_target:c275:card_specific_purpose:generic_heap_recovery",
+              "runner_recovery_search_target:" +
+                top.instanceId +
+                ":card_specific_purpose:generic_heap_recovery",
             ]),
           }),
         ]),

@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -41,18 +42,36 @@ it("funds current cumulative lethal damage mitigation even when the later access
   )!;
   expect(input.playerView.own.gripOrHq).toHaveLength(3);
   expect(input.playerView.own.credits).toBe(20);
-  expect(chooseAiAction(input)).toMatchObject({
-    actionId: pump.actionId,
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        leafExecutorInstanceId: "p89bfleudnd71qjlge2ojlwvq8",
-        route: {
-          actionId: pump.actionId,
-          stateVersion: input.playerView.stateVersion,
-        },
-      },
+  const {
+    root,
+    executor,
+    action: chosen,
+    plan,
+  } = expectCurrentPlanBinding(input, chooseAiAction(input), {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: "hq" },
+    executor: "runner.convert_run_window",
+  });
+  const run = input.playerView.run!;
+  expect(run.attackedServerId).toBe("hq");
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "window", id: "run:" + run.runId },
+  });
+  expect(plan).toMatchObject({
+    selectedStep: { parentInstanceId: root.instanceId },
+    route: { capabilityId: "convert_active_run_window" },
+  });
+  expect(chosen.actionId).toBe(pump.actionId);
+  const ice = run.encounteredIce!;
+  expect(ice.definitionId).toBe(490);
+  expect(chosen).toMatchObject({
+    type: "pump_breaker",
+    costs: [{ credits: 2 }],
+    payload: {
+      iceId: ice.instanceId,
+      breakerId: chosen.source,
+      pumpStrengthAmount: 1,
     },
   });
 });

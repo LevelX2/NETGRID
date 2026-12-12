@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
@@ -31,7 +32,9 @@ function checkpoint() {
 it("funds the exact last-chance contest while preserving all ten exit credits", () => {
   const { input, runtime } = checkpoint();
   const target = evaluateRunnerRunTargets({ input }).find(
-    (t) => t.actionId === "rs.r1",
+    (t) =>
+      t.targetServerId === "r1" &&
+      t.runActionProjection.sourceKind === "basic_action",
   );
   expect(target).toMatchObject({
     pathPassability: "blocked_unpayable",
@@ -49,20 +52,21 @@ it("funds the exact last-chance contest while preserving all ten exit credits", 
     (a) => a.actionId === result.actionId,
   );
   expect(selected?.type).toBe("install_card");
-  expect(selected?.source).toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 380));
-  expect(result).toMatchObject({
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        selectedStep: {
-          parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        },
-        route: {
-          actionId: result.actionId,
-          stateVersion: input.playerView.stateVersion,
-        },
-      },
-    },
+  expect(selected?.source).toSatisfy((reference: string | undefined) =>
+    referencesDefaultDeckCard(reference, 380),
+  );
+  const { root, executor, action } = expectCurrentPlanBinding(input, result, {
+    root: "runner.contest_remote",
+    target: { kind: "server", id: "r1" },
+    executor: "runner.economy",
+  });
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "capability", id: "run-support:remote:r1" },
+  });
+  expect(action).toMatchObject({
+    costs: [{ clicks: 1, credits: 0 }],
+    payload: { cardId: action.source },
   });
 });
 
@@ -84,6 +88,8 @@ it.each([
     const result = chooseAiAction(input);
     expect(
       input.legalActions.find((a) => a.actionId === result.actionId)?.source,
-    ).not.toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 380));
+    ).not.toSatisfy((reference: string | undefined) =>
+      referencesDefaultDeckCard(reference, 380),
+    );
   },
 );

@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -37,19 +38,31 @@ it("keeps six credits instead of pumping to break a lock with no following encou
     (a) => a.type === "continue_run",
   )!;
   expect(input.playerView.own.credits).toBe(8);
-  expect(chooseAiAction(input)).toMatchObject({
+  const {
+    root,
+    executor,
+    action: chosen,
+    plan,
+  } = expectCurrentPlanBinding(input, chooseAiAction(input), {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: "hq" },
+    executor: "runner.convert_run_window",
+  });
+  const run = input.playerView.run!;
+  expect(run.attackedServerId).toBe("hq");
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "window", id: "run:" + run.runId },
+  });
+  expect(plan).toMatchObject({
+    selectedStep: { parentInstanceId: root.instanceId },
+    route: { capabilityId: "convert_active_run_window" },
+  });
+  expect(chosen).toMatchObject({
     actionId: continuation.actionId,
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        leafExecutorInstanceId: "p8kyw2m8259x1xx0ftk3rudzhw",
-        route: {
-          actionId: continuation.actionId,
-          stateVersion: input.playerView.stateVersion,
-        },
-      },
-    },
+    type: "continue_run",
+    costs: [],
+    payload: { encounterContinue: true, encounterWillEndRun: false },
   });
 });
 
@@ -90,7 +103,9 @@ it("preserves current damage when only the next-encounter lock lacks a target", 
     amount: 1,
     damageType: "net",
   });
-  const continuation = input.legalActions.find((a) => a.type === "continue_run")!;
+  const continuation = input.legalActions.find(
+    (a) => a.type === "continue_run",
+  )!;
   const ids = [
     ...continuation.encounterSubroutineIds!,
     "current-damage-boundary",
