@@ -161,6 +161,15 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall", l
       min: 30.5,
     });
   }
+  // One at a Time retains every approved clause in the standard Upgrade window.
+  if (cardDefinitionId === 1234) {
+    if (family !== "upgrade") throw new Error("One at a Time requires the Upgrade frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Arial Narrow",Arial,sans-serif',
+      // Keep the self-trash symbol at the full readable rule size.
+      symbolScale: 1,
+    });
+  }
   // Uncalibrated Test Adapter keeps its zero-credit symbol at the full rule size.
   if (cardDefinitionId === 1237) {
     if (family !== "hardware") throw new Error("Uncalibrated Test Adapter requires the Hardware frame.");

@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "a80e9035e425c0f9a8fc59894f81a79d149a09b38ca8928e67799a8cc6a5fe51",
+  "frameSHA256": "c672cc98e186bfd73d88577dffd75ba42488faf7bd2472d2bfa0d3e3d11fb73c",
   "cards": [
     {
       "cardId": 622,
@@ -2217,6 +2217,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-c64-en-beeeee6175d3b416.webp",
         "sha256": "beeeee6175d3b41640899df39a6a2fdc4cb721742ffa169430828d91d43db28c"
+      }
+    },
+    {
+      "cardId": 1234,
+      "printingId": "maintenance_window_mw-c65",
+      "title": {
+        "de": "Einzelabfertigung",
+        "en": "One at a Time"
+      },
+      "artifactHash": "2a8b1b1312a8fc40143df49bf3ea6760e3f578110e594b9feab1d84ff4636650",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c65-de-ad2bb23e0bbb4f33.webp",
+        "sha256": "ad2bb23e0bbb4f335ed71c0aedfc85b7d216c45d8ba685ed4210654638a5e44d"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c65-en-077d769a0d216a55.webp",
+        "sha256": "077d769a0d216a5574bd6e8251ffde9f65132737aa14512a543bfb7894a448c2"
       }
     },
     {
