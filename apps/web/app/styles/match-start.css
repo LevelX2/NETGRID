@@ -44,10 +44,60 @@
   border-radius: 10px;
 }
 .matchStartChoice[aria-pressed="true"] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   border-color: var(--start-accent);
-  color: var(--start-accent);
-  background: var(--start-highlight);
-  box-shadow: inset 0 -2px var(--start-accent);
+  color: color-mix(in srgb, var(--start-accent) 48%, var(--text));
+  background:
+    radial-gradient(
+      ellipse 70% 85% at 50% 115%,
+      color-mix(in srgb, var(--start-accent) 42%, transparent),
+      transparent
+    ),
+    linear-gradient(115deg, #ffffff1a, #ffffff06 30%, transparent 30%),
+    linear-gradient(
+      var(--start-highlight),
+      color-mix(in srgb, var(--start-highlight) 72%, var(--start-control))
+    );
+  box-shadow:
+    inset 0 1px #ffffff42,
+    0 0 12px color-mix(in srgb, var(--start-accent) 20%, transparent);
+}
+.matchStartChoice[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: auto 23% 0;
+  height: 2px;
+  transform: skewX(-30deg);
+  background: currentColor;
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--start-accent) 60%, #65e9ce);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .matchStartChoice[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      112deg,
+      transparent 30%,
+      #ffffff30,
+      transparent 65%
+    );
+    animation: matchChoiceShine 760ms ease-out both;
+  }
+}
+@keyframes matchChoiceShine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
 }
 .matchStartChoice:hover {
   color: var(--start-accent);

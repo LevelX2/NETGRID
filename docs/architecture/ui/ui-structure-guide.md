@@ -1074,6 +1074,8 @@ Die Gestaltung in `apps/web/app/styles/match-start.css` verwendet die Seitenfarb
 Unter **Erweiterte Optionen** stehen die Schalter zusammen. Zeit pro Seite und Kulanz erscheinen bei aktiver Spielerzeit. Beim Ausschalten der Uhr bleiben die Werte erhalten. Die Trace-Auswahl zeigt den Modus, der Begleittext erläutert Gebote und Gleichstand.
 
 Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.
+Die aktive Taste trägt eine leuchtende Unterkante. Ein Lichtreflex läuft beim
+Auswählen einmal über die Taste und entfällt bei reduzierter Bewegung.
 Bei Wiederholungen und Serien steht die Spielanzahl am Matchformat. Der Hinweis
 darunter erklärt, ob die Seiten und Decks gleich bleiben oder die Seiten
 wechseln. Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
@@ -1086,8 +1088,8 @@ Angemeldete Accounts erscheinen beim Erstellen und Beitreten in einer kompakten
 Zeile mit Anzeigenamen und Account-Kennzeichnung. Gäste geben ihren Namen
 im Eingabefeld ein.
 
-Beim Erstellen eines Spiels bekommt jeder primäre Deckslot eine eigene Zeile
-über die gesamte Formularbreite. Decknamen dürfen umbrechen. Deckmenüs liegen
+Beim Erstellen und Beitreten nutzt `matchStartDecks` die gesamte Formularbreite.
+Das Runner-Deck steht über dem Korp-Deck. Decknamen dürfen umbrechen. Deckmenüs liegen
 über dem Formular und passen ihre Höhe an den sichtbaren Bereich an. Die
 Runner-Auswahl öffnet bevorzugt über ihrem Feld, die Korp-Auswahl darunter.
 Bei Platzmangel wechselt das Menü die Richtung und bleibt direkt am eigenen
