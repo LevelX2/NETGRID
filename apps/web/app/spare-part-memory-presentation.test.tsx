@@ -15,7 +15,10 @@ import { sellHardware } from "../../../packages/engine/src/test-fixtures/still-w
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { CardView } from "../features/cards/CardView";
 import { SpecialZonesStrip } from "../features/game-board/SpecialZonesStrip";
-import { boardCardActionLabel } from "./action-board-ui";
+import {
+  runAwareActionButtonLabel,
+  boardCardActionLabel,
+} from "./action-board-ui";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -73,6 +76,9 @@ it.each(["de", "en", "fr"] as const)(
         const offer = offers[0]!;
         expect(offer.costs).toEqual([{ clicks: actions }]);
         const label = boardCardActionLabel(view, offer, titles, locale);
+        expect(runAwareActionButtonLabel(view, offer, titles, locale)).toBe(
+          label,
+        );
         expect(label).toContain(`+${memoryBonus} MU`);
         expect(label).toContain(titles[358]!.title);
         expect(label).not.toContain(titles[1231]!.title);
