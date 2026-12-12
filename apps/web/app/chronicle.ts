@@ -906,6 +906,21 @@ function formatSemanticChronicleEvent(
             ? "event.hiddenRootMaintained"
             : "event.hiddenCardMaintained";
     }
+  } else if (
+    actionType === "install_card" &&
+    actor === "runner" &&
+    payload.hostDefinitionId !== undefined
+  ) {
+    const host = publicCardTitle(
+      cardDefinitionIdValue(payload.hostDefinitionId),
+      context.cardPresentationsById,
+    );
+    if (!host) throw Error("chronicle_program_install_host_missing");
+    explicitTitle = translate("event.programHosted", {
+      subject: titleSubject,
+      card: cardTitle,
+      host,
+    });
   } else if (actionType === "install_card" && actor === "corp") {
     const installPlacement = stringValue(payload.installPlacement);
     if (installPlacement === "ice") titleKey = "event.corpIceInstalled";

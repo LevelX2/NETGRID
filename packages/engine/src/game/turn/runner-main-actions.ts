@@ -31,10 +31,8 @@ import {
   onPlayCardImplementationClickCost,
   printedCostOnPlayImplementation,
 } from "../../ability-engine/card-implementation-runtime-shared";
-import { expandRunnerProgramInstallPaymentActions } from "../install/runner-program-install-payment";
 import { onPlayTagRemovalSelections } from "../../ability-engine/card-implementation-tag-selection";
 import { fixedPlayCostCredits } from "../payment/play-cost";
-import { quoteRunnerCostPenaltySupportOpening } from "../payment/runner-payment-support";
 import { restrictedHostedCredits } from "../run/run-duration-payment";
 import { evaluateRunStartEligibility } from "../run/run-start-eligibility";
 import { runnerCanStartRun } from "../run/run-start-lock";
@@ -337,12 +335,6 @@ export function buildRunnerMainActions(
   const buildRunnerGainCreditAction = host.actions.buildRunnerGainCreditAction;
   const buildRunnerRemoveTagAction = host.actions.buildRunnerRemoveTagAction;
   const buildRunnerDrawCardActions = host.actions.buildRunnerDrawCardActions;
-  const buildRunnerProgramInstallAction =
-    host.actions.buildRunnerProgramInstallAction;
-  const buildRunnerProgramTrashBeforeInstallAction =
-    host.actions.buildRunnerProgramTrashBeforeInstallAction;
-  const buildRunnerHostedProgramInstallAction =
-    host.actions.buildRunnerHostedProgramInstallAction;
   const buildRunnerAgendaPointInstallAction =
     host.actions.buildRunnerAgendaPointInstallAction;
   const buildRunnerSelectedServerInstallAction =
@@ -371,7 +363,6 @@ export function buildRunnerMainActions(
       candidateActions);
   const availableRunnerTagRemovalCredits =
     host.runner.availableRunnerTagRemovalCredits;
-  const runnerMemoryLimit = host.memory.runnerMemoryLimit;
   const cardCounter = host.counters.cardCounter;
   const runnerTraceCounterEffectDefinitions =
     host.counters.runnerTraceCounterEffectDefinitions;
@@ -391,9 +382,6 @@ export function buildRunnerMainActions(
 
   const runStartCreditLossForServer = host.run.runStartCreditLossForServer;
   const runStartTaxForCorpRootAssets = host.run.runStartTaxForCorpRootAssets;
-  const shouldOfferRunnerProgramTrashBeforeInstall =
-    host.install.shouldOfferRunnerProgramTrashBeforeInstall;
-  const canHostProgramOnDaemon = host.install.canHostProgramOnDaemon;
   const cardImplementationAgendaPointInstallCost =
     host.install.cardImplementationAgendaPointInstallCost;
   const pickRunnerAgendaForAgendaPointCost =
@@ -459,55 +447,6 @@ export function buildRunnerMainActions(
       state.runner.credits +
       restrictedHostedCredits(state, "play_events") +
       availableCostPenaltyCredits());
-  const pushRunnerProgramInstallAction = (
-    installAction: LegalAction,
-    definition: CardDefinition,
-  ) => {
-    const installCost = runnerInstallCreditCost(
-      state,
-      installAction.source,
-      definition,
-    );
-    // All normal, hosted and trash-before-install program offers share the
-    // same current price before the payment owner enumerates funding routes.
-    installAction.costs = installAction.costs.map((cost) =>
-      cost.credits === undefined ? cost : { ...cost, credits: installCost },
-    );
-    const availableProgramInstallCredits = availableProgramCredits();
-    const paymentActions = expandRunnerProgramInstallPaymentActions(
-      state,
-      installAction,
-      {
-        installCost,
-        availableProgramInstallCredits,
-      },
-    );
-    const opening =
-      paymentActions.length === 1 &&
-      paymentActions[0] === installAction &&
-      installCost > availableProgramInstallCredits &&
-      installAction.payload?.runnerProgramTrashBeforeInstall !== true &&
-      installAction.payload?.v1922ValuPakInstallAction !== true
-        ? quoteRunnerCostPenaltySupportOpening(state, installAction, {
-            amount: installCost,
-            availableWithoutSupport: availableProgramInstallCredits,
-            context: "runner_program_install",
-          })
-        : undefined;
-    actions.push(
-      ...(opening
-        ? [
-            {
-              ...installAction,
-              payload: {
-                ...installAction.payload,
-                runnerCostPenaltySupportOpeningCreditAmount: opening.amountDue,
-              },
-            },
-          ]
-        : paymentActions),
-    );
-  };
   const flags = state.runnerTurnFlags;
   const canStartRun = runnerCanStartRun(state);
   const hasClicks = state.runner.clicks > 0;
@@ -587,18 +526,18 @@ export function buildRunnerMainActions(
     valuPakProgramInstallActionsRemaining(state);
   if (valuPakRestrictedActionsRemaining > 0) {
     for (const id of runnerInstallableProgramIdsForValuPak(state)) {
-      const definition = definitionFor(state, id);
-      pushRunnerProgramInstallAction(
-        buildRunnerValuPakInstallAction(state, {
-          cardId: id,
-          definition,
-          remainingActions: valuPakRestrictedActionsRemaining,
-          runnerProgramTrashBeforeInstall:
-            state.runner.memoryUsed + (definition.memoryCost ?? 0) >
-            runnerMemoryLimit(state),
-        }),
-        definition,
-      );
+      const offers = buildRunnerGripProgramInstallActions(host, id, {
+        spendAction: true,
+        availableProgramCredits: availableProgramCredits(),
+        availableCostPenaltyCredits: 0,
+      });
+      for (const offer of offers)
+        actions.push(
+          buildRunnerValuPakInstallAction(
+            offer,
+            valuPakRestrictedActionsRemaining,
+          ),
+        );
     }
     pushCardImplementationEndOfRunnerTurnActions(state, actions);
     actions.push(
