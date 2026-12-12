@@ -346,8 +346,7 @@ function addChildren(directory, owner, filter = () => true) {
   }
 }
 
-// Only inspect the NETGRID-named child of Codex worktree containers already
-// represented in this repository. Unregistered copies need an ownership review.
+// Look for the repository child even after Git has removed the last checkout.
 const codexRoots = new Set(
   worktrees.flatMap((tree) => {
     const marker = `${path.sep}.codex${path.sep}worktrees${path.sep}`;
@@ -356,8 +355,10 @@ const codexRoots = new Set(
     return index < 0 ? [] : [value.slice(0, index + marker.length - 1)];
   }),
 );
+codexRoots.add(path.resolve(request.codexWorktreeRoot));
 if (!selected)
   for (const root of codexRoots) {
+    if (!exists(root)) continue;
     assertPlainParents(root);
     for (const container of fs.readdirSync(root, { withFileTypes: true })) {
       if (!container.isDirectory() || container.isSymbolicLink()) continue;
@@ -380,19 +381,19 @@ if (!selected)
     }
   }
 
-// Current NETGRID worktrees are direct children of the sibling directory.
+// Older checkouts may remain in the sibling directory.
 // Git no longer lists remnants of an already removed checkout.
-const canonicalWorktreeRoot = path.join(
+const previousWorktreeRoot = path.join(
   path.dirname(repository),
   path.basename(repository) + "-worktrees",
 );
-if (!selected && exists(canonicalWorktreeRoot)) {
-  assertPlainParents(canonicalWorktreeRoot);
-  for (const directory of fs.readdirSync(canonicalWorktreeRoot, {
+if (!selected && exists(previousWorktreeRoot)) {
+  assertPlainParents(previousWorktreeRoot);
+  for (const directory of fs.readdirSync(previousWorktreeRoot, {
     withFileTypes: true,
   })) {
     if (!directory.isDirectory() || directory.isSymbolicLink()) continue;
-    const candidate = path.join(canonicalWorktreeRoot, directory.name);
+    const candidate = path.join(previousWorktreeRoot, directory.name);
     if (!worktrees.some((tree) => same(tree.worktree, candidate))) {
       add(
         candidate,
