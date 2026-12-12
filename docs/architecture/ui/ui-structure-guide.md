@@ -443,7 +443,11 @@ deren Rahmen. Die freiwillige zusätzliche Begegnungssubroutine
 der Tooltip und der zugängliche Buttonname erklären Dauer, erste Position,
 Programmziel und sofortigen Stärkeverlust vollständig. Das Runfenster und
 der Aktionsbereich verwenden dafür dieselbe Optionspräsentation.
-Der Eisbrecher-Hinweis löst bekannte Quellen über Definitions-ID und
+Für den Runner erscheint der Eisbrecher-Hinweis nur, wenn die angebotene
+Fortsetzung der Begegnung noch Subroutinen auslöst (`unbrokenSubroutineCount`
+größer null) und das Runfenster weder eine Stärke- noch eine Brechaktion
+anbietet. Beim Passieren des ICE bleibt der Hinweis aus.
+In der Corp-Sicht löst der Hinweis bekannte Eisbrecher über Definitions-ID und
 Präsentationskatalog in der Kartensprache auf. Unbekannte Karten werden nicht
 aufgelöst. `features/game-board/encounter-choice-presentation.test.tsx`
 prüft diese Darstellung in DE/EN/FR mit nativen und nummerierten Angeboten.
