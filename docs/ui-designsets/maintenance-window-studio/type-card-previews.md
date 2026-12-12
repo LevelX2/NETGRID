@@ -6,6 +6,40 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Hat noch Restwert / Still Worth Something (1224, MW-R61) ist am 12.12.2026
+mit dem exakt gebundenen Produktionsbefehl als vollständiges deutsches und
+englisches Kartenbild von jeweils 756 × 1056 Pixeln gesetzt und in beiden
+fertigen PNGs visuell geprüft. Ausgabemanifest und PNG-Dateinamen unter
+`data/local/set-design-studio/produced-faces/c28279e6-334f-4a65-bf22-6f49c3c19715/`
+binden die Kartenrevision
+`b01d98c390657a6e8e2af3c9d935e61ebb8ca744b22786712f45522038449ca1`
+und die aktuelle CardSpec mit SHA-256
+`39ebf7071ef185b3292c93fd05a8a8e149bc3ce00ec917364b75da050c18f8bd`.
+Das unveränderte dunkle Prep-Profil behält das Bildfenster 676 × 528 Pixel,
+den Regelbeginn bei y=694 und die Textuntergrenze y=977. Beide Fassungen
+verwenden 57 Pixel für den vollständigen Titel, 33 Pixel für die Typzeile
+und 36 Pixel Regelschrift. Die kleinsten Regeltext-Tokens messen 33,12 Pixel
+und liegen über der Mindestschrift von 28 Pixeln. Deutsch umfasst vier,
+Englisch fünf Regelzeilen; ihre Textunterkanten liegen bei y=832,24
+beziehungsweise y=875,44. Spielkosten 0, genau 1 eigene installierte Hardware
+als zusätzliche Spielkosten, schwarze 4-Credit-Münze, anschließendes Ziehen
+von 1 Karte und lokalisierte Setfußzeile mit MW-R61 sind vollständig lesbar.
+Wortlaut und freigegebene Wirkung bleiben unverändert.
+
+Die gebundene Illustration von 1672 × 941 Pixeln behält beim mittigen Füllen
+rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der Titelüberdeckung.
+Gebrauchtes Gerät, Kupferkontakte, freies Kabelende mit Stecker, beide
+Austauschhände, Annahmeschale und Bezahlung bleiben gemeinsam erkennbar.
+Äußere Seitenränder werden beschnitten; der generische Ausgabewert
+`landscape_window_near_full_frame` beschreibt hier keinen nahezu vollständigen
+Breitenerhalt. Maßgeblich sind die numerischen Zuschnittwerte und die
+Sichtprüfung beider fertigen Karten. Das bereits gebundene, nahezu 16:9 große
+Werkzeugbild wird unverändert verwendet. Eine Änderung von Vorlage, Text
+oder Zuschnitt ist nicht erforderlich. Illustration, Prompt und beide
+Illustrationsmanifeste einschließlich ihrer `brief`-Felder bleiben unverändert;
+diese Layoutabnahme schließt die bei Illustrationserstellung noch offene
+Rahmen- und Zuschnittprüfung ab.
+
 Die Kartenproben verwenden die zehn vorhandenen eigenen Typvorlagen aus
 `docs/ui-designsets/maintenance-window/frames.mjs`. Das Außenformat bleibt
 einheitlich; Rahmen und Textfelder werden pro Typ geführt.
