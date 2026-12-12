@@ -2167,6 +2167,23 @@
         "file": "generated-maintenance-window/maintenance_window_mw-r65-en-d4d33c29d2eb8a78.webp",
         "sha256": "d4d33c29d2eb8a780c32fcfda43622fa98ab2b3a79211c2c414e678481690732"
       }
+    },
+    {
+      "cardId": 1233,
+      "printingId": "maintenance_window_mw-c64",
+      "title": {
+        "de": "Anika Pell, Sicherheitsdienst",
+        "en": "Anika Pell, Security Officer"
+      },
+      "artifactHash": "e62f229c614628ff9fcf93cc202fe5230fbbdd1fb5c1894570b52a36fcf30fe2",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c64-de-13128df1864a5c43.webp",
+        "sha256": "13128df1864a5c430033914ef746f63b0818d9b0331fb5194ff46304c7b2b63c"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c64-en-beeeee6175d3b416.webp",
+        "sha256": "beeeee6175d3b41640899df39a6a2fdc4cb721742ffa169430828d91d43db28c"
+      }
     }
   ]
 }
