@@ -119,6 +119,14 @@ describe.each(strengthCounterCards)(
     )(
       "presents native choices, numbered offers and actual outcomes in $locale at price $price from both sides",
       ({ locale, price, amount }) => {
+        const expectedCounter =
+          locale === "de"
+            ? {
+                puzzle: "Rätselmarker",
+                acid: "Säuremarker",
+                leech: "Egelmarker",
+              }[counterType]
+            : counterLabel;
         const original = transferRules.strengthTransferRule,
           rule = original(definitionId)!;
         vi.spyOn(transferRules, "strengthTransferRule").mockImplementation(
@@ -223,7 +231,7 @@ describe.each(strengthCounterCards)(
               translate,
             );
             expect(effects.map((i) => i.title).join(" ")).toContain(
-              counterLabel,
+              expectedCounter,
             );
           }
           if (decision === "accept") {
@@ -231,7 +239,7 @@ describe.each(strengthCounterCards)(
               .own.rig!.find((c) => c.definitionId === breakerId)!
               .counterDisplays!.find((c) => c.counterType === counterType)!;
             expect(counterDisplayTooltipText(display, locale)).toContain(
-              counterLabel,
+              expectedCounter,
             );
           }
         }

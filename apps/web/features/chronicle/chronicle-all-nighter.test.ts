@@ -70,7 +70,7 @@ it.each([
       cardDefinitionId: definitionId,
     });
     expect(playItem.title).toContain("All-Nighter");
-    expect(playItem.title).toContain("R&D");
+    expect(playItem.title).toContain(locale === "de" ? "F&E" : "R&D");
     expect(
       formatChronicleEffectItems(play, "corp", undefined, translate),
     ).toEqual([]);
