@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type { GameState, LegalAction } from "@netgrid/shared";
 
@@ -7,26 +8,72 @@ export const RUNNER_DRAW_INSTALL_SOURCE =
 export function runnerDrawInstallBinding(state: GameState) {
   const pending = state.pendingRunnerDrawInstall;
   const source = pending && state.cardInstances[pending.sourceCardId];
-  const rule =
+  const engine =
+    source && engineCardByDefinitionId(source.definitionId)?.engine;
+  const search = pending?.searchResult;
+  const effect =
+    search &&
     source &&
-    engineCardByDefinitionId(source.definitionId)?.engine.runnerEventLongtail;
+    cardImplementationForDefinitionId(source.definitionId)
+      ?.abilities?.flatMap((a) => a.effects ?? [])
+      .find(
+        (e) =>
+          e.kind === "search_stack_to_grip" &&
+          e.installFoundCard === true &&
+          e.filter === search.filter,
+      );
+  const rule = search
+    ? effect && {
+        kind: "draw_then_optional_grip_install" as const,
+        installPayment: "normal" as const,
+        drawCount: 0,
+        allowedTypes: ["program", "hardware"] as const,
+      }
+    : engine?.runnerEventLongtail;
   if (
     !pending ||
     !source ||
     source.definitionId !== pending.sourceDefinitionId ||
     source.owner !== "runner" ||
     source.controller !== "runner" ||
-    !state.runner.heap.includes(source.instanceId) ||
+    (!search && !state.runner.heap.includes(source.instanceId)) ||
+    (search && !state.cardInstances[search.targetCardId]) ||
     pending.turnSerial !== state.turnSerial ||
     rule?.kind !== "draw_then_optional_grip_install" ||
     rule.installPayment !== "normal" ||
     !Number.isSafeInteger(rule.drawCount) ||
-    rule.drawCount < 1 ||
+    rule.drawCount < (search ? 0 : 1) ||
     !rule.allowedTypes.length ||
     rule.allowedTypes.some((t) => t !== "program" && t !== "hardware")
   )
     throw Error("runner_draw_install_source_binding_invalid");
   return { pending, source, rule };
+}
+
+/** Search, reveal, hand movement and shuffle have already completed at this boundary. */
+export function queueFoundGripInstall(
+  state: GameState,
+  action: LegalAction,
+  sourceCardId: import("@netgrid/shared").CardInstanceId,
+  targetCardId: import("@netgrid/shared").CardInstanceId,
+  filter: import("@netgrid/shared").CardToGripSearchFilter,
+): void {
+  if (
+    state.pendingRunnerDrawInstall ||
+    state.turnSerial === undefined ||
+    !state.runner.grip.includes(targetCardId)
+  )
+    throw Error("search_found_install_binding_invalid");
+  state.pendingRunnerDrawInstall = {
+    sourceCardId,
+    sourceDefinitionId: state.cardInstances[sourceCardId]!.definitionId,
+    originActionId: action.actionId,
+    turnSerial: state.turnSerial,
+    stage: "drawing",
+    drawnCount: 0,
+    searchResult: { targetCardId, filter },
+  };
+  runnerDrawInstallBinding(state);
 }
 
 /** Only an exact, already selected effect route waives the ordinary install action. */
@@ -52,6 +99,7 @@ export function isGrantedGripInstall(
     !state.runner.grip.includes(target.instanceId) ||
     (type !== "program" && type !== "hardware") ||
     !rule.allowedTypes.includes(type) ||
+    (pending.searchResult && targetId !== pending.searchResult.targetCardId) ||
     (action.type === "install_card" &&
       action.actionId !== pending.installAction.actionId)
   )
@@ -70,6 +118,7 @@ export function reportRunnerDrawInstall(
     drawInstallSourceDefinitionId: pending.sourceDefinitionId,
     drawInstallStatus: status,
     drawInstallDrawnCount: pending.drawnCount,
+    ...(pending.searchResult ? { drawInstallFromSearch: true } : {}),
   };
 }
 

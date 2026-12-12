@@ -49,6 +49,10 @@ export type ApplyActionCoreHost = {
       playerAction: PlayerAction,
     ) => void;
     afterPerformAction?: (state: GameState, legalAction: LegalAction) => void;
+    quoteRunnerInstallPoolCost?: (
+      state: GameState,
+      action: LegalAction,
+    ) => number;
   };
 };
 
@@ -220,7 +224,11 @@ function performLegalActionTransition(
     resumeFirstDamageRewards(next, legalAction);
     resumeNormalMaintenanceRewards(next, legalAction);
     resumeNormalAdvanceRewards(next, legalAction);
-    resumeRunnerDrawInstall(next, legalAction);
+    resumeRunnerDrawInstall(
+      next,
+      legalAction,
+      host.actions.quoteRunnerInstallPoolCost,
+    );
     cleanupUninstalledMaintenance(next);
     finishPreEncounterInstallation(next);
     resolveRunEndCreditRewards(next, legalAction);

@@ -1,3 +1,4 @@
+import { runnerSearchToGripProfiles } from "../../runner-canonical-hint-semantics";
 import { runnerLastClickInstallPreservesHandBuffer } from "./last-click-install-admission";
 import { runnerStrategicProgramSearchTargets } from "./strategic-program-search-targets";
 import { isSingleUseProgramSearchSource } from "../../actions/single-use-program-search-profile";
@@ -640,6 +641,68 @@ export function runnerProgramSearchStrategyDevelopmentSignals(
       ];
     },
   );
+}
+
+/** Hardware acquisition uses the same strategic needs as program acquisition.
+ * The current route ends at the private search; no future install or its cost
+ * is claimed before the Engine opens the actual result-bound offer. */
+export function runnerHardwareSearchDevelopmentSignals(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  strategicIntent: RunnerStrategicIntentProfile,
+  minimumHandBuffer: number,
+): RunnerDevelopmentSignal[] {
+  const targets = runnerStrategicProgramSearchTargets(
+    input,
+    strategicIntent,
+    "hardware",
+  );
+  if (
+    !targets?.length ||
+    input.playerView.pendingChoice ||
+    input.playerView.own.gripOrHq.length < minimumHandBuffer
+  )
+    return [];
+  return candidates.flatMap((candidate) => {
+    if (
+      candidate.actionType !== "play_event" ||
+      !runnerSearchToGripProfiles(candidate.functionalEffects).some(
+        (p) => p.filter === "hardware",
+      )
+    )
+      return [];
+    const action = input.legalActions.find(
+      (a) => a.actionId === candidate.actionId,
+    );
+    if (
+      !action ||
+      action.expiresAtStateVersion !== input.playerView.stateVersion ||
+      !candidate.sourceDefinitionId ||
+      !candidate.sourceCardInstanceId
+    )
+      return [];
+    const price = action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+    if (price > input.playerView.own.credits) return [];
+    return [
+      {
+        developmentId: "hardware-search:" + candidate.sourceCardInstanceId,
+        definitionId: candidate.sourceDefinitionId,
+        targetKind: "capability" as const,
+        phase: "execute" as const,
+        purposeCode: "acquire_hardware_" + targets[0]!.purpose,
+        assignedDomainPlanIds: [],
+        duplicateAlreadyInstalled: false,
+        affordableOrSupportable: true,
+        semanticActionTypes: [candidate.semanticActionType],
+        actionIds: [candidate.actionId],
+        priorityClass: "P5" as const,
+        value: 20,
+        evidenceCode:
+          "runner_hardware_search_strategy_target:" + targets[0]!.definitionId,
+        evidenceCodes: targets[0]!.evidenceCodes,
+      },
+    ];
+  });
 }
 
 export function runnerGenericDrawDevelopmentSignals(

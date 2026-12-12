@@ -132,6 +132,7 @@ import {
   pickRunnerAgendaForAgendaPointCost,
 } from "./runtime-bootstrap-support";
 import type { RuntimeDeps } from "./runtime-shared";
+import { quoteRunnerInstallPoolCost } from "../install/runner-install-payment-quote";
 
 export function configureActionRuntimeBootstrap({
   cardImplementationRuntimeDeps,
@@ -478,6 +479,8 @@ export function configureActionRuntimeBootstrap({
   const applyActionHostComposition: ApplyActionHostCompositionHost = {
     actions: {
       applyAction: applyActionFromGame,
+      quoteRunnerInstallPoolCost: (state, action) =>
+        quoteRunnerInstallPoolCost(state, action, runtimePorts),
       afterPerformAction: (state, legalAction) => {
         resumePendingCardEffectDraw(
           cardImplementationRuntimeDeps,

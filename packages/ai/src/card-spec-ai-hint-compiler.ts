@@ -2954,7 +2954,7 @@ function appendGenericAbilityEffect(
   }
   if (effect.kind === "search_stack_to_grip") {
     if (
-      !["program", "non_icebreaker_program", "any_card"].includes(
+      !["program", "non_icebreaker_program", "hardware", "any_card"].includes(
         effect.filter,
       ) ||
       effect.shuffleAfterwards !== true ||
@@ -2967,6 +2967,12 @@ function appendGenericAbilityEffect(
       timing,
       resource: "cards",
       target: effect.filter,
+      searchToGrip: {
+        optional: effect.optional === true,
+        revealToCorp: effect.revealToCorp,
+        shuffleAfterwards: effect.shuffleAfterwards,
+        installFoundCard: effect.installFoundCard === true,
+      },
       finite: true,
     });
     overlay.functionSignals.push("setup.search");

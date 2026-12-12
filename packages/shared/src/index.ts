@@ -1573,12 +1573,15 @@ export type StackSearchResolution = {
 };
 
 export type CardToGripSearchFilter =
+  | "hardware"
   | "program"
   | "non_icebreaker_program"
   | "faceup_program"
   | "any_card";
 
 export type CardSearchPresentation = StackSearchResolution & {
+  /** The result, not another hand card, may be installed after the shuffle. */
+  installFoundCard?: true;
   sourceZone: "stack" | "heap";
   selectableFilter:
     | "program"
@@ -3428,7 +3431,7 @@ export type GameState = {
     normalInstallActionId?: string;
     installAction?: LegalAction;
   };
-  /** Ordered draw, then one optional ordinary hand installation without another action. */
+  /** Ordered acquisition, then one optional ordinary hand installation without another action. */
   pendingRunnerDrawInstall?: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -3436,6 +3439,10 @@ export type GameState = {
     turnSerial: number;
     stage: "drawing" | "choosing" | "installing";
     drawnCount: number;
+    searchResult?: {
+      targetCardId: CardInstanceId;
+      filter: CardToGripSearchFilter;
+    };
     drawSequenceId?: number;
     normalInstallActionId?: string;
     installAction?: LegalAction;

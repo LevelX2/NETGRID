@@ -689,6 +689,12 @@ export type KnownHintActionCapacityExpiration =
   (typeof KNOWN_HINT_ACTION_CAPACITY_EXPIRATIONS)[number];
 
 export type AiHintStructuredEffect = {
+  searchToGrip?: {
+    optional: boolean;
+    revealToCorp: boolean;
+    shuffleAfterwards: true;
+    installFoundCard: boolean;
+  };
   payOrTakeTags?: { capabilityId: number; creditCost: number; tags: number };
   tagCreditExchange?: {
     capabilityId: number;
@@ -1332,6 +1338,32 @@ function validateEffects(
         `${effectPath}.target`,
         "Expected non-empty string.",
       );
+    }
+    if (effect.searchToGrip !== undefined) {
+      const p = effect.searchToGrip;
+      if (
+        !isRecord(p) ||
+        effect.kind !== "search" ||
+        effect.scope !== "stack" ||
+        !["program", "non_icebreaker_program", "hardware", "any_card"].includes(
+          String(effect.target),
+        ) ||
+        Object.keys(p).length !== 4 ||
+        p.shuffleAfterwards !== true ||
+        ![
+          "optional",
+          "revealToCorp",
+          "shuffleAfterwards",
+          "installFoundCard",
+        ].every((key) => typeof p[key] === "boolean")
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.searchToGrip`,
+          "Expected complete independent stack-search and optional-install parameters.",
+        );
     }
     validateOptionalNumber(effect.amount, `${effectPath}.amount`, issues);
     if (

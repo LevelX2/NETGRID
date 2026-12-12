@@ -12,6 +12,7 @@ export function searchToGripCardMatches(
   if (!instance) throw new Error("Search target instance is missing.");
   if (filter === "any_card") return true;
   if (filter === "program") return definition.type === "program";
+  if (filter === "hardware") return definition.type === "hardware";
   if (filter === "faceup_program")
     return definition.type === "program" && instance.faceup === true;
   if (filter === "non_icebreaker_program")

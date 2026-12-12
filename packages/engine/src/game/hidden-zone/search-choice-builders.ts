@@ -65,9 +65,12 @@ export function buildSearchStackToGripChoice(input: {
   options: ChoiceOptions;
   selectionCount?: number;
   optional?: true;
+  installFoundCard?: true;
 }): ChoiceRequest {
   const nextStateVersion = input.stateVersion + 1;
   const selectionCount = Math.max(1, Math.floor(input.selectionCount ?? 1));
+  if (input.installFoundCard && selectionCount !== 1)
+    throw Error("search_found_install_requires_single_result");
   return {
     choiceId: `p3_37_search_stack_to_grip_${nextStateVersion}`,
     side: "runner",
@@ -90,6 +93,7 @@ export function buildSearchStackToGripChoice(input: {
       sourceZone: "stack",
       selectableFilter: input.filter,
       reveal: input.revealToCorp ? "public" : "hidden",
+      ...(input.installFoundCard ? { installFoundCard: true as const } : {}),
       destination: "grip",
       shuffleAfter: input.shuffleAfterwards,
       showNonMatchingCards: true,

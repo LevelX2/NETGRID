@@ -7384,6 +7384,7 @@ function isSupersededDrawInstallProgress(
   const progress = previous.publicPayload;
   const outcome = result.publicPayload;
   return (
+    progress.drawInstallFromSearch !== true &&
     (progress.drawInstallStatus === "offered" ||
       progress.drawInstallStatus === "installing") &&
     (outcome.drawInstallStatus === "installing" ||
