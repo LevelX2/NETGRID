@@ -77,6 +77,72 @@ export function hostedReserveProfile(definitionId: number | undefined) {
   };
 }
 
+/** The current free withdrawal also supports a plain rez-loaded finite reserve.
+ * Loading and preparation retain their separate, narrower profile above. */
+export function hostedWithdrawalProfile(definitionId: number | undefined) {
+  const reloadable = hostedReserveProfile(definitionId);
+  if (reloadable)
+    return { payoutMaximum: reloadable.payoutMaximum, trashesWhenEmpty: false };
+  if (definitionId === undefined) return;
+  const card = planningCardByDefinitionId(definitionId);
+  const start = card?.engine.lifecycle?.start_of_corp_turn;
+  const withdrawal = start?.[0]?.effects[0];
+  const loading = card?.engine.lifecycle?.on_rez;
+  const reserve = card?.engine.restrictedHostedCreditSource;
+  const payout = buildActionCardSemanticProfilesByDefinitionId()[
+    definitionId
+  ]?.functionalEffects?.find(
+    (e) =>
+      e.timing === "start_of_turn" &&
+      e.target === "economy.hosted_credit_cashout" &&
+      e.withdrawalMaximum !== undefined,
+  );
+  if (
+    card?.side !== "corp" ||
+    card.cardType !== "asset" ||
+    start?.length !== 1 ||
+    !start[0]?.chooseHostedCreditAmount ||
+    start[0].condition?.kind !== "source_has_hosted_credits" ||
+    start[0].effects.length !== 1 ||
+    withdrawal?.kind !== "take_hosted_credits" ||
+    withdrawal.source !== "source" ||
+    withdrawal.recipient !== "controller" ||
+    withdrawal.mode !== "up_to_amount_if_available" ||
+    withdrawal.visibility !== "public" ||
+    !payout?.withdrawalMaximum ||
+    payout.withdrawalMaximum !== withdrawal.amount ||
+    !loading?.length ||
+    !loading.every(
+      (e) =>
+        e.kind === "add_hosted_credits" &&
+        e.target === "source" &&
+        e.visibility === "public" &&
+        e.perControllerCredits === undefined &&
+        Number.isSafeInteger(e.amount) &&
+        e.amount > 0,
+    ) ||
+    reserve?.counterType !== "bit" ||
+    reserve.availability !== "corp_rezzed_root" ||
+    reserve.usableFor.length !== 0 ||
+    reserve.onEmpty !== "trash_source" ||
+    reserve.refresh !== undefined ||
+    Object.keys(card.engine).some(
+      (key) =>
+        ![
+          "schemaVersion",
+          "characteristics",
+          "lifecycle",
+          "restrictedHostedCreditSource",
+        ].includes(key),
+    ) ||
+    Object.keys(card.engine.lifecycle ?? {}).some(
+      (key) => key !== "start_of_corp_turn" && key !== "on_rez",
+    )
+  )
+    return;
+  return { payoutMaximum: payout.withdrawalMaximum, trashesWhenEmpty: true };
+}
+
 export function reserveLoadFacts(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,

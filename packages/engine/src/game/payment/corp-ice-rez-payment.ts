@@ -31,6 +31,7 @@ export function corpIceRezPaymentSources(
     )?.restrictedHostedCreditSource;
     if (
       !source?.availability ||
+      !source.usableFor.includes("rez_ice") ||
       instance.controller !== "corp" ||
       instance.maintenance
     )

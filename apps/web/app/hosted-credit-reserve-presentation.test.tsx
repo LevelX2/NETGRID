@@ -110,12 +110,16 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const title = event.publicPayload.hostedCreditWithdrawal
-          ? item.title
-          : item.title.slice(item.title.indexOf(":") + 1).trim();
-        expect(html.replace(/<[^>]*>/g, "").toLowerCase()).toContain(
-          title.toLowerCase(),
-        );
+        // Credit words are rendered as symbols, so stripping tags loses them.
+        expect(html).toContain(cards[1016].title);
+        const shownAmount =
+          event.publicPayload.hostedCreditWithdrawal?.resolved?.amount ??
+          event.publicPayload.hostedCreditWithdrawal?.opened?.maximum ??
+          event.publicPayload.resolvedEffects?.find(
+            (effect) => effect.kind === "add_hosted_credits",
+          )?.amount;
+        expect(shownAmount).toBeDefined();
+        expect(html).toContain(`data-credit-amount="${shownAmount}"`);
         const p = event.publicPayload.hostedCreditWithdrawal;
         if (p?.opened)
           expect(item.title).toBe(
