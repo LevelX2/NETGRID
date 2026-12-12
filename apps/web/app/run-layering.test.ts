@@ -1,3 +1,7 @@
+import {
+  MatchPresentationDismissals,
+  presentationDismissalsForEvents,
+} from "../features/match-session/match-presentation-dismissals";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -55,7 +59,7 @@ function zLayer(name: string): number {
 function selectorBlock(selector: string): string {
   const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const match = css.match(
-    new RegExp(`${escapedSelector}\\s*\\{([\\s\\S]*?)\\n\\}`),
+    new RegExp(`(?:^|\\n)\\s*${escapedSelector}\\s*\\{([\\s\\S]*?)\\n\\}`),
   );
   expect(match, `missing ${selector}`).not.toBeNull();
   return match![1]!;
@@ -355,10 +359,34 @@ describe("run window layering", () => {
   });
 
   it("keeps multiaccess reviews match-scoped and acknowledgment-driven", () => {
-    expect(pageSource).toContain("setDismissedAccessEventIds([])");
-    expect(pageSource).toContain("setPendingAccessPresentationEvents([])");
-    expect(pageSource).toContain("appendPendingAccessPresentationEvents(");
-    expect(pageSource).toContain("dismissPendingAccessPresentationEvent(");
+    const data = new Map<string, string>();
+    const store = (matchId: string) =>
+      new MatchPresentationDismissals({ matchId, side: "runner" }, () => ({
+        getItem: (key) => data.get(key) ?? null,
+        setItem: (key, value) => {
+          data.set(key, value);
+        },
+      }));
+    const events = [1, 2].map((eventId) => ({
+      eventId,
+      type: "access_card",
+      stateVersionBefore: eventId - 1,
+      stateVersionAfter: eventId,
+      stateHashAfter: "test",
+      publicPayload: {
+        actionType: "access_card",
+        actor: "runner" as const,
+        cardDefinitionId: 552,
+        title: "Setup!",
+      },
+    }));
+    const dismissed = (matchId: string) =>
+      presentationDismissalsForEvents(store(matchId).getSnapshot(), events)
+        .dismissedAccessEventIds;
+    expect(dismissed("first")).toEqual([]);
+    store("first").dismissAccess(events[0]!.eventId, events);
+    expect(dismissed("first")).toEqual([events[0]!.eventId]);
+    expect(dismissed("other")).toEqual([]);
     expect(accessReviewModalSource).toContain(
       "<AccessProgressSummary progress={progress}",
     );

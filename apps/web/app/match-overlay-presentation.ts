@@ -47,3 +47,26 @@ export function matchOverlayPresentation(input: {
       !input.damagePresentationPending,
   };
 }
+
+export function boardOverlayVisibility(input: {
+  activeMatchIsGame: boolean;
+  matchEnded: boolean;
+  hasView: boolean;
+  phoneBoard: boolean;
+  floating: boolean;
+  runActive: boolean;
+  inlineRun: boolean;
+  pendingChoice: boolean;
+  floatingPanelNeededDuringRun: boolean;
+}) {
+  const active = input.activeMatchIsGame && !input.matchEnded && input.hasView;
+  return {
+    showFloatingActionPanel:
+      active &&
+      !input.phoneBoard &&
+      input.floating &&
+      (!input.runActive || input.floatingPanelNeededDuringRun),
+    showRunWindow:
+      active && input.runActive && !(input.inlineRun && input.pendingChoice),
+  };
+}

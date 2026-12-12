@@ -4,12 +4,26 @@
 
 - `apps/web/app/page.tsx`: App-Orchestrierung, Match-/Session-State und die noch nicht ausgelagerten großen Screens.
 - `apps/web/features/app-shell/`: Branding, Verbindungsbadge und aktive Workspace-Navigation.
-- `apps/web/features/game-board/`: reine Spielbrett-Anzeigen wie Ressourcenstrip, Spieleruhr und board-nahe Statuskomponenten.
+- `apps/web/features/game-board/`: Spielbrett, Kartenauswahl, Skalierung, Ressourcen und Spieleruhr.
 - `apps/web/features/actions/`: Action-Control-Bausteine, Action-Overlay-Positionierung und UI-Helfer für vorhandene `LegalActions`.
 - `apps/web/features/cards/`: Karten-Textdarstellung, generierte Kartenbild-Overlays und Card-Rendering-Helfer.
 - `apps/web/features/recent/`: Letzte-Spiele-Anzeige.
 - `apps/web/lib/`: Browser-nahe Utilities wie Storage-Keys, Legacy-LocalStorage und Overlay-Positionierung.
 - `apps/web/app/styles/`: globale CSS-Tokens und Basisregeln; `globals.css` bleibt Einstieg und enthält noch die übrigen Feature-Regeln.
+
+## Hauptseite und gemeinsame Bedienung
+
+`page.tsx` stellt die gemeinsamen Eigenschaften für Deckeditor, Optionen,
+öffentliche Spiele und letzte Ergebnisse jeweils einmal zusammen. Startseite
+und laufende Partie unterscheiden sich bei der Übernahme eines Decks und
+beim Beitritt zu offenen Spielen. Die Sitzungsaktionen der Optionen stehen
+nur im laufenden Spiel zur Verfügung.
+
+- `features/match-session/usePlayerSession.ts` übernimmt geänderte Verbindungsdaten aus einem anderen Tab nur für dieselbe Partie und Spielseite. Den Transport führt `useMatchTransport`.
+- `features/games/useMatchLists.ts` verwaltet die sichtbaren Spiellisten und die regelmäßige Aktualisierung öffentlicher Spiele.
+- `features/decks/useStandardDeckCatalog.ts` lädt Standarddecks und Snapshots gemeinsam. Der zuletzt gestartete Abruf hat Vorrang.
+- `features/game-board/useBoardChoices.ts` gleicht die lokale Auswahl mit dem aktuellen Angebot ab. Bei einem Wechsel der Auswahl bleiben keine vorherigen Markierungen erhalten. `useBoardCardStyles.ts` berechnet die Größen für Hand, Rig, Zonen und Forts.
+- In `features/settings/` verwalten `useAudioPreferences`, `useCardPreferences`, `useActionCuePreferences` und `useGameplayPreferences` die jeweiligen Einstellungen einschließlich lokaler Speicherung.
 
 ## Änderungsleitplanken
 

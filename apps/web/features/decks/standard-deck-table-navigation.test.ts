@@ -1,3 +1,5 @@
+import { deckEditorControls } from "./deck-editor-controls";
+import type { DeckEditorMode } from "./deck-table-model";
 import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
@@ -77,12 +79,23 @@ describe("standard deck table navigation contract", () => {
   });
 
   it("keeps the chosen editor view when navigating away and back", () => {
-    expect(pageSource).toContain('useState<DeckEditorMode>("list")');
-    expect(pageSource).toContain("mode={deckEditorMode}");
-    expect(pageSource).toContain("onModeChange={setDeckEditorMode}");
-    expect(pageSource).toContain("mode: deckEditorMode");
-    expect(editorSource).toContain("mode: deckEditorMode");
-    expect(editorSource).toContain("onModeChange: setDeckEditorMode");
-    expect(editorSource).not.toContain('useState<DeckEditorMode>("list")');
+    let mode: DeckEditorMode = "list";
+    const openEditor = () =>
+      deckEditorControls(
+        mode,
+        (next) => {
+          mode = next;
+        },
+        () => {},
+        false,
+        async () => {
+          throw Error("guest copy");
+        },
+      );
+    expect(openEditor().mode).toBe("list");
+    openEditor().onModeChange("table");
+    expect(openEditor().mode).toBe("table");
+    openEditor().onModeChange("list");
+    expect(openEditor().mode).toBe("list");
   });
 });

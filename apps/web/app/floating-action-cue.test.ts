@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { clampCuePosition } from "../features/actions/cue-position";
 import { shouldUseFloatingCue } from "../features/actions/cue-display";
 import {
+  parseActionCueSettings,
+  serializeActionCueSettings,
   normalizeCueAutoDismissMs,
   normalizeCueDisplayMode,
 } from "../features/settings/settings-model";
@@ -13,15 +15,24 @@ const optionsSource = readFileSync(
   new URL("../features/settings/OptionsPanel.tsx", import.meta.url),
   "utf8",
 );
-const pageSource = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
 
 describe("floating action cues", () => {
   it("normalizes the local display mode without changing match state", () => {
     expect(normalizeCueDisplayMode("floating")).toBe("floating");
     expect(normalizeCueDisplayMode("window")).toBe("window");
     expect(normalizeCueDisplayMode("legacy-value")).toBe("floating");
-    expect(pageSource).toContain("displayMode: actionCueDisplayMode");
-    expect(pageSource).toContain("normalizeCueDisplayMode(parsed.displayMode)");
+    const settings = {
+      enabled: false,
+      displayMode: "window" as const,
+      autoDismissMs: 5000,
+      automaticEffectsEnabled: false,
+    };
+    expect(
+      parseActionCueSettings(serializeActionCueSettings(settings)),
+    ).toEqual(settings);
+    expect(
+      parseActionCueSettings('{"displayMode":"floating","autoDismissMs":30}'),
+    ).toMatchObject({ displayMode: "floating", autoDismissMs: 1000 });
   });
 
   it("clamps and snaps the duration from one to ten seconds", () => {

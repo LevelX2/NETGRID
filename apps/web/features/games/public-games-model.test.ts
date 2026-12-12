@@ -189,8 +189,8 @@ describe("public games model", () => {
     [
       "corp_deck_empty",
       "runner",
-      "Sieg, weil die Korp nicht mehr aus R&D ziehen konnte",
-      "R&D leer",
+      "Sieg, weil die Korp nicht mehr aus F&E ziehen konnte",
+      "F&E leer",
     ],
     [
       "bad_publicity_7",

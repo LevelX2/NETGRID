@@ -1,13 +1,10 @@
 import { readFileSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { deckEditorControls } from "./deck-editor-controls";
 const panelSource = readFileSync(
   new URL("./DeckEditorPanel.tsx", import.meta.url),
-  "utf8",
-);
-const pageSource = readFileSync(
-  new URL("../../app/page.tsx", import.meta.url),
   "utf8",
 );
 
@@ -23,19 +20,16 @@ describe("standard deck copy UI contract", () => {
     expect(panelSource).toContain("onClick={onReloadStandardDecks}");
   });
 
-  it("exposes copying only to account deck libraries in both deck-editor render paths", () => {
-    const normalizedPageSource = pageSource.replace(/\s+/g, " ");
-    expect(normalizedPageSource).toContain(
-      "...(accountSession.account ? { onCopyStandard: copyStandardToAccount } : {})",
-    );
-    expect(
-      normalizedPageSource.match(
-        /accountSession\.account \? \{ onCopyStandard: copyStandardToAccount \} : \{\}/g,
-      ),
-    ).toHaveLength(2);
-    expect(normalizedPageSource.match(/onReloadStandardDecks/g)).toHaveLength(
-      2,
-    );
+  it("offers standard copies only with account access while keeping reload available", () => {
+    const reload = vi.fn(),
+      copy = vi.fn();
+    const guest = deckEditorControls("list", vi.fn(), reload, false, copy);
+    const personal = deckEditorControls("list", vi.fn(), reload, true, copy);
+    expect(guest).not.toHaveProperty("onCopyStandard");
+    expect(personal.onCopyStandard).toBe(copy);
+    guest.onReloadStandardDecks();
+    personal.onReloadStandardDecks();
+    expect(reload).toHaveBeenCalledTimes(2);
   });
 
   it("reuses the selected standard guide and its maintenance state in the copy flow", () => {

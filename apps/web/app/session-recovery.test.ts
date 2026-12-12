@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  shouldRefreshPlayerSession,
   loadRecentSessions,
   loadStoredSession,
   parseRecoverableSessionFromStorage,
@@ -147,19 +148,25 @@ describe("session recovery storage", () => {
   it.each([
     { matchStatus: "finished" },
     { matchStatus: "forfeited" },
-    { matchStatus: "finished", resultSummary: { series: { nextAvailable: false } } },
+    {
+      matchStatus: "finished",
+      resultSummary: { series: { nextAvailable: false } },
+    },
     { matchStatus: "cancelled" },
     { matchStatus: "abandoned" },
-  ] as const)("clears recovery on terminal results without a continuation (%j)", (result) => {
-    stubWindow(memoryStorage(), memoryStorage());
-    persistSession(session);
-    updateSessionRecovery(session, result);
-    expect(loadStoredSession()).toBeNull();
-    expect(loadRecentSessions()).toEqual([]);
-    persistSession(session, result);
-    expect(loadStoredSession()).toBeNull();
-    expect(loadRecentSessions()).toEqual([]);
-  });
+  ] as const)(
+    "clears recovery on terminal results without a continuation (%j)",
+    (result) => {
+      stubWindow(memoryStorage(), memoryStorage());
+      persistSession(session);
+      updateSessionRecovery(session, result);
+      expect(loadStoredSession()).toBeNull();
+      expect(loadRecentSessions()).toEqual([]);
+      persistSession(session, result);
+      expect(loadStoredSession()).toBeNull();
+      expect(loadRecentSessions()).toEqual([]);
+    },
+  );
 
   it("does not discard a different match's credentials for a terminal snapshot", () => {
     const otherSession: SessionInfo = { ...session, matchId: "match_other" };
@@ -193,3 +200,31 @@ function memoryStorage(initial: Record<string, string> = {}): Storage {
 function stubWindow(localStorage: Storage, sessionStorage: Storage): void {
   vi.stubGlobal("window", { localStorage, sessionStorage });
 }
+
+describe("session updates from another tab", () => {
+  it("only refreshes the same running match and side", () => {
+    const updated = { ...session, sessionToken: "renewed" };
+    expect(shouldRefreshPlayerSession(null, updated)).toBe(false);
+    expect(shouldRefreshPlayerSession(session, null)).toBe(false);
+    expect(
+      shouldRefreshPlayerSession(session, { ...updated, side: "corp" }),
+    ).toBe(false);
+    expect(
+      shouldRefreshPlayerSession(session, { ...updated, matchId: "other" }),
+    ).toBe(false);
+    expect(
+      shouldRefreshPlayerSession(session, { ...session, displayName: "other" }),
+    ).toBe(false);
+    for (const key of [
+      "sessionToken",
+      "reconnectToken",
+      "webSocketUrl",
+    ] as const)
+      expect(
+        shouldRefreshPlayerSession(session, {
+          ...session,
+          [key]: session[key] + "-changed",
+        }),
+      ).toBe(true);
+  });
+});

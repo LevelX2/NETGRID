@@ -147,3 +147,21 @@ export function normalizeCardScalePercent(
     Math.round(clamped / CARD_SCALE_PERCENT_STEP) * CARD_SCALE_PERCENT_STEP;
   return Math.max(min, Math.min(max, snapped));
 }
+
+export function parseActionCueSettings(stored: string) {
+  const parsed = JSON.parse(stored) as Record<string, unknown>;
+  return {
+    enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : true,
+    automaticEffectsEnabled:
+      typeof parsed.automaticEffectsEnabled === "boolean"
+        ? parsed.automaticEffectsEnabled
+        : true,
+    displayMode: normalizeCueDisplayMode(parsed.displayMode),
+    autoDismissMs: normalizeCueAutoDismissMs(parsed.autoDismissMs),
+  };
+}
+export function serializeActionCueSettings(
+  settings: ReturnType<typeof parseActionCueSettings>,
+): string {
+  return JSON.stringify(settings);
+}
