@@ -1098,14 +1098,21 @@ window.NetgridBasicDesign = {
       const stageName = (task) =>
         productionStageNames[task?.basicDesign?.productionStage] ??
         "Ausarbeitung";
-      const running = tasks.find((task) => task.status === "running");
+      const running = tasks.filter((task) => task.status === "running");
       const interrupted = tasks.find((task) =>
         ["failed", "stale"].includes(task.status),
       );
       const queued = tasks.find((task) => task.status === "queued");
+      const retry = tasks.find(
+        (t) =>
+          t.status === "queued" &&
+          t.retryAt &&
+          t.retryAt > Date.parse(state.serverTime),
+      );
       const canResume = ["paused", "attention"].includes(order.status);
       const holder =
         order.production?.sharedWorkspace &&
+        (!queued || queued.basicDesign?.productionStage === "layout") &&
         state.tasks.find(
           (task) => task.id === state.sharedProductionOwnerTaskId,
         );
@@ -1117,8 +1124,10 @@ window.NetgridBasicDesign = {
         );
       let label;
       let reason;
-      if (running) {
-        label = "In Arbeit · " + stageName(running);
+      if (running.length) {
+        label = "In Arbeit · " + running.map(stageName).join(" + ");
+        if (order.production?.workerSlot)
+          reason = "Studio-Worker " + order.production.workerSlot;
       } else if (order.resumeRequested) {
         label = "Wiederaufnahme vorgemerkt";
         reason = order.reason;
@@ -1146,6 +1155,17 @@ window.NetgridBasicDesign = {
             : (statusNames[order.status] ?? order.status);
         reason = order.reason;
       }
+      if (retry)
+        reason =
+          stageName(retry) +
+          " · Modell ausgelastet. Neuer Versuch ab " +
+          new Date(retry.retryAt).toLocaleTimeString("de-DE");
+      else if (
+        state.productionStall &&
+        order.status === "producing" &&
+        !running.length
+      )
+        reason = state.productionStall;
       const pending = pendingResumes.has(order.id);
       const resume =
         canResume && !order.resumeRequested
@@ -1183,7 +1203,16 @@ window.NetgridBasicDesign = {
                 }
               },
               "button button-primary",
-              pending || !canWrite() || !!running,
+              pending ||
+                !canWrite() ||
+                running.some(
+                  (task) =>
+                    !(
+                      order.production?.parallel || order.production?.workerSlot
+                    ) ||
+                    task.basicDesign?.kind !== "production" ||
+                    task.basicDesign.productionStage === "layout",
+                ),
             )
           : null;
       if (resume) resume.id = "resume-" + order.id;
