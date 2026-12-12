@@ -2599,6 +2599,11 @@
       }
     },
     "details": {
+      "iceReserve_opened": "{source}: {target} kann vor dem Zugriff ganz innen an {server} installiert werden.",
+      "iceReserve_prepared": "{source}: {target} liegt an {server} offen als inaktives Ersatzteil bereit.",
+      "iceReserve_declined": "{source}: {target} bleibt als Ersatzteil bereit; kein Einbau an {server}.",
+      "iceReserve_installed": "{source}: {target} für {credits} Credits ganz innen an {server} installiert (ICE 1). Der Runner nähert sich dem ICE; es ist noch ungerezzt.",
+      "iceReserve_returned": "{source} hat die Installation verlassen: {target} liegt wieder offen in Archives.",
       "programReserve_opened": "{source}: Ein Programm aus dem Heap als Ersatzteil bereitstellen?",
       "iceMeasurement_prepared": "{source}: Messung von {server}, ICE {position} ({target}) gesetzt; {amount} Stärke bei der ersten Zielbegegnung im nächsten Run.",
       "iceMeasurement_replaced": "{source}: Bisherige Messung durch {server}, ICE {position} ({target}) ersetzt; {amount} Stärke bei der ersten Zielbegegnung im nächsten Run.",

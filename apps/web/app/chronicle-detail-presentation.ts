@@ -1,3 +1,4 @@
+import { iceReserveDetail } from "./chronicle-ice-reserve";
 import { programReserveDetail } from "./chronicle-program-reserve";
 import { iceMeasurementDetail } from "./chronicle-ice-measurements";
 import { strengthCounterTransferDetail } from "./chronicle-strength-counter-transfer";
@@ -109,6 +110,8 @@ export function chronicleEventDetail(
       visibility: "public",
     };
   }
+  const iceReserve = iceReserveDetail(event, context);
+  if (iceReserve) return iceReserve;
   const reserve = programReserveDetail(event, context);
   if (reserve) return reserve;
   const strengthTransfer = strengthCounterTransferDetail(event, context);

@@ -1576,12 +1576,36 @@ export function cardActionModePresentation(
   );
 }
 
+function iceReservePreparationActionLabel(
+  action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | undefined {
+  if (action.payload?.corpIceReserveAction !== "prepare") return;
+  const id = action.payload.targetDefinitionId;
+  const title = publicCardTitle(
+    typeof id === "number" ? id : undefined,
+    cardPresentationsById,
+    locale,
+  );
+  if (!title) throw Error("ice_reserve_prepare_target_missing");
+  return actionPresentationText(locale, "actionPrepareIceReserve", {
+    card: title,
+  });
+}
+
 export function actionButtonLabel(
   action: LegalAction,
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  const reserve = iceReservePreparationActionLabel(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (reserve) return reserve;
   if (isCorpEncounterPassAction(action))
     return actionPresentationText(locale, "actionCorpEncounterPass");
   if (
@@ -2254,6 +2278,12 @@ export function boardCardActionLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const reserve = iceReservePreparationActionLabel(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (reserve) return reserve;
   const playCost = installedCardPlayCostLabel(
     view,
     action,
@@ -2669,6 +2699,12 @@ export function contextualCardActionLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  const reserve = iceReservePreparationActionLabel(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (reserve) return reserve;
   if (action.payload?.strengthCounterTransfer === true) {
     const label = postPassActionButtonLabel(
       action,
@@ -5789,6 +5825,28 @@ export function choiceOptionPresentationLabel(
         });
       return `[missing choice option: corp_archives_root_rez/${option.id}]`;
     }
+    case "ice_reserve": {
+      if (
+        optionPresentation(option) === "decline" ||
+        option.value === "decline"
+      )
+        return actionPresentationText(locale, "choicePass");
+      const credits = metadata?.creditCost,
+        server = metadata?.targetServerId;
+      if (
+        !cardTitle ||
+        typeof credits !== "number" ||
+        !Number.isSafeInteger(credits) ||
+        credits < 0 ||
+        typeof server !== "string"
+      )
+        throw Error("ice_reserve_choice_binding_missing");
+      return actionPresentationText(locale, "choiceInstallIceReserve", {
+        card: cardTitle,
+        server: localizedServerDisplayLabel(server, normalizedLocale),
+        credits,
+      });
+    }
     case "program_reserve":
       if (option.value === "decline")
         return actionPresentationText(locale, "choicePass");
@@ -6910,6 +6968,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptCorpArchivesRootRez");
     case "corp_ice_rez_payment":
       return actionPresentationText(locale, "choicePromptCorpIceRezPayment");
+    case "ice_reserve":
+      return actionPresentationText(locale, "choicePromptIceReserve");
     case "program_reserve":
       return actionPresentationText(locale, "choicePromptProgramReserve");
     case "successful_run_tags_for_credits":

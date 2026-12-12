@@ -21,6 +21,17 @@ export function ensureSpecialZones(state: GameState): SpecialZoneState {
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
   removePreparedIceEncountersForCard(state, cardId);
+  if (instanceBeforeMove?.iceReserve) delete instanceBeforeMove.iceReserve;
+  if (instanceBeforeMove?.publiclyKnownInstallation)
+    delete instanceBeforeMove.publiclyKnownInstallation;
+  for (const [id, reserved] of Object.entries(state.cardInstances)) {
+    if (reserved.iceReserve?.sourceCardId !== cardId) continue;
+    removeFromAllZones(state, id);
+    state.corp.archives.unshift(id);
+    reserved.faceup = true;
+    reserved.rezzed = false;
+    reserved.zone = { side: "corp", zone: "archives" };
+  }
   // Moving the reserved card consumes its binding. Leaving the source returns
   // only still-bound cards, without invoking installed-card trash effects.
   if (instanceBeforeMove?.programReserve)

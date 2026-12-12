@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:03c4e370be7b459c"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:dd6222d4d7518810"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -58,7 +58,7 @@
     732, 733, 734, 1015, 1016, 1017, 1018, 1021, 1023, 1025, 1026, 1027, 1029,
     1041, 1044, 1045, 1046, 1053, 1102, 1108, 1119, 1126, 1133, 1139, 1153,
     1164, 1182, 1183, 1188, 1215, 1216, 1217, 1218, 1219, 1220, 1221, 1222,
-    1223, 1224, 1225, 1226, 1227, 1228, 1230, 1231, 1232, 1233
+    1223, 1224, 1225, 1226, 1227, 1228, 1229, 1230, 1231, 1232, 1233
   ],
   "cards": [
     {
@@ -61496,6 +61496,61 @@
           "install_resource",
           "resource_tag_interaction",
           "runnerInstallationReward"
+        ]
+      }
+    },
+    {
+      "cardId": 1229,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:9717501ac62b8a8e",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:46f5d2cfd9a072f3",
+      "hint": {
+        "iceReserve": {
+          "capabilityKey": "prepare_archives_ice_reserve",
+          "installDiscount": 2,
+          "prepareActions": 1
+        },
+        "cardId": 1229,
+        "side": "corp",
+        "cardType": "upgrade",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": ["remote_upgrade_reactive_defense"],
+        "valueHints": {},
+        "strategicRole": ["defensive_tool"],
+        "effects": [
+          {
+            "kind": "card_recovery",
+            "scope": "archives",
+            "timing": "action",
+            "target": "open_ice_reserve",
+            "amount": 1,
+            "resource": "cards",
+            "iceReserve": {
+              "capabilityId": 934,
+              "installDiscount": 2,
+              "prepareActions": 1
+            }
+          }
+        ],
+        "functionSignals": ["setup.recovery"],
+        "actionTacticSignals": [
+          "effect:card_recovery",
+          "effect_scope:archives",
+          "effect_timing:action"
+        ],
+        "costProfile": { "credits": 2 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "rez_card",
+          "subtype_control_system",
+          "trash_on_access"
         ]
       }
     },

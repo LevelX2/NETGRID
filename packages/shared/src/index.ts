@@ -948,6 +948,13 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   };
   iceMeasurementChanges?: PublicIceMeasurementChange[];
   /** Public reserve lifecycle: only the selected, openly prepared card is named. */
+  iceReserveChanges?: Array<{
+    status: "opened" | "prepared" | "declined" | "installed" | "returned";
+    sourceDefinitionId: CardDefinitionId;
+    targetDefinitionId?: CardDefinitionId;
+    serverId?: Exclude<ServerId, "new_remote">;
+    credits?: number;
+  }>;
   programReserveChanges?: Array<{
     status: "opened" | "prepared" | "declined" | "installed" | "returned";
     sourceDefinitionId: CardDefinitionId;
@@ -1264,6 +1271,7 @@ export type ChoicePresentationKey =
   | "successful_run_credit_replacement"
   | "successful_run_tag_toll"
   | "successful_run_tags_for_credits"
+  | "ice_reserve"
   | "program_reserve"
   | "corp_hand_archive_discard"
   | "corp_hand_archive_bottom"
@@ -2047,6 +2055,10 @@ export type CardInstance = {
   maintenance?: true;
   tapped?: boolean;
   hostedOn?: CardInstanceId;
+  /** Public, non-installed ICE; leaves this binding on deployment or source departure. */
+  iceReserve?: { sourceCardId: CardInstanceId };
+  /** Public identity retained for this installation, without rezzing or turning face up. */
+  publiclyKnownInstallation?: true;
   /** Open inactive reserve. This binding ends on installation or source departure. */
   programReserve?: {
     sourceCardId: CardInstanceId;
@@ -2582,6 +2594,7 @@ export type RunState = {
   temporaryDiscountedRezzedIceIds?: CardInstanceId[];
   successfulRunInterventionUsedSourceIds?: CardInstanceId[];
   successfulRunInterventionWindowClosed?: boolean;
+  successfulRunInterventionDeclinedSourceIds?: CardInstanceId[];
   secretSpendGuessRunAutoPassIceId?: CardInstanceId;
   delayedSuccessfulRun?: {
     originalServerId: Exclude<ServerId, "new_remote">;
@@ -4087,7 +4100,11 @@ export const CORP_FORT_RUN_REZ_SUPPORT_KIND =
 export const CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND =
   "temporary_hq_ice_encounter_after_successful_run" as const;
 
+export const CORP_FORT_RUN_ICE_RESERVE_KIND =
+  "install_reserved_ice_innermost_after_successful_run" as const;
+
 export type CorpSuccessfulRunInterventionKind =
+  | typeof CORP_FORT_RUN_ICE_RESERVE_KIND
   | typeof CORP_FORT_RUN_REZ_SUPPORT_KIND
   | typeof CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND;
 
@@ -4121,7 +4138,8 @@ export function readCorpSuccessfulRunInterventionSource(
     family !== CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE ||
     !sourceCardInstanceId ||
     (kind !== CORP_FORT_RUN_REZ_SUPPORT_KIND &&
-      kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND) ||
+      kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND &&
+      kind !== CORP_FORT_RUN_ICE_RESERVE_KIND) ||
     (serverId !== "hq" &&
       serverId !== "rd" &&
       serverId !== "archives" &&
@@ -6126,6 +6144,7 @@ export type VisibleCard = {
   hiddenRunnerResource?: boolean;
   hostedOn?: CardInstanceId;
   hostedOnLabel?: string;
+  iceReserve?: CardInstance["iceReserve"];
   programReserve?: CardInstance["programReserve"];
   selectedServerId?: Exclude<ServerId, "new_remote">;
   selectedServerLabel?: string;
@@ -9521,6 +9540,7 @@ export type {
   VisiblePrintedTraceResponse,
 } from "./printed-subroutine-mode-quote";
 
+export type { CorpIceReserveQuote } from "./corp-ice-reserve-quote";
 export type {
   CorpRootToHqQuote,
   CorpRootAccessRemovalBudget,

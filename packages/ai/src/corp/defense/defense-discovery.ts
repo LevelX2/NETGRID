@@ -77,6 +77,11 @@ import {
   corpRootToHqPreparationSignal,
   isCorpRootToHqSource,
 } from "./root-to-hq-preparation";
+import {
+  iceReserveProfile,
+  corpIceReservePreparationSignal,
+  corpIceReserveChoiceSignal,
+} from "./ice-reserve";
 import { corpRootToHqSignal } from "./root-to-hq";
 import { corpTraceStartBoostSignal } from "./trace-start-boost";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
@@ -202,6 +207,18 @@ export function buildCorpDefenseNeeds({
         return recovery ? [recovery] : [];
       }),
       ...candidates.flatMap((candidate): CorpDefenseSignal[] => {
+        if (
+          iceReserveProfile(candidate.sourceDefinitionId) &&
+          candidate.actionType !== "resolve_choice"
+        ) {
+          const signal = corpIceReservePreparationSignal(
+            input,
+            candidate,
+            scoreProjects,
+            centralDefenseAllocation,
+          );
+          return signal ? [signal] : [];
+        }
         if (
           isCorpRootToHqSource(candidate.sourceDefinitionId) &&
           ["install_card", "rez_card", "repair_card"].includes(
@@ -644,6 +661,7 @@ export function buildCorpDefenseNeeds({
         corpTraceStartBoostSignal(input, candidates),
         corpEncounterAugmentationSignal(input, candidates),
         corpRootToHqSignal(input, candidates),
+        corpIceReserveChoiceSignal(input, candidates),
       ].filter((s): s is CorpGenericDefenseSignal => s !== undefined),
       ...corpRestrictedRezDefenseSignals(input, scoreProjects),
       ...defenseDrawSignals,

@@ -112,6 +112,7 @@ const FAMILIES = {
   icebreakerSubtypeChange: "local",
   runnerRunStrengthBoost: "local",
   runnerEventTargetedEffect: "local",
+  corpIceReserve: "local",
   runnerProgramReserve: "local",
   runnerSparePartMemory: "local",
   runnerProgramSwap: "local",

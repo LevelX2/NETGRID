@@ -1,3 +1,10 @@
+import {
+  activeCorpIceReserve,
+  reservedIceIds,
+  corpIceReserveBinding,
+} from "../install/corp-ice-reserve";
+import { canInstallCorpIceInServer } from "../install/corp-ice-install-restrictions";
+import { CORP_FORT_RUN_ICE_RESERVE_KIND } from "@netgrid/shared";
 import { openProgramReserve } from "./open-program-reserve";
 import {
   captureSuccessfulRunTagCredits,
@@ -660,6 +667,29 @@ export function resolveRevealRdUntilAgendaStoreInHqChoice(
   throw new Error("Die Gypsy-R&D-Reveal-Auswahl ist ungueltig.");
 }
 
+function interventionIceIds(
+  host: RunAccessTransitionHost,
+  sourceId: CardInstanceId,
+) {
+  const kind = host.run.successfulRunInterventionKindForSource(sourceId);
+  const server = host.state.corp.servers.find((s) => s.root.includes(sourceId));
+  if (!kind || !server) return [];
+  const ids =
+    kind === CORP_FORT_RUN_ICE_RESERVE_KIND
+      ? activeCorpIceReserve(host.state, sourceId)
+        ? reservedIceIds(host.state, sourceId)
+        : []
+      : host.state.corp.hq;
+  return ids
+    .filter(
+      (id) =>
+        host.cards.definitionFor(id).type === "ice" &&
+        (kind === "temporary_hq_ice_encounter_after_successful_run" ||
+          canInstallCorpIceInServer(host.cards.definitionFor(id), server)),
+    )
+    .sort();
+}
+
 export function successfulRunInterventionSourceIds(
   host: RunAccessTransitionHost,
   run: ActiveRun,
@@ -668,19 +698,24 @@ export function successfulRunInterventionSourceIds(
     return [];
   const server = host.breach.servers.mustServer(successfulRunServerId(run));
   const used = new Set(run.successfulRunInterventionUsedSourceIds ?? []);
-  const hqIceIds = host.state.corp.hq
-    .filter((cardId) => host.cards.definitionFor(cardId).type === "ice")
-    .sort();
-  if (hqIceIds.length === 0) return [];
+  const declined = new Set(
+    run.successfulRunInterventionDeclinedSourceIds ?? [],
+  );
   return server.root
     .slice()
     .sort()
-    .filter((cardId) => !used.has(cardId))
+    .filter(
+      (cardId) =>
+        !declined.has(cardId) &&
+        (!used.has(cardId) ||
+          host.run.successfulRunInterventionKindForSource(cardId) ===
+            CORP_FORT_RUN_ICE_RESERVE_KIND),
+    )
     .filter((cardId) => host.cards.cardInstanceFor(cardId).rezzed)
     .filter((cardId) => {
       const kind = host.run.successfulRunInterventionKindForSource(cardId);
       if (!kind) return false;
-      return hqIceIds.some(
+      return interventionIceIds(host, cardId).some(
         (hqIceId) =>
           host.state.corp.credits >=
           host.run.successfulRunInterventionCost(kind, server.id, hqIceId),
@@ -698,9 +733,7 @@ export function startSuccessfulRunInterventionChoice(
   const kind = host.run.successfulRunInterventionKindForSource(sourceCardId);
   if (!kind) return false;
   const server = host.breach.servers.mustServer(successfulRunServerId(run));
-  const hqIceOptions = host.state.corp.hq
-    .filter((cardId) => host.cards.definitionFor(cardId).type === "ice")
-    .sort()
+  const hqIceOptions = interventionIceIds(host, sourceCardId)
     .map((cardId) => ({
       cardId,
       cost: host.run.successfulRunInterventionCost(kind, server.id, cardId),
@@ -719,8 +752,14 @@ export function startSuccessfulRunInterventionChoice(
     }),
     sourceCardInstanceId: sourceCardId,
     sourceCardDefinitionId: definition.id,
-    prompt: `${definition.title}: ICE aus HQ einsetzen?`,
-    presentationKey: "delayed_success",
+    prompt:
+      kind === CORP_FORT_RUN_ICE_RESERVE_KIND
+        ? "Ersatzteil ganz innen installieren?"
+        : `${definition.title}: ICE aus HQ einsetzen?`,
+    presentationKey:
+      kind === CORP_FORT_RUN_ICE_RESERVE_KIND
+        ? "ice_reserve"
+        : "delayed_success",
     kind: "select_option",
     options: [
       {
@@ -732,10 +771,21 @@ export function startSuccessfulRunInterventionChoice(
       ...hqIceOptions.map(({ cardId, cost }) => ({
         id: `ice_${sanitizeId(cardId)}`,
         label: host.cards.definitionFor(cardId).title,
-        publicLabel: `${definition.title}: ICE aus HQ wählen`,
+        publicLabel:
+          kind === CORP_FORT_RUN_ICE_RESERVE_KIND
+            ? "Ersatzteil installieren"
+            : `${definition.title}: ICE aus HQ wählen`,
         value: cardId,
         metadata: {
           creditCost: cost,
+          targetServerId: server.id,
+          ...(kind === CORP_FORT_RUN_ICE_RESERVE_KIND
+            ? {
+                iceInstallIndex: 0,
+                installDiscount: corpIceReserveBinding(host.state, cardId)!
+                  .installDiscount,
+              }
+            : {}),
           cardTitle: host.cards.definitionFor(cardId).title,
           ...(kind === "temporary_hq_ice_encounter_after_successful_run"
             ? temporaryEncounterOptionFacts(
@@ -763,6 +813,12 @@ export function startSuccessfulRunInterventionChoice(
       sourceDefinitionId: definition.id,
       sourceCardId,
       hqIceSelectedCount: hqIceOptions.length,
+      ...(kind === CORP_FORT_RUN_ICE_RESERVE_KIND
+        ? {
+            iceReserveOpenedSourceId: sourceCardId,
+            iceReserveOpenedSourceDefinitionId: definition.id,
+          }
+        : {}),
       hiddenZoneBarrier: true,
       hiddenZoneAction: "p3_54_delayed_success_intervention_choice",
       serverId: server.id,

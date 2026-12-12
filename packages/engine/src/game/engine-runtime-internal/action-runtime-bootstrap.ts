@@ -438,8 +438,13 @@ export function configureActionRuntimeBootstrap({
       },
       installCorpRootForQuote: (state, action) =>
         installCard(runtimePorts.installCardHost(state), action),
-      rezCorpRootForQuote: (state, sourceId) => {
-        rezCard(runtimePorts.rezCardHost(state), sourceId, true, undefined, {
+      rezCorpIceForQuote: (state, sourceId, action) => {
+        rezCard(runtimePorts.rezCardHost(state), sourceId, false, action, {
+          runContinuation: "none",
+        });
+      },
+      rezCorpRootForQuote: (state, sourceId, action) => {
+        rezCard(runtimePorts.rezCardHost(state), sourceId, true, action, {
           runContinuation: "none",
         });
       },

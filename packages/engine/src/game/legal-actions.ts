@@ -1,4 +1,6 @@
 import { installUpgradeExchangeSelection } from "./install/corp-upgrade-exchange";
+import { visibleCorpIceReserveQuote } from "./view/corp-ice-reserve-quote";
+import { finalizeCorpIceInstallAfterExternalPayment } from "./install/install-card";
 import { bindRunnerInstalledCardCostQuote } from "./view/runner-installed-card-cost-quote";
 import { runnerBreakerSourceCostQuote } from "./view/runner-breaker-source-cost-quote";
 import { strengthCounterTransferActions } from "./run/strength-counter-transfer-actions";
@@ -131,7 +133,8 @@ export type LegalActionGenerationHost = {
       selectedChoices?: string[],
     ) => void;
     installCorpRootForQuote: (action: LegalAction) => void;
-    rezCorpRootForQuote: (sourceId: string) => void;
+    rezCorpRootForQuote: (sourceId: string, action?: LegalAction) => void;
+    rezCorpIceForQuote?: (sourceId: string, action: LegalAction) => void;
   };
   counters: {
     purgeableRunnerVirusCounterTotal: HostFn<number>;
@@ -788,6 +791,36 @@ export function buildLegalActions(
       () => projectCurrentCardPreparationForQuote(host.state, action),
     );
     if (rootRescue) action.corpRootToHqQuote = rootRescue;
+    const iceReserve = visibleCorpIceReserveQuote(host.state, action, {
+      rezRoot: (state, id, offer) =>
+        defaultHostFactory!(state).actions.rezCorpRootForQuote(id, offer),
+      installCost: (state, id, serverId) =>
+        defaultHostFactory!(state)
+          .hosts.corpMainActionGenerationHost()
+          .install.corpIceInstallTotalCost(
+            state,
+            id,
+            state.corp.servers.find((s) => s.id === serverId)!,
+          ).totalCost,
+      install: (state, id, serverId, offer) =>
+        finalizeCorpIceInstallAfterExternalPayment(
+          installHostForState(state),
+          id,
+          state.corp.servers.find((s) => s.id === serverId)!,
+          offer,
+          { placement: "innermost" },
+        ),
+      rezIce: (state, id, offer) => {
+        const rez = defaultHostFactory!(state).actions.rezCorpIceForQuote;
+        if (!rez) throw Error("ice_reserve_rez_owner_missing");
+        rez(id, offer);
+      },
+    });
+    if (iceReserve)
+      action.payload = {
+        ...action.payload,
+        corpIceReserveQuoteJson: JSON.stringify(iceReserve),
+      };
     let preparedRoot: GameState | undefined;
     const projectRoot = () =>
       (preparedRoot ??= projectCurrentCardPreparationForQuote(

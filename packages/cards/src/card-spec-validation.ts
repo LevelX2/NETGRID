@@ -119,6 +119,7 @@ const ENGINE_KEY_LIST = [
   "relativeIce",
   "remainingReplacementLongtail",
   "restrictedHostedCreditSource",
+  "corpIceReserve",
   "runEncounterInterventions",
   "runnerCounterEffects",
   "runnerEventLongtail",
@@ -246,6 +247,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "printedSubroutines",
   "relativeIce",
   "remainingReplacementLongtail",
+  "corpIceReserve",
   "runEncounterInterventions",
   "runnerCounterEffects",
   "runnerEventLongtail",
@@ -434,6 +436,39 @@ export function assertCardSpecContract(spec: CardSpec): void {
       reserve.visibility !== "public"
     )
       invalid(path, "invalid spare-part memory reserve");
+  }
+  if (engine.corpIceReserve !== undefined) {
+    const path = "$cardSpec.engine.corpIceReserve";
+    const reserve = closedObject(
+      engine.corpIceReserve,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "fromZone",
+        "target",
+        "capacity",
+        "prepareActions",
+        "installWindow",
+        "installDiscount",
+        "onSourceLeave",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "corp" ||
+      reserve.fromZone !== "archives" ||
+      reserve.target !== "ice" ||
+      reserve.capacity !== 1 ||
+      reserve.prepareActions !== 1 ||
+      reserve.installWindow !==
+        "before_successful_run_finalizes_on_this_fort" ||
+      reserve.onSourceLeave !== "return_to_archives_faceup" ||
+      reserve.visibility !== "public" ||
+      !Number.isSafeInteger(reserve.installDiscount) ||
+      Number(reserve.installDiscount) < 0
+    )
+      invalid(path, "invalid open ICE reserve");
   }
   if (engine.runnerProgramReserve !== undefined) {
     const path = "$cardSpec.engine.runnerProgramReserve";

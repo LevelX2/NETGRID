@@ -1,4 +1,12 @@
-import { readCorpSuccessfulRunInterventionSource } from "@netgrid/shared";
+import { spendCorpInstallRezCredits } from "../payment/corp-install-rez-payment";
+import {
+  activeCorpIceReserve,
+  corpIceReserveBinding,
+} from "../install/corp-ice-reserve";
+import {
+  CORP_FORT_RUN_ICE_RESERVE_KIND,
+  readCorpSuccessfulRunInterventionSource,
+} from "@netgrid/shared";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -149,6 +157,8 @@ function canonicalPrimitiveActionMetadata(
 export function successfulRunInterventionKindForDefinition(
   definitionId: CardDefinitionId,
 ): SuccessfulRunInterventionKind | undefined {
+  if (cardImplementationForDefinitionId(definitionId)?.corpIceReserve)
+    return CORP_FORT_RUN_ICE_RESERVE_KIND;
   const window = cardImplementationForDefinitionId(
     definitionId,
   )?.fortRunWindows?.find(
@@ -171,9 +181,21 @@ export function successfulRunInterventionCost(
       Math.floor(host.costs.printedRezCostForCard(hqIceId) / 2),
     );
   const server = host.servers.mustServer(serverId);
+  const reserve =
+    kind === CORP_FORT_RUN_ICE_RESERVE_KIND
+      ? corpIceReserveBinding(host.state, hqIceId)
+      : undefined;
+  if (
+    kind === CORP_FORT_RUN_ICE_RESERVE_KIND &&
+    (!reserve ||
+      reserve.serverId !== serverId ||
+      !activeCorpIceReserve(host.state, reserve.sourceCardId))
+  )
+    throw Error("corp_ice_reserve_install_source_invalid");
   return Math.max(
     0,
-    Math.floor(host.costs.corpIceInstallTotalCost(hqIceId, server).totalCost),
+    Math.floor(host.costs.corpIceInstallTotalCost(hqIceId, server).totalCost) -
+      (reserve?.installDiscount ?? 0),
   );
 }
 
@@ -673,9 +695,9 @@ export function resolveSuccessfulRunInterventionChoice(
       legalAction,
       playerAction,
     );
-  const binding = choice && readCorpSuccessfulRunInterventionSource(choice.source);
-  if (!binding)
-    throw new Error("Es ist keine Delayed-Success-Choice offen.");
+  const binding =
+    choice && readCorpSuccessfulRunInterventionSource(choice.source);
+  if (!binding) throw new Error("Es ist keine Delayed-Success-Choice offen.");
   const { sourceCardInstanceId: sourceCardId, kind, serverId } = binding;
   const run = mustRun(host);
   if (
@@ -689,7 +711,9 @@ export function resolveSuccessfulRunInterventionChoice(
   const server = host.servers.mustServer(successfulRunServerId(run));
   if (
     !server.root.includes(sourceCardId as CardInstanceId) ||
-    !host.cards.cardInstanceFor(sourceCardId as CardInstanceId).rezzed
+    !host.cards.cardInstanceFor(sourceCardId as CardInstanceId).rezzed ||
+    (kind === CORP_FORT_RUN_ICE_RESERVE_KIND &&
+      !activeCorpIceReserve(host.state, sourceCardId))
   )
     throw new Error("Die Delayed-Success-Quelle ist nicht mehr gueltig.");
   const interventionKind = kind as SuccessfulRunInterventionKind;
@@ -700,7 +724,10 @@ export function resolveSuccessfulRunInterventionChoice(
   )
     throw new Error("Die Delayed-Success-Quelle passt nicht zur Karte.");
   const used = run.successfulRunInterventionUsedSourceIds ?? [];
-  if (used.includes(sourceCardId as CardInstanceId))
+  if (
+    kind !== CORP_FORT_RUN_ICE_RESERVE_KIND &&
+    used.includes(sourceCardId as CardInstanceId)
+  )
     throw new Error("Diese Delayed-Success-Quelle wurde bereits genutzt.");
 
   const selectedId =
@@ -711,7 +738,10 @@ export function resolveSuccessfulRunInterventionChoice(
   if (!option) throw new Error("Die Delayed-Success-Auswahl ist ungueltig.");
   const definition = host.cards.definitionFor(sourceCardId as CardInstanceId);
   if (option.value === "decline") {
-    run.successfulRunInterventionWindowClosed = true;
+    run.successfulRunInterventionDeclinedSourceIds = [
+      ...(run.successfulRunInterventionDeclinedSourceIds ?? []),
+      sourceCardId,
+    ];
     delete host.state.pendingChoice;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -722,6 +752,13 @@ export function resolveSuccessfulRunInterventionChoice(
       serverId: successfulRunServerId(run),
       hiddenZoneAction: "successful_run_intervention_declined",
       interventionDecision: "decline",
+      ...(kind === CORP_FORT_RUN_ICE_RESERVE_KIND
+        ? {
+            iceReserveStatus: "declined",
+            iceReserveSourceId: sourceCardId,
+            iceReserveSourceDefinitionId: definition.id,
+          }
+        : {}),
     };
     host.access.startAccessFromSuccessfulRun(legalAction);
     return {
@@ -736,8 +773,17 @@ export function resolveSuccessfulRunInterventionChoice(
   }
 
   const hqIceId = typeof option.value === "string" ? option.value : "";
-  if (!hqIceId || !host.state.corp.hq.includes(hqIceId as CardInstanceId))
-    throw new Error("Das gewaehlte HQ-ICE ist nicht mehr in HQ.");
+  const reserve =
+    kind === CORP_FORT_RUN_ICE_RESERVE_KIND
+      ? corpIceReserveBinding(host.state, hqIceId)
+      : undefined;
+  if (
+    !hqIceId ||
+    (kind === CORP_FORT_RUN_ICE_RESERVE_KIND
+      ? reserve?.sourceCardId !== sourceCardId || reserve.serverId !== server.id
+      : !host.state.corp.hq.includes(hqIceId))
+  )
+    throw new Error("intervention_ice_origin_changed");
   if (host.cards.definitionFor(hqIceId as CardInstanceId).type !== "ice")
     throw new Error("Delayed Success darf nur ICE aus HQ waehlen.");
   const cost = successfulRunInterventionCost(
@@ -746,11 +792,14 @@ export function resolveSuccessfulRunInterventionChoice(
     server.id,
     hqIceId as CardInstanceId,
   );
-  host.credits.spend("corp", cost);
-  run.successfulRunInterventionUsedSourceIds = [
-    ...used,
-    sourceCardId as CardInstanceId,
-  ];
+  if (kind === CORP_FORT_RUN_ICE_RESERVE_KIND)
+    spendCorpInstallRezCredits(host.state, cost);
+  else host.credits.spend("corp", cost);
+  if (kind !== CORP_FORT_RUN_ICE_RESERVE_KIND)
+    run.successfulRunInterventionUsedSourceIds = [
+      ...used,
+      sourceCardId as CardInstanceId,
+    ];
   run.successfulRunInterventionWindowClosed = true;
   delete host.state.pendingChoice;
 
@@ -842,6 +891,15 @@ export function resolveSuccessfulRunInterventionChoice(
     serverId: server.id,
     hiddenZoneBarrier: true,
     hiddenZoneAction: "successful_run_install_approach",
+    ...(reserve
+      ? {
+          iceReserveStatus: "installed",
+          iceReserveSourceId: sourceCardId,
+          iceReserveSourceDefinitionId: definition.id,
+          iceReserveTargetId: hqIceId,
+          iceReserveTargetDefinitionId: host.cards.definitionFor(hqIceId).id,
+        }
+      : {}),
   };
   return {
     handled: true,
@@ -889,7 +947,8 @@ export function finalizeDelayedSuccessfulRunAfterPassedIce(
   void _delayed;
   host.state.run = {
     ...runWithoutDelayed,
-    successfulRunInterventionWindowClosed: true,
+    successfulRunInterventionWindowClosed: false,
+    successfulRunInterventionDeclinedSourceIds: [],
   };
   if (legalAction) {
     legalAction.payload = {

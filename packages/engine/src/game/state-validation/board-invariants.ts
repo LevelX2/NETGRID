@@ -1,4 +1,5 @@
 import { cardReserveBinding } from "../../ability-engine/card-reserve-facts";
+import { corpIceReserveBinding } from "../install/corp-ice-reserve";
 import type { CardInstance, CardInstanceId, GameState } from "@netgrid/shared";
 import { isReservableRunnerCreditSource } from "../payment/runner-hosted-credit-reservation";
 import { definitionFor } from "../state/card-server-lookup";
@@ -54,6 +55,20 @@ export function validateCardPlacement(
 
   const reserveSources = new Set<string>();
   for (const [id, instance] of Object.entries(state.cardInstances)) {
+    if (
+      instance.publiclyKnownInstallation &&
+      (instance.zone.side !== "corp" || instance.zone.zone !== "serverIce")
+    )
+      errors.push(
+        `CardInstance ${id} retains an installed public identity outside installed ICE.`,
+      );
+    if (instance.iceReserve) {
+      try {
+        corpIceReserveBinding(state, id);
+      } catch {
+        errors.push(`CardInstance ${id} has an invalid ICE reserve binding.`);
+      }
+    }
     if (instance.programReserve) {
       try {
         const binding = cardReserveBinding(state, id)!;

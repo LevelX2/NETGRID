@@ -9,6 +9,11 @@ import {
   corpRootToHqRepairRejectionEvidence,
   isCorpRootToHqSource,
 } from "./root-to-hq-preparation";
+import {
+  iceReserveProfile,
+  corpIceReservePreparationSignal,
+  corpIceReserveChoiceSignal,
+} from "./ice-reserve";
 import { corpRootToHqSignal } from "./root-to-hq";
 import { corpTraceStartBoostSignal } from "./trace-start-boost";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
@@ -565,7 +570,8 @@ function bindDefenseCandidates(
     signal.phase === "resolve_trace_boost" ||
     signal.phase === "resolve_rez_subtype" ||
     signal.phase === "resolve_encounter_augmentation" ||
-    signal.phase === "resolve_root_to_hq"
+    signal.phase === "resolve_root_to_hq" ||
+    signal.phase === "resolve_ice_reserve"
   ) {
     const current = (
       signal.phase === "resolve_trace_boost"
@@ -574,7 +580,9 @@ function bindDefenseCandidates(
           ? corpRezSubtypeChoiceSignal
           : signal.phase === "resolve_root_to_hq"
             ? corpRootToHqSignal
-            : corpEncounterAugmentationSignal
+            : signal.phase === "resolve_ice_reserve"
+              ? corpIceReserveChoiceSignal
+              : corpEncounterAugmentationSignal
     )(context.input, context.actionCandidates);
     if (
       !current ||
@@ -809,6 +817,16 @@ function bindDefenseCandidates(
           context.input,
           context.domain,
         );
+        if (iceReserveProfile(candidate.sourceDefinitionId)) {
+          return (
+            corpIceReservePreparationSignal(
+              context.input,
+              candidate,
+              facts.scoreProjects,
+              facts.centralDefenseAllocation,
+            )?.defenseId === signal.defenseId
+          );
+        }
         if (isCorpRootToHqSource(candidate.sourceDefinitionId)) {
           const actual = corpRootToHqPreparationSignal(
             context.input,

@@ -714,6 +714,11 @@ export type AiHintStructuredEffect = {
   withdrawalMaximum?: number;
   installedCardSacrifice?: { amount: 1; scope: "source_fort" };
   sameServerAsSource?: true;
+  iceReserve?: {
+    capabilityId: number;
+    installDiscount: number;
+    prepareActions: 1;
+  };
   trashProtection?: {
     cardType: "asset" | "upgrade";
     targetScope: "installed" | "stored_and_installed";
@@ -1462,6 +1467,28 @@ function validateEffects(
           "Expected the canonical one-counter, one-click Runner removal quote with a nonnegative integer credit cost.",
         );
       }
+    }
+    if (effect.iceReserve !== undefined) {
+      const r = effect.iceReserve;
+      if (
+        !isRecord(r) ||
+        Object.keys(r).length !== 3 ||
+        !Number.isSafeInteger(r.capabilityId) ||
+        Number(r.capabilityId) <= 0 ||
+        !Number.isSafeInteger(r.installDiscount) ||
+        Number(r.installDiscount) < 0 ||
+        r.prepareActions !== 1 ||
+        effect.kind !== "card_recovery" ||
+        effect.scope !== "archives" ||
+        effect.target !== "open_ice_reserve"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.iceReserve`,
+          "Expected the complete reserve preparation and installation parameters.",
+        );
     }
     if (effect.rootToHqRescue !== undefined) {
       const rescue = effect.rootToHqRescue;

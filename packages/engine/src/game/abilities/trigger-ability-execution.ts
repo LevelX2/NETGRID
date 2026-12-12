@@ -1,3 +1,4 @@
+import { executeCorpIceReservePreparation } from "../install/corp-ice-reserve";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -109,6 +110,14 @@ export function handleTriggerAbilityExecution(
   if (legalAction.type !== "trigger_ability") return { handled: false };
 
   const { state } = host;
+  if (legalAction.payload?.corpIceReserveAction === "prepare") {
+    executeCorpIceReservePreparation(
+      state,
+      legalAction,
+      host.actions.spendClick,
+    );
+    return handled(legalAction);
+  }
   const runnerCreditCost = legalAction.costs[0]?.credits ?? 0;
   if (legalAction.side === "runner" && runnerCreditCost > 0) {
     if (

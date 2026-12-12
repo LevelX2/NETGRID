@@ -1018,4 +1018,5 @@ export const CARD_CAPABILITY_IDS: readonly (
     "fort_run_windows_gain_credits_after_unsuccessful_run_on_same_fort_after_unsuccessful_run_on_this_fort",
   ],
   [1232, "measure_ice"],
+  [1229, "prepare_archives_ice_reserve"],
 ];

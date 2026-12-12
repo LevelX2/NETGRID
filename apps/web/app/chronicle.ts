@@ -7049,6 +7049,7 @@ export function shouldSuppressChronicleEventItem(
     payload.hiddenZoneAction === "expose_installed_card_finish" ||
     payload.iceMeasurementChanges !== undefined ||
     payload.programReserveChanges !== undefined ||
+    payload.iceReserveChanges !== undefined ||
     payload.strengthCounterTransferStage !== undefined ||
     payload.strengthCounterSelfTrashed === true ||
     isAccessInstalledTrashPayload(payload) ||

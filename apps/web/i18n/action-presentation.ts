@@ -374,6 +374,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "You may install another upgrade from HQ in the same fort at normal cost. Then draw 1 card.",
   actionTrashSourceAndDraw: "Trash this card: Draw {amount} cards",
   choiceDrawCards: "Draw {amount} cards",
+  actionPrepareIceReserve: "Set {card} aside from Archives as a spare part",
+  choiceInstallIceReserve:
+    "Install {card} at {server}, ICE 1 (innermost), for {credits} credits; rez separately",
+  choicePromptIceReserve:
+    "Install the spare part innermost before access? The Runner approaches it; rez remains a separate payment.",
   choicePrepareProgramReserve: "Set {card} aside as a spare part",
   choicePromptProgramReserve:
     "Prepare a program from your heap for installation on a later turn?",
@@ -1003,6 +1008,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Diese Karte trashen: {amount} Karten ziehen",
   choiceDrawCards: "{amount} Karten ziehen",
   choiceDrawAmount: "{amount} {cards} ziehen",
+  actionPrepareIceReserve: "{card} aus Archives als Ersatzteil bereitstellen",
+  choiceInstallIceReserve:
+    "{card} an {server}, ICE 1 (ganz innen), für {credits} Credits installieren; separat rezzen",
+  choicePromptIceReserve:
+    "Ersatzteil vor dem Zugriff ganz innen installieren? Der Runner nähert sich ihm; Rez bleibt eine eigene Zahlung.",
   choicePrepareProgramReserve: "{card} als Ersatzteil bereitstellen",
   choicePromptProgramReserve:
     "Ein Programm aus deinem Heap für die Installation in einem späteren Zug bereitstellen?",
@@ -1634,6 +1644,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndDraw: "Effacer cette carte : piocher {amount} cartes",
   choiceDrawCards: "Piocher {amount} cartes",
   choiceDrawAmount: "Piocher {amount} {cards}",
+  actionPrepareIceReserve:
+    "Mettre {card} des Archives de côté comme pièce de rechange",
+  choiceInstallIceReserve:
+    "Installer {card} à {server}, GLACE 1 (la plus intérieure), pour {credits} crédits ; activation séparée",
+  choicePromptIceReserve:
+    "Installer la pièce de rechange en position la plus intérieure avant l’accès ? Le Runner s’en approche ; l’activation reste un paiement séparé.",
   choicePrepareProgramReserve: "Mettre {card} de côté comme pièce de rechange",
   choicePromptProgramReserve:
     "Préparer un programme de votre pile de défausse pour une installation lors d’un prochain tour ?",
