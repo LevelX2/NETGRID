@@ -1,6 +1,10 @@
 import { isRemoteServerId } from "@netgrid/shared";
-import { compareCorpAgendaInstallWindow } from "./score-agenda-window-comparison";
+import {
+  compareCorpAgendaInstallWindow,
+  protectedExtendedInstallWindow,
+} from "./score-agenda-window-comparison";
 import type { CorpResidentScoreDefenseBinding } from "./corp-score-defense-continuity";
+import { runnerHasNoVisibleBreakerPreparation } from "./score-start-draw-need";
 import { corpScoreRouteIdentityKey } from "./corp-score-defense-continuity";
 import {
   corpScoringProtectionAssessment,
@@ -704,17 +708,32 @@ export function scoreProjectForCandidate(
     const installAction = input.legalActions.find(
       (action) => action.actionId === candidate.actionId,
     )!;
+    const earlyAdvancementReserve =
+      input.playerView.own.clicks === 1 &&
+      fundedProtectionSupportsExtendedScoreHorizon &&
+      serverId !== undefined &&
+      input.playerView.servers.some(
+        (s) => s.id === serverId && s.root.length === 0,
+      ) &&
+      input.playerView.opponent.agendaPoints + agendaPoints <
+        input.playerView.agendaPointsToWin &&
+      corpAgendaInstallScoreHorizonShortfall(input, candidate, serverId) ===
+        1 &&
+      installProtection?.knowledge === "known" &&
+      installProtection.protection.runnerAccessSuccessProbability.numerator ===
+        0 &&
+      runnerHasNoVisibleBreakerPreparation(input)
+        ? protectionNeed?.scoreReserve.creditBreakdown.find(
+            (r) => r.reserveId === `remaining_advancement:${agenda.instanceId}`,
+          )?.credits
+        : undefined;
+    const postScoreCredits =
+      protectionNeed?.scoreReserve.creditBreakdown
+        .filter((reserve) => reserve.reserveId.startsWith("post_score_floor:"))
+        .reduce((sum, reserve) => sum + reserve.credits, 0) ?? 0;
     const agendaWindowComparison =
       !sameTurnCloseout && scoreActionSemanticsKnown
-        ? compareCorpAgendaInstallWindow(
-            input,
-            installAction,
-            protectionNeed?.scoreReserve.creditBreakdown
-              .filter((reserve) =>
-                reserve.reserveId.startsWith("post_score_floor:"),
-              )
-              .reduce((sum, reserve) => sum + reserve.credits, 0) ?? 0,
-          )
+        ? compareCorpAgendaInstallWindow(input, installAction, postScoreCredits)
         : undefined;
     const comparableContestedScoreWindow =
       certifiedNearTermScoreHorizon &&
@@ -730,9 +749,17 @@ export function scoreProjectForCandidate(
       serverId !== undefined &&
       input.playerView.own.clicks === 1 &&
       corpCampaignSlotJustCleared(input, serverId);
+    const earlyProtectedInstall =
+      earlyAdvancementReserve !== undefined &&
+      protectedExtendedInstallWindow(
+        input,
+        installAction,
+        earlyAdvancementReserve + postScoreCredits,
+      );
     const developmentClickAvailable =
       input.playerView.own.clicks >=
         (boundedStagedScoreWindow ||
+        earlyProtectedInstall ||
         protectedNearTermScoreWindow ||
         comparableContestedScoreWindow ||
         continuedCampaignSlotRelease
