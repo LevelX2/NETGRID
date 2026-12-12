@@ -5826,6 +5826,9 @@ function sanitizePublicPayload(
         (replacement as Record<string, unknown>)[phase],
         new Set([
           "choiceId",
+          "reason",
+          "serverId",
+          "serverLabel",
           "requestedCredits",
           "sourceCardInstanceId",
           "sourceDefinitionId",

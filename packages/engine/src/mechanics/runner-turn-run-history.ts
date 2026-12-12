@@ -31,6 +31,27 @@ export function requireRunnerTurnRunHistory(state: GameState) {
   return history;
 }
 
+/** Record the event before inspecting sources; every copy sees the same receipt. */
+export function recordUnsuccessfulRunnerTurnRun(
+  state: GameState,
+  serverId: FortId,
+): boolean {
+  if (requireRunnerTurnRunHistory(state).current === null) return false;
+  const turnSerial = state.turnSerial;
+  if (!Number.isSafeInteger(turnSerial) || turnSerial! < 0)
+    throw Error("unsuccessful_run_turn_serial_invalid");
+  if (state.unsuccessfulRunnerTurnRuns?.turnSerial !== turnSerial)
+    state.unsuccessfulRunnerTurnRuns = {
+      turnSerial: turnSerial!,
+      serverIds: [],
+    };
+  const servers = state.unsuccessfulRunnerTurnRuns!.serverIds;
+  if (servers.includes(serverId)) return false;
+  servers.push(serverId);
+  servers.sort();
+  return true;
+}
+
 export function recordSuccessfulRunnerTurnRun(
   state: GameState,
   serverId: FortId,

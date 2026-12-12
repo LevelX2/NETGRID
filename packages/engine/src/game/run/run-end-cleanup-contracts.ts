@@ -169,10 +169,11 @@ export type RunEndCleanupHost = {
     ) => CardVirusCounterImplementation | undefined;
   };
   aftermath: {
-    tokyoUnsuccessfulRunAmountForCard: (
+    unsuccessfulRunCreditProfileForCard: (
       cardId: CardInstanceId,
-    ) => number | undefined;
-    isTokyoUnsuccessfulRunSource: (cardId: CardInstanceId) => boolean;
+    ) =>
+      | { amount: number; limit?: "first_per_fort_per_runner_turn" }
+      | undefined;
   };
   followups: {
     applySuccessfulRunEndCreditTriggers: (

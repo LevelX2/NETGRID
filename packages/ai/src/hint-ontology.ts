@@ -21,6 +21,7 @@ export const KNOWN_HINT_EFFECT_KINDS = [
   "action_economy",
   "start_of_turn_economy",
   "conditional_start_of_turn_economy",
+  "unsuccessful_run_economy",
   "recurring_economy",
   "advanceable_economy",
   "scored_agenda_action",
@@ -108,6 +109,7 @@ export const KNOWN_HINT_EFFECT_TIMINGS = [
   "encounter_resolution",
   "successful_run",
   "after_successful_run",
+  "after_unsuccessful_run",
   "after_normal_maintenance",
   "after_reinstallation",
   "after_first_damage",
@@ -698,6 +700,7 @@ export type AiHintStructuredEffect = {
     damageType: "net" | "meat" | "core";
   };
   incomeCondition?: { kind: "source_fort_no_successful_run_last_runner_turn" };
+  unsuccessfulRunLimit?: "each" | "first_per_fort_per_runner_turn";
   kind: KnownHintEffectKind;
   timing: KnownHintEffectTiming;
   scope: KnownHintEffectScope;
@@ -1338,6 +1341,29 @@ function validateEffects(
         );
     }
 
+    if (
+      effect.kind === "unsuccessful_run_economy" ||
+      effect.unsuccessfulRunLimit !== undefined
+    ) {
+      if (
+        effect.kind !== "unsuccessful_run_economy" ||
+        effect.scope !== "fort" ||
+        effect.timing !== "after_unsuccessful_run" ||
+        effect.resource !== "credits" ||
+        !Number.isSafeInteger(effect.amount) ||
+        Number(effect.amount) <= 0 ||
+        !["each", "first_per_fort_per_runner_turn"].includes(
+          String(effect.unsuccessfulRunLimit),
+        )
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.unsuccessfulRunLimit`,
+          "Expected complete fort-bound unsuccessful-run income.",
+        );
+    }
     if (effect.creditPoolGroups !== undefined) {
       const groups = effect.creditPoolGroups;
       if (

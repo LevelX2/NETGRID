@@ -894,6 +894,9 @@ export type PublicCreditChange = {
 };
 
 export type PublicCreditGainWindow = {
+  serverId?: Exclude<ServerId, "new_remote">;
+  serverLabel?: string;
+  reason?: "unsuccessful_run";
   choiceId: string;
   requestedCredits: number;
   sourceCardInstanceId?: CardInstanceId;
@@ -3190,6 +3193,25 @@ export type GameState = {
     basicAdvanceCount: number;
     continuouslyInstalledCardIds: CardInstanceId[];
   };
+  /** First failed run per fort in this Runner turn, independent of reward sources. */
+  unsuccessfulRunnerTurnRuns?: {
+    turnSerial: number;
+    serverIds: Array<Exclude<ServerId, "new_remote">>;
+  };
+  /** Captured run-end gains survive run deletion and sequential gain replacement. */
+  pendingRunEndCreditRewards?: {
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      sourceTitle: string;
+      amount: number;
+      runId: RunId;
+      serverId: Exclude<ServerId, "new_remote">;
+      serverLabel?: string;
+    }>;
+    returnActiveSide?: Side;
+    suspendedChoice?: ChoiceRequest;
+  };
   /** Completed Runner installations, independent of surviving cards or bonus sources. */
   runnerInstalledCardTypesThisTurn?: {
     turnSerial: number;
@@ -3491,6 +3513,8 @@ export type GameState = {
     sourceCardId?: CardInstanceId;
     sourceKind: string;
     sourceReason: string;
+    serverId?: Exclude<ServerId, "new_remote">;
+    serverLabel?: string;
     continuation?: CardCreditGainContinuation;
   };
   pendingRunStartSourceOrder?: {

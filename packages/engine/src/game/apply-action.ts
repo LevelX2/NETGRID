@@ -1,4 +1,7 @@
-import { configureActionQuoteProjector, withDamageCaptureForQuote } from "./action-quote-projection";
+import {
+  configureActionQuoteProjector,
+  withDamageCaptureForQuote,
+} from "./action-quote-projection";
 import { withDeferredTagDamageQuote } from "./damage/tag-damage-reactions";
 import { resumeRunnerDrawInstall } from "./install/runner-draw-install";
 import { invalidateEngineFactFrame } from "./engine-fact-frame";
@@ -31,6 +34,7 @@ import { checkWinConditions } from "./win-conditions";
 import { cleanupUninstalledMaintenance } from "./state/maintenance-state";
 import { trashEmptyRunnerCreditSources } from "./payment/runner-hosted-credit-lifecycle";
 import { resolveMaintenanceEntryCreditRewards } from "./economy/maintenance-entry-credit-rewards";
+import { resolveRunEndCreditRewards } from "./economy/run-end-credit-rewards";
 import { resumeNormalMaintenanceRewards } from "./turn/normal-maintenance-rewards";
 import { resumeFirstDamageRewards } from "./damage/first-damage-rewards";
 import { resumeNormalAdvanceRewards } from "./turn/normal-advance-rewards";
@@ -219,6 +223,7 @@ function performLegalActionTransition(
     resumeRunnerDrawInstall(next, legalAction);
     cleanupUninstalledMaintenance(next);
     finishPreEncounterInstallation(next);
+    resolveRunEndCreditRewards(next, legalAction);
   });
   checkWinConditions(next);
   next.stateVersion = before + 1;
@@ -642,11 +647,14 @@ function choiceContinuation(
       continuation?.family !== "corp_start_turn_tag_roll" ||
       continuation.originActionId !== legalAction.actionId ||
       continuation.createdAtStateVersion !== choice.stateVersion
-    ) throw Error("corp_start_turn_tag_roll_origin_invalid");
+    )
+      throw Error("corp_start_turn_tag_roll_origin_invalid");
     return continuation;
   }
-  if (choice.continuation?.family === "corp_advancement_counter" &&
-      choice.continuation.mode === "place") {
+  if (
+    choice.continuation?.family === "corp_advancement_counter" &&
+    choice.continuation.mode === "place"
+  ) {
     if (!choice.advancementDistribution)
       throw Error("advancement_distribution_receipt_missing");
     return {
@@ -660,12 +668,15 @@ function choiceContinuation(
       createdAtStateVersion: choice.stateVersion,
     };
   }
-  if (choice.continuation?.family === "corp_advancement_counter" &&
-      choice.continuation.mode === "move") {
+  if (
+    choice.continuation?.family === "corp_advancement_counter" &&
+    choice.continuation.mode === "move"
+  ) {
     if (
       choice.continuation.originActionId !== legalAction.actionId ||
       choice.continuation.createdAtStateVersion !== choice.stateVersion
-    ) throw Error("advancement_move_origin_invalid");
+    )
+      throw Error("advancement_move_origin_invalid");
     return choice.continuation;
   }
 

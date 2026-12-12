@@ -107,6 +107,7 @@ import {
   corpEconomyFundingActionIds,
   withCorpHostedBankRestTurnDevelopment,
 } from "../corp/economy/economy-discovery";
+import { automaticRunIncomeFacts } from "../corp/economy/automatic-run-income-choice";
 import {
   bindSelectedCorpLiquidGain,
   resolveCorpLiquidGainWindow,
@@ -4245,6 +4246,7 @@ function resolveEngineWindow(
   context: PlanSchedulerContext,
   previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
+  if (automaticRunIncomeFacts(context.input)) return undefined;
   if (isCorpHqRetainPaymentChoice(context.input)) return undefined;
   if (
     isRunnerInstalledExposureChoice(context.input) &&

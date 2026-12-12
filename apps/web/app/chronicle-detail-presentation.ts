@@ -807,15 +807,24 @@ export function chronicleEventDetail(
     const { opened, resolved } = replacement;
     const gainSourceId =
       resolved?.sourceDefinitionId ?? opened?.sourceDefinitionId;
-    const gainSource = name(gainSourceId) ?? t("card.unknown");
+    const gainFort = resolved?.serverLabel ?? opened?.serverLabel;
+    const gainSource = [name(gainSourceId) ?? t("card.unknown"), gainFort]
+      .filter(Boolean)
+      .join(" · ");
     const opening = opened
       ? detail(
           action === "play_operation"
             ? "creditGainChoicePlayed"
             : "creditGainChoiceOpened",
           {
-            subject,
-            source: name(opened.sourceDefinitionId) ?? t("card.unknown"),
+            subject:
+              opened.reason === "unsuccessful_run" ? t("side.corp") : subject,
+            source: [
+              name(opened.sourceDefinitionId) ?? t("card.unknown"),
+              opened.serverLabel,
+            ]
+              .filter(Boolean)
+              .join(" · "),
             amount: opened.requestedCredits,
           },
         )

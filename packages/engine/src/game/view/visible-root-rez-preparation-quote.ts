@@ -422,7 +422,14 @@ export function visibleEconomyRootInstallationPrice(
   const card = state.cardInstances[action.source];
   if (!card || card.zone.zone !== "hq") return;
   const spec = engineCardByDefinitionId(card.definitionId);
-  if (spec?.cardType !== "asset") return;
+  const runIncome = spec?.engine.fortRunWindows?.some(
+    (w) => w.kind === "gain_credits_after_unsuccessful_run_on_same_fort",
+  );
+  if (
+    spec?.cardType !== "asset" &&
+    !(spec?.cardType === "upgrade" && runIncome)
+  )
+    return;
   const incomeEffects = [
     ...(spec.engine.lifecycle?.start_of_corp_turn ?? []).flatMap(
       (a) => a.effects,
@@ -430,6 +437,7 @@ export function visibleEconomyRootInstallationPrice(
     ...(spec.engine.abilities ?? []).flatMap((a) => a.effects),
   ];
   if (
+    !runIncome &&
     !incomeEffects.some(
       (e) => e.kind === "gain_credits" || e.kind === "take_hosted_credits",
     )

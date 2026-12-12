@@ -1,0 +1,137 @@
+import { afterEach, expect, it } from "vitest";
+import { chooseAiAction } from "../../index";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import {
+  input,
+  exactHq,
+} from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
+import {
+  base,
+  install,
+  fixture,
+  run,
+  apply,
+  offer,
+  CARD,
+  assertReplay,
+} from "../../../../../tests/maintenance-window/anika-pell/fixture";
+import { createRemote } from "../../../../engine/src/game/state/zone-mutation";
+import { toRunnerTurnFromCorpMain } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { AI_HINTS_BY_CARD } from "../../ai-hints";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import type { GameState } from "@netgrid/shared";
+
+afterEach(resetResidentPlanPortfolioMemory);
+function decide(state: GameState) {
+  const d = chooseAiAction(input(state, "corp"));
+  const a = offer(state, "corp", (a) => a.actionId === d.actionId);
+  expect(d.fallbackUsed).toBe(false);
+  expect(d.timeoutUsed).toBe(false);
+  expect(
+    d.decisionDebug?.planFirstDecision?.turnPlanning?.heads,
+  ).toContainEqual(
+    expect.objectContaining({
+      actionId: a.actionId,
+      witnessValid: true,
+      selectedInLine: true,
+    }),
+  );
+  return { d, a, after: apply(state, a, d.selectedChoices) };
+}
+it("binds typed conditional income through the generator and common semantics", () => {
+  const h = AI_HINTS_BY_CARD.get(CARD)!;
+  expect(h.effects).toContainEqual(
+    expect.objectContaining({
+      kind: "unsuccessful_run_economy",
+      amount: 2,
+      unsuccessfulRunLimit: "first_per_fort_per_runner_turn",
+    }),
+  );
+  expect(
+    buildActionCardSemanticProfilesByDefinitionId()[CARD]!.functionalEffects,
+  ).toEqual(h.effects);
+});
+it("chooses native funded installation and rez at a defended fort, then earns only at run end", () => {
+  let state = base();
+  const fort = createRemote(state).id;
+  const protection = install(state, 449, fort, false);
+  state = protection.state;
+  // Declared pre-replay board; ICE is already active before Anika setup.
+  Object.assign(state.cardInstances[protection.source]!, {
+    rezzed: true,
+    faceup: true,
+  });
+  const source = [...state.corp.hq, ...state.corp.rd].find(
+    (id) => state.cardInstances[id]!.definitionId === CARD,
+  )!;
+  exactHq(state, [source]);
+  state.corp.credits = 8;
+  state.corp.clicks = 3;
+  const initial = structuredClone(state);
+  const first = decide(state);
+  expect(first.a).toMatchObject({
+    type: "install_card",
+    source,
+    payload: { serverId: fort },
+  });
+  expect(first.d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+    "corp.economy",
+  );
+  const second = decide(first.after);
+  expect(second.a).toMatchObject({ type: "rez_card", source });
+  expect(second.after.corp.credits).toBe(6);
+  state = toRunnerTurnFromCorpMain(second.after);
+  state = run(state, fort);
+  expect(state.corp.credits).toBe(8);
+  assertReplay(initial, state);
+});
+it("declines an affordable setup on unprotected forts", () => {
+  let state = base();
+  const source = [...state.corp.hq, ...state.corp.rd].find(
+    (id) => state.cardInstances[id]!.definitionId === CARD,
+  )!;
+  exactHq(state, [source]);
+  state.corp.credits = 8;
+  state.corp.clicks = 3;
+  const choice = decide(state);
+  expect(choice.a.source).not.toBe(source);
+  expect(choice.after.corp.hq).toContain(source);
+});
+it.each([0, 1, 2])(
+  "resolves automatic gain replacement natively with debt %i",
+  (debt) => {
+    const f = fixture(2, true, true);
+    f.state.actionEconomy = {
+      ...f.state.actionEconomy,
+      corpCreditForfeitDebt: { remaining: debt },
+    };
+    const initial = structuredClone(f.state);
+    let state = run(f.state);
+    const before = state.corp.credits;
+    const first = decide(state);
+    expect(
+      first.d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("corp.economy");
+    expect(first.d.selectedChoices).toMatchObject({
+      selectedOptionIds: [debt >= 2 ? "redirect_2" : "redirect_0"],
+    });
+    const projected =
+      first.d.decisionDebug!.planFirstDecision!.turnPlanning!.consideredLines!.find(
+        (line) => line.firstActionId === first.a.actionId,
+      )!;
+    expect(projected.projectedEndState).toMatchObject({
+      creditMinimum: first.after.corp.credits,
+      creditMaximum: first.after.corp.credits,
+    });
+    state = first.after;
+    const second = decide(state);
+    state = second.after;
+    expect(state.corp.credits).toBe(before + (debt >= 2 ? 0 : 4 - debt));
+    expect(state.cardInstances[f.bank!]!.counters?.recurring_credit ?? 0).toBe(
+      debt >= 2 ? 8 : 0,
+    );
+    expect(state.activeSide).toBe("runner");
+    expect(state.pendingChoice).toBeUndefined();
+    assertReplay(initial, state);
+  },
+);

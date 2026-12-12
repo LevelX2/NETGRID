@@ -220,6 +220,42 @@ export function validateTurnState(errors: string[], state: GameState): void {
     errors.push(
       "maintenanceEntryThisTurn must bind a turn and unique controllers.",
     );
+  const failures = state.unsuccessfulRunnerTurnRuns;
+  if (
+    failures &&
+    (!Number.isSafeInteger(failures.turnSerial) ||
+      failures.turnSerial < 0 ||
+      failures.turnSerial > (state.turnSerial ?? 0) ||
+      !Array.isArray(failures.serverIds) ||
+      new Set(failures.serverIds).size !== failures.serverIds.length ||
+      failures.serverIds.some(
+        (id) => !state.corp.servers.some((s) => s.id === id),
+      ))
+  )
+    errors.push(
+      "unsuccessfulRunnerTurnRuns must bind a turn and distinct existing forts.",
+    );
+  const runRewards = state.pendingRunEndCreditRewards;
+  if (
+    runRewards &&
+    (!Array.isArray(runRewards.remaining) ||
+      runRewards.remaining.some(
+        (r) =>
+          state.cardInstances[r.sourceCardId]?.definitionId !==
+            r.sourceDefinitionId ||
+          !Number.isSafeInteger(r.amount) ||
+          r.amount <= 0 ||
+          !Number.isSafeInteger(r.runId) ||
+          r.runId < 0 ||
+          r.runId > state.stateVersion ||
+          typeof r.sourceTitle !== "string",
+      ) ||
+      (runRewards.suspendedChoice !== undefined &&
+        !state.pendingCorpCreditGainReplacement))
+  )
+    errors.push(
+      "pendingRunEndCreditRewards must retain exact sources and replacement continuation.",
+    );
   const rewards = state.pendingMaintenanceEntryCreditRewards;
   if (
     rewards &&

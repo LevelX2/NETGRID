@@ -31,6 +31,9 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Einkommen nach erfolglosen Runs](unsuccessful-run-income.md): örtlicher Erstnachweis,
+  unabhängige Quellen und fortsetzbare Gewinne über den gemeinsamen Credit-Owner.
+
 - [Gerezzte Upgrades austauschen](upgrade-exchange.md): private F&E-Ersatzsuche,
   vollständige Vorgängerfolgen, normale Installation und gebundene Fortlebensdauer.
 
