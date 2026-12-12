@@ -239,6 +239,12 @@ function resolvePendingChoiceDomain(
     host.hiddenZone.resolveCorpRootToHq(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice.source === "corp.exchange_rezzed_upgrade_from_rd") {
+    if (!host.hiddenZone.resolveUpgradeExchange)
+      throw Error("upgrade_exchange_owner_missing");
+    host.hiddenZone.resolveUpgradeExchange(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "corp.install_hq_upgrades_same_fort") {
     if (!host.hiddenZone.resolveHqUpgradeInstall)
       throw Error("hq_upgrade_install_choice_owner_missing");

@@ -1251,6 +1251,7 @@ export type ChoicePresentationKey =
   | "turn_start_order"
   | "corp_scored_ice_install"
   | "corp_score_draw_or_install"
+  | "corp_upgrade_exchange"
   | "corp_hq_upgrade_install"
   | "corp_archives_root_rez"
   | "corp_ice_rez_payment"
@@ -3354,6 +3355,17 @@ export type GameState = {
     encounteredIceId: CardInstanceId;
     originalLegalAction: LegalAction;
     createdAtStateVersion: number;
+  };
+  corpUpgradeExchange?: {
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    predecessorId: CardInstanceId;
+    predecessorDefinitionId: CardDefinitionId;
+    serverId: Exclude<ServerId, "new_remote">;
+    stage: "search" | "install" | "complete";
+    replacementId?: CardInstanceId;
+    replacementRezzed?: boolean;
+    creditsPaid: number;
   };
   hqUpgradeInstallSequence?: {
     originActionId: string;

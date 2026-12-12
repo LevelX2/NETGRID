@@ -570,6 +570,16 @@ export function visibleChoiceCardForOption(
   );
   if (agendaPurgeCardId) return visibleOwnCard(state, agendaPurgeCardId);
   const cardId = option.value as CardInstanceId;
+  if (choice.source === "corp.exchange_rezzed_upgrade_from_rd") {
+    if (
+      choice.side !== "corp" ||
+      !state.corp.rd.includes(cardId) ||
+      state.cardInstances[cardId]?.controller !== "corp" ||
+      definitionFor(state, cardId).type !== "upgrade"
+    )
+      throw Error("upgrade_exchange_private_card_binding_invalid");
+    return visibleOwnCard(state, cardId);
+  }
   if (choice.source === "rules.unique_cleanup") {
     const instance = state.cardInstances[cardId];
     if (!instance || instance.owner !== choice.side)

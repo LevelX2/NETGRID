@@ -244,7 +244,9 @@ export function cleanupEmptyRemotes(state: GameState): void {
       server.kind !== "remote" ||
       server.ice.length > 0 ||
       server.root.length > 0 ||
-      state.run?.attackedServerId === server.id,
+      state.run?.attackedServerId === server.id ||
+      (state.corpUpgradeExchange?.stage === "install" &&
+        state.corpUpgradeExchange.serverId === server.id),
   );
   const remainingServerIds = new Set(
     state.corp.servers.map((server) => server.id),

@@ -3,6 +3,11 @@ import { isAppLocale, type AppLocale } from "./locale";
 export const DEFAULT_ACTION_PRESENTATION_LOCALE: AppLocale = "en";
 
 const EN_ACTION_PRESENTATION_MESSAGES = {
+  actionUpgradeExchange: "Exchange {card} in {server}",
+  actionUpgradeExchangeDetails:
+    "Search R&D for a differently named compatible replacement for {card} in {server}. Pay normal installation and mandatory rez costs; shuffle R&D.",
+  choicePromptUpgradeExchange:
+    "Choose up to 1 affordable replacement from R&D, or keep the existing upgrade.",
   choicePromptDelayedInstallDestination:
     "{card}: choose where to install the program",
   choiceInstallInMemory: "Install in program memory (trash programs if needed)",
@@ -615,6 +620,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  actionUpgradeExchange: "{card} in {server} austauschen",
+  actionUpgradeExchangeDetails:
+    "Suche in F&E einen andersnamigen passenden Ersatz für {card} in {server}. Zahle normale Installations- und Pflicht-Rezkosten; mische F&E.",
+  choicePromptUpgradeExchange:
+    "Wähle bis zu 1 bezahlbaren Ersatz aus F&E oder behalte das vorhandene Upgrade.",
   choicePromptDelayedInstallDestination:
     "{card}: Installationsziel für das Programm wählen",
   choiceInstallInMemory:
@@ -1239,6 +1249,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  actionUpgradeExchange: "Remplacer {card} dans {server}",
+  actionUpgradeExchangeDetails:
+    "Cherchez dans R&D un remplacement compatible de nom différent pour {card} dans {server}. Payez les frais normaux d’installation et d’activation obligatoire ; mélangez R&D.",
+  choicePromptUpgradeExchange:
+    "Choisissez jusqu’à 1 remplacement abordable dans R&D ou conservez l’extension actuelle.",
   choicePromptDelayedInstallDestination:
     "{card} : choisir où installer le programme",
   choiceInstallInMemory:

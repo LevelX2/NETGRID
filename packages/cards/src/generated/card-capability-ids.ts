@@ -1011,4 +1011,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1225, "icebreaker_abilities_increase_strength"],
   [1226, "tag_prevention_sources_avoid_tag"],
   [1228, "first_reinstallation_optional_draw"],
+  [1230, "exchange_rezzed_upgrade_from_rd"],
 ];

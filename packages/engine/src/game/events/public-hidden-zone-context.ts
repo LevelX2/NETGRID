@@ -62,12 +62,22 @@ export function applyPublicHiddenZoneContext(
   context: Record<string, unknown>,
 ): void {
   const p = legalAction.payload;
-  if (p?.corpRdReorderDrawResolved === true || p?.corpRdReorderDrawPending === true) {
+  if (
+    p?.corpRdReorderDrawResolved === true ||
+    p?.corpRdReorderDrawPending === true
+  ) {
     if (!Number.isSafeInteger(p.corpRdReorderSourceDefinitionId))
       throw Error("public_rd_reorder_source_unbound");
-    for (const key of ["corpRdReorderDrawResolved", "corpRdReorderDrawPending", "corpRdReorderSourceDefinitionId",
-      "corpRdReorderArrangedCount", "corpRdReorderDrawnCount", "arrangedCount"])
-      if (typeof p[key] === "number" || typeof p[key] === "boolean") context[key] = p[key];
+    for (const key of [
+      "corpRdReorderDrawResolved",
+      "corpRdReorderDrawPending",
+      "corpRdReorderSourceDefinitionId",
+      "corpRdReorderArrangedCount",
+      "corpRdReorderDrawnCount",
+      "arrangedCount",
+    ])
+      if (typeof p[key] === "number" || typeof p[key] === "boolean")
+        context[key] = p[key];
   }
   if (legalAction.payload?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
@@ -100,6 +110,26 @@ export function applyPublicHiddenZoneContext(
         "accessRecoveryTargetDefinitionId",
       ])
         context[key] = legalAction.payload[key];
+    }
+    if (legalAction.payload.hiddenZoneAction === "upgrade_exchange") {
+      if (typeof legalAction.payload.upgradeExchangeRezzed === "boolean")
+        context.upgradeExchangeRezzed =
+          legalAction.payload.upgradeExchangeRezzed;
+      for (const key of [
+        "upgradeExchangeSourceDefinitionId",
+        "upgradeExchangePredecessorDefinitionId",
+        "upgradeExchangeServerId",
+        "upgradeExchangeStatus",
+        "upgradeExchangeCreditsPaid",
+        "upgradeExchangeReplacementDefinitionId",
+        "revealedInstalledCardInstanceId",
+        "revealedInstalledCardDefinitionId",
+        "revealedInstalledServerId",
+      ]) {
+        const value = legalAction.payload[key];
+        if (typeof value === "number" || typeof value === "string")
+          context[key] = value;
+      }
     }
     if (legalAction.payload.hiddenZoneAction === "hq_upgrade_install") {
       for (const key of [

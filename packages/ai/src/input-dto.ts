@@ -3999,7 +3999,8 @@ function sanitizeVisibleChoiceRequest(
       if (
         playerViewSide === "corp" &&
         choice.side === "corp" &&
-        choice.source === "corp.install_hq_upgrades_same_fort"
+        (choice.source === "corp.install_hq_upgrades_same_fort" ||
+          choice.source === "corp.exchange_rezzed_upgrade_from_rd")
       ) {
         const m = option.metadata;
         if (
@@ -4023,6 +4024,29 @@ function sanitizeVisibleChoiceRequest(
           creditCost: m.creditCost!,
           secondaryAmount: m.secondaryAmount!,
         };
+        if (choice.source === "corp.exchange_rezzed_upgrade_from_rd") {
+          const predecessor = servers
+            .flatMap((server) => server.root)
+            .find((card) => card.instanceId === m.sourceCardInstanceId);
+          if (
+            !predecessor ||
+            predecessor.definitionId !== m.sourceDefinitionId ||
+            !isCardDefinitionId(m.sourceDefinitionId) ||
+            !servers.some(
+              (server) =>
+                server.id === m.targetServerId &&
+                server.root.some(
+                  (card) => card.instanceId === m.sourceCardInstanceId,
+                ),
+            )
+          )
+            throw Error("upgrade_exchange_predecessor_metadata_invalid");
+          metadata = {
+            ...metadata,
+            sourceCardInstanceId: m.sourceCardInstanceId!,
+            sourceDefinitionId: m.sourceDefinitionId,
+          };
+        }
       }
       if (choice.source === "successful_run.tag_toll") {
         const m = option.metadata;
