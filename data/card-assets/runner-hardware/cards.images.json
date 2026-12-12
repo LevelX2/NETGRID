@@ -5,7 +5,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-hardware",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "eb47c049eca1623dd5dc9f5bd9ed2e1f088939fa3428d108c81efe29411aa3ea",
+  "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
   "rendererSHA256": "9a3760a12671d3ba7f24d0e2ff4f7e59e4441f24fd70376c048933ee3723ef30",
   "cards": [
     {
@@ -1386,16 +1386,21 @@
       "sourceSetId": "classic",
       "collectorNumber": "C047",
       "printedSpecSHA256": "7588fdc9790003a20d8aa208afc251205c17abe5a643321388cb445ee79e7bae",
-      "title": { "de": "Kleine schwarze Box", "en": "Little Black Box" },
+      "title": {
+        "de": "Kleine schwarze Box",
+        "en": "Little Black Box"
+      },
       "subtypes": ["deck"],
-      "header": { "installCost": 4 },
+      "header": {
+        "installCost": 4
+      },
       "artwork": {
         "file": "art/onr_classic_047_little-black-box.png",
-        "sha256": "e34f109531d4907e9a6a12cb2ee2a2dc5704f92a85322e5e485b9a79e0e16a21"
+        "sha256": "cd3f7dc21cd1bce599f91e0a686463b28fdb3a78acb548f40a86db00c91e49d9"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_classic_047_little-black-box-de-76da2df1594d4e57.webp",
-        "sha256": "76da2df1594d4e579d51f10c8c29846b561fe600d4ecb8b91d22713d069912c1",
+        "file": "generated-runner-hardware/onr_classic_047_little-black-box-de-92073cfc1ded0804.webp",
+        "sha256": "92073cfc1ded0804cba576a3d079351f848604f06ebbdc7c29dd8863dcad8e1b",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -1406,8 +1411,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_047_little-black-box-en-acbbcab448faf3c8.webp",
-        "sha256": "acbbcab448faf3c840d1a2753147e876bbf91d4fc170b4a1ba64361973eb7082",
+        "file": "generated-runner-hardware/onr_classic_047_little-black-box-en-7c9973de8105fe8e.webp",
+        "sha256": "7c9973de8105fe8ec34b459cb1a141fb3cc275602a6f06501b8d21089a41f108",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -1429,14 +1434,16 @@
         "en": "Omnitech \"Spinal Tap\" Cybermodem"
       },
       "subtypes": ["deck", "random"],
-      "header": { "installCost": 5 },
+      "header": {
+        "installCost": 5
+      },
       "artwork": {
         "file": "art/onr_classic_048_omnitech-spinal-tap-cybermodem.png",
-        "sha256": "218bb77d4889c74fe8d88d89beeab4846ea07da551f740b30e8087730f6f0953"
+        "sha256": "e8d3121153f8ec926a58e8684fd3b6e6fd511590f7b654c13290d44810cbd39c"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-de-711600bfd7fb7248.webp",
-        "sha256": "711600bfd7fb724890daed4b7883f307c35cbc2223986f7265b6c389997966a3",
+        "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-de-4fc64ecc6011df52.webp",
+        "sha256": "4fc64ecc6011df52096c88d0fa5624699ee9fac87362da32c1f4cb024ea5415d",
         "layout": {
           "ruleFont": 30.5,
           "titleFont": 56.5,
@@ -1447,8 +1454,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-en-42f8570eba4635ad.webp",
-        "sha256": "42f8570eba4635ad1c2ca09c4d08931c12b9268645b4e51354c3a1056aa20341",
+        "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-en-21964740a6a0b92f.webp",
+        "sha256": "21964740a6a0b92f18a5dd35ba2197b982ace1b3e7ad39ef0736559115405bfd",
         "layout": {
           "ruleFont": 30,
           "titleFont": 38,
@@ -1465,16 +1472,21 @@
       "sourceSetId": "classic",
       "collectorNumber": "C049",
       "printedSpecSHA256": "0499fdea99fada9c2e894d2bce2bd4260f8f7f0a0b99e6097f189b1afa441a1b",
-      "title": { "de": "Omnitech-Nassspeicher", "en": "Omnitech Wet Drive" },
+      "title": {
+        "de": "Omnitech-Nassspeicher",
+        "en": "Omnitech Wet Drive"
+      },
       "subtypes": ["cybernetics"],
-      "header": { "installCost": 0 },
+      "header": {
+        "installCost": 0
+      },
       "artwork": {
         "file": "art/onr_classic_049_omnitech-wet-drive.png",
-        "sha256": "2b1756e5283443e52179e23198af77930c747cd7759221614c42a13726a26066"
+        "sha256": "805a51e97ad5e5604739517675d8f3b4a89abe5da2d7d06a9bc071cb58f482be"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-de-12ddb558483311e7.webp",
-        "sha256": "12ddb558483311e7904a4cb21d3662212c1b2833023337315d6e2040b7f28263",
+        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-de-eadf15fba6bbf76f.webp",
+        "sha256": "eadf15fba6bbf76f1a7895adbb9bc01538a57c6f93d551733492b66987523e58",
         "layout": {
           "ruleFont": 36,
           "titleFont": 51.5,
@@ -1485,8 +1497,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-en-2d0f186060189642.webp",
-        "sha256": "2d0f1860601896429b67cca2790910d41ea2819692f43d196f818770d99f9b2a",
+        "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-en-128c51a281e6d2c7.webp",
+        "sha256": "128c51a281e6d2c7ce414d29d692a1493d864d7e77269be3cba39c7e86d43fb3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1503,16 +1515,21 @@
       "sourceSetId": "classic",
       "collectorNumber": "C051",
       "printedSpecSHA256": "c1d3e9ca1b0e2bcdccfd8c7c6c831886c76b7e433d80ea0521406d78e4763d8a",
-      "title": { "de": "Camaro-Oldtimer", "en": "Vintage Camaro" },
+      "title": {
+        "de": "Camaro-Oldtimer",
+        "en": "Vintage Camaro"
+      },
       "subtypes": ["vehicle"],
-      "header": { "installCost": 1 },
+      "header": {
+        "installCost": 1
+      },
       "artwork": {
         "file": "art/onr_classic_051_vintage-camaro.png",
-        "sha256": "7a9284d2c9afa2895c29f65f38a73b3430d1cb06bccf5d03aeb81265999fcf12"
+        "sha256": "fba97123a7f33e8f03c35e1d04e164ab8a88ed7cc3ab801d202c1fb9ee6f4659"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-de-34e058b86b29bb33.webp",
-        "sha256": "34e058b86b29bb338c4a2a24a97c6b9a1b44454e332dd481a6c831d57121930a",
+        "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-de-d9fecfb85551965f.webp",
+        "sha256": "d9fecfb85551965fcc84831f6a9140065b37e5d5f8124e0321243cc865a51167",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1523,8 +1540,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-en-99a58a0deec7fbb3.webp",
-        "sha256": "99a58a0deec7fbb34bbe305765fd09a846ea5342a8e6e415bfba1051843b0c17",
+        "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-en-fd7e6ca7dd4ec8e6.webp",
+        "sha256": "fd7e6ca7dd4ec8e6600283254d17005b84feaf75b4cfb7ebc47a222642592c35",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1541,16 +1558,21 @@
       "sourceSetId": "classic",
       "collectorNumber": "C052",
       "printedSpecSHA256": "86612ddbd72a6a861af57864f4a15cdc6b675abceed0d4415bc0f6411bd2fe8f",
-      "title": { "de": "Zetatech-Tragestation", "en": "Zetatech Portastation" },
+      "title": {
+        "de": "Zetatech-Tragestation",
+        "en": "Zetatech Portastation"
+      },
       "subtypes": [],
-      "header": { "installCost": 3 },
+      "header": {
+        "installCost": 3
+      },
       "artwork": {
         "file": "art/onr_classic_052_zetatech-portastation.png",
-        "sha256": "1dfe5720b263858fda62311e9b0cd23dc6f88e63137a02580a881e88adc7e8e5"
+        "sha256": "6c774ea7a10d7b2b2e1746d253199db810dd8c4fd4aa996c2fc7a2e2d3d119f0"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-de-11318087fd4547ad.webp",
-        "sha256": "11318087fd4547ada0db5bee1d2478ff162dbcb6e37b80a91acbca153f5866f5",
+        "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-de-556ca5608b643eaa.webp",
+        "sha256": "556ca5608b643eaae78163e6dab88a7308ae0b3c4d2072b45d0691190f6df88c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 56.5,
@@ -1561,8 +1583,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-en-aa764681ca0401bf.webp",
-        "sha256": "aa764681ca0401bfb8cf7f802ac59b405ec2b3dada4e36a207f003fa0a57f577",
+        "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-en-9b31a22bca2a21f7.webp",
+        "sha256": "9b31a22bca2a21f71606abd010113bb358de36466595e54531c19684c697cc02",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

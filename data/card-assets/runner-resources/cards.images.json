@@ -5,7 +5,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-resources",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "eb47c049eca1623dd5dc9f5bd9ed2e1f088939fa3428d108c81efe29411aa3ea",
+  "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
   "rendererSHA256": "7a5709d261a015342536e7ae6ee753a384527ad9925cebafc58892a52d39dc8b",
   "cards": [
     {
@@ -2423,17 +2423,22 @@
       "sourceSetId": "classic",
       "collectorNumber": "C044",
       "printedSpecSHA256": "c2ade7a519e2e6dc73c2eb14ffcfdc3ca89db2680e5ff6f4e0938b0d01016fc5",
-      "title": { "de": "Absteige", "en": "Crash Space" },
+      "title": {
+        "de": "Absteige",
+        "en": "Crash Space"
+      },
       "subtypes": ["unique"],
       "unique": true,
-      "header": { "installCost": 2 },
+      "header": {
+        "installCost": 2
+      },
       "artwork": {
         "file": "art/onr_classic_044_crash-space.png",
-        "sha256": "8736b9888a2af3af636cb780a610d82fa6585887c899a2b7cf778edbdbd62e0d"
+        "sha256": "c5c42122d7fae4288dcd4b305796e7ab7929cdc36254db400b36f2a2fc3d190b"
       },
       "de": {
-        "file": "generated-runner-resources/onr_classic_044_crash-space-de-72c1543ed48d9063.webp",
-        "sha256": "72c1543ed48d9063abe31af5bb36fe9eb6df2ee4d2ad71d1ec4ab2841ae3ca37",
+        "file": "generated-runner-resources/onr_classic_044_crash-space-de-506bef22073111e4.webp",
+        "sha256": "506bef22073111e4689e04046103fa58229e617b83d7ba0f372fc83515e20407",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -2444,8 +2449,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_044_crash-space-en-dbff2b0c4f75e6b3.webp",
-        "sha256": "dbff2b0c4f75e6b3630294c4737074e8a7b290dcd421fc67231aa24b11435abe",
+        "file": "generated-runner-resources/onr_classic_044_crash-space-en-f045f53f824986e7.webp",
+        "sha256": "f045f53f824986e76e9735019726778915b8d814874a4c4042adaa819f469604",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 57,
@@ -2462,17 +2467,22 @@
       "sourceSetId": "classic",
       "collectorNumber": "C045",
       "printedSpecSHA256": "ea75d322c9bd54f1a3a22d4ff2bade38c0530aac61ebc690c4f15427e660cf3b",
-      "title": { "de": "Elena Laskova", "en": "Elena Laskova" },
+      "title": {
+        "de": "Elena Laskova",
+        "en": "Elena Laskova"
+      },
       "subtypes": ["connection", "unique"],
       "unique": true,
-      "header": { "installCost": 3 },
+      "header": {
+        "installCost": 3
+      },
       "artwork": {
         "file": "art/onr_classic_045_elena-laskova.png",
-        "sha256": "b5ffaf25d3de267551a7da0570c1dd1a65a3c113515dc83eec24254fa3dd3567"
+        "sha256": "52a1c69e6bba3bba9c8f2500771744d4814a4558e92ef8264775a193787f8e47"
       },
       "de": {
-        "file": "generated-runner-resources/onr_classic_045_elena-laskova-de-651d609d38893287.webp",
-        "sha256": "651d609d38893287404aa795e90ba4ea28f8a38c82030e36d945577808d334f8",
+        "file": "generated-runner-resources/onr_classic_045_elena-laskova-de-488e07177a34a6b9.webp",
+        "sha256": "488e07177a34a6b9130c8dd6a2c5352f4529bfe05971e07100af617b02310b09",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2483,8 +2493,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_045_elena-laskova-en-1239e2adbf895aae.webp",
-        "sha256": "1239e2adbf895aaea7689e6f3e5b6877ceb1c68521ddd62ba617a36f0cb33cf7",
+        "file": "generated-runner-resources/onr_classic_045_elena-laskova-en-e86db3478f50a502.webp",
+        "sha256": "e86db3478f50a5024d685407dc265bcacafc115e6ee78ce1b010cfc5351d2a48",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2501,17 +2511,22 @@
       "sourceSetId": "classic",
       "collectorNumber": "C046",
       "printedSpecSHA256": "1502a08d36fd1f89609b0b70283d19570300e264e9735fd2cc66c61de5849596",
-      "title": { "de": "Chefarchivar", "en": "Executive File Clerk" },
+      "title": {
+        "de": "Chefarchivar",
+        "en": "Executive File Clerk"
+      },
       "subtypes": ["connection", "hidden"],
       "unique": false,
-      "header": { "installCost": 0 },
+      "header": {
+        "installCost": 0
+      },
       "artwork": {
         "file": "art/onr_classic_046_executive-file-clerk.png",
-        "sha256": "cbc826a1791f9350a5310429ea30fdb56e80d32bed6e5474351dcc14ca6f4dbe"
+        "sha256": "64baa225aa6479d86929aa40e91424501e377107d9de15939d2c6d51150f901b"
       },
       "de": {
-        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-de-6cd66a1177cc07e5.webp",
-        "sha256": "6cd66a1177cc07e5c20df7709dfbec53ce806a6ec051f2bf18af1b91f46bc083",
+        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-de-38590a5995a19989.webp",
+        "sha256": "38590a5995a199892f4795fe14278086da3532fd46dda818d14ad7778218388e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2522,8 +2537,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-en-f44e8bbda03d079b.webp",
-        "sha256": "f44e8bbda03d079b2b86893d65335284f6dc3d1fb4f4428ec5a26dc69c967ce7",
+        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-en-d7186819aef7d477.webp",
+        "sha256": "d7186819aef7d4771a9c6ae319e5bc8af8d55045e031e0620952b08af59a1788",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2540,17 +2555,22 @@
       "sourceSetId": "classic",
       "collectorNumber": "C050",
       "printedSpecSHA256": "b106c5be00bf1bf72d6936e58fe45b75573d32f82b19489146f31ec2acbf1f7f",
-      "title": { "de": "Sandbox-Schürfung", "en": "Sandbox Dig" },
+      "title": {
+        "de": "Sandbox-Schürfung",
+        "en": "Sandbox Dig"
+      },
       "subtypes": ["hidden"],
       "unique": false,
-      "header": { "installCost": 0 },
+      "header": {
+        "installCost": 0
+      },
       "artwork": {
         "file": "art/onr_classic_050_sandbox-dig.png",
-        "sha256": "1249dff14be87ba133afc9af68be21cdf1ae5efdb436cf262897af3a1dbe8cc0"
+        "sha256": "4880306a696f93b19500a8b76e6c518daeae249568d8284629d3cb4f37b79d00"
       },
       "de": {
-        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-de-2b097dc8d5a7a61d.webp",
-        "sha256": "2b097dc8d5a7a61d61349a1fe1051fea3374871d1a3b5edd570f01d88fbcabc8",
+        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-de-9bb37dfaba7b16ad.webp",
+        "sha256": "9bb37dfaba7b16ada624773682ec140c5e07aeb043cfeffe49d4779d6f8289a8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2561,8 +2581,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-en-28ac51e0c5f0b2a9.webp",
-        "sha256": "28ac51e0c5f0b2a990978c0250f815d23e26cfdaa82e4ae363ab85c3068ef6c6",
+        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-en-c326232b5dbe4a81.webp",
+        "sha256": "c326232b5dbe4a8172688b6af0f94e7d3db3f556b3dddeada963d20993fb6948",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2579,17 +2599,22 @@
       "sourceSetId": "classic",
       "collectorNumber": "C054",
       "printedSpecSHA256": "1313a96fa179dad0dabb398e9e4ad007aeb4d1369d3141f8280586f1d93ce15e",
-      "title": { "de": "Telefonfreak", "en": "Phone Freak" },
+      "title": {
+        "de": "Telefonfreak",
+        "en": "Phone Freak"
+      },
       "subtypes": ["connection"],
       "unique": false,
-      "header": { "installCost": 0 },
+      "header": {
+        "installCost": 0
+      },
       "artwork": {
         "file": "art/onr_classic_054_phone-freak.png",
-        "sha256": "5f63ab145787213626b954b64a203742f09b6f5e02fcf9d673fc833c1773838f"
+        "sha256": "ccf8cb580e02dedd8b2344ca876fbb48cee48ca9406e42304fd54bb3b977dd9a"
       },
       "de": {
-        "file": "generated-runner-resources/onr_classic_054_phone-freak-de-80a678ddb99f8b7b.webp",
-        "sha256": "80a678ddb99f8b7bf9f007bd7b171223aba837ea4d2bbdbc397290315f53eeb8",
+        "file": "generated-runner-resources/onr_classic_054_phone-freak-de-155ae0ab0cc082e7.webp",
+        "sha256": "155ae0ab0cc082e7f822b5724be7f7d758ab4a087b0e98ad14f9f79c0b2d7e0d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2600,8 +2625,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_054_phone-freak-en-04d4e2a1ab830ad2.webp",
-        "sha256": "04d4e2a1ab830ad27da6fd932fe8e94ec5de7afe04e5c0dfe5150ee7f9a1a37d",
+        "file": "generated-runner-resources/onr_classic_054_phone-freak-en-4db85b73629e2d19.webp",
+        "sha256": "4db85b73629e2d19b70c72b7ed4ad743d2c8ca9cb752bf239234c6f1f596d5d6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

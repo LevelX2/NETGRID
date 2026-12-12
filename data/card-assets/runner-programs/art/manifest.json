@@ -1691,86 +1691,101 @@
       "cardId": 31,
       "printingId": "onr_classic_027_early-worm",
       "sourceSetId": "classic",
-      "title": { "de": "Frühwurm", "en": "Early Worm" },
+      "title": {
+        "de": "Frühwurm",
+        "en": "Early Worm"
+      },
       "file": "onr_classic_027_early-worm.png",
-      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk illustration for a NETGRID program card, art only. Refined hand-painted science-fiction, noir atmosphere, tactile industrial materials and surreal network metaphors; rich depth, strong recognisable silhouette, precise focal detail with softer background. Scene: A small bright copper tunnelling worm emerges from a newly cracked circuit wall just as the first pale dawn light reaches an otherwise dark virtual landscape. Full creature, warm sunrise and blue-black stone, energetic clear silhouette. Composition: landscape 4:3 image, one coherent scene. Keep the complete important subject within the central 65 percent width and middle 55 percent height, with generous atmospheric space on every side. The upper quarter should be quiet environmental background; it will sit behind a separately typeset title. Any figures are full-body in middle distance, never cropped portraits. The image must read clearly at small size. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, screens full of text, UI, diagrams, card borders, frames or typography. No official card art, no existing franchise likenesses. Do not depict a finished card.",
-      "scene": "A small bright copper tunnelling worm emerges from a newly cracked circuit wall just as the first pale dawn light reaches an otherwise dark virtual landscape. Full creature, warm sunrise and blue-black stone, energetic clear silhouette.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. Almost abstract virtual sunrise, one gleaming mechanical worm drills a perfectly round perforation through an infinitely ruled blue graph paper wall. We see the golden disc of the rising sun THROUGH the worm's hollow tubular body. One terrifying black elliptical mouth ringed with tiny metallic tick marks, coiled jointed vertebrae in silhouette. Computer airbrush 1991, simple smooth gradients of cerulean to midnight, one brilliant golden disc. Strong off-axis perspective, center the sun and mouth below middle. No cute cartoon or doodles.",
+      "scene": "Almost abstract virtual sunrise, one gleaming mechanical worm drills a perfectly round perforation through an infinitely ruled blue graph paper wall. We see the golden disc of the rising sun THROUGH the worm's hollow tubular body. One terrifying black elliptical mouth ringed with tiny metallic tick marks, coiled jointed vertebrae in silhouette. Computer airbrush 1991, simple smooth gradients of cerulean to midnight, one brilliant golden disc. Strong off-axis perspective, center the sun and mouth below middle. No cute cartoon or doodles.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "3bd17999a3e7846fdcf6dbb56f46b70395b25a0690313c9d02124b1fcef6f5d7",
-      "width": 1448,
-      "height": 1086
+      "sha256": "6a3b49d76102d65c2dfe572242ce57ad6ef5d11523ec2cc019a699b8111a9664",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 32,
       "printingId": "onr_classic_028_matador",
       "sourceSetId": "classic",
-      "title": { "de": "Matador", "en": "Matador" },
+      "title": {
+        "de": "Matador",
+        "en": "Matador"
+      },
       "file": "onr_classic_028_matador.png",
-      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk illustration for a NETGRID program card, art only. Refined hand-painted science-fiction, noir atmosphere, tactile industrial materials and surreal network metaphors; rich depth, strong recognisable silhouette, precise focal detail with softer background. Scene: An elegant abstract matador construct draws a charging sentry machine past a flowing scarlet optical-fibre cape, then turns a thin silver blade toward its exposed sensor. Entire figures middle distance, deep teal arena and warm red, no human likeness. Composition: landscape 4:3 image, one coherent scene. Keep the complete important subject within the central 65 percent width and middle 55 percent height, with generous atmospheric space on every side. The upper quarter should be quiet environmental background; it will sit behind a separately typeset title. Any figures are full-body in middle distance, never cropped portraits. The image must read clearly at small size. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, screens full of text, UI, diagrams, card borders, frames or typography. No official card art, no existing franchise likenesses. Do not depict a finished card.",
-      "scene": "An elegant abstract matador construct draws a charging sentry machine past a flowing scarlet optical-fibre cape, then turns a thin silver blade toward its exposed sensor. Entire figures middle distance, deep teal arena and warm red, no human likeness.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Matador. A spare angular silver dancer avatar sweeps a billowing scarlet cape across the path of a charging black bull made of polygon shards. Taut circle of motion, dancer and horned head near each other in middle. Dark empty ochre virtual arena seen from high in the stands. Strong figurative oils and dry brush.",
+      "scene": "Matador. A spare angular silver dancer avatar sweeps a billowing scarlet cape across the path of a charging black bull made of polygon shards. Taut circle of motion, dancer and horned head near each other in middle. Dark empty ochre virtual arena seen from high in the stands. Strong figurative oils and dry brush.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "fc9d74fb9ac26063740791021edd9fa9e394d3fb20e6c0df823617cbd8f5a662",
-      "width": 1448,
-      "height": 1086
+      "sha256": "7012aebeba2a28bb23f2b419e0b4e208658316d40611fdd1b9ad32b06921b05f",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 33,
       "printingId": "onr_classic_029_ms-todon",
       "sourceSetId": "classic",
-      "title": { "de": "MS-todon", "en": "MS-todon" },
+      "title": {
+        "de": "MS-todon",
+        "en": "MS-todon"
+      },
       "file": "onr_classic_029_ms-todon.png",
-      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk illustration for a NETGRID program card, art only. Refined hand-painted science-fiction, noir atmosphere, tactile industrial materials and surreal network metaphors; rich depth, strong recognisable silhouette, precise focal detail with softer background. Scene: A huge mechanical mastodon of layered salvaged steel strides through a fragile lattice of stealth fibres, breaking them as a red tracking light attaches to its broad shoulder. Full animal middle distance, copper tusks, slate fog and coral light. Composition: landscape 4:3 image, one coherent scene. Keep the complete important subject within the central 65 percent width and middle 55 percent height, with generous atmospheric space on every side. The upper quarter should be quiet environmental background; it will sit behind a separately typeset title. Any figures are full-body in middle distance, never cropped portraits. The image must read clearly at small size. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, screens full of text, UI, diagrams, card borders, frames or typography. No official card art, no existing franchise likenesses. Do not depict a finished card.",
-      "scene": "A huge mechanical mastodon of layered salvaged steel strides through a fragile lattice of stealth fibres, breaking them as a red tracking light attaches to its broad shoulder. Full animal middle distance, copper tusks, slate fog and coral light.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. Rare early computer generated artwork from 1992. A massive electric blue virtual mastodon composed of angular trapezoid shapes, twin long curved smooth chalk-white tusks, hinged trunk of chunky cuboids stamping a pile of copper money disks. Important: Pull BACK to show the full creature in three-quarter view on a black wireframe plane. ENTIRE MAMMOTH BELOW UPPER THIRD in centre, eyes and tusk tips clearly within middle half of canvas, lots of surrounding virtual space. Distant horizon behind the mammoth. Huge flat dark circle hanging in a dusty pink gradient sky fills the entire upper third. Low poly flat shading, crude raytraced plastic forms, limited palette with gradient banding like a period workstation demo. Eerie and artificial, no fur or brushstrokes.",
+      "scene": "Rare early computer generated artwork from 1992. A massive electric blue virtual mastodon composed of angular trapezoid shapes, twin long curved smooth chalk-white tusks, hinged trunk of chunky cuboids stamping a pile of copper money disks. Important: Pull BACK to show the full creature in three-quarter view on a black wireframe plane. ENTIRE MAMMOTH BELOW UPPER THIRD in centre, eyes and tusk tips clearly within middle half of canvas, lots of surrounding virtual space. Distant horizon behind the mammoth. Huge flat dark circle hanging in a dusty pink gradient sky fills the entire upper third. Low poly flat shading, crude raytraced plastic forms, limited palette with gradient banding like a period workstation demo. Eerie and artificial, no fur or brushstrokes.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "0c1b2dd9a5382d1c2e437f35282f9b8c2ae5ba22b48f646a37cc18387b9a6df4",
-      "width": 1448,
-      "height": 1086
+      "sha256": "852df036a4142d4cadc56e7ec3bf2124d4fcfd8f3232b4513663b1a72eeb1752",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 34,
       "printingId": "onr_classic_030_psychic-friend",
       "sourceSetId": "classic",
-      "title": { "de": "Gedankenfreund", "en": "Psychic Friend" },
+      "title": {
+        "de": "Gedankenfreund",
+        "en": "Psychic Friend"
+      },
       "file": "onr_classic_030_psychic-friend.png",
-      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk illustration for a NETGRID program card, art only. Refined hand-painted science-fiction, noir atmosphere, tactile industrial materials and surreal network metaphors; rich depth, strong recognisable silhouette, precise focal detail with softer background. Scene: A gentle translucent companion construct shares a luminous thought-shaped key with a smaller network traveller, both facing a blue crystal security gate. Entire small figures, lavender and pearl light, dreamlike but tangible metal and glass. Composition: landscape 4:3 image, one coherent scene. Keep the complete important subject within the central 65 percent width and middle 55 percent height, with generous atmospheric space on every side. The upper quarter should be quiet environmental background; it will sit behind a separately typeset title. Any figures are full-body in middle distance, never cropped portraits. The image must read clearly at small size. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, screens full of text, UI, diagrams, card borders, frames or typography. No official card art, no existing franchise likenesses. Do not depict a finished card.",
-      "scene": "A gentle translucent companion construct shares a luminous thought-shaped key with a smaller network traveller, both facing a blue crystal security gate. Entire small figures, lavender and pearl light, dreamlike but tangible metal and glass.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. A psychic help-line in a banal future. On a purple speckled kitchen counter a curling white telephone cord twists into a large eerily serene hollow outline of a smiling human face in mid-air. Its open mouth touches the earpiece of an old blue handset left off the hook. Profile, uncanny scale, dramatic cool cast shadows, utterly still. Airbrushed precise surreal magazine spot illustration, clear smooth violet planes, bright powder blue, deep mauve shadows, no stars no mystical rays no brush texture.",
+      "scene": "A psychic help-line in a banal future. On a purple speckled kitchen counter a curling white telephone cord twists into a large eerily serene hollow outline of a smiling human face in mid-air. Its open mouth touches the earpiece of an old blue handset left off the hook. Profile, uncanny scale, dramatic cool cast shadows, utterly still. Airbrushed precise surreal magazine spot illustration, clear smooth violet planes, bright powder blue, deep mauve shadows, no stars no mystical rays no brush texture.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "0b0d7a6f202f214a72da27f208fe5dd7ebe1d55b57e19c1e7ae73d5dedc3b1f6",
-      "width": 1448,
-      "height": 1086
+      "sha256": "437c3d03a4639ce78828fd811c61d976ce8a6a682806f72a89e297bb2430faf1",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 35,
       "printingId": "onr_classic_031_rent-i-con",
       "sourceSetId": "classic",
-      "title": { "de": "Miet-Ikone", "en": "Rent-I-Con" },
+      "title": {
+        "de": "Miet-Ikone",
+        "en": "Rent-I-Con"
+      },
       "file": "onr_classic_031_rent-i-con.png",
-      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk illustration for a NETGRID program card, art only. Refined hand-painted science-fiction, noir atmosphere, tactile industrial materials and surreal network metaphors; rich depth, strong recognisable silhouette, precise focal detail with softer background. Scene: A temporary modular champion construct assembled from thin interlocking copper plates breaks a security gate while its rear plates already loosen and float away. Wide network corridor, purple glow and brass, clear short-lived borrowed power. Composition: landscape 4:3 image, one coherent scene. Keep the complete important subject within the central 65 percent width and middle 55 percent height, with generous atmospheric space on every side. The upper quarter should be quiet environmental background; it will sit behind a separately typeset title. Any figures are full-body in middle distance, never cropped portraits. The image must read clearly at small size. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, screens full of text, UI, diagrams, card borders, frames or typography. No official card art, no existing franchise likenesses. Do not depict a finished card.",
-      "scene": "A temporary modular champion construct assembled from thin interlocking copper plates breaks a security gate while its rear plates already loosen and float away. Wide network corridor, purple glow and brass, clear short-lived borrowed power.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Rent-I-Con. A battered coin operated vending machine in virtual reality spits a gleeful smiling theatrical mask made from cheap thin perforated yellow paper out of its dispenser. Half of the mask already disintegrating into confetti. Tight low diagonal view, scuffed petrol enamel, hot yellow and pink. Cheeky pulp screenprint.",
+      "scene": "Rent-I-Con. A battered coin operated vending machine in virtual reality spits a gleeful smiling theatrical mask made from cheap thin perforated yellow paper out of its dispenser. Half of the mask already disintegrating into confetti. Tight low diagonal view, scuffed petrol enamel, hot yellow and pink. Cheeky pulp screenprint.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "bbc649fca33a903dcec1092531468640c8d2af14bb9ba88c8e6ed82395f5df42",
-      "width": 1448,
-      "height": 1086
+      "sha256": "61d64f46621d8ed7f87b8ad9c51290fbd5aa0c3597b569820c8bd4ab49ec40f2",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 36,
@@ -1781,33 +1796,36 @@
         "en": "Schematics Search Engine"
       },
       "file": "onr_classic_032_schematics-search-engine.png",
-      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk illustration for a NETGRID program card, art only. Refined hand-painted science-fiction, noir atmosphere, tactile industrial materials and surreal network metaphors; rich depth, strong recognisable silhouette, precise focal detail with softer background. Scene: A small many-lensed search engine physically unfolds an intricate translucent architectural model of a corporate fortress, revealing every hidden chamber at once. No technical labels or text, oblique still life, steel blue and amber highlights. Composition: landscape 4:3 image, one coherent scene. Keep the complete important subject within the central 65 percent width and middle 55 percent height, with generous atmospheric space on every side. The upper quarter should be quiet environmental background; it will sit behind a separately typeset title. Any figures are full-body in middle distance, never cropped portraits. The image must read clearly at small size. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, screens full of text, UI, diagrams, card borders, frames or typography. No official card art, no existing franchise likenesses. Do not depict a finished card.",
-      "scene": "A small many-lensed search engine physically unfolds an intricate translucent architectural model of a corporate fortress, revealing every hidden chamber at once. No technical labels or text, oblique still life, steel blue and amber highlights.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Schematics Search Engine. A curled roll of deep blue technical blueprint paper springs to life as a white wireframe office tower with every hidden room visible. A fat round magnifying glass in front reveals a tiny solid crimson safe in one room. Tilted drafting table, strong perspective, cyanotype contact print plus clear white ink lines.",
+      "scene": "Schematics Search Engine. A curled roll of deep blue technical blueprint paper springs to life as a white wireframe office tower with every hidden room visible. A fat round magnifying glass in front reveals a tiny solid crimson safe in one room. Tilted drafting table, strong perspective, cyanotype contact print plus clear white ink lines.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "d83bfd0896c2885be4f15dc45333f57ac59c5c2e774f89f870e5445089685832",
-      "width": 1448,
-      "height": 1086
+      "sha256": "dc32da80c4985292d92df4e65305c96c29a8897beb96a43f3631040818e7a7ba",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 37,
       "printingId": "onr_classic_033_superglue",
       "sourceSetId": "classic",
-      "title": { "de": "Sekundenkleber", "en": "Superglue" },
+      "title": {
+        "de": "Sekundenkleber",
+        "en": "Superglue"
+      },
       "file": "onr_classic_033_superglue.png",
-      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk illustration for a NETGRID program card, art only. Refined hand-painted science-fiction, noir atmosphere, tactile industrial materials and surreal network metaphors; rich depth, strong recognisable silhouette, precise focal detail with softer background. Scene: A tiny unlabelled adhesive applicator lays a glossy silver strand across the moving power joints of an exhausted security tower, freezing the joints as the red lights dim. Macro industrial view, warm copper and cool turquoise, no labels. Composition: landscape 4:3 image, one coherent scene. Keep the complete important subject within the central 65 percent width and middle 55 percent height, with generous atmospheric space on every side. The upper quarter should be quiet environmental background; it will sit behind a separately typeset title. Any figures are full-body in middle distance, never cropped portraits. The image must read clearly at small size. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, screens full of text, UI, diagrams, card borders, frames or typography. No official card art, no existing franchise likenesses. Do not depict a finished card.",
-      "scene": "A tiny unlabelled adhesive applicator lays a glossy silver strand across the moving power joints of an exhausted security tower, freezing the joints as the red lights dim. Macro industrial view, warm copper and cool turquoise, no labels.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. Extreme minimal experimental digital print. A paper-thin, distorted orange human silhouette seen sideways suspended in huge almost BLACK empty cyberspace. The only light comes from a taut, perfectly horizontal pale filament stuck to one outstretched hand. A long tangle of luminous orange afterimages tears away from the back in the opposite direction. Tiny figure (one third picture height), just right of centre below middle. A dozen faint disconnected green pixels floating in the dark. 1995 analogue motion study, long exposure, low-res video smear, coarse halftone. Enigmatic and isolated. No glue bottle, no gears, no scenery or illustration contours.",
+      "scene": "Extreme minimal experimental digital print. A paper-thin, distorted orange human silhouette seen sideways suspended in huge almost BLACK empty cyberspace. The only light comes from a taut, perfectly horizontal pale filament stuck to one outstretched hand. A long tangle of luminous orange afterimages tears away from the back in the opposite direction. Tiny figure (one third picture height), just right of centre below middle. A dozen faint disconnected green pixels floating in the dark. 1995 analogue motion study, long exposure, low-res video smear, coarse halftone. Enigmatic and isolated. No glue bottle, no gears, no scenery or illustration contours.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "62c2fcdd6b66213e9241411af0e59c870f9670067a8e9efd89023fcc0017d00c",
-      "width": 1448,
-      "height": 1086
+      "sha256": "44068a2c211fc19c593c5d5f0b6315cc07d8d379408e92347640e48a4115e2ea",
+      "width": 1672,
+      "height": 941
     }
   ]
 }

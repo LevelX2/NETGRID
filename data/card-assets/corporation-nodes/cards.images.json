@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
+  "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
   "rendererSHA256": "35299e20958b8121223a07adfa3a24d8899a0abc61ea7860294ae0cac89ced77",
   "cards": [
     {
@@ -1822,21 +1822,26 @@
       "printedSpecSHA256": "50e010ee9f05fdd2c17a6283fb70a4e287b57510bb10784cb93e898ddc4a68fa",
       "rulesTextSHA256": "be33140be3bf4c3e03b7eea31564ba8462e7f8dfe9fe1e8a01b7f10626f2fdfe",
       "subtypes": ["node", "black_ops"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Black Ops",
-      "header": { "rezCost": 0, "trashCost": 2 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_019_indiscriminate-response-team.png",
-        "sha256": "dc6826e4d1fcf98d2e742ac4497400fdfe0302d90806ec3baaf2390b0f4068f6"
+        "sha256": "2bcabfe2dca202bafac220b7d86216469f451ee3b312ebc67d437c82b6c6b23a"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_019_indiscriminate-response-team.webp",
-        "sha256": "c99640ac886ab337def744bf7f4977a5ef60ad73cc155f79977ef34695496bf5"
+        "sha256": "8fece8dd252c44068ce6b323aaafb8ceb569c316e36f9ab02d4099a55baf3cd6"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_classic_019_indiscriminate-response-team-en-76f4867dc3734d0b.webp",
-        "sha256": "76f4867dc3734d0b8803bff116bf50c43a5854c968d8abedb430683f507869f2",
+        "file": "generated-corporation-nodes/onr_classic_019_indiscriminate-response-team-en-62fa811d28cba68e.webp",
+        "sha256": "62fa811d28cba68e4372053ec2c0c305f41be077a3587daf7273d1048247eb02",
         "layout": {
           "ruleFont": 36,
           "titleFont": 40,
@@ -1852,25 +1857,33 @@
       "printingId": "onr_classic_021_satellite-monitors",
       "sourceSetId": "classic",
       "collectorNumber": "C021",
-      "title": { "en": "Satellite Monitors", "de": "Satellitenüberwachung" },
+      "title": {
+        "en": "Satellite Monitors",
+        "de": "Satellitenüberwachung"
+      },
       "printedSpecSHA256": "f6db65aeb534fff74d50cc1ec1137a56079b621f9a86196a584eadb1d139e900",
       "rulesTextSHA256": "f90b9851001f19d123fa3cc9ead1f3f59baed258761e9b27ce58af497a967d8f",
       "subtypes": ["node"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node",
-      "header": { "rezCost": 3, "trashCost": 1 },
+      "header": {
+        "rezCost": 3,
+        "trashCost": 1
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_021_satellite-monitors.png",
-        "sha256": "6fcde1795fbfc73faf18e1fc1439714c6a5d2edf75bd94b567da02bc34cdc55b"
+        "sha256": "a443c83f44e80fd55a6de880657d22b5caf8dfc6d8555626e6a3fde7570637db"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_021_satellite-monitors.webp",
-        "sha256": "fcb0b8e737f2e4ec6a5792cd2625017668ebbaba833b4514b792a8fd6e28b07d"
+        "sha256": "c8b72fe0f2a148e3991b56340eaf1523804f6be1e7c89abe7dca3237512416b5"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-en-4e82c6c556986b7c.webp",
-        "sha256": "4e82c6c556986b7cad221b9f527b17c469d4ddc80173f45e344b3b924444a65e",
+        "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-en-9603953f0e7f675f.webp",
+        "sha256": "9603953f0e7f675fc3164265662063f0e22d947a950c02a43cc3e4a6b6650317",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1893,21 +1906,26 @@
       "printedSpecSHA256": "b3689d55be58e197d96cde354526418297c4d1b742c13feeca02c69c70b53c87",
       "rulesTextSHA256": "4a797975424741212b5149a31acdcc4b6a8b4861f325bbd422d6bdf77594961f",
       "subtypes": ["node", "unique"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": true,
       "typeLabel": "Node – Unique",
-      "header": { "rezCost": 2, "trashCost": 4 },
+      "header": {
+        "rezCost": 2,
+        "trashCost": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_025_strategic-planning-group.png",
-        "sha256": "2c7fb9ce174b024beca35f985784dd102e0db82027380a268d91bb053c2c19c0"
+        "sha256": "2a1c18db6d78b2d3c81c84fbee39723d7c1d1b80fe8d1cbdf8c6ae86bdc939f3"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_025_strategic-planning-group.webp",
-        "sha256": "2fd7186b1c03509fae379c8da2def8ec545bc7496f6ac680978cd3e0ff122efe"
+        "sha256": "999212124cd873529cb35adae192f8baca72e2cae40555770310a94f21ca5230"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-en-270e3600971b58c2.webp",
-        "sha256": "270e3600971b58c2366baf1f498ba794bbcbe303323a888a3bb8beb0d0001b24",
+        "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-en-38db10f6d4d02714.webp",
+        "sha256": "38db10f6d4d027148811af9c0b199c687e839520da975c4e7d6b0ce050f48fdf",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50,
@@ -1923,25 +1941,33 @@
       "printingId": "onr_classic_053_protected-resources",
       "sourceSetId": "classic",
       "collectorNumber": "C053",
-      "title": { "en": "Protected Resources", "de": "Geschützte Reserven" },
+      "title": {
+        "en": "Protected Resources",
+        "de": "Geschützte Reserven"
+      },
       "printedSpecSHA256": "abb9816aa0ddee6733db69945a28b5f3a5989c8e2efa7729bcac2d033c282ce9",
       "rulesTextSHA256": "fedc4865b21104cd4b8acc6355b649313f1c17d64b63b51c066d6791f922a3ff",
       "subtypes": ["transactions"],
-      "frame": { "id": "maintenance-window-node-v1" },
+      "frame": {
+        "id": "maintenance-window-node-v1"
+      },
       "unique": false,
       "typeLabel": "Node – Transactions",
-      "header": { "rezCost": 0, "trashCost": 8 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 8
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_053_protected-resources.png",
-        "sha256": "1d5c7a1f033b88a6b5425a96aa3868c0f8d05e17e87034a19b214d4dff4dc726"
+        "sha256": "96efcbb7150fe5bb0d6080d45ccf19695b50047633b8283de9d1a21c5999f572"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_053_protected-resources.webp",
-        "sha256": "a2726562e8ab7ba54b36db217bb8b8b35579fa5f228d31f5e4357d4d62c14cdb"
+        "sha256": "607270da9fdf034c5743ae7fb3b5bb4bfc5c2670edd53326756b148d82fdf583"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_classic_053_protected-resources-en-d8a753137219370a.webp",
-        "sha256": "d8a753137219370a2cb7c28cbf11fdb4f9e97cdf3888f179b5d90adbbbdf3725",
+        "file": "generated-corporation-nodes/onr_classic_053_protected-resources-en-7bec50524e5ca2b3.webp",
+        "sha256": "7bec50524e5ca2b3af4a8aae6907e4654326bb628f91d16d4b84e81dc1e94856",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

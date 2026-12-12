@@ -1245,16 +1245,16 @@
         "en": "Crash Space"
       },
       "file": "onr_classic_044_crash-space.png",
-      "scene": "A cramped low-cost capsule lodging beneath an elevated railway, a rumpled bed, a cheap coin dispenser and an unsecured network socket. A tiny surveillance lens peers through a cracked ceiling panel, suggesting the refuge's dangerous exposure. No people, warm amber interior and cold violet rain.",
-      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A cramped low-cost capsule lodging beneath an elevated railway, a rumpled bed, a cheap coin dispenser and an unsecured network socket. A tiny surveillance lens peers through a cracked ceiling panel, suggesting the refuge's dangerous exposure. No people, warm amber interior and cold violet rain.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "scene": "Crash space. Adult runner in socks asleep curled around his cyberdeck on a threadbare ochre sofa under a raised railway, a red-eyed surveillance camera peeking down from the cracked window above his feet. Intimate wide side view, traffic shadows across peeling wallpaper, moody inky plum and mustard yellow gouache.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Crash space. Adult runner in socks asleep curled around his cyberdeck on a threadbare ochre sofa under a raised railway, a red-eyed surveillance camera peeking down from the cracked window above his feet. Intimate wide side view, traffic shadows across peeling wallpaper, moody inky plum and mustard yellow gouache.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05T19:28:49.962Z"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "8736b9888a2af3af636cb780a610d82fa6585887c899a2b7cf778edbdbd62e0d",
-      "width": 1448,
-      "height": 1086
+      "sha256": "c5c42122d7fae4288dcd4b305796e7ab7929cdc36254db400b36f2a2fc3d190b",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 49,
@@ -1265,16 +1265,16 @@
         "en": "Elena Laskova"
       },
       "file": "onr_classic_045_elena-laskova.png",
-      "scene": "A mature adult woman with black hair and a white streak, wearing a lime-colored coat, standing full length beside a community planning desk. A small preparation machine releases one extra blank credit disc as she reviews translucent planning wafers. Complete figure, composed entrepreneurial presence, warm gray and jade.",
-      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A mature adult woman with black hair and a white streak, wearing a lime-colored coat, standing full length beside a community planning desk. A small preparation machine releases one extra blank credit disc as she reviews translucent planning wafers. Complete figure, composed entrepreneurial presence, warm gray and jade.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "scene": "Underground socialite and dealmaker. Small pale woman with angular black bob and long nose, maroon coat seen in a cracked wall mirror as she tilts an ear to eavesdrop on two people on a far mezzanine. Reflection split into three disconnected oblique shards of one face. Distant sliver of dull grey daylight, angular shoulders, large areas of jet black. Black ink cut with white grease pencil, blood-red overprint, German expressionist noir graphic novel with very little colour, very few strokes, no highlights or glam lighting.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. Underground socialite and dealmaker. Small pale woman with angular black bob and long nose, maroon coat seen in a cracked wall mirror as she tilts an ear to eavesdrop on two people on a far mezzanine. Reflection split into three disconnected oblique shards of one face. Distant sliver of dull grey daylight, angular shoulders, large areas of jet black. Black ink cut with white grease pencil, blood-red overprint, German expressionist noir graphic novel with very little colour, very few strokes, no highlights or glam lighting.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05T19:28:49.970Z"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "b5ffaf25d3de267551a7da0570c1dd1a65a3c113515dc83eec24254fa3dd3567",
-      "width": 1448,
-      "height": 1086
+      "sha256": "52a1c69e6bba3bba9c8f2500771744d4814a4558e92ef8264775a193787f8e47",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 50,
@@ -1285,16 +1285,16 @@
         "en": "Executive File Clerk"
       },
       "file": "onr_classic_046_executive-file-clerk.png",
-      "scene": "An androgynous adult executive archivist in a crisp navy waistcoat standing full length beside a rolling transparent cabinet, quietly revealing an entire drawer of unlettered corporate information crystals. Elegant headquarters archive, bronze and ivory light, no close-up portrait.",
-      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: An androgynous adult executive archivist in a crisp navy waistcoat standing full length beside a rolling transparent cabinet, quietly revealing an entire drawer of unlettered corporate information crystals. Elegant headquarters archive, bronze and ivory light, no close-up portrait.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "scene": "Executive file clerk. A wary young adult male corporate clerk with slicked black hair, white shirt and thin tie glances over his shoulder while opening a shallow file drawer. View from INSIDE the drawer past tabbed folders at the clerk's eyes and thin silver data wafer. Pale blue fluorescent grid, graphite and one coral accent. Tense crosshatched noir.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Executive file clerk. A wary young adult male corporate clerk with slicked black hair, white shirt and thin tie glances over his shoulder while opening a shallow file drawer. View from INSIDE the drawer past tabbed folders at the clerk's eyes and thin silver data wafer. Pale blue fluorescent grid, graphite and one coral accent. Tense crosshatched noir.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05T19:28:49.979Z"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "cbc826a1791f9350a5310429ea30fdb56e80d32bed6e5474351dcc14ca6f4dbe",
-      "width": 1448,
-      "height": 1086
+      "sha256": "64baa225aa6479d86929aa40e91424501e377107d9de15939d2c6d51150f901b",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 54,
@@ -1305,16 +1305,16 @@
         "en": "Sandbox Dig"
       },
       "file": "onr_classic_050_sandbox-dig.png",
-      "scene": "A sealed glass sandbox containing a miniature virtual research archive, three bright data gems being delicately excavated by a small mechanical arm from layered luminous electronic sand. Clear tactile metaphor for private inspection, no people, warm ochre and cool cyan.",
-      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A sealed glass sandbox containing a miniature virtual research archive, three bright data gems being delicately excavated by a small mechanical arm from layered luminous electronic sand. Clear tactile metaphor for private inspection, no people, warm ochre and cool cyan.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "scene": "1995 cyberdelic PC collage of a trespasser finding classified data. A stark black and white photocopy of a bare forearm plunges vertically from above into an infinite mustard-yellow checkerboard, fingers cracking through its flat surface. Seen from UNDER the floor, the hand wildly foreshortened, three delicate transparent pink cubes hovering below the fingertips. Fish-eye bent grid in a black void. Hard photographic cut edges, coarse newspaper dots on the hand, cold artificially smooth gradients on the cubes, risograph misregistration. Bizarre impossible scale, no sand or archaeology, no caption.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. 1995 cyberdelic PC collage of a trespasser finding classified data. A stark black and white photocopy of a bare forearm plunges vertically from above into an infinite mustard-yellow checkerboard, fingers cracking through its flat surface. Seen from UNDER the floor, the hand wildly foreshortened, three delicate transparent pink cubes hovering below the fingertips. Fish-eye bent grid in a black void. Hard photographic cut edges, coarse newspaper dots on the hand, cold artificially smooth gradients on the cubes, risograph misregistration. Bizarre impossible scale, no sand or archaeology, no caption.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05T19:28:49.987Z"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "1249dff14be87ba133afc9af68be21cdf1ae5efdb436cf262897af3a1dbe8cc0",
-      "width": 1448,
-      "height": 1086
+      "sha256": "4880306a696f93b19500a8b76e6c518daeae249568d8284629d3cb4f37b79d00",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 58,
@@ -1325,16 +1325,16 @@
         "en": "Phone Freak"
       },
       "file": "onr_classic_054_phone-freak.png",
-      "scene": "A red-haired adult punk woman with a long braid and a teal coat crouching beside an unmarked public telephone booth, her entire body from head to feet visible. Three copper optical cables secretly reroute a trace into the broad rainy city. Wide scene, orange, teal and wet asphalt.",
-      "artPrompt": "Use case: original painted illustration for a cyberpunk strategy card, raw artwork only.\nScene: A red-haired adult punk woman with a long braid and a teal coat crouching beside an unmarked public telephone booth, her entire body from head to feet visible. Three copper optical cables secretly reroute a trace into the broad rainy city. Wide scene, orange, teal and wet asphalt.\nStyle: painterly cyberpunk and corporate noir, rich tactile materials, expressive brushwork, carefully controlled lighting, strong distinctive silhouette; coherent with an original illustrated card set.\nComposition: landscape 4:3 environmental illustration; keep the complete primary subject inside the central 65 percent width and middle 65 percent height, with a quiet upper quarter for a separately printed title. Any featured person must be a complete full-body figure, including head and feet, surrounded by environment; faces small. Vary people and viewpoints. Make the central motif recognizable at small card size.\nConstraints: entirely unlettered surfaces. No words, letters, digits, text, readable screens, signage, logos, official artworks, existing franchise character likenesses, card frames, borders, titles or game symbols. Only the illustration; no typography.\n",
+      "scene": "Phone freak. Eccentric adult with frizzy red hair in a scratched glass public phone booth. Two bulky mismatched telephone handsets at his ears, one green and one butter yellow, tangled curly cords, delighted conspiratorial grin. Head and handsets together in the lower centre. Fish-eye seen from outside booth in rain, navy city dusk, playful underground comic inking.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Phone freak. Eccentric adult with frizzy red hair in a scratched glass public phone booth. Two bulky mismatched telephone handsets at his ears, one green and one butter yellow, tangled curly cords, delighted conspiratorial grin. Head and handsets together in the lower centre. Fish-eye seen from outside booth in rain, navy city dusk, playful underground comic inking.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05T19:28:49.996Z"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "5f63ab145787213626b954b64a203742f09b6f5e02fcf9d673fc833c1773838f",
-      "width": 1448,
-      "height": 1086
+      "sha256": "ccf8cb580e02dedd8b2344ca876fbb48cee48ca9406e42304fd54bb3b977dd9a",
+      "width": 1672,
+      "height": 941
     }
   ]
 }

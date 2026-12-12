@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
+  "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
   "rendererSHA256": "d2902720a8d610a482508d89b89cd2a35d21535824f7b7d4693b656e98528b62",
   "cards": [
     {
@@ -1195,24 +1195,31 @@
       "printingId": "onr_classic_016_badtimes",
       "sourceSetId": "classic",
       "collectorNumber": "C016",
-      "title": { "en": "Badtimes", "de": "Schlechte Zeiten" },
+      "title": {
+        "en": "Badtimes",
+        "de": "Schlechte Zeiten"
+      },
       "printedSpecSHA256": "04203078f83a6b41e5fe711d1cb1c0c5e4434fba3ebaed8d72c22e4531a1ae96",
       "rulesTextSHA256": "25cc00d3a0457566c8dadaa8e39d7c01bf391a539dc0f818c77f167f823310f8",
       "subtypes": ["virus"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Virus",
-      "header": { "playCost": 4 },
+      "header": {
+        "playCost": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_016_badtimes.png",
-        "sha256": "e84a832070827cab1aad42019e47c23127b103cf390e1be30113bd502b39746a"
+        "sha256": "940e55cc22f8e5c0c74413ad0c7f424f64d8015e3b2b2ee12fb7172e845e0f4d"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_016_badtimes.webp",
-        "sha256": "e7e512bfd7130f103d16cf3d5fc921af4962325482ad3fcacbbdf673d94f80b7"
+        "sha256": "b7a72528c05bb770e66ff758e13373281312bd96fa7e286068c40ee03d736ea5"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_classic_016_badtimes-en-a39251eb906492ed.webp",
-        "sha256": "a39251eb906492ed44e9330488e895386e91e50ba9944f0f85c05ba3ab26bd62",
+        "file": "generated-corporation-operations/onr_classic_016_badtimes-en-557716772c84733f.webp",
+        "sha256": "557716772c84733f99c92f1a8ffe77bc91ab9c2960d9152bef3fde59378dbeaa",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1228,24 +1235,31 @@
       "printingId": "onr_classic_017_corporate-shuffle",
       "sourceSetId": "classic",
       "collectorNumber": "C017",
-      "title": { "en": "Corporate Shuffle", "de": "Konzernrochade" },
+      "title": {
+        "en": "Corporate Shuffle",
+        "de": "Konzernrochade"
+      },
       "printedSpecSHA256": "7e52383523973f16a65a8d5a54b44c3e008c4e98665083ea32a14beabbbd5425",
       "rulesTextSHA256": "c61719e0754bbfdcb7e3ad98b5208633f54a341986f36e430be50bb6cbb468b7",
       "subtypes": ["double"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Double",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_017_corporate-shuffle.png",
-        "sha256": "47c2ec401ff9080e483c2177d25a909fda580a27cbfb1c7b06bf353317600624"
+        "sha256": "7428e0c3962f003ff5c80ed741e60eacbd9293df6aacf2371d151284a027df02"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_017_corporate-shuffle.webp",
-        "sha256": "0b8193b886e5f707d60032e308723ca1338e17010c36f517e77e15ea84410417"
+        "sha256": "2c394ae1abb280e876952496e2856b5c0a875d89cc22bafc4d3e46f199c94611"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_classic_017_corporate-shuffle-en-2088056540891a58.webp",
-        "sha256": "2088056540891a5815a6ecb5099f1292b5b45c05417c00476b4a791d4c972b54",
+        "file": "generated-corporation-operations/onr_classic_017_corporate-shuffle-en-8d60555e34ab45b0.webp",
+        "sha256": "8d60555e34ab45b0e808e469bba758a0648ed55a0d4ffdffff0674b3f40707ff",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1261,24 +1275,31 @@
       "printingId": "onr_classic_018_reclamation-project",
       "sourceSetId": "classic",
       "collectorNumber": "C018",
-      "title": { "en": "Reclamation Project", "de": "Rückgewinnungsprojekt" },
+      "title": {
+        "en": "Reclamation Project",
+        "de": "Rückgewinnungsprojekt"
+      },
       "printedSpecSHA256": "47d0da93f06c8db78f38c865d32902f616e11e468476438a22a0d4d5843a2381",
       "rulesTextSHA256": "18c57e6f8ec8dd33299d7983c15c00f91c04886f5e5f34702080ff2a19e50471",
       "subtypes": ["double"],
-      "frame": { "id": "maintenance-window-operation-v1" },
+      "frame": {
+        "id": "maintenance-window-operation-v1"
+      },
       "typeLabel": "Operation – Double",
-      "header": { "playCost": 0 },
+      "header": {
+        "playCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_018_reclamation-project.png",
-        "sha256": "17428b28ecb8d251907bdb41d7882f3d8c69ee4f470216c7ce89f5149405f52f"
+        "sha256": "8af4188c6104e37c808680cfc6e3d63887e4f5d87cad0f6a2a3c10117330a84e"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_018_reclamation-project.webp",
-        "sha256": "d3e821d2a93bd20c9bb82aa2d9928f17f6ba0019c319f65f9f53480fa6a81397"
+        "sha256": "133c87650e6079b93f00edc8a1430cc6ba5a991a0e20fb42a5d2cf19c5600987"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_classic_018_reclamation-project-en-fe467beacd6e87a8.webp",
-        "sha256": "fe467beacd6e87a8f79faa657d1682ee6a462d88a827b7294ba3a0ff1184325d",
+        "file": "generated-corporation-operations/onr_classic_018_reclamation-project-en-9b5b03784b1c3e63.webp",
+        "sha256": "9b5b03784b1c3e63c6592dc9dddd6a971e3a47552a1eebec235b5a3fffff5f5f",
         "layout": {
           "ruleFont": 34.5,
           "titleFont": 57,

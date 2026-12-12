@@ -10617,20 +10617,19 @@
       "trashCost": null,
       "sourceText": "Put a Remap counter on Data Fort Remapping when you score it.\n\nRemap Counter: End a run.",
       "localizedRulesText": "Wenn du diese Agenda wertest, lege einen Neukartierungsmarker darauf.\n\nNeukartierungsmarker: Beende einen Run.",
-      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Datenfort-Neukartierung. A tangible modular data fortress being remapped: enormous interlocking architectural blocks rotate on precision circular foundations, rerouting luminous passages toward a single heavy closed gate. Oblique high-angle physical city-scale scene, charcoal stone, amber pathways and clean blue-white work lights. Strong simple central silhouette with generous environment around it. No people, hands, faces, floating UI or diagram labels.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. Late 90s technical photomontage. Two enormous fingers of a man's white glove physically peel up the corner of a dense old black-and-white aerial surveillance photograph of a city. The square blocks are three dimensional. Revealed below the paper is a second, violently skewed blood red map with completely different streets that carry on into the first photograph. Straight overhead view. No faces. Make that fold in the centre at 62 percent height, receding upwards. Grainy silver lithography and flat ruby spot ink. Jagged paper silhouette and deep, hard cast shadow.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "c43fb44f427e3744b88396bdcfd8ead98e96c93baaf2d581ffd62dea4eebae57",
+        "generatedOn": "2026-12-12",
+        "sha256": "fe64a345d4b6f1a8473a28e3cac02215f7a626016c64a2613dc13ed3e341b03e",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "complete heads clear of the title overlay",
-          "no recurring protagonist"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_001_data-fort-remapping.png",
@@ -10656,20 +10655,19 @@
       "trashCost": null,
       "sourceText": "When you score Superserum, remove all Virus counters, and avoid receiving the next two Virus counters Runner gives to you.",
       "localizedRulesText": "Wenn du diese Agenda wertest, entferne alle Virusmarker. Vermeide außerdem die nächsten zwei Virusmarker, die der Runner dir gibt.",
-      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Superserum. One extraordinary opalescent serum vial held in a chrome robotic cradle inside a clean biotechnology vault. Nearby dark viral crystals visibly retreat from a pair of pristine translucent memory modules, suggesting purification and a lasting protective dose. Medium-wide sharply detailed still life, pearl white, pale violet, polished silver and a small warm gold glow. No people, human embryos, faces, needles touching skin or medical text.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. Severe late-twentieth-century scientific magazine photomontage. Enormous pink thumbprint like a labyrinth, skin whorls clearly visible. A startlingly clean circular island in the whorls is spreading from a single drop of white serum at the centre, erasing dozens of tiny black beetle shapes like specks of ink. No vial or hands. An abstract two-dimensional pattern printed in dark claret and arterial red on dusty coral paper, brilliant white centre. Halftone etching, sharp precise image with distressed edges.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "34cc2bf0f016fdccf9576f9148d4a3d9707a1baaee6d78199438f62a84a9e890",
+        "generatedOn": "2026-12-12",
+        "sha256": "c29dc1fe6ae94afe8cc501f9deed0595fea7dc3c2c780efeb26cc0c403bb1bdf",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "complete heads clear of the title overlay",
-          "no recurring protagonist"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_002_superserum.png",
@@ -10695,20 +10693,19 @@
       "trashCost": null,
       "sourceText": "Draw an additional card at the start of each of your turns.",
       "localizedRulesText": "Ziehe zu Beginn jedes deiner Züge eine zusätzliche Karte.",
-      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Unregistriertes Labor. A secret unregistered research laboratory hidden behind the rusted facade of an ordinary urban service building. An unmarked side door reveals a precise luminous laboratory where a pneumatic tube delivers one sealed project file to an unattended research station. Wide environmental perspective at dawn, forest-green glass, rust red, cool white instruments and a quiet city alley. No people, faces, readable writing or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. A tiny damp laundromat conceals a huge clandestine research lab. A technician in a yellow smock stoops through a round open washer portal, seen from behind. Inside the drum one can see a brightly lit rows-of-machines research hall and a tiny lab-coated figure. Tight low perspective. Sea green tile, old white enamel, yellow light, coarse painted comic realism.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "8b62b6ef2ac15f6499f66061f5e134f98142334482986e485f36bd4e4ddbe8f7",
+        "generatedOn": "2026-12-12",
+        "sha256": "0406359221f133937294976a4f6b2c1ad1b4992951e5c05136b3fdb0f394f430",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "complete heads clear of the title overlay",
-          "no recurring protagonist"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_003_unlisted-research-lab.png",
@@ -10734,20 +10731,19 @@
       "trashCost": null,
       "sourceText": "If Runner accesses Theorem Proof, he or she does not score it, but instead may install it as a 2 MU program that has the ability \"A: Score Theorem Proof\" but is removed from the game if it leaves play in any other way.",
       "localizedRulesText": "Greift der Runner auf Theorembeweis zu, wertet er die Karte nicht. Er darf sie stattdessen als Programm mit 2 MU installieren, das „A: Werte Theorembeweis“ hat. Verlässt es das Spiel auf andere Weise, wird es aus dem Spiel entfernt.",
-      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Theorembeweis. An elegant physical mathematical proof engine stands in a dark university-corporate research chamber: two compact magnetic memory modules hold an intricate stable geometric knot of polished crystal and copper in perfect balance. The object looks like a solved logical mechanism, solid and tangible, not a floating mathematical diagram. Medium-wide scene, obsidian, copper, emerald and pale pink light, full decisive apparatus centered. No people, faces, equations, letters, numbers or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Impossible geometry finally clicks. A frazzled adult mathematician's huge ecstatic eye seen THROUGH a triangular gap made by the last piece of a solid interlocking impossible triangle on a cluttered desk. Shape and eye in lower middle. Warm ivory chalk dust in a green blackboard room. Russet skin, icy blue geometric edges, expressionist pastel and charcoal.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "fd615c35bee70f81e504f3883a90e20cde6b2f54b711682254cc69d706f4f8be",
+        "generatedOn": "2026-12-12",
+        "sha256": "0f385e3423783542299a4f9bc032da1bc81cf8cb890b05b8152f806b84ff5d1f",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "complete heads clear of the title overlay",
-          "no recurring protagonist"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_004_theorem-proof.png",
@@ -10779,19 +10775,19 @@
       "trashCost": null,
       "sourceText": "*Do 2 Net damage.\n*Trace 5 - If trace is successful, give Runner a Baskerville counter. Each counter does 2 Net damage at the start of each run. Runner may remove a Baskerville counter by taking an action to spend [3].\n*End the run.\n\nIf Runner has used a noisy icebreaker during this run, the cost to rez Baskerville is reduced by [5].",
       "localizedRulesText": "*Verursache 2 Netzwerkschaden.\n*Trace 5 – Bei Erfolg erhält der Runner einen Baskerville-Counter. Jeder Counter verursacht zu Beginn jedes Runs 2 Netzwerkschaden. Für eine Aktion und [3] darf er einen Baskerville-Counter entfernen.\n*Beende den Run.\n\nDie Rezkosten von Baskerville sinken um [5], wenn der Runner in diesem Run einen auffälligen Icebreaker genutzt hat.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Baskerville. Scene: A large spectral-looking mechanical hound with black iron ribs, translucent blue armor plates and cold white eyes waits dormant in a misty corporate service hall; clearly defined whole canine head and body.\nComposition: Landscape 3:2. Medium-wide composition with ample real environment around the main subject. Reserve the entire upper 24 percent of the image for textured scene background, with every head, ear, helmet and essential object detail lower. Keep essential details within the central 70 percent of the width and above the bottom 10 percent. A title will cover the upper part of this illustration. The subject must remain clear at small card size without filling the whole image.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, clean readable silhouettes, industrial corporate noir and surreal network metaphor. Controlled cinematic light, quiet readable surroundings, coherent original design. Fill every pixel with the continuous illustrated environment, including all upper corners. No black bars, empty strips, letterboxing, borders, frames, logos, readable text, numbers, watermarks or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. A 1994 experimental raytraced still made from just a few primitives. A gothic guard dog assembled from BLACK GLASS billiard spheres and a long tapered wedge with a hole in it instead of a head. Unnervingly canine stance. It faces us, bends down to sniff a single bright yellow sound ripple on the floor, shoulders towering. One little scarlet point deep in the wedge. Dog in middle distance, FULL body in central half of the width, legs wide, head directly under its shoulders. Bright cool blue horizon in empty gradient sky high over the dog, one endless dull check plane. Tilted floor level perspective. Strange hard-edged shadows, sparse low polygon shapes, faceted joint, artificial highlights, primitive Phong smoothing, dithered VGA colours. Glossy weird mathematical emptiness. No ink, no painting, no photorealism.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "65f087a0e36928ed921b996ca0b828b1b282e9e1a5b9debd51155ccaa0bd9c29",
+        "generatedOn": "2026-12-12",
+        "sha256": "16a757f0c4e5b3ea2b336a9b662e83e5d2cccccbe370c7db6575c49ffe99ca6e",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_005_baskerville.png",
@@ -10823,19 +10819,19 @@
       "trashCost": null,
       "sourceText": "*Do 4 Net damage.\n*Runner cannot break any subroutines on the next piece of ice encountered during this run.\n\nIf Runner has used a noisy icebreaker during this run, the cost to rez Bolter Swarm is reduced by [5].",
       "localizedRulesText": "*Verursache 4 Netzwerkschaden.\n*Der Runner kann keine Subroutine des nächsten ICE brechen, dem er während dieses Runs begegnet.\n\nDie Rezkosten von Bolter Swarm sinken um [5], wenn der Runner in diesem Run einen auffälligen Icebreaker genutzt hat.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Bolter Swarm. Scene: A swarm of eight small steel defense drones with paired discharge prongs circles a heavy industrial data cable; individual sharp silhouettes, dark olive plating and sparing violet arcs.\nComposition: Landscape 3:2. Medium-wide composition with ample real environment around the main subject. Reserve the entire upper 24 percent of the image for textured scene background, with every head, ear, helmet and essential object detail lower. Keep essential details within the central 70 percent of the width and above the bottom 10 percent. A title will cover the upper part of this illustration. The subject must remain clear at small card size without filling the whole image.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, clean readable silhouettes, industrial corporate noir and surreal network metaphor. Controlled cinematic light, quiet readable surroundings, coherent original design. Fill every pixel with the continuous illustrated environment, including all upper corners. No black bars, empty strips, letterboxing, borders, frames, logos, readable text, numbers, watermarks or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. A vicious swarm of copper winged insect automatons hatched from a crack in the virtual sky. One large angular wasp hurtling down toward us, bright hooked legs and glass wings, dozens receding on a spiral behind it. Brilliant golden ochre against violet, sharp graphic comic inks with airbrushed shadows.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "8239a5681bcd76e26eff5f444d87be437d78c2686804e6f6b6caa4200e87a0a2",
+        "generatedOn": "2026-12-12",
+        "sha256": "5a644193325793404de66ae2914bdf3f27def7ba35dfe897ac45dc453c793c90",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_006_bolter-swarm.png",
@@ -10867,19 +10863,19 @@
       "trashCost": null,
       "sourceText": "*Roll a die. On a 1, do 3 brain damage.",
       "localizedRulesText": "*Wirf einen Würfel. Bei einer 1: Verursache 3 Hirnschaden.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Brain Drain. Scene: A precise neural extraction machine with a glasslike head cradle and two silver collection tubes draws a thin red data filament into a sealed black reservoir; no person, no gore, tangible laboratory apparatus.\nComposition: Landscape 3:2. Medium-wide composition with ample real environment around the main subject. Reserve the entire upper 24 percent of the image for textured scene background, with every head, ear, helmet and essential object detail lower. Keep essential details within the central 70 percent of the width and above the bottom 10 percent. A title will cover the upper part of this illustration. The subject must remain clear at small card size without filling the whole image.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, clean readable silhouettes, industrial corporate noir and surreal network metaphor. Controlled cinematic light, quiet readable surroundings, coherent original design. Fill every pixel with the continuous illustrated environment, including all upper corners. No black bars, empty strips, letterboxing, borders, frames, logos, readable text, numbers, watermarks or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. 1994 experimental xerox art. A disturbing photocopy of a HUMAN FACE in pale mint green turned sideways, eyes staring. Its open left half becomes fine horizontal signal lines streaming out toward the left edge, disintegrating to static. Place the single remaining black eye precisely IN THE MIDDLE OF THE WHOLE IMAGE, nose and lips close by, face taking up less than half the canvas, LOTS of dead black negative space on the right and above it. Optically distorted, coarse toner, a haunting afterimage. No brain, no cables or plumbing, no objects, no blood.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "1d9a03a0504f69916974c71535abd01ed5d4cd674b36c8e840efba788055816a",
+        "generatedOn": "2026-12-12",
+        "sha256": "25341d45299c2997cb39f66433ac7d581f8f7d756bd906cbe088586550d917be",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_007_brain-drain.png",
@@ -10911,19 +10907,19 @@
       "trashCost": null,
       "sourceText": "*Trash a program.\n*End the run.\n\nIf Runner has used a noisy icebreaker during this run, the cost to rez Deadeye is reduced by [5].",
       "localizedRulesText": "*Trashe ein Programm.\n*Beende den Run.\n\nDie Rezkosten von Deadeye sinken um [5], wenn der Runner in diesem Run einen auffälligen Icebreaker genutzt hat.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Deadeye. Scene: A patient original cybernetic sniper with one large optical eye, a quiet steel-blue cloak and a folded precision weapon waits behind a corporate maintenance barrier; entire head and weapon readable.\nComposition: Landscape 3:2. Medium-wide composition with ample real environment around the main subject. Reserve the entire upper 24 percent of the image for textured scene background, with every head, ear, helmet and essential object detail lower. Keep essential details within the central 70 percent of the width and above the bottom 10 percent. A title will cover the upper part of this illustration. The subject must remain clear at small card size without filling the whole image.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, clean readable silhouettes, industrial corporate noir and surreal network metaphor. Controlled cinematic light, quiet readable surroundings, coherent original design. Fill every pixel with the continuous illustrated environment, including all upper corners. No black bars, empty strips, letterboxing, borders, frames, logos, readable text, numbers, watermarks or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. An enormous glass eyeball suspended in an old patinated brass gimbal, iris narrowed to a tiny white pinprick, staring directly at a moth-like little pixel creature caught in its amber cone of light. Close-up on diagonal, dusty maroon machine vault. Hard edged acrylic and spattered sienna, sinister ochre highlights.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "e9a343cc97273880164ae0550b56da22c3c4e5a04694a48b71961ec03f0590eb",
+        "generatedOn": "2026-12-12",
+        "sha256": "22e992d29787feeab88001f238aa8293133b9dcb40dbc4ad5190fb39f0618f87",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_008_deadeye.png",
@@ -10955,19 +10951,19 @@
       "trashCost": null,
       "sourceText": "Dumpster cannot be installed on the Archives.\n*Runner is now encountering the outermost piece of rezzed ice on the Archives, instead of passing Dumpster. The run is now considered to be a run on the Archives. If there is no rezzed ice on the Archives, Runner is considered to have passed the last piece of ice on the Archives.",
       "localizedRulesText": "Installiere Dumpster nicht an dem Archiv.\n\n*Statt Dumpster zu passieren, begegnet der Runner dem äußersten gerezzten ICE des Archivs. Der Run führt nun auf das Archiv. Ohne gerezztes ICE dort gilt das letzte ICE als passiert.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Dumpster. Scene: A huge vertical industrial waste container integrated into a data gateway, open angled chute leading to a different steel corridor and stacked scrap modules nearby; copper, dark green and amber.\nComposition: Portrait 2:3. A narrow vertical card window will show the central 55 percent of the image width. Compose the main barrier or portal along the central vertical axis, with essential shape, faces or mechanisms safely inside that central region. Leave real surrounding environment around it and above it. Keep essential details below the top 20 percent because a title overlays that area.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, clean readable silhouettes, industrial corporate noir and surreal network metaphor. Controlled cinematic light, quiet readable surroundings, coherent original design. Fill every pixel with the continuous illustrated environment, including all upper corners. No black bars, empty strips, letterboxing, borders, frames, logos, readable text, numbers, watermarks or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. Very narrow vertical portrait 1:3. Place every key feature vertically stacked inside CENTRAL 45% of width, from 23% to 82% down, top fifth only natural scenery. A chute to the archives. Looking DOWN through the impossibly deep throat of a wide open green steel dumpster in cyberspace. A cascade of punched cards and obsolete diskettes falls from the open hinged lip into a glowing amber filing cabinet canyon below. Vertically stacked. Filthy green and sulphur orange, gritty comic gouache.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "900941c729ee8f97df5b68420669c3c62e1596f9a18e25af514ddc8b37b0c27b",
+        "generatedOn": "2026-12-12",
+        "sha256": "37a1262a222840061c0dbf5bc3a9a412ea5e1d84e9e39b02f68909c0b461ab56",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_009_dumpster.png",
@@ -10999,19 +10995,19 @@
       "trashCost": null,
       "sourceText": "*If you pay [2], Runner is now encountering the outermost piece of rezzed ice on a data fort of your choice, instead of passing Entrapment. The run is now considered to be a run on that data fort. If there is no rezzed ice on that fort, Runner is considered to have passed the last piece of ice on that fort.",
       "localizedRulesText": "*Du darfst [2] zahlen. Dann begegnet der Runner statt Entrapment zu passieren dem äußersten gerezzten ICE eines Datenforts deiner Wahl. Der Run führt nun dorthin. Ohne gerezztes ICE dort gilt das letzte ICE als passiert.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Entrapment. Scene: A tall corporate access gate conceals articulated mechanical jaws behind inviting pale glass doors, a side passage bends away behind it; tangible steel mechanisms and a clear trapping silhouette.\nComposition: Portrait 2:3. A narrow vertical card window will show the central 55 percent of the image width. Compose the main barrier or portal along the central vertical axis, with essential shape, faces or mechanisms safely inside that central region. Leave real surrounding environment around it and above it. Keep essential details below the top 20 percent because a title overlays that area.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, clean readable silhouettes, industrial corporate noir and surreal network metaphor. Controlled cinematic light, quiet readable surroundings, coherent original design. Fill every pixel with the continuous illustrated environment, including all upper corners. No black bars, empty strips, letterboxing, borders, frames, logos, readable text, numbers, watermarks or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. Very narrow vertical portrait 1:3. Place every key feature vertically stacked inside CENTRAL 45% of width, from 23% to 82% down, top fifth only natural scenery. Entrapment: a golden doorway appears deep in a purple corridor. Its sides are folding concertina brass cage ribs, closing behind a small turquoise adult avatar stepping inside. Vertically align the portal, converging ribs and figure like a carnivorous flower. Looking up. Baroque pen lines and purplish ink wash.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "0e84b98ef9ee9d6fbaaf63eb2c233ea51192de4c67a38631f02a05e5aa681108",
+        "generatedOn": "2026-12-12",
+        "sha256": "9a3951bffc34b362d99bd97a9c2fe6260dd8d834e075f0fdff5e2613b686e11d",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_010_entrapment.png",
@@ -11043,19 +11039,19 @@
       "trashCost": null,
       "sourceText": "Rezzing Glacier costs 1 agenda point, in addition to the normal cost.\n*End the run.\n*End the run.\n\n[1]: Move Glacier to the outermost position of any other data fort. Use this ability only at the start of a run. You may use this ability even if Glacier is unrezzed, in which case, you reveal it.",
       "localizedRulesText": "Das Rezzen von Glacier kostet zusätzlich 1 Agendapunkt.\n\n*Beende den Run.\n*Beende den Run.\n\n[1]: Versetze Glacier an die äußerste ICE-Position eines anderen Datenforts. Nur zu Beginn eines Runs. Auch ungerezzt darfst du es so versetzen; decke es dann auf.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Glacier. Scene: A towering blue-white glacial wall mounted on enormous industrial sliding tracks, deep ice fractures around dark steel ribs; vertical cold corporate gateway with meaningful surrounding space.\nComposition: Portrait 2:3. A narrow vertical card window will show the central 55 percent of the image width. Compose the main barrier or portal along the central vertical axis, with essential shape, faces or mechanisms safely inside that central region. Leave real surrounding environment around it and above it. Keep essential details below the top 20 percent because a title overlays that area.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, clean readable silhouettes, industrial corporate noir and surreal network metaphor. Controlled cinematic light, quiet readable surroundings, coherent original design. Fill every pixel with the continuous illustrated environment, including all upper corners. No black bars, empty strips, letterboxing, borders, frames, logos, readable text, numbers, watermarks or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. Very narrow vertical portrait 1:3. Place every key feature vertically stacked inside CENTRAL 45% of width, from 23% to 82% down, top fifth only natural scenery. A colossal wall of mobile glacial ice ploughing down an urban canyon, its tall bright cyan face fractured into leaning sheets. One tiny rust-orange abandoned tram below for scale. Ground view looking up, glittering blue shadows, pale peach smog, chunky palette knife impasto and drybrush.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "af9c1e1610c12aaee0b6d22b326c1c5efd76902ab5c8844707f4dbb9c3676438",
+        "generatedOn": "2026-12-12",
+        "sha256": "fd53df1c7f3b1e9fbd8d0fcf0dae82a50ad9f1608e97bd74c9694daef70798b1",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_011_glacier.png",
@@ -11087,19 +11083,19 @@
       "trashCost": null,
       "sourceText": "*Trash a program.\n*End the run.\n\nIf Runner has used a noisy icebreaker during this run, the cost to rez Imperial Guard is reduced by [5].",
       "localizedRulesText": "*Trashe ein Programm.\n*Beende den Run.\n\nDie Rezkosten von Imperial Guard sinken um [5], wenn der Runner in diesem Run einen auffälligen Icebreaker genutzt hat.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Imperial Guard. Scene: An imposing original imperial-style cybernetic guard in white and crimson ceremonial armor holds a long steel polearm before a corporate vault; no franchise design or insignia, complete helmet and body visible.\nComposition: Landscape 3:2. Medium-wide composition with ample real environment around the main subject. Reserve the entire upper 24 percent of the image for textured scene background, with every head, ear, helmet and essential object detail lower. Keep essential details within the central 70 percent of the width and above the bottom 10 percent. A title will cover the upper part of this illustration. The subject must remain clear at small card size without filling the whole image.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, clean readable silhouettes, industrial corporate noir and surreal network metaphor. Controlled cinematic light, quiet readable surroundings, coherent original design. Fill every pixel with the continuous illustrated environment, including all upper corners. No black bars, empty strips, letterboxing, borders, frames, logos, readable text, numbers, watermarks or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. Virtual palace security, a whole IMPERIAL GUARD made out of one folded surface. Sharp repeating zigzag of eight identical, flat red human profiles like a concertina cut-paper army along a vanishing line to the left, paper thin, each with a square chin, a long nose and a horizontal slit of yellow for an eye. Nearest profile at lower centre folds around to stare directly at us. Entire image made of hard blocks of black, dark oxblood, vermilion and slightly dirty buff, tiny yellow eyes. Empty geometric space, menacing political silkscreen. No weapons, no paint texture.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "a621117e86c9becf195538f46e06f578fe56cfe195b6e99a2b1b448a72bffdd1",
+        "generatedOn": "2026-12-12",
+        "sha256": "42388cfd1c4892d268bd78742195e0305c8b6c31929a69f005d25d5baa2a3e3d",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_012_imperial-guard.png",
@@ -11131,19 +11127,19 @@
       "trashCost": null,
       "sourceText": "*End the run, and trash Puzzle at end of turn.\n*End the run, and trash Puzzle at end of turn.",
       "localizedRulesText": "*Beende den Run und trashe Puzzle am Zugende.\n*Beende den Run und trashe Puzzle am Zugende.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Puzzle. Scene: A tall precision puzzle door assembled from large sliding metal blocks and three nested mechanical key slots, aged bronze against cool blue concrete; clear physical security gate.\nComposition: Portrait 2:3. A narrow vertical card window will show the central 55 percent of the image width. Compose the main barrier or portal along the central vertical axis, with essential shape, faces or mechanisms safely inside that central region. Leave real surrounding environment around it and above it. Keep essential details below the top 20 percent because a title overlays that area.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, clean readable silhouettes, industrial corporate noir and surreal network metaphor. Controlled cinematic light, quiet readable surroundings, coherent original design. Fill every pixel with the continuous illustrated environment, including all upper corners. No black bars, empty strips, letterboxing, borders, frames, logos, readable text, numbers, watermarks or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. Very tall portrait 1:3. A narrow, inexhaustible puzzle wall covered in matte ivory interlocking plaster casts of human faces, mouths and eyes fitted together like a relief. One missing triangular fragment opens deep unlit space under an eye in the middle. View nearly flat-on. A strip of harsh orange side light cuts across the anaemic faces. Stippled black shadows, unsettling dark surreal charcoal drawing with wax crayon. Centre vertical strip holds the essential eye and void. NO jigsaw pieces or words.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "842d80130c488d912ba872d32e1d6b25c56dc980b5acc71dc0f548f8de5dff10",
+        "generatedOn": "2026-12-12",
+        "sha256": "64fc0cbebda1541490ed3001c36f7a61e05f51f9766225f44da3aadc9ebb711d",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_013_puzzle.png",
@@ -11175,19 +11171,19 @@
       "trashCost": null,
       "sourceText": "Install only on R&D or HQ.\n*Instead of passing Trapdoor, the Runner encounters the outermost rezzed ICE on a subsidiary data fort you choose. The run is now on that fort. If it has no rezzed ICE, the Runner is considered past its last ICE. The Runner automatically breaks this subroutine if there are no subsidiary data forts.",
       "localizedRulesText": "Installiere Trapdoor nur an F&E oder HQ.\n\n*Statt Trapdoor zu passieren, begegnet der Runner dem äußersten gerezzten ICE eines Neben-Datenforts deiner Wahl. Der Run führt nun dorthin. Ohne gerezztes ICE dort gilt das letzte ICE als passiert. Ohne Neben-Datenforts bricht der Runner diese Subroutine automatisch.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Trapdoor. Scene: A vertical data passage whose floor opens into a deep square trapdoor, a heavy hinged steel plate and a second remote doorway visible below; coherent industrial architecture and amber warning light without symbols.\nComposition: Portrait 2:3. A narrow vertical card window will show the central 55 percent of the image width. Compose the main barrier or portal along the central vertical axis, with essential shape, faces or mechanisms safely inside that central region. Leave real surrounding environment around it and above it. Keep essential details below the top 20 percent because a title overlays that area.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, clean readable silhouettes, industrial corporate noir and surreal network metaphor. Controlled cinematic light, quiet readable surroundings, coherent original design. Fill every pixel with the continuous illustrated environment, including all upper corners. No black bars, empty strips, letterboxing, borders, frames, logos, readable text, numbers, watermarks or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. Very narrow vertical portrait 1:3. Place every key feature vertically stacked inside CENTRAL 45% of width, from 23% to 82% down, top fifth only natural scenery. Vertical bird's eye view. A hinged square of black and white tiled floor springs open beneath one startled little orange runner avatar, tumbling head over heels down a jade lift shaft to an entirely different tiny city below. Stack open hatch, figure, city. Clean angular graphic novel inks, heavy shadows.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "1e69b15e891da1fbb32c0ecbc3c143faa6cce73f2e4a2106b49cffa29bfc04ab",
+        "generatedOn": "2026-12-12",
+        "sha256": "4934fb5735114b4508e25980b9d3ae446963d0d80de202f85df8e4fbe8f7f5c9",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_014_trapdoor.png",
@@ -11219,19 +11215,19 @@
       "trashCost": null,
       "sourceText": "*If you pay [2], Runner is now encountering the outermost piece of rezzed ice on a data fort of your choice, instead of passing Vortex. The run is now considered to be a run on that data fort. If there is no rezzed ice on that fort, Runner is considered to have passed the last piece of ice on that fort.",
       "localizedRulesText": "*Du darfst [2] zahlen. Dann begegnet der Runner statt Vortex zu passieren dem äußersten gerezzten ICE eines Datenforts deiner Wahl. Der Run führt nun dorthin. Ohne gerezztes ICE dort gilt das letzte ICE als passiert.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Vortex. Scene: A tall circular vortex gate formed by spiral steel shutters around a deep luminous blue tunnel, physical gears and cables rather than an abstract diagram; strong vertical portal silhouette.\nComposition: Portrait 2:3. A narrow vertical card window will show the central 55 percent of the image width. Compose the main barrier or portal along the central vertical axis, with essential shape, faces or mechanisms safely inside that central region. Leave real surrounding environment around it and above it. Keep essential details below the top 20 percent because a title overlays that area.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, clean readable silhouettes, industrial corporate noir and surreal network metaphor. Controlled cinematic light, quiet readable surroundings, coherent original design. Fill every pixel with the continuous illustrated environment, including all upper corners. No black bars, empty strips, letterboxing, borders, frames, logos, readable text, numbers, watermarks or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. Very narrow vertical portrait 1:3. Place every key feature vertically stacked inside CENTRAL 45% of width, from 23% to 82% down, top fifth only natural scenery. A violently twisting vertical waterspout of torn cobalt ribbon and white wireframe squares in virtual space, funnelling into a tiny glowing tangerine exit ring below. A single tiny yellow silhouette dragged around the throat. Dramatic tilt, deep indigo, early computer graphics mixed with vigorous acrylic brushwork.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "66b1883240a2c45df4276595787675046728c003e37db7056820f2ef4889ee74",
+        "generatedOn": "2026-12-12",
+        "sha256": "0a9e9522f6d68dbd8d5819a146bc89e7ab7472ba3ac095fc485e882031385b30",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_015_vortex.png",
@@ -11258,20 +11254,19 @@
       "playCost": 4,
       "sourceText": "Play only if Runner is tagged. Runner's MU is reduced by 2 until end of turn.",
       "localizedRulesText": "Spiele diese Karte nur, falls der Runner getaggt ist. Die MU des Runners wird bis zum Ende des Zuges um 2 reduziert.",
-      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character.\nPrimary request: Schlechte Zeiten. A hostile digital virus made tangible: black octagonal crystalline growth constricts a pair of bright memory banks, squeezing their light into thin broken slits. Electrical filaments struggle beneath the dark shell. Medium-wide surreal technical still life, deep indigo, vivid magenta and acid lime, strong simple silhouette readable on a small card. No people, faces, humanoid robots, lettering or interface overlays.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent of the width and middle 50 percent of the height, surrounded by real environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a card title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no recurring protagonist, no pale young woman with a short dark bob, no readable text, numbers, logos, watermarks, borders, card frames, black bars, collage, official card imagery or UI overlays. Opaque background.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Badtimes. A lanky adult runner with a shaved temple looks aghast as two solid glowing orange memory modules inside his open battered cyberdeck melt and droop like soft cheese. Visually link his face with the melting innards, seen over the workbench, flophouse blinds, lime cast shadows, distressed satirical magazine inks.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "e84a832070827cab1aad42019e47c23127b103cf390e1be30113bd502b39746a",
+        "generatedOn": "2026-12-12",
+        "sha256": "940e55cc22f8e5c0c74413ad0c7f424f64d8015e3b2b2ee12fb7172e845e0f4d",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay",
-          "no recurring protagonist"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_016_badtimes.png",
@@ -11298,20 +11293,19 @@
       "playCost": 0,
       "sourceText": "Draw five cards, then shuffle a card stored in HQ into R&D.\n\nPlaying a double operation costs two consecutive actions this turn instead of one.",
       "localizedRulesText": "Ziehe fünf Karten und mische dann eine Karte aus dem HQ in F&E.\n\nDas Ausspielen einer Doppeloperation kostet in diesem Zug zwei aufeinanderfolgende Aktionen statt einer.",
-      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character.\nPrimary request: Konzernrochade. Five sealed translucent project-file trays move through a large S-shaped corporate routing conveyor while one selected physical data cartridge is returned on a separate spiral rail to a deep archive carousel. Make the rearranging movement clear through tangible machinery. Wide technical interior, off-white, graphite and soft violet light. No people, faces, readable labels, card illustrations or UI overlays.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent of the width and middle 50 percent of the height, surrounded by real environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a card title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no recurring protagonist, no pale young woman with a short dark bob, no readable text, numbers, logos, watermarks, borders, card frames, black bars, collage, official card imagery or UI overlays. Opaque background.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Corporate shuffle. Seen obliquely from above, floors of a skyscraper slide out sideways like drawers in a filing cabinet, carrying bewildered little grey employees at office desks. A giant pinstriped cuff nudges a drawer back. Dawn Manhattan-like skyline, cobalt glass, salmon pink clouds, tight geometric editorial gouache and airbrush.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "47c2ec401ff9080e483c2177d25a909fda580a27cbfb1c7b06bf353317600624",
+        "generatedOn": "2026-12-12",
+        "sha256": "7428e0c3962f003ff5c80ed741e60eacbd9293df6aacf2371d151284a027df02",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay",
-          "no recurring protagonist"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_017_corporate-shuffle.png",
@@ -11338,20 +11332,19 @@
       "playCost": 0,
       "sourceText": "Search the archives for any number of ice cards. Show those cards to Runner, then store them in HQ.\n\nPlaying a double operation costs two consecutive actions this turn instead of one.",
       "localizedRulesText": "Durchsuche das Archiv nach beliebig vielen ICE-Karten. Zeige diese Karten dem Runner und nimm sie ins HQ.\n\nDas Ausspielen einer Doppeloperation kostet in diesem Zug zwei aufeinanderfolgende Aktionen statt einer.",
-      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible materials, restrained brushwork and cinematic lighting. This is a separate incident with its own composition and palette, not a series starring a recurring character.\nPrimary request: Rückgewinnungsprojekt. A remote salvage crane retrieves intact server-defense monoliths from an underwater industrial scrapyard. Several angular ice-like computer towers rise through drifting silt in the grasp of articulated recovery clamps, revealing preserved circuitry under corroded shells. Wide environment, aqua blue water, pale shafts of light and small coral-colored mechanical accents. All key shapes centered for a shallow card crop, no humans, faces, lettering or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. Keep complete heads, hands, important objects and decisive details within the central 65 percent of the width and middle 50 percent of the height, surrounded by real environmental breathing room. Reserve the entire upper 25 percent for scene background only, because a card title will cover it. Never frame essential objects close to edges. Constraints: original artwork only; no recurring protagonist, no pale young woman with a short dark bob, no readable text, numbers, logos, watermarks, borders, card frames, black bars, collage, official card imagery or UI overlays. Opaque background.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Reclamation project. A battered magnetic crane hoists a huge sleeping, mossy, archaic bronze watchdog head with trailing cables out of a flooded scrapyard of obsolete computers. Droplets glittering. Wide low view, burnt umber wreckage under cold mist, expressive oil, single green eye sputters to life.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "17428b28ecb8d251907bdb41d7882f3d8c69ee4f470216c7ce89f5149405f52f",
+        "generatedOn": "2026-12-12",
+        "sha256": "8af4188c6104e37c808680cfc6e3d63887e4f5d87cad0f6a2a3c10117330a84e",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay",
-          "no recurring protagonist"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_018_reclamation-project.png",
@@ -11377,19 +11370,19 @@
       "trashCost": 2,
       "sourceText": "After Runner makes a successful run, you may have Runner shuffle his or her hand into his or her stack and then draw as many cards as he or she had before.",
       "localizedRulesText": "Nach einem erfolgreichen Run darfst du den Runner seine Hand in seinen Stack mischen und anschließend ebenso viele Karten ziehen lassen, wie er zuvor auf der Hand hatte.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Indiscriminate Response Team. Scene: An original corporate response team in heavy dark tactical armor redirects a group of distant network workers through a secure industrial checkpoint, all foreground helmets complete, cold red warning light, no violence shown.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep essential objects, complete faces and heads in the central 70 percent of the width and middle 50 percent of the height. Reserve the entire upper 25 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components need clear breathing room and must remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with continuous illustrated environment, including upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. In a cramped apartment a crew of corporate recovery men in matching sunflower yellow rubber coats casually upend every desk drawer together. One stocky adult operative in convex black goggles shaking tangled diskettes and socks out of a drawer into camera. Skewed view, indigo walls, harsh yellow, black humorous comic inks, no weapons.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "dc6826e4d1fcf98d2e742ac4497400fdfe0302d90806ec3baaf2390b0f4068f6",
+        "generatedOn": "2026-12-12",
+        "sha256": "2bcabfe2dca202bafac220b7d86216469f451ee3b312ebc67d437c82b6c6b23a",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_019_indiscriminate-response-team.png",
@@ -11415,20 +11408,19 @@
       "trashCost": 6,
       "sourceText": "Runner must pay [1], in addition to the normal cost, to use each subroutine of a noisy icebreaker during runs on this fort.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
       "localizedRulesText": "Für jede Subroutine eines auffälligen Icebreakers, die der Runner während eines Runs auf diesen Datenfort nutzt, muss er zusätzlich zu den normalen Kosten [1] zahlen.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur eine Region installiert sein; trashe ältere Regionen.",
-      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Stadtnetz London. An original futuristic London city grid along a broad river, with layered steel bridges, a distant recognizable clock-tower silhouette and dense elegant buildings. Fine physical toll-control gates and service rails link the central bridge to defense terminals on both banks. Wide clear architectural panorama, slate-blue river, pale grey stone and restrained gold street lights. Keep the decisive bridge and tower complete and below the upper third; no readable clock numerals, people, labels or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. London City Grid: high oblique aerial of future London. Tower Bridge crossing the Thames carries thick bundles of luminous red cables between its unmistakable two gothic towers like harp strings. Circular noise waves ripple on the petrol green water beneath, fog, thin sepia ink and watercolour with scarlet gouache.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "51bcdf3b2f9f26820e6219095cc1f00f31451d3ede28d8aa98cce93c4918df9f",
+        "generatedOn": "2026-12-12",
+        "sha256": "64cea510b9b8ba641d5740fe8f00833074121b3c37077673c638f9b4ec5f73cf",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "complete heads clear of the title overlay",
-          "no recurring protagonist"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_020_london-city-grid.png",
@@ -11454,19 +11446,19 @@
       "trashCost": 1,
       "sourceText": "At the start of each of your turns, you may roll a die for each run Runner made during his or her last turn. For each 1, give Runner a tag.",
       "localizedRulesText": "Zu Beginn jedes eigenen Zuges darfst du für jeden Run des Runners in seinem letzten Zug einen Würfel werfen. Für jede 1 erhält der Runner einen Tag.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Satellite Monitors. Scene: A detailed original orbital surveillance satellite with a large central sensor lens and folded metallic panels above a dense illuminated future city, quiet blue planet horizon and distant receiver station.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep essential objects, complete faces and heads in the central 70 percent of the width and middle 50 percent of the height. Reserve the entire upper 25 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components need clear breathing room and must remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with continuous illustrated environment, including upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.\n\nComposition edit: Use case: precise-object-edit. Edit target: the supplied original satellite illustration. Change only the composition: pull the camera back about 15 percent and recenter the entire satellite horizontally. Both complete solar-panel wings, their outer corners, the antennas and the sensor body must fit comfortably inside the central 65 percent of the canvas width, with generous real illustrated environment around them. Keep the satellite below the upper 25 percent title-overlay zone. Preserve the satellite's original design, lighting, materials, lens, futuristic city, planet horizon and receiver-station setting. Landscape 3:2, continuous full-bleed scene in every corner. No text, numbers, logos, borders, black bars, frames or UI. Do not generate a card frame; artwork only.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. A drab beige office seen from high in the corner through a circular fisheye security camera. One lonely dark-suited desk worker holds up a little pocket mirror squarely at the viewer. In the mirror, instead of his own face, a great blue and white planet Earth is looking back. Pale green monochrome 1992 closed circuit video still, dusty phosphor streaks in near black corners. Earth the sole spot of colour, at centre. Real mundane clutter. Creepy institutional surveillance, documentary photographic quality. No timestamp or overlay.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "6fcde1795fbfc73faf18e1fc1439714c6a5d2edf75bd94b567da02bc34cdc55b",
+        "generatedOn": "2026-12-12",
+        "sha256": "a443c83f44e80fd55a6de880657d22b5caf8dfc6d8555626e6a3fde7570637db",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_021_satellite-monitors.png",
@@ -11492,20 +11484,19 @@
       "trashCost": 0,
       "sourceText": "Install Self-Destruct only in a subsidiary data fort.\n\n[T]: Trash all other cards installed in or on this data fort. Do 1 Net damage for each card successfully trashed in this way. Use this ability only when Runner accesses Self-Destruct.",
       "localizedRulesText": "Installiere Selbstzerstörung nur in einem Neben-Datenfort.\n\n[T]: Trashe alle anderen Karten, die in oder an diesem Datenfort installiert sind. Füge für jede so erfolgreich getrashte Karte 1 Netzwerkschaden zu. Nur beim Zugriff des Runners auf Selbstzerstörung.",
-      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Selbstzerstörung. A concealed self-destruct assembly inside an armored subsidiary server vault: a central red-lit release mechanism is wired to several small demolition charges mounted around intact rack housings. One protective panel has slid aside, exposing the trap at the moment of discovery. Medium-wide crisp industrial scene, gunmetal, ceramic white and controlled crimson light. No explosion victims, humans, faces, gore, countdown numbers, lettering or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Self-destruct. A black skyscraper in cyberspace unzips itself from the middle outwards in an eruption of luminous square fragments that leave an exact hollow tower silhouette. Dramatic worm's-eye city perspective. White-hot centre, carmine and purple-black. Early digital dithering with slashing acrylic marks.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "3b5dbf6b7886a0e1a8d7256575ce71b686f3afda5a713457f47e679350c0d053",
+        "generatedOn": "2026-12-12",
+        "sha256": "030ec3eef43f2b0f6804e75b104644f5266e106eaad715efcba97a6903f93a6f",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "complete heads clear of the title overlay",
-          "no recurring protagonist"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_022_self-destruct.png",
@@ -11531,20 +11522,19 @@
       "trashCost": 5,
       "sourceText": "When Runner accesses Shock Treatment, trash all pieces of hardware and two programs. Ignore this effect unless Runner has four or more tags.",
       "localizedRulesText": "Greift der Runner auf Schocktherapie zu, trashe alle Hardwarekarten und zwei Programme. Ignoriere diesen Effekt, falls der Runner weniger als vier Tags hat.",
-      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Schocktherapie. A high-voltage corporate hardware trap inside a clean enclosed laboratory cage. Sharp violet arcs leap between insulated rings around abandoned cyber-hardware pieces and two opaque program cartridges on a metal workbench, destroying only machines. Medium-wide technical scene with the complete central apparatus safely centered, bright silver, deep purple and cold white sparks. No human patients, faces, bodies, injury, gore or medical signage.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Shock treatment. In a grungy electronics repair booth a violent fork of white static leaps from a neural headband to a bundle of suddenly ejected smoking circuit boards. Staccato motion, close profile of the chair with headset empty, midnight blue and cold mint light, jagged black pen strokes and opaque white ink.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "9b3b164bc85bcb4bb623127596286376d6519afcbe300197ed4de9ef91f982dc",
+        "generatedOn": "2026-12-12",
+        "sha256": "20fd3f70379fd14bf61dc8414864087199e89e918729009abc47ffa394643da0",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "complete heads clear of the title overlay",
-          "no recurring protagonist"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_023_shock-treatment.png",
@@ -11570,20 +11560,19 @@
       "trashCost": 0,
       "sourceText": "[3], [T]: Choose a piece of ice. That ice's strength is doubled until end of turn. If this would raise the ice's strength above 10, its strength becomes 10.",
       "localizedRulesText": "[3], [T]: Wähle ein ICE. Verdopple seine Stärke bis zum Ende des Zuges. Würde sie dadurch über 10 steigen, beträgt sie stattdessen 10.",
-      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Sterdroid. An original massive nonhuman security droid receives a temporary power injection from a compact copper-and-green nanite booster unit. Its angular armored limbs brace inside a workshop gantry while bright energy flows through a clearly visible physical coupling. The entire important head housing, power coupling and upper limbs are centered with generous space around them. Medium-wide scene, graphite armor, copper pistons and vivid emerald-magenta highlights. No human faces, franchise robots, text or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. A bodybuilder made of just huge inflated shiny green rubber balloon muscles in virtual reality. A tiny pathetic wind-up robotic head wedged between the ridiculous bulging shoulders, a single white plastic valve. Worm's eye detail on robot face and two bulging arms, against a bare magenta to charcoal gradient. Render like an uncanny crude 1993 raytraced student animation still, smooth specular spheres intersecting, low resolution mapped chrome, hard black shadows, deadpan wit. No brush marks, no fine details.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "2b7a8adce2f04e91918bcf0b1ea37274df987dcafd70ca242eef198b95a16f73",
+        "generatedOn": "2026-12-12",
+        "sha256": "49900616d8a8aeff4d437e731a86322dffee6f8cce8a68a5f3a44c7c0afe468d",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "complete heads clear of the title overlay",
-          "no recurring protagonist"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_024_sterdroid.png",
@@ -11609,19 +11598,19 @@
       "trashCost": 4,
       "sourceText": "Whenever you draw one or more cards, draw an extra card. Then place one of the drawn cards on the bottom of R&D.\n\n(Only one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.)",
       "localizedRulesText": "Immer wenn du eine oder mehrere Karten ziehst, ziehe eine zusätzliche Karte. Lege dann eine der gezogenen Karten unter F&E.\n\n(Es darf nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.)",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Strategic Planning Group. Scene: An original corporate strategy team around a deep oval planning table with several physical project dossiers and a lower archive return slot, complete faces, restrained bronze and blue executive chamber.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep essential objects, complete faces and heads in the central 70 percent of the width and middle 50 percent of the height. Reserve the entire upper 25 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components need clear breathing room and must remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with continuous illustrated environment, including upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Strategic planning group. View from underneath a glass conference table looking up at three highly individual older corporate planners in charcoal suits peering down with suspicion at a single translucent amber pawn passing between them on the glass. Convex distortion. Ochre and bottle green, caricatured tempera with broad planes.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "2c7fb9ce174b024beca35f985784dd102e0db82027380a268d91bb053c2c19c0",
+        "generatedOn": "2026-12-12",
+        "sha256": "2a1c18db6d78b2d3c81c84fbee39723d7c1d1b80fe8d1cbdf8c6ae86bdc939f3",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_025_strategic-planning-group.png",
@@ -11647,20 +11636,19 @@
       "trashCost": 3,
       "sourceText": "At the start of each run on this data fort, Runner loses [X], where X is equal to the number of tags Runner has.",
       "localizedRulesText": "Zu Beginn jedes Runs auf diesen Datenfort verliert der Runner [X], wobei X seiner Anzahl an Tags entspricht.",
-      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept illustration, crisp tangible materials, restrained fine painterly texture, readable strong silhouettes and cinematic lighting. This is a separate card with its own subject, composition and palette, not a series starring a recurring character. Avoid heavy blur, fog veils and abstract diagrams of game effects.\nPrimary request: Straßen-Vollstrecker. A formidable original four-legged street enforcement robot blocks a rain-slick corporate boulevard. Its low black-and-copper armored chassis carries a broad sensor crown and a precise amber scanner aimed at several tiny unmarked tracking beads caught in its inspection gate. Wide low-angle street view with the complete central robot and its sensor crown safely away from every edge. Wet steel, copper, orange road light and indigo night. No recurring human protagonist, skull face, words or logos.\nComposition: landscape 3:2, full-bleed continuous illustrated environment in every corner. The upper 30 percent must contain only real background architecture or sky because a card title overlaps this area. For people, keep the COMPLETE head including hair strictly between 38 and 58 percent of the total image height; hands and all decisive details stay between 42 and 75 percent. Keep every essential subject inside the central 65 percent of the image width, with generous real environmental breathing room on all sides. Medium-wide framing, no cropped heads, hats, hands or crucial machinery, no close portrait. Large object motifs must also remain clear of the upper third and all edges.\nConstraints: no recurring protagonist and no pale young woman with a short dark bob. No readable text, numbers, logos, watermarks, borders, card frames, black bars, empty margins, collage, official card imagery or UI overlays. One opaque image only.\nThumbnail readability: one unmistakable focal object or person, strong silhouette, crisp light-dark separation and a deliberate limited palette with one memorable accent. Preserve material color; avoid a uniform muddy brown, grey-green or teal wash. This card must be individually recognizable among other cards at small size.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. A gigantic shadow of a man in a long coat extends across a pale empty train platform like a hungry hand. The black SHADOW hand itself is squeezing the last gold coin out of a commuter's wallet. Hands and coin are at picture centre. Very small, lonely commuter bending over on the right, man in coat far back on left. Oppressive deserted fluorescent platform, a single yellow line. Blunt dry woodcut, cream, stark black and yellow. No weapons.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "3cc7fcefead67ab576be8d9c9f12d6fe22647f4a1bdd83e4f7ac9b6e2e5b07f3",
+        "generatedOn": "2026-12-12",
+        "sha256": "ec7812666e72744b8eca448fb740448c5120073651bc4583cf65b45876f00fff",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "complete heads clear of the title overlay",
-          "no recurring protagonist"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_026_street-enforcer.png",
@@ -11686,19 +11674,19 @@
       "trashCost": 8,
       "sourceText": "[1]: Move any number of bits from your bit pool to Protected Resources.\nA: Move any number of bits from Protected Resources to your bit pool.",
       "localizedRulesText": "[1]: Verschiebe beliebig viele Credits aus deinem Vorrat auf Protected Resources.\n\nA: Verschiebe beliebig viele Credits von Protected Resources in deinen Vorrat.",
-      "artPrompt": "Use case: stylized-concept. Asset type: original illustration for a NETGRID cyberpunk strategy card, artwork only. Primary request: Protected Resources. Scene: An isolated corporate reserve vault with stacked dark credit disks in separate transparent armored compartments, a precise deposit and withdrawal conduit, substantial green-black steel and pale gold light.\nComposition: landscape 3:2, medium-wide view with ample real environment around every subject. Keep essential objects, complete faces and heads in the central 70 percent of the width and middle 50 percent of the height. Reserve the entire upper 25 percent for continuous scene background because the card title overlaps this area. Heads, hats, ears and important components need clear breathing room and must remain below this upper zone. Do not frame subjects close to image edges.\nStyle: polished detailed realistic science-fiction concept illustration with restrained painterly finish; sharp tangible materials, readable silhouettes, industrial corporate noir. Fill the entire canvas with continuous illustrated environment, including upper corners. No readable text, numbers, logos, watermarks, borders, black bars, letterboxing, frames or UI overlays. No official card artwork. Generate one image only.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Protected resources. A school of golden metallic credit discs clustered like eggs inside the hard transparent shell of a giant robotic tortoise walking the black sea floor. Low profile, blunt brass head and shell clearly linked, bubbles, columns of light in the Prussian blue abyss. Engraved textures and golden acrylic light.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-03",
-        "sha256": "1d5c7a1f033b88a6b5425a96aa3868c0f8d05e17e87034a19b214d4dff4dc726",
+        "generatedOn": "2026-12-12",
+        "sha256": "96efcbb7150fe5bb0d6080d45ccf19695b50047633b8283de9d1a21c5999f572",
         "constraints": [
           "no official artwork",
           "no official frame",
           "no logos",
           "no readable text in image",
           "full-bleed environment around the subject",
-          "head and essential features clear of the title overlay"
+          "keep the main action clear of the title overlay"
         ]
       },
       "art": "art/onr_classic_053_protected-resources.png",
