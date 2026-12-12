@@ -6990,7 +6990,7 @@ export default function Page() {
           />
         )}
         <div className="barTimes">
-          {side === otherSide && matchClock}
+          {side === otherSide && !payload.playerClock && matchClock}
           <BarClock side={side} />
         </div>
       </div>

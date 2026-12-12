@@ -34,6 +34,8 @@ describe("UI-only match timer helpers", () => {
   it("counts no-limit consumed player time upward without reducing a budget", () => {
     const snapshot = {
       schemaVersion: "player-clock-v1",
+      matchStartedAtMs: 0,
+      serverNowMs: 5_000,
       mode: "none",
       consumedMs: { runner: 30_000, corp: 10_000 },
       decisionOwnerSide: "runner",
@@ -50,6 +52,8 @@ describe("UI-only match timer helpers", () => {
   it("stops both elapsed and remaining time at the last visibility deadline", () => {
     const snapshot = {
       schemaVersion: "player-clock-v1",
+      matchStartedAtMs: 0,
+      serverNowMs: 3_000,
       mode: "player_clock",
       decisionOwnerSide: "runner",
       activityStartedAtMs: 1_000,

@@ -1,12 +1,19 @@
 import type { ApiPlayerClockSnapshot, Side } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
 import {
+  formatMatchTimerDuration,
   formatPlayerClockDuration,
   playerClockIsPaused,
   playerClockLiveConsumed,
   playerClockLiveElapsed,
   playerClockLiveRemaining,
 } from "../../app/match-timer-ui";
+
+export function matchDuration(snapshot: ApiPlayerClockSnapshot, nowMs: number) {
+  return formatMatchTimerDuration(
+    (snapshot.matchFinishedAtMs ?? nowMs) - snapshot.matchStartedAtMs,
+  );
+}
 
 export function PlayerClockStrip({
   snapshot,
@@ -43,11 +50,11 @@ export function PlayerClockStrip({
           clockSide === "runner" ? runnerValueMs : corpValueMs,
         )}
       </span>
-      {isNoLimit ? <small>{t("consumed")}</small> : null}
+      {isNoLimit || side ? <small>{valueLabel}</small> : null}
     </span>
   );
   return (
-    <div
+    <span
       className={`playerClockStrip ${snapshot.warningLevel} ${isNoLimit ? "countUp" : "countDown"}`}
       aria-label={t("ariaLabel", { value: valueLabel, owner: ownerLabel })}
       data-testid="player-clock"
@@ -60,7 +67,7 @@ export function PlayerClockStrip({
           {clock("corp")}
         </>
       )}
-    </div>
+    </span>
   );
 }
 
@@ -83,7 +90,7 @@ export function playerClockGraceDisplay(
     : labels.over;
 }
 
-function playerClockLiveGraceRemaining(
+export function playerClockLiveGraceRemaining(
   snapshot: ApiPlayerClockSnapshot,
   nowMs: number,
 ): number | null {

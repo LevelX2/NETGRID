@@ -187,9 +187,14 @@ Auswahl oder Run-Position. Die Hilfetexte liegen über dem Handfächer.
 
 `MatchClockProvider` versorgt beide Spieleruhren und die gemeinsame
 Anzeige für Match- und Entscheidungszeit mit derselben Zeitbasis.
-Mit Spielerleisten stehen Match- und Entscheidungszeit oben bei der
-gegnerischen Uhr, die eigene Uhr unten. Ohne Spielerleisten zeigt
-`MatchClockCluster` alle Zeiten über dem Spielfeld.
+Mit Spielerleisten stehen die Angaben zur Gegenseite auf breiten
+Bildschirmen mittig. Die Uhren sitzen rechts, oben für die Gegenseite
+und unten für die eigene Seite. Mauszeiger, Tastaturfokus oder Antippen
+öffnen die Zeitdetails mit Matchdauer, laufender Entscheidung und
+Spielerzeit. Bei Zeitlimit kommen Zeitkonto, Verbrauch und Restzeit
+hinzu. Eine laufende Kulanz zählt nur für die entscheidende Seite zur
+Zeit bis zum Ablauf. Ohne Spielerleisten zeigt `MatchClockCluster` alle
+Zeiten über dem Spielfeld.
 
 Im Hochformat bis 600 CSS-Pixel bestimmt der Spielstandsstreifen die
 Anzeige der Spielerleisten. „Auto“ und „Ein“ aktivieren sie, „Aus“ lässt
