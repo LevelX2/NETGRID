@@ -174,6 +174,9 @@ export function assessCorpFortSupportPreparation(
         q.projection.before,
         route.after,
         q.sourceServerId,
+        route.target.exchangedIceInstanceId
+          ? "swap_active_layers"
+          : "whole_board",
       );
       if (!assessment.known) continue;
       const gain =

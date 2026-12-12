@@ -676,7 +676,24 @@ export function corpEconomyDevelopmentCampaigns(
           : (candidate!.costProfile.clickCost as number),
       };
       let payback = assessCorpEconomyAssetPayback(paybackInput);
-      if (!payback || payback.projectedNetCredits <= 0) continue;
+      if (!payback || payback.projectedNetCredits < 0) continue;
+      // Break-even is useful only for an already installed, reusable source
+      // that can repay the entire rez before the next opposing action.
+      if (
+        payback.projectedNetCredits === 0 &&
+        !(
+          phase === "rez" &&
+          cadence === "repeatable_action_income" &&
+          candidate &&
+          !startRezChoiceBinding &&
+          setupCreditCost > 0 &&
+          payback.protectionState === "unprotected" &&
+          payback.riskAdjustedHorizonTurns === 1 &&
+          !reservedScoreServerIds.has(targetServerId) &&
+          payback.unadjustedProjectedCredits > payback.projectedCredits
+        )
+      )
+        continue;
       // The fort's funded path already accounts for the Central rez reserve.
       // A paid setup would change that quote before the Runner gets a turn.
       const maturity =

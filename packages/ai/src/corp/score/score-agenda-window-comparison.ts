@@ -46,6 +46,46 @@ export type CorpAgendaWindowComparison = {
     }
 );
 
+// A four-advance install can span two Runner turns. Reserve every
+// advancement up front and require zero accessible points in the actual
+// first window. Do not infer the result of waiting through a discard.
+export function protectedExtendedInstallWindow(
+  input: AiDecisionInput,
+  action: LegalAction,
+  reservedScoreCredits: number,
+) {
+  const projection = readCorpAgendaInstallRiskProjection(input, action);
+  if (!projection.complete || !projection.runnerWindow.complete) return false;
+  const after = projectedRunnerWindowRisk(
+    input,
+    projection.runnerWindow.projectedView,
+    reservedScoreCredits,
+  );
+  return (
+    after.knowledge === "known" &&
+    after.maximumAccessiblePoints === 0 &&
+    after.servers.some(
+      (s) =>
+        s.serverId === projection.projectedServerId &&
+        s.accessProbability.numerator === 0,
+    )
+  );
+}
+function projectedRunnerWindowRisk(
+  input: AiDecisionInput,
+  view: Omit<AiDecisionInput["playerView"], "legalActions" | "publicEvents">,
+  reservedScoreCredits: number,
+) {
+  return assessCorpAgendaWindowRisk(
+    {
+      ...input,
+      playerView: { ...view, legalActions: [], publicEvents: [] },
+      legalActions: [],
+    },
+    reservedScoreCredits,
+  );
+}
+
 /** Score interprets Defense's access facts; this is neither a protection
  * certificate nor a chooser. Admission and TurnPlanner consume this record. */
 export function compareCorpAgendaInstallWindow(
@@ -88,16 +128,9 @@ export function compareCorpAgendaInstallWindow(
   const before = decisionDerivedValue(input, waitWindowRiskKey, () =>
     assessCorpAgendaWindowRisk(input),
   );
-  const after = assessCorpAgendaWindowRisk(
-    {
-      ...input,
-      playerView: {
-        ...projection.runnerWindow.projectedView,
-        legalActions: [],
-        publicEvents: [],
-      },
-      legalActions: [],
-    },
+  const after = projectedRunnerWindowRisk(
+    input,
+    projection.runnerWindow.projectedView,
     reservedScoreCredits,
   );
   if (before.knowledge !== "known") return unknown(`hq_wait:${before.reason}`);

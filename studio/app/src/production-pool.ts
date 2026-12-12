@@ -39,6 +39,87 @@ export function readConflictFiles(p: CardProduction): string[] | undefined {
   const job = JSON.parse(readFileSync(file, "utf8"));
   return (job.headMergeConflict ?? job.resolution)?.files;
 }
+// Execution slots and Git checkouts have different lifetimes. A failed
+// implementation retains its exact checkout, including the index, ignored
+// files, conflict markers and job.json. Only the execution slot is reusable.
+export function checkoutName(
+  p: Pick<CardProduction, "workerSlot" | "workerCheckout">,
+) {
+  const name = p.workerCheckout ?? "studio-worker-" + p.workerSlot;
+  ensure(
+    /^studio-worker-(?:[123]|reserve-[1-9]\d*)$/.test(name),
+    "PRODUCTION_WORKER_INVALID",
+    "Ungültige Arbeitskopie für die Codeproduktion.",
+    409,
+  );
+  return name;
+}
+
+export function assignCheckout(
+  p: CardProduction,
+  slot: number,
+  orders: { status: string; production?: CardProduction }[],
+) {
+  const held = new Set(
+    orders.flatMap(({ production: other, status }) =>
+      other &&
+      other !== p &&
+      status !== "implemented" &&
+      (other.workerCheckout || other.workerSlot) &&
+      !other.results.some((r) => r.stage === "implementation")
+        ? [checkoutName(other)]
+        : [],
+    ),
+  );
+  if (p.workerCheckout) {
+    ensure(
+      !held.has(checkoutName(p)),
+      "PRODUCTION_WORKER_INVALID",
+      "Die gebundene Arbeitskopie ist bereits einem anderen Auftrag zugeordnet.",
+      409,
+    );
+  } else {
+    let name = [slot, 1, 2, 3]
+      .map((n) => "studio-worker-" + n)
+      .find((n) => !held.has(n));
+    if (!name) {
+      let i = 1;
+      while (held.has("studio-worker-reserve-" + i)) i++;
+      name = "studio-worker-reserve-" + i;
+    }
+    p.workerCheckout = name;
+  }
+  p.workerSlot = slot;
+}
+
+// A reserve checkout is created only for new work. A lost existing job must
+// never be silently rebound to a fresh copy. Git refuses existing branches.
+export async function provisionReserve(
+  p: CardProduction,
+  add: (args: string[]) => Promise<unknown>,
+) {
+  const name = checkoutName(p);
+  if (!name.startsWith("studio-worker-reserve-") || existsSync(p.workspace))
+    return;
+  ensure(
+    path.basename(path.dirname(p.workspace)) === name &&
+      path.basename(p.workspace) === "NETGRID" &&
+      !existsSync(path.join(p.jobDirectory, "job.json")),
+    "PRODUCTION_WORKSPACE_CHANGED",
+    "Die gebundene Arbeitskopie für den Auftrag fehlt.",
+    409,
+  );
+  await add([
+    "worktree",
+    "add",
+    "-q",
+    "-b",
+    "codex/" + name,
+    p.workspace,
+    "HEAD",
+  ]);
+}
+
 export function checkWorker(p: CardProduction) {
   const dir = p.workspace;
   assertSharedProductionRepository(dir);
@@ -48,8 +129,7 @@ export function checkWorker(p: CardProduction) {
     );
   ensure(
     [1, 2, 3].includes(p.workerSlot!) &&
-      git(dir, "branch", "--show-current") ===
-        "codex/studio-worker-" + p.workerSlot &&
+      git(dir, "branch", "--show-current") === "codex/" + checkoutName(p) &&
       common(dir) === common(p.sourceRepository) &&
       realpathSync(dir) !== realpathSync(p.sourceRepository),
     "PRODUCTION_WORKER_INVALID",

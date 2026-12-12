@@ -300,7 +300,7 @@ function exactLegalActionClickCost(action: LegalAction): number | undefined {
   return Number.isSafeInteger(clickCost) ? clickCost : undefined;
 }
 
-function latestCorpMandatoryDrawIndex(input: AiDecisionInput): number {
+export function latestCorpMandatoryDrawIndex(input: AiDecisionInput): number {
   const eventTail = input.eventTail ?? [];
   for (let index = eventTail.length - 1; index >= 0; index -= 1) {
     const event = eventTail[index]!;

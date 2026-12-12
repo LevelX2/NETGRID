@@ -36,7 +36,6 @@ export function programTrashCoverageLosses(
       .filter((ice) => ice.known && ice.rezzed === true)
       .map((ice) => ({ server, ice })),
   );
-  if (!applicable.length) return losses;
   const projections = new Map(
     targets.map((target) => {
       const choice = input.playerView.pendingChoice;
