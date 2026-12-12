@@ -2371,6 +2371,23 @@
         "file": "generated-maintenance-window/maintenance_window_mw-r72-en-14cb78b338cfef23.webp",
         "sha256": "14cb78b338cfef23c862fe50c43938e85c057d659bd269de6ccbc193328b9198"
       }
+    },
+    {
+      "cardId": 1245,
+      "printingId": "maintenance_window_mw-c70",
+      "title": {
+        "de": "Mika Noll, Wareneingang",
+        "en": "Mika Noll, Receiving Clerk"
+      },
+      "artifactHash": "13660944150ee52c436cec21fbca435d13b75d0ccf46ec629e1c010e952a38f6",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c70-de-95a11f3ca14b508d.webp",
+        "sha256": "95a11f3ca14b508dcd24062235e4003858b2164103bd2f0e095033ab07cad124"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c70-en-53c79ae91d5b49ba.webp",
+        "sha256": "53c79ae91d5b49ba9b35998d449500ccd15fc7040a4b8cde79fea3d4849999f0"
+      }
     }
   ]
 }

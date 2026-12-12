@@ -6,6 +6,72 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+## Mika Noll, Wareneingang / Mika Noll, Receiving Clerk (1245, MW-C70): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`13660944150ee52c436cec21fbca435d13b75d0ccf46ec629e1c010e952a38f6`
+und die unveränderte CardSpec mit SHA-256
+`579c8501e891f51e439c368161eb3a1ceb411ac61ed0941275087c95a4d2a860`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-13660944150e.png` beziehungsweise `-en-13660944150e.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der vorhandene Node-Platinenrahmen benötigt keine kartenspezifische
+Anpassung. Bildfenster 676 × 528 Pixel bei x=40/y=42, Regelbeginn
+x=96/y=694, Regelbreite 580 Pixel und Textuntergrenze y=977 bleiben erhalten.
+Deutsch umfasst fünf Zeilen, Englisch vier Zeilen mit jeweils 36 Pixeln
+Arial. Die kleinsten gemessenen Tokens und beide Symbole messen 33,12 Pixel
+und liegen über der Mindestgröße von 28 Pixeln. Die Textunterkanten liegen
+bei y=879,76 und y=835,48; sämtliche Zeilen passen horizontal und bleiben
+oberhalb des Trashgehäuses. Die vollständigen Titel verwenden 50,5 Pixel
+auf Deutsch und 48,5 Pixel auf Englisch; die Typzeilen „Datenknoten“ und
+„Node“ ohne Untertypen verwenden jeweils 33 Pixel.
+
+Rez 1, Trash 3, Aktivierung für 1 Aktion, Ziehen von 3 Karten,
+anschließendes Abwerfen von 2 frei gewählten HQ-Karten und insgesamt
+1 Credit bei mindestens einem so abgeworfenen ICE sind vollständig lesbar.
+Das Aktionssymbol und die schwarze Credit-Münze mit weißer, zentrierter 1
+bleiben deutlich erkennbar. Die lokalisierten Setfußzeilen nennen MW-C70.
+Die aus den Satzzeilen rekonstruierten Texte stimmen exakt mit der
+gebundenen Freigabe und der aktuellen CardSpec überein. Werte und
+Regelinhalt bleiben unverändert; eine Einzigartigkeitsmarkierung wird
+entsprechend der Freigabe nicht ergänzt.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung. Mikas vollständiger Kopf, beide Hände, das gehaltene
+Prüfgerät, die aussortierten Sicherheitsmodule in der roten Wanne und die
+kleine Materialgutschrift im Ausgabefach bleiben in beiden Karten gemeinsam
+erkennbar. Werkstattlicht, Träger und Leitungen setzen die Umgebung
+natürlich hinter der Titelzone fort. Äußere Seitenränder werden beschnitten;
+der generische Ausgabewert `landscape_window_near_full_frame` beschreibt
+keinen nahezu vollständigen Breitenerhalt. Eine Änderung der Bildplatzierung
+ist nicht erforderlich.
+
+Gemeinsamer Rahmenbefund: Der bestehende Node-Kopf zeigt die helle
+Rezkostenziffer 1 über REZ ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt
+sichtbar; diese Karte verwendet den gebundenen Node-Rahmen. Die bezifferte
+Creditnennung im Regeltext erfüllt die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, Symbole,
+Mindestgrößen, Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen
+wurden zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `1f4104bf87096d93fb3556ae80f0a678b58f8e75676cae1ae0f6b20bd86a9d96`
+- EN: `ba0ce1777ebe5c42f28162c7c8a3b837b54a2836d0cfb10db61ba555038b8c7a`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 ## Nuri Fenn, Teileprüfer / Nuri Fenn, Parts Inspector (1244, MW-R72): Layoutprüfung vom 12.12.2026
 
 Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
