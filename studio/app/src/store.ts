@@ -1,4 +1,8 @@
-import { readConflictFiles } from "./production-pool.ts";
+import {
+  assignCheckout,
+  checkoutName,
+  readConflictFiles,
+} from "./production-pool.ts";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
@@ -79,6 +83,7 @@ import type { AgentInput, WorkerOutput } from "./adapter.ts";
 import { WorkerFailure } from "./adapter.ts";
 import {
   ProductionCheckFailure,
+  ProductionMergeConflict,
   sharedCheckFailures,
   bindBlockedChecks,
 } from "./production-checks.ts";
@@ -3254,6 +3259,7 @@ export class StudioStore {
           );
           session.production.parallel = true;
           delete session.production.workerSlot;
+          delete session.production.workerCheckout;
         }
         session.production.results.push({
           stage: binding.productionStage!,
@@ -9070,11 +9076,76 @@ export class StudioStore {
     // writer lock. A successor's generation always fences the previous owner.
     this.ownedDatabaseTransaction(() => {}, "heartbeat");
   }
+  private parkFailedImplementations(state: State, data: BasicDesignState) {
+    if (!this.production?.workerRoot || data.productionPaused) return;
+    const failed = new Map(
+      state.tasks
+        .filter(
+          (t) =>
+            t.status === "failed" &&
+            t.basicDesign?.productionStage === "implementation",
+        )
+        .map((t) => [t.runId, t]),
+    );
+    let changed = false;
+    for (const order of data.sessions) {
+      const p = order.production;
+      const task = failed.get(order.runId);
+      if (
+        !p?.parallel ||
+        !p.workerSlot ||
+        !task ||
+        task.basicDesign?.sessionId !== order.id ||
+        order.status === "implemented" ||
+        p.results.some((r) => r.stage === "implementation")
+      )
+        continue;
+      const slot = p.workerSlot;
+      p.workerCheckout = checkoutName(p);
+      task.productionWorkerSlot = slot;
+      delete p.workerSlot;
+      changed = true;
+      this.event(
+        "production.worker_parked",
+        task.id,
+        `${order.title} wartet auf Klärung. Arbeitskopie ${p.workerCheckout} bleibt gebunden. Platz ${slot} ist frei.`,
+      );
+    }
+    if (changed) this.writeMeta("basic-design", data);
+  }
   private idleSince?: number;
-  private diagnoseQueue(state: State, data: BasicDesignState, active: boolean) {
+  private diagnoseQueue(
+    state: State,
+    data: BasicDesignState,
+    dispatched: boolean,
+  ) {
     if (!this.production?.workerRoot) return;
+    const running = state.tasks.filter((t) => t.status === "running");
+    const busy = running.filter(
+      (t) => t.basicDesign?.productionStage !== "illustration",
+    ).length;
+    const partial = running.length > 0;
+    const ready =
+      partial &&
+      busy < Math.min(3, state.run?.limits.concurrency ?? 0) &&
+      state.tasks.some(
+        (t) =>
+          t.status === "queued" &&
+          t.basicDesign?.productionStage === "implementation" &&
+          data.sessions.some(
+            (o) =>
+              o.runId === t.runId &&
+              o.status === "producing" &&
+              o.production?.sharedWorkspace &&
+              !o.production.savedWork &&
+              !o.production.personalImage,
+          ) &&
+          t.dependsOn.every((id) =>
+            state.tasks.some((d) => d.id === id && d.status === "accepted"),
+          ),
+      );
     const pending =
-      active || data.productionPaused
+      dispatched || data.productionPaused || (partial && !ready)
         ? []
         : data.sessions.filter(
             (o) =>
@@ -9107,13 +9178,19 @@ export class StudioStore {
         .map((t) => o.title + " (" + (t.error?.code ?? t.status) + ")"),
     );
     const reason =
-      "Seit mindestens einer Minute kein ausführbarer Produktionsschritt. " +
+      (partial
+        ? `Seit mindestens einer Minute sind nur ${busy} von ${state.run?.limits.concurrency} Plätzen belegt, obwohl Codeaufträge warten. `
+        : "Seit mindestens einer Minute kein ausführbarer Produktionsschritt. ") +
       (blocked.length
         ? blocked.join(", ")
         : "Belegungen und Abhängigkeiten prüfen.");
     if (prior !== reason) {
       this.writeMeta("production-stall", reason);
-      this.event("production.stalled", null, reason);
+      this.event(
+        partial ? "production.underutilized" : "production.stalled",
+        null,
+        reason,
+      );
     }
   }
   claim(environment: unknown): { task: Task; input: AgentInput } | null {
@@ -9124,6 +9201,7 @@ export class StudioStore {
       if (running.length >= limit + (extraArt ? 1 : 0)) return null;
       // One snapshot per dispatch, even with many queued cards.
       const data = this.basicDesignState();
+      this.parkFailedImplementations(state, data);
       const byRun = new Map(data.sessions.map((order) => [order.runId, order]));
       const runningCount = (run: Run) =>
         state.tasks.filter(
@@ -9201,7 +9279,7 @@ export class StudioStore {
           return selected;
         }
       }
-      this.diagnoseQueue(state, data, running.length > 0);
+      this.diagnoseQueue(state, data, false);
       return null;
     });
   }
@@ -9677,12 +9755,12 @@ export class StudioStore {
       if (production.parallel && task === code && !production.workerSlot) {
         ensure(free, "PRODUCTION_NO_SLOT", "Kein freier Code-Worker.", 409);
         const slot = free;
-        production.workerSlot = slot;
+        assignCheckout(production, slot, data.sessions);
         this.writeMeta("basic-design", data);
         this.event(
           "production.worker_assigned",
           task.id,
-          `Studio-Worker ${slot} für ${basic.title} reserviert.`,
+          `Studio-Worker ${slot} für ${basic.title} reserviert (${production.workerCheckout}).`,
         );
       }
       if (task === code && production.workerSlot)
@@ -9962,9 +10040,10 @@ export class StudioStore {
           );
           assigned.workspace = path.join(
             workerRoot,
-            "studio-worker-" + assigned.workerSlot,
+            checkoutName(assigned),
             "NETGRID",
           );
+          if (task.checkRepair) assigned.requiredCheck = task.checkRepair.args;
           const conflicts = readConflictFiles(assigned);
           if (conflicts) assigned.conflictFiles = conflicts;
         }
@@ -10023,7 +10102,9 @@ export class StudioStore {
                   task.dependsOn.includes(entry.taskId)),
             )
           : [],
-        protocol: basicProtocol(task.basicDesign),
+        protocol:
+          basicProtocol(task.basicDesign) +
+          (task.checkRepair ? "\n" + task.checkRepair.hint : ""),
         relatedOrders: this.basicDesignState()
           .sessions.filter(
             (order) =>
@@ -10609,17 +10690,40 @@ export class StudioStore {
           task.error.code === "AGENT_STREAM_ERROR" &&
           /selected model is at capacity/i.test(message) &&
           delay !== undefined;
-        const conflict =
-          task.error.code === "PRODUCTION_REBASE_CONFLICT" &&
-          !task.conflictRetry &&
+        const data = this.basicDesignState();
+        const order = data.sessions.find(
+          (o) => o.id === task.basicDesign!.sessionId && o.runId === task.runId,
+        );
+        const production = order?.production;
+        const eligible =
           task.basicDesign.productionStage === "implementation" &&
-          this.basicDesignState().sessions.some(
-            (o) => o.runId === task.runId && o.production?.workerSlot,
-          );
-        if (capacity || conflict) {
+          !data.productionPaused &&
+          order?.status === "producing" &&
+          production?.parallel &&
+          production.workerSlot;
+        const conflict =
+          eligible &&
+          check instanceof ProductionMergeConflict &&
+          (task.conflictKeys?.length ?? (task.conflictRetry ? 1 : 0)) < 2 &&
+          !task.conflictKeys?.includes(check.key) &&
+          (!task.conflictRetry || !!task.conflictKeys);
+        const hint =
+          eligible &&
+          !task.checkRepair &&
+          check instanceof ProductionCheckFailure
+            ? check.repairHint(production.jobDirectory)
+            : undefined;
+        const repair =
+          hint && check instanceof ProductionCheckFailure && check.args
+            ? { hint, args: check.args }
+            : undefined;
+        if (capacity || conflict || repair) {
           if (capacity)
             task.capacityFailures = (task.capacityFailures ?? 0) + 1;
-          else task.conflictRetry = true;
+          else if (conflict) {
+            (task.conflictKeys ??= []).push(check.key);
+            task.conflictRetry = true;
+          } else if (repair) task.checkRepair = repair;
           task.retryAt = this.now() + (capacity ? delay! : 0);
           task.status = "queued";
           task.sessionId = null;
@@ -10627,12 +10731,16 @@ export class StudioStore {
           this.event(
             capacity
               ? "production.retry_scheduled"
-              : "production.conflict_assigned",
+              : repair
+                ? "production.check_repair"
+                : "production.conflict_assigned",
             task.id,
             capacity
               ? "Modell ausgelastet. Nächster Versuch ab " +
                   new Date(task.retryAt).toISOString()
-              : "Konflikt zur fachlichen Auflösung an denselben Worker übergeben.",
+              : repair
+                ? "Prüffehler zur einmaligen Korrektur an denselben Worker übergeben."
+                : "Konflikt zur fachlichen Auflösung an denselben Worker übergeben.",
           );
           return;
         }

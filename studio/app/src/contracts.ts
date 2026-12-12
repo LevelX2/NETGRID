@@ -181,6 +181,8 @@ export type Task = {
   capacityFailures?: number;
   retryAt?: number;
   conflictRetry?: true;
+  conflictKeys?: string[];
+  checkRepair?: { hint: string; args: string[] };
   basicDesign?: BasicTask;
   supersededSetReview?: {
     kind: "unplanned_macro_review";

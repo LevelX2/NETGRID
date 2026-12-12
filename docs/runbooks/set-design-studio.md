@@ -95,8 +95,19 @@ Der installierte Windows-Controller verwendet diese drei Pfade. Die
 Entwicklungsumgebung verwendet ihre eigene Workspace-Wurzel. Eine neue Karte
 reserviert beim ersten Codeauftrag einen freien `workerSlot` und ihre
 Druck- und Definitionskennung. Die Annahme des geprüften Codes gibt den
-Worker frei, auch wenn Bilder fehlen. Unveröffentlichte Änderungen bleiben
-an den Worker gebunden. Der zusätzliche Illustrationsplatz kann weitere
+Worker frei, auch wenn Bilder fehlen. Ein Ausführungsplatz und eine
+Git-Arbeitskopie sind getrennt. Nach einem endgültigen Fehler der
+Codeumsetzung gibt die nächste Vergabe den Platz frei und behält die
+Arbeitskopie mit Index, unveröffentlichten Dateien und Konfliktstand beim
+Auftrag (`production.worker_parked`). Ein neuer Auftrag nutzt eine freie
+reguläre Arbeitskopie. Sind alle gebunden, richtet der Controller unter
+demselben Worktree-Stamm `studio-worker-reserve-<n>/NETGRID` auf dem
+gleichnamigen `codex/`-Branch ein. Diese Arbeitskopien sind wiederverwendbar.
+Höchstens drei reguläre Schritte laufen gleichzeitig. Bei ausdrücklicher
+Wiederaufnahme erhält die Karte ihren bisherigen Checkout, auch wenn
+inzwischen ein anderer Platz frei ist. Fehlende gebundene Arbeitskopien,
+fremde Branches und ungesicherte Vorarbeiten verhindern eine Neubelegung.
+Der zusätzliche Illustrationsplatz kann weitere
 freigegebene Karten im eigenen Ordner `jobs/<Auftrags-ID>/illustration`
 vorbereiten, auch wenn alle drei Codeplätze belegt sind. Der Auftrag enthält die exakten Manifestfelder, auch bei leerer Assetliste.
 `node check-art.mjs` prüft im Illustrationsordner über den Studio-Bildkatalog
@@ -143,12 +154,23 @@ bleiben der fachlichen Auflösung vorbehalten.
 
 Bei einem Quellenkonflikt sichert der Controller Basis, beide Eingänge,
 Konfliktbaum und Dateiliste in `job.json`. Er gibt dem zuständigen Worker
-einmalig einen eigenen Versuch zur Auflösung. Der private Checkout erhält die
+einen gebundenen Versuch zur Auflösung. Der private Checkout erhält die
 zusammengeführten Quellen erst nach dem Abgleich mit den gesicherten Bäumen.
 Für ältere unterbrochene Aufträge löst **Umsetzung fortsetzen** diesen Weg aus.
-Offene Markierungen, veränderte Eingänge und erneute Konflikte verlangen eine
+Offene Markierungen und veränderte gesicherte Eingänge verlangen eine
 gezielte Klärung. Register und KI-Hinweise entstehen nach der Auflösung neu.
 Die regulären Prüfungen laufen vor der Übernahme. Keine Worker zurücksetzen.
+
+Für parallele Codeaufträge gelten innerhalb der bestehenden Abgabegrenzen
+höchstens zwei automatische Konfliktauflösungen für unterschiedliche
+Kombinationen aus Ausgangsstand, Zielstand und betroffenen Dateien.
+Eine identische Kollision wird zur Klärung angehalten. Bei einem im
+Auftragsordner belegten TypeScript- oder Vitest-Fehler gibt der Controller
+einmalig eine Korrektur mit konkreten Diagnosen an denselben Worker
+(`production.check_repair`). Die fehlgeschlagene Prüfung wird bei der
+erneuten Vorlage auch dann ausgeführt, wenn sie in der neuen Liste fehlt.
+Ein Exitcode allein löst keine Korrektur aus. Pausen, Einreichungssperren
+und explizite Leitungsversuche bleiben wirksam.
 
 Nach Code- und Bildannahme arbeitet das Layout in einem eigenen Worktree
 unter `~/.codex/worktrees/studio-layout-<Auftrags-ID>/NETGRID`. Jeweils ein
@@ -171,7 +193,10 @@ Fehler bleiben wirksam. Die Ansicht zeigt die Wartezeit an der Karte.
 Wenn bei offenen Produktionen eine Minute lang weder Arbeit läuft noch
 eine Vergabe oder geplante Wiederholung möglich ist, meldet
 `production.stalled` die betroffenen Karten und Fehler. Die Vergabe
-prüft die Warteschlange weiter. Ein stiller laufender Modellaufruf allein
+prüft die Warteschlange weiter. Wenn bei aktiver Produktion seit einer
+Minute reguläre Plätze frei bleiben und weitere Codeaufträge mit erfüllten
+Abhängigkeiten warten, meldet der Controller `production.underutilized`.
+Eine neue Vergabe hebt die Meldung auf. Ein stiller laufender Modellaufruf allein
 ist kein Nachweis für Stillstand.
 
 Unter Windows teilen sich die pnpm-Typprüfungen der Studio-Werkzeuge und
