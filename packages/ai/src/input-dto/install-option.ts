@@ -70,6 +70,10 @@ export function sanitizeInstallQuotes(
       offeredIceInstall.cardId !== option.value ||
       offeredIceInstall.targetServerId !== option.metadata?.targetServerId ||
       offeredIceInstall.installCredits !== option.metadata?.creditCost ||
+      offeredIceInstall.iceInstallIndex !== option.metadata?.iceInstallIndex ||
+      (offeredIceInstall.iceInstallIndex !== undefined &&
+        (!Number.isSafeInteger(offeredIceInstall.iceInstallIndex) ||
+          offeredIceInstall.iceInstallIndex < 0)) ||
       typeof offeredIceInstall.actionId !== "string" ||
       !Number.isSafeInteger(offeredIceInstall.definitionId) ||
       offeredIceInstall.definitionId <= 0 ||
@@ -91,6 +95,9 @@ export function sanitizeInstallQuotes(
         definitionId: offeredIceInstall.definitionId,
         targetServerId: offeredIceInstall.targetServerId,
         installCredits: offeredIceInstall.installCredits,
+        ...(offeredIceInstall.iceInstallIndex === undefined
+          ? {}
+          : { iceInstallIndex: offeredIceInstall.iceInstallIndex }),
         projection: sanitizeAllowedPrimitiveRecord(
           offeredIceInstall.projection,
           CORP_ICE_INSTALL_PROJECTION_KEYS,

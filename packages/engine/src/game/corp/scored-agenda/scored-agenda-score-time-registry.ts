@@ -14,10 +14,13 @@ export const SCORED_AGENDA_SCORE_TIME_RESOLVERS: readonly ScoredAgendaScoreTimeR
       id: "distinct_fort_ice_install_score_start",
       kind: "score_install_hq_ice_on_distinct_forts",
       mode: "delegated_host_choice",
-      resolveOnScore: ({ host, cardId }) => {
+      resolveOnScore: ({ host, cardId, scoredAgendaSubtypesBefore }) => {
         if (!host.choices.startDistinctFortIceInstall)
           throw Error("score_ice_install_start_owner_missing");
-        host.choices.startDistinctFortIceInstall(cardId);
+        host.choices.startDistinctFortIceInstall(
+          cardId,
+          scoredAgendaSubtypesBefore,
+        );
       },
     },
     {

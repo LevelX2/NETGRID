@@ -1352,6 +1352,23 @@ function ambushVisibleConditionsSatisfied(
 ): boolean {
   const hint = AI_HINTS_BY_CARD.get(definitionId);
   if (!hint) return false;
+  const installedCondition = planningCardByDefinitionId(
+    definitionId,
+  )?.engine.accessEffects?.find(
+    (effect) => effect.condition?.kind === "runner_has_installed_cards",
+  )?.condition;
+  if (
+    installedCondition?.kind === "runner_has_installed_cards" &&
+    !(input.playerView.opponent.rig ?? []).some(
+      (card) =>
+        card.known &&
+        card.controller === "runner" &&
+        (installedCondition.target === "daemon"
+          ? card.type === "program" && card.subtypes?.includes("daemon")
+          : card.type === installedCondition.target),
+    )
+  )
+    return false;
   if (
     hint.conditions?.some(
       (condition) => condition.kind === "requires_runner_tagged",

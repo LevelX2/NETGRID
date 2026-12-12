@@ -2,6 +2,7 @@ import {
   currentRunnerReserveTradePreparation,
   currentRunnerReserveTradeSelection,
 } from "../actions/runner-reserve-trade-facts";
+import { currentAccessPaymentChoicePrice } from "../corp/ambush/access-target-expiry";
 import { automaticRunIncomeFacts } from "../corp/economy/automatic-run-income-choice";
 import { currentRunnerSparePartMemoryFacts } from "../actions/runner-spare-part-memory-facts";
 import { currentRunnerInstalledCardCostQuote } from "../actions/runner-installed-card-cost-quote";
@@ -238,6 +239,17 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  const accessPrice = currentAccessPaymentChoicePrice(
+    input,
+    action,
+    archiveOptions,
+  );
+  if (accessPrice)
+    return {
+      liquidCreditCost: accessPrice.credits,
+      boundaryKind: "engine_continuation",
+      immediateOutcomeCodes: ["bound_access_payment"],
+    };
   const trade = currentRunnerReserveTradeSelection(
     input,
     action,

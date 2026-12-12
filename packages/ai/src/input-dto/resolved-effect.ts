@@ -45,5 +45,15 @@ export function sanitizeResolvedGameEffect<Id extends string | number>(
     ...(effect.accessServerId ? { accessServerId: effect.accessServerId } : {}),
     ...(effect.serverId ? { serverId: effect.serverId } : {}),
     ...(effect.serverLabel ? { serverLabel: effect.serverLabel } : {}),
+    ...(effect.subroutineType ? { subroutineType: effect.subroutineType } : {}),
+    ...(effect.subroutineIndex !== undefined
+      ? { subroutineIndex: effect.subroutineIndex }
+      : {}),
+    ...(effect.bypassScheduled !== undefined
+      ? { bypassScheduled: effect.bypassScheduled }
+      : {}),
+    ...(effect.icePosition !== undefined
+      ? { icePosition: effect.icePosition }
+      : {}),
   };
 }

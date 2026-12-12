@@ -61,6 +61,13 @@ function actionCardSemanticProfileFromHint(
   ]);
   return {
     cardId,
+    ...(hint.printedOptionalDraws
+      ? {
+          printedOptionalDraws: hint.printedOptionalDraws.map((p) => ({
+            ...p,
+          })),
+        }
+      : {}),
     ...(hint.printedDieRewards
       ? {
           printedDieRewards: hint.printedDieRewards.map((p) => ({

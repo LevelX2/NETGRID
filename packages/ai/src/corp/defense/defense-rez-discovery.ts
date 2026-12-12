@@ -1,3 +1,4 @@
+import { currentRunBypassesIce } from "../../run-analysis/current-run-bypass";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
@@ -180,14 +181,15 @@ export function buildCorpRezDefenseSignals(
           ? { rezReserveAssessment: scoreReserveAdmission }
           : {}),
         value: 0,
-        evidenceCode: scoreReserveAdmission?.opportunity.reason ===
+        evidenceCode:
+          scoreReserveAdmission?.opportunity.reason ===
           "terminal_access_unchanged"
-          ? "corp_paid_ice_rez_keeps_terminal_steal_affordable"
-          : exactIceRezRoute
-          ? `corp_ice_rez_preserves_score_reserve_required:${scoreReserveAdmission?.requiredCreditsAfterRez ?? "unknown"}:opportunity:${scoreReserveAdmission?.opportunity.reason}:protected_servers:${scoreReserveAdmission?.opportunity.claims.map((c) => `${c.serverId}=${c.credits}`).join(",")}:unknown:${scoreReserveAdmission?.opportunity.unknownServerIds.join(",")}`
-          : input.playerView.run?.pendingAutoPassIceId === targetId
-            ? "corp_ice_rez_current_encounter_automatically_passed"
-            : "corp_ice_rez_resource_exchange_unknown",
+            ? "corp_paid_ice_rez_keeps_terminal_steal_affordable"
+            : exactIceRezRoute
+              ? `corp_ice_rez_preserves_score_reserve_required:${scoreReserveAdmission?.requiredCreditsAfterRez ?? "unknown"}:opportunity:${scoreReserveAdmission?.opportunity.reason}:protected_servers:${scoreReserveAdmission?.opportunity.claims.map((c) => `${c.serverId}=${c.credits}`).join(",")}:unknown:${scoreReserveAdmission?.opportunity.unknownServerIds.join(",")}`
+              : currentRunBypassesIce(input.playerView.run, targetId)
+                ? "corp_ice_rez_current_encounter_automatically_passed"
+                : "corp_ice_rez_resource_exchange_unknown",
       },
     ];
   }

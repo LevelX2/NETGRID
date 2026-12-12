@@ -46,6 +46,7 @@ export function scoredIceInstallProtection(
     quote.definitionId !== option.definitionId ||
     quote.targetServerId !== option.serverId ||
     quote.installCredits !== option.credits ||
+    quote.iceInstallIndex !== offered.metadata?.iceInstallIndex ||
     offered.value !== option.cardId ||
     offered.selectable === false ||
     !view.opponent.rig

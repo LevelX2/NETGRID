@@ -754,7 +754,7 @@ export function selectedChoicesForDecision(
       throw unresolvedChoiceFailure(
         input,
         action,
-        "Resolve Corp start-of-turn ordering only from the exact current rule window and equivalent complete canonical source-effect profiles.",
+        "Bind Corp start ordering to complete current source profiles and the responsible domain ordering policy.",
       );
     }
     return resolved([selectedOptionId], "corp_start_of_turn_order");

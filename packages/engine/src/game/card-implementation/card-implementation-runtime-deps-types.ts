@@ -40,6 +40,8 @@ export type CardImplementationStartRunOptions = Pick<
   | "successfulRunRunnerTagGain"
   | "successfulRunCorpDraw"
   | "successfulRunRunnerCreditGain"
+  | "successfulRunBeforeAccessCreditGain"
+  | "successfulRunReturnSparePart"
   | "successfulRunRequiresCorpCredits"
   | "successfulRunPrivateLookCount"
   | "successfulRunRdTopReorderCount"

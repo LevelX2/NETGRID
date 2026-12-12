@@ -113,6 +113,7 @@ export type RunActionProjection = {
   runnerCreditGainOnCorpRez?: number;
   successfulRunSelfTags?: number;
   successfulRunRunnerCreditGain?: number;
+  successfulRunBeforeAccessCreditGain?: number;
   successfulRunRunnerCreditGainRequiresOpponentCredits?: boolean;
   conditionalAccessBonus?: {
     kind: "runner_overloaded_before_success";

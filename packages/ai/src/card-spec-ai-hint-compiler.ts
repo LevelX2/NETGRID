@@ -254,6 +254,13 @@ export function deriveCardSpecAiHint(
   const reserve = entry.planning.engine.runnerProgramReserve;
   const sparePartMemory = entry.planning.engine.runnerSparePartMemory;
   const reserveTrade = entry.planning.engine.runnerReserveTrade;
+  const optionalDraws = (
+    entry.planning.engine.printedSubroutines ?? []
+  ).flatMap((routine, index) =>
+    routine.kind === "corp_optional_draw"
+      ? [{ subroutineId: index.toString(36), amount: routine.amount }]
+      : [],
+  );
   const dieRewards = (entry.planning.engine.printedSubroutines ?? []).flatMap(
     (routine, index) =>
       routine.kind === "roll_die_credit_or_optional_draw"
@@ -302,10 +309,15 @@ export function deriveCardSpecAiHint(
             capabilityKey: iceReserve.capabilityKey,
             installDiscount: iceReserve.installDiscount,
             prepareActions: iceReserve.prepareActions,
+            capacity: iceReserve.capacity,
+            availability: iceReserve.availability,
+            preparation: iceReserve.preparation,
+            installWindow: iceReserve.installWindow,
           },
         }
       : {}),
     ...(dieRewards.length ? { printedDieRewards: dieRewards } : {}),
+    ...(optionalDraws.length ? { printedOptionalDraws: optionalDraws } : {}),
     ...(reserve
       ? {
           programReserve: {
@@ -2950,7 +2962,7 @@ function appendGenericAbilityEffect(
   }
   if (effect.kind === "search_stack_to_grip") {
     if (
-      !["program", "non_icebreaker_program", "any_card"].includes(
+      !["program", "non_icebreaker_program", "hardware", "any_card"].includes(
         effect.filter,
       ) ||
       effect.shuffleAfterwards !== true ||
@@ -2963,6 +2975,12 @@ function appendGenericAbilityEffect(
       timing,
       resource: "cards",
       target: effect.filter,
+      searchToGrip: {
+        optional: effect.optional === true,
+        revealToCorp: effect.revealToCorp,
+        shuffleAfterwards: effect.shuffleAfterwards,
+        installFoundCard: effect.installFoundCard === true,
+      },
       finite: true,
     });
     overlay.functionSignals.push("setup.search");
@@ -3548,6 +3566,18 @@ function appendMakeRunProjection(
     });
     overlay.functionSignals.push("economy.run_credits");
   }
+  if (effect.successfulRunBeforeAccessCreditGain !== undefined) {
+    overlay.effects.push({
+      kind: "economy",
+      scope: "runner",
+      timing: "successful_run",
+      resource: "credits",
+      target: "run.before_access_credit_gain",
+      amount: effect.successfulRunBeforeAccessCreditGain,
+      finite: true,
+    });
+    overlay.functionSignals.push("economy.burst_credit");
+  }
   if (effect.successfulRunRunnerCreditGain !== undefined) {
     overlay.effects.push({
       kind: "economy",
@@ -3704,7 +3734,11 @@ function appendGenericTargetProfile(
 
 function appendTypedCondition(
   conditions: NonNullable<AiCardHint["conditions"]>,
-  condition: PlanningAbility["condition"],
+  condition:
+    | PlanningAbility["condition"]
+    | NonNullable<
+        PlanningEntry["planning"]["engine"]["accessEffects"]
+      >[number]["condition"],
 ): void {
   if (condition === undefined) return;
   if (condition.kind === "all_of") {
@@ -3717,6 +3751,13 @@ function appendTypedCondition(
     condition.kind === "runner_tags_at_least"
   )
     conditions.push({ kind: "requires_runner_tagged" });
+  if (condition.kind === "runner_has_installed_cards")
+    conditions.push({
+      kind:
+        condition.target === "hardware"
+          ? "requires_installed_hardware"
+          : "requires_installed_program",
+    });
   if (condition.kind === "source_has_hosted_credits")
     conditions.push({ kind: "requires_credit_pool" });
   if (condition.kind === "source_has_advancement_counters")
@@ -4533,9 +4574,12 @@ function deriveClosedMechanicalHintOverlay(
     overlay.effects.push({
       kind: "card_recovery",
       scope: "archives",
-      timing: "action",
+      timing:
+        engine.corpIceReserve.preparation === "on_score"
+          ? "when_scored"
+          : "action",
       target: "open_ice_reserve",
-      amount: 1,
+      amount: engine.corpIceReserve.capacity,
       resource: "cards",
       iceReserve: {
         capabilityId: canonicalCapabilityId(
@@ -4544,6 +4588,10 @@ function deriveClosedMechanicalHintOverlay(
         ),
         installDiscount: engine.corpIceReserve.installDiscount,
         prepareActions: engine.corpIceReserve.prepareActions,
+        capacity: engine.corpIceReserve.capacity,
+        availability: engine.corpIceReserve.availability,
+        preparation: engine.corpIceReserve.preparation,
+        installWindow: engine.corpIceReserve.installWindow,
       },
     });
     overlay.functionSignals.push("setup.recovery");
@@ -9017,10 +9065,20 @@ function deriveClosedExtendedTargetProfile(
       targetType: "icebreaker",
       hiddenInfoPolicy: "public_or_controller_known_only",
     };
+  if (engine.corpIceReserve !== undefined)
+    return {
+      ...planningFields,
+      kind: "use_target",
+      timing:
+        engine.corpIceReserve.preparation === "on_score"
+          ? "on_score"
+          : "paid_action",
+      targetType: "card",
+      hiddenInfoPolicy: "public_or_controller_known_only",
+    };
   if (
     engine.runnerSparePartMemory !== undefined ||
-    engine.runnerReserveTrade !== undefined ||
-    engine.corpIceReserve !== undefined
+    engine.runnerReserveTrade !== undefined
   )
     return {
       ...planningFields,
@@ -9661,6 +9719,16 @@ function deriveHintEffects(
         scope: "run_path",
         timing: "encounter_resolution",
         target: "corp_ice.end_run",
+      });
+    if (subroutine.kind === "reduce_next_inner_ice_rez_cost")
+      effects.push({
+        kind: "rez_discount",
+        scope: "ice",
+        timing: "during_run",
+        resource: "credits",
+        amount: subroutine.amount,
+        finite: true,
+        target: "ice.bound_inner_next_approach",
       });
     if (subroutine.kind === "corp_gain_credit")
       effects.push({

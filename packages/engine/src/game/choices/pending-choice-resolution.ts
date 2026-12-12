@@ -170,6 +170,23 @@ function resolvePendingChoiceDomain(
     resolveOnPlayTagChoice(state, legalAction, playerAction);
     return;
   }
+  if (
+    ["corp.ice_reserve_score", "corp_start.ice_reserve"].includes(
+      state.pendingChoice.source,
+    )
+  ) {
+    const turnStart = state.pendingChoice.source === "corp_start.ice_reserve";
+    if (!host.hiddenZone.resolveIceReserveLifecycle)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveIceReserveLifecycle(
+      state,
+      legalAction,
+      playerAction,
+    );
+    if (turnStart && !state.pendingChoice)
+      host.turn.resumeCorpStartOfTurnOrdering(state, legalAction);
+    return;
+  }
   if (state.pendingChoice.source === "runner_start.reserve_trade") {
     if (!host.hiddenZone.resolveReserveTrade)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
@@ -223,6 +240,12 @@ function resolvePendingChoiceDomain(
     if (!host.run.resolveSuccessfulRunTagToll)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.run.resolveSuccessfulRunTagToll(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === "successful_run.return_spare_part") {
+    if (!host.access.resolveSuccessfulRunSparePart)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.access.resolveSuccessfulRunSparePart(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === "successful_run.program_reserve") {

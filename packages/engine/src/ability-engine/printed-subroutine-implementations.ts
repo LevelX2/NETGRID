@@ -4,7 +4,10 @@
  * This module is the bridge for migrated ICE card text only. It must not append
  * dynamic subroutines, execute subroutine effects, or contain concrete ICE ids.
  */
-import { printedDieRewardParameters } from "@netgrid/cards/engine";
+import {
+  nextApproachRezReduction,
+  printedDieRewardParameters,
+} from "@netgrid/cards/engine";
 import type { CardDefinition, SubroutineDefinition } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import type { CardPrintedSubroutineImplementation } from "./definition-types";
@@ -52,11 +55,16 @@ export function printedSubroutineDefinitionForImplementation(
       }),
     };
   }
-  if (subroutine.kind === "end_the_run") {
-    return {
-      ...identity,
-      type: "end_the_run",
-    };
+  if (
+    subroutine.kind === "end_the_run" ||
+    subroutine.kind === "end_the_run_if_last_passage_resolved"
+  ) {
+    return { ...identity, type: subroutine.kind };
+  }
+  if (subroutine.kind === "corp_optional_draw") {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+      throw Error("printed_optional_draw_amount_invalid");
+    return { ...identity, type: subroutine.kind, amount: subroutine.amount };
   }
   if (subroutine.kind === "end_the_run_and_trash_source_at_end_of_turn") {
     return {
@@ -324,6 +332,17 @@ export function printedSubroutineDefinitionForImplementation(
       damageType: subroutine.damageType === "brain" ? "core" : "net",
       amount,
     };
+  }
+  if (subroutine.kind === "reduce_next_inner_ice_rez_cost")
+    return {
+      ...identity,
+      type: subroutine.kind,
+      amount: nextApproachRezReduction(subroutine.amount),
+    };
+  if (subroutine.kind === "gain_credits_and_bypass_inner_ice") {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount < 0)
+      throw Error("invalid_inner_ice_credit_amount");
+    return { ...identity, type: subroutine.kind, amount: subroutine.amount };
   }
   if (subroutine.kind === "roll_die_credit_or_optional_draw")
     return {

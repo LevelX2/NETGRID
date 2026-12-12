@@ -113,7 +113,8 @@ export function resolveSearchToGripSelections(input: {
       kind !== "p3_37.search_stack_to_grip") ||
     !sourceCardId ||
     !sourceDefinitionId ||
-    (filter !== "program" &&
+    (filter !== "hardware" &&
+      filter !== "program" &&
       filter !== "any_card" &&
       filter !== "non_icebreaker_program" &&
       filter !== "faceup_program")

@@ -1,4 +1,5 @@
 import type { CardInstanceId, GameState } from "@netgrid/shared";
+import { dueTurnIceReserve } from "../install/corp-ice-reserve-lifecycle";
 import {
   hasCopyOrderIndependentDueCardImplementationStartOfTurnAbilities,
   hasDueCardImplementationStartOfCorpTurnAbility,
@@ -14,6 +15,7 @@ export function hasAdditionalCorpStartOfTurnPath(
   sourceId: CardInstanceId,
 ): boolean {
   return (
+    dueTurnIceReserve(state, sourceId) ||
     (deps.isCorpInstalledEconomyCreditSource(state, sourceId) &&
       cardCounter(state, sourceId, "recurring_credit") > 0) ||
     (state.corp.scoreArea.includes(sourceId) &&

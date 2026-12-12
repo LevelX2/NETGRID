@@ -156,6 +156,8 @@ export function applyPublicCardAbilityContext(
       "drawInstallDrawnCount",
     ] as const)
       context[key] = drawInstall[key];
+    if (drawInstall.drawInstallFromSearch === true)
+      context.drawInstallFromSearch = true;
     if (drawInstall.drawInstallStatus === "installed") {
       if (
         !isCardDefinitionId(drawInstall.drawInstallTargetDefinitionId) ||

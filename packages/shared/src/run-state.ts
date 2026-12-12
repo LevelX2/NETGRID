@@ -49,7 +49,66 @@ export type MultiServerSuccessSequenceState = {
   resolveAfterAllRuns: true;
 };
 
+export type NextApproachRezDiscount = {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  targetIceId: CardInstanceId;
+  serverId: Exclude<ServerId, "new_remote">;
+  runId: RunId;
+  createdAtStateVersion: number;
+  amount: number;
+};
+
+export type PublicNextApproachRezDiscountChange = {
+  status:
+    | "prepared"
+    | "no_target"
+    | "consumed"
+    | "approach_ended"
+    | "run_ended"
+    | "target_left";
+  sourceDefinitionId: CardDefinitionId;
+  serverId: Exclude<ServerId, "new_remote">;
+  /** Zero-based current public position; omitted once the target has left. */
+  iceIndex?: number;
+  targetDefinitionId?: CardDefinitionId;
+  amount: number;
+  applied?: number;
+};
+
+export type IcePassageReceipt = {
+  runId: RunId;
+  passageNumber: number;
+  iceId: CardInstanceId;
+  stateVersion: number;
+  kind: "encounter" | "unrezzed" | "bypassed";
+  executedSubroutineCount: number;
+};
+
+export type LastIcePassageConditionQuote = {
+  stateVersion: number;
+  iceInstanceId: CardInstanceId;
+  runId: RunId | null;
+} & (
+  | { status: "unknown"; assumption: "unresolved_prior_passage" }
+  | {
+      status: "met" | "not_met";
+      assumption: "current_encounter" | "next_encounter" | "first_ice";
+      passageNumber: number | null;
+    }
+);
+
 export type RunState = {
+  nextApproachRezDiscounts?: NextApproachRezDiscount[];
+  lastIcePassage?: IcePassageReceipt;
+  encounterPassageContext?: {
+    runId: RunId;
+    iceId: CardInstanceId;
+    startedAtStateVersion: number;
+    previousPassage: IcePassageReceipt | null;
+  };
+  executedSubroutineCountThisEncounter?: number;
+  bypassedCurrentIce?: true;
   /** Installed sources captured at the actual run initiation, never at approach. */
   runStartExposure?: {
     stage: "awaiting_start_effects" | "optional_exposure";
@@ -186,6 +245,8 @@ export type RunState = {
   successfulRunRunnerTagGain?: number;
   successfulRunCorpDraw?: number;
   successfulRunRunnerCreditGain?: number;
+  successfulRunBeforeAccessCreditGain?: number;
+  successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
   /** Private Runner permutation before breach construction; consumed once. */
@@ -304,6 +365,13 @@ export type RunState = {
   runTraceLinkBonus?: number;
   runTraceLinkBonusSourceDefinitionId?: CardDefinitionId;
   bypassFirstIceRemaining?: boolean;
+  /** One next-approach receipt per resolution, scoped to this run and target installation. */
+  nextApproachBypasses?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetIceId: CardInstanceId;
+    serverId: Exclude<ServerId, "new_remote">;
+  }>;
   encounterTaxForFutureIce?: number;
   encounterTaxSourceDefinitionId?: CardDefinitionId;
   breakSubroutineAdditionalCost?: number;

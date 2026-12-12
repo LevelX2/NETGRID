@@ -12,6 +12,10 @@ import {
 
 // One shared read-only fact contract for current and hypothetical visible ICE.
 const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
+  reduce_next_inner_ice_rez_cost: true,
+  gain_credits_and_bypass_inner_ice: true,
+  corp_optional_draw: true,
+  end_the_run_if_last_passage_resolved: true,
   roll_die_credit_or_optional_draw: true,
   choose_mode: true,
   end_the_run: true,
@@ -269,7 +273,13 @@ export function sanitizeVisibleEffectiveIceRunQuote(
     (value.iceGeometry !== undefined &&
       !validIceEncounterGeometry(value.iceGeometry)) ||
     !subroutines ||
-    subroutines.some((subroutine) => subroutine === undefined) ||
+    subroutines.some(
+      (subroutine) =>
+        subroutine === undefined ||
+        (subroutine.lastPassageCondition !== undefined &&
+          subroutine.lastPassageCondition.iceInstanceId !==
+            value.iceInstanceId),
+    ) ||
     (value.breakSubroutineAdditionalCostPerSubroutine !== undefined &&
       !isNonNegativeSafeInteger(
         value.breakSubroutineAdditionalCostPerSubroutine,
@@ -365,7 +375,15 @@ export function sanitizeVisibleEffectiveSubroutine(
   const modes =
     value.modes === undefined ? undefined : sanitizeModes(value.modes, depth);
   const dieReward = sanitizePrintedDieReward(value.dieReward);
+  const lastPassageCondition = sanitizeLastPassageCondition(
+    value.lastPassageCondition,
+  );
   if (
+    (value.type === "end_the_run_if_last_passage_resolved"
+      ? !lastPassageCondition
+      : value.lastPassageCondition !== undefined) ||
+    (value.type === "corp_optional_draw" &&
+      (!isNonNegativeSafeInteger(value.amount) || value.amount === 0)) ||
     (value.type === "roll_die_credit_or_optional_draw"
       ? !dieReward
       : value.dieReward !== undefined) ||
@@ -455,7 +473,69 @@ export function sanitizeVisibleEffectiveSubroutine(
     ...(unbrokenRunEffect !== undefined ? { unbrokenRunEffect } : {}),
     ...(modes !== undefined ? { modes } : {}),
     ...(dieReward ? { dieReward } : {}),
+    ...(lastPassageCondition ? { lastPassageCondition } : {}),
   };
+}
+
+function sanitizeLastPassageCondition(
+  value: unknown,
+): VisibleEffectiveSubroutine["lastPassageCondition"] {
+  if (
+    !isPlainObjectRecord(value) ||
+    !isNonNegativeSafeInteger(value.stateVersion) ||
+    !isNonEmptyString(value.iceInstanceId) ||
+    (value.runId !== null && !isNonNegativeSafeInteger(value.runId))
+  )
+    return;
+  const binding = {
+    stateVersion: value.stateVersion,
+    iceInstanceId: value.iceInstanceId,
+    runId: value.runId as import("@netgrid/shared").RunId | null,
+  };
+  if (
+    value.status === "unknown" &&
+    value.assumption === "unresolved_prior_passage" &&
+    Object.keys(value).every((k) =>
+      [
+        "stateVersion",
+        "iceInstanceId",
+        "runId",
+        "status",
+        "assumption",
+      ].includes(k),
+    )
+  )
+    return {
+      ...binding,
+      status: "unknown",
+      assumption: "unresolved_prior_passage",
+    };
+  if (
+    (value.status === "met" || value.status === "not_met") &&
+    (value.assumption === "current_encounter" ||
+      value.assumption === "next_encounter" ||
+      value.assumption === "first_ice") &&
+    (value.passageNumber === null ||
+      (isNonNegativeSafeInteger(value.passageNumber) &&
+        value.passageNumber > 0)) &&
+    !(value.status === "met" && value.passageNumber === null) &&
+    Object.keys(value).every((k) =>
+      [
+        "stateVersion",
+        "iceInstanceId",
+        "runId",
+        "status",
+        "assumption",
+        "passageNumber",
+      ].includes(k),
+    )
+  )
+    return {
+      ...binding,
+      status: value.status,
+      assumption: value.assumption,
+      passageNumber: value.passageNumber as number | null,
+    };
 }
 
 function sanitizePrintedDieReward(

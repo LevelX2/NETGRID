@@ -86,6 +86,73 @@ azyklischer interner Implementierungsschnitt.
   interaktive Zugriffe; nur Karten ohne Entscheidung oder Effekt werden
   automatisch übersprungen.
 
+## Installierte Ziele, freiwillige Zahlung und wählende Seite
+
+Der gemeinsame CardSpec-Vertrag ergänzt `on_access.condition` um
+`runner_has_installed_cards.target` (Hardware, Programm oder Daemon).
+Die Bedingung ist unabhängig vom Zieltyp des späteren Effekts. Sie liest
+denselben installierten Kandidatenbestand wie der Trash-Effekt; Wartung
+macht eine weiterhin installierte Zielkarte nicht unzulässig.
+
+`trash_installed_runner_cards.chooser` legt die wählende Seite fest; ohne
+Angabe wählt wie bisher die Korp. Die Runnerwahl bleibt auch bei nur einer
+zulässigen Karte eine native Pflichtwahl. Feste Mengen und Mengen aus
+Entwicklungsmarkern bleiben getrennt: Fester Trash erfindet keine
+Entwicklungsmarker in Ergebnis oder Chronik.
+
+Owner und Aufrufpfade des Umsetzungs- und Prüfplans:
+
+- `access-effect-execution.ts` prüft Quellenzone, Aktivierungszustand und
+  Bedingung vor dem Angebot. `access-effect-handlers.ts` revalidiert dieselben
+  Fakten vor einer bezahlten Fortsetzung. Preis, Zieltyp, Menge und Chooser
+  bleiben unabhängig; eine neue Bedingung ist keine bloße Quellenbindung.
+- `corp-runtime-resolvers.ts` bindet Quelle, berechtigte Ziele, wählende Seite,
+  Anzahl und Reihenfolge im bestehenden Multi-Trash-Vertrag. Der gemeinsame
+  Batch-/Präventionsowner führt den Verlust durch; der normale Checkpoint
+  verarbeitet anschließend verlorene passive Speicherkapazität.
+  Die Zugriffskarte bleibt bis zum regulären Trash-/Steal-Abschluss gebunden.
+- Die KI bewertet freiwillige Zahlungen im vorhandenen Ambush-Owner und
+  Runneropfer im gebundenen Runwindow-Owner. Für die Runnerwahl vergleicht sie
+  bekannte Installationsinvestition und gespeicherte Marker; das ist eine
+  Materialheuristik, keine Aussage über einen unveränderten späteren ICE-Pfad.
+  Der gewählte Zahlungspreis wird in `boundCurrentStepProjection` gebunden;
+  die Folge endet an einer Engine-Fortsetzungsgrenze.
+- Installation als Falle und aktuelle Reaktion behalten getrennte Horizonte.
+  Eine gewöhnliche feste Selbsttrash-Auszahlung wird vom Economy-Owner
+  erkannt; der vorbereitende Rez behauptet noch keinen aktuellen Creditgewinn.
+  Die tatsächliche Auszahlung verwendet ein neues natives Angebot.
+  Ein bereits gebundener Economy-Kopf darf keine widersprüchliche terminale
+  Punish-Klassifikation erhalten.
+- Öffentliche Ereignisse benennen Zahlung, tatsächlichen Chooser, Quelle und
+  getrashte Ziele. Gemeinsame Aktions- und Choice-Präsentation verarbeitet
+  Beträge und Mengen in DE/EN/FR sowie in nummerierten Angeboten; neue Karten
+  benötigen keine eigenen UI-Labels.
+
+Die Parameterregression in `access-effect-handlers.test.ts` kreuzt Zieltyp,
+Chooser, feste/markerabhängige Menge und direkte/kostenlose/bezahlte
+Fortsetzung einschließlich unabhängiger negativer Zielbedingung.
+`index-tests/mechanics/recall-container.test.ts` prüft native Wirkung,
+Zonen-/Rezgrenzen, ungültige Choices, Wiederholung, Speicherbereinigung,
+Selbsttrashkosten, Credit-Fortsetzung und Replay.
+`runtime/recall-container.native.test.ts` prüft echte KI-Zahlung und
+begründeten Verzicht, Runnerwahl, Installation, Rez und Auszahlung.
+`recall-container-presentation.test.tsx` prüft native/nummerierte Angebote
+einschließlich der Selbsttrashkosten und die tatsächlich gerenderte Chronik
+aus beiden Spielersichten. Die Parameterfälle in
+`card-capability-action-translations.test.ts` erhalten den gemeinsamen
+Formatter für gewöhnlichen Creditgewinn und Selbsttrash-Auszahlung getrennt;
+beide verwenden den tatsächlichen Betrag, einschließlich null, und die
+passende Singular-/Pluralform. Die gemeinsame Fähigkeitsprüfung liest
+strukturierte Zieh-/Abwurffolgen, Messwerte und gewählte Creditmengen aus
+den Engine-Payloads statt zusätzliche statische Kartenlabels zu verlangen.
+Die nativen Präsentationsregressionen für Handabwurf, Korp-Handabwurf,
+Messvorbereitung, Belegschaftskasse und Reservehandel sichern die
+angrenzenden Aufrufpfade in DE/EN/FR.
+`localizedCardCapabilityActionLabel` entfernt im Kartenkontext Namenspräfixe
+nur an den Ausgaben, deren Erzeuger einen Quellennamen voranstellt.
+Allgemeine Wirkungslabels tragen keinen solchen Namen; Kostenpräfixe wie
+„Diese Karte trashen:“ bleiben daher auch im Kontextmenü erhalten.
+
 ## Privater Blick statt sämtlicher Zugriffe
 
 `private_look.insteadOfAccess` verwendet das bestehende `access_start`-Fenster

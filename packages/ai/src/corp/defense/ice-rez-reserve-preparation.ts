@@ -1,3 +1,4 @@
+import { currentRunBypassesIce } from "../../run-analysis/current-run-bypass";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez-reserve-preparation-facts";
@@ -99,7 +100,8 @@ export function corpIceRezReservePreparationAssessment(
         run.position?.kind !== "ice" ||
         run.attackedServerId !== server.id ||
         server.ice[run.position.iceIndex]?.instanceId !== ice.instanceId ||
-        run.bypassFirstIceRemaining === true
+        run.bypassFirstIceRemaining === true ||
+        currentRunBypassesIce(run, ice.instanceId)
       )
         continue;
     } else {

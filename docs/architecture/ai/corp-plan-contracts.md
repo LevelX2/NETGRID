@@ -1754,6 +1754,19 @@ begründeter Verzicht trotz Guthaben sind in
 `fort-trash-protection.native.test.ts` geprüft. Es entstehen weder ein neuer
 Chooser noch eine neue Schutzgarantie für den restlichen Runpfad.
 
+Bei bekannter terminaler Zentralbedrohung darf eine exakte Aufbauroute an
+einem anderen, nicht terminal bedrohten Fort eine finanzierte qualitative
+ICE-Vorbereitung nicht global unterdrücken. `defense-discovery.ts` erhält
+die Dringlichkeit des Zielorts; der bestehende Staging-Owner prüft weiterhin
+Installationspreis, Rezreserve und tatsächlichen Druck. Eine bedingte innere
+Sperre bleibt bis zur ausgeführten Vorpassage unbekannt und wird nicht zum
+garantierten Runstopp. Die normale LegalAction bewahrt ihren `iceInstallIndex`
+durch den positiven KI-DTO. `auditor.native.test.ts` belegt den bezahlten
+inneren Installationskopf bis zum späteren Rez und Runende sowie Finanzierung
+des fehlenden Rezcredits im Gegenfall.
+Der [Passagenvertrag](../card-rules/ice-passage-history.md) führt Regel und
+Enginefakten.
+
 Die örtliche Rücknahme vor dem ersten Zugriff gehört diesem Owner
 (`root-to-hq.ts`). Er bewertet ausschließlich die aktuelle private
 Engine-Auswahl: Agendapunkte haben Vorrang, danach werden gewöhnliche Nodes
@@ -2363,7 +2376,11 @@ Modus-/Folgequote- und Rez-Zahlungsprüfungen bleiben ergänzende Consumer-Nachw
 
 Die Familien `score_install_hq_ice_on_distinct_forts` und
 `score_draw_or_install_hq_non_agenda` verwenden dieselbe Defense-Allokation
-für ICE. Jede aktuelle private Option trägt eine `CorpIceInstallChoiceQuote`,
+für ICE. Bedingte Positionswahl nach einer Wertung verwendet denselben Pfad;
+`iceInstallIndex` bleibt von der aktuellen Option über DTO, Ganzfort- und
+Rez-Domainleser bis zur nativen Einfügung gebunden. Die Forschungsbedingung
+berechnet ausschließlich die Engine vor der Wertung. Jede aktuelle private
+Option trägt eine `CorpIceInstallChoiceQuote`,
 gebunden an die echte Resolve-Action, Choice, Option, Wertungsquelle, HQ-Karte,
 Fort, vollständigen Installationspreis und StateVersion. Der Engine-View-Owner
 verwendet die normalen Nachinstallations-, Ganzfort- und Rez-Zweigproduzenten;
@@ -4278,6 +4295,13 @@ Auch hier bewertet Economy den angebotenen Split über die gemeinsame
 Schuldentilgung; der Resolver übernimmt ausschließlich seine gebundene Wahl.
 `mika-noll.native.test.ts` prüft unbekannte Gewinne durch den DTO-Pfad,
 die native Übergabe vom Handplan und die tatsächliche Zuweisung.
+Derselbe Owner übernimmt den bereits ausgeführten Creditgewinn mit
+gebundenem inneren ICE-Bypass. Der öffentliche Subroutinenbeleg muss zur
+aktuellen Begegnung, Quelle, effektiven Subroutine, Choice und Version
+passen. Der DTO erhält die dafür nötigen öffentlichen Ausführungsfelder.
+Eine bloß erwartete Subroutine begründet keine Liquiditätszusage.
+`runtime/emergency-footbridge.native.test.ts` prüft die echte Zuweisung
+mit und ohne Pfändung, den gebundenen Projektionsbetrag und fremde Quellen.
 
 Die Engine veröffentlicht die ausstehende Pfändung künftiger Creditgewinne
 nur in der eigenen Corp-Sicht. Funding und Zugprojektion verwenden dieselbe

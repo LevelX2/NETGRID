@@ -43,7 +43,10 @@ import {
 import { visibleKnownCardType } from "../../runtime/visible-action-facts";
 import { type CorpPunishCampaignSignal } from "../punish/punish-types";
 import { corpEconomyPriorityClass } from "./economy-plan-module";
-import { corpRepeatableActionIncomeProfile } from "./repeatable-income-profile";
+import {
+  corpRepeatableActionIncomeProfile,
+  corpSourceTrashActionIncomeProfile,
+} from "./repeatable-income-profile";
 
 import {
   type CorpEconomyImmediateOperationSignal,
@@ -360,6 +363,66 @@ export function corpEconomyDevelopmentCampaigns(
             "corp_engine_certified_immediate_root_rez_credit_conversion",
         });
         return;
+      }
+    }
+    // Conditional one-use conversion: this rez is preparation, never current
+    // income. Its later activation must obtain a fresh native payout offer.
+    const fixedCashout = corpSourceTrashActionIncomeProfile(card.definitionId);
+    if (
+      phase === "rez" &&
+      fixedCashout &&
+      input.playerView.timingPoint === "corp_action.main" &&
+      input.playerView.own.clicks >= fixedCashout.actions &&
+      card.maintenance !== true &&
+      hint?.planRoles.includes("remote_asset_economy") &&
+      hint.quality?.strategyCovered === true
+    ) {
+      const rez = sourceCandidates.find(
+        (candidate) =>
+          candidate.semanticActionType === "corp_window.rez" &&
+          candidate.costProfile.costKnownStatus === "known" &&
+          candidate.costProfile.additionalCosts.length === 0 &&
+          Number.isSafeInteger(candidate.costProfile.creditCost) &&
+          candidate.costProfile.creditCost! >= 0 &&
+          candidate.costProfile.clickCost === 0,
+      );
+      if (rez) {
+        const cost = rez.costProfile.creditCost!;
+        const net =
+          settleCorpCreditGainDebt(
+            fixedCashout.credits,
+            input.playerView.own.corpCreditGainDebt ?? 0,
+          ).poolGain -
+          cost -
+          fixedCashout.actions;
+        if (input.playerView.own.credits >= cost && net > 0) {
+          signals.push({
+            kind: "develop_campaign",
+            needId: `economy-fixed-cashout:${card.instanceId}:rez`,
+            sourceInstanceId: card.instanceId,
+            sourceDefinitionId: card.definitionId,
+            phase: "rez",
+            actionIds: [rez.actionId],
+            cadence: {
+              kind: "fixed_source_cashout",
+              maximumSetupExecutions: 1,
+            },
+            payback: {
+              projectedCredits: fixedCashout.credits,
+              setupCreditCost: cost,
+              projectedNetCredits: net,
+              projectedOpportunityCostCredits: fixedCashout.actions,
+              horizonTurns: 0,
+            },
+            completion: {
+              kind: "source_phase_reached",
+              expectedState: "installed_rezzed",
+            },
+            urgentForScore: false,
+            evidenceCode: "corp_conditional_one_use_source_cashout_after_rez",
+          });
+          return;
+        }
       }
     }
     const counterCashout = corpCounterCashoutProfile(card.definitionId);
@@ -1262,8 +1325,16 @@ export function corpVisibleCardEconomyWithdrawals(
       Number.isSafeInteger(hostedCreditTakeAmount) &&
       hostedCreditTakeAmount > 0 &&
       hostedCreditTakeAmount === sourceCard?.counters?.bit;
-    const repeatableProfile =
-      corpRepeatableActionIncomeProfile(sourceDefinitionId);
+    const sourceTrashProfile =
+      corpSourceTrashActionIncomeProfile(sourceDefinitionId);
+    const repeatableProfile = [
+      corpRepeatableActionIncomeProfile(sourceDefinitionId),
+      sourceTrashProfile,
+    ].find(
+      (profile) =>
+        profile !== undefined &&
+        profile.capabilityKey === action?.payload?.cardImplementationAbilityKey,
+    );
     const repeatablePayout =
       repeatableProfile &&
       sourceZone === "installed_root" &&
@@ -1280,7 +1351,10 @@ export function corpVisibleCardEconomyWithdrawals(
       action.payload.cardImplementationAbilityId === candidate.abilityId &&
       action.payload.gainCreditsAmount === repeatableProfile.credits
         ? {
-            payoutSource: "repeatable_action_income" as const,
+            payoutSource:
+              repeatableProfile === sourceTrashProfile
+                ? ("fixed_source_cashout" as const)
+                : ("repeatable_action_income" as const),
             expectedGrossCreditGain: repeatableProfile.credits,
           }
         : undefined;

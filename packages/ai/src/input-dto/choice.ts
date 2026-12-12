@@ -146,7 +146,7 @@ export function sanitizeVisibleChoiceRequest(
           ? validateCorpDrawChoiceQuote(
               choice,
               option,
-              currentPrintedDrawBinding(choice, servers),
+              currentPrintedDrawBinding(choice, servers, run),
             )
           : undefined;
       const value = sanitizePrimitive(option.value);
@@ -155,6 +155,28 @@ export function sanitizeVisibleChoiceRequest(
         ownRig,
         servers,
       );
+      if (
+        choice.source === "successful_run.return_spare_part" &&
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        option.id !== "decline"
+      ) {
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          value !== option.id ||
+          option.id !== option.metadata?.targetCardInstanceId ||
+          !isCardDefinitionId(option.metadata?.targetDefinitionId) ||
+          !option.metadata.targetServerId ||
+          !servers.some((s) => s.id === option.metadata?.targetServerId)
+        )
+          throw Error("invalid_spare_part_return_option");
+        metadata = {
+          ...metadata,
+          targetCardInstanceId: option.metadata.targetCardInstanceId,
+          targetDefinitionId: option.metadata.targetDefinitionId,
+          targetServerId: option.metadata.targetServerId,
+        };
+      }
 
       metadata = sanitizeRunMetadata(context, option, value, metadata);
       metadata = sanitizeCorpMetadata(context, option, value, metadata);
@@ -407,6 +429,9 @@ function sanitizeCardSearchPresentation(
       : { costPerTaken: value.costPerTaken }),
     sourceZone: value.sourceZone,
     selectableFilter: value.selectableFilter,
+    ...(value.installFoundCard === true
+      ? { installFoundCard: true as const }
+      : {}),
     reveal: value.reveal,
     destination: value.destination,
     shuffleAfter: value.shuffleAfter,

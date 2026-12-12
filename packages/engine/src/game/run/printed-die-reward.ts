@@ -1,4 +1,5 @@
 import { printedDieRewardParameters } from "@netgrid/cards/engine";
+import { iceEncounterGeometry } from "./ice-encounter-geometry";
 import type {
   GameState,
   LegalAction,
@@ -62,6 +63,57 @@ export function resolvePrintedDieReward(
       );
     return false;
   }
+  openPrintedDrawChoice(
+    state,
+    subroutine,
+    index,
+    action,
+    parameters.drawAmount,
+  );
+  return true;
+}
+
+/** All optional printed draws share choice, replacement, result and continuation owners. */
+export function resolvePrintedOptionalDraw(
+  state: GameState,
+  subroutine: SubroutineDefinition,
+  index: number,
+  action: LegalAction,
+): void {
+  const run = state.run;
+  if (
+    !run?.encounteredIceId ||
+    subroutine.type !== "corp_optional_draw" ||
+    state.pendingChoice
+  )
+    throw Error("printed_optional_draw_encounter_invalid");
+  const amount = printedDrawAmount(subroutine);
+  run.resolvedSubroutineIndexes.push(index);
+  openPrintedDrawChoice(state, subroutine, index, action, amount);
+}
+
+function printedDrawAmount(subroutine: SubroutineDefinition): number {
+  if (subroutine.type === "roll_die_credit_or_optional_draw")
+    return printedDieRewardParameters(subroutine).drawAmount;
+  if (
+    subroutine.type !== "corp_optional_draw" ||
+    !Number.isSafeInteger(subroutine.amount) ||
+    subroutine.amount! <= 0
+  )
+    throw Error("printed_optional_draw_amount_invalid");
+  return subroutine.amount!;
+}
+
+function openPrintedDrawChoice(
+  state: GameState,
+  subroutine: SubroutineDefinition,
+  index: number,
+  action: LegalAction,
+  amount: number,
+): void {
+  const run = state.run!;
+  const source = run.encounteredIceId!;
+  const definition = definitionFor(state, source);
   state.pendingChoice = {
     choiceId: `printed_draw_${run.runId}_${index}_${state.stateVersion + 1}`,
     source: `${PRINTED_DRAW_SOURCE}:${subroutine.id}`,
@@ -76,8 +128,8 @@ export function resolvePrintedDieReward(
     side: "corp",
     kind: "select_option",
     presentationKey: "printed_subroutine_draw",
-    prompt: "Nach dem Wurf Karten ziehen?",
-    options: [0, parameters.drawAmount].map((amount) => ({
+    prompt: "Karten ziehen?",
+    options: [0, amount].map((amount) => ({
       id: `draw_${amount}`,
       value: amount,
       label: `${amount} Karten ziehen`,
@@ -92,11 +144,10 @@ export function resolvePrintedDieReward(
     ...action.payload,
     sourceDefinitionId: definition.id,
     printedSubroutineDrawChoiceOpened: true,
-    printedSubroutineDrawAmount: parameters.drawAmount,
+    printedSubroutineDrawAmount: amount,
     printedSubroutineDrawSubroutineIndex: index,
   };
   state.activeSide = "corp";
-  return true;
 }
 
 /** Reads the original, already resolved subroutine without rolling or re-executing it. */
@@ -120,7 +171,8 @@ export function boundPrintedDrawAmount(state: GameState): number {
     run.brokenSubroutineIndexes.includes(receipt.subroutineIndex) ||
     state.cardInstances[sourceId]?.definitionId !==
       choice.sourceCardDefinitionId ||
-    state.cardInstances[sourceId]?.rezzed !== true ||
+    (state.cardInstances[sourceId]?.rezzed !== true &&
+      iceEncounterGeometry(state, sourceId)?.kind !== "temporary") ||
     state.cardInstances[sourceId]?.maintenance === true
   )
     throw Error("printed_draw_choice_binding_invalid");
@@ -131,7 +183,7 @@ export function boundPrintedDrawAmount(state: GameState): number {
   )[receipt.subroutineIndex];
   if (JSON.stringify(current) !== JSON.stringify(receipt.originalSubroutine))
     throw Error("printed_draw_subroutine_stale");
-  return printedDieRewardParameters(receipt.originalSubroutine).drawAmount;
+  return printedDrawAmount(receipt.originalSubroutine);
 }
 
 export function resolvePrintedDrawChoice(

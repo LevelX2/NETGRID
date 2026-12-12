@@ -28,6 +28,8 @@ export function isVisibleHardEndRunSubroutine(
   subroutine: VisibleEffectiveSubroutine,
 ): boolean {
   return (
+    (subroutine.type === "end_the_run_if_last_passage_resolved" &&
+      subroutine.lastPassageCondition?.status === "met") ||
     subroutine.type === "end_the_run" ||
     subroutine.type === "end_the_run_and_trash_source_at_end_of_turn"
   );

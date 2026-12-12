@@ -20,20 +20,35 @@ export function iceReserveDetail(
       change.targetDefinitionId,
       context.cardPresentationsById,
     );
-    if (
-      !source ||
-      !target ||
-      (change.status !== "returned" && !change.serverId)
-    )
+    const noTarget = [
+      "success_reward",
+      "sabotage_opened",
+      "sabotage_declined",
+      "preparation_opened",
+      "preparation_declined",
+      "turn_opened",
+      "turn_declined",
+    ].includes(change.status);
+    const needsServer = [
+      "success_reward",
+      "sabotage_opened",
+      "sabotage_declined",
+      "sabotaged",
+      "opened",
+      "declined",
+      "installed",
+      "turn_installed",
+    ].includes(change.status);
+    if (!source || (!noTarget && !target) || (needsServer && !change.serverId))
       throw Error("ice_reserve_chronicle_binding_missing");
     if (
-      change.status === "installed" &&
+      (change.status === "installed" || change.status === "turn_installed") &&
       (!Number.isSafeInteger(change.credits) || change.credits! < 0)
     )
       throw Error("ice_reserve_chronicle_price_missing");
     return t(`details.iceReserve_${change.status}`, {
       source,
-      target,
+      ...(target !== undefined ? { target } : {}),
       ...(change.serverId
         ? { server: chronicleServerLabel(change.serverId, t) }
         : {}),

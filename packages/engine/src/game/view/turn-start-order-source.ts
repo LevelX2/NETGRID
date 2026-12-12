@@ -27,13 +27,18 @@ export function turnStartOrderSide(
   }
   if (instance.zone.side !== "corp") return undefined;
   if (instance.zone.zone === "scoreArea")
-    return implementation?.lifecycle?.start_of_corp_turn?.length ||
+    return (implementation?.corpIceReserve?.availability ===
+      "corp_score_area" &&
+      implementation.corpIceReserve.installWindow === "start_of_owner_turn") ||
+      implementation?.lifecycle?.start_of_corp_turn?.length ||
       implementation?.scoredAgenda?.kind === "corp_start_turn_optional_draw"
       ? "corp"
       : undefined;
   if (instance.zone.zone !== "serverRoot" || definition.type === "agenda")
     return undefined;
-  return implementation?.lifecycle?.start_of_corp_turn?.length ||
+  return (implementation?.corpIceReserve?.availability === "installed" &&
+    implementation.corpIceReserve.installWindow === "start_of_owner_turn") ||
+    implementation?.lifecycle?.start_of_corp_turn?.length ||
     implementation?.remainingReplacementLongtail?.kind ===
       "basic_credit_diversion_to_recurring_credits"
     ? "corp"

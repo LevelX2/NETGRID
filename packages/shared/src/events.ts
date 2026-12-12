@@ -13,7 +13,10 @@ import type { SubroutineType } from "./card-definitions";
 import type { RandomPurposeCode } from "./random-purpose";
 import type { RestrictedActionFamily } from "./turn-state";
 import type { ServerId } from "./server-ids";
-import type { AccessProgress } from "./run-state";
+import type {
+  AccessProgress,
+  PublicNextApproachRezDiscountChange,
+} from "./run-state";
 
 export type ResolvedGameEffectKind =
   | "look_top_stack_take_matching"
@@ -42,6 +45,7 @@ export type ResolvedGameEffectKind =
   | "trash_source_when_empty"
   | "trash_source"
   | "pay_credits_or_lose_game"
+  | "bypass_ice"
   | "resolve_subroutine";
 
 export type ResolvedGameEffect<Id extends string | number = string> = {
@@ -65,6 +69,9 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   redactedKind?: string;
   subroutineIndex?: number;
   subroutineType?: SubroutineType;
+  /** Public one-based position; never the hidden target instance identity. */
+  icePosition?: number;
+  bypassScheduled?: boolean;
   /** Printed Trace N of the resolved subroutine, before profile-specific bids. */
   traceLimit?: number;
   dieRoll?: number;
@@ -273,9 +280,26 @@ export type PublicEventPayload = Partial<AccessProgress> & {
     };
   };
   iceMeasurementChanges?: PublicIceMeasurementChange[];
+  nextApproachRezDiscountChanges?: PublicNextApproachRezDiscountChange[];
   /** Public reserve lifecycle: only the selected, openly prepared card is named. */
   iceReserveChanges?: Array<{
-    status: "opened" | "prepared" | "declined" | "installed" | "returned";
+    status:
+      | "opened"
+      | "prepared"
+      | "declined"
+      | "installed"
+      | "returned"
+      | "preparation_opened"
+      | "preparation_declined"
+      | "score_prepared"
+      | "score_returned"
+      | "turn_opened"
+      | "turn_declined"
+      | "turn_installed"
+      | "success_reward"
+      | "sabotage_opened"
+      | "sabotage_declined"
+      | "sabotaged";
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
     serverId?: Exclude<ServerId, "new_remote">;

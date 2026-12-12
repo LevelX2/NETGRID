@@ -168,6 +168,20 @@ export function validateDeflection(view: PlayerView) {
 
 export function validateEncounter(view: PlayerView): void {
   if (
+    view.run?.nextApproachBypassIceIds !== undefined &&
+    (!Array.isArray(view.run.nextApproachBypassIceIds) ||
+      new Set(view.run.nextApproachBypassIceIds).size !==
+        view.run.nextApproachBypassIceIds.length ||
+      view.run.nextApproachBypassIceIds.some(
+        (id) =>
+          typeof id !== "string" ||
+          !view.servers
+            .find((s) => s.id === view.run!.attackedServerId)
+            ?.ice.some((ice) => ice.instanceId === id),
+      ))
+  )
+    throw Error("Invalid Engine next-approach bypass binding.");
+  if (
     view.run?.bypassFirstIceRemaining !== undefined &&
     typeof view.run.bypassFirstIceRemaining !== "boolean"
   )
@@ -290,6 +304,13 @@ export function projectRun(
               : {}),
             ...(view.run.pendingAutoPassIceId
               ? { pendingAutoPassIceId: view.run.pendingAutoPassIceId }
+              : {}),
+            ...(view.run.nextApproachBypassIceIds !== undefined
+              ? {
+                  nextApproachBypassIceIds: [
+                    ...view.run.nextApproachBypassIceIds,
+                  ],
+                }
               : {}),
             ...(view.run.bypassFirstIceRemaining !== undefined
               ? { bypassFirstIceRemaining: view.run.bypassFirstIceRemaining }
