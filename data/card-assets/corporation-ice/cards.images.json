@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "5e37c8b4cd89c5d9af75b5f79bed79770087c348803af010ceef0bc429d9191b",
+  "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
   "rendererSHA256": "e4d4a1e82ce4726544f97bfa9224089de0148c85501123e7e6cfdc4156b95918",
   "cards": [
     {
@@ -3261,25 +3261,37 @@
       "printingId": "onr_classic_005_baskerville",
       "sourceSetId": "classic",
       "collectorNumber": "C005",
-      "title": { "en": "Baskerville", "de": "Baskerville" },
+      "title": {
+        "en": "Baskerville",
+        "de": "Baskerville"
+      },
       "printedSpecSHA256": "8b0b1dc1bb913380582e73fb388af5252a71114121de293a5d97f5863e15b81a",
       "rulesTextSHA256": "85e6f127b4107e46914f98735f8f18506426be1ac8cc777341e595fbe1ab6401",
       "subtypes": ["sentry", "ap", "hellhound", "sleepy"],
-      "frame": { "id": "maintenance-window-ice-v1", "subtype": "sentry" },
+      "frame": {
+        "id": "maintenance-window-ice-v1",
+        "subtype": "sentry"
+      },
       "typeLabel": "ICE-Sentry / AP / Hellhound / Sleepy",
-      "header": { "rezCost": 10, "strength": 4 },
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "header": {
+        "rezCost": 10,
+        "strength": 4
+      },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_005_baskerville.png",
-        "sha256": "65f087a0e36928ed921b996ca0b828b1b282e9e1a5b9debd51155ccaa0bd9c29"
+        "sha256": "16a757f0c4e5b3ea2b336a9b662e83e5d2cccccbe370c7db6575c49ffe99ca6e"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_005_baskerville.webp",
-        "sha256": "60a115e0eee08812b5a2e419756c6e44579fcb87a1b72cbb282e86c12f8f5117"
+        "sha256": "e30b793f7ad241aea5f140a333f783500fd4aa58eaa0f51fe36b7b8a77d26dd2"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_classic_005_baskerville-en-0d40e525b1ad01de.webp",
-        "sha256": "0d40e525b1ad01de8101174c3d4f41cafa57c4b044382dfd152451038b29a958",
+        "file": "generated-corporation-ice/onr_classic_005_baskerville-en-1f510ab23699c469.webp",
+        "sha256": "1f510ab23699c469a3f3899aa3ddb6c620ec9d8dca00753bec515fa481368bcc",
         "layout": {
           "ruleFont": 29,
           "titleFont": 57,
@@ -3295,25 +3307,37 @@
       "printingId": "onr_classic_006_bolter-swarm",
       "sourceSetId": "classic",
       "collectorNumber": "C006",
-      "title": { "en": "Bolter Swarm", "de": "Bolter-Schwarm" },
+      "title": {
+        "en": "Bolter Swarm",
+        "de": "Bolter-Schwarm"
+      },
       "printedSpecSHA256": "6545053de0f0f86f99fd2757e84c5f2a1b094d1fe691eecace06a356a95a478b",
       "rulesTextSHA256": "b30480a405e7fd39785ef4e1208b153b9bdb356f326414008472d7e97cad1209",
       "subtypes": ["sentry", "ap", "hellbolt", "sleepy"],
-      "frame": { "id": "maintenance-window-ice-v1", "subtype": "sentry" },
+      "frame": {
+        "id": "maintenance-window-ice-v1",
+        "subtype": "sentry"
+      },
       "typeLabel": "ICE-Sentry / AP / Hellbolt / Sleepy",
-      "header": { "rezCost": 8, "strength": 4 },
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "header": {
+        "rezCost": 8,
+        "strength": 4
+      },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_006_bolter-swarm.png",
-        "sha256": "8239a5681bcd76e26eff5f444d87be437d78c2686804e6f6b6caa4200e87a0a2"
+        "sha256": "5a644193325793404de66ae2914bdf3f27def7ba35dfe897ac45dc453c793c90"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_006_bolter-swarm.webp",
-        "sha256": "26737d27053f37c5d40af202de6717487cf0ba8eba29fdbbc186dbaae084df15"
+        "sha256": "a872005d864ef59b04708b00ffe31d132bff28f292bba7b18df5e49eac854d11"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_classic_006_bolter-swarm-en-357e06d24b25ffd2.webp",
-        "sha256": "357e06d24b25ffd290e8430b3b99b4904930b57960f2387342adce8267bee91f",
+        "file": "generated-corporation-ice/onr_classic_006_bolter-swarm-en-cb366f7875620f97.webp",
+        "sha256": "cb366f7875620f97b856ab1b835654c1dacf16cb44bd6605fb9d43b8e4fbcc95",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3329,25 +3353,37 @@
       "printingId": "onr_classic_007_brain-drain",
       "sourceSetId": "classic",
       "collectorNumber": "C007",
-      "title": { "en": "Brain Drain", "de": "Hirnentzug" },
+      "title": {
+        "en": "Brain Drain",
+        "de": "Hirnentzug"
+      },
       "printedSpecSHA256": "44d87af188eb676c04463d6871c471b4883b94fa2c027f426abb4e3fa3ae6e5c",
       "rulesTextSHA256": "daf7eb119fe70e6c28ef6139c273115a22b0e5001ee54badbac876021031c271",
       "subtypes": ["sentry", "black_ice", "ap"],
-      "frame": { "id": "maintenance-window-ice-v1", "subtype": "sentry" },
+      "frame": {
+        "id": "maintenance-window-ice-v1",
+        "subtype": "sentry"
+      },
       "typeLabel": "ICE-Sentry / Black ICE / AP",
-      "header": { "rezCost": 3, "strength": 3 },
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "header": {
+        "rezCost": 3,
+        "strength": 3
+      },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_007_brain-drain.png",
-        "sha256": "1d9a03a0504f69916974c71535abd01ed5d4cd674b36c8e840efba788055816a"
+        "sha256": "25341d45299c2997cb39f66433ac7d581f8f7d756bd906cbe088586550d917be"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_007_brain-drain.webp",
-        "sha256": "b6d739e7ff7ad0c297a0c170b366aca54ad631d675957f342b12a9ec01440238"
+        "sha256": "92ee2fee418b1ec3f1b474ddb01a0a0fca8df407bf92eaa768e2084b0f7250e5"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_classic_007_brain-drain-en-c6e859ff0e2c3296.webp",
-        "sha256": "c6e859ff0e2c3296eac8b07a369c31e23cf94fd3a5a023bc9ab44a0feb1f1f4f",
+        "file": "generated-corporation-ice/onr_classic_007_brain-drain-en-9af2ef47c8e37c23.webp",
+        "sha256": "9af2ef47c8e37c23ca395d423e3011b72ad8821b1f760dbb7a3968d53c44d8b4",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3363,25 +3399,37 @@
       "printingId": "onr_classic_008_deadeye",
       "sourceSetId": "classic",
       "collectorNumber": "C008",
-      "title": { "en": "Deadeye", "de": "Scharfschütze" },
+      "title": {
+        "en": "Deadeye",
+        "de": "Scharfschütze"
+      },
       "printedSpecSHA256": "dfef295d111913f321c25f746c862c667dc6cf04810262d4f90d920985ce891c",
       "rulesTextSHA256": "edf33eb59cf9ccb55c148d499fab5f00e97d287a62cc7beee6d5a5bd560805c8",
       "subtypes": ["sentry", "killer", "sleepy"],
-      "frame": { "id": "maintenance-window-ice-v1", "subtype": "sentry" },
+      "frame": {
+        "id": "maintenance-window-ice-v1",
+        "subtype": "sentry"
+      },
       "typeLabel": "ICE-Sentry / Killer / Sleepy",
-      "header": { "rezCost": 5, "strength": 0 },
-      "strengthModel": { "kind": "fixed", "value": 0 },
+      "header": {
+        "rezCost": 5,
+        "strength": 0
+      },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_008_deadeye.png",
-        "sha256": "e9a343cc97273880164ae0550b56da22c3c4e5a04694a48b71961ec03f0590eb"
+        "sha256": "22e992d29787feeab88001f238aa8293133b9dcb40dbc4ad5190fb39f0618f87"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_008_deadeye.webp",
-        "sha256": "2c9a6c1e69d8e17d3ab91c21061ee46c6a7adeea62dbd6a90416a53d6f70524c"
+        "sha256": "3d46adc2d2c0b46597f24df27dbf037a1054f8aef665ac2c8ba74fd4f84d41b2"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_classic_008_deadeye-en-a2454728f0b2ef1d.webp",
-        "sha256": "a2454728f0b2ef1dc8aff1d3bc105a6c0a224cca5f3b090bbd872bdf1f28b041",
+        "file": "generated-corporation-ice/onr_classic_008_deadeye-en-5296c0cb5bb9ddc9.webp",
+        "sha256": "5296c0cb5bb9ddc96df8f3e52d4e6987ce07787dc94d8a89ef59067ab255ff27",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3397,25 +3445,37 @@
       "printingId": "onr_classic_009_dumpster",
       "sourceSetId": "classic",
       "collectorNumber": "C009",
-      "title": { "en": "Dumpster", "de": "Müllcontainer" },
+      "title": {
+        "en": "Dumpster",
+        "de": "Müllcontainer"
+      },
       "printedSpecSHA256": "5a8b0da858dac6498a90e40ef5d5bdeee84f2de10cfb34ffcaa7e601aecd2b11",
       "rulesTextSHA256": "0fe49033f2084678694042243c9207f2f9b2faf73084df5d1adbac5c05236db8",
       "subtypes": ["code_gate", "deflector"],
-      "frame": { "id": "maintenance-window-ice-v1", "subtype": "code_gate" },
+      "frame": {
+        "id": "maintenance-window-ice-v1",
+        "subtype": "code_gate"
+      },
       "typeLabel": "ICE-Code Gate / Deflector",
-      "header": { "rezCost": 5, "strength": 5 },
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "header": {
+        "rezCost": 5,
+        "strength": 5
+      },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_009_dumpster.png",
-        "sha256": "900941c729ee8f97df5b68420669c3c62e1596f9a18e25af514ddc8b37b0c27b"
+        "sha256": "37a1262a222840061c0dbf5bc3a9a412ea5e1d84e9e39b02f68909c0b461ab56"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_009_dumpster.webp",
-        "sha256": "89cc935dbb4feb6d855175429f98cad5f79c6d3e1f8b989ff558ae3f97c6d77f"
+        "sha256": "58ae1f3419ab62454fc0462d299ffc7c08704076cf3a87be2217a63d3f2b47fc"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_classic_009_dumpster-en-52050975b490ed6b.webp",
-        "sha256": "52050975b490ed6b567eea3a55b5775b1d89f59aa29e9030f7889610b56cd8e2",
+        "file": "generated-corporation-ice/onr_classic_009_dumpster-en-68039112df84e11e.webp",
+        "sha256": "68039112df84e11e0c4d6aa7bde6a24ce539ac878549b9cc8c84bc111ac2bd6c",
         "layout": {
           "ruleFont": 29,
           "titleFont": 57,
@@ -3431,25 +3491,37 @@
       "printingId": "onr_classic_010_entrapment",
       "sourceSetId": "classic",
       "collectorNumber": "C010",
-      "title": { "en": "Entrapment", "de": "Fangfalle" },
+      "title": {
+        "en": "Entrapment",
+        "de": "Fangfalle"
+      },
       "printedSpecSHA256": "8b06c1856f53345fd8b3890387591c195101e5be28f40229d97905f4afcbac77",
       "rulesTextSHA256": "8d42144f6beb16227827a756f4ca5500e0040c58ae01154156edbd0b116d65b7",
       "subtypes": ["code_gate", "deflector"],
-      "frame": { "id": "maintenance-window-ice-v1", "subtype": "code_gate" },
+      "frame": {
+        "id": "maintenance-window-ice-v1",
+        "subtype": "code_gate"
+      },
       "typeLabel": "ICE-Code Gate / Deflector",
-      "header": { "rezCost": 2, "strength": 4 },
-      "strengthModel": { "kind": "fixed", "value": 4 },
+      "header": {
+        "rezCost": 2,
+        "strength": 4
+      },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 4
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_010_entrapment.png",
-        "sha256": "0e84b98ef9ee9d6fbaaf63eb2c233ea51192de4c67a38631f02a05e5aa681108"
+        "sha256": "9a3951bffc34b362d99bd97a9c2fe6260dd8d834e075f0fdff5e2613b686e11d"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_010_entrapment.webp",
-        "sha256": "a1b53af45f27aad8db106d3ac2f00dd66613fcd667c6404cf24420e45e043c88"
+        "sha256": "f0d78571594816d204c7fa88bf1350ab48033bc77159f3814ff5cbf7a448ca0c"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_classic_010_entrapment-en-ac2b48767a888c3e.webp",
-        "sha256": "ac2b48767a888c3e695bb77db459d7913901241214ad1c0a27574fb51a7dd66b",
+        "file": "generated-corporation-ice/onr_classic_010_entrapment-en-a280a906bae39eef.webp",
+        "sha256": "a280a906bae39eef033b722154225160dfd26dcf15c5ca8495459a0f4a57d845",
         "layout": {
           "ruleFont": 30,
           "titleFont": 57,
@@ -3465,25 +3537,37 @@
       "printingId": "onr_classic_011_glacier",
       "sourceSetId": "classic",
       "collectorNumber": "C011",
-      "title": { "en": "Glacier", "de": "Gletscher" },
+      "title": {
+        "en": "Glacier",
+        "de": "Gletscher"
+      },
       "printedSpecSHA256": "f0b6c5538809351ab78eaa834bff3ba13f9c95ea6c0650743abbe0317c277072",
       "rulesTextSHA256": "bb4440f6be1dffd3b12cdc5b097f6912cb2e59d47e7c974f2e824c6dd33cec7a",
       "subtypes": ["wall"],
-      "frame": { "id": "maintenance-window-ice-v1", "subtype": "wall" },
+      "frame": {
+        "id": "maintenance-window-ice-v1",
+        "subtype": "wall"
+      },
       "typeLabel": "ICE-Wall",
-      "header": { "rezCost": 0, "strength": 5 },
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "header": {
+        "rezCost": 0,
+        "strength": 5
+      },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_011_glacier.png",
-        "sha256": "af9c1e1610c12aaee0b6d22b326c1c5efd76902ab5c8844707f4dbb9c3676438"
+        "sha256": "fd53df1c7f3b1e9fbd8d0fcf0dae82a50ad9f1608e97bd74c9694daef70798b1"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_011_glacier.webp",
-        "sha256": "5cc2de6ba9a74385d3c922ce6031efb090f3bd8ef929e0c282866203d336f9c0"
+        "sha256": "32f4fe2e501ee74f97450f6698da4dc41cf5d4b8b4d3d8c11570976091dfb96c"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_classic_011_glacier-en-e6fa9471ac68c10a.webp",
-        "sha256": "e6fa9471ac68c10ab2d56d01bb7ab40e8e733bc2132d81fbf88c8aa797de37fd",
+        "file": "generated-corporation-ice/onr_classic_011_glacier-en-b0195a7a4ff1279b.webp",
+        "sha256": "b0195a7a4ff1279b99d855accfc635ea48cbf748544831dcfaef0d5b3e22d73e",
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -3499,25 +3583,37 @@
       "printingId": "onr_classic_012_imperial-guard",
       "sourceSetId": "classic",
       "collectorNumber": "C012",
-      "title": { "en": "Imperial Guard", "de": "Imperiale Garde" },
+      "title": {
+        "en": "Imperial Guard",
+        "de": "Imperiale Garde"
+      },
       "printedSpecSHA256": "d42c2bca55b93d5909a5ca1467de7987363f3cb28bbfd3f84d98e0c8002804b4",
       "rulesTextSHA256": "2b174f1791246168036f8f7996df2b60923b2ba47ed590d8bccfb9f94d03f9dd",
       "subtypes": ["sentry", "killer", "sleepy"],
-      "frame": { "id": "maintenance-window-ice-v1", "subtype": "sentry" },
+      "frame": {
+        "id": "maintenance-window-ice-v1",
+        "subtype": "sentry"
+      },
       "typeLabel": "ICE-Sentry / Killer / Sleepy",
-      "header": { "rezCost": 10, "strength": 5 },
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "header": {
+        "rezCost": 10,
+        "strength": 5
+      },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_012_imperial-guard.png",
-        "sha256": "a621117e86c9becf195538f46e06f578fe56cfe195b6e99a2b1b448a72bffdd1"
+        "sha256": "42388cfd1c4892d268bd78742195e0305c8b6c31929a69f005d25d5baa2a3e3d"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_012_imperial-guard.webp",
-        "sha256": "83ae6d0e921372a986db912354fe9fc82d71fcbf3ddc692e04af21266e7d947e"
+        "sha256": "5d737557ecaa21646fd995b9b98ad0a635adf46cbdf4d9af14410cbdf51c269a"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_classic_012_imperial-guard-en-47f506e7cd9dbcdb.webp",
-        "sha256": "47f506e7cd9dbcdb166a639595cac44251fe9c0afa808cdb64b3b8db63ec4fd5",
+        "file": "generated-corporation-ice/onr_classic_012_imperial-guard-en-fe642cd9c30ab813.webp",
+        "sha256": "fe642cd9c30ab8132f7ddc3c264f1290fb99fa22ba02b7fe5cac445bf5a78c59",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3533,25 +3629,37 @@
       "printingId": "onr_classic_013_puzzle",
       "sourceSetId": "classic",
       "collectorNumber": "C013",
-      "title": { "en": "Puzzle", "de": "Rätsel" },
+      "title": {
+        "en": "Puzzle",
+        "de": "Rätsel"
+      },
       "printedSpecSHA256": "24e056b90f9f2e36e6551f6925aab723b9c4a1df68951396fcd9bb4734be0cc8",
       "rulesTextSHA256": "0b913bae3c1fa228ae9d79ccd41d3aa606166fe94ae1f68b3b181ef47f356d91",
       "subtypes": ["code_gate"],
-      "frame": { "id": "maintenance-window-ice-v1", "subtype": "code_gate" },
+      "frame": {
+        "id": "maintenance-window-ice-v1",
+        "subtype": "code_gate"
+      },
       "typeLabel": "ICE-Code Gate",
-      "header": { "rezCost": 2, "strength": 5 },
-      "strengthModel": { "kind": "fixed", "value": 5 },
+      "header": {
+        "rezCost": 2,
+        "strength": 5
+      },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 5
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_013_puzzle.png",
-        "sha256": "842d80130c488d912ba872d32e1d6b25c56dc980b5acc71dc0f548f8de5dff10"
+        "sha256": "64fc0cbebda1541490ed3001c36f7a61e05f51f9766225f44da3aadc9ebb711d"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_013_puzzle.webp",
-        "sha256": "e3e316ab367b4b9cbc5c9ae1599d875bfb8d4076d921ca45091780ced6a5abd3"
+        "sha256": "dc5549b32e19407a03ade050324473650524717031ea01e77b4e47191c5613a0"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_classic_013_puzzle-en-ae42ca27d329d7b6.webp",
-        "sha256": "ae42ca27d329d7b6bd7c5fb39f1b2132fee9c83b4e16b046f08f402566399dde",
+        "file": "generated-corporation-ice/onr_classic_013_puzzle-en-f3e01b5841490f89.webp",
+        "sha256": "f3e01b5841490f89b04559250cdb14c2a3c3994a17ee781ad2a76d346ab8a30d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3567,25 +3675,37 @@
       "printingId": "onr_classic_014_trapdoor",
       "sourceSetId": "classic",
       "collectorNumber": "C014",
-      "title": { "en": "Trapdoor", "de": "Falltür" },
+      "title": {
+        "en": "Trapdoor",
+        "de": "Falltür"
+      },
       "printedSpecSHA256": "0cfe0b105e84dc1e97b5bfc3fd735d27b398980ba005379c235eda457ad3e779",
       "rulesTextSHA256": "018925906c753199983833d87cca3067f52aeb4a8c922a476480e457054a2cf0",
       "subtypes": ["code_gate", "deflector"],
-      "frame": { "id": "maintenance-window-ice-v1", "subtype": "code_gate" },
+      "frame": {
+        "id": "maintenance-window-ice-v1",
+        "subtype": "code_gate"
+      },
       "typeLabel": "ICE-Code Gate / Deflector",
-      "header": { "rezCost": 3, "strength": 3 },
-      "strengthModel": { "kind": "fixed", "value": 3 },
+      "header": {
+        "rezCost": 3,
+        "strength": 3
+      },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_014_trapdoor.png",
-        "sha256": "1e69b15e891da1fbb32c0ecbc3c143faa6cce73f2e4a2106b49cffa29bfc04ab"
+        "sha256": "4934fb5735114b4508e25980b9d3ae446963d0d80de202f85df8e4fbe8f7f5c9"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_014_trapdoor.webp",
-        "sha256": "0bea507f329446b1e57e9b0d20d621db3c14754b251fbb278b1d0a8e4971d5dd"
+        "sha256": "3e21095caa6bcbf95ee00ae361f2ae31e917d5d665d876fc7875d05a2c014e9e"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_classic_014_trapdoor-en-a44d24ebae777b8e.webp",
-        "sha256": "a44d24ebae777b8e907a49089e2f2d14c38536dc2daf0125bebe3135498c0ff6",
+        "file": "generated-corporation-ice/onr_classic_014_trapdoor-en-1eba54d32c5fef0c.webp",
+        "sha256": "1eba54d32c5fef0cef45d6dc8e5716444b4b6df8ecfd5fa378a82eb8f017fd3e",
         "layout": {
           "ruleFont": 29,
           "titleFont": 57,
@@ -3601,25 +3721,37 @@
       "printingId": "onr_classic_015_vortex",
       "sourceSetId": "classic",
       "collectorNumber": "C015",
-      "title": { "en": "Vortex", "de": "Wirbel" },
+      "title": {
+        "en": "Vortex",
+        "de": "Wirbel"
+      },
       "printedSpecSHA256": "2769961c13c1b5f3ce853345d28bf1015f3c9a6cc8db373b21b54033066ac49f",
       "rulesTextSHA256": "3595d9de817d90d39367e530e9f0376eac1cf425e344120a4e929cacabf8d052",
       "subtypes": ["code_gate", "deflector"],
-      "frame": { "id": "maintenance-window-ice-v1", "subtype": "code_gate" },
+      "frame": {
+        "id": "maintenance-window-ice-v1",
+        "subtype": "code_gate"
+      },
       "typeLabel": "ICE-Code Gate / Deflector",
-      "header": { "rezCost": 0, "strength": 2 },
-      "strengthModel": { "kind": "fixed", "value": 2 },
+      "header": {
+        "rezCost": 0,
+        "strength": 2
+      },
+      "strengthModel": {
+        "kind": "fixed",
+        "value": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_015_vortex.png",
-        "sha256": "66b1883240a2c45df4276595787675046728c003e37db7056820f2ef4889ee74"
+        "sha256": "0a9e9522f6d68dbd8d5819a146bc89e7ab7472ba3ac095fc485e882031385b30"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_015_vortex.webp",
-        "sha256": "ff3a2298a0580fdbd5e4dbbfd7b986c7faff90a987951048efc4f0783df3e097"
+        "sha256": "e1e6a8a6fe5ebba1fd99bb4a575807f4dede8bf229b88b951ef87f31f82e8a05"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_classic_015_vortex-en-20d505e16c35e9a3.webp",
-        "sha256": "20d505e16c35e9a341a89dbbb114c602be248c6ea5c5cbd67ed5c846dee619a6",
+        "file": "generated-corporation-ice/onr_classic_015_vortex-en-180d9d3195426983.webp",
+        "sha256": "180d9d319542698340675986af3751db4085aaf1ca34945fc97bdcb963f06eb3",
         "layout": {
           "ruleFont": 30.5,
           "titleFont": 57,

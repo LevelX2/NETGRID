@@ -1372,33 +1372,34 @@
         "en": "Boostergang Connections"
       },
       "file": "onr_classic_034_boostergang-connections.png",
-      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Boostergang contacts. A grinning biker with a fan of green hair lifts her scratched flood-orange visor, recognising the viewer. Behind her, a motley group on fat-tired bikes crowd a grimy underpass. Wide angle at handlebar height, wet purple tar, headlight yellow. Brutally expressive comic brushwork and screen tones.",
       "generation": {
         "method": "built-in image_gen",
-        "operation": "unlettered_artwork_edit",
         "status": "complete",
-        "generatedAt": "2026-12-05",
-        "initialPrompt": "undefinedPrimary request: Kontakte zur Boostergang. A broad-built woman with a pink mohawk and many mismatched chrome implants meets a soft-spoken elderly East Asian runner in a busy gang repair garage, trading a discarded hand of blank wafers for a carefully selected fresh batch. Hot pink, black rubber, warm yellow shop light.undefined"
+        "generatedAt": "2026-12-12"
       },
-      "scene": "A broad-built woman with a pink mohawk and many mismatched chrome implants meets a soft-spoken elderly East Asian runner in a busy gang repair garage, trading a discarded hand of blank wafers for a carefully selected fresh batch. Hot pink, black rubber, warm yellow shop light.",
-      "sha256": "1ef4bb57995df827d319f557b05a5ab0ab3a0740034a41d91076792c077bc3f4",
-      "width": 1817,
-      "height": 866
+      "scene": "Boostergang contacts. A grinning biker with a fan of green hair lifts her scratched flood-orange visor, recognising the viewer. Behind her, a motley group on fat-tired bikes crowd a grimy underpass. Wide angle at handlebar height, wet purple tar, headlight yellow. Brutally expressive comic brushwork and screen tones.",
+      "sha256": "890b73b9777a42a58cec2394f6baa9365dd2637c30e12361d4be83bb33341175",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 39,
       "printingId": "onr_classic_035_corruption",
       "sourceSetId": "classic",
-      "title": { "de": "Bestechlich", "en": "Corruption" },
+      "title": {
+        "de": "Bestechlich",
+        "en": "Corruption"
+      },
       "file": "onr_classic_035_corruption.png",
-      "artPrompt": "undefinedPrimary request: Bestechlich. A runner's hand slides an evidence trophy across a dark marble table toward a corporate official, while a much larger stack of credit chits and a red tracking beacon are pushed back. Luxurious silent corruption, emerald marble, brass, oxblood upholstery; no text.undefined",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. A shabby civil servant in a brown suit waits alone in a humming corporate lift looking at his shoes, holding an open black briefcase. A long and completely impossible row of adult hands from inside the briefcase holds out wads of folded banknotes toward him. Everything except the hands is banal, calm. Full length, distant view from lift door. Faded pea green, heavy brown, pale fingers. Nasty fine nib satirical ink cartoon with thin watery colour stains. A single whole figure, mildly grotesque proportions, no lettering whatsoever. Lots of space above. His head is HALF WAY down canvas, full body and briefcase seen together in the lower central half of the image with plenty of empty wall around.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "scene": "A runner's hand slides an evidence trophy across a dark marble table toward a corporate official, while a much larger stack of credit chits and a red tracking beacon are pushed back. Luxurious silent corruption, emerald marble, brass, oxblood upholstery; no text.",
-      "sha256": "dfb323360b23fdf0fe76cd8c297df984ee07dc69f85fd0480ebe159d9910afe7",
+      "scene": "A shabby civil servant in a brown suit waits alone in a humming corporate lift looking at his shoes, holding an open black briefcase. A long and completely impossible row of adult hands from inside the briefcase holds out wads of folded banknotes toward him. Everything except the hands is banal, calm. Full length, distant view from lift door. Faded pea green, heavy brown, pale fingers. Nasty fine nib satirical ink cartoon with thin watery colour stains. A single whole figure, mildly grotesque proportions, no lettering whatsoever. Lots of space above. His head is HALF WAY down canvas, full body and briefcase seen together in the lower central half of the image with plenty of empty wall around.",
+      "sha256": "11fc6e49330bd4f086d5873f8407f8a4cb38ec5eb894eb007312db8cef9065fe",
       "width": 1672,
       "height": 941
     },
@@ -1406,37 +1407,41 @@
       "cardId": 40,
       "printingId": "onr_classic_036_do-the-drine",
       "sourceSetId": "classic",
-      "title": { "de": "Her mit dem ’Drine", "en": "Do the 'Drine" },
+      "title": {
+        "de": "Her mit dem ’Drine",
+        "en": "Do the 'Drine"
+      },
       "file": "onr_classic_036_do-the-drine.png",
-      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Preserve the existing viewpoint and all meaningful silhouettes.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Do the Drine. A punk runner in a tiny dingy nightclub bathroom staring into a cracked mirror, alarmed to see three successively wilder painted versions of her own face vibrating out of register. Side buzzcut, dilated eyes, small cheek jack. Tight reflection, fluorescent sour green, fuchsia, hot white. Expressionistic poster inks, no drugs depicted.",
       "generation": {
         "method": "built-in image_gen",
-        "operation": "unlettered_artwork_edit",
         "status": "complete",
-        "generatedAt": "2026-12-05",
-        "initialPrompt": "undefinedPrimary request: Her mit dem ’Drine. A small amber stimulant ampoule sits beside a cracked neural interface and four bright credit chits in a sterile yet shabby private clinic. Tangible moral cost in objects, no injection or injury; pale turquoise tile, warm amber glass, deep indigo shadows.undefined"
+        "generatedAt": "2026-12-12"
       },
-      "scene": "A small amber stimulant ampoule sits beside a cracked neural interface and four bright credit chits in a sterile yet shabby private clinic. Tangible moral cost in objects, no injection or injury; pale turquoise tile, warm amber glass, deep indigo shadows.",
-      "sha256": "2c9db61722e872c7a3ccf7adc6fa2fdaa75555240990ce0faea44da22c20f1b6",
-      "width": 1536,
-      "height": 1024
+      "scene": "Do the Drine. A punk runner in a tiny dingy nightclub bathroom staring into a cracked mirror, alarmed to see three successively wilder painted versions of her own face vibrating out of register. Side buzzcut, dilated eyes, small cheek jack. Tight reflection, fluorescent sour green, fuchsia, hot white. Expressionistic poster inks, no drugs depicted.",
+      "sha256": "3410e0e329ad47fc032af9e51839fa12c8329e2103f02158da278108cd3190d9",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 41,
       "printingId": "onr_classic_037_finders-keepers",
       "sourceSetId": "classic",
-      "title": { "de": "Gefunden, behalten", "en": "Finders Keepers" },
+      "title": {
+        "de": "Gefunden, behalten",
+        "en": "Finders Keepers"
+      },
       "file": "onr_classic_037_finders-keepers.png",
-      "artPrompt": "undefinedPrimary request: Gefunden, behalten. Three chunky ivory dice tumble from a battered pouch onto a rain-wet rooftop ledge with a lucky scatter of silver credit chits. Simple energetic still life, raspberry sky, moss-green canvas, clean white dice, natural pips only, no readable numbers.undefined",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Finders keepers. Three tiny translucent red dice and a loose spill of shining hexagonal credit tokens glitter under a sewer grate beside a scuffed cobalt sneaker. A delighted eye reflected in the puddle beside the unexpected treasure. Extreme ground-level macro, buttery golden sunlight, deep blue shadows, fluid watercolour and sharp ink.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "scene": "Three chunky ivory dice tumble from a battered pouch onto a rain-wet rooftop ledge with a lucky scatter of silver credit chits. Simple energetic still life, raspberry sky, moss-green canvas, clean white dice, natural pips only, no readable numbers.",
-      "sha256": "04a4c2e9355e9f7e24f84df49aff50049e41739ad97595adda4c695bda83835d",
-      "width": 1536,
-      "height": 1024
+      "scene": "Finders keepers. Three tiny translucent red dice and a loose spill of shining hexagonal credit tokens glitter under a sewer grate beside a scuffed cobalt sneaker. A delighted eye reflected in the puddle beside the unexpected treasure. Extreme ground-level macro, buttery golden sunlight, deep blue shadows, fluid watercolour and sharp ink.",
+      "sha256": "0c881c825c5b9962c2eca5dae08a19137a51f19e949975091ab6d26fc05ac3f1",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 42,
@@ -1447,14 +1452,14 @@
         "en": "Gypsy™ Schedule Analyzer"
       },
       "file": "onr_classic_038_gypsytm-schedule-analyzer.png",
-      "artPrompt": "undefinedPrimary request: Gypsy-Zeitplananalyse. An unbranded pocket schedule-analysis device sorts a long ribbon of blank research wafers, pulling one distinctive golden agenda wafer sideways into a headquarters transit tube. Physical visualization, midnight purple casing, saffron wafer, cool silver; no charts or text UI.undefined",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. A 1990s virtual timetable in a black void. A rigid procession of floating white twelve-spoked clock faces WITHOUT any numbers, like a spiral staircase in an impossible cutaway. A little featureless chrome female avatar is crouching DIRECTLY BELOW a tilted red translucent clock, shining blue light upwards through it. Put avatar and red clock both EXACTLY ON THE CENTRE AXIS, clock at mid-height and avatar directly below it. Surround at left and right with white clocks receding into distance. Isometric perspective, stark glossy solid-color geometries, early experimental vector and Amiga raytrace graphics, untextured matte black emptiness, severe white and signal red. No paint, no floating text.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "scene": "An unbranded pocket schedule-analysis device sorts a long ribbon of blank research wafers, pulling one distinctive golden agenda wafer sideways into a headquarters transit tube. Physical visualization, midnight purple casing, saffron wafer, cool silver; no charts or text UI.",
-      "sha256": "9d5abd386e8c70c8b62ba34f4206375d41d3c58a595cb5896ebb90b46d828611",
+      "scene": "A 1990s virtual timetable in a black void. A rigid procession of floating white twelve-spoked clock faces WITHOUT any numbers, like a spiral staircase in an impossible cutaway. A little featureless chrome female avatar is crouching DIRECTLY BELOW a tilted red translucent clock, shining blue light upwards through it. Put avatar and red clock both EXACTLY ON THE CENTRE AXIS, clock at mid-height and avatar directly below it. Surround at left and right with white clocks receding into distance. Isometric perspective, stark glossy solid-color geometries, early experimental vector and Amiga raytrace graphics, untextured matte black emptiness, severe white and signal red. No paint, no floating text.",
+      "sha256": "3d533b534f4db4a80a7137e9c348854d79ee7fa382c76901a320d64cc3384393",
       "width": 1672,
       "height": 941
     },
@@ -1462,73 +1467,79 @@
       "cardId": 43,
       "printingId": "onr_classic_039_library-search",
       "sourceSetId": "classic",
-      "title": { "de": "Bibliotheksrecherche", "en": "Library Search" },
+      "title": {
+        "de": "Bibliotheksrecherche",
+        "en": "Library Search"
+      },
       "file": "onr_classic_039_library-search.png",
-      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Library search. Silent adult intruder in a cavernous library of data tapes, seen between shelves, one finger to pursed lips, round spectacles lit by two luminous cassettes on the shelf below. Warm brick red hair against cold blue vertical shadows. Shallow spaces, painterly noir, a white gouache edge on glasses.",
       "generation": {
         "method": "built-in image_gen",
-        "operation": "unlettered_artwork_edit",
         "status": "complete",
-        "generatedAt": "2026-12-05",
-        "initialPrompt": "undefinedPrimary request: Bibliotheksrecherche. A quiet adult researcher with round glasses and copper-brown hair works alone among towering rotating data-library shelves, drawing exactly three data wafers from a concealed silent catalog drawer. Wide interior, deep burgundy shelves, ivory light, emerald notebook.undefined"
+        "generatedAt": "2026-12-12"
       },
-      "scene": "A quiet adult researcher with round glasses and copper-brown hair works alone among towering rotating data-library shelves, drawing exactly three data wafers from a concealed silent catalog drawer. Wide interior, deep burgundy shelves, ivory light, emerald notebook.",
-      "sha256": "fe8da3809585c1dbd16072a210e1ae80a285dc1429e76efb26af9140652e45ed",
-      "width": 1493,
-      "height": 1054
+      "scene": "Library search. Silent adult intruder in a cavernous library of data tapes, seen between shelves, one finger to pursed lips, round spectacles lit by two luminous cassettes on the shelf below. Warm brick red hair against cold blue vertical shadows. Shallow spaces, painterly noir, a white gouache edge on glasses.",
+      "sha256": "de4a0820a46bbcbd50cef80aa22fa6e9ec3dfa6fa5dcc670f2244f5429fead1a",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 44,
       "printingId": "onr_classic_040_meat-upgrade",
       "sourceSetId": "classic",
-      "title": { "de": "Körper-Upgrade", "en": "Meat Upgrade" },
+      "title": {
+        "de": "Körper-Upgrade",
+        "en": "Meat Upgrade"
+      },
       "file": "onr_classic_040_meat-upgrade.png",
-      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Meat upgrade. A confident bald adult runner in a sleeveless work shirt peels a translucent duplicate of his face off like a flexible silicon mask, revealing a different face beneath. Intact healthy skin on both, no gore. Portrait tilted over a clinic mirror, dusky copper, jade shadows, faded medical green tiles, sophisticated airbrush and pastel.",
       "generation": {
         "method": "built-in image_gen",
-        "operation": "unlettered_artwork_edit",
         "status": "complete",
-        "generatedAt": "2026-12-05",
-        "initialPrompt": "undefinedPrimary request: Körper-Upgrade. A relaxed muscular transmasculine adult runner with brown skin receives a noninvasive scan from an underground cybernetic clinic chair; two removed tracking strips and three fresh data wafers rest in a tray. Calm bodily agency, peach light, teal upholstery, brushed steel, no graphic procedure.undefined"
+        "generatedAt": "2026-12-12"
       },
-      "scene": "A relaxed muscular transmasculine adult runner with brown skin receives a noninvasive scan from an underground cybernetic clinic chair; two removed tracking strips and three fresh data wafers rest in a tray. Calm bodily agency, peach light, teal upholstery, brushed steel, no graphic procedure.",
-      "sha256": "7a3477e5a7a1ceea4a740a0a159c7452d8db5becfde650ba902fb48b1cde6d04",
-      "width": 1817,
-      "height": 866
+      "scene": "Meat upgrade. A confident bald adult runner in a sleeveless work shirt peels a translucent duplicate of his face off like a flexible silicon mask, revealing a different face beneath. Intact healthy skin on both, no gore. Portrait tilted over a clinic mirror, dusky copper, jade shadows, faded medical green tiles, sophisticated airbrush and pastel.",
+      "sha256": "6c1a748636489f256652a1544a5459151b2d07ab73becbd471d7b22941e559a4",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 45,
       "printingId": "onr_classic_041_networking",
       "sourceSetId": "classic",
-      "title": { "de": "Beziehungen spielen lassen", "en": "Networking" },
+      "title": {
+        "de": "Beziehungen spielen lassen",
+        "en": "Networking"
+      },
       "file": "onr_classic_041_networking.png",
-      "artPrompt": "Original unlettered NETGRID cyberpunk card illustration, realistic science-fiction concept painting, landscape 4:3. A convivial FUTURISTIC NIGHT MARKET CAFE, wide overhead oblique view: a diverse group of five couriers and fixers of different ages and distinct appearances exchange little blank metal credit chits across a long communal table while discreet unbranded pocket cyberdecks and coiled data cables rest beside jade ceramic cups. Modern worn utility jackets and practical streetwear, small neural jack on one person's temple, contemporary cyberpunk city beyond rain-streaked glass. Vermilion fabric awning, jade crockery, amber lamps, dark navy interior with magenta city reflections. No medieval or fantasy tavern, no historical costume. Whole heads and meaningful hand exchanges safely central, room and lighting occupy top quarter for later separate title overlay; genuine space around everyone. Full bleed 4:3 scene, no card borders, logos, readable writing, lettering, numerals, signs, inscriptions or screen text anywhere. Panels, clothes, awning, cups and coins have plain unlettered surfaces.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Networking. A crowded after-hours noodle counter. Three adult hustlers lean close over steaming bowls with a tangle of telephone cords conspicuously replacing the noodles. Central hostess in yellow laughing, cord coiled on chopsticks. Intimate overhead wide lens, vermilion and indigo, lively caricature in painted brushpen.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "scene": "A convivial old-fashioned night-market cafe where varied couriers and fixers exchange unmarked credit chits across a long communal table, no single protagonist. Wide overhead oblique view, warm vermilion awning, jade crockery, amber lamps, distinct full silhouettes.",
-      "sha256": "4f757b209b4fddce5d593a6857f721e51bece742c951baf26f97c8653670515a",
-      "width": 1448,
-      "height": 1086
+      "scene": "Networking. A crowded after-hours noodle counter. Three adult hustlers lean close over steaming bowls with a tangle of telephone cords conspicuously replacing the noodles. Central hostess in yellow laughing, cord coiled on chopsticks. Intimate overhead wide lens, vermilion and indigo, lively caricature in painted brushpen.",
+      "sha256": "9f7dc342430533c28c5acdad195a0372c89a59bc165dbb7d1998a71d902f3f95",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 46,
       "printingId": "onr_classic_042_panzer-run",
       "sourceSetId": "classic",
-      "title": { "de": "Panzer-Run", "en": "Panzer Run" },
+      "title": {
+        "de": "Panzer-Run",
+        "en": "Panzer Run"
+      },
       "file": "onr_classic_042_panzer-run.png",
-      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Panzer Run. A squat unarmed armoured smuggler hovertruck sweeps just over a desert salt flat at crazy speed, two overloaded cargo panniers, broad grille, tiny cockpit, orange skirt blowing a dust arc. Very low three-quarter view. Lavender dawn mountains, sun-bleached ochre, pulp adventure painting with long pastel speed strokes.",
       "generation": {
         "method": "built-in image_gen",
-        "operation": "unlettered_artwork_edit",
         "status": "complete",
-        "generatedAt": "2026-12-05",
-        "initialPrompt": "undefinedPrimary request: Panzer-Run. A heavily armored compact courier van with improvised steel plating returns to a runner garage, its opened rear revealing a cash case and two clean data wafers. No guns or battle, bold low-angle vehicle silhouette, mustard yellow, navy shadows, rusty red workshop.undefined"
+        "generatedAt": "2026-12-12"
       },
-      "scene": "A heavily armored compact courier van with improvised steel plating returns to a runner garage, its opened rear revealing a cash case and two clean data wafers. No guns or battle, bold low-angle vehicle silhouette, mustard yellow, navy shadows, rusty red workshop.",
-      "sha256": "7c3aab2cacc3a8882120bfb82b94b38eb3d82353fb3173e32a31ed457dacb377",
+      "scene": "Panzer Run. A squat unarmed armoured smuggler hovertruck sweeps just over a desert salt flat at crazy speed, two overloaded cargo panniers, broad grille, tiny cockpit, orange skirt blowing a dust arc. Very low three-quarter view. Lavender dawn mountains, sun-bleached ochre, pulp adventure painting with long pastel speed strokes.",
+      "sha256": "6c57cd1cf04b82e022427be1b12724aa2f33a73b738d65121a59c8db1cf242a1",
       "width": 1672,
       "height": 941
     },
@@ -1536,19 +1547,20 @@
       "cardId": 47,
       "printingId": "onr_classic_043_running-interference",
       "sourceSetId": "classic",
-      "title": { "de": "Störfeuer", "en": "Running Interference" },
+      "title": {
+        "de": "Störfeuer",
+        "en": "Running Interference"
+      },
       "file": "onr_classic_043_running-interference.png",
-      "artPrompt": "Use case: precise-object-edit. Edit only this supplied original illustration. It is raw artwork for a game card, not a poster, television screenshot or magazine page. Remove ALL writing, words, letters, numerals, labels, signs, wordmarks, logos, commercial branding, screen captions and readable UI from every foreground and background surface. Also remove overlaid headings, news tickers, callout text boxes, magazine annotations and artificial UI panels; replace their entire areas with a natural continuous part of the depicted scene. On physical objects, replace erased marks with the same plain unlettered matching material. On screens, keep only abstract nonlinguistic light. Keep the people and their identities, props, physical action, original lighting, distinctive palette, material detail and realistic painted style. No replacement letters, pseudo-writing or new labels. No card frame or borders. The card title is added by a separate typesetter later and must never appear in this artwork. Widen the view about 40 percent with genuine surrounding environment, keeping existing people and important objects centered and completely visible. Preserve their identity, clothes and gestures. Allow clear background above all heads and at every image edge: top quarter environmental background only; whole heads, hands, important devices and both antenna ends safely within central 60 percent of width and middle 50 percent of height.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. A lone spectral running man seen from the side in an actual analog cathode ray signal. A sequence of tiny white running men is scattered in its wake. Centre dissolves into a violent diagonal wave of black horizontal interference tearing through the runners. Circuit-green phosphors in deep black, one sour yellow band of signal. Whole artwork IS a glitched 1995 television broadcast of a track race, no television casing, no room. Harsh moiré patterns and smearing, condensed abstract video art. Keep the lead runner's entire body within the middle third of image WIDTH, with his head just BELOW HALF HEIGHT of the image, above just empty blurry signal streaks, upper half mostly black.",
       "generation": {
         "method": "built-in image_gen",
-        "operation": "unlettered_artwork_edit",
         "status": "complete",
-        "generatedAt": "2026-12-05",
-        "initialPrompt": "undefinedPrimary request: Störfeuer. A strange portable signal jammer with two flared copper antennas bends defensive activation signals away from a small runner crossing a distant security bridge, forcing paired power conduits to light at each gate. Cyan night fog, warm orange antennas, violet architecture; physical device central.undefined"
+        "generatedAt": "2026-12-12"
       },
-      "scene": "A strange portable signal jammer with two flared copper antennas bends defensive activation signals away from a small runner crossing a distant security bridge, forcing paired power conduits to light at each gate. Cyan night fog, warm orange antennas, violet architecture; physical device central.",
-      "sha256": "804fd8994b6f9098e3267fd046b2811e3a13581d429812debc200e3ec9593ae2",
-      "width": 1671,
+      "scene": "A lone spectral running man seen from the side in an actual analog cathode ray signal. A sequence of tiny white running men is scattered in its wake. Centre dissolves into a violent diagonal wave of black horizontal interference tearing through the runners. Circuit-green phosphors in deep black, one sour yellow band of signal. Whole artwork IS a glitched 1995 television broadcast of a track race, no television casing, no room. Harsh moiré patterns and smearing, condensed abstract video art. Keep the lead runner's entire body within the middle third of image WIDTH, with his head just BELOW HALF HEIGHT of the image, above just empty blurry signal streaks, upper half mostly black.",
+      "sha256": "623dc75596d80ae3dfda41fb998c67aae36bd1e3f534cae837f4af84c3a0a4cf",
+      "width": 1672,
       "height": 941
     }
   ]

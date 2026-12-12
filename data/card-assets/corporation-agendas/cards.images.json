@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
+  "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
   "rendererSHA256": "4f0a68a9e8c4fd205518b0ef99c30add118d746ded365f12653bd13b0a74734a",
   "cards": [
     {
@@ -1481,24 +1481,32 @@
       "printingId": "onr_classic_001_data-fort-remapping",
       "sourceSetId": "classic",
       "collectorNumber": "C001",
-      "title": { "en": "Data Fort Remapping", "de": "Datenfort-Neukartierung" },
+      "title": {
+        "en": "Data Fort Remapping",
+        "de": "Datenfort-Neukartierung"
+      },
       "printedSpecSHA256": "f984620f818806acffe148245f8b84f538a4d7620ff8a650e34e7207c4eb8e7c",
       "rulesTextSHA256": "e15348b58e42a0b747bef857a0947cb8124e1a87a337672ab974fb20c0d73da2",
       "subtypes": ["gray_ops"],
-      "frame": { "id": "maintenance-window-agenda-v1" },
+      "frame": {
+        "id": "maintenance-window-agenda-v1"
+      },
       "typeLabel": "Agenda – Gray Ops",
-      "header": { "advancementRequirement": 4, "points": 2 },
+      "header": {
+        "advancementRequirement": 4,
+        "points": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_001_data-fort-remapping.png",
-        "sha256": "c43fb44f427e3744b88396bdcfd8ead98e96c93baaf2d581ffd62dea4eebae57"
+        "sha256": "fe64a345d4b6f1a8473a28e3cac02215f7a626016c64a2613dc13ed3e341b03e"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_001_data-fort-remapping.webp",
-        "sha256": "e1fd400abfbbab5c7ca0961fd11450225157a5e351854b1c1c7f57d95de1c9e4"
+        "sha256": "73ce4d1d5cbead43b85bbfc5f6866f5a005ccbf87107aa0f6d9fbb2cbc3f0f58"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-en-2578c4edb99a5834.webp",
-        "sha256": "2578c4edb99a58343cb5150b83b461edc2e110dc6c9d30b92db0ff67d3151af3",
+        "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-en-95cffa94d7c3d932.webp",
+        "sha256": "95cffa94d7c3d9326635f454650f5dc062c1872d23d82193c40cf5b796816a22",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1514,24 +1522,32 @@
       "printingId": "onr_classic_002_superserum",
       "sourceSetId": "classic",
       "collectorNumber": "C002",
-      "title": { "en": "Superserum", "de": "Superserum" },
+      "title": {
+        "en": "Superserum",
+        "de": "Superserum"
+      },
       "printedSpecSHA256": "fbc9ac41205736d87f7d68b5f235f0813a2eb5d6b97afd51649b0f158e493b15",
       "rulesTextSHA256": "48d35bf1de68337566a9c53b444ad73dbfdc94a0f1a7393078ba26a293e373c3",
       "subtypes": ["research"],
-      "frame": { "id": "maintenance-window-agenda-v1" },
+      "frame": {
+        "id": "maintenance-window-agenda-v1"
+      },
       "typeLabel": "Agenda – Research",
-      "header": { "advancementRequirement": 3, "points": 2 },
+      "header": {
+        "advancementRequirement": 3,
+        "points": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_002_superserum.png",
-        "sha256": "34cc2bf0f016fdccf9576f9148d4a3d9707a1baaee6d78199438f62a84a9e890"
+        "sha256": "c29dc1fe6ae94afe8cc501f9deed0595fea7dc3c2c780efeb26cc0c403bb1bdf"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_002_superserum.webp",
-        "sha256": "1ddc82f899836cb2cbe407381508c4ac79157545b1e7d2a58c6ca88e106d4d38"
+        "sha256": "f571cde3639b8de3b15a7d93f85612f5bc6a7951dea44b304f2514846a0ff506"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_classic_002_superserum-en-c9122f74cc6fdea5.webp",
-        "sha256": "c9122f74cc6fdea5445e93498e416895fedd8affdaefe02a4fe6692d7db8edb6",
+        "file": "generated-corporation-agendas/onr_classic_002_superserum-en-74d6032da58c2ba7.webp",
+        "sha256": "74d6032da58c2ba7b16ab31601de1440c6e6b1baf80f14df2e095daea9edf1ad",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1547,24 +1563,32 @@
       "printingId": "onr_classic_003_unlisted-research-lab",
       "sourceSetId": "classic",
       "collectorNumber": "C003",
-      "title": { "en": "Unlisted Research Lab", "de": "Unregistriertes Labor" },
+      "title": {
+        "en": "Unlisted Research Lab",
+        "de": "Unregistriertes Labor"
+      },
       "printedSpecSHA256": "22e55afdb1eb7ac617419b7747cca9c5d4ca988e7e0fd8bc081d914669e02759",
       "rulesTextSHA256": "187c489245ba7f16abb5a321fae6bd8785673f62cfda1daf6e5a60fc9320e615",
       "subtypes": ["asset", "gray_ops"],
-      "frame": { "id": "maintenance-window-agenda-v1" },
+      "frame": {
+        "id": "maintenance-window-agenda-v1"
+      },
       "typeLabel": "Agenda – Asset / Gray Ops",
-      "header": { "advancementRequirement": 3, "points": 2 },
+      "header": {
+        "advancementRequirement": 3,
+        "points": 2
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_003_unlisted-research-lab.png",
-        "sha256": "8b62b6ef2ac15f6499f66061f5e134f98142334482986e485f36bd4e4ddbe8f7"
+        "sha256": "0406359221f133937294976a4f6b2c1ad1b4992951e5c05136b3fdb0f394f430"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_003_unlisted-research-lab.webp",
-        "sha256": "2aa82b7181c937cfb2aca1e04889e510b3d680a478bf15993c779d2c7ae0cc82"
+        "sha256": "fcd40cc150cb4c8c7fa0d06b03d5d7f2710db24c1c7797053d0382a21d632a6b"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_classic_003_unlisted-research-lab-en-f34ecebcc22e1121.webp",
-        "sha256": "f34ecebcc22e11215e9be77e1d409514673b2853630456b20d63427fd11cb410",
+        "file": "generated-corporation-agendas/onr_classic_003_unlisted-research-lab-en-821c23639cabf891.webp",
+        "sha256": "821c23639cabf891f2c88e21adece1da04e31aa6157037ec6088c5b2e27eeccf",
         "layout": {
           "ruleFont": 36,
           "titleFont": 56.5,
@@ -1580,24 +1604,32 @@
       "printingId": "onr_classic_004_theorem-proof",
       "sourceSetId": "classic",
       "collectorNumber": "C004",
-      "title": { "en": "Theorem Proof", "de": "Theorembeweis" },
+      "title": {
+        "en": "Theorem Proof",
+        "de": "Theorembeweis"
+      },
       "printedSpecSHA256": "013b4c078699cb0ba38495ef466d171c5cb8fb30f638a2fd9f61131a36c43d0b",
       "rulesTextSHA256": "5f44b73a597d7827725851a2d229a56d7b8246e9d9e0f413305680f66608b77f",
       "subtypes": ["research"],
-      "frame": { "id": "maintenance-window-agenda-v1" },
+      "frame": {
+        "id": "maintenance-window-agenda-v1"
+      },
       "typeLabel": "Agenda – Research",
-      "header": { "advancementRequirement": 5, "points": 3 },
+      "header": {
+        "advancementRequirement": 5,
+        "points": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_004_theorem-proof.png",
-        "sha256": "fd615c35bee70f81e504f3883a90e20cde6b2f54b711682254cc69d706f4f8be"
+        "sha256": "0f385e3423783542299a4f9bc032da1bc81cf8cb890b05b8152f806b84ff5d1f"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_004_theorem-proof.webp",
-        "sha256": "77802ba5c566d62ab7f11d72338ad34e6f2440e5dee57bf61a1b800702e2afc7"
+        "sha256": "64be6b59802c96bd2d62f1e4126684c7542c3ad0e1944b1a06b0a4ff4cb7b354"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_classic_004_theorem-proof-en-3e0fb8e54687b826.webp",
-        "sha256": "3e0fb8e54687b826abd8dee17a229ac84e85b3db85c70ed2e0a0f330cc2fed84",
+        "file": "generated-corporation-agendas/onr_classic_004_theorem-proof-en-a29f47ea7b4240dd.webp",
+        "sha256": "a29f47ea7b4240dd003362d37222180b6ac31c61f8ab51996bb57786891fbe85",
         "layout": {
           "ruleFont": 35,
           "titleFont": 57,

@@ -715,16 +715,16 @@
         "en": "Little Black Box"
       },
       "file": "onr_classic_047_little-black-box.png",
-      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A very small matte-black cyberdeck sits open on a scratched steel table, revealing one amber memory wafer, one reserve cell and an ingenious layered protective coil. A strong simple rectangular silhouette in a spacious dim safehouse, charcoal, warm copper and cool turquoise. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
-      "scene": "A very small matte-black cyberdeck sits open on a scratched steel table, revealing one amber memory wafer, one reserve cell and an ingenious layered protective coil. A strong simple rectangular silhouette in a spacious dim safehouse, charcoal, warm copper and cool turquoise.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Little black box. A tiny squat featureless ebony cyberdeck with one recessed emerald diode, a heavy braided cable bending out of a side jack, nestled securely in an open palm. Solid satin black corners, distinct square silhouette against warm weathered skin. Extreme foreshortening, cream and cool slate workshop. Precise tactile gouache.",
+      "scene": "Little black box. A tiny squat featureless ebony cyberdeck with one recessed emerald diode, a heavy braided cable bending out of a side jack, nestled securely in an open palm. Solid satin black corners, distinct square silhouette against warm weathered skin. Extreme foreshortening, cream and cool slate workshop. Precise tactile gouache.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "e34f109531d4907e9a6a12cb2ee2a2dc5704f92a85322e5e485b9a79e0e16a21",
-      "width": 1448,
-      "height": 1086
+      "sha256": "cd3f7dc21cd1bce599f91e0a686463b28fdb3a78acb548f40a86db00c91e49d9",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 52,
@@ -735,16 +735,16 @@
         "en": "Omnitech \"Spinal Tap\" Cybermodem"
       },
       "file": "onr_classic_048_omnitech-spinal-tap-cybermodem.png",
-      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A risky-looking portable spinal cybermodem rests on an empty full-length calibration rack, with one memory wafer, two glowing reserve capsules and a tiny loose crystal die beside a visibly stressed safety coil. No person or surgery, dark red metal, violet glass and cold blue light. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
-      "scene": "A risky-looking portable spinal cybermodem rests on an empty full-length calibration rack, with one memory wafer, two glowing reserve capsules and a tiny loose crystal die beside a visibly stressed safety coil. No person or surgery, dark red metal, violet glass and cold blue light.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Spinal Tap cybermodem. A hooked bone-white articulated chain of four interlocking vertebra-like modem modules clipped over the high back collar of an adult courier, one thick red cable emerging at its base. Close three quarter back view, short hair, navy jacket, night subway tunnel. Pearl enamel in cobalt shadows, elegant hard-edged airbrush.",
+      "scene": "Spinal Tap cybermodem. A hooked bone-white articulated chain of four interlocking vertebra-like modem modules clipped over the high back collar of an adult courier, one thick red cable emerging at its base. Close three quarter back view, short hair, navy jacket, night subway tunnel. Pearl enamel in cobalt shadows, elegant hard-edged airbrush.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "218bb77d4889c74fe8d88d89beeab4846ea07da551f740b30e8087730f6f0953",
-      "width": 1448,
-      "height": 1086
+      "sha256": "e8d3121153f8ec926a58e8684fd3b6e6fd511590f7b654c13290d44810cbd39c",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 53,
@@ -755,16 +755,16 @@
         "en": "Omnitech Wet Drive"
       },
       "file": "onr_classic_049_omnitech-wet-drive.png",
-      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A sealed transparent memory cartridge filled with luminous blue gel supports delicate branching organic-looking circuitry that expands toward a fan of blank memory wafers. No living tissue or gore, beautiful tactile laboratory still life, aquamarine, ivory and muted brass. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
-      "scene": "A sealed transparent memory cartridge filled with luminous blue gel supports delicate branching organic-looking circuitry that expands toward a fan of blank memory wafers. No living tissue or gore, beautiful tactile laboratory still life, aquamarine, ivory and muted brass.",
+      "artPrompt": "Single borderless original artwork for a mid-1990s speculative cyberpunk card. Landscape wide 16:9. The sides can bleed away. The top strip is part of the picture but has no crucial detail. No letters, no readable type, no branding or numbers, no captions or card frame. Absolutely no painterly fantasy game look, no modern UI, no neon city. 1993 experimental mixed-media science fiction cover fragment on yellow-grey tracing paper. Severe cropped profile of an exhausted woman leaning low to the left, eyes closed, her hair floating in water. Inside her temple, a delicate technical etching of a pearly nautilus shell doubles as a disk platter. Spirals of small sockets, ghosted repeated contour, soft stain like a tidal waterline crosses the cheek. Fragmented pieces of monochrome photographic skin, medical engraving, fine violet ballpoint and a single translucent wash of oxidized copper. Quiet uneasy poetry. Eye and spiral adjacent, low. No glossy effects, no interface or pipes.",
+      "scene": "1993 experimental mixed-media science fiction cover fragment on yellow-grey tracing paper. Severe cropped profile of an exhausted woman leaning low to the left, eyes closed, her hair floating in water. Inside her temple, a delicate technical etching of a pearly nautilus shell doubles as a disk platter. Spirals of small sockets, ghosted repeated contour, soft stain like a tidal waterline crosses the cheek. Fragmented pieces of monochrome photographic skin, medical engraving, fine violet ballpoint and a single translucent wash of oxidized copper. Quiet uneasy poetry. Eye and spiral adjacent, low. No glossy effects, no interface or pipes.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "2b1756e5283443e52179e23198af77930c747cd7759221614c42a13726a26066",
-      "width": 1448,
-      "height": 1086
+      "sha256": "805a51e97ad5e5604739517675d8f3b4a89abe5da2d7d06a9bc071cb58f482be",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 55,
@@ -775,16 +775,16 @@
         "en": "Vintage Camaro"
       },
       "file": "onr_classic_051_vintage-camaro.png",
-      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: An original unbranded vintage muscle car with a broad sculpted hood accelerates out of a wet city side street, its tracking reflection fading behind it. Entire car central, blank licence plate and no emblems, weathered burnt-orange paint, amber headlights and cool blue night. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
-      "scene": "An original unbranded vintage muscle car with a broad sculpted hood accelerates out of a wet city side street, its tracking reflection fading behind it. Entire car central, blank licence plate and no emblems, weathered burnt-orange paint, amber headlights and cool blue night.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Vintage Camaro. A beloved orange late sixties Camaro muscle coupe with twin black stripes, broad blunt black grille and round headlights, swinging around a bend beneath looming futuristic concrete flyovers, vintage chrome against corporate grey. Compact complete vehicle, low front three-quarter angle. Smoke curls, flat turquoise sky, bold racing poster gouache, absolutely blank grille, no badges or plates.",
+      "scene": "Vintage Camaro. A beloved orange late sixties Camaro muscle coupe with twin black stripes, broad blunt black grille and round headlights, swinging around a bend beneath looming futuristic concrete flyovers, vintage chrome against corporate grey. Compact complete vehicle, low front three-quarter angle. Smoke curls, flat turquoise sky, bold racing poster gouache, absolutely blank grille, no badges or plates.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "7a9284d2c9afa2895c29f65f38a73b3430d1cb06bccf5d03aeb81265999fcf12",
-      "width": 1448,
-      "height": 1086
+      "sha256": "fba97123a7f33e8f03c35e1d04e164ab8a88ed7cc3ab801d202c1fb9ee6f4659",
+      "width": 1672,
+      "height": 941
     },
     {
       "cardId": 56,
@@ -795,16 +795,16 @@
         "en": "Zetatech Portastation"
       },
       "file": "onr_classic_052_zetatech-portastation.png",
-      "artPrompt": "Use case: illustration-story. Create one original painted cyberpunk hardware illustration for NETGRID, art only. Refined hand-painted science fiction, tactile physical machinery, noir atmosphere, expressive brushwork, strong recognisable device silhouette and believable materials. Scene: A compact folding portable workstation opens on a traveller's narrow desk, its single reserve cell feeding a tiny mechanical planner that unfolds blank preparation tiles. No readable screen or keyboard legends, cream metal, dark teal fabric and warm lamplight. Composition: landscape 4:3 image with one coherent scene. Show the complete important device or vehicle within the central 65 percent width and middle 55 percent height, with generous real environmental breathing space on every side. The upper quarter should be quiet background because a separately typeset title will cover it. Any people are small full figures in middle distance; the hardware is the main subject. Distinct local colour palette, sharp focal detail and softer surroundings. All surfaces are physically textured but completely unlettered. No words, letters, digits, logos, signatures, watermarks, labels, UI, diagrams, card borders, frames or typography. No official card art and no existing franchise likenesses. Do not depict a finished card.",
-      "scene": "A compact folding portable workstation opens on a traveller's narrow desk, its single reserve cell feeding a tiny mechanical planner that unfolds blank preparation tiles. No readable screen or keyboard legends, cream metal, dark teal fabric and warm lamplight.",
+      "artPrompt": "Create a single original full-bleed illustration for NETGRID, imagined by a 1996 cyberpunk trading card illustrator. Vintage Netrunner atmosphere, hand-made printed art, absurd and lived-in cassette futurism. Bold value design, confident simplified silhouette readable at tiny scale, unexpected colour shadows and selective sharp details, analogue edge variation. Art only. No lettering, numbers, labels, signs, UI, watermark, emblem, card border, typography or collage panels. No contemporary devices, digital glossy realism or film still. Environment continues naturally to all edges, no blank strip. WIDE landscape 16:9 horizontal. Later center cropped for a card. Reserve outer 20% each side and upper 27% for expendable scenery. Cluster all key forms together just BELOW center, very legible and large. Portastation. An open battered yellow-grey luggable computer suitcase has its own tiny green CRT, chunky hinge knobs, a folding keyboard and a thick coiled cord. Balanced on the worn knees of a commuter inside a crowded standing-room subway carriage. Three-quarter view from above, lemon enamel in blue grey dusk. Ink and opaque watercolour.",
+      "scene": "Portastation. An open battered yellow-grey luggable computer suitcase has its own tiny green CRT, chunky hinge knobs, a folding keyboard and a thick coiled cord. Balanced on the worn knees of a commuter inside a crowded standing-room subway carriage. Three-quarter view from above, lemon enamel in blue grey dusk. Ink and opaque watercolour.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-05"
+        "generatedAt": "2026-12-12"
       },
-      "sha256": "1dfe5720b263858fda62311e9b0cd23dc6f88e63137a02580a881e88adc7e8e5",
-      "width": 1448,
-      "height": 1086
+      "sha256": "6c774ea7a10d7b2b2e1746d253199db810dd8c4fd4aa996c2fc7a2e2d3d119f0",
+      "width": 1672,
+      "height": 941
     }
   ]
 }

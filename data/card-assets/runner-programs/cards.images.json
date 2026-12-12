@@ -5,7 +5,7 @@
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-programs",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "eb47c049eca1623dd5dc9f5bd9ed2e1f088939fa3428d108c81efe29411aa3ea",
+  "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
   "rendererSHA256": "b2d583b0c7d40481b1ea34d386bf606ce52c5e5260854646348b101127b8eb9f",
   "cards": [
     {
@@ -4243,21 +4243,27 @@
       "sourceSetId": "classic",
       "collectorNumber": "C027",
       "printedSpecSHA256": "3a776e24c67e685a4512eb789bc97c2db5b667d249ddd1b8e720f2860f5f4ba0",
-      "title": { "de": "Frühwurm", "en": "Early Worm" },
+      "title": {
+        "de": "Frühwurm",
+        "en": "Early Worm"
+      },
       "family": "icebreaker",
       "consoleKind": "wall",
       "header": {
         "installCost": 4,
         "memoryCost": 1,
-        "strengthModel": { "kind": "fixed", "value": 2 }
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
       },
       "artwork": {
         "file": "art/onr_classic_027_early-worm.png",
-        "sha256": "3bd17999a3e7846fdcf6dbb56f46b70395b25a0690313c9d02124b1fcef6f5d7"
+        "sha256": "6a3b49d76102d65c2dfe572242ce57ad6ef5d11523ec2cc019a699b8111a9664"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_027_early-worm-de-2a082a614e917fe1.webp",
-        "sha256": "2a082a614e917fe19bd423975f55c180c3efdbe15e8d336c23d7343be2878ca0",
+        "file": "generated-runner-programs/onr_classic_027_early-worm-de-7122b8d460f39d64.webp",
+        "sha256": "7122b8d460f39d64ae0382c701de811172108ad3e3c81b58de7203f0756f3af2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4268,8 +4274,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_027_early-worm-en-40669047496574c4.webp",
-        "sha256": "40669047496574c40cfc2cd72c3fa7d2b46d57c88b71350cb1d468b3b2ee6921",
+        "file": "generated-runner-programs/onr_classic_027_early-worm-en-bbbbfba667a53e1f.webp",
+        "sha256": "bbbbfba667a53e1f19963bd7f64dbc5d4dcc7f94b8a30f62373da75661ebc3ef",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4286,21 +4292,27 @@
       "sourceSetId": "classic",
       "collectorNumber": "C028",
       "printedSpecSHA256": "204aae49f20092b8effa8d47a3cd4b18cd5f4c8651e16a8f54f526f33120591f",
-      "title": { "de": "Matador", "en": "Matador" },
+      "title": {
+        "de": "Matador",
+        "en": "Matador"
+      },
       "family": "icebreaker",
       "consoleKind": "sentry",
       "header": {
         "installCost": 4,
         "memoryCost": 1,
-        "strengthModel": { "kind": "fixed", "value": 0 }
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 0
+        }
       },
       "artwork": {
         "file": "art/onr_classic_028_matador.png",
-        "sha256": "fc9d74fb9ac26063740791021edd9fa9e394d3fb20e6c0df823617cbd8f5a662"
+        "sha256": "7012aebeba2a28bb23f2b419e0b4e208658316d40611fdd1b9ad32b06921b05f"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_028_matador-de-6d300a469b112c95.webp",
-        "sha256": "6d300a469b112c953624dc8cd17f33753703da0dc17ab25a17f2f5df661b8475",
+        "file": "generated-runner-programs/onr_classic_028_matador-de-40da53d5f4f0016b.webp",
+        "sha256": "40da53d5f4f0016b180720eece03a89b82999b64d0d2fe19e470c7de5831193a",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4311,8 +4323,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_028_matador-en-1e79a195917a1259.webp",
-        "sha256": "1e79a195917a1259a8a0fdd5a073f2a28dc3a3910dfd91dec8b1fa1c2096a337",
+        "file": "generated-runner-programs/onr_classic_028_matador-en-b88824331432f15b.webp",
+        "sha256": "b88824331432f15bbf41946dbc988f50cc12d66c697735eeda5767d4f2a45abb",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4329,21 +4341,27 @@
       "sourceSetId": "classic",
       "collectorNumber": "C029",
       "printedSpecSHA256": "10f20256c0a0da044a36704edc47b0f129302c86c4d081ce3781874d1c97f9d3",
-      "title": { "de": "MS-todon", "en": "MS-todon" },
+      "title": {
+        "de": "MS-todon",
+        "en": "MS-todon"
+      },
       "family": "icebreaker",
       "consoleKind": "sentry",
       "header": {
         "installCost": 4,
         "memoryCost": 1,
-        "strengthModel": { "kind": "fixed", "value": 2 }
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
       },
       "artwork": {
         "file": "art/onr_classic_029_ms-todon.png",
-        "sha256": "0c1b2dd9a5382d1c2e437f35282f9b8c2ae5ba22b48f646a37cc18387b9a6df4"
+        "sha256": "852df036a4142d4cadc56e7ec3bf2124d4fcfd8f3232b4513663b1a72eeb1752"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_029_ms-todon-de-af81f109df216158.webp",
-        "sha256": "af81f109df216158770348da6d2f0c35cb7dfe63da4c07145c4dc5f8a1be9fd1",
+        "file": "generated-runner-programs/onr_classic_029_ms-todon-de-cb31df00837ae7df.webp",
+        "sha256": "cb31df00837ae7df9b67f2761027e735f913b2e8544748d94a0d70e2980d81d6",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -4354,8 +4372,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_029_ms-todon-en-c0b550feae41c1a2.webp",
-        "sha256": "c0b550feae41c1a291be92681d20e544ab51e087c9e6e51715158c15c0f08c0e",
+        "file": "generated-runner-programs/onr_classic_029_ms-todon-en-f8437e4c8a9b211b.webp",
+        "sha256": "f8437e4c8a9b211b2a6dc840d40e33685b5dd548d60a82255b2d419f516f6bb9",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -4372,21 +4390,27 @@
       "sourceSetId": "classic",
       "collectorNumber": "C030",
       "printedSpecSHA256": "27b0471e2cf979a50f209e20e7267be00f07b844397ba0b6877ee579e4f305ee",
-      "title": { "de": "Gedankenfreund", "en": "Psychic Friend" },
+      "title": {
+        "de": "Gedankenfreund",
+        "en": "Psychic Friend"
+      },
       "family": "icebreaker",
       "consoleKind": "decoder",
       "header": {
         "installCost": 2,
         "memoryCost": 1,
-        "strengthModel": { "kind": "fixed", "value": 1 }
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 1
+        }
       },
       "artwork": {
         "file": "art/onr_classic_030_psychic-friend.png",
-        "sha256": "0b0d7a6f202f214a72da27f208fe5dd7ebe1d55b57e19c1e7ae73d5dedc3b1f6"
+        "sha256": "437c3d03a4639ce78828fd811c61d976ce8a6a682806f72a89e297bb2430faf1"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_030_psychic-friend-de-579817f67c5d196d.webp",
-        "sha256": "579817f67c5d196d144584d6553aedd0196b8866ff051bfc72d3627402095423",
+        "file": "generated-runner-programs/onr_classic_030_psychic-friend-de-5e1411c25597d1ab.webp",
+        "sha256": "5e1411c25597d1ab937f47649b5bdfe4486a535c8687945f2d1daeac857991ca",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4397,8 +4421,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_030_psychic-friend-en-ebd8286f90ea13c9.webp",
-        "sha256": "ebd8286f90ea13c9970f07d163160c0e72471d94d418afeff061fcba2ea2d06b",
+        "file": "generated-runner-programs/onr_classic_030_psychic-friend-en-8206d5642763a0c2.webp",
+        "sha256": "8206d5642763a0c2c1eb93c1b3387ad714f643b4499d5ffa040f3da6db34ffda",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4415,21 +4439,27 @@
       "sourceSetId": "classic",
       "collectorNumber": "C031",
       "printedSpecSHA256": "4ea43e8bb3d71e7698a9ebfb60532ec84b2609273c5b9d342c0da63c9ec8f244",
-      "title": { "de": "Miet-Ikone", "en": "Rent-I-Con" },
+      "title": {
+        "de": "Miet-Ikone",
+        "en": "Rent-I-Con"
+      },
       "family": "icebreaker",
       "consoleKind": "universal",
       "header": {
         "installCost": 3,
         "memoryCost": 2,
-        "strengthModel": { "kind": "fixed", "value": 2 }
+        "strengthModel": {
+          "kind": "fixed",
+          "value": 2
+        }
       },
       "artwork": {
         "file": "art/onr_classic_031_rent-i-con.png",
-        "sha256": "bbc649fca33a903dcec1092531468640c8d2af14bb9ba88c8e6ed82395f5df42"
+        "sha256": "61d64f46621d8ed7f87b8ad9c51290fbd5aa0c3597b569820c8bd4ab49ec40f2"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_031_rent-i-con-de-0f8920160ca21fd3.webp",
-        "sha256": "0f8920160ca21fd30c9f26fc1ddf5e7dc9defff6b1e9c8a3db1b196cd94e84ca",
+        "file": "generated-runner-programs/onr_classic_031_rent-i-con-de-06b1a88f0c6b305f.webp",
+        "sha256": "06b1a88f0c6b305f8c84bd487617ee7c092e816c44bff59d84f7c685c22811d8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4440,8 +4470,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_031_rent-i-con-en-931f98aabe19a6d8.webp",
-        "sha256": "931f98aabe19a6d86cdec4d7760c5bbd4a479fc023c544ef553bf36dc3dce269",
+        "file": "generated-runner-programs/onr_classic_031_rent-i-con-en-866e883f53c3561d.webp",
+        "sha256": "866e883f53c3561d7e2ba2d6dd190795f38281348c8122a6f546932ef3d67daa",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4467,15 +4497,17 @@
       "header": {
         "installCost": 2,
         "memoryCost": 1,
-        "strengthModel": { "kind": "not_applicable" }
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
       },
       "artwork": {
         "file": "art/onr_classic_032_schematics-search-engine.png",
-        "sha256": "d83bfd0896c2885be4f15dc45333f57ac59c5c2e774f89f870e5445089685832"
+        "sha256": "dc32da80c4985292d92df4e65305c96c29a8897beb96a43f3631040818e7a7ba"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_032_schematics-search-engine-de-5506e392c7ea3704.webp",
-        "sha256": "5506e392c7ea3704459f648b3643679c7cee6b107a7e41ce52fbd19a2ef1ef0c",
+        "file": "generated-runner-programs/onr_classic_032_schematics-search-engine-de-6185a807024064d5.webp",
+        "sha256": "6185a807024064d5deac1a23717dd55e9e47aaf0b8f9e8f5d3a90e2be3c3e565",
         "layout": {
           "ruleFont": 36,
           "titleFont": 52,
@@ -4486,8 +4518,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_032_schematics-search-engine-en-f39e08920e699ca7.webp",
-        "sha256": "f39e08920e699ca7e8366a002533cc14fff59c6ed27ba88f974b7fe565c8af35",
+        "file": "generated-runner-programs/onr_classic_032_schematics-search-engine-en-f56e20e634c297e8.webp",
+        "sha256": "f56e20e634c297e846964e04fb618d3cf0590603081a4825893bff0bf5911b4a",
         "layout": {
           "ruleFont": 36,
           "titleFont": 47,
@@ -4504,21 +4536,26 @@
       "sourceSetId": "classic",
       "collectorNumber": "C033",
       "printedSpecSHA256": "193782a8c662c0c6eff2fc2a78e69dee4a7c2deb1d484cc1eeb156f9f56bf37c",
-      "title": { "de": "Sekundenkleber", "en": "Superglue" },
+      "title": {
+        "de": "Sekundenkleber",
+        "en": "Superglue"
+      },
       "family": "program",
       "consoleKind": "program",
       "header": {
         "installCost": 2,
         "memoryCost": 1,
-        "strengthModel": { "kind": "not_applicable" }
+        "strengthModel": {
+          "kind": "not_applicable"
+        }
       },
       "artwork": {
         "file": "art/onr_classic_033_superglue.png",
-        "sha256": "62c2fcdd6b66213e9241411af0e59c870f9670067a8e9efd89023fcc0017d00c"
+        "sha256": "44068a2c211fc19c593c5d5f0b6315cc07d8d379408e92347640e48a4115e2ea"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_033_superglue-de-58131485b742ae73.webp",
-        "sha256": "58131485b742ae73a810c114f3b4dcc650bdcea3d559983b0eb65743172f29a9",
+        "file": "generated-runner-programs/onr_classic_033_superglue-de-f63972bf84dc3db8.webp",
+        "sha256": "f63972bf84dc3db89ccb3017b4fd44ef33ee88adf6ebf70c9949b127a199c16d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4529,8 +4566,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_033_superglue-en-4624985a22b47321.webp",
-        "sha256": "4624985a22b4732110f71a89c482209da4d90edfb68119df1a4d27039bb4562a",
+        "file": "generated-runner-programs/onr_classic_033_superglue-en-7c2633aa0653a0df.webp",
+        "sha256": "7c2633aa0653a0df5b6553178f855186c8fce1f32434a9f0fbbce8b623f96fc8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

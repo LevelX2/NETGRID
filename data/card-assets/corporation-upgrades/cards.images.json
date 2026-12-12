@@ -6,7 +6,7 @@
   "languages": ["en"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "97b61c8dea14ef4f6bda192a7d59318b496f0429ef8f894246b4908bd5c351cc",
+  "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
   "rendererSHA256": "19f5f61f9fdb498d028a65c60fef41d352f8df0472d5a58d0f97272097ee919e",
   "cards": [
     {
@@ -1367,25 +1367,33 @@
       "printingId": "onr_classic_020_london-city-grid",
       "sourceSetId": "classic",
       "collectorNumber": "C020",
-      "title": { "en": "London City Grid", "de": "Stadtnetz London" },
+      "title": {
+        "en": "London City Grid",
+        "de": "Stadtnetz London"
+      },
       "printedSpecSHA256": "bfc61e9b41da64056790b87da5a6973ae1026b4afdb3e7a73c8e8c02cc871f73",
       "rulesTextSHA256": "7a3e20a2b07d5e4b832e3c8ab822b60f2e95a7d4790f416ae703dd3d4a0be502",
       "subtypes": ["region"],
-      "frame": { "id": "maintenance-window-upgrade-v1" },
+      "frame": {
+        "id": "maintenance-window-upgrade-v1"
+      },
       "unique": false,
       "typeLabel": "Upgrade – Region",
-      "header": { "rezCost": 3, "trashCost": 6 },
+      "header": {
+        "rezCost": 3,
+        "trashCost": 6
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_020_london-city-grid.png",
-        "sha256": "51bcdf3b2f9f26820e6219095cc1f00f31451d3ede28d8aa98cce93c4918df9f"
+        "sha256": "64cea510b9b8ba641d5740fe8f00833074121b3c37077673c638f9b4ec5f73cf"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_020_london-city-grid.webp",
-        "sha256": "73f12502b077b06e0036ab28eb10f94b81777d012689233917c56f87af8ba213"
+        "sha256": "54488e5c27d827f5bdaf2892eebe6fec4d0fafb5b0f3965ab86b8c380af275f6"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-en-396d300ea45607c2.webp",
-        "sha256": "396d300ea45607c275ed92ed2c4f56a339b2888bff126993d2f1d7ce381cb3f0",
+        "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-en-24bdc825c23395ff.webp",
+        "sha256": "24bdc825c23395fff30ad1df749e19602fbe69b12907d4ae0b2fb8d5b8fd6b6b",
         "layout": {
           "ruleFont": 32,
           "titleFont": 57,
@@ -1401,25 +1409,33 @@
       "printingId": "onr_classic_022_self-destruct",
       "sourceSetId": "classic",
       "collectorNumber": "C022",
-      "title": { "en": "Self-Destruct", "de": "Selbstzerstörung" },
+      "title": {
+        "en": "Self-Destruct",
+        "de": "Selbstzerstörung"
+      },
       "printedSpecSHA256": "65f9546410c22da48bb391144e87126be4e36b4c95a236ca2bf7f343f751bf07",
       "rulesTextSHA256": "eb1d55c2d1b7533ddb31df6f153480eb267974092421987cd32a4b86dd55fa93",
       "subtypes": ["ambush"],
-      "frame": { "id": "maintenance-window-upgrade-v1" },
+      "frame": {
+        "id": "maintenance-window-upgrade-v1"
+      },
       "unique": false,
       "typeLabel": "Upgrade – Ambush",
-      "header": { "rezCost": 2, "trashCost": 0 },
+      "header": {
+        "rezCost": 2,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_022_self-destruct.png",
-        "sha256": "3b5dbf6b7886a0e1a8d7256575ce71b686f3afda5a713457f47e679350c0d053"
+        "sha256": "030ec3eef43f2b0f6804e75b104644f5266e106eaad715efcba97a6903f93a6f"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_022_self-destruct.webp",
-        "sha256": "23e8dcab17cd4b40bfe480c8bab55521301eb3de244da790fff2759488f3e9ae"
+        "sha256": "7bd8560d8e2f6c3e37f7af3f98da46f1b29fa5427bd924fdb0440bb80ea3e1ad"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_classic_022_self-destruct-en-b3867fe953ac5fec.webp",
-        "sha256": "b3867fe953ac5fecbcc6dc2370b2b5fdea09d25ac68f265bd203d6fb2de9b8be",
+        "file": "generated-corporation-upgrades/onr_classic_022_self-destruct-en-3680fa691e0902aa.webp",
+        "sha256": "3680fa691e0902aa04b7e602372d80fcaf17af94ba77b1229dd1fa644b5bc24c",
         "layout": {
           "ruleFont": 31.5,
           "titleFont": 57,
@@ -1435,25 +1451,33 @@
       "printingId": "onr_classic_023_shock-treatment",
       "sourceSetId": "classic",
       "collectorNumber": "C023",
-      "title": { "en": "Shock Treatment", "de": "Schocktherapie" },
+      "title": {
+        "en": "Shock Treatment",
+        "de": "Schocktherapie"
+      },
       "printedSpecSHA256": "1636f98ca44b9398d794271889e4777c153b8e316ed35d729bce3b9f0cc44b1b",
       "rulesTextSHA256": "ad55d9d65359e9fdc15842f465bddea7811fb8decfc99abbc38d59d19d44c74f",
       "subtypes": ["ambush"],
-      "frame": { "id": "maintenance-window-upgrade-v1" },
+      "frame": {
+        "id": "maintenance-window-upgrade-v1"
+      },
       "unique": false,
       "typeLabel": "Upgrade – Ambush",
-      "header": { "rezCost": 2, "trashCost": 5 },
+      "header": {
+        "rezCost": 2,
+        "trashCost": 5
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_023_shock-treatment.png",
-        "sha256": "9b3b164bc85bcb4bb623127596286376d6519afcbe300197ed4de9ef91f982dc"
+        "sha256": "20fd3f70379fd14bf61dc8414864087199e89e918729009abc47ffa394643da0"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_023_shock-treatment.webp",
-        "sha256": "c498f5245e50a51781d4250378d59b7cb28f1c7bab1f886ac5ee08b362ff4e26"
+        "sha256": "d1f6ee2d0c8304e6a70a3e981e494bb3cce0b189f4e0f152001ee0588329ffc0"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_classic_023_shock-treatment-en-3ea62106240b4c23.webp",
-        "sha256": "3ea62106240b4c2310a8e8e1d3c545061d612f31ffa6dc738e277deeadeef018",
+        "file": "generated-corporation-upgrades/onr_classic_023_shock-treatment-en-e825a3a9a983a4ad.webp",
+        "sha256": "e825a3a9a983a4adc2ed4d1636b85649ae3529244ce830c13c85afd452a9fb90",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1469,25 +1493,33 @@
       "printingId": "onr_classic_024_sterdroid",
       "sourceSetId": "classic",
       "collectorNumber": "C024",
-      "title": { "en": "Sterdroid", "de": "Sterdroid" },
+      "title": {
+        "en": "Sterdroid",
+        "de": "Sterdroid"
+      },
       "printedSpecSHA256": "fc930eba1c87098452db96dae8bd3012b462e4d476b050195a420b01b42ec32c",
       "rulesTextSHA256": "8a9d3be5eef4ec40dbecd339b0970a8512936d9435cc278e292c46fc1cdfa5c6",
       "subtypes": [],
-      "frame": { "id": "maintenance-window-upgrade-v1" },
+      "frame": {
+        "id": "maintenance-window-upgrade-v1"
+      },
       "unique": false,
       "typeLabel": "Upgrade",
-      "header": { "rezCost": 0, "trashCost": 0 },
+      "header": {
+        "rezCost": 0,
+        "trashCost": 0
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_024_sterdroid.png",
-        "sha256": "2b7a8adce2f04e91918bcf0b1ea37274df987dcafd70ca242eef198b95a16f73"
+        "sha256": "49900616d8a8aeff4d437e731a86322dffee6f8cce8a68a5f3a44c7c0afe468d"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_024_sterdroid.webp",
-        "sha256": "f2e69c9f74e73fd61b7de892ef99be6672a04e6339d6be344702ff168308ecca"
+        "sha256": "f534b3974cecb120dc2c8c5d30fde020a5e6f1bc38afbbed74ae8f60f4818f65"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_classic_024_sterdroid-en-00322837c5276e33.webp",
-        "sha256": "00322837c5276e33479e9b16016056495786d5825807caea27c8751626fb8868",
+        "file": "generated-corporation-upgrades/onr_classic_024_sterdroid-en-ae7d4bd0c876a632.webp",
+        "sha256": "ae7d4bd0c876a6320df8991a6d5849f1b4c7038f46fa103010f3b854695e65dc",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1503,25 +1535,33 @@
       "printingId": "onr_classic_026_street-enforcer",
       "sourceSetId": "classic",
       "collectorNumber": "C026",
-      "title": { "en": "Street Enforcer", "de": "Straßen-Vollstrecker" },
+      "title": {
+        "en": "Street Enforcer",
+        "de": "Straßen-Vollstrecker"
+      },
       "printedSpecSHA256": "c73c34261578f8ef32a87051f41f19c080c4c3ac1e1c64b9d2f8d1777f03ec53",
       "rulesTextSHA256": "522cebe82978795e17d0b7344197fd7f47c5559470cd2958f8cc4fb2ffcfc062",
       "subtypes": ["sysop"],
-      "frame": { "id": "maintenance-window-upgrade-v1" },
+      "frame": {
+        "id": "maintenance-window-upgrade-v1"
+      },
       "unique": false,
       "typeLabel": "Upgrade – Sysop",
-      "header": { "rezCost": 1, "trashCost": 3 },
+      "header": {
+        "rezCost": 1,
+        "trashCost": 3
+      },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_classic_026_street-enforcer.png",
-        "sha256": "3cc7fcefead67ab576be8d9c9f12d6fe22647f4a1bdd83e4f7ac9b6e2e5b07f3"
+        "sha256": "ec7812666e72744b8eca448fb740448c5120073651bc4583cf65b45876f00fff"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_026_street-enforcer.webp",
-        "sha256": "e1728f7619263cf375ca93f3e2225ae92f55c330d5ca226f4521f1f880974011"
+        "sha256": "8b9c31de082e8409e4a7379fdfbd9c04dbad3f4f92dae5be719a7d3c27230e70"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_classic_026_street-enforcer-en-c3afbf18e6a168e1.webp",
-        "sha256": "c3afbf18e6a168e1b80c7929857d0f97df3c61200ff6ad8a96067876baae9191",
+        "file": "generated-corporation-upgrades/onr_classic_026_street-enforcer-en-7617341bf4f804ac.webp",
+        "sha256": "7617341bf4f804ac969dc77da1ac2f733f01261e62f8319209c548e5275d4c77",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
