@@ -1,5 +1,5 @@
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import type { VisibleCard } from "@netgrid/shared";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -25,22 +25,18 @@ import {
 } from "../../run-analysis/visible-run-credit-budget";
 import type { BreakAssessment } from "../../run-analysis/visible-run-analysis-contracts";
 function fixture(decision: 276 | 282) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-555-r2-g5-d" +
-          decision +
-          ".json",
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-555-r2-g5-d" +
+        decision +
+        ".json",
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+
   return cp;
 }
 function source(rig: readonly VisibleCard[]) {

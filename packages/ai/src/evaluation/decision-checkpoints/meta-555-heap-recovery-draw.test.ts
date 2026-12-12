@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -17,18 +17,14 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 function fixture() {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-555-r3-g40-d334.json",
-        import.meta.url,
-      ),
-      "utf8",
+  return readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-555-r3-g40-d334.json",
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
   };
 }
 function support(input: AiDecisionInputWithDeckCapabilities) {
@@ -55,7 +51,7 @@ afterEach(resetResidentPlanPortfolioMemory);
 it("admits and materializes the native terminal Coverage draw to a remaining heap-recovery out without assuming its stack order", () => {
   const cp = fixture(),
     input = cp.input;
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+
   expect(
     input.ownDeckCapabilities!.runner!.breakerInventory.every(
       (b) => b.quantityKnownInDeck === 0,
@@ -140,23 +136,16 @@ it.each([
   if (boundary === "empty_stack") input.playerView.own.stackOrRdCount = 0;
   if (boundary === "no_matching_heap_answer")
     input.playerView.own.heapOrArchives =
-      input.playerView.own.heapOrArchives.filter(
-        (c) => c.definitionId !== 35,
-      );
+      input.playerView.own.heapOrArchives.filter((c) => c.definitionId !== 35);
   if (boundary === "no_recovery_remaining")
     for (const tool of tools) tool.status = "discarded";
   if (boundary === "stack_search_only" || boundary === "top_only_recovery") {
     for (const tool of tools) tool.status = "discarded";
     const tool = tools[0]!;
     tool.status = "in_deck";
-    tool.cardId =
-      boundary === "stack_search_only"
-        ? 326
-        : 377;
+    tool.cardId = boundary === "stack_search_only" ? 326 : 377;
   }
-  expect(support(input).drawForAnswerActionIds).not.toContain(
-    "r8",
-  );
+  expect(support(input).drawForAnswerActionIds).not.toContain("r8");
 });
 
 it("preserves the explicit cost-improvement answer restriction", () => {

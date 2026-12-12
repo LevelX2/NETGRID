@@ -24,7 +24,7 @@ import {
 import { corpMatureRemoteAffordableDefenseLayerCertification } from "../../corp/defense/corp-defense-layer-certification";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
-import matureRequoteJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r2-g20-d355.json";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 
@@ -46,8 +46,10 @@ function source(key: string, alter?: (state: GameState) => void) {
   expect(hashGameState(state)).toBe(cp.stateHash);
   alter?.(state);
   const current = buildAiDecisionInput(state, cp.actor, {
-    ownDeckSnapshot: cp.input.ownDeckSnapshot, difficulty: cp.input.difficulty,
-    profileId: cp.input.profileId, eventTail: cp.input.eventTail,
+    ownDeckSnapshot: cp.input.ownDeckSnapshot,
+    difficulty: cp.input.difficulty,
+    profileId: cp.input.profileId,
+    eventTail: cp.input.eventTail,
   });
   const input: AiDecisionInput = {
     ...current,
@@ -89,8 +91,12 @@ function decide(input: AiDecisionInput, state: GameState) {
     input.legalActions.find((a) => a.actionId === decision.actionId)
       ?.expiresAtStateVersion,
   ).toBe(state.stateVersion);
-  return { decision: { ...decision, actionId: decision.actionId }, pf,
-    action: input.legalActions.find((action) => action.actionId === decision.actionId)!,
+  return {
+    decision: { ...decision, actionId: decision.actionId },
+    pf,
+    action: input.legalActions.find(
+      (action) => action.actionId === decision.actionId,
+    )!,
   };
 }
 function take(state: GameState, side: "runner" | "corp", actionId: string) {
@@ -131,8 +137,7 @@ it.each([
       if (i < steps - 1 || input.legalActions.length > 1)
         expect(pf.selectedPlan?.moduleId).toBe("runner.convert_run_window");
       else expect(pf.leafExecutorInstanceId).toBe("rules.window_resolution");
-      if (i < steps - 1)
-        expect(decision.actionId).toContain("c1rl");
+      if (i < steps - 1) expect(decision.actionId).toContain("c1rl");
       else
         expect(
           input.legalActions.find((a) => a.actionId === decision.actionId)
@@ -151,8 +156,7 @@ function sixActualKrashPumps(state: GameState) {
       state,
       "runner",
       getLegalActions(state, "runner").find(
-        (a) =>
-          a.type === "pump_breaker" && a.source === "c1jt",
+        (a) => a.type === "pump_breaker" && a.source === "c1jt",
       )!.actionId,
     );
   return state;
@@ -162,7 +166,8 @@ it("keeps actually cheaper already-pumped Krash", () => {
   const pumped = sixActualKrashPumps(original.state);
   const r = source("g11d190", (state) => Object.assign(state, pumped));
   expect(decide(r.input, r.state).action).toMatchObject({
-    type: "break_subroutine", source: "c1jt",
+    type: "break_subroutine",
+    source: "c1jt",
   });
 });
 it("retains partial Safety mitigation when the whole encounter cannot be funded", () => {
@@ -171,7 +176,8 @@ it("retains partial Safety mitigation when the whole encounter cannot be funded"
   pumped.runner.credits = 4;
   const r = source("g11d190", (state) => Object.assign(state, pumped));
   expect(decide(r.input, r.state).action).toMatchObject({
-    type: "break_subroutine", source: "c1jt",
+    type: "break_subroutine",
+    source: "c1jt",
   });
 });
 it("keeps the cheaper nominal full route when run-only credits fund both", () => {
@@ -179,21 +185,18 @@ it("keeps the cheaper nominal full route when run-only credits fund both", () =>
     state.run!.badPublicityCredits = 20;
   });
   expect(decide(r.input, r.state).action).toMatchObject({
-    type: "pump_breaker", source: "c1rl",
+    type: "pump_breaker",
+    source: "c1rl",
   });
 });
 it("does not invent a whole mixed encounter when even Worm cannot be funded", () => {
   const r = source("g11d190", (state) => {
     state.runner.credits = 10;
   });
-  expect(decide(r.input, r.state).decision.actionId).toContain(
-    "r5.",
-  );
+  expect(decide(r.input, r.state).decision.actionId).toContain("r5.");
 });
-const permanent =
-  "cq.c2s5.c2s5";
-const temporary =
-  "cq.c2s5.hq.c2s5.c3jx";
+const permanent = "cq.c2s5.c2s5";
+const temporary = "cq.c2s5.hq.c2s5.c3jx";
 it("values same-ICE paid rez lifetime and actually preserves it over three Engine runs", () => {
   const r = source("g18d13"),
     { decision, pf } = decide(r.input, r.state);
@@ -202,11 +205,7 @@ it("values same-ICE paid rez lifetime and actually preserves it over three Engin
   let state = take(r.state, "corp", decision.actionId);
   for (let i = 0; i < 3; i++) {
     if (i > 0) state = take(state, "runner", "rs.hq");
-    state = take(
-      state,
-      "runner",
-      "r5.0",
-    );
+    state = take(state, "runner", "r5.0");
     expect(state.run).toBeUndefined();
   }
   expect(state.corp.credits).toBe(3);
@@ -226,17 +225,11 @@ it("preserves the same generic paid lifetime for the three currently funded Quan
   const r = source("g38d46"),
     { decision, pf } = decide(r.input, r.state);
   expect(pf.selectedPlan?.moduleId).toBe("corp.defend_servers");
-  expect(decision.actionId).toBe(
-    "cq.c2xa.c2xa",
-  );
+  expect(decision.actionId).toBe("cq.c2xa.c2xa");
   let state = take(r.state, "corp", decision.actionId);
   for (let i = 0; i < 3; i++) {
     if (i > 0) state = take(state, "runner", "rs.rd");
-    state = take(
-      state,
-      "runner",
-      "r5.0",
-    );
+    state = take(state, "runner", "r5.0");
     expect(state.run).toBeUndefined();
   }
   expect(state.corp.credits).toBe(6);
@@ -245,9 +238,7 @@ it("preserves the same generic paid lifetime for the three currently funded Quan
 it("retains an actually free temporary Data Wall activation at G22", () => {
   const r = source("g22d10"),
     { decision } = decide(r.input, r.state);
-  expect(decision.actionId).toBe(
-    "cq.c2rz.rd.c2rz.c3jx",
-  );
+  expect(decision.actionId).toBe("cq.c2rz.rd.c2rz.c3jx");
   expect(take(r.state, "corp", decision.actionId).corp.credits).toBe(
     r.state.corp.credits,
   );
@@ -290,9 +281,7 @@ it("revalidates the mature fort after native mandatory draw independently of the
   const state = take(r.state, "corp", first.decision.actionId),
     next = load("g23d401", "native");
   expect(hashGameState(state)).toBe(next.stateHash);
-  RealEngineFixtureBuilder.forState(state).withRunnerCardInGrip(
-    271,
-  );
+  RealEngineFixtureBuilder.forState(state).withRunnerCardInGrip(271);
   const input = liveInput(state, next);
   const second = decide(input, state);
   expect(second.pf.selectedPlan?.moduleId).toBe("corp.score_agenda");
@@ -315,16 +304,28 @@ it("revalidates the mature fort after native mandatory draw independently of the
 });
 
 it("requires the exact current mature-horizon certificate when a hard current-turn reserve cannot finish", () => {
-  const { state, input } = corpVisibleBoardCompanion(structuredClone(matureRequoteJson.input) as unknown as AiDecisionInputWithDeckCapabilities);
+  const { state, input } = corpVisibleBoardCompanion(
+    readCompactReplay<{ input: AiDecisionInputWithDeckCapabilities }>(
+      new URL(
+        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r2-g20-d355.json",
+        import.meta.url,
+      ),
+    ).input,
+  );
   resetResidentPlanPortfolioMemory();
   decide(input, state);
   const action = input.legalActions.find(
-    action => action.type === "install_card" && action.payload?.serverId === "r1" &&
-      input.playerView.own.gripOrHq.some(c => c.instanceId === action.source && c.definitionId === 6),
+    (action) =>
+      action.type === "install_card" &&
+      action.payload?.serverId === "r1" &&
+      input.playerView.own.gripOrHq.some(
+        (c) => c.instanceId === action.source && c.definitionId === 6,
+      ),
   )!;
-  const current = residentPlanPortfolioSnapshot(input)!.instances.filter(p => p.moduleId === "corp.score_agenda")
-    .map(p => (p.moduleState as { signal: CorpScoreProjectSignal }).signal)
-    .find(p => p.serverId === "r1" && p.agendaInstanceId === action.source)!;
+  const current = residentPlanPortfolioSnapshot(input)!
+    .instances.filter((p) => p.moduleId === "corp.score_agenda")
+    .map((p) => (p.moduleState as { signal: CorpScoreProjectSignal }).signal)
+    .find((p) => p.serverId === "r1" && p.agendaInstanceId === action.source)!;
   expect(current).toBeDefined();
   const agenda = input.playerView.own.gripOrHq.find(
     (card) => card.instanceId === action.source,
@@ -381,10 +382,7 @@ it("requires the exact current mature-horizon certificate when a hard current-tu
   const duplicateLayer = structuredClone(project);
   duplicateLayer.scoreHorizonCertification = {
     ...duplicateLayer.scoreHorizonCertification!,
-    layerInstanceIds: [
-      "c311",
-      "c311",
-    ],
+    layerInstanceIds: ["c311", "c311"],
   };
   expect(
     corpScoreProjectHasCurrentProtectionRequote(input, duplicateLayer),

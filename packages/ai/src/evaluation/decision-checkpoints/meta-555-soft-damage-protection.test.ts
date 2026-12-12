@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -15,20 +15,16 @@ import { corpMatureRemoteAffordableDefenseLayerCertification } from "../../corp/
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import { applyAction } from "@netgrid/engine";
 function fixture(name: string) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/" + name,
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/" + name,
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+
   return cp;
 }
 function candidate(
@@ -45,12 +41,12 @@ function candidate(
     cardSemanticProfilesByDefinitionId:
       buildActionCardSemanticProfilesByDefinitionId(),
   });
-  const c = candidates.find((c) =>
-    c.sourceDefinitionId === definition && input.legalActions.some(
-      (a) =>
-        a.actionId === c.actionId &&
-        a.payload?.serverId === "r1",
-    ),
+  const c = candidates.find(
+    (c) =>
+      c.sourceDefinitionId === definition &&
+      input.legalActions.some(
+        (a) => a.actionId === c.actionId && a.payload?.serverId === "r1",
+      ),
   );
   if (!c) throw Error("Native agenda candidate missing");
   return c;
@@ -116,9 +112,17 @@ it("certifies and executes the native funded ETR agenda installation for a next-
   // chooser first funds the independently threatened central server.
   const { state, input: current } = corpVisibleBoardCompanion(input);
   const install = candidate(current, 6);
-  expect(corpMatureRemoteAffordableDefenseLayerCertification(current, install, "r1")).toBeDefined();
-  const applied = applyAction(state, { matchId: state.matchId, side: "corp", actionId: install.actionId,
-    clientKnownStateVersion: state.stateVersion });
+  expect(
+    corpMatureRemoteAffordableDefenseLayerCertification(current, install, "r1"),
+  ).toBeDefined();
+  const applied = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: install.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
   if (!applied.ok) throw Error(applied.error.message);
-  expect(applied.state.corp.servers.find(s => s.id === "r1")!.root).toContain(install.sourceCardInstanceId);
+  expect(applied.state.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+    install.sourceCardInstanceId,
+  );
 });

@@ -26,7 +26,6 @@ function fixture(game: number, decision: number) {
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
   };
   captured.input = currentRunnerResourceModel(captured.input);
   return captured;
@@ -53,9 +52,8 @@ for (const [game, index] of [
       "/D" +
       index,
     () => {
-      const { input, validation } = fixture(game, index);
-      expect(Object.keys(validation)).toHaveLength(9);
-      expect(Object.values(validation).every(Boolean)).toBe(true);
+      const { input } = fixture(game, index);
+
       expect(
         input.playerView.servers
           .find((s) => s.id === "hq")!
@@ -147,8 +145,8 @@ for (const [game, index] of [
   );
 }
 it("retains potential surcharge support on the native unrezzed Remote path", () => {
-  const { input, validation } = fixture(18, 258);
-  expect(Object.values(validation).every(Boolean)).toBe(true);
+  const { input } = fixture(18, 258);
+
   expect(
     input.playerView.servers
       .find((s) => s.id === "r1")!

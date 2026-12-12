@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   ORIGINALSET_DEFAULT_DECKS,
@@ -40,13 +40,10 @@ type Capture = {
   runtime: AiRuntimeCheckpointV1;
 };
 const capture = (decision: number): Capture =>
-  JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r14-g19-d${decision}-mitigation.json`,
-        import.meta.url,
-      ),
-      "utf8",
+  readCompactReplay(
+    new URL(
+      `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-475-r14-g19-d${decision}-mitigation.json`,
+      import.meta.url,
     ),
   );
 
@@ -106,13 +103,9 @@ describe("SP-135: the paid mitigation pump keeps its exact break purpose", () =>
       expect(decision.timeoutUsed).toBe(false);
       expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
       const plan = decision.decisionDebug!.planFirstDecision!;
-      expect(plan.rootPlanInstanceId).toBe(
-        "p1p4xezjcxov79rno40lq3f7rv",
-      );
+      expect(plan.rootPlanInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
       expect(plan.selectedPlan?.moduleId).toBe("runner.convert_run_window");
-      expect(plan.leafExecutorInstanceId).toBe(
-        "p89fxqr6ohtx681gt369mg21g5",
-      );
+      expect(plan.leafExecutorInstanceId).toBe("p89fxqr6ohtx681gt369mg21g5");
       expect(plan.route?.actionId).toBe(action.actionId);
       expect(plan.route?.stateVersion).toBe(input.playerView.stateVersion);
       expect(plan.selectedStep?.planInstanceId).toBe(
@@ -302,10 +295,7 @@ function encounter(credits = 19): GameState {
     },
   });
   installRunnerProgramForTest(state, 251);
-  for (const definitionId of [
-    12,
-    9,
-  ]) {
+  for (const definitionId of [12, 9]) {
     const id = putCorpIceOnServer(state, "rd", definitionId);
     state.cardInstances[id]!.rezzed = true;
     state.cardInstances[id]!.faceup = true;

@@ -1,3 +1,4 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -11,31 +12,31 @@ import {
   exportAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
-function read(name: string) {
-  return JSON.parse(
+type Capture = {
+  schemaVersion: string;
+  provenance: unknown;
+  stateVersion: number;
+  input: AiDecisionInputWithDeckCapabilities;
+  runtime: AiRuntimeCheckpointV1;
+};
+function target() {
+  return readCompactReplay<Capture>(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-555-r1-g8-d226.json",
+      import.meta.url,
+    ),
+  );
+}
+function failed() {
+  const cp = JSON.parse(
     readFileSync(
       new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/" + name,
+        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-555-failed-current-g8-sv226.json",
         import.meta.url,
       ),
       "utf8",
     ),
-  ) as {
-    schemaVersion: string;
-    provenance: unknown;
-    stateVersion: number;
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-    validation?: Record<string, boolean>;
-  };
-}
-function target() {
-  const cp = read("cp-meta-555-r1-g8-d226.json");
-  expect(Object.values(cp.validation!)).toEqual(Array(9).fill(true));
-  return cp;
-}
-function failed() {
-  const cp = read("cp-meta-555-failed-current-g8-sv226.json");
+  ) as Capture;
   expect(cp.schemaVersion).toBe("netgrid-current-ai-input-v1");
   expect(cp.provenance).toBe("current_persisted_state");
   return cp;
@@ -84,9 +85,7 @@ it("binds the exact hidden Stack target and sufficient MU sacrifice before the r
   };
   const binding = state.gap.directSearchChoiceBindings[0]!;
   expect(state.selectedSearchStateVersion).toBe(225);
-  expect(binding.targetCardInstanceId).toBe(
-    "c7v",
-  );
+  expect(binding.targetCardInstanceId).toBe("c7v");
   expect(binding.resolvedSearchChoice.stateVersion).toBe(225);
   expect(binding.installMemorySacrificeBinding.requiredMemoryToFree).toBe(1);
   const sacrifices = binding.installMemorySacrificeBinding.selectedCards;

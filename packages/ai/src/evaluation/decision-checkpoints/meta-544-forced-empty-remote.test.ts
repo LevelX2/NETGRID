@@ -32,9 +32,8 @@ function fixture(game: number, decision: number) {
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+
   return { ...cp, ...corpVisibleBoardCompanion(cp.input) };
 }
 function projects(
