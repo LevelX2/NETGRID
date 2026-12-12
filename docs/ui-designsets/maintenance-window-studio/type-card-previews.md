@@ -6,6 +6,58 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Konzession für den Nachtbetrieb / Night Operations Concession (1241, MW-C68)
+ist am 12.12.2026 mit der exakt gebundenen
+`basicDesign.production.layoutCommand` als vollständiges deutsches und
+englisches Kartenbild von jeweils 756 × 1056 Pixeln erzeugt. Beide fertigen
+PNGs wurden mit `netgrid_production.view_image` auf Textvollständigkeit,
+Zahlen, Lesbarkeit und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`04c98b262e876369ae901b37efd1fa8ad781d2a1256bf2a6e13feaea072aa00f`
+und die unveränderte CardSpec mit SHA-256
+`78919203900563bac56562357d7c338508fc02ef39e33cdb714f5a5e6c866069`.
+
+Das unveränderte Agenda-Standardprofil verwendet ein Bildfenster von
+676 × 528 Pixeln, Regelbeginn x=103/y=708, Regelbreite 563 Pixel und
+Textuntergrenze y=977 einschließlich der Aussparung für das Punktefeld.
+Beide vollständigen Regelsätze umfassen vier Zeilen mit 36 Pixeln;
+die kleinsten Regeltext-Tokens und Symbole messen 33,12 Pixel, oberhalb
+der Mindestschrift von 28 Pixeln. Sämtliche Zeilen passen horizontal,
+die Textunterkante liegt bei y=849,48. Die vollständigen Titel verwenden
+38,5 Pixel auf Deutsch und 43 Pixel auf Englisch; beide Typzeilen 33 Pixel.
+Eine kartenspezifische Anpassung der Vorlage ist nicht erforderlich.
+
+Entwicklung 3, 1 Agendapunkt, „Agenda – Graue Operation“ / „Agenda – Gray Ops“,
+die Bedingung des Korp-Punktebereichs sowie die Fähigkeit für 1 Aktion und
+2 Credits sind vollständig lesbar. Die schwarze Credit-Münze zeigt die weiße
+2 zentriert; die Aktion steht als eigenes Symbol mit Doppelpunkt am Beginn
+der Fähigkeitszeile. Die lokalisierten Setfußzeilen nennen MW-C68.
+Die aus den Satz-Tokens rekonstruierten kanonischen Texte stimmen in beiden
+Sprachen vollständig mit der gebundenen Freigabe und der CardSpec überein.
+Regelinhalt und Werte bleiben unverändert.
+
+Die Illustration von 1672 × 941 Pixeln behält beim mittigen Füllen rund
+72,06 Prozent ihrer Breite und ihre volle Höhe vor der Titelüberdeckung.
+Disponent mit grauem Zopf und orangefarbener Arbeitsjacke, Freigabehebel,
+Konzessionsplakette und Frachtkiste im beleuchteten Durchgang bleiben in
+beiden Karten erkennbar. Hallenträger, Leitungen und Nachtfenster führen die
+Szene hinter der Titelzone fort; das Hauptmotiv liegt unterhalb des Titels.
+Äußere Seitenränder werden beschnitten. Der generische Ausgabewert
+`landscape_window_near_full_frame` beschreibt hier keinen nahezu vollständigen
+Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht erforderlich.
+
+PNG-Signaturen, Abmessungen, Dateihashes, Karten-, CardSpec- und
+Illustrationsbindungen, vollständige Texte, Mindestgrößen und Satzgrenzen
+sind zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `23418c82c037eb50cc7332d384afb68f85562a6ae133b6bb197421fd0c022bef`
+- EN: `f76f65d427d5b6079f88107cdc829d76e051d912f785d10c60db18a707ad8701`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Layoutabnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten und ihre Layoutbefunde bleiben erhalten.
+
 Einzelabfertigung / One at a Time (1234, MW-C65) ist am 12.12.2026 mit der
 exakt gebundenen `basicDesign.production.layoutCommand` als vollständiges
 deutsches und englisches Kartenbild von jeweils 756 × 1056 Pixeln erzeugt.

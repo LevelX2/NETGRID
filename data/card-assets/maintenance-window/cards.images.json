@@ -2286,6 +2286,23 @@
         "file": "generated-maintenance-window/maintenance_window_mw-r69-en-d9523d950e9813c3.webp",
         "sha256": "d9523d950e9813c34664baaf2b5c21daa2eee909fb2cb8ac7d52ab2250c24e54"
       }
+    },
+    {
+      "cardId": 1241,
+      "printingId": "maintenance_window_mw-c68",
+      "title": {
+        "de": "Konzession für den Nachtbetrieb",
+        "en": "Night Operations Concession"
+      },
+      "artifactHash": "04c98b262e876369ae901b37efd1fa8ad781d2a1256bf2a6e13feaea072aa00f",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c68-de-563e2e618dde3e1f.webp",
+        "sha256": "563e2e618dde3e1f16e82bc82d58034f8a602f1b97932d2f2b930d6bf9803dc9"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c68-en-c101c8ca8ad280da.webp",
+        "sha256": "c101c8ca8ad280da52af1de6eb02ea13fcffb3947c899e21d8b1b64d53e9a9f8"
+      }
     }
   ]
 }
