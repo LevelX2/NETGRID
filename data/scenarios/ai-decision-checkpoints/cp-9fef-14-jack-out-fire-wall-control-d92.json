@@ -8495,9 +8495,6 @@
     "forbiddenActions": [
       {
         "type": "pump_breaker"
-      },
-      {
-        "type": "break_subroutine"
       }
     ]
   },

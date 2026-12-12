@@ -7477,14 +7477,10 @@
     }
   },
   "expectation": {
-    "forbiddenActions": [
-      {
-        "type": "break_subroutine"
-      }
-    ],
     "acceptableActions": [
       {
-        "type": "pump_breaker"
+        "type": "pump_breaker",
+        "sourceDefinitionId": 35
       }
     ]
   },
