@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -1200,6 +1200,7 @@ function resolveSourceImport(
   const candidates = [base, `${base}.ts`, path.join(base, "index.ts")];
   return candidates.find(
     (candidate) =>
-      candidate.startsWith(`${srcDir}${path.sep}`) && existsSync(candidate),
+      candidate.startsWith(`${srcDir}${path.sep}`) &&
+      statSync(candidate, { throwIfNoEntry: false })?.isFile(),
   );
 }

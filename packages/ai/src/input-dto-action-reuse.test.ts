@@ -1,3 +1,4 @@
+import { CORP_ACTION_RISK_VERSION } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { buildAiDecisionInputDto } from "./input-dto";
 import {
@@ -79,3 +80,51 @@ it.each(["privateUnknownField", "quoteJson", "stateVersion"])(
     );
   },
 );
+
+it("keeps projected positions side-safe without importing nested offers or history", () => {
+  const action = legalAction("credit", "corp", "gain_credit", "Gain", {
+    credits: 0,
+    clicks: 1,
+  });
+  const input = aiInput("corp", [action]);
+  const stateVersion = action.expiresAtStateVersion;
+  const projectedView = {
+    ...input.playerView,
+    stateVersion: stateVersion + 1,
+    legalActions: [{ privateOffer: true }],
+    publicEvents: [{ privateHistory: true }],
+    own: { ...input.playerView.own, privateExtra: true },
+  };
+  const risk = {
+    schemaVersion: CORP_ACTION_RISK_VERSION,
+    actionId: action.actionId,
+    stateVersion,
+    complete: true,
+    projectedView,
+    runnerWindow: {
+      complete: true,
+      additionalActions: 0,
+      projectedView: {
+        ...projectedView,
+        activeSide: "runner",
+        timingPoint: "runner_action.main",
+      },
+    },
+  };
+  action.payload = { corpActionRiskProjectionJson: JSON.stringify(risk) };
+  const dto = buildAiDecisionInputDto(input);
+  const quote = JSON.parse(
+    String(dto.legalActions[0]!.payload!.corpActionRiskProjectionJson),
+  );
+  for (const view of [quote.projectedView, quote.runnerWindow.projectedView]) {
+    expect(view.own.credits).toBe(projectedView.own.credits);
+    expect(view.own).not.toHaveProperty("privateExtra");
+    expect(view).not.toHaveProperty("legalActions");
+    expect(view).not.toHaveProperty("publicEvents");
+  }
+  risk.runnerWindow.projectedView.stateVersion++;
+  action.payload = { corpActionRiskProjectionJson: JSON.stringify(risk) };
+  expect(() => buildAiDecisionInputDto(input)).toThrow(
+    /Runner-window risk binding/,
+  );
+});

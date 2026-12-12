@@ -1,0 +1,138 @@
+import { isRemoteServerId, type PlayerView } from "@netgrid/shared";
+import { sanitizeVisibleCardWithOptions } from "./visible-card";
+import {
+  sanitizeCorpAdvancePlanQuote,
+  sanitizeRunnerScoringRemoteTrashQuote,
+  sanitizeRunnerServerStealCostQuote,
+} from "./card-quotes";
+import { sanitizeCounterDisplay } from "./counter-display";
+import { sanitizeCorpRemoteRezPlanningFields } from "./install-quotes";
+
+export function sanitizeServers(view: PlayerView): PlayerView["servers"] {
+  return view.servers.map((server) => ({
+    id: server.id,
+    label: server.label,
+    ...(view.side === "corp"
+      ? sanitizeCorpRemoteRezPlanningFields(server, view.stateVersion)
+      : {}),
+    ...(view.side === "corp" &&
+    isRemoteServerId(server.id) &&
+    server.corpAgendaRootPlacement?.serverId === server.id &&
+    server.corpAgendaRootPlacement.stateVersion === view.stateVersion &&
+    typeof server.corpAgendaRootPlacement.canReceiveAgenda === "boolean"
+      ? {
+          corpAgendaRootPlacement: {
+            serverId: server.id,
+            stateVersion: view.stateVersion,
+            canReceiveAgenda: server.corpAgendaRootPlacement.canReceiveAgenda,
+          },
+        }
+      : {}),
+    ...(view.side === "corp" &&
+    server.id === "archives" &&
+    Array.isArray(server.corpArchivesFixedRezComposition?.iceOrder) &&
+    (server.corpArchivesFixedRezComposition.rezCreditCeiling === undefined ||
+      Number.isSafeInteger(
+        server.corpArchivesFixedRezComposition.rezCreditCeiling,
+      ))
+      ? {
+          corpArchivesFixedRezComposition: {
+            stateVersion: server.corpArchivesFixedRezComposition.stateVersion,
+            iceOrder: [...server.corpArchivesFixedRezComposition.iceOrder],
+            ...(server.corpArchivesFixedRezComposition.rezCreditCeiling !==
+            undefined
+              ? {
+                  rezCreditCeiling:
+                    server.corpArchivesFixedRezComposition.rezCreditCeiling,
+                }
+              : {}),
+          },
+        }
+      : {}),
+    ...(view.side === "corp" && server.corpAdvancePlanQuote
+      ? {
+          corpAdvancePlanQuote: sanitizeCorpAdvancePlanQuote(
+            server.corpAdvancePlanQuote,
+            server.id,
+            view.stateVersion,
+          ),
+        }
+      : {}),
+    ...(view.side === "runner" && server.runnerScoringRemoteTrashQuote
+      ? {
+          runnerScoringRemoteTrashQuote: sanitizeRunnerScoringRemoteTrashQuote(
+            server.runnerScoringRemoteTrashQuote,
+            server,
+            view.stateVersion,
+          ),
+        }
+      : {}),
+    ...(view.side === "runner" && server.runnerAgendaStealCostQuote
+      ? {
+          runnerAgendaStealCostQuote: sanitizeRunnerServerStealCostQuote(
+            server.runnerAgendaStealCostQuote,
+            server.id,
+            view.stateVersion,
+          ),
+        }
+      : {}),
+    ice: server.ice.map((card) =>
+      sanitizeVisibleCardWithOptions(card, {
+        allowRunnerKnownIceRezQuotes:
+          view.side === "runner" &&
+          card.runnerKnownIceRezQuotes === true &&
+          card.known &&
+          card.owner === "corp" &&
+          card.controller === "corp" &&
+          card.type === "ice" &&
+          card.rezzed === false,
+        allowCorpRezCostQuote:
+          view.side === "corp" &&
+          card.known &&
+          card.owner === "corp" &&
+          card.controller === "corp" &&
+          card.type === "ice",
+        allowCorpPostRezRunQuote:
+          view.side === "corp" &&
+          card.known &&
+          card.owner === "corp" &&
+          card.controller === "corp" &&
+          card.type === "ice" &&
+          card.rezzed === false,
+        expectedCorpRezServerId: server.id,
+        expectedCorpRezStateVersion: view.stateVersion,
+      }),
+    ),
+    root: server.root.map((card) =>
+      sanitizeVisibleCardWithOptions(card, {
+        allowRunnerAgendaStealCostQuote: view.side === "runner",
+        expectedRunnerStealServerId: server.id,
+        expectedRunnerStealStateVersion: view.stateVersion,
+        allowCorpScoreContinuationQuote:
+          view.side === "corp" &&
+          card.known &&
+          card.owner === "corp" &&
+          card.controller === "corp" &&
+          card.type === "agenda",
+        expectedCorpScoreServerId: server.id,
+        expectedCorpScoreStateVersion: view.stateVersion,
+        allowCorpCounterBankPreparationQuote:
+          view.side === "corp" &&
+          card.known &&
+          card.owner === "corp" &&
+          card.controller === "corp",
+        expectedCorpCounterBankLocation: "installed_root",
+        expectedCorpCounterBankServerId: server.id,
+        expectedCorpCounterBankStateVersion: view.stateVersion,
+      }),
+    ),
+    ...(server.counterDisplays
+      ? {
+          counterDisplays: server.counterDisplays.map(sanitizeCounterDisplay),
+        }
+      : {}),
+    ...(server.statuses
+      ? { statuses: server.statuses.map((status) => ({ ...status })) }
+      : {}),
+  }));
+}

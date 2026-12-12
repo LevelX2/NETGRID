@@ -265,6 +265,23 @@ Der Planer darf ausschließlich verwenden:
 - side-sicheres Plan-, Access- und Belief-Memory;
 - deterministische Match-, Turn- und StateVersion-Kontexte.
 
+Die Eingabe entsteht in `packages/ai/src/input-dto.ts`. Dort werden die
+Spielerseite geprüft und die beiden Aktionslisten aufgebaut. Bei identischen
+Quelllisten wird das geprüfte Ergebnis unabhängig kopiert. Unterschiedliche
+Angebote werden getrennt geprüft.
+
+Die Module unter `packages/ai/src/input-dto/` prüfen die einzelnen Inhalte.
+
+- `chronicle.ts` bindet den Ereignisverlauf an die Spielerseite.
+  `public-event.ts` begrenzt öffentliche Ereignisse auf zulässige Felder.
+- `player-view.ts` verbindet die sichtbaren Karten, Server und offenen
+  Entscheidungen aus `visible-card.ts`, `servers.ts` und `choice.ts`.
+- `legal-action.ts` prüft Aktionen. Für neue Aktionsdaten sind die Positivliste
+  in `action-fields.ts` und die Bindungsprüfungen in `legal-action-payload.ts`
+  maßgeblich. Projektionen innerhalb einer Risikobewertung verwenden dieselbe
+  Prüfung der Spieleransicht. Sie enthalten weder weitere Aktionslisten
+  noch einen Ereignisverlauf.
+
 ### 5.2 Ausgabe
 
 Der produktive Scheduler liefert im Normalfall:
