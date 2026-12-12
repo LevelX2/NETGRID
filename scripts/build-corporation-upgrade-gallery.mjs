@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { format } from "prettier";
+import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const directory = path.join(root, "docs/ui-designsets/corporation-upgrades");
@@ -37,10 +38,7 @@ for (const card of manifest.cards)
       createHash("sha256").update(bytes).digest("hex"),
       (locale === "en" ? card.en : card.existingGermanFace).sha256,
     );
-    assert.deepEqual(
-      [bytes.readUInt32BE(16), bytes.readUInt32BE(20)],
-      [756, 1056],
-    );
+    await validateFullCardImage(bytes, fullFile(card, locale));
   }
 await mkdir(directory, { recursive: true });
 const sets = {
@@ -86,7 +84,7 @@ try {
     for (const card of manifest.cards.slice(start, start + 10)) {
       const png = await readFile(fullFile(card, "en"));
       rows.push(
-        `<figure><figcaption>${esc(card.title.en)}</figcaption><img src="data:image/png;base64,${png.toString("base64")}"></figure>`,
+        `<figure><figcaption>${esc(card.title.en)}</figcaption><img src="data:image/webp;base64,${png.toString("base64")}"></figure>`,
       );
     }
     await page.setContent(
