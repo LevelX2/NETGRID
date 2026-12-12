@@ -1,3 +1,4 @@
+import { requiresLastIceRezWindow } from "../turn/root-rez-timing";
 import {
   currentIceRezDerezDiscounts,
   exactIceRezDerezDiscount,
@@ -442,17 +443,8 @@ function rootRezLifecycleIsSolvable(
   definition: CardDefinition,
   server: CorpServer,
 ): boolean {
-  const lifecycle = cardImplementationForDefinitionId(definition.id)?.lifecycle
-    ?.on_rez;
-  if (
-    !lifecycle?.some((effect) => {
-      if (effect.kind !== "replace_source_fort_cards_from_hq") return false;
-      if (effect.rezTiming !== "after_runner_passed_last_ice_on_source_fort")
-        throw new Error("Die Fort-Ersatzkarte hat kein gültiges Rez-Timing.");
-      return true;
-    })
-  )
-    return true;
+  if (!requiresLastIceRezWindow(definition.id)) return true;
+  if (host.state.timingPoint !== "run.movement_rez_window") return false;
   const run = host.state.run;
   if (!run || !runIsAtServerAfterPassingLastIce(run, server)) return false;
   return host.callbacks.canReplaceFortCardsFromHq(server.id);

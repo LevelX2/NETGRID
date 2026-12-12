@@ -1,3 +1,4 @@
+import { requiresLastIceRezWindow } from "../turn/root-rez-timing";
 import type {
   CardInstanceId,
   ChoiceRequest,
@@ -291,7 +292,7 @@ export function openCorpArchivesRootRezChoice(
     stateVersion: state.stateVersion + 1,
     visibility: "private_to_side",
     options: [
-      ...(rezQuote.canPay
+      ...(rezQuote.canPay && !requiresLastIceRezWindow(target.definitionId)
         ? [
             {
               id: "rez",
