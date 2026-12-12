@@ -2045,6 +2045,20 @@
       "sha256": "e87c8e486bafbcdfdbc7beb19948db1247e2a3309f7fd944fc66f43fd550add1",
       "promptFile": "night-operations-concession.prompt.txt",
       "brief": "Nächtliche Frachtabfertigung: Ein älterer dunkelhäutiger Disponent mit grauem Zopf und orangefarbener Arbeitsjacke betätigt einen mechanischen Freigabehebel neben einer geometrisch geprägten Konzessionsplakette. Eine einzelne Frachtkiste ergänzt den beleuchteten Durchgang. Originale gemalte Cyberpunk-Illustration mit prägnanten Formen, Petrol- und Kobaltblau sowie warmem gelbem Arbeitslicht. Kompakte Handlung mittig unten; natürliche Hallenträger, Leitungen und Nachtfenster füllen den oberen Bereich und die Ränder. Ohne Schrift, Logos, Kartenrahmen oder Regelsymbole."
+    },
+    {
+      "id": "reservehalle-delta",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-ee632f7f-1ee2-4b23-8bde-7a04e14706ba",
+      "title": {
+        "de": "Reservehalle Delta",
+        "en": "Delta Reserve Hall"
+      },
+      "artifactHash": "4f73031a8f7402827580d9f26b5977e69b968d2230f195203354a1214b2600ce",
+      "status": "draft",
+      "file": "reservehalle-delta.png",
+      "sha256": "f324cf42e4342c63a35c5ef9e0eadd02e725d0d493ed6134e4ba317b83a0845e",
+      "promptFile": "reservehalle-delta.prompt.txt",
+      "brief": "Originale gemalte Cyberpunk-Illustration einer festen Reservehalle mit genau zwei unterscheidbaren, stillgelegten ICE-Modulen in vorbereiteten Lagerbuchten. Gerippte Kassette und schlankes Gitterlinsenmodul auf Schlitten, abgezogene Kupplungen, kurze Bodenschiene. Petrol, Stahlblau und warmes Ocker; kompakte Motivgruppe unterhalb der Titelzone und innerhalb der mittleren Bildbreite. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Rohillustration; endgültige DE-/EN-Rahmen- und Zuschnittprüfung folgt in der Layoutstufe."
     }
   ]
 }
