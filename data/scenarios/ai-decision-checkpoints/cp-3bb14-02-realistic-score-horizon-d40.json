@@ -6586,13 +6586,12 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "cc.c2yt.hq.c2yt.2"
+        "type": "install_card",
+        "sourceDefinitionId": 480,
+        "targetServerId": "rd"
       }
     ],
     "planExecution": {
-      "acceptablePlanIds": [
-        "penw02zfrkklof54c2nuye5att"
-      ],
       "acceptablePlanKinds": [
         "corp.defend_servers"
       ],
@@ -6600,7 +6599,7 @@
         "allocate_server_defense"
       ],
       "requiredAssessmentEvidence": [
-        "corp_terminal_central_additional_layer_staging:hq:cc.c2yt.hq.c2yt.2:rez_gap_0"
+        "engine_certified_global_defense_access_probability_reduced"
       ]
     }
   },

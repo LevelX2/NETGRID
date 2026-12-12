@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import { getLegalActions, hashGameState } from "@netgrid/engine";
 import currentFundingControl from "../../../../../data/scenarios/ai-decision-checkpoints/cp-3bb14-01-scored-only-tag-timing-d39.json";
@@ -49,7 +50,7 @@ describe("baseline Seed 02 effect-activation checkpoint", () => {
     });
   });
 
-  it("funds current Engine-quoted agenda protection through its exact Defense-to-Economy continuation", () => {
+  it("funds the current Engine-quoted HQ reserve through its exact Defense-to-Economy continuation", () => {
     const fixture = withPublicRunnerRigCompanion(
       bindHistoricalRunEventCadence(
         structuredClone(
@@ -57,85 +58,103 @@ describe("baseline Seed 02 effect-activation checkpoint", () => {
         ) as unknown as AiDecisionCheckpointV1,
       ),
     );
-    fixture.expectation = {
-      acceptableActions: [{ type: "gain_credit" }],
-      planExecution: {
-        acceptablePlanKinds: ["corp.economy"],
-        acceptableCapabilities: ["develop_or_convert_corp_economy"],
-        requiredAssessmentEvidence: [
-          "corp_terminal_central_rez_reserve_required:hq:c2wt:gap_2",
-        ],
-      },
-    };
     const result = runAiDecisionCheckpoint(fixture);
     expect(result.ok, result.message).toBe(true);
-    const plan = result.decision!.decisionDebug!.planFirstDecision!;
-    expect(plan).toMatchObject({
-      selectedPlan: {
-        moduleId: "corp.economy",
-        parentInstanceId: plan.rootPlanInstanceId,
-        parentNeedId: "terminal-central-rez-reserve:hq:c2wt",
-      },
-      route: {
-        actionId: result.selectedAction!.actionId,
-        stateVersion: result.input.playerView.stateVersion,
+    const { plan, root, executor, action } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      { root: "corp.defend_servers", executor: "corp.economy" },
+    );
+    const blocker = result.input.playerView.servers.find((s) => s.id === "hq")!
+      .ice[0]!;
+    expect(blocker).toMatchObject({
+      definitionId: 471,
+      rezzed: false,
+      effectiveRezCostQuote: { complete: true, finalCredits: 5 },
+    });
+    expect(result.input.playerView.own.credits).toBe(3);
+    const need = executor.parentNeedId;
+    expect(need).toBeDefined();
+    expect(root.openNeedIds).toContain(need);
+    expect(plan.selectedStep?.needId).toBe(need);
+    expect(plan.selectedPlan).toMatchObject({
+      moduleId: "corp.economy",
+      instanceId: executor.instanceId,
+      parentInstanceId: root.instanceId,
+      parentNeedId: need,
+    });
+    expect(executor.moduleState).toMatchObject({
+      signal: {
+        kind: "parent_funding",
+        gap: 2,
+        parentPlanInstanceId: root.instanceId,
+        parentNeedId: need,
+        incrementalDefenseReserve: {
+          targetCredits: 5,
+          serverId: "hq",
+          iceInstanceId: blocker.instanceId,
+        },
+        fundingRouteAssessment: {
+          headActionId: action.actionId,
+          fundingProgress: { targetCredits: 5, projectedCredits: 5 },
+        },
       },
     });
-    expect(
-      plan.portfolio.find(
-        (instance) => instance.instanceId === plan.rootPlanInstanceId,
-      )?.moduleId,
-    ).toBe("corp.defend_servers");
-  });
-
-  it("preserves hand capacity when the native public rig defeats the installed ICE", () => {
-    const fixture = structuredClone(
-      inactiveAgendaProtectionJson,
-    ) as unknown as AiDecisionCheckpointV1;
-    fixture.expectation = {
-      acceptableActions: [{ type: "gain_credit" }],
-      planExecution: { acceptablePlanKinds: ["corp.economy"] },
-    };
-    const result = runAiDecisionCheckpoint(fixture);
-    expect(result.ok, result.message).toBe(true);
-    expect(result.input.playerView.own.gripOrHq).toHaveLength(
-      result.input.playerView.own.maxHandSize,
-    );
-    expect(
-      result.decision?.decisionDebug?.planFirstDecision?.dispositions,
-    ).toContainEqual(
-      expect.objectContaining({
-        actionId: "c8",
-        ownerModuleId: "corp.hand_and_agenda_management",
-        evidenceCode: "corp_exact_draw_projection_exceeds_hand_capacity",
-      }),
+    expect(plan.assessmentEvidenceCodes).toContain(
+      `corp_terminal_central_rez_reserve_required:hq:${blocker.instanceId}:gap_2`,
     );
   });
 
-  it("does not claim a hand-capacity blocker when the Corp has room to draw", () => {
-    const fixture = structuredClone(
-      inactiveAgendaProtectionJson,
-    ) as unknown as AiDecisionCheckpointV1;
-    const state = fixture.engine.testOnlyGameState;
-    RealEngineFixtureBuilder.forState(state).withCorpHqSize(4);
-    fixture.source.kind = "synthetic_companion";
-    fixture.engine.stateHash = hashGameState(state);
-    fixture.expectation = {
-      acceptableActions: [{}],
-    };
-    const result = runAiDecisionCheckpoint(fixture);
-    expect(result.ok, result.message).toBe(true);
-    expect(
-      result.input.legalActions.some((action) => action.type === "draw_card"),
-    ).toBe(true);
-    expect(result.decision?.fallbackUsed).toBe(false);
-    expect(
-      result.decision?.decisionDebug?.planFirstDecision?.dispositions,
-    ).not.toContainEqual(
-      expect.objectContaining({
-        actionId: "c8",
-        evidenceCode: "corp_exact_draw_projection_exceeds_hand_capacity",
-      }),
-    );
-  });
+  it.each([
+    [5, "corp_exact_draw_projection_exceeds_hand_capacity"],
+    [4, "corp_draw_has_no_exact_parent_need"],
+  ] as const)(
+    "distinguishes a full HQ from a missing draw need with %i cards",
+    (size, reason) => {
+      const fixture = structuredClone(
+        inactiveAgendaProtectionJson,
+      ) as unknown as AiDecisionCheckpointV1;
+      const state = fixture.engine.testOnlyGameState;
+      if (size === 4) {
+        RealEngineFixtureBuilder.forState(state).withCorpHqSize(size);
+        fixture.source.kind = "synthetic_companion";
+        fixture.engine.stateHash = hashGameState(state);
+        fixture.expectation.planExecution!.requiredAssessmentEvidence = [
+          "corp_non_strategic_residual_capacity_use",
+        ];
+      }
+      const result = runAiDecisionCheckpoint(fixture);
+      expect(result.ok, result.message).toBe(true);
+      const { input } = result;
+      expect(input.playerView.own.maxHandSize).toBe(5);
+      expect(input.playerView.own.gripOrHq).toHaveLength(size);
+      const { action, plan, root, executor } = expectCurrentPlanBinding(
+        input,
+        result.decision!,
+        { root: "corp.economy" },
+      );
+      expect(executor.instanceId).toBe(root.instanceId);
+      expect(action).toMatchObject({
+        type: "gain_credit",
+        source: "basic_action",
+        costs: [{ clicks: 1 }],
+      });
+      const draw = input.legalActions.find(
+        (a) => a.type === "draw_card" && a.source === "basic_action",
+      )!;
+      expect(draw).toMatchObject({
+        costs: [{ clicks: 1 }],
+        expiresAtStateVersion: input.playerView.stateVersion,
+      });
+      expect(
+        plan.dispositions.filter((entry) => entry.actionId === draw.actionId),
+      ).toMatchObject([
+        {
+          ownerModuleId: "corp.hand_and_agenda_management",
+          disposition: "explicitly_nonproductive",
+          evidenceCode: reason,
+        },
+      ]);
+    },
+  );
 });

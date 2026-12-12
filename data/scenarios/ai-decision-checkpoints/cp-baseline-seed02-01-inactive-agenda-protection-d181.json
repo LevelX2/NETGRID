@@ -19728,7 +19728,7 @@
         "develop_or_convert_corp_economy"
       ],
       "requiredAssessmentEvidence": [
-        "corp_score_protection_funding_gap:r1:5"
+        "corp_engine_certified_basic_liquidity_development"
       ]
     }
   },

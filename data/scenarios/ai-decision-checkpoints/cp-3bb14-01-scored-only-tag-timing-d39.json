@@ -6565,13 +6565,12 @@
     ],
     "forbiddenActions": [
       {
-        "actionId": "cc.c2nh.r1.c2nh"
+        "type": "install_card",
+        "sourceDefinitionId": 429,
+        "targetServerId": "r1"
       }
     ],
     "planExecution": {
-      "acceptablePlanIds": [
-        "p3saw3goue855f7rrpcbxznz58"
-      ],
       "acceptablePlanKinds": [
         "corp.economy"
       ],
@@ -6581,9 +6580,6 @@
       ],
       "acceptableCapabilities": [
         "develop_or_convert_corp_economy"
-      ],
-      "requiredAssessmentEvidence": [
-        "corp_near_matchpoint_remote_maturity_required:r1"
       ]
     }
   },
