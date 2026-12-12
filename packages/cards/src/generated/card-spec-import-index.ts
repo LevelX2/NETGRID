@@ -778,7 +778,8 @@ import { cardSpec as cardSpec773 } from "../specs/maintenance-window/mw_c63_repl
 import { cardSpec as cardSpec774 } from "../specs/maintenance-window/mw_r65_k-2-socket-adapter.card-spec";
 import { cardSpec as cardSpec775 } from "../specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec";
 import { cardSpec as cardSpec776 } from "../specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec";
-import { cardSpec as cardSpec777 } from "../specs/maintenance-window/mw_c66_backstop.card-spec";
+import { cardSpec as cardSpec777 } from "../specs/maintenance-window/mw_c65_one-at-a-time.card-spec";
+import { cardSpec as cardSpec778 } from "../specs/maintenance-window/mw_c66_backstop.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1567,6 +1568,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec775,
   cardSpec776,
   cardSpec777,
+  cardSpec778,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5444,6 +5446,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1233,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1234,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c65_one-at-a-time.card-spec.ts",
   },
   {
     cardDefinitionId: 1235,

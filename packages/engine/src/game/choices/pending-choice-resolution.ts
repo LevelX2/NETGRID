@@ -233,6 +233,18 @@ function resolvePendingChoiceDomain(
     );
     return;
   }
+  if (
+    state.pendingChoice.source === "successful_run.corp_stored_access_limit"
+  ) {
+    if (!host.hiddenZone.resolveCorpStoredAccessLimit)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveCorpStoredAccessLimit(
+      state,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
   if (state.pendingChoice.source === "successful_run.corp_root_to_hq") {
     if (!host.hiddenZone.resolveCorpRootToHq)
       throw new MissingChoiceResolverError(state.pendingChoice.source);

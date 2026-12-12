@@ -31,6 +31,10 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Obergrenze für gespeicherte Central-Karten](../engine/access-runtime-architecture.md#obergrenze-für-gespeicherte-central-karten):
+  freiwilliger Selbsttrash vor dem ersten Zugriff, rungebundene Obergrenze
+  nach allen Boni und unveränderte Rootzugriffe.
+
 - [Einkommen nach erfolglosen Runs](unsuccessful-run-income.md): örtlicher Erstnachweis,
   unabhängige Quellen und fortsetzbare Gewinne über den gemeinsamen Credit-Owner.
 - [Vorbereitete ICE-Begegnungen](prepared-ice-encounters.md): quellengebundene

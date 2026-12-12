@@ -1019,4 +1019,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   ],
   [1232, "measure_ice"],
   [1229, "prepare_archives_ice_reserve"],
+  [1234, "successful_run_stored_access_limit"],
 ];

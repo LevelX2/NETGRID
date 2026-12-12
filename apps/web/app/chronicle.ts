@@ -7086,6 +7086,8 @@ export function shouldSuppressChronicleEventItem(
     payload.drawInstallStatus !== undefined ||
     payload.tagTollOpenedDefinitionId !== undefined ||
     payload.tagTollStatus !== undefined ||
+    payload.storedAccessLimitOpenedDefinitionId !== undefined ||
+    typeof payload.storedAccessLimitUsed === "boolean" ||
     payload.corpRootToHqOpenedDefinitionId !== undefined ||
     typeof payload.corpRootToHqReturned === "boolean" ||
     typeof payload.encounterAgendaSubroutineCount === "number" ||

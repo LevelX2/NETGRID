@@ -44,6 +44,7 @@ import {
 import { temporaryEncounterOptionFacts } from "./temporary-encounter-option-facts";
 import { openCorpHqBeforeAccess } from "../hidden-zone/corp-hand-archive";
 import { openCorpRootToHq } from "./corp-root-to-hq";
+import { openCorpStoredAccessLimit } from "./corp-stored-access-limit";
 import {
   captureSuccessfulRunTagTolls,
   openSuccessfulRunTagToll,
@@ -401,6 +402,13 @@ export function enterAccessFromSuccessfulRun(
       stateChanged: true,
       ...resolvedPayloadFor(legalAction),
     };
+  run = applyConditionalAccessBonus(host, run, legalAction);
+  if (openCorpStoredAccessLimit(host.state))
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
   const microtechSourceId = host.access.findPreAccessTopRdReorderSource(run);
   if (microtechSourceId) {
     startPreAccessTopRdReorderChoice(host, run, microtechSourceId, legalAction);
@@ -410,7 +418,6 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
-  run = applyConditionalAccessBonus(host, run, legalAction);
   const accessServerId = run.accessServerOverride ?? run.attackedServerId;
   if (
     !run.hiddenRunnerResourceAccessStartWindowClosed &&

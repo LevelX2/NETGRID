@@ -10,6 +10,7 @@ import { resolveUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
 import { resolveCorpRootToHq } from "../run/corp-root-to-hq";
+import { resolveCorpStoredAccessLimit } from "../run/corp-stored-access-limit";
 import {
   resolveSuccessfulRunTagToll,
   resumeSuccessfulRunTagToll,
@@ -883,6 +884,15 @@ export function createPendingChoiceRuntimeHosts(
           resolveUpgradeExchange(state, action, player, deps.installCardHost),
         resolveHqUpgradeInstall: (state, action, player) =>
           resolveHqUpgradeInstall(deps.installCardHost(state), action, player),
+        resolveCorpStoredAccessLimit: (state, action, player) =>
+          resolveCorpStoredAccessLimit(
+            state,
+            action,
+            player,
+            (id, paidAction) =>
+              trashCorpInstalledCardToArchives(state, id, paidAction),
+            corpHandArchiveResumeHost(state, action).beforeAccess,
+          ),
         resolveCorpRootToHq: (state, legalAction, playerAction) =>
           resolveCorpRootToHq(
             state,

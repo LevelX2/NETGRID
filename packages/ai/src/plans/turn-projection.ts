@@ -4,6 +4,7 @@ import { currentRunnerInstalledCardCostQuote } from "../actions/runner-installed
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { currentCorpIceReserveSelection } from "../corp/defense/ice-reserve";
 import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
+import { currentStoredAccessLimitSelection } from "../corp/defense/stored-access-limit";
 import { currentRootRezPreparationFacts } from "../actions/root-rez-preparation-facts";
 import { currentRunnerActivatedDrawFacts } from "../actions/runner-activated-draw-facts";
 import { inputAfterRunnerRunAction } from "../actions/runner-run-action-quote";
@@ -276,6 +277,17 @@ export function boundCurrentStepProjection(
   const handArchive =
     currentCorpHandArchiveAbility(input, action) ??
     currentCorpHandArchiveRestoration(input, action);
+  const limit = currentStoredAccessLimitSelection(input);
+  if (limit?.action.actionId === action.actionId)
+    return {
+      liquidCreditCost: 0,
+      boundaryKind: "engine_continuation",
+      immediateOutcomeCodes: [
+        limit.selectedOptionId === "use"
+          ? "stored_access_limit_source_trashed"
+          : "stored_access_limit_source_preserved",
+      ],
+    };
   const rescue = currentCorpRootToHqSelection(input);
   const iceReserve = currentCorpIceReserveSelection(input);
   if (

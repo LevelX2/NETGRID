@@ -4433,6 +4433,8 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_root_to_hq" ||
     context.input.playerView.pendingChoice?.source ===
+      "successful_run.corp_stored_access_limit" ||
+    context.input.playerView.pendingChoice?.source ===
       "maintenance.normal_completion_draw" ||
     context.input.playerView.pendingChoice?.source ===
       "installation.first_reinstallation_draw" ||

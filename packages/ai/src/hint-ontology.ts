@@ -731,6 +731,11 @@ export type AiHintStructuredEffect = {
     clicks: 1;
     amount: 1;
   };
+  storedAccessLimit?: {
+    capabilityId: number;
+    maximum: number;
+    cost: "trash_source";
+  };
   rootToHqRescue?: {
     capabilityId: number;
     activationCredits: number;
@@ -1489,6 +1494,29 @@ function validateEffects(
           "invalid_shape",
           `${effectPath}.iceReserve`,
           "Expected the complete reserve preparation and installation parameters.",
+        );
+    }
+    if (effect.storedAccessLimit !== undefined) {
+      const limit = effect.storedAccessLimit;
+      if (
+        !isRecord(limit) ||
+        Object.keys(limit).length !== 3 ||
+        !Number.isSafeInteger(limit.capabilityId) ||
+        Number(limit.capabilityId) <= 0 ||
+        !Number.isSafeInteger(limit.maximum) ||
+        Number(limit.maximum) < 1 ||
+        limit.cost !== "trash_source" ||
+        effect.kind !== "remote_protection" ||
+        effect.scope !== "central" ||
+        effect.timing !== "after_successful_run" ||
+        effect.target !== "access.corp_stored_access_limit"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.storedAccessLimit`,
+          "Expected a bound positive stored-access ceiling paid by source trash.",
         );
     }
     if (effect.rootToHqRescue !== undefined) {
