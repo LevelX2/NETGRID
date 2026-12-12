@@ -1,3 +1,6 @@
+import { projectRootRezCostAfterInstall } from "./payment/root-support-post-install-rez-quote";
+import { corpIcePostInstallRezProjectionPayload } from "./payment/corp-rez-cost";
+import type { ServerId } from "@netgrid/shared";
 import { installUpgradeExchangeSelection } from "./install/corp-upgrade-exchange";
 import { visibleCorpIceReserveQuote } from "./view/corp-ice-reserve-quote";
 import { finalizeCorpIceInstallAfterExternalPayment } from "./install/install-card";
@@ -827,6 +830,24 @@ export function buildLegalActions(
         host.state,
         action,
       ));
+    if (
+      action.side === "corp" &&
+      action.type === "install_card" &&
+      action.payload?.placement === "root" &&
+      typeof action.payload.serverId === "string"
+    ) {
+      const price = projectRootRezCostAfterInstall(
+        host.state,
+        action.source,
+        action.payload.serverId as ServerId,
+        projectRoot,
+      );
+      if (price)
+        action.payload = {
+          ...action.payload,
+          ...corpIcePostInstallRezProjectionPayload(price),
+        };
+    }
     const rootPreparation = visibleRootRezPreparationQuote(
       host.state,
       action,

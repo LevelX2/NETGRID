@@ -257,7 +257,12 @@ export function corpDefensiveUpgradePlacement(
         effect.timing === "persistent" &&
         effect.target === "remote.scoring_protection",
     );
+  const positionalStrengthSupport =
+    hint?.targetProfiles?.some(
+      (p) => "schemaVersion" in p && p.installedIcePosition !== undefined,
+    ) === true;
   const assignedToDefense =
+    positionalStrengthSupport ||
     exactFortRezSupport ||
     exactPassIceTax ||
     exactRemoteAgendaStealTax ||
@@ -320,6 +325,73 @@ export function corpDefensiveUpgradePlacement(
           ? centralAllocation.selectedServerId
           : "unknown"
       }`,
+    };
+  }
+  if (positionalStrengthSupport) {
+    const p = legalAction.payload;
+    const rezCredits = p?.postInstallRezQuoteFinalCredits;
+    if (
+      !hasExactNonNegativeCostProfile(candidate) ||
+      p?.postInstallRezQuoteComplete !== true ||
+      p.postInstallRezQuoteCostKind !== "fixed" ||
+      typeof p.postInstallRezQuoteProjectedServerId !== "string" ||
+      (serverId !== "new_remote" &&
+        p.postInstallRezQuoteProjectedServerId !== serverId) ||
+      p.postInstallRezQuoteCardId !== sourceCard.instanceId ||
+      p.postInstallRezQuoteTargetServerId !== serverId ||
+      p.postInstallRezQuoteExpiresAtStateVersion !==
+        input.playerView.stateVersion ||
+      p.postInstallRezQuoteMandatoryAgendaPointCost !== 0 ||
+      typeof rezCredits !== "number" ||
+      !Number.isSafeInteger(rezCredits) ||
+      rezCredits < 0
+    )
+      return { evidenceCode: "corp_positional_support_preparation_unquoted" };
+    const prepared = {
+      ...candidate,
+      costProfile: {
+        ...candidate.costProfile,
+        creditCost: candidate.costProfile.creditCost! + rezCredits,
+      },
+    };
+    const support = corpStructuredIceSupportAssessment(
+      input,
+      prepared,
+      serverId,
+      hint,
+    );
+    if (
+      !support?.productive ||
+      corpSpendConsumesKnownCentralRezReserve(
+        input,
+        centralAllocation,
+        input.playerView.own.credits - prepared.costProfile.creditCost,
+        input.playerView.own.clicks - prepared.costProfile.clickCost!,
+      ) ||
+      !corpCardRoutePreservesScoreReserve(
+        input,
+        prepared,
+        serverId,
+        scoreProjects,
+      ).preservesReserve
+    )
+      return {
+        evidenceCode:
+          "corp_positional_support_preparation_without_funded_receiver",
+      };
+    return {
+      evidenceCode: support.evidenceCode,
+      signal: {
+        kind: "generic",
+        defenseId: `install-defense-support:${sourceCard.instanceId}:${serverId}`,
+        serverId,
+        phase: "install_defense_support",
+        sourceDefinitionIds: [candidate.sourceDefinitionId],
+        actionIds: [candidate.actionId],
+        urgent: false,
+        value: support.value,
+        evidenceCode: support.evidenceCode,
+      },
     };
   }
   const roles = rolesForDeckDoctrineCard(candidate.sourceDefinitionId);

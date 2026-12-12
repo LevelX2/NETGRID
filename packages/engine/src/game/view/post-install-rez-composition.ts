@@ -706,6 +706,7 @@ function fixedSelfStrength(
       typeof modifier.appliesTo.encounteredOnly === "boolean") &&
     (modifier.appliesTo.position === undefined ||
       modifier.appliesTo.position === "outermost" ||
+      modifier.appliesTo.position === "innermost" ||
       modifier.appliesTo.position === "only") &&
     // Rezzing an existing ICE changes no installed positions or counts.
     (modifier.repeat === undefined ||

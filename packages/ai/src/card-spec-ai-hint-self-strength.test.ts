@@ -57,7 +57,7 @@ describe("self-only ICE strength is not external board support", () => {
     );
   });
 
-  it.each(["outermost", undefined] as const)(
+  it.each(["outermost", "innermost", "only", undefined] as const)(
     "does not invent external target profiles for a self-only modifier at %s",
     (position) => {
       const source = entryFor(622);
@@ -92,6 +92,47 @@ describe("self-only ICE strength is not external board support", () => {
       expect(hint.functionSignals).not.toContain("ice.corp_strength_support");
     },
   );
+
+  it("carries independent installed position, subtype and fort scope to the support owner", () => {
+    const source = entryFor(1235);
+    const modifier = source.planning.engine.modifiers![0]!;
+    if (modifier.kind !== "ice_strength")
+      throw Error("missing_strength_modifier");
+    for (const position of ["innermost", "outermost", "only"] as const)
+      for (const sameServerAsSource of [true, false]) {
+        const hint = deriveCardSpecAiHint({
+          ...source,
+          planning: {
+            ...source.planning,
+            engine: {
+              ...source.planning.engine,
+              modifiers: [
+                {
+                  ...modifier,
+                  amount: 3,
+                  appliesTo: {
+                    ...modifier.appliesTo,
+                    position,
+                    sameServerAsSource,
+                    subtype: "wall",
+                  },
+                },
+              ],
+            },
+          },
+        });
+        expect(hint.targetProfiles).toContainEqual(
+          expect.objectContaining({
+            purpose: "rez_support_visible_installed_ice",
+            installedIcePosition: position,
+            requiredSubtypes: ["wall"],
+            serverScope: sameServerAsSource
+              ? "source_fort"
+              : "any_visible_server",
+          }),
+        );
+      }
+  });
 
   it("retains actual external Corp ICE strength support", () => {
     const entry = listPlanningCardsWithFacts().find(

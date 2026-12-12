@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:dd6222d4d7518810"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:37a8d0af9a10ad53"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -58,7 +58,7 @@
     732, 733, 734, 1015, 1016, 1017, 1018, 1021, 1023, 1025, 1026, 1027, 1029,
     1041, 1044, 1045, 1046, 1053, 1102, 1108, 1119, 1126, 1133, 1139, 1153,
     1164, 1182, 1183, 1188, 1215, 1216, 1217, 1218, 1219, 1220, 1221, 1222,
-    1223, 1224, 1225, 1226, 1227, 1228, 1229, 1230, 1231, 1232, 1233
+    1223, 1224, 1225, 1226, 1227, 1228, 1229, 1230, 1231, 1232, 1233, 1235
   ],
   "cards": [
     {
@@ -61803,6 +61803,89 @@
           "gain_credits_after_unsuccessful_run_on_same_fort",
           "install_remote",
           "rez_card",
+          "trash_on_access"
+        ]
+      }
+    },
+    {
+      "cardId": 1235,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:03b00374ef3f5568",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:e064fb3064f4a074",
+      "hint": {
+        "cardId": 1235,
+        "side": "corp",
+        "cardType": "upgrade",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["remote_support", "upgrade", "ice_modifier", "economy_asset"],
+        "planRoles": ["build_scoring_remote"],
+        "valueHints": { "remoteRootValue": 2 },
+        "strategicRole": ["tax_tool"],
+        "strategyAnchors": ["corp.ice_tax_glacier"],
+        "lineSupport": ["corp.ice_tax_glacier"],
+        "targetProfiles": [
+          {
+            "schemaVersion": "target-profile-v1",
+            "kind": "use_target",
+            "timing": "corp_rez_window",
+            "targetType": "installed_ice",
+            "purpose": "rez_support_visible_installed_ice",
+            "hiddenInfoPolicy": "legal_targets_only",
+            "installedIcePosition": "innermost",
+            "serverScope": "source_fort",
+            "activeRunConstraint": "same_fort_upcoming_ice_when_active"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "remote_protection",
+            "scope": "ice",
+            "timing": "persistent",
+            "amount": 2,
+            "resource": "strength"
+          },
+          {
+            "kind": "remote_protection",
+            "scope": "ice",
+            "timing": "persistent",
+            "resource": "strength",
+            "target": "ice.corp_strength_support",
+            "amount": 2,
+            "repeatable": true
+          }
+        ],
+        "functionSignals": [
+          "ice.strength_modifier",
+          "ice.corp_strength_support"
+        ],
+        "tacticSignals": ["ice.corp_strength_support", "tax.ice"],
+        "actionTacticSignals": [
+          "effect:remote_protection",
+          "effect_scope:ice",
+          "effect_timing:persistent",
+          "remote_role:ice_modifier"
+        ],
+        "conditions": [{ "kind": "requires_installed_ice" }],
+        "costProfile": { "credits": 2 },
+        "riskTags": ["hidden_root"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "remoteRole": {
+          "kind": "ice_modifier",
+          "threatLevel": "medium",
+          "serverScope": "remote"
+        },
+        "requiredMechanics": [
+          "ice_strength",
+          "install_remote",
+          "modifiers",
+          "rez_card",
+          "trash_cost",
           "trash_on_access"
         ]
       }

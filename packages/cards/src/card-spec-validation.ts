@@ -2772,7 +2772,7 @@ function assertIceStrengthModifierBindings(value: unknown): void {
     if (appliesTo.position !== undefined)
       enumValue(
         appliesTo.position,
-        ["outermost", "only"],
+        ["outermost", "innermost", "only"],
         `${path}.appliesTo.position`,
       );
     if (modifier.repeat !== undefined) {

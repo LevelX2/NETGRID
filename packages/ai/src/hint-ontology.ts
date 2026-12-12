@@ -836,6 +836,7 @@ export type AiHintTargetProfileV1 = {
   requiredSubtypes?: string[];
   serverScope?: "any_visible_server" | "source_fort";
   minimumTargetCount?: number;
+  installedIcePosition?: "outermost" | "innermost" | "only";
   activeRunConstraint?: "same_fort_upcoming_ice_when_active";
 };
 
@@ -2043,6 +2044,13 @@ function validateTargetProfileV1(
   validateOptionalNumber(
     targetProfile.minimumTargetCount,
     `${path}.minimumTargetCount`,
+    issues,
+  );
+  validateOptionalKnown(
+    targetProfile.installedIcePosition,
+    ["outermost", "innermost", "only"] as const,
+    `${path}.installedIcePosition`,
+    "invalid_shape",
     issues,
   );
   validateOptionalKnown(

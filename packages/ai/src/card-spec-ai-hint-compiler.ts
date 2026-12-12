@@ -7567,6 +7567,38 @@ function deriveTargetProfiles(
     return preferences.map((targetPreference) =>
       deriveClosedExtendedTargetProfile(entry, targetPreference),
     );
+  const positionalStrengthProfiles =
+    entry.planning.engine.modifiers?.flatMap(
+      (modifier): NonNullable<AiCardHint["targetProfiles"]> =>
+        modifier.kind === "ice_strength" &&
+        entry.facts.side === "corp" &&
+        !isSelfOnlyIceStrengthModifier(modifier) &&
+        modifier.appliesTo.position !== undefined
+          ? [
+              {
+                schemaVersion: "target-profile-v1",
+                kind: "use_target",
+                timing: "corp_rez_window",
+                targetType: "installed_ice",
+                purpose: "rez_support_visible_installed_ice",
+                hiddenInfoPolicy: "legal_targets_only",
+                installedIcePosition: modifier.appliesTo.position,
+                ...(modifier.appliesTo.subtype
+                  ? { requiredSubtypes: [modifier.appliesTo.subtype] }
+                  : {}),
+                serverScope: modifier.appliesTo.sameServerAsSource
+                  ? "source_fort"
+                  : "any_visible_server",
+                ...(modifier.appliesTo.sameServerAsSource
+                  ? {
+                      activeRunConstraint: "same_fort_upcoming_ice_when_active",
+                    }
+                  : {}),
+              },
+            ]
+          : [],
+    ) ?? [];
+  if (positionalStrengthProfiles.length) return positionalStrengthProfiles;
   const requiredSubtype = entry.planning.engine.modifiers?.flatMap(
     (modifier) =>
       (modifier.kind === "rez_cost" || modifier.kind === "ice_strength") &&

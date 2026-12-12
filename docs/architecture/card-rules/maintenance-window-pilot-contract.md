@@ -40,20 +40,20 @@ Installation und Wertung im selben regulären Korpzug ermöglichen.
 Die folgenden Typzeilen beziehen sich auf die 116 aktiven CardSpecs.
 Die CardSpecs führen künftige Karten und Änderungen.
 
-| Typ | Mit Subtyp | Befund |
-| --- | ---: | --- |
-| ICE | 17 von 17 | 6 Walls, 5 Code Gates, 6 Sentrys. Zusätzlich kommen Killer, Bloodhound und AP vor. |
-| Programme | 12 von 19 | Alle 10 Icebreaker sind getaggt. Die je drei Wall- und Sentry-Breaker verwenden Worm bzw. Killer. Die vier Code-Gate-Breaker binden ihr Ziel über die Breakerfähigkeit. Lichtbogenlampe ist Detection und Störenfried ist Virus. |
-| Nodes | 12 von 12 | Acht führen `node`. Börse am Südring und Rechenzeit zu vermieten sind Transaktionen, Bauhof Sieben und Peilzentrale sind Anlagen, Versiegelte Lieferung hat Hinterhalt. |
-| Upgrades | 8 von 8 | Drei Leittechnik, drei Zugriffsschutz, Linie Neun als Anlage und Stellwerk als Region. Die Zuordnung führt [Untertypen der Upgrades](#untertypen-der-upgrades). |
-| Ressourcen | 4 von 11 | Du warst nie hier, Lena zahlt pünktlich, Dr. Imanis Hinterhofwerkstatt und Boxenteam sind Connections. |
-| Hardware | 1 von 11 | Morrow M-4 verwendet Chip. |
-| Operationen | 6 von 13 | Der Vorstand sagt Ja, Die Zentrale springt ein und Sicherheit zahlt sich aus sind Transaktionen. Wir kennen deine Freunde und Einsatzprotokoll sind Graue Operationen. Außendienstbudget ist eine Schwarze Operation. |
-| Preps | 2 von 16 | Falsch zugestellt und Querverdrahtung gehören zu Sabotage. |
+| Typ         | Mit Subtyp | Befund                                                                                                                                                                                                                           |
+| ----------- | ---------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ICE         |  17 von 17 | 6 Walls, 5 Code Gates, 6 Sentrys. Zusätzlich kommen Killer, Bloodhound und AP vor.                                                                                                                                               |
+| Programme   |  12 von 19 | Alle 10 Icebreaker sind getaggt. Die je drei Wall- und Sentry-Breaker verwenden Worm bzw. Killer. Die vier Code-Gate-Breaker binden ihr Ziel über die Breakerfähigkeit. Lichtbogenlampe ist Detection und Störenfried ist Virus. |
+| Nodes       |  12 von 12 | Acht führen `node`. Börse am Südring und Rechenzeit zu vermieten sind Transaktionen, Bauhof Sieben und Peilzentrale sind Anlagen, Versiegelte Lieferung hat Hinterhalt.                                                          |
+| Upgrades    |    8 von 8 | Drei Leittechnik, drei Zugriffsschutz, Linie Neun als Anlage und Stellwerk als Region. Die Zuordnung führt [Untertypen der Upgrades](#untertypen-der-upgrades).                                                                  |
+| Ressourcen  |   4 von 11 | Du warst nie hier, Lena zahlt pünktlich, Dr. Imanis Hinterhofwerkstatt und Boxenteam sind Connections.                                                                                                                           |
+| Hardware    |   1 von 11 | Morrow M-4 verwendet Chip.                                                                                                                                                                                                       |
+| Operationen |   6 von 13 | Der Vorstand sagt Ja, Die Zentrale springt ein und Sicherheit zahlt sich aus sind Transaktionen. Wir kennen deine Freunde und Einsatzprotokoll sind Graue Operationen. Außendienstbudget ist eine Schwarze Operation.            |
+| Preps       |   2 von 16 | Falsch zugestellt und Querverdrahtung gehören zu Sabotage.                                                                                                                                                                       |
 
 Die drei zusätzlich ausgezeichneten Ressourcen sind als Kosten für
-*Poisoned Water Supply* wählbar. *On the Fast Track* gewährt nach dem regulären
-Zugriffstrash einer der beiden Transaktions-Nodes 6 Credits. *Frame-Up*
+_Poisoned Water Supply_ wählbar. _On the Fast Track_ gewährt nach dem regulären
+Zugriffstrash einer der beiden Transaktions-Nodes 6 Credits. _Frame-Up_
 berücksichtigt Außendienstbudget, wenn der Runner die Operation in einem
 qualifizierenden Run trasht. Die bestehenden Regeln der drei Runnerkarten
 führen Auslösung und Grenzen.
@@ -220,21 +220,21 @@ bezahlte und kostenlose Programme sowie die Zonenbegrenzung.
 
 ### Bestätigte Kartennamen
 
-| Definition | Deutsch | Englisch |
-| --- | --- | --- |
-| 638 | Wir nennen das Effizienz | We Call It Efficiency |
-| 627 | Die Zentrale springt ein | Head Office Steps In |
-| 647 | Dr. Imanis Hinterhofwerkstatt | Dr. Imani’s Backstreet Workshop |
-| 641 | Vesper H-4 | Vesper H-4 |
-| 634 | Die Stadt schläft nie | The City Never Sleeps |
-| 682 | Nur noch eine Datei | Just One More File |
-| 663 | Wir kennen deine Freunde | We Know Your Friends |
-| 678 | Du warst nie hier | You Were Never Here |
-| 661 | Ariadnes Faden | Ariadne’s Thread |
-| 632 | Für geleistete Dienste | For Services Rendered |
-| 648 | Für eine bessere Zukunft | For a Brighter Future |
-| 625 | Ein paar gute Kunden | A Few Good Clients |
-| 639 | Der Vorstand sagt Ja | The Board Says Yes |
+| Definition | Deutsch                       | Englisch                        |
+| ---------- | ----------------------------- | ------------------------------- |
+| 638        | Wir nennen das Effizienz      | We Call It Efficiency           |
+| 627        | Die Zentrale springt ein      | Head Office Steps In            |
+| 647        | Dr. Imanis Hinterhofwerkstatt | Dr. Imani’s Backstreet Workshop |
+| 641        | Vesper H-4                    | Vesper H-4                      |
+| 634        | Die Stadt schläft nie         | The City Never Sleeps           |
+| 682        | Nur noch eine Datei           | Just One More File              |
+| 663        | Wir kennen deine Freunde      | We Know Your Friends            |
+| 678        | Du warst nie hier             | You Were Never Here             |
+| 661        | Ariadnes Faden                | Ariadne’s Thread                |
+| 632        | Für geleistete Dienste        | For Services Rendered           |
+| 648        | Für eine bessere Zukunft      | For a Brighter Future           |
+| 625        | Ein paar gute Kunden          | A Few Good Clients              |
+| 639        | Der Vorstand sagt Ja          | The Board Says Yes              |
 
 Die aktuellen CardSpecs und die normalen deutschen und englischen Kartenbilder
 führen diese Titel. Agenda und Operation verwenden die allgemeinen Selbstbezüge
@@ -661,10 +661,10 @@ Zwei normale Standarddecks in Version 0.2.0 verwenden den aktuellen Pool mit
 49 Runner- und 48 Corpkarten. Jede Liste hat 45 Karten und einen konzentrierten
 Spielplan:
 
-| Deck | Seite | Karten aus Wartungsfenster | Unterschiedliche Setkarten | Schwerpunkt |
-| --- | --- | ---: | ---: | --- |
-| Mobile Werkstatt | Runner | 43 von 45 | 22 | Kavitation und Diagnose, vollständige Breaker-Ausstattung, Wartung und zentrale Mehrfachzugriffe |
-| Geplanter Verschleiß | Corp | 45 von 45 | 25 | Verschleißagenda mit Maultier und Spundwand, gezielte Reparatur, Überlastung und geschützte Wertung |
+| Deck                 | Seite  | Karten aus Wartungsfenster | Unterschiedliche Setkarten | Schwerpunkt                                                                                         |
+| -------------------- | ------ | -------------------------: | -------------------------: | --------------------------------------------------------------------------------------------------- |
+| Mobile Werkstatt     | Runner |                  43 von 45 |                         22 | Kavitation und Diagnose, vollständige Breaker-Ausstattung, Wartung und zentrale Mehrfachzugriffe    |
+| Geplanter Verschleiß | Corp   |                  45 von 45 |                         25 | Verschleißagenda mit Maultier und Spundwand, gezielte Reparatur, Überlastung und geschützte Wertung |
 
 „Mobile Werkstatt“ enthält Brechstange, Stimmgabel und Leibwächter je zweimal.
 Zwei Temple Microcode Outlet aus dem Originalset finden fehlende Programme;
@@ -724,6 +724,35 @@ Unterstützung für andere ICE. Die nativen Tests belegen die normalen
 Defense-Rezentscheidungen samt Plan, Step, Route und Executor sowie echte
 Teilbrüche und Stellwerk-Fortsetzungen; sie belegen keine optimale Verteilung
 dieser ICE über zukünftige Forts oder Deckbalance.
+
+Positionsgebundene Stärkemodifikatoren verwenden `appliesTo.position` mit
+`innermost`, `outermost` oder `only`. Die gemeinsame Ableitung in
+`ice-strength-modifiers.ts` bindet die installierte Reihenfolge:
+`server.ice[0]` ist das innerste ICE, auch wenn es ungerezzt oder in Wartung
+ist. Verdeckte Empfänger werden nicht übersprungen oder offengelegt.
+Temporäre HQ-Begegnungen besitzen keine solche installierte Position.
+Positions-, Fort-, Subtyp-, Eigenquellen- und Begegnungsbedingungen werden
+unabhängig kombiniert; Vorzeichen und Betrag bleiben beim gemeinsamen
+Stärkeowner. Alle aktiven Beiträge werden vor der Verschleißuntergrenze
+addiert. Quellen in Wartung, derezzte oder entfernte Quellen tragen nichts bei.
+Normale Installation, inneres Einfügen, Umordnung, Forttausch und bezahlter
+Upgrade-Austausch leiten die Empfänger anschließend neu ab.
+
+Die Vorbereitung passiver Positionsunterstützung quotiert den folgenden
+Rezpreis nach der tatsächlichen bezahlten Installation über den bestehenden
+Installations- und Zahlungsowner. Die Quote bindet Quelle, Zielfort und
+Ausgangsversion; eine offene Choice bleibt unvollständig. Der gemeinsame
+Zahlungsowner unterstützt gültig installierte Karten an Zentral- und
+Außenforts. Die optionale Wertungssequenz bindet ihren eigenen Außenfort
+weiterhin gesondert. Der Hintcompiler trägt die Position als
+`installedIcePosition` zusammen mit Fort und Subtyp zum bestehenden
+Defense-Owner. Dieser unterscheidet bedingte Installation von aktuellem Rez,
+prüft den tatsächlich passenden, nach Quellenkosten noch finanzierten
+Empfänger und wahrt bekannte Rez- und Wertungsreserven. Ein finanziertes
+äußeres ICE ersetzt keinen unfinanzierten inneren Empfänger.
+Die KI berechnet keine eigene Stärkeformel und behauptet aus dieser
+Vorbereitung weder eine zertifizierte Mehr-ICE-Folge noch künftige
+Runnerantworten.
 
 Die gemeinsame feste Mehr-ICE-Rezprojektion unterstützt Schichtwalls
 positionsgebundenen Bonus. Warans Creditverlust liegt außerhalb des bestehenden
