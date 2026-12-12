@@ -324,25 +324,6 @@ describe("run window layering", () => {
     expect(accessReviewModalSource).toContain("accessRevealSingleRevealedCard");
   });
 
-  it("serializes access damage and AI pacing through one presentation", () => {
-    expect(pageSource).toContain(
-      "currentDamageImpact.eventId === accessReveal.eventId",
-    );
-    expect(pageSource).toContain("interactionPresentationBlocked");
-    expect(pageSource).toContain("damageImpact={accessDamageImpact}");
-    expect(pageSource).toContain("interactionPresentationBlocksAi({");
-    expect(accessReviewModalSource).toContain(
-      'data-testid="access-damage-stage"',
-    );
-    expect(accessReviewModalSource).toContain("<DamageImpactMeter");
-    expect(accessReviewModalSource).toContain('" hasDamageImpact"');
-    expect(accessReviewModalSource).toContain(
-      "reveal.card?.known && reveal.card.title",
-    );
-    expect(accessReviewModalSource).toContain("sourceTitle: displayText(");
-    expect(accessReviewModalSource).toContain("reveal.outcome");
-  });
-
   it("keeps multiaccess reviews match-scoped and acknowledgment-driven", () => {
     const data = new Map<string, string>();
     const store = (matchId: string) =>

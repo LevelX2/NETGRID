@@ -1,5 +1,6 @@
 import {
   chromium,
+  firefox,
   type Browser,
   type BrowserContext,
   type Page,
@@ -57,6 +58,8 @@ export async function launchMultiplayerBrowserPair(): Promise<MultiplayerBrowser
 }
 
 async function launchBrowser(channel: string | undefined): Promise<Browser> {
+  if (channel === "firefox")
+    return firefox.launch({ headless: process.env.NETGRID_E2E_HEADED !== "1" });
   return chromium.launch({
     ...(channel ? { channel } : {}),
     headless: process.env.NETGRID_E2E_HEADED !== "1",

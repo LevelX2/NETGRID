@@ -1127,3 +1127,14 @@ export function deriveEventPresentation(
     damageImpacts: deriveDamageImpactCues(input),
   };
 }
+
+export function damagePresentation(
+  cue: DamageImpactCue | null,
+  accessEventId: number | string | undefined,
+) {
+  const inAccess = cue !== null && cue.eventId === accessEventId;
+  return {
+    accessDamageImpact: inAccess ? cue : null,
+    standaloneDamageImpact: inAccess ? null : cue,
+  };
+}
