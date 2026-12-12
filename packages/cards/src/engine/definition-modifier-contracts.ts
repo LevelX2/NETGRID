@@ -626,6 +626,11 @@ export type CardResolvedPrintedSubroutineImplementation =
       text: string;
     }
   | {
+      kind: "gain_credits_and_bypass_inner_ice";
+      amount: number;
+      text: string;
+    }
+  | {
       kind: "roll_die_credit_or_optional_draw";
       dieFaces: 6;
       creditOnResults: readonly number[];

@@ -1312,6 +1312,20 @@ function sanitizePlayerView(
   }
   const corpPunishRouteQuoteSet = sanitizeCorpPunishRouteQuoteSet(view);
   if (
+    view.run?.nextApproachBypassIceIds !== undefined &&
+    (!Array.isArray(view.run.nextApproachBypassIceIds) ||
+      new Set(view.run.nextApproachBypassIceIds).size !==
+        view.run.nextApproachBypassIceIds.length ||
+      view.run.nextApproachBypassIceIds.some(
+        (id) =>
+          typeof id !== "string" ||
+          !view.servers
+            .find((s) => s.id === view.run!.attackedServerId)
+            ?.ice.some((ice) => ice.instanceId === id),
+      ))
+  )
+    throw Error("Invalid Engine next-approach bypass binding.");
+  if (
     view.run?.bypassFirstIceRemaining !== undefined &&
     typeof view.run.bypassFirstIceRemaining !== "boolean"
   )
@@ -1967,6 +1981,13 @@ function sanitizePlayerView(
               : {}),
             ...(view.run.pendingAutoPassIceId
               ? { pendingAutoPassIceId: view.run.pendingAutoPassIceId }
+              : {}),
+            ...(view.run.nextApproachBypassIceIds !== undefined
+              ? {
+                  nextApproachBypassIceIds: [
+                    ...view.run.nextApproachBypassIceIds,
+                  ],
+                }
               : {}),
             ...(view.run.bypassFirstIceRemaining !== undefined
               ? { bypassFirstIceRemaining: view.run.bypassFirstIceRemaining }
@@ -5988,6 +6009,16 @@ function sanitizeResolvedGameEffect<Id extends string | number>(
     ...(effect.accessServerId ? { accessServerId: effect.accessServerId } : {}),
     ...(effect.serverId ? { serverId: effect.serverId } : {}),
     ...(effect.serverLabel ? { serverLabel: effect.serverLabel } : {}),
+    ...(effect.subroutineType ? { subroutineType: effect.subroutineType } : {}),
+    ...(effect.subroutineIndex !== undefined
+      ? { subroutineIndex: effect.subroutineIndex }
+      : {}),
+    ...(effect.bypassScheduled !== undefined
+      ? { bypassScheduled: effect.bypassScheduled }
+      : {}),
+    ...(effect.icePosition !== undefined
+      ? { icePosition: effect.icePosition }
+      : {}),
   };
 }
 

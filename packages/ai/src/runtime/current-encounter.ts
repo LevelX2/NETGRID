@@ -1,3 +1,4 @@
+import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
@@ -214,7 +215,7 @@ export function currentRunRemainingIce(input: AiDecisionInput): VisibleCard[] {
   return (
     server?.ice
       .slice(0, Math.max(0, remainingIceCount))
-      .filter((ice) => ice.instanceId !== run.pendingAutoPassIceId) ?? []
+      .filter((ice) => !currentRunBypassesIce(run, ice.instanceId)) ?? []
   );
 }
 
@@ -226,15 +227,16 @@ export function currentRunHasPendingAutoPassIce(
     !run ||
     run.phase !== "movement" ||
     run.position?.kind !== "ice" ||
-    !run.pendingAutoPassIceId
+    (!run.pendingAutoPassIceId && !run.nextApproachBypassIceIds?.length)
   ) {
     return false;
   }
   const server = input.playerView.servers.find(
     (candidate) => candidate.id === run.position?.serverId,
   );
-  return (
-    server?.ice[run.position.iceIndex]?.instanceId === run.pendingAutoPassIceId
+  return currentRunBypassesIce(
+    run,
+    server?.ice[run.position.iceIndex]?.instanceId,
   );
 }
 

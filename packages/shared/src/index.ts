@@ -474,6 +474,7 @@ export type TraceSuccessEffect =
 
 export type SubroutineType =
   | "reduce_next_inner_ice_rez_cost"
+  | "gain_credits_and_bypass_inner_ice"
   | "roll_die_credit_or_optional_draw"
   | "choose_mode"
   | "end_the_run"
@@ -739,6 +740,7 @@ export type ResolvedGameEffectKind =
   | "trash_source_when_empty"
   | "trash_source"
   | "pay_credits_or_lose_game"
+  | "bypass_ice"
   | "resolve_subroutine";
 
 export type ResolvedGameEffect<Id extends string | number = string> = {
@@ -762,6 +764,9 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   redactedKind?: string;
   subroutineIndex?: number;
   subroutineType?: SubroutineType;
+  /** Public one-based position; never the hidden target instance identity. */
+  icePosition?: number;
+  bypassScheduled?: boolean;
   /** Printed Trace N of the resolved subroutine, before profile-specific bids. */
   traceLimit?: number;
   dieRoll?: number;
@@ -2534,6 +2539,13 @@ export type RunState = {
   runTraceLinkBonus?: number;
   runTraceLinkBonusSourceDefinitionId?: CardDefinitionId;
   bypassFirstIceRemaining?: boolean;
+  /** One next-approach receipt per resolution, scoped to this run and target installation. */
+  nextApproachBypasses?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetIceId: CardInstanceId;
+    serverId: Exclude<ServerId, "new_remote">;
+  }>;
   encounterTaxForFutureIce?: number;
   encounterTaxSourceDefinitionId?: CardDefinitionId;
   breakSubroutineAdditionalCost?: number;
@@ -6694,6 +6706,8 @@ export type PlayerView = {
     accessedCard?: VisibleCard;
     /** Publicly chosen, Engine-certified ICE that will be passed on approach. */
     pendingAutoPassIceId?: CardInstanceId;
+    /** Side-safe instance refs for current one-shot next-approach receipts at this fort. */
+    nextApproachBypassIceIds?: CardInstanceId[];
     /** Public run effect: skip the first actual rezzed encounter, not an unrezzed pass. */
     bypassFirstIceRemaining?: boolean;
     /** Public Engine receipt; retained even if the passed ICE subsequently leaves. */

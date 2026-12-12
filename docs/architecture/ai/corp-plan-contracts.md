@@ -4269,6 +4269,13 @@ Auch hier bewertet Economy den angebotenen Split über die gemeinsame
 Schuldentilgung; der Resolver übernimmt ausschließlich seine gebundene Wahl.
 `mika-noll.native.test.ts` prüft unbekannte Gewinne durch den DTO-Pfad,
 die native Übergabe vom Handplan und die tatsächliche Zuweisung.
+Derselbe Owner übernimmt den bereits ausgeführten Creditgewinn mit
+gebundenem inneren ICE-Bypass. Der öffentliche Subroutinenbeleg muss zur
+aktuellen Begegnung, Quelle, effektiven Subroutine, Choice und Version
+passen. Der DTO erhält die dafür nötigen öffentlichen Ausführungsfelder.
+Eine bloß erwartete Subroutine begründet keine Liquiditätszusage.
+`runtime/emergency-footbridge.native.test.ts` prüft die echte Zuweisung
+mit und ohne Pfändung, den gebundenen Projektionsbetrag und fremde Quellen.
 
 Die Engine veröffentlicht die ausstehende Pfändung künftiger Creditgewinne
 nur in der eigenen Corp-Sicht. Funding und Zugprojektion verwenden dieselbe

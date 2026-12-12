@@ -179,6 +179,13 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
       if (!state.run.pendingBreakerHostedCredits.length)
         delete state.run.pendingBreakerHostedCredits;
     }
+    if (state.run?.nextApproachBypasses) {
+      state.run.nextApproachBypasses = state.run.nextApproachBypasses.filter(
+        (receipt) => receipt.targetIceId !== cardId,
+      );
+      if (!state.run.nextApproachBypasses.length)
+        delete state.run.nextApproachBypasses;
+    }
     // Installation-bound effects cannot follow this object through a leave/reinstall.
     // Source-bound uses and aftermath on OTHER targets intentionally survive.
     if (state.run?.encounterEndIceCounters) {

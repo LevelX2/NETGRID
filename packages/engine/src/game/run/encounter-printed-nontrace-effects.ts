@@ -1,5 +1,6 @@
 import { iceEncounterGeometry } from "./ice-encounter-geometry";
 import { prepareNextInnerIceRezDiscount } from "../../mechanics/next-approach-rez-discount";
+import { resolveInnerIceCreditBypass } from "./next-approach-bypass";
 import { mustServer } from "../state/card-server-lookup";
 import { openInstalledBreakerCounterChoice } from "./installed-breaker-strength-counters";
 import { resetBreakerStrength } from "./run-end-cleanup";
@@ -211,6 +212,23 @@ export function resolveEncounterPrintedNonTraceEffect(
       iceEncounterGeometry(host.state, run.encounteredIceId),
     );
     return { handled: true, ...source, stateChanged: true };
+  }
+  if (subroutine.type === "gain_credits_and_bypass_inner_ice") {
+    resolveInnerIceCreditBypass(
+      host.state,
+      definition,
+      subroutine,
+      subroutineIndex,
+      legalAction,
+    );
+    return {
+      handled: true,
+      ...source,
+      stateChanged: true,
+      suspended: Boolean(
+        host.state.pendingCorpCreditGainReplacement || host.state.pendingChoice,
+      ),
+    };
   }
   if (subroutine.type === "corp_gain_credit") {
     gainCorpCreditsForPrintedSubroutine(
