@@ -73,10 +73,11 @@ function Get-NetgridCheckoutBuildIdentity {
   try {
     $versionSource = [IO.File]::ReadAllText($versionPath)
     $version = [regex]::Match($versionSource, 'export const NETGRID_PRODUCT_VERSION = "([^"\r\n]+)";')
-    $number = (& git -C $ProjectRoot rev-list --count HEAD 2>$null)
-    if ($LASTEXITCODE -ne 0) { throw 'git_count_failed' }
+    # Count the very revision we identified, even during a concurrent merge.
     $commit = (& git -C $ProjectRoot rev-parse --short=9 HEAD 2>$null)
     if ($LASTEXITCODE -ne 0) { throw 'git_commit_failed' }
+    $number = (& git -C $ProjectRoot rev-list --count $commit -- 2>$null)
+    if ($LASTEXITCODE -ne 0) { throw 'git_count_failed' }
     if (-not $version.Success -or $number -cnotmatch '^[0-9]+$' -or $commit -cnotmatch '^[0-9a-f]{9,40}$') {
       throw 'checkout_build_invalid'
     }
