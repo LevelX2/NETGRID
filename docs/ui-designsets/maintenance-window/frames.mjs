@@ -121,6 +121,16 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
       min: 30.5,
     });
   }
+  // Replacement by Parts List retains all approved clauses in the standard window.
+  if (cardDefinitionId === 1230) {
+    if (family !== "operation") throw new Error("Replacement by Parts List requires the Operation frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Tw Cen MT Condensed",Arial,sans-serif',
+      lineHeight: 0.865,
+      // Preserve 28px even for symbols scaled to 92% of nominal size.
+      min: 30.5,
+    });
+  }
   // Approved DE/EN Priority Relay print: compact type, full-size illustration.
   if (cardDefinitionId === 671) {
     if (family !== "node") throw new Error("Priority Relay requires the Node frame.");

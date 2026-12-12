@@ -2468,3 +2468,84 @@ zusätzlich programmatisch geprüft. PNG-SHA-256:
 Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
 `brief`-Felder bleiben unverändert. Ihre damalige Angabe der ausstehenden
 Layoutprüfung wird nicht redigiert.
+
+## Ersatz laut Stückliste / Replacement by Parts List (1230, MW-C63): Layoutprüfung vom 12.12.2026
+
+Kartenrevision: `5481c767b8fe3a527498be4fe062ae0b049dc6ee00f7f4a7c294da53d0b23fea`.
+Printing: `maintenance_window_mw-c63`. Der exakt gebundene Aufruf aus
+`basicDesign.production.layoutCommand` erzeugt beide vollständigen normalen
+DE-/EN-Kartenbilder mit jeweils 756 × 1056 Pixeln unter
+`data/local/set-design-studio/produced-faces/eb2b71be-59b1-477f-bc0b-f754d34d0a73/`.
+Dateinamen mit Sprachkennung und Revisionspräfix `5481c767b8fe` sowie das
+Ausgabemanifest binden beide PNGs an den vollständigen Kartenhash.
+Die gedruckte CardSpec-Quelle hat SHA-256
+`d811689f9d9e7ca08934fc3bd0f72e060988f833110e0c760d556580c4b67f94`.
+
+Der vollständige deutsche Text unterschreitet im unveränderten Standardsatz
+mit 21,5 Pixeln die Mindestschrift. Die vorhandene Vorlage
+`normalCardGeometry` verwendet deshalb ausschließlich für Definition 1230
+die verfügbare schmale Schrift Tw Cen MT Condensed, Zeilenabstand 0,865
+und eine nominale Mindestgröße von 30,5 Pixeln. Diese Untergrenze schützt
+auch mit 92 Prozent skalierte Symbole; gewöhnliche Textzeichen erben die
+nominale Schriftgröße. Die Karte enthält keine solchen Regelsymbole.
+Das Standardbildfenster 676 × 528 Pixel bei x=40, y=42,
+Typgrundlinie y=669, Regelursprung x=104, y=717, Regelbreite 548 Pixel und
+Untergrenze y=957 bleiben erhalten. Die Schriftwahl und der Zeilenabstand
+sind eine kartenspezifische Satzanpassung im beauftragten Layout; Wortlaut,
+Mechanik, Werte und andere Kartenprofile bleiben unverändert.
+
+Der abschließende identische Renderaufruf setzt zehn deutsche Regelzeilen
+mit 30,5 Pixeln und neun englische mit 31 Pixeln. Die konservativen
+92-Prozent-Tokenmaße betragen 28,06 beziehungsweise 28,52 Pixel;
+die tatsächlichen SVG-Textgrößen sind 30,5 beziehungsweise 31 Pixel.
+Die gemessenen Textuntergrenzen liegen bei y=956,7625 beziehungsweise
+y=934,96 und damit innerhalb des festen Fensters. Alle Zeilen passen
+horizontal. Die tatsächlichen Zeichenkonturen benachbarter Zeilen haben
+mindestens 0,3825 beziehungsweise 0,815 Pixel vertikalen Abstand;
+die Zeilen überschneiden sich nicht. Beide Typzeilen erreichen 33 Pixel,
+die vollständigen Titel 57 beziehungsweise 48,5 Pixel.
+
+Beide fertigen PNGs wurden mit `netgrid_production.view_image` gesichtet.
+Titel, Spielkosten 1, Operation – Graue Operation / Operation – Gray Ops
+und die lokalisierten Setfußzeilen mit MW-C63 sind lesbar und unbeschnitten.
+Beide Regeln enthalten vollständig den eigenen gerezzten Vorgänger mit
+mindestens 1 Subtyp, die Suche in F&E / R&D nach bis zu 1 andersnamigen
+Upgrade mit gemeinsamem Subtyp, Legalität und Bezahlbarkeit, Vorzeigen,
+Trash des Vorgängers, Installation am selben Fort ohne zusätzliche Aktion,
+normale Installations- und gegebenenfalls Pflicht-Rezkosten, den Forterhalt
+auch beim Austausch seiner letzten Karte sowie das abschließende Mischen.
+Die Texte stimmen exakt mit der freigegebenen Revision und der CardSpec überein.
+
+Der mittige Standardzuschnitt erhält die volle Höhe und rund 72,06 Prozent
+der Breite der Illustration von 1672 × 941 Pixeln vor der Titelüberdeckung.
+Altgerät in der Rücknahmewanne, anders geformtes Ersatzmodell an der
+erhaltenen Einbauschiene, orangefarbene kompatible Anschlüsse und
+aufgeschlagene Stückliste bleiben gemeinsam erkennbar. Schrank und
+Industrieumgebung reichen hinter die Titelzone. Die äußeren Seitenränder
+werden beschnitten; der generische Manifestwert
+`landscape_window_near_full_frame` bezeichnet hier keinen nahezu
+vollständigen Breitenerhalt. Maßgeblich sind die numerischen Zuschnittwerte
+und die Sichtprüfung. Eine Änderung der Illustration oder ihrer Platzierung
+ist nicht erforderlich.
+
+Gemeinsamer Rahmenbefund: Das bestehende Operations-Kopfkostenfeld zeigt
+die helle 1 direkt über KOSTEN beziehungsweise COST ohne Credit-Münze.
+Die allgemeine [Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die Karte behält
+die gebundene gemeinsame Kopfkostenpräsentation; derselbe Befund ist bereits
+bei Ein Stempel reicht dokumentiert.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Satz gegen
+CardSpec und freigegebene Revision, Spielkosten und Subtyp, tatsächliche
+Mindestschrift, Satzgrenzen, Abstand der Zeichenkonturen sowie Karten-,
+CardSpec- und Illustrationsbindungen sind zusätzlich programmatisch geprüft.
+Alle sieben bestehenden Tests in `scripts/lib/card-face-layout.test.mjs`
+bestehen. PNG-SHA-256:
+
+- DE: `3e2b774b54a4b008539b4c2987b97491ac27656ee29f4a1f77969c063ab1c2af`
+- EN: `3d7f2441776bf60bef1e174b9a24cdff227c6bc689642f06b92d752a0dfa5dde`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Der dortige Hinweis auf die ausstehende
+Layoutprüfung beschreibt den Stand bei Illustrationserstellung und wird
+nicht redigiert; die abgeschlossene Abnahme steht hier.
