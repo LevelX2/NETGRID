@@ -1,5 +1,71 @@
 # Wartungsfenster: vollständige Kartenproben
 
+## Notsteg / Emergency Footbridge (1251, MW-C74): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`2ac1c08c75b10b98067d2a911a7d0c42937d5d4662d1b02ad64f16898cf72cc4`
+und die unveränderte CardSpec mit SHA-256
+`df8b790423967d86fda691848b4d5d1d8aedef3f2e18564131de00bd587cba85`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-2ac1c08c75b1.png` beziehungsweise `-en-2ac1c08c75b1.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der erste Standardsatz passt mit 29 Pixeln auf Deutsch und 30,5 Pixeln
+auf Englisch, verkleinert jedoch die deutschen Credit- und
+Subroutinensymbole auf 26,68 Pixel. Ausschließlich
+`normalCardGeometry(1251)` setzt deshalb `rules.symbolScale: 1`;
+eine falsche Rahmenfamilie oder ICE-Sorte scheitert ausdrücklich.
+Arial Narrow, Zeilenhöhe 1,15, Code-Gate-Standardbildfenster 350 × 964 Pixel
+bei x=366/y=42, Regelursprung x=65/y=244, Regelbreite 281 Pixel und
+Textuntergrenze y=746 bleiben erhalten. Deutsch umfasst 16 Zeilen mit
+29 Pixeln, Englisch 15 Zeilen mit 30,5 Pixeln. Die Symbole verwenden nun
+dieselben Größen; Text und Symbole erfüllen die Mindestgröße von 28 Pixeln.
+Die Textunterkanten liegen bei y=745,21 und y=737,37; sämtliche Zeilen
+passen horizontal. Beide vollständigen Titel sind lesbar, mit 57 Pixeln
+auf Deutsch und 56 Pixeln auf Englisch. Die gemeinsamen Typzeilen
+„Ice-Code-Tor“ und „Ice-Code Gate“ verwenden jeweils 34 Pixel.
+Andere Kartenprofile bleiben unverändert.
+
+Rez 1, feste Stärke 4, freie Positionswahl ausschließlich bei normaler
+HQ-Installation, der unmittelbar innere Nachbar, sofortiger Gewinn von
+3 Credits und das gekoppelte Umgehen genau dieses ICE bei seiner nächsten
+Annäherung im selben Run unter fortbestehendem Schutz desselben Forts
+sind vollständig lesbar. Die einzige Subroutine besitzt einen eigenen
+links ausgerichteten Marker; ihre Folgezeilen beginnen unter dem Text.
+Die schwarze Credit-Münze zeigt die weiße 3 zentriert. Die Stärke 4 steht
+im gemeinsamen um 90° gedrehten Feld links unten. Die lokalisierten
+Setfußzeilen nennen MW-C74. Die aus den Satzzeilen rekonstruierten Texte
+stimmen vollständig mit der gebundenen Freigabe überein; der Renderer
+verwendet die aktuelle CardSpec. Regelinhalt und Werte bleiben unverändert.
+
+Die unveränderte Hochkantillustration von 756 × 2079 Pixeln behält beim
+mittigen Füllen rund 99,84 Prozent ihrer Breite und ihre volle Höhe vor
+der Titelüberdeckung. Der orange provisorische Steg mit seinen Übergängen
+führt erkennbar um genau die grün beleuchtete Kontrollstation herum.
+Schachtarchitektur und Leitungen setzen die Szene hinter der Titelzone
+natürlich fort; das Hauptmotiv bleibt darunter vollständig erkennbar.
+Eine Änderung der Bildplatzierung ist nicht erforderlich. Der generische
+Ausgabewert `needs_visual_review` bleibt im erzeugten Manifest bestehen;
+die tatsächliche Sichtprüfung ist hier dokumentiert.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, eine einzelne
+Subroutine, Mindestgrößen, Satzgrenzen sowie Karten-, CardSpec- und
+Illustrationsbindungen wurden zusätzlich programmatisch geprüft.
+Alle acht gemeinsamen Satzregressionen in
+`scripts/lib/card-face-layout.test.mjs` bestehen. PNG-SHA-256:
+
+- DE: `5039952112ce9a5e8d5f26562697a339bf01b04849a5c60ecb879692d2c32f0e`
+- EN: `bbe64758deaac18021902b8203a35171ed64b4dc5388f39335ef43bb6effcaa7`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 ## Vorschaltrelais / Prestage Relay (1249, MW-C72): Layoutprüfung vom 12.12.2026
 
 Beide vollständigen Kartenbilder wurden mit der exakt gebundenen

@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "0db8a9000ece23f404b446c1432b6bcbabe8e54236f83ea1a7468819d9e252e2",
+  "frameSHA256": "eb039f6d9f4c0626bdd9a99b8beb90c61b0b93ebd94cc5939cfa5712e44d6155",
   "cards": [
     {
       "cardId": 622,
@@ -2489,6 +2489,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-c72-en-1fafc8d18713907f.webp",
         "sha256": "1fafc8d18713907fe17f8283831acc885b3994eca42d33acee7c6c904bcaf0e4"
+      }
+    },
+    {
+      "cardId": 1251,
+      "printingId": "maintenance_window_mw-c74",
+      "title": {
+        "de": "Notsteg",
+        "en": "Emergency Footbridge"
+      },
+      "artifactHash": "2ac1c08c75b10b98067d2a911a7d0c42937d5d4662d1b02ad64f16898cf72cc4",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c74-de-08b8b0f010a56a2f.webp",
+        "sha256": "08b8b0f010a56a2f13e9dee68517b30640c59ec1bc143fda7d70e9bb15c064dc"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c74-en-fc3fea171522d354.webp",
+        "sha256": "fc3fea171522d354671ef5a76e47d50c8fc9553d515c9692133fcc53dfdd0ec9"
       }
     }
   ]
