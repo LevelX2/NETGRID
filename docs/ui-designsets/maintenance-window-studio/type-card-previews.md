@@ -1,5 +1,70 @@
 # Wartungsfenster: vollständige Kartenproben
 
+## Wo ist die Lieferung? / Where’s the Shipment? (1248, MW-R74): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`13617be9c64583ed453520ad4907585ad906cfc0c559ea1db3a7f79bab8a2199`
+und die unveränderte CardSpec mit SHA-256
+`66475f8edbff94047b2d47c897989bf54a7f0cc1e6a1ee541dc8e832139b7820`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-13617be9c645.png` beziehungsweise `-en-13617be9c645.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der vorhandene auberginefarbene Prep-Rahmen benötigt keine kartenspezifische
+Anpassung. Bildfenster 676 × 528 Pixel bei x=40/y=42, Regelbreite 606 Pixel
+und Textuntergrenze y=977 bleiben erhalten. Beide vollständigen Regelsätze
+umfassen sieben Zeilen in Arial, mit 35,5 Pixeln auf Deutsch und 36 Pixeln
+auf Englisch. Die Textzeichen erben diese Regelschrift; das rechnerische
+`size`-Feld der Text-Tokens ist kein eigenes SVG-Schriftattribut.
+Die Credit-Symbole messen 32,66 beziehungsweise 33,12 Pixel. Beide
+Sprachfassungen erfüllen die Mindestschrift von 28 Pixeln. Die Textunterkanten
+liegen bei y=957,12 und y=961,84; sämtliche Zeilen passen horizontal.
+Die vollständigen Titel verwenden 57 Pixel auf Deutsch und 53,5 Pixel auf
+Englisch, die Typzeilen „Vorbereitung – Sabotage“ / „Prep – Sabotage“ 33 Pixel.
+
+Spielkosten 1, freie Fortwahl, Erfolg ausschließlich auf dem gewählten Fort,
+2 Credits vor den Zugriffen und die anschließende freiwillige Verlagerung
+von 1 offenem Ersatzteil auf einer dort installierten Korp-Karte offen nach
+Archives sind vollständig lesbar. Die schwarze Credit-Münze zeigt die weiße
+2 zentriert; die Ersatzteilmenge 1 bleibt normaler Text. Die lokalisierten
+Setfußzeilen nennen MW-R74. Die aus den Satzzeilen rekonstruierten Texte
+stimmen exakt mit der aktuellen CardSpec und der gebundenen Freigabe überein.
+Werte und Regelinhalt bleiben unverändert.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und die gesamte Höhe vor der
+Titelüberdeckung. Vollständiger Kopf, beide Hände, das herausgezogene
+Ersatzteil und die intakte Hostanlage bleiben in beiden Karten gemeinsam
+erkennbar. Dachträger, Leitungen und Hallenumgebung setzen sich natürlich
+hinter der Titelzone fort; das Hauptmotiv liegt darunter. Äußere Seitenränder
+werden beschnitten; der generische Ausgabewert
+`landscape_window_near_full_frame` beschreibt keinen nahezu vollständigen
+Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht erforderlich.
+
+Gemeinsamer Rahmenbefund: Der bestehende Prep-Kopf zeigt die helle
+Spielkostenziffer 1 über KOSTEN/COST ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt
+sichtbar; diese Karte verwendet den gebundenen Prep-Rahmen. Die bezifferte
+Creditnennung im Regeltext erfüllt die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, Mindestschrift,
+Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen wurden
+zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `edfd0953f11e84981e887c36a1294623a12eefb4a27dc28f0d5331d8797a218d`
+- EN: `4bef1b2f62c864b18bc5f5db776e49ddf66dd881712210bd0be796678990eefa`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 ## Vom Versuch in die Serie / From Prototype to Production (1246, MW-C71): Layoutprüfung vom 12.12.2026
 
 Beide vollständigen Kartenbilder wurden mit der exakt gebundenen

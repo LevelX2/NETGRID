@@ -2456,6 +2456,23 @@
         "file": "generated-maintenance-window/maintenance_window_mw-r73-en-1230d7c805d92cce.webp",
         "sha256": "1230d7c805d92cce1196db3557ea6c515beb204cfb9f70e778816f0288c4f006"
       }
+    },
+    {
+      "cardId": 1248,
+      "printingId": "maintenance_window_mw-r74",
+      "title": {
+        "de": "Wo ist die Lieferung?",
+        "en": "Where’s the Shipment?"
+      },
+      "artifactHash": "13617be9c64583ed453520ad4907585ad906cfc0c559ea1db3a7f79bab8a2199",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r74-de-6742c9bd42642cd1.webp",
+        "sha256": "6742c9bd42642cd11a93bdd1a6e65e8067b8b5d5bc602e2ae1be03159d572610"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r74-en-36306698103e2329.webp",
+        "sha256": "36306698103e2329a42ac2b3e294458feee1be4166d8dca0ba7bae750d3702d7"
+      }
     }
   ]
 }
