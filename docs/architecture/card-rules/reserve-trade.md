@@ -64,9 +64,12 @@ in den Heap zurück; schon eingebaute Teile bleiben installiert.
   nur die tatsächlich gebundenen Handkarten. Der Quellenaufbau benötigt ein
   produktives Herkunftsziel, zulässiges Material und die heutigen Aktions- und
   Creditkosten; künftige Preise oder Wirkungen werden nicht behauptet.
-  Freiwilliger Einbau respektiert auch bei positivem Grenznutzen den
-  Aufschubgrund derselben persistenten Installationsbewertung, insbesondere
-  den Erhalt der Creditreserve.
+  Beim Einbau aus der Reserve gilt auch bei positivem Grenznutzen der
+  Aufschubgrund der Installationsbewertung, insbesondere zum Erhalt der
+  Creditreserve. Das einmalige Installationsangebot aus der Hand nach
+  dem Ziehen behält seine eigene Bewertung zum aktuell angebotenen Preis.
+  Beide Fälle prüfen `reserve-workshop.native.test.ts` und
+  `optional-grip-install.native.test.ts`.
 - Nachweise: native Quelleninstallation und Vorbereitung, nächster Zugbeginn,
   Verkauf, Rücknahme, Liegenlassen und Einbau,
   Preisminimum und unzulässiger Einbau, MU/Hosting/Zahlung, mehrere Quellen,

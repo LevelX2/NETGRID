@@ -143,9 +143,8 @@ export function optionalGripInstallDevelopments(
           "runner_optional_grip_install_persistent_evaluation_missing",
         );
       const fit = evaluation.persistentInstallEvaluation.finalInstallFit;
-      // A positive marginal fit does not override the same owner's liquidity,
-      // demand or replacement deferral. This is still a voluntary installation.
-      if (evaluation.deferReason !== "none" || fit <= 0) return [];
+      // A reserved card can wait. A post-draw install offer expires with this choice.
+      if (fit <= 0 || (f.trade && evaluation.deferReason !== "none")) return [];
       return [
         {
           option,
