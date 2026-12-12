@@ -2099,6 +2099,23 @@
         "file": "generated-maintenance-window/maintenance_window_mw-r63-en-43ba03ffaf2f005e.webp",
         "sha256": "43ba03ffaf2f005ed6ee71ff54d71e3abaa689d1d8a78492ca2bd6c2a00f000a"
       }
+    },
+    {
+      "cardId": 1227,
+      "printingId": "maintenance_window_mw-c61",
+      "title": {
+        "de": "Nordkai Leasing",
+        "en": "North Quay Leasing"
+      },
+      "artifactHash": "d5b9d4eec180b99fad374b552b5a4c63f8628708dd2a3dab8a7ca8750cce6178",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c61-de-c1ad63d627310418.webp",
+        "sha256": "c1ad63d627310418fad165a9f286eb4e7fb1d8fce6dd41f0c7bdf5ba36cbdc17"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c61-en-fe450abbe3ca6218.webp",
+        "sha256": "fe450abbe3ca6218288cf2f44a6f92c19be331d8918ba8754deb2181e82a420c"
+      }
     }
   ]
 }
