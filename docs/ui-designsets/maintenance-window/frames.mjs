@@ -185,6 +185,16 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall", l
       symbolScale: 1,
     });
   }
+  // Workshop Under Track Four retains every approved clause in the standard Resource window.
+  if (cardDefinitionId === 1242) {
+    if (family !== "resource") throw new Error("Workshop Under Track Four requires the Resource frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Agency FB",Arial,sans-serif',
+      lineHeight: 1,
+      // Keep action and credit symbols at the full readable rule size.
+      symbolScale: 1,
+    });
+  }
   // Approved DE/EN Priority Relay print: compact type, full-size illustration.
   if (cardDefinitionId === 671) {
     if (family !== "node") throw new Error("Priority Relay requires the Node frame.");

@@ -6,6 +6,74 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+## Werkstatt unter Gleis vier / Workshop Under Track Four (1242, MW-R71): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`b7bebc924e481353efcb0d0e6dc8c7e33d9e52c8a5f9d3efb282cff28d5c7213`
+und die unveränderte CardSpec mit SHA-256
+`2026f8ae23246de68e626de483f7c8f0a4b561c65d35f536bc0d9236ca31fc6d`.
+Die Dateinamen enden auf `-de-b7bebc924e48.png` beziehungsweise
+`-en-b7bebc924e48.png`; beide PNGs messen 756 × 1056 Pixel.
+
+Der erste Standardsatz scheitert mit `RULE_TEXT_EXCEEDS_FRAME`: Deutsch
+benötigt in Arial 24 Pixel. Ausschließlich `normalCardGeometry(1242)`
+verwendet deshalb Agency FB mit Zeilenhöhe 1 und `rules.symbolScale: 1`.
+Bildfenster 676 × 528 Pixel bei x=40/y=42, Regelbeginn x=72/y=694,
+Regelbreite 606 Pixel und Textuntergrenze y=977 bleiben erhalten.
+Deutsch umfasst zehn Zeilen mit 31 Pixeln, Englisch neun Zeilen mit
+34 Pixeln; Aktions- und Credit-Symbole verwenden dieselbe Größe.
+Die Textunterkanten liegen bei y=976,44 und y=972,16; sämtliche Zeilen
+passen horizontal. Die vollständigen Titel verwenden 49 beziehungsweise
+45,5 Pixel, beide Typzeilen „Ressource“ / „Resource“ ohne Untertypen
+33 Pixel. Andere Kartenprofile, Regelinhalt und Werte bleiben unverändert.
+
+Installation 3, Vorbereitung für 1 Aktion und das Trashen eines Chips aus
+der Hand, eine andere Hardware aus dem Heap, der leere Ersatzteilplatz,
+die offene Ablage ohne Installation oder aktive Fähigkeiten, freiwilliger
+Einbau zu Beginn des eigenen Zuges ohne zusätzliche Aktion mit 2 Credits
+Rabatt bis mindestens 0 und die Rückgabe des Ersatzteils in den Heap beim
+Quellenverlust sind vollständig lesbar. Das Aktionssymbol steht am Beginn
+der Kostenzeile; die schwarze Credit-Münze zeigt die weiße 2 zentriert.
+Die lokalisierten Setfußzeilen nennen MW-R71. Die aus Satzzeilen und
+Symbol-Rohtexten rekonstruierten Texte stimmen in beiden Sprachen vollständig
+mit der gebundenen Freigabe und der CardSpec überein.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung. Das offene Gerät in seiner rostorangefarbenen Werkbankwanne,
+die separate Chipablage, der abgezogene Stecker und die beleuchtende
+Arbeitslampe bleiben in beiden Karten gemeinsam erkennbar. Gleisunterbau,
+Betonpfeiler, Leitungen und Werkstattgeräte setzen die Umgebung natürlich
+hinter der Titelzone fort. Äußere Seitenränder werden beschnitten; der
+generische Ausgabewert `landscape_window_near_full_frame` beschreibt keinen
+nahezu vollständigen Breitenerhalt. Eine Änderung der Bildplatzierung ist
+nicht erforderlich.
+
+Gemeinsamer Rahmenbefund: Der bestehende Ressourcen-Kopf zeigt die helle
+Installationskostenziffer 3 über INSTALL ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt
+sichtbar; diese Karte verwendet den gebundenen Ressourcenrahmen.
+
+PNG-Signaturen, Abmessungen, Dateihashes, Karten-, CardSpec- und
+Illustrationsbindungen, vollständige Texte, Mindestgrößen und Satzgrenzen
+wurden zusätzlich programmatisch geprüft. Alle acht gemeinsamen
+Satzregressionen in `scripts/lib/card-face-layout.test.mjs` bestehen.
+PNG-SHA-256:
+
+- DE: `185fc5026cae1dabb32d4863e7cfa952824063dba52c30714f12626ed0970f5c`
+- EN: `3bd7c84d74371b865b4d665a878bb252cf39b1bbbe773a555e734c7b73d154e2`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 ## Pico T-5, Bauteiltester / Pico T-5 Component Tester (1236, MW-R67): Layoutprüfung vom 12.12.2026
 
 Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
