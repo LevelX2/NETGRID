@@ -7477,7 +7477,7 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rd"
+        "type": "jack_out"
       }
     ],
     "planExecution": {
@@ -7493,7 +7493,7 @@
     },
     "forbiddenActions": [
       {
-        "actionId": "r5"
+        "type": "continue_run"
       }
     ]
   },

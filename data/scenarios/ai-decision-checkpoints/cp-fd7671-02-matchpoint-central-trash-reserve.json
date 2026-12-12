@@ -9293,7 +9293,7 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "r7"
+        "type": "trash_accessed_card"
       }
     ],
     "planExecution": {

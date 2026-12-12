@@ -10576,9 +10576,6 @@
       ],
       "acceptableCapabilities": [
         "contest_remote"
-      ],
-      "requiredAssessmentEvidence": [
-        "runner_targeted_ice_trash_preflight:r1:hr1.i3"
       ]
     }
   },

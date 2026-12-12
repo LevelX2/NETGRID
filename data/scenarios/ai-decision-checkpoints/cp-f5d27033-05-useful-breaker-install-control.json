@@ -4920,15 +4920,25 @@
   "expectation": {
     "planExecution": {
       "acceptablePlanKinds": [
-        "runner.contest_remote"
+        "runner.defense_and_recovery"
       ],
       "acceptableCapabilities": [
-        "contest_remote"
+        "build_damage_reaction_reserve"
       ],
       "requiredAssessmentEvidence": [
-        "runner_direct_run_converts_now:r1"
+        "runner_damage_locked_hand_reaction_reserve"
       ]
-    }
+    },
+    "acceptableActions": [
+      {
+        "type": "gain_credit"
+      }
+    ],
+    "forbiddenActions": [
+      {
+        "sourceDefinitionId": 358
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",
