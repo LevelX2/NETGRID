@@ -231,6 +231,11 @@ erhalten diese Handkartenmarkierung nicht.
 
 ## Kartenaktionsmenüs
 
+Die Virenpipeline bietet „Pipe-Counter erzeugen“ in der Runner-Aktionsphase
+auch bei den Grundaktionen an. Beide Zugänge verwenden dasselbe Angebot
+`convert_socket_set_to_pipe_counter` der Engine. Im Run bleibt die
+Umwandlung an die dort erlaubten Zeitfenster gebunden.
+
 Für die erste passende Grundentwicklung mit aktiven örtlichen Bonusquellen
 zeigt das Zielkartenmenü unmittelbar die normale Entwicklung und die
 bezahlbaren Engine-Varianten mit Quellenname, Markermenge und Gesamtkosten.

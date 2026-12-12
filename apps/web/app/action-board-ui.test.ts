@@ -5202,8 +5202,9 @@ describe("V1.0.6 resource and card-display helpers", () => {
         amount: 1,
         label: "Socket",
         ariaLabel: "1 Socket-Counter R&D",
-        tooltip:
-          "Viral Pipeline: Socket-Counter auf F&E. Sobald je 1 Socket auf dem Archiv, HQ und F&E liegt, werden diese drei Socket-Counter in 1 Pipe-Counter umgewandelt. Purgefähig: Die Korp kann alle Runner-Virus-Counter entfernen; danach muss sie ihre nächsten 3 Aktionen aussetzen.",
+        tooltip: expect.stringMatching(
+          /^1 × Socket · F&E.*je 1 Socket aus HQ, F&E und Archiv.*kostet keine Aktion.*Virus-Counter purgen/s,
+        ),
       },
       {
         key: "pox",

@@ -393,7 +393,7 @@ describe("Proteus Phase 8a purgeable Runner-virus foundation", () => {
           )}`,
         );
       expect(conversion).toMatchObject({
-        label: "Viral Pipeline: Socket-Counter in Pipe umwandeln",
+        label: "Convert Socket counters into a Pipe counter",
         costs: [],
         payload: {
           cardImplementationAbilityKey: "convert_socket_set_to_pipe_counter",
