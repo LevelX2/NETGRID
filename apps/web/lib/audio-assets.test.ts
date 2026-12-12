@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -26,6 +27,50 @@ describe("premium audio manifest", () => {
           new URL(`../public${path}`, import.meta.url),
         );
         expect(existsSync(localPath), localPath).toBe(true);
+      }
+    }
+  });
+
+  it("binds local WAVs to their provenance and checks the formerly truncated clips", () => {
+    const { assets } = JSON.parse(
+      readFileSync(
+        new URL(
+          "../public/audio/netgrid/audio-provenance.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    ) as {
+      assets: Array<{ cueKey: string; filename: string; sha256: string }>;
+    };
+    for (const [cue, entry] of Object.entries(PREMIUM_AUDIO_MANIFEST)) {
+      for (const path of entry.files) {
+        const data = readFileSync(new URL(`../public${path}`, import.meta.url));
+        expect(assets).toContainEqual(
+          expect.objectContaining({
+            cueKey: cue,
+            filename: path.slice("/audio/netgrid/".length),
+            sha256: createHash("sha256").update(data).digest("hex"),
+          }),
+        );
+        if (
+          entry.category === "action" ||
+          [
+            "corp-turn",
+            "runner-turn",
+            "damage-net",
+            "damage-meat",
+            "access",
+          ].includes(cue)
+        ) {
+          expect(data.toString("ascii", 0, 4)).toBe("RIFF");
+          expect(data.readUInt32LE(24)).toBe(48000);
+          expect(data.readUInt16LE(34)).toBe(16);
+          expect(
+            data.subarray(44 + 4800).some((byte) => byte !== 0),
+            cue,
+          ).toBe(true);
+        }
       }
     }
   });
@@ -116,6 +161,43 @@ describe("AudioAssetEngine", () => {
     expect(context.sources).toHaveLength(3);
   });
 
+  it("softens rapid boosts, raises their pitch and resets after a pause", async () => {
+    const context = new FakeAudioContext();
+    let now = 0;
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext,
+      fetchAsset: async () => audioResponse(),
+      now: () => now,
+    });
+    for (const t of [0, 250, 500, 750, 1000, 2500]) {
+      now = t;
+      await engine.play("pump", 0.5);
+    }
+    expect(context.gains.map((g) => g.gain.value)).toEqual([
+      0.5, 0.4375, 0.375, 0.3125, 0.3125, 0.5,
+    ]);
+    expect(context.sources[3]?.playbackRate.value).toBeCloseTo(1.135);
+    expect(context.sources[5]?.playbackRate.value).toBe(1);
+  });
+
+  it("spreads a delayed draw and rotates through the three paper recordings", async () => {
+    const context = new FakeAudioContext();
+    const fetchAsset = vi.fn(async (_url: RequestInfo | URL) =>
+      audioResponse(),
+    );
+    const engine = new AudioAssetEngine({
+      context: () => context as unknown as AudioContext,
+      fetchAsset,
+    });
+    await engine.play("draw", 0.45, { intensity: 2, delay: 0.14 });
+    await engine.play("draw", 0.45);
+    expect(fetchAsset.mock.calls.map(([url]) => url)).toEqual(
+      PREMIUM_AUDIO_MANIFEST.draw.files,
+    );
+    expect(context.sources[0]?.startedAt).toBeCloseTo(4.14);
+    expect(context.sources[1]?.startedAt).toBeCloseTo(4.224);
+  });
+
   it("lets flatline stop active damage and suppress a pending damage load", async () => {
     const context = new FakeAudioContext();
     let resolveFirstFetch: ((response: Response) => void) | undefined;
@@ -151,7 +233,10 @@ function audioResponse(ok = true): Response {
 }
 
 class FakeAudioParam {
-  setValueAtTime() {}
+  value = 1;
+  setValueAtTime(value: number) {
+    this.value = value;
+  }
 }
 
 class FakeGain {
@@ -161,6 +246,7 @@ class FakeGain {
 }
 
 class FakeSource {
+  playbackRate = new FakeAudioParam();
   buffer: AudioBuffer | null = null;
   onended: (() => void) | null = null;
   startedAt: number | null = null;
@@ -179,6 +265,7 @@ class FakeAudioContext {
   currentTime = 4;
   destination = {};
   sources: FakeSource[] = [];
+  gains: FakeGain[] = [];
   decodeAudioData = vi.fn(async () => ({ duration: 1 }) as AudioBuffer);
 
   createBufferSource() {
@@ -188,6 +275,8 @@ class FakeAudioContext {
   }
 
   createGain() {
-    return new FakeGain();
+    const gain = new FakeGain();
+    this.gains.push(gain);
+    return gain;
   }
 }

@@ -245,7 +245,10 @@
     },
     "audio": {
       "title": "Audio",
-      "volume": "Volume",
+      "volume": "Master volume",
+      "actions": "Game actions",
+      "warnings": "Alerts and damage",
+      "music": "Match start, turns and result",
       "disable": "Disable audio effects",
       "enable": "Enable audio effects · test sound"
     }

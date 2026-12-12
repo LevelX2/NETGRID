@@ -1,3 +1,4 @@
+import { AUDIO_GROUPS, type AudioMix } from "../../lib/audio-mix";
 import { BoardLayoutSettings } from "../game-board/BoardLayout";
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import {
@@ -76,6 +77,8 @@ export function OptionsPanel({
   playableHandHighlightEnabled,
   audioEnabled,
   audioVolume,
+  audioMix,
+  onAudioMix,
   cardTooltipHoverDelayMs,
   cardTooltipMode,
   cardTooltipLanguage,
@@ -152,6 +155,8 @@ export function OptionsPanel({
   playableHandHighlightEnabled: boolean;
   audioEnabled: boolean;
   audioVolume: number;
+  audioMix: AudioMix;
+  onAudioMix(value: AudioMix): void;
   cardTooltipHoverDelayMs: CardTooltipHoverDelayMs;
   cardTooltipMode: CardTooltipMode;
   cardTooltipLanguage: CardLanguage;
@@ -399,6 +404,8 @@ export function OptionsPanel({
             <AudioSettings
               enabled={audioEnabled}
               volume={audioVolume}
+              mix={audioMix}
+              onMix={onAudioMix}
               onEnabled={onAudioEnabled}
               onVolume={onAudioVolume}
             />
@@ -1708,11 +1715,15 @@ function cuePositionPreviewAnchor(position: CuePositionPreference): {
 function AudioSettings({
   enabled,
   volume,
+  mix,
+  onMix,
   onEnabled,
   onVolume,
 }: {
   enabled: boolean;
   volume: number;
+  mix: AudioMix;
+  onMix(value: AudioMix): void;
   onEnabled(value: boolean): void;
   onVolume(value: number): void;
 }) {
@@ -1729,7 +1740,7 @@ function AudioSettings({
         {t("title")}
       </button>
       <label>
-        {t("volume")}
+        <span>{t("volume")} · {Math.round(volume * 100)} %</span>
         <input
           type="range"
           min={0}
@@ -1739,6 +1750,23 @@ function AudioSettings({
           onChange={(event) => onVolume(Number(event.target.value))}
         />
       </label>
+      {AUDIO_GROUPS.map((group) => (
+        <label key={group}>
+          <span>
+            {t(group)} · {Math.round(mix[group] * 100)} %
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={mix[group]}
+            onChange={(event) =>
+              onMix({ ...mix, [group]: Number(event.target.value) })
+            }
+          />
+        </label>
+      ))}
     </div>
   );
 }

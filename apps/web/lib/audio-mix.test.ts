@@ -1,0 +1,76 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  audioGroup,
+  audioOutput,
+  DEFAULT_AUDIO_MIX,
+  readAudioMix,
+  setAudioMix,
+} from "./audio-mix";
+
+describe("live audio mix", () => {
+  it("accepts existing volume preferences and bounds each new slider independently", () => {
+    expect(readAudioMix(undefined)).toEqual(DEFAULT_AUDIO_MIX);
+    expect(readAudioMix({ warnings: -0.5, actions: 1.2, music: 0.4 })).toEqual({
+      warnings: 0,
+      actions: 1,
+      music: 0.4,
+    });
+    expect(readAudioMix({ warnings: NaN, actions: "1" })).toEqual(
+      DEFAULT_AUDIO_MIX,
+    );
+  });
+  it("uses the same group for the lab and match events", () => {
+    for (const cue of [
+      "damage_core",
+      "gain_tag",
+      "shield",
+      "trace",
+      "flatline",
+      "credit_loss",
+    ]) {
+      expect(audioGroup(cue)).toBe("warnings");
+      expect(audioGroup(cue.replaceAll("_", "-"))).toBe("warnings");
+    }
+    for (const cue of [
+      "corp_turn",
+      "runner-turn",
+      "game-lost",
+      "match-start",
+      "game_end",
+    ])
+      expect(audioGroup(cue)).toBe("music");
+    for (const cue of ["credit", "install_hidden", "advance", "ice-rez"])
+      expect(audioGroup(cue)).toBe("actions");
+  });
+  it("updates already connected groups and respects mute", () => {
+    const context = {
+      currentTime: 3,
+      destination: {},
+      createGain: () => ({
+        context,
+        connect: vi.fn(),
+        gain: { setValueAtTime: vi.fn(), setTargetAtTime: vi.fn() },
+      }),
+    } as unknown as AudioContext;
+    const actions = audioOutput(context, "draw") as GainNode;
+    expect(audioOutput(context, "credit")).toBe(actions);
+    const warnings = audioOutput(context, "damage-net") as GainNode;
+    const music = audioOutput(context, "match-start") as GainNode;
+    const levels = { actions: 0.7, warnings: 0.25, music: 0.45 };
+    setAudioMix(levels, true);
+    for (const [bus, value] of [
+      [actions, 0.7],
+      [warnings, 0.25],
+      [music, 0.45],
+    ] as const)
+      expect(bus.gain.setTargetAtTime).toHaveBeenLastCalledWith(
+        value,
+        3,
+        0.008,
+      );
+    setAudioMix(levels, false);
+    for (const bus of [actions, warnings, music])
+      expect(bus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 3, 0.008);
+    setAudioMix(DEFAULT_AUDIO_MIX, true);
+  });
+});
