@@ -3,7 +3,11 @@ import { type RunnerCorePlanDomain } from "./runner-core-plan-contracts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
-import { instantiatePlanProposal } from "./plan-instance";
+import {
+  instantiatePlanProposal,
+  planInstanceIdForProposal,
+} from "./plan-instance";
+import { runnerTacticalProposal } from "./runner-tactical-module-support";
 import { createRunnerCorePlanModules } from "./runner-core-plan-modules";
 import { runnerCoveragePlanHandDisposition } from "../runner/rig-coverage/coverage-plan-module";
 import {
@@ -560,8 +564,14 @@ describe("Runner core plan modules", () => {
   it("keeps two Loan lifecycle funding children bound to their exact supportable parents", () => {
     const lifecycle = coreModule("runner.resource_lifecycle");
     const economy = coreModule("runner.economy");
-    const parentOne = "pepsyg36y5sum0h62cw7oot5u5";
-    const parentTwo = "pepsz0rla8vk6k5he3ykzszc48";
+    const parentOne = planInstanceIdForProposal({
+      moduleId: lifecycle.moduleId,
+      dedupeKey: "380:loan-1",
+    });
+    const parentTwo = planInstanceIdForProposal({
+      moduleId: lifecycle.moduleId,
+      dedupeKey: "380:loan-2",
+    });
     const credit = candidate("credit");
     const runnerContext = context([credit], {
       resourceLifecycle: [
@@ -642,17 +652,23 @@ describe("Runner core plan modules", () => {
     expect(
       parentProposals.map((proposal) => ({
         id: instantiatePlanProposal(proposal, 10).instanceId,
+        dedupeKey: proposal.dedupeKey,
+        target: proposal.target,
         initialViability: proposal.initialViability,
         blockers: proposal.blockers,
       })),
     ).toEqual([
       {
         id: parentOne,
+        dedupeKey: "380:loan-1",
+        target: { kind: "card", id: "loan-1" },
         initialViability: "ready",
         blockers: [],
       },
       {
         id: parentTwo,
+        dedupeKey: "380:loan-2",
+        target: { kind: "card", id: "loan-2" },
         initialViability: "ready",
         blockers: [],
       },
@@ -686,6 +702,7 @@ describe("Runner core plan modules", () => {
     expect(
       childProposals.map((proposal) => ({
         parentInstanceId: proposal.parentInstanceId,
+        parentNeedId: proposal.parentNeedId,
         priorityClass: (
           proposal.moduleState as {
             need: { priorityClass: string };
@@ -693,8 +710,16 @@ describe("Runner core plan modules", () => {
         ).need.priorityClass,
       })),
     ).toEqual([
-      { parentInstanceId: parentOne, priorityClass: "P5" },
-      { parentInstanceId: parentTwo, priorityClass: "P5" },
+      {
+        parentInstanceId: parentOne,
+        parentNeedId: "resource-lifecycle-support:loan-1",
+        priorityClass: "P5",
+      },
+      {
+        parentInstanceId: parentTwo,
+        parentNeedId: "resource-lifecycle-support:loan-2",
+        priorityClass: "P5",
+      },
     ]);
   });
 
@@ -1022,6 +1047,7 @@ describe("Runner core plan modules", () => {
 
   it("ends the bound economy plan when its concrete gap is satisfied", () => {
     const economy = coreModule("runner.economy");
+    const parent = remoteParent("fund-run");
     const open = economy.discover(
       context([candidate("credit")], {
         fundingNeeds: [
@@ -1029,7 +1055,7 @@ describe("Runner core plan modules", () => {
             kind: "parent_plan_support",
             ...fundingRouteContract("credit"),
             needId: "fund-run",
-            parentPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+            parentPlanInstanceId: parent.instanceId,
             driver: {
               kind: "contest",
               targetId: "r1",
@@ -1055,7 +1081,7 @@ describe("Runner core plan modules", () => {
             kind: "parent_plan_support",
             ...fundingRouteContract("credit"),
             needId: "fund-run",
-            parentPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+            parentPlanInstanceId: parent.instanceId,
             driver: {
               kind: "contest",
               targetId: "r1",
@@ -1076,6 +1102,13 @@ describe("Runner core plan modules", () => {
     );
 
     expect(open).toHaveLength(1);
+    expect(open[0]).toMatchObject({
+      moduleId: economy.moduleId,
+      dedupeKey: "fund-run",
+      parentInstanceId: parent.instanceId,
+      parentNeedId: "fund-run",
+      target: { kind: "capability", id: "fund-run" },
+    });
     expect(open[0]?.retentionPolicy.abandonWhenTargetMissing).toBe(true);
     expect(satisfied).toEqual([]);
   });
@@ -1117,7 +1150,8 @@ describe("Runner core plan modules", () => {
 
   it("executes parent-bound funding only while the exact parent stays material", () => {
     const economy = coreModule("runner.economy");
-    const parentPlanInstanceId = "p1p4xezjcxov79rno40lq3f7rv";
+    const readyParent = remoteParent("fund-remote-1");
+    const parentPlanInstanceId = readyParent.instanceId;
     const runnerContext = context([candidate("credit")], {
       fundingNeeds: [
         {
@@ -1149,23 +1183,12 @@ describe("Runner core plan modules", () => {
       parentNeedId: "fund-remote-1",
     });
     expect(instance).toMatchObject({
+      moduleId: economy.moduleId,
+      dedupeKey: "fund-remote-1",
+      target: { kind: "capability", id: "fund-remote-1" },
       parentInstanceId: parentPlanInstanceId,
       parentNeedId: "fund-remote-1",
     });
-    const readyParent = structuredClone(instance);
-    readyParent.instanceId = parentPlanInstanceId;
-    readyParent.moduleId = "runner.contest_remote";
-    readyParent.dedupeKey = "remote:r1";
-    delete readyParent.parentInstanceId;
-    readyParent.moduleState = {
-      kind: "remote_contest",
-      signal: {
-        supportNeedId: "fund-remote-1",
-        marginalValue: 120,
-      },
-    };
-    readyParent.blockers = [];
-    readyParent.viability = "ready";
     const readyPortfolio = emptyPortfolio();
     readyPortfolio.instances = [readyParent, instance];
 
@@ -1208,6 +1231,7 @@ describe("Runner core plan modules", () => {
 
   it("removes parent support as soon as revalidation removes the material need", () => {
     const economy = coreModule("runner.economy");
+    const parent = remoteParent("fund-remote-1");
     const [proposal] = economy.discover(
       context([exactBasicCreditCandidate("credit")], {
         fundingNeeds: [
@@ -1215,7 +1239,7 @@ describe("Runner core plan modules", () => {
             kind: "parent_plan_support",
             ...fundingRouteContract("credit"),
             needId: "fund-remote-1",
-            parentPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+            parentPlanInstanceId: parent.instanceId,
             driver: {
               kind: "contest",
               targetId: "r1",
@@ -1235,16 +1259,13 @@ describe("Runner core plan modules", () => {
       }),
     );
     const support = instantiatePlanProposal(proposal!, 10);
-    const parent = structuredClone(support);
-    parent.instanceId = "p1p4xezjcxov79rno40lq3f7rv";
-    parent.moduleId = "runner.contest_remote";
-    parent.dedupeKey = "remote:r1";
-    delete parent.parentInstanceId;
-    delete parent.parentNeedId;
-    parent.moduleState = {
-      kind: "remote_contest",
-      signal: { supportNeedId: "fund-remote-1", marginalValue: 120 },
-    };
+    expect(support).toMatchObject({
+      moduleId: economy.moduleId,
+      dedupeKey: "fund-remote-1",
+      parentInstanceId: parent.instanceId,
+      parentNeedId: "fund-remote-1",
+      target: { kind: "capability", id: "fund-remote-1" },
+    });
     const open = emptyPortfolio();
     open.stateVersion = 10;
     open.instances = [parent, support];
@@ -1260,7 +1281,7 @@ describe("Runner core plan modules", () => {
     expect(afterMaterialityLoss.transitions).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          instanceId: "p1pr3kkynnzyyvdwvx6de1hg93",
+          instanceId: support.instanceId,
           reason: "target_disappeared",
         }),
       ]),
@@ -2142,6 +2163,7 @@ describe("Runner core plan modules", () => {
 
   it("funds active tag removal before spending on a persistent hazard counter", () => {
     const defense = coreModule("runner.defense_and_recovery");
+    const defenseId = defenseFundingParent();
     const gainCredit = candidate("gain-tag-clear-credit");
     const clearHazardCounter = candidate(
       "clear-trace-counter",
@@ -2155,7 +2177,7 @@ describe("Runner core plan modules", () => {
         persistentHazardCounterRemovalAvailable: true,
         tagClearFundingNeed: {
           needId: "runner-defense-tag-clear-funding",
-          parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+          parentPlanInstanceId: defenseId,
           targetCredits: 2,
           currentCreditsAtRevalidation: 1,
           gap: 1,
@@ -2174,6 +2196,12 @@ describe("Runner core plan modules", () => {
     });
     const [proposal] = defense.discover(runnerContext);
     const instance = instantiatePlanProposal(proposal!, 10);
+    expect(instance).toMatchObject({
+      instanceId: defenseId,
+      moduleId: defense.moduleId,
+      dedupeKey: "runner",
+      target: { kind: "player", id: "runner" },
+    });
     const planAssessment = defense.assess(
       instance,
       runnerContext,
@@ -2197,12 +2225,13 @@ describe("Runner core plan modules", () => {
 
   it("builds an explicit last-click reaction reserve under confirmed damage pressure", () => {
     const defense = coreModule("runner.defense_and_recovery");
+    const defenseId = defenseFundingParent();
     const gainCredit = candidate("gain-reaction-credit");
     const runnerContext = context([gainCredit], {
       defense: {
         reactionReserveNeed: {
           needId: "runner-defense-reaction-reserve",
-          parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+          parentPlanInstanceId: defenseId,
           targetCredits: 10,
           currentCreditsAtRevalidation: 4,
           gap: 6,
@@ -2217,6 +2246,12 @@ describe("Runner core plan modules", () => {
     });
     const [proposal] = defense.discover(runnerContext);
     const instance = instantiatePlanProposal(proposal!, 10);
+    expect(instance).toMatchObject({
+      instanceId: defenseId,
+      moduleId: defense.moduleId,
+      dedupeKey: "runner",
+      target: { kind: "player", id: "runner" },
+    });
     const planAssessment = defense.assess(
       instance,
       runnerContext,
@@ -2244,13 +2279,14 @@ describe("Runner core plan modules", () => {
 
   it("fails closed when the defense funding need is stale or arithmetically incomplete", () => {
     const defense = coreModule("runner.defense_and_recovery");
+    const defenseId = defenseFundingParent();
     const gainCredit = candidate("gain-reaction-credit");
     const [proposal] = defense.discover(
       context([gainCredit], {
         defense: {
           reactionReserveNeed: {
             needId: "runner-defense-reaction-reserve",
-            parentPlanInstanceId: "p1gzjb6yfcv4zbzow512kexs33",
+            parentPlanInstanceId: defenseId,
             targetCredits: 10,
             currentCreditsAtRevalidation: 4,
             gap: 5,
@@ -2266,6 +2302,9 @@ describe("Runner core plan modules", () => {
     );
 
     expect(proposal).toMatchObject({
+      moduleId: defense.moduleId,
+      dedupeKey: "runner",
+      target: { kind: "player", id: "runner" },
       phase: "build_reaction_reserve",
       initialViability: "blocked",
       blockers: [{ code: "invalid_reaction_reserve_need" }],
@@ -2640,6 +2679,42 @@ function installedCardLiquidationInput(params: {
         }
       : {}),
   } as unknown as AiDecisionInput;
+}
+
+function remoteParent(supportNeedId: string) {
+  return instantiatePlanProposal(
+    runnerTacticalProposal(
+      "runner.contest_remote",
+      "remote:r1",
+      {
+        kind: "remote_contest",
+        signal: {
+          supportNeedId,
+          marginalValue: 120,
+          serverId: "r1",
+          contestId: "remote:r1",
+        },
+      },
+      "P4",
+      [],
+      { kind: "server", id: "r1" },
+      true,
+      "admitted_remote_contest",
+    ),
+    10,
+  );
+}
+
+// RunnerDefenseSignals requires this literal parent on every funding need.
+// Compare it to the real plan key here so a contract change fails at the binding.
+function defenseFundingParent() {
+  const id = planInstanceIdForProposal({
+    moduleId: "runner.defense_and_recovery",
+    dedupeKey: "runner",
+  });
+  if (id !== "p1gzjb6yfcv4zbzow512kexs33")
+    throw Error("Runner defense funding parent differs from its plan key");
+  return id as typeof id;
 }
 
 function coreModule(

@@ -1142,13 +1142,18 @@ describe("Runner tactical plan modules", () => {
       "access.resolve_card",
     );
     const credit = candidate("credit");
+    const origin = runWindowIdentity(
+      "access-7",
+      planInstanceIdForProposal({
+        moduleId: "runner.pressure_central",
+        dedupeKey: "rd",
+      }),
+    );
     const runnerContext = context([access, credit], {
       runWindows: [
         {
-          windowId: "access-7",
+          ...origin,
           serverId: "rd",
-          rootPlanInstanceId: "p38stoh90qlansmp2rmcijavgw",
-          leafPlanInstanceId: "pbfz62otcor5fiokwoikzjhjlp",
           semanticActionTypes: ["access.resolve_card"],
           purposeCode: "resolve_rd_access",
           evidenceCode: "successful_rd_run",
@@ -1169,7 +1174,8 @@ describe("Runner tactical plan modules", () => {
       runnerContext,
     );
 
-    expect(proposal.parentInstanceId).toBe("p38stoh90qlansmp2rmcijavgw");
+    expectWindowBinding(instance, origin);
+    expect(materialized.step.target).toEqual({ kind: "server", id: "rd" });
     expect(
       materialized.candidates.map((entry) => entry.candidate.actionId),
     ).toEqual(["access"]);
@@ -1184,7 +1190,10 @@ describe("Runner tactical plan modules", () => {
           windowId: `bonus:${serverId}`,
           serverId,
           rootPlanInstanceId: "rules.restricted_action_sequence",
-          leafPlanInstanceId: planInstanceIdForProposal({ moduleId: "runner.convert_run_window", dedupeKey: `bonus:${serverId}` }),
+          leafPlanInstanceId: planInstanceIdForProposal({
+            moduleId: "runner.convert_run_window",
+            dedupeKey: `bonus:${serverId}`,
+          }),
           semanticActionTypes: ["run.start"],
           purposeCode: "continue_engine_restricted_run_sequence",
           evidenceCode: "runner_engine_restricted_run_sequence_continuation",
@@ -1245,13 +1254,14 @@ describe("Runner tactical plan modules", () => {
       "resolve_access_card",
       "access.resolve_card",
     );
+    const origin = runWindowIdentity(
+      "unassessed-access",
+      "rules.access_window",
+    );
     const runnerContext = context([access], {
       runWindows: [
         {
-          windowId: "unassessed-access",
-          rootPlanInstanceId: "rules.access_window",
-          leafPlanInstanceId:
-            "pbda36eddx3a1b7lhv2bkk7jxq",
+          ...origin,
           semanticActionTypes: ["access.resolve_card"],
           purposeCode: "resolve_access",
           evidenceCode: "legal_access_window_without_run_snapshot",
@@ -1262,7 +1272,7 @@ describe("Runner tactical plan modules", () => {
       module.discover(runnerContext)[0]!,
       10,
     );
-
+    expectWindowBinding(instance, origin);
     expect(
       module.materialize(instance, {} as never, runnerContext).candidates,
     ).toEqual([]);
@@ -1279,14 +1289,12 @@ describe("Runner tactical plan modules", () => {
       ...candidate("continue", "continue_run", "run.continue"),
       runProjectionSummary: runContext,
     };
+    const origin = runWindowIdentity("dangerous-next-encounter", hqPressureId);
     const runnerContext = context([continueRun, jackOut], {
       runWindows: [
         {
-          windowId: "dangerous-next-encounter",
+          ...origin,
           serverId: "hq",
-          rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-          leafPlanInstanceId:
-            "p7ctuuhaz5tsq1ywsd9cal8pp9",
           semanticActionTypes: ["run.continue", "run.jack_out"],
           purposeCode: "convert_active_run_window",
           evidenceCode: "runner_future_encounter_damage_requires_jack_out",
@@ -1315,7 +1323,8 @@ describe("Runner tactical plan modules", () => {
       {} as never,
       runnerContext,
     );
-
+    expectWindowBinding(instance, origin);
+    expect(materialized.step.target).toEqual({ kind: "server", id: "hq" });
     expect(
       bindBestCurrentPlanRoute({
         side: "runner",
@@ -1338,14 +1347,12 @@ describe("Runner tactical plan modules", () => {
       ...candidate("continue", "continue_run", "run.continue"),
       runProjectionSummary: runContext,
     };
+    const origin = runWindowIdentity("fatal-attractor-encounter", hqPressureId);
     const runnerContext = context([continueRun, pump], {
       runWindows: [
         {
-          windowId: "fatal-attractor-encounter",
+          ...origin,
           serverId: "hq",
-          rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-          leafPlanInstanceId:
-            "p35ihmz3ziywo0w5dpdsj7g6zs",
           semanticActionTypes: ["breaker.boost_strength", "run.continue"],
           purposeCode: "convert_active_run_window",
           evidenceCode:
@@ -1375,7 +1382,8 @@ describe("Runner tactical plan modules", () => {
       {} as never,
       runnerContext,
     );
-
+    expectWindowBinding(instance, origin);
+    expect(materialized.step.target).toEqual({ kind: "server", id: "hq" });
     expect(
       bindBestCurrentPlanRoute({
         side: "runner",
@@ -1404,13 +1412,12 @@ describe("Runner tactical plan modules", () => {
       "decline_trash",
       "access.decline_trash",
     );
+    const origin = runWindowIdentity("access-hq-trash", hqPressureId);
     const runnerContext = context([decline, trash], {
       runWindows: [
         {
-          windowId: "access-hq-trash",
+          ...origin,
           serverId: "hq",
-          rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-          leafPlanInstanceId: "p8q2cg9qhcz2qnia8g2ljhrkde",
           semanticActionTypes: ["access.decline_trash", "access.trash_card"],
           purposeCode: "convert_active_run_window",
           evidenceCode: "visible_active_run",
@@ -1443,7 +1450,8 @@ describe("Runner tactical plan modules", () => {
       {} as never,
       runnerContext,
     );
-
+    expectWindowBinding(instance, origin);
+    expect(materialized.step.target).toEqual({ kind: "server", id: "hq" });
     expect(
       materialized.candidates.map((entry) => ({
         actionId: entry.candidate.actionId,
@@ -1535,6 +1543,35 @@ describe("Runner tactical plan modules", () => {
     expect(result.candidates.map(({ candidate }) => candidate.actionId)).toEqual([draw.actionId]);
   });
 });
+
+const hqPressureId = planInstanceIdForProposal({
+  moduleId: "runner.pressure_central",
+  dedupeKey: "central:hq",
+});
+
+function runWindowIdentity(windowId: string, rootPlanInstanceId: string) {
+  return {
+    windowId,
+    rootPlanInstanceId,
+    leafPlanInstanceId: planInstanceIdForProposal({
+      moduleId: "runner.convert_run_window",
+      dedupeKey: windowId,
+    }),
+  };
+}
+
+function expectWindowBinding(
+  instance: ReturnType<typeof instantiatePlanProposal>,
+  origin: ReturnType<typeof runWindowIdentity>,
+) {
+  expect(instance).toMatchObject({
+    instanceId: origin.leafPlanInstanceId,
+    moduleId: "runner.convert_run_window",
+    dedupeKey: origin.windowId,
+    target: { kind: "window", id: origin.windowId },
+    parentInstanceId: origin.rootPlanInstanceId,
+  });
+}
 
 function tacticalModule(moduleId: string) {
   return createRunnerTacticalPlanModules().find(
