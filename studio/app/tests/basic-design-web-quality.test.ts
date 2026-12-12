@@ -858,6 +858,7 @@ test(
       active.task.attemptToken,
     );
     await expect(resume).toHaveCount(0);
+    await expect(page.getByText(/1 aktiv · 1 wartend/)).toBeVisible();
     await expect(page.locator("#new-basic-design-button")).toBeEnabled();
     const resumed = store.claim({ fixture: "browser-parallel-resume" })!;
     assert.ok(resumed);
@@ -874,6 +875,9 @@ test(
     await expect(page.getByText("Laufende Schritte · 2")).toBeVisible();
     await page.getByRole("button", { name: "Produktion pausieren" }).click();
     await expect.poll(() => store.snapshot().productionPaused).toBe(true);
+    await expect(
+      page.getByText(/Pause angefordert. Laufende Schritte/),
+    ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Produktion fortsetzen" }),
     ).toBeDisabled();
@@ -893,6 +897,11 @@ test(
     const continueAll = page.getByRole("button", {
       name: "Produktion fortsetzen",
     });
+    await expect(
+      page.getByText(
+        /Produktion angehalten. Es laufen keine Produktionsschritte/,
+      ),
+    ).toBeVisible();
     await expect(continueAll).toBeEnabled();
     await continueAll.click();
     await expect.poll(() => store.snapshot().productionPaused).toBe(false);

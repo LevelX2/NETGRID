@@ -445,6 +445,10 @@ export function createStudioServer(
         "/": ["index.html", "text/html; charset=utf-8"],
         "/index.html": ["index.html", "text/html; charset=utf-8"],
         "/app.js": ["app.js", "text/javascript; charset=utf-8"],
+        "/production-panel.js": [
+          "production-panel.js",
+          "text/javascript; charset=utf-8",
+        ],
         "/basic-design.js": [
           "basic-design.js",
           "text/javascript; charset=utf-8",
