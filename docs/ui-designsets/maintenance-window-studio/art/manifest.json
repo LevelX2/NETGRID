@@ -2101,6 +2101,20 @@
       "sha256": "8fa50ccfd4305767e2b7807d2ac90d01c9f431b0e536e4ff50e9f7c600813a95",
       "promptFile": "pico-t-5-component-tester.prompt.txt",
       "brief": "Originale gemalte Cyberpunk-Rohillustration für Runner-Hardware – Chip: intaktes petrolfarbenes Diagnosemodul mit offener Platine, heller Keramikkante und fünf deutlich getrennten federnden Kupfer-Prüfkontakten. Der Kontaktkamm prüft eine separate Geräteplatine in einer offenen Werkbankaufnahme; eine mintgrüne Prüfleuchte setzt einen Akzent. Warmes orangefarbenes Werkbanklicht gegen kühles Schieferblau, kräftige malerische Flächen und natürliche Werkstattumgebung bis zum oberen Rand. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Hauptmotiv mit seitlicher Beschnittreserve unterhalb der oberen Umgebungszone; endgültiger DE-/EN-Rahmen- und Titeltest folgt in der Layoutstufe."
+    },
+    {
+      "id": "uncalibrated-test-adapter-b9b299aa",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-f3ba2038-7134-475d-9069-1d79d951156d",
+      "title": {
+        "de": "Ungeeichter Prüfadapter",
+        "en": "Uncalibrated Test Adapter"
+      },
+      "artifactHash": "b9b299aa75e837c8b5e00b77d3ae129e1f1d39ddfe56832dca31ad7b29d1b248",
+      "status": "draft",
+      "file": "uncalibrated-test-adapter-b9b299aa.png",
+      "sha256": "5c51e1ecaaac890a9f673e2e2ab2d57b4782f033f747bd0e1b9a55587be9f7d2",
+      "promptFile": "uncalibrated-test-adapter-b9b299aa.prompt.txt",
+      "brief": "Originale gemalte Cyberpunkillustration: orangefarbener keilförmiger externer Prüfadapter auf einer Wartungsablage, schräges analoges Zeigerinstrument, physischer Kippschalter zwischen schwachem gleichmäßigem und kräftigem limettengrünem Messweg, offene Seitenabdeckung mit improvisierter Drahtbrücke. Verriegelte Anschlüsse verbinden das intakte Gerät mit untergeordneten Interfaces. Petrolfarbene Werkstatt, kräftige vereinfachte Formen und Pinseltextur; keine Personen, Beschriftungen, Logos oder Kartenrahmen. Hauptmotiv tief und mittig für den späteren Hardwarezuschnitt, natürliche Wand und Kabel bis zum oberen Rand. Neue Rohillustration ausdrücklich an die aktuelle Kartenrevision gebunden; vollständiger DE/EN-Kartensatz und Rahmenprüfung folgen in der Layoutstufe."
     }
   ]
 }
