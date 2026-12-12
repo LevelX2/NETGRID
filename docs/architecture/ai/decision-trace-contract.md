@@ -1,7 +1,7 @@
 # KI-Entscheidungslog-Vertrag
 
 Status: aktueller Architekturvertrag.  
-Stand: 2026-11-15
+Stand: 2026-12-12
 
 Dieser Vertrag beschreibt, wie NETGRID KI-Entscheidungen lokal nachvollziehbar macht, ohne die bestehenden Engine-, Replay-, Hidden-Info- und Observability-Grenzen aufzuweichen. Er gibt keine Karten frei und ändert keine Regelentscheidung.
 
@@ -13,7 +13,8 @@ Das Log ist Diagnosematerial. Es ist kein Teil von `AIInput`, FullState, Engine-
 
 ## Bestehende Grenzen
 
-- `packages/shared/src/index.ts` definiert `AiDecisionDebug`, `AI_DECISION_DEBUG_SCHEMA_VERSION` und `sanitizeAiDecisionDebug`.
+- [ai-decision-debug.ts](../../../packages/shared/src/ai-decision-debug.ts) definiert `AiDecisionDebug` und `AI_DECISION_DEBUG_SCHEMA_VERSION`.
+- [ai-decision-sanitizer.ts](../../../packages/shared/src/ai-decision-sanitizer.ts) stellt `sanitizeAiDecisionDebug` über `@netgrid/shared` bereit. [ai-debug-fields.ts](../../../packages/shared/src/ai-debug-fields.ts) begrenzt verschachtelte Daten und maskiert gesperrte Schlüssel und Werte.
 - `packages/ai/src/runtime/plan-first-decision-debug.ts` erstellt die
   Diagnoseprojektion des ausgewählten Plans aus dem Entscheidungsframe.
 - `apps/server/src/multiplayer.ts` projiziert `aiDecisionDebug` bereits nur sanitisiert und perspektivabhängig in Replay-Daten.
@@ -111,9 +112,9 @@ Bedingung ausgewiesen. Gezielte ICE-Vorbereitung beschreibt den tatsächlich
 gebundenen Rez-Zustand oder die gebundene Rez-/Trash-Wahl. Diese Texte
 ändern die Aktions- und Choice-Bindungen nicht.
 
-Die genaue Feldabgrenzung liefern `AiDecisionChainDebug` und
-`sanitizeAiDecisionChainDebug` in [shared](../../../packages/shared/src/index.ts);
-der Decision-Episode-Vertrag unten erläutert ihre fachliche Bedeutung.
+Die genaue Feldabgrenzung liefern [`AiDecisionChainDebug`](../../../packages/shared/src/ai-decision-debug.ts) und
+[`sanitizeAiDecisionChainDebug`](../../../packages/shared/src/ai-decision-sanitizer.ts).
+Der Decision-Episode-Vertrag unten erläutert ihre fachliche Bedeutung.
 
 ## Metaebene
 
