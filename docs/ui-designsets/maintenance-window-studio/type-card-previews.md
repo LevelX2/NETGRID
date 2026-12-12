@@ -6,6 +6,74 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Servicebucht / Service Bay (1229, MW-C62) ist am 12.12.2026 mit der exakt
+gebundenen `basicDesign.production.layoutCommand` als vollständiges deutsches
+und englisches Kartenbild von jeweils 756 × 1056 Pixeln erzeugt. Beide fertigen
+PNGs wurden mit `netgrid_production.view_image` auf vollständigen Text, Zahlen,
+Lesbarkeit und Zuschnitt geprüft. Manifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`0888a5097b589eb90e18628c652415d5be833104e92cd844afc3075cf22219e5`
+und den unveränderten CardSpec-Quellenhash
+`e2a9d19c08021236621ba197bbcaa50b6387b1bdcc2245f315184e91e0938799`.
+
+Der vollständige deutsche Text benötigt im Standardsatz 20,5 Pixel und
+scheitert damit an `RULE_TEXT_EXCEEDS_FRAME`. Die vorhandene Vorlage
+`normalCardGeometry(1229)` verwendet deshalb ausschließlich für Servicebucht
+Tw Cen MT Condensed mit Zeilenhöhe 0,9 auf Deutsch und 1 auf Englisch.
+Beide Fassungen verwenden 28 Pixel Regelschrift und gleich große Symbole.
+Die explizite Vorlagenoption `rules.symbolScale: 1` hält auch Aktions- und
+Credit-Symbole bei mindestens 28 Pixeln; andere Profile behalten ihre
+bisherige Skalierung von 92 Prozent. Der gemeinsame Satz liest diese Option
+bei der Messung; der vorhandene Symbolrenderer übernimmt die gemessene Größe.
+Das Upgrade-Standardbildfenster 676 × 528 Pixel, Typgrundlinie y=659,
+Regelursprung x=116/y=720, Breite 524 Pixel und Untergrenze y=977 bleiben
+unverändert, einschließlich der Aussparung für das Trashfeld.
+
+Deutsch umfasst elf, Englisch zehn Regelzeilen. Die Textunterkanten liegen
+jeweils bei y=971,72; sämtliche Zeilen passen horizontal. Beide Titel stehen
+mit 57 Pixeln vollständig im Kopf, die Typzeilen „Upgrade – Leittechnik“ /
+„Upgrade – Control System“ mit 44 beziehungsweise 41,5 Pixeln. Sichtbar sind
+Rez 2, Trash 4, die Aktivierung für 1 Aktion, höchstens ein offenes inaktives
+Ersatz-ICE aus Archives, beide Einbauauslöser, die innerste Installation ohne
+weitere Aktion, 2 Credits Rabatt mit Minimum 0, die anschließende Annäherung
+und die offene Rückgabe eines verbliebenen Ersatzteils beim Verlassen der
+Installation. Die aus den Satzzeilen rekonstruierten Texte stimmen vollständig
+mit der gebundenen Freigabe und der CardSpec überein. Das Credit-Symbol zeigt
+weiß die 2 auf Schwarz; das Upgrade-Kopfkostenfeld verwendet die ausdrücklich
+erlaubte helle Rezkostenziffer. Die lokalisierten Setfußzeilen nennen MW-C62.
+
+Eine kompaktere Vorfassung berührte im englischen Satz mit ihrem Aktionssymbol
+die darüberliegende Zeile. Die endgültige sprachabhängige Zeilenhöhe vermeidet
+diesen Kontakt. Eine zusätzliche Konturprüfung mit dem gemeinsamen
+Symbolrenderer bei vierfacher Auflösung findet zwischen benachbarten
+Regelzeilen beider Endfassungen keine überlappenden Deckungspixel oberhalb
+von 32/255 Alpha. Mindestgrößen und Satzgrenzen sind separat geprüft.
+
+Der mittige Standardzuschnitt erhält vor der Titelüberdeckung die volle Höhe
+und rund 72,06 Prozent der Breite der Illustration von 1672 × 941 Pixeln.
+Genau ein Ersatzmodul, Einbauschiene, orangefarbene Verriegelungen und der
+offene innere Anschluss bleiben gemeinsam erkennbar. Die industrielle
+Umgebung reicht natürlich hinter die Titelzone. Äußere Seitenränder werden
+beschnitten; `landscape_window_near_full_frame` ist kein numerischer Nachweis
+für nahezu vollständigen Breitenerhalt. Eine Änderung der Bildplatzierung
+ist nach Sichtprüfung nicht erforderlich.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger Regeltext, tatsächliche
+Mindestgrößen, Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen
+sind zusätzlich programmatisch geprüft. Alle acht gemeinsamen Satzregressionen
+in `scripts/lib/card-face-layout.test.mjs` bestehen, einschließlich der neuen
+DE-/EN-Gegenprobe für den vollständigen Servicebucht-Text, unveränderte
+Standardfenster und mindestens 28 Pixel große Textzeichen und Symbole.
+PNG-SHA-256:
+
+- DE: `1e1b06c2190b0b5eb6600818aef14e19c204f247e3b339286847533260248bc4`
+- EN: `e7e8dae108332b235e825414a0de6d6ce56788ae6835bb67a4d3dcdbffce69dc`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Layoutabnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 Puls L-2, Logikanalysator / Pulse L-2 Logic Analyzer (1232, MW-R66)
 ist am 12.12.2026 mit der exakt gebundenen
 `basicDesign.production.layoutCommand` als vollständiges deutsches und
