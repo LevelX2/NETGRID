@@ -429,7 +429,11 @@ export function createScoredEconomyRuntimeHosts(
         },
         recordSuccessfulCorpInstall: () =>
           deps.expireScoredAgendaInstallRezCreditAbilities(state),
-        finalizeCorpInstallAfterExternalPayment: (cardId, server) => {
+        finalizeCorpInstallAfterExternalPayment: (
+          cardId,
+          server,
+          iceInstallIndex,
+        ) => {
           const definition = definitionFor(state, cardId);
           if (definition.type === "ice") {
             finalizeCorpIceInstallAfterExternalPayment(
@@ -437,6 +441,7 @@ export function createScoredEconomyRuntimeHosts(
               cardId,
               server,
               legalAction,
+              iceInstallIndex === undefined ? {} : { index: iceInstallIndex },
             );
             return;
           }
@@ -858,11 +863,12 @@ export function createScoredEconomyRuntimeHosts(
               deps.corpIceInstallTotalCost(state, id, server).totalCost,
           });
         },
-        startDistinctFortIceInstall: (cardId) => {
+        startDistinctFortIceInstall: (cardId, scoredAgendaSubtypesBefore) => {
           if (!legalAction) throw Error("score_ice_install_action_missing");
           startDistinctFortIceInstall(
             corpInstallRezSequenceHandlerHost(state, legalAction),
             cardId,
+            scoredAgendaSubtypesBefore,
           );
         },
         startHqToNewRemoteInstallRez: (cardId) => {

@@ -2356,7 +2356,11 @@ Modus-/Folgequote- und Rez-Zahlungsprüfungen bleiben ergänzende Consumer-Nachw
 
 Die Familien `score_install_hq_ice_on_distinct_forts` und
 `score_draw_or_install_hq_non_agenda` verwenden dieselbe Defense-Allokation
-für ICE. Jede aktuelle private Option trägt eine `CorpIceInstallChoiceQuote`,
+für ICE. Bedingte Positionswahl nach einer Wertung verwendet denselben Pfad;
+`iceInstallIndex` bleibt von der aktuellen Option über DTO, Ganzfort- und
+Rez-Domainleser bis zur nativen Einfügung gebunden. Die Forschungsbedingung
+berechnet ausschließlich die Engine vor der Wertung. Jede aktuelle private
+Option trägt eine `CorpIceInstallChoiceQuote`,
 gebunden an die echte Resolve-Action, Choice, Option, Wertungsquelle, HQ-Karte,
 Fort, vollständigen Installationspreis und StateVersion. Der Engine-View-Owner
 verwendet die normalen Nachinstallations-, Ganzfort- und Rez-Zweigproduzenten;

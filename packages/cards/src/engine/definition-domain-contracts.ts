@@ -1383,7 +1383,9 @@ export type CardScoredAgendaImplementation =
   | {
       kind: "score_install_hq_ice_on_distinct_forts";
       sourceZone: "hq";
-      maxCards: 2;
+      maxCards: number;
+      /** Snapshot of the own score area immediately before this score. */
+      anyPositionIfPreviouslyScoredSubtype?: string;
       payNormalInstallCosts: true;
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }

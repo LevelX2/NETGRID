@@ -93,6 +93,7 @@ export type CorpInstallRezSequenceHandlerHost = {
     finalizeCorpInstallAfterExternalPayment: (
       cardId: CardInstanceId,
       server: CorpServer,
+      iceInstallIndex?: number,
     ) => void;
     resolveCorpRootRez: (cardId: CardInstanceId) => void;
     preflightMandatoryHqInstallRez: (

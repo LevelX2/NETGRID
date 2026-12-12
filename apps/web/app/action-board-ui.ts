@@ -5876,6 +5876,13 @@ export function choiceOptionPresentationLabel(
             credits: creditLabel(cost),
           },
         );
+        if (metadata.iceInstallIndex !== undefined)
+          return (
+            label +
+            actionPresentationText(locale, "choiceInstallIcePosition", {
+              position: metadata.iceInstallIndex + 1,
+            })
+          );
         return !["corp_hq_upgrade_install", "corp_upgrade_exchange"].includes(
           choice.presentationKey,
         ) && metadata?.secondaryAmount !== undefined

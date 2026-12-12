@@ -4187,8 +4187,24 @@ function sanitizeVisibleChoiceRequest(
         typeof scoredInstallServerId === "string" &&
         (scoredInstallServerId === "new_remote" ||
           servers.some((server) => server.id === scoredInstallServerId))
-      )
-        metadata = { ...metadata, targetServerId: scoredInstallServerId };
+      ) {
+        const index = option.metadata?.iceInstallIndex;
+        const count =
+          scoredInstallServerId === "new_remote"
+            ? 0
+            : servers.find((server) => server.id === scoredInstallServerId)!.ice
+                .length;
+        if (
+          index !== undefined &&
+          (!Number.isSafeInteger(index) || index < 0 || index > count)
+        )
+          throw Error("corp_ice_install_choice_position_invalid");
+        metadata = {
+          ...metadata,
+          targetServerId: scoredInstallServerId,
+          ...(index === undefined ? {} : { iceInstallIndex: index }),
+        };
+      }
       const source = option.metadata?.traceCorpPaymentSource;
       const iceRezSource = option.metadata?.corpIceRezPaymentSource;
       if (iceRezPayment && iceRezSource) {
@@ -4458,6 +4474,11 @@ function sanitizeVisibleChoiceRequest(
           offeredIceInstall.targetServerId !==
             option.metadata?.targetServerId ||
           offeredIceInstall.installCredits !== option.metadata?.creditCost ||
+          offeredIceInstall.iceInstallIndex !==
+            option.metadata?.iceInstallIndex ||
+          (offeredIceInstall.iceInstallIndex !== undefined &&
+            (!Number.isSafeInteger(offeredIceInstall.iceInstallIndex) ||
+              offeredIceInstall.iceInstallIndex < 0)) ||
           typeof offeredIceInstall.actionId !== "string" ||
           !Number.isSafeInteger(offeredIceInstall.definitionId) ||
           offeredIceInstall.definitionId <= 0 ||
@@ -4479,6 +4500,9 @@ function sanitizeVisibleChoiceRequest(
             definitionId: offeredIceInstall.definitionId,
             targetServerId: offeredIceInstall.targetServerId,
             installCredits: offeredIceInstall.installCredits,
+            ...(offeredIceInstall.iceInstallIndex === undefined
+              ? {}
+              : { iceInstallIndex: offeredIceInstall.iceInstallIndex }),
             projection: sanitizeAllowedPrimitiveRecord(
               offeredIceInstall.projection,
               CORP_ICE_INSTALL_PROJECTION_KEYS,

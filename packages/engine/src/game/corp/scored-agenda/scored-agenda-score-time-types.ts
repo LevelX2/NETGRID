@@ -12,6 +12,7 @@ export type ScoredAgendaScoreTimeContext = {
   cardId: CardInstanceId;
   definition: CardDefinition;
   instanceBefore: CardInstance;
+  scoredAgendaSubtypesBefore: readonly string[];
   legalAction: LegalAction;
   scoredAgenda: CardScoredAgendaImplementation;
 };
