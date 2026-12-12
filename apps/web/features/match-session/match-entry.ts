@@ -1,0 +1,356 @@
+import type {
+  ApiCreateMatchResponse as CreateMatchResponse,
+  ApiJoinMatchResponse as JoinMatchResponse,
+  ApiClientGameMode,
+} from "@netgrid/shared";
+import type { useTranslations } from "use-intl/react";
+import type {
+  DerivedMatchStart,
+  MatchFormatSelection,
+} from "../../app/match-start";
+import { createMatchSeed, normalizeMatchSeed } from "../../app/match-seed";
+import { postJson, type PublicMatchEntry } from "../../lib/client-api";
+import { rememberDisplayName } from "../../lib/local-storage";
+import { rejoinAccountPublicMatch } from "../account/account-client";
+import {
+  saveAccountMatchStartPreferences,
+  type AccountMatchStartPreferences,
+} from "../account/account-match-start-preferences-client";
+import type { useAccountSession } from "../account/useAccountSession";
+import { sideLabel } from "../game-board/board-view-helpers";
+import type { resolveMatchDeckPair } from "../match-start/resolve-match-deck-pair";
+import { buildMatchStartDeckPayload } from "../match-start/deck-selection-payload";
+import type { MatchFeedback, MatchTransitions } from "./match-transitions";
+import type { MatchStartStorageSettings } from "../../app/match-start-storage";
+type AiTraceStartMode = "off" | "detailed";
+type EntryOptions = {
+  feedback: MatchFeedback;
+  transitions: MatchTransitions;
+  gameT: ReturnType<typeof useTranslations<"Board.page">>;
+  accountSession: Pick<
+    ReturnType<typeof useAccountSession>,
+    "account" | "csrfToken"
+  >;
+  displayName: string;
+  seed: string;
+  setSeed: (seed: string) => void;
+  deckPairPayload: (
+    participant: "participant_a" | "participant_b",
+    seed: string,
+  ) => ReturnType<typeof resolveMatchDeckPair>;
+  host: Pick<
+    MatchStartStorageSettings,
+    | "runnerDifficulty"
+    | "corpDifficulty"
+    | "countdownSeconds"
+    | "seriesGamesPlanned"
+    | "matchCardPool"
+    | "rulesFormatId"
+    | "traceRulesProfile"
+    | "playerClockMode"
+    | "playerClockMinutes"
+    | "playerClockGraceSeconds"
+    | "aiDeckPolicy"
+    | "playMode"
+    | "testSetupMode"
+  > & {
+    deckSelectionInvalid: boolean;
+    standardDeckCatalogBlocksStart: boolean;
+    accountMatchStartPreferencesLoadedFor: string | null;
+    currentAccountMatchStartPreferences: AccountMatchStartPreferences;
+    accountMatchStartPreferencesBaselineRef: { current: string | null };
+    matchStart: DerivedMatchStart;
+    aiTraceStartMode: AiTraceStartMode;
+    isPublic: boolean;
+    effectiveStartMatchFormat: MatchFormatSelection;
+    effectiveAgendaTarget: number;
+    gameMode: ApiClientGameMode;
+    updateLocalAiPacingMode: (mode: "paced") => void;
+    aiDeckPolicyUsesPrimaryDeckSlots: boolean;
+    useSecondaryDeckSlots: boolean;
+  };
+  join: {
+    accountRejoinInFlightRef: { current: boolean };
+    setAccountRejoiningMatchId: (id: string | null) => void;
+    closeSocket: () => void;
+    setEntryTab: (tab: "play") => void;
+    setActiveMatchWorkspace: (workspace: "game") => void;
+    refreshOpenLanMatches: (silent: boolean) => Promise<void>;
+    joinMatchIdTrimmed: string;
+    joinTokenTrimmed: string;
+    canJoinViaOpenLan: boolean;
+  };
+};
+export function matchEntry({
+  feedback,
+  transitions,
+  accountSession,
+  gameT,
+  displayName,
+  seed,
+  setSeed,
+  deckPairPayload,
+  host,
+  join,
+}: EntryOptions) {
+  const { noticeT, setNotice, localizedUserError } = feedback;
+  const {
+    deckSelectionInvalid,
+    standardDeckCatalogBlocksStart,
+    accountMatchStartPreferencesLoadedFor,
+    currentAccountMatchStartPreferences,
+    accountMatchStartPreferencesBaselineRef,
+    matchStart,
+    runnerDifficulty,
+    corpDifficulty,
+    aiTraceStartMode,
+    countdownSeconds,
+    isPublic,
+    effectiveStartMatchFormat,
+    seriesGamesPlanned,
+    matchCardPool,
+    rulesFormatId,
+    traceRulesProfile,
+    effectiveAgendaTarget,
+    gameMode,
+    playerClockMode,
+    playerClockMinutes,
+    playerClockGraceSeconds,
+    updateLocalAiPacingMode,
+    aiDeckPolicyUsesPrimaryDeckSlots,
+    aiDeckPolicy,
+    playMode,
+    testSetupMode,
+    useSecondaryDeckSlots,
+  } = host;
+  const hasAiOpponent = matchStart.hasAiOpponent,
+    isHumanVsHuman = playMode === "human_vs_human";
+  const {
+    accountRejoinInFlightRef,
+    setAccountRejoiningMatchId,
+    closeSocket,
+    setEntryTab,
+    setActiveMatchWorkspace,
+    refreshOpenLanMatches,
+    joinMatchIdTrimmed,
+    joinTokenTrimmed,
+    canJoinViaOpenLan,
+  } = join;
+  async function matchDeckPayload(matchSeed: string) {
+    if (gameMode === "ai_vs_ai" && !aiDeckPolicyUsesPrimaryDeckSlots)
+      return { aiDeckPolicy };
+    return buildMatchStartDeckPayload({
+      playMode,
+      matchFormat: effectiveStartMatchFormat,
+      aiDeckPolicy,
+      testSetupMode,
+      primaryDecks: await deckPairPayload("participant_a", matchSeed),
+      ...(useSecondaryDeckSlots
+        ? { secondaryDecks: await deckPairPayload("participant_b", matchSeed) }
+        : {}),
+    });
+  }
+
+  const createMatch = async () => {
+    setNotice("");
+    if (deckSelectionInvalid) {
+      setNotice(noticeT("deckNotReady"));
+      return;
+    }
+    if (standardDeckCatalogBlocksStart) {
+      setNotice(noticeT("standardDecksUnavailable"));
+      return;
+    }
+    if (
+      accountSession.account &&
+      accountMatchStartPreferencesLoadedFor !== accountSession.account.accountId
+    ) {
+      setNotice(noticeT("preferencesStillLoading"));
+      return;
+    }
+    if (accountSession.account) {
+      try {
+        const saved = await saveAccountMatchStartPreferences(
+          currentAccountMatchStartPreferences,
+          accountSession.csrfToken,
+        );
+        accountMatchStartPreferencesBaselineRef.current = JSON.stringify(
+          saved.preferences ?? currentAccountMatchStartPreferences,
+        );
+        if (saved.invalidDeckSlots.length > 0) {
+          setNotice(noticeT("savedDeckSelectionInvalid"));
+          return;
+        }
+      } catch {
+        setNotice(noticeT("preferencesSaveBeforeStartFailed"));
+      }
+    }
+    const matchSeed = normalizeMatchSeed(seed);
+    setSeed(matchSeed);
+    let deckPayload: Record<string, unknown>;
+    try {
+      deckPayload = await matchDeckPayload(matchSeed);
+    } catch {
+      setNotice(noticeT("deckNotReady"));
+      return;
+    }
+    let created: CreateMatchResponse;
+    try {
+      created = await postJson<CreateMatchResponse>("/api/matches", {
+        ...matchStart.createRequest,
+        displayName,
+        seed: matchSeed,
+        runnerDifficulty,
+        corpDifficulty,
+        ...(hasAiOpponent ? { aiPacingMode: "paced" } : {}),
+        ...(hasAiOpponent && aiTraceStartMode !== "off"
+          ? { aiTraceMode: aiTraceStartMode }
+          : {}),
+        ...(isHumanVsHuman ? { countdownSeconds } : {}),
+        isPublic,
+        settings: {
+          matchFormat: effectiveStartMatchFormat,
+          ...(effectiveStartMatchFormat !== "rules_match"
+            ? { seriesGamesPlanned }
+            : {}),
+          cardPool: matchCardPool,
+          rulesFormatId,
+          traceRulesProfile,
+          agendaPointsToWin: effectiveAgendaTarget,
+          playerClock:
+            gameMode !== "ai_vs_ai" && playerClockMode === "player_clock"
+              ? {
+                  mode: "player_clock",
+                  startingTimeMs: playerClockMinutes * 60_000,
+                  gracePeriodMs: playerClockGraceSeconds * 1000,
+                }
+              : { mode: "none" },
+        },
+        ...deckPayload,
+      });
+    } catch {
+      setNotice(noticeT("matchCreateFailed"));
+      return;
+    }
+    if (created.error) {
+      setNotice(localizedUserError(created.error));
+      return;
+    }
+    if (created.mode === "ai_vs_ai") updateLocalAiPacingMode("paced");
+    rememberDisplayName(displayName);
+    setSeed(createMatchSeed());
+    const view = transitions.openHost(created, displayName);
+    const aiTraceNotice =
+      hasAiOpponent && aiTraceStartMode !== "off"
+        ? noticeT("aiTraceActive")
+        : "";
+    const resolvedDeckNotice = created.playerView?.deckMetadata
+      ? noticeT("deckInfo", {
+          own: created.playerView.deckMetadata.own.deckName,
+          opponent: created.playerView.deckMetadata.opponent.deckName,
+        })
+      : "";
+    if (!("playerView" in view)) {
+      setNotice(
+        created.lobby?.sideAssignmentMode === "random_pending"
+          ? noticeT("lobbyCreatedRandom")
+          : noticeT("lobbyCreatedSide", {
+              side: sideLabel(created.hostSide),
+            }),
+      );
+      return;
+    }
+    setNotice(
+      created.mode === "ai_vs_ai"
+        ? noticeT("simulationReady", {
+            deckInfo: resolvedDeckNotice,
+            traceInfo: aiTraceNotice,
+          })
+        : noticeT("matchCreated", {
+            side: gameT(`side.${created.hostSide}`),
+            deckInfo: resolvedDeckNotice,
+            traceInfo: aiTraceNotice,
+          }),
+    );
+  };
+
+  const rejoinAccountPublicGame = async (entry: PublicMatchEntry) => {
+    const account = accountSession.account;
+    if (
+      entry.status !== "active" ||
+      !account ||
+      !accountSession.csrfToken ||
+      accountRejoinInFlightRef.current
+    )
+      return;
+    accountRejoinInFlightRef.current = true;
+    setAccountRejoiningMatchId(entry.matchId);
+    try {
+      const rejoined = await rejoinAccountPublicMatch({
+        matchId: entry.matchId,
+        csrfToken: accountSession.csrfToken,
+      });
+      if (rejoined.error) {
+        setNotice(localizedUserError(rejoined.error));
+        return;
+      }
+      if (!rejoined.playerView) {
+        setNotice(noticeT("resumeNotActive"));
+        return;
+      }
+      closeSocket();
+      transitions.openJoined(rejoined, account.displayName);
+      setEntryTab("play");
+      setActiveMatchWorkspace("game");
+      setNotice(noticeT("gameResumed"));
+      void refreshOpenLanMatches(true);
+    } catch {
+      setNotice(noticeT("gameResumeFailed"));
+    } finally {
+      accountRejoinInFlightRef.current = false;
+      setAccountRejoiningMatchId(null);
+    }
+  };
+
+  const joinMatch = async () => {
+    setNotice("");
+    let deckPayload: Record<string, unknown>;
+    try {
+      deckPayload = await deckPairPayload(
+        "participant_b",
+        normalizeMatchSeed(seed),
+      );
+    } catch {
+      setNotice(noticeT("deckNotReady"));
+      return;
+    }
+    let joined: JoinMatchResponse;
+    try {
+      joined = await postJson<JoinMatchResponse>(
+        `/api/matches/${encodeURIComponent(joinMatchIdTrimmed)}/join`,
+        {
+          token: joinTokenTrimmed,
+          displayName,
+          ...deckPayload,
+        },
+      );
+    } catch {
+      setNotice(noticeT("joinStartFailed"));
+      return;
+    }
+    if (joined.error) {
+      if (canJoinViaOpenLan) {
+        setNotice(noticeT("lanMatchClosed"));
+        void refreshOpenLanMatches(true);
+      } else {
+        setNotice(localizedUserError(joined.error));
+      }
+      return;
+    }
+    rememberDisplayName(displayName);
+    transitions.openJoined(joined, displayName);
+    setNotice(noticeT("joined", { side: gameT(`side.${joined.side}`) }));
+  };
+
+  return { createMatch, joinMatch, rejoinAccountPublicGame };
+}

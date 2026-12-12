@@ -1,0 +1,255 @@
+import type { ApiJoinMatchResponse as JoinMatchResponse } from "@netgrid/shared";
+import { postJson, bootstrap } from "../../lib/client-api";
+import { readLocalStorage } from "../../lib/local-storage";
+import { DISPLAY_NAME_STORAGE_KEY } from "../../lib/storage-keys";
+import {
+  persistSession,
+  clearStoredSession,
+  loadStoredSession,
+  loadRecentSession,
+  removeRecentSession,
+  type SessionInfo,
+  type RecentSessionInfo,
+} from "../../app/session-recovery";
+import {
+  joinedView,
+  type MatchFeedback,
+  type MatchTransitions,
+  type MatchView,
+} from "./match-transitions";
+
+export function matchRecovery({
+  feedback,
+  transitions,
+  session,
+  recentSession,
+  setRecentSession,
+  setConnection,
+  reconnectSocket,
+  setRecoveryTabSelected,
+  selectStartTab,
+  setEntryTab,
+  setJoinLinkInput,
+  setJoinMatchId,
+  setJoinToken,
+  setDisplayName,
+  reconnectInFlightRef,
+  sessionRef,
+}: {
+  feedback: MatchFeedback;
+  transitions: MatchTransitions;
+  session: SessionInfo | null;
+  recentSession: RecentSessionInfo | null;
+  setRecentSession: (recent: RecentSessionInfo | null) => void;
+  setConnection: (state: "offline") => void;
+  reconnectSocket: () => void;
+  setRecoveryTabSelected: (selected: boolean) => void;
+  selectStartTab: (tab: "join" | "host") => void;
+  setEntryTab: (tab: "play") => void;
+  setJoinLinkInput: (link: string) => void;
+  setJoinMatchId: (id: string) => void;
+  setJoinToken: (token: string) => void;
+  setDisplayName: (name: string) => void;
+  reconnectInFlightRef: { current: boolean };
+  sessionRef: { current: SessionInfo | null };
+}) {
+  const { noticeT, setNotice, localizedUserError } = feedback;
+  const { setSession, showView } = transitions;
+  const reconnectSession = async (
+    baseSession: SessionInfo,
+    fallbackNotice = noticeT("reconnectFailed"),
+    recovery = false,
+  ) => {
+    if (reconnectInFlightRef.current) return false;
+    reconnectInFlightRef.current = true;
+    const previous = sessionRef.current;
+    try {
+      let reconnected: JoinMatchResponse;
+      try {
+        reconnected = await postJson<JoinMatchResponse>(
+          `/api/matches/${encodeURIComponent(baseSession.matchId)}/reconnect`,
+          {
+            side: baseSession.side,
+            ...(recovery
+              ? { reconnectToken: baseSession.reconnectToken, recovery: true }
+              : {
+                  sessionToken: baseSession.sessionToken,
+                  reconnectToken: baseSession.reconnectToken,
+                }),
+            displayName: baseSession.displayName,
+          },
+        );
+      } catch {
+        if (sessionRef.current === previous) setNotice(fallbackNotice);
+        return false;
+      }
+      if (sessionRef.current !== previous) return false;
+      if (reconnected.error) {
+        setNotice(localizedUserError(reconnected.error));
+        setSession(
+          baseSession.sessionToken.trim() && baseSession.webSocketUrl.trim()
+            ? baseSession
+            : null,
+        );
+        showView(null);
+        setConnection("offline");
+        return false;
+      }
+      const nextSession = {
+        ...baseSession,
+        sessionToken: reconnected.sessionToken,
+        reconnectToken: reconnected.reconnectToken,
+        webSocketUrl: reconnected.webSocketUrl,
+      };
+      const view = joinedView(reconnected);
+      persistSession(nextSession, reconnected);
+      setSession(nextSession);
+      showView(view);
+      reconnectSocket();
+      return true;
+    } finally {
+      reconnectInFlightRef.current = false;
+    }
+  };
+
+  const reconnect = async () => {
+    if (!session || !session.reconnectToken) return;
+    await reconnectSession(session);
+  };
+
+  async function restore(stored: SessionInfo, source: "startup" | "recent") {
+    setSession(stored);
+    let view: MatchView | null;
+    try {
+      view = await bootstrap(stored);
+    } catch {
+      return failed();
+    }
+    if (!view) return failed();
+    if (sessionRef.current !== stored) return;
+    showView(view);
+    persistSession(stored, view);
+    function failed() {
+      if (sessionRef.current !== stored) return;
+      if (source === "startup" && stored.reconnectToken)
+        return reconnectSession(stored, noticeT("sessionLoadFailed"));
+      setNotice(
+        noticeT(
+          source === "startup" ? "sessionLoadFailed" : "recentLoadFailed",
+        ),
+      );
+    }
+  }
+  function restoreOnStart(url: URL) {
+    const params = url.searchParams;
+    const matchId = params.get("matchId");
+    const token = params.get("joinToken");
+    const reconnectToken = params.get("reconnectToken");
+    const reconnectSessionToken = params.get("sessionToken");
+    const reconnectSide = params.get("side");
+    const recovery = params.get("recovery") === "1";
+    const storedDisplayName = readLocalStorage(
+      DISPLAY_NAME_STORAGE_KEY,
+    )?.trim();
+    const storedSession = loadStoredSession();
+    if (
+      matchId &&
+      reconnectToken &&
+      (reconnectSide === "runner" || reconnectSide === "corp")
+    ) {
+      setEntryTab("play");
+      selectStartTab("join");
+      return reconnectSession(
+        {
+          matchId,
+          side: reconnectSide,
+          sessionToken:
+            reconnectSessionToken ||
+            (storedSession?.matchId === matchId &&
+            storedSession.side === reconnectSide
+              ? storedSession.sessionToken
+              : ""),
+          reconnectToken,
+          webSocketUrl:
+            storedSession?.matchId === matchId &&
+            storedSession.side === reconnectSide
+              ? storedSession.webSocketUrl
+              : "",
+          displayName: storedDisplayName || noticeT("you"),
+        },
+        noticeT("sessionLoadFailed"),
+        recovery,
+      );
+    }
+    if (matchId && token) {
+      if (storedSession && storedSession.matchId === matchId) {
+        setRecoveryTabSelected(true);
+        return restore(storedSession, "startup");
+      }
+      setEntryTab("play");
+      selectStartTab("join");
+      setJoinLinkInput(url.href);
+      setJoinMatchId(matchId);
+      setJoinToken(token);
+      setDisplayName(storedDisplayName || noticeT("participantB"));
+      return;
+    }
+    if (storedDisplayName) setDisplayName(storedDisplayName);
+    if (!storedSession) {
+      setRecentSession(loadRecentSession());
+      return;
+    }
+    setRecoveryTabSelected(true);
+    return restore(storedSession, "startup");
+  }
+  const resumeRecentSession = async () => {
+    if (!recentSession) return;
+    const nextSession = loadStoredSession();
+    if (
+      !nextSession ||
+      nextSession.matchId !== recentSession.matchId ||
+      nextSession.side !== recentSession.side
+    ) {
+      setEntryTab("play");
+      selectStartTab("join");
+      setJoinMatchId(recentSession.matchId);
+      setJoinToken("");
+      setNotice(noticeT("recentNeedsToken"));
+      return;
+    }
+    setRecentSession(null);
+    setNotice(noticeT("recentResuming"));
+    await restore(nextSession, "recent");
+  };
+  const reconnectFromRecentSession = () => {
+    if (!recentSession) return;
+    setEntryTab("play");
+    selectStartTab("join");
+    setJoinMatchId(recentSession.matchId);
+    setJoinToken("");
+    setNotice(noticeT("joinPrepared"));
+  };
+
+  const discardRecentSession = () => {
+    if (!recentSession) return;
+    const discardedSession = recentSession;
+    removeRecentSession(discardedSession);
+    clearStoredSession(discardedSession);
+    const nextRecentSession = loadRecentSession();
+    setRecentSession(nextRecentSession);
+    if (nextRecentSession) {
+      setRecoveryTabSelected(true);
+      setNotice(noticeT("storedDiscardedNext"));
+    } else {
+      selectStartTab("host");
+      setNotice(noticeT("storedDiscardedNone"));
+    }
+  };
+  return {
+    restoreOnStart,
+    reconnect,
+    resumeRecentSession,
+    reconnectFromRecentSession,
+    discardRecentSession,
+  };
+}

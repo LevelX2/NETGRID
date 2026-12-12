@@ -1149,6 +1149,18 @@ Startseite und laufende Partie verwenden für Katalog, Deck-Editor, Spiele, Mein
 
 ## Spielstart
 
+Die Steuerung der Partie liegt unter `apps/web/features/match-session/`.
+Die Hauptseite bindet die Eingaben, die aktuelle Sitzung und die sichtbaren
+Meldungen an die folgenden Module.
+
+- `match-entry.ts` bereitet Deckauswahl, Erstellen, Beitritt und Rückkehr über das Konto vor.
+- `match-transitions.ts` übernimmt die Serverantwort in die Sitzung. Eine ausstehende Deckübergabe führt in die Lobby. Erst mit der Spieleransicht öffnet sich das Brett. Das gilt auch bei Neuerstellung und beim nächsten Spiel einer Serie.
+- `match-recovery.ts` verarbeitet Wiederverbindungslinks vor Einladungen. Eine Einladung zur bereits gespeicherten Partie öffnet deren Sitzung. Eine andere Einladung befüllt das Beitrittsformular. Nach einem Sitzungswechsel dürfen verspätete Antworten der vorherigen Wiederherstellung keine Ansicht mehr öffnen. Dafür aktualisiert `usePlayerSession` die Sitzungsreferenz bereits beim Setzen der Sitzung.
+- `match-lifecycle.ts` steuert Abbruch, Verlassen, Aufgabe, Aufbewahrung, Neuerstellung und Serienfortsetzung. Die lokale Anzeige verarbeitet beim Abschluss nur die Antwort für die handelnde Seite. Bei der Rückkehr zur Einrichtung bleibt eine fortsetzbare Serie verfügbar.
+
+`match-flow.test.ts` prüft die Übergänge mit simulierten Serverantworten und einer von der Engine erzeugten Spielersicht.
+
+
 Die Gestaltung in `apps/web/app/styles/match-start.css` verwendet die Seitenfarben des Spielbretts für Runner und Korp. Die Startnavigation bleibt auf kleinen Bildschirmen zweizeilig. Die Kontoauswahl lädt mit `aria-busy` am Formular. Gespeicherte Einstellungen werden weiterhin automatisch angewendet und aktualisiert. Am Spielstart entfällt die dauerhafte Speicher- und Rücksetzzeile.
 
 Unter **Erweiterte Optionen** stehen die Schalter zusammen. Zeit pro Seite und Kulanz erscheinen bei aktiver Spielerzeit. Beim Ausschalten der Uhr bleiben die Werte erhalten. Die Trace-Auswahl zeigt den Modus, der Begleittext erläutert Gebote und Gleichstand.
@@ -1299,5 +1311,5 @@ Suchfeldbedienung im Firefox.
 ## Bewusst Noch Groß
 
 - Die Hauptseite hält die sichtbaren Deckslots und die Formularauswahl. Erstellen und Beitreten verwenden gemeinsam `features/match-start/resolve-match-deck-pair.ts`. Es bindet Standarddecks an die gewählte Snapshot-ID, lokale Decks an ihren Speicherstand und validierten Snapshot und Zufallsdecks an Teilnehmer, Spielseite und Seed.
-- `apps/web/app/page.tsx` koordiniert außerdem Session/Reconnect, Board, Katalog, Deckeditor, Chronik, Einstellungen und Debugansichten.
+- `apps/web/app/page.tsx` verbindet die Sitzungssteuerung mit Spielbrett, Katalog, Deckeditor, Chronik, Einstellungen und Debugansichten. Die Verarbeitung eingehender Spielereignisse und automatische Aktionen liegen weiterhin auf der Hauptseite.
 - `apps/web/app/globals.css` enthält weiterhin die meisten Feature-Regeln. Der erste Schnitt trennt nur Tokens und Basisregeln, damit die Kaskade stabil bleibt.
