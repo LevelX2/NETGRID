@@ -5905,6 +5905,12 @@ export function choiceOptionPresentationLabel(
         });
       return `[missing choice option: corp_archives_root_rez/${option.id}]`;
     }
+    case "ice_reserve_prepare":
+      if (!cardTitle) throw Error("ice_reserve_prepare_title_missing");
+      return actionPresentationText(locale, "actionPrepareIceReserve", {
+        card: cardTitle,
+      });
+    case "ice_reserve_turn":
     case "ice_reserve": {
       if (
         optionPresentation(option) === "decline" ||
@@ -5921,6 +5927,17 @@ export function choiceOptionPresentationLabel(
         typeof server !== "string"
       )
         throw Error("ice_reserve_choice_binding_missing");
+      if (choice.presentationKey === "ice_reserve_turn") {
+        const index = metadata?.iceInstallIndex;
+        if (!Number.isSafeInteger(index) || index! < 0)
+          throw Error("ice_reserve_position_missing");
+        return actionPresentationText(locale, "choiceInstallTurnIceReserve", {
+          card: cardTitle,
+          server: localizedServerDisplayLabel(server, normalizedLocale),
+          position: index! + 1,
+          credits,
+        });
+      }
       return actionPresentationText(locale, "choiceInstallIceReserve", {
         card: cardTitle,
         server: localizedServerDisplayLabel(server, normalizedLocale),
@@ -7070,6 +7087,12 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptCorpArchivesRootRez");
     case "corp_ice_rez_payment":
       return actionPresentationText(locale, "choicePromptCorpIceRezPayment");
+    case "ice_reserve_prepare":
+      return actionPresentationText(locale, "choicePromptIceReservePrepare", {
+        amount: choice.maxSelections,
+      });
+    case "ice_reserve_turn":
+      return actionPresentationText(locale, "choicePromptIceReserveTurn");
     case "ice_reserve":
       return actionPresentationText(locale, "choicePromptIceReserve");
     case "program_reserve":

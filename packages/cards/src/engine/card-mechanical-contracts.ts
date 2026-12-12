@@ -198,13 +198,17 @@ export type CardMechanicalDefinition = {
     duration: "current_run" | "current_encounter";
     visibility: "public";
   };
-  /** Public inactive ICE bound to a source, deployed at the final fort window. */
+  /** Public inactive ICE bound to an installed or scored source. */
   corpIceReserve?: {
     fromZone: "archives";
     target: "ice";
-    capacity: 1;
-    prepareActions: 1;
-    installWindow: "before_successful_run_finalizes_on_this_fort";
+    availability: "installed" | "corp_score_area";
+    preparation: "action" | "on_score";
+    capacity: number;
+    prepareActions: number;
+    installWindow:
+      | "before_successful_run_finalizes_on_this_fort"
+      | "start_of_owner_turn";
     installDiscount: number;
     onSourceLeave: "return_to_archives_faceup";
     visibility: "public";

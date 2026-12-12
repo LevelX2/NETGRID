@@ -1027,4 +1027,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1242, "prepare_next_turn_reserve_trade"],
   [1244, "abilities_activated_runner_main_draw_discard_gain"],
   [1245, "abilities_activated_corp_main_corp_draw_then_discard"],
+  [1243, "score_archives_ice_reserve"],
 ];

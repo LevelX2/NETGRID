@@ -2522,9 +2522,16 @@
       }
     },
     "details": {
-      "iceReserve_opened": "{source} : {target} peut être installé en position la plus intérieure de {server} avant l’accès.",
+      "iceReserve_preparation_opened": "{source} : des glaces des Archives peuvent être stockées face visible comme pièces de rechange inactives.",
+      "iceReserve_preparation_declined": "{source} : aucune pièce de rechange stockée.",
+      "iceReserve_score_prepared": "{source} : {target} stockée face visible comme pièce de rechange inactive.",
+      "iceReserve_turn_opened": "{source} : une pièce de rechange peut être installée au début du tour.",
+      "iceReserve_turn_declined": "{source} : aucune installation au début du tour ; les pièces de rechange restent stockées.",
+      "iceReserve_turn_installed": "{source} : {target} installée en position la plus extérieure de {server} pour {credits} crédits ; toujours dérezzée.",
+      "iceReserve_score_returned": "{source} a quitté la zone de score : {target} est retournée face visible aux Archives.",
+      "iceReserve_opened": "{source} : une pièce de rechange peut être installée en position la plus intérieure de {server} avant l’accès.",
       "iceReserve_prepared": "{source} : {target} est mis de côté face visible à {server} comme pièce de rechange inactive.",
-      "iceReserve_declined": "{source} : {target} reste une pièce de rechange ; aucune installation à {server}.",
+      "iceReserve_declined": "{source} : les pièces de rechange restent disponibles ; aucune installation à {server}.",
       "iceReserve_installed": "{source} : {target} installé en position la plus intérieure de {server} (GLACE 1) pour {credits} crédits. Le Runner s’en approche ; la GLACE reste non activée.",
       "iceReserve_returned": "{source} quitte l’installation : {target} retourne aux Archives face visible.",
       "programReserve_trade_prepared": "{source} : {target} mis de côté face visible comme pièce de rechange inactive pour {actions, plural, one {# action} other {# actions}} ; livraison au début du prochain tour du Runner.",

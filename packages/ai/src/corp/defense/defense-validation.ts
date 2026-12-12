@@ -1517,15 +1517,21 @@ function validDefenseChoiceResolution(
             "sourceStateVersion",
             "sourceCardId",
             "runId",
-            "selectedOptionId",
+            "selectedOptionIds",
             "paidCredits",
           ]),
         ) &&
         r.kind === "ice_reserve" &&
-        [r.choiceId, r.choiceSource, r.sourceCardId, r.selectedOptionId].every(
-          nonEmptyString,
-        ) &&
-        isRunId(r.runId) &&
+        [r.choiceId, r.choiceSource, r.sourceCardId].every(nonEmptyString) &&
+        Array.isArray(r.selectedOptionIds) &&
+        r.selectedOptionIds.every(nonEmptyString) &&
+        new Set(r.selectedOptionIds).size === r.selectedOptionIds.length &&
+        (r.choiceSource === "corp.ice_reserve_score"
+          ? r.runId === null
+          : r.selectedOptionIds.length === 1 &&
+            (r.choiceSource === "corp_start.ice_reserve"
+              ? r.runId === null
+              : isRunId(r.runId))) &&
         knownNonNegativeInteger(r.sourceStateVersion) &&
         knownNonNegativeInteger(r.paidCredits) &&
         Array.isArray(signal.actionIds) &&

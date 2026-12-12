@@ -1,3 +1,4 @@
+import { startScoredIceReserve } from "../install/corp-ice-reserve-lifecycle";
 import { effectiveCardHasNormalizedSubtype } from "../../ability-engine/card-implementation-modifiers";
 import { drawCorpCardsForAction } from "../hidden-zone/corp-draw-public-result";
 import { startDistinctFortIceInstall } from "../corp/scored-agenda/distinct-fort-ice-install-sequence";
@@ -805,6 +806,7 @@ export function createScoredEconomyRuntimeHosts(
             cardId,
             "on_score",
           );
+          startScoredIceReserve(state, cardId);
         },
         appendScoredAgendaStartDrawChoiceEffect: (
           cardId,

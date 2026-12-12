@@ -41,7 +41,13 @@ export type AiCardHint = AiHintOntologyExtension & {
   iceReserve?: {
     capabilityKey: Parameters<typeof canonicalCapabilityId>[1];
     installDiscount: number;
-    prepareActions: 1;
+    prepareActions: number;
+    capacity: number;
+    availability: "installed" | "corp_score_area";
+    preparation: "action" | "on_score";
+    installWindow:
+      | "before_successful_run_finalizes_on_this_fort"
+      | "start_of_owner_turn";
   };
   programReserve?: {
     capabilityKey: Parameters<typeof canonicalCapabilityId>[1];

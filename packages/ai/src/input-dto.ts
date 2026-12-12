@@ -3,6 +3,7 @@ import { sanitizeShellHardwareQuotes } from "./runner/shell-traders/shell-trader
 import { sanitizeCorpScoreDevelopmentQuote } from "./corp/score/score-development-quote";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  CORP_FORT_RUN_ICE_RESERVE_KIND,
   isRemoteServerId,
   readCorpSuccessfulRunInterventionSource,
 } from "@netgrid/shared";
@@ -4144,6 +4145,35 @@ function sanitizeVisibleChoiceRequest(
           creditCost: m.creditCost,
           amount: m.amount,
           targetServerId: m.targetServerId!,
+        };
+      }
+      const reserveChoice =
+        choice.source === "corp_start.ice_reserve" ||
+        readCorpSuccessfulRunInterventionSource(choice.source)?.kind ===
+          CORP_FORT_RUN_ICE_RESERVE_KIND;
+      if (reserveChoice && option.id !== "decline") {
+        const m = option.metadata;
+        if (
+          playerViewSide !== "corp" ||
+          choice.side !== "corp" ||
+          choice.stateVersion !== playerViewStateVersion ||
+          !isNonEmptyString(choice.sourceCardInstanceId) ||
+          !isCardDefinitionId(choice.sourceCardDefinitionId) ||
+          !isNonEmptyString(value) ||
+          typeof m?.creditCost !== "number" ||
+          !Number.isSafeInteger(m.creditCost) ||
+          m.creditCost < 0 ||
+          !isNonEmptyString(m.targetServerId) ||
+          !(
+            m.targetServerId === "new_remote" ||
+            servers.some((server) => server.id === m.targetServerId)
+          )
+        )
+          throw Error("corp_ice_reserve_option_binding_invalid");
+        metadata = {
+          ...metadata,
+          creditCost: m.creditCost,
+          targetServerId: m.targetServerId,
         };
       }
       const scoredInstallServerId = option.metadata?.targetServerId;

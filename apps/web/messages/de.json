@@ -2602,9 +2602,16 @@
       }
     },
     "details": {
-      "iceReserve_opened": "{source}: {target} kann vor dem Zugriff ganz innen an {server} installiert werden.",
+      "iceReserve_preparation_opened": "{source}: ICE aus Archives können als offene, inaktive Ersatzteile eingelagert werden.",
+      "iceReserve_preparation_declined": "{source}: Keine Ersatzteile eingelagert.",
+      "iceReserve_score_prepared": "{source}: {target} offen als inaktives Ersatzteil eingelagert.",
+      "iceReserve_turn_opened": "{source}: Zu Zugbeginn kann ein Ersatzteil installiert werden.",
+      "iceReserve_turn_declined": "{source}: Kein Einbau zu Zugbeginn; die Ersatzteile bleiben eingelagert.",
+      "iceReserve_turn_installed": "{source}: {target} für {credits} Credits ganz außen an {server} installiert; noch ungerezzt.",
+      "iceReserve_score_returned": "{source} hat den Punktebereich verlassen: {target} liegt wieder offen in Archives.",
+      "iceReserve_opened": "{source}: Ein Ersatzteil kann vor dem Zugriff ganz innen an {server} installiert werden.",
       "iceReserve_prepared": "{source}: {target} liegt an {server} offen als inaktives Ersatzteil bereit.",
-      "iceReserve_declined": "{source}: {target} bleibt als Ersatzteil bereit; kein Einbau an {server}.",
+      "iceReserve_declined": "{source}: Die Ersatzteile bleiben bereit; kein Einbau an {server}.",
       "iceReserve_installed": "{source}: {target} für {credits} Credits ganz innen an {server} installiert (ICE 1). Der Runner nähert sich dem ICE; es ist noch ungerezzt.",
       "iceReserve_returned": "{source} hat die Installation verlassen: {target} liegt wieder offen in Archives.",
       "programReserve_trade_prepared": "{source}: {target} für {actions, plural, one {# Aktion} other {# Aktionen}} offen als inaktives Ersatzteil bereitgestellt; Lieferung zu Beginn des nächsten eigenen Zuges.",

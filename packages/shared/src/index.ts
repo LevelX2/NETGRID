@@ -952,7 +952,19 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   iceMeasurementChanges?: PublicIceMeasurementChange[];
   /** Public reserve lifecycle: only the selected, openly prepared card is named. */
   iceReserveChanges?: Array<{
-    status: "opened" | "prepared" | "declined" | "installed" | "returned";
+    status:
+      | "opened"
+      | "prepared"
+      | "declined"
+      | "installed"
+      | "returned"
+      | "preparation_opened"
+      | "preparation_declined"
+      | "score_prepared"
+      | "score_returned"
+      | "turn_opened"
+      | "turn_declined"
+      | "turn_installed";
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
     serverId?: Exclude<ServerId, "new_remote">;
@@ -1285,6 +1297,8 @@ export type ChoicePresentationKey =
   | "successful_run_tag_toll"
   | "successful_run_tags_for_credits"
   | "ice_reserve"
+  | "ice_reserve_prepare"
+  | "ice_reserve_turn"
   | "program_reserve"
   | "reserve_trade"
   | "corp_hand_archive_discard"
@@ -1529,6 +1543,8 @@ export type ChoiceOption = {
     /** Corp-private Engine response for an exact temporary HQ encounter. */
     temporaryEncounterBreakQuoteJson?: string;
     targetServerId?: ServerId;
+    /** Zero-based outer installation position in the quoted destination. */
+    iceInstallIndex?: number;
     targetIcePosition?: number;
     /** Corp-private complete target set for one offered run-start overload. */
     targetCardIds?: string;

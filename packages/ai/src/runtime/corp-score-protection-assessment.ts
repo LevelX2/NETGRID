@@ -901,6 +901,19 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
     isHardEndTheRunSubroutine(subroutine) ||
     (subroutine.type === "initiate_trace" &&
       subroutine.id === card.certifiedZeroBidTraceStopId);
+  const engine = planningCardByDefinitionId(card.definitionId)?.engine;
+  // A repeated, Engine-derived packet can legitimately be empty. The catalog
+  // advertises the capability, not a guaranteed current ETR. Read the bound
+  // packet; never count outer ICE or reconstruct a subroutine in the AI.
+  const emptyDynamicPacket =
+    quote?.subroutines.length === 0 &&
+    (engine?.printedSubroutines?.length ?? 0) === 0 &&
+    engine?.modifiers?.some(
+      (modifier) =>
+        modifier.kind === "additional_subroutine" &&
+        modifier.repeat?.kind === "for_each_rezzed_installed_ice" &&
+        modifier.subroutine.kind === "end_the_run",
+    );
   if (
     subroutines.some((subroutine) => !validSubroutineIdentity(subroutine)) ||
     new Set(subroutines.map((subroutine) => subroutine.id)).size !==
@@ -909,9 +922,10 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
       (subroutine) =>
         !isAccessStop(subroutine) && !supportedSubroutine(subroutine),
     ) ||
-    // A current empty Engine packet on an overloaded source has no printed ETR.
+    // Empty maintained/dynamic Engine packets contain no current ETR.
     // Keep other catalog/profile contradictions explicitly unknown.
     (!(card.maintenance === true && quote?.subroutines.length === 0) &&
+      !emptyDynamicPacket &&
       catalogMechanicsContradictDirectSubroutines(
         definition.mechanics,
         subroutines,

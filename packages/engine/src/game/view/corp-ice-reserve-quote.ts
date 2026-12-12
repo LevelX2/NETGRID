@@ -1,4 +1,10 @@
 import {
+  ICE_RESERVE_SCORE,
+  ICE_RESERVE_TURN,
+  iceReserveInstallDestinations,
+} from "../install/corp-ice-reserve-lifecycle";
+import { cloneGameStateForAction } from "../apply-action-state";
+import {
   canonicalCapabilityId,
   engineCardByDefinitionId,
 } from "@netgrid/cards/engine";
@@ -31,7 +37,19 @@ import {
 import { buildLegalAction } from "../turn/action-builders";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
-type ProjectionOwners = {
+export type ProjectionOwners = {
+  reserveInstall: (
+    state: GameState,
+    sourceId: string,
+    id: string,
+    serverId: string,
+    action: LegalAction,
+  ) => void;
+  reserveResolve: (
+    state: GameState,
+    action: LegalAction,
+    selected: string[],
+  ) => void;
   rezRoot: (state: GameState, id: string, action: LegalAction) => void;
   installCost: (state: GameState, id: string, serverId: string) => number;
   install: (
@@ -55,9 +73,14 @@ export function visibleCorpIceReserveQuote(
   const choice = state.pendingChoice;
   const intervention =
     choice && readCorpSuccessfulRunInterventionSource(choice.source);
+  const scorePrepare =
+    action.type === "resolve_choice" && choice?.source === ICE_RESERVE_SCORE;
+  const turnInstall =
+    action.type === "resolve_choice" && choice?.source === ICE_RESERVE_TURN;
+  const lifecycle = scorePrepare || turnInstall;
   const resolve =
     action.type === "resolve_choice" &&
-    intervention?.kind === CORP_FORT_RUN_ICE_RESERVE_KIND;
+    (intervention?.kind === CORP_FORT_RUN_ICE_RESERVE_KIND || lifecycle);
   if (
     !resolve &&
     !["install_card", "rez_card", "repair_card", "trigger_ability"].includes(
@@ -73,25 +96,38 @@ export function visibleCorpIceReserveQuote(
   const sourceId = resolve ? choice!.sourceCardInstanceId! : action.source;
   const source = state.cardInstances[sourceId];
   const rule = source && corpIceReserveRule(state, sourceId);
-  if (!source || !rule) return;
-  const context: CorpIceReserveQuote["context"] = resolve
-    ? "resolve"
-    : action.type === "install_card"
-      ? "install"
-      : action.type === "rez_card"
-        ? "rez"
-        : action.type === "repair_card"
-          ? "repair"
-          : "prepare";
-  const serverId =
+  if (
+    !source ||
+    !rule ||
+    (rule.availability === "corp_score_area" &&
+      !lifecycle &&
+      action.payload?.corpIceReserveAction !== "prepare")
+  )
+    return;
+  const context: CorpIceReserveQuote["context"] = scorePrepare
+    ? "score_prepare"
+    : turnInstall
+      ? "turn_install"
+      : resolve
+        ? "resolve"
+        : action.type === "install_card"
+          ? "install"
+          : action.type === "rez_card"
+            ? "rez"
+            : action.type === "repair_card"
+              ? "repair"
+              : "prepare";
+  const sourceServerId =
     context === "install"
       ? action.payload?.serverId
       : source.zone.side === "corp" && source.zone.zone === "serverRoot"
         ? source.zone.serverId
-        : undefined;
-  if (serverId === "new_remote") return; // No current receiver at a not-yet-created fort.
+        : null;
+  const acrossForts = rule.installWindow === "start_of_owner_turn";
+  if (sourceServerId === "new_remote" && !acrossForts) return;
+  const serverId = sourceServerId === "new_remote" ? null : sourceServerId;
   if (
-    typeof serverId !== "string" ||
+    (!acrossForts && typeof serverId !== "string") ||
     action.expiresAtStateVersion !== state.stateVersion
   )
     throw Error("ice_reserve_quote_binding_invalid");
@@ -111,7 +147,11 @@ export function visibleCorpIceReserveQuote(
         .capabilityKey,
     ),
     context,
-    serverId,
+    serverId: serverId as string | null,
+    capacity: rule.capacity,
+    availability: rule.availability,
+    preparation: rule.preparation,
+    installWindow: rule.installWindow,
     installDiscount: rule.installDiscount,
     prepareActions: rule.prepareActions,
     currentCredits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
@@ -127,14 +167,42 @@ export function visibleCorpIceReserveQuote(
       : existing.length
         ? existing
         : corpIceReserveTargets(state);
+  const routes = lifecycle
+    ? choice!.options
+        .filter((o) => o.value !== "decline")
+        .flatMap((o) =>
+          scorePrepare
+            ? iceReserveInstallDestinations(state).map((d) => ({
+                targetId: String(o.value),
+                optionId: o.id,
+                serverId: d.serverId,
+              }))
+            : [
+                {
+                  targetId: String(o.value),
+                  optionId: o.id,
+                  serverId: String(o.metadata!.targetServerId),
+                },
+              ],
+        )
+    : ids.flatMap((targetId) =>
+        (acrossForts
+          ? iceReserveInstallDestinations(state).map((d) => d.serverId)
+          : [serverId as string]
+        ).map((targetServerId) => ({
+          targetId,
+          optionId: resolve
+            ? choice!.options.find((o) => o.value === targetId)!.id
+            : null,
+          serverId: targetServerId,
+        })),
+      );
   return {
     ...frame,
-    targets: ids.map((targetId) => {
-      const optionId = resolve
-        ? choice!.options.find((o) => o.value === targetId)!.id
-        : null;
+    targets: routes.map(({ targetId, optionId, serverId }) => {
       const binding = {
         targetId,
+        serverId,
         targetDefinitionId: definitionFor(state, targetId).id,
         optionId,
       };
@@ -145,6 +213,8 @@ export function visibleCorpIceReserveQuote(
         complete: false,
         reason,
       });
+      if (serverId === "new_remote")
+        return unknown("no_current_fort_to_protect");
       if (hasUnprovenInstalledRunnerVisibility(state))
         return unknown("unproven_runner_visibility");
       const definition = definitionFor(state, targetId);
@@ -153,13 +223,17 @@ export function visibleCorpIceReserveQuote(
       if (impl?.variableRez)
         return unknown("variable_rez_requires_current_window");
       const before = corpBoardRunProjection(state);
-      const projected = projectLegalActionForQuote(
-        state,
-        action,
-        resolve
-          ? { choiceId: choice!.choiceId, selectedOptionIds: [optionId!] }
-          : undefined,
-      );
+      const projected = lifecycle
+        ? cloneGameStateForAction(state)
+        : projectLegalActionForQuote(
+            state,
+            action,
+            resolve
+              ? { choiceId: choice!.choiceId, selectedOptionIds: [optionId!] }
+              : undefined,
+          );
+      if (lifecycle)
+        owners.reserveResolve(projected, structuredClone(action), [optionId!]);
       const currentCredits = state.corp.credits - projected.corp.credits;
       const afterHeadCredits = projected.corp.credits;
       const afterHeadClicks = projected.corp.clicks;
@@ -174,9 +248,12 @@ export function visibleCorpIceReserveQuote(
         JSON.stringify(projected.corp.rd) !== JSON.stringify(state.corp.rd)
       )
         return unknown("private_information_boundary");
-      let installCredits = resolve ? currentCredits : 0;
-      if (!resolve) {
-        if (!projected.cardInstances[sourceId]!.rezzed) {
+      let installCredits = resolve && !scorePrepare ? currentCredits : 0;
+      if (!resolve || scorePrepare) {
+        if (
+          rule.availability === "installed" &&
+          !projected.cardInstances[sourceId]!.rezzed
+        ) {
           const rez = quoteCorpRootRezCost(projected, sourceId);
           if (!rez.canPay) return unknown("source_rez_unfunded");
           if (
@@ -208,10 +285,14 @@ export function visibleCorpIceReserveQuote(
             projected.run
           )
             return unknown("no_current_preparation_action");
-          spendClick(projected, "corp");
+          for (let i = 0; i < rule.prepareActions; i++)
+            spendClick(projected, "corp");
           prepareCorpIceReserve(projected, sourceId, targetId);
         }
-        const server = projected.corp.servers.find((s) => s.id === serverId)!;
+        const server = iceReserveInstallDestinations(projected).find(
+          (s) => s.serverId === serverId,
+        )?.server;
+        if (!server) return unknown("installation_destination_lost");
         if (!canInstallCorpIceInServer(definition, server))
           return unknown("installation_restricted");
         // These resources expire before an unspecified future Runner turn.
@@ -227,8 +308,23 @@ export function visibleCorpIceReserveQuote(
         ));
         if (projected.corp.credits < price)
           return unknown("installation_unfunded");
-        spendCorpInstallRezCredits(projected, price);
-        owners.install(projected, targetId, serverId, structuredClone(action));
+        if (rule.installWindow === "start_of_owner_turn")
+          owners.reserveInstall(
+            projected,
+            sourceId,
+            targetId,
+            serverId,
+            structuredClone(action),
+          );
+        else {
+          spendCorpInstallRezCredits(projected, price);
+          owners.install(
+            projected,
+            targetId,
+            serverId,
+            structuredClone(action),
+          );
+        }
         if (projected.pendingChoice)
           return unknown("installation_continuation_required");
       }
@@ -244,7 +340,7 @@ export function visibleCorpIceReserveQuote(
       const rezAction = buildLegalAction(
         projected,
         "corp",
-        resolve ? "rez_ice" : "rez_card",
+        context === "resolve" ? "rez_ice" : "rez_card",
         "",
         targetId,
         costQuoteToLegalActionCosts(rez),
