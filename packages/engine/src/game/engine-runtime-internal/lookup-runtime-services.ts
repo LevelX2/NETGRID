@@ -17,8 +17,11 @@ import {
   runnerInstalledCardIds,
 } from "../state/card-server-lookup";
 import { cardCounter } from "../state/turn-flags-counters";
-import { hostedCardsOn } from "../state/zone-mutation";
-import { daemonHostedMemoryUsed } from "../install/program-replacement-memory";
+import {
+  canHostProgramOnDaemon,
+  daemonHostedMemoryUsed,
+  daemonHostingCapacity,
+} from "../install/program-replacement-memory";
 import { corpUtilityImplementationForDefinition } from "../play/corp-operation-resolution";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type {
@@ -148,79 +151,6 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
         : corpInstalledCardIds(state);
     return installed.some(
       (cardId) => definitionFor(state, cardId).id === definitionId,
-    );
-  }
-
-  function daemonHostingCapacity(definition: CardDefinition): number {
-    return Math.max(
-      0,
-      Math.floor(
-        cardImplementationForDefinitionId(definition.id)?.hostedProgramCapacity
-          ?.capacityMu ?? 0,
-      ),
-    );
-  }
-
-  function canHostProgramOnDaemon(
-    state: GameState,
-    hostId: CardInstanceId,
-    programDefinition: CardDefinition,
-    programsToTrash: readonly CardInstanceId[] = [],
-  ): boolean {
-    if (programDefinition.type !== "program") return false;
-    if (
-      new Set(programsToTrash).size !== programsToTrash.length ||
-      programsToTrash.some(
-        (cardId) =>
-          !state.runner.rig.programs.includes(cardId) ||
-          state.cardInstances[cardId]?.hostedOn !== hostId ||
-          definitionFor(state, cardId).type !== "program",
-      )
-    )
-      return false;
-    // A hosted daemon is still installed. Only direct children use its MU.
-    if (
-      !state.runner.rig.programs.includes(hostId) &&
-      !state.runner.rig.hardware.includes(hostId)
-    )
-      return false;
-    const hostDefinition = definitionFor(state, hostId);
-    if (hostDefinition.type !== "program" && hostDefinition.type !== "hardware")
-      return false;
-    const implementation = cardImplementationForDefinitionId(hostDefinition.id);
-    if (
-      implementation?.hostedProgramCapacity?.hostedProgramsAreInstalled !==
-        true ||
-      !implementation.hostedProgramCapacity.allowedCardTypes.includes("program")
-    )
-      return false;
-    const allowedProgramSubtypes =
-      implementation.hostedProgramCapacity.allowedProgramSubtypes;
-    if (
-      allowedProgramSubtypes?.length &&
-      !allowedProgramSubtypes.some((subtype) =>
-        cardHasSubtype(programDefinition, subtype),
-      )
-    )
-      return false;
-    const maxHostedPrograms =
-      implementation.hostedProgramCapacity.maxHostedPrograms;
-    if (
-      typeof maxHostedPrograms === "number" &&
-      hostedCardsOn(state, hostId).length - programsToTrash.length >=
-        maxHostedPrograms
-    )
-      return false;
-    const capacity = daemonHostingCapacity(hostDefinition);
-    if (capacity <= 0) return false;
-    return (
-      daemonHostedMemoryUsed(state, hostId) +
-        (programDefinition.memoryCost ?? 0) -
-        programsToTrash.reduce(
-          (sum, cardId) => sum + (definitionFor(state, cardId).memoryCost ?? 0),
-          0,
-        ) <=
-      capacity
     );
   }
 

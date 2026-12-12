@@ -96,16 +96,7 @@ export function visibleChoice(
       ...(choice.continuation ? { continuation: choice.continuation } : {}),
       ...(choice.continuation?.family === "runner_program_trash_before_install"
         ? {
-            programInstallMemory: programReplacementMemory(
-              state,
-              choice.continuation.sourceCardInstanceId,
-              choice.options.map(({ value }) => {
-                if (typeof value !== "string")
-                  throw Error("program_trash_install_option_missing");
-                return value;
-              }),
-              choice.continuation.hostOnCardId,
-            ),
+            programInstallMemory: programReplacementMemory(state, choice),
           }
         : {}),
       ...(choice.continuation?.family === "corp_scored_agenda_hq_shuffle"

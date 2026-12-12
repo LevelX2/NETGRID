@@ -145,7 +145,8 @@ sechs Grad Neigung vor dem sichtbaren Spielfeld. Die Handkartenzahl steht
 mittig unter dem Bogen und übernimmt die Hervorhebung der Hand bei einem
 Spielhinweis. Die Karten behalten ihre Stapelreihenfolge, sodass jede
 sichtbare Kartenkante mit der Maus erreichbar bleibt. Der Aktionsknopf sitzt
-am oberen linken Rand knapp über der Karte. Das Menü öffnet direkt darüber.
+mittig über der oberen Kante seiner Karte und folgt deren Neigung.
+Das Menü öffnet direkt darüber.
 Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.
@@ -264,10 +265,14 @@ unveränderte Aktion.
 
 Gleichnamige Hosts tragen dieselben Nummern wie im Rig. Beide Spielersichten
 zeigen auch die Gäste eines gehosteten Daemons unter ihrem direkten Host.
-Beim Programmtrash unterscheidet das Handmenü die Installation im Rig
-vom Austausch in einem bestimmten Daemon. Die Feldauswahl und der
-Kartendialog lesen aus `programInstallMemory` den Bedarf am gewählten Ziel
-und den Beitrag jeder angebotenen Karte. Eine unzureichende Auswahl zeigt
+Beim Programmtrash bietet das Handmenü die allgemeine Installation und
+den Austausch in einem bestimmten Daemon an. Die Überschrift nennt die
+Aktion mit dem Namen der Handkarte, etwa „Sukkubus installieren“.
+Bei der allgemeinen Auswahl mit fehlenden Rig-MU bestimmt die Markierung
+direkter Gäste eines einzelnen angebotenen Daemons das Austauschziel.
+„Auswahl leeren“ hebt diese Zuordnung wieder auf. Die Feldauswahl und der
+Kartendialog zeigen das Ziel und lesen aus `programInstallMemory` den Bedarf
+und den Beitrag der Karten an diesem Ziel. Eine unzureichende Auswahl zeigt
 die noch fehlenden MU und sperrt die Bestätigung. Bei Pflichtbedarf und
 erlaubter leerer Auswahl bricht „Nicht installieren“ die Installation ab.
 `features/cards/card-action-install-menu.test.tsx` prüft native und nummerierte
@@ -1070,6 +1075,8 @@ Die Gestaltung in `apps/web/app/styles/match-start.css` verwendet die Seitenfarb
 Unter **Erweiterte Optionen** stehen die Schalter zusammen. Zeit pro Seite und Kulanz erscheinen bei aktiver Spielerzeit. Beim Ausschalten der Uhr bleiben die Werte erhalten. Die Trace-Auswahl zeigt den Modus, der Begleittext erläutert Gebote und Gleichstand.
 
 Spielart und Matchformat bleiben als direkt sichtbare Auswahlleisten verfügbar.
+Die aktive Taste trägt eine leuchtende Unterkante. Ein Lichtreflex läuft beim
+Auswählen einmal über die Taste und entfällt bei reduzierter Bewegung.
 Bei Wiederholungen und Serien steht die Spielanzahl am Matchformat. Der Hinweis
 darunter erklärt, ob die Seiten und Decks gleich bleiben oder die Seiten
 wechseln. Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
@@ -1082,8 +1089,8 @@ Angemeldete Accounts erscheinen beim Erstellen und Beitreten in einer kompakten
 Zeile mit Anzeigenamen und Account-Kennzeichnung. Gäste geben ihren Namen
 im Eingabefeld ein.
 
-Beim Erstellen eines Spiels bekommt jeder primäre Deckslot eine eigene Zeile
-über die gesamte Formularbreite. Decknamen dürfen umbrechen. Deckmenüs liegen
+Beim Erstellen und Beitreten nutzt `matchStartDecks` die gesamte Formularbreite.
+Das Runner-Deck steht über dem Korp-Deck. Decknamen dürfen umbrechen. Deckmenüs liegen
 über dem Formular und passen ihre Höhe an den sichtbaren Bereich an. Die
 Runner-Auswahl öffnet bevorzugt über ihrem Feld, die Korp-Auswahl darunter.
 Bei Platzmangel wechselt das Menü die Richtung und bleibt direkt am eigenen
