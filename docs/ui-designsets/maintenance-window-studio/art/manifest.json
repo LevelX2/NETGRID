@@ -2143,6 +2143,20 @@
       "sha256": "d0f0ba235fe8a1b6a1318efacd615774a6502777110c77f0bc08318bf6eb8b0c",
       "promptFile": "nuri-fenn-parts-inspector-2d4261886fc9.prompt.txt",
       "brief": "Originale gemalte Cyberpunk-Rohillustration im annähernden 16:9-Format: älterer männlicher Teileprüfer mit breitem kantigem Gesicht, kahler Stirn, grauem Seitenhaar und dichtem Schnurrbart, Ockerschürze und petrolfarbenem Hemd. Nuri prüft ein brauchbares Modul auf einer Matte und legt mit der anderen Hand ein ausgesondertes Modul in eine offene Wiederverwendungsschale; daneben liegt ein einzelner unbeschrifteter Creditwafer. Kräftige vereinfachte Formen und warme bernsteinfarbene Beleuchtung gegen kühles Petrol, sparsame industrielle Umgebung bis in alle Ecken. Auswahl und Vergütung sind eine Bildmetapher; keine Hardwarebeschränkung oder Reparaturregel. Gesicht und Handlung liegen zentral unter der fortgesetzten Werkstattumgebung; seitliche Umgebung ist als Beschnittreserve angelegt. Rohbild visuell betrachtet, PNG-Signatur, Abmessungen und SHA-256 geprüft. Das Ressourcenfenster 676 × 528 erfordert später seitlichen Beschnitt; die tatsächliche Titelüberdeckung und der endgültige DE-/EN-Zuschnitt sind erst in der Layoutstufe zu prüfen. Keine vollständigen Kartenbilder erzeugt."
+    },
+    {
+      "id": "ersatzteilkatalog",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-8c125f12-8384-4f8b-b158-a504bb6061ea",
+      "title": {
+        "de": "Ersatzteilkatalog",
+        "en": "Spare Parts Catalogue"
+      },
+      "artifactHash": "8e41556fcf11ee23c7511d4e79ae6b82534e088998be56cd11947bac2ca56726",
+      "status": "draft",
+      "file": "ersatzteilkatalog.png",
+      "sha256": "9c752f2e4f2d36a5160e5c359cf28b405d7b3e91ff83a88d5cc31d20fbb27252",
+      "promptFile": "ersatzteilkatalog.prompt.txt",
+      "brief": "Runner-Prep: Ein aufgeschlagener bebilderter Ersatzteilkatalog markiert ein orangefarbenes Hardwaremodul; das passende reale Gerät liegt daneben zur bezahlten Installation bereit. Eigenständige gemalte Cyberpunk-Illustration mit Konzern-Noir und industrieller Werkstatt, kräftigen Kupfer-/Türkisakzenten und Aubergineschatten. Breite Rohillustration mit zentral tiefer platziertem Katalog und Modul, seitlicher Beschnittreserve und natürlich fortgesetzter Umgebung in der oberen Titelzone. Ohne Personen, Schrift, Logos oder Kartenrahmen. Motiv und Asset sind an die aktuelle Kartenrevision gebunden; vollständiger DE-/EN-Satz und Prüfung im Typrahmen folgen in der Layoutstufe."
     }
   ]
 }
