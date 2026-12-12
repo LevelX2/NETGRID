@@ -46,6 +46,61 @@ describe("AI hint ontology validation", () => {
     ).toBe(true);
   });
 
+  it("binds open ICE reserve capacity, preparation and install window to the effect", () => {
+    const reserve = {
+      capabilityId: 1,
+      installDiscount: 0,
+      prepareActions: 2,
+      capacity: 3,
+      availability: "installed",
+      preparation: "action",
+      installWindow: "before_successful_run_finalizes_on_this_fort",
+    };
+    const effect = {
+      kind: "card_recovery",
+      scope: "archives",
+      target: "open_ice_reserve",
+      resource: "cards",
+      amount: 3,
+      timing: "action",
+      iceReserve: reserve,
+    };
+    const scored = {
+      ...reserve,
+      availability: "corp_score_area",
+      preparation: "on_score",
+      prepareActions: 0,
+      installWindow: "start_of_owner_turn",
+    };
+    const onScore = { ...effect, timing: "when_scored", iceReserve: scored };
+    for (const valid of [effect, onScore])
+      expect(validateAiHintOntologyFields({ effects: [valid] }).errors).toEqual(
+        [],
+      );
+    for (const invalid of [
+      { ...effect, amount: 1 },
+      { ...effect, iceReserve: { ...reserve, capacity: 0 }, amount: 0 },
+      { ...effect, iceReserve: { ...reserve, prepareActions: -1 } },
+      { ...effect, iceReserve: { ...reserve, extra: true } },
+      { ...effect, iceReserve: { ...reserve, installWindow: "unknown" } },
+      { ...onScore, timing: "action" },
+      { ...onScore, iceReserve: { ...scored, prepareActions: 1 } },
+      { ...onScore, iceReserve: { ...scored, availability: "installed" } },
+      {
+        ...onScore,
+        iceReserve: { ...scored, installWindow: reserve.installWindow },
+      },
+    ])
+      expect(
+        validateAiHintOntologyFields({ effects: [invalid] }).errors,
+      ).toContainEqual(
+        expect.objectContaining({
+          kind: "invalid_shape",
+          path: "$.effects[0].iceReserve",
+        }),
+      );
+  });
+
   it("accepts all generated hints except the exact known asset-economy evidence debt", () => {
     const results = currentHints.map((hint) => ({
       cardId: hint.cardId,

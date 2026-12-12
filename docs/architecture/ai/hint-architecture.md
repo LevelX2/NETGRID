@@ -123,6 +123,19 @@ verschiedene Kosten; keine dieser Varianten bekommt dadurch einen Run-Ende-
 Effekt. Der konkrete LegalAction-Consumer bindet die kanonische Capability
 und die aktuelle Zahlung statt entfernte Legacy-Payload-Aliasse vorauszusetzen.
 
+Bei einer offenen ICE-Reserve aus Archives bindet der Effekt
+`open_ice_reserve` seine Kartenmenge an die Kapazität. Die Vorbereitung
+beim Werten verlangt die Wertungszone und kostet keine weitere Aktion.
+Eine Vorbereitung per Aktion verwendet die Aktionszahl aus der CardSpec.
+Nur eine installierte Quelle erlaubt das Installationsfenster unmittelbar
+vor Abschluss des erfolgreichen Runs auf dieses Fort. Der Rabatt und das
+Installationsfenster bleiben eigenständige Angaben.
+
+Bei der Stack-Suche auf die Hand beschreibt `searchToGrip` sowohl im
+Karteneffekt als auch an der einzelnen Fähigkeit, ob die Suche optional ist,
+ob der Runner die Karte vorzeigen muss, ob er mischt und ob die Karte
+installiert wird. Die Zielart allein beantwortet diese Fragen nicht.
+
 Fortweite und nach dem Score einzeln gewählte ICE-Stärkeboni erhalten getrennte
 Effektziele (`score.fort_ice_strength_modifier` beziehungsweise
 `score.selected_ice_strength_modifier`). Die kombinierte kanonische

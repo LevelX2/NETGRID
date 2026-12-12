@@ -1517,12 +1517,30 @@ function validateEffects(
       const r = effect.iceReserve;
       if (
         !isRecord(r) ||
-        Object.keys(r).length !== 3 ||
+        Object.keys(r).length !== 7 ||
         !Number.isSafeInteger(r.capabilityId) ||
         Number(r.capabilityId) <= 0 ||
         !Number.isSafeInteger(r.installDiscount) ||
         Number(r.installDiscount) < 0 ||
-        r.prepareActions !== 1 ||
+        !Number.isSafeInteger(r.prepareActions) ||
+        Number(r.prepareActions) < 0 ||
+        !Number.isSafeInteger(r.capacity) ||
+        Number(r.capacity) < 1 ||
+        (r.availability !== "installed" &&
+          r.availability !== "corp_score_area") ||
+        (r.preparation !== "action" && r.preparation !== "on_score") ||
+        (r.preparation === "on_score" &&
+          (r.availability !== "corp_score_area" || r.prepareActions !== 0)) ||
+        (r.installWindow !== "start_of_owner_turn" &&
+          !(
+            r.installWindow ===
+              "before_successful_run_finalizes_on_this_fort" &&
+            r.availability === "installed"
+          )) ||
+        effect.timing !==
+          (r.preparation === "on_score" ? "when_scored" : "action") ||
+        effect.amount !== r.capacity ||
+        effect.resource !== "cards" ||
         effect.kind !== "card_recovery" ||
         effect.scope !== "archives" ||
         effect.target !== "open_ice_reserve"
