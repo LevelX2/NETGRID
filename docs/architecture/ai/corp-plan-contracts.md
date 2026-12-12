@@ -4833,6 +4833,14 @@ separat als garantierte Konversion an dieselbe Capability gebunden; künftige
 Abrufe sind keine sofort verfügbare Liquidität. Helix R-4 ist der native
 Referenzfall für tatsächlichen Rez und anschließende Nutzung.
 
+Bei einer bereits installierten, ungeschützten Quelle darf die KI auch
+einen Rez mit ausgeglichener Bilanz als P5 einplanen. Die freien Klicks
+im aktuellen Zug müssen nach Abzug ihrer Kosten den gesamten Rez decken.
+Die Quelle muss danach weitere Erträge ermöglichen und das Fort darf
+nicht für eine Agenda reserviert sein. So kann der Runner beim nächsten
+Zug zwischen einem Run mit Trashkosten und weiterem Einkommen für die
+Corp abwägen. Bei fehlender Deckung bleibt der Rez zurückgestellt.
+
 Unbedingter Creditgewinn zu Corp-Zugbeginn wird aus dem Lifecycle als
 automatisches Einkommen projiziert. Seine vorhandene Amortisationsgrenze
 bleibt bindend: Bei Börse am Südring amortisieren drei Erträge von je einem

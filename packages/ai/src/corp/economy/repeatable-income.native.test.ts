@@ -92,15 +92,40 @@ it.each([3, 12])(
   },
 );
 
-it("keeps underfunded or immediately contestable preparation out of the selected route", () => {
+it("declines an underfunded or loss-making preparation with only two actions", () => {
   for (const [protectedFort, credits] of [
     [true, 2],
     [false, 12],
   ] as const) {
     releaseAiMatchRuntime(matchId);
-    const s = choose(initial(671, protectedFort, credits));
+    const state = initial(671, protectedFort, credits);
+    if (!protectedFort) state.corp.clicks = 2;
+    const s = choose(state);
     expect(s.action.type).not.toBe("rez_card");
   }
+});
+
+it("repays an exposed permanent source within the same idle turn and keeps it active", () => {
+  const before = initial(671, false, 12);
+  let state = before;
+  const source = choose(state);
+  expect(source.action.type).toBe("rez_card");
+  state = apply(state, source.action);
+  for (let n = 0; n < 3; n++) {
+    const payout = choose(state);
+    expect(payout.action).toMatchObject({
+      type: "activated_card_ability",
+      source: source.action.source,
+    });
+    state = apply(state, payout.action);
+  }
+  expect(state.corp.credits).toBe(15);
+  expect(state.corp.clicks).toBe(0);
+  expect(state.cardInstances[source.action.source]!.rezzed).toBe(true);
+  expect(
+    replayEvents(before, state.eventLog.slice(before.eventLog.length))
+      .actualFinalStateHash,
+  ).toBe(hashState(state));
 });
 
 it("uses the real two-credit ability after the preparatory rez", () => {
