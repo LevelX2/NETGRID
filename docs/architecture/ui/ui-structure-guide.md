@@ -1030,10 +1030,14 @@ im Eingabefeld ein.
 Beim Erstellen eines Spiels bekommt jeder primäre Deckslot eine eigene Zeile
 über die gesamte Formularbreite. Decknamen dürfen umbrechen. Deckmenüs liegen
 über dem Formular und passen ihre Höhe an den sichtbaren Bereich an. Die
-Runner-Auswahl öffnet bevorzugt oberhalb der Deckzeilen, die Korp-Auswahl
-unterhalb. Der Filter bleibt sichtbar, während die Deckliste separat scrollt.
-Vorschau und
-Deckanleitung stehen als beschriftete Symbolschaltflächen am Deck. Auf
+Runner-Auswahl öffnet bevorzugt über ihrem Feld, die Korp-Auswahl darunter.
+Bei Platzmangel wechselt das Menü die Richtung und bleibt direkt am eigenen
+Feld. Der Filter bleibt sichtbar, während die Deckliste separat scrollt.
+Ein Fokusverlust ohne neues Fokusziel darf die Auswahl per Touch nicht
+unterbrechen. Das Menü schließt bei Auswahl, Escape, Antippen außerhalb
+oder Fokuswechsel nach außen. Der mobile Gastfall steht in
+`tests/e2e/match-start-deck-groups.spec.ts`.
+Vorschau und Deckanleitung stehen als beschriftete Symbolschaltflächen am Deck. Auf
 schmalen Ansichten rückt die Deckauswahl unter ihre Beschriftung. Die Hinweise
 unter den Decks nennen zusätzliche Angaben zur KI-Deckwahl oder zum Testaufbau.
 

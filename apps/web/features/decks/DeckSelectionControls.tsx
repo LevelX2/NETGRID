@@ -98,7 +98,7 @@ function DeckSlotPicker({
   const visible = open && !disabled;
   const close = () => {
     setOpen(false);
-    triggerRef.current?.focus();
+    triggerRef.current?.focus({ preventScroll: true });
   };
 
   useLayoutEffect(() => {
@@ -143,16 +143,9 @@ function DeckSlotPicker({
           bottomEdge - heightLimit,
         ),
       );
-      // In the two primary rows, neither menu opens over the other deck picker.
-      const rows = primaryDecks?.getBoundingClientRect() ?? anchor;
-      const aboveBottom = Math.min(
-        (side === "corp" ? rows.top : anchor.top) - gap,
-        bottomEdge,
-      );
-      const belowTop = Math.max(
-        (side === "runner" ? rows.bottom : anchor.bottom) + gap,
-        topEdge,
-      );
+      // Reversing direction must keep the menu next to its own trigger.
+      const aboveBottom = Math.min(anchor.top - gap, bottomEdge);
+      const belowTop = Math.max(anchor.bottom + gap, topEdge);
       const aboveSpace = aboveBottom - topEdge;
       const belowSpace = bottomEdge - belowTop;
       const preferAbove = side === "runner" && Boolean(primaryDecks);
@@ -203,7 +196,9 @@ function DeckSlotPicker({
         (button) => button.getAttribute("aria-pressed") === "true",
       ) ?? buttons[0]
     )?.focus();
-    const dismissOutside = (event: PointerEvent) => {
+    // WebKit can blur a focused option without focusing the tapped button.
+    // Wait for an actual outside target so the button can receive its click.
+    const dismissOutside = (event: PointerEvent | FocusEvent) => {
       if (
         event.target instanceof Node &&
         !rootRef.current?.contains(event.target)
@@ -211,16 +206,17 @@ function DeckSlotPicker({
         setOpen(false);
     };
     document.addEventListener("pointerdown", dismissOutside);
-    return () => document.removeEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
+    };
   }, [disabled, visible]);
 
   return (
     <div
       className="deckSlotControl"
       ref={rootRef}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
       onKeyDown={(event) => {
         if (!visible) return;
         if (event.key === "Escape") {
