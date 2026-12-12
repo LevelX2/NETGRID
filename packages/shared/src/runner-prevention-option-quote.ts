@@ -1,5 +1,7 @@
 import type { DamageType } from "./game-types";
-import type { VisibleCard, PlayerView } from "./index";
+import type { VisibleCard } from "./visible-card";
+import type { OwnPlayerView } from "./player-board";
+import type { VisibleServers } from "./server-view";
 
 /** Conditional on this exact source payment. Packet discards, drawn identities,
  * later prevention and new Corp responses remain unchosen. */
@@ -34,9 +36,9 @@ export type RunnerPreventionOptionQuote = {
       visibleDrawTaxSourceCount: number;
       runnerRig: VisibleCard[];
       runnerTraceSupportQuote: NonNullable<
-        PlayerView["own"]["runnerTraceSupportQuote"]
+        OwnPlayerView["runnerTraceSupportQuote"]
       >;
-      servers: PlayerView["servers"];
+      servers: VisibleServers;
       currentEncounterIce?: VisibleCard;
     }
 );

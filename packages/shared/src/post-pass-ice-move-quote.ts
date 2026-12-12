@@ -1,5 +1,5 @@
 import type { CardDefinitionId, CardInstanceId } from "./identifiers";
-import type { VisibleCard } from "./index";
+import type { VisibleCard } from "./visible-card";
 
 /** Corp-private, exact current post-pass movement; no future run decision. */
 export type CorpPostPassIceMoveQuote = {

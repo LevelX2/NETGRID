@@ -1,5 +1,5 @@
-import type { LegalAction } from "./legal-actions";
-import type { PlayerView } from "./index";
+import type { VisibleRun } from "./visible-run";
+import type { ActionType, TimingPointId } from "./game-types";
 import type { RunId } from "./identifiers";
 import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 
@@ -8,9 +8,9 @@ export type RunnerRunActionQuote = {
   schemaVersion: "runner-run-action-quote-v1";
   visibility: "runner_private";
   actionId: string;
-  actionType: LegalAction["type"];
+  actionType: ActionType;
   stateVersion: number;
-  timingPoint: LegalAction["timingPoint"];
+  timingPoint: TimingPointId;
   runId: RunId;
   sourceCardInstanceId: string;
   sourceDefinitionId: number;
@@ -47,7 +47,7 @@ export type RunnerRunActionQuote = {
       runAfter: {
         badPublicityCredits: number;
         runnerRunTemporaryCredits?: NonNullable<
-          NonNullable<PlayerView["run"]>["runnerRunTemporaryCredits"]
+          VisibleRun["runnerRunTemporaryCredits"]
         >;
       };
     }

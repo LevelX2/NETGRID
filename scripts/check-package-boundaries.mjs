@@ -60,10 +60,18 @@ function runRepositoryCheck() {
     .map((file) => slash(path.relative(root, file)))
     .filter((file) => productionExtensions.has(path.extname(file)))
     .filter((file) => !/\.(test|spec)\.[^.]+$/.test(file));
-  const findings = files.flatMap((file) =>
-    boundaryFindings(file, readFileSync(path.join(root, file), "utf8")),
-  );
+  const sharedPrefix = "packages/shared/src/";
+  const shared = new Map();
+  const findings = files.flatMap((file) => {
+    const source = readFileSync(path.join(root, file), "utf8");
+    const imports = importedSpecifiers(file, source);
+    if (file.startsWith(sharedPrefix))
+      shared.set(file.slice(sharedPrefix.length), imports);
+    return boundaryFindings(file, source, imports);
+  });
   findings.push(...manifestFindings());
+  for (const cycle of sharedModuleCycles(shared))
+    findings.push(`Shared-Modulzyklus: ${cycle.join(" -> ")}`);
 
   if (findings.length > 0) {
     console.error("PACKAGE_BOUNDARIES FAIL");
@@ -72,8 +80,11 @@ function runRepositoryCheck() {
   } else console.log(`PACKAGE_BOUNDARIES OK files=${files.length}`);
 }
 
-function boundaryFindings(file, source) {
-  const imports = importedSpecifiers(file, source);
+function boundaryFindings(
+  file,
+  source,
+  imports = importedSpecifiers(file, source),
+) {
   const findings = [];
   const rule = packageRules.find((candidate) =>
     file.startsWith(candidate.prefix),
@@ -474,11 +485,36 @@ function runSelfTest() {
     ([file, source, expected]) =>
       boundaryFindings(file, source).length !== expected,
   );
+  const shared = new Map([
+    ["index.ts", 'export type { Board } from "./board";'],
+    [
+      "board.ts",
+      'import type { Card } from "./pieces/card"; export type Board = Card[];',
+    ],
+    ["pieces/card.ts", "export type Card = { title: string };"],
+  ]);
+  const cycles = () =>
+    sharedModuleCycles(
+      new Map(
+        [...shared].map(([file, source]) => [
+          file,
+          importedSpecifiers(file, source),
+        ]),
+      ),
+    );
+  if (cycles().length !== 0) failures.push(["acyclic Shared imports"]);
+  shared.set(
+    "pieces/card.ts",
+    'export type Card = { board: import("../index").Board };',
+  );
+  if (cycles().length !== 1)
+    failures.push(["Shared cycle through re-export and inline type import"]);
   if (failures.length > 0) {
     console.error("PACKAGE_BOUNDARIES SELFTEST FAIL");
     for (const [file] of failures) console.error(`- ${file}`);
     process.exitCode = 1;
-  } else console.log(`PACKAGE_BOUNDARIES SELFTEST OK cases=${cases.length}`);
+  } else
+    console.log(`PACKAGE_BOUNDARIES SELFTEST OK cases=${cases.length + 2}`);
 }
 
 function importedSpecifiers(file, source) {
@@ -557,6 +593,29 @@ function manifestFindings() {
   for (const cycle of graphCycles(graph))
     findings.push(`Workspace-Paketzyklus: ${cycle.join(" -> ")}`);
   return findings;
+}
+
+function sharedModuleCycles(modules) {
+  const graph = new Map();
+  const host = {
+    fileExists: (file) => modules.has(file),
+    readFile: () => undefined,
+  };
+  const options = {
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    allowJs: true,
+  };
+  for (const [file, imports] of modules) {
+    const edges = new Set();
+    for (const { specifier } of imports) {
+      if (!specifier?.startsWith(".")) continue;
+      const target = ts.resolveModuleName(specifier, file, options, host)
+        .resolvedModule?.resolvedFileName;
+      if (target && modules.has(target)) edges.add(target);
+    }
+    graph.set(file, edges);
+  }
+  return graphCycles(graph);
 }
 
 function graphCycles(graph) {

@@ -1,5 +1,5 @@
 // Generated from SetSpecs by scripts/generate-card-spec-import-index.mjs. Do not edit.
-import type { CardSetMetadata } from "../card-sets";
+import type { CardSetMetadata } from "../card-set-types";
 export const GENERATED_CARD_SET_METADATA = [
   {
     setId: "system",

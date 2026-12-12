@@ -1,5 +1,5 @@
 import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
-import type { VisibleCard } from "./index";
+import type { VisibleCard } from "./visible-card";
 
 /** Actor-private result of the offered canonical current-encounter action.
  * The Engine continuation still requires a fresh decision after application. */

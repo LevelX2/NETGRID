@@ -1,4 +1,4 @@
-import type { LegalAction } from "./legal-actions";
+import type { ActionType } from "./game-types";
 import type { RunId, CanonicalCapabilityId } from "./identifiers";
 
 /** Current-board, current Runner budget only. Neither future fort entry nor
@@ -18,7 +18,7 @@ export type CorpRootToHqQuote = {
   scope: "current_board_and_runner_budget_before_access_effects";
   context: "resolve" | "install" | "rez" | "repair";
   actionId: string;
-  actionType: LegalAction["type"];
+  actionType: ActionType;
   stateVersion: number;
   runId: RunId | null;
   choiceId: string | null;

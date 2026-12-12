@@ -1,5 +1,6 @@
+import type { VisibleRun } from "./visible-run";
 import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
-import type { VisibleCard } from "./index";
+import type { VisibleCard } from "./visible-card";
 /** Actor-private native alternatives. Target identities are current own cards;
  * neither future actions nor private draws are projected. */
 export type RunnerTrashPreventionQuote = {
@@ -24,9 +25,7 @@ export type RunnerTrashPreventionQuote = {
         runCredits: {
           badPublicityCredits: number;
           runnerRunTemporaryCredits?: NonNullable<
-            NonNullable<
-              import("./index").PlayerView["run"]
-            >["runnerRunTemporaryCredits"]
+            VisibleRun["runnerRunTemporaryCredits"]
           >;
         };
       }>;

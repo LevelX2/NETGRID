@@ -1,5 +1,5 @@
 import type { MatchEventId, StateHash } from "./identifiers";
-import type { PlayerView } from "./index";
+import type { PlayerView } from "./player-view";
 import type { PublicGameEvent } from "./events";
 import type { Side, TraceRulesProfile, Winner } from "./game-types";
 import type {

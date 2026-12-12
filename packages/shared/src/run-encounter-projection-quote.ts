@@ -1,4 +1,4 @@
-import type { VisibleCard } from "./index";
+import type { VisibleCard } from "./visible-card";
 
 /** Conditional contribution on the current board, before start effects, movement or opponent responses. */
 export type RunEncounterStrengthEffect = {

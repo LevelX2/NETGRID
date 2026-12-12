@@ -168,3 +168,12 @@ export type LegalActionPayload = Record<string, string | number | boolean> &
     runnerFortIceTrashRezzedIceCount?: number;
     runnerFortIceTrashTagsAdded?: number;
   };
+
+export type Cost = {
+  trashInstalledCardId?: CardInstanceId;
+  derezCardId?: CardInstanceId;
+  maintenanceSourceCardId?: CardInstanceId;
+  returnProgramToGripCardId?: CardInstanceId;
+  clicks?: number;
+  credits?: number;
+};

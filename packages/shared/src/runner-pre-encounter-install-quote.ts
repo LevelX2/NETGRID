@@ -1,5 +1,5 @@
-import type { LegalAction } from "./legal-actions";
-import type { PlayerView } from "./index";
+import type { VisibleRun } from "./visible-run";
+import type { Cost } from "./action-payload";
 import type { RunId } from "./identifiers";
 import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 
@@ -20,7 +20,7 @@ export type RunnerPreEncounterInstallQuote = {
   targetCardInstanceId: string;
   targetDefinitionId: number;
   hostCardInstanceId: string | null;
-  costs: LegalAction["costs"];
+  costs: Cost[];
 } & (
   | {
       complete: false;
@@ -30,7 +30,7 @@ export type RunnerPreEncounterInstallQuote = {
       complete: true;
       after: RunnerRunContinuationBoard;
       runAfter: Pick<
-        NonNullable<PlayerView["run"]>,
+        VisibleRun,
         "badPublicityCredits" | "runnerRunTemporaryCredits"
       >;
     }

@@ -1,38 +1,174 @@
 import type {
-  VisibleMandatoryCorpRezCosts,
-  VisibleCorpRezCostQuote,
-} from "./rez-quotes";
-import type { ChoiceOption, ChoiceRequest } from "./pending-choices";
+  RunnerDelayedInstallHardwareQuote,
+  RunnerInstalledAgendaScoreQuote,
+} from "./runner-action-quotes";
+import type { PlayerView } from "./player-view";
+import type { PlayerAction } from "./player-action";
 import type {
-  MaintenanceEntryCostDefinition,
-  PlayCostDefinition,
-  TraceSuccessEffect,
-} from "./card-definitions";
-import type {
-  VisibleEffectiveSubroutine,
-  VisibleEffectiveIceRunQuote,
-} from "./ice-quotes";
-import type {
-  LegalActionPayload,
-  RUNNER_FORT_ICE_TRASH_QUOTE_SCHEMA_VERSION,
-  RUNNER_RECYCLE_DRAW_PROJECTION_SCHEMA_VERSION,
-} from "./action-payload";
-import type { LegalAction, Cost } from "./legal-actions";
-import type { AiTurnPlanRandomDrawRecord, GameState } from "./game-state";
-import type { GameEvent, PublicGameEvent } from "./events";
-import type { CardInstance } from "./card-zones";
-import type {
-  TraceState,
-  TraceCorpPaymentSourceKind,
-  TraceRunnerPaymentSourceKind,
-} from "./trace-state";
-import type { RunState, AccessProgress } from "./run-state";
-import type {
-  DeckPublicMetadata,
-  StandardDeckGuideRef,
-  AiDifficulty,
-} from "./game-setup";
-import type { PurgeableRunnerVirusCounterType } from "./turn-state";
+  EngineRandomizedIceInstallSelectionCommand,
+  EngineRandomizedTurnPlanSelectionCommand,
+  EngineRandomizedTraceBidSelectionCommand,
+} from "./randomized-selection";
+
+export {
+  CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION,
+  CORP_OPTIONAL_REZ_CHOICE_QUOTE_KIND,
+  type CorpOptionalRezChoiceQuoteBinding,
+  type CorpOptionalRezChoiceQuote,
+  type CardToGripSearchFilter,
+  type VisibleChoiceOption,
+  type CorpIceInstallChoiceQuote,
+  type VisibleAgendaPurgeArchivesProtectionQuote,
+  type ProgramInstallMemoryTarget,
+  programInstallMemoryForSelection,
+  type VisibleChoiceRequest,
+} from "./visible-choices";
+export {
+  CORP_FORT_RUN_REZ_SUPPORT_QUOTE_SCHEMA_VERSION,
+  CORP_FORT_RUN_REZ_SUPPORT_KIND,
+  CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  type CorpSuccessfulRunInterventionKind,
+  corpSuccessfulRunInterventionSource,
+  readCorpSuccessfulRunInterventionSource,
+  type CorpFortRunRezSupportQuote,
+  CORP_SCORE_CREDIT_OUTCOME_QUOTE_SCHEMA_VERSION,
+  type CorpScoreCreditOutcomeQuote,
+  type CorpRootRezIceInstallCostQuote,
+  type CorpRootRezDiscountedIceQuote,
+  type CorpHostedCreditBankCycleQuote,
+} from "./corp-action-quotes";
+export type {
+  RunnerSuccessfulRunFortIceTrashQuote,
+  RunnerRecycleDrawProjection,
+  RunnerInstalledAgendaScoreQuote,
+  RunnerDelayedInstallHardwareQuote,
+} from "./runner-action-quotes";
+export type { PlayerAction, ReplayableEngineAction } from "./player-action";
+export {
+  ENGINE_RANDOMIZED_ICE_INSTALL_SELECTION_SCHEMA_VERSION,
+  ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION,
+  ENGINE_RANDOMIZED_TRACE_BID_SELECTION_SCHEMA_VERSION,
+  type TraceBidStakes,
+  type TraceBidBehavioralBias,
+  type EngineRandomizedTraceBidCandidate,
+  type EngineRandomizedTraceBidAssessment,
+  type EngineRandomizedSecretGuessAssessment,
+  type EngineRandomizedTraceBidSelectionRequest,
+  type EngineRandomizedTraceBidSelectionQuote,
+  type EngineRandomizedTraceBidSelectionQuoteResult,
+  type EngineRandomizedTraceBidSelectionCommand,
+  type EngineRandomizedTurnPlanCandidate,
+  type EngineRandomizedTurnPlanSelectionRequest,
+  type EngineRandomizedTurnPlanSelectionQuote,
+  type EngineRandomizedTurnPlanSelectionQuoteResult,
+  type EngineRandomizedTurnPlanSelectionCommand,
+  type EngineRandomizedIceInstallCandidate,
+  type EngineRandomizedIceInstallSelectionRequest,
+  type EngineRandomizedIceInstallSelectionQuote,
+  type EngineRandomizedIceInstallSelectionQuoteResult,
+  type EngineRandomizedIceInstallSelectionCommand,
+  type EngineRandomizedTurnPlanSelectionReceipt,
+  type EngineRandomizedIceInstallSelectionReceipt,
+  type EngineRandomizedTraceBidSelectionReceipt,
+  type EngineRandomizedIceInstallSelectionResult,
+  type EngineRandomizedTurnPlanSelectionResult,
+  type EngineRandomizedTraceBidSelectionResult,
+} from "./randomized-selection";
+export type {
+  EngineError,
+  EngineResult,
+  ApplyActionOptions,
+  ValidationResult,
+  ReplayResult,
+} from "./engine-results";
+export type {
+  CounterDisplayKind,
+  CounterUsageHint,
+  CounterCreditUse,
+  CounterCreditPoolKind,
+  CounterCreditRefreshTiming,
+  CounterCreditRefreshBehavior,
+  RunStartCreditPoolQuote,
+  CounterCreditPool,
+  CounterDisplay,
+} from "./counter-display";
+export type {
+  VisibleServerRunProhibitedStatus,
+  VisibleServerCostModifierStatus,
+  VisibleServerRunPaymentRestrictionStatus,
+  VisibleServerDuringRunIceRezSupportStatus,
+  VisibleServerStatus,
+  VisibleCorpAgendaRootPlacement,
+  VisibleCorpRemoteRezPlanning,
+} from "./server-view";
+export type {
+  VisibleCorpIcePostRezRunQuote,
+  VisibleCorpIceRezResourceExchangeQuote,
+  VisibleCorpIceRezActionResourceExchangeQuote,
+  VisibleCorpTraceIceRezQuote,
+  VisibleCorpPassTaxRezQuote,
+  VisibleCorpEncounterDefenseQuote,
+  VisibleEncounterStrengthEncounterEndCounter,
+  VisibleCorpIceCounterRepairQuote,
+  VisibleCorpEncounterStrengthPreparationQuote,
+  VisibleCorpEncounterBreakExchangeQuote,
+  VisibleCorpEncounterStrengthQuote,
+} from "./encounter-quotes";
+export type {
+  VisibleCorpIcePostInstallFortIce,
+  VisibleCorpIcePostInstallRezComposition,
+  VisibleCorpIcePostInstallFortRunQuote,
+  VisibleCorpIceSourceRezChoice,
+  VisibleCorpIcePostInstallSourceRezFortIce,
+  VisibleCorpIcePostInstallSourceRezReceipt,
+  VisibleCorpIcePostInstallSourceRezBranchesQuote,
+  CorpTemporaryIceStrengthPulseQuote,
+} from "./ice-install-projections";
+export {
+  type VisibleCorpScoreContinuationQuote,
+  CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION,
+  type CorpAgendaInstallScoreHorizonPayload,
+  CORP_COUNTER_BANK_PREPARATION_QUOTE_SCHEMA_VERSION,
+  type VisibleCorpCounterBankPreparationQuote,
+} from "./corp-score-projections";
+export type {
+  VisibleCardLifecycleMarker,
+  VisibleRunStartRandomStrengthState,
+  VisibleRunnerPaymentSupportAbility,
+  VisibleCorpArchivesRootInstallAbility,
+  VisibleAgendaStealCostQuote,
+  VisibleCard,
+} from "./visible-card";
+export type { VisibleRunnerTraceSupportQuote } from "./player-board";
+export {
+  CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION,
+  type CorpPunishRouteIncompleteReason,
+  type CorpPunishRouteStepKind,
+  type CorpPunishRouteStepRequest,
+  type CorpPunishRouteQuoteRequest,
+  type CorpPunishRouteStepQuote,
+  type CorpPunishRouteTagTriggerQuote,
+  type CorpPunishRouteTagOutcomeEnvelope,
+  type CorpPunishRouteResponsePaymentEnvelope,
+  type CorpPunishRouteDamageEnvelope,
+  type CorpPunishRouteNonDamageEnvelope,
+  type CorpPunishRouteQuote,
+  type CorpPunishRouteQuoteResult,
+  type CorpPunishRouteQuoteSet,
+} from "./corp-punish-route";
+export type {
+  VisibleTraceStartReactionQuote,
+  VisibleTraceState,
+} from "./trace-view";
+export type {
+  PlayerView,
+  CorpCurrentCentralAccessQuote,
+  CorpCentralAccessQuote,
+} from "./player-view";
+
+import type { LegalAction } from "./legal-actions";
+import type { PublicGameEvent } from "./events";
+import type { AiDifficulty } from "./game-setup";
 
 export type {
   FixedPlayCostDefinition,
@@ -131,7 +267,6 @@ export type {
 } from "./pending-choices";
 export type {
   ChoiceRequirement,
-  Cost,
   TargetRequirement,
   EncounterActionTargets,
   RunnerMaintenanceHandRepairQuote,
@@ -193,6 +328,7 @@ export {
   RUNNER_FORT_ICE_TRASH_QUOTE_SCHEMA_VERSION,
   type RunnerDrawProjection,
   type CorpZoneTransitionProjection,
+  type Cost,
   type LegalActionPayload,
 } from "./action-payload";
 export type {
@@ -209,8 +345,7 @@ export type {
   VisibleVariableCorpRezCostParameter,
   VisibleCorpRezCostQuote,
 } from "./rez-quotes";
-
-import { type CardDefinitionId, type CardInstanceId, type RunId, type TraceId, type StateHash, type CanonicalCapabilityId, type MatchEventId, isMatchEventId } from "./identifiers";
+import { type MatchEventId, isMatchEventId } from "./identifiers";
 export {
   type CardDefinitionId,
   isCardDefinitionId,
@@ -232,7 +367,7 @@ export {
   type MatchEventId,
   isMatchEventId,
 } from "./identifiers";
-import type { Side, Phase, TimingPointId, CardType, Winner, GameEndReason, CounterType, TraceRulesProfile } from "./game-types";
+import type { Side } from "./game-types";
 export {
   type Side,
   type Phase,
@@ -259,9 +394,7 @@ export type {
   RunnerTagCreditExchangeBudget,
   RunnerTagCreditExchangeOutcome,
 } from "./runner-tag-credit-exchange-quote";
-import type { CorpStartIncomeQuote } from "./corp-start-income-quote";
 export type { CorpStartIncomeQuote } from "./corp-start-income-quote";
-import type { CorpRunStartOptionQuote } from "./corp-board-run-projection";
 export type {
   CorpBoardRunProjection,
   CorpRunStartOptionQuote,
@@ -281,9 +414,7 @@ export type {
 export type { ConditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
 export type { RunnerDrawTaxQuote } from "./runner-draw-tax-quote";
 export type { RunnerRunActionQuote } from "./runner-run-action-quote";
-import type { RunnerPostPassCounterPreparation } from "./runner-post-pass-counter-preparation";
 export type { RunnerPostPassCounterPreparation } from "./runner-post-pass-counter-preparation";
-import type { CorpInstalledDrawQuote } from "./corp-installed-draw-quote";
 export type {
   CorpInstalledDrawQuote,
   CorpDrawCountFacts,
@@ -301,7 +432,6 @@ export {
   type CorpScoreDevelopmentCheckpoint,
   type CorpScoreDevelopmentQuote,
 } from "./corp-score-development-quote";
-import type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
 export type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
 export type {
   CorpAccessRecoveryQuote,
@@ -312,11 +442,7 @@ export type {
   RunnerPostPassDerezOutcome,
   RunnerPostPassDerezPreparationFacts,
 } from "./runner-post-pass-derez-quote";
-import type { RunnerProgramTrashQuote } from "./runner-program-trash-quote";
 export * from "./rules-format";
-import type { RunnerPreventionOptionQuote } from "./runner-prevention-option-quote";
-import type { RunnerRunPaymentQuote } from "./runner-run-payment-quote";
-import type { RunnerTagReceiptDamageQuote } from "./runner-tag-receipt-quote";
 export type {
   RunnerTagReceiptDamageQuote,
   RunnerTagActionQuote,
@@ -355,7 +481,6 @@ export {
 } from "./installed-breaker-counter-source";
 export type { InstalledBreakerCounterSource } from "./installed-breaker-counter-source";
 export * from "./random-purpose";
-import type { RandomDrawRecord } from "./random-purpose";
 export {
   CORP_RESTRICTED_CREDIT_ROUTE_QUOTE_VERSION,
   type CorpRestrictedCreditConsumer,
@@ -364,10 +489,7 @@ export {
   type CorpRestrictedCreditRouteResult,
   type CorpRestrictedCreditBankQuote,
 } from "./corp-restricted-credit-route";
-import type {
-  CorpRestrictedCreditRouteQuote,
-  CorpRestrictedCreditBankQuote,
-} from "./corp-restricted-credit-route";
+import type { CorpRestrictedCreditRouteQuote } from "./corp-restricted-credit-route";
 export {
   ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS,
   type AbilityPayloadDiscriminatorField,
@@ -386,11 +508,6 @@ export * from "./card-sets";
 export * from "./maintenance-window-german-terms";
 export { traceCorpPaymentBalance } from "./trace-payment-choice";
 export * from "./corp-ice-rez-payment";
-import {
-  isRemoteServerId,
-  type RemoteServerId,
-  type ServerId,
-} from "./server-ids";
 export {
   isRemoteServerId,
   type RemoteServerId,
@@ -489,149 +606,8 @@ export { CURRENT_RULES_BASELINE, type RulesBaseline } from "./baselines";
 
 export type { RunEncounterStrengthEffect } from "./run-encounter-projection-quote";
 
-export const CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION =
-  "corp-optional-rez-choice-quote-v2" as const;
-export const CORP_OPTIONAL_REZ_CHOICE_QUOTE_KIND =
-  "optional_rez_installed_corp_card_with_temporary_credits" as const;
-
-export type CorpOptionalRezChoiceQuoteBinding = {
-  schemaVersion: typeof CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION;
-  kind: typeof CORP_OPTIONAL_REZ_CHOICE_QUOTE_KIND;
-  context: "hq_to_new_remote_optional_rez";
-  choiceId: string;
-  optionId: string;
-  sourceAgendaId: CardInstanceId;
-  cardId: CardInstanceId;
-  cardDefinitionId: CardDefinitionId;
-  targetServerId: Exclude<ServerId, "new_remote">;
-  installedZone: "serverIce" | "serverRoot";
-  sequencePosition: number;
-  stateVersion: number;
-};
-
-export type CorpOptionalRezChoiceQuote = CorpOptionalRezChoiceQuoteBinding &
-  (
-    | { complete: false }
-    | {
-        complete: true;
-        cardType: "ice" | "asset" | "upgrade";
-        baseCredits: number;
-        finalCredits: number;
-        mandatoryAdditionalCosts: VisibleMandatoryCorpRezCosts;
-        reductionSourceDefinitionIds?: CardDefinitionId[];
-        increaseSourceDefinitionIds?: CardDefinitionId[];
-        temporaryCreditsAvailable: number;
-        temporaryCreditsApplied: number;
-        regularCreditsAvailable: number;
-        regularCreditsRequired: number;
-        creditPayable: boolean;
-        additionalCostsPayable: boolean;
-        affordable: boolean;
-        mandatoryContinuationComplete: boolean;
-        rezAndMandatoryContinuationExecutable: boolean;
-      }
-  );
-
-export type CardToGripSearchFilter =
-  | "program"
-  | "non_icebreaker_program"
-  | "faceup_program"
-  | "any_card";
-
-export type VisibleChoiceOption = ChoiceOption & {
-  runnerRunPaymentQuote?: RunnerRunPaymentQuote;
-  corpRunStartOptionQuote?: CorpRunStartOptionQuote;
-  runnerPreventionQuote?: RunnerPreventionOptionQuote;
-  runnerTrashPreventionQuote?: import("./runner-trash-prevention-quote").RunnerTrashPreventionQuote;
-  runnerProgramTrashQuote?: RunnerProgramTrashQuote;
-  card?: VisibleCard;
-  hqInstallRezOptionQuote?: CorpOptionalRezChoiceQuote;
-  corpIceInstallQuote?: CorpIceInstallChoiceQuote;
-  /** Public mode effects for UI presentation, without execution bindings. */
-  subroutineModePresentation?: {
-    subroutineIndex: number;
-    costs: readonly MaintenanceEntryCostDefinition[];
-    subroutine: VisibleEffectiveSubroutine;
-  };
-};
-
-/** Actor-private current choice binding for the same post-install facts used
- * by ordinary ICE installations. Projection contains only postInstall fields,
- * never a hypothetical LegalAction or a promise of future affordability. */
-export type CorpIceInstallChoiceQuote = {
-  schemaVersion: 1;
-  actionId: string;
-  stateVersion: number;
-  choiceId: string;
-  optionId: string;
-  sourceCardInstanceId: CardInstanceId;
-  sourceDefinitionId: CardDefinitionId;
-  cardId: CardInstanceId;
-  definitionId: CardDefinitionId;
-  targetServerId: ServerId;
-  installCredits: number;
-  projection: LegalActionPayload;
-};
-
 export { RUNNER_RUN_START_EXPOSURE_SOURCE } from "./runner-run-start-exposure";
-export type { RunnerRunStartExposureChoice } from "./runner-run-start-exposure";
-
-/** Engine comparison of complete, actually offered Security Purge choices.
- * Only the Corp decision adapter receives the result. */
-export type VisibleAgendaPurgeArchivesProtectionQuote = {
-  choiceId: string;
-  stateVersion: number;
-  revealedAgendaId: CardInstanceId;
-  packages: {
-    optionIds: string[];
-    archivesIce: VisibleCard[];
-    corpCreditsAfter: number;
-    corpAgendaPointsAfter: number;
-    corpClicksAfter: number;
-  }[];
-};
-
-export type ProgramInstallMemoryTarget = {
-  hostOnCardId?: CardInstanceId;
-  requiredMemoryToFree: number;
-  freedByCard: Record<CardInstanceId, number>;
-};
-
-/** Match only a destination quoted for every selected card. Never pool MU across hosts. */
-export function programInstallMemoryForSelection(
-  memory: NonNullable<VisibleChoiceRequest["programInstallMemory"]>,
-  selected: readonly CardInstanceId[],
-): ProgramInstallMemoryTarget & { selectedMemoryFreed: number } {
-  let destination: ProgramInstallMemoryTarget = memory;
-  if (selected.length && memory.daemonTargets) {
-    for (const target of memory.daemonTargets) {
-      if (selected.every((id) => Object.hasOwn(target.freedByCard, id))) {
-        destination = target;
-        break;
-      }
-    }
-  }
-  const selectedMemoryFreed = selected.reduce((sum, id) => {
-    const freed = destination.freedByCard[id];
-    if (freed === undefined) throw Error("program_install_option_memory_missing");
-    return sum + freed;
-  }, 0);
-  return { ...destination, selectedMemoryFreed };
-}
-
-export type VisibleChoiceRequest = Omit<ChoiceRequest, "side" | "options"> & {
-  side: Side;
-  programInstallMemory?: ProgramInstallMemoryTarget & {
-    daemonTargets?: (ProgramInstallMemoryTarget & {
-      hostOnCardId: CardInstanceId;
-    })[];
-  };
-  options: VisibleChoiceOption[];
-  hqAgendaShuffleCreditsPresentation?: {
-    creditPerAgendaPoint: number;
-  };
-  agendaPurgeArchivesProtectionQuote?: VisibleAgendaPurgeArchivesProtectionQuote;
-};
+export type { RunnerRunStartExposureChoice } from "./pending-choices";
 
 export type {
   CorpMaintenanceAccessFrame,
@@ -640,8 +616,8 @@ export type {
 } from "./maintenance-access-quote";
 
 export { corpInstalledCardCostQuote } from "./corp-installed-card-cost";
+export { corpAdvancementSacrificeQuote } from "./legal-actions";
 export {
-  corpAdvancementSacrificeQuote,
   type CorpAdvancementSacrificeQuote,
   type CorpAdvancementSacrificeStep,
 } from "./corp-advancement-sacrifice-quote";
@@ -651,186 +627,6 @@ export type {
   CorpAccessDamagePaymentOutcome,
 } from "./corp-access-damage-payment-quote";
 
-export const CORP_FORT_RUN_REZ_SUPPORT_QUOTE_SCHEMA_VERSION =
-  "corp-fort-run-rez-support-quote-v1" as const;
-export const CORP_FORT_RUN_REZ_SUPPORT_KIND =
-  "install_hq_ice_innermost_after_successful_run" as const;
-export const CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND =
-  "temporary_hq_ice_encounter_after_successful_run" as const;
-
-export type CorpSuccessfulRunInterventionKind =
-  | typeof CORP_FORT_RUN_REZ_SUPPORT_KIND
-  | typeof CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND;
-
-const CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE = "p3_54.delayed_success";
-
-type CorpSuccessfulRunInterventionSource = {
-  sourceCardInstanceId: CardInstanceId;
-  kind: CorpSuccessfulRunInterventionKind;
-  serverId: Exclude<ServerId, "new_remote">;
-  stateVersion: number;
-};
-
-export function corpSuccessfulRunInterventionSource(
-  binding: CorpSuccessfulRunInterventionSource,
-): string {
-  return [
-    CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE,
-    binding.sourceCardInstanceId,
-    binding.kind,
-    binding.serverId,
-    binding.stateVersion,
-  ].join(":");
-}
-
-export function readCorpSuccessfulRunInterventionSource(
-  source: string,
-): CorpSuccessfulRunInterventionSource | undefined {
-  const [family, sourceCardInstanceId, kind, serverId, version, ...extra] =
-    source.split(":");
-  if (
-    family !== CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE ||
-    !sourceCardInstanceId ||
-    (kind !== CORP_FORT_RUN_REZ_SUPPORT_KIND &&
-      kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND) ||
-    (serverId !== "hq" &&
-      serverId !== "rd" &&
-      serverId !== "archives" &&
-      !isRemoteServerId(serverId)) ||
-    version === undefined ||
-    extra.length > 0
-  )
-    return undefined;
-  const stateVersion = Number(version);
-  if (
-    !Number.isSafeInteger(stateVersion) ||
-    stateVersion < 0 ||
-    String(stateVersion) !== version
-  )
-    return undefined;
-  return { sourceCardInstanceId, kind, serverId, stateVersion };
-}
-
-/**
- * Engine-certified, actor-private support quote for rezzing a source with the
- * matching CardImplementation fort-run mechanic in the exact final run window
- * where its successful-run ICE install can matter. Hidden HQ card identities
- * are intentionally not part of this contract.
- */
-export type CorpFortRunRezSupportQuote = {
-  schemaVersion: typeof CORP_FORT_RUN_REZ_SUPPORT_QUOTE_SCHEMA_VERSION;
-  fortRunKind: CorpSuccessfulRunInterventionKind;
-  complete: true;
-  sourceCardInstanceId: CardInstanceId;
-  targetServerId: Exclude<ServerId, "new_remote">;
-  stateVersion: number;
-  actionId: string;
-  rezCredits: number;
-  /** Minimum actor-private HQ follow-up payment among the currently eligible ICE. */
-  followupCredits: number;
-  /** Existing-ICE install payment; zero for a temporary encounter. */
-  installCredits: number;
-  totalCredits: number;
-  totalCreditsPayable: boolean;
-  hasOwnHqIce: boolean;
-};
-
-export const CORP_SCORE_CREDIT_OUTCOME_QUOTE_SCHEMA_VERSION =
-  "corp-score-credit-outcome-quote-v1" as const;
-
-/** Exact current credit outcome for a deterministic direct or threshold score effect. */
-export type CorpScoreCreditOutcomeQuote = {
-  schemaVersion: typeof CORP_SCORE_CREDIT_OUTCOME_QUOTE_SCHEMA_VERSION;
-  sourceCardInstanceId: CardInstanceId;
-  stateVersion: number;
-  creditsBefore: number;
-  creditsAfter: number;
-  netCreditDelta: number;
-};
-
-/** Actor-private cost projection, conditional on a free modifier-only root rez.
- * Source location and every affected installation destination are bound separately.
- * The subsequent installation must be rediscovered and revalidated after rez.
- */
-export type CorpRootRezIceInstallCostQuote = {
-  schemaVersion: "corp-root-rez-ice-install-cost-quote-v2";
-  actionId: string;
-  sourceCardInstanceId: CardInstanceId;
-  sourceServerId: Exclude<ServerId, "new_remote">;
-  stateVersion: number;
-  installs: Array<{
-    cardInstanceId: CardInstanceId;
-    targetServerId: Exclude<ServerId, "new_remote">;
-    beforeCredits: number;
-    afterCredits: number;
-  }>;
-};
-
-/** Actor-private current approach funding, conditional on a free pure root rez.
- * The discounted ICE action is rediscovered after the actual root transition.
- */
-export type CorpRootRezDiscountedIceQuote = {
-  schemaVersion: "corp-root-rez-discounted-ice-v1";
-  actionId: string;
-  sourceCardInstanceId: CardInstanceId;
-  targetServerId: Exclude<ServerId, "new_remote">;
-  targetIceInstanceId: CardInstanceId;
-  runId: RunId;
-  stateVersion: number;
-  ordinaryCredits: number;
-  discountedCredits: number;
-  temporaryDerezAfterRun: true;
-};
-
-/** Actor-private, same-turn income from a pure load/all-cashout bank.
- * Only the head is a current LegalAction; later capabilities are requoted.
- */
-export type CorpHostedCreditBankCycleQuote = {
-  schemaVersion: "corp-hosted-credit-bank-cycle-quote-v1";
-  actionId: string;
-  sourceCardInstanceId: CardInstanceId;
-  sourceDefinitionId: CardDefinitionId;
-  sourceServerId: Exclude<ServerId, "new_remote">;
-  stateVersion: number;
-  headKind: "rez" | "load";
-  loadAbilityId: CanonicalCapabilityId;
-  cashoutAbilityId: CanonicalCapabilityId;
-  currentCredits: number;
-  currentClicks: number;
-  currentHostedCredits: number;
-  setupCreditCost: number;
-  loadCredits: number;
-  loadExecutions: number;
-  totalClickCost: number;
-  cashoutCredits: number;
-  netLiquidCreditGain: number;
-  baselineLiquidCreditGain: number;
-  extraLiquidCredits: number;
-};
-
-/** Runner-private binding of a mandatory, currently active run replacement. */
-export type RunnerSuccessfulRunFortIceTrashQuote = {
-  schemaVersion: typeof RUNNER_FORT_ICE_TRASH_QUOTE_SCHEMA_VERSION;
-  runId: RunId;
-  stateVersion: number;
-  serverId: Exclude<ServerId, "new_remote">;
-  sourceCardInstanceId: CardInstanceId;
-  rezzedIceCount: number;
-  tagsAdded: number;
-};
-
-/** Complete actor-private on-play Grip/Heap/Stack recycling, excluding the played source. */
-export type RunnerRecycleDrawProjection = {
-  schemaVersion: typeof RUNNER_RECYCLE_DRAW_PROJECTION_SCHEMA_VERSION;
-  gripBefore: number;
-  heapBefore: number;
-  stackBefore: number;
-  sourceConsumption: 1;
-  grossDrawCount: number;
-  netHandDelta: number;
-  netStackDelta: number;
-};
-
 export type { CorpDrawHorizonQuote } from "./corp-draw-horizon";
 export type { CorpActivatedDrawQuote } from "./corp-activated-draw-quote";
 export type { RunnerNormalMaintenancePreparationQuote } from "./runner-normal-maintenance-preparation-quote";
@@ -839,1995 +635,10 @@ export type {
   RunnerMaintenanceDiscountOption,
 } from "./runner-normal-maintenance-preparation-quote";
 
-export type PlayerAction = {
-  matchId: string;
-  side: Side;
-  actionId: string;
-  clientKnownStateVersion: number;
-  selectedTargets?: Record<string, string>;
-  selectedChoices?: Record<string, unknown>;
-  idempotencyKey?: string;
-};
-
-export const ENGINE_RANDOMIZED_ICE_INSTALL_SELECTION_SCHEMA_VERSION =
-  "engine-randomized-ice-install-selection-v1" as const;
-export const ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION =
-  "engine-randomized-turn-plan-selection-v1" as const;
-export const ENGINE_RANDOMIZED_TRACE_BID_SELECTION_SCHEMA_VERSION =
-  "engine-randomized-trace-bid-selection-v1" as const;
-
-export type TraceBidStakes = "low" | "normal" | "high" | "terminal";
-export type TraceBidBehavioralBias =
-  | "conservative"
-  | "normal"
-  | "aggressive"
-  | "polarized";
-
-export type EngineRandomizedTraceBidCandidate = {
-  optionId: string;
-  bid: number;
-  weight: number;
-  utility: number;
-};
-
-export type EngineRandomizedTraceBidAssessment = {
-  traceId: TraceId;
-  traceRulesProfile: TraceRulesProfile;
-  printedTrace: number;
-  effectiveTraceLimit: number;
-  currentLink: number;
-  visibleOpponentBidCapacity: number;
-  rationalTarget: number;
-  rationalRange: [number, number];
-  stakes: TraceBidStakes;
-  behavioralBias: TraceBidBehavioralBias;
-  reserveTarget: number;
-  outcomeValue: number;
-};
-
-export type EngineRandomizedSecretGuessAssessment = {
-  kind: "secret_guess";
-  policy: "uniform_access_denial_v1";
-  minimumGuess: number;
-  maximumGuess: number;
-};
-
-export type EngineRandomizedTraceBidSelectionRequest = {
-  schemaVersion: typeof ENGINE_RANDOMIZED_TRACE_BID_SELECTION_SCHEMA_VERSION;
-  matchId: string;
-  side: Side;
-  stateVersion: number;
-  timingPoint: TimingPointId;
-  actionId: string;
-  choiceId: string;
-  planStepId: string;
-  assessment:
-    | EngineRandomizedTraceBidAssessment
-    | EngineRandomizedSecretGuessAssessment;
-  candidates: EngineRandomizedTraceBidCandidate[];
-};
-
-export type EngineRandomizedTraceBidSelectionQuote =
-  EngineRandomizedTraceBidSelectionRequest & {
-    visibility: "private_to_actor";
-    complete: true;
-    candidateFingerprint: string;
-    legalAction: LegalAction;
-  };
-
-export type EngineRandomizedTraceBidSelectionQuoteResult =
-  | { ok: true; quote: EngineRandomizedTraceBidSelectionQuote }
-  | { ok: false; error: EngineError };
-
-export type EngineRandomizedTraceBidSelectionCommand = {
-  kind: "engine_randomized_trace_bid_selection";
-  quote: EngineRandomizedTraceBidSelectionQuote;
-  idempotencyKey?: string;
-};
-
-export type EngineRandomizedTurnPlanCandidate = {
-  familyKey: string;
-  lineId: string;
-  actionId: string;
-  weight: number;
-};
-
-export type EngineRandomizedTurnPlanSelectionRequest = {
-  schemaVersion: typeof ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION;
-  matchId: string;
-  side: Side;
-  stateVersion: number;
-  timingPoint: TimingPointId;
-  opportunityKey: string;
-  candidates: EngineRandomizedTurnPlanCandidate[];
-};
-
-export type EngineRandomizedTurnPlanSelectionQuote = {
-  schemaVersion: typeof ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION;
-  visibility: "private_to_actor";
-  complete: true;
-  matchId: string;
-  side: Side;
-  stateVersion: number;
-  timingPoint: TimingPointId;
-  opportunityKey: string;
-  candidates: EngineRandomizedTurnPlanCandidate[];
-  candidateFingerprint: string;
-  legalActions: LegalAction[];
-};
-
-export type EngineRandomizedTurnPlanSelectionQuoteResult =
-  | { ok: true; quote: EngineRandomizedTurnPlanSelectionQuote }
-  | { ok: false; error: EngineError };
-
-export type EngineRandomizedTurnPlanSelectionCommand = {
-  kind: "engine_randomized_turn_plan_selection";
-  quote: EngineRandomizedTurnPlanSelectionQuote;
-  idempotencyKey?: string;
-};
-
-export type EngineRandomizedIceInstallCandidate = {
-  actionId: string;
-  targetServerId: ServerId;
-};
-
-/**
- * Actor-private request for an Engine-certified choice among ICE installs that
- * the caller has already rated as a genuine near tie. Candidate order carries
- * no meaning; the Engine canonicalizes it before quoting.
- */
-export type EngineRandomizedIceInstallSelectionRequest = {
-  schemaVersion: typeof ENGINE_RANDOMIZED_ICE_INSTALL_SELECTION_SCHEMA_VERSION;
-  matchId: string;
-  side: "corp";
-  stateVersion: number;
-  timingPoint: TimingPointId;
-  planStepId: string;
-  candidates: EngineRandomizedIceInstallCandidate[];
-};
-
-/**
- * Actor-private and state-bound. `candidateFingerprint` is a collision-free,
- * versioned canonical serialization rather than a lossy hash.
- */
-export type EngineRandomizedIceInstallSelectionQuote = {
-  schemaVersion: typeof ENGINE_RANDOMIZED_ICE_INSTALL_SELECTION_SCHEMA_VERSION;
-  visibility: "private_to_actor";
-  complete: true;
-  matchId: string;
-  side: "corp";
-  stateVersion: number;
-  timingPoint: TimingPointId;
-  planStepId: string;
-  candidates: EngineRandomizedIceInstallCandidate[];
-  candidateFingerprint: string;
-  legalActions: LegalAction[];
-};
-
-export type EngineRandomizedIceInstallSelectionQuoteResult =
-  | {
-      ok: true;
-      quote: EngineRandomizedIceInstallSelectionQuote;
-    }
-  | {
-      ok: false;
-      error: EngineError;
-    };
-
-/**
- * Replayable command. Applying it must re-quote every candidate before the
- * Engine consumes randomness.
- */
-export type EngineRandomizedIceInstallSelectionCommand = {
-  kind: "engine_randomized_ice_install_selection";
-  quote: EngineRandomizedIceInstallSelectionQuote;
-  idempotencyKey?: string;
-};
-
-export type ReplayableEngineAction =
-  | PlayerAction
-  | EngineRandomizedIceInstallSelectionCommand
-  | EngineRandomizedTurnPlanSelectionCommand
-  | EngineRandomizedTraceBidSelectionCommand;
-
-export type EngineRandomizedTurnPlanSelectionReceipt = {
-  schemaVersion: typeof ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION;
-  visibility: "private_to_actor";
-  matchId: string;
-  side: Side;
-  stateVersionBefore: number;
-  stateVersionAfter: number;
-  timingPoint: TimingPointId;
-  opportunityKey: string;
-  candidateFingerprint: string;
-  selectedCandidate: EngineRandomizedTurnPlanCandidate;
-  selectedLegalAction: LegalAction;
-  randomDraw: AiTurnPlanRandomDrawRecord;
-};
-
-export type EngineRandomizedIceInstallSelectionReceipt = {
-  schemaVersion: typeof ENGINE_RANDOMIZED_ICE_INSTALL_SELECTION_SCHEMA_VERSION;
-  visibility: "private_to_actor";
-  matchId: string;
-  side: "corp";
-  stateVersionBefore: number;
-  stateVersionAfter: number;
-  timingPoint: TimingPointId;
-  planStepId: string;
-  candidateFingerprint: string;
-  selectedCandidate: EngineRandomizedIceInstallCandidate;
-  selectedLegalAction: LegalAction;
-  randomDraw: RandomDrawRecord;
-};
-
-export type EngineRandomizedTraceBidSelectionReceipt = {
-  schemaVersion: typeof ENGINE_RANDOMIZED_TRACE_BID_SELECTION_SCHEMA_VERSION;
-  visibility: "private_to_actor";
-  matchId: string;
-  side: Side;
-  stateVersionBefore: number;
-  stateVersionAfter: number;
-  timingPoint: TimingPointId;
-  actionId: string;
-  choiceId: string;
-  planStepId: string;
-  assessment: EngineRandomizedTraceBidSelectionRequest["assessment"];
-  candidateFingerprint: string;
-  selectedCandidate: EngineRandomizedTraceBidCandidate;
-  selectedLegalAction: LegalAction;
-  randomDraw: RandomDrawRecord | AiTurnPlanRandomDrawRecord;
-};
-
-export type EngineError = {
-  code:
-    | "ERR_STALE_STATE"
-    | "ERR_WRONG_SIDE"
-    | "ERR_UNKNOWN_ACTION"
-    | "ERR_INVALID_TARGET"
-    | "ERR_CANNOT_PAY_COST"
-    | "ERR_INVALID_CHOICE"
-    | "ERR_INVARIANT_FAILED";
-  message: string;
-};
-
-export type EngineResult =
-  | {
-      ok: true;
-      state: GameState;
-      event: GameEvent;
-      publicEvents: PublicGameEvent[];
-      stateHash: StateHash;
-    }
-  | {
-      ok: false;
-      error: EngineError;
-      state: GameState;
-    };
-
-export type EngineRandomizedIceInstallSelectionResult =
-  | (Extract<EngineResult, { ok: true }> & {
-      receipt: EngineRandomizedIceInstallSelectionReceipt;
-    })
-  | Extract<EngineResult, { ok: false }>;
-
-export type EngineRandomizedTurnPlanSelectionResult =
-  | (Extract<EngineResult, { ok: true }> & {
-      receipt: EngineRandomizedTurnPlanSelectionReceipt;
-    })
-  | Extract<EngineResult, { ok: false }>;
-
-export type EngineRandomizedTraceBidSelectionResult =
-  | (Extract<EngineResult, { ok: true }> & {
-      receipt: EngineRandomizedTraceBidSelectionReceipt;
-    })
-  | Extract<EngineResult, { ok: false }>;
-
-export type ApplyActionOptions = {
-  publicEventsMode?: "history" | "latest";
-};
-
-export type ValidationResult = {
-  ok: boolean;
-  errors: string[];
-};
-
-export type ReplayResult = {
-  ok: boolean;
-  state: GameState;
-  expectedFinalStateHash?: StateHash;
-  actualFinalStateHash: StateHash;
-  errors: string[];
-};
-
-export type CounterDisplayKind =
-  | "advancement"
-  | "stored_credits"
-  | "recurring_credit"
-  | "virus"
-  | "trace"
-  | "shell"
-  | "damage_prevention"
-  | "bad_publicity"
-  | "restricted_pool"
-  | "generic_counter";
-
-export type CounterUsageHint =
-  | "spendable"
-  | "refreshing"
-  | "score_modifier"
-  | "status_marker";
-
-export type CounterCreditUse =
-  | "rez_ice"
-  | "using_icebreaker_during_run"
-  | "using_icebreaker_during_run_non_noisy"
-  | "using_killer_during_run"
-  | "increase_link"
-  | "trash_nodes"
-  | "trash_upgrades"
-  | "install_programs"
-  | "remove_tags"
-  | "play_events"
-  | "normal_maintenance";
-
 export { runnerMaintenancePayment } from "./runner-maintenance-payment";
 export type { RunnerMaintenancePayment } from "./runner-maintenance-payment";
 
-export type CounterCreditPoolKind =
-  | "stored_credit"
-  | "restricted_credit"
-  | "recurring_credit";
-
-export type CounterCreditRefreshTiming = "start_of_runner_turn" | "run_start";
-
-export type CounterCreditRefreshBehavior =
-  | "refill_to_capacity_if_used"
-  | "replace_spent_credits"
-  | "reset_to_capacity";
-
-export type RunStartCreditPoolQuote = {
-  sourceCardInstanceId: CardInstanceId;
-  sourceDefinitionId: CardDefinitionId;
-  stateVersion: number;
-  assumption: "next_run_starts_with_source_active";
-  amount: number;
-};
-
-export type CounterCreditPool = {
-  kind: CounterCreditPoolKind;
-  expires?: "run_end";
-  /** Conditional Engine result, published only outside a running run. */
-  runStartQuote?: RunStartCreditPoolQuote;
-  /** The owner has withheld this source from current and future payment budgets. */
-  reserved?: true;
-  capacity?: number;
-  uses?: readonly CounterCreditUse[];
-  requireHostedBreakerForIcebreakerUse?: true;
-  requireSelfBreakerForIcebreakerUse?: true;
-  refresh?: {
-    timing: CounterCreditRefreshTiming;
-    behavior: CounterCreditRefreshBehavior;
-    /** Exact public replacement receipt; required for replace_spent_credits. */
-    pendingReplacement?: number;
-  };
-};
-
-export type CounterDisplay = {
-  id: string;
-  amount: number;
-  displayKind: CounterDisplayKind;
-  label: string;
-  ariaLabel: string;
-  counterType?: CounterType;
-  usageHint?: CounterUsageHint;
-  creditPool?: CounterCreditPool;
-};
-
-export type VisibleServerRunProhibitedStatus = {
-  id: string;
-  kind: "run_prohibited";
-  scope: "target_server";
-  reason:
-    | "required_corp_activity_during_latest_corp_turn_missing"
-    | "access_prohibition_until_turn_end";
-  targetServerId: Exclude<ServerId, "new_remote">;
-  /** Central access effects disclose their definition, never a hidden zone handle. */
-  sourceCardInstanceId?: CardInstanceId;
-  sourceDefinitionId?: CardDefinitionId;
-  sourceAbilityId: string;
-  sourceTitle: string;
-  sourceSide: "corp";
-};
-
-export type VisibleServerCostModifierStatus = {
-  id: string;
-  kind: "cost_modifier";
-  scope: "target_server";
-  costKind: "corp_ice_install";
-  operation: "increase" | "reduce";
-  amount: number;
-  targetServerId: Exclude<ServerId, "new_remote">;
-  sourceCardInstanceId: CardInstanceId;
-  sourceTitle: string;
-  sourceSide: Side;
-};
-
-export type VisibleServerRunPaymentRestrictionStatus = {
-  id: string;
-  kind: "run_payment_restriction";
-  scope: "target_server";
-  restriction: "runner_stealth_bit_payment_sources";
-  targetServerId: Exclude<ServerId, "new_remote">;
-  sourceCardInstanceId: CardInstanceId;
-  sourceTitle: string;
-  sourceSide: "corp";
-};
-
-/** Public, server-scoped permission for a Corp to rez an unrezzed ICE during a run. */
-export type VisibleServerDuringRunIceRezSupportStatus = {
-  id: string;
-  kind: "during_run_ice_rez_support";
-  scope: "target_server";
-  costModel: "half_rez_cost_rounded_down";
-  target: "unrezzed_ice_on_this_fort";
-  limit: "once_per_run_per_source";
-  targetServerId: Exclude<ServerId, "new_remote">;
-  sourceCardInstanceId: CardInstanceId;
-  sourceTitle: string;
-  sourceSide: "corp";
-};
-
-export type VisibleServerStatus =
-  | VisibleServerRunProhibitedStatus
-  | VisibleServerCostModifierStatus
-  | VisibleServerRunPaymentRestrictionStatus
-  | VisibleServerDuringRunIceRezSupportStatus;
-
-/**
- * Engine-certified run projection for one currently unrezzed, installed ICE
- * after a fixed rez in the current board state. Normally Corp-private; the
- * Runner receives it only on run.approachedIce during that ICE's expose
- * viewing continuation, after its identity was shown by the Engine.
- *
- * Incomplete quotes intentionally expose no projected run effect. Consumers
- * must not reconstruct it from printed definitions, card text, or AI hints.
- */
-export type VisibleCorpIcePostRezRunQuote =
-  | {
-      context: "installed_post_rez";
-      cardId: CardInstanceId;
-      iceDefinitionId: CardDefinitionId;
-      targetServerId: Exclude<ServerId, "new_remote">;
-      projectedServerId: Exclude<ServerId, "new_remote">;
-      expiresAtStateVersion: number;
-      complete: false;
-      reason:
-        | "rez_payment_choice_required"
-        | "variable_rez_choice_required"
-        | "on_rez_lifecycle_projection_required"
-        | "active_run_context"
-        | "effective_run_projection_unavailable";
-    }
-  | {
-      context: "installed_post_rez";
-      cardId: CardInstanceId;
-      iceDefinitionId: CardDefinitionId;
-      targetServerId: Exclude<ServerId, "new_remote">;
-      projectedServerId: Exclude<ServerId, "new_remote">;
-      expiresAtStateVersion: number;
-      complete: true;
-      effectiveRunQuote: VisibleEffectiveIceRunQuote;
-      /** Fixed inner-ICE continuation after this run's outer bypass soak. */
-      bypassContinuation?: {
-        runId: RunId;
-        outerIceId: CardInstanceId;
-        rezCredits: number;
-      };
-      /** Marginal fixed inner ICE if the intervening outer layers stay unrezzed. */
-      unrezzedOuterContinuation?: {
-        runId: RunId;
-        skippedIceIds: CardInstanceId[];
-        assumption: "outer_ice_remain_unrezzed";
-      };
-      /** Canonical public Corp credit-only lifecycle outcome before rez payment. */
-      creditGainOnRez?: {
-        creditsBefore: number;
-        creditGain: number;
-        creditsAfter: number;
-      };
-      /** One optional paid ETR at the next encounter; never a free rez effect. */
-      paidEncounterDefense?: {
-        creditCost: number;
-        exchange: VisibleCorpIceRezResourceExchangeQuote;
-      };
-    };
-
-/** One exact layer on the post-install board. Unrezzed layers are independent
- * fixed-rez branches, never a claim that all layers can be rezzed together. */
-export type VisibleCorpIcePostInstallFortIce = VisibleCard & {
-  known: true;
-  definitionId: CardDefinitionId;
-  type: "ice";
-} & (
-    | {
-        rezzed: true;
-        effectiveRunQuote: VisibleEffectiveIceRunQuote;
-      }
-    | {
-        rezzed: false;
-        effectivePostRezRunQuote: Extract<
-          VisibleCorpIcePostRezRunQuote,
-          { complete: true }
-        >;
-        effectiveRezCostQuote: Extract<
-          VisibleCorpRezCostQuote,
-          { complete: true; costKind: "fixed" }
-        >;
-      }
-  );
-
-/** Engine proof about these exact fixed layer branches, not a payment plan. */
-export type VisibleCorpIcePostInstallRezComposition =
-  | { status: "independent_fixed_branches" }
-  | {
-      status: "not_certified";
-      reason:
-        | "relative_ice_dependency"
-        | "rez_lifecycle_dependency"
-        | "modifier_dependency"
-        | "additional_rez_cost_dependency"
-        | "unmodeled_card_mechanics"
-        | "unmodeled_state_dependency"
-        | "hidden_background_source"
-        | "non_fixed_run_facts";
-    };
-
-/**
- * Corp-private complete fort projection after this exact outer ICE install.
- * Every layer is recomputed on the same post-install board, including hidden
- * Corp ICE. Variable rez choices and unsupported projections remain incomplete;
- * consumers must never substitute the current board's older layer quotes.
- */
-export type VisibleCorpIcePostInstallFortRunQuote = {
-  schemaVersion: 1;
-  context: "post_install_fort";
-  actionId: string;
-  cardId: CardInstanceId;
-  iceDefinitionId: CardDefinitionId;
-  targetServerId: ServerId;
-  projectedServerId: Exclude<ServerId, "new_remote">;
-  expiresAtStateVersion: number;
-  /** Canonical server order, innermost to outermost, including the new ICE. */
-  iceOrder: CardInstanceId[];
-} & (
-  | {
-      complete: true;
-      ice: VisibleCorpIcePostInstallFortIce[];
-      rezComposition: VisibleCorpIcePostInstallRezComposition;
-    }
-  | {
-      complete: false;
-      unavailableIceId: CardInstanceId | null;
-      reason:
-        | "ice_identity_unavailable"
-        | "variable_rez_choice_required"
-        | "rez_payment_choice_required"
-        | "on_rez_lifecycle_projection_required"
-        | "on_install_lifecycle_projection_required"
-        | "install_payment_projection_unavailable"
-        | "install_trigger_projection_required"
-        | "active_run_context"
-        | "hidden_background_source"
-        | "pending_choice"
-        | "rez_cost_projection_unavailable"
-        | "effective_run_projection_unavailable";
-    }
-);
-
-/** Corp-private current-action projection. Never forwarded into PublicEvents. */
-export type VisibleCorpIceSourceRezChoice =
-  | { kind: "x_strength"; value: number }
-  | { kind: "paid_end_the_run_subroutines"; subroutineCount: number }
-  | { kind: "alternate_subtype"; selectedSubtypes: string[] };
-
-export type VisibleCorpIcePostInstallSourceRezFortIce = VisibleCard & {
-  known: true;
-  definitionId: CardDefinitionId;
-  type: "ice";
-  rezzed: true;
-  effectiveRunQuote: VisibleEffectiveIceRunQuote;
-};
-
-/** Receipt is bound to the current install, never to an invented future action. */
-export type VisibleCorpIcePostInstallSourceRezReceipt = {
-  actionId: string;
-  cardId: CardInstanceId;
-  iceDefinitionId: CardDefinitionId;
-  targetServerId: ServerId;
-  projectedServerId: Exclude<ServerId, "new_remote">;
-  expiresAtStateVersion: number;
-  credits: number;
-  mandatoryAdditionalCosts: VisibleMandatoryCorpRezCosts;
-  /** null is exclusively the fixed-price branch, never a chosen variable. */
-  variableRezChoice: VisibleCorpIceSourceRezChoice | null;
-};
-
-/** Separate bounded future branches: install, then exactly one source rez.
- * Other ICE must already be rezzed. The explicit funding precondition is not
- * an assertion that the Corp can currently afford or has executed that rez. */
-export type VisibleCorpIcePostInstallSourceRezBranchesQuote = {
-  schemaVersion: 1;
-  context: "post_install_source_rez_branches";
-  actionId: string;
-  cardId: CardInstanceId;
-  iceDefinitionId: CardDefinitionId;
-  targetServerId: ServerId;
-  projectedServerId: Exclude<ServerId, "new_remote">;
-  expiresAtStateVersion: number;
-  iceOrder: CardInstanceId[];
-} & (
-  | {
-      complete: true;
-      /** Actual paid install snapshot; only the source remains unrezzed. */
-      installedIce: Array<
-        | VisibleCorpIcePostInstallSourceRezFortIce
-        | (VisibleCard & {
-            known: true;
-            definitionId: CardDefinitionId;
-            type: "ice";
-            rezzed: false;
-          })
-      >;
-      branches: Array<{
-        sourceRez: VisibleCorpIcePostInstallSourceRezReceipt;
-        funding: {
-          kind: "minimum_credit_precondition";
-          availableCreditsAfterInstall: number;
-          requiredAdditionalCredits: number;
-          creditsBeforeSourceRez: number;
-          creditsAfterSourceRez: number;
-          creditGainOnSourceRez: number;
-        };
-        ice: VisibleCorpIcePostInstallSourceRezFortIce[];
-      }>;
-    }
-  | {
-      complete: false;
-      unavailableIceId: CardInstanceId | null;
-      reason:
-        | Extract<
-            VisibleCorpIcePostInstallFortRunQuote,
-            { complete: false }
-          >["reason"]
-        | "other_ice_unrezzed"
-        | "source_variable_rez_required"
-        | "mandatory_rez_cost_projection_required"
-        | "unsupported_source_branch";
-    }
-);
-
-/** Corp-private current-action projection. Never forwarded into PublicEvents. */
-export type CorpTemporaryIceStrengthPulseQuote = {
-  schemaVersion: 1;
-  kind: "prepare_rez" | "activate";
-  stateVersion: number;
-  actionId: string;
-  sourceCardInstanceId: CardInstanceId;
-  sourceDefinitionId: CardDefinitionId;
-  targetIceInstanceId: CardInstanceId | null;
-  targetServerId: Exclude<ServerId, "new_remote"> | null;
-  capabilityKey: string;
-  sourceTrashed: true;
-  expires: "turn_end";
-  turnSerial: number;
-  pulseCredits: number;
-  sourceRezCredits: number;
-} & (
-  | { complete: false; reason: string }
-  | {
-      complete: true;
-      iceRezCredits: number;
-      corpCreditsAfterDefense: number;
-      corpAgendaPointsAfterDefense: number;
-      remoteProgramAgendaCanEndGameAfterAccess: boolean;
-      beforeIce: VisibleCard;
-      afterIce: VisibleCard;
-    }
-);
-
-/**
- * Engine-certified current-run resource exchange for a legal Corp ICE rez.
- *
- * The quote deliberately stays side-safe: it may only describe an installed
- * Runner card that is already visible to the Corp. An incomplete quote carries
- * no inferred cost or effect, so consumers cannot fall back to printed card
- * data or card hints.
- */
-export type VisibleCorpIceRezResourceExchangeQuote =
-  | {
-      context: "installed";
-      cardId: CardInstanceId;
-      targetServerId: Exclude<ServerId, "new_remote">;
-      projectedServerId: Exclude<ServerId, "new_remote">;
-      expiresAtStateVersion: number;
-      complete: false;
-      reason:
-        | "not_current_approached_ice"
-        | "current_encounter_bypassed"
-        | "effective_run_projection_unavailable"
-        | "no_hard_end_the_run_subroutine"
-        | "unsupported_encounter_cost_projection"
-        | "visible_runner_break_projection_unknown";
-    }
-  | {
-      context: "installed";
-      cardId: CardInstanceId;
-      targetServerId: Exclude<ServerId, "new_remote">;
-      projectedServerId: Exclude<ServerId, "new_remote">;
-      expiresAtStateVersion: number;
-      complete: true;
-      hardEndTheRunSubroutineCount: number;
-      runnerBreak: {
-        breakerCardId: CardInstanceId;
-        breakerDefinitionId: CardDefinitionId;
-        requiredCredits: number;
-        pumpCredits: number;
-        breakCredits: number;
-        breakUses: number;
-        /** Unrestricted credits required after current run-only pools apply. */
-        normalCreditsRequired: number;
-        /** Current run-only or restricted credits applied before that amount. */
-        nonNormalRunCreditsApplied: number;
-        canPayFromCurrentCredits: boolean;
-        paymentEvidenceSource: "engine_icebreaker_ability";
-        consumedCards: Array<{
-          cardId: CardInstanceId;
-          definitionId: CardDefinitionId;
-          kind: "trash_at_run_end_after_break";
-          evidenceSource: "engine_icebreaker_ability";
-        }>;
-        randomConsequences?: Array<{
-          cardId: CardInstanceId;
-          definitionId: CardDefinitionId;
-          kind: "post_encounter_self_trash_check";
-          numerator: number;
-          denominator: number;
-          evidenceSource: "engine_icebreaker_ability";
-        }>;
-      };
-      runnerBreakUnavailable?: never;
-    }
-  | {
-      context: "installed";
-      cardId: CardInstanceId;
-      targetServerId: Exclude<ServerId, "new_remote">;
-      projectedServerId: Exclude<ServerId, "new_remote">;
-      expiresAtStateVersion: number;
-      complete: true;
-      hardEndTheRunSubroutineCount: number;
-      runnerBreak?: never;
-      runnerBreakUnavailable: {
-        reason: "no_visible_eligible_breaker";
-        evidenceSource: "engine_icebreaker_ability";
-      };
-    };
-
-export type VisibleCorpIceRezActionResourceExchangeQuote = {
-  actionId: string;
-  quote: VisibleCorpIceRezResourceExchangeQuote;
-};
-
-/** Exact current trace defense after the action-bound ICE rez. */
-export type VisibleCorpTraceIceRezQuote = {
-  actionId: string;
-  sourceCardInstanceId: CardInstanceId;
-  targetServerId: Exclude<ServerId, "new_remote">;
-  stateVersion: number;
-  runId: RunId;
-  rezCredits: number;
-  variableValue?: number;
-  corpBid: 0;
-  corpTraceStrength: number;
-  maximumRunnerTraceStrength: number;
-  runnerCanBreak: boolean;
-  guaranteedRunEnd: boolean;
-};
-
-export type VisibleCorpPassTaxRezQuote = {
-  actionId: string;
-  sourceCardInstanceId: CardInstanceId;
-  targetServerId: Exclude<ServerId, "new_remote">;
-  stateVersion: number;
-  runId: RunId;
-  rezCredits: number;
-  creditsPerPass: number;
-  remainingPasses: number;
-  remainingPassCredits: number;
-  runnerSpendableCredits: number;
-};
-
-/** Exact legal paid ETR addition and the visible response to its new subroutine. */
-export type VisibleCorpEncounterDefenseQuote =
-  | {
-      kind: "add_end_the_run";
-      actionId: string;
-      creditCost: number;
-      existingUnbrokenEndTheRunCount: number;
-      exchange: VisibleCorpIceRezResourceExchangeQuote;
-    }
-  | VisibleCorpEncounterStrengthQuote;
-
-/** Encounter-end consequence; the marker applies if its exact ICE remains installed. */
-export type VisibleEncounterStrengthEncounterEndCounter = {
-  counterType: "strain";
-  amount: number;
-  counterEffect: {
-    kind: "ice_strength";
-    amountPerCounter: number;
-    minimumStrength: 0;
-  };
-};
-
-/** Current, Corp-private repair action and conditional next-encounter exchange.
- * It does not certify that the Runner will attack this fort. */
-export type VisibleCorpIceCounterRepairQuote = {
-  schemaVersion: 1;
-  kind: "repair_ice_counters";
-  condition: "same_board_and_visible_runner_budget";
-  actionId: string;
-  stateVersion: number;
-  capabilityKey: string;
-  sourceCardInstanceId: CardInstanceId;
-  sourceDefinitionId: CardDefinitionId;
-  targetIceInstanceId: CardInstanceId;
-  targetDefinitionId: CardDefinitionId;
-  targetServerId: Exclude<ServerId, "new_remote">;
-  counterType: "strain";
-  countersRemoved: number;
-  creditCost: number;
-  clickCost: number;
-} & (
-  | { complete: false; reason: string }
-  | {
-      complete: true;
-      corpCreditsAfter: number;
-      corpClicksAfter: number;
-      remainingEndTheRunCount: number;
-      before: VisibleEffectiveIceRunQuote;
-      after: VisibleEffectiveIceRunQuote;
-      beforeExchange: VisibleCorpIceRezResourceExchangeQuote | null;
-      afterExchange: VisibleCorpIceRezResourceExchangeQuote | null;
-    }
-);
-
-/** Corp-private conditional preparation bound to the current install/rez offer.
- * It guarantees neither a future action nor an unchanged future Runner budget. */
-export type VisibleCorpEncounterStrengthPreparationQuote = {
-  schemaVersion: 1;
-  kind: "prepare_encounter_strength";
-  condition: "same_board_and_visible_runner_budget";
-  context: "install" | "rez";
-  actionId: string;
-  stateVersion: number;
-  runId: RunId | null;
-  sourceCardInstanceId: CardInstanceId;
-  sourceDefinitionId: CardDefinitionId;
-  sourceServerId: Exclude<ServerId, "new_remote"> | null;
-  targetServerId: ServerId;
-  iceOrder: CardInstanceId[];
-  capabilityKey: string;
-  sourceTrashed: boolean;
-  expires: "encounter_end";
-} & (
-  | { complete: false; reason: string }
-  | {
-      complete: true;
-      targetIceInstanceId: CardInstanceId;
-      targetDefinitionId: CardDefinitionId;
-      actionCredits: number;
-      actionClicks: number;
-      rezCredits: number;
-      activationCredits: number;
-      corpCreditsAfterPreparationAndUse: number;
-      encounterEndCounter: VisibleEncounterStrengthEncounterEndCounter | null;
-      remainingEndTheRunCount: number;
-      before: VisibleEffectiveIceRunQuote;
-      after: VisibleEffectiveIceRunQuote;
-      beforeExchange: VisibleCorpIceRezResourceExchangeQuote;
-      afterExchange: VisibleCorpIceRezResourceExchangeQuote;
-    }
-);
-
-type TemporaryEncounterExchange<T> = T extends unknown
-  ? Omit<T, "context"> & { context: "temporary_encounter"; runId: RunId }
-  : never;
-
-/** The same Engine payment facts with the actual encounter location binding. */
-export type VisibleCorpEncounterBreakExchangeQuote =
-  | VisibleCorpIceRezResourceExchangeQuote
-  | TemporaryEncounterExchange<VisibleCorpIceRezResourceExchangeQuote>;
-
-/** Corp-private counterfactual of an offered current-encounter ability or choice. */
-export type VisibleCorpEncounterStrengthQuote = {
-  kind:
-    | "ice_strength"
-    | "ice_strength_protection"
-    | "ice_subroutine_augmentation";
-  schemaVersion: 1;
-  actionId: string;
-  capabilityKey: string;
-  sourceCardInstanceId: CardInstanceId;
-  sourceDefinitionId: CardDefinitionId;
-  sourceServerId: Exclude<ServerId, "new_remote">;
-  targetIceInstanceId: CardInstanceId;
-  targetDefinitionId: CardDefinitionId;
-  targetServerId: Exclude<ServerId, "new_remote">;
-  runId: RunId;
-  stateVersion: number;
-  creditCost: number;
-  sourceTrashed: boolean;
-  expires: "encounter_end";
-  remainingEndTheRunCount: number;
-} & (
-  | { complete: false; reason: string }
-  | {
-      complete: true;
-      corpCreditsAfter: number;
-      encounterEndCounter: VisibleEncounterStrengthEncounterEndCounter | null;
-      /** Present for an optional encounter choice: binds the current board,
-       * while before/after certify the resolved decline/use alternatives. */
-      beforeChoice?: VisibleEffectiveIceRunQuote;
-      before: VisibleEffectiveIceRunQuote;
-      after: VisibleEffectiveIceRunQuote;
-      beforeExchange: VisibleCorpEncounterBreakExchangeQuote | null;
-      afterExchange: VisibleCorpEncounterBreakExchangeQuote | null;
-    }
-);
-
-/**
- * Corp-private, Engine-certified continuation budget for one installed agenda.
- *
- * The quote deliberately exposes only guaranteed unrestricted Corp clicks for
- * the next Corp turn. Optional or restricted action grants are not converted
- * into credit capacity. This lets the score plan publish a conservative cash
- * reserve without teaching a downstream defense plan to interpret card text.
- */
-export type VisibleCorpScoreContinuationQuote =
-  | {
-      context: "installed_agenda";
-      agendaCardId: CardInstanceId;
-      serverId: Exclude<ServerId, "new_remote">;
-      expiresAtStateVersion: number;
-      complete: false;
-      reason:
-        | "not_agenda"
-        | "not_installed_root"
-        | "not_completable_next_corp_turn";
-    }
-  | {
-      context: "installed_agenda";
-      agendaCardId: CardInstanceId;
-      serverId: Exclude<ServerId, "new_remote">;
-      expiresAtStateVersion: number;
-      complete: true;
-      remainingAdvancementCounters: number;
-      advancementCreditCostPerCounter: 1;
-      advancementClickCostPerCounter: 1;
-      scoreActionCreditCost: 0;
-      scoreActionClickCost: 0;
-      nextCorpTurnGuaranteedFlexibleClicks: number;
-      freeCreditClicksAfterAdvancement: number;
-      certifiedCreditGainFromFreeClicks: number;
-      creditsRequiredBeforeNextCorpTurn: number;
-      terminalScore: boolean;
-    };
-
-export const CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION =
-  "corp-agenda-install-score-horizon-quote-v1" as const;
-
-/**
- * Actor-private, Engine-certified click horizon attached to one exact agenda
- * install LegalAction. The score plan may use this only to decide whether the
- * exposed agenda can be completed no later than the next Corp turn; it still
- * owns protection and credit reserves separately.
- */
-export type CorpAgendaInstallScoreHorizonPayload =
-  | {
-      agendaInstallScoreHorizonQuoteSchemaVersion: typeof CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION;
-      agendaInstallScoreHorizonQuoteComplete: false;
-      agendaInstallScoreHorizonQuoteReason: "not_completable_by_next_corp_turn";
-      agendaInstallScoreHorizonQuoteCardId: CardInstanceId;
-      agendaInstallScoreHorizonQuoteTargetServerId: ServerId;
-      agendaInstallScoreHorizonQuoteExpiresAtStateVersion: number;
-      agendaInstallScoreHorizonQuoteAdvancementRequirement: number;
-      agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances: number;
-      agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn: number;
-      agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks: number;
-    }
-  | {
-      agendaInstallScoreHorizonQuoteSchemaVersion: typeof CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION;
-      agendaInstallScoreHorizonQuoteComplete: true;
-      agendaInstallScoreHorizonQuoteCardId: CardInstanceId;
-      agendaInstallScoreHorizonQuoteTargetServerId: ServerId;
-      agendaInstallScoreHorizonQuoteExpiresAtStateVersion: number;
-      agendaInstallScoreHorizonQuoteAdvancementRequirement: number;
-      agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances: number;
-      agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn: number;
-      agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks: number;
-    };
-
-/**
- * Corp-private, Engine-certified capability evidence for a card that can bank
- * its own advancement counters, cash them out, and later move them to one
- * installed advanceable card. This quote describes no future LegalAction;
- * callers must still observe and select the current Engine action.
- */
-export const CORP_COUNTER_BANK_PREPARATION_QUOTE_SCHEMA_VERSION =
-  "corp-counter-bank-preparation-quote-v1" as const;
-
-export type VisibleCorpCounterBankPreparationQuote = {
-  schemaVersion: typeof CORP_COUNTER_BANK_PREPARATION_QUOTE_SCHEMA_VERSION;
-  context: "corp_counter_bank_preparation";
-  sourceCardId: CardInstanceId;
-  expiresAtStateVersion: number;
-  location:
-    | { kind: "corp_hq" }
-    | {
-        kind: "installed_root";
-        serverId: Exclude<ServerId, "new_remote">;
-      };
-  advancementCounters: number;
-  advanceableBeforeRez: true;
-  activatedAbilitiesRequireRez: true;
-  cashout: {
-    advancementCounterCost: 1;
-    creditGain: 1;
-    actionCost: 0;
-  };
-  transfer: {
-    actionCost: 1;
-    minimumSourceCounters: 1;
-    source: "source_card";
-    target: "chosen_installed_advanceable_card";
-    maximum: "all";
-  };
-};
-
-export type VisibleCardLifecycleMarker = {
-  kind: "temporary_return_to_grip" | "scheduled_trash_at_runner_turn_end";
-  label: string;
-  detail: string;
-};
-
-export type VisibleRunStartRandomStrengthState =
-  | { status: "unresolved" }
-  | {
-      status: "resolved";
-      actualStrength: number;
-      /** Visible strength changes applied after the random run-start base. */
-      currentStrengthAdjustment: number;
-    };
-
-export type VisibleRunnerPaymentSupportAbility = {
-  sourceAbilityId: CanonicalCapabilityId;
-  capabilityKey: string;
-  timing: "runner_cost_penalty_support";
-  label: string;
-  creditCost: number;
-  gainCredits: number;
-  trashesSource: boolean;
-};
-
-/** Display-only entry; current LegalActions are the sole activation authority. */
-export type VisibleCorpArchivesRootInstallAbility = {
-  sourceAbilityId: CanonicalCapabilityId;
-  costs: Cost[];
-};
-
-/**
- * Runner-private trace inputs derived by the Engine from the current game
- * state. `baseLink` already includes the Runner identity and static link
- * modifiers; an activated base-link option replaces only the installed
- * base-link contribution, exactly as the trace runtime does.
- */
-export type VisibleRunnerTraceSupportQuote = {
-  traceCreditPool: number;
-  /** Exact Runner-private sources that make up `traceCreditPool`. */
-  traceCreditSources: ReadonlyArray<{
-    sourceCardInstanceId: CardInstanceId;
-    sourceDefinitionId: CardDefinitionId;
-    amount: number;
-    isStealth: boolean;
-  }>;
-  baseLinkOptions: ReadonlyArray<{
-    baseLink: number;
-    activationCost: number;
-    rewardCreditsOnAvoidTrace?: number;
-    safeForAccess: boolean;
-    sourceDefinitionId?: CardDefinitionId;
-    sourceTitle?: string;
-    sideEffect?: "ends_run_after_encounter";
-  }>;
-  postBidLinkOptions: ReadonlyArray<{
-    sourceCardInstanceId: CardInstanceId;
-    sourceDefinitionId: CardDefinitionId;
-    sourceTitle: string;
-    linkDelta: number;
-    activationCost: number;
-    tapSource: boolean;
-    trashSource: boolean;
-    safeForAccess: boolean;
-    useLimit: { kind: "once_per_trace" } | { kind: "repeatable_while_legal" };
-    rewardCreditsOnAvoidTrace?: number;
-  }>;
-  traceSuccessCancelOptions: ReadonlyArray<{
-    sourceCardInstanceId: CardInstanceId;
-    sourceDefinitionId: CardDefinitionId;
-    sourceTitle: string;
-    activationCost: number;
-    tapSource: boolean;
-    trashSource: boolean;
-  }>;
-};
-
-export const CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION =
-  "corp-punish-route-quote-v2" as const;
-
-export type CorpPunishRouteIncompleteReason =
-  | "malformed_route_request"
-  | "source_unavailable"
-  | "source_zone_unsupported"
-  | "source_identity_unknown"
-  | "source_capability_missing"
-  | "source_capability_unsupported"
-  | "source_effects_unsupported"
-  | "source_condition_unsatisfied"
-  | "head_legal_action_unavailable"
-  | "cost_quote_incomplete"
-  | "target_quote_incomplete"
-  | "response_window_unknown"
-  | "trash_prevention_quote_incomplete"
-  | "damage_prevention_quote_incomplete"
-  | "future_state_transition_unavailable";
-
-export type CorpPunishRouteStepKind =
-  | "tag"
-  | "trace_tag"
-  | "meat_damage"
-  | "net_damage"
-  | "core_damage"
-  | "hardware_trash"
-  | "other_punish";
-
-export type CorpPunishRouteStepRequest = {
-  stepId: string;
-  order: number;
-  kind: CorpPunishRouteStepKind;
-  sourceCardInstanceId: CardInstanceId;
-  sourceCapabilityBindingKind: "card_spec_capability_key";
-  sourceCapabilityId: CanonicalCapabilityId;
-  /**
-   * Exact current head action selected by the caller when multiple legal
-   * variants exist. Omitted only when asking the Engine to certify a
-   * funding-only minimum horizon or a uniquely identified fixed action.
-   */
-  currentLegalActionId?: string;
-};
-
-/**
- * Caller-selected, ordered route description. The caller owns campaign and
- * route identity; the Engine certifies only state-bound rules facts.
- */
-export type CorpPunishRouteQuoteRequest = {
-  schemaVersion: typeof CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION;
-  matchId: string;
-  side: "corp";
-  stateVersion: number;
-  timingPoint: TimingPointId;
-  campaignId: string;
-  routeId: string;
-  steps: CorpPunishRouteStepRequest[];
-};
-
-/**
- * One exact Engine-known source capability in an ordered Corp punish route.
- *
- * Only the current head may carry `currentLegalAction`. Future steps remain
- * source/capability bindings until the Engine reaches and re-quotes them in
- * their actual state.
- */
-export type CorpPunishRouteStepQuote = {
-  stepId: string;
-  order: number;
-  kind: CorpPunishRouteStepKind;
-  sourceCardInstanceId: CardInstanceId;
-  sourceCardDefinitionId: CardDefinitionId;
-  sourceCapabilityBindingKind: "card_spec_capability_key";
-  sourceCapabilityId: CanonicalCapabilityId;
-  clicks: number;
-  credits: number;
-  agendaPointCost?: number;
-  hardwareTrashProjection?: {
-    kind: "installed_runner_hardware";
-    targetKnowledge: "public_exact";
-    eligibleTargetInstanceIds: CardInstanceId[];
-    eligibleTargetCount: number;
-    excludedSubtype: "cybernetics";
-    costKind: "variable_x";
-    minimumX: number;
-    selectedX: number;
-    legalMaximumX: number;
-    creditsPerX: number;
-    preventionKnowledge: "none_visible";
-  };
-  currentLegalAction?: LegalAction;
-};
-
-export type CorpPunishRouteTagTriggerQuote =
-  | {
-      kind: "existing_tag";
-      status: "satisfied";
-      currentRunnerTags: number;
-      requiredRunnerTags: number;
-    }
-  | {
-      kind: "direct_tag_step";
-      status: "projected";
-      currentRunnerTags: number;
-      requiredRunnerTags: number;
-      sourceStepId: string;
-    }
-  | {
-      kind: "trace_tag_step";
-      status: "response_required";
-      currentRunnerTags: number;
-      requiredRunnerTags: number;
-      sourceStepId: string;
-      traceLimit: number;
-    }
-  | {
-      kind: "none";
-      status: "not_required";
-      currentRunnerTags: number;
-      requiredRunnerTags: 0;
-    }
-  | {
-      kind: "unknown";
-      status: "unknown";
-      currentRunnerTags: number;
-      requiredRunnerTags: number;
-    };
-
-export type CorpPunishRouteTagOutcomeEnvelope = {
-  currentRunnerTags: number;
-  addedTags: {
-    minimum: number;
-    maximum: number;
-  };
-  projectedRunnerTags: {
-    minimum: number;
-    maximum: number;
-  };
-};
-
-export type CorpPunishRouteResponsePaymentEnvelope = {
-  responseKind: "none" | "runner_optional" | "trace_bid" | "mixed" | "unknown";
-  paymentKnowledge: "exact_public" | "bounded_public" | "unknown";
-  corpCreditsAvailable: number;
-  runnerCreditsVisible: number;
-  /** Credits spent while resolving responses after action costs are paid. */
-  corpResponseCredits: {
-    minimum: number;
-    maximum: number;
-  };
-  /** Action credits plus Corp response credits. Fund conservatively to maximum. */
-  totalCorpCredits: {
-    minimum: number;
-    maximum: number;
-  };
-  runnerResponseCredits: {
-    minimum: number;
-    maximum: number;
-  };
-};
-
-export type CorpPunishRouteDamageEnvelope = {
-  runnerHandCount: number;
-  rawDamage: {
-    meat: number;
-    net: number;
-    core: number;
-    total: number;
-  };
-  effectiveDamage: {
-    minimum: number;
-    maximum: number;
-  };
-  visiblePrevention: {
-    knowledge: "none_visible" | "exact_public" | "bounded_public" | "unknown";
-    maximumPreventableDamage: number;
-    creditCost: {
-      minimum: number;
-      maximum: number;
-    };
-  };
-  visiblePiercing: {
-    knowledge: "none_visible" | "exact_public" | "bounded_public" | "unknown";
-    maximumBypassedDamage: number;
-    creditCost: {
-      minimum: number;
-      maximum: number;
-    };
-  };
-};
-
-export type CorpPunishRouteNonDamageEnvelope = {
-  runnerCreditLoss: {
-    knowledge: "exact_public";
-    minimum: number;
-    maximum: number;
-  };
-};
-
-export type CorpPunishRouteQuote = {
-  schemaVersion: typeof CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION;
-  visibility: "private_to_actor";
-  matchId: string;
-  side: "corp";
-  routeId: string;
-  /**
-   * Stable caller-owned campaign binding echoed by the Engine. The Engine
-   * certifies route facts but never invents strategic campaign identity.
-   */
-  campaignId: string;
-  campaignIdOrigin: "request_binding";
-  stateVersion: number;
-  timingPoint: TimingPointId;
-  requestFingerprint: string;
-  requestEcho: CorpPunishRouteQuoteRequest;
-  complete: boolean;
-  incompleteReasons: CorpPunishRouteIncompleteReason[];
-  steps: CorpPunishRouteStepQuote[];
-  totalClicks: number;
-  /** Fixed credits paid by the ordered LegalAction sequence itself. */
-  totalActionCredits: number;
-  /** Ordered deterministic income before the first Trace bid, never before its source cost. */
-  creditFlow?: {
-    sourceStepId: string;
-    creditGain: number;
-    requiredStartingCredits: number;
-  };
-  tagTrigger: CorpPunishRouteTagTriggerQuote;
-  /** Exact bid certified for a trace head, independent of its normal credit cost. */
-  traceBid?: { sourceStepId: string; amount: number };
-  /** Exact or public-bounded tag delta certified by the Engine route probe. */
-  tagOutcomeEnvelope?: CorpPunishRouteTagOutcomeEnvelope;
-  responsePaymentEnvelope: CorpPunishRouteResponsePaymentEnvelope;
-  damageEnvelope: CorpPunishRouteDamageEnvelope;
-  /** Exact public payoff for supported punish effects that do not deal damage. */
-  nonDamageEnvelope?: CorpPunishRouteNonDamageEnvelope;
-  guarantee:
-    | "guaranteed"
-    | "conditional_on_runner_response"
-    | "not_guaranteed"
-    | "unknown";
-  responseKnowledge: "public_exact" | "public_bounded" | "unknown";
-};
-
-export type CorpPunishRouteQuoteResult =
-  | {
-      ok: true;
-      quote: CorpPunishRouteQuote;
-    }
-  | {
-      ok: false;
-      error: EngineError;
-    };
-
-/**
- * Corp-only, actor-private transport collection. Each route remains
- * independently complete or fail-closed; one unsupported route never masks or
- * invalidates a sibling route.
- */
-export type CorpPunishRouteQuoteSet = {
-  schemaVersion: typeof CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION;
-  visibility: "private_to_actor";
-  side: "corp";
-  stateVersion: number;
-  timingPoint: TimingPointId;
-  complete: boolean;
-  incompleteReasons: CorpPunishRouteIncompleteReason[];
-  runnerHandCount: number;
-  runnerTags: number;
-  runnerCreditsVisible: number;
-  routes: CorpPunishRouteQuote[];
-};
-
-export type VisibleAgendaStealCostQuote = {
-  stateVersion: number;
-  serverId: Exclude<ServerId, "new_remote">;
-  agendaInstanceId: CardInstanceId;
-  creditCost: number;
-  complete: true;
-};
-
-export type VisibleCard = {
-  /** Runner-only effective quote if the Corp takes the public optional encounter augmentation. */
-  runnerFutureEncounterAugmentation?: VisibleEffectiveIceRunQuote;
-  corpStartIncomeQuote?: CorpStartIncomeQuote;
-  /** Engine fact: this installed/scored source can participate in its controller's turn-start ordering. */
-  turnStartOrderSide?: Side;
-  /** Printed visibility of a known card, including own face-down Archives cards. */
-  faceup?: boolean;
-  instanceId: CardInstanceId;
-  known: boolean;
-  /** Stable owner-side shorthand for consumers that do not need controller. */
-  side?: Side;
-  title?: string;
-  definitionId?: CardDefinitionId;
-  type?: CardType;
-  subtypes?: string[];
-  alternateIceSubtypeActive?: boolean;
-  rulesText?: string;
-  cost?: number;
-  playCost?: PlayCostDefinition;
-  installCost?: number;
-  memoryCost?: number;
-  /** Public current installation role; the printed card type and owner remain unchanged. */
-  installedAsRunnerProgram?: CardInstance["installedAsRunnerProgram"];
-  memoryLimitBonus?: number;
-  maxHandSizeBonus?: number;
-  rezCost?: number;
-  baseLink?: number;
-  rezzed?: boolean;
-  /** Unrezzed remote root visible to both players while faceup or under persistent fort exposure. */
-  publiclyExposedInRoot?: true;
-  advancementCounters?: number;
-  advancementRequirement?: number;
-  /** Effective requirement minus printed requirement. Present for known remote-root agendas with a nonzero change. */
-  agendaDifficultyModifier?: number;
-  overadvanceThreshold?: number;
-  overadvanceReward?:
-    | "agenda_points"
-    | "start_of_corp_turn_actions"
-    | "start_of_corp_turn_credits";
-  strength?: number;
-  strengthModifier?: number;
-  /** Effective strength against this visible encounter only. The strength field
-   * remains available as the base for projections against other ICE. */
-  currentBreakerEncounter?: { iceInstanceId: CardInstanceId; strength: number };
-  /** Current ICE encounter modifier, already included in strength; expires at encounter end. */
-  encounterStrengthModifier?: number;
-  /** Engine-quoted strength after an encounter pump resets. Present only when
-   * it differs from strength; absence means unchanged strength. Retains hosted,
-   * counter, turn and run modifiers; known installed Runner programs only. */
-  strengthAfterEncounter?: number;
-  /** Current conditional encounter contribution, included in strength.
-   * Explicit zero when the public rig contains a conditional strength source. */
-  conditionalEncounterStrength?: number;
-  /** Explicit run-scoped state for breakers with a run-start random strength. */
-  randomRunStrengthState?: VisibleRunStartRandomStrengthState;
-  agendaPoints?: number;
-  trashCost?: number;
-  counters?: Partial<Record<CounterType, number>>;
-  counterDisplays?: CounterDisplay[];
-  maintenance?: true;
-  tapped?: boolean;
-  concealed?: boolean;
-  hiddenRunnerResource?: boolean;
-  hostedOn?: CardInstanceId;
-  hostedOnLabel?: string;
-  programReserve?: CardInstance["programReserve"];
-  selectedServerId?: Exclude<ServerId, "new_remote">;
-  selectedServerLabel?: string;
-  selectedSubtype?: string;
-  selectedSubtypeLabel?: string;
-  /** Exact target is visible only to the card's controller. */
-  selectedTargetCardId?: CardInstanceId;
-  selectedTargetLabel?: string;
-  /** Public location context for a selected installed ICE target. */
-  selectedTargetServerLabel?: string;
-  selectedTargetIcePosition?: number;
-  owner?: Side;
-  controller?: Side;
-  lifecycleMarkers?: VisibleCardLifecycleMarker[];
-  runnerPaymentSupportAbilities?: VisibleRunnerPaymentSupportAbility[];
-  /** Own scored Corp agenda only, including currently unavailable abilities. */
-  corpArchivesRootInstallAbilities?: VisibleCorpArchivesRootInstallAbility[];
-  effectiveRunQuote?: VisibleEffectiveIceRunQuote;
-  /** Explicitly incomplete future encounter; contains no guessed strength or subroutines. */
-  effectiveRunQuoteUnavailable?: {
-    status: "unknown";
-    reason:
-      | "installed_card_visibility_unproven"
-      | "encounter_position_or_rez_unproven";
-    stateVersion: number;
-    iceInstanceId: CardInstanceId;
-    iceDefinitionId: CardDefinitionId;
-  };
-  /** Corp-private unless certified by runnerKnownIceRezQuotes or the exact
-   * currently exposed approach-viewing context. */
-  effectivePostRezRunQuote?: VisibleCorpIcePostRezRunQuote;
-  /** Engine-certified public cost/run quotes for this known, unrezzed ICE.
-   * Never authorizes Corp-private action variants or resource exchanges. */
-  runnerKnownIceRezQuotes?: true;
-  /** Corp-only projections for exact variable-rez legal actions. */
-  effectivePostRezActionRunQuotes?: (VisibleCorpIcePostRezRunQuote & {
-    actionId: string;
-  })[];
-  effectiveRezCostQuote?: VisibleCorpRezCostQuote;
-  effectiveRezResourceExchangeQuote?: VisibleCorpIceRezResourceExchangeQuote;
-  currentEncounterDefenseQuotes?: VisibleCorpEncounterDefenseQuote[];
-  effectiveRezActionResourceExchangeQuotes?: VisibleCorpIceRezActionResourceExchangeQuote[];
-  /** Corp-only, exact legal root rez during the source fort's current run. */
-  currentPassTaxRezQuote?: VisibleCorpPassTaxRezQuote;
-  /** Corp-private exact current trace ICE rez options, with visible responses. */
-  currentTraceIceRezQuotes?: VisibleCorpTraceIceRezQuote[];
-  /** Present only for the Corp's installed agendas. */
-  scoreContinuationQuote?: VisibleCorpScoreContinuationQuote;
-  /** Present only in the Corp's own HQ or on an own installed root card. */
-  counterBankPreparationQuote?: VisibleCorpCounterBankPreparationQuote;
-  restrictedCreditBankQuote?: CorpRestrictedCreditBankQuote;
-  /** Present only when the installed agenda identity is known to the Runner. */
-  effectiveStealCostQuote?: VisibleAgendaStealCostQuote;
-};
-
-export type VisibleTraceStartReactionQuote = {
-  schemaVersion: "trace-start-reaction-v1";
-  stateVersion: number;
-  runId: RunId | null;
-  traceId: TraceId;
-  traceSourceCardInstanceId: CardInstanceId;
-  traceSourceDefinitionId: CardDefinitionId;
-  sourceSubroutineIndex: number | null;
-  actionId: string;
-  choiceId: string;
-  beforeBothPayments: true;
-  successOutcome:
-    | { complete: false; reason: "response_required" }
-    | { complete: true; allOutcomesFlatline: boolean };
-  /** Actor-private full source-cost projections of current offered link payments. */
-  linkPayments:
-    | {
-        complete: false;
-        reason: "projection_budget_exhausted" | "source_response_required";
-      }
-    | {
-        complete: true;
-        options: Array<{
-          optionIds: string[];
-          linkBonus: number;
-          after: import("./runner-run-continuation-board").RunnerRunContinuationBoard;
-        }>;
-      };
-  paidLinkBonus: number;
-  automaticSuccess: boolean;
-  /** Exact public fixed effect; all other payoffs deliberately remain open. */
-  successExposure:
-    | { kind: "net_damage"; amount: number }
-    | { kind: "tags"; amount: number }
-    | { kind: "not_evaluated" };
-  options: Array<
-    {
-      optionId: string;
-      sourceCardInstanceId: CardInstanceId;
-      sourceDefinitionId: CardDefinitionId;
-      abilityIndex: number;
-      creditCost: 0;
-    } & (
-      | { kind: "final_failure"; trashSource: true }
-      | { kind: "link_bonus"; enterMaintenance: true; amount: number }
-    )
-  >;
-};
-
-export type VisibleTraceState = {
-  /** Runner-private comparison after the same forced run ending. */
-  runnerExitBidQuote?: {
-    stateVersion: number;
-    traceId: TraceId;
-    runId: RunId;
-    actionId: string;
-    choiceId: string;
-    takeTagOptionId: string;
-    avoidTagOptionId: string;
-    cleanupClicks: number;
-    creditSavings: number;
-  };
-  startBoostQuote?: {
-    stateVersion: number;
-    actionId: string;
-    choiceId: string;
-    traceId: TraceId;
-    sourceCardInstanceId: CardInstanceId;
-    sourceDefinitionId: CardDefinitionId;
-    amount: number;
-    baseBefore: number;
-    baseAfter: number;
-    sequence:
-      | { complete: false; reason: "source_cost_response_required" }
-      | {
-          complete: true;
-          baseAfterAllBoosts: number;
-          baseAfterRemainingBoosts: number;
-          remainingSources: Array<{
-            sourceCardInstanceId: CardInstanceId;
-            sourceDefinitionId: CardDefinitionId;
-            amount: number;
-          }>;
-        };
-    automaticSuccess: boolean;
-    successEffect: TraceSuccessEffect;
-    maximumVisibleRunnerStrength?: number;
-  };
-  startReactionQuote?: VisibleTraceStartReactionQuote;
-  traceId: TraceId;
-  sourceRunId?: RunId;
-  sourceCardInstanceId?: CardInstanceId;
-  sourceSubroutineIndex?: number;
-  /** Public Engine fact. The bounded-loss case guarantees success, while the
-   * final loss is still clamped to the Runner's cash after payments. */
-  bidEffect?:
-    | "automatic_success_fixed_effect"
-    | "automatic_success_bounded_credit_loss"
-    | "zero_corp_bid_guaranteed_fixed_effect";
-  sourceDefinitionId: CardDefinitionId;
-  profile: TraceRulesProfile;
-  phase: TraceState["status"];
-  printedTrace: number;
-  baseStrengthBonus?: number;
-  effectiveTraceLimit: number;
-  corpBidMax?: number;
-  bidsRevealed: boolean;
-  corpBidCommitted: boolean;
-  runnerBidCommitted: boolean;
-  /** Corp-only current choice whose fixed run lock defeats every visible response. */
-  currentRunLockBidQuote?: {
-    runId: RunId;
-    stateVersion: number;
-    actionId: string;
-    choiceId: string;
-    optionId: string;
-    amount: number;
-  };
-  /** Aggregate capacity derived only from information visible to this viewer. */
-  visibleOpponentBidCapacity: number;
-  ownCommittedPayment?: {
-    amount: number;
-    sources: Array<{
-      kind: TraceCorpPaymentSourceKind | TraceRunnerPaymentSourceKind;
-      amount: number;
-      sourceCardInstanceId?: CardInstanceId;
-      sourceDefinitionId?: CardDefinitionId;
-    }>;
-  };
-  corpBid?: number;
-  corpStrength?: number;
-  runnerLink?: number;
-  runnerBid?: number;
-  runnerStrength?: number;
-  postRevealLinkBonus?: number;
-  successful?: boolean;
-};
-
-/** Corp-private agenda placement fact independent of the current action window. */
-export type VisibleCorpAgendaRootPlacement = Readonly<{
-  serverId: RemoteServerId;
-  stateVersion: number;
-  canReceiveAgenda: boolean;
-}>;
-
-/** Corp-private fixed-rez projections for the current fort and state. */
-export type VisibleCorpRemoteRezPlanning = Readonly<{
-  stateVersion: number;
-  serverId: Exclude<ServerId, "new_remote">;
-  iceOrder: readonly CardInstanceId[];
-}> &
-  (
-    | Readonly<{ kind: "independent" }>
-    | Readonly<{
-        kind: "projected";
-        complete: boolean;
-        paths: readonly Readonly<{
-          minimumStartingCredits: number;
-          corpBidCreditsAfterRez: number;
-          rezzedIce: readonly VisibleEffectiveIceRunQuote[];
-        }>[];
-      }>
-  );
-
 export type { RunnerAccessAgendaImpactQuote } from "./runner-access-agenda-impact-quote";
-
-export type PlayerView = {
-  /** Runner-private conditional first-receipt facts; no future tag is promised. */
-  runnerTagReceiptDamageQuote?: RunnerTagReceiptDamageQuote;
-
-  rulesFormatId: import("./rules-format").RulesFormatId;
-  rulesFormatRevision: string;
-  /** Public next-turn base action budget after outstanding action debt.
-   * Card grants and later turn-start effects are outside this baseline. */
-  runnerNextTurnBasicClicks?: number;
-  /** Public baseline next-turn clicks available for credits, reserving one run.
-   * Excludes optional income, extra-action cards and unseen draws. */
-  runnerNextTurnCreditClicks?: number;
-  /** Public run-only pool at the next run start. Omitted if the pool is empty or unavailable under the rules. */
-  runnerNextRunBadPublicityCredits?: number;
-  side: Side;
-  stateVersion: number;
-  turnSerial?: number;
-  traceRulesProfile?: TraceRulesProfile;
-  timingPoint: TimingPointId;
-  activeSide: Side;
-  phase: Phase;
-  trace?: VisibleTraceState;
-  own: {
-    identity: VisibleCard;
-    credits: number;
-    /** Included in credits; only Corp install/rez payments, expires at turn end. Absent means zero. */
-    installRezOnlyCredits?: number;
-    clicks: number;
-    agendaPoints: number;
-    gripOrHq: VisibleCard[];
-    stackOrRdCount: number;
-    heapOrArchives: VisibleCard[];
-    scoreArea: VisibleCard[];
-    rig?: VisibleCard[];
-    memoryUsed?: number;
-    memoryLimit?: number;
-    maxHandSize: number;
-    coreDamage?: number;
-    tags: number;
-    /** Runner-private, currently available free Net/Core prevention. */
-    freeNetOrCoreDamagePreventionRemaining?: number;
-    /** Corp-private flexible clicks for the next two Corp turns from currently known grants and debt. */
-    corpFutureFlexibleClicks?: [number, number];
-    /** Outstanding mandatory interception of standard credit gains, visible to Corp only. */
-    corpCreditGainDebt?: number;
-    /** Corp-private current mandatory payment; insufficient credits lose the game. */
-    corpEndTurnCreditObligation?: {
-      creditsDue: number;
-      expiresAtStateVersion: number;
-      deadline: "end_of_corp_turn";
-      consequence: "lose_game";
-    };
-    /** Runner-private, authoritative trace payment and base-link choices. */
-    runnerTraceSupportQuote?: VisibleRunnerTraceSupportQuote;
-    /** Runner view of the current installed and counter bonus to ordinary HQ access. */
-    runnerHqAccessBonus?: number;
-    /** Public Bad Publicity converted into run-only credits at run start. */
-    availableBadPublicityRunCredits?: number;
-  };
-  opponent: {
-    identity: VisibleCard;
-    credits: number;
-    /** Public portion of Corp credits restricted to installation and rez costs. */
-    installRezOnlyCredits?: number;
-    clicks: number;
-    agendaPoints: number;
-    tags: number;
-    handCount: number;
-    maxHandSize: number;
-    coreDamage?: number;
-    deckCount: number;
-    discardCount: number;
-    discardCards?: VisibleCard[];
-    scoreArea: VisibleCard[];
-    rig?: VisibleCard[];
-    memoryUsed?: number;
-    memoryLimit?: number;
-  };
-  servers: Array<{
-    id: Exclude<ServerId, "new_remote">;
-    label: string;
-    ice: VisibleCard[];
-    root: VisibleCard[];
-    /** Installed Archives upgrades. The Archives root field lists discards. */
-    archivesInstalledRoot?: VisibleCard[];
-    corpAgendaRootPlacement?: VisibleCorpAgendaRootPlacement;
-    corpRemoteRezPlanning?: VisibleCorpRemoteRezPlanning;
-    /** Current visible alternatives for a future normal Remote breach. */
-    runnerScoringRemoteTrashQuote?: {
-      stateVersion: number;
-      serverId: Exclude<ServerId, "new_remote">;
-      alternatives: {
-        removedSourceIds: CardInstanceId[];
-        runnerCreditCost: number;
-        maxAdvancement: number;
-      }[];
-    };
-    /** Runner-only lower bound from public active/persisted server modifiers; excludes hidden agenda self-costs. */
-    runnerAgendaStealCostQuote?: {
-      stateVersion: number;
-      serverId: Exclude<ServerId, "new_remote">;
-      minimumCreditCost: number;
-      complete: true;
-    };
-    counterDisplays?: CounterDisplay[];
-    statuses?: VisibleServerStatus[];
-    /** Corp-private proof that fixed rez branches compose in this Archives window. */
-    corpArchivesFixedRezComposition?: {
-      stateVersion: number;
-      iceOrder: CardInstanceId[];
-      /** Upper bound on total ICE rez spending in the direct post-cleanup run. */
-      rezCreditCeiling?: number;
-    };
-    /** Corp-private current-turn quote; assumes unchanged installed sources. */
-    corpAdvancePlanQuote?: {
-      schemaVersion: "corp-basic-advance-plan-v1";
-      stateVersion: number;
-      serverId: Exclude<ServerId, "new_remote">;
-      basicCreditCosts: number[];
-      assumedActiveSourceCardIds: CardInstanceId[];
-      rewards: Array<{
-        sourceCardId: CardInstanceId;
-        amount: number;
-        credits: number;
-        rez?: { actionId: string; credits: number };
-      }>;
-    };
-  }>;
-  specialZones?: {
-    setAside: VisibleCard[];
-    removedFromGame: VisibleCard[];
-    setAsideCount: number;
-    removedFromGameCount: number;
-  };
-  /** Present only in the Corp's own PlayerView; never a Runner-information surface. */
-  corpCentralAccessQuotes?: CorpCentralAccessQuote[];
-  /** Corp-only card access bound to the active run and its actual storage zone. */
-  corpCurrentCentralAccessQuote?: CorpCurrentCentralAccessQuote;
-  /** Required base draws under the current Corp-visible position. Optional draws are excluded. */
-  corpMandatoryBaseDrawQuote?: {
-    baseCount: number;
-    virusDrawCount: number;
-  };
-  /** Corp-only count under the current board before a known draw replacement returns cards. */
-  corpMandatoryGrossDrawCount?: number;
-  /** Corp-only installed draw functions, assuming the source is operational. */
-  corpInstalledDrawQuotes?: CorpInstalledDrawQuote[];
-  corpScoreCreditGainQuotes?: CorpScoreCreditGainQuote[];
-  runnerPostPassCounterPreparations?: RunnerPostPassCounterPreparation[];
-  /** Present only in the Corp's own PlayerView; never a Runner-information surface. */
-  corpPunishRouteQuoteSet?: CorpPunishRouteQuoteSet;
-  run?: {
-    /** Actor-safe Agenda counterfactual for the current access decision. */
-    agendaImpactQuote?: import("./runner-access-agenda-impact-quote").RunnerAccessAgendaImpactQuote;
-    runId?: RunId;
-    classicDeflectionQuote?: import("./runner-run-continuation-board").RunnerClassicDeflectionQuote;
-    /** Corp-private sufficient credits for known agendas at the current access destination. */
-    corpKnownAgendaStealCreditCeiling?: Readonly<{
-      runId: RunId;
-      stateVersion: number;
-      serverId: Exclude<ServerId, "new_remote">;
-      credits: number;
-    }>;
-    /** Public Engine fact; a run opportunity, not a guarantee of legality or access. */
-    followupRunOpportunity?: "after_run" | "after_successful_run";
-    /** Remaining runs of public event sequences, independent of run success. */
-    pendingSequenceRunCount?: number;
-    successfulRunFortIceTrashQuote?: RunnerSuccessfulRunFortIceTrashQuote;
-    /** Runner-private Engine fact for the active fort's mandatory spend-to-deny replacement. */
-    successfulRunSpendCreditsToDeny?: true;
-    attackedServerId: Exclude<ServerId, "new_remote">;
-    /** Engine-resolved success destination, independent of the access destination. */
-    successfulServerId?: Exclude<ServerId, "new_remote">;
-    /** Public resolved access destination; absent means the attacked server. */
-    accessServerOverride?: Exclude<ServerId, "new_remote">;
-    /** Public sources already bound to run-end trash by actual break use. */
-    runEndTrashUsedBreakerIdsThisRun?: CardInstanceId[];
-    /** Public sources whose trash check is already bound to passing this encounter. */
-    postPassTrashCheckUsedBreakerIdsThisEncounter?: CardInstanceId[];
-    phase: RunState["phase"];
-    position?: RunState["position"];
-    approachedIce?: VisibleCard;
-    encounteredIce?: VisibleCard;
-    accessedCard?: VisibleCard;
-    /** Publicly chosen, Engine-certified ICE that will be passed on approach. */
-    pendingAutoPassIceId?: CardInstanceId;
-    /** Public run effect: skip the first actual rezzed encounter, not an unrezzed pass. */
-    bypassFirstIceRemaining?: boolean;
-    /** Public Engine receipt; retained even if the passed ICE subsequently leaves. */
-    hasPassedIce?: true;
-    breach?: {
-      breachId: string;
-      serverId: Exclude<ServerId, "new_remote">;
-      currentIndex: number;
-      remainingCount: number;
-      completed: boolean;
-      accessProgress?: AccessProgress;
-    };
-    badPublicityCredits?: number;
-    runnerRunTemporaryCredits?: {
-      sourceDefinitionId: CardDefinitionId;
-      remaining: number;
-      returnUnusedAtRunEnd: true;
-    };
-    unpreventableCoreDamageAtRunEnd?: {
-      sourceDefinitionId: CardDefinitionId;
-      amount: number;
-    };
-    runTraceLinkBonus?: number;
-    corpRezCostSurcharge?: import("./corp-run-rez-surcharge").CorpRunRezSurcharge;
-    eventApproachIceExposeBeforeRez?: boolean;
-    prohibitNoisyIcebreakers?: boolean;
-    /** Public resolved restriction, consumed by the next actual encounter. */
-    nextEncounterNoBreakSubroutines?: boolean;
-    /** Public resolved credit payment at each future actual encounter entry. */
-    encounterTaxForFutureIce?: number;
-    /** Public restriction applying only to the currently encountered ICE. */
-    noBreakSubroutinesActive?: boolean;
-    /** Public current restrictions after encounter-duration cleanup; not a future action certificate. */
-    afterEncounterJackOut?: {
-      locked: boolean;
-      additionalCost: number;
-    };
-    runnerCreditGainOnCorpRez?: number;
-    damagePreventionPool?: {
-      sourceDefinitionId: CardDefinitionId;
-      remaining: number;
-    };
-    successful: boolean;
-  };
-  deckMetadata?: {
-    own: DeckPublicMetadata;
-    opponent: DeckPublicMetadata;
-  };
-  ownDeckGuideRef?: StandardDeckGuideRef;
-  pendingChoice?: VisibleChoiceRequest;
-  publicEvents: PublicGameEvent[];
-  legalActions: LegalAction[];
-  winner: Winner | null;
-  agendaPointsToWin: number;
-  gameEndReason?: GameEndReason;
-};
-
-export type CorpCurrentCentralAccessQuote = {
-  stateVersion: number;
-  runId: RunId;
-  serverId: "hq" | "rd";
-  /** Stored-card depth if the committed run reaches card access. */
-  accessCount: number;
-};
-
-export type CorpCentralAccessQuote = {
-  serverId: "hq" | "rd";
-  stateVersion: number;
-  complete: true;
-  effectiveAccessCount: number;
-  isMultiaccess: boolean;
-  sourceDefinitionIds: CardDefinitionId[];
-  serverBoundEffects: Array<{
-    id: string;
-    kind: "purgeable_runner_virus_counter_access_modifier";
-    serverId: "hq" | "rd";
-    counterKind: PurgeableRunnerVirusCounterType;
-    formula: "per_counter" | "per_counter_after_first";
-    sourceDefinitionId: CardDefinitionId;
-    counterCount: number;
-    additionalAccessCount: number;
-  }>;
-};
-
-/** Runner-private outcome of scoring an installed card. Continuations name
- * visible sources, never future action IDs. */
-export type RunnerInstalledAgendaScoreQuote = {
-  stateVersion: number;
-  actionId: string;
-  sourceCardInstanceId: CardInstanceId;
-  agendaPoints: number;
-  winningSources: CardInstanceId[];
-};
-
-/** Actor-private native completion facts for a prepared hardware target. */
-export type RunnerDelayedInstallHardwareQuote = {
-  stateVersion: number;
-  actionId: string;
-  sourceCardInstanceId: CardInstanceId;
-  targetCardInstanceId: CardInstanceId;
-  optionId?: string;
-  outcome: "complete" | "boundary";
-  memoryLimitAfter?: number;
-};
 
 export type AiDecisionInput = {
   runnerDelayedInstallHardwareQuotes?: RunnerDelayedInstallHardwareQuote[];

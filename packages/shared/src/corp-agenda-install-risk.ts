@@ -1,4 +1,4 @@
-import type { PlayerView } from "./index";
+import type { PlayerView } from "./player-view";
 import type { CorpRunnerWindowRiskProjection } from "./corp-action-risk-projection";
 
 export const CORP_AGENDA_INSTALL_RISK_VERSION =
