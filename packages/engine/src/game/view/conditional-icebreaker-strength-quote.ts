@@ -23,6 +23,7 @@ export function conditionalIcebreakerStrengthQuote(
   for (const contribution of icebreakerStrengthContributions(
     state,
     iceInstanceId,
+    "encounter",
   )) {
     if (!sources.includes(contribution.sourceCardInstanceId))
       throw Error("conditional_breaker_strength_source_not_public");

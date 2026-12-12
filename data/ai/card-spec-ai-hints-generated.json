@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:be869da0f0efe624"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:1a785178e9c167c4"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -58,7 +58,7 @@
     732, 733, 734, 1015, 1016, 1017, 1018, 1021, 1023, 1025, 1026, 1027, 1029,
     1041, 1044, 1045, 1046, 1053, 1102, 1108, 1119, 1126, 1133, 1139, 1153,
     1164, 1182, 1183, 1188, 1215, 1216, 1217, 1218, 1219, 1220, 1221, 1222,
-    1223, 1224
+    1223, 1224, 1225
   ],
   "cards": [
     {
@@ -61233,6 +61233,62 @@
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
         "requiredMechanics": ["play_event"]
+      }
+    },
+    {
+      "cardId": 1225,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:093b1d38d9b92ba4",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:15c669d1f64985b5",
+      "hint": {
+        "cardId": 1225,
+        "side": "runner",
+        "cardType": "program",
+        "aiSupportStatus": "ai_supported",
+        "roles": [
+          "icebreaker",
+          "program",
+          "breaker_decoder",
+          "efficient_breaker"
+        ],
+        "planRoles": ["build_rig", "safe_probe_run", "break_ice"],
+        "valueHints": {},
+        "breakerProfile": {
+          "coverage": ["code_gate"],
+          "breakCost": 1,
+          "baseStrength": 2,
+          "maxSubroutinesPerBreak": 1,
+          "pumpCost": 1,
+          "pumpStrengthAmount": 1,
+          "targetedIceBonus": false,
+          "strengthBonusVsChosenIce": false
+        },
+        "effects": [
+          { "kind": "breaker", "scope": "runner", "timing": "persistent" }
+        ],
+        "functionSignals": ["breaker.code_gate"],
+        "tacticSignals": ["coverage.breaker"],
+        "actionTacticSignals": [
+          "coverage.breaker",
+          "effect:breaker",
+          "effect_scope:runner",
+          "effect_timing:persistent"
+        ],
+        "costProfile": { "clicks": 1, "credits": 4, "memory": 1 },
+        "riskTags": ["encounter"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "break_code_gate_subroutine",
+          "install_program",
+          "pump_icebreaker_strength",
+          "subtype_icebreaker"
+        ]
       }
     }
   ]

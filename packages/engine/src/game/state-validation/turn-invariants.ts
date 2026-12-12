@@ -42,6 +42,22 @@ export function validateIdentityAbilityUsage(
 export function validateTurnState(errors: string[], state: GameState): void {
   validateNormalAdvanceState(errors, state);
   validateFirstDamageRewards(errors, state);
+  const installations = state.runnerInstalledCardTypesThisTurn;
+  if (
+    installations &&
+    (!Number.isSafeInteger(installations.turnSerial) ||
+      installations.turnSerial < 0 ||
+      !Number.isSafeInteger(state.turnSerial) ||
+      installations.turnSerial > state.turnSerial! ||
+      !Array.isArray(installations.cardTypes) ||
+      installations.cardTypes.length === 0 ||
+      new Set(installations.cardTypes).size !==
+        installations.cardTypes.length ||
+      installations.cardTypes.some(
+        (type) => !["program", "hardware", "resource"].includes(type),
+      ))
+  )
+    errors.push("runner_installation_history_invalid");
   const receiptSerial = state.runnerTagReceiptTurnSerial;
   if (
     receiptSerial !== undefined &&

@@ -184,7 +184,7 @@ function visibleKnownCardWithReferenceViewer(
     definition.type === "program" &&
     isInstalledRunnerCard(state, id) &&
     conditionalIcebreakerStrengthSourceIds(state).length > 0
-      ? icebreakerStrengthModifier(state, id)
+      ? icebreakerStrengthModifier(state, id, undefined, "encounter")
       : undefined;
   const randomRunStrengthState = hasRunStartRandomStrength
     ? typeof runStartStrength === "number"

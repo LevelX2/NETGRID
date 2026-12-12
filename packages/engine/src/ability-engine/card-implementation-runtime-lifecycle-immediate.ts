@@ -6,6 +6,7 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
+import { recordRunnerInstallation } from "../mechanics/runner-installation-history";
 import { executeCardImplementationEffects } from "./effect-interpreter";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import type { RuntimeEffectCollector } from "./card-implementation-runtime-core-deps";
@@ -60,6 +61,8 @@ export function executeCardImplementationLifecycleEffects(
     { kind: "card_effect_immediate_lifecycle" }
   >,
 ): void {
+  if (lifecycle === "on_install" && !continuation)
+    recordRunnerInstallation(state, cardId, definition);
   if (!continuation && state.cardInstances[cardId]?.maintenance) return;
   const effects = cardImplementationLifecycleEffects(definition, lifecycle);
   if (effects.length === 0) return;
