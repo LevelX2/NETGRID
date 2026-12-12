@@ -30,13 +30,13 @@ export function matchFormatLabel(
   if (format === "quick_match") return "Quick Match";
   if (format === "two_game_side_swap")
     return seriesGamesPlanned
-      ? `Matchserie · ${seriesGamesPlanned} Spiele`
-      : "Matchserie";
+      ? `Seitenwechsel · ${seriesGamesPlanned} Spiele`
+      : "Seitenwechsel";
   if (format === "fixed_pairing_repeat")
     return seriesGamesPlanned
-      ? `Wiederholte Paarung · ${seriesGamesPlanned} Spiele`
-      : "Wiederholte Paarung";
-  return "Regelmatch";
+      ? `Feste Seiten · ${seriesGamesPlanned} Spiele`
+      : "Feste Seiten";
+  return "Einzelspiel";
 }
 
 export function resultReasonLabel(reason: string, winner?: Winner): string {
