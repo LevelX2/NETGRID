@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import type { CardDefinitionId } from "@netgrid/shared";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
@@ -13,36 +15,81 @@ import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 afterEach(resetResidentPlanPortfolioMemory);
 
 function native() {
-  const cp = JSON.parse(readFileSync(new URL(
-    "./fixtures/deep658-d236-carrying-breaker.json", import.meta.url,
-  ), "utf8")).checkpoint;
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
-  const input: AiDecisionInputWithDeckCapabilities = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
-  restoreAiRuntimeCheckpoint(input, input.ownDeckSnapshot!.deckSnapshotId, cp.runtime);
+  const cp = JSON.parse(
+    readFileSync(
+      new URL("./fixtures/deep658-d236-carrying-breaker.json", import.meta.url),
+      "utf8",
+    ),
+  ).checkpoint;
+  assertReplayFacts(cp.validation);
+  const input: AiDecisionInputWithDeckCapabilities = {
+    ...cp.input,
+    ...buildAiDecisionInputDto(cp.input),
+  };
+  restoreAiRuntimeCheckpoint(
+    input,
+    input.ownDeckSnapshot!.deckSnapshotId,
+    cp.runtime,
+  );
   return input;
 }
 
-function breakerAction(input: AiDecisionInputWithDeckCapabilities, definitionId: CardDefinitionId) {
+function breakerAction(
+  input: AiDecisionInputWithDeckCapabilities,
+  definitionId: CardDefinitionId,
+) {
   const definitions = visibleSourceDefinitionsByInstanceId(input.playerView);
-  const action = input.legalActions.find((a) => a.type === "break_subroutine" && definitions[a.source] === definitionId);
+  const action = input.legalActions.find(
+    (a) =>
+      a.type === "break_subroutine" && definitions[a.source] === definitionId,
+  );
   expect(action).toBeDefined();
   return action!;
 }
 
 it("compares the whole known remainder for carrying and ordinary breakers under the native run owner", () => {
   const input = native();
-  const before = JSON.stringify({ view: input.playerView, legal: input.legalActions });
+  const before = JSON.stringify({
+    view: input.playerView,
+    legal: input.legalActions,
+  });
   const decision = chooseAiAction(input);
-  const action = input.legalActions.find(a => a.actionId === decision.actionId)!;
-  expect(action.type).toBe("break_subroutine");
-  expect(action.source).toBe("c1pt");
-  const plan = decision.decisionDebug!.planFirstDecision!;
-  expect(plan.rootPlanInstanceId).toBe("pa7nez1ioecg7mf06q1uwqq57o");
-  expect(plan.leafExecutorInstanceId).toBe("p8xfp40ysq7a34n7jv8rf56kxw");
-  expect(plan.route).toMatchObject({ actionId: action.actionId, stateVersion: 235, capabilityId: "convert_active_run_window" });
-  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  const {
+    root,
+    executor,
+    action: chosen,
+    plan,
+  } = expectCurrentPlanBinding(input, decision, {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: "hq" },
+    executor: "runner.convert_run_window",
+  });
+  const run = input.playerView.run!;
+  expect(run.attackedServerId).toBe("hq");
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "window", id: "run:" + run.runId },
+  });
+  expect(plan).toMatchObject({
+    selectedStep: { parentInstanceId: root.instanceId },
+    route: { capabilityId: "convert_active_run_window" },
+  });
+  const snow = breakerAction(input, 278);
+  expect(chosen.actionId).toBe(snow.actionId);
+  expect(chosen).toMatchObject({
+    type: "break_subroutine",
+    costs: [{ credits: 1 }],
+    payload: {
+      breakerId: chosen.source,
+      iceId: run.encounteredIce!.instanceId,
+      subroutineIndex: 0,
+    },
+  });
   // The runtime can refresh planningStateIdentity; Engine facts stay immutable.
-  expect(JSON.stringify({ view: input.playerView, legal: input.legalActions }) === before).toBe(true);
+  expect(
+    JSON.stringify({ view: input.playerView, legal: input.legalActions }) ===
+      before,
+  ).toBe(true);
 });
 
 it("retains exact whole-path prices and run strength without claiming a local-only equivalence", () => {
@@ -52,7 +99,8 @@ it("retains exact whole-path prices and run strength without claiming a local-on
     const payment = completeEncounterBreakerPayment(input, action)!;
     return { payment, whole: pureEndRunEncounterEconomics(input, payment)! };
   };
-  const snow = quote(278), krash = quote(251);
+  const snow = quote(278),
+    krash = quote(251);
   expect(snow.payment.cost).toBe(2);
   expect(snow.payment.carriesStrengthAcrossIce).toBe(true);
   expect(snow.whole.totalCost).toBe(5);
@@ -64,13 +112,15 @@ it("retains exact whole-path prices and run strength without claiming a local-on
 it("does not invent a whole-path price for an explicitly unknown inner-ICE companion", () => {
   const input = native();
   // Prospective safety control, not a replacement for the historical binding.
-  const server = input.playerView.servers.find(s => s.id === "hq")!;
+  const server = input.playerView.servers.find((s) => s.id === "hq")!;
   server.ice[0] = { instanceId: server.ice[0]!.instanceId, known: false };
   const action = breakerAction(input, 278);
   const payment = completeEncounterBreakerPayment(input, action)!;
   expect(pureEndRunEncounterEconomics(input, payment)).toBeUndefined();
   const decision = chooseAiAction(input);
-  expect(input.legalActions.find((a) => a.actionId === decision.actionId)).toMatchObject({
+  expect(
+    input.legalActions.find((a) => a.actionId === decision.actionId),
+  ).toMatchObject({
     type: "break_subroutine",
     source: breakerAction(input, 251).source,
   });
@@ -82,10 +132,16 @@ it("retains the ordinary breaker when the specialist is absent in an explicit co
   // Canonical card costs remain untouched; this companion simply removes the
   // current specialist offering and rig source from the prospective input.
   const specialist = breakerAction(input, 278).source;
-  input.playerView.own.rig = input.playerView.own.rig!.filter((c) => c.instanceId !== specialist);
-  input.legalActions = input.legalActions.filter((a) => a.source !== specialist);
+  input.playerView.own.rig = input.playerView.own.rig!.filter(
+    (c) => c.instanceId !== specialist,
+  );
+  input.legalActions = input.legalActions.filter(
+    (a) => a.source !== specialist,
+  );
   const decision = chooseAiAction(input);
-  expect(input.legalActions.find((a) => a.actionId === decision.actionId)).toMatchObject({
+  expect(
+    input.legalActions.find((a) => a.actionId === decision.actionId),
+  ).toMatchObject({
     type: "break_subroutine",
     source: breakerAction(input, 251).source,
   });

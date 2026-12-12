@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -157,8 +159,7 @@ describe("native cancellable encounter effect payment", () => {
   });
 
   it("preserves the Run parent while declining a six-credit break with a two-credit cancellation route", () => {
-    expect(Object.keys(checkpoint.validation)).toHaveLength(9);
-    expect(Object.values(checkpoint.validation).every(Boolean)).toBe(true);
+    assertReplayFacts(checkpoint.validation);
     const { input, runtime } = structuredClone(checkpoint);
     const before = JSON.stringify(input.playerView);
     resetResidentPlanPortfolioMemory();
@@ -168,20 +169,36 @@ describe("native cancellable encounter effect payment", () => {
       runtime,
     );
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe(
-      "r5.0",
-    );
-    expect(decision.fallbackUsed).toBe(false);
-    expect(decision.timeoutUsed).toBe(false);
+    const {
+      root,
+      executor,
+      action: chosen,
+      plan,
+    } = expectCurrentPlanBinding(input, decision, {
+      root: "runner.pressure_central",
+      target: { kind: "server", id: "hq" },
+      executor: "runner.convert_run_window",
+    });
+    const run = input.playerView.run!;
+    expect(run.attackedServerId).toBe("hq");
+    expect(executor).toMatchObject({
+      parentInstanceId: root.instanceId,
+      target: { kind: "window", id: "run:" + run.runId },
+    });
+    expect(plan).toMatchObject({
+      selectedStep: { parentInstanceId: root.instanceId },
+      route: { capabilityId: "convert_active_run_window" },
+    });
+    expect(chosen).toMatchObject({
+      type: "continue_run",
+      source: "game_rule",
+      costs: [],
+      payload: {
+        encounterContinue: true,
+        encounterWillEndRun: false,
+        sourceDefinitionId: run.encounteredIce!.definitionId,
+      },
+    });
     expect(JSON.stringify(input.playerView)).toBe(before);
-    const plan = decision.decisionDebug!.planFirstDecision!;
-    expect(plan.rootPlanInstanceId).toBe(
-      "pa7nez1ioecg7mf06q1uwqq57o",
-    );
-    expect(plan.leafExecutorInstanceId).toBe(
-      "p8992dmpg4jyaihxvf0ftbxli4",
-    );
-    expect(plan.route?.actionId).toBe(decision.actionId);
-    expect(plan.route?.stateVersion).toBe(328);
   });
 });

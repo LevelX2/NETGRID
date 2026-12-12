@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
 import { afterEach, expect, it } from "vitest";
@@ -19,7 +21,7 @@ it("does not demote a real HQ access route to the physical Archives information 
     ),
   );
   const cp = fixture.checkpoint;
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const input: AiDecisionInputWithDeckCapabilities = {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),
@@ -29,7 +31,10 @@ it("does not demote a real HQ access route to the physical Archives information 
     input.ownDeckSnapshot!.deckSnapshotId,
     cp.runtime,
   );
-  const archivedRun = canonicalCapabilityId(274, capabilityKey("abilities_activated_runner_main_make_run"));
+  const archivedRun = canonicalCapabilityId(
+    274,
+    capabilityKey("abilities_activated_runner_main_make_run"),
+  );
   const route = input.legalActions.find(
     (a) => a.abilityRef?.sourceAbilityId === archivedRun,
   )!;
@@ -38,21 +43,33 @@ it("does not demote a real HQ access route to the physical Archives information 
     legal: input.legalActions,
   });
   const decision = chooseAiAction(input);
-  const plan = decision.decisionDebug!.planFirstDecision!;
+  const { plan, portfolio } = expectCurrentPlanBinding(input, decision, {
+    root: "runner.pressure_central",
+  });
+  expect(route).toMatchObject({
+    type: "activated_card_ability",
+    costs: [{ clicks: 1 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+    payload: {
+      runServerId: "archives",
+      accessServerId: "hq",
+      cardId: route.source,
+    },
+  });
   const head = plan.turnPlanning!.heads.find(
     (h) => h.actionId === route.actionId,
   )!;
-  expect(head.rootPlanInstanceId).toBe(
-    "p22f66p721g9dgs7gsawwpf6hs",
-  );
+  const owner = portfolio.instances.find(
+    (p) => p.instanceId === head.rootPlanInstanceId,
+  )!;
+  expect(owner).toMatchObject({
+    moduleId: "runner.pressure_central",
+    target: { kind: "server", id: "archives" },
+  });
+  expect(head.executorPlanInstanceId).toBe(owner.instanceId);
   expect(head).toMatchObject({
     assessment: { effectivePriorityClass: "P4" },
   });
-  expect(plan.route!.stateVersion).toBe(269);
-  expect(input.legalActions.some((a) => a.actionId === decision.actionId)).toBe(
-    true,
-  );
-  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   expect(
     JSON.stringify({ view: input.playerView, legal: input.legalActions }),
   ).toBe(before);

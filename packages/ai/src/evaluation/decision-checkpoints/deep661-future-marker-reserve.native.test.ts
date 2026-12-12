@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -25,7 +27,7 @@ function native(
     ),
   );
   const cp = fixture.checkpoint;
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const source: AiDecisionInputWithDeckCapabilities = structuredClone(cp.input);
   // Explicit current-contract companion. Do not rewrite the captured historical DTO.
   if (!historical) {
@@ -39,10 +41,7 @@ function native(
       position: { kind: "ice", serverId: "rd", iceIndex: 0 },
       ...restrictions,
     } as NonNullable<GameState["run"]>;
-    const quote = getPlayerView(
-      state,
-      "runner",
-    ).run!.afterEncounterJackOut;
+    const quote = getPlayerView(state, "runner").run!.afterEncounterJackOut;
     expect(quote).toBeDefined();
     source.playerView.run!.afterEncounterJackOut = quote!;
   }
@@ -65,19 +64,42 @@ it("does not spend the bound full-run reserve on a next-encounter-only marker", 
     legal: input.legalActions,
   });
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe(
-    "r5.0",
-  );
-  const plan = decision.decisionDebug!.planFirstDecision!;
-  expect(plan.rootPlanInstanceId).toBe(
-    "pa90fufw9vc5bkshp96ztlryxl",
-  );
-  expect(plan.leafExecutorInstanceId).toBe(
-    "p8xqhbkzpiuechoo267e6gas23",
-  );
-  expect(plan.route).toMatchObject({
-    actionId: decision.actionId,
-    stateVersion: 266,
+  const {
+    root,
+    executor,
+    action: chosen,
+    plan,
+  } = expectCurrentPlanBinding(input, decision, {
+    root: "runner.pressure_central",
+    target: { kind: "server", id: "rd" },
+    executor: "runner.convert_run_window",
+  });
+  const run = input.playerView.run!;
+  expect(run.attackedServerId).toBe("rd");
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "window", id: "run:" + run.runId },
+  });
+  expect(plan).toMatchObject({
+    selectedStep: { parentInstanceId: root.instanceId },
+    route: { capabilityId: "convert_active_run_window" },
+  });
+  expect(chosen).toMatchObject({
+    type: "continue_run",
+    source: "game_rule",
+    costs: [],
+    payload: { encounterContinue: true, encounterWillEndRun: false },
+  });
+  const excluded = input.legalActions.find(
+    (a) => a.actionId === fixture.historicalActionId,
+  )!;
+  expect(excluded).toMatchObject({
+    type: "break_subroutine",
+    costs: [{ credits: 6 }],
+    payload: {
+      iceId: run.encounteredIce!.instanceId,
+      breakerId: excluded.source,
+    },
   });
   expect(plan.dispositions).toContainEqual(
     expect.objectContaining({

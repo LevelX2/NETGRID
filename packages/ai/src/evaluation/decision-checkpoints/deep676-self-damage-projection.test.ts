@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { CURRENT_RULES_BASELINE, type AiDecisionInput } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
@@ -23,10 +25,8 @@ const fixture = JSON.parse(
     "utf8",
   ),
 );
-const actionId =
-  "rh.c8x.c8x.4";
 function scenario(amount = 4) {
-  expect(Object.values(fixture.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(fixture.validation);
   expect(Object.values(fixture.actualAfter.validation).every(Boolean)).toBe(
     true,
   );
@@ -34,10 +34,29 @@ function scenario(amount = 4) {
     ...structuredClone(fixture.input),
     ...buildAiDecisionInputDto(structuredClone(fixture.input)),
   };
-  const action = input.legalActions.find(
-    (a) => a.actionId === actionId.replace(/\.4$/, `.${amount}`),
-  )!;
-  expect(action).toBeDefined();
+  const sources = input.playerView.own.gripOrHq.filter(
+    (c) => c.definitionId === 40,
+  );
+  expect(sources).toHaveLength(1);
+  const source = sources[0]!;
+  const offers = input.legalActions.filter(
+    (a) =>
+      a.type === "play_event" &&
+      a.source === source.instanceId &&
+      a.payload?.xValue === amount,
+  );
+  expect(offers).toHaveLength(1);
+  const action = offers[0]!;
+  expect(action).toMatchObject({
+    costs: [{ clicks: 1, credits: 0 }],
+    payload: {
+      cardId: source.instanceId,
+      damageType: "core",
+      damageAmount: amount,
+      damageCannotBePrevented: true,
+      gainCreditsAmount: 4 * amount,
+    },
+  });
   const [candidate] = buildActionSemanticCandidates({
     legalActions: [action],
     observerSide: "runner",
@@ -138,24 +157,28 @@ describe("native deep676 current self-damage projection", () => {
   });
 
   it("reports the actual zero-card result in the selected bound funding line", () => {
-    const { input } = scenario();
+    const { input, action } = scenario();
     restoreAiRuntimeCheckpoint(
       input,
       fixture.input.ownDeckSnapshot.deckSnapshotId,
       fixture.runtime,
     );
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe(actionId);
-    expect(decision.fallbackUsed).toBe(false);
-    const plan = decision.decisionDebug?.planFirstDecision;
-    expect(plan?.rootPlanInstanceId).toBe(
-      "p1p4xezjcxov79rno40lq3f7rv",
-    );
-    expect(plan?.leafExecutorInstanceId).toBe(
-      "p8dvcw6jj6cbaz1qxlt9ksvoh5",
-    );
+    expect(decision.actionId).toBe(action.actionId);
+    const { root, executor, plan } = expectCurrentPlanBinding(input, decision, {
+      root: "runner.contest_remote",
+      target: { kind: "server", id: "r1" },
+      executor: "runner.economy",
+    });
+    expect(executor).toMatchObject({
+      parentInstanceId: root.instanceId,
+      target: { kind: "capability", id: "run-support:remote:r1" },
+    });
+    expect(plan.route).toMatchObject({
+      capabilityId: "gain_general_liquid_credits",
+    });
     const lines = plan?.turnPlanning?.consideredLines?.filter(
-      (line) => line.firstActionId === actionId,
+      (line) => line.firstActionId === action.actionId,
     );
     expect(lines?.length).toBeGreaterThan(0);
     for (const line of lines ?? []) {

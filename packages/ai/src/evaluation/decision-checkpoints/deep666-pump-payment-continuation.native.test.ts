@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -8,6 +9,7 @@ import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-sour
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import {
+  residentPlanPortfolioSnapshot,
   resetResidentPlanPortfolioMemory,
   restoreResidentPlanPortfolioMemorySnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
@@ -28,7 +30,7 @@ function native() {
       "utf8",
     ),
   ).checkpoint;
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const input: AiDecisionInputWithDeckCapabilities = {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),
@@ -54,15 +56,46 @@ it("finishes the already bound native pump payment under its original run owner"
     view: input.playerView,
     legal: input.legalActions,
   });
+  const previous = residentPlanPortfolioSnapshot(input)!;
+  const root = previous.instances.find(
+    (p) => p.instanceId === previous.rootForegroundInstanceId,
+  )!;
+  const executor = previous.instances.find(
+    (p) => p.instanceId === previous.executorInstanceId,
+  )!;
+  const run = input.playerView.run!;
+  expect(root).toMatchObject({
+    moduleId: "runner.pressure_central",
+    target: { kind: "server", id: "hq" },
+  });
+  expect(executor).toMatchObject({
+    moduleId: "runner.convert_run_window",
+    parentInstanceId: root.instanceId,
+    target: { kind: "window", id: "run:" + run.runId },
+  });
+  const windowId = continuation.payload!.runnerCostPenaltySupportWindowId;
+  expect(windowId).toEqual(expect.any(Number));
+  expect(continuation).toMatchObject({
+    type: "pump_breaker",
+    costs: [{ credits: 2 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+    payload: {
+      breakerId: continuation.source,
+      iceId: run.encounteredIce!.instanceId,
+      pumpStrengthAmount: 1,
+    },
+  });
   const decision = chooseAiAction(input);
   expect(decision.actionId).toBe(continuation.actionId);
   const plan = decision.decisionDebug!.planFirstDecision!;
-  expect(plan.rootPlanInstanceId).toBe(
-    "pa7nez1ioecg7mf06q1uwqq57o",
-  );
-  expect(plan.leafExecutorInstanceId).toBe(
-    "p9o0y4udd66inu4vd7pkvl1s7q",
-  );
+  expect(plan).toMatchObject({
+    rootPlanInstanceId: root.instanceId,
+    leafExecutorInstanceId: executor.instanceId,
+    selectedStep: {
+      planInstanceId: executor.instanceId,
+      stepId: String(windowId),
+    },
+  });
   expect(plan.lane).toBe("engine_window");
   expect(plan.engineWindowAction).toMatchObject({
     actionId: continuation.actionId,
@@ -71,8 +104,8 @@ it("finishes the already bound native pump payment under its original run owner"
   expect(plan.executionOrigin).toMatchObject({
     rootPlanInstanceId: plan.rootPlanInstanceId,
     leafPlanInstanceId: plan.leafExecutorInstanceId,
-    windowId: "108",
-    stateVersion: 108,
+    windowId: String(windowId),
+    stateVersion: input.playerView.stateVersion,
   });
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   expect(
