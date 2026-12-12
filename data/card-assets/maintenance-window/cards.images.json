@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "1201b9ff928364dae69971405bb7a7e829e17c9b236318cd232876c47c4fad43",
+  "frameSHA256": "ee5b4a39f36b5ee77fb972788e29e6278a31db7d227b3b575dca7a44a73e8546",
   "cards": [
     {
       "cardId": 622,
@@ -2132,6 +2132,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-r64-en-1defd542f85ae887.webp",
         "sha256": "1defd542f85ae8875cc411c6a5cb766b188acb26cc4fe3ea033993a020020001"
+      }
+    },
+    {
+      "cardId": 1230,
+      "printingId": "maintenance_window_mw-c63",
+      "title": {
+        "de": "Ersatz laut Stückliste",
+        "en": "Replacement by Parts List"
+      },
+      "artifactHash": "5481c767b8fe3a527498be4fe062ae0b049dc6ee00f7f4a7c294da53d0b23fea",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c63-de-9c7383907c92337a.webp",
+        "sha256": "9c7383907c92337a08c96ee289f083464d78cace8e147d1fe1b4e261f7ced083"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c63-en-b409efdb68e1110d.webp",
+        "sha256": "b409efdb68e1110d6cb7f8bfb502aef79b8091c1da4266a90660b19473c06165"
       }
     }
   ]
