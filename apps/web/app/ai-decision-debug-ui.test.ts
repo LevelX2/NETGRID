@@ -41,7 +41,7 @@ describe("aiDecisionDebugDeckStrategySummary", () => {
     expect(summary.rows).toContainEqual(["Deckbasis", "Runner · 45 Karten"]);
     expect(summary.rows).toContainEqual([
       "Primäre Strategie",
-      "R&D-Druck (runner.rnd_pressure) · Score 72 · hohe Sicherheit · produktiv nutzbar",
+      "F&E-Druck (runner.rnd_pressure) · Score 72 · hohe Sicherheit · produktiv nutzbar",
     ]);
     expect(summary.rows).toContainEqual([
       "Sekundäre Strategien",
@@ -49,9 +49,9 @@ describe("aiDecisionDebugDeckStrategySummary", () => {
     ]);
     expect(summary.rows).toContainEqual([
       "Aktuelle Linie",
-      "R&D-Druck (runner.rnd_pressure)",
+      "F&E-Druck (runner.rnd_pressure)",
     ]);
-    expect(summary.rows).toContainEqual(["Ziel", "Zentralserver · R&D"]);
+    expect(summary.rows).toContainEqual(["Ziel", "Zentralserver · F&E"]);
     expect(summary.rows).toContainEqual([
       "Reserve",
       "4 Credits benötigt · 6 verfügbar · erfüllt",
