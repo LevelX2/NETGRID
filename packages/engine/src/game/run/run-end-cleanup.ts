@@ -1,3 +1,4 @@
+import { expirePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import type {
   CardInstanceId,
   GameState,
@@ -13,7 +14,7 @@ import {
   compactPurgeableRunnerVirusCounters,
   purgeableRunnerVirusCounterAmount,
   setPurgeableRunnerVirusCounterAmount,
-  unsuccessfulRunCorpCreditBonus,
+  captureUnsuccessfulRunCreditRewards,
 } from "./run-end-counter-triggers";
 import type {
   ActiveRun,
@@ -65,6 +66,8 @@ export function handleRunEndCleanup(
   // values must remain available while triggers and costs inspect them.
   const resumeAfterTag = tagContinuation !== undefined;
   const run = host.state.run;
+  if (!resumeAfterTag && run)
+    expirePreparedIceEncounters(host.state, legalAction);
   if (!resumeAfterTag) cleanupCurrentAccessProtection(host.state);
   if (!resumeAfterTag) clearRunTrashCostModifiers(host.state, legalAction);
   if (!resumeAfterTag && run)
@@ -138,48 +141,10 @@ export function handleRunEndCleanup(
     successful && run && successfulRunEffectTargetMatches(run)
       ? (run.pendingSuccessBonusCredits ?? 0)
       : 0;
-  const corpBonus = unsuccessfulRunCorpCreditBonus(host, run, successful);
+  captureUnsuccessfulRunCreditRewards(host, run, successful);
   host.followups.cleanupDelayedSuccessfulRunTemporaryIce(run, legalAction);
   if (run) host.followups.resolveTestSpinRunEnd(run, legalAction);
   host.credits.gainRunner(bonus);
-  host.credits.gainCorp(corpBonus.amount);
-  if (run && corpBonus.amount > 0 && legalAction) {
-    if (!corpBonus.sourceCardId)
-      throw new Error(
-        "Unsuccessful-run credit bonus requires its source card.",
-      );
-    const sourceDefinition = host.cards.definitionFor(corpBonus.sourceCardId);
-    const sourceDefinitionId = sourceDefinition.id;
-    const serverLabel = host.servers.publicServerLabel(run.attackedServerId);
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      unsuccessfulRunCorpCreditBonus: true,
-      sourceDefinitionId,
-      serverId: run.attackedServerId,
-      corpCreditsGained: corpBonus.amount,
-      corpCreditsAfter: host.state.corp.credits,
-      ...(corpBonus.sourceCardId
-        ? { sourceCardId: corpBonus.sourceCardId }
-        : {}),
-    };
-    legalAction.resolvedEffects = [
-      ...(legalAction.resolvedEffects ?? []),
-      {
-        effectId: `${run.runId}.${
-          corpBonus.sourceCardId ?? "unsuccessful-run-corp-credit-bonus"
-        }.unsuccessful_run.gain_credits`,
-        kind: "gain_credits",
-        visibility: "public",
-        side: "corp",
-        amount: corpBonus.amount,
-        reason: "unsuccessful_run",
-        sourceDefinitionId,
-        sourceTitle: sourceDefinition?.title ?? "Unsuccessful run credit bonus",
-        serverId: run.attackedServerId,
-        ...(serverLabel ? { serverLabel } : {}),
-      },
-    ];
-  }
   let postRunBridge: PostRunBridgeResult = { handled: false };
   if (bonusRunOnFinish && !host.state.winner) {
     host.runner.ensureTurnFlags().bonusRunPending = true;
@@ -239,7 +204,7 @@ export function handleRunEndCleanup(
       ? { placedCounters: fortBoundBreakerCounterAward.placedCounters }
       : {}),
     ...(runEndTrash.handled ? { stateChanged: true } : {}),
-    ...(corpBonus.amount > 0 ? { gainedCredits: corpBonus.amount } : {}),
+
     ...(legalAction?.payload ? { resolvedPayload: legalAction.payload } : {}),
     stateChanged: true,
   };
@@ -816,6 +781,14 @@ export function resolveBrokenIceVirusCounterChoice(
 }
 
 export function resetBreakerStrength(state: GameState): void {
+  if (state.run?.breakerState) {
+    for (const [id, modifiers] of Object.entries(
+      state.run.breakerState.strengthModifiersByBreakerInstanceId,
+    )) {
+      state.run.breakerState.strengthModifiersByBreakerInstanceId[id] =
+        modifiers?.filter((m) => m.duration !== "current_encounter");
+    }
+  }
   for (const id of state.runner.rig.programs) {
     const instance = state.cardInstances[id];
     if (!instance) throw new Error(`CardInstance fehlt: ${id}`);

@@ -1,4 +1,8 @@
 import type { VisibleCard } from "@netgrid/shared";
+import {
+  currentRunnerDevelopmentCards,
+  currentRunnerInstallOption,
+} from "../../actions/current-runner-install-option";
 
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent";
@@ -41,6 +45,7 @@ export type RunnerRigDemandSourceKind =
 
 export type RunnerRigProviderAcquisitionState =
   | "installed"
+  | "in_reserve"
   | "in_hand"
   | "searchable_now"
   | "draw_only"
@@ -418,6 +423,16 @@ function acquisitionStateFor(
   if (zoneHasProvider(input.playerView.own.gripOrHq, provider)) {
     return "in_hand";
   }
+  if (
+    zoneHasProvider(
+      (input.playerView.specialZones?.setAside ?? []).filter(
+        (card) => card.controller === "runner" && card.programReserve,
+      ),
+      provider,
+    )
+  ) {
+    return "in_reserve";
+  }
   if (provider.searchableNow) return "searchable_now";
   if (provider.knownRemainingInStack !== undefined) {
     if (provider.knownRemainingInStack <= 0) return "unavailable";
@@ -626,7 +641,7 @@ function cardRetentionFactsFor(
       .map((action) => action.source),
   );
   const doctrineOnly = doctrineSignals.length > 0;
-  return input.playerView.own.gripOrHq
+  return currentRunnerDevelopmentCards(input)
     .filter((card) => card.known !== false)
     .map((card) => {
       const boundDemands = demands.filter((demand) =>
@@ -638,7 +653,9 @@ function cardRetentionFactsFor(
         .map((demand) => demand.demandId)
         .sort();
       const retentionValue = retentionValueFor(boundDemands);
-      const legalNow = legalInstallSources.has(card.instanceId);
+      const legalNow =
+        legalInstallSources.has(card.instanceId) ||
+        currentRunnerInstallOption(input, card) !== undefined;
       const installReadiness = installReadinessFor({
         boundDemands,
         legalNow,

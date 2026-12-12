@@ -44,7 +44,7 @@ export type LookTopStackTakeMatchingSelectionResult = {
   costPerTaken: number;
   selectedCardIds: CardInstanceId[];
   paidCredits: number;
-  shuffleNeeded: true;
+  shuffleNeeded: boolean;
 };
 
 export type TemporaryProgramSelectionResult = {
@@ -239,7 +239,7 @@ export function resolveLookTopStackTakeMatchingSelection(input: {
     !Number.isInteger(costPerTaken) ||
     costPerTaken < 0 ||
     revealRaw !== "reveal" ||
-    shuffleRaw !== "shuffle"
+    (shuffleRaw !== "shuffle" && shuffleRaw !== "bottom")
   )
     throw new Error("Die Stack-Look-Choice ist ungueltig.");
   const topCardIds = input.topCardIdsForCount(count);
@@ -250,6 +250,9 @@ export function resolveLookTopStackTakeMatchingSelection(input: {
   );
   if (
     selectedSet.size !== selectedCardIds.length ||
+    selectedCardIds.length > choice.maxSelections ||
+    topCardIds.length !== choice.options.length ||
+    topCardIds.some((id, index) => choice.options[index]?.value !== id) ||
     selectedCardIds.some(
       (cardId) => !topCardIds.includes(cardId) || !legalTargets.has(cardId),
     )
@@ -270,7 +273,7 @@ export function resolveLookTopStackTakeMatchingSelection(input: {
     costPerTaken,
     selectedCardIds,
     paidCredits,
-    shuffleNeeded: true,
+    shuffleNeeded: shuffleRaw === "shuffle",
   };
 }
 

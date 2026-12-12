@@ -6,26 +6,25 @@ import {
 } from "./public-card-presentation";
 import type { ChronicleTranslate } from "./chronicle";
 
-export function firstDamageDrawPresentation(
+function optionalRewardDrawPresentation(
+  prefix: "firstDamage" | "runnerInstallation",
   payload: PublicGameEvent["publicPayload"],
   catalog: PublicCardPresentationsById | undefined,
   t: ChronicleTranslate,
 ) {
   const part = (opened: boolean) => {
-    const status = opened ? "opened" : payload.firstDamageDrawStatus;
+    const status = opened ? "opened" : payload[prefix + "DrawStatus"];
     const rawId =
       payload[
         opened
-          ? "firstDamageDrawOpenedSourceDefinitionId"
-          : "firstDamageDrawSourceDefinitionId"
+          ? prefix + "DrawOpenedSourceDefinitionId"
+          : prefix + "DrawSourceDefinitionId"
       ];
     if (opened ? rawId === undefined : status === undefined) return;
     const id = cardDefinitionIdValue(rawId);
     const source = publicCardTitle(id, catalog);
     const amount =
-      payload[
-        opened ? "firstDamageDrawOfferedAmount" : "firstDamageDrawnCount"
-      ];
+      payload[opened ? prefix + "DrawOfferedAmount" : prefix + "DrawnCount"];
     if (
       !id ||
       !source ||
@@ -35,11 +34,45 @@ export function firstDamageDrawPresentation(
       !["opened", "declined", "pending", "completed"].includes(String(status))
     )
       throw Error("chronicle_first_damage_draw_binding_invalid");
+    const target =
+      prefix === "runnerInstallation"
+        ? publicCardTitle(
+            cardDefinitionIdValue(payload.runnerInstallationTargetDefinitionId),
+            catalog,
+          )
+        : undefined;
+    if (prefix === "runnerInstallation" && !target)
+      throw Error("chronicle_installation_draw_target_missing");
     return {
       id,
       source,
-      text: t(`details.firstDamageDraw_${status}`, { source, amount }),
+      text: t(`details.${prefix}Draw_${status}`, {
+        source,
+        amount,
+        ...(target ? { target } : {}),
+      }),
     };
   };
   return { result: part(false), opened: part(true) };
+}
+
+export function firstDamageDrawPresentation(
+  payload: PublicGameEvent["publicPayload"],
+  catalog: PublicCardPresentationsById | undefined,
+  t: ChronicleTranslate,
+) {
+  return optionalRewardDrawPresentation("firstDamage", payload, catalog, t);
+}
+
+export function runnerInstallationDrawPresentation(
+  payload: PublicGameEvent["publicPayload"],
+  catalog: PublicCardPresentationsById | undefined,
+  t: ChronicleTranslate,
+) {
+  return optionalRewardDrawPresentation(
+    "runnerInstallation",
+    payload,
+    catalog,
+    t,
+  );
 }

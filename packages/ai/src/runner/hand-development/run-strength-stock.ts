@@ -20,13 +20,20 @@ function strengthStockProfile(definitionId: number | undefined) {
     return {
       amount: boost.amount,
       supported:
-        boost.cost.trashSelf === true &&
         boost.cost.tap !== true &&
         boost.amount > 0 &&
         boost.target === "installed_runner_icebreaker" &&
         boost.timing === "during_ice_encounter" &&
-        boost.duration === "current_run",
-      horizon: "one_conditional_future_run",
+        ((boost.cost.trashSelf === true &&
+          boost.duration === "current_run" &&
+          !boost.dieAlternative) ||
+          (boost.cost.trashSelf !== true &&
+            boost.duration === "current_encounter")),
+      reusable: boost.cost.trashSelf !== true,
+      horizon:
+        boost.duration === "current_run"
+          ? "one_conditional_future_run"
+          : "one_conditional_future_encounter",
     };
   const reductions = engine.abilities?.flatMap((a) => {
     if (
@@ -49,6 +56,7 @@ function strengthStockProfile(definitionId: number | undefined) {
           {
             amount: -e.amount,
             supported: true,
+            reusable: false,
             horizon: "one_conditional_future_encounter",
           },
         ]
@@ -98,10 +106,11 @@ export function assessRunStrengthStock(
     action.payload?.runnerProgramTrashBeforeInstall === true ||
     action.targetRequirements.length > 0 ||
     (action.choiceRequirements?.length ?? 0) > 0 ||
-    !Number.isSafeInteger(card.memoryCost) ||
+    (card.type === "program" && !Number.isSafeInteger(card.memoryCost)) ||
     !Number.isSafeInteger(own.memoryUsed) ||
     !Number.isSafeInteger(own.memoryLimit) ||
-    own.memoryUsed! + card.memoryCost! > own.memoryLimit!
+    own.memoryUsed! + (card.type === "program" ? card.memoryCost! : 0) >
+      own.memoryLimit!
   )
     return defer("no_direct_install_capacity");
   const credits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
@@ -152,7 +161,11 @@ export function assessRunStrengthStock(
   // guaranteed number of encounters, or summed mutually exclusive savings.
   const value = Math.min(
     80,
-    Math.round(mechanic.amount * 30 - credits * 10 - clicks * 10),
+    Math.round(
+      mechanic.amount * (mechanic.reusable ? 60 : 30) -
+        credits * 10 -
+        clicks * 10,
+    ),
   );
   if (value <= 0) return defer("investment_too_expensive");
   return {

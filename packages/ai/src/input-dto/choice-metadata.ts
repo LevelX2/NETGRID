@@ -21,6 +21,19 @@ export function sanitizeChoiceOptionMetadata(
   const amount = metadata.amount;
   if (typeof amount === "number" && Number.isSafeInteger(amount) && amount >= 0)
     result.amount = amount;
+  if (metadata.discardCreditGainUnknown === true) {
+    if (metadata.discardCreditGain !== undefined)
+      throw Error("corp_discard_reward_unknown_with_amount");
+    result.discardCreditGainUnknown = true;
+  } else if (metadata.discardCreditGain !== undefined) {
+    if (
+      typeof metadata.discardCreditGain !== "number" ||
+      !Number.isSafeInteger(metadata.discardCreditGain) ||
+      metadata.discardCreditGain < 0
+    )
+      throw Error("corp_discard_reward_amount_invalid");
+    result.discardCreditGain = metadata.discardCreditGain;
+  }
   const creditCost = metadata.creditCost;
   if (
     typeof creditCost === "number" &&

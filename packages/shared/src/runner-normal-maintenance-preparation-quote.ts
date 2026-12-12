@@ -1,5 +1,5 @@
 import type { CardDefinitionId, CardInstanceId } from "./identifiers";
-import type { RunnerDrawProjection } from "./index";
+import type { RunnerDrawProjection } from "./action-payload";
 import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 import type { RunnerPostPassDerezPreparationFacts } from "./runner-post-pass-derez-quote";
 export type RunnerMaintenanceFundingOption = {

@@ -1,0 +1,364 @@
+import type { PublicIceMeasurementChange } from "./pending-effects";
+import type { EventVisibilityClass } from "./event-windows";
+import type { Side, CounterType, DamageType, Winner } from "./game-types";
+import type {
+  CardInstanceId,
+  CardDefinitionId,
+  RunId,
+  TraceId,
+  RunnerPaymentWindowId,
+  MatchEventId,
+  StateHash,
+} from "./identifiers";
+import type { SubroutineType } from "./card-definitions";
+import type { RandomPurposeCode } from "./random-purpose";
+import type { RestrictedActionFamily } from "./turn-state";
+import type { ServerId } from "./server-ids";
+import type { AccessProgress } from "./run-state";
+
+export type ResolvedGameEffectKind =
+  | "look_top_stack_take_matching"
+  | "prohibit_server_run"
+  | "start_run"
+  | "gain_credits"
+  | "add_bad_publicity"
+  | "draw_cards"
+  | "lose_credits"
+  | "rez_card"
+  | "score_agenda"
+  | "steal_agenda"
+  | "trash_card"
+  | "purge_counters"
+  | "counter_change"
+  | "icebreaker_strength_change"
+  | "lose_actions"
+  | "gain_actions"
+  | "add_tags"
+  | "remove_tags"
+  | "bad_publicity"
+  | "damage"
+  | "damage_pending"
+  | "add_hosted_credits"
+  | "take_hosted_credits"
+  | "trash_source_when_empty"
+  | "trash_source"
+  | "pay_credits_or_lose_game"
+  | "resolve_subroutine";
+
+export type ResolvedGameEffect<Id extends string | number = string> = {
+  effectId: Id;
+  kind: ResolvedGameEffectKind;
+  visibility: EventVisibilityClass;
+  side?: Side;
+  amount?: number;
+  reason?: string;
+  counterType?: CounterType;
+  removedCounterAmount?: number;
+  remainingCounters?: number;
+  addedCounterAmount?: number;
+  counterMutation?: PublicCounterMutation;
+  /** Public recipient of a continuous strength contribution change. */
+  targetCardInstanceId?: CardInstanceId;
+  /** Identity of the counter recipient, only when publicly known. */
+  targetCardDefinitionId?: CardDefinitionId;
+  tagsAdded?: number;
+  runnerTagsAfter?: number;
+  redactedKind?: string;
+  subroutineIndex?: number;
+  subroutineType?: SubroutineType;
+  /** Printed Trace N of the resolved subroutine, before profile-specific bids. */
+  traceLimit?: number;
+  dieRoll?: number;
+  dieSize?: number;
+  dieRolls?: string;
+  randomPurpose?: RandomPurposeCode;
+  randomCounterAfter?: number;
+  randomDamageApplied?: boolean;
+  randomEffectOutcome?: string;
+  restrictedActionFamily?: RestrictedActionFamily;
+  runAttemptsLastTurn?: number;
+  badPublicityAdded?: number;
+  corpBadPublicityAfter?: number;
+  permanentActionGain?: boolean;
+  sourceTrashed?: boolean;
+  runnerClicksAfter?: number;
+  runnerForgoneActionOrdinal?: number;
+  damageCannotBePrevented?: boolean;
+  damageType?: DamageType;
+  cardsTrashed?: number;
+  coreDamageAfter?: number;
+  flatline?: boolean;
+  endedRun?: boolean;
+  paidCredits?: number;
+  preventable?: boolean;
+  gameLost?: boolean;
+  winner?: Winner;
+  sourceDefinitionId?: CardDefinitionId;
+  sourceCardInstanceId?: CardInstanceId;
+  sourceTitle?: string;
+  cardDefinitionId?: CardDefinitionId;
+  cardTitle?: string;
+  /** Public binding for a run started inside another action or choice. */
+  runId?: RunId;
+  /** Actual access destination; serverId remains the attacked server. */
+  accessServerId?: Exclude<ServerId, "new_remote">;
+  serverId?: ServerId;
+  serverLabel?: string;
+};
+
+export type PublicAbilityFamily =
+  | "agenda-scoring"
+  | "damage-prevention"
+  | "hidden-zone"
+  | "hosting-counters"
+  | "payment-costs"
+  | "random-effects"
+  | "run-access"
+  | "trace-tags";
+
+export type PublicAbilityVisibility = {
+  class: EventVisibilityClass;
+  hiddenZoneBarrier?: boolean;
+  redactedKind?: string;
+};
+
+export const PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION =
+  "public-counter-mutation-v1" as const;
+
+/**
+ * Public, side-safe location of one counter aggregate.
+ *
+ * Installed Corp cards intentionally use their public board position rather
+ * than a private CardInstanceId. `public_card` is reserved for cards whose
+ * instance reference is already public to both sides.
+ */
+export type PublicCounterMutationScope =
+  | {
+      kind: "public_card";
+      side: Side;
+      cardInstanceId: CardInstanceId;
+    }
+  | {
+      kind: "installed_corp_card";
+      serverId: Exclude<ServerId, "new_remote">;
+      area: "root" | "ice";
+      positionKey: string;
+    }
+  | {
+      kind: "server";
+      serverId: Exclude<ServerId, "new_remote">;
+    }
+  | {
+      kind: "side";
+      side: Side;
+    }
+  | {
+      kind: "shared_pool";
+      ownerSide: Side;
+    }
+  | {
+      kind: "game";
+    };
+
+/** One aggregate counter state change produced by a single engine transition. */
+export type PublicCounterMutation = {
+  schemaVersion: typeof PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION;
+  operation: "add" | "remove" | "set" | "purge" | "refresh";
+  counterType: CounterType;
+  scope: PublicCounterMutationScope;
+  before: number;
+  amount: number;
+  after: number;
+};
+
+export type PublicInstalledCorpCardIdentity = {
+  definitionId: CardDefinitionId;
+  serverId: Exclude<ServerId, "new_remote">;
+  area: "root" | "ice";
+  positionKey: string;
+};
+
+export type PublicCounterThresholdVisibilityTransition = {
+  kind: "counter_threshold_identity_visibility_ended";
+  counterType: CounterType;
+  scope: Extract<PublicCounterMutationScope, { kind: "server" }>;
+  activeAtOrAbove: number;
+  before: number;
+  after: number;
+  cards: PublicInstalledCorpCardIdentity[];
+};
+
+/** The effect ID is its zero-based position in the originating public event. */
+export type PublicResolvedGameEffect = ResolvedGameEffect<number>;
+
+export function isPublicResolvedGameEffectId(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+export type PublicCreditChange = {
+  side: Side;
+  before: number;
+  after: number;
+};
+
+export type PublicCreditGainWindow = {
+  serverId?: Exclude<ServerId, "new_remote">;
+  serverLabel?: string;
+  reason?: "unsuccessful_run";
+  choiceId: string;
+  requestedCredits: number;
+  sourceCardInstanceId?: CardInstanceId;
+  sourceDefinitionId?: CardDefinitionId;
+};
+
+/**
+ * Side-safe fields shared by Chronicle, replay, AI and server projections.
+ * Event-specific fields remain possible, but common semantics must use these
+ * names and types instead of introducing another parallel payload vocabulary.
+ *
+ * Hidden-zone mutation fields describe an actual side-safe state change.
+ * Opaque ability IDs remain useful diagnostics, but consumers must never infer
+ * a mutation from words contained in those IDs. The zone flags describe the
+ * zones actually changed; a no-op has all flags false and a zero card count.
+ */
+export type PublicEventPayload = Partial<AccessProgress> & {
+  [field: string]: unknown;
+  /** Only on the transition that first establishes success for this run. */
+  runBecameSuccessful?: true;
+  actor?: Side;
+  traceId?: TraceId;
+  traceSourceRunId?: RunId;
+  traceSourceCardInstanceId?: CardInstanceId;
+  traceSourceSubroutineIndex?: number;
+  actionType?: string;
+  label?: string;
+  abilityFamily?: PublicAbilityFamily;
+  abilityId?: string;
+  effectKind?: string;
+  sourceCardInstanceId?: CardInstanceId;
+  sourceDefinitionId?: CardDefinitionId;
+  amounts?: Record<string, number>;
+  targets?: Record<string, string | number | boolean>;
+  visibility?: PublicAbilityVisibility;
+  resolvedEffects?: PublicResolvedGameEffect[];
+  /** Public progress of a turn-start ordering; contains no private source identities. */
+  turnStartOrderOpened?: { side: Side; stateVersion: number };
+  turnStartOrderResolved?: { side: Side; stateVersion: number };
+  /** Completed credit replacement and/or the next still-open gain; no ICE targets. */
+  creditGainReplacement?: {
+    opened?: PublicCreditGainWindow;
+    resolved?: PublicCreditGainWindow & {
+      poolCredits: number;
+      redirectedCredits: number;
+      hostedCredits: number;
+      interceptedCredits: number;
+      targetCardInstanceId?: CardInstanceId;
+      targetDefinitionId?: CardDefinitionId;
+    };
+  };
+  iceMeasurementChanges?: PublicIceMeasurementChange[];
+  /** Public reserve lifecycle: only the selected, openly prepared card is named. */
+  iceReserveChanges?: Array<{
+    status: "opened" | "prepared" | "declined" | "installed" | "returned";
+    sourceDefinitionId: CardDefinitionId;
+    targetDefinitionId?: CardDefinitionId;
+    serverId?: Exclude<ServerId, "new_remote">;
+    credits?: number;
+  }>;
+  programReserveChanges?: Array<{
+    status:
+      | "opened"
+      | "prepared"
+      | "declined"
+      | "installed"
+      | "returned"
+      | "sold"
+      | "reclaimed"
+      | "kept"
+      | "trade_opened";
+    sourceDefinitionId: CardDefinitionId;
+    targetDefinitionId?: CardDefinitionId;
+    credits?: number;
+    memoryBonus?: number;
+    actions?: number;
+    materialDefinitionId?: CardDefinitionId;
+  }>;
+  hostedCreditWithdrawal?: {
+    opened?: {
+      sourceDefinitionId: CardDefinitionId;
+      maximum: number;
+      storedCredits: number;
+    };
+    resolved?: {
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      storedCredits: number;
+      poolCredits: number;
+    };
+  };
+  /** Actual changes to the players' public credit pools over this transition. */
+  creditChanges?: PublicCreditChange[];
+  /** Canonically ordered aggregate mutations from this engine transition. */
+  counterMutations?: PublicCounterMutation[];
+  publicVisibilityTransitions?: PublicCounterThresholdVisibilityTransition[];
+  hiddenZoneMutationKind?: "move" | "shuffle" | "reorder" | "swap";
+  hiddenZoneAffectedCardCount?: number;
+  hiddenZoneContentsChanged?: boolean;
+  hiddenZoneOrderChanged?: boolean;
+  hiddenZoneChangesHq?: boolean;
+  hiddenZoneChangesRd?: boolean;
+  /** Public HQ sizes at the boundaries of this event, with no hand identities. */
+  corpHqCountBefore?: number;
+  corpHqCountAfter?: number;
+  /** Proven movement of a top R&D prefix into HQ by this completed draw. */
+  corpRdDrawnToHqCount?: number;
+  /** A draw opened a choice or did not certify movement of a contiguous prefix. */
+  corpRdDrawOrderUnresolved?: true;
+  /** Actor-safe canonical location of an installed Corp card. */
+  serverId?: ServerId;
+  installPlacement?: "ice" | "root";
+  /** Opaque stable anchor; never a CardInstanceId or card definition. */
+  installedPositionKey?: string;
+  runnerCostPenaltySupportWindowOpened?: boolean;
+  runnerCostPenaltySupportWindowId?: RunnerPaymentWindowId;
+  runnerCostPenaltySupportOriginalActionId?: string;
+  hostedCreditsReserved?: boolean;
+  hostedCreditsAfter?: number;
+  normalMaintenancePayment?: {
+    poolCredits: number;
+    sources: {
+      sourceCardId: CardInstanceId;
+      definitionId: CardDefinitionId;
+      amount: number;
+      remaining: number;
+      trashed: boolean;
+    }[];
+  };
+};
+
+export type PublicGameEvent = {
+  eventId: MatchEventId;
+  type: string;
+  stateVersionBefore: number;
+  stateVersionAfter: number;
+  turnSerial?: number;
+  stateHashAfter: StateHash;
+  visibilityClass?: EventVisibilityClass;
+  publicPayload: PublicEventPayload;
+};
+
+export type GameEvent = PublicGameEvent & {
+  // Persisted/local replay input is validated structurally at the replay edge;
+  // malformed stored data must remain representable so it can be rejected.
+  privatePayload?: Partial<Record<Side, Record<string, unknown>>>;
+};
+
+/** Committed entries may be shared by successive action states. */
+export type GameJournalEvent = Readonly<
+  Omit<GameEvent, "publicPayload" | "privatePayload"> & {
+    publicPayload: Readonly<PublicEventPayload>;
+    privatePayload?: Readonly<
+      Partial<Record<Side, Readonly<Record<string, unknown>>>>
+    >;
+  }
+>;

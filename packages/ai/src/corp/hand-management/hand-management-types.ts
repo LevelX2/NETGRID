@@ -86,6 +86,14 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
         };
       }
     | {
+        phase: "upgrade_exchange_choice";
+        upgradeExchangeChoiceBinding: CurrentHandChoice & {
+          sourceId: string;
+          fingerprint: string;
+          selectedOptionIds: string[];
+        };
+      }
+    | {
         phase: "hq_upgrade_install";
         hqUpgradeChoiceBinding: CurrentHandChoice & {
           sourceId: string;
@@ -129,7 +137,8 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
         phase:
           | "hand_archive_preparation"
           | "hand_archive_restoration"
-          | "hq_upgrade_activation";
+          | "hq_upgrade_activation"
+          | "upgrade_exchange_search";
         routeValues: Readonly<Record<string, number>>;
       }
     | {

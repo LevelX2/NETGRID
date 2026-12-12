@@ -1,0 +1,44 @@
+import type { PublicGameEvent } from "@netgrid/shared";
+import { publicCardTitle } from "./public-card-presentation";
+import { chronicleServerLabel } from "./chronicle-public-location";
+import type { ChronicleContext } from "./chronicle";
+import type { ChronicleDetail } from "./chronicle-detail-presentation";
+
+export function iceReserveDetail(
+  event: PublicGameEvent,
+  context: Omit<ChronicleContext, "side">,
+): ChronicleDetail | undefined {
+  const changes = event.publicPayload.iceReserveChanges;
+  if (!changes?.length) return;
+  const t = context.translate!;
+  const parts = changes.map((change) => {
+    const source = publicCardTitle(
+      change.sourceDefinitionId,
+      context.cardPresentationsById,
+    );
+    const target = publicCardTitle(
+      change.targetDefinitionId,
+      context.cardPresentationsById,
+    );
+    if (
+      !source ||
+      !target ||
+      (change.status !== "returned" && !change.serverId)
+    )
+      throw Error("ice_reserve_chronicle_binding_missing");
+    if (
+      change.status === "installed" &&
+      (!Number.isSafeInteger(change.credits) || change.credits! < 0)
+    )
+      throw Error("ice_reserve_chronicle_price_missing");
+    return t(`details.iceReserve_${change.status}`, {
+      source,
+      target,
+      ...(change.serverId
+        ? { server: chronicleServerLabel(change.serverId, t) }
+        : {}),
+      ...(change.credits === undefined ? {} : { credits: change.credits }),
+    });
+  });
+  return { title: parts.join(" · "), category: "card", visibility: "public" };
+}

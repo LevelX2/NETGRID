@@ -50,8 +50,7 @@ export function validateInitialPoolInstallQuote(action: LegalAction) {
     !Number.isSafeInteger(q.stateVersion) ||
     q.stateVersion < 0 ||
     q.targetCardInstanceId !== action.source ||
-    !planningCardByDefinitionId(q.targetDefinitionId)?.engine
-      .restrictedHostedCreditSource ||
+    !planningCardByDefinitionId(q.targetDefinitionId) ||
     JSON.stringify(q.costs) !== JSON.stringify(action.costs) ||
     options(q.options) !== options(action.payload)
   )

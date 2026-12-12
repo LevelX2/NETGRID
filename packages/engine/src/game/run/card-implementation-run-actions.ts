@@ -10,6 +10,15 @@ import type {
 import type { ActivatedCardAbilityImplementation } from "../../ability-engine/definition-types";
 import type { CardImplementationDefinition } from "../../card-implementations/types";
 import { buildLegalAction } from "../turn/action-builders";
+import {
+  canonicalCapabilityId,
+  engineCardByDefinitionId,
+} from "@netgrid/cards/engine";
+import {
+  canUseRunnerStrengthBoost,
+  eligibleStrengthBoostTarget,
+  strengthBoostTargetSurvivesCost,
+} from "./runner-strength-boost";
 
 export type RunCardImplementationActionHost = {
   state: GameState;
@@ -19,7 +28,9 @@ export type RunCardImplementationActionHost = {
     runnerInstalledCardIds: () => CardInstanceId[];
     cardImplementationForDefinitionId?: (
       definitionId: CardDefinitionId,
-    ) => Pick<CardImplementationDefinition, "runnerRunStrengthBoost"> | undefined;
+    ) =>
+      | Pick<CardImplementationDefinition, "runnerRunStrengthBoost">
+      | undefined;
   };
   actions?: {
     buildLegalAction: (
@@ -66,34 +77,78 @@ export function buildRunnerDuringRunCardImplementationActions(
     const boost = host.cards.cardImplementationForDefinitionId?.(
       definition.id,
     )?.runnerRunStrengthBoost;
-    if (
-      !boost ||
-      host.state.timingPoint !== "run.encounter_ice" ||
-      host.state.run.phase !== "encounter_ice" ||
-      (boost.cost.tap && host.state.cardInstances[cardId]?.tapped) ||
-      host.state.run.runStrengthBoostUsedSourceIds?.includes(cardId)
-    )
+    if (!boost || !canUseRunnerStrengthBoost(host.state, cardId, boost))
       continue;
+    const canonical = engineCardByDefinitionId(definition.id)?.engine
+      .runnerRunStrengthBoost;
+    if (!canonical)
+      throw Error("runner_strength_boost_canonical_binding_missing");
+    const capabilityId = canonicalCapabilityId(
+      definition.id,
+      canonical.capabilityKey,
+    );
     for (const targetCardId of host.state.runner.rig.programs.slice().sort()) {
-      const targetDefinition = host.cards.definitionFor(targetCardId);
-      if (!targetDefinition.subtypes.includes("icebreaker")) continue;
-      if (!host.actions) continue;
-      legalActions.push(
-        host.actions.buildLegalAction(
-          "trigger_ability",
-          `${definition.title}: ${targetDefinition.title} +${boost.amount}`,
+      if (!eligibleStrengthBoostTarget(host.state, targetCardId)) continue;
+      if (
+        !strengthBoostTargetSurvivesCost(
+          host.state,
+          targetCardId,
           cardId,
-          [],
-          {
+          boost,
+        )
+      )
+        continue;
+      const targetDefinition = host.cards.definitionFor(targetCardId);
+      for (const mode of boost.dieAlternative
+        ? (["safe", "die"] as const)
+        : (["safe"] as const)) {
+        legalActions.push(
+          buildLegalAction(
+            host.state,
+            "runner",
+            "trigger_ability",
+            `${targetDefinition.title}: ${mode === "safe" ? `+${boost.amount}` : "W6"} Stärke`,
             cardId,
-            sourceCardDefinitionId: definition.id,
-            targetCardId,
-            targetCardDefinitionId: targetDefinition.id,
-            runnerAbility: "boost_icebreaker_for_run",
-            strengthBoostAmount: boost.amount,
-          },
-        ),
-      );
+            boost.cost.trashSelf ? [{ trashInstalledCardId: cardId }] : [],
+            {
+              cardId,
+              sourceCardDefinitionId: definition.id,
+              sourceDefinitionId: definition.id,
+              targetCardId,
+              targetCardDefinitionId: targetDefinition.id,
+              runnerAbility: "boost_icebreaker_for_run",
+              decision: mode,
+              strengthBoostMode: mode,
+              ...(boost.cost.tap
+                ? { cardImplementationTapSourceCost: true }
+                : {}),
+              ...(boost.cost.trashSelf
+                ? { cardImplementationTrashSourceCost: true }
+                : {}),
+              strengthBoostAmount: boost.amount,
+              strengthBoostDuration: boost.duration,
+              ...(boost.dieAlternative
+                ? {
+                    strengthBoostDieThreshold:
+                      boost.dieAlternative.successAtLeast,
+                    strengthBoostDieAmount: boost.dieAlternative.amount,
+                  }
+                : {}),
+              cardImplementationCapabilityBindingKind:
+                "card_spec_capability_key",
+              cardImplementationAbilityKey: canonical.capabilityKey,
+              cardImplementationAbilityId: capabilityId,
+            },
+            {
+              abilityRef: {
+                sourceCardInstanceId: cardId,
+                sourceAbilityId: capabilityId,
+              },
+              executionParameters: { decision: mode, targetCardId },
+            },
+          ),
+        );
+      }
     }
   }
   return { handled: true, legalActions };
@@ -173,9 +228,12 @@ export function buildRunnerAccessStartCardImplementationActions(
     .filter(
       (action) =>
         action.payload?.privateLookReplacesAccess === true &&
-        host.cards.cardInstanceFor(action.source as CardInstanceId)?.faceup === true,
+        host.cards.cardInstanceFor(action.source as CardInstanceId)?.faceup ===
+          true,
     )
-    .map((action) => host.cards.definitionFor(action.source as CardInstanceId).id);
+    .map(
+      (action) => host.cards.definitionFor(action.source as CardInstanceId).id,
+    );
   if (!host.actions) throw new Error("Access-Start-Action-Builder fehlt.");
   legalActions.push(
     host.actions.buildLegalAction(

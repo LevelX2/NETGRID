@@ -88,6 +88,11 @@ describe("hidden-zone search choice resolvers", () => {
         choice: choice({
           source:
             "p3_37.look_top_stack_take_matching:source_card:462381168:5:program,event:2:reveal:shuffle:8",
+          options: [takenCardId, "other_card"].map((id) => ({
+            id: `card_${id}`,
+            value: id,
+            label: id,
+          })),
         }),
         selectedCardIds: [takenCardId],
         topCardIdsForCount: () => [takenCardId, "other_card" as CardInstanceId],
@@ -109,6 +114,13 @@ describe("hidden-zone search choice resolvers", () => {
         choice: choice({
           source:
             "p3_37.look_top_stack_take_matching:source_card:462381168:5:program:2:reveal:shuffle:8",
+          options: [
+            {
+              id: `card_${takenCardId}`,
+              value: takenCardId,
+              label: takenCardId,
+            },
+          ],
         }),
         selectedCardIds: [takenCardId],
         topCardIdsForCount: () => [takenCardId],

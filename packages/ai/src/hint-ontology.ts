@@ -21,6 +21,7 @@ export const KNOWN_HINT_EFFECT_KINDS = [
   "action_economy",
   "start_of_turn_economy",
   "conditional_start_of_turn_economy",
+  "unsuccessful_run_economy",
   "recurring_economy",
   "advanceable_economy",
   "scored_agenda_action",
@@ -75,6 +76,7 @@ export const KNOWN_HINT_EFFECT_KINDS = [
   "survival_payoff",
   "delayed_penalty",
   "random_discard",
+  "discard",
 ] as const;
 
 export const KNOWN_HINT_STRATEGIC_EXCHANGE_KINDS = [
@@ -108,7 +110,9 @@ export const KNOWN_HINT_EFFECT_TIMINGS = [
   "encounter_resolution",
   "successful_run",
   "after_successful_run",
+  "after_unsuccessful_run",
   "after_normal_maintenance",
+  "after_reinstallation",
   "after_first_damage",
   "trace_success",
   "corp_turn",
@@ -247,6 +251,7 @@ export const KNOWN_HINT_ACTION_CAPACITY_EXPIRATIONS = [
 
 export const KNOWN_HINT_CONDITION_KINDS = [
   "requires_normal_maintenance_completed",
+  "requires_first_reinstallation",
   "requires_first_damage_suffered",
   "requires_runner_overloaded_before_run_success",
   "requires_runner_tagged",
@@ -696,6 +701,7 @@ export type AiHintStructuredEffect = {
     damageType: "net" | "meat" | "core";
   };
   incomeCondition?: { kind: "source_fort_no_successful_run_last_runner_turn" };
+  unsuccessfulRunLimit?: "each" | "first_per_fort_per_runner_turn";
   kind: KnownHintEffectKind;
   timing: KnownHintEffectTiming;
   scope: KnownHintEffectScope;
@@ -709,6 +715,11 @@ export type AiHintStructuredEffect = {
   withdrawalMaximum?: number;
   installedCardSacrifice?: { amount: 1; scope: "source_fort" };
   sameServerAsSource?: true;
+  iceReserve?: {
+    capabilityId: number;
+    installDiscount: number;
+    prepareActions: 1;
+  };
   trashProtection?: {
     cardType: "asset" | "upgrade";
     targetScope: "installed" | "stored_and_installed";
@@ -720,6 +731,11 @@ export type AiHintStructuredEffect = {
     credits: number;
     clicks: 1;
     amount: 1;
+  };
+  storedAccessLimit?: {
+    capabilityId: number;
+    maximum: number;
+    cost: "trash_source";
   };
   rootToHqRescue?: {
     capabilityId: number;
@@ -826,6 +842,7 @@ export type AiHintTargetProfileV1 = {
   requiredSubtypes?: string[];
   serverScope?: "any_visible_server" | "source_fort";
   minimumTargetCount?: number;
+  installedIcePosition?: "outermost" | "innermost" | "only";
   activeRunConstraint?: "same_fort_upcoming_ice_when_active";
 };
 
@@ -1336,6 +1353,29 @@ function validateEffects(
         );
     }
 
+    if (
+      effect.kind === "unsuccessful_run_economy" ||
+      effect.unsuccessfulRunLimit !== undefined
+    ) {
+      if (
+        effect.kind !== "unsuccessful_run_economy" ||
+        effect.scope !== "fort" ||
+        effect.timing !== "after_unsuccessful_run" ||
+        effect.resource !== "credits" ||
+        !Number.isSafeInteger(effect.amount) ||
+        Number(effect.amount) <= 0 ||
+        !["each", "first_per_fort_per_runner_turn"].includes(
+          String(effect.unsuccessfulRunLimit),
+        )
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.unsuccessfulRunLimit`,
+          "Expected complete fort-bound unsuccessful-run income.",
+        );
+    }
     if (effect.creditPoolGroups !== undefined) {
       const groups = effect.creditPoolGroups;
       if (
@@ -1434,6 +1474,51 @@ function validateEffects(
           "Expected the canonical one-counter, one-click Runner removal quote with a nonnegative integer credit cost.",
         );
       }
+    }
+    if (effect.iceReserve !== undefined) {
+      const r = effect.iceReserve;
+      if (
+        !isRecord(r) ||
+        Object.keys(r).length !== 3 ||
+        !Number.isSafeInteger(r.capabilityId) ||
+        Number(r.capabilityId) <= 0 ||
+        !Number.isSafeInteger(r.installDiscount) ||
+        Number(r.installDiscount) < 0 ||
+        r.prepareActions !== 1 ||
+        effect.kind !== "card_recovery" ||
+        effect.scope !== "archives" ||
+        effect.target !== "open_ice_reserve"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.iceReserve`,
+          "Expected the complete reserve preparation and installation parameters.",
+        );
+    }
+    if (effect.storedAccessLimit !== undefined) {
+      const limit = effect.storedAccessLimit;
+      if (
+        !isRecord(limit) ||
+        Object.keys(limit).length !== 3 ||
+        !Number.isSafeInteger(limit.capabilityId) ||
+        Number(limit.capabilityId) <= 0 ||
+        !Number.isSafeInteger(limit.maximum) ||
+        Number(limit.maximum) < 1 ||
+        limit.cost !== "trash_source" ||
+        effect.kind !== "remote_protection" ||
+        effect.scope !== "central" ||
+        effect.timing !== "after_successful_run" ||
+        effect.target !== "access.corp_stored_access_limit"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.storedAccessLimit`,
+          "Expected a bound positive stored-access ceiling paid by source trash.",
+        );
     }
     if (effect.rootToHqRescue !== undefined) {
       const rescue = effect.rootToHqRescue;
@@ -1988,6 +2073,13 @@ function validateTargetProfileV1(
   validateOptionalNumber(
     targetProfile.minimumTargetCount,
     `${path}.minimumTargetCount`,
+    issues,
+  );
+  validateOptionalKnown(
+    targetProfile.installedIcePosition,
+    ["outermost", "innermost", "only"] as const,
+    `${path}.installedIcePosition`,
+    "invalid_shape",
     issues,
   );
   validateOptionalKnown(

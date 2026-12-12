@@ -88,7 +88,7 @@ export function geometry(family, iceKind = "wall", { rulesInset: requestedRulesI
   };
 }
 
-export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
+export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall", locale) {
   // Normal cards retain their type's standard picture and text windows.
   // Longer rules need editing in the canonical CardSpec, never a larger box.
   const result = geometry(family, iceKind);
@@ -119,6 +119,80 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
       lineHeight: 1,
       // Rule tokens render at 92% of nominal size; retain at least 28px.
       min: 30.5,
+    });
+  }
+  // Service Bay retains every approved clause in the standard Upgrade window.
+  if (cardDefinitionId === 1229) {
+    if (family !== "upgrade") throw new Error("Service Bay requires the Upgrade frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Tw Cen MT Condensed",Arial,sans-serif',
+      lineHeight: locale === "en" ? 1 : 0.9,
+      // Keep symbols at the full rule size, including the 28px minimum.
+      symbolScale: 1,
+    });
+  }
+  // Replacement by Parts List retains all approved clauses in the standard window.
+  if (cardDefinitionId === 1230) {
+    if (family !== "operation") throw new Error("Replacement by Parts List requires the Operation frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Tw Cen MT Condensed",Arial,sans-serif',
+      lineHeight: 0.865,
+      // Preserve 28px even for symbols scaled to 92% of nominal size.
+      min: 30.5,
+    });
+  }
+  // K-2 Socket Adapter retains every approved clause in the standard hardware window.
+  if (cardDefinitionId === 1231) {
+    if (family !== "hardware") throw new Error("K-2 Socket Adapter requires the Hardware frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Agency FB",Arial,sans-serif',
+      lineHeight: 1,
+      // Preserve 28px even for symbols scaled to 92% of nominal size.
+      min: 30.5,
+    });
+  }
+  // Pulse L-2 retains its complete approved text in the standard hardware window.
+  if (cardDefinitionId === 1232) {
+    if (family !== "hardware") throw new Error("Pulse L-2 Logic Analyzer requires the Hardware frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Agency FB",Arial,sans-serif',
+      lineHeight: 1,
+      // Preserve 28px even for symbols scaled to 92% of nominal size.
+      min: 30.5,
+    });
+  }
+  // One at a Time retains every approved clause in the standard Upgrade window.
+  if (cardDefinitionId === 1234) {
+    if (family !== "upgrade") throw new Error("One at a Time requires the Upgrade frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Arial Narrow",Arial,sans-serif',
+      // Keep the self-trash symbol at the full readable rule size.
+      symbolScale: 1,
+    });
+  }
+  // Uncalibrated Test Adapter keeps its zero-credit symbol at the full rule size.
+  if (cardDefinitionId === 1237) {
+    if (family !== "hardware") throw new Error("Uncalibrated Test Adapter requires the Hardware frame.");
+    result.rules.symbolScale = 1;
+  }
+  // Ring Road Grey Market retains all approved clauses in the standard Resource window.
+  if (cardDefinitionId === 1238) {
+    if (family !== "resource") throw new Error("Ring Road Grey Market requires the Resource frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Agency FB",Arial,sans-serif',
+      lineHeight: 1,
+      // Keep action and credit symbols at the full readable rule size.
+      symbolScale: 1,
+    });
+  }
+  // Workshop Under Track Four retains every approved clause in the standard Resource window.
+  if (cardDefinitionId === 1242) {
+    if (family !== "resource") throw new Error("Workshop Under Track Four requires the Resource frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Agency FB",Arial,sans-serif',
+      lineHeight: 1,
+      // Keep action and credit symbols at the full readable rule size.
+      symbolScale: 1,
     });
   }
   // Approved DE/EN Priority Relay print: compact type, full-size illustration.

@@ -92,6 +92,7 @@ const FAMILIES = {
   maintenanceEntryCreditReward: "maintenance_reward",
   // Normal maintenance completion never fires on installation or rez.
   normalMaintenanceReward: "local",
+  runnerInstallationReward: "local",
   firstDamageReward: "local",
   // Basic Advance rewards do not fire on installation or rez.
   normalAdvanceReward: "local",
@@ -111,7 +112,10 @@ const FAMILIES = {
   icebreakerSubtypeChange: "local",
   runnerRunStrengthBoost: "local",
   runnerEventTargetedEffect: "local",
+  corpIceReserve: "local",
   runnerProgramReserve: "local",
+  runnerSparePartMemory: "local",
+  runnerReserveTrade: "local",
   runnerProgramSwap: "local",
   damagePreventionSources: "local",
   flatlineReplacementSources: "local",
@@ -703,6 +707,7 @@ function fixedSelfStrength(
       typeof modifier.appliesTo.encounteredOnly === "boolean") &&
     (modifier.appliesTo.position === undefined ||
       modifier.appliesTo.position === "outermost" ||
+      modifier.appliesTo.position === "innermost" ||
       modifier.appliesTo.position === "only") &&
     // Rezzing an existing ICE changes no installed positions or counts.
     (modifier.repeat === undefined ||

@@ -1,3 +1,4 @@
+import { currentRunnerSparePartMemoryFacts } from "../../actions/runner-spare-part-memory-facts";
 import { runnerFundingRouteCandidateIsMaterializable } from "../../plans/runner-funding-candidates";
 import { currentMaintenanceFundingPreparations } from "../../actions/runner-normal-maintenance-preparation-facts";
 import {
@@ -514,7 +515,9 @@ function coveragePreparationCandidates(
       if (!actionMatchesCurrentDecision(context.input, action)) return false;
       const exactMemorySupportInstall =
         memorySupportActionIds.has(candidate.actionId) &&
-        action.type === "install_card";
+        (action.type === "install_card" ||
+          currentRunnerSparePartMemoryFacts(context.input, action) !==
+            undefined);
       return (
         currentMaintenanceRepairEffectFacts(
           context.input,

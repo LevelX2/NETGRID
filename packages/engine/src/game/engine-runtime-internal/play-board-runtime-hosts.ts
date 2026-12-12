@@ -1,3 +1,4 @@
+import { startUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { installCard } from "../install/install-card";
 import { payRunnerEventCredits } from "../payment/runner-event-payment";
 import { type GameState } from "@netgrid/shared";
@@ -225,6 +226,8 @@ export function createPlayBoardRuntimeHosts(
           addRunnerTagsWithPrevention(state, legalAction, amount, source),
       },
       hiddenZone: {
+        startUpgradeExchange: (action) =>
+          startUpgradeExchange(state, action, deps.installCardHost),
         startCorpArchivesToHqChoice: (legalAction, sourceCardId) =>
           startCorpArchivesToHqChoice(
             deps.hiddenZoneNonSearchChoiceHandlerHost(state, legalAction),

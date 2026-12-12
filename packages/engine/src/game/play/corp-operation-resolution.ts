@@ -55,6 +55,10 @@ import {
   resolveCorpVirusHandOperation,
 } from "./corp-virus-hand-operation";
 
+import {
+  upgradeExchangePredecessors,
+  upgradeExchangeOperationActions,
+} from "../install/corp-upgrade-exchange";
 import { corpOnPlaySelectionActions } from "./corp-on-play-selection";
 import { selectableOnPlayBindings } from "../../ability-engine/on-play-ability-selection";
 
@@ -133,6 +137,7 @@ export type CorpOperationResolutionHost = {
     ) => void;
   };
   hiddenZone: {
+    startUpgradeExchange?: (action: LegalAction) => void;
     startCorpArchivesToHqChoice: (
       legalAction: LegalAction,
       sourceCardId: CardInstanceId,
@@ -282,6 +287,8 @@ export function canPlayCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): boolean {
   switch (utility.kind) {
+    case "exchange_rezzed_upgrade_from_rd":
+      return upgradeExchangePredecessors(host.state).length > 0;
     case "gain_restricted_install_actions":
       return (
         host.state.corp.hq.some((cardId) =>
@@ -359,6 +366,11 @@ export function resolveCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): void {
   switch (utility.kind) {
+    case "exchange_rezzed_upgrade_from_rd":
+      if (!host.hiddenZone.startUpgradeExchange)
+        throw Error("upgrade_exchange_start_owner_missing");
+      host.hiddenZone.startUpgradeExchange(legalAction);
+      return;
     case "gain_restricted_install_actions": {
       if (!canPlayCorpUtilityOperation(host, definition, utility)) {
         throw new Error(
@@ -704,6 +716,13 @@ export function cardImplementationOperationLegalActions(
   const modes = corpOnPlaySelectionActions(host.state, cardId, definition);
   if (modes) return modes;
   const utility = corpUtilityImplementationForDefinition(definition.id);
+  if (utility?.kind === "exchange_rezzed_upgrade_from_rd")
+    return upgradeExchangeOperationActions(
+      host.state,
+      host.actions.buildLegalAction,
+      cardId,
+      definition,
+    );
   if (utility?.kind === "purge_virus_location_or_draw_then_bottom_hq")
     return corpVirusHandOperationActions(
       host.state,

@@ -237,6 +237,30 @@ describe("action economy projection", () => {
     });
   });
 
+  it("preserves a signed hand loss when an empty-stack draw is followed by a mandatory discard", () => {
+    const projection = project(
+      legalAction("draw-discard-empty", "activated_card_ability", {
+        side: "runner",
+        payload: {
+          runnerDrawProjectionSchemaVersion:
+            RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
+          projectedGrossDrawCount: 0,
+          projectedPostDrawDispositionCount: 1,
+          projectedNetHandDelta: -1,
+          visibleDrawTaxSourceCount: 0,
+          gainCreditsAmount: 1,
+        },
+      }),
+    );
+    expect(projection).toMatchObject({
+      cardsDrawn: 0,
+      netHandDelta: -1,
+      reliability: "guaranteed",
+      source: "legal_action_payload",
+      confidence: "high",
+    });
+  });
+
   it("does not certify a basic draw when the supplied Engine projection contradicts itself", () => {
     const projection = project(
       legalAction("invalid-draw", "draw_card", {

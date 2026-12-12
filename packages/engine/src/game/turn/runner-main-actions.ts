@@ -1,5 +1,8 @@
+import { buildRunnerSparePartMemoryActions } from "./runner-spare-part-memory-actions";
 import { bindOnPlayInstalledCardCostOffers } from "./on-play-installed-card-cost-offers";
 import { buildRunnerGripHardwareInstallActions } from "./runner-hardware-install-offers";
+import { buildRunnerReserveTradeActions } from "./runner-reserve-trade-actions";
+import { isGrantedReserveTradeInstall } from "../install/reserve-trade-state";
 import { isGrantedGripInstall } from "../install/runner-draw-install-state";
 import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabilities";
 import {
@@ -296,8 +299,13 @@ export function buildRunnerMainActions(
   const state = host.state;
   if (state.pendingRunnerProgramSwap)
     return resumeRunnerProgramSwapActions(host);
-  if (state.pendingRunnerDrawInstall?.stage === "installing") {
-    const pending = state.pendingRunnerDrawInstall;
+  if (
+    state.pendingRunnerDrawInstall?.stage === "installing" ||
+    state.pendingRunnerReserveTrade?.stage === "installing"
+  ) {
+    const pending =
+      state.pendingRunnerDrawInstall ?? state.pendingRunnerReserveTrade!;
+    const trade = state.pendingRunnerReserveTrade;
     const install = pending.installAction;
     if (
       !install ||
@@ -305,15 +313,18 @@ export function buildRunnerMainActions(
       typeof install.payload?.cardId !== "string"
     )
       throw Error("runner_draw_install_continuation_missing");
-    isGrantedGripInstall(state, install);
+    if (trade) isGrantedReserveTradeInstall(state, install);
+    else isGrantedGripInstall(state, install);
     const routes = [
       ...buildRunnerGripProgramInstallActions(host, install.payload.cardId, {
         spendAction: false,
+        ...(trade ? { from: "program_reserve" as const } : {}),
       }),
       ...buildRunnerGripHardwareInstallActions(
         host,
         install.payload.cardId,
         false,
+        trade ? "reserve_trade" : "grip",
       ),
     ].filter(
       (a) =>
@@ -327,7 +338,9 @@ export function buildRunnerMainActions(
       actionId: install.actionId,
       payload: {
         ...a.payload,
-        gripInstallOriginActionId: pending.originActionId,
+        ...(trade
+          ? { reserveTradeOriginActionId: pending.originActionId }
+          : { gripInstallOriginActionId: pending.originActionId }),
       },
     }));
   }
@@ -420,6 +433,8 @@ export function buildRunnerMainActions(
     ...state.runner.rig.hardware,
     ...state.runner.rig.resources,
   ]) {
+    actions.push(...buildRunnerSparePartMemoryActions(state, id));
+    actions.push(...buildRunnerReserveTradeActions(state, id));
     if (
       engineCardByDefinitionId(state.cardInstances[id]!.definitionId)?.engine
         .runnerProgramSwap

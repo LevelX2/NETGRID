@@ -627,7 +627,11 @@ export function corpEconomyPriorityClass(
   if (signal.kind === "convert_visible_card_payout") return "P4";
   if (signal.kind === "prepare_immediate_operation") return "P4";
   if (signal.kind === "develop_liquidity") return "P6";
-  if (signal.kind === "resolve_reserve_withdrawal") return "P3";
+  if (
+    signal.kind === "resolve_reserve_withdrawal" ||
+    signal.kind === "resolve_automatic_run_income"
+  )
+    return "P3";
   if (signal.kind === "resolve_normal_advance_reward") return "P3";
   if (signal.kind === "resolve_start_rez_choice") return "P3";
   if (signal.kind === "resolve_optional_action_capacity_offer") return "P4";
@@ -644,7 +648,8 @@ export function corpEconomyPriorityClass(
     signal.phase === "rez" &&
     (signal.cadence.kind === "finite_pool" ||
       signal.cadence.kind === "repeatable_action_income" ||
-      signal.cadence.kind === "automatic_start_of_turn")
+      signal.cadence.kind === "automatic_start_of_turn" ||
+      signal.cadence.kind === "unsuccessful_run")
   )
     return "P4";
   if (
@@ -672,6 +677,8 @@ function economyAssessmentValue(
   if (signal.kind === "prepare_immediate_operation") {
     return 50 + signal.futureConversion.strategicEconomyValue * 10;
   }
+  if (signal.kind === "resolve_automatic_run_income")
+    return 100 + signal.automaticIncome.poolGain * 20;
   if (signal.kind === "resolve_reserve_withdrawal")
     return signal.reserveWithdrawal.amount * 20;
   if (signal.kind === "resolve_normal_advance_reward") return 100;

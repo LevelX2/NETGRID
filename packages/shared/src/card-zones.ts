@@ -1,0 +1,132 @@
+import type { ServerId } from "./server-ids";
+import type { Side, CounterType, CardType } from "./game-types";
+import type { CardInstanceId, CardDefinitionId } from "./identifiers";
+
+export type SpecialZoneKind = "set_aside" | "removed_from_game";
+
+export type SpecialZoneVisibility =
+  | "public"
+  | "side_private"
+  | "hidden"
+  | "replay_only";
+
+export type NormalZoneRef =
+  | { side: "corp"; zone: "hq" | "rd" | "archives" | "scoreArea" }
+  | {
+      side: "corp";
+      zone: "serverIce" | "serverRoot";
+      serverId: Exclude<ServerId, "new_remote">;
+    }
+  | { side: "runner"; zone: "grip" | "stack" | "heap" | "scoreArea" | "rig" };
+
+export type ZoneRef =
+  | NormalZoneRef
+  | {
+      side: "special";
+      zone: SpecialZoneKind;
+      visibility: SpecialZoneVisibility;
+      visibilitySide?: Side;
+      returnZone?: NormalZoneRef;
+    };
+
+export type CardInstance = {
+  instanceId: CardInstanceId;
+  definitionId: CardDefinitionId;
+  owner: Side;
+  controller: Side;
+  zone: ZoneRef;
+  faceup: boolean;
+  rezzed: boolean;
+  advancementCounters: number;
+  strengthModifier: number;
+  agendaPointsSpent?: number;
+  /** Authoritative scoring transition; simultaneous scores share this value. */
+  scoredAtStateVersion?: number;
+  counters?: Partial<Record<CounterType, number>>;
+  /** Credits actually paid by this installation, due at its next Runner turn start. */
+  hostedCreditsSpentSinceRefresh?: number;
+  /** Installed finite credit source excluded from automatic payments until released. */
+  hostedCreditsReserved?: true;
+  /** Public installed state; repair is independent of active card text. */
+  maintenance?: true;
+  tapped?: boolean;
+  hostedOn?: CardInstanceId;
+  /** Public, non-installed ICE; leaves this binding on deployment or source departure. */
+  iceReserve?: { sourceCardId: CardInstanceId };
+  /** Public identity retained for this installation, without rezzing or turning face up. */
+  publiclyKnownInstallation?: true;
+  /** Open inactive reserve. This binding ends on installation or source departure. */
+  programReserve?: {
+    sourceCardId: CardInstanceId;
+    preparedTurnSerial: number;
+  };
+  /** Bottom-to-top order for cards placed faceup on Microtech Backup Drive. */
+  microtechBackupOrder?: number;
+  selectedServerId?: Exclude<ServerId, "new_remote">;
+  selectedCardId?: CardInstanceId;
+  selectedSubtype?: string;
+  installedAsRunnerProgram?: {
+    memoryCost: number;
+    scoreAsAgendaAction?: true;
+    removeFromGameOnLeavePlay?: true;
+    originalType?: CardType;
+  };
+  variableIceState?: {
+    family: "x_strength" | "paid_end_the_run_subroutines" | "alternate_subtype";
+    additionalCostPaid: number;
+    value: number;
+    cap?: number;
+    strength?: number;
+    subroutineCount?: number;
+    selectedSubtypes?: string[];
+    traceLimit?: number;
+  };
+};
+
+export type CorpServer = {
+  id: Exclude<ServerId, "new_remote">;
+  kind: "hq" | "rd" | "archives" | "remote";
+  label: string;
+  ice: CardInstanceId[];
+  root: CardInstanceId[];
+};
+
+export type CorpState = {
+  identity: CardInstanceId;
+  credits: number;
+  clicks: number;
+  maxHandSize: number;
+  badPublicity: number;
+  hq: CardInstanceId[];
+  rd: CardInstanceId[];
+  archives: CardInstanceId[];
+  scoreArea: CardInstanceId[];
+  servers: CorpServer[];
+};
+
+export type SpecialZoneState = {
+  setAside: CardInstanceId[];
+  removedFromGame: CardInstanceId[];
+};
+
+export type RunnerRig = {
+  programs: CardInstanceId[];
+  hardware: CardInstanceId[];
+  resources: CardInstanceId[];
+};
+
+export type RunnerState = {
+  identity: CardInstanceId;
+  credits: number;
+  clicks: number;
+  maxHandSize: number;
+  coreDamage: number;
+  tags: number;
+  memoryUsed: number;
+  memoryLimit: number;
+  grip: CardInstanceId[];
+  stack: CardInstanceId[];
+  heap: CardInstanceId[];
+  scoreArea: CardInstanceId[];
+  rig: RunnerRig;
+};

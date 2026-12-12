@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
+import {
+  listPublicCardViews,
+  listPublicSetViews,
+} from "../../packages/cards/src/server/index";
 import { loadCardSets } from "../../packages/catalog/src/card-set-loader";
 
-const ACTIVE_SET_IDS = [
+const REQUIRED_SET_IDS = [
   "testset",
   "system",
   "originalset-v1",
@@ -11,7 +15,14 @@ const ACTIVE_SET_IDS = [
 
 describe("active card set artifacts", () => {
   it("keeps exactly one canonical card/support projection per active set", () => {
-    expect(loadCardSets().map(({ set }) => set.setId)).toEqual(ACTIVE_SET_IDS);
+    const setIds = loadCardSets().map(({ set }) => set.setId);
+    expect(setIds).toEqual(expect.arrayContaining([...REQUIRED_SET_IDS]));
+    expect(new Set(setIds).size).toBe(setIds.length);
+    expect(setIds.sort()).toEqual(
+      listPublicSetViews()
+        .map((set) => set.setId)
+        .sort(),
+    );
   });
 
   it("uses the current card-set and card-support schemas", () => {
@@ -29,16 +40,28 @@ describe("active card set artifacts", () => {
     }
   });
 
-  it("keeps the expected active set sizes", () => {
-    const counts = Object.fromEntries(
-      loadCardSets().map(({ set }) => [set.setId, set.cards.length]),
-    );
-    expect(counts).toEqual({
-      testset: 36,
-      system: 2,
-      "originalset-v1": 374,
-      proteus: 154,
-      classic: 54,
+  it("projects each registered card exactly once under its primary printing", () => {
+    const expected = listPublicCardViews().map((card) => {
+      const printing = card.printings[0];
+      if (!printing)
+        throw new Error("Missing printing for card " + card.cardDefinitionId);
+      return {
+        cardId: card.cardDefinitionId,
+        setId: printing.setId,
+        printingId: printing.printingId,
+      };
     });
+    const actual = loadCardSets().flatMap(({ set }) => {
+      expect(set.cards.length, set.setId).toBeGreaterThan(0);
+      return set.cards.map(({ cardId, printingId }) => ({
+        cardId,
+        setId: set.setId,
+        printingId,
+      }));
+    });
+    expect(new Set(actual.map((card) => card.cardId)).size).toBe(actual.length);
+    expect(actual.sort((a, b) => a.cardId - b.cardId)).toEqual(
+      expected.sort((a, b) => a.cardId - b.cardId),
+    );
   });
 });

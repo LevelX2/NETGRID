@@ -1,4 +1,7 @@
+import { boundReserveTradeProjection } from "../runner/hand-development/optional-grip-install";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
+import { boundHandDiscardProjection } from "../runner/hand-development/hand-discard-choice";
+import { boundStackInspectionProjection } from "../runner/hand-development/stack-inspection";
 import { boundRunSpendDeclarationProjection } from "../runner/run-window/run-window-spend-declaration";
 import { boundRunStartExposureProjection } from "../runner/run-window/run-window-start-exposure";
 import { boundRunnerRdReorderProjection } from "../runner/run-window/run-window-rd-reorder-choice";
@@ -846,6 +849,21 @@ function offersForHeads(params: {
           "Project the exact candidate already bound by this materialized owner route.",
       });
     const currentStepProjection =
+      boundReserveTradeProjection(
+        params.input,
+        params.input.legalActions.find(
+          (a) => a.actionId === candidate.actionId,
+        )!,
+        record.route.instance.moduleState,
+      ) ??
+      boundHandDiscardProjection(
+        params.input,
+        record.route.instance.moduleState,
+      ) ??
+      boundStackInspectionProjection(
+        params.input,
+        record.route.instance.moduleState,
+      ) ??
       boundRunSpendDeclarationProjection(record.route.instance.moduleState) ??
       boundRunnerRdReorderProjection(
         params.input,
@@ -871,7 +889,9 @@ function offersForHeads(params: {
       const boundary =
         boundaryForRunnerCandidate(params.input, candidate) ??
         semanticContinuationReplanningBoundary(params.input, candidate, head);
-      const commutativeKey = commutativeGroupKey(candidate);
+      const commutativeKey = boundary
+        ? undefined
+        : commutativeGroupKey(candidate);
       return {
         head,
         candidate,
@@ -976,6 +996,19 @@ function boundaryForRunnerCandidate(
     });
   }
   if (
+    input.legalActions.find((a) => a.actionId === candidate.actionId)
+      ?.runnerStrengthBoostQuote?.mode === "die"
+  ) {
+    return assessTurnObservationBoundary({
+      boundaryKind: "public_random_outcome",
+      remainingActionCapacity,
+      residualTurnValueBasis: "public_outcome_distribution",
+      immediateOutcomeCodes: ["runner_strength_support_roll_observed"],
+      uncertainty: [{ code: "post_random_replanning_required" }],
+      assumptionIds: ["runner_strength_support_all_outcomes_preserve_parent"],
+    });
+  }
+  if (
     candidate.semanticActionType.startsWith("run.") ||
     candidate.semanticActionType.startsWith("access.") ||
     candidate.semanticActionType.startsWith("breaker.") ||
@@ -988,6 +1021,26 @@ function boundaryForRunnerCandidate(
       immediateOutcomeCodes: ["runner_run_step_applied"],
       uncertainty: [{ code: "run_state_revalidation_required" }],
       assumptionIds: ["runner_run_plan_context_current"],
+    });
+  }
+  if (
+    candidate.semanticActionType === "install.card" &&
+    candidate.functionalEffects?.some(
+      (effect) =>
+        effect.kind === "topdeck_info" &&
+        effect.scope === "stack" &&
+        effect.timing === "install",
+    )
+  ) {
+    return assessTurnObservationBoundary({
+      boundaryKind: "private_observation",
+      remainingActionCapacity,
+      residualTurnValueBasis: "hand_quality_distribution",
+      immediateOutcomeCodes: ["runner_installed_stack_inspection_opened"],
+      uncertainty: [
+        { code: "inspected_stack_identities_and_acquisition_unknown" },
+      ],
+      assumptionIds: ["current_install_route_opens_private_stack_inspection"],
     });
   }
   const delayedInstallBoundary = runnerDelayedInstallReplanningBoundary(

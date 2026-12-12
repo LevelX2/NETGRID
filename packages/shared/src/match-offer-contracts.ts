@@ -1,6 +1,5 @@
+import type { ChoiceRequirement, LegalAction } from "./legal-actions";
 import type {
-  ChoiceRequirement,
-  LegalAction,
   PlayerView,
   VisibleChoiceOption,
   VisibleChoiceRequest,
@@ -150,13 +149,16 @@ export type OfferedLegalAction = Omit<
   | "runEncounterProjectionQuote"
   | "runnerActivatedDrawQuote"
   | "runnerNormalMaintenancePreparationQuote"
+  | "runnerInstallationRewardQuote"
   | "corpHandPreparationQuote"
   | "corpScoreDrawQuote"
   | "runnerInstallDiscountQuote"
   | "corpActivatedDrawQuote"
   | "runnerMaintenanceHandRepairQuote"
   | "runnerEncounterIceStrengthQuote"
+  | "runnerStrengthBoostQuote"
   | "runnerProgramSwapQuote"
+  | "runnerSparePartMemoryQuote"
   | "corpIceRezPaymentQuote"
   | "corpIceRezReservePreparationQuote"
   | "runnerSelfDamageEconomyQuote"

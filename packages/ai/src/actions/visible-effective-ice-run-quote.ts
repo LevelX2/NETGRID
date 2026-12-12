@@ -145,10 +145,71 @@ export function sanitizeVisibleIceRunQuoteUnavailable(
   };
 }
 
+function sanitizePreparedIceEncounter(
+  value: unknown,
+): VisibleEffectiveIceRunQuote["preparedIceEncounter"] {
+  if (value === undefined) return;
+  if (
+    !isPlainObjectRecord(value) ||
+    value.assumption !== "same_installations_at_first_target_encounter" ||
+    !isNonNegativeSafeInteger(value.stateVersion) ||
+    (value.boundRunId !== null &&
+      !isNonNegativeSafeInteger(value.boundRunId)) ||
+    !Array.isArray(value.sources) ||
+    !value.sources.length ||
+    Object.keys(value).some(
+      (k) =>
+        !["assumption", "stateVersion", "boundRunId", "sources"].includes(k),
+    )
+  )
+    throw Error("prepared_ice_encounter_quote_invalid");
+  const version = value.stateVersion;
+  const sources = value.sources.map((row: unknown) => {
+    if (
+      !isPlainObjectRecord(row) ||
+      !isNonEmptyString(row.sourceCardInstanceId) ||
+      !isCardDefinitionId(row.sourceDefinitionId) ||
+      !isSignedSafeInteger(row.amount) ||
+      row.amount === 0 ||
+      !isNonNegativeSafeInteger(row.createdAtStateVersion) ||
+      row.createdAtStateVersion > version ||
+      Object.keys(row).some(
+        (k) =>
+          ![
+            "sourceCardInstanceId",
+            "sourceDefinitionId",
+            "amount",
+            "createdAtStateVersion",
+          ].includes(k),
+      )
+    )
+      throw Error("prepared_ice_encounter_quote_source_invalid");
+    return {
+      sourceCardInstanceId: row.sourceCardInstanceId,
+      sourceDefinitionId: row.sourceDefinitionId,
+      amount: row.amount,
+      createdAtStateVersion: row.createdAtStateVersion,
+    };
+  });
+  if (
+    new Set(sources.map((s) => s.sourceCardInstanceId)).size !== sources.length
+  )
+    throw Error("prepared_ice_encounter_quote_duplicate_source");
+  return {
+    assumption: value.assumption,
+    stateVersion: value.stateVersion,
+    boundRunId: value.boundRunId,
+    sources,
+  };
+}
+
 export function sanitizeVisibleEffectiveIceRunQuote(
   value: unknown,
 ): VisibleEffectiveIceRunQuote | undefined {
   if (!isPlainObjectRecord(value)) return undefined;
+  const preparedIceEncounter = sanitizePreparedIceEncounter(
+    value.preparedIceEncounter,
+  );
   const installedCardEncounter = value.installedCardEncounter;
   if (
     installedCardEncounter !== undefined &&
@@ -227,6 +288,7 @@ export function sanitizeVisibleEffectiveIceRunQuote(
   return {
     iceInstanceId: value.iceInstanceId,
     iceDefinitionId: value.iceDefinitionId,
+    ...(preparedIceEncounter ? { preparedIceEncounter } : {}),
     ...(installedCardEncounter !== undefined
       ? {
           installedCardEncounter: {

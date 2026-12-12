@@ -28,6 +28,7 @@ type DiscardGroup = {
   picks: number[];
   agendaPoints: number;
   keepCost: number;
+  rewardValue: number;
   protections: number[];
 };
 
@@ -50,6 +51,8 @@ export function selectedCorpDiscardChoiceOptionIds(
     requiredCardIds?: ReadonlySet<string>;
     acuteDefenseCardIds?: ReadonlySet<string>;
     inventory?: CorpHandInventoryFacts;
+    /** Owner-assessed, nonadditive reward for the exact current discard batch. */
+    discardRewardValues?: ReadonlyMap<string, number>;
   }>,
 ): CorpDiscardBatchSelection | undefined {
   const count = boundedSelectionCount(
@@ -159,6 +162,7 @@ export function selectedCorpDiscardChoiceOptionIds(
       picks: [],
       agendaPoints: 0,
       keepCost: 0,
+      rewardValue: 0,
       protections: [0, 0, 0, 0, 0, 0],
     },
   ]);
@@ -188,13 +192,21 @@ export function selectedCorpDiscardChoiceOptionIds(
                     candidates[pick]!.card.definitionId ===
                     candidate.card.definitionId,
                 ).length;
+          const cardReward =
+            handOptions?.discardRewardValues?.get(candidate.card.instanceId) ??
+            0;
+          if (!Number.isFinite(cardReward) || cardReward < 0)
+            throw Error("corp_discard_reward_value_invalid");
+          const rewardValue = Math.max(prior.rewardValue, cardReward);
           const group = {
             picks: [...prior.picks, index],
             agendaPoints,
             keepCost:
               prior.keepCost +
               cost +
-              sameDefinitionDiscarded * duplicateDiscount,
+              sameDefinitionDiscarded * duplicateDiscount -
+              (rewardValue - prior.rewardValue),
+            rewardValue,
             protections,
           };
           const bucket = byExposure.get(exposure);
@@ -256,6 +268,7 @@ export function selectedCorpDiscardChoiceOptionIds(
       `corp_discard_retained_punish_damage:${best.punish.damage}`,
       `corp_discard_retained_punish_draw_options:${best.punish.drawOptions}`,
       `corp_discard_retained_score_support:${best.score}`,
+      `corp_discard_reward_value:${best.group.rewardValue}`,
       ...(best.acuteDefense ? ["corp_discard_retained_acute_defense"] : []),
     ],
   };

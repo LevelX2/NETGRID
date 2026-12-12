@@ -1,3 +1,4 @@
+import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
   CardCreditGainContinuation,
   CardInstanceId,
@@ -8,6 +9,10 @@ import type {
   SubroutineDefinition,
 } from "@netgrid/shared";
 import { executeCardImplementationEffects } from "./effect-interpreter";
+import {
+  preparedIceEncounterEffect,
+  boundInstalledIceTarget,
+} from "./prepared-ice-encounters";
 import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { payActivatedCardImplementationCosts } from "./card-implementation-runtime-activated-costs";
@@ -273,6 +278,9 @@ export function resolveActivatedCardImplementationAbility(
       ...(typeof effectPayload.targetCardId === "string"
         ? { targetCardId: effectPayload.targetCardId as CardInstanceId }
         : {}),
+      ...(preparedIceEncounterEffect(match.ability)
+        ? { targetCardId: boundInstalledIceTarget(state, legalAction) }
+        : {}),
       xValue: Math.floor(Number(effectPayload.xValue ?? 0)),
       ...(typeof effectPayload.hostedCreditTakeAmount === "number"
         ? { selectedHostedCreditAmount: effectPayload.hostedCreditTakeAmount }
@@ -286,6 +294,7 @@ export function resolveActivatedCardImplementationAbility(
       creditGainOrdinalOffset: continuation?.creditGainOrdinal ?? 0,
       isEffectSuspended: () =>
         runnerDrawSuspended ||
+        state.pendingChoice?.source === HAND_DISCARD_SOURCE ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
       gainCredits: (side, amount, gainOrdinal, kind) =>
@@ -305,6 +314,8 @@ export function resolveActivatedCardImplementationAbility(
           sourceDefinitionId: match.definition.id,
           amount,
         }),
+      discardFromGrip: (amount) =>
+        startCardEffectDiscard(state, legalAction, match.cardId, amount),
       drawCards: (side, amount) => {
         const drawn = deps.drawCards(state, side, amount);
         if (
@@ -370,8 +381,9 @@ export function resolveActivatedCardImplementationAbility(
           insteadOfAccess,
         ),
       exposeInstalledCard: (scope) => {
-        const targetId =
-          exposeInstalledCardEffect(match.ability)?.cardType === "ice"
+        const targetId = preparedIceEncounterEffect(match.ability)
+          ? boundInstalledIceTarget(state, legalAction)
+          : exposeInstalledCardEffect(match.ability)?.cardType === "ice"
             ? boundExposeIceTarget(state, legalAction)
             : String(effectPayload.cardImplementationExposeTargetId ?? "");
         return targetId
@@ -496,6 +508,7 @@ export function resolveActivatedCardImplementationAbility(
         costPerTaken,
         revealTakenToCorp,
         shuffleRemainder,
+        maxTaken,
       ) =>
         deps.startLookTopStackTakeMatchingChoice(
           state,
@@ -507,6 +520,7 @@ export function resolveActivatedCardImplementationAbility(
           costPerTaken,
           revealTakenToCorp,
           shuffleRemainder,
+          maxTaken,
         ),
       startLookTopStackTakeOneArrangeRest: (count) =>
         deps.startLookTopStackTakeOneArrangeRestChoice(
@@ -658,6 +672,20 @@ export function resolveActivatedCardImplementationAbility(
     ...result.publicPayload,
   };
   deps.appendResolvedEffectsToPayload(legalAction, result.resolvedEffects);
+  if (state.pendingChoice?.source === HAND_DISCARD_SOURCE) {
+    if (result.suspendedAtEffectIndex === undefined)
+      throw Error("hand_discard_continuation_not_suspended");
+    state.pendingCardEffectDiscardContinuation = {
+      kind: "card_effect_activated",
+      sourceCardId: match.cardId,
+      sourceDefinitionId: match.definition.id,
+      sourceAbilityId: match.binding.sourceAbilityId,
+      discardEffectIndex: result.suspendedAtEffectIndex,
+      nextEffectIndex: result.suspendedAtEffectIndex + 1,
+      creditGainOrdinal: result.creditGainOrdinal,
+      originalActionPayload: structuredClone(effectPayload ?? {}),
+    };
+  }
   if (
     result.suspendedAtEffectIndex !== undefined &&
     (state.pendingCorpDraw || runnerDrawSuspended) &&
@@ -695,6 +723,9 @@ export function resolveActivatedCardImplementationAbility(
 }
 
 type ActivatedCardEffectContinuation =
+  | (import("@netgrid/shared").CardEffectDiscardContinuation & {
+      kind: "card_effect_activated";
+    })
   | NonNullable<
       Extract<
         import("@netgrid/shared").ChoiceContinuation,

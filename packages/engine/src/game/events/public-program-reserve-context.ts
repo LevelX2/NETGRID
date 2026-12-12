@@ -17,7 +17,10 @@ export function publicProgramReserveChanges(
     if (
       status !== "prepared" &&
       status !== "declined" &&
-      status !== "installed"
+      status !== "installed" &&
+      status !== "sold" &&
+      status !== "kept" &&
+      status !== "reclaimed"
     )
       throw Error("program_reserve_public_status_invalid");
     const target = p.programReserveTargetDefinitionId;
@@ -25,12 +28,34 @@ export function publicProgramReserveChanges(
       throw Error("program_reserve_public_target_missing");
     if (status === "installed" && typeof p.installCostPaid !== "number")
       throw Error("program_reserve_public_payment_missing");
+    if (
+      status === "sold" &&
+      (typeof p.reserveTradeCreditsGained !== "number" ||
+        !Number.isSafeInteger(p.reserveTradeCreditsGained) ||
+        p.reserveTradeCreditsGained < 0)
+    )
+      throw Error("reserve_trade_public_gain_missing");
     changes.push({
       status,
       sourceDefinitionId: source,
       ...(typeof target === "number" ? { targetDefinitionId: target } : {}),
       ...(status === "installed"
         ? { credits: p.installCostPaid as number }
+        : status === "sold"
+          ? { credits: p.reserveTradeCreditsGained as number }
+          : {}),
+      ...(typeof p.reserveTradeMaterialDefinitionId === "number" &&
+      status === "prepared"
+        ? { materialDefinitionId: p.reserveTradeMaterialDefinitionId }
+        : {}),
+      ...(typeof p.reserveTradeActionsPaid === "number"
+        ? { actions: p.reserveTradeActionsPaid }
+        : {}),
+      ...(typeof p.sparePartMemoryActionsPaid === "number"
+        ? {
+            actions: p.sparePartMemoryActionsPaid,
+            memoryBonus: Number(p.sparePartMemoryBonus),
+          }
         : {}),
     });
   }
@@ -52,6 +77,17 @@ export function publicProgramReserveChanges(
       });
     }
   }
+  const delivery = after.pendingRunnerReserveTrade;
+  if (
+    delivery?.stage === "choosing" &&
+    after.pendingChoice?.source === "runner_start.reserve_trade" &&
+    before.pendingChoice?.choiceId !== after.pendingChoice.choiceId
+  )
+    changes.push({
+      status: "trade_opened",
+      sourceDefinitionId: delivery.sourceDefinitionId,
+      targetDefinitionId: delivery.targetDefinitionId,
+    });
   const opened = p?.programReserveOpenedSourceDefinitionId;
   if (typeof opened === "number")
     changes.push({ status: "opened", sourceDefinitionId: opened });
