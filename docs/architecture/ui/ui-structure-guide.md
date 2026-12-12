@@ -917,9 +917,9 @@ die Panels nicht verbreitern oder über deren Rand schieben.
 In den Optionen können Titel und Schalter umbrechen. Die Auswahl der
 Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
 
-## Gemeinsame Gestaltung der Startseiten
+## Gemeinsame Gestaltung der Startseiten und Match-Ansichten
 
-Die Startseiten teilen sich in `apps/web/app/styles/entry.css` die Farben für Day und Night, das Raster, die Leiterbahnen, die Navigationsleisten und die Schalter. Die Akzentfarbe markiert aktive Elemente. Violett kennzeichnet Runner, Blau die Korp. Die Seitenüberschriften verwenden das jeweilige Navigationssymbol im Sechseck. Im Deck-Editor kennzeichnen dunkle Kopfzeilen die einzelnen Bereiche. Kartenbilder und Eingabefelder liegen auf ruhigen Flächen. Diese Regeln sind auf die Startseiten begrenzt, damit das Spielbrett und seine Dialoge ihre eigene Gestaltung behalten.
+Startseite und laufende Partie verwenden für Katalog, Deck-Editor, Spiele, Meine Spiele und Optionen dieselben Panels. Beide Container tragen die Klasse `workspaceSurface` und teilen sich in `apps/web/app/styles/entry.css` die Farben für Day und Night, das Raster, die Leiterbahnen, die Navigationsleisten und die Schalter. Die Akzentfarbe markiert aktive Elemente. Violett kennzeichnet Runner, Blau die Korp. Die Seitenüberschriften verwenden das jeweilige Navigationssymbol im Sechseck. Im Deck-Editor kennzeichnen dunkle Kopfzeilen die einzelnen Bereiche. Kartenbilder und Eingabefelder liegen auf ruhigen Flächen. Die Match-Navigation behält den Rückweg zur Partie. Spielbrett, kompakte Spielnavigation und Dialoge stehen außerhalb der gemeinsamen Fläche.
 
 ## Spielstart
 
