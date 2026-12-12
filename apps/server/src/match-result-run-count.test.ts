@@ -8,6 +8,15 @@ import {
 } from "@netgrid/engine";
 import type { GameState, LegalAction, Side } from "@netgrid/shared";
 import { runCountForResult } from "./multiplayer";
+import { projectEngineEventToServerRecord } from "./event-projection";
+import { publicEventHistorySummary } from "./public-event-history";
+
+function successes(state: GameState) {
+  const eventLog = state.eventLog.map((event) =>
+    projectEngineEventToServerRecord(state.matchId, event, false),
+  );
+  return publicEventHistorySummary({ eventLog }).successfulRunCount;
+}
 
 describe("Engine-owned result run count (SP-760)", () => {
   it.each(["start_run", "play_event"] as const)(
@@ -53,6 +62,7 @@ describe("Engine-owned result run count (SP-760)", () => {
       state = submit(state, "runner", "continue_run");
       expect(state.run).toBeUndefined();
       expect(runCountForResult(state)).toBe(2);
+      expect(successes(state)).toBe(0);
 
       const replay = replayEvents(initial, state.eventLog);
       expect(replay.ok).toBe(true);
@@ -60,6 +70,26 @@ describe("Engine-owned result run count (SP-760)", () => {
       expect(runCountForResult(replay.state)).toBe(2);
     },
   );
+
+  it("counts repeated empty Archives runs without access actions, including replay", () => {
+    const initial = freshGame();
+    let state = submit(initial, "corp", "mandatory_draw");
+    state = submit(state, "corp", "install_card", (action) =>
+      action.payload?.serverId === "rd" && action.payload.placement === "ice",
+    );
+    state = submit(state, "corp", "end_turn");
+    for (const count of [1, 2]) {
+      state = submit(state, "runner", "start_run", (action) =>
+        action.payload?.serverId === "archives",
+      );
+      expect(state.run).toBeUndefined();
+      expect(successes(state)).toBe(count);
+    }
+    const replay = replayEvents(initial, state.eventLog);
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
+    expect(successes(replay.state)).toBe(2);
+  });
 
   it("starts at zero before any run and reads without mutating the state", () => {
     const state = freshGame();

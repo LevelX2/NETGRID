@@ -40,7 +40,7 @@ export function advancePublicEventHistory(
       eventCount: before.eventCount + 1,
       actionCount: before.actionCount + Number(event.type !== "game_created"),
       successfulRunCount: before.successfulRunCount + Number(
-        event.type === "access_card" && event.publicPayload.accessIndex === 0,
+        event.publicPayload.runBecameSuccessful === true,
       ),
       stolenAgendaCount: before.stolenAgendaCount + Number(
         event.type === "steal_agenda" && typeof event.publicPayload.agendaPoints === "number",

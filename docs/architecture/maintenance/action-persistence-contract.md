@@ -1,6 +1,6 @@
 # Aktionspersistenz in SQLite
 
-Stand: 2026-12-07
+Stand: 2026-12-12
 Status: aktueller Implementierungsvertrag
 
 ## Zuständigkeit und Ladepfad
@@ -84,6 +84,9 @@ Aktions-, erfolgreiche Run-, Steal- und Scorezähler. Ein begrenzter Load beginn
 mit genau diesem Präfix. Neue Ereignisse führen es fort; Ergebnisstatistik und
 KI-Traceturns müssen frühere Ereignisblobs nicht erneut laden. Gesamte und
 bereits geladene History-Zähler sind getrennt an die Delta-Baseline gebunden.
+Für erfolgreiche Runs zählt ausschließlich das öffentliche Engine-Ereignis
+mit `runBecameSuccessful: true`. Das gilt auch bei automatischen
+Archivzugriffen und bei einem Zugriff auf mehrere Karten.
 Undo, Replay und explizite vollständige Loads behalten den vollständigen Verlauf.
 Ein Full Save eines begrenzten Records wird abgelehnt. Die Speicherübersicht
 zählt den Chronikkontext in `history_json` zur Nutzlast der Ereignistabelle.
@@ -101,6 +104,13 @@ Die öffentliche Partienliste liest Match-Metadaten und die Zustandsversion
 sowie die Gewinnerseite als schmale SQLite-Projektion. Sie dekodiert keinen
 Spielzustand für die Listenanzeige. Fehlt bei einer abgeschlossenen Partie
 der Ergebnissnapshot, lädt und ergänzt der Service ihn unter der Match-Sperre.
+
+Eine öffentliche Lobby im Status `pending` kann bis zur Deckwahl des zweiten
+Gastes eine Zeile in `game_states` mit `game_state_json IS NULL` und ohne
+Zustandsversion haben. Die Liste prüft die Belegung der JSON-Spalte. Sobald
+das Spiel läuft oder abgeschlossen ist, muss der Zustand vorliegen. Weicht
+`matches.state_version` von der `stateVersion` im JSON ab, bricht der
+Leseweg mit `stored_match_invalid` ab.
 
 - `withMatchLock` serialisiert die Verarbeitung pro Match. Die Rules Engine
   validiert weiterhin Seite, StateVersion, Timing, Kosten, Ziele und Choices.

@@ -1020,7 +1020,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
                 json_extract(m.record_json, '$.tokens') AS tokensJson,
                 json_extract(m.record_json, '$.resultSnapshot') AS resultJson,
                 m.state_version AS stateVersion,
-                gs.match_id IS NOT NULL AS hasGameState,
+                gs.game_state_json IS NOT NULL AS hasGameState,
                 json_extract(gs.game_state_json, '$.stateVersion') AS storedStateVersion,
                 json_extract(gs.game_state_json, '$.winner') AS winner
            FROM matches m
@@ -1057,6 +1057,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           "Die gespeicherte Gewinnerseite ist ungültig.",
         );
       const match = JSON.parse(row.matchJson) as StoredMatch["match"];
+      if (!row.hasGameState && match.status !== "pending")
+        throw invalidStoredGameState("Der aktuelle Spielzustand fehlt in SQLite.");
       validateStoredMatchCardPool(match.matchId, match.settings?.cardPool);
       return {
         match,

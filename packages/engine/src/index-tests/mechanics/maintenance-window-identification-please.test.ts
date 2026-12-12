@@ -243,6 +243,9 @@ it("pays with unrestricted run credits and does not repeat for multiaccess or re
   state = choose(state, "pay");
   expect(state.run!.breach!.queue.length).toBe(4);
   state = finishRun(state);
+  expect(
+    state.eventLog.filter((event) => event.publicPayload.runBecameSuccessful),
+  ).toHaveLength(1);
   expect(state.runner.credits).toBe(3);
   assertReplay(multiBefore, state);
   const trash = fixture(5, 1, "new_remote");

@@ -63,6 +63,64 @@ describe("stored public match card pools", () => {
     ]);
   });
 
+  it("lists a public guest lobby before deck handshake and accepts a LAN join", async () => {
+    const decks = {
+      runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+      corpDeckSnapshotId: "standard_standard_corp_cheap_bag_tricks_1.1.0",
+    };
+    const lobby = await service.createMatch({
+      hostSide: "corp",
+      mode: "human_vs_human",
+      seed: "public-guest-handshake",
+      isPublic: true,
+      participantADecks: decks,
+    });
+    const listings = await service.listPublicMatches();
+    expect(listings).toHaveLength(2);
+    expect(listings).toContainEqual(
+      expect.objectContaining({
+        matchId: lobby.matchId,
+        status: "open",
+        availableSide: "runner",
+      }),
+    );
+    const joined = await service.joinMatch(lobby.matchId, {
+      displayName: "Gast B",
+      ...decks,
+    });
+    expect(joined).toMatchObject({ matchStatus: "ready_check" });
+    expect(
+      (await service.listPublicMatches()).map((entry) => entry.matchId),
+    ).toEqual([matchId]);
+  });
+
+  it("rejects a missing state for a match with a persisted version", async () => {
+    database
+      .prepare("UPDATE game_states SET game_state_json = NULL WHERE match_id = ?")
+      .run(matchId);
+    await expect(service.listPublicMatches()).rejects.toMatchObject({
+      code: "stored_match_invalid",
+    });
+  });
+
+  it("requires a state for an active game even when both versions are absent", async () => {
+    database
+      .prepare(
+        `UPDATE matches SET state_version = NULL, status = 'active',
+         record_json = json_set(record_json, '$.match.status', 'active')
+         WHERE match_id = ?`,
+      )
+      .run(matchId);
+    database
+      .prepare(
+        "UPDATE game_states SET state_version = NULL, game_state_json = NULL WHERE match_id = ?",
+      )
+      .run(matchId);
+    await expect(service.listPublicMatches()).rejects.toMatchObject({
+      code: "stored_match_invalid",
+    });
+  });
+
   it("rejects an invalid pool before persisting it and preserves the valid record", async () => {
     const record = await storage.load(matchId);
     if (!record) throw new Error("Missing test match");

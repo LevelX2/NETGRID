@@ -36,6 +36,8 @@ export function recordSuccessfulRunnerTurnRun(
   serverId: FortId,
 ): void {
   const history = requireRunnerTurnRunHistory(state);
+  if (!state.run) throw new Error("successful_run_missing_active_run");
+  state.lastSuccessfulRunId = state.run.runId;
   // Runs outside a Runner turn do not contribute to this rule.
   if (history.current === null) return;
   if (!history.current.includes(serverId)) {
