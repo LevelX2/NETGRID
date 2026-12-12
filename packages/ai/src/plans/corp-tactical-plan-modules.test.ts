@@ -533,9 +533,16 @@ describe("Corp tactical plan modules", () => {
       schedulerContext,
     );
 
+    expect(instance).toMatchObject({
+      moduleId: "corp.hand_and_agenda_management",
+      dedupeKey: handSignal.handPlanId,
+      target: { kind: "player", id: "corp" },
+      parentInstanceId: handSignal.parentPlanInstanceId,
+      parentNeedId: handSignal.parentNeedId,
+    });
     expect(
       materialized.candidates.map((entry) => entry.candidate.actionId),
-    ).toEqual(["night-shift"]);
+    ).toEqual([mixedDraw.actionId]);
     expect(materialized.step.capability.semanticActionTypes).toContain(
       "economy.gain_credit",
     );
@@ -549,68 +556,71 @@ describe("Corp tactical plan modules", () => {
       "score-support",
     );
     const module = tacticalModule("corp.hand_and_agenda_management");
-    const proposals = module.discover(
-      context([draw, develop], {
-        handManagement: [
-          {
-            handPlanId: "unbound-draw",
-            phase: "draw_for_plan",
-            agendaCount: 0,
-            handSize: 2,
-            maximumHandSize: 5,
-            actionIds: [draw.actionId],
-            concretePurposeCode: "generic_draw",
-            value: 10,
-            evidenceCode: "generic_draw_without_parent",
+    const parentInstanceId = planInstanceIdForProposal({
+      moduleId: "corp.score_agenda",
+      dedupeKey: "agenda",
+    });
+    const moduleContext = context([draw, develop], {
+      handManagement: [
+        {
+          handPlanId: "unbound-draw",
+          phase: "draw_for_plan",
+          agendaCount: 0,
+          handSize: 2,
+          maximumHandSize: 5,
+          actionIds: [draw.actionId],
+          concretePurposeCode: "generic_draw",
+          value: 10,
+          evidenceCode: "generic_draw_without_parent",
+        },
+        {
+          handPlanId: "partial-card-support",
+          parentPlanInstanceId: parentInstanceId,
+          phase: "develop_card",
+          sourceDefinitionIds: [syntheticCardDefinitionId("score-support")],
+          actionIds: [develop.actionId],
+          agendaCount: 1,
+          handSize: 2,
+          maximumHandSize: 5,
+          concretePurposeCode: "partial_support",
+          value: 20,
+          evidenceCode: "partial_support_without_need",
+        },
+        {
+          handPlanId: "bound-card-support",
+          parentPlanInstanceId: parentInstanceId,
+          parentNeedId: "score-setup:agenda:score-support",
+          phase: "develop_card",
+          sourceDefinitionIds: [syntheticCardDefinitionId("score-support")],
+          actionIds: [develop.actionId],
+          agendaCount: 1,
+          handSize: 2,
+          maximumHandSize: 5,
+          concretePurposeCode: "exact_support",
+          value: 30,
+          evidenceCode: "exact_parent_support",
+        },
+        {
+          handPlanId: "resolve-hq-overflow:corp:1",
+          phase: "resolve_hq_overflow",
+          agendaCount: 1,
+          handSize: 6,
+          maximumHandSize: 5,
+          actionIds: [develop.actionId],
+          exactActionRoute: true,
+          concretePurposeCode: "resolve_overflow",
+          overflowResolutionState: {
+            turnKey: "corp:1",
+            initialOverflowCount: 1,
+            maximumConversions: 1,
+            remainingConversions: 1,
           },
-          {
-            handPlanId: "partial-card-support",
-            parentPlanInstanceId: "p75vwiqoqyj17mzri2e0m2ote6",
-            phase: "develop_card",
-            sourceDefinitionIds: [syntheticCardDefinitionId("score-support")],
-            actionIds: [develop.actionId],
-            agendaCount: 1,
-            handSize: 2,
-            maximumHandSize: 5,
-            concretePurposeCode: "partial_support",
-            value: 20,
-            evidenceCode: "partial_support_without_need",
-          },
-          {
-            handPlanId: "bound-card-support",
-            parentPlanInstanceId: "p75vwiqoqyj17mzri2e0m2ote6",
-            parentNeedId: "score-setup:agenda:score-support",
-            phase: "develop_card",
-            sourceDefinitionIds: [syntheticCardDefinitionId("score-support")],
-            actionIds: [develop.actionId],
-            agendaCount: 1,
-            handSize: 2,
-            maximumHandSize: 5,
-            concretePurposeCode: "exact_support",
-            value: 30,
-            evidenceCode: "exact_parent_support",
-          },
-          {
-            handPlanId: "resolve-hq-overflow:corp:1",
-            phase: "resolve_hq_overflow",
-            agendaCount: 1,
-            handSize: 6,
-            maximumHandSize: 5,
-            actionIds: [develop.actionId],
-            exactActionRoute: true,
-            concretePurposeCode: "resolve_overflow",
-            overflowResolutionState: {
-              turnKey: "corp:1",
-              initialOverflowCount: 1,
-              maximumConversions: 1,
-              remainingConversions: 1,
-            },
-            value: 40,
-            evidenceCode: "exact_hq_overflow",
-          },
-        ],
-      }),
-    );
+          value: 40,
+          evidenceCode: "exact_hq_overflow",
+        },
+      ],
+    });
+    const proposals = module.discover(moduleContext);
 
     expect(proposals.map((proposal) => proposal.dedupeKey)).toEqual([
       "bound-card-support",
@@ -618,9 +628,19 @@ describe("Corp tactical plan modules", () => {
     ]);
     expect(proposals[0]).toMatchObject({
       persistencePolicy: "flexible_support",
-      parentInstanceId: "p75vwiqoqyj17mzri2e0m2ote6",
+      moduleId: "corp.hand_and_agenda_management",
+      parentInstanceId,
       parentNeedId: "score-setup:agenda:score-support",
+      target: { kind: "card", id: String(develop.sourceDefinitionId) },
     });
+    const support = instantiatePlanProposal(proposals[0]!, 10);
+    const materialized = module.materialize(support, {} as never, moduleContext);
+    expect(materialized.step.capability).toMatchObject({
+      capabilityId: "develop_card",
+      requiredSourceDefinitionIds: [develop.sourceDefinitionId],
+    });
+    expect(materialized.candidates.map((entry) => entry.candidate.actionId))
+      .toEqual([develop.actionId]);
     expect(proposals[1]).toMatchObject({
       persistencePolicy: "sticky_goal",
     });

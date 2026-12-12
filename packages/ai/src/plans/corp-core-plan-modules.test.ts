@@ -192,8 +192,32 @@ describe("Corp core plan modules", () => {
       corpContext,
     )[0]!;
 
-    expect(proposal.parentInstanceId).toBe("p6vrrjl5fc78gjet2n25nst7pp");
-    expect(proposal.parentNeedId).toBe(remote.need!.needId);
+    const parent = corpModule("corp.establish_scoring_remote").discover(
+      corpContext,
+    )[0]!;
+    expect(parent).toMatchObject({
+      moduleId: "corp.establish_scoring_remote",
+      dedupeKey: remote.projectId,
+    });
+    expect(proposal).toMatchObject({
+      ...CORP_DEFENSE_PORTFOLIO,
+      parentInstanceId: planInstanceIdForProposal(parent),
+      parentNeedId: remote.need!.needId,
+    });
+    const materialized = corpModule("corp.defend_servers").materialize(
+      instantiatePlanProposal(proposal, 10),
+      {} as never,
+      corpContext,
+    );
+    expect(materialized.step.capability.capabilityId).toBe(
+      remote.need!.capability,
+    );
+    expect(materialized.step.target).toEqual({
+      kind: "server",
+      id: remote.need!.targetServerId,
+    });
+    expect(materialized.candidates.map((entry) => entry.candidate.actionId))
+      .toEqual([install.actionId]);
   });
 
   it("assigns Security Purge ICE targets through corp.defend_servers", () => {
@@ -896,30 +920,37 @@ describe("Corp core plan modules", () => {
         },
       ],
     });
-    const assessments = module
-      .discover(corpContext)
-      .map((proposal) =>
-        requireValidatedPlanAssessment(
-          module.assess(
-            instantiatePlanProposal(proposal, 10),
-            corpContext,
-            emptyPortfolio(),
-          ),
-          CORP_PLAN_PRIORITY_POLICY,
-          10,
-        ),
-      )
-      .sort(compareValidatedPlanAssessments);
+    const ranked = module.discover(corpContext).map((proposal) => {
+      const instance = instantiatePlanProposal(proposal, 10);
+      const assessment = requireValidatedPlanAssessment(
+        module.assess(instance, corpContext, emptyPortfolio()),
+        CORP_PLAN_PRIORITY_POLICY,
+        10,
+      );
+      const { candidates } = module.materialize(instance, assessment, corpContext);
+      expect(assessment.instanceId).toBe(instance.instanceId);
+      return {
+        assessment,
+        projectId: proposal.dedupeKey,
+        target: proposal.target,
+        actions: candidates.map((entry) => entry.candidate.actionId),
+      };
+    }).sort((a, b) => compareValidatedPlanAssessments(a.assessment, b.assessment));
 
-    expect(assessments.map((assessment) => assessment.instanceId)).toEqual([
-      "p1s6qqyxdjcsrnbj2h3yz2721j",
-      "p9lwe0kug3qij6ewllyl173xx0",
+    expect(ranked).toMatchObject([
+      {
+        projectId: "same-turn-closeout",
+        target: { kind: "card", id: "agenda-same-turn-closeout" },
+        actions: [closeoutAction.actionId],
+        assessment: { priorityValidation: { effectiveClass: "P1" } },
+      },
+      {
+        projectId: "uncertain-terminal",
+        target: { kind: "card", id: "agenda-uncertain-terminal" },
+        actions: [uncertainTerminalAction.actionId],
+        assessment: { priorityValidation: { effectiveClass: "P3" } },
+      },
     ]);
-    expect(
-      assessments.map(
-        (assessment) => assessment.priorityValidation.effectiveClass,
-      ),
-    ).toEqual(["P1", "P3"]);
   });
 
   it("keeps the agenda-less score root supportable only through its exact current tactical material signal", () => {
@@ -1411,7 +1442,7 @@ describe("Corp core plan modules", () => {
             gap: 2,
             actionIds: [gainCredit.actionId],
             immediateDefenseConversion: true,
-            parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+            parentPlanInstanceId: planInstanceIdForProposal(CORP_DEFENSE_PORTFOLIO),
             parentPlanModuleId: "corp.defend_servers" as const,
             parentNeedId: defense.defenseId,
             incrementalDefenseReserve: {
@@ -3306,6 +3337,7 @@ describe("Corp core plan modules", () => {
       "draw.card",
     );
     const module = corpModule("corp.defend_servers");
+    const scoreProjectId = "agenda:agenda-1:r1";
     const corpContext = context([draw], {
       defenseNeeds: [
         {
@@ -3313,7 +3345,7 @@ describe("Corp core plan modules", () => {
           defenseId: "score-support-draw-for-ice:agenda-1",
           serverId: "r1",
           phase: "draw_for_ice",
-          parentProjectId: "agenda:agenda-1:r1",
+          parentProjectId: scoreProjectId,
           parentNeedId: "score-protection:agenda-1:r1",
           delegatedPriorityClass: "P4",
           actionId: draw.actionId,
@@ -3340,8 +3372,14 @@ describe("Corp core plan modules", () => {
       planAssessment,
       corpContext,
     );
-    expect(proposal.parentInstanceId).toBe("pbdq9qo2j7h919e58ns3d9h9nh");
-    expect(proposal.parentNeedId).toBe("score-protection:agenda-1:r1");
+    expect(proposal).toMatchObject({
+      ...CORP_DEFENSE_PORTFOLIO,
+      parentInstanceId: planInstanceIdForProposal({
+        moduleId: "corp.score_agenda",
+        dedupeKey: scoreProjectId,
+      }),
+      parentNeedId: "score-protection:agenda-1:r1",
+    });
     expect(materialized.step).toMatchObject({
       stepId: `${instance.instanceId}:develop_score_protection`,
       capability: {
@@ -3442,8 +3480,14 @@ describe("Corp core plan modules", () => {
       corpContext,
     );
 
-    expect(proposal.parentInstanceId).toBe("p81k7h0zaw0lmfn04r7zb3nnmb");
-    expect(proposal.parentNeedId).toBe("score-protection:terminal:r1");
+    expect(proposal).toMatchObject({
+      ...CORP_DEFENSE_PORTFOLIO,
+      parentInstanceId: planInstanceIdForProposal({
+        moduleId: "corp.score_agenda",
+        dedupeKey: p1ParentProjectId,
+      }),
+      parentNeedId: "score-protection:terminal:r1",
+    });
     expect(planAssessment).toMatchObject({
       priorityValidation: { effectiveClass: "P5" },
       evidenceCodes: ["p1_parent_requires_targeted_draw"],
@@ -3587,16 +3631,22 @@ describe("Corp core plan modules", () => {
       10,
     );
 
-    expect(proposal.parentInstanceId).toBe("p8d4txvmgrtrabkfrsvn5hwntd");
+    expect(proposal).toMatchObject({
+      ...CORP_DEFENSE_PORTFOLIO,
+      parentInstanceId: planInstanceIdForProposal({
+        moduleId: "corp.score_agenda",
+        dedupeKey: scoreProjectId,
+      }),
+      parentNeedId: "score-protection:exposed:r1",
+    });
     expect(planAssessment).toMatchObject({
       priorityValidation: { effectiveClass: "P5" },
       evidenceCodes: ["exposed_score_parent_needs_protection"],
     });
-    expect(
-      module
-        .materialize(instance, planAssessment, corpContext)
-        .candidates.map((entry) => entry.candidate.actionId),
-    ).toEqual([scoreInstall.actionId]);
+    const materialized = module.materialize(instance, planAssessment, corpContext);
+    expect(materialized.step.target).toEqual({ kind: "server", id: "r1" });
+    expect(materialized.candidates.map((entry) => entry.candidate.actionId))
+      .toEqual([scoreInstall.actionId]);
   });
 
   it("completes a deadline-bound P3 score-protection staging layer before an equally ranked central layer", () => {
@@ -3659,15 +3709,21 @@ describe("Corp core plan modules", () => {
       10,
     );
 
-    expect(proposal.parentInstanceId).toBe("pdheuk3dmq8en77un04t20mjw8");
+    expect(proposal).toMatchObject({
+      ...CORP_DEFENSE_PORTFOLIO,
+      parentInstanceId: planInstanceIdForProposal({
+        moduleId: "corp.score_agenda",
+        dedupeKey: scoreProjectId,
+      }),
+      parentNeedId: "score-protection:prepared:r1",
+    });
     expect(planAssessment.evidenceCodes).toEqual([
       "prepared_score_parent_needs_staging_layer",
     ]);
-    expect(
-      module
-        .materialize(instance, planAssessment, corpContext)
-        .candidates.map((entry) => entry.candidate.actionId),
-    ).toEqual([scoreInstall.actionId]);
+    const materialized = module.materialize(instance, planAssessment, corpContext);
+    expect(materialized.step.target).toEqual({ kind: "server", id: "r1" });
+    expect(materialized.candidates.map((entry) => entry.candidate.actionId))
+      .toEqual([scoreInstall.actionId]);
   });
 
   it("selects exactly one densest targeted draw route with a technical tie-break", () => {
@@ -4503,6 +4559,15 @@ describe("Corp core plan modules", () => {
   it("removes a satisfied economy need and cannot outrank P3 closeout by value", () => {
     const economy = corpModule("corp.economy");
     const credit = candidate("credit", "gain_credit", "economy.gain_credit");
+    const project = scoreProject("score-1", "P4", "score_needs_credits");
+    const parent = corpModule("corp.score_agenda").discover(
+      context([credit], { scoreProjects: [project] }),
+    )[0]!;
+    expect(parent).toMatchObject({
+      moduleId: "corp.score_agenda",
+      dedupeKey: project.projectId,
+      target: { kind: "card", id: project.agendaInstanceId },
+    });
     const open = economy.discover(
       context([credit], {
         economyNeeds: [
@@ -4511,7 +4576,7 @@ describe("Corp core plan modules", () => {
             needId: "score-support:score-1",
             gap: 5,
             actionIds: ["credit"],
-            parentPlanInstanceId: "p8t7t4bkn4vru76e26fkeg5wic",
+            parentPlanInstanceId: planInstanceIdForProposal(parent),
             parentPlanModuleId: "corp.score_agenda" as const,
             parentNeedId: "score-support:score-1",
             delegatedPriorityClass: "P4",
@@ -4519,7 +4584,7 @@ describe("Corp core plan modules", () => {
             evidenceCode: "score_needs_credits",
           },
         ],
-        scoreProjects: [scoreProject("score-1", "P4", "score_needs_credits")],
+        scoreProjects: [project],
       }),
     );
     const satisfied = economy.discover(
@@ -4537,8 +4602,11 @@ describe("Corp core plan modules", () => {
       }),
     );
 
-    expect(open[0]?.parentInstanceId).toBe("p8t7t4bkn4vru76e26fkeg5wic");
-    expect(open[0]?.parentNeedId).toBe("score-support:score-1");
+    expect(open).toMatchObject([{
+      moduleId: "corp.economy",
+      parentInstanceId: planInstanceIdForProposal(parent),
+      parentNeedId: `score-support:${project.projectId}`,
+    }]);
     expect(satisfied).toEqual([]);
   });
 
@@ -4776,7 +4844,11 @@ describe("Corp core plan modules", () => {
 
   it("keeps an exactly bound score-funding child blocked when no current funding route covers its gap", () => {
     const economy = corpModule("corp.economy");
-    const parentPlanInstanceId = "pe8jbc9q762b0ahqgdez5wtp0o";
+    const project = scoreProject("score-P1", "P1", "score_needs_credits_P1");
+    const parentPlanInstanceId = planInstanceIdForProposal({
+      moduleId: "corp.score_agenda",
+      dedupeKey: project.projectId,
+    });
     const corpContext = context([], {
       economyNeeds: [
         {
@@ -4797,7 +4869,7 @@ describe("Corp core plan modules", () => {
           },
         },
       ],
-      scoreProjects: [scoreProject("score-P1", "P1", "score_needs_credits_P1")],
+      scoreProjects: [project],
     });
 
     const proposal = economy.discover(corpContext)[0]!;
@@ -4810,6 +4882,7 @@ describe("Corp core plan modules", () => {
 
     expect(proposal).toMatchObject({
       parentInstanceId: parentPlanInstanceId,
+      parentNeedId: `score-support:${project.projectId}`,
       initialViability: "blocked",
     });
     expect(planAssessment.priorityValidation.effectiveClass).toBe("P1");
@@ -4826,7 +4899,10 @@ describe("Corp core plan modules", () => {
       needId: "score-funding-missing-priority",
       gap: 1,
       actionIds: [credit.actionId],
-      parentPlanInstanceId: "p8t7t4bkn4vru76e26fkeg5wic",
+      parentPlanInstanceId: planInstanceIdForProposal({
+        moduleId: "corp.score_agenda",
+        dedupeKey: "score-1",
+      }),
       parentPlanModuleId: "corp.score_agenda" as const,
       urgentForScore: true,
       evidenceCode: "incomplete_score_funding",
@@ -5717,7 +5793,7 @@ describe("Corp core plan modules", () => {
       gap: Number.POSITIVE_INFINITY,
       actionIds: [basicCredit.actionId],
       immediateDefenseConversion: true,
-      parentPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+      parentPlanInstanceId: planInstanceIdForProposal(CORP_DEFENSE_PORTFOLIO),
       parentPlanModuleId: "corp.defend_servers" as const,
       parentNeedId: "install:hq",
       incrementalDefenseReserve: {
