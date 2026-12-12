@@ -434,9 +434,21 @@ function choiceExpectationMatches(
       )
     : [];
   const selectedIds = new Set(selectedOptionIds);
-  const selectedOptionIdsPrefix = expectation.selectedOptionIdsPrefix ?? [];
-  const prefixMatches = selectedOptionIdsPrefix.every(
-    (optionId, index) => selectedOptionIds[index] === optionId,
+  const offered = choice.options.filter((o) => o.selectable !== false);
+  // A forbidden choice that was never offered cannot prove a preference.
+  if (
+    expectation.mustNotSelectOptionIds?.some(
+      (id) => !offered.some((o) => o.id === id),
+    ) ||
+    expectation.mustNotSelectValues?.some(
+      (value) => !offered.some((o) => o.value === value),
+    )
+  )
+    return false;
+  const prefixMatches = (expectation.selectedDefinitionIdsPrefix ?? []).every(
+    (definitionId, index) =>
+      offered.find((o) => o.id === selectedOptionIds[index])?.card
+        ?.definitionId === definitionId,
   );
   const selectedValues = choice.options
     .filter((option) => selectedIds.has(option.id))

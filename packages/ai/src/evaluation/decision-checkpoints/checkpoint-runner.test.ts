@@ -41,6 +41,31 @@ describe("AI decision checkpoints", () => {
       },
       "acceptableActions[0].sourceDefinitonId",
     ],
+    [{ choice: { mustSelectValue: [1] } }, "choice.mustSelectValue"],
+    [{ choice: { mustNotSelectValues: [] } }, "choice.mustNotSelectValues"],
+    [
+      { discardChoice: { mustDiscardDefinitionIds: ["5"] } },
+      "discardChoice.mustDiscardDefinitionIds",
+    ],
+    [
+      { planExecution: { acceptablePlanKind: ["corp.score_agenda"] } },
+      "planExecution.acceptablePlanKind",
+    ],
+    [
+      { strategicIntent: { acceptableFamilies: [] } },
+      "strategicIntent.acceptableFamilies",
+    ],
+    [{ selectedScoreBreakdown: {} }, "selectedScoreBreakdown"],
+    [{ decisionChain: { selectionRoute: "" } }, "decisionChain.selectionRoute"],
+    [
+      { acceptableActions: [{ actionId: " " }] },
+      "acceptableActions[0].actionId",
+    ],
+    [
+      { forbiddenActions: [{ sourceDefinitionId: 0 }] },
+      "forbiddenActions[0].sourceDefinitionId",
+    ],
+    [{ runTargets: [{ pathCost: null }] }, "runTargets[0].pathCost"],
     [{ forbiddenActions: [{}] }, "forbiddenActions[0]"],
     [
       {

@@ -24,17 +24,18 @@ const VISIBLE_TAG_PUNISH_INSTANCE_ID = "corp_30_fixture_1";
 const VISIBLE_TAG_PUNISH_DEFINITION_ID = 30;
 
 describe("match 5F6D runner decision checkpoints", () => {
-  it.each([
-    [
-      "preserves the known remaining run budget across a trace",
-      traceRunBudgetJson,
-    ],
-    [
-      "takes the immediately useful card before ordering the rest",
-      stackSearchFirstPickJson,
-    ],
-  ])("%s", (_label, json) => {
-    expectCheckpointToPass(fixture(json));
+  it("preserves the known remaining run budget across a trace", () => {
+    expectCheckpointToPass(fixture(traceRunBudgetJson));
+  });
+  it("takes Executive Wiretaps first with no spare memory", () => {
+    const checkpoint = fixture(stackSearchFirstPickJson);
+    expectStackPick(checkpoint, 297);
+    checkpoint.expectation = { choice: { selectedDefinitionIdsPrefix: [223] } };
+    expect(runAiDecisionCheckpoint(checkpoint)).toMatchObject({
+      ok: false,
+      code: "behavior_regression",
+      message: expect.stringContaining("choice"),
+    });
   });
 
   it.each([
@@ -256,16 +257,50 @@ describe("match 5F6D runner decision checkpoints", () => {
         checkpoint.source.findingId = "5F6D-C03-FUNDED-CLOAK-FIRST";
         checkpoint.expectation = {
           choice: {
-            selectedOptionIdsPrefix: ["card_c1dm"],
+            selectedDefinitionIdsPrefix: [223],
           },
         };
       },
     );
 
-    expectCheckpointToPass(fundedCloak);
+    expectStackPick(fundedCloak, 223);
   });
 });
 
+function expectStackPick(
+  checkpoint: AiDecisionCheckpointV1,
+  definitionId: number,
+) {
+  const result = expectCheckpointToPass(checkpoint);
+  const state = checkpoint.engine.testOnlyGameState,
+    options = result.input.playerView.pendingChoice!.options;
+  expect(options.filter((o) => o.card?.definitionId === 223)).toHaveLength(2);
+  expect(options.filter((o) => o.card?.definitionId === 297)).toHaveLength(1);
+  const selected = result.decision!.selectedChoices!;
+  const ids = selected.selectedOptionIds;
+  if (!Array.isArray(ids)) throw Error("Missing stack order");
+  const order = ids.map((id) => options.find((o) => o.id === id)?.card);
+  expect(order[0]?.definitionId).toBe(definitionId);
+  expect(new Set(order.map((c) => c?.instanceId))).toEqual(
+    new Set(state.runner.stack.slice(0, 5)),
+  );
+  const applied = applyAction(state, {
+    matchId: state.matchId,
+    side: "runner",
+    clientKnownStateVersion: state.stateVersion,
+    actionId: result.selectedAction!.actionId,
+    selectedChoices: selected,
+  });
+  if (!applied.ok) throw Error(applied.error.message);
+  expect(applied.state.runner.grip).toEqual([
+    ...state.runner.grip,
+    order[0]!.instanceId,
+  ]);
+  expect(applied.state.runner.stack).toEqual([
+    ...order.slice(1).map((c) => c!.instanceId),
+    ...state.runner.stack.slice(5),
+  ]);
+}
 function installedNewsgroup(checkpoint: AiDecisionCheckpointV1) {
   const state = checkpoint.engine.testOnlyGameState;
   const cards = state.runner.rig.programs.filter(

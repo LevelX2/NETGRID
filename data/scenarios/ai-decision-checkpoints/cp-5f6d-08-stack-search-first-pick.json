@@ -8008,8 +8008,8 @@
   },
   "expectation": {
     "choice": {
-      "selectedOptionIdsPrefix": [
-        "card_c1u1"
+      "selectedDefinitionIdsPrefix": [
+        297
       ]
     }
   },

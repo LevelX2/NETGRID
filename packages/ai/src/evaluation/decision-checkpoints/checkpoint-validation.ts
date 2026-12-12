@@ -10,46 +10,128 @@ import {
   type AiDecisionCheckpointV1,
 } from "./checkpoint-types";
 
+type Fields<K extends keyof AiDecisionCheckpointExpectationV1> = Record<
+  keyof NonNullable<AiDecisionCheckpointExpectationV1[K]>,
+  Check
+>;
+type Check = (value: unknown, path: string) => boolean;
+const text = (v: unknown) => typeof v === "string" && v.trim().length > 0;
+const num = (v: unknown) => typeof v === "number" && Number.isFinite(v);
+const bool = (v: unknown) => typeof v === "boolean";
+const amount = (v: unknown) =>
+  typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+const id = (v: unknown) => amount(v) && v !== 0;
+function list(check: Check): Check {
+  return (v, path) =>
+    Array.isArray(v) &&
+    v.length > 0 &&
+    v.every((item, i) => {
+      const itemPath = path + "[" + i + "]";
+      if (!check(item, itemPath))
+        throw new AiDecisionCheckpointValidationError(
+          "fixture_invalid",
+          "Invalid checkpoint matcher: " + itemPath,
+        );
+      return true;
+    });
+}
+const strings = list(text),
+  ids = list(id),
+  values = list((v) => text(v) || num(v) || bool(v));
+function matcher(fields: Record<string, Check>): Check {
+  return (value, path) => {
+    if (
+      !value ||
+      typeof value !== "object" ||
+      Array.isArray(value) ||
+      !Object.keys(value).length
+    )
+      return false;
+    for (const [key, item] of Object.entries(value)) {
+      const child = path + "." + key;
+      if (!Object.hasOwn(fields, key) || !fields[key]!(item, child))
+        throw new AiDecisionCheckpointValidationError(
+          "fixture_invalid",
+          "Invalid checkpoint matcher: " + child,
+        );
+    }
+    return true;
+  };
+}
+const actionFields = {
+  actionId: text,
+  type: text,
+  sourceDefinitionId: id,
+  runnerAbility: text,
+  abilityId: text,
+  bonusRunSource: id,
+  selectedSubtype: text,
+  hostedCreditTakeAmount: amount,
+  hostedCreditAddAmount: amount,
+  targetCardInstanceId: text,
+  targetDefinitionId: id,
+  targetServerId: text,
+  encounterWillEndRun: bool,
+} satisfies Record<keyof AiDecisionCheckpointActionMatcher, Check>;
+
+const action = matcher(actionFields);
+const runTargetFields = {
+  action,
+  actionId: text,
+  targetServerId: text,
+  pathPassability: text,
+  pathCost: num,
+  creditsAfterRun: num,
+  recommendation: text,
+  requiredEvidence: strings,
+  forbiddenEvidence: strings,
+} satisfies Record<keyof AiDecisionCheckpointRunTargetExpectation, Check>;
+
 const EXPECTATION_FIELDS = {
-  contractKind: true,
-  acceptableActions: true,
-  forbiddenActions: true,
-  choice: true,
-  discardChoice: true,
-  strategicIntent: true,
-  selectedScoreBreakdown: true,
-  planExecution: true,
-  runTargets: true,
-  decisionChain: true,
-} satisfies Record<keyof AiDecisionCheckpointExpectationV1, true>;
-
-const ACTION_FIELDS = {
-  actionId: true,
-  type: true,
-  sourceDefinitionId: true,
-  runnerAbility: true,
-  abilityId: true,
-  bonusRunSource: true,
-  selectedSubtype: true,
-  hostedCreditTakeAmount: true,
-  hostedCreditAddAmount: true,
-  targetCardInstanceId: true,
-  targetDefinitionId: true,
-  targetServerId: true,
-  encounterWillEndRun: true,
-} satisfies Record<keyof AiDecisionCheckpointActionMatcher, true>;
-
-const RUN_TARGET_FIELDS = {
-  action: true,
-  actionId: true,
-  targetServerId: true,
-  pathPassability: true,
-  pathCost: true,
-  creditsAfterRun: true,
-  recommendation: true,
-  requiredEvidence: true,
-  forbiddenEvidence: true,
-} satisfies Record<keyof AiDecisionCheckpointRunTargetExpectation, true>;
+  contractKind: (v) => v === "correctness" || v === "equivalence_only",
+  acceptableActions: list(action),
+  forbiddenActions: list(action),
+  runTargets: list(matcher(runTargetFields)),
+  choice: matcher({
+    mustSelectOptionIds: strings,
+    mustNotSelectOptionIds: strings,
+    selectedDefinitionIdsPrefix: ids,
+    mustSelectValues: values,
+    mustNotSelectValues: values,
+  } satisfies Fields<"choice">),
+  discardChoice: matcher({
+    mustRetainDefinitionIds: ids,
+    mustDiscardDefinitionIds: ids,
+  } satisfies Fields<"discardChoice">),
+  planExecution: matcher({
+    acceptablePlanIds: strings,
+    forbiddenPlanIds: strings,
+    acceptablePlanKinds: strings,
+    forbiddenPlanKinds: strings,
+    acceptableCapabilities: strings,
+    forbiddenCapabilities: strings,
+    requiredAssessmentEvidence: strings,
+    acceptableAssessmentEvidence: strings,
+    forbiddenAssessmentEvidence: strings,
+  } satisfies Fields<"planExecution">),
+  strategicIntent: matcher({
+    acceptablePrimaryStrategyIds: strings,
+    forbiddenPrimaryStrategyIds: strings,
+    acceptableFamilies: strings,
+    forbiddenTargetKinds: strings,
+  } satisfies Fields<"strategicIntent">),
+  selectedScoreBreakdown: matcher({
+    requiredComponentKeys: strings,
+    forbiddenComponentKeys: strings,
+  } satisfies Fields<"selectedScoreBreakdown">),
+  decisionChain: matcher({
+    selectionRoute: text,
+    rawScoreWinner: action,
+    planMappedAction: action,
+    arbitrationOutcome: text,
+    requiredAdjustmentKinds: strings,
+  } satisfies Fields<"decisionChain">),
+} satisfies Record<keyof AiDecisionCheckpointExpectationV1, Check>;
 
 export class AiDecisionCheckpointValidationError extends Error {
   constructor(
@@ -62,47 +144,6 @@ export class AiDecisionCheckpointValidationError extends Error {
     super(message);
     this.name = "AiDecisionCheckpointValidationError";
   }
-}
-
-function validateMatcher(value: object, fields: object, path: string) {
-  if (!value || typeof value !== "object" || Array.isArray(value))
-    throw new AiDecisionCheckpointValidationError(
-      "fixture_invalid",
-      "Invalid checkpoint matcher: " + path,
-    );
-  const keys = Object.keys(value);
-  const unknown = keys.filter((key) => !Object.hasOwn(fields, key));
-  if (!keys.length || unknown.length)
-    throw new AiDecisionCheckpointValidationError(
-      "fixture_invalid",
-      !keys.length
-        ? "Empty checkpoint matcher: " + path
-        : "Unsupported checkpoint matcher fields: " +
-            path +
-            "." +
-            unknown.join(","),
-    );
-}
-
-function validateActionExpectations(
-  expectation: AiDecisionCheckpointExpectationV1,
-) {
-  for (const key of ["acceptableActions", "forbiddenActions"] as const) {
-    expectation[key]?.forEach((matcher, index) =>
-      validateMatcher(matcher, ACTION_FIELDS, key + "[" + index + "]"),
-    );
-  }
-  for (const key of ["rawScoreWinner", "planMappedAction"] as const) {
-    const matcher = expectation.decisionChain?.[key];
-    if (matcher !== undefined)
-      validateMatcher(matcher, ACTION_FIELDS, "decisionChain." + key);
-  }
-  expectation.runTargets?.forEach((target, index) => {
-    const path = "runTargets[" + index + "]";
-    validateMatcher(target, RUN_TARGET_FIELDS, path);
-    if (target.action !== undefined)
-      validateMatcher(target.action, ACTION_FIELDS, path + ".action");
-  });
 }
 
 export function validateAiDecisionCheckpoint(
@@ -150,37 +191,33 @@ export function validateAiDecisionCheckpoint(
       `Forbidden transport field in checkpoint surface: ${forbidden}`,
     );
   }
+  const expectation = fixture.expectation;
   if (
-    Object.keys(fixture.expectation).some(
-      (key) => !Object.hasOwn(EXPECTATION_FIELDS, key),
-    )
-  ) {
-    throw new AiDecisionCheckpointValidationError(
-      "fixture_invalid",
-      `Unsupported checkpoint expectation fields: ${Object.keys(
-        fixture.expectation,
-      )
-        .filter((key) => !Object.hasOwn(EXPECTATION_FIELDS, key))
-        .sort()
-        .join(",")}`,
-    );
-  }
-  if (
-    !fixture.expectation.acceptableActions?.length &&
-    !fixture.expectation.forbiddenActions?.length &&
-    !fixture.expectation.choice &&
-    !fixture.expectation.discardChoice &&
-    !fixture.expectation.strategicIntent &&
-    !fixture.expectation.selectedScoreBreakdown &&
-    !fixture.expectation.planExecution &&
-    !fixture.expectation.runTargets?.length &&
-    !fixture.expectation.decisionChain
-  ) {
+    !expectation ||
+    typeof expectation !== "object" ||
+    Array.isArray(expectation) ||
+    !Object.keys(expectation).some((k) => k !== "contractKind")
+  )
     throw new AiDecisionCheckpointValidationError(
       "fixture_invalid",
       "Checkpoint has no behavioral expectation",
     );
+  for (const [key, value] of Object.entries(expectation)) {
+    if (!Object.hasOwn(EXPECTATION_FIELDS, key))
+      throw new AiDecisionCheckpointValidationError(
+        "fixture_invalid",
+        "Unsupported checkpoint expectation fields: " + key,
+      );
+    if (
+      !EXPECTATION_FIELDS[key as keyof AiDecisionCheckpointExpectationV1](
+        value,
+        key,
+      )
+    )
+      throw new AiDecisionCheckpointValidationError(
+        "fixture_invalid",
+        "Invalid checkpoint expectation: " + key,
+      );
   }
-  validateActionExpectations(fixture.expectation);
   return fixture;
 }
