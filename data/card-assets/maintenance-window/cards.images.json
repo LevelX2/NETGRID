@@ -2354,6 +2354,23 @@
         "file": "generated-maintenance-window/maintenance_window_mw-r71-en-6c9f1caf91edccb3.webp",
         "sha256": "6c9f1caf91edccb362b1f23ca6e8485e2bb91588e519e5cc6028c47b69330042"
       }
+    },
+    {
+      "cardId": 1244,
+      "printingId": "maintenance_window_mw-r72",
+      "title": {
+        "de": "Nuri Fenn, Teileprüfer",
+        "en": "Nuri Fenn, Parts Inspector"
+      },
+      "artifactHash": "2d4261886fc9f3fd3dc325c450445ec008aec8a435212c86457ce903e296df7f",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r72-de-f45cf82bb8d8a85c.webp",
+        "sha256": "f45cf82bb8d8a85c416f3c37187f02621997908af67774762238efd97e1deb13"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r72-en-14cb78b338cfef23.webp",
+        "sha256": "14cb78b338cfef23c862fe50c43938e85c057d659bd269de6ccbc193328b9198"
+      }
     }
   ]
 }

@@ -6,6 +6,66 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+## Nuri Fenn, Teileprüfer / Nuri Fenn, Parts Inspector (1244, MW-R72): Layoutprüfung vom 12.12.2026
+
+Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
+`basicDesign.production.layoutCommand` erzeugt und mit
+`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
+und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`2d4261886fc9f3fd3dc325c450445ec008aec8a435212c86457ce903e296df7f`
+und die unveränderte CardSpec mit SHA-256
+`5d335013112f86064c5a39c218301d5958dc7008a96a76af7839d9248fed7396`.
+Die Dateinamen tragen den gebundenen Slot und enden auf
+`-de-2d4261886fc9.png` beziehungsweise `-en-2d4261886fc9.png`;
+beide PNGs messen 756 × 1056 Pixel.
+
+Der vorhandene Ressourcenrahmen benötigt keine kartenspezifische Anpassung.
+Bildfenster 676 × 528 Pixel, Regelbeginn x=72/y=694, Regelbreite 606 Pixel
+und Textuntergrenze y=977 bleiben erhalten. Beide vollständigen Regelsätze
+umfassen drei Zeilen mit 36 Pixeln Arial; die kleinsten gemessenen Tokens
+messen 33,12 Pixel und liegen über der Mindestgröße von 28 Pixeln.
+Die Textunterkante liegt bei y=791,20; sämtliche Zeilen passen horizontal.
+Die vollständigen Titel verwenden 57 Pixel auf Deutsch und 49 Pixel auf
+Englisch, beide Typzeilen „Ressource – Connection“ / „Resource – Connection“
+33 Pixel. Installation 3, Aktivierung für 1 Aktion, Ziehen von 2 Karten,
+anschließendes Abwerfen von 1 frei gewählten Handkarte und Gewinn von
+1 Credit sind vollständig lesbar. Die aus den Satzzeilen rekonstruierten
+Texte stimmen exakt mit der gebundenen Freigabe und der CardSpec überein.
+Das Aktionssymbol und die schwarze Credit-Münze mit weißer, zentrierter 1
+bleiben klar erkennbar. Die lokalisierten Setfußzeilen nennen MW-R72.
+
+Die unveränderte Illustration von 1672 × 941 Pixeln behält beim mittigen
+Füllen rund 72,06 Prozent ihrer Breite und ihre volle Höhe vor der
+Titelüberdeckung. Nuris vollständiger Kopf, beide Hände, das ausgewählte
+Bauteil auf der Prüfunterlage, das aussortierte Teil über der Metallwanne
+und die kleine Münze bleiben in beiden Karten gemeinsam erkennbar.
+Leitungen, Regale und Werkstattumgebung setzen sich natürlich hinter der
+Titelzone fort. Äußere Seitenränder werden beschnitten; der generische
+Ausgabewert `landscape_window_near_full_frame` beschreibt keinen nahezu
+vollständigen Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht
+erforderlich.
+
+Gemeinsamer Rahmenbefund: Der bestehende Ressourcen-Kopf zeigt die helle
+Installationskostenziffer 3 über INSTALL ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt
+sichtbar; diese Karte verwendet den gebundenen Ressourcenrahmen.
+Die bezifferte Creditnennung im Regeltext erfüllt die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, Mindestgrößen,
+Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen wurden
+zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `135e1c5f0fbb65e6ba09353ac981f4f0c03caeda02d5526be194f6e953c08fe4`
+- EN: `d209253e552cec3d8527d21910410815ae2c4438bafae08db00becc159965a26`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 ## Werkstatt unter Gleis vier / Workshop Under Track Four (1242, MW-R71): Layoutprüfung vom 12.12.2026
 
 Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
