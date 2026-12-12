@@ -7,6 +7,7 @@ import { isDeepStrictEqual } from "node:util";
 import { format } from "prettier";
 import type { CardProduction } from "./production-contract.ts";
 import { ensure } from "./validation.ts";
+import { ProductionMergeConflict } from "./production-checks.ts";
 import { productionJobDirectory } from "./paths.ts";
 
 const execFileAsync = promisify(execFile);
@@ -436,12 +437,7 @@ export async function rebaseProductionCode(
               "\n",
           );
           renameSync(temporary, recordFile);
-          ensure(
-            false,
-            "PRODUCTION_REBASE_CONFLICT",
-            `Die aktuellen Quellen benötigen eine echte Konfliktauflösung: ${conflict.files.join(", ")}. Beide Eingänge und der Konfliktbaum sind im Produktionsauftrag gesichert; Autorenarbeit wurde nicht verändert.`,
-            409,
-          );
+          throw new ProductionMergeConflict(conflict);
         }
       } else throw error;
     }

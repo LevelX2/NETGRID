@@ -14,6 +14,7 @@ import { test, type TestContext } from "node:test";
 import { StudioStore } from "../src/store.ts";
 import {
   failedTestNames,
+  ProductionMergeConflict,
   ProductionCheckFailure,
 } from "../src/production-checks.ts";
 import { StudioController } from "../src/controller.ts";
@@ -1676,6 +1677,243 @@ function productionCommand(
     expectedProductionHash: store.snapshot().productionControlHash,
   });
 }
+
+test("Teilauslastung mit startbereiter Arbeit wird einmal gemeldet und nach Vergabe aufgehoben", (t) => {
+  const { store } = queuedCards(t, [0, 1, 2]);
+  productionCommand(store, "resume_production");
+  const first = claim(store);
+  const dispatch = store.claimRun;
+  // Simulate a blocked dispatcher while the first worker remains active.
+  store.claimRun = () => null;
+  let now = store.now();
+  store.now = () => now;
+  assert.equal(store.claim({}), null);
+  now += 61000;
+  assert.equal(store.claim({}), null);
+  assert.match(store.snapshot().productionStall!, /1 von 3/);
+  assert.equal(store.claim({}), null);
+  assert.equal(
+    store.snapshot().events.filter((e) => e.type === "production.underutilized")
+      .length,
+    1,
+  );
+  store.claimRun = dispatch;
+  assert.notEqual(claim(store).task.id, first.task.id);
+  assert.equal(store.snapshot().productionStall, undefined);
+});
+
+test("Geparkte Umsetzung behält nach Neustart Checkout und Abgabegrenzen", (t) => {
+  const { store, open } = queuedCards(t, [0]);
+  productionCommand(store, "resume_production");
+  const code = claim(store);
+  const art = claim(store);
+  finish(store, art);
+  const check = new ProductionCheckFailure(
+    1,
+    path.join(code.input.basicDesign!.production!.jobDirectory, "test-0.log"),
+    " FAIL  packages/cards/src/spec.test.ts > Validierung",
+    ["exec", "vitest", "run", "packages/cards/src/spec.test.ts"],
+  );
+  store.fail(
+    code.task.id,
+    code.task.attemptToken!,
+    new WorkerFailure(check, null),
+  );
+  const retry = claim(store);
+  assert.match(
+    retry.input.instructions,
+    /Vitest packages\/cards\/src\/spec.test.ts/,
+  );
+  store.fail(
+    retry.task.id,
+    retry.task.attemptToken!,
+    new WorkerFailure(check, null),
+  );
+  store.advanceProject();
+  assert.equal(store.claim({}), null);
+  const id = code.task.basicDesign!.sessionId;
+  store.close();
+  const reopened = open();
+  assert.equal(reopened.claim({}), null);
+  const parked = reopened
+    .snapshot()
+    .basicDesignOrders.find((o) => o.id === id)!;
+  assert.equal(parked.production?.workerSlot, undefined);
+  assert.equal(parked.production?.workerCheckout, "studio-worker-1");
+  command(reopened, "retry", {
+    sessionId: id,
+    taskId: retry.task.id,
+    expectedAttempt: retry.task.attempt,
+    expectedInputHash: retry.task.inputHash,
+  });
+  command(reopened, "start", { sessionId: id });
+  const resumed = claim(reopened);
+  assert.equal(
+    resumed.input.basicDesign!.production!.workspace,
+    code.input.basicDesign!.production!.workspace,
+  );
+  assert.deepEqual(
+    resumed.input.basicDesign!.production!.requiredCheck,
+    check.args,
+  );
+  reopened.fail(resumed.task.id, resumed.task.attemptToken!, check);
+  assert.equal(
+    reopened.snapshot().tasks.find((t) => t.id === code.task.id)?.status,
+    "failed",
+  );
+});
+
+test("Zwei gescheiterte Codeaufträge geben nur Plätze frei und erhalten ihre Arbeitskopien bis zur Wiederaufnahme", (t) => {
+  const { store } = queuedCards(t, [0, 1, 2, 3, 4]);
+  productionCommand(store, "resume_production");
+  const first = claim(store),
+    second = claim(store),
+    third = claim(store);
+  const checkout = (c: Claim) => c.input.basicDesign!.production!.workspace;
+  const slot = (c: Claim) => c.input.basicDesign!.production!.workerSlot;
+  for (const c of [first, second]) {
+    store.fail(
+      c.task.id,
+      c.task.attemptToken!,
+      new StudioError("PRODUCTION_CHECK_FAILED", "Keine automatische Diagnose"),
+    );
+  }
+  store.advanceProject();
+  const replacements = [claim(store), claim(store)];
+  assert.deepEqual(replacements.map(slot), [1, 2]);
+  assert.equal(
+    new Set([first, second, third, ...replacements].map(checkout)).size,
+    5,
+  );
+  assert.equal(
+    store.snapshot().events.filter((e) => e.type === "production.worker_parked")
+      .length,
+    2,
+  );
+  const paused = store
+    .snapshot()
+    .basicDesignOrders.find((o) => o.runId === first.task.runId)!;
+  assert.equal(paused.status, "attention");
+  assert.equal(paused.production?.workerSlot, undefined);
+  assert.equal(paused.production?.workerCheckout, "studio-worker-1");
+  command(store, "retry", {
+    sessionId: paused.id,
+    taskId: first.task.id,
+    expectedAttempt: first.task.attempt,
+    expectedInputHash: first.task.inputHash,
+  });
+  command(store, "start", { sessionId: paused.id });
+  // The old checkout is still reserved. A fourth code claim is forbidden.
+  const maybeArt = store.claim({});
+  if (maybeArt)
+    assert.equal(maybeArt.task.basicDesign?.productionStage, "illustration");
+  assert.equal(store.claim({}), null);
+  finish(store, third);
+  const resumed = claim(store);
+  assert.equal(resumed.task.id, first.task.id);
+  assert.equal(slot(resumed), 3);
+  assert.equal(checkout(resumed), checkout(first));
+  assert.equal(
+    store
+      .snapshot()
+      .tasks.filter(
+        (c) =>
+          c.status === "running" &&
+          c.basicDesign?.productionStage === "implementation",
+      ).length,
+    3,
+  );
+});
+
+test("Prüfkorrektur erhält konkrete Compilerdiagnose, keine fremden Protokolle und höchstens einen Versuch", (t) => {
+  const { store } = queuedCards(t, [0]);
+  productionCommand(store, "resume_production");
+  const a = claim(store);
+  const stage = a.input.basicDesign!.production!;
+  const failure = new ProductionCheckFailure(
+    2,
+    path.join(stage.jobDirectory, "test-4.log"),
+    "../shared/src/index.ts(1547,5): error TS2300: Duplicate identifier 'iceInstallIndex'.\nprivate output",
+    ["--filter", "@netgrid/cards", "typecheck"],
+  );
+  assert.equal(failure.repairHint(path.dirname(stage.jobDirectory)), undefined);
+  assert.equal(
+    new ProductionCheckFailure(
+      1,
+      path.join(stage.jobDirectory, "test-4.log"),
+      "Exit 1",
+    ).repairHint(stage.jobDirectory),
+    undefined,
+  );
+  assert.match(
+    new ProductionCheckFailure(
+      1,
+      path.join(stage.jobDirectory, "test-4.log"),
+      " FAIL  packages/cards/src/spec.test.ts > Validierung",
+    ).repairHint(stage.jobDirectory)!,
+    /Validierung/,
+  );
+  store.fail(a.task.id, a.task.attemptToken!, new WorkerFailure(failure, null));
+  store.advanceProject();
+  const b = claim(store);
+  assert.equal(b.task.id, a.task.id);
+  assert.equal(b.task.attempt, 2);
+  assert.deepEqual(b.input.basicDesign!.production!.requiredCheck, [
+    "--filter",
+    "@netgrid/cards",
+    "typecheck",
+  ]);
+  assert.equal(b.input.basicDesign!.production!.workspace, stage.workspace);
+  assert.match(b.input.instructions, /index\.ts\(1547,5\) TS2300/);
+  assert.doesNotMatch(b.input.instructions, /private output/);
+  store.fail(b.task.id, b.task.attemptToken!, failure);
+  assert.equal(
+    store.snapshot().tasks.find((t) => t.id === b.task.id)?.status,
+    "failed",
+  );
+  assert.equal(
+    store.snapshot().events.filter((e) => e.type === "production.check_repair")
+      .length,
+    1,
+  );
+});
+
+for (const repeat of [true, false])
+  test(
+    "Nur neue Konflikte erneut zuweisen und nach zwei Reparaturen stoppen, Wiederholung " +
+      repeat,
+    (t) => {
+      const { store } = queuedCards(t, [0]);
+      productionCommand(store, "resume_production");
+      let c = claim(store);
+      const original = c;
+      const fail = (n: number) =>
+        store.fail(
+          c.task.id,
+          c.task.attemptToken!,
+          new ProductionMergeConflict({
+            from: "a".repeat(40),
+            to: "b".repeat(40),
+            files: ["file-" + n + ".ts"],
+          }),
+        );
+      for (let i = 0; i < (repeat ? 1 : 2); i++) {
+        fail(i);
+        store.advanceProject();
+        c = claim(store);
+        assert.equal(c.task.id, original.task.id);
+        assert.equal(
+          c.input.basicDesign!.production!.workspace,
+          original.input.basicDesign!.production!.workspace,
+        );
+      }
+      fail(repeat ? 0 : 2);
+      assert.equal(
+        store.snapshot().tasks.find((t) => t.id === c.task.id)?.status,
+        "failed",
+      );
+    },
+  );
 
 test("Gemeinsamer Testfehler meldet nur identische Vitest-Fälle getrennter Worker auch neben aktiver Arbeit", (t) => {
   const { store } = queuedCards(t, [0, 1, 2]);
