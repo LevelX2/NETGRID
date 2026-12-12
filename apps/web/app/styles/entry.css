@@ -1,5 +1,5 @@
-/* Shared start screens. In-match panels and dialogs keep their board theme. */
-.setup.v07Entry {
+/* Shared panels at the start screen and beside an active game. */
+.workspaceSurface {
   --start-accent: #65e9ce;
   --start-highlight: #143f44;
   --start-panel: #0c202a;
@@ -9,7 +9,7 @@
   --start-action-text: #04242b;
 }
 
-:root[data-theme="white"] .setup.v07Entry {
+:root[data-theme="white"] .workspaceSurface {
   --start-accent: #006a70;
   --start-highlight: #cdf6ee;
   --start-panel: #edf7f8;
@@ -19,8 +19,8 @@
   --start-action-text: #fff;
 }
 
-.setup.v07Entry
-  .entryContent
+:is(.setup.v07Entry, .app.activeMatch)
+  .workspaceSurface
   > :is(
     .setupPanel,
     .catalogPanel,
@@ -50,15 +50,41 @@
   box-shadow: 0 14px 42px #04192352;
   border-radius: 14px;
 }
-.entryContent > .setupPanel {
+.workspaceSurface > .setupPanel {
   --circuit-y: 42px;
   --circuit-width: 460px;
 }
-.setup.v07Entry > .entryTabs {
+.activeMatchWorkspace.workspaceSurface {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  background: url("/backgrounds/netgrid-startscreen-cyberworld.png") center /
+    cover no-repeat;
+}
+.setup.v07Entry > .entryTabs,
+.activeWorkspaceNav:not(.compact) {
   gap: 3px;
   --entry-tabs-bg: #102937;
+  background: var(--entry-tabs-bg);
   border-color: #48717a;
   box-shadow: 0 6px 24px #04172140;
+}
+.activeWorkspaceNav:not(.compact) {
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+.activeWorkspaceNav:not(.compact) .activeWorkspaceButton {
+  background: transparent;
+  border-color: transparent;
+  color: #d3e6ee;
+}
+.activeWorkspaceNav:not(.compact) .activeWorkspaceButton.runningGame {
+  background: #143f44;
+  border-color: #65e9ce;
+  color: #86ffe0;
+}
+.activeWorkspaceNav:not(.compact) .activeWorkspaceButton.runningGame:hover {
+  background: #20585e;
 }
 .entryTabs .entryTab {
   color: #d3e6ee;
@@ -66,27 +92,29 @@
   padding: 4px;
   overflow-wrap: anywhere;
 }
+.activeWorkspaceNav:not(.compact) .activeWorkspaceButton:hover,
 .entryTabs .entryTab:hover,
 :is(
   .setupPanel > .tabs .tab,
-  .entryContent > .optionsPanel .optionsTabs button
+  .workspaceSurface > .optionsPanel .optionsTabs button
 ):hover {
   background: #214554;
   color: #fff;
 }
+.activeWorkspaceNav:not(.compact) .activeWorkspaceButton.active,
 .entryTabs .entryTab.active {
   background: #79ebd3;
   color: #082731;
   border-color: transparent;
 }
 .setupPanel > .tabs,
-.entryContent > .optionsPanel .optionsTabs {
+.workspaceSurface > .optionsPanel .optionsTabs {
   border: 0;
   background: #102937;
 }
 :is(
   .setupPanel > .tabs .tab,
-  .entryContent > .optionsPanel .optionsTabs button
+  .workspaceSurface > .optionsPanel .optionsTabs button
 ) {
   background: transparent;
   border-color: #31505d;
@@ -99,14 +127,15 @@
 }
 :is(
   .setupPanel > .tabs .tab,
-  .entryContent > .optionsPanel .optionsTabs button
+  .workspaceSurface > .optionsPanel .optionsTabs button
 ).active {
   color: #86ffe0;
   background: linear-gradient(180deg, transparent, #1a494e);
   box-shadow: inset 0 -3px #68eace;
 }
 
-:is(.matchStartSwitch, .entryContent .settingsToggle) input[type="checkbox"] {
+:is(.matchStartSwitch, .workspaceSurface .settingsToggle)
+  input[type="checkbox"] {
   appearance: none;
   flex: none;
   width: 36px;
@@ -118,7 +147,7 @@
   border-radius: 20px;
   cursor: pointer;
 }
-:is(.matchStartSwitch, .entryContent .settingsToggle)
+:is(.matchStartSwitch, .workspaceSurface .settingsToggle)
   input[type="checkbox"]::before {
   content: "";
   display: block;
@@ -127,21 +156,42 @@
   border-radius: 50%;
   background: var(--start-control);
 }
-:is(.matchStartSwitch, .entryContent .settingsToggle)
+:is(.matchStartSwitch, .workspaceSurface .settingsToggle)
   input[type="checkbox"]:checked {
   background: var(--start-accent);
 }
-:is(.matchStartSwitch, .entryContent .settingsToggle)
+:is(.matchStartSwitch, .workspaceSurface .settingsToggle)
   input[type="checkbox"]:checked::before {
   transform: translateX(15px);
 }
 @media (forced-colors: active) {
-  :is(.matchStartSwitch, .entryContent .settingsToggle) input[type="checkbox"] {
+  :is(.matchStartSwitch, .workspaceSurface .settingsToggle)
+    input[type="checkbox"] {
     appearance: auto;
   }
-  :is(.matchStartSwitch, .entryContent .settingsToggle)
+  :is(.matchStartSwitch, .workspaceSurface .settingsToggle)
     input[type="checkbox"]::before {
     display: none;
+  }
+}
+@media (max-width: 1080px) {
+  .activeWorkspaceNav:not(.compact) {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: 100%;
+  }
+  .activeWorkspaceNav:not(.compact) .activeWorkspaceButton {
+    flex-direction: column;
+    height: auto;
+    min-height: 46px;
+    min-width: 0;
+    padding: 4px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .activeWorkspaceNav:not(.compact) .workspaceLabel {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 @media (max-width: 940px) {
@@ -152,6 +202,13 @@
   }
 }
 @media (max-width: 720px) {
+  .activeWorkspaceNav:not(.compact) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .activeMatchWorkspace.workspaceSurface {
+    padding: 12px;
+    background-position: 64% center;
+  }
   .setup.v07Entry > .entryTabs {
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
@@ -163,16 +220,16 @@
     grid-column: span 2;
     font-size: 11px;
   }
-  .entryContent .setupPanel > .tabs .tab {
+  .workspaceSurface .setupPanel > .tabs .tab {
     font-size: 13px;
   }
-  .entryContent > .setupPanel {
+  .workspaceSurface > .setupPanel {
     --circuit-width: 55%;
   }
 }
 
 /* Keep controls opaque above the grid. Side colours stay independent of the action colour. */
-.entryContent
+.workspaceSurface
   > :is(
     .catalogPanel,
     .deckPanel,
@@ -204,10 +261,10 @@
   --focus: var(--start-accent);
   accent-color: var(--start-accent);
 }
-.entryContent .button.primary:enabled:hover {
+.workspaceSurface .button.primary:enabled:hover {
   filter: brightness(1.09);
 }
-.entryContent .entryTitle {
+.workspaceSurface .entryTitle {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: 12px;
@@ -215,7 +272,7 @@
   align-items: center;
   overflow-wrap: anywhere;
 }
-.entryTitle > svg {
+.workspaceSurface .entryTitle > svg {
   grid-row: 1 / 3;
   width: 44px;
   height: 48px;
@@ -237,14 +294,14 @@
   margin: 2px 0 0;
   font-size: 13px;
 }
-.entryContent > .catalogPanel {
+.workspaceSurface > .catalogPanel {
   --circuit-width: min(48%, 360px);
 }
-.entryContent .catalogList,
-.entryContent .catalogDetail {
+.workspaceSurface .catalogList,
+.workspaceSurface .catalogDetail {
   border-radius: 10px;
 }
-.entryContent .catalogItem.active {
+.workspaceSurface .catalogItem.active {
   box-shadow: inset 4px 0 var(--start-accent);
   background: linear-gradient(
     100deg,
@@ -252,7 +309,7 @@
     var(--start-panel)
   );
 }
-.entryContent .catalogDetail {
+.workspaceSurface .catalogDetail {
   background:
     linear-gradient(
       var(--start-control) 30%,
@@ -262,18 +319,18 @@
       no-repeat,
     var(--start-control);
 }
-.entryContent .catalogMetaGrid {
+.workspaceSurface .catalogMetaGrid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
 }
-.entryContent .catalogMetaGrid > span {
+.workspaceSurface .catalogMetaGrid > span {
   background: var(--start-panel);
   border-left: 3px solid var(--start-accent);
   align-content: start;
 }
-.entryContent .catalogMetaGrid strong {
+.workspaceSurface .catalogMetaGrid strong {
   color: var(--start-accent);
 }
-.entryContent > .entryNotice {
+.workspaceSurface > .entryNotice {
   padding: 10px 14px;
   color: var(--text);
   background: var(--start-panel);
@@ -282,10 +339,10 @@
   overflow-wrap: anywhere;
 }
 @media (min-width: 1081px) {
-  .entryContent > .catalogPanel {
+  .workspaceSurface > .catalogPanel {
     --circuit-width: 0px;
   }
-  .entryContent > .catalogPanel > .catalogHeader::before {
+  .workspaceSurface > .catalogPanel > .catalogHeader::before {
     content: "";
     order: 1;
     flex: 1 0 0;
@@ -299,17 +356,17 @@
       transparent
     );
   }
-  .entryContent > .catalogPanel > .catalogHeader .catalogQuickTools {
+  .workspaceSurface > .catalogPanel > .catalogHeader .catalogQuickTools {
     order: 2;
   }
 }
-.entryContent :is(.sideBadge.runner, .deckRunner, .deckSideFilter .runner) {
+.workspaceSurface :is(.sideBadge.runner, .deckRunner, .deckSideFilter .runner) {
   --side-color: var(--runner-zone-accent);
 }
-.entryContent :is(.sideBadge.corp, .deckCorp, .deckSideFilter .corp) {
+.workspaceSurface :is(.sideBadge.corp, .deckCorp, .deckSideFilter .corp) {
   --side-color: var(--corp-zone-accent);
 }
-.entryContent
+.workspaceSurface
   :is(
     .sideBadge,
     .button.deckRunner,
@@ -322,20 +379,20 @@
   background: color-mix(in srgb, var(--side-color) 10%, var(--start-control));
   font-weight: 700;
 }
-.entryContent :is(.button.deckRunner, .button.deckCorp):hover,
-.entryContent .deckSideFilter button:is(.runner, .corp).active {
+.workspaceSurface :is(.button.deckRunner, .button.deckCorp):hover,
+.workspaceSurface .deckSideFilter button:is(.runner, .corp).active {
   background: var(--side-color);
   color: var(--start-action-text);
 }
-.entryContent .deckPanel {
+.workspaceSurface .deckPanel {
   --circuit-width: 0px;
 }
-.entryContent
+.workspaceSurface
   :is(.deckPickerPanel, .deckLibraryPanel, .deckDetailsPanel, .deckListPanel) {
   grid-template-columns: minmax(0, 1fr);
   border-radius: 10px;
 }
-.entryContent
+.workspaceSurface
   :is(.deckPickerHeader, .deckDetailsHeader, .deckBuilderPanelHeader) {
   --line: #426675;
   --text: #edf6fb;
@@ -358,14 +415,14 @@
   align-items: center;
   flex-wrap: wrap;
 }
-.entryContent :is(.deckPickerPanel, .deckDetailsPanel).collapsed {
+.workspaceSurface :is(.deckPickerPanel, .deckDetailsPanel).collapsed {
   padding-block: 10px;
 }
-.entryContent .collapsed > :is(.deckPickerHeader, .deckDetailsHeader) {
+.workspaceSurface .collapsed > :is(.deckPickerHeader, .deckDetailsHeader) {
   margin-bottom: -10px;
   border-radius: 9px;
 }
-.entryContent
+.workspaceSurface
   :is(.deckPickerHeader, .deckDetailsHeader, .deckBuilderPanelHeader)
   h3 {
   display: flex;
@@ -373,7 +430,7 @@
   gap: 8px;
   overflow-wrap: anywhere;
 }
-.entryContent
+.workspaceSurface
   :is(.deckPickerHeader, .deckDetailsHeader, .deckBuilderPanelHeader)
   h3::before {
   content: "";
@@ -388,95 +445,95 @@
   transform: skewX(-22deg);
   margin-left: 3px;
 }
-.entryContent .deckLibraryHeaderActions .deckLibraryFilterButton {
+.workspaceSurface .deckLibraryHeaderActions .deckLibraryFilterButton {
   color: var(--text);
   background: var(--button-bg);
 }
-.entryContent
+.workspaceSurface
   .deckLibraryHeaderActions
   .deckLibraryFilterButton:is(.active, :hover) {
   background: #79ebd3;
   color: #082731;
 }
-.entryContent
+.workspaceSurface
   :is(.deckPickerHeader, .deckDetailsHeader, .deckBuilderPanelHeader)
   > div:first-child {
   min-width: 0;
   flex: 1 1 7rem;
 }
-.entryContent .deckBuilderPanelHeader .deckTableEnterButton {
+.workspaceSurface .deckBuilderPanelHeader .deckTableEnterButton {
   max-width: 100%;
   white-space: normal;
 }
-.entryContent .deckStorageMeta {
+.workspaceSurface .deckStorageMeta {
   margin-top: 0;
 }
-.entryContent .deckCreateActions {
+.workspaceSurface .deckCreateActions {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
 }
-.entryContent .deckFormatReview,
-.entryContent .deckEmpty {
+.workspaceSurface .deckFormatReview,
+.workspaceSurface .deckEmpty {
   background: var(--start-control);
 }
-.entryContent .deckCreateActions .button {
+.workspaceSurface .deckCreateActions .button {
   min-height: 38px;
 }
-.entryContent .deckPickerPanel .deckSideFilter {
+.workspaceSurface .deckPickerPanel .deckSideFilter {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.entryContent .deckSideFilter button {
+.workspaceSurface .deckSideFilter button {
   padding-inline: 3px;
   overflow-wrap: anywhere;
 }
-.entryContent .deckLibraryCard.selected {
+.workspaceSurface .deckLibraryCard.selected {
   box-shadow: inset 3px 0 var(--start-accent);
 }
-.entryContent .optionsTabs {
+.workspaceSurface .optionsTabs {
   padding: 0;
   gap: 0;
 }
-.entryContent .optionsTabs button {
+.workspaceSurface .optionsTabs button {
   border: 0;
   border-radius: 0;
 }
-.entryContent .optionsTabs button + button {
+.workspaceSurface .optionsTabs button + button {
   border-left: 1px solid #31505d;
 }
-.entryContent .optionsPanel .catalogHeader {
+.workspaceSurface .optionsPanel .catalogHeader {
   border: 0;
 }
-.entryContent .optionsContent > div {
+.workspaceSurface .optionsContent > div {
   border-radius: 10px;
   padding: clamp(10px, 2vw, 16px);
 }
-.entryContent .settingsTitle {
+.workspaceSurface .settingsTitle {
   color: var(--start-accent);
   font-weight: 750;
 }
-.entryContent .settingsToggleGroup {
+.workspaceSurface .settingsToggleGroup {
   justify-content: flex-start;
 }
-.entryContent .settingsToggle {
+.workspaceSurface .settingsToggle {
   cursor: pointer;
   background: var(--start-panel);
   min-height: 40px;
   color: var(--text);
   font-weight: 600;
 }
-.entryContent .settingsToggle.checked {
+.workspaceSurface .settingsToggle.checked {
   border-color: var(--start-accent);
   background: var(--start-highlight);
 }
-.entryContent .accountPanel {
+.workspaceSurface .accountPanel {
   padding: clamp(12px, 2vw, 22px);
   gap: 14px;
   grid-template-columns: minmax(0, 1fr);
 }
-.entryContent .accountSegment {
+.workspaceSurface .accountSegment {
   background: var(--start-control);
   border-radius: 10px;
 }
-.entryContent .accountSegment[open] > summary {
+.workspaceSurface .accountSegment[open] > summary {
   background: linear-gradient(
     105deg,
     var(--start-highlight),
@@ -484,28 +541,28 @@
   );
   color: var(--start-accent);
 }
-.entryContent .accountSegment > summary:hover {
+.workspaceSurface .accountSegment > summary:hover {
   background: var(--start-highlight);
 }
-.entryContent .accountRoleBadge {
+.workspaceSurface .accountRoleBadge {
   background: var(--start-control);
   border-color: var(--line);
   font-size: 12px;
   font-weight: 700;
 }
-.entryContent .accountForm .button.primary {
+.workspaceSurface .accountForm .button.primary {
   min-height: 44px;
   font-weight: 700;
 }
-.entryContent :is(.accountForm, .accountFacts > div) {
+.workspaceSurface :is(.accountForm, .accountFacts > div) {
   background: var(--start-panel);
   min-width: 0;
 }
-.entryContent .accountSegment .accountStatisticsPanel {
+.workspaceSurface .accountSegment .accountStatisticsPanel {
   border-color: var(--line);
   background: var(--start-panel);
 }
-.entryContent
+.workspaceSurface
   .accountStatisticsPanel
   :is(
     .accountStatisticsKpi,
@@ -515,31 +572,31 @@
   border-color: var(--line);
   background: var(--start-control);
 }
-.entryContent .accountStatisticsKpi {
+.workspaceSurface .accountStatisticsKpi {
   align-content: start;
   grid-template-rows: minmax(1.8rem, auto) auto auto;
 
   box-shadow: inset 0 3px var(--start-accent);
 }
-.entryContent .accountStatisticsKpi.positive {
+.workspaceSurface .accountStatisticsKpi.positive {
   box-shadow: inset 0 3px var(--ok);
 }
-.entryContent .accountStatisticsKpi.negative {
+.workspaceSurface .accountStatisticsKpi.negative {
   box-shadow: inset 0 3px var(--danger);
 }
-.entryContent .accountFormGrid,
-.entryContent .accountFacts {
+.workspaceSurface .accountFormGrid,
+.workspaceSurface .accountFacts {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 }
-.entryContent .accountPanel :is(input, select) {
+.workspaceSurface .accountPanel :is(input, select) {
   min-height: 42px;
   min-width: 0;
 }
-.entryContent .accountPanel :is(dd, .muted, .button) {
+.workspaceSurface .accountPanel :is(dd, .muted, .button) {
   overflow-wrap: anywhere;
 }
 @media (max-width: 720px) {
-  .entryContent .entryTitle {
+  .workspaceSurface .entryTitle {
     column-gap: 8px;
   }
   .entryTitle > svg {
@@ -547,18 +604,18 @@
     height: 38px;
     padding: 8px;
   }
-  .entryContent .optionsPanel .optionsTabs button {
+  .workspaceSurface .optionsPanel .optionsTabs button {
     font-size: 12px;
     padding: 6px 3px;
   }
-  .entryContent .accountSegmentContent,
-  .entryContent .accountForm {
+  .workspaceSurface .accountSegmentContent,
+  .workspaceSurface .accountForm {
     padding: 10px;
   }
-  .entryContent .accountStatisticsKpi {
+  .workspaceSurface .accountStatisticsKpi {
     grid-template-rows: auto;
   }
-  .entryContent .accountPanel :is(input, select) {
+  .workspaceSurface .accountPanel :is(input, select) {
     font-size: 16px;
   }
 }

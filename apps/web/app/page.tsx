@@ -6422,7 +6422,7 @@ export default function Page() {
                     />
                   ) : null}
                   <div
-                    className={`entryContent ${entryTab === "decks" ? "deckEntryContent" : ""}`}
+                    className={`entryContent workspaceSurface ${entryTab === "decks" ? "deckEntryContent" : ""}`}
                   >
                     {notice ? (
                       <p className="notice entryNotice">{notice}</p>
