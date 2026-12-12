@@ -278,6 +278,16 @@ erlaubter leerer Auswahl bricht „Nicht installieren“ die Installation ab.
 `features/cards/card-action-install-menu.test.tsx` prüft native und nummerierte
 Angebote, die Abbuchung, verschachtelte Hosts und die Chronik in DE/EN/FR.
 
+Öffnet die Engine nach der Installation `unique_cleanup`, wählt der Spieler
+die **verbleibende** Kopie. Das Feld nennt Karte und Regelformat. Es zeigt
+für Runner-Kopien die Nummern aus dem Rig und bei gehosteten Karten auch
+den direkten Host mit seiner Rig-Nummer. Die Auswahl im Feld und auf dem
+Brett ist dieselbe. Erst die Bestätigung übermittelt sie. So bleibt die
+[Unique-Regel](../deck-library/format-validation.md#unique-während-des-spiels)
+auch nach einem abgebrochenen Programmtausch erkennbar.
+`features/actions/unique-hosted-program.test.tsx` prüft die Virenpipeline
+in Afrit #3 und #5 in Revised Constructed und Unlimited.
+
 Überlastungsfähigkeiten mit Creditgewinn und anschließendem Run, etwa
 Vorschuss, bündeln ihre angebotenen Fortvarianten in zwei Menüstufen. Die
 erste Stufe bietet die normale Creditaktion und den reinen Navigationseintrag
