@@ -3230,6 +3230,15 @@ function installHostLabel(
 ): string | undefined {
   const hostId = action.payload?.hostOnCardId;
   if (hostId === undefined) return undefined;
+  return rigHostLabel(view, hostId, presentations, locale);
+}
+
+function rigHostLabel(
+  view: PlayerView,
+  hostId: unknown,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string {
   const rig = view.own.rig ?? [];
   const host = rig.find((c) => c.instanceId === hostId);
   if (!host?.known) throw Error("card_action_program_install_host_missing");
@@ -3286,7 +3295,6 @@ function installPaymentLabels(
   );
   const mode = [
     base,
-    action.payload?.runnerProgramTrashBeforeInstall && hostTitle,
     typeof action.payload?.selectedSubtype === "string" &&
       formatSubtypeLabel(action.payload.selectedSubtype),
     ice,
@@ -3324,6 +3332,8 @@ function runnerProgramInstallContextLabel(
   locale: AppLocale,
   knownHostTitle?: string,
 ): string {
+  if (knownHostTitle && action.payload?.runnerProgramTrashBeforeInstall)
+    return runnerProgramInstallModeLabel(action, locale, knownHostTitle);
   const runnerInstallPaymentLabel =
     typeof action.payload?.runnerInstallPaymentLabel === "string"
       ? action.payload.runnerInstallPaymentLabel
@@ -3338,6 +3348,10 @@ function runnerProgramInstallModeLabel(
   locale: AppLocale,
   knownHostTitle?: string,
 ): string {
+  if (knownHostTitle && action.payload?.runnerProgramTrashBeforeInstall)
+    return actionPresentationText(locale, "choiceReplaceOnHost", {
+      target: knownHostTitle,
+    });
   if (action.payload?.runnerProgramTrashBeforeInstall === true)
     return actionPresentationText(locale, "actionInstallWithProgramTrash");
   if (typeof action.payload?.hostOnCardId === "string") {
@@ -4410,6 +4424,7 @@ export function fieldCardChoiceInfo(
   selectedOptionIds: SelectionId[],
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
+  view?: PlayerView,
 ): FieldCardChoiceInfo {
   const minSelections = Math.max(0, Math.floor(choice.minSelections));
   const maxSelections = Math.max(
@@ -4429,6 +4444,23 @@ export function fieldCardChoiceInfo(
   const exactSelection = minSelections === maxSelections;
   const canSubmit =
     selectedCount >= minSelections && selectedCount <= maxSelections;
+  const install = runnerProgramInstallTrashChoiceInfo(
+    choice,
+    view,
+    selectedOptionIds,
+    locale,
+    cardPresentationsById,
+  );
+  if (install)
+    return {
+      title: install.title,
+      prompt: install.effectHint,
+      counterLabel: install.question,
+      canSubmit: canSubmit && install.canSubmit,
+      canClear: selectedCount > 0,
+      submitLabel: install.submitLabel,
+      clearLabel: actionPresentationText(locale, "choiceClearSelection"),
+    };
   return {
     title: actionPresentationText(
       locale,
@@ -4470,103 +4502,76 @@ function visibleFieldCards(view: PlayerView): VisibleCard[] {
 
 export function runnerProgramInstallTrashChoiceInfo(
   choice: NonNullable<PlayerView["pendingChoice"]>,
-  view: PlayerView,
+  view: PlayerView | undefined,
   selectedOptionIds: SelectionId[],
+  locale: string = "de",
+  presentations?: PublicCardPresentationsById,
 ): RunnerProgramInstallTrashChoiceInfo | null {
   if (!choice.source.startsWith("runner_program_trash_before_install:"))
     return null;
-  const sourceCardId = choice.source.split(":")[1] ?? "";
-  const sourceCard = view.own.gripOrHq.find(
-    (card) => card.instanceId === sourceCardId,
-  );
-  const sourceMemoryCost = Math.max(0, Math.floor(sourceCard?.memoryCost ?? 0));
-  const memoryUsed = Math.max(0, Math.floor(view.own.memoryUsed ?? 0));
-  const memoryLimit = Math.max(0, Math.floor(view.own.memoryLimit ?? 0));
-  const requiredMemoryToFree = Math.max(
-    0,
-    memoryUsed + sourceMemoryCost - memoryLimit,
-  );
-  const selectedOptionIdSet = new Set(selectedOptionIds);
-  const optionCards = visibleCardsForChoiceInfo(view);
-  const selectedMemoryFreed = choice.options.reduce((sum, option) => {
-    if (!selectedOptionIdSet.has(option.id) || typeof option.value !== "string")
-      return sum;
-    const card = optionCards.get(option.value);
-    return sum + Math.max(0, Math.floor(card?.memoryCost ?? 0));
+  if (!choice.programInstallMemory)
+    throw Error("program_install_memory_missing");
+  const { requiredMemoryToFree, freedByCard, hostOnCardId } =
+    choice.programInstallMemory;
+  const selectedMemoryFreed = selectedOptionIds.reduce<number>((sum, id) => {
+    const card = choice.options.find((option) => option.id === id)?.value;
+    const freed = typeof card === "string" ? freedByCard[card] : undefined;
+    if (freed === undefined)
+      throw Error("program_install_option_memory_missing");
+    return sum + freed;
   }, 0);
-  const memoryRequired = requiredMemoryToFree > 0;
-  const enoughMemoryFreed = selectedMemoryFreed >= requiredMemoryToFree;
+  const required = requiredMemoryToFree > 0 || !!hostOnCardId;
+  const empty = selectedOptionIds.length === 0;
+  const missing = Math.max(0, requiredMemoryToFree - selectedMemoryFreed);
+  if (hostOnCardId && !view) throw Error("program_install_host_view_missing");
+  const target =
+    hostOnCardId && view
+      ? rigHostLabel(
+          view,
+          hostOnCardId,
+          presentations,
+          normalizeActionPresentationLocale(locale),
+        )
+      : undefined;
   return {
-    title: memoryRequired ? "MU freimachen" : "Programme vorher trashen?",
-    question: runnerProgramInstallTrashQuestion(
-      memoryRequired,
-      requiredMemoryToFree,
-      selectedMemoryFreed,
-      selectedOptionIds.length,
+    title: actionPresentationText(
+      locale,
+      required ? "choiceFreeMemory" : "choiceTrashProgramsFirst",
     ),
-    effectHint: memoryRequired
-      ? "Die Installation wird nur durchgeführt, wenn genug MU frei wird. Ohne Auswahl wird sie abgebrochen."
-      : "Du kannst ohne Trashen installieren oder vorher installierte Programme trashen.",
-    submitLabel: runnerProgramInstallTrashSubmitLabel(
-      memoryRequired,
-      selectedOptionIds.length,
+    question: required
+      ? actionPresentationText(
+          locale,
+          missing ? "choiceNeedMemory" : "choiceMemoryProgress",
+          {
+            selected: selectedMemoryFreed,
+            required: requiredMemoryToFree,
+            missing,
+          },
+        )
+      : actionPresentationText(
+          locale,
+          empty ? "choiceInstallWithoutTrash" : "choiceApplySelection",
+        ),
+    effectHint: target
+      ? actionPresentationText(locale, "choiceHostMemory", { target })
+      : actionPresentationText(
+          locale,
+          required ? "choiceRigMemory" : "choiceInstallInMemory",
+        ),
+    submitLabel: actionPresentationText(
+      locale,
+      empty
+        ? required
+          ? "choiceDoNotInstall"
+          : "choiceInstallWithoutTrash"
+        : required
+          ? "choiceConfirmMemory"
+          : "choiceApplySelection",
     ),
-    canSubmit:
-      !memoryRequired || enoughMemoryFreed || selectedOptionIds.length === 0,
+    canSubmit: empty || missing === 0,
     requiredMemoryToFree,
     selectedMemoryFreed,
   };
-}
-
-function runnerProgramInstallTrashQuestion(
-  memoryRequired: boolean,
-  requiredMemoryToFree: number,
-  selectedMemoryFreed: number,
-  selectedCount: number,
-): string {
-  if (!memoryRequired) {
-    if (selectedCount === 0) return "Ohne Trashen installieren?";
-    return selectedCount === 1
-      ? "Dieses Programm vorher trashen und dann installieren?"
-      : `${selectedCount} Programme vorher trashen und dann installieren?`;
-  }
-  if (selectedCount === 0)
-    return `Wähle Programme mit mindestens ${requiredMemoryToFree} MU oder brich die Installation ab.`;
-  if (selectedMemoryFreed >= requiredMemoryToFree)
-    return `${selectedMemoryFreed}/${requiredMemoryToFree} MU gewählt. Auswahl bestätigen?`;
-  return `Noch ${requiredMemoryToFree - selectedMemoryFreed} MU freimachen (${selectedMemoryFreed}/${requiredMemoryToFree}).`;
-}
-
-function runnerProgramInstallTrashSubmitLabel(
-  memoryRequired: boolean,
-  selectedCount: number,
-): string {
-  if (memoryRequired && selectedCount === 0) return "Nicht installieren";
-  if (memoryRequired) return "Auswahl bestätigen";
-  if (selectedCount === 0) return "Ohne Trashen installieren";
-  return "Installieren";
-}
-
-function visibleCardsForChoiceInfo(view: PlayerView): Map<string, VisibleCard> {
-  return new Map(
-    [
-      view.own.identity,
-      ...view.own.gripOrHq,
-      ...view.own.heapOrArchives,
-      ...view.own.scoreArea,
-      ...(view.own.rig ?? []),
-      view.opponent.identity,
-      ...(view.opponent.discardCards ?? []),
-      ...view.opponent.scoreArea,
-      ...(view.opponent.rig ?? []),
-      ...view.servers.flatMap(visibleServerCards),
-      ...(view.specialZones?.setAside ?? []),
-      ...(view.specialZones?.removedFromGame ?? []),
-      ...(view.run?.approachedIce ? [view.run.approachedIce] : []),
-      ...(view.run?.encounteredIce ? [view.run.encounteredIce] : []),
-      ...(view.run?.accessedCard ? [view.run.accessedCard] : []),
-    ].map((card) => [card.instanceId, card]),
-  );
 }
 
 export function breachProgressLabel(
@@ -4750,11 +4755,7 @@ function preEncounterProgramInstallLabel(
       );
   }
   const mode = runnerProgramInstallContextLabel(action, locale, hostTitle);
-  const hostVariant =
-    hostTitle && action.payload?.runnerProgramTrashBeforeInstall === true
-      ? ` · ${hostTitle}`
-      : "";
-  return `${sourceTitle}: ${programTitle} · ${mode}${hostVariant}`;
+  return `${sourceTitle}: ${programTitle} · ${mode}`;
 }
 
 export function runAwareActionButtonLabel(

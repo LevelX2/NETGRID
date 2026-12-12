@@ -277,6 +277,7 @@ export function LegalActionsPanel({
       if (isSingleInstalledCorpExposeChoice(genericChoice)) return null;
       return (
         <FieldCardChoicePanel
+          view={view}
           choice={genericChoice}
           action={genericChoiceAction}
           selected={selectedFieldCardChoiceOptionIds}

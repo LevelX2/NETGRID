@@ -26,7 +26,6 @@ export function buildRunnerHostedProgramInstallAction(
   state: GameState,
   input: RunnerInstallToHostActionInput,
 ): LegalAction {
-  const hostZoneScope = runnerHostZoneScope(state, input.hostCardId);
   return buildLegalAction(
     state,
     "runner",
@@ -36,27 +35,25 @@ export function buildRunnerHostedProgramInstallAction(
     [{ clicks: 1, credits: input.definition.installCost ?? 0 }],
     runnerInstallToHostPayload(input),
     {
-      targetRequirements: [
-        {
-          id: "hostProgram",
-          kind: "card",
-          side: "runner",
-          zoneScope: [hostZoneScope],
-          targetCardRef: input.hostCardId,
-          visibility: "public",
-        },
-      ],
+      targetRequirements: [runnerHostTarget(state, input.hostCardId)],
     },
   );
 }
 
-function runnerHostZoneScope(
+export function runnerHostTarget(
   state: GameState,
   hostCardId: CardInstanceId,
-): "runner.rig.programs" | "runner.rig.hardware" {
+): LegalAction["targetRequirements"][number] {
   const inPrograms = state.runner.rig.programs.includes(hostCardId);
   const inHardware = state.runner.rig.hardware.includes(hostCardId);
   if (inPrograms === inHardware)
     throw new Error("runtime_invalid_runner_program_install_host_binding");
-  return inPrograms ? "runner.rig.programs" : "runner.rig.hardware";
+  return {
+    id: "hostProgram",
+    kind: "card",
+    side: "runner",
+    zoneScope: [inPrograms ? "runner.rig.programs" : "runner.rig.hardware"],
+    targetCardRef: hostCardId,
+    visibility: "public",
+  };
 }

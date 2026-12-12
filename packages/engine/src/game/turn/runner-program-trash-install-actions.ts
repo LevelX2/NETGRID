@@ -5,6 +5,8 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import { buildLegalAction } from "./action-builders";
+import { runnerHostTarget } from "./runner-hosted-install-actions";
+import { programReplacementDeficit } from "../install/program-replacement-memory";
 
 export function buildRunnerProgramTrashBeforeInstallAction(
   state: GameState,
@@ -13,6 +15,7 @@ export function buildRunnerProgramTrashBeforeInstallAction(
   target?:
     | { kind: "installed_ice"; selectedCardId: CardInstanceId }
     | { kind: "icebreaker_subtype"; selectedSubtype: string },
+  hostOnCardId?: CardInstanceId,
 ): LegalAction {
   const targetPayload =
     target?.kind === "installed_ice"
@@ -20,6 +23,17 @@ export function buildRunnerProgramTrashBeforeInstallAction(
       : target?.kind === "icebreaker_subtype"
         ? { selectedSubtype: target.selectedSubtype }
         : {};
+  const targetRequirements: LegalAction["targetRequirements"] = [];
+  if (hostOnCardId)
+    targetRequirements.push(runnerHostTarget(state, hostOnCardId));
+  if (target?.kind === "installed_ice")
+    targetRequirements.push({
+      id: "targetIce",
+      kind: "card",
+      side: "corp",
+      zoneScope: ["corp.servers.ice"],
+      visibility: "public",
+    });
   return buildLegalAction(
     state,
     "runner",
@@ -27,19 +41,21 @@ export function buildRunnerProgramTrashBeforeInstallAction(
     `${definition.title} mit Programmtrash installieren`,
     cardId,
     [{ clicks: 1, credits: definition.installCost ?? 0 }],
-    { cardId, ...targetPayload, runnerProgramTrashBeforeInstall: true },
-    target?.kind === "installed_ice"
-      ? {
-          targetRequirements: [
-            {
-              id: "targetIce",
-              kind: "card",
-              side: "corp",
-              zoneScope: ["corp.servers.ice"],
-              visibility: "public",
-            },
-          ],
-        }
-      : {},
+    {
+      cardId,
+      ...targetPayload,
+      ...(hostOnCardId
+        ? {
+            hostOnCardId,
+            runnerHostMemoryToFree: programReplacementDeficit(
+              state,
+              cardId,
+              hostOnCardId,
+            ),
+          }
+        : {}),
+      runnerProgramTrashBeforeInstall: true,
+    },
+    { targetRequirements },
   );
 }

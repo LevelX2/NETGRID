@@ -2940,6 +2940,8 @@
       "tagPreventionDeclined": "{subject} : évitement refusé ; {final} {final, select, 1 {marquage reçu} other {marquages reçus}} de {source}.",
       "subroutineDamageWindow": "{source} : la routine {number} ouvre une fenêtre pour {amount} {damage}.",
       "damagePrevention": "{subject} : {prevented} dégâts évités avec {source} ; il reste {final} dégâts.",
+      "programPendingHost": "{subject} choisit les programmes à effacer sur {host} pour y installer {program}.",
+      "programHostedAfterTrash": "{subject} a effacé {cards} et installé {program} sur {host}.",
       "programPendingMu": "{subject} : {program} choisi pour installation ; des UM doivent d'abord être libérées.",
       "programInstalledAfterTrash": "{subject} : {program} installé dans la station après avoir effacé {cards} pour libérer suffisamment d’UM.",
       "programInstallCancelled": "{subject} : installation de {program} annulée, faute d’UM libérées en quantité suffisante.",

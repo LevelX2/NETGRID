@@ -2496,8 +2496,13 @@ export function chronicleEventDetail(
     const program = name(programId);
     if (!programId || !program)
       throw Error("chronicle_runner_program_install_target_unbound");
+    const hostId = d("hostDefinitionId");
+    const host = name(hostId);
+    if (hostId && !host) throw Error("chronicle_program_install_host_missing");
     if (b("installDeferredForMemory") === true)
-      return say("programPendingMu", { program });
+      return host
+        ? say("programPendingHost", { program, host })
+        : say("programPendingMu", { program });
     if (b("installed") === false)
       return say("programInstallCancelled", { program });
     const count = n("trashedCount");
@@ -2514,6 +2519,14 @@ export function chronicleEventDetail(
       throw Error("chronicle_runner_program_install_result_unbound");
     const used = n("memoryUsedAfter"),
       limit = n("memoryLimitAfter");
+    if (host) {
+      if (!count) throw Error("chronicle_program_install_host_trash_missing");
+      return say("programHostedAfterTrash", {
+        program,
+        host,
+        cards: cards.join(", "),
+      });
+    }
     return say(
       count > 0 ? "programInstalledAfterTrash" : "programInstalledDirect",
       { program, cards: cards.join(", ") },

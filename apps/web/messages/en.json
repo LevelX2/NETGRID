@@ -3020,6 +3020,8 @@
       "tagPreventionDeclined": "{subject}: declined tag avoidance; received {final} {final, select, 1 {tag} other {tags}} from {source}.",
       "subroutineDamageWindow": "{source}: subroutine {number} opens a damage window for {amount} {damage}.",
       "damagePrevention": "{subject}: prevented {prevented} damage with {source}; {final} damage remains.",
+      "programPendingHost": "{subject} is choosing programs to trash on {host} to install {program} there.",
+      "programHostedAfterTrash": "{subject} trashed {cards} and installed {program} on {host}.",
       "programPendingMu": "{subject}: selected {program} for installation; MU must be freed first.",
       "programInstalledAfterTrash": "{subject}: installed {program} in the rig and trashed {cards} to free enough MU.",
       "programInstallCancelled": "{subject}: cancelled the installation of {program} because not enough MU was freed.",

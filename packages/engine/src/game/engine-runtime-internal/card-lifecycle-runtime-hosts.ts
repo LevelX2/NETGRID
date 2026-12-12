@@ -79,7 +79,10 @@ import { passApproachedIce } from "../run/run-movement";
 import { onPlayCardImplementationEffects } from "../play/corp-operation-resolution";
 import { hiddenRunnerResourceSlotId } from "../view/card-view";
 import { runnerMemoryLimit } from "../../ability-engine/effective-values";
-import { runnerInstalledProgramMemoryCost } from "../install/runner-program-install-memory";
+import {
+  programReplacementDeficit,
+  replacementMemoryFreed,
+} from "../install/program-replacement-memory";
 import { serverChoiceDisplayLabel } from "../view/server-view";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { executeCardImplementationLifecycleEffects } from "../../ability-engine/card-implementation-runtime";
@@ -614,8 +617,15 @@ export function createCardLifecycleRuntimeHosts(
       runnerInstallCreditCost(state, sourceCardId)
     )
       throw new Error("Nicht genug Credits fuer die Programminstallation.");
+    const hostOnCardId = legalAction.payload?.hostOnCardId;
+    if (hostOnCardId !== undefined && typeof hostOnCardId !== "string")
+      throw Error("program_trash_install_host_invalid");
     const options = deps
       .installedRunnerProgramTrashOptionsForInstall(state)
+      .filter(
+        (id) =>
+          !hostOnCardId || state.cardInstances[id]?.hostedOn === hostOnCardId,
+      )
       .map((cardId: CardInstanceId) => {
         const optionDefinition = definitionFor(state, cardId);
         return {
@@ -626,7 +636,16 @@ export function createCardLifecycleRuntimeHosts(
       });
     if (options.length === 0)
       throw new Error("Es gibt kein installiertes Programm zum Trashen.");
-    if (!deps.runnerProgramInstallMemoryReachableAfterTrash(state, definition))
+    if (
+      hostOnCardId
+        ? !deps.canHostProgramOnDaemon(
+            state,
+            hostOnCardId,
+            definition,
+            options.map((o) => o.value),
+          )
+        : !deps.runnerProgramInstallMemoryReachableAfterTrash(state, definition)
+    )
       throw new Error(
         "Durch Programmtrash kann nicht genug MU freigemacht werden.",
       );
@@ -638,6 +657,7 @@ export function createCardLifecycleRuntimeHosts(
       sourceCardDefinitionId: definition.id,
       continuation: {
         family: "runner_program_trash_before_install",
+        ...(hostOnCardId ? { hostOnCardId } : {}),
         ...(programReserveBinding(state, sourceCardId)
           ? { programReserve: programReserveBinding(state, sourceCardId)! }
           : {}),
@@ -778,20 +798,19 @@ export function createCardLifecycleRuntimeHosts(
         throw new Error("Nur installierte Programme koennen getrasht werden.");
     }
 
-    const memoryAfterSelection =
-      state.runner.memoryUsed +
-      (definition.memoryCost ?? 0) -
-      uniqueTrashIds.reduce((sum, cardId) => {
-        if (!deps.runnerProgramUsesMemory(state, cardId)) return sum;
-        return (
-          sum +
-          runnerInstalledProgramMemoryCost(
-            state.cardInstances[cardId],
-            definitionFor(state, cardId),
-          )
+    const { hostOnCardId } = continuation;
+    const needsMemory = hostOnCardId
+      ? !deps.canHostProgramOnDaemon(
+          state,
+          hostOnCardId,
+          definition,
+          uniqueTrashIds,
+        )
+      : programReplacementDeficit(state, sourceCardId) >
+        uniqueTrashIds.reduce(
+          (sum, id) => sum + replacementMemoryFreed(state, id),
+          0,
         );
-      }, 0);
-    const needsMemory = memoryAfterSelection > runnerMemoryLimit(state);
     if (needsMemory && uniqueTrashIds.length === 0) {
       delete state.pendingChoice;
       if (withoutAction && state.run?.preEncounterInstallWindow)
@@ -825,6 +844,7 @@ export function createCardLifecycleRuntimeHosts(
         ? { v1922ValuPakInstallAction: true }
         : {}),
       cardId: sourceCardId,
+      ...(hostOnCardId ? { hostOnCardId } : {}),
       ...(continuation.selectedCardId
         ? { selectedCardId: continuation.selectedCardId }
         : {}),

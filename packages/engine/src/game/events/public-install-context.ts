@@ -72,8 +72,12 @@ export function applyPublicInstallContext(
         context.sourceDefinitionId = definition.id;
         context.installedProgramDefinitionId = definition.id;
       }
-      if (legalAction.payload.runnerProgramTrashChoiceOpened === true)
+      if (legalAction.payload.runnerProgramTrashChoiceOpened === true) {
         context.installDeferredForMemory = true;
+        const host = legalAction.payload.hostOnCardId;
+        if (typeof host === "string")
+          context.hostDefinitionId = deps.definitionFor(state, host).id;
+      }
     }
     if (legalAction.payload?.hiddenRunnerResourceInstall === true) {
       // Hidden Runner resources expose only a stable slot identity at install

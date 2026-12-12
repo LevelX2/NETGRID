@@ -18,6 +18,7 @@ import {
 } from "../state/card-server-lookup";
 import { cardCounter } from "../state/turn-flags-counters";
 import { hostedCardsOn } from "../state/zone-mutation";
+import { daemonHostedMemoryUsed } from "../install/program-replacement-memory";
 import { corpUtilityImplementationForDefinition } from "../play/corp-operation-resolution";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type {
@@ -158,17 +159,6 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
           ?.capacityMu ?? 0,
       ),
     );
-  }
-
-  function daemonHostedMemoryUsed(
-    state: GameState,
-    hostId: CardInstanceId,
-  ): number {
-    return hostedCardsOn(state, hostId).reduce((sum, cardId) => {
-      const definition = definitionFor(state, cardId);
-      if (definition.type !== "program") return sum;
-      return sum + (definition.memoryCost ?? 0);
-    }, 0);
   }
 
   function canHostProgramOnDaemon(

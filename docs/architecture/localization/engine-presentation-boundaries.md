@@ -182,6 +182,13 @@ erhalten, Engine-Journal und Replay unverändert. Die native Regression
 `apps/web/app/program-install-memory-chronicle.test.tsx` prüft DE/EN/FR aus
 beiden Sichten, Einzel-/Mehrfachtrash, Verzicht und offene Wahlen.
 
+Beim Austausch in einem Daemon benennt die Chronik schon bei offener
+Auswahl den Zielhost. Nach der Installation nennt sie die getrashten
+Programme und den tatsächlichen Host aus `hostDefinitionId`.
+`apps/web/features/cards/card-action-install-menu.test.tsx` prüft den
+Austausch einer Zetatech-Installationshilfe gegen einen weiteren Sukkubus
+aus beiden Sichten in DE/EN/FR.
+
 Bei einem normalen Rez mit anschließender öffentlicher ICE-Sortenwahl ersetzt
 das bestätigte Ergebnis beide Schritte durch eine Meldung mit Kartenname,
 Rez und gewählter Sorte. Die Projektion bindet dazu auch die Karteninstanz
