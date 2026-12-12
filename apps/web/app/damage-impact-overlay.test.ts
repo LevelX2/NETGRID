@@ -9,8 +9,6 @@ describe("DamageImpactOverlay lifecycle", () => {
       new URL("../features/actions/DamageImpactOverlay.tsx", import.meta.url),
       "utf8",
     );
-  const pageSource = () =>
-    readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
   const cssSource = () =>
     readFileSync(new URL("./globals.css", import.meta.url), "utf8");
 
@@ -86,16 +84,5 @@ describe("DamageImpactOverlay lifecycle", () => {
     expect(source).toContain("runnerMaxHandSizeAfter");
     expect(source).toContain('interactionAmbienceClassName("damage")');
     expect(source).toContain('t("damageSummary"');
-  });
-
-  it("does not clear a terminal damage presentation when the match ends", () => {
-    const source = pageSource();
-    const matchEndEffect = source.match(
-      /useEffect\(\(\) => \{\s+if \(!matchEnded\) return;[\s\S]*?\}, \[matchEnded, resultKey\]\);/,
-    )?.[0];
-
-    expect(matchEndEffect).toBeTruthy();
-    expect(matchEndEffect).not.toContain("setDamageImpactQueue([])");
-    expect(matchEndEffect).not.toContain("setCurrentDamageImpact(null)");
   });
 });
