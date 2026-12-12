@@ -912,6 +912,8 @@ export type PublicCreditGainWindow = {
  */
 export type PublicEventPayload = Partial<AccessProgress> & {
   [field: string]: unknown;
+  /** Only on the transition that first establishes success for this run. */
+  runBecameSuccessful?: true;
   actor?: Side;
   traceId?: TraceId;
   traceSourceRunId?: RunId;
@@ -3200,6 +3202,8 @@ export type GameState = {
   };
   /** Private, action-local provenance when a mandatory rule checkpoint resumes a choice. Cleared before commit. */
   choiceContinuationOriginAction?: LegalAction;
+  /** Persists through immediate run cleanup and pending success reactions. */
+  lastSuccessfulRunId?: RunId;
   /** Fort successes in the current and last completed Runner turn.
    * Null distinguishes a turn that does not exist from one without successes.
    * Collapsed forts are removed before their IDs can be reused.
