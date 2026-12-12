@@ -90,7 +90,41 @@ async function readFamilies(root) {
   return config.families;
 }
 
-async function validateFamily(root, family, policy, cardIds, printings) {
+// Cache only successful decodes in this process. Always read and hash each file,
+// even when another edition has identical content or its timestamp is unchanged.
+const decoded = new Set();
+
+async function validateImages(root, images, report) {
+  for (let offset = 0; offset < images.length; offset += 8) {
+    const batch = await Promise.all(
+      images.slice(offset, offset + 8).map(async ({ file, digest }) => {
+        const bytes = await readRequired(root, file);
+        requireBinding(
+          createHash("sha256").update(bytes).digest("hex") === digest,
+          "CARD_IMAGE_WEBP_INVALID",
+          file,
+          "Der Bildinhalt stimmt nicht mit seiner Prüfsumme überein.",
+        );
+        return { file, digest, bytes };
+      }),
+    );
+    for (const { file, digest, bytes } of batch) {
+      if (decoded.has(digest)) continue;
+      await validateFullCardImage(bytes, file);
+      decoded.add(digest);
+      report.decoded++;
+    }
+  }
+}
+
+async function validateFamily(
+  root,
+  family,
+  policy,
+  cardIds,
+  printings,
+  images,
+) {
   const file = `data/card-assets/${family.id}/cards.images.json`;
   const manifest = await readJson(root, file);
   const assetDirectory = `generated-${family.id}`;
@@ -151,14 +185,7 @@ async function validateFamily(root, family, policy, cardIds, printings) {
         imageFile,
         "Das Kartenbild ist nicht als Produktasset klassifiziert.",
       );
-      const bytes = await readRequired(root, imageFile);
-      requireBinding(
-        createHash("sha256").update(bytes).digest("hex") === face.sha256,
-        "CARD_IMAGE_WEBP_INVALID",
-        imageFile,
-        "Der Bildinhalt stimmt nicht mit seiner Prüfsumme überein.",
-      );
-      await validateFullCardImage(bytes, imageFile);
+      images.push({ file: imageFile, digest: face.sha256 });
     }
   }
 }
@@ -191,6 +218,7 @@ function runtimeSource(families) {
 export async function activateCardImageManifests({
   root = repositoryRoot,
   check = false,
+  onValidation,
 } = {}) {
   const families = await readFamilies(root);
   const policy = await readJson(root, "scripts/release-product-boundary.json");
@@ -203,8 +231,12 @@ export async function activateCardImageManifests({
   await readJson(root, "data/card-assets/localized/de/cards.de.json");
   const cardIds = new Set();
   const printings = new Set();
+  const images = [];
   for (const family of families)
-    await validateFamily(root, family, policy, cardIds, printings);
+    await validateFamily(root, family, policy, cardIds, printings, images);
+  const report = { files: images.length, decoded: 0 };
+  await validateImages(root, images, report);
+  onValidation?.(report);
   const source = runtimeSource(families);
   const current = (await readRequired(root, outputPath))
     .toString("utf8")
