@@ -1,8 +1,9 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-score-progress-provider.json";
 import currentControl from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta563-fire-defense-install-original.json";
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
-import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
+import type { ScoreState } from "../../plans/corp-core-plan-contracts";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -15,10 +16,15 @@ it("keeps SP-194's incomplete historical protection offer closed", () => {
   const { input } = structuredClone(checkpoint) as unknown as {
     input: AiDecisionInputWithDeckCapabilities;
   };
-  const action = input.legalActions.find(
-    (action) => action.actionId === "cc.c2q5.r1.c2q5.3",
-  )!;
-  expect(action).toBeDefined();
+  const ice = input.playerView.own.gripOrHq.find((card) => card.definitionId === 441)!;
+  const offers = input.legalActions.filter(
+    (offer) => offer.source === ice.instanceId && offer.type === "install_card" &&
+      offer.payload?.serverId === "r1" && offer.payload.placement === "ice",
+  );
+  expect(offers).toHaveLength(1);
+  const action = offers[0]!;
+  expect(action.costs).toEqual([{ clicks: 1, credits: 3 }]);
+  expect(action.payload?.postInstallRezQuoteCardId).toBe(ice.instanceId);
   expect(action.payload).not.toHaveProperty("postInstallRezQuoteDomain");
   expect(action.payload).not.toHaveProperty(
     "postInstallSourceRezBranchesQuoteJson",
@@ -42,56 +48,53 @@ it("binds a current Engine-certified Score protection provider through Defense, 
     runtime,
   );
   const decision = chooseAiAction(input);
-  const defense = "penw02zfrkklof54c2nuye5att";
-  const actionId = currentControl.observedActionId;
-  const score = residentPlanPortfolioSnapshot(input)!.instances.find(
-    (instance) =>
-      instance.instanceId ===
-      decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-  )!;
-  expect(score.moduleId).toBe("corp.score_agenda");
-  expect(
-    input.legalActions.some((action) => action.actionId === actionId),
-  ).toBe(true);
-  expect(decision).toMatchObject({
-    actionId,
-    fallbackUsed: false,
-    timeoutUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId: score.instanceId,
-        leafExecutorInstanceId: defense,
-        selectedStep: {
-          planInstanceId: defense,
-          stepId: `${defense}:develop_score_protection`,
-          parentInstanceId: score.instanceId,
-          needId: "score-protection:agenda:c2jp:r1",
-        },
-        route: {
-          actionId,
-          stateVersion: input.playerView.stateVersion,
-          planInstanceId: defense,
-          capabilityId: "develop_score_protection",
-        },
-        turnPlanning: {
-          coverage: {
-            status: "pass",
-            coveragePercent: 100,
-            progressRoots: expect.arrayContaining([
-              expect.objectContaining({
-                planInstanceId: score.instanceId,
-                blocked: true,
-                blockerCode: "corp_score_protection_required:r1",
-                moduleId: "corp.score_agenda",
-                needId: "score-protection:agenda:c2jp:r1",
-                witnessKind: "support_head",
-                providerInstanceId: defense,
-                providerActionId: actionId,
-              }),
-            ]),
-          },
-        },
-      },
+  const { root: score, executor, action, plan } = expectCurrentPlanBinding(input, decision, {
+    root: "corp.score_agenda",
+    executor: "corp.defend_servers",
+  });
+  const agenda = input.playerView.own.gripOrHq.find((card) => card.definitionId === 412)!;
+  const project = (score.moduleState as ScoreState).signal;
+  expect(project).toMatchObject({
+    agendaInstanceId: agenda.instanceId,
+    serverId: "r1",
+    protectionNeed: { targetServerId: "r1", observedAtStateVersion: input.playerView.stateVersion },
+  });
+  const needId = project.protectionNeed!.needId;
+  expect(score.openNeedIds).toContain(needId);
+  expect(executor.parentNeedId).toBe(needId);
+  const ice = input.playerView.own.gripOrHq.find((card) => card.definitionId === 457)!;
+  expect(action).toMatchObject({
+    type: "install_card",
+    source: ice.instanceId,
+    costs: [{ clicks: 1, credits: 2 }],
+    payload: {
+      serverId: "r1",
+      placement: "ice",
+      postInstallRezQuoteCardId: ice.instanceId,
+      postInstallRezQuoteTargetServerId: "r1",
+      postInstallRezQuoteDomain: "single_source_rez",
     },
+  });
+  expect(plan.selectedStep).toMatchObject({
+    parentInstanceId: score.instanceId,
+    needId,
+    stepId: `${executor.instanceId}:develop_score_protection`,
+  });
+  expect(plan.route?.capabilityId).toBe("develop_score_protection");
+  expect(plan.turnPlanning?.coverage).toMatchObject({
+    status: "pass",
+    coveragePercent: 100,
+    progressRoots: expect.arrayContaining([
+      expect.objectContaining({
+        planInstanceId: score.instanceId,
+        blocked: true,
+        blockerCode: "corp_score_protection_required:r1",
+        moduleId: "corp.score_agenda",
+        needId,
+        witnessKind: "support_head",
+        providerInstanceId: executor.instanceId,
+        providerActionId: action.actionId,
+      }),
+    ]),
   });
 });

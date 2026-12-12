@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-future-only-rez.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -25,16 +26,19 @@ it("SP-287 preserves five credits by declining a future-only rez at the actual D
     (action) => action.type === "decline_rez",
   )!;
   expect(decline.expiresAtStateVersion).toBe(8);
-  expect(chooseAiAction(input)).toMatchObject({
-    actionId: decline.actionId,
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-        leafExecutorInstanceId:
-          "penw02zfrkklof54c2nuye5att",
-        route: { actionId: decline.actionId },
-      },
-    },
+  const { root, executor, action, plan } = expectCurrentPlanBinding(input, chooseAiAction(input), {
+    root: "corp.defend_servers",
   });
+  expect(root.instanceId).toBe(executor.instanceId);
+  expect(plan.route?.capabilityId).toBe("allocate_server_defense");
+  expect(action).toBe(decline);
+  expect(action.costs).toEqual([]);
+  const ice = input.playerView.servers.find((server) => server.id === "rd")!.ice[0]!;
+  expect(input.playerView.run).toMatchObject({ attackedServerId: "rd", phase: "approach_ice" });
+  expect(ice.definitionId).toBe(434);
+  expect(input.legalActions).toContainEqual(expect.objectContaining({
+    type: "rez_ice",
+    source: ice.instanceId,
+    costs: [{ credits: 2 }],
+  }));
 });

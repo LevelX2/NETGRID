@@ -54,6 +54,42 @@ function fixture() {
   return input;
 }
 
+function defenseChoice(input: AiDecisionInputWithDeckCapabilities) {
+  const choice = input.playerView.pendingChoice!;
+  const action = input.legalActions.find(
+    (offer) => offer.type === "resolve_choice" &&
+      offer.choiceRequirements?.some((req) => req.choiceId === choice.choiceId),
+  )!;
+  expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
+  return action;
+}
+
+function expectDefenseSelection(input: AiDecisionInputWithDeckCapabilities, optionId: string) {
+  const choice = input.playerView.pendingChoice!;
+  const action = defenseChoice(input);
+  const source = currentDelayedSuccessChoice(input, action, choice)!.sourceCard;
+  expect(source.instanceId).toBe(choice.sourceCardInstanceId);
+  expect(source.definitionId).toBe(choice.sourceCardDefinitionId);
+  const defense = residentPlanPortfolioSnapshot(input)!.instances.find(
+    (plan) => plan.moduleId === "corp.defend_servers",
+  )!;
+  const decision = chooseAiAction(input);
+  expect(decision).toMatchObject({
+    actionId: action.actionId,
+    fallbackUsed: false,
+    timeoutUsed: false,
+    selectedChoices: { choiceId: choice.choiceId, selectedOptionIds: [optionId] },
+    decisionDebug: {
+      planFirstDecision: {
+        selectionAuthority: "engine_window",
+        rootPlanInstanceId: defense.instanceId,
+        leafExecutorInstanceId: defense.instanceId,
+        selectedStep: { planInstanceId: defense.instanceId, stepId: choice.choiceId },
+      },
+    },
+  });
+}
+
 it("SP-287 binds decline instead of consuming a future-only HQ ICE after successful access", () => {
   const input = fixture();
   const choice = input.playerView.pendingChoice!;
@@ -61,22 +97,7 @@ it("SP-287 binds decline instead of consuming a future-only HQ ICE after success
     temporaryEncounterSubroutineTypes: ["set_run_encounter_tax"],
     temporaryEncounterHasAdditionalMechanics: false,
   });
-  const decision = chooseAiAction(input);
-  expect(decision).toMatchObject({
-    actionId: "cn",
-    fallbackUsed: false,
-    selectedChoices: {
-      choiceId: choice.choiceId,
-      selectedOptionIds: ["decline"],
-    },
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-        leafExecutorInstanceId:
-          "penw02zfrkklof54c2nuye5att",
-      },
-    },
-  });
+  expectDefenseSelection(input, "decline");
 });
 
 it("fails closed on missing current effect facts instead of silently declining", () => {
@@ -145,25 +166,8 @@ it.each<{ definitionId: number; types: SubroutineType[]; useIce: boolean }>([
       temporaryEncounterSubroutineTypes: types,
       temporaryEncounterHasAdditionalMechanics: false,
     };
-    const actionId = input.legalActions[0]!.actionId;
     const choiceBefore = structuredClone(choice);
-    const decision = chooseAiAction(input);
-    expect(decision).toMatchObject({
-      actionId,
-      fallbackUsed: false,
-      selectedChoices: {
-        choiceId: choice.choiceId,
-        selectedOptionIds: [useIce ? option.id : "decline"],
-      },
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          leafExecutorInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-        },
-      },
-    });
+    expectDefenseSelection(input, useIce ? option.id : "decline");
     expect(choice).toEqual(choiceBefore);
   },
 );
@@ -175,7 +179,7 @@ it.each(["wrong_timing", "disabled_decline"] as const)(
     const previous = residentPlanPortfolioSnapshot(input);
     expect(previous).toBeDefined();
     if (invalidContract === "wrong_timing") {
-      input.legalActions[0]!.timingPoint = "corp_action.main";
+      defenseChoice(input).timingPoint = "corp_action.main";
     } else {
       input.playerView.pendingChoice!.options.find(
         (option) => option.id === "decline",

@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-probe-damage-d152.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -54,15 +55,27 @@ describe("meta 403 information run preserves its bound damage reserve", () => {
         ),
       ).toBe(handReserve === 2);
       const result = chooseAiAction(capture.input);
-      const selected = capture.input.legalActions.find(
-        (action) => action.actionId === result.actionId,
-      )!;
-      expect(selected.type).toBe("pump_breaker");
-      expect(result.fallbackUsed).toBe(false);
-      expect(result.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        leafExecutorInstanceId: "p9nu28wpemlshk57iujv7ji5jm",
+      const { action, executor, root } = expectCurrentPlanBinding(capture.input, result, {
+        root: "runner.contest_remote",
+        executor: "runner.convert_run_window",
+        target: { kind: "server", id: "r1" },
       });
+      const run = capture.input.playerView.run!;
+      expect(executor.target).toEqual({ kind: "window", id: `run:${run.runId}` });
+      expect(root.instanceId).toBe(parent.instanceId);
+      const breaker = capture.input.playerView.own.rig!.find(
+        (card) => card.definitionId === 251,
+      )!;
+      const ice = run.encounteredIce!;
+      expect(ice.definitionId).toBe(436);
+      const pump = capture.input.legalActions.find(
+        (offer) => offer.type === "pump_breaker" && offer.source === breaker.instanceId,
+      )!;
+      expect(pump).toMatchObject({
+        costs: [{ credits: 2 }],
+        payload: { breakerId: breaker.instanceId, iceId: ice.instanceId, pumpStrengthAmount: 1 },
+      });
+      expect(action).toBe(pump);
     },
   );
 });
