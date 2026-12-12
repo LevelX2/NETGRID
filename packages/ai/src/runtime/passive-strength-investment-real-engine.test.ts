@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -128,6 +129,37 @@ function assess(state: GameState) {
   return { input, evaluation, targets, investment };
 }
 
+function expectClownInstall(input: AiDecisionInputWithDeckCapabilities) {
+  const decision = chooseAiAction(input);
+  const { root, executor, action, plan } = expectCurrentPlanBinding(
+    input,
+    decision,
+    {
+      root: "runner.develop_board_and_hand",
+      target: { kind: "card", id: String(clownId) },
+    },
+  );
+  expect(root.instanceId).toBe(executor.instanceId);
+  expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
+  expect(plan.executionOrigin?.leafPlanInstanceId).toBe(plan.selectedPlan?.instanceId);
+  const card = input.playerView.own.gripOrHq.find((c) => c.instanceId === action.source)!;
+  expect(card.definitionId).toBe(clownId);
+  expect(action).toMatchObject({
+    type: "install_card",
+    costs: [{ clicks: 1, credits: 4 }],
+    payload: { cardId: card.instanceId },
+  });
+  expect(action.payload?.runnerProgramTrashBeforeInstall).not.toBe(true);
+  expect(root.moduleState).toMatchObject({
+    signal: {
+      definitionId: clownId,
+      purposeCode: "amortize_passive_ice_strength_reduction",
+      actionIds: [action.actionId],
+    },
+  });
+  return { action, root };
+}
+
 describe("canonical passive strength investment", () => {
   it.each([
     ["classic_blind", false],
@@ -226,11 +258,12 @@ describe("canonical passive strength investment", () => {
       capturedContinuation,
     ) as unknown as {
       checkpoints: Array<{
+        decisionIndex: number;
         input: AiDecisionInputWithDeckCapabilities;
         runtime?: AiRuntimeCheckpointV1;
       }>;
     };
-    const first = checkpoints[0]!;
+    const first = checkpoints.find((point) => point.decisionIndex === 239)!;
     restoreAiRuntimeCheckpoint(
       first.input,
       first.input.ownDeckSnapshot!.deckSnapshotId,
@@ -238,23 +271,28 @@ describe("canonical passive strength investment", () => {
     );
     // Restore once, then preserve actual in-process commitments. Restoring the
     // final checkpoint alone simulates a restart and falsely passes this case.
-    expect(chooseAiAction(first.input).actionId).toBe("r8");
-    // The new horizon admits the investment before the old extra credit click.
-    // Stop at that divergence instead of feeding an obsolete successor state.
-    const input = checkpoints[1]!.input;
-    const decision = chooseAiAction(input);
-    const action = input.legalActions.find(
-      (a) => a.actionId === decision.actionId,
-    )!;
-    expect(action.type).toBe("install_card");
-    expect(action.source).toBe("c1dv");
-    expect(decision.fallbackUsed).toBe(false);
-    const pf = decision.decisionDebug!.planFirstDecision!;
-    expect(pf.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
-    expect(pf.route?.actionId).toBe(action.actionId);
-    expect(pf.executionOrigin?.leafPlanInstanceId).toBe(
-      pf.selectedPlan?.instanceId,
+    const { action: draw } = expectCurrentPlanBinding(
+      first.input,
+      chooseAiAction(first.input),
+      { root: "runner.develop_board_and_hand" },
     );
+    expect(draw).toMatchObject({
+      type: "draw_card",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+      payload: { projectedGrossDrawCount: 1, projectedNetHandDelta: 1 },
+    });
+    // Stop at the first divergence from the captured extra credit click.
+    const { input } = checkpoints.find((point) => point.decisionIndex === 240)!;
+    expect(input.matchId).toBe(first.input.matchId);
+    expect(input.playerView.stateVersion).toBe(first.input.playerView.stateVersion + 1);
+    const before = first.input.playerView.own;
+    const after = input.playerView.own;
+    expect(after.clicks).toBe(before.clicks - 1);
+    expect(after.credits).toBe(before.credits);
+    expect(after.gripOrHq).toHaveLength(before.gripOrHq.length + 1);
+    const { action } = expectClownInstall(input);
+    expect(before.gripOrHq.some((card) => card.instanceId === action.source)).toBe(false);
   });
   it("selects the real G9 D324 investment that funds the cheaper HQ path", () => {
     const capture = structuredClone(capturedInvestment) as unknown as {
@@ -267,21 +305,25 @@ describe("canonical passive strength investment", () => {
       input.ownDeckSnapshot!.deckSnapshotId,
       runtime,
     );
-    const decision = chooseAiAction(input);
-    const action = input.legalActions.find(
-      (a) => a.actionId === decision.actionId,
+    const { action, root } = expectClownInstall(input);
+    const hq = input.legalActions.find(
+      (offer) => offer.type === "start_run" && offer.source === "basic_action" &&
+        offer.payload?.serverId === "hq",
     )!;
-    expect(action.type).toBe("install_card");
-    expect(action.source).toBe("c1dv");
-    expect(decision.fallbackUsed).toBe(false);
-    expect(
-      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-    ).toBe("runner.develop_board_and_hand");
-    expect(decision.decisionDebug?.planFirstDecision?.route?.actionId).toBe(
-      action.actionId,
-    );
+    expect(hq.expiresAtStateVersion).toBe(input.playerView.stateVersion);
+    expect(root.moduleState).toMatchObject({
+      signal: {
+        evidenceCodes: expect.arrayContaining([
+          `runner_passive_strength_route:${hq.actionId}`,
+          `runner_passive_strength_install:${action.actionId}`,
+          "runner_passive_strength_before_liquid_cost:22",
+          "runner_passive_strength_after_liquid_cost:16",
+          "runner_passive_strength_current_saving:6",
+          "runner_passive_strength_protected_liquid_reserve:10",
+        ]),
+      },
+    });
   });
-
   it.each([15, 16])(
     "checks the post-install liquid reserve at %i credits with a real renewing pool",
     (credits) => {
@@ -450,15 +492,15 @@ describe("canonical passive strength investment", () => {
         .ice.map((c) => c.effectiveRunQuote!.encounterStrength),
     ).toEqual(predicted);
     expect(state.runner.credits).toBe(40);
-    expect(
-      projectVisibleIceAfterPassiveRunnerInstall(clownId, {
-        ...ice[0]!,
-        known: false,
-      }),
-    ).toBeUndefined();
-    expect(
-      projectVisibleIceAfterPassiveRunnerInstall(krashId, ice[0]!),
-    ).toBeUndefined();
+    expect(ice.map((card) => card.definitionId)).toEqual(expect.arrayContaining([491, 76]));
+    for (const card of ice) {
+      expect(
+        projectVisibleIceAfterPassiveRunnerInstall(clownId, { ...card, known: false }),
+      ).toBeUndefined();
+      expect(
+        projectVisibleIceAfterPassiveRunnerInstall(krashId, card),
+      ).toBeUndefined();
+    }
   });
 
   it("stacks a second installation only once against the existing encounter quote", () => {
