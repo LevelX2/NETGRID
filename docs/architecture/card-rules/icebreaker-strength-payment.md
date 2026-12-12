@@ -86,6 +86,67 @@ Mechanische Coverage und Wiederverwendbarkeit sind getrennte Aussagen.
 Selbsttrash in DE/EN/FR; gemeinsame Aktionslabels benennen den Zusatzpreis
 ohne Wiederholung des Kartennamens.
 
+## Sichere oder zufällige externe Stärkeunterstützung
+
+`runnerRunStrengthBoost` bindet eine aktive eigene installierte Quelle und
+einen aktiven eigenen installierten Icebreaker während einer ICE-Begegnung.
+Der Targetfilter umfasst gehostete Programme und verlangt keine passende
+ICE-Sorte; die normale Brechfähigkeit behält ihren Matcher und Stärkevergleich.
+`amount`, `duration: current_run | current_encounter` und die optionale
+`dieAlternative` (W6, Erfolgsschwelle, Betrag) sind unabhängige Parameter.
+`cost` trägt die vollständige Union aus Tappen und Selbsttrash; bei Selbsttrash
+dürfen weder Quelle noch abhängige gehostete Programme Ziel sein.
+
+Quelle, Ziel und Modus stehen bereits im kanonischen Angebot fest.
+Beide Modi teilen die physische Quellenbegrenzung pro Run. Auch ein Wurf ohne
+Bonus verbraucht sie. Der sichere Modus verbraucht keinen Zufall; der Würfelmodus
+zieht genau einmal über den normalen RNG-Owner mit Run, Quelle und Ziel im
+RandomPurpose. Ein verhindertes Selbsttrash bezahlt die Wirkung nicht.
+Bezahlte Fortsetzungen bewahren Betrag, Dauer, Modus und Würfelparameter.
+
+`game/run/runner-strength-boost.ts` besitzt die deterministische Wirkung,
+einschließlich Nutzungsbeleg. Ausführung und bedingte Nachherquotes rufen
+denselben Owner auf. Begegnungsstärke verwendet
+`temporary-breaker-strength.ts`; der gewöhnliche Begegnungsabschluss entfernt
+sie, während die Quellenbegrenzung bis Runende bleibt. Mehrere Kopien addieren
+ihre Beiträge. Der gemeinsame öffentliche Stärke-Ergebnisowner veröffentlicht
+das Ende der Begegnungsbeiträge mit Quelle und Empfänger.
+
+`runnerStrengthBoostQuote` bindet die ausdrückliche Annahme eines gewählten
+Ergebnisses an Action, StateVersion, Run, Quelle, Ziel, Modus und Dauer.
+`visibleRunnerRunContinuationBoard` leitet für jedes mögliche Ergebnis das
+gesamte Brett neu ab; es werden weder der Seed vorausgelesen noch künftige
+LegalActions erzeugt. Unterbrechbare Quellenkosten ergeben vor ihrer
+Auflösung `complete: false` ohne Nachherzahlen. Die nummerierte Darstellung
+entfernt die private Quote.
+
+Die Bewertung bleibt in `runner.convert_run_window`. Vollständige aktuelle
+Begegnungszahlungen, Ressourcenpools und Restpfad stammen aus den bestehenden
+Kosten- und Pfadownern. Ein Wurf muss auch bei Misserfolg den gebundenen
+Fortsetzungspfad finanzieren; der sichere Modus darf einen zuvor unbezahlbaren
+Pfad ermöglichen. Ohne früheren KI-Runvertrag braucht der aktuelle Run einen
+vollständig sichtbaren, finanzierten Restpfad. Nutzen und Variantenvergleich
+verwenden dieselbe Begegnungsökonomie wie Pumpen und Brechen. Ohne aktuelle
+Ersparnis bleibt die Nutzung erhalten. Ein Wurf setzt eine öffentliche
+Beobachtungsgrenze, nach der ausschließlich die neuen nativen Angebote gelten.
+Die begrenzte Vorbereitung gehört zu `runner.develop_board_and_hand`; ihr
+späterer Nutzwert ist kein aktuelles Guthaben.
+
+Der gemeinsame Umsetzungs- und Prüfplan umfasst:
+
+| Pfad                          | Vertrag, Owner und Nachweis                                                                                                                                                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CardSpec, Register, Hints     | Geschlossener `runnerRunStrengthBoost`-Vertrag; sichere und Würfelbeträge, Schwellen 1/4/6, beide Dauern und unabhängige Quellenkosten; generierte Fähigkeiten und mechanische Planning-Projektion.                                         |
+| Angebot, Wirkung, Fortsetzung | `card-implementation-run-actions.ts`, `trigger-ability-execution.ts`, `runner-strength-boost.ts`: beide Modi, Tappen/Selbsttrash, direkte und verhinderbare Zahlung, Replay sowie keine doppelte Zahlung oder Ziehung.                      |
+| Nutzungsgrenze und Ableitung  | Alle W6-Seiten, Misserfolg, Stapelung, Begegnungs-/Runende, erneute Begegnung, neuer Run, aktive gehostete und nicht passende Breaker; vollständige Nachherboards gegen native Ausführung.                                                  |
+| KI                            | `run-window-strength-alternatives.ts` verwendet die bestehenden Kosten-/Restpfadowner; native Installation, sicherer Bonus, Wurf, Verzicht, knappe Finanzierung, anschließende Pumps/Breaks sowie positive DTO-Bindung und Driftgegenfälle. |
+| Präsentation                  | Native und nummerierte Menüs, Ziel und Modi mit abweichenden Parametern; tatsächliche einfache/ausführliche Chronik in DE/EN/FR aus beiden Sichten, alle Würfelergebnisse und Ablauf der Stärke.                                            |
+
+Die Szenarien heißen `uncalibrated-test-adapter.test.ts`,
+`uncalibrated-test-adapter.native.test.ts` und
+`uncalibrated-test-adapter-presentation.test.tsx`. Die vorhandenen
+Lockjaw-Szenarien prüfen den bisherigen Selbsttrash-/Runpfad mit.
+
 ## Installationsvorschau für Vorratsquellen
 
 `runnerInitialPoolInstallQuote` bindet eine aktuelle reguläre Installation an

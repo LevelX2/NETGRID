@@ -1936,6 +1936,48 @@ export function chronicleEventDetail(
       detail("iceNotPassed"),
       "run",
     );
+  if (
+    ability === "boost_icebreaker_for_run" &&
+    n("strengthBonusApplied") !== undefined
+  ) {
+    const mode = s("strengthBoostMode");
+    const duration = s("strengthBoostDuration");
+    const amount = n("strengthBonusApplied");
+    const roll = n("strengthBoostDieRoll");
+    const source = name(d("sourceCardDefinitionId"));
+    const target = name(d("targetCardDefinitionId"));
+    if (
+      !source ||
+      !target ||
+      amount === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      !["safe", "die"].includes(mode ?? "") ||
+      !["current_run", "current_encounter"].includes(duration ?? "") ||
+      (mode === "die" &&
+        (roll === undefined ||
+          !Number.isSafeInteger(roll) ||
+          roll < 1 ||
+          roll > 6))
+    )
+      throw Error("chronicle_strength_support_result_invalid");
+    return say(
+      mode === "die" ? "strengthSupportDie" : "strengthSupportSafe",
+      {
+        source,
+        target,
+        amount,
+        roll: roll ?? "",
+        duration: detail(
+          duration === "current_run"
+            ? "strengthSupportRun"
+            : "strengthSupportEncounter",
+        ),
+      },
+      b("selfTrashed") ? detail("sourceTrashed", { source }) : undefined,
+      "run",
+    );
+  }
   const randomBreak =
     action === "break_subroutine" ? chronicleRandomBreakOutcome(p) : undefined;
   if (randomBreak) {

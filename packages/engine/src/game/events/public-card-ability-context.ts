@@ -526,6 +526,20 @@ export function applyPublicCardAbilityContext(
   }
   if (typeof legalAction.payload?.runnerAbility === "string") {
     context.runnerAbility = legalAction.payload.runnerAbility;
+    if (legalAction.payload.runnerAbility === "boost_icebreaker_for_run") {
+      for (const key of [
+        "sourceCardDefinitionId",
+        "targetCardDefinitionId",
+        "strengthBoostMode",
+        "strengthBoostDuration",
+        "strengthBonusApplied",
+        "strengthBoostDieRoll",
+        "selfTrashed",
+      ]) {
+        const value = legalAction.payload[key];
+        if (value !== undefined) context[key] = value;
+      }
+    }
     for (const key of [
       "removedCounterAmount",
       "remainingCounters",

@@ -193,7 +193,9 @@ export type CardMechanicalDefinition = {
     cost: { tap?: true; trashSelf?: true };
     target: "installed_runner_icebreaker";
     amount: number;
-    duration: "current_run";
+    /** Both alternatives share one use per physical source and run. */
+    dieAlternative?: { sides: 6; successAtLeast: number; amount: number };
+    duration: "current_run" | "current_encounter";
     visibility: "public";
   };
   /** Public inactive ICE bound to a source, deployed at the final fort window. */

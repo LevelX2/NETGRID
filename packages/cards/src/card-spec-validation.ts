@@ -535,6 +535,61 @@ export function assertCardSpecContract(spec: CardSpec): void {
       },
     );
   }
+  if (engine.runnerRunStrengthBoost !== undefined) {
+    const path = "$cardSpec.engine.runnerRunStrengthBoost";
+    const boost = closedObject(
+      engine.runnerRunStrengthBoost,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "timing",
+        "cost",
+        "target",
+        "amount",
+        "dieAlternative",
+        "duration",
+        "visibility",
+      ]),
+      path,
+    );
+    const cost = closedObject(
+      boost.cost,
+      new Set(["tap", "trashSelf"]),
+      path + ".cost",
+    );
+    if (
+      Object.values(cost).some((v) => v !== true) ||
+      boost.timing !== "during_ice_encounter" ||
+      boost.target !== "installed_runner_icebreaker" ||
+      !Number.isSafeInteger(boost.amount) ||
+      Number(boost.amount) <= 0 ||
+      !["current_run", "current_encounter"].includes(String(boost.duration)) ||
+      boost.visibility !== "public"
+    )
+      invalid(
+        path,
+        "requires active installed breaker support, positive amount and explicit duration",
+      );
+    if (boost.dieAlternative !== undefined) {
+      const die = closedObject(
+        boost.dieAlternative,
+        new Set(["sides", "successAtLeast", "amount"]),
+        path + ".dieAlternative",
+      );
+      if (
+        die.sides !== 6 ||
+        !Number.isSafeInteger(die.successAtLeast) ||
+        Number(die.successAtLeast) < 1 ||
+        Number(die.successAtLeast) > 6 ||
+        !Number.isSafeInteger(die.amount) ||
+        Number(die.amount) <= 0
+      )
+        invalid(
+          path,
+          "requires a positive W6 reward and a threshold from 1 to 6",
+        );
+    }
+  }
   if (engine.maintenanceEntryCreditReward !== undefined) {
     const path = "$cardSpec.engine.maintenanceEntryCreditReward";
     const reward = closedObject(

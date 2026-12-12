@@ -25,7 +25,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionUseCardAbility: "Use card ability",
   actionHiddenResourceTarget: "Hidden resource #{number}",
   actionBoostCardStrengthForRun:
-    "{source}: give {target} +{amount} strength for this run",
+    "Give {target} +{amount} strength for this run",
+  actionRollCardStrengthForRun:
+    "Roll a D6 for {target}: +{amount} strength on {threshold}–6 for this run",
+  actionBoostCardStrengthForEncounter:
+    "Give {target} a safe +{amount} strength for this encounter",
+  actionRollCardStrengthForEncounter:
+    "Roll a D6 for {target}: +{amount} strength on {threshold}–6 for this encounter",
   actionJackOut: "Jack out",
   actionDeclineRez: "Do not rez",
   actionContinueToApproach: "Continue to approach",
@@ -655,7 +661,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionUseCardAbility: "Kartenfähigkeit nutzen",
   actionHiddenResourceTarget: "Verdeckte Ressource #{number}",
   actionBoostCardStrengthForRun:
-    "{source}: {target} für diesen Run +{amount} Stärke geben",
+    "{target} für diesen Run +{amount} Stärke geben",
+  actionRollCardStrengthForRun:
+    "W6 für {target}: bei {threshold}–6 +{amount} Stärke für diesen Run",
+  actionBoostCardStrengthForEncounter:
+    "{target} für diese Begegnung sicher +{amount} Stärke geben",
+  actionRollCardStrengthForEncounter:
+    "W6 für {target}: bei {threshold}–6 +{amount} Stärke für diese Begegnung",
   actionJackOut: "Run abbrechen (Jack-out)",
   actionDeclineRez: "Nicht rezzen",
   actionContinueToApproach: "Weiter zur Annäherung",
@@ -1296,7 +1308,13 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionUseCardAbility: "Utiliser la capacité de la carte",
   actionHiddenResourceTarget: "Ressource cachée n°{number}",
   actionBoostCardStrengthForRun:
-    "{source} : donner +{amount} de force à {target} pour ce piratage",
+    "Donner +{amount} de force à {target} pour ce piratage",
+  actionRollCardStrengthForRun:
+    "Lancer un D6 pour {target} : +{amount} de force sur {threshold}–6 pour ce piratage",
+  actionBoostCardStrengthForEncounter:
+    "Donner à {target} +{amount} de force garantie pour cette rencontre",
+  actionRollCardStrengthForEncounter:
+    "Lancer un D6 pour {target} : +{amount} de force sur {threshold}–6 pour cette rencontre",
   actionJackOut: "Déconnecter",
   actionDeclineRez: "Ne pas activer",
   actionContinueToApproach: "Passer à l’approche",
