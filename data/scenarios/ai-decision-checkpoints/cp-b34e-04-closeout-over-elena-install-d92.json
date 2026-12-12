@@ -8852,12 +8852,14 @@
   "expectation": {
     "forbiddenActions": [
       {
-        "actionId": "rc.cay.cay"
+        "type": "install_card",
+        "sourceDefinitionId": 49
       }
     ],
     "acceptableActions": [
       {
-        "actionId": "rs.hq"
+        "type": "start_run",
+        "targetServerId": "hq"
       }
     ]
   },

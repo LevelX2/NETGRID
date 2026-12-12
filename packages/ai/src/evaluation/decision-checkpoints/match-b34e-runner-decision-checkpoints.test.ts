@@ -59,12 +59,27 @@ describe("match B34E runner decision checkpoints", () => {
     if (json === productiveD97Json) {
       const state = current.engine.testOnlyGameState;
       for (const definition of [32, 34, 35])
-        RealEngineFixtureBuilder.forState(state).withRunnerProgramInstalled(definition);
+        RealEngineFixtureBuilder.forState(state).withRunnerProgramInstalled(
+          definition,
+        );
       current.engine.stateHash = hashGameState(state);
       current.expectation = { forbiddenActions: [{ type: "draw_card" }] };
       current.source.kind = "synthetic_companion";
     }
-    expectCheckpointToPass(current);
+    const result = expectCheckpointToPass(current);
+    if (json === closeoutNetworkingD102Json) {
+      const networking = result.input.playerView.own.gripOrHq.find(
+        (c) => c.definitionId === 45,
+      )!;
+      expect(result.input.legalActions).toContainEqual(
+        expect.objectContaining({
+          type: "play_event",
+          source: networking.instanceId,
+          costs: [{ clicks: 2, credits: 3 }],
+          payload: expect.objectContaining({ gainCreditsAmount: 9 }),
+        }),
+      );
+    }
   });
 
   it("keeps answer draw available before an urgent remote contest", () => {
@@ -131,7 +146,8 @@ function mutateFixture(
   return result;
 }
 
-function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1): void {
+function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1) {
   const result = runAiDecisionCheckpoint(checkpoint);
   expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+  return result;
 }

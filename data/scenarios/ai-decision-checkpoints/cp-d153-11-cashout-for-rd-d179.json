@@ -13714,7 +13714,9 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "r1.c29e.c29e.activated.441"
+        "type": "activated_card_ability",
+        "sourceDefinitionId": 366,
+        "hostedCreditTakeAmount": 9
       }
     ],
     "planExecution": {
@@ -13725,7 +13727,7 @@
         "credit_bank_cash_out"
       ],
       "requiredAssessmentEvidence": [
-        "runner_credit_bank_cashout_for_click_efficient_liquidity"
+        "runner_credit_bank_complete_known_run_after_cashout"
       ]
     }
   },

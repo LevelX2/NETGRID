@@ -9446,15 +9446,19 @@
   "expectation": {
     "forbiddenActions": [
       {
-        "actionId": "rh.ca1.ca1"
+        "type": "play_event",
+        "sourceDefinitionId": 45
       }
     ],
     "acceptableActions": [
       {
-        "actionId": "rs.hq"
+        "type": "start_run",
+        "targetServerId": "hq"
       },
       {
-        "actionId": "rh.c9l.hq.c9l"
+        "type": "play_event",
+        "sourceDefinitionId": 43,
+        "targetServerId": "hq"
       }
     ]
   },

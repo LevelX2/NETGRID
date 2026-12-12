@@ -63,9 +63,6 @@ describe("match D153 card hint consumer contract", () => {
     const checkpoint = structuredClone(
       checkpointJson,
     ) as unknown as AiDecisionCheckpointV1;
-    checkpoint.expectation.planExecution!.requiredAssessmentEvidence = [
-      "runner_credit_bank_complete_known_run_after_cashout",
-    ];
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
 

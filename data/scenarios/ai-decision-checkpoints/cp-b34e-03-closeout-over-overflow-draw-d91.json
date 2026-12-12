@@ -8832,7 +8832,8 @@
     ],
     "acceptableActions": [
       {
-        "actionId": "rs.hq"
+        "type": "start_run",
+        "targetServerId": "hq"
       }
     ]
   },

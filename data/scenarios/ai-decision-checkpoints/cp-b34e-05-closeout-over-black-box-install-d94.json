@@ -8994,12 +8994,14 @@
   "expectation": {
     "forbiddenActions": [
       {
-        "actionId": "rc.cbd.cbd"
+        "type": "install_card",
+        "sourceDefinitionId": 51
       }
     ],
     "acceptableActions": [
       {
-        "actionId": "rs.hq"
+        "type": "start_run",
+        "targetServerId": "hq"
       }
     ]
   },

@@ -20,6 +20,7 @@ import cashoutForRdD179Json from "../../../../../data/scenarios/ai-decision-chec
 import cashoutForRdD185Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-d153-12-cashout-for-rd-d185.json";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
+import { buildDeckCapabilityProfile } from "../../deck-capabilities";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import {
   buildAiDecisionInput,
@@ -35,7 +36,11 @@ describe("match D153 Runner decision checkpoints", () => {
   it("takes the currently funded R&D route even when the empty bank is unavailable", () => {
     const cp = fixture(releaseRemotePlanD131Json);
     const state = cp.engine.testOnlyGameState;
-    const id = "c29e";
+    const banks = state.runner.rig.resources.filter(
+      (id) => state.cardInstances[id]!.definitionId === 366,
+    );
+    expect(banks).toHaveLength(1);
+    const id = banks[0]!;
     state.runner.rig.resources = state.runner.rig.resources.filter(
       (cardId) => cardId !== id,
     );
@@ -113,6 +118,12 @@ describe("match D153 Runner decision checkpoints", () => {
       });
       expect(payout.ok).toBe(true);
       if (!payout.ok) throw Error("native bank payout rejected");
+      const bank = first.selectedAction!.source!;
+      expect(state.cardInstances[bank]!.definitionId).toBe(366);
+      expect(payout.state.runner.credits - state.runner.credits).toBe(
+        first.selectedAction!.payload?.hostedCreditTakeAmount,
+      );
+      expect(payout.state.runner.clicks).toBe(state.runner.clicks - 1);
       state = payout.state;
       const input = buildAiDecisionInput(state, "runner", {
         difficulty: cp.difficulty,
@@ -122,11 +133,15 @@ describe("match D153 Runner decision checkpoints", () => {
         actionNumber: state.stateVersion,
       });
       // Broker permits only one action on this source in this turn.
-      expect(
-        input.legalActions.some((action) => action.source === "c29e"),
-      ).toBe(false);
+      expect(input.legalActions.some((action) => action.source === bank)).toBe(
+        false,
+      );
+      const remote = input.legalActions.filter(
+        (a) => a.type === "start_run" && a.payload?.serverId === "r1",
+      );
+      expect(remote).toHaveLength(1);
       const fundedTarget = evaluateRunnerRunTargets({ input }).find(
-        (target) => target.actionId === "rs.r1",
+        (target) => target.actionId === remote[0]!.actionId,
       );
       expect(
         fundedTarget,
@@ -144,7 +159,7 @@ describe("match D153 Runner decision checkpoints", () => {
       });
       const next = chooseAiAction(input);
       expect(next).toMatchObject({
-        actionId: "rs.r1",
+        actionId: remote[0]!.actionId,
         fallbackUsed: false,
       });
       expect(next.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
@@ -323,10 +338,7 @@ describe("match D153 Runner decision checkpoints", () => {
       "F02 re-evaluates HQ after observed hand changes at D50",
       releaseHqPlanD50Json,
     ],
-    [
-      "F03 never maps Junkyard BBS as a bank payout at D124",
-      noJunkyardCashoutD124Json,
-    ],
+
     [
       "F04 takes currently funded R&D before staging the remote reserve at D131",
       releaseRemotePlanD131Json,
@@ -347,6 +359,42 @@ describe("match D153 Runner decision checkpoints", () => {
     ],
   ])("satisfies %s", (_label, json) => {
     expectCheckpointToPass(fixture(json));
+  });
+
+  it("F03 excludes the offered Junkyard recovery from bank payouts at D124", () => {
+    const checkpoint = fixture(noJunkyardCashoutD124Json);
+    const result = runAiDecisionCheckpoint(checkpoint);
+    expect(result.ok, result.message).toBe(true);
+    const { input } = result;
+    const recovery = input.legalActions.find(
+      (a) =>
+        a.payload?.cardImplementationEffectKind === "move_top_trash_to_grip",
+    )!;
+    expect(recovery).toMatchObject({
+      type: "activated_card_ability",
+      costs: [{ clicks: 1, credits: 1 }],
+    });
+    expect(input.playerView.own.rig).toContainEqual(
+      expect.objectContaining({
+        definitionId: 377,
+        instanceId: recovery.source,
+      }),
+    );
+    const tools = buildDeckCapabilityProfile({
+      side: input.side,
+      playerView: input.playerView,
+      legalActions: input.legalActions,
+      deckSnapshot: checkpoint.deckSnapshot,
+    }).runner!.economyBankTools;
+    expect(tools.some((t) => t.sourceCardInstanceId === recovery.source)).toBe(
+      false,
+    );
+    const withdrawals = tools.flatMap((t) => t.cashOutActionIds);
+    const offered = input.legalActions.filter(
+      (a) => a.payload?.cardImplementationTakesHostedCredits === true,
+    );
+    expect(offered).toHaveLength(1);
+    expect(withdrawals).toEqual([offered[0]!.actionId]);
   });
 
   it("retains the RD sentry-coverage draw while using the available HQ ICE-removal route at D61", () => {
@@ -410,7 +458,9 @@ describe("match D153 Runner decision checkpoints", () => {
     checkpoint.expectation = {
       acceptableActions: [
         {
-          actionId: "r1.c29d.c29d.activated.441",
+          type: "activated_card_ability",
+          sourceDefinitionId: 366,
+          hostedCreditTakeAmount: 12,
         },
       ],
       planExecution: {
@@ -433,10 +483,13 @@ describe("match D153 Runner decision checkpoints", () => {
       checkpoint.source.findingId = "F08-SAFE-DAMAGE-ACCESS-BOUNDARY";
       const result = runAiDecisionCheckpoint(checkpoint);
       expect(result.ok, result.message).toBe(true);
-      expect(result.selectedAction?.actionId).toBe("rs.r1");
+      expect(result.selectedAction).toMatchObject({
+        type: "start_run",
+        payload: { serverId: "r1" },
+      });
       expect(
         evaluateRunnerRunTargets({ input: result.input }).find(
-          (t) => t.actionId === "rs.r1",
+          (t) => t.actionId === result.selectedAction!.actionId,
         ),
       ).toMatchObject({
         pathCost: 25,
@@ -453,33 +506,6 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
     ok: true,
     errors: [],
   });
-  if (
-    [
-      "cp-d153-11-cashout-for-rd-d179",
-      "cp-d153-12-cashout-for-rd-d185",
-    ].includes(checkpoint.checkpointId)
-  ) {
-    checkpoint.expectation.planExecution!.requiredAssessmentEvidence = [
-      "runner_credit_bank_complete_known_run_after_cashout",
-    ];
-  }
-  if (checkpoint.checkpointId === "cp-d153-07-release-low-value-remote-d131") {
-    // Current native route pricing leaves nine credits after this known
-    // ten-credit R&D path. Neither loading nor installing a bank is required.
-    checkpoint.expectation = {
-      acceptableActions: [{ type: "start_run", targetServerId: "rd" }],
-      planExecution: { acceptablePlanKinds: ["runner.pressure_central"] },
-      runTargets: [
-        {
-          targetServerId: "rd",
-          pathCost: 10,
-          creditsAfterRun: 9,
-          pathPassability: "reachable",
-          recommendation: "run_now",
-        },
-      ],
-    };
-  }
   return checkpoint;
 }
 

@@ -10601,7 +10601,8 @@
   "expectation": {
     "forbiddenActions": [
       {
-        "actionId": "r1.c2bv.c2bv.activated.0"
+        "type": "activated_card_ability",
+        "sourceDefinitionId": 377
       }
     ]
   },

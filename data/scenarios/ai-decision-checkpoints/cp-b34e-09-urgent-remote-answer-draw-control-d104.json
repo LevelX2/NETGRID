@@ -9600,7 +9600,9 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rh.c9l.hq.c9l"
+        "type": "play_event",
+        "sourceDefinitionId": 43,
+        "targetServerId": "hq"
       }
     ],
     "planExecution": {
