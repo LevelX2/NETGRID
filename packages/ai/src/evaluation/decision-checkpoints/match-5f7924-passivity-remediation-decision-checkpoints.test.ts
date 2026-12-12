@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import {
   applyAction,
   hashGameState,
@@ -59,7 +60,29 @@ describe("match 5F7924 passivity remediation checkpoints", () => {
   );
 
   it("uses the final click at D88 for bound score-remote hardening instead of an unsafe draw", () => {
-    expectCheckpointToPass(capacityReleaseD88Json);
+    const result = runAiDecisionCheckpoint(fixture(capacityReleaseD88Json));
+    expect(result.ok, diagnostic(result)).toBe(true);
+    const { action, plan } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      {
+        root: "corp.establish_scoring_remote",
+        executor: "corp.defend_servers",
+      },
+    );
+    expect(result.input.playerView.own.clicks).toBe(1);
+    expect(action).toMatchObject({
+      costs: [{ clicks: 1 }],
+      payload: {
+        placement: "ice",
+        serverId: "new_remote",
+        postInstallRezQuoteComplete: true,
+        postInstallRezQuoteFinalCredits: 5,
+      },
+    });
+    expect(plan.assessmentEvidenceCodes).toContain(
+      `corp_layered_remote_ice_staging:remote:strategic-score-remote:new_remote:${action.actionId}:layers_0:unrezzed_0:rez_gap_0`,
+    );
   });
 
   it("exposes an exact current approached-ICE exchange quote on the layered Archives server", () => {
@@ -156,7 +179,7 @@ function expectCapacityReleaseThenRemoteHardening(value: unknown): void {
     second.input.legalActions.some((action) => action.type === "draw_card"),
     "the cleanup-safe draw remains legal without an invented hardening route",
   ).toBe(true);
-  expect(second.decision.actionId).not.toBe("c8");
+  expect(second.selected.costs).toEqual([{ clicks: 1 }]);
   const final = applyDecision(state, second.decision);
   expect(
     replayEvents(

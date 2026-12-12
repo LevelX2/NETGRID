@@ -14,11 +14,11 @@ import {
 
 describe("latest two Corp matches remediation decision checkpoints", () => {
   it("keeps the original concealed Runner background unquoted", () => {
-    expectConcealedRunnerFutureQuotesClosed(
-      structuredClone(
-        convertScorelineJson,
-      ) as unknown as AiDecisionCheckpointV1,
-    );
+    const original = structuredClone(
+      convertScorelineJson,
+    ) as unknown as AiDecisionCheckpointV1;
+    expectConcealedRunnerFutureQuotesClosed(original);
+    expectCheckpointToPass(original);
   });
   it.each([
     [
@@ -40,18 +40,35 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
   ])("%s", (_label, json) => {
     const checkpoint = fixture(json);
     if (json === convertScorelineJson) {
-      checkpoint.expectation.acceptableActions = [
-        { type: "install_card", targetServerId: "rd", sourceDefinitionId: 448 },
-      ];
-      checkpoint.expectation.planExecution = {
-        acceptablePlanKinds: ["corp.defend_servers"],
-        acceptableCapabilities: ["allocate_server_defense"],
-        requiredAssessmentEvidence: [
-          "engine_certified_global_defense_access_probability_reduced",
+      checkpoint.expectation = {
+        acceptableActions: [
+          {
+            type: "install_card",
+            targetServerId: "rd",
+            sourceDefinitionId: 448,
+          },
         ],
+        planExecution: {
+          acceptablePlanKinds: ["corp.defend_servers"],
+          acceptableCapabilities: ["allocate_server_defense"],
+          requiredAssessmentEvidence: [
+            "engine_certified_global_defense_access_probability_reduced",
+          ],
+        },
       };
     }
     const result = runAiDecisionCheckpoint(checkpoint);
+    if (json === startMatchpointJson) expectHeadquartersLayer(result);
+    if (json === keepScoreRemoteOpenJson) {
+      const matching = result.input.playerView.own.gripOrHq.filter(
+        (c) => c.definitionId === 415,
+      );
+      expect(matching).toHaveLength(1);
+      const agenda = matching[0]!;
+      expect(result.decision?.evidence).toContain(
+        `plan_assessment_evidence:score_plan_requires_effective_ice_draw:agenda:${agenda.instanceId}:r1:r1`,
+      );
+    }
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
   });
 
@@ -114,7 +131,9 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId: "cc.c3kd.r1.c3kd",
+            type: "install_card",
+            sourceDefinitionId: 577,
+            targetServerId: "r1",
           },
         ],
         forbiddenActions: [{ type: "draw_card" }],
@@ -157,7 +176,8 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            type: "install_card", targetServerId: "r1",
+            type: "install_card",
+            targetServerId: "r1",
           },
         ],
         planExecution: {
@@ -194,7 +214,9 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId: "cc.c2rp.rd.c2rp.0",
+            type: "install_card",
+            sourceDefinitionId: 448,
+            targetServerId: "rd",
           },
         ],
         planExecution: {
@@ -231,20 +253,19 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId: "cc.c2qm.hq.c2qm.1",
+            type: "install_card",
+            sourceDefinitionId: 443,
+            targetServerId: "hq",
           },
         ],
         planExecution: {
           acceptablePlanKinds: ["corp.defend_servers"],
           acceptableCapabilities: ["allocate_server_defense"],
-          requiredAssessmentEvidence: [
-            "corp_terminal_central_additional_layer_staging:hq:cc.c2qm.hq.c2qm.1:rez_gap_2",
-          ],
         },
       };
     });
 
-    expectCheckpointToPass(checkpoint);
+    expectHeadquartersLayer(expectCheckpointToPass(checkpoint));
   });
 });
 
@@ -267,7 +288,26 @@ function mutateFixture(
   return result;
 }
 
-function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1): void {
+function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1) {
   const result = runAiDecisionCheckpoint(checkpoint);
   expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+  return result;
+}
+function expectHeadquartersLayer(
+  result: ReturnType<typeof runAiDecisionCheckpoint>,
+) {
+  const action = result.selectedAction!;
+  expect(action).toMatchObject({
+    costs: [{ clicks: 1, credits: 1 }],
+    payload: {
+      placement: "ice",
+      serverId: "hq",
+      postInstallRezQuoteComplete: true,
+      postInstallRezQuoteFinalCredits: 7,
+    },
+  });
+  expect(result.input.playerView.own.credits).toBe(6);
+  expect(result.decision?.evidence).toContain(
+    `plan_assessment_evidence:corp_terminal_central_additional_layer_staging:hq:${action.actionId}:rez_gap_2`,
+  );
 }

@@ -6621,9 +6621,6 @@
       ],
       "acceptableCapabilities": [
         "develop_score_protection"
-      ],
-      "requiredAssessmentEvidence": [
-        "score_protection_staging_install:agenda:ce5:new_remote:new_remote:development_risk_unmodeled_access_path"
       ]
     }
   },

@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { describe, expect, it } from "vitest";
 
@@ -15,7 +16,12 @@ import preserveScoreReserveD52Json from "../../../../../data/scenarios/ai-decisi
 import retainTychoDiscardCfoD97Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-daed3ad-latest-08-retain-tycho-discard-cfo-d97.json";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
-import { applyAction, getPlayerView, hashGameState, replayEvents } from "@netgrid/engine";
+import {
+  applyAction,
+  getPlayerView,
+  hashGameState,
+  replayEvents,
+} from "@netgrid/engine";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { readCorpAgendaInstallRiskProjection } from "../../corp/defense/agenda-install-risk-projection";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -38,18 +44,6 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
     // Liche needs 14 credits; 12 credits and three actions can fund it.
     // The rejected extra HQ installation would leave at most 13 credits.
     const checkpoint = fixture(sameTurnScoreD34Json);
-    checkpoint.expectation = {
-      acceptableActions: [
-        {
-          actionId: "cp.c37y.r1.c37y",
-        },
-      ],
-      forbiddenActions: [{ type: "draw_card" }],
-      planExecution: {
-        acceptablePlanKinds: ["corp.economy"],
-        acceptableCapabilities: ["develop_or_convert_corp_economy"],
-      },
-    };
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
     // The available closeout spends 12 on Consultants before gaining 5.
@@ -58,10 +52,28 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
     expect(paths.length).toBeGreaterThan(0);
     for (const path of paths)
       expect(path).toMatchObject({ creditsRequired: 12, clicksRequired: 2 });
+    const { root, action } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      { root: "corp.defend_servers", executor: "corp.economy" },
+    );
+    const rd = result.input.playerView.servers.find((s) => s.id === "rd")!;
+    const protectedIce = rd.ice.filter((c) => c.definitionId === 466);
+    expect(protectedIce).toHaveLength(1);
+    const ice = protectedIce[0]!;
+    expect(ice).toMatchObject({
+      rezzed: false,
+      effectiveRezCostQuote: { complete: true, finalCredits: 14 },
+    });
+    expect(result.input.playerView.own).toMatchObject({
+      credits: 12,
+      clicks: 3,
+    });
+    expect(action.costs).toEqual([{ credits: 0 }]);
     expect(result.decision?.evidence).toEqual(
       expect.arrayContaining([
-        "plan_priority_delegated_from:penw02zfrkklof54c2nuye5att",
-        "plan_assessment_evidence:corp_terminal_central_rez_reserve_required:rd:c2vq:gap_2",
+        `plan_priority_delegated_from:${root.instanceId}`,
+        `plan_assessment_evidence:corp_terminal_central_rez_reserve_required:rd:${ice.instanceId}:gap_2`,
       ]),
     );
     expect(
@@ -85,6 +97,19 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
   ])("%s", (_label, json) => {
     const result = runAiDecisionCheckpoint(fixture(json));
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+    if (json === bindNewRemoteD20Json) {
+      const matching = result.input.playerView.own.gripOrHq.filter(
+        (c) => c.definitionId === 416,
+      );
+      expect(matching).toHaveLength(1);
+      const agenda = matching[0]!;
+      expect(result.decision?.evidence).toContain(
+        `plan_assessment_evidence:score_plan_requires_effective_ice_draw:agenda:${agenda.instanceId}:r1:r1`,
+      );
+      expect(result.decision?.evidence).not.toContain(
+        `plan_assessment_evidence:score_plan_requires_effective_ice_draw:agenda:${agenda.instanceId}:r2:r2`,
+      );
+    }
   });
 
   it("keeps score material in HQ when the overflow remote has no certified protection", () => {
@@ -97,15 +122,20 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
         removeFromAllZones(state, id);
         state.corp.archives.push(id);
         Object.assign(state.cardInstances[id]!, {
-          zone: { side: "corp", zone: "archives" }, faceup: true, rezzed: false,
+          zone: { side: "corp", zone: "archives" },
+          faceup: true,
+          rezzed: false,
         });
       }
     checkpoint.engine.stateHash = hashGameState(state);
     checkpoint.expectation = {
       contractKind: "correctness",
-      forbiddenActions: getPlayerView(state, "corp").own.gripOrHq
-        .filter((card) => card.type === "agenda")
-        .map((card) => ({ type: "install_card", sourceDefinitionId: card.definitionId! })),
+      forbiddenActions: getPlayerView(state, "corp")
+        .own.gripOrHq.filter((card) => card.type === "agenda")
+        .map((card) => ({
+          type: "install_card",
+          sourceDefinitionId: card.definitionId!,
+        })),
       planExecution: {
         acceptablePlanKinds: ["corp.economy", "corp.defend_servers"],
       },
@@ -162,12 +192,14 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
       });
       expect(current.decisionDebug?.planFirstDecision).toMatchObject({
         rootPlanInstanceId: parent,
-        selectedPlan: action.payload?.placement === "ice"
-          ? {
-              moduleId: "corp.defend_servers", parentInstanceId: parent,
-              parentNeedId: `score-protection:${score.dedupeKey}`,
-            }
-          : { moduleId: "corp.score_agenda", instanceId: parent },
+        selectedPlan:
+          action.payload?.placement === "ice"
+            ? {
+                moduleId: "corp.defend_servers",
+                parentInstanceId: parent,
+                parentNeedId: `score-protection:${score.dedupeKey}`,
+              }
+            : { moduleId: "corp.score_agenda", instanceId: parent },
         route: {
           actionId: action.actionId,
           stateVersion: version,
@@ -191,29 +223,59 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
     expect(hashGameState(replay.state)).toBe(hashGameState(second.state));
   });
 
-  it.each([0, 1])("binds the certified D89 scoring action to its current agenda and fort with %s extra credits", (extraCredit) => {
-    const checkpoint = fixture(continueTychoD89Json);
-    const state = checkpoint.engine.testOnlyGameState;
-    state.corp.credits += extraCredit;
-    checkpoint.engine.stateHash = hashGameState(state);
-    checkpoint.source.kind = "synthetic_companion";
-    checkpoint.expectation = {
-      acceptableActions: [{ type: "install_card" }],
-      planExecution: { acceptablePlanKinds: ["corp.score_agenda"], acceptableCapabilities: ["install_score_agenda"] },
-    };
-    const result = runAiDecisionCheckpoint(checkpoint);
-    expect(result.ok, result.message).toBe(true);
-    const action = result.selectedAction!, pf = result.decision!.decisionDebug!.planFirstDecision!;
-    const source = result.input.playerView.own.gripOrHq.find(c => c.instanceId === action.source)!;
-    expect(source.type).toBe("agenda");
-    const quote = readCorpAgendaInstallRiskProjection(result.input, action);
-    expect(quote).toMatchObject({ complete: true, agendaCardId: action.source, targetServerId: action.payload!.serverId, stateVersion: state.stateVersion });
-    expect(pf.selectedPlan).toMatchObject({ instanceId: pf.rootPlanInstanceId, dedupeKey: `agenda:${action.source}:${action.payload!.serverId}` });
-    expect(pf.route).toMatchObject({ actionId: action.actionId, stateVersion: state.stateVersion, planInstanceId: pf.rootPlanInstanceId });
-    const installed = applyAction(state, { matchId: state.matchId, side: "corp", actionId: action.actionId, clientKnownStateVersion: state.stateVersion });
-    if (!installed.ok) throw Error(installed.error.message);
-    expect(installed.state.corp.servers.find(s => s.id === action.payload!.serverId)!.root).toContain(action.source);
-  });
+  it.each([0, 1])(
+    "binds the certified D89 scoring action to its current agenda and fort with %s extra credits",
+    (extraCredit) => {
+      const checkpoint = fixture(continueTychoD89Json);
+      const state = checkpoint.engine.testOnlyGameState;
+      state.corp.credits += extraCredit;
+      checkpoint.engine.stateHash = hashGameState(state);
+      checkpoint.source.kind = "synthetic_companion";
+      checkpoint.expectation = {
+        acceptableActions: [{ type: "install_card" }],
+        planExecution: {
+          acceptablePlanKinds: ["corp.score_agenda"],
+          acceptableCapabilities: ["install_score_agenda"],
+        },
+      };
+      const result = runAiDecisionCheckpoint(checkpoint);
+      expect(result.ok, result.message).toBe(true);
+      const action = result.selectedAction!,
+        pf = result.decision!.decisionDebug!.planFirstDecision!;
+      const source = result.input.playerView.own.gripOrHq.find(
+        (c) => c.instanceId === action.source,
+      )!;
+      expect(source.type).toBe("agenda");
+      const quote = readCorpAgendaInstallRiskProjection(result.input, action);
+      expect(quote).toMatchObject({
+        complete: true,
+        agendaCardId: action.source,
+        targetServerId: action.payload!.serverId,
+        stateVersion: state.stateVersion,
+      });
+      expect(pf.selectedPlan).toMatchObject({
+        instanceId: pf.rootPlanInstanceId,
+        dedupeKey: `agenda:${action.source}:${action.payload!.serverId}`,
+      });
+      expect(pf.route).toMatchObject({
+        actionId: action.actionId,
+        stateVersion: state.stateVersion,
+        planInstanceId: pf.rootPlanInstanceId,
+      });
+      const installed = applyAction(state, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId: action.actionId,
+        clientKnownStateVersion: state.stateVersion,
+      });
+      if (!installed.ok) throw Error(installed.error.message);
+      expect(
+        installed.state.corp.servers.find(
+          (s) => s.id === action.payload!.serverId,
+        )!.root,
+      ).toContain(action.source);
+    },
+  );
 
   it.each([
     ["rezzes the materially taxing Haunting Inquisition", rezHauntingD78Json],

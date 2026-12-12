@@ -6322,20 +6322,24 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "cc.c2kd.r1.c2kd"
+        "type": "rez_card",
+        "sourceDefinitionId": 521,
+        "targetServerId": "r1"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "corp.score_agenda"
+        "corp.economy"
       ],
       "acceptableCapabilities": [
-        "install_score_agenda"
-      ],
-      "requiredAssessmentEvidence": [
-        "corp_same_turn_score_conversion:install_score_target"
+        "develop_or_convert_corp_economy"
       ]
-    }
+    },
+    "forbiddenActions": [
+      {
+        "type": "draw_card"
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

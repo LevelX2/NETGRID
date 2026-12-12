@@ -10520,7 +10520,9 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "cc.c2rp.new_remote.c2rp"
+        "type": "install_card",
+        "sourceDefinitionId": 448,
+        "targetServerId": "new_remote"
       }
     ],
     "planExecution": {
@@ -10529,9 +10531,6 @@
       ],
       "acceptableCapabilities": [
         "improve_remote_protection_path"
-      ],
-      "requiredAssessmentEvidence": [
-        "corp_layered_remote_ice_staging:remote:strategic-score-remote:new_remote:cc.c2rp.new_remote.c2rp:layers_0:unrezzed_0:rez_gap_0"
       ]
     }
   },

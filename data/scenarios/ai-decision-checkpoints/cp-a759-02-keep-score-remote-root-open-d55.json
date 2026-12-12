@@ -7670,7 +7670,9 @@
   "expectation": {
     "forbiddenActions": [
       {
-        "actionId": "cc.c3kd.r1.c3kd"
+        "type": "install_card",
+        "sourceDefinitionId": 577,
+        "targetServerId": "r1"
       }
     ],
     "planExecution": {
@@ -7679,11 +7681,13 @@
       ],
       "acceptableCapabilities": [
         "develop_score_protection"
-      ],
-      "requiredAssessmentEvidence": [
-        "score_plan_requires_effective_ice_draw:agenda:c2kd:r1:r1"
       ]
-    }
+    },
+    "acceptableActions": [
+      {
+        "type": "draw_card"
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",
