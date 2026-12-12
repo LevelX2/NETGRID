@@ -1,3 +1,4 @@
+import path from "node:path";
 import { readFileSync } from "node:fs";
 import { configDefaults, defineConfig } from "vitest/config";
 
@@ -15,12 +16,21 @@ export default defineConfig({
       },
       {
         test: { name: "bundled", include: bundled },
-        resolve: {
-          alias: Object.entries(aliases).map(([id, replacement]) => ({
-            find: new RegExp("^" + RegExp.escape(id) + "$"),
-            replacement,
-          })),
-        },
+        plugins: [
+          {
+            name: "netgrid-ai-test-imports",
+            enforce: "pre",
+            resolveId(id, importer) {
+              if (id.startsWith("@netgrid/")) return aliases[id];
+              if (!importer || !id.startsWith(".")) return;
+              const base = path
+                .resolve(path.dirname(importer), id)
+                .replaceAll("\\", "/")
+                .replace(/\.[jt]s$/, "");
+              return aliases[base + ".ts"] ?? aliases[base + "/index.ts"];
+            },
+          },
+        ],
       },
     ],
   },

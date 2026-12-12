@@ -1,4 +1,4 @@
-import { globSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 
@@ -7,31 +7,74 @@ import ts from "typescript";
 export function aiTestImports(root) {
   const imports = new Set();
   const tests = [];
+  const entries = new Map();
+  const engine = path.resolve(root, "../engine/src") + path.sep;
+  const shared = path.resolve(root, "../shared/src") + path.sep;
+  const engineFixtures = path.join(engine, "test-fixtures") + path.sep;
+  const workspaceTests = path.resolve(root, "../../tests") + path.sep;
+  const isFixture = (file) =>
+    file.startsWith(engineFixtures) || file.startsWith(workspaceTests);
+  const local = path.join(root, "src") + path.sep;
   const sources = new Set();
   const parents = new Map();
-  for (const relative of globSync("src/**/*.ts", { cwd: root })) {
-    const file = path.resolve(root, relative);
-    if (file.endsWith(".test.ts")) tests.push(file);
+  const files = new Set(
+    globSync("src/**/*.ts", { cwd: root }).map((relative) =>
+      path.resolve(root, relative),
+    ),
+  );
+  // Visit imported helpers too. The Set schedules each dependency only once.
+  for (const file of files) {
+    const isTestModule =
+      isFixture(file) || /\.test(?:-support)?\.ts$/.test(file);
+    if (file.startsWith(local) && file.endsWith(".test.ts")) tests.push(file);
     const code = readFileSync(file, "utf8");
-    if (/\bvi\b|\bspyOn\b/.test(code)) sources.add(file);
+    if (
+      /\bvi\b|\bspyOn\b/.test(code) ||
+      (!isTestModule && /import\.meta|__dirname|__filename/.test(code))
+    )
+      sources.add(file);
     for (const { fileName } of ts.preProcessFile(code, true, true)
       .importedFiles) {
       if (fileName.startsWith("@netgrid/")) imports.add(fileName);
       if (!fileName.startsWith(".") || fileName.endsWith(".json")) continue;
       const target = path.resolve(path.dirname(file), fileName);
-      if (!target.startsWith(path.join(root, "src") + path.sep)) {
+      const base = target.replace(/\.[jt]s$/, "");
+      const external =
+        target.startsWith(engine) ||
+        target.startsWith(shared) ||
+        target.startsWith(workspaceTests);
+      if (!target.startsWith(local) && !external) {
         sources.add(file);
         continue;
       }
-      const base = target.replace(/\.[jt]s$/, "");
-      for (const key of [base + ".ts", path.join(base, "index.ts")]) {
-        if (!parents.has(key)) parents.set(key, []);
-        parents.get(key).push(file);
+      const entry = [base + ".ts", path.join(base, "index.ts")].find(
+        (candidate) =>
+          external ? existsSync(candidate) : files.has(candidate),
+      );
+      if (!entry || /\.(test|spec)\.ts$/.test(entry)) {
+        sources.add(file);
+        continue;
+      }
+      if (!parents.has(entry)) parents.set(entry, []);
+      parents.get(entry).push(file);
+
+      // Keep tests and support code in Vitest, including fixture-relative URLs.
+      if (isFixture(entry)) {
+        files.add(entry);
+      } else if (isTestModule && !/\.test(?:-support)?\.ts$/.test(entry)) {
+        if (!entries.has(file)) entries.set(file, []);
+        entries.get(file).push(entry);
       }
     }
   }
   for (const file of sources) {
     for (const parent of parents.get(file) ?? []) sources.add(parent);
+  }
+  for (const [file, dependencies] of entries) {
+    if (!sources.has(file)) {
+      for (const entry of dependencies)
+        imports.add(entry.replaceAll("\\", "/"));
+    }
   }
   const bundled = tests
     .filter((file) => !sources.has(file))

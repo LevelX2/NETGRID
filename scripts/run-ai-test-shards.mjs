@@ -52,7 +52,7 @@ if (failed.length === 0) {
 }
 
 async function bundleDependencies(outdir, imports) {
-  const entries = imports.map((id) => [id.replaceAll("/", "_"), id]);
+  const entries = imports.map((id, index) => ["module-" + index, id]);
   await build({
     absWorkingDir: aiPackageRoot,
     entryPoints: Object.fromEntries(entries),
