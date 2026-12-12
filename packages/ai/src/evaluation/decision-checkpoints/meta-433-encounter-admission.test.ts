@@ -1,4 +1,5 @@
-import { planInstanceIdForProposal } from "../../plans/plan-instance";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+
 import { expect, it } from "vitest";
 import zeroRemote from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-433-g8-d206.json";
 import zeroCentral from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-433-g9-d535.json";
@@ -24,31 +25,55 @@ function fixture(capture: unknown) {
   return input;
 }
 
+function expectEncounter(
+  input: AiDecisionInputWithDeckCapabilities,
+  serverId: "hq" | "rd" | "r1",
+) {
+  const { root, executor, action, plan } = expectCurrentPlanBinding(
+    input,
+    chooseAiAction(input),
+    {
+      root:
+        serverId === "r1" ? "runner.contest_remote" : "runner.pressure_central",
+      target: { kind: "server", id: serverId },
+      executor: "runner.convert_run_window",
+    },
+  );
+  const run = input.playerView.run!;
+  expect(run.attackedServerId).toBe(serverId);
+  expect(executor).toMatchObject({
+    parentInstanceId: root.instanceId,
+    target: { kind: "window", id: "run:" + run.runId },
+  });
+  expect(plan.route).toMatchObject({
+    capabilityId: "convert_active_run_window",
+  });
+  return action;
+}
+
 it.each([
-  [zeroRemote, "p1p4xezjcxov79rno40lq3f7rv", "205"],
-  [zeroCentral, "pa90fufw9vc5bkshp96ztlryxl", "532"],
+  ["r1", zeroRemote, 150, 2],
+  ["rd", zeroCentral, 138, 1],
 ] as const)(
-  "retains the paid ETR route beside certified zero Core damage",
-  (capture, root, run) => {
+  "retains the paid ETR route beside certified zero Core damage on %s",
+  (serverId, capture, breakerId, credits) => {
     const input = fixture(capture);
-    const action = input.legalActions.find(
-      (a) => a.type === "break_subroutine" && a.payload?.subroutineIndex === 1,
+    const ice = input.playerView.run!.encounteredIce!;
+    expect(ice.effectiveRunQuote!.subroutines).toMatchObject([
+      { type: "do_damage", damageType: "core", amount: 0 },
+      { type: "end_the_run" },
+    ]);
+    const breaker = input.playerView.own.rig!.find(
+      (c) => c.definitionId === breakerId,
     )!;
-    expect(chooseAiAction(input)).toMatchObject({
-      actionId: action.actionId,
-      fallbackUsed: false,
-      decisionDebug: {
-        planFirstDecision: {
-          rootPlanInstanceId: root,
-          leafExecutorInstanceId: planInstanceIdForProposal({ moduleId: "runner.convert_run_window", dedupeKey: `run:${run}` }),
-          selectedStep: {
-            planInstanceId: planInstanceIdForProposal({ moduleId: "runner.convert_run_window", dedupeKey: `run:${run}` }),
-          },
-          route: {
-            actionId: action.actionId,
-            stateVersion: input.playerView.stateVersion,
-          },
-        },
+    expect(expectEncounter(input, serverId)).toMatchObject({
+      type: "break_subroutine",
+      source: breaker.instanceId,
+      costs: [{ credits }],
+      payload: {
+        breakerId: breaker.instanceId,
+        iceId: ice.instanceId,
+        subroutineIndex: 1,
       },
     });
   },
@@ -72,23 +97,14 @@ it("configures a breaker using its available run credit without changing ownersh
   const input = fixture(subtype);
   expect(input.playerView.own.credits).toBe(0);
   expect(input.playerView.run?.badPublicityCredits).toBe(1);
-  const action = input.legalActions.find(
-    (a) =>
-      a.type === "trigger_ability" && a.payload?.selectedSubtype === "sentry",
-  )!;
-  expect(action).toBeDefined();
-  expect(chooseAiAction(input)).toMatchObject({
-    actionId: action.actionId,
-    fallbackUsed: false,
-    decisionDebug: {
-      planFirstDecision: {
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        leafExecutorInstanceId: "p9nq3th84rzczoifkpb1su8kxw",
-        route: {
-          actionId: action.actionId,
-          stateVersion: input.playerView.stateVersion,
-        },
-      },
+  const fubar = input.playerView.own.rig!.find((c) => c.definitionId === 146)!;
+  expect(expectEncounter(input, "hq")).toMatchObject({
+    type: "trigger_ability",
+    source: fubar.instanceId,
+    payload: {
+      runnerAbility: "change_icebreaker_subtype",
+      cardId: fubar.instanceId,
+      selectedSubtype: "sentry",
     },
   });
 });
@@ -96,6 +112,10 @@ it("configures a breaker using its available run credit without changing ownersh
 it("does not promise a paid subtype continuation when the run pool is empty", () => {
   const input = fixture(subtype);
   input.playerView.run!.badPublicityCredits = 0;
-  const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("r5.0");
+  expect(expectEncounter(input, "hq")).toMatchObject({
+    type: "continue_run",
+    source: "game_rule",
+    costs: [],
+    payload: { encounterContinue: true, encounterWillEndRun: true },
+  });
 });

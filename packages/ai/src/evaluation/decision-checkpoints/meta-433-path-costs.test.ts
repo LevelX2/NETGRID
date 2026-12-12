@@ -145,7 +145,18 @@ it.each([tollCapture, zeroCapture])(
       (action) => action.actionId === decision.actionId,
     );
     expect(selected).toBeDefined();
-    expect(selected!.actionId).not.toBe("rs.rd");
+    const rd = input.legalActions.filter(
+      (a) =>
+        a.type === "start_run" &&
+        a.source === "basic_action" &&
+        a.payload?.serverId === "rd",
+    );
+    expect(rd).toHaveLength(1);
+    expect(rd[0]).toMatchObject({
+      costs: [{ clicks: 1 }],
+      expiresAtStateVersion: input.playerView.stateVersion,
+    });
+    expect(selected!.actionId).not.toBe(rd[0]!.actionId);
     const plan = decision.decisionDebug!.planFirstDecision!;
     const owner = plan.selectedPlan!.instanceId;
     expect([

@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-409-zero-damage-break-d456.json";
@@ -14,7 +15,8 @@ describe("meta 409 zero-damage encounter purpose", () => {
     "preserves the run owner with ETR already broken=%s",
     (etrBroken) => {
       const capture = structuredClone(checkpoint);
-      const input = capture.input as unknown as AiDecisionInputWithDeckCapabilities;
+      const input =
+        capture.input as unknown as AiDecisionInputWithDeckCapabilities;
       const zeroBreak = input.legalActions.find(
         (a) =>
           a.type === "break_subroutine" && a.payload?.subroutineIndex === 0,
@@ -28,18 +30,18 @@ describe("meta 409 zero-damage encounter purpose", () => {
       // covered by encounter-actions.test.ts.
       zeroBreak.payload!.breakSubroutinePurpose =
         "zero_damage_no_secondary_effect";
-      let expected = etrBreak.actionId;
+      let expected = etrBreak;
       if (etrBroken) {
         input.legalActions = input.legalActions.filter((a) => a !== etrBreak);
         const continuation = input.legalActions.find(
           (a) => a.type === "continue_run",
         )!;
-        continuation.actionId =
-          "r5.0";
+        // The companion offers only the unresolved damage subroutine.
+        continuation.actionId = "r5.0";
         continuation.payload!.encounterWillEndRun = false;
         continuation.payload!.unbrokenSubroutineCount = 1;
         continuation.encounterSubroutineIds = ["0"];
-        expected = continuation.actionId;
+        expected = continuation;
       }
       resetResidentPlanPortfolioMemory();
       restoreAiRuntimeCheckpoint(
@@ -48,29 +50,54 @@ describe("meta 409 zero-damage encounter purpose", () => {
         capture.runtime as AiRuntimeCheckpointV1,
       );
       const decision = chooseAiAction(input as AiDecisionInput);
-      expect(decision).toMatchObject({
-        actionId: expected,
-        fallbackUsed: false,
-        reasonCode: "plan_first.runner.convert_run_window",
-        decisionDebug: {
-          planFirstDecision: {
-            rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-            leafExecutorInstanceId:
-              "pd3ud8dnm4rxa0w40uezulqgby",
-            selectedStep: {
-              planInstanceId: "pd3ud8dnm4rxa0w40uezulqgby",
-            },
-            route: {
-              actionId: expected,
-              capabilityId: "convert_active_run_window",
-            },
-          },
-        },
+      const {
+        root,
+        executor,
+        action: chosen,
+        plan,
+      } = expectCurrentPlanBinding(input, decision, {
+        root: "runner.contest_remote",
+        target: { kind: "server", id: "r1" },
+        executor: "runner.convert_run_window",
       });
-      expect(
-        input.legalActions.find((a) => a.actionId === decision.actionId)
-          ?.expiresAtStateVersion,
-      ).toBe(input.playerView.stateVersion);
+      const run = input.playerView.run!;
+      expect(run.attackedServerId).toBe("r1");
+      expect(executor).toMatchObject({
+        parentInstanceId: root.instanceId,
+        target: { kind: "window", id: "run:" + run.runId },
+      });
+      expect(plan).toMatchObject({
+        selectedStep: { parentInstanceId: root.instanceId },
+        route: { capabilityId: "convert_active_run_window" },
+      });
+
+      expect(decision.reasonCode).toBe("plan_first.runner.convert_run_window");
+      expect(chosen.actionId).toBe(expected.actionId);
+      expect(run.encounteredIce!.effectiveRunQuote!.subroutines).toMatchObject([
+        { type: "do_damage", amount: 0 },
+        { type: "end_the_run" },
+      ]);
+      if (etrBroken) {
+        expect(chosen).toMatchObject({
+          type: "continue_run",
+          source: "game_rule",
+          costs: [],
+          payload: { encounterContinue: true, encounterWillEndRun: false },
+          encounterSubroutineIds: ["0"],
+        });
+      } else {
+        const ice = run.encounteredIce!;
+        expect(ice.definitionId).toBe(79);
+        expect(chosen).toMatchObject({
+          type: "break_subroutine",
+          costs: [{ credits: 2 }],
+          payload: {
+            iceId: ice.instanceId,
+            breakerId: chosen.source,
+            subroutineIndex: 1,
+          },
+        });
+      }
     },
   );
 });

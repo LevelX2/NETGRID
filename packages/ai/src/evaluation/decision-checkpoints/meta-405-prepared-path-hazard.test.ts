@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-405-prepared-path-hazard-d293.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -27,7 +28,9 @@ it.each([false, true])(
       runtime,
     );
     const remote = evaluateRunnerRunTargets({ input }).find(
-      (r) => r.actionId === "rs.r1",
+      (r) =>
+        r.targetServerId === "r1" &&
+        r.runActionProjection.sourceKind === "basic_action",
     )!;
     expect(remote.routeQuote?.preRunPreparation).toBeUndefined();
     expect(remote.visibleTraceTagHazardUnavoidable).toBe(false);
@@ -37,7 +40,25 @@ it.each([false, true])(
         status: "blocked",
         creditGap: 2,
       });
-      const eventRunId = "rh.czd.hq.czd.221";
+      const allHands = input.playerView.own.gripOrHq.find(
+        (c) => c.definitionId === 159,
+      )!;
+      const event = input.legalActions.find(
+        (a) =>
+          a.type === "play_event" &&
+          a.source === allHands.instanceId &&
+          a.payload?.serverId === "hq",
+      )!;
+      expect(event).toMatchObject({
+        costs: [{ clicks: 1, credits: 3 }],
+        payload: {
+          cardId: allHands.instanceId,
+          noNoisyBreakers: true,
+          runnerEventRun: true,
+        },
+        expiresAtStateVersion: input.playerView.stateVersion,
+      });
+      const eventRunId = event.actionId;
       const targets = evaluateRunnerRunTargets({ input });
       const eventRun = targets.find((target) => target.actionId === eventRunId);
       expect(eventRun).toMatchObject({
@@ -49,7 +70,7 @@ it.each([false, true])(
           (candidate) => candidate.actionId === eventRunId,
         )?.whyNot,
       ).toContain("run_route_excluded:post_run_credit_floor");
-      expect(decision.actionId).toBe("rs.hq");
+      expectBasicRun(input, decision, "hq");
       const central = targets.find(
         (target) => target.actionId === decision.actionId,
       )!;
@@ -60,35 +81,11 @@ it.each([false, true])(
       });
       expect(central.visibleIceHazardPenalty).toBe(0);
       expect(central.creditsAfterRun).toBe(5);
-      expect(decision.fallbackUsed).toBe(false);
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        leafExecutorInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        selectedPlan: { moduleId: "runner.pressure_central" },
-        route: {
-          actionId: decision.actionId,
-          stateVersion: input.playerView.stateVersion,
-        },
-      });
-      expect(
-        input.legalActions.some(
-          (action) =>
-            action.actionId === decision.actionId &&
-            action.expiresAtStateVersion === input.playerView.stateVersion,
-        ),
-      ).toBe(true);
       return;
     }
     expect(remote.prerunReserveQuote?.status).toBe("satisfied");
-    expect(decision.actionId).toBe("rs.r1");
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      leafExecutorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      route: {
-        actionId: decision.actionId,
-        stateVersion: input.playerView.stateVersion,
-      },
-    });
+    expectBasicRun(input, decision, "r1");
+    expect(decision.actionId).toBe(remote.actionId);
   },
 );
 
@@ -104,7 +101,9 @@ it("retains the native last-chance contest without an obsolete rig investment to
     runtime,
   );
   const remote = evaluateRunnerRunTargets({ input }).find(
-    (target) => target.actionId === "rs.r1",
+    (target) =>
+      target.targetServerId === "r1" &&
+      target.runActionProjection.sourceKind === "basic_action",
   )!;
   expect(remote.visibleTraceTagHazardUnavoidable).toBe(false);
   expect(remote.prerunReserveQuote).toMatchObject({
@@ -115,9 +114,32 @@ it("retains the native last-chance contest without an obsolete rig investment to
   });
   const decision = chooseAiAction(input);
   expect(decision.actionId).toBe(remote.actionId);
-  expect(decision.fallbackUsed).toBe(false);
-  expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
-    actionId: remote.actionId,
-    stateVersion: input.playerView.stateVersion,
-  });
+  expectBasicRun(input, decision, "r1");
 });
+
+function expectBasicRun(
+  input: AiDecisionInputWithDeckCapabilities,
+  decision: ReturnType<typeof chooseAiAction>,
+  serverId: "hq" | "r1",
+) {
+  const { root, executor, action, plan } = expectCurrentPlanBinding(
+    input,
+    decision,
+    {
+      root:
+        serverId === "hq" ? "runner.pressure_central" : "runner.contest_remote",
+      target: { kind: "server", id: serverId },
+    },
+  );
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(plan.selectedPlan).toMatchObject({
+    instanceId: root.instanceId,
+    moduleId: root.moduleId,
+  });
+  expect(action).toMatchObject({
+    type: "start_run",
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
+    payload: { serverId },
+  });
+}

@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import fixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-411-run-boundary-d166.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -19,7 +20,11 @@ function capture() {
 describe("meta 411 future damage belongs to the creating run", () => {
   it("continues the real event-started contest after bypassing the source", () => {
     const { input, runtime } = capture();
-    expect(input.playerView.run?.runId).toBe(165);
+    expect(input.eventTail.at(-1)).toMatchObject({
+      type: "play_event",
+      stateVersionAfter: input.playerView.run!.runId,
+      publicPayload: { cardDefinitionId: 306 },
+    });
     expect(runnerFutureEncounterDamageJackOutAssessment(input)).toBeUndefined();
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(
@@ -28,14 +33,32 @@ describe("meta 411 future damage belongs to the creating run", () => {
       runtime,
     );
     const result = chooseAiAction(input, { runnerTurnPlannerMode: "cutover" });
-    expect(result.actionId).toBe("r5");
-    expect(result.fallbackUsed).toBe(false);
-    expect(input.legalActions.some((a) => a.actionId === result.actionId)).toBe(
-      true,
-    );
-    expect(result.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      leafExecutorInstanceId: "p9nnwdbo834fc41tab1fat3xiu",
+    const {
+      root,
+      executor,
+      action: chosen,
+      plan,
+    } = expectCurrentPlanBinding(input, result, {
+      root: "runner.contest_remote",
+      target: { kind: "server", id: "r1" },
+      executor: "runner.convert_run_window",
+    });
+    const run = input.playerView.run!;
+    expect(run.attackedServerId).toBe("r1");
+    expect(executor).toMatchObject({
+      parentInstanceId: root.instanceId,
+      target: { kind: "window", id: "run:" + run.runId },
+    });
+    expect(plan).toMatchObject({
+      selectedStep: { parentInstanceId: root.instanceId },
+      route: { capabilityId: "convert_active_run_window" },
+    });
+    expect(run.phase).toBe("movement");
+    expect(chosen).toMatchObject({
+      type: "continue_run",
+      source: "game_rule",
+      costs: [],
+      timingPoint: "run.jack_out_window",
     });
   });
 
@@ -47,7 +70,9 @@ describe("meta 411 future damage belongs to the creating run", () => {
   ])("uses the Engine run identity for a %s origin", (type) => {
     const { input } = capture();
     for (const events of [input.eventTail, input.playerView.publicEvents]) {
-      const origin = events.find((e) => e.stateVersionAfter === 165)!;
+      const origin = events.find(
+        (e) => e.stateVersionAfter === input.playerView.run!.runId,
+      )!;
       origin.type = type;
       origin.publicPayload!.actionType = type;
     }
@@ -71,10 +96,10 @@ describe("meta 411 future damage belongs to the creating run", () => {
         ),
     )!;
     const current = structuredClone(original);
-    current.eventId = 167;
-    current.stateVersionBefore = 165;
-    current.stateVersionAfter = 166;
-    input.playerView.stateVersion = 166;
+    current.eventId = input.eventTail.at(-1)!.eventId + 1;
+    current.stateVersionBefore = input.playerView.stateVersion;
+    current.stateVersionAfter = current.stateVersionBefore + 1;
+    input.playerView.stateVersion = current.stateVersionAfter;
     input.eventTail.push(current);
     expect(runnerFutureEncounterDamageJackOutAssessment(input)).toMatchObject({
       sourceDefinitionId: 454,
