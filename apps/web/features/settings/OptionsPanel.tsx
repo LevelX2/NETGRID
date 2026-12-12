@@ -1,3 +1,4 @@
+import { BoardLayoutSettings } from "../game-board/BoardLayout";
 import {
   Activity,
   CircleHelp,
@@ -1312,30 +1313,33 @@ function GameplaySettings({
         </div>
       ) : null}
       {section === "display" ? (
-        <div className="handPlacementSettings">
-          <span className="settingsTitle">{t("handPlacement.title")}</span>
-          <div
-            className="segmented"
-            role="group"
-            aria-label={t("handPlacement.title")}
-            aria-describedby="hand-placement-help"
-          >
-            {(["board", "desktop"] as const).map((placement) => (
-              <button
-                key={placement}
-                className={handPlacement === placement ? "active" : ""}
-                aria-pressed={handPlacement === placement}
-                onClick={() => onHandPlacement(placement)}
-                type="button"
-              >
-                {t(`handPlacement.${placement}`)}
-              </button>
-            ))}
+        <>
+          <BoardLayoutSettings />
+          <div className="handPlacementSettings">
+            <span className="settingsTitle">{t("handPlacement.title")}</span>
+            <div
+              className="segmented"
+              role="group"
+              aria-label={t("handPlacement.title")}
+              aria-describedby="hand-placement-help"
+            >
+              {(["board", "desktop"] as const).map((placement) => (
+                <button
+                  key={placement}
+                  className={handPlacement === placement ? "active" : ""}
+                  aria-pressed={handPlacement === placement}
+                  onClick={() => onHandPlacement(placement)}
+                  type="button"
+                >
+                  {t(`handPlacement.${placement}`)}
+                </button>
+              ))}
+            </div>
+            <p className="settingsHelp" id="hand-placement-help">
+              {t("handPlacement.help")}
+            </p>
           </div>
-          <p className="settingsHelp" id="hand-placement-help">
-            {t("handPlacement.help")}
-          </p>
-        </div>
+        </>
       ) : null}
       {section === "display" ? (
         <p className="settingsHelp">{t("displayHelp")}</p>

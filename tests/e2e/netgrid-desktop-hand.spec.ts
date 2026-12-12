@@ -254,3 +254,101 @@ test("every card and shortcut remains reachable in a densely overlapped hand", a
   await expect.poll(withinViewport).toBe(true);
   await expectBoardClearsHand(page);
 });
+
+test("portrait phone uses a temporary playmat, hand and decisions without changing desktop preferences", async ({
+  browser,
+  page: corp,
+}) => {
+  const ctx = await browser.newContext({ viewport: desktop });
+  try {
+    const runner = await ctx.newPage();
+    await corp.setViewportSize(desktop);
+    const join = await createHumanVsHumanLobby(corp, "phone-board", "corp");
+    await joinHumanVsHumanLobby(runner, join);
+    await readyAndWaitForActive(corp, runner);
+    for (const page of [corp, runner]) {
+      await openHandOptions(page);
+      await page
+        .getByRole("button", { name: "Spielmatte", exact: true })
+        .click();
+      await page.getByRole("checkbox", { name: /Kurzinfos/ }).check();
+      await page
+        .getByRole("button", { name: "Am unteren Fensterrand" })
+        .click();
+      await returnToGame(page);
+      await expect(page.locator(".fortColumns")).toBeVisible();
+      await expect(page.locator(".handValues")).toBeVisible();
+      await expect(page.locator(".desktopHandPanel")).toBeVisible();
+      const count = await page
+        .locator(".desktopHandPanel")
+        .getByTestId("known-card")
+        .count();
+      expect(count).toBeGreaterThan(0);
+      await openHandOptions(page);
+      await page
+        .getByRole("button", { name: "Klassisch", exact: true })
+        .click();
+      await returnToGame(page);
+      await expect(page.locator(".fortColumns")).toHaveCount(0);
+      const key = "netgrid.gameplaySettings.v1";
+      const initial = await page.evaluate(
+        (key) => localStorage.getItem(key),
+        key,
+      );
+      for (const width of [600, 390, 360, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        const bar = page.locator(".phoneBoardBar");
+        await expect(bar).toBeVisible();
+        await expect(page.locator(".fortColumns")).toBeVisible();
+        await expect(
+          page.locator(".desktopHandPanel,.runnerGripZone,.corpHqHandPanel"),
+        ).toHaveCount(0);
+        const hand = bar.getByRole("button", { name: /^Hand / });
+        if ((await hand.getAttribute("aria-expanded")) === "false")
+          await hand.click();
+        await expect(bar.getByTestId("known-card")).toHaveCount(count);
+        await expect(bar.getByTestId("known-card").first()).toBeVisible();
+        await expect(
+          bar.getByRole("button", { name: "Aktionen", exact: true }),
+        ).toBeVisible();
+        await bar
+          .getByRole("button", { name: "Aktionen", exact: true })
+          .click();
+        await expect(bar.locator(".phoneDecision")).toBeVisible();
+        await expect(bar.locator(".phoneHand")).toBeHidden();
+        await bar.getByRole("button", { name: "Chronik", exact: true }).click();
+        await expect(bar.locator(".phoneLog")).toBeVisible();
+        await bar.getByRole("button", { name: "Rig", exact: true }).click();
+        await expect(bar.locator(".phoneLog")).toHaveCount(0);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(width);
+      }
+      for (const [width, height] of [
+        [601, 844],
+        [740, 360],
+        [1024, 768],
+        [1180, 640],
+        [1181, 639],
+        [1181, 640],
+        [1366, 768],
+        [1920, 1080],
+      ] as const) {
+        await page.setViewportSize({ width, height });
+        await expect(page.locator(".phoneBoardBar,.fortColumns")).toHaveCount(
+          0,
+        );
+        await expect(page.locator(".desktopHandPanel")).toHaveCount(
+          width >= 1181 && height >= 640 ? 1 : 0,
+        );
+      }
+      await page.setViewportSize(desktop);
+      await expect(page.locator(".desktopHandPanel")).toBeVisible();
+      expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(
+        initial,
+      );
+    }
+  } finally {
+    await ctx.close();
+  }
+});

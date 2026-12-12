@@ -2,7 +2,12 @@
 
 import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
 
-import { type SelectionId } from "../../lib/presented-player-view";
+import {
+  visibleServerCards,
+  type SelectionId,
+} from "../../lib/presented-player-view";
+import { FortColumns, FortContents } from "./FortColumns";
+import { useBoardLayout } from "./BoardLayout";
 import { Route } from "lucide-react";
 import {
   useLayoutEffect,
@@ -21,7 +26,6 @@ import {
   runPositionStatusLabel,
   serverBoardRows,
   localizedServerDisplayLabel,
-  showInstalledCorpState,
   type ActionContext,
 } from "../../app/action-board-ui";
 import { IcePositionBadge } from "../cards/CardBadges";
@@ -130,7 +134,7 @@ export function ActiveServerGrid({
 }) {
   const t = useTranslations("Board.servers");
   const cardPresentationsById = useCatalogCardPresentations();
-  const locale = useLocale();
+  const locale = normalizeActionPresentationLocale(useLocale());
   const cardActionLabel = useBoardCardActionLabel(view);
   const { archivePercent } = useCardScaleSettings();
   const archiveLaneStyle = {
@@ -162,9 +166,21 @@ export function ActiveServerGrid({
   }) =>
     `lane ${lane.kind === "ice" ? "iceLane" : "rootLane"}${lane.kind === "ice" && lane.cards.length >= 7 ? " scrollableIceLane" : ""}`;
 
-  return (
+  const { columns } = useBoardLayout();
+  const rows = serverBoardRows(view.servers, columns ? "runner" : view.side);
+  const servers = rows.flatMap((row) => row.servers);
+  const choice = view.pendingChoice;
+  const isCandidate = (card: VisibleCard) => {
+    const props = fieldChoiceCardProps(card);
+    return Boolean(props.onSelect || props.choiceShortcut);
+  };
+  const choiceForts =
+    columns && choice?.side === view.side && choice.minSelections > 0
+      ? servers.filter((s) => visibleServerCards(s).some(isCandidate))
+      : [];
+  const grid = (
     <div className="serverGrid">
-      {serverBoardRows(view.servers, view.side).map((row) =>
+      {(columns ? [{ kind: "columns", servers }] : rows).map((row) =>
         row.servers.length > 0 ? (
           <div
             className={`serverRow ${row.kind}`}
@@ -174,7 +190,7 @@ export function ActiveServerGrid({
             {row.servers.map((server) => {
               const zoneLabel = localizedServerDisplayLabel(
                 server.id,
-                normalizeActionPresentationLocale(locale),
+                locale,
               );
               const countLabel =
                 server.id === "hq"
@@ -211,7 +227,8 @@ export function ActiveServerGrid({
               const isOpponentCorpHq =
                 view.side === "runner" && server.id === "hq";
               const showOwnHqHand = isOwnCorpHq && !desktopHandEnabled;
-              const isCorpHqComposite = showOwnHqHand || isOpponentCorpHq;
+              const isCorpHqComposite =
+                !columns && (showOwnHqHand || isOpponentCorpHq);
               const opponentCorpHqCount = isOpponentCorpHq
                 ? Math.max(0, Math.floor(view.opponent.handCount))
                 : 0;
@@ -228,39 +245,17 @@ export function ActiveServerGrid({
                   owner: "corp",
                 }),
               );
-              const serverCollapsed = boardZoneCollapsedFor(
-                `corp:${server.id}`,
-              );
-              const renderLaneCards = (lane: {
+              const serverCollapsed =
+                !(
+                  columns &&
+                  (view.run?.attackedServerId === server.id ||
+                    choiceForts.includes(server))
+                ) && boardZoneCollapsedFor(`corp:${server.id}`);
+              const renderCards = (lane: {
                 kind: "ice" | "root";
                 label: "ICE" | "Root";
                 cards: VisibleCard[];
               }) => {
-                if (server.id === "archives" && lane.kind === "root") {
-                  return (
-                    <ArchivesDualStackLane
-                      viewerSide={view.side}
-                      visibleCards={lane.cards}
-                      totalArchivesCount={
-                        view.side === "runner"
-                          ? (view.opponent.discardCount ?? lane.cards.length)
-                          : lane.cards.length
-                      }
-                      emptyLabel={lane.label}
-                      collapsed={false}
-                      displayMode={cardDisplayMode}
-                      selectedContext={selectedActionContext}
-                      actionDisabled={actionDisabled}
-                      cardActionsFor={cardActionsFor}
-                      actionLabelForAction={cardActionLabel}
-                      fieldChoiceCardProps={fieldChoiceCardProps}
-                      onAction={onAction}
-                      onFocus={onFocus}
-                      onActionContextSelect={onActionContextSelect}
-                      enrichCard={enrichCard}
-                    />
-                  );
-                }
                 if (lane.cards.length === 0) {
                   return (
                     <span
@@ -283,10 +278,7 @@ export function ActiveServerGrid({
                       compact
                       displayMode={cardDisplayMode}
                       hiddenSide="corp"
-                      installedCorpCard={showInstalledCorpState(
-                        server.id,
-                        lane.kind,
-                      )}
+                      installedCorpCard
                       selected={
                         selectedActionContext?.kind === "card" &&
                         selectedActionContext.id === card.instanceId
@@ -347,12 +339,111 @@ export function ActiveServerGrid({
                   );
                 });
               };
+              const renderLaneCards = (
+                lane: Parameters<typeof renderCards>[0],
+              ) => {
+                if (lane.kind === "ice") return renderCards(lane);
+                const isArchive = server.id === "archives";
+                const archive = isArchive ? (
+                  <ArchivesDualStackLane
+                    viewerSide={view.side}
+                    visibleCards={lane.cards}
+                    totalArchivesCount={
+                      view.side === "runner"
+                        ? (view.opponent.discardCount ?? lane.cards.length)
+                        : lane.cards.length
+                    }
+                    emptyLabel={lane.label}
+                    collapsed={false}
+                    displayMode={cardDisplayMode}
+                    selectedContext={selectedActionContext}
+                    actionDisabled={actionDisabled}
+                    cardActionsFor={cardActionsFor}
+                    actionLabelForAction={cardActionLabel}
+                    fieldChoiceCardProps={fieldChoiceCardProps}
+                    onAction={onAction}
+                    onFocus={onFocus}
+                    onActionContextSelect={onActionContextSelect}
+                    enrichCard={enrichCard}
+                  />
+                ) : null;
+                const installed = isArchive
+                  ? (server.archivesInstalledRoot ?? [])
+                  : lane.cards;
+                const installedCards = renderCards({
+                  ...lane,
+                  cards: installed,
+                });
+                const onlyChoiceHere =
+                  choiceForts.length === 1 &&
+                  choiceForts[0] === server &&
+                  !server.ice.some(isCandidate);
+                const installedChoice =
+                  onlyChoiceHere && installed.some(isCandidate);
+                const discardChoice =
+                  onlyChoiceHere && isArchive && lane.cards.some(isCandidate);
+                const discardCount =
+                  view.side === "runner"
+                    ? view.opponent.discardCount
+                    : view.own.heapOrArchives.length;
+                return (
+                  <>
+                    {isArchive &&
+                      (columns && discardCount > 0 ? (
+                        <FortContents
+                          label={zoneLabel}
+                          count={discardCount}
+                          archive
+                          style={serverLaneStyle}
+                          autoChoice={
+                            discardChoice && !installedChoice
+                              ? choice?.choiceId
+                              : undefined
+                          }
+                        >
+                          {archive}
+                        </FortContents>
+                      ) : (
+                        archive
+                      ))}
+                    {columns && installed.length > 2 ? (
+                      <FortContents
+                        label={zoneLabel}
+                        count={installed.length}
+                        style={serverLaneStyle}
+                        autoChoice={
+                          installedChoice && !discardChoice
+                            ? choice?.choiceId
+                            : undefined
+                        }
+                        preview={installed
+                          .slice(0, installed.length > 4 ? 3 : 4)
+                          .map((card) => (
+                            <CardView
+                              key={card.instanceId}
+                              card={enrichCard(card)}
+                              compact
+                              displayMode={cardDisplayMode}
+                              hiddenSide="corp"
+                              installedCorpCard
+                            />
+                          ))}
+                      >
+                        {installedCards}
+                      </FortContents>
+                    ) : (
+                      (!isArchive || installed.length > 0) && installedCards
+                    )}
+                  </>
+                );
+              };
               return (
                 <article
                   className={`server ${isCorpHqComposite ? "corpHqServer" : ""} ${serverCollapsed ? "serverCollapsed" : ""} ${serverHighlighted(activeHighlight, server.id) ? "cueHighlight" : ""} ${activeRunTargetIds.includes(server.id) ? "activeRunTarget" : ""} ${selectedActionContext?.kind === "server" && selectedActionContext.id === server.id ? "selectedActionSource" : ""}`}
                   key={server.id}
                   data-testid="server"
                   data-server-id={server.id}
+                  style={columns ? serverLaneStyle : undefined}
                 >
                   <div className="serverLayout">
                     <div className="serverLead">
@@ -398,6 +489,7 @@ export function ActiveServerGrid({
                           )}
                           data-testid="server-run-action"
                           data-server-id={server.id}
+                          style={columns ? serverLaneStyle : undefined}
                         >
                           <span className="serverRunGlyph" aria-hidden="true">
                             <RunIcon size={14} />
@@ -443,7 +535,7 @@ export function ActiveServerGrid({
                               : "pairedServerLanes"
                           }
                         >
-                          {showOwnHqHand ? (
+                          {showOwnHqHand && !columns ? (
                             <>
                               <div
                                 className={`corpHqHandPanel ${zoneHighlighted(activeHighlight, view.side, "hq") ? "cueHighlightSoft" : ""}`}
@@ -452,9 +544,13 @@ export function ActiveServerGrid({
                                 <ActiveHandCards
                                   view={view}
                                   actionDisabled={actionDisabled}
-                                  playableHandHighlightEnabled={playableHandHighlightEnabled}
+                                  playableHandHighlightEnabled={
+                                    playableHandHighlightEnabled
+                                  }
                                   selectedActionContext={selectedActionContext}
-                                  selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
+                                  selectedDiscardOptionIdSet={
+                                    selectedDiscardOptionIdSet
+                                  }
                                   handCardsStyle={handCardsStyle}
                                   cardDisplayMode={cardDisplayMode}
                                   cardActionsFor={cardActionsFor}
@@ -465,7 +561,9 @@ export function ActiveServerGrid({
                                   onAction={onAction}
                                   onFocus={onFocus}
                                   onActionContextSelect={onActionContextSelect}
-                                  corpScoreAreaCards={scoreAreaCardsBySide("corp")}
+                                  corpScoreAreaCards={scoreAreaCardsBySide(
+                                    "corp",
+                                  )}
                                 />
                               </div>
                               <ServerLanes
@@ -476,7 +574,7 @@ export function ActiveServerGrid({
                                 wrapForCorpHq
                               />
                             </>
-                          ) : isOpponentCorpHq ? (
+                          ) : isOpponentCorpHq && !columns ? (
                             <>
                               <div
                                 className={`corpHqHandPanel corpOpponentHqHandPanel ${zoneHighlighted(activeHighlight, view.side, "hq") ? "cueHighlightSoft" : ""}`}
@@ -555,6 +653,49 @@ export function ActiveServerGrid({
         ) : null,
       )}
     </div>
+  );
+  if (!columns) return grid;
+  return (
+    <>
+      <FortColumns view={view} servers={servers} style={boardLaneStyle}>
+        {grid}
+      </FortColumns>
+      {view.side === "corp" && !desktopHandEnabled && (
+        <div
+          className={
+            zoneHighlighted(activeHighlight, view.side, "hq")
+              ? "fortBoardHand cueHighlightSoft"
+              : "fortBoardHand"
+          }
+        >
+          <strong>
+            {localizedServerDisplayLabel("hq", locale)} ·{" "}
+            {t("handCount", {
+              count: view.own.gripOrHq.length,
+              limit: view.own.maxHandSize,
+            })}
+          </strong>
+          <ActiveHandCards
+            view={view}
+            actionDisabled={actionDisabled}
+            playableHandHighlightEnabled={playableHandHighlightEnabled}
+            selectedActionContext={selectedActionContext}
+            selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
+            handCardsStyle={handCardsStyle}
+            cardDisplayMode={cardDisplayMode}
+            cardActionsFor={cardActionsFor}
+            enrichCard={enrichCard}
+            discardOptionForCard={discardOptionForCard}
+            toggleDiscardOption={toggleDiscardOption}
+            fieldChoiceCardProps={fieldChoiceCardProps}
+            onAction={onAction}
+            onFocus={onFocus}
+            onActionContextSelect={onActionContextSelect}
+            corpScoreAreaCards={scoreAreaCardsBySide("corp")}
+          />
+        </div>
+      )}
+    </>
   );
 }
 

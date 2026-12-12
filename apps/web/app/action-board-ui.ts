@@ -7,6 +7,7 @@ import {
   optionBidAmount,
   optionPresentation,
   optionServer,
+  visibleServerCards,
   type SelectionId,
 } from "../lib/presented-player-view";
 import type { AccessPresentationId } from "./access-reveal-ui";
@@ -622,7 +623,11 @@ export function iceModifierBadgesForServer(
 function serverHasRezzedTesseractFortConstruction(
   server: PlayerView["servers"][number],
 ): boolean {
-  return server.root.some(
+  return (
+    server.id === "archives"
+      ? (server.archivesInstalledRoot ?? [])
+      : server.root
+  ).some(
     (card) =>
       card.known &&
       card.rezzed === true &&
@@ -4457,7 +4462,7 @@ function visibleFieldCards(view: PlayerView): VisibleCard[] {
   return [
     ...(view.own.rig ?? []),
     ...(view.opponent.rig ?? []),
-    ...view.servers.flatMap((server) => [...server.ice, ...server.root]),
+    ...view.servers.flatMap(visibleServerCards),
     ...(view.run?.approachedIce ? [view.run.approachedIce] : []),
     ...(view.run?.encounteredIce ? [view.run.encounteredIce] : []),
   ];
@@ -4554,7 +4559,7 @@ function visibleCardsForChoiceInfo(view: PlayerView): Map<string, VisibleCard> {
       ...(view.opponent.discardCards ?? []),
       ...view.opponent.scoreArea,
       ...(view.opponent.rig ?? []),
-      ...view.servers.flatMap((server) => [...server.ice, ...server.root]),
+      ...view.servers.flatMap(visibleServerCards),
       ...(view.specialZones?.setAside ?? []),
       ...(view.specialZones?.removedFromGame ?? []),
       ...(view.run?.approachedIce ? [view.run.approachedIce] : []),
@@ -7479,7 +7484,7 @@ function visibleActionCards(view: PlayerView): VisibleCard[] {
     ...(view.own.rig ?? []),
     ...view.opponent.scoreArea,
     ...(view.opponent.rig ?? []),
-    ...view.servers.flatMap((server) => [...server.ice, ...server.root]),
+    ...view.servers.flatMap(visibleServerCards),
     ...(view.run?.approachedIce ? [view.run.approachedIce] : []),
     ...(view.run?.encounteredIce ? [view.run.encounteredIce] : []),
     ...(view.run?.accessedCard ? [view.run.accessedCard] : []),

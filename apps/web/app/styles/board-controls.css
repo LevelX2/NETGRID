@@ -1,0 +1,236 @@
+.boardPanel:has(.fortColumns) .runnerGripHeapLayout > .runnerRigZone {
+  order: -1;
+}
+.boardPanel:has(.fortColumns) .runnerGripHeapLayout > .runnerGripZone {
+  order: 6;
+}
+.boardPanel:has(.fortColumns) .runnerRigZone:not(.sideZoneFrameCountOnly) {
+  flex-basis: 100%;
+  width: 100%;
+}
+.boardPanel:has(.fortColumns) .opponentRunnerBoardStrip {
+  flex-direction: column;
+  align-items: stretch;
+}
+.boardPanel:has(.fortColumns) .opponentRunnerBoardStrip > .runnerRigZone {
+  order: 5;
+  flex-basis: auto;
+}
+.boardPanel:has(.fortColumns)
+  .opponentRunnerBoardStrip
+  > .runnerOpponentZonesStrip {
+  flex-basis: auto;
+}
+.boardPanel:has(.fortColumns) .runnerRigZone .rigGroupsTrack {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: flex-start;
+}
+.boardPanel:has(.fortColumns) .opponentRunnerBoardStrip .rigGroupsTrack {
+  flex-wrap: wrap-reverse;
+}
+.boardPanel:has(.fortColumns) .runnerRigZone .rigGroupHorizontal {
+  max-width: 100%;
+  min-width: 0;
+}
+.boardPanel:has(.fortColumns) .runnerRigZone .rigGroupCards {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.sidePanel > .runTimelineOverlay,
+.phoneDecision > .runTimelineOverlay {
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+  pointer-events: auto;
+}
+.sidePanel .runTimeline.overlay,
+.phoneDecision .runTimeline.overlay {
+  max-height: none;
+  animation: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.sidePanel .runTimelineDragHandle,
+.phoneDecision .runTimelineDragHandle {
+  cursor: default;
+  touch-action: auto;
+}
+.desktopHandPanel[data-details] .handValues,
+.desktopHandPanel[data-details] .handContext {
+  align-self: center;
+  text-align: center;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 650;
+  padding: 9px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  display: none;
+}
+@media (min-width: 1350px) {
+  .desktopHandPanel[data-details] {
+    grid-template-columns: 176px minmax(0, 1fr) 176px;
+    gap: 0 12px;
+    max-width: calc(100% - 24px);
+  }
+  .desktopHandPanel[data-details] .desktopHandCount,
+  .desktopHandPanel[data-details] .desktopHandCards {
+    grid-column: 2;
+    max-width: 1120px;
+  }
+  .desktopHandPanel[data-details] .handValues,
+  .desktopHandPanel[data-details] .handContext {
+    display: block;
+    grid-row: 1;
+  }
+  .desktopHandPanel[data-details] .handValues {
+    grid-column: 1;
+  }
+  .desktopHandPanel[data-details] .handContext {
+    grid-column: 3;
+  }
+}
+.phoneBoard .main[data-testid="active-game"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px;
+  min-width: 0;
+}
+.phoneBoard .main > .boardPanel {
+  order: -1;
+  gap: 6px;
+  width: 100%;
+}
+.phoneBoard .main > .sidePanel {
+  position: static;
+  min-width: 0;
+  max-width: 100%;
+}
+.phoneBoard .main > .boardPanel .runnerRigZone {
+  scroll-margin-block: 28dvh;
+}
+.phoneBarSpace {
+  flex: none;
+}
+.phoneBoardBar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 150;
+  padding: 6px max(6px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 24px #0003;
+}
+.phoneBoardBar nav {
+  display: grid;
+  grid-template-columns: 1.35fr 0.75fr 1fr 1.15fr;
+  gap: 4px;
+}
+.phoneBoardBar nav .button {
+  min-height: 44px;
+  min-width: 0;
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  padding: 4px;
+  justify-content: center;
+}
+.phoneBoardBar nav .button[aria-expanded="true"] {
+  border-color: var(--runner);
+  background: color-mix(in srgb, var(--runner) 14%, var(--panel));
+}
+.phoneBoardBar nav .button[data-required] {
+  border-color: var(--run-active-border);
+  font-weight: bold;
+}
+.phoneHand,
+.phoneDecision,
+.phoneLog {
+  max-height: calc(var(--phone-visible-height, 100dvh) * 0.52);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-bottom: 6px;
+  scroll-padding-block: 6px;
+}
+.phoneBoardBar [hidden] {
+  display: none;
+}
+.phoneHand {
+  max-height: calc(var(--phone-visible-height, 100dvh) * 0.38);
+}
+.phoneHandCards {
+  display: flex;
+  width: fit-content;
+  gap: 8px;
+  padding: 6px;
+  margin-inline: auto;
+}
+.phoneHandCards > .cardSlot {
+  width: var(--cards-min-width);
+  flex: none;
+}
+.phoneBoardBar .phoneHandCards .cardActionMarker,
+.phoneBoardBar .phoneHandCards .cardDiscardShortcut,
+.phoneBoardBar .phoneHandCards .cardChoiceShortcut,
+.phoneBoard .fortColumns .lane .cardActionMarker,
+.phoneBoard .fortColumns .lane .cardChoiceShortcut {
+  min-width: 34px;
+  min-height: 34px;
+}
+.phoneBoardBar .phoneDecision .section,
+.phoneBoardBar .phoneLog .section {
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px;
+}
+.phoneBoard .boardPanel .zoneBoardSection {
+  padding: 5px;
+}
+.phoneBoard .boardPanel .clockCluster {
+  gap: 4px;
+}
+.phoneBoard .fortNav {
+  position: sticky;
+  top: var(--fort-nav-top, 0px);
+  z-index: 20;
+  background: var(--panel);
+  padding-block: 4px;
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+.phoneBoard .fortNav select {
+  min-width: 0;
+  max-width: 46%;
+  font-size: 13px;
+}
+.phoneBoard .fortNav .fortRunLink {
+  font-size: 13px;
+  flex: 1;
+  padding: 5px;
+  justify-content: center;
+}
+.phoneBoard .fortColumns .iceCardSlot,
+.phoneBoard .fortColumns .server {
+  scroll-margin-block: 18dvh;
+}
+.phoneBoard .fortColumns .serverRunButton {
+  min-width: 34px;
+}
+.phoneBoard .fortColumns .serverLeadBottom button {
+  min-width: 28px;
+  min-height: 32px;
+}
+.phoneBoard .phoneDecision .actionButton {
+  min-height: 42px;
+}
+.phoneBoard .phoneLog .chronicleEntry {
+  overflow-wrap: anywhere;
+}

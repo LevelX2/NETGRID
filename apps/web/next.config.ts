@@ -29,6 +29,8 @@ if (releaseBuild && !releaseCardIndex)
   throw new Error("release_card_index_required");
 
 const nextConfig: NextConfig = {
+  // Leave the bottom edge free for hand and decision controls in development.
+  devIndicators: { position: "top-left" },
   distDir: process.env.NETGRID_NEXT_DIST_DIR ?? ".next",
   ...(releaseBuild
     ? { output: "standalone" as const, outputFileTracingRoot: repositoryRoot }

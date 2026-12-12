@@ -440,7 +440,15 @@ import {
   type FieldChoiceCardProps,
 } from "../features/game-board/RunnerBoardStrips";
 import { ActiveHandCards } from "../features/game-board/ActiveHandCards";
-import { DesktopHand, useDesktopHandEnabled } from "../features/game-board/DesktopHand";
+import { PhoneBoardBar } from "../features/game-board/PhoneBoardBar";
+import {
+  BoardLayoutContext,
+  usePhoneBoard,
+} from "../features/game-board/BoardLayout";
+import {
+  DesktopHand,
+  useDesktopHandEnabled,
+} from "../features/game-board/DesktopHand";
 import { ActiveServerGrid } from "../features/game-board/ActiveServerGrid";
 import { ActiveRunnerZoneBoard } from "../features/game-board/ActiveRunnerZoneBoard";
 import { ScoredAgendaActions } from "../features/game-board/ScoredAgendaActions";
@@ -971,6 +979,18 @@ export default function Page() {
   const [resourceStripMode, setResourceStripMode] =
     useState<ResourceStripMode>("auto");
   const [handPlacement, setHandPlacement] = useState<HandPlacement>("board");
+  const phone = usePhoneBoard();
+  const [preferColumns, setColumns] = useState(false);
+  const [handInfo, setHandInfo] = useState(false);
+  const columns = phone || preferColumns;
+  const boardLayout = {
+    phone,
+    columns,
+    preferColumns,
+    handInfo,
+    setColumns,
+    setHandInfo,
+  };
   const desktopHandEnabled = useDesktopHandEnabled(handPlacement === "desktop");
   const [actionPanelMode, setActionPanelMode] =
     useState<ActionPanelMode>("docked");
@@ -1796,6 +1816,8 @@ export default function Page() {
           resourceStripMode?: unknown;
           actionPanelMode?: unknown;
           handPlacement?: unknown;
+          fortColumns?: unknown;
+          handInfo?: unknown;
           aiDecisionDebugOverlayEnabled?: unknown;
           exposedCardHighlightEnabled?: unknown;
           playableHandHighlightEnabled?: unknown;
@@ -1825,6 +1847,8 @@ export default function Page() {
         );
         setActionPanelMode(normalizeActionPanelMode(parsed.actionPanelMode));
         setHandPlacement(normalizeHandPlacement(parsed.handPlacement));
+        setColumns(parsed.fortColumns === true);
+        setHandInfo(parsed.handInfo === true);
       } catch {
         removeLocalStorageKey(GAMEPLAY_SETTINGS_STORAGE_KEY);
       }
@@ -1846,6 +1870,8 @@ export default function Page() {
         resourceStripMode,
         actionPanelMode,
         handPlacement,
+        fortColumns: preferColumns,
+        handInfo,
         aiDecisionDebugOverlayEnabled,
         exposedCardHighlightEnabled,
         playableHandHighlightEnabled,
@@ -1862,6 +1888,8 @@ export default function Page() {
     resourceStripMode,
     actionPanelMode,
     handPlacement,
+    preferColumns,
+    handInfo,
     aiDecisionDebugOverlayEnabled,
     exposedCardHighlightEnabled,
     playableHandHighlightEnabled,
@@ -2511,7 +2539,11 @@ export default function Page() {
   const isHumanVsHuman = playMode === "human_vs_human";
   const isHumanVsAi = playMode === "human_vs_ai";
   const isAiVsAiMatch = session?.mode === "ai_vs_ai";
+  const phoneBoard = phone && !isAiVsAiMatch;
+  const [phoneLog, setPhoneLog] = useState(false);
   const showDesktopHand = desktopHandEnabled && !isAiVsAiMatch;
+  const handOutsideBoard = showDesktopHand || phoneBoard;
+  const inlineRun = phoneBoard || (columns && actionPanelMode === "docked");
   const humanOpponentIsAi = isHumanVsAiMatchMode(session?.mode);
   const effectiveStartMatchFormat = matchFormat;
   const aiTurnPresentation = effectiveAiTurnPresentation(payload);
@@ -3174,7 +3206,7 @@ export default function Page() {
       statusPanels.querySelectorAll(".sideStatusPanel > .stats"),
     );
     let animationFrame = 0;
-    const topOffset = topbarStickyEnabled ? topbarHeightPx : 0;
+    const topOffset = topbarStickyEnabled && !phoneBoard ? topbarHeightPx : 0;
     const updateVisibility = () => {
       animationFrame = 0;
       const resourceRowsBottom = Math.max(
@@ -3200,6 +3232,7 @@ export default function Page() {
     activeMatchIsGame,
     payload?.matchId,
     resourceStripMode,
+    phoneBoard,
     topbarHeightPx,
     topbarStickyEnabled,
   ]);
@@ -3250,6 +3283,7 @@ export default function Page() {
     activeMatchIsGame &&
     !matchEnded &&
     activeView &&
+    !phoneBoard &&
     actionPanelMode === "floating" &&
     (!activeView.run || floatingPanelNeededDuringRun),
   );
@@ -3385,13 +3419,16 @@ export default function Page() {
   const effectiveAgendaTarget = activeView?.agendaPointsToWin ?? 7;
   const resourceStripVisible =
     resourceStripMode === "on" ||
-    (resourceStripMode === "auto" && !statusPanelsVisible);
+    (resourceStripMode === "auto" && (phoneBoard || !statusPanelsVisible));
   const activeMatchClassName = [
     "app",
     "activeMatch",
-    topbarStickyEnabled ? "" : "topbarStickyDisabled",
+    topbarStickyEnabled && !phoneBoard ? "" : "topbarStickyDisabled",
     cyberspaceBackgroundEnabled ? "cyberspaceBackgroundEnabled" : "",
-    actionPanelMode === "floating" ? "actionPanelFloatingMode" : "",
+    !phoneBoard && actionPanelMode === "floating"
+      ? "actionPanelFloatingMode"
+      : "",
+    phoneBoard ? "phoneBoard" : "",
     `resourceStrip-${resourceStripMode}`,
     resourceStripVisible ? "resourceStripVisible" : "",
   ]
@@ -6238,8 +6275,13 @@ export default function Page() {
     [boardCardScale],
   );
 
+  const provideBoardLayout = (children: ReactNode) => (
+    <BoardLayoutContext.Provider value={boardLayout}>
+      {children}
+    </BoardLayoutContext.Provider>
+  );
   if (!session || !payload || !activeView) {
-    return (
+    return provideBoardLayout(
       <CardScaleSettingsContext.Provider
         value={{
           tooltipPercent: cardTooltipScalePercent,
@@ -6853,11 +6895,145 @@ export default function Page() {
             </CardTooltipSettingsContext.Provider>
           </CardImagePreferenceContext.Provider>
         </CatalogCardPresentationsProvider>
-      </CardScaleSettingsContext.Provider>
+      </CardScaleSettingsContext.Provider>,
     );
   }
 
-  return (
+  const handRequired = Boolean(
+    phoneBoard &&
+    activeView.pendingChoice?.side === activeView.side &&
+    activeView.pendingChoice.minSelections > 0 &&
+    activeView.own.gripOrHq.some((card) => {
+      const props = fieldChoiceCardProps(card);
+      return (
+        discardOptionForCard(card) || props.choiceShortcut || props.onSelect
+      );
+    }),
+  );
+  const bottomHand = (
+    <ActiveHandCards
+      desktop={showDesktopHand}
+      phone={phoneBoard}
+      view={activeView}
+      actionDisabled={actionInputDisabled}
+      playableHandHighlightEnabled={playableHandHighlightEnabled}
+      selectedActionContext={selectedActionContext}
+      selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
+      handCardsStyle={handCardsStyle}
+      cardDisplayMode={cardDisplayMode}
+      cardActionsFor={cardActionsFor}
+      enrichCard={enrichCard}
+      discardOptionForCard={discardOptionForCard}
+      toggleDiscardOption={toggleDiscardOption}
+      fieldChoiceCardProps={fieldChoiceCardProps}
+      corpScoreAreaCards={scoreAreaCardsBySide("corp")}
+      onAction={submitAction}
+      onFocus={focusCard}
+      onActionContextSelect={selectActionCard}
+    />
+  );
+  const logContent = (
+    <>
+      <CardPreviewPanel
+        card={enrichedPreviewCard}
+        displayMode={cardDisplayMode}
+        collapsed={cardPreviewCollapsed}
+        onCollapsed={updateCardPreviewCollapsed}
+        {...(previewHiddenSide ? { hiddenSide: previewHiddenSide } : {})}
+      />
+      <ChroniclePanel
+        events={payload.playerView.publicEvents}
+        turnContextEvents={payload.playerView.publicEvents}
+        side={payload.side}
+        cardDetailsById={catalogDetailsById}
+        cardDetailRequests={catalogDetailRequests}
+        cardPresentationsById={catalogCardPresentationsById}
+        cardPresentationStatus={presentationIndexStatus}
+        displayMode={cardDisplayMode}
+        detailMode={chronicleDetailMode}
+        cardLanguage={cardLanguage}
+        onFocusCard={focusCard}
+      />
+    </>
+  );
+  const runWindow =
+    activeMatchIsGame &&
+    !matchEnded &&
+    activeView.run &&
+    !(inlineRun && activeView.pendingChoice) ? (
+      <RunTimelineOverlay
+        inline={inlineRun}
+        view={activeView}
+        legalActions={payload.playerView.legalActions}
+        runActions={runActions}
+        cardDetailsById={catalogDetailsById}
+        actionDisabled={actionInputDisabled}
+        highlighted={activeCueHighlight?.kind === "run"}
+        corpRunAutoPassActive={corpRunAutoPassActive}
+        onAction={submitAction}
+        onChoiceOption={submitChoiceOption}
+        onCorpRunAutoPassEnabled={(enabled) => {
+          setCorpRunAutoPassKey(enabled ? currentCorpRunAutoPassKey : null);
+          corpRunAutoPassSubmittedKeyRef.current = null;
+        }}
+      />
+    ) : null;
+  const boardActions =
+    runWindow &&
+    inlineRun &&
+    !floatingPanelNeededDuringRun &&
+    !iceCounterRepairSelection.active ? null : (
+      <LegalActionsPanel
+        cardPreview={{
+          cardDetailsById: catalogDetailsById,
+          cardDetailRequests: catalogDetailRequests,
+          displayMode: cardDisplayMode,
+          onFocusCard: focusCard,
+        }}
+        view={activeView}
+        primaryActions={
+          runWindow && inlineRun
+            ? floatingPanelPrimaryActions
+            : legalActionSplit.primaryActions
+        }
+        contextualActions={
+          runWindow && inlineRun
+            ? floatingPanelContextualActions
+            : selectedPanelContextActions
+        }
+        selectedContext={selectedPanelContext}
+        hasHiddenContextActions={
+          legalActionSplit.contextualActions.length > 0 &&
+          selectedActionContext?.kind !== "card"
+        }
+        cardContextActive={selectedActionContext?.kind === "card"}
+        hiddenContextHint={hiddenContextHint}
+        actionCapacities={actionSlotCapacities}
+        priorityWindowHoldEnabled={priorityWindowHoldEnabled}
+        {...(aiTurnPresentation?.activeAiSide
+          ? {
+              activeAiSide: aiTurnPresentation.activeAiSide,
+            }
+          : {})}
+        disabled={actionInputDisabled}
+        highlighted={hasDecisionCue}
+        selectedDiscardOptionIds={selectedDiscardOptionIds}
+        selectedFieldCardChoiceOptionIds={selectedFieldCardChoiceOptionIds}
+        onAction={submitAction}
+        onChoiceOption={submitChoiceOption}
+        onChoiceOptions={submitChoiceOptions}
+        onDiscardChoiceToggle={toggleDiscardOption}
+        onFieldCardChoiceClear={clearFieldCardChoiceSelection}
+        onPriorityWindowHoldEnabled={setPriorityWindowHoldEnabled}
+        onFloatPanel={
+          phoneBoard ? undefined : () => setActionPanelMode("floating")
+        }
+        enrichCard={enrichCard}
+        connection={connection}
+        onClearContext={() => setSelectedActionContext(null)}
+      />
+    );
+  return provideBoardLayout(
     <CardScaleSettingsContext.Provider
       value={{
         tooltipPercent: cardTooltipScalePercent,
@@ -6939,8 +7115,16 @@ export default function Page() {
                       canReturnToStart={canReturnToStart}
                       canForfeit={canForfeit}
                       canCancelSimulation={canCancelSimulation}
-                      rightRailCollapsed={rightRailCollapsed}
-                      chronicleWidth={chronicleWidth}
+                      rightRailCollapsed={
+                        phoneBoard ? !phoneLog : rightRailCollapsed
+                      }
+                      chronicleWidth={
+                        phoneBoard
+                          ? phoneLog
+                            ? "wide"
+                            : "off"
+                          : chronicleWidth
+                      }
                       rightRailToggleDisabled={
                         chronicleWidthPreference.disabled
                       }
@@ -6961,7 +7145,11 @@ export default function Page() {
                       onLeaveMatch={returnToStartFromGame}
                       onRequestForfeitMatch={requestForfeitMatch}
                       onRequestCancelSimulation={requestCancelSimulation}
-                      onToggleRightRail={chronicleWidthPreference.cycle}
+                      onToggleRightRail={
+                        phoneBoard
+                          ? () => setPhoneLog((v) => !v)
+                          : chronicleWidthPreference.cycle
+                      }
                       onRequestHumanAiAdvice={() =>
                         void requestHumanAiDecisionPreview()
                       }
@@ -7113,25 +7301,7 @@ export default function Page() {
                       }}
                     />
                   ) : null}
-                  {activeMatchIsGame && !matchEnded && activeView?.run ? (
-                    <RunTimelineOverlay
-                      view={activeView}
-                      legalActions={payload.playerView.legalActions}
-                      runActions={runActions}
-                      cardDetailsById={catalogDetailsById}
-                      actionDisabled={actionInputDisabled}
-                      highlighted={activeCueHighlight?.kind === "run"}
-                      corpRunAutoPassActive={corpRunAutoPassActive}
-                      onAction={submitAction}
-                      onChoiceOption={submitChoiceOption}
-                      onCorpRunAutoPassEnabled={(enabled) => {
-                        setCorpRunAutoPassKey(
-                          enabled ? currentCorpRunAutoPassKey : null,
-                        );
-                        corpRunAutoPassSubmittedKeyRef.current = null;
-                      }}
-                    />
-                  ) : null}
+                  {!inlineRun && runWindow}
                   {showFloatingActionPanel && activeView ? (
                     <FloatingActionPanelOverlay
                       position={actionPanelOverlayPosition}
@@ -7310,64 +7480,15 @@ export default function Page() {
                             }}
                           />
                         ) : null}
-                        {actionPanelMode === "floating" ? (
+                        {!phoneBoard && inlineRun && runWindow}
+                        {phoneBoard ? null : actionPanelMode === "floating" ? (
                           <ActionPanelDockPlaceholder
                             runActive={Boolean(activeView.run)}
                             floatingVisible={showFloatingActionPanel}
                             onDock={() => setActionPanelMode("docked")}
                           />
                         ) : (
-                          <LegalActionsPanel
-                            cardPreview={{
-                              cardDetailsById: catalogDetailsById,
-                              cardDetailRequests: catalogDetailRequests,
-                              displayMode: cardDisplayMode,
-                              onFocusCard: focusCard,
-                            }}
-                            view={activeView}
-                            primaryActions={legalActionSplit.primaryActions}
-                            contextualActions={selectedPanelContextActions}
-                            selectedContext={selectedPanelContext}
-                            hasHiddenContextActions={
-                              legalActionSplit.contextualActions.length > 0 &&
-                              selectedActionContext?.kind !== "card"
-                            }
-                            cardContextActive={
-                              selectedActionContext?.kind === "card"
-                            }
-                            hiddenContextHint={hiddenContextHint}
-                            actionCapacities={actionSlotCapacities}
-                            priorityWindowHoldEnabled={
-                              priorityWindowHoldEnabled
-                            }
-                            {...(aiTurnPresentation?.activeAiSide
-                              ? {
-                                  activeAiSide: aiTurnPresentation.activeAiSide,
-                                }
-                              : {})}
-                            disabled={actionInputDisabled}
-                            highlighted={hasDecisionCue}
-                            selectedDiscardOptionIds={selectedDiscardOptionIds}
-                            selectedFieldCardChoiceOptionIds={
-                              selectedFieldCardChoiceOptionIds
-                            }
-                            onAction={submitAction}
-                            onChoiceOption={submitChoiceOption}
-                            onChoiceOptions={submitChoiceOptions}
-                            onDiscardChoiceToggle={toggleDiscardOption}
-                            onFieldCardChoiceClear={
-                              clearFieldCardChoiceSelection
-                            }
-                            onPriorityWindowHoldEnabled={
-                              setPriorityWindowHoldEnabled
-                            }
-                            onFloatPanel={() => setActionPanelMode("floating")}
-                            enrichCard={enrichCard}
-                            connection={connection}
-                            onClearContext={() =>
-                              setSelectedActionContext(null)
-                            }
-                          />
+                          boardActions
                         )}
                         <PlayerPanel
                           view={activeView}
@@ -7498,7 +7619,7 @@ export default function Page() {
                         ) : null}
                         <ActiveServerGrid
                           view={activeView}
-                          desktopHandEnabled={showDesktopHand}
+                          desktopHandEnabled={handOutsideBoard}
                           actionDisabled={actionInputDisabled}
                           playableHandHighlightEnabled={
                             playableHandHighlightEnabled
@@ -7539,7 +7660,7 @@ export default function Page() {
                         <section className="section panel boardSection zoneBoardSection">
                           <ActiveRunnerZoneBoard
                             view={activeView}
-                            desktopHandEnabled={showDesktopHand}
+                            desktopHandEnabled={handOutsideBoard}
                             actionDisabled={actionInputDisabled}
                             playableHandHighlightEnabled={
                               playableHandHighlightEnabled
@@ -7574,56 +7695,57 @@ export default function Page() {
                         </section>
                       </section>
 
-                      <aside className="log panel rightRail">
-                        {!rightRailCollapsed ? (
-                          <>
-                            <CardPreviewPanel
-                              card={enrichedPreviewCard}
-                              displayMode={cardDisplayMode}
-                              collapsed={cardPreviewCollapsed}
-                              onCollapsed={updateCardPreviewCollapsed}
-                              {...(previewHiddenSide
-                                ? { hiddenSide: previewHiddenSide }
-                                : {})}
-                            />
-                            <ChroniclePanel
-                              events={payload.playerView.publicEvents}
-                              turnContextEvents={
-                                payload.playerView.publicEvents
-                              }
-                              side={payload.side}
-                              cardDetailsById={catalogDetailsById}
-                              cardDetailRequests={catalogDetailRequests}
-                              cardPresentationsById={
-                                catalogCardPresentationsById
-                              }
-                              cardPresentationStatus={presentationIndexStatus}
-                              displayMode={cardDisplayMode}
-                              detailMode={chronicleDetailMode}
-                              cardLanguage={cardLanguage}
-                              onFocusCard={focusCard}
-                            />
-                            <section className="section">
-                              <button
-                                className="button wide"
-                                onClick={() =>
-                                  setDiagnosticsOpen((current) => !current)
-                                }
-                              >
-                                <PanelRightOpen size={15} />
-                                Diagnostics
-                              </button>
-                            </section>
-                            <DiagnosticsDrawer
-                              open={diagnosticsOpen}
-                              payload={payload}
-                              connection={connection}
-                            />
-                          </>
-                        ) : null}
-                      </aside>
+                      {!phoneBoard && (
+                        <aside className="log panel rightRail">
+                          {!rightRailCollapsed ? (
+                            <>
+                              {logContent}
+                              <section className="section">
+                                <button
+                                  className="button wide"
+                                  onClick={() =>
+                                    setDiagnosticsOpen((current) => !current)
+                                  }
+                                >
+                                  <PanelRightOpen size={15} />
+                                  Diagnostics
+                                </button>
+                              </section>
+                              <DiagnosticsDrawer
+                                open={diagnosticsOpen}
+                                payload={payload}
+                                connection={connection}
+                              />
+                            </>
+                          ) : null}
+                        </aside>
+                      )}
+                      {phoneBoard && (
+                        <PhoneBoardBar
+                          key={session.matchId}
+                          view={activeView}
+                          hand={bottomHand}
+                          decision={
+                            <>
+                              {runWindow}
+                              {boardActions}
+                            </>
+                          }
+                          handRequired={handRequired}
+                          log={logContent}
+                          logOpen={phoneLog}
+                          onLog={setPhoneLog}
+                          serverContext={selectedPanelContext?.id ?? null}
+                          repairActive={iceCounterRepairSelection.active}
+                        />
+                      )}
                       {showDesktopHand ? (
                         <DesktopHand
+                          info={handInfo ? activeView : undefined}
+                          selectedCount={
+                            selectedFieldCardChoiceOptionIds.length +
+                            selectedDiscardOptionIds.length
+                          }
                           side={activeView.side}
                           count={activeView.own.gripOrHq.length}
                           limit={activeView.own.maxHandSize}
@@ -7633,25 +7755,7 @@ export default function Page() {
                             activeView.side === "corp" ? "hq" : "grip",
                           )}
                         >
-                          <ActiveHandCards
-                            desktop
-                            view={activeView}
-                            actionDisabled={actionInputDisabled}
-                            playableHandHighlightEnabled={playableHandHighlightEnabled}
-                            selectedActionContext={selectedActionContext}
-                            selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
-                            handCardsStyle={handCardsStyle}
-                            cardDisplayMode={cardDisplayMode}
-                            cardActionsFor={cardActionsFor}
-                            enrichCard={enrichCard}
-                            discardOptionForCard={discardOptionForCard}
-                            toggleDiscardOption={toggleDiscardOption}
-                            fieldChoiceCardProps={fieldChoiceCardProps}
-                            corpScoreAreaCards={scoreAreaCardsBySide("corp")}
-                            onAction={submitAction}
-                            onFocus={focusCard}
-                            onActionContextSelect={selectActionCard}
-                          />
+                          {bottomHand}
                         </DesktopHand>
                       ) : null}
                     </div>
@@ -8050,7 +8154,7 @@ export default function Page() {
           </CardTooltipSettingsContext.Provider>
         </CardImagePreferenceContext.Provider>
       </CatalogCardPresentationsProvider>
-    </CardScaleSettingsContext.Provider>
+    </CardScaleSettingsContext.Provider>,
   );
 }
 

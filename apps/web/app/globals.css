@@ -1,5 +1,7 @@
 @import "./styles/tokens.css";
 @import "./styles/base.css";
+@import "./styles/fort-columns.css";
+@import "./styles/board-controls.css";
 
 .app {
   min-height: 100vh;

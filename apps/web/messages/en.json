@@ -176,7 +176,7 @@
         "title": "Hand cards",
         "board": "On the board",
         "desktop": "At the bottom of the window",
-        "help": "In large windows, your hand stays visible as you scroll. In smaller windows, it appears on the board."
+        "help": "Pin the hand on large screens. On portrait phones, expand it from the bottom bar."
       },
       "floatingActions": "Floating action window",
       "aiDebug": "Show AI decision window",
@@ -1740,6 +1740,28 @@
     }
   },
   "Board": {
+    "layout": {
+      "layout": "Game board",
+      "classic": "Classic",
+      "columns": "Playmat",
+      "extras": "Show details beside pinned hand",
+      "mobileActive": "Portrait phones use the playmat and hand bar automatically. These settings apply to larger screens.",
+      "help": "The playmat arranges forts side by side. It is automatic on portrait phones.",
+      "fort": "Show fort",
+      "run": "Run on {fort}",
+      "installed": "{count} installed",
+      "close": "Close",
+      "hand": "Hand",
+      "actions": "Actions",
+      "choice": "Choice",
+      "timeline": "Run",
+      "rig": "Rig",
+      "status": "Game status",
+      "summary": "{credits} credits · {actions} actions",
+      "log": "Log",
+      "archives": "Discards",
+      "title": "Contents · {fort}"
+    },
     "clock": {
       "side": {
         "runner": "Runner",

@@ -6315,6 +6315,8 @@ export type PlayerView = {
     label: string;
     ice: VisibleCard[];
     root: VisibleCard[];
+    /** Installed Archives upgrades. The Archives root field lists discards. */
+    archivesInstalledRoot?: VisibleCard[];
     corpAgendaRootPlacement?: VisibleCorpAgendaRootPlacement;
     corpRemoteRezPlanning?: VisibleCorpRemoteRezPlanning;
     /** Current visible alternatives for a future normal Remote breach. */
