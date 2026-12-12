@@ -8412,7 +8412,8 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rs.r1"
+        "type": "start_run",
+        "targetServerId": "r1"
       }
     ],
     "planExecution": {
@@ -8425,7 +8426,10 @@
     },
     "runTargets": [
       {
-        "actionId": "rs.r1",
+        "action": {
+          "type": "start_run"
+        },
+        "targetServerId": "r1",
         "pathPassability": "reachable",
         "pathCost": 10,
         "creditsAfterRun": 14,

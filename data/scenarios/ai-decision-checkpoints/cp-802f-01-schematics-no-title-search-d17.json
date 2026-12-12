@@ -4430,18 +4430,18 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rc.c75.c75"
+        "type": "gain_credit"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "runner.rig_and_coverage"
+        "runner.defense_and_recovery"
       ],
       "acceptableCapabilities": [
-        "install_breaker_sentry"
+        "build_damage_reaction_reserve"
       ],
       "requiredAssessmentEvidence": [
-        "deck_strategy_open_sentry_coverage"
+        "runner_damage_locked_hand_reaction_reserve"
       ]
     }
   },

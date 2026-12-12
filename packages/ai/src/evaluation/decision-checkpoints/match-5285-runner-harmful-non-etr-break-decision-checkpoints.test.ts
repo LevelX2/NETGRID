@@ -25,8 +25,16 @@ afterEach(resetResidentPlanPortfolioMemory);
 function start() {
   const p = nativeCheckpointPosition(harmfulNonEtrBreakJson);
   const selected = currentNativeDecision(p.input);
-  expect(selected.action.type).toBe("start_run");
-  expect(selected.root?.moduleId).toBe("runner.contest_remote");
+  expect(selected.action).toMatchObject({
+    type: "start_run",
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
+    payload: { serverId: "r1" },
+  });
+  expect(selected.root).toMatchObject({
+    moduleId: "runner.contest_remote",
+    target: { kind: "server", id: "r1" },
+  });
   expect(selected.executor?.instanceId).toBe(selected.root!.instanceId);
   const state = applyNativeDecision(p.state, "runner", selected.decision);
   return { ...p, selected, running: state };
@@ -104,8 +112,14 @@ describe("match 5285 runner harmful non-ETR break decision checkpoint", () => {
     const target = evaluateRunnerRunTargets({
       input: checkpointInput(p.state, p.checkpoint),
     }).find((t) => t.actionId === p.selected.action.actionId)!;
-    expect(target.pathPassability).toBe("reachable");
-    expect(target.creditsAfterRun).toBeGreaterThanOrEqual(0);
+    expect(target).toMatchObject({
+      targetServerId: "r1",
+      pathPassability: "reachable",
+      pathCost: 10,
+      creditsAfterRun: 14,
+      recommendation: "run_now",
+    });
+    expect(target.evidence).toContain("visible_break_cost:10");
     expect(p.running.run?.attackedServerId).toBe(
       p.selected.action.payload?.serverId,
     );

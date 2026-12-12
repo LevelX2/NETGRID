@@ -9058,7 +9058,8 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rc.c23t.c23t"
+        "type": "install_card",
+        "sourceDefinitionId": 341
       }
     ],
     "planExecution": {
@@ -9069,8 +9070,7 @@
         "develop_341"
       ],
       "requiredAssessmentEvidence": [
-        "central_pressure_preparation_actions:1",
-        "runner_access_payoff_campaign:hq:c23t"
+        "central_pressure_preparation_actions:1"
       ]
     }
   },

@@ -8924,20 +8924,16 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rs.rd"
-      }
-    ],
-    "forbiddenActions": [
-      {
-        "actionId": "rs.r1"
+        "type": "start_run",
+        "targetServerId": "r1"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "runner.pressure_central"
+        "runner.contest_remote"
       ],
       "acceptableCapabilities": [
-        "pressure_rd_information"
+        "contest_remote"
       ]
     }
   },

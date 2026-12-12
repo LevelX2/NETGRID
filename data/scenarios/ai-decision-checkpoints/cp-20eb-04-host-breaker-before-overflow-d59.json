@@ -7125,12 +7125,13 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rx"
+        "type": "trigger_ability",
+        "abilityId": "pay_to_remove_run_lock"
       }
     ],
     "forbiddenActions": [
       {
-        "actionId": "r8"
+        "type": "draw_card"
       }
     ],
     "planExecution": {

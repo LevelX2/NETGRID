@@ -10583,10 +10583,11 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rb"
+        "type": "gain_credit"
       },
       {
-        "actionId": "rs.rd"
+        "type": "start_run",
+        "targetServerId": "rd"
       }
     ],
     "forbiddenActions": [
