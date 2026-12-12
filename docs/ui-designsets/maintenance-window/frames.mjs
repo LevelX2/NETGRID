@@ -141,6 +141,16 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall") {
       min: 30.5,
     });
   }
+  // Pulse L-2 retains its complete approved text in the standard hardware window.
+  if (cardDefinitionId === 1232) {
+    if (family !== "hardware") throw new Error("Pulse L-2 Logic Analyzer requires the Hardware frame.");
+    Object.assign(result.rules, {
+      fontFamily: '"Agency FB",Arial,sans-serif',
+      lineHeight: 1,
+      // Preserve 28px even for symbols scaled to 92% of nominal size.
+      min: 30.5,
+    });
+  }
   // Approved DE/EN Priority Relay print: compact type, full-size illustration.
   if (cardDefinitionId === 671) {
     if (family !== "node") throw new Error("Priority Relay requires the Node frame.");

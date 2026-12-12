@@ -6,6 +6,68 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Puls L-2, Logikanalysator / Pulse L-2 Logic Analyzer (1232, MW-R66)
+ist am 12.12.2026 mit der exakt gebundenen
+`basicDesign.production.layoutCommand` als vollständiges deutsches und
+englisches Kartenbild von jeweils 756 × 1056 Pixeln erzeugt. Beide fertigen
+PNGs wurden mit `netgrid_production.view_image` auf Textvollständigkeit,
+Zahlen, Lesbarkeit und Zuschnitt geprüft. Manifest und PNGs unter
+`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
+`23effcabafc3d3ca7f207ea63813686cd41c576dc1fbc41a6e2f5f1b2fe1ee83`
+und den unveränderten CardSpec-Quellenhash
+`a2def9756b1013463b817d82db8e5625486f5587b221bb94593bae4bff1dabbb`.
+
+Der erste Standardsatz scheiterte für Deutsch mit
+`RULE_TEXT_EXCEEDS_FRAME` bei 25,5 statt mindestens 28 Pixeln.
+`normalCardGeometry(1232)` verwendet deshalb ausschließlich für diese
+Hardware Agency FB mit Zeilenhöhe 1 und einer Profiluntergrenze von 30,5
+Pixeln. Standardbildfenster 676 × 528 Pixel, Regelbreite 606 Pixel,
+Regelbeginn y=694 und Untergrenze y=977 bleiben erhalten.
+Der vollständige deutsche Satz umfasst zehn Zeilen mit 31 Pixeln, der
+englische neun Zeilen mit 31,5 Pixeln. Die kleinsten Symbolgrößen betragen
+28,52 beziehungsweise 28,98 Pixel; gewöhnliche Textknoten erben die
+Regelschrift. Die Unterkanten y=976,44 und y=949,56 sowie sämtliche
+Zeilenbreiten liegen innerhalb der Satzgrenzen. Die vollständigen Titel
+verwenden 51 beziehungsweise 53 Pixel, die Hardware-Typzeilen 33 Pixel.
+
+Installation 2, Aktivierung für 1 Aktion und 1 Credit, Zielersatz,
+bedingtes Aufdecken, erste Begegnung im nächsten selbst begonnenen Run,
+Senkung um 2 Stärke und sämtliche Endbedingungen sind vollständig lesbar.
+Die aus den Satzzeilen rekonstruierten DE-/EN-Regeltexte stimmen mit der
+gebundenen Freigabe und der aktuellen CardSpec überein. Das Aktionssymbol
+und die schwarze Credit-Münze mit weißer 1 bleiben klar erkennbar.
+Die lokalisierten Setfußzeilen nennen MW-R66. Regelinhalt und Werte
+wurden nicht geändert.
+
+Der mittige Zuschnitt der unveränderten Illustration von 1672 × 941 Pixeln
+erhält rund 72,06 Prozent ihrer Breite und die gesamte Höhe vor der
+Titelüberdeckung. Tragegriff, Gerät, Bildschirm mit Signalspuren, drei
+Bedienelemente und Kabel mit Messsonde bleiben in beiden Karten gemeinsam
+erkennbar. Hinter der Titelzone setzt sich die Werkstattumgebung fort.
+Der generische Manifestwert `landscape_window_near_full_frame` bedeutet
+hier keinen nahezu vollständigen Breitenerhalt; die Sichtprüfung erfordert
+keine Änderung der Bildplatzierung.
+
+Gemeinsamer Rahmenbefund: Der bestehende Hardware-Kopf zeigt die helle
+Installationskostenziffer 2 über INSTALL ohne Credit-Münze. Die allgemeine
+[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
+dokumentierte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt
+sichtbar; diese Karte verwendet den gebundenen Hardware-Rahmen.
+Die bezifferte Creditnennung im Regeltext erfüllt die Coinvorgabe.
+
+PNG-Signaturen, Abmessungen, Dateihashes, Karten-, CardSpec- und
+Illustrationsbindungen, vollständige Texte, Mindestgrößen und Satzgrenzen
+sind zusätzlich programmatisch geprüft. PNG-SHA-256:
+
+- DE: `9ef164c29d6a57df8cdbf1d5633430f8132fc2da676f498c187181839a4ac7d4`
+- EN: `b7b653179820c17e09435b26c25ae4447c5231202199b6051c41cbed6047bb9a`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+
 Anika Pell, Sicherheitsdienst / Anika Pell, Security Officer (1233, MW-C64)
 ist am 12.12.2026 mit dem exakt gebundenen Produktionsbefehl als vollständiges
 deutsches und englisches Kartenbild von jeweils 756 × 1056 Pixeln gesetzt

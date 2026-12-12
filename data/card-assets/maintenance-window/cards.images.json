@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "9228ff564d00891c1f83e6b9f95dc1b0b4f07c8397a7ade59ecbfa9c4760cb53",
+  "frameSHA256": "b2d966d1bafd4035bd24194591312439ea0db8ec5355c96e151465f0fbfa5f0f",
   "cards": [
     {
       "cardId": 622,
@@ -2166,6 +2166,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-r65-en-d4d33c29d2eb8a78.webp",
         "sha256": "d4d33c29d2eb8a780c32fcfda43622fa98ab2b3a79211c2c414e678481690732"
+      }
+    },
+    {
+      "cardId": 1232,
+      "printingId": "maintenance_window_mw-r66",
+      "title": {
+        "de": "Puls L-2, Logikanalysator",
+        "en": "Pulse L-2 Logic Analyzer"
+      },
+      "artifactHash": "23effcabafc3d3ca7f207ea63813686cd41c576dc1fbc41a6e2f5f1b2fe1ee83",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r66-de-11528e1f08e52560.webp",
+        "sha256": "11528e1f08e52560f2d3c11bcd25d3c4932a5da2faa79285f6ec291e1825f136"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r66-en-35f8ea9de10bbfe2.webp",
+        "sha256": "35f8ea9de10bbfe27ff6cd607f2a0bba35ce304dbd4961fa26fdfba24401e2f6"
       }
     },
     {
