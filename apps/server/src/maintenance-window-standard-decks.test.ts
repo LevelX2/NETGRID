@@ -34,11 +34,15 @@ describe("Maintenance Window standard decks", () => {
           ? [
               "standard_runner_mobile_werkstatt",
               "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
+              "standard_runner_umweg_uebers_archiv",
+              "standard_runner_restwert_express",
             ]
           : [
               "standard_corp_geplanter_verschleiss",
               "standard_corp_mauerwerk_zum_werkspreis",
               "standard_corp_modellcup_auftragstakt",
+              "standard_corp_noch_eine_tuer",
+              "standard_corp_zoll_oder_zunder",
             ]
         ).sort(),
       );
@@ -49,13 +53,17 @@ describe("Maintenance Window standard decks", () => {
         const isModellcup = deck.standardDeckId.startsWith(
           `standard_${side}_modellcup_`,
         );
+        const isRevised = deck.formatProfileId === "revised_constructed";
+        if (isRevised) expect(deck.cardPoolVersion).toBe("maintenance-window");
         expect(deck.version).toBe(
-          isModellcup ? "1.0.0" : isWerkspreis ? "0.4.0" : "0.2.0",
+          isModellcup || isRevised ? "1.0.0" : isWerkspreis ? "0.4.0" : "0.2.0",
         );
         const snapshot = service.standardSnapshot(deck.standardDeckId);
         expect(snapshot.validation).toMatchObject({ ok: true, totalCards: 45 });
         if (side === "corp")
-          expect(snapshot.validation.agendaPoints).toBe(isModellcup ? 18 : 20);
+          expect(snapshot.validation.agendaPoints).toBe(
+            isModellcup || isRevised ? 18 : 20,
+          );
         expect(deck.guideStatus).toBe("available");
         expect(deck.guide?.contentByLocale.en).toBeDefined();
         expect(deck.guide?.contentByLocale.de).toBeDefined();
@@ -64,7 +72,13 @@ describe("Maintenance Window standard decks", () => {
           .filter((c) => cardsById[c.cardId]?.setId === "maintenance-window")
           .reduce((sum, c) => sum + c.quantity, 0);
         expect(setCopies).toBe(
-          isModellcup ? 45 : isWerkspreis ? 28 : side === "runner" ? 43 : 45,
+          isModellcup || isRevised
+            ? 45
+            : isWerkspreis
+              ? 28
+              : side === "runner"
+                ? 43
+                : 45,
         );
         expect(
           deck.cards.every((c) =>
@@ -251,6 +265,22 @@ describe("Maintenance Window standard decks", () => {
     },
   );
 
+  it.each([
+    ["standard_runner_umweg_uebers_archiv", [1220, 1221, 698, 1240]],
+    [
+      "standard_runner_restwert_express",
+      [1236, 1242, 668, 1224, 1225, 1240, 1247],
+    ],
+    ["standard_corp_noch_eine_tuer", [1245, 1229, 1235, 1230, 1243]],
+    ["standard_corp_zoll_oder_zunder", [725, 724, 723, 727, 728, 1239]],
+  ] as const)("keeps %s on its Revised Constructed plan", (id, core) => {
+    const deck = service.getStandard(id);
+    expect(deck.formatProfileId).toBe("revised_constructed");
+    expect(deck.cards.map((entry) => entry.cardId)).toEqual(
+      expect.arrayContaining([...core]),
+    );
+  });
+
   for (const runner of runners) {
     for (const corp of corps) {
       it(`starts ${runner.name} against ${corp.name} with either side controlled by AI`, () => {
@@ -261,20 +291,28 @@ describe("Maintenance Window standard decks", () => {
             .deckSnapshotId,
         };
         const seed = `${runner.standardDeckId}:${corp.standardDeckId}`;
+        const revisedPair =
+          runner.formatProfileId === "revised_constructed" &&
+          corp.formatProfileId === "revised_constructed";
+        const rulesFormatId = revisedPair ? "revised_constructed" : "unlimited";
         const participants = resolveParticipantDeckSetup(
           { participantADecks: pair, participantBDecks: pair },
           {
             seed,
             aiPlayers: ["player_a", "player_b"],
             aiDeckPolicy: "selected",
-            cardPool: matchCardPoolFromSelection({
-              "originalset-v1": true,
-              "maintenance-window": true,
-            }),
+            rulesFormatId,
+            cardPool: revisedPair
+              ? "maintenance-window"
+              : matchCardPoolFromSelection({
+                  "originalset-v1": true,
+                  "maintenance-window": true,
+                }),
           },
         );
         const state = createGameAfterSetup({
           seed,
+          rulesFormatId,
           runnerDeck: participants.player_a.runnerDeck,
           corpDeck: participants.player_b.corpDeck,
         });
