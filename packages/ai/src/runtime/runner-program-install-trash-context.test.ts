@@ -1,5 +1,9 @@
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
-import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  VisibleCard,
+  LegalAction,
+} from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
 import { createRunnerProgramInstallTrashContext } from "./runner-program-install-trash-context";
@@ -51,6 +55,7 @@ describe("selectedRunnerMemoryCheckpointTrashOptionIds", () => {
         own: {
           credits: 0,
           gripOrHq: [krash],
+          scoreArea: [],
           rig,
           memoryUsed: 3,
           memoryLimit: 3,
@@ -65,27 +70,42 @@ describe("selectedRunnerMemoryCheckpointTrashOptionIds", () => {
       value: card.instanceId,
     }));
 
+    const install: LegalAction = {
+      actionId: "install-with-sacrifice",
+      label: "Krash installieren",
+      side: "runner",
+      type: "install_card",
+      source: krash.instanceId,
+      timingPoint: "runner_action.main",
+      costs: [{ clicks: 1 }],
+      targetRequirements: [],
+      visibility: "private_to_actor",
+      expiresAtStateVersion: input.playerView.stateVersion,
+      payload: {
+        cardId: krash.instanceId,
+        runnerProgramTrashBeforeInstall: true,
+      },
+    };
     expect(
       context.runnerProgramInstallTrashAssessmentForAction(input, {
-        actionId:
-          "rc.krash.krash.runner_program_trash_before_install.installer.0.0",
-        side: "runner",
-        type: "install_card",
-        source: {
-          kind: "card",
-          sourceCardInstanceId: "krash",
-          sourceDefinitionId: syntheticCardDefinitionId("krash"),
-        },
-        timingPoint: "runner_action.main",
-        costs: [],
-        targetRequirements: [],
-        visibility: "public",
-        expiresAtStateVersion: 2,
-        payload: {
-          cardId: "krash",
-        },
-      } as never),
-    ).toMatchObject({
+        ...install,
+        payload: { cardId: krash.instanceId },
+      }),
+    ).toBeUndefined();
+    const assessment = context.runnerProgramInstallTrashAssessmentForAction(
+      input,
+      install,
+    );
+    expect(assessment?.candidates).toHaveLength(rig.length);
+    for (const card of rig)
+      expect(assessment?.candidates).toContainEqual(
+        expect.objectContaining({
+          card: expect.objectContaining({ instanceId: card.instanceId }),
+          protectedRole: true,
+          acceptable: false,
+        }),
+      );
+    expect(assessment).toMatchObject({
       memoryRequired: true,
       requiredMemoryToFree: 1,
       canFreeRequiredMemory: false,
@@ -95,8 +115,21 @@ describe("selectedRunnerMemoryCheckpointTrashOptionIds", () => {
       context.selectedRunnerProgramInstallTrashOptionIds(
         input,
         {
-          source: "runner_program_trash_before_install:krash:2",
-        } as never,
+          source:
+            "runner_program_trash_before_install:" +
+            krash.instanceId +
+            ":" +
+            input.playerView.stateVersion,
+          choiceId: "install-sacrifice",
+          side: "runner",
+          prompt: "Programme vor Installation trashen",
+          kind: "select_cards",
+          options,
+          minSelections: 0,
+          maxSelections: options.length,
+          stateVersion: input.playerView.stateVersion,
+          visibility: "hidden_info_barrier",
+        },
         options,
       ),
     ).toThrowError("commitment_invalidated");
