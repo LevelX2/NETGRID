@@ -84,12 +84,17 @@ describe("shared plan scheduler", () => {
   it("rejects an assessment bound to another resident plan", () => {
     const action = candidate("corp-credit", "corp");
     const drifted = module("corp", "corp.economy", "P5", action);
+    const draw = module("corp", "corp.draw_cycle", "P5", action);
     drifted.assess = () =>
-      assessment("p3260cqcpd55zebb0q6jxqe90w", "corp", "P1");
+      assessment(
+        planInstanceIdForProposal(proposal("corp", draw.moduleId)),
+        "corp",
+        "P1",
+      );
     const registry = createSidePlanRegistry({
       side: "corp",
       priorityPolicy: CORP_PLAN_PRIORITY_POLICY,
-      modules: [drifted, module("corp", "corp.draw_cycle", "P5", action)],
+      modules: [drifted, draw],
     });
 
     expect(() =>
@@ -504,6 +509,18 @@ describe("shared plan scheduler", () => {
       resolveEngineWindow: () => undefined,
     });
     if (result.lane !== "plan") throw new Error("Expected plan lane.");
+    const blockedPlan = result.portfolio.instances.find(
+      (instance) =>
+        instance.moduleId === defense.moduleId &&
+        instance.dedupeKey === "general",
+    )!;
+    expect(blockedPlan.instanceId).toBe(
+      planInstanceIdForProposal(proposal("corp", defense.moduleId)),
+    );
+    expect(result.route.head.actionId).toBe(credit.actionId);
+    expect(result.route.planInstanceId).toBe(
+      planInstanceIdForProposal(proposal("corp", economy.moduleId)),
+    );
     const params = {
       context: schedulerContext,
       registry,
@@ -516,7 +533,7 @@ describe("shared plan scheduler", () => {
     });
     expect(enumerateCurrentPlanSchedulerRoutes(params).issues).toEqual([
       {
-        instanceId: "pepx1igf7a6vgcjpi9jntyhs5g",
+        instanceId: blockedPlan.instanceId,
         moduleId: "corp.defend_servers",
         code: "no_current_compatible_candidate",
       },
@@ -539,7 +556,7 @@ describe("shared plan scheduler", () => {
         code: failure.code,
         cause: failure,
         context: expect.objectContaining({
-          planInstanceId: "pepx1igf7a6vgcjpi9jntyhs5g",
+          planInstanceId: blockedPlan.instanceId,
           stateVersion: schedulerContext.input.playerView.stateVersion,
           unresolvedActionIds: [blocked.actionId],
           removalCondition: expect.stringContaining(defense.moduleId),
@@ -586,6 +603,12 @@ describe("shared plan scheduler", () => {
         resolveEngineWindow: () => undefined,
       });
       if (result.lane !== "plan") throw new Error("Expected plan lane.");
+      expect(result.route.planInstanceId).toBe(
+        result.portfolio.executorInstanceId,
+      );
+      expect(result.route.head.planInstanceId).toBe(
+        result.route.planInstanceId,
+      );
       return {
         actionId: result.route.head.actionId,
         executor: result.portfolio.executorInstanceId,
@@ -594,8 +617,8 @@ describe("shared plan scheduler", () => {
     };
 
     expect(choose([copyB, copyA])).toEqual({
-      actionId: "action-z",
-      executor: "p4e71671o1xr33brpcqfj9p953",
+      actionId: copyA.actionId,
+      executor: planInstanceIdForProposal(proposal("corp", "corp.economy")),
       capability: "play-equivalent-operation",
     });
     expect(choose([copyA, copyB])).toEqual(choose([copyB, copyA]));
@@ -884,6 +907,14 @@ describe("shared plan scheduler", () => {
   it("fails immediately when the selected ready plan cannot bind its route", () => {
     const bad = candidate("bad");
     const good = candidate("good");
+    const incompatible = module(
+      "runner",
+      "runner.first",
+      "P4",
+      bad,
+      20,
+      "draw.card",
+    );
     expect(() =>
       runPlanScheduler({
         context: context("runner", [bad, good]),
@@ -891,7 +922,7 @@ describe("shared plan scheduler", () => {
           side: "runner",
           priorityPolicy: RUNNER_PLAN_PRIORITY_POLICY,
           modules: [
-            module("runner", "runner.first", "P4", bad, 20, "draw.card"),
+            incompatible,
             module("runner", "runner.second", "P4", good, 10),
           ],
         }),
@@ -901,7 +932,9 @@ describe("shared plan scheduler", () => {
       expect.objectContaining({
         code: "step_capability_mismatch",
         context: expect.objectContaining({
-          planInstanceId: "pc9dqv7q9rh8ihqp10so3t39n",
+          planInstanceId: planInstanceIdForProposal(
+            proposal("runner", incompatible.moduleId),
+          ),
         }),
       }),
     );
@@ -1684,7 +1717,9 @@ describe("shared plan scheduler", () => {
   it("selects an exact support leaf with the validated priority of its persistent parent", () => {
     const credit = candidate("corp-credit", "corp");
     const competingSetup = candidate("corp-competing-setup", "corp");
-    const parentInstanceId = "pa1d7j8c33k25iup8n8nyo9r2g";
+    const parentInstanceId = planInstanceIdForProposal(
+      proposal("corp", "corp.score_agenda"),
+    );
 
     const parent = module("corp", "corp.score_agenda", "P4", credit, 1);
     parent.assess = (instance) => ({
@@ -1747,9 +1782,16 @@ describe("shared plan scheduler", () => {
       "score-funding",
     );
     expect(result.portfolio.rootForegroundInstanceId).toBe(parentInstanceId);
-    expect(result.portfolio.executorInstanceId).toBe(
-      "pdjwz1rtaw5u9az9o5xceia3d5",
-    );
+    const executor = result.portfolio.instances.find(
+      (instance) => instance.instanceId === result.portfolio.executorInstanceId,
+    )!;
+    expect(executor).toMatchObject({
+      moduleId: support.moduleId,
+      dedupeKey: "score-funding",
+      parentInstanceId,
+      parentNeedId: "score-funding",
+    });
+    expect(result.route.planInstanceId).toBe(executor.instanceId);
     expect(
       result.portfolio.instances.find(
         (instance) => instance.instanceId === parentInstanceId,
@@ -1760,7 +1802,9 @@ describe("shared plan scheduler", () => {
   it("does not delegate parent priority to a provider for a different need", () => {
     const credit = candidate("corp-credit", "corp");
     const competingSetup = candidate("corp-competing-setup", "corp");
-    const parentInstanceId = "pa1d7j8c33k25iup8n8nyo9r2g";
+    const parentInstanceId = planInstanceIdForProposal(
+      proposal("corp", "corp.score_agenda"),
+    );
     const parent = module("corp", "corp.score_agenda", "P4", credit, 1);
     parent.assess = (instance) => ({
       ...assessment(instance.instanceId, "corp", "P4"),
@@ -1818,7 +1862,9 @@ describe("shared plan scheduler", () => {
 
   it("rejects two resident provider plans for the same exact parent need", () => {
     const credit = candidate("corp-credit", "corp");
-    const parentInstanceId = "pa1d7j8c33k25iup8n8nyo9r2g";
+    const parentInstanceId = planInstanceIdForProposal(
+      proposal("corp", "corp.score_agenda"),
+    );
     const parent = module("corp", "corp.score_agenda", "P4", credit, 1);
     parent.assess = (instance) => ({
       ...assessment(instance.instanceId, "corp", "P4"),
@@ -1885,7 +1931,11 @@ describe("shared plan scheduler", () => {
   it("keeps an executable P1 parent ahead of a P4 parent's exact funding child", () => {
     const fundingCredit = candidate("corp-credit", "corp");
     const terminalAction = candidate("corp-terminal-score", "corp");
-    const supportParentInstanceId = "p4ovzey0w8xgtnmiqhklfsjz9y";
+    const development = {
+      ...proposal("corp", "corp.score_agenda"),
+      dedupeKey: "development-score",
+    };
+    const supportParentInstanceId = planInstanceIdForProposal(development);
     const supportParent = module(
       "corp",
       "corp.score_agenda",
@@ -1893,12 +1943,7 @@ describe("shared plan scheduler", () => {
       fundingCredit,
       1,
     );
-    supportParent.discover = () => [
-      {
-        ...proposal("corp", "corp.score_agenda"),
-        dedupeKey: "development-score",
-      },
-    ];
+    supportParent.discover = () => [development];
     supportParent.assess = (instance) => ({
       ...assessment(instance.instanceId, "corp", "P4"),
       readiness: "executable_with_support",
@@ -1951,12 +1996,12 @@ describe("shared plan scheduler", () => {
     expect(result.selectedAssessment.priorityValidation.effectiveClass).toBe(
       "P1",
     );
-    expect(result.portfolio.rootForegroundInstanceId).toBe(
-      "peqydjncus85mpc8ry5a9pfn0m",
+    const terminalId = planInstanceIdForProposal(
+      proposal("corp", terminalParent.moduleId),
     );
-    expect(result.portfolio.executorInstanceId).toBe(
-      "peqydjncus85mpc8ry5a9pfn0m",
-    );
+    expect(result.portfolio.rootForegroundInstanceId).toBe(terminalId);
+    expect(result.portfolio.executorInstanceId).toBe(terminalId);
+    expect(result.route.planInstanceId).toBe(terminalId);
     expect(
       result.portfolio.instances.find(
         (instance) => instance.instanceId === supportParentInstanceId,
