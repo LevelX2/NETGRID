@@ -152,6 +152,9 @@
       "seconds": "{seconds} Sekunden"
     },
     "cardSizes": {
+      "min": "Min.",
+      "max": "Max.",
+      "rangeHelp": "NETGRID nutzt so wenige Reihen wie möglich und wählt dafür die größten Karten. Gleiche Werte legen die Größe fest.",
       "title": "Kartengrößen",
       "localHelp": "Lokale Anzeigeoption, kein Match-State",
       "tooltip": "Tooltip-Karte",

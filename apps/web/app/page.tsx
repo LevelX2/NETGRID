@@ -1067,6 +1067,8 @@ export default function Page() {
   const [cardTooltipSettingsLoaded, setCardTooltipSettingsLoaded] =
     useState(false);
   const {
+    minimums,
+    setMinimum,
     cardTooltipScalePercent,
     cardHandScalePercent,
     cardArchiveScalePercent,
@@ -6295,6 +6297,8 @@ export default function Page() {
     return provideBoardLayout(
       <CardScaleSettingsContext.Provider
         value={{
+          minimums,
+          setMinimum,
           tooltipPercent: cardTooltipScalePercent,
           handPercent: cardHandScalePercent,
           archivePercent: cardArchiveScalePercent,
@@ -7135,6 +7139,8 @@ export default function Page() {
   return provideBoardLayout(
     <CardScaleSettingsContext.Provider
       value={{
+        minimums,
+        setMinimum,
         tooltipPercent: cardTooltipScalePercent,
         handPercent: cardHandScalePercent,
         archivePercent: cardArchiveScalePercent,

@@ -150,6 +150,27 @@ Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.
 
+## Kartengrößen im Spielfeld
+
+Für Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen legt der
+Spieler jeweils eine Unter- und Obergrenze fest. Gleiche Werte behalten
+die feste Skalierung bei. Die Tooltipgröße bleibt ein Einzelwert.
+Die Einstellungen werden lokal gespeichert und gelten auch bei der
+Wiedergabe für die dort verwendeten Spielfeldkomponenten.
+
+`card-row-fit.ts` bestimmt bei der kleinsten erlaubten Größe die nötige
+Reihenzahl und sucht in Schritten von fünf Prozentpunkten die größte
+Größe mit derselben Reihenzahl. Nach jedem nötigen Umbruch darf die
+Darstellung wieder wachsen. Für Gruppen zählen die tatsächlichen
+Kartenplätze einschließlich gehosteter Gruppen. Überstehende Marker
+belegen keinen eigenen Platz. Bei Forts mit Archiv wachsen die beiden
+Skalierungen gemeinsam innerhalb ihrer jeweiligen Grenzen.
+
+Die Fortspalten auf der Spielmatte, der Handfächer und die Handyhand
+bleiben einreihig. Reicht der Platz am Minimum nicht aus, bleiben
+Überlagerung bzw. horizontales Scrollen verfügbar. Im klassischen HQ
+gilt weiterhin die Obergrenze von zwei Handreihen.
+
 ## Spielerleisten
 
 Die Einstellung `handInfo` aktiviert im Spiel aus Spielerperspektive

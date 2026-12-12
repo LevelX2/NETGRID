@@ -33,7 +33,11 @@ import {
 import { IcePositionBadge } from "../cards/CardBadges";
 import { CardView } from "../cards/CardView";
 import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
-import { useCardScaleSettings } from "../cards/card-display-settings";
+import {
+  useFittedRows,
+  useScaleBounds,
+  useZoneCardStyle,
+} from "./card-row-fit";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import { scoreCardStateBadges } from "../cards/ScoredAgendaState";
@@ -138,12 +142,22 @@ export function ActiveServerGrid({
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = normalizeActionPresentationLocale(useLocale());
   const cardActionLabel = useBoardCardActionLabel(view);
-  const { archivePercent } = useCardScaleSettings();
+  const fitServers = useFittedRows("board");
+  const fitOpponentHand = useFittedRows("zone");
+  const opponentHandStyle = useZoneCardStyle(zoneCardsStyle);
+  const board = useScaleBounds("boardPercent");
+  const archive = useScaleBounds("archivePercent");
+  const fortLaneStyle = board.adaptive
+    ? ({
+        ...boardLaneStyle,
+        "--lane-card-scale": `var(--fitted-board-scale, ${board.max / 100})`,
+      } as CSSProperties)
+    : boardLaneStyle;
   const archiveLaneStyle = {
     ...boardLaneStyle,
-    "--lane-card-scale": String(
-      Math.max(CARD_SCALE_PERCENT_MIN / 100, archivePercent / 100),
-    ),
+    "--lane-card-scale": archive.adaptive
+      ? `var(--fitted-archive-scale, ${archive.max / 100})`
+      : String(Math.max(CARD_SCALE_PERCENT_MIN / 100, archive.max / 100)),
   } as CSSProperties;
   const handCardWidth =
     Number.parseFloat(
@@ -194,7 +208,7 @@ export function ActiveServerGrid({
       ? servers.filter((s) => visibleServerCards(s).some(isCandidate))
       : [];
   const grid = (
-    <div className="serverGrid">
+    <div className="serverGrid" ref={fitServers}>
       {(columns ? [{ kind: "columns", servers }] : rows).map((row) =>
         row.servers.length > 0 ? (
           <div
@@ -261,7 +275,7 @@ export function ActiveServerGrid({
                 });
               const lanes = serverLanesForSide(view.side, server);
               const serverLaneStyle =
-                server.id === "archives" ? archiveLaneStyle : boardLaneStyle;
+                server.id === "archives" ? archiveLaneStyle : fortLaneStyle;
               const isOwnCorpHq = view.side === "corp" && server.id === "hq";
               const isOpponentCorpHq =
                 view.side === "runner" && server.id === "hq";
@@ -608,9 +622,10 @@ export function ActiveServerGrid({
                                 {opponentCorpHqPreviewCards.length > 0 ? (
                                   <div
                                     className="corpOpponentHqPreview"
+                                    ref={fitOpponentHand}
                                     style={
                                       {
-                                        ...zoneCardsStyle,
+                                        ...opponentHandStyle,
                                         "--corp-hq-visible-steps": String(
                                           Math.max(
                                             0,

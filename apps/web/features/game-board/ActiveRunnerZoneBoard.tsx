@@ -16,6 +16,7 @@ import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
 import { ActiveHandCards } from "./ActiveHandCards";
+import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
 import { SideZoneFrame, zoneSideClass } from "./ZoneFrame";
@@ -47,7 +48,7 @@ export function ActiveRunnerZoneBoard({
   ownRigGroups,
   ownRigCardsStyle,
   handCardsStyle,
-  zoneCardsStyle,
+  zoneCardsStyle: fixedZoneStyle,
   cardDisplayMode,
   boardZoneCollapsedFor,
   toggleBoardZoneCollapsed,
@@ -92,11 +93,14 @@ export function ActiveRunnerZoneBoard({
 }) {
   const t = useTranslations("Board.runnerZones");
   const cardActionLabel = useBoardCardActionLabel(view);
+  const fitZones = useFittedRows("zone");
+  const fitRig = useFittedRows("rig");
+  const zoneCardsStyle = useZoneCardStyle(fixedZoneStyle);
   if (view.side !== "runner") return null;
   const runnerRig = view.own.rig ?? [];
 
   return (
-    <div className="runnerGripHeapLayout">
+    <div className="runnerGripHeapLayout" ref={fitZones}>
       {!desktopHandEnabled ? (
         <SideZoneFrame
           side="runner"
@@ -230,7 +234,7 @@ export function ActiveRunnerZoneBoard({
           collapseLabel={t("rig")}
         >
           {ownRigGroups.length > 0 ? (
-            <div className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups">
+            <div className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups" ref={fitRig}>
               {ownRigGroups.map((group) => (
                 <div
                   className="rigGroup rigGroupHorizontal"

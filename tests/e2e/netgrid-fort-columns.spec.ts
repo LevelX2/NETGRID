@@ -10,6 +10,78 @@ const stylesheet = readFileSync(css, "utf8").replace(
   (_, src: string) => readFileSync(new URL(src, css), "utf8"),
 );
 
+test("Rig grows again after six programs need a second row", async ({
+  page,
+}) => {
+  const result = await build({
+    stdin: {
+      resolveDir: fileURLToPath(web),
+      loader: "tsx",
+      contents: `
+        import { createRoot } from "react-dom/client";
+        import { IntlProvider } from "use-intl/react";
+        import de from "./messages/de.json";
+        import { RunnerRigStrip } from "./features/game-board/RunnerBoardStrips";
+        import { CardScaleSettingsContext } from "./features/cards/card-display-settings";
+        import { CatalogCardPresentationsProvider } from "./features/catalog/catalog-card-presentations";
+        const rig = Array.from({length:6}, (_, i) => ({
+          instanceId: "program-" + i, definitionId: 597, title: "Simple Fracter",
+          type: "program", known: true, rezzed: true,
+        }));
+        const noop = () => {};
+        createRoot(document.querySelector("#root")).render(
+          <IntlProvider locale="de" messages={de} timeZone="UTC">
+            <CatalogCardPresentationsProvider value={{}}>
+              <CardScaleSettingsContext.Provider value={{rigPercent:120, minimums:{rigPercent:70}}}>
+                <section className="boardPanel"><div className="fortColumns"/>
+                  <div className="opponentRunnerBoardStrip">
+                    <RunnerRigStrip view={{side:"corp", opponent:{rig,scoreArea:[]}, own:{gripOrHq:[],heapOrArchives:[],scoreArea:[]}, servers:[],legalActions:[]}}
+                      cardDetailsById={{}} displayMode="text-card" contextualActions={[]}
+                      actionDisabled onFocus={noop} onActionContext={noop} onAction={noop} />
+                  </div>
+                </section>
+              </CardScaleSettingsContext.Provider>
+            </CatalogCardPresentationsProvider>
+          </IntlProvider>
+        );
+      `,
+    },
+    bundle: true,
+    outfile: "rig.js",
+    write: false,
+    platform: "browser",
+    format: "iife",
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+    logLevel: "silent",
+  });
+  await page.setContent('<div id="root"></div>');
+  await page.addStyleTag({ content: stylesheet });
+  for (const file of result.outputFiles) {
+    if (file.path.endsWith(".css"))
+      await page.addStyleTag({ content: file.text });
+    else await page.addScriptTag({ content: file.text });
+  }
+  const cards = page.locator(".rigGroupCards .cardSlot");
+  await expect(cards).toHaveCount(6);
+  const layout = () =>
+    cards.evaluateAll((elements) => ({
+      width: Math.round(elements[0]!.getBoundingClientRect().width),
+      rows: new Set(elements.map((el) => el.getBoundingClientRect().top)).size,
+    }));
+  for (const [width, rows] of [
+    [1200, 1],
+    [680, 1],
+    [550, 2],
+    [1200, 1],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect
+      .poll(layout)
+      .toEqual({ rows, width: width === 680 ? 86 : 130 });
+  }
+});
+
 test("Fort columns preserve positions, focus and separate installed Archives cards", async ({
   page,
 }) => {
@@ -26,6 +98,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
         import fr from "./messages/fr.json";
         import { PhoneBoardBar } from "./features/game-board/PhoneBoardBar";
         import { ActiveServerGrid } from "./features/game-board/ActiveServerGrid";
+        import { CardScaleSettingsContext } from "./features/cards/card-display-settings";
         import {
           BoardLayoutContext,
           usePhoneBoard,
@@ -41,6 +114,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
           const [log, setLog] = useState(false);
           const [submitted, setSubmitted] = useState(0);
           const [planning, setPlanning] = useState(false);
+          const [adaptive, setAdaptive] = useState(false);
           const [runResult, setRunResult] = useState("");
           const offer = (id, serverId, bonus = false) => ({
             actionId: id, side: "runner", type: "start_run", source: "basic_action",
@@ -122,6 +196,11 @@ test("Fort columns preserve positions, focus and separate installed Archives car
               timeZone="UTC"
             >
               <CatalogCardPresentationsProvider value={{}}>
+                <CardScaleSettingsContext.Provider value={{
+                  archivePercent: adaptive ? 120 : 100,
+                  boardPercent: adaptive ? 120 : 100,
+                  minimums: adaptive ? { archivePercent: 70, boardPercent: 70 } : {},
+                }}>
                 <BoardLayoutContext.Provider
                   value={{ phone, columns: true, preferColumns: true, handInfo: false }}
                 >
@@ -132,6 +211,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                     <button onClick={() => setLocale("en")}>EN</button>
                     <output data-testid="submitted">{submitted}</output>
                     <button onClick={() => setPlanning(!planning)}>Plan</button>
+                    <button onClick={() => setAdaptive(!adaptive)}>Fit</button>
                     <output data-testid="run-result">{runResult}</output>
                     <button onClick={() => setSide("corp")}>Corp</button>
                     <ActiveServerGrid
@@ -207,6 +287,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                     ) : null}
                   </div>
                 </BoardLayoutContext.Provider>
+                </CardScaleSettingsContext.Provider>
               </CatalogCardPresentationsProvider>
             </IntlProvider>
           );
@@ -235,6 +316,31 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await expect(row.locator("article")).toHaveCount(9);
   const chooser = page.locator(".fortNav select");
   await expect(chooser).toBeVisible();
+  const fit = page.getByRole("button", { name: "Fit", exact: true });
+  await fit.click();
+  for (const [width, scale] of [
+    [2300, 1.2],
+    [1600, 0.9],
+    [1100, 0.7],
+  ] as const) {
+    await page.setViewportSize({ width, height: 740 });
+    await expect
+      .poll(() =>
+        row
+          .locator("article")
+          .first()
+          .evaluate((el) =>
+            Number(getComputedStyle(el).getPropertyValue("--lane-card-scale")),
+          ),
+      )
+      .toBe(scale);
+    await expect(chooser).toHaveCount(width === 1100 ? 1 : 0);
+  }
+  await fit.click();
+  await expect(row.locator("article").first()).toHaveCSS(
+    "--lane-card-scale",
+    "1",
+  );
   await expect(
     row.locator(".serverContextButton > .zoneIdentityIcon"),
   ).toHaveCount(9);
