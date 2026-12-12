@@ -1,3 +1,4 @@
+import { trashEmptyCorpCreditSources } from "../../ability-engine/hosted-credit-checkpoint";
 import { trashEmptyStrengthCounterSources } from "../counters/empty-strength-counter-sources";
 import { movePastCurrentIce } from "../run/run-movement";
 import { rezCard } from "../rez/rez-card";
@@ -490,6 +491,11 @@ export function configureActionRuntimeBootstrap({
             state,
             legalAction,
           );
+        trashEmptyCorpCreditSources(
+          cardImplementationRuntimeDeps,
+          state,
+          legalAction,
+        );
         trashEmptyStrengthCounterSources(
           state,
           legalAction,

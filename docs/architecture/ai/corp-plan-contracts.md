@@ -4285,7 +4285,16 @@ Kostenprüfung, bestehende fremde Reserven und Zugrestsuche bleiben verbindlich.
 
 Im aktuellen kostenlosen Entnahmefenster dominiert die maximale Entnahme
 für das geschlossene Profil die Speicherung: keine Gebühr, kein
-Reservebonus und kein Selbsttrash beim Leeren. Der Owner bindet Option,
+Reservebonus und keine unabhängige Funktion, die durch die Entnahme verloren
+geht. Das geschlossene Profil umfasst auch ausschließlich beim Rez geladene
+endliche Nodes: Nach vollständiger Auszahlung hat die leere Quelle keinen
+Restnutzen; ihr verpflichtender Selbsttrash verhindert keinen weiteren Ertrag.
+Andere Nebenwirkungen bleiben ausgeschlossen. `hostedWithdrawalProfile`
+liefert diese Fakten für Mengenwahl und kommutative Quellenreihenfolge;
+Aufbau und Rez bleiben beim bestehenden endlichen Economy-Pfad.
+`north-quay-leasing.native.test.ts` prüft Aufbau, Rez, alle späteren
+Auszahlungen, Restmengen sowie unzureichende heutige Rezliquidität.
+Der Owner bindet Option,
 Quelle, Aktion und Version an seine Route; der Choice-Helfer liefert nur
 Fakten und übernimmt diese gebundene Wahl. Dieser Schluss gilt nicht für
 Quellen mit zusätzlichen oder unbekannten Wirkungen.

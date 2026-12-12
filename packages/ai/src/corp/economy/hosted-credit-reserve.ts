@@ -19,8 +19,9 @@ export function corpHostedReserveSignals(
 ): CorpEconomyNeedSignal[] {
   const f = reserveWithdrawalFacts(input);
   if (f) {
-    // Pool credits dominate identical stored credits here: no fee, no reserve bonus,
-    // no self-trash threshold. Taking the maximum also preserves future load groups.
+    // Both closed profiles have no fee or reserve bonus. A depleted finite
+    // source has no remaining income or independent function to preserve;
+    // the reloadable profile also benefits from keeping its pool groups liquid.
     const option = f.choice.options.at(-1)!;
     return [
       {

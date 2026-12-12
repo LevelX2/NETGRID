@@ -108,6 +108,17 @@ export function chronicleEventDetail(
           pool: resolved.poolCredits,
         }),
       );
+    for (const effect of p.resolvedEffects ?? []) {
+      if (
+        effect.kind === "trash_source_when_empty" &&
+        effect.sourceDefinitionId
+      )
+        parts.push(
+          t("details.hostedWithdrawalEmpty", {
+            source: sourceName(effect.sourceDefinitionId),
+          }),
+        );
+    }
     if (opened)
       parts.push(
         t("details.hostedWithdrawalOpened", {
@@ -3423,6 +3434,19 @@ export function chronicleEventSupplement(
     publicCardTitle(id, context.cardPresentationsById);
   const lines: string[] = [];
   const outcomes: string[] = trashProtectionOutcomes(p, context);
+  if (!p.hostedCreditWithdrawal) {
+    for (const effect of p.resolvedEffects ?? []) {
+      if (
+        effect.kind === "trash_source_when_empty" &&
+        effect.reason === "empty_credit_reserve"
+      ) {
+        const source = name(effect.sourceDefinitionId);
+        if (!source)
+          throw Error("chronicle_empty_credit_reserve_source_missing");
+        outcomes.push(t("details.hostedWithdrawalEmpty", { source }));
+      }
+    }
+  }
   let hasCompactOutcomes = false;
   const damageDraw = firstDamageDrawPresentation(
     p,
@@ -3606,7 +3630,7 @@ export function chronicleEventSupplement(
         n("hostedCreditsTaken") !== undefined) ||
       (effect.kind === "add_hosted_credits" &&
         n("hostedCreditsAdded") !== undefined &&
-        action !== "install_card" &&
+        !["install_card", "rez_card", "rez_ice"].includes(action) &&
         s("drawInstallStatus") !== "installed")
     )
       continue;

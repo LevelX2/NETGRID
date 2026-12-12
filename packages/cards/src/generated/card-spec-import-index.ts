@@ -771,6 +771,7 @@ import { cardSpec as cardSpec766 } from "../specs/maintenance-window/mw_c60_spot
 import { cardSpec as cardSpec767 } from "../specs/maintenance-window/mw_r61_still-worth-something.card-spec";
 import { cardSpec as cardSpec768 } from "../specs/maintenance-window/mw_r62_spindle-s-2.card-spec";
 import { cardSpec as cardSpec769 } from "../specs/maintenance-window/mw_r63_not-my-address.card-spec";
+import { cardSpec as cardSpec770 } from "../specs/maintenance-window/mw_c61_north-quay-leasing.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1551,6 +1552,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec767,
   cardSpec768,
   cardSpec769,
+  cardSpec770,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5393,6 +5395,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1226,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r63_not-my-address.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1227,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c61_north-quay-leasing.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [
