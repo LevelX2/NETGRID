@@ -2823,6 +2823,8 @@
       "securityPurgeTargets": "The Corp now chooses destination servers for the ICE found.",
       "securityPurgeReview": "The Runner reviews the revealed cards; the effect continues after confirmation.",
       "securityPurgeResolved": "Installed and rezzed: {cards}. Trashed face up: {trash}.",
+      "accessTrashRunnerOpened": "Accessed {source}: the Runner chooses {count, plural, one {# installed card they control} other {# installed cards they control}} to trash.",
+      "accessTrashPayment": "The Corp pays {amount} credits.",
       "accessTrashOpened": "Accessed {source}: the Corp chooses {count, plural, one {# installed Runner card} other {# installed Runner cards}} to trash.",
       "accessTrashCounters": " ({count, plural, one {# advancement counter} other {# advancement counters}})",
       "accessTrashNone": "{source}{counters} triggered on access: no installed Runner cards trashed.",

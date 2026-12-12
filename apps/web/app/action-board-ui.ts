@@ -2800,11 +2800,17 @@ export function contextualCardActionLabel(
       actionCard,
       true,
     );
-  const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
+  const capabilityLabel = localizedCardCapabilityActionLabel(
+    action,
+    locale,
+    "card",
+  );
   if (capabilityLabel)
     return capabilityActionRunTargetLabel(
       action,
-      stripActionSourcePrefix(capabilityLabel, locale),
+      locale === "de"
+        ? normalizeVisibleTerms(capabilityLabel)
+        : capabilityLabel,
       locale,
     );
   if (action.type === "play_event" && action.payload?.runnerEventRun === true) {
@@ -7237,6 +7243,12 @@ export function choicePromptPresentationLabel(
         credits: quote.creditCost,
       });
     }
+    case "trash_own_installed_cards":
+      return actionPresentationText(
+        locale,
+        "choicePromptTrashOwnInstalledCards",
+        { count: choice.maxSelections },
+      );
     case "generic_select_cards":
       return actionPresentationText(locale, "choicePromptGenericSelectCards");
     case "unique_cleanup":

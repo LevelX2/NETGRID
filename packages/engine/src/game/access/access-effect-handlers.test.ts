@@ -387,6 +387,124 @@ function accessAction(cardId: string, serverId = "rd"): LegalAction {
 }
 
 describe("access effect handlers", () => {
+  it.each(
+    (["hardware", "program", "daemon"] as const).flatMap((target) =>
+      (["corp", "runner"] as const).flatMap((chooser) =>
+        ([1, { kind: "source_advancement_counter_count" }] as const).flatMap(
+          (amount) =>
+            [undefined, 0, 3].map((price) => ({
+              target,
+              chooser,
+              amount,
+              price,
+            })),
+        ),
+      ),
+    ),
+  )(
+    "binds $target / $chooser / $amount / price=$price through direct and paid access",
+    ({ target, chooser, amount, price }) => {
+      const action = accessAction("remains", "r1");
+      const { host, state, calls } = makeHost(action);
+      state.run!.accessedCardId = "remains";
+      state.cardInstances.remains!.advancementCounters = 1;
+      const targetIds = ["daemon", "second"];
+      state.cardInstances.second = { ...state.cardInstances.daemon! };
+      state.runner.rig.hardware = target === "hardware" ? targetIds : [];
+      state.runner.rig.programs = target === "hardware" ? [] : targetIds;
+      const originalDefinition = host.cards.definitionFor;
+      host.cards.definitionFor = (id) =>
+        targetIds.includes(id)
+          ? {
+              ...originalDefinition("daemon"),
+              type: target === "hardware" ? "hardware" : "program",
+            }
+          : originalDefinition(id);
+      host.cards.accessEffectsForDefinition = () => [
+        {
+          kind: "on_access",
+          sourceZones: ["installed"],
+          installedSourceActivation: "any_rez_state",
+          condition: { kind: "runner_has_installed_cards", target },
+          ...(price === undefined
+            ? {}
+            : {
+                cost: { kind: "corp_may_pay_credits" as const, amount: price },
+              }),
+          effects: [
+            {
+              kind: "trash_installed_runner_cards",
+              target,
+              amount,
+              chooser,
+              visibility: "hidden_info_barrier",
+            },
+          ],
+          visibility: "hidden_info_barrier",
+        },
+      ];
+      const selections: unknown[] = [];
+      host.trash.startRunnerInstalledMultiTrashChoice = (
+        source,
+        input,
+        ids,
+      ) => {
+        selections.push({ source, input, ids });
+      };
+      handleAccessEffectsForCard(host, "remains");
+      if (price !== undefined) {
+        expect(state.pendingChoice?.options[0]?.metadata?.creditCost).toBe(
+          price,
+        );
+        expect(selections).toEqual([]);
+        resolveAccessPaymentChoice(host, "pay");
+        expect(calls.spentCredits).toEqual([price]);
+      }
+      expect(selections).toEqual([
+        {
+          source: "remains",
+          input: expect.objectContaining({
+            targetCardType: target,
+            chooser,
+            usesAdvancement: typeof amount !== "number",
+            minimumTargets: 1,
+            maximumTargets: 1,
+          }),
+          ids: targetIds,
+        },
+      ]);
+    },
+  );
+
+  it("checks the installed-target condition independently from the effect target and before payment", () => {
+    const action = accessAction("remains", "r1");
+    const { host, calls } = makeHost(action);
+    host.state.run!.accessedCardId = "remains";
+    host.cards.accessEffectsForDefinition = () => [
+      {
+        kind: "on_access",
+        sourceZones: ["installed"],
+        condition: { kind: "runner_has_installed_cards", target: "hardware" },
+        cost: { kind: "corp_may_pay_credits", amount: 3 },
+        effects: [
+          {
+            kind: "trash_installed_runner_cards",
+            target: "program",
+            amount: 1,
+            chooser: "runner",
+            visibility: "hidden_info_barrier",
+          },
+        ],
+        visibility: "hidden_info_barrier",
+      },
+    ];
+    handleAccessEffectsForCard(host, "remains");
+    expect(action.payload?.accessEffectConditionMet).toBe(false);
+    expect(host.state.pendingChoice).toBeUndefined();
+    expect(calls.spentCredits).toEqual([]);
+    expect(calls.trashed).toEqual([]);
+  });
+
   it("does not activate Bizarre Encryption Scheme when accessed from R&D", () => {
     const action = accessAction("bizarre");
     const { host, state } = makeHost(action);

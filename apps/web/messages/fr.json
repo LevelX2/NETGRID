@@ -2743,6 +2743,8 @@
       "securityPurgeTargets": "La Corpo choisit maintenant les serveurs de destination des glaces trouvées.",
       "securityPurgeReview": "Le Runner consulte les cartes révélées ; l'effet continue après confirmation.",
       "securityPurgeResolved": "Installées et activées : {cards}. Effacées face visible : {trash}.",
+      "accessTrashRunnerOpened": "Accès à {source} : le Runner choisit {count, plural, one {# de ses cartes installées} other {# de ses cartes installées}} à effacer.",
+      "accessTrashPayment": "La Corpo paie {amount} crédits.",
       "accessTrashOpened": "Accès à {source} : la Corpo choisit {count, plural, one {# carte installée du Runner} other {# cartes installées du Runner}} à effacer.",
       "accessTrashCounters": " ({count, plural, one {# pion Avancement} other {# pions Avancement}})",
       "accessTrashNone": "Effet de {source}{counters} à l’accès : aucune carte installée du Runner effacée.",

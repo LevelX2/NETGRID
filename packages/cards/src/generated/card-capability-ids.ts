@@ -1030,4 +1030,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1243, "score_archives_ice_reserve"],
   [1247, "search_hardware_optional_install"],
   [1246, "scored_agenda_install_hq_ice_on_distinct_forts"],
+  [1239, "abilities_activated_corp_main_gain_credits"],
+  [1239, "installed_access_paid_hardware_trash"],
 ];

@@ -57,7 +57,17 @@ export function accessInstalledTrashDetail(
       throw Error("chronicle_access_trash_choice_count_invalid");
     return {
       ...result,
-      title: t("details.accessTrashOpened", { source, count }),
+      title: [
+        ...(typeof p.ambushPaidCost === "number"
+          ? [t("details.accessTrashPayment", { amount: p.ambushPaidCost })]
+          : []),
+        t(
+          p.runnerInstalledMultiTrashChooser === "runner"
+            ? "details.accessTrashRunnerOpened"
+            : "details.accessTrashOpened",
+          { source, count },
+        ),
+      ].join(" "),
     };
   }
   const count = p.trashedCount;
