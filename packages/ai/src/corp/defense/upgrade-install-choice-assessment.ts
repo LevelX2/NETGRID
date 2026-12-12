@@ -24,9 +24,13 @@ export function assessCorpUpgradeInstallChoice(
   const option = input.playerView.pendingChoice?.options.find(
     (o) => o.id === optionId,
   );
-  const sourceCard = input.playerView.own.gripOrHq.find(
-    (c) => c.instanceId === option?.value,
-  );
+  const sourceCard =
+    input.playerView.pendingChoice?.source ===
+    "corp.exchange_rezzed_upgrade_from_rd"
+      ? option?.card
+      : input.playerView.own.gripOrHq.find(
+          (c) => c.instanceId === option?.value,
+        );
   if (!option || !sourceCard?.definitionId)
     throw Error("corp_upgrade_install_choice_source_missing");
   const params = {

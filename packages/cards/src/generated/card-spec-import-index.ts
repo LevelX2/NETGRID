@@ -769,6 +769,25 @@ import { cardSpec as cardSpec764 } from "../specs/maintenance-window/mw_r59_reco
 import { cardSpec as cardSpec765 } from "../specs/maintenance-window/mw_r60_workers-fund.card-spec";
 import { cardSpec as cardSpec766 } from "../specs/maintenance-window/mw_c60_spot-check.card-spec";
 import { cardSpec as cardSpec767 } from "../specs/maintenance-window/mw_r61_still-worth-something.card-spec";
+import { cardSpec as cardSpec768 } from "../specs/maintenance-window/mw_r62_spindle-s-2.card-spec";
+import { cardSpec as cardSpec769 } from "../specs/maintenance-window/mw_r63_not-my-address.card-spec";
+import { cardSpec as cardSpec770 } from "../specs/maintenance-window/mw_c61_north-quay-leasing.card-spec";
+import { cardSpec as cardSpec771 } from "../specs/maintenance-window/mw_r64_oskar-lehn-parts-expert.card-spec";
+import { cardSpec as cardSpec772 } from "../specs/maintenance-window/mw_c62_service-bay.card-spec";
+import { cardSpec as cardSpec773 } from "../specs/maintenance-window/mw_c63_replacement-by-parts-list.card-spec";
+import { cardSpec as cardSpec774 } from "../specs/maintenance-window/mw_r65_k-2-socket-adapter.card-spec";
+import { cardSpec as cardSpec775 } from "../specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec";
+import { cardSpec as cardSpec776 } from "../specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec";
+import { cardSpec as cardSpec777 } from "../specs/maintenance-window/mw_c65_one-at-a-time.card-spec";
+import { cardSpec as cardSpec778 } from "../specs/maintenance-window/mw_c66_backstop.card-spec";
+import { cardSpec as cardSpec779 } from "../specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
+import { cardSpec as cardSpec780 } from "../specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec";
+import { cardSpec as cardSpec781 } from "../specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec";
+import { cardSpec as cardSpec782 } from "../specs/maintenance-window/mw_r70_freshly-rigged.card-spec";
+import { cardSpec as cardSpec783 } from "../specs/maintenance-window/mw_c68_night-operations-concession.card-spec";
+import { cardSpec as cardSpec784 } from "../specs/maintenance-window/mw_r71_workshop-under-track-four.card-spec";
+import { cardSpec as cardSpec785 } from "../specs/maintenance-window/mw_r72_nuri-fenn-parts-inspector.card-spec";
+import { cardSpec as cardSpec786 } from "../specs/maintenance-window/mw_c70_mika-noll-receiving-clerk.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1547,6 +1566,25 @@ export const GENERATED_CARD_SPECS = [
   cardSpec765,
   cardSpec766,
   cardSpec767,
+  cardSpec768,
+  cardSpec769,
+  cardSpec770,
+  cardSpec771,
+  cardSpec772,
+  cardSpec773,
+  cardSpec774,
+  cardSpec775,
+  cardSpec776,
+  cardSpec777,
+  cardSpec778,
+  cardSpec779,
+  cardSpec780,
+  cardSpec781,
+  cardSpec782,
+  cardSpec783,
+  cardSpec784,
+  cardSpec785,
+  cardSpec786,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5379,6 +5417,101 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1224,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r61_still-worth-something.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1225,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r62_spindle-s-2.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1226,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r63_not-my-address.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1227,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c61_north-quay-leasing.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1228,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r64_oskar-lehn-parts-expert.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1229,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c62_service-bay.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1230,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c63_replacement-by-parts-list.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1231,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r65_k-2-socket-adapter.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1232,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1233,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1234,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c65_one-at-a-time.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1235,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c66_backstop.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1236,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1237,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1238,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1240,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r70_freshly-rigged.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1241,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c68_night-operations-concession.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1242,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r71_workshop-under-track-four.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1244,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r72_nuri-fenn-parts-inspector.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1245,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c70_mika-noll-receiving-clerk.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

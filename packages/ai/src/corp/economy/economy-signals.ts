@@ -1,6 +1,7 @@
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { corpStartIncomeProfile } from "./start-income-profile";
+import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
 import { isRemoteServerId } from "@netgrid/shared";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
 import { assessCorpSpendAgainstScoreFundingMilestones } from "../score/corp-score-funding";
@@ -66,6 +67,7 @@ export function corpOpenEconomyPlanOwnsAction(
         signal.kind === "prepare_immediate_operation" ||
         signal.kind === "develop_liquidity" ||
         signal.kind === "resolve_reserve_withdrawal" ||
+        signal.kind === "resolve_automatic_run_income" ||
         signal.kind === "resolve_start_rez_choice" ||
         signal.kind === "resolve_optional_action_capacity_offer" ||
         ("gap" in signal && signal.gap > 0)),
@@ -97,106 +99,112 @@ export function corpOptionalActionCapacityConversions(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): CorpEconomyOptionalActionCapacitySignal[] {
-  return candidates.flatMap<CorpEconomyOptionalActionCapacitySignal>((candidate) => {
-    const projection = candidate.actionCapacityProjection;
-    const accept = input.legalActions.find(
-      (action) => action.actionId === candidate.actionId,
-    );
-    if (
-      candidate.actorSide !== "corp" ||
-      candidate.sourceKind !== "card" ||
-      candidate.actionType !== "trigger_ability" ||
-      candidate.semanticActionType !==
-        "score_conversion.gain_action_capacity" ||
-      typeof candidate.sourceCardInstanceId !== "string" ||
-      typeof candidate.sourceDefinitionId !== "number" ||
-      projection?.timing !== "immediate" ||
-      projection.reliability !== "guaranteed" ||
-      projection.followupActionCapacity <= 0 ||
-      projection.preExistingActionCost !== 0 ||
-      projection.restriction === "unknown" ||
-      !accept
-    ) {
-      return [];
-    }
-    const capacity = {
-      kind: "resolve_optional_action_capacity_offer" as const,
-      needId: `optional-action-capacity:${candidate.sourceCardInstanceId}:${input.playerView.stateVersion}`,
-      sourceInstanceId: candidate.sourceCardInstanceId,
-      sourceDefinitionId: candidate.sourceDefinitionId,
-      restriction: projection.restriction,
-      allowedActionTypes: [...projection.allowedActionTypes],
-      followupActionCapacity: projection.followupActionCapacity,
-      observedAtStateVersion: input.playerView.stateVersion,
-      completion: { kind: "offer_consumed" as const },
-      urgentForScore: false,
-    };
-    if (accept.payload?.actionEconomyAbility !== "accept_extra_action_offer") {
-      // A current activation can be left unused without an Engine decline.
-      // Its unrestricted gain can fund a normal action in the same turn.
-      return projection.restriction === "unrestricted" &&
-        accept.costs.length === 0 &&
-        (projection.sourceCounterCost ?? 0) > 0
-        ? [
-            {
-              ...capacity,
-              actionIds: [candidate.actionId],
-              decision: "accept",
-              evidenceCode: "corp_current_counter_conversion_grants_an_action",
-            },
-          ]
-        : [];
-    }
-    const decline = input.legalActions.find(
-      (action) =>
-        action.type === "trigger_ability" &&
-        action.side === "corp" &&
-        action.source === accept.source &&
-        action.timingPoint === accept.timingPoint &&
-        action.expiresAtStateVersion === accept.expiresAtStateVersion &&
-        action.payload?.restrictedActionFamily ===
-          accept.payload?.restrictedActionFamily &&
-        action.payload?.actionEconomyAbility === "decline_extra_action_offer",
-    );
-    const declineCandidate = candidates.find(
-      (entry) =>
-        entry.actionId === decline?.actionId &&
-        entry.actorSide === "corp" &&
-        entry.sourceCardInstanceId === candidate.sourceCardInstanceId &&
-        entry.sourceDefinitionId === candidate.sourceDefinitionId &&
-        entry.actionType === "trigger_ability" &&
-        entry.actionCapacityProjection?.followupActionCapacity === 0,
-    );
-    if (!declineCandidate) return [];
-    const drawCapacityProductive =
-      projection.allowedActionTypes.includes("draw_card") &&
-      input.playerView.own.gripOrHq.length < input.playerView.own.maxHandSize &&
-      !corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
-        remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
-        mandatoryBaseDrawCount:
-          input.playerView.corpMandatoryBaseDrawQuote?.baseCount,
-        netDeckConsumption: 1,
-        terminalNeedBeforeMandatoryDraw: false,
-      });
-    const acceptOffer =
-      projection.allowedActionTypes.includes("gain_credit") ||
-      drawCapacityProductive;
-    const selectedActionId = acceptOffer
-      ? candidate.actionId
-      : declineCandidate.actionId;
-    const rejectedActionId = acceptOffer
-      ? declineCandidate.actionId
-      : candidate.actionId;
-    return [
-      {
-        ...capacity,
-        actionIds: [selectedActionId],
-        decision: acceptOffer ? "accept" : "decline",
-        rejectedActionId,
-        evidenceCode: "corp_optional_action_capacity_offer_accepted",
-      },
-    ];
-  });
+  return candidates.flatMap<CorpEconomyOptionalActionCapacitySignal>(
+    (candidate) => {
+      const projection = candidate.actionCapacityProjection;
+      const accept = input.legalActions.find(
+        (action) => action.actionId === candidate.actionId,
+      );
+      if (
+        candidate.actorSide !== "corp" ||
+        candidate.sourceKind !== "card" ||
+        candidate.actionType !== "trigger_ability" ||
+        candidate.semanticActionType !==
+          "score_conversion.gain_action_capacity" ||
+        typeof candidate.sourceCardInstanceId !== "string" ||
+        typeof candidate.sourceDefinitionId !== "number" ||
+        projection?.timing !== "immediate" ||
+        projection.reliability !== "guaranteed" ||
+        projection.followupActionCapacity <= 0 ||
+        projection.preExistingActionCost !== 0 ||
+        projection.restriction === "unknown" ||
+        !accept
+      ) {
+        return [];
+      }
+      const capacity = {
+        kind: "resolve_optional_action_capacity_offer" as const,
+        needId: `optional-action-capacity:${candidate.sourceCardInstanceId}:${input.playerView.stateVersion}`,
+        sourceInstanceId: candidate.sourceCardInstanceId,
+        sourceDefinitionId: candidate.sourceDefinitionId,
+        restriction: projection.restriction,
+        allowedActionTypes: [...projection.allowedActionTypes],
+        followupActionCapacity: projection.followupActionCapacity,
+        observedAtStateVersion: input.playerView.stateVersion,
+        completion: { kind: "offer_consumed" as const },
+        urgentForScore: false,
+      };
+      if (
+        accept.payload?.actionEconomyAbility !== "accept_extra_action_offer"
+      ) {
+        // A current activation can be left unused without an Engine decline.
+        // Its unrestricted gain can fund a normal action in the same turn.
+        return projection.restriction === "unrestricted" &&
+          accept.costs.length === 0 &&
+          (projection.sourceCounterCost ?? 0) > 0
+          ? [
+              {
+                ...capacity,
+                actionIds: [candidate.actionId],
+                decision: "accept",
+                evidenceCode:
+                  "corp_current_counter_conversion_grants_an_action",
+              },
+            ]
+          : [];
+      }
+      const decline = input.legalActions.find(
+        (action) =>
+          action.type === "trigger_ability" &&
+          action.side === "corp" &&
+          action.source === accept.source &&
+          action.timingPoint === accept.timingPoint &&
+          action.expiresAtStateVersion === accept.expiresAtStateVersion &&
+          action.payload?.restrictedActionFamily ===
+            accept.payload?.restrictedActionFamily &&
+          action.payload?.actionEconomyAbility === "decline_extra_action_offer",
+      );
+      const declineCandidate = candidates.find(
+        (entry) =>
+          entry.actionId === decline?.actionId &&
+          entry.actorSide === "corp" &&
+          entry.sourceCardInstanceId === candidate.sourceCardInstanceId &&
+          entry.sourceDefinitionId === candidate.sourceDefinitionId &&
+          entry.actionType === "trigger_ability" &&
+          entry.actionCapacityProjection?.followupActionCapacity === 0,
+      );
+      if (!declineCandidate) return [];
+      const drawCapacityProductive =
+        projection.allowedActionTypes.includes("draw_card") &&
+        input.playerView.own.gripOrHq.length <
+          input.playerView.own.maxHandSize &&
+        !corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
+          remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
+          mandatoryBaseDrawCount:
+            input.playerView.corpMandatoryBaseDrawQuote?.baseCount,
+          netDeckConsumption: 1,
+          terminalNeedBeforeMandatoryDraw: false,
+        });
+      const acceptOffer =
+        projection.allowedActionTypes.includes("gain_credit") ||
+        drawCapacityProductive;
+      const selectedActionId = acceptOffer
+        ? candidate.actionId
+        : declineCandidate.actionId;
+      const rejectedActionId = acceptOffer
+        ? declineCandidate.actionId
+        : candidate.actionId;
+      return [
+        {
+          ...capacity,
+          actionIds: [selectedActionId],
+          decision: acceptOffer ? "accept" : "decline",
+          rejectedActionId,
+          evidenceCode: "corp_optional_action_capacity_offer_accepted",
+        },
+      ];
+    },
+  );
 }
 
 export function corpReservedCampaignNextTurnClicks(
@@ -250,7 +258,8 @@ export function corpEconomyDevelopmentCampaigns(
     if (
       !card.known ||
       !card.definitionId ||
-      visibleKnownCardType(input, card) !== "asset"
+      (visibleKnownCardType(input, card) !== "asset" &&
+        !corpUnsuccessfulRunIncomeProfile(card.definitionId))
     ) {
       return;
     }
@@ -481,7 +490,8 @@ export function corpEconomyDevelopmentCampaigns(
     }
     if (
       definition?.side !== "corp" ||
-      definition.type !== "asset" ||
+      (definition.type !== "asset" &&
+        !corpUnsuccessfulRunIncomeProfile(card.definitionId)) ||
       hint?.planRoles?.includes("remote_asset_economy") !== true ||
       hint.quality?.hintReviewed !== true ||
       hint.quality.strategyCovered !== true ||
@@ -494,6 +504,7 @@ export function corpEconomyDevelopmentCampaigns(
       card.definitionId,
     );
     const finitePoolCredits = hostedCreditProfile?.poolCredits ?? 0;
+    const runIncome = corpUnsuccessfulRunIncomeProfile(card.definitionId);
     const conditionalIncome = corpStartIncomeProfile(
       input,
       card,
@@ -518,12 +529,14 @@ export function corpEconomyDevelopmentCampaigns(
     if (
       finitePoolCredits <= 0 &&
       automaticStartOfTurnCredits <= 0 &&
-      !repeatableIncome
+      !repeatableIncome &&
+      !runIncome
     )
       return;
 
-    const cadence =
-      hostedCreditProfile?.payoutTiming === "start_of_corp_turn"
+    const cadence = runIncome
+      ? ("unsuccessful_run" as const)
+      : hostedCreditProfile?.payoutTiming === "start_of_corp_turn"
         ? ("automatic_start_of_turn" as const)
         : finitePoolCredits > 0
           ? ("finite_pool" as const)
@@ -533,6 +546,7 @@ export function corpEconomyDevelopmentCampaigns(
     if (
       phase === "rez" &&
       cadence !== "automatic_start_of_turn" &&
+      cadence !== "unsuccessful_run" &&
       input.playerView.timingPoint !== "corp_action.main" &&
       !startRezChoiceBinding
     ) {
@@ -649,7 +663,7 @@ export function corpEconomyDevelopmentCampaigns(
             ? (hostedCreditProfile?.payoutCredits ?? 0)
             : cadence === "repeatable_action_income"
               ? repeatableIncome!.credits
-              : automaticStartOfTurnCredits,
+              : (runIncome?.credits ?? automaticStartOfTurnCredits),
         payoutActionCost:
           cadence === "finite_pool"
             ? (hostedCreditProfile?.payoutActionCost ?? 0)
@@ -698,7 +712,9 @@ export function corpEconomyDevelopmentCampaigns(
         maturity?.knowledge === "known" &&
         remotePathMeetsProtectionTarget(maturity.fundedPath, "light");
       const reservedFortFunding =
-        phase === "install" && reservedScoreServerIds.has(targetServerId);
+        phase === "install" &&
+        definition.type === "asset" &&
+        reservedScoreServerIds.has(targetServerId);
       if (reservedFortFunding) {
         const exhaustion = payback.projectedExhaustion;
         const remote = input.playerView.servers.find(
@@ -827,8 +843,12 @@ export function corpEconomyDevelopmentCampaigns(
     addCampaign(card, "install");
   }
   for (const server of input.playerView.servers) {
-    if (!isRemoteServerId(server.id)) continue;
     for (const card of server.root) {
+      if (
+        !isRemoteServerId(server.id) &&
+        !corpUnsuccessfulRunIncomeProfile(card.definitionId)
+      )
+        continue;
       if (card.rezzed !== true) addCampaign(card, "rez", server.id);
     }
   }

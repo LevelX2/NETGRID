@@ -120,6 +120,7 @@ export function runnerDrawTaxQuote(
         "lose_credits",
         "gain_credits_for_runner_trash_history",
         "draw_cards",
+        "discard_from_grip",
       ].includes(e.kind),
     )
   )
@@ -170,6 +171,10 @@ export function runnerDrawTaxQuote(
       sourceCount = draw.visibleDrawTaxSourceCount;
       continue;
     }
+    // Discard changes hand composition, not the credit/tax prefix. Its exact
+    // count is published by the common ordered hand projection; identities
+    // remain behind the observation boundary.
+    if (effect.kind === "discard_from_grip") continue;
     const result = executeCardImplementationEffects(
       projected,
       {

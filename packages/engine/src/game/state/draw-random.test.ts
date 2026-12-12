@@ -80,10 +80,15 @@ describe("draw-random", () => {
         strengthModifier: 0,
       },
     };
+    current.winner = null;
+    current.stateVersion = 1;
+    current.corp.servers = [];
     current.corp.rd = [HQ_A];
     current.corp.hq = [];
 
     drawCorpCards(current, 1);
+    expect(current.pendingCorpDraw).toBeUndefined();
+    expect(current.winner).toBeNull();
     expect(current.corp.rd).toEqual([]);
     expect(current.corp.hq).toEqual([HQ_A]);
     expect(current.cardInstances[HQ_A]?.zone).toEqual({

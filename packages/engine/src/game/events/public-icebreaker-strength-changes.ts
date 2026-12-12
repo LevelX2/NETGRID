@@ -13,6 +13,35 @@ export function publicIcebreakerStrengthChanges(
   const aggregate = (state: GameState) => {
     const result = new Map<string, IcebreakerStrengthContribution>();
     const contributions = icebreakerStrengthContributions(state);
+    // The activation publishes the gain. At expiration publish the removed
+    // encounter receipt with its original public source and recipient.
+    if (state === previous) {
+      for (const [targetId, modifiers] of Object.entries(
+        previous.run?.breakerState?.strengthModifiersByBreakerInstanceId ?? {},
+      )) {
+        for (const modifier of modifiers ?? []) {
+          if (!modifier.source.startsWith("strength_support:")) continue;
+          const retained =
+            current.run?.runId === previous.run?.runId &&
+            current.run?.breakerState?.strengthModifiersByBreakerInstanceId[
+              targetId
+            ]?.some(
+              (m) =>
+                m.source === modifier.source &&
+                m.duration === modifier.duration &&
+                m.amount === modifier.amount,
+            );
+          if (!retained)
+            contributions.push({
+              sourceCardInstanceId: modifier.source.slice(
+                "strength_support:".length,
+              ),
+              targetCardInstanceId: targetId,
+              amount: modifier.amount,
+            });
+        }
+      }
+    }
     // Expiration uses the same public result owner as other strength changes.
     // The paid pump event already publishes its gain; report this receipt only at run end.
     if (previous.run && !current.run && state.run) {

@@ -1,3 +1,4 @@
+import { bindPreparedIceEncountersToRun } from "../../ability-engine/prepared-ice-encounters";
 import {
   captureRunnerRunStartExposure,
   advanceRunnerRunStartExposure,
@@ -306,6 +307,7 @@ export function startRun(
       : {}),
     ...(pendingSuccessBonusCredits ? { pendingSuccessBonusCredits } : {}),
   };
+  bindPreparedIceEncountersToRun(state);
   loadRunScopedHostedCredits(state, legalAction);
   captureRunStartOtherFortIceMoves(state);
   captureRunStartIceStrength(state);

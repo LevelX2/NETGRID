@@ -574,7 +574,7 @@ export function completeEncounterBreakerPayment(
 
 /** Same complete payment owner for a current offered breaker action or the
  * Engine-certified rig/ICE result of a current preparation. No offer is made. */
-function completeEncounterPaymentForBreaker(
+export function completeEncounterPaymentForBreaker(
   input: AiDecisionInput,
   breaker: VisibleCard,
   sourceStateCost: "enter_maintenance" | "preserve_source" = "preserve_source",
@@ -768,6 +768,8 @@ function runStrengthPreparation(input: AiDecisionInput, action: LegalAction) {
   if (
     !source ||
     !boost?.cost.trashSelf ||
+    boost.cost.tap === true ||
+    boost.dieAlternative !== undefined ||
     boost.duration !== "current_run" ||
     !Number.isSafeInteger(boost.amount) ||
     boost.amount <= 0 ||

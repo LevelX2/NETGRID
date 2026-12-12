@@ -1,4 +1,5 @@
-import type { GameState } from "@netgrid/shared";
+import { DEMO_DECKS, type GameState } from "@netgrid/shared";
+import { createGameAfterSetup } from "../index";
 import { describe, expect, it } from "vitest";
 import type { ActivatedCardAbilityImplementation } from "./definition-types";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
@@ -23,6 +24,69 @@ function binding(
 }
 
 describe("activatedAbilityPayload advancement semantics", () => {
+  it.each([
+    ["corp", "controller", 0, 0],
+    ["corp", "corp", 5, 3],
+    ["runner", "controller", 2, 0],
+    ["runner", "runner", 5, 3],
+  ] as const)(
+    "publishes exact simple income for %s/%s with amount %s and credit cost %s",
+    (controller, recipient, amount, price) => {
+      const ability: ActivatedCardAbilityImplementation = {
+        kind: "activated",
+        timing: controller === "corp" ? "corp_main" : "runner_main",
+        costs: [
+          { kind: "action", amount: 1 },
+          { kind: "credit", amount: price },
+        ],
+        effects: [
+          { kind: "gain_credits", recipient, amount, visibility: "public" },
+        ],
+      };
+      const state = createGameAfterSetup({
+        seed: "simple-income-presentation",
+        corpDeck: DEMO_DECKS.demo_corp_001,
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+      });
+      const source = Object.values(state.cardInstances).find(
+        (card) => card.controller === controller,
+      )!.instanceId;
+      const payload = (profile: ActivatedCardAbilityImplementation) =>
+        activatedAbilityPayload(source, profile, binding(profile), state);
+      expect(payload(ability)).toMatchObject({
+        cardImplementationEffectKind: "gain_credits",
+        gainCreditsAmount: amount,
+      });
+      const compound: ActivatedCardAbilityImplementation = {
+        ...ability,
+        effects: [
+          ...ability.effects,
+          { kind: "draw_cards", recipient, amount: 1, visibility: "public" },
+        ],
+      };
+      expect(payload(compound).cardImplementationEffectKind).toBeUndefined();
+      expect(
+        payload({
+          ...ability,
+          costs: [...ability.costs, { kind: "trash_source", amount: 1 }],
+        }).cardImplementationEffectKind,
+      ).toBeUndefined();
+      expect(
+        payload({
+          ...ability,
+          effects: [
+            {
+              kind: "gain_credits",
+              recipient: controller === "corp" ? "runner" : "corp",
+              amount,
+              visibility: "public",
+            },
+          ],
+        }).cardImplementationEffectKind,
+      ).toBeUndefined();
+    },
+  );
+
   it("publishes restricted grant facts without a general credit gain or future consumer", () => {
     const ability: ActivatedCardAbilityImplementation = {
       kind: "activated",

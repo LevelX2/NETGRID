@@ -1,4 +1,4 @@
-import type { LegalAction } from "./index";
+import type { LegalAction } from "./legal-actions";
 import type { RunnerRunContinuationBoard } from "./runner-run-continuation-board";
 
 /** Current native installation, including costs and all public board consequences. */

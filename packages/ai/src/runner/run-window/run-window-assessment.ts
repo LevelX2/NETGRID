@@ -125,6 +125,7 @@ import { runnerTargetHasTerminalContestThreat } from "../../runtime/runner-termi
 import { optionalDamageBreakContinuationQuote } from "./run-window-encounter-budget";
 import { runnerRigAfterEncounter } from "../../runtime/runner-rig-after-encounter";
 import { runnerRunStrengthCurrentPumpSavings } from "./run-window-strength-preparation";
+import { assessRunnerStrengthAlternatives } from "./run-window-strength-alternatives";
 import { currentRunnerEncounterIceStrengthFacts } from "../../actions/runner-encounter-ice-strength-facts";
 import { runnerRunProgramSearchAssessment } from "./run-window-program-search";
 import {
@@ -764,6 +765,38 @@ function runnerRunWindowActionAssessment(
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
 ): RunnerRunWindowActionAssessment {
+  const strengthSupport = assessRunnerStrengthAlternatives(
+    input,
+    action,
+    (after, payment) => {
+      if (runOrigin?.runRiskContract)
+        return (
+          runnerRunRiskContractReassessment(after, runOrigin, payment)
+            ?.decision === "preserve_continuation"
+        );
+      // A manually initiated run has no earlier AI reserve contract. Its current
+      // window can still certify a fully visible, completely funded continuation.
+      const remainder = currentRunRemainingIce(after);
+      const server = after.playerView.servers.find(
+        (s) => s.id === after.playerView.run?.attackedServerId,
+      );
+      return (
+        !!server &&
+        remainder.every(
+          (ice) => ice.known && ice.rezzed && ice.effectiveRunQuote,
+        ) &&
+        assessKnownRezzedIcePath(
+          remainder,
+          payment.rig,
+          payment.budget,
+          server.root,
+          after.playerView.opponent.credits,
+          currentRunPathContext(after),
+        ).canReachAccess
+      );
+    },
+  );
+  if (strengthSupport) return strengthSupport;
   const privateLook = runnerPrivateLookReplacementAssessment(input, candidate);
   if (privateLook) return privateLook;
   const preEncounterInstall = runnerPreEncounterInstallAssessment(

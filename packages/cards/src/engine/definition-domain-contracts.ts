@@ -78,6 +78,11 @@ export type CardCorpUtilityPlayCostImplementation = {
 
 export type CardCorpUtilityImplementation = (
   | {
+      /** Optional differently named, shared-subtype replacement; normal costs after the predecessor leaves. */
+      kind: "exchange_rezzed_upgrade_from_rd";
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       kind: "purge_virus_location_or_draw_then_bottom_hq";
       purgeDrawCount: number;
       drawCount: number;
@@ -575,6 +580,14 @@ export type CardAccessEffectStepImplementation =
 
 export type CardSuccessfulRunFollowupImplementation =
   | {
+      kind: "corp_stored_access_limit";
+      timing: "after_successful_run_before_first_access";
+      target: "stored_cards_in_source_fort";
+      maximum: number;
+      cost: { kind: "trash_source" };
+      visibility: "public";
+    }
+  | {
       kind: "runner_pay_or_take_tags";
       timing: "after_successful_run_before_first_access";
       creditCost: number;
@@ -861,6 +874,8 @@ export type CardFortRunWindowImplementation =
       kind: "gain_credits_after_unsuccessful_run_on_same_fort";
       timing: "after_unsuccessful_run_on_this_fort";
       amount: number;
+      /** First local failure is recorded even without an active source. */
+      limit?: "first_per_fort_per_runner_turn";
       visibility: Extract<EventVisibilityClass, "public">;
     };
 

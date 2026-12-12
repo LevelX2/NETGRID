@@ -1,4 +1,4 @@
-import type { LegalAction } from "./index";
+import type { LegalAction } from "./legal-actions";
 import type { RunId, CanonicalCapabilityId } from "./identifiers";
 
 /** Current-board, current Runner budget only. Neither future fort entry nor

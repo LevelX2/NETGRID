@@ -99,6 +99,28 @@ export function applyPublicCardAbilityContext(
     context.accessReplacementDecision = replacement.accessReplacementDecision;
     context.accessReplacementSourceDefinitionIds = ids;
   }
+  const handDiscard = legalAction.payload;
+  if (handDiscard?.handDiscardStatus !== undefined) {
+    if (
+      !["pending", "resolved"].includes(
+        String(handDiscard.handDiscardStatus),
+      ) ||
+      !isCardDefinitionId(handDiscard.sourceDefinitionId) ||
+      !Number.isSafeInteger(handDiscard.discardCount) ||
+      Number(handDiscard.discardCount) < 0 ||
+      handDiscard.discardSide !== "runner" ||
+      handDiscard.discardZone !== "heap"
+    )
+      throw Error("public_hand_discard_binding_invalid");
+    for (const key of [
+      "handDiscardStatus",
+      "sourceDefinitionId",
+      "discardCount",
+      "discardSide",
+      "discardZone",
+    ])
+      context[key] = handDiscard[key];
+  }
   const tags = legalAction.payload;
   if (tags?.tagRemovalStatus !== undefined) {
     if (
@@ -295,6 +317,48 @@ export function applyPublicCardAbilityContext(
         maintenance.normalMaintenanceDrawStatus;
     }
   }
+  const installation = legalAction.payload;
+  if (
+    installation?.runnerInstallationDrawOpenedSourceDefinitionId !==
+      undefined ||
+    installation?.runnerInstallationDrawStatus !== undefined
+  ) {
+    for (const key of [
+      "runnerInstallationDrawOpenedSourceDefinitionId",
+      "runnerInstallationDrawSourceDefinitionId",
+      "runnerInstallationTargetDefinitionId",
+    ] as const) {
+      const value = installation[key];
+      if (value !== undefined) {
+        if (!isCardDefinitionId(value))
+          throw Error("public_runner_installation_identity_invalid");
+        context[key] = value;
+      }
+    }
+    for (const key of [
+      "runnerInstallationDrawOfferedAmount",
+      "runnerInstallationDrawnCount",
+    ] as const) {
+      const value = installation[key];
+      if (value !== undefined) {
+        if (!Number.isSafeInteger(value) || Number(value) < 0)
+          throw Error("public_runner_installation_count_invalid");
+        context[key] = value;
+      }
+    }
+    if (installation.runnerInstallationDrawStatus !== undefined) {
+      if (
+        !["declined", "pending", "completed"].includes(
+          String(installation.runnerInstallationDrawStatus),
+        )
+      )
+        throw Error("public_runner_installation_status_invalid");
+      context.runnerInstallationDrawStatus =
+        installation.runnerInstallationDrawStatus;
+      if (installation.runnerInstallationDrawDecision === true)
+        context.runnerInstallationDrawDecision = true;
+    }
+  }
   if (
     legalAction.type === "play_operation" &&
     legalAction.payload?.cardImplementationEffectKind ===
@@ -484,6 +548,20 @@ export function applyPublicCardAbilityContext(
   }
   if (typeof legalAction.payload?.runnerAbility === "string") {
     context.runnerAbility = legalAction.payload.runnerAbility;
+    if (legalAction.payload.runnerAbility === "boost_icebreaker_for_run") {
+      for (const key of [
+        "sourceCardDefinitionId",
+        "targetCardDefinitionId",
+        "strengthBoostMode",
+        "strengthBoostDuration",
+        "strengthBonusApplied",
+        "strengthBoostDieRoll",
+        "selfTrashed",
+      ]) {
+        const value = legalAction.payload[key];
+        if (value !== undefined) context[key] = value;
+      }
+    }
     for (const key of [
       "removedCounterAmount",
       "remainingCounters",

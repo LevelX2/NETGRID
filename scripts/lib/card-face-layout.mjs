@@ -94,7 +94,7 @@ export async function layoutCardFaces(page, cards) {
           let hanging = 0,
             lineIndent = 0;
           const lineWidth = () => availableWidth(y, font) - lineIndent;
-          const size = font * 0.92;
+          const size = font * (g.rules.symbolScale ?? 0.92);
           const itemWidth = (item) =>
             item.kind === "text"
               ? width(item.text, g.rules.fontFamily, font, item.bold)

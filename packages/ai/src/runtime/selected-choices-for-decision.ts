@@ -1,3 +1,12 @@
+import {
+  selectedUpgradeExchange,
+  upgradeExchangeSource,
+} from "../corp/hand-management/upgrade-exchange";
+import {
+  selectedDefenseIceReserve,
+  isCorpIceReserveChoice,
+} from "../corp/defense/ice-reserve";
+import { selectedStoredAccessLimit } from "../corp/defense/stored-access-limit";
 import { selectedCorpPrintedDrawChoice } from "../corp/hand-management/printed-draw-choice";
 import { selectedRunnerFundingDamageResponse } from "../runner/economy/self-damage-funding-continuation";
 import { selectedRunnerRunSpendDeclaration } from "../runner/run-window/run-window-spend-declaration";
@@ -8,6 +17,14 @@ import {
 } from "../corp/hand-management/hq-upgrade-install";
 
 import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
+import {
+  handDiscardChoiceSource,
+  selectedHandDiscard,
+} from "../runner/hand-development/hand-discard-choice";
+import {
+  isStackInspectionChoice,
+  selectedStackInspection,
+} from "../runner/hand-development/stack-inspection";
 import { selectedRunnerUniqueCleanup } from "../runner/hand-development/unique-cleanup";
 import { selectedCorpUniqueCleanup } from "../corp/hand-management/unique-cleanup";
 import { selectedOptionalGripInstall } from "../runner/hand-development/optional-grip-install";
@@ -543,6 +560,16 @@ export function selectedChoicesForDecision(
       selectedOptionIds,
       resolverId,
     );
+  if (input.side === "runner" && choice.source === handDiscardChoiceSource)
+    return resolved(
+      selectedHandDiscard(input, action, currentPortfolio),
+      "bound_runner_hand_discard",
+    );
+  if (input.side === "runner" && isStackInspectionChoice(choice.source))
+    return resolved(
+      selectedStackInspection(input, action, currentPortfolio),
+      "resident_stack_inspection",
+    );
   const exposeSelected = selectedBoundRunnerInstalledExposure(
     input,
     action,
@@ -560,6 +587,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     (choice.source === "maintenance.normal_completion_draw" ||
+      choice.source === "installation.first_reinstallation_draw" ||
       choice.source === "damage.first_suffered_draw")
   )
     return resolved(
@@ -594,7 +622,8 @@ export function selectedChoicesForDecision(
     );
   if (
     input.side === "runner" &&
-    choice.source === "runner.draw_then_optional_grip_install"
+    (choice.source === "runner.draw_then_optional_grip_install" ||
+      choice.source === "runner_start.reserve_trade")
   )
     return resolved(
       selectedOptionalGripInstall(input, action, currentPortfolio),
@@ -625,6 +654,19 @@ export function selectedChoicesForDecision(
       selectedDefenseRootToHq(input, action, currentPortfolio),
       "resident_corp_root_to_hq",
     );
+  if (isCorpIceReserveChoice(input))
+    return resolved(
+      selectedDefenseIceReserve(input, action, currentPortfolio),
+      "resident_corp_ice_reserve",
+    );
+  if (
+    input.side === "corp" &&
+    choice.source === "successful_run.corp_stored_access_limit"
+  )
+    return resolved(
+      selectedStoredAccessLimit(input, action, currentPortfolio),
+      "resident_corp_stored_access_limit",
+    );
   if (input.side === "corp" && choice.source === "corp.rez_ice_subtype")
     return resolved(
       selectedDefenseRezSubtype(input, action, currentPortfolio),
@@ -644,6 +686,11 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedRunnerDamageReplacement(input, action, currentPortfolio),
       "bound_runner_damage_replacement",
+    );
+  if (choice.source === upgradeExchangeSource)
+    return resolved(
+      selectedUpgradeExchange(input, action, currentPortfolio),
+      "bound_corp_upgrade_exchange",
     );
   if (choice.source === hqUpgradeSource)
     return resolved(
@@ -3123,7 +3170,7 @@ function runnerCoverageSearchChoiceBinding(
       choice.maxSelections > partialProfile.lookCount! ||
       choice.cardSearchPresentation?.sourceZone !== "stack" ||
       choice.cardSearchPresentation.destination !== "grip" ||
-      choice.cardSearchPresentation.selectableFilter !== "matching_cards")
+      choice.cardSearchPresentation.selectableFilter !== "program")
   ) {
     throw coverageSearchChoiceBindingFailure(
       input,

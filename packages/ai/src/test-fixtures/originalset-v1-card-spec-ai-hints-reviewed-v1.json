@@ -34977,11 +34977,25 @@
           "economy.card"
         ],
         "actionTacticSignals": [
-          "economy.card"
+          "economy.card",
+          "effect:unsuccessful_run_economy",
+          "effect_scope:fort",
+          "effect_timing:after_unsuccessful_run"
         ],
         "costProfile": {
           "credits": 0
         },
+        "effects": [
+          {
+            "kind": "unsuccessful_run_economy",
+            "scope": "fort",
+            "timing": "after_unsuccessful_run",
+            "resource": "credits",
+            "amount": 2,
+            "unsuccessfulRunLimit": "each",
+            "repeatable": true
+          }
+        ],
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,

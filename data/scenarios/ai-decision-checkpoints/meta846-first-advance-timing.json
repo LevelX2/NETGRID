@@ -1,7 +1,7 @@
 {
   "matchId": "match_aaca63c75123b6fd",
   "seed": "meta-846-r1-69e9c6aeff2e2c6e-008",
-  "stateHash": "fnv1a:80a4a872",
+  "stateHash": "fnv1a:08db7b2c",
   "commandsAfterCampaign": [
     ["corp", "cc.c37x.r1.c37x"],
     ["corp", "cp.c37x.r1.c37x"],
@@ -14,7 +14,7 @@
     ["corp", "c6"],
     ["runner", "r5"],
     ["corp", "cq.c2u5.c2u5"],
-    ["runner", "rx.cx5.cx5.c1jt.boost_icebreaker_for_run.c1jt"],
+    ["runner", "rx.cx5.cx5.c1jt.204.safe.boost_icebreaker_for_run.c1jt"],
     ["runner", "rj.c1jt.c1jt.c1jt.c2u5.329"],
     ["runner", "rj.c1jt.c1jt.c1jt.c2u5.329"],
     ["runner", "rj.c1jt.c1jt.c1jt.c2u5.329"],

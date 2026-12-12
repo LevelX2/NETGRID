@@ -19,6 +19,11 @@ function windowFacts(
   return {
     choiceId,
     requestedCredits: pending.requestedAmount,
+    ...(pending.sourceReason === "unsuccessful_run"
+      ? { reason: pending.sourceReason }
+      : {}),
+    ...(pending.serverId ? { serverId: pending.serverId } : {}),
+    ...(pending.serverLabel ? { serverLabel: pending.serverLabel } : {}),
     ...(card && (card.faceup || card.rezzed)
       ? {
           sourceCardInstanceId: card.instanceId,

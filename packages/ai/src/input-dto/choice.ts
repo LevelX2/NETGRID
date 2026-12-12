@@ -347,6 +347,13 @@ export function sanitizeVisibleChoiceRequest(
     ...(choice.selectionOrdering
       ? { selectionOrdering: choice.selectionOrdering }
       : {}),
+    ...(choice.deckTopOrderPresentation
+      ? {
+          deckTopOrderPresentation: sanitizeDeckOrderPresentation(
+            choice.deckTopOrderPresentation,
+          ),
+        }
+      : {}),
     stateVersion: choice.stateVersion,
     visibility: choice.visibility,
     ...(stackSearchResolution ? { stackSearchResolution } : {}),
@@ -368,11 +375,36 @@ function sanitizeStackSearchResolution(
   };
 }
 
+function sanitizeDeckOrderPresentation(
+  value: NonNullable<VisibleChoiceRequest["deckTopOrderPresentation"]>,
+) {
+  if (
+    (value.deck !== "rd" && value.deck !== "stack") ||
+    !Number.isSafeInteger(value.drawCount) ||
+    value.drawCount < 0 ||
+    (value.placement !== undefined && value.placement !== "bottom")
+  )
+    throw Error("invalid_deck_order_presentation");
+  return {
+    deck: value.deck,
+    drawCount: value.drawCount,
+    ...(value.placement ? { placement: value.placement } : {}),
+  };
+}
+
 function sanitizeCardSearchPresentation(
   value: VisibleChoiceRequest["cardSearchPresentation"],
 ): VisibleChoiceRequest["cardSearchPresentation"] | undefined {
   if (!value) return undefined;
+  if (
+    value.costPerTaken !== undefined &&
+    (!Number.isSafeInteger(value.costPerTaken) || value.costPerTaken < 0)
+  )
+    throw Error("invalid_card_search_price");
   return {
+    ...(value.costPerTaken === undefined
+      ? {}
+      : { costPerTaken: value.costPerTaken }),
     sourceZone: value.sourceZone,
     selectableFilter: value.selectableFilter,
     reveal: value.reveal,

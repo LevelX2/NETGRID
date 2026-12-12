@@ -1,10 +1,7 @@
 import type { CardDefinitionId, CardInstanceId } from "./identifiers";
-import type {
-  VisibleCard,
-  VisibleEffectiveIceRunQuote,
-  VisibleCorpRezCostQuote,
-  VisibleCorpIcePostRezRunQuote,
-} from "./index";
+import type { VisibleCard, VisibleCorpIcePostRezRunQuote } from "./index";
+import type { VisibleEffectiveIceRunQuote } from "./ice-quotes";
+import type { VisibleCorpRezCostQuote } from "./rez-quotes";
 
 /** Public input basis only. This does not project a Runner action or a turn. */
 export type MaintenanceEntryRigCard = {

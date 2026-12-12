@@ -6,6 +6,7 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
+import { recordRunnerInstallation } from "../mechanics/runner-installation-history";
 import { executeCardImplementationEffects } from "./effect-interpreter";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import type { RuntimeEffectCollector } from "./card-implementation-runtime-core-deps";
@@ -60,6 +61,8 @@ export function executeCardImplementationLifecycleEffects(
     { kind: "card_effect_immediate_lifecycle" }
   >,
 ): void {
+  if (lifecycle === "on_install" && !continuation)
+    recordRunnerInstallation(state, cardId, definition);
   if (!continuation && state.cardInstances[cardId]?.maintenance) return;
   const effects = cardImplementationLifecycleEffects(definition, lifecycle);
   if (effects.length === 0) return;
@@ -120,6 +123,27 @@ export function executeCardImplementationLifecycleEffects(
           amount,
         );
       },
+      startLookTopStackTakeMatching: (
+        count,
+        allowedTypes,
+        costPerTaken,
+        revealTakenToCorp,
+        shuffleRemainder,
+        maxTaken,
+      ) => {
+        return deps.startLookTopStackTakeMatchingChoice(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+          count,
+          allowedTypes,
+          costPerTaken,
+          revealTakenToCorp,
+          shuffleRemainder,
+          maxTaken,
+        );
+      },
       addHostedCredits: (sourceCardId, amount) =>
         deps.addHostedCredits(state, sourceCardId, amount),
       addCountersToSource: (sourceCardId, counterType, amount) =>
@@ -154,7 +178,27 @@ export function executeCardImplementationLifecycleEffects(
     effects.slice(startEffectIndex),
   );
   effectCollector?.push(...result.resolvedEffects);
-  if (!legalAction) return;
+  if (!legalAction) {
+    // Automatic installations publish through the enclosing turn's effect
+    // collector; they have no direct player action to carry a public payload.
+    if (
+      result.publicPayload.hiddenZoneAction ===
+      "p3_37_look_top_stack_take_matching"
+    ) {
+      const amount = result.publicPayload.privateLookCount;
+      if (!effectCollector || typeof amount !== "number")
+        throw new Error("automatic_stack_inspection_public_result_missing");
+      effectCollector.push({
+        effectId: `stack_inspection:${cardId}:${state.stateVersion + 1}`,
+        kind: "look_top_stack_take_matching",
+        visibility: "public",
+        side: "runner",
+        amount,
+        sourceDefinitionId: definition.id,
+      });
+    }
+    return;
+  }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     sourceDefinitionId: definition.id,

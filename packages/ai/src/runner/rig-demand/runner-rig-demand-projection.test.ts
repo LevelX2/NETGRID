@@ -17,6 +17,57 @@ import {
 } from "./runner-rig-demand-projection";
 
 describe("RunnerRigDemandProjection", () => {
+  it("binds a currently offered reserve separately from hand, installed and unavailable future cards", () => {
+    const card = visibleCard("prepared", {
+      definitionId: syntheticCardDefinitionId("prepared-program"),
+      type: "program",
+      memoryCost: 1,
+      programReserve: { sourceCardId: "source", preparedTurnSerial: 0 },
+    });
+    const input = projectionInput({
+      hand: [card],
+      legalActions: [currentInstallAction("install-prepared", card)],
+      memoryUsed: 0,
+      memoryLimit: 4,
+    });
+    input.playerView.own.gripOrHq = [];
+    input.playerView.specialZones = {
+      setAside: [card],
+      setAsideCount: 1,
+      removedFromGame: [],
+      removedFromGameCount: 0,
+    };
+    const demands = [
+      demand(input, {
+        demandId: "prepared-coverage",
+        capabilityId: "breaker_wall",
+        requirement: "required_simultaneously",
+        provider: {
+          providerId: "prepared",
+          definitionId: card.definitionId!,
+          memoryUnits: 1,
+        },
+      }),
+    ];
+    const projection = buildRunnerRigDemandProjection({ input, demands });
+    expect(projection.roleDemands[0]!.providers[0]!.acquisitionState).toBe(
+      "in_reserve",
+    );
+    expect(projection.roleDemands[0]!.satisfiedByInstalledProvider).toBe(false);
+    expect(projection.cardRetentionFacts).toEqual([
+      expect.objectContaining({
+        cardInstanceId: card.instanceId,
+        retentionValue: "required",
+        installReadiness: "next_milestone_legal",
+      }),
+    ]);
+    input.legalActions[0]!.expiresAtStateVersion = 0;
+    expect(
+      buildRunnerRigDemandProjection({ input, demands }).cardRetentionFacts,
+    ).toEqual([]);
+    expect(input.playerView.own.gripOrHq).toEqual([]);
+  });
+
   it("binds simultaneous concrete coverage demand to current side-safe state", () => {
     const decoder = visibleCard("decoder-hand", {
       definitionId: syntheticCardDefinitionId("test-decoder"),
@@ -106,7 +157,11 @@ describe("RunnerRigDemandProjection", () => {
       demandId: "wall:basic",
       capabilityId: "breaker_wall",
       requirement: "required_simultaneously",
-      provider: { providerId: "wall", definitionId: syntheticCardDefinitionId("wall"), memoryUnits: 1 },
+      provider: {
+        providerId: "wall",
+        definitionId: syntheticCardDefinitionId("wall"),
+        memoryUnits: 1,
+      },
     });
     const second = {
       ...first,
@@ -142,7 +197,11 @@ describe("RunnerRigDemandProjection", () => {
       demandId: "pool:a",
       capabilityId: "recurring_credits",
       requirement: "required_simultaneously",
-      provider: { providerId: "pool:a", definitionId: syntheticCardDefinitionId("pool"), memoryUnits: 1 },
+      provider: {
+        providerId: "pool:a",
+        definitionId: syntheticCardDefinitionId("pool"),
+        memoryUnits: 1,
+      },
     });
     const second = {
       ...first,
@@ -219,7 +278,9 @@ describe("RunnerRigDemandProjection", () => {
         memoryChip,
         ...[1, 2, 3, 4].map((index) =>
           visibleCard(`filler-${index}`, {
-            definitionId: syntheticCardDefinitionId(`filler-definition-${index}`),
+            definitionId: syntheticCardDefinitionId(
+              `filler-definition-${index}`,
+            ),
             type: "event",
           }),
         ),
@@ -514,7 +575,10 @@ function demand(
     demandId: params.demandId,
     ownerModuleId: "runner.rig_and_coverage",
     sourceKind: "resident_plan_need",
-    sourcePlanInstanceId: planInstanceIdForProposal({ moduleId: "runner.rig_and_coverage", dedupeKey: params.demandId }),
+    sourcePlanInstanceId: planInstanceIdForProposal({
+      moduleId: "runner.rig_and_coverage",
+      dedupeKey: params.demandId,
+    }),
     sourceNeedId: params.demandId,
     capabilityId: params.capabilityId,
     horizon: "next_rig_milestone",

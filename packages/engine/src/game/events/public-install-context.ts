@@ -42,7 +42,8 @@ export function applyPublicInstallContext(
   }
   if (
     legalAction.type === "install_card" ||
-    legalAction.payload?.drawInstallStatus === "installed"
+    legalAction.payload?.drawInstallStatus === "installed" ||
+    legalAction.payload?.reserveTradeOriginActionId !== undefined
   ) {
     const definition =
       legalAction.side === "runner" && cardId

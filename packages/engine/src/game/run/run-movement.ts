@@ -489,6 +489,18 @@ export function movePastCurrentIce(
         stateChanged: true,
       };
   }
+  if (
+    result.movedPastIceId &&
+    host.state.run?.delayedSuccessfulRun &&
+    !host.state.run.corpPostPassIceReturnToHq &&
+    !host.state.strengthCounterTransfer
+  ) {
+    if (!legalAction) throw Error("DELAYED_ICE_PASS_ACTION_MISSING");
+    host.access.finalizeDelayedSuccessfulRunAfterPassedIce(
+      result.movedPastIceId,
+      legalAction,
+    );
+  }
   return result;
 }
 
@@ -915,6 +927,7 @@ function returnPassedIceToHq(
   } else {
     throw new Error("Das ICE ist nicht mehr installiert.");
   }
+  delete instance.publiclyKnownInstallation;
   host.state.corp.hq.push(iceId);
   host.state.cardInstances[iceId] = {
     ...instance,

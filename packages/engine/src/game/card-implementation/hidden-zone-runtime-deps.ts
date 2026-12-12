@@ -293,9 +293,13 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
       costPerTaken,
       revealTakenToCorp,
       shuffleRemainder,
+      maxTaken,
     ) =>
       startLookTopStackTakeMatchingActivation(
-        host.hiddenZone.searchActivationHandlerHost(state, legalAction),
+        {
+          ...host.hiddenZone.searchActivationTargetHost(state),
+          ...(legalAction ? { legalAction } : {}),
+        },
         {
           sourceCardId,
           sourceDefinitionId,
@@ -304,6 +308,7 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
           costPerTaken,
           revealTakenToCorp,
           shuffleRemainder,
+          ...(maxTaken !== undefined ? { maxTaken } : {}),
         },
       ),
     startLookTopStackTakeOneArrangeRestChoice: (

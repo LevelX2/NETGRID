@@ -120,7 +120,8 @@ export function sanitizeCorpMetadata(
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&
-    choice.source === "corp.install_hq_upgrades_same_fort"
+    (choice.source === "corp.install_hq_upgrades_same_fort" ||
+      choice.source === "corp.exchange_rezzed_upgrade_from_rd")
   ) {
     const m = option.metadata;
     if (
@@ -143,6 +144,64 @@ export function sanitizeCorpMetadata(
       targetServerId: m.targetServerId,
       creditCost: m.creditCost!,
       secondaryAmount: m.secondaryAmount!,
+    };
+    if (choice.source === "corp.exchange_rezzed_upgrade_from_rd") {
+      const predecessor = servers
+        .flatMap((server) => server.root)
+        .find((card) => card.instanceId === m.sourceCardInstanceId);
+      if (
+        !predecessor ||
+        predecessor.definitionId !== m.sourceDefinitionId ||
+        !isCardDefinitionId(m.sourceDefinitionId) ||
+        !servers.some(
+          (server) =>
+            server.id === m.targetServerId &&
+            server.root.some(
+              (card) => card.instanceId === m.sourceCardInstanceId,
+            ),
+        )
+      )
+        throw Error("upgrade_exchange_predecessor_metadata_invalid");
+      metadata = {
+        ...metadata,
+        sourceCardInstanceId: m.sourceCardInstanceId!,
+        sourceDefinitionId: m.sourceDefinitionId,
+      };
+    }
+  }
+  if (choice.source === "successful_run.corp_stored_access_limit") {
+    const m = option.metadata;
+    if (
+      playerViewSide !== "corp" ||
+      choice.side !== "corp" ||
+      choice.stateVersion !== playerViewStateVersion ||
+      !isCardDefinitionId(choice.sourceCardDefinitionId) ||
+      !choice.sourceCardInstanceId ||
+      !["use", "decline"].includes(option.id) ||
+      value !== option.id ||
+      m?.optionKind !== option.id ||
+      typeof m.amount !== "number" ||
+      !Number.isSafeInteger(m.amount) ||
+      m.amount < 1 ||
+      (m.targetServerId !== "hq" && m.targetServerId !== "rd") ||
+      !servers.some(
+        (s) =>
+          s.id === m.targetServerId &&
+          s.root.some(
+            (c) =>
+              c.instanceId === choice.sourceCardInstanceId &&
+              c.known &&
+              c.rezzed &&
+              !c.maintenance &&
+              c.definitionId === choice.sourceCardDefinitionId,
+          ),
+      )
+    )
+      throw Error("stored_access_limit_choice_metadata_invalid");
+    metadata = {
+      optionKind: m.optionKind,
+      amount: m.amount,
+      targetServerId: m.targetServerId,
     };
   }
   if (choice.source === "successful_run.tag_toll") {

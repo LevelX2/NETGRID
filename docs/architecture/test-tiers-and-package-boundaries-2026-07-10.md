@@ -584,6 +584,20 @@ Zufallsquellen Run- und Kartenkennungen prüfen, ohne beim Laden erneut den
 öffentlichen Einstieg aufzurufen. Die drei Grundmodule sind unabhängig von
 Spielzustand, Spieleransicht und den übrigen Paketmodulen.
 
+Für die Spielverträge in `packages/shared/src/` gelten folgende Zuständigkeiten.
+
+- `card-definitions.ts` beschreibt Karten und Kosten, `card-effects.ts` ihre
+  Effekte und `card-zones.ts` konkrete Instanzen, Zonen und Spielerbestände.
+- `events.ts` unterscheidet öffentliche Ereignisse, interne Ereignisse und
+  Journaleinträge. `event-windows.ts` beschreibt Reaktionsfenster und Sichtbarkeit.
+- `game-state.ts` verbindet die Teilzustände aus `game-setup.ts`,
+  `turn-state.ts`, `run-state.ts`, `trace-state.ts`, `draw-state.ts` und
+  `pending-effects.ts`. Der vollständige Zustand bleibt engineintern.
+- Für im Spielzustand gebundene Aktionen und Auswahlen liegen die Typen in
+  `legal-actions.ts`, `action-payload.ts` und `pending-choices.ts`. Die
+  zugehörigen Angaben zu ICE und Rezkosten stehen in `ice-quotes.ts` und
+  `rez-quotes.ts`. Diese Typen gewähren keine zusätzliche Sichtbarkeit.
+
 Normale Webclient-Module erhalten Spielinformationen über die Sicht der
 jeweiligen Seite. Der Guard sperrt direkte Engine-, KI- und Katalogimporte
 und erlaubt für Kartenspezifikationen den Einstieg `@netgrid/cards/public`.

@@ -16,8 +16,13 @@ export function assessCorpBoardProtectionDelta(
   beforeBoard: CorpBoardRunProjection,
   afterBoard: CorpBoardRunProjection,
   targetServerId: string,
-  comparisonScope: "whole_board" | "swap_active_layers" = "whole_board",
+  comparisonScope:
+    | "whole_board"
+    | "swap_active_layers"
+    | { before: number; after: number } = "whole_board",
 ): { known: true; gain: number } | { known: false; reason: string } {
+  const remaining =
+    typeof comparisonScope === "object" ? comparisonScope : undefined;
   const q = { before: beforeBoard, after: afterBoard, targetServerId };
   const fail = (): never => {
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
@@ -59,7 +64,17 @@ export function assessCorpBoardProtectionDelta(
           ? after.ice[i]?.rezzed === true
           : ice.rezzed === false && sameStructure(ice, after.ice[i]),
       );
-    if (!activeSwap && before.ice.some((c) => c.rezzed !== true))
+    if (
+      !activeSwap &&
+      before.ice
+        .slice(
+          0,
+          before.id === targetServerId && remaining
+            ? remaining.before + 1
+            : undefined,
+        )
+        .some((c) => c.rezzed !== true)
+    )
       return { known: false, reason: "future_rez_unresolved" };
     const assess = (board: typeof q.before, fort: typeof before) =>
       assessCorpScoreProtection({
@@ -69,7 +84,11 @@ export function assessCorpBoardProtectionDelta(
                 input,
                 fort.id,
                 fort.ice,
-                fort.ice.length - 1,
+                remaining
+                  ? board === q.before
+                    ? remaining.before
+                    : remaining.after
+                  : fort.ice.length - 1,
               ).filter((ice) => !activeSwap || ice.rezzed)
             : fort.ice,
         serverRoot: fort.root,

@@ -349,8 +349,8 @@ export function resolveAardvarkInterceptionChoice(
   }
 
   if (actionType === "break_subroutine" && subroutineIndexRaw !== "none") {
-    const subroutineIndexes = continuation.originalLegalAction.subroutineIndexes ??
-      [Number(subroutineIndexRaw)];
+    const subroutineIndexes = continuation.originalLegalAction
+      .subroutineIndexes ?? [Number(subroutineIndexRaw)];
     if (
       subroutineIndexes.length < 1 ||
       subroutineIndexes.some(
@@ -499,22 +499,15 @@ export function isFortTraceBitPoolSource(
   return fortTraceBitPoolImplementationForCard(host, cardId) !== undefined;
 }
 
-export function tokyoUnsuccessfulRunAmountForCard(
+export function unsuccessfulRunCreditProfileForCard(
   host: FortRunSideFamiliesHost,
   cardId: CardInstanceId,
-): number | undefined {
+) {
   return fortRunWindowImplementationForCard(
     host,
     cardId,
     "gain_credits_after_unsuccessful_run_on_same_fort",
-  )?.amount;
-}
-
-export function isTokyoUnsuccessfulRunSource(
-  host: FortRunSideFamiliesHost,
-  cardId: CardInstanceId,
-): boolean {
-  return tokyoUnsuccessfulRunAmountForCard(host, cardId) !== undefined;
+  );
 }
 
 export function fortTraceBitPoolSource(

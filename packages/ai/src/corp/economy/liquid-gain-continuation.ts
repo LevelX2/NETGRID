@@ -1,3 +1,7 @@
+import {
+  automaticRunIncomeFacts,
+  selectedAutomaticRunIncome,
+} from "./automatic-run-income-choice";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
@@ -125,6 +129,7 @@ export function resolveCorpLiquidGainWindow(
     choice?.resolutionKind !== "corp_credit_gain_allocation"
   )
     return undefined;
+  if (automaticRunIncomeFacts(input)) return undefined;
   const action = exactCurrentChoiceAction(input, choice);
   const binding = residentBinding(previous);
   const fail = (): never => {
@@ -263,6 +268,8 @@ export function selectedCorpLiquidGainOption(
   action: LegalAction,
   portfolio?: ResidentPlanPortfolio,
 ): string[] {
+  if (automaticRunIncomeFacts(input))
+    return selectedAutomaticRunIncome(input, action, portfolio);
   const binding = residentBinding(portfolio);
   const choice = binding?.choice;
   if (
