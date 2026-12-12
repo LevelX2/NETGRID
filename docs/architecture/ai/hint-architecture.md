@@ -10,6 +10,17 @@ Die kartenspezifische Autorenwahrheit liegt in CardSpec. Maßgeblich ist die
 Hints projizieren daraus wiederverwendbare Funktionen und Planungsmetadaten;
 sie sind weder zweite manuelle Kartenwahrheit noch Regel- oder Action-Autorität.
 
+[deriveCardSpecAiHint](../../../packages/ai/src/card-spec-ai-hint-compiler.ts)
+führt die Teilprojektionen zusammen. [Aktionsfähigkeiten](../../../packages/ai/src/hint-compiler/capabilities.ts)
+und [typisierte Projektion](../../../packages/ai/src/hint-compiler/overlay.ts)
+verwenden dieselbe [Effektableitung](../../../packages/ai/src/hint-compiler/typed-effects.ts).
+[Ziele](../../../packages/ai/src/hint-compiler/targets.ts),
+[Kosten](../../../packages/ai/src/hint-compiler/costs.ts),
+[Risiken](../../../packages/ai/src/hint-compiler/risk.ts) und
+[Strategiebelege](../../../packages/ai/src/hint-compiler/strategy.ts)
+werden aus den Planungsdaten abgeleitet. Die erzeugten Hints lassen sich mit
+`corepack pnpm check:card-spec-ai-hints` gegen die CardSpecs prüfen.
+
 Der typisierte Post-Encounter-Selbsttrashcheck eines Breakers projiziert
 `program_trash_risk` im Breakerprofil und `breaker.self_trash_risk` als
 Funktionssignal. Die Austauschbewertung darf eine solche Quelle nicht als
