@@ -4625,12 +4625,16 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rs.rd.bonus_run.288"
+        "type": "start_run",
+        "targetServerId": "rd",
+        "bonusRunSource": 288
       }
     ],
     "forbiddenActions": [
       {
-        "actionId": "rs.archives.bonus_run.288"
+        "type": "start_run",
+        "targetServerId": "archives",
+        "bonusRunSource": 288
       }
     ],
     "planExecution": {

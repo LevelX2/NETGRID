@@ -1,4 +1,4 @@
-import { applyAction } from "@netgrid/engine";
+import { applyAction, hashGameState, replayEvents } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
 import allNighterJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-82b2-01-all-nighter-rd-bonus-d5.json";
@@ -24,19 +24,51 @@ describe("series 82b2 remediation decision checkpoints", () => {
     "keeps %s fixture-valid and replayable",
     (_label, json) => {
       const checkpoint = fixture(json);
-      checkpoint.expectation = { acceptableActions: [{}] };
 
       const result = runAiDecisionCheckpoint(checkpoint);
 
-      expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
+      expect(result.ok, result.message).toBe(true);
+      const state = checkpoint.engine.testOnlyGameState;
+      state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+      const action = result.selectedAction!;
+      const applied = applyAction(state, {
+        matchId: state.matchId,
+        side: checkpoint.actor,
+        actionId: action.actionId,
+        clientKnownStateVersion: state.stateVersion,
+      });
+      if (!applied.ok) throw Error(applied.error.message);
+      const events = applied.state.eventLog.slice(state.eventLog.length);
+      expect(events.length).toBeGreaterThan(0);
+      const replay = replayEvents(state, events);
+      expect(replay.ok, JSON.stringify(replay.errors)).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashGameState(applied.state));
+      if (json === allNighterJson) {
+        expect(applied.state.runner.clicks).toBe(state.runner.clicks);
+        expect(applied.state.run?.attackedServerId).toBe("rd");
+      } else if (json === brokerCashoutJson) {
+        expect(applied.state.runner.credits).toBe(state.runner.credits + 12);
+        expect(applied.state.runner.clicks).toBe(state.runner.clicks - 1);
+      } else if (json === earlyRdRezJson) {
+        expect(state.run?.attackedServerId).toBe("rd");
+        expect(action.source).toBe(state.run!.approachedIceId);
+        expect(applied.state.cardInstances[action.source]!.rezzed).toBe(true);
+        expect(applied.state.corp.credits).toBe(state.corp.credits - 1);
+      } else if (json === vaporReadvanceJson || json === vaporRepeatJson) {
+        const advance = result.input.legalActions.filter(
+          (a) =>
+            a.type === "advance_card" &&
+            state.cardInstances[a.source]?.definitionId === 559,
+        );
+        expect(advance).toHaveLength(1);
+        const vapor = advance[0]!.source;
+        expect(action.actionId).not.toBe(advance[0]!.actionId);
+        expect(applied.state.cardInstances[vapor]!.counters).toEqual(
+          state.cardInstances[vapor]!.counters,
+        );
+      }
     },
   );
-
-  it.each(checkpoints)("remediates %s", (_label, json) => {
-    const result = runAiDecisionCheckpoint(fixture(json));
-
-    expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-  });
 
   it("keeps the outer Fire Wall unrezzed when Inside Job negates that encounter", () => {
     const checkpoint = fixture(lateRdRezJson);

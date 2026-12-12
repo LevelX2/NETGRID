@@ -11863,12 +11863,13 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "c6"
+        "type": "decline_rez"
       }
     ],
     "forbiddenActions": [
       {
-        "actionId": "cq.c2tp.c2tp"
+        "type": "rez_ice",
+        "sourceDefinitionId": 457
       }
     ],
     "planExecution": {

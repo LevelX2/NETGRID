@@ -594,6 +594,11 @@ function actionMatches(
     action.payload?.abilityId !== matcher.abilityId
   )
     return false;
+  if (
+    matcher.bonusRunSource !== undefined &&
+    action.payload?.bonusRunSource !== matcher.bonusRunSource
+  )
+    return false;
   if (matcher.sourceDefinitionId) {
     const sourceId = action.source ?? String(action.payload?.cardId ?? "");
     const source = [

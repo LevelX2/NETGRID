@@ -29,6 +29,7 @@ const ACTION_FIELDS = {
   sourceDefinitionId: true,
   runnerAbility: true,
   abilityId: true,
+  bonusRunSource: true,
   selectedSubtype: true,
   hostedCreditTakeAmount: true,
   hostedCreditAddAmount: true,

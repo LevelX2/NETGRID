@@ -8135,12 +8135,13 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "cq.c2ry.c2ry"
+        "type": "rez_ice",
+        "sourceDefinitionId": 449
       }
     ],
     "forbiddenActions": [
       {
-        "actionId": "c6"
+        "type": "decline_rez"
       }
     ],
     "planExecution": {

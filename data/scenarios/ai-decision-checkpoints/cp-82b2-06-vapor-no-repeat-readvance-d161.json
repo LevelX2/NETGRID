@@ -20711,7 +20711,8 @@
   "expectation": {
     "forbiddenActions": [
       {
-        "actionId": "c2.c3gd.c3gd"
+        "type": "advance_card",
+        "sourceDefinitionId": 559
       }
     ]
   },
