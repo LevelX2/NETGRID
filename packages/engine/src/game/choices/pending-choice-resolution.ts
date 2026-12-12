@@ -1,3 +1,5 @@
+import { HAND_DISCARD_SOURCE } from "../../ability-engine/hand-discard";
+import { resolveCardEffectDiscard } from "./card-effect-discard";
 import {
   PRINTED_DRAW_SOURCE,
   resolvePrintedDrawChoice,
@@ -168,6 +170,12 @@ function resolvePendingChoiceDomain(
     resolveOnPlayTagChoice(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice.source === "runner_start.reserve_trade") {
+    if (!host.hiddenZone.resolveReserveTrade)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveReserveTrade(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "runner.draw_then_optional_grip_install") {
     if (!host.hiddenZone.resolveRunnerDrawInstall)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
@@ -233,6 +241,18 @@ function resolvePendingChoiceDomain(
     );
     return;
   }
+  if (
+    state.pendingChoice.source === "successful_run.corp_stored_access_limit"
+  ) {
+    if (!host.hiddenZone.resolveCorpStoredAccessLimit)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveCorpStoredAccessLimit(
+      state,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
   if (state.pendingChoice.source === "successful_run.corp_root_to_hq") {
     if (!host.hiddenZone.resolveCorpRootToHq)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
@@ -290,6 +310,10 @@ function resolvePendingChoiceDomain(
   }
   if (state.pendingChoice.source === "setup.mulligan") {
     host.setup.resolveSetupMulliganChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === HAND_DISCARD_SOURCE) {
+    resolveCardEffectDiscard(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === "discard_phase") {

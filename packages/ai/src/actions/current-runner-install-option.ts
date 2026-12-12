@@ -1,6 +1,30 @@
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { exactCurrentChoiceAction } from "../runtime/plan-bound-choice-contract";
 
+/** Visible hand cards plus reserved cards with a current native installation route.
+ * The original zones remain intact; future or unquoted reserves are not offers. */
+export function currentRunnerDevelopmentCards(
+  input: AiDecisionInput,
+): VisibleCard[] {
+  return [
+    ...input.playerView.own.gripOrHq,
+    ...(input.playerView.specialZones?.setAside ?? []).filter(
+      (card) =>
+        card.known &&
+        card.controller === "runner" &&
+        card.programReserve &&
+        (currentRunnerInstallOption(input, card) !== undefined ||
+          input.legalActions.some(
+            (action) =>
+              action.side === "runner" &&
+              action.type === "install_card" &&
+              action.expiresAtStateVersion === input.playerView.stateVersion &&
+              action.payload?.cardId === card.instanceId,
+          )),
+    ),
+  ];
+}
+
 /** An Engine installation quote bound to a real current choice, never a new action. */
 export function currentRunnerInstallOption(
   input: AiDecisionInput,

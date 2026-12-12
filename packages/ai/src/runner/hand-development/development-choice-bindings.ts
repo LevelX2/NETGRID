@@ -563,7 +563,8 @@ export function bindSelectedRunnerProgramInstallTrashChoiceContinuation(
   const choice = input.playerView.pendingChoice;
   const quotedInstall =
     selectedAction?.type === "resolve_choice" &&
-    choice?.source === "runner.draw_then_optional_grip_install" &&
+    (choice?.source === "runner.draw_then_optional_grip_install" ||
+      choice?.source === "runner_start.reserve_trade") &&
     development?.kind === "development" &&
     optionalBinding?.actionId === selectedAction.actionId &&
     optionalBinding.choiceId === choice.choiceId &&

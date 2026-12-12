@@ -1,7 +1,12 @@
 import {
   insertCorpIceAtPosition,
   normalHqIceInstallIndex,
+  placeCorpIce,
 } from "./corp-ice-placement";
+import {
+  isGrantedReserveTradeInstall,
+  finishReserveTradeInstall,
+} from "./reserve-trade-state";
 import { assertProgramReserveInstall } from "./program-reserve-state";
 import {
   captureRunnerInstallationOrigin,
@@ -209,11 +214,16 @@ export function installCard(
     host.state,
     legalAction,
   );
+  const grantedTradeInstall = isGrantedReserveTradeInstall(
+    host.state,
+    legalAction,
+  );
   const grantedGripInstall = isGrantedGripInstall(host.state, legalAction);
   const noAdditionalAction =
     payPreEncounterInstallCost(host.state, legalAction) ||
     programSwapInstall ||
-    grantedGripInstall;
+    grantedGripInstall ||
+    grantedTradeInstall;
   if (
     legalAction.side === "runner" &&
     definition.type === "program" &&
@@ -276,6 +286,7 @@ export function installCard(
     // Installation has completed even if its normal lifecycle immediately moves the card again.
     if (programSwapInstall) delete host.state.pendingRunnerProgramSwap;
     if (grantedGripInstall) finishGrantedGripInstall(host.state, legalAction);
+    if (grantedTradeInstall) finishReserveTradeInstall(host.state, legalAction);
     return;
   }
   installCorpCard(host, legalAction, cardId, definition, corpIceInstallQuote);
@@ -740,19 +751,13 @@ export function finalizeCorpIceInstallAfterExternalPayment(
     throw new Error("Der externe Corp-ICE-Installpfad braucht ICE.");
 
   assertCorpIceInstallAllowed(definition, server);
-  host.zones.removeFromAllZones(cardId);
-  insertCorpIceAtPosition(
+  placeCorpIce(
+    host.state,
     server,
     cardId,
     options.index ??
       (options.placement === "innermost" ? 0 : server.ice.length),
   );
-  host.state.cardInstances[cardId] = {
-    ...host.cards.mustInstance(cardId),
-    faceup: false,
-    rezzed: false,
-    zone: { side: "corp", zone: "serverIce", serverId: server.id },
-  };
   if (host.state.activeSide === "corp")
     ensureCorpTurnFlags(host.state).installedIceThisTurn = true;
   host.corp.expireScoredAgendaInstallRezCreditAbilities();

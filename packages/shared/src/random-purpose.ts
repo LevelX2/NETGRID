@@ -67,6 +67,7 @@ export const RandomPurposeCode = {
   TraceBidSelection: 62,
   PrintedDieReward: 63,
   CorpUpgradeExchangeShuffle: 64,
+  RunnerStrengthBoostDie: 65,
 } as const;
 
 type SideCode = 0 | 1;
@@ -104,6 +105,11 @@ type RandomPurposeArguments = {
   16: [runId: RunId, iceId: CardInstanceId, subroutineIndex: number];
   63: [runId: RunId, iceId: CardInstanceId, subroutineIndex: number];
   64: [sourceCardId: CardInstanceId, stateVersion: number];
+  65: [
+    runId: RunId,
+    sourceCardId: CardInstanceId,
+    targetCardId: CardInstanceId,
+  ];
   17: [runId: RunId, iceId: CardInstanceId];
   18: [
     sourceDefinitionId: CardDefinitionId,
@@ -280,6 +286,7 @@ const shapes = {
   55: ["integer", "integer"],
   56: ["positive", "card", "integer"],
   64: ["card", "integer"],
+  65: ["positive", "card", "card"],
   60: ["side", "integer", "fingerprint"],
   61: ["integer", "fingerprint"],
   62: ["side", "side", "integer", "integer", "fingerprint"],

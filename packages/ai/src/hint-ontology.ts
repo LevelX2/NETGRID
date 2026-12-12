@@ -76,6 +76,7 @@ export const KNOWN_HINT_EFFECT_KINDS = [
   "survival_payoff",
   "delayed_penalty",
   "random_discard",
+  "discard",
 ] as const;
 
 export const KNOWN_HINT_STRATEGIC_EXCHANGE_KINDS = [
@@ -714,6 +715,11 @@ export type AiHintStructuredEffect = {
   withdrawalMaximum?: number;
   installedCardSacrifice?: { amount: 1; scope: "source_fort" };
   sameServerAsSource?: true;
+  iceReserve?: {
+    capabilityId: number;
+    installDiscount: number;
+    prepareActions: 1;
+  };
   trashProtection?: {
     cardType: "asset" | "upgrade";
     targetScope: "installed" | "stored_and_installed";
@@ -725,6 +731,11 @@ export type AiHintStructuredEffect = {
     credits: number;
     clicks: 1;
     amount: 1;
+  };
+  storedAccessLimit?: {
+    capabilityId: number;
+    maximum: number;
+    cost: "trash_source";
   };
   rootToHqRescue?: {
     capabilityId: number;
@@ -831,6 +842,7 @@ export type AiHintTargetProfileV1 = {
   requiredSubtypes?: string[];
   serverScope?: "any_visible_server" | "source_fort";
   minimumTargetCount?: number;
+  installedIcePosition?: "outermost" | "innermost" | "only";
   activeRunConstraint?: "same_fort_upcoming_ice_when_active";
 };
 
@@ -1463,6 +1475,51 @@ function validateEffects(
         );
       }
     }
+    if (effect.iceReserve !== undefined) {
+      const r = effect.iceReserve;
+      if (
+        !isRecord(r) ||
+        Object.keys(r).length !== 3 ||
+        !Number.isSafeInteger(r.capabilityId) ||
+        Number(r.capabilityId) <= 0 ||
+        !Number.isSafeInteger(r.installDiscount) ||
+        Number(r.installDiscount) < 0 ||
+        r.prepareActions !== 1 ||
+        effect.kind !== "card_recovery" ||
+        effect.scope !== "archives" ||
+        effect.target !== "open_ice_reserve"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.iceReserve`,
+          "Expected the complete reserve preparation and installation parameters.",
+        );
+    }
+    if (effect.storedAccessLimit !== undefined) {
+      const limit = effect.storedAccessLimit;
+      if (
+        !isRecord(limit) ||
+        Object.keys(limit).length !== 3 ||
+        !Number.isSafeInteger(limit.capabilityId) ||
+        Number(limit.capabilityId) <= 0 ||
+        !Number.isSafeInteger(limit.maximum) ||
+        Number(limit.maximum) < 1 ||
+        limit.cost !== "trash_source" ||
+        effect.kind !== "remote_protection" ||
+        effect.scope !== "central" ||
+        effect.timing !== "after_successful_run" ||
+        effect.target !== "access.corp_stored_access_limit"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.storedAccessLimit`,
+          "Expected a bound positive stored-access ceiling paid by source trash.",
+        );
+    }
     if (effect.rootToHqRescue !== undefined) {
       const rescue = effect.rootToHqRescue;
       if (
@@ -2016,6 +2073,13 @@ function validateTargetProfileV1(
   validateOptionalNumber(
     targetProfile.minimumTargetCount,
     `${path}.minimumTargetCount`,
+    issues,
+  );
+  validateOptionalKnown(
+    targetProfile.installedIcePosition,
+    ["outermost", "innermost", "only"] as const,
+    `${path}.installedIcePosition`,
+    "invalid_shape",
     issues,
   );
   validateOptionalKnown(

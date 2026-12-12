@@ -11,6 +11,55 @@ import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { selectedCorpDiscardChoiceOptionIds } from "./corp-discard-choice-selection";
 
 describe("selectedCorpDiscardChoiceOptionIds", () => {
+  it("compares the once-per-batch reward with keep value and preserves required routes", () => {
+    const input = discardInput(
+      [
+        ice("ice-a"),
+        ice("ice-b"),
+        operation("operation-a"),
+        operation("operation-b"),
+      ],
+      { count: 2 },
+    );
+    const choice = input.playerView.pendingChoice!;
+    const keep = (_input: AiDecisionInput, card: VisibleCard) => ({
+      total: card.type === "ice" ? 6 : 0,
+    });
+    const discardRewardValues = new Map([
+      ["ice-a", 10],
+      ["ice-b", 10],
+    ]);
+    const without = selectedCorpDiscardChoiceOptionIds(
+      input,
+      choice,
+      choice.options,
+      keep,
+    )!;
+    expect(without.selectedOptionIds).toEqual([
+      "option-operation-a",
+      "option-operation-b",
+    ]);
+    const rewarded = selectedCorpDiscardChoiceOptionIds(
+      input,
+      choice,
+      choice.options,
+      keep,
+      { discardRewardValues },
+    )!;
+    expect(
+      rewarded.selectedOptionIds.filter((id) => id.startsWith("option-ice")),
+    ).toHaveLength(1);
+    expect(rewarded.evidenceCodes).toContain("corp_discard_reward_value:10");
+    const protectedRoute = selectedCorpDiscardChoiceOptionIds(
+      input,
+      choice,
+      choice.options,
+      keep,
+      { discardRewardValues, requiredCardIds: new Set(["ice-a", "ice-b"]) },
+    )!;
+    expect(protectedRoute.selectedOptionIds).toEqual(without.selectedOptionIds);
+  });
+
   it("counts existing Archives agendas before discarding another agenda at matchpoint", () => {
     const input = discardInput(
       [agenda("agenda-1", 2), operation("operation-1")],

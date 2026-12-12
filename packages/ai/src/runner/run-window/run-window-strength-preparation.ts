@@ -34,6 +34,9 @@ export function runnerRunStrengthPumpSavingsForAction(
   const ice = currentEncounteredIceCard(input);
   if (
     !boost ||
+    boost.cost.tap === true ||
+    boost.dieAlternative !== undefined ||
+    boost.duration !== "current_run" ||
     boost.amount <= 0 ||
     !breaker?.definitionId ||
     typeof breaker.strength !== "number" ||

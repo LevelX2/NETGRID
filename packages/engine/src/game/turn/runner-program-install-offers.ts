@@ -2,6 +2,7 @@ import {
   programReserveReady,
   programReserveInstallPayload,
 } from "../install/program-reserve-state";
+import { reserveTradeInstallReady } from "../install/reserve-trade-state";
 import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabilities";
 import type {
   CardDefinition,
@@ -73,7 +74,8 @@ export function buildRunnerGripProgramInstallActions(
     instance.owner !== "runner" ||
     instance.controller !== "runner" ||
     (options.from === "program_reserve"
-      ? !options.spendAction || !programReserveReady(state, id)
+      ? (!options.spendAction && !reserveTradeInstallReady(state, id)) ||
+        !programReserveReady(state, id)
       : instance.zone.side !== "runner" ||
         instance.zone.zone !== "grip" ||
         !state.runner.grip.includes(id))

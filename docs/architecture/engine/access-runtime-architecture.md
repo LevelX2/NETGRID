@@ -110,6 +110,54 @@ Die Kartenregression unter
 native KI-Auflösung und Replay; die Chronikregression prüft DE/EN/FR aus
 beiden Spielersichten.
 
+## Obergrenze für gespeicherte Central-Karten
+
+Der gemeinsame CardSpec-Vertrag `successfulRunFollowups.corp_stored_access_limit`
+bindet das aktive Root-Upgrade, das erfolgreiche Fort HQ/R&D, einen positiven
+ganzzahligen Parameter `maximum` und `cost.kind: "trash_source"`. Normale
+Installation und Rez bleiben eigene Aktionen. Die Reaktion liegt nach
+Erfolgsreaktionen und verpflichteten Zugriffsboni, vor Breach-Aufbau, HQ-Zufall
+und jedem Rootzugriff. Vollständige Zugriffsersätze erzeugen keinen Zugriff.
+
+Owner und Aufrufpfade des Umsetzungs- und Prüfplans:
+
+- `run/corp-stored-access-limit.ts` öffnet und revalidiert die freiwillige
+  Corp-Choice für Standard-, Ereignis- und aktivierte Runs. Definition,
+  Quelleninstanz, Run-ID, Fort, Choice, StateVersion und Option bleiben
+  gebunden. `payStoredAccessLimit` verwendet den normalen Trash-/Leave-Owner;
+  der gedruckte Trashpreis ist kein zusätzlicher Preis der Selbsttrashkosten.
+- Der vor den Kosten gebundene Run-Schnappschuss überlebt die getrashte Quelle,
+  endet mit dem Run und betrifft nur gespeicherte Karten seines Forts.
+  `access/stored-access-limit.ts` wird sowohl von `breach-state.ts` nach
+  sämtlichen Boni als auch von `view/corp-central-access-quotes.ts` verwendet.
+  Mehrere Grenzen kombinieren sich durch das Minimum. Null vorhandene
+  Zugriffe bleiben null; Rootkarten werden weder begrenzt noch mitgezählt.
+  `access-breach-lifecycle.ts` zählt tatsächliche gespeicherte Zugriffe,
+  sodass ein erneuter Queue-Aufbau die Grenze nicht zurücksetzt.
+- Spätere Access-Effekte bleiben eigenständig: Ein anschließendes Überspringen
+  gespeicherter Zugriffe darf die bereits begrenzte Queue weiter verkürzen.
+  Eine Obergrenze selbst ist kein additiver Abzug.
+- `view/visible-stored-access-limit-quote.ts` erstellt private, geschlossene
+  Fakten mit Quellen-, Capability-, Options-, Action- und Versionsbindung.
+  Installation und Rez verwenden den nativen Vorbereitungspfad samt Kosten;
+  die aktuelle Reaktion berechnet Vorher/Nachher nach dem gemeinsamen
+  Selbsttrashübergang erneut. Die Annahme lautet ausdrücklich gleicher
+  Brettstand vor Zugriff ohne neue Reaktionen. Weitere Quellenfunktionen,
+  neue Choices oder nicht vollständig belegte Folgen liefern `complete:false`
+  mit Diagnose und ohne behauptete Zahlenwerte. Die Quote behauptet keine
+  unveränderten ICE-, Host- oder Restpfadwirkungen einer gemischten Quelle.
+- `public-run-context.ts` projiziert Auswahlbeginn, Selbsttrash oder Verzicht
+  mit Quelle, Fort und Grenzwert. UI und Chronik verwenden dieselben Parameter
+  in DE/EN/FR, auch bei nummerierten Angeboten. Private Quotes und verdeckte
+  Zonenidentitäten gehören nicht in diese Darstellung.
+
+Fokussierte Nachweise: `tests/maintenance-window/one-at-a-time/engine.test.ts`
+prüft Wirkung, Gegenfälle, Parameter, mehrere Quellen, spätere Reduktion und
+Replay; `packages/ai/src/runtime/one-at-a-time.native.test.ts` prüft den
+Defense-Plan von Vorbereitung bis Ausführung und den begründeten Verzicht.
+`apps/web/app/one-at-a-time-chronicle.test.ts` prüft native/nummerierte
+Optionen und tatsächliche Chronikeinträge aus beiden Spielersichten.
+
 ## Öffentlicher Zugriffsfortschritt
 
 `access-progress.ts` projiziert die tatsächliche Breach-Queue in den gemeinsamen

@@ -1,3 +1,4 @@
+import { expirePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import type {
   CardInstanceId,
   GameState,
@@ -65,6 +66,8 @@ export function handleRunEndCleanup(
   // values must remain available while triggers and costs inspect them.
   const resumeAfterTag = tagContinuation !== undefined;
   const run = host.state.run;
+  if (!resumeAfterTag && run)
+    expirePreparedIceEncounters(host.state, legalAction);
   if (!resumeAfterTag) cleanupCurrentAccessProtection(host.state);
   if (!resumeAfterTag) clearRunTrashCostModifiers(host.state, legalAction);
   if (!resumeAfterTag && run)
@@ -778,6 +781,14 @@ export function resolveBrokenIceVirusCounterChoice(
 }
 
 export function resetBreakerStrength(state: GameState): void {
+  if (state.run?.breakerState) {
+    for (const [id, modifiers] of Object.entries(
+      state.run.breakerState.strengthModifiersByBreakerInstanceId,
+    )) {
+      state.run.breakerState.strengthModifiersByBreakerInstanceId[id] =
+        modifiers?.filter((m) => m.duration !== "current_encounter");
+    }
+  }
   for (const id of state.runner.rig.programs) {
     const instance = state.cardInstances[id];
     if (!instance) throw new Error(`CardInstance fehlt: ${id}`);

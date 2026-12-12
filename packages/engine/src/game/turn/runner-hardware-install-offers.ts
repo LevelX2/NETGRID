@@ -4,6 +4,10 @@ import type {
   GameState,
   LegalAction,
 } from "@netgrid/shared";
+import {
+  reserveTradeInstallReady,
+  reserveTradeInstallPayload,
+} from "../install/reserve-trade-state";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabilities";
 import type { RunnerProgramInstallOfferHost } from "./runner-program-install-offers";
@@ -37,6 +41,7 @@ export function buildRunnerGripHardwareInstallActions(
   host: RunnerHardwareInstallOfferHost,
   id: CardInstanceId,
   spendAction: boolean,
+  from: "grip" | "reserve_trade" = "grip",
 ): LegalAction[] {
   const { state } = host;
   const card = state.cardInstances[id];
@@ -44,8 +49,9 @@ export function buildRunnerGripHardwareInstallActions(
     !card ||
     card.owner !== "runner" ||
     card.controller !== "runner" ||
-    card.zone.zone !== "grip" ||
-    !state.runner.grip.includes(id)
+    (from === "reserve_trade"
+      ? spendAction || !reserveTradeInstallReady(state, id)
+      : card.zone.zone !== "grip" || !state.runner.grip.includes(id))
   )
     return [];
   const definition = host.cards.definitionFor(state, id);
@@ -81,5 +87,10 @@ export function buildRunnerGripHardwareInstallActions(
       ? {}
       : { credits: runnerInstallCreditCost(state, id) }),
   }));
+  if (from === "reserve_trade")
+    action.payload = {
+      ...action.payload,
+      ...reserveTradeInstallPayload(state, id),
+    };
   return [action];
 }

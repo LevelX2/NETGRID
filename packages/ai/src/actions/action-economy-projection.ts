@@ -766,9 +766,9 @@ export function runnerDrawProjectionFor(
   if (
     !isExactNonNegativeInteger(projectedGrossDrawCount) ||
     !isExactNonNegativeInteger(projectedPostDrawDispositionCount) ||
-    !isExactNonNegativeInteger(projectedNetHandDelta) ||
+    typeof projectedNetHandDelta !== "number" ||
+    !Number.isSafeInteger(projectedNetHandDelta) ||
     !isExactNonNegativeInteger(visibleDrawTaxSourceCount) ||
-    projectedPostDrawDispositionCount > projectedGrossDrawCount ||
     projectedNetHandDelta !==
       projectedGrossDrawCount - projectedPostDrawDispositionCount
   )

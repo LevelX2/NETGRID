@@ -116,6 +116,21 @@ export function recordRunnerReinstallation(
   };
 }
 
+/** A completed receipt remains true after either the installed card or its carrier leaves. */
+export function runnerReinstalledCardThisTurn(state: GameState): boolean {
+  const turnSerial = state.turnSerial;
+  if (!Number.isSafeInteger(turnSerial) || turnSerial! < 0)
+    throw Object.assign(
+      new Error("Die Zugbindung der Installationshistorie fehlt."),
+      {
+        code: "runner_reinstallation_turn_missing",
+        owner: "runnerReinstalledCardThisTurn",
+      },
+    );
+  const receipt = state.firstRunnerReinstallationThisTurn;
+  return receipt !== undefined && receipt.turnSerial === turnSerial;
+}
+
 export function runnerInstalledCardTypeThisTurn(
   state: GameState,
   cardType: NonNullable<

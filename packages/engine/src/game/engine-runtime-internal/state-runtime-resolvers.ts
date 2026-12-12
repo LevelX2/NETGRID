@@ -1,4 +1,5 @@
 import { withoutVariableIceState as stripVariableIceState } from "../../mechanics/corp-ice-derez";
+import { addEncounterBreakerStrength } from "../state/temporary-breaker-strength";
 import {
   CARD_VIRUS_COUNTER_TYPES,
   PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
@@ -415,10 +416,7 @@ export function createStateRuntimeResolvers(
           state.runner.tags = Math.max(0, state.runner.tags - command.amount);
           break;
         case "change_breaker_strength":
-          mustInstance(
-            state.cardInstances,
-            command.breakerId,
-          ).strengthModifier += command.amount;
+          addEncounterBreakerStrength(state, command.breakerId, command.amount);
           break;
         case "break_subroutine": {
           const run = mustRun(state);

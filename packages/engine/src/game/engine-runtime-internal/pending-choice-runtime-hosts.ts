@@ -1,3 +1,4 @@
+import { discardHandCard } from "../state/zone-mutation";
 import { resolveHostedCreditWithdrawal } from "../../ability-engine/hosted-credit-withdrawal";
 import { completeCorpDrawPublicResult } from "../hidden-zone/corp-draw-public-result";
 import { resolveProgramReserve } from "../run/open-program-reserve";
@@ -5,11 +6,13 @@ import {
   resolveSuccessfulRunTagCredits,
   resumeSuccessfulRunTagCredits,
 } from "../run/successful-run-tag-credits";
+import { resolveReserveTrade } from "../install/reserve-trade";
 import { resolveRunnerDrawInstall } from "../install/runner-draw-install";
 import { resolveUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
 import { resolveCorpRootToHq } from "../run/corp-root-to-hq";
+import { resolveCorpStoredAccessLimit } from "../run/corp-stored-access-limit";
 import {
   resolveSuccessfulRunTagToll,
   resumeSuccessfulRunTagToll,
@@ -703,6 +706,7 @@ export function createPendingChoiceRuntimeHosts(
           state,
           legalAction,
           corpHandArchiveResumeHost(state, legalAction),
+          receipt,
         );
         return;
       case "card_effect_on_play":
@@ -877,12 +881,23 @@ export function createPendingChoiceRuntimeHosts(
               playerAction,
             ),
           ),
+        resolveReserveTrade: (state, action, player) =>
+          resolveReserveTrade(deps.installCardHost(state), action, player),
         resolveRunnerDrawInstall: (state, action, player) =>
           resolveRunnerDrawInstall(deps.installCardHost(state), action, player),
         resolveUpgradeExchange: (state, action, player) =>
           resolveUpgradeExchange(state, action, player, deps.installCardHost),
         resolveHqUpgradeInstall: (state, action, player) =>
           resolveHqUpgradeInstall(deps.installCardHost(state), action, player),
+        resolveCorpStoredAccessLimit: (state, action, player) =>
+          resolveCorpStoredAccessLimit(
+            state,
+            action,
+            player,
+            (id, paidAction) =>
+              trashCorpInstalledCardToArchives(state, id, paidAction),
+            corpHandArchiveResumeHost(state, action).beforeAccess,
+          ),
         resolveCorpRootToHq: (state, legalAction, playerAction) =>
           resolveCorpRootToHq(
             state,
@@ -1447,26 +1462,7 @@ export function createPendingChoiceRuntimeHosts(
           throw new Error("Eine Discard-Karte liegt nicht in der Hand.");
       }
 
-      for (const cardId of selectedCards) {
-        deps.removeFromAllZones(state, cardId);
-        if (side === "corp") {
-          state.corp.archives.push(cardId);
-          state.cardInstances[cardId] = {
-            ...deps.mustInstance(state.cardInstances, cardId),
-            faceup: false,
-            rezzed: false,
-            zone: { side: "corp", zone: "archives" },
-          };
-        } else {
-          state.runner.heap.push(cardId);
-          state.cardInstances[cardId] = {
-            ...deps.mustInstance(state.cardInstances, cardId),
-            faceup: true,
-            rezzed: true,
-            zone: { side: "runner", zone: "heap" },
-          };
-        }
-      }
+      for (const cardId of selectedCards) discardHandCard(state, side, cardId);
     }
 
     legalAction.payload = {

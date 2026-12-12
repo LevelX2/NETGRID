@@ -380,6 +380,7 @@ export function createLifecycleRuntime(
     void _hostedOn;
     const faceup = visibility === "preserve" ? instance.faceup : true;
     deps.removeFromAllZones(state, cardId);
+    delete withoutHost.publiclyKnownInstallation;
     state.corp.archives.push(cardId);
     state.cardInstances[cardId] = {
       ...deps.withoutVariableIceState(withoutHost),

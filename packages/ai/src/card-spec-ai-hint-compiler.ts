@@ -86,8 +86,10 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "corpIceReserve",
   "runnerProgramReserve",
   "runnerSparePartMemory",
+  "runnerReserveTrade",
   "runnerProgramSwap",
   "runEncounterInterventions",
   "runnerRunStrengthBoost",
@@ -248,8 +250,10 @@ export function deriveCardSpecAiHint(
     throw Error("strength_counter_transfer_hint_ambiguous");
   const transfer = transfers[0];
   if (transfer) assertStrengthCounterTransferRule(transfer);
+  const iceReserve = entry.planning.engine.corpIceReserve;
   const reserve = entry.planning.engine.runnerProgramReserve;
   const sparePartMemory = entry.planning.engine.runnerSparePartMemory;
+  const reserveTrade = entry.planning.engine.runnerReserveTrade;
   const dieRewards = (entry.planning.engine.printedSubroutines ?? []).flatMap(
     (routine, index) =>
       routine.kind === "roll_die_credit_or_optional_draw"
@@ -264,6 +268,24 @@ export function deriveCardSpecAiHint(
         : [],
   );
   const hint = {
+    ...(reserveTrade
+      ? {
+          reserveTrade: {
+            capabilityKey: reserveTrade.capabilityKey,
+            target: [...reserveTrade.target],
+            actions: reserveTrade.actions,
+            saleCredits: reserveTrade.saleCredits,
+            fromZone: reserveTrade.fromZone,
+            ...(reserveTrade.trashGripSubtype === undefined
+              ? {}
+              : { trashGripSubtype: reserveTrade.trashGripSubtype }),
+            ...(reserveTrade.retainOnDecline
+              ? { retainOnDecline: true as const }
+              : {}),
+            installDiscount: reserveTrade.installDiscount,
+          },
+        }
+      : {}),
     ...(sparePartMemory
       ? {
           sparePartMemory: {
@@ -271,6 +293,15 @@ export function deriveCardSpecAiHint(
             target: sparePartMemory.target,
             actions: sparePartMemory.actions,
             memoryBonus: sparePartMemory.memoryBonus,
+          },
+        }
+      : {}),
+    ...(iceReserve
+      ? {
+          iceReserve: {
+            capabilityKey: iceReserve.capabilityKey,
+            installDiscount: iceReserve.installDiscount,
+            prepareActions: iceReserve.prepareActions,
           },
         }
       : {}),
@@ -734,6 +765,32 @@ function deriveGenericTypedHintOverlay(
         },
       });
       overlay.functionSignals.push("run.pay_or_take_tags", "tax.runner_credit");
+      continue;
+    }
+    if (followup.kind === "corp_stored_access_limit") {
+      if (!Number.isSafeInteger(followup.maximum) || followup.maximum < 1)
+        throw Error("card_spec_stored_access_limit_invalid");
+      overlay.effects.push({
+        kind: "remote_protection",
+        scope: "central",
+        timing: "after_successful_run",
+        target: "access.corp_stored_access_limit",
+        resource: "cards",
+        amountKind: "dynamic",
+        finite: true,
+        storedAccessLimit: {
+          capabilityId: canonicalCapabilityId(
+            entry.facts.id,
+            followup.capabilityKey,
+          ),
+          maximum: followup.maximum,
+          cost: followup.cost.kind,
+        },
+      });
+      overlay.functionSignals.push(
+        "access.corp_stored_access_limit",
+        "risk.self_trash",
+      );
       continue;
     }
     if (followup.kind !== "corp_root_to_hq") continue;
@@ -1921,7 +1978,7 @@ function deriveGenericTypedHintOverlay(
     overlay.functionSignals.push("defense.tag_prevention");
   }
 
-  for (const effect of engine.lifecycle?.on_install ?? [])
+  for (const effect of engine.lifecycle?.on_install ?? []) {
     appendHostedCreditLifecycleEffect(
       overlay,
       entry.facts.side,
@@ -1929,6 +1986,8 @@ function deriveGenericTypedHintOverlay(
       "install",
       (engine.restrictedHostedCreditSource?.usableFor.length ?? 0) > 0,
     );
+    appendStackInspectionEffects(overlay, effect, "install");
+  }
   for (const effect of engine.lifecycle?.on_score ?? []) {
     appendHostedCreditLifecycleEffect(
       overlay,
@@ -2288,6 +2347,38 @@ function appendFixedBadPublicityHint(
   overlay.functionSignals.push("corp.bad_publicity_pressure");
 }
 
+function appendStackInspectionEffects(
+  overlay: GenericTypedHintOverlay,
+  effect: PlanningEffect,
+  timing: NonNullable<NonNullable<AiCardHint["effects"]>[number]["timing"]>,
+): void {
+  if (effect.kind !== "look_top_stack_take_matching") return;
+  overlay.effects.push(
+    {
+      kind: "topdeck_info",
+      scope: "stack",
+      timing,
+      resource: "cards",
+      target: "look_top_stack",
+      amount: effect.count,
+      finite: true,
+    },
+    {
+      kind: "search",
+      scope: "stack",
+      timing,
+      resource: "cards",
+      target:
+        effect.allowedTypes.length === 1
+          ? effect.allowedTypes[0]!
+          : "take_matching_cards",
+      ...(effect.maxTaken === undefined ? {} : { amount: effect.maxTaken }),
+      finite: true,
+    },
+  );
+  overlay.functionSignals.push("setup.search", "info.stack_top");
+}
+
 function appendGenericAbilityEffect(
   overlay: GenericTypedHintOverlay,
   entry: PlanningEntry,
@@ -2644,6 +2735,17 @@ function appendGenericAbilityEffect(
     });
     overlay.functionSignals.push("setup.draw");
   }
+  if (effect.kind === "discard_from_grip") {
+    overlay.effects.push({
+      kind: "discard",
+      scope: "runner",
+      timing,
+      resource: "cards",
+      target: "runner.grip",
+      amount: effect.amount,
+      finite: true,
+    });
+  }
   if (effect.kind === "corp_random_discard_from_hq") {
     overlay.effects.push({
       kind: "random_discard",
@@ -2928,17 +3030,37 @@ function appendGenericAbilityEffect(
       "setup.search",
     );
   }
-  if (effect.kind === "expose_installed_card") {
+  if (effect.kind === "prepare_ice_encounter_strength") {
+    overlay.effects.push({
+      kind: "global_modifier",
+      scope: "ice",
+      timing: "encounter",
+      resource: "strength",
+      target: "ice.first_target_encounter_next_run",
+      amount: effect.amount,
+      finite: true,
+    });
+    overlay.functionSignals.push("ice.strength_modifier");
+  }
+  if (
+    effect.kind === "expose_installed_card" ||
+    (effect.kind === "prepare_ice_encounter_strength" && effect.exposeUnrezzed)
+  ) {
     if (
-      effect.target !== "chosen_installed_corp_card" ||
-      !["inside_data_fort", "any_installed"].includes(effect.scope) ||
       effect.visibility !== "public" ||
-      (effect.cardType !== undefined && effect.cardType !== "ice")
+      (effect.kind === "expose_installed_card" &&
+        (effect.target !== "chosen_installed_corp_card" ||
+          !["inside_data_fort", "any_installed"].includes(effect.scope) ||
+          (effect.cardType !== undefined && effect.cardType !== "ice")))
     )
       throw new Error("card_spec_unknown_expose_installed_card_shape");
     overlay.effects.push({
       kind: "expose_info",
-      scope: effect.cardType === "ice" ? "ice" : "installed_card",
+      scope:
+        effect.kind === "prepare_ice_encounter_strength" ||
+        effect.cardType === "ice"
+          ? "ice"
+          : "installed_card",
       timing,
       resource: "cards",
       target: "info.expose_installed_card",
@@ -3040,31 +3162,7 @@ function appendGenericAbilityEffect(
       "score.fast_advance_support",
     );
   }
-  if (effect.kind === "look_top_stack_take_matching") {
-    overlay.effects.push(
-      {
-        kind: "topdeck_info",
-        scope: "stack",
-        timing,
-        resource: "cards",
-        target: "look_top_stack",
-        amount: effect.count,
-        finite: true,
-      },
-      {
-        kind: "search",
-        scope: "stack",
-        timing,
-        resource: "cards",
-        target:
-          effect.allowedTypes.length === 1
-            ? effect.allowedTypes[0]!
-            : "take_matching_cards",
-        finite: true,
-      },
-    );
-    overlay.functionSignals.push("setup.search", "info.stack_top");
-  }
+  appendStackInspectionEffects(overlay, effect, timing);
   if (
     effect.kind === "cancel_successful_trace_effect" ||
     effect.kind === "finish_trace_unsuccessfully"
@@ -3569,7 +3667,10 @@ function appendGenericTargetProfile(
       purpose,
       hiddenInfoPolicy: "public_or_controller_known_only",
     });
-  if (effect.kind === "expose_installed_card")
+  if (
+    effect.kind === "expose_installed_card" ||
+    effect.kind === "prepare_ice_encounter_strength"
+  )
     profiles.push({
       schemaVersion: "target-profile-v1",
       kind: "use_target",
@@ -4419,9 +4520,33 @@ function deriveClosedMechanicalHintOverlay(
     );
   }
 
+  if (engine.runnerReserveTrade) {
+    // Alternatives at a later boundary are not current income.
+    overlay.functionSignals.push("setup.install");
+    overlay.roles.push("setup");
+  }
   if (engine.runnerSparePartMemory) {
     overlay.functionSignals.push("setup.memory");
     overlay.roles.push("memory", "setup");
+  }
+  if (engine.corpIceReserve) {
+    overlay.effects.push({
+      kind: "card_recovery",
+      scope: "archives",
+      timing: "action",
+      target: "open_ice_reserve",
+      amount: 1,
+      resource: "cards",
+      iceReserve: {
+        capabilityId: canonicalCapabilityId(
+          entry.facts.id,
+          engine.corpIceReserve.capabilityKey,
+        ),
+        installDiscount: engine.corpIceReserve.installDiscount,
+        prepareActions: engine.corpIceReserve.prepareActions,
+      },
+    });
+    overlay.functionSignals.push("setup.recovery");
   }
   if (engine.runnerProgramReserve) {
     overlay.effects.push({
@@ -5055,6 +5180,7 @@ function usesClosedExtendedMechanicalProfile(
     ) === true;
   return (
     simpleReviewedBreaker ||
+    engine.corpIceReserve !== undefined ||
     engine.maintenance !== undefined ||
     closedCurrentRunAdditionalAccess(entry) !== null ||
     engine.agendaAccessReplacement?.kind === "install_as_runner_program" ||
@@ -5071,6 +5197,7 @@ function usesClosedExtendedMechanicalProfile(
     engine.runnerEventTargetedEffect !== undefined ||
     engine.runnerProgramReserve !== undefined ||
     engine.runnerSparePartMemory !== undefined ||
+    engine.runnerReserveTrade !== undefined ||
     engine.runnerProgramSwap !== undefined ||
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerUtilityLongtail !== undefined ||
@@ -5436,6 +5563,10 @@ function deriveExtendedRequiredMechanics(
       mechanics.add(token);
   for (const followup of engine.successfulRunFollowups ?? []) {
     mechanics.add("successful_run_trigger");
+    if (followup.kind === "corp_stored_access_limit") {
+      mechanics.add("stored_access_limit");
+      mechanics.add(followup.cost.kind);
+    }
     if (followup.kind === "optional_make_run_after_successful_run")
       mechanics.add("make_run");
     if (
@@ -5674,6 +5805,7 @@ function usesExtendedMechanicalSemantics(
 ): boolean {
   const engine = entry.planning.engine;
   return (
+    engine.corpIceReserve !== undefined ||
     engine.agendaAccessReplacement !== undefined ||
     engine.corpUtility !== undefined ||
     engine.damagePreventionSources !== undefined ||
@@ -5688,6 +5820,7 @@ function usesExtendedMechanicalSemantics(
     engine.runnerEventTargetedEffect !== undefined ||
     engine.runnerProgramReserve !== undefined ||
     engine.runnerSparePartMemory !== undefined ||
+    engine.runnerReserveTrade !== undefined ||
     engine.runnerProgramSwap !== undefined ||
     engine.runnerRunStrengthBoost !== undefined ||
     engine.runnerUtilityLongtail !== undefined ||
@@ -6001,7 +6134,7 @@ function deriveRoles(
         "ice_strength_reduce_per_counter")
   ) {
     roles.add("icebreaker_support");
-    roles.add("program");
+    roles.add(entry.facts.type);
   }
   for (const access of entry.planning.engine.accessEffects ?? []) {
     for (const effect of access.effects)
@@ -6655,6 +6788,7 @@ function deriveClosedExtendedRiskTags(
     for (const risk of ["run_cost_modifier", "tag_synergy"]) risks.add(risk);
   for (const followup of engine.successfulRunFollowups ?? []) {
     risks.add("successful_run");
+    if (followup.kind === "corp_stored_access_limit") risks.add("self_trash");
     if (followup.kind === "skip_rd_access_add_purgeable_runner_virus_counter")
       risks.add("access_replacement");
     if (followup.visibility === "hidden_info_barrier") risks.add("hidden_zone");
@@ -7512,6 +7646,38 @@ function deriveTargetProfiles(
     return preferences.map((targetPreference) =>
       deriveClosedExtendedTargetProfile(entry, targetPreference),
     );
+  const positionalStrengthProfiles =
+    entry.planning.engine.modifiers?.flatMap(
+      (modifier): NonNullable<AiCardHint["targetProfiles"]> =>
+        modifier.kind === "ice_strength" &&
+        entry.facts.side === "corp" &&
+        !isSelfOnlyIceStrengthModifier(modifier) &&
+        modifier.appliesTo.position !== undefined
+          ? [
+              {
+                schemaVersion: "target-profile-v1",
+                kind: "use_target",
+                timing: "corp_rez_window",
+                targetType: "installed_ice",
+                purpose: "rez_support_visible_installed_ice",
+                hiddenInfoPolicy: "legal_targets_only",
+                installedIcePosition: modifier.appliesTo.position,
+                ...(modifier.appliesTo.subtype
+                  ? { requiredSubtypes: [modifier.appliesTo.subtype] }
+                  : {}),
+                serverScope: modifier.appliesTo.sameServerAsSource
+                  ? "source_fort"
+                  : "any_visible_server",
+                ...(modifier.appliesTo.sameServerAsSource
+                  ? {
+                      activeRunConstraint: "same_fort_upcoming_ice_when_active",
+                    }
+                  : {}),
+              },
+            ]
+          : [],
+    ) ?? [];
+  if (positionalStrengthProfiles.length) return positionalStrengthProfiles;
   const requiredSubtype = entry.planning.engine.modifiers?.flatMap(
     (modifier) =>
       (modifier.kind === "rez_cost" || modifier.kind === "ice_strength") &&
@@ -8020,6 +8186,7 @@ function hasClosedTargetPreferenceOwner(
 ): boolean {
   return (
     engine.variableRez?.kind === "alternate_subtype" ||
+    engine.corpIceReserve !== undefined ||
     engine.variableRez?.kind === "x_strength" ||
     engine.variableRez?.kind === "paid_end_the_run_subroutines" ||
     engine.fortRunWindows !== undefined ||
@@ -8029,6 +8196,7 @@ function hasClosedTargetPreferenceOwner(
     engine.runnerEventTargetedEffect !== undefined ||
     engine.runnerProgramReserve !== undefined ||
     engine.runnerSparePartMemory !== undefined ||
+    engine.runnerReserveTrade !== undefined ||
     engine.runnerProgramSwap !== undefined ||
     engine.hostedProgramCapacity !== undefined ||
     engine.restrictedHostedCreditSource !== undefined ||
@@ -8069,6 +8237,7 @@ function hasClosedTargetPreferenceOwner(
               "corp_choice_derez_last_rezzed_black_ice_or_bad_publicity",
               "expose_installed_cards",
               "expose_installed_card",
+              "prepare_ice_encounter_strength",
               "free_rez_installed_ice_with_counters",
               "remove_same_fort_advancement_counters_for_run_credits",
               "search_stack_install",
@@ -8498,7 +8667,9 @@ function deriveClosedExtendedTargetProfile(
   if (
     engine.abilities?.some((ability) =>
       ability.effects?.some(
-        (effect) => effect.kind === "expose_installed_card",
+        (effect) =>
+          effect.kind === "expose_installed_card" ||
+          effect.kind === "prepare_ice_encounter_strength",
       ),
     )
   )
@@ -8846,7 +9017,11 @@ function deriveClosedExtendedTargetProfile(
       targetType: "icebreaker",
       hiddenInfoPolicy: "public_or_controller_known_only",
     };
-  if (engine.runnerSparePartMemory !== undefined)
+  if (
+    engine.runnerSparePartMemory !== undefined ||
+    engine.runnerReserveTrade !== undefined ||
+    engine.corpIceReserve !== undefined
+  )
     return {
       ...planningFields,
       kind: "use_target",

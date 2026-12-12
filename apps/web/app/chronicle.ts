@@ -7046,7 +7046,12 @@ export function shouldSuppressChronicleEventItem(
     return true;
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
+    payload.hiddenZoneAction === "expose_installed_card_finish" ||
+    payload.hiddenZoneAction === "p3_37_look_top_stack_take_matching" ||
+    payload.hiddenZoneAction === "stack_inspection_remainder" ||
+    payload.iceMeasurementChanges !== undefined ||
     payload.programReserveChanges !== undefined ||
+    payload.iceReserveChanges !== undefined ||
     payload.strengthCounterTransferStage !== undefined ||
     payload.strengthCounterSelfTrashed === true ||
     isAccessInstalledTrashPayload(payload) ||
@@ -7079,10 +7084,15 @@ export function shouldSuppressChronicleEventItem(
     payload.runnerInstallationDrawStatus !== undefined ||
     payload.firstDamageDrawOpenedSourceDefinitionId !== undefined ||
     payload.firstDamageDrawStatus !== undefined ||
+    payload.handDiscardStatus !== undefined ||
+    payload.corpDiscardSelectionStarted === true ||
+    payload.hiddenZoneAction === "draw_discard" ||
     payload.tagRemovalStatus !== undefined ||
     payload.drawInstallStatus !== undefined ||
     payload.tagTollOpenedDefinitionId !== undefined ||
     payload.tagTollStatus !== undefined ||
+    payload.storedAccessLimitOpenedDefinitionId !== undefined ||
+    typeof payload.storedAccessLimitUsed === "boolean" ||
     payload.corpRootToHqOpenedDefinitionId !== undefined ||
     typeof payload.corpRootToHqReturned === "boolean" ||
     typeof payload.encounterAgendaSubroutineCount === "number" ||
@@ -7581,6 +7591,13 @@ function formatChronicleEffect(
       category = "danger";
       title = phrase(subject, `${creditText(amount)}${through} verloren`);
       chips.push(`-${amount} ${creditLabel(amount)}`, "Automatisch");
+      break;
+    case "look_top_stack_take_matching":
+      category = "card";
+      title = phrase(
+        subject,
+        `die obersten ${amount} Stackkarten${through} privat angesehen`,
+      );
       break;
     case "draw_cards":
       category = "card";

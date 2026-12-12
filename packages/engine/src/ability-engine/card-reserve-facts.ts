@@ -7,9 +7,17 @@ import { runnerInstalledCardIds } from "../mechanics/runner-installed-cards";
 export function cardReserveRule(state: GameState, sourceId: CardInstanceId) {
   const source = state.cardInstances[sourceId];
   const impl = source && cardImplementationForDefinitionId(source.definitionId);
-  if (impl?.runnerProgramReserve && impl.runnerSparePartMemory)
-    throw Error("card_reserve_source_ambiguous");
-  return impl?.runnerProgramReserve ?? impl?.runnerSparePartMemory;
+  const rules = [
+    impl?.runnerProgramReserve,
+    impl?.runnerSparePartMemory,
+    impl?.runnerReserveTrade,
+  ].filter(Boolean);
+  if (rules.length > 1) throw Error("card_reserve_source_ambiguous");
+  return (
+    impl?.runnerProgramReserve ??
+    impl?.runnerSparePartMemory ??
+    impl?.runnerReserveTrade
+  );
 }
 
 export function activeCardReserveRule(
@@ -38,7 +46,7 @@ export function cardReserveEmpty(state: GameState, sourceId: CardInstanceId) {
 export function cardReserveTargets(state: GameState, sourceId: CardInstanceId) {
   const rule = activeCardReserveRule(state, sourceId);
   if (!rule || !cardReserveEmpty(state, sourceId)) return [];
-  return state.runner.heap
+  return state.runner[rule.fromZone]
     .filter((id) => {
       const card = state.cardInstances[id];
       return (
@@ -46,7 +54,9 @@ export function cardReserveTargets(state: GameState, sourceId: CardInstanceId) {
         card.controller === "runner" &&
         card.zone.side === "runner" &&
         card.zone.zone === rule.fromZone &&
-        definitionFor(state, id).type === rule.target
+        (typeof rule.target === "string" ? [rule.target] : rule.target).some(
+          (type) => type === definitionFor(state, id).type,
+        )
       );
     })
     .sort();
@@ -66,7 +76,9 @@ export function cardReserveBinding(state: GameState, targetId: CardInstanceId) {
     source.controller !== "runner" ||
     target.owner !== "runner" ||
     target.controller !== "runner" ||
-    definitionFor(state, targetId).type !== rule.target ||
+    !(typeof rule.target === "string" ? [rule.target] : rule.target).some(
+      (type) => type === definitionFor(state, targetId).type,
+    ) ||
     target.zone.side !== "special" ||
     target.zone.zone !== "set_aside" ||
     target.zone.visibility !== "public" ||

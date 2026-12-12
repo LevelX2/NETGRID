@@ -438,8 +438,13 @@ export function configureActionRuntimeBootstrap({
       },
       installCorpRootForQuote: (state, action) =>
         installCard(runtimePorts.installCardHost(state), action),
-      rezCorpRootForQuote: (state, sourceId) => {
-        rezCard(runtimePorts.rezCardHost(state), sourceId, true, undefined, {
+      rezCorpIceForQuote: (state, sourceId, action) => {
+        rezCard(runtimePorts.rezCardHost(state), sourceId, false, action, {
+          runContinuation: "none",
+        });
+      },
+      rezCorpRootForQuote: (state, sourceId, action) => {
+        rezCard(runtimePorts.rezCardHost(state), sourceId, true, action, {
           runContinuation: "none",
         });
       },
@@ -539,6 +544,23 @@ export function configureActionRuntimeBootstrap({
           !state.replacementWindow
         )
           delete state.runnerTurnFlags?.currentRunnerActionOrdinal;
+        if (
+          state.pendingRunnerReserveTrade?.stage === "complete" &&
+          !state.pendingChoice &&
+          !state.eventModificationWindow &&
+          !state.replacementWindow &&
+          !state.runnerDrawSequence &&
+          !state.pendingAddTagContinuation
+        ) {
+          delete state.pendingRunnerReserveTrade;
+          const effects: import("@netgrid/shared").ResolvedGameEffect[] = [];
+          runtimePorts.applyRunnerStartOfTurnEffects(
+            state,
+            effects,
+            "after_delayed_install_choice",
+          );
+          runtimePorts.appendResolvedEffectsToPayload(legalAction, effects);
+        }
         if (state.corpUpgradeExchange)
           resumeUpgradeExchange(
             runtimePorts.installCardHost(state),

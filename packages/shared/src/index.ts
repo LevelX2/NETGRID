@@ -4,6 +4,8 @@ export type {
   RunnerDamageFundingResponse,
 } from "./runner-self-damage-economy-quote";
 export type { RunnerProgramPreservationQuote } from "./runner-program-preservation-quote";
+export { readCorpStoredAccessLimitQuote } from "./corp-stored-access-limit-quote";
+export type { CorpStoredAccessLimitQuote } from "./corp-stored-access-limit-quote";
 export type {
   RunnerTagCreditExchangeQuote,
   RunnerTagCreditExchangeBudget,
@@ -710,6 +712,7 @@ export function isRunnerPaymentWindowId(
 }
 
 export type ResolvedGameEffectKind =
+  | "look_top_stack_take_matching"
   | "prohibit_server_run"
   | "start_run"
   | "gain_credits"
@@ -946,14 +949,32 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       targetDefinitionId?: CardDefinitionId;
     };
   };
+  iceMeasurementChanges?: PublicIceMeasurementChange[];
   /** Public reserve lifecycle: only the selected, openly prepared card is named. */
-  programReserveChanges?: Array<{
+  iceReserveChanges?: Array<{
     status: "opened" | "prepared" | "declined" | "installed" | "returned";
+    sourceDefinitionId: CardDefinitionId;
+    targetDefinitionId?: CardDefinitionId;
+    serverId?: Exclude<ServerId, "new_remote">;
+    credits?: number;
+  }>;
+  programReserveChanges?: Array<{
+    status:
+      | "opened"
+      | "prepared"
+      | "declined"
+      | "installed"
+      | "returned"
+      | "sold"
+      | "reclaimed"
+      | "kept"
+      | "trade_opened";
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
     credits?: number;
     memoryBonus?: number;
     actions?: number;
+    materialDefinitionId?: CardDefinitionId;
   }>;
   hostedCreditWithdrawal?: {
     opened?: {
@@ -1263,11 +1284,15 @@ export type ChoicePresentationKey =
   | "successful_run_credit_replacement"
   | "successful_run_tag_toll"
   | "successful_run_tags_for_credits"
+  | "ice_reserve"
   | "program_reserve"
+  | "reserve_trade"
   | "corp_hand_archive_discard"
+  | "card_effect_discard_from_grip"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
   | "corp_root_to_hq"
+  | "corp_stored_access_limit"
   | "corp_hand_archive_recovery"
   | "delayed_install_destination"
   | "access_ability"
@@ -1448,7 +1473,14 @@ export type ChoiceOption = {
   selectable?: boolean;
   forcedIceRezQuote?: CorpForcedIceRezChoiceQuote;
   metadata?: {
+    /** Current HQ-discard reward if this option belongs to the selected batch.
+     * Nonadditive: the batch receives the maximum once. Choice/source/version
+     * bind these actor-visible facts; an unresolved credit replacement has no number. */
+    discardCreditGain?: number;
+    discardCreditGainUnknown?: true;
     creditCost?: number;
+    /** Current install-option pool debit quoted by the native payment owner; funding opens with zero debit. */
+    installPoolCreditCost?: number;
     maintenanceSourceCardId?: CardInstanceId;
     targetDefinitionId?: CardDefinitionId;
     preventionSourceIndex?: number;
@@ -1542,6 +1574,8 @@ export type CardSearchPresentation = StackSearchResolution & {
     | "hardware"
     | "matching_cards";
   showNonMatchingCards: boolean;
+  /** Engine-bound price for each card taken into the grip, including zero. */
+  costPerTaken?: number;
   temporaryReturnAtEndOfTurn?: boolean;
 };
 
@@ -1655,10 +1689,11 @@ export type ChoiceRequest = {
   minSelections: number;
   maxSelections: number;
   selectionOrdering?: "ordered" | "unordered";
-  /** Position 1 becomes the deck top; drawing uses the ordinary draw pipeline. */
+  /** Position 1 is drawn first within the ordered group; default placement is top. */
   deckTopOrderPresentation?: {
     deck: "rd" | "stack";
     drawCount: number;
+    placement?: "bottom";
   };
   stateVersion: number;
   visibility: EventVisibilityClass;
@@ -1674,7 +1709,25 @@ export type ChoiceRequest = {
   };
 };
 
+export type CardEffectDiscardContinuation = {
+  kind: "card_effect_on_play" | "card_effect_activated";
+  sourceCardId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  sourceAbilityId: CanonicalCapabilityId;
+  discardEffectIndex: number;
+  nextEffectIndex: number;
+  creditGainOrdinal: number;
+  originalActionPayload: LegalActionPayload;
+};
+
 export type ChoiceContinuation =
+  | {
+      family: "card_effect_discard_from_grip";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      createdAtStateVersion: number;
+    }
   | {
       family: "optional_trace";
       originActionId: string;
@@ -2046,6 +2099,10 @@ export type CardInstance = {
   maintenance?: true;
   tapped?: boolean;
   hostedOn?: CardInstanceId;
+  /** Public, non-installed ICE; leaves this binding on deployment or source departure. */
+  iceReserve?: { sourceCardId: CardInstanceId };
+  /** Public identity retained for this installation, without rezzing or turning face up. */
+  publiclyKnownInstallation?: true;
   /** Open inactive reserve. This binding ends on installation or source departure. */
   programReserve?: {
     sourceCardId: CardInstanceId;
@@ -2193,6 +2250,15 @@ export type RunState = {
   };
   corpHqBeforeAccessDecidedSourceIds?: CardInstanceId[];
   corpRootToHqDecidedSourceIds?: CardInstanceId[];
+  corpStoredAccessLimitDecidedSourceIds?: CardInstanceId[];
+  storedAccessLimits?: Array<{
+    runId: RunId;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    serverId: "hq" | "rd";
+    maximum: number;
+  }>;
+  storedCardsAccessed?: Partial<Record<"hq" | "rd", number>>;
   /** Active local sources captured at success; each obligation survives its source. */
   successfulRunTagTolls?: Array<{
     sourceCardId: CardInstanceId;
@@ -2581,6 +2647,7 @@ export type RunState = {
   temporaryDiscountedRezzedIceIds?: CardInstanceId[];
   successfulRunInterventionUsedSourceIds?: CardInstanceId[];
   successfulRunInterventionWindowClosed?: boolean;
+  successfulRunInterventionDeclinedSourceIds?: CardInstanceId[];
   secretSpendGuessRunAutoPassIceId?: CardInstanceId;
   delayedSuccessfulRun?: {
     originalServerId: Exclude<ServerId, "new_remote">;
@@ -3134,6 +3201,32 @@ export type HqInstallRezSequenceState = {
   };
 };
 
+export type PreparedIceEncounter = {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  targetIceId: CardInstanceId;
+  amount: number;
+  createdAtStateVersion: number;
+  runId: RunId | null;
+};
+
+export type PublicIceMeasurementChange = {
+  status:
+    | "prepared"
+    | "replaced"
+    | "consumed"
+    | "run_ended"
+    | "source_left"
+    | "target_left"
+    | "installation_ended";
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  targetDefinitionId?: CardDefinitionId;
+  serverId: Exclude<ServerId, "new_remote">;
+  iceIndex: number;
+  amount: number;
+};
+
 export type RunnerDelayedEffectInstance = {
   effectInstanceId: string;
   kind: "next_agenda_access_credit_gain" | "next_agenda_access_agenda_point";
@@ -3306,6 +3399,19 @@ export type GameState = {
     stage: "effects" | "tag_choice";
     selectedTagAmount?: number;
   };
+  /** Next-turn reserve choice and its exact, possibly suspended installation. */
+  pendingRunnerReserveTrade?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetCardId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    preparedTurnSerial: number;
+    turnSerial: number;
+    originActionId: string;
+    stage: "choosing" | "installing" | "complete";
+    normalInstallActionId?: string;
+    installAction?: LegalAction;
+  };
   /** Ordered draw, then one optional ordinary hand installation without another action. */
   pendingRunnerDrawInstall?: {
     sourceCardId: CardInstanceId;
@@ -3428,6 +3534,10 @@ export type GameState = {
         sourceId: CardInstanceId;
         sourceDefinitionId: CardDefinitionId;
         discardCount: number;
+        iceDiscardCreditBonus?: number;
+        /** HQ snapshot across the exclusive native draw/replacement transaction. */
+        hqCountBeforeDraw: number;
+        drawTransaction: { transactionId: number; drawnCount: number };
         stage: "drawing" | "choose";
       }
     | {
@@ -3531,6 +3641,9 @@ export type GameState = {
     targetCardId: CardInstanceId;
     runId: RunId;
     amount: number;
+    duration: "current_run" | "current_encounter";
+    mode: "safe" | "die";
+    dieAlternative?: { sides: 6; successAtLeast: number; amount: number };
   };
   pendingRevealedStackProgramInstall?: {
     choice: ChoiceRequest;
@@ -3615,6 +3728,7 @@ export type GameState = {
   pendingCorpDraw?: CorpDrawTransaction;
   /** Ordered card effects resume only after the actual Runner draw and its choices. */
   pendingCardEffectDrawContinuation?: CardEffectDrawContinuation;
+  pendingCardEffectDiscardContinuation?: CardEffectDiscardContinuation;
   runnerDrawSequence?: RunnerDrawSequence;
   imminentEvent?: ImminentEvent;
   temporaryProgramInstallReturns?: TemporaryProgramInstallReturn[];
@@ -3699,6 +3813,8 @@ export type GameState = {
     resolveAt: "runner_start_turn";
   }>;
   runnerDelayedEffectInstances?: RunnerDelayedEffectInstance[];
+  /** Cleared by real installation loss, never by position changes or turn refresh. */
+  preparedIceEncounters?: PreparedIceEncounter[];
   activeObligationDebtCount?: number;
   corpTemporaryInstallRezCredits?: {
     sourceCardInstanceId: CardInstanceId;
@@ -3962,6 +4078,7 @@ export type LegalAction = EncounterActionTargets & {
   corpAdvancementSacrificeQuote?: import("./corp-advancement-sacrifice-quote").CorpAdvancementSacrificeQuote;
   corpInstalledCardCostQuote?: CorpInstalledCardCostQuote;
   runnerEncounterIceStrengthQuote?: import("./runner-encounter-ice-strength-quote").RunnerEncounterIceStrengthQuote;
+  runnerStrengthBoostQuote?: import("./runner-strength-boost-quote").RunnerStrengthBoostQuote;
   runnerSparePartMemoryQuote?: {
     schemaVersion: "runner-spare-part-memory-v1";
     boundary: "after_current_reserve_placement";
@@ -4058,7 +4175,11 @@ export const CORP_FORT_RUN_REZ_SUPPORT_KIND =
 export const CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND =
   "temporary_hq_ice_encounter_after_successful_run" as const;
 
+export const CORP_FORT_RUN_ICE_RESERVE_KIND =
+  "install_reserved_ice_innermost_after_successful_run" as const;
+
 export type CorpSuccessfulRunInterventionKind =
+  | typeof CORP_FORT_RUN_ICE_RESERVE_KIND
   | typeof CORP_FORT_RUN_REZ_SUPPORT_KIND
   | typeof CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND;
 
@@ -4092,7 +4213,8 @@ export function readCorpSuccessfulRunInterventionSource(
     family !== CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE ||
     !sourceCardInstanceId ||
     (kind !== CORP_FORT_RUN_REZ_SUPPORT_KIND &&
-      kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND) ||
+      kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND &&
+      kind !== CORP_FORT_RUN_ICE_RESERVE_KIND) ||
     (serverId !== "hq" &&
       serverId !== "rd" &&
       serverId !== "archives" &&
@@ -4259,9 +4381,10 @@ export type RunnerSuccessfulRunFortIceTrashQuote = {
 /**
  * Actor-private planning projection for a currently legal Runner draw action,
  * including direct on-play and installed abilities. Source-card consumption
- * is separate from this draw-only net hand delta.
- * It separates gross draws from the post-draw disposition so consumers do not
- * mistake Crash Everett's extra card visibility for net hand growth.
+ * is separate from this signed net hand delta.
+ * It separates gross draws from mandatory dispositions (draw replacements
+ * and ordered full-hand discards). Dispositions can exceed gross draws when
+ * existing hand cards are discarded, so net hand growth can be negative.
  */
 export type RunnerDrawProjection = {
   schemaVersion: typeof RUNNER_DRAW_PROJECTION_SCHEMA_VERSION;
@@ -4916,6 +5039,17 @@ export type IceEncounterGeometry =
 
 export type VisibleEffectiveIceRunQuote = {
   /** Exact current receipt or explicitly conditional entry using the same board. */
+  preparedIceEncounter?: {
+    assumption: "same_installations_at_first_target_encounter";
+    stateVersion: number;
+    boundRunId: RunId | null;
+    sources: Array<{
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+      createdAtStateVersion: number;
+    }>;
+  };
   installedCardEncounter?: {
     assumption: "current_encounter" | "same_installed_cards_at_entry";
     stateVersion: number;
@@ -6086,6 +6220,7 @@ export type VisibleCard = {
   hiddenRunnerResource?: boolean;
   hostedOn?: CardInstanceId;
   hostedOnLabel?: string;
+  iceReserve?: CardInstance["iceReserve"];
   programReserve?: CardInstance["programReserve"];
   selectedServerId?: Exclude<ServerId, "new_remote">;
   selectedServerLabel?: string;
@@ -9481,6 +9616,7 @@ export type {
   VisiblePrintedTraceResponse,
 } from "./printed-subroutine-mode-quote";
 
+export type { CorpIceReserveQuote } from "./corp-ice-reserve-quote";
 export type {
   CorpRootToHqQuote,
   CorpRootAccessRemovalBudget,

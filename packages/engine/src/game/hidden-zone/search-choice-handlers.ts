@@ -1,4 +1,9 @@
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
+import {
+  finishStackInspectionRemainder,
+  resolveStackInspectionRemainder,
+  STACK_INSPECTION_REMAINDER,
+} from "./stack-inspection-remainder";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import { searchToGripCardMatches } from "../../mechanics/search-to-grip-filter";
 import type {
@@ -192,6 +197,8 @@ export function handleSearchToGripChoice(
 export function handleTopNTakeMatchingChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
+  if (host.choice.source.startsWith(STACK_INSPECTION_REMAINDER))
+    return resolveStackInspectionRemainder(host);
   if (host.choice.source.startsWith("v1911.aujourdoui_top5"))
     return handleAujourdOuiTop5Choice(host);
   return handleCardImplementationLookTopStackTakeMatchingChoice(host);
@@ -693,9 +700,7 @@ function handleRunnerStackSearchChoice(
       !stackSearchGripSourceCardId ||
       !state.runner.rig.resources.includes(stackSearchGripSourceCardId)
     )
-      throw new Error(
-        "Die Quelle der Stack-Suche ist nicht mehr installiert.",
-      );
+      throw new Error("Die Quelle der Stack-Suche ist nicht mehr installiert.");
   }
   host.shuffleRunnerStack([45, choice.stateVersion]);
   const payload: HiddenZonePayload = {
@@ -883,16 +888,28 @@ function handleCardImplementationLookTopStackTakeMatchingChoice(
   });
   if (moveResult.shuffleNeeded)
     host.shuffleRunnerStack([48, choice.stateVersion]);
+  const remaining = topCards.filter(
+    (id) => !selection.selectedCardIds.includes(id),
+  );
+  const ordering =
+    !moveResult.shuffleNeeded &&
+    finishStackInspectionRemainder(host, remaining, selection);
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     ...buildTopNTakeMatchingResolvedPayload(moveResult, {
       runnerCreditsAfter: state.runner.credits,
     }),
+    ...(!moveResult.shuffleNeeded
+      ? {
+          stackRemainderCount: remaining.length,
+          stackRemainderPending: ordering,
+        }
+      : {}),
   };
   return {
     handled: true,
     stateChanged: true,
-    deletePendingChoice: true,
+    deletePendingChoice: !ordering,
     resolvedPayload: host.legalAction.payload as HiddenZonePayload,
     shufflePerformed: moveResult.shuffleNeeded,
     movedCardIds: moveResult.movedCardIds,
@@ -1294,6 +1311,7 @@ function isP338LookTopStackShowInstallChoiceSource(source: string): boolean {
 
 function isTopNTakeMatchingChoiceSource(source: string): boolean {
   return (
+    source.startsWith(STACK_INSPECTION_REMAINDER) ||
     source.startsWith("v1911.aujourdoui_top5") ||
     source.startsWith("p3_37.look_top_stack_take_matching")
   );

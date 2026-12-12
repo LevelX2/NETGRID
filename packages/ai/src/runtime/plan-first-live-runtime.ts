@@ -1,4 +1,5 @@
 import { bindRunnerSparePartMemoryCoverage } from "../runner/rig-coverage/coverage-spare-part-memory";
+import { isCorpIceReserveChoice } from "../corp/defense/ice-reserve";
 import { runnerInstalledCardCostExclusion } from "../runner/economy/installed-card-cost-assessment";
 import { corpPrintedDrawChoiceSignal } from "../corp/hand-management/printed-draw-choice";
 import { isRunnerInstalledExposureChoice } from "../runner/expose-information/expose-installed-choice-plan";
@@ -418,6 +419,14 @@ import { buildRunnerRunWindowSignals } from "../runner/run-window/run-window-dis
 import { addRunnerRunWindowDispositions } from "../runner/run-window/run-window-dispositions";
 import { resolvePlanBoundRunnerHiddenDrawChoice } from "../runner/run-window/run-window-hidden-draw-continuation";
 import { normalMaintenanceDrawDevelopments } from "../runner/hand-development/normal-maintenance-draw";
+import {
+  handDiscardChoiceSource,
+  handDiscardDevelopments,
+} from "../runner/hand-development/hand-discard-choice";
+import {
+  isStackInspectionChoice,
+  stackInspectionDevelopments,
+} from "../runner/hand-development/stack-inspection";
 import { optionalGripInstallDevelopments } from "../runner/hand-development/optional-grip-install";
 import { runnerUniqueCleanupDevelopments } from "../runner/hand-development/unique-cleanup";
 import { corpUniqueCleanupSignal } from "../corp/hand-management/unique-cleanup";
@@ -3634,6 +3643,8 @@ function prepareRunnerDomain(
       const developments = [
         ...runnerUniqueCleanupDevelopments(input, candidates),
         ...normalMaintenanceDrawDevelopments(input, candidates),
+        ...stackInspectionDevelopments(input, candidates, discardKeepScore),
+        ...handDiscardDevelopments(input, candidates, discardKeepScore),
         ...optionalGripInstallDevelopments(
           input,
           candidates,
@@ -4429,7 +4440,15 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "ice_encounter.optional_strength_counter" ||
     context.input.playerView.pendingChoice?.source ===
+      handDiscardChoiceSource ||
+    isStackInspectionChoice(
+      context.input.playerView.pendingChoice?.source ?? "",
+    ) ||
+    isCorpIceReserveChoice(context.input) ||
+    context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_root_to_hq" ||
+    context.input.playerView.pendingChoice?.source ===
+      "successful_run.corp_stored_access_limit" ||
     context.input.playerView.pendingChoice?.source ===
       "maintenance.normal_completion_draw" ||
     context.input.playerView.pendingChoice?.source ===
@@ -4442,6 +4461,8 @@ function resolveEngineWindow(
       "damage.first_suffered_draw" ||
     context.input.playerView.pendingChoice?.source ===
       "runner.draw_then_optional_grip_install" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner_start.reserve_trade" ||
     context.input.playerView.pendingChoice?.source ===
       "runner.on_play_remove_tags"
   ) {
