@@ -1,5 +1,7 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import {
   applyAction,
+  getPlayerView,
   applyRandomizedIceInstallSelection,
   applyRandomizedTraceBidSelection,
   applyRandomizedTurnPlanSelection,
@@ -26,8 +28,52 @@ import {
 } from "./checkpoint-runner";
 
 describe("match 5F7924 Corp agenda, defense and discard checkpoints", () => {
-  it("keeps the coherent opening central-defense line", () => {
-    expectCheckpointToPass(openingDefenseControlJson);
+  it("protects the planned scoring remote and both centrals within the opening turn", () => {
+    const checkpoint = fixture(openingDefenseControlJson);
+    const first = runAiDecisionCheckpoint(checkpoint);
+    expect(first.ok, diagnostic(first)).toBe(true);
+    const { root, action } = expectCurrentPlanBinding(
+      first.input,
+      first.decision!,
+      { root: "corp.score_agenda", executor: "corp.defend_servers" },
+    );
+    const agenda = first.input.playerView.own.gripOrHq.find(
+      (c) => c.definitionId === 63,
+    );
+    if (!agenda) throw Error("Missing Marked Accounts in HQ");
+    expect(root.dedupeKey).toBe("agenda:" + agenda.instanceId + ":new_remote");
+    expect(action.payload?.postInstallRezQuoteProjectedServerId).toBe("r1");
+    const initial = checkpointState(checkpoint);
+    let state = applyDecision(initial, first.decision!);
+    const protectedServers = new Map([["r1", action.source]]);
+    for (let i = 0; i < 2; i++) {
+      const { input, decision } = nextDecision(state, checkpoint);
+      const { action: ice } = expectCurrentPlanBinding(input, decision, {
+        root: "corp.defend_servers",
+        executor: "corp.defend_servers",
+      });
+      expect(ice.type).toBe("install_card");
+      const server = ice.payload?.serverId;
+      if (server !== "hq" && server !== "rd")
+        throw Error("Expected HQ or R&D protection");
+      expect(protectedServers.has(server)).toBe(false);
+      protectedServers.set(server, ice.source);
+      state = applyDecision(state, decision);
+    }
+    const view = getPlayerView(state, "corp");
+    expect(view.own.clicks).toBe(0);
+    expect(view.own.credits).toBe(initial.corp.credits);
+    expect(state.corp.hq).toContain(agenda.instanceId);
+    for (const [id, cardId] of protectedServers) {
+      const ice = view.servers.find((s) => s.id === id)!.ice;
+      expect(ice.map((c) => c.instanceId)).toEqual([cardId]);
+    }
+    const replay = replayEvents(
+      initial,
+      state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashGameState(replay.state)).toBe(hashGameState(state));
   });
 
   it("develops score protection before exposing Marked Accounts after Efficiency Experts", () => {
@@ -43,26 +89,18 @@ describe("match 5F7924 Corp agenda, defense and discard checkpoints", () => {
       turn7AgendaDefenseJson,
       1,
     );
-    expect(input.playerView.own.clicks).toBe(1);
+    expectScoreDeferral(input, decision, {
+      admission: "rejected",
+      reason: "multi_point_steal_risk",
+    });
     expect(
-      input.legalActions.some(
-        (action) => action.actionId === decision.actionId,
-      ),
+      input.legalActions.some((a) => a.actionId === decision.actionId),
     ).toBe(true);
     expect(decision.decisionDebug?.planFirstDecision?.portfolio).toContainEqual(
       expect.objectContaining({
         moduleId: "corp.score_agenda",
         dedupeKey: expect.stringContaining(":r1"),
       }),
-    );
-    expect(decision.decisionDebug?.planFirstDecision?.dispositions).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          actionId: "cc.ce5.r1.ce5",
-          disposition: "explicitly_nonproductive",
-          evidenceCode: "corp_last_click_score_install_deferred:r1",
-        }),
-      ]),
     );
   });
 
@@ -75,7 +113,7 @@ describe("match 5F7924 Corp agenda, defense and discard checkpoints", () => {
       turn9AgendaDefenseJson,
       2,
     );
-    expectLongScoreHorizonDeferral(input, decision);
+    expectScoreDeferral(input, decision);
   });
 
   it("retains Marked Accounts and discards one of three Jack Attacks", () => {
@@ -117,8 +155,23 @@ function expectScoreProtectionDevelopmentContinuation(
   let state = checkpointState(checkpoint);
   state = applyDecision(state, first.decision!);
   let { input, decision: second } = nextDecision(state, checkpoint);
+  const layers = [first.selectedAction!.source];
   if (additionalActions > 0) {
-    expect(second.actionId).toBe("cc.c2v3.r1.c2v3.1");
+    const { action } = expectCurrentPlanBinding(input, second, {
+      root: "corp.score_agenda",
+      executor: "corp.defend_servers",
+    });
+    expect(action).toMatchObject({
+      type: "install_card",
+      payload: { serverId: "r1" },
+      costs: [{ clicks: 1, credits: 1 }],
+    });
+    expect(
+      input.playerView.own.gripOrHq.find((c) => c.instanceId === action.source)
+        ?.definitionId,
+    ).toBe(463);
+    expect(layers).not.toContain(action.source);
+    layers.push(action.source);
     const current = second.decisionDebug!.planFirstDecision!;
     expect(second.decisionDebug?.planFirstDecision).toMatchObject({
       selectedPlan: {
@@ -126,16 +179,24 @@ function expectScoreProtectionDevelopmentContinuation(
         parentInstanceId: current.rootPlanInstanceId,
       },
     });
-    expect(current.portfolio.find((p) => p.instanceId === current.rootPlanInstanceId)!
-      .moduleId).toBe("corp.score_agenda");
+    expect(
+      current.portfolio.find(
+        (p) => p.instanceId === current.rootPlanInstanceId,
+      )!.moduleId,
+    ).toBe("corp.score_agenda");
     state = applyDecision(state, second);
     ({ input, decision: second } = nextDecision(state, checkpoint));
   }
-  expectLongScoreHorizonDeferral(input, second);
+  expectScoreDeferral(input, second);
   const firstPlan = first.decision!.decisionDebug!.planFirstDecision!;
-  expect(firstPlan.selectedPlan?.parentInstanceId).toBe(firstPlan.rootPlanInstanceId);
-  expect(firstPlan.portfolio.find((p) => p.instanceId === firstPlan.rootPlanInstanceId)!
-    .moduleId).toBe("corp.score_agenda");
+  expect(firstPlan.selectedPlan?.parentInstanceId).toBe(
+    firstPlan.rootPlanInstanceId,
+  );
+  expect(
+    firstPlan.portfolio.find(
+      (p) => p.instanceId === firstPlan.rootPlanInstanceId,
+    )!.moduleId,
+  ).toBe("corp.score_agenda");
   expect(
     first.selectedAction?.payload?.postInstallRezQuoteProjectedServerId,
   ).toBe("r1");
@@ -144,7 +205,7 @@ function expectScoreProtectionDevelopmentContinuation(
     input.playerView.servers
       .find((server) => server.id === "r1")
       ?.ice.map((card) => card.instanceId),
-  ).toEqual(expect.arrayContaining([first.selectedAction!.source, "c2v3"]));
+  ).toEqual(expect.arrayContaining(layers));
   const initial = checkpointState(checkpoint);
   state = applyDecision(state, second);
   const replay = replayEvents(
@@ -155,13 +216,19 @@ function expectScoreProtectionDevelopmentContinuation(
   expect(hashGameState(replay.state)).toBe(hashGameState(state));
 }
 
-function expectLongScoreHorizonDeferral(
+function expectScoreDeferral(
   input: ReturnType<typeof buildAiDecisionInput>,
   decision: AiDecision,
-): void {
+  risk:
+    | { admission: "rejected"; reason: "multi_point_steal_risk" }
+    | { admission: "unknown"; reason: "score_horizon_too_slow" } = {
+    admission: "unknown",
+    reason: "score_horizon_too_slow",
+  },
+) {
   const remote = input.playerView.servers.find(({ id }) => id === "r1")!;
   const agenda = input.playerView.own.gripOrHq.find(
-    ({ instanceId }) => instanceId === "ce5",
+    ({ definitionId }) => definitionId === 63,
   )!;
   expect(input.playerView.own.clicks).toBe(1);
   expect(agenda.advancementRequirement).toBe(4);
@@ -172,7 +239,7 @@ function expectLongScoreHorizonDeferral(
       agendaPoints: agenda.agendaPoints!,
       remainingAdvancementClicks: agenda.advancementRequirement!,
     }),
-  ).toMatchObject({ admission: "unknown", reason: "score_horizon_too_slow" });
+  ).toMatchObject(risk);
   const installation = input.legalActions.find(
     (action) =>
       action.type === "install_card" &&

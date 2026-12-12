@@ -3509,7 +3509,7 @@
       {
         "type": "install_card",
         "sourceDefinitionId": 449,
-        "targetServerId": "hq"
+        "targetServerId": "new_remote"
       }
     ],
     "planExecution": {
@@ -3517,7 +3517,7 @@
         "corp.defend_servers"
       ],
       "acceptableCapabilities": [
-        "allocate_server_defense"
+        "develop_score_protection"
       ]
     }
   },
