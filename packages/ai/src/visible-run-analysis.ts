@@ -790,6 +790,8 @@ function assessKnownRezzedIcePathBranch(
       }
     }
     for (const subroutine of quote.subroutines) {
+      if (subroutine.lastPassageCondition?.status === "unknown")
+        conditionalAccessReasons.add("unresolved_prior_ice_passage");
       if (subroutine.type === "random_damage") {
         conditionalRiskReasons.add("visible_random_damage");
       }

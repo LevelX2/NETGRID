@@ -348,10 +348,22 @@ export function projectPrintedSubroutines(
           ...amount,
         } satisfies SubroutineDefinition;
       }
-      if (subroutine.kind === "end_the_run")
+      if (
+        subroutine.kind === "end_the_run" ||
+        subroutine.kind === "end_the_run_if_last_passage_resolved"
+      )
         return {
           id: subroutine.capabilityKey,
-          type: "end_the_run",
+          type: subroutine.kind,
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "corp_optional_draw")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "end_the_run_and_trash_source_at_end_of_turn")
         return {

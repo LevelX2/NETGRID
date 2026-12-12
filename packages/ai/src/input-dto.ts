@@ -269,6 +269,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "pumpStrengthAmount",
   "subroutineIndex",
   "placement",
+  "iceInstallIndex",
   "iceInstallBaseCost",
   "iceInstallAdditionalCost",
   "iceInstallReduction",
@@ -3840,7 +3841,7 @@ function sanitizeVisibleChoiceRequest(
           ? validateCorpDrawChoiceQuote(
               choice,
               option,
-              currentPrintedDrawBinding(choice, servers),
+              currentPrintedDrawBinding(choice, servers, run),
             )
           : undefined;
       const value = sanitizePrimitive(option.value);

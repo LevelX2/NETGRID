@@ -92,6 +92,7 @@ export function consumeNextApproachBypass(
   );
   if (!applicable.length) return false;
   // No encounter happened: a previous ICE's resolution cannot qualify pass triggers.
+  run.bypassedCurrentIce = true;
   delete run.encounteredIceId;
   run.brokenSubroutineIndexes = [];
   run.resolvedSubroutineIndexes = [];

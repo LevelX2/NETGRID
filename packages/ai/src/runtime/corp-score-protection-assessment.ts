@@ -1052,6 +1052,12 @@ function supportedSubroutine(
 ): boolean {
   if (subroutine.type === "choose_mode")
     return readVisiblePrintedModeFamily(subroutine) !== undefined;
+  if (subroutine.type === "end_the_run_if_last_passage_resolved")
+    return (
+      "lastPassageCondition" in subroutine &&
+      (subroutine.lastPassageCondition?.status === "met" ||
+        subroutine.lastPassageCondition?.status === "not_met")
+    );
   if (
     isHardEndTheRunSubroutine(subroutine) ||
     isNextEncounterBreakLock(subroutine)
@@ -1114,6 +1120,7 @@ function applyUnbrokenModalPressure(
 const CONSERVATIVE_NON_ACCESS_PREVENTING_SUBROUTINE_TYPES = new Set<
   CardPlanningSubroutine["type"]
 >([
+  "corp_optional_draw",
   "corp_gain_credit",
   "end_the_run_unless_runner_pays",
   "runner_lose_credits",
@@ -1146,6 +1153,9 @@ function isHardEndTheRunSubroutine(
 ): boolean {
   return (
     subroutine.type === "end_the_run" ||
+    (subroutine.type === "end_the_run_if_last_passage_resolved" &&
+      "lastPassageCondition" in subroutine &&
+      subroutine.lastPassageCondition?.status === "met") ||
     subroutine.type === "end_the_run_and_trash_source_at_end_of_turn" ||
     subroutine.type === "end_the_run_and_runner_forgoes_next_action"
   );

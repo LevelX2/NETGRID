@@ -80,7 +80,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionInstallProtectServerPosition:
     "Install protecting {server}, ICE position {position}",
   choiceDeclineDraw: "Decline to draw",
-  choicePromptPrintedDraw: "Draw cards after this subroutine’s roll?",
+  choicePromptPrintedDraw: "Draw cards with this subroutine?",
   actionInstallInServer: "Install in {server}",
   actionInstallReplaceAsset: "Install in {server} (replace asset)",
   actionInstallReplaceNamedAsset:
@@ -748,7 +748,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallProtectServerPosition:
     "Vor {server} an ICE-Position {position} installieren",
   choiceDeclineDraw: "Auf das Ziehen verzichten",
-  choicePromptPrintedDraw: "Nach dem Wurf dieser Subroutine Karten ziehen?",
+  choicePromptPrintedDraw: "Mit dieser Subroutine Karten ziehen?",
   actionInstallInServer: "In {server}",
   actionInstallReplaceAsset: "In {server} (Node ersetzen)",
   actionInstallReplaceNamedAsset:
@@ -1421,7 +1421,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallProtectServerPosition:
     "Installer devant {server}, position de GLACE {position}",
   choiceDeclineDraw: "Renoncer à piocher",
-  choicePromptPrintedDraw: "Piocher des cartes après le jet de cette routine ?",
+  choicePromptPrintedDraw: "Piocher des cartes avec cette routine ?",
   actionInstallInServer: "Installer dans {server}",
   actionInstallReplaceAsset: "Installer dans {server} (remplacer l’actif)",
   actionInstallReplaceNamedAsset:

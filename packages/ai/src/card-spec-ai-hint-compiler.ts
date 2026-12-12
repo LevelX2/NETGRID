@@ -254,6 +254,13 @@ export function deriveCardSpecAiHint(
   const reserve = entry.planning.engine.runnerProgramReserve;
   const sparePartMemory = entry.planning.engine.runnerSparePartMemory;
   const reserveTrade = entry.planning.engine.runnerReserveTrade;
+  const optionalDraws = (
+    entry.planning.engine.printedSubroutines ?? []
+  ).flatMap((routine, index) =>
+    routine.kind === "corp_optional_draw"
+      ? [{ subroutineId: index.toString(36), amount: routine.amount }]
+      : [],
+  );
   const dieRewards = (entry.planning.engine.printedSubroutines ?? []).flatMap(
     (routine, index) =>
       routine.kind === "roll_die_credit_or_optional_draw"
@@ -310,6 +317,7 @@ export function deriveCardSpecAiHint(
         }
       : {}),
     ...(dieRewards.length ? { printedDieRewards: dieRewards } : {}),
+    ...(optionalDraws.length ? { printedOptionalDraws: optionalDraws } : {}),
     ...(reserve
       ? {
           programReserve: {

@@ -1,5 +1,6 @@
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { consumeNextApproachBypass } from "./next-approach-bypass";
+import { recordCompletedIcePassage } from "./ice-passage-history";
 import {
   captureStrengthCounterTransfer,
   openStrengthCounterTransfer,
@@ -537,8 +538,10 @@ function movePastCurrentIcePosition(
   const server = host.servers.mustServer(run.position.serverId);
   const nextIndex = run.position.iceIndex - 1;
   const passedIceId = run.encounteredIceId ?? run.approachedIceId;
-  if (passedIceId)
+  if (passedIceId) {
     expireNextApproachRezDiscounts(state, passedIceId, legalAction);
+    recordCompletedIcePassage(state, passedIceId);
+  }
   if (
     passedIceId &&
     host.state.cardInstances[passedIceId] &&
@@ -1059,8 +1062,9 @@ function markRunStartBypassAutoPass(
   passedIceId: CardInstanceId,
   legalAction: LegalAction | undefined,
 ): void {
-  if (!legalAction) return;
   const run = mustRun(host.state);
+  run.bypassedCurrentIce = true;
+  if (!legalAction) return;
   const serverLabel = host.servers.publicServerLabel(run.attackedServerId);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),

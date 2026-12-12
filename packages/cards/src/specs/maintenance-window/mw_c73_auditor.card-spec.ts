@@ -1,0 +1,79 @@
+import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
+
+export const cardSpec = {
+  schemaVersion: "card-spec-v1",
+  identity: {
+    cardDefinitionId: cardDefinitionId(1250),
+    title: "Auditor",
+    side: "corp",
+    cardType: "ice",
+  },
+  text: {
+    schemaVersion: "canonical-card-text-v1",
+    rulesText:
+      "When you install this ice from HQ with a normal install action, you may choose any position for it on the chosen fort.\n→ You may draw 1 card.\n→ End the run if at least 1 subroutine resolved during the encounter associated with the last ice passage completed in this run before this encounter began.\nPassing unrezzed ice or bypassing ice counts as a passage with no resolved subroutines.",
+    localizations: {
+      de: {
+        title: "Revisor",
+        rulesText:
+          "Wenn du dieses ICE mit einer normalen Installationsaktion aus HQ installierst, darfst du seine Position am gewählten Fort frei wählen.\n→ Du darfst 1 Karte ziehen.\n→ Beende den Run, falls bei der letzten ICE-Passage dieses Runs vor Beginn dieser Begegnung mindestens 1 Subroutine während der zugehörigen Begegnung ausgeführt wurde.\nUngerezztes oder umgangenes ICE zählt als Passage ohne ausgeführte Subroutine.",
+      },
+    },
+  },
+  rules: {
+    schemaVersion: "card-rules-v1",
+    references: [
+      {
+        source: "project_ruling",
+        reference:
+          "studio:card:f7597447-4637-43d4-9248-9b1f676b4197-idea-6595d8fc-5535-4942-9f15-faf6d4acb717:65cee7f06969aaee6b837073ded69ecb95e1f6f14c457c6172815df7c4c22d78",
+      },
+    ],
+  },
+  engine: {
+    schemaVersion: "card-mechanical-spec-v1",
+    characteristics: {
+      faction: "neutral_demo",
+      subtypes: ["sentry"],
+      numeric: {
+        installCost: null,
+        memoryCost: null,
+        rezCost: 3,
+        trashCost: null,
+        advancementRequirement: null,
+        agendaPoints: null,
+      },
+      playCost: null,
+      strength: { kind: "fixed", value: 4 },
+    },
+    installCapabilities: [
+      {
+        kind: "choose_position_on_normal_hq_install",
+        visibility: "public",
+      },
+    ],
+    printedSubroutines: [
+      {
+        capabilityKey: capabilityKey("printed_optional_draw"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "corp_optional_draw",
+        amount: 1,
+      },
+      {
+        capabilityKey: capabilityKey("printed_last_passage_end_run"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "end_the_run_if_last_passage_resolved",
+      },
+    ],
+  },
+  printings: [
+    {
+      schemaVersion: "printing-spec-v1",
+      printingId: "maintenance_window_mw-c73",
+      setId: "maintenance-window",
+      collectorNumber: "MW-C73",
+      rarity: "uncommon",
+    },
+  ],
+  publication: { schemaVersion: "card-publication-v1", status: "active" },
+} satisfies CardSpec;

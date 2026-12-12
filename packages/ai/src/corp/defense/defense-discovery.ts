@@ -53,6 +53,7 @@ import {
 } from "../score/score-protection-needs";
 import {
   allocateCorpCentralDefenseFromAiFacts,
+  readKnownCorpCentralAgendaThreat,
   readCorpPublicOffServerAccessThreat,
 } from "./corp-central-defense-facts-adapter";
 import {
@@ -409,6 +410,10 @@ export function buildCorpDefenseNeeds({
                 candidateTargetIds(alternative).includes(serverId) &&
                 installRouteFor(alternative, serverId) !== undefined,
             );
+            const terminalCentralExposure =
+              (serverId === "hq" || serverId === "rd") &&
+              readKnownCorpCentralAgendaThreat({ input, serverId })?.threat ===
+                "terminal";
             const exactBoundDefenseAlternativeExists =
               input.playerView.servers.some(
                 (candidateServer) =>
@@ -428,6 +433,16 @@ export function buildCorpDefenseNeeds({
                 return (
                   alternativeServerId !== undefined &&
                   alternativeServerId !== serverId &&
+                  // An unrelated development route cannot suppress a funded
+                  // response to known match-point exposure. The staging owner
+                  // still checks its own cost, reserve and pressure contract.
+                  (!terminalCentralExposure ||
+                    ((alternativeServerId === "hq" ||
+                      alternativeServerId === "rd") &&
+                      readKnownCorpCentralAgendaThreat({
+                        input,
+                        serverId: alternativeServerId,
+                      })?.threat === "terminal")) &&
                   installRouteFor(alternative, alternativeServerId) !==
                     undefined
                 );

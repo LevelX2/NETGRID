@@ -25,6 +25,54 @@ import { removeFromAllZones } from "../../game/state/zone-mutation";
 import { prepareNextInnerIceRezDiscount } from "../../mechanics/next-approach-rez-discount";
 import { effectiveIceRunSubroutines } from "../../game/run/effective-ice-run-subroutines";
 import { definitionFor } from "../../game/state/card-server-lookup";
+import {
+  encounterChain,
+  continueRun,
+  currentCondition,
+} from "../../../../../tests/maintenance-window/auditor/fixture";
+
+it.each([true, false])(
+  "replaces Footbridge's executed passage with its bypassed neighbour before Auditor (rezzed=%s)",
+  (rezzed) => {
+    const f = encounterChain([1250, FOOTBRIDGE], {
+      unrezzed: rezzed ? [] : [1],
+    });
+    let state = continueRun(f.state);
+    expect(state.corp.credits).toBe(f.state.corp.credits + 3);
+    expect(state.run!.lastIcePassage).toMatchObject({
+      iceId: f.iceIds[2],
+      kind: "encounter",
+      passageNumber: 1,
+      executedSubroutineCount: 1,
+    });
+    state = continueRun(state);
+    expect(state.run!.lastIcePassage).toMatchObject({
+      iceId: f.iceIds[1],
+      kind: "bypassed",
+      passageNumber: 2,
+      executedSubroutineCount: 0,
+    });
+    expect(state.run!.nextApproachBypasses).toBeUndefined();
+    expect(state.run!.encounteredIceId).toBeUndefined();
+    state = continueRun(state);
+    expect(state.run!.encounteredIceId).toBe(f.source);
+    expect(currentCondition(state)).toMatchObject({
+      status: "not_met",
+      passageNumber: 2,
+      assumption: "current_encounter",
+    });
+    state = choose(continueRun(state), "draw_0");
+    state = continueRun(state);
+    expect(state.run!.position.kind).toBe("server");
+    expect(state.run!.lastIcePassage).toMatchObject({
+      iceId: f.source,
+      kind: "encounter",
+      passageNumber: 3,
+      executedSubroutineCount: 2,
+    });
+    assertReplay(f.before, state);
+  },
+);
 
 it.each([true, false])(
   "couples income to one next-approach bypass (target rezzed=%s), without leaking its identity",

@@ -4862,6 +4862,24 @@ export function chronicleEffectDetail(
         "run",
       );
     }
+    if (subtype === "corp_optional_draw") {
+      const amount = en("printedSubroutineDrawAmount");
+      if (ep.printedSubroutineDrawChoiceOpened !== true || amount === undefined)
+        throw Error("chronicle_printed_draw_opening_missing");
+      return {
+        title: t("details.subroutineDrawChoiceOpened", { source, amount }),
+        category: "run",
+        visibility: "public",
+      };
+    }
+    if (subtype === "end_the_run_if_last_passage_resolved")
+      return say(
+        p.endedRun === true
+          ? "subroutineLastPassageEndRun"
+          : "subroutineLastPassageNoEndRun",
+        { number },
+        "run",
+      );
     if (subtype === "roll_die_credit_or_optional_draw") {
       const rolled = say(
         n("amount") === undefined

@@ -3084,6 +3084,8 @@
       "innerIceBypassed": "{source} : le Runner contourne {target} (position de glace {position}, {server}).",
       "subroutineDieCredits": "{source} : routine {number}, jet de {roll} ; la Corpo gagne {amount} crédits.",
       "subroutineDieRoll": "{source} : routine {number}, jet de {roll}.",
+      "subroutineLastPassageEndRun": "{source} : la routine {number} met fin au piratage ; une routine a été résolue lors du dernier passage de glace avant cette rencontre.",
+      "subroutineLastPassageNoEndRun": "{source} : la routine {number} ne met pas fin au piratage ; le dernier passage de glace avant cette rencontre ne fournit aucune routine résolue.",
       "subroutineDrawChoiceOpened": "{source} : la Corpo peut piocher {amount, plural, one {1 carte} other {# cartes}} ou y renoncer.",
       "subroutineDrawDeclined": "{source} : la Corpo renonce à piocher.",
       "corpIcePositionInstalled": "{subject} : GLACE installée devant {server}, en position {position}.",

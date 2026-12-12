@@ -55,11 +55,16 @@ export function printedSubroutineDefinitionForImplementation(
       }),
     };
   }
-  if (subroutine.kind === "end_the_run") {
-    return {
-      ...identity,
-      type: "end_the_run",
-    };
+  if (
+    subroutine.kind === "end_the_run" ||
+    subroutine.kind === "end_the_run_if_last_passage_resolved"
+  ) {
+    return { ...identity, type: subroutine.kind };
+  }
+  if (subroutine.kind === "corp_optional_draw") {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+      throw Error("printed_optional_draw_amount_invalid");
+    return { ...identity, type: subroutine.kind, amount: subroutine.amount };
   }
   if (subroutine.kind === "end_the_run_and_trash_source_at_end_of_turn") {
     return {

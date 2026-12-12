@@ -1036,4 +1036,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1249, "printed_subroutines_end_the_run"],
   [1249, "printed_subroutines_reduce_next_inner_ice_rez_cost"],
   [1251, "inner_ice_credit_bypass"],
+  [1250, "printed_last_passage_end_run"],
+  [1250, "printed_optional_draw"],
 ];
