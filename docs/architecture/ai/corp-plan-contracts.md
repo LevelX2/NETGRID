@@ -1763,7 +1763,7 @@ Wiederaufbau. Der Defense-Step bindet Quellkarte, Fort, Run, Choice,
 StateVersion, Action und Zieloption. Der Payloadresolver übernimmt nur diese
 Bindung. Die automatische Ein-Aktions-Route darf diese fachliche Auswahl
 nicht umgehen. Native Entscheidungen samt erfolgreicher Engine-Anwendung
-und Replay liegen in `tests/maintenance-window/back-exit/ai.native.test.ts`.
+und Replay liegen in `tests/maintenance-window/back-exit/ai.native.cases.ts`.
 
 Die Runbeginn-Überlastung zur Verstärkung aller anderen örtlichen ICE verwendet
 denselben Owner wie die Runbeginn-Verschiebung
