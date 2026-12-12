@@ -9,34 +9,22 @@ import { currentRunnerMainBoardCompanion } from "../../evaluation/decision-check
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import {
-  restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
-} from "../../evaluation/decision-checkpoints/runtime-checkpoint";
+import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 function decide(name: string) {
-  const fixture = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/" + name,
-        import.meta.url,
-      ),
-      "utf8",
+  const fixture = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/" + name,
+      import.meta.url,
     ),
-  ) as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
-  };
-  expect(Object.values(fixture.validation)).toEqual(Array(9).fill(true));
+  );
   const { input, runtime } = fixture;
   input.planningStateIdentity = buildPlanningStateIdentity(input);
   restoreAiRuntimeCheckpoint(
@@ -59,15 +47,12 @@ function decide(name: string) {
 }
 afterEach(resetResidentPlanPortfolioMemory);
 it("cashes the mature bank when basic income cannot fund the known run, then takes that native run", () => {
-  const captured = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta567-broker-sole-run-funding.json",
-        import.meta.url,
-      ),
-      "utf8",
+  const captured = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta567-broker-sole-run-funding.json",
+      import.meta.url,
     ),
-  ).input as AiDecisionInputWithDeckCapabilities;
+  ).input;
   const { state: model } = currentRunnerMainBoardCompanion(captured);
   const options = {
     difficulty: captured.difficulty,
@@ -209,13 +194,10 @@ it("keeps the bank stored when the last action must preserve the scoring-remote 
 });
 
 it("uses the last action for a currently admitted free central run and keeps the bank stored", () => {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta567-broker-last-action-run.json",
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta567-broker-last-action-run.json",
+      import.meta.url,
     ),
   );
   const { state } = currentRunnerMainBoardCompanion(cp.input);
@@ -223,7 +205,8 @@ it("uses the last action for a currently admitted free central run and keeps the
   // Engine actions; remove remote scoring consumers and the known paid
   // central paths so the current information run is genuinely admissible.
   for (const server of state.corp.servers) {
-    const removed = server.kind === "remote" ? server.root.slice() : server.ice.slice();
+    const removed =
+      server.kind === "remote" ? server.root.slice() : server.ice.slice();
     for (const id of removed) {
       removeFromAllZones(state, id);
       state.corp.archives.push(id);
@@ -236,7 +219,7 @@ it("uses the last action for a currently admitted free central run and keeps the
   }
   expect(validateGameState(state).ok).toBe(true);
   const input = buildAiDecisionInput(state, "runner", {
-    ownDeckSnapshot: cp.input.ownDeckSnapshot,
+    ownDeckSnapshot: cp.input.ownDeckSnapshot!,
   });
   const result = chooseAiAction(input);
   const action = input.legalActions.find(

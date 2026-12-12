@@ -1,29 +1,19 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { applyAction } from "@netgrid/engine";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { corpFreeRezBoardCompanion } from "../corp-free-rez-board.test-support";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import {
-  restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
-} from "./runtime-checkpoint";
+import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 
 function load(game: number, decision: number, credits?: number) {
-  const { input, runtime } = JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-465-r1-g${game}-d${decision}.json`,
-        import.meta.url,
-      ),
-      "utf8",
+  const { input, runtime } = readCompactReplay(
+    new URL(
+      `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-465-r1-g${game}-d${decision}.json`,
+      import.meta.url,
     ),
-  ) as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  );
   if (credits !== undefined) input.playerView.own.credits = credits;
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
@@ -54,7 +44,9 @@ it.each([
     });
     expect(
       result.decisionDebug?.planFirstDecision?.portfolio.find(
-        (instance) => instance.instanceId === result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
+        (instance) =>
+          instance.instanceId ===
+          result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
       )?.moduleId,
     ).toBe("runner.convert_run_window");
   },
@@ -91,18 +83,21 @@ it("resolves the original mandatory placement without inventing a credit head", 
   });
   expect(
     result.decisionDebug?.planFirstDecision?.portfolio.find(
-      (instance) => instance.instanceId === result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
+      (instance) =>
+        instance.instanceId ===
+        result.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
     )?.moduleId,
   ).toBe("corp.defend_servers");
 });
 
 it("quotes and pays the exact printed X for the current central ICE conversion", () => {
-  const { input, state } = corpFreeRezBoardCompanion(
-      load(28, 164),
-      107,
-    );
+  const { input, state } = corpFreeRezBoardCompanion(load(28, 164), 107);
   const action = input.legalActions.find(
-    (a) => a.type === "play_operation" && a.source === "cnx" && a.payload?.targetCardId === "cge" && a.payload.xValue === 3,
+    (a) =>
+      a.type === "play_operation" &&
+      a.source === "cnx" &&
+      a.payload?.targetCardId === "cge" &&
+      a.payload.xValue === 3,
   )!;
   expect(action).toMatchObject({
     type: "play_operation",
@@ -113,8 +108,9 @@ it("quotes and pays the exact printed X for the current central ICE conversion",
       targetCardId: "cge",
     },
   });
-  const candidate = buildActionSemanticCandidates({ legalActions: input.legalActions })
-    .find(c => c.actionId === action.actionId)!;
+  const candidate = buildActionSemanticCandidates({
+    legalActions: input.legalActions,
+  }).find((c) => c.actionId === action.actionId)!;
   expect(candidate.costProfile).toMatchObject({ creditCost: 3, clickCost: 1 });
   const applied = applyAction(state, {
     matchId: state.matchId,
@@ -124,9 +120,7 @@ it("quotes and pays the exact printed X for the current central ICE conversion",
   });
   if (!applied.ok) throw new Error(applied.error.message);
   expect(applied.state.corp.credits).toBe(state.corp.credits - 3);
-  expect(
-    applied.state.cardInstances["cge"],
-  ).toMatchObject({
+  expect(applied.state.cardInstances["cge"]).toMatchObject({
     rezzed: true,
     counters: { kludge: 3 },
   });

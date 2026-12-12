@@ -1,33 +1,22 @@
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import {
-  restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
-} from "./runtime-checkpoint";
+import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 function fixture(game: number, decision: number) {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta567-denial-g" +
-          game +
-          "-d" +
-          decision +
-          ".json",
-        import.meta.url,
-      ),
-      "utf8",
+  return readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta567-denial-g" +
+        game +
+        "-d" +
+        decision +
+        ".json",
+      import.meta.url,
     ),
-  ) as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
-  };
+  );
 }
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([
@@ -36,8 +25,7 @@ it.each([
 ] as const)(
   "does not give G%i D%i a profitable access value for a losing economic route",
   (game, decision, definition, pathCost) => {
-    const { input, runtime, validation } = fixture(game, decision);
-    expect(Object.values(validation)).toEqual(Array(9).fill(true));
+    const { input, runtime } = fixture(game, decision);
     input.planningStateIdentity = buildPlanningStateIdentity(input);
     restoreAiRuntimeCheckpoint(
       input,
@@ -49,7 +37,9 @@ it.each([
         input,
         deckCapabilities: input.ownDeckCapabilities!,
       }),
-      route = targets.find((t) => referencesDefaultDeckCard(t.actionId, definition))!;
+      route = targets.find((t) =>
+        referencesDefaultDeckCard(t.actionId, definition),
+      )!;
     expect(route.pathCost).toBe(pathCost);
     expect(route.unknownUnrezzedIceCount).toBe(0);
     expect(route.score).toBeLessThanOrEqual(0);

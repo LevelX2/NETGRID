@@ -1,5 +1,5 @@
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -14,18 +14,14 @@ describe("pairing 560: current Defense draw-plus-credit head", () => {
     it.each([false, true])(
       stem + " keeps its exact legal Defense route through DTO=%s",
       (dto) => {
-        const native = JSON.parse(
-          readFileSync(
-            new URL(
-              "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta560-" +
-                stem +
-                ".json",
-              import.meta.url,
-            ),
-            "utf8",
+        const native = readCompactReplay(
+          new URL(
+            "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta560-" +
+              stem +
+              ".json",
+            import.meta.url,
           ),
         );
-        expect(Object.values(native.validation)).toEqual(Array(9).fill(true));
         native.input = currentRunnerResourceModel(native.input);
         const input = dto
           ? { ...native.input, ...buildAiDecisionInputDto(native.input) }
@@ -33,7 +29,7 @@ describe("pairing 560: current Defense draw-plus-credit head", () => {
         input.planningStateIdentity = buildPlanningStateIdentity(input);
         restoreAiRuntimeCheckpoint(
           input,
-          input.ownDeckSnapshot.deckSnapshotId,
+          input.ownDeckSnapshot!.deckSnapshotId,
           native.runtime,
         );
         const before = JSON.stringify(input),
@@ -42,16 +38,21 @@ describe("pairing 560: current Defense draw-plus-credit head", () => {
         expect(result.fallbackUsed).toBe(false);
         expect(result.timeoutUsed).toBe(false);
         const action = input.legalActions.find(
-          (a: any) => a.actionId === result.actionId,
+          (a) => a.actionId === result.actionId,
         );
-        expect(action).toBeDefined();
+        if (!action?.runnerDrawTaxQuote?.complete || !action.payload)
+          throw Error("Expected a complete draw quote on the selected action");
         expect(referencesDefaultDeckCard(action.source, 391)).toBe(true);
         expect(action.payload).toMatchObject({
           gainCreditsAmount: 1,
           drawCardsAmount: action.runnerDrawTaxQuote.drawCount,
           projectedGrossDrawCount: action.runnerDrawTaxQuote.drawCount,
         });
-        expect(action.runnerDrawTaxQuote.complete).toBe(true);
+        if (
+          typeof action.payload.projectedGrossDrawCount !== "number" ||
+          typeof action.payload.projectedPostDrawDispositionCount !== "number"
+        )
+          throw Error("Missing draw projection");
         expect(action.payload.projectedNetHandDelta).toBe(
           action.payload.projectedGrossDrawCount -
             action.payload.projectedPostDrawDispositionCount,
@@ -62,7 +63,7 @@ describe("pairing 560: current Defense draw-plus-credit head", () => {
         expect(plan.selectedPlan?.phase).toBe("build_hand_buffer");
         expect(plan.route).toMatchObject({
           actionId: action.actionId,
-          stateVersion: native.stateVersion,
+          stateVersion: input.playerView.stateVersion,
           planInstanceId: plan.leafExecutorInstanceId,
         });
       },

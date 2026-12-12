@@ -1,35 +1,31 @@
-import { readFileSync } from "node:fs";
+import type { RunnerPressureSignal } from "../../plans/runner-tactical-plan-contracts";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
 import { runnerRunRiskContractReassessment } from "../../runner/run-window/run-window-assessment";
 import type { ActiveRunnerRunRoot } from "../../plans/runner-run-origin-contract";
-import {
-  restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
-} from "./runtime-checkpoint";
+import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function checkpoint(previous = false) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta579-g5-before-known-payment${previous ? "-previous" : ""}.json`,
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta579-g5-before-known-payment${previous ? "-previous" : ""}.json`,
+      import.meta.url,
     ),
-  ) as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
-  };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  );
   return cp;
+}
+function hqRunId(input: ReturnType<typeof checkpoint>["input"]) {
+  const runs = input.legalActions.filter(
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  expect(runs).toHaveLength(1);
+  return runs[0]!.actionId;
 }
 function path() {
   const { input } = checkpoint();
@@ -45,10 +41,11 @@ function path() {
 
 it("quotes the native known program-protection payment before admitting the information run", () => {
   const { input } = checkpoint();
+  const hqId = hqRunId(input);
   const target = evaluateRunnerRunTargets({
     input,
     deckCapabilities: input.ownDeckCapabilities!,
-  }).find((t) => t.actionId === "rs.hq")!;
+  }).find((t) => t.actionId === hqId)!;
   expect(target.pathCost).toBe(1);
   expect(target.creditsAfterRun).toBe(6);
   expect(target.prerunReserveQuote).toMatchObject({
@@ -73,14 +70,16 @@ it("keeps the native parent scheduler and chooses legal preparation instead of t
     decision = chooseAiAction(input);
   expect(JSON.stringify(input)).toBe(unchanged);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-  expect(decision.actionId).not.toBe("rs.hq");
+  expect(decision.actionId).not.toBe(hqRunId(input));
   expect(
     input.legalActions.find((a) => a.actionId === decision.actionId)
       ?.expiresAtStateVersion,
   ).toBe(input.playerView.stateVersion);
   expect(
     decision.decisionDebug?.planFirstDecision?.portfolio.find(
-      (instance) => instance.instanceId === decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+      (instance) =>
+        instance.instanceId ===
+        decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
     )?.moduleId,
   ).toMatch(/^runner\./);
 });
@@ -136,10 +135,11 @@ it("uses a cheaper actual break and carries its restricted pool across the full 
 it("allows the fully funded original route after reserving the known payment", () => {
   const { input } = checkpoint();
   input.playerView.own.credits += 1;
+  const hqId = hqRunId(input);
   const target = evaluateRunnerRunTargets({
     input,
     deckCapabilities: input.ownDeckCapabilities!,
-  }).find((t) => t.actionId === "rs.hq")!;
+  }).find((t) => t.actionId === hqId)!;
   expect(target.prerunReserveQuote).toMatchObject({
     status: "satisfied",
     creditGap: 0,
@@ -150,24 +150,30 @@ it("allows the fully funded original route after reserving the known payment", (
 it("preserves continuation after the budgeted payment while retaining an actual funding-gap exit", () => {
   const entry = checkpoint();
   entry.input.playerView.own.credits = 8;
+  const hqId = hqRunId(entry.input);
   const target = evaluateRunnerRunTargets({
     input: entry.input,
     deckCapabilities: entry.input.ownDeckCapabilities!,
-  }).find((t) => t.actionId === "rs.hq")!;
-  const current = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta579-g5-after-known-payment.json",
-        import.meta.url,
-      ),
-      "utf8",
+  }).find((t) => t.actionId === hqId)!;
+  const current = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta579-g5-after-known-payment.json",
+      import.meta.url,
     ),
   );
-  expect(Object.values(current.validation)).toEqual(Array(9).fill(true));
-  const parent = current.runtime.residentPlanPortfolio.instances.find(
-    (p: { moduleId: string }) => p.moduleId === "runner.pressure_central",
+  const parents = current.runtime.residentPlanPortfolio?.instances.filter(
+    (p) =>
+      p.moduleId === "runner.pressure_central" &&
+      (p.moduleState as { signal: RunnerPressureSignal }).signal.serverId ===
+        "hq",
   );
-  const signal = parent.moduleState.signal;
+  if (parents?.length !== 1)
+    throw Error("Expected one HQ pressure parent after payment");
+  const parent = parents[0]!;
+  const { signal } = parent.moduleState as { signal: RunnerPressureSignal };
+  expect(signal.purpose).toBe("information");
+  if (!signal.accessCommitment || !signal.runRiskContract)
+    throw Error("Incomplete HQ access or run risk commitment");
   const origin: ActiveRunnerRunRoot = {
     instanceId: parent.instanceId,
     purpose: signal.purpose,
