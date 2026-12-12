@@ -1919,6 +1919,20 @@
       "sha256": "18bc1101f9eb2cb52e10ebc6eb59b541b74fa3233029166eab7d158f8b485c60",
       "promptFile": "servicebucht-0888a509.prompt.txt",
       "brief": "Originale gemalte Cyberpunkillustration: fest in die Fortarchitektur eingelassene Servicebucht mit genau einem gebrauchten, dunklen und inaktiven keilförmigen ICE-Ersatzmodul auf einem offenen Führungsschlitten. Zwei orange-kupferfarbene Verriegelungen, getrennte Kontaktaufnahme und durchgehende Schienen vermitteln die vorbereitete Reserve vor dem späteren innersten Einbau. Petrolblaue Schatten, stahlgraue Kanten, kräftige Farbflächen und natürliche industrielle Umgebung bis in alle Bildecken; keine Personen, Schrift, Logos oder Kartenrahmen. Hauptmotiv tief für den späteren mittigen Zuschnitt im Upgradefenster 676 × 528 Pixel angelegt. Rohbild visuell geprüft; vollständige DE-/EN-Rahmen- und Zuschnittprüfung folgt in der Layoutstufe."
+    },
+    {
+      "id": "ersatz-laut-stueckliste-5481c767",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-38f0111f-c8a5-4783-bb24-8c2763354c58",
+      "title": {
+        "de": "Ersatz laut Stückliste",
+        "en": "Replacement by Parts List"
+      },
+      "artifactHash": "5481c767b8fe3a527498be4fe062ae0b049dc6ee00f7f4a7c294da53d0b23fea",
+      "status": "draft",
+      "file": "ersatz-laut-stueckliste-5481c767.png",
+      "sha256": "06fd5b44debc3a0bb3ec8b047e97e7425bc9581a7bf84dd8a06b1db0bb597625",
+      "promptFile": "ersatz-laut-stueckliste-5481c767.prompt.txt",
+      "brief": "Geordneter Austausch kompatibler Steuergeräte am erhaltenen Sockel eines Konzern-Schaltschranks. Gebrauchtes unzerstörtes Altgerät links in Rücknahmewanne, anders geformtes elfenbeinfarbenes Ersatzmodell rechts auf derselben Einbauschiene, gleiche orangefarbene gekerbte Anschlüsse und aufgeschlagene Stückliste mit Bauteilsilhouetten ohne Schrift. Gemaltes industrielles Konzern-Noir in Petrol und Graphit, warmes Arbeitslicht, keine aktive Statusanzeige, keine Personen oder Logos. Hauptmotiv mittig unten mit natürlicher Industrieumgebung bis in alle Ecken und Freiraum für den späteren Operationsrahmen. Originalillustration für die aktuelle Kartenrevision; endgültiger DE-/EN-Rahmensatz und dessen Sichtprüfung gehören zur Layoutstufe."
     }
   ]
 }
