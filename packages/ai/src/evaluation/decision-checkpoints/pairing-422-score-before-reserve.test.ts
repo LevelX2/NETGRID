@@ -1,24 +1,26 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-score-before-reserve-d189.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { corpBasicCreditsDominatedByCurrentScore } from "../../corp/score/score-conditional-credit-funding";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-score-before-reserve-d189.json",
+    import.meta.url,
+  ),
+);
+
 it("preserves current terminal R&D defense instead of emptying its bank for a nonwinning score", () => {
-  const { input, runtime } = structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(checkpointJson);
   expect(input.playerView.own).toMatchObject({
     credits: 6,
     clicks: 1,
@@ -82,9 +84,7 @@ it.each([
   "ordinary_agenda",
   "free_income",
 ] as const)("limits score ordering dominance: %s", (variant) => {
-  const input = structuredClone(
-    checkpointJson.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const input = structuredClone(checkpointJson.input);
   const score = input.legalActions.find((a) => a.type === "score_agenda")!;
   const project: CorpScoreProjectSignal = {
     projectId: "current-score",

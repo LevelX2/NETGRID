@@ -1,10 +1,7 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
 import { corpMissingConcreteDefenseDrawNeed } from "../../runtime/corp-economy/corp-defensive-draw";
 import { allocateCorpCentralDefenseFromAiFacts } from "../../corp/defense/corp-central-defense-facts-adapter";
-import memoryJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-surviving-remote-memory.json";
-import purgeJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-pipe-purge.json";
-import funding18Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-central-funding-g18.json";
-import funding36Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-central-funding-g36.json";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { reconstructBeliefState } from "../../belief-state";
 import { deriveObservedRemoteNoProgressAccessMemory } from "../../access/access-outcome-memory";
@@ -17,6 +14,31 @@ import {
 import { restoreStrategicIntentMemorySnapshot } from "../../strategic-intent-memory";
 import type { AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+
+const memoryJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-surviving-remote-memory.json",
+    import.meta.url,
+  ),
+);
+const purgeJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-pipe-purge.json",
+    import.meta.url,
+  ),
+);
+const funding18Json = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-central-funding-g18.json",
+    import.meta.url,
+  ),
+);
+const funding36Json = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-central-funding-g36.json",
+    import.meta.url,
+  ),
+);
 
 function capture(json: unknown) {
   return structuredClone(json) as {

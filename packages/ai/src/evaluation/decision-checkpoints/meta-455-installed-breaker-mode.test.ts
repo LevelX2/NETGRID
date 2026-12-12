@@ -1,18 +1,20 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
-import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-g2-d132.json";
 import { buildDeckCapabilityProfileFromInput } from "../../deck-capabilities";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
+const checkpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-g2-d132.json",
+    import.meta.url,
+  ),
+);
+
 function fixture() {
-  return structuredClone(checkpoint) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  return structuredClone(checkpoint);
 }
 
 it("recognizes the public installed mode before requesting another Code-Gate answer", () => {

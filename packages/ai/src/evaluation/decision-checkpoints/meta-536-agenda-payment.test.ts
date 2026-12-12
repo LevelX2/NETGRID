@@ -1,19 +1,26 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
-import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-536-r1-g27-d297-agenda-payment.json";
-import fundingCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-536-exact-g27-d424-obligation-funding.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+
+const checkpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-536-r1-g27-d297-agenda-payment.json",
+    import.meta.url,
+  ),
+);
+const fundingCheckpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-536-exact-g27-d424-obligation-funding.json",
+    import.meta.url,
+  ),
+);
 
 it("projects a known agenda payment on the native zero-click ACME payout route", () => {
-  const { input, runtime } = structuredClone(checkpoint) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(checkpoint);
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,
@@ -45,10 +52,7 @@ it("projects a known agenda payment on the native zero-click ACME payout route",
 });
 
 it("preserves the current payment reserve when an unfinished score needs funding", () => {
-  const { input, runtime } = structuredClone(fundingCheckpoint) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(fundingCheckpoint);
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,

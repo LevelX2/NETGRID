@@ -1,10 +1,9 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { bindCurrentFortIceTrashQuotes } from "../../test-fixtures/current-fort-ice-trash-quote.test-support";
 import { describe, expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-empty-fort-trash-d358.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
@@ -14,17 +13,20 @@ import { runnerFortIceTrashActionPayload } from "../../../../engine/src/game/tur
 import { CARD_DEFINITIONS_BY_ID } from "../../../../engine/src/card-definitions";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-empty-fort-trash-d358.json",
+    import.meta.url,
+  ),
+);
 
 describe("meta 403 post-success fort sabotage", () => {
   it.each([0, 1, "missing", "stale"] as const)(
     "binds the actual post-success quote and target membership: %s",
     (count) => {
-      const capture = structuredClone(checkpointJson) as unknown as {
-        input: AiDecisionInputWithDeckCapabilities;
-        runtime: AiRuntimeCheckpointV1;
-      };
+      const capture = structuredClone(checkpointJson);
       const { input } = capture;
       const source = input.playerView.own.gripOrHq.find(
         (c) => c.definitionId === 179,

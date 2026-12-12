@@ -1,20 +1,27 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
-import before from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-406-vacuum-forced-d175.json";
-import after from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-406-vacuum-forced-d176.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
   restoreResidentPlanPortfolioMemorySnapshot,
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import type { AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
+
+const before = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-406-vacuum-forced-d175.json",
+    import.meta.url,
+  ),
+);
+const after = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-406-vacuum-forced-d176.json",
+    import.meta.url,
+  ),
+);
 
 function fixture() {
-  return structuredClone(before) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  return structuredClone(before);
 }
 
 it.each(["rez", "pass"])(
@@ -48,9 +55,7 @@ it.each(["rez", "pass"])(
       selectedActionId: forced.actionId,
       immediateChoicePolicy: "resolve_runner_vacuum_link_rewind",
     });
-    const next = structuredClone(
-      after.input,
-    ) as unknown as AiDecisionInputWithDeckCapabilities;
+    const next = structuredClone(after.input);
     const choice = chooseAiAction(next);
     expect(choice.actionId).toBe("rn");
     expect(choice.selectedChoices).toMatchObject({
@@ -81,9 +86,7 @@ it.each(["gap", "other_server", "unrelated_action"])(
     expect(
       residentPlanPortfolioSnapshot(input)?.selectedActionOrigin,
     ).toBeUndefined();
-    const next = structuredClone(
-      after.input,
-    ) as unknown as AiDecisionInputWithDeckCapabilities;
+    const next = structuredClone(after.input);
     next.eventTail = [
       ...input.eventTail!,
       ...next.eventTail!.filter((e) => e.stateVersionBefore === 174),

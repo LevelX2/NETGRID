@@ -1,6 +1,6 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-score-preserves-asset-d50.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
@@ -15,17 +15,19 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import { corpSameTurnScoreConversionPaths } from "../../plans/tactical-plan-corp-score-conversion";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-score-preserves-asset-d50.json",
+    import.meta.url,
+  ),
+);
+
 it("preserves the installed economy asset when the same agenda closes this turn in a new remote", () => {
-  const capture = structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const capture = structuredClone(checkpointJson);
   const input = capture.input;
   const paths = corpSameTurnScoreConversionPaths(input);
   const newRemote = paths.find((path) => path.targetServerId === "new_remote")!;
@@ -82,9 +84,7 @@ it.each([
 ])(
   "only dominates the replacement with full current evidence: %s",
   (scenario) => {
-    const input = structuredClone(
-      checkpointJson.input,
-    ) as unknown as AiDecisionInputWithDeckCapabilities;
+    const input = structuredClone(checkpointJson.input);
     const source = input.playerView.servers.find(
       (server) => server.id === "r1",
     )!.root[0]!;
@@ -141,9 +141,7 @@ it.each([
   "credit cost",
   "advancement obligation",
 ])("does not equate routes with different %s", (difference) => {
-  const input = structuredClone(
-    checkpointJson.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const input = structuredClone(checkpointJson.input);
   const paths = corpSameTurnScoreConversionPaths(input);
   const left = paths.find((path) => path.targetServerId === "r1")!;
   const right = paths.find((path) => path.targetServerId === "new_remote")!;

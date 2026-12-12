@@ -1,9 +1,8 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { corpBasicCreditsDominatedByCurrentScore } from "../../corp/score/score-conditional-credit-funding";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
-import g7 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-conversion-credit-order-g7.json";
-import g29 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-conversion-credit-order-g29.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -14,6 +13,19 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const g7 = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-conversion-credit-order-g7.json",
+    import.meta.url,
+  ),
+);
+const g29 = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-conversion-credit-order-g29.json",
+    import.meta.url,
+  ),
+);
 
 it.each([
   { name: "installed agenda", json: g7, action: "play_operation" },
@@ -61,10 +73,7 @@ it.each([
   "other_agenda",
   "latent_income",
 ])("bounds conversion credit ordering: %s", (variant) => {
-  const capture = structuredClone(g7) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const capture = structuredClone(g7);
   const input = capture.input;
   const instance = capture.runtime.residentPlanPortfolio!.instances.find(
     (i) =>

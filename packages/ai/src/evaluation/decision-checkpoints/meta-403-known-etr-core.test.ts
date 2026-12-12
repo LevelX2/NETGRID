@@ -1,20 +1,22 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-known-etr-core-d195.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-known-etr-core-d195.json",
+    import.meta.url,
+  ),
+);
 
 describe("meta 403 known ETR plus core damage", () => {
   it("keeps an unbreakable ETR binding when a terminal contest waives only the damage floor", () => {
-    const capture = structuredClone(checkpointJson) as unknown as {
-      input: AiDecisionInputWithDeckCapabilities;
-      runtime: AiRuntimeCheckpointV1;
-    };
+    const capture = structuredClone(checkpointJson);
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(
       capture.input,

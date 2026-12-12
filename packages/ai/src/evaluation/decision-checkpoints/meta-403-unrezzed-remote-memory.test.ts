@@ -1,5 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-unrezzed-remote-memory-d63.json";
 import { deriveObservedRemoteNoProgressAccessMemory } from "../../access/access-outcome-memory";
 import { reconstructBeliefState } from "../../belief-state";
 import { listPlanningCardsWithFacts } from "@netgrid/cards/planning";
@@ -9,13 +9,16 @@ import {
   restoreResidentPlanPortfolioMemorySnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import { restoreStrategicIntentMemorySnapshot } from "../../strategic-intent-memory";
-import type { AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-unrezzed-remote-memory-d63.json",
+    import.meta.url,
+  ),
+);
 
 function input() {
-  return structuredClone(
-    checkpointJson.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  return structuredClone(checkpointJson.input);
 }
 
 describe("meta 403 remembered unrezzed remote access", () => {
@@ -80,10 +83,7 @@ describe("meta 403 remembered unrezzed remote access", () => {
   });
 
   it("chooses current productive work instead of repeating the unchanged declined remote", () => {
-    const capture = structuredClone(checkpointJson) as unknown as {
-      input: AiDecisionInputWithDeckCapabilities;
-      runtime: AiRuntimeCheckpointV1;
-    };
+    const capture = structuredClone(checkpointJson);
     const { input: current, runtime } = capture;
     resetResidentPlanPortfolioMemory();
     restoreStrategicIntentMemorySnapshot(

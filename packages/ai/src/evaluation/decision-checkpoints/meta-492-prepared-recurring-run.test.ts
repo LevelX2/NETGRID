@@ -1,31 +1,23 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { runnerRunLockReleaseProjection } from "../../runtime/runner-run-lock-release-score";
 import { runnerTerminalContestThreat } from "../../runtime/runner-terminal-contest-threat";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
 it.each(["native_four_point_remote", "ordinary_companion"] as const)(
   "releases the funded Run-parent route after recurring income: %s",
   (variant) => {
-    const checkpoint = JSON.parse(
-      readFileSync(
-        new URL(
-          "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-492-r5-g4-d191.json",
-          import.meta.url,
-        ),
-        "utf8",
+    const checkpoint = readCompactReplay(
+      new URL(
+        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-492-r5-g4-d191.json",
+        import.meta.url,
       ),
-    ) as {
-      input: AiDecisionInputWithDeckCapabilities;
-      runtime: AiRuntimeCheckpointV1;
-    };
+    );
     const input = currentRunnerResourceModel(checkpoint.input);
     if (variant === "ordinary_companion") {
       input.playerView.opponent.agendaPoints = 2;

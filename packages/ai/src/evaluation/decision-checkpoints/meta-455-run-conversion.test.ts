@@ -1,9 +1,7 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { bindSyntheticAgendaStealQuotes } from "../../agenda-steal-quotes.test-support";
 import { expect, it } from "vitest";
-import derezCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r2-g3-d148.json";
-import preparationCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r2-g13-d104.json";
-import admittedPreparationCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r2-g13-d102.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -12,6 +10,25 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const derezCheckpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r2-g3-d148.json",
+    import.meta.url,
+  ),
+);
+const preparationCheckpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r2-g13-d104.json",
+    import.meta.url,
+  ),
+);
+const admittedPreparationCheckpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r2-g13-d102.json",
+    import.meta.url,
+  ),
+);
 
 function advancedRemote(input: AiDecisionInputWithDeckCapabilities) {
   const servers = input.playerView.servers.filter((s) =>

@@ -1,3 +1,4 @@
+import { readCompactReplay } from "../test-fixtures/compact-input.test-support";
 import {
   applyAction,
   createGameAfterSetup,
@@ -7,12 +8,18 @@ import {
 import type { DeckDefinition, GameState, PlayerAction } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import catalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
-import checkpoint from "../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-buried-heap-answer-d375.json";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
+
+const checkpoint = readCompactReplay(
+  new URL(
+    "../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-buried-heap-answer-d375.json",
+    import.meta.url,
+  ),
+);
 
 function apply(
   state: GameState,

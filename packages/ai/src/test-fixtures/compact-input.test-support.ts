@@ -1,3 +1,5 @@
+import type { AiRuntimeCheckpointV1 } from "../evaluation/decision-checkpoints/runtime-checkpoint";
+import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input";
 import type { LegalAction } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 
@@ -20,8 +22,14 @@ export function restoreFixtureInput<T extends FixtureInput>(stored: T) {
   return { ...structuredClone(stored), legalActions: copyActions(stored) };
 }
 
+type DecisionReplay = {
+  input: AiDecisionInputWithDeckCapabilities;
+  runtime: AiRuntimeCheckpointV1;
+  validation: Record<string, boolean>;
+};
+
 // Single-use JSON parses are already private. Only duplicate the referenced list.
-export function readCompactReplay<T>(url: URL): T {
+export function readCompactReplay<T = DecisionReplay>(url: URL): T {
   const file = JSON.parse(readFileSync(url, "utf8"));
   const replay = file?.checkpoint;
   if (

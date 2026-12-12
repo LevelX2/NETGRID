@@ -1,21 +1,23 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
-import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-next-encounter-break-lock.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { runnerVisibleLethalIceDamageAssessment } from "../../runner-damage-threat-assessment";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
+const checkpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-next-encounter-break-lock.json",
+    import.meta.url,
+  ),
+);
+
 function fixture() {
-  const { input, runtime } = structuredClone(checkpoint) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(checkpoint);
   // Historical D95 plus the new public field: the preceding resolved Bolter
   // subroutine sets this Engine marker. No hidden ICE/hand identity is added.
   const dto = buildAiDecisionInputDto({

@@ -1,5 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
-import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
@@ -8,27 +8,19 @@ import {
 } from "../../plans/resident-plan-portfolio-memory";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { withCorpSameTurnScoreDefenseReserve } from "../../corp/score/score-reserve-restoration";
 import { corpServerProtectionClaims } from "../../corp/defense/corp-server-protection-reserve";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function checkpoint() {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-493-r5-g32-d190.json",
-        import.meta.url,
-      ),
-      "utf8",
+  return readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-493-r5-g32-d190.json",
+      import.meta.url,
     ),
-  ) as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  );
 }
 function decide(cp: ReturnType<typeof checkpoint>) {
   resetResidentPlanPortfolioMemory();

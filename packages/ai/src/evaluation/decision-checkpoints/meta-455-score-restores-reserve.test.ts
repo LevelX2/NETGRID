@@ -1,8 +1,7 @@
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
-import first from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r8-g3-d414.json";
-import repeated from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r8-g3-d459.json";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -12,18 +11,32 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+const first = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r8-g3-d414.json",
+    import.meta.url,
+  ),
+);
+const repeated = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r8-g3-d459.json",
+    import.meta.url,
+  ),
+);
+const installed = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-fix8-g1-d415.json",
+    import.meta.url,
+  ),
+);
+
 it.each([
   [414, first],
   [459, repeated],
 ] as const)(
   "completes the funded score that restores next-window rez cash (D%s)",
   (_d, checkpoint) => {
-    const input = structuredClone(
-      checkpoint.input,
-    ) as unknown as AiDecisionInputWithDeckCapabilities;
-    const runtime = structuredClone(
-      checkpoint.runtime,
-    ) as unknown as AiRuntimeCheckpointV1;
+    const { input, runtime } = structuredClone(checkpoint);
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(
       input,
@@ -34,26 +47,18 @@ it.each([
       input,
       runtime.residentPlanPortfolio!,
     );
-    const decision = chooseAiAction(input),
-      a = input.legalActions.find((a) => a.actionId === decision.actionId)!;
-    expect(decision.fallbackUsed).toBe(false);
-    expect(a.type).toBe("install_card");
-    expect(a.payload).toMatchObject({
-      cardId: "c2kd",
-      serverId: "r1",
+    const decision = chooseAiAction(input);
+    const { action, executor } = expectCurrentPlanBinding(input, decision, {
+      root: "corp.score_agenda",
+      executor: "corp.score_agenda",
     });
-    const parent =
-      "p9zaxr028shneph2natwhsp7ql";
-    expect(
-      decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-    ).toBe(parent);
-    expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
-      actionId: a.actionId,
-      stateVersion: input.playerView.stateVersion,
+    const project = readyProject(runtime);
+    expect(executor.instanceId).toBe(project.instanceId);
+    expect(action).toMatchObject({
+      type: "install_card",
+      source: project.signal.agendaInstanceId,
+      payload: { cardId: project.signal.agendaInstanceId, serverId: "r1" },
     });
-    expect(decision.decisionDebug?.planFirstDecision?.route?.stepId).toContain(
-      parent,
-    );
   },
 );
 
@@ -61,23 +66,36 @@ import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 import { corpScoreRestoresRezReserveBeforeRunnerTurn } from "../../corp/score/score-reserve-restoration";
 import { corpDefenseReserveNeeds } from "../../corp/defense/corp-defense-funding-facts";
+function readyProject(runtime: AiRuntimeCheckpointV1) {
+  const portfolio = runtime.residentPlanPortfolio;
+  if (!portfolio) throw Error("Missing captured score portfolio");
+  const ready = portfolio.instances
+    .filter(
+      (p) => p.moduleId === "corp.score_agenda" && p.viability === "ready",
+    )
+    .map((p) => ({
+      instanceId: p.instanceId,
+      signal: (p.moduleState as { signal: CorpScoreProjectSignal }).signal,
+    }))
+    .filter(
+      (p) =>
+        p.signal.agendaDefinitionId === 415 &&
+        p.signal.serverId === "r1" &&
+        p.signal.feasible,
+    );
+  expect(ready).toHaveLength(1);
+  expect(ready[0]!.signal.agendaInstanceId).toBeDefined();
+  return { ...ready[0]!, portfolio };
+}
 function facts() {
-  const input = structuredClone(
-    first.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
-  const project = structuredClone(
-    first.runtime.residentPlanPortfolio.instances.find(
-      (x) =>
-        x.moduleId === "corp.score_agenda" &&
-        referencesDefaultDeckCard((x.moduleState as unknown as { signal: CorpScoreProjectSignal }).signal.agendaInstanceId ?? "", 415, 1),
-    )!.moduleState,
-  ) as unknown as { signal: CorpScoreProjectSignal };
+  const input = structuredClone(first.input);
+  const { signal, portfolio } = readyProject(first.runtime);
+  const project = structuredClone(signal);
   const defense = structuredClone(
-    first.runtime.residentPlanPortfolio.instances.find(
-      (x) => x.moduleId === "corp.defend_servers",
-    )!.moduleState,
+    portfolio.instances.find((x) => x.moduleId === "corp.defend_servers")!
+      .moduleState,
   ) as unknown as { signals: CorpGenericDefenseSignal[] };
-  return { input, project: project.signal, reserve: defense.signals[0]! };
+  return { input, project, reserve: defense.signals[0]! };
 }
 it("requires the complete score cost now and restores the exact next-window reserve", () => {
   const { input, project, reserve } = facts();
@@ -137,25 +155,17 @@ it.each([
   if (kind === "later_turn") project.sameTurnCloseout = false;
   if (kind === "blocked") project.feasible = false;
   if (kind === "pending_funding") project.fundingGap = 1;
-  if (kind === "conditional_payout")
-    project.agendaDefinitionId = 408;
-  if (kind === "ability_income")
-    project.agendaDefinitionId = 418;
+  if (kind === "conditional_payout") project.agendaDefinitionId = 408;
+  if (kind === "ability_income") project.agendaDefinitionId = 418;
   if (kind === "runner_window") input.playerView.activeSide = "runner";
   expect(corpScoreRestoresRezReserveBeforeRunnerTurn(input, [project], 4)).toBe(
     false,
   );
 });
 
-import installed from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-fix8-g1-d415.json";
-import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 it("retains the complete cost certificate after installing the score target", () => {
-  const input = structuredClone(
-    installed.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
-  const runtime = structuredClone(
-    installed.runtime,
-  ) as unknown as AiRuntimeCheckpointV1;
+  const input = structuredClone(installed.input);
+  const runtime = structuredClone(installed.runtime);
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,
@@ -166,27 +176,21 @@ it("retains the complete cost certificate after installing the score target", ()
     input,
     runtime.residentPlanPortfolio!,
   );
-  const d = chooseAiAction(input),
-    a = input.legalActions.find((a) => a.actionId === d.actionId)!;
-  expect(a.type).toBe("advance_card");
-  expect(a.source).toBe("c2kd");
-  const parent =
-    "p9zaxr028shneph2natwhsp7ql";
-  expect(d.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(
-    parent,
+  const { action, executor } = expectCurrentPlanBinding(
+    input,
+    chooseAiAction(input),
+    { root: "corp.score_agenda", executor: "corp.score_agenda" },
   );
-  expect(d.decisionDebug?.planFirstDecision?.route).toMatchObject({
-    actionId: a.actionId,
-    stateVersion: 414,
+  const project = readyProject(runtime);
+  expect(action).toMatchObject({
+    type: "advance_card",
+    source: project.signal.agendaInstanceId,
   });
-  expect(
-    residentPlanPortfolioSnapshot(input)!.instances.find(
-      (p) => p.instanceId === parent,
-    )!.moduleState,
-  ).toMatchObject({
+  expect(executor.instanceId).toBe(project.instanceId);
+  expect(executor.moduleState).toMatchObject({
     signal: {
       sameTurnConversionResourceCost: {
-        stateVersion: 414,
+        stateVersion: input.playerView.stateVersion,
         credits: 2,
         clicks: 2,
       },
@@ -196,10 +200,11 @@ it("retains the complete cost certificate after installing the score target", ()
 
 import { corpInstalledScoreResourceCost } from "../../corp/score/score-reserve-restoration";
 import { corpConditionalScoreCreditProfile } from "../../runtime/corp-canonical-credit-facts";
+
 it("uses real conditional-card semantics in the payout contrast", () => {
-  expect(
-    corpConditionalScoreCreditProfile(408),
-  ).toMatchObject({ threshold: 12 });
+  expect(corpConditionalScoreCreditProfile(408)).toMatchObject({
+    threshold: 12,
+  });
 });
 it.each([
   "current",
@@ -210,12 +215,14 @@ it.each([
   "missing",
   "negative",
 ])("binds installed score costs to the exact Engine quote (%s)", (kind) => {
-  const input = structuredClone(
-    installed.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const input = structuredClone(installed.input);
   const agenda = input.playerView.servers
     .find((s) => s.id === "r1")!
-    .root.find((c) => c.instanceId === "c2kd")!;
+    .root.find(
+      (c) =>
+        c.instanceId ===
+        readyProject(installed.runtime).signal.agendaInstanceId,
+    )!;
   const q = agenda.scoreContinuationQuote!;
   if (!q.complete)
     throw new Error("Expected a complete installed score fixture quote");
@@ -234,6 +241,10 @@ it.each([
     Object.assign(q, { advancementCreditCostPerCounter: -1 });
   const cost = corpInstalledScoreResourceCost(input, agenda, "r1");
   if (kind === "current")
-    expect(cost).toEqual({ stateVersion: 414, credits: 2, clicks: 2 });
+    expect(cost).toEqual({
+      stateVersion: input.playerView.stateVersion,
+      credits: 2,
+      clicks: 2,
+    });
   else expect(cost).toBeUndefined();
 });

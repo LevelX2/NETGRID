@@ -1,5 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-score-threshold-d222.json";
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
@@ -10,8 +10,14 @@ import { corpConditionalScoreCreditProfile } from "../../runtime/corp-canonical-
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-score-threshold-d222.json",
+    import.meta.url,
+  ),
+);
 
 function isolateScoreThreshold(input: AiDecisionInputWithDeckCapabilities) {
   const current = corpVisibleBoardCompanion(input, {
@@ -27,10 +33,7 @@ function isolateScoreThreshold(input: AiDecisionInputWithDeckCapabilities) {
 }
 
 it("funds a reachable conditional score threshold before a nonterminal free score", () => {
-  const { input, runtime } = structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(checkpointJson);
   isolateScoreThreshold(input);
   expect(input.playerView.own).toMatchObject({
     credits: 11,
@@ -84,10 +87,7 @@ it.each([
   },
   { credits: 11, clicks: 1, agendaPoints: 4, label: "terminal score" },
 ])("scores immediately with $label", ({ credits, clicks, agendaPoints }) => {
-  const { input, runtime } = structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(checkpointJson);
   Object.assign(input.playerView.own, { credits, clicks, agendaPoints });
   if (credits === 10 && clicks === 1 && agendaPoints === 0) {
     // This countermodel changes the bank. Regenerate its bound native score
@@ -114,10 +114,7 @@ it.each([
 });
 
 it("binds a two-credit gap only when both basic credits fit in the current turn", () => {
-  const { input, runtime } = structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(checkpointJson);
   Object.assign(input.playerView.own, { credits: 10, clicks: 2 });
   isolateScoreThreshold(input);
   resetResidentPlanPortfolioMemory();
@@ -137,12 +134,7 @@ it("binds a two-credit gap only when both basic credits fit in the current turn"
 });
 
 it("keeps actual terminal R&D defense ahead of the native nonwinning score payoff", () => {
-  const { input: captured, runtime } = structuredClone(
-    checkpointJson,
-  ) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input: captured, runtime } = structuredClone(checkpointJson);
   const { input } = corpVisibleBoardCompanion(captured, {
     missingVisibility: "standard_installation",
   });

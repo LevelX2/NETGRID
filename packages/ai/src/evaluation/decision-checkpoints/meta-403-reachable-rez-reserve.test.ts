@@ -1,19 +1,24 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import { describe, expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-reachable-rez-reserve-d80.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
   restoreResidentPlanPortfolioMemorySnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import { restoreStrategicIntentMemorySnapshot } from "../../strategic-intent-memory";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
-import type { AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
 import { costProfileForAction } from "../../actions/action-cost-timing";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 
 import { corpGlobalDefenseInstallRouteAssessment } from "../../corp/defense/corp-defense-domain-signals";
+
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-reachable-rez-reserve-d80.json",
+    import.meta.url,
+  ),
+);
 
 describe("meta 403 reachable central rez reserve", () => {
   it.each([
@@ -23,9 +28,7 @@ describe("meta 403 reachable central rez reserve", () => {
   ] as const)(
     "protects only funding windows destroyed by staging at %i credits",
     (credits, threatenedServer) => {
-      const input = structuredClone(
-        checkpointJson.input,
-      ) as unknown as AiDecisionInputWithDeckCapabilities;
+      const input = structuredClone(checkpointJson.input);
       input.playerView.own.credits = credits;
       const install = input.legalActions.find(
         (a) =>
@@ -102,10 +105,7 @@ describe("meta 403 reachable central rez reserve", () => {
     },
   );
   it("rejects staging which destroys an existing central stopper's reachable funding window", () => {
-    const capture = structuredClone(checkpointJson) as unknown as {
-      input: AiDecisionInputWithDeckCapabilities;
-      runtime: AiRuntimeCheckpointV1;
-    };
+    const capture = structuredClone(checkpointJson);
     const { input, runtime } = capture;
     resetResidentPlanPortfolioMemory();
     restoreStrategicIntentMemorySnapshot(

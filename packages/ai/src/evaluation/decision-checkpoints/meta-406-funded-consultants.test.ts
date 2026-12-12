@@ -1,23 +1,25 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
-import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-406-funded-consultants-d308.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
   restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { buildNeutralActionSemanticCandidate } from "../../action-semantic-candidate";
 import { applyCostAndTimingProfiles } from "../../actions/action-cost-timing";
 import { applyActionEconomyProjection } from "../../actions/action-economy-projection";
 import { corpSameTurnScoreConversionPaths } from "../../plans/tactical-plan-corp-score-conversion";
 
+const checkpoint = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-406-funded-consultants-d308.json",
+    import.meta.url,
+  ),
+);
+
 it("SP-301 funds the exact Accounts → Tycho → Consultants terminal score through Economy support", () => {
-  const { input, runtime } = structuredClone(checkpoint) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-  };
+  const { input, runtime } = structuredClone(checkpoint);
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,
@@ -53,9 +55,7 @@ it.each([
   "missing_gain",
   "contingent",
 ])("certifies only executable burst funding: %s", (variant) => {
-  const input = structuredClone(
-    checkpoint.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const input = structuredClone(checkpoint.input);
   const action = input.legalActions.find((a) =>
     referencesDefaultDeckCard(a.source, 493),
   )!;

@@ -1,9 +1,8 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { describe, expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-encounter-pump-scope-d291.json";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
 import { buildAiDecisionInputDto } from "../../input-dto";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { visibleIceRunHazardsForQuote } from "../../run-analysis/visible-run-hazards";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
@@ -13,10 +12,15 @@ import {
 import { restoreStrategicIntentMemorySnapshot } from "../../strategic-intent-memory";
 import type { AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
 
+const checkpointJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-encounter-pump-scope-d291.json",
+    import.meta.url,
+  ),
+);
+
 function captureInput() {
-  const capture = structuredClone(checkpointJson) as unknown as {
-    input: AiDecisionInputWithDeckCapabilities;
-  };
+  const capture = structuredClone(checkpointJson);
   return { ...capture.input, ...buildAiDecisionInputDto(capture.input) };
 }
 
@@ -49,9 +53,7 @@ describe("meta 403 pump strength lasts through all subroutines in one encounter"
   it("keeps the live contest under its owning plan and rejects an unfunded route", () => {
     // Preserve the captured state identity used by its resident commitment.
     // DTO projection is tested separately above.
-    const input = structuredClone(
-      checkpointJson.input,
-    ) as unknown as AiDecisionInputWithDeckCapabilities;
+    const input = structuredClone(checkpointJson.input);
     const runtime = checkpointJson.runtime as unknown as AiRuntimeCheckpointV1;
     resetResidentPlanPortfolioMemory();
     restoreStrategicIntentMemorySnapshot(

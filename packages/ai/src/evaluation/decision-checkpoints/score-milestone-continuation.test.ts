@@ -1,6 +1,5 @@
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
-import advanceJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-score-continuity-known-426-d137.json";
-import installJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-score-continuity-known-427-d412.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { applyAction, hashGameState, replayEvents } from "@netgrid/engine";
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
@@ -14,6 +13,19 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const advanceJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-score-continuity-known-426-d137.json",
+    import.meta.url,
+  ),
+);
+const installJson = readCompactReplay(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-score-continuity-known-427-d412.json",
+    import.meta.url,
+  ),
+);
 
 afterEach(resetResidentPlanPortfolioMemory);
 
