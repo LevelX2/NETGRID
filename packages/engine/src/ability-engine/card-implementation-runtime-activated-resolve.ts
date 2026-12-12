@@ -8,6 +8,10 @@ import type {
   SubroutineDefinition,
 } from "@netgrid/shared";
 import { executeCardImplementationEffects } from "./effect-interpreter";
+import {
+  preparedIceEncounterEffect,
+  boundInstalledIceTarget,
+} from "./prepared-ice-encounters";
 import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { payActivatedCardImplementationCosts } from "./card-implementation-runtime-activated-costs";
@@ -273,6 +277,9 @@ export function resolveActivatedCardImplementationAbility(
       ...(typeof effectPayload.targetCardId === "string"
         ? { targetCardId: effectPayload.targetCardId as CardInstanceId }
         : {}),
+      ...(preparedIceEncounterEffect(match.ability)
+        ? { targetCardId: boundInstalledIceTarget(state, legalAction) }
+        : {}),
       xValue: Math.floor(Number(effectPayload.xValue ?? 0)),
       ...(typeof effectPayload.hostedCreditTakeAmount === "number"
         ? { selectedHostedCreditAmount: effectPayload.hostedCreditTakeAmount }
@@ -370,8 +377,9 @@ export function resolveActivatedCardImplementationAbility(
           insteadOfAccess,
         ),
       exposeInstalledCard: (scope) => {
-        const targetId =
-          exposeInstalledCardEffect(match.ability)?.cardType === "ice"
+        const targetId = preparedIceEncounterEffect(match.ability)
+          ? boundInstalledIceTarget(state, legalAction)
+          : exposeInstalledCardEffect(match.ability)?.cardType === "ice"
             ? boundExposeIceTarget(state, legalAction)
             : String(effectPayload.cardImplementationExposeTargetId ?? "");
         return targetId

@@ -23,6 +23,7 @@ import { cardSpec as dummyPlugSpec } from "./specs/maintenance-window/mw_r58_dum
 import { cardSpec as programReserveSpec } from "./specs/maintenance-window/mw_r59_recovery-thread.card-spec";
 import { cardSpec as runIncomeSpec } from "./specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec";
 import { cardSpec as runAwardSpec } from "./specs/chrysalid-matrix/cm_r007_snowball-in-beta.card-spec";
+import { cardSpec as measurementSpec } from "./specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec";
 
 function untypedSpec(): Record<string, unknown> {
   return JSON.parse(JSON.stringify(minimalCardSpec())) as Record<
@@ -59,6 +60,44 @@ describe("CardSpec validation", () => {
     ]) {
       const spec = JSON.parse(JSON.stringify(runIncomeSpec));
       Object.assign(spec.engine.fortRunWindows[0], patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+  });
+
+  it("validates signed preparation independently of exposure and rejects unsupported callers and costs", () => {
+    for (const amount of [-4, -2, 3])
+      for (const exposeUnrezzed of [true, false]) {
+        const spec = JSON.parse(JSON.stringify(measurementSpec));
+        Object.assign(spec.engine.abilities[0]!.effects[0]!, {
+          amount,
+          exposeUnrezzed,
+        });
+        expect(() => assertCardSpecContract(spec)).not.toThrow();
+      }
+    for (const patch of [
+      { amount: 0 },
+      { amount: 0.5 },
+      { exposeUnrezzed: "yes" },
+      { visibility: "private" },
+      { target: "any_card" },
+      { ignored: true },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(measurementSpec));
+      Object.assign(spec.engine.abilities[0]!.effects[0]!, patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+    for (const patch of [
+      { kind: "triggered" },
+      { timing: "on_play" },
+      { additionalTimings: ["runner_main"] },
+      { costs: [{ kind: "trash_source", amount: 1 }] },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(measurementSpec));
+      Object.assign(spec.engine.abilities[0]!, patch);
       expect(() => assertCardSpecContract(spec)).toThrow(
         CardSpecValidationError,
       );

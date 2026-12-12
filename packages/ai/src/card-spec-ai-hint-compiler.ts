@@ -2928,17 +2928,37 @@ function appendGenericAbilityEffect(
       "setup.search",
     );
   }
-  if (effect.kind === "expose_installed_card") {
+  if (effect.kind === "prepare_ice_encounter_strength") {
+    overlay.effects.push({
+      kind: "global_modifier",
+      scope: "ice",
+      timing: "encounter",
+      resource: "strength",
+      target: "ice.first_target_encounter_next_run",
+      amount: effect.amount,
+      finite: true,
+    });
+    overlay.functionSignals.push("ice.strength_modifier");
+  }
+  if (
+    effect.kind === "expose_installed_card" ||
+    (effect.kind === "prepare_ice_encounter_strength" && effect.exposeUnrezzed)
+  ) {
     if (
-      effect.target !== "chosen_installed_corp_card" ||
-      !["inside_data_fort", "any_installed"].includes(effect.scope) ||
       effect.visibility !== "public" ||
-      (effect.cardType !== undefined && effect.cardType !== "ice")
+      (effect.kind === "expose_installed_card" &&
+        (effect.target !== "chosen_installed_corp_card" ||
+          !["inside_data_fort", "any_installed"].includes(effect.scope) ||
+          (effect.cardType !== undefined && effect.cardType !== "ice")))
     )
       throw new Error("card_spec_unknown_expose_installed_card_shape");
     overlay.effects.push({
       kind: "expose_info",
-      scope: effect.cardType === "ice" ? "ice" : "installed_card",
+      scope:
+        effect.kind === "prepare_ice_encounter_strength" ||
+        effect.cardType === "ice"
+          ? "ice"
+          : "installed_card",
       timing,
       resource: "cards",
       target: "info.expose_installed_card",
@@ -3569,7 +3589,10 @@ function appendGenericTargetProfile(
       purpose,
       hiddenInfoPolicy: "public_or_controller_known_only",
     });
-  if (effect.kind === "expose_installed_card")
+  if (
+    effect.kind === "expose_installed_card" ||
+    effect.kind === "prepare_ice_encounter_strength"
+  )
     profiles.push({
       schemaVersion: "target-profile-v1",
       kind: "use_target",
@@ -8069,6 +8092,7 @@ function hasClosedTargetPreferenceOwner(
               "corp_choice_derez_last_rezzed_black_ice_or_bad_publicity",
               "expose_installed_cards",
               "expose_installed_card",
+              "prepare_ice_encounter_strength",
               "free_rez_installed_ice_with_counters",
               "remove_same_fort_advancement_counters_for_run_credits",
               "search_stack_install",
@@ -8498,7 +8522,9 @@ function deriveClosedExtendedTargetProfile(
   if (
     engine.abilities?.some((ability) =>
       ability.effects?.some(
-        (effect) => effect.kind === "expose_installed_card",
+        (effect) =>
+          effect.kind === "expose_installed_card" ||
+          effect.kind === "prepare_ice_encounter_strength",
       ),
     )
   )

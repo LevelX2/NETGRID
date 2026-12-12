@@ -180,6 +180,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   884: "Karte opfern: 1 Entwicklungsmarker legen",
   885: "Ziehe 3 Karten",
   899: "Ziehe 3 Karten",
+  932: "ICE vermessen",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -397,6 +398,18 @@ export function localizedCardCapabilityActionLabel(
   >,
   locale: AppLocale,
 ): string | null {
+  if (action.payload?.preparedIceEncounterAmount !== undefined) {
+    const amount = action.payload.preparedIceEncounterAmount;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount === 0
+    )
+      throw Error("ice_measurement_action_amount_invalid");
+    return actionPresentationText(locale, "actionMeasureIce", {
+      amount: amount > 0 ? "+" + amount : "−" + Math.abs(amount),
+    });
+  }
   if (
     action.payload?.cardImplementationEffectKind ===
     "reserve_heap_card_for_memory"

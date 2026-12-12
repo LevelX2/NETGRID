@@ -520,6 +520,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationSearchTargetIds",
   "cardImplementationOptionalSearch",
   "cardImplementationRunEncounterIceStrengthDelta",
+  "preparedIceEncounterAmount",
+  "preparedIceEncounterExpose",
   "cardImplementationRemoveSourceCost",
   "runActionKind",
   "runServerId",
@@ -1138,6 +1140,22 @@ function sanitizePlayerView(
     ...view.servers.flatMap((s) => s.ice),
     ...(view.run?.encounteredIce ? [view.run.encounteredIce] : []),
   ]) {
+    const preparation = ice.effectiveRunQuote?.preparedIceEncounter;
+    if (
+      preparation &&
+      (preparation.stateVersion !== view.stateVersion ||
+        preparation.boundRunId !== (view.run?.runId ?? null) ||
+        preparation.sources.some(
+          (source) =>
+            !(conditionalRig ?? []).some(
+              (card) =>
+                card.known &&
+                card.instanceId === source.sourceCardInstanceId &&
+                card.definitionId === source.sourceDefinitionId,
+            ),
+        ))
+    )
+      throw Error("prepared_ice_encounter_quote_frame_invalid");
     const q = ice.effectiveRunQuote?.conditionalIcebreakerStrength;
     if (!q) continue;
     if (!conditionalRig || q.stateVersion !== view.stateVersion)

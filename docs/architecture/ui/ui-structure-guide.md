@@ -191,6 +191,11 @@ Kartenmenüs über `useBoardCardActionLabel(view)` an `boardCardActionLabel`.
 `runAwareActionButtonLabel` verwendet für die Aktionsliste denselben
 ICE-Zielformatter. Er löst `payload.targetCardId` und beim Subroutinenbruch
 `payload.iceId` ausschließlich in den `view.servers[].ice` auf.
+Öffentlich gebundene Ziele mit `targetServerId` und dem 0-basierten
+`targetIceIndex` verwenden dieselbe Präsentation. Dies gilt auch für
+Messungen unbekannter ICE; die Darstellung ermittelt keinen verdeckten
+Instanznamen. `app/prepared-ice-presentation.test.tsx` prüft diese nativen
+und nummerierten Angebote einschließlich parametrierter Wirkung und Preis.
 Installationsbindungen mit `payload.selectedCardId` führen zusätzlich den
 öffentlichen `selectedTargetServerId` und die 1-basierte
 `selectedTargetIcePosition`; der Formatter verwendet diese gebundene Position

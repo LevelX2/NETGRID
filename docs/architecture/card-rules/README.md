@@ -33,6 +33,9 @@ Aktuelle gemeinsame Mechaniken:
 
 - [Einkommen nach erfolglosen Runs](unsuccessful-run-income.md): örtlicher Erstnachweis,
   unabhängige Quellen und fortsetzbare Gewinne über den gemeinsamen Credit-Owner.
+- [Vorbereitete ICE-Begegnungen](prepared-ice-encounters.md): quellengebundene
+  Messung, nächster tatsächlicher Run, einmalige signierte Begegnungswirkung
+  und unveränderte gemeinsame Aufdeckung.
 
 - [Gerezzte Upgrades austauschen](upgrade-exchange.md): private F&E-Ersatzsuche,
   vollständige Vorgängerfolgen, normale Installation und gebundene Fortlebensdauer.

@@ -1,3 +1,4 @@
+import { expirePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import type {
   CardInstanceId,
   GameState,
@@ -65,6 +66,8 @@ export function handleRunEndCleanup(
   // values must remain available while triggers and costs inspect them.
   const resumeAfterTag = tagContinuation !== undefined;
   const run = host.state.run;
+  if (!resumeAfterTag && run)
+    expirePreparedIceEncounters(host.state, legalAction);
   if (!resumeAfterTag) cleanupCurrentAccessProtection(host.state);
   if (!resumeAfterTag) clearRunTrashCostModifiers(host.state, legalAction);
   if (!resumeAfterTag && run)
