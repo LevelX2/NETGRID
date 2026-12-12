@@ -265,6 +265,19 @@ export function activatedAbilityPayload(
           drawCardsRequestedAmount: directCardDraw,
         }
       : {}),
+    ...(ability.effects.length === 1 &&
+    ability.effects[0]?.kind === "corp_draw_then_discard"
+      ? {
+          cardImplementationEffectKind: "corp_draw_then_discard",
+          drawCardsRequestedAmount: ability.effects[0].drawCount,
+          discardCardsRequestedAmount: ability.effects[0].discardCount,
+          ...(ability.effects[0].iceDiscardCreditBonus !== undefined
+            ? {
+                iceDiscardCreditBonus: ability.effects[0].iceDiscardCreditBonus,
+              }
+            : {}),
+        }
+      : {}),
     ...(drawDiscardGain
       ? {
           cardImplementationEffectKind: "draw_discard_gain",

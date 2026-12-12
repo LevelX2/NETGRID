@@ -923,6 +923,10 @@ export function chronicleEventDetail(
       visibility: "public",
       groupLabel: t("group.economy"),
       title: [
+        opened && hidden === "draw_discard"
+          ? say("corpDiscardGainPending", { count: known(n("movedCount")) })
+              .title
+          : undefined,
         completion,
         resolved?.interceptedCredits
           ? detail("creditGainIntercepted", {
@@ -1838,8 +1842,21 @@ export function chronicleEventDetail(
       "run",
     );
   }
+  if (b("corpDiscardSelectionStarted") === true)
+    return say("corpDiscardStarted", {
+      drawn: known(n("corpDiscardDrawnCount")),
+      count: known(n("corpDiscardSelectionCount")),
+    });
   if (hidden === "draw_discard" && action === "resolve_choice")
-    return say("handDiscarded", { count: known(n("movedCount")) });
+    return say(
+      b("corpDiscardCreditGainPending") === true
+        ? "corpDiscardGainPending"
+        : "corpDiscardCompleted",
+      {
+        count: known(n("movedCount")),
+        gain: known(n("corpDiscardCreditsGained")),
+      },
+    );
   if (hidden === "archives_bottom" && action === "activated_card_ability")
     return say("archivesBottomStarted");
   if (

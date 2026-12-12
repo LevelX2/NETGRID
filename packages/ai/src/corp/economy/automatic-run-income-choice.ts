@@ -7,6 +7,7 @@ import {
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import type { CorpEconomyNeedSignal, EconomyState } from "./economy-types";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import { corpHandArchiveFunction } from "../../actions/corp-hand-archive-facts";
 
 export type AutomaticRunIncomeBinding = {
   actionId: string;
@@ -19,7 +20,8 @@ export type AutomaticRunIncomeBinding = {
   poolGain: number;
 };
 
-/** The public receipt, not a fictional earlier AI action, owns automatic income. */
+/** The public receipt owns automatic income after a run or completed hand
+ * discard. Neither caller promised liquid funding before its conditional gain. */
 export function automaticRunIncomeFacts(input: AiDecisionInput) {
   const choice = input.playerView.pendingChoice;
   if (
@@ -29,7 +31,15 @@ export function automaticRunIncomeFacts(input: AiDecisionInput) {
     return;
   const event = input.playerView.publicEvents.at(-1);
   const opened = event?.publicPayload.creditGainReplacement?.opened;
-  if (opened?.reason !== "unsuccessful_run") return;
+  const fromRun = opened?.reason === "unsuccessful_run";
+  const fromDiscard =
+    event?.publicPayload.hiddenZoneAction === "draw_discard" &&
+    event.publicPayload.corpDiscardCreditGainPending === true;
+  if (!opened || (!fromRun && !fromDiscard)) return;
+  const discardEffect =
+    fromDiscard && opened.sourceDefinitionId
+      ? corpHandArchiveFunction(opened.sourceDefinitionId)?.effects[0]
+      : undefined;
   const action = exactCurrentChoiceAction(input, choice);
   if (
     !action ||
@@ -37,15 +47,27 @@ export function automaticRunIncomeFacts(input: AiDecisionInput) {
     opened.choiceId !== choice.choiceId ||
     !opened.sourceCardInstanceId ||
     !opened.sourceDefinitionId ||
-    !opened.serverId ||
+    (fromRun && !opened.serverId) ||
     choice.kind !== "select_option" ||
     choice.minSelections !== 1 ||
     choice.maxSelections !== 1 ||
     !Number.isSafeInteger(opened.requestedCredits) ||
     opened.requestedCredits <= 0 ||
-    !buildActionCardSemanticProfilesByDefinitionId()[
-      opened.sourceDefinitionId
-    ]?.functionalEffects?.some((e) => e.kind === "unsuccessful_run_economy") ||
+    (fromRun &&
+      !buildActionCardSemanticProfilesByDefinitionId()[
+        opened.sourceDefinitionId
+      ]?.functionalEffects?.some(
+        (e) => e.kind === "unsuccessful_run_economy",
+      )) ||
+    (fromDiscard &&
+      (event?.type !== "resolve_choice" ||
+        event.publicPayload.actor !== "corp" ||
+        event.publicPayload.sourceDefinitionId !== opened.sourceDefinitionId ||
+        !Number.isSafeInteger(event.publicPayload.movedCount) ||
+        Number(event.publicPayload.movedCount) <= 0 ||
+        event.publicPayload.corpDiscardCreditsGained !== 0 ||
+        discardEffect?.kind !== "corp_draw_then_discard" ||
+        discardEffect.iceDiscardCreditBonus !== opened.requestedCredits)) ||
     choice.options.some(
       (o) =>
         o.selectable === false ||

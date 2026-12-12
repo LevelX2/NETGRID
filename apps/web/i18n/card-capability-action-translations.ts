@@ -546,6 +546,41 @@ export function localizedCardCapabilityActionLabel(
   }
   if (
     action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind === "corp_draw_then_discard"
+  ) {
+    const draw = action.payload.drawCardsRequestedAmount;
+    const discard = action.payload.discardCardsRequestedAmount;
+    const bonus = action.payload.iceDiscardCreditBonus;
+    if (
+      typeof draw !== "number" ||
+      !Number.isSafeInteger(draw) ||
+      draw < 1 ||
+      typeof discard !== "number" ||
+      !Number.isSafeInteger(discard) ||
+      discard < 1 ||
+      (bonus !== undefined &&
+        (typeof bonus !== "number" ||
+          !Number.isSafeInteger(bonus) ||
+          bonus < 0))
+    )
+      throw Error("card_action_corp_draw_discard_amount_invalid");
+    return (
+      actionPresentationText(locale, "actionCorpDrawDiscard", {
+        draw,
+        discard,
+        drawCards: actionPresentationNoun(locale, "card", draw),
+        discardCards: actionPresentationNoun(locale, "card", discard),
+      }) +
+      (typeof bonus === "number"
+        ? actionPresentationText(locale, "actionCorpDiscardIceBonus", {
+            gain: bonus,
+            credits: actionPresentationNoun(locale, "credit", bonus),
+          })
+        : "")
+    );
+  }
+  if (
+    action.type === "activated_card_ability" &&
     action.payload?.cardImplementationEffectKind === "draw_discard_gain"
   ) {
     const draw = action.payload.drawCardsRequestedAmount;

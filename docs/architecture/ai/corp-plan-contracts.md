@@ -4257,6 +4257,14 @@ verwendet denselben Aufbauowner mit vollständigen Installations-/Rezkosten und
 begrenzter bedingter Amortisation. Automatische Auszahlungen binden ihre
 Investment-Firm-Auswahl an den tatsächlichen öffentlichen Ereignisursprung;
 Economy bewertet Liquidität und Pfändung vor der Payloadbindung.
+Derselbe ereignisgebundene Bewertungspfad übernimmt den bereits ausgelösten
+ICE-Abwurfbonus aus `corp_draw_then_discard`: Der tatsächliche Abwurf,
+Quellinstanz, kanonischer Bonus, Choice und Version müssen zusammenpassen.
+Der Handplan hat vor diesem Ergebnis keine liquide Finanzierung zugesagt.
+Auch hier bewertet Economy den angebotenen Split über die gemeinsame
+Schuldentilgung; der Resolver übernimmt ausschließlich seine gebundene Wahl.
+`mika-noll.native.test.ts` prüft unbekannte Gewinne durch den DTO-Pfad,
+die native Übergabe vom Handplan und die tatsächliche Zuweisung.
 
 Die Engine veröffentlicht die ausstehende Pfändung künftiger Creditgewinne
 nur in der eigenen Corp-Sicht. Funding und Zugprojektion verwenden dieselbe
@@ -6162,6 +6170,16 @@ oder sämtlicher Archivkombinationen. Der Hand-Executor bindet die konkreten
 Options-IDs; der Payloadresolver überträgt diese nur. CurrentStep quotiert die
 gebundene Rücknahme oder ihren Verzicht mit dem jeweiligen Enginepreis und
 fordert danach einen frischen Engine-Frame.
+
+Die optionale ICE-Abwurfgutschrift derselben Draw-/Discard-Familie bleibt
+beim Hand-Owner. Die Engine liefert pro aktueller privater Option den
+tatsächlichen Creditgewinn beziehungsweise eine offene Ersetzung ohne Zahl.
+Der Owner bewertet den maximalen einmaligen Bonus des gesamten Abwurfsatzes
+auf derselben Credit-/Handwertskala wie die bezahlte Rücknahme. Er wird nicht
+pro ICE addiert und verdrängt weder terminale Archivsicherheit noch geschützte
+Planbindungen. Ein wertvolles ICE kann deshalb trotz verfügbarer Gutschrift
+in HQ bleiben. Vor dem Draw wird kein unbekanntes Ziehergebnis als Einkommen
+verbucht. Native Kopf-/Choice-Gegenproben liegen in `mika-noll.native.test.ts`.
 
 Die eigene Nullkarten-Option der HQ-Reaktion ist eine quellgebundene
 Überlastungszahlung, kein HQ-Kartenziel. DTO und Hand-Facts prüfen ihre aktuelle

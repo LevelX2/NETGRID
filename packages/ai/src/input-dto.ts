@@ -5948,6 +5948,21 @@ function sanitizePublicPayload(
   }
   if (payload.corpRdDrawOrderUnresolved === true)
     result.corpRdDrawOrderUnresolved = true;
+  if (payload.hiddenZoneAction === "draw_discard") {
+    for (const key of ["movedCount", "corpDiscardCreditsGained"] as const) {
+      const amount = payload[key];
+      if (
+        typeof amount !== "number" ||
+        !Number.isSafeInteger(amount) ||
+        amount < 0
+      )
+        throw Error("corp_discard_public_result_amount_invalid");
+      result[key] = amount;
+    }
+    if (typeof payload.corpDiscardCreditGainPending !== "boolean")
+      throw Error("corp_discard_public_result_pending_invalid");
+    result.corpDiscardCreditGainPending = payload.corpDiscardCreditGainPending;
+  }
   // The Engine projects this ordered definition list only for the Runner who
   // resolved the private look. Counts and numeric identity tokens survive DTO.
   const privateLookDefinitionsKey =
@@ -6402,6 +6417,19 @@ function sanitizeChoiceOptionMetadata(
   const amount = metadata.amount;
   if (typeof amount === "number" && Number.isSafeInteger(amount) && amount >= 0)
     result.amount = amount;
+  if (metadata.discardCreditGainUnknown === true) {
+    if (metadata.discardCreditGain !== undefined)
+      throw Error("corp_discard_reward_unknown_with_amount");
+    result.discardCreditGainUnknown = true;
+  } else if (metadata.discardCreditGain !== undefined) {
+    if (
+      typeof metadata.discardCreditGain !== "number" ||
+      !Number.isSafeInteger(metadata.discardCreditGain) ||
+      metadata.discardCreditGain < 0
+    )
+      throw Error("corp_discard_reward_amount_invalid");
+    result.discardCreditGain = metadata.discardCreditGain;
+  }
   const creditCost = metadata.creditCost;
   if (
     typeof creditCost === "number" &&

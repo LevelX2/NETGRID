@@ -1473,6 +1473,11 @@ export type ChoiceOption = {
   selectable?: boolean;
   forcedIceRezQuote?: CorpForcedIceRezChoiceQuote;
   metadata?: {
+    /** Current HQ-discard reward if this option belongs to the selected batch.
+     * Nonadditive: the batch receives the maximum once. Choice/source/version
+     * bind these actor-visible facts; an unresolved credit replacement has no number. */
+    discardCreditGain?: number;
+    discardCreditGainUnknown?: true;
     creditCost?: number;
     /** Current install-option pool debit quoted by the native payment owner; funding opens with zero debit. */
     installPoolCreditCost?: number;
@@ -3529,6 +3534,10 @@ export type GameState = {
         sourceId: CardInstanceId;
         sourceDefinitionId: CardDefinitionId;
         discardCount: number;
+        iceDiscardCreditBonus?: number;
+        /** HQ snapshot across the exclusive native draw/replacement transaction. */
+        hqCountBeforeDraw: number;
+        drawTransaction: { transactionId: number; drawnCount: number };
         stage: "drawing" | "choose";
       }
     | {

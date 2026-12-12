@@ -315,6 +315,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Discard the required number of cards of your choice from your hand.",
   actionDrawDiscardGain:
     "Draw {draw} {drawCards}, discard {discard} {discardCards} and gain {gain} {credits}",
+  actionCorpDrawDiscard:
+    "Draw {draw} {drawCards}, then discard {discard} {discardCards} from HQ",
+  actionCorpDiscardIceBonus:
+    "; gain {gain} {credits} if any discarded card is ICE",
   choicePromptCorpHandArchiveDiscard:
     "Discard the required number of cards from HQ",
   choicePromptCorpHandArchiveBottom:
@@ -968,6 +972,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wirf die geforderte Anzahl Karten deiner Wahl aus deiner Hand ab.",
   actionDrawDiscardGain:
     "{draw} {drawCards} ziehen, {discard} {discardCards} abwerfen und {gain} {credits} erhalten",
+  actionCorpDrawDiscard:
+    "{draw} {drawCards} ziehen, dann {discard} {discardCards} aus HQ abwerfen",
+  actionCorpDiscardIceBonus: "; bei abgeworfenem ICE {gain} {credits} erhalten",
   choicePromptCorpHandArchiveDiscard:
     "Die geforderte Anzahl Karten aus HQ abwerfen",
   choicePromptCorpHandArchiveBottom:
@@ -1627,6 +1634,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Défaussez le nombre requis de cartes de votre choix de votre main.",
   actionDrawDiscardGain:
     "Piocher {draw} {drawCards}, défausser {discard} {discardCards} et gagner {gain} {credits}",
+  actionCorpDrawDiscard:
+    "Piocher {draw} {drawCards}, puis défausser {discard} {discardCards} du QG",
+  actionCorpDiscardIceBonus:
+    " ; gagner {gain} {credits} si une glace est défaussée",
   choicePromptCorpHandArchiveDiscard:
     "Défausser le nombre requis de cartes du QG",
   choicePromptCorpHandArchiveBottom:
