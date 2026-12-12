@@ -1,0 +1,224 @@
+import { createTranslator } from "use-intl/core";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
+import type { GameState } from "@netgrid/shared";
+import * as registry from "../../../packages/engine/src/card-implementations/registry";
+import { runnerInstallationRewardFixture } from "../../../packages/engine/src/test-fixtures/runner-installation-reward-fixture";
+import {
+  apply,
+  applyChoice,
+  putCorpRootInRemote,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import {
+  formatChronicleEvent,
+  shouldSuppressChronicleEventItem,
+  type ChronicleTranslate,
+} from "./chronicle";
+import {
+  choicePromptPresentationLabel,
+  choiceOptionPresentationLabel,
+} from "./action-board-ui";
+import { actionPresentationText } from "../i18n/action-presentation";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+const messages = { de, en, fr };
+afterEach(() => vi.restoreAllMocks());
+
+it.each(["de", "en", "fr"] as const)(
+  "renders native and numbered choices and real chronicle outcomes in %s",
+  (locale) => {
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (e) => {
+        throw e;
+      },
+    }) as unknown as ChronicleTranslate;
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    const source = titles[1228]!.title,
+      target = titles[220]!.title;
+    const context = { translate: t, cardPresentationsById: titles };
+    const rendered = (state: GameState, expected: string) => {
+      for (const side of ["runner", "corp"] as const) {
+        const events = getPlayerView(state, side).publicEvents;
+        const event = events.at(-1)!;
+        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        expect(formatChronicleEvent(event, side, context).title).toContain(
+          expected,
+        );
+        for (const detailMode of ["simple", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={events}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={titles}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          const text = html
+            .replace(/<[^>]*>/g, "")
+            .replaceAll("&#x27;", "'")
+            .replaceAll("&quot;", '"')
+            .replaceAll("&amp;", "&");
+          expect(text).toContain(expected);
+          if (event.publicPayload.runnerInstallationDrawDecision !== true) {
+            const originalEffect = {
+              ...event,
+              publicPayload: Object.fromEntries(
+                Object.entries(event.publicPayload).filter(
+                  ([key]) => !key.startsWith("runnerInstallation"),
+                ),
+              ),
+            };
+            const originalTitle = formatChronicleEvent(
+              originalEffect,
+              side,
+              context,
+            ).title;
+            expect(formatChronicleEvent(event, side, context).title).toContain(
+              originalTitle,
+            );
+            // Inline currency words are rendered as icons; retain the paid number.
+            expect(text).toContain(
+              originalTitle.replace(/\s(?:Credits?|credits?|crédits?)\b/g, ""),
+            );
+          }
+          expect(formatChronicleEvent(event, side, context).title).not.toMatch(
+            /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined/,
+          );
+        }
+      }
+    };
+    const original = registry.cardImplementationForDefinitionId;
+    for (const amount of [1, 3]) {
+      const spy = vi
+        .spyOn(registry, "cardImplementationForDefinitionId")
+        .mockImplementation((id) => {
+          const rule = original(id);
+          return id === 1228
+            ? {
+                ...rule!,
+                runnerInstallationReward: {
+                  ...rule!.runnerInstallationReward!,
+                  effect: { kind: "draw_cards", amount },
+                },
+              }
+            : rule;
+        });
+      const f = runnerInstallationRewardFixture();
+      let state = apply(
+        f.state,
+        "runner",
+        (a) => a.type === "install_card" && a.source === f.target,
+      );
+      for (const view of [
+        getPlayerView(state, "runner"),
+        buildMatchPlayerOffer(getPlayerView(state, "runner")),
+      ]) {
+        const choice = view.pendingChoice!;
+        expect(choicePromptPresentationLabel(choice, locale)).toBe(
+          actionPresentationText(locale, "choicePromptRunnerInstallationDraw", {
+            amount,
+          }),
+        );
+        expect(
+          choice.options.map((o) =>
+            choiceOptionPresentationLabel(choice, o, locale),
+          ),
+        ).toEqual([
+          actionPresentationText(locale, "choiceNormalMaintenanceDraw", {
+            amount,
+          }),
+          actionPresentationText(locale, "choiceNormalMaintenanceDecline"),
+        ]);
+      }
+      rendered(
+        state,
+        t("details.runnerInstallationDraw_opened", { source, target, amount }),
+      );
+      state = applyChoice(state, "runner", "draw");
+      rendered(
+        state,
+        t("details.runnerInstallationDraw_completed", {
+          source,
+          target,
+          amount,
+        }),
+      );
+      state = applyChoice(state, "runner", "decline");
+      rendered(
+        state,
+        t("details.runnerInstallationDraw_declined", {
+          source,
+          target,
+          amount: 0,
+        }),
+      );
+      spy.mockRestore();
+    }
+    const f = runnerInstallationRewardFixture(1, true);
+    const city = putCorpRootInRemote(f.state, 525);
+    f.state.cardInstances[city]!.faceup = f.state.cardInstances[city]!.rezzed =
+      true;
+    f.state.corp.credits = 20;
+    let state = apply(
+      f.state,
+      "runner",
+      (a) => a.type === "install_card" && a.source === f.target,
+    );
+    state = applyChoice(state, "runner", "draw");
+    rendered(
+      state,
+      t("details.runnerInstallationDraw_pending", {
+        source,
+        target,
+        amount: 1,
+      }),
+    );
+    for (const option of ["pay_credit", "take_tag"]) {
+      state = applyChoice(state, "runner", option);
+      rendered(
+        state,
+        t("details.runnerInstallationDraw_pending", {
+          source,
+          target,
+          amount: 2,
+        }),
+      );
+    }
+    state = applyChoice(
+      state,
+      "runner",
+      state.pendingChoice!.options.find((o) => o.id.startsWith("top_"))!.id,
+    );
+    rendered(
+      state,
+      t("details.runnerInstallationDraw_completed", {
+        source,
+        target,
+        amount: 2,
+      }),
+    );
+  },
+);

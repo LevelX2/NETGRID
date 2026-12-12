@@ -161,6 +161,31 @@ export function currentCorpHandArchiveChoiceFacts(
         )))
   )
     return fail();
+  if (mode === "draw_discard") {
+    if (
+      effect?.kind !== "corp_draw_then_discard" ||
+      !source.rezzed ||
+      source.maintenance ||
+      input.playerView.run ||
+      c.minSelections !==
+        Math.min(effect.discardCount, input.playerView.own.gripOrHq.length) ||
+      c.maxSelections !== c.minSelections ||
+      c.options.length !== input.playerView.own.gripOrHq.length
+    )
+      return fail();
+    if (effect.iceDiscardCreditBonus !== undefined)
+      for (const option of c.options) {
+        const m = option.metadata;
+        if (
+          m?.discardCreditGainUnknown === true
+            ? m.discardCreditGain !== undefined
+            : typeof m?.discardCreditGain !== "number" ||
+              !Number.isSafeInteger(m.discardCreditGain) ||
+              m.discardCreditGain < 0
+        )
+          return fail();
+      }
+  }
   const pool =
     mode === "archives_bottom"
       ? corpFaceupNonAgendaArchives(input)

@@ -942,9 +942,16 @@ die unveränderte erste Chance und ihre Fortsetzung am letzten Klick.
 Der Zentraldruck begrenzt HQ-Mehrfachzugriff auf die öffentlich sichtbare
 HQ-Handgröße. Deckt der Grundzugriff mit den bereits installierten Boni
 das ganze HQ, erhält der Kartenrun keinen Wert für weitere Zugriffe.
+Derselbe Vergleich gilt für einen öffentlich höchstens eine Karte großen
+F&E-Stapel: Der normale Einzelzugriff schöpft ihn bereits aus. Die gemeinsame
+Faktenfunktion `runnerBasicCentralAccessCoversStoredCards` wird sowohl für
+den Runertrag als auch beim Vergleich gleichwertiger aktueller Routen verwendet.
+Sie behauptet keine künftige Ziehung oder ungequoteten F&E-Modifier.
 Ein gleichwertiger sicherer Basisrun erspart den Kartenverbrauch und
 gegebenenfalls den Preis. Andere belegte Folgen des Kartenruns behalten
-ihren eigenen Wert.
+ihren eigenen Wert. `freshly-rigged.native.test.ts` prüft den bezahlten
+Mehrfachzugriff, die noch unerfüllte Installationsbedingung und den legalen
+Verzicht auf einen Kartenrun ohne zusätzlichen Zugriffsertrag.
 
 Im letzten Klick vergleicht der Zentraldruck aktuelle Basis- und Kartenruns
 mit normalem Zugriff auf HQ oder R&D, wenn eine öffentlich begründete
@@ -2568,6 +2575,25 @@ Erwerbsroute erfasst die Handentwicklung das Angebot als nicht produktiv.
 Die Sichtung begründet weder einen garantierten Kartenzuwachs noch
 Breaker-Coverage. Die übrigen legalen Routen stehen weiter zur Wahl.
 
+Eine Sichtung beim tatsächlichen Installieren bleibt ein bezahlter
+Beobachtungskopf der Handentwicklung. Der Hintcompiler bindet `topdeck_info`
+und `search` an `timing: install`; die Zugrestsuche endet dort an einer
+privaten Beobachtungsgrenze. Sie behauptet weder einen Treffer noch eine
+bekannte Folgeinstallation. Im geöffneten Fenster bewertet
+`hand-development/stack-inspection.ts` die sichtbaren Optionen mit der
+vorhandenen Handbewertung (`discardKeepScore`) dieses Owners. Gemeinsame
+Choice-Helfer liefern dabei nur die zulässigen Optionen. Auswahl und Restreihenfolge
+bleiben an Quelle, Choice, aktuelle Action, Optionsmenge und StateVersion
+gebunden. Der Engine-Preis je aufgenommener Karte erreicht den positiven
+DTO-Leser und wird gegen den Handwert abgewogen. Die gebundene Auswahl trägt
+ihre tatsächliche Gesamtausgabe; die aktuelle Zugprojektion und der
+Payloadresolver übernehmen sie ohne erneute Auswahl. Native Gegenfälle
+prüfen Zahlung und Verzicht trotz ausreichender Credits.
+Der [gemeinsame Stack-Sichtungsvertrag](../card-rules/top-stack-inspection.md)
+führt Parameter, Engineowner und Darstellung. Native Regressionen prüfen
+den gewählten Installationskopf, die Beobachtungsgrenze, Handaufnahme und
+Nichttreffer sowie die private Ablage unter dem Stack.
+
 Der gedruckte Creditwortlaut eines einmaligen Events zertifiziert kein
 aktuelles Einkommen. Ohne garantierte positive allgemeine Liquiditätsquote
 erhält es keinen akuten Economy-Engine-Bedarf aus der Handentwicklung.
@@ -2670,8 +2696,9 @@ Die Kartenprojektion führt den optionalen Wartungsnachschub mit dem Timing
 `after_normal_maintenance` und der Bedingung eines abgeschlossenen normalen
 Wartungsvorgangs. Die Metadaten behaupten keinen sofortigen Kartenzuwachs.
 
-Die optionale Ziehwahl nach dem ersten normalen Wartungsabschluss sowie nach
-dem ersten tatsächlich erlittenen Schaden eines Seitenzuges gehört diesem Owner.
+Die optionale Ziehwahl nach dem ersten normalen Wartungsabschluss, nach der
+ersten eigenen qualifizierten Wiederinstallation sowie nach dem ersten
+tatsächlich erlittenen Schaden eines Seitenzuges gehört diesem Owner.
 Der Schadensauslöser und seine Quellenbindung bleiben ausschließlich bei der
 Engine; der Plan konsumiert das aktuelle Fenster auch während eines Runs oder
 im Korpzug. `hand-development/normal-maintenance-draw.ts` übernimmt das
@@ -2684,6 +2711,17 @@ Der Payloadresolver überträgt ausschließlich die Option des gewählten
 Development-Executors. Jede Kopie wird nach vorherigen Ziehunterbrechungen
 neu am aktuellen Fenster bewertet. Native Tests belegen beide Entscheidungen,
 unveränderte Action-/Choice-/Ownerbindung, tatsächliche Anwendung und Replay.
+
+Der bedingte Nachzug `after_reinstallation` bleibt von sofortigen Ziehquellen
+getrennt. `installation-reward-development.ts` bewertet Handzuwachs, sichtbare
+Ziehsteuern und Kapazität aus der privaten Enginequote nach vollständigem
+Quellenaufbau und qualifizierter Installation. Die bestehende
+`installPreparation`-Bindung trägt den finanzierten Empfänger in denselben
+Development-Plan; der nächste Frame bindet dessen aktuelle LegalAction.
+Ein fehlender Empfänger oder eine unterbrochene/unbekannte Quote begründet
+keinen Aufbau. Die konkrete Ziehwahl wird anschließend am aktuellen Fenster
+neu entschieden. Herkunft, Erstereignis und Ausführung führt der
+[Wiederinstallationsvertrag](../card-rules/runner-installation-rewards.md).
 
 Ein wiederverwendbarer Post-Pass-Derez mit eigener Wartung kann als begrenzte
 Vorbereitung zugelassen werden. `post-break-derez-development.ts` verlangt
@@ -5789,6 +5827,17 @@ Engine-Auflösung einschließlich Replay.
 
 ## 9. `runner.expose_information`
 
+[Vorbereitete ICE-Begegnungen](../card-rules/prepared-ice-encounters.md)
+verbinden eine aktuelle Aufdeckung mit einem bedingten späteren Stärkeeffekt.
+Der Informationsowner führt die Installation und die kanonisch gebundene
+Aktivierung samt Betrachtungsfortsetzung aus. Betrag und Aufdeckmerkmal
+bleiben durch Hint, Semantikprofil und aktuelle LegalAction erhalten.
+Der aktuelle Informationswert begründet die Zahlung; bekannte Information
+allein tut dies nicht. Die spätere Runbewertung erhält neu abgeleitete,
+quellen- und versionsgebundene Engine-Stärkefakten, keine lokale Formel.
+`prepared-ice.native.test.ts` prüft den tatsächlichen Installations- und
+Aktivierungskopf, native Choice, Replay sowie den Gegenfall mit genügend Geld.
+
 Informationsereignisse werden anhand der Mechanik ihrer genau gebundenen
 CardSpec-Fähigkeit erkannt. Der bestehende Informationsowner besitzt auch
 bei _Ice and Data Special Report_ die optionale Fortwahl und die anschließende
@@ -7424,8 +7473,15 @@ verwendet dieselben Engine-Quotes und die gemeinsame Bewertung. Sie bindet
 Quelle, Modus, Menge, Creditpreis, Choice, Action und StateVersion vor dem
 Payloadtransfer. Der generische Pflichtfensterresolver übernimmt diese
 freiwillige Abschaltung nicht. Die native Regression führt
-`packages/ai/src/runtime/fragment-catcher.native.test.ts`. Normale Prävention
-ohne Abschaltungspreis behält ihren bisherigen Owner.
+`packages/ai/src/runtime/fragment-catcher.native.test.ts`.
+Tagvermeidung mit gebundener Ziehfolge verwendet außerhalb des eigenen Runs
+ebenfalls diesen Defense-Step und denselben Folgenvergleich. Die Engine liefert
+dafür ihre aktuelle Quellenzahlungs-/Ziehquote auch ohne Run; der Faktenleser
+erhält Choice, Option, Quelle und Version unverändert. Verzicht bei nachteiligen
+Ziehsteuern sowie native Installation und Reaktion prüft
+`packages/ai/src/runtime/not-my-address.native.test.ts`.
+Normale Prävention ohne Abschaltungspreis oder Ziehfolge behält außerhalb des
+Runs ihren bisherigen Owner.
 
 Die zweistufige ICE-Trashverhinderung verwendet denselben Run-Owner und
 dieselbe aktuelle Planinstanz für Quellen- und Zielwahl. Der Owner bindet nur

@@ -8,14 +8,16 @@ import { type ServerId, isRemoteServerId } from "./server-ids";
 
 export const CORP_FORT_RUN_REZ_SUPPORT_QUOTE_SCHEMA_VERSION =
   "corp-fort-run-rez-support-quote-v1" as const;
-
 export const CORP_FORT_RUN_REZ_SUPPORT_KIND =
   "install_hq_ice_innermost_after_successful_run" as const;
-
 export const CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND =
   "temporary_hq_ice_encounter_after_successful_run" as const;
 
+export const CORP_FORT_RUN_ICE_RESERVE_KIND =
+  "install_reserved_ice_innermost_after_successful_run" as const;
+
 export type CorpSuccessfulRunInterventionKind =
+  | typeof CORP_FORT_RUN_ICE_RESERVE_KIND
   | typeof CORP_FORT_RUN_REZ_SUPPORT_KIND
   | typeof CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND;
 
@@ -49,7 +51,8 @@ export function readCorpSuccessfulRunInterventionSource(
     family !== CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE ||
     !sourceCardInstanceId ||
     (kind !== CORP_FORT_RUN_REZ_SUPPORT_KIND &&
-      kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND) ||
+      kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND &&
+      kind !== CORP_FORT_RUN_ICE_RESERVE_KIND) ||
     (serverId !== "hq" &&
       serverId !== "rd" &&
       serverId !== "archives" &&

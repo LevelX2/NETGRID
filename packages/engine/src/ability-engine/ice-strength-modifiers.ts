@@ -153,6 +153,11 @@ function iceStrengthModifierAppliesToIce(
   )
     return false;
   if (
+    modifier.appliesTo.position === "innermost" &&
+    !state.corp.servers.some((server) => server.ice[0] === iceId)
+  )
+    return false;
+  if (
     modifier.appliesTo.position === "only" &&
     !state.corp.servers.some(
       (server) => server.ice.length === 1 && server.ice[0] === iceId,

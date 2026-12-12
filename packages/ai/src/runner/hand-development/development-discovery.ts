@@ -1,3 +1,8 @@
+import {
+  assessReserveTradeSource,
+  runnerReserveTradePreparations,
+} from "./reserve-trade-development";
+import { runnerSparePartMemoryDevelopments } from "./spare-part-memory-development";
 import { assessProgramReserveDevelopment } from "./program-reserve-development";
 import { runnerProgramSwapDevelopments } from "./program-swap-development";
 import { runnerHandRepairDevelopments } from "./maintenance-hand-repair";
@@ -115,10 +120,21 @@ export function buildRunnerCardDevelopmentSignals({
   cardDevelopments: RunnerPlanDomain["developments"];
   developmentFundingNeeds: RunnerCorePlanDomain["fundingNeeds"];
 } {
+  const reserveTrades = runnerReserveTradePreparations(input, discardKeepScore);
+  const sparePartMemory = runnerSparePartMemoryDevelopments(
+    input,
+    handDevelopment,
+    discardKeepScore,
+    assessProgramInstallTarget,
+  ).filter(
+    (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
+  );
   const programSwaps = runnerProgramSwapDevelopments(input).filter(
     (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
   );
   const specialistOwnedActionIds = new Set([
+    ...reserveTrades.flatMap((signal) => signal.actionIds),
+    ...sparePartMemory.flatMap((signal) => signal.actionIds),
     ...programSwaps.flatMap((signal) => signal.actionIds),
     ...creditBanks.flatMap((signal) => [
       ...signal.actionIds,
@@ -176,7 +192,14 @@ export function buildRunnerCardDevelopmentSignals({
         runTargets,
         economy,
       );
+      const tradeInvestment = assessReserveTradeSource(
+        input,
+        evaluation,
+        economy,
+        discardKeepScore,
+      );
       const strengthInvestment =
+        tradeInvestment ??
         reserveDevelopment ??
         conditionalStrengthInvestment ??
         derezInvestment ??
@@ -641,19 +664,21 @@ export function buildRunnerCardDevelopmentSignals({
               : ("execute" as const),
           ...(strengthInvestment?.admitted
             ? {
-                purposeCode: reserveDevelopment?.admitted
-                  ? "prepare_later_turn_program_recovery"
-                  : counterInvestment?.admitted
-                    ? counterInvestment.purposeCode
-                    : derezInvestment?.admitted
-                      ? "prepare_post_break_derez"
-                      : evaluation.hostedBreakerDevelopment?.admitted
-                        ? "amortize_hosted_breaker_economy"
-                        : runStrengthStock?.admitted
-                          ? "stock_run_strength_support"
-                          : conditionalStrengthInvestment?.admitted
-                            ? "prepare_conditional_breaker_strength"
-                            : "amortize_passive_ice_strength_reduction",
+                purposeCode: tradeInvestment?.admitted
+                  ? "prepare_next_turn_reserve_trade"
+                  : reserveDevelopment?.admitted
+                    ? "prepare_later_turn_program_recovery"
+                    : counterInvestment?.admitted
+                      ? counterInvestment.purposeCode
+                      : derezInvestment?.admitted
+                        ? "prepare_post_break_derez"
+                        : evaluation.hostedBreakerDevelopment?.admitted
+                          ? "amortize_hosted_breaker_economy"
+                          : runStrengthStock?.admitted
+                            ? "stock_run_strength_support"
+                            : conditionalStrengthInvestment?.admitted
+                              ? "prepare_conditional_breaker_strength"
+                              : "amortize_passive_ice_strength_reduction",
               }
             : restrictedProgramInstallCommitment
               ? {
@@ -778,6 +803,8 @@ export function buildRunnerCardDevelopmentSignals({
     ...runnerPostBreakDerezRepairDevelopments(input, runTargets, economy),
     ...runnerHandRepairDevelopments(input),
     ...programSwaps,
+    ...sparePartMemory,
+    ...reserveTrades,
     ...handCardDevelopments,
     ...installedRecoveryDevelopments,
   ];

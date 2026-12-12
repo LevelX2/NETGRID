@@ -189,6 +189,15 @@ export type HqInstallRezSequenceState = {
   };
 };
 
+export type PreparedIceEncounter = {
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  targetIceId: CardInstanceId;
+  amount: number;
+  createdAtStateVersion: number;
+  runId: RunId | null;
+};
+
 export type RunnerDelayedEffectInstance = {
   effectInstanceId: string;
   kind: "next_agenda_access_credit_gain" | "next_agenda_access_agenda_point";

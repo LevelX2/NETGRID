@@ -44,6 +44,8 @@ describe("trigger ability execution", () => {
       targetCardId,
       runId: 425334,
       amount: 2,
+      duration: "current_run",
+      mode: "safe",
     };
     const action = triggerAction(state, "runner", {});
 

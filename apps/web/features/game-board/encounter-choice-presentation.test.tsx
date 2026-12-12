@@ -9,6 +9,8 @@ import { IntlProvider } from "use-intl/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { encounterIce } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
+  apply,
+  offer,
   fixture,
   choose,
 } from "../../../../tests/maintenance-window/mule/fixture";
@@ -114,7 +116,7 @@ const expected = {
     effect: "Trashe 1 offen installiertes Runnerprogramm deiner Wahl.",
     matching: "Passender Eisbrecher: {breaker}",
     breaker: "Leibwächter",
-    missing: "Kein passender Eisbrecher für dieses ICE verfügbar.",
+    unavailable: "Derzeit keine Eisbrecheraktion möglich.",
   },
   en: {
     add: "Add subroutine for 1 wear counter",
@@ -124,7 +126,7 @@ const expected = {
     effect: "Trash 1 face-up installed Runner program of your choice.",
     matching: "Matching icebreaker: {breaker}",
     breaker: "Bodyguard",
-    missing: "No matching icebreaker available for this ice.",
+    unavailable: "No icebreaker action is currently available.",
   },
   fr: {
     add: "Ajouter la routine pour 1 marqueur de tension",
@@ -135,7 +137,7 @@ const expected = {
       "Effacez 1 programme du Runner installé face visible de votre choix.",
     matching: "Brise-glace adapté : {breaker}",
     breaker: "Bodyguard",
-    missing: "Aucun brise-glace adapté à cette glace n’est disponible.",
+    unavailable: "Aucune action de brise-glace possible pour le moment.",
   },
 };
 
@@ -219,26 +221,53 @@ describe("encounter decision presentation", () => {
           );
         }
       }
-      const runner = getPlayerView(choose(state, "decline"), "runner");
-      for (const view of [runner, buildMatchPlayerOffer(runner)]) {
-        const hint = runBreakerActionHint(
-          view,
-          view.legalActions,
-          presentations,
-          locale,
-        );
-        expect(hint).toContain(expected[locale].breaker);
-        if (locale === "de") expect(hint).not.toContain("Bodyguard");
-      }
       const hidden = structuredClone(native);
       for (const card of hidden.opponent.rig!) card.known = false;
       expect(
         runBreakerActionHint(hidden, [], presentations, locale),
       ).toBeNull();
-      runner.own.rig = [];
-      expect(runBreakerActionHint(runner, [], presentations, locale)).toBe(
-        expected[locale].missing,
-      );
+    },
+  );
+
+  it.each(["de", "en", "fr"] as const)(
+    "omits the runner hint while pumping, breaking and passing in %s",
+    (locale) => {
+      const setup = bodyguardFixture([712]);
+      let state = choose(encounterIce(setup.state, "rd", 691), "decline");
+      for (const type of [
+        "pump_breaker",
+        "break_subroutine",
+        "break_subroutine",
+        "continue_run",
+      ] as const) {
+        const action = offer(state, "runner", type);
+        const runner = getPlayerView(state, "runner");
+        for (const view of [runner, buildMatchPlayerOffer(runner)]) {
+          const markup = renderChoice(view, locale, "run");
+          expect(markup).toContain(`data-action-type="${type}"`);
+          expect(markup).not.toContain("runBreakerHint");
+        }
+        if (type === "continue_run") {
+          expect(action.payload?.unbrokenSubroutineCount).toBe(0);
+        } else {
+          state = apply(state, action);
+        }
+      }
+    },
+  );
+
+  it.each(["de", "en", "fr"] as const)(
+    "warns about unavailable actions with an installed but unaffordable breaker in %s",
+    (locale) => {
+      const setup = bodyguardFixture([712]);
+      setup.state.runner.credits = 0;
+      const state = choose(encounterIce(setup.state, "rd", 691), "decline");
+      const runner = getPlayerView(state, "runner");
+      for (const view of [runner, buildMatchPlayerOffer(runner)]) {
+        expect(renderChoice(view, locale, "run")).toContain(
+          `<p class="runHint runBreakerHint">${expected[locale].unavailable}</p>`,
+        );
+      }
     },
   );
 

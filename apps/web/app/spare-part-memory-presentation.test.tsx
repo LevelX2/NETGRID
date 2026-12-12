@@ -1,0 +1,183 @@
+import { createTranslator } from "use-intl/core";
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { afterEach, expect, it, vi } from "vitest";
+import * as registry from "../../../packages/engine/src/card-implementations/registry";
+import {
+  sparePartMemoryFixture,
+  installMemoryAdapter,
+  attachSparePart,
+  moveDistinctRunnerCardToGrip,
+} from "../../../packages/engine/src/test-fixtures/spare-part-memory-fixture";
+import { sellHardware } from "../../../packages/engine/src/test-fixtures/still-worth-something";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { CardView } from "../features/cards/CardView";
+import { SpecialZonesStrip } from "../features/game-board/SpecialZonesStrip";
+import { boardCardActionLabel } from "./action-board-ui";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+const messages = { de, en, fr };
+afterEach(() => vi.restoreAllMocks());
+
+it.each(["de", "en", "fr"] as const)(
+  "renders real and numbered menus, spare cards and native chronicle in %s",
+  (locale) => {
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+    });
+    const original = registry.cardImplementationForDefinitionId;
+    for (const [actions, memoryBonus] of [
+      [1, 1],
+      [2, 3],
+    ] as const) {
+      vi.spyOn(
+        registry,
+        "cardImplementationForDefinitionId",
+      ).mockImplementation((id) => {
+        const impl = original(id);
+        return id === 1231 && impl?.runnerSparePartMemory
+          ? {
+              ...impl,
+              runnerSparePartMemory: {
+                ...impl.runnerSparePartMemory,
+                actions,
+                memoryBonus,
+              },
+            }
+          : impl;
+      });
+      const f = sparePartMemoryFixture(358, [{ id: 1224, quantity: 1 }]);
+      const event = moveDistinctRunnerCardToGrip(f.state, 1224, []);
+      let state = installMemoryAdapter(f.state, f.source);
+      const snapshots = [state];
+      const native = getPlayerView(state, "runner");
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const offers = view.legalActions.filter(
+          (a) =>
+            a.source === f.source &&
+            a.payload?.cardImplementationEffectKind ===
+              "reserve_heap_card_for_memory",
+        );
+        expect(offers).toHaveLength(1);
+        const offer = offers[0]!;
+        expect(offer.costs).toEqual([{ clicks: actions }]);
+        const label = boardCardActionLabel(view, offer, titles, locale);
+        expect(label).toContain(`+${memoryBonus} MU`);
+        expect(label).toContain(titles[358]!.title);
+        expect(label).not.toContain(titles[1231]!.title);
+        const html = renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="UTC"
+          >
+            <CardView
+              card={view.own.rig!.find((c) => c.instanceId === f.source)!}
+              displayMode="text-card"
+              selected
+              actions={offers}
+              actionLabelForAction={(a) =>
+                boardCardActionLabel(view, a, titles, locale)
+              }
+              onAction={() => {}}
+            />
+          </IntlProvider>,
+        );
+        expect(html).toContain("card-action-button");
+        expect(html).toContain(label);
+      }
+      state = attachSparePart(state, f.source, f.target);
+      snapshots.push(state);
+      for (const side of ["runner", "corp"] as const) {
+        const view = getPlayerView(state, side);
+        const part = view.specialZones!.setAside.find(
+          (c) => c.instanceId === f.target,
+        )!;
+        expect(part).toMatchObject({
+          known: true,
+          rezzed: false,
+          programReserve: { sourceCardId: f.source },
+        });
+        for (const compact of [false, true]) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <SpecialZonesStrip
+                view={buildMatchPlayerOffer(view)}
+                cardDetailsById={{}}
+                displayMode="text-card"
+                compact={compact}
+                onAction={() => {}}
+              />
+            </IntlProvider>,
+          );
+          expect(html).toContain("special-zones");
+          expect(html).toContain("Zetatech");
+        }
+      }
+      state = sellHardware(state, event, f.source);
+      snapshots.push(state);
+      for (const snapshot of snapshots)
+        for (const side of ["runner", "corp"] as const) {
+          const events = getPlayerView(snapshot, side).publicEvents.slice(
+            f.state.eventLog.length,
+          );
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={events}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={titles}
+                displayMode="text-card"
+                detailMode="simple"
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          const text = html.replace(/<[^>]*>/g, "");
+          expect(text).toContain(titles[1231]!.title);
+          expect(text).not.toMatch(
+            /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|missing|undefined/,
+          );
+          for (const event of events)
+            for (const change of event.publicPayload.programReserveChanges ??
+              []) {
+              expect(text).toContain(
+                t(
+                  change.memoryBonus === undefined
+                    ? `details.programReserve_${change.status}`
+                    : "details.programReserve_memory",
+                  {
+                    source: titles[1231]!.title,
+                    target: titles[358]!.title,
+                    ...(change.memoryBonus === undefined
+                      ? {}
+                      : { amount: memoryBonus, actions }),
+                  },
+                ).slice(0, -1),
+              );
+            }
+        }
+    }
+  },
+);

@@ -31,12 +31,39 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Obergrenze für gespeicherte Central-Karten](../engine/access-runtime-architecture.md#obergrenze-für-gespeicherte-central-karten):
+  freiwilliger Selbsttrash vor dem ersten Zugriff, rungebundene Obergrenze
+  nach allen Boni und unveränderte Rootzugriffe.
+- [Begrenzte Stack-Sichtung](top-stack-inspection.md): unabhängige Typfilter,
+  Aufnahmegrenzen und Preise, private Restreihenfolge oder Mischen sowie
+  gemeinsame Installations-, Spiel- und Aktivierungseinstiege.
+
+- [Einkommen nach erfolglosen Runs](unsuccessful-run-income.md): örtlicher Erstnachweis,
+  unabhängige Quellen und fortsetzbare Gewinne über den gemeinsamen Credit-Owner.
+- [Vorbereitete ICE-Begegnungen](prepared-ice-encounters.md): quellengebundene
+  Messung, nächster tatsächlicher Run, einmalige signierte Begegnungswirkung
+  und unveränderte gemeinsame Aufdeckung.
+
+- [Gerezzte Upgrades austauschen](upgrade-exchange.md): private F&E-Ersatzsuche,
+  vollständige Vorgängerfolgen, normale Installation und gebundene Fortlebensdauer.
+
+- [Belohnung nach Wiederinstallation](runner-installation-rewards.md): gemeinsames
+  Erstereignis für Programme und Hardware aus Heap oder eigener offener Ersatzteilablage,
+  unabhängige Quellen und normale fortsetzbare Ziehung.
+
 - [W6-Erträge und freie ICE-Installationspositionen](printed-die-rewards-and-ice-placement.md):
   unabhängige Positionszulassung, zufälliger Credit- oder optionaler Ziehertrag,
   vollständige Fortprojektion und gebundene Hand-Entscheidung.
 
+- [Offene ICE-Ersatzteile](ice-reserves.md): Bereitstellung aus Archives,
+  innere Installation vor Runerfolg und getrennte Rezkosten; native Defense-Vorbereitung.
+
 - [Offene Programmreserven](open-program-reserves.md): erfolgreiche zentrale Runs,
   konkrete Heap-Programme, getrennte Quellen und rabattierte spätere Installation.
+
+- [Offene Ersatzteile mit verzögerter Handelswahl](reserve-trade.md): Handkarte
+  vorbereiten, am nächsten Zugbeginn verkaufen, regulär installieren oder zurücknehmen;
+  unabhängige Quellen und fortsetzbare Installation.
 
 - [Icebreaker-Stärkevergleich und eigene Stealth-Vorräte](icebreaker-strength-payment.md):
   exakter Vergleich, signierte Anpassungen und Ersatz tatsächlich bezahlter Credits.
@@ -62,6 +89,9 @@ Aktuelle gemeinsame Mechaniken:
   Verteilungen einschließlich genau zweier Ziele, getrennt von der Grundaktion Entwickeln.
 - [Grundentwicklung und durchgehende Installation](../engine/turn-runtime-architecture.md#grundentwicklung-und-durchgehende-installation):
   zugweite Rabatte auf tatsächliche Grundaktionen und eingeschränkte Markerplatzierung.
+
+- [Handkarten als geordnete Wirkung abwerfen](hand-discard-effects.md): gesamte aktuelle Hand,
+  vollständige Ziehfortsetzung, Pflichtmenge und bezahlte Folgeeffekte.
 
 - [Ziehen, danach freiwillig installieren](draw-optional-grip-install.md):
   vollständiger Ziehvorgang vor einer normalen Installation aus der aktuellen Hand.

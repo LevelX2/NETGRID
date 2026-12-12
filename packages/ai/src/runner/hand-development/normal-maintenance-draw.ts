@@ -1,3 +1,4 @@
+import { installationRewardDevelopments } from "./installation-reward-development";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -14,6 +15,7 @@ import type {
 
 const rewardFamilies = {
   "maintenance.normal_completion_draw": "normalMaintenanceReward",
+  "installation.first_reinstallation_draw": "runnerInstallationReward",
   "damage.first_suffered_draw": "firstDamageReward",
 } as const;
 
@@ -68,7 +70,11 @@ export function normalMaintenanceDrawDevelopments(
   candidates: readonly ActionSemanticCandidate[],
 ): RunnerDevelopmentSignal[] {
   const f = facts(input);
-  if (!f) return normalMaintenanceRepairDevelopments(input, candidates);
+  if (!f)
+    return [
+      ...normalMaintenanceRepairDevelopments(input, candidates),
+      ...installationRewardDevelopments(input, candidates),
+    ];
   if (
     !candidates.some(
       (c) =>

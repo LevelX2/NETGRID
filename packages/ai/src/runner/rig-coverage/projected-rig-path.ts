@@ -14,17 +14,29 @@ export function projectRunnerRigForKnownPath(
   | { status: "unknown"; reason: string } {
   const original = input.playerView.own.rig ?? [];
   const originalIds = new Set(original.map((c) => c.instanceId));
-  const addedPools = prospectiveRig.filter(
+  const added = prospectiveRig.filter((c) => !originalIds.has(c.instanceId));
+  const installationStrength = [...original, ...prospectiveRig].some(
     (c) =>
-      !originalIds.has(c.instanceId) &&
+      c.definitionId !== undefined &&
+      planningCardByDefinitionId(c.definitionId)?.engine.modifiers?.some(
+        (m) =>
+          m.kind === "icebreaker_strength" &&
+          m.condition.kind === "installed_card_this_turn",
+      ),
+  );
+  const addedPools = added.filter(
+    (c) =>
       c.definitionId !== undefined &&
       planningCardByDefinitionId(c.definitionId)?.engine
         .restrictedHostedCreditSource,
   );
-  if (addedPools.length > 0) {
-    if (addedPools.length !== 1)
-      return { status: "unknown", reason: "unbound_initial_pool_installation" };
-    const target = addedPools[0]!;
+  if (addedPools.length > 0 || (added.length > 0 && installationStrength)) {
+    const reason =
+      addedPools.length > 0
+        ? "unbound_initial_pool_installation"
+        : "unbound_native_rig_installation";
+    if (added.length !== 1) return { status: "unknown", reason };
+    const target = added[0]!;
     const expectedIds = prospectiveRig
       .map((c) => c.instanceId)
       .sort()
@@ -37,7 +49,8 @@ export function projectRunnerRigForKnownPath(
         (action.payload?.selectedSubtype ?? undefined) !==
           target.selectedSubtype ||
         (action.payload?.targetCardId ?? undefined) !==
-          target.selectedTargetCardId
+          target.selectedTargetCardId ||
+        (action.payload?.hostOnCardId ?? undefined) !== target.hostedOn
       )
         return [];
       const q = validateInitialPoolInstallQuote(action);
@@ -49,8 +62,7 @@ export function projectRunnerRigForKnownPath(
         ? [q]
         : [];
     });
-    if (matches.length !== 1)
-      return { status: "unknown", reason: "unbound_initial_pool_installation" };
+    if (matches.length !== 1) return { status: "unknown", reason };
     const projected = inputWithRunContinuationBoard(input, matches[0]!.after);
     // Coverage's callers debit the bound install cost themselves. All board
     // facts, including the initial pool and relative recipients, are post-install.

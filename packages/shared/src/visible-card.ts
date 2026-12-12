@@ -131,6 +131,7 @@ export type VisibleCard = {
   hiddenRunnerResource?: boolean;
   hostedOn?: CardInstanceId;
   hostedOnLabel?: string;
+  iceReserve?: CardInstance["iceReserve"];
   programReserve?: CardInstance["programReserve"];
   selectedServerId?: Exclude<ServerId, "new_remote">;
   selectedServerLabel?: string;

@@ -544,8 +544,9 @@ export type CorpSequenceRezPaymentProjection =
     };
 
 /**
- * Exact payment projection shared by optional and mandatory scored-agenda rez
- * steps. Missing printed costs, variable rez contracts and unsupported
+ * Exact payment projection shared by conditional root preparation and optional
+ * or mandatory scored-agenda rez steps, at central and remote forts alike.
+ * Missing printed costs, variable rez contracts and unsupported
  * mandatory costs stay explicitly incomplete.
  */
 export function projectInstalledCorpSequenceRezPayment(
@@ -572,7 +573,6 @@ export function projectInstalledCorpSequenceRezPayment(
     instance.rezzed ||
     !definition ||
     !server ||
-    server.kind !== "remote" ||
     !isExactNonNegativeInteger(temporaryCreditsAvailable) ||
     (instance.zone.zone === "serverIce"
       ? !server.ice.includes(cardId) || definition.type !== "ice"
@@ -760,6 +760,7 @@ export function projectHqInstallRezOptionQuote(
     instance.zone.serverId !== sequence.serverId ||
     !definition ||
     !server ||
+    server.kind !== "remote" ||
     (instance.zone.zone === "serverIce"
       ? !server.ice.includes(cardId)
       : !server.root.includes(cardId)) ||

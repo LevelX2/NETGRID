@@ -9,6 +9,7 @@ import { isInstalledRunnerCard } from "../mechanics/maintenance-state";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { runnerInstalledCardIds } from "../mechanics/runner-installed-cards";
 import type { CardModifierImplementation } from "./definition-types";
+import { runnerInstalledCardTypeThisTurn } from "../mechanics/runner-installation-history";
 
 /** Public installed sources, including currently inactive copies. */
 export function conditionalIcebreakerStrengthSourceIds(state: GameState) {
@@ -21,6 +22,7 @@ export function conditionalIcebreakerStrengthSourceIds(state: GameState) {
         cardImplementationForDefinitionId(source.definitionId)?.modifiers?.some(
           (m) =>
             m.kind === "icebreaker_strength" &&
+            m.condition.kind === "encountered_ice_counter_at_least" &&
             isPublicRunnerInstalledModifier(m),
         )
       );
@@ -56,6 +58,7 @@ export function conditionalIcebreakerStrengthAmountForCounters(
   if (
     modifier.kind !== "icebreaker_strength" ||
     !isPublicRunnerInstalledModifier(modifier) ||
+    modifier.condition.kind !== "encountered_ice_counter_at_least" ||
     (counters?.[modifier.condition.counterType] ?? 0) <
       modifier.condition.minimum
   )
@@ -71,10 +74,15 @@ export function icebreakerStrengthContributions(
   "encounter_ice"
     ? state.run.encounteredIceId
     : undefined,
+  scope: "all" | "encounter" = "all",
 ): IcebreakerStrengthContribution[] {
-  if (!encounteredIceId) return [];
-  const ice = state.cardInstances[encounteredIceId];
-  if (!ice || cardDefinitionForInstance(state, encounteredIceId).type !== "ice")
+  const ice = encounteredIceId
+    ? state.cardInstances[encounteredIceId]
+    : undefined;
+  if (
+    encounteredIceId &&
+    (!ice || cardDefinitionForInstance(state, encounteredIceId).type !== "ice")
+  )
     throw new Error("icebreaker_strength_encounter_ice_missing");
   const contributions: IcebreakerStrengthContribution[] = [];
   for (const active of activeCardImplementationModifiersForRunnerInstalled(
@@ -87,13 +95,23 @@ export function icebreakerStrengthContributions(
       !activeRunnerInstallation(state, sourceCardInstanceId)
     )
       continue;
-    const amount = conditionalIcebreakerStrengthAmountForCounters(
-      modifier,
-      ice.counters,
-    );
+    const amount =
+      modifier.condition.kind === "installed_card_this_turn"
+        ? scope === "all" &&
+          runnerInstalledCardTypeThisTurn(state, modifier.condition.cardType)
+          ? modifier.amount
+          : undefined
+        : ice
+          ? conditionalIcebreakerStrengthAmountForCounters(
+              modifier,
+              ice.counters,
+            )
+          : undefined;
     if (amount === undefined) continue;
     for (const targetCardInstanceId of state.runner.rig.programs) {
       if (
+        (modifier.target === "source_active_installed_icebreaker" &&
+          targetCardInstanceId !== sourceCardInstanceId) ||
         !activeRunnerInstallation(state, targetCardInstanceId) ||
         !effectiveCardHasNormalizedSubtype(
           state,
@@ -116,8 +134,9 @@ export function icebreakerStrengthModifier(
   state: GameState,
   breakerId: CardInstanceId,
   encounteredIceId?: CardInstanceId,
+  scope: "all" | "encounter" = "all",
 ): number {
-  return icebreakerStrengthContributions(state, encounteredIceId).reduce(
+  return icebreakerStrengthContributions(state, encounteredIceId, scope).reduce(
     (sum, entry) =>
       sum + (entry.targetCardInstanceId === breakerId ? entry.amount : 0),
     0,

@@ -69,6 +69,8 @@ export function handModule(): PlanModule {
                   signal.phase === "rd_reorder_window" ||
                   signal.phase === "score_build_window" ||
                   signal.phase === "subroutine_draw_window" ||
+                  signal.phase === "upgrade_exchange_choice" ||
+                  signal.phase === "upgrade_exchange_search" ||
                   signal.phase === "hq_upgrade_install" ||
                   signal.phase === "hq_upgrade_activation" ||
                   signal.phase === "hand_archive_window" ||

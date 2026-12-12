@@ -22,6 +22,7 @@ describe("compact random purposes", () => {
     [61, 9, 0],
     [62, 0, 0, 8, 9, 0],
     [62, 0, 1, 0, 9, 0],
+    [65, 9, "c1", "c2"],
   ];
   it.each(validPurposes.map((purpose) => ({ purpose })))(
     "validates and serializes $purpose",
@@ -54,6 +55,10 @@ describe("compact random purposes", () => {
       [61, 9, NaN],
       [62, 0, 0, 0, 9, 0],
       [62, 0, 1, 8, 9, 0],
+      [65, 0, "c1", "c2"],
+      [65, 9, "", "c2"],
+      [65, 9, "c1"],
+      [65, 9, "c1", "c2", 3],
     ].map((value) => ({ value })),
   )("rejects an invalid tuple $value", ({ value }) => {
     expect(isRandomPurpose(value)).toBe(false);
@@ -86,18 +91,21 @@ describe("compact random purposes", () => {
     (["engine", "ai_turn_plan_selection"] as const).flatMap((domain) =>
       [0, 1, 2].map((missingIndex) => ({ domain, missingIndex })),
     ),
-  )("rejects a missing $domain record at index $missingIndex", ({ domain, missingIndex }) => {
-    const purpose: RandomPurpose = domain === "engine" ? [9] : [60, 0, 0, 0];
-    const records = Array.from({ length: 3 }, (_, counter) => ({
-      counter,
-      purpose,
-      value: 0.5,
-      ...(domain === "ai_turn_plan_selection" ? { domain } : {}),
-    }));
-    expect(isRandomHistory(3, records, domain)).toBe(true);
-    delete records[missingIndex];
-    expect(isRandomHistory(3, records, domain)).toBe(false);
-  });
+  )(
+    "rejects a missing $domain record at index $missingIndex",
+    ({ domain, missingIndex }) => {
+      const purpose: RandomPurpose = domain === "engine" ? [9] : [60, 0, 0, 0];
+      const records = Array.from({ length: 3 }, (_, counter) => ({
+        counter,
+        purpose,
+        value: 0.5,
+        ...(domain === "ai_turn_plan_selection" ? { domain } : {}),
+      }));
+      expect(isRandomHistory(3, records, domain)).toBe(true);
+      delete records[missingIndex];
+      expect(isRandomHistory(3, records, domain)).toBe(false);
+    },
+  );
 
   it("binds private quote contexts with an unambiguous fixed-width fingerprint", () => {
     expect(randomContextFingerprint(["a:b", "c"])).not.toBe(

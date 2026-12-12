@@ -1,3 +1,4 @@
+import { openReserveTrade } from "../install/reserve-trade";
 import type { RandomPurpose } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
@@ -538,6 +539,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
     applyStartTurnRandomEffectTables(state, effects, sourceId);
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
+    if (openReserveTrade(state, sourceId, deps)) return;
     const implementation = cardImplementationForDefinitionId(
       definitionFor(state, sourceId).id,
     );

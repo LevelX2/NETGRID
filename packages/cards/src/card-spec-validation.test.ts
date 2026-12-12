@@ -21,7 +21,12 @@ import { cardSpec as incidentLogSpec } from "./specs/maintenance-window/mw_c728_
 import { cardSpec as patienceSpec } from "./specs/chrysalid-matrix/cm_r004_patience.card-spec";
 import { cardSpec as dummyPlugSpec } from "./specs/maintenance-window/mw_r58_dummy-plug.card-spec";
 import { cardSpec as programReserveSpec } from "./specs/maintenance-window/mw_r59_recovery-thread.card-spec";
+import { cardSpec as runIncomeSpec } from "./specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec";
+import { cardSpec as storedAccessLimitSpec } from "./specs/maintenance-window/mw_c65_one-at-a-time.card-spec";
 import { cardSpec as runAwardSpec } from "./specs/chrysalid-matrix/cm_r007_snowball-in-beta.card-spec";
+import { cardSpec as reserveTradeSpec } from "./specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec";
+import { cardSpec as measurementSpec } from "./specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec";
+import { cardSpec as strengthSupportSpec } from "./specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec";
 
 function untypedSpec(): Record<string, unknown> {
   return JSON.parse(JSON.stringify(minimalCardSpec())) as Record<
@@ -39,6 +44,203 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it.each(["grip", "heap"])(
+    "accepts reserve-trade preparation from %s",
+    (fromZone) => {
+      const spec = JSON.parse(JSON.stringify(reserveTradeSpec));
+      spec.engine.runnerReserveTrade.fromZone = fromZone;
+      expect(() => assertCardSpecContract(spec)).not.toThrow();
+    },
+  );
+
+  it("validates independent reserve-trade parameters and closed source/target semantics", () => {
+    for (const actions of [1, 2])
+      for (const saleCredits of [0, 6])
+        for (const installDiscount of [0, 3])
+          for (const target of [
+            ["program"],
+            ["hardware"],
+            ["program", "hardware"],
+          ]) {
+            const spec = JSON.parse(JSON.stringify(reserveTradeSpec));
+            Object.assign(spec.engine.runnerReserveTrade, {
+              actions,
+              saleCredits,
+              installDiscount,
+              target,
+            });
+            expect(() => finalizeCardSpec(spec)).not.toThrow();
+          }
+    for (const patch of [
+      { actions: 0 },
+      { saleCredits: -1 },
+      { installDiscount: 1.5 },
+      { target: [] },
+      { target: ["resource"] },
+      { target: ["program", "program"] },
+      { fromZone: "stack" },
+      { fromZone: null },
+      { installActions: 1 },
+      { resolveAt: "this_owner_turn_end" },
+      { onSourceLeave: "keep" },
+      { ignored: true },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(reserveTradeSpec));
+      Object.assign(spec.engine.runnerReserveTrade, patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+    const ambiguous = JSON.parse(JSON.stringify(reserveTradeSpec));
+    ambiguous.engine.runnerProgramReserve = JSON.parse(
+      JSON.stringify(programReserveSpec.engine.runnerProgramReserve),
+    );
+    expect(() => assertCardSpecContract(ambiguous)).toThrow(
+      CardSpecValidationError,
+    );
+  });
+  it("accepts positive stored-access ceilings and rejects altered timing, costs or ambiguous sources", () => {
+    for (const maximum of [1, 2, 4]) {
+      const spec = JSON.parse(JSON.stringify(storedAccessLimitSpec));
+      spec.engine.successfulRunFollowups[0].maximum = maximum;
+      expect(() => assertCardSpecContract(spec)).not.toThrow();
+    }
+    for (const patch of [
+      { maximum: 0 },
+      { maximum: 1.5 },
+      { cost: { kind: "credit", amount: 1 } },
+      { timing: "after_access" },
+      { target: "all_cards_in_source_fort" },
+      { visibility: "hidden" },
+      { ignored: true },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(storedAccessLimitSpec));
+      Object.assign(spec.engine.successfulRunFollowups[0], patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+    const duplicate = JSON.parse(JSON.stringify(storedAccessLimitSpec));
+    duplicate.engine.successfulRunFollowups.push({
+      ...duplicate.engine.successfulRunFollowups[0],
+      capabilityKey: "duplicate_limit",
+    });
+    expect(() => assertCardSpecContract(duplicate)).toThrow(
+      CardSpecValidationError,
+    );
+  });
+
+  it("validates independent strength amounts, die thresholds, durations and source costs", () => {
+    for (const duration of ["current_run", "current_encounter"])
+      for (const cost of [
+        {},
+        { tap: true },
+        { trashSelf: true },
+        { tap: true, trashSelf: true },
+      ])
+        for (const threshold of [1, 4, 6]) {
+          const spec = JSON.parse(JSON.stringify(strengthSupportSpec));
+          Object.assign(spec.engine.runnerRunStrengthBoost, {
+            duration,
+            cost,
+            amount: 2,
+            dieAlternative: { sides: 6, successAtLeast: threshold, amount: 5 },
+          });
+          expect(() => assertCardSpecContract(spec)).not.toThrow();
+        }
+    for (const patch of [
+      { amount: 0 },
+      { amount: -1 },
+      { amount: 1.5 },
+      { cost: { tap: false } },
+      { cost: { credits: 2 } },
+      { duration: "forever" },
+      { target: "any_card" },
+      { visibility: "hidden" },
+      { dieAlternative: { sides: 8, successAtLeast: 4, amount: 3 } },
+      { dieAlternative: { sides: 6, successAtLeast: 0, amount: 3 } },
+      { dieAlternative: { sides: 6, successAtLeast: 7, amount: 3 } },
+      { dieAlternative: { sides: 6, successAtLeast: 4, amount: 0 } },
+      {
+        dieAlternative: {
+          sides: 6,
+          successAtLeast: 4,
+          amount: 3,
+          ignored: true,
+        },
+      },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(strengthSupportSpec));
+      Object.assign(spec.engine.runnerRunStrengthBoost, patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+  });
+
+  it("validates the independent unsuccessful-run amount and first-event limit", () => {
+    for (const amount of [1, 3])
+      for (const limited of [false, true]) {
+        const spec = JSON.parse(JSON.stringify(runIncomeSpec));
+        spec.engine.fortRunWindows[0].amount = amount;
+        if (!limited) delete spec.engine.fortRunWindows[0].limit;
+        expect(() => assertCardSpecContract(spec)).not.toThrow();
+      }
+    for (const patch of [
+      { amount: 0 },
+      { amount: -1 },
+      { amount: 1.5 },
+      { limit: "first_per_game" },
+      { timing: "at_run_start" },
+      { visibility: "hidden" },
+      { ignored: true },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(runIncomeSpec));
+      Object.assign(spec.engine.fortRunWindows[0], patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+  });
+
+  it("validates signed preparation independently of exposure and rejects unsupported callers and costs", () => {
+    for (const amount of [-4, -2, 3])
+      for (const exposeUnrezzed of [true, false]) {
+        const spec = JSON.parse(JSON.stringify(measurementSpec));
+        Object.assign(spec.engine.abilities[0]!.effects[0]!, {
+          amount,
+          exposeUnrezzed,
+        });
+        expect(() => assertCardSpecContract(spec)).not.toThrow();
+      }
+    for (const patch of [
+      { amount: 0 },
+      { amount: 0.5 },
+      { exposeUnrezzed: "yes" },
+      { visibility: "private" },
+      { target: "any_card" },
+      { ignored: true },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(measurementSpec));
+      Object.assign(spec.engine.abilities[0]!.effects[0]!, patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+    for (const patch of [
+      { kind: "triggered" },
+      { timing: "on_play" },
+      { additionalTimings: ["runner_main"] },
+      { costs: [{ kind: "trash_source", amount: 1 }] },
+    ]) {
+      const spec = JSON.parse(JSON.stringify(measurementSpec));
+      Object.assign(spec.engine.abilities[0]!, patch);
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+  });
+
   it("validates independent reserve server/discount parameters and rejects unsupported rules", () => {
     for (const server of ["hq", "rd", "archives"])
       for (const installDiscount of [0, 2, 5]) {

@@ -46,9 +46,10 @@ export const RUNNER_FORT_ICE_TRASH_QUOTE_SCHEMA_VERSION =
 /**
  * Actor-private planning projection for a currently legal Runner draw action,
  * including direct on-play and installed abilities. Source-card consumption
- * is separate from this draw-only net hand delta.
- * It separates gross draws from the post-draw disposition so consumers do not
- * mistake Crash Everett's extra card visibility for net hand growth.
+ * is separate from this signed net hand delta.
+ * It separates gross draws from mandatory dispositions (draw replacements
+ * and ordered full-hand discards). Dispositions can exceed gross draws when
+ * existing hand cards are discarded, so net hand growth can be negative.
  */
 export type RunnerDrawProjection = {
   schemaVersion: typeof RUNNER_DRAW_PROJECTION_SCHEMA_VERSION;

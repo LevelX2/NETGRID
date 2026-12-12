@@ -335,6 +335,11 @@ Kartenmenüs über `useBoardCardActionLabel(view)` an `boardCardActionLabel`.
 `runAwareActionButtonLabel` verwendet für die Aktionsliste denselben
 ICE-Zielformatter. Er löst `payload.targetCardId` und beim Subroutinenbruch
 `payload.iceId` ausschließlich in den `view.servers[].ice` auf.
+Öffentlich gebundene Ziele mit `targetServerId` und dem 0-basierten
+`targetIceIndex` verwenden dieselbe Präsentation. Dies gilt auch für
+Messungen unbekannter ICE; die Darstellung ermittelt keinen verdeckten
+Instanznamen. `app/prepared-ice-presentation.test.tsx` prüft diese nativen
+und nummerierten Angebote einschließlich parametrierter Wirkung und Preis.
 Installationsbindungen mit `payload.selectedCardId` führen zusätzlich den
 öffentlichen `selectedTargetServerId` und die 1-basierte
 `selectedTargetIcePosition`; der Formatter verwendet diese gebundene Position
@@ -438,7 +443,11 @@ deren Rahmen. Die freiwillige zusätzliche Begegnungssubroutine
 der Tooltip und der zugängliche Buttonname erklären Dauer, erste Position,
 Programmziel und sofortigen Stärkeverlust vollständig. Das Runfenster und
 der Aktionsbereich verwenden dafür dieselbe Optionspräsentation.
-Der Eisbrecher-Hinweis löst bekannte Quellen über Definitions-ID und
+Für den Runner erscheint der Eisbrecher-Hinweis nur, wenn die angebotene
+Fortsetzung der Begegnung noch Subroutinen auslöst (`unbrokenSubroutineCount`
+größer null) und das Runfenster weder eine Stärke- noch eine Brechaktion
+anbietet. Beim Passieren des ICE bleibt der Hinweis aus.
+In der Corp-Sicht löst der Hinweis bekannte Eisbrecher über Definitions-ID und
 Präsentationskatalog in der Kartensprache auf. Unbekannte Karten werden nicht
 aufgelöst. `features/game-board/encounter-choice-presentation.test.tsx`
 prüft diese Darstellung in DE/EN/FR mit nativen und nummerierten Angeboten.

@@ -790,12 +790,18 @@ export function createCorpZoneRuntimeHosts(
         throw new Error("Diese Expose-Ansicht kann nur beendet werden.");
       delete state.pendingChoice;
       state.activeSide = "runner";
+      const context = installedCorpCardServerContext(state, targetCardId);
+      if (!context) throw Error("expose_review_target_position_missing");
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         hiddenZoneBarrier: true,
         hiddenZoneAction: "expose_installed_card_finish",
         sourceCardId,
         sourceDefinitionId,
+        publicRevealDefinitionId: deps.definitionFor(state, targetCardId).id,
+        exposedServerId: context.server.id,
+        exposedArea: context.area,
+        exposedIndex: context.index,
       };
       return;
     }

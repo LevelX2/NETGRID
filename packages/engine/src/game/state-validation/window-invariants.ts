@@ -1,4 +1,8 @@
 import {
+  reserveTradeBinding,
+  RESERVE_TRADE_CHOICE,
+} from "../install/reserve-trade-state";
+import {
   ON_PLAY_TAG_CHOICE,
   runnerOnPlayBinding,
   runnerOnPlayTagMaximum,
@@ -112,6 +116,34 @@ export function validatePendingDrawAndPayment(
     }
   } else if (state.pendingChoice?.source === ON_PLAY_TAG_CHOICE) {
     errors.push("Runner tag-removal choice requires its on-play continuation.");
+  }
+  const trade = state.pendingRunnerReserveTrade;
+  if (trade) {
+    try {
+      reserveTradeBinding(state);
+    } catch {
+      errors.push(
+        "Reserve trade requires its current source, target and turn binding.",
+      );
+    }
+    if (
+      trade.stage === "choosing" &&
+      (state.pendingChoice?.source !== RESERVE_TRADE_CHOICE ||
+        state.pendingChoice.sourceCardInstanceId !== trade.sourceCardId ||
+        state.pendingChoice.minSelections !== 1 ||
+        state.pendingChoice.maxSelections !== 1)
+    )
+      errors.push("Reserve trade requires its current mandatory choice.");
+    if (
+      trade.stage === "installing" &&
+      (!trade.installAction ||
+        !trade.normalInstallActionId ||
+        trade.installAction.payload?.reserveTradeOriginActionId !==
+          trade.originActionId)
+    )
+      errors.push("Reserve trade requires its bound installation.");
+  } else if (state.pendingChoice?.source === RESERVE_TRADE_CHOICE) {
+    errors.push("Reserve trade choice requires its continuation.");
   }
   const drawInstall = state.pendingRunnerDrawInstall;
   if (drawInstall) {

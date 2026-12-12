@@ -1,4 +1,7 @@
-import { runnerProgramReserveProfile } from "./runner-canonical-hint-semantics";
+import {
+  runnerProgramReserveProfile,
+  runnerSparePartMemoryProfile,
+} from "./runner-canonical-hint-semantics";
 import type { CardDefinitionId } from "@netgrid/shared";
 import { ORIGINALSET_V1_CARD_IDS } from "@netgrid/catalog";
 import { listPlanningCardsWithFacts } from "@netgrid/cards/planning";
@@ -210,8 +213,7 @@ describe("generic typed CardSpec AI translators", () => {
     const actual = actualHint(152);
     expect(actual.effects).toContainEqual(expected);
     expect(
-      buildActionCardSemanticProfilesByDefinitionId()[152]
-        ?.functionalEffects,
+      buildActionCardSemanticProfilesByDefinitionId()[152]?.functionalEffects,
     ).toContainEqual(expected);
     expect(actual.functionSignals).toEqual(
       expect.arrayContaining([
@@ -219,9 +221,8 @@ describe("generic typed CardSpec AI translators", () => {
         "risk.random_outcome",
       ]),
     );
-    const engine = listPlanningCardsWithFacts().find(
-      (e) => e.facts.id === 152,
-    )!.planning.engine;
+    const engine = listPlanningCardsWithFacts().find((e) => e.facts.id === 152)!
+      .planning.engine;
     expect(
       syntheticHint({ virusCounter: engine.virusCounter }, { type: "program" })
         .effects,
@@ -250,9 +251,7 @@ describe("generic typed CardSpec AI translators", () => {
       target: "run.expose_approached_ice_before_rez",
       finite: true,
     };
-    expect(actualHint(162).effects).toContainEqual(
-      expected,
-    );
+    expect(actualHint(162).effects).toContainEqual(expected);
     const effect = {
       kind: "make_run",
       target: { kind: "chosen_server" },
@@ -357,9 +356,7 @@ describe("generic typed CardSpec AI translators", () => {
   });
 
   it("binds Batch 9 rez and targeted-bypass choices to their mechanical owners", () => {
-    const sandstorm = deriveCardSpecAiHint(
-      targetAnnotatedEntry(94),
-    );
+    const sandstorm = deriveCardSpecAiHint(targetAnnotatedEntry(94));
     expect(sandstorm.targetProfiles).toContainEqual(
       expect.objectContaining({
         purpose: "choose_paid_end_the_run_subroutine_count",
@@ -370,9 +367,7 @@ describe("generic typed CardSpec AI translators", () => {
       }),
     );
 
-    const socialEngineering = deriveCardSpecAiHint(
-      targetAnnotatedEntry(323),
-    );
+    const socialEngineering = deriveCardSpecAiHint(targetAnnotatedEntry(323));
     expect(socialEngineering.targetProfiles).toContainEqual(
       expect.objectContaining({
         purpose: "bypass_chosen_ice",
@@ -385,9 +380,7 @@ describe("generic typed CardSpec AI translators", () => {
   });
 
   it("keeps multiple actor-private choices bound to their own capability", () => {
-    const ronin = deriveCardSpecAiHint(
-      targetAnnotatedEntry(387),
-    );
+    const ronin = deriveCardSpecAiHint(targetAnnotatedEntry(387));
 
     expect(ronin.targetProfiles).toEqual(
       expect.arrayContaining([
@@ -406,9 +399,7 @@ describe("generic typed CardSpec AI translators", () => {
   });
 
   it("treats an own-stack program search as controller-known selection", () => {
-    const shortCircuit = deriveCardSpecAiHint(
-      targetAnnotatedEntry(389),
-    );
+    const shortCircuit = deriveCardSpecAiHint(targetAnnotatedEntry(389));
 
     expect(shortCircuit.targetProfiles).toContainEqual({
       schemaVersion: "target-profile-v1",
@@ -426,9 +417,7 @@ describe("generic typed CardSpec AI translators", () => {
   });
 
   it("binds Reconnaissance rez-credit planning to the chosen run server", () => {
-    const reconnaissance = deriveCardSpecAiHint(
-      targetAnnotatedEntry(178),
-    );
+    const reconnaissance = deriveCardSpecAiHint(targetAnnotatedEntry(178));
 
     expect(reconnaissance.targetProfiles).toContainEqual({
       schemaVersion: "target-profile-v1",
@@ -470,8 +459,7 @@ describe("generic typed CardSpec AI translators", () => {
     );
 
     const entry = listPlanningCardsWithFacts().find(
-      (candidate) =>
-        candidate.facts.id === 396,
+      (candidate) => candidate.facts.id === 396,
     );
     if (entry === undefined) throw new Error("missing_top_runners_conference");
     const withoutRunStartTrash = deriveCardSpecAiHint({
@@ -665,9 +653,7 @@ describe("generic typed CardSpec AI translators", () => {
     );
     expect(directTraceNodes).toBe(32);
     expect(dynamicTraceCards).toHaveLength(1);
-    expect(dynamicTraceCards[0]?.facts.id).toBe(
-      84,
-    );
+    expect(dynamicTraceCards[0]?.facts.id).toBe(84);
     expect(
       new Set([
         ...directTraceCards.map((entry) => entry.facts.id),
@@ -878,10 +864,7 @@ describe("generic typed CardSpec AI translators", () => {
   });
 
   it("projects Baedeker and Back Door trace-link windows from typed effects", () => {
-    for (const cardId of [
-      215,
-      364,
-    ]) {
+    for (const cardId of [215, 364]) {
       const hint = actualHint(cardId);
       expect(hint.effects).toEqual(
         expect.arrayContaining([
@@ -1007,9 +990,7 @@ describe("generic typed CardSpec AI translators", () => {
         purpose: "choose_server_for_revealed_ice_install",
       }),
     );
-    expect(
-      hintFor(431).targetProfiles,
-    ).toContainEqual(
+    expect(hintFor(431).targetProfiles).toContainEqual(
       expect.objectContaining({
         kind: "use_target",
         timing: "corp_rez_window",
@@ -1111,10 +1092,7 @@ describe("generic typed CardSpec AI translators", () => {
         289,
         { kind: "use_target", timing: "on_play", targetType: "installed_ice" },
       ],
-      [
-        312,
-        { kind: "use_target", timing: "on_play", targetType: "card" },
-      ],
+      [312, { kind: "use_target", timing: "on_play", targetType: "card" }],
       [
         343,
         {
@@ -1123,18 +1101,12 @@ describe("generic typed CardSpec AI translators", () => {
           targetType: "program",
         },
       ],
-      [
-        501,
-        { kind: "install_target", timing: "on_play", targetType: "card" },
-      ],
+      [501, { kind: "install_target", timing: "on_play", targetType: "card" }],
       [
         506,
         { kind: "use_target", timing: "on_play", targetType: "ice_position" },
       ],
-      [
-        510,
-        { kind: "use_target", timing: "on_play", targetType: "card" },
-      ],
+      [510, { kind: "use_target", timing: "on_play", targetType: "card" }],
       [
         528,
         {
@@ -1150,18 +1122,20 @@ describe("generic typed CardSpec AI translators", () => {
       ).toContainEqual(expect.objectContaining(expected));
 
     expect(
-      deriveCardSpecAiHint(
-        targetAnnotatedEntry(258),
-      ).targetProfiles?.filter((profile) => "schemaVersion" in profile),
+      deriveCardSpecAiHint(targetAnnotatedEntry(258)).targetProfiles?.filter(
+        (profile) => "schemaVersion" in profile,
+      ),
     ).toHaveLength(1);
     expect(
-      deriveCardSpecAiHint(targetAnnotatedEntry(256))
-        .targetProfiles,
+      deriveCardSpecAiHint(targetAnnotatedEntry(256)).targetProfiles,
     ).toBeUndefined();
   });
 
   it("rejects near-matching target families without the exact typed owner kind", () => {
-    const forged = (cardId: CardDefinitionId, engine: Record<string, unknown>) => {
+    const forged = (
+      cardId: CardDefinitionId,
+      engine: Record<string, unknown>,
+    ) => {
       const entry = targetAnnotatedEntry(cardId);
       return () =>
         deriveCardSpecAiHint({
@@ -1177,8 +1151,7 @@ describe("generic typed CardSpec AI translators", () => {
       forged(134, {
         abilities: [
           {
-            ...targetAnnotatedEntry(134)
-              .planning.engine.abilities?.[0],
+            ...targetAnnotatedEntry(134).planning.engine.abilities?.[0],
             effects: [{ kind: "trash_own_rezzed_ice_for_credits_like" }],
           },
         ],
@@ -1187,8 +1160,8 @@ describe("generic typed CardSpec AI translators", () => {
     expect(
       forged(287, {
         restrictedHostedCreditSource: {
-          ...targetAnnotatedEntry(287)
-            .planning.engine.restrictedHostedCreditSource,
+          ...targetAnnotatedEntry(287).planning.engine
+            .restrictedHostedCreditSource,
           usableFor: ["play_events"],
         },
       }),
@@ -1196,8 +1169,7 @@ describe("generic typed CardSpec AI translators", () => {
     expect(
       forged(258, {
         virusCounter: {
-          ...targetAnnotatedEntry(258).planning.engine
-            .virusCounter,
+          ...targetAnnotatedEntry(258).planning.engine.virusCounter,
           addOnSuccessfulRun: {
             server: "any",
             counterScope: { kind: "source_card" },
@@ -1579,9 +1551,7 @@ describe("generic typed CardSpec AI translators", () => {
   });
 
   it("binds Batch 12 target semantics to the real choice owners", () => {
-    const tesseract = deriveCardSpecAiHint(
-      targetAnnotatedEntry(582),
-    );
+    const tesseract = deriveCardSpecAiHint(targetAnnotatedEntry(582));
     expect(tesseract.targetProfiles).toContainEqual(
       expect.objectContaining({
         purpose: "add_etr_subroutine_to_fort_ice",
@@ -1601,9 +1571,7 @@ describe("generic typed CardSpec AI translators", () => {
       }),
     );
 
-    const syd = deriveCardSpecAiHint(
-      targetAnnotatedEntry(134),
-    );
+    const syd = deriveCardSpecAiHint(targetAnnotatedEntry(134));
     expect(syd.targetProfiles).toContainEqual(
       expect.objectContaining({
         purpose: "trash_rezzed_ice_for_credit_cashout",
@@ -1615,13 +1583,10 @@ describe("generic typed CardSpec AI translators", () => {
     );
 
     expect(
-      deriveCardSpecAiHint(
-        targetAnnotatedEntry(42),
-      ).targetProfiles,
+      deriveCardSpecAiHint(targetAnnotatedEntry(42)).targetProfiles,
     ).toBeUndefined();
     expect(
-      deriveCardSpecAiHint(targetAnnotatedEntry(244))
-        .targetProfiles,
+      deriveCardSpecAiHint(targetAnnotatedEntry(244)).targetProfiles,
     ).toBeUndefined();
   });
 
@@ -1638,9 +1603,7 @@ describe("generic typed CardSpec AI translators", () => {
     );
     expect(chihuahua.functionSignals).not.toContain("tax.runner_persistent");
 
-    const skalderviken = actualHint(
-      553,
-    );
+    const skalderviken = actualHint(553);
     expect(skalderviken.functionSignals).toContain("economy.rez_discount");
     expect(skalderviken.tacticSignals).toContain("ice.corp_rez_discount");
     expect(skalderviken.tacticSignals).not.toContain("tax.ice");
@@ -1664,30 +1627,16 @@ describe("generic typed CardSpec AI translators", () => {
       return deriveCardSpecAiHint(entry);
     };
 
-    expect(fullHint(66).strategyAnchors).toEqual([
-      "corp.overadvance_value",
-    ]);
-    expect(fullHint(43).strategyAnchors).toEqual([
-      "runner.interface_closeout",
-    ]);
+    expect(fullHint(66).strategyAnchors).toEqual(["corp.overadvance_value"]);
+    expect(fullHint(43).strategyAnchors).toEqual(["runner.interface_closeout"]);
     expect(fullHint(293).strategyAnchors).toEqual([
       "runner.interface_closeout",
     ]);
-    expect(
-      fullHint(579).strategyAnchors,
-    ).toBeUndefined();
-    expect(fullHint(317).planRoles).toContain(
-      "hq_credit_denial",
-    );
-    expect(fullHint(354).planRoles).not.toContain(
-      "build_rig",
-    );
-    expect(fullHint(244).planRoles).toContain(
-      "information_tool",
-    );
-    expect(
-      fullHint(134).strategyAnchors,
-    ).toBeUndefined();
+    expect(fullHint(579).strategyAnchors).toBeUndefined();
+    expect(fullHint(317).planRoles).toContain("hq_credit_denial");
+    expect(fullHint(354).planRoles).not.toContain("build_rig");
+    expect(fullHint(244).planRoles).toContain("information_tool");
+    expect(fullHint(134).strategyAnchors).toBeUndefined();
   });
 
   it("keeps Batch 14 choices on their actual target and information boundary", () => {
@@ -1700,9 +1649,7 @@ describe("generic typed CardSpec AI translators", () => {
     };
 
     expect(fullHint(238).targetProfiles).toBeUndefined();
-    expect(
-      fullHint(143).targetProfiles,
-    ).toBeUndefined();
+    expect(fullHint(143).targetProfiles).toBeUndefined();
 
     expect(fullHint(213).targetProfiles).toContainEqual(
       expect.objectContaining({
@@ -1711,9 +1658,7 @@ describe("generic typed CardSpec AI translators", () => {
         hiddenInfoPolicy: "public_or_controller_known_only",
       }),
     );
-    expect(
-      fullHint(311).targetProfiles,
-    ).toContainEqual(
+    expect(fullHint(311).targetProfiles).toContainEqual(
       expect.objectContaining({
         kind: "use_target",
         timing: "on_play",
@@ -1722,10 +1667,7 @@ describe("generic typed CardSpec AI translators", () => {
       }),
     );
 
-    for (const cardId of [
-      102,
-      91,
-    ])
+    for (const cardId of [102, 91])
       expect(fullHint(cardId).targetProfiles).toContainEqual(
         expect.objectContaining({
           purpose: "move_mobile_ice_within_current_fort",
@@ -1751,12 +1693,7 @@ describe("generic typed CardSpec AI translators", () => {
       owner: "corp.score_agenda",
     });
 
-    for (const cardId of [
-      127,
-      501,
-      129,
-      186,
-    ]) {
+    for (const cardId of [127, 501, 129, 186]) {
       const profile = fullHint(cardId).targetProfiles?.[0];
       expect(
         profile !== undefined && "avoid" in profile ? profile.avoid : [],
@@ -1764,9 +1701,7 @@ describe("generic typed CardSpec AI translators", () => {
     }
 
     expect(
-      fullHint(
-        186,
-      ).actionCapabilitySemantics?.find(
+      fullHint(186).actionCapabilitySemantics?.find(
         (semantics) => semantics.capabilityKey === "search_install_program",
       )?.effects,
     ).toContainEqual(
@@ -1923,13 +1858,7 @@ describe("generic typed CardSpec AI translators", () => {
       ]),
     );
 
-    for (const cardId of [
-      102,
-      91,
-      17,
-      143,
-      129,
-    ])
+    for (const cardId of [102, 91, 17, 143, 129])
       expect(fullHint(cardId).strategyAnchors).toBeUndefined();
   });
 
@@ -1942,12 +1871,8 @@ describe("generic typed CardSpec AI translators", () => {
       return deriveCardSpecAiHint(entry);
     };
 
-    expect(
-      fullHint(195).targetProfiles,
-    ).toBeUndefined();
-    expect(
-      fullHint(292).targetProfiles,
-    ).toContainEqual(
+    expect(fullHint(195).targetProfiles).toBeUndefined();
+    expect(fullHint(292).targetProfiles).toContainEqual(
       expect.objectContaining({
         purpose: "successful_hq_run_rezzed_ice_trash",
         targetType: "installed_ice",
@@ -1955,10 +1880,7 @@ describe("generic typed CardSpec AI translators", () => {
       }),
     );
 
-    for (const cardId of [
-      504,
-      516,
-    ]) {
+    for (const cardId of [504, 516]) {
       const hint = fullHint(cardId);
       expect(hint.targetProfiles).toContainEqual(
         expect.objectContaining({
@@ -1973,16 +1895,11 @@ describe("generic typed CardSpec AI translators", () => {
       });
     }
 
-    expect(
-      fullHint(559).actionPlanOwnerBindings,
-    ).toContainEqual({
+    expect(fullHint(559).actionPlanOwnerBindings).toContainEqual({
       capabilityKey: "abilities_activated_corp_main_move_advancement_counters",
       owner: "corp.score_agenda",
     });
-    for (const cardId of [
-      527,
-      511,
-    ])
+    for (const cardId of [527, 511])
       expect(fullHint(cardId).targetProfiles).toContainEqual(
         expect.objectContaining({
           targetType: "card",
@@ -2073,4 +1990,34 @@ describe("generic typed CardSpec AI translators", () => {
       }),
     );
   });
+});
+
+it("carries independent spare type, action price and memory bonus through the shared semantic profile", () => {
+  for (const target of ["hardware", "program"] as const)
+    for (const actions of [1, 2])
+      for (const memoryBonus of [1, 3]) {
+        const hint = syntheticHint(
+          {
+            runnerSparePartMemory: {
+              capabilityKey: "heap_spare_part_memory",
+              addressability: ["plan", "action", "quote", "debug"],
+              timing: "owner_main_outside_run",
+              fromZone: "heap",
+              target,
+              capacity: 1,
+              actions,
+              memoryBonus,
+              onSourceLeave: "return_to_heap",
+              visibility: "public",
+            },
+          },
+          { type: "hardware" },
+        );
+        expect(runnerSparePartMemoryProfile(hint)).toEqual({
+          capabilityKey: "heap_spare_part_memory",
+          target,
+          actions,
+          memoryBonus,
+        });
+      }
 });

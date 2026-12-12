@@ -1,3 +1,4 @@
+import { trashEmptyCorpCreditSources } from "../../ability-engine/hosted-credit-checkpoint";
 import { trashEmptyStrengthCounterSources } from "../counters/empty-strength-counter-sources";
 import { movePastCurrentIce } from "../run/run-movement";
 import { rezCard } from "../rez/rez-card";
@@ -8,6 +9,7 @@ import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
 import { resumeRunnerOnPlay } from "../../ability-engine/runner-onplay-continuation";
+import { resumeUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import * as runtimePorts from "./runtime-port-bindings";
 import {
@@ -436,8 +438,13 @@ export function configureActionRuntimeBootstrap({
       },
       installCorpRootForQuote: (state, action) =>
         installCard(runtimePorts.installCardHost(state), action),
-      rezCorpRootForQuote: (state, sourceId) => {
-        rezCard(runtimePorts.rezCardHost(state), sourceId, true, undefined, {
+      rezCorpIceForQuote: (state, sourceId, action) => {
+        rezCard(runtimePorts.rezCardHost(state), sourceId, false, action, {
+          runContinuation: "none",
+        });
+      },
+      rezCorpRootForQuote: (state, sourceId, action) => {
+        rezCard(runtimePorts.rezCardHost(state), sourceId, true, action, {
           runContinuation: "none",
         });
       },
@@ -490,6 +497,11 @@ export function configureActionRuntimeBootstrap({
             state,
             legalAction,
           );
+        trashEmptyCorpCreditSources(
+          cardImplementationRuntimeDeps,
+          state,
+          legalAction,
+        );
         trashEmptyStrengthCounterSources(
           state,
           legalAction,
@@ -532,6 +544,28 @@ export function configureActionRuntimeBootstrap({
           !state.replacementWindow
         )
           delete state.runnerTurnFlags?.currentRunnerActionOrdinal;
+        if (
+          state.pendingRunnerReserveTrade?.stage === "complete" &&
+          !state.pendingChoice &&
+          !state.eventModificationWindow &&
+          !state.replacementWindow &&
+          !state.runnerDrawSequence &&
+          !state.pendingAddTagContinuation
+        ) {
+          delete state.pendingRunnerReserveTrade;
+          const effects: import("@netgrid/shared").ResolvedGameEffect[] = [];
+          runtimePorts.applyRunnerStartOfTurnEffects(
+            state,
+            effects,
+            "after_delayed_install_choice",
+          );
+          runtimePorts.appendResolvedEffectsToPayload(legalAction, effects);
+        }
+        if (state.corpUpgradeExchange)
+          resumeUpgradeExchange(
+            runtimePorts.installCardHost(state),
+            legalAction,
+          );
         if (state.hqUpgradeInstallSequence)
           resumeHqUpgradeInstall(
             runtimePorts.installCardHost(state),

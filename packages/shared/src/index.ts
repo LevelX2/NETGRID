@@ -27,6 +27,7 @@ export {
   CORP_FORT_RUN_REZ_SUPPORT_QUOTE_SCHEMA_VERSION,
   CORP_FORT_RUN_REZ_SUPPORT_KIND,
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  CORP_FORT_RUN_ICE_RESERVE_KIND,
   type CorpSuccessfulRunInterventionKind,
   corpSuccessfulRunInterventionSource,
   readCorpSuccessfulRunInterventionSource,
@@ -233,6 +234,7 @@ export {
   type PublicResolvedGameEffect,
   isPublicResolvedGameEffectId,
   type PublicCreditChange,
+  type PublicIceMeasurementChange,
   type PublicCreditGainWindow,
   type PublicEventPayload,
   type PublicGameEvent,
@@ -262,6 +264,7 @@ export type {
   TemporaryProgramInstallReturn,
   AdvancementDistributionParameters,
   ChoiceRequest,
+  CardEffectDiscardContinuation,
   ChoiceContinuation,
   PendingChoice,
 } from "./pending-choices";
@@ -307,6 +310,7 @@ export type {
   RunnerDrawSequence,
   TagAvoidanceDrawFrame,
   CardCreditGainContinuation,
+  PreparedIceEncounter,
   PendingAddTagContinuation,
   HqInstallRezSequenceState,
   RunnerDelayedEffectInstance,
@@ -389,6 +393,8 @@ export type {
   RunnerDamageFundingResponse,
 } from "./runner-self-damage-economy-quote";
 export type { RunnerProgramPreservationQuote } from "./runner-program-preservation-quote";
+export { readCorpStoredAccessLimitQuote } from "./corp-stored-access-limit-quote";
+export type { CorpStoredAccessLimitQuote } from "./corp-stored-access-limit-quote";
 export type {
   RunnerTagCreditExchangeQuote,
   RunnerTagCreditExchangeBudget,
@@ -630,6 +636,10 @@ export type {
 export type { CorpDrawHorizonQuote } from "./corp-draw-horizon";
 export type { CorpActivatedDrawQuote } from "./corp-activated-draw-quote";
 export type { RunnerNormalMaintenancePreparationQuote } from "./runner-normal-maintenance-preparation-quote";
+export type {
+  RunnerInstallationRewardOption,
+  RunnerInstallationRewardQuote,
+} from "./runner-installation-reward-quote";
 export type {
   RunnerMaintenanceFundingOption,
   RunnerMaintenanceDiscountOption,
@@ -3525,6 +3535,7 @@ export type {
   VisiblePrintedTraceResponse,
 } from "./printed-subroutine-mode-quote";
 
+export type { CorpIceReserveQuote } from "./corp-ice-reserve-quote";
 export type {
   CorpRootToHqQuote,
   CorpRootAccessRemovalBudget,

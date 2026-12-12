@@ -329,6 +329,42 @@ export function applyPublicRunContinuationContext(
   }
   const rootChoice = state.pendingChoice;
   if (
+    rootChoice?.source === "successful_run.corp_stored_access_limit" &&
+    rootChoice.stateVersion === state.stateVersion
+  ) {
+    const m = rootChoice.options[0]?.metadata;
+    if (
+      !isCardDefinitionId(rootChoice.sourceCardDefinitionId) ||
+      typeof m?.amount !== "number" ||
+      !Number.isSafeInteger(m.amount) ||
+      m.amount < 1 ||
+      (m.targetServerId !== "hq" && m.targetServerId !== "rd")
+    )
+      throw Error("public_stored_access_limit_offer_invalid");
+    context.storedAccessLimitOpenedDefinitionId =
+      rootChoice.sourceCardDefinitionId;
+    context.storedAccessLimitOpenedServerId = m.targetServerId;
+    context.storedAccessLimitOpenedMaximum = m.amount;
+  }
+  if (typeof payload?.storedAccessLimitUsed === "boolean") {
+    if (
+      !isCardDefinitionId(payload.storedAccessLimitSourceDefinitionId) ||
+      typeof payload.storedAccessLimitMaximum !== "number" ||
+      !Number.isSafeInteger(payload.storedAccessLimitMaximum) ||
+      payload.storedAccessLimitMaximum < 1 ||
+      (payload.storedAccessLimitServerId !== "hq" &&
+        payload.storedAccessLimitServerId !== "rd")
+    )
+      throw Error("public_stored_access_limit_result_invalid");
+    for (const key of [
+      "storedAccessLimitUsed",
+      "storedAccessLimitSourceDefinitionId",
+      "storedAccessLimitMaximum",
+      "storedAccessLimitServerId",
+    ])
+      context[key] = payload[key]!;
+  }
+  if (
     rootChoice?.source === "successful_run.tag_toll" &&
     rootChoice.stateVersion === state.stateVersion
   ) {

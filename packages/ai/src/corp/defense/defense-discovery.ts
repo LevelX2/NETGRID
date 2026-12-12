@@ -77,7 +77,17 @@ import {
   corpRootToHqPreparationSignal,
   isCorpRootToHqSource,
 } from "./root-to-hq-preparation";
+import {
+  iceReserveProfile,
+  corpIceReservePreparationSignal,
+  corpIceReserveChoiceSignal,
+} from "./ice-reserve";
 import { corpRootToHqSignal } from "./root-to-hq";
+import {
+  isStoredAccessLimitSource,
+  storedAccessLimitSignal,
+  storedAccessLimitPreparationSignal,
+} from "./stored-access-limit";
 import { corpTraceStartBoostSignal } from "./trace-start-boost";
 import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
@@ -202,6 +212,30 @@ export function buildCorpDefenseNeeds({
         return recovery ? [recovery] : [];
       }),
       ...candidates.flatMap((candidate): CorpDefenseSignal[] => {
+        if (
+          iceReserveProfile(candidate.sourceDefinitionId) &&
+          candidate.actionType !== "resolve_choice"
+        ) {
+          const signal = corpIceReservePreparationSignal(
+            input,
+            candidate,
+            scoreProjects,
+            centralDefenseAllocation,
+          );
+          return signal ? [signal] : [];
+        }
+        if (
+          isStoredAccessLimitSource(candidate.sourceDefinitionId) &&
+          ["install_card", "rez_card"].includes(candidate.actionType)
+        ) {
+          const limit = storedAccessLimitPreparationSignal(
+            input,
+            candidate,
+            scoreProjects,
+            centralDefenseAllocation,
+          );
+          return limit ? [limit] : [];
+        }
         if (
           isCorpRootToHqSource(candidate.sourceDefinitionId) &&
           ["install_card", "rez_card", "repair_card"].includes(
@@ -644,6 +678,8 @@ export function buildCorpDefenseNeeds({
         corpTraceStartBoostSignal(input, candidates),
         corpEncounterAugmentationSignal(input, candidates),
         corpRootToHqSignal(input, candidates),
+        corpIceReserveChoiceSignal(input, candidates),
+        storedAccessLimitSignal(input, candidates),
       ].filter((s): s is CorpGenericDefenseSignal => s !== undefined),
       ...corpRestrictedRezDefenseSignals(input, scoreProjects),
       ...defenseDrawSignals,

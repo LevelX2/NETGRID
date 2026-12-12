@@ -47,6 +47,7 @@ export type CardSpecCardImplementation = {
   | "maintenance"
   | "maintenanceEntryCreditReward"
   | "normalMaintenanceReward"
+  | "runnerInstallationReward"
   | "firstDamageReward"
   | "normalAdvanceReward"
   | "modifiers"
@@ -57,7 +58,10 @@ export type CardSpecCardImplementation = {
   | "runnerCounterEffects"
   | "runnerEventLongtail"
   | "runnerEventTargetedEffect"
+  | "corpIceReserve"
   | "runnerProgramReserve"
+  | "runnerSparePartMemory"
+  | "runnerReserveTrade"
   | "runnerProgramSwap"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
@@ -219,6 +223,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "maintenance",
   "maintenanceEntryCreditReward",
   "normalMaintenanceReward",
+  "runnerInstallationReward",
   "firstDamageReward",
   "normalAdvanceReward",
   "modifiers",
@@ -229,7 +234,10 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerCounterEffects",
   "runnerEventLongtail",
   "runnerEventTargetedEffect",
+  "corpIceReserve",
   "runnerProgramReserve",
+  "runnerSparePartMemory",
+  "runnerReserveTrade",
   "runnerProgramSwap",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
