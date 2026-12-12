@@ -1543,7 +1543,8 @@ export type ChoiceOption = {
     /** Corp-private Engine response for an exact temporary HQ encounter. */
     temporaryEncounterBreakQuoteJson?: string;
     targetServerId?: ServerId;
-    /** Zero-based outer installation position in the quoted destination. */
+    /** Zero-based insertion gap in the destination ICE array: 0 is innermost,
+     * the existing ICE count is outermost. Shared by reserve and scored installs. */
     iceInstallIndex?: number;
     targetIcePosition?: number;
     /** Corp-private complete target set for one offered run-start overload. */
@@ -1635,6 +1636,8 @@ export type CorpIceInstallChoiceQuote = {
   definitionId: CardDefinitionId;
   targetServerId: ServerId;
   installCredits: number;
+  /** Explicit zero-based placement; absent means the effect installs outermost. */
+  iceInstallIndex?: number;
   projection: LegalActionPayload;
 };
 
@@ -1673,6 +1676,8 @@ export type ChoiceRequest = {
     sourceServerId?: Exclude<ServerId, "new_remote">;
   };
   corpScoredIceInstall?: {
+    /** Captured before scoring; never recomputed during continuation. */
+    allowAnyPosition: boolean;
     remaining: number;
     usedServerIds: Exclude<ServerId, "new_remote">[];
   };

@@ -84,6 +84,11 @@ export function corpIceInstallChoiceQuote(
     definitionId: card.definitionId,
     targetServerId: targetServerId as ServerId,
     installCredits: installCredits!,
+    ...(option.metadata?.iceInstallIndex === undefined
+      ? {}
+      : {
+          iceInstallIndex: option.metadata.iceInstallIndex,
+        }),
   };
   const run = corpIcePlacementRunProjectionPayload(state, action, binding);
   if (!run) throw Error("corp_ice_install_choice_projection_binding_invalid");

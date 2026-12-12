@@ -807,6 +807,18 @@ export function chronicleEventDetail(
       },
     );
   }
+  if (hidden === "scored_ice_install") {
+    const status = s("scoreBuildStatus");
+    if (status === "choice") return say("scoreIceInstallChoice");
+    if (status === "declined") return say("scoreIceInstallDeclined");
+    if (status === "unavailable") return say("scoreIceInstallUnavailable");
+    if (status === "installed")
+      return say("scoreIceInstalled", {
+        amount: known(n("scoreBuildCreditsPaid")),
+        position: known(n("scoreBuildIcePosition")),
+        server: chronicleServerLabel(s("scoreBuildServerId"), t),
+      });
+  }
   if (hidden === "score_draw_or_install") {
     const status = s("scoreBuildStatus");
     if (status === "choice")

@@ -71,3 +71,31 @@ Es entstehen weder ein neuer Trigger noch eine Karten-Choice.
 Cards-, Engine- und KI-Typprüfung sowie betroffene Register-, Hint-,
 Struktur- und Paketgrenzengates sichern die gemeinsamen Anschlüsse.
 Diese Szenarien sind keine gespielte Balancebewertung.
+
+## Prüfplan: Forschungsbedingte ICE-Position bei Wertung
+
+Vertrag: [ICE-Installationspositionen](../../docs/architecture/card-rules/printed-die-rewards-and-ice-placement.md).
+Der vorhandene `score_install_hq_ice_on_distinct_forts`-Vertrag erhält eine
+positive Kartenanzahl und den optionalen Parameter
+`anyPositionIfPreviouslyScoredSubtype`. Menge und Subtypbedingung sind unabhängig.
+
+| Pfad                                       | Gemeinsamer Owner                                                                                                     | Nachweis                                                                                                                                                                       |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Vorher-Bedingung und Wertung               | `scored-agenda-flow.ts` erfasst Subtypen vor Zonenbewegung und On-Score-Effekten                                      | eigene Forschung, frühere Kopie, fremde/entfernte/nicht passende Agenda, keine Selbstqualifikation                                                                             |
+| Angebot, Kosten und Fortsetzung            | `distinct-fort-ice-install-sequence.ts`, normale Installationskosten und `finalizeCorpIceInstallAfterExternalPayment` | alle Lücken, unveränderte Kosten, null Credits am neuen Fort, Verzicht, fehlendes ICE, Revalidierung, serialisierte Fortsetzung, Replay                                        |
+| Platzierung und vollständige Nachherfakten | `corp-ice-placement.ts`, `corp-ice-install-choice-quote.ts`, `visible-post-rez-run-quote.ts`                          | Position bis zur realen Einfügung; Boreas und Minotaur auf demselben neu abgeleiteten Brett                                                                                    |
+| Native KI-Auswahl                          | `corp.score_agenda` wertet, `corp.defend_servers` bewertet die bestehenden Installationsrouten                        | `packages/ai/src/corp/defense/from-prototype-to-production.native.test.ts`: Kopf, bezahlte Choice, finanzierbarer Verzicht, DTO und Positionsdrift                             |
+| Sicht und Chronik                          | öffentliche Ergebnisprojektion, gemeinsame Choice-/Chronikformatter                                                   | `apps/web/app/from-prototype-to-production-presentation.test.tsx`: Quelle, Fort, Position, Preis und Verzicht in DE/EN/FR, beide Seiten, native/nummerierte Angebote und Panel |
+
+Die Engine-Regressionsdatei liegt unter
+`packages/engine/src/index-tests/maintenance-window/from-prototype-to-production.test.ts`.
+Bestehende Szenarien für An allen Fronten, Bauplan nach Maß und normale
+Positionswahl bleiben Teil der fokussierten gemeinsamen Prüfung.
+Die Zusammenführung mit Reservehalle Delta verwendet denselben nullbasierten
+Einfügeindex in den Optionsmetadaten: innen `0`, außen die bisherige ICE-Anzahl.
+`corpScoredIceInstall` bewahrt unabhängig davon den Vorher-Snapshot und den
+Sequenzfortschritt; `CorpIceInstallChoiceQuote` bindet die gewählte Position
+weiter an Quelle, Option und Version. Die vorhandenen
+`scored-ice-reserve.test.ts`- und `scored-ice-reserve-boundaries.test.ts`-Fälle
+prüfen den äußeren Reserveeinbau samt Rabatt, Zahlung und Fortsetzung.
+Die native KI- und DE/EN/FR-Präsentationsprüfung umfasst beide Kartenpfade.

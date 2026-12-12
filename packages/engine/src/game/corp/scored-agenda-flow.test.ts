@@ -49,6 +49,39 @@ function instance(
   } as unknown as CardInstance;
 }
 
+it.each(["agenda", "asset"] as const)(
+  "captures only agenda subtypes before on-score effects change them (%s)",
+  (type) => {
+    const host = makeHost({
+      legalAction: makeLegalAction(),
+      scoreArea: ["prior"],
+      definitions: { prior: definition(7001, type, "Prior", ["research"]) },
+      instances: {
+        prior: instance("prior", 7001, { side: "corp", zone: "scoreArea" }),
+      },
+      implementations: {
+        1086434461: {
+          kind: "score_install_hq_ice_on_distinct_forts",
+          sourceZone: "hq",
+          maxCards: 1,
+          anyPositionIfPreviouslyScoredSubtype: "research",
+          payNormalInstallCosts: true,
+          visibility: "hidden_info_barrier",
+        },
+      },
+    });
+    let captured: readonly string[] | undefined;
+    host.effects.executeOnScore = () => {
+      host.state.corp.scoreArea = ["agenda_1"];
+    };
+    host.choices.startDistinctFortIceInstall = (_id, before) => {
+      captured = before;
+    };
+    scoreAgenda(host, "agenda_1");
+    expect(captured).toEqual(type === "agenda" ? ["research"] : []);
+  },
+);
+
 function playerAction(optionIds: string[]): PlayerAction {
   return {
     side: "corp",

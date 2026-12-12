@@ -261,11 +261,13 @@ export function matchesPostInstallQuoteBinding(
 }
 
 /** Bind the Engine's placement variant; this does not grant install permission. */
-function expectedPostInstallIce(
+export function expectedPostInstallIce(
   params: PostInstallQuoteBindingInput,
 ): IceIdentity[] | undefined {
   const { action, choiceInstall, currentIce, source } = params;
-  const position = choiceInstall ? undefined : action.payload?.iceInstallIndex;
+  const position = choiceInstall
+    ? choiceInstall.iceInstallIndex
+    : action.payload?.iceInstallIndex;
   const index = position === undefined ? currentIce.length : position;
   if (
     typeof index !== "number" ||

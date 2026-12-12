@@ -9,6 +9,11 @@ Werte und Sprachfassungen führen die jeweiligen aktiven CardSpecs.
 Installationsaktion aus dem eigenen HQ jede der `n + 1` Positionen vor dem
 gewählten Fort. Der nullbasierte `iceInstallIndex` gehört zur angebotenen
 LegalAction und ihrer ID; die Oberfläche zeigt ihn einsbasiert.
+`0` bezeichnet die innerste Einfügelücke, die bisherige ICE-Anzahl die
+äußerste. Dieselbe Bedeutung gilt in `ChoiceOption.metadata.iceInstallIndex`
+für Wertungs- und Reserveinstallationen; eine reine Außeninstallation bindet
+dort die bisherige ICE-Anzahl. Die eigenständige `CorpIceInstallChoiceQuote`
+bindet die Position zusätzlich an Quelle, Option, Aktion und Version.
 Die vorhandenen ICE behalten ihre relative Reihenfolge. Die üblichen
 Installationskosten beziehen sich auf alle bereits installierten ICE,
 unabhängig von der gewählten Einfügeposition. Die Fähigkeit erfordert kein
@@ -31,6 +36,36 @@ bleiben ausdrücklich unbekannt.
 Der neutrale Defense-Leser `post-install-fort-run-quote.ts` prüft die
 gebundene Einfügeposition auch für die nachfolgenden Rezvarianten; er erzeugt
 keine eigene Positionsregel.
+
+## Positionswahl nach einer Wertung
+
+`score_install_hq_ice_on_distinct_forts` installiert optional bis zu
+`maxCards > 0` ICE aus HQ zu normalen Installationskosten ohne Zusatzaktion,
+je eines pro Fort. Der unabhängige optionale Parameter
+`anyPositionIfPreviouslyScoredSubtype` erlaubt alle Einfügepositionen,
+wenn unmittelbar vor der Wertung eine eigene gewertete Agenda mit diesem
+Subtyp vorhanden war. Ohne erfüllte Bedingung bleibt dieser Effekt außen.
+
+`scored-agenda-flow.ts` erfasst die Subtypen vor Zonenbewegung und
+On-Score-Effekten. Die gerade gewertete Agenda zählt nicht; eine vorherige
+Kopie zählt. `distinct-fort-ice-install-sequence.ts` bewahrt das Ergebnis
+im sequenzgebundenen Receipt über alle Choices und Zahlungen. Spätere
+Änderungen des Punktebereichs berechnen diese Bedingung nicht neu.
+Menge und Subtypbedingung bleiben unabhängig. Die allgemeine
+Entwicklungsschwelle bleibt beim vorhandenen Owner `effectiveAgendaDifficulty`:
+Er wendet alle Modifikatoren an und begrenzt das Ergebnis auf null; diese
+Wertungsfähigkeit verändert weder Untergrenze noch Wertungsfenster.
+
+Die normale Installationskostenquote gilt in jeder Position unverändert.
+Der bestehende Installationsowner bezahlt und platziert verdeckt, ohne Rez.
+`CorpIceInstallChoiceQuote` bindet die nullbasierte Position an aktuelle
+Action, Choice, Option, Quelle und Version; nummerierte Angebote zeigen nur
+die einsbasierte Position. Der gemeinsame Fort-/Rez-Produzent
+leitet alle betroffenen Empfänger nach vollständigen Kosten neu ab.
+Defense liest dieselbe Position auch in verschachtelten Rezvarianten.
+Auswahlbeginn, Nichtverfügbarkeit, Verzicht und tatsächliche Installation
+verwenden die gemeinsame öffentliche Ergebnisprojektion mit Agenda,
+Fort, Position und Preis; die ICE-Identität bleibt verborgen.
 
 ## Gedruckter zufälliger Credit- oder Ziehertrag
 

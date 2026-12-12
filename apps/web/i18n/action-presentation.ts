@@ -417,6 +417,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceDrawAmount: "Draw {amount} {cards}",
   choicePromptDrawAmount: "How many cards do you want to draw?",
   choiceReplaceRootPosition: " (replace root card {position})",
+  choiceInstallIcePosition:
+    " (ICE position {position}, counted from the inside)",
   choicePromptCorpArchivesRootRez:
     "Rez the newly installed card at normal cost?",
   choicePromptCorpIceRezPayment:
@@ -1081,6 +1083,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Ein Programm aus deinem Heap für die Installation in einem späteren Zug bereitstellen?",
   choicePromptDrawAmount: "Wie viele Karten möchtest du ziehen?",
   choiceReplaceRootPosition: " (Karte an Root-Position {position} ersetzen)",
+  choiceInstallIcePosition: " (ICE-Position {position}, von innen gezählt)",
   choicePromptCorpArchivesRootRez:
     "Die soeben installierte Karte zu normalen Kosten rezzen?",
   choicePromptCorpIceRezPayment:
@@ -1751,6 +1754,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Préparer un programme de votre pile de défausse pour une installation lors d’un prochain tour ?",
   choicePromptDrawAmount: "Combien de cartes voulez-vous piocher ?",
   choiceReplaceRootPosition: " (remplacer la carte à la position {position})",
+  choiceInstallIcePosition: " (position GLACE {position}, depuis l’intérieur)",
   choicePromptCorpArchivesRootRez:
     "Activer la carte qui vient d'être installée à son coût normal ?",
   choicePromptCorpIceRezPayment:
