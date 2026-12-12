@@ -233,15 +233,20 @@ export type CardMechanicalDefinition = {
     onSourceLeave: "return_to_heap";
     visibility: "public";
   };
-  /** An open spare is sold, installed or returned at the next owner turn start. */
+  /** Open spare with independent acquisition cost and next-turn settlement options. */
   runnerReserveTrade?: {
     timing: "owner_main_outside_run";
-    fromZone: "grip";
+    fromZone: "grip" | "heap";
+    /** Optional cost: trash one different card of this subtype from the grip. */
+    trashGripSubtype?: string;
     target: readonly ("program" | "hardware")[];
     capacity: 1;
     actions: number;
     resolveAt: "next_owner_turn_start";
-    saleCredits: number;
+    /** null disables selling; zero is a legal sale with no base income. */
+    saleCredits: number | null;
+    /** Omitted: return to grip. Present: keep the spare for a later owner turn. */
+    retainOnDecline?: true;
     installDiscount: number;
     installActions: 0;
     onSourceLeave: "return_to_heap";

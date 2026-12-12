@@ -19,6 +19,7 @@ export function publicProgramReserveChanges(
       status !== "declined" &&
       status !== "installed" &&
       status !== "sold" &&
+      status !== "kept" &&
       status !== "reclaimed"
     )
       throw Error("program_reserve_public_status_invalid");
@@ -43,6 +44,10 @@ export function publicProgramReserveChanges(
         : status === "sold"
           ? { credits: p.reserveTradeCreditsGained as number }
           : {}),
+      ...(typeof p.reserveTradeMaterialDefinitionId === "number" &&
+      status === "prepared"
+        ? { materialDefinitionId: p.reserveTradeMaterialDefinitionId }
+        : {}),
       ...(typeof p.reserveTradeActionsPaid === "number"
         ? { actions: p.reserveTradeActionsPaid }
         : {}),

@@ -275,6 +275,13 @@ export function deriveCardSpecAiHint(
             target: [...reserveTrade.target],
             actions: reserveTrade.actions,
             saleCredits: reserveTrade.saleCredits,
+            fromZone: reserveTrade.fromZone,
+            ...(reserveTrade.trashGripSubtype === undefined
+              ? {}
+              : { trashGripSubtype: reserveTrade.trashGripSubtype }),
+            ...(reserveTrade.retainOnDecline
+              ? { retainOnDecline: true as const }
+              : {}),
             installDiscount: reserveTrade.installDiscount,
           },
         }

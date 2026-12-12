@@ -21,6 +21,7 @@ import {
 
 function sell(state: GameState) {
   const { pending, rule } = reserveTradeBinding(state);
+  if (rule.saleCredits === null) throw Error("reserve_trade_sale_disabled");
   removeFromAllZones(state, pending.targetCardId);
   ensureSpecialZones(state).removedFromGame.push(pending.targetCardId);
   state.cardInstances[pending.targetCardId]!.zone = {
@@ -61,6 +62,7 @@ export function openReserveTrade(
   if (state.pendingChoice || state.pendingRunnerReserveTrade)
     throw Error("reserve_trade_window_occupied");
   const b = cardReserveBinding(state, targetId)!;
+  if (!("saleCredits" in b.rule)) throw Error("reserve_trade_rule_missing");
   const choiceId = `${RESERVE_TRADE_CHOICE}:${sourceId}:${state.stateVersion + 1}`;
   state.pendingRunnerReserveTrade = {
     sourceCardId: sourceId,
@@ -72,7 +74,8 @@ export function openReserveTrade(
     originActionId: choiceId,
     stage: "choosing",
   };
-  const saleCredits = sell(cloneGameStateForAction(state));
+  const saleCredits =
+    b.rule.saleCredits === null ? null : sell(cloneGameStateForAction(state));
   const actions = runnerReserveTradeInstallActions(state, targetId);
   const targetDefinitionId = state.cardInstances[targetId]!.definitionId;
   const poolCost = (action: LegalAction) => {
@@ -102,22 +105,26 @@ export function openReserveTrade(
     presentationKey: "reserve_trade",
     side: "runner",
     kind: "select_option",
-    prompt: "Ersatzteil verkaufen, installieren oder zurücknehmen",
+    prompt: "Über das Ersatzteil entscheiden",
     minSelections: 1,
     maxSelections: 1,
     stateVersion: state.stateVersion + 1,
     visibility: "public",
     options: [
-      {
-        id: "sell",
-        value: targetId,
-        label: "Verkaufen",
-        metadata: {
-          optionKind: "sell",
-          targetDefinitionId,
-          creditAmount: saleCredits,
-        },
-      },
+      ...(saleCredits === null
+        ? []
+        : [
+            {
+              id: "sell",
+              value: targetId,
+              label: "Verkaufen",
+              metadata: {
+                optionKind: "sell",
+                targetDefinitionId,
+                creditAmount: saleCredits,
+              },
+            },
+          ]),
       ...actions.map((a) => ({
         id: `install:${a.actionId}`,
         value: targetId,
@@ -134,10 +141,13 @@ export function openReserveTrade(
         },
       })),
       {
-        id: "return",
+        id: b.rule.retainOnDecline ? "keep" : "return",
         value: targetId,
-        label: "Auf die Hand nehmen",
-        metadata: { optionKind: "return", targetDefinitionId },
+        label: b.rule.retainOnDecline ? "Liegen lassen" : "Auf die Hand nehmen",
+        metadata: {
+          optionKind: b.rule.retainOnDecline ? "keep" : "return",
+          targetDefinitionId,
+        },
       },
     ],
   };
@@ -150,7 +160,7 @@ export function resolveReserveTrade(
   player: PlayerAction,
 ) {
   const { state } = host;
-  const { pending } = reserveTradeBinding(state);
+  const { pending, rule } = reserveTradeBinding(state);
   const choice = state.pendingChoice;
   const selected = selectedChoiceIds(player.selectedChoices);
   if (
@@ -169,11 +179,17 @@ export function resolveReserveTrade(
     (o) => o.id === selected[0] && o.value === pending.targetCardId,
   );
   if (!option) throw Error("reserve_trade_option_changed");
-  if (option.id === "sell" || option.id === "return") {
+  if (option.id === "sell" || option.id === "return" || option.id === "keep") {
+    if (
+      (option.id === "sell" && rule.saleCredits === null) ||
+      (option.id === "keep" && !rule.retainOnDecline) ||
+      (option.id === "return" && rule.retainOnDecline)
+    )
+      throw Error("reserve_trade_result_changed");
     delete state.pendingChoice;
     let gained: number | undefined;
     if (option.id === "sell") gained = sell(state);
-    else {
+    else if (option.id === "return") {
       removeFromAllZones(state, pending.targetCardId);
       state.runner.grip.push(pending.targetCardId);
       const target = state.cardInstances[pending.targetCardId]!;
@@ -184,7 +200,12 @@ export function resolveReserveTrade(
     pending.stage = "complete";
     action.payload = {
       ...action.payload,
-      programReserveStatus: option.id === "sell" ? "sold" : "reclaimed",
+      programReserveStatus:
+        option.id === "sell"
+          ? "sold"
+          : option.id === "keep"
+            ? "kept"
+            : "reclaimed",
       programReserveSourceDefinitionId: pending.sourceDefinitionId,
       programReserveTargetDefinitionId: pending.targetDefinitionId,
       ...(gained === undefined ? {} : { reserveTradeCreditsGained: gained }),

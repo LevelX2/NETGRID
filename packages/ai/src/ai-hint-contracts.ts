@@ -26,7 +26,10 @@ export type AiCardHint = AiHintOntologyExtension & {
     capabilityKey: Parameters<typeof canonicalCapabilityId>[1];
     target: readonly ("program" | "hardware")[];
     actions: number;
-    saleCredits: number;
+    saleCredits: number | null;
+    fromZone: "grip" | "heap";
+    trashGripSubtype?: string;
+    retainOnDecline?: true;
     installDiscount: number;
   };
   sparePartMemory?: {

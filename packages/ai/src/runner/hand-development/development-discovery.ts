@@ -120,7 +120,7 @@ export function buildRunnerCardDevelopmentSignals({
   cardDevelopments: RunnerPlanDomain["developments"];
   developmentFundingNeeds: RunnerCorePlanDomain["fundingNeeds"];
 } {
-  const reserveTrades = runnerReserveTradePreparations(input);
+  const reserveTrades = runnerReserveTradePreparations(input, discardKeepScore);
   const sparePartMemory = runnerSparePartMemoryDevelopments(
     input,
     handDevelopment,
@@ -196,6 +196,7 @@ export function buildRunnerCardDevelopmentSignals({
         input,
         evaluation,
         economy,
+        discardKeepScore,
       );
       const strengthInvestment =
         tradeInvestment ??

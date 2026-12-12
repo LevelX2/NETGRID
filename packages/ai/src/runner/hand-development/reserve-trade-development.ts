@@ -6,6 +6,7 @@ import { runnerPreparedCardNeed } from "./hand-development-evaluation";
 import type { RunnerHandDevelopmentEvaluation } from "./runner-hand-development-types";
 import type { RunnerDevelopmentSignal } from "./development-types";
 import type { RunnerEconomyPosture } from "../../runner-run-target-evaluation";
+import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 
 function surplus(input: AiDecisionInput, card: VisibleCard) {
   const need = runnerPreparedCardNeed({ input }, card);
@@ -14,13 +15,47 @@ function surplus(input: AiDecisionInput, card: VisibleCard) {
     need.developmentRole === "duplicate_or_low_value"
   );
 }
+function productiveReserve(
+  input: AiDecisionInput,
+  target: VisibleCard,
+  profile: NonNullable<ReturnType<typeof runnerReserveTradeProfile>>,
+) {
+  return profile.saleCredits !== null
+    ? surplus(input, target) && profile.saleCredits > profile.actions
+    : !surplus(input, target);
+}
 
-/** Conditional next-turn value belongs to Development, never to today's liquid income.
- * The current hand donor and both preparation actions must be present/funded. */
+function materialTradeValue(
+  input: AiDecisionInput,
+  target: VisibleCard,
+  material: VisibleCard,
+  keepScore: DiscardKeepScorer | undefined,
+) {
+  if (!keepScore) throw Error("reserve_trade_retention_owner_missing");
+  const kept = keepScore(input, material),
+    recovered = keepScore(input, target);
+  if (!Number.isFinite(kept.total) || !Number.isFinite(recovered.total))
+    throw Error("reserve_trade_retention_value_unknown");
+  const need = runnerPreparedCardNeed({ input }, material);
+  if (
+    need.currentNeed === "acute" ||
+    need.currentNeed === "useful_now" ||
+    ["current_plan_route", "support_for_need", "campaign_hold"].includes(
+      kept.planDisposition ?? "",
+    )
+  )
+    return 0;
+  // Same retention owner compares the real lost hand card with the public recovery target.
+  return Math.max(0, recovered.total - kept.total);
+}
+
+/** Development owns material opportunity cost and conditional next-turn demand.
+ * No future price, installation or income is asserted before its actual Engine window. */
 export function assessReserveTradeSource(
   input: AiDecisionInput,
   e: RunnerHandDevelopmentEvaluation,
   economy: RunnerEconomyPosture,
+  keepScore: DiscardKeepScorer | undefined,
 ) {
   const profile = runnerReserveTradeProfile(
     e.definitionId ? AI_HINTS_BY_CARD.get(e.definitionId) : undefined,
@@ -32,10 +67,28 @@ export function assessReserveTradeSource(
       a.type === "install_card" &&
       a.payload?.cardId === e.cardInstanceId,
   );
-  const donor = input.playerView.own.gripOrHq.find(
+  const zone =
+    profile.fromZone === "heap"
+      ? input.playerView.own.heapOrArchives
+      : input.playerView.own.gripOrHq;
+  const target = zone.find(
     (c) =>
-      c.known && profile.target.some((t) => t === c.type) && surplus(input, c),
+      c.known &&
+      profile.target.some((t) => t === c.type) &&
+      productiveReserve(input, c, profile),
   );
+  const material =
+    profile.trashGripSubtype === undefined
+      ? undefined
+      : input.playerView.own.gripOrHq.find(
+          (c) =>
+            c.known &&
+            c.instanceId !== target?.instanceId &&
+            c.instanceId !== e.cardInstanceId &&
+            c.subtypes?.includes(profile.trashGripSubtype!) &&
+            !!target &&
+            materialTradeValue(input, target, c, keepScore) > 0,
+        );
   const existing = input.playerView.own.rig?.some(
     (c) =>
       !c.maintenance &&
@@ -45,10 +98,10 @@ export function assessReserveTradeSource(
   );
   const admitted =
     !!action &&
-    !!donor &&
+    !!target &&
     !existing &&
+    (profile.trashGripSubtype === undefined || !!material) &&
     input.playerView.own.tags === 0 &&
-    profile.saleCredits > profile.actions &&
     input.playerView.own.credits -
       action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) >=
       economy.minimumCreditFloor &&
@@ -60,7 +113,8 @@ export function assessReserveTradeSource(
     priorityClass: "P5" as const,
     evidenceCodes: [
       `reserve_trade_source:${admitted ? "admitted" : "deferred"}`,
-      ...(donor ? [`reserve_trade_donor:${donor.instanceId}`] : []),
+      ...(target ? [`reserve_trade_target:${target.instanceId}`] : []),
+      ...(material ? [`reserve_trade_material:${material.instanceId}`] : []),
       "next_owner_turn_conditional_value",
       "no_current_sale_income",
     ],
@@ -69,31 +123,39 @@ export function assessReserveTradeSource(
 
 export function runnerReserveTradePreparations(
   input: AiDecisionInput,
+  keepScore: DiscardKeepScorer | undefined,
 ): RunnerDevelopmentSignal[] {
   return input.legalActions.flatMap((action) => {
     const f = currentRunnerReserveTradePreparation(input, action);
     if (!f) return [];
+    const materialValue = f.material
+      ? materialTradeValue(input, f.target, f.material, keepScore)
+      : 0;
     const admitted =
-      surplus(input, f.target) && f.profile.saleCredits > f.profile.actions;
+      productiveReserve(input, f.target, f.profile) &&
+      (!f.material || materialValue > 0);
     return [
       {
         developmentId: `reserve-trade-prepare:${action.actionId}`,
         definitionId: f.source.definitionId!,
         targetKind: "capability",
         phase: "execute",
-        purposeCode: "prepare_surplus_for_next_turn",
+        purposeCode: "prepare_reserve_for_next_turn",
         assignedDomainPlanIds: [],
         duplicateAlreadyInstalled: false,
         affordableOrSupportable: admitted,
         semanticActionTypes: ["card_ability.trigger"],
         actionIds: [action.actionId],
         priorityClass: admitted ? "P4" : "P6",
-        value: admitted ? 180 : -1,
+        value: admitted ? 180 + Math.min(200, materialValue) : -1,
         evidenceCode: admitted
-          ? "reserve_trade_surplus_donor"
-          : "reserve_trade_preserve_useful_hand",
+          ? "reserve_trade_productive_preparation"
+          : "reserve_trade_preserve_useful_material",
         evidenceCodes: [
-          `reserve_trade_donor:${f.target.instanceId}`,
+          `reserve_trade_target:${f.target.instanceId}`,
+          ...(f.material
+            ? [`reserve_trade_material:${f.material.instanceId}`]
+            : []),
           "next_owner_turn_conditional_value",
           "no_current_sale_income",
         ],

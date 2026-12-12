@@ -35,7 +35,11 @@ export function applyCardImplementationEffectSemantics(
       action.source !== action.payload.cardId ||
       candidate.stateVersion !== action.expiresAtStateVersion ||
       action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) !== rule.actions ||
-      action.payload.reserveTradeSaleCredits !== rule.saleCredits ||
+      action.payload.reserveTradeSaleCredits !==
+        (rule.saleCredits === null ? undefined : rule.saleCredits) ||
+      action.payload.reserveTradeFromZone !== rule.fromZone ||
+      action.payload.reserveTradeRetainOnDecline !== rule.retainOnDecline ||
+      action.payload.reserveTradeTrashGripSubtype !== rule.trashGripSubtype ||
       action.payload.reserveTradeInstallDiscount !== rule.installDiscount
     )
       throw Error("reserve_trade_canonical_semantics_unbound");

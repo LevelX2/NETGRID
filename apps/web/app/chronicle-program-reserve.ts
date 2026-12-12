@@ -48,6 +48,23 @@ export function programReserveDetail(
         actions: change.actions!,
       });
     }
+    if (
+      change.status === "prepared" &&
+      change.materialDefinitionId !== undefined
+    ) {
+      const material = publicCardTitle(
+        change.materialDefinitionId,
+        context.cardPresentationsById,
+      );
+      if (!material || change.actions === undefined)
+        throw Error("reserve_trade_public_material_missing");
+      return t("details.programReserve_material_prepared", {
+        source,
+        target: target!,
+        material,
+        actions: change.actions,
+      });
+    }
     if (change.status === "prepared" && change.actions !== undefined)
       return t("details.programReserve_trade_prepared", {
         source,

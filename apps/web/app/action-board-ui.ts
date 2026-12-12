@@ -2537,7 +2537,10 @@ function sparePartMemoryTargetDetail(
       "reserve_heap_card_for_memory"
   )
     return null;
-  const cards = trade ? view.own.gripOrHq : view.own.heapOrArchives;
+  const cards =
+    trade && action.payload?.reserveTradeFromZone === "grip"
+      ? view.own.gripOrHq
+      : view.own.heapOrArchives;
   const target = cards.find(
     (c) => c.instanceId === action.payload?.targetCardId,
   );
@@ -2547,7 +2550,24 @@ function sparePartMemoryTargetDetail(
     publicCardTitle(target.definitionId, presentations, locale) ?? target.title;
   if (!title) throw Error("spare_part_memory_presentation_title_missing");
   const copies = cards.filter((c) => c.definitionId === target.definitionId);
-  return copies.length > 1 ? `${title} · ${cards.indexOf(target) + 1}` : title;
+  const targetLabel =
+    copies.length > 1 ? `${title} · ${cards.indexOf(target) + 1}` : title;
+  if (trade && action.payload?.secondTargetCardId !== undefined) {
+    const material = view.own.gripOrHq.find(
+      (c) => c.instanceId === action.payload?.secondTargetCardId,
+    );
+    if (!material?.known)
+      throw Error("reserve_trade_material_presentation_missing");
+    const name =
+      publicCardTitle(material.definitionId, presentations, locale) ??
+      material.title;
+    if (!name) throw Error("reserve_trade_material_title_missing");
+    const duplicates =
+      view.own.gripOrHq.filter((c) => c.definitionId === material.definitionId)
+        .length > 1;
+    return `${targetLabel} · ${actionPresentationText(locale, "actionTrashReserveMaterial", { card: duplicates ? `${name} · ${view.own.gripOrHq.indexOf(material) + 1}` : name })}`;
+  }
+  return targetLabel;
 }
 
 function programSwapActionTargetDetail(
@@ -6634,6 +6654,10 @@ export function choiceOptionPresentationLabel(
           credits: credits!,
         });
       }
+      if (option.metadata?.optionKind === "keep")
+        return actionPresentationText(locale, "choiceKeepReserveTrade", {
+          card: cardTitle,
+        });
       if (option.metadata?.optionKind === "return")
         return actionPresentationText(locale, "choiceReturnReserveTrade", {
           card: cardTitle,
