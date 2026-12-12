@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-standard-deck-curation-v1",
   "curationId": "netgrid-standard-deck-curation-2026-07-18",
-  "curatedAt": "2026-12-09",
+  "curatedAt": "2026-12-12",
   "policy": {
     "normalUiClassifications": ["standard"],
     "hiddenClassifications": ["internal_ai", "test_fixture", "retire"],
@@ -9,7 +9,7 @@
   },
   "localDeckLibrary": {
     "counts": {
-      "standard": 62,
+      "standard": 66,
       "internal_ai": 2,
       "retire": 1,
       "test_fixture": 10
@@ -601,6 +601,38 @@
         "classification": "standard",
         "reason": "user_requested_modellcup_revision2_side_winner",
         "standardDeckId": "standard_runner_modellcup_drei_karten_tief_auf_vorschuss"
+      },
+      {
+        "sourceDeckId": "local_runner_umweg_uebers_archiv",
+        "name": "Umweg übers Archiv",
+        "side": "runner",
+        "classification": "standard",
+        "reason": "user_requested_maintenance_window_revised_constructed",
+        "standardDeckId": "standard_runner_umweg_uebers_archiv"
+      },
+      {
+        "sourceDeckId": "local_runner_restwert_express",
+        "name": "Restwert-Express",
+        "side": "runner",
+        "classification": "standard",
+        "reason": "user_requested_maintenance_window_revised_constructed",
+        "standardDeckId": "standard_runner_restwert_express"
+      },
+      {
+        "sourceDeckId": "local_corp_noch_eine_tuer",
+        "name": "Noch eine Tür",
+        "side": "corp",
+        "classification": "standard",
+        "reason": "user_requested_maintenance_window_revised_constructed",
+        "standardDeckId": "standard_corp_noch_eine_tuer"
+      },
+      {
+        "sourceDeckId": "local_corp_zoll_oder_zunder",
+        "name": "Zoll oder Zunder",
+        "side": "corp",
+        "classification": "standard",
+        "reason": "user_requested_maintenance_window_revised_constructed",
+        "standardDeckId": "standard_corp_zoll_oder_zunder"
       }
     ]
   },

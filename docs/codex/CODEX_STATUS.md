@@ -1,6 +1,16 @@
 # CODEX_STATUS
 
-Stand: 2026-12-11
+Stand: 2026-12-12
+
+## Wartungsfenster in Revised Constructed
+
+Die [Deckbibliothek](../architecture/deck-library/README.md#wartungsfenster-in-revised-constructed)
+enthält vier neue reine Setdecks mit je 45 Karten. Umweg übers Archiv und
+Restwert-Express nutzen Ersatzteile für Mehrfachzugriffe. Noch eine Tür
+verteilt ICE aus dem Archiv auf Servicebucht und Reservehalle Delta.
+Zoll oder Zunder verbindet Tag-Druck mit zwei unterschiedlichen Fallen.
+Beide Korp-Decks haben 18 Agendapunkte. Alle vier Paarungen starten im
+reinen Setpool mit Revised Constructed. Eine Spielstärkemessung steht aus.
 
 ## KI-Testbestand: Runner-Nachbefunde behoben
 
@@ -56,9 +66,9 @@ in den bisherigen Kontrollstellungen bewiesen.
 
 ## TRQ-Standarddecks und Wundertüte
 
-Die Bibliothek enthält 124 Standarddecks: 60 bisherige, 62 freigegebene
-TRQ-Listen und die zwei übernommenen Einzeldeck-Sieger der zweiten Modellcup-
-Abgabe. Auftragstakt (Corp, 45 Karten, 18 Agendapunkte) und Drei Karten tief
+Die Bibliothek enthält 128 Standarddecks. Zu den 60 bisherigen kommen
+62 freigegebene TRQ-Listen, vier Wartungsfenster-Decks in Revised Constructed
+und die zwei übernommenen Einzeldeck-Sieger der zweiten Modellcup-Abgabe. Auftragstakt (Corp, 45 Karten, 18 Agendapunkte) und Drei Karten tief
 auf Vorschuss (Runner, 45 Karten) behalten die exakten Turniermengen und sind
 als Unlimited-Standarddecks mit DE-/EN-Anleitungen verfügbar. Quellenbindung
 und historische Mengen der TRQ-Listen bleiben erhalten.
@@ -134,7 +144,7 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
-Wartungsfenster umfasst jetzt **118 reguläre Karten**. Blindstecker / Dummy Plug
+Wartungsfenster umfasst jetzt **148 reguläre Karten**. Blindstecker / Dummy Plug
 (MW-R58) und Rückholfaden / Recovery Thread (MW-R59) sind einschließlich
 Engine, KI, DE-/EN-/FR-Chronik und DE-/EN-Vollkarten integriert. Die sechzehn
 Ergänzungen MW-C52 bis MW-C59 und MW-R50 bis MW-R57 sind mit nativer Engine,
