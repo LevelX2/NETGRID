@@ -2569,7 +2569,7 @@ Root-Fort der Quelle (`sourceServerId`) vom tatsächlichen Installationsfort
 jedes Kosteneintrags (`targetServerId`). Die Engine-Kostenauswertung entscheidet,
 ob ein Modifikator nur im eigenen Fort oder global wirkt. Die Quote bleibt
 Corp-privat und bindet Quelle, Rez-Action und StateVersion.
-Die Positivliste in `input-dto.ts` übernimmt
+Die Positivliste in `input-dto/action-fields.ts` übernimmt
 `rootRezIceInstallCostQuoteJson` in beide actor-sicheren LegalAction-Listen.
 Der Nachweis umfasst die Engine-Aktion durch diesen DTO-Pfad und die
 anschließende Planwahl; ein direkt ergänzter Testinput allein genügt nicht.
