@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "df62883e45e4c8e02227d745209e59865e7ce91cc71deff805981b2259ad2c49",
+  "frameSHA256": "b0d1428d34394f2addb4a72f6734e2e92db14a6a106b4684f34d96673d28859a",
   "cards": [
     {
       "cardId": 622,
@@ -2234,6 +2234,23 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-c66-en-888a51d8c9c1d6ef.webp",
         "sha256": "888a51d8c9c1d6efc4fd578ad3a01fd337c08077a454b1d1839134e9819fd8ab"
+      }
+    },
+    {
+      "cardId": 1237,
+      "printingId": "maintenance_window_mw-r68",
+      "title": {
+        "de": "Ungeeichter Prüfadapter",
+        "en": "Uncalibrated Test Adapter"
+      },
+      "artifactHash": "b9b299aa75e837c8b5e00b77d3ae129e1f1d39ddfe56832dca31ad7b29d1b248",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r68-de-441483c086d8dd8a.webp",
+        "sha256": "441483c086d8dd8a47befab8e864489d7da380b721d60f18de58427837405fb7"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r68-en-7eda58df9acf6d22.webp",
+        "sha256": "7eda58df9acf6d22c770bb04a4ba89bb653e3ddadba4f97a885b139a556f1857"
       }
     }
   ]

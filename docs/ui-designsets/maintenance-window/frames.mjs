@@ -161,6 +161,11 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall", l
       min: 30.5,
     });
   }
+  // Uncalibrated Test Adapter keeps its zero-credit symbol at the full rule size.
+  if (cardDefinitionId === 1237) {
+    if (family !== "hardware") throw new Error("Uncalibrated Test Adapter requires the Hardware frame.");
+    result.rules.symbolScale = 1;
+  }
   // Approved DE/EN Priority Relay print: compact type, full-size illustration.
   if (cardDefinitionId === 671) {
     if (family !== "node") throw new Error("Priority Relay requires the Node frame.");
