@@ -8128,10 +8128,12 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "r1.c1l5.c1l5.activated.0"
+        "type": "activated_card_ability",
+        "sourceDefinitionId": 257
       },
       {
-        "actionId": "rs.r2"
+        "type": "start_run",
+        "targetServerId": "r2"
       }
     ],
     "forbiddenActions": [

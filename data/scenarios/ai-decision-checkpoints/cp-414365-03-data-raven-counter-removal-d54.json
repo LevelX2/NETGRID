@@ -6146,12 +6146,14 @@
   "expectation": {
     "acceptableActions": [
       {
-        "type": "trigger_ability"
+        "type": "trigger_ability",
+        "runnerAbility": "remove_runner_trace_counter",
+        "sourceDefinitionId": 448
       }
     ],
     "forbiddenActions": [
       {
-        "actionId": "rb"
+        "type": "gain_credit"
       }
     ]
   },

@@ -5065,9 +5065,17 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "ck"
+        "type": "purge_runner_virus_counters"
       }
-    ]
+    ],
+    "planExecution": {
+      "acceptablePlanKinds": [
+        "corp.respond_to_virus_pressure"
+      ],
+      "acceptableCapabilities": [
+        "purge_visible_runner_viruses"
+      ]
+    }
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

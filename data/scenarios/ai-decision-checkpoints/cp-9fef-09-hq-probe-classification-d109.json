@@ -8997,20 +8997,29 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rb"
+        "type": "start_run",
+        "targetServerId": "hq"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "runner.economy"
+        "runner.pressure_central"
       ],
       "acceptableCapabilities": [
-        "gain_general_liquid_credits"
-      ],
-      "requiredAssessmentEvidence": [
-        "runner_finite_portfolio_credit_reserve"
+        "pressure_hq_information"
       ]
-    }
+    },
+    "runTargets": [
+      {
+        "action": {
+          "type": "start_run"
+        },
+        "targetServerId": "hq",
+        "pathPassability": "reachable",
+        "pathCost": 0,
+        "recommendation": "run_if_free"
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

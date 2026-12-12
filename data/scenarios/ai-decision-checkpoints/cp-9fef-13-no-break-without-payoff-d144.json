@@ -10987,7 +10987,8 @@
   "expectation": {
     "acceptableActions": [
       {
-        "type": "pump_breaker"
+        "type": "pump_breaker",
+        "sourceDefinitionId": 251
       }
     ],
     "forbiddenActions": [

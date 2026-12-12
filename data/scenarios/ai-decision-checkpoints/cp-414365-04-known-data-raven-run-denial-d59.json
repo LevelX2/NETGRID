@@ -6378,15 +6378,18 @@
   "expectation": {
     "acceptableActions": [
       {
-        "type": "trigger_ability"
+        "type": "trigger_ability",
+        "runnerAbility": "remove_runner_trace_counter",
+        "sourceDefinitionId": 448
       },
       {
-        "actionId": "r8"
+        "type": "draw_card"
       }
     ],
     "forbiddenActions": [
       {
-        "actionId": "rs.hq"
+        "type": "start_run",
+        "targetServerId": "hq"
       }
     ]
   },

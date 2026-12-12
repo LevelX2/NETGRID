@@ -6984,7 +6984,13 @@
       "requiredAssessmentEvidence": [
         "target:hq"
       ]
-    }
+    },
+    "acceptableActions": [
+      {
+        "type": "start_run",
+        "targetServerId": "hq"
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

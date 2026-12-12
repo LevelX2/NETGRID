@@ -13930,10 +13930,13 @@
     "contractKind": "correctness",
     "acceptableActions": [
       {
-        "actionId": "r1.c29d.c29d.activated.441"
+        "type": "activated_card_ability",
+        "sourceDefinitionId": 366,
+        "hostedCreditTakeAmount": 12
       },
       {
-        "actionId": "rx"
+        "type": "trigger_ability",
+        "abilityId": "pay_to_remove_run_lock"
       }
     ]
   },

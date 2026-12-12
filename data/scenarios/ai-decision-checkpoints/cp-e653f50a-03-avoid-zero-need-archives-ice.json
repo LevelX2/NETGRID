@@ -9356,7 +9356,8 @@
     ],
     "acceptableActions": [
       {
-        "actionId": "cc.c2qv.new_remote.c2qv"
+        "type": "rez_card",
+        "sourceDefinitionId": 532
       }
     ],
     "planExecution": {
@@ -9364,10 +9365,7 @@
         "corp.defend_servers"
       ],
       "acceptableCapabilities": [
-        "improve_remote_protection_path"
-      ],
-      "requiredAssessmentEvidence": [
-        "corp_layered_remote_ice_staging:remote:strategic-score-remote:new_remote:cc.c2qv.new_remote.c2qv:layers_0:unrezzed_0:rez_gap_0"
+        "allocate_server_defense"
       ]
     }
   },

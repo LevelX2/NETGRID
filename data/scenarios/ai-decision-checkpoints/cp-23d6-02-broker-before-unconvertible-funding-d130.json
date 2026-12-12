@@ -10227,18 +10227,16 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "r1.c29d.c29d.activated.440"
+        "type": "start_run",
+        "targetServerId": "hq"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "runner.credit_bank"
+        "runner.pressure_central"
       ],
       "acceptableCapabilities": [
-        "credit_bank_build"
-      ],
-      "requiredAssessmentEvidence": [
-        "runner_credit_bank_first_load"
+        "pressure_hq_information"
       ]
     }
   },

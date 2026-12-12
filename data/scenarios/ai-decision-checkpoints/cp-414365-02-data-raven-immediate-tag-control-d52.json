@@ -6097,7 +6097,7 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rm"
+        "type": "remove_tag"
       }
     ]
   },

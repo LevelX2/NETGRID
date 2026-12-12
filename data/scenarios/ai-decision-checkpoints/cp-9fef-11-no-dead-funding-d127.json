@@ -9779,7 +9779,7 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rb"
+        "type": "gain_credit"
       }
     ],
     "planExecution": {

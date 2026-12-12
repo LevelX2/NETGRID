@@ -12642,9 +12642,18 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rc.c28p.c28p"
+        "type": "install_card",
+        "sourceDefinitionId": 363
       }
-    ]
+    ],
+    "planExecution": {
+      "acceptablePlanKinds": [
+        "runner.rig_and_coverage"
+      ],
+      "acceptableCapabilities": [
+        "setup_search_engine_breaker_sentry"
+      ]
+    }
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

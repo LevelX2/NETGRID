@@ -10657,12 +10657,16 @@
   "expectation": {
     "acceptableActions": [
       {
-        "actionId": "rs.r2"
+        "type": "start_run",
+        "targetServerId": "r2"
       }
     ],
     "runTargets": [
       {
-        "actionId": "rs.r2",
+        "action": {
+          "type": "start_run"
+        },
+        "targetServerId": "r2",
         "requiredEvidence": [
           "run_commitment:probe_only"
         ]
