@@ -34,28 +34,31 @@ function facts(input: AiDecisionInput) {
     );
     const action = exactCurrentChoiceAction(input, choice);
     const sell = choice.options.find((o) => o.id === "sell");
-    const back = choice.options.find((o) => o.id === "return");
+    const back = choice.options.find(
+      (o) => o.id === (profile?.retainOnDecline ? "keep" : "return"),
+    );
     if (
       !profile ||
       !action ||
-      !sell ||
+      (profile.saleCredits === null ? !!sell : !sell) ||
       !back ||
       choice.kind !== "select_option" ||
       choice.minSelections !== 1 ||
       choice.maxSelections !== 1 ||
       !choice.sourceCardInstanceId ||
       choice.visibility !== "public" ||
-      typeof sell.metadata?.creditAmount !== "number" ||
-      sell.metadata.creditAmount < 0 ||
+      (sell &&
+        (typeof sell.metadata?.creditAmount !== "number" ||
+          sell.metadata.creditAmount < 0)) ||
       choice.options.some(
         (o) =>
           !o.card?.known ||
           !o.card.programReserve ||
           o.card.programReserve.sourceCardId !== choice.sourceCardInstanceId ||
-          o.value !== sell.value ||
+          o.value !== back.value ||
           o.card.instanceId !== o.value ||
           (o.id !== "sell" &&
-            o.id !== "return" &&
+            o.id !== back.id &&
             (!o.runnerInstallAction ||
               o.runnerInstallAction.payload?.cardId !== o.value ||
               o.runnerInstallAction.expiresAtStateVersion !==
@@ -140,7 +143,9 @@ export function optionalGripInstallDevelopments(
           "runner_optional_grip_install_persistent_evaluation_missing",
         );
       const fit = evaluation.persistentInstallEvaluation.finalInstallFit;
-      if (fit <= 0) return [];
+      // A positive marginal fit does not override the same owner's liquidity,
+      // demand or replacement deferral. This is still a voluntary installation.
+      if (evaluation.deferReason !== "none" || fit <= 0) return [];
       return [
         {
           option,
@@ -164,14 +169,14 @@ export function optionalGripInstallDevelopments(
     const redundant =
       need.currentNeed === "none" ||
       need.developmentRole === "duplicate_or_low_value";
-    const sale = f.choice.options.find((o) => o.id === "sell")!;
+    const sale = f.choice.options.find((o) => o.id === "sell");
     // Preserve a still-useful but currently unaffordable card. Sell actual surplus;
     // a productive, affordable installation uses the ordinary install fit above.
     if (redundant || !selected)
       selected =
-        redundant && sale.metadata!.creditAmount! > 0
+        redundant && sale && sale.metadata!.creditAmount! > 0
           ? sale
-          : f.choice.options.find((o) => o.id === "return")!;
+          : f.choice.options.find((o) => o.id === "return" || o.id === "keep")!;
   }
   return [
     {

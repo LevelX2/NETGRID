@@ -158,8 +158,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionPrepareReserveTrade: "Prepare a spare part for next turn",
   choiceSellReserveTrade:
     "Remove {card} from the game and gain {credits} credits",
+  actionTrashReserveMaterial: "trash {card} from hand",
+  choiceKeepReserveTrade: "Keep {card} as a spare part",
   choiceReturnReserveTrade: "Return {card} to hand",
-  choicePromptReserveTrade: "Sell, install or reclaim the spare part",
+  choicePromptReserveTrade: "Decide what to do with the spare part",
   actionReserveHostedCredits: "Keep credits in reserve",
   actionReleaseHostedCredits: "Release credits",
   actionReserveNamedHostedCredits: "{card}: keep credits in reserve",
@@ -804,9 +806,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionPrepareReserveTrade: "Ersatzteil für den nächsten Zug bereitstellen",
   choiceSellReserveTrade:
     "{card} aus dem Spiel entfernen und {credits} Credits erhalten",
+  actionTrashReserveMaterial: "{card} aus der Hand trashen",
+  choiceKeepReserveTrade: "{card} als Ersatzteil liegen lassen",
   choiceReturnReserveTrade: "{card} auf die Hand nehmen",
-  choicePromptReserveTrade:
-    "Ersatzteil verkaufen, installieren oder zurücknehmen",
+  choicePromptReserveTrade: "Über das Ersatzteil entscheiden",
   actionReserveHostedCredits: "Vorrat aufbewahren",
   actionReleaseHostedCredits: "Vorrat freigeben",
   actionReserveNamedHostedCredits: "{card}: Vorrat aufbewahren",
@@ -1457,9 +1460,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Préparer une pièce de rechange pour le prochain tour",
   choiceSellReserveTrade:
     "Retirer {card} de la partie et gagner {credits} crédits",
+  actionTrashReserveMaterial: "effacer {card} depuis la main",
+  choiceKeepReserveTrade: "Garder {card} comme pièce de rechange",
   choiceReturnReserveTrade: "Reprendre {card} en main",
-  choicePromptReserveTrade:
-    "Vendre, installer ou reprendre la pièce de rechange",
+  choicePromptReserveTrade: "Décider du sort de la pièce de rechange",
   actionReserveHostedCredits: "Conserver les crédits",
   actionReleaseHostedCredits: "Libérer les crédits",
   actionReserveNamedHostedCredits: "{card} : conserver les crédits",

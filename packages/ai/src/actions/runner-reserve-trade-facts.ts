@@ -15,13 +15,20 @@ export function currentRunnerReserveTradePreparation(
   const source = input.playerView.own.rig?.find(
     (c) => c.instanceId === action.source,
   );
-  const target = input.playerView.own.gripOrHq.find(
-    (c) => c.instanceId === action.payload?.targetCardId,
-  );
   const profile = runnerReserveTradeProfile(
     source?.definitionId
       ? AI_HINTS_BY_CARD.get(source.definitionId)
       : undefined,
+  );
+  const targets =
+    profile?.fromZone === "heap"
+      ? input.playerView.own.heapOrArchives
+      : input.playerView.own.gripOrHq;
+  const target = targets.find(
+    (c) => c.instanceId === action.payload?.targetCardId,
+  );
+  const material = input.playerView.own.gripOrHq.find(
+    (c) => c.instanceId === action.payload?.secondTargetCardId,
   );
   if (
     input.side !== "runner" ||
@@ -31,11 +38,22 @@ export function currentRunnerReserveTradePreparation(
     !profile.target.some((t) => t === target.type) ||
     action.expiresAtStateVersion !== input.playerView.stateVersion ||
     action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) !== profile.actions ||
-    action.payload.reserveTradeSaleCredits !== profile.saleCredits ||
-    action.payload.reserveTradeInstallDiscount !== profile.installDiscount
+    action.payload.reserveTradeFromZone !== profile.fromZone ||
+    action.payload.reserveTradeRetainOnDecline !== profile.retainOnDecline ||
+    action.payload.reserveTradeSaleCredits !==
+      (profile.saleCredits === null ? undefined : profile.saleCredits) ||
+    action.payload.reserveTradeInstallDiscount !== profile.installDiscount ||
+    action.payload.reserveTradeTrashGripSubtype !== profile.trashGripSubtype ||
+    (profile.trashGripSubtype !== undefined
+      ? !material?.known ||
+        material.instanceId === target.instanceId ||
+        !material.subtypes?.includes(profile.trashGripSubtype) ||
+        action.payload.reserveTradeMaterialDefinitionId !==
+          material.definitionId
+      : action.payload.secondTargetCardId !== undefined)
   )
     throw Error("reserve_trade_preparation_unbound");
-  return { source, target, profile };
+  return { source, target, profile, material };
 }
 
 export function currentRunnerReserveTradeSelection(
@@ -52,7 +70,7 @@ export function currentRunnerReserveTradeSelection(
   if (
     input.side !== "runner" ||
     exactCurrentChoiceAction(input, choice)?.actionId !== action.actionId ||
-    optionIds?.length !== 1
+    optionIds.length !== 1
   )
     throw Error("reserve_trade_selection_unbound");
   const option = choice.options.find((o) => o.id === optionIds[0]);
@@ -66,7 +84,7 @@ export function currentRunnerReserveTradeSelection(
     kind === "install" ? option.metadata?.installPoolCreditCost : 0;
   const gain = kind === "sell" ? option.metadata?.creditAmount : 0;
   if (
-    !["sell", "install", "return"].includes(kind ?? "") ||
+    !["sell", "install", "return", "keep"].includes(kind ?? "") ||
     !Number.isSafeInteger(poolCost) ||
     poolCost! < 0 ||
     !Number.isSafeInteger(gain) ||

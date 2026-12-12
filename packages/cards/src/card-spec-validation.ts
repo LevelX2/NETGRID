@@ -419,6 +419,8 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "actions",
         "resolveAt",
         "saleCredits",
+        "retainOnDecline",
+        "trashGripSubtype",
         "installDiscount",
         "installActions",
         "onSourceLeave",
@@ -431,7 +433,11 @@ export function assertCardSpecContract(spec: CardSpec): void {
       engine.runnerProgramReserve !== undefined ||
       engine.runnerSparePartMemory !== undefined ||
       rule.timing !== "owner_main_outside_run" ||
-      rule.fromZone !== "grip" ||
+      (rule.fromZone !== "grip" && rule.fromZone !== "heap") ||
+      (rule.retainOnDecline !== undefined && rule.retainOnDecline !== true) ||
+      (rule.trashGripSubtype !== undefined &&
+        (typeof rule.trashGripSubtype !== "string" ||
+          !rule.trashGripSubtype.trim())) ||
       !Array.isArray(rule.target) ||
       !rule.target.length ||
       new Set(rule.target).size !== rule.target.length ||
@@ -440,8 +446,9 @@ export function assertCardSpecContract(spec: CardSpec): void {
       !Number.isSafeInteger(rule.actions) ||
       Number(rule.actions) < 1 ||
       rule.resolveAt !== "next_owner_turn_start" ||
-      !Number.isSafeInteger(rule.saleCredits) ||
-      Number(rule.saleCredits) < 0 ||
+      (rule.saleCredits !== null &&
+        (!Number.isSafeInteger(rule.saleCredits) ||
+          Number(rule.saleCredits) < 0)) ||
       !Number.isSafeInteger(rule.installDiscount) ||
       Number(rule.installDiscount) < 0 ||
       rule.installActions !== 0 ||

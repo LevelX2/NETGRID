@@ -255,14 +255,30 @@ export function boundCurrentStepProjection(
   if (tradePreparation)
     return {
       liquidCreditCost: 0,
-      handCountDelta: -1,
+      handCountDelta: -(
+        Number(tradePreparation.profile.fromZone === "grip") +
+        Number(!!tradePreparation.material)
+      ),
       boundaryKind: "engine_continuation",
       knownZoneMoves: [
-        {
-          instanceId: tradePreparation.target.instanceId,
-          fromZoneId: "own_hand",
-          toZoneId: "projected_committed",
-        },
+        ...(tradePreparation.profile.fromZone === "grip"
+          ? [
+              {
+                instanceId: tradePreparation.target.instanceId,
+                fromZoneId: "own_hand" as const,
+                toZoneId: "projected_committed" as const,
+              },
+            ]
+          : []),
+        ...(tradePreparation.material
+          ? [
+              {
+                instanceId: tradePreparation.material.instanceId,
+                fromZoneId: "own_hand" as const,
+                toZoneId: "projected_committed" as const,
+              },
+            ]
+          : []),
       ],
       immediateOutcomeCodes: ["reserve_trade_prepared_no_current_income"],
     };

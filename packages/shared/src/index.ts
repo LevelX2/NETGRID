@@ -967,12 +967,14 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       | "returned"
       | "sold"
       | "reclaimed"
+      | "kept"
       | "trade_opened";
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
     credits?: number;
     memoryBonus?: number;
     actions?: number;
+    materialDefinitionId?: CardDefinitionId;
   }>;
   hostedCreditWithdrawal?: {
     opened?: {

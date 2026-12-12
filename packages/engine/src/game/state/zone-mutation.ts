@@ -11,6 +11,31 @@ import { clearCardCounters } from "./turn-flags-counters";
 import { removePreparedIceEncountersForCard } from "../../ability-engine/prepared-ice-encounters";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
+/** Hand-card trash has no installed-card leave effects or installed prevention. */
+export function trashRunnerGripCardToHeap(
+  state: Pick<GameState, "runner" | "cardInstances">,
+  cardId: CardInstanceId,
+  remove: (cardId: CardInstanceId) => void,
+): void {
+  const card = state.cardInstances[cardId];
+  if (
+    !card ||
+    card.owner !== "runner" ||
+    card.controller !== "runner" ||
+    card.zone.side !== "runner" ||
+    card.zone.zone !== "grip" ||
+    !state.runner.grip.includes(cardId)
+  )
+    throw Error("runner_grip_trash_source_invalid");
+  remove(cardId);
+  state.runner.heap.push(cardId);
+  Object.assign(card, {
+    faceup: true,
+    rezzed: false,
+    zone: { side: "runner", zone: "heap" },
+  });
+}
+
 export function ensureSpecialZones(state: GameState): SpecialZoneState {
   state.specialZones ??= { setAside: [], removedFromGame: [] };
   state.specialZones.setAside ??= [];

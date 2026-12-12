@@ -514,6 +514,10 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationPrimitiveKind",
   "cardImplementationEffectKind",
   "sparePartMemoryBonus",
+  "reserveTradeFromZone",
+  "reserveTradeRetainOnDecline",
+  "reserveTradeTrashGripSubtype",
+  "reserveTradeMaterialDefinitionId",
   "reserveTradeSaleCredits",
   "reserveTradeInstallDiscount",
   "reserveTradeOriginActionId",
@@ -4564,7 +4568,7 @@ function sanitizeVisibleChoiceRequest(
           option.card.programReserve?.sourceCardId !==
             choice.sourceCardInstanceId ||
           !m ||
-          !["sell", "return", "install"].includes(m.optionKind ?? "") ||
+          !["sell", "return", "keep", "install"].includes(m.optionKind ?? "") ||
           (option.id === "sell" &&
             (typeof m.creditAmount !== "number" ||
               !Number.isSafeInteger(m.creditAmount) ||
@@ -4593,6 +4597,7 @@ function sanitizeVisibleChoiceRequest(
         (choice.source === "runner.draw_then_optional_grip_install" ||
           (choice.source === "runner_start.reserve_trade" &&
             option.id !== "sell" &&
+            option.id !== "keep" &&
             option.id !== "return"))
       ) {
         const q = option.runnerInstallAction;
