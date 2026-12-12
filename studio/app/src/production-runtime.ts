@@ -45,6 +45,7 @@ import {
 } from "./normal-card-implementations.ts";
 import { validatePersonalSourceImage } from "./source-set-production.ts";
 import { ensure, textValue, StudioError } from "./validation.ts";
+import { ProductionCheckFailure } from "./production-checks.ts";
 import {
   generators,
   rebaseProductionCode,
@@ -758,15 +759,7 @@ export async function runProductionCommand(
     child.on("close", (code) => {
       writeFileSync(logFile, output);
       if (code === 0) resolve();
-      else
-        reject(
-          Object.assign(
-            new Error(
-              `Produktionsprüfung fehlgeschlagen (Exit ${code}). Diagnose: ${logFile}`,
-            ),
-            { code: "PRODUCTION_CHECK_FAILED" },
-          ),
-        );
+      else reject(new ProductionCheckFailure(code, logFile, output));
     });
   });
 }

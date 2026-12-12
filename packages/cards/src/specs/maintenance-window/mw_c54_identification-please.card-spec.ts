@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "After each successful run on this data fort, before the first access, the Runner must either pay 2 credits or take 1 tag.",
+    flavorText: "“You can go. The print stays.”",
     localizations: {
       de: {
         title: "Bitte ausweisen",
         rulesText:
           "Nach jedem erfolgreichen Run auf dieses Datenfort, vor dem ersten Zugriff, muss der Runner entweder 2 Credits bezahlen oder 1 Tag nehmen.",
+        flavorText: "„Sie können gehen. Der Abdruck bleibt.“",
       },
     },
   },
