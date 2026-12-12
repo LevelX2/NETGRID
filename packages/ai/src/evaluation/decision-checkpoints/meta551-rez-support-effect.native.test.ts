@@ -1,5 +1,6 @@
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { createHash } from "node:crypto";
+import { restoreFixtureInput } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { corpIceRezSupportTargetHasNoCurrentEffect } from "../../corp/defense/corp-defense-rez-support-facts";
@@ -13,22 +14,24 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
-function capture(key: string) {
-  const f = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta551-rez-support-effect.json",
-        import.meta.url,
-      ),
-      "utf8",
+const positions = JSON.parse(
+  readFileSync(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta551-rez-support-effect.json",
+      import.meta.url,
     ),
-  ).states[key] as {
+    "utf8",
+  ),
+).states;
+function capture(key: string) {
+  const f = positions[key] as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
     observedActionId: string;
   };
-  return { ...f, input: { ...f.input, ...buildAiDecisionInputDto(f.input) } };
+  const input = restoreFixtureInput(f.input);
+  return { ...f, input: { ...input, ...buildAiDecisionInputDto(input) } };
 }
 function hash(input: AiDecisionInputWithDeckCapabilities) {
   return createHash("sha256")
@@ -101,14 +104,26 @@ describe("native action ICE rez-support current effect", () => {
     "does not exclude the nonempty stopper as an empty rez-support target in %s",
     (key) => {
       const { input, observedActionId, result } = decide(key);
-      const operation = input.legalActions.find(a => a.actionId === observedActionId)!;
+      const operation = input.legalActions.find(
+        (a) => a.actionId === observedActionId,
+      )!;
       expect(operation.type).toBe("play_operation");
-      const server = input.playerView.servers.find(s => s.ice.some(i => i.instanceId === operation.payload?.targetCardId))!;
-      const target = server.ice.find(i => i.instanceId === operation.payload?.targetCardId)!;
-      expect(corpIceRezSupportTargetHasNoCurrentEffect(input, target, server.id)).toBe(false);
-      expect(result.decisionDebug?.planFirstDecision?.dispositions.some(d =>
-        d.actionId === observedActionId && d.evidenceCode.startsWith("corp_rez_support_empty_current_effect:"),
-      )).toBe(false);
+      const server = input.playerView.servers.find((s) =>
+        s.ice.some((i) => i.instanceId === operation.payload?.targetCardId),
+      )!;
+      const target = server.ice.find(
+        (i) => i.instanceId === operation.payload?.targetCardId,
+      )!;
+      expect(
+        corpIceRezSupportTargetHasNoCurrentEffect(input, target, server.id),
+      ).toBe(false);
+      expect(
+        result.decisionDebug?.planFirstDecision?.dispositions.some(
+          (d) =>
+            d.actionId === observedActionId &&
+            d.evidenceCode.startsWith("corp_rez_support_empty_current_effect:"),
+        ),
+      ).toBe(false);
     },
   );
   it.each([
@@ -121,9 +136,14 @@ describe("native action ICE rez-support current effect", () => {
     "requires current operation payout quotes when explicitly removed in %s",
     (key) => {
       const { input } = capture(key);
-      const operations = input.legalActions.filter(a => a.type === "play_operation" && a.payload?.operationFreeRezRunQuoteJson);
+      const operations = input.legalActions.filter(
+        (a) =>
+          a.type === "play_operation" &&
+          a.payload?.operationFreeRezRunQuoteJson,
+      );
       expect(operations.length).toBeGreaterThan(0);
-      for (const action of operations) delete action.payload!.operationFreeRezRunQuoteJson;
+      for (const action of operations)
+        delete action.payload!.operationFreeRezRunQuoteJson;
       expect(() => chooseAiAction(input)).toThrowError(
         expect.objectContaining({
           code: "missing_action_semantics",
@@ -177,7 +197,8 @@ describe("rez-support empty-effect proof boundary", () => {
     if (key === "missing") delete ice.effectivePostRezRunQuote;
     if (key === "stale") post.expiresAtStateVersion--;
     if (key === "source") post.cardId = "other";
-    if (key === "definition") post.iceDefinitionId = syntheticCardDefinitionId("other");
+    if (key === "definition")
+      post.iceDefinitionId = syntheticCardDefinitionId("other");
     if (key === "server") post.targetServerId = "rd";
     if (key === "inner_source" && post.complete)
       post.effectiveRunQuote.iceInstanceId = "other";

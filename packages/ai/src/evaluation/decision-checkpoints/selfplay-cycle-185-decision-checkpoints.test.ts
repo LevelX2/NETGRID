@@ -1,10 +1,9 @@
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
-import deckoutAgendaRecycleJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-selfplay-185-01-deckout-agenda-recycle-score-start-d337.json";
-import hqOverflowRecoveryLoopJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-selfplay-185-02-hq-overflow-recovery-loop-d326.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -21,18 +20,29 @@ type ReconstructedDecisionCapture = {
 
 describe("selfplay cycle 185 decision checkpoints", () => {
   it("starts the exact HQ-agenda recycle score plan before the final mandatory draw", () => {
-    const capture = structuredClone<unknown>(
-      deckoutAgendaRecycleJson,
-    ) as ReconstructedDecisionCapture;
+    const capture = readCompactReplay<ReconstructedDecisionCapture>(
+      new URL(
+        "../../../../../data/scenarios/ai-decision-checkpoints/cp-selfplay-185-01-deckout-agenda-recycle-score-start-d337.json",
+        import.meta.url,
+      ),
+    );
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
     expect(deckSnapshotId).toBeDefined();
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
 
     const decision = chooseAiAction(capture.input as AiDecisionInput);
-    const action = capture.input.legalActions.find(a => a.actionId === decision.actionId)!;
-    expect(action).toMatchObject({ type: "install_card", source: "c2ie" });
-    const plan = decision.decisionDebug!.planFirstDecision!;
+    const { action, plan } = expectCurrentPlanBinding(capture.input, decision, {
+      root: "corp.score_agenda",
+    });
+    expect(action).toMatchObject({
+      type: "install_card",
+      payload: { serverId: "r1" },
+      costs: [{ clicks: 1 }],
+    });
+    expect(capture.input.playerView.own.gripOrHq).toContainEqual(
+      expect.objectContaining({ definitionId: 406, instanceId: action.source }),
+    );
 
     expect(decision).toMatchObject({
       reasonCode: "plan_first.corp.score_agenda",
@@ -55,14 +65,19 @@ describe("selfplay cycle 185 decision checkpoints", () => {
         ),
       ]),
     );
-    const definitions = visibleSourceDefinitionsByInstanceId(capture.input.playerView);
-    const war = capture.input.legalActions.find((action) =>
-      action.type === "install_card" && definitions[action.source] === 408 && action.payload?.serverId === "r2",
+    const definitions = visibleSourceDefinitionsByInstanceId(
+      capture.input.playerView,
+    );
+    const war = capture.input.legalActions.find(
+      (action) =>
+        action.type === "install_card" &&
+        definitions[action.source] === 408 &&
+        action.payload?.serverId === "r2",
     );
     expect(war).toBeDefined();
     expect(
-      decision.decisionDebug?.planFirstDecision?.dispositions.find((entry) =>
-        entry.actionId === war?.actionId,
+      decision.decisionDebug?.planFirstDecision?.dispositions.find(
+        (entry) => entry.actionId === war?.actionId,
       ),
     ).toMatchObject({
       disposition: "explicitly_nonproductive",
@@ -72,9 +87,12 @@ describe("selfplay cycle 185 decision checkpoints", () => {
   });
 
   it("does not treat archive recovery as an exact HQ-overflow reduction", () => {
-    const capture = structuredClone<unknown>(
-      hqOverflowRecoveryLoopJson,
-    ) as ReconstructedDecisionCapture;
+    const capture = readCompactReplay<ReconstructedDecisionCapture>(
+      new URL(
+        "../../../../../data/scenarios/ai-decision-checkpoints/cp-selfplay-185-02-hq-overflow-recovery-loop-d326.json",
+        import.meta.url,
+      ),
+    );
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
     expect(deckSnapshotId).toBeDefined();
     resetResidentPlanPortfolioMemory();
@@ -82,10 +100,21 @@ describe("selfplay cycle 185 decision checkpoints", () => {
 
     const decision = chooseAiAction(capture.input as AiDecisionInput);
 
-    expect(decision.actionId).not.toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 508));
+    const definitions = visibleSourceDefinitionsByInstanceId(
+      capture.input.playerView,
+    );
+    const recovery = capture.input.legalActions.filter(
+      (a) => a.type === "play_operation" && definitions[a.source] === 508,
+    );
+    expect(recovery).toHaveLength(1);
+    expect(decision.fallbackUsed).toBe(false);
     expect(
-      decision.decisionDebug?.planFirstDecision?.dispositions.find((entry) =>
-        referencesDefaultDeckCard(entry.actionId, 508),
+      capture.input.legalActions.some((a) => a.actionId === decision.actionId),
+    ).toBe(true);
+    expect(decision.actionId).not.toBe(recovery[0]!.actionId);
+    expect(
+      decision.decisionDebug?.planFirstDecision?.dispositions.find(
+        (d) => d.actionId === recovery[0]!.actionId,
       ),
     ).toMatchObject({
       disposition: "explicitly_nonproductive",

@@ -1,6 +1,6 @@
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -24,13 +24,10 @@ import { runnerDamageThreatAssessment } from "../../runner-damage-threat-assessm
 
 afterEach(resetResidentPlanPortfolioMemory);
 function native(game: number, decision: number) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-544-r5-g${game}-d${decision}-mixed-funding-buffer.json`,
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-544-r5-g${game}-d${decision}-mixed-funding-buffer.json`,
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;

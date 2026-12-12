@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import {
   applyAction,
   createGameAfterSetup,
@@ -32,17 +32,14 @@ const OVERTIME = 509;
 afterEach(resetResidentPlanPortfolioMemory);
 
 function native(game: number, decision: number) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-544-r4-g" +
-          game +
-          "-d" +
-          decision +
-          "-score-source.json",
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-544-r4-g" +
+        game +
+        "-d" +
+        decision +
+        "-score-source.json",
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
@@ -135,9 +132,7 @@ it("retains the fully quoted cheaper Marine closeout and Zurich's real one-opera
   ]);
   // Zurich remains realizable with one operation, but costs six. The complete
   // resident quote must not receive another advancement suffix.
-  const path = paths.find(
-    (p) => p.agendaCardId === "cet",
-  )!;
+  const path = paths.find((p) => p.agendaCardId === "cet")!;
   expect(path).toMatchObject({ clicksRequired: 3, creditsRequired: 6 });
   expect(path.steps.map((s) => s.kind)).toEqual([
     "install_score_target",
