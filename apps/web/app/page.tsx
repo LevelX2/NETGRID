@@ -1,4 +1,7 @@
 "use client";
+import { useAccessEvents } from "../features/actions/useAccessEvents";
+import { useActionCueEvents } from "../features/actions/useActionCueEvents";
+import { dismissDamageImpact } from "./action-cues";
 import { matchEntry } from "../features/match-session/match-entry";
 import { matchTransitions } from "../features/match-session/match-transitions";
 import { matchLifecycle } from "../features/match-session/match-lifecycle";
@@ -19,11 +22,7 @@ import { usePlayerSession } from "../features/match-session/usePlayerSession";
 import { applyMatchMessage } from "../features/match-session/match-messages";
 import { useAutomaticActions } from "../features/actions/useAutomaticActions";
 import { useBoardChoices } from "../features/game-board/useBoardChoices";
-import {
-  DEFAULT_RULES_FORMAT,
-  isRulesFormatId,
-  type RulesFormatId,
-} from "@netgrid/shared";
+import { DEFAULT_RULES_FORMAT, type RulesFormatId } from "@netgrid/shared";
 import { useDeckFormatReports } from "../features/decks/use-deck-format-reports";
 
 import { importDeck } from "@netgrid/decks";
@@ -42,46 +41,11 @@ import {
 } from "../features/actions/IceCounterRepairSelection";
 import { localizedDeckValidationIssues } from "../i18n/deck-validation";
 
-import {
-  Check,
-  CopyPlus,
-  Download,
-  Eye,
-  FlaskConical,
-  Image,
-  Move,
-  Moon,
-  PanelTopOpen,
-  Pause,
-  Plus,
-  Save,
-  Search,
-  Shield,
-  Sun,
-  Upload,
-  Volume2,
-  VolumeX,
-  X,
-  ZoomIn,
-} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "use-intl/react";
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { createPortal } from "react-dom";
-import type {
-  ComponentProps,
-  DragEvent as ReactDragEvent,
-  MouseEvent as ReactMouseEvent,
-  ReactNode,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import type { ComponentProps, ReactNode } from "react";
 import type {
   ApiClientGameMode,
   ApiGameResultSummary,
@@ -94,13 +58,11 @@ import type {
   ApiSeriesResultSummary,
   ApiServerMessage,
   ApiSidePayload,
-  MatchEventId,
   PublicGameEvent,
   Side,
   TraceRulesProfile,
   VisibleCard,
   VisibleRunnerPaymentSupportAbility,
-  Winner,
 } from "@netgrid/shared";
 import type { LegalAction } from "../lib/presented-player-view";
 import {
@@ -108,24 +70,12 @@ import {
   isMatchOfferId,
   type MatchChoiceSelection,
 } from "@netgrid/shared";
-import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import { type ChronicleTranslate } from "./chronicle";
+
 import {
-  deckAgendaStatusForEditor,
-  type DeckAgendaStatus,
-} from "./deck-editor-ui";
-import {
-  actionSoundCountForAction,
-  actionSoundForActionType,
-  coalesceActionCues,
-  damageAudioCueFromPublicPayload,
-  deriveDamageImpactCues,
-  deriveOpponentActionCues,
   filterActionCues,
-  turnStartAudioCue,
   type ActionCuePresentation,
-  type BoardHighlight,
   type DamageImpactCue,
-  type TurnStartAudioState,
 } from "./action-cues";
 import {
   actionCueAfterAiAdvanceRequest,
@@ -134,10 +84,7 @@ import {
   latestStolenAgendaEvent,
   observerAccessAutoDismissMs,
 } from "./access-presentation";
-import {
-  appendPendingAccessPresentationEvents,
-  dismissPendingAccessPresentationEvent,
-} from "./access-presentation-queue";
+import { dismissPendingAccessPresentationEvent } from "./access-presentation-queue";
 import {
   confirmedNextAccessAction,
   shouldKeepAccessRevealOpen,
@@ -152,14 +99,11 @@ import { AudioLab } from "./audio-lab";
 import { hqBottomCardChoiceProps } from "../features/actions/hq-bottom-card-choice";
 import { latestSuccessfulRunOutcomePresentation } from "./successful-run-outcome-presentation";
 import {
-  humanAiDecisionProbeActionContext,
   humanAiDecisionProbeAvailable,
   humanAiDecisionProbeMatchesPayload,
 } from "./human-ai-decision-probe";
 import {
-  actionConsumesClick,
   actionContextStillVisible,
-  actionCostChips,
   aiAdvanceRequestMode,
   aiPacingFallbackDelayMs,
   aiPacingDelayMs,
@@ -168,7 +112,6 @@ import {
   activeRunIceInstanceId,
   approachIceExposeViewingIceId,
   baseActionSlotCapacity,
-  exposedCardInstanceIdsForEvent,
   installedCorpExposeReviewCardId,
   groupRunnerRigCards,
   orderedCardContextActions,
@@ -178,17 +121,13 @@ import {
   retainedAccessRevealEvent,
   retainedExposeReviewEvent,
   runTargetServerIds,
-  runAwareActionButtonLabel,
   runWindowActions,
   runnerRigMemorySummary,
   splitLegalActions,
   type ActionContext,
-  type CuePositionPreset,
-  type IceModifierBadgeView,
 } from "./action-board-ui";
 import {
   deriveMatchStart,
-  matchStartPlayerClockLabel,
   parseJoinLinkInput,
   type HumanAiSideSelection,
   type HumanSideSelection,
@@ -206,14 +145,8 @@ import {
   type MatchStartPlayerClockMode,
 } from "./match-start-storage";
 import { createMatchSeed } from "./match-seed";
-import {
-  catalogCardMatchesTypeFilters,
-  catalogRarityLabel,
-  filterCatalogCardsBySet,
-  isCatalogVisibleCard,
-  summarizeCatalogSetFilters,
-} from "./catalog-ui";
-import { type DeckStrategyProfileViewerResponse } from "./deck-strategy-profile-ui";
+import { isCatalogVisibleCard } from "./catalog-ui";
+
 import { isCardActionSurfaceTarget } from "./card-action-menu-ui";
 import {
   actionBelongsToRunnerPaymentSupportWindow,
@@ -252,7 +185,6 @@ import {
   removeLocalStorageKey,
 } from "../lib/local-storage";
 
-import { downloadTextFile } from "../lib/download";
 import { runtimeRandomId } from "../lib/runtime-id";
 
 import { NETGRID_APP_STATUS_LABEL } from "../lib/app-build-info";
@@ -276,10 +208,7 @@ import {
   playResultSound,
   seriesAudioOutcome,
 } from "../lib/audio";
-import {
-  clampOverlayPosition,
-  type OverlayPositionPreference,
-} from "../lib/overlay-position";
+import { type OverlayPositionPreference } from "../lib/overlay-position";
 import {
   type ActiveMatchWorkspace,
   type ConnectionState,
@@ -316,7 +245,6 @@ import type {
 import {
   deckFingerprint,
   normalizeDeckTablePileSortMode,
-  type DeckCardEntry,
   type DeckEditorMode,
   type EditableDeck,
 } from "../features/decks/deck-table-model";
@@ -333,7 +261,6 @@ import {
 } from "../features/decks/deck-match-filters";
 import { visibleGuestDecks } from "../features/decks/deck-library-visibility";
 import {
-  RANDOM_STANDARD_DECK_SOURCE,
   type DeckSlotSelection,
   type DeckSlotSource,
 } from "../features/decks/deck-slot-selection";
@@ -352,33 +279,22 @@ import { attachStandardDeckGuides } from "../features/decks/standard-deck-guide-
 import {
   enrichVisibleCard,
   visibleCardFromCatalogDetail,
-  visibleKnownCardIds,
   type DisplayVisibleCard,
 } from "../features/cards/card-view-model";
 import {
   CardImagePreferenceContext,
   CardScaleSettingsContext,
   CardTooltipSettingsContext,
-  useCardScaleSettings,
-  usePreferredCardImageSource,
 } from "../features/cards/card-display-settings";
 import { usePersistentCardScaleSettings } from "../features/cards/usePersistentCardScaleSettings";
-import {
-  cardDetailLines,
-  cardWithoutDevelopmentCounters,
-} from "../features/cards/card-detail-lines";
-import { scoreCardStateBadges } from "../features/cards/ScoredAgendaState";
+
 import { CardPreviewPanel } from "../features/cards/CardPreviewPanel";
 import { GameOverModal } from "../features/results/GameOverModal";
 import {
-  CARD_TOOLTIP_OUTSIDE_CARD_CLICK_CLOSE_DELAY_MS,
-  CARD_TOOLTIP_PIN_EVENT,
   normalizeAiPacingMode,
   normalizeCardDisplayMode,
   type AiPacingMode,
   type CardDisplayMode,
-  type CardScaleSettings,
-  type CardTooltipSettings,
   type ColorScheme,
 } from "../features/settings/settings-model";
 import {
@@ -402,17 +318,13 @@ import { ScoredAgendaActions } from "../features/game-board/ScoredAgendaActions"
 import { ScoredAgendaOverlay } from "../features/game-board/ScoredAgendaOverlay";
 import { RunTimelineOverlay } from "../features/game-board/RunTimelineOverlay";
 import { SpecialZonesStrip } from "../features/game-board/SpecialZonesStrip";
-import {
-  ActionSlotMeter,
-  ActiveMatchResourceStrip,
-} from "../features/game-board/ResourceStrip";
+import { ActiveMatchResourceStrip } from "../features/game-board/ResourceStrip";
 import {
   OpponentPanel,
   PlayerPanel,
 } from "../features/game-board/SideStatusPanels";
 import {
   ActionPanelDockPlaceholder,
-  CostChips,
   PriorityWindowHoldToggle,
 } from "../features/actions/ActionControls";
 import {
@@ -446,11 +358,8 @@ import {
   securityPurgeRevealFromLatestEvent,
 } from "../features/actions/access-review-derivation";
 import {
-  eventActionType,
   localActionSoundKey,
   localActionSoundKind,
-  publicEventsAfter,
-  resourceEffectSounds,
 } from "../features/actions/local-action-sounds";
 import { runHiddenContextActionHint } from "../features/actions/run-hidden-context-hint";
 import { RecentGamesPanel } from "../features/recent/RecentGamesPanel";
@@ -459,10 +368,7 @@ import { PublicGamesPanel } from "../features/games/PublicGamesPanel";
 import { effectiveAiTurnPresentation } from "../features/match-session/client-payload-helpers";
 import { type MatchNotice } from "../features/match-session/match-notice";
 import { useMatchTransport } from "../features/match-session/useMatchTransport";
-import {
-  ChroniclePanel,
-  chronicleContextByEventId,
-} from "../features/chronicle/ChroniclePanel";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
   FloatingAiDecisionDebugOverlay,
   type AiDecisionDebugOverlayStatus,
@@ -474,17 +380,9 @@ import { MatchJoinConsole } from "../features/match-start/MatchJoinConsole";
 import { MatchResumePanel } from "../features/match-start/MatchResumePanel";
 
 import {
-  matchFormatLabel,
-  resultReasonLabel,
-  seriesStatusText,
-} from "../features/match-start/lobby-format";
-import {
   actionSlotSideForView,
-  formatCardCount,
   opponentSide,
   sideLabel,
-  sideStatusLineForView,
-  turnActionHeaderLabel,
   updateActionSlotCapacity,
   zoneHighlighted,
 } from "../features/game-board/board-view-helpers";
@@ -501,7 +399,6 @@ import {
   createAccountDeck,
   deleteAccountDeck,
   loadAccountDecks,
-  snapshotAccountDeck,
   updateAccountDeck,
   type AccountDeck,
   type StandardDeck,
@@ -834,8 +731,7 @@ export default function Page() {
   const [damageImpactQueue, setDamageImpactQueue] = useState<DamageImpactCue[]>(
     [],
   );
-  const [currentDamageImpact, setCurrentDamageImpact] =
-    useState<DamageImpactCue | null>(null);
+  const currentDamageImpact = damageImpactQueue[0] ?? null;
   const [aiPacingFallbackVisible, setAiPacingFallbackVisible] = useState(false);
   const [dismissedResultKey, setDismissedResultKey] = useState<string | null>(
     null,
@@ -918,10 +814,6 @@ export default function Page() {
   };
   const desktopHandEnabled = useDesktopHandEnabled(handPlacement === "desktop");
 
-  const [exposedCardHighlightIds, setExposedCardHighlightIds] = useState<
-    string[]
-  >([]);
-
   const [aiDecisionDebugStatus, setAiDecisionDebugStatus] =
     useState<AiDecisionDebugOverlayStatus>("off");
   const [aiDecisionDebugError, setAiDecisionDebugError] = useState("");
@@ -974,20 +866,12 @@ export default function Page() {
   const lastAnimatedMatchIdRef = useRef<string | null>(null);
   const resultAudioPrimedRef = useRef(false);
   const lastAudioResultKeyRef = useRef<string | null>(null);
-  const lastSeenCueEventIdRef = useRef<MatchEventId | null>(null);
+
   const activeCueClockRef = useRef<{ cueId: string; startedAt: number } | null>(
     null,
   );
   const lastCueSoundIdRef = useRef<string | null>(null);
-  const lastSeenAccessPresentationEventIdRef = useRef<MatchEventId | null>(
-    null,
-  );
-  const lastSeenExposeHighlightEventIdRef = useRef<MatchEventId | null>(null);
-  const exposedCardHighlightTimerRef = useRef<ReturnType<
-    typeof setTimeout
-  > | null>(null);
-  const lastTurnStartAudioStateRef = useRef<TurnStartAudioState | null>(null);
-  const lastTurnStartAudioCueKeyRef = useRef<string | null>(null);
+
   const locallyPlayedActionSoundKeysRef = useRef<Set<string>>(new Set());
 
   const paymentSupportSubmittedKeyRef = useRef<string | null>(null);
@@ -1040,7 +924,7 @@ export default function Page() {
 
   useEffect(() => {
     setActionCuePresentation({ current: null, queue: [] });
-    setCurrentDamageImpact(null);
+
     setDamageImpactQueue([]);
   }, [locale]);
 
@@ -2408,8 +2292,7 @@ export default function Page() {
     accessRevealKind: accessReveal?.kind ?? null,
     accessOutcomeKind: accessReveal?.outcome?.kind ?? null,
     matchEnded,
-    damagePresentationPending:
-      Boolean(currentDamageImpact) || damageImpactQueue.length > 0,
+    damagePresentationPending: damageImpactQueue.length > 0,
     resultAvailable: Boolean(resultSummary && resultKey),
     resultDismissed: Boolean(resultKey && dismissedResultKey === resultKey),
     runnerWonByAgendaPoints,
@@ -2422,9 +2305,7 @@ export default function Page() {
       setPendingAccessPresentationEvents((events) =>
         dismissPendingAccessPresentationEvent(events, eventId),
       );
-      setCurrentDamageImpact((current) =>
-        current?.eventId === eventId ? null : current,
-      );
+      setDamageImpactQueue((queue) => dismissDamageImpact(queue, eventId));
     },
     [dismissAccessEvent],
   );
@@ -2972,111 +2853,13 @@ export default function Page() {
     playResultSound(seriesAudioOutcome(resultSummary), audioVolume);
   }, [audioEnabled, audioVolume, resultKey, resultSummary]);
 
-  useEffect(() => {
-    lastSeenAccessPresentationEventIdRef.current =
-      payload?.playerView.publicEvents.at(-1)?.eventId ?? null;
-    setPendingAccessPresentationEvents([]);
-    pendingAccessContinuationRef.current = null;
-  }, [payload?.matchId, payload?.side]);
-
-  const clearExposedCardHighlights = useCallback(() => {
-    if (exposedCardHighlightTimerRef.current !== null) {
-      clearTimeout(exposedCardHighlightTimerRef.current);
-      exposedCardHighlightTimerRef.current = null;
-    }
-    setExposedCardHighlightIds([]);
-  }, []);
-
-  useEffect(() => {
-    lastSeenExposeHighlightEventIdRef.current =
-      payload?.playerView.publicEvents.at(-1)?.eventId ?? null;
-    clearExposedCardHighlights();
-  }, [clearExposedCardHighlights, payload?.matchId]);
-
-  useEffect(() => {
-    if (exposedCardHighlightEnabled) return;
-    clearExposedCardHighlights();
-  }, [clearExposedCardHighlights, exposedCardHighlightEnabled]);
-
-  useEffect(
-    () => () => {
-      if (exposedCardHighlightTimerRef.current !== null)
-        clearTimeout(exposedCardHighlightTimerRef.current);
-    },
-    [],
-  );
-
-  useEffect(() => {
-    if (!payload) return;
-    const latestId = payload.playerView.publicEvents.at(-1)?.eventId ?? null;
-    const lastSeen = lastSeenExposeHighlightEventIdRef.current;
-    if (lastSeen === null) {
-      lastSeenExposeHighlightEventIdRef.current = latestId;
-      return;
-    }
-    if (latestId === lastSeen) return;
-    const exposedCardIds = publicEventsAfter(
-      payload.playerView.publicEvents,
-      lastSeen,
-    ).flatMap(exposedCardInstanceIdsForEvent);
-    lastSeenExposeHighlightEventIdRef.current = latestId;
-    if (!exposedCardHighlightEnabled || exposedCardIds.length === 0) return;
-    if (exposedCardHighlightTimerRef.current !== null)
-      clearTimeout(exposedCardHighlightTimerRef.current);
-    setExposedCardHighlightIds((current) => [
-      ...new Set([...current, ...exposedCardIds]),
-    ]);
-    exposedCardHighlightTimerRef.current = setTimeout(() => {
-      exposedCardHighlightTimerRef.current = null;
-      setExposedCardHighlightIds([]);
-    }, 10_000);
-  }, [
+  const exposedCardHighlightIds = useAccessEvents({
+    payload,
     exposedCardHighlightEnabled,
-    payload?.playerView.publicEvents,
-    payload?.matchId,
-  ]);
-
-  useEffect(() => {
-    if (!payload) return;
-    const latestId = payload.playerView.publicEvents.at(-1)?.eventId ?? null;
-    const lastSeen = lastSeenAccessPresentationEventIdRef.current;
-    if (lastSeen === null) {
-      lastSeenAccessPresentationEventIdRef.current = latestId;
-      return;
-    }
-    if (latestId === lastSeen) return;
-    const newEvents = publicEventsAfter(
-      payload.playerView.publicEvents,
-      lastSeen,
-    );
-    lastSeenAccessPresentationEventIdRef.current = latestId;
-    if (newEvents.length === 0) return;
-    setPendingAccessPresentationEvents((current) =>
-      appendPendingAccessPresentationEvents(
-        current,
-        newEvents,
-        dismissedAccessEventIds,
-      ),
-    );
-  }, [
-    payload?.matchId,
-    payload?.playerView.publicEvents,
+    pendingAccessContinuationRef,
+    setPendingAccessPresentationEvents,
     dismissedAccessEventIds,
-  ]);
-
-  useEffect(() => {
-    lastSeenCueEventIdRef.current =
-      payload?.playerView.publicEvents.at(-1)?.eventId ?? null;
-    lastTurnStartAudioStateRef.current = null;
-    lastTurnStartAudioCueKeyRef.current = null;
-    setActionCuePresentation({ current: null, queue: [] });
-    lastCueSoundIdRef.current = null;
-    locallyPlayedActionSoundKeysRef.current.clear();
-    setDamageImpactQueue([]);
-    setCurrentDamageImpact(null);
-    pendingAiAdvanceKeyRef.current = null;
-    setFocusedCard(null);
-  }, [session?.matchId, session?.sessionToken, session?.side]);
+  });
 
   useEffect(() => {
     if (connection === "online") pendingAiAdvanceKeyRef.current = null;
@@ -3095,172 +2878,27 @@ export default function Page() {
     setLocalAiPacingMode(mode);
   };
 
-  useEffect(() => {
-    if (!payload) {
-      lastTurnStartAudioStateRef.current = null;
-      lastTurnStartAudioCueKeyRef.current = null;
-      return;
-    }
-    const current: TurnStartAudioState = {
-      matchId: payload.matchId,
-      stateVersion: payload.playerView.stateVersion,
-      activeSide: payload.playerView.activeSide,
-      phase: payload.playerView.phase,
-    };
-    const cue = turnStartAudioCue(current, lastTurnStartAudioStateRef.current);
-    lastTurnStartAudioStateRef.current = current;
-    if (
-      !audioEnabled ||
-      !cue ||
-      lastTurnStartAudioCueKeyRef.current === cue.key
-    )
-      return;
-    lastTurnStartAudioCueKeyRef.current = cue.key;
-    playActionCueSound(cue.sound, audioVolume);
-  }, [
+  useActionCueEvents({
+    payload,
+    session,
+    setActionCuePresentation,
+    lastCueSoundIdRef,
+    locallyPlayedActionSoundKeysRef,
+    setDamageImpactQueue,
+    pendingAiAdvanceKeyRef,
+    setFocusedCard,
     audioEnabled,
     audioVolume,
-    payload?.matchId,
-    payload?.playerView.activeSide,
-    payload?.playerView.phase,
-    payload?.playerView.stateVersion,
-  ]);
-
-  useEffect(() => {
-    if (!payload || presentationIndexStatus !== "ready") return;
-    const latestId = payload.playerView.publicEvents.at(-1)?.eventId ?? null;
-    const lastSeen = lastSeenCueEventIdRef.current;
-    if (lastSeen === null) {
-      lastSeenCueEventIdRef.current = latestId;
-      return;
-    }
-    if (
-      !payload.playerView.publicEvents.some(
-        (event) => event.eventId === lastSeen,
-      )
-    ) {
-      // Undo removes the previous end of the event history. Replayed choices
-      // must derive their display from the new history.
-      lastSeenCueEventIdRef.current = latestId;
-      lastCueSoundIdRef.current = null;
-      setActionCuePresentation((presentation) =>
-        filterActionCues(
-          presentation,
-          (cue) => !cue.traceTagOutcome && !cue.creditChanges?.length,
-        ),
-      );
-      return;
-    }
-    const newEvents = publicEventsAfter(
-      payload.playerView.publicEvents,
-      lastSeen,
-    );
-    const locallySoundedEventIds = new Set<MatchEventId>();
-    for (const event of newEvents) {
-      if (
-        event.publicPayload.actor === payload.side &&
-        locallyPlayedActionSoundKeysRef.current.delete(
-          localActionSoundKey(
-            payload.side,
-            event.stateVersionBefore,
-            eventActionType(event),
-          ),
-        )
-      )
-        locallySoundedEventIds.add(event.eventId);
-    }
-    const contextByEventId = chronicleContextByEventId(
-      payload.playerView.publicEvents,
-      catalogDetailsById,
-      {
-        cardLanguage,
-        cardPresentationsById: catalogCardPresentationsById,
-      },
-    );
-    const cues =
-      !matchEnded && actionCuesEnabled
-        ? deriveOpponentActionCues({
-            viewerSide: payload.side,
-            playerView: payload.playerView,
-            events: payload.playerView.publicEvents,
-            lastPresentedEventId: lastSeen,
-            includeOwnCreditChanges: actionCueDisplayMode === "floating",
-            locallySoundedEventIds,
-            includeAutomaticEffectCues: automaticEffectCuesEnabled,
-            translate: chronicleTranslate,
-            contextByEventId,
-          })
-        : [];
-    const damageImpacts = deriveDamageImpactCues({
-      viewerSide: payload.side,
-      playerView: payload.playerView,
-      events: payload.playerView.publicEvents,
-      lastPresentedEventId: lastSeen,
-      translate: chronicleTranslate,
-    });
-    lastSeenCueEventIdRef.current = latestId;
-    if (cues.length > 0) {
-      setActionCuePresentation(({ current, queue }) =>
-        coalesceActionCues(current, queue, cues),
-      );
-    }
-    if (damageImpacts.length > 0)
-      setDamageImpactQueue((current) => [...current, ...damageImpacts]);
-    if (!audioEnabled || newEvents.length === 0) return;
-    const overlayEventIds = new Set(cues.map((cue) => cue.eventId));
-    for (const event of newEvents) {
-      for (const cue of resourceEffectSounds(event))
-        playActionCueSound(cue.sound, audioVolume, cue.soundCount);
-      const damageAudioCue = damageAudioCueFromPublicPayload(
-        event.publicPayload,
-      );
-      if (damageAudioCue) {
-        playActionCueSound(
-          damageAudioCue.sound,
-          audioVolume,
-          damageAudioCue.soundCount,
-        );
-        continue;
-      }
-      if (
-        overlayEventIds.has(event.eventId) ||
-        locallySoundedEventIds.has(event.eventId)
-      )
-        continue;
-      const item = formatChronicleEvent(
-        event,
-        payload.side,
-        contextByEventId[event.eventId] ?? {},
-      );
-      const actionType = eventActionType(event);
-      const sound = actionSoundForActionType(
-        actionType,
-        item.visibility,
-        event.publicPayload,
-      );
-      if (sound)
-        playActionCueSound(
-          sound,
-          audioVolume,
-          actionSoundCountForAction(actionType, event.publicPayload),
-        );
-    }
-  }, [
-    actionCuesEnabled,
-    automaticEffectCuesEnabled,
-    audioEnabled,
-    actionCueDisplayMode,
-    audioVolume,
-    matchEnded,
-    payload?.playerView.publicEvents,
-    payload?.playerView.stateVersion,
-    payload?.side,
-    catalogDetailsById,
-    catalogCardPresentationsById,
     presentationIndexStatus,
-    chronicleTranslate,
+    catalogDetailsById,
     cardLanguage,
-  ]);
+    catalogCardPresentationsById,
+    matchEnded,
+    actionCuesEnabled,
+    actionCueDisplayMode,
+    automaticEffectCuesEnabled,
+    chronicleTranslate,
+  });
 
   useEffect(() => {
     const outcomeEventId = successfulRunOutcome?.eventId;
@@ -3337,14 +2975,6 @@ export default function Page() {
         : { current: nextCue, queue: rest };
     });
   }, [actionCueQueue.length, currentActionCue, actionCuePresentationBlocked]);
-
-  useEffect(() => {
-    if (currentDamageImpact || damageImpactQueue.length === 0) return;
-    const [nextCue, ...rest] = damageImpactQueue;
-    if (!nextCue) return;
-    setCurrentDamageImpact(nextCue);
-    setDamageImpactQueue(rest);
-  }, [damageImpactQueue, currentDamageImpact]);
 
   useEffect(() => {
     if (
@@ -5394,8 +5024,12 @@ export default function Page() {
           {activeMatchIsGame ? (
             <DamageImpactOverlay
               cue={standaloneDamageImpact}
-              queued={damageImpactQueue.length}
-              onDismiss={() => setCurrentDamageImpact(null)}
+              queued={Math.max(0, damageImpactQueue.length - 1)}
+              onDismiss={() =>
+                setDamageImpactQueue((queue) =>
+                  dismissDamageImpact(queue, standaloneDamageImpact?.eventId),
+                )
+              }
             />
           ) : null}
           {activeMatchIsGame && !matchEnded && !actionCuePresentationBlocked ? (
@@ -5779,7 +5413,11 @@ export default function Page() {
                 return submitted;
               }}
               onChoiceOption={submitChoiceOption}
-              onDamageDismiss={() => setCurrentDamageImpact(null)}
+              onDamageDismiss={() =>
+                setDamageImpactQueue((queue) =>
+                  dismissDamageImpact(queue, accessDamageImpact?.eventId),
+                )
+              }
               onDismiss={() => dismissAccessPresentation(accessReveal.eventId)}
             />
           ) : null}
