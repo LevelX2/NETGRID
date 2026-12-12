@@ -1,5 +1,6 @@
 import {
   checkWorker,
+  provisionReserve,
   startWorker,
   prepareIllustration,
   publishWorker,
@@ -547,8 +548,12 @@ export async function prepareProduction(
     prepareIllustration(production, approvalHash);
     return;
   }
-  if (production.workerSlot && production.stage === "implementation")
+  if (production.workerSlot && production.stage === "implementation") {
+    await provisionReserve(production, (args) =>
+      gitAsync(production.sourceRepository, args),
+    );
     checkWorker(production);
+  }
   if (production.sharedWorkspace) {
     prepareSharedStage(production, approvalHash);
     atomicJson(snapshotFile(production), {
@@ -697,7 +702,11 @@ export async function prepareProduction(
     job.layoutInitialized = true;
     atomicJson(recordFile, job);
   }
-  if (!production.workerSlot) prepareProductionDependencies(production);
+  if (
+    !production.workerSlot ||
+    production.workerCheckout?.startsWith("studio-worker-reserve-")
+  )
+    prepareProductionDependencies(production);
   if (
     production.stage === "implementation" &&
     (!job.resolution || job.headMergeConflict)
@@ -732,6 +741,7 @@ export async function runProductionCommand(
   cwd: string,
   logFile: string,
   signal: AbortSignal,
+  checkArgs?: string[],
 ): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const temporary = path.join(path.dirname(logFile), "test-temp");
@@ -759,7 +769,7 @@ export async function runProductionCommand(
     child.on("close", (code) => {
       writeFileSync(logFile, output);
       if (code === 0) resolve();
-      else reject(new ProductionCheckFailure(code, logFile, output));
+      else reject(new ProductionCheckFailure(code, logFile, output, checkArgs));
     });
   });
 }
@@ -794,7 +804,10 @@ export function validProductionCheckArguments(args: unknown): args is string[] {
       ))
   );
 }
-function implementationChecks(checks: unknown): { args: string[] }[] {
+export function implementationChecks(
+  checks: unknown,
+  required?: string[],
+): { args: string[] }[] {
   ensure(
     Array.isArray(checks) &&
       checks.length > 0 &&
@@ -811,7 +824,19 @@ function implementationChecks(checks: unknown): { args: string[] }[] {
       422,
     );
   }
-  return checks as { args: string[] }[];
+  const submitted = checks as { args: string[] }[];
+  if (!required) return submitted;
+  ensure(
+    validProductionCheckArguments(required),
+    "PRODUCTION_CHECKS_INVALID",
+    "Gebundene Wiederholungsprüfung ist ungültig.",
+    422,
+  );
+  return submitted.some(
+    (check) => JSON.stringify(check.args) === JSON.stringify(required),
+  )
+    ? submitted
+    : [...submitted, { args: required }];
 }
 async function checkImplementation(
   input: AgentInput,
@@ -843,6 +868,7 @@ async function checkImplementation(
         production.workspace,
         path.join(rootOf(production), `test-${index}.log`),
         signal,
+        check.args,
       );
     } else
       await runProductionCommand(
@@ -851,6 +877,7 @@ async function checkImplementation(
         production.workspace,
         path.join(rootOf(production), `test-${index}.log`),
         signal,
+        check.args,
       );
   }
   const registration = normalCardImplementations(
@@ -1815,7 +1842,7 @@ export async function verifyProduction(
   let faces: CardProduction["faces"];
   let sourceIntegration: SourceIntegrationProof | undefined;
   if (production.stage === "implementation") {
-    const checks = implementationChecks(body.checks);
+    const checks = implementationChecks(body.checks, production.requiredCheck);
     progress("Code vorgelegt; warte auf den Prüf- und Übernahmeplatz.");
     if (production.workerSlot) {
       files = await withProductionSource(

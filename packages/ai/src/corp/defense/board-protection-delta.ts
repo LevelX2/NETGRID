@@ -16,8 +16,13 @@ export function assessCorpBoardProtectionDelta(
   beforeBoard: CorpBoardRunProjection,
   afterBoard: CorpBoardRunProjection,
   targetServerId: string,
-  remaining?: { before: number; after: number },
+  comparisonScope:
+    | "whole_board"
+    | "swap_active_layers"
+    | { before: number; after: number } = "whole_board",
 ): { known: true; gain: number } | { known: false; reason: string } {
+  const remaining =
+    typeof comparisonScope === "object" ? comparisonScope : undefined;
   const q = { before: beforeBoard, after: afterBoard, targetServerId };
   const fail = (): never => {
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
@@ -48,7 +53,19 @@ export function assessCorpBoardProtectionDelta(
       sameStructure(q.before.runnerRig, q.after.runnerRig)
     )
       continue;
+    // A swap preserves slots. Compare the active paths with the same optional
+    // outer ICE left down on both sides. Retain the full quoted geometry.
+    const activeSwap =
+      comparisonScope === "swap_active_layers" &&
+      before.id === targetServerId &&
+      before.ice.length === after.ice.length &&
+      before.ice.every((ice, i) =>
+        ice.rezzed === true
+          ? after.ice[i]?.rezzed === true
+          : ice.rezzed === false && sameStructure(ice, after.ice[i]),
+      );
     if (
+      !activeSwap &&
       before.ice
         .slice(
           0,
@@ -72,7 +89,7 @@ export function assessCorpBoardProtectionDelta(
                     ? remaining.before
                     : remaining.after
                   : fort.ice.length - 1,
-              )
+              ).filter((ice) => !activeSwap || ice.rezzed)
             : fort.ice,
         serverRoot: fort.root,
         runnerRig: board.runnerRig,

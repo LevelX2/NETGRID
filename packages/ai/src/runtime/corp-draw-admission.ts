@@ -6,6 +6,7 @@ export type CorpDrawAdmissionPriority = "P1" | "P2" | "P3" | "P4" | "P5" | "P6";
 export type CorpDrawAdmissionPurpose =
   | "score_defense_answer_search"
   | "central_defense_answer_search"
+  | "agenda_search"
   | "punish_component_search";
 
 export type CorpDrawCapacityReleaseRoute = {
@@ -252,9 +253,14 @@ export function assessCorpDrawAdmission(params: {
     disposition = "blocked_cleanup_exposure";
   } else if (projectedEndTurnOverflow > 0) {
     disposition =
-      params.purpose === "central_defense_answer_search" &&
-      existingEndTurnOverflow <= 1 &&
-      additionalEndTurnOverflow === 1
+      (params.purpose === "central_defense_answer_search" &&
+        existingEndTurnOverflow <= 1 &&
+        additionalEndTurnOverflow === 1) ||
+      (params.purpose === "agenda_search" &&
+        existingEndTurnOverflow === 0 &&
+        params.currentClicks > clickCost &&
+        knownAgendaCount === 0 &&
+        projectedEndTurnOverflow <= params.currentClicks - clickCost + 1)
         ? "admitted"
         : "blocked_end_turn_overflow";
   } else if (

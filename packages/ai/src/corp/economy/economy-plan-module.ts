@@ -608,6 +608,12 @@ export function corpEconomyPriorityClass(
   signal: CorpEconomyNeedSignal,
 ): PriorityClass {
   if (signal.kind === "restore_income") return "P5";
+  if (
+    signal.kind === "develop_campaign" &&
+    signal.cadence.kind === "repeatable_action_income" &&
+    signal.payback.projectedNetCredits === 0
+  )
+    return "P5";
   if (signal.kind === "parent_funding")
     return signal.delegatedPriorityClass ?? signal.parentPriorityClass ?? "P5";
   if (

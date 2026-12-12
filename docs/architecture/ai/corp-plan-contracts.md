@@ -1845,6 +1845,13 @@ Schutzgewinne, bedrohte Spender, verlorene Positionsstärke bis zum tatsächlich
 Zugriff, echte Zahlungen, DTO, öffentliche Grenzen und Replay. Die bestehenden
 Stärkeübertragungsfälle verwenden denselben Vergleich.
 
+Für einen Tausch darf am Zielfort ein inaktives ICE an derselben Position
+verdeckt bleiben, wenn die Engine es vor und nach dem Tausch identisch
+ausweist. Die KI vergleicht dann nur die aktiven Schichten. Ihre Stärke
+berücksichtigt weiterhin die vollständige Reihenfolge. Der Spender unterliegt
+weiter dem vollständigen Schutzvergleich. Eine reine Verschiebung kann die
+Positionen verändern und erhält diese Ausnahme nicht.
+
 Derselbe Vergleich beginnt auch vor der Quelle in HQ. Der bestehende
 `CorpRootRezPreparationQuote` trägt für Verschiebung und Tausch den tatsächlichen
 Installationspreis, verbleibenden Rez, Aktivierung und bedingte Nachherbretter.
@@ -3947,6 +3954,12 @@ werden verbleibendes Rig, Fort-Roots und die Runquotes der bereits gerezzten
 ICE neu abgeleitet. Die KI übernimmt keine rigabhängige Stärkeformel und
 verwendet keine Quote des vorherigen Zustands als Nachherbeweis.
 
+Bei gleicher bezahlbarer ICE-Abdeckung und gleichen Zusatzkosten bewertet
+Defense den Materialverlust aller Programme, die im vollständig projizierten
+Rig fehlen. So zählt ein Host einschließlich seiner tatsächlich verlorenen
+Gäste. Ein leerer Host erhält keinen Bonus. Bei unbekannter Projektion
+vergleicht Defense nur die sichtbaren direkten Ziele.
+
 DTO und Coverage-Vergleich prüfen die aktuelle Bindung und Boardidentitäten.
 Nicht vollständig offene installierte Runnerzustände erhalten ausdrücklich
 `unknown`; dieser Status enthält keine numerisch behaupteten Verluste. Dann
@@ -4873,6 +4886,14 @@ separat als garantierte Konversion an dieselbe Capability gebunden; künftige
 Abrufe sind keine sofort verfügbare Liquidität. Helix R-4 ist der native
 Referenzfall für tatsächlichen Rez und anschließende Nutzung.
 
+Bei einer bereits installierten, ungeschützten Quelle darf die KI auch
+einen Rez mit ausgeglichener Bilanz als P5 einplanen. Die freien Klicks
+im aktuellen Zug müssen nach Abzug ihrer Kosten den gesamten Rez decken.
+Die Quelle muss danach weitere Erträge ermöglichen und das Fort darf
+nicht für eine Agenda reserviert sein. So kann der Runner beim nächsten
+Zug zwischen einem Run mit Trashkosten und weiterem Einkommen für die
+Corp abwägen. Bei fehlender Deckung bleibt der Rez zurückgestellt.
+
 Unbedingter Creditgewinn zu Corp-Zugbeginn wird aus dem Lifecycle als
 automatisches Einkommen projiziert. Seine vorhandene Amortisationsgrenze
 bleibt bindend: Bei Börse am Südring amortisieren drei Erträge von je einem
@@ -5774,6 +5795,30 @@ Ein vollständig und aktuell quotierter Refresh kann beim Ziehen HQ verkleinern
 und R&D auffüllen. Zentralverteidigung kann den aktuellen Draw zur Antwortsuche
 nutzen, wenn seine Klickkosten und die übrigen Bedarfs- und Kapazitätsgrenzen
 passen. Zurückgemischte HQ-Karten zählen danach nicht als bekannte Abwurfreserve.
+
+Bei einer freien Nebenfestung mit finanzierbarem Run-Ende und ohne
+eigene Agenda in HQ oder einer Nebenfestung kann die Corp einmal pro Zug
+nach einer Agenda suchen. Die KI prüft das sichtbare Rig sowie bekannte
+Breaker in der Ablage mit nutzbarer Rückholung und beiseitegelegte
+Breaker. Eine verdeckte Installation im Rig schließt diese Gelegenheit
+aus. Die Hand des Runners bleibt unbekannt.
+
+Die Handplanung bindet dafür einen einfachen Ziehklick oder eine reine
+Ziehoperation. Mindestens ein Klick muss verbleiben, bei mehreren Karten
+zwei. Reserven für zentrale Forts und den ICE-Rez bleiben erhalten.
+Der gemeinsame Kapazitätsvergleich schützt die Pflichtzüge und verlangt
+genügend bereits bekannte Nicht-Agenden für den gesamten möglichen
+Überhang. Die Suche darf höchstens eine Karte mehr Überhang erzeugen,
+als Klicks verbleiben. Der Plan endet am Ziehen.
+
+Für eine Installation auf dem letzten Klick darf dem finanzierten
+Score-Plan genau ein Fortschritt über den nächsten Corp-Zug hinaus fehlen.
+Das gilt bei freiem Fort ohne sichtbare Breaker-Vorbereitung, solange
+die einzelne Agenda den Runner nicht zum Sieg bringt. Die KI reserviert
+alle Fortschritte und die nach der Wertung benötigten Credits. Die
+Engine-Projektion muss im ersten Runner-Zug über alle Forts zusammen
+null zugängliche Punkte ausweisen. Der zweite Runner-Zug bleibt offen.
+Ein später auftauchender Breaker verlangt eine neue Bewertung.
 
 `hand-start-draw.ts` entscheidet optionale Scored-Agenda-Startdraws vor der
 Payload-Auflösung als exakte Handplan-Choice. `corpStartDrawQuote` stammt aus

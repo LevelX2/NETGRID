@@ -90,6 +90,7 @@ export function assessRunStartMovement(
     q.before,
     q.after,
     q.targetServerId,
+    move.exchangedIceInstanceId ? "swap_active_layers" : "whole_board",
   );
   return assessment.known
     ? {

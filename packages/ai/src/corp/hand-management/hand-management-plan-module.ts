@@ -124,7 +124,7 @@ export function handModule(): PlanModule {
 }
 
 function handSemanticTypes(phase: CorpHandManagementSignal["phase"]): string[] {
-  if (phase === "draw_for_plan")
+  if (phase === "draw_for_plan" || phase === "search_agenda")
     return ["draw.card", "play.corp_operation", "card_ability.trigger"];
   if (phase === "develop_card")
     return [
