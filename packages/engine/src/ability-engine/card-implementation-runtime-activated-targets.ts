@@ -238,6 +238,19 @@ export function activatedAbilityPayload(
         }
       : {}),
     ...(ability.effects.length === 1 &&
+    ability.effects[0]?.kind === "gain_credits" &&
+    ability.effects[0].visibility === "public" &&
+    (ability.effects[0].recipient === "controller" ||
+      ability.effects[0].recipient === controller) &&
+    ability.costs.every(
+      (cost) => cost.kind === "action" || cost.kind === "credit",
+    )
+      ? {
+          cardImplementationEffectKind: "gain_credits",
+          gainCreditsAmount: ability.effects[0].amount,
+        }
+      : {}),
+    ...(ability.effects.length === 1 &&
     ability.effects[0]?.kind === "draw_cards" &&
     directCardDraw > 0
       ? {

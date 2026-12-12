@@ -460,6 +460,7 @@ export function localizedCardCapabilityActionLabel(
     if (kind === "gain_credits")
       return actionPresentationText(locale, "actionPlayGainCredits", {
         amount,
+        credits: actionPresentationNoun(locale, "credit", amount),
       });
     if (kind === "damage" && action.payload.damageRecipient === "runner") {
       const key = {
@@ -502,6 +503,22 @@ export function localizedCardCapabilityActionLabel(
         amount,
       })
     );
+  }
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind === "gain_credits"
+  ) {
+    const amount = action.payload.gainCreditsAmount;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw new Error("card_action_credit_gain_amount_missing");
+    return actionPresentationText(locale, "actionPlayGainCredits", {
+      amount,
+      credits: actionPresentationNoun(locale, "credit", amount),
+    });
   }
   if (
     action.type === "activated_card_ability" &&

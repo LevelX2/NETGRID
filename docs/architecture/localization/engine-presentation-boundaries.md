@@ -1,5 +1,21 @@
 # Präsentation an Engine- und Servergrenzen
 
+Einfache aktivierte Creditfähigkeiten verwenden die gemeinsame Präsentation:
+`activatedAbilityPayload` kennzeichnet einen einzelnen öffentlichen Gewinn
+für den Controller bei ausschließlich Aktions-/Creditkosten mit
+`cardImplementationEffectKind: gain_credits` und dem deklarierten
+`gainCreditsAmount`. Der gemeinsame Capability-Formatter bildet daraus
+DE/EN/FR-Menüs und Aktionslisten, auch für nummerierte Angebote. Betrag und
+Kosten bleiben unabhängig; Nullgewinne werden nicht durch einen Ersatzbetrag
+ersetzt. Gemischte Wirkungen, fremde Empfänger und zusätzliche Quellenkosten
+beanspruchen diesen einfachen Darstellungsfall nicht.
+Die bestehenden Creditgewinn- und Chronikowner veröffentlichen weiterhin
+das tatsächliche Ergebnis. Parameter- und Gegenfälle liegen in
+`card-implementation-runtime-activated-targets.test.ts` und
+`card-capability-action-translations.test.ts`; die native Menü- und
+Chronikregression aus beiden Sichten führt
+`apps/web/app/night-operations-concession-presentation.test.tsx`.
+
 Ein installierte Karten zählender Begegnungssnapshot veröffentlicht Quelle,
 gezählte Menge und den einmal bestimmten Wert. Die Chronik nennt daraus
 Stärkeaufschlag und einzelne Runende-Subroutinen, auch bei Null; sie zählt das
