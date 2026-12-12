@@ -1,5 +1,6 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
-import { applyAction } from "@netgrid/engine";
+import { applyAction, getLegalActions } from "@netgrid/engine";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 
@@ -7,66 +8,117 @@ import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoint
 import singleCounterPurgeJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-3aac-02-single-tax-counter-no-purge-d67.json";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
-import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 
 describe("match 3aac Corp regression evidence", () => {
   it("funds the exact measurable HQ-defense route and installs it instead of completing the turn", () => {
     const checkpoint = structuredClone(
       checkpointJson,
     ) as unknown as AiDecisionCheckpointV1;
-    checkpoint.expectation.acceptableActions = [
-      { actionId: "cb" },
-    ];
+    const before = structuredClone(checkpoint.engine.testOnlyGameState);
+    before.eventLog = structuredClone(checkpoint.engine.eventPrefix);
+    const offers = getLegalActions(before, "corp").filter(
+      (action) =>
+        action.type === "install_card" &&
+        before.cardInstances[action.source]?.definitionId === 75 && // Credit Blocks
+        action.payload?.placement === "ice" &&
+        action.payload?.serverId === "hq",
+    );
+    expect(offers).toHaveLength(1);
+    const offer = offers[0]!;
+    expect(offer).toMatchObject({
+      costs: [{ clicks: 1 }],
+      payload: {
+        postInstallRezQuoteFinalCredits: 6,
+        postInstallRezQuoteExpiresAtStateVersion: before.stateVersion,
+      },
+    });
+    expect(before.corp.credits).toBe(5);
+    const fundingEvidence = `corp_defense_exact_route_funding_required:hq:${offer.actionId}`;
+    checkpoint.expectation.acceptableActions = [{ type: "gain_credit" }];
     checkpoint.expectation.planExecution = {
       acceptablePlanKinds: ["corp.economy"],
       acceptableCapabilities: ["develop_or_convert_corp_economy"],
-      requiredAssessmentEvidence: [
-        "corp_defense_exact_route_funding_required:hq:cc.cgu.hq.cgu.0",
-      ],
+      requiredAssessmentEvidence: [fundingEvidence],
     };
     const result = runAiDecisionCheckpoint(checkpoint);
 
     expect(checkpoint.difficulty).toBe("hard");
     expect(result.input.playerView.own.clicks).toBe(2);
     expect(result.ok, `${result.code ?? "ok"}: ${result.message}`).toBe(true);
-    expect(result.selectedAction).toMatchObject({
-      actionId: "cb",
-      type: "gain_credit",
+    const {
+      root: defenseRoot,
+      executor,
+      portfolio,
+      action,
+    } = expectCurrentPlanBinding(result.input, result.decision!, {
+      root: "corp.defend_servers",
+      executor: "corp.economy",
     });
-    const portfolio = residentPlanPortfolioSnapshot(result.input);
-    const defenseRootInstanceId =
-      "penw02zfrkklof54c2nuye5att";
-    const fundingExecutorId =
-      "pa68r4q2kezcfejpea71ufx6vu";
-    const executor = portfolio?.instances.find(
-      (instance) => instance.instanceId === portfolio.executorInstanceId,
-    );
-    const defenseRoot = portfolio?.instances.find(
-      (instance) => instance.instanceId === defenseRootInstanceId,
-    );
+    expect(action).toMatchObject({
+      type: "gain_credit",
+      source: "basic_action",
+      costs: [{ clicks: 1 }],
+    });
+    const defenseRootInstanceId = defenseRoot.instanceId;
+    const fundingExecutorId = executor.instanceId;
+    const parentNeedId = executor.parentNeedId;
+    expect(parentNeedId).toBeDefined();
     expect(portfolio).toMatchObject({
       rootForegroundInstanceId: defenseRootInstanceId,
       executorInstanceId: fundingExecutorId,
     });
     expect(defenseRoot).toMatchObject({
       moduleId: "corp.defend_servers",
-      dedupeKey: "server-defense-portfolio",
+      target: { kind: "capability", id: "allocate_server_defense" },
       phase: "defense",
+      openNeedIds: expect.arrayContaining([parentNeedId]),
+      moduleState: {
+        kind: "defense",
+        signals: expect.arrayContaining([
+          expect.objectContaining({
+            defenseId: parentNeedId,
+            serverId: "hq",
+            phase: "install_ice",
+            actionIds: [offer.actionId],
+            installRoute: expect.objectContaining({
+              progressKind: "funding_required",
+              rezFundingGap: 1,
+            }),
+          }),
+        ]),
+      },
       persistencePolicy: "locked_sequence",
     });
     expect(executor).toMatchObject({
       moduleId: "corp.economy",
       instanceId: fundingExecutorId,
       parentInstanceId: defenseRootInstanceId,
-      parentNeedId:
-        "install:hq:cc.cgu.hq.cgu.0",
+      moduleState: {
+        signal: {
+          kind: "parent_funding",
+          gap: 1,
+          parentNeedId,
+          parentPlanInstanceId: defenseRootInstanceId,
+          immediateDefenseConversion: true,
+          incrementalDefenseReserve: {
+            serverId: "hq",
+            iceInstanceId: offer.source,
+            targetCredits: 6,
+          },
+          fundingRouteAssessment: {
+            headActionId: action.actionId,
+            fundingProgress: { targetCredits: 6, projectedCredits: 6 },
+          },
+          evidenceCode: fundingEvidence,
+        },
+      },
     });
     expect(result.decision?.evidence).toEqual(
       expect.arrayContaining([
         `plan_first_root:${defenseRootInstanceId}`,
         `plan_first_executor:${fundingExecutorId}`,
         "plan_step_capability:develop_or_convert_corp_economy",
-        "plan_assessment_evidence:corp_defense_exact_route_funding_required:hq:cc.cgu.hq.cgu.0",
+        `plan_assessment_evidence:${fundingEvidence}`,
       ]),
     );
     expect(result.decision?.decisionDebug?.planFirstDecision).toMatchObject({
@@ -89,8 +141,7 @@ describe("match 3aac Corp regression evidence", () => {
               supportBindings: expect.arrayContaining([
                 expect.objectContaining({
                   planInstanceId: fundingExecutorId,
-                  parentNeedId:
-                    "install:hq:cc.cgu.hq.cgu.0",
+                  parentNeedId,
                 }),
               ]),
             }),
@@ -98,8 +149,6 @@ describe("match 3aac Corp regression evidence", () => {
         },
       },
     });
-    const before = structuredClone(checkpoint.engine.testOnlyGameState);
-    before.eventLog = structuredClone(checkpoint.engine.eventPrefix);
     const funded = applyAction(before, {
       matchId: before.matchId,
       side: "corp",
@@ -116,26 +165,41 @@ describe("match 3aac Corp regression evidence", () => {
       difficulty: "hard",
     });
     const install = chooseAiAction(next);
-    expect(install.actionId).toBe(
-      "cc.cgu.hq.cgu.0",
-    );
-    expect(install.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: defenseRootInstanceId,
-      leafExecutorInstanceId: defenseRootInstanceId,
+    const followup = expectCurrentPlanBinding(next, install, {
+      root: "corp.defend_servers",
+      executor: "corp.defend_servers",
     });
+    expect(followup.root.instanceId).toBe(defenseRootInstanceId);
+    expect(followup.executor.instanceId).toBe(defenseRootInstanceId);
+    expect(followup.action).toMatchObject({
+      type: "install_card",
+      source: offer.source,
+      costs: [{ clicks: 1 }],
+      payload: {
+        serverId: "hq",
+        placement: "ice",
+        postInstallRezQuoteFinalCredits: 6,
+      },
+    });
+    const installed = applyAction(funded.state, {
+      matchId: before.matchId,
+      side: "corp",
+      actionId: followup.action.actionId,
+      clientKnownStateVersion: funded.state.stateVersion,
+    });
+    if (!installed.ok) throw Error(installed.error.message);
     expect(
-      applyAction(funded.state, {
-        matchId: before.matchId,
-        side: "corp",
-        actionId: install.actionId!,
-        clientKnownStateVersion: funded.state.stateVersion,
-      }).ok,
-    ).toBe(true);
+      installed.state.corp.servers.find((s) => s.id === "hq")?.ice,
+    ).toEqual([offer.source]);
+    expect(installed.state.corp.hq).not.toContain(offer.source);
+    expect(installed.state.corp).toMatchObject({ clicks: 0, credits: 6 });
   });
 
   it("rejects a three-action purge for one visible virus counter", () => {
     const result = runAiDecisionCheckpoint(
-      structuredClone(singleCounterPurgeJson) as unknown as AiDecisionCheckpointV1,
+      structuredClone(
+        singleCounterPurgeJson,
+      ) as unknown as AiDecisionCheckpointV1,
     );
 
     expect(result.ok, `${result.code ?? "ok"}: ${result.message}`).toBe(true);

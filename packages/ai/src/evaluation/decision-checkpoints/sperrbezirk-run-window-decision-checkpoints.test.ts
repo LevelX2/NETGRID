@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
@@ -62,32 +63,71 @@ function chooseOwned(input: AiDecisionInput) {
   return decision;
 }
 
+function runTarget(input: AiDecisionInput, serverId: string) {
+  const offers = input.legalActions.filter(
+    (a) =>
+      a.type === "start_run" &&
+      a.source === "basic_action" &&
+      a.payload?.serverId === serverId,
+  );
+  expect(offers).toHaveLength(1);
+  expect(offers[0]).toMatchObject({
+    costs: [{ clicks: 1 }],
+    expiresAtStateVersion: input.playerView.stateVersion,
+  });
+  const target = evaluateRunnerRunTargets({ input }).find(
+    (t) => t.actionId === offers[0]!.actionId,
+  )!;
+  expect(target.targetServerId).toBe(serverId);
+  return target;
+}
+
+function keeperTarget(input: AiDecisionInput) {
+  const servers = input.playerView.servers.filter(
+    (s) => s.ice.length === 1 && s.ice[0]!.definitionId === 464,
+  );
+  expect(servers).toHaveLength(1);
+  return runTarget(input, servers[0]!.id);
+}
+
+function expectHqRun(input: AiDecisionInput) {
+  const { plan, root, executor, action } = expectCurrentPlanBinding(
+    input,
+    chooseOwned(input),
+    { root: "runner.pressure_central", target: { kind: "server", id: "hq" } },
+  );
+  expect(executor.instanceId).toBe(root.instanceId);
+  expect(action).toMatchObject({
+    type: "start_run",
+    source: "basic_action",
+    costs: [{ clicks: 1 }],
+    payload: { serverId: "hq" },
+  });
+  expect(plan).toMatchObject({
+    selectedPlan: { moduleId: root.moduleId, target: root.target },
+    route: { capabilityId: "pressure_hq_access" },
+  });
+  return plan;
+}
+
 describe("Sperrbezirk public run windows", () => {
   it.each(["cp-5c95-central-last-chance", "cp-5c95-last-click-preparation"])(
     "keeps a live current-turn winning attempt ahead of future ICE preparation (%s)",
     (name) => {
       const input = checkpoint(name);
-      const remote = evaluateRunnerRunTargets({ input }).find(
-        (r) => r.actionId === "rs.r2",
-      )!;
+      const advanced = input.playerView.servers.filter((s) =>
+        s.root.some((c) => c.advancementCounters === 2),
+      );
+      expect(advanced).toHaveLength(1);
+      const remote = runTarget(input, advanced[0]!.id);
       expect(remote).toMatchObject({
         pathPassability: "blocked_unpayable",
         pathCost: 10,
         knownAccessState: "known_payoff",
       });
-      const decision = chooseOwned(input);
-      expect(decision.actionId).toBe("rs.hq");
-      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-        selectedPlan: {
-          moduleId: "runner.pressure_central",
-          target: { id: "hq" },
-        },
-        priority: { effectiveClass: "P2", horizon: "current_turn" },
-        route: {
-          actionId: "rs.hq",
-          stateVersion: input.playerView.stateVersion,
-        },
+      expect(expectHqRun(input).priority).toMatchObject({
+        effectiveClass: "P2",
+        horizon: "current_turn",
       });
     },
   );
@@ -108,8 +148,26 @@ describe("Sperrbezirk public run windows", () => {
     const input = checkpoint("cp-5c95-last-click-preparation");
     input.playerView.opponent.agendaPoints = 0;
     const decision = chooseOwned(input);
-    expect(decision.actionId).toBe("rh.c1ub.c1ub.382");
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+    const forgedOrders = input.playerView.own.gripOrHq!.filter(
+      (c) => c.definitionId === 298,
+    );
+    expect(forgedOrders).toHaveLength(1);
+    const { plan, root, executor, action } = expectCurrentPlanBinding(
+      input,
+      decision,
+      { root: "runner.pressure_central", target: { kind: "server", id: "rd" } },
+    );
+    expect(executor.instanceId).toBe(root.instanceId);
+    expect(action).toMatchObject({
+      type: "play_event",
+      source: forgedOrders[0]!.instanceId,
+      costs: [{ clicks: 1, credits: 1 }],
+      payload: {
+        cardImplementationAbilityKey:
+          "abilities_on_play_corp_choice_rez_or_trash_ice",
+      },
+    });
+    expect(plan).toMatchObject({
       selectedPlan: {
         moduleId: "runner.pressure_central",
         target: { id: "rd" },
@@ -121,16 +179,12 @@ describe("Sperrbezirk public run windows", () => {
 
   it("retains the admitted first HQ setup with a useful removal payoff", () => {
     const input = checkpoint("cp-meta-434-r8-hq-window-g27");
-    const decision = chooseOwned(input);
-    expect(decision.actionId).toBe("rs.hq");
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-      selectedPlan: { moduleId: "runner.pressure_central" },
-      route: { actionId: "rs.hq", stateVersion: input.playerView.stateVersion },
-    });
-    expect(
-      decision.decisionDebug?.planFirstDecision?.selectedPlan?.evidenceCodes,
-    ).toContain("runner_hq_success_window_setup:292");
+    const jettison = input.playerView.own.gripOrHq!.find(
+      (c) => c.definitionId === 292,
+    )!;
+    expect(expectHqRun(input).selectedPlan?.evidenceCodes).toContain(
+      "runner_hq_success_window_setup:" + jettison.definitionId,
+    );
   });
 
   it.each(["cp-5c95-hq-first-preparation", "cp-5c95-hq-repeated-preparation"])(
@@ -162,9 +216,7 @@ describe("Sperrbezirk public run windows", () => {
 
   it("contests the protected two-point scoring window through the single Keeper (B815 D57)", () => {
     const input = checkpoint("cp-b815-remote-credit-reserve");
-    const target = evaluateRunnerRunTargets({ input }).find(
-      (r) => r.actionId === "rs.r1",
-    )!;
+    const target = keeperTarget(input);
     expect(target).toMatchObject({
       pathPassability: "reachable",
       pathCost: 10,
@@ -176,32 +228,36 @@ describe("Sperrbezirk public run windows", () => {
       },
     });
     const decision = chooseOwned(input);
-    expect(decision.actionId).toBe("rs.r1");
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      selectedPlan: { moduleId: "runner.contest_remote", target: { id: "r1" } },
+    const { plan, root, executor, action } = expectCurrentPlanBinding(
+      input,
+      decision,
+      {
+        root: "runner.contest_remote",
+        target: { kind: "server", id: target.targetServerId },
+      },
+    );
+    expect(executor.instanceId).toBe(root.instanceId);
+    expect(action.actionId).toBe(target.actionId);
+    expect(plan).toMatchObject({
+      selectedPlan: { moduleId: root.moduleId, target: root.target },
       priority: { effectiveClass: "P2" },
-      route: { actionId: "rs.r1", stateVersion: input.playerView.stateVersion },
+      route: { capabilityId: "contest_remote" },
     });
   });
 
   it("retains the ordinary reserve outside the two-point scoring window", () => {
     const input = checkpoint("cp-b815-remote-credit-reserve");
     input.playerView.opponent.agendaPoints = 2;
-    const target = evaluateRunnerRunTargets({ input }).find(
-      (r) => r.actionId === "rs.r1",
-    )!;
+    const target = keeperTarget(input);
     expect(target.prerunReserveQuote?.riskTolerance).toBe("standard");
-    expect(chooseOwned(input).actionId).not.toBe("rs.r1");
+    expect(chooseOwned(input).actionId).not.toBe(target.actionId);
   });
 
   it("does not invent access when the Keeper payment is actually missing", () => {
     const input = checkpoint("cp-b815-remote-credit-reserve");
     input.playerView.own.credits = 0;
-    expect(
-      evaluateRunnerRunTargets({ input }).find((r) => r.actionId === "rs.r1")
-        ?.pathPassability,
-    ).toBe("blocked_unpayable");
-    expect(chooseOwned(input).actionId).not.toBe("rs.r1");
+    const target = keeperTarget(input);
+    expect(target.pathPassability).toBe("blocked_unpayable");
+    expect(chooseOwned(input).actionId).not.toBe(target.actionId);
   });
 });
