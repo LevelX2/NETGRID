@@ -9,7 +9,11 @@ import {
 import path from "node:path";
 import { execFileSync, execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { windowsProductionCheck } from "../src/production-tools.ts";
+import {
+  windowsProductionCheck,
+  studioCheckArguments,
+  productionOverlaps,
+} from "../src/production-tools.ts";
 import {
   existsSync,
   mkdtempSync,
@@ -28,7 +32,10 @@ import {
 } from "../src/production-pool.ts";
 import type { CardProduction } from "../src/production-contract.ts";
 import type { WorkerOutput } from "../src/adapter.ts";
-import { rebaseProductionCode } from "../src/production-code-rebase.ts";
+import {
+  mergeRuleIndex,
+  rebaseProductionCode,
+} from "../src/production-code-rebase.ts";
 
 test(
   "Windows serialisiert Typprüfungen über Prozessgrenzen und erhält Exitcodes",
@@ -129,6 +136,44 @@ function gitFixture(t: TestContext) {
   return { root, main, source, git, base };
 }
 
+test("Inkrementelle Typprüfung verwendet einen paketlokalen Cache nur für bekannte Skripte", () => {
+  for (const args of [
+    ["--filter", "@netgrid/ai", "typecheck"],
+    [
+      "--filter",
+      "@netgrid/shared",
+      "--filter",
+      "@netgrid/cards",
+      "--filter",
+      "@netgrid/engine",
+      "typecheck",
+    ],
+  ]) {
+    assert.deepEqual(studioCheckArguments(args), [
+      ...args,
+      "--incremental",
+      "--tsBuildInfoFile",
+      ".netgrid-studio.tsbuildinfo",
+    ]);
+  }
+  for (const args of [
+    ["--filter", "@netgrid/web", "typecheck"],
+    ["exec", "vitest", "run"],
+    ["--filter", "@netgrid/ai", "typecheck", "--incremental", "false"],
+  ])
+    assert.deepEqual(studioCheckArguments(args), args);
+});
+test("Frühe Überschneidungswarnung liest nur den Produktionscommit und verändert keine Workerdatei", (t) => {
+  const { main, source, git } = gitFixture(t);
+  writeFileSync(path.join(main, "base.txt"), "worker\n");
+  assert.deepEqual(productionOverlaps(main, source), []);
+  writeFileSync(path.join(source, "base.txt"), "production\n");
+  assert.deepEqual(productionOverlaps(main, source), []);
+  git(source, "commit", "-am", "parallel");
+  assert.deepEqual(productionOverlaps(main, source), ["base.txt"]);
+  assert.equal(readFileSync(path.join(main, "base.txt"), "utf8"), "worker\n");
+});
+
 test("Layoutcheckout bewahrt abgelehnte Arbeit, übernimmt nur geprüfte Dateien und wird erst nach Übernahme freigegeben", async (t) => {
   const { root, main, source, git, base } = gitFixture(t);
   const workspace = path.join(root, "studio-layout-case", "NETGRID");
@@ -195,6 +240,72 @@ test("Layoutcheckout bewahrt abgelehnte Arbeit, übernimmt nur geprüfte Dateien
   assert.equal(existsSync(path.dirname(workspace)), false);
   assert.ok(!git(main, "worktree", "list").includes("studio-layout-case"));
 });
+test("Regelverzeichnis verbindet nur getrennte neue Verweise mit echten Dokumenten", async (t) => {
+  const { root, main, source, git } = gitFixture(t);
+  const dir = "docs/architecture/card-rules";
+  const file = dir + "/README.md";
+  const entry = (id: string) =>
+    "- [" + id + "](" + id + ".md):\n  Eigener Vertrag.\n\n";
+  const contents = (add: string) =>
+    "Aktuelle gemeinsame Mechaniken:\n\n" +
+    add +
+    entry("old") +
+    "## Enthaltene Artefakte\n";
+  const original = contents("");
+  const first = contents(entry("first")),
+    second = contents(entry("second"));
+  assert.equal(
+    mergeRuleIndex(
+      original,
+      first,
+      contents(entry("first").replace("Eigener", "Geänderter")),
+    ),
+    null,
+  );
+  assert.equal(
+    mergeRuleIndex(original, first, second.replace("old.md", "changed.md")),
+    null,
+  );
+  assert.equal(
+    mergeRuleIndex(original, first, contents("Andere Regel.\n")),
+    null,
+  );
+  mkdirSync(path.join(source, dir), { recursive: true });
+  writeFileSync(path.join(source, file), original);
+  git(source, "add", ".");
+  git(source, "commit", "-m", "rule index");
+  const base = git(source, "rev-parse", "HEAD");
+  const workspace = path.join(root, "rules");
+  git(main, "worktree", "add", "-b", "codex/studio-worker-1", workspace, base);
+  const jobDirectory = path.join(root, "job");
+  mkdirSync(jobDirectory);
+  writeFileSync(
+    path.join(jobDirectory, "job.json"),
+    JSON.stringify({ base, workspace }),
+  );
+  writeFileSync(path.join(source, file), first);
+  writeFileSync(path.join(source, dir, "first.md"), "First\n");
+  git(source, "add", ".");
+  git(source, "commit", "-m", "first");
+  writeFileSync(path.join(workspace, file), second);
+  writeFileSync(path.join(workspace, dir, "second.md"), "Second\n");
+  const p = {
+    workerSlot: 1,
+    sourceRepository: source,
+    workspace,
+    jobDirectory,
+  } as CardProduction;
+  await rebaseProductionCode(p, [file, dir + "/second.md"], {
+    prepare: () => {},
+    remove: () => {},
+  });
+  assert.equal(
+    readFileSync(path.join(workspace, file), "utf8"),
+    contents(entry("first") + entry("second")),
+  );
+  assert.equal(readFileSync(path.join(source, file), "utf8"), first);
+});
+
 test("Konfliktauftrag öffnet ausschließlich den gebundenen Autorenbaum im eigenen Checkout", async (t) => {
   const { root, main, source, git, base } = gitFixture(t);
 

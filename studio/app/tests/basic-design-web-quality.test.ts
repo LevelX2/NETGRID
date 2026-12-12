@@ -868,11 +868,34 @@ test(
     );
     assert.equal(store.snapshot().run!.id, activeRunId);
     assert.deepEqual(errors, []);
+    await page
+      .getByRole("button", { name: "Produktionsstatus prüfen" })
+      .click();
+    await expect(page.getByText("Laufende Schritte · 2")).toBeVisible();
+    await page.getByRole("button", { name: "Produktion pausieren" }).click();
+    await expect.poll(() => store.snapshot().productionPaused).toBe(true);
+    await expect(
+      page.getByRole("button", { name: "Produktion fortsetzen" }),
+    ).toBeDisabled();
+    assert.equal(store.claim({}), null);
+    assert.equal(
+      store.snapshot().tasks.filter((t) => t.status === "running").length,
+      2,
+    );
     for (const sessionId of new Set([
       interruptedOrder.id,
       active.task.basicDesign!.sessionId,
     ]))
       dispatch("cancel", { sessionId });
+    await page
+      .getByRole("button", { name: "Produktionsstatus prüfen" })
+      .click();
+    const continueAll = page.getByRole("button", {
+      name: "Produktion fortsetzen",
+    });
+    await expect(continueAll).toBeEnabled();
+    await continueAll.click();
+    await expect.poll(() => store.snapshot().productionPaused).toBe(false);
     dispatch("start_basic_design", {
       newSet: {
         title: "Schnelle Freigaben",

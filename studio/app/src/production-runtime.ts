@@ -23,7 +23,10 @@ import {
   constants,
 } from "node:fs";
 import { Worker } from "node:worker_threads";
-import { windowsProductionCheck } from "./production-tools.ts";
+import {
+  studioCheckArguments,
+  windowsProductionCheck,
+} from "./production-tools.ts";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -825,6 +828,7 @@ async function checkImplementation(
 ) {
   const production = input.basicDesign!.production!;
   for (const [index, check] of checks.entries()) {
+    const args = studioCheckArguments(check.args);
     progress(`Führe Produktionsprüfung ${index + 1} von ${checks.length} aus.`);
     const starter = path.join(
       process.env.LOCALAPPDATA ?? "",
@@ -837,10 +841,10 @@ async function checkImplementation(
           "-NoProfile",
           "-Command",
           windowsProductionCheck(
-            check.args,
+            args,
             existsSync(starter)
-              ? `& ${quoted(starter)} -Repository ${quoted(production.workspace)} -PnpmArguments @(${check.args.map(quoted).join(",")}); exit $LASTEXITCODE`
-              : `& corepack pnpm ${check.args.map(quoted).join(" ")}; exit $LASTEXITCODE`,
+              ? `& ${quoted(starter)} -Repository ${quoted(production.workspace)} -PnpmArguments @(${args.map(quoted).join(",")}); exit $LASTEXITCODE`
+              : `& corepack pnpm ${args.map(quoted).join(" ")}; exit $LASTEXITCODE`,
           ),
         ],
         production.workspace,
@@ -850,7 +854,7 @@ async function checkImplementation(
     } else
       await runProductionCommand(
         "corepack",
-        ["pnpm", ...check.args],
+        ["pnpm", ...args],
         production.workspace,
         path.join(rootOf(production), `test-${index}.log`),
         signal,
