@@ -1947,6 +1947,20 @@
       "sha256": "abbc7095fb9554941a21e3aa695a2b1959d9f01ff9c8d201e519da839c541f7b",
       "promptFile": "sockeladapter-k-2.prompt.txt",
       "brief": "Geräteporträt eines U-förmigen Aluminium-Sockeladapters mit bernsteinfarbenem Kontaktsockel, genau einer eingespannten gebrauchten olivgrünen Altplatine und Verbindung zum neueren Rig. Gemalte, kontrastreiche Cyberpunk-Bildsprache; petrolfarbene Werkbanknische, eisblauer Anschlussakzent, keine Personen oder Beschriftungen. Für das Hardware-Bildfenster zentrale Motivgruppe und natürliche obere Umgebungsreserve."
+    },
+    {
+      "id": "anika-pell-security-officer",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-125f6c4e-7e3f-415c-b4b1-5c0a4bfa9815",
+      "title": {
+        "de": "Anika Pell, Sicherheitsdienst",
+        "en": "Anika Pell, Security Officer"
+      },
+      "artifactHash": "e62f229c614628ff9fcf93cc202fe5230fbbdd1fb5c1894570b52a36fcf30fe2",
+      "status": "draft",
+      "file": "anika-pell-security-officer.png",
+      "sha256": "a300b7f2fe1283d01feef064f24f5a5d3c843b5fa8b3e615c1cc610e3ec0ee1f",
+      "promptFile": "anika-pell-security-officer.prompt.txt",
+      "brief": "Nach erledigtem Einsatz: Anika Pell, etwa 55 Jahre alt, dunkelbraune Haut und lange silbergraue Zöpfe, bestätigt am eigenen örtlichen Sicherheitsarbeitsplatz einen abgeschlossenen Abwehrvorgang. Anthrazitfarbene Dienstjacke mit ockerfarbenem Kragen, mechanischer Quittierungshebel, zwei unbeschriftete Creditwafer im Ausgabefach und eine rote Signalspur auf dem eingebauten Display. Eigenständige gemalte Cyberpunk-Szene mit vereinfachten Formen, sichtbarem Pinselduktus, Petrol und Stahlgrau sowie bernsteinfarbenem Arbeitslicht. Querformat mit zusätzlicher industrieller Umgebung für den mittigen Upgrade-Zuschnitt; Kopf, Hände, Hebel und Ausgabefach unterhalb der Titelzone. Keine Schrift, Logos oder Kartenrahmen. Rohillustration visuell betrachtet; endgültige Rahmen- und Satzprüfung folgt in der Layoutstufe."
     }
   ]
 }
