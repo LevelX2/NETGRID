@@ -1877,6 +1877,20 @@
       "sha256": "de594df256d534775e20bc19fa61be2905a10298e9b789ddca447ddde0811f08",
       "promptFile": "not-my-address-542b993c.prompt.txt",
       "brief": "Die verbrauchte Scheinadresse: unbewohntes Zustellfach im industriellen Liefergang; eine unbeschriftete helle Adressfolie mit genau einem roten Ortungspunkt kippt in einen Abwurfschacht. Daneben erscheint ein frischer Informationsstreifen. Originale gemalte Cyberpunk-Illustration in Petrol, Ocker und Elfenbein; keine Personen, Schrift, Logos oder eingebauten Kartenrahmen. Das zuvor leere Manifest enthielt keine wiederverwendbare Illustration. Neu mit dem nativen Bildwerkzeug erzeugt und ausdrücklich an diese Kartenrevision gebunden. Das vollständige Rohbild wurde betrachtet, die übernommene lokale PNG-Datei mit view_image geöffnet; PNG-Signatur, Abmessungen und Zielhash wurden gelesen. Die Hauptgruppe liegt unterhalb der natürlich fortgesetzten oberen Wandumgebung. Die Folie reicht tiefer als die im Bildbrief geplanten 82 Prozent der Höhe, bleibt aber vollständig innerhalb des Bildes. Vorgesehen ist der mittige Zuschnitt in das Ressourcenfenster 676 × 528; Titel-/Kostenüberlagerung und DE-/EN-Rahmen wurden in dieser Illustrationsstufe noch nicht geprüft. Keine vollständigen Kartenbilder erzeugt."
+    },
+    {
+      "id": "north-quay-leasing-d5b9d4eec180",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-a334063f-f912-4696-a865-f3193666df36",
+      "title": {
+        "de": "Nordkai Leasing",
+        "en": "North Quay Leasing"
+      },
+      "artifactHash": "d5b9d4eec180b99fad374b552b5a4c63f8628708dd2a3dab8a7ca8750cce6178",
+      "status": "draft",
+      "file": "north-quay-leasing-d5b9d4eec180.png",
+      "sha256": "5175dd51693de9ab913c0991447e6d63112650ba4b9de5ef13cd15cbb2ceb73c",
+      "promptFile": "north-quay-leasing-d5b9d4eec180.prompt.txt",
+      "brief": "Neue Originalillustration für die aktuelle Kartenrevision. Petrolblaue Leasing-Abrechnungsstation mit drei verriegelten Fächern, verbundener Ausgabeschiene und offener Schale mit einzelnen Creditwafern in einer überdachten Industriebucht am Kai. Die drei Fächer sind eine Bildmetapher, keine zusätzliche Pflichtzahlung oder Laufzeitregel. Gemalte, vereinfachte industrielle Konzern-Noir-Bildsprache mit Kupfer, Elfenbein und orangefarbenen Lichtakzenten. Keine Personen, Schrift, Logos oder Kartenrahmen. Rohbild mit netgrid_production.view_image betrachtet; PNG-Signatur und Maße 1672 × 941 Pixel geprüft. Werkzeugformat nahezu 16:9, geringfügige Abweichung vom exakten Verhältnis. Für das Node-Standardfenster 676 × 528 liegt das Hauptmotiv im unteren zentralen Bereich; beim mittigen Füllen bleiben rund 72 Prozent der Rohbildbreite. Die endgültige Prüfung mit Node-Rahmen und vollständigen DE-/EN-Titeln steht für die Layoutstufe aus; keine vollständigen Kartenbilder erzeugt."
     }
   ]
 }
