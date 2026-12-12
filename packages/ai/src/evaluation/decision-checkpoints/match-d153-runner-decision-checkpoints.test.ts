@@ -81,11 +81,18 @@ describe("match D153 Runner decision checkpoints", () => {
       if (damageOuter) {
         const state = cp.engine.testOnlyGameState;
         const remote = state.corp.servers.find((s) => s.id === "r1")!;
-        remote.ice = [...remote.ice.filter((id) => id !== "ckd"), "ckd"];
+        const damageIce = remote.ice.filter(
+          (id) => state.cardInstances[id]?.definitionId === 91,
+        );
+        expect(damageIce).toHaveLength(1);
+        expect(remote.ice.at(-1)).not.toBe(damageIce[0]);
+        remote.ice = [
+          ...remote.ice.filter((id) => id !== damageIce[0]),
+          damageIce[0]!,
+        ];
+        cp.source.kind = "synthetic_companion";
         cp.engine.stateHash = hashGameState(state);
-        // The outer damage route uses the ordinary funding admission; the
-        // hazard-free complete-run shortcut is deliberately inapplicable.
-        cp.expectation.planExecution!.requiredAssessmentEvidence = [];
+        // Both orders are funded at payout. The controlled loss occurs after run admission.
       }
       const first = runAiDecisionCheckpoint(cp);
       expect(first.ok, first.message).toBe(true);
