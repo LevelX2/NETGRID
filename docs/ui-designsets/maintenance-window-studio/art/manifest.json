@@ -2073,6 +2073,20 @@
       "sha256": "6690a5d9274120a02df26816c921a6334184cbe1fd035f9c315bc51d9da543f0",
       "promptFile": "freshly-rigged.prompt.txt",
       "brief": "Originale gemalte Cyberpunk-Rohillustration für die Runner-Prep Frisch zusammengesteckt / Freshly Rigged nach dem gebundenen Bildbrief. Zwei unterschiedlich abgenutzte gebrauchte Module sitzen bereits verriegelt in einer alten Deckkonsole; eine blanke Kupferbrücke verbindet sie. Ein türkisgrüner Lichtkeil führt diagonal in einen kantigen surrealen Datenkorridor. Abgelegter Schraubendreher und leere Teilemulde zeigen die gerade beendete Arbeit. Petrol, stumpfes Ocker, Kupfer und ein limettengrünes Aktivierungslicht; klare Formen und kräftige Hell-Dunkel-Kontraste. Kupferbrücke und Verriegelung liegen mittig unterhalb des oberen Drittels, natürliche Wandgliederung und Kabel reichen bis in die Ecken; Beschnittreserve für das Prep-Fenster. Keine Personen, Schrift, Logos, Rahmen, Funken oder Schäden. Rohbild im Checkout visuell geprüft; vollständige DE-/EN-Karten und deren Rahmeneignung sind Gegenstand der späteren Layoutstufe."
+    },
+    {
+      "id": "vom-versuch-in-die-serie",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-c0f31d2a-efdb-47c3-a6e4-cef9daf9d005",
+      "title": {
+        "de": "Vom Versuch in die Serie",
+        "en": "From Prototype to Production"
+      },
+      "artifactHash": "fccc7b301b554667af19ab2c1de48dfa4b94ca03f37ca15e0e8efcd2624408ff",
+      "status": "draft",
+      "file": "vom-versuch-in-die-serie.png",
+      "sha256": "b201d7b3ef26821c36e697b26281987412993b9683b89944d1b670433964e845",
+      "promptFile": "vom-versuch-in-die-serie.prompt.txt",
+      "brief": "Ein elfenbeinfarbener sechseckiger Sicherheitskern mit drei kupfernen Kühlrippen wird von einem orangefarbenen Montagegreifer vor den dunklen Einschub zwischen bereits eingebauten Schutzkassetten geführt. Eine zurückgesetzte Prüfwiege zeigt die Herkunft aus der Erprobung. Eigenständige gemalte Konzern-Noir-Illustration mit kobaltblauer und petrolfarbener Industrieumgebung, kräftigen Silhouetten und wenigen säuregrünen Lichtakzenten; ohne Personen, Schrift, Logos oder Kartenrahmen. Die erste Fassung wurde mit dem nativen Bildwerkzeug seitlich zum annähernden 16:9-Querformat erweitert; finale PNG: 1672 × 941 Pixel. Kern, Greiferspitze und Einbauöffnung liegen unterhalb der natürlichen oberen Raumfortsetzung. Rohbild im Checkout visuell geprüft; Werkzeugbild und kopierte Datei haben identische SHA-256. Endgültige Zuschnitt- und Titelprüfung im gemeinsamen Agenda-Rahmen bleibt der Layoutstufe vorbehalten."
     }
   ]
 }
