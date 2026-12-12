@@ -6,6 +6,57 @@ die Bilddatei, ihren Prompt und die Kartenrevision aus der Illustrationsstufe;
 sie bleiben während der Layoutstufe unverändert. Auch ein reiner Prüfvermerk
 gehört deshalb hierher und wird nicht in das `brief`-Feld eines Bildes geschrieben.
 
+Anika Pell, Sicherheitsdienst / Anika Pell, Security Officer (1233, MW-C64)
+ist am 12.12.2026 mit dem exakt gebundenen Produktionsbefehl als vollständiges
+deutsches und englisches Kartenbild von jeweils 756 × 1056 Pixeln gesetzt
+und in beiden fertigen PNGs mit `netgrid_production.view_image` visuell geprüft.
+Ausgabemanifest und PNGs unter
+`data/local/set-design-studio/produced-faces/ca31090d-b660-4874-bd81-0f595ebe7d20/`
+binden die freigegebene Kartenrevision
+`e62f229c614628ff9fcf93cc202fe5230fbbdd1fb5c1894570b52a36fcf30fe2`
+und die aktuelle CardSpec mit SHA-256
+`18947fc0a43b7a89b23cb28719ffe0e5eaae7f97efa57d526b1c47c6cb565bed`.
+
+Das unveränderte silberne Upgradeprofil behält das Bildfenster 676 × 528 Pixel,
+den Regelbeginn bei x=116/y=720, die Regelbreite 524 Pixel und die
+Textuntergrenze y=977. Die vollständigen Titel verwenden 43,5 Pixel auf
+Deutsch und 47,5 Pixel auf Englisch; „Upgrade – Sysop“ verwendet 44 Pixel.
+Beide vollständigen Regelsätze umfassen drei Zeilen mit 36 Pixeln.
+Die kleinsten Regeltext-Tokens messen 33,12 Pixel, oberhalb der Mindestschrift
+von 28 Pixeln. Die Textunterkanten liegen bei y=817,20; alle Zeilen passen
+in die tatsächlich verfügbare Breite. Titel, Rez 2, Trash 2 und die lokalisierten
+Setfußzeilen mit MW-C64 sind vollständig lesbar. Die Auszahlung von 2 Credits
+nach dem ersten örtlichen erfolglosen Run-Ende in jedem Runnerzug bleibt
+vollständig erhalten. Der Betrag steht weiß in einer schwarzen Münze;
+das Upgrade-Kopfkostenfeld verwendet seine ausdrücklich erlaubte helle Ziffer.
+Die aus den Satz-Tokens rekonstruierten kanonischen Regeltexte stimmen in
+beiden Sprachen exakt mit der gebundenen Freigabe und der CardSpec überein.
+Eine kartenspezifische Änderung an Vorlage oder Text ist nicht erforderlich.
+
+Die Illustration von 1672 × 941 Pixeln behält beim mittigen Füllen rund
+72,06 Prozent ihrer Breite und ihre volle Höhe vor der Titelüberdeckung.
+Anikas vollständiges Gesicht, beide Hände, der bediente Hebel, die Konsole
+mit Creditablage und das rote Monitorsignal bleiben in beiden fertigen
+Kartenbildern erkennbar. Die industrielle Umgebung setzt sich hinter der
+Titelzone natürlich fort. Äußere Seitenränder werden beschnitten; der
+generische Manifestwert `landscape_window_near_full_frame` beschreibt hier
+keinen nahezu vollständigen Breitenerhalt. Maßgeblich sind die numerischen
+Zuschnittwerte und die Sichtprüfung. Eine Änderung der Bildplatzierung ist
+nicht erforderlich.
+
+PNG-Signaturen, Abmessungen, Dateihashes, vollständiger DE-/EN-Regeltext,
+Creditbetrag, Mindestschrift, horizontale und vertikale Satzgrenzen sowie
+Karten-, CardSpec- und Illustrationsbindungen sind zusätzlich programmatisch
+geprüft. PNG-SHA-256:
+
+- DE: `5c951198110a74895f9af9492b09dc929e5d11ff8e027e9fa7958eb957f66af2`
+- EN: `6311f19c23cef087acc8553ff7989429f8bf87a734410c7be7568092b952f80e`
+
+Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
+`brief`-Felder bleiben unverändert. Diese Layoutabnahme schließt die bei
+Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
+Vorhandene Karten und ihre Layoutbefunde bleiben erhalten.
+
 Oskar Lehn, Teilekundler / Oskar Lehn, Parts Expert (1228, MW-R64) ist am
 12.12.2026 mit dem exakt gebundenen Produktionsbefehl als vollständiges
 deutsches und englisches Kartenbild von jeweils 756 × 1056 Pixeln gesetzt
