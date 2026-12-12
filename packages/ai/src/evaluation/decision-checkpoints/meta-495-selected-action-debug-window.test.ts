@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -10,20 +10,14 @@ import {
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 
 afterEach(resetResidentPlanPortfolioMemory);
-const actionId =
-  "c2.c1a.c1a";
 
 function checkpoint() {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-495-r1-g33-d141.json",
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-495-r1-g33-d141.json",
+      import.meta.url,
     ),
   );
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
   return cp;
 }
 
@@ -33,24 +27,29 @@ it.each([false, true])(
     const cp = checkpoint();
     const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
     expect(input.legalActions.length).toBeGreaterThan(32);
-    expect(
-      input.legalActions.findIndex(
-        (action: { actionId: string }) => action.actionId === actionId,
-      ),
-    ).toBeGreaterThanOrEqual(32);
-    if (selectedFirst) {
+    const agenda = input.playerView.servers
+      .find((s) => s.id === "r2")
+      ?.root.find((c) => c.definitionId === 5);
+    if (!agenda) throw Error("Missing Data Fort Remapping in r2");
+    const actions = input.legalActions.filter(
+      (a) =>
+        a.type === "advance_card" &&
+        a.source === agenda.instanceId &&
+        a.payload?.cardId === agenda.instanceId,
+    );
+    expect(actions).toHaveLength(1);
+    const advance = actions[0]!;
+    const { actionId } = advance;
+    expect(advance.costs).toEqual([{ clicks: 1, credits: 1 }]);
+    expect(input.legalActions.indexOf(advance)).toBeGreaterThanOrEqual(32);
+    if (selectedFirst)
       input.legalActions = [
-        input.legalActions.find(
-          (action: { actionId: string }) => action.actionId === actionId,
-        ),
-        ...input.legalActions.filter(
-          (action: { actionId: string }) => action.actionId !== actionId,
-        ),
+        advance,
+        ...input.legalActions.filter((a) => a !== advance),
       ];
-    }
     restoreAiRuntimeCheckpoint(
       input,
-      input.ownDeckSnapshot.deckSnapshotId,
+      input.ownDeckSnapshot!.deckSnapshotId,
       cp.runtime,
     );
     restoreResidentPlanPortfolioMemorySnapshot(
@@ -84,8 +83,9 @@ it.each([false, true])(
         ]),
       }),
     ]);
-    expect(new Set(alternatives.map((alternative) => alternative.actionId)).size)
-      .toBe(32);
+    expect(
+      new Set(alternatives.map((alternative) => alternative.actionId)).size,
+    ).toBe(32);
     expect(JSON.stringify([input.playerView, input.legalActions])).toBe(before);
   },
 );

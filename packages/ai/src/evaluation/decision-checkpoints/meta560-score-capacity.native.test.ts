@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -12,13 +13,14 @@ import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
-const native = JSON.parse(
-  readFileSync(
-    new URL(
-      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta560-r2-g22-d188-score-capacity.json",
-      import.meta.url,
-    ),
-    "utf8",
+const native = readCompactReplay<{
+  input: import("../../runtime/ai-decision-input").AiDecisionInputWithDeckCapabilities;
+  runtime: import("./runtime-checkpoint").AiRuntimeCheckpointV1;
+  stateHash: string;
+}>(
+  new URL(
+    "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta560-r2-g22-d188-score-capacity.json",
+    import.meta.url,
   ),
 );
 const original = JSON.parse(
@@ -36,12 +38,12 @@ function initial(dto: boolean) {
   input.planningStateIdentity = buildPlanningStateIdentity(input);
   restoreAiRuntimeCheckpoint(
     input,
-    input.ownDeckSnapshot.deckSnapshotId,
+    input.ownDeckSnapshot!.deckSnapshotId,
     native.runtime,
   );
   return input;
 }
-function choose(input: any) {
+function choose(input: ReturnType<typeof initial>) {
   input.planningStateIdentity = buildPlanningStateIdentity(input);
   const before = JSON.stringify(input),
     result = chooseAiAction(input);
@@ -49,7 +51,7 @@ function choose(input: any) {
   expect(result.fallbackUsed).toBe(false);
   expect(result.timeoutUsed).toBe(false);
   const action = input.legalActions.find(
-    (x: any) => x.actionId === result.actionId,
+    (x) => x.actionId === result.actionId,
   )!;
   expect(action).toBeDefined();
   const plan = result.decisionDebug!.planFirstDecision!;
@@ -65,14 +67,22 @@ describe("pairing 560: exact score before redundant material-capacity release", 
   it.each([false, true])(
     "finishes the real two-advance score without a Runner window through DTO=%s",
     (dto) => {
-      expect(Object.values(native.validation)).toEqual(Array(9).fill(true));
       expect(hashGameState(original)).toBe(native.stateHash);
       let state = structuredClone(original),
         input = initial(dto);
+      const wall = input.playerView.own.gripOrHq.find(
+        (c) => c.definitionId === 450,
+      );
+      if (!wall) throw Error("Missing Data Wall 2.0 in HQ");
+      const agenda = input.playerView.servers
+        .find((s) => s.id === "r1")
+        ?.root.find((c) => c.definitionId === 417);
+      if (!agenda) throw Error("No scoring agenda in r1");
+      expect(agenda.advancementCounters).toBe(2);
       for (const type of ["advance_card", "advance_card", "score_agenda"]) {
         const { action, plan } = choose(input);
         expect(action.type).toBe(type);
-        expect(action.source).toBe("c2kt");
+        expect(action.source).toBe(agenda.instanceId);
         expect(plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
         expect(state.activeSide).toBe("corp");
         const applied = applyAction(state, {
@@ -98,7 +108,7 @@ describe("pairing 560: exact score before redundant material-capacity release", 
       });
       expect(
         getPlayerView(state, "corp").own.gripOrHq.some(
-          (x: any) => x.instanceId === "c2s5",
+          (x) => x.instanceId === wall.instanceId,
         ),
       ).toBe(true);
       const replay = replayEvents(
@@ -112,7 +122,7 @@ describe("pairing 560: exact score before redundant material-capacity release", 
   it("converts an actual hand slot and liquidity when no executable score action exists (explicit countermodel)", () => {
     const input = initial(false);
     input.legalActions = input.legalActions.filter(
-      (x: any) => x.type !== "advance_card",
+      (x) => x.type !== "advance_card",
     );
     const { action, plan } = choose(input);
     expect(action).toMatchObject({

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -30,15 +30,12 @@ import type {
   CorpEconomyParentFundingSignal,
 } from "./economy-types";
 function fixture(name: "bbs" | "accounts" = "bbs") {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta569-score-" +
-          name +
-          "-funding.json",
-        import.meta.url,
-      ),
-      "utf8",
+  return readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta569-score-" +
+        name +
+        "-funding.json",
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;
@@ -76,7 +73,6 @@ function prefix(name: "bbs" | "accounts", actionTypes: string[]) {
   }
   const initial = current;
   expect(validateGameState(current)).toEqual({ ok: true, errors: [] });
-  expect(Object.values(saved.validation).every(Boolean)).toBe(true);
   let expectedParent: string | undefined;
   let expectedNeed: string | undefined;
   let campaignSource: string | undefined;
@@ -205,27 +201,41 @@ it("releases the funding binding when its actual credit target is already met", 
   const state = prefix("bbs", ["install_card"]);
   const saved = fixture();
   const before = buildAiDecisionInput(state, "corp", {
-    ownDeckSnapshot: saved.input.ownDeckSnapshot!, difficulty: "hard",
+    ownDeckSnapshot: saved.input.ownDeckSnapshot!,
+    difficulty: "hard",
   });
   const previous = residentPlanPortfolioSnapshot(before)!;
-  const old = (previous.instances.find(
-    (instance) => instance.instanceId === previous.executorInstanceId,
-  )!.moduleState as EconomyState).signal as CorpEconomyParentFundingSignal;
+  const old = (
+    previous.instances.find(
+      (instance) => instance.instanceId === previous.executorInstanceId,
+    )!.moduleState as EconomyState
+  ).signal as CorpEconomyParentFundingSignal;
   // Explicit funded counterposition: preserve the installed BBS, score target
   // and legal free rez; remove the primary financing deficit itself.
   state.corp.credits = old.scoreFundingMilestone!.targetCredits;
   const input = buildAiDecisionInput(state, "corp", {
-    ownDeckSnapshot: saved.input.ownDeckSnapshot!, difficulty: "hard",
+    ownDeckSnapshot: saved.input.ownDeckSnapshot!,
+    difficulty: "hard",
   });
-  expect(input.legalActions.some((a) => a.type === "rez_card" &&
-    state.cardInstances[a.source]!.definitionId === 521)).toBe(true);
+  expect(
+    input.legalActions.some(
+      (a) =>
+        a.type === "rez_card" &&
+        state.cardInstances[a.source]!.definitionId === 521,
+    ),
+  ).toBe(true);
   const decision = chooseAiAction(input);
-  expect(decision.decisionDebug!.planFirstDecision!.selectedPlan!
-    .parentNeedId).not.toBe(old.parentNeedId);
+  expect(
+    decision.decisionDebug!.planFirstDecision!.selectedPlan!.parentNeedId,
+  ).not.toBe(old.parentNeedId);
   const result = applyAction(state, {
-    matchId: state.matchId, side: "corp", actionId: decision.actionId!,
+    matchId: state.matchId,
+    side: "corp",
+    actionId: decision.actionId!,
     clientKnownStateVersion: state.stateVersion,
-    ...(decision.selectedChoices ? { selectedChoices: decision.selectedChoices } : {}),
+    ...(decision.selectedChoices
+      ? { selectedChoices: decision.selectedChoices }
+      : {}),
   });
   expect(result.ok).toBe(true);
 });

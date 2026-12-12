@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
@@ -9,27 +9,16 @@ import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts"
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { corpScorelineFeasibilityForDecisionInput } from "../../runtime/corp-scoreline-feasibility";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
-import {
-  restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
-} from "./runtime-checkpoint";
+import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function checkpoint(previous = false) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta579-g39-terminal-flood${previous ? "-previous" : ""}.json`,
-        import.meta.url,
-      ),
-      "utf8",
+  const cp = readCompactReplay(
+    new URL(
+      `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta579-g39-terminal-flood${previous ? "-previous" : ""}.json`,
+      import.meta.url,
     ),
-  ) as {
-    input: AiDecisionInputWithDeckCapabilities;
-    runtime: AiRuntimeCheckpointV1;
-    validation: Record<string, boolean>;
-  };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  );
   return cp;
 }
 function projects(input: AiDecisionInputWithDeckCapabilities) {
@@ -44,9 +33,7 @@ function projects(input: AiDecisionInputWithDeckCapabilities) {
       buildActionCardSemanticProfilesByDefinitionId(),
   })
     .filter(
-      (c) =>
-        c.actionType === "install_card" &&
-        c.sourceDefinitionId === 408,
+      (c) => c.actionType === "install_card" && c.sourceDefinitionId === 408,
     )
     .flatMap((c) =>
       scoreProjectForCandidate(
@@ -109,7 +96,9 @@ it("keeps the native scheduler and current LegalAction binding while avoiding th
   ).toBe(false);
   expect(
     decision.decisionDebug?.planFirstDecision?.portfolio.find(
-      (instance) => instance.instanceId === decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+      (instance) =>
+        instance.instanceId ===
+        decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
     )?.moduleId,
   ).toMatch(/^corp\./);
 });

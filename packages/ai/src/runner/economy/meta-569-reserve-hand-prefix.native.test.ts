@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -28,13 +28,10 @@ import {
 import { runnerExactFundingRouteContract } from "../../runtime/runner-exact-funding-routes";
 
 function fixture() {
-  const saved = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta569-networking-reserve.json",
-        import.meta.url,
-      ),
-      "utf8",
+  const saved = readCompactReplay(
+    new URL(
+      "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta569-networking-reserve.json",
+      import.meta.url,
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;

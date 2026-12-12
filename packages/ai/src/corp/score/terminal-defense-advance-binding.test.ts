@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { afterEach, expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -15,17 +15,11 @@ it.each([
 ])(
   "keeps the terminal advance defense contract at D$d (empty Stack: $stackExhausted)",
   ({ d, stackExhausted }) => {
-    const cp = JSON.parse(
-      readFileSync(
-        new URL(
-          `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-458-terminal-defense-d${d}.json`,
-          import.meta.url,
-        ),
-        "utf8",
+    const cp = readCompactReplay(
+      new URL(
+        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-458-terminal-defense-d${d}.json`,
+        import.meta.url,
       ),
-    );
-    expect(Object.values(cp.validation).every((value) => value === true)).toBe(
-      true,
     );
     if (stackExhausted) cp.input.playerView.opponent.deckCount = 0;
     const input: AiDecisionInput = {
@@ -39,7 +33,7 @@ it.each([
     expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
     restoreAiRuntimeCheckpoint(
       input,
-      cp.input.ownDeckSnapshot.deckSnapshotId,
+      cp.input.ownDeckSnapshot!.deckSnapshotId,
       cp.runtime,
     );
     const advance = input.legalActions.find((a) => a.type === "advance_card")!;
@@ -59,8 +53,7 @@ it.each([
       ).toBe(true);
       expect(input.playerView.opponent.deckCount).toBeGreaterThan(0);
       expect(
-        assessCorpTerminalAgendaDefense(input, "r2", "terminal-test")
-          ?.best,
+        assessCorpTerminalAgendaDefense(input, "r2", "terminal-test")?.best,
       ).toMatchObject({
         fundedProtection: false,
         evidence: expect.arrayContaining([
