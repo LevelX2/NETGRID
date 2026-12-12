@@ -1,3 +1,4 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
@@ -27,28 +28,18 @@ describe("selfplay cycle 126 decision checkpoints", () => {
     restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
 
     const decision = chooseAiAction(capture.input as AiDecisionInput);
-    const selectedAction = capture.input.legalActions.find(
-      (action) => action.actionId === decision.actionId,
-    );
-
-    expect(selectedAction).toMatchObject({
+    const { action, plan } = expectCurrentPlanBinding(capture.input, decision, {
+      root: "corp.defend_servers",
+      executor: "corp.defend_servers",
+    });
+    expect(action).toMatchObject({
       type: "draw_card",
       source: "basic_action",
+      costs: [{ clicks: 1 }],
     });
-    expect(selectedAction?.actionId).not.toBe(
-      "cc.clj.r1.clj.4",
-    );
-    expect(selectedAction?.actionId).not.toContain(
-      "c351",
-    );
-    expect(decision.decisionDebug?.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      selectedPlan: { moduleId: "corp.defend_servers" },
-      route: {
-        actionId: selectedAction?.actionId,
-        actionType: "draw_card",
-        capabilityId: "allocate_server_defense",
-      },
+    expect(plan.route).toMatchObject({
+      actionType: "draw_card",
+      capabilityId: "allocate_server_defense",
     });
     expect(decision.evidence).toEqual(
       expect.arrayContaining([

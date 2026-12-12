@@ -9224,16 +9224,17 @@
   },
   "expectation": {
     "contractKind": "correctness",
-    "forbiddenActions": [
-      {
-        "actionId": "rx.cxd.wall.cxd.change_icebreaker_subtype"
-      }
-    ],
     "planExecution": {
       "forbiddenCapabilities": [
         "prepare_breaker_wall"
       ]
-    }
+    },
+    "forbiddenActions": [
+      {
+        "runnerAbility": "change_icebreaker_subtype",
+        "selectedSubtype": "wall"
+      }
+    ]
   },
   "testModel": {
     "kind": "controlled_current_rules_position",

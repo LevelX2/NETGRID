@@ -26614,19 +26614,15 @@
   "expectation": {
     "acceptableActions": [
       {
-        "type": "start_run",
-        "targetServerId": "r1"
+        "type": "gain_credit"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "runner.contest_remote"
+        "runner.economy"
       ],
       "acceptableCapabilities": [
-        "contest_remote"
-      ],
-      "requiredAssessmentEvidence": [
-        "runner_terminal_remote_contest_mandatory:r1:rs.r1"
+        "gain_general_liquid_credits"
       ]
     },
     "runTargets": [

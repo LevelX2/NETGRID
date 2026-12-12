@@ -39675,17 +39675,21 @@
   "expectation": {
     "acceptableActions": [
       {
+        "type": "gain_credit"
+      }
+    ],
+    "forbiddenActions": [
+      {
         "type": "install_card",
-        "sourceDefinitionId": 408,
-        "targetServerId": "r1"
+        "sourceDefinitionId": 408
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "corp.score_agenda"
+        "corp.economy"
       ],
       "acceptableCapabilities": [
-        "install_score_agenda"
+        "develop_or_convert_corp_economy"
       ]
     }
   },

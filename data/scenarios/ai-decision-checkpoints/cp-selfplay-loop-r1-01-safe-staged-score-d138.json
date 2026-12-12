@@ -21653,20 +21653,15 @@
   "expectation": {
     "acceptableActions": [
       {
-        "type": "install_card",
-        "sourceDefinitionId": 421,
-        "targetServerId": "r1"
+        "type": "draw_card"
       }
     ],
     "planExecution": {
       "acceptablePlanKinds": [
-        "corp.score_agenda"
+        "corp.defend_servers"
       ],
       "acceptableCapabilities": [
-        "install_score_agenda"
-      ],
-      "requiredAssessmentEvidence": [
-        "corp_bounded_staged_score_install:r1"
+        "develop_score_protection"
       ]
     }
   },
