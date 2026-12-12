@@ -154,6 +154,7 @@ export function rankCorpProgramTrashChoiceOptionIds(
   );
   const optionBindings = selectableOptions.map((option) => ({
     optionId: option.id,
+    projection: option.runnerProgramTrashQuote,
     cardId: typeof option.value === "string" ? option.value : undefined,
   }));
   const optionIds = optionBindings.map((binding) => binding.optionId).sort();
@@ -190,12 +191,29 @@ export function rankCorpProgramTrashChoiceOptionIds(
             throw new Error(
               "A bound public Runner program lacks a definition id.",
             );
+          // Use the same validated post-trash board as the coverage comparison.
+          const projection = binding.projection;
+          const removed =
+            complete && projection?.status === "complete"
+              ? (input.playerView.opponent.rig ?? []).filter(
+                  (before) =>
+                    isKnownInstalledRunnerProgram(before) &&
+                    !projection.runnerRig.some(
+                      (after) => after.instanceId === before.instanceId,
+                    ),
+                )
+              : [card];
           return {
             optionId: binding.optionId,
             loss: losses.get(card.instanceId)!,
-            score: programTrashTargetScore(
-              card,
-              rolesForCardId(card.definitionId),
+            score: removed.reduce(
+              (total, program) =>
+                total +
+                programTrashTargetScore(
+                  program,
+                  rolesForCardId(program.definitionId),
+                ),
+              0,
             ),
           };
         })
