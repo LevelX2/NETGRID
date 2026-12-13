@@ -327,6 +327,15 @@ Run-/Encounter-Projektion. Der Detailendpunkt liefert diesen Auditvertrag
 vollständig, jedoch nie rohe Zustände, Datenbankzeilen, Logzeilen oder
 gegnerische private Zonen.
 
+Für Runner-Entscheidungen übernimmt der private Actor-Snapshot die
+gebundene KI-Sicht einschließlich der beim Zugriff beobachteten
+Installationen und der Bewertung möglicher Agenda-Folgen. Bei einer
+Verschiebung im Fort bleibt der private Zugriffsbeleg an dieselbe
+Karteninstanz gebunden. Eine verdeckte Ersatzkarte erbt ihn nicht.
+Bei älteren Snapshots kann die gewöhnliche Spieleransicht diese Angaben
+auslassen. Allein daraus lässt sich kein Wissensverlust in der damaligen
+KI ableiten. Die gespeicherten Befunde werden nicht nachträglich ergänzt.
+
 Das Bundle verwendet `netgrid-match-analysis-bundle-v2`. Es enthält die
 Schema-Versionen und im kompakten Decision-Index pro Abschnitt den Status
 `persisted`, `reconstructed` oder `unavailable`. Der Detailendpunkt verwendet

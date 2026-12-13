@@ -1,3 +1,4 @@
+import { historicalActorView } from "./historical-actor-view";
 import {
   DEFAULT_RULES_FORMAT,
   RULES_FORMAT_REVISION,
@@ -8389,7 +8390,7 @@ function historicalAuditFor(
   beliefState: AiDecisionBeliefCapture,
   decisionInput: AiDecisionInputWithDeckCapabilities,
 ): AiDecisionHistoricalAudit {
-  const actorView = getPlayerView(state, side, { publicEventLimit: 0 });
+  const actorView = historicalActorView(state, side, decisionInput);
   const choiceQuote =
     decisionInput.playerView.pendingChoice?.agendaPurgeArchivesProtectionQuote;
   if (choiceQuote) {
@@ -8523,7 +8524,7 @@ function historicalFailureAuditFor(
   decisionInput: AiDecisionInputWithDeckCapabilities | undefined,
   selectedAction?: LegalAction,
 ): AiDecisionHistoricalAudit {
-  const actorView = getPlayerView(state, side, { publicEventLimit: 0 });
+  const actorView = historicalActorView(state, side, decisionInput);
   const {
     legalActions: _legalActions,
     publicEvents: _publicEvents,
