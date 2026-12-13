@@ -80,8 +80,26 @@ it("makes the same search with a different unseen top card and leaves the contra
   expect(last.after.cardInstances[remote]!.rezzed).toBe(false);
 });
 
-it("does not reserve a shared contract for search while HQ itself is open", () => {
+it("uses the first click to search with an empty agenda inventory and both installments covered", () => {
+  const state = panzerPosition(searchPrefix, 150, "b92459f1");
+  const first = panzerDecision(state);
+  expect(hasActiveCentralStop(first.input, "hq")).toBe(false);
+  expect(hasActiveCentralStop(first.input, "rd")).toBe(true);
+  expect(first.plan.selectedPlan?.moduleId).toBe(
+    "corp.hand_and_agenda_management",
+  );
+  expect(first.action.type).toBe("draw_card");
+  const miss = panzerDecision(first.after);
+  expect(
+    miss.input.playerView.own.gripOrHq.some((c) => c.type === "agenda"),
+  ).toBe(false);
+  expect(miss.action.type).toBe("gain_credit");
+  expect(panzerDecision(miss.after).action.type).toBe("gain_credit");
+});
+
+it("retains two payments plus advances for a search while HQ itself is open", () => {
   const state = panzerPosition(searchPrefix, 134, "37d342e5");
+  state.corp.credits = 10;
   const first = panzerDecision(state);
   expect(hasActiveCentralStop(first.input, "hq")).toBe(false);
   expect(first.input.legalActions.some((a) => a.type === "draw_card")).toBe(

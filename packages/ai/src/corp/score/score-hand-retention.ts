@@ -2,7 +2,17 @@ import {
   planningCardByDefinitionId,
   planningCardFactsByDefinitionId,
 } from "@netgrid/cards/planning";
-import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
+import {
+  isRemoteServerId,
+  type AiDecisionInput,
+  type VisibleCard,
+} from "@netgrid/shared";
+import {
+  currentCorpPlaybook,
+  hasInstallmentOperation,
+  termBudget,
+} from "../../corp-deck-playbook";
+import { readCorpCounterBankPreparationQuote } from "../../plans/corp-counter-bank-preparation-quote";
 import { corpFixedOperationPlayCredits } from "../../runtime/corp-canonical-card-facts";
 
 /** The cleanup comparison can price plain action bursts as a group. More
@@ -10,8 +20,7 @@ import { corpFixedOperationPlayCredits } from "../../runtime/corp-canonical-card
 export function fixedCorpScoreActionBurst(definitionId: number) {
   const credits = corpFixedOperationPlayCredits(definitionId);
   if (credits === undefined) return undefined;
-  const abilities =
-    planningCardByDefinitionId(definitionId)?.engine.abilities;
+  const abilities = planningCardByDefinitionId(definitionId)?.engine.abilities;
   if (abilities?.length !== 1) return undefined;
   const [ability] = abilities;
   if (
@@ -51,9 +60,56 @@ export function prepareCorpScoreHandRetention(input: AiDecisionInput) {
         : [];
     }),
   );
-  const available = burstsByInstance.size > 0;
+  // A vacant fort can use a single contract. Count it once across the
+  // whole surviving hand. Only the next real action can prove the stop.
+  const keepContract =
+    currentCorpPlaybook(input)?.reuseFinancedFort &&
+    !own.gripOrHq.some((c) => !c.known || c.type === "agenda") &&
+    own.gripOrHq.filter((c) => c.type === "ice").length > 1 &&
+    hasInstallmentOperation(input) &&
+    servers.some((s) => {
+      const ice = s.ice[0];
+      if (
+        !isRemoteServerId(s.id) ||
+        s.root.length ||
+        s.ice.length !== 1 ||
+        !ice?.known ||
+        ice.rezzed ||
+        !ice.effectiveRezCostQuote?.complete
+      )
+        return false;
+      const cost = ice.effectiveRezCostQuote.finalCredits;
+      if (typeof cost !== "number" || cost <= 0) return false;
+      const available =
+        own.credits - (own.corpEndTurnCreditObligation?.creditsDue ?? 0);
+      const budget = termBudget(input, available, cost);
+      return budget.covered && budget.creditsAfter >= 3 && credits < cost + 3;
+    });
+  const transferSources = new Set(
+    keepContract
+      ? own.gripOrHq
+          .filter(
+            (c) =>
+              readCorpCounterBankPreparationQuote(input, c, "corp_hq") !==
+              undefined,
+          )
+          .map((c) => c.instanceId)
+      : [],
+  );
   return (remainingHq: readonly VisibleCard[]): number => {
-    if (!available) return 0;
+    if (
+      keepContract &&
+      remainingHq.some((c) => hasInstallmentOperation(input, c.instanceId))
+    ) {
+      // Prefer keeping a complementary transfer source over duplicate ICE.
+      const transfer = remainingHq.some((c) =>
+        transferSources.has(c.instanceId),
+      );
+      return (
+        440 + (transfer && remainingHq.some((c) => c.type === "ice") ? 75 : 0)
+      );
+    }
+    if (!burstsByInstance.size) return 0;
     const bursts = remainingHq.flatMap((card) => {
       const burst = burstsByInstance.get(card.instanceId);
       return burst ? [burst] : [];

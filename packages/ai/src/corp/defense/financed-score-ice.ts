@@ -12,11 +12,15 @@ import { latestCorpMandatoryDrawIndex } from "../../runtime/corp-economy/corp-de
 import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
-import { corpFundedCentralProtectionReserve } from "./corp-server-protection-reserve";
+import {
+  corpFundedCentralProtectionReserve,
+  corpServerAgendaExposure,
+} from "./corp-server-protection-reserve";
 import { isRemoteServerId } from "@netgrid/shared";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import {
   currentCorpPlaybook,
+  deckAgendaRequirements,
   hasInstallmentOperation,
   shortScoreRequirement,
   termBudget,
@@ -288,6 +292,7 @@ function stagedScoreLease(
   action: LegalAction,
   allocation: CorpCentralDefenseAllocation | undefined,
   reserve: number,
+  leavingHq?: string,
 ) {
   const view = input.playerView,
     own = view.own;
@@ -327,6 +332,9 @@ function stagedScoreLease(
   const horizon = installmentHorizon(input, own.credits, cost);
   if (!horizon || horizon.budget.creditsAfter < reserve + 3) return;
   for (const id of ["hq", "rd"] as const) {
+    // Only the agendas left behind count. This exception is consumed below
+    // solely by the exact install project for the departing card.
+    if (id === "hq" && leavingHq) continue;
     const risk = allocation.evidence[id];
     if (
       risk.expectedAgendaLoss.numerator > 0 ||
@@ -359,18 +367,125 @@ export function vacantContractSearchTarget(
   reserve: number,
   allocation: CorpCentralDefenseAllocation | undefined,
 ) {
-  // A draw can create an immediate winning access at HQ. Do not promise
-  // the same operation to HQ and the remote.
+  if (input.playerView.own.clicks < 3) return;
+  return stagedSearchFort(input, reserve, allocation);
+}
+
+export function retainsSearchFortAfterDraw(
+  input: AiDecisionInput,
+  allocation: CorpCentralDefenseAllocation | undefined,
+) {
+  const { own } = input.playerView;
   if (
-    input.playerView.own.clicks < 3 ||
+    own.clicks > 2 ||
     !currentCorpPlaybook(input)?.reuseFinancedFort ||
-    !hasActiveCentralStop(input, "hq")
+    own.gripOrHq.some((c) => !c.known || c.type === "agenda")
   )
-    return;
+    return false;
+  const last = latestCorpMandatoryDrawIndex(input);
+  if (
+    last < 0 ||
+    !input.eventTail
+      ?.slice(last + 1)
+      .some((e) => e.type === "draw_card" && e.publicPayload?.actor === "corp")
+  )
+    return false;
+  return (
+    stagedSearchFort(
+      input,
+      corpFundedCentralProtectionReserve(input),
+      allocation,
+    ) !== undefined
+  );
+}
+
+function stagedSearchFort(
+  input: AiDecisionInput,
+  reserve: number,
+  allocation: CorpCentralDefenseAllocation | undefined,
+) {
+  const { own } = input.playerView;
+  if (!currentCorpPlaybook(input)?.reuseFinancedFort) return;
+  // With an open HQ we need to be able to move every possible hit out
+  // immediately. The draw ends this plan. No contract is committed yet.
+  if (!hasActiveCentralStop(input, "hq")) {
+    if (
+      own.agendaPoints !== 0 ||
+      own.gripOrHq.some((c) => !c.known || c.type === "agenda") ||
+      allocation?.status !== "known" ||
+      allocation.evidence.rd.threat !== "terminal" ||
+      !hasActiveCentralStop(input, "rd")
+    )
+      return;
+    const requirements = deckAgendaRequirements(input);
+    if (!requirements.length || !requirements.every(shortScoreRequirement))
+      return;
+  }
   for (const action of input.legalActions) {
     const lease = stagedScoreLease(input, action, allocation, reserve);
     if (lease) return lease.serverId;
   }
+}
+
+// A counter bank occupies the slot the next agenda could leave HQ for.
+// A spare contract counts only with a real, independent HQ target.
+export function needsVacantScoreFort(
+  input: AiDecisionInput,
+  allocation: CorpCentralDefenseAllocation,
+) {
+  if (
+    allocation.status !== "known" ||
+    allocation.evidence.rd.threat !== "terminal" ||
+    hasActiveCentralStop(input, "hq")
+  )
+    return false;
+  const hq = input.playerView.servers.find((s) => s.id === "hq");
+  const ice = hq?.ice[0];
+  if (!hq || hq.ice.length !== 1 || !ice?.known || ice.rezzed) return true;
+  return !input.legalActions.some((a) => {
+    if (
+      a.type !== "play_operation" ||
+      !a.source ||
+      !hasInstallmentOperation(input, a.source) ||
+      a.payload?.targetCardId !== ice.instanceId ||
+      !freeOpeningAction(input, a) ||
+      !a.payload.operationFreeRezRunQuoteJson
+    )
+      return false;
+    const q = boundOperationFreeRezQuote(input, a);
+    return (
+      q?.complete === true &&
+      q.cardId === ice.instanceId &&
+      q.targetServerId === "hq" &&
+      blocksPublicRig(input, ice, q.effectiveRunQuote)
+    );
+  });
+}
+
+// Removing one agenda is a substitute for defending HQ only when the
+// remaining hand cannot cost any points and R&D is independently stopped.
+export function soleExposedHqAgenda(
+  input: AiDecisionInput,
+  allocation: CorpCentralDefenseAllocation | undefined,
+) {
+  if (
+    allocation?.status !== "known" ||
+    allocation.evidence.hq.expectedAgendaLoss.numerator === 0 ||
+    allocation.evidence.rd.expectedAgendaLoss.numerator > 0 ||
+    !currentCorpPlaybook(input)?.reuseFinancedFort
+  )
+    return;
+  const agendas = input.playerView.own.gripOrHq.filter(
+    (c) => c.known && c.type === "agenda",
+  );
+  const sole = agendas.length === 1 ? agendas[0] : undefined;
+  if (
+    sole &&
+    corpServerAgendaExposure(input, "hq", sole.instanceId)?.maximumPoints ===
+      0 &&
+    hasActiveCentralStop(input, "rd")
+  )
+    return sole.instanceId;
 }
 
 // Score supplies the exact agenda need. Defense may stage one ICE and
@@ -431,10 +546,14 @@ export function financedScoreIce(
     return;
   const book = currentCorpPlaybook(input);
   if (!book?.financed || allocation?.status !== "known") return;
-  const reserve = corpFundedCentralProtectionReserve(input);
+  const leavingHq = installing
+    ? undefined
+    : soleExposedHqAgenda(input, allocation);
+  const reserve = corpFundedCentralProtectionReserve(input, leavingHq);
   const stagedLease = installing
     ? undefined
-    : stagedScoreLease(input, action, allocation, reserve);
+    : stagedScoreLease(input, action, allocation, reserve, leavingHq);
+  if (leavingHq && !stagedLease) return;
   if (
     !stagedLease &&
     [allocation.evidence.hq, allocation.evidence.rd].some(
@@ -476,6 +595,7 @@ export function financedScoreIce(
       p.phase !== "install_agenda" ||
       p.serverId !== serverId ||
       !p.agendaInstanceId ||
+      (leavingHq && p.agendaInstanceId !== leavingHq) ||
       p.actionIds?.length !== 1
     )
       return false;
@@ -488,12 +608,9 @@ export function financedScoreIce(
       agenda.type !== "agenda" ||
       !head ||
       head.source !== agenda.instanceId ||
-      head.payload?.serverId !== serverId ||
-      actionClickCost(head) !== 1 ||
-      actionCreditCost(head) !== 0 ||
-      head.costs.some((k) =>
-        Object.keys(k).some((key) => key !== "credits" && key !== "clicks"),
-      )
+      head.type !== "install_card" ||
+      !freeOpeningAction(input, head) ||
+      head.payload?.serverId !== serverId
     )
       return false;
     const horizon = readCorpAgendaInstallScoreHorizon(input, head);

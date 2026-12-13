@@ -1,5 +1,6 @@
 import {
   currentCorpPlaybook,
+  deckAgendaRequirements,
   shortScoreRequirement,
   termBudget,
 } from "../../corp-deck-playbook";
@@ -19,7 +20,6 @@ import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts"
 import { corpSameTurnScoreConversionPaths } from "../../plans/tactical-plan-corp-score-conversion";
 import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
 import { corpRemoteContestabilityAssessment } from "../defense/corp-remote-contestability";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { finiteNonNegativeIntegerOrResolutionFailure } from "../../runtime/exact-action-cost-facts";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
 import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
@@ -787,23 +787,6 @@ export function hasPreparedTransferForSearch(input: AiDecisionInput) {
         Object.keys(cost).every((key) => key === "credits" || key === "clicks"),
       )
     );
-  });
-}
-
-function deckAgendaRequirements(input: AiDecisionInput) {
-  return (
-    (input as AiDecisionInputWithDeckCapabilities).ownDeckSnapshot?.cards ?? []
-  ).flatMap((entry) => {
-    if (entry.quantity <= 0) return [];
-    const definition = planningCardFactsByDefinitionId(entry.cardId);
-    const requirement = definition?.advancementRequirement;
-    return definition?.side === "corp" &&
-      definition.type === "agenda" &&
-      typeof requirement === "number" &&
-      Number.isSafeInteger(requirement) &&
-      requirement > 0
-      ? [requirement]
-      : [];
   });
 }
 

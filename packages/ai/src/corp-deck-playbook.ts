@@ -1,7 +1,10 @@
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import { corpScoredActionIncomeProfile } from "./corp/economy/repeatable-income-profile";
 import { decisionDerivedValue } from "./decision-derived-cache";
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import {
+  planningCardByDefinitionId,
+  planningCardFactsByDefinitionId,
+} from "@netgrid/cards/planning";
 import type { AiDeckStrategyDeckSnapshot } from "./deck-strategy-snapshot";
 import type { AiDecisionInputWithDeckCapabilities } from "./runtime/ai-decision-input-types";
 import { quoteCorpTermPayment } from "@netgrid/engine";
@@ -153,6 +156,23 @@ export function deckAgendaPreference(
   if (repeatableIncome(definitionId) && !scoredIncomeAvailable(input)) return 5;
   return 0;
 }
+export function deckAgendaRequirements(input: AiDecisionInput) {
+  return (
+    (input as AiDecisionInputWithDeckCapabilities).ownDeckSnapshot?.cards ?? []
+  ).flatMap((entry) => {
+    if (entry.quantity <= 0) return [];
+    const definition = planningCardFactsByDefinitionId(entry.cardId);
+    const requirement = definition?.advancementRequirement;
+    return definition?.side === "corp" &&
+      definition.type === "agenda" &&
+      typeof requirement === "number" &&
+      Number.isSafeInteger(requirement) &&
+      requirement > 0
+      ? [requirement]
+      : [];
+  });
+}
+
 export function shortScoreRequirement(requirement: number | null | undefined) {
   return typeof requirement === "number" && requirement > 0 && requirement <= 3;
 }
