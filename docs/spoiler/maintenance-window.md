@@ -1241,7 +1241,7 @@ The first time you encounter the target during the next run you initiate, it get
 The measurement ends at the end of that run even if you did not encounter the target.<br>
 If this card or the target leaves play, the measurement ends.
 
-#### MW-R67 · Pico T-5, Bauteiltester / Pico T-5 Component Tester
+#### MW-R67 · Pico T-5, Sortierkartusche / Pico T-5 Sorting Cartridge
 
 **Hardware – Chip** · Installation 1 · Common · [ID 1236](../../packages/cards/src/specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec.ts)
 

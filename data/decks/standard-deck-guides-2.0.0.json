@@ -13071,7 +13071,7 @@
           "summary": "Spend the same Aster B-3 twice. Its credits pay for breaking ICE, then its scrap value funds the next attack.",
           "deckIdea": "Spend the three run credits on Aster, then trash it for Still Worth Something. Workshop Under Track Four turns it into a spare at the cost of a Pico from hand. At the start of your next turn, one credit buys back a fully stocked Aster, boosts Spindle S-2 and enables Freshly Rigged.",
           "gamePlan": {
-            "opening": "Install Pico T-5 to look for Aster or another chip among the top five cards. Once a workshop is in sight, hold a Pico in hand.",
+            "opening": "Install the Pico T-5 Sorting Cartridge to look for Aster or another chip among the top five cards. Keep a cartridge in hand if you plan to use the workshop.",
             "midgame": "When a spent Aster is in the heap, decide where it should go before you run. The workshop saves two credits on installation. Material Sample can bring it straight back to hand and leave the workshop free for another item.",
             "endgame": "Reinstall Aster at the start of your turn. Spindle S-2 now has strength 4. Play Freshly Rigged for two extra accesses on a successful run on HQ or R&D."
           },
@@ -13119,9 +13119,9 @@
         },
         "de": {
           "summary": "Gib dieselbe Aster B-3 zweimal aus. Erst bezahlt sie deine Breaker, dann finanziert ihr Restwert den nächsten Angriff.",
-          "deckIdea": "Verbrauche die drei Run-Credits der Aster und trashe sie für Hat noch Restwert. In der Werkstatt unter Gleis vier wird sie mit einem Pico aus der Hand zum Ersatzteil. Beim nächsten Zugbeginn kostet der Einbau einen Credit. Die frische Aster lädt wieder drei Credits, stärkt Spindel S-2 und ermöglicht Frisch zusammengesteckt.",
+          "deckIdea": "Verbrauche die drei Run-Credits der Aster und trashe sie für Hat noch Restwert. Trashe für die Werkstatt unter Gleis vier eine Sortierkartusche aus der Hand, um die Aster als Ersatzteil bereitzulegen. Beim nächsten Zugbeginn kostet der Einbau einen Credit. Die frische Aster lädt wieder drei Credits, stärkt Spindel S-2 und ermöglicht Frisch zusammengesteckt.",
           "gamePlan": {
-            "opening": "Installiere Pico T-5 und suche unter den obersten fünf Karten nach Aster oder einem weiteren Chip. Behalte einen Pico auf der Hand, sobald die Werkstatt in Reichweite ist.",
+            "opening": "Installiere die Sortierkartusche Pico T-5 und suche unter den obersten fünf Karten nach Aster oder einem weiteren Chip. Behalte eine Kartusche auf der Hand, wenn du die Werkstatt nutzen willst.",
             "midgame": "Liegt eine verbrauchte Aster im Heap, entscheide vor dem Run, wohin sie soll. Die Werkstatt spart beim Einbau zwei Credits. Mit Materialprobe kannst du sie sofort auf die Hand holen und der Werkstatt einen anderen Gegenstand überlassen.",
             "endgame": "Baue die Aster zu Zugbeginn wieder ein. Spindel S-2 hat jetzt Stärke 4. Spiele Frisch zusammengesteckt für zwei zusätzliche Zugriffe bei einem erfolgreichen Run auf HQ oder F&E."
           },
@@ -13160,10 +13160,10 @@
           "pilotingTips": [
             "Du kannst den Einbau in der Werkstatt verschieben. Warte, falls dir der Run noch zu teuer ist.",
             "Fehlt am Nebenfort noch Verschleiß, brich beim Run mit Materialprobe alle Subroutinen eines gerezzten ICE. Hat es mindestens eine, kannst du beim Passieren mit Kavitation für zwei Credits zwei Verschleißmarker darauf legen.",
-            "Suche mit Ersatzteilkatalog gezielt nach Pico T-5. Behalte ihn auf der Hand, wenn du ihn als Chip für die Werkstatt brauchst. Fehlt dir die Aster selbst, kannst du sie stattdessen suchen und sofort zum normalen Preis installieren."
+            "Suche mit Ersatzteilkatalog die Sortierkartusche. Behalte sie auf der Hand, wenn du sie als Chip für die Werkstatt brauchst. Fehlt dir die Aster selbst, kannst du sie stattdessen suchen und sofort zum normalen Preis installieren."
           ],
           "weaknesses": [
-            "Vier Pico und zwei Diagnosechips bezahlen die Werkstatt nur aus der Hand. Behalte einen Chip zurück, bevor du den letzten installierst.",
+            "Für die Werkstatt kannst du eine der vier Sortierkartuschen oder einen der beiden Diagnosechips nur aus der Hand trashen. Behalte einen Chip zurück, bevor du den letzten installierst.",
             "Die Rücknahme mit Materialprobe allein genügt für Frisch zusammengesteckt noch nicht. Dafür musst du im selben Zug aus dem Heap oder von einer offenen Ersatzteilablage installieren."
           ]
         }
