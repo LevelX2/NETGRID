@@ -20,6 +20,8 @@ import type {
   RunnerDevelopmentSignal,
 } from "./development-types";
 
+import { hasReserveRunFollowUp } from "./reserve-run-follow-up";
+
 const source = "runner.draw_then_optional_grip_install";
 
 function facts(input: AiDecisionInput) {
@@ -152,11 +154,17 @@ export function optionalGripInstallDevelopments(
       const fit = evaluation.persistentInstallEvaluation.finalInstallFit;
       // Reserved cards and the exact search result can wait. A post-draw
       // offer is evaluated for the current hand at this choice only.
-      if (fit <= 0 || (f.respectDeferral && evaluation.deferReason !== "none"))
+      const enablesRun =
+        f.trade && !memory && hasReserveRunFollowUp(input, option.id);
+      if (
+        !enablesRun &&
+        (fit <= 0 || (f.respectDeferral && evaluation.deferReason !== "none"))
+      )
         return [];
       return [
         {
           option,
+          enablesRun,
           fit,
           cost: quote.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
           memory,
@@ -165,6 +173,7 @@ export function optionalGripInstallDevelopments(
     })
     .sort(
       (a, b) =>
+        Number(b.enablesRun) - Number(a.enablesRun) ||
         b.fit - a.fit ||
         Number(a.memory) - Number(b.memory) ||
         a.cost - b.cost ||
@@ -180,7 +189,7 @@ export function optionalGripInstallDevelopments(
     const sale = f.choice.options.find((o) => o.id === "sell");
     // Preserve a still-useful but currently unaffordable card. Sell actual surplus;
     // a productive, affordable installation uses the ordinary install fit above.
-    if (redundant || !selected)
+    if ((redundant && !ranked[0]?.enablesRun) || !selected)
       selected =
         redundant && sale && sale.metadata!.creditAmount! > 0
           ? sale
@@ -203,7 +212,9 @@ export function optionalGripInstallDevelopments(
       priorityClass: "P3",
       value: 1000,
       evidenceCode: f.trade
-        ? `reserve_trade_${selected!.id}`
+        ? ranked[0]?.enablesRun
+          ? "reserve_trade_enables_central_multiaccess"
+          : `reserve_trade_${selected!.id}`
         : selected
           ? "postdraw_current_hand_install"
           : "postdraw_no_productive_install",

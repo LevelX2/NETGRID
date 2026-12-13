@@ -9,46 +9,34 @@ import {
   quoteCorpTurnCompletion,
   quoteRunnerAccessAgendaImpact,
   quoteRunnerInstalledAgendaScores,
+  selectRunnerReserveInstallations,
   quoteRunnerDelayedInstallHardware,
   quoteRunnerTraceExit,
   withEngineFactFrame,
   withEngineFactFrameForState,
 } from "@netgrid/engine";
+import { reserveRunFacts } from "../runner/hand-development/reserve-run-follow-up";
 import { deferredNormalAdvanceActions } from "../actions/normal-advance-actions";
 import { collectCorpAgendaInstallRiskQuotes } from "./corp-agenda-risk-quote-input";
 import { collectCorpRestrictedCreditInstalledQuotes } from "./corp-restricted-credit-quote-input";
 import {
-  type AiDecisionInput,
   type AiDifficulty,
   type GameState,
   type LegalAction,
   type PublicGameEvent,
   type Side,
 } from "@netgrid/shared";
-import {
-  buildDeckCapabilityProfile,
-  type DeckCapabilityProfile,
-} from "../deck-capabilities";
+import { buildDeckCapabilityProfile } from "../deck-capabilities";
+import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input-types";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
-import type { AiDeckStrategyProfile } from "../deck-doctrine-strategy";
-import type { DeckDoctrineV2Diagnostic } from "../deck-doctrine-diagnostic";
 import { buildDeckDoctrineRuntimeContext } from "../deck-doctrine-runtime-context";
 import {
   assertValidAiDeckSnapshotForRuntime,
   type AiDeckSnapshotRuntimeExpectation,
 } from "../deck-strategy-snapshot-validation";
-import {
-  buildCorpStrategicIntentProfile,
-  type CorpStrategicIntentProfile,
-} from "../corp-strategic-intent";
-import {
-  buildRunnerStrategicIntentProfile,
-  type RunnerStrategicIntentProfile,
-} from "../runner-strategic-intent";
-import {
-  buildStrategicIntentState,
-  type StrategicIntentState,
-} from "../strategic-intent-state";
+import { buildCorpStrategicIntentProfile } from "../corp-strategic-intent";
+import { buildRunnerStrategicIntentProfile } from "../runner-strategic-intent";
+import { buildStrategicIntentState } from "../strategic-intent-state";
 import { getStrategicIntentMemorySnapshot } from "../strategic-intent-memory";
 import {
   buildAiDecisionInputDto,
@@ -62,18 +50,12 @@ import { buildStrategicRuntimeContext } from "./strategic-runtime-context";
 import {
   buildPlanningRulesContext,
   buildPlanningStateIdentity,
-  type PlanningRulesContext,
-  type PlanningStateIdentity,
-  type ObservedTurnPlanAction,
 } from "../plans/turn-planning-contracts";
 import {
   observeRandomizedRunnerRunStart,
   observeTurnPlanAction,
 } from "./turn-plan-observation";
-import {
-  buildRemoteDoctrineProfile,
-  type RemoteDoctrineProfile,
-} from "../remote-doctrine-profile";
+import { buildRemoteDoctrineProfile } from "../remote-doctrine-profile";
 
 export type AiDecisionSideSelection =
   | {
@@ -92,28 +74,7 @@ export type AiDecisionSideSelection =
       error?: string;
     };
 
-export type AiDecisionInputWithDeckCapabilities = AiDecisionInput & {
-  /**
-   * Productive inputs built by buildAiDecisionInput always carry both
-   * planning contracts. They remain optional on the extended compatibility
-   * type until all isolated test/input builders have migrated; the Turn
-   * Planner boundary must require them fail-closed.
-   */
-  planningRulesContext?: PlanningRulesContext;
-  planningStateIdentity?: PlanningStateIdentity;
-  observedTurnPlanAction?: ObservedTurnPlanAction;
-  observedRandomizedRunnerRunStart?: ObservedTurnPlanAction;
-  ownDeckSnapshot?: AiDeckStrategyDeckSnapshot;
-  ownDeckCapabilities?: DeckCapabilityProfile;
-  ownDeckStrategyProfile?: AiDeckStrategyProfile;
-  // Report-only diagnostic: keep it available for audits and debug reports, but
-  // productive runtime consumers must use ownDeckStrategyProfile/StrategicIntentState.
-  ownDeckDoctrineV2Diagnostic?: DeckDoctrineV2Diagnostic;
-  ownStrategicIntentState?: StrategicIntentState;
-  ownCorpStrategicIntent?: CorpStrategicIntentProfile;
-  ownRemoteDoctrineProfile?: RemoteDoctrineProfile;
-  ownRunnerStrategicIntent?: RunnerStrategicIntentProfile;
-};
+export type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input-types";
 
 export const FORBIDDEN_AI_INPUT_FIELDS = [
   "cardInstances",
@@ -241,6 +202,27 @@ function buildAiDecisionInputInFrame(
     eventTail:
       options?.eventTail ?? aiDecisionEventTail(playerView.publicEvents),
     legalActions,
+    runnerReserveRunQuotes: selectRunnerReserveInstallations(
+      state,
+      playerView,
+      (after) =>
+        reserveRunFacts(
+          buildAiDecisionInputDto({
+            matchId: state.matchId,
+            side,
+            playerView: { ...after, publicEvents: playerView.publicEvents },
+            eventTail:
+              options?.eventTail ??
+              aiDecisionEventTail(playerView.publicEvents),
+            legalActions: after.legalActions,
+            difficulty,
+            seed: state.seed,
+            decisionId,
+            actionNumber,
+            profileId,
+          }),
+        ),
+    ),
     runnerDelayedInstallHardwareQuotes: quoteRunnerDelayedInstallHardware(
       state,
       playerView,

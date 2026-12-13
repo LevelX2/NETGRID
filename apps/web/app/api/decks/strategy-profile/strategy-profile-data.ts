@@ -6,6 +6,7 @@ import type {
 } from "@netgrid/ai";
 import {
   buildCorpDeckPlaybook,
+  buildDeckTactics,
   buildDeckCapabilityProfile,
   buildDeckStrategyProfile,
   buildRunnerStrategicIntentProfile,
@@ -191,15 +192,17 @@ export function buildDeckStrategyProfileViewer(
     strategies,
     sideProfileTitle:
       profile.side === "runner" ? "Runner-Profil" : "Korp-Profil",
-    sideProfileGroups:
-      profile.side === "runner"
+    sideProfileGroups: [
+      ...("cards" in snapshot ? tacticsSections(snapshot) : []),
+      ...(profile.side === "runner"
         ? runnerProfileSections(profile.runnerProfile)
         : [
             ...("cards" in snapshot
               ? corpPlaybookSections(profile, snapshot)
               : []),
             ...corpProfileSections(profile.corpProfile),
-          ],
+          ]),
+    ],
     evidenceGroups: fallbackEvidenceStrategies.map((strategy) =>
       evidenceGroupForStrategy(strategy, profile),
     ),
@@ -629,6 +632,46 @@ function runnerProfileSections(
         damage: "Schaden",
         programTrash: "Programm-Trash",
       }),
+    },
+  ];
+}
+
+function tacticsSections(snapshot: DeckSnapshot): DeckStrategyProfileSection[] {
+  const sourceDeckId = snapshot.sourceDeckId.replace(/^standard-preview:/, "");
+  const plan = buildDeckTactics({ ...snapshot, sourceDeckId });
+  if (!plan) return [];
+  const { sources, material, payoffs } = plan;
+  const descriptions = {
+    archive_recovery: [
+      "Archiv und Aufklärung",
+      "Die KI bevorzugt einen günstigen Archiv-Run, wenn sie zugleich ein Programm bergen und das HQ auskundschaften kann. Eine erreichbare Agenda hat Vorrang.",
+      `${sources} Reserveträger, ${material} weitere Programme und ${payoffs} Karten zur HQ-Aufklärung`,
+    ],
+    workshop_reinstallation: [
+      "Werkstatt und Wiedereinbau",
+      "Für einen möglichen Mehrfachzugriff behält die KI den letzten benötigten Chip, wenn die Werkstatt eine bezahlbare Hardware zurückholen kann.",
+      `${sources} Werkstätten, ${material} Chips und ${payoffs} Run-Karten nach Wiedereinbau`,
+    ],
+    ice_reserve: [
+      "Reserve für das Wertungsfort",
+      "Die KI bevorzugt bezahlbares Reserve-ICE, wenn es ein Fort mit einer Agenda besser schützt. ICE in den Archiven erhöht den Wert der passenden Agenda.",
+      `${sources} Reservequellen, ${material} ICE und ${payoffs} Reserveagenden`,
+    ],
+    access_traps: [
+      "Verdeckte Zugriffsfalle",
+      "Nach einem Run lässt die KI eine wirksame Falle mit bezahlbarem Ziel eher verdeckt. Fehlen Geld oder Ziel, bleibt die Auszahlung möglich.",
+      `${sources} Zugriffskarten, ${material} Karten für Verfolgungen mit Markierung und ${payoffs} Schadensoperationen`,
+    ],
+  } as const satisfies Record<
+    typeof plan.tactic,
+    readonly [string, string, string]
+  >;
+  const [label, value, detail] = descriptions[plan.tactic];
+  return [
+    {
+      key: "deck-tactics",
+      title: "Spielweise dieser Deckliste",
+      entries: [{ label, value, detail, tone: "info" }],
     },
   ];
 }

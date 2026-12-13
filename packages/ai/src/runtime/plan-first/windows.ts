@@ -1,0 +1,367 @@
+import type {
+  PlanSchedulerContext,
+  EngineWindowResolution,
+} from "../../plans/plan-scheduler";
+import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
+import { automaticRunIncomeFacts } from "../../corp/economy/automatic-run-income-choice";
+import { isCorpHqRetainPaymentChoice } from "../corp-hq-retain-payment-facts";
+import { isRunnerInstalledExposureChoice } from "../../runner/expose-information/expose-installed-choice-plan";
+import { isPaidLocalAdvancementChoice } from "../../corp/score/score-paid-advancement-choice";
+import { NORMAL_ADVANCE_CHOICE_SOURCE } from "../../corp/normal-advance-choice";
+import { upgradeExchangeSource } from "../../corp/hand-management/upgrade-exchange";
+import { hqUpgradeSource } from "../../corp/hand-management/hq-upgrade-install";
+import { isMaintenancePreventionChoice } from "../../runner/run-window/maintenance-prevention-choice";
+import { isRunnerRunStartExposureChoice } from "../../actions/runner-run-start-exposure-facts";
+import { isRunnerRunSpendDeclaration } from "../../runner/run-window/run-window-spend-declaration";
+import { scoreBuildPrefix } from "../../corp/hand-management/score-draw-or-install";
+import { isRunnerDamageReplacementWindow } from "../../runner/defense-recovery/grip-damage-replacement";
+import { isRunnerProgramTrashBackupWindow } from "../../runner/defense-recovery/program-trash-backup";
+import { handDiscardChoiceSource } from "../../runner/hand-development/hand-discard-choice";
+import { isStackInspectionChoice } from "../../runner/hand-development/stack-inspection";
+import { isCorpIceReserveChoice } from "../../corp/defense/ice-reserve";
+import type {
+  AiDecisionInput,
+  AiPlanFirstDecisionDebug,
+} from "@netgrid/shared";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { projectRunnerEncounterCashCost } from "../../actions/runner-encounter-cost-projection";
+import { isRunnerRunWindowCandidate } from "../../runner/run-window/run-window-action-facts";
+
+export function resolveEngineWindow(
+  context: PlanSchedulerContext,
+  previous: ResidentPlanPortfolio | undefined,
+): EngineWindowResolution | undefined {
+  if (automaticRunIncomeFacts(context.input)) return undefined;
+  if (isCorpHqRetainPaymentChoice(context.input)) return undefined;
+  if (
+    isRunnerInstalledExposureChoice(context.input) &&
+    previous?.instances.some(
+      (instance) =>
+        instance.instanceId === previous.executorInstanceId &&
+        instance.moduleId === "runner.expose_information",
+    )
+  )
+    return undefined;
+  if (context.input.playerView.pendingChoice?.source === "rules.unique_cleanup")
+    return undefined;
+  if (isPaidLocalAdvancementChoice(context.input)) return undefined;
+  if (
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "pre_access.top_rd_reorder_prefix:",
+    )
+  )
+    return undefined;
+  if (
+    context.input.side === "corp" &&
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "corp_hand_archive.",
+    )
+  )
+    return undefined;
+  if (
+    context.input.playerView.pendingChoice?.source ===
+    NORMAL_ADVANCE_CHOICE_SOURCE
+  )
+    return undefined;
+  if (
+    context.input.playerView.pendingChoice?.source ===
+    "corp_start.hosted_credit_withdrawal"
+  )
+    return undefined;
+  if (context.input.playerView.pendingChoice?.source === upgradeExchangeSource)
+    return undefined;
+  if (context.input.playerView.pendingChoice?.source === hqUpgradeSource)
+    return undefined;
+  if (
+    isMaintenancePreventionChoice(context.input) ||
+    isRunnerRunStartExposureChoice(context.input) ||
+    isRunnerRunSpendDeclaration(context.input)
+  )
+    return undefined;
+
+  if (
+    context.input.playerView.pendingChoice?.source.startsWith(
+      scoreBuildPrefix,
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "printed_subroutine.optional_draw:",
+    )
+  )
+    return undefined;
+  if (
+    context.input.side === "corp" &&
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "card_implementation.score_install_hq_ice_on_distinct_forts:",
+    )
+  )
+    return undefined;
+  if (
+    ["printed_subroutine.mode", "printed_subroutine.payment"].includes(
+      context.input.playerView.pendingChoice?.source ?? "",
+    )
+  )
+    return undefined;
+  if (
+    isRunnerDamageReplacementWindow(context.input) ||
+    isRunnerProgramTrashBackupWindow(context.input)
+  )
+    return undefined;
+  if (
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "v1922.corp_rd_arrange_top5:",
+    )
+  )
+    return undefined;
+  if (
+    context.input.side === "corp" &&
+    context.input.playerView.pendingChoice?.source ===
+      "card_implementation.runner_installed_multi_trash" &&
+    context.input.playerView.timingPoint === "access.resolve_card"
+  ) {
+    return undefined;
+  }
+  if (
+    context.input.side === "corp" &&
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "p3_35.access_payment:",
+    )
+  ) {
+    return undefined;
+  }
+  if (
+    context.input.side === "corp" &&
+    context.input.playerView.pendingChoice?.kind === "select_option" &&
+    context.input.playerView.pendingChoice.source.startsWith("corp_start.rez:")
+  ) {
+    return undefined;
+  }
+  if (
+    context.input.side === "runner" &&
+    context.input.playerView.pendingChoice?.kind === "select_cards" &&
+    context.input.playerView.pendingChoice.source === "discard_phase"
+  ) {
+    return undefined;
+  }
+  if (
+    context.input.side === "corp" &&
+    context.input.playerView.pendingChoice?.kind === "select_cards" &&
+    context.input.playerView.pendingChoice.source.startsWith(
+      "proteus.return_runner_programs:",
+    )
+  ) {
+    return undefined;
+  }
+  if (
+    context.input.side === "corp" &&
+    context.input.playerView.pendingChoice?.kind === "select_cards" &&
+    context.input.playerView.pendingChoice.source === "discard_phase"
+  ) {
+    return undefined;
+  }
+  if (
+    context.input.side === "corp" &&
+    context.input.playerView.pendingChoice?.kind === "select_cards" &&
+    context.input.playerView.pendingChoice.source.startsWith(
+      "classic.corporate_shuffle_hq_to_rd:",
+    )
+  ) {
+    return undefined;
+  }
+  if (
+    context.input.side === "corp" &&
+    context.input.playerView.pendingChoice?.kind === "select_cards" &&
+    context.input.playerView.pendingChoice.source.startsWith(
+      "card_implementation.strategic_planning_group_draw:",
+    )
+  ) {
+    return undefined;
+  }
+  if (
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "card_implementation.agenda_purge_install_targets:",
+    )
+  ) {
+    return undefined;
+  }
+  if (
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "card_implementation.classic_deflector:",
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "corp.start_of_run_redirect:",
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "card_implementation.corp_choice_rez_or_trash_ice_decision:",
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "card_implementation.trash_installed_program:",
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "subroutine.installed_breaker_strength_counter:",
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "trace_success.hardware_wrecker:",
+    ) ||
+    context.input.playerView.pendingChoice?.source ===
+      "corp.archives_root_install_rez" ||
+    context.input.playerView.pendingChoice?.source === "corp.ice_rez_payment" ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "trace_start_boost:",
+    ) ||
+    context.input.playerView.pendingChoice?.source === "corp.rez_ice_subtype" ||
+    context.input.playerView.pendingChoice?.source ===
+      "ice_encounter.optional_counter_subroutine" ||
+    context.input.playerView.pendingChoice?.source ===
+      "ice_encounter.optional_strength_counter" ||
+    context.input.playerView.pendingChoice?.source ===
+      handDiscardChoiceSource ||
+    isStackInspectionChoice(
+      context.input.playerView.pendingChoice?.source ?? "",
+    ) ||
+    isCorpIceReserveChoice(context.input) ||
+    context.input.playerView.pendingChoice?.source ===
+      "successful_run.corp_root_to_hq" ||
+    context.input.playerView.pendingChoice?.source ===
+      "successful_run.corp_stored_access_limit" ||
+    context.input.playerView.pendingChoice?.source ===
+      "maintenance.normal_completion_draw" ||
+    context.input.playerView.pendingChoice?.source ===
+      "installation.first_reinstallation_draw" ||
+    context.input.playerView.pendingChoice?.source ===
+      "card_effect.optional_trace" ||
+    context.input.playerView.pendingChoice?.source ===
+      "corp.start_turn_tag_roll" ||
+    context.input.playerView.pendingChoice?.source ===
+      "damage.first_suffered_draw" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.draw_then_optional_grip_install" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner_start.reserve_trade" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.on_play_remove_tags"
+  ) {
+    return undefined;
+  }
+  if (
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "runner.installed_resource_trash_for_credits:",
+    )
+  ) {
+    return undefined;
+  }
+  if (
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "runner.delayed_install_destination:",
+    ) ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "runner_start.delayed_install:",
+    )
+  ) {
+    return undefined;
+  }
+  if (
+    context.input.side === "corp" &&
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "scored_agenda.start_draw_choice:",
+    )
+  )
+    return undefined;
+  const actionIds = new Set(
+    context.input.legalActions.map((action) => action.actionId),
+  );
+  if (actionIds.size !== 1) return undefined;
+  const [singleActionId] = actionIds;
+  const onlyLegalAction = context.input.legalActions.find(
+    (action) => action.actionId === singleActionId,
+  );
+  const onlyActionId = onlyLegalAction?.actionId;
+  if (!onlyActionId) return undefined;
+  const candidate = context.actionCandidates.find(
+    (current) =>
+      current.actionId === onlyActionId &&
+      engineWindowSemanticIsAutomatic(current.semanticActionType),
+  );
+  const semantic = candidate?.semanticActionType;
+  if (!semantic) return undefined;
+  return {
+    actionId: onlyActionId,
+    reasonCode: "engine_window_single_legal_resolution",
+    origin: {
+      rootPlanInstanceId: context.input.playerView.run
+        ? `run:${context.input.playerView.run.runId ?? "active"}`
+        : "rules",
+      leafPlanInstanceId: "rules.window_resolution",
+      side: context.input.side,
+      windowKind: windowKindForSemantic(semantic),
+      windowId: `${context.input.playerView.timingPoint}:${context.input.playerView.stateVersion}`,
+      stateVersion: context.input.playerView.stateVersion,
+      timingPoint: context.input.playerView.timingPoint,
+    },
+  };
+}
+
+function engineWindowSemanticIsAutomatic(semantic: string): boolean {
+  return (
+    semantic === "choice.resolve" ||
+    semantic === "draw.mandatory" ||
+    semantic === "run.continue" ||
+    semantic === "corp_window.decline_rez" ||
+    semantic === "turn_flow.forgo_action"
+  );
+}
+
+export function attachActiveRunContext(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+): ActionSemanticCandidate[] {
+  const serverId = input.playerView.run?.attackedServerId;
+  if (!serverId) return [...candidates];
+  return candidates.map((rawCandidate) => {
+    const candidate = projectRunnerEncounterCashCost(input, rawCandidate);
+    if (
+      candidate.runProjectionSummary ||
+      !isRunnerRunWindowCandidate(input, candidate)
+    ) {
+      return candidate;
+    }
+    return {
+      ...candidate,
+      runProjectionSummary: {
+        serverId,
+        serverKind:
+          serverId === "hq" || serverId === "rd" || serverId === "archives"
+            ? serverId
+            : "remote",
+        source: "target_context",
+        evidence: ["active_run_server_from_player_view"],
+      },
+      evidence: [...candidate.evidence, "active_run_server_from_player_view"],
+    };
+  });
+}
+
+function windowKindForSemantic(
+  semantic: string,
+):
+  | "automatic_resolution"
+  | "mandatory_choice"
+  | "run"
+  | "access"
+  | "pass_decline" {
+  if (semantic === "choice.resolve") return "mandatory_choice";
+  if (semantic.startsWith("access.")) return "access";
+  if (semantic.startsWith("run.") || semantic.startsWith("breaker."))
+    return "run";
+  if (semantic.startsWith("turn_flow.")) return "pass_decline";
+  return "automatic_resolution";
+}
+
+export function planDecisionWindowKindForSemantic(
+  semantic: string,
+): AiPlanFirstDecisionDebug["executionOrigin"]["windowKind"] {
+  if (semantic.startsWith("trace.")) return "trace";
+  const engineWindowKind = windowKindForSemantic(semantic);
+  return engineWindowKind === "automatic_resolution"
+    ? "main_action"
+    : engineWindowKind;
+}

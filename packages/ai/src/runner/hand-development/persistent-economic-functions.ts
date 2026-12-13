@@ -70,7 +70,10 @@ export function persistentEconomicFunctions(hint: AiCardHint | undefined) {
   const permitsGeneralEconomy =
     generalOutput ||
     variableOrActionOutput ||
-    (!typedActivations &&
+    // A successful run moves a program to a reserve. Its later install
+    // discount produces neither liquid credits nor additional actions.
+    (!hint?.programReserve &&
+      !typedActivations &&
       !maintenance &&
       !restrictedCreditOutput &&
       !onlyInstallDiscountFunction(hint));

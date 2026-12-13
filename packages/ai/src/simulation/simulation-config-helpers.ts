@@ -1,4 +1,13 @@
 import {
+  type DeckSnapshot,
+  buildEngineDeck,
+  validateDeckSnapshot,
+  classicFormatProfile,
+} from "@netgrid/decks";
+import { DEFAULT_RULES_FORMAT } from "@netgrid/shared";
+import { RUNTIME_CARDS } from "../ai-hints";
+import type { AiSimulationConfig } from "./ai-simulation-config";
+import {
   type DeckDefinition,
   type DeckPublicMetadata,
   type Side,
@@ -54,10 +63,63 @@ export function controllerModeForSide(
     : (config.corpControllerMode ?? "current_candidate");
 }
 
+/** A snapshot is an alternative to raw deck inputs, never a label attached to another list. */
+export function bindSimulationDecks(
+  config: AiSimulationConfig,
+): AiSimulationConfig {
+  if (!config.deckSnapshots) return config;
+  const bound = { ...config };
+  for (const side of ["runner", "corp"] as const) {
+    const source = config.deckSnapshots[side];
+    if (!source) continue;
+    const metadata = source.publicMetadata;
+    if (
+      config[`${side}Deck`] ||
+      config[`${side}DeckId`] ||
+      config[`${side}DeckMetadata`] ||
+      source.side !== side ||
+      !source.sourceDeckId ||
+      !validateDeckSnapshot(source, {
+        cardsById: RUNTIME_CARDS,
+        profile: classicFormatProfile(
+          config.rulesFormatId ?? DEFAULT_RULES_FORMAT,
+        ),
+        requireAiSupported: true,
+      }).ok
+    )
+      throw Error(`simulation_deck_snapshot_mismatch:${side}`);
+    bound[`${side}Deck`] = buildEngineDeck(source);
+    bound[`${side}DeckMetadata`] = metadata;
+  }
+  return bound;
+}
+
 export function deckSnapshotForSimulation(
   deck: DeckDefinition & { readonly sourceDeckId?: string },
   publicMetadata?: DeckPublicMetadata,
+  source?: DeckSnapshot,
 ): AiDeckStrategyDeckSnapshot {
+  if (source) {
+    const {
+      deckSnapshotId,
+      sourceDeckId,
+      side,
+      cardPoolSnapshotId,
+      formatProfileId,
+      deckHash,
+      cards,
+    } = source;
+    return {
+      deckSnapshotId,
+      sourceDeckId,
+      side,
+      cardPoolSnapshotId,
+      formatProfileId,
+      deckHash,
+      publicMetadata: source.publicMetadata,
+      cards: cards.map(({ cardId, quantity }) => ({ cardId, quantity })),
+    };
+  }
   return {
     deckSnapshotId: `${deck.id}:simulation`,
     ...(deck.sourceDeckId ? { sourceDeckId: deck.sourceDeckId } : {}),

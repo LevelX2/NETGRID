@@ -56,9 +56,15 @@ der ursprüngliche Ereignispräfix ist kein Replay der aktuellen Testposition.
 3. [semantic-runtime-decision-context.ts](../../../packages/ai/src/runtime/semantic-runtime-decision-context.ts)
    öffnet den entscheidungslokalen Cache und ruft `choosePlanFirstLiveAction`.
 4. [plan-first-live-runtime.ts](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
-   erzeugt Semantik, `runnerContext` / `corpContext`, Signale, Dispositionen
-   und die side-spezifische Registry. Fachliche Signalbildung liegt heute
-   teilweise noch hier; sie ist nicht vollständig in die Moduldateien ausgelagert.
+   koordiniert Semantik, Planregistrierung, Scheduler und Zugplanung.
+   [Runner-Kontext](../../../packages/ai/src/runtime/plan-first/runner.ts)
+   und [Corp-Kontext](../../../packages/ai/src/runtime/plan-first/corp.ts)
+   verbinden die jeweiligen Fachsignale. Für den Runner sind
+   [Bedarf und Ressourcen](../../../packages/ai/src/runtime/plan-first/runner-domain.ts)
+   sowie [Aktionszuständigkeiten](../../../packages/ai/src/runtime/plan-first/runner-dispositions.ts)
+   getrennt. [Engine-Fenster](../../../packages/ai/src/runtime/plan-first/windows.ts)
+   und [Ausgabe der Entscheidung](../../../packages/ai/src/runtime/plan-first/decision.ts)
+   übernehmen die gebundene Auswahl.
 5. [runPlanScheduler](../../../packages/ai/src/plans/plan-scheduler.ts) verbindet
    Discovery, Reconciliation, Assessment und aktuelle Routen. Der normale
    Planpfad läuft anschließend durch den side-spezifischen TurnPlanner und
@@ -87,6 +93,12 @@ Handkarten behalten ihre Sicht- und LegalAction-Bindungen zwischen den
 Bewertungen. Runziele verwenden die Economy Posture desselben Frames.
 Ändern sich relevante Ressourcenfakten durch die Rig-Projektion, werden
 Economy und Runziele erneut bewertet.
+
+Die Runbewertung trennt [Weg und Umleitung](../../../packages/ai/src/run-target/path.ts),
+[Zugriff und installierte Effekte](../../../packages/ai/src/run-target/payoffs.ts)
+sowie [Reserve, Finanzierungsbedarf und Empfehlung](../../../packages/ai/src/run-target/assessment.ts).
+Diese Module bewerten die vorgegebene Route. Die Planwahl bleibt beim Scheduler
+und der Zugplanung.
 
 Für ein bereits gebundenes Such-, Installations- oder Funding-Angebot liefert
 `quoteRunnerRunTarget` im [Run-Evaluator](../../../packages/ai/src/runner-run-target-evaluation.ts)
@@ -153,8 +165,7 @@ vollständige Abdeckung aller denkbaren Kartenfolgen.
 | `corp.complete_turn`              | [createTurnCompletionPlanModule](../../../packages/ai/src/plans/turn-completion-plan-module.ts)                             | [EndTurn](planning-architecture.md#17-endturn-vertrag)                                               |
 
 Die Faktenproduzenten sind in `runnerContext` / `corpContext` der
-[Live-Runtime](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
-verdrahtet. Beispielsweise liefert `runnerCreditBankSignals` den Bankbedarf,
+[Live-Runtime](../../../packages/ai/src/runtime/plan-first/) verdrahtet. Beispielsweise liefert `runnerCreditBankSignals` den Bankbedarf,
 `accessCommitmentForEvaluation` die typisierte Access-Bindung und
 `corpScoreProjectNeedsProtectionMaturity` den Schutzbedarf eines Scoreprojekts.
 Eine Änderung am Owner verfolgt Fact-Erzeugung, Modul, Disposition und gebundene

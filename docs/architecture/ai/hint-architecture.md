@@ -10,6 +10,17 @@ Die kartenspezifische Autorenwahrheit liegt in CardSpec. Maßgeblich ist die
 Hints projizieren daraus wiederverwendbare Funktionen und Planungsmetadaten;
 sie sind weder zweite manuelle Kartenwahrheit noch Regel- oder Action-Autorität.
 
+[deriveCardSpecAiHint](../../../packages/ai/src/card-spec-ai-hint-compiler.ts)
+führt die Teilprojektionen zusammen. [Aktionsfähigkeiten](../../../packages/ai/src/hint-compiler/capabilities.ts)
+und [typisierte Projektion](../../../packages/ai/src/hint-compiler/overlay.ts)
+verwenden dieselbe [Effektableitung](../../../packages/ai/src/hint-compiler/typed-effects.ts).
+[Ziele](../../../packages/ai/src/hint-compiler/targets.ts),
+[Kosten](../../../packages/ai/src/hint-compiler/costs.ts),
+[Risiken](../../../packages/ai/src/hint-compiler/risk.ts) und
+[Strategiebelege](../../../packages/ai/src/hint-compiler/strategy.ts)
+werden aus den Planungsdaten abgeleitet. Die erzeugten Hints lassen sich mit
+`corepack pnpm check:card-spec-ai-hints` gegen die CardSpecs prüfen.
+
 Der typisierte Post-Encounter-Selbsttrashcheck eines Breakers projiziert
 `program_trash_risk` im Breakerprofil und `breaker.self_trash_risk` als
 Funktionssignal. Die Austauschbewertung darf eine solche Quelle nicht als
@@ -111,6 +122,19 @@ Capability-Semantik. Eine Credit-/Wartungszahlung und ein Selbsttrash bleiben
 verschiedene Kosten; keine dieser Varianten bekommt dadurch einen Run-Ende-
 Effekt. Der konkrete LegalAction-Consumer bindet die kanonische Capability
 und die aktuelle Zahlung statt entfernte Legacy-Payload-Aliasse vorauszusetzen.
+
+Bei einer offenen ICE-Reserve aus Archives bindet der Effekt
+`open_ice_reserve` seine Kartenmenge an die Kapazität. Die Vorbereitung
+beim Werten verlangt die Wertungszone und kostet keine weitere Aktion.
+Eine Vorbereitung per Aktion verwendet die Aktionszahl aus der CardSpec.
+Nur eine installierte Quelle erlaubt das Installationsfenster unmittelbar
+vor Abschluss des erfolgreichen Runs auf dieses Fort. Der Rabatt und das
+Installationsfenster bleiben eigenständige Angaben.
+
+Bei der Stack-Suche auf die Hand beschreibt `searchToGrip` sowohl im
+Karteneffekt als auch an der einzelnen Fähigkeit, ob die Suche optional ist,
+ob der Runner die Karte vorzeigen muss, ob er mischt und ob die Karte
+installiert wird. Die Zielart allein beantwortet diese Fragen nicht.
 
 Fortweite und nach dem Score einzeln gewählte ICE-Stärkeboni erhalten getrennte
 Effektziele (`score.fort_ice_strength_modifier` beziehungsweise

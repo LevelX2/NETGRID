@@ -29,6 +29,32 @@ import {
   deployIceReserve,
 } from "../../test-fixtures/ice-reserve-fixture";
 
+it.each([
+  [3, 0],
+  [2, 1],
+])("projects automatic ICE credits (%i) before paying cash", (bits, cash) => {
+  const f = scoredIceReserveFixture(705, [656]);
+  const state = scoreReserve(f.state, f.source);
+  const agenda = moveCorpCardToHq(state, 656);
+  removeFromAllZones(state, agenda);
+  state.corp.scoreArea.push(agenda);
+  Object.assign(state.cardInstances[agenda]!, {
+    zone: { side: "corp", zone: "scoreArea" },
+    faceup: true,
+    counters: { bit: bits },
+    scoredAtStateVersion: state.stateVersion,
+  });
+  state.corp.credits = cash;
+  const before = hashState(state);
+  const q = JSON.parse(
+    String(getLegalActions(state, "corp")[0]!.payload?.corpIceReserveQuoteJson),
+  );
+  expect(
+    q.targets.find((t: { serverId: string }) => t.serverId === "hq"),
+  ).toMatchObject({ complete: true, rezCredits: cash });
+  expect(hashState(state)).toBe(before);
+});
+
 afterEach(() => vi.restoreAllMocks());
 function installOuterLayers(
   state: GameState,

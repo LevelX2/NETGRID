@@ -146,7 +146,9 @@ export function quoteCorpIceRezPayment(
 ): CorpIceRezPaymentQuote | undefined {
   if (
     action.side !== "corp" ||
-    action.type !== "rez_ice" ||
+    // Reserve projections outside a run use rez_card. The installed ICE
+    // and its server must still be bound below before any funds are quoted.
+    (action.type !== "rez_ice" && action.type !== "rez_card") ||
     action.payload?.rootRez === true
   )
     return undefined;

@@ -1,3 +1,4 @@
+import { keepWorkshopChip } from "../runner/hand-development/workshop-follow-up";
 import type { CardDefinitionId } from "@netgrid/shared";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
@@ -316,6 +317,8 @@ export function discardKeepScore(
     !runnerFundingEconomyCard
   )
     baseValue -= 70;
+  const workshopChip = keepWorkshopChip(input, card);
+  if (workshopChip) baseValue += 120;
   baseValue += corpConditionalPayoff.value;
   baseValue -= runnerSaturatedFiniteBurstPenalty;
   if (roles.length === 0 && type !== "agenda" && !runnerBadPublicityTraceTech)
@@ -347,6 +350,7 @@ export function discardKeepScore(
       : {}),
     evidence: sortedUnique([
       "discard_score:base",
+      ...(workshopChip ? ["deck_tactic:workshop_chip"] : []),
       ...(corpAdvancementBurstSupportsVisibleAgenda
         ? ["discard_score:corp_visible_agenda_advancement_burst"]
         : []),

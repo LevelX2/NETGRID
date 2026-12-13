@@ -4,7 +4,7 @@ import {
   currentRunnerInstallOption,
 } from "../../actions/current-runner-install-option";
 
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input-types";
 import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent";
 
 export const RUNNER_RIG_DEMAND_PROJECTION_SCHEMA_VERSION =

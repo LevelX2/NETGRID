@@ -19,6 +19,7 @@ export function assessCorpBoardProtectionDelta(
   comparisonScope:
     | "whole_board"
     | "swap_active_layers"
+    | "reserve_outer_layer"
     | { before: number; after: number } = "whole_board",
 ): { known: true; gain: number } | { known: false; reason: string } {
   const remaining =
@@ -64,8 +65,24 @@ export function assessCorpBoardProtectionDelta(
           ? after.ice[i]?.rezzed === true
           : ice.rezzed === false && sameStructure(ice, after.ice[i]),
       );
+    // For an optional outer reserve install, leave the same inactive ICE
+    // down on both paths. Retain all live receivers and their Engine values.
+    const activeReserve =
+      comparisonScope === "reserve_outer_layer" &&
+      !input.playerView.run &&
+      before.id === targetServerId &&
+      after.ice.length === before.ice.length + 1 &&
+      after.ice.at(-1)?.rezzed === true &&
+      before.ice.every(
+        (ice, i) =>
+          ice.instanceId === after.ice[i]?.instanceId &&
+          ice.rezzed === after.ice[i]?.rezzed &&
+          (ice.rezzed === true ||
+            (ice.rezzed === false && sameStructure(ice, after.ice[i]))),
+      );
+    const activeOnly = activeSwap || activeReserve;
     if (
-      !activeSwap &&
+      !activeOnly &&
       before.ice
         .slice(
           0,
@@ -89,7 +106,7 @@ export function assessCorpBoardProtectionDelta(
                     ? remaining.before
                     : remaining.after
                   : fort.ice.length - 1,
-              ).filter((ice) => !activeSwap || ice.rezzed)
+              ).filter((ice) => !activeOnly || ice.rezzed)
             : fort.ice,
         serverRoot: fort.root,
         runnerRig: board.runnerRig,

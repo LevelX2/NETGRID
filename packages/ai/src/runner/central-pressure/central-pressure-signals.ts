@@ -1,3 +1,4 @@
+import { deckTactic } from "../../deck-tactics";
 import { runnerLastCentralCounterConversion } from "./last-central-counter-conversion";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -1376,6 +1377,17 @@ export function buildRunnerCentralPressureSignals({
             input,
             evaluation,
           );
+          const combinedArchiveRun =
+            evaluation.targetServerId === "archives" &&
+            !!evaluation.hqInspection &&
+            !!evaluation.programReserveRecovery &&
+            evaluation.pathCost === 0 &&
+            evaluation.recommendation === "run_now" &&
+            !evaluation.unknownUnrezzedIceCount &&
+            !runTargets.some(
+              (t) => t.scoreThreat || t.accessPayoff === "agenda",
+            ) &&
+            deckTactic(input) === "archive_recovery";
           const concreteRunSetupAvailable =
             hqSuccessWindowRoute !== undefined ||
             lastCounterConversion !== undefined;
@@ -1666,41 +1678,48 @@ export function buildRunnerCentralPressureSignals({
                           : evaluation.recommendation === "run_now"
                             ? evaluation.score
                             : Math.min(evaluation.score, 60)) +
-              bestMultiRunRouteValue,
-            evidenceCode: forgoUnsafeRunCapacity
-              ? "runner_restricted_run_capacity_below_required_hand_buffer"
-              : winningArchivesRun
-                ? "runner_visible_archives_winning_access"
-                : knownAgendaInArchives
-                  ? "visible_known_agenda_in_archives"
-                  : terminalRemoteUnreachableCentralLastChance
-                    ? `runner_terminal_remote_unreachable_central_last_chance:${evaluation.targetServerId}`
-                    : safetyBlocked
-                      ? confirmedDamageRouteBlocked
-                        ? `runner_confirmed_damage_central_pressure_requires_hand_buffer:${evaluation.targetServerId}`
-                        : recentSafetyAbort!.evidenceCode
-                      : lastCounterConversion
-                        ? `runner_last_central_counter_conversion:${evaluation.targetServerId}:${lastCounterConversion.sourceDefinitionId}`
-                        : knownNoPayoff
-                          ? `runner_central_pressure_known_no_current_payoff:${evaluation.targetServerId}`
-                          : !pressureCadence.routeAvailable
-                            ? pressureCadence.evidenceCode
-                            : hqSuccessWindowRoute
-                              ? `runner_hq_success_window_setup:${hqSuccessWindowRoute.setup.sourceDefinitionId}`
-                              : coverageSupport
-                                ? coverageSupport.evidenceCode
-                                : fundingSupport
-                                  ? fundingSupport.evidenceCode
-                                  : !informationKnownPathAdmitted
-                                    ? `runner_central_information_probe_known_path_not_admitted:${evaluation.targetServerId}`
-                                    : costlyInformationRunBelowHandBuffer
-                                      ? `runner_central_pressure_requires_hand_buffer:${evaluation.targetServerId}`
-                                      : !materialMarginalValue
-                                        ? `runner_central_pressure_below_material_value:${evaluation.targetServerId}`
-                                        : !currentPressureRoute
-                                          ? `runner_central_pressure_no_admissible_route:${evaluation.targetServerId}`
-                                          : (evaluation.evidence[0] ??
-                                            "runner_run_target"),
+              bestMultiRunRouteValue +
+              (combinedArchiveRun && currentPressureRoute ? 60 : 0),
+            evidenceCode:
+              combinedArchiveRun &&
+              currentPressureRoute &&
+              !safetyBlocked &&
+              !forgoUnsafeRunCapacity
+                ? "deck_tactic:archive_recovery"
+                : forgoUnsafeRunCapacity
+                  ? "runner_restricted_run_capacity_below_required_hand_buffer"
+                  : winningArchivesRun
+                    ? "runner_visible_archives_winning_access"
+                    : knownAgendaInArchives
+                      ? "visible_known_agenda_in_archives"
+                      : terminalRemoteUnreachableCentralLastChance
+                        ? `runner_terminal_remote_unreachable_central_last_chance:${evaluation.targetServerId}`
+                        : safetyBlocked
+                          ? confirmedDamageRouteBlocked
+                            ? `runner_confirmed_damage_central_pressure_requires_hand_buffer:${evaluation.targetServerId}`
+                            : recentSafetyAbort!.evidenceCode
+                          : lastCounterConversion
+                            ? `runner_last_central_counter_conversion:${evaluation.targetServerId}:${lastCounterConversion.sourceDefinitionId}`
+                            : knownNoPayoff
+                              ? `runner_central_pressure_known_no_current_payoff:${evaluation.targetServerId}`
+                              : !pressureCadence.routeAvailable
+                                ? pressureCadence.evidenceCode
+                                : hqSuccessWindowRoute
+                                  ? `runner_hq_success_window_setup:${hqSuccessWindowRoute.setup.sourceDefinitionId}`
+                                  : coverageSupport
+                                    ? coverageSupport.evidenceCode
+                                    : fundingSupport
+                                      ? fundingSupport.evidenceCode
+                                      : !informationKnownPathAdmitted
+                                        ? `runner_central_information_probe_known_path_not_admitted:${evaluation.targetServerId}`
+                                        : costlyInformationRunBelowHandBuffer
+                                          ? `runner_central_pressure_requires_hand_buffer:${evaluation.targetServerId}`
+                                          : !materialMarginalValue
+                                            ? `runner_central_pressure_below_material_value:${evaluation.targetServerId}`
+                                            : !currentPressureRoute
+                                              ? `runner_central_pressure_no_admissible_route:${evaluation.targetServerId}`
+                                              : (evaluation.evidence[0] ??
+                                                "runner_run_target"),
             ...(coverageSupport
               ? { supportNeedId: coverageSupport.gapId }
               : fundingSupport

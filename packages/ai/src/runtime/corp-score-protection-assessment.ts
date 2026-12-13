@@ -1123,6 +1123,8 @@ const CONSERVATIVE_NON_ACCESS_PREVENTING_SUBROUTINE_TYPES = new Set<
 >([
   "corp_optional_draw",
   "corp_gain_credit",
+  // Both die outcomes reward the Corp. Neither stops access by itself.
+  "roll_die_credit_or_optional_draw",
   "end_the_run_unless_runner_pays",
   "runner_lose_credits",
   "runner_lose_actions",

@@ -56,7 +56,10 @@ import {
 } from "./selfplay-trace-facts-adapter";
 import { simulationSafeSelectedActionId } from "./selected-action-id";
 import { assertAiInputIsSideSafe } from "./side-safe-input";
-import { deckSnapshotForSimulation } from "./simulation-config-helpers";
+import {
+  bindSimulationDecks,
+  deckSnapshotForSimulation,
+} from "./simulation-config-helpers";
 import { createSimulationRng, type SimulationRng } from "./simulation-rng";
 import {
   classifiedSimulationRuntimeFailure,
@@ -157,6 +160,7 @@ export function createAiGameSimulator(
   function simulateAiGame(
     config: AiSimulationConfig = {},
   ): AiSimulationSummary {
+    config = bindSimulationDecks(config);
     const deckSupportErrors = validateSimulationDeckSupport(config);
     if (deckSupportErrors.length > 0) {
       const runtimeFailures = deckSupportErrors.map(() =>
@@ -248,6 +252,9 @@ export function createAiGameSimulator(
   ): AiSimulationSummary {
     let state = createGame({
       matchId: config.matchId ?? simulationScopeId,
+      ...(config.rulesFormatId !== undefined
+        ? { rulesFormatId: config.rulesFormatId }
+        : {}),
       seed,
       agendaPointsToWin: config.agendaPointsToWin ?? 7,
       ...(config.runnerDeckId ? { runnerDeckId: config.runnerDeckId } : {}),
@@ -288,10 +295,12 @@ export function createAiGameSimulator(
       runner: deckSnapshotForSimulation(
         runnerDeckDefinition,
         state.deckMetadata?.runner ?? config.runnerDeckMetadata,
+        config.deckSnapshots?.runner,
       ),
       corp: deckSnapshotForSimulation(
         corpDeckDefinition,
         state.deckMetadata?.corp ?? config.corpDeckMetadata,
+        config.deckSnapshots?.corp,
       ),
     };
     const actionSequence: AiSimulationSummary["actionSequence"] = [];
