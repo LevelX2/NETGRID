@@ -47,6 +47,7 @@ type TurnPlanInput = AiDecisionInput & {
 };
 
 export type TurnPlannerCutoverResult = {
+  continued?: true;
   planner: TurnPlannerShadowResult;
   head: TurnPlanningHeadCandidate;
   selectedPlanInstanceId: string;
@@ -261,6 +262,7 @@ function continuedCutover(
   return {
     planner,
     head: continuation.head,
+    continued: true,
     selectedPlanInstanceId,
     commitment: continuation.commitment,
     lease: continuation.lease,
