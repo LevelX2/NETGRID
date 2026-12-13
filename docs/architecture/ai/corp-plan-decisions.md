@@ -326,6 +326,12 @@ hinweg war 28-mal die Wirtschaft selbst Hauptziel, 22-mal die Verteidigung
 und elfmal die Wertung. Eine Auswertung nach Aktionstyp allein würde
 diese Zuordnung verlieren.
 
+Die [Folgeprüfung in 2d.4](corp-strategy-analysis.md#ein-geldklick-mit-mehreren-zwecken)
+trennt die 53 einfachen Geldklicks von acht Operationen. In C1/65 bezahlt
+die Corp nach der Wertungsfinanzierung den Rez der Datenmaurer in r2.
+In C1/53–54 wechseln die Ziele innerhalb des Verteidigungsplans von HQ
+zu F&E. Für die Zuordnung ist deshalb auch der einzelne Bedarf wichtig.
+
 **Suchergebnis und gebundene Folge.** Nur bei C2, Index 4, wich der
 tatsächlich gewählte Kandidat vom ersten Kandidaten der ausgewählten
 Suchlinie ab. Das ließ sich separat reproduzieren.
@@ -354,8 +360,8 @@ Frist und neue Auslöser über den gesamten Zug verglichen werden.
    oder eine spätere Rezreserve sein.
 2. **Dann Kombination und Bindung prüfen.** Ein günstiger Schutz mit
    anschließender Wertung und ein stärkerer Schutz mit aufgeschobener
-   Wertung sind unterschiedliche Vorschläge. An C1/65 den gemeinsamen
-   Einstieg, an C2/4 die Fortsetzung und an der veränderten Stellung
+   Wertung sind unterschiedliche Vorschläge. An C1/53–54 den Ortswechsel,
+   an C2/4 die Fortsetzung und an der veränderten Stellung
    C2/39 die frühe Auswahl zwischen Agenden prüfen. Für jeden Auftrag
    sichtbar machen, welche Ausführungsvarianten noch erlaubt sind.
 3. **Weitere Konflikte gezielt ergänzen.** Freiwilliges Ziehen gegen

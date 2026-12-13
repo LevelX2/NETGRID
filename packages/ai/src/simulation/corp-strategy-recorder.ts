@@ -8,6 +8,7 @@ import type { CorpStudyBatch } from "./corp-agenda-recorder";
 import type { AiSimulationSummary } from "./ai-simulation-summary";
 import { corpAllocationRequests } from "./corp-allocation-requests";
 import { corpPlanOffers } from "./corp-plan-offers";
+import { traceCorpCreditUses } from "./corp-credit-uses";
 import { corpOfferDeck, type CorpReviewedDeckAdvice } from "./corp-offer-deck";
 import {
   inspectIceCompetition,
@@ -340,6 +341,7 @@ export function createCorpStrategyRecorder(
         study,
         windows,
         transitions,
+        creditUses: traceCorpCreditUses(windows, study.agendaWindows),
         ...followBindings(windows, study),
       };
     },
