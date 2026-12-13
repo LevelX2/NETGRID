@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
 import { expect, test, type Page } from "@playwright/test";
 
 const stylesheetUrl = new URL(
@@ -76,14 +78,8 @@ test("playmat centers the Rig and keeps nested hosted programs reachable", async
   ).toBeLessThanOrEqual(390);
 });
 type Zone = (typeof zoneOrder)[number];
-type Perspective = "own" | "opponent";
-
-// Production frame hierarchy and CSS, with plain bodies instead of card images.
-async function showRunnerZones(
-  page: Page,
-  perspective: Perspective,
-  playmat = false,
-) {
+// Production frame hierarchy of the player's own Runner zones.
+async function showRunnerZones(page: Page, playmat = false) {
   const zone = (name: Zone, className: string, width: number) => `
     <div class="sideZoneFrame runner ${className}" data-zone="${name}">
       <div class="sideZoneLead">
@@ -95,27 +91,12 @@ async function showRunnerZones(
       </div>
       <div class="sideZoneBody"><div style="width: ${width}px; max-width: 100%; height: 151px">${name}</div></div>
     </div>`;
-  const grip = zone(
-    "grip",
-    perspective === "own" ? "runnerGripZone" : "runnerOpponentGripZone",
-    330,
-  );
-  const stack = zone(
-    "stack",
-    perspective === "own" ? "runnerStackZone" : "runnerOpponentStackZone",
-    108,
-  );
-  const heap = zone(
-    "heap",
-    perspective === "own" ? "runnerHeapZone" : "runnerOpponentHeapCompact",
-    400,
-  );
+  const grip = zone("grip", "runnerGripZone", 330);
+  const stack = zone("stack", "runnerStackZone", 108);
+  const heap = zone("heap", "runnerHeapZone", 400);
   const rig = zone("rig", "runnerRigZone", 1000);
 
-  const board =
-    perspective === "own"
-      ? `<div class="runnerGripHeapLayout" data-board>${grip}${stack}${heap}${rig}</div>`
-      : `<div class="opponentRunnerBoardStrip" data-board><section class="runnerOpponentZonesStrip">${grip}${stack}${heap}</section>${rig}</div>`;
+  const board = `<div class="runnerGripHeapLayout" data-board>${grip}${stack}${heap}${rig}</div>`;
   await page.setContent(
     playmat
       ? `<section class="boardPanel">${board}<div class="fortColumns"></div></section>`
@@ -168,90 +149,214 @@ function expectCenteredRows(zones: Awaited<ReturnType<typeof zoneGeometry>>) {
   }
 }
 
-test("opponent playmat wraps Grip, Stack and Heap only when space runs out", async ({
+test("Corp keeps Stack, Grip and Heap fixed while inspecting the Runner zones", async ({
   page,
 }) => {
-  await showRunnerZones(page, "opponent", true);
-  await setCollapsedZones(page, ["grip", "stack"]);
-  for (const width of [1200, 390, 1200]) {
-    await page.setViewportSize({ width, height: 900 });
+  const result = await build({
+    stdin: {
+      resolveDir: fileURLToPath(new URL("../../apps/web/", import.meta.url)),
+      loader: "tsx",
+      contents: `
+        import { createRoot } from "react-dom/client";
+        import { useState } from "react";
+        import { IntlProvider } from "use-intl/react";
+        import de from "./messages/de.json";
+        import fr from "./messages/fr.json";
+        import en from "./messages/en.json";
+        import { RunnerOpponentZonesStrip, RunnerRigStrip } from "./features/game-board/RunnerBoardStrips";
+        import { CardScaleSettingsContext } from "./features/cards/card-display-settings";
+        import { CatalogCardPresentationsProvider } from "./features/catalog/catalog-card-presentations";
+        const noop = () => {};
+        function Fixture() {
+          const [count, setCount] = useState(5);
+          const [locale, setLocale] = useState("de");
+          const [columns, setColumns] = useState(true);
+          const discardCards = Array.from({length: count * 2}, (_, i) => ({
+            instanceId: "discard-" + i, title: "Test " + i, type: "program", known: true, owner:"runner"
+          }));
+          const props = {
+            view: {side:"corp", opponent:{handCount:count, maxHandSize:5, deckCount:40, discardCards, discardCount: discardCards.length,rig:[],scoreArea:[]},
+              own:{gripOrHq:[],heapOrArchives:[],scoreArea:[]}, servers:[],legalActions:[]},
+            displayMode:"text-card", cardDetailsById:{}, contextualActions:[], selectedContext:null,
+            highlightedZone:null, actionDisabled:true, onFocus:noop, onActionContext:noop,onAction:noop
+          };
+          return <IntlProvider locale={locale} messages={{de,fr,en}[locale]} timeZone="UTC">
+            <CatalogCardPresentationsProvider value={{}}>
+              <CardScaleSettingsContext.Provider value={{zonePercent:120,rigPercent:100,minimums:{zonePercent:70}}}>
+                <section className="boardPanel">
+                  <section className="opponentRunnerBoardStrip">
+                    <RunnerOpponentZonesStrip {...props}/>
+                    <RunnerRigStrip {...props}/>
+                  </section>
+                  {columns && <div className="fortColumns"/>}
+                </section>
+                <button onClick={()=>setCount(20)}>Large</button>
+                <button onClick={()=>setCount(0)}>Empty</button>
+                <button onClick={()=>setColumns(false)}>Classic</button>
+                <button onClick={()=>setLocale("fr")}>FR</button>
+                <button onClick={()=>setLocale("en")}>EN</button>
+              </CardScaleSettingsContext.Provider>
+            </CatalogCardPresentationsProvider>
+          </IntlProvider>
+        }
+        createRoot(document.querySelector("#root")).render(<Fixture/>);
+      `,
+    },
+    bundle: true,
+    outfile: "zones.js",
+    write: false,
+    platform: "browser",
+    format: "iife",
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+    logLevel: "silent",
+  });
+  await page.setContent('<div id="root"></div>');
+  await page.addStyleTag({ content: stylesheet });
+  for (const file of result.outputFiles) {
+    if (file.path.endsWith(".css"))
+      await page.addStyleTag({ content: file.text });
+    else await page.addScriptTag({ content: file.text });
+  }
+  const strip = page.getByTestId("runner-opponent-zones");
+  const controls = strip.locator(".runnerOpponentZoneControl");
+  const grip = strip.locator("button[aria-expanded]");
+  const heap = strip.locator('button[aria-haspopup="dialog"]');
+  const dialog = page.getByRole("dialog");
+  await expect(controls).toHaveText(["Stack40", "Hand5/5", "Ablage10"]);
+  await expect(grip).toHaveAttribute("aria-expanded", "false");
+  const geometry = async () =>
+    controls.evaluateAll((items) =>
+      items.map((item) => {
+        const { x, y, width, height } = item.getBoundingClientRect();
+        return { x, y, width, height };
+      }),
+    );
+  const checkRow = async () => {
+    const positions = await geometry();
+    const [stack, hand, discard] = positions;
+    expect(stack!.x + stack!.width).toBeLessThanOrEqual(hand!.x);
+    expect(hand!.x + hand!.width).toBeLessThanOrEqual(discard!.x);
+    expect(new Set(positions.map((p) => p.y)).size).toBe(1);
+    expect(hand!.x + hand!.width / 2).toBeCloseTo(
+      page.viewportSize()!.width / 2,
+      0,
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(page.viewportSize()!.width);
+    const rig = (await page.getByTestId("runner-rig").boundingBox())!;
+    expect(rig.y).toBeGreaterThan(hand!.y + hand!.height);
+    return positions;
+  };
+  for (const width of [1200, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const before = await checkRow();
+    await grip.click();
+    await expect(strip.getByTestId("hidden-card")).toHaveCount(5);
+    await expect(strip.getByTestId("known-card")).toHaveCount(0);
+    expect(await checkRow()).toEqual(before);
+    const backs = strip.locator(".card.hiddenBack");
+    const left = (await backs.first().boundingBox())!;
+    const right = (await backs.last().boundingBox())!;
+    expect(left.x).toBeCloseTo(width - right.x - right.width, 0);
+    expect(right.y).toBe(left.y);
+    await heap.click();
+    await expect(dialog.getByTestId("known-card")).toHaveCount(10);
+    await page.keyboard.press("Escape");
+    await expect(heap).toBeFocused();
+    expect(await checkRow()).toEqual(before);
+    await grip.click();
+    await expect(strip.getByTestId("hidden-card")).toHaveCount(0);
+  }
+  const rigToggle = page
+    .getByTestId("runner-rig")
+    .locator(".zoneCollapseButton");
+  const expanded = await checkRow();
+  await rigToggle.click();
+  await expect(rigToggle).toHaveAttribute("aria-expanded", "false");
+  expect(await checkRow()).toEqual(expanded);
+  await page.getByText("Classic", { exact: true }).click();
+  await page.getByText("Large", { exact: true }).click();
+  await grip.click();
+  await expect(strip.getByTestId("hidden-card")).toHaveCount(18);
+  await expect(strip.getByText("+2")).toBeVisible();
+  await checkRow();
+  await heap.click();
+  await expect(dialog.getByTestId("known-card")).toHaveCount(40);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await dialog.getByTestId("known-card").last().scrollIntoViewIfNeeded();
+  await expect(dialog.getByTestId("known-card").last()).toBeInViewport();
+  await dialog.locator("header button").click();
+  await expect(heap).toBeFocused();
+  await page.getByText("Empty", { exact: true }).click();
+  await expect(strip.getByText("Keine Karten auf der Hand.")).toBeVisible();
+  await heap.click();
+  await expect(dialog.getByText("Keine Karten in der Ablage.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  for (const locale of ["FR", "EN"]) {
+    await page.getByText(locale, { exact: true }).click();
+    await checkRow();
+  }
+});
+
+test(`own playmat centers each row even with a collapsed Rig`, async ({
+  page,
+}) => {
+  await showRunnerZones(page, true);
+  await setCollapsedZones(page, zoneOrder);
+  expectCenteredRows(await zoneGeometry(page));
+  await page.setViewportSize({ width: 390, height: 900 });
+  await setCollapsedZones(page, ["stack", "rig"]);
+  expectCenteredRows(await zoneGeometry(page));
+});
+
+for (const width of [390, 720, 1200]) {
+  test(`own Runner groups collapsed zones above the open Rig at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1400 });
+    await showRunnerZones(page);
+    await setCollapsedZones(page, ["grip", "stack", "heap"]);
+
     const zones = await zoneGeometry(page);
+    expectCenteredRows(zones);
     expect(zones.map((zone) => zone.name)).toEqual([
       "grip",
       "stack",
       "heap",
       "rig",
     ]);
-    const [grip, stack, heap, rig] = zones;
-    expect(stack!.top).toBe(grip!.top);
-    if (width === 390) expect(heap!.top).toBeGreaterThan(stack!.top);
-    else expect(heap!.top).toBe(stack!.top);
-    expect(rig!.top).toBeGreaterThan(heap!.top);
-    expect(heap!.right).toBeLessThanOrEqual(heap!.boardRight + 1);
-    expectCenteredRows(zones);
-  }
-});
-
-for (const perspective of ["own", "opponent"] as const) {
-  test(`${perspective} playmat centers each row even with a collapsed Rig`, async ({
-    page,
-  }) => {
-    await showRunnerZones(page, perspective, true);
-    await setCollapsedZones(page, zoneOrder);
-    expectCenteredRows(await zoneGeometry(page));
-    await page.setViewportSize({ width: 390, height: 900 });
-    await setCollapsedZones(page, ["stack", "rig"]);
-    expectCenteredRows(await zoneGeometry(page));
-  });
-
-  for (const width of [390, 720, 1200]) {
-    test(`${perspective} Runner groups collapsed zones above the open Rig at ${width}px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 1400 });
-      await showRunnerZones(page, perspective);
-      await setCollapsedZones(page, ["grip", "stack", "heap"]);
-
-      const zones = await zoneGeometry(page);
-      expectCenteredRows(zones);
-      expect(zones.map((zone) => zone.name)).toEqual([
-        "grip",
-        "stack",
-        "heap",
-        "rig",
-      ]);
-      expect(new Set(zones.slice(0, 3).map((zone) => zone.top)).size).toBe(1);
-      expect(zones[3]!.top).toBeGreaterThan(zones[0]!.top);
-    });
-  }
-
-  test(`${perspective} Runner restores expanded zone order through collapse and resize`, async ({
-    page,
-  }) => {
-    await showRunnerZones(page, perspective);
-    for (const width of [1200, 390, 720, 1200]) {
-      await page.setViewportSize({ width, height: 1400 });
-      for (let mask = 15; mask >= 0; mask--) {
-        const collapsed = zoneOrder.filter((_, index) => mask & (1 << index));
-        // The opponent's Stack is always count-only.
-        if (perspective === "opponent" && !collapsed.includes("stack"))
-          continue;
-
-        await test.step(`${width}px, collapsed: ${collapsed.join(", ")}`, async () => {
-          await setCollapsedZones(page, collapsed);
-          const zones = await zoneGeometry(page);
-          const names = zones.map((zone) => zone.name);
-          expect(names.slice(0, collapsed.length).sort()).toEqual(
-            [...collapsed].sort(),
-          );
-          expect(names.slice(collapsed.length)).toEqual(
-            zoneOrder.filter((zone) => !collapsed.includes(zone)),
-          );
-          for (const zone of zones) {
-            expect(zone.right).toBeLessThanOrEqual(zone.boardRight + 1);
-          }
-        });
-      }
-    }
+    expect(new Set(zones.slice(0, 3).map((zone) => zone.top)).size).toBe(1);
+    expect(zones[3]!.top).toBeGreaterThan(zones[0]!.top);
   });
 }
+
+test(`own Runner restores expanded zone order through collapse and resize`, async ({
+  page,
+}) => {
+  await showRunnerZones(page);
+  for (const width of [1200, 390, 720, 1200]) {
+    await page.setViewportSize({ width, height: 1400 });
+    for (let mask = 15; mask >= 0; mask--) {
+      const collapsed = zoneOrder.filter((_, index) => mask & (1 << index));
+
+      await test.step(`${width}px, collapsed: ${collapsed.join(", ")}`, async () => {
+        await setCollapsedZones(page, collapsed);
+        const zones = await zoneGeometry(page);
+        const names = zones.map((zone) => zone.name);
+        expect(names.slice(0, collapsed.length).sort()).toEqual(
+          [...collapsed].sort(),
+        );
+        expect(names.slice(collapsed.length)).toEqual(
+          zoneOrder.filter((zone) => !collapsed.includes(zone)),
+        );
+        for (const zone of zones) {
+          expect(zone.right).toBeLessThanOrEqual(zone.boardRight + 1);
+        }
+      });
+    }
+  }
+});
