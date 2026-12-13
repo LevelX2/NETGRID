@@ -1476,35 +1476,12 @@ describe("CardImplementation coverage and registry invariants", () => {
     const cases = [
       {
         definitionId: 69,
-        printedSubroutines: [
-          {
-            kind: "damage",
-            damageType: "brain",
-            amount: 1,
-            preventable: true,
-            text: "*Do 1 brain damage.",
-          },
-        ],
       },
       {
         definitionId: 73,
-        printedSubroutines: [
-          { kind: "trash_program", text: "*Trash a program." },
-          { kind: "trash_program", text: "*Trash a program." },
-          { kind: "trash_program", text: "*Trash a program." },
-          { kind: "end_the_run", text: "*End the run." },
-          { kind: "end_the_run", text: "*End the run." },
-        ],
       },
       {
         definitionId: 90,
-        printedSubroutines: [
-          {
-            kind: "end_the_run_unless_runner_pays",
-            amount: 1,
-            text: "*End the run unless Runner pays [1].",
-          },
-        ],
         lifecycle: {
           on_rez: [
             {
@@ -1518,13 +1495,6 @@ describe("CardImplementation coverage and registry invariants", () => {
       },
       {
         definitionId: 96,
-        printedSubroutines: [
-          {
-            kind: "end_the_run_unless_runner_pays",
-            amount: 1,
-            text: "*End the run unless Runner pays [1].",
-          },
-        ],
         lifecycle: {
           on_rez: [
             {

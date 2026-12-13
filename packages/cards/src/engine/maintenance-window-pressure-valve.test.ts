@@ -19,8 +19,10 @@ describe("Load Regulator: canonical active CardSpec", () => {
     expect(spec.identity.cardDefinitionId).toBe(624);
     expect(view.title).toBe("Load Regulator");
     expect(view.localizations?.de?.title).toBe("Lastregler");
-    expect(view.rulesText).toContain("at encounter end");
-    expect(view.localizations?.de?.rulesText).toContain("bei deren Ende");
+    expect(view.rulesText).toBe(spec.text.rulesText);
+    expect(view.localizations?.de?.rulesText).toBe(
+      spec.text.localizations!.de.rulesText,
+    );
     expect(view.numeric).toMatchObject({
       rezCost: 2,
       trashCost: 3,

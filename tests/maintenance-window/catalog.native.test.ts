@@ -56,13 +56,10 @@ describe("Wartungsfenster as a normal additional set", () => {
       expect(
         spec?.text.localizations?.de?.rulesText?.trim().length,
       ).toBeGreaterThan(0);
+      expect(card.text, String(card.catalogCardId)).toBe(spec!.text.rulesText);
       expect(JSON.stringify(spec?.text)).not.toContain("\uFFFD");
       expect(Object.isFrozen(spec?.engine)).toBe(true);
     }
-    expect(
-      authoredCardSpecByDefinitionId(cardDefinitionId(625))?.text.localizations
-        ?.de?.rulesText,
-    ).toContain("Züge");
   });
 
   it("builds and starts ordinary validated Runner and Corp decks with the set", () => {

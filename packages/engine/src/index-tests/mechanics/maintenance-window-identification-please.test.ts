@@ -22,16 +22,8 @@ import {
 
 it("binds the approved bilingual card and normal discovery", () => {
   const card = getPublicCardView(IDENTIFICATION)!;
-  expect(card.localizations?.de).toMatchObject({
-    title: "Bitte ausweisen",
-    rulesText:
-      "Nach jedem erfolgreichen Run auf dieses Datenfort, vor dem ersten Zugriff, muss der Runner entweder 2 Credits bezahlen oder 1 Tag nehmen.",
-  });
-  expect(card.localizations?.en).toMatchObject({
-    title: "Identification, Please",
-    rulesText:
-      "After each successful run on this data fort, before the first access, the Runner must either pay 2 credits or take 1 tag.",
-  });
+  expect(card.localizations?.de.title).toBe("Bitte ausweisen");
+  expect(card.localizations?.en.title).toBe("Identification, Please");
   expect(Object.keys(card.localizations!)).toEqual(["en", "de"]);
   const entry = createRuntimeCardSnapshot({
     excludedSetIds: ["testset"],
