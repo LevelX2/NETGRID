@@ -49,6 +49,8 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Reviewed hypotheses for the private offer observation only. */
+  corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;
   /** Private opt-in study. Includes preparation and the confirmed agenda batch. */
   corpStrategyCapture?: (
     batch: import("./corp-strategy-recorder").CorpStrategyBatch,

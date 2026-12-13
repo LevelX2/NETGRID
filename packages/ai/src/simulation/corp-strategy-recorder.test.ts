@@ -3,11 +3,13 @@ import { validateGameState } from "@netgrid/engine";
 import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
 import { evaluateCorpAllocation } from "../plans/corp-allocation-evaluation";
 import { corpAllocationRequests } from "./corp-allocation-requests";
+import { corpPlanOffers } from "./corp-plan-offers";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { RUNTIME_CARDS } from "../ai-hints";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
 import {
+  prepareCorpDeck,
   simulateAiGame,
   type CorpStrategyBatch,
   type AiSimulationSummary,
@@ -76,6 +78,20 @@ describe("private strategic Corp observation", () => {
     reference = simulateAiGame(config);
     observed = simulateAiGame({
       ...config,
+      corpStrategyAdvice: {
+        source: "reviewed_external_analysis",
+        revision: 1,
+        binding: prepareCorpDeck(
+          config.deckSnapshots.corp,
+          config.rulesFormatId,
+        ).binding,
+        hypotheses: [
+          {
+            goal: "central_protection",
+            reconsiderOn: "central_pressure_changed",
+          },
+        ],
+      },
       corpStrategyCapture: (value) => calls.push(value),
       testOnlyDecisionCheckpointCapture: {
         actionIndices: Array.from({ length: config.maxActions }, (_, i) => i),
@@ -171,7 +187,13 @@ describe("private strategic Corp observation", () => {
     expect(
       batch.windows.some((w) => w.domain?.central.status === "known"),
     ).toBe(true);
-    expect(batch.schema).toBe("corp-strategy-v3");
+    expect(batch.schema).toBe("corp-strategy-v4");
+    expect(batch.offerDeck.external?.hypotheses).toEqual([
+      { goal: "central_protection", reconsiderOn: "central_pressure_changed" },
+    ]);
+    expect(JSON.stringify(observed)).not.toContain(
+      "reviewed_external_analysis",
+    );
     expect(JSON.stringify(observed)).not.toContain(batch.schema);
     expect(first.input).not.toHaveProperty("corpRankingProbe");
     expect(batch.study).not.toHaveProperty("windows");
@@ -381,8 +403,104 @@ describe("private strategic Corp observation", () => {
       releaseAiMatchRuntime(state.matchId);
     }
   }
+  function collect({ context: c }: ReturnType<typeof vary>) {
+    return corpPlanOffers(c.domain, c.before.stateVersion, c.index);
+  }
+  it("records the four owners and keeps the passive site distinct from executing its defense", () => {
+    const windows = batch.windows.flatMap((w) =>
+      w.planOffers ? [w.planOffers] : [],
+    );
+    const offers = windows.flatMap((w) => w.offers);
+    expect(new Set(offers.map((o) => o.purpose.module))).toEqual(
+      new Set([
+        "corp.score_agenda",
+        "corp.establish_scoring_remote",
+        "corp.defend_servers",
+        "corp.economy",
+      ]),
+    );
+    expect(batch.offerDeck.automatic.primary).toEqual(
+      batch.preparation.automatic.primary,
+    );
+    for (const w of windows) {
+      expect(w.bindings).toHaveLength(w.offers.length);
+      expect(w.trace).toHaveLength(w.offers.length);
+      expect(w.schema).toBe("corp-plan-offers-v1");
+      for (const [i, o] of w.offers.entries()) {
+        expect(!!o.step).toBe(!!w.bindings[i]?.actionId);
+        expect(w.trace[i]?.reason).toBeTruthy();
+        if (o.purpose.module === "corp.establish_scoring_remote")
+          expect(o.step).toBeNull();
+        for (const goal of o.deckGoals)
+          expect(
+            batch.offerDeck.automatic.opportunities.some(
+              (a) => a.goal === goal,
+            ),
+          ).toBe(true);
+      }
+    }
+    expect(JSON.stringify(offers)).not.toMatch(
+      /actionId|winner|priority|stateVersion|deckHash|instanceId|candidateId|runnerHand/i,
+    );
+  });
+  it("preserves two distinct beneficiaries of the very same funded ICE head and its competing central use", () => {
+    const trial = vary(0, 7, 3, "hq");
+    const w = collect(trial);
+    const requests = corpAllocationRequests(trial.context);
+    const shared = w.competingUses.find(
+      (g) => g.key === "ice:" + requests[0]!.binding.ice,
+    )!;
+    const protection = shared.offers.filter(
+      (i) =>
+        w.bindings[i]!.actionId === requests[0]!.binding.scoreAction &&
+        w.offers[i]?.purpose.module === "corp.defend_servers" &&
+        w.offers[i]?.beneficiary === "corp.score_agenda",
+    );
+    expect(protection).toHaveLength(2);
+    expect(new Set(protection.map((i) => w.bindings[i]!.need)).size).toBe(2);
+    expect(shared.offers.some((i) => w.offers[i]!.destination === "hq")).toBe(
+      true,
+    );
+    for (const i of protection) {
+      expect(w.offers[i]).toMatchObject({
+        purpose: { effect: "satisfied", funded: true },
+        step: { type: "install_card" },
+        budget: {
+          afterDefense: { preservesCredits: true, preservesClicks: true },
+        },
+      });
+    }
+    expect(collect(vary(0, 7, 3, "hq", true)).offers).toEqual(w.offers);
+    trial.domain.search.heads = [];
+    trial.domain.resources.selected = [];
+    trial.domain.band.actions = [];
+    expect(collect(trial).offers).toEqual(w.offers);
+    const invalid = trial.domain.resources.scans.find((s) => s.routes.length)!;
+    invalid.need = "different";
+    expect(() => collect(trial)).toThrow("protection_binding");
+  });
+  it("does not turn a missing rez quote into a zero cost or a successful protection", () => {
+    const trial = vary(0, 5, 3);
+    const w = collect(trial);
+    const i = w.bindings.findIndex(
+      (b, i) =>
+        b.actionId === trial.action.actionId &&
+        w.trace[i]?.stage === "protection_scan",
+    );
+    expect(w.offers[i]).toMatchObject({
+      purpose: { effect: null, funded: null },
+      risk: "unquoted",
+      budget: { rezCredits: null, afterDefense: null },
+    });
+    const step = trial.domain.resources.steps.find(
+      (s) => s.actionId === trial.action.actionId,
+    )!;
+    step.version++;
+    expect(() => collect(trial)).toThrow("step_binding");
+  });
   it("keeps a second funded project visible before Defense commits to one protection request", () => {
-    const { domain, action } = vary(0, 7, 3);
+    const trial = vary(0, 7, 3);
+    const { domain, action } = trial;
     const routes = domain.resources.scans.filter((s) =>
       s.routes.some(
         (r) =>
@@ -399,6 +517,17 @@ describe("private strategic Corp observation", () => {
     expect(domain.resources.selected.map((p) => p.project)).toEqual([
       routes[0]!.project,
     ]);
+    const offers = collect(trial);
+    const deferred = offers.bindings.findIndex(
+      (b, i) =>
+        b.project === routes[1]!.project &&
+        b.actionId === action.actionId &&
+        offers.trace[i]?.stage === "protection_scan",
+    );
+    expect(offers.trace[deferred]).toMatchObject({
+      outcome: "removed",
+      reason: "earlier_protection_request",
+    });
     expect(domain.band.project).toBe(routes[0]!.project);
     const second = domain.admission.plans.find(
       (p) => p.key === routes[1]!.project,
@@ -522,7 +651,23 @@ describe("private strategic Corp observation", () => {
     expect(last.domain.band.kind).toBe("score");
   });
   it("binds partial income to the exact funding request after ICE installation", () => {
-    const { domain, winner, action } = vary(1, 4, 2);
+    const trial = vary(1, 4, 2);
+    const { domain, winner, action } = trial;
+    const w = collect(trial);
+    const i = w.bindings.findIndex(
+      (b) =>
+        b.actionId === action.actionId &&
+        b.parent?.plan === winner.parent &&
+        b.parent?.need === winner.need,
+    );
+    expect(w.offers[i]).toMatchObject({
+      beneficiary: "corp.score_agenda",
+      purpose: { module: "corp.economy", milestone: "parent_funding" },
+    });
+    expect(w.trace[i]).toMatchObject({
+      reason: "partial_guaranteed",
+      outcome: "retained",
+    });
     const funding = domain.resources.finalFunding.find(
       (f) => f.need === winner.need && f.parent === winner.parent,
     );
@@ -545,6 +690,19 @@ describe("private strategic Corp observation", () => {
   });
 
   it("rejects ambiguous capture modes or missing pre-game sources", () => {
+    expect(() =>
+      simulateAiGame({
+        ...config,
+        corpStrategyAdvice: {
+          source: "reviewed_external_analysis",
+          revision: 1,
+          binding: batch.preparation.binding,
+          hypotheses: [
+            { goal: "protected_score", reconsiderOn: "score_window_changed" },
+          ],
+        },
+      }),
+    ).toThrow("advice_without_capture");
     const sink = () => {
       throw Error("unexpected capture");
     };
@@ -597,6 +755,9 @@ describe("same ICE for a central and a scoring remote", () => {
       equalToWinner: true,
     };
     const domain: Parameters<typeof inspectIceCompetition>[0] = {
+      sites: { gate: "opening" },
+      discovered: [],
+      scoreCuts: [],
       band: {
         kind: "generic",
         priority: "P4",
@@ -607,6 +768,11 @@ describe("same ICE for a central and a scoring remote", () => {
       admission: { excluded: [], plans: [] },
       resources: {
         allocation: { version: 1, index: 0, centers: [], scores: [] },
+        steps: [],
+        income: [],
+        admittedIncome: [],
+        initialCenters: [],
+        services: [],
         central: [],
         scans: [],
         selected: [],
@@ -641,6 +807,11 @@ describe("same ICE for a central and a scoring remote", () => {
           project: "score",
           fort: "remote-1",
           agenda: "agenda",
+          actions: [],
+          points: 1,
+          deadline: null,
+          pressure: null,
+          sameTurn: null,
           phase: "install_agenda",
           installStatus: null,
           installUnknown: null,
