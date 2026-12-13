@@ -51,6 +51,9 @@ export function runnerFutureEncounterAugmentationQuote(
   if (!server || (state.run && state.run.attackedServerId !== server.id))
     return undefined;
   const projected = cloneGameStateForAction(state);
+  // Current Runner-only windows take priority over choices in getLegalActions.
+  // They do not belong to the projected Corp encounter decision.
+  delete projected.runnerCostPenaltySupportWindow;
   delete projected.pendingChoice;
   delete projected.trace;
   projected.phase = "run";
@@ -75,6 +78,7 @@ export function runnerFutureEncounterAugmentationQuote(
     encounterAdditionalSubroutines: [],
     successful: false,
   };
+  delete projected.run.hiddenRunnerResourceAccessStartServerId;
   delete projected.run.encounterIceStrengthBonuses;
   delete projected.run.encounterEndIceCounters;
   delete projected.run.encounterTemporaryIceStrengthModifiers;

@@ -39,7 +39,28 @@ vier Paarungen. Die Spielanleitungen sind auf Deutsch und Englisch verfügbar.
 | Korp | Zoll oder Zunder | Das Außendienstbudget als Einkommen nutzen oder für einen getaggten Runner aufbewahren? |
 
 Die Set- und Matchstarttests prüfen Katalog, Spielbarkeit, Anleitungen und
-Startaufstellungen. Die Spielstärke der vier Entwürfe ist noch offen.
+Startaufstellungen.
+
+Die lokale Spielstärkemessung vom 13.12.2026 auf `59a473943` prüfte
+zwölf Paarungen mit je 40 unterschiedlichen Seeds in Revised Constructed
+auf beiden Seiten mit KI-Stufe `hard`. Alle 480 Partien endeten regulär
+und bestanden die Replay-Prüfung. Die Tabelle nennt die Siege der Runner
+von jeweils 40 Partien.
+
+| Runner | Noch eine Tür | Zoll oder Zunder | Panzer Division | ASD / Corp War (Kreutzer) |
+| --- | ---: | ---: | ---: | ---: |
+| Umweg übers Archiv | 24 | 27 | 32 | 14 |
+| Restwert-Express | 33 | 33 | 40 | 7 |
+| Big Dig (modernisiert) | 9 | 20 | 36 | 7 |
+
+Bei 874 der 937 Runs von Restwert-Express auf HQ oder F&E von Panzer
+Division war am Ziel zu Beginn kein ICE aktiv. Auch bei aktivem ICE
+erreichte der Runner in 60 von 63 Runs den Zugriff. Für die Verteidigungsanalyse
+zählen aktivierte ICE einschließlich Mietkauf und die tatsächlichen
+Zugriffe. Die direkte Aktion `rez_ice` allein erfasst den Mietkauf nicht.
+Die Ergebnisse gelten für diese Decks und diesen KI-Stand. Der Bericht
+liegt lokal unter
+`docs/Berichte/Wartungsfenster-Spielstaerke-2026-12-13-Nachmessung-Vergleich/Spielstaerke.md`.
 
 ## Historische TRQ-Listen
 

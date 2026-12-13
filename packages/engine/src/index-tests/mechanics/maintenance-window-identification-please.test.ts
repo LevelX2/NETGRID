@@ -69,6 +69,35 @@ it.each(["hq", "rd", "new_remote"] as const)(
     assertReplay(before, state);
   },
 );
+it.each(["pay", "take_tag"])(
+  "allows R&D Mole after the successful-run toll (%s) before the breach",
+  (option) => {
+    const f = fixture(6, 1, "rd", true, true, 205);
+    const toll = run(f);
+    expect(toll.pendingChoice?.source).toBe("successful_run.tag_toll");
+    let state = choose(toll, option);
+    const mole = offer(
+      state,
+      "runner",
+      (a) => a.payload?.cardImplementationAbilityTiming === "access_start",
+    );
+    expect(state.run?.breach).toBeUndefined();
+    expect(JSON.stringify(getPlayerView(state, "corp"))).not.toContain("R&D Mole");
+    state = apply(state, mole);
+    expect(state.runner.tags).toBe(option === "pay" ? 0 : 1);
+    expect(state.runner.credits).toBe(option === "pay" ? 0 : 2);
+    expect(state.runner.heap).toContain(mole.source);
+    expect(state.corp.rd).toEqual(f.state.corp.rd);
+    expect(state.run?.breach).toBeUndefined();
+    state = apply(
+      state,
+      offer(state, "runner", (a) => a.type === "continue_run"),
+    );
+    expect(state.run?.breach?.queue.filter((entry) => entry.zone === "rd"))
+      .toHaveLength(3);
+    assertReplay(f.state, state);
+  },
+);
 it.each([0, 1, 2])(
   "allows the tag at %s credits and only offers a complete payment",
   (credits) => {

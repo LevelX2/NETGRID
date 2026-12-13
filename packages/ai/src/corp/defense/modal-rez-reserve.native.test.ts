@@ -19,6 +19,7 @@ import {
   moveCorpCardToHq,
   toRunnerTurnFromCorpMain,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { LEASING } from "../../../../engine/src/test-fixtures/north-quay-leasing-fixture";
 import { enterEncounterFromMovementWindow } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import {
   apply,
@@ -68,7 +69,7 @@ function nativeInput(state: GameState) {
 function fixture(
   ice: 658 | 705,
   reserveDefinition: 656 | 657,
-  options: { exhaust?: boolean; inner?: boolean } = {},
+  options: { exhaust?: boolean; inner?: boolean; leasing?: boolean } = {},
 ) {
   let state = createGameAfterSetup({
     seed: `modal-reserve-${ice}-${reserveDefinition}`,
@@ -82,6 +83,7 @@ function fixture(
         { id: ice, quantity: 1 },
         { id: reserveDefinition, quantity: 1 },
         { id: 659, quantity: 1 },
+        ...(options.leasing ? [{ id: LEASING, quantity: 1 }] : []),
       ],
     },
     runnerDeck: DEMO_DECKS.demo_runner_001,
@@ -91,6 +93,23 @@ function fixture(
   // rez payment and all choices below are actual Engine transitions.
   state.corp.credits = 30;
   state.corp.clicks = 12;
+  let leasing: string | undefined;
+  if (options.leasing) {
+    leasing = moveCorpCardToHq(state, LEASING);
+    state = apply(
+      state,
+      offer(
+        state,
+        "corp",
+        "install_card",
+        (a) => a.source === leasing && a.payload?.serverId === "new_remote",
+      ),
+    );
+    state = apply(
+      state,
+      offer(state, "corp", "rez_card", (a) => a.source === leasing),
+    );
+  }
   const reserve = moveCorpCardToHq(state, reserveDefinition);
   state = apply(
     state,
@@ -166,7 +185,7 @@ function fixture(
     });
   }
   state = openModes(enterEncounterFromMovementWindow(state));
-  return { before, state, source, reserve, rez, cost, inner };
+  return { before, state, source, reserve, rez, cost, inner, leasing };
 }
 
 function mode(input: AiDecisionInput, id = "normal"): ModeQuote {
@@ -304,6 +323,29 @@ it.each(cases)(
     assertReplay(f.before, result.state);
   },
 );
+
+it("keeps withdraw-only funds out of the Hourglass rez ledger", () => {
+  const f = fixture(705, 657, { leasing: true });
+  const input = nativeInput(f.state);
+  const balance = f.state.cardInstances[f.leasing!]!.counters!.bit;
+  expect(balance).toBeGreaterThan(0);
+  const remaining = sources(mode(input));
+  expect(remaining.length).toBeGreaterThan(0);
+  for (const pool of remaining)
+    expect(pool.sourceCardInstanceId).toBe(f.reserve);
+  const picked = nativeStep(f.state, "resolve_choice", "maintenance");
+  expect(picked.state.run).toBeUndefined();
+  expect(picked.state.cardInstances[f.leasing!]!.counters!.bit).toBe(balance);
+  assertReplay(f.before, picked.state);
+
+  const forged = structuredClone(input);
+  const quote = mode(forged);
+  for (const pool of sources(quote)) {
+    pool.sourceCardInstanceId = f.leasing!;
+    pool.sourceDefinitionId = LEASING;
+  }
+  expect(printedModeFollowupMatchesView(forged, quote)).toBe(false);
+});
 
 const sourceMutations: Array<[string, (s: CorpIceRezPaymentSource) => void]> = [
   [

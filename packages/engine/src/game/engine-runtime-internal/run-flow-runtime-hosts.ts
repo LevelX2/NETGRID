@@ -251,11 +251,15 @@ export function createRunFlowRuntimeHosts(
     amount: number,
   ): { publicPayload: Record<string, string | number | boolean> } {
     const run = state.run;
-    if (!run || run.phase === "access")
+    // A successful-run response can already use the access phase before breach.
+    if (!run?.hiddenRunnerResourceAccessStartServerId || run.breach)
       throw new Error(
         "Zusaetzlicher Access ist nur vor dem Access-Fenster moeglich.",
       );
-    if (run.attackedServerId !== server)
+    if (
+      run.hiddenRunnerResourceAccessStartServerId !== server ||
+      (run.accessServerOverride ?? run.attackedServerId) !== server
+    )
       throw new Error(
         "Diese Access-Faehigkeit passt nicht zum aktuellen Server.",
       );
