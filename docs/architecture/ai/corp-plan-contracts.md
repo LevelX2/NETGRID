@@ -4505,7 +4505,11 @@ Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
 
 [Örtliches Einkommen nach erfolglosen Runs](../card-rules/unsuccessful-run-income.md)
 verwendet denselben Aufbauowner mit vollständigen Installations-/Rezkosten und
-begrenzter bedingter Amortisation. Automatische Auszahlungen binden ihre
+begrenzter bedingter Amortisation. Economy prüft den vollständigen Aufbau
+einschließlich Installationsaktion und Rez gegen die aktuelle und die
+mit verbleibenden Aktionen erreichbare Zentralreserve von Defense.
+Ein möglicher späterer Ertrag finanziert diese Reserve nicht.
+Automatische Auszahlungen binden ihre
 Investment-Firm-Auswahl an den tatsächlichen öffentlichen Ereignisursprung;
 Economy bewertet Liquidität und Pfändung vor der Payloadbindung.
 Derselbe ereignisgebundene Bewertungspfad übernimmt den bereits ausgelösten

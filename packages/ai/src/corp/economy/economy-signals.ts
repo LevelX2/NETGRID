@@ -1,3 +1,4 @@
+import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { preferConcealedAccessEffect } from "./concealed-access-effect";
@@ -230,6 +231,7 @@ export function corpEconomyDevelopmentCampaigns(
   candidates: readonly ActionSemanticCandidate[],
   scoreProjects: readonly CorpScoreProjectSignal[],
   remoteProjects: CorpCorePlanDomain["remoteProjects"] = [],
+  centralDefenseAllocation?: CorpCorePlanDomain["centralDefenseAllocation"],
 ): CorpCorePlanDomain["economyNeeds"] {
   const signals: CorpCorePlanDomain["economyNeeds"] = [];
   const actionsById = new Map(
@@ -748,6 +750,18 @@ export function corpEconomyDevelopmentCampaigns(
           ? quote.consumer.clickCost + quote.payoutClickCost
           : (candidate!.costProfile.clickCost as number),
       };
+      // Conditional run income cannot fund a central stop. The full setup,
+      // including its click, must preserve the same reachable reserve as Defense.
+      if (
+        runIncome &&
+        corpSpendConsumesKnownCentralRezReserve(
+          input,
+          centralDefenseAllocation,
+          creditsAfterSetup,
+          input.playerView.own.clicks - paybackInput.setupActionCost,
+        )
+      )
+        continue;
       let payback = assessCorpEconomyAssetPayback(paybackInput);
       if (!payback || payback.projectedNetCredits < 0) continue;
       // Break-even is useful only for an already installed, reusable source

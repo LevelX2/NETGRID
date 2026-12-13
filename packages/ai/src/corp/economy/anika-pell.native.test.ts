@@ -1,9 +1,13 @@
+import { corpEconomyDevelopmentCampaigns } from "./economy-signals";
+import { addCorpCardToHqForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../index";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
   input,
   exactHq,
+  candidates,
 } from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
 import {
   base,
@@ -13,6 +17,7 @@ import {
   apply,
   offer,
   CARD,
+  corpDeck,
   assertReplay,
 } from "../../../../../tests/maintenance-window/anika-pell/fixture";
 import { createRemote } from "../../../../engine/src/game/state/zone-mutation";
@@ -22,8 +27,8 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/act
 import type { GameState } from "@netgrid/shared";
 
 afterEach(resetResidentPlanPortfolioMemory);
-function decide(state: GameState) {
-  const d = chooseAiAction(input(state, "corp"));
+function decide(state: GameState, context = input(state, "corp")) {
+  const d = chooseAiAction(context);
   const a = offer(state, "corp", (a) => a.actionId === d.actionId);
   expect(d.fallbackUsed).toBe(false);
   expect(d.timeoutUsed).toBe(false);
@@ -133,5 +138,87 @@ it.each([0, 1, 2])(
     expect(state.activeSide).toBe("runner");
     expect(state.pendingChoice).toBeUndefined();
     assertReplay(initial, state);
+  },
+);
+
+it.each([2, 3, 6])(
+  "preserves reachable R&D rez funding through local income setup at %i credits",
+  (credits) => {
+    let state = base();
+    const fort = createRemote(state).id;
+    const protection = install(state, 449, fort, false);
+    state = protection.state;
+    Object.assign(state.cardInstances[protection.source]!, {
+      rezzed: true,
+      faceup: true,
+    });
+    const guard = 691;
+    addCorpCardToHqForTest(state, guard, "central");
+    state = install(state, guard, "rd", false).state;
+    const source = [...state.corp.hq, ...state.corp.rd].find(
+      (id) => state.cardInstances[id]!.definitionId === CARD,
+    )!;
+    exactHq(state, [source]);
+    state.corp.credits = credits;
+    state.corp.clicks = 2;
+    state.runner.credits = 0;
+    const initial = structuredClone(state);
+    const snapshot = {
+      deckSnapshotId: "protected-income",
+      side: "corp" as const,
+      cards: [...corpDeck.cards, { id: guard, quantity: 1 }].map(
+        ({ id, quantity }) => ({ cardId: id, quantity }),
+      ),
+    };
+    const contextFor = (s: GameState) =>
+      buildAiDecisionInput(s, "corp", {
+        difficulty: "hard",
+        ownDeckSnapshot: snapshot,
+      });
+    // At two credits even the installation click costs the reachable stop.
+    // At three the installation alone fits, but activating the source does not.
+    const action = offer(
+      state,
+      "corp",
+      (a) =>
+        a.type === "install_card" &&
+        a.source === source &&
+        a.payload?.serverId === fort,
+    );
+    const installed = apply(structuredClone(state), action);
+    const rez = offer(
+      installed,
+      "corp",
+      (a) => a.type === "rez_card" && a.source === source,
+    );
+    expect(apply(installed, rez).corp.credits).toBe(credits - 2);
+    const context = contextFor(state);
+    const campaigns = corpEconomyDevelopmentCampaigns(
+      context,
+      candidates(context),
+      [],
+    );
+    expect(
+      campaigns.some(
+        (campaign) =>
+          campaign.kind === "develop_campaign" &&
+          campaign.actionIds.includes(action.actionId),
+      ),
+    ).toBe(credits >= 6);
+    const first = decide(state, context);
+    if (credits < 6) {
+      expect(first.a.source).not.toBe(source);
+      expect(first.after.corp.hq).toContain(source);
+      assertReplay(initial, first.after);
+      return;
+    }
+    expect(first.a.actionId).toBe(action.actionId);
+    expect(
+      first.d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("corp.economy");
+    const second = decide(first.after, contextFor(first.after));
+    expect(second.a).toMatchObject({ type: "rez_card", source });
+    expect(second.after.corp.credits).toBe(4);
+    assertReplay(initial, second.after);
   },
 );
