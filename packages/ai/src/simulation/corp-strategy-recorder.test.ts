@@ -406,6 +406,122 @@ describe("private strategic Corp observation", () => {
   function collect({ context: c }: ReturnType<typeof vary>) {
     return corpPlanOffers(c.domain, c.before.stateVersion, c.index);
   }
+  it("distinguishes a waiting project from a displaced sibling without claiming either can score", () => {
+    const traces = batch.windows.flatMap((w) => w.planOffers?.trace ?? []);
+    expect(traces).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          reason: "corp_score_protection_required",
+          outcome: "waiting",
+        }),
+        expect.objectContaining({
+          reason: "corp_last_click_score_install_deferred",
+          outcome: "waiting",
+        }),
+        expect.objectContaining({
+          reason: "corp_resident_score_parent_dominates_sibling_route",
+          outcome: "removed",
+        }),
+      ]),
+    );
+    const frame = batch.windows.find((w) =>
+      w.planOffers?.trace.some(
+        (t) =>
+          t.reason === "corp_score_protection_required" &&
+          t.outcome === "waiting",
+      ),
+    )!;
+    const i = frame.planOffers!.trace.findIndex(
+      (t) =>
+        t.reason === "corp_score_protection_required" &&
+        t.outcome === "waiting",
+    );
+    const copy = structuredClone(frame.domain!);
+    const p = copy.reconciled.find(
+      (x) => x.project === frame.planOffers!.bindings[i]!.project,
+    )!;
+    p.disposition = null;
+    expect(
+      corpPlanOffers(copy, frame.before.stateVersion, frame.index).trace[i]
+        ?.outcome,
+    ).toBe("unresolved");
+  });
+
+  it.each([
+    ["C1", "standard_corp_trq25_p3r_1", 66],
+    ["C4", "standard_corp_universal_fast_advance", 46],
+  ] as const)(
+    "separates competing income, a missed deadline and missing quotes in %s",
+    (name, id, maxActions) => {
+      const seed = "technical-strategy-" + name + "-v1";
+      const batches: CorpStrategyBatch[] = [];
+      const game = simulateAiGame({
+        ...config,
+        seed,
+        matchId: seed,
+        maxActions,
+        deckSnapshots: { ...config.deckSnapshots, corp: deck(id) },
+        corpStrategyCapture: (value) => batches.push(value),
+      });
+      expect(game.errors).toEqual([]);
+      expect(game.replayOk).toBe(true);
+      const windows = batches[0]!.windows;
+      const rows = windows.flatMap((w) => w.planOffers?.trace ?? []);
+      expect(rows.some((t) => t.outcome === "unresolved")).toBe(false);
+      if (name === "C1") {
+        const compared = windows.find((w) =>
+          w.planOffers?.trace.some(
+            (t) => t.reason === "protection_draw_no_competing_payout",
+          ),
+        )!;
+        const need = compared.domain!.resources.income.find(
+          (n) => n.competingDraw,
+        )!;
+        const draw = compared.domain!.resources.services.find(
+          (s) => s.id === need.competingDraw,
+        );
+        expect(draw?.kind).toBe("score_protection_draw");
+        expect(
+          need.actions.some((id) =>
+            compared.domain!.resources.steps.some(
+              (s) => s.actionId === id && s.type === "gain_credit",
+            ),
+          ),
+        ).toBe(true);
+        expect(rows).toContainEqual(
+          expect.objectContaining({
+            outcome: "uncertified",
+            quoteFailure: {
+              source: "engine",
+              reason: "mandatory_rez_cost_projection_required",
+            },
+          }),
+        );
+      } else {
+        expect(rows).toContainEqual(
+          expect.objectContaining({
+            stage: "economy_route",
+            outcome: "waiting",
+            reason: "score_funding_deadline_unreachable",
+          }),
+        );
+        expect(rows).toContainEqual(
+          expect.objectContaining({
+            outcome: "waiting",
+            consolidation: "same_project",
+            reason: "corp_score_protection_required",
+          }),
+        );
+      }
+      expect(rows).toContainEqual(
+        expect.objectContaining({
+          outcome: "waiting",
+          reason: "no_funding_candidate",
+        }),
+      );
+    },
+    90000,
+  );
   it("records the four owners and keeps the passive site distinct from executing its defense", () => {
     const windows = batch.windows.flatMap((w) =>
       w.planOffers ? [w.planOffers] : [],
@@ -425,7 +541,7 @@ describe("private strategic Corp observation", () => {
     for (const w of windows) {
       expect(w.bindings).toHaveLength(w.offers.length);
       expect(w.trace).toHaveLength(w.offers.length);
-      expect(w.schema).toBe("corp-plan-offers-v1");
+      expect(w.schema).toBe("corp-plan-offers-v2");
       for (const [i, o] of w.offers.entries()) {
         expect(!!o.step).toBe(!!w.bindings[i]?.actionId);
         expect(w.trace[i]?.reason).toBeTruthy();
@@ -492,6 +608,7 @@ describe("private strategic Corp observation", () => {
       risk: "unquoted",
       budget: { rezCredits: null, afterDefense: null },
     });
+    expect(w.trace[i]?.quoteFailure).toMatchObject({ source: "reserve" });
     const step = trial.domain.resources.steps.find(
       (s) => s.actionId === trial.action.actionId,
     )!;
@@ -854,6 +971,7 @@ describe("same ICE for a central and a scoring remote", () => {
         },
       ],
       search: {
+        exclusions: [],
         selected: "cz",
         heads: [
           {

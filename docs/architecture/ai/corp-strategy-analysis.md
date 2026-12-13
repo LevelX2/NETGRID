@@ -310,9 +310,11 @@ Die Reihenfolge enthält keine Empfehlung.
   eine Aktion anzubieten. `competingUses` gruppiert mögliche gemeinsame
   Ansprüche einschließlich verschiedener Verwendungen einer ICE-Kopie.
 - `trace` nennt die Herkunft und das Ergebnis der lokalen Vorauswahl.
-  `retained` bezieht sich auf die jeweilige Prüfung. `removed` und
-  `unresolved` bleiben im Bestand. Bei einer offenen Quote oder unklarer
-  Ursache ist keine Überlegenheit belegt. Ein bereits behandelter
+  `retained` und `removed` beziehen sich nur auf die jeweilige Prüfung.
+  `waiting` bezeichnet einen weiter bestehenden Bedarf mit belegtem
+  Hindernis. `uncertified` nennt den fehlenden Nachweis für eine
+  Schutzroute. Fehlen die Belege für eine Zuordnung, bleibt der Eintrag
+  `unresolved`. Alle fünf Zustände bleiben sichtbar. Ein bereits behandelter
   Schutzauftrag kann die Schleife auch vor einem voll finanzierten
   weiteren Projekt beenden. Zulassung, Prioritätsgruppe, Zugrestsuche
   und Ausführung sind separat im Fenster nachzusehen.
@@ -346,6 +348,85 @@ Wertepaare aus `corp-allocation-v1` gelten weiter für ihren engen Fall.
 Die [Tests](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
 prüfen unter anderem verborgene und sichtbare Änderungen beim Runner,
 die Planbindung und identische Ausführung mit und ohne Erfassung.
+
+#### Vergleich zweier Wertungsforts
+
+Für dieselbe Agenda können mehrere legale Installationen vorliegen.
+In `corp-plan-offers-v2` verbindet die [Erfassung](../../../packages/ai/src/plans/corp-offer-facts.ts)
+die geprüfte Engine-Projektion über Aktion, Agenda, Fort und Version mit
+dem Wertungsangebot (`purpose.installation`). Dasselbe Zeitfenster steht
+am zugehörigen Platzangebot (`purpose.installations`). Das Fort selbst
+hat dabei keinen ausführbaren Schritt. Fehlt die vollständige Projektion,
+bleibt das Wertungsfenster leer.
+
+Für den Ortsvergleich zählen die Klicks, die Entwicklungen und die
+liquiden Credits vor und nach der ununterbrochenen Folge. Eine Wertung
+kann selbst das Guthaben ändern. Im Fall `conditional_next_corp_turn`
+kommen verbleibende Entwicklungen, erforderliche Pflichtziehungen und
+Mindestguthaben zu Zugbeginn hinzu. Dieses Minimum kann durch spätere
+Geldklicks unter den Gesamtkosten liegen. `budget.conversion` enthält
+die separate Einschätzung des Projekts. Sie kann vor der Installation
+noch vom aufgedruckten Bedarf ausgehen. Beide Angaben überlappen sich.
+
+Die [kontrollierte Gegenprobe](../../../packages/ai/src/simulation/corp-two-scoring-sites.native.test.ts)
+beginnt mit der Wertung von Konzernkrieg in `r2`. Nach dem Zugwechsel
+wird dieselbe Stellung einmal mit fortgeführter und einmal mit entfernter
+KI-Erinnerung geprüft. Je Agenda wechselt nur der Ort des aktiven
+Stadtnetzes Washington, D.C. Beide Installationen bleiben sichtbar.
+
+1. Das [Fortmodul](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts)
+   behält den verfügbaren Ort `r2` bei. Ohne Bindung wählt es unter den
+   beanspruchten bestehenden Forts die lexikografisch erste Kennung
+   `r1`. Das reserviert Platz für einen Auftrag. Für die neu gezogene
+   Agenda sind weiterhin beide Wertungswege im Planer vorhanden.
+2. Bei Personalabbau ermöglicht das Stadtnetz die sofortige Wertung.
+   Beide Installationen tragen P3. Die Suche schließt den längeren Weg
+   wegen `urgent-exact-score-owner:P3` aus. `search.exclusions` erfasst
+   den ausdrücklichen Ausschluss am ersten Schritt mit der verletzten
+   Pflicht. Das Fehlen einer fertigen Linie allein genügt dafür nicht.
+3. Bei der Netwatch-Einsatzzentrale erreichen beide P4-Wege die Suche.
+   Bis zum Runner-Fenster kosten beide drei Klicks und zwei Credits.
+   Die Bewertungswerte sind gleich. Daher entscheidet in
+   [`compareLines`](../../../packages/ai/src/plans/turn-remainder-search.ts)
+   die [Präferenz des Moduls](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+   für `r1`. Ist das Stadtnetz in `r2`, bleiben dort zwei statt drei
+   Entwicklungen. Nach einem Pass des Runners und der Pflichtziehung
+   behält die Corp bei Wertung in `r2` einen Klick und 21 Credits, in
+   `r1` keinen Klick und 20 Credits. Diese Differenz geht in der
+   heutigen Bewertung bis zur Zuggrenze verloren.
+
+#### Gründe der Ausschlüsse
+
+Für die vier technischen Starts aus 2c ließen sich alle 126 zuvor
+ungeklärten Einträge in 58 Planungsfenstern anhand derselben Bindung
+am selben Beobachtungspunkt zuordnen.
+
+| Modul | Wartend | Verdrängt | Nachweis fehlt | Ursache im Modul |
+| --- | ---: | ---: | ---: | --- |
+| [Wertung](../../../packages/ai/src/simulation/corp-score-offers.ts) | 62 | 4 | 0 | 33 benötigen Schutz, 12 dessen Finanzierung, 16 verschieben die Installation am letzten Klick, einer benötigt nach einem Zugriff erneut Schutz. In vier Fällen hat ein laufendes Wertungsprojekt Vorrang. |
+| [Wirtschaft](../../../packages/ai/src/corp/economy/economy-discovery.ts) | 5 | 1 | 0 | Viermal fehlt ein Geldschritt. Einmal reicht der Ertrag bis zur Frist nicht. In C1/43 fehlt beim Vergleich mit dem Ziehen nach ICE eine belegte konkurrierende Auszahlung. |
+| [Verteidigung](../../../packages/ai/src/runtime/corp-funded-score-protection.ts) | 0 | 0 | 54 | In 31 Fällen fehlt die Engine-Projektion, in 23 ist die zusätzliche Wertungsreserve im geprüften Finanzierungsrahmen nicht abgesichert. |
+
+`consolidation` kennzeichnet die Zusammenfassung desselben Projekts
+getrennt vom eigentlichen Hindernis. Bei der Wirtschaft bindet der
+[Vergleich vor dem Ziehen](../../../packages/ai/src/corp/economy/score-funding-before-draw.ts)
+die konkurrierende Verteidigung an Projekt und Bedarf. Eine offene Lücke
+allein belegt keine verpasste Frist.
+
+Bei den 31 Engine-Fällen nennt `trace.quoteFailure` 23 nicht modellierte
+Kartenwirkungen, sieben Abhängigkeiten von zusätzlichen Rezkosten und
+eine fehlende Pflichtkostenprojektion. In 16 Reservefällen übersteigt
+der Bedarf den belegten Finanzierungsrahmen. In sieben fehlt dafür ein
+passender Rezzweig. Schutzwirkung und Kosten nach der Installation
+bleiben unbekannt. Für einen späteren Vergleich muss zuerst der fehlende
+Nachweis erbracht werden.
+
+Die 54 Schutzwege betreffen 41 Bedarfe in 34 Fenstern, gezählt je
+Projekt, Bedarf, Agenda, Fort und Fenster. Zu jedem gehört bereits
+ein wartender Wertungseintrag. Zwölf davon warten wegen des letzten
+Klicks. Ein vollständiger Schutznachweis allein würde diese zeitliche
+Einschränkung nicht aufheben. Die ganze Stichprobe enthält 715 lokal
+beibehaltene, 344 verworfene, 67 wartende und 54 unbelegte Angebote.
 
 ### Wo Alternativen bei der Zuteilung entfallen
 
