@@ -53,11 +53,8 @@ export function OpponentPanel({
             <CreditBadge credits={view.opponent.credits} />
           ) : null}
           <ScoreAreaStat
-            value={
-              showResourceStats
-                ? `${view.opponent.agendaPoints} / ${agendaPointsToWin}`
-                : undefined
-            }
+            points={showResourceStats ? view.opponent.agendaPoints : undefined}
+            target={agendaPointsToWin}
             open={scoreAreaOpen}
             highlighted={scoreAreaHighlighted}
             interactive={scoreAreaCards.length > 0}
@@ -65,6 +62,7 @@ export function OpponentPanel({
           />
           {showResourceStats && side === "runner" ? (
             <Stat
+              resource="tags"
               value={view.opponent.tags}
               icon={<Goal size={14} />}
               helpText={t("tagHelp")}
@@ -127,11 +125,8 @@ export function PlayerPanel({
             <CreditBadge credits={view.own.credits} />
           ) : null}
           <ScoreAreaStat
-            value={
-              showResourceStats
-                ? `${view.own.agendaPoints} / ${agendaPointsToWin}`
-                : undefined
-            }
+            points={showResourceStats ? view.own.agendaPoints : undefined}
+            target={agendaPointsToWin}
             open={scoreAreaOpen}
             highlighted={scoreAreaHighlighted}
             interactive={scoreAreaCards.length > 0}
@@ -139,6 +134,7 @@ export function PlayerPanel({
           />
           {showResourceStats && view.side === "runner" ? (
             <Stat
+              resource="tags"
               value={view.own.tags}
               icon={<Goal size={14} />}
               helpText={t("tagHelp")}
