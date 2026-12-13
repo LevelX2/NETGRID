@@ -14,14 +14,21 @@ import {
   createGameAfterSetup,
   hashState,
   replayEvents,
+  validateGameState,
 } from "@netgrid/engine";
 import {
   apply,
   applyChoice,
   moveCorpCardCopyToHq,
+  moveRunnerCardToGrip,
   moveCorpCardToArchives,
   toRunnerTurnFromCorpMain,
 } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  installMarket,
+  prepareTrade,
+} from "../../../engine/src/test-fixtures/reserve-trade-fixture";
+import { readCorpAgendaInstallRiskProjection } from "../corp/defense/agenda-install-risk-projection";
 import { approachIceReserve } from "../../../engine/src/test-fixtures/ice-reserve-fixture";
 import { toSuccess } from "../../../../tests/maintenance-window/identification-please/fixture";
 import { RUNTIME_CARDS } from "../ai-hints";
@@ -474,5 +481,94 @@ it.each([false, true])(
     expect(moved.map((id) => next.cardInstances[id]!.definitionId)).toEqual([
       existing ? 703 : 688,
     ]);
+  },
+);
+
+it.each([false, true])(
+  "binds voluntary capacity relief to the actual post-install window (pending trade %s)",
+  (pending) => {
+    const runner = toRunnerTurnFromCorpMain(fixture(reserveDeck).state);
+    RealEngineFixtureBuilder.forState(runner)
+      .withRunnerGripSize(0)
+      .withRunnerCredits(20);
+    const market = moveRunnerCardToGrip(runner, 1238);
+    const spare = moveRunnerCardToGrip(runner, 668);
+    const installed = installMarket(runner, market);
+    const prepared = pending
+      ? prepareTrade(installed, market, spare)
+      : installed;
+    const start = apply(prepared, "runner", (a) => a.type === "end_turn");
+    const state = apply(start, "corp", (a) => a.type === "mandatory_draw");
+    RealEngineFixtureBuilder.forState(state)
+      .withCorpHqSize(0)
+      .withCorpCredits(7)
+      .withRunnerCredits(17)
+      .withRezzedCorpIceOnServer("r1", 703)
+      .withRezzedCorpIceOnServer("r1", 691)
+      .withRunnerProgramInstalled(710)
+      .withRunnerProgramInstalled(712)
+      .withRunnerProgramInstalled(1225);
+    state.runner.memoryUsed = 3;
+    for (const id of [656, 688, 688, 1235, 688, 697])
+      moveCorpCardCopyToHq(state, id);
+    expect(validateGameState(state).ok).toBe(true);
+    const { action, decision, input, next } = choose(state, reserveDeck);
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    const offers = input.legalActions.filter(
+      (a) =>
+        a.type === "install_card" &&
+        a.payload?.serverId === "r1" &&
+        state.cardInstances[a.source]!.definitionId === 688,
+    );
+    expect(offers).toHaveLength(3);
+    const projection = readCorpAgendaInstallRiskProjection(input, offers[0]!);
+    if (!projection.complete) throw Error(projection.reason);
+    expect(projection.runnerWindow.complete).toBe(!pending);
+    expect(plan.route).toMatchObject({
+      actionId: action.actionId,
+      stateVersion: state.stateVersion,
+    });
+    expect(plan.selectedStep?.planInstanceId).toBe(
+      plan.selectedPlan?.instanceId,
+    );
+    if (pending) {
+      expect(projection.runnerWindow).toMatchObject({
+        reason: "pending_resolution",
+      });
+      expect(
+        plan.portfolio.filter(
+          (p) =>
+            p.viability === "ready" &&
+            p.evidenceCodes.some((e) =>
+              e.startsWith("corp_hq_capacity_score_conversion_attempt"),
+            ),
+        ),
+      ).toHaveLength(0);
+      // The upgrade can strengthen the fort without exposing an agenda.
+      expect(state.cardInstances[action.source]!.definitionId).toBe(1235);
+      expect(next.corp.servers.find((s) => s.id === "r1")!.root).toEqual([
+        action.source,
+      ]);
+      expect(next.corp.hq).toEqual(
+        state.corp.hq.filter((id) => id !== action.source),
+      );
+    } else {
+      expect(plan.selectedPlan).toMatchObject({
+        moduleId: "corp.score_agenda",
+        phase: "install_agenda",
+      });
+      expect(plan.selectedPlan?.evidenceCodes).toContain(
+        "corp_hq_capacity_score_conversion_attempt:r1",
+      );
+      expect(next.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+        action.source,
+      );
+    }
+    const replay = replayEvents(
+      state,
+      next.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(next));
   },
 );
