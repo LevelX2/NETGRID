@@ -1,6 +1,6 @@
 # Wie die Corporation heute ihre Strategie wählt
 
-Stand 13.12.2026 · Phasen 2b bis 2d der [Umsetzungsstrategie](learned-evaluation.md#2-pilotserie) ·
+Stand 14.12.2026 · Phasen 2b bis 2d der [Umsetzungsstrategie](learned-evaluation.md#2-pilotserie) ·
 Quellstand `80461bccc835ebea5db96f9c7d5b5564bb936716`
 
 **Empfehlung.** Zuerst untersuchen, wofür die Corp ihre nächsten knappen
@@ -16,8 +16,9 @@ sich auf den oben genannten Analysestand. Phase 2c ergänzt die
 [statische Vorbereitung](#automatische-vorbereitung-im-simulator) und die
 [Beobachtung während der Partie](#absicht-und-plan-im-simulator).
 Die produktiven Änderungen in 2d.5 betreffen die
-[Fristprüfung im Zugplaner](#fristprüfung-im-zugplaner) und die
-[Wahl zwischen HQ und F&E](#hq-und-fe-in-der-gemeinsamen-zugplanung).
+[Fristprüfung im Zugplaner](#fristprüfung-im-zugplaner), die
+[Wahl zwischen HQ und F&E](#hq-und-fe-in-der-gemeinsamen-zugplanung)
+und die [Bindung von Geldaktionen](#geld-für-die-zweite-zentrale-oder-die-wertung).
 
 ## Vom Deck bis zur Aktion
 
@@ -974,6 +975,75 @@ Die 19 Varianten aus C2 sind voneinander abhängig. Die beobachteten
 Diebstähle erklären die Folgen der Zielwahl in diesem Kartenstand.
 Sie liefern der KI keine Information über die verdeckte Reihenfolge
 und belegen keine Verbesserung der Gewinnquote.
+
+#### Geld für die zweite Zentrale oder die Wertung
+
+**Stand 14.12.2026.** Die gemeinsame Zugplanung ordnet jedem hier
+verglichenen garantierten Geldeingang vor der Wahl einen
+[Auftrag](../../../packages/ai/src/plans/corp-funding-orders.ts) zu.
+Die bewilligte Wirtschaftsinstanz, ihr übergeordneter Plan und dessen
+Bedarf bestimmen den Zweck. Die Ausführung verwendet die gewählte
+Aktion einmal. Nach dem Eingang gelten die aktuellen Preise, die neue
+Klickzahl und die dann tatsächlich erlaubten Schritte.
+
+**C2/3–5.** Die Corp installiert zunächst den Kristallwall vor F&E.
+Bei der erneuten Berechnung meldet die Verteidigung vier Credits für
+den Schutz von F&E und weitere vier für den Endlosen Korridor vor HQ.
+Beide Einbauten sind kostenlos und kosten je einen Klick. Von den fünf
+vorhandenen Credits bleibt nach der ersten Reserve einer frei.
+Effizienzexperten bringen die fehlenden drei. Die Operation ist zugleich
+als eigenständiges Einkommen verfügbar. Die P3-Finanzierung der
+Verteidigung hat Vorrang vor diesem P4-Angebot. Der bisherige allgemeine
+Geldschritt erhält daher vor der Ausführung eine neue Bindung. Der
+Zugplan reserviert acht Credits und einen Einbauklick. Nach dem tatsächlichen
+Eingang bestätigt die Verteidigung die gleiche Kopie für HQ. Auf den
+beiden Runs bezahlt die Corp jeweils vier Credits und verhindert beide
+Zugriffe.
+
+**Gegenprobe am vierten Schritt.** Die erste Installation bleibt erhalten.
+Für jede Zeile und beide Klickzahlen werden das Guthaben und die verbleibende
+Zeit am selben Entscheidungspunkt gesetzt. Einmal bleibt die Bindung aktiv,
+einmal wird nur diese Bindung gelöst. So entstehen 16 abhängige Verläufe
+je Fassung. Beide Seiten entscheiden danach frei. Die folgende Tabelle
+zeigt die neue Fassung mit bestehender Bindung bis zum Ende beider Runs.
+
+| Credits vor der Wahl | Ein Klick | Zwei Klicks |
+| --- | --- | --- |
+| 4 | Einkommen, Zugriff auf HQ | Einkommen und Einbau, ein Credit fehlt für beide Rez. Zugriff auf HQ |
+| 5 | Einkommen, Zugriff auf HQ | Drei Credits für den zweiten Schutz, Einbau, beide Runs gestoppt |
+| 7 | Einkommen, Zugriff auf HQ | Ein Credit fehlt, die Operation bringt drei. Beide Runs gestoppt |
+| 8 | Sofort vor HQ installieren, beide Runs gestoppt | Einkommen und Einbau, beide Runs gestoppt |
+
+Mit acht Credits und einem Klick war die Operation weiterhin legal.
+Die bisherige Bindung ließ den letzten Einbau ausfallen. Dadurch erreichte
+der Runner HQ. Die neue Fristprüfung gibt der finanzierten Installation
+Vorrang. Der Unterschied betrifft den Zugriff. In diesem Versuch
+stahl der Runner bei diesem HQ-Zugriff keine Agenda. Unter acht Credits kann der einzelne Klick
+die Finanzierung und den Einbau zusammen nicht leisten.
+
+**Wertung und freie Mittel.** In C1/65 bleiben die drei oben beschriebenen
+Zwecke und ihre Rangfolge erhalten. Nach dem Geldklick fehlen der Wertung
+zwei Credits, der Verteidigung drei und dem allgemeinen Ziel vier.
+Nur der Wertungsauftrag ist gewählt. Der nachfolgende Rez verbraucht einen
+Credit. Ein Teilbetrag für eine mehrzügige Wertung ist keine Garantie für
+ein unangetastetes Guthaben im gegnerischen Zug.
+
+In C2/75–76 erreicht die Corp mit zwei Credits die Schwelle von fünf
+für das Wertungsprojekt in r1. In C2/77 nimmt sie einen weiteren Credit.
+Der allgemeine Aufbau zielt nun auf neun und hat keinen Empfänger. Im
+nächsten eigenen Zug installiert die Corp die zuvor benannte Agenda in
+r1 und entwickelt sie zweimal. Drei weitere Entwicklungen und die
+Wertung folgen im darauffolgenden eigenen Zug. Der Ausgang belegt die
+Identität der Agenda und den Zeitpunkt. Wie viel der zusätzliche Credit
+zum Sieg beitrug, bleibt offen.
+
+**Auftragswechsel.** Bei der Imperialen Garde in C1/53–54 bestätigt
+die Suche den Einbau vor F&E. Die Finanzierung hatte HQ als Ziel.
+Die Zugplanung löst die alte Bindung wegen des geänderten Bedarfs
+(`material_target_drift`) und verwendet das aktuelle Suchergebnis.
+Die Installation erfüllt den früheren HQ-Auftrag nicht. Beim regulären
+Verbrauch des letzten Klicks meldet die Corp das erreichte Zugende als
+`route_completed`.
 
 #### Gründe der Ausschlüsse
 

@@ -1,3 +1,4 @@
+import { exactCreditDelta } from "../../plans/turn-projection";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { type CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
@@ -70,11 +71,24 @@ export function corpDefenseReserveNeeds(
     const stagedInstallFundingActionIds =
       need.phase === "install_ice" &&
       need.installRoute?.disposition === "productive" &&
-      !need.installRoute.projection.funded
+      (!need.installRoute.projection.funded || !!need.centralPair?.gap)
         ? retainedFundingActionIds.filter((actionId) => {
             const candidate = candidates.find((c) => c.actionId === actionId);
             const requirement = genericDefenseFundingRequirement(need);
             const clicks = candidate?.economyProjection?.clickCost;
+            if (
+              need.centralPair &&
+              (!candidate ||
+                candidate.semanticActionType !== "economy.gain_credit" ||
+                candidate.economyProjection?.cardsDrawn !== 0 ||
+                !requirement ||
+                exactCreditDelta(
+                  candidate,
+                  undefined,
+                  input.playerView.own.corpCreditGainDebt,
+                ) < requirement.gap)
+            )
+              return false;
             return (
               candidate !== undefined &&
               requirement !== undefined &&
@@ -82,7 +96,9 @@ export function corpDefenseReserveNeeds(
               typeof clicks === "number" &&
               Number.isSafeInteger(clicks) &&
               clicks >= 0 &&
-              clicks + need.installRoute!.projection.installClicks <=
+              clicks +
+                need.installRoute!.projection.installClicks +
+                need.installRoute!.projection.after.hardClickReserve <=
                 input.playerView.own.clicks &&
               immediateCorpLiquidCreditGain(candidate) >= requirement.gap &&
               corpEconomyCandidateHasExecutablePayload(input, candidate)
@@ -92,8 +108,11 @@ export function corpDefenseReserveNeeds(
     if (
       productivePriorities.some(
         (entry) =>
-          !(stagedInstallFundingActionIds.length > 0 && entry.need === need) &&
-          priorityRank[entry.priority] <= priorityRank[fundingPriority],
+          !(
+            stagedInstallFundingActionIds.length > 0 &&
+            (entry.need === need ||
+              (need.centralPair && entry.need.centralPair?.gap))
+          ) && priorityRank[entry.priority] <= priorityRank[fundingPriority],
       )
     ) {
       return [];

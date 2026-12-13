@@ -201,6 +201,9 @@ export function observeIceClaims(
         installCredits: route.installCredits,
         installClicks: route.installClicks,
         rezCredits: route.selectedRezCosts.reduce((n, r) => n + r.credits, 0),
+        ...(s.kind === "generic" && s.centralPair
+          ? { centralPair: s.centralPair }
+          : {}),
         funded: route.funded,
         preserves: route.preservesReserves,
         effect: route.effect,
@@ -228,6 +231,10 @@ export function observeStrategySearch(
     string,
     import("../corp/defense/defense-plan-module").CentralInstallOption
   >,
+  fundingOrders?: ReadonlyMap<
+    string,
+    import("./corp-funding-orders").CorpFundingOrder
+  >,
 ) {
   if (!scoreSites) throw Error("corp_strategy:missing_site_comparison");
   const starts = search.lines.map((line) => line.steps[0]?.candidateId);
@@ -245,6 +252,9 @@ export function observeStrategySearch(
         : undefined;
     return {
       candidate: h.candidateId,
+      ...(fundingOrders?.has(h.candidateId)
+        ? { fundingOrder: fundingOrders.get(h.candidateId)! }
+        : {}),
       ...(centralOptions?.has(h.candidateId)
         ? {
             centralInstall: {

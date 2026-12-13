@@ -663,7 +663,7 @@ function bindDefenseCandidates(
     if (
       !route ||
       (route.disposition === "productive" &&
-        !route.projection.funded &&
+        (!route.projection.funded || !!signal.centralPair?.gap) &&
         genericDefenseFundingAlternativeExists(context, signal)) ||
       (route.disposition !== "productive" && !stagingAssessment.admissible) ||
       !exactInstallProjectionMatchesSignal(context, signal, route.projection)
@@ -1108,7 +1108,7 @@ function evaluateDefensePortfolio(
   const proposals = frame.portfolios.get(signals) ?? new Map();
   const existing = proposals.get(centralAllocation);
   if (existing) return existing;
-  const valid = validDefenseSignals(signals, context);
+  const valid = validDefenseSignals(signals, context, centralAllocation);
   const selectedBand = selectedDefensePortfolioBand(
     context,
     valid,
@@ -1237,7 +1237,8 @@ function defenseResourceGaps(
         capability: signal.rezReserveNeed ? "fund_corp_rez_reserve" : "credits",
         minimum: requirement.gap,
         available: 0,
-        deadline: signal.urgent ? "current_turn" : "multi_turn",
+        deadline:
+          signal.urgent || signal.centralPair ? "current_turn" : "multi_turn",
       } satisfies ResourceGap,
     ];
   });
@@ -2853,7 +2854,8 @@ export function corpDefenseActionDispositions(
         signal.phase === "install_ice" &&
         (signal.installRoute?.disposition === "funding_only" ||
           (signal.installRoute?.disposition === "productive" &&
-            !signal.installRoute.projection.funded &&
+            (!signal.installRoute.projection.funded ||
+              !!signal.centralPair?.gap) &&
             genericDefenseFundingAlternativeExists(context, signal))) &&
         signal.installRoute.projection.actionId === candidate.actionId,
     );
