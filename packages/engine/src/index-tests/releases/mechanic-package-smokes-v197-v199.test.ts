@@ -1,3 +1,4 @@
+import { minimumCorpIceInstallCredits } from "../../game/payment/central-ice-install-floor";
 import { isRemoteServerId } from "@netgrid/shared";
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
 import { describe, expect, it } from "vitest";
@@ -868,6 +869,13 @@ describe("V1.9.9 Mechanikpaket R", () => {
     );
     expect(install.payload?.iceInstallBaseCost).toBe(1);
     expect(install.payload?.iceInstallReduction).toBe(2);
+    putCorpIceOnServer(state, "rd", 601);
+    const view = getPlayerView(state, "corp");
+    expect(minimumCorpIceInstallCredits(view, "r1")).toBe(0);
+    expect(minimumCorpIceInstallCredits(view, "rd")).toBe(1);
+    expect(
+      minimumCorpIceInstallCredits(getPlayerView(state, "runner"), "rd"),
+    ).toBeUndefined();
     expect(install.payload?.iceInstallTotalCost).toBe(0);
   });
 

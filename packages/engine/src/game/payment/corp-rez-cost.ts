@@ -1,3 +1,4 @@
+import { corpIceInstallBaseCost } from "./central-ice-install-floor";
 import { currentNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { requireCorpRezSubtype } from "../rez/corp-rez-subtype";
 import { effectiveSubtypesForCard } from "../../ability-engine/card-implementation-modifiers";
@@ -1490,7 +1491,7 @@ export function quoteCorpIceInstallCost(
   options: CorpInstallCostOptions = {},
 ): CostQuote {
   const definition = definitionFor(state, cardId);
-  const baseCredits = Math.max(0, server.ice.length);
+  const baseCredits = corpIceInstallBaseCost(server);
   const additionalCredits = Math.max(
     0,
     Math.floor(options.additionalCredits ?? 0),
