@@ -321,7 +321,13 @@
   border-color: #458bee;
   color: #fff;
 }
-.playerBar .stat[data-resource="agenda"] .statIcon {
+.playerBar .stat[data-tagged="true"] {
+  background: linear-gradient(#cb3545, #9e1d30);
+  border-color: #fa7080;
+  color: #fff;
+}
+.playerBar .stat[data-resource="agenda"] .statIcon,
+.playerBar .stat[data-tagged="true"] .statIcon {
   color: inherit;
 }
 .playerBar .scoreAreaStatButton:is(:hover, :focus-visible, .is-open) {
