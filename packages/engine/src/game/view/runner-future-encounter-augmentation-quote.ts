@@ -18,10 +18,15 @@ import { visibleEffectiveEncounteredIceRunQuote } from "./visible-run-quote";
 export function runnerFutureEncounterAugmentationQuote(
   state: GameState,
   ice: VisibleCard,
+  window: "runner" | "corp_discard" = "runner",
 ): VisibleEffectiveIceRunQuote | undefined {
   if (
     state.winner ||
-    !(state.phase === "run" || state.timingPoint === "runner_action.main") ||
+    (window === "corp_discard"
+      ? state.timingPoint !== "corp_discard.select_cards" || !!state.run
+      : !(
+          state.phase === "run" || state.timingPoint === "runner_action.main"
+        )) ||
     !ice.known ||
     !ice.rezzed ||
     ice.maintenance ||
@@ -35,6 +40,11 @@ export function runnerFutureEncounterAugmentationQuote(
   if (
     effect?.kind !== "optional_counter_for_subroutine" &&
     effect?.kind !== "optional_strength_with_encounter_end_counter"
+  )
+    return undefined;
+  if (
+    window === "corp_discard" &&
+    effect.kind !== "optional_strength_with_encounter_end_counter"
   )
     return undefined;
   const server = state.corp.servers.find((s) => s.ice.includes(ice.instanceId));

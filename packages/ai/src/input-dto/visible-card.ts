@@ -79,6 +79,7 @@ export function sanitizeVisibleCardWithOptions(
     allowRunnerAgendaStealCostQuote?: boolean;
     expectedRunnerStealServerId?: PlayerView["servers"][number]["id"];
     expectedRunnerStealStateVersion?: number;
+    allowCorpDiscardHqStrength?: boolean;
     allowCorpRezCostQuote?: boolean;
     allowCorpPostRezRunQuote?: boolean;
     allowRunnerKnownIceRezQuotes?: boolean;
@@ -338,6 +339,25 @@ export function sanitizeVisibleCardWithOptions(
     effectiveRunQuote.iceDefinitionId === card.definitionId
       ? sanitizeVisibleEffectiveIceRunQuote(effectiveRunQuote)
       : undefined;
+  const discardStrength = options.allowCorpDiscardHqStrength
+    ? card.corpDiscardHqStrength
+    : undefined;
+  const boosted =
+    discardStrength &&
+    sanitizeVisibleEffectiveIceRunQuote(discardStrength.quote);
+  if (
+    discardStrength &&
+    (!boosted ||
+      !sanitizedEffectiveRunQuote ||
+      !card.rezzed ||
+      card.maintenance ||
+      discardStrength.assumption !== "same_board_accept_strength" ||
+      discardStrength.serverId !== "hq" ||
+      discardStrength.stateVersion !== options.expectedCorpRezStateVersion ||
+      boosted.iceInstanceId !== card.instanceId ||
+      boosted.iceDefinitionId !== card.definitionId)
+  )
+    throw Error("corp_discard_hq_strength_quote_invalid");
   const augmentation = card.runnerFutureEncounterAugmentation;
   if (
     augmentation &&
@@ -571,6 +591,16 @@ export function sanitizeVisibleCardWithOptions(
       : {}),
     ...(card.owner !== undefined ? { owner: card.owner } : {}),
     ...(card.controller !== undefined ? { controller: card.controller } : {}),
+    ...(discardStrength && boosted
+      ? {
+          corpDiscardHqStrength: {
+            stateVersion: discardStrength.stateVersion,
+            serverId: discardStrength.serverId,
+            assumption: discardStrength.assumption,
+            quote: boosted,
+          },
+        }
+      : {}),
     ...(sanitizedAugmentation
       ? { runnerFutureEncounterAugmentation: sanitizedAugmentation }
       : {}),
