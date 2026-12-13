@@ -220,6 +220,13 @@ export type CorpScoreProjectSignal = {
     remainingAdvancementCounters: number;
     nextCorpTurnGuaranteedFlexibleClicks: number;
     certifiedCreditGainFromFreeClicks: number;
+    /** Current-turn income clicks left after matching basic-funded progress. */
+    incomeWindow?: {
+      stateVersion: number;
+      clicks: number;
+      targetCredits: number;
+      sameTurnCloseout: boolean;
+    };
   };
   openingRush?: CorpOpeningRushDecision;
   setupNeed?: {
