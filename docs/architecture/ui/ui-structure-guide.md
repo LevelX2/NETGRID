@@ -1170,6 +1170,8 @@ bleibt der Runner sichtbar, auch wenn die Korp über das Rezzen von ICE
 entscheidet. Die Kapazität der Aktionsleiste gehört zum jeweiligen Zug.
 Im Aktionspanel brechen die Symbole bei Platzmangel neben der Restzahl
 auf weitere Zeilen um. Überschrift und Bedienelemente bleiben im Panel.
+„Zug beenden“ ist rot hinterlegt, solange die Zugseite noch Aktionen hat.
+Nach der letzten Aktion wechselt die Schaltfläche zur Standardfarbe.
 Die Chronik unterscheidet den Gewinn der Valu-Pak-Aktionen, die einzelnen
 Installationen und den Verzicht auf verbleibende Aktionen.
 `valu-pak-install.test.tsx` prüft die Hostwahl und die sichtbaren Ergebnisse

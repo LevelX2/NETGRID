@@ -2793,6 +2793,23 @@ describe("V1.0.5 action board UI helpers", () => {
     expect(runAwareActionButtonLabel(running, passIce)).toBe("ICE 2 passieren");
   });
 
+  it.each(["corp", "runner"] as const)(
+    "highlights end turn only while %s has unused actions",
+    (side) => {
+      const board = view(side, { own: { ...view(side).own, clicks: 1 } });
+      const endTurn = legalAction(side, "end_turn", "game_rule", "Zug beenden");
+      const credit = legalAction(side, "gain_credit", "game_rule", "Credit nehmen");
+      const draw = legalAction(side, "draw_card", "game_rule", "Karte ziehen");
+
+      expect(actionButtonTone(board, endTurn)).toBe("danger");
+      expect(actionButtonTone(board, credit)).toBe("default");
+      expect(actionButtonTone(board, draw)).toBe("default");
+
+      const spent = { ...board, own: { ...board.own, clicks: 0 } };
+      expect(actionButtonTone(spent, endTurn)).toBe("default");
+    },
+  );
+
   it("marks voluntary run aborts and unnecessary breaker pumps with action tones", () => {
     const decoder = {
       ...card("breaker_1", "Simple Decoder", "program"),
