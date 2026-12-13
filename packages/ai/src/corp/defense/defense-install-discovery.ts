@@ -19,6 +19,8 @@ import {
 } from "../../runtime/corp-scoreline/score-hand-support";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
+import { readCorpActionRiskProjection } from "./corp-action-risk-projection";
+import { corpHandPressureAssessment } from "../hand-management/hand-inventory-facts";
 import { corpCardRoutePreservesScoreReserve } from "./defense-discovery-support";
 import type { CorpDefensiveUpgradePlacement } from "./defense-runtime-types";
 import {
@@ -362,12 +364,6 @@ export function corpDefensiveUpgradePlacement(
     );
     if (
       !support?.productive ||
-      corpSpendConsumesKnownCentralRezReserve(
-        input,
-        centralAllocation,
-        input.playerView.own.credits - prepared.costProfile.creditCost,
-        input.playerView.own.clicks - prepared.costProfile.clickCost!,
-      ) ||
       !corpCardRoutePreservesScoreReserve(
         input,
         prepared,
@@ -379,8 +375,51 @@ export function corpDefensiveUpgradePlacement(
         evidenceCode:
           "corp_positional_support_preparation_without_funded_receiver",
       };
+    let evidenceCode = support.evidenceCode;
+    if (
+      corpSpendConsumesKnownCentralRezReserve(
+        input,
+        centralAllocation,
+        input.playerView.own.credits - prepared.costProfile.creditCost,
+        input.playerView.own.clicks - prepared.costProfile.clickCost!,
+      )
+    ) {
+      // Only the installation has to happen before cleanup. Preserve the
+      // central portfolio through that step, without claiming an active bonus.
+      const pressure = corpHandPressureAssessment(input);
+      const blocked = {
+        evidenceCode: "corp_positional_support_reserves_central_rez",
+      };
+      if (
+        pressure.status !== "overflow" ||
+        pressure.agendaCount < pressure.maximumHandSize ||
+        centralAllocation?.status !== "known" ||
+        centralAllocation.selectedServerId !== serverId ||
+        (serverId !== "hq" && serverId !== "rd") ||
+        centralAllocation.evidence[serverId].threat === "none"
+      )
+        return blocked;
+      const after = readCorpActionRiskProjection(input, legalAction);
+      if (
+        !after.complete ||
+        after.projectedView.own.gripOrHq.length !== pressure.handSize - 1 ||
+        !after.projectedView.servers
+          .find((s) => s.id === serverId)
+          ?.root.some(
+            (c) => c.instanceId === sourceCard.instanceId && c.rezzed === false,
+          ) ||
+        corpSpendConsumesKnownCentralRezReserve(
+          input,
+          centralAllocation,
+          after.projectedView.own.credits,
+          after.projectedView.own.clicks,
+        )
+      )
+        return blocked;
+      evidenceCode = `corp_positional_support_deferred_rez:${serverId}`;
+    }
     return {
-      evidenceCode: support.evidenceCode,
+      evidenceCode,
       signal: {
         kind: "generic",
         defenseId: `install-defense-support:${sourceCard.instanceId}:${serverId}`,
@@ -390,7 +429,7 @@ export function corpDefensiveUpgradePlacement(
         actionIds: [candidate.actionId],
         urgent: false,
         value: support.value,
-        evidenceCode: support.evidenceCode,
+        evidenceCode,
       },
     };
   }
