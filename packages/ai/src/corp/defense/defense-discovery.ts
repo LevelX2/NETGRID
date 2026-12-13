@@ -1094,7 +1094,13 @@ export function buildCorpDefenseProtectionSignals({
         candidates,
         centralDefenseAllocation,
         scoreProtectionRouteScans,
-        resources.initialCenter,
+        (actionId, fort, assessment) =>
+          resources.initialCenter(
+            actionId,
+            fort,
+            assessment,
+            initialScoreProjects,
+          ),
       ),
     );
   }

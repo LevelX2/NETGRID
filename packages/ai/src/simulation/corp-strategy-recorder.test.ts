@@ -889,6 +889,7 @@ describe("same ICE for a central and a scoring remote", () => {
         income: [],
         admittedIncome: [],
         initialCenters: [],
+        scoreDefense: [],
         services: [],
         central: [],
         scans: [],

@@ -48,8 +48,10 @@ Der erste Vertrag für 2d.1 ist im Simulator erprobt. Die
 ist abgeschlossen. 2d.3 ist für die vier Kernmodule abgeschlossen.
 Der Simulator unterscheidet die beiden möglichen Wertungsorte und
 weist die Gründe für die 126 zuvor ungeklärten Einträge aus. In 2d.4
-sind die ersten vollständigen Folgen für zwei Wertungsorte verglichen.
-Als Nächstes folgen Kombinationen aus Verteidigung und Wertung.
+sind zwei Wertungsorte und die [Kombination von Schutz und
+Wertung](corp-strategy-analysis.md#schutz-und-wertungszeitpunkt) untersucht.
+Als Nächstes ist zu prüfen, ob der Einsatz eines Geldklicks für verschiedene
+Vorhaben echte Wahlfreiheit lässt.
 Die neue Messung steht bei 0 von 40
 Starts. Vor einer Verhaltensänderung die Reichweite der Schnittstelle
 an der unveränderten Referenz ermitteln. Die bisherigen acht Partien und
@@ -550,12 +552,28 @@ C4/93–95). In keinem übernahm die Suche beide Entwicklungsprognosen.
 Die kontrollierten Verzweigungen belegen den Unterschied in den
 Folgen. Seine Häufigkeit bei freier Wahl bleibt offen.
 
-Den vorhandenen Planer eine günstige Verteidigung mit anschließender
-Wertung gegen einen stärkeren Schutz mit vertagter Wertung prüfen lassen.
-Klicks, Geld, zweckgebundene Mittel, Plätze, ICE-Kopien und spätere
-Rezreserven entlang der Folge nur einmal verwenden. Nach jedem Schritt
-neue Kosten und Wirkung belegen. Gelingt beides rechtzeitig, liegt kein
-erzwungener Konflikt Z gegen W vor. Weitere Prüfungen zu Ziehen,
+**Schutz und Wertung.** Bei sechs Credits und drei Klicks kann die Corp
+zwei Entwicklungen bezahlen, sofort werten und den Datenwall vor F&E
+rezzen. Ohne passenden Eisbrecher reicht das. Mit Grubb und einem Credit
+ist der Zugriff möglich. Der Feuerwall stoppt diesen Run, bindet aber fünf
+Credits. Für beides zusammen fehlt ein Credit. Mit sieben frei verfügbaren
+Credits entfallen Aufschub und Zielkonflikt. Der [Vergleich der
+Fortsetzungen](corp-strategy-analysis.md#schutz-und-wertungszeitpunkt)
+zeigt auch, wann die Agenda im wartenden Fort verloren geht.
+
+Der Planer schützt die sofortige Wertung schon beim ersten Schritt
+über P3. Das bleibt verbindlich. Die 21 Kombinationen an sechs der
+149 technischen Fenster lieferten ebenfalls keinen freien Vergleich
+mit nachgewiesener zusätzlicher Schutzwirkung und Rezreserve.
+Die kontrollierten Folgen sind keine Trainingspräferenzen.
+
+**Nächste Probe.** In C1/65 den Geldklick über den konkreten Folgeauftrag
+für Wertung, Verteidigung oder eigene Liquidität verfolgen. Gleiche
+Anfangsaktionen nach ihrem Zweck unterscheiden und den Ausschluss durch
+P4/P6 vor jeder Gewichtung ausweisen. Klicks, Geld, befristete Mittel,
+Plätze, ICE-Kopien und spätere Rezreserven entlang jeder Folge nur einmal
+verwenden. Nach jedem Schritt Kosten und Wirkung neu belegen. Die Reaktion
+des Runners auf das verbleibende Ziel einbeziehen. Weitere Prüfungen zu Ziehen,
 Bluff, Viren und Bestrafung als eigene Aufgaben auswerten. Das erste
 Z/W-Wertepaar ordnet keine beliebige Menge von Plänen.
 
@@ -921,6 +939,11 @@ aus Runner-Sicht neu entworfen werden.
   `data/local/learned-evaluation/phase-2d4-corp-wertungsforts-20261213/Stand.md`
   mit zwölf kontrollierten Verläufen in `messung.json` und der
   Wiederholung der technischen Starts in `referenz.json`.
+- **Schutz und Wertungszeitpunkt in 2d.4** unter
+  `data/local/learned-evaluation/phase-2d4-corp-schutz-wertung-20261213/Stand.md`
+  mit den kontrollierten Zweigen in `messung.json`, den Reaktionen
+  in `reaktion.json` und `frei-runner.json` sowie der unveränderten
+  technischen Referenz in `referenz.json`.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.
