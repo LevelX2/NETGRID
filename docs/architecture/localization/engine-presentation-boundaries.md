@@ -736,6 +736,16 @@ oder synthetische Fähigkeitsnamen. Öffentliche und verdeckte Quellen sowie bei
 Spielersichten werden in DE/EN/FR berücksichtigt; geplante Mengen und private
 Karteninformationen dürfen nicht als Ergebnisse erscheinen.
 
+Beim privaten Blick anstelle aller Zugriffe zeigt die Chronik in beiden
+Modi nur die abgeschlossene Entscheidung. Angebot und Beginn der Einsicht
+erzeugen keine eigene Zeile. Nach Bestätigung nennt der Eintrag Quelle,
+Zone, Kartenanzahl und Zugriffsverzicht. Eine leere Zone beendet den Vorgang
+sofort. Bei Ablehnung nennt der Eintrag die Wahl regulärer Zugriffe.
+Die Aktionsnummer des Runstarts bleibt bei unmittelbar zusammengehörigen
+Schritten erhalten. Eigenständige Effekte bleiben sichtbar. Die Regression
+`apps/web/app/the-walls-have-ears-panel.test.tsx` prüft beide Sichten in
+DE/EN/FR.
+
 Karteneffekte, die mit einem Spieleintrag zusammengefasst werden, stehen mit
 ihrem tatsächlichen Ergebnis im Titel und bleiben damit auch im einfachen
 Chronikmodus sichtbar. Unterstützende Informationen (etwa Zahlungsquellen,
