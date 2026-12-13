@@ -1,4 +1,4 @@
-# Umsetzungsstrategie für eine lernende NETGRID-KI
+# Umsetzungsstrategie für eine lernende Corporation
 
 Stand 13.12.2026 · Planung für lokale Versuche · Noch kein Modell im Spielbetrieb
 
@@ -7,9 +7,12 @@ nutzt. Als Erstes prüfen wir, ob der heutige Planer in solchen Situationen
 überhaupt mehrere gangbare Wege zur Wahl hat. Erst dann lohnt es sich, deren
 Bewertung zu lernen. Die klassische KI bleibt der Vergleichsmaßstab.
 
-Der Plan beginnt mit der Corp. Die Runner-Sicht wird bei denselben Partien
-getrennt erfasst, damit ein späterer Runner-Versuch auf derselben Technik
-aufbauen kann. Eine Stärkeverbesserung muss jede Seite für sich zeigen.
+**Nur die Corporation lernt.** Wir erheben ausschließlich Beispiele vor
+Corp-Entscheidungen. Der klassische Runner bleibt über alle Vergleichsläufe
+derselben Serie auf derselben KI-Fassung. Er reagiert frei auf die Corp.
+Unterschiedliche Runner-Decks prüfen die Übertragbarkeit. Es gibt keine
+vorsorgliche Erfassung von Runner-Merkmalen, Runner-Zielwerten oder
+Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 
 ## Reihenfolge und Entscheidungen
 
@@ -24,7 +27,10 @@ aufbauen kann. Eine Stärkeverbesserung muss jede Seite für sich zeigen.
 | [6. Spielstärketest](#6-spielstärketest) | Klassische und hybride Corp gegen dieselben Gegner | Der Vorteil ist praktisch relevant, belastbar und technisch sicher. |
 | [7. Einsatzentscheidung](#7-einsatzentscheidung) | Empfehlung für Betrieb, weitere Forschung oder Abschluss | Erst danach über eine Übernahme und die nächste Lernaufgabe entscheiden. |
 
-**Start mit [Schritt 0](#0-bestand-und-versuchsplan).** Nach dem Pilot können
+**[Schritt 1](#1-sichere-erfassung) ist abgeschlossen.** Als Nächstes stehen
+die ersten acht Partien der [Pilotserie](#2-pilotserie) an. Jede der
+acht Paarungen erhält einen eigenen Seed. Die Wiederholung ohne Erfassung
+dient dem Abgleich und zählt nicht als zweite Partie. Nach dem Pilot können
 die Schritte 3 und 4 unabhängig voneinander weiterlaufen. Für Schritt 5 ist
 der Nachweis aus Schritt 4 entscheidend.
 Die Zahlen für Stichproben, Aufwand und Erfolgsschwellen sind Vorschläge
@@ -102,26 +108,49 @@ Die acht Paarungen und 40 Seeds sind eindeutig, die übrigen Reserven benannt.
 Für jede offene Datenlücke ist geklärt, ob sie nur die historische Verwendung
 einschränkt oder die neue Messung verhindert.
 
+### Festlegung vom 13.12.2026
+
+Der lokale Versuchsplan `data/local/learned-evaluation/phase-1-corp-abnahme-20261213/Versuchsplan.md`
+im Hauptcheckout führt die 40 Starts und die 160 Reserven. Der Pilot wurde
+noch nicht gespielt. Für **beide vollständigen Decklisten** zählen alle
+Karten, auch ungezogene Kopien. Zugelassen sind Originalset, Proteus,
+Classic, Chrysalid Matrix und Repeat Intrusion Patterns. Die jetzige Auswahl
+deckt nur die ersten drei ab. Jede Karte aus Maintenance Window schließt
+die gesamte Partie aus. Erst ab einer bewusst als stabil markierten Version
+neue Partien damit getrennt erheben. Bei spielwirksamen Korrekturen die
+betroffenen Listen und Regelstände vor Wiederverwendung prüfen.
+
+Von 612 historischen Kandidaten erfüllen 360 den Setfilter. Sie enthalten
+6.659 Corp-Zeitpunkte und 106 Corp-Siege (29,4 Prozent). Diese Zeitpunkte
+gehören zu 360 Partien aus neun Paarungen. Wegen des älteren Regelstands
+und fehlender Merkmale eignen sie sich nur für einen getrennten Versuch mit
+wenigen Grundwerten. Kein Auffüllen fehlender Gegnerbeobachtungen mit null.
+Die aktuelle Vergleichsquote wird im Versuch neu gemessen.
+
 ## 1. Sichere Erfassung
 
-**Zwei getrennte Arbeitspakete** liefern zuerst die Beschreibung eines
-Beispiels und danach den Export im lokalen Simulator. Künftige Codearbeit
-erfolgt im eigenen Worktree nach [KI-Paketregeln](../../../packages/ai/AGENTS.md).
+**Stand der Umsetzung.** Der lokale Simulator kann die erste Corp-Stellung
+je Zug und die Agendawege bei jeder regulären Corp-Wahl getrennt erfassen.
+Die Serienprüfung bindet beides an das vorab festgelegte Spiel. Das tatsächliche
+Vorkommen konkurrierender Wege ist die offene Frage für die Pilotserie.
+Die [KI-Paketregeln](../../../packages/ai/AGENTS.md)
+gelten auch für die weitere Arbeit am Simulator.
 Server, Webclient, öffentliche Replays und Registry-Schema bleiben unberührt.
 
 ### 1a. Ein Beispiel eindeutig definieren
 
-Für die Stellungsbewertung pro Seite und eigenem Zug die erste reguläre
-Entscheidung in `corp_action.main` bzw. `runner_action.main` vor der Wahl
-erfassen. Züge ohne solches Fenster zählen. Für den Planvergleich zusätzlich
+Für die Stellungsbewertung pro Corp-Zug die erste reguläre Entscheidung
+in `corp_action.main` vor der Wahl erfassen. Die Corp ist aktiv und am Zug,
+es steht keine Choice aus. Corp-Züge ohne solches Fenster zählen.
+Für den Planvergleich zusätzlich
 jedes echte neue Agenda-Entscheidungsfenster getrennt markieren. Wiederholte
 Ausführung desselben gebundenen Plans erzeugt keine neue freie Wahl.
 
 | Getrennt gespeicherter Teil | Inhalt |
 | --- | --- |
 | Modellmerkmale | Zugnummer, sichtbare Punkte, eigene verfügbare Aktionen, liquide Credits beider Seiten, eigene Handstruktur, sichtbarer Ausbau, bekannte Schutz- und Angriffsmöglichkeiten, zulässige Erinnerungen. Zu jedem Merkmal Quelle, Zeitpunkt, Einheit und Umgang mit unbekannten Werten festhalten. |
-| Lokale Zuordnung | Spielursprung, Seite, Zug, Entscheidungsindex, Zustandsversion, Regel-, KI- und Merkmalsversion. Deckfamilien, Seeds und Hashes dienen nur der Trennung und Prüfung. |
-| Zielwert | Erst nach regulärem Ende erhält die beobachtete Seite für Sieg 1, für Niederlage 0. Technische Abbrüche, Aktionslimits und ungeklärte Ergebnisse separat zählen. |
+| Lokale Zuordnung | Spielursprung, Corp-Zug, Entscheidungsindex, Zustandsversion, Regel-, KI- und Merkmalsversion. Deckfamilien, Seeds und Hashes dienen nur der Trennung und Prüfung. |
+| Zielwert | Nach bestätigtem Spielende ein gemeinsamer Wert je Partie. Corp-Sieg ergibt 1, Runner-Sieg 0. Unentschieden, technische Abbrüche, Aktionslimits und ungeklärte Ergebnisse erhalten keinen binären Zielwert. |
 | Spätere Planbeispiele | Zum Zeitpunkt der Wahl bekannte Kosten, projizierte Restmittel, Zielbindung, Reichweite der Projektion und offene Risiken je zugelassener Linie. Tatsächliche Folgen separat als Ergebnis erfassen. |
 
 Die Merkmalsfunktion bekommt ausschließlich ausdrücklich zugelassene Werte
@@ -131,6 +160,34 @@ einen eigenen Status. Keine Roh-IDs, Decknamen, Seeds, spätere Aufdeckungen,
 Partiedauer, gegnerischen Geheimnisse, Debugtexte oder pauschalen
 Zustandskopien als Modellmerkmale. Die Sicht der Gegenseite darf auch über
 gemeinsame Tabellen und Vorverarbeitung nicht einfließen.
+
+#### Erste Merkmalsfassung
+
+Für den Pilot setzt der lokale Aufrufer von `simulateAiGame` ausschließlich
+`corpStudyCapture`. Für eine isolierte Stellungsprobe genügt stattdessen
+`corpPositionCapture`. Ohne Aufrufoption bleibt die Erfassung aus. Der
+[Beobachter](../../../packages/ai/src/simulation/corp-position-recorder.ts)
+prüft die gebundenen Decks vor Spielbeginn und führt pro Partie eine eigene
+Stichprobe. Die [Projektion](../../../packages/ai/src/simulation/corp-position-features.ts)
+liest nur den bereits geprüften Corp-Input. Die Versionskennung des Pakets
+lautet `corp-position-v1`. Für das Modell ist ausschließlich
+`positions[].features` vorgesehen.
+
+| Gruppe | Quelle und Maßeinheit |
+| --- | --- |
+| Grundwerte | Globale Zugnummer ab 0, Corp-Klicks, Punkte und Credits beider Spieler. Der nur für Installation und Rez verfügbare Anteil ist in den Corp-Credits enthalten. |
+| Aufbau | Anzahl HQ-Karten, darunter Agenden, ICE und Operationen, Karten in F&E, Außenforts, installierte Agenden, ICE und davon gerezztes ICE. Beim Runner zählen sichtbare Rig-Karten und Icebreaker, Handgröße und Tags. |
+| Beobachtungen | Aus der [Corp-Erinnerung](../../../packages/ai/src/belief-state.ts) die Anzahl der für die Corp erkennbaren Runstarts, ausgespielten Runner-Events, Installationen, Druckereignisse und dem Runner bekannten installierten Corp-Karten. Starts und Zugriffe zählen beim Druck einzeln. |
+| Einschätzungen | Druck auf HQ, F&E und Außenforts als Werte von 0 bis 1. Der Anteil der Außenfort-Ereignisse an den beobachteten Run- und Zugriffsereignissen bleibt ohne solche Ereignisse `null`. Er ist keine Vorhersage des nächsten Angriffs. |
+
+Der Beobachter prüft die Stichprobe nach dem Replay gegen die angewandten
+Aktionen. Bei bestätigter Zuordnung liefert er einmalig den lokalen Datensatz
+mit `matchId`, Endhash, Abschlussart, Zahl der beobachteten Corp-Züge ohne
+Hauptfenster und dem gemeinsamen Ziel `corpWin`. Aktionsindex und
+Zustandsversion verbinden eine Zeile mit der tatsächlich angewandten Aktion.
+Die Serienauswertung verknüpft diesen Datensatz über die Match-ID mit
+dem vorab geprüften Manifest und der Messfassung. Der Simulator schreibt
+keine Trainingsdatei und erweitert weder öffentliche Replays noch Berichte.
 
 ### 1b. Messpunkt und Gegenproben
 
@@ -159,9 +216,52 @@ gemeinsame Tabellen und Vorverarbeitung nicht einfließen.
   Zufallsprotokoll, Gewinner und Replay abgleichen. StateHashes bei identischer
   Matchbindung vergleichen, sonst jeden Lauf gegen sein eigenes Replay prüfen.
 
-**Abnahme.** Alle Gegenproben bestehen für beide Seiten. Kein Zugriff auf
+**Abnahme.** Alle Corp-Gegenproben bestehen. Bei jeder Runner-Entscheidung
+und in Corp-Reaktionsfenstern bleibt die Stellungsstichprobe leer. Kein Zugriff auf
 unzulässige Daten, keine Verhaltensänderung und keine ungeklärte Zuordnung.
 Andernfalls zuerst die erzeugende Schicht korrigieren.
+
+### 1c. Agendawege und Zuordnung im Simulator
+
+Der [Beobachter im Planer](../../../packages/ai/src/plans/corp-agenda-probe.ts)
+verfolgt ein Vorhaben vom ersten Angebot über die Kostenprüfung bis zur
+abschließenden Restzugsuche im selben Entscheidungsdurchlauf. Die
+[lokale Erfassung](../../../packages/ai/src/simulation/corp-agenda-recorder.ts)
+übernimmt die Wahl erst nach der bestätigten Engine-Aktion. Für
+`corp-agenda-v1` zählen die folgenden Stufen aufeinander aufbauend.
+
+| Stufe | Erforderlicher Nachweis |
+| --- | --- |
+| A | Das Vorhaben benennt Agenda und Fort. Ungebundene Projekte werden separat gezählt. |
+| B | Für dasselbe Vorhaben entstehen `pure_rush` und `safe_setup` vor dem Kostenfilter. |
+| C | Verschiedene legale erste Schritte mit ausreichenden Mitteln und passender Zuständigkeit für Installation und Schutz. |
+| D | Beide Wege sind in der abschließenden Suche auf gleicher Prioritätsstufe ohne bindende Vorentscheidung oder Zufallsauswahl vertreten. Ein dritter Weg kann gewinnen. |
+| E | Einer der beiden Wege gewinnt in dieser Konkurrenz. Plan, Kandidat, Schritt und tatsächlich angewandte Aktion stimmen überein. |
+
+E bezeichnet eine Stelle, an der die weichere Bewertung etwas ändern
+könnte. Ob eine Änderung besser gespielt hätte, bleibt offen. Der Spielausgang
+gehört nur zur gespielten Partie. Die beiden Wege erhalten keine eigenen
+Siegziele. Im Test sind die Stufen gezielt herstellbar. Ihre natürliche
+Häufigkeit muss der Pilot zeigen.
+
+Je Agenda und Fort zählt pro Fenster die höchste erreichte Stufe.
+Eine weitere Gelegenheit erfordert eine Änderung der Stellung, der Kosten
+oder der Zulassung oder eine begründete Neuplanung. Fortsetzungen
+zählen separat. `byFort` summiert die Gelegenheiten. `byAgenda` zählt
+je Partie jede Agenda über alle Forts hinweg einmal bis zu ihrer höchsten
+Stufe. Für das Stellungsmodell bleibt es bei der ersten Stellung je Zug,
+auch wenn spätere Agendaentscheidungen weitere Beobachtungen liefern.
+
+Die [Serienprüfung](../../../packages/ai/src/simulation/corp-study-series.ts)
+bestätigt mit `confirmCorpStudyGame` die vollständige Folge der regulären
+Fenster, Zustandsversionen, Aktionsarten, Hashes und das Ergebnis gegen
+den Simulatorbericht. `mergeCorpStudySeries` prüft den vorgegebenen Umfang,
+eindeutige Zuordnungen, beide Deckhashes, Seeds, Regelstand, Profile und
+einheitliche Referenz- und Messfassungen. Der lokale Aufrufer prüft vorab
+den Git-Stand und die Prüfsummen. Eine fehlende oder widersprüchliche
+Zuordnung sperrt die Auswertung. Der Speicherwert je Partie misst das
+unkomprimierte Messpaket als UTF-8-JSON. Die vier Merkmalsgruppen werden
+zusätzlich einzeln vermessen. Ihre Größen sind keine weiteren Dateien.
 
 ## 2. Pilotserie
 
@@ -174,8 +274,8 @@ betroffene Läufe gesondert halten und auf einheitlichem Stand wiederholen.
    Entscheidungszeit durch Erfassung messen. Für die weitere Planung
    `benötigte Partien / gemessene Partien je Stunde` verwenden. Parallelbetrieb
    erst nach Messung hochrechnen.
-2. Für jede Paarung reguläre Partien, Siege und Beispiele je
-   Seite, Spiele ohne Corp-Wertung und die Verteilung über frühe und späte
+2. Für jede Paarung reguläre Partien, Corp-Siege, Corp-Beispiele,
+   Spiele ohne Corp-Wertung und die Verteilung über frühe und späte
    Züge berichten. Stichproben bis zur echten Engine-Aktion nachverfolgen.
 3. **Wo gehen Alternativen verloren?** Je Agenda und Gelegenheit zählen,
    wie oft der Planer Installation und Vorbereitung erkennt, beide mit
@@ -204,12 +304,17 @@ Die kleine Stichprobe erlaubt nur eine erste Kostenschätzung.
 Stellungen, wenn beide Seiten mit der erfassten Spielweise fortfahren?
 Das Ergebnis ist an Gegner, Deckauswahl und KI-Stand gebunden.
 
+Auf identischen Corp-Beispielen die vier Merkmalsgruppen nacheinander
+ergänzen. Je Stufe die Änderung des Prognosefehlers und der Kalibrierung
+auf der Validierungsmenge messen. So bleibt der Zusatznutzen von Beobachtung
+und Schätzung getrennt prüfbar. Die abschließende Prüfung bleibt reserviert.
+
 1. **Daten schrittweise erweitern.** Zuerst frische Partien verwenden.
    Nach der Pilotserie beispielsweise bei 200, 500 und 1.000 Entwicklungspartien
    prüfen, wie sich der Fehler auf der Validierungsmenge verändert. Historische
    Daten nur als eigenen Vergleich mit und ohne Beimischung untersuchen.
    Anhand des gemessenen Zugewinns über weitere Rechenzeit entscheiden.
-2. **Vor dem Training trennen.** Zusammengehörige Partien, beide Perspektiven,
+2. **Vor dem Training trennen.** Zusammengehörige Partien, alle Corp-Zeitpunkte,
    alle Züge, Wiederholungen und spätere Verzweigungen bleiben in derselben
    Gruppe. Training dient dem Lernen, Validierung der Modellwahl. Zur Prüfung
    separat neue Seeds bekannter Paarungen und vollständig zurückgehaltene
@@ -381,8 +486,6 @@ Nachweise von einer allgemeinen Aussage über Spielstärke.
 | --- | --- | --- | --- |
 | A | Klassisch | Klassisch | Referenz |
 | B | Hybrid | Dieselbe klassische Fassung | Wirkung allein auf Corp-Seite |
-| C, später | Klassisch | Hybrid | Eigenständige Runner-Prüfung |
-| D, später | Hybrid | Hybrid | Wechselwirkung beider Änderungen |
 
 1. A und B auf identischen Deckständen, Regeln und Startseeds ohne erzwungene
    Eröffnung spielen. Nur der untersuchte Beitrag darf variieren. Verschiedene
@@ -424,16 +527,16 @@ Modellbereitstellung und reproduzierbare Versionsbindung aktualisieren.
 Kein automatisches Nachtraining im laufenden Spiel. Jede neue Modellversion
 durchläuft denselben Vergleich gegen eine festgehaltene Referenz.
 
-Als nächste unabhängige Aufgabe bietet sich für den Runner der Vergleich
-zwischen einem sofortigen Run und weiterer Vorbereitung innerhalb desselben
-Angriffsziels an. Breiteres Lernen durch Selbstspiel mit wechselnden Gegnern
-kommt erst infrage, wenn der begrenzte Versuch Nutzen und Durchsatz belegt.
+Über einen Runner-Versuch entscheiden wir nach der Corp-Auswertung separat.
+Datentrennung, Versionierung, Modellvergleich und Simulatorprüfungen lassen
+sich wiederverwenden. Merkmale, Planfragen und Wirksamkeitsnachweis müssten
+aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
-- **Als Nächstes** in Schritt 0 die Quellenqualität und die zurückgehaltenen
-  Prüfbestände dokumentieren und den konkreten Messauftrag für Schritt 1
-  formulieren. Ergebnis ist eine prüfbare Liste der 40 geplanten Partien.
+- **Beim Start der Pilotserie** die Prüfsummen des lokalen Versuchsplans
+  und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
+  bleiben außerhalb der Pilot- und Prüfbestände.
 - **Je Versuch** unter `data/local/` einen eigenen unversionierten Ordner für
   Manifest, Prüfsummen, Datentrennung, Modellspezifikation und Messergebnisse
   vorsehen. Rohdaten, Gewichte und private Nachweise bleiben lokal.

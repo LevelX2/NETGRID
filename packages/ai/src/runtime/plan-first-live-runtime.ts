@@ -351,6 +351,9 @@ export function choosePlanFirstLiveAction(
     } else {
       const prepared = prepareCorpTurnPlanner({
         input,
+        ...(options.corpAgendaProbe
+          ? { agendaProbe: options.corpAgendaProbe }
+          : {}),
         ...(actionSet ? { actionSet } : {}),
         context,
         registry,
@@ -524,6 +527,27 @@ export function choosePlanFirstLiveAction(
         )
       : undefined,
   );
+  const probe = options.corpAgendaProbe;
+  if (probe && input.side === "corp") {
+    if (probe.resolution) throw Error("corp_study:duplicate_resolution");
+    if (result.lane === "engine_window") {
+      probe.resolution = { kind: "engine_window" };
+    } else if (turnPlannerCutover) {
+      const { head, lease, continued, replanReason, selectedPlanInstanceId } =
+        turnPlannerCutover;
+      probe.resolution = {
+        kind: "plan",
+        continuation: continued === true,
+        ...(replanReason ? { replan: replanReason } : {}),
+        planId: selectedPlanInstanceId,
+        candidateId: head.candidateId,
+        stepId: result.route.head.stepId,
+        routeKey: lease.routeKey,
+        actionId: result.route.head.actionId,
+        stateVersion: lease.stateIdentity.stateVersion,
+      };
+    }
+  }
   if (result.lane === "plan" && decision.engineCommand) {
     const lease = result.portfolio.turnPlanExecutionLease;
     if (lease?.stateIdentity.stateVersion === input.playerView.stateVersion) {

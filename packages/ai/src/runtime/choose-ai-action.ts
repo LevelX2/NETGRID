@@ -12,6 +12,8 @@ import {
 } from "@netgrid/shared";
 
 export type AiDecisionRuntimeOptions = {
+  /** Private simulator observation. Never supplied to the Runner or used for selection. */
+  corpAgendaProbe?: import("../plans/corp-agenda-probe").CorpAgendaProbe;
   persistTacticalPlanMemory?: boolean;
   /**
    * Explicit comparison/diagnostic gate. Productive Corp decisions default to

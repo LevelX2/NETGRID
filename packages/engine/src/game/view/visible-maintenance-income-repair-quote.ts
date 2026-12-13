@@ -20,7 +20,7 @@ function installedIds(state: GameState, side: "corp" | "runner") {
     : state.corp.servers.flatMap((s) => s.root);
 }
 
-function incomeAbilities(state: GameState, sourceId: string) {
+export function incomeAbilities(state: GameState, sourceId: string) {
   const source = state.cardInstances[sourceId];
   if (!source || !CARD_DEFINITIONS_BY_ID[source.definitionId]) return [];
   return activatedAbilityBindingsForDefinition(

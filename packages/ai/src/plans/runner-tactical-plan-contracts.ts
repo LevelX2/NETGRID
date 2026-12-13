@@ -150,6 +150,7 @@ export type RunnerRemoteContestSignal = {
   routePreparation?:
     | "release_run_lock"
     | "expose_remote"
+    | "prepare_income_run"
     | "prepare_access_payoff"
     | "search_for_bypass"
     | "targeted_bypass"

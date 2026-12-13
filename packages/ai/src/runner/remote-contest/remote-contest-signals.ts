@@ -1,3 +1,4 @@
+import { prepareRemoteIncomeRun } from "./remote-income-run";
 import { isRemoteServerId } from "@netgrid/shared";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -1117,7 +1118,17 @@ export function buildRunnerRemoteContestSignals({
   const remoteContests = uniqueBy(
     [
       ...uniqueBy(remoteContestDrafts, (signal) => signal.contestId)
-        .map((signal) => {
+        .map((draft) => {
+          const signal =
+            !forgoUnsafeRunCapacity &&
+            !recentSafetyAbort &&
+            !recurringEconomyRunDeferralEvidenceCode &&
+            !runnerRemoteHasKnownIceScheduledForRunnerTurnEndTrash(
+              input,
+              draft.serverId,
+            )
+              ? prepareRemoteIncomeRun(input, candidates, runTargets, draft)
+              : draft;
           const knownAmbush = runnerKnownRemoteAccessDamageAmbushAssessment(
             input,
             signal.serverId,

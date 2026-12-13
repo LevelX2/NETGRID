@@ -118,6 +118,7 @@ import { visibleIceCounterRepairQuote } from "./view/visible-ice-counter-repair-
 import { visibleMaintenanceAccessQuote } from "./view/visible-maintenance-access-quote";
 import { visibleCorpAccessDamagePaymentQuote } from "./view/visible-corp-access-damage-payment-quote";
 import { visibleMaintenancePreparationQuote } from "./view/visible-maintenance-preparation-quote";
+import { bindRunnerIncomeRunPreparation } from "./view/runner-income-run-preparation";
 import { visibleMaintenanceIncomeRepairQuote } from "./view/visible-maintenance-income-repair-quote";
 import { visibleIceMaintenanceRepairQuote } from "./view/visible-ice-maintenance-repair-quote";
 import { maintenanceAccessProtectionActions } from "./access/maintenance-access-protection";
@@ -548,6 +549,20 @@ export function buildLegalActions(
   side: Side,
 ): LegalAction[] {
   const actions = buildLegalActionsUnchecked(host, side);
+  if (side === "runner") {
+    bindRunnerIncomeRunPreparation(
+      host.state,
+      actions,
+      (projected) => {
+        if (!defaultHostFactory)
+          throw Error("income_run_preparation_host_missing");
+        return buildRunnerMainActions(
+          defaultHostFactory(projected).hosts.runnerMainActionGenerationHost(),
+        );
+      },
+      projectCurrentActivatedAbilityForQuote,
+    );
+  }
   // Change payment instructions only while the Runner can actually act;
   // mandatory choices and the Corp's reaction windows retain their ownership.
   if (

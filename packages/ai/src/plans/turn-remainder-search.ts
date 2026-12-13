@@ -1234,10 +1234,9 @@ function compareOffers(
   );
 }
 
-function compareLines(
+export function compareTurnLinePriorities(
   left: TurnRemainderSearchLine,
   right: TurnRemainderSearchLine,
-  registry: TurnPlanEvaluationRegistry,
 ): number {
   const sameRootPreference =
     left.rootPlanInstanceId === right.rootPlanInstanceId
@@ -1249,7 +1248,17 @@ function compareLines(
     right.priorityCoverage.satisfiedObligationIds.length -
       left.priorityCoverage.satisfiedObligationIds.length ||
     priorityRank(left.priorityClass) - priorityRank(right.priorityClass) ||
-    sameRootPreference ||
+    sameRootPreference
+  );
+}
+
+function compareLines(
+  left: TurnRemainderSearchLine,
+  right: TurnRemainderSearchLine,
+  registry: TurnPlanEvaluationRegistry,
+): number {
+  return (
+    compareTurnLinePriorities(left, right) ||
     scalarEvaluation(right.evaluationValues, registry) -
       scalarEvaluation(left.evaluationValues, registry) ||
     (right.moduleCandidatePreferenceRank ?? 0) -
