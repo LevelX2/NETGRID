@@ -1,3 +1,4 @@
+import { observeStrategySearch } from "./corp-strategy-probe";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
 import type { ScoreState } from "./corp-core-plan-contracts";
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
@@ -505,6 +506,12 @@ export function prepareCorpTurnPlanner(params: {
       );
       const selectedLine = liveHeadLine ?? selectedSearchLine;
       if (params.agendaProbe && samples && headLines) {
+        if (params.agendaProbe.strategy)
+          params.agendaProbe.strategy.search = observeStrategySearch(
+            headRecords,
+            search,
+            input.playerView.stateVersion,
+          );
         observeCorpAgendaSearch({
           probe: params.agendaProbe,
           input,
