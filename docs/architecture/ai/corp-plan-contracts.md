@@ -107,8 +107,20 @@ erneut. Die Auszahlung bleibt verfügbar.
   Einkommen oder bei mehreren Agenden im HQ eine Rückführung mit Auszahlung.
   Erwartete Gewinne finanzieren keine aktuellen Aktionen.
 - `corp.score_agenda` darf bei dieser Liste höchstens zwei ungeschützte
-  Marken für eine passende kurze Agenda vorbereiten. Der Plan wird nach
-  jeder Aktion neu geprüft. Bei kurzen Agenden im erkannten Schnellwertungsplan
+  Marken für eine passende kurze Agenda vorbereiten. Ein sicheres Fort
+  hat Vorrang. Fehlt es, darf die Korp eine kostenlos installierbare und
+  kostenlos rezzbare Quelle in einem neuen Fort einbauen und im selben
+  Zug beide Marken darauflegen. Die Engine-Projektion muss die Quelle
+  im neuen Fort bestätigen. Die Korp reserviert die nächste Mietzahlung,
+  den zentralen Schutz und den letzten Fortschritt. Für den Folgezug
+  müssen Installation, Transfer und letzter Fortschritt in die verfügbaren
+  Aktionen passen. Ohne passende Agenda im HQ entfällt dieser Aufbau.
+  Der Plan wird nach jeder Aktion neu geprüft.
+- Auch bei drohendem Spielverlust durch einen Diebstahl darf die Korp
+  die Marken vorbereiten. Die Agenda bleibt dabei im HQ, dessen
+  Zugriffsrisiko fortbesteht. Erst ein vollständig ausführbarer Abschluss
+  im selben Zug erlaubt die Übergabe aus der ungeschützten Quelle.
+  Bei kurzen Agenden im erkannten Schnellwertungsplan
   darf der Transfer in ein anderes Fort eine reguläre Entwicklung einbeziehen,
   falls Klicks, Kosten und Zeitpunkt reichen. Wurde die Quelle inzwischen
   zerstört, muss die KI die Wertung neu planen.
@@ -610,9 +622,10 @@ diese Prüfung weder ersetzen noch für Operationen verschärfen.
 
 Eine bereits gefüllte Counterbank darf einen vollständig finanzierten Score
 im aktuellen Corp-Zug auch dann bedienen, wenn ihr Remote im nächsten
-Runner-Zug erreichbar wäre. Die Schutzprüfung bleibt Voraussetzung für den
-Aufbau der Bank; sie darf den unmittelbar ausführbaren Verbrauch nicht
-verwerfen. Eine installierte, mit derselben Bank abschließbare Agenda hat
+Runner-Zug erreichbar wäre. Für den Aufbau prüft die Korp den Schutz der Bank.
+Die [begrenzte Vorbereitung von Panzer Division](#deckstrategie-für-finanzierte-wertungsforts-und-markentransfer)
+ist die einzige Ausnahme. Der Schutz der Bank ist für den unmittelbar
+ausführbaren Verbrauch unerheblich. Eine installierte, mit derselben Bank abschließbare Agenda hat
 Vorrang vor einer weiteren Installation, die dieselben Counter beansprucht.
 Ausgenommen ist ein neuer sofortiger Spielsieg, wenn die vorhandenen Ziele
 nicht terminal sind. Alle passenden installierten Ziele werden mit ihrer
