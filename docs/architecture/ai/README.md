@@ -1,6 +1,6 @@
 # AI-Architektur
 
-Stand: 2026-12-07
+Stand: 2026-12-13
 
 Diese Karte führt vom aktuellen Entscheidungspfad und Planowner zu Code und
 maßgeblichem Vertrag. Implementierungsprozesse und historische Reviewstände
@@ -267,6 +267,7 @@ fachliche Idee steht ausdrücklich als offen in den Ownerverträgen.
 
 ## Weitere aktuelle Referenzen
 
+- [Umsetzungsstrategie für eine lernende KI](learned-evaluation.md) führt vom Datencheck über den Corp-Pilot bis zum kontrollierten Spielstärkevergleich. Das Vorhaben ist in Planung.
 - [R&D-Zugriffsgedächtnis](rnd-access-memory.md): geordnete side-sichere Erinnerung.
 - [Simulations- und Evidenzmatrix](simulation-test-matrix.md): passende Nachweise.
 - [Arbeitsboard](../../activities/README.md): aktueller Umsetzungsauftrag.
