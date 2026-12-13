@@ -313,9 +313,16 @@ Ablegen einer Nichtagenda keinen Agendaplatz. Der Score-Owner darf dann einen
 ausdrücklich risikobehafteten, Engine-gequoteten Abschluss spätestens im
 nächsten Corp-Zug beginnen. Dafür benötigt er einen vorhandenen leeren Remote
 mit gequoteter ICE-Interaktion, vollständige Score- und Aktionsreserven und
-eine vollständige aktuelle Defense-Quote, deren Schutzziel auch durch weitere
-Credits oder Aktionen nicht erreichbar ist. Gehaltene installierbare ICE,
-unbekannte Quotes, unmittelbare oder kombinierte Diebstahlsiege und die
+eine vollständige Defense-Quote für das Runnerfenster nach genau dieser
+Installation. Die Quote muss zur Action und StateVersion gehören. Ihr
+Schutzziel darf auch durch weitere Credits oder Aktionen nicht erreichbar
+sein. Die Bewertung des aktuellen Bretts dient der Vorbereitung und kann
+eine offene Runnerentscheidung nach dem Einbau nicht auflösen. Bleibt
+etwa ein Ersatzteilhandel am Zugbeginn offen oder ist die Rez-Suche
+unvollständig, entfällt diese freiwillige Ausnahme. Die eigenständigen
+Fristen bei knappem R&D und erzwungenem Agendaabwurf bleiben bestehen.
+Gehaltene installierbare ICE, unbekannte Quotes, unmittelbare oder
+kombinierte Diebstahlsiege und die
 bestehende Remote-Reifeprüfung sperren diesen Versuch. Die Quote bleibt als
 ungeschützt ausgewiesen; sie wird nicht nachträglich zu sicherem Schutz erklärt.
 Bereits geschützte Geschwisterrouten erhalten unter demselben HQ-Druck ebenfalls
