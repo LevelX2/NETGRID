@@ -20,11 +20,6 @@
   background: var(--panel);
   padding: 4px 8px;
 }
-.fortNav .fortRunLink {
-  color: var(--runner);
-  max-width: 100%;
-  white-space: normal;
-}
 .fortScroller {
   overflow-x: auto;
   scrollbar-width: thin;
@@ -338,7 +333,6 @@
     flex-basis: calc(50% - 3px);
   }
   .fortNav select,
-  .fortNav button.button,
   .fortExpand.button {
     min-height: 42px;
   }

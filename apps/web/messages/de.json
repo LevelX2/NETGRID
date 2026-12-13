@@ -1902,6 +1902,7 @@
       "visibleIce": "Sichtbares ICE",
       "hiddenIce": "Verdecktes ICE",
       "moveWindow": "Run-Fenster verschieben",
+      "jumpToFort": "Zur Run-Position bei {fort} springen",
       "runOn": "Run auf {server}",
       "step": {
         "target": "Ziel",

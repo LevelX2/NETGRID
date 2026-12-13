@@ -137,8 +137,10 @@ Aus Korp-Sicht schließen die Forts unten bündig ab. Fortname, Kartenanzahl
 und Einklappknopf stehen unter dem Fortinhalt. Aus Runner-Sicht sind die
 Forts oben bündig und die Bedienelemente stehen über dem Inhalt.
 Bei Überbreite bleibt der Anfang der Reihe erreichbar. Nur wenn die Reihe
-horizontal scrollbar ist, erscheint „Fort anzeigen“. Der Rücksprung zum
-laufenden Run bleibt unabhängig davon verfügbar.
+horizontal scrollbar ist, erscheint „Fort anzeigen“. Der Fortname im
+Run-Fenster führt per Klick oder Tastatur zurück zum aktuellen ICE oder
+zum Root des angegriffenen Forts. Die übrige Kopfzeile des schwebenden
+Fensters bleibt zum Verschieben nutzbar.
 Bei verändertem Ziel oder ICE-Index rückt die aktuelle Position ins Bild.
 
 Im aktiven Spiel zeigt die Spielmatte dem Runner vor einem Run den
