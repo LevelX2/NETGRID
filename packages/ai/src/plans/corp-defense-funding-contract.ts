@@ -69,7 +69,9 @@ export function corpGenericDefensePriorityClass(
   if (
     genericSignals.some(
       (signal) =>
-        (signal.serverId === "hq" || signal.serverId === "rd") &&
+        (signal.serverId === "hq" ||
+          signal.serverId === "rd" ||
+          signal.installedAccessReceiver !== undefined) &&
         signal.value > 8,
     )
   )

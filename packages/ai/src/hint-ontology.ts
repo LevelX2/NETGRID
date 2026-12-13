@@ -747,7 +747,7 @@ export type AiHintStructuredEffect = {
   storedAccessLimit?: {
     capabilityId: number;
     maximum: number;
-    cost: "trash_source";
+    upgradeAccess: "source_only";
   };
   rootToHqRescue?: {
     capabilityId: number;
@@ -1562,9 +1562,10 @@ function validateEffects(
         Number(limit.capabilityId) <= 0 ||
         !Number.isSafeInteger(limit.maximum) ||
         Number(limit.maximum) < 1 ||
-        limit.cost !== "trash_source" ||
+        limit.upgradeAccess !== "source_only" ||
+        effect.finite !== false ||
         effect.kind !== "remote_protection" ||
-        effect.scope !== "central" ||
+        effect.scope !== "fort" ||
         effect.timing !== "after_successful_run" ||
         effect.target !== "access.corp_stored_access_limit"
       )
@@ -1573,7 +1574,7 @@ function validateEffects(
           "error",
           "invalid_shape",
           `${effectPath}.storedAccessLimit`,
-          "Expected a bound positive stored-access ceiling paid by source trash.",
+          "Expected a positive fort access ceiling and source-only upgrade access.",
         );
     }
     if (effect.rootToHqRescue !== undefined) {

@@ -35,7 +35,6 @@
 }
 .fortColumns .serverRow.columns {
   flex-wrap: nowrap;
-  justify-content: safe center;
   align-items: flex-start;
   gap: 10px;
 }
@@ -159,6 +158,10 @@
   flex: 1 1 auto;
   padding: 2px;
 }
+.fortColumns[data-viewer="corp"] .serverRow.columns {
+  align-items: flex-end;
+}
+.fortColumns[data-viewer="corp"] .server .serverLayout,
 .fortColumns[data-viewer="corp"] .server .pairedServerLanes,
 .fortColumns[data-viewer="corp"] .iceLane .iceStack {
   flex-direction: column-reverse;
@@ -209,6 +212,14 @@
 }
 .fortColumns .iceLane .cardTitle {
   font-size: clamp(10px, calc(12px * var(--lane-card-scale)), 18px);
+}
+/* The rotated ICE image has its rez cost in the upper left corner. */
+.fortColumns .iceLane .cardPositionBadge {
+  left: auto;
+  right: calc(-5px * var(--lane-card-scale, 1));
+}
+.fortColumns .iceLane .cardViewMarker {
+  top: calc(20px * var(--lane-card-scale, 1));
 }
 .fortColumns .iceLane .runPositionMarker {
   top: 4px;

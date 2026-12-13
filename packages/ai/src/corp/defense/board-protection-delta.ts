@@ -20,6 +20,7 @@ export function assessCorpBoardProtectionDelta(
     | "whole_board"
     | "swap_active_layers"
     | "reserve_outer_layer"
+    | "reserve_inner_layer"
     | { before: number; after: number } = "whole_board",
 ): { known: true; gain: number } | { known: false; reason: string } {
   const remaining =
@@ -65,21 +66,25 @@ export function assessCorpBoardProtectionDelta(
           ? after.ice[i]?.rezzed === true
           : ice.rezzed === false && sameStructure(ice, after.ice[i]),
       );
-    // For an optional outer reserve install, leave the same inactive ICE
-    // down on both paths. Retain all live receivers and their Engine values.
+    // Service Bay adds the innermost layer. A scored reserve adds the
+    // outermost one. Keep identical inactive ICE down on both paths while
+    // comparing every active receiver at its new Engine-quoted position.
+    const inner = comparisonScope === "reserve_inner_layer";
     const activeReserve =
-      comparisonScope === "reserve_outer_layer" &&
+      (inner || comparisonScope === "reserve_outer_layer") &&
       !input.playerView.run &&
       before.id === targetServerId &&
       after.ice.length === before.ice.length + 1 &&
-      after.ice.at(-1)?.rezzed === true &&
-      before.ice.every(
-        (ice, i) =>
-          ice.instanceId === after.ice[i]?.instanceId &&
-          ice.rezzed === after.ice[i]?.rezzed &&
+      after.ice.at(inner ? 0 : -1)?.rezzed === true &&
+      before.ice.every((ice, i) => {
+        const retained = after.ice[inner ? i + 1 : i];
+        return (
+          ice.instanceId === retained?.instanceId &&
+          ice.rezzed === retained.rezzed &&
           (ice.rezzed === true ||
-            (ice.rezzed === false && sameStructure(ice, after.ice[i]))),
-      );
+            (ice.rezzed === false && sameStructure(ice, retained)))
+        );
+      });
     const activeOnly = activeSwap || activeReserve;
     if (
       !activeOnly &&

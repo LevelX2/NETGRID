@@ -42,6 +42,7 @@ import {
 import { archivesHasVisibleKnownAgenda } from "../../runtime/visible-server-agenda-facts";
 import { corpFastAdvanceRace } from "./visible-free-break";
 import { corpScoreFundingMilestone } from "../score/corp-score-funding";
+import { scoreQuotedResourceCost } from "../score/score-quoted-resource-cost";
 import { corpScorePriorityClass } from "../score/corp-score-priority";
 import {
   compareCorpScoreProtectionProjects,
@@ -87,7 +88,6 @@ import {
 import { corpRootToHqSignal } from "./root-to-hq";
 import {
   isStoredAccessLimitSource,
-  storedAccessLimitSignal,
   storedAccessLimitPreparationSignal,
 } from "./stored-access-limit";
 import { corpTraceStartBoostSignal } from "./trace-start-boost";
@@ -108,6 +108,7 @@ import {
   corpResidentCentralDefenseHqHoldState,
   corpResidentDefenseDrawAttempt,
 } from "./defense-memory";
+import { currentCorpPlaybook } from "../../corp-deck-playbook";
 import { financedScoreIce } from "./financed-score-ice";
 import {
   corpIceRezSupportOperationSignal,
@@ -118,6 +119,7 @@ import {
 
 export function buildCorpDefenseNeeds({
   input,
+  financedSearch,
   terminalRezReserveSignals,
   candidates,
   scoreProjects,
@@ -137,6 +139,7 @@ export function buildCorpDefenseNeeds({
   runRedirectDefenseChoice,
 }: {
   input: AiDecisionInput;
+  financedSearch: boolean;
   terminalRezReserveSignals: CorpGenericDefenseSignal[];
   candidates: readonly ActionSemanticCandidate[];
   scoreProjects: CorpScoreProjectSignal[];
@@ -479,8 +482,44 @@ export function buildCorpDefenseNeeds({
             (serverId === "hq" || serverId === "rd")
               ? centralDefenseAllocation.evidence[serverId].threat
               : undefined;
-          // Defer speculative funding only. Productive current defenses and
-          // terminal pressure retain their independent claims.
+          // Funding a full-price central rez over several turns can wait for
+          // a single funded search. Preserve current stops and terminal defense.
+          if (
+            financedSearch &&
+            (serverId === "hq" || serverId === "rd") &&
+            route.disposition === "funding_only" &&
+            route.rezFundingGap > input.playerView.own.clicks &&
+            targetCentralThreat !== undefined &&
+            targetCentralThreat !== "terminal"
+          )
+            return [];
+          // On the last click a funded agenda also frees one HQ slot. An
+          // unrezzable first layer cannot stop the imminent access.
+          if (
+            (route.progressKind === "agenda_capacity_defense_conversion" ||
+              route.disposition === "funding_only") &&
+            route.rezFundingGap > 0 &&
+            input.playerView.own.clicks === 1 &&
+            input.playerView.own.agendaPoints === 0 &&
+            targetCentralThreat !== undefined &&
+            targetCentralThreat !== "terminal" &&
+            currentCorpPlaybook(input)?.opening === "protected_score" &&
+            scoreProjects.some((project) => {
+              const protection = project.protectionNeed?.baseline;
+              return (
+                project.phase === "install_agenda" &&
+                project.feasible &&
+                !project.fundingGap &&
+                project.serverId &&
+                isRemoteServerId(project.serverId) &&
+                protection?.knowledge === "known" &&
+                protection.protection.runnerAccessSuccessProbability
+                  .numerator === 0 &&
+                corpScoreProtectionIsSatisfied(input, project)
+              );
+            })
+          )
+            return [];
           if (
             (serverId === "hq" || serverId === "rd") &&
             route.disposition === "funding_only" &&
@@ -733,7 +772,6 @@ export function buildCorpDefenseNeeds({
         corpEncounterAugmentationSignal(input, candidates),
         corpRootToHqSignal(input, candidates),
         corpIceReserveChoiceSignal(input, candidates),
-        storedAccessLimitSignal(input, candidates),
       ].filter((s): s is CorpGenericDefenseSignal => s !== undefined),
       ...corpRestrictedRezDefenseSignals(input, scoreProjects),
       ...defenseDrawSignals,
@@ -1193,6 +1231,34 @@ export function buildCorpDefenseProtectionSignals({
       // In the reviewed single-ICE list a speculative search for another
       // copy cannot claim the draw. Current direct defense is still evaluated.
       if (!need || corpFastAdvanceRace(input)) return [];
+      // An unknown ICE draw must not spend the last clicks of an installed
+      // agenda's funded closeout. Compare the whole path, including its head.
+      if (
+        scoreProjects.some((project) => {
+          if (
+            project.phase !== "advance_agenda" ||
+            !project.feasible ||
+            !project.sameTurnCloseout ||
+            !project.sameTurnConversionResourceCost
+          )
+            return false;
+          const cost = scoreQuotedResourceCost(project, input);
+          return (
+            cost !== undefined &&
+            cost.credits <= input.playerView.own.credits &&
+            cost.clicks <= input.playerView.own.clicks &&
+            cost.clicks > need.remainingActionCapacity &&
+            input.legalActions.some(
+              (head) =>
+                head.type === "advance_card" &&
+                head.source === project.agendaInstanceId &&
+                head.expiresAtStateVersion === input.playerView.stateVersion &&
+                project.actionIds?.includes(head.actionId),
+            )
+          );
+        })
+      )
+        return [];
       // The exact funded winning install removes this draw's agenda target
       // without increasing total exposure. Drawing unknown protection for the
       // vacated central is no longer an independent survival obligation.

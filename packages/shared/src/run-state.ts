@@ -141,12 +141,11 @@ export type RunState = {
   };
   corpHqBeforeAccessDecidedSourceIds?: CardInstanceId[];
   corpRootToHqDecidedSourceIds?: CardInstanceId[];
-  corpStoredAccessLimitDecidedSourceIds?: CardInstanceId[];
   storedAccessLimits?: Array<{
     runId: RunId;
     sourceCardInstanceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
-    serverId: "hq" | "rd";
+    serverId: Exclude<ServerId, "new_remote" | "archives">;
     maximum: number;
   }>;
   storedCardsAccessed?: Partial<Record<"hq" | "rd", number>>;

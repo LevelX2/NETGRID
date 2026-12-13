@@ -13336,7 +13336,7 @@
             {
               "cardId": 1234,
               "title": "One at a Time",
-              "role": "Caps accesses to stored cards in HQ or R&D at one for a single run."
+              "role": "Limits each run to one card from the fort’s contents and shields its other installed upgrades."
             }
           ],
           "pilotingTips": [
@@ -13346,7 +13346,7 @@
           ],
           "weaknesses": [
             "Tag avoidance and damage prevention can defuse the attack. Keep a scoring route open.",
-            "One at a Time protects stored cards. The Runner can still access upgrades in the root."
+            "The Runner can still steal an agenda and trash One at a Time. Other upgrades become accessible on the next run."
           ]
         },
         "de": {
@@ -13386,7 +13386,7 @@
             {
               "cardId": 1234,
               "title": "One at a Time",
-              "role": "Begrenzt für einen Run die Zugriffe auf gespeicherte Karten in HQ oder F&E auf höchstens einen."
+              "role": "Begrenzt den Zugriff pro Run auf eine Karte aus dem Inhalt des Forts und schützt die übrigen installierten Upgrades."
             }
           ],
           "pilotingTips": [
@@ -13396,7 +13396,7 @@
           ],
           "weaknesses": [
             "Tagvermeidung und Schadensschutz können den ganzen Angriff entschärfen. Halte den Weg zum Punktesieg offen.",
-            "Einzelabfertigung schützt die gespeicherten Karten. Der Runner kann weiterhin auf die Upgrades in der Wurzel zugreifen."
+            "Der Runner kann weiterhin eine Agenda stehlen und Einzelabfertigung trashen. Erst im nächsten Run sind die anderen Upgrades wieder erreichbar."
           ]
         }
       }

@@ -57421,15 +57421,31 @@
     {
       "cardId": 723,
       "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:e49ec46b0798894f",
-      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:f255f3c681027032",
       "hint": {
         "cardId": 723,
         "side": "corp",
         "cardType": "asset",
         "aiSupportStatus": "ai_supported",
         "roles": ["draw", "asset", "ambush", "net_damage", "hidden_zone"],
-        "planRoles": [],
+        "planRoles": ["remote_asset_trap"],
         "valueHints": { "damage": 3 },
+        "strategyAnchors": ["corp.ambush_bluff"],
+        "lineSupport": ["corp.ambush_bluff"],
+        "strategySupportPairs": [
+          {
+            "strategyId": "corp.ambush_bluff",
+            "role": "punish_payoff",
+            "roleDetail": "access_net_damage_payoff",
+            "evidence": [
+              "access.corp_net_damage_ambush",
+              "access.punish",
+              "remote.ambush"
+            ],
+            "confidence": "high",
+            "rationale": "An installed shipment threatens paid net damage on access. Using its draw ability consumes the concealed threat."
+          }
+        ],
         "actionCapabilitySemantics": [
           {
             "capabilityKey": "abilities_activated_corp_main_draw_cards",
@@ -57515,7 +57531,8 @@
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,
-          "strategyCovered": false
+          "strategyCovered": true,
+          "confidence": "high"
         },
         "scenarioRefs": [
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
@@ -61867,7 +61884,7 @@
     },
     {
       "cardId": 1234,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:734c7c147fb69cc8",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:3a7e48f26183ca4e",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
       "hint": {
         "cardId": 1234,
@@ -61880,31 +61897,28 @@
         "effects": [
           {
             "kind": "remote_protection",
-            "scope": "central",
+            "scope": "fort",
             "timing": "after_successful_run",
             "target": "access.corp_stored_access_limit",
             "resource": "cards",
             "amountKind": "dynamic",
-            "finite": true,
+            "finite": false,
             "storedAccessLimit": {
               "capabilityId": 935,
               "maximum": 1,
-              "cost": "trash_source"
+              "upgradeAccess": "source_only"
             }
           }
         ],
-        "functionSignals": [
-          "access.corp_stored_access_limit",
-          "risk.self_trash"
-        ],
+        "functionSignals": ["access.corp_stored_access_limit"],
         "actionTacticSignals": [
           "effect:remote_protection",
-          "effect_scope:central",
+          "effect_scope:fort",
           "effect_timing:after_successful_run"
         ],
         "conditions": [{ "kind": "requires_successful_run" }],
-        "costProfile": { "credits": 1 },
-        "riskTags": ["install_restriction", "successful_run", "self_trash"],
+        "costProfile": { "credits": 3 },
+        "riskTags": ["install_restriction", "successful_run"],
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,
@@ -61914,13 +61928,12 @@
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
         "requiredMechanics": [
-          "install_restriction",
+          "protect_other_upgrades",
           "rez_card",
           "stored_access_limit",
           "subtype_access_control",
           "successful_run_trigger",
-          "trash_on_access",
-          "trash_source"
+          "trash_on_access"
         ]
       }
     },

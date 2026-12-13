@@ -185,9 +185,6 @@ describe("card-choice language and compulsory selection audit", () => {
                       creditCost: 1,
                       sourceCardInstanceId: "prompt-source",
                       maintenanceSourceCardId: "prompt-source",
-                      ...(presentationKey === "corp_stored_access_limit"
-                        ? { targetServerId: "hq" as const }
-                        : {}),
                     },
                   },
                 ],

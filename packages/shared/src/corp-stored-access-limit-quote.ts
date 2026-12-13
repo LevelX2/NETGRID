@@ -1,19 +1,18 @@
+import { isRemoteServerId, type ServerId } from "./server-ids";
 import type { CardDefinitionId, RunId } from "./identifiers";
 
 export type CorpStoredAccessLimitQuote = {
   schemaVersion: "corp-stored-access-limit-v1";
   visibility: "corp_private";
   assumption: "same_board_before_access_without_new_responses";
-  context: "install" | "rez" | "resolve";
+  context: "install" | "rez";
   actionId: string;
   stateVersion: number;
   runId: RunId | null;
-  choiceId: string | null;
-  optionId: "use" | null;
   sourceId: string;
   sourceDefinitionId: CardDefinitionId;
   capabilityId: number;
-  serverId: "hq" | "rd";
+  serverId: Exclude<ServerId, "archives">;
   maximum: number;
 } & (
   | { complete: false; reason: string }
@@ -25,6 +24,8 @@ export type CorpStoredAccessLimitQuote = {
       creditsAfterPreparation: number;
       beforeStoredAccesses: number;
       afterStoredAccesses: number;
+      protectedUpgrades: number;
+      upgradesWithAccessEffects: number;
     }
 );
 
@@ -36,8 +37,6 @@ const baseKeys = [
   "actionId",
   "stateVersion",
   "runId",
-  "choiceId",
-  "optionId",
   "sourceId",
   "sourceDefinitionId",
   "capabilityId",
@@ -52,6 +51,8 @@ const valueKeys = [
   "creditsAfterPreparation",
   "beforeStoredAccesses",
   "afterStoredAccesses",
+  "protectedUpgrades",
+  "upgradesWithAccessEffects",
 ] as const;
 const natural = (x: unknown) => Number.isSafeInteger(x) && Number(x) >= 0;
 const text = (x: unknown) => typeof x === "string" && x.length > 0;
@@ -66,20 +67,21 @@ export function readCorpStoredAccessLimitQuote(
     q.schemaVersion !== "corp-stored-access-limit-v1" ||
     q.visibility !== "corp_private" ||
     q.assumption !== "same_board_before_access_without_new_responses" ||
-    !["install", "rez", "resolve"].includes(String(q.context)) ||
+    (q.context !== "install" && q.context !== "rez") ||
     !text(q.actionId) ||
     !natural(q.stateVersion) ||
     !(q.runId === null || natural(q.runId)) ||
-    !(q.choiceId === null || text(q.choiceId)) ||
-    (q.context === "resolve"
-      ? q.optionId !== "use" || !text(q.choiceId) || q.runId === null
-      : q.optionId !== null || q.choiceId !== null) ||
     !text(q.sourceId) ||
     !natural(q.sourceDefinitionId) ||
     Number(q.sourceDefinitionId) < 1 ||
     !natural(q.capabilityId) ||
     Number(q.capabilityId) < 1 ||
-    !["hq", "rd"].includes(String(q.serverId)) ||
+    !(
+      q.serverId === "hq" ||
+      q.serverId === "rd" ||
+      isRemoteServerId(q.serverId) ||
+      (q.context === "install" && q.serverId === "new_remote")
+    ) ||
     !natural(q.maximum) ||
     Number(q.maximum) < 1
   )
@@ -95,6 +97,13 @@ export function readCorpStoredAccessLimitQuote(
     Object.keys(q).some((k) => !keys.includes(k))
   )
     return;
-  if (q.complete === true && valueKeys.some((k) => !natural(q[k]))) return;
+  if (
+    q.complete === true &&
+    (valueKeys.some((k) => !natural(q[k])) ||
+      Number(q.upgradesWithAccessEffects) > Number(q.protectedUpgrades) ||
+      q.afterStoredAccesses !==
+        Math.min(Number(q.beforeStoredAccesses), Number(q.maximum)))
+  )
+    return;
   return value as CorpStoredAccessLimitQuote;
 }

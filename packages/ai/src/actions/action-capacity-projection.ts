@@ -1,9 +1,34 @@
-import type { LegalAction } from "@netgrid/shared";
+import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import { actionMatchesCurrentDecision } from "./current-legal-action";
 import type {
   ActionCapacityProjection,
   ActionCapacityRestriction,
   ActionSemanticCandidate,
 } from "../action-semantic-candidate-types";
+
+// Only actions in the live program-install grant belong to the sequence.
+// The event opening the grant and ordinary installations remain separate.
+export function isCurrentProgramInstallGrantAction(
+  input: AiDecisionInput,
+  action: LegalAction | undefined,
+): boolean {
+  return (
+    input.side === "runner" &&
+    actionMatchesCurrentDecision(input, action) &&
+    action.payload?.actionCapacityRestriction === "program_install_only" &&
+    action.payload?.actionCapacityAllowedActionType === "install_card" &&
+    action.payload?.actionCapacityAllowedCardType === "program" &&
+    action.payload?.actionCapacityReliability === "guaranteed" &&
+    action.payload?.restrictedActionGrantActionType === "install_card" &&
+    action.payload?.restrictedActionGrantCostProfile ===
+      "temporary_credit_bundle" &&
+    typeof action.payload?.restrictedActionGrantRemainingActions === "number" &&
+    Number.isSafeInteger(
+      action.payload.restrictedActionGrantRemainingActions,
+    ) &&
+    action.payload.restrictedActionGrantRemainingActions > 0
+  );
+}
 
 export function applyActionCapacityProjection(
   candidate: ActionSemanticCandidate,

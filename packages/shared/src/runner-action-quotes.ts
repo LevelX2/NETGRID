@@ -3,7 +3,7 @@ import type {
   RUNNER_RECYCLE_DRAW_PROJECTION_SCHEMA_VERSION,
 } from "./action-payload";
 import type { RunId, CardInstanceId } from "./identifiers";
-import type { ServerId } from "./server-ids";
+import type { RemoteServerId, ServerId } from "./server-ids";
 
 /** Actor-private assessment of one conditional run. Only the current action is addressable. */
 export type RunnerReserveRunQuote = {
@@ -13,15 +13,25 @@ export type RunnerReserveRunQuote = {
   optionId: string;
   targetId: CardInstanceId;
   frameVersion: number;
-  eventId: CardInstanceId;
-  serverId: "hq" | "rd";
-  accessDepth: number;
-  multiaccess: boolean;
   terminalRemote: boolean;
   reachable: boolean;
   funded: boolean;
   positiveValue: boolean;
-};
+} & (
+  | {
+      kind: "central_multiaccess";
+      eventId: CardInstanceId;
+      serverId: "hq" | "rd";
+      accessDepth: number;
+      multiaccess: boolean;
+    }
+  | {
+      kind: "remote_contest";
+      serverId: RemoteServerId;
+      remainingAfterInstall: number;
+      remainingAfterKeep: number;
+    }
+);
 
 /** Runner-private binding of a mandatory, currently active run replacement. */
 export type RunnerSuccessfulRunFortIceTrashQuote = {

@@ -1,5 +1,8 @@
+import { deckTactic } from "../../deck-tactics";
+import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
 import { assessCorpBoardProtectionDelta } from "./board-protection-delta";
-import type { AiDecisionInput } from "@netgrid/shared";
+import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
+import { corpFundedCentralProtectionReserve } from "./corp-server-protection-reserve";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { currentRootRezPreparationFacts } from "../../actions/root-rez-preparation-facts";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
@@ -18,7 +21,11 @@ export function corpFortSupportRezPreparationSignals(
   scoreProjects: readonly CorpScoreProjectSignal[],
   allocation: CorpCentralDefenseAllocation | undefined,
 ): CorpGenericDefenseSignal[] {
-  return input.legalActions.flatMap((action) => {
+  const tolls = new Map<
+    CorpGenericDefenseSignal,
+    { source: string; priority: number }
+  >();
+  const signals = input.legalActions.flatMap((action) => {
     const facts = currentRootRezPreparationFacts(input, action),
       candidate = candidates.find((c) => c.actionId === action.actionId);
     if (
@@ -36,13 +43,58 @@ export function corpFortSupportRezPreparationSignals(
           : facts.quote.sourceRezCredits)
     )
       return [];
-    return assessCorpFortSupportPreparation(
+    const admitted = assessCorpFortSupportPreparation(
       input,
       action,
       candidate,
       facts,
       scoreProjects,
       allocation,
+    );
+    if (
+      facts.quote.kind === "successful_run_tag_toll" &&
+      facts.quote.stage === "prepare_source_install" &&
+      allocation?.status === "known"
+    ) {
+      const { server } = facts;
+      const central =
+        server.id === "hq" || server.id === "rd"
+          ? allocation.evidence[server.id]
+          : undefined;
+      const decisive = central
+        ? central.threat === "terminal" &&
+          central.expectedAgendaLoss.numerator > 0
+        : server.root.some(
+            (c) =>
+              c.known &&
+              c.type === "agenda" &&
+              c.agendaPoints !== undefined &&
+              c.agendaPoints >=
+                input.playerView.agendaPointsToWin -
+                  input.playerView.opponent.agendaPoints,
+          );
+      const repeat =
+        central?.threat === "acute" &&
+        central.recentSuccessfulAccessRunnerTurns > 0 &&
+        central.expectedAgendaLoss.numerator > 0;
+      for (const signal of admitted)
+        tolls.set(signal, {
+          source: action.source,
+          priority: decisive ? 2 : repeat ? 1 : 0,
+        });
+    }
+    return admitted;
+  });
+  // Unlike another ICE layer, a toll only applies on success. Compare
+  // funded placements of this copy before general central allocation.
+  return signals.filter((signal) => {
+    const current = tolls.get(signal);
+    return (
+      !current ||
+      ![...tolls.values()].some(
+        (other) =>
+          other.source === current.source && other.priority > current.priority,
+      )
     );
   });
 }
@@ -59,6 +111,7 @@ export function assessCorpFortSupportPreparation(
   const { quote: q, server } = facts;
   const installing = q.stage === "prepare_source_install";
   const setupCredits = q.sourceRezCredits + (q.sourceInstallCost?.credits ?? 0);
+  let installedAccessReceiver: CorpGenericDefenseSignal["installedAccessReceiver"];
   let value = 0,
     expense = setupCredits,
     receiverId: string | undefined;
@@ -69,13 +122,46 @@ export function assessCorpFortSupportPreparation(
       (run.attackedServerId !== server.id || run.successful || run.breach)
     )
       return [];
-    const need =
+    const remote = isRemoteServerId(server.id);
+    const agenda =
+      remote && server.root.some((c) => c.known && c.type === "agenda");
+    const central =
       server.id === "rd"
         ? input.playerView.own.stackOrRdCount > 0
-        : server.id === "hq"
-          ? input.playerView.own.gripOrHq.some((c) => c.type === "agenda")
-          : server.root.some((c) => c.known && c.type === "agenda");
-    if (!need || q.creditCost === 0) return [];
+        : server.id === "hq" &&
+          input.playerView.own.gripOrHq.some((c) => c.type === "agenda");
+    const bait =
+      remote && !agenda && deckTactic(input) === "access_traps"
+        ? server.root.find(
+            (c) => c.known && c.type === "asset" && !c.maintenance,
+          )
+        : undefined;
+    if (bait?.definitionId !== undefined) {
+      const effect = projectKnownCorpCardAccessEffect({
+        input,
+        sourceDefinitionId: bait.definitionId,
+        sourceCard: bait,
+      });
+      if (
+        effect.status !== "complete" ||
+        effect.threatValue <= 0 ||
+        !effect.corpCanPayActivation ||
+        !effect.activationCreditCost
+      )
+        return [];
+      // Keep the access payment available after installing and rezzing the toll.
+      expense += effect.activationCreditCost;
+      const restrictedAfterSetup = Math.max(
+        0,
+        (input.playerView.own.installRezOnlyCredits ?? 0) - setupCredits,
+      );
+      if (
+        input.playerView.own.credits - expense - restrictedAfterSetup <
+        corpFundedCentralProtectionReserve(input, action.source)
+      )
+        return [];
+    } else if (!agenda && !central) return [];
+    if (q.creditCost === 0) return [];
     const expiring = run
       ? (run.badPublicityCredits ?? 0) +
         (run.runnerRunTemporaryCredits?.remaining ?? 0)
@@ -83,7 +169,13 @@ export function assessCorpFortSupportPreparation(
     const usefulPrice = Math.max(0, q.creditCost - expiring);
     if (usefulPrice === 0) return [];
     // Conditional access deterrence, not a promise of future tags or a win.
-    value = 110 + Math.min(60, usefulPrice * 20 + q.tags * 5) - expense * 5;
+    const marginalPrice = Math.min(60, usefulPrice * 20 + q.tags * 5);
+    // A breach reaches the installed receiver directly. A central draw may miss.
+    value = 110 + marginalPrice - setupCredits * 5;
+    if (installing && (agenda || bait)) {
+      installedAccessReceiver = agenda ? "agenda" : "funded_trap";
+      value += Math.min(20, marginalPrice);
+    }
     receiverId = server.id;
   } else if (q.kind === "local_ice_rez_discount") {
     const selected = corpPreferredRezDiscountSubtype(input, server, q);
@@ -216,8 +308,11 @@ export function assessCorpFortSupportPreparation(
   return [
     {
       kind: "generic",
-      defenseId: `root-preparation:${action.source}`,
+      defenseId: installing
+        ? `root-preparation:${action.source}:${server.id}`
+        : `root-preparation:${action.source}`,
       serverId: server.id,
+      ...(installedAccessReceiver ? { installedAccessReceiver } : {}),
       phase: installing ? "install_defense_support" : "rez_response",
       sourceDefinitionIds: [q.sourceDefinitionId],
       actionIds: [action.actionId],

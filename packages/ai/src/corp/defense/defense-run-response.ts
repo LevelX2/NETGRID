@@ -5,11 +5,16 @@ import {
 import { corpIceRezReservePreparationAssessment } from "./ice-rez-reserve-preparation";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  isRemoteServerId,
   type AiDecisionInput,
   type VisibleCard,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
-import { scoredIncomeAvailable, termBudget } from "../../corp-deck-playbook";
+import {
+  currentCorpPlaybook,
+  scoredIncomeAvailable,
+  termBudget,
+} from "../../corp-deck-playbook";
 import { actionHasConditionalDefenseFollowupQuotePayload } from "../../actions/conditional-defense-followup-quote";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
@@ -176,6 +181,30 @@ export function corpIceRezSupportOperationSignal(
       budget.contracts > 1 &&
       centralEvidence?.threat !== "terminal" &&
       (capacity === undefined || !budget.covered || budget.due > capacity)
+    )
+      return undefined;
+    // A previous access alone is not a reason to commit the last development
+    // credit to a second lease once the agenda has left the central.
+    if (
+      budget.contracts > 1 &&
+      budget.creditsAfter === 0 &&
+      centralEvidence?.threat === "none" &&
+      centralEvidence.expectedAgendaLoss.numerator === 0 &&
+      input.playerView.own.agendaPoints > 0 &&
+      currentCorpPlaybook(input)?.reuseFinancedFort &&
+      input.playerView.servers.some(
+        (s) =>
+          isRemoteServerId(s.id) &&
+          s.ice.some((c) => c.rezzed && c.counters?.term) &&
+          s.root.some(
+            (c) =>
+              c.known &&
+              c.type === "agenda" &&
+              input.legalActions.some(
+                (a) => a.type === "advance_card" && a.source === c.instanceId,
+              ),
+          ),
+      )
     )
       return undefined;
     value = 120 + relief * 2 - Math.min(8, quote.finalCredits);
