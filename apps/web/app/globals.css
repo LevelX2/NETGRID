@@ -8624,6 +8624,7 @@ section[data-testid="legal-actions"].cueHighlight {
 .serverRow {
   display: flex;
   flex-wrap: wrap;
+  justify-content: safe center;
   align-items: flex-start;
   gap: 12px;
   min-width: 0;
@@ -13585,6 +13586,7 @@ section[data-testid="legal-actions"].cueHighlight {
 .runnerGripHeapLayout {
   display: flex;
   flex-wrap: wrap;
+  justify-content: safe center;
   width: 100%;
   max-width: 100%;
   gap: 10px;
@@ -17390,6 +17392,7 @@ select,
 .opponentRunnerBoardStrip {
   display: flex;
   flex-wrap: wrap;
+  justify-content: safe center;
   gap: 10px;
   align-items: flex-start;
   margin-bottom: 12px;
@@ -17414,6 +17417,7 @@ select,
   flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
+  justify-content: safe center;
   align-items: flex-start;
   gap: 10px;
   min-width: 0;

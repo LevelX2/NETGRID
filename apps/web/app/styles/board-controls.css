@@ -15,10 +15,12 @@
 .boardPanel:has(.fortColumns) .opponentRunnerBoardStrip > .runnerRigZone {
   order: 5;
   flex-basis: auto;
+  align-self: center;
 }
 .boardPanel:has(.fortColumns)
   .opponentRunnerBoardStrip
   > .runnerOpponentZonesStrip {
+  display: flex;
   flex-basis: auto;
 }
 .boardPanel:has(.fortColumns) .runnerRigZone .rigGroupsTrack {
