@@ -1,3 +1,4 @@
+import { isCurrentProgramInstallGrantAction } from "../../actions/action-capacity-projection";
 import type { RunnerPlanDomain } from "../../plans/runner-tactical-plan-contracts";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -251,9 +252,7 @@ export function runnerActionDispositions(
       );
       if (
         committedNow.has(candidate.actionId) ||
-        action?.payload?.actionCapacityRestriction !== "program_install_only" ||
-        action.payload?.restrictedActionGrantActionType !== "install_card" ||
-        Number(action.payload?.restrictedActionGrantRemainingActions) <= 0
+        !isCurrentProgramInstallGrantAction(input, action)
       ) {
         continue;
       }

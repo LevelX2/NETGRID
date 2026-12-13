@@ -3120,14 +3120,33 @@ Bewertungen behalten die deterministische Zielreihenfolge. Die Runtime
 verwendet das aktuelle Fortschrittssignal in allen Projektionen desselben
 Entscheidungsframes.
 
-Vor dem Ausspielen von Valu-Pak prüft die Handentwicklung jede
-Kombination gegen die vorhandenen Programme. Zwei Exemplare derselben
-Kartendefinition belegen dabei nur einen Bedarf. Die Bewertung beider
-Exemplare stammt aus demselben Rig und belegt keinen zusätzlichen Nutzen
-nach dem ersten Einbau. Die Suche vergleicht weiter Kombinationen mit
-anderen Programmen. Nach der Folge kann die KI weitere Kopien am dann
-sichtbaren Rig neu bewerten. Eine einzelne dringende Installation bleibt
-zulässig, wenn sie die temporären Credits tatsächlich braucht.
+Vor dem Ausspielen von Valu-Pak prüft die Handentwicklung die möglichen
+Kombinationen. Sie plant pro Kartendefinition höchstens ein Exemplar
+ein. Die Einzelbewertungen aller Kopien beruhen auf demselben Rig
+und belegen keinen zusätzlichen Nutzen nach dem ersten Einbau.
+Die Suche vergleicht weiter Kombinationen mit anderen Programmen.
+Nach der Folge kann die KI weitere Kopien am dann sichtbaren Rig neu
+bewerten. Eine einzelne dringende Installation bleibt zulässig, wenn
+sie die temporären Credits tatsächlich braucht.
+
+Während einer geöffneten Folge gehören die aktuelle Programminstallation,
+ihre Geschwistervarianten und der Abschluss zu
+`runner.develop_board_and_hand`. Die Fortsetzung der Folge, die Einstufung
+ihrer Alternativen und die Verteidigung erkennen die gebundenen Angebote
+über `isCurrentProgramInstallGrantAction`. Die Prüfung bindet Seite,
+Zustandsversion, Zeitpunkt, Installationsart, das Kostenprofil für
+temporäre Credits und die positive Restkapazität. Die Verteidigung
+nimmt diese Angebote weder als eigene Installation noch als abgelehnte
+Alternative auf.
+Sobald das normale Aktionsfenster zurückkehrt, bewertet sie die
+Schutzprogramme wieder selbst. Ein fehlender Plan für eine geöffnete
+Folge bleibt ein Fehler.
+
+`runner-program-bundle.native.test.ts` prüft die freie Entscheidung
+mit zwei gleichen Programmen sowie die Ausführung mit zwei verschiedenen
+Programmen und einer weiteren Kopie. Eine kontrollierte Handvariante
+prüft zusätzlich die Zuständigkeit für eine legal installierbare
+Schutzkarte vor und während der Folge.
 
 Das persistente Funktionsprofil übernimmt Tag-Prävention aus den kanonischen
 strukturierten Hints als eigene funktionale Abdeckung. Dadurch verliert eine

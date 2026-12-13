@@ -1,5 +1,12 @@
 import { afterEach, expect, it } from "vitest";
 import { buildEngineDeck } from "@netgrid/decks";
+import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
+import { nativeStep } from "../evaluation/decision-checkpoints/terminal-score-horizon.native.test-support";
+import {
+  buildAiDecisionInput,
+  type AiDecisionInputWithDeckCapabilities,
+} from "../runtime/ai-decision-input";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { simulateAiGame } from "../simulation";
 import { standardSnapshot } from "./rd-express.test-support";
 import type { AiSimulationAppliedActionCapture } from "./ai-simulation-config";
@@ -33,7 +40,10 @@ function assertRoute({
   input,
   decision,
   legalAction,
-}: AiSimulationAppliedActionCapture) {
+}: Pick<
+  AiSimulationAppliedActionCapture,
+  "input" | "decision" | "legalAction"
+>) {
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(decision).toMatchObject({
     actionId: legalAction.actionId,
@@ -82,7 +92,9 @@ it.each([
       expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
       expect(legalAction.type).toBe("install_card");
       expect(copies.map((c) => c.instanceId)).toContain(legalAction.source);
-      expect(first.stateAfter.runner.rig.programs).toContain(legalAction.source);
+      expect(first.stateAfter.runner.rig.programs).toContain(
+        legalAction.source,
+      );
     } else {
       expect(plan.selectedPlan?.moduleId).toBe("runner.economy");
       expect(legalAction.type).toBe("gain_credit");
@@ -133,4 +145,69 @@ it("installs two distinct programs and closes rather than consuming another copy
   expect(
     steps[4]!.input.legalActions.some((a) => a.type === "gain_credit"),
   ).toBe(true);
+});
+
+it("assigns an unused defense install only to Development during the committed sequence", () => {
+  const start = play(25, 25, 25)[0]!;
+  resetResidentPlanPortfolioMemory();
+  // Controlled variation of the real hand. Joan of Arc is legal in both windows.
+  let state = start.stateBefore;
+  RealEngineFixtureBuilder.forState(state).withRunnerCardInGrip(250);
+  const template: AiDecisionInputWithDeckCapabilities = start.input;
+  let executor: string | undefined;
+  for (const type of [
+    "play_event",
+    "install_card",
+    "install_card",
+    "stop_restricted_action_sequence",
+  ]) {
+    const input = buildAiDecisionInput(state, "runner", {
+      difficulty: template.difficulty,
+      ownDeckSnapshot: template.ownDeckSnapshot!,
+    });
+    const card = input.playerView.own.gripOrHq.find(
+      (c) => c.definitionId === 250,
+    )!;
+    const alternative = input.legalActions.find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === card.instanceId &&
+        a.payload?.runnerProgramTrashBeforeInstall !== true,
+    )!;
+    expect(alternative).toBeDefined();
+    const decision = chooseAiAction(input);
+    const legalAction = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(legalAction.type).toBe(type);
+    const plan = assertRoute({ input, decision, legalAction });
+    expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
+    if (type === "play_event") executor = plan.leafExecutorInstanceId;
+    expect(plan.leafExecutorInstanceId).toBe(executor);
+    const rejected = plan.dispositions.filter(
+      (d) => d.actionId === alternative.actionId,
+    );
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0]).toMatchObject(
+      type === "play_event"
+        ? {
+            ownerModuleId: "runner.defense_and_recovery",
+            evidenceCode:
+              "runner_defense_support_install_deferred_no_current_need_or_constraint",
+          }
+        : {
+            ownerModuleId: "runner.develop_board_and_hand",
+            evidenceCode:
+              "runner_restricted_program_sequence_action_not_next_committed_target",
+          },
+    );
+    state = nativeStep(state, legalAction, decision.selectedChoices);
+    expect(state.runner.grip).toContain(card.instanceId);
+  }
+  expect(state.runner.clicks).toBe(2);
+  expect(
+    state.runner.rig.programs.map(
+      (id) => state.cardInstances[id]!.definitionId,
+    ),
+  ).toEqual([157, 287]);
 });
