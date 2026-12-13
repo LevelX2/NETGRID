@@ -126,6 +126,19 @@ function renderTurn(
   );
 }
 
+it.each(["corp", "runner"] as const)(
+  "marks the Runner tag count in the %s view until the last tag is removed",
+  (side) => {
+    const state = createGameAfterSetup({ seed: "bar-runner-tags" });
+    for (const tags of [0, 1, 3, 0]) {
+      state.runner.tags = tags;
+      const html = renderTurn(state, side);
+      expect(html.match(/data-resource="tags"/g)).toHaveLength(1);
+      expect(html).toContain(`data-resource="tags" data-tagged="${tags !== 0}"`);
+    }
+  },
+);
+
 describe("turn number in player bars and the standalone action panel", () => {
   it("counts each side once across a truncated live event history", () => {
     let state = createGameAfterSetup({ seed: "bar-turn-27" });
