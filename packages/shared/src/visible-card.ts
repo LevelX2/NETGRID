@@ -68,6 +68,13 @@ export type VisibleAgendaStealCostQuote = {
 export type VisibleCard = {
   /** Runner-only effective quote if the Corp takes the public optional encounter augmentation. */
   runnerFutureEncounterAugmentation?: VisibleEffectiveIceRunQuote;
+  /** Corp discard forecast only. Same installed board, optional HQ strength accepted. */
+  corpDiscardHqStrength?: {
+    stateVersion: number;
+    serverId: "hq";
+    assumption: "same_board_accept_strength";
+    quote: VisibleEffectiveIceRunQuote;
+  };
   corpStartIncomeQuote?: CorpStartIncomeQuote;
   /** Engine fact: this installed/scored source can participate in its controller's turn-start ordering. */
   turnStartOrderSide?: Side;
