@@ -1,3 +1,4 @@
+export { minimumCorpIceInstallCredits } from "./game/payment/central-ice-install-floor";
 export { quoteCorpTermPayment } from "./game/corp/term-payment";
 export { selectRunnerReserveInstallations } from "./game/view/runner-reserve-runs";
 export { quoteRunnerDelayedInstallHardware } from "./game/view/runner-delayed-install-hardware-quote";

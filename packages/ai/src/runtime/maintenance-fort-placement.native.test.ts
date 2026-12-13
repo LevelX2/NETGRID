@@ -19,6 +19,7 @@ import {
 import {
   apply,
   applyChoice,
+  putCorpCardOnTopOfRd,
   moveCorpCardCopyToHq,
   moveRunnerCardToGrip,
   moveCorpCardToArchives,
@@ -657,3 +658,77 @@ it("clears HQ with a positional upgrade but keeps central ICE funding until its 
   ).toBe(true);
   expect(control.next.cardInstances[id]!.zone.zone).toBe("hq");
 });
+
+it.each([0, 1])(
+  "checks central ICE placement before an overflow draw with %i credits",
+  (credits) => {
+    const { state, builder } = fixture();
+    state.corp.clicks = 3;
+    builder
+      .withCorpCredits(credits)
+      .withRezzedCorpIceOnServer("hq", 703)
+      .withRezzedCorpIceOnServer("hq", 729)
+      .withRezzedCorpIceOnServer("rd", 1218)
+      .withRunnerProgramInstalled(710)
+      .withRunnerProgramInstalled(712)
+      .withRunnerCredits(20);
+    for (const id of [1241, 638, 1241, 1241, 704, 704])
+      moveCorpCardCopyToHq(state, id);
+    for (const id of [638, 724]) {
+      const index = state.corp.rd.findIndex(
+        (key) => state.cardInstances[key]?.definitionId === id,
+      );
+      expect(index).toBeGreaterThanOrEqual(0);
+      const [instance] = state.corp.rd.splice(index, 1);
+      state.runner.scoreArea.push(instance!);
+      Object.assign(state.cardInstances[instance!]!, {
+        controller: "runner",
+        zone: { side: "runner", zone: "scoreArea" },
+        faceup: true,
+        rezzed: true,
+      });
+    }
+    putCorpCardOnTopOfRd(state, 642);
+    const { action, input, decision, next } = choose(state);
+    expect(input.legalActions.some((a) => a.type === "draw_card")).toBe(true);
+    expect(
+      input.legalActions.some(
+        (a) => a.type === "install_card" && a.payload?.serverId === "archives",
+      ),
+    ).toBe(true);
+    const plan = decision.decisionDebug?.planFirstDecision;
+    expect(input.playerView.opponent.agendaPoints).toBe(5);
+    expect(action.type).toBe(credits ? "draw_card" : "gain_credit");
+    expect(plan).toMatchObject({
+      selectedPlan: {
+        moduleId: credits ? "corp.defend_servers" : "corp.economy",
+      },
+      selectedStep: { planInstanceId: plan?.selectedPlan?.instanceId },
+      route: { actionId: action.actionId, stateVersion: state.stateVersion },
+    });
+    if (credits)
+      expect(plan?.selectedPlan?.evidenceCodes).toContain(
+        "corp_missing_concrete_defense_draw:hq",
+      );
+    // Controlled continuation. One more credit lets both sides of the
+    // boundary pay for placement. Only the funded case can draw first.
+    const earned = apply(next, "corp", (a) => a.type === "gain_credit");
+    expect(earned.corp.credits).toBe(2);
+    const installed = apply(
+      earned,
+      "corp",
+      (a) =>
+        a.type === "install_card" &&
+        a.payload?.serverId === "hq" &&
+        earned.cardInstances[a.source]?.definitionId === (credits ? 642 : 704),
+    );
+    expect(installed.corp.credits).toBe(0);
+    expect(installed.corp.hq).toHaveLength(credits ? 6 : 5);
+    const replay = replayEvents(
+      state,
+      installed.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(installed));
+  },
+);
