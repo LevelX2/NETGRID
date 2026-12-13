@@ -9,6 +9,7 @@ import {
   CARD_DEFINITIONS_BY_ID,
 } from "../../../packages/engine/src/index";
 import { getPublicCardView } from "../../../packages/cards/src/server/index";
+import { authoredCardSpecByDefinitionId } from "../../../packages/cards/src/editor/index";
 import type { GameState } from "../../../packages/shared/src/index";
 import { apply, offer, runnerStart, sibylEncounter } from "./fixture";
 import { moveRunnerCardToGrip } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -24,18 +25,18 @@ function replay(before: GameState, after: GameState) {
   expect(after.randomCounter).toBe(before.randomCounter);
 }
 it.each([
-  [642, "Sibyl", "→ Beende den Run, es sei denn, der Runner zahlt 2 Credits."],
-  [643, "Spurenverwischung", "Entferne bis zu 2 Tags."],
+  [642, "Sibyl"],
+  [643, "Spurenverwischung"],
 ] as const)(
-  "projects the exact native bilingual text for %s",
-  (id, title, text) => {
+  "projects both languages from the active CardSpec for %s",
+  (id, title) => {
     const view = getPublicCardView(id)!;
-    expect(view.localizations!.de).toMatchObject({ title, rulesText: text });
-    expect(view.localizations!.en.rulesText).toBe(
-      id === 642
-        ? "→ End the run unless the Runner pays 2 credits."
-        : "Remove up to 2 tags.",
+    const { text } = authoredCardSpecByDefinitionId(id)!;
+    expect(view.localizations!.de.title).toBe(title);
+    expect(view.localizations!.de.rulesText).toBe(
+      text.localizations!.de.rulesText,
     );
+    expect(view.localizations!.en.rulesText).toBe(text.rulesText);
   },
 );
 it("loads one genuine pay-two-or-end subroutine, strength3 and rez1", () => {

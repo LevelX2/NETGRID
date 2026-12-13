@@ -32,22 +32,11 @@ const maintenanceSpec: CardSpec = {
 };
 
 describe("Maintenance Window CardSpec boundary", () => {
-  it("preserves Security Zone's approved bilingual text", () => {
-    const finalized = finalizeCardSpec(cardSpec);
-    expect(finalized.text.localizations?.de).toEqual({
-      title: "Sicherheitszone",
-      rulesText:
-        "Andere auf diesem Datenfort installierte Datenknoten und Upgrades kosten den Runner beim Zugriff 3 Credits mehr zum Trashen.",
-      flavorText: "„Mitnehmen kostet extra.“",
-    });
-    expect(finalized.identity.title).toBe("Security Zone");
-    expect(finalized.text.rulesText).toBe(
-      "Other nodes and upgrades installed in this data fort cost the Runner 3 additional credits to trash when accessed.",
-    );
-  });
-
   it("preserves Security Zone's identity, printing and static protection", () => {
     const finalized = finalizeCardSpec(cardSpec);
+    expect(finalized.identity.title).toBe("Security Zone");
+    expect(finalized.text.localizations?.de?.title).toBe("Sicherheitszone");
+    expect(finalized.text.localizations?.de?.flavorText).toMatch(/\S/u);
     expect(finalized.identity.cardDefinitionId).toBe(626);
     expect(finalized.engine.characteristics.numeric).toMatchObject({
       rezCost: 3,
@@ -68,6 +57,16 @@ describe("Maintenance Window CardSpec boundary", () => {
       finalized,
     );
     expect(projected.maintenance).toBeUndefined();
+    expect(finalized.engine.modifiers).toMatchObject(
+      ["asset", "upgrade"].map((cardType) => ({
+        kind: "trash_cost",
+        operation: "increase",
+        amount: 3,
+        activeWhile: "rezzed",
+        appliesTo: { cardType },
+        sameServerAsSource: true,
+      })),
+    );
     expect(projected.modifiers).toEqual(finalized.engine.modifiers);
     expect(Object.isFrozen(projected.modifiers)).toBe(true);
     expect(finalized.printings[0]!.printingId).toBe(

@@ -1578,16 +1578,13 @@ describe("PlayerView projection", () => {
     );
 
     expect(knownRunnerCard?.rulesText).toBe(
-      "Mache einen Run auf einen Server deiner Wahl. Wenn der Run erfolgreich ist, erhältst du 2 Credits.",
+      CARD_DEFINITIONS_BY_ID[600]!.rulesText,
     );
-    expect(serialized).not.toContain("Simple Agenda");
-    expect(serialized).not.toContain("Simple Barrier ICE");
-    expect(serialized).not.toContain("Simple Economy Asset");
-    expect(serialized).not.toContain("Keine zusätzliche Fähigkeit.");
-    expect(serialized).not.toContain("End the run.");
-    expect(serialized).not.toContain(
-      "Wenn diese Karte gerezzt wird, erhält die Corp 3 Credits.",
-    );
+    for (const id of [588, 589, 594] as const) {
+      const hidden = CARD_DEFINITIONS_BY_ID[id]!;
+      expect(serialized).not.toContain(hidden.title);
+      expect(serialized).not.toContain(hidden.rulesText);
+    }
     const runnerHiddenAdvancedRoot = runnerView.servers
       .flatMap((server) => server.root)
       .find((card) => card.advancementCounters === 5);

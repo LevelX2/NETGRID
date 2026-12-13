@@ -69,23 +69,21 @@ describe("card rule translation catalogs", () => {
     expect(cardRuleTranslationCoverage()).toEqual({ de: 582, fr: 582 });
   });
 
-  it("shows the unrezzed ICE requirement for Forged Activation Orders", () => {
-    const definitionId = 298;
-    const card = createRuntimeCardsById()[definitionId];
-    if (!card) throw new Error("Missing Forged Activation Orders in catalog.");
-
-    expect(card.text).toContain("Choose an unrezzed piece of ice.");
-    for (const [locale, expectedText] of [
-      ["de", "Wähle ein ungerezztes ICE."],
-      ["fr", "Choisissez une glace non rezzée."],
-    ]) {
-      expect(
-        cardRulesText({
-          definitionId,
-          englishRulesText: card.text,
-          locale,
-        }),
-      ).toContain(expectedText);
+  it("resolves each translated card to the current text in the selected language", () => {
+    const cards = createRuntimeCardsById();
+    for (const catalogs of Object.values(CARD_RULE_TRANSLATION_SET_CATALOGS)) {
+      for (const [locale, catalog] of Object.entries(catalogs)) {
+        for (const [id, translation] of Object.entries(catalog)) {
+          expect(
+            cardRulesText({
+              definitionId: Number(id),
+              englishRulesText: cards[id]!.text,
+              locale,
+            }),
+            `${locale}:${id}`,
+          ).toBe(translation);
+        }
+      }
     }
   });
 

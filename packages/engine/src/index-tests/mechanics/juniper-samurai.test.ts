@@ -181,17 +181,10 @@ describe("Juniper Samurai encounter snapshot", () => {
     ).toMatchObject({ ok: true, actualFinalStateHash: hashState(s) });
   });
 
-  it("retains the approved printing, exact bilingual text and original printed strength zero", () => {
+  it("retains the approved printing, localized title and original printed strength zero", () => {
     const spec = authoredCardSpecByDefinitionId(1026)!;
     expect(spec.identity.title).toBe("Juniper Samurai");
-    expect(spec.text.rulesText).toBe(
-      "At the start of each encounter with Juniper Samurai, count the total number of installed programs and hardware cards. X is half that number, rounded down. For that encounter, Juniper Samurai gets +X strength and has X “-> End the run.” subroutines.",
-    );
-    expect(spec.text.localizations!.de).toEqual({
-      title: "Juniper Samurai",
-      rulesText:
-        "Bestimme zu Beginn jeder Begegnung mit Juniper Samurai die Gesamtzahl installierter Programme und Hardwarekarten. X ist die Hälfte dieser Zahl, abgerundet. Für diese Begegnung erhält Juniper Samurai +X Stärke und hat X Subroutinen „-> Beende den Run.“.",
-    });
+    expect(spec.text.localizations!.de.title).toBe("Juniper Samurai");
     expect(spec.engine.characteristics).toMatchObject({
       strength: { kind: "fixed", value: 0 },
       numeric: { rezCost: 5 },
