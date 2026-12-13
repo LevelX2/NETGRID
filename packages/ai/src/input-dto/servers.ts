@@ -78,6 +78,12 @@ export function sanitizeServers(view: PlayerView): PlayerView["servers"] {
       : {}),
     ice: server.ice.map((card) =>
       sanitizeVisibleCardWithOptions(card, {
+        allowCorpDiscardHqStrength:
+          view.side === "corp" &&
+          view.timingPoint === "corp_discard.select_cards" &&
+          server.id === "hq" &&
+          card.owner === "corp" &&
+          card.controller === "corp",
         allowRunnerKnownIceRezQuotes:
           view.side === "runner" &&
           card.runnerKnownIceRezQuotes === true &&

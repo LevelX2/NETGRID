@@ -203,6 +203,16 @@ export function buildPlayerViewProjection(
           `Known rezzed ICE ${visibleIce.definitionId ?? id} is missing its effective run quote.`,
         );
       }
+      const discardStrength =
+        side === "corp" &&
+        server.id === "hq" &&
+        state.timingPoint === "corp_discard.select_cards"
+          ? runnerFutureEncounterAugmentationQuote(
+              state,
+              visibleIce,
+              "corp_discard",
+            )
+          : undefined;
       const runnerFutureEncounterAugmentation = runnerSide
         ? runnerFutureEncounterAugmentationQuote(state, visibleIce)
         : undefined;
@@ -288,6 +298,16 @@ export function buildPlayerViewProjection(
         ...(effectiveRunQuote ? { effectiveRunQuote } : {}),
         ...(effectiveRunQuoteUnavailable
           ? { effectiveRunQuoteUnavailable }
+          : {}),
+        ...(discardStrength
+          ? {
+              corpDiscardHqStrength: {
+                stateVersion: state.stateVersion,
+                serverId: "hq" as const,
+                assumption: "same_board_accept_strength" as const,
+                quote: discardStrength,
+              },
+            }
           : {}),
         ...(runnerFutureEncounterAugmentation
           ? { runnerFutureEncounterAugmentation }

@@ -6283,6 +6283,14 @@ den Restpfad mit dem aktuellen Budget unbezahlbar, entsteht daraus keine
 physische Zugangssperre und keine Pflicht, ihre Quelle teurer zu brechen.
 Die Pfadquote erhält die günstigere zulässige Zahlung für die Finanzierung.
 
+Eine optionale Verhinderung eines einzelnen Programmverlusts durch ICE
+mindert die Reserve vor verdecktem ICE nicht pauschal. Mögliche Ziele,
+Selbstschutz, verbleibende Subroutinen und die Kosten einer Abschaltung
+stehen erst in der konkreten Begegnung fest. Der Run-Owner vergleicht dann
+über `runnerTrashPreventionQuote` die verfügbaren Zahlungen und den Verzicht
+mit dem jeweils verbleibenden Pfad. Das Brechen der bedrohlichen Subroutine
+und ein späterer Schutz desselben Programms sind alternative Verläufe.
+
 Der bestehende Run-Risiko-Owner bewertet vor dem Start und in jedem gebundenen
 Fortsetzungsfenster das aktuelle Programm-Investment neu. Bei unbekanntem ICE
 und aktiver Rez-Möglichkeit beträgt dessen zusätzlicher Creditpuffer höchstens

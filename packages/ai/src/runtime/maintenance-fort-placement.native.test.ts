@@ -1,3 +1,5 @@
+import { buildAiDecisionInputDto } from "../input-dto";
+import { prepareDiscardAgendaExposure } from "../corp/defense/discard-agenda-exposure";
 import { corpFortSupportRezPreparationSignals } from "../corp/defense/fort-support-rez-preparation";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { corpIceReservePreparationSignal } from "../corp/defense/ice-reserve";
@@ -11,6 +13,8 @@ import {
 } from "@netgrid/decks";
 import {
   applyAction,
+  getPlayerView,
+  getLegalActions,
   createGameAfterSetup,
   hashState,
   replayEvents,
@@ -31,7 +35,10 @@ import {
 } from "../../../engine/src/test-fixtures/reserve-trade-fixture";
 import { readCorpAgendaInstallRiskProjection } from "../corp/defense/agenda-install-risk-projection";
 import { approachIceReserve } from "../../../engine/src/test-fixtures/ice-reserve-fixture";
-import { toSuccess } from "../../../../tests/maintenance-window/identification-please/fixture";
+import {
+  finishRun,
+  toSuccess,
+} from "../../../../tests/maintenance-window/identification-please/fixture";
 import { RUNTIME_CARDS } from "../ai-hints";
 import {
   standardDeck,
@@ -730,5 +737,117 @@ it.each([0, 1])(
     );
     expect(replay.ok).toBe(true);
     expect(replay.actualFinalStateHash).toBe(hashState(installed));
+  },
+);
+
+it.each([2, 3])(
+  "compares two central accesses with %i runner credits",
+  (credits) => {
+    const { state, builder } = fixture();
+    builder
+      .withCorpCredits(3)
+      .withRezzedCorpIceOnServer("hq", 703)
+      .withRunnerProgramInstalled(710)
+      .withRunnerCredits(credits);
+    for (const id of [1241, 638, 1241, 1241, 704, 704])
+      moveCorpCardCopyToHq(state, id);
+    state.corp.clicks = 0;
+    const cleanup = apply(state, "corp", (a) => a.type === "end_turn");
+    const { decision, next, input, action } = choose(cleanup);
+    const discarded = next.corp.archives.filter((id) =>
+      cleanup.corp.hq.includes(id),
+    );
+    const affordable = credits === 3;
+    const plan = decision.decisionDebug?.planFirstDecision;
+    expect(plan).toMatchObject({
+      selectedPlan: {
+        moduleId: "corp.hand_and_agenda_management",
+        phase: "discard_window",
+      },
+      selectedStep: { planInstanceId: plan?.selectedPlan?.instanceId },
+      route: { actionId: action.actionId, stateVersion: cleanup.stateVersion },
+    });
+    expect(decision.selectedChoices?.choiceId).toBe(
+      cleanup.pendingChoice?.choiceId,
+    );
+    expect(discarded.map((id) => next.cardInstances[id]!.definitionId)).toEqual(
+      [affordable ? 704 : 1241],
+    );
+    const quote = input.playerView.servers.find((s) => s.id === "hq")!.ice[0]!
+      .corpDiscardHqStrength!;
+    expect(quote).toMatchObject({
+      stateVersion: cleanup.stateVersion,
+      serverId: "hq",
+      quote: { encounterStrength: 6 },
+    });
+    expect(
+      getPlayerView(cleanup, "runner").servers.find((s) => s.id === "hq")!
+        .ice[0]!.corpDiscardHqStrength,
+    ).toBeUndefined();
+    expect(
+      getPlayerView(next, "corp").servers.find((s) => s.id === "hq")!.ice[0]!
+        .corpDiscardHqStrength,
+    ).toBeUndefined();
+    expect(
+      plan?.selectedPlan?.evidenceCodes?.includes(
+        "corp_discard_compared_archives_then_hq",
+      ),
+    ).toBe(affordable);
+    const exposure = prepareDiscardAgendaExposure(input, 1, 5, 0)!;
+    expect(exposure(1).archivesThenHq).toBe(affordable ? 1.8 : undefined);
+    expect(exposure(0).archivesThenHq).toBe(affordable ? 1 : undefined);
+    const singleClick = structuredClone(input);
+    singleClick.playerView.runnerNextTurnBasicClicks = 1;
+    singleClick.playerView.runnerNextTurnCreditClicks = 0;
+    expect(
+      prepareDiscardAgendaExposure(singleClick, 1, 5, 0)?.(1).archivesThenHq,
+    ).toBeUndefined();
+    const stale = structuredClone(input);
+    stale.playerView.servers.find((s) => s.id === "hq")!.ice[0]!
+      .corpDiscardHqStrength!.stateVersion--;
+    expect(() => buildAiDecisionInputDto(stale)).toThrow(
+      "corp_discard_hq_strength_quote_invalid",
+    );
+    // Controlled continuation, including the optional strength response.
+    let turn = next;
+    for (let n = 0; n < 2; n++)
+      turn = apply(turn, "runner", (a) => a.type === "gain_credit");
+    turn = finishRun(
+      apply(
+        turn,
+        "runner",
+        (a) => a.type === "start_run" && a.payload?.serverId === "archives",
+      ),
+    );
+    expect(turn.runner.scoreArea.length - next.runner.scoreArea.length).toBe(
+      affordable ? 0 : 1,
+    );
+    turn = toSuccess(
+      apply(
+        turn,
+        "runner",
+        (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+      ),
+    );
+    turn = applyChoice(turn, "corp", "use");
+    for (let n = 0; n < 2; n++)
+      turn = apply(turn, "runner", (a) => a.type === "pump_breaker");
+    expect(
+      getLegalActions(turn, "runner").some(
+        (a) => a.type === "break_subroutine",
+      ),
+    ).toBe(affordable);
+    if (affordable)
+      turn = apply(turn, "runner", (a) => a.type === "break_subroutine");
+    turn = toSuccess(turn);
+    expect(!!turn.run?.breach).toBe(affordable);
+    turn = finishRun(turn);
+    expect(turn.runner.credits).toBe(0);
+    const replay = replayEvents(
+      cleanup,
+      turn.eventLog.slice(cleanup.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(turn));
   },
 );
