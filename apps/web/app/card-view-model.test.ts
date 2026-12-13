@@ -233,8 +233,9 @@ describe("card view model ICE strength badge", () => {
       "{...(tooltipDetail ? { tooltipLabel: tooltipDetail } : {})}",
     );
     expect(actionControlsSource).toContain(
-      "data-tooltip={tooltipLabel ?? (tooltipEnabled ? label : undefined)}",
+      "const tooltipText = actionTooltip ?? (tooltipEnabled ? label : undefined)",
     );
+    expect(actionControlsSource).toContain("data-tooltip={tooltipText}");
   });
 });
 

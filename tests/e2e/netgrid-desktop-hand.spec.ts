@@ -236,6 +236,180 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
   }
 });
 
+test("docked actions and runs grow upward, scroll locally and keep their tooltips in view", async ({
+  page,
+}) => {
+  const web = new URL("../../apps/web/", import.meta.url);
+  const css = new URL("app/globals.css", web);
+  const stylesheet = readFileSync(css, "utf8").replace(
+    /@import "([^"]+)";/g,
+    (_, path: string) => readFileSync(new URL(path, css), "utf8"),
+  );
+  const bundle = await build({
+    stdin: {
+      resolveDir: fileURLToPath(web),
+      loader: "tsx",
+      contents: `
+        import {createRoot} from "react-dom/client";
+        import {useState} from "react";
+        import {IntlProvider} from "use-intl/react";
+        import messages from "./messages/de.json";
+        import {ActiveMatchChrome} from "./features/app-shell/ActiveMatchChrome";
+        import {PlayerWindowControls, OverflowAwareActionButton} from "./features/actions/ActionControls";
+        import {FloatingActionPanelOverlay} from "./features/actions/FloatingActionPanelOverlay";
+        import {DesktopHand} from "./features/game-board/DesktopHand";
+        import {GameScreen} from "./features/game-board/GameScreen";
+        import {PlayerPanel} from "./features/game-board/SideStatusPanels";
+        import {RunTimelineOverlay} from "./features/game-board/RunTimelineOverlay";
+        const noop = () => {};
+        const view = {
+          side: "corp", phase: "run", turnSerial: 2, own: {identity: {}},
+          servers: [{id:"hq", ice:[], root:[]}],
+          run: {phase:"movement", attackedServerId:"hq", position:{kind:"server",serverId:"hq"}},
+        };
+        function Fixture() {
+          const [bars, setBars] = useState(true);
+          const [mode, setMode] = useState("docked");
+          const [rows, setRows] = useState(2);
+          const [wide, setWide] = useState(false);
+          const [hold, setHold] = useState(false);
+          const controls = <PlayerWindowControls hold={hold} onHold={setHold} phoneBoard={false} mode={mode} onMode={setMode} />;
+          const actions = <section className="section"><div className="actions">
+            {Array.from({length:rows}, (_, i) =>
+              <OverflowAwareActionButton key={i} className="button actionButton primary"
+                action={{type:"resolve_choice",side:"corp",costs:[],payload:{}}}
+                label={"Option " + i} tooltipLabel={"Lege 1 Verschleißmarker auf dieses ICE. ".repeat(6) + "Wähle die Auflösung dieser Subroutine."} />
+            )}
+          </div></section>;
+          return <IntlProvider locale="de" messages={messages} timeZone="UTC">
+            <main className="app activeMatch">
+              <ActiveMatchChrome topbarHeight={50}>
+                <div style={{height:50}}>
+                  <button onClick={()=>setRows(5)}>Mehr</button>
+                  <button onClick={()=>setRows(40)}>Lang</button>
+                  <button onClick={()=>setBars(!bars)}>Leisten</button>
+                  <button onClick={()=>setRows(0)}>Run</button>
+                  <button onClick={()=>setWide(!wide)}>Handbreite</button>
+                </div>
+              </ActiveMatchChrome>
+              <GameScreen chronicleWidth="wide" playerBars={bars} inlineRun={mode==="docked"}
+                playerPanel={<PlayerPanel view={view} title="Du" showResourceStats={false} scoreAreaCards={[]} windowControls={controls} />}
+                runWindow={!rows && <RunTimelineOverlay inline view={view} legalActions={[]} runActions={[]} cardDetailsById={{}} />}
+                actions={rows && mode==="docked" ? actions : null}
+                desktopHand={<DesktopHand side="corp" count={1} limit={5} status={bars && controls}>
+                  <div style={{height:155,width:wide?1100:350}} />
+                </DesktopHand>}>
+                <div style={{height:1700}} />
+              </GameScreen>
+              {mode==="floating" && rows>0 && <FloatingActionPanelOverlay position={{kind:"default"}} onPosition={noop} onDock={()=>setMode("docked")}>{actions}</FloatingActionPanelOverlay>}
+            </main>
+          </IntlProvider>;
+        }
+        createRoot(document.getElementById("root")).render(<Fixture />);
+      `,
+    },
+    bundle: true,
+    outfile: "dock.js",
+    write: false,
+    platform: "browser",
+    format: "iife",
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+  });
+  await page.setViewportSize(desktop);
+  await page.route("https://netgrid.test/", (route) =>
+    route.fulfill({ contentType: "text/html", body: '<div id="root"></div>' }),
+  );
+  await page.goto("https://netgrid.test/");
+  await page.addStyleTag({ content: stylesheet });
+  for (const file of bundle.outputFiles) {
+    if (file.path.endsWith(".css"))
+      await page.addStyleTag({ content: file.text });
+    else await page.addScriptTag({ content: file.text });
+  }
+  const dock = page.locator(".actionDock");
+  const toggle = page.locator(".priorityHoldToggle + .actionPanelModeToggle");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const bottom = () => dock.evaluate((el) => el.getBoundingClientRect().bottom);
+  await expect(
+    page.locator(".handValues .actionPanelModeToggle"),
+  ).toBeVisible();
+  await expect(toggle).toHaveText("");
+  await expect(toggle).toHaveAccessibleName("Aktionsfenster schweben lassen");
+  await toggle.hover();
+  await expect(page.getByRole("tooltip")).toBeInViewport({ ratio: 1 });
+  await toggle.click();
+  await expect(dock).toBeHidden();
+  await expect(page.getByTestId("floating-legal-actions")).toBeVisible();
+  await expect(toggle).toHaveAccessibleName("Aktionsfenster andocken");
+  await button("Option 0").hover();
+  await expect(page.getByRole("tooltip")).toBeInViewport({ ratio: 1 });
+  await page.mouse.move(700, 500);
+  await expect(page.locator(".priorityHoldToggle")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await toggle.press("Enter");
+  await expect(dock).toBeVisible();
+  const start = (await dock.boundingBox())!;
+  const footer = (await page.locator(".handValues").boundingBox())!;
+  expect(footer.y - (await bottom())).toBeGreaterThanOrEqual(0);
+  expect(footer.y - (await bottom())).toBeLessThan(16);
+  await button("Mehr").click();
+  expect((await dock.boundingBox())!.y).toBeLessThan(start.y);
+  expect(await bottom()).toBeCloseTo(start.y + start.height, 0);
+  await button("Handbreite").click();
+  await expect
+    .poll(bottom)
+    .toBeLessThan((await page.locator(".desktopHandCards").boundingBox())!.y);
+  await button("Handbreite").click();
+  await button("Lang").click();
+  await expect
+    .poll(() => dock.evaluate((el) => el.scrollHeight > el.clientHeight))
+    .toBe(true);
+  const tip = page.getByRole("tooltip");
+  await button("Option 0").hover();
+  await expect(tip).toContainText("Wähle die Auflösung dieser Subroutine.");
+  await expect(tip).toBeInViewport({ ratio: 1 });
+  expect(
+    await tip.evaluate(
+      (el) =>
+        el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+    ),
+  ).toBe(true);
+  expect((await tip.boundingBox())!.width).toBeGreaterThan(start.width);
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+  await page.mouse.move(700, 500);
+  await dock.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await expect(button("Option 39")).toBeInViewport({ ratio: 1 });
+  await button("Option 38").focus();
+  await page.keyboard.press("Tab");
+  await expect(button("Option 39")).toBeFocused();
+  await expect(tip).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+  await button("Run").click();
+  await expect(dock.getByTestId("run-timeline")).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 400));
+  expect(footer.y - (await bottom())).toBeCloseTo(10, 0);
+  await button("Leisten").click();
+  await expect(
+    page.locator(".sideStatusPanel .actionPanelModeToggle"),
+  ).toBeVisible();
+  await toggle.click();
+  await expect(dock).toBeHidden();
+  await toggle.click();
+  await expect(dock.getByTestId("run-timeline")).toBeVisible();
+  await button("Mehr").click();
+  await expect(dock.getByRole("button", { name: "Option 4" })).toBeInViewport();
+  await expect(page.locator(".priorityHoldToggle")).toHaveCount(1);
+  await expect(page.locator(".actionPanelModeToggle")).toHaveCount(1);
+});
+
 test("every card and shortcut remains reachable in a densely overlapped hand", async ({
   page,
 }) => {
@@ -410,9 +584,9 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
         ),
       ).toHaveCount(0);
       await expect(page.locator(".playerBar .turnActionHeader")).toHaveCount(1);
-      await expect(page.locator(".sidePanel .turnActionTools")).toBeVisible();
+      await expect(page.locator(".sidePanel .turnActionTools")).toHaveCount(0);
       await expect(
-        page.locator(".sidePanel .actionPanelFloatToggle"),
+        lower.locator(".priorityHoldToggle + .actionPanelModeToggle"),
       ).toBeVisible();
       await expect(
         page.locator(".priorityHoldToggle[aria-pressed]"),

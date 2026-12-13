@@ -4,6 +4,7 @@ import { IntlProvider } from "use-intl/react";
 import de from "../../messages/de.json";
 import { it, expect } from "vitest";
 import { GameScreen } from "./GameScreen";
+import { PlayerWindowControls } from "../actions/ActionControls";
 function render(props: Partial<ComponentProps<typeof GameScreen>>) {
   return renderToStaticMarkup(
     <IntlProvider locale="de" messages={de} timeZone="UTC">
@@ -14,7 +15,6 @@ function render(props: Partial<ComponentProps<typeof GameScreen>>) {
         phoneBoard={false}
         playerBars={false}
         inlineRun
-        onFloatPanel={() => {}}
         opponentPanel="opponent-panel"
         playerPanel="player-panel"
         scoredActions="agenda-actions"
@@ -49,21 +49,33 @@ it("keeps actions, run controls and the log available in desktop mode", () => {
   expect(render({ rightRailCollapsed: true })).not.toContain("game-log");
   expect(render({ inlineRun: false })).not.toContain("run-controls");
 });
-it.each([true, false])(
-  "keeps one undock control through runs and choices (player bars: %s)",
-  (playerBars) => {
-    for (const props of [
-      { runWindow: null },
-      { actions: null },
-      { actions: "choice", runWindow: null },
-    ]) {
-      const html = render({ playerBars, ...props });
-      expect(html.match(/actionPanelFloatToggle/g)).toHaveLength(1);
-      expect(html).toContain(de.Actions.controls.float);
-    }
-    expect(render({ playerBars, onFloatPanel: undefined })).not.toContain(
-      "actionPanelFloatToggle",
+it("groups the inline run and actions in the dock without a tools row", () => {
+  const html = render({ playerBars: true });
+  expect(html).toContain(
+    'class="panel actionDock">run-controlsdesktop-actions</div>',
+  );
+  expect(html).not.toContain("turnActionTools");
+});
+it.each(["docked", "floating"] as const)(
+  "shows only the next mode as an icon beside hold in %s mode",
+  (mode) => {
+    const controls = (phoneBoard: boolean) => (
+      <PlayerWindowControls
+        phoneBoard={phoneBoard}
+        mode={mode}
+        onMode={() => {}}
+        hold={false}
+        onHold={() => {}}
+      />
     );
+    const label = de.Actions.controls[mode === "floating" ? "dock" : "float"];
+    const html = render({ desktopHand: controls(false) });
+    expect(html.match(/actionPanelModeToggle/g)).toHaveLength(1);
+    expect(html).toContain(`aria-label="${label}"`);
+    expect(html).not.toContain(`>${label}<`);
+    expect(
+      render({ phoneBoard: true, phoneBar: controls(true) }),
+    ).not.toContain("actionPanelModeToggle");
   },
 );
 it("uses the phone bar without duplicating decisions or the log", () => {
@@ -79,7 +91,7 @@ it("uses the phone bar without duplicating decisions or the log", () => {
     "run-controls",
     "desktop-actions",
     "game-log",
-    "actionPanelFloatToggle",
+    "actionDock",
   ])
     expect(html).not.toContain(item);
   for (const item of [

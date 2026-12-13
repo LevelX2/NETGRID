@@ -136,7 +136,7 @@ export function LegalActionsPanel({
   onDiscardChoiceToggle(optionId: SelectionId): void;
   onFieldCardChoiceClear(): void;
   onFieldCardChoiceToggle?(optionIds: SelectionId[]): void;
-  onPriorityWindowHoldEnabled(enabled: boolean): void;
+  onPriorityWindowHoldEnabled?: ((enabled: boolean) => void) | undefined;
   enrichCard(card: VisibleCard): DisplayVisibleCard;
   connection: "offline" | "connecting" | "online";
   onClearContext(): void;
@@ -557,8 +557,6 @@ export function ReadOnlyTurnActionPanel({
         actionCapacities={actionCapacities}
         priorityWindowHoldEnabled={false}
         activeAiSide={undefined}
-        onPriorityWindowHoldEnabled={() => undefined}
-        showControls={false}
       />
     </section>
   );
@@ -570,14 +568,12 @@ function TurnActionHeader({
   priorityWindowHoldEnabled,
   activeAiSide,
   onPriorityWindowHoldEnabled,
-  showControls = true,
 }: {
   view: PlayerView;
   actionCapacities: Record<Side, number>;
   priorityWindowHoldEnabled: boolean;
   activeAiSide: Side | undefined;
-  onPriorityWindowHoldEnabled(enabled: boolean): void;
-  showControls?: boolean;
+  onPriorityWindowHoldEnabled?: ((enabled: boolean) => void) | undefined;
 }) {
   const { playerBars } = useBoardLayout();
   if (playerBars) return null;
@@ -587,7 +583,7 @@ function TurnActionHeader({
       actionCapacities={actionCapacities}
       activeAiSide={activeAiSide}
     >
-      {showControls && (
+      {onPriorityWindowHoldEnabled && (
         <PriorityWindowHoldToggle
           enabled={priorityWindowHoldEnabled}
           onToggle={onPriorityWindowHoldEnabled}

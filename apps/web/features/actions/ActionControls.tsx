@@ -13,12 +13,17 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  CARD_ACTION_MENU_MARGIN,
+  cardActionTooltipPosition,
+} from "../../app/card-action-menu-ui";
 import { createPortal } from "react-dom";
 import type { ButtonHTMLAttributes, CSSProperties } from "react";
 import type { LegalAction } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
 import { CreditAmount, CreditText } from "../credits/CreditAmount";
+import type { ActionPanelMode } from "../settings/settings-model";
 import {
   actionConsumesClick,
   actionCostChips,
@@ -32,44 +37,42 @@ import {
   serverZoneIdentityIconKind,
 } from "../game-board/ZoneFrame";
 
-export function ActionPanelDockPlaceholder({
-  runActive,
-  floatingVisible,
-  onDock,
+export function PlayerWindowControls({
+  phoneBoard,
+  hold,
+  onHold,
+  mode,
+  onMode,
 }: {
-  runActive: boolean;
-  floatingVisible: boolean;
-  onDock(): void;
+  phoneBoard: boolean;
+  hold: boolean;
+  onHold(enabled: boolean): void;
+  mode: ActionPanelMode;
+  onMode(mode: ActionPanelMode): void;
 }) {
-  const t = useTranslations("Actions.controls");
   return (
-    <section
-      className="section actionPanelDockPlaceholder"
-      data-testid="legal-actions-dock-placeholder"
-    >
-      <div className="sectionTitleLine">
-        <h2>{t("possible")}</h2>
-        <button
-          className="button actionPanelDockButton"
-          type="button"
-          onClick={onDock}
-          title={t("dock")}
-        >
-          <PanelTopClose size={14} />
-          {t("dockShort")}
-        </button>
-      </div>
-      <p className="meta">
-        {runActive && !floatingVisible
-          ? t("runWindowActive")
-          : t("floatingActive")}
-      </p>
-    </section>
+    <span className="playerWindowControls">
+      <PriorityWindowHoldToggle enabled={hold} onToggle={onHold} />
+      {!phoneBoard && (
+        <ActionPanelModeToggle
+          floating={mode === "floating"}
+          onToggle={() => onMode(mode === "floating" ? "docked" : "floating")}
+        />
+      )}
+    </span>
   );
 }
 
-export function ActionPanelFloatButton({ onFloat }: { onFloat(): void }) {
+function ActionPanelModeToggle({
+  floating,
+  onToggle,
+}: {
+  floating: boolean;
+  onToggle(): void;
+}) {
   const t = useTranslations("Actions.controls");
+  const label = t(floating ? "dock" : "float");
+  const Icon = floating ? PanelTopClose : PanelTopOpen;
   const tooltipId = useId();
   const [tooltipStyle, setTooltipStyle] = useState<CSSProperties | null>(null);
   const showTooltip = (element: HTMLElement) => {
@@ -96,7 +99,9 @@ export function ActionPanelFloatButton({ onFloat }: { onFloat(): void }) {
             role="tooltip"
             style={tooltipStyle}
           >
-            {t("floatHelp")}
+            <strong>{label}</strong>
+            <br />
+            {t(floating ? "dockHelp" : "floatHelp")}
           </span>,
           document.body,
         )
@@ -104,18 +109,20 @@ export function ActionPanelFloatButton({ onFloat }: { onFloat(): void }) {
   return (
     <>
       <button
-        className="button actionPanelFloatToggle"
+        className="actionPanelModeToggle"
         type="button"
-        onClick={onFloat}
-        aria-label={t("float")}
+        onClick={onToggle}
+        aria-label={label}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setTooltipStyle(null);
+        }}
         aria-describedby={tooltipStyle ? tooltipId : undefined}
         onPointerEnter={(event) => showTooltip(event.currentTarget)}
         onPointerLeave={() => setTooltipStyle(null)}
         onFocus={(event) => showTooltip(event.currentTarget)}
         onBlur={() => setTooltipStyle(null)}
       >
-        <PanelTopOpen size={14} />
-        {t("float")}
+        <Icon size={16} aria-hidden="true" />
       </button>
       {tooltip}
     </>
@@ -252,6 +259,65 @@ export function CostChips({
   );
 }
 
+export function ActionTooltip({
+  anchor,
+  id,
+  text,
+  cardMenu = false,
+}: {
+  anchor: HTMLButtonElement;
+  id: string;
+  text: string;
+  cardMenu?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = ref.current!;
+    const viewport = window.visualViewport;
+    const position = () => {
+      const bounds = {
+        left: viewport?.offsetLeft ?? 0,
+        top: viewport?.offsetTop ?? 0,
+        width: viewport?.width ?? document.documentElement.clientWidth,
+        height: viewport?.height ?? document.documentElement.clientHeight,
+      };
+      const margins = CARD_ACTION_MENU_MARGIN * 2;
+      element.style.width = `${Math.min(cardMenu ? 360 : 430, bounds.width - margins)}px`;
+      element.style.maxHeight = `${bounds.height - margins}px`;
+      const point = cardActionTooltipPosition(
+        anchor.getBoundingClientRect(),
+        element.getBoundingClientRect(),
+        bounds,
+      );
+      element.style.left = `${point.left}px`;
+      element.style.top = `${point.top}px`;
+    };
+    element.showPopover();
+    position();
+    window.addEventListener("resize", position);
+    viewport?.addEventListener("resize", position);
+    viewport?.addEventListener("scroll", position);
+    return () => {
+      element.hidePopover();
+      window.removeEventListener("resize", position);
+      viewport?.removeEventListener("resize", position);
+      viewport?.removeEventListener("scroll", position);
+    };
+  }, [anchor, text, cardMenu]);
+  return (
+    <div
+      ref={ref}
+      id={id}
+      popover="manual"
+      role="tooltip"
+      className="cardActionTooltip"
+      data-card-action-surface={cardMenu || undefined}
+    >
+      {text}
+    </div>
+  );
+}
+
 type OverflowAwareActionButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   "aria-label" | "children"
@@ -312,6 +378,22 @@ export function OverflowAwareActionButton({
     : tooltipLabel;
   const labelRef = useRef<HTMLSpanElement | null>(null);
   const [tooltipEnabled, setTooltipEnabled] = useState(false);
+  const tooltipText = actionTooltip ?? (tooltipEnabled ? label : undefined);
+  const tooltipId = useId();
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!anchor) return;
+    const close = () => setAnchor(null);
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("keydown", dismiss);
+    return () => {
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("keydown", dismiss);
+    };
+  }, [anchor]);
   const targetServerId = serverTargetId ?? serverTargetIdForAction(action);
   const tonedClassName =
     [
@@ -358,41 +440,60 @@ export function OverflowAwareActionButton({
   }, [displayLabel, label]);
 
   return (
-    <button
-      {...buttonProps}
-      type={type}
-      className={tonedClassName}
-      style={tonedStyle}
-      aria-label={label}
-      aria-description={costDescription}
-      data-tooltip={actionTooltip ?? (tooltipEnabled ? label : undefined)}
-      data-action-tone={tone === "default" ? undefined : tone}
-    >
-      {agendaIcon ? (
-        <Award size={iconSize ?? 15} aria-hidden="true" />
-      ) : (
-        <ActionLeadIcon
-          action={action}
-          {...(iconSize !== undefined ? { size: iconSize } : {})}
-        />
-      )}
-      {targetServerId ? (
-        <ZoneIdentityIcon
-          side="corp"
-          kind={serverZoneIdentityIconKind(targetServerId)}
-          label={
-            targetServerId === "new_remote"
-              ? t("newRemote")
-              : serverDisplayLabel(targetServerId)
-          }
-          className="actionTargetServerIcon"
-        />
-      ) : null}
-      <span className="actionButtonLabel" ref={labelRef}>
-        <CreditText text={displayLabel} />
-      </span>
-      <CostChips action={action} displayCostChips={displayCostChips} />
-    </button>
+    <>
+      <button
+        onPointerEnter={(event) => {
+          if (tooltipText && event.pointerType !== "touch")
+            setAnchor(event.currentTarget);
+        }}
+        onPointerLeave={() => setAnchor(null)}
+        onFocus={(event) => {
+          if (tooltipText && event.currentTarget.matches(":focus-visible"))
+            setAnchor(event.currentTarget);
+        }}
+        onBlur={() => setAnchor(null)}
+        aria-describedby={anchor && tooltipText ? tooltipId : undefined}
+        {...buttonProps}
+        type={type}
+        className={tonedClassName}
+        style={tonedStyle}
+        aria-label={label}
+        aria-description={costDescription}
+        data-tooltip={tooltipText}
+        data-action-tone={tone === "default" ? undefined : tone}
+      >
+        {agendaIcon ? (
+          <Award size={iconSize ?? 15} aria-hidden="true" />
+        ) : (
+          <ActionLeadIcon
+            action={action}
+            {...(iconSize !== undefined ? { size: iconSize } : {})}
+          />
+        )}
+        {targetServerId ? (
+          <ZoneIdentityIcon
+            side="corp"
+            kind={serverZoneIdentityIconKind(targetServerId)}
+            label={
+              targetServerId === "new_remote"
+                ? t("newRemote")
+                : serverDisplayLabel(targetServerId)
+            }
+            className="actionTargetServerIcon"
+          />
+        ) : null}
+        <span className="actionButtonLabel" ref={labelRef}>
+          <CreditText text={displayLabel} />
+        </span>
+        <CostChips action={action} displayCostChips={displayCostChips} />
+      </button>
+      {anchor &&
+        tooltipText &&
+        createPortal(
+          <ActionTooltip id={tooltipId} anchor={anchor} text={tooltipText} />,
+          document.body,
+        )}
+    </>
   );
 }
 

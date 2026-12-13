@@ -67,8 +67,19 @@ export function DesktopHand({
     if (!panel) return;
     const main = panel.closest<HTMLElement>(".main")!;
     const bar = panel.querySelector<HTMLElement>(".playerBar");
+    const cards = panel.querySelector<HTMLElement>(".desktopHandCards");
+    const rail = main.querySelector<HTMLElement>(".sidePanel");
     const measure = () => {
-      setHeight(Math.ceil(panel.getBoundingClientRect().height));
+      const height = Math.ceil(panel.getBoundingClientRect().height);
+      setHeight(height);
+      const overlapsRail =
+        cards &&
+        rail &&
+        cards.getBoundingClientRect().left < rail.getBoundingClientRect().right;
+      main.style.setProperty(
+        "--hand-overlap-height",
+        `${overlapsRail ? height - (bar?.offsetHeight ?? 0) : 0}px`,
+      );
       main.style.setProperty(
         "--match-footer-height",
         `${bar?.offsetHeight ?? 0}px`,
@@ -78,11 +89,14 @@ export function DesktopHand({
     const observer = new ResizeObserver(measure);
     observer.observe(panel);
     if (bar) observer.observe(bar);
+    if (cards) observer.observe(cards);
+    observer.observe(main);
     return () => {
       observer.disconnect();
       main.style.removeProperty("--match-footer-height");
+      main.style.removeProperty("--hand-overlap-height");
     };
-  }, [Boolean(status)]);
+  }, [Boolean(status), !statusOnly && count > 0]);
 
   return (
     <div className="desktopHandSpace" style={{ height }}>
