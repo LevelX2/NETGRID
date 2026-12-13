@@ -1,11 +1,10 @@
-import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
+import { scoreProtectionRunnerFacts } from "../defense/score-protection-runner-facts";
 import {
   assessCorpAgendaInstallProtection,
   assessCorpAgendaProtectionWindow,
   corpScoringProtectionAssessment,
 } from "../defense/agenda-install-risk-projection";
 import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
-import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -167,36 +166,7 @@ export function corpFundedScoreProtectionNeed(
             : server.root,
         }
       : {}),
-    runnerRig: input.playerView.opponent.rig ?? [],
-    runnerDeckCount: input.playerView.opponent.deckCount,
-    runnerSetAside: input.playerView.specialZones?.setAside ?? [],
-    ...(input.playerView.opponent.memoryUsed !== undefined
-      ? { runnerMemoryUsed: input.playerView.opponent.memoryUsed }
-      : {}),
-    ...(input.playerView.opponent.memoryLimit !== undefined
-      ? { runnerMemoryLimit: input.playerView.opponent.memoryLimit }
-      : {}),
-    runnerCredits: input.playerView.opponent.credits,
-    runnerRunOnlyCredits:
-      input.playerView.runnerNextRunBadPublicityCredits ?? 0,
-    ...(input.playerView.activeSide === "corp" &&
-    input.playerView.phase !== "run"
-      ? {
-          runnerCreditPoolHorizon: "next_runner_turn" as const,
-          runnerPublicPreparedBreakers:
-            visibleRunnerHeapBreakerPreparations(input),
-        }
-      : {}),
-    ...(input.playerView.activeSide === "corp" &&
-    input.playerView.runnerNextTurnCreditClicks !== undefined
-      ? {
-          runnerPreparationCreditClicks:
-            visibleRunnerNextTurnPreparationCreditGain(
-              input.playerView.opponent.rig ?? [],
-              input.playerView.runnerNextTurnCreditClicks,
-            ),
-        }
-      : {}),
+    ...scoreProtectionRunnerFacts(input),
     targetServerId:
       serverId as CorpFundedRemoteAccessRiskNeed["targetServerId"],
     observedAtStateVersion: input.playerView.stateVersion,
