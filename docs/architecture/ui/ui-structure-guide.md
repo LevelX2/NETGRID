@@ -128,6 +128,8 @@ Der Wechsel der Fenstergröße schreibt keine Einstellungen zurück.
 Reihenfolge HQ, F&E, Archiv, numerisch sortierte Remotes. Die eigene Seite
 liegt unten. ICE 1 liegt am nächsten am Fort. Die Bildfläche dreht sich
 90° nach links, Positionsnummern, Menüs und Textkarten bleiben aufrecht.
+Die ICE-Nummer sitzt in beiden Sichten mittig am linken Kartenrand.
+So bleibt die Rez-Kostenangabe der gedrehten Karte links oben sichtbar.
 Die Fortreihe steht mittig, solange sie vollständig ins Fenster passt.
 Vor jedem Fortnamen steht das gemeinsame `ZoneIdentityIcon` des Forts.
 Aus Korp-Sicht schließen die Forts unten bündig ab. Fortname, Kartenanzahl
@@ -159,7 +161,8 @@ mit derselben Sichtfilterung wie in anderen Forts. Das nummerierte Angebot
 entfernt auch dort private Aktionsbezüge. Die Anzeige trennt die beiden
 Bereiche in beiden Layouts ohne Rückschlüsse aus dem Kartentyp.
 
-Aus Korp-Sicht stehen Hand, Stack und Ablage des Runners auf der Spielmatte
+Beide Ansichten zentrieren die Runner-Zonen und Forts je Zeile, auch nach
+einem Umbruch. Aus Korp-Sicht stehen Hand, Stack und Ablage auf der Spielmatte
 in einer Zeile, solange der Platz reicht. Bei Platzmangel brechen sie um.
 Das Rig bleibt darunter.
 Die Spielmatte zentriert die Gruppen im Rig und die Karten jeder Gruppe.

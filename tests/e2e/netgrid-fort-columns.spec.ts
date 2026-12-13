@@ -314,6 +314,26 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   }
   const row = page.locator(".fortScroller");
   await expect(row.locator("article")).toHaveCount(9);
+  const checkIceNumbers = async () => {
+    const positions = await row.locator(".iceCardSlot").evaluateAll((slots) =>
+      slots.map((slot) => {
+        const card = slot.querySelector(".card")!.getBoundingClientRect();
+        const badge = slot
+          .querySelector(".cardPositionBadge")!
+          .getBoundingClientRect();
+        return {
+          left: badge.left - card.left,
+          centerOffset:
+            badge.top + badge.height / 2 - (card.top + card.height / 2),
+        };
+      }),
+    );
+    expect(positions.length).toBeGreaterThan(0);
+    for (const position of positions) {
+      expect(position.left).toBeLessThan(0);
+      expect(position.centerOffset).toBeCloseTo(0, 0);
+    }
+  };
   const checkFortAlignment = async (side: "runner" | "corp") => {
     const forts = await row.locator("article.server").evaluateAll((servers) =>
       servers.map((server) => {
@@ -360,6 +380,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
           ),
       )
       .toBe(scale);
+    await checkIceNumbers();
     await expect(chooser).toHaveCount(width === 1100 ? 1 : 0);
   }
   await fit.click();
@@ -439,11 +460,13 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Corp", exact: true }).click();
   await checkFortAlignment("corp");
+  await checkIceNumbers();
   expect((await ice.first().boundingBox())!.y).toBeGreaterThan(
     (await ice.last().boundingBox())!.y,
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await checkFortAlignment("corp");
+  await checkIceNumbers();
   await page.getByRole("combobox").selectOption("r5");
   await expect(row.locator('article[data-server-id="r5"]')).toBeInViewport();
   const remote = row.locator('article[data-server-id="r5"]');
