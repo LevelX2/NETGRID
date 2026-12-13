@@ -8211,6 +8211,12 @@
                 "timing": "action",
                 "resource": "cards",
                 "target": "any_card",
+                "searchToGrip": {
+                  "optional": false,
+                  "revealToCorp": false,
+                  "shuffleAfterwards": true,
+                  "installFoundCard": false
+                },
                 "finite": true
               }
             ],
@@ -8240,6 +8246,12 @@
             "timing": "action",
             "resource": "cards",
             "target": "any_card",
+            "searchToGrip": {
+              "optional": false,
+              "revealToCorp": false,
+              "shuffleAfterwards": true,
+              "installFoundCard": false
+            },
             "finite": true
           }
         ],
@@ -9405,6 +9417,12 @@
                 "timing": "action",
                 "resource": "cards",
                 "target": "program",
+                "searchToGrip": {
+                  "optional": false,
+                  "revealToCorp": true,
+                  "shuffleAfterwards": true,
+                  "installFoundCard": false
+                },
                 "finite": true
               }
             ],
@@ -9435,6 +9453,12 @@
             "timing": "action",
             "resource": "cards",
             "target": "program",
+            "searchToGrip": {
+              "optional": false,
+              "revealToCorp": true,
+              "shuffleAfterwards": true,
+              "installFoundCard": false
+            },
             "finite": true
           }
         ],
@@ -14659,6 +14683,12 @@
                 "timing": "action",
                 "resource": "cards",
                 "target": "program",
+                "searchToGrip": {
+                  "optional": false,
+                  "revealToCorp": true,
+                  "shuffleAfterwards": true,
+                  "installFoundCard": false
+                },
                 "finite": true
               }
             ],
@@ -14689,6 +14719,12 @@
             "timing": "action",
             "resource": "cards",
             "target": "program",
+            "searchToGrip": {
+              "optional": false,
+              "revealToCorp": true,
+              "shuffleAfterwards": true,
+              "installFoundCard": false
+            },
             "finite": true
           }
         ],

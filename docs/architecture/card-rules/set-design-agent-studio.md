@@ -33,12 +33,34 @@ Die Fachmodule nutzen jeweils die benötigten Teile dieser Schnittstelle.
 
 | Modul unter `studio/app/src/` | Aufgabe |
 | --- | --- |
+| `worker-dispatch.ts` | Wartende Aufgaben auswählen, Abhängigkeiten, Wiederholungen und freie Plätze prüfen |
+| `worker-input.ts` | Versuch starten, Quellen und Nachweise binden, Eingabe speichern |
+| `worker-policy.ts` | Lokale Workerfehler und überholte Prüfaufträge einordnen, Prüfauftrag für das Gesamtset vorgeben |
+| `studio-commands.ts` | Kartenfassungen und Befehlsziele prüfen, Aufträge zuordnen und Läufe anlegen |
+| `run-commands.ts` | Bestehende Läufe steuern, Wiederholungen und Reviews zuordnen |
+| `basic-design-commands.ts` | Grunddesign auswählen, überarbeiten, steuern und freigeben |
+| `basic-design-start.ts` | Set und Karten für einen neuen Grunddesignauftrag binden |
 | `basic-design-orders.ts` | Zielauswahl, Auftragsumfang, Iterationen und Ausarbeitung |
 | `production-orders.ts` | Produktionsbindung, Übernahme bestehender Aufträge, Pause und Fortsetzung |
 | `production-queue.ts` | Wartezeiten je Modell und Beobachtung der Warteschlange |
 | `project-acceptance.ts` | Projektabnahmen, Rückgaben, offene Befunde und Freigabestand |
 | `worker-acceptance.ts` | Prüfziele, Abgabeentscheidungen und Nachweise abgelehnter Versuche |
 | `studio-inspection.ts` | Laufdetails, Verbrauchsnachweise und Abfragen zu Kartenreviews |
+
+Die Vergabe läuft innerhalb der Transaktion von `StudioStore.claim`.
+Ein Versuch und seine Eingabe werden gemeinsam gespeichert. Scheitert
+der SQLite-Schreibvorgang, bleibt der Schritt für den nächsten Versuch
+verfügbar. Parallele Aufträge behalten ihre bisherige Bindung.
+`StudioStore.commandResult` speichert die Befehlsquittung in derselben
+Transaktion wie die Freigabe. Eine Wiederholung mit gleicher Kennung und
+gleichem Inhalt liefert die bestätigte Revision und löst keine weitere
+Ausarbeitung aus.
+
+Unter `web/` bindet `app.js` die Ansichten an den aktuellen Studiostand.
+`card-resources.js` lädt Kartennachweise und verwirft Antworten überholter
+Verbindungen. `card-views.js` zeigt die Setlinie und die Karten.
+`activity-views.js` stellt Übersicht, Team, Qualität, Läufe und Ereignisse
+dar. `task-dialogs.js` enthält die Dialoge für Läufe, Aufträge und Reviews.
 
 `web/production-panel.js` zeigt die Produktionssteuerung aller Sets.
 `web/app.js` stellt Navigation, Karten und Produktionspanel denselben

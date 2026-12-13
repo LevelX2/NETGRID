@@ -1,3 +1,4 @@
+import { planFirstSources } from "./plan-first-sources.test-support";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +16,8 @@ const srcDir = path.resolve(runtimeDir, "..");
 
 const readSource = (...segments: string[]): string =>
   readFileSync(path.join(srcDir, ...segments), "utf8");
+
+const planFirstRuntime = planFirstSources.map(({ source }) => source).join("\n");
 
 const extractedOwnerSources = [
   ["corp", "defense"],
@@ -43,7 +46,7 @@ const occurrences = (source: string, pattern: RegExp): number =>
 describe("plan-first live authority structure", () => {
   it("keeps extracted owners independent from runtime dispatchers and plan registries", () => {
     expect(extractedOwnerSources).not.toMatch(
-      /from\s+["'][^"']*(?:plan-first-live-runtime|selected-choices-for-decision|(?:corp|runner)-(?:core|tactical)-plan-modules)["']/,
+      /from\s+["'][^"']*(?:plan-first-live-runtime|runtime\/plan-first\/[^"\x27]+|selected-choices-for-decision|(?:corp|runner)-(?:core|tactical)-plan-modules)["']/,
     );
   });
 
@@ -53,10 +56,6 @@ describe("plan-first live authority structure", () => {
     const decisionContext = readSource(
       "runtime",
       "semantic-runtime-decision-context.ts",
-    );
-    const planFirstRuntime = readSource(
-      "runtime",
-      "plan-first-live-runtime.ts",
     );
 
     expect(publicIndex).toContain('from "./ai-runtime-public-entrypoints";');
@@ -69,7 +68,6 @@ describe("plan-first live authority structure", () => {
       1,
     );
     expect(decisionContext).toContain("return choosePlanFirstLiveAction(");
-    expect(planFirstRuntime).toContain("let result = runPlanScheduler({");
     expect(occurrences(planFirstRuntime, /\brunPlanScheduler\(/g)).toBe(1);
   });
 
@@ -77,10 +75,6 @@ describe("plan-first live authority structure", () => {
     const decisionContext = readSource(
       "runtime",
       "semantic-runtime-decision-context.ts",
-    );
-    const planFirstRuntime = readSource(
-      "runtime",
-      "plan-first-live-runtime.ts",
     );
     const forbiddenProductiveSelectors = [
       "semanticRuntimeChoices",
@@ -114,7 +108,7 @@ describe("plan-first live authority structure", () => {
       readSource("runtime", "semantic-runtime-orchestration-composition.ts"),
       readSource("runtime", "semantic-runtime-entrypoints-composition.ts"),
       readSource("runtime", "semantic-runtime-decision-context.ts"),
-      readSource("runtime", "plan-first-live-runtime.ts"),
+      planFirstRuntime,
       extractedOwnerSources,
     ].join("\n");
     const publicIndex = readSource("index.ts");
@@ -158,7 +152,7 @@ describe("plan-first live authority structure", () => {
   it("keeps legacy central-reserve scoring inputs outside the productive plan-first path", () => {
     const productiveSources = [
       readSource("runtime", "semantic-runtime-decision-context.ts"),
-      readSource("runtime", "plan-first-live-runtime.ts"),
+      planFirstRuntime,
       extractedOwnerSources,
     ];
     const forbiddenLegacyInputs = [
@@ -180,10 +174,6 @@ describe("plan-first live authority structure", () => {
     const decisionContext = readSource(
       "runtime",
       "semantic-runtime-decision-context.ts",
-    );
-    const planFirstRuntime = readSource(
-      "runtime",
-      "plan-first-live-runtime.ts",
     );
     const forbiddenLegacyScoreWindowAuthority = [
       "semanticRuntimeCorpScoringWindowAssessment",
@@ -242,10 +232,6 @@ describe("plan-first live authority structure", () => {
   });
 
   it("binds defense funding to exact parent needs and fully financed productive staging", () => {
-    const planFirstRuntime = readSource(
-      "runtime",
-      "plan-first-live-runtime.ts",
-    );
     const reserveSource = readSource(
       "corp",
       "defense",
@@ -295,8 +281,12 @@ describe("plan-first live authority structure", () => {
     visit(reserveAst);
     expect(guardedFundingProjection).toBe(true);
     expect(reserveSource).toContain("stagedInstallFundingActionIds.length > 0");
-    expect(reserveSource).toContain("immediateCorpLiquidCreditGain(candidate) >= requirement.gap");
-    expect(reserveSource).toContain("corpEconomyCandidateHasExecutablePayload(input, candidate)");
+    expect(reserveSource).toContain(
+      "immediateCorpLiquidCreditGain(candidate) >= requirement.gap",
+    );
+    expect(reserveSource).toContain(
+      "corpEconomyCandidateHasExecutablePayload(input, candidate)",
+    );
     const fundingContract = readSource(
       "plans",
       "corp-defense-funding-contract.ts",
@@ -322,15 +312,15 @@ describe("plan-first live authority structure", () => {
       "actions",
       "conditional-defense-followup-quote.ts",
     );
-    const planFirstRuntime = readSource(
+    const defenseResponse = readSource(
       "corp",
       "defense",
       "defense-run-response.ts",
     );
-    const assessmentStart = planFirstRuntime.indexOf(
+    const assessmentStart = defenseResponse.indexOf(
       "function corpFortRunRezSupportAssessment(",
     );
-    const assessmentEnd = planFirstRuntime.indexOf(
+    const assessmentEnd = defenseResponse.indexOf(
       "\nexport function corpExactCardRezSupportAssessment",
       assessmentStart,
     );
@@ -338,7 +328,7 @@ describe("plan-first live authority structure", () => {
     expect(assessmentStart).toBeGreaterThanOrEqual(0);
     expect(assessmentEnd).toBeGreaterThan(assessmentStart);
 
-    const assessmentSource = planFirstRuntime.slice(
+    const assessmentSource = defenseResponse.slice(
       assessmentStart,
       assessmentEnd,
     );
@@ -412,7 +402,11 @@ describe("plan-first live authority structure", () => {
   it("keeps the former ICE placement module sensor-and-facts only", () => {
     const icePlacement = [
       readSource("runtime", "corp-ice-placement", "corp-ice-placement.ts"),
-      readSource("runtime", "corp-ice-placement", "corp-ice-placement-costs.ts"),
+      readSource(
+        "runtime",
+        "corp-ice-placement",
+        "corp-ice-placement-costs.ts",
+      ),
     ].join("\n");
 
     expect(icePlacement).not.toMatch(
@@ -436,7 +430,7 @@ describe("plan-first live authority structure", () => {
 
     const productiveDefenseSources = [
       readSource("plans", "corp-core-plan-modules.ts"),
-      readSource("runtime", "plan-first-live-runtime.ts"),
+      planFirstRuntime,
       extractedOwnerSources,
       icePlacement,
     ].join("\n");

@@ -122,7 +122,7 @@ describe("plan-first live Corp central-defense allocation contract", () => {
     });
   });
 
-  it("funds the exact HQ fallback at HQ's own priority when allocated R&D is already protected", () => {
+  it.each([2, 3])("funds HQ at its own priority and rechecks the R&D rez gap after funding with %i initial clicks", (clicks) => {
     resetResidentPlanPortfolioMemory();
     const fixture = centralDefenseInput({
       hqCards: [dataWall()],
@@ -158,12 +158,14 @@ describe("plan-first live Corp central-defense allocation contract", () => {
     );
     credit.expiresAtStateVersion = 1;
     fixture.input.playerView.own.credits = 0;
+    fixture.input.playerView.own.clicks = clicks;
     fixture.input.playerView.servers = [
       server("hq"),
       server("rd", [protectedRdIce]),
       server("archives"),
     ];
-    fixture.input.legalActions = [fixture.installHq, fixture.installRd, credit];
+    // A second R&D ICE costs one credit to install, so it is absent at zero.
+    fixture.input.legalActions = [fixture.installHq, credit];
     fixture.input.playerView.legalActions = fixture.input.legalActions;
     bindDataWallFortQuotes(fixture.input);
     attachOwnDeckSnapshot(fixture.input, {
@@ -234,7 +236,10 @@ describe("plan-first live Corp central-defense allocation contract", () => {
     fundedInput.decisionId = "central-defense-runtime-contract:2:corp";
     fundedInput.playerView.stateVersion = 2;
     fundedInput.playerView.own.credits = 1;
-    fundedInput.playerView.own.clicks = 2;
+    fundedInput.playerView.own.clicks = clicks - 1;
+    const secondLayer = iceInstall(dataWall(), "rd", 1);
+    fundedInput.legalActions.push(secondLayer);
+    fundedInput.playerView.legalActions = fundedInput.legalActions;
     fundedInput.playerView.corpCentralAccessQuotes =
       fundedInput.playerView.corpCentralAccessQuotes!.map((quote) => ({
         ...quote,
@@ -248,11 +253,15 @@ describe("plan-first live Corp central-defense allocation contract", () => {
     }
     bindDataWallFortQuotes(fundedInput);
 
+    // One remaining click cannot both install and finance the R&D rez.
+    // With two clicks the terminal multiaccess threat allows staging.
+    const expected = clicks === 2 ? fixture.installHq : secondLayer;
+
     expect(
       liveContext().chooseSemanticRuntimeAction(fundedInput, {}),
     ).toMatchObject({
       selectionKind: "direct",
-      actionId: fixture.installHq.actionId,
+      actionId: expected.actionId,
       reasonCode: "plan_first.corp.defend_servers",
       fallbackUsed: false,
     });
@@ -773,13 +782,13 @@ function centralAgendaStealTaxInput() {
   return { input, installHq, installRd };
 }
 
-function iceInstall(source: VisibleCard, serverId: "hq" | "rd"): LegalAction {
+function iceInstall(source: VisibleCard, serverId: "hq" | "rd", installCredits = 0): LegalAction {
   return legalAction(
     `install-data-wall-${serverId}`,
     "corp",
     "install_card",
     `Install Data Wall protecting ${serverId}`,
-    { credits: 0, clicks: 1 },
+    { credits: installCredits, clicks: 1 },
     {
       source: source.instanceId,
       payload: {
@@ -787,10 +796,10 @@ function iceInstall(source: VisibleCard, serverId: "hq" | "rd"): LegalAction {
         sourceDefinitionId: DATA_WALL_DEFINITION_ID,
         placement: "ice",
         serverId,
-        iceInstallBaseCost: 0,
+        iceInstallBaseCost: installCredits,
         iceInstallAdditionalCost: 0,
         iceInstallReduction: 0,
-        iceInstallTotalCost: 0,
+        iceInstallTotalCost: installCredits,
         postInstallRezQuoteCardId: source.instanceId,
         postInstallRezQuoteTargetServerId: serverId,
         postInstallRezQuoteProjectedServerId: serverId,

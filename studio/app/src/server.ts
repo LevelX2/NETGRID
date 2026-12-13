@@ -444,6 +444,19 @@ export function createStudioServer(
       const staticFiles: Record<string, [string, string]> = {
         "/": ["index.html", "text/html; charset=utf-8"],
         "/index.html": ["index.html", "text/html; charset=utf-8"],
+        "/card-resources.js": [
+          "card-resources.js",
+          "text/javascript; charset=utf-8",
+        ],
+        "/task-dialogs.js": [
+          "task-dialogs.js",
+          "text/javascript; charset=utf-8",
+        ],
+        "/card-views.js": ["card-views.js", "text/javascript; charset=utf-8"],
+        "/activity-views.js": [
+          "activity-views.js",
+          "text/javascript; charset=utf-8",
+        ],
         "/app.js": ["app.js", "text/javascript; charset=utf-8"],
         "/production-panel.js": [
           "production-panel.js",

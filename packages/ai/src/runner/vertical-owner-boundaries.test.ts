@@ -1,3 +1,4 @@
+import { planFirstSources } from "../runtime/plan-first-sources.test-support";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,7 +41,7 @@ describe.each([
         const specifier = statement.moduleSpecifier;
         if (!specifier || !ts.isStringLiteral(specifier)) continue;
         if (
-          /plan-first-live-runtime|corp-core-plan-modules|corp-tactical-plan-modules|runner-core-plan-modules|runner-tactical-plan-modules|semantic-runtime-decision-context|selected-choices-for-decision|composition/.test(
+          /plan-first-live-runtime|runtime\/plan-first\/|corp-core-plan-modules|corp-tactical-plan-modules|runner-core-plan-modules|runner-tactical-plan-modules|semantic-runtime-decision-context|selected-choices-for-decision|composition/.test(
             specifier.text,
           )
         ) {
@@ -71,16 +72,12 @@ describe("vertical plan owners", () => {
   });
 
   it("keeps extracted phase decisions out of the live orchestrator", () => {
-    const source = ts.createSourceFile(
-      "plan-first-live-runtime.ts",
-      readFileSync(
-        path.join(srcDir, "runtime/plan-first-live-runtime.ts"),
-        "utf8",
-      ),
-      ts.ScriptTarget.Latest,
-      true,
-    );
-    const ownerImplementations = source.statements
+    const ownerImplementations = planFirstSources
+      .flatMap(
+        ({ file, source }) =>
+          ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
+            .statements,
+      )
       .filter(ts.isFunctionDeclaration)
       .map((declaration) => declaration.name?.text)
       .filter(
