@@ -616,8 +616,8 @@ und die danach beobachtete Aktion.
   Garde vor HQ an. Nach dem Geldklick installiert die Corp genau diese
   Kopie vor F&E und bezahlt einen Credit. Der Bedarf für HQ ist bei der
   Installation weiterhin sichtbar. Die Laufzeit meldet eine Fortsetzung
-  desselben Verteidigungsplans. Das beweist weder eine Erfüllung des
-  HQ-Auftrags noch den Bruch einer verbindlichen Ortszusage.
+  desselben Verteidigungsplans. Der [Vergleich beider Ziele](#imperiale-garde-vor-hq-oder-fe)
+  zeigt, welche Aktion tatsächlich gebunden war.
 - **C1/78–80.** Nach dem Geldklick für HQ entfällt der bisherige
   Finanzierungsweg (`route_unavailable`). Der nächste Geldklick bereitet
   bei vier Credits den Forderungseinzug vor. Die Corp erreicht fünf,
@@ -671,6 +671,108 @@ Ziel und die zulässige Umwidmung mitführen. Die spätere Ausgabe ist
 ein Ergebnis der Fortsetzung. Sie darf weder die ursprüngliche Absicht
 überschreiben noch vorab in die Bewertung eingehen. Aus einem identischen
 Geldklick allein lässt sich keine Trainingspräferenz ableiten.
+
+#### Imperiale Garde vor HQ oder F&E
+
+**Was sich ändert.** In C1/53–54 wechselt der Ort zwischen Geldauftrag
+und Einbau. Die [Bewertung der Zentralen](../../../packages/ai/src/corp/defense/corp-central-defense-allocation.ts)
+bevorzugt in beiden Fenstern F&E. Beide Zentralen haben einen gerezzten
+Sandsturm und die Dringlichkeit `acute`. HQ wurde bereits erfolgreich
+angegriffen. Die KI gewichtet hier den erwarteten Verlust an Agendapunkten
+bei einem erfolgreichen Run höher als frühere Angriffe. Mit der sichtbaren
+F&E-Schnittstelle greift der Runner auf zwei Karten zu. Für F&E ergeben
+sich 15/17 Punkte gegenüber 1/2 in HQ. Das sind keine Wahrscheinlichkeiten
+für einen Angriff. Ohne die Schnittstelle sinkt F&E auf 15/34. In der
+Gegenprobe mit zwei Klicks installiert die KI die Garde dann vor HQ.
+
+**Wo HQ ins Spiel kommt.** Die Corp hat sechs Handkarten bei einem Limit
+von fünf, darunter Überlegene Netzbarrieren. Die [Verteidigung](../../../packages/ai/src/corp/defense/corp-defense-domain-signals.ts)
+wertet den Einbau eines geeigneten ICE vor der bevorzugten Zentrale als
+Vorbereitung, die Platz in HQ schafft (`agenda_capacity_defense_conversion`).
+Bei nur einer vorhandenen ICE-Schicht lässt sie diesen Weg trotz großer
+Finanzierungslücke zu. Beide Einbauten sind legal. Beide kosten einen
+Klick und einen Credit. Bei beiden bleibt die unmittelbare Schutzwirkung
+`no_progress`. Für HQ entsteht nur ein Finanzierungsbedarf.
+
+Die [Vorauswahl](../../../packages/ai/src/corp/defense/defense-discovery.ts)
+sperrt den vorbereitenden Einbau vor F&E bei mindestens drei Klicks,
+weil eine Agenda legal installiert werden kann und dort bereits ICE
+liegt (`score_precedes_capacity`). Dafür genügt in diesem Zweig die
+Installationsmöglichkeit. Das Wertungsprojekt selbst gilt als nicht
+ausführbar. Die Sperre trifft den reinen Geldbedarf für HQ nicht.
+Er gewinnt den ersten Klick gegen die Wertungsfinanzierung. Danach
+bleibt HQ als Bedarf bestehen. Die Sperre entfällt und der direkte
+Einbau vor F&E erreicht als P3-Angebot die Suche.
+
+| Kontrollstellung aus C1/53 | Bei zwei Credits | Bei drei Credits |
+| --- | --- | --- |
+| Drei Klicks | Geld für HQ | Geld für HQ |
+| Zwei Klicks | Einbau vor F&E | Einbau vor F&E |
+
+**Welche Bindung bestand.** Der Wirtschaftsschritt verweist auf den
+HQ-Bedarf mit genau dieser ICE-Kopie. Seine einzige gebundene Aktion
+ist ein Geldklick ohne Ziel. Die [Fortsetzung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts)
+knüpft an dieselbe Verteidigungsinstanz an. Erst die Nachfolgebindung
+legt Kopie und Ort für den Einbau fest. Die aktuelle Suche wählt selbst
+F&E. Auch ohne den gespeicherten Plan fällt diese Wahl gleich aus.
+Damit bleibt der HQ-Bedarf unerfüllt. Einen zugesagten Einbau der Garde
+vor HQ hat die Ausführung nicht überschrieben.
+
+Die Folge enthält noch eine zweite Phase für das Erdferkel in HQ,
+um die zu große Hand zu verkleinern. Nach dem Einbau der Garde hat
+die Corp bereits fünf Karten. Bei C1/55 verwirft sie den Einstieg in
+diese Phase (`phase_entry_invalid`) und nimmt einen Credit für das
+Wertungsprojekt. Der spätere Einbau des Erdferkels in C1/63 gehört
+zum nächsten Zug.
+
+**Was der Einbau leistet.** Beide Varianten bringen die Hand auf fünf
+Karten und erhöhen damit den rechnerischen Verlust pro HQ-Zugriff auf
+3/5 Punkte. Die [Garde](../../../packages/cards/src/specs/classic/onr_classic_012_imperial-guard.card-spec.ts)
+liegt außen und kostet hier zehn Credits zum Rez. Am ersten Kontakt
+gab es keinen früheren Einsatz eines lauten Eisbrechers in diesem Run.
+Die Corp beginnt mit zwei Credits, nimmt einen Credit, bezahlt einen
+für die Installation und nimmt mit dem letzten Klick wieder Geld.
+Sie endet mit drei Credits. Der
+[Meilenstein](../../../packages/ai/src/corp/defense/corp-defense-turn-planning.ts)
+`ice_installed_funding_reserved` belegt keine vollständige Deckung.
+Sieben Credits fehlen.
+
+- **Erzwungener früher Angriff.** In allen vier Kombinationen von
+  Einbauort und Angriffsziel gibt der Runner seine zehn Credits gegen
+  den Sandsturm aus. Er erreicht eine Karte in HQ oder zwei Karten in
+  F&E. Beim Anlaufen der Garde ist nur der Verzicht auf den Rez legal.
+  Mit neun Credits bleibt das so. Mit zehn rezzt die KI die Garde und
+  verhindert den Zugriff an beiden Orten.
+- **Freie Runner-Wahl.** Im Original greift der Runner im nächsten Zug
+  keine Zentrale an. Nach Einbau vor HQ nimmt er zweimal Geld und greift
+  F&E an. Auch das kostenlose Erdferkel in F&E schafft einen Handplatz
+  und lässt vier Credits übrig, doch der Runner greift F&E ebenfalls an.
+  Der verdeckte ICE verändert hier die Reaktion dieses Runners. Eine
+  allgemeine Abschreckungswirkung oder ein geplanter Bluff ist damit
+  nicht belegt.
+- **Späterer Angriff.** In C1/83 greift der Runner tatsächlich F&E an.
+  Die Corp hat neun Credits, die Garde bleibt inaktiv und der Runner
+  greift in 96–97 auf zwei Karten zu. Ändert man in 84 nur das Guthaben
+  auf zehn Credits, rezzt die KI die Garde. Der Run endet ohne Zugriff.
+
+**Wo sich der Credit erhalten lässt.** In C1/66 gibt die Corp einen
+Credit für die Datenmaurer in r2 aus. Überspringt man nur diesen Rez,
+holt sie ihn während des Runs auf r2 nach. Verzichtet sie an beiden
+Stellen, trasht der Runner die Datenmaurer in dieser Folge trotzdem.
+Die Corp erreicht den Forderungseinzug einen Klick früher und kann
+danach einen Credit nehmen. Beim folgenden F&E-Run bezahlt sie alle
+zehn Credits für die Garde und verhindert den Zugriff. Ihr bleiben
+null Credits statt neun. Der Schutz hat einen erheblichen Preis.
+
+**Bewertung für die Planung.** F&E ist als Ziel plausibel. Der frühe
+Einbau der Garde entlastet HQ und kann Zeit gewinnen. Eine bezahlte
+Abwehr entsteht erst später. Für den Vergleich von Planangeboten den
+ersten Zweck erhalten, eine Umwidmung ausweisen und den Restbedarf bis
+zum relevanten Run gegen konkurrierende Ausgaben prüfen. Die Gegenprobe
+belegt weder eine bessere Siegquote noch eine generelle Pflicht,
+zehn Credits zu blockieren. Der [Test](../../../packages/ai/src/simulation/corp-imperial-guard.test-support.ts)
+prüft Bindung, Klickgrenze, Mehrfachzugriff und Rez-Schwelle an C1.
+Die weiteren Verläufe sind lokale technische Gegenproben.
 
 #### Gründe der Ausschlüsse
 
