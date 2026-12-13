@@ -2,7 +2,11 @@ import { isRemoteServerId } from "@netgrid/shared";
 import type { MatchEventId } from "@netgrid/shared";
 import { currentRunPathContext } from "./run-analysis/current-run-path-context";
 import type { RunnerAccessFacts } from "./access/runner-access-facts";
-import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import { projectSuccessfulRunTagTolls } from "./run-analysis/successful-run-tag-toll";
+import {
+  planningCardByDefinitionId,
+  planningCardFactsByDefinitionId,
+} from "@netgrid/cards/planning";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import { RUNTIME_CARDS } from "./ai-hints";
 import {
@@ -25,7 +29,7 @@ import {
   visibleRunnerRunOnlyCredits,
 } from "./run-analysis/visible-run-credit-budget";
 import { serverBlocksStealthBitPayments } from "./runtime/server-target";
-import { currentRunRemainingIce } from "./runtime/current-encounter";
+import { currentRunOutstandingIce } from "./runtime/current-encounter";
 import { runnerAgendaStealCreditRequirement } from "./run-analysis/runner-agenda-steal-cost";
 import type { AccessReserveEconomyPosture } from "./access/access-reserve-adapter";
 import { mergedPublicHistory, serverIdFromEvent } from "./public-event-history";
@@ -210,7 +214,7 @@ export function evaluateKnownRemoteAccessPayoff(
     .sort(
       (left, right) =>
         right.threatValue - left.threatValue ||
-        (left.sourceDefinitionId - right.sourceDefinitionId),
+        left.sourceDefinitionId - right.sourceDefinitionId,
     )[0];
   const accessThreatUnknown = accessThreatProjections.some(
     (projection) => projection.status === "unknown",
@@ -334,7 +338,25 @@ export function evaluateKnownRemoteAccessPayoff(
     };
   }
 
+  const sourceOnly = knownRoots.filter(
+    (r) =>
+      r.visibleCard?.rezzed &&
+      !r.visibleCard.maintenance &&
+      planningCardByDefinitionId(
+        r.definitionId,
+      )?.engine.successfulRunFollowups?.some(
+        (rule) =>
+          rule.kind === "corp_stored_access_limit" &&
+          rule.upgradeAccess === "source_only",
+      ),
+  );
   const trashableRoots = knownRoots
+    .filter(
+      (r) =>
+        !sourceOnly.length ||
+        cardDefinitionType(r.definitionId) !== "upgrade" ||
+        sourceOnly.includes(r),
+    )
     .map((root) => ({
       ...root,
       trashCost: cardDefinitionTrashCost(root.definitionId),
@@ -346,12 +368,27 @@ export function evaluateKnownRemoteAccessPayoff(
         root.trashCost !== undefined,
     );
   if (trashableRoots.length > 0) {
-    const cheapestTrashRoot = trashableRoots.sort(
-      (left, right) =>
-        left.trashCost - right.trashCost ||
-        left.positionKey.localeCompare(right.positionKey),
+    // Compare each accessible target against the same remaining cash.
+    // The cheapest upgrade can be worth declining while an asset is not.
+    const options = trashableRoots.map((root) => ({
+      root,
+      projection: projectKnownRemoteTrashCommitment(input, {
+        serverId,
+        definitionId: root.definitionId,
+        rootType: root.type,
+        trashCost: root.trashCost,
+        creditsAfterPath,
+        ...(economyPosture ? { economyPosture } : {}),
+        ...(root.visibleCard ? { visibleCard: root.visibleCard } : {}),
+      }),
+    }));
+    const { root: trashRoot, projection: trashProjection } = options.sort(
+      (a, b) =>
+        Number(b.projection.contestable) - Number(a.projection.contestable) ||
+        b.projection.score - a.projection.score ||
+        a.projection.generalTrashCost - b.projection.generalTrashCost ||
+        a.root.positionKey.localeCompare(b.root.positionKey),
     )[0]!;
-    const cheapestTrashCost = cheapestTrashRoot.trashCost;
     const unsafeCoverageAccessThreat = accessThreatProjections.some(
       (projection) =>
         projection.status === "complete" &&
@@ -359,21 +396,10 @@ export function evaluateKnownRemoteAccessPayoff(
     );
     const unsafeTrashAccessThreat =
       unsafeKnownAccessThreat || unsafeCoverageAccessThreat;
-    const trashProjection = projectKnownRemoteTrashCommitment(input, {
-      serverId,
-      definitionId: cheapestTrashRoot.definitionId,
-      rootType: cheapestTrashRoot.type,
-      trashCost: cheapestTrashCost,
-      creditsAfterPath,
-      ...(economyPosture ? { economyPosture } : {}),
-      ...(cheapestTrashRoot.visibleCard
-        ? { visibleCard: cheapestTrashRoot.visibleCard }
-        : {}),
-    });
     const projectedAccessOutcome = trashProjection.knownNoCurrentPayoff
       ? createProjectedAccessOutcome({
           serverId,
-          knownRootDefinitionId: cheapestTrashRoot.definitionId,
+          knownRootDefinitionId: trashRoot.definitionId,
           projectedIntent: "decline",
           reason: trashProjection.commitment.reason,
           stateVersion: input.playerView.stateVersion,
@@ -384,20 +410,19 @@ export function evaluateKnownRemoteAccessPayoff(
     const accessProjection = projectAccessDecision({
       source: "pre_run",
       serverId,
-      knownRootDefinitionId: cheapestTrashRoot.definitionId,
+      knownRootDefinitionId: trashRoot.definitionId,
       target:
-        cheapestTrashRoot.type === "asset" ||
-        cheapestTrashRoot.type === "upgrade"
-          ? cheapestTrashRoot.type
+        trashRoot.type === "asset" || trashRoot.type === "upgrade"
+          ? trashRoot.type
           : "unknown",
       intendedAccessAction,
       ...(intendedAccessAction === "trash"
         ? {
-            trashCost: cheapestTrashCost,
+            trashCost: trashRoot.trashCost,
             generalTrashCost: trashProjection.generalTrashCost,
             dedicatedTrashCredits: Math.max(
               0,
-              cheapestTrashCost - trashProjection.generalTrashCost,
+              trashRoot.trashCost - trashProjection.generalTrashCost,
             ),
           }
         : {}),
@@ -408,7 +433,7 @@ export function evaluateKnownRemoteAccessPayoff(
     return {
       payoff: trashProjection.payoff,
       accessFacts: {
-        knownTargetDefinitionIds: [cheapestTrashRoot.definitionId],
+        knownTargetDefinitionIds: [trashRoot.definitionId],
         trashBudget: trashProjection.generalTrashCost,
       },
       accessDecision: trashProjection.accessDecision,
@@ -463,8 +488,8 @@ export function evaluateKnownRemoteAccessPayoff(
       evidence: [
         ...evidenceBase,
         ...accessThreatEvidence,
-        `known_remote_root_trash_cost:${cheapestTrashCost}`,
-        `known_remote_root_type:${cheapestTrashRoot.type}`,
+        `known_remote_root_trash_cost:${trashRoot.trashCost}`,
+        `known_remote_root_type:${trashRoot.type}`,
         `known_remote_root_trash_target_value:${trashProjection.targetValue}`,
         `known_remote_root_general_trash_cost:${trashProjection.generalTrashCost}`,
         `known_remote_root_visible_break_cost:${path.visibleBreakCost}`,
@@ -702,9 +727,9 @@ function knownRemotePathCost(
   const activeRun = input.playerView.run?.attackedServerId === serverId;
   const rig = input.playerView.own.rig ?? [];
   const liquidCredits = input.playerView.own.credits;
-  const assessment = activeRun
+  const icePath = activeRun
     ? assessKnownRezzedIcePath(
-        currentRunRemainingIce(input),
+        currentRunOutstandingIce(input),
         rig,
         runnerRunPathCreditBudgetWithVisiblePools(
           liquidCredits + visibleRunnerRunOnlyCredits(input.playerView.run),
@@ -719,6 +744,21 @@ function knownRemotePathCost(
         currentRunPathContext(input),
       )
     : assessVisibleRunnerServerPath(input, server);
+  // Requote only outstanding pre-access tolls. A completed payment in an
+  // access window is already reflected in the live balance.
+  const assessment =
+    (!activeRun ||
+      input.playerView.timingPoint === "run.encounter_ice" ||
+      input.playerView.timingPoint === "run.jack_out_window") &&
+    icePath.successfulRunTollCredits === undefined
+      ? projectSuccessfulRunTagTolls(
+          input,
+          serverId,
+          icePath,
+          input.playerView.own.gripOrHq.length,
+          0,
+        ).path
+      : icePath;
   const visibleBreakCost = assessment.visibleBreakCost ?? 0;
   return {
     visibleBreakCost,

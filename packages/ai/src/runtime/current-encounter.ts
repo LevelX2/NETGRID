@@ -1,3 +1,4 @@
+import { uniqueBy } from "./collection";
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import { isVisibleHardEndRunSubroutine } from "../run-analysis/visible-subroutine-semantics";
@@ -253,5 +254,37 @@ export function runnerReachedAccessMovement(input: AiDecisionInput): boolean {
     input.playerView.timingPoint === "run.jack_out_window" &&
     run?.phase === "movement" &&
     run.position?.kind === "server"
+  );
+}
+
+/** Price only the remaining current subroutines plus the future layers.
+ * An interrupted choice has no current encounter continuation to spend on. */
+export function currentRunOutstandingIce(
+  input: AiDecisionInput,
+): VisibleCard[] {
+  const encounteredIce = currentEncounteredIceCard(input);
+  if (
+    input.playerView.run?.phase !== "encounter_ice" ||
+    !encounteredIce?.known ||
+    !encounteredIce.rezzed ||
+    !encounteredIce.effectiveRunQuote ||
+    !input.legalActions.some(
+      (a) => a.type === "continue_run" && a.payload?.encounterContinue === true,
+    )
+  )
+    return currentRunRemainingIce(input);
+  const unbroken = currentEncounterUnbrokenSubroutineIndexes(input);
+  const remainingEncounter = {
+    ...encounteredIce,
+    effectiveRunQuote: {
+      ...encounteredIce.effectiveRunQuote,
+      subroutines: encounteredIce.effectiveRunQuote.subroutines.filter(
+        (_, index) => unbroken.has(index),
+      ),
+    },
+  };
+  return uniqueBy(
+    [...currentRunRemainingIce(input), remainingEncounter],
+    (ice) => ice.instanceId,
   );
 }

@@ -1,3 +1,4 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -290,4 +291,49 @@ function runnerRemoteRunVariantNonproductiveEvidence(
     return `runner_remote_run_plan_not_executable:${signal.serverId}:${signal.evidenceCode}`;
   }
   return `runner_remote_run_not_currently_convertible:${signal.serverId}:${evaluation.recommendation}`;
+}
+
+// A visible asset and unadvanced hidden roots justify an expensive speculative
+// entry only if an actual route leaves room to deny the known asset.
+export function speculativeAssetEntryExhaustsBudget(
+  input: AiDecisionInput,
+  economy: RunnerEconomyPosture,
+  serverId: string,
+  targets: readonly RunnerRunTargetEvaluation[],
+) {
+  const root = input.playerView.servers.find((s) => s.id === serverId)?.root;
+  const asset = root?.find((c) => c.known && c.rezzed && c.type === "asset");
+  if (
+    !root ||
+    asset?.trashCost === undefined ||
+    !root.some((c) => !c.known) ||
+    root.some(
+      (c) =>
+        (c.advancementCounters ?? 0) > 0 ||
+        c.type === "agenda" ||
+        (c.known &&
+          c.definitionId &&
+          planningCardByDefinitionId(c.definitionId)?.engine
+            .fortCapacityModifiers?.length),
+    )
+  )
+    return false;
+  const price = asset.trashCost;
+  const reachable = targets.filter(
+    (t) => t.targetServerId === serverId && t.pathPassability === "reachable",
+  );
+  return (
+    reachable.length > 0 &&
+    reachable.every(
+      (t) =>
+        !t.scoreThreat &&
+        !t.fortIceTrashObjective &&
+        t.recommendation === "run_if_free" &&
+        t.knownAccessState === "unknown" &&
+        t.routeQuote &&
+        t.routeQuote.guaranteedKnownCost > price &&
+        t.creditsAfterRun - price <= economy.minimumCreditFloor &&
+        !runnerTerminalRemoteContestIsDirectlyMandatory(input, t),
+    )
+  );
 }

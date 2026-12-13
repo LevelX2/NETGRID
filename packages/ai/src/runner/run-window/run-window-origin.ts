@@ -23,11 +23,9 @@ import {
   type RunnerRunAccessCommitmentSignal,
   type RunnerRunRiskContractSignal,
 } from "../../plans/runner-tactical-plan-contracts";
-import { uniqueBy } from "../../runtime/collection";
 import {
   currentEncounteredIceCard,
-  currentEncounterUnbrokenSubroutineIndexes,
-  currentRunRemainingIce,
+  currentRunOutstandingIce,
 } from "../../runtime/current-encounter";
 import {
   assessKnownRezzedIcePath,
@@ -222,20 +220,7 @@ export function reassessActiveInformationRunParent(
     )
   )
     return root;
-  const unbroken = currentEncounterUnbrokenSubroutineIndexes(input);
-  const remainingEncounter = {
-    ...encounteredIce,
-    effectiveRunQuote: {
-      ...encounteredIce.effectiveRunQuote,
-      subroutines: encounteredIce.effectiveRunQuote.subroutines.filter(
-        (_, index) => unbroken.has(index),
-      ),
-    },
-  };
-  const remainingIce = uniqueBy(
-    [...currentRunRemainingIce(input), remainingEncounter],
-    (ice) => ice.instanceId,
-  );
+  const remainingIce = currentRunOutstandingIce(input);
   const pathContext = currentRunPathContext(input);
   const pathBeforeDamageBudget = assessKnownRezzedIcePath(
     remainingIce,

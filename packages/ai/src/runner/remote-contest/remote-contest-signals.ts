@@ -75,6 +75,7 @@ import {
   bindRunnerRemoteRunActionAssessments,
   runnerIrrecoverableRandomBreakScoreThreatContest,
   runnerRemoteProbeCanConvertNow,
+  speculativeAssetEntryExhaustsBudget,
   type RunnerRemoteContestSignalDraft,
 } from "./remote-contest-route-assessment";
 
@@ -1129,6 +1130,30 @@ export function buildRunnerRemoteContestSignals({
             )
               ? prepareRemoteIncomeRun(input, candidates, runTargets, draft)
               : draft;
+          if (
+            signal.reachable &&
+            !signal.knownAgendaThreat &&
+            !signal.terminalPatternThreat &&
+            !signal.routePreparation &&
+            signal.purpose === "information" &&
+            speculativeAssetEntryExhaustsBudget(
+              input,
+              economy,
+              signal.serverId,
+              runTargets,
+            )
+          ) {
+            const evidenceCode =
+              "runner_remote_speculative_asset_denial_exceeds_budget:" +
+              signal.serverId;
+            return {
+              ...signal,
+              reachable: false,
+              marginalValue: 0,
+              evidenceCode,
+              runActionDeferralEvidenceCode: evidenceCode,
+            };
+          }
           const knownAmbush = runnerKnownRemoteAccessDamageAmbushAssessment(
             input,
             signal.serverId,
