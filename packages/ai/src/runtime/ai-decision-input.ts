@@ -21,6 +21,7 @@ import { collectCorpAgendaInstallRiskQuotes } from "./corp-agenda-risk-quote-inp
 import { collectCorpRestrictedCreditInstalledQuotes } from "./corp-restricted-credit-quote-input";
 import {
   type AiDifficulty,
+  type PlayerView,
   type GameState,
   type LegalAction,
   type PublicGameEvent,
@@ -195,6 +196,20 @@ function buildAiDecisionInputInFrame(
     deckSnapshot: ownDeckSnapshot,
     ...(expectedDeckSnapshot ? { expectedDeckSnapshot } : {}),
   });
+  const reserveFrame = (view: PlayerView) =>
+    buildAiDecisionInputDto({
+      matchId: state.matchId,
+      side,
+      playerView: { ...view, publicEvents: playerView.publicEvents },
+      eventTail:
+        options?.eventTail ?? aiDecisionEventTail(playerView.publicEvents),
+      legalActions: view.legalActions,
+      difficulty,
+      seed: state.seed,
+      decisionId,
+      actionNumber,
+      profileId,
+    });
   const input = buildAiDecisionInputDto({
     matchId: state.matchId,
     side,
@@ -205,23 +220,8 @@ function buildAiDecisionInputInFrame(
     runnerReserveRunQuotes: selectRunnerReserveInstallations(
       state,
       playerView,
-      (after) =>
-        reserveRunFacts(
-          buildAiDecisionInputDto({
-            matchId: state.matchId,
-            side,
-            playerView: { ...after, publicEvents: playerView.publicEvents },
-            eventTail:
-              options?.eventTail ??
-              aiDecisionEventTail(playerView.publicEvents),
-            legalActions: after.legalActions,
-            difficulty,
-            seed: state.seed,
-            decisionId,
-            actionNumber,
-            profileId,
-          }),
-        ),
+      (after, kept) =>
+        reserveRunFacts(reserveFrame(after), kept && reserveFrame(kept)),
     ),
     runnerDelayedInstallHardwareQuotes: quoteRunnerDelayedInstallHardware(
       state,
