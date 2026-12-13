@@ -177,9 +177,9 @@ describe("Maintenance Window pilot: Boreas", () => {
     expect(state.corp.credits).toBe(creditsBeforeRez - 3);
     expect(visibleIce(state, boreas)).toMatchObject({
       known: true,
-      strength: 3,
+      strength: 4,
     });
-    expect(visibleIce(state, boreas, "corp").strength).toBe(3);
+    expect(visibleIce(state, boreas, "corp").strength).toBe(4);
     const canBreak = () =>
       getLegalActions(state, "runner").some(
         (action) =>
@@ -188,7 +188,7 @@ describe("Maintenance Window pilot: Boreas", () => {
           action.payload?.iceId === boreas,
       );
     expect(canBreak()).toBe(false);
-    for (let count = 0; count < 2; count++)
+    for (let count = 0; count < 3; count++)
       state = apply(
         state,
         "runner",
@@ -225,7 +225,7 @@ describe("Maintenance Window pilot: Boreas", () => {
     state.cardInstances[boreas]!.rezzed = true;
     state.cardInstances[boreas]!.faceup = true;
     const outer = moveCorpCardToHq(state, WALL);
-    expect(visibleIce(state, boreas).strength).toBe(3);
+    expect(visibleIce(state, boreas).strength).toBe(4);
     const initial = structuredClone(state);
 
     state = apply(
@@ -276,8 +276,8 @@ describe("Maintenance Window pilot: Boreas", () => {
     expect(
       state.corp.servers.find((server) => server.id === "hq")!.ice,
     ).toEqual([outer, boreas]);
-    expect(visibleIce(state, boreas).strength).toBe(3);
-    expect(visibleIce(state, boreas, "corp").strength).toBe(3);
+    expect(visibleIce(state, boreas).strength).toBe(4);
+    expect(visibleIce(state, boreas, "corp").strength).toBe(4);
     expect(visibleIce(state, outer).strength).toBe(2);
     replayMatches(initial, state);
   });

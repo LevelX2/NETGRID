@@ -1,3 +1,10 @@
+import {
+  fixture as recoverySetup,
+  install as installRecovery,
+  putInHeap,
+  activation,
+  submit,
+} from "../../../tests/cards/acquisition-removal/fixture";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
@@ -333,39 +340,36 @@ describe("Maintenance Window ability chronicle", () => {
     }
   });
 
-  it.each([1, 2])(
-    "publishes and describes the %i cards actually repaired by Pit Crew",
-    (count) => {
-      const fixture = repairFixture([677, 651, 660]);
-      const source = fixture.installed[677]![0]!;
-      fixture.state.cardInstances[fixture.installed[651]![0]!]!.maintenance =
-        true;
-      fixture.state.cardInstances[fixture.installed[660]![0]!]!.maintenance =
-        true;
-      const before = structuredClone(fixture.state);
-      const { event, state: after } = execute(
-        fixture.state,
-        "runner",
-        source,
-        (action) =>
-          Boolean(action.payload?.maintenanceRepairSecondTargetId) ===
-          (count === 2),
+  it("publishes both cards actually repaired by Pit Crew", () => {
+    const count = 2;
+    const fixture = repairFixture([677, 651, 660]);
+    const source = fixture.installed[677]![0]!;
+    fixture.state.cardInstances[fixture.installed[651]![0]!]!.maintenance =
+      true;
+    fixture.state.cardInstances[fixture.installed[660]![0]!]!.maintenance =
+      true;
+    const before = structuredClone(fixture.state);
+    const { event, state: after } = execute(
+      fixture.state,
+      "runner",
+      source,
+      (action) =>
+        Boolean(action.payload?.maintenanceRepairSecondTargetId) === true,
+    );
+    expect(event.publicPayload.repairedCardCount).toBe(count);
+    expect(event.publicPayload.paidRepairCredits).toBe(2);
+    assertReplay(before, after);
+    for (const locale of ["de", "en", "fr"] as const) {
+      const ctx = context(locale);
+      expect(formatChronicleEvent(event, "runner", ctx).title).toBe(
+        ctx.translate("details.activatedRepair", {
+          subject: ctx.translate("actor.you"),
+          source: ctx.cardPresentationsById[677]!.title,
+          count,
+        }),
       );
-      expect(event.publicPayload.repairedCardCount).toBe(count);
-      expect(event.publicPayload.paidRepairCredits).toBe(count === 1 ? 3 : 5);
-      assertReplay(before, after);
-      for (const locale of ["de", "en", "fr"] as const) {
-        const ctx = context(locale);
-        expect(formatChronicleEvent(event, "runner", ctx).title).toBe(
-          ctx.translate("details.activatedRepair", {
-            subject: ctx.translate("actor.you"),
-            source: ctx.cardPresentationsById[677]!.title,
-            count,
-          }),
-        );
-      }
-    },
-  );
+    }
+  });
 
   it("reports Faultline's executed ICE-strength reduction from its public result", () => {
     const fixture = fortFixture([666], 635);
@@ -381,23 +385,25 @@ describe("Maintenance Window ability chronicle", () => {
     );
   });
 
-  it("describes Afterimage's opening as a selection, before a card has returned", () => {
-    const input = event(662, "runner");
-    Object.assign(input.publicPayload, {
-      sourceDefinitionId: 662,
-      hiddenZoneBarrier: true,
-      hiddenZoneAction: "p3_37_search_trash_to_grip",
-      redactedKind: "hidden_zone",
-    });
-    const item = formatChronicleEvent(input, "runner", context("de"));
-    expect(item.title).toBe(
-      "Du: mit Nachbild die Rücknahme einer Karte aus der Ablage vorbereitet.",
-    );
-    expect(item.title).not.toMatch(
-      /genommen|zurückgeholt|aufgelöst|unbekannt/u,
-    );
+  it("reports the real heap install and source removal to both players", () => {
+    const f = installRecovery(recoverySetup(), 662);
+    putInHeap(f.state, 223);
+    const action = activation(f.state, f.id)!;
+    const result = submit(f.state, action);
+    if (!result.ok) throw Error(result.error.message);
+    for (const side of ["corp", "runner"] as const)
+      for (const locale of ["de", "en", "fr"] as const) {
+        const event = getPlayerView(result.state, side).publicEvents.at(-1)!;
+        expect(event.publicPayload).toMatchObject({
+          heapProgramInstalled: true,
+          installedProgramDefinitionId: 223,
+        });
+        const ctx = context(locale);
+        const text = formatChronicleEvent(event, side, ctx).title;
+        expect(text).toContain(ctx.cardPresentationsById[662]!.title);
+        expect(text).toContain(ctx.cardPresentationsById[223]!.title);
+      }
   });
-
   it.each([674, 675])(
     "describes source %i's real archive/hand choice only after confirmation",
     (definitionId) => {

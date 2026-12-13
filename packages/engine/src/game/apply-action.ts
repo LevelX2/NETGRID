@@ -1,3 +1,4 @@
+import { resumeCorpMaintenanceRewards } from "./turn/corp-maintenance-rewards";
 import {
   configureActionQuoteProjector,
   withDamageCaptureForQuote,
@@ -222,6 +223,7 @@ function performLegalActionTransition(
     }
     trashEmptyRunnerCreditSources(next, legalAction);
     resumeFirstDamageRewards(next, legalAction);
+    resumeCorpMaintenanceRewards(next);
     resumeNormalMaintenanceRewards(next, legalAction);
     resumeNormalAdvanceRewards(next, legalAction);
     resumeRunnerDrawInstall(

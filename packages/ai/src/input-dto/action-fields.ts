@@ -121,6 +121,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "corpIceCounterRepairSecondQuoteJson",
   "iceCounterSecondTargetId",
   "iceCounterSecondTargetDefinitionId",
+  "iceRepairAmount",
   "iceCounterTargetBindingJson",
   "iceStrengthBefore",
   "iceStrengthAfter",

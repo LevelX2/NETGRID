@@ -182,7 +182,7 @@ it("validates real inner and outer Deep Bore encounter strengths through the exi
   state = apply(state, "corp", (a) => a.actionId === action.actionId);
   const facts = maintenanceEntryFacts(state, "r1");
   if (!facts.complete) throw Error(JSON.stringify(facts));
-  expect(facts.rig.find((c) => c.instanceId === deep)!.strength).toBe(1);
+  expect(facts.rig.find((c) => c.instanceId === deep)!.strength).toBe(2);
   expect(
     facts.ice.map((c) => ({
       id: c.instanceId,
@@ -194,12 +194,12 @@ it("validates real inner and outer Deep Bore encounter strengths through the exi
     {
       id: outer,
       geometry: { kind: "installed", outerIceCount: 0 },
-      strength: 1,
+      strength: 2,
     },
     {
       id: inner,
       geometry: { kind: "installed", outerIceCount: 1 },
-      strength: 2,
+      strength: 3,
     },
   ]);
   expect(validMaintenanceEntryFacts(facts)).toBe(true);
@@ -207,7 +207,7 @@ it("validates real inner and outer Deep Bore encounter strengths through the exi
   Reflect.deleteProperty(row.runQuote, "iceGeometry");
   expect(validMaintenanceEntryFacts(facts)).toBe(false);
   row.runQuote.iceGeometry = { kind: "installed", outerIceCount: 1 };
-  row.breakers.find((b) => b.instanceId === deep)!.effectiveStrength = 1;
+  row.breakers.find((b) => b.instanceId === deep)!.effectiveStrength = 2;
   expect(validMaintenanceEntryFacts(facts)).toBe(false);
   const replay = replayEvents(
     before,

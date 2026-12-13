@@ -190,7 +190,8 @@ export function successfulRunInterventionCost(
       : undefined;
   if (
     kind === CORP_FORT_RUN_ICE_RESERVE_KIND &&
-    (!reserve ||
+    (host.state.run?.lockedSparePart?.id === hqIceId ||
+      !reserve ||
       reserve.serverId !== serverId ||
       !activeCorpIceReserve(host.state, reserve.sourceCardId))
   )

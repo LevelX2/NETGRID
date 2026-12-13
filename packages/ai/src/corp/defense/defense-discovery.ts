@@ -1,3 +1,4 @@
+import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
 import { corpStrengthCounterTransferSignal } from "./strength-counter-transfer";
 import { observeCorpAllocationOffers } from "./corp-allocation-offers";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -947,6 +948,7 @@ export function buildCorpDefenseNeeds({
         corpTraceStartBoostSignal(input, candidates),
         corpEncounterAugmentationSignal(input, candidates),
         corpRootToHqSignal(input, candidates),
+        corpMaintenanceChoiceSignal(input, candidates),
         corpIceReserveChoiceSignal(input, candidates),
       ].filter((s): s is CorpGenericDefenseSignal => s !== undefined),
       ...corpRestrictedRezDefenseSignals(input, scoreProjects),

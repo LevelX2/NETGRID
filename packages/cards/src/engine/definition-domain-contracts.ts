@@ -347,7 +347,9 @@ export type CardRunnerUtilityLongtailImplementation =
       cost: { kind: "credit"; amount: number };
       timing: "after_passing_fully_broken_ice";
       target: "that_ice";
-      limit: "once_per_run_per_source";
+      limit:
+        | "once_per_run_per_source"
+        | "once_per_turn_per_definition_after_normal_maintenance";
       counterType: "strain";
       amount: number;
       counterEffect: {

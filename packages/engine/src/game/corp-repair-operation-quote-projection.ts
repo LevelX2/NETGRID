@@ -110,8 +110,9 @@ export function projectCurrentCorpRepairOperationForQuote(
     !executeCurrentAction ||
     action.side !== "corp" ||
     action.type !== "play_operation" ||
-    action.payload?.cardImplementationEffectKind !==
-      "repair_maintained_cards" ||
+    !["repair_maintained_cards", "repair_ice_counters"].includes(
+      String(action.payload?.cardImplementationEffectKind),
+    ) ||
     action.expiresAtStateVersion !== state.stateVersion ||
     action.timingPoint !== state.timingPoint
   )

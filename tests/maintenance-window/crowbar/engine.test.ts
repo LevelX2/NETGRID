@@ -27,13 +27,13 @@ describe("Crowbar's bound, prepaid all-subroutine overload", () => {
         (a) => a.type === "break_subroutine",
       ),
     ).toBe(false);
-    const pumped = pump(f.state, f.breaker);
-    expect(pumped.runner.credits).toBe(f.state.runner.credits - 2);
+    const pumped = pump(pump(f.state, f.breaker), f.breaker);
+    expect(pumped.runner.credits).toBe(f.state.runner.credits - 4);
     expect(
       getPlayerView(pumped, "runner").own.rig!.find(
         (c) => c.instanceId === f.breaker,
       )?.strength,
-    ).toBe(5);
+    ).toBe(6);
     const action = offer(pumped, isOverload);
     expect(action.subroutineIndexes).toEqual([0, 1]);
     expect(action.costs).toEqual([
@@ -61,7 +61,7 @@ describe("Crowbar's bound, prepaid all-subroutine overload", () => {
 
   it("keeps an ordinary single break distinct and binds only the remaining subroutines", () => {
     const f = fixture();
-    const pumped = pump(f.state, f.breaker);
+    const pumped = pump(pump(f.state, f.breaker), f.breaker);
     const normal = offer(
       pumped,
       (a) => a.type === "break_subroutine" && !isOverload(a),
@@ -228,7 +228,7 @@ describe("Crowbar's bound, prepaid all-subroutine overload", () => {
       false,
     );
     const f = fixture();
-    const ready = pump(f.state, f.breaker);
+    const ready = pump(pump(f.state, f.breaker), f.breaker);
     const action = offer(ready, isOverload);
     for (const kind of [
       "credits",

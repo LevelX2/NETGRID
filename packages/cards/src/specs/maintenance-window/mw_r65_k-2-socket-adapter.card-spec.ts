@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Sockeladapter K-2",
         rulesText:
-          "Du hast +1 MU.\n1 Aktion: Lege 1 Hardware aus deinem Heap offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\nSolange hier ein Ersatzteil liegt, hast du +1 weitere MU.\nWenn diese Karte die Installation verlässt, lege ihr Ersatzteil in deinen Heap.",
+          "Du hast +1 MU.\n1 Aktion: Lege 1 Hardware aus deiner Ablage offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\nSolange hier ein Ersatzteil liegt, hast du +1 weitere MU.\nWenn diese Karte die Installation verlässt, lege ihr Ersatzteil in deine Ablage.",
       },
     },
   },

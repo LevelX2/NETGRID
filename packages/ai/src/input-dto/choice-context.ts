@@ -14,6 +14,7 @@ export type ChoiceContext = Readonly<{
   ownScoreArea: readonly VisibleCard[];
   ownGrip: readonly VisibleCard[];
   ownRig: readonly VisibleCard[];
+  ownHeap?: readonly VisibleCard[];
   servers: readonly PlayerView["servers"][number][];
 }>;
 export type ChoiceOption = VisibleChoiceRequest["options"][number];

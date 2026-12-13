@@ -279,6 +279,24 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       targetDefinitionId?: CardDefinitionId;
     };
   };
+  maintenanceCompletionChanges?: Array<{
+    status:
+      | "reserve"
+      | "draw_opened"
+      | "draw_declined"
+      | "draw_taken"
+      | "repair_opened"
+      | "repair_declined"
+      | "repaired"
+      | "hardware_opened"
+      | "hardware_returned"
+      | "hardware_declined";
+    sourceDefinitionId: CardDefinitionId;
+    targetDefinitionId?: CardDefinitionId;
+    serverId?: Exclude<ServerId, "new_remote">;
+    position?: number;
+    credits?: number;
+  }>;
   iceMeasurementChanges?: PublicIceMeasurementChange[];
   nextApproachRezDiscountChanges?: PublicNextApproachRezDiscountChange[];
   /** Public reserve lifecycle: only the selected, openly prepared card is named. */
@@ -297,6 +315,9 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       | "turn_declined"
       | "turn_installed"
       | "success_reward"
+      | "lock_opened"
+      | "lock_declined"
+      | "locked"
       | "sabotage_opened"
       | "sabotage_declined"
       | "sabotaged";

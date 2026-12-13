@@ -10,13 +10,17 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "Gain 2 credits and draw 1 card.",
-    flavorText: "“Just a quick favor,” she had said. She had already paid for the coffee.",
+    rulesText:
+      "Gain 1 credit. If you have already completed a normal maintenance action this turn, gain 3 credits instead. Draw 1 card.",
+    flavorText:
+      "“Just a quick favor,” she had said. She had already paid for the coffee.",
     localizations: {
       de: {
         title: "Nur eine Kleinigkeit",
-        rulesText: "Erhalte 2 Credits und ziehe 1 Karte.",
-        flavorText: "„Nur kurz helfen“, hatte sie gesagt. Den Kaffee hatte sie schon bezahlt.",
+        rulesText:
+          "Erhalte 1 Credit. Falls du in diesem Zug bereits eine normale Wartungsaktion abgeschlossen hast, erhalte stattdessen 3 Credits. Ziehe 1 Karte.",
+        flavorText:
+          "„Nur kurz helfen“, hatte sie gesagt. Den Kaffee hatte sie schon bezahlt.",
       },
     },
   },
@@ -56,7 +60,11 @@ export const cardSpec = {
           {
             kind: "gain_credits",
             recipient: "controller",
-            amount: 2,
+            amount: 1,
+            condition: {
+              kind: "controller_completed_normal_maintenance",
+              amountIfMet: 3,
+            },
             visibility: "public",
           },
           {

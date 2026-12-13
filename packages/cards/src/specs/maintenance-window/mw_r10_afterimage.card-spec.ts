@@ -13,24 +13,26 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("recover_faceup_heap_program"),
-        actionLabel: "Recover a face-up program from the heap",
+        actionLabel: "Install a face-up program from the heap",
       },
     ],
     rulesText:
-      "Spend an action and 1 credit and remove Afterimage from the game: Add 1 face-up program of your choice from your heap to your hand.",
-    flavorText: "One last trace remained in the glass after the light went out.",
+      "1 action, remove Afterimage from the game: Install 1 face-up program from your heap for 2 fewer credits (minimum 0).",
+    flavorText:
+      "One last trace remained in the glass after the light went out.",
     localizations: {
       de: {
         capabilityText: [
           {
             capabilityKey: capabilityKey("recover_faceup_heap_program"),
-            actionLabel: "Offenes Programm aus der Ablage zurückholen",
+            actionLabel: "Offenes Programm aus der Ablage installieren",
           },
         ],
         title: "Nachbild",
         rulesText:
-          "Eine Aktion, 1 Credit, entferne Nachbild aus dem Spiel: Nimm 1 offenliegendes Programm deiner Wahl aus deiner Ablage auf die Hand.",
-        flavorText: "Ein letzter Rest blieb im Glas, als das Licht schon aus war.",
+          "1 Aktion, entferne Nachbild aus dem Spiel: Installiere 1 offenes Programm aus deiner Ablage für 2 Credits weniger (Minimum 0).",
+        flavorText:
+          "Ein letzter Rest blieb im Glas, als das Licht schon aus war.",
       },
     },
   },
@@ -69,14 +71,14 @@ export const cardSpec = {
         timing: "runner_main",
         costs: [
           { kind: "action", amount: 1 },
-          { kind: "credit", amount: 1 },
+
           { kind: "remove_source", amount: 1 },
         ],
         effects: [
           {
-            kind: "search_trash_to_grip",
-            filter: "faceup_program",
-            visibility: "hidden_info_barrier",
+            kind: "install_faceup_heap_program",
+            installDiscount: 2,
+            visibility: "public",
           },
         ],
       },

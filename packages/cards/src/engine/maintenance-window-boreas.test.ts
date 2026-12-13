@@ -25,7 +25,7 @@ describe("Boreas: declarative installed-position strength", () => {
       expect.objectContaining({
         kind: "ice_strength",
         sourceZone: "corp_installed",
-        amount: 2,
+        amount: 3,
         appliesTo: {
           side: "corp",
           cardType: "ice",

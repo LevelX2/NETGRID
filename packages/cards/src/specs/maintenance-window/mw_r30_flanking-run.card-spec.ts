@@ -17,7 +17,7 @@ export const cardSpec = {
       de: {
         title: "Flankenangriff",
         rulesText:
-          "Führe einen Run durch. Während dieses Runs erhöht sich der Creditpreis zum Rezzen von ICE auf dem gerade angegriffenen Datenfort um 1 für jeden anderen Datenfort mit mindestens einem gerezzten ICE.",
+          "Führe einen Run durch. Während dieses Runs erhöht sich der Creditpreis zum Rezzen von ICE auf dem gerade angegriffenen Datenfort um 1 für jedes andere Datenfort mit mindestens einem gerezzten ICE.",
         flavorText: "Sie hatten sich alle der falschen Tür zugewandt.",
       },
     },

@@ -9,7 +9,7 @@ import { cardImplementationForDefinitionId } from "../card-implementations/regis
 import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
 import { runnerOrderedHandProjection } from "./ordered-hand-projection";
 import { onPlayDamageCost } from "./on-play-damage-cost";
-import { controllerHasInstalledUnrezzedIce } from "./installed-unrezzed-ice-condition";
+import { projectedCreditGain } from "./installed-unrezzed-ice-condition";
 import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../mechanics/runner-turn-run-history";
 import { runnerReinstalledCardThisTurn } from "../mechanics/runner-installation-history";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
@@ -142,14 +142,10 @@ export function deterministicOnPlayResourcePayload(
       (effect.recipient === "controller" || effect.recipient === controller);
     if (!recipientMatchesController) continue;
     if (effect.kind === "gain_credits") {
-      if (effect.condition) {
-        if (!state)
-          throw new Error(
-            "Conditional credit projection requires the current state.",
-          );
-        if (!controllerHasInstalledUnrezzedIce(state, controller)) continue;
-      }
-      gainCreditsAmount += Math.max(0, effect.amount);
+      gainCreditsAmount += Math.max(
+        0,
+        projectedCreditGain(state, controller, effect),
+      );
     } else if (
       effect.kind === "gain_credits_for_runner_trash_history" &&
       controller === "runner" &&

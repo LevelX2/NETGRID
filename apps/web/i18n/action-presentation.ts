@@ -151,6 +151,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipNormalMaintenanceCredits:
     "{amount} hosted credits. You may spend them on normal maintenance actions of installed cards you control, after discounts. Trash the source when it is empty.",
   maintenancePaymentSource: "{amount} credits from {card}",
+  actionHeapInstall: "Install {target} from heap",
+  actionRepairIceAmount: "Repair {target} (wear −{amount})",
   actionRepairIce: "Repair ice",
   iceRepairChooseTargets: "Select ice directly on the board (maximum {max}).",
   iceRepairSelectTarget: "Select ice for repair",
@@ -449,6 +451,17 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Install {card} at {server}, ICE 1 (innermost), for {credits} credits; rez separately",
   choicePromptIceReserve:
     "Install the spare part innermost before access? The Runner approaches it; rez remains a separate payment.",
+  choiceLockSparePart: "Lock {card} for this run",
+  choicePromptSparePartLock: "Which spare part should be locked for this run?",
+  actionPrepareIceReserveHq: "Place {card} from HQ as a spare part",
+  actionMaintainWithReserve:
+    "{base} for {credits} credits using 1 advancement on {reserve} at {server}",
+  choicePromptHardwareReturn: "Return face-up hardware from the heap?",
+  choiceHardwareReturn: "Return {card} to your hand",
+  choicePromptCorpDraw: "Draw after maintenance?",
+  choiceCorpDraw: "Draw 1 card",
+  choicePromptRemoveWear: "Remove wear from ice at this fort?",
+  choiceRemoveWear: "Remove 1 wear counter from {target}",
   choiceReturnSparePart: "Put {card} into Archives face up",
   choicePromptSparePartReturn:
     "Put a face-up spare part from this fort into Archives?",
@@ -854,6 +867,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipNormalMaintenanceCredits:
     "{amount} Credits auf dieser Karte. Du darfst sie nach Rabatten für normale Wartungsaktionen eigener installierter Karten ausgeben. Die Quelle wird getrasht, sobald sie leer ist.",
   maintenancePaymentSource: "{amount} Credits von {card}",
+  actionHeapInstall: "{target} aus der Ablage installieren",
+  actionRepairIceAmount: "{target} reparieren (Verschleiß −{amount})",
   actionRepairIce: "ICE reparieren",
   iceRepairChooseTargets:
     "Wähle ICE direkt auf dem Brett aus (höchstens {max}).",
@@ -1156,6 +1171,18 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} an {server}, ICE 1 (ganz innen), für {credits} Credits installieren; separat rezzen",
   choicePromptIceReserve:
     "Ersatzteil vor dem Zugriff ganz innen installieren? Der Runner nähert sich ihm; Rez bleibt eine eigene Zahlung.",
+  choiceLockSparePart: "{card} für diesen Run sperren",
+  choicePromptSparePartLock:
+    "Welches Ersatzteil soll für diesen Run gesperrt werden?",
+  actionPrepareIceReserveHq: "{card} aus HQ als Ersatzteil einlagern",
+  actionMaintainWithReserve:
+    "{base} für {credits} Credits mit 1 Entwicklungsmarker von {reserve} an {server}",
+  choicePromptHardwareReturn: "Offene Hardware aus der Ablage zurücknehmen?",
+  choiceHardwareReturn: "{card} auf die Hand nehmen",
+  choicePromptCorpDraw: "Nach der Wartung ziehen?",
+  choiceCorpDraw: "1 Karte ziehen",
+  choicePromptRemoveWear: "Verschleiß von einem ICE an diesem Fort entfernen?",
+  choiceRemoveWear: "1 Verschleißmarker von {target} entfernen",
   choiceReturnSparePart: "{card} offen ins Archiv legen",
   choicePromptSparePartReturn:
     "Ein offenes Ersatzteil dieses Forts ins Archiv legen?",
@@ -1560,6 +1587,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipNormalMaintenanceCredits:
     "{amount} crédits hébergés. Vous pouvez les dépenser pour les actions normales de maintenance de vos cartes installées, après les réductions. Effacez la source quand elle est vide.",
   maintenancePaymentSource: "{amount} crédits de {card}",
+  actionHeapInstall: "Installer {target} depuis le tas",
+  actionRepairIceAmount: "Réparer {target} (tension −{amount})",
   actionRepairIce: "Réparer la glace",
   iceRepairChooseTargets:
     "Choisissez les glaces sur le plateau (maximum {max}).",
@@ -1867,6 +1896,17 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Installer {card} à {server}, GLACE 1 (la plus intérieure), pour {credits} crédits ; activation séparée",
   choicePromptIceReserve:
     "Installer la pièce de rechange en position la plus intérieure avant l’accès ? Le Runner s’en approche ; l’activation reste un paiement séparé.",
+  choiceLockSparePart: "Bloquer {card} pour ce run",
+  choicePromptSparePartLock: "Quelle pièce bloquer pour ce run ?",
+  actionPrepareIceReserveHq: "Stocker {card} du QG comme pièce de rechange",
+  actionMaintainWithReserve:
+    "{base} pour {credits} crédits avec 1 marqueur d’avancement de {reserve} sur {server}",
+  choicePromptHardwareReturn: "Reprendre un matériel face visible du tas ?",
+  choiceHardwareReturn: "Reprendre {card} en main",
+  choicePromptCorpDraw: "Piocher après la maintenance ?",
+  choiceCorpDraw: "Piocher 1 carte",
+  choicePromptRemoveWear: "Retirer de l’usure d’une glace de ce fort ?",
+  choiceRemoveWear: "Retirer 1 marqueur d’usure de {target}",
   choiceReturnSparePart: "Placer {card} face visible dans les Archives",
   choicePromptSparePartReturn:
     "Placer une pièce de rechange face visible de ce fort dans les Archives ?",
@@ -1979,7 +2019,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Pour cette rencontre, ajouter avant les autres une routine qui efface un programme du Runner ?",
   runMatchingBreakerHint: "Brise-glace adapté : {cards}",
   runMatchingBreakersHint: "Brise-glace adaptés : {cards}",
-  runNoBreakerActionHint: "Aucune action de brise-glace possible pour le moment.",
+  runNoBreakerActionHint:
+    "Aucune action de brise-glace possible pour le moment.",
   choiceEncounterStrengthAdd:
     "Gagner +{strength} en force pour cette rencontre ; recevoir {amount} marqueur de tension à sa fin",
   choiceEncounterStrengthDecline: "Renoncer au bonus de force et à la tension",

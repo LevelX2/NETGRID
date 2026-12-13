@@ -69,6 +69,14 @@ export function executeRunSequenceEffect(
       if (!serverId)
         throw new Error("make_run effect requires a chosen run server.");
       if (
+        effect.target.kind === "chosen_server" &&
+        effect.target.remoteOnly &&
+        !state.corp.servers.some(
+          (s) => s.id === serverId && s.kind === "remote",
+        )
+      )
+        throw Error("make_run_remote_target_required");
+      if (
         "allowedServers" in effect.target &&
         effect.target.allowedServers &&
         !effect.target.allowedServers.some((id) => id === serverId)
@@ -100,6 +108,12 @@ export function executeRunSequenceEffect(
               successfulRunBeforeAccessCreditGain:
                 effect.successfulRunBeforeAccessCreditGain,
             }
+          : {}),
+        ...(effect.successfulRunReturnHeapHardwareIfStrained
+          ? { successfulRunReturnHeapHardwareIfStrained: true as const }
+          : {}),
+        ...(effect.lockSparePartOnRun
+          ? { lockSparePartOnRun: true as const }
           : {}),
         ...(effect.successfulRunReturnSparePart !== undefined
           ? {

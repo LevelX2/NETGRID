@@ -1961,6 +1961,102 @@
       "sha256": "9c931d42a3387ccbf66fddde7501aff6451570e6ae226faddfe0252ea8320256",
       "promptFile": "graumarkt-am-ring-010b3235.prompt.txt",
       "brief": "Originale gemalte Cyberpunk-Rohillustration: offener technischer Graumarkt an einer Ringstraße im Morgenlicht. Genau ein gebrauchtes, unverkabeltes Elektronikmodul mit Kühlrippen, asymmetrischem Tragebügel und eingelassener Datenkassette liegt in einer rostorangefarbenen Transportwanne zur Abholung bereit. Schieferblaue Straßenschatten, warmer Lichtakzent und türkise Standbeleuchtung; keine Personen oder Beschriftungen. Für das Ressourcenfenster tief und mittig angelegtes Hauptmotiv mit zusätzlicher seitlicher Umgebung; natürliche Architektur bis an den oberen Rand. Native Ausgabe 1672 × 941 Pixel statt der bevorzugten 1920 × 1080; kein vollständiges Kartenbild und noch keine DE/EN-Rahmenabnahme."
+    },
+    {
+      "id": "mw-c75-1996",
+      "cardId": "card:mw-c75",
+      "title": {
+        "de": "Wartungsrücklage",
+        "en": "Maintenance Reserve"
+      },
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c75",
+      "artifactHash": "9dcd458be8daa65ceb1f1fb6edd9f50c2ba8a704d9db049d05e80ce635dce057",
+      "status": "draft",
+      "file": "mw-c75-1996.png",
+      "sha256": "9dcd458be8daa65ceb1f1fb6edd9f50c2ba8a704d9db049d05e80ce635dce057",
+      "promptFile": "mw-c75-1996.prompt.txt",
+      "brief": "Landscape 3:2. A corporate maintenance reserve, underground bank vault cutaway. A row of enormous horizontal glass cylinders, one lit from within by stacked golden industrial credit discs; an angular hydraulic manipulator extracts a single glowing coin. Deep petrol blue, amber electricity and almost black silhouettes. The big disk is the focal point."
+    },
+    {
+      "id": "mw-c76-1996",
+      "cardId": "card:mw-c76",
+      "title": {
+        "de": "Austauschlager",
+        "en": "Exchange Depot"
+      },
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c76",
+      "artifactHash": "2f303bead63bee3a23250c4b7e5fdfa4e0afcf7d3e8f9aa21751bb849d29d2c3",
+      "status": "draft",
+      "file": "mw-c76-1996.png",
+      "sha256": "2f303bead63bee3a23250c4b7e5fdfa4e0afcf7d3e8f9aa21751bb849d29d2c3",
+      "promptFile": "mw-c76-1996.prompt.txt",
+      "brief": "Landscape 3:2. Exchange depot. Bird's eye forced perspective inside a gigantic nighttime parts warehouse. A single scarlet spare server blade the size of a truck is being lowered by a yellow overhead crane onto a solitary bright empty berth in the middle of neatly stacked teal racks. Tactile scratched paint, mist and dramatic slanting skylight."
+    },
+    {
+      "id": "mw-c77-1996",
+      "cardId": "card:mw-c77",
+      "title": {
+        "de": "Notbetrieb",
+        "en": "Emergency Mode"
+      },
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c77",
+      "artifactHash": "94f84b4a1bfe030bca72e63c926d84d7011c531b8a2f42d7e96173a7c99529ca",
+      "status": "draft",
+      "file": "mw-c77-1996.png",
+      "sha256": "94f84b4a1bfe030bca72e63c926d84d7011c531b8a2f42d7e96173a7c99529ca",
+      "promptFile": "mw-c77-1996.prompt.txt",
+      "brief": "Tall portrait 1:2. Emergency mode ICE, a surreal software gate visualised as three enormous concentric broken industrial steel irises closing around a tiny overexposed white opening, orange warning red rotating beacons and emergency cables. Dark plum void, red shards and white sparks. Strong tall composition, central silhouette, an ominous and oppressive digital barrier."
+    },
+    {
+      "id": "mw-r75-1996",
+      "cardId": "card:mw-r75",
+      "title": {
+        "de": "Diagnosechip",
+        "en": "Diagnostic Chip"
+      },
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r75",
+      "artifactHash": "b4318f1c787448aada479674854622bd8a034d0bc62ee3cf20aca7879aae0831",
+      "status": "draft",
+      "file": "mw-r75-1996.png",
+      "sha256": "b4318f1c787448aada479674854622bd8a034d0bc62ee3cf20aca7879aae0831",
+      "promptFile": "mw-r75-1996.prompt.txt",
+      "brief": "Landscape 3:2. Diagnostic chip, one exotic square transparent jade ceramic microchip, many gold connector pins, held by a heavy rubber-gloved thumb and finger under angled light against a dark electronics workbench. A tiny cyan holographic oscilloscope wave blooms upward from inside the translucent square. Strong macro, black shadows, emerald and lemon yellow."
+    },
+    {
+      "id": "mw-r76-1996",
+      "cardId": "card:mw-r76",
+      "title": {
+        "de": "Materialprobe",
+        "en": "Material Sample"
+      },
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r76",
+      "artifactHash": "ed350dfb4358c7a89c514ea3468b3fab1c51bd5f1dcf01e564f863dbcc34f9f3",
+      "status": "draft",
+      "file": "mw-r76-1996.png",
+      "sha256": "ed350dfb4358c7a89c514ea3468b3fab1c51bd5f1dcf01e564f863dbcc34f9f3",
+      "promptFile": "mw-r76-1996.prompt.txt",
+      "brief": "Landscape 3:2. Material sample. An isolated gloved hand with delicate steel tweezers is pulling a shard of brilliant icy blue porcelain circuitry out of a huge flaking ochre corporate server shell. Fine copper hairline cracks and electric dust under a narrow white inspection beam. Fragment central, dynamic diagonal, dramatic separation, quiet espionage."
+    },
+    {
+      "id": "mw-r77-1996",
+      "cardId": "card:mw-r77",
+      "title": {
+        "de": "Fremdwartung",
+        "en": "Third-Party Maintenance"
+      },
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r77",
+      "artifactHash": "7aa79cd06ae9092683ef84aaf4e09b9f7cd7f829805175fb0e117eeaafcc8c30",
+      "status": "draft",
+      "file": "mw-r77-1996.png",
+      "sha256": "7aa79cd06ae9092683ef84aaf4e09b9f7cd7f829805175fb0e117eeaafcc8c30",
+      "promptFile": "mw-r77-1996.prompt.txt",
+      "brief": "Landscape 3:2. Third party maintenance: a wiry middle-aged male service contractor with curly grey beard and a stained ochre company jumpsuit in a mauve-lit corporate machine room. He watches over his left shoulder while secretly attaching a small red leech-like data coupler to a thick exposed bundle of cables. Taut facial expression, dynamic three-quarter view. Clear readable face and gesture, violet/acid yellow shadows."
     }
   ]
 }

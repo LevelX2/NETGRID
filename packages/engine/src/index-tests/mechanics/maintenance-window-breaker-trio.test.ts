@@ -70,7 +70,7 @@ describe("normal Deep Bore, Master Key and Faultline mechanics", () => {
           iceSubtypes: ice.subtypes!,
           iceGeometry: ice.effectiveRunQuote!.iceGeometry,
         })?.effectiveStrength,
-      ).toBe(1 + outside);
+      ).toBe(2 + outside);
       if (outside < 2)
         state = useTrioAction(
           state,

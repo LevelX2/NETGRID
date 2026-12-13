@@ -52,7 +52,7 @@ export type CardInstance = {
   tapped?: boolean;
   hostedOn?: CardInstanceId;
   /** Public, non-installed ICE; leaves this binding on deployment or source departure. */
-  iceReserve?: { sourceCardId: CardInstanceId };
+  iceReserve?: { sourceCardId: CardInstanceId; preparedTurnSerial?: number };
   /** Public identity retained for this installation, without rezzing or turning face up. */
   publiclyKnownInstallation?: true;
   /** Open inactive reserve. This binding ends on installation or source departure. */

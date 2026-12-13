@@ -72,6 +72,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   normalMaintenanceReward: "requires_engine_quote",
   runnerInstallationReward: "requires_engine_quote",
   firstDamageReward: "requires_engine_quote",
+  corpMaintenance: "requires_engine_quote",
   normalAdvanceReward: "requires_engine_quote",
   modifiers: "statically_compilable",
   printedSubroutines: "requires_engine_quote",

@@ -66,9 +66,15 @@ export function iceReservePreparationActionLabel(
     locale,
   );
   if (!title) throw Error("ice_reserve_prepare_target_missing");
-  return actionPresentationText(locale, "actionPrepareIceReserve", {
-    card: title,
-  });
+  return actionPresentationText(
+    locale,
+    action.payload.iceReserveFromHq
+      ? "actionPrepareIceReserveHq"
+      : "actionPrepareIceReserve",
+    {
+      card: title,
+    },
+  );
 }
 
 export function actionButtonLabel(

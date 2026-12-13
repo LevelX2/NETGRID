@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Servicebucht",
         rulesText:
-          "1 Aktion: Lege 1 ICE aus Archives offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\nNachdem der Runner das letzte ICE dieses Forts passiert oder hier einen Run ohne ICE beginnt, darfst du das Ersatzteil ohne Aktion ganz innen an diesem Fort installieren. Senke dabei die Installationskosten um 2 Credits (Minimum 0). Der Runner nähert sich dem neuen ICE.\nWenn diese Karte die Installation verlässt, lege ihr verbliebenes Ersatzteil offen nach Archives.",
+          "1 Aktion: Lege 1 ICE aus dem Archiv offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\nNachdem der Runner das letzte ICE dieses Forts passiert oder hier einen Run ohne ICE beginnt, darfst du das Ersatzteil ohne Aktion ganz innen an diesem Fort installieren. Senke dabei die Installationskosten um 2 Credits (Minimum 0). Der Runner nähert sich dem neuen ICE.\nWenn diese Karte die Installation verlässt, lege ihr verbliebenes Ersatzteil offen ins Archiv.",
       },
     },
   },

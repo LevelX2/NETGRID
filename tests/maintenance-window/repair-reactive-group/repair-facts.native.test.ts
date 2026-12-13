@@ -6,7 +6,7 @@ import type {
   LegalAction,
 } from "../../../packages/shared/src/index";
 import { input, pairFixture } from "./ai-fixture";
-it("reads the exact normal Engine two-target printed-price repair with full AP, cash and source shutdown", () => {
+it("reads the exact normal Engine two-target fixed-price repair with full AP, cash and source shutdown", () => {
   const f = pairFixture(),
     i = input(f.state),
     action = i.legalActions.find((a) => a.actionId === f.action.actionId)!;
@@ -21,8 +21,8 @@ it("reads the exact normal Engine two-target printed-price repair with full AP, 
   ).toMatchObject({
     sourceCardInstanceId: f.source,
     sourceEntersMaintenance: true,
-    targetCredits: 5,
-    cost: { clicks: 1, credits: 5 },
+    targetCredits: 2,
+    cost: { clicks: 1, credits: 2 },
   });
   expect(q!.targets.map((t) => t.card.instanceId)).toEqual(
     expect.arrayContaining([f.breaker, f.income]),

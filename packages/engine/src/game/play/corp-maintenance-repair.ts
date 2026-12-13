@@ -1,3 +1,9 @@
+import {
+  iceCounterTargetPayload,
+  removeInstalledIceCounters,
+} from "../../ability-engine/installed-ice-counters";
+import { definitionFor } from "../state/card-server-lookup";
+import type { RepairMaintainedCardsEffectImplementation } from "../../ability-engine/definition-types";
 import type { CardDefinition, GameState, LegalAction } from "@netgrid/shared";
 import { onPlayAbilityBindingForDefinition } from "../../ability-engine/card-capability-binding";
 import {
@@ -46,6 +52,35 @@ export function resolveMaintenanceRepairOperation(
 ): boolean {
   const sequence = maintenanceRepairOperationEffects(definition);
   if (!sequence) return false;
+  if (action.payload?.cardImplementationEffectKind === "repair_ice_counters") {
+    const { id, amount, counterType } = boundOperationIceRepair(
+      state,
+      action,
+      sequence.repair,
+    );
+    const target = state.cardInstances[id]!;
+    const mutation = removeInstalledIceCounters(state, id, counterType, amount);
+    action.resolvedEffects = [
+      ...(action.resolvedEffects ?? []),
+      {
+        effectId: definition.id + ".operation.repair",
+        kind: "counter_change",
+        visibility: "public",
+        side: "corp",
+        reason: "card_resolver",
+        sourceDefinitionId: definition.id,
+        sourceTitle: definition.title,
+        ...(target.rezzed
+          ? {
+              cardDefinitionId: target.definitionId,
+              cardTitle: definitionFor(state, id).title,
+            }
+          : {}),
+        counterMutation: mutation,
+      },
+    ];
+    return true;
+  }
   const selection = quoteMaintenanceRepairTargets(
     state,
     "corp",
@@ -101,4 +136,61 @@ export function resolveMaintenanceRepairOperation(
       : before - state.corp.rd.length;
   }
   return true;
+}
+
+export function operationIceRepairs(
+  state: GameState,
+  effect: RepairMaintainedCardsEffectImplementation,
+) {
+  const mode = effect.alternativeIceRepair;
+  if (!mode) return [];
+  if (
+    !Number.isSafeInteger(mode.maxCounters) ||
+    mode.maxCounters < 1 ||
+    mode.counterType !== "strain"
+  )
+    throw Error("operation_ice_repair_parameter_invalid");
+  return state.corp.servers.flatMap((server) =>
+    server.ice.flatMap((id) => {
+      const t = state.cardInstances[id];
+      if (
+        !t ||
+        t.controller !== "corp" ||
+        t.zone.side !== "corp" ||
+        t.zone.zone !== "serverIce" ||
+        t.zone.serverId !== server.id
+      )
+        return [];
+      const limit = Math.min(
+        mode.maxCounters,
+        t.counters?.[mode.counterType] ?? 0,
+      );
+      return Array.from({ length: limit }, (_, i) => ({
+        id,
+        amount: i + 1,
+        counterType: mode.counterType,
+        payload: {
+          ...iceCounterTargetPayload(state, [id]),
+          iceRepairAmount: i + 1,
+          cardImplementationEffectKind: "repair_ice_counters",
+        },
+      }));
+    }),
+  );
+}
+export function boundOperationIceRepair(
+  state: GameState,
+  action: LegalAction,
+  effect: RepairMaintainedCardsEffectImplementation,
+) {
+  const match = operationIceRepairs(state, effect).find((q) =>
+    Object.entries(q.payload).every(([k, v]) => action.payload?.[k] === v),
+  );
+  if (
+    !match ||
+    action.payload?.iceCounterSecondTargetId !== undefined ||
+    action.payload?.maintenanceRepairSecondTargetId !== undefined
+  )
+    throw Error("operation_ice_repair_target_changed");
+  return match;
 }

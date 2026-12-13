@@ -51,7 +51,7 @@ it.each(
     for (const decline of [false, true]) {
       const f = sparePartReturnFixture();
       let state = reachSparePartReturn(playSparePartRun(f.state, f.event));
-      expect(state.runner.credits).toBe(9 + amount);
+      expect(state.runner.credits).toBe(9);
       for (const view of [
         getPlayerView(state, "runner"),
         buildMatchPlayerOffer(getPlayerView(state, "runner")),
@@ -69,7 +69,7 @@ it.each(
           view,
         );
         expect(label).toContain(titles[491]!.title);
-        expect(label).toContain(locale === "de" ? "Archiv" : "Archives");
+        expect(label).toMatch(/sperren|Lock|Bloquer/);
         expect(
           choiceOptionPresentationLabel(
             choice,
@@ -82,6 +82,8 @@ it.each(
       }
       const opened = state;
       state = applyChoice(state, "runner", decline ? "decline" : f.target);
+      state = reachSparePartReturn(state);
+      expect(state.runner.credits).toBe(9 + amount);
       for (const snapshot of [opened, state])
         for (const side of ["runner", "corp"] as const) {
           const events = getPlayerView(snapshot, side).publicEvents.slice(

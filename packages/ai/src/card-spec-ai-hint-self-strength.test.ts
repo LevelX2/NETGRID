@@ -33,7 +33,7 @@ describe("self-only ICE strength is not external board support", () => {
     expect(entry.planning.engine.modifiers).toContainEqual(
       expect.objectContaining({
         kind: "ice_strength",
-        amount: 2,
+        amount: 3,
         appliesTo: expect.objectContaining({
           sourceCardOnly: true,
           position: "outermost",

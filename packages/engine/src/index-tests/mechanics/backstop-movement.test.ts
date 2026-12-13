@@ -29,14 +29,14 @@ it("rederives recipients in both forts after the native paid ICE swap", () => {
   const outgoing = f.localIds[0]!,
     incoming = f.otherIds[1]!;
   expect(visible(f.state, outgoing).strength).toBe(4);
-  expect(visible(f.state, incoming).strength).toBe(3);
+  expect(visible(f.state, incoming).strength).toBe(4);
   const started = swapStart(f);
   const option = swap(started.state, f.sourceIds[0], incoming, outgoing);
   const s = swapChoose(started.state, option.id);
   expect(visible(s, incoming).strength).toBe(3); // inner Boreas: printed 1 + local 2
   expect(visible(s, outgoing).strength).toBe(2); // outer Wall loses the local bonus
   expect(visible(s, f.otherIds[0]!).strength).toBe(6);
-  expect(visible(s, f.localIds[1]!).strength).toBe(3);
+  expect(visible(s, f.localIds[1]!).strength).toBe(4);
   assertReplay(started.initial, s);
 });
 

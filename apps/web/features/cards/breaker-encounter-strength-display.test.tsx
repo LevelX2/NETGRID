@@ -36,7 +36,7 @@ const details = {
     setId: "maintenance_window",
     setName: "Maintenance Window",
     collectorNumber: "MW-R05",
-    numeric: { strength: 1 },
+    numeric: { strength: 2 },
   },
 };
 
@@ -67,14 +67,14 @@ it.each(["de", "en", "fr"] as const)(
           iceSubtypes: ice.subtypes!,
           iceGeometry: ice.effectiveRunQuote!.iceGeometry,
         });
-        expect(quote?.effectiveStrength).toBe(1 + outside);
+        expect(quote?.effectiveStrength).toBe(2 + outside);
         const offered = buildMatchPlayerOffer(view);
         const offeredRig =
           side === "runner" ? offered.own.rig : offered.opponent.rig;
         expect(
           offeredRig?.find((c) => c.instanceId === breaker)
             ?.currentBreakerEncounter,
-        ).toEqual({ iceInstanceId: ice.instanceId, strength: 1 + outside });
+        ).toEqual({ iceInstanceId: ice.instanceId, strength: 2 + outside });
         expect(shown.strength).toBe(quote!.effectiveStrength);
         expect(shown.strengthModifier).toBe(outside || undefined);
         expect(enrichVisibleCard(shown, details, view)).toEqual(shown);
@@ -138,7 +138,7 @@ it.each(["de", "en", "fr"] as const)(
         (a) => a.type === "pump_breaker" && a.source === breaker,
       );
       expect(displayed(state, breaker, "runner").shown.strength).toBe(
-        4 + outside,
+        5 + outside,
       );
       expect(displayed(state, breaker, "runner").shown.strengthModifier).toBe(
         3 + outside,
@@ -148,7 +148,7 @@ it.each(["de", "en", "fr"] as const)(
         (a) => a.type === "break_subroutine" && a.source === breaker,
       );
       state = useTrioAction(state, (a) => a.type === "continue_run");
-      expect(displayed(state, breaker, "runner").shown.strength).toBe(1);
+      expect(displayed(state, breaker, "runner").shown.strength).toBe(2);
       expect(
         displayed(state, breaker, "runner").shown.strengthModifier,
       ).toBeUndefined();
@@ -161,7 +161,7 @@ it("does not give Deep Bore a positional bonus against a code gate or outside an
   const f = trioFixture([664, 665], "Quandary", 2);
   const breaker = f.ids[0]!;
   const masterKey = f.ids[1]!;
-  expect(displayed(f.installedState, breaker, "runner").shown.strength).toBe(1);
+  expect(displayed(f.installedState, breaker, "runner").shown.strength).toBe(2);
   let state = useTrioAction(
     f.state,
     (a) => a.type === "pump_breaker" && a.source === masterKey,
@@ -176,7 +176,7 @@ it("does not give Deep Bore a positional bonus against a code gate or outside an
     getPlayerView(state, "runner").run!.encounteredIce!.effectiveRunQuote!
       .iceGeometry,
   ).toEqual({ kind: "installed", outerIceCount: 1 });
-  expect(displayed(state, breaker, "runner").shown.strength).toBe(1);
+  expect(displayed(state, breaker, "runner").shown.strength).toBe(2);
   expect(
     displayed(state, breaker, "runner").shown.strengthModifier,
   ).toBeUndefined();

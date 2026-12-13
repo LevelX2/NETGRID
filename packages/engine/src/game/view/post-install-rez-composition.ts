@@ -96,6 +96,7 @@ const FAMILIES = {
   firstDamageReward: "local",
   // Basic Advance rewards do not fire on installation or rez.
   normalAdvanceReward: "local",
+  corpMaintenance: "local",
   modifiers: "modifiers",
   selfStealCosts: "local",
   abilities: "local",

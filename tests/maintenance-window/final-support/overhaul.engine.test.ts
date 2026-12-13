@@ -1,3 +1,4 @@
+import { addRezzedCorpIceForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -42,6 +43,49 @@ function replay(before: GameState, after: GameState) {
 }
 
 describe("Overhaul's printed repair payment", () => {
+  it("allows wear repair with no overloaded card and no surplus credits", () => {
+    const f = overhaulFixture(674);
+    delete f.state.cardInstances[f.target]!.maintenance;
+    const id = addRezzedCorpIceForTest(f.state, 491, "hq", "lone_wall");
+    f.state.cardInstances[id]!.counters = { strain: 1 };
+    f.state.corp.credits = 0;
+    const before = structuredClone(f.state);
+    const actions = plays(f.state, f.source);
+    expect(actions.map((x) => x.payload?.iceRepairAmount)).toEqual([1]);
+    const next = apply(f.state, actions[0]!);
+    expect(next.cardInstances[id]!.counters?.strain ?? 0).toBe(0);
+    replay(before, next);
+  });
+  it.each([1, 2])(
+    "offers separate wear and overload modes and removes exactly %s counters",
+    (amount) => {
+      const f = overhaulFixture(674);
+      const id = addRezzedCorpIceForTest(f.state, 491, "hq", "worn_wall");
+      f.state.cardInstances[id]!.counters = { strain: 3 };
+      f.state.corp.credits = 0;
+      const before = structuredClone(f.state);
+      const actions = plays(f.state, f.source);
+      expect(actions.map((x) => x.payload?.iceRepairAmount)).toEqual([
+        undefined,
+        1,
+        2,
+      ]);
+      expect(new Set(actions.map((x) => x.actionId)).size).toBe(3);
+      const next = apply(
+        f.state,
+        actions.find((x) => x.payload?.iceRepairAmount === amount)!,
+      );
+      expect(next.cardInstances[id]!.counters?.strain).toBe(3 - amount);
+      expect(next.cardInstances[f.target]!.maintenance).toBe(true);
+      expect(next.corp.clicks).toBe(before.corp.clicks - 1);
+      expect(next.corp.credits).toBe(0);
+      expect(next.corp.archives).toContain(f.source);
+      expect(next.normalMaintenanceThisTurn).toEqual(
+        before.normalMaintenanceThisTurn,
+      );
+      replay(before, next);
+    },
+  );
   it.each([674, 671])(
     "plays with zero credits for one action, restores %s and archives the operation",
     (id) => {

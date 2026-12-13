@@ -23,6 +23,7 @@ it.each([undefined, 0, 5])(
           if (e.kind !== "make_run") return e;
           const {
             successfulRunBeforeAccessCreditGain: _gain,
+            lockSparePartOnRun: _lock,
             successfulRunReturnSparePart: _part,
             ...run
           } = e;
@@ -61,7 +62,12 @@ it.each(["jack_out", "end_the_run"] as const)(
       f.state.cardInstances[ice]!.rezzed = false;
       f.state.cardInstances[ice]!.faceup = false;
     }
-    let state = playSparePartRun(f.state, f.event);
+    let state = applyChoice(
+      playSparePartRun(f.state, f.event),
+      "runner",
+      f.target,
+    );
+    expect(state.run?.lockedSparePart?.id).toBe(f.target);
     if (mode === "jack_out") {
       if (state.activeSide === "corp")
         state = apply(state, "corp", (a) => a.type === "decline_rez");
@@ -89,7 +95,11 @@ it.each([false, true])(
     mockOnPlayEffects(1248, (effects) =>
       effects.map((e) => {
         if (e.kind !== "make_run") return e;
-        const { successfulRunReturnSparePart: _part, ...run } = e;
+        const {
+          lockSparePartOnRun: _lock,
+          successfulRunReturnSparePart: _part,
+          ...run
+        } = e;
         return {
           ...run,
           successfulRunBeforeAccessCreditGain: 5,

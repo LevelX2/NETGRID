@@ -15,11 +15,11 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_repair_maintained_cards",
         ),
-        actionLabel: "Perform maintenance on one or two other cards",
+        actionLabel: "Remove overload from two other cards",
       },
     ],
     rulesText:
-      "Normal maintenance of your other cards costs 1 credit less (minimum 1 credit).\n\nOverload: 1 action + the unmodified printed maintenance credits of 1 or 2 other installed overloaded cards you control: Remove their overload counters.\n\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: no active abilities.)",
+      "Normal maintenance of your other cards costs 1 credit less, to a minimum of 1 credit.\nOverload: 1 action + 2 credits: Remove the overload counters from exactly 2 different other installed overloaded cards you control.\nMaintenance: 1 action + 2 credits.\n(Overload counter: no active abilities.)",
     localizations: {
       de: {
         capabilityText: [
@@ -27,12 +27,12 @@ export const cardSpec = {
             capabilityKey: capabilityKey(
               "abilities_activated_runner_main_repair_maintained_cards",
             ),
-            actionLabel: "Wartung von ein oder zwei anderen Karten durchführen",
+            actionLabel: "Überlastung von zwei anderen Karten entfernen",
           },
         ],
         title: "Boxenteam",
         rulesText:
-          "Normale Wartung deiner anderen Karten kostet 1 Credit weniger (mindestens 1 Credit).\n\nÜberlastung: 1 Aktion + unmodifizierte gedruckte Wartungscredits von 1 oder 2 anderen eigenen installierten überlasteten Karten: Entferne deren Überlastungsmarker.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
+          "Normale Wartung deiner anderen Karten kostet 1 Credit weniger, mindestens 1 Credit.\nÜberlastung: 1 Aktion + 2 Credits: Entferne die Überlastungsmarker von genau 2 verschiedenen anderen eigenen installierten überlasteten Karten.\nWartung: 1 Aktion + 2 Credits.\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
       },
     },
   },
@@ -107,13 +107,12 @@ export const cardSpec = {
         effects: [
           {
             kind: "repair_maintained_cards",
-            minTargets: 1,
+            minTargets: 2,
             maxTargets: 2,
             excludeSource: true,
             payment: {
-              kind: "printed_repair_credits",
-              reductionPerTarget: 0,
-              minimumPerTarget: 0,
+              kind: "fixed_per_target",
+              credits: 1,
               modifiers: "ignore",
             },
             visibility: "public",

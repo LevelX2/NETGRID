@@ -5,7 +5,7 @@ import {
 } from "../../../packages/engine/src/index";
 import { toRunnerTurnFromCorpMain } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
-import { visibleRunnerBreakExchangeFacts } from "../../../packages/engine/src/game/view/visible-rez-resource-exchange-quote";
+import { visibleRunnerBreakExchangeFacts } from "../../../packages/engine/src/game/view/visible-runner-break-exchange";
 import {
   apply,
   choose,
@@ -20,8 +20,9 @@ it("includes natively hosted source and recipient and keeps Afreet's independent
   const f = fixture({ strain: 1, hosted: true });
   expect(f.state.cardInstances[f.sources[0]!]!.hostedOn).toBe(f.host);
   expect(f.state.cardInstances[f.breaker]!.hostedOn).toBe(f.host);
-  expect(strength(f.before, f.breaker)).toBe(2);
-  expect(strength(f.state, f.breaker)).toBe(4);
+  expect(strength(f.before, f.breaker)).toBe(1);
+  expect(strength(f.state, f.breaker)).toBe(3);
+  f.state = apply(f.state, offer(f.state, "runner", "pump_breaker"));
   const action = offer(
     f.state,
     "runner",
@@ -80,7 +81,7 @@ it("quotes conditional break costs before/after the last marker and pays native 
   repaired.cardInstances[f.ice]!.counters = {};
   expect(quote(repaired)).toMatchObject({
     complete: true,
-    runnerBreak: { pumpCredits: 4 },
+    runnerBreak: { pumpCredits: 6 },
   });
   let state = structuredClone(f.before);
   const source = addRezzedCorpRootForTest(
@@ -114,6 +115,6 @@ it("quotes conditional break costs before/after the last marker and pays native 
   );
   if (state.activeSide === "corp")
     state = apply(state, offer(state, "corp", "continue_run"));
-  expect(strength(state, f.breaker)).toBe(3);
+  expect(strength(state, f.breaker)).toBe(2);
   assertReplay(before, state);
 });

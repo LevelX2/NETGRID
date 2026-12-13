@@ -1,3 +1,9 @@
+import {
+  boundOperationIceRepair,
+  maintenanceRepairOperationEffects,
+} from "../play/corp-maintenance-repair";
+import { projectCurrentCorpRepairOperationForQuote } from "../corp-repair-operation-quote-projection";
+import { onPlayAbilityBindingForDefinition } from "../../ability-engine/card-capability-binding";
 import type {
   GameState,
   LegalAction,
@@ -24,29 +30,66 @@ export function visibleIceCounterRepairQuote(
   action: LegalAction,
   projectAbility: () => GameState,
 ): VisibleCorpIceCounterRepairQuote[] | undefined {
-  if (action.side !== "corp" || action.type !== "activated_card_ability")
+  const operation =
+    action.type === "play_operation" &&
+    action.payload?.cardImplementationEffectKind === "repair_ice_counters";
+  if (
+    action.side !== "corp" ||
+    (!operation && action.type !== "activated_card_ability")
+  )
     return;
   const source = state.cardInstances[action.source];
   const definition = source && CARD_DEFINITIONS_BY_ID[source.definitionId];
   if (!definition) return;
-  if (
-    !activatedAbilityBindingsForDefinition(definition).some(({ ability }) =>
-      iceCounterRemovalEffect(ability),
+  const resolveBinding = () => {
+    if (operation) {
+      const onPlay = onPlayAbilityBindingForDefinition(definition);
+      const sequence = maintenanceRepairOperationEffects(definition);
+      if (
+        !onPlay ||
+        !sequence ||
+        !state.corp.hq.includes(action.source) ||
+        action.abilityRef?.sourceAbilityId !== onPlay.sourceAbilityId
+      )
+        throw Error("operation_ice_repair_binding_invalid");
+      const effect = boundOperationIceRepair(state, action, sequence.repair);
+      return {
+        capabilityKey: onPlay.capabilityKey,
+        effect,
+        targetIds: [effect.id],
+        supportedCosts: onPlay.ability.costs === "printed",
+        amount: effect.amount,
+      };
+    }
+    if (
+      !activatedAbilityBindingsForDefinition(definition).some(({ ability }) =>
+        iceCounterRemovalEffect(ability),
+      )
     )
-  )
-    return;
-  const { ability, capabilityKey } = activatedAbilityBindingForLegalAction(
-    definition,
-    action,
-  );
-  const effect = iceCounterRemovalEffect(ability);
-  if (!effect) return;
-  const targetIds = validateIceCounterRemoval(
-    state,
-    action.source,
-    action,
-    effect,
-  );
+      return;
+    const { ability, capabilityKey } = activatedAbilityBindingForLegalAction(
+      definition,
+      action,
+    );
+    const effect = iceCounterRemovalEffect(ability);
+    if (!effect) return;
+    return {
+      capabilityKey,
+      effect,
+      targetIds: validateIceCounterRemoval(
+        state,
+        action.source,
+        action,
+        effect,
+      ),
+      supportedCosts: ability.costs.every((c) =>
+        ["action", "credit"].includes(c.kind),
+      ),
+    };
+  };
+  const bound = resolveBinding();
+  if (!bound) return;
+  const { capabilityKey, effect, targetIds } = bound;
   let projection: GameState | undefined;
   return targetIds.map((targetId): VisibleCorpIceCounterRepairQuote => {
     const target = state.cardInstances[targetId]!;
@@ -67,7 +110,7 @@ export function visibleIceCounterRepairQuote(
       targetDefinitionId: target.definitionId,
       targetServerId: target.zone.serverId,
       counterType: effect.counterType,
-      countersRemoved: target.counters![effect.counterType]!,
+      countersRemoved: bound.amount ?? target.counters![effect.counterType]!,
       creditCost,
       clickCost,
     };
@@ -81,7 +124,7 @@ export function visibleIceCounterRepairQuote(
     if (!target.rezzed || target.maintenance)
       return incomplete("active_rezzed_ice_required");
     if (
-      ability.costs.some((c) => !["action", "credit"].includes(c.kind)) ||
+      !bound.supportedCosts ||
       action.timingPoint !== "corp_action.main" ||
       action.expiresAtStateVersion !== state.stateVersion ||
       action.costs.some(
@@ -93,9 +136,14 @@ export function visibleIceCounterRepairQuote(
       )
     )
       return incomplete("source_cost_or_lifecycle_projection_required");
-    const projected = (projection ??= projectAbility());
-    const { [effect.counterType]: _removed, ...remainingCounters } =
-      target.counters!;
+    const projected = (projection ??= operation
+      ? projectCurrentCorpRepairOperationForQuote(state, action)
+      : projectAbility());
+    const remainingCounters = { ...target.counters };
+    const remaining =
+      target.counters![effect.counterType]! - binding.countersRemoved;
+    if (remaining) remainingCounters[effect.counterType] = remaining;
+    else delete remainingCounters[effect.counterType];
     if (
       projected.randomCounter !== state.randomCounter ||
       projected.pendingChoice ||
@@ -110,8 +158,10 @@ export function visibleIceCounterRepairQuote(
       projected.corp.clicks !== state.corp.clicks - clickCost ||
       JSON.stringify(projected.cardInstances[targetId]?.counters ?? {}) !==
         JSON.stringify(remainingCounters) ||
-      JSON.stringify(projected.cardInstances[action.source]) !==
-        JSON.stringify(source)
+      (operation
+        ? !projected.corp.archives.includes(action.source)
+        : JSON.stringify(projected.cardInstances[action.source]) !==
+          JSON.stringify(source))
     )
       return incomplete("non_immediate_repair_projection");
     const visible = visibleCorpCard(state, targetId, "corp", "ice");

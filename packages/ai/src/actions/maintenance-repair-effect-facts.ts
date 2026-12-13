@@ -104,12 +104,16 @@ export function currentMaintenanceRepairEffectFacts(
     return;
   const policy = effect.payment;
   if (
-    policy.kind !== "printed_repair_credits" ||
-    policy.modifiers !== "ignore" ||
-    !Number.isSafeInteger(policy.reductionPerTarget) ||
-    policy.reductionPerTarget < 0 ||
-    !Number.isSafeInteger(policy.minimumPerTarget) ||
-    policy.minimumPerTarget < 0
+    policy.kind === "fixed_per_target"
+      ? policy.modifiers !== "ignore" ||
+        !Number.isSafeInteger(policy.credits) ||
+        policy.credits < 0
+      : policy.kind !== "printed_repair_credits" ||
+        policy.modifiers !== "ignore" ||
+        !Number.isSafeInteger(policy.reductionPerTarget) ||
+        policy.reductionPerTarget < 0 ||
+        !Number.isSafeInteger(policy.minimumPerTarget) ||
+        policy.minimumPerTarget < 0
   )
     return;
   const targets: Array<{
@@ -137,10 +141,13 @@ export function currentMaintenanceRepairEffectFacts(
     targets.push({
       card: target,
       printedCredits: repair.credits,
-      payableCredits: Math.max(
-        policy.minimumPerTarget,
-        repair.credits - policy.reductionPerTarget,
-      ),
+      payableCredits:
+        policy.kind === "fixed_per_target"
+          ? policy.credits
+          : Math.max(
+              policy.minimumPerTarget,
+              repair.credits - policy.reductionPerTarget,
+            ),
     });
   }
   const targetCredits = targets.reduce((n, t) => n + t.payableCredits, 0);

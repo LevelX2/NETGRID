@@ -195,7 +195,16 @@ export type GameState = {
     GameState["pendingNormalMaintenanceRewards"]
   >;
   /** Completed normal maintenance, including turns with no reward source. */
-  normalMaintenanceThisTurn?: { turnSerial: number; controllers: Side[] };
+  normalMaintenanceThisTurn?: {
+    turnSerial: number;
+    controllers: Side[];
+    postPassUsedDefinitionIds?: number[];
+  };
+  pendingCorpMaintenanceRewards?: {
+    sourceId: CardInstanceId;
+    kind: "draw" | "repair";
+    amount: number;
+  }[];
   /** First actual basic Advance inside each fort, regardless of reward sources. */
   normalRootAdvanceThisTurn?: {
     turnSerial: number;

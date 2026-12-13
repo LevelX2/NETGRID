@@ -285,9 +285,9 @@ it.each([
 
 it("boosts a nonmatching Tuning Fork without granting wall coverage", () => {
   const f = fixture({ breaker: 711 });
-  expect(strength(f.state, f.target)).toBe(3);
+  expect(strength(f.state, f.target)).toBe(2);
   const state = use(f.state, (a) => a.payload?.strengthBoostMode === "safe");
-  expect(strength(state, f.target)).toBe(4);
+  expect(strength(state, f.target)).toBe(3);
   expect(
     getLegalActions(state, "runner").filter(
       (a) => a.type === "break_subroutine",

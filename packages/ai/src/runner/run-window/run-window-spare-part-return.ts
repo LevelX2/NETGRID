@@ -13,9 +13,16 @@ export function runnerSparePartReturnSelection(
   const source = choice?.sourceCardDefinitionId
     ? planningCardByDefinitionId(choice.sourceCardDefinitionId)
     : undefined;
+  const hardware = choice?.source === "successful_run.return_heap_hardware";
   const effects = source?.engine.abilities
     ?.flatMap((a) => a.effects)
-    .filter((e) => e.kind === "make_run" && e.successfulRunReturnSparePart);
+    .filter(
+      (e) =>
+        e.kind === "make_run" &&
+        (hardware
+          ? e.successfulRunReturnHeapHardwareIfStrained
+          : e.successfulRunReturnSparePart || e.lockSparePartOnRun),
+    );
   const invalid = () =>
     unresolvedChoiceFailure(
       input,
@@ -24,14 +31,24 @@ export function runnerSparePartReturnSelection(
     );
   if (
     !choice ||
-    choice.source !== "successful_run.return_spare_part" ||
+    (!hardware && choice.source !== "successful_run.return_spare_part") ||
     !source ||
     effects?.length !== 1 ||
     !choice.sourceCardInstanceId ||
-    !run?.successful ||
-    run.phase !== "access" ||
+    !run ||
+    (effects.some((e) => e.kind === "make_run" && e.lockSparePartOnRun)
+      ? run.successful || run.phase !== "approach_ice"
+      : !run.successful ||
+        run.phase !== "access" ||
+        !effects.some(
+          (e) =>
+            e.kind === "make_run" &&
+            (hardware
+              ? e.successfulRunReturnHeapHardwareIfStrained
+              : e.successfulRunReturnSparePart),
+        )) ||
     choice.choiceId !==
-      `successful_run.return_spare_part:${run.runId}:${input.playerView.stateVersion}` ||
+      `${choice.source}:${run.runId}:${input.playerView.stateVersion}` ||
     choice.stateVersion !== input.playerView.stateVersion ||
     choice.side !== "runner" ||
     choice.minSelections !== 1 ||
@@ -48,7 +65,9 @@ export function runnerSparePartReturnSelection(
         typeof id === "number" ? planningCardByDefinitionId(id) : undefined;
       if (
         !card ||
-        card.side !== "corp" ||
+        (hardware
+          ? card.side !== "runner" || card.cardType !== "hardware"
+          : card.side !== "corp") ||
         option.id !== option.value ||
         option.id !== option.metadata?.targetCardInstanceId ||
         option.metadata?.targetServerId !== run.attackedServerId
@@ -56,7 +75,9 @@ export function runnerSparePartReturnSelection(
         throw invalid();
       // The part is not installed. Deny its future material option; printed rez
       // investment is a bounded tie-break, not a claim about a future ICE path.
-      const rez = card.engine.characteristics.numeric.rezCost;
+      const rez = hardware
+        ? card.engine.characteristics.numeric.installCost
+        : card.engine.characteristics.numeric.rezCost;
       return {
         id: option.id,
         value: 1 + (typeof rez === "number" ? Math.min(20, rez) : 0),

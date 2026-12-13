@@ -1,5 +1,33 @@
 import type { GameState } from "@netgrid/shared";
 
+import type { CardEffectImplementation } from "./definition-types";
+
+export function projectedCreditGain(
+  state: GameState | undefined,
+  controller: "runner" | "corp",
+  effect: Extract<CardEffectImplementation, { kind: "gain_credits" }>,
+) {
+  const { condition, amount } = effect;
+  if (!condition) return amount;
+  if (!state)
+    throw new Error(
+      "Conditional credit projection requires the current state.",
+    );
+  switch (condition.kind) {
+    case "controller_completed_normal_maintenance": {
+      const record = state.normalMaintenanceThisTurn;
+      return record &&
+        record.turnSerial === state.turnSerial &&
+        record.controllers.includes(controller)
+        ? condition.amountIfMet
+        : amount;
+    }
+    case "controller_has_installed_unrezzed_ice":
+      return controllerHasInstalledUnrezzedIce(state, controller) ? amount : 0;
+    default:
+      throw Error("unsupported_credit_gain_condition");
+  }
+}
 export function controllerHasInstalledUnrezzedIce(
   state: GameState,
   controller: "corp" | "runner",
