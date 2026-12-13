@@ -157,7 +157,7 @@ it("requotes the old outer defender when adding a new outer layer would remove i
   if (!q.complete) throw Error(q.reason);
   expect(
     q.before.servers.find((s) => s.id === setup.targetId)!.ice[0]!.strength,
-  ).toBe(3);
+  ).toBe(4);
   expect(
     q.after.servers.find((s) => s.id === setup.targetId)!.ice[0]!.strength,
   ).toBe(1);

@@ -354,6 +354,7 @@ export type CardEffectMakeRunOptions = {
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
   successfulRunBeforeAccessCreditGain?: number;
+  lockSparePartOnRun?: true;
   successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;

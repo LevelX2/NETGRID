@@ -126,7 +126,7 @@ describe("Corp post-install whole-fort run quote", () => {
           : before.effectivePostRezRunQuote?.complete &&
               before.effectivePostRezRunQuote.effectiveRunQuote
                 .effectiveStrength,
-      ).toBe(3);
+      ).toBe(4);
       const original = structuredClone(state);
       const action = installAction(state, source);
       const quote = fortQuote(action);
@@ -197,7 +197,7 @@ describe("Corp post-install whole-fort run quote", () => {
     if (outer.rezzed) throw new Error("Source was projected rezzed");
     expect(
       outer.effectivePostRezRunQuote.effectiveRunQuote.effectiveStrength,
-    ).toBe(3);
+    ).toBe(4);
     const installed = applyInstall(state, action);
     expect(actualIce(installed, source).effectivePostRezRunQuote).toEqual({
       ...outer.effectivePostRezRunQuote,

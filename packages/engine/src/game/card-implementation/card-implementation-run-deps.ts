@@ -128,6 +128,9 @@ export function startRunForCardImplementation(
               options.successfulRunBeforeAccessCreditGain,
           }
         : {}),
+      ...(options.lockSparePartOnRun
+        ? { lockSparePartOnRun: true as const }
+        : {}),
       ...(options.successfulRunReturnSparePart !== undefined
         ? { successfulRunReturnSparePart: options.successfulRunReturnSparePart }
         : {}),

@@ -22,7 +22,7 @@ it("preserves the approved text, reserved identities and closed condition throug
     de: {
       title: "Frisch zusammengesteckt",
       rulesText:
-        "Spiele diese Karte nur, wenn du in diesem Zug mindestens 1 Programm oder 1 Hardwarekarte aus deinem Heap oder von einer deiner offenen Ersatzteilablagen installiert hast.\nWähle HQ oder F&E und beginne einen Run auf dieses Fort.\nIst dieser Run auf dem gewählten Fort erfolgreich, greife auf 2 zusätzliche dort gespeicherte Karten zu.",
+        "Spiele diese Karte nur, wenn du in diesem Zug mindestens 1 Programm oder 1 Hardwarekarte aus deiner Ablage oder von einer deiner offenen Ersatzteilablagen installiert hast.\nWähle HQ oder F&E und beginne einen Run auf dieses Fort.\nIst dieser Run auf dem gewählten Fort erfolgreich, greife auf 2 zusätzliche dort gespeicherte Karten zu.",
     },
   });
   expect(spec.rules.references).toEqual([

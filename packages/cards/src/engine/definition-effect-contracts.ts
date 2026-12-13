@@ -131,15 +131,18 @@ export type CardEffectImplementation =
 /** The owning action pays its ordinary costs; target repair actions are omitted. */
 export type RepairMaintainedCardsEffectImplementation = {
   kind: "repair_maintained_cards";
-  minTargets: 1;
+  minTargets: 1 | 2;
+  alternativeIceRepair?: { counterType: "strain"; maxCounters: number };
   maxTargets: 1 | 2;
   excludeSource: boolean;
-  payment: {
-    kind: "printed_repair_credits";
-    reductionPerTarget: number;
-    minimumPerTarget: number;
-    modifiers: "ignore";
-  };
+  payment:
+    | { kind: "fixed_per_target"; credits: number; modifiers: "ignore" }
+    | {
+        kind: "printed_repair_credits";
+        reductionPerTarget: number;
+        minimumPerTarget: number;
+        modifiers: "ignore";
+      };
   visibility: "public";
 };
 
@@ -168,7 +171,9 @@ export type GainCreditsEffectImplementation = {
   kind: "gain_credits";
   recipient: "controller" | "runner" | "corp";
   amount: number;
-  condition?: { kind: "controller_has_installed_unrezzed_ice" };
+  condition?:
+    | { kind: "controller_has_installed_unrezzed_ice" }
+    | { kind: "controller_completed_normal_maintenance"; amountIfMet: number };
   visibility: EventVisibilityClass;
 };
 
@@ -784,6 +789,7 @@ export type MakeRunEffectImplementation = {
   /** Independent, once-only reward before constructing the breach. */
   successfulRunBeforeAccessCreditGain?: number;
   /** Optionally return one public spare part from an installed Corp host at this fort. */
+  lockSparePartOnRun?: true;
   successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;

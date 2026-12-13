@@ -19,6 +19,8 @@ import {
   quoteMaintenanceRepairTargets,
 } from "../../mechanics/maintenance-repair";
 import {
+  operationIceRepairs,
+  boundOperationIceRepair,
   maintenanceRepairOperationTargetIds,
   resolveMaintenanceRepairOperation,
 } from "./corp-maintenance-repair";
@@ -651,6 +653,16 @@ export function onPlayCardImplementationVariableOperationCreditCostForAction(
     (e) => e.kind === "repair_maintained_cards",
   );
   if (repair?.kind === "repair_maintained_cards") {
+    if (
+      legalAction.payload?.cardImplementationEffectKind ===
+      "repair_ice_counters"
+    ) {
+      boundOperationIceRepair(state, legalAction, repair);
+      return (
+        fixedPlayCostCredits(definition) +
+        onPlayCardImplementationAdditionalOperationCost(definition)
+      );
+    }
     const selection = quoteMaintenanceRepairTargets(
       state,
       "corp",
@@ -806,6 +818,25 @@ export function cardImplementationOperationLegalActions(
     const binding = onPlayAbilityBindingForDefinition(definition);
     if (!binding) throw Error("operation_repair_capability_missing");
     const normalCredits = fixedPlayCostCredits(definition) + additionalCost;
+    const alternatives =
+      normalCredits <= corpGeneralCreditAvailability(host.state)
+        ? operationIceRepairs(host.state, repair).map((q) => {
+            const action = host.actions.buildLegalAction(
+              host.state,
+              "corp",
+              "play_operation",
+              "ICE reparieren",
+              cardId,
+              [{ clicks: clickCost, credits: normalCredits }],
+              { ...onPlayAbilityBindingPayload(binding), cardId, ...q.payload },
+            );
+            action.abilityRef = {
+              sourceCardInstanceId: cardId,
+              sourceAbilityId: binding.sourceAbilityId,
+            };
+            return action;
+          })
+        : [];
     return maintenanceRepairSelections(host.state, "corp", cardId, repair)
       .filter(
         (q) =>
@@ -838,7 +869,8 @@ export function cardImplementationOperationLegalActions(
           sourceAbilityId: binding.sourceAbilityId,
         };
         return action;
-      });
+      })
+      .concat(alternatives);
   }
   const reducedRezEffect = onPlayCardImplementationEffects(definition).find(
     (effect) => effect.kind === "rez_installed_ice_with_credit_reduction",
@@ -1088,7 +1120,12 @@ function onPlayCardImplementationChoicesAreAvailable(
       );
       if (
         !source ||
-        !maintenanceRepairSelections(host.state, "corp", source, effect).some(
+        ![
+          ...maintenanceRepairSelections(host.state, "corp", source, effect),
+          ...operationIceRepairs(host.state, effect).map(() => ({
+            creditCost: 0,
+          })),
+        ].some(
           (q) =>
             q.creditCost +
               fixedPlayCostCredits(definition) +

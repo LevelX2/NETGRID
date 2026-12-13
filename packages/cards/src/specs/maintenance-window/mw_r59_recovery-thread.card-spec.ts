@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Rückholfaden",
         rulesText:
-          "Nach einem erfolgreichen Run auf Archives darfst du 1 Programm aus deinem Heap offen als Ersatzteil auf Rückholfaden legen, falls hier keines liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\n1 Aktion: Installiere das Ersatzteil mit 2 Credits Rabatt, mindestens für 0 Credits. Nutze diese Fähigkeit nur, wenn es vor Beginn dieses Zuges bereitgelegt wurde.\nWenn Rückholfaden die Installation verlässt, lege sein verbliebenes Ersatzteil in deinen Heap.",
+          "Nach einem erfolgreichen Run auf das Archiv darfst du 1 Programm aus deiner Ablage offen als Ersatzteil auf Rückholfaden legen, falls hier keines liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\n1 Aktion: Installiere das Ersatzteil mit 2 Credits Rabatt, mindestens für 0 Credits. Nutze diese Fähigkeit nur, wenn es vor Beginn dieses Zuges bereitgelegt wurde.\nWenn Rückholfaden die Installation verlässt, lege sein verbliebenes Ersatzteil in deine Ablage.",
       },
     },
   },

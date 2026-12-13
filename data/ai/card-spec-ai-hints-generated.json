@@ -50354,7 +50354,7 @@
     },
     {
       "cardId": 622,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f3cad2cc76608580",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:a4cb7efd96d6cbb1",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:33dd08d78d095603",
       "hint": {
         "cardId": 622,
@@ -51270,7 +51270,7 @@
     },
     {
       "cardId": 637,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:4123a9023bda8816",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:8fe01ab416a1c320",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:19a744fc118cc628",
       "hint": {
         "cardId": 637,
@@ -52393,7 +52393,7 @@
     },
     {
       "cardId": 654,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:96c896402d7e5d04",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:19bb071df069fd19",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:33dd08d78d095603",
       "hint": {
         "cardId": 654,
@@ -52448,7 +52448,7 @@
           { "kind": "requires_encounter" },
           { "kind": "requires_unbroken_subroutine" }
         ],
-        "costProfile": { "credits": 4 },
+        "costProfile": { "credits": 3 },
         "riskTags": ["hidden_ice"],
         "quality": {
           "hintReviewed": true,
@@ -53150,7 +53150,7 @@
     },
     {
       "cardId": 664,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:1eda9fff9d709bcb",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:db1bee3e847ac82a",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:17b6d6c8acf5533c",
       "hint": {
         "cardId": 664,
@@ -53456,7 +53456,7 @@
     },
     {
       "cardId": 669,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:9313a40471da4230",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f1233c15690e4899",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
       "hint": {
         "cardId": 669,
@@ -54008,7 +54008,7 @@
     },
     {
       "cardId": 677,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:7c043b817ae44dbd",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:ff146f41a8d2d5e5",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
       "hint": {
         "cardId": 677,
@@ -56572,7 +56572,7 @@
     },
     {
       "cardId": 710,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f8e1e828317bdfbc",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:2dcb2e51a3f32205",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:15c669d1f64985b5",
       "hint": {
         "cardId": 710,
@@ -56588,7 +56588,7 @@
           "baseStrength": 2,
           "maxSubroutinesPerBreak": 1,
           "pumpCost": 2,
-          "pumpStrengthAmount": 3,
+          "pumpStrengthAmount": 2,
           "targetedIceBonus": false,
           "strengthBonusVsChosenIce": false
         },
@@ -56635,7 +56635,7 @@
     },
     {
       "cardId": 711,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:74f545a32e0621e7",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:8f47db9ebcb209a2",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:15c669d1f64985b5",
       "hint": {
         "cardId": 711,
@@ -56648,7 +56648,7 @@
         "breakerProfile": {
           "coverage": ["code_gate"],
           "breakCost": 1,
-          "baseStrength": 3,
+          "baseStrength": 2,
           "maxSubroutinesPerBreak": 2,
           "multiSubroutineBreak": true,
           "pumpCost": 2,
@@ -56687,7 +56687,7 @@
     },
     {
       "cardId": 712,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:02e989f55258f951",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:4614c81428013360",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:fc0cd5822720353e",
       "hint": {
         "cardId": 712,
@@ -56758,7 +56758,7 @@
           { "kind": "requires_prevention_window" },
           { "kind": "requires_installed_card" }
         ],
-        "costProfile": { "clicks": 1, "credits": 4, "memory": 1 },
+        "costProfile": { "clicks": 1, "credits": 5, "memory": 1 },
         "riskTags": ["encounter"],
         "quality": {
           "hintReviewed": true,
@@ -57076,7 +57076,7 @@
     },
     {
       "cardId": 718,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:973a330b995310f7",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:cf760a23753aeaf7",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 718,
@@ -57096,7 +57096,7 @@
                 "timing": "action",
                 "resource": "credits",
                 "target": "economy.burst_credit",
-                "amount": 2,
+                "amount": 1,
                 "finite": true
               },
               {
@@ -57121,7 +57121,7 @@
             "kind": "economy",
             "scope": "runner",
             "timing": "action",
-            "amount": 2,
+            "amount": 1,
             "finite": true
           },
           {
@@ -57138,7 +57138,7 @@
             "timing": "action",
             "resource": "credits",
             "target": "economy.burst_credit",
-            "amount": 2,
+            "amount": 1,
             "finite": true
           },
           {
@@ -61827,7 +61827,7 @@
     },
     {
       "cardId": 1233,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:2f4cd71dfbab9971",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:2f81174e3800bdf2",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:bee39b3e01935722",
       "hint": {
         "cardId": 1233,
@@ -61863,7 +61863,7 @@
           "effect_scope:fort",
           "effect_timing:after_unsuccessful_run"
         ],
-        "costProfile": { "credits": 2 },
+        "costProfile": { "credits": 1 },
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,
@@ -62912,7 +62912,7 @@
     },
     {
       "cardId": 1248,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:76006b6bb3225d3f",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:7a943685eb4322d1",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:f13bb79b1495e407",
       "hint": {
         "cardId": 1248,
@@ -63015,7 +63015,7 @@
     },
     {
       "cardId": 1249,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:da368b61287802dd",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:47b5e0f88964349c",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 1249,
@@ -63056,7 +63056,7 @@
           { "kind": "requires_encounter" },
           { "kind": "requires_unbroken_subroutine" }
         ],
-        "costProfile": { "credits": 3 },
+        "costProfile": { "credits": 4 },
         "riskTags": ["hidden_ice"],
         "quality": {
           "hintReviewed": true,

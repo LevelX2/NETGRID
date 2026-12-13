@@ -21,6 +21,8 @@ export function iceReserveDetail(
       context.cardPresentationsById,
     );
     const noTarget = [
+      "lock_opened",
+      "lock_declined",
       "success_reward",
       "sabotage_opened",
       "sabotage_declined",
@@ -30,6 +32,9 @@ export function iceReserveDetail(
       "turn_declined",
     ].includes(change.status);
     const needsServer = [
+      "lock_opened",
+      "lock_declined",
+      "locked",
       "success_reward",
       "sabotage_opened",
       "sabotage_declined",

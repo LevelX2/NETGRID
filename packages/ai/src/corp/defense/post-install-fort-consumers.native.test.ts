@@ -137,7 +137,7 @@ function fixture(existing = 622, rezzed = true) {
 afterEach(resetResidentPlanPortfolioMemory);
 
 describe("Defense consumes fresh complete install-fort projections", () => {
-  it("does not count Boreas' lost outer bonus as protection or tax from the new layer", () => {
+  it("distinguishes lost Boreas protection from a funded improvement", () => {
     const setup = fixture();
     const hash = hashState(setup.state);
     const ordered = corpOrderedRemoteInstallPathAssessment(
@@ -150,7 +150,7 @@ describe("Defense consumes fresh complete install-fort projections", () => {
     const funded = projectCorpFundedIceInstallRoute(setup.fundedInput);
     expect(funded).toMatchObject({
       knowledge: "known",
-      effect: "no_progress",
+      effect: "progress",
       funded: false,
     });
     if (funded.knowledge !== "known") throw new Error(JSON.stringify(funded));

@@ -59,7 +59,7 @@ it.each([
     if (breakerDefinitionId === 664 && iceDefinitionId === 491) {
       expect(
         JSON.parse(option.metadata!.temporaryEncounterBreakQuoteJson!),
-      ).toMatchObject({ status: "breakable", requiredCredits: 3 });
+      ).toMatchObject({ status: "breakable", requiredCredits: 1 });
     }
     state = applyChoice(state, "corp", option.id);
     if (state.activeSide === "corp" && !state.pendingChoice)
@@ -78,7 +78,7 @@ it.each([
       ).toEqual({ kind: "temporary" });
     expect(getLegalActions(state, "runner").length).toBeGreaterThan(0);
     if (breakerDefinitionId === 664 && iceDefinitionId === 491) {
-      for (const type of ["pump_breaker", "break_subroutine"] as const) {
+      for (const type of ["break_subroutine"] as const) {
         const ai = input(state),
           dto = buildAiDecisionInputDto(ai),
           decision = chooseAiAction({ ...ai, ...dto });
@@ -95,7 +95,7 @@ it.each([
         ).toBe("runner.convert_run_window");
         state = apply(state, action, decision.selectedChoices);
       }
-      expect(state.runner.credits).toBe(before.runner.credits - 3);
+      expect(state.runner.credits).toBe(before.runner.credits - 1);
       expect(state.run!.brokenSubroutineIndexes).toEqual([0]);
     }
     const hash = hashState(state);

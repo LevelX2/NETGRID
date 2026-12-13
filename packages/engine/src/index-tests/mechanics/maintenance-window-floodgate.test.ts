@@ -199,18 +199,18 @@ describe("C22 Security Zone: persistent local access trash protection", () => {
       } = prepare("security-zone-single-" + rezTarget, { rezTarget });
       expect(protectionRezCost).toBe(3);
       expect(quote(state, target)).toMatchObject({
-        baseCost: 3,
+        baseCost: 5,
         modifier: 3,
-        totalCost: 6,
+        totalCost: 8,
       });
       expect(quote(state, source!).totalCost).toBe(3);
       state = accessTarget(state, target);
       expect(getLegalActions(state, "corp")).toEqual([]);
-      expect(trashAction(state).costs).toEqual([{ credits: 6 }]);
+      expect(trashAction(state).costs).toEqual([{ credits: 8 }]);
       expect(state.run?.accessTrashContributions).toBeUndefined();
       const cash = state.runner.credits;
       state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
-      expect(state.runner.credits).toBe(cash - 6);
+      expect(state.runner.credits).toBe(cash - 8);
       expect(state.cardInstances[source!]!.maintenance).toBeUndefined();
       replay(initial, state);
     },
@@ -227,13 +227,13 @@ describe("C22 Security Zone: persistent local access trash protection", () => {
     expect(protectionRezCost).toBe(6);
     expect(quote(state, first!).totalCost).toBe(6);
     expect(quote(state, second!).totalCost).toBe(6);
-    expect(quote(state, target).totalCost).toBe(9);
+    expect(quote(state, target).totalCost).toBe(11);
     const cash = state.runner.credits;
     state = accessTarget(state, first!);
     expect(trashAction(state).costs).toEqual([{ credits: 6 }]);
     state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
     expect(quote(state, second!).totalCost).toBe(3);
-    expect(quote(state, target).totalCost).toBe(6);
+    expect(quote(state, target).totalCost).toBe(8);
     expect(state.runner.credits).toBe(cash - 6);
     state = accessTarget(state, second!);
     expect(trashAction(state).costs).toEqual([{ credits: 3 }]);
@@ -255,7 +255,7 @@ describe("C22 Security Zone: persistent local access trash protection", () => {
     expect(quote(state, first!).totalCost).toBe(8);
     expect(quote(state, second!).totalCost).toBe(8);
     expect(quote(state, grid!).totalCost).toBe(10);
-    expect(quote(state, target).totalCost).toBe(11);
+    expect(quote(state, target).totalCost).toBe(13);
     const cash = state.runner.credits;
     state = accessTarget(state, first!);
     expect(trashAction(state).costs).toEqual([{ credits: 8 }]);
@@ -266,7 +266,7 @@ describe("C22 Security Zone: persistent local access trash protection", () => {
     expect(trashAction(state).costs).toEqual([{ credits: 7 }]);
     state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
     expect(quote(state, second!).totalCost).toBe(3);
-    expect(quote(state, target).totalCost).toBe(6);
+    expect(quote(state, target).totalCost).toBe(8);
     expect(state.runner.credits).toBe(cash - 15);
     replay(initial, state);
   });

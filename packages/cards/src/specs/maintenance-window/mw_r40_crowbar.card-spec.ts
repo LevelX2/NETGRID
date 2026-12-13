@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 credit: Break 1 wall subroutine.\n\n2 credits: +3 strength for this encounter.\n\nOverload: 1 credit: Break all remaining wall subroutines.\n\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: no active abilities.)",
+      "1 credit: Break 1 wall subroutine.\n\n2 credits: +2 strength for this encounter.\n\nOverload: 1 credit: Break all remaining wall subroutines.\n\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: no active abilities.)",
     localizations: {
       de: {
         title: "Brechstange",
         rulesText:
-          "1 Credit: Breche 1 Mauer-Subroutine.\n\n2 Credits: +3 Stärke für diese Begegnung.\n\nÜberlastung: 1 Credit: Breche alle übrigen Mauer-Subroutinen.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
+          "1 Credit: Brich 1 Mauer-Subroutine.\n\n2 Credits: +2 Stärke für diese Begegnung.\n\nÜberlastung: 1 Credit: Brich alle übrigen Mauer-Subroutinen.\n\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
       },
     },
   },
@@ -72,7 +72,7 @@ export const cardSpec = {
           kind: "credit",
           amount: 2,
         },
-        amount: 3,
+        amount: 2,
         duration: "current_encounter",
         visibility: "public",
       },

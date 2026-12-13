@@ -15,7 +15,11 @@ export function runnerSparePartReturnSelection(
     : undefined;
   const effects = source?.engine.abilities
     ?.flatMap((a) => a.effects)
-    .filter((e) => e.kind === "make_run" && e.successfulRunReturnSparePart);
+    .filter(
+      (e) =>
+        e.kind === "make_run" &&
+        (e.successfulRunReturnSparePart || e.lockSparePartOnRun),
+    );
   const invalid = () =>
     unresolvedChoiceFailure(
       input,
@@ -28,8 +32,14 @@ export function runnerSparePartReturnSelection(
     !source ||
     effects?.length !== 1 ||
     !choice.sourceCardInstanceId ||
-    !run?.successful ||
-    run.phase !== "access" ||
+    !run ||
+    (effects.some((e) => e.kind === "make_run" && e.lockSparePartOnRun)
+      ? run.successful || run.phase !== "approach_ice"
+      : !run.successful ||
+        run.phase !== "access" ||
+        !effects.some(
+          (e) => e.kind === "make_run" && e.successfulRunReturnSparePart,
+        )) ||
     choice.choiceId !==
       `successful_run.return_spare_part:${run.runId}:${input.playerView.stateVersion}` ||
     choice.stateVersion !== input.playerView.stateVersion ||

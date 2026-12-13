@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Make a run on a data fort of your choice.\nIf this run is successful on the chosen fort, gain 2 credits before accessing cards. You may then put 1 face-up spare part hosted on a Corp card installed at that fort into Archives face up.",
+      "Choose a fort and optionally 1 face-up spare part on a Corp card installed there. Run that fort. The part cannot be installed during this run. On success at the chosen fort, before access, gain 2 credits. Then put the part into Archives face up if still on the same card there.",
     localizations: {
       de: {
         title: "Wo ist die Lieferung?",
         rulesText:
-          "Beginne einen Run auf ein Datenfort deiner Wahl.\nIst dieser Run auf dem gewählten Fort erfolgreich, erhalte vor den Zugriffen 2 Credits. Du darfst dann 1 offenes Ersatzteil von einer dort installierten Korp-Karte offen nach Archives legen.",
+          "Wähle ein Fort und optional 1 offenes Ersatzteil auf einer dort installierten Korp-Karte. Starte dort einen Run. Das Teil darf in diesem Run nicht installiert werden. Bei Erfolg am gewählten Fort vor Zugriffen: Erhalte 2 Credits. Lege dann das Teil offen ins Archiv, falls es dort noch auf derselben Karte liegt.",
       },
     },
   },
@@ -58,7 +58,7 @@ export const cardSpec = {
             target: { kind: "chosen_server" },
             successfulRunMustMatchChosenTarget: true,
             successfulRunBeforeAccessCreditGain: 2,
-            successfulRunReturnSparePart: true,
+            lockSparePartOnRun: true,
             visibility: "public",
           },
         ],

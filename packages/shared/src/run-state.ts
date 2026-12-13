@@ -245,6 +245,8 @@ export type RunState = {
   successfulRunCorpDraw?: number;
   successfulRunRunnerCreditGain?: number;
   successfulRunBeforeAccessCreditGain?: number;
+  lockSparePartOnRun?: true;
+  lockedSparePart?: { id: string; hostId: string; serverId: ServerId };
   successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;

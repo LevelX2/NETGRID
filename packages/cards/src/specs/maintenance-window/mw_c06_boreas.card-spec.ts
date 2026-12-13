@@ -10,14 +10,16 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "While Boreas is the outermost piece of ice on its data fort, it has +2 strength.\n\n→ End the run.",
-    flavorText: "A wind whistled outside the gate that no forecast had predicted.",
+      "While Boreas is the outermost piece of ice on its data fort, it has +3 strength.\n\n→ End the run.",
+    flavorText:
+      "A wind whistled outside the gate that no forecast had predicted.",
     localizations: {
       de: {
         title: "Boreas",
         rulesText:
-          "Solange Boreas das äußerste ICE seines Datenforts ist, hat es +2 Stärke.\n\n→ Beende den Run.",
-        flavorText: "Vor dem Tor pfiff ein Wind, der auf keinem Wetterplan stand.",
+          "Solange Boreas das äußerste ICE seines Datenforts ist, hat es +3 Stärke.\n\n→ Beende den Run.",
+        flavorText:
+          "Vor dem Tor pfiff ein Wind, der auf keinem Wetterplan stand.",
       },
     },
   },
@@ -58,7 +60,7 @@ export const cardSpec = {
       {
         kind: "ice_strength",
         operation: "increase",
-        amount: 2,
+        amount: 3,
         activeWhile: "rezzed",
         sourceZone: "corp_installed",
         visibility: "public",

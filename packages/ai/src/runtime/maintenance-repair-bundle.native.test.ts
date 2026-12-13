@@ -104,7 +104,7 @@ it("the actual Coverage executor restores two required installed killers togethe
   expect(action.source).toBe(crew);
   expect(action.payload?.maintenanceRepairSecondTargetId).toBeTruthy();
   const after = apply(f.state, action, d.selectedChoices);
-  expect(after.runner.credits).toBe(2);
+  expect(after.runner.credits).toBe(4);
   expect(after.runner.clicks).toBe(1);
   expect(after.cardInstances[crew]!.maintenance).toBe(true);
   for (const id of killers)

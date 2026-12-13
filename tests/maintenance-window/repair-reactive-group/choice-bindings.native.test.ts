@@ -52,7 +52,7 @@ it("projects actual paid current choices and a full two-target repair without in
   for (const [i, actionId, credits] of [
     [runner, runner.legalActions[0]!.actionId, 1],
     [rescue, rescue.legalActions[0]!.actionId, 1],
-    [crew, pair.action.actionId, 5],
+    [crew, pair.action.actionId, 2],
   ] as const) {
     const c = candidates(i).find((c) => c.actionId === actionId)!;
     const invocation =

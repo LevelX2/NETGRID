@@ -33,13 +33,14 @@ import {
 } from "../../test-fixtures/spare-part-return-fixture";
 
 it.each(["take", "decline", "derezzed"] as const)(
-  "pays before the optional %s, preserves host and normal access, and replays",
+  "selects the optional lock before deployment (%s) and pays on success, preserves host and normal access, and replays",
   (mode) => {
     const f = sparePartReturnFixture();
     if (mode === "derezzed") f.state.cardInstances[f.source]!.rezzed = false;
     const before = structuredClone(f.state);
     let state = reachSparePartReturn(playSparePartRun(f.state, f.event));
-    expect(state.runner.credits).toBe(11);
+    expect(state.runner.credits).toBe(9);
+    expect(state.pendingChoice?.presentationKey).toBe("spare_part_lock");
     expect(state.runner.heap).toContain(f.event);
     expect(state.pendingChoice?.options.map((o) => o.id)).toEqual([
       f.target,
@@ -53,6 +54,20 @@ it.each(["take", "decline", "derezzed"] as const)(
       "runner",
       mode === "decline" ? "decline" : f.target,
     );
+    if (mode === "take") {
+      for (let n = 0; n < 40 && state.run?.phase !== "access"; n++) {
+        expect(state.pendingChoice?.presentationKey).not.toBe("ice_reserve");
+        const next = getLegalActions(state, state.activeSide).find((a) =>
+          ["continue_run", "decline_rez"].includes(a.type),
+        )!;
+        state = apply(
+          state,
+          state.activeSide,
+          (a) => a.actionId === next.actionId,
+        );
+      }
+    }
+    state = reachSparePartReturn(state);
     expect(state.runner.credits).toBe(11);
     expect(state.corp.servers.find((s) => s.id === "hq")!.root).toContain(
       f.source,
@@ -69,7 +84,7 @@ it.each(["take", "decline", "derezzed"] as const)(
         .flatMap((e) => e.publicPayload.iceReserveChanges ?? []);
       expect(changes.map((c) => c.status)).toContain("success_reward");
       expect(changes.map((c) => c.status)).toContain(
-        mode === "decline" ? "sabotage_declined" : "sabotaged",
+        mode === "decline" ? "lock_declined" : "sabotaged",
       );
       expect(changes.filter((c) => c.status === "success_reward")).toHaveLength(
         1,
@@ -184,7 +199,7 @@ it("offers only current face-up parts on this fort, rejects foreign and duplicat
     ).toBe(false);
     expect(hashState(state)).toBe(hash);
   }
-  state = applyChoice(state, "runner", localPart);
+  state = reachSparePartReturn(applyChoice(state, "runner", localPart));
   expect(state.corp.archives).toContain(localPart);
   for (const id of [f.target, otherPart, scoredPart])
     expect(state.cardInstances[id]!.iceReserve).toBeDefined();
@@ -201,7 +216,11 @@ it("offers only current face-up parts on this fort, rejects foreign and duplicat
 it("does not return a part deployed by the Corp before success", () => {
   const f = sparePartReturnFixture(),
     before = structuredClone(f.state);
-  let state = playSparePartRun(f.state, f.event);
+  let state = applyChoice(
+    playSparePartRun(f.state, f.event),
+    "runner",
+    "decline",
+  );
   for (let n = 0; n < 40 && !state.pendingChoice; n++) {
     state = apply(state, state.activeSide, (a) =>
       ["continue_run", "decline_rez"].includes(a.type),

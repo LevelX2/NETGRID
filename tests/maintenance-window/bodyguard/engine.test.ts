@@ -23,7 +23,7 @@ describe("Bodyguard", () => {
     expect(spec.identity.title).toBe("Bodyguard");
     expect(spec.text.localizations?.de?.title).toBe("Leibwächter");
     expect(spec.engine.characteristics.numeric).toMatchObject({
-      installCost: 4,
+      installCost: 5,
       memoryCost: 1,
     });
     expect(spec.engine.characteristics.strength).toEqual({

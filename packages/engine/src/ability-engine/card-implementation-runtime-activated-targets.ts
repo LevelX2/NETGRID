@@ -512,6 +512,7 @@ function makeRunLegalActionProjectionPayload(
             effect.successfulRunBeforeAccessCreditGain,
         }
       : {}),
+    ...(effect.lockSparePartOnRun ? { lockSparePartOnRun: true as const } : {}),
     ...(effect.successfulRunReturnSparePart !== undefined
       ? { successfulRunReturnSparePart: effect.successfulRunReturnSparePart }
       : {}),

@@ -33,7 +33,7 @@ it("keeps the approved printing, exact two-language text and project ruling", ()
     rarity: "common",
   });
   expect(cardSpec.text.localizations.de.rulesText).toBe(
-    "Solange du in diesem Zug Hardware installiert hast, hat Spindel S-2 +2 Stärke.\n1 Credit: Breche 1 Code-Gate-Subroutine.\n1 Credit: +1 Stärke für diese Begegnung.",
+    "Solange du in diesem Zug Hardware installiert hast, hat Spindel S-2 +2 Stärke.\n1 Credit: Brich 1 Code-Tor-Subroutine.\n1 Credit: +1 Stärke für diese Begegnung.",
   );
   expect(cardSpec.rules.references).toEqual([
     {

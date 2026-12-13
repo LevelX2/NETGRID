@@ -50,7 +50,8 @@ export function openSuccessfulRunSparePart(
   if (
     !run ||
     (run.successfulRunBeforeAccessCreditGain === undefined &&
-      !run.successfulRunReturnSparePart)
+      !run.successfulRunReturnSparePart &&
+      !run.lockedSparePart)
   )
     return false;
   const sourceId = run.successfulRunSourceCardId;
@@ -86,12 +87,47 @@ export function openSuccessfulRunSparePart(
       beforeAccessRewardServerId: run.attackedServerId,
     };
   }
+
+  const lock = run.lockedSparePart;
+  if (
+    lock &&
+    lock.serverId === run.attackedServerId &&
+    state.cardInstances[lock.id]?.iceReserve?.sourceCardId === lock.hostId &&
+    faceupCorpSparePartsAtServer(state, lock.serverId).includes(lock.id)
+  ) {
+    action.payload = {
+      ...action.payload,
+      sparePartReturnSourceId: sourceId,
+      sparePartReturnServerId: lock.serverId,
+      sparePartReturnStatus: "sabotaged",
+      sparePartReturnTargetId: lock.id,
+    };
+    moveCorpCardToArchivesFaceup(state, lock.id);
+  }
+  delete run.lockedSparePart;
   if (!run.successfulRunReturnSparePart) return false;
   delete run.successfulRunReturnSparePart;
+  return openSparePartChoice(state, false);
+}
+export function openSparePartChoice(
+  state: GameState,
+  atStart: boolean,
+): boolean {
+  const run = state.run;
+  if (
+    !run ||
+    !run.successfulRunSourceCardId ||
+    !run.successfulRunSourceDefinitionId ||
+    state.pendingChoice
+  )
+    throw Error("spare_part_choice_source_missing");
+  const sourceId = run.successfulRunSourceCardId;
   const ids = faceupCorpSparePartsAtServer(state, run.attackedServerId);
   if (!ids.length) return false;
-  run.successful = true;
-  run.phase = "access";
+  if (!atStart) {
+    run.successful = true;
+    run.phase = "access";
+  } else state.timingPoint = "run.approach_ice";
   state.activeSide = "runner";
   state.pendingChoice = {
     choiceId: `${SPARE_PART_RETURN_CHOICE}:${run.runId}:${state.stateVersion + 1}`,
@@ -100,8 +136,10 @@ export function openSuccessfulRunSparePart(
     sourceCardDefinitionId: run.successfulRunSourceDefinitionId,
     side: "runner",
     kind: "select_option",
-    presentationKey: "spare_part_return",
-    prompt: "Ein offenes Ersatzteil nach Archives legen?",
+    presentationKey: atStart ? "spare_part_lock" : "spare_part_return",
+    prompt: atStart
+      ? "Ein Ersatzteil für diesen Run sperren?"
+      : "Ein offenes Ersatzteil ins Archiv legen?",
     options: [
       ...ids.map((id) => ({
         id,
@@ -127,10 +165,11 @@ export function resolveSuccessfulRunSparePart(
   state: GameState,
   action: LegalAction,
   player: PlayerAction,
-  resume: () => void,
+  resume: (atStart: boolean) => void,
 ): void {
   const choice = state.pendingChoice,
     run = state.run;
+  const atStart = run?.lockSparePartOnRun === true;
   const ids = selectedChoiceIds(player.selectedChoices);
   if (
     !choice ||
@@ -145,8 +184,11 @@ export function resolveSuccessfulRunSparePart(
     action.side !== "runner" ||
     player.side !== "runner" ||
     choice.side !== "runner" ||
-    !run.successful ||
-    run.phase !== "access" ||
+    (atStart
+      ? run.successful || run.phase !== "approach_ice"
+      : !run.successful || run.phase !== "access") ||
+    choice.presentationKey !==
+      (atStart ? "spare_part_lock" : "spare_part_return") ||
     run.breach ||
     run.accessedCardId ||
     ids.length !== 1 ||
@@ -169,6 +211,24 @@ export function resolveSuccessfulRunSparePart(
   )
     throw Error("spare_part_return_target_changed");
   const targetId = ids[0]!;
+  if (atStart) {
+    delete run.lockSparePartOnRun;
+    if (targetId !== "decline")
+      run.lockedSparePart = {
+        id: targetId,
+        hostId: state.cardInstances[targetId]!.iceReserve!.sourceCardId,
+        serverId: run.attackedServerId,
+      };
+    action.payload = {
+      ...action.payload,
+      sparePartLockSourceId: run.successfulRunSourceCardId!,
+      sparePartLockServerId: run.attackedServerId,
+      sparePartLockTargetId: targetId,
+    };
+    delete state.pendingChoice;
+    resume(true);
+    return;
+  }
   action.payload = {
     ...action.payload,
     sparePartReturnSourceId: run.successfulRunSourceCardId!,
@@ -179,5 +239,5 @@ export function resolveSuccessfulRunSparePart(
   };
   if (targetId !== "decline") moveCorpCardToArchivesFaceup(state, targetId);
   delete state.pendingChoice;
-  resume();
+  resume(false);
 }

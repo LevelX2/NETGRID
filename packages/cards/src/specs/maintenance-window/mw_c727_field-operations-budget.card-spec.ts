@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Außendienstbudget",
         rulesText:
-          "Wähle beim Spielen 1:\n• Erhalte 5 Credits.\n• Nur falls der Runner mindestens 1 Tag hat: Verursache beim Runner 3 Körperschaden.",
+          "Wähle beim Spielen 1:\n• Erhalte 5 Credits.\n• Nur falls der Runner mindestens 1 Tag hat: Verursache beim Runner 3 Fleischschaden.",
       },
     },
   },

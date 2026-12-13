@@ -104,6 +104,13 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     case "ice_reserve_turn":
     case "ice_reserve":
       return iceReserveOption(data);
+    case "spare_part_lock":
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choicePass");
+      if (!cardTitle) throw Error("spare_part_lock_title_missing");
+      return actionPresentationText(locale, "choiceLockSparePart", {
+        card: cardTitle,
+      });
     case "spare_part_return":
       if (option.value === "decline")
         return actionPresentationText(locale, "choicePass");

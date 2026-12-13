@@ -27,11 +27,22 @@ it.each(["de", "en", "fr"] as const)(
         { title: card.localizations?.[locale]?.title ?? card.title },
       ]),
     );
-    for (const mode of ["normal", "empty", "pay_credit", "take_tag"] as const) {
+    for (const mode of [
+      "normal",
+      "maintained",
+      "empty",
+      "pay_credit",
+      "take_tag",
+    ] as const) {
       const { state, sources } = fixture({
         emptyStack: mode === "empty",
         drawTax: mode === "pay_credit" || mode === "take_tag",
       });
+      if (mode === "maintained")
+        state.normalMaintenanceThisTurn = {
+          controllers: ["runner"],
+          turnSerial: state.turnSerial!,
+        };
       const top = state.runner.stack[0];
       const start = state.eventLog.length;
       const opened = play(state, sources[0]!);
@@ -69,7 +80,11 @@ it.each(["de", "en", "fr"] as const)(
               ? "Runner"
               : { de: "Du:", en: "You:", fr: "Vous" }[locale],
           );
-          expect(text).toMatch(/2.*(Credit|credit|crédit)/);
+          expect(text).toMatch(
+            mode === "maintained"
+              ? /3.*(Credit|credit|crédit)/
+              : /1.*(Credit|credit|crédit)/,
+          );
           if (mode === "empty") {
             expect(text).not.toMatch(/1 (Karte gezogen|card|carte piochée)/);
           } else {

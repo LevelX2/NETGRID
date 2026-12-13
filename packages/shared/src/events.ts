@@ -297,6 +297,9 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       | "turn_declined"
       | "turn_installed"
       | "success_reward"
+      | "lock_opened"
+      | "lock_declined"
+      | "locked"
       | "sabotage_opened"
       | "sabotage_declined"
       | "sabotaged";

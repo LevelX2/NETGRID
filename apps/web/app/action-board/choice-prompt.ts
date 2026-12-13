@@ -70,6 +70,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptIceReserveTurn");
     case "ice_reserve":
       return actionPresentationText(locale, "choicePromptIceReserve");
+    case "spare_part_lock":
+      return actionPresentationText(locale, "choicePromptSparePartLock");
     case "spare_part_return":
       return actionPresentationText(locale, "choicePromptSparePartReturn");
     case "program_reserve":

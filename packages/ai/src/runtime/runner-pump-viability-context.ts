@@ -108,6 +108,11 @@ export function createRunnerPumpViabilityContext(
         evidence: ["pump_bound_cost_continuation:true"],
       };
     }
+    if (input.playerView.run?.noBreakSubroutinesActive)
+      return {
+        canLeadToBreak: false,
+        evidence: ["pump_break_prohibited_this_encounter:true"],
+      };
     const breaker = dependencies.findVisibleCard(input, action.source);
     const encounteredIce = input.playerView.run?.encounteredIce;
     if (!breaker?.definitionId || !encounteredIce?.definitionId)

@@ -1,6 +1,6 @@
 # Verschleiß und Reparatur
 
-Stand: 04.12.2026
+Stand: 13.12.2026
 
 Dieser Vertrag definiert die gemeinsame Bedeutung von Verschleißmarkern auf
 ICE. Die erste Anwendung ist
@@ -8,6 +8,14 @@ ICE. Die erste Anwendung ist
 Einzelkarten bestimmen Schub, Nutzungsfenster, Markerzeitpunkt, Ziele und
 Reparaturpreis. Neue Anwendungen ergänzen den Vertrag bei Bedarf; die Engine
 bleibt die ausführbare Regelautorität.
+
+## Begrenzte Reparatur durch Generalüberholung
+
+Für MW-C29 bietet die Engine je installiertem eigenem ICE jede zulässige
+Menge von eins bis maximal zwei an. Die Obergrenze ist der aktuelle Bestand.
+Die Projektion für die Korp und die Ausführung verwenden dieselbe Zielbindung.
+Bei verdecktem ICE bleibt die Identität in öffentlichen Ereignissen verborgen.
+Der zweite Modus folgt dem [Wartungsvertrag](maintenance-state.md).
 
 ## Gemeinsame Grundidee und Erweiterungen
 

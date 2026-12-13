@@ -226,14 +226,38 @@ export function removeIceCounters(
     !iceCounterTargets(state, sourceId, effect).includes(targetId)
   )
     throw Error("ICE_COUNTER_TARGET_INVALID");
-  const counterType = effect.counterType;
-  const target = state.cardInstances[targetId]!;
-  const amount = target.counters![counterType]!;
+  return removeInstalledIceCounters(
+    state,
+    targetId,
+    effect.counterType,
+    state.cardInstances[targetId]!.counters![effect.counterType]!,
+  );
+}
+export function removeInstalledIceCounters(
+  state: GameState,
+  targetId: CardInstanceId,
+  counterType: CounterType,
+  amount: number,
+): PublicCounterMutation {
+  const target = state.cardInstances[targetId];
+  const before = target?.counters?.[counterType];
+  if (
+    !target ||
+    target.controller !== "corp" ||
+    target.zone.side !== "corp" ||
+    target.zone.zone !== "serverIce" ||
+    !state.corp.servers.some((s) => s.ice.includes(targetId)) ||
+    before === undefined ||
+    !Number.isSafeInteger(before) ||
+    before < amount
+  )
+    throw Error("ICE_COUNTER_TARGET_INVALID");
   if (!Number.isSafeInteger(amount) || amount <= 0)
     throw Error("ICE_COUNTER_AMOUNT_INVALID");
   const server = state.corp.servers.find((s) => s.ice.includes(targetId))!;
   const counters = { ...target.counters };
-  delete counters[counterType];
+  if (before === amount) delete counters[counterType];
+  else counters[counterType] = before - amount;
   const { counters: _previous, ...rest } = target;
   state.cardInstances[targetId] = Object.keys(counters).length
     ? { ...rest, counters }
@@ -242,9 +266,9 @@ export function removeIceCounters(
     schemaVersion: PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION,
     operation: "remove",
     counterType,
-    before: amount,
+    before,
     amount,
-    after: 0,
+    after: before - amount,
     scope: {
       kind: "installed_corp_card",
       serverId: server.id,

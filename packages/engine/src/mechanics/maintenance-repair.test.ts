@@ -15,7 +15,7 @@ import {
   resolveMaintenanceRepairSelection,
 } from "./maintenance-repair";
 
-const effect: RepairMaintainedCardsEffectImplementation = {
+const effect = {
   kind: "repair_maintained_cards",
   minTargets: 1,
   maxTargets: 2,
@@ -27,7 +27,7 @@ const effect: RepairMaintainedCardsEffectImplementation = {
     modifiers: "ignore",
   },
   visibility: "public",
-};
+} satisfies RepairMaintainedCardsEffectImplementation;
 function fixture() {
   let state = createGameAfterSetup({
     seed: "maintenance-repair-core",
@@ -73,7 +73,7 @@ function fixture() {
 const quote = (
   f: ReturnType<typeof fixture>,
   ids = [f.first, f.second],
-  e = effect,
+  e: RepairMaintainedCardsEffectImplementation = effect,
 ) => quoteMaintenanceRepairTargets(f.state, "runner", f.source, e, ids);
 
 describe("shared printed-price maintenance repair owner", () => {
