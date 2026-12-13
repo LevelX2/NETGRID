@@ -1008,6 +1008,25 @@ Reserven erhalten. Nach dem realen Schritt kann eine frische Berechnung
 auch den Einbau vor der zweiten Zentrale belegen. Über Zahlung und Rez
 entscheidet die Verteidigung im tatsächlichen Rez-Fenster.
 
+**Gleicher Geldeingang, verschiedene Aufträge.** Die Zugplanung behält
+die Bindung jedes [Finanzierungsangebots](corp-strategy-analysis.md#geld-für-die-zweite-zentrale-oder-die-wertung)
+an Wirtschaftsinstanz, Elternplan und Bedarf. Die bloße Übereinstimmung
+der Aktion mit dem vorläufigen Vorschlag gibt keinem dieser Zwecke Vorrang.
+Die Suche schließt alle weiteren Verwendungen derselben Aktion aus.
+Bei allgemeinem Geldaufbau löst die erreichte Beobachtungsgrenze eine
+erneute Prüfung der Schwelle aus.
+
+Nach einem ersten Einbau kann dieselbe noch ausstehende Operation die
+Finanzierung der zweiten Zentrale übernehmen. Nur der ausgewählte und
+höher priorisierte Auftrag darf eine freie, exakt identische Geldaktion
+neu binden. Die Suche schützt dann die gemeinsame Summe und den Einbauklick.
+Ist der Schutz schon finanziert, prüft die Zugplanung die Frist vor der
+Bestätigung einer freien Geldaktion. Ein noch rechtzeitig möglicher Einbau
+lässt die Bindung bestehen. Die P2-Fristprüfung bleibt davon unabhängig.
+Wechselt bei der anschließenden Installation der Verteidigungsbedarf,
+wird der bisherige Auftrag freigegeben und die aktuelle Suchwahl verwendet.
+Die Identität des Verteidigungsmoduls genügt für eine Fortsetzung nicht.
+
 ### 2.3 Planbeiträge statt globaler Aktionsliste
 
 Jede ausführbare Planinstanz erzeugt null oder mehr `TurnStepOption`s.

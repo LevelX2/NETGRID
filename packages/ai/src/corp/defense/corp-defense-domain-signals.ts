@@ -10,7 +10,10 @@ import {
 import { readPostInstallSourceRezBranches } from "./post-install-source-rez-branches";
 import { visibleIcePathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
-import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
+import type {
+  CorpDefenseSignal,
+  CorpGenericDefenseSignal,
+} from "../../plans/corp-defense-contracts";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -890,8 +893,10 @@ function centralRezReserveConsumedBySpend(
   function fundedCredits(balance: number, remainingClicks: number) {
     const additional = Math.max(
       0,
-      ...basicFunding.map((funding) =>
-        Math.floor(Math.max(0, remainingClicks) / funding.clicks) * funding.gain,
+      ...basicFunding.map(
+        (funding) =>
+          Math.floor(Math.max(0, remainingClicks) / funding.clicks) *
+          funding.gain,
       ),
     );
     return balance + additional;
@@ -957,7 +962,8 @@ function centralProtectionClaimLost(
         : undefined;
     const prepaidCost =
       prepaidIceId !== undefined && claim.iceIds.includes(prepaidIceId)
-        ? input.playerView.servers.find((server) => server.id === claim.serverId)
+        ? input.playerView.servers
+            .find((server) => server.id === claim.serverId)
             ?.ice.find((ice) => ice.instanceId === prepaidIceId)
             ?.effectiveRezCostQuote
         : undefined;
@@ -980,7 +986,8 @@ const GLOBAL_DEFENSE_ACCESS_TARGET = { numerator: 1, denominator: 2 };
 export function assessGlobalDefenseEntrance(
   input: AiDecisionInput,
   server: AiDecisionInput["playerView"]["servers"][number],
-  available: Readonly<{ credits: number; clicks: number }> = input.playerView.own,
+  available: Readonly<{ credits: number; clicks: number }> = input.playerView
+    .own,
 ) {
   const view = input.playerView;
   return assessBestFundedCorpScoreProtection({
@@ -1003,6 +1010,88 @@ export function assessGlobalDefenseEntrance(
     scoreReserve: GLOBAL_DEFENSE_SCORE_RESERVE,
     maximumRunnerAccessSuccessProbability: GLOBAL_DEFENSE_ACCESS_TARGET,
   });
+}
+
+/** Budget for a second central, conditional on keeping the first available.
+ * The two individual quotes stay in the current Engine credit frame. */
+export function centralPairBudget(
+  input: AiDecisionInput,
+  serverId: string,
+  allocation: CorpCorePlanDomain["centralDefenseAllocation"],
+  route: NonNullable<CorpGenericDefenseSignal["installRoute"]>,
+) {
+  const { own, servers, stateVersion } = input.playerView;
+  const p = route.projection;
+  if (
+    (serverId !== "hq" && serverId !== "rd") ||
+    allocation?.status !== "known" ||
+    allocation.selectedServerId === serverId ||
+    allocation.canonicalNearTieCandidateServerIds.length ||
+    allocation.hqHold.status !== "ineligible" ||
+    allocation.evidence[allocation.selectedServerId].threat !== "material" ||
+    allocation.evidence[serverId].threat !== "none" ||
+    !servers.some((s) => s.id === serverId && s.ice.length === 0) ||
+    own.installRezOnlyCredits ||
+    route.disposition !== "productive" ||
+    route.progressKind !== "engine_certified_access" ||
+    !p.funded ||
+    !p.preservesReserves ||
+    p.effect !== "satisfied" ||
+    p.targetServerId !== serverId ||
+    p.after.rezSearchIncomplete ||
+    p.after.totalSelectedAgendaPointCost !== 0 ||
+    p.after.protection.runnerAccessSuccessProbability.numerator !== 0 ||
+    p.selectedRezCosts.length !== 1 ||
+    p.selectedRezCosts[0]!.iceInstanceId !== p.sourceCardInstanceId ||
+    p.creditsAfterDefense !==
+      own.credits - p.installCredits - p.after.totalSelectedRezCost ||
+    p.clicksAfterDefense !== own.clicks - p.installClicks
+  )
+    return;
+  const fort = allocation.selectedServerId;
+  const claim = corpServerProtectionClaims(input, undefined, {
+    centralOnly: true,
+    includeMaterialTax: true,
+  }).claims.find((c) => c.serverId === fort && !c.terminal);
+  if (
+    !claim ||
+    claim.observedAtStateVersion !== stateVersion ||
+    claim.credits <= 0 ||
+    claim.credits > own.credits ||
+    claim.iceIds.length !== 1
+  )
+    return;
+  const ice = servers
+    .find((s) => s.id === fort)
+    ?.ice.find((c) => c.instanceId === claim.iceIds[0]);
+  const q = ice?.effectiveRezCostQuote;
+  if (
+    !ice ||
+    ice.rezzed !== false ||
+    !q?.complete ||
+    q.costKind !== "fixed" ||
+    q.context !== "installed" ||
+    q.expiresAtStateVersion !== stateVersion ||
+    q.cardId !== ice.instanceId ||
+    q.targetServerId !== fort ||
+    q.projectedServerId !== fort ||
+    q.mandatoryAdditionalCosts.agendaPoints !== 0 ||
+    q.finalCredits !== claim.credits
+  )
+    return;
+  const target =
+    claim.credits +
+    p.installCredits +
+    p.after.totalSelectedRezCost +
+    p.after.totalScoreReserveCredits;
+  return {
+    fort,
+    ice: ice.instanceId,
+    credits: claim.credits,
+    target,
+    gap: Math.max(0, target - own.credits),
+    stateVersion,
+  };
 }
 
 export function corpGlobalDefenseInstallRouteAssessment(

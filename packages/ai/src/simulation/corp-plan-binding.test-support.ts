@@ -25,6 +25,7 @@ type Capture = {
 type Scenario =
   | "original"
   | { clicks: 1; forcedInstall?: string }
+  | { afterFirst: { credits: number; clicks: 1 | 2 } }
   | "covered"
   | "last_click"
   | "already_terminal"
@@ -85,14 +86,17 @@ export function openingLine(
   const scope = corp.frame.input.decisionId.split(":")[0]!;
   let state = structuredClone(corp.frame.state);
   if (scenario === "already_terminal") runnerOnFour(state);
-  if (typeof scenario === "object") state.corp.clicks = scenario.clicks;
-  else if (scenario === "draw") {
+  if (typeof scenario === "object") {
+    if ("clicks" in scenario) state.corp.clicks = scenario.clicks;
+  } else if (scenario === "draw") {
     runnerOnFour(state);
     putOnTop(state, 424);
   } else if (scenario !== "original" && scenario !== "time_left")
     state.corp.clicks = 2;
 
   function step(index: number) {
+    if (index === 4 && typeof scenario === "object" && "afterFirst" in scenario)
+      Object.assign(state.corp, scenario.afterFirst);
     if (
       index === 4 &&
       typeof scenario === "string" &&
@@ -134,7 +138,7 @@ export function openingLine(
     const draw = scenario === "draw" && index === 4;
     // Controlled first action only. Subsequent choices use the real state.
     const forced =
-      index === 3 && typeof scenario === "object"
+      index === 3 && typeof scenario === "object" && "clicks" in scenario
         ? scenario.forcedInstall
         : undefined;
     const decision =
@@ -203,7 +207,12 @@ export function openingLine(
     // Stop after the reference's first two runs, the stressed first run,
     // or the first response to the controlled draw.
     const expectedRuns =
-      scenario === "original" ? 2 : scenario === "draw" ? 0 : 1;
+      scenario === "original" ||
+      (typeof scenario === "object" && "afterFirst" in scenario)
+        ? 2
+        : scenario === "draw"
+          ? 0
+          : 1;
     let runs = 0;
     for (let i = 3; i <= 15 && !state.winner; i++) {
       const row = step(i);
