@@ -606,6 +606,13 @@ Zusatzrun ohne aktuellen Zugriffswert direkt zur nächsten produktiven Aktion.
 Paarung 917/R1/G2 D82 zeigt den Informationsgewinn bei einer verdeckten
 Karte. D106 belegt die direkte Credit-Aktion bei vollständig bekanntem Inhalt.
 
+Bei der spekulativen Archives-Probe zählt ein verdeckter Abwurf am Zugende
+nur dann als neue Gelegenheit, wenn die Korp abwirft. Die öffentliche
+Angabe der handelnden Seite genügt auch bei verdeckter Zielzone. Ein
+Runner-Abwurf in den Heap lässt bei sonst unverändertem Archiv die
+bisherige Entscheidung über die Zulassung bestehen. Ein zugelassener
+Informationsrun konkurriert weiterhin in P6 mit der Creditreserve.
+
 Die Nullnutzen-Disposition für normale Archives-Runs gilt für unklassifizierte
 LegalActions. Ein bereits vom Abwehrplan wegen konkreter Flatline-Gefahr
 abgelehnter Run behält den Abwehrplan als Owner und dessen Ablehnungsgrund.
