@@ -6020,10 +6020,17 @@ Defense prüft dazu das einbaubare ICE oder das konkrete Vertragsziel im
 leeren Fort gegen den sichtbaren Runner. Nach der ersten Rate und den
 Zentralreserven müssen drei Credits und im Folgezug drei Aktionen bleiben.
 
-Mit zwei verbleibenden Aktionen nach dem Ziehen kann Defense das erste
-ICE vor einem neuen Fort installieren. Bleibt die Agenda aus, hält die
-Korp mindestens ein ICE für die Zentralen im HQ zurück. Der Vertrag wartet
-auf ein Wertungsziel. Die konkrete Suche hat Vorrang vor mehrzügigem Ansparen
+Mit zwei verbleibenden Aktionen nach dem Ziehen vergleicht Defense den
+Schutz durch dasselbe ICE an der priorisierten Zentrale und am leeren Fort.
+Fehlt noch die Agenda, bleibt ein ICE im HQ verfügbar. Gab es zuletzt einen
+erfolgreichen Zugriff auf die ungeschützte Zentrale und droht dort ein
+positiver erwarteter Agendaverlust, hat ein finanzierter Stopp dort Vorrang.
+Die Zentrale muss frei von ICE und Wurzelkarten sein. Die Installation
+braucht eine eigene, zielgebundene Engine-Projektion. Danach prüft Defense
+die tatsächlich angebotene Operation am installierten ICE erneut. Vor dem
+leeren Nebenfort wartet der Vertrag weiter auf ein Wertungsziel.
+
+Die konkrete Suche hat Vorrang vor mehrzügigem Ansparen
 für den vollen Rez-Preis eines ICE vor einer Zentrale. Auf dem letzten
 Klick schafft die Installation einer finanzierten Agenda hinter
 nachweislich stoppendem ICE selbst Platz im HQ. Die Korp kann dann
