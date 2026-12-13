@@ -1,4 +1,5 @@
 import { singleUseStopPayment } from "./run-analysis/single-use-stop";
+import { branchEncounterStrength } from "./run-analysis/future-encounter-strength";
 import { isConditionalModalProjection } from "./run-analysis/visible-modal-subroutine";
 import {
   breakerStrengthWithoutEncounterCondition,
@@ -772,6 +773,14 @@ function assessKnownRezzedIcePathBranch(
       effectiveIce,
       rigCards,
       carriedBreakerStrengths,
+    );
+    branchEncounterStrength(
+      deflectorContext.futureStrengthFrame,
+      effectiveIce,
+      rigCards,
+      rigCardsForEncounter,
+      breakerStrengths,
+      options.chooseBreakAlternative,
     );
     for (const subroutine of quote.subroutines.filter(
       isConditionalModalProjection,

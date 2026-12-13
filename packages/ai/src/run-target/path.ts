@@ -689,6 +689,14 @@ function evaluateRunnerRunPath(
         params.input.playerView.opponent.credits,
         {
           ...visibleRunnerPathTraceContext(params.input),
+          ...(!params.input.playerView.run
+            ? {
+                futureStrengthFrame: {
+                  stateVersion: params.input.playerView.stateVersion,
+                  runId: null,
+                },
+              }
+            : {}),
           singleStopFromRig:
             !params.input.playerView.run &&
             projection.sourceKind === "basic_action" &&

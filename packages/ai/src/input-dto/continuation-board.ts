@@ -8,6 +8,7 @@ import {
 } from "./visible-card";
 import { sanitizeRunnerServerStealCostQuote } from "./card-quotes";
 import { sanitizeCounterDisplay } from "./counter-display";
+import { encounterStrengthStock } from "../actions/encounter-strength-stock";
 
 export function sanitizeRunnerRunContinuationBoard(
   board: RunnerRunContinuationBoard,
@@ -16,7 +17,14 @@ export function sanitizeRunnerRunContinuationBoard(
   return {
     own: {
       credits: board.own.credits,
-      ...(board.own.rig ? { rig: board.own.rig.map(sanitizeVisibleCard) } : {}),
+      ...(board.own.rig
+        ? {
+            rig: board.own.rig.map((c, _, rig) => ({
+              ...sanitizeVisibleCard(c),
+              ...encounterStrengthStock(c, rig, stateVersion),
+            })),
+          }
+        : {}),
       ...(board.own.memoryUsed !== undefined
         ? { memoryUsed: board.own.memoryUsed }
         : {}),

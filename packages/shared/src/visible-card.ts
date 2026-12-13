@@ -119,6 +119,16 @@ export type VisibleCard = {
   /** Current conditional encounter contribution, included in strength.
    * Explicit zero when the public rig contains a conditional strength source. */
   conditionalEncounterStrength?: number;
+  /** Runner-only eligibility in the current rig. No future action is granted. */
+  runnerEncounterStrength?: {
+    condition: "unused_safe_boost_on_current_rig";
+    stateVersion: number;
+    runId: number | null;
+    sourceId: string;
+    sourceDefinitionId: number;
+    targetIds: string[];
+    amount: number;
+  };
   /** Explicit run-scoped state for breakers with a run-start random strength. */
   randomRunStrengthState?: VisibleRunStartRandomStrengthState;
   agendaPoints?: number;
