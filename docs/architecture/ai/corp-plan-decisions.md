@@ -1,0 +1,370 @@
+# Welche Entscheidungen die Corp-Planmodule vorwegnehmen
+
+Phase 2d.2 · 13.12.2026 · Untersucht auf `8504546be0117a82f7822e6abdd57e4ec7b4f65f`
+
+**Der gemeinsame Planer braucht die Folgen der Alternativen, solange
+noch eine Wahl besteht.** Besonders früh wird festgelegt, welche Agenda
+Schutz erhält, welches Fort ausgebaut wird und welches Vorhaben den
+nächsten Geldklick beansprucht. Ein Bonus in der letzten Suche kann eine
+bereits ausgeschiedene Verwendung nicht zurückholen.
+
+Die [Umsetzungsstrategie](learned-evaluation.md#2d-gemeinsame-schnittstelle)
+führt die nächsten Schritte. Dieser Befund beschreibt den derzeitigen
+Code und trennt davon die Empfehlungen für den Versuch. Er belegt
+keine Fehlentscheidung allein aufgrund einer Vorauswahl.
+
+## Umfang und Maßstab
+
+Die [Live-Registrierung](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
+verbindet in `currentCorpPlanModules` vier [Kernmodule](../../../packages/ai/src/plans/corp-core-plan-modules.ts),
+fünf [taktische Module](../../../packages/ai/src/plans/corp-tactical-plan-modules.ts)
+und den Zugabschluss. Die zehn tatsächlich erzeugten IDs bestanden
+[die Prüfung gegen die Planerregistrierung](../../../packages/ai/src/plans/corp-turn-planning-coverage.ts).
+`corp.opening_and_board_foundation` ist laut [Modulübersicht](README.md)
+ein Entwurf. Die [Starthandbewertung](../../../packages/ai/src/deck-opening-hand.ts)
+und die [strategische Absicht](../../../packages/ai/src/strategic-intent-state.ts)
+wirken außerhalb dieser zehn Module. Eine technische Reaktion oder eine
+Regelauswahl bildet ebenfalls kein zusätzliches Strategiemodul.
+
+Untersucht wurden je Modul die Erzeugung der Bedarfe, die angebotenen
+Planinstanzen, die Einstufung der Dringlichkeit und die Übergabe an die
+Zugplanung. Die Fundstellen nennen die entscheidenden Funktionen. Die
+Untersuchung deckt alle registrierten Module ab. Sie ist keine Einzelprüfung
+jeder Kartenvariante oder jeder denkbaren Kombination.
+
+| Befund | Konsequenz für die gemeinsame Bewertung |
+| --- | --- |
+| Ein Weg verletzt eine Spielregel, eine fällige Pflicht oder eine bereits gebundene Ressourcengrenze. | Fachmodul schließt ihn aus und meldet den Grund. Bei einer offenen Quote bleibt der Weg ungeklärt. |
+| Zwei Wege erzielen dasselbe Ziel unter denselben Fristen, Risiken und Voraussetzungen. Einer verbraucht in jeder relevanten Hinsicht höchstens gleich viel und lässt alle Folgeoptionen offen. | Fachmodul darf echte Gleichwertigkeit bündeln oder einen nachweislich unterlegenen Weg verwerfen. Ein höherer lokaler Punktwert allein genügt nicht. |
+| Wege unterscheiden sich in Ziel, Zeitpunkt, Folgekosten, Risiko, Information oder in künftig verfügbaren Karten und Plätzen. | Vor der ersten Festlegung gemeinsam vergleichen. Auch ein zweiter Weg desselben Moduls kann die bessere Kombination ermöglichen. |
+| Ein bereits gewählter Auftrag kann auf mehrere Arten erfüllt werden. | Lokal nur innerhalb des bestätigten Auftrags variieren. Eine gebundene Karte oder Aktion bleibt gebunden. Bei geändertem Bedarf oder verlorener Tragfähigkeit neu planen. |
+
+## Zehn Module im Einzelnen
+
+### 1. Wertung · `corp.score_agenda`
+
+**Heute.** Der [Abgleich der Wertungsprojekte](../../../packages/ai/src/corp/score/score-discovery.ts)
+kann in `reconcileCorpScoreProjects` ein neues Fort zugunsten eines
+vorbereiteten Orts streichen. Für einen finanzierten Sofortabschluss
+prüft er dabei, ob dieselbe Agenda rechtzeitig am vorbereiteten Ort
+abschließen kann. Er schützt unter anderem auch freie Plätze vor einer
+Installation zum Speichern von Marken. In
+[`scoreProjectForCandidate`](../../../packages/ai/src/corp/score/score-project-signals.ts)
+kann ein letzter Klick für eine gewöhnliche Eröffnung zu spät sein.
+Geschützte Fenster und Fristdruck werden gesondert behandelt.
+
+**Übergabe.** [`scoreModule`](../../../packages/ai/src/corp/score/score-plan-module.ts)
+bildet je verbliebenem Projekt einen Vorschlag. Ein offener Pflichtbedarf
+kann einen Schutz- oder Geldauftrag erfordern, obwohl die Agenda noch nicht
+ausführbar ist. [Priorität](../../../packages/ai/src/corp/score/corp-score-priority.ts)
+und `scoreAssessmentValue` gewichten unter anderem Abschluss, drohenden
+Diebstahl, Frist, Aufwand und bestehende Bindung.
+
+**Gemeinsam prüfen.** Früher Abschluss gegen geschützte Entwicklung,
+Agenda A gegen B und zwei Orte mit verschiedenen Folgekosten. Die Prüfung
+von Punkten, Fristen, tatsächlicher Erreichbarkeit und Gewinn bleibt fachlich.
+
+### 2. Wertungsfort · `corp.establish_scoring_remote`
+
+**Heute.** Die [Ermittlung der belegten Plätze](../../../packages/ai/src/corp/scoring-remote/scoring-remote-discovery.ts)
+bezieht Wertungs- und Fallenpläne ein. In
+[`buildCorpScoringRemoteProjectSignals`](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts)
+entscheiden Deckvorgabe und Bedarf zunächst, ob überhaupt ein Aufbauprojekt
+entsteht. Vorrang hat ein weiter gültiger oder neu zugeordneter bisheriger
+Ort. Danach folgen ein schon für Wertung beanspruchter Ort, ein
+wiederverwendbares Fort und schließlich ein neues Fort. Unter mehreren
+zulässigen Wertungsorten setzt `scoreLeaseServerId` die erste sortierte
+Server-ID ein. `preferredReusableRemote` wägt dagegen vorhandenen Schutz
+und Finanzierung ab.
+
+**Übergabe.** Höchstens ein solches Aufbauziel. Das
+[Fortmodul](../../../packages/ai/src/corp/scoring-remote/scoring-remote-plan-module.ts)
+meldet es mit P6, Zustand, Aktionsbudget und Bedarf. Es liefert selbst
+keine ausführbaren Kartenaktionen. Ein fehlender eigener Schritt in der
+Suche ist hier erwartbar.
+
+**Gemeinsam prüfen.** Ein vorhandenes Fort weiter nutzen, ein zweites
+aufbauen oder den Platz für einen anderen Zweck freihalten. Eine echte
+laufende Bindung zuerst respektieren. Bei freier Wahl darf die technische
+ID keinen wirtschaftlich oder strategisch anderen Ort verdecken.
+
+### 3. Verteidigung · `corp.defend_servers`
+
+**Heute.** [`allocateCorpCentralDefense`](../../../packages/ai/src/corp/defense/corp-central-defense-allocation.ts)
+bestimmt ein vorrangiges Zentralenziel und hält enge Gleichstände und
+eine mögliche einmalige Zurückhaltung vor HQ separat fest.
+[`buildCorpDefenseProtectionSignals`](../../../packages/ai/src/corp/defense/defense-discovery.ts)
+prüft mehrere Wertungsprojekte in der Reihenfolge von
+[`compareCorpScoreProtectionProjects`](../../../packages/ai/src/corp/score/score-project-signals.ts).
+Die gewöhnliche Auswahl endet beim ersten passenden Auftrag für Einbau,
+Vorbereitung oder Ziehen. Terminale Aufträge werden gesondert behandelt.
+
+**Übergabe.** Das [Verteidigungsmodul](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
+führt ein gemeinsames Verteidigungsportfolio. `selectedDefensePortfolioBand`
+entscheidet zwischen allgemeiner Verteidigung und Wertungsschutz.
+`corpDefensePlanningSignals` gibt bei Wertungsschutz die ausgewählte
+Route weiter. In der allgemeinen Gruppe können mehrere Kandidaten erhalten
+bleiben. Ein Plan entspricht also nicht zwingend einer Aktion.
+
+**Gemeinsam prüfen.** Welches Fort erhält welches knappe Mittel und welche
+Reserve darf dadurch gebunden werden? Auch ein günstigerer, ausreichender
+Schutz kann eine Wertung ermöglichen. Die Verteidigung allein berechnet
+ICE-Wirkung, Installation und Rez. Nur sie erzeugt die zulässigen Varianten.
+Zwingender Schutz und vorgeschriebene Zufallsentscheidungen bleiben geschützt.
+
+### 4. Wirtschaft · `corp.economy`
+
+**Heute.** [`buildCorpEconomySignals`](../../../packages/ai/src/corp/economy/economy-discovery.ts)
+trennt Geldbedarf anderer Pläne, Einkommensaufbau, Auszahlungen und
+Restklicks. Es vergleicht auch eine aktuelle Auszahlung mit der Suche
+nach Schutz durch Ziehen. [`assessCorpEconomyFundingRoute`](../../../packages/ai/src/corp/economy/economy-routes.ts)
+ermittelt für den jeweiligen Finanzierungsbedarf die beste gefundene
+Route und ihren aktuellen Einstieg. Ein belegter Teilbeitrag ist keine
+vollständige Finanzierung.
+
+**Übergabe.** [`economyModule`](../../../packages/ai/src/corp/economy/economy-plan-module.ts)
+erzeugt mehrere Vorschläge nach Bedarf. Unterstützung erbt die zugewiesene
+Dringlichkeit. Selbstständiges Einkommen erhält eine eigene Bewertung.
+Bei laufender, erneut bestätigter Finanzierung kann derselbe Einstieg für
+einen gleichrangigen anderen Auftrag entfallen. Vor dieser Bindung können
+mehrere Zwecke derselben Geldaktion in der Suche erscheinen.
+
+**Gemeinsam prüfen.** Jetzt Geld für HQ, Wertung oder eine spätere
+Einkommensquelle einsetzen. Zielbetrag, Zeitpunkt, Zweckbindung,
+verdrängten Bedarf und danach mögliche Aktion vergleichen. Echte
+Zahlungen, Schulden und die Ermittlung sicherer Geldwege bleiben lokal.
+
+### 5. Virusdruck · `corp.respond_to_virus_pressure`
+
+**Heute.** Die [Folgenabschätzung](../../../packages/ai/src/corp/virus-pressure/corp-purge-impact.ts)
+bewertet unter anderem Aktionsverlust, Klickkosten, gefährdetes ICE,
+Zentralendruck und die Pflichtziehfrist. Sie kann eine Bereinigung bei
+drohendem Verlust des letzten Wertungsfensters abwerten.
+[`buildCorpVirusPressureSignals`](../../../packages/ai/src/corp/virus-pressure/virus-pressure-signals.ts)
+stuft schon drei aktive Zähler, wiederkehrenden Aktionsverlust oder die
+Behebung eines Pflichtziehdefizits jeweils als kritisch ein.
+
+**Übergabe.** Das [Virusmodul](../../../packages/ai/src/corp/virus-pressure/virus-pressure-plan-module.ts)
+gibt je nützlicher Bereinigung mit aktiven Zählern einen gebundenen
+Vorschlag ab. Kritische Fälle erhalten P2, andere P5. Es kann mehrere
+Bereinigungen anbieten.
+
+**Gemeinsam prüfen.** Eine echte Rettung vor dem Pflichtziehen getrennt
+von einer hohen Zählerzahl ausweisen. Bei sonst gleicher Lage den entgangenen
+Wertungsklick erfassen. Der Versuch setzt die heutige P2-Einstufung nicht
+außer Kraft. Eine Änderung der Schwelle bräuchte einen eigenen Fachnachweis.
+
+### 6. Bestrafung planen · `corp.punish_campaign`
+
+**Heute.** [`punishSignals`](../../../packages/ai/src/corp/punish/punish-signals.ts)
+behandelt besondere Tag- und Trace-Fenster separat. Bei geprüften
+Aktionsfolgen gruppiert es nach Kampagne. `selectQuotedPunishSignal`
+behält je Kampagne den ersten Weg nach sichtbarem Spielende, Ausführbarkeit,
+Zeithorizont und dem Vergleich von Wert, Klicks, Credits und Schaden.
+Ist bereits eine solche Folge finanzierbar oder ausführbar, entfällt die
+zusätzliche Suche nach einer fehlenden Komponente. Eigenständige
+Vorbereitungen und das Entfernen von Ressourcen können parallel bestehen.
+
+**Übergabe.** [`punishCampaignModule`](../../../packages/ai/src/corp/punish/punish-campaign-plan-module.ts)
+hält Ziel und Bedarf. Bei einer gebundenen Folge oder einem Ziehbedarf
+liefert der Hauptplan selbst keine ausführbare Aktion. Je nach Lage
+fordert er Geld, eine Karte oder die Durchführung an. Die Einstufung
+eines belegten Spielendes hat besondere Voraussetzungen.
+
+**Gemeinsam prüfen.** Teurer sofortiger Schaden gegen eine günstigere
+Folge mit verbleibender Verteidigung oder gegen Wertung. Bezahlbarkeit,
+Schadensgrenzen und mögliche Reaktionen sind fachliche Eingaben.
+Mehrere Routen derselben Kampagne vor `selectQuotedPunishSignal` vergleichen.
+
+### 7. Bestrafung ausführen · `corp.execute_punish_sequence`
+
+**Heute.** Das [Ausführungsmodul](../../../packages/ai/src/corp/punish/punish-sequence-plan-module.ts)
+wird nur für eine vollständig geprüfte, jetzt ausführbare Folge mit
+konkretem erstem Schritt erzeugt. Es bindet Kampagne, Route und
+Ausführungsbedarf. [`corpPunishCampaignOwnsCandidate`](../../../packages/ai/src/corp/punish/punish-plan-support.ts)
+verlangt die passende Aktion, Version und Fähigkeit.
+
+**Übergabe.** Gebundener Ausführungsschritt mit eigener Machbarkeitsprüfung.
+Das strategische Ziel wurde bereits in Modul 6 gewählt. Eine alternative
+Schadensfolge wird hier nicht erneut ausgewählt.
+
+**Lokal belassen.** Dieses Modul ist die Gegenprobe für die spätere
+Auftragsbindung. Fällt die benötigte Aktion weg, darf kein stiller
+Wechsel zur nächstbesten Kampagne stattfinden.
+
+### 8. Fallen und Bluff · `corp.ambush_and_bluff`
+
+**Heute.** [`buildCorpAmbushPlanSignals`](../../../packages/ai/src/corp/ambush/corp-ambush-plan-signals.ts)
+berücksichtigt die aktuelle Absicht. Ohne passende Ausrichtung verbleiben
+insbesondere laufende Vorhaben und konkrete Zugriffsfälle.
+`scoreDecoySignals` wählt eine Folgeagenda und einen bevorzugten Weg.
+`visibleGripAmbushSignal` bewertet zulässige Orte einer Handkarte und
+ordnet sie nach Ortswert, Kontinuität, Kosten und stabilen Kennungen.
+Ein anderer lohnender Ort kann damit schon entfallen.
+
+**Übergabe.** [`ambushModule`](../../../packages/ai/src/corp/ambush/ambush-plan-module.ts)
+kann mehrere Vorhaben und zugehörige Vorbereitungen anbieten. Eine
+dringende Wiederherstellung von F&E, ein aktueller Zugriff und ein
+freiwilliger Aufbau bekommen unterschiedliche Priorität.
+
+**Gemeinsam prüfen.** Einen wertvollen Platz mit einer Falle belegen,
+für eine Agenda freihalten oder die Falle anderswo platzieren. Die
+Vergleichsstelle liegt vor der Reservierung des Orts. Ausgelöste
+Zugriffseffekte und exakt gebundene Ziele bleiben im Fachpfad.
+
+### 9. Hand und Agenda-Bestand · `corp.hand_and_agenda_management`
+
+**Heute.** [`agendaSearchSignals`](../../../packages/ai/src/corp/hand-management/agenda-search.ts)
+prüft unter anderem Restklicks, Handgröße und Voraussetzungen für die
+Suche nach einer wertbaren Agenda. Die [Handentwicklung](../../../packages/ai/src/corp/hand-management/hand-development-signals.ts)
+trennt normalen Aufbau, Überfüllung und den Erhalt der Pflichtziehfrist.
+[`corpHqOverflowResolutionSignal`](../../../packages/ai/src/corp/hand-management/hand-overflow.ts)
+ordnet mögliche Verwendungen von Handkarten und begrenzt ihren Umfang.
+Erst eine gewählte Verwendung verbraucht das zugehörige Budget.
+
+**Übergabe.** [`handModule`](../../../packages/ai/src/corp/hand-management/hand-management-plan-module.ts)
+kann mehrere Aktionen je Auftrag weitergeben. Bei Überfüllung beeinflusst
+die Reihenfolge ihren Wert. Ein Ziehauftrag kann einem konkreten Bedarf
+dienen. [`arbitrateCorpHandConversionBeforeDraw`](../../../packages/ai/src/corp/hand-management/hand-draw-arbitration.ts)
+prüft vor der Übergabe auch Ziehwege anderer Module und bereits mögliche
+Entlastung von HQ.
+
+**Gemeinsam prüfen.** Ziehen, Geld beschaffen oder mit einer schon
+vorhandenen Karte Platz schaffen. Den Wert des verlorenen Werkzeugs und
+die Zahl der verbleibenden Aktionen mitführen. Pflichtziehen, Kapazität,
+zulässige Abwürfe und laufende Choices bleiben fachlich gebunden.
+
+### 10. Zugabschluss · `corp.complete_turn`
+
+**Heute.** [`admissibleCompletionCandidates`](../../../packages/ai/src/plans/turn-completion-plan-module.ts)
+verlangt null eigene Klicks, eine aktuelle reguläre Ende-Aktion und
+keine ungeklärte freiwillige Aktion. `createTurnCompletionPlanModule`
+bietet nur den Abschluss an.
+
+**Lokal belassen.** Kein zusätzliches strategisches Ziel. Ein ungeklärter
+produktiver Weg darf nicht als Erlaubnis zum Beenden gelten. Zugenden
+im Nenner der Hauptfenster ausweisen und bei der Zahl freier Wahlen
+separat behandeln.
+
+## Vier Stellen zwischen Planangebot und Ausführung
+
+1. **Bedarfe entstehen nacheinander.** [`buildCorpDomain`](../../../packages/ai/src/runtime/plan-first/corp.ts)
+   gibt die Zentralenzuteilung an die Wertungsplanung weiter. Wertung
+   und Fallen beanspruchen Plätze. Verteidigung und Wirtschaft prüfen
+   bereits vorgeprägte Bedarfe. Die nachfolgende Handprüfung kann
+   Ziehwege entfernen. Ein späteres Abfragen aller Module allein würde
+   diese Abhängigkeiten übersehen.
+2. **Identität des Auftrags.** [`prepareCorpTurnPlanner`](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+   entfernt bereits ausgeschlossene Aktionen, bildet aus den übrigen
+   Wegen Kandidaten und fasst nach Hauptplan, Modul, Meilenstein,
+   Aufruf und Aktion zusammen. Für dieselbe Aktion bleibt nach der
+   Sortierung ein ausführendes Modul. Innerhalb dieses Moduls können
+   mehrere Hauptpläne bestehen. Vor und nach dieser Zusammenfassung
+   getrennt prüfen, ob ein eigenständiger Zweck verloren geht.
+3. **Gewichtung.** [`compareTurnLinePriorities`](../../../packages/ai/src/plans/turn-remainder-search.ts)
+   vergleicht verletzte und erfüllte Pflichten, Prioritätsklasse und
+   beim selben Hauptplan dessen interne Präferenz. Erst danach folgen
+   in `compareLines` die gewichtete Bewertung und weitere Kriterien.
+   Eine freie strategische Präferenz darf künftig genau einmal wirken.
+   Vorab prüfen, ob eine lokale Einstufung sie bereits festlegt.
+4. **Bindung.** [`resolvePreparedTurnPlannerCutover`](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts)
+   kann eine weiterhin gültige Fortsetzung vor einer vollständigen
+   Neusuche bestätigen. Auch nach der Suche wird die Bindung geprüft.
+   Zusätzlich kann `canRetainLiveHead` in der Vorbereitung unter engen
+   Bedingungen den bisherigen Schritt erhalten. [Die Laufzeit](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
+   bindet den gewählten Kandidaten an Planinstanz und legale Aktion.
+   Suchergebnis, beibehaltenen Auftrag und tatsächlich ausgeführten
+   Schritt getrennt messen. Eine Abweichung ist allein kein Vertragsbruch.
+
+## Was in vier technischen Verläufen ankommt
+
+Die vier festen technischen Starts C1–C4 gegen R2 wurden mit der
+unveränderten KI wiederholt. Die Erfassung bestätigte alle vier Replays.
+Die 480 Aktionen samt Zwischenhashes und vier Endhashes stimmten mit
+der jeweiligen Referenz aus 2c überein. Drei Folgen waren bei 126 Aktionen
+begrenzt. Die Wiederholungen zählen einmal. Keine neuen Pilotpartien.
+
+Die Tabelle zählt **Fenster je Modul** unter 149 regulären Corp-Entscheidungen.
+Ein Angebot ist hier ein Kandidat nach der Zusammenfassung durch den Planer.
+„Mehrere Pläne“ bedeutet mindestens zwei verschiedene ausführende
+Planinstanzen, „Mehrere Aktionen“ mindestens zwei verschiedene Aktions-IDs
+desselben Moduls. In der Spalte Suche beginnt mindestens eine erfasste
+Linie mit einem Angebot des Moduls. Ausführung und Hauptziel beziehen
+sich auf die tatsächlich gebundene Wahl. Spalten und Modulzeilen
+überlappen. Ein Modul kann als Unterstützer auftreten.
+
+| Modul | Angebot | Mehrere Pläne | Mehrere Aktionen | Suche | Ausführung | Hauptziel |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Wertung | 28 | 4 | 5 | 26 | 26 | 44 |
+| Wertungsfort | 0 | 0 | 0 | 0 | 0 | 0 |
+| Verteidigung | 43 | 0 | 0 | 35 | 25 | 42 |
+| Wirtschaft | 111 | 49 | 12 | 80 | 61 | 28 |
+| Virusdruck | 0 | 0 | 0 | 0 | 0 | 0 |
+| Bestrafung planen | 0 | 0 | 0 | 0 | 0 | 0 |
+| Bestrafung ausführen | 0 | 0 | 0 | 0 | 0 | 0 |
+| Fallen und Bluff | 0 | 0 | 0 | 0 | 0 | 0 |
+| Handmanagement | 16 | 1 | 5 | 4 | 4 | 2 |
+| Zugabschluss | 33 | 0 | 0 | 33 | 33 | 33 |
+
+**Einordnung.** In 68 Fenstern gab es Angebote mehrerer ausführender
+Module. 30 davon waren durch die hohe Priorität des Gewinners geprägt,
+15 waren Fortsetzungen. Die übrigen 23 sind Prüffälle. Auch dort muss
+erst eine echte Konkurrenz um dieselbe knappe Ressource gezeigt werden.
+Keines der 149 Fenster lieferte das eng definierte frühe ICE-Paar aus
+2d.1. Die Nullwerte belegen nur das Ausbleiben im jeweiligen Messschritt.
+Insbesondere hat das Wertungsfort definitionsgemäß keine eigenen Aktionen.
+Für Virusdruck, beide Bestrafungsmodule und Bluff sind getrennte fachliche
+Gegenproben erforderlich. Die vier Starts erlauben keine Hochrechnung.
+
+**Gleicher Klick, verschiedene Ziele.** In vier Fenstern erschienen bei
+der Wirtschaft verschiedene übergeordnete Bedarfe für dieselbe Aktion.
+Bei C1, Aktionsindex 65 ab null, blieben drei Wirtschaftsinstanzen mit
+einer einzigen Aktion. Der Credit konnte der Wertung (P4), der
+Verteidigung (P6) oder dem eigenständigen Geldaufbau (P6) dienen.
+Die Wertung gewann. Über alle 61 direkt ausgeführten Wirtschaftsschritte
+hinweg war 28-mal die Wirtschaft selbst Hauptziel, 22-mal die Verteidigung
+und elfmal die Wertung. Eine Auswertung nach Aktionstyp allein würde
+diese Zuordnung verlieren.
+
+**Suchergebnis und gebundene Folge.** Nur bei C2, Index 4, wich der
+tatsächlich gewählte Kandidat vom ersten Kandidaten der ausgewählten
+Suchlinie ab. Das ließ sich separat reproduzieren.
+
+| Index | Klicks und Credits vor der Wahl | Auswahl der Suche | Tatsächlicher Schritt |
+| --- | --- | --- | --- |
+| 3 | 3 und 5 | Verteidigung P3 | Verteidigung installiert eine Karte. |
+| 4 | 2 und 5 | Verteidigung P3 | Wirtschaft P4 spielt eine Operation aus der bestehenden Bindung. |
+| 5 | 1 und 8 | Verteidigung P3 | Verteidigung installiert eine Karte. |
+
+Die P3-Planinstanz war schon in Fenster 3 vorhanden. F&E blieb in allen
+drei Fenstern das Zentralenziel mit Einstufung `material`. In Fenster 4
+blieb die Bindungskennung gleich, die Laufzeit meldete eine Fortsetzung
+ohne Neuplanungsgrund. Das ist kein Nachweis einer eigenmächtigen
+Umentscheidung des Wirtschaftsmoduls. Offen bleibt, ob sich innerhalb
+des Verteidigungsplans ein neuer dringender Bedarf ergab und ob die
+gewählte Folge die beste war. Dafür müssen konkret zugesagte Wirkung,
+Frist und neue Auslöser über den gesamten Zug verglichen werden.
+
+## Priorität für den Umbau
+
+1. **Zuerst den gemeinsamen Konflikt sichtbar machen.** Bei Wertung,
+   Fortwahl, Verteidigung und Finanzierung vor der ersten Auswahl die
+   tragfähigen Varianten samt verworfenen Alternativen und ihrem Grund
+   erfassen. Das knappe Gut kann ein Klick, ein Platz, eine ICE-Kopie
+   oder eine spätere Rezreserve sein.
+2. **Dann Kombination und Bindung prüfen.** Ein günstiger Schutz mit
+   anschließender Wertung und ein stärkerer Schutz mit aufgeschobener
+   Wertung sind unterschiedliche Vorschläge. An C1/65 den gemeinsamen
+   Einstieg, an C2/4 die Fortsetzung und an der veränderten Stellung
+   C2/39 die frühe Auswahl zwischen Agenden prüfen. Für jeden Auftrag
+   sichtbar machen, welche Ausführungsvarianten noch erlaubt sind.
+3. **Weitere Konflikte gezielt ergänzen.** Freiwilliges Ziehen gegen
+   Handabbau, Platz für Falle gegen Wertung, Bereinigung gegen Zeitgewinn
+   und konkurrierende Bestrafungswege getrennt untersuchen. Für eine
+   bereits gebundene Folge und den Zugabschluss genügen Gegenproben, dass
+   sie keine neue strategische Wahl eröffnen.
+
+Die lokalen Programme und die getrennten Nachweise stehen in
+`data/local/learned-evaluation/phase-2d2-corp-planmodule-20261213/`.
+Die vier Startfolgen sind technische Prüfungen der Erfassung. Sie liefern
+weder eine Aussage zur Spielstärke noch Trainingszielwerte.
