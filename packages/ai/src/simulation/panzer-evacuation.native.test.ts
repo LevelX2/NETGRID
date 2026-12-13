@@ -101,6 +101,25 @@ it("moves the sole agenda out of an open HQ behind the financed stop in the last
   expect(install.after.cardInstances[hq]?.rezzed).toBe(false);
 });
 
+it("keeps the affordable install after the agenda is known when the next steal cannot end the game", () => {
+  const state = drawAgenda();
+  state.agendaPointsToWin = 9;
+  state.corp.credits = 8;
+  const remote = state.corp.servers.find((s) => s.id === "r1")!.ice[0]!;
+  const defense = panzerDecision(state);
+  expect(defense.input.playerView.opponent.agendaPoints).toBe(6);
+  expect(defense.action).toMatchObject({
+    type: "play_operation",
+    payload: { targetCardId: remote },
+  });
+  const install = panzerDecision(defense.after);
+  expect(install.action).toMatchObject({
+    type: "install_card",
+    source: "c1i",
+    payload: { serverId: "r1" },
+  });
+});
+
 it("retains the winning HQ defense if another agenda would remain", () => {
   const state = drawAgenda();
   exchange(state, "c43_6", "c1j");

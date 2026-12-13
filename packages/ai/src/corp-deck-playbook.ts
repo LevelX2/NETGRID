@@ -267,7 +267,7 @@ export function vacantLeasedFort(input: AiDecisionInput, serverId: string) {
       (s) =>
         s.id === serverId &&
         isRemoteServerId(s.id) &&
-        s.root.length === 0 &&
+        s.root.every((c) => c.known && c.type === "upgrade") &&
         s.ice.some((c) => c.rezzed && c.counters?.term),
     )
   );

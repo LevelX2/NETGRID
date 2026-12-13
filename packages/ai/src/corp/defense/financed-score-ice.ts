@@ -553,7 +553,8 @@ export function financedScoreIce(
   const stagedLease = installing
     ? undefined
     : stagedScoreLease(input, action, allocation, reserve, leavingHq);
-  if (leavingHq && !stagedLease) return;
+  // A nonterminal, known agenda can already be financed through its
+  // score. Only a terminal threat requires the stricter staged proof.
   if (
     !stagedLease &&
     [allocation.evidence.hq, allocation.evidence.rd].some(
