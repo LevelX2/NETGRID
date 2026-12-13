@@ -6,6 +6,7 @@ import {
   additionalLeaseFits,
   hasActiveCentralStop,
 } from "./central-installment-budget";
+import { centralStopPreservesSavingActions } from "./central-counter-exposure";
 import { corpIceRezReservePreparationAssessment } from "./ice-rez-reserve-preparation";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
@@ -24,6 +25,7 @@ import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { type CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import {
   actionIceRezSupportLiability,
+  boundOperationFreeRezQuote,
   corpIceRezSupportTargetHasNoCurrentEffect,
   definitionHasActionIceRezSupport,
 } from "./corp-defense-rez-support-facts";
@@ -185,8 +187,26 @@ export function corpIceRezSupportOperationSignal(
         duration,
         centralEvidence.threat === "terminal",
       )
-    )
-      return undefined;
+    ) {
+      if (creditCost !== 0 || !action.payload?.operationFreeRezRunQuoteJson)
+        return undefined;
+      const post = boundOperationFreeRezQuote(input, action);
+      if (
+        !post?.complete ||
+        post.cardId !== ice.instanceId ||
+        post.targetServerId !== serverId ||
+        !centralStopPreservesSavingActions(
+          input,
+          serverId,
+          centralEvidence,
+          ice,
+          post.effectiveRunQuote,
+          duration,
+          clickCost,
+        )
+      )
+        return undefined;
+    }
     // A previous access alone is not a reason to commit the last development
     // credit to a second lease once the agenda has left the central.
     if (

@@ -97,7 +97,8 @@ import {
 } from "./post-break-trash-preparation";
 import { runnerRepeatedFreeStopProbeEvidence } from "./central-probe-outcome";
 import { runnerImmediateExposedIceSafetyExit } from "../run-window/run-window-expose-viewing";
-import { actionClickCost } from "../../runtime/action-cost";
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { reconstructBeliefState } from "../../belief-state";
 function runnerAccumulatedCentralPressureConversionSignals(
   input: AiDecisionInput,
@@ -1075,19 +1076,76 @@ export function buildRunnerCentralPressureSignals({
     cadenceByServer.set(serverId, cadence);
     return cadence;
   };
-  const pressureCadenceForRoute = (evaluation: RunnerRunTargetEvaluation) => {
-    const cadence = pressureCadenceForServer(
-      evaluation.targetServerId as "hq" | "rd" | "archives",
-    );
+  // An unchanged HQ sample is not the final opportunity if a current
+  // coverage draw leaves the same basic attempt in the action budget.
+  // Never promise a breaker or commit the next run across the draw.
+  const terminalCentralAttempt = (evaluation: RunnerRunTargetEvaluation) => {
     if (
-      cadence.accessConsumed &&
-      noPayableRemotePreparation &&
-      runnerTerminalRemoteUnreachableCentralLastChance(
+      !noPayableRemotePreparation ||
+      !runnerTerminalRemoteUnreachableCentralLastChance(
         input,
         evaluation,
         runTargets,
       )
-    ) {
+    )
+      return false;
+    if (
+      evaluation.targetServerId !== "hq" ||
+      evaluation.accessServerId !== "hq" ||
+      evaluation.runActionProjection.sourceKind !== "basic_action" ||
+      evaluation.accessPayoff !== "unknown" ||
+      evaluation.pathCost !== 0 ||
+      input.playerView.own.clicks <= 1 ||
+      runnerLastCentralCounterConversion(input, evaluation)
+    )
+      return true;
+    const previous = pressureCadenceForServer("hq").previousHqAccess;
+    const depth = evaluation.hqAccess?.quotedDepth;
+    if (
+      !previous ||
+      previous.informative ||
+      depth === undefined ||
+      depth > previous.depth
+    )
+      return true;
+    const run = input.legalActions.find(
+      (a) => a.actionId === evaluation.actionId,
+    );
+    if (!actionMatchesCurrentDecision(input, run)) return false;
+    return !coverageGaps.some(
+      (gap) =>
+        gap.requesterModuleId === "runner.contest_remote" &&
+        gap.priorityClass === "P2" &&
+        gap.needKind === "missing_coverage" &&
+        gap.deckHasAnswer &&
+        !gap.answerInHand &&
+        runTargets.some(
+          (t) =>
+            t.targetKind === "remote" &&
+            t.targetServerId === gap.targetServerId &&
+            t.actionId === gap.targetRunActionId &&
+            input.legalActions.some(
+              (a) =>
+                a.actionId === t.actionId &&
+                actionMatchesCurrentDecision(input, a),
+            ),
+        ) &&
+        input.legalActions.some(
+          (a) =>
+            a.type === "draw_card" &&
+            gap.drawForAnswerActionIds.includes(a.actionId) &&
+            actionMatchesCurrentDecision(input, a) &&
+            actionCreditCost(a) === 0 &&
+            actionClickCost(a) + actionClickCost(run) <=
+              input.playerView.own.clicks,
+        ),
+    );
+  };
+  const pressureCadenceForRoute = (evaluation: RunnerRunTargetEvaluation) => {
+    const cadence = pressureCadenceForServer(
+      evaluation.targetServerId as "hq" | "rd" | "archives",
+    );
+    if (cadence.accessConsumed && terminalCentralAttempt(evaluation)) {
       return {
         routeAvailable: true,
         evidenceCode: "runner_central_pressure_terminal_last_chance_access",
@@ -1441,13 +1499,8 @@ export function buildRunnerCentralPressureSignals({
               archivesIsKnownWithoutAgenda(input));
           const lastClickFundedCentralAccess = lastClickRoutes.length > 0;
           const terminalRemoteUnreachableCentralLastChance =
-            noPayableRemotePreparation &&
-            (lastClickFundedCentralAccess ||
-              runnerTerminalRemoteUnreachableCentralLastChance(
-                input,
-                evaluation,
-                runTargets,
-              ));
+            (noPayableRemotePreparation && lastClickFundedCentralAccess) ||
+            terminalCentralAttempt(evaluation);
           const confirmedDamageRouteBlocked =
             !terminalCentralAccess &&
             !terminalRemoteUnreachableCentralLastChance &&

@@ -44,7 +44,8 @@ function opening(number: number, maxActions = 2) {
 it.each([
   [4, "mulligan", "missing_financing"],
   [6, "mulligan", "missing_financing"],
-  [1, "keep", "counter_transfer"],
+  [1, "mulligan", "counter_transfer"],
+  [34, "mulligan", "counter_transfer"],
   [15, "keep", "counter_transfer"],
   [9, "keep", "financed_ice"],
   [7, "keep", "financed_ice"],
@@ -66,6 +67,37 @@ it.each([
     });
   },
 );
+
+it("separates unavailable ice, the scored payout and the empty bank from opening resources", () => {
+  const { input } = opening(34)[0]!;
+  const hand = input.playerView.own.gripOrHq;
+  expect(hand.filter((c) => c.type === "agenda")).toHaveLength(2);
+  expect(hand.find((c) => c.type === "ice")?.rezCost).toBeGreaterThan(
+    input.playerView.own.credits,
+  );
+  expect(
+    hand.some((c) => c.counterBankPreparationQuote?.advancementCounters === 0),
+  ).toBe(true);
+  const assessment = evaluateCorpOpeningHand(input);
+  expect(assessment.evidence).toEqual(
+    expect.arrayContaining([
+      "opening_ice:1",
+      "opening_usable_ice:0",
+      "opening_economy:0",
+      "opening_protected_score:counter_transfer",
+    ]),
+  );
+  expect(assessment.reasons).not.toContain("no_executable_opening_line");
+  const financed = opening(9)[0]!.input;
+  expect(evaluateCorpOpeningHand(financed).evidence).toEqual(
+    expect.arrayContaining([
+      "opening_agendas:2",
+      "opening_usable_ice:2",
+      "opening_economy:0",
+      "opening_protected_score:financed_ice",
+    ]),
+  );
+});
 
 it("leaves the automatic opening intact for an unreviewed copy with the same cards", () => {
   const input: AiDecisionInputWithDeckCapabilities = opening(4)[0]!.input;

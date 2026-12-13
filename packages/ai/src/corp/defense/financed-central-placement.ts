@@ -8,6 +8,7 @@ import {
   hasInstallmentOperation,
 } from "../../corp-deck-playbook";
 import { readPostInstallEffectiveRunQuote } from "../../runtime/post-install-ice-run-quote";
+import { centralStopPreservesSavingActions } from "./central-counter-exposure";
 import { additionalLeaseFits } from "./central-installment-budget";
 import { blocksPublicRig, freeOpeningAction } from "./financed-score-ice";
 import { hasFreePublicBreak } from "./visible-free-break";
@@ -81,7 +82,6 @@ export function financedCentralPlacements(
       typeof cost !== "number" ||
       !Number.isSafeInteger(cost) ||
       cost <= own.credits ||
-      !additionalLeaseFits(input, serverId, own.credits, cost, terminal) ||
       !corpCardRoutePreservesScoreReserve(
         input,
         candidate,
@@ -124,6 +124,19 @@ export function financedCentralPlacements(
       );
     const stop = blocksPublicRig(input, card, run.quote);
     if (!stop && !comparable) continue;
+    if (
+      !additionalLeaseFits(input, serverId, own.credits, cost, terminal) &&
+      !centralStopPreservesSavingActions(
+        input,
+        serverId,
+        risk,
+        card,
+        run.quote,
+        cost,
+        2,
+      )
+    )
+      continue;
     placements.set(action.actionId, {
       kind: "generic",
       defenseId: "central-lease:" + action.actionId,

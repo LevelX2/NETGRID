@@ -969,6 +969,19 @@ Restpfad werden danach neu geprüft. Ohne Verlustfrist bleibt mehrzügiger
 Abriss regulär bewertbar. Die API-Checkpoints 5C95/D209 und D214 sichern
 die unveränderte erste Chance und ihre Fortsetzung am letzten Klick.
 
+Bei einem weiteren kostenlosen HQ-Basisrun mit unbekanntem Zugriffsziel
+berücksichtigt Central die letzte Beobachtung. Brachte sie im selben Zug
+keine neue Information, ist die Zugriffstiefe unverändert oder geringer
+und fehlt die letzte Komponente einer Virenumwandlung nicht gerade hier,
+prüft der Plan den gebundenen Bedarf für das bedrohte Nebenfort. Gibt es
+dort eine fehlende Abdeckung, eine Antwort im Deck und eine aktuelle
+kostenfreie Ziehaktion, nach der noch genug Aktionen für den Basisrun
+übrig sind, entfällt die Ausnahme für den sofortigen Wiederholungsrun.
+Die normale Prüfung weiterer Zugriffe bleibt zuständig. Coverage entscheidet
+über die konkrete Vorbereitung. Nach dem Ziehen wird neu geplant.
+`simulation/terminal-hq-coverage.native.test.ts` prüft den ersten Zugriff,
+neue Information, die ergebnislose Wiederholung und den letzten Klick.
+
 Der Zentraldruck begrenzt HQ-Mehrfachzugriff auf die öffentlich sichtbare
 HQ-Handgröße. Deckt der Grundzugriff mit den bereits installierten Boni
 das ganze HQ, erhält der Kartenrun keinen Wert für weitere Zugriffe.
