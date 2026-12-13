@@ -102,6 +102,77 @@ function apply(
   if (!result.ok) throw Error(result.error.message);
   return result.state;
 }
+function installedScoreWindow(counters: number) {
+  const deck = {
+    ...decks.corp!,
+    cards: [...decks.corp!.cards, { id: 1241, quantity: 1 }],
+  };
+  const state = fixture(DAY, false, deck);
+  RealEngineFixtureBuilder.forState(state).withCorpRemoteRoot("r1", 1241, counters);
+  for (const definitionId of [408, 406]) {
+    const index = state.corp.rd.findIndex(
+      (id) => state.cardInstances[id]?.definitionId === definitionId,
+    );
+    expect(index).toBeGreaterThanOrEqual(0);
+    const [id] = state.corp.rd.splice(index, 1);
+    state.runner.scoreArea.push(id!);
+    Object.assign(state.cardInstances[id!]!, {
+      controller: "runner",
+      zone: { side: "runner", zone: "scoreArea" },
+      faceup: true,
+      rezzed: true,
+    });
+  }
+  return { state, deck };
+}
+
+it("preserves the last clicks of an installed score window through scoring", () => {
+  const position = installedScoreWindow(0);
+  let state = position.state;
+  const initial = input(state, position.deck);
+  expect(initial.playerView.opponent.agendaPoints).toBe(5);
+  const draw = operationFor(state, initial.legalActions, DAY);
+  expect(apply(state, draw.actionId).corp.clicks).toBe(2);
+  const agenda = initial.legalActions.find(
+    (a) => a.type === "advance_card",
+  )!.source;
+  for (const type of [
+    "advance_card",
+    "advance_card",
+    "advance_card",
+    "score_agenda",
+  ]) {
+    const current = input(state, position.deck);
+    const decision = chooseCorpAction(current);
+    expect(decision.fallbackUsed).toBe(false);
+    expect(current.legalActions.find((a) => a.actionId === decision.actionId))
+      .toMatchObject({ type, source: agenda });
+    expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId)
+      .toBe("corp.score_agenda");
+    state = apply(state, decision.actionId!, decision.selectedChoices);
+  }
+  expect(state.corp.scoreArea).toContain(agenda);
+  expect(state.corp.clicks).toBe(0);
+});
+
+it("allows a defense search with one spare click in an installed score window", () => {
+  const { state, deck } = installedScoreWindow(1);
+  const current = input(state, deck);
+  const decision = chooseCorpAction(current);
+  expect(decision.actionId).toBe(
+    operationFor(state, current.legalActions, DAY).actionId,
+  );
+  expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId)
+    .toBe("corp.defend_servers");
+  let after = apply(state, decision.actionId!, decision.selectedChoices);
+  expect(after.corp.clicks).toBe(2);
+  for (const type of ["advance_card", "advance_card", "score_agenda"]) {
+    const action = getLegalActions(after, "corp").find((a) => a.type === type)!;
+    after = apply(after, action.actionId);
+  }
+  expect(after.corp.scoreArea).toHaveLength(1);
+});
+
 it.each([false, true])(
   "uses draw-and-credit under the exact defense owner with extra HQ card %s",
   (extra) => {

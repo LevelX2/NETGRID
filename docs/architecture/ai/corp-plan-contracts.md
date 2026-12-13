@@ -3277,6 +3277,14 @@ keinen bereits gezogenen Blocker oder garantierten Schutzeffekt. Die Linie
 endet an der privaten Beobachtungsgrenze; erst danach wird neu geplant.
 Ein generischer Ziehbedarf erhält dabei keine erfundene Score-Bindung.
 
+Bei einer installierten Agenda vergleicht Defense die nach der Ziehaktion
+verbleibenden Klicks mit den festen Gesamtkosten der Wertung im selben Zug.
+Ist die Wertung finanzierbar und durch einen aktuellen legalen Entwicklungsschritt
+sowie die vollständige Engine-Quote belegt, darf die generische ICE-Suche
+keinen dafür nötigen Klick verbrauchen. Die Kosten umfassen auch den ersten
+Entwicklungsschritt. Mit einem freien Klick bleibt die Suche möglich.
+Konkrete Installationen, Rezzen und deren Finanzierung bleiben unabhängig.
+
 Für denselben zugelassenen Draw-Bedarf vergleicht Defense die aktuellen
 Ziehrouten nach Karten pro Aktion, Ziehzahl, Kosten und Netto-Handzuwachs.
 Eine zusätzlich Credits liefernde Operation bleibt dabei dem exakt gebundenen
