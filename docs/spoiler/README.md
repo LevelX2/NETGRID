@@ -1,6 +1,6 @@
 # NETGRID-Spoilerlisten
 
-Stand 13.12.2026 · 958 Karten in sechs Sets · 757 spielbar · 201 nur in den Quellen
+Stand 13.12.2026 · 964 Karten in sechs Sets · 763 spielbar · 201 nur in den Quellen
 
 Der Setname öffnet die vollständige Liste. Die Zahlen in den Spalten **Korp**
 und **Runner** springen direkt zur jeweiligen Seite. Innerhalb der Listen
@@ -11,10 +11,10 @@ sind die Karten nach Typ und dann nach Sammlernummer geordnet.
 | [Originalset](originalset-v1.md) | [187](originalset-v1.md#korp) | [187](originalset-v1.md#runner) | **374** | 374 | 0 |
 | [Proteus](proteus.md) | [77](proteus.md#korp) | [77](proteus.md#runner) | **154** | 154 | 0 |
 | [Classic](classic.md) | [27](classic.md#korp) | [27](classic.md#runner) | **54** | 54 | 0 |
-| [Wartungsfenster](maintenance-window.md) | [74](maintenance-window.md#korp) | [74](maintenance-window.md#runner) | **148** | 148 | 0 |
+| [Wartungsfenster](maintenance-window.md) | [77](maintenance-window.md#korp) | [77](maintenance-window.md#runner) | **154** | 154 | 0 |
 | [Chrysalid Matrix](chrysalid-matrix.md) | [37](chrysalid-matrix.md#korp) | [37](chrysalid-matrix.md#runner) | **74** | 15 | 59 |
 | [Repeat Intrusion Patterns](repeat-intrusion-patterns.md) | [77](repeat-intrusion-patterns.md#korp) | [77](repeat-intrusion-patterns.md#runner) | **154** | 12 | 142 |
-| **Gesamt** | **482** | **476** | **958** | **757** | **201** |
+| **Gesamt** | **482** | **482** | **964** | **763** | **201** |
 
 ## Legende
 
