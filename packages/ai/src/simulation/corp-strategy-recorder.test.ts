@@ -1,4 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { validateGameState } from "@netgrid/engine";
+import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
+import { evaluateCorpAllocation } from "../plans/corp-allocation-evaluation";
+import { corpAllocationRequests } from "./corp-allocation-requests";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { RUNTIME_CARDS } from "../ai-hints";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
@@ -132,6 +136,7 @@ describe("private strategic Corp observation", () => {
       inHand: batch.windows[0]!.features.hqIce,
     });
     for (const [i, w] of batch.windows.entries()) {
+      expect(w.allocationRequests).toEqual(corpAllocationRequests(w));
       const action = batch.study.agendaWindows[i]!;
       expect(action.stateHashAfter).toBe(
         reference.actionSequence[w.index]!.stateHashAfter,
@@ -166,7 +171,7 @@ describe("private strategic Corp observation", () => {
     expect(
       batch.windows.some((w) => w.domain?.central.status === "known"),
     ).toBe(true);
-    expect(batch.schema).toBe("corp-strategy-v2");
+    expect(batch.schema).toBe("corp-strategy-v3");
     expect(JSON.stringify(observed)).not.toContain(batch.schema);
     expect(first.input).not.toHaveProperty("corpRankingProbe");
     expect(batch.study).not.toHaveProperty("windows");
@@ -291,7 +296,13 @@ describe("private strategic Corp observation", () => {
     expect(next.comparison!.winner.module).toBe("corp.score_agenda");
   });
 
-  function vary(offset: number, credits: number, clicks: number) {
+  function vary(
+    offset: number,
+    credits: number,
+    clicks: number,
+    open?: "hq" | "rd",
+    swap = false,
+  ) {
     const source = batch.windows.find((w) =>
       w.comparison?.protectionEntries.some(
         (p) => p.selected && p.protectionFirst,
@@ -301,6 +312,28 @@ describe("private strategic Corp observation", () => {
     const state = structuredClone(frame.state);
     state.corp.credits = credits;
     state.corp.clicks = clicks;
+    if (open) {
+      const server = state.corp.servers.find((s) => s.id === open)!;
+      expect(server.ice).toHaveLength(1);
+      const id = server.ice[0]!;
+      removeFromAllZones(state, id);
+      state.corp.archives.unshift(id);
+      Object.assign(state.cardInstances[id]!, {
+        faceup: true,
+        rezzed: false,
+        zone: { side: "corp", zone: "archives" },
+      });
+    }
+    if (swap) {
+      const { grip, stack } = state.runner;
+      const a = grip[0]!,
+        b = stack[0]!;
+      grip[0] = b;
+      stack[0] = a;
+      state.cardInstances[a]!.zone = { side: "runner", zone: "stack" };
+      state.cardInstances[b]!.zone = { side: "runner", zone: "grip" };
+    }
+    expect(validateGameState(state).ok).toBe(true);
     releaseAiMatchRuntime(state.matchId);
     try {
       restoreAiRuntimeCheckpoint(
@@ -309,7 +342,9 @@ describe("private strategic Corp observation", () => {
         memory,
         { preserveLiveCommitment: true },
       );
+      const ranking: CorpRankingProbe = {};
       const input = buildAiDecisionInput(state, "corp", {
+        corpRankingProbe: ranking,
         difficulty: "hard",
         decisionId: frame.input.decisionId,
         actionNumber: frame.actionIndex,
@@ -324,7 +359,16 @@ describe("private strategic Corp observation", () => {
         (a) => a.actionId === decision.actionId,
       )!;
       const domain = requireCorpDomain(probe.strategy!);
+      const context = {
+        domain,
+        index: frame.actionIndex,
+        before: ranking.before!,
+        intent: readCorpIntent(input, ranking.before!),
+        hand: batch.windows.find((w) => w.index === frame.actionIndex)!.hand,
+        features: projectCorpPosition(input),
+      };
       return {
+        context,
         domain,
         action,
         winner: domain.search.heads.find(
@@ -349,6 +393,9 @@ describe("private strategic Corp observation", () => {
       ),
     );
     expect(new Set(routes.map((s) => s.project)).size).toBe(2);
+    expect(domain.resources.allocation.scores.map((s) => s.project)).toEqual(
+      routes.map((s) => s.project),
+    );
     expect(domain.resources.selected.map((p) => p.project)).toEqual([
       routes[0]!.project,
     ]);
@@ -366,6 +413,87 @@ describe("private strategic Corp observation", () => {
       ),
     ).toBe(true);
   });
+  it.each(["hq", "rd"] as const)(
+    "projects rival uses of one ICE before the %s priority overrides score",
+    (fort) => {
+      const { context, domain, action } = vary(0, 6, 3, fort);
+      const requests = corpAllocationRequests(context);
+      expect(requests).toHaveLength(1);
+      const { binding, input } = requests[0]!;
+      expect(binding.ice).toBe(action.source);
+      expect(binding.centralAction).toBe(action.actionId);
+      expect(binding.scoreAction).not.toBe(action.actionId);
+      expect(domain.band).toMatchObject({ kind: "generic", priority: "P3" });
+      expect(input).toMatchObject({
+        situation: { credits: 6, clicks: 3 },
+        tools: { ice: { inDeck: 18 } },
+        central: { fort },
+        score: { rezCredits: 2, reserveCredits: 4 },
+      });
+      expect(JSON.stringify(input)).not.toMatch(
+        /actionId|project|stateVersion|seed|winner|priority|hash|cardId|deckId/i,
+      );
+      const altered = structuredClone(context);
+      altered.domain.search.heads = [];
+      altered.domain.resources.selected = [];
+      altered.domain.band.actions = [];
+      expect(corpAllocationRequests(altered)).toEqual(requests);
+      altered.domain.resources.allocation.version++;
+      expect(() => corpAllocationRequests(altered)).toThrow("window_binding");
+    },
+  );
+
+  it("keeps a private swap invisible and accepts interchangeable scorers without granting action authority", () => {
+    const request = corpAllocationRequests(vary(0, 6, 3, "hq").context)[0]!;
+    expect(
+      corpAllocationRequests(vary(0, 6, 3, "hq", true).context)[0]!.input,
+    ).toEqual(request.input);
+    const original = structuredClone(request.input);
+    const contaminated = {
+      ...request.input,
+      central: { ...request.input.central, winner: "score" },
+    };
+    expect(() =>
+      evaluateCorpAllocation(contaminated, () => ({ central: 1, score: 0 })),
+    ).toThrow("input_fields");
+    const invalid = {
+      ...request.input,
+      score: { ...request.input.score, rezCredits: NaN },
+    };
+    expect(() =>
+      evaluateCorpAllocation(invalid, () => ({ central: 1, score: 0 })),
+    ).toThrow("input_values");
+    const tie = evaluateCorpAllocation(request.input, (input) => {
+      expect(input).toEqual(original);
+      expect(input).not.toHaveProperty("binding");
+      return { central: 0, score: 0 };
+    });
+    expect(tie).toEqual({ central: 0, score: 0 });
+    expect(
+      evaluateCorpAllocation(request.input, () => ({ central: 1, score: 2 })),
+    ).toEqual({ central: 1, score: 2 });
+    for (const value of [
+      { central: NaN, score: 0 },
+      { central: 0, score: Infinity },
+      { central: 0, score: 0, actionId: "override" },
+    ])
+      expect(() => evaluateCorpAllocation(request.input, () => value)).toThrow(
+        "invalid_values",
+      );
+    expect(request.input).toEqual(original);
+  });
+
+  it("keeps staging, missing effect and separate copies out of the comparison", () => {
+    expect(corpAllocationRequests(vary(0, 5, 3, "hq").context)).toEqual([]);
+    expect(corpAllocationRequests(vary(0, 6, 3).context)).toEqual([]);
+    const { context } = vary(0, 7, 3, "hq");
+    const requests = corpAllocationRequests(context);
+    expect(new Set(requests.map((r) => r.binding.project)).size).toBe(2);
+    const offers = context.domain.resources.allocation;
+    offers.centers = offers.centers.map((c) => ({ ...c, ice: "other" }));
+    expect(corpAllocationRequests(context)).toEqual([]);
+  });
+
   it("distinguishes the same install as staging or funded and detects last-click deferral", () => {
     const full = vary(0, 6, 3),
       short = vary(0, 5, 3),
@@ -478,6 +606,7 @@ describe("same ICE for a central and a scoring remote", () => {
       },
       admission: { excluded: [], plans: [] },
       resources: {
+        allocation: { version: 1, index: 0, centers: [], scores: [] },
         central: [],
         scans: [],
         selected: [],

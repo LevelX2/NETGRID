@@ -267,7 +267,7 @@ fachliche Idee steht ausdrücklich als offen in den Ownerverträgen.
 
 ## Weitere aktuelle Referenzen
 
-- [Lernende Corporation](learned-evaluation.md) beschreibt nach acht Pilotpartien die Vorbereitung eigener Decks und [wo die Corp Alternativen bei der Zuteilung verwirft](corp-strategy-analysis.md#wo-alternativen-bei-der-zuteilung-entfallen). Die Reichweite der Wahl zwischen Zentralenschutz und Wertungsfort bleibt offen. Die weiteren 32 Starts ruhen.
+- [Lernende Corporation](learned-evaluation.md) untersucht [frühe Ausschlüsse](corp-strategy-analysis.md#wo-alternativen-bei-der-zuteilung-entfallen). In [Phase 2d](learned-evaluation.md#2d-gemeinsame-schnittstelle) entsteht die gemeinsame Bewertung für Zentralenschutz und Wertungsfort. Zuerst die deterministische Variante im Simulator prüfen. Die Reichweite bleibt offen. Die weiteren 32 Starts ruhen.
 - [R&D-Zugriffsgedächtnis](rnd-access-memory.md): geordnete side-sichere Erinnerung.
 - [Simulations- und Evidenzmatrix](simulation-test-matrix.md): passende Nachweise.
 - [Arbeitsboard](../../activities/README.md): aktueller Umsetzungsauftrag.

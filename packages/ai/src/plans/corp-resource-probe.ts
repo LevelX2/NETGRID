@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import type { CorpAllocationOffers } from "../corp/defense/corp-allocation-offers";
 import type { PlanInstance } from "./plan-kernel-types";
 import type { PlanActionDisposition } from "./plan-early-end-turn";
 import type { CorpGlobalDefenseInstallRouteAssessment } from "../corp/defense/corp-defense-domain-signals";
@@ -96,6 +97,7 @@ type Route = ReturnType<typeof protectionBudget>;
 type Project = CorpScoreProjectSignal;
 type Funding = ReturnType<typeof fundingClaims>;
 export type CorpResourceTrace = {
+  allocation: CorpAllocationOffers;
   central: Array<{
     actionId: string;
     fort: string;
@@ -118,6 +120,7 @@ export type CorpResourceTrace = {
 export function observeCorpResources(input: AiDecisionInput) {
   const central: CorpResourceTrace["central"] = [],
     scans: CorpResourceTrace["scans"] = [];
+  let allocation: CorpAllocationOffers | undefined;
   let offers: Funding | undefined,
     assessed: Funding | undefined,
     selected: CorpResourceTrace["selected"] | undefined;
@@ -139,6 +142,15 @@ export function observeCorpResources(input: AiDecisionInput) {
       throw Error("corp_strategy:resource_binding");
   }
   return {
+    beforeSelection(offers: CorpAllocationOffers) {
+      if (
+        allocation ||
+        selected ||
+        offers.version !== input.playerView.stateVersion
+      )
+        throw Error("corp_allocation:observation_order");
+      allocation = offers;
+    },
     central(
       actionId: string,
       fort: string,
@@ -184,9 +196,10 @@ export function observeCorpResources(input: AiDecisionInput) {
       defense: readonly CorpDefenseSignal[],
       economy: readonly CorpEconomyNeedSignal[],
     ): CorpResourceTrace {
-      if (pending.size || !offers || !assessed || !selected)
+      if (pending.size || !offers || !assessed || !selected || !allocation)
         throw Error("corp_strategy:resource_phases");
       return {
+        allocation,
         central,
         scans,
         selected,
