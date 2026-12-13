@@ -57,6 +57,30 @@ export type CorpPositionBatch = {
   corpWin: 0 | 1 | null;
 };
 
+export function assertCorpStudyReplay(
+  summary: AiSimulationSummary,
+  replayHash: string,
+) {
+  if (
+    !summary.replayOk ||
+    summary.replayErrors.length ||
+    summary.finalStateHash !== replayHash ||
+    summary.errors.length ||
+    summary.runtimeFailures?.length ||
+    summary.terminationKind === "runtime_failure" ||
+    summary.actions !== summary.actionSequence.length
+  ) {
+    throw new Error("corp_position:invalid_run");
+  }
+  if (
+    summary.terminationKind === "game_result"
+      ? !["corp", "runner", "draw"].includes(summary.winner)
+      : summary.winner !== "action_limit_reached"
+  ) {
+    throw new Error("corp_position:winner_mismatch");
+  }
+}
+
 export function createCorpPositionRecorder(matchId: string) {
   const turns = new Set<number>();
   const recorded = new Set<number>();
@@ -119,17 +143,7 @@ export function createCorpPositionRecorder(matchId: string) {
     ): CorpPositionBatch {
       if (finished) throw new Error("corp_position:closed");
       finished = true;
-      if (
-        !summary.replayOk ||
-        summary.replayErrors.length ||
-        summary.finalStateHash !== replayHash ||
-        summary.errors.length ||
-        summary.runtimeFailures?.length ||
-        summary.terminationKind === "runtime_failure" ||
-        summary.actions !== summary.actionSequence.length
-      ) {
-        throw new Error("corp_position:invalid_run");
-      }
+      assertCorpStudyReplay(summary, replayHash);
       for (const row of positions) {
         const action = summary.actionSequence[row.actionIndex];
         if (
@@ -143,13 +157,6 @@ export function createCorpPositionRecorder(matchId: string) {
         }
       }
       const completed = summary.terminationKind === "game_result";
-      if (
-        completed
-          ? !["corp", "runner", "draw"].includes(summary.winner)
-          : summary.winner !== "action_limit_reached"
-      ) {
-        throw new Error("corp_position:winner_mismatch");
-      }
       return {
         schema: "corp-position-v1",
         matchId,

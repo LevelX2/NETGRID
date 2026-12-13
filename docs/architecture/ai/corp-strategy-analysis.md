@@ -11,9 +11,10 @@ derselben langfristigen Deckstrategie. Ein Modell, das nur zwischen
 
 Der erste Vergleich gilt **Schutz einer gefährdeten Zentrale gegen Ausbau
 eines finanzierbaren Wertungsforts**. Ziel ist eine begrenzte Priorität mit
-prüfbarem Anlass, Ressourcenbedarf und Endbedingung. Die folgenden Befunde
-beschreiben den heutigen Code. Die Vorschläge ab
-[Deckvorbereitung](#deckvorbereitung) sind noch nicht implementiert.
+prüfbarem Anlass, Ressourcenbedarf und Endbedingung. Die Befunde beziehen
+sich auf den oben genannten Analysestand. Phase 2c ergänzt die
+[statische Vorbereitung im Simulator](#automatische-vorbereitung-im-simulator).
+Die dynamische Beobachtung und die Steuerung im Spiel bleiben offen.
 
 ## Vom Deck bis zur Aktion
 
@@ -146,7 +147,7 @@ lassen sich daraus ablesen.
 
 ## Deckvorbereitung
 
-Vorschlag für eine Erweiterung von Deckprofil und Playbook im Simulator.
+Zielbild für die Erweiterung von Deckprofil und Playbook im Simulator.
 Für jede gültige, KI-unterstützte Liste **vor Starthand und Mulligan**
 einmal aus den eigenen Karten ableiten, welche Spielweisen das Deck trägt.
 Private und mitgelieferte Listen durchlaufen denselben Weg.
@@ -171,6 +172,64 @@ belegte Wege offenhalten. Für eine gültige Liste ohne tragende Speziallinie
 den fehlenden Anker ausweisen und die regulären belegten Grundpläne prüfen.
 Widersprüchliche Pflichtdaten sperren die Messung. Ein unvollständig
 erkannter Karteneffekt ist kein Beweis, dass die Karte diese Rolle nicht hat.
+
+### Automatische Vorbereitung im Simulator
+
+Im Einstieg `@netgrid/ai/simulation` nimmt
+[prepareCorpDeck](../../../packages/ai/src/simulation/corp-deck-preparation.ts)
+einen unveränderlichen eigenen `DeckSnapshot` und das gewählte Regelformat
+entgegen. Ein selbst erstelltes Deck wird dazu mit `createDeckSnapshot`
+aus der Editorliste eingefroren. Es braucht keinen Katalogeintrag.
+Die Prüfung auf Seite, Format, Inhalt, Hash und KI-Unterstützung ist
+dieselbe wie bei der Simulation. Ein veralteter oder widersprüchlicher
+Snapshot stoppt die Vorbereitung.
+
+Der [Simulator](../../../packages/ai/src/simulation/ai-game-simulator.ts)
+berechnet das Ergebnis bei gesetztem `corpDeckPreparationCapture` genau
+einmal vor `createGame`. Die Option verlangt `deckSnapshots.corp`. Der
+Setfilter der Studie gilt für beide vollständigen Listen. Die Vorbereitung
+erhält ausschließlich die eigene Liste. Nach der Replayprüfung bekommt der
+lokale Aufrufer das Ergebnis mit Match-ID und Endhash. Sie kann allein oder
+zusammen mit der bisherigen Studienerfassung laufen. Kein Teil davon wird
+in die Entscheidungsinputs, den normalen Bericht oder das Replay übernommen.
+
+`corp-deck-preparation-v1` trennt drei Bereiche.
+
+- `binding` bindet Deckhash, Kartenpool, Format- und Regelstand, Karten-
+  und Strategieversion sowie Rollenquellen. Die Serienkennung und den
+  Quellcommit muss der Versuchsaufrufer zusätzlich festhalten.
+- `automatic` enthält die produktiven und gesperrten Strategien mit
+  Belegzahlen, Unterstützungslücken, Rollenstatus und den
+  [Kartenwerkzeugen](../../../packages/ai/src/simulation/corp-deck-tools.ts).
+  Die Diagnose enthält Kartenkennungen und Fingerabdrücke zur Nachprüfung.
+  Sie darf nicht als vollständiger Modellinput verwendet werden.
+- `reviewed` enthält ausschließlich gesondert an die geprüfte Quellliste
+  gebundene Präferenzen. Bei einer privaten Kopie bleibt der Wert `null`.
+
+Die erste Fassung untersucht Zentralenschutz, geschütztes Werten,
+Mietkauf, Markentransfer, Beschleunigung durch Aktionen oder Fortschritte,
+Finanzierung und Nachziehen.
+Je Verwendung führt `needs` die Quellen je benötigter Gruppe. Eine Kopie
+zählt pro Gruppe einmal. `minCopies` und `scarce` nennen die kleinste
+Stückzahl und alle gleich knappen Gruppen. Bei null nennt `missing` die
+Lücke. `sharedTools` zeigt mögliche Mehrfachverwendungen. `otherScoreRoutes`
+führt weitere Wertungswege mit vorhandenen Kartengruppen. `budget` und
+`reconsider` benennen die später zu prüfenden Kosten und Lageänderungen.
+
+Die Werte beschreiben Material in der Liste. Für C1 passen zehn der
+13 ICE zu dem untersuchten Mauerrabatt. Bei C3 wird nach dem Austausch
+von 13 der 14 Mietkaufkarten die letzte Kopie als Engpass sichtbar. Ein
+Markenspeicher kann zugleich Geldquelle sein. C4 besitzt zwölf Kopien
+mit den erfassten Effekten für zusätzliche Aktionen oder Fortschritte.
+Eine kleine Stückzahl ist keine Ziehwahrscheinlichkeit. Die tatsächliche
+Nutzbarkeit hängt von Hand, Ort, Kosten, Fristen und Gegner ab. Auch bei
+`hasStrategyAnchor = false` bleiben die erkannten Werkzeuge sichtbar.
+Fehlende Spezialkarten schließen normale Grundaktionen wie Ziehen nicht aus.
+
+Die [Regressionen](../../../packages/ai/src/simulation/corp-deck-preparation.test.ts)
+prüfen private Kopien, geänderte Listen, ein eigenes Mischdeck, ein Deck ohne
+strategischen Anker, ungültige Bindungen und den Abgleich zweier technischer
+Starts mit und ohne Erfassung. Sie messen keine Spielstärke.
 
 ### Woran wir die automatische Ableitung prüfen
 

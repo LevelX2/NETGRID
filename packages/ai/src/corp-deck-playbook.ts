@@ -80,7 +80,7 @@ export function hasInstallmentOperation(
       installmentOperation(card.definitionId),
   );
 }
-function transfers(id: number) {
+export function hasCorpCounterTransfer(id: number) {
   return planningCardByDefinitionId(id)?.engine.abilities?.some(
     (a) =>
       a.kind === "activated" &&
@@ -208,7 +208,7 @@ export function buildCorpDeckPlaybook(
       )
     )
       counts.shortAgendas += quantity;
-    if (transfers(cardId)) counts.transferSources += quantity;
+    if (hasCorpCounterTransfer(cardId)) counts.transferSources += quantity;
   }
   const preference = reviewedPreferences(deck);
   const goals = [...profile.primaryStrategies, ...profile.secondaryStrategies];

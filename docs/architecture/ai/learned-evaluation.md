@@ -32,8 +32,9 @@ Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 
 **Stand.** Die Erfassung aus Schritt 1 und der technische Pilot mit acht
 Partien sind abgeschlossen. [Schritt 2b](#2b-strategische-entscheidung-analysieren)
-liefert die Bestandsaufnahme. Als Nächstes folgen die automatische
-Deckvorbereitung und die zusätzliche Messung in [2c](#2c-deckvorbereitung-und-neue-messung).
+liefert die Bestandsaufnahme. In [2c](#2c-deckvorbereitung-und-neue-messung)
+steht die automatische Deckvorbereitung im Simulator bereit. Als Nächstes
+folgt die Messung der tatsächlichen Absicht und Ressourcenbindung.
 Die übrigen 32 Starts ruhen. Nach dem Pilot können Schritte 3 und 4
 unabhängig voneinander weiterlaufen. Für Schritt 5 zählt der Nachweis
 aus Schritt 4.
@@ -136,8 +137,8 @@ Die aktuelle Vergleichsquote wird im Versuch neu gemessen.
 
 **Stand der Umsetzung.** Der lokale Simulator kann die erste Corp-Stellung
 je Zug und die Agendawege bei jeder regulären Corp-Wahl getrennt erfassen.
-Die Serienprüfung bindet beides an das vorab festgelegte Spiel. Die neue
-strategische Messung aus Schritt 2c ist noch offen.
+Die Serienprüfung bindet beides an das vorab festgelegte Spiel. Die statische
+Vorbereitung aus Schritt 2c wird getrennt erfasst. Der dynamische Teil ist offen.
 Die [KI-Paketregeln](../../../packages/ai/AGENTS.md)
 gelten auch für die weitere Arbeit am Simulator.
 Server, Webclient, öffentliche Replays und Registry-Schema bleiben unberührt.
@@ -312,13 +313,15 @@ langfristigen Siegwegs sind spätere, getrennt zu prüfende Fragen.
 
 ### 2c. Deckvorbereitung und neue Messung
 
-1. **Vor der Starthand** aus jeder eigenen Liste die [Bausteine](corp-strategy-analysis.md#deckvorbereitung)
-   automatisch ableiten. Je Linie Ziel, Stückzahlen, Partner, Kostenregeln,
-   Engpässe, alternative Verwendung, typische Gegenanzeichen und Abbruchgrund
-   festhalten. Geprüfte Standardpräferenzen gesondert kennzeichnen. Mit vier
-   privaten Kopien, Varianten mit ausgedünnten Werkzeugen und Mischdecks
-   prüfen. Der erste Ausbau bleibt ein Beobachter im lokalen Simulator.
-2. **Sicht und Zeitpunkt binden.** Je erstem freien Hauptfenster nach dem
+1. **Vor der Starthand umgesetzt.** Die [automatische Vorbereitung](corp-strategy-analysis.md#automatische-vorbereitung-im-simulator)
+   ermittelt für eigene und mitgelieferte Decks die belegten Werkzeuge,
+   Stückzahlen, Partner, Lücken und Überschneidungen. Kostengrößen und
+   Anlässe zur erneuten Prüfung sind je Verwendung beschrieben.
+   `prepareCorpDeck` prüft eine Liste ohne Partie. `corpDeckPreparationCapture`
+   erfasst das Ergebnis im Simulator ohne Einfluss auf Entscheidungen.
+   Die bisherigen Stellungspakete und Agendawege behalten ihre Schemata.
+2. **Nächster Schritt.** Sicht und Zeitpunkt binden. Im ersten freien
+   Hauptfenster nach dem
    Pflichtziehen und bei sachlich neuer Lage den Anlass erfassen. Aktuelle
    Mittel, eigenes Restpotenzial und beobachtetes Runner-Verhalten samt
    Unsicherheit ergänzen. Einen neuen Planungsanlass, einen tatsächlichen

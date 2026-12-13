@@ -50,7 +50,9 @@ import {
 } from "./final-advance-assessment";
 import { createAgendaProgressionObserver } from "./agenda-progression-observation";
 import { createCorpAgendaRecorder } from "./corp-agenda-recorder";
+import { prepareBoundCorpDeck } from "./corp-deck-preparation";
 import {
+  assertCorpStudyReplay,
   checkCorpStudyDecks,
   createCorpPositionRecorder,
 } from "./corp-position-recorder";
@@ -255,7 +257,12 @@ export function createAiGameSimulator(
       corpDeckDefinition: DeckDefinition;
     },
   ): AiSimulationSummary {
-    const { corpPositionCapture, corpStudyCapture, ...config } = settings;
+    const {
+      corpPositionCapture,
+      corpStudyCapture,
+      corpDeckPreparationCapture,
+      ...config
+    } = settings;
     if (
       corpStudyCapture &&
       (corpPositionCapture ||
@@ -267,8 +274,15 @@ export function createAiGameSimulator(
     const agendaStudy = corpStudyCapture
       ? createCorpAgendaRecorder()
       : undefined;
-    if (corpPositionCapture || corpStudyCapture)
+    if (corpPositionCapture || corpStudyCapture || corpDeckPreparationCapture)
       checkCorpStudyDecks(corpDeckDefinition, runnerDeckDefinition);
+    const source = config.deckSnapshots?.corp;
+    if (corpDeckPreparationCapture && !source)
+      throw Error("corp_preparation:missing_corp_snapshot");
+    const preparation =
+      corpDeckPreparationCapture && source
+        ? prepareBoundCorpDeck(source)
+        : undefined;
     let state = createGame({
       matchId: config.matchId ?? simulationScopeId,
       ...(config.rulesFormatId !== undefined
@@ -766,6 +780,15 @@ export function createAiGameSimulator(
           }),
         );
       else corpPositionCapture?.(batch);
+    }
+    if (preparation && corpDeckPreparationCapture) {
+      if (!positions)
+        assertCorpStudyReplay(summary, replay.actualFinalStateHash);
+      corpDeckPreparationCapture({
+        matchId: initial.matchId,
+        finalStateHash: summary.finalStateHash,
+        preparation,
+      });
     }
     return summary;
   }
