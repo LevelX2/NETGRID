@@ -22,6 +22,7 @@ type Income = CorpResourceTrace["income"][number];
 type Purpose =
   | {
       module: "corp.score_agenda";
+      installation: CorpResourceTrace["steps"][number]["installation"];
       milestone: CorpScorePhase;
       points: number;
       closeout: boolean;
@@ -31,6 +32,9 @@ type Purpose =
     }
   | {
       module: "corp.establish_scoring_remote";
+      installations: NonNullable<
+        CorpResourceTrace["steps"][number]["installation"]
+      >[];
       milestone: "assess" | "protect" | "fund_rez" | "ready" | "lease";
       band: RemoteProtectionTarget;
       retained: boolean;
@@ -126,8 +130,10 @@ export type OfferTrace = {
     | "defense_service"
     | "economy_demand"
     | "economy_route";
-  outcome: "retained" | "removed" | "unresolved";
+  outcome: "retained" | "removed" | "waiting" | "uncertified" | "unresolved";
   reason: string;
+  quoteFailure?: { source: "engine" | "reserve"; reason: string };
+  consolidation?: "same_project";
 };
 
 export type OfferRow = {

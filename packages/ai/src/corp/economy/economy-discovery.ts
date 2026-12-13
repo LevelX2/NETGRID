@@ -109,6 +109,7 @@ export function buildCorpEconomySignals({
       need,
     ]),
   );
+  const drawExclusions = observeFunding ? new Map<string, string>() : undefined;
   const requiredEconomyNeeds = corpRequiredEconomyNeeds(
     input,
     scoreProjects,
@@ -301,7 +302,10 @@ export function buildCorpEconomySignals({
           });
           // Keep the draw eligible when the current funding comparison cannot
           // establish a competing payout.
-          if (!deferral) return [];
+          if (!deferral) {
+            drawExclusions?.set(signal.needId, competingDraw.defenseId);
+            return [];
+          }
           fundingRouteAssessment.scoreProtectionDrawDeferral = deferral;
           fundingRouteAssessment.evidence.push(
             `corp_current_finite_pool_payout_before_draw:${deferral.projectedCurrentCredits}`,
@@ -329,6 +333,7 @@ export function buildCorpEconomySignals({
     scoreProjects,
     defenseNeeds,
     remoteProjects,
+    drawExclusions,
   });
   const previousExecutor = previous?.instances.find(
     (instance) => instance.instanceId === previous.executorInstanceId,

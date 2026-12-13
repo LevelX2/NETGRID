@@ -220,6 +220,7 @@ export function observeStrategySearch(
   }[],
   search: TurnRemainderSearchResult,
   version: number,
+  offers: readonly import("./turn-remainder-search").TurnRemainderSearchOffer[],
 ) {
   const starts = search.lines.map((line) => line.steps[0]?.candidateId);
   const selected = search.lines.find(
@@ -250,5 +251,29 @@ export function observeStrategySearch(
         ),
     };
   });
-  return { heads, selected: selected?.steps[0]?.candidateId ?? null };
+  // A missing final line does not prove a rejected first step. Exclude
+  // prunes on extensions of a prefix and copy the actual obligations.
+  const scoreIds = new Set(
+    heads
+      .filter((h) => h.module === "corp.score_agenda")
+      .map((h) => h.candidate),
+  );
+  const exclusions = search.pruneEvents
+    .filter((e) => !e.prefixLineId && scoreIds.has(e.candidateId))
+    .map((e) => ({
+      candidate: e.candidateId,
+      reason: e.reasonCode,
+      violations: [
+        ...new Set(
+          offers
+            .filter((o) => o.head.candidateId === e.candidateId)
+            .flatMap((o) => o.priorityCoverage.violatedObligationIds),
+        ),
+      ],
+    }));
+  return {
+    heads,
+    selected: selected?.steps[0]?.candidateId ?? null,
+    exclusions,
+  };
 }

@@ -4,6 +4,34 @@ import type { CorpEconomyNeedSignal } from "../corp/economy/economy-types";
 import type { CorpCorePlanDomain } from "./corp-core-plan-contracts";
 import { planInstanceIdForProposal } from "./plan-instance";
 import { hasExactNonNegativeCostProfile } from "../runtime/exact-action-cost-facts";
+import { sanitizeCorpScoreDevelopmentQuote } from "../corp/score/score-development-quote";
+
+// Inspect the exact first install. This quote includes all uninterrupted
+// advances and any on-score changes. A conditional continuation is not a win.
+function installationWindow(a: AiDecisionInput["legalActions"][number]) {
+  if (a.type !== "install_card" || a.payload?.placement !== "root") return null;
+  const q = sanitizeCorpScoreDevelopmentQuote(a);
+  if (!q?.complete) return null;
+  return {
+    outcome: q.outcome.kind,
+    clicks: q.before.clicks - q.after.clicks,
+    advances: q.steps.filter((s) => s === "advance_agenda").length,
+    creditsBefore: q.before.liquidCredits,
+    creditsAfter: q.after.liquidCredits,
+    remaining:
+      q.outcome.kind === "conditional_next_corp_turn"
+        ? q.outcome.advancementRemaining
+        : null,
+    minimumOpeningCredits:
+      q.outcome.kind === "conditional_next_corp_turn"
+        ? q.outcome.minimumOpeningCredits
+        : null,
+    mandatoryDrawCount:
+      q.outcome.kind === "conditional_next_corp_turn"
+        ? q.outcome.mandatoryDrawCount
+        : null,
+  };
+}
 
 // Keep IDs in the private witness. A cost profile describes the head only.
 export function observeOfferSteps(
@@ -22,6 +50,7 @@ export function observeOfferSteps(
     return {
       actionId: a.actionId,
       version: a.expiresAtStateVersion,
+      installation: installationWindow(a),
       type: a.type,
       source: a.source,
       fort: typeof a.payload?.serverId === "string" ? a.payload.serverId : null,
@@ -39,7 +68,7 @@ export function observeOfferSteps(
 export type FundingSources = Pick<
   CorpCorePlanDomain,
   "scoreProjects" | "defenseNeeds" | "remoteProjects"
->;
+> & { drawExclusions: ReadonlyMap<string, string> | undefined };
 
 export function observeIncome(
   needs: readonly CorpEconomyNeedSignal[],
@@ -57,6 +86,7 @@ export function observeIncome(
     )
       throw Error("corp_offers:funding_parent");
     const moduleId = parent?.parentPlanModuleId;
+    const draw = sources.drawExclusions?.get(n.needId);
     const score =
       moduleId === "corp.score_agenda"
         ? sources.scoreProjects.find(
@@ -88,7 +118,20 @@ export function observeIncome(
       (moduleId === "corp.establish_scoring_remote" && !remote)
     )
       throw Error("corp_offers:funding_source");
+    if (
+      draw &&
+      (!score ||
+        !sources.defenseNeeds.some(
+          (s) =>
+            s.kind === "score_protection_draw" &&
+            s.defenseId === draw &&
+            s.parentProjectId === score.projectId &&
+            s.parentNeedId === score.protectionNeed?.needId,
+        ))
+    )
+      throw Error("corp_offers:draw_comparison_binding");
     return {
+      competingDraw: draw ?? null,
       fort: score?.serverId ?? defense?.serverId ?? remote?.serverId ?? null,
       agenda: score?.agendaInstanceId ?? null,
       id: n.needId,
