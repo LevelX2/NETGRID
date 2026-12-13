@@ -5785,6 +5785,28 @@ ein Creditverlust mit anschließendem Run-Ende, verwirft der Run-Window-Owner
 einen gleich teuren oder teureren Zahlungsschritt ohne finanzierbaren
 Fortsetzungspfad. Der Vergleich gilt für dieses konkrete Encounter-Angebot.
 
+Für den sicheren Stärkebonus einer installierten Quelle stellt die Engine
+dem Runner im aktuellen Rig `runnerEncounterStrength` bereit. Die Angabe
+bindet Quelle, aktive Ziele, Betrag, Zustandsversion und gegebenenfalls Run.
+Sie setzt einen kostenlosen, garantierten Bonus für genau eine Begegnung
+voraus. Eine Würfelalternative zählt nicht zum gesicherten Betrag. Nach
+der Aktivierung entfällt die Quelle im laufenden Run auch bei einem
+erfolglosen Wurf. Eine zweite installierte Kopie bleibt separat verfügbar.
+
+Die gemeinsame Pfadprüfung vergleicht pro Quelle und sichtbarer Begegnung
+das Aufheben mit dem Einsatz auf einem passenden Icebreaker. Jeder Zweig
+bezahlt anschließend den gesamten Weg mit den regulären Zahlungsregeln.
+Nur der Begegnungswert des Ziels steigt. Die Kopie des Rigs im gewählten
+Zweig führt den Verbrauch auf dem Restweg fort. Das gilt auch beim Prüfen
+einer Zahlung vor einem weiteren ICE. Die aktuelle Begegnung bleibt an
+ihre wirklichen Aktionsangebote gebunden. Die Vorschau erzeugt weder eine
+Aktions-ID noch eine Vorentscheidung für einen späteren Zug.
+
+`runner-encounter-strength-path.native.test.ts` prüft den Angriff mit zwei
+Credits über zwei Mauern bis zum Diebstahl und Replay. Bei zwei nötigen
+Verstärkungen reicht eine Quelle nicht. Zwei Quellen finanzieren den Weg
+mit jeweils einer tatsächlichen Aktivierung.
+
 Öffentliche Upgrade-Aufpreise für Agenda-Diebstahl bewertet der Owner für
 den aktuellen Zugriff und für einen späteren Run getrennt. Quelleffekte,
 die nach dem Trash bis zum Ende des Runs weitergelten, bleiben in der

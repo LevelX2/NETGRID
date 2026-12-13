@@ -47,6 +47,20 @@ export function currentRunPathContext(
   }
   return {
     ...visibleIcePathTraceContext(input),
+    // The current encounter can spend only a real offered action. Every
+    // check of the remaining route shares the same unused source budget.
+    ...(run.runId !== undefined &&
+    (run.phase !== "encounter_ice" || run.encounteredIce)
+      ? {
+          futureStrengthFrame: {
+            stateVersion: input.playerView.stateVersion,
+            runId: run.runId,
+            ...(run.phase === "encounter_ice" && run.encounteredIce
+              ? { currentIceId: run.encounteredIce.instanceId }
+              : {}),
+          },
+        }
+      : {}),
     excludeStealthTraceCredits: serverBlocksStealthBitPayments(
       input.playerView.servers.find(({ id }) => id === run.attackedServerId),
     ),

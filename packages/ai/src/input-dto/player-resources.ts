@@ -1,5 +1,6 @@
 import { sanitizeRunnerTraceSupportQuote } from "../actions/runner-trace-support-quote";
 import { type PlayerView } from "@netgrid/shared";
+import { encounterStrengthStock } from "../actions/encounter-strength-stock";
 import { isNonNegativeSafeInteger } from "./values";
 import {
   sanitizeVisibleCard,
@@ -137,11 +138,19 @@ export function projectPlayers(
       scoreArea: view.own.scoreArea.map(sanitizeVisibleCard),
       ...(view.own.rig
         ? {
-            rig: view.own.rig.map((card) =>
-              sanitizeVisibleCardWithOptions(card, {
+            rig: view.own.rig.map((card, _, rig) => ({
+              ...sanitizeVisibleCardWithOptions(card, {
                 allowRunnerPaymentSupport: view.side === "runner",
               }),
-            ),
+              ...(view.side === "runner"
+                ? encounterStrengthStock(
+                    card,
+                    rig,
+                    view.stateVersion,
+                    view.run?.runId ?? null,
+                  )
+                : {}),
+            })),
           }
         : {}),
       ...(view.own.memoryUsed !== undefined

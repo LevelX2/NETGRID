@@ -36,6 +36,14 @@ export function assessVisibleRunnerServerPath(
     opponent.credits,
     {
       ...visibleRunnerPathTraceContext(input),
+      ...(!input.playerView.run
+        ? {
+            futureStrengthFrame: {
+              stateVersion: input.playerView.stateVersion,
+              runId: null,
+            },
+          }
+        : {}),
       ...(excludeStealthCredits ? { excludeStealthTraceCredits: true } : {}),
     },
   );
