@@ -56,7 +56,7 @@ export function eventMayChangeArchives(event: PublicGameEvent): boolean {
   const payload = event.publicPayload;
   if (
     payload.discardZone === "archives" ||
-    payload.hiddenZoneAction === "discard_phase"
+    (payload.hiddenZoneAction === "discard_phase" && payload.actor === "corp")
   )
     return true;
   const actionType =
