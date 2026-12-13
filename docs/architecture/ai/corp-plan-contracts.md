@@ -6212,7 +6212,9 @@ der Hand oder in einem Nebenfort liegt, F&E trotz spielentscheidender
 Punkte nachweislich geschützt ist und jede Agenda der geprüften Liste
 im nächsten Zug entwickelt werden kann. Die zwei übrigen Aktionen
 sind für Vertrag und Einbau vorgesehen. Beide Ratenzahlungen und die
-Entwicklung müssen gedeckt sein. Ohne Treffer rechtfertigt das bereits
+Entwicklung müssen gedeckt sein. Liegt die Agenda bereits vor und kann
+der nächste Zugriff das Spiel nicht entscheiden, bleibt die Finanzierung
+bis zur konkreten Wertung möglich. Ohne Treffer rechtfertigt das bereits
 vorbereitete Fort weder einen vorsorglichen Vertrag noch den Aufbau
 eines zweiten leeren Forts für denselben Zweck.
 
@@ -6252,8 +6254,10 @@ Einbau einer neuen Markenquelle. Bereits vorbereitete Übertragungen
 bleiben verfügbar. Die Gegenproben in `panzer-search.native.test.ts`
 variieren Kreditstand, gezogene Karte und Zentralschutz.
 
-Nach einer Wertung darf die Korp das leere Vertragsfort bei ungedeckter
-Rate für eine Markenquelle verwenden. Droht mit der nächsten Agenda
+Nach einer Wertung zählt ein Vertragsfort mit ausschließlich bekannten
+Upgrades weiterhin als freier Agendaplatz. Die Schutzbewertung bezieht
+die Upgrades ein. Bei ungedeckter Rate darf die Korp den Platz für eine
+Markenquelle verwenden. Droht mit der nächsten Agenda
 ein Diebstahlsieg, hält sie den Platz bei offenem HQ frei, sofern kein
 weiterer Vertrag das HQ nach aktuellem Angebot gegen das sichtbare Rig
 schützen kann. Der Vertrag ist eine Option und wird bei tatsächlichem

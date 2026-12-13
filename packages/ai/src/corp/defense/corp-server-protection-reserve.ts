@@ -16,6 +16,7 @@ import {
   compareExactProbabilities,
   type ExactProbability,
 } from "../../runtime/corp-score-protection-assessment";
+import { reusableScoreFort } from "../../corp-deck-playbook";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 
 /** Conditional exposure of this exact terminal HQ agenda after a random shuffle.
@@ -533,7 +534,7 @@ export function vacantFortStopCost(
     clicks === undefined ||
     !Number.isSafeInteger(clicks) ||
     clicks < 0 ||
-    server.root.length ||
+    (server.root.length > 0 && !reusableScoreFort(input, server.id)) ||
     !server.ice.length
   )
     return undefined;

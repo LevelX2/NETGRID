@@ -109,7 +109,7 @@ function agendaSearchServers(input: AiDecisionInput) {
   return input.playerView.servers.filter(
     (server) =>
       isRemoteServerId(server.id) &&
-      server.root.length === 0 &&
+      (server.root.length === 0 || reusableScoreFort(input, server.id)) &&
       (server.ice.some(
         (ice) =>
           ice.rezzed === true &&
