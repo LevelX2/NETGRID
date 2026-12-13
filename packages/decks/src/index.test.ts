@@ -132,12 +132,15 @@ describe("deck validation and snapshots", () => {
     const localCuration = standardDeckCurationData.localDeckLibrary;
     const projectCuration = standardDeckCurationData.projectSnapshots;
 
-    expect(entries).toHaveLength(128);
+    expect(
+      entries.filter((entry) => "periodical" in entry.source),
+    ).toHaveLength(62);
     expect(new Set(entries.map((entry) => entry.standardDeckId)).size).toBe(
       entries.length,
     );
     expect(localCuration.counts).toEqual({
-      standard: 66,
+      standard: entries.filter((entry) => !("periodical" in entry.source))
+        .length,
       internal_ai: 2,
       retire: 1,
       test_fixture: 10,
@@ -199,6 +202,38 @@ describe("deck validation and snapshots", () => {
       expect(validation.ok).toBe(true);
       if (entry.side === "corp") {
         expect(profile!.agenda?.policy).toBe("classic_minimum");
+      }
+    }
+  });
+
+  it("preserves Panzer Division and trades part of its lease package for mixed ICE and income", () => {
+    const decks = standardDeckCatalogData.decks;
+    const original = decks.find((deck) =>
+      deck.name.endsWith("Panzer Division"),
+    )!;
+    const variant = decks.find((deck) => deck.name === "Panzerverbund")!;
+    expect(original.source).toHaveProperty("periodical");
+    expect(variant.source).not.toHaveProperty("periodical");
+    const copies = (deck: typeof original, id: number) =>
+      deck.cards.find((card) => card.cardId === id)?.quantity ?? 0;
+    const colonel = 73;
+    const contract = 109;
+    const income = 493;
+    const mixedIce = [449, 468, 435];
+    for (const id of [colonel, contract]) {
+      expect(copies(original, id)).toBe(14);
+      expect(copies(variant, id)).toBeGreaterThan(0);
+    }
+    const addedIce = mixedIce.map((id) => copies(variant, id));
+    expect(addedIce.every((count) => count > 0)).toBe(true);
+    expect(
+      addedIce.reduce((sum, n) => sum + n, 0) + copies(variant, colonel),
+    ).toBe(14);
+    expect(copies(variant, income)).toBeGreaterThan(0);
+    expect(copies(variant, income) + copies(variant, contract)).toBe(14);
+    for (const { cardId, quantity } of original.cards) {
+      if (cardId !== colonel && cardId !== contract) {
+        expect(copies(variant, cardId)).toBe(quantity);
       }
     }
   });

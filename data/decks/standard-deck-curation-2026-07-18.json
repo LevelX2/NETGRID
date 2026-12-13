@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-standard-deck-curation-v1",
   "curationId": "netgrid-standard-deck-curation-2026-07-18",
-  "curatedAt": "2026-12-12",
+  "curatedAt": "2026-12-13",
   "policy": {
     "normalUiClassifications": ["standard"],
     "hiddenClassifications": ["internal_ai", "test_fixture", "retire"],
@@ -9,7 +9,7 @@
   },
   "localDeckLibrary": {
     "counts": {
-      "standard": 66,
+      "standard": 67,
       "internal_ai": 2,
       "retire": 1,
       "test_fixture": 10
@@ -633,6 +633,14 @@
         "classification": "standard",
         "reason": "user_requested_maintenance_window_revised_constructed",
         "standardDeckId": "standard_corp_zoll_oder_zunder"
+      },
+      {
+        "sourceDeckId": "local_corp_panzerverbund",
+        "name": "Panzerverbund",
+        "side": "corp",
+        "classification": "standard",
+        "reason": "panzer_division_mixed_ice_variant",
+        "standardDeckId": "standard_corp_panzerverbund"
       }
     ]
   },
