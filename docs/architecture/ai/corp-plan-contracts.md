@@ -83,6 +83,33 @@ bei der Auswahl. Die Verteidigung bevorzugt das Wertungsfort nur bei
 positivem, bezahlbarem Schutzgewinn. Ein Würfelbonus für die Korp zählt
 für sich genommen nicht als Zugriffsstopp. Die Reservevorschau berücksichtigt
 automatisch verwendete ICE-Credits und endet vor offenen Zahlungswahlen.
+Bei der Vorbereitung begrenzt die Verteidigung den gemessenen Schutzgewinn
+vor der Gewichtung des Wertungsforts. Bei bloßem Handüberlauf verteilt das
+Handmanagement gleichwertige Reservekarten zuerst auf zulässige Forts mit
+weniger Exemplaren. Reservierte Wertungsforts bleiben gesperrt. Eine leere
+Servicebucht zählt dabei weder als Vorrat noch als Schutz.
+
+Die Verteidigung bindet jede angebotene Installation einer Fortunterstützung
+an Quelle und Zielfort. Eine produktive ICE-Reserve für eine installierte
+Agenda und eine Abgabe vor dem Zugriff auf eine installierte Agenda oder
+finanzierte Falle dürfen mit gewöhnlichem Zentralschutz in P5 konkurrieren.
+Dafür muss `installedAccessReceiver` an ein bestehendes Außenfort und eine
+einzelne Aktion gebunden sein. Dringender Zentralschutz und delegierte
+Wertungsaufträge behalten ihren Vorrang. Bei einer Abgabe nach einem
+erfolgreichen Run vergleicht die Verteidigung zunächst nur finanzierte
+Installationsorte desselben Exemplars. Bei bekannter Zentralbewertung hat
+ein möglicher spielentscheidender Agendaverlust Vorrang. Danach folgt
+eine akut gefährdete Zentrale mit kürzlich erfolgreichem Zugriff und
+weiterhin erreichbaren Agendapunkten. Innerhalb derselben Stufe bleiben
+Zentralzuordnung und Fortwert maßgeblich. Die Abgabe garantiert weder
+einen Zugriffsstopp noch eine Markierung.
+
+Bei „Zoll oder Zunder“ muss nach
+Installation und Rezzen der Abgabe auch die bekannte Zugriffszahlung
+finanziert sein. In umgekehrter Reihenfolge darf eine bezahlbare Falle zu
+einer aktiven Abgabe gelegt werden, sofern nur Upgrades im Fort liegen und
+der Platz nicht für eine Wertung reserviert ist. Die Einschätzung der
+Erreichbarkeit bleibt maßgeblich.
 
 Bei „Zoll oder Zunder“ kann ein öffentlicher Run im vorigen Runnerzug eine
 finanzierte Falle mit sichtbarem Ziel aufwerten. Für eine noch unbekannte
@@ -2527,6 +2554,15 @@ Alle aktiven Empfänger verwenden die neu berechneten Engine-Werte. Bei
 unbekannter Wirkung entsteht kein Schutzgewinn. Bezahlte Vorbereitung und
 Intervention im laufenden Run behalten ihre eigenen Kosten- und Pfadprüfungen.
 
+Bei der Vorbereitung einer Servicebucht außerhalb eines Runs kommt das
+Ersatzteil innen hinzu. Defense vergleicht die bisherige Schicht an Position
+i mit der Schicht an Position i + 1. Nur bei gleicher Instanz und gleichem
+Rez-Status darf ein unverändertes inaktives ICE auf beiden Pfaden inaktiv
+bleiben. Die Engine liefert die neuen Werte aller aktiven Schichten. Diese
+Annahme gilt weder für die Entscheidung im laufenden Run noch für andere
+Umbauten. Der native Test in `ice-reserve.native.test.ts` verfolgt die
+Vorbereitung bis zum tatsächlichen Einbau und separaten Rez.
+
 ### Schutzbewertung wertungsbedingter ICE-Nachinstallation
 
 Die Familien `score_install_hq_ice_on_distinct_forts` und
@@ -3283,6 +3319,20 @@ Ihr Wert beschreibt eine begrenzte Suchmöglichkeit (`option_preservation`),
 keinen bereits gezogenen Blocker oder garantierten Schutzeffekt. Die Linie
 endet an der privaten Beobachtungsgrenze; erst danach wird neu geplant.
 Ein generischer Ziehbedarf erhält dabei keine erfundene Score-Bindung.
+
+Liegt für eine bereits installierte Agenda eine konkrete ICE-Suche vor,
+vergleicht Defense sie mit der aktuell angebotenen Vorbereitung einer
+inneren ICE-Reserve. Projekt, Schutzbedarf, Fort, Agenda und Zustandsversion
+müssen übereinstimmen. Die Vorbereitung erhält nur dann Vorrang vor der
+Suche, wenn ihre vollständige Engine-Quote einschließlich Bereitstellung,
+späterer Installation und Rezzen neben den reservierten Klicks und Credits
+finanzierbar ist. Für das Zugriffsrisiko des nächsten Runnerzugs verwenden
+Wertungsplan und Defense dieselben sichtbaren Vorbereitungsoptionen.
+Ungerezzte äußere Schichten zählen dabei nicht als bezahlter Schutz.
+Reine Mehrkosten für den Runner oder ein unklarer Ausgang reichen nicht.
+Dringendere Verteidigung und ein erforderlicher Ersatz für den Handabbau
+bleiben unberührt. Jeder weitere Schritt wird am neuen Angebot geprüft.
+Die spätere Installation bleibt bis zum tatsächlichen Run bedingt.
 
 Bei einer installierten Agenda vergleicht Defense die nach der Ziehaktion
 verbleibenden Klicks mit den festen Gesamtkosten der Wertung im selben Zug.
@@ -5579,6 +5629,19 @@ Karteninstanz, Zielserver und Sequenz. Ist eine Ambush-Installationsaktion
 sichtbar, aber der erforderliche Intent-/Signalvertrag fehlt, schlägt die
 Runtime als fehlende Planmodulabdeckung fail-closed fehl; sie erfindet weder
 einen Rollenplan noch eine generische Entwicklung.
+
+Die Versiegelte Lieferung bezieht die Zuordnung zur Fallenstrategie aus den
+Planungsannotationen der CardSpec. Der Zugriffseffekt und seine Zahlung
+stammen aus der Mechanik. `sealed-shipment.native.test.ts` prüft die freie
+Installationsentscheidung im Deck Zoll oder Zunder mit und ohne verfügbare
+Zahlung sowie die Folgeentscheidung beim kontrolliert ausgelösten Zugriff.
+Bei kostenpflichtigem Zugriff hält Ambush die von Defense bestätigten
+Rez-Kosten der Zentralen zusätzlich zur Wertungsreserve frei. Die Prüfung
+berücksichtigt den Abgang der Falle aus HQ. Zweckgebundene Installations-
+und Rez-Credits decken nur diesen Teil des Aufbaus. Bei vier reservierten
+Credits und zwei Credits Zugriffskosten bleibt die Installation mit fünf
+Credits legal, der Plan benötigt aber erst Finanzierung. Mit sechs Credits
+ist die gesamte Linie bezahlbar.
 
 Bei der gewöhnlichen Installation aus HQ berücksichtigt Ambush die vom
 Score-Owner reservierten Agenda-/Asset-Slots bereits bei der Zielwahl.

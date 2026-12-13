@@ -12,6 +12,7 @@ import {
   definitionHasActionIceRezSupport,
 } from "../defense/corp-defense-rez-support-facts";
 import { reusableScoreFort, termBudget } from "../../corp-deck-playbook";
+import { iceReserveProfile } from "../defense/ice-reserve";
 import { isQuotedCorpCounterBankInHq } from "../score/corp-counter-bank-score-plan";
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -197,11 +198,22 @@ export function corpHqOverflowResolutionSignal(
         .map((candidate) => ({
           candidate,
           priority: signal.value,
+          // An overflow install creates no stock. Spread equal, legal
+          // alternatives before stacking another copy in the same fort.
+          existingReserves: iceReserveProfile(candidate.sourceDefinitionId)
+            ? input.playerView.servers
+                .find((s) => candidateTargetIds(candidate).includes(s.id))!
+                .root.filter(
+                  (c) =>
+                    c.known && c.definitionId === candidate.sourceDefinitionId,
+                ).length
+            : 0,
         })),
     )
     .sort(
       (left, right) =>
         right.priority - left.priority ||
+        left.existingReserves - right.existingReserves ||
         technicalIdCompare(left.candidate.actionId, right.candidate.actionId),
     );
   if (admissible.length === 0) return undefined;
