@@ -2,7 +2,10 @@ import {
   corpStructuredIceSupportAssessment,
   corpSupportRetainsFundedIce,
 } from "./corp-structured-ice-support";
-import { additionalLeaseFits } from "./central-installment-budget";
+import {
+  additionalLeaseFits,
+  hasActiveCentralStop,
+} from "./central-installment-budget";
 import { corpIceRezReservePreparationAssessment } from "./ice-rez-reserve-preparation";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
@@ -11,10 +14,7 @@ import {
   type VisibleCard,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
-import {
-  currentCorpPlaybook,
-  termBudget,
-} from "../../corp-deck-playbook";
+import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
 import { actionHasConditionalDefenseFollowupQuotePayload } from "../../actions/conditional-defense-followup-quote";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
@@ -172,7 +172,20 @@ export function corpIceRezSupportOperationSignal(
     duration = quote.finalCredits;
     const available = input.playerView.own.credits - creditCost;
     const budget = termBudget(input, available, duration);
-    if (!additionalLeaseFits(input, serverId, available, duration, centralEvidence.threat==="terminal"))
+    if (
+      currentCorpPlaybook(input)?.reuseFinancedFort &&
+      hasActiveCentralStop(input, serverId)
+    )
+      return undefined;
+    if (
+      !additionalLeaseFits(
+        input,
+        serverId,
+        available,
+        duration,
+        centralEvidence.threat === "terminal",
+      )
+    )
       return undefined;
     // A previous access alone is not a reason to commit the last development
     // credit to a second lease once the agenda has left the central.

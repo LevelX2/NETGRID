@@ -376,6 +376,17 @@ export function prepareCorpTurnPlanner(params: {
   const offers = offersForHeads({
     input,
     heads,
+    pendingCentralInstalls: new Set(
+      domain?.defenseNeeds.flatMap((signal) =>
+        signal.kind === "generic" &&
+        signal.phase === "install_defense_support" &&
+        signal.immediateInstallSupport &&
+        signal.centralPressure &&
+        (signal.serverId === "rd" || signal.serverId === "hq")
+          ? (signal.actionIds ?? [])
+          : [],
+      ),
+    ),
     scoreProjects: domain?.scoreProjects ?? [],
     candidates: params.context.actionCandidates,
     urgentPriorityClass,
@@ -1725,6 +1736,7 @@ function creditObligationAfterHead(
 
 function offersForHeads(params: {
   input: AiDecisionInput;
+  pendingCentralInstalls: ReadonlySet<string>;
   scoreProjects: readonly CorpScoreProjectSignal[];
   heads: readonly TurnPlanningHeadCandidate[];
   candidates: readonly ActionSemanticCandidate[];
@@ -1806,7 +1818,15 @@ function offersForHeads(params: {
           : {}),
       });
       const groupKey = commutativeGroupKey(candidate);
-      const boundary = boundaryForCandidate(params.input, candidate, head);
+      const pendingCentralInstall =
+        head.moduleId === "corp.defend_servers" &&
+        params.pendingCentralInstalls.has(candidate.actionId);
+      const boundary = boundaryForCandidate(
+        params.input,
+        candidate,
+        head,
+        pendingCentralInstall,
+      );
       const boundaryMustBeImmediate =
         boundary !== undefined &&
         head.moduleId === "corp.hand_and_agenda_management";
@@ -2023,7 +2043,8 @@ function highestUrgentPriorityClass(
 function boundaryForCandidate(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
-  head?: TurnPlanningHeadCandidate,
+  head: TurnPlanningHeadCandidate,
+  pendingCentralInstall: boolean,
 ): BoundaryActionAssessment | undefined {
   if (head && isExactScoreRootHead(head)) {
     const scoreBoundary = scoreMilestoneBoundary(input, candidate);
@@ -2039,6 +2060,17 @@ function boundaryForCandidate(
       input.playerView.own.clicks - (candidate.costProfile.clickCost ?? 0),
     ),
   };
+  if (pendingCentralInstall) {
+    return assessTurnObservationBoundary({
+      boundaryKind: "projection_not_supported",
+      remainingActionCapacity,
+      residualTurnValueBasis: "remaining_capacity",
+      immediateOutcomeCodes: ["central_ice_installed"],
+      uncertainty: [
+        { code: "installed_target_requires_current_rez_support_quote" },
+      ],
+    });
+  }
   if (head?.moduleId === "corp.complete_turn") {
     return assessTurnObservationBoundary({
       boundaryKind: "engine_continuation",

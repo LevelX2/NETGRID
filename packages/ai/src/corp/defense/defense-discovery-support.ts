@@ -1,3 +1,4 @@
+import { currentCorpPlaybook } from "../../corp-deck-playbook";
 import { hasActiveCentralStop } from "./central-installment-budget";
 import { isRemoteServerId } from "@netgrid/shared";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -191,7 +192,7 @@ function corpTerminalServerRezReserveSignals(
   const server = input.playerView.servers.find(
     (candidate) => candidate.id === serverId,
   );
-  if (!server || (server.ice.some(c=>c.rezzed && c.counters?.term) &&
+  if (!server || ((server.ice.some(c=>c.rezzed && c.counters?.term) || currentCorpPlaybook(input)?.reuseFinancedFort) &&
       hasActiveCentralStop(input,serverId))) return [];
   const storedRestrictedCredits = Math.max(
     0,

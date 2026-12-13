@@ -6109,6 +6109,15 @@ bleibt der Platz frei. Bereits angelegte Marken behalten ihre eigenen
 Auszahlungs- und Transferwege. Ein Einbau allein zum Abbau des
 Handüberhangs darf die gedeckte Rate des leeren Forts nicht verbrauchen.
 
+Bei der geprüften Panzer-Liste vergleicht Defense das erste ICE vor
+einer akut angegriffenen Zentrale mit dem Mietkauf vor der anderen.
+Ein zugängliches Agendaziel hat Vorrang vor einem früheren Zugriff
+ohne aktuellen Punktverlust, sofern keine andere Zentrale unmittelbar
+spielentscheidend ist. Bei unbekannter Passage darf die Planung die
+Verteilung identischer ICE mit derselben Rate vergleichen. Sie behauptet
+dabei keinen sicheren Stopp. Ein bereits aktiver, nachweislicher Stopp
+braucht keine weitere langfristige Finanzierung für die gleiche Gefahr.
+
 Die Verteidigung vergleicht bei einem weiteren Mietkauf die laufenden
 Zahlungen mit den nächsten beiden verfügbaren Aktionsbudgets. Nur bereits
 gewertete wiederholbare Einnahmen zählen zusätzlich zum Basiseinkommen.

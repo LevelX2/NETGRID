@@ -26,7 +26,7 @@ import { assessCorpScoreProtection } from "../../runtime/corp-score-protection-a
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import { boundOperationFreeRezQuote } from "./corp-defense-rez-support-facts";
 
-function blocksPublicRig(
+export function blocksPublicRig(
   input: AiDecisionInput,
   ice: VisibleCard,
   quote: VisibleEffectiveIceRunQuote,
@@ -66,7 +66,7 @@ function blocksPublicRig(
   );
 }
 
-function freeOpeningAction(input: AiDecisionInput, action: LegalAction) {
+export function freeOpeningAction(input: AiDecisionInput, action: LegalAction) {
   return (
     actionMatchesCurrentDecision(input, action) &&
     !action.choiceRequirements?.length &&
