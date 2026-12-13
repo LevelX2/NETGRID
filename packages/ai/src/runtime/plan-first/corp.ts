@@ -1,0 +1,662 @@
+import { turnKey } from "../runtime-identifiers";
+import { candidateTargetIds } from "../../actions/action-candidate-facts";
+import {
+  candidateIsVisibleCorpIceInstall,
+  candidateIsVisibleCorpAgendaInstall,
+  isCorpInstallServerId,
+  visibleKnownCardType,
+} from "../visible-action-facts";
+import {
+  corpCandidateIsImmediateRootRezEconomySource,
+  corpOpenEconomyPlanOwnsAction,
+} from "../../corp/economy/economy-signals";
+import {
+  corpCandidateIsScoreAccelerationSupport,
+  corpRemoteCreationLockRemovalAction,
+  corpScoreProjectAssessmentIsUnknown,
+  corpScoreProjectId,
+  corpScoredAgendaRevealWithoutPurposeDispositionEvidence,
+  corpScoreAccelerationSetupBinding,
+} from "../../corp/score/score-project-signals";
+import { corpCandidateProjectsCardDraw } from "../corp-draw-action-facts";
+import {
+  corpConditionalRezSupportWithoutCurrentRouteEvidence,
+  corpRunDefenseAbilityAssessment,
+} from "../../corp/defense/defense-run-response";
+import {
+  corpDefenseSignalOwnsAction,
+  CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+} from "../../corp/defense/defense-discovery-support";
+import {
+  corpDefenseMaterializedActionIds,
+  corpDefenseActionDispositions,
+} from "../../corp/defense/defense-plan-module";
+import { corpDefensiveUpgradePlacement } from "../../corp/defense/defense-install-discovery";
+import {
+  corpDefinitionSupportsPunishPlan,
+  corpConditionalPunishTagSourceHasNoVisiblePayoff,
+  corpPunishQuoteRequestExists,
+  punishSignals,
+} from "../../corp/punish/punish-signals";
+import {
+  corpDrawCandidatePreservesHandCapacity,
+  corpExactOverflowHandConversionPlanOwnsCandidate,
+  corpHqOverflowReservedScoreServerDispositionEvidence,
+  corpHandSignalMatchesCandidate,
+} from "../../corp/hand-management/hand-overflow";
+import {
+  corpEmptyRdDrawOperationDispositionEvidence,
+  buildCorpHandManagementSignals,
+} from "../../corp/hand-management/hand-development-signals";
+import {
+  type CorpActionDispositionContributorFacts,
+  collectCorpActionDispositions,
+} from "../../plans/corp-action-disposition-contributors";
+import type { AiDecisionInput } from "@netgrid/shared";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
+import type { DiscardKeepScorer } from "../discard-choice-selection";
+import type { PlanSchedulerContext } from "../../plans/plan-scheduler";
+import { bindCurrentCorpHandArchiveSemantics } from "../../actions/corp-hand-archive-facts";
+import { visibleOwnCardByInstanceId } from "../runner-action-source-facts";
+import { corpHandArchivePreparationSignals } from "../../corp/hand-management/hand-archive-preparation";
+import {
+  corpHandArchiveFunctionSignals,
+  corpHandArchiveChoiceSignal,
+} from "../../corp/hand-management/hand-archive-owner";
+import {
+  hqUpgradeActivationSignals,
+  hqUpgradeChoiceSignal,
+} from "../../corp/hand-management/hq-upgrade-install";
+import {
+  upgradeExchangeSearchSignals,
+  upgradeExchangeChoiceSignal,
+} from "../../corp/hand-management/upgrade-exchange";
+import { prepareCorpHandInventoryFacts } from "../../corp/hand-management/hand-inventory-facts";
+import {
+  corpHandDomainRouteClaims,
+  arbitrateCorpHandConversionBeforeDraw,
+} from "../../corp/hand-management/hand-draw-arbitration";
+import { corpUniqueCleanupSignal } from "../../corp/hand-management/unique-cleanup";
+import { corpHqRetainPaymentSignal } from "../../corp/hand-management/hq-retain-payment-choice";
+import { corpPrintedDrawChoiceSignal } from "../../corp/hand-management/printed-draw-choice";
+import { corpScoreBuildChoiceSignal } from "../../corp/hand-management/score-draw-or-install";
+import { corpRdReorderChoiceSignal } from "../../corp/hand-management/rd-reorder-choice";
+import { corpOptionalStartDrawSignal } from "../../corp/hand-management/hand-start-draw";
+import {
+  corpStrategicPlanningGroupDrawChoiceSignal,
+  corpCorporateShuffleHqChoiceSignal,
+  corpDiscardWindowSignal,
+} from "../../corp/hand-management/hand-choice-bindings";
+import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
+import {
+  withCorpHostedBankRestTurnDevelopment,
+  corpEconomyFundingActionIds,
+  buildCorpEconomySignals,
+} from "../../corp/economy/economy-discovery";
+import {
+  type TransientPlanSignal,
+  TRANSIENT_PLAN_SIGNAL_SCHEMA_VERSION,
+} from "../../plans/transient-plan-signals";
+import { corpScorePlanTarget } from "../../corp/score/score-plan-module";
+import { corpPunishCampaignOwnsCandidate } from "../../corp/punish/punish-plan-support";
+import {
+  prepareCorpDefenseDiscovery,
+  buildCorpDefenseProtectionSignals,
+  buildCorpDefenseNeeds,
+} from "../../corp/defense/defense-discovery";
+import { corpScorelineFeasibilityForDecisionInput } from "../corp-scoreline-feasibility";
+import {
+  discoverCorpDirectScoreProjects,
+  reconcileCorpScoreProjects,
+} from "../../corp/score/score-discovery";
+import { buildCorpAmbushPlanSignals } from "../../corp/ambush/corp-ambush-plan-signals";
+import { corpScoreProjectReservesSlotAfterCampaign } from "../corp-scoreline/score-hand-support";
+import { corpStartRunRedirectDefenseChoiceSignal } from "../../corp/defense/start-run-redirect-choice";
+import { corpClassicDeflectorDefenseChoiceSignal } from "../../corp/defense/defense-choice-signals";
+import { buildCorpScoringRemoteDiscovery } from "../../corp/scoring-remote/scoring-remote-discovery";
+import { corpAvailableRemoteRezCredits } from "../../corp/defense/corp-defense-remote-rez-budget";
+import { uniqueBy } from "../collection";
+import { buildCorpVirusPressureSignals } from "../../corp/virus-pressure/virus-pressure-signals";
+import { maintenanceReceiverSupports } from "../../corp/defense/maintenance-current-head";
+import { maintenancePreparationSignal } from "../../corp/defense/maintenance-preparation";
+import { scoreNormalAdvanceChoiceSignals } from "../../corp/score/score-normal-advance-choice";
+import { ambushNormalAdvanceChoiceSignals } from "../../corp/ambush/ambush-normal-advance-choice";
+import { economyNormalAdvanceChoiceSignals } from "../../corp/economy/economy-normal-advance-choice";
+import { scorePaidAdvancementChoiceSignals } from "../../corp/score/score-paid-advancement-choice";
+import { corpPunishHandDrawSignals } from "../../corp/hand-management/hand-punish-draw";
+
+const CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS = {
+  turnKey,
+  candidateTargetIds,
+  candidateIsVisibleCorpIceInstall,
+  candidateIsVisibleCorpAgendaInstall,
+  isCorpInstallServerId,
+  corpCandidateIsImmediateRootRezEconomySource,
+  corpCandidateIsScoreAccelerationSupport,
+  corpCandidateProjectsCardDraw,
+  corpConditionalRezSupportWithoutCurrentRouteEvidence,
+  corpDefenseSignalOwnsAction,
+  corpDefenseMaterializedActionIds,
+  corpDefensiveUpgradePlacement,
+  corpDefinitionSupportsPunishPlan,
+  corpConditionalPunishTagSourceHasNoVisiblePayoff,
+  corpPunishQuoteRequestExists,
+  corpDrawCandidatePreservesHandCapacity,
+  corpEmptyRdDrawOperationDispositionEvidence,
+  corpExactExecutableNonEconomyPlanOwnsAction,
+  corpExactOverflowHandConversionPlanOwnsCandidate,
+  corpHqOverflowReservedScoreServerDispositionEvidence,
+  corpHandSignalMatchesCandidate,
+  corpOpenEconomyPlanOwnsAction,
+  corpRemoteCreationLockRemovalAction,
+  corpRunDefenseAbilityAssessment,
+  corpScoreProjectAssessmentIsUnknown,
+  corpScoreProjectId,
+  corpScoredAgendaRevealWithoutPurposeDispositionEvidence,
+  visibleKnownCardType,
+  defenseDomainSignalFacts: CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+} satisfies CorpActionDispositionContributorFacts;
+
+export function corpContext(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  previous: ResidentPlanPortfolio | undefined,
+  discardKeepScore: DiscardKeepScorer | undefined,
+): PlanSchedulerContext {
+  const sourceBoundCandidates = bindCurrentCorpHandArchiveSemantics(
+    input,
+    candidates.map((candidate) => {
+      if (candidate.sourceDefinitionId || !candidate.sourceCardInstanceId) {
+        return candidate;
+      }
+      const visibleSource = visibleOwnCardByInstanceId(
+        input,
+        candidate.sourceCardInstanceId,
+      );
+      return visibleSource?.definitionId
+        ? { ...candidate, sourceDefinitionId: visibleSource.definitionId }
+        : candidate;
+    }),
+  );
+  const rawDomain = buildCorpDomain(input, sourceBoundCandidates, previous);
+  const discoveredDomain = {
+    ...rawDomain,
+    handManagement: [
+      ...corpHandArchivePreparationSignals(
+        input,
+        sourceBoundCandidates,
+        rawDomain.scoreProjects,
+        rawDomain.centralDefenseAllocation,
+      ),
+      ...corpHandArchiveFunctionSignals(
+        input,
+        sourceBoundCandidates,
+        rawDomain.ambushes,
+      ),
+      ...hqUpgradeActivationSignals(input, sourceBoundCandidates),
+      ...upgradeExchangeSearchSignals(input, sourceBoundCandidates),
+      ...rawDomain.handManagement,
+    ],
+  };
+  const inventoryFor = prepareCorpHandInventoryFacts(
+    input,
+    sourceBoundCandidates,
+  );
+  const preArbitrationHandFacts = inventoryFor(
+    corpHandDomainRouteClaims(discoveredDomain),
+    [],
+  );
+  const forcedHandChoiceSignal =
+    upgradeExchangeChoiceSignal(
+      input,
+      sourceBoundCandidates,
+      rawDomain.scoreProjects,
+      rawDomain.centralDefenseAllocation,
+    ) ??
+    corpUniqueCleanupSignal(input, sourceBoundCandidates) ??
+    corpHqRetainPaymentSignal(input, sourceBoundCandidates, discardKeepScore) ??
+    hqUpgradeChoiceSignal(
+      input,
+      sourceBoundCandidates,
+      rawDomain.scoreProjects,
+      rawDomain.centralDefenseAllocation,
+    ) ??
+    corpPrintedDrawChoiceSignal(input, sourceBoundCandidates) ??
+    corpScoreBuildChoiceSignal(input, sourceBoundCandidates) ??
+    corpHandArchiveChoiceSignal(
+      input,
+      sourceBoundCandidates,
+      discardKeepScore,
+      preArbitrationHandFacts,
+    ) ??
+    corpRdReorderChoiceSignal(input, sourceBoundCandidates, discardKeepScore) ??
+    corpOptionalStartDrawSignal(input, sourceBoundCandidates) ??
+    corpStrategicPlanningGroupDrawChoiceSignal(
+      input,
+      sourceBoundCandidates,
+      discardKeepScore,
+    ) ??
+    corpCorporateShuffleHqChoiceSignal(
+      input,
+      sourceBoundCandidates,
+      discardKeepScore,
+    ) ??
+    corpDiscardWindowSignal(
+      input,
+      sourceBoundCandidates,
+      discardKeepScore,
+      discoveredDomain,
+      preArbitrationHandFacts,
+    );
+  const baseDomain: CorpPlanDomain = forcedHandChoiceSignal
+    ? {
+        ...discoveredDomain,
+        handManagement: [
+          forcedHandChoiceSignal,
+          ...discoveredDomain.handManagement,
+        ],
+      }
+    : discoveredDomain;
+  const drawAdmittedDomain = arbitrateCorpHandConversionBeforeDraw(
+    input,
+    sourceBoundCandidates,
+    baseDomain,
+    preArbitrationHandFacts,
+  );
+  const arbitratedDomain = withCorpHostedBankRestTurnDevelopment(
+    input,
+    sourceBoundCandidates,
+    drawAdmittedDomain,
+    baseDomain.defenseNeeds,
+  );
+  const actionDispositions = collectCorpActionDispositions(
+    input,
+    sourceBoundCandidates,
+    arbitratedDomain,
+    CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS,
+  );
+  const handInventoryFacts = inventoryFor(
+    corpHandDomainRouteClaims(arbitratedDomain),
+    actionDispositions,
+  );
+  const domain: CorpPlanDomain = { ...arbitratedDomain, handInventoryFacts };
+  return {
+    input,
+    actionCandidates: sourceBoundCandidates,
+    actionDispositions,
+    transientSignals: corpTransientPlanSignals(input, domain),
+    turnKey: turnKey(input),
+    domain,
+  };
+}
+
+function corpTransientPlanSignals(
+  input: AiDecisionInput,
+  domain: CorpPlanDomain,
+): TransientPlanSignal[] {
+  return domain.scoreProjects.map((project) => ({
+    schemaVersion: TRANSIENT_PLAN_SIGNAL_SCHEMA_VERSION,
+    signalId:
+      project.phase === "select_agenda"
+        ? `corp-score-material:${project.projectId}`
+        : `corp-score:${project.projectId}`,
+    side: "corp",
+    observedAtStateVersion: input.playerView.stateVersion,
+    planModuleId: "corp.score_agenda",
+    planDedupeKey: project.projectId,
+    kind: "goal",
+    scope:
+      project.phase === "select_agenda" ||
+      project.terminalScore ||
+      project.sameTurnCloseout ||
+      project.deadlinePressure
+        ? "tactical"
+        : "strategic",
+    evidenceCode: project.evidenceCode,
+    guarantee: project.terminalScore
+      ? "visible_state_forced"
+      : "robust_but_reactive",
+    target: corpScorePlanTarget(project),
+  }));
+}
+
+function corpExactExecutableNonEconomyPlanOwnsAction(
+  domain: CorpPlanDomain,
+  candidate: ActionSemanticCandidate,
+): boolean {
+  return (
+    domain.virusPressure.some(
+      (signal) =>
+        signal.purgeUseful &&
+        signal.stateVersion === candidate.stateVersion &&
+        signal.actionId === candidate.actionId,
+    ) ||
+    domain.defenseNeeds.some((signal) =>
+      corpDefenseSignalOwnsAction(signal, candidate.actionId),
+    ) ||
+    domain.scoreProjects.some(
+      (signal) =>
+        signal.feasible &&
+        signal.actionIds?.includes(candidate.actionId) === true,
+    ) ||
+    domain.handManagement.some(
+      (signal) =>
+        signal.routeAllowed !== false &&
+        corpHandSignalMatchesCandidate(signal, candidate),
+    ) ||
+    domain.ambushes.some((signal) =>
+      signal.actionIds.includes(candidate.actionId),
+    ) ||
+    domain.punishCampaigns.some(
+      (signal) =>
+        signal.feasible && corpPunishCampaignOwnsCandidate(signal, candidate),
+    )
+  );
+}
+
+function buildCorpDomain(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  previous: ResidentPlanPortfolio | undefined,
+): CorpPlanDomain {
+  const {
+    centralDefenseAllocation,
+    residentDrawAttempt,
+    eventDrawAttempted,
+    currentTurnKey,
+    defenseDrawAttemptConsumed,
+    consumedDefenseDrawSignals,
+    agendaPurgeDefenseChoice,
+    centralDefenseHqHoldCadence,
+    centralDefenseHqHoldSelection,
+  } = prepareCorpDefenseDiscovery({ input, previous, candidates });
+  const scorelineFeasibility = corpScorelineFeasibilityForDecisionInput(input);
+  const {
+    directScoreProjects,
+    nextTurnScoreContinuationProjects,
+    recentlyCompromisedRemoteIds,
+    residentScoreDefenseBinding,
+    residentScoreAgendaInstanceId,
+    residentProjectIdentities,
+  } = discoverCorpDirectScoreProjects({
+    input,
+    candidates,
+    previous,
+    scorelineFeasibility,
+    centralDefenseAllocation,
+  });
+  const proposedAmbushes = buildCorpAmbushPlanSignals({
+    reservedScoreCredits: Math.max(
+      0,
+      ...directScoreProjects.map(
+        (project) =>
+          project.continuationReserve?.requiredCreditsBeforeNextCorpTurn ?? 0,
+      ),
+    ),
+    reservedScoreServerIds: new Set(
+      directScoreProjects.flatMap((project) =>
+        project.serverId &&
+        project.serverId !== "new_remote" &&
+        corpScoreProjectReservesSlotAfterCampaign(input, project)
+          ? [project.serverId]
+          : [],
+      ),
+    ),
+    input,
+    candidates,
+    previous,
+  });
+  const {
+    requiredScoreCreditFloor,
+    scoreProjects: initialScoreProjects,
+    deferredLastClickScoreProject: initialDeferredLastClickScoreProject,
+    exactLastClickLiquidityHeadAvailable,
+    ownAgendas,
+  } = reconcileCorpScoreProjects({
+    input,
+    candidates,
+    proposedAmbushes,
+    directScoreProjects,
+    nextTurnScoreContinuationProjects,
+    recentlyCompromisedRemoteIds,
+    residentScoreDefenseBinding,
+    residentScoreAgendaInstanceId,
+    residentProjectIdentities,
+    centralDefenseAllocation,
+    previous,
+  });
+  const redirectChoiceSignal =
+    input.playerView.pendingChoice?.source.startsWith(
+      "corp.start_of_run_redirect:",
+    )
+      ? corpStartRunRedirectDefenseChoiceSignal
+      : corpClassicDeflectorDefenseChoiceSignal;
+  const runRedirectDefenseChoice = redirectChoiceSignal(
+    input,
+    candidates,
+    centralDefenseAllocation,
+    requiredScoreCreditFloor,
+  );
+  const scoreOwnedAgendaInstallInstanceIds = new Set(
+    initialScoreProjects.flatMap((project) =>
+      project.feasible &&
+      project.phase === "install_agenda" &&
+      project.agendaInstanceId
+        ? [project.agendaInstanceId]
+        : [],
+    ),
+  );
+  const ambushes: CorpPlanDomain["ambushes"] = proposedAmbushes.filter(
+    (signal) =>
+      !scoreOwnedAgendaInstallInstanceIds.has(signal.sourceInstanceId),
+  );
+  const {
+    scoreProjects,
+    terminalRezReserveSignals,
+    exactScoreProtectionInstallActionIds,
+    selectedScoreProtectionSignals,
+    scorePlanPrecedesRedundantCapacityDefense,
+    scoreProtectionProjects,
+    exactExecutableScoreProjectAvailable,
+    defenseDrawSignals,
+  } = buildCorpDefenseProtectionSignals({
+    scoreProjects: initialScoreProjects,
+    input,
+    residentScoreAgendaInstanceId,
+    candidates,
+    centralDefenseAllocation,
+    previous,
+    residentDrawAttempt,
+    eventDrawAttempted,
+    currentTurnKey,
+    defenseDrawAttemptConsumed,
+  });
+  const deferredLastClickScoreProject = scoreProjects.find(
+    (project) =>
+      project.projectId === initialDeferredLastClickScoreProject?.projectId,
+  );
+  const remoteProjects = buildCorpScoringRemoteDiscovery({
+    input,
+    previous,
+    scoreProjects,
+    ambushes,
+    availableRemoteRezCredits: corpAvailableRemoteRezCredits(input),
+  });
+  let { defenseNeeds } = buildCorpDefenseNeeds({
+    input,
+    terminalRezReserveSignals,
+    candidates,
+    scoreProjects,
+    centralDefenseAllocation,
+    exactScoreProtectionInstallActionIds,
+    remoteProjects,
+    deferredLastClickScoreProject,
+    exactLastClickLiquidityHeadAvailable,
+    selectedScoreProtectionSignals,
+    scorePlanPrecedesRedundantCapacityDefense,
+    scoreProtectionProjects,
+    exactExecutableScoreProjectAvailable,
+    ambushes,
+    defenseDrawSignals,
+    consumedDefenseDrawSignals,
+    agendaPurgeDefenseChoice,
+    runRedirectDefenseChoice,
+  });
+  const { immediateFundingActionIds, terminalFundingActionIds } =
+    corpEconomyFundingActionIds(input, candidates);
+  const punishCampaigns = uniqueBy(
+    punishSignals(
+      input,
+      candidates,
+      scorelineFeasibility,
+      previous,
+      scoreProjects,
+    ),
+    (signal) => signal.campaignId,
+  );
+  const economyNeeds = buildCorpEconomySignals({
+    input,
+    candidates,
+    scoreProjects,
+    defenseNeeds,
+    centralDefenseAllocation,
+    remoteProjects,
+    ambushes,
+    punishCampaigns,
+    immediateFundingActionIds,
+    terminalFundingActionIds,
+    previous,
+    currentTurnKey,
+    deferredLastClickScoreProject,
+  });
+  const virusPressure = buildCorpVirusPressureSignals(input);
+  // Recipient support must be an existing current route from the complete
+  // ordinary domains, never another Maintenance head witnessing itself.
+  const receiverSupports = maintenanceReceiverSupports(input, {
+    defenseNeeds,
+    economyNeeds,
+  });
+  defenseNeeds = [
+    ...defenseNeeds,
+    ...candidates.flatMap((candidate) => {
+      const signal = maintenancePreparationSignal(
+        input,
+        candidate,
+        scoreProjects,
+        centralDefenseAllocation,
+        receiverSupports,
+      );
+      return signal ? [signal] : [];
+    }),
+  ];
+  const defenseManagedActionIds = new Set([
+    ...corpDefenseActionDispositions(
+      {
+        input,
+        actionCandidates: candidates,
+        turnKey: currentTurnKey,
+        domain: {
+          scoreProjects,
+          defenseNeeds,
+          economyNeeds,
+          centralDefenseAllocation,
+        },
+      },
+      defenseNeeds,
+      centralDefenseAllocation,
+    ).map((disposition) => disposition.actionId),
+    ...defenseNeeds.flatMap((signal) =>
+      signal.kind === "generic" && signal.phase === "activate_run_defense"
+        ? (signal.actionIds ?? [])
+        : [],
+    ),
+  ]);
+  const scoreSetupBinding = corpScoreAccelerationSetupBinding(
+    input,
+    candidates,
+    scoreProjects,
+  );
+  if (scoreSetupBinding) {
+    scoreSetupBinding.parent.setupNeed = scoreSetupBinding.setupNeed;
+  }
+  const handManagement = buildCorpHandManagementSignals(
+    input,
+    candidates,
+    ownAgendas,
+    economyNeeds,
+    defenseManagedActionIds,
+    scoreSetupBinding,
+    scoreProjects,
+    previous,
+    (candidate) =>
+      corpDefensiveUpgradePlacement(input, candidate, scoreProjects) !==
+      undefined,
+  );
+  const advanceRewards = {
+    score: scoreNormalAdvanceChoiceSignals(
+      input,
+      candidates,
+      scoreProjects,
+      previous,
+    ),
+    ambush: ambushNormalAdvanceChoiceSignals(
+      input,
+      candidates,
+      scoreProjects,
+      previous,
+    ),
+    economy: economyNormalAdvanceChoiceSignals(
+      input,
+      candidates,
+      scoreProjects,
+      previous,
+    ),
+  };
+  const paidAdvancement = scorePaidAdvancementChoiceSignals(
+    input,
+    candidates,
+    previous,
+  );
+  return {
+    scoreProjects: [
+      ...paidAdvancement,
+      ...scoreProjects.filter(
+        (project) =>
+          ![...paidAdvancement, ...advanceRewards.score].some(
+            (reward) => reward.projectId === project.projectId,
+          ),
+      ),
+      ...advanceRewards.score,
+    ],
+    remoteProjects,
+    defenseNeeds,
+    centralDefenseAllocation,
+    centralDefenseHqHoldCadence,
+    ...(centralDefenseHqHoldSelection ? { centralDefenseHqHoldSelection } : {}),
+    economyNeeds: [
+      ...economyNeeds.filter(
+        (need) =>
+          !advanceRewards.economy.some(
+            (reward) => reward.needId === need.needId,
+          ),
+      ),
+      ...advanceRewards.economy,
+    ],
+    virusPressure,
+    punishCampaigns,
+    ambushes: [
+      ...ambushes.filter(
+        (ambush) =>
+          !advanceRewards.ambush.some(
+            (reward) => reward.ambushId === ambush.ambushId,
+          ),
+      ),
+      ...advanceRewards.ambush,
+    ],
+    handManagement: [
+      ...handManagement,
+      ...corpPunishHandDrawSignals(input, punishCampaigns),
+    ],
+  };
+}

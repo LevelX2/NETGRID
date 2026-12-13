@@ -1858,7 +1858,7 @@ Abwurf- oder Retentionsbewertung. Ein Draw bei voller Hand trägt die
 vorhandenen Kosten und Risiken aus Handkapazität, Abwurf und konkreter
 Planoption durch die jeweilige Zulassung.
 [Inventarfakten](../../../packages/ai/src/corp/hand-management/hand-inventory-facts.ts)
-· [Corp-Kontext](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
+· [Corp-Kontext](../../../packages/ai/src/runtime/plan-first/corp.ts)
 · [Corp-TurnPlanner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
 · [Abwurfauswahl](../../../packages/ai/src/runtime/corp-discard-choice-selection.ts)
 

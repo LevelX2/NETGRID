@@ -871,7 +871,7 @@ describe("AI module boundaries", () => {
       "ai-runtime-public-entrypoints.ts",
       "known-central-access-payoff.ts",
       "known-remote-access-payoff.ts",
-      "runner-run-target-evaluation.ts",
+      "run-target/payoffs.ts",
       "plans/tactical-plan-runner-plans.ts",
       "runtime/runner-known-access-payoff-context.ts",
     ]);
