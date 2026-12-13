@@ -1,5 +1,14 @@
 # Netrunner-Quellen
 
+Die [NETGRID-Spoilerlisten](../spoiler/README.md) enthalten alle Karten der
+sechs Sets einschließlich der noch offenen Karten aus [Chrysalid Matrix](../spoiler/chrysalid-matrix.md)
+und [Repeat Intrusion Patterns](../spoiler/repeat-intrusion-patterns.md).
+Die historischen Listen stehen hier
+getrennt nach [Originalset Korp](Corpspoiler%201.0.txt),
+[Originalset Runner](Runnerspoiler%201.0.txt), [Proteus](Proteusspoiler.txt),
+[Classic](Classicspoiler.txt) und
+[Silent Impact](Classic_Silent_Impact_v2.2b_Ergaenzungsspoiler.txt).
+
 Die lesbaren Spoiler und Regelquellen in diesem Verzeichnis ergänzen die
 aktuellen CardSpecs. Für bereits umgesetzte Karten führen die aktuellen
 CardSpecs Regeln und Werte.
