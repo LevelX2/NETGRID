@@ -21,7 +21,7 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 it.each(["de", "en", "fr"] as const)(
-  "shows native replacement, decline, empty HQ and completion in %s to both sides",
+  "filters intermediate steps and formats all access replacement stages in %s for both sides",
   (locale) => {
     const translate = createTranslator({
       locale,
@@ -60,21 +60,25 @@ it.each(["de", "en", "fr"] as const)(
     ] as const) {
       for (const side of ["corp", "runner"] as const) {
         const event = toPublicEventForSide(state.eventLog.at(-1)!, side);
-        expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+        const intermediate = state === opened || state === accepted;
+        expect(shouldSuppressChronicleEventItem(event)).toBe(intermediate);
         const item = formatChronicleEvent(event, side, {
           translate,
           cardPresentationsById: titles,
         });
         expect(item.title).toContain(titles[698]!.title);
-        expect(item.title).toContain(translate("server.archives"));
+        if (intermediate)
+          expect(item.title).toContain(translate("server.archives"));
+        else expect(item.title).not.toContain(translate("server.archives"));
         if (
           key !== "privateLookReplacementOffered" &&
           key !== "privateLookReplacementDeclined"
         ) {
           expect(item.title).toContain("HQ");
-          expect(item.title).toContain(
-            String(state.eventLog.at(-1)!.publicPayload.privateLookCount),
-          );
+          if (state !== empty)
+            expect(item.title).toContain(
+              String(event.publicPayload.privateLookCount),
+            );
         }
         expect(item.title).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action performed|Choice resolved/,
