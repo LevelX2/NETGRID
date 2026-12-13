@@ -10,6 +10,7 @@ export type RunnerExposeInformationSignal = {
   sourceDefinitionId?: number;
   targetIceInstanceId?: string;
   targetPositionKeys?: string[];
+  archivesInspection?: true;
   phase:
     | "expose_unknown_ice"
     | "decline_known_ice"

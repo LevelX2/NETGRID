@@ -1,3 +1,7 @@
+import {
+  archivesInspectionOpportunity,
+  isArchivesHqInspection,
+} from "../../run-analysis/runner-archives-hq-inspection";
 import { runnerInstalledExposureChoiceSignal } from "./expose-installed-choice-plan";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { currentRunnerInformationRepairFacts } from "../../actions/runner-information-repair-facts";
@@ -163,23 +167,41 @@ function runnerProactiveExposeInformationSignals(
         ),
       )
       .map((c) => c.actionId);
-    const targetPositions = activation
-      ? unknownIcePositions.filter(
-          (p) =>
-            p.serverId === action?.payload?.targetServerId &&
-            p.index === action.payload?.targetIceIndex,
-        )
-      : guide
-        ? unknownOutermostPositions
-        : multiExpose
-          ? opportunity.unseenPositions
-          : unknownIcePositions;
-    const admissible = targetPositions.length > 0;
+    const inspection =
+      installTool && isArchivesHqInspection(candidate.sourceDefinitionId!);
+    const unknownHq = inspection
+      ? archivesInspectionOpportunity(input)
+      : undefined;
+    const targetPositions = inspection
+      ? []
+      : activation
+        ? unknownIcePositions.filter(
+            (p) =>
+              p.serverId === action?.payload?.targetServerId &&
+              p.index === action.payload?.targetIceIndex,
+          )
+        : guide
+          ? unknownOutermostPositions
+          : multiExpose
+            ? opportunity.unseenPositions
+            : unknownIcePositions;
+    const admissible = inspection
+      ? unknownHq !== undefined &&
+        input.playerView.servers.some(
+          (s) => s.id === "archives" && s.ice.length === 0,
+        ) &&
+        input.legalActions.some(
+          (a) => a.type === "start_run" && a.payload?.serverId === "archives",
+        ) &&
+        typeof candidate.costProfile.clickCost === "number" &&
+        input.playerView.own.clicks > candidate.costProfile.clickCost
+      : targetPositions.length > 0;
     return {
       kind: "proactive" as const,
       informationId: `card:${candidate.sourceCardInstanceId}`,
       sourceCardInstanceId: candidate.sourceCardInstanceId!,
       sourceDefinitionId: candidate.sourceDefinitionId!,
+      ...(inspection ? { archivesInspection: true as const } : {}),
       targetPositionKeys: targetPositions.map(
         (position) => `${position.serverId}:${position.area}:${position.index}`,
       ),
@@ -204,13 +226,22 @@ function runnerProactiveExposeInformationSignals(
               .map((c) => c.actionId)
           : [],
       admissible,
-      evidenceCodes: [
-        admissible
-          ? "runner_expose_information_unknown_target_available"
-          : "runner_expose_information_no_unknown_target",
-        `runner_expose_information_unknown_targets:${targetPositions.length}`,
-        `runner_expose_information_source:${candidate.sourceCardInstanceId}`,
-      ],
+      evidenceCodes: inspection
+        ? [
+            admissible
+              ? "runner_archives_inspection_available"
+              : "runner_archives_inspection_not_prepared",
+            "runner_archives_inspection_unknown_hq:" + (unknownHq ?? 0),
+            "runner_expose_information_source:" +
+              candidate.sourceCardInstanceId,
+          ]
+        : [
+            admissible
+              ? "runner_expose_information_unknown_target_available"
+              : "runner_expose_information_no_unknown_target",
+            `runner_expose_information_unknown_targets:${targetPositions.length}`,
+            `runner_expose_information_source:${candidate.sourceCardInstanceId}`,
+          ],
     };
   });
 }
