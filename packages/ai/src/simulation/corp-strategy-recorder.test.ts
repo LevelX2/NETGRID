@@ -971,6 +971,7 @@ describe("same ICE for a central and a scoring remote", () => {
         },
       ],
       search: {
+        scoreSites: [],
         exclusions: [],
         selected: "cz",
         heads: [

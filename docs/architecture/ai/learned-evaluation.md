@@ -48,7 +48,8 @@ Der erste Vertrag für 2d.1 ist im Simulator erprobt. Die
 ist abgeschlossen. 2d.3 ist für die vier Kernmodule abgeschlossen.
 Der Simulator unterscheidet die beiden möglichen Wertungsorte und
 weist die Gründe für die 126 zuvor ungeklärten Einträge aus. In 2d.4
-folgt der Vergleich ganzer Folgen samt Kosten im nächsten Zug.
+sind die ersten vollständigen Folgen für zwei Wertungsorte verglichen.
+Als Nächstes folgen Kombinationen aus Verteidigung und Wertung.
 Die neue Messung steht bei 0 von 40
 Starts. Vor einer Verhaltensänderung die Reichweite der Schnittstelle
 an der unveränderten Referenz ermitteln. Die bisherigen acht Partien und
@@ -527,11 +528,27 @@ Fällen lässt sich keine Präferenz für ein Training ableiten.
 
 #### 2d.4. Einzelwege und Kombinationen
 
-Die Netwatch-Einsatzzentrale als Kontrolle für Folgekosten verwenden.
-Beide Wege enden vor der Runner-Reaktion mit gleichen Mitteln. Im
-Folgezug lässt der günstigere Weg einen Klick und einen Credit mehr
-übrig. Diese Differenz vor der Auswahl ausweisen und bei veränderter
-Lage nach der Runner-Reaktion neu prüfen. Die P3-Gegenprobe erhalten.
+**Erster Vergleich.** Die [Folgen für zwei Wertungsorte](corp-strategy-analysis.md#folgekosten-bis-zur-wertung)
+zeigen bei sieben Credits vor der Runner-Reaktion denselben Verbrauch.
+Mit Stadtnetz bleibt nach einer ungestörten Wertung ein zusätzlicher
+Klick und ein Credit. Nach einem Verlust von vier Credits reicht dieser
+Klick für die Finanzierung. Ohne Stadtnetz wertet die KI in der
+Gegenprobe erst nach einem weiteren Runner-Zug. Die P3-Kontrolle für
+Personalabbau bleibt erhalten.
+
+Mit vier Credits fällt die direkte Installation im günstigeren Fort
+bereits vor der Zugrestsuche aus. Der Finanzierungsbedarf geht noch
+von fünf Entwicklungen aus. Den ortsbezogenen Engine-Nachweis vor
+dieser Entscheidung mit der Schutzreserve abgleichen. Früheres Geld
+und spätere Wahlfreiheit getrennt berücksichtigen. Aus dem Vergleich
+folgt keine pauschale Bevorzugung eines Forts. Die Messung hat keinen
+Einfluss auf die Wahl.
+
+In den 149 unveränderten technischen Fenstern gab es vier mit zwei
+legalen bestehenden Wertungsorten für dieselbe Agenda (C1/65,
+C4/93–95). In keinem übernahm die Suche beide Entwicklungsprognosen.
+Die kontrollierten Verzweigungen belegen den Unterschied in den
+Folgen. Seine Häufigkeit bei freier Wahl bleibt offen.
 
 Den vorhandenen Planer eine günstige Verteidigung mit anschließender
 Wertung gegen einen stärkeren Schutz mit vertagter Wertung prüfen lassen.
@@ -900,6 +917,10 @@ aus Runner-Sicht neu entworfen werden.
   mit `pruefung.cjs` und `messung.json`. Der Abschluss steht unter
   `data/local/learned-evaluation/phase-2d3-corp-abschluss-20261213/Stand.md`
   mit dem Einzelabgleich in `ausgang.json` und `abschluss.json`.
+- **Erste Gegenprobe aus 2d.4** unter
+  `data/local/learned-evaluation/phase-2d4-corp-wertungsforts-20261213/Stand.md`
+  mit zwölf kontrollierten Verläufen in `messung.json` und der
+  Wiederholung der technischen Starts in `referenz.json`.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.
