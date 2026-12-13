@@ -60,8 +60,12 @@ einer Ziehaktion und mindestens zwei Basis-Credits darf der Zentralplan
 einmalig einen teureren Erkundungsrun prüfen. Dieselbe öffentliche Zugfolge
 begründet die bestehende begrenzte Handentwicklung. Die Prüfung gilt vor dem
 ersten Run des Zuges für einen direkt ausführbaren Basisrun auf HQ oder F&E
-mit genau einem unbekannten ICE, erfüllter Prerun-Reserve und ohne bekannte
-Pfadfolgen wie Tags. Nach den bekannten Kosten müssen die geschützte Reserve,
+mit genau einem unbekannten ICE und erfüllter Prerun-Reserve.
+Reine Tag-Effekte bleiben in der Gefahrenliste sichtbar. Sie sperren die
+Probe nur dann nicht, wenn der konkrete Pfad für jeden Effekt eine
+bezahlbare Abwehr verbucht und weder Tags noch andere offene Risiken des
+bekannten Wegs verbleiben. Gemischte Folgen und unvollständige Angaben
+bleiben gesperrt. Nach den bekannten Kosten müssen die geschützte Reserve,
 der Prerun-Bedarf und das Sättigungsziel der Economy weiter gedeckt sein.
 
 Die Zulassung `runner_central_surplus_probe` gehört zur konkreten Route.
@@ -69,7 +73,8 @@ Sie eröffnet keinen Finanzierungsauftrag und verspricht keinen Zugriff.
 Handpuffer, Schadensschutz, erneute Prüfung im Runfenster und die
 Zugriffskadenz bleiben verbindlich. Der native Test
 `surplus-probe.native.test.ts` variiert die verfügbare Liquidität und den
-vorherigen Zug bei derselben legalen Runaktion.
+vorherigen Zug bei derselben legalen Runaktion. Er verfolgt auch einen
+und zwei bezahlte Tag-Breaks bis zum Zugriff und prüft das Replay.
 
 Die geprüften Wartungsfenster-Listen verwenden `deck-tactics.ts`. Die KI
 prüft die Quell-ID, den versionierten Hash der Standardliste und die

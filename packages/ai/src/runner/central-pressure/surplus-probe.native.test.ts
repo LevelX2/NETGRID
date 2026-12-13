@@ -1,4 +1,9 @@
-import { applyChoice } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { runnerSurplusProbeHasCoveredTagPath } from "../../plans/runner-run-purpose";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import {
+  applyChoice,
+  putCorpIceCopyOnServer,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   applyAction,
   createGameAfterSetup,
@@ -130,33 +135,13 @@ function decide(state: GameState) {
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   return { action, plan: decision.decisionDebug?.planFirstDecision, decision };
 }
-it("spends surplus on a fresh central probe after a stalled turn", () => {
-  const state = position(28);
-  const { action, plan } = decide(state);
-  expect(action).toMatchObject({
-    type: "start_run",
-    payload: { serverId: "rd" },
-  });
-  expect(plan?.selectedPlan).toMatchObject({
-    moduleId: "runner.pressure_central",
-    evidenceCodes: expect.arrayContaining(["runner_central_surplus_probe"]),
-  });
-  const hq = getLegalActions(state, "runner").find(
-    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
-  )!;
-  expect(plan?.dispositions).toContainEqual(
-    expect.objectContaining({
-      actionId: hq.actionId,
-      ownerModuleId: "runner.pressure_central",
-    }),
-  );
-  expect(plan?.selectedStep?.planInstanceId).toBe(
-    plan?.selectedPlan?.instanceId,
-  );
+
+function executeProbe(state: GameState, action: LegalAction) {
   let current = apply(state, action).state;
+  let breaks = 0;
   let access = false,
     paid = false;
-  for (let n = 0; n < 24 && current.run && !access; n++) {
+  for (let n = 0; n < 36 && current.run && !access; n++) {
     if (current.activeSide === "corp") {
       current = current.pendingChoice
         ? applyChoice(current, "corp", "use")
@@ -180,13 +165,12 @@ it("spends surplus on a fresh central probe after a stalled turn", () => {
       expect(selected.plan?.selectedPlan?.moduleId).toBe(
         "runner.convert_run_window",
       );
+      breaks++;
       paid ||= current.runner.credits < before;
     }
     access = selected.action.type === "access_card";
   }
   expect({ paid, access }).toEqual({ paid: true, access: true });
-  // In this fixture the Corp boosts the known ICE but declines the other rez.
-  expect(current.runner.credits).toBe(state.runner.credits - 5);
   expect(validateGameState(current).ok).toBe(true);
   const replay = replayEvents(
     state,
@@ -194,6 +178,38 @@ it("spends surplus on a fresh central probe after a stalled turn", () => {
   );
   expect(replay.ok).toBe(true);
   expect(replay.actualFinalStateHash).toBe(hashState(current));
+  return { current, breaks };
+}
+
+it("spends surplus on a fresh central probe after a stalled turn", () => {
+  const state = position(28);
+  // Only R&D qualifies here. HQ has two unknown ICE.
+  putCorpIceCopyOnServer(state, "hq", 729);
+  expect(validateGameState(state).ok).toBe(true);
+  const { action, plan } = decide(state);
+  expect(action).toMatchObject({
+    type: "start_run",
+    payload: { serverId: "rd" },
+  });
+  expect(plan?.selectedPlan).toMatchObject({
+    moduleId: "runner.pressure_central",
+    evidenceCodes: expect.arrayContaining(["runner_central_surplus_probe"]),
+  });
+  const hq = getLegalActions(state, "runner").find(
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  )!;
+  expect(plan?.dispositions).toContainEqual(
+    expect.objectContaining({
+      actionId: hq.actionId,
+      ownerModuleId: "runner.pressure_central",
+    }),
+  );
+  expect(plan?.selectedStep?.planInstanceId).toBe(
+    plan?.selectedPlan?.instanceId,
+  );
+  // In this fixture the Corp boosts the known ICE but declines the other rez.
+  const { current } = executeProbe(state, action);
+  expect(current.runner.credits).toBe(state.runner.credits - 5);
 });
 
 it.each([
@@ -209,6 +225,9 @@ it.each([
     expect(rd).toBeDefined();
     const { action, plan } = decide(state);
     expect(action.actionId).not.toBe(rd.actionId);
+    expect(
+      plan?.portfolio.find((p) => p.dedupeKey === "central:hq")?.viability,
+    ).toBe("blocked");
     expect(plan?.dispositions).toContainEqual(
       expect.objectContaining({
         actionId: rd.actionId,
@@ -217,3 +236,93 @@ it.each([
     );
   },
 );
+
+it.each([1, 2])("admits a paid probe with %i covered tag threats", (count) => {
+  const state = position(28);
+  // With one trace we keep the original competition between HQ and R&D.
+  if (count === 2) {
+    putCorpIceCopyOnServer(state, "rd", 704);
+    const id = putCorpIceCopyOnServer(state, "hq", 729);
+    const card = state.cardInstances[id]!;
+    card.rezzed = true;
+    card.faceup = true;
+  }
+  expect(validateGameState(state).ok).toBe(true);
+  const { action, plan } = decide(state);
+  expect(
+    plan?.portfolio.find((p) => p.dedupeKey === "central:hq"),
+  ).toMatchObject({
+    viability: "ready",
+    evidenceCodes: expect.arrayContaining(["runner_central_surplus_probe"]),
+  });
+  expect(action).toMatchObject({
+    type: "start_run",
+    payload: { serverId: "hq" },
+  });
+  expect(plan?.selectedPlan?.moduleId).toBe("runner.pressure_central");
+  expect(plan?.route).toMatchObject({
+    actionId: action.actionId,
+    stateVersion: state.stateVersion,
+    stepId: plan?.selectedStep.stepId,
+    planInstanceId: plan?.selectedPlan?.instanceId,
+  });
+  const { current, breaks } = executeProbe(state, action);
+  expect(current.runner.tags).toBe(0);
+  expect(breaks).toBe(2 * count);
+  expect(current.runner.credits).toBe(state.runner.credits - 4 * count);
+});
+
+it("requires a complete avoidance quote for every potential tag on the same path", () => {
+  const state = position(28);
+  const second = putCorpIceCopyOnServer(state, "hq", 729);
+  state.cardInstances[second]!.faceup = true;
+  state.cardInstances[second]!.rezzed = true;
+  const input = inputFor(state);
+  const target = evaluateRunnerRunTargets({ input }).find(
+    (t) =>
+      t.targetServerId === "hq" &&
+      t.runActionProjection.sourceKind === "basic_action",
+  )!;
+  expect(target.routeQuote?.effects.map((effect) => effect.kind)).toEqual([
+    "tags",
+    "tags",
+  ]);
+  expect(target.visibleIceHazardAvoidanceCost).toBe(2);
+  expect(target.creditsAfterRun).toBe(20);
+  expect(runnerSurplusProbeHasCoveredTagPath(target)).toBe(true);
+  // Controlled incomplete or adverse quotes, keeping both potential tags.
+  const [first, last] = target.visibleIceRunHazards!;
+  const covered = runnerSurplusProbeHasCoveredTagPath;
+  expect(covered({ ...target, visibleIceRunHazards: [first!] })).toBe(false);
+  expect(
+    covered({
+      ...target,
+      visibleIceRunHazards: [first!, { ...last!, unavoidable: true }],
+      expectedTagsFromVisibleIce: 1,
+      unavoidableVisibleIceHazardCount: 1,
+    }),
+  ).toBe(false);
+  const incomplete = { ...last! };
+  delete incomplete.minimumAvoidanceCost;
+  expect(
+    covered({ ...target, visibleIceRunHazards: [first!, incomplete] }),
+  ).toBe(false);
+  expect(
+    covered({
+      ...target,
+      visibleIceRunHazards: [
+        first!,
+        { ...last!, effectType: "add_tag_and_counter" },
+      ],
+    }),
+  ).toBe(false);
+  expect(
+    covered({
+      ...target,
+      routeQuote: {
+        ...target.routeQuote!,
+        conditionalRiskReasons: ["visible_corp_exclusive_ordinary_credit_loss"],
+      },
+    }),
+  ).toBe(false);
+});

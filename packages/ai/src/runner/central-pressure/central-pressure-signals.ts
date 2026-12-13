@@ -15,6 +15,7 @@ import {
   runnerFinalClickCentralAccessBeforeTerminalScore,
   runnerInformationProbeCanUseQuotedPath,
   runnerInformationProbeKnownPathIsAdmitted,
+  runnerSurplusProbeHasCoveredTagPath,
   runnerTerminalRemoteUnreachableCentralLastChance,
   runPurposeForEvaluation,
 } from "../../plans/runner-run-purpose";
@@ -1120,7 +1121,8 @@ export function buildRunnerCentralPressureSignals({
       target.recommendation !== "run_now" ||
       target.pathPassability !== "reachable" ||
       target.routeQuote?.reachability !== "conditional_access" ||
-      target.routeQuote.effects.length !== 0 ||
+      (target.routeQuote.effects.length !== 0 &&
+        !runnerSurplusProbeHasCoveredTagPath(target)) ||
       target.routeQuote.fundingGap !== 0 ||
       quote?.status !== "satisfied" ||
       quote.unknownIceCount !== 1 ||
