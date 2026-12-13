@@ -8,6 +8,17 @@ import { describe, expect, it } from "vitest";
 import { assessRunnerAccessTrashImpactFromPlanningCard } from "./runner-access-trash-impact";
 
 describe("assessRunnerAccessTrashImpactFromPlanningCard", () => {
+  it("recognizes an access limit without a tag or economy effect", () => {
+    const impact = assess({
+      definitionId: 1234,
+      trashCost: 2,
+      runnerCredits: 6,
+      economyReserve: 2,
+    });
+    expect(impact?.impactClasses).toContain("defense_or_tax");
+    expect(impact?.visibleImpactValue).toBeGreaterThan(0);
+  });
+
   it.each([
     { credits: 5, cost: 3, parent: 0, expected: "trash" },
     { credits: 4, cost: 3, parent: 0, expected: "decline" },

@@ -170,7 +170,7 @@ export const RUNNER_TURN_PLANNING_MODULE_COVERAGE: readonly RunnerTurnPlanningMo
       moduleId: "runner.contest_remote",
       horizonCapability: "campaign_capable",
       ownerKind: "run",
-      semanticActionPatterns: [...RUN_SEMANTICS],
+      semanticActionPatterns: [...RUN_SEMANTICS, "card_state.repair"],
     },
     {
       moduleId: "runner.develop_board_and_hand",

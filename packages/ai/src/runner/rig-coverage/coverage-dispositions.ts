@@ -122,6 +122,7 @@ export function applyRunnerCoverageCandidateDisposition(
     candidate: ActionSemanticCandidate;
     domain: CoverageDispositionDomain;
     coverageOwnedActionIds: ReadonlySet<string>;
+    remoteIncomePreparation?: ReadonlySet<string>;
     deferrals: ReturnType<typeof runnerCoverageInstallDeferrals>;
   },
   add: AddDisposition,
@@ -218,7 +219,12 @@ export function applyRunnerCoverageCandidateDisposition(
           ),
       )
     ) {
-      if (!coverageOwnedActionIds.has(candidate.actionId)) {
+      const restoresForContest =
+        normalRepair && params.remoteIncomePreparation?.has(candidate.actionId);
+      if (
+        !restoresForContest &&
+        !coverageOwnedActionIds.has(candidate.actionId)
+      ) {
         add(
           candidate.actionId,
           "runner.rig_and_coverage",

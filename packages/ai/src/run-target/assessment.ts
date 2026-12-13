@@ -241,6 +241,26 @@ export function quoteRunnerPrerunReserve(params: {
     )
       ? 2
       : 0;
+  // With no further funding click, spend at most one speculative credit
+  // on a twice-advanced remote. Known costs, rig exposure and hand floors
+  // remain independent obligations in the shared reserve quote.
+  const lastContest =
+    scoreThreat &&
+    isBasicRun &&
+    riskTolerance === "standard" &&
+    params.input.playerView.own.clicks === 1 &&
+    params.unknownIceCount === 1 &&
+    params.unrezzedIceRiskCreditBuffer > 1 &&
+    params.knownPathCost === 0 &&
+    params.projectedKnownDamage === 0 &&
+    !params.visibleDuringRunRezSupport &&
+    params.input.playerView.servers.some(
+      (server) =>
+        server.id === params.targetServerId &&
+        server.root.some(
+          (card) => !card.known && (card.advancementCounters ?? 0) >= 2,
+        ),
+    );
   return quoteRunnerRunRiskReserve({
     purpose,
     riskTolerance,
@@ -251,7 +271,9 @@ export function quoteRunnerPrerunReserve(params: {
     unknownIcePositions: params.unknownIcePositions,
     corpRezCredits,
     corpRezExposureActive,
-    riskCreditBuffer: params.unrezzedIceRiskCreditBuffer,
+    riskCreditBuffer: lastContest
+      ? params.unrezzedIceRiskCreditBuffer - 1
+      : params.unrezzedIceRiskCreditBuffer,
     scoringRemoteTrashCredits: params.scoringRemoteTrashCredits,
     runnerGripCount: params.runnerGripCount,
     requiredAccessHandBuffer: Math.max(

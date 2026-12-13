@@ -202,8 +202,18 @@ export function runnerActionDispositions(
     });
   };
   addRunnerCoverageMemoryDispositions(domain, add);
+  const remoteIncomePreparation = new Set(
+    domain.remoteContests.flatMap((s) =>
+      s.reachable && s.routePreparation === "prepare_income_run"
+        ? (s.preparationActionIds ?? [])
+        : [],
+    ),
+  );
   for (const repair of domain.maintenanceIncomeRepairs ?? []) {
-    if (repair.status === "deferred")
+    if (
+      repair.status === "deferred" &&
+      !remoteIncomePreparation.has(repair.actionId)
+    )
       addDisposition({
         actionId: repair.actionId,
         disposition: "explicitly_nonproductive",
@@ -296,6 +306,7 @@ export function runnerActionDispositions(
           candidate,
           domain,
           coverageOwnedActionIds,
+          remoteIncomePreparation,
           deferrals: coverageInstallDeferrals,
         },
         add,

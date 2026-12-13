@@ -256,19 +256,37 @@ export function selectedCorpDiscardChoiceOptionIds(
   const comparable = eligible.filter(
     (g) => compareProtections(g, protectedGroup) === 0,
   );
-  // A redundant agenda is still worth its points in Archives. Withdraw
-  // only its actual duplicate discount if the Archives attack alone beats
-  // both attacks against a different, equally protected legal batch.
-  const leastExposure =
+  // Compare only equally protected hands. A second attack can break a tie
+  // on the first, but can only remove an actual duplicate-agenda discount.
+  const exposures =
     risk &&
-    Math.min(
-      ...comparable.map((group) => {
-        const { hq, archives } = risk(group.agendaPoints);
-        return Math.max(hq, archives);
-      }),
-    );
+    comparable.map((group) => {
+      const forecast = risk(group.agendaPoints);
+      return { ...forecast, first: Math.max(forecast.hq, forecast.archives) };
+    });
+  const safest = exposures?.reduce((left, right) =>
+    right.first < left.first ||
+    (right.first === left.first &&
+      right.archivesThenHq !== undefined &&
+      left.archivesThenHq !== undefined &&
+      right.archivesThenHq < left.archivesThenHq)
+      ? right
+      : left,
+  );
+  let comparedSequence = false;
   const best = comparable
-    .map((group) => {
+    .map((group, index) => {
+      const exposure = exposures?.[index];
+      const losesTie =
+        group.agendaDiscount > 0 &&
+        exposure !== undefined &&
+        safest !== undefined &&
+        exposure.archives === safest.first &&
+        exposure.first === safest.first &&
+        exposure.archivesThenHq !== undefined &&
+        safest.archivesThenHq !== undefined &&
+        exposure.archivesThenHq > safest.archivesThenHq;
+      if (losesTie) comparedSequence = true;
       const discarded = new Set(
         group.picks.map((index) => candidates[index]!.card.instanceId),
       );
@@ -282,9 +300,7 @@ export function selectedCorpDiscardChoiceOptionIds(
       const score = scoreRetention(remaining);
       const totalCost =
         group.keepCost +
-        (risk &&
-        leastExposure !== undefined &&
-        risk(group.agendaPoints).archives > leastExposure
+        (exposure && safest && (exposure.archives > safest.first || losesTie)
           ? group.agendaDiscount
           : 0) -
         punish.value -
@@ -316,6 +332,7 @@ export function selectedCorpDiscardChoiceOptionIds(
       `corp_discard_retained_score_support:${best.score}`,
       `corp_discard_reward_value:${best.group.rewardValue}`,
       ...(risk ? ["corp_discard_compared_central_exposure"] : []),
+      ...(comparedSequence ? ["corp_discard_compared_archives_then_hq"] : []),
       ...(best.acuteDefense ? ["corp_discard_retained_acute_defense"] : []),
     ],
   };

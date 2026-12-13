@@ -5,6 +5,7 @@ import {
   type VisibleCard,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { agendaCompetition } from "./corp-agenda-probe";
 
 import type {
   ActionCapacityProjection,
@@ -28,6 +29,34 @@ import {
 } from "./turn-projection";
 
 describe("deterministic remainder-turn search", () => {
+  it("observes only competing final roots that reach the scalar comparison", () => {
+    const setup = searchSetup();
+    const install = offer(setup, "install", {
+      root: "root:score",
+      milestone: "install",
+      agendaProgress: 9,
+    });
+    const safe = offer(setup, "safe", {
+      root: "root:defense",
+      milestone: "protect",
+      defense: 6,
+    });
+    const compare = () =>
+      agendaCompetition(
+        searchDeterministicRemainderTurnPlans({
+          entryFrame: setup.frame,
+          offers: [install, safe],
+          budget: { maximumDepth: 1 },
+        }),
+        [install.head],
+        [safe.head],
+      );
+    expect(compare()).toBe("winner_install");
+    safe.head.priorityClass = "P3";
+    expect(compare()).toBe("priorities");
+    safe.head.currentBinding.stateVersion++;
+    expect(compare()).toBeUndefined();
+  });
   it.each([0, 4, 7])(
     "prefers the bound module head at equal value regardless of the agenda resource frame: %s",
     (points) => {
