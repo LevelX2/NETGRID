@@ -109,8 +109,15 @@ import {
   corpResidentCentralDefenseHqHoldState,
   corpResidentDefenseDrawAttempt,
 } from "./defense-memory";
-import { currentCorpPlaybook } from "../../corp-deck-playbook";
-import { stalledCentralSaving } from "./central-installment-budget";
+import { financedCentralPlacements } from "./financed-central-placement";
+import {
+  currentCorpPlaybook,
+  installmentOperation,
+} from "../../corp-deck-playbook";
+import {
+  hasActiveCentralStop,
+  stalledCentralSaving,
+} from "./central-installment-budget";
 import { financedScoreIce } from "./financed-score-ice";
 import {
   corpIceRezSupportOperationSignal,
@@ -184,6 +191,40 @@ export function buildCorpDefenseNeeds({
     return routeByOffer.get(key);
   }
 
+  // Re-evaluate the operation on the installed board. Only a sibling of
+  // this specific operation can replace it on the other central.
+  function hasExposedAlternative(candidate: ActionSemanticCandidate) {
+    if (
+      !candidate.sourceCardInstanceId ||
+      centralDefenseAllocation?.status !== "known"
+    )
+      return false;
+    return candidates.some((other) => {
+      if (
+        other.sourceCardInstanceId !== candidate.sourceCardInstanceId ||
+        other.actionId === candidate.actionId
+      )
+        return false;
+      const sibling = corpIceRezSupportOperationSignal(
+        input,
+        other,
+        centralDefenseAllocation,
+        scoreProjects,
+      );
+      return (
+        sibling?.kind === "generic" &&
+        (sibling.serverId === "hq" || sibling.serverId === "rd") &&
+        centralDefenseAllocation.evidence[sibling.serverId].expectedAgendaLoss
+          .numerator > 0
+      );
+    });
+  }
+  const financedPlacements = financedCentralPlacements(
+    input,
+    candidates,
+    centralDefenseAllocation,
+    scoreProjects,
+  );
   const mergedDefenseNeeds: CorpCorePlanDomain["defenseNeeds"] =
     mergeDefenseSignals([
       ...corpFortTrashProtectionSignals(
@@ -309,6 +350,8 @@ export function buildCorpDefenseNeeds({
         if (defensiveUpgradePlacement?.signal) {
           return [defensiveUpgradePlacement.signal];
         }
+        const centralPlacement = financedPlacements.get(candidate.actionId);
+        if (centralPlacement) return [centralPlacement];
         const fundedOpening = financedScoreIce(
           input,
           candidate,
@@ -322,7 +365,27 @@ export function buildCorpDefenseNeeds({
           centralDefenseAllocation,
           scoreProjects,
         );
-        if (iceRezSupport) return [iceRezSupport];
+        if (iceRezSupport) {
+          if (
+            iceRezSupport.kind === "generic" &&
+            (iceRezSupport.serverId === "hq" ||
+              iceRezSupport.serverId === "rd") &&
+            candidate.sourceDefinitionId &&
+            installmentOperation(candidate.sourceDefinitionId) &&
+            currentCorpPlaybook(input)?.reuseFinancedFort &&
+            centralDefenseAllocation?.status === "known"
+          ) {
+            const risk =
+              centralDefenseAllocation.evidence[iceRezSupport.serverId];
+            if (
+              risk.threat !== "terminal" &&
+              risk.expectedAgendaLoss.numerator === 0 &&
+              (financedPlacements.size > 0 || hasExposedAlternative(candidate))
+            )
+              return [];
+          }
+          return [iceRezSupport];
+        }
         if (candidateIsVisibleCorpIceInstall(input, candidate)) {
           if (exactScoreProtectionInstallActionIds.has(candidate.actionId)) {
             return [];
@@ -343,6 +406,15 @@ export function buildCorpDefenseNeeds({
             return [];
           }
           const route = installRouteFor(candidate, serverId);
+          if (
+            (serverId === "hq" || serverId === "rd") &&
+            currentCorpPlaybook(input)?.reuseFinancedFort &&
+            (route?.disposition === "funding_only" ||
+              route?.progressKind === "score_material_capacity_release" ||
+              route?.progressKind === "staged_central_defense") &&
+            hasActiveCentralStop(input, serverId)
+          )
+            return [];
           const remoteProtectionParent =
             residentRemoteProtectionProject?.serverId === serverId
               ? residentRemoteProtectionProject
@@ -484,9 +556,14 @@ export function buildCorpDefenseNeeds({
             (serverId === "hq" || serverId === "rd")
               ? centralDefenseAllocation.evidence[serverId].threat
               : undefined;
-          if ((serverId==="hq" || serverId==="rd") &&
-            route.disposition==="funding_only" && targetCentralThreat!==undefined &&
-            targetCentralThreat!=="terminal" && stalledCentralSaving(input,route.rezFundingGap)) return [];
+          if (
+            (serverId === "hq" || serverId === "rd") &&
+            route.disposition === "funding_only" &&
+            targetCentralThreat !== undefined &&
+            targetCentralThreat !== "terminal" &&
+            stalledCentralSaving(input, route.rezFundingGap)
+          )
+            return [];
           // Funding a full-price central rez over several turns can wait for
           // a single funded search. Preserve current stops and terminal defense.
           if (

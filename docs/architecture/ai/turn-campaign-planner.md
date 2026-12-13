@@ -1625,6 +1625,12 @@ Resolution bleibt beim auslösenden Plan. Der Defense-Plan liefert dafür
 Schutz-, Server- und Rezbewertung als Fachservice, übernimmt aber nicht das
 Root oder die Resolutionautorität.
 
+Eine sofort zu finanzierende zentrale ICE-Installation beendet die
+Projektion an der Installation. Defense bewertet den Mietkauf danach
+mit den aktuellen Angeboten für das tatsächlich installierte Ziel.
+Ein vor der Installation geplanter Restzug darf diese Prüfung nicht
+durch eine unabhängige Einnahme verdrängen.
+
 ### 6.2 Nicht apodiktische Rez-Anforderung
 
 ICE-Installation darf sinnvoll sein, obwohl das ICE aktuell nicht
