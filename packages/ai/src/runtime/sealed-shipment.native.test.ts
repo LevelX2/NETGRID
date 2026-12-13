@@ -1,12 +1,17 @@
 import {
   applyAction,
   buildMatchPlayerOffer,
+  createGameAfterSetup,
   getLegalActions,
   getPlayerView,
   hashState,
   replayEvents,
 } from "@netgrid/engine";
 import { beforeEach, expect, it } from "vitest";
+import {
+  standardDeck,
+  deckDefinition,
+} from "../simulation/last-call-at-rd.test-support";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import {
@@ -18,6 +23,7 @@ import { buildAiDecisionInput } from "./ai-decision-input";
 import { validateCorpActivatedDrawQuote } from "../actions/corp-activated-draw-facts";
 import {
   apply,
+  toRunnerTurnFromCorpMain,
   putCorpIceOnServer,
   putCorpRootInRemote,
 } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -33,6 +39,89 @@ import {
 } from "../../../../tests/maintenance-window/sealed-shipment/fixture";
 
 beforeEach(resetResidentPlanPortfolioMemory);
+
+it.each([1, 17])(
+  "plans the installed access payment with %i credits",
+  (credits) => {
+    const deck = standardDeck("standard_corp_zoll_oder_zunder");
+    const state = apply(
+      createGameAfterSetup({
+        seed: "shipment-install",
+        rulesFormatId: "revised_constructed",
+        corpDeck: deckDefinition(deck),
+        runnerDeck: deckDefinition(
+          standardDeck("standard_runner_restwert_express"),
+        ),
+      }),
+      "corp",
+      (a) => a.type === "mandatory_draw",
+    );
+    RealEngineFixtureBuilder.forState(state)
+      .withCorpHqSize(0)
+      .withCorpCardInHq(723)
+      .withCorpCredits(credits)
+      .withRezzedCorpIceOnServer("hq", 703)
+      .withRezzedCorpIceOnServer("rd", 704);
+    state.corp.clicks = 1;
+    const snapshot = {
+      deckSnapshotId: deck.standardDeckId,
+      side: "corp" as const,
+      cards: deck.cards,
+    };
+    const input = buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: snapshot,
+    });
+    const install = input.legalActions.find(
+      (a) => a.type === "install_card" && a.source === state.corp.hq[0],
+    )!;
+    expect(install.payload?.serverId).toBe("new_remote");
+    expect(input.legalActions.some((a) => a.type === "gain_credit")).toBe(true);
+    const decision = chooseAiAction(input);
+    const action = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(decision.fallbackUsed).toBe(false);
+    const next = apply(state, "corp", (a) => a.actionId === action.actionId);
+    if (credits < 2) {
+      expect(action.type).toBe("gain_credit");
+      expect(next.corp.hq).toContain(install.source);
+      return;
+    }
+    expect(action.actionId).toBe(install.actionId);
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("corp.ambush_and_bluff");
+    expect(next.cardInstances[install.source]!.rezzed).toBe(false);
+    // Controlled Runner continuation. Both Corp decisions use the full offer.
+    const window = access(toRunnerTurnFromCorpMain(next));
+    const payment = chooseAiAction(
+      buildAiDecisionInput(window, "corp", {
+        difficulty: "hard",
+        ownDeckSnapshot: snapshot,
+      }),
+    );
+    expect(payment.selectedChoices?.selectedOptionIds).toEqual(["pay"]);
+    const result = applyAction(window, {
+      matchId: window.matchId,
+      side: "corp",
+      actionId: payment.actionId!,
+      clientKnownStateVersion: window.stateVersion,
+      selectedChoices: payment.selectedChoices!,
+    });
+    if (!result.ok) throw Error(result.error.message);
+    expect(result.state.corp.credits).toBe(credits - 2);
+    expect(result.state.runner.grip).toHaveLength(
+      window.runner.grip.length - 3,
+    );
+    const replay = replayEvents(
+      state,
+      result.state.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(result.state));
+  },
+);
 
 it.each([false, true])(
   "resolves the native installed access payment under the ambush owner (rezzed=%s)",
