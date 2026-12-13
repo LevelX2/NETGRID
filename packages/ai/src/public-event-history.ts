@@ -148,3 +148,80 @@ export function eventVersion(event: PublicGameEvent): number {
     ? event.stateVersionAfter
     : 0;
 }
+
+/** Observed runner actions only. No inference from credit balances or hidden cards. */
+export function previousRunnerLiquidityTurn(input: AiDecisionInput) {
+  const currentTurnSerial = input.playerView.turnSerial;
+  if (!Number.isSafeInteger(currentTurnSerial) || (currentTurnSerial ?? -1) < 2)
+    return;
+  const history = mergedPublicHistory(input);
+  const previousRunnerTurnSerial = history.reduce<number | undefined>(
+    (latest, event) => {
+      if (
+        event.publicPayload.actor !== "runner" ||
+        !Number.isSafeInteger(event.turnSerial) ||
+        (event.turnSerial ?? -1) >= (currentTurnSerial as number)
+      ) {
+        return latest;
+      }
+      const actionType =
+        typeof event.publicPayload.actionType === "string"
+          ? event.publicPayload.actionType
+          : event.type;
+      if (actionType === "end_turn" || actionType === "resolve_choice") {
+        return latest;
+      }
+      return latest === undefined
+        ? event.turnSerial
+        : Math.max(latest, event.turnSerial as number);
+    },
+    undefined,
+  );
+  if (previousRunnerTurnSerial === undefined) {
+    return;
+  }
+  const previousRunnerTurnActions = history
+    .filter(
+      (event) =>
+        event.turnSerial === previousRunnerTurnSerial &&
+        event.publicPayload.actor === "runner",
+    )
+    .map((event) =>
+      typeof event.publicPayload.actionType === "string"
+        ? event.publicPayload.actionType
+        : event.type,
+    )
+    .filter(
+      (actionType) =>
+        actionType !== "end_turn" && actionType !== "resolve_choice",
+    );
+  const liquidityConversionCount = previousRunnerTurnActions.filter(
+    (actionType) => actionType === "gain_credit",
+  ).length;
+  const optionDevelopmentDrawCount = previousRunnerTurnActions.filter(
+    (actionType) => actionType === "draw_card",
+  ).length;
+  const previousTurnWasPureLiquidity =
+    liquidityConversionCount >= 3 &&
+    previousRunnerTurnActions.every(
+      (actionType) => actionType === "gain_credit",
+    );
+  const previousTurnContinuedOnlyOptionDevelopment =
+    optionDevelopmentDrawCount === 1 &&
+    liquidityConversionCount >= 2 &&
+    previousRunnerTurnActions.every(
+      (actionType) =>
+        actionType === "draw_card" || actionType === "gain_credit",
+    );
+  if (
+    !previousTurnWasPureLiquidity &&
+    !previousTurnContinuedOnlyOptionDevelopment
+  ) {
+    return;
+  }
+  return {
+    previousRunnerTurnSerial,
+    liquidityConversionCount,
+    previousTurnWasPureLiquidity,
+  };
+}

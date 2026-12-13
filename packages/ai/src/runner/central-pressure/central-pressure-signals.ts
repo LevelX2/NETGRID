@@ -60,6 +60,7 @@ import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent
 import { uniqueBy } from "../../runtime/collection";
 import {
   mergedPublicHistory,
+  previousRunnerLiquidityTurn,
   serverIdFromEvent,
 } from "../../public-event-history";
 import {
@@ -1105,6 +1106,46 @@ export function buildRunnerCentralPressureSignals({
     (flatlineRisk.level === "confirmed" || flatlineRisk.level === "critical") &&
     flatlineRisk.handCount < flatlineRisk.recommendedHandFloor &&
     flatlineRisk.riskyRunServerIds.includes(serverId);
+  // A turn spent saving can finance one new information contact. This is
+  // direct admission only, never a request to save for a speculative run.
+  const surplusProbe = (target: RunnerRunTargetEvaluation) => {
+    const quote = target.prerunReserveQuote;
+    if (
+      target.runActionProjection.sourceKind !== "basic_action" ||
+      (target.targetServerId !== "rd" && target.targetServerId !== "hq") ||
+      target.accessServerId !== target.targetServerId ||
+      runnerInformationProbeKnownPathIsAdmitted(target) ||
+      target.runCommitment !== "probe_only" ||
+      target.accessPayoff !== "unknown" ||
+      target.recommendation !== "run_now" ||
+      target.pathPassability !== "reachable" ||
+      target.routeQuote?.reachability !== "conditional_access" ||
+      target.routeQuote.effects.length !== 0 ||
+      target.routeQuote.fundingGap !== 0 ||
+      quote?.status !== "satisfied" ||
+      quote.unknownIceCount !== 1 ||
+      target.fundingNeed.reason !== "none" ||
+      target.creditsAfterRun <
+        Math.max(
+          10,
+          economy.desiredCreditReserve + 3,
+          target.fundingNeed.protectedLiquidReserve,
+          quote.requiredCredits,
+        ) ||
+      !previousRunnerLiquidityTurn(input) ||
+      mergedPublicHistory(input).some(
+        (event) =>
+          event.turnSerial === input.playerView.turnSerial &&
+          (event.type === "run_started" ||
+            event.publicPayload.actionType === "start_run" ||
+            event.publicPayload.resolvedEffects?.some(
+              (e) => e.kind === "start_run",
+            )),
+      )
+    )
+      return false;
+    return runnerRunTargetCanConvertNow(input, economy, target, candidates);
+  };
   const sameAccessExclusions = new Map<string, string>();
   if (!forgoUnsafeRunCapacity && !recurringEconomyRunDeferralEvidenceCode) {
     for (const { preferred, alternative } of compareRunnerCentralAccessRoutes(
@@ -1132,7 +1173,8 @@ export function buildRunnerCentralPressureSignals({
         (preferred.recommendation !== "run_now" &&
           preferred.recommendation !== "run_if_free") ||
         (runPurposeForEvaluation(preferred) === "information" &&
-          !runnerInformationProbeKnownPathIsAdmitted(preferred))
+          !runnerInformationProbeKnownPathIsAdmitted(preferred) &&
+          !surplusProbe(preferred))
       )
         continue;
       sameAccessExclusions.set(
@@ -1490,6 +1532,7 @@ export function buildRunnerCentralPressureSignals({
                   ];
                 }
                 if (
+                  surplusProbe(candidate) ||
                   runnerInformationProbeCanUseQuotedPath(
                     candidate,
                     runnerRunTargetCanConvertNow(
@@ -1512,7 +1555,10 @@ export function buildRunnerCentralPressureSignals({
               },
             ),
           );
+          const paidProbe =
+            executionMode === "information" && surplusProbe(evaluation);
           const informationKnownPathAdmitted =
+            paidProbe ||
             executionMode !== "information" ||
             terminalRemoteUnreachableCentralLastChance ||
             runnerInformationProbeKnownPathIsAdmitted(
@@ -1588,6 +1634,7 @@ export function buildRunnerCentralPressureSignals({
               evaluation.prerunReserveQuote?.status !== "blocked" &&
               (executionMode !== "information" ||
                 terminalRemoteUnreachableCentralLastChance ||
+                paidProbe ||
                 runnerInformationProbeCanUseQuotedPath(
                   evaluation,
                   directRunCanConvertNow,
@@ -1718,8 +1765,10 @@ export function buildRunnerCentralPressureSignals({
                                             ? `runner_central_pressure_below_material_value:${evaluation.targetServerId}`
                                             : !currentPressureRoute
                                               ? `runner_central_pressure_no_admissible_route:${evaluation.targetServerId}`
-                                              : (evaluation.evidence[0] ??
-                                                "runner_run_target"),
+                                              : paidProbe
+                                                ? "runner_central_surplus_probe"
+                                                : (evaluation.evidence[0] ??
+                                                  "runner_run_target"),
             ...(coverageSupport
               ? { supportNeedId: coverageSupport.gapId }
               : fundingSupport
