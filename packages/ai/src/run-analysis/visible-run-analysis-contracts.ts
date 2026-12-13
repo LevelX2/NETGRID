@@ -39,6 +39,12 @@ export type RunPathProjection = {
 };
 
 export type VisibleDeflectorContext = {
+  /** Only whole future encounters, never a partial current payment. */
+  futureStrengthFrame?: {
+    stateVersion: number;
+    runId: number | null;
+    currentIceId?: string;
+  };
   /** A complete one-ICE basic route, never an encounter fragment. */
   singleStopFromRig?: boolean;
   /** Quote the success branch of random attempts; risk admission remains at the Run owner. */
