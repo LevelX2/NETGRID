@@ -40,6 +40,34 @@ Deutsch und Englisch verfügbar.
 | Noch eine Tür | Austauschlager, Notbetrieb | Welches ICE soll aus HQ nach außen und welches aus dem Archiv nach innen? Für den Rez von Notbetrieb müssen neun Credits bereitstehen, etwa mit Hilfe von Auf Abruf. |
 | Zoll oder Zunder | Wartungsrücklage | Soll der Entwicklungsmarker die Wartung von Argus um zwei Credits verbilligen oder bei der Wartung der Peilzentrale vor dem nächsten Aufspürversuch einen Credit sparen? |
 
+### Messung mit Deckversion 1.1.0
+
+Am 13.12.2026 liefen auf `2e57bb1f0` dieselben zwölf Paarungen und 480 Seeds
+wie bei Version 1.0.0. In Revised Constructed spielten beide Seiten auf
+`hard`. Alle Partien endeten regulär und bestanden die Replay-Prüfung.
+Die Zahlen geben die Runner-Siege aus je 40 Partien an.
+
+| Runner | Noch eine Tür | Zoll oder Zunder | Panzer Division | ASD / Corp War (Kreutzer) |
+| --- | ---: | ---: | ---: | ---: |
+| Umweg übers Archiv | 24 | 26 | 24 | 7 |
+| Restwert-Express | 25 | 29 | 40 | 3 |
+| Big Dig (modernisiert) | 14 | 24 | 34 | 7 |
+
+Intern gewann Umweg übers Archiv 50 statt 51 Partien und Restwert-Express
+54 statt 66. Restwert erzielte auf HQ und F&E der beiden Set-Konzerne in
+424 statt 403 Runs einen Zugriff. Dabei sank die Zahl der Runs mit mehreren
+Zugriffen von 151 auf 103 und die der gestohlenen Agenden von 130 auf 100.
+
+Die KI installierte Fremdwartung trotz 103 Partien mit legaler Gelegenheit
+nie und spielte Materialprobe in keiner der 116 Partien mit Angebot.
+Sie installierte Wartungsrücklage in 24 Partien, rezzte und entwickelte sie
+aber nie. Die Stärke dieser Fähigkeiten bleibt damit offen. Auch Hat noch
+Restwert blieb ungespielt. Der Vergleich umfasst Änderungen an den Karten,
+Listen und der KI. Die spätere Bewertung verbrauchter Suchhardware aus
+`84ff38bf3` war noch nicht enthalten. Der Bericht mit den Einzelvergleichen
+liegt lokal unter
+`docs/Berichte/Wartungsfenster-480-v1.1.0-2e57bb1f0/Spielstaerke.md`.
+
 ### Frühere Messung mit Deckversion 1.0.0
 
 Die lokale Spielstärkemessung vom 13.12.2026 auf `59a473943` prüfte
