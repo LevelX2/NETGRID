@@ -395,6 +395,77 @@ Stadtnetzes Washington, D.C. Beide Installationen bleiben sichtbar.
    `r1` keinen Klick und 20 Credits. Diese Differenz geht in der
    heutigen Bewertung bis zur Zuggrenze verloren.
 
+#### Folgekosten bis zur Wertung
+
+Im privaten Simulator erfasst [`observeScoreSiteCosts`](../../../packages/ai/src/plans/corp-score-site-costs.ts)
+vor der Zugrestsuche die legalen Installationen derselben Agenda aus HQ
+in mindestens zwei bestehende Außenforts. `domain.search.scoreSites`
+verbindet die Engine-Prognose je Ort mit den tatsächlich angebotenen
+ersten Schritten des Wertungsmoduls. Eine leere Liste `heads` zeigt eine
+legale Installation ohne solchen Einstieg. Ein Schritt zum sicheren
+Ablegen kann ohne Wertungsprognose in die Suche gehen. Ob der Planer
+die Projektion übernimmt, steht in `usesDevelopmentQuote`. Die P3-Pflicht
+bei Personalabbau bleibt sichtbar.
+
+Die aktuelle Folge enthält die Installation bereits. Bei einer bedingten
+Fortsetzung umfassen die Klicks bis zur Wertung auch die nötigen
+Geldklicks. Das Mindestguthaben zu Zugbeginn lässt diese Geldklicks zu.
+Für die Netwatch-Einsatzzentrale mit Stadtnetz genügt daher **ein**
+Credit zu Zugbeginn, obwohl zwei weitere Entwicklungen je einen Credit
+kosten. Bei zwei verfügbaren Credits bleibt ein Klick übrig. Ohne
+Stadtnetz sind drei weitere Entwicklungen und drei Credits nötig.
+`revalidate` lässt die Gesamtkosten offen. Die Prognose trifft keine
+Annahme über eine bestimmte verdeckte Runner-Karte.
+
+**Kontrollierte Fortsetzungen.** Der [Engine-Test](../../../packages/ai/src/simulation/corp-two-scoring-sites.native.test.ts)
+vertauscht das Stadtnetz zwischen `r1` und `r2`. Bei sieben Credits
+wählt die KI weiterhin `r1`. Für die Gegenprobe wird nur die Installation
+in `r2` vorgegeben. Die Corp wählt danach selbst, einschließlich der
+Zugwechsel und Pflichtziehungen. Die erste Runde kostet in beiden
+Forts drei Klicks und zwei Credits für Installation und zwei Entwicklungen.
+Der Runner passt oder spielt *Wetterdaten im Finanzkanal* auf das
+ungeschützte HQ. Der erfolgreiche Run kostet die Corp vier Credits.
+Alle weiteren Runner-Züge enden ohne Aktion.
+
+| Runner | Ort | Tatsächliche Folge ab der ersten Pflichtziehung | Klicks bis zur Wertung | Credits danach |
+| --- | --- | --- | ---: | ---: |
+| Passt | Mit Stadtnetz | Zweimal entwickeln und werten. Der übrige Klick installiert Feindliche Übernahme. | 5 | 3 |
+| Passt | Ohne Stadtnetz | Dreimal entwickeln und werten. | 6 | 2 |
+| HQ-Run | Mit Stadtnetz | Ein Geldklick, zweimal entwickeln und werten. | 6 | 0 |
+| HQ-Run | Ohne Stadtnetz | Zwei Geldklicks, Feindliche Übernahme installieren. Nach einem weiteren Runner-Zug und einer Pflichtziehung dreimal entwickeln und werten. | 9 | 0 |
+
+Die Spalten zählen ab dem Start der Untersuchung bis zur Wertung der
+Netwatch-Einsatzzentrale für zwei Punkte. Der Weg mit neun Klicks enthält
+einen Klick für die zweite Agenda. Acht Klicks dienen der ersten Agenda
+und dem Einkommen. Für die spätere Installation in der ersten Zeile
+wäre alternativ ein Geldklick auf vier Credits möglich. Das Ausspielen
+der zweiten Agenda hat eine eigene Wirkung und ein eigenes Zugriffsrisiko.
+Der spätere Weg lässt dem Runner eine weitere Gelegenheit zum Zugriff.
+
+**Frühere Vorauswahl bei vier Credits.** [Das Wertungsprojekt](../../../packages/ai/src/corp/score/score-project-signals.ts)
+übernimmt vor der Installation den sichtbaren Bedarf der Handkarte.
+Die [Finanzierung](../../../packages/ai/src/corp/score/corp-score-funding.ts)
+meldet für das Fort mit Stadtnetz ein Ziel von fünf Credits. Die
+[Zugplanung für die Agenda](../../../packages/ai/src/corp/score/corp-agenda-turn-planning.ts)
+stellt die Installation bis zur Finanzierung zurück
+(`awaits_published_funding`). Die Engine belegt am konkreten Ort
+eine Folge mit vier Entwicklungen. Nach einem Pass ergibt sich in
+beiden Anordnungen folgender Unterschied.
+
+- Die KI nimmt einen Credit, installiert und entwickelt einmal. Nach
+  der Pflichtziehung entwickelt sie dreimal und wertet. Ein Credit bleibt.
+- Nach vorgegebener direkter Installation entwickelt die KI zweimal
+  pro Zug. Bei der Wertung bleiben null Credits und ein Klick. Ein
+  nachgeholter Geldklick erreicht denselben Geldstand wie der frühe.
+  Vor der Runner-Reaktion sind bei direkter Installation zwei Credits
+  weniger verfügbar. Die zeitliche Verteilung ist daher relevant.
+
+Bei drei Startcredits erreichen beide Installationen als sichere Ablage
+die Suche. Die geschützte Ablage allein garantiert keine Wertung. Nur
+für die Variante mit Stadtnetz belegt die Engine eine bedingte Fortsetzung
+mit einem Geldklick und zwei Entwicklungen. Für den anderen Ort bleibt
+der Abschluss im nächsten Zug offen.
+
 #### Gründe der Ausschlüsse
 
 Für die vier technischen Starts aus 2c ließen sich alle 126 zuvor

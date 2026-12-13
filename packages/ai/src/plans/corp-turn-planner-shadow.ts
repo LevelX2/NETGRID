@@ -1,4 +1,5 @@
 import { observeStrategySearch } from "./corp-strategy-probe";
+import { observeScoreSiteCosts } from "./corp-score-site-costs";
 import { observeCorpAdmission } from "./corp-resource-probe";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
 import type { ScoreState } from "./corp-core-plan-contracts";
@@ -450,6 +451,9 @@ export function prepareCorpTurnPlanner(params: {
     moduleSelectedActionId: params.runtimeResult.route.head.actionId,
     moduleSelectedPlanInstanceId: params.runtimeResult.route.planInstanceId,
   });
+  const scoreSites = params.agendaProbe?.strategy
+    ? observeScoreSiteCosts(input, offers)
+    : undefined;
   function currentStepSearch(candidateId: string): TurnRemainderSearchResult {
     return searchDeterministicRemainderTurnPlans({
       entryFrame,
@@ -539,6 +543,7 @@ export function prepareCorpTurnPlanner(params: {
             search,
             input.playerView.stateVersion,
             offers,
+            scoreSites,
           );
         observeCorpAgendaSearch({
           probe: params.agendaProbe,
