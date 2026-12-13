@@ -20,6 +20,7 @@ import {
   type TurnPlanningHeadCandidate,
 } from "./turn-planning-contracts";
 import {
+  assessResponseDeadline,
   searchDeterministicRemainderTurnPlans,
   type TurnRemainderSearchOffer,
 } from "./turn-remainder-search";
@@ -565,6 +566,36 @@ describe("deterministic remainder-turn search", () => {
     expect(selected?.scalarValue).toBe(21);
   });
 
+  it("projects an existing obligation even when it cannot start a new search line", () => {
+    const setup = searchSetup({ clicks: 2, credits: 5 });
+    const step = offer(setup, "operation", {
+      root: "root:economy",
+      milestone: "finance",
+      netCredits: 3,
+      rootEligible: false,
+    });
+    const install = offer(setup, "install", {
+      root: "root:defense",
+      milestone: "install",
+      actionType: "install_card",
+    });
+    const deadline = { requiredClicks: 1, requiredCredits: 4 };
+    const budget = () =>
+      assessResponseDeadline(setup.frame, step, install.candidate, deadline);
+    expect(budget()).toEqual({ clicks: 1, credits: 8, missed: false });
+    delete step.candidate.economyProjection;
+    step.candidate.costProfile.creditCost = 1;
+    expect(budget()).toEqual({ clicks: 1, credits: 4, missed: false });
+    step.candidate.costProfile.creditCost = 2;
+    expect(budget()).toEqual({ clicks: 1, credits: 3, missed: true });
+    const extra = searchSetup({ clicks: 3, credits: 5 });
+    expect(
+      assessResponseDeadline(extra.frame, step, install.candidate, deadline),
+    ).toEqual({ clicks: 2, credits: 3, missed: false });
+    step.candidate.costProfile.costKnownStatus = "unknown";
+    expect(budget()).toBeUndefined();
+  });
+
   it("uses guaranteed restricted action capacity for a compatible follow-up", () => {
     const setup = searchSetup({ clicks: 1 });
     const capacity = offer(setup, "gain-install-actions", {
@@ -583,6 +614,25 @@ describe("deterministic remainder-turn search", () => {
       semanticActionType: "install.card",
       dependencyCandidateIds: [capacity.head.candidateId],
     });
+    const deadline = { requiredClicks: 1, requiredCredits: 0 };
+    expect(
+      assessResponseDeadline(setup.frame, capacity, install.candidate, deadline)
+        ?.missed,
+    ).toBe(false);
+    expect(
+      assessResponseDeadline(
+        setup.frame,
+        capacity,
+        capacity.candidate,
+        deadline,
+      )?.missed,
+    ).toBe(true);
+    expect(
+      assessResponseDeadline(setup.frame, capacity, install.candidate, {
+        ...deadline,
+        requiredClicks: 2,
+      })?.missed,
+    ).toBe(true);
     const result = searchDeterministicRemainderTurnPlans({
       entryFrame: setup.frame,
       offers: [install, capacity],

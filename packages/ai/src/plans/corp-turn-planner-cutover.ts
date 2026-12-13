@@ -452,6 +452,62 @@ function continueResidentCommitment(params: TurnPlannerCutoverContext & {
   if (rematerialized.kind === "replan_required") {
     return { kind: "replan", reason: rematerialized.reason };
   }
+  const takeover = params.planner?.selectedHead;
+  const deadline =
+    params.planner && "bindingDeadline" in params.planner
+      ? params.planner.bindingDeadline
+      : undefined;
+  const retained = rematerialized.head;
+  const conflict = deadline?.conflicts.find(
+    (step) => step.candidateId === retained.candidateId,
+  );
+  if (
+    takeover &&
+    deadline?.candidateId === takeover.candidateId &&
+    conflict &&
+    isNewUrgentInterrupt(takeover, retained)
+  ) {
+    if (!conflict.budget)
+      throw new PlanResolutionFailure("resource_claim_conflict", {
+        side: params.input.side,
+        stateVersion: params.input.playerView.stateVersion,
+        timingPoint: params.input.playerView.timingPoint,
+        legalActionTypes: params.input.legalActions.map(
+          (action) => action.type,
+        ),
+        unresolvedActionIds: [retained.currentBinding.actionId],
+        owner: "resource_ledger",
+        removalCondition:
+          "Certify the bound step's costs and action capacity before checking the defense deadline.",
+      });
+    const sequenceRootPlanInstanceId = commitment.sequenceRootPlanInstanceId;
+    if (!sequenceRootPlanInstanceId)
+      return { kind: "replan", reason: "commitment_contract_invalid" };
+    return {
+      kind: "replan",
+      reason: "urgent_interrupt",
+      continuationDiagnostic: continuationDiagnostic({
+        previous: { ...commitment, sequenceRootPlanInstanceId },
+        intendedNextMilestoneId:
+          commitment.phases[commitment.cursor.phaseIndex]!.root.milestoneId,
+        status: "preempted",
+        boundaryKind: "urgent_interrupt",
+        takeoverRootPlanInstanceId: takeover.rootPlanInstanceId,
+        evidenceCodes: [
+          "funded_terminal_defense_deadline",
+          `urgent_priority_class:${takeover.priorityClass}`,
+          `retained_priority_class:${retained.priorityClass}`,
+          `retained_module:${retained.moduleId}`,
+          `defense_need:${deadline.defenseId}`,
+          `defense_server:${deadline.targetServerId}`,
+          `required_clicks:${deadline.requiredClicks}`,
+          `required_credits:${deadline.requiredCredits}`,
+          `remaining_clicks:${conflict.budget.clicks}`,
+          `remaining_credits:${conflict.budget.credits}`,
+        ],
+      }),
+    };
+  }
   return {
     kind: "executable",
     commitment: rematerialized.commitment,

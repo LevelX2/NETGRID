@@ -754,6 +754,59 @@ function applyOffer(params: {
   };
 }
 
+export type ResponseDeadline = {
+  requiredClicks: number;
+  requiredCredits: number;
+};
+
+/** Resource effect of an already bound step. Its priority dependencies
+ * can exclude it as a new search root. This does not admit a new line. */
+export function assessResponseDeadline(
+  frame: ProjectedDecisionFrame,
+  step: TurnRemainderSearchOffer,
+  response: ActionSemanticCandidate,
+  deadline: ResponseDeadline,
+): { clicks: number; credits: number; missed: boolean } | undefined {
+  const { candidate, currentStepProjection } = step;
+  if (!candidateCostsAreExact(candidate, currentStepProjection !== undefined))
+    return undefined;
+  const capacity = capacityApplication(frame, candidate);
+  if (!capacity.ok) return undefined;
+  const ledger = frame.actionCapacityLedger;
+  const consumed = new Map(
+    capacity.restrictedConsumes.map(({ tokenId, amount }) => [tokenId, amount]),
+  );
+  const restricted = [...ledger.restrictedTokens, ...capacity.restrictedAdds]
+    .filter((token) => restrictedTokenSupportsCandidate(token, response))
+    .reduce(
+      (sum, token) =>
+        sum + token.remaining - (consumed.get(token.tokenId) ?? 0),
+      0,
+    );
+  // Restricted actions can pay for the response itself, never a hard
+  // reserve for a different action or an additional funding step.
+  const clicks =
+    ledger.unrestricted.minimum +
+    capacity.unrestrictedDelta +
+    Math.min(restricted, response.costProfile.clickCost ?? 0);
+  const credits =
+    frame.ownCredits.minimum +
+    exactCreditDelta(
+      candidate,
+      currentStepProjection,
+      frame.corpCreditGainDebt,
+    );
+  // With spare actions a subsequent funding step may still be possible.
+  return {
+    clicks,
+    credits,
+    missed:
+      clicks < deadline.requiredClicks ||
+      (clicks === deadline.requiredClicks &&
+        credits < deadline.requiredCredits),
+  };
+}
+
 export function candidatePreservesMandatoryCreditObligation(
   candidate: ActionSemanticCandidate,
   currentCredits: number,

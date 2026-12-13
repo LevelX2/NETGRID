@@ -15,7 +15,8 @@ prüfbarem Anlass, Ressourcenbedarf und Endbedingung. Die Befunde beziehen
 sich auf den oben genannten Analysestand. Phase 2c ergänzt die
 [statische Vorbereitung](#automatische-vorbereitung-im-simulator) und die
 [Beobachtung während der Partie](#absicht-und-plan-im-simulator).
-Die produktive Steuerung bleibt unverändert.
+Die erste Änderung der produktiven Steuerung betrifft die
+[Fristprüfung im Zugplaner](#fristprüfung-im-zugplaner) in 2d.5.
 
 ## Vom Deck bis zur Aktion
 
@@ -850,7 +851,7 @@ die Corp-Sicht und die Entscheidung im kritischen Fenster unverändert.
 Der Zugriff bleibt möglich, der sofortige Sieg entfällt. Maßgeblich
 ist die erkennbare Gefahr vor der Entscheidung.
 
-**Warum die Suche allein nicht genügt.** Beim Übergang zur gebundenen
+**Ausgangslage in 2d.4 vor der Korrektur.** Beim Übergang zur gebundenen
 Wirtschaftsphase erkennt die [Zugplanung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts)
 den höherrangigen Konkurrenten und öffnet die vollständige Suche.
 Diese wählt im kritischen Fall die P2-Verteidigung. Danach bestätigt
@@ -889,11 +890,39 @@ rechtzeitig ausführbaren Antwort auf dieselbe Pflicht vergleichen.
   Ein höherer Rang, ein Geldgewinn oder ein unfinanzierter Einbau
   belegt für sich keine Rettung.
 
-Der [Vergleich](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
-mit [kontrollierten Fortsetzungen](../../../packages/ai/src/simulation/corp-plan-binding.test-support.ts)
-beschreibt das heutige Verhalten einschließlich des Fehlfalls. Die
-Bedingungen für den Planwechsel sind ein Vorschlag für die bestehende
-Zugplanung. Die Gegenprobe ändert keine produktive Entscheidung.
+#### Fristprüfung im Zugplaner
+
+Der erste produktive Schritt in 2d.5 schützt die letzte Gelegenheit,
+eine Zentrale gegen einen möglichen Spielverlust zu sichern.
+Die Verteidigung liefert den Nachweis für ihre konkrete Installation.
+Der [Zugplaner](turn-campaign-planner.md#111-turnplancommitment) prüft,
+ob der gebundene Schritt diese Möglichkeit verbraucht. Entscheidend
+sind die laufende Phase und der noch ausführbare Weg. Das gilt auch
+bei einer schon zu Zugbeginn bekannten Gefahr.
+
+Im kritischen C2-Fenster blieben nach den Effizienzexperten acht
+Credits und kein Klick. Der Endlose Korridor braucht hier einen Klick
+und insgesamt vier Credits für Einbau und Rez. Die Corp übernimmt
+deshalb die bereits gewählte Abwehr vor F&E. Der Runner beginnt den
+Run, die Corp rezzt, der Run endet ohne Zugriff. Ein Credit bleibt.
+Der [Regressionstest](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
+vergleicht die Zustandshashes mit der [isolierten Aufhebung der Bindung](../../../packages/ai/src/simulation/corp-plan-binding.test-support.ts).
+
+Von 29 kontrollierten Verläufen ändern sich genau vier. Das sind
+dieselbe kritische Stellung mit vorgegebenem oder frei gewähltem Run,
+der Tausch der verdeckten Karte und die bereits zuvor sichtbare Gefahr.
+Mit geschütztem F&E oder einem weiteren Klick bleibt die Geldaktion
+gebunden. Bei nur drei Credits kann keine der beiden geprüften Folgen
+den Run stoppen. Hier bleibt der Spielverlust im Test bestehen.
+Die vier technischen Starts C1–C4 stimmen in allen 480 Aktionen und
+Endhashes mit der Referenz überein. Drei enden am Aktionslimit.
+Die Varianten erlauben keine Aussage zur Häufigkeit im freien Spiel
+oder zur Gewinnquote.
+
+Die Regel betrifft die von der Suche gewählte P2-Installation mit
+nachgewiesener neuer Abwehr. Die frühere Vorauswahl im Fachmodul,
+andere Pflichten und die freie Abwägung zwischen mehreren Zielen
+bleiben offen.
 
 #### Gründe der Ausschlüsse
 

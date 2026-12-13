@@ -55,12 +55,11 @@ trennt den gewählten Zweck von der späteren Ausgabe. Bei der
 [Imperialen Garde](corp-strategy-analysis.md#imperiale-garde-vor-hq-oder-fe)
 erklärt die Klickgrenze den Wechsel vom Geldbedarf für HQ zum Einbau
 vor F&E. Die [Gegenprobe zur Planbindung](corp-strategy-analysis.md#planbindung-und-letzter-sicherer-klick)
-ist abgeschlossen. Der Planer kann im konstruierten Notfall trotz
-gefundener Abwehr den letzten Klick für eine gebundene Geldaktion
-verbrauchen. Die Prüfungen in 2d.4 ändern die Spielweise der KI nicht.
-Die neue Messung steht bei 0 von 40
-Starts. Vor einer Verhaltensänderung die Reichweite der Schnittstelle
-an der unveränderten Referenz ermitteln. Die bisherigen acht Partien und
+ist abgeschlossen. Der erste produktive Schritt in 2d.5 schützt den
+[letzten Abwehrklick](corp-strategy-analysis.md#fristprüfung-im-zugplaner).
+Die neue Messung steht bei 0 von 40 Starts. Vor einer Änderung der
+Gewichtung die Reichweite der Schnittstelle an der unveränderten
+Referenz ermitteln. Die bisherigen acht Partien und
 die vier technischen Startfolgen aus 2c bleiben getrennt. 9–40 ruhen.
 
 Geplante Stichprobengrößen und Erfolgsschwellen sind Vorschläge für diesen
@@ -603,13 +602,6 @@ verfügbare Klick. Zwei Klicks reichen für Geld und Installation, einer
 nur für die sofortige Installation. Auch dann muss der Rez bezahlbar
 sein. Ein vorhandener wirksamer Schutz kann die Pflicht bereits erfüllen.
 
-**Nächster Schritt.** Für den Übergang in eine gebundene Folgephase
-die fällige Pflicht mit Ziel, letzter wirksamer Aktion, verbleibenden
-Klicks und nötiger Reserve abgleichen. Die bestehende Zugplanung soll
-vor der Bestätigung erkennen, was die Bindung noch rechtzeitig leistet.
-Die Fälle mit Zeitreserve, wirksamem Bestandsschutz, verpasster Frist
-und unzureichendem Geld als getrennte Abnahmekriterien verwenden.
-
 Die vier Kernmodule sollen die fachlich verschiedenen Wege mit
 Kosten und belegter Wirkung vor ihrer lokalen Auswahl anbieten.
 Die gemeinsame Zugplanung prüft zuerst die Pflichten und kombiniert die
@@ -620,6 +612,23 @@ Menge von Plänen. Weitere Prüfungen zu Ziehen, Bluff, Viren und
 Bestrafung bleiben eigene Aufgaben.
 
 #### 2d.5. Auftrag und Ausführung
+
+**Erster Schritt umgesetzt.** Eine unmittelbar wirksame P2-Abwehr
+liefert der Zugplanung Ziel und Kosten einschließlich Rez und Reserven.
+Vor der Bestätigung einer weniger dringenden Bindung prüft die
+Zugplanung die Frist für genau die gewählte Installation. Die
+[Vergleichsverläufe](corp-strategy-analysis.md#fristprüfung-im-zugplaner)
+decken Zeitreserve, wirksamen Bestandsschutz, den letzten Klick und
+fehlendes Geld ab. Das ist eine deterministische Pflichtprüfung.
+Die Bewertung freier Alternativen bleibt unverändert.
+
+**Als Nächstes** die bereits einzeln geprüften Einbauten vor F&E
+und HQ in C2/3 gleichzeitig an der gemeinsamen Zugplanung sichtbar
+machen. Den bisherigen Ausschlussgrund, die konkrete ICE-Kopie,
+die konkurrierenden Ziele und die Reserve bis zum Rez mitführen.
+Prüfen, ob die bisherige Auswahl aus diesen Angeboten reproduzierbar
+ist und welche Folge die andere Wahl ermöglicht. Danach die übrigen
+Kernmodule schrittweise anschließen.
 
 Über bestehende Planinstanz, Bedarf, Meilenstein und Bindung das Ziel,
 die zugesagte Wirkung, den zulässigen Aufwand, geschützte Reserven,
@@ -998,6 +1007,9 @@ aus Runner-Sicht neu entworfen werden.
   `data/local/learned-evaluation/phase-2d4-corp-planbindung-20261213/Stand.md`
   mit dem Vergleich der 29 technischen Verläufe in `befund.json` und
   der Wiederholungsprüfung in `vergleich.json`.
+- **Erste produktive Fristprüfung in 2d.5** unter
+  `data/local/learned-evaluation/phase-2d5-corp-planbindung-20261213/Stand.md`
+  mit den 29 Vergleichsverläufen und den vier technischen Referenzläufen.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.

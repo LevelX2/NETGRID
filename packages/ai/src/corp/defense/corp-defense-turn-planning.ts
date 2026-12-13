@@ -15,6 +15,7 @@ import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 
 import type { PriorityClass } from "../../plans/plan-assessment";
+import type { ResponseDeadline } from "../../plans/turn-remainder-search";
 import { corpGenericDefensePriorityClass } from "../../plans/corp-defense-funding-contract";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import {
@@ -24,7 +25,10 @@ import {
   defenseCampaignIdentity,
 } from "../../plans/compact-plan-identity";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
-import { assessFundingOnlyIceStaging } from "./corp-defense-staging-policy";
+import {
+  assessFundingOnlyIceStaging,
+  isFundedTerminalClosure,
+} from "./corp-defense-staging-policy";
 import { hasExactNonNegativeCostProfile } from "../../runtime/exact-action-cost-facts";
 import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
 export { assessFundingOnlyIceStaging } from "./corp-defense-staging-policy";
@@ -68,6 +72,8 @@ export type CorpDefenseTurnPlanningLine = {
   fundingGapBefore: number;
   fundingGapAfter: number;
   rezReadyAfterLine: boolean;
+  /** Current install plus the quoted rez and protected score reserves. */
+  terminalClosure?: ResponseDeadline;
   bluffValue: number;
   defenseValue: number;
   economyValue: number;
@@ -791,6 +797,22 @@ function createDefenseLine(
     fundingGapBefore,
     fundingGapAfter,
     rezReadyAfterLine,
+    ...(!funding &&
+    signal.phase === "install_ice" &&
+    isFundedTerminalClosure(signal) &&
+    route.projection.effect === "satisfied"
+      ? {
+          terminalClosure: {
+            requiredClicks:
+              route.projection.installClicks +
+              route.projection.after.hardClickReserve,
+            requiredCredits:
+              route.projection.installCredits +
+              route.projection.after.totalSelectedRezCost +
+              route.projection.after.totalScoreReserveCredits,
+          },
+        }
+      : {}),
     bluffValue: classification.bluffValue,
     defenseValue,
     economyValue,
