@@ -1,4 +1,8 @@
 import {
+  observeCorpRanking,
+  type CorpRankingProbe,
+} from "./corp-ranking-probe";
+import {
   getLegalActions,
   getPlayerView,
   quoteAgendaPurgeArchivesProtection,
@@ -97,6 +101,7 @@ export function aiDecisionEventTail(
 }
 
 type AiDecisionInputOptions = {
+  corpRankingProbe?: CorpRankingProbe;
   difficulty?: AiDifficulty;
   decisionId?: string;
   actionNumber?: number;
@@ -270,6 +275,16 @@ function buildAiDecisionInputInFrame(
     deckCapabilities: ownDeckCapabilities,
     deckSnapshot: ownDeckSnapshot,
   });
+  if (options.corpRankingProbe) {
+    if (side !== "corp" || options.corpRankingProbe.before)
+      throw Error("corp_strategy:invalid_ranking_probe");
+    options.corpRankingProbe.before = observeCorpRanking(
+      playerView.stateVersion,
+      strategicRuntimeContext.strategyPortfolio,
+      previousStrategicIntentState,
+      strategicIntentRevalidation,
+    );
+  }
   const ownStrategicIntentState = buildStrategicIntentState({
     side,
     stateVersion: playerView.stateVersion,

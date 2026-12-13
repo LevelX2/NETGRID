@@ -267,7 +267,7 @@ fachliche Idee steht ausdrücklich als offen in den Ownerverträgen.
 
 ## Weitere aktuelle Referenzen
 
-- [Lernende Corporation](learned-evaluation.md) beschreibt nach acht Pilotpartien die [automatische Vorbereitung eigener Corp-Decks](corp-strategy-analysis.md#automatische-vorbereitung-im-simulator). Die Messung der Ressourcenwahl zwischen Zentralenschutz und Wertungsfort ist noch offen. Die weiteren 32 Starts ruhen.
+- [Lernende Corporation](learned-evaluation.md) beschreibt nach acht Pilotpartien die Vorbereitung eigener Decks und die [Beobachtung von Absicht und Plan](corp-strategy-analysis.md#absicht-und-plan-im-simulator). Die Reichweite der Wahl zwischen Zentralenschutz und Wertungsfort bleibt offen. Die weiteren 32 Starts ruhen.
 - [R&D-Zugriffsgedächtnis](rnd-access-memory.md): geordnete side-sichere Erinnerung.
 - [Simulations- und Evidenzmatrix](simulation-test-matrix.md): passende Nachweise.
 - [Arbeitsboard](../../activities/README.md): aktueller Umsetzungsauftrag.

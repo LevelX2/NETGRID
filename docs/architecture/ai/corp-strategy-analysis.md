@@ -13,8 +13,9 @@ Der erste Vergleich gilt **Schutz einer gefährdeten Zentrale gegen Ausbau
 eines finanzierbaren Wertungsforts**. Ziel ist eine begrenzte Priorität mit
 prüfbarem Anlass, Ressourcenbedarf und Endbedingung. Die Befunde beziehen
 sich auf den oben genannten Analysestand. Phase 2c ergänzt die
-[statische Vorbereitung im Simulator](#automatische-vorbereitung-im-simulator).
-Die dynamische Beobachtung und die Steuerung im Spiel bleiben offen.
+[statische Vorbereitung](#automatische-vorbereitung-im-simulator) und die
+[Beobachtung während der Partie](#absicht-und-plan-im-simulator).
+Die produktive Steuerung bleibt unverändert.
 
 ## Vom Deck bis zur Aktion
 
@@ -230,6 +231,60 @@ Die [Regressionen](../../../packages/ai/src/simulation/corp-deck-preparation.tes
 prüfen private Kopien, geänderte Listen, ein eigenes Mischdeck, ein Deck ohne
 strategischen Anker, ungültige Bindungen und den Abgleich zweier technischer
 Starts mit und ohne Erfassung. Sie messen keine Spielstärke.
+
+### Absicht und Plan im Simulator
+
+Der private Aufruf mit `corpStrategyCapture` umfasst die eigene
+Deckvorbereitung und die bisherige Stellungs- und Agendamessung. Der
+[Recorder](../../../packages/ai/src/simulation/corp-strategy-recorder.ts)
+liefert `corp-strategy-v1` nach Prüfung der Aktionen und des Replays.
+Deck- und Zustandskennungen dienen der Zuordnung. Diagnose und Verlauf
+gehören weder in die Modellmerkmale noch in die normale Spielausgabe.
+
+1. **Was hat sich verändert?** Zu jedem regulären Corp-Hauptfenster sind
+   Deckbestand und aktuelle Hand je Werkzeuggruppe, sichtbare Runner-Karten,
+   Run- und Zugriffsereignisse sowie Druckschätzungen als Zahlen verfügbar.
+   Die Anzahl der Ereignisse kann von der Zahl der Runs abweichen. Schon
+   ein anderes Runner-Guthaben kann den geschätzten Druck verändern. Eine
+   geänderte Schätzung belegt daher keinen weiteren Zugriff. Die Messung
+   übernimmt die bisherige Sicht der Corp samt fehlenden Beobachtungen.
+2. **Bleibt die Absicht bestehen?** Die [Rangfolge](../../../packages/ai/src/runtime/corp-ranking-probe.ts)
+   stammt aus demselben Durchlauf unmittelbar vor der Bindung. Sie enthält
+   die vom Portfolio gelieferten Kandidaten und Sperren. Die vorherige
+   Linie, Mindestdauer, Wechselabstand, aktive Linie und Begründung machen
+   einen Wechsel vom bloßen Wechsel des Favoriten unterscheidbar. Die
+   [explizite Neubewertung](../../../packages/ai/src/runtime/strategic-intent-live-revalidation.ts)
+   aus öffentlichen Ereignissen reagiert gegenwärtig auf den abgeschlossenen
+   Mulligan. Daneben kann die Bindung etwa bei Verlust der Tragfähigkeit
+   enden. Reaktionen mit Auslöser oder geänderter Linie sind unter
+   `transitions` erkennbar.
+3. **Welche Mittel werden zugeteilt?** Die [Planung](../../../packages/ai/src/plans/corp-strategy-probe.ts)
+   meldet legale ICE-Ziele, Zentralengefahr und Zuteilung, direkte,
+   abgeglichene und verbleibende Wertungsvorhaben sowie die aktuelle
+   Schutzfinanzierung. Ausgewählte frühe Filter nennen die betroffene
+   Aktion und den Grund. Bei `no_install_projection` fehlt die unmittelbare
+   Projektion. Ein stufenweiser Aufbau kann weiter möglich sein.
+4. **Was wurde ausgeführt?** Der angewandte Schritt ist über Aktionsindex,
+   Version und Zustandshash mit dem Agendafenster verbunden. Fortsetzung,
+   beibehaltener erster Schritt, höhere Priorität, Zufallsauswahl, Zugende
+   und Engine-Fenster sind getrennt erkennbar. `firstPlans` bezeichnet pro
+   Zug die erste verbliebene Planung. `links` verknüpft die letzte bekannte
+   Bindung mit der nächsten bestätigten Beobachtung und, falls vorhanden,
+   dem Neuplanungsgrund. Ein fehlender Anschluss bleibt offen.
+
+Der [erste Vergleich](../../../packages/ai/src/simulation/corp-ice-competition.ts)
+verlangt ein und dieselbe ICE-Kopie für HQ oder F&E und ein bestimmtes
+Wertungsvorhaben samt Schutzauftrag. Ein Ausweich-ICE, fehlende Mittel,
+unterschiedliche Prioritäten und ein drittes gewähltes Vorhaben bleiben
+unterscheidbar. Auch `comparable` bezeichnet nur einen Kandidaten für die
+Prüfung. Ob eine andere Zuteilung die Planfolge ändern würde, ist offen.
+Für die Reichweite zählen auch früh verdrängte Wege. Die Anzahl der
+legalen Installationen, der Planungen oder der Paare in der letzten Suche
+allein genügt dafür nicht.
+
+Die [Tests](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
+prüfen unter anderem verborgene und sichtbare Änderungen beim Runner,
+die Planbindung und identische Ausführung mit und ohne Erfassung.
 
 ### Woran wir die automatische Ableitung prüfen
 

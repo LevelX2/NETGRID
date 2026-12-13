@@ -1,0 +1,426 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
+import { RUNTIME_CARDS } from "../ai-hints";
+import { buildAiDecisionInput } from "../runtime/ai-decision-input";
+import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
+import {
+  simulateAiGame,
+  type CorpStrategyBatch,
+  type AiSimulationSummary,
+} from "../simulation";
+import type { AiSimulationDecisionCheckpointCapture } from "./ai-simulation-config";
+import { standardSnapshot } from "./rd-express.test-support";
+import {
+  inspectIceCompetition,
+  requireCorpDomain,
+} from "./corp-ice-competition";
+import {
+  readCorpIntent,
+  createCorpStrategyRecorder,
+  pressureChanges,
+} from "./corp-strategy-recorder";
+import { projectCorpPosition } from "./corp-position-features";
+
+function deck(id: string) {
+  const d = standardSnapshot(id),
+    profile = classicFormatProfile("unlimited");
+  return createDeckSnapshot(
+    {
+      ...d,
+      deckId: d.sourceDeckId,
+      createdAt: "2026-12-13",
+      updatedAt: "2026-12-13",
+    },
+    { profile, cardsById: RUNTIME_CARDS, requireAiSupported: true },
+    { rulesBaselineId: profile.rulesBaselineIds[0]! },
+  );
+}
+const seed = "technical-strategy-C2-v1";
+const config = {
+  seed,
+  matchId: seed,
+  maxActions: 42,
+  corpDifficulty: "hard",
+  runnerDifficulty: "hard",
+  rulesFormatId: "unlimited",
+  deckSnapshots: {
+    corp: deck("standard_corp_ivory_bastion"),
+    runner: deck("standard_runner_bit_denial_lock"),
+  },
+} as const;
+describe("private strategic Corp observation", () => {
+  let first: AiSimulationDecisionCheckpointCapture;
+  let batch: CorpStrategyBatch;
+  let observed: AiSimulationSummary, reference: AiSimulationSummary;
+  const calls: CorpStrategyBatch[] = [];
+  beforeAll(() => {
+    reference = simulateAiGame(config);
+    observed = simulateAiGame({
+      ...config,
+      corpStrategyCapture: (value) => calls.push(value),
+      testOnlyDecisionCheckpointCapture: {
+        actionIndices: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        capture(frame) {
+          if (
+            !first &&
+            frame.side === "corp" &&
+            frame.input.playerView.timingPoint === "corp_action.main" &&
+            !frame.input.playerView.pendingChoice
+          )
+            first = frame;
+        },
+      },
+    });
+    batch = calls[0]!;
+  }, 90000);
+
+  it("binds every main decision through the executed plan without affecting choices, hashes or replay", () => {
+    expect(calls).toHaveLength(1);
+    expect(observed.errors).toEqual([]);
+    expect(observed.replayOk && reference.replayOk).toBe(true);
+    expect(observed.actionSequence).toEqual(reference.actionSequence);
+    expect(observed.finalStateHash).toBe(reference.finalStateHash);
+    expect(batch.study.corpWin).toBeNull();
+    expect(batch.study.finalStateHash).toBe(reference.finalStateHash);
+    expect(batch.preparation.binding.deckHash).toBe(
+      config.deckSnapshots.corp.deckHash,
+    );
+    const main = reference.actionSequence.flatMap((a, i) =>
+      a.side === "corp" &&
+      a.timingPoint === "corp_action.main" &&
+      a.actionType !== "resolve_choice"
+        ? [i]
+        : [],
+    );
+    expect(batch.windows.map((w) => w.index)).toEqual(main);
+    expect(batch.windows[0]?.index).toBe(first.actionIndex);
+    expect(batch.windows[0]?.features).toEqual(
+      projectCorpPosition(first.input),
+    );
+    expect(
+      batch.windows[0]?.hand.find((g) => g.goal === "protected_score")?.groups,
+    ).toContainEqual({
+      name: "ice",
+      inDeck: 18,
+      inHand: batch.windows[0]!.features.hqIce,
+    });
+    for (const [i, w] of batch.windows.entries()) {
+      const action = batch.study.agendaWindows[i]!;
+      expect(action.stateHashAfter).toBe(
+        reference.actionSequence[w.index]!.stateHashAfter,
+      );
+      expect(w.before.stateVersion).toBe(action.stateVersion);
+      if (action.resolution.kind === "plan") {
+        expect(w.comparison?.winner).toMatchObject({
+          plan: action.resolution.planId,
+          candidate: action.resolution.candidateId,
+          step: action.resolution.stepId,
+          actionId: action.resolution.actionId,
+        });
+      }
+    }
+    expect(batch.transitions.every((t) => !main.includes(t.index))).toBe(true);
+    expect(batch.windows.some((w) => w.kind === "committed")).toBe(true);
+    const seen = new Set<number>();
+    const firstPlans = batch.windows.filter((w) => {
+      if (w.kind !== "plan" || seen.has(w.features.turnSerial)) return false;
+      seen.add(w.features.turnSerial);
+      return true;
+    });
+    expect(firstPlans.length).toBeGreaterThan(0);
+    expect(batch.firstPlans).toEqual(firstPlans.map((w) => w.index));
+    expect(batch.links.length).toBeGreaterThan(0);
+    for (const link of batch.links) {
+      const from = batch.windows.find((w) => w.index === link.from);
+      const to = batch.windows.find((w) => w.index === link.to);
+      expect(link.from).toBeLessThan(link.to);
+      expect(from?.domain?.binding.current).toBe(to?.domain?.binding.previous);
+    }
+    expect(
+      batch.windows.some((w) => w.domain?.central.status === "known"),
+    ).toBe(true);
+    expect(JSON.stringify(observed)).not.toContain("corp-strategy-v1");
+    expect(first.input).not.toHaveProperty("corpRankingProbe");
+    expect(batch.study).not.toHaveProperty("windows");
+  });
+
+  it("distinguishes changing ranks, real commitment and pressure from an actual switch", () => {
+    const held = batch.windows.find((w) => w.before.leader !== w.intent.active);
+    expect(held?.before.leader).toBe("corp.asset_economy");
+    expect(held?.intent.active).toBe("corp.ice_tax_glacier");
+    expect(held?.intent.transition).toBe("continued");
+    expect(held?.before.previous?.strategy).toBe(held?.intent.active);
+    expect(held?.before.ranked[0]?.strategy).toBe(held?.before.leader);
+    expect(held?.intent.reason).toBe("revalidation_not_triggered");
+    expect(batch.windows.some((w) => w.changes.includes("ranking"))).toBe(true);
+    expect(batch.windows.some((w) => w.changes.includes("new_turn"))).toBe(
+      true,
+    );
+  });
+
+  it("keeps the same view invariant under a private Runner hand/stack swap and rejects stale observations", () => {
+    const replay = (state: typeof first.state) => {
+      const probe: CorpRankingProbe = {};
+      const input = buildAiDecisionInput(state, "corp", {
+        ownDeckSnapshot: first.deckSnapshot,
+        corpRankingProbe: probe,
+        difficulty: "hard",
+        actionNumber: first.actionIndex,
+      });
+      return {
+        ranking: probe.before!,
+        intent: readCorpIntent(input, probe.before!),
+        features: projectCorpPosition(input),
+      };
+    };
+    const initial = replay(first.state);
+    const changed = structuredClone(first.state);
+    const { grip, stack } = changed.runner;
+    const a = grip[0]!,
+      i = stack.findIndex(
+        (k) =>
+          changed.cardInstances[k]!.definitionId !==
+          changed.cardInstances[a]!.definitionId,
+      );
+    expect(i).toBeGreaterThanOrEqual(0);
+    const b = stack[i]!;
+    grip[0] = b;
+    stack[i] = a;
+    changed.cardInstances[a]!.zone = { side: "runner", zone: "stack" };
+    changed.cardInstances[b]!.zone = { side: "runner", zone: "grip" };
+    stack.reverse();
+    expect(replay(changed)).toEqual(initial);
+    expect(() =>
+      readCorpIntent(first.input, {
+        ...initial.ranking,
+        stateVersion: initial.ranking.stateVersion + 1,
+      }),
+    ).toThrow("intent_binding");
+    const recorder = createCorpStrategyRecorder(batch.preparation);
+    expect(() => recorder.finish(observed, batch.study)).toThrow(
+      "incomplete_sequence",
+    );
+    expect(() => requireCorpDomain({})).toThrow("incomplete_domain");
+  });
+
+  it("separates a visible R&D run from a pressure estimate based only on Runner credits", () => {
+    const before = projectCorpPosition(first.input);
+    const copy = structuredClone(first.input);
+    const events = copy.playerView.publicEvents;
+    const run = {
+      ...events.at(-1)!,
+      type: "start_run",
+      publicPayload: {
+        actor: "runner" as const,
+        actionType: "start_run",
+        serverId: "rd" as const,
+      },
+    };
+    events[events.length - 1] = run;
+    copy.eventTail = [run];
+    const after = projectCorpPosition(copy);
+    expect(after.corpCredits).toBe(before.corpCredits);
+    expect(after.rdPressure).toBeGreaterThan(before.rdPressure);
+    expect(pressureChanges(before, after)).toEqual([
+      "observed_pressure",
+      "pressure_estimate",
+    ]);
+    const credit = structuredClone(first.input);
+    credit.playerView.opponent.credits = before.runnerCredits < 6 ? 6 : 5;
+    expect(pressureChanges(before, projectCorpPosition(credit))).toEqual([
+      "pressure_estimate",
+    ]);
+  });
+
+  it("rejects ambiguous capture modes or missing pre-game sources", () => {
+    const sink = () => {
+      throw Error("unexpected capture");
+    };
+    expect(() =>
+      simulateAiGame({
+        ...config,
+        corpStrategyCapture: sink,
+        corpStudyCapture: sink,
+      }),
+    ).toThrow("duplicate_capture");
+    expect(() =>
+      simulateAiGame({
+        ...config,
+        corpStrategyCapture: sink,
+        runnerControllerMode: "random_legal_bot",
+      }),
+    ).toThrow("incompatible_controller");
+    expect(() => simulateAiGame({ corpStrategyCapture: sink })).toThrow(
+      "missing_corp_snapshot",
+    );
+  });
+});
+
+describe("same ICE for a central and a scoring remote", () => {
+  function fixture() {
+    const evidence = {
+      threat: "material" as const,
+      ice: 0,
+      access: 2,
+      multiaccess: true,
+      recentRunsOrAccesses: 2,
+      successfulTurns: 1,
+      expectedAgendaLoss: { numerator: 1, denominator: 2 },
+    };
+    const route = {
+      ice: "ice-1",
+      installCredits: 0,
+      installClicks: 1,
+      rezCredits: 4,
+      funded: true,
+      preserves: true,
+      effect: "satisfied" as const,
+    };
+    const head = {
+      plan: "defense",
+      step: "install",
+      module: "corp.defend_servers" as const,
+      priority: "P4" as const,
+      searched: true,
+      equalToWinner: true,
+    };
+    const domain: Parameters<typeof inspectIceCompetition>[0] = {
+      binding: {
+        previous: null,
+        current: "turn-1",
+        predecessor: null,
+        node: "install",
+      },
+      central: {
+        status: "known",
+        target: "rd",
+        nearTie: [],
+        hq: evidence,
+        rd: evidence,
+      },
+      legalIce: [
+        { ice: "ice-1", actionId: "z", fort: "rd" },
+        { ice: "ice-1", actionId: "w", fort: "remote-1" },
+      ],
+      exclusions: [],
+      direct: [],
+      reconciled: [],
+      protection: [],
+      final: [
+        {
+          project: "score",
+          fort: "remote-1",
+          agenda: "agenda",
+          phase: "install_agenda",
+          feasible: true,
+          disposition: null,
+          closeout: false,
+          fundingGap: 0,
+          creditsUntilNextTurn: 3,
+          protection: { id: "need", credits: 3, clicks: 1, funded: false },
+        },
+      ],
+      defense: [
+        {
+          ...route,
+          actionId: "z",
+          fort: "rd",
+          project: null,
+          need: null,
+          purpose: "central",
+          disposition: "productive",
+        },
+        {
+          ...route,
+          actionId: "w",
+          fort: "remote-1",
+          project: "score",
+          need: "need",
+          purpose: "score",
+          disposition: "protection",
+        },
+      ],
+      search: {
+        selected: "cz",
+        heads: [
+          {
+            ...head,
+            candidate: "cz",
+            root: "corp.defend_servers",
+            rootPlan: "defense",
+            rootKey: "portfolio",
+            parent: null,
+            need: null,
+            actionId: "z",
+          },
+          {
+            ...head,
+            candidate: "cw",
+            root: "corp.score_agenda",
+            rootPlan: "parent",
+            rootKey: "score",
+            parent: "parent",
+            need: "need",
+            actionId: "w",
+          },
+        ],
+      },
+    };
+    const window: Parameters<typeof inspectIceCompetition>[1] = {
+      turnSerial: 4,
+      actionIndex: 17,
+      stateHashAfter: "after",
+      stateVersion: 17,
+      actionId: "z",
+      actionType: "install_card",
+      selection: "direct",
+      retained: false,
+      unnamed: 0,
+      repeated: 0,
+      opportunities: [],
+      resolution: {
+        kind: "plan",
+        continuation: false,
+        planId: "defense",
+        candidateId: "cz",
+        stepId: "install",
+        routeKey: "route",
+        actionId: "z",
+        stateVersion: 17,
+      },
+    };
+    return { domain, window };
+  }
+  it("requires the same physical ICE and a funded plan on both sides", () => {
+    const { domain, window } = fixture();
+    const pairs = () => inspectIceCompetition(domain, window).pairs;
+    expect(pairs()).toMatchObject([
+      { chosen: "central", reason: "comparable" },
+    ]);
+    domain.defense.push({
+      ...domain.defense[0]!,
+      actionId: "z2",
+      ice: "ice-2",
+    });
+    expect(pairs()[0]?.reason).toBe("alternative_ice");
+    domain.defense.pop();
+    domain.defense[1]!.funded = false;
+    expect(pairs()[0]?.reason).toBe("funding_or_progress");
+    domain.defense[1]!.ice = "different-copy";
+    expect(pairs()).toEqual([]);
+  });
+  it("separates an enforced priority, a retained plan, a missing parent and a stale winner", () => {
+    const { domain, window } = fixture();
+    const reason = () => inspectIceCompetition(domain, window).pairs[0]?.reason;
+    window.retained = true;
+    expect(reason()).toBe("committed");
+    window.retained = false;
+    domain.search.heads[0]!.priority = "P1";
+    expect(reason()).toBe("higher_priority");
+    domain.search.heads[0]!.priority = "P4";
+    domain.search.heads[1]!.parent = "wrong";
+    expect(reason()).toBe("missing_head");
+    domain.search.heads[0]!.step = "stale";
+    expect(reason).toThrow("unbound_winner");
+  });
+});

@@ -51,6 +51,8 @@ import {
 import { createAgendaProgressionObserver } from "./agenda-progression-observation";
 import { createCorpAgendaRecorder } from "./corp-agenda-recorder";
 import { prepareBoundCorpDeck } from "./corp-deck-preparation";
+import { createCorpStrategyRecorder } from "./corp-strategy-recorder";
+import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
 import {
   assertCorpStudyReplay,
   checkCorpStudyDecks,
@@ -259,29 +261,35 @@ export function createAiGameSimulator(
   ): AiSimulationSummary {
     const {
       corpPositionCapture,
-      corpStudyCapture,
+      corpStudyCapture: agendaCapture,
       corpDeckPreparationCapture,
+      corpStrategyCapture,
       ...config
     } = settings;
+    if (corpStrategyCapture && (agendaCapture || corpDeckPreparationCapture))
+      throw Error("corp_strategy:duplicate_capture");
+    const withStudy = !!(agendaCapture || corpStrategyCapture);
     if (
-      corpStudyCapture &&
+      withStudy &&
       (corpPositionCapture ||
         config.aiDecisionRuntimeOptions ||
         config.corpControllerMode === "random_legal_bot" ||
         config.runnerControllerMode === "random_legal_bot")
     )
       throw Error("corp_study:incompatible_controller_or_capture");
-    const agendaStudy = corpStudyCapture
-      ? createCorpAgendaRecorder()
-      : undefined;
-    if (corpPositionCapture || corpStudyCapture || corpDeckPreparationCapture)
+    const agendaStudy = withStudy ? createCorpAgendaRecorder() : undefined;
+    if (corpPositionCapture || withStudy || corpDeckPreparationCapture)
       checkCorpStudyDecks(corpDeckDefinition, runnerDeckDefinition);
     const source = config.deckSnapshots?.corp;
-    if (corpDeckPreparationCapture && !source)
+    if ((corpDeckPreparationCapture || corpStrategyCapture) && !source)
       throw Error("corp_preparation:missing_corp_snapshot");
     const preparation =
-      corpDeckPreparationCapture && source
+      (corpDeckPreparationCapture || corpStrategyCapture) && source
         ? prepareBoundCorpDeck(source)
+        : undefined;
+    const strategy =
+      corpStrategyCapture && preparation
+        ? createCorpStrategyRecorder(preparation)
         : undefined;
     let state = createGame({
       matchId: config.matchId ?? simulationScopeId,
@@ -325,7 +333,7 @@ export function createAiGameSimulator(
     });
     const initial = structuredClone(state);
     const positions =
-      corpPositionCapture || corpStudyCapture
+      corpPositionCapture || withStudy
         ? createCorpPositionRecorder(state.matchId)
         : undefined;
     const deckSnapshots: Record<Side, AiDeckStrategyDeckSnapshot> = {
@@ -363,7 +371,10 @@ export function createAiGameSimulator(
         break;
       }
       const side = sideSelection.side;
+      const ranking: CorpRankingProbe | undefined =
+        strategy && side === "corp" ? {} : undefined;
       const input = buildAiDecisionInput(state, side, {
+        ...(ranking ? { corpRankingProbe: ranking } : {}),
         difficulty:
           side === "runner"
             ? (config.runnerDifficulty ?? "normal")
@@ -393,6 +404,8 @@ export function createAiGameSimulator(
       if (positions && side === "corp") positions.beforeChoice(input);
       const measurement =
         side === "corp" ? agendaStudy?.before(input) : undefined;
+      if (strategy && ranking)
+        strategy.beforeChoice(input, ranking, measurement);
       if (
         config.testOnlyDecisionCheckpointCapture?.actionIndices.includes(index)
       ) {
@@ -753,33 +766,34 @@ export function createAiGameSimulator(
     };
     if (positions) {
       const batch = positions.finish(summary, replay.actualFinalStateHash);
-      if (agendaStudy && corpStudyCapture)
-        corpStudyCapture(
-          agendaStudy.finish(summary, batch, {
-            seed,
-            simulationRngSeed: config.simulationRngSeed ?? `${seed}:sim-rng`,
-            rulesRevision: CURRENT_RULES_BASELINE.rulesVersion,
-            formatRevision: initial.rulesFormatRevision,
-            formatId: initial.rulesFormatId,
-            ...(deckSnapshots.corp.deckHash
-              ? { corpDeckHash: deckSnapshots.corp.deckHash }
-              : {}),
-            ...(deckSnapshots.runner.deckHash
-              ? { runnerDeckHash: deckSnapshots.runner.deckHash }
-              : {}),
-            corpProfileId:
-              config.corpProfileId ??
-              `corp-ai-v0.9-${config.corpDifficulty ?? "normal"}`,
-            runnerProfileId:
-              config.runnerProfileId ??
-              `runner-ai-v0.9-${config.runnerDifficulty ?? "normal"}`,
-            corpDifficulty: config.corpDifficulty ?? "normal",
-            runnerDifficulty: config.runnerDifficulty ?? "normal",
-            agendaPointsToWin: initial.agendaPointsToWin,
-            maxActions,
-          }),
-        );
-      else corpPositionCapture?.(batch);
+      if (agendaStudy) {
+        const study = agendaStudy.finish(summary, batch, {
+          seed,
+          simulationRngSeed: config.simulationRngSeed ?? `${seed}:sim-rng`,
+          rulesRevision: CURRENT_RULES_BASELINE.rulesVersion,
+          formatRevision: initial.rulesFormatRevision,
+          formatId: initial.rulesFormatId,
+          ...(deckSnapshots.corp.deckHash
+            ? { corpDeckHash: deckSnapshots.corp.deckHash }
+            : {}),
+          ...(deckSnapshots.runner.deckHash
+            ? { runnerDeckHash: deckSnapshots.runner.deckHash }
+            : {}),
+          corpProfileId:
+            config.corpProfileId ??
+            `corp-ai-v0.9-${config.corpDifficulty ?? "normal"}`,
+          runnerProfileId:
+            config.runnerProfileId ??
+            `runner-ai-v0.9-${config.runnerDifficulty ?? "normal"}`,
+          corpDifficulty: config.corpDifficulty ?? "normal",
+          runnerDifficulty: config.runnerDifficulty ?? "normal",
+          agendaPointsToWin: initial.agendaPointsToWin,
+          maxActions,
+        });
+        if (corpStrategyCapture && strategy)
+          corpStrategyCapture(strategy.finish(summary, study));
+        else agendaCapture?.(study);
+      } else corpPositionCapture?.(batch);
     }
     if (preparation && corpDeckPreparationCapture) {
       if (!positions)

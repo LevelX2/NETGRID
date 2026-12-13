@@ -283,7 +283,13 @@ export function choosePlanFirstLiveAction(
     ? windowContext
     : input.side === "runner"
       ? runnerContext(input, candidates, dependencies, previous)
-      : corpContext(input, candidates, previous, dependencies.discardKeepScore);
+      : corpContext(
+          input,
+          candidates,
+          previous,
+          dependencies.discardKeepScore,
+          options.corpAgendaProbe?.strategy,
+        );
   rememberCurrentStrategicIntent(input, options);
   let turnPlannerCutover: TurnPlannerCutoverResult | undefined;
   let turnPlanningDebug: AiTurnPlanningDebug | undefined;
@@ -517,7 +523,8 @@ export function choosePlanFirstLiveAction(
     input.side === "corp" &&
       result.lane === "plan" &&
       turnPlannerCutover &&
-      turnPlannerCutover.head.currentBinding.actionId === result.route.head.actionId &&
+      turnPlannerCutover.head.currentBinding.actionId ===
+        result.route.head.actionId &&
       previous?.turnPlanCommitment?.status !== "active"
       ? scoreBluffVariation(
           input,
@@ -535,6 +542,20 @@ export function choosePlanFirstLiveAction(
     } else if (turnPlannerCutover) {
       const { head, lease, continued, replanReason, selectedPlanInstanceId } =
         turnPlannerCutover;
+      if (probe.strategy) {
+        const { commitment } = turnPlannerCutover;
+        if (
+          lease.commitmentId !== commitment.commitmentId ||
+          commitment.side !== "corp"
+        )
+          throw Error("corp_strategy:commitment_binding");
+        probe.strategy.binding = {
+          previous: previous?.turnPlanCommitment?.commitmentId ?? null,
+          current: commitment.commitmentId,
+          predecessor: commitment.predecessorCommitmentId ?? null,
+          node: lease.nodeId,
+        };
+      }
       probe.resolution = {
         kind: "plan",
         continuation: continued === true,
