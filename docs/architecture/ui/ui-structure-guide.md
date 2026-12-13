@@ -157,6 +157,10 @@ Bis zu zwei installierte Karten stehen direkt im Fort. Ab drei Karten
 öffnet die gezählte Vorschau einen Dialog mit allen Karten in der für die
 Spielerseite sichtbaren Reihenfolge. Eine Pflichtwahl, deren Ziele im
 Fortbereich eindeutig in einem Stapel liegen, öffnet diesen Stapel.
+Die Vorschau zeigt eine bekannte Agenda vollständig im Vordergrund.
+Ist keine Agenda bekannt, steht eine Karte mit sichtbaren Entwicklungsmarkern
+vorn. Die Vorschau zeigt deren Anzahl als Zahl am Markersymbol. Verdeckte
+Karten behalten ihre Rückseite. Die Reihenfolge im Dialog bleibt unverändert.
 Die Vorschau selbst ist aus der Fokusreihenfolge ausgenommen.
 Im Archiv enthält `server.root` weiterhin die sichtbare Ablage. Die Engine
 projiziert installierte Archivkarten separat in `archivesInstalledRoot`
@@ -174,6 +178,9 @@ ihren Platz. Die Ablage öffnet die für die Korp sichtbaren Karten in
 einem eigenen Dialog.
 
 Die Spielmatte zentriert die Gruppen im Rig und die Karten jeder Gruppe.
+Der Rahmen des gegnerischen Rigs trägt die zugängliche Beschriftung mit
+Kartenzahl. Beim Überfahren einer Karte bleibt die Kartenvorschau frei von
+einem zusätzlichen Browserhinweis des Rahmens.
 Programme stehen auf der dem ICE zugewandten Seite des Rig. Ab 426 Pixel
 Platz im Rig überlappen sich die Karten desselben Hosts bei Mausbedienung.
 Mauszeiger, Tastaturfokus oder ein geöffnetes Aktionsmenü holen die Karte
@@ -252,11 +259,20 @@ einen hellgrünen Hintergrund und eine kräftige grüne Kante zum Spielfeld.
 Bei einer Reaktion der Gegenseite bleibt die Farbe
 bis zum tatsächlichen Zugwechsel auf derselben Seite. Das Pausensymbol
 in der eigenen Leiste schaltet den Halt im nächsten legalen Reaktions-
-oder Rez-Fenster. Am Desktop zeigt die linke Leiste bei angedocktem
-Aktionsfenster immer „Aktionsfenster schweben lassen“. Der Knopf bleibt
-auch bei einem Run, in der Startphase und während einer Auswahl verfügbar,
-unabhängig von den Spielerleisten. Im schwebenden Modus bleibt „Andocken“
-in der linken Leiste erreichbar. Die eigene Leiste zeigt am Desktop auch die aktuelle
+oder Rez-Fenster. Am Desktop schaltet das Symbol direkt daneben das
+Aktionsfenster zwischen angedockter und schwebender Ansicht um. Symbol und
+Tooltip zeigen die nächste Aktion. Ohne Spielerleisten stehen beide Knöpfe
+neben dem eigenen Spielernamen in der Seitenleiste. Sie bleiben beim Run,
+in der Startphase und während einer Auswahl erreichbar. Über den Aktionen
+entfällt die eigene Werkzeugzeile, im schwebenden Modus auch der Platzhalter.
+Ab 1181 Pixeln Breite sitzen angedockte Aktionen und das angedockte
+Run-Fenster am unteren Rand der linken Spalte. Sie wachsen nach oben.
+Die Unterkante berücksichtigt die eigene Leiste und einen Handfächer,
+der in die Spalte hineinragt. Lange Inhalte scrollen innerhalb des Fensters.
+Aktionshinweise öffnen sich wie im Kartenmenü als Popover über den
+Scrollbereichen. Ihre Position richtet sich nach der gemessenen Größe und
+dem sichtbaren Fenster. Beim Scrollen im Aktionsbereich schließen sie sich.
+Die eigene Leiste zeigt am Desktop auch die aktuelle
 Auswahl oder Run-Position. Die Hilfetexte liegen über dem Handfächer.
 
 `MatchClockProvider` versorgt beide Spieleruhren und die gemeinsame
@@ -323,7 +339,10 @@ Umwandlung an die dort erlaubten Zeitfenster gebunden.
 Für die erste passende Grundentwicklung mit aktiven örtlichen Bonusquellen
 zeigt das Zielkartenmenü unmittelbar die normale Entwicklung und die
 bezahlbaren Engine-Varianten mit Quellenname, Markermenge und Gesamtkosten.
-Mehrere Kopien bleiben durch ihre Rootposition unterscheidbar. Aktionsliste
+„Entwickeln +1“ und „Entwickeln +2“ nennen die Gesamtzahl der neuen Marker.
+Die zweite Zeile nennt die verwendete Quelle. Bei mehreren Kopien stehen
+die Rootpositionen hinter dem gemeinsamen Namen. Der Tooltip beschreibt
+die vollständige Wirkung und nennt jede gewählte Kopie einzeln. Aktionsliste
 und Menü verwenden dieselbe Präsentation. Das äquivalente ungebundene
 Entwicklungsangebot wird auf diesen Oberflächen ausgeblendet, solange
 vorgebundene Varianten vorhanden sind; jede sichtbare Auswahl sendet ihre

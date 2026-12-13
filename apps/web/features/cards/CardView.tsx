@@ -141,6 +141,7 @@ export function CardView({
   runPositionLabel,
   viewMarkerActive = false,
   showAdvancementCounters = true,
+  countAdvancementGems = false,
   showScoreStateBadges = false,
   scoreStateBadges: explicitScoreStateBadges = [],
   archiveFacedown = false,
@@ -177,6 +178,7 @@ export function CardView({
   runPositionLabel?: string | undefined;
   viewMarkerActive?: boolean;
   showAdvancementCounters?: boolean;
+  countAdvancementGems?: boolean;
   showScoreStateBadges?: boolean;
   scoreStateBadges?: ScoredAgendaStateLine[];
   archiveFacedown?: boolean;
@@ -1261,7 +1263,11 @@ export function CardView({
           </span>
         ) : null}
         {advancementDisplay ? (
-          <AdvancementGems card={card} display={advancementDisplay} />
+          <AdvancementGems
+            card={card}
+            display={advancementDisplay}
+            counted={countAdvancementGems}
+          />
         ) : null}
       </button>
       {discardShortcut ? (
