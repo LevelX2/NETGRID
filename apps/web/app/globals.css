@@ -8624,6 +8624,7 @@ section[data-testid="legal-actions"].cueHighlight {
 .serverRow {
   display: flex;
   flex-wrap: wrap;
+  justify-content: safe center;
   align-items: flex-start;
   gap: 12px;
   min-width: 0;
@@ -13585,6 +13586,7 @@ section[data-testid="legal-actions"].cueHighlight {
 .runnerGripHeapLayout {
   display: flex;
   flex-wrap: wrap;
+  justify-content: safe center;
   width: 100%;
   max-width: 100%;
   gap: 10px;
@@ -13701,9 +13703,7 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 /* Compact zones gather first; expanded zones keep Grip / Stack / Rig / Heap. */
-.runnerGripHeapLayout > .sideZoneFrameCountOnly,
-.runnerOpponentZonesStrip > .sideZoneFrameCountOnly,
-.opponentRunnerBoardStrip > .sideZoneFrameCountOnly {
+.runnerGripHeapLayout > .sideZoneFrameCountOnly {
   order: 0;
 }
 
@@ -17389,45 +17389,13 @@ select,
 
 .opponentRunnerBoardStrip {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
   gap: 10px;
-  align-items: flex-start;
   margin-bottom: 12px;
 }
 
-.opponentRunnerBoardStrip .runnerRigStrip {
-  order: 3;
-  flex: 0 0 auto;
-  width: fit-content;
-  min-width: 0;
-  max-width: 100%;
-  padding: 6px;
-}
-
-.opponentRunnerBoardStrip .runnerRigStrip.rigCollapsed {
-  flex: 0 0 auto;
-  width: fit-content;
-  min-width: 0;
-}
-
-.runnerOpponentZonesStrip {
-  flex: 0 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
-  max-width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-.opponentRunnerBoardStrip .runnerOpponentZonesStrip {
-  display: contents;
-}
-
-.runnerOpponentZonesStrip .sideZoneFrame,
 .opponentRunnerBoardStrip > .sideZoneFrame {
   box-sizing: border-box;
   flex: 0 1 auto;
@@ -17445,59 +17413,106 @@ select,
     var(--board-runner-zone-bg);
 }
 
-.runnerOpponentCountZone {
-  flex: 0 0 auto;
+.runnerOpponentZonesStrip {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  width: min(100%, 660px);
+  box-sizing: border-box;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid
+    color-mix(in srgb, var(--runner-zone-accent), var(--line) 55%);
+  border-radius: 12px;
+  background: var(--board-runner-zone-bg);
 }
 
-.runnerOpponentGripZone {
-  order: 1;
-  flex: 0 1 auto;
-  width: fit-content;
+.runnerOpponentZoneControl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 4px;
+  min-height: 46px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.runnerOpponentZoneControl strong {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--runner-zone-accent);
+}
+
+button.runnerOpponentZoneControl {
+  cursor: pointer;
+  background: color-mix(in srgb, var(--runner-zone-accent) 10%, var(--panel));
+  border-color: color-mix(in srgb, var(--runner-zone-accent) 38%, var(--line));
+}
+
+button.runnerOpponentZoneControl:is(
+  :hover,
+  :focus-visible,
+  [aria-expanded="true"]
+) {
+  border-color: var(--runner-zone-accent);
+  background: color-mix(in srgb, var(--runner-zone-accent) 22%, var(--panel));
+}
+
+@container (max-width: 480px) {
+  .runnerOpponentZoneControl {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-items: center;
+    align-content: center;
+    padding: 5px 2px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .runnerOpponentZoneControl .zoneIdentityIcon {
+    display: none;
+  }
+  .runnerOpponentZoneControl > span:not(.zoneIdentityIcon),
+  .runnerOpponentZoneControl:first-child strong {
+    grid-column: 1 / -1;
+  }
+}
+
+.runnerOpponentGripDetails {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px;
   min-width: 0;
-}
-
-.runnerOpponentStackZone {
-  order: 2;
 }
 
 .runnerOpponentGripPreview {
   --runner-grip-card-width: calc(108px * var(--zone-card-scale, 1));
   --runner-grip-card-height: calc(151px * var(--zone-card-scale, 1));
-  --runner-grip-card-step: calc(24px * var(--zone-card-scale, 1));
-  --runner-grip-visible-steps: 5;
-  --runner-grip-stack-width: calc(
-    var(--runner-grip-card-width) +
-      (var(--runner-grip-card-step) * var(--runner-grip-visible-steps))
-  );
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(var(--runner-grip-card-step), var(--runner-grip-card-step))
-  );
-  grid-auto-rows: var(--runner-grip-card-height);
-  align-items: flex-start;
-  width: var(--runner-grip-stack-width);
-  min-width: var(--runner-grip-card-width);
-  max-width: 100%;
-  min-height: var(--runner-grip-card-height);
-  padding-right: calc(
-    var(--runner-grip-card-width) - var(--runner-grip-card-step)
-  );
-  overflow: visible;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
 }
 
 .runnerOpponentGripPreview .cardSlot {
-  width: var(--runner-grip-card-width);
-  max-width: var(--runner-grip-card-width);
+  flex: 0 1 calc(68px * var(--zone-card-scale, 1));
   z-index: 1;
 }
 
-.runnerOpponentGripPreview .cardSlot + .cardSlot {
-  margin-left: 0;
+.runnerOpponentGripPreview .cardSlot:last-child {
+  flex: 0 0 var(--runner-grip-card-width);
 }
 
 .runnerOpponentGripPreview .card {
+  width: var(--runner-grip-card-width);
   height: var(--runner-grip-card-height);
 }
 
@@ -17565,51 +17580,25 @@ select,
   z-index: 38;
 }
 
-.runnerOpponentHeapCompact {
-  order: 4;
-  flex: 0 1 auto;
-  width: fit-content;
-  min-width: 0;
-  max-width: 100%;
+.runnerHeapDialogCards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
 }
 
-.runnerOpponentZonesStrip .sideZoneFrame.runnerOpponentHeapCompact {
-  flex: 0 1 auto;
-  width: fit-content;
-  max-width: 100%;
+.runnerHeapDialogCards .cardSlot {
+  width: min(100%, calc(108px * var(--zone-card-scale, 1)));
 }
 
-.opponentRunnerBoardStrip
-  .sideZoneFrame.runnerOpponentHeapCompact.sideZoneFrameCountOnly,
-.runnerOpponentZonesStrip
-  .sideZoneFrame.runnerOpponentHeapCompact.sideZoneFrameCountOnly {
-  justify-self: start;
-  width: fit-content;
+.runnerHeapDialogCards .card.withImage {
+  aspect-ratio: 5 / 7;
 }
 
-.runnerHeapCompactPreview {
-  max-width: 100%;
-  min-height: calc(151px * var(--zone-card-scale, 1));
-}
-
-.runnerHeapCompactPreview .cardSlot {
-  width: var(--zone-stack-card-width, calc(108px * var(--zone-card-scale, 1)));
-  max-width: var(
-    --zone-stack-card-width,
-    calc(108px * var(--zone-card-scale, 1))
-  );
-}
-
-.runnerHeapCompactPreview .cardSlot + .cardSlot {
-  margin-left: 0;
-}
-
-.runnerOpponentZoneHeightShim {
-  display: block;
-  width: calc(28px * var(--zone-card-scale, 1));
-  min-width: calc(28px * var(--zone-card-scale, 1));
-  min-height: calc(151px * var(--zone-card-scale, 1));
-  pointer-events: none;
+.runnerHeapDialog p {
+  margin: 24px;
+  text-align: center;
 }
 
 .laneCollapsedPlaceholder {
@@ -18399,21 +18388,6 @@ select,
     grid-template-columns: 1fr;
   }
 
-  .opponentRunnerBoardStrip {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-
-  .opponentRunnerBoardStrip .runnerRigStrip {
-    width: fit-content;
-    min-width: 0;
-  }
-
-  .runnerOpponentZonesStrip {
-    flex-basis: auto;
-    width: auto;
-  }
-
   .main.rightRailCollapsed {
     grid-template-columns: 1fr;
   }
@@ -18570,17 +18544,6 @@ select,
     max-width: 100%;
   }
 
-  .opponentRunnerBoardStrip .runnerRigStrip {
-    flex-basis: 100%;
-    width: 100%;
-    min-width: 0;
-  }
-
-  .runnerOpponentZonesStrip {
-    flex-basis: 100%;
-    width: 100%;
-  }
-
   .pairedServerLanes {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -18613,21 +18576,6 @@ select,
   }
 
   .runnerHeapOverlapRow .cardSlot + .cardSlot {
-    margin-left: 0;
-  }
-
-  .runnerHeapCompactPreview .cardSlot {
-    width: var(
-      --zone-stack-card-width,
-      calc(108px * var(--zone-card-scale, 1))
-    );
-    max-width: var(
-      --zone-stack-card-width,
-      calc(108px * var(--zone-card-scale, 1))
-    );
-  }
-
-  .runnerHeapCompactPreview .cardSlot + .cardSlot {
     margin-left: 0;
   }
 

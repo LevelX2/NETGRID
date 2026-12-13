@@ -18,7 +18,6 @@ import {
 import { corpRootToHqSignal } from "./root-to-hq";
 import {
   isStoredAccessLimitSource,
-  storedAccessLimitSignal,
   storedAccessLimitPreparationSignal,
 } from "./stored-access-limit";
 import { corpTraceStartBoostSignal } from "./trace-start-boost";
@@ -577,21 +576,18 @@ function bindDefenseCandidates(
     signal.phase === "resolve_rez_subtype" ||
     signal.phase === "resolve_encounter_augmentation" ||
     signal.phase === "resolve_root_to_hq" ||
-    signal.phase === "resolve_ice_reserve" ||
-    signal.phase === "resolve_stored_access_limit"
+    signal.phase === "resolve_ice_reserve"
   ) {
     const current = (
-      signal.phase === "resolve_stored_access_limit"
-        ? storedAccessLimitSignal
-        : signal.phase === "resolve_trace_boost"
-          ? corpTraceStartBoostSignal
-          : signal.phase === "resolve_rez_subtype"
-            ? corpRezSubtypeChoiceSignal
-            : signal.phase === "resolve_root_to_hq"
-              ? corpRootToHqSignal
-              : signal.phase === "resolve_ice_reserve"
-                ? corpIceReserveChoiceSignal
-                : corpEncounterAugmentationSignal
+      signal.phase === "resolve_trace_boost"
+        ? corpTraceStartBoostSignal
+        : signal.phase === "resolve_rez_subtype"
+          ? corpRezSubtypeChoiceSignal
+          : signal.phase === "resolve_root_to_hq"
+            ? corpRootToHqSignal
+            : signal.phase === "resolve_ice_reserve"
+              ? corpIceReserveChoiceSignal
+              : corpEncounterAugmentationSignal
     )(context.input, context.actionCandidates);
     if (
       !current ||

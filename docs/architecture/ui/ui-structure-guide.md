@@ -128,8 +128,14 @@ Der Wechsel der Fenstergröße schreibt keine Einstellungen zurück.
 Reihenfolge HQ, F&E, Archiv, numerisch sortierte Remotes. Die eigene Seite
 liegt unten. ICE 1 liegt am nächsten am Fort. Die Bildfläche dreht sich
 90° nach links, Positionsnummern, Menüs und Textkarten bleiben aufrecht.
+Die ICE-Nummer sitzt in beiden Sichten rechts oben mit gleichem Überstand
+nach oben und rechts. Das Augensymbol für betrachtetes ICE steht darunter.
+So bleibt die Rez-Kostenangabe der gedrehten Karte links oben sichtbar.
 Die Fortreihe steht mittig, solange sie vollständig ins Fenster passt.
 Vor jedem Fortnamen steht das gemeinsame `ZoneIdentityIcon` des Forts.
+Aus Korp-Sicht schließen die Forts unten bündig ab. Fortname, Kartenanzahl
+und Einklappknopf stehen unter dem Fortinhalt. Aus Runner-Sicht sind die
+Forts oben bündig und die Bedienelemente stehen über dem Inhalt.
 Bei Überbreite bleibt der Anfang der Reihe erreichbar. Nur wenn die Reihe
 horizontal scrollbar ist, erscheint „Fort anzeigen“. Der Rücksprung zum
 laufenden Run bleibt unabhängig davon verfügbar.
@@ -155,6 +161,15 @@ projiziert installierte Archivkarten separat in `archivesInstalledRoot`
 mit derselben Sichtfilterung wie in anderen Forts. Das nummerierte Angebot
 entfernt auch dort private Aktionsbezüge. Die Anzeige trennt die beiden
 Bereiche in beiden Layouts ohne Rückschlüsse aus dem Kartentyp.
+
+Beide Ansichten zentrieren die Runner-Zonen und Forts je Zeile, auch nach
+einem Umbruch. Aus Korp-Sicht stehen **Stack → Hand → Ablage** in einer festen
+Leiste über dem Rig. Das gilt auch im klassischen Layout, auf dem Handy und
+im Replay. Der Stack zeigt die Anzahl. Die Hand zeigt Anzahl und Handlimit.
+Beim Aufklappen erscheinen darunter bis zu 18 anonyme Kartenrückseiten
+und gegebenenfalls die Anzahl weiterer Karten. Die drei Bereiche behalten
+ihren Platz. Die Ablage öffnet die für die Korp sichtbaren Karten in
+einem eigenen Dialog.
 
 Die Spielmatte zentriert die Gruppen im Rig und die Karten jeder Gruppe.
 Programme stehen auf der dem ICE zugewandten Seite des Rig. Ab 426 Pixel
@@ -917,11 +932,10 @@ auch wenn der vorherige R&D-Zugriff für die Korp redigiert war. Das
 Ergebnisfenster erscheint erst nach dieser Bestätigung. Die Spielformat-ID
 `rules_match` heißt dort Standardspiel / Standard game / Partie standard.
 
-Eingeklappte Runner-Zonen sammeln sich vor den geöffneten Zonen und stehen
-bei ausreichender Breite zusammen in der ersten Zeile. Geöffnete Zonen behalten
-die feste Reihenfolge Hand → Stack → Rig → Ablage; beim Aufklappen kehrt jede
-Zone an ihre Position zurück. Das gilt für die eigene Runner-Seite und die
-Runner-Auslage aus Korp-Sicht, einschließlich Replay.
+In der eigenen klassischen Runner-Ansicht sammeln sich eingeklappte Zonen
+vor den geöffneten Zonen. Bei ausreichender Breite stehen sie zusammen in
+der ersten Zeile. Geöffnete Zonen behalten die Reihenfolge Hand → Stack →
+Rig → Ablage. Beim Aufklappen kehrt jede Zone an ihre Position zurück.
 
 Die eigene Hand verwendet ihre kompakte Handbreite als Grundlage für den
 Flex-Umbruch mit Stack, Rig und Ablage. Erst danach füllt die geöffnete Hand

@@ -61,6 +61,39 @@ export function chronicleChoiceProgressProjection(
       eventOverridesById[previous.eventId] = { ...current, publicPayload };
     };
 
+    // A successful run can open the replacement window on the paid run
+    // action itself. Carry its ordinal through the hidden steps to the result.
+    if (
+      sameActor &&
+      progress.actor === "runner" &&
+      typeof progress.serverLabel === "string" &&
+      progress.serverLabel === outcome.serverLabel
+    ) {
+      const sources = progress.accessReplacementSourceDefinitionIds;
+      const declined =
+        outcome.accessReplacementDecision === "declined" &&
+        sources === outcome.accessReplacementSourceDefinitionIds;
+      const used =
+        outcome.accessReplacement === "private_look" &&
+        isCardDefinitionId(outcome.sourceDefinitionId) &&
+        typeof sources === "string" &&
+        sources.split(",").includes(String(outcome.sourceDefinitionId));
+      const confirmed =
+        progress.accessReplacement === "private_look" &&
+        outcome.accessReplacement === "private_look" &&
+        (progress.actionType ?? previous.type) === "activated_card_ability" &&
+        (outcome.actionType ?? result.type) === "resolve_choice" &&
+        sameSource("sourceDefinitionId") &&
+        progress.privateLookZone === outcome.privateLookZone &&
+        progress.privateLookCount === outcome.privateLookCount;
+      if (
+        (progress.accessReplacementDecision === "offered" &&
+          (declined || used)) ||
+        confirmed
+      )
+        supersededByEventId[previous.eventId] = result.eventId;
+    }
+
     const pendingProgramId =
       progress.installedProgramDefinitionId ??
       progress.targets?.installedProgramDefinitionId;
@@ -156,19 +189,6 @@ export function chronicleChoiceProgressProjection(
       removePrompt(
         "runnerInstallationDrawOpenedSourceDefinitionId",
         "runnerInstallationDrawOfferedAmount",
-      );
-
-    if (
-      sameSource(
-        "storedAccessLimitOpenedDefinitionId",
-        "storedAccessLimitSourceDefinitionId",
-      ) &&
-      typeof outcome.storedAccessLimitUsed === "boolean"
-    )
-      removePrompt(
-        "storedAccessLimitOpenedDefinitionId",
-        "storedAccessLimitOpenedServerId",
-        "storedAccessLimitOpenedMaximum",
       );
 
     if (

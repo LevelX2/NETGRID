@@ -179,8 +179,7 @@ export function shouldSuppressChronicleEventItem(
     payload.drawInstallStatus !== undefined ||
     payload.tagTollOpenedDefinitionId !== undefined ||
     payload.tagTollStatus !== undefined ||
-    payload.storedAccessLimitOpenedDefinitionId !== undefined ||
-    typeof payload.storedAccessLimitUsed === "boolean" ||
+    payload.storedAccessLimitSourceDefinitionId !== undefined ||
     payload.corpRootToHqOpenedDefinitionId !== undefined ||
     typeof payload.corpRootToHqReturned === "boolean" ||
     typeof payload.encounterAgendaSubroutineCount === "number" ||
@@ -216,6 +215,14 @@ export function shouldSuppressChronicleEventItem(
       payload.imminentEventType === "add_tag")
   )
     return false;
+  if (payload.accessReplacementDecision === "offered") return true;
+  if (
+    payload.accessReplacement === "private_look" &&
+    payload.hiddenZoneAction === "p3_33_private_look" &&
+    actionType === "activated_card_ability" &&
+    positiveIntegerValue(payload.privateLookCount) !== undefined
+  )
+    return true;
   if (actionType === "decline_rez" || actionType === "decline_trash")
     return true;
   if (actionType === "jack_out")

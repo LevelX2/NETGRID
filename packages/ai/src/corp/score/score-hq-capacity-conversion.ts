@@ -20,7 +20,7 @@ export function corpHqAgendaCapacityPressure(input: AiDecisionInput): boolean {
 }
 
 /** Accept a bounded, explicitly exposed conversion when HQ is agenda-full,
- * the current Defense quote is complete, more cash cannot satisfy it, and
+ * the exact post-install Defense quote is complete, cannot be funded, and
  * no held ICE installation can prepare better protection first. */
 export function corpHqCapacityScoreAttempt(
   input: AiDecisionInput,
@@ -31,7 +31,10 @@ export function corpHqCapacityScoreAttempt(
   certifiedNearTermScoreHorizon: boolean,
 ): boolean {
   const view = input.playerView;
-  const baseline = need?.baseline;
+  // Defense uses the current board to plan support. The Score attempt
+  // needs the Runner window of this installation, including start choices.
+  const installation = need?.agendaInstallProtection;
+  const protection = installation?.assessment;
   if (
     !corpHqAgendaCapacityPressure(input) ||
     !certifiedNearTermScoreHorizon ||
@@ -40,12 +43,15 @@ export function corpHqCapacityScoreAttempt(
     !corpRemoteHasEngineQuotedReusableScoreFriction(input, serverId) ||
     need?.targetServerId !== serverId ||
     need.observedAtStateVersion !== view.stateVersion ||
-    baseline?.knowledge !== "known" ||
-    baseline.fundedProtection ||
-    !baseline.preservesScoreCreditReserve ||
-    !baseline.preservesHardClickReserve ||
-    baseline.minimumAdditionalCreditsToSatisfy !== undefined ||
-    baseline.minimumAdditionalClicksToSatisfy !== undefined ||
+    installation?.actionId !== candidate.actionId ||
+    installation.observedAtStateVersion !== view.stateVersion ||
+    protection?.knowledge !== "known" ||
+    protection.rezSearchIncomplete ||
+    protection.fundedProtection ||
+    !protection.preservesScoreCreditReserve ||
+    !protection.preservesHardClickReserve ||
+    protection.minimumAdditionalCreditsToSatisfy !== undefined ||
+    protection.minimumAdditionalClicksToSatisfy !== undefined ||
     view.opponent.agendaPoints + requireVisibleAgendaPoints(input, agenda) >=
       view.agendaPointsToWin ||
     input.legalActions.some(

@@ -88,7 +88,6 @@ import {
 import { corpRootToHqSignal } from "./root-to-hq";
 import {
   isStoredAccessLimitSource,
-  storedAccessLimitSignal,
   storedAccessLimitPreparationSignal,
 } from "./stored-access-limit";
 import { corpTraceStartBoostSignal } from "./trace-start-boost";
@@ -854,7 +853,6 @@ export function buildCorpDefenseNeeds({
         corpEncounterAugmentationSignal(input, candidates),
         corpRootToHqSignal(input, candidates),
         corpIceReserveChoiceSignal(input, candidates),
-        storedAccessLimitSignal(input, candidates),
       ].filter((s): s is CorpGenericDefenseSignal => s !== undefined),
       ...corpRestrictedRezDefenseSignals(input, scoreProjects),
       ...defenseDrawSignals,
