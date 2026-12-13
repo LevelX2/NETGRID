@@ -108,6 +108,7 @@ import {
   corpResidentCentralDefenseHqHoldState,
   corpResidentDefenseDrawAttempt,
 } from "./defense-memory";
+import { currentCorpPlaybook } from "../../corp-deck-playbook";
 import { financedScoreIce } from "./financed-score-ice";
 import {
   corpIceRezSupportOperationSignal,
@@ -118,6 +119,7 @@ import {
 
 export function buildCorpDefenseNeeds({
   input,
+  financedOpeningSearch,
   terminalRezReserveSignals,
   candidates,
   scoreProjects,
@@ -137,6 +139,7 @@ export function buildCorpDefenseNeeds({
   runRedirectDefenseChoice,
 }: {
   input: AiDecisionInput;
+  financedOpeningSearch: boolean;
   terminalRezReserveSignals: CorpGenericDefenseSignal[];
   candidates: readonly ActionSemanticCandidate[];
   scoreProjects: CorpScoreProjectSignal[];
@@ -479,8 +482,44 @@ export function buildCorpDefenseNeeds({
             (serverId === "hq" || serverId === "rd")
               ? centralDefenseAllocation.evidence[serverId].threat
               : undefined;
-          // Defer speculative funding only. Productive current defenses and
-          // terminal pressure retain their independent claims.
+          // Funding a full-price central rez over several turns can wait for
+          // this one search. The contract is still unspent, not a second credit pool.
+          if (
+            financedOpeningSearch &&
+            (serverId === "hq" || serverId === "rd") &&
+            route.disposition === "funding_only" &&
+            route.rezFundingGap > input.playerView.own.clicks &&
+            targetCentralThreat !== undefined &&
+            targetCentralThreat !== "terminal"
+          )
+            return [];
+          // On the last click a funded agenda also frees one HQ slot. An
+          // unrezzable first layer cannot stop the imminent access.
+          if (
+            (route.progressKind === "agenda_capacity_defense_conversion" ||
+              route.disposition === "funding_only") &&
+            route.rezFundingGap > 0 &&
+            input.playerView.own.clicks === 1 &&
+            input.playerView.own.agendaPoints === 0 &&
+            targetCentralThreat !== undefined &&
+            targetCentralThreat !== "terminal" &&
+            currentCorpPlaybook(input)?.opening === "protected_score" &&
+            scoreProjects.some((project) => {
+              const protection = project.protectionNeed?.baseline;
+              return (
+                project.phase === "install_agenda" &&
+                project.feasible &&
+                !project.fundingGap &&
+                project.serverId &&
+                isRemoteServerId(project.serverId) &&
+                protection?.knowledge === "known" &&
+                protection.protection.runnerAccessSuccessProbability
+                  .numerator === 0 &&
+                corpScoreProtectionIsSatisfied(input, project)
+              );
+            })
+          )
+            return [];
           if (
             (serverId === "hq" || serverId === "rd") &&
             route.disposition === "funding_only" &&

@@ -4,6 +4,7 @@ import type { AiDecisionInput } from "@netgrid/shared";
 import { corpRemoteHasEngineQuotedFundableScoreFriction } from "./corp-score-defense-continuity";
 import { readCorpCentralAgendaPointTotal } from "../defense/corp-central-defense-facts-adapter";
 import { corpFastAdvanceRace } from "../defense/visible-free-break";
+import { hasFinancedOpeningStop } from "../defense/financed-score-ice";
 import { vacantFortStopCost } from "../defense/corp-server-protection-reserve";
 
 export function runnerHasNoVisibleBreakerPreparation(input: AiDecisionInput) {
@@ -16,6 +17,20 @@ export function runnerHasNoVisibleBreakerPreparation(input: AiDecisionInput) {
     rig.every((c) => c.known && !c.subtypes?.includes("icebreaker")) &&
     visibleRunnerHeapBreakerPreparations(input).length === 0
   );
+}
+
+export function searchForOpeningAgenda(
+  input: AiDecisionInput,
+  reserve: number,
+) {
+  if (
+    hasCurrentAgenda(input) ||
+    !runnerHasNoVisibleBreakerPreparation(input) ||
+    !hasFinancedOpeningStop(input, reserve)
+  )
+    return false;
+  const remaining = readCorpCentralAgendaPointTotal(input, "rd");
+  return remaining !== undefined && remaining > 0;
 }
 
 export function searchForFastAdvance(input: AiDecisionInput) {
