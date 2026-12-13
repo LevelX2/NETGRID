@@ -3940,6 +3940,14 @@ Geteilte Funding-Kriterien liegen in `plans/runner-funding-candidates.ts`,
 Entwicklungszulassung und begrenzte Funding-Meilensteine in
 `plans/runner-development-contracts.ts`; beide sind unabhängig von der Registry.
 
+Bei einer Handkarte mit installierter Hardware als zusätzlichem Preis
+kann der Runner eine bereits genutzte Stapelsuche verwerten. Dafür darf
+die Hardware ausschließlich bei der Installation suchen. Marker, gehostete
+Karten und fortlaufende Fähigkeiten schließen diese Bewertung aus.
+Die Engine-Projektion muss das übrige Rig, seine Kapazität, den Linkschutz
+und die Forts unverändert lassen. Nur der garantierte Nettoertrag zählt
+für die Finanzierung. Nach dem Ziehen bewertet die KI die neuen Angebote.
+
 Die optionale Verwertung installierter Karten bewertet reine passive
 MU-Provider nach ihrem noch benötigten Kapazitätsbeitrag. Der Economy-Owner
 bindet dafür die aktuelle Verkaufschoice, die kanonisch einzige
@@ -5858,15 +5866,28 @@ den dann sichtbaren Kopien erneut bewertet. Der Vergleich setzt vorhandene
 Quellen und Guthaben voraus. Unbekannte HQ-Inhalte, neue Quellen und weitere
 Wertungswege bleiben außerhalb seiner Aussage.
 
-Vor einem Remote-Run in der Matchpoint-Phase bindet der Runner die Kosten
-bekannter Kopien mit normalem Entwicklungsbonus an das Runbudget. Die
-Engine beziffert für jede bekannte Kombination den Trashpreis und die
-danach verbleibende Entwicklungskapazität. Auch eine beim Zugriff beobachtete,
-weiterhin an ihre Installation gebundene Kopie zählt. Die KI reserviert den günstigsten
-Betrag für die stärkste belegte Verringerung möglicher Sofortwertungen.
-Zum Trash verfügbare Credits müssen nach dem ICE verbleiben. Beim Zugang
-gilt erneut die konkrete Trash-Quote mit den inzwischen bekannten Karten.
-Eine mit dem letzten Klick verfügbare Steal-Chance bleibt zulässig.
+Bei einem bekannten Entwicklungsbonus vergleicht der Runner vor dem Run
+und beim Zugriff dieselben Wertungsschwellen. Die Engine berechnet die
+möglichen Entwicklungsmarker nach einer normalen Agenda-Installation für
+jede bekannte Kombination. Die KI gewichtet verhinderte Sofortsiege am
+höchsten, danach andere beobachtete Wertungsschwellen. Bei gleichem Nutzen
+entscheidet der geringere Preis. Das gilt auch vor der Matchpoint-Phase.
+Unbekannte Karten in HQ und im Fort bleiben offen.
+
+Ein aktives Upgrade kann auch dann ein eigenes Runziel sein, wenn der Korp
+momentan das Geld zur Wertung fehlt. Dafür muss ein öffentlicher
+Entwicklungsvorgang im selben Fort den Bonus dieser Kartenart belegen.
+Eine weitere aktive Bonusquelle verhindert die Einzelbewertung. Beim
+Zugriff haben die konkrete Kombination und die Kosten eines möglichen
+Agenda-Diebstahls Vorrang.
+
+Nach Bezahlung des bekannten Wegs muss der erforderliche Trashbetrag übrig
+bleiben. Bei genau einem unbekannten ICE und vorhandener Abdeckung durch
+passende Breakertypen oder einen stabilen universellen Breaker schützt die
+KI bei einem solchen Vorhaben den höheren Betrag aus dem allgemeinen
+Risikopuffer und dem teuersten installierten Programm. Der Trashpreis kommt
+hinzu. Bekannte Kosten und der Handpuffer bleiben verbindlich. Eine mit dem
+letzten Klick verfügbare Steal-Chance bleibt zulässig.
 
 Bei bekannten gerezzten ICE berücksichtigt die Run-Bewertung öffentliche
 optionale Begegnungsverstärkungen. Die Engine quotiert die jeweilige

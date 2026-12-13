@@ -1,0 +1,147 @@
+import { afterEach, it, expect } from "vitest";
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import { getLegalActions } from "@netgrid/engine";
+import {
+  addCorpCardToHqForTest,
+  addRezzedCorpRootForTest,
+  addRezzedCorpIceForTest,
+} from "../../../../engine/src/test-fixtures/index-test-helpers";
+import {
+  scoreCorpAgendaForTest,
+  installRunnerHardwareForTest,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  fixture,
+  apply,
+  offer,
+  assertReplay,
+  reachWindow,
+  start,
+  addRunnerCard,
+} from "../../../../../tests/maintenance-window/the-walls-have-ears/fixture";
+import { nativeInput } from "../../../../../tests/maintenance-window/final-support/fixture";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import type { GameState } from "@netgrid/shared";
+
+afterEach(resetResidentPlanPortfolioMemory);
+function decide(s: GameState) {
+  const input = nativeInput(s, "runner");
+  const d = chooseAiAction(input);
+  const action = input.legalActions.find((a) => a.actionId === d.actionId)!;
+  const p = d.decisionDebug!.planFirstDecision!;
+  expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
+  expect(p.route).toMatchObject({
+    actionId: action.actionId,
+    stateVersion: s.stateVersion,
+    stepId: p.selectedStep!.stepId,
+    planInstanceId: p.leafExecutorInstanceId,
+  });
+  return {
+    action,
+    p,
+    owner: p.selectedPlan?.moduleId,
+    next: () => apply(s, action, d.selectedChoices),
+  };
+}
+
+function scoringFort() {
+  const s = fixture(0);
+  addCorpCardToHqForTest(s, 688, "observed");
+  scoreCorpAgendaForTest(s, 688);
+  const source = addRezzedCorpRootForTest(s, 722, "r1", "accelerator");
+  s.corp.credits = 12;
+  s.runner.credits = 9;
+  s.runner.clicks = 1;
+  return { s, source };
+}
+it("attacks a lone scoring upgrade before matchpoint and pays the live trash price", () => {
+  const { s, source } = scoringFort();
+  const input = nativeInput(s, "runner");
+  const t = evaluateRunnerRunTargets({ input }).find(
+    (t) => t.targetServerId === "r1",
+  )!;
+  expect(t.prerunReserveQuote?.scoringRemoteTrashCredits).toBe(3);
+  const run = decide(s);
+  expect(run.owner).toBe("runner.contest_remote");
+  expect(run.action).toMatchObject({
+    type: "start_run",
+    payload: { serverId: "r1" },
+  });
+  let state = reachWindow(run.next());
+  state = apply(
+    state,
+    offer(state, "runner", (a) => a.type === "access_card"),
+  );
+  const trash = decide(state);
+  expect(trash.owner).toBe("runner.convert_run_window");
+  expect(trash.action).toMatchObject({ type: "trash_accessed_card", source });
+  state = trash.next();
+  expect(state.corp.archives).toContain(source);
+  expect(state.runner.credits).toBe(6);
+  assertReplay(s, state);
+});
+it("denies the bonus and still steals the following agenda on the same breach", () => {
+  const { s, source } = scoringFort();
+  s.runner.credits = 4;
+  const agenda = addRezzedCorpRootForTest(s, 656, "r1", "target");
+  Object.assign(s.cardInstances[agenda]!, { faceup: false, rezzed: false });
+  let state = reachWindow(start(s, "r1"));
+  state = apply(
+    state,
+    offer(state, "runner", (a) => a.type === "access_card"),
+  );
+  const trash = decide(state);
+  expect(trash.action).toMatchObject({ type: "trash_accessed_card", source });
+  state = trash.next();
+  state = apply(
+    state,
+    offer(state, "runner", (a) => a.type === "access_card"),
+  );
+  const steal = decide(state);
+  expect(steal.action.type).toBe("steal_agenda");
+  state = steal.next();
+  expect(state.runner.scoreArea).toContain(agenda);
+  expect(state.runner.credits).toBe(1);
+  assertReplay(s, state);
+});
+it.each([1236, 1237])(
+  "retains live encounter support but exchanges spent installation hardware (%i)",
+  (def) => {
+    const s = fixture(0);
+    RealEngineFixtureBuilder.forState(s).withRunnerGripSize(0);
+    for (let i = 0; i < 4; i++) addRunnerCard(s, 731, "event-" + i);
+    for (const id of ["hq", "rd"] as const)
+      addRezzedCorpIceForTest(s, 704, id, id);
+    addRunnerCard(s, def, "hardware");
+    const target = installRunnerHardwareForTest(s, def);
+    addRunnerCard(s, 1224, "sale");
+    s.runner.credits = 0;
+    s.runner.clicks = 4;
+    expect(
+      getLegalActions(s, "runner").some(
+        (a) => a.payload?.onPlayTrashCardId === target,
+      ),
+    ).toBe(true);
+    const d = decide(s);
+    if (def === 1237) {
+      expect(d.action.payload?.onPlayTrashCardId).not.toBe(target);
+      return;
+    }
+    expect(
+      d.action.payload?.onPlayTrashCardId,
+      JSON.stringify([
+        d.action.actionId,
+        d.owner,
+        d.p.dispositions.filter((x) => x.actionId.includes("hardware")),
+      ]),
+    ).toBe(target);
+    const result = d.next();
+    expect(result.runner.credits).toBe(4);
+    expect(result.runner.grip).toHaveLength(s.runner.grip.length);
+    expect(result.runner.heap).toContain(target);
+    expect(result.runner.clicks).toBe(3);
+    assertReplay(s, result);
+  },
+);
