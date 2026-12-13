@@ -18,6 +18,7 @@ export type RunnerAccessTrashImpactClass =
   | "scoring_support"
   | "defense_or_tax"
   | "damage_or_tags"
+  | "program_or_hardware_loss"
   | "deck_preservation"
   | "other_visible_impact";
 
@@ -107,8 +108,62 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
   const renewableEconomy =
     facts.repeatableActionCreditProfit > 0 ||
     (!facts.finiteStoredEconomy && facts.recurringEconomyPerTurn > 0);
+  // A persistent toll taxes each later entry. The current payment is sunk.
+  const followups = planning.engine.successfulRunFollowups ?? [];
+  const toll = followups.some(
+    (rule) =>
+      rule.kind === "runner_pay_or_take_tags" &&
+      rule.creditCost > 0 &&
+      rule.tags > 0,
+  );
+  const limit = followups.some(
+    (rule) => rule.kind === "corp_stored_access_limit",
+  );
+  const loss = planning.engine.accessEffects?.some(
+    (rule) =>
+      rule.kind === "on_access" &&
+      rule.sourceZones.includes("installed") &&
+      rule.effects.some(
+        (effect) =>
+          effect.kind === "trash_installed_runner_cards" &&
+          (typeof effect.amount === "number"
+            ? effect.amount > 0
+            : (params.accessed.advancementCounters ?? 0) > 0) &&
+          params.decisionContext?.playerView.own.rig?.some((card) =>
+            effect.target === "daemon"
+              ? card.type === "program" && card.subtypes?.includes("daemon")
+              : card.type === effect.target,
+          ),
+      ),
+  );
+  const activeToll =
+    toll &&
+    params.accessed.rezzed === true &&
+    params.decisionContext?.playerView.servers.some((server) =>
+      server.root.some(
+        (card) =>
+          card.instanceId === params.accessed.instanceId &&
+          card.definitionId === planning.cardDefinitionId &&
+          card.rezzed &&
+          !card.maintenance,
+      ),
+    );
+  const receipt =
+    params.decisionContext?.playerView.runnerTagReceiptDamageQuote;
+  const tagRisk =
+    activeToll &&
+    receipt &&
+    receipt.stateVersion === params.decisionContext?.playerView.stateVersion &&
+    receipt.budgets.some(
+      (b) =>
+        b.credits === params.runnerCredits &&
+        b.complete &&
+        b.minimumDamage > 0 &&
+        !b.hasTagAvoidanceResponse,
+    );
+  const protectFloor = renewableEconomy || activeToll;
   const economyReserve = nonNegativeInteger(
-    renewableEconomy && params.minimumCreditFloor !== undefined
+    protectFloor && params.minimumCreditFloor !== undefined
       ? params.minimumCreditFloor
       : params.economyReserve,
   );
@@ -140,6 +195,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       facts.strategicImpactRating,
       deckRecovery?.strategicImpactRating ?? 0,
       removedRedirect ? 2 : 0,
+      tagRisk ? 3 : activeToll ? 2 : toll || limit || loss ? 1 : 0,
     ) * 400;
   const hazardImpactValue = facts.damageOrTags ? 900 : 0;
   const storedScoreSupportValue = facts.transferableAdvancementCounters * 400;
@@ -165,6 +221,9 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     hazardImpactValue +
     storedScoreSupportValue +
     stealSavings;
+  if ((limit || toll) && !facts.impactClasses.includes("defense_or_tax"))
+    facts.impactClasses.push("defense_or_tax");
+  if (loss) facts.impactClasses.push("program_or_hardware_loss");
   const uncertaintyPenalty = facts.uncertainVisibleImpact ? 80 : 0;
   const opportunityCost = generalCreditCost * 180;
   const reserveDeficit = Math.max(0, requiredReserve - creditsAfterTrash);
@@ -190,7 +249,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
   const protectedEconomyReserve =
     !params.scorePrevention &&
     !enablesKnownSteal &&
-    renewableEconomy &&
+    protectFloor &&
     params.minimumCreditFloor !== undefined &&
     creditsAfterTrash < requiredReserve;
   const recommendation =

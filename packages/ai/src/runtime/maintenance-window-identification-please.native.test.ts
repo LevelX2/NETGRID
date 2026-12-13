@@ -294,3 +294,59 @@ it.each([
     assertReplay(before, after);
   },
 );
+
+it.each([
+  { credits: 12, expected: "trash_accessed_card", after: 7 },
+  { credits: 5, expected: "decline_trash", after: 3 },
+])(
+  "prices the installed toll after payment while protecting remaining liquidity ($credits)",
+  ({ credits, expected, after }) => {
+    const f = fixture(credits, 1, "rd");
+    f.state.runner.clicks = 1;
+    // Controlled entry into an occupied fort, followed by free AI choices.
+    const before = structuredClone(f.state);
+    let state = before;
+    const seen: string[] = [];
+    for (let n = 0; (n === 0 || state.run) && n < 14; n++) {
+      const decline = getLegalActions(state, "corp").find(
+        (a) => a.type === "decline_rez",
+      );
+      if (decline) {
+        state = apply(state, decline);
+        continue;
+      }
+      const current = input(state);
+      if (!state.run)
+        current.legalActions = current.legalActions.filter(
+          (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+        );
+      const d = chooseAiAction(current);
+      const action = current.legalActions.find(
+        (a) => a.actionId === d.actionId,
+      )!;
+      if (action.type === "resolve_choice")
+        expect(d.selectedChoices?.selectedOptionIds).toEqual(["pay"]);
+      if (action.type === expected && state.run?.breach) {
+        expect(
+          current.legalActions.some((a) => a.type === "trash_accessed_card"),
+        ).toBe(true);
+        const plan = d.decisionDebug!.planFirstDecision!;
+        expect(plan.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+        expect(plan.route).toMatchObject({
+          actionId: action.actionId,
+          stateVersion: state.stateVersion,
+          stepId: plan.selectedStep!.stepId,
+        });
+      }
+      seen.push(action.type);
+      state = apply(state, action, d.selectedChoices);
+    }
+    expect(seen).toContain(expected);
+    expect(state.run).toBeFalsy();
+    expect(state.runner.credits).toBe(after);
+    expect(state.corp.archives.includes(f.sources[0]!)).toBe(
+      expected === "trash_accessed_card",
+    );
+    assertReplay(before, state);
+  },
+);
