@@ -5,6 +5,7 @@ import { evaluateCorpAllocation } from "../plans/corp-allocation-evaluation";
 import { corpAllocationRequests } from "./corp-allocation-requests";
 import { corpPlanOffers } from "./corp-plan-offers";
 import { traceCorpCreditUses } from "./corp-credit-uses";
+import { imperialGuardStudy } from "./corp-imperial-guard.test-support";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { RUNTIME_CARDS } from "../ai-hints";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
@@ -484,12 +485,16 @@ describe("private strategic Corp observation", () => {
     (name, id, maxActions) => {
       const seed = "technical-strategy-" + name + "-v1";
       const batches: CorpStrategyBatch[] = [];
+      const guard = imperialGuardStudy();
       const game = simulateAiGame({
         ...config,
         seed,
         matchId: seed,
         maxActions,
         deckSnapshots: { ...config.deckSnapshots, corp: deck(id) },
+        ...(name === "C1"
+          ? { testOnlyDecisionCheckpointCapture: guard.checkpoints }
+          : {}),
         corpStrategyCapture: (value) => batches.push(value),
       });
       expect(game.errors).toEqual([]);
@@ -558,6 +563,7 @@ describe("private strategic Corp observation", () => {
           source: request.ice,
           resolution: { continuation: true },
         });
+        guard.verify(batches[0]!);
         const equal = uses.find((x) => x.index === 78)!;
         expect(equal.uses).toHaveLength(2);
         expect(
