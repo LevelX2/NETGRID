@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerView } from "@netgrid/shared";
-import { quoteLastCentralCounterConversion } from "./visible-central-counter-conversion";
+import {
+  quoteCentralCounterRunRequirements,
+  quoteLastCentralCounterConversion,
+} from "./visible-central-counter-conversion";
 const definition = 157;
 function pools(hq = 1, rd = 1, archives = 0): PlayerView["servers"] {
   return (
@@ -31,6 +34,29 @@ function pools(hq = 1, rd = 1, archives = 0): PlayerView["servers"] {
   }));
 }
 describe("public last-central-counter rule quote", () => {
+  it("reports all outstanding successes without spending a surplus on another central", () => {
+    const quote = quoteCentralCounterRunRequirements(
+      definition,
+      pools(2, 0, 0),
+    );
+    expect(quote.complete).toBe(true);
+    if (!quote.complete) throw Error(quote.reason);
+    expect(quote.options).toHaveLength(1);
+    expect(quote.options[0]?.requiredRuns).toHaveLength(2);
+    expect(quote.options[0]?.requiredRuns).toEqual(
+      expect.arrayContaining([
+        { serverId: "rd", runs: 1 },
+        { serverId: "archives", runs: 1 },
+      ]),
+    );
+    expect(quote.options[0]?.nextCorpTurnActionsDenied).toBe(1);
+    expect(
+      quoteCentralCounterRunRequirements(definition, pools(1, 1, 1)),
+    ).toMatchObject({ complete: true, options: [{ requiredRuns: [] }] });
+    expect(
+      quoteCentralCounterRunRequirements(definition, pools().slice(1)),
+    ).toEqual({ complete: false, reason: "missing_server" });
+  });
   it("quotes the missing Archives success and its actual next-turn effect", () => {
     expect(
       quoteLastCentralCounterConversion(definition, pools(), "archives"),
@@ -58,8 +84,7 @@ describe("public last-central-counter rule quote", () => {
   });
   it("does not invent an unsupported source or a counter on the wrong central", () => {
     expect(
-      quoteLastCentralCounterConversion(251, pools(), "archives")
-        .complete,
+      quoteLastCentralCounterConversion(251, pools(), "archives").complete,
     ).toBe(false);
     expect(
       quoteLastCentralCounterConversion(definition, pools(), "hq").complete,

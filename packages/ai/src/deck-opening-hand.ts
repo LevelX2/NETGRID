@@ -13,6 +13,7 @@ import {
   hasInstallmentOperation,
   termBudget,
 } from "./corp-deck-playbook";
+import { corpScoredActionIncomeProfile } from "./corp/economy/repeatable-income-profile";
 import { readCorpCounterBankPreparationQuote } from "./plans/corp-counter-bank-preparation-quote";
 
 export type OpeningHandEvaluation = {
@@ -33,9 +34,15 @@ export function evaluateCorpOpeningHand(
   );
   const handRoleGroups = handCards.map((card) => card.roles);
   const agendaCount = handCards.filter((card) => card.type === "agenda").length;
-  const iceCount = handCards.filter((card) => card.type === "ice").length;
-  const economyCount = handCards.filter(
-    corpOpeningCardProvidesLiquidity,
+  const opening = protectedOpeningHand(input);
+  const heldIce = handCards.filter((card) => card.type === "ice").length;
+  // A transfer can make the opening viable, but cannot activate the ICE.
+  const iceCount =
+    opening === "counter_transfer" || opening === "missing_financing"
+      ? 0
+      : heldIce;
+  const economyCount = handCards.filter((entry) =>
+    corpOpeningCardProvidesLiquidity(input, entry),
   ).length;
   const remoteRootCount = countOpeningCardsWithRole(
     handRoleGroups,
@@ -61,7 +68,8 @@ export function evaluateCorpOpeningHand(
   const reasons: string[] = [];
   const evidence = [
     `opening_agendas:${agendaCount}`,
-    `opening_ice:${iceCount}`,
+    `opening_ice:${heldIce}`,
+    ...(opening ? [`opening_usable_ice:${iceCount}`] : []),
     `opening_economy:${economyCount}`,
     `opening_conditional_cards:${strategyAssessment.conditionalCardCount}`,
     `opening_executable_strategy_lines:${strategyAssessment.executableLines.join(",") || "none"}`,
@@ -98,7 +106,6 @@ export function evaluateCorpOpeningHand(
         : 5;
   score += strategyAssessment.score;
 
-  const opening = protectedOpeningHand(input);
   if (opening) evidence.push(`opening_protected_score:${opening}`);
   const lacksExecutableOpening =
     opening === "missing_financing" ||
@@ -199,7 +206,20 @@ function openingTypeFromExactRoles(
   return undefined;
 }
 
-function corpOpeningCardProvidesLiquidity(card: CorpOpeningCard): boolean {
+function corpOpeningCardProvidesLiquidity(
+  input: AiDecisionInput,
+  card: CorpOpeningCard,
+): boolean {
+  // A scored ability is not available in HQ. A bank with no counters
+  // cannot fund the very advances that its transfer plan requires.
+  if (
+    card.type === "agenda" &&
+    corpScoredActionIncomeProfile(card.card.definitionId)
+  )
+    return false;
+  const bank = readCorpCounterBankPreparationQuote(input, card.card, "corp_hq");
+  if (bank && bank.advancementCounters < bank.cashout.advancementCounterCost)
+    return false;
   if (!card.hint) {
     return card.roles.some(openingRoleIsEconomy);
   }

@@ -135,6 +135,14 @@ erneut. Die Auszahlung bleibt verfügbar.
   Fortschritt auf einer passenden Agenda. Fehlen beide Möglichkeiten,
   greift die Abwertung für eine nicht ausführbare Eröffnung. Die übrigen
   Grenzen für Agendaüberhang und Handqualität gelten weiter.
+  Bei einer Eröffnung mit geschützter Wertung trennt die Bewertung das
+  vorhandene ICE vom verfügbaren Schutz. Kann die Hand kein ICE bezahlen
+  oder finanzieren, erhält sie auch bei möglichem Markentransfer keinen
+  ICE-Beitrag. Die Prüfung verwendet weder Pflichtziehung noch Ersatzhand.
+  Eine erst im Punktebereich nutzbare Aktion und die Rückzahlung einer
+  noch leeren Markenquelle zählen nicht als liquide Starthilfe. Die
+  Strategieeignung des Transfers bleibt erhalten. Die Regression in
+  `simulation/panzer-opening.native.test.ts` trennt diese Voraussetzungen.
 - Bei TRQ 16 – Panzer Division darf ein einzelnes Wertungsziel auch nach
   einem frühen Zugriff Vorrang bekommen. Fehlt der Stopp, entfällt diese
   Eröffnung. Bei vergleichbaren Wertungswegen bevorzugt die KI laufendes
@@ -6165,6 +6173,28 @@ Erreichbare spielentscheidende Zugriffe haben Vorrang. Liegt vor der
 Zentrale bereits ein aktiver Stopp einschließlich sichtbarer Vorbereitung,
 rechtfertigen die dort liegenden Siegpunkte allein keinen ungedeckten
 Vertrag oder eine zusätzliche dringende Rezreserve.
+
+Die Sparrechnung benötigt auch die dafür verfügbaren Aktionen.
+`corp/defense/central-counter-exposure.ts` prüft bei akutem, wiederholtem
+Zugriff auf eine Zentrale mit möglichem Punktverlust, ob eine sichtbare
+Virusquelle die benötigten Aktionen binden kann. Die Engine liefert mit
+`quoteCentralCounterRunRequirements` die noch nötigen erfolgreichen Runs
+je Zentrale und den drohenden Aktionsverlust einer Umwandlung. Die Quote
+sagt keinen Erfolg voraus. Die fehlenden Runs müssen in die öffentlichen
+Runner-Aktionen passen. Alle zusätzlich benötigten Ziele müssen ohne ICE
+zugänglich sein. Eine bereits gedeckte Komponente begründet keinen Schutz
+an diesem Ort.
+
+Nur wenn der Verlust in beiden betrachteten Zügen den Überschuss über
+die bisherige Rate aufzehrt, kann Defense auch einen zweiten Vertrag
+mit aufgeschobener Zahlung als Abwehr zulassen. Das erste ICE muss den
+sichtbaren Durchgang unter Berücksichtigung der Vorbereitung verhindern.
+Ein rechtzeitig bezahlbarer Direktrez oder zwei noch aus dem Zugrest
+bezahlbare Raten schließen diese Ausnahme aus. Die ausgefallene Zahlung
+verlängert den betroffenen Vertrag. Installation und tatsächlicher
+Mietkauf prüfen den Bedarf und die jeweilige Wirkung getrennt.
+`simulation/central-counter-defense.native.test.ts` prüft die legal
+konkurrierenden Aktionen vor und nach dem Einbau.
 
 Bei der geprüften Panzer-Liste gibt Defense die langfristige Finanzierung
 eines nicht spielentscheidenden direkten Rezzes zurück, wenn selbst der
