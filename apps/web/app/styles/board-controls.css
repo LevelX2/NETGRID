@@ -8,21 +8,6 @@
   flex-basis: 100%;
   width: 100%;
 }
-.boardPanel:has(.fortColumns) .opponentRunnerBoardStrip {
-  flex-direction: column;
-  align-items: stretch;
-}
-.boardPanel:has(.fortColumns) .opponentRunnerBoardStrip > .runnerRigZone {
-  order: 5;
-  flex-basis: auto;
-  align-self: center;
-}
-.boardPanel:has(.fortColumns)
-  .opponentRunnerBoardStrip
-  > .runnerOpponentZonesStrip {
-  display: flex;
-  flex-basis: auto;
-}
 .boardPanel:has(.fortColumns) .runnerRigZone .rigGroupsTrack {
   display: flex;
   flex-flow: row wrap;
