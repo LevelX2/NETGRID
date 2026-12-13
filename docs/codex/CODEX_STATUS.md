@@ -12,8 +12,12 @@ Diagnosechip und Materialprobe mit der Werkstatt. Noch eine Tür ergänzt
 die Servicebucht um Austauschlager und Notbetrieb. Zoll oder Zunder nutzt
 die Wartungsrücklage für Argus und die Peilzentrale.
 
-Die 480 Vergleichspartien auf `59a473943` betreffen die früheren Listen
-in Version `1.0.0`. Für Version `1.1.0` liegt noch keine Spielstärkemessung vor.
+Die [480 Vergleichspartien](../architecture/deck-library/README.md#messung-mit-deckversion-110)
+auf `2e57bb1f0` endeten regulär und bestanden die Replay-Prüfung.
+Intern gewannen die Runner 104 von 160 Partien, zuvor 117 auf `59a473943`.
+Restwert-Express fiel von 66 auf 54 Siege. Die KI spielte Hat noch Restwert
+trotz legaler Gelegenheit in 135 Partien kein einziges Mal. Die spätere
+KI-Änderung zur Verwertung von Suchhardware ist in der Messung nicht enthalten.
 
 ## KI-Testbestand: Runner-Nachbefunde behoben
 
