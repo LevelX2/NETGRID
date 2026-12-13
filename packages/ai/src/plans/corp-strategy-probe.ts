@@ -257,13 +257,17 @@ export function observeStrategySearch(
   });
   // A missing final line does not prove a rejected first step. Exclude
   // prunes on extensions of a prefix and copy the actual obligations.
-  const scoreIds = new Set(
+  const comparedIds = new Set(
     heads
-      .filter((h) => h.module === "corp.score_agenda")
+      .filter(
+        (h) =>
+          h.module === "corp.score_agenda" ||
+          h.module === "corp.defend_servers",
+      )
       .map((h) => h.candidate),
   );
   const exclusions = search.pruneEvents
-    .filter((e) => !e.prefixLineId && scoreIds.has(e.candidateId))
+    .filter((e) => !e.prefixLineId && comparedIds.has(e.candidateId))
     .map((e) => ({
       candidate: e.candidateId,
       reason: e.reasonCode,

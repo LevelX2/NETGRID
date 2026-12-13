@@ -466,6 +466,99 @@ für die Variante mit Stadtnetz belegt die Engine eine bedingte Fortsetzung
 mit einem Geldklick und zwei Entwicklungen. Für den anderen Ort bleibt
 der Abschluss im nächsten Zug offen.
 
+#### Schutz und Wertungszeitpunkt
+
+**Wann lohnt sich der Aufschub?** Die erste Frage ist, ob der günstigere
+Schutz gegen die sichtbaren Werkzeuge reicht. Die zweite ist, welches
+andere Ziel der Runner während der Wartezeit angreifen kann. Der
+[Engine-Test](../../../packages/ai/src/simulation/corp-defense-score-costs.native.test.ts)
+trennt die freie Wahl der Corp, vorgegebene Anfangsschritte und die
+Antwort des Runners. Es sind verzweigte Stellungen, keine ganzen Partien.
+
+Die Netwatch-Einsatzzentrale liegt mit drei von fünf Entwicklungsmarkern
+hinter einer aktiven Zwickmühle in r1. Zwei Entwicklungen für je einen
+Klick und einen Credit bringen die Wertung von zwei Punkten in Reichweite.
+F&E ist offen und braucht auch nach der Wertung Schutz. Vor die leere
+Zentrale kostet jedes der beiden ICE einen Klick und null Credits.
+Der Preis für den Rez fällt erst beim Angriff an.
+
+| Corp-Start | Weg | Klicks für beide Aufgaben | Bezahlt inklusive Rez bei Angriff auf F&E | Eingenommen | Rest nach beiden Zielen |
+| --- | --- | ---: | ---: | ---: | --- |
+| 6 Credits | Datenwall und sofort werten | 3 | 3 | 0 | 3 Credits, 0 Klicks |
+| 6 Credits | Feuerwall, einmal entwickeln, Geld nehmen, nach der Pflichtziehung fertigstellen | 4 | 7 | 1 | 0 Credits, 2 Klicks im Folgezug |
+| 7 Credits | Feuerwall und sofort werten | 3 | 7 | 0 | 0 Credits, 0 Klicks |
+
+Die Klicks umfassen die Installation auch dann, wenn die Corp zuerst
+wertet. Für die mittlere Zeile sind die ersten drei Klicks vorgegeben.
+Für den Vergleich sind der Run auf F&E und das Ende des Runner-Zugs
+vorgegeben. Die KIs entscheiden über Rez und Begegnung. Die Corp wählt
+im Folgezug selbst die abschließende Entwicklung und Wertung. Bei einem
+Pass bleiben nach der späteren Wertung fünf Credits. Ohne Rez ist das
+Geld noch vorhanden und kann weiterhin für den Schutz nötig sein.
+
+**Gegenprobe mit festem Angriffsziel.** Ohne passenden Eisbrecher stoppen
+beide ICE den Run. Mit Grubb reicht ein Credit für den Datenwall.
+Der Feuerwall stoppt den unmittelbaren Angriff auch bei acht Credits.
+Bei neun bezahlt der Runner acht Credits für Stärke und einen fürs Brechen,
+dann greift er zu. Das gilt für den Stand beim Run. Der Runner kann
+zuvor Geld nehmen. Die oberste Karte von F&E ist für die Corp bei der
+Wahl unbekannt. Ein Tausch der obersten Karte bei identischer
+Deckliste lässt Angebote, Ausschluss und erste Wahl gleich. Nur im Zweig
+mit Feindlicher Übernahme bringt der Zugriff einen Punkt.
+
+**Freie Reaktion.** Mit Grubb und einem Startcredit zieht die Runner-KI
+bei sofortiger Wertung und bei Aufschub zunächst Karten. F&E wird in
+beiden Fällen verschont. Mit vier Credits und zusätzlich installiertem
+Codeknacker greift die KI nach dem Aufschub selbst r1 an, bezahlt zwei
+Credits und stiehlt die Zwei-Punkte-Agenda. Bei vorgegebenem Run auf F&E
+stoppt der Feuerwall denselben Runner. Bei sofortiger Wertung greift er
+frei das HQ an und erhält keinen Punkt. Auch ohne anfangs sichtbaren
+Codeknacker kann der Aufschub scheitern. Im gesonderten Verlauf mit
+vier Credits zieht der Runner ihn, nimmt Geld, installiert ihn und stiehlt
+die Agenda in r1. Bei der Entscheidung der Corp ist diese Ziehung unbekannt.
+
+**Wo die Wahl entfällt.** Beide ICE sind vor der lokalen Auswahl vorhanden.
+Bei Grubb und einem Credit bevorzugt die Verteidigung den Feuerwall.
+Von beiden Installationen erreicht nur dieser Vorschlag den Anfang der
+Zugrestsuche. Die [Prioritätsprüfung](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+verwirft ihn wegen `urgent-exact-score-owner:P3`. Der Wertungsplan muss
+beginnen. Nach zwei Entwicklungen und Wertung hat die KI von sechs
+Credits noch vier und installiert den Datenwall. Mit sieben Startcredits
+installiert sie den Feuerwall und kann ihn rezzen. Den Feuerwall bei
+sechs Credits einzubauen und trotzdem sofort zu werten lässt beim Angriff
+nur den Verzicht auf den Rez zu.
+
+Legt man bei sechs Credits nur die Installation des Feuerwalls vor
+F&E fest, baut die KI den Datenwall vor dem HQ auf und entwickelt einmal.
+Nach dem Feuerwall-Rez bleibt kein Geld für den zweiten Rez. Im Folgezug muss
+die KI erst einen Credit nehmen. Nach der Wertung bleibt ein Klick.
+Der im Vergleich verwendete Geldklick vor Zugende spart gegenüber dieser
+Fortsetzung einen Klick, lässt aber das HQ ohne ICE.
+
+**Beleggrenze.** Die [optionale Messung](../../../packages/ai/src/plans/corp-defense-score-costs.ts)
+verknüpft die Kosten aller noch nötigen Entwicklungen bis zur sofortigen
+Wertung mit den ersten Installationsangeboten für HQ und F&E. Sie erfasst
+hier Wertungen, die das Spiel weiterlaufen lassen. Sie zieht die festen
+Wertungskosten einmal vom Rest nach
+Installation und vorgesehenen Rez-Zahlungen ab. Ein negativer Rest zeigt
+eine Lücke. Die Zugriffsprognose ist eine eigene Größe. Die Kombination
+zweier Prognosen belegt noch keine ausführbare Folge. Nach jedem Schritt
+entscheiden die neuen Engine-Aktionen.
+
+- Vier eigene Credits plus drei aus Staatsauftrag ergeben nach zwei
+  Entwicklungen zunächst fünf Credits. Die drei befristeten
+  verfallen vor dem Angriff. Die Messung weist kein gemeinsames Budget
+  aus. Zwei Credits reichen für den Feuerwall nicht.
+- Mit einer verbleibenden Entwicklung und zwei getrennten Feuerwällen
+  vor F&E und HQ scheitert der zweite Rez bei zehn Startcredits. Bei
+  elf gelingen beide. Eine bereits installierte Kopie ist für das
+  zweite Ziel nicht mehr verfügbar.
+- In den 149 technischen Fenstern trafen an sechs Stellen 21 zentrale
+  Installationsangebote auf eine passende Wertung. Bei C2/51–53 war
+  der Zugriff bereits ausgeschlossen (6). Bei C3/27–29 enthielt die
+  Rez-Auswahl das neue ICE nicht (15). Daraus folgt kein Preis von
+  null für seinen Rez. Kein Fall belegt eine frei wählbare Kombination.
+
 #### Gründe der Ausschlüsse
 
 Für die vier technischen Starts aus 2c ließen sich alle 126 zuvor

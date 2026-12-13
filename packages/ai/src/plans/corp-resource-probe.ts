@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { observeDefenseScoreCosts } from "./corp-defense-score-costs";
 import {
   observeIncome,
   observeOfferSteps,
@@ -132,6 +133,7 @@ export type CorpResourceTrace = {
   income: ReturnType<typeof observeIncome>;
   admittedIncome: ReturnType<typeof observeIncome>;
   initialCenters: CorpResourceTrace["central"];
+  scoreDefense: ReturnType<typeof observeDefenseScoreCosts>;
   allocation: CorpAllocationOffers;
   central: Array<{
     actionId: string;
@@ -164,6 +166,7 @@ export function observeCorpResources(
   const steps = observeOfferSteps(input, candidates);
   let examined = 0;
   const initialCenters: CorpResourceTrace["central"] = [];
+  const scoreDefense: CorpResourceTrace["scoreDefense"] = [];
   let income: ReturnType<typeof observeIncome> | undefined;
   let fundingSources: FundingSources | undefined;
   const central: CorpResourceTrace["central"] = [],
@@ -188,14 +191,19 @@ export function observeCorpResources(
       a.timingPoint !== input.playerView.timingPoint
     )
       throw Error("corp_strategy:resource_binding");
+    return a;
   }
   return {
     initialCenter(
       actionId: string,
       fort: string,
       assessment: CorpGlobalDefenseInstallRouteAssessment,
+      projects: readonly Project[],
     ) {
-      verify(actionId, fort);
+      const install = verify(actionId, fort);
+      scoreDefense.push(
+        ...observeDefenseScoreCosts(input, projects, install, assessment),
+      );
       initialCenters.push({
         actionId,
         fort,
@@ -294,6 +302,7 @@ export function observeCorpResources(
       return {
         steps,
         initialCenters,
+        scoreDefense,
         income,
         admittedIncome: observeIncome(economy, fundingSources),
         services: serviceClaims(defense),
