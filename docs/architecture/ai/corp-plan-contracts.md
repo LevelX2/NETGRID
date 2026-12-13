@@ -2527,6 +2527,15 @@ Alle aktiven Empfänger verwenden die neu berechneten Engine-Werte. Bei
 unbekannter Wirkung entsteht kein Schutzgewinn. Bezahlte Vorbereitung und
 Intervention im laufenden Run behalten ihre eigenen Kosten- und Pfadprüfungen.
 
+Bei der Vorbereitung einer Servicebucht außerhalb eines Runs kommt das
+Ersatzteil innen hinzu. Defense vergleicht die bisherige Schicht an Position
+i mit der Schicht an Position i + 1. Nur bei gleicher Instanz und gleichem
+Rez-Status darf ein unverändertes inaktives ICE auf beiden Pfaden inaktiv
+bleiben. Die Engine liefert die neuen Werte aller aktiven Schichten. Diese
+Annahme gilt weder für die Entscheidung im laufenden Run noch für andere
+Umbauten. Der native Test in `ice-reserve.native.test.ts` verfolgt die
+Vorbereitung bis zum tatsächlichen Einbau und separaten Rez.
+
 ### Schutzbewertung wertungsbedingter ICE-Nachinstallation
 
 Die Familien `score_install_hq_ice_on_distinct_forts` und
@@ -5579,6 +5588,19 @@ Karteninstanz, Zielserver und Sequenz. Ist eine Ambush-Installationsaktion
 sichtbar, aber der erforderliche Intent-/Signalvertrag fehlt, schlägt die
 Runtime als fehlende Planmodulabdeckung fail-closed fehl; sie erfindet weder
 einen Rollenplan noch eine generische Entwicklung.
+
+Die Versiegelte Lieferung bezieht die Zuordnung zur Fallenstrategie aus den
+Planungsannotationen der CardSpec. Der Zugriffseffekt und seine Zahlung
+stammen aus der Mechanik. `sealed-shipment.native.test.ts` prüft die freie
+Installationsentscheidung im Deck Zoll oder Zunder mit und ohne verfügbare
+Zahlung sowie die Folgeentscheidung beim kontrolliert ausgelösten Zugriff.
+Bei kostenpflichtigem Zugriff hält Ambush die von Defense bestätigten
+Rez-Kosten der Zentralen zusätzlich zur Wertungsreserve frei. Die Prüfung
+berücksichtigt den Abgang der Falle aus HQ. Zweckgebundene Installations-
+und Rez-Credits decken nur diesen Teil des Aufbaus. Bei vier reservierten
+Credits und zwei Credits Zugriffskosten bleibt die Installation mit fünf
+Credits legal, der Plan benötigt aber erst Finanzierung. Mit sechs Credits
+ist die gesamte Linie bezahlbar.
 
 Bei der gewöhnlichen Installation aus HQ berücksichtigt Ambush die vom
 Score-Owner reservierten Agenda-/Asset-Slots bereits bei der Zielwahl.

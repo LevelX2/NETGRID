@@ -106,6 +106,28 @@ export const cardSpec = {
       },
     ],
   },
+  planningAnnotations: {
+    schemaVersion: "card-planning-annotations-v1",
+    card: [
+      { kind: "plan_role", role: "remote_asset_trap" },
+      { kind: "strategy_anchor", strategyKey: "corp.ambush_bluff" },
+      {
+        kind: "line_support",
+        lineKey: "corp.ambush_bluff",
+        support: "supports",
+      },
+      {
+        kind: "strategy_support",
+        strategyKey: "corp.ambush_bluff",
+        role: "punish_payoff",
+        roleDetail: "access_net_damage_payoff",
+        confidence: "high",
+        rationale:
+          "An installed shipment threatens paid net damage on access. Using its draw ability consumes the concealed threat.",
+      },
+    ],
+    capabilities: [],
+  },
   printings: [
     {
       schemaVersion: "printing-spec-v1",

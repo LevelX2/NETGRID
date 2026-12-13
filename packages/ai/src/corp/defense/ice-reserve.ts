@@ -142,7 +142,7 @@ function payoff(
       ? { before: -1, after: 0 }
       : store || q.context === "turn_install"
         ? "reserve_outer_layer"
-        : undefined,
+        : "reserve_inner_layer",
   );
   const expense = t.currentCredits + t.conditionalCredits;
   if (!benefit.known || expense > input.playerView.own.credits) return 0;
