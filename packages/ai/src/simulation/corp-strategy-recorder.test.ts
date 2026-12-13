@@ -4,6 +4,7 @@ import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation
 import { evaluateCorpAllocation } from "../plans/corp-allocation-evaluation";
 import { corpAllocationRequests } from "./corp-allocation-requests";
 import { corpPlanOffers } from "./corp-plan-offers";
+import { traceCorpCreditUses } from "./corp-credit-uses";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { RUNTIME_CARDS } from "../ai-hints";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
@@ -447,8 +448,36 @@ describe("private strategic Corp observation", () => {
     ).toBe("unresolved");
   });
 
+  it("measures each confirmed credit only once and keeps future observations out of the funding request", () => {
+    const credit = batch.creditUses.find((x) => x.index === 18)!;
+    expect(credit.before).toMatchObject({ credits: 0, clicks: 3 });
+    expect(credit.after).toMatchObject({ credits: 1, clicks: 2 });
+    expect(credit.uses).toMatchObject([
+      {
+        kind: "develop_liquidity",
+        owner: "corp.economy",
+        residual: false,
+        target: 8,
+        priority: "P6",
+        parent: null,
+      },
+    ]);
+    const i = batch.windows.findIndex((w) => w.index === credit.index);
+    const prior = batch.windows.slice(0, i + 1);
+    const actions = batch.study.agendaWindows.slice(0, i + 1);
+    const truncated = traceCorpCreditUses(prior, actions).at(-1)!;
+    expect(truncated.uses).toEqual(credit.uses);
+    expect(truncated.after).toBeNull();
+    expect(truncated.next).toBeNull();
+    const stale = structuredClone(batch.study.agendaWindows);
+    stale[i + 1]!.stateVersion++;
+    expect(() => traceCorpCreditUses(batch.windows, stale)).toThrow(
+      "corp_credit:adjacency",
+    );
+  });
+
   it.each([
-    ["C1", "standard_corp_trq25_p3r_1", 66],
+    ["C1", "standard_corp_trq25_p3r_1", 82],
     ["C4", "standard_corp_universal_fast_advance", 46],
   ] as const)(
     "separates competing income, a missed deadline and missing quotes in %s",
@@ -469,6 +498,96 @@ describe("private strategic Corp observation", () => {
       const rows = windows.flatMap((w) => w.planOffers?.trace ?? []);
       expect(rows.some((t) => t.outcome === "unresolved")).toBe(false);
       if (name === "C1") {
+        const uses = batches[0]!.creditUses;
+        const shared = uses.find((x) => x.index === 65)!;
+        expect(shared.uses).toHaveLength(3);
+        expect(new Set(shared.uses.map((u) => u.plan)).size).toBe(3);
+        const score = shared.uses.find((u) => u.candidate === shared.applied)!;
+        const defense = shared.uses.find(
+          (u) => u.owner === "corp.defend_servers",
+        )!;
+        const cash = shared.uses.find((u) => u.owner === "corp.economy")!;
+        expect(shared.applied).toBe(shared.searched);
+        expect(score).toMatchObject({
+          owner: "corp.score_agenda",
+          fort: "r1",
+          priority: "P4",
+          target: 6,
+          gap: 3,
+          deadline: "multi_turn",
+          line: { equalPriority: true, stop: "observation_boundary" },
+        });
+        expect(defense).toMatchObject({
+          fort: "hq",
+          priority: "P6",
+          target: 7,
+          gap: 4,
+          line: { equalPriority: false },
+        });
+        expect(cash).toMatchObject({
+          kind: "develop_liquidity",
+          residual: false,
+          priority: "P6",
+          target: 8,
+          gap: 5,
+        });
+        expect(defense.line!.value).toBeGreaterThan(score.line!.value);
+        expect(shared.before).toMatchObject({ credits: 3, clicks: 1 });
+        expect(shared.after).toMatchObject({ credits: 4, clicks: 0 });
+        expect(shared.next).toMatchObject({
+          type: "rez_card",
+          fort: "r2",
+          after: { credits: 3 },
+          resolution: {
+            continuation: false,
+            replan: "scheduled_information_boundary",
+          },
+        });
+        const other = uses.find((x) => x.index === 53)!;
+        const request = other.uses.find((u) => u.candidate === other.applied)!;
+        expect(request).toMatchObject({
+          owner: "corp.defend_servers",
+          priority: "P3",
+          fort: "hq",
+          target: 11,
+        });
+        expect(request.ice).toBeTruthy();
+        expect(other.next).toMatchObject({
+          type: "install_card",
+          fort: "rd",
+          source: request.ice,
+          resolution: { continuation: true },
+        });
+        const equal = uses.find((x) => x.index === 78)!;
+        expect(equal.uses).toHaveLength(2);
+        expect(
+          equal.uses.every((u) => u.priority === "P6" && u.line?.equalPriority),
+        ).toBe(true);
+        expect(
+          equal.uses.find((u) => u.candidate === equal.applied)?.owner,
+        ).toBe("corp.defend_servers");
+        expect(equal.next?.resolution?.replan).toBe("route_unavailable");
+        const threshold = uses.find((x) => x.index === 79)!;
+        expect(threshold.uses).toMatchObject([
+          { kind: "prepare_immediate_operation", target: 5 },
+        ]);
+        expect(threshold.next).toMatchObject({
+          type: "play_operation",
+          resolution: { continuation: true },
+          after: { credits: 9 },
+        });
+        const i = windows.findIndex((w) => w.index === 65);
+        const snapshot = structuredClone(windows[i]!);
+        const n = snapshot.domain!.resources.admittedIncome.find(
+          (n) => n.id === score.funding,
+        )!;
+        n.parent!.need = defense.parent!.need;
+        expect(() =>
+          traceCorpCreditUses(
+            [snapshot],
+            [batches[0]!.study.agendaWindows[i]!],
+          ),
+        ).toThrow("corp_credit:purpose_binding");
         const compared = windows.find((w) =>
           w.planOffers?.trace.some(
             (t) => t.reason === "protection_draw_no_competing_payout",
