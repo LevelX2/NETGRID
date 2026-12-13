@@ -2,6 +2,7 @@ import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   compareCorpAgendaInstallWindow,
+  ignoredRemoteDecoys,
   protectedExtendedInstallWindow,
 } from "./score-agenda-window-comparison";
 import type { CorpResidentScoreDefenseBinding } from "./corp-score-defense-continuity";
@@ -667,11 +668,7 @@ export function scoreProjectForCandidate(
         protectionNeed.baseline.protection.runnerAccessSuccessProbability,
         { numerator: 1, denominator: 1 },
       ) === 0 &&
-      corpAgendaInstallHasCurrentTurnDeceptionAdvance(
-        input,
-        candidate,
-        serverId,
-      );
+      corpAgendaInstallHasCurrentTurnAdvance(input, candidate, serverId);
     const fundedProtectionSupportsExtendedScoreHorizon =
       !sameTurnCloseout &&
       corpFundedProtectionSupportsExtendedScoreHorizon(
@@ -742,9 +739,47 @@ export function scoreProjectForCandidate(
       protectionNeed?.scoreReserve.creditBreakdown
         .filter((reserve) => reserve.reserveId.startsWith("post_score_floor:"))
         .reduce((sum, reserve) => sum + reserve.credits, 0) ?? 0;
+    const considerBluff =
+      !sameTurnCloseout &&
+      !matchpointTarget &&
+      !deadlinePressure &&
+      !preparedScoreContinuationAvailable &&
+      !residentScoreDefenseBinding &&
+      certifiedNearTermScoreHorizon &&
+      agendaPoints > 0 &&
+      agendaPoints <= 2 &&
+      input.playerView.own.clicks >= 3 &&
+      serverId !== undefined &&
+      (serverId === "new_remote" ||
+        input.playerView.servers.some(
+          (s) => s.id === serverId && s.root.every((c) => c.type === "upgrade"),
+        )) &&
+      input.playerView.opponent.agendaPoints + agendaPoints <
+        input.playerView.agendaPointsToWin &&
+      installProtection?.knowledge === "known" &&
+      installProtection.preservesScoreCreditReserve &&
+      installProtection.preservesHardClickReserve &&
+      installProtection.totalSelectedAgendaPointCost === 0 &&
+      installProtection.creditsAfterDefense >= 0 &&
+      compareExactProbabilities(
+        installProtection.protection.runnerAccessSuccessProbability,
+        { numerator: 1, denominator: 1 },
+      ) === 0 &&
+      ignoredRemoteDecoys(input);
+    const fundedDevelopment =
+      protectedNearTermScoreWindow &&
+      currentCorpPlaybook(input)?.preferFourAdvanceWindow &&
+      requireVisibleAgendaAdvancementRequirement(input, agenda) === 4 &&
+      serverId !== undefined &&
+      corpAgendaInstallHasCurrentTurnAdvance(input, candidate, serverId);
     const agendaWindowComparison =
       !sameTurnCloseout && scoreActionSemanticsKnown
-        ? compareCorpAgendaInstallWindow(input, installAction, postScoreCredits)
+        ? compareCorpAgendaInstallWindow(
+            input,
+            installAction,
+            postScoreCredits,
+            considerBluff || fundedDevelopment ? "funded_development" : "score",
+          )
         : undefined;
     const comparableContestedScoreWindow =
       certifiedNearTermScoreHorizon &&
@@ -755,6 +790,13 @@ export function scoreProjectForCandidate(
       installProtection.agendaPointsAfterDefense >= 0 &&
       installProtection.preservesScoreCreditReserve &&
       installProtection.preservesHardClickReserve;
+    const bluffWindow =
+      considerBluff &&
+      agendaWindowComparison?.knowledge === "known" &&
+      !agendaWindowComparison.after.terminalAccessPossible &&
+      !agendaWindowComparison.before.terminalAccessPossible &&
+      agendaWindowComparison.after.maximumAccessiblePoints <=
+        agendaWindowComparison.before.maximumAccessiblePoints + agendaPoints;
     const continuedCampaignSlotRelease =
       certifiedNearTermScoreHorizon &&
       serverId !== undefined &&
@@ -793,7 +835,7 @@ export function scoreProjectForCandidate(
       certifiedMatureRemoteScoreHorizon ||
       boundedStagedScoreWindow;
     const admittedScoreWindow =
-      protectedScoreWindow || comparableContestedScoreWindow;
+      protectedScoreWindow || comparableContestedScoreWindow || bluffWindow;
     const recentlyCompromisedTarget =
       !forcedAgendaDiscardRelief &&
       serverId !== undefined &&
@@ -818,6 +860,7 @@ export function scoreProjectForCandidate(
       deckoutAgendaFloodScoreWindow ||
       certifiedMatureRemoteScoreHorizon ||
       accessPunishingScoreDeceptionWindow ||
+      bluffWindow ||
       comparableContestedScoreWindow
         ? 0
         : installProtection?.knowledge === "known"
@@ -851,30 +894,32 @@ export function scoreProjectForCandidate(
                   ? "corp_hq_capacity_score_conversion_attempt"
                   : accessPunishingScoreDeceptionWindow
                     ? "corp_access_punishing_agenda_deception_score_install"
-                    : !scoreActionSemanticsKnown
-                      ? "corp_score_protection_assessment_unknown"
-                      : !developmentClickAvailable
-                        ? "corp_last_click_score_install_deferred"
-                        : installProtection?.knowledge === "unknown"
-                          ? "corp_score_protection_assessment_unknown"
-                          : fundingGap !== undefined && fundingGap > 0
-                            ? "corp_score_protection_funding_gap"
-                            : lastViableDeckoutMatchpointWindow
-                              ? "corp_last_viable_deckout_matchpoint_install"
-                              : certifiedMatureRemoteScoreHorizon
-                                ? "corp_engine_certified_mature_remote_score_install"
-                                : boundedStagedScoreWindow
-                                  ? "corp_bounded_staged_score_install"
-                                  : comparableContestedScoreWindow &&
-                                      !protectedNearTermScoreWindow
-                                    ? "corp_comparable_contested_score_window"
-                                    : !protectedScoreWindow
-                                      ? "corp_score_protection_required"
-                                      : !boundedScoreHorizon
-                                        ? "corp_score_horizon_unbounded"
-                                        : protectedScoreWindow
-                                          ? "corp_funded_protected_score_install"
-                                          : "corp_score_protection_required";
+                    : bluffWindow
+                      ? "corp_uncontested_decoy_bluff"
+                      : !scoreActionSemanticsKnown
+                        ? "corp_score_protection_assessment_unknown"
+                        : !developmentClickAvailable
+                          ? "corp_last_click_score_install_deferred"
+                          : installProtection?.knowledge === "unknown"
+                            ? "corp_score_protection_assessment_unknown"
+                            : fundingGap !== undefined && fundingGap > 0
+                              ? "corp_score_protection_funding_gap"
+                              : lastViableDeckoutMatchpointWindow
+                                ? "corp_last_viable_deckout_matchpoint_install"
+                                : certifiedMatureRemoteScoreHorizon
+                                  ? "corp_engine_certified_mature_remote_score_install"
+                                  : boundedStagedScoreWindow
+                                    ? "corp_bounded_staged_score_install"
+                                    : comparableContestedScoreWindow &&
+                                        !protectedNearTermScoreWindow
+                                      ? "corp_comparable_contested_score_window"
+                                      : !protectedScoreWindow
+                                        ? "corp_score_protection_required"
+                                        : !boundedScoreHorizon
+                                          ? "corp_score_horizon_unbounded"
+                                          : protectedScoreWindow
+                                            ? "corp_funded_protected_score_install"
+                                            : "corp_score_protection_required";
     return [
       {
         projectId,
@@ -961,12 +1006,13 @@ export function scoreProjectForCandidate(
     }
     if (
       candidate.semanticActionType === "score.advance_card" &&
-      input.legalActions.some((action) =>
-        action.type === "score_agenda" &&
-        action.side === "corp" &&
-        action.expiresAtStateVersion === input.playerView.stateVersion &&
-        action.source === target &&
-        action.payload?.cardId === target,
+      input.legalActions.some(
+        (action) =>
+          action.type === "score_agenda" &&
+          action.side === "corp" &&
+          action.expiresAtStateVersion === input.playerView.stateVersion &&
+          action.source === target &&
+          action.payload?.cardId === target,
       )
     ) {
       // Readiness alone gives an extra counter no scoring purpose. A real
@@ -1319,7 +1365,7 @@ export function corpAgendaInstallHasCertifiedNearTermScoreHorizon(
   );
 }
 
-function corpAgendaInstallHasCurrentTurnDeceptionAdvance(
+function corpAgendaInstallHasCurrentTurnAdvance(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   serverId: string,
@@ -1465,7 +1511,7 @@ export function sameTurnScoreConversionProjects(
       [
         ...(pathsByActionId.get(candidate.actionId) ?? []),
         ...(candidate.sourceCardInstanceId
-          ? pathsBySource.get(candidate.sourceCardInstanceId) ?? []
+          ? (pathsBySource.get(candidate.sourceCardInstanceId) ?? [])
           : []),
       ],
       residentScoreDefenseBinding,

@@ -95,7 +95,7 @@ export function bindSimulationDecks(
 }
 
 export function deckSnapshotForSimulation(
-  deck: DeckDefinition,
+  deck: DeckDefinition & { readonly sourceDeckId?: string },
   publicMetadata?: DeckPublicMetadata,
   source?: DeckSnapshot,
 ): AiDeckStrategyDeckSnapshot {
@@ -122,6 +122,7 @@ export function deckSnapshotForSimulation(
   }
   return {
     deckSnapshotId: `${deck.id}:simulation`,
+    ...(deck.sourceDeckId ? { sourceDeckId: deck.sourceDeckId } : {}),
     side: deck.side,
     ...(publicMetadata?.formatProfileId
       ? { formatProfileId: publicMetadata.formatProfileId }

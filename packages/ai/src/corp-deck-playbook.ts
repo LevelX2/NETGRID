@@ -1,8 +1,9 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { corpScoredActionIncomeProfile } from "./corp/economy/repeatable-income-profile";
 import { decisionDerivedValue } from "./decision-derived-cache";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDeckStrategyDeckSnapshot } from "./deck-strategy-snapshot";
-import type { AiDecisionInputWithDeckCapabilities } from "./runtime/ai-decision-input";
+import type { AiDecisionInputWithDeckCapabilities } from "./runtime/ai-decision-input-types";
 import { quoteCorpTermPayment } from "@netgrid/engine";
 
 import { computeStandardDeckGuideSourceHash } from "@netgrid/decks";
@@ -16,12 +17,24 @@ type Preferences = {
   economyAgendaFirst: boolean;
   exposedBankLimit: number;
   avoidUnfundedDiscard: boolean;
+  preferFourAdvanceWindow?: true;
+  raceAfterFreePass?: true;
 };
 const reviewed: Readonly<Record<string, Preferences>> = {
+  standard_corp_geplanter_verschleiss: {
+    version: "0.2.0",
+    sourceHash: "standard-deck:d18a309b",
+    opening: "balanced",
+    economyAgendaFirst: false,
+    exposedBankLimit: 0,
+    avoidUnfundedDiscard: false,
+    preferFourAdvanceWindow: true,
+  },
   standard_corp_trq16_a6_1: {
     version: "1.0.0",
     sourceHash: "standard-deck:bc253f75",
     opening: "protected_score",
+    raceAfterFreePass: true,
     economyAgendaFirst: true,
     exposedBankLimit: 2,
     avoidUnfundedDiscard: true,
@@ -72,27 +85,10 @@ function reviewedPreferences(deck: AiDeckStrategyDeckSnapshot) {
   return hash === policy.sourceHash ? policy : undefined;
 }
 
+// The contract budget counts one extra credit from a two-action payout.
 function repeatableIncome(definitionId: number) {
-  const abilities = planningCardByDefinitionId(definitionId)?.engine.abilities;
-  return abilities?.some((a) => {
-    if (
-      a.kind !== "activated" ||
-      a.timing !== "corp_main" ||
-      a.condition !== undefined ||
-      a.costs.length !== 1 ||
-      a.effects.length !== 1
-    )
-      return false;
-    const cost = a.costs[0],
-      effect = a.effects[0];
-    return (
-      cost?.kind === "action" &&
-      cost.amount === 2 &&
-      effect?.kind === "gain_credits" &&
-      effect.recipient === "controller" &&
-      effect.amount === 3
-    );
-  });
+  const income = corpScoredActionIncomeProfile(definitionId);
+  return income?.actions === 2 && income.credits === 3;
 }
 
 export function scoredIncomeAvailable(input: AiDecisionInput) {
@@ -103,13 +99,35 @@ export function scoredIncomeAvailable(input: AiDecisionInput) {
 
 // A tie-break between comparable non-terminal score routes. No income
 // from cards in HQ is included in a funding proof.
-export function economyAgendaPreference(
+export function deckAgendaPreference(
   input: AiDecisionInput,
   definitionId: number | undefined,
 ) {
-  if (!definitionId || !currentCorpPlaybook(input)?.economyAgendaFirst)
-    return 0;
-  const ability = planningCardByDefinitionId(definitionId)?.engine.scoredAgenda;
+  if (!definitionId) return 0;
+  const book = currentCorpPlaybook(input);
+  const card = planningCardByDefinitionId(definitionId);
+  const ability = card?.engine.scoredAgenda;
+  if (
+    book?.preferFourAdvanceWindow &&
+    card?.cardType === "agenda" &&
+    card.engine.characteristics.numeric.advancementRequirement === 4
+  ) {
+    // At most one extra non-winning point (20) plus a small income tie-break.
+    // A card in HQ never pays for a current step.
+    if (
+      ability?.kind === "gain_credits_on_score" &&
+      ability.recipient === "corp"
+    )
+      return 25;
+    const credits = card.engine.restrictedHostedCreditSource;
+    if (
+      credits?.availability === "corp_scored" &&
+      credits.usableFor.includes("rez_ice")
+    )
+      return 23;
+    return 21;
+  }
+  if (!book?.economyAgendaFirst) return 0;
   if (
     ability?.kind === "shuffle_selected_hq_agendas_into_rd_gain_credits" &&
     input.playerView.own.gripOrHq.filter((c) => c.type === "agenda").length >= 3
@@ -134,11 +152,17 @@ export function buildCorpDeckPlaybook(
     ice: 0,
     shortAgendas: 0,
     transferSources: 0,
+    fourAdvanceAgendas: 0,
   };
   for (const { cardId, quantity } of deck.cards) {
     const card = planningCardByDefinitionId(cardId);
     if (!card || card.side !== "corp") continue;
     if (card.cardType === "ice") counts.ice += quantity;
+    if (
+      card.cardType === "agenda" &&
+      card.engine.characteristics.numeric.advancementRequirement === 4
+    )
+      counts.fourAdvanceAgendas += quantity;
     if (installmentOperation(cardId)) counts.installments += quantity;
     if (
       card.cardType === "agenda" &&
@@ -165,6 +189,14 @@ export function buildCorpDeckPlaybook(
     counts,
     financed,
     banking,
+    raceAfterFreePass:
+      preference?.raceAfterFreePass === true && financed && banking,
+    preferFourAdvanceWindow:
+      preference?.preferFourAdvanceWindow === true &&
+      counts.fourAdvanceAgendas > 0 &&
+      counts.ice > 0 &&
+      goals.includes("corp.remote_scoring") &&
+      goals.includes("corp.rush_score"),
     opening:
       financed && preference?.opening === "protected_score"
         ? ("protected_score" as const)

@@ -11,7 +11,7 @@ import {
 import { scoreQuotedResourceCost } from "./score-quoted-resource-cost";
 import { deckTactic } from "../../deck-tactics";
 import { planningCardByDefinitionId as planningAgenda } from "@netgrid/cards/planning";
-import { economyAgendaPreference } from "../../corp-deck-playbook";
+import { deckAgendaPreference } from "../../corp-deck-playbook";
 import type { CorpEconomyNeedSignal } from "../economy/economy-types";
 
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -567,7 +567,7 @@ function createLine(
                 params.input,
                 params.project.agendaDefinitionId,
               ) +
-              economyAgendaPreference(
+              deckAgendaPreference(
                 params.input,
                 params.project.agendaDefinitionId,
               )) +

@@ -40,6 +40,7 @@ import {
   isCorpInstallServerId,
 } from "../../runtime/visible-action-facts";
 import { archivesHasVisibleKnownAgenda } from "../../runtime/visible-server-agenda-facts";
+import { corpFastAdvanceRace } from "./visible-free-break";
 import { corpScoreFundingMilestone } from "../score/corp-score-funding";
 import { corpScorePriorityClass } from "../score/corp-score-priority";
 import {
@@ -478,6 +479,36 @@ export function buildCorpDefenseNeeds({
             (serverId === "hq" || serverId === "rd")
               ? centralDefenseAllocation.evidence[serverId].threat
               : undefined;
+          // Defer speculative funding only. Productive current defenses and
+          // terminal pressure retain their independent claims.
+          if (
+            (serverId === "hq" || serverId === "rd") &&
+            route.disposition === "funding_only" &&
+            centralDefenseAllocation?.status === "known" &&
+            targetCentralThreat !== "terminal" &&
+            scoreProjects.some((project) => {
+              const risk = project.agendaWindowComparison;
+              return (
+                corpScoreHasCurrentContestedInstallAdmission(input, project) &&
+                !project.fundingGap &&
+                risk?.knowledge === "known" &&
+                risk.disposition === "improves_access_exposure" &&
+                (targetCentralThreat !== "acute" ||
+                  !risk.after.servers.some(
+                    (s) =>
+                      s.serverId === serverId &&
+                      s.accessProbability.numerator > 0 &&
+                      s.maximumPoints > 0,
+                  )) &&
+                risk.after.servers.some(
+                  (s) =>
+                    s.serverId === project.serverId &&
+                    s.accessProbability.numerator === 0,
+                )
+              );
+            })
+          )
+            return [];
           const targetCentralMissingCoverage =
             (serverId === "hq" || serverId === "rd") &&
             input.playerView.servers.some(
@@ -1159,7 +1190,9 @@ export function buildCorpDefenseProtectionSignals({
         selectedCentralDirectInstallRouteState,
         terminalRezPreparations,
       );
-      if (!need) return [];
+      // In the reviewed single-ICE list a speculative search for another
+      // copy cannot claim the draw. Current direct defense is still evaluated.
+      if (!need || corpFastAdvanceRace(input)) return [];
       // The exact funded winning install removes this draw's agenda target
       // without increasing total exposure. Drawing unknown protection for the
       // vacated central is no longer an independent survival obligation.

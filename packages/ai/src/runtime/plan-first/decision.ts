@@ -1,3 +1,4 @@
+import type { scoreBluffVariation } from "../../corp/score/score-bluff-variation";
 import {
   type AiDecisionInput,
   type AiTurnPlanningDebug,
@@ -46,6 +47,7 @@ export function decisionFromScheduler(
   options: AiDecisionRuntimeOptions,
   turnPlanningDebug?: AiTurnPlanningDebug,
   runnerAccessVariation?: RunnerCentralAccessVariation,
+  bluffVariation?: ReturnType<typeof scoreBluffVariation>,
 ): AiDecision {
   const randomizedIceInstallNearTie =
     result.lane === "plan"
@@ -729,6 +731,12 @@ export function decisionFromScheduler(
       ),
     };
   }
+  if (bluffVariation)
+    return {
+      ...decisionBase,
+      selectionKind: "engine_randomized_turn_plan_selection",
+      engineCommand: bluffVariation,
+    };
   if (randomizedAgendaSlice) {
     const matchId = input.matchId?.trim();
     const quoteSelection = options.quoteRandomizedTurnPlanSelection;

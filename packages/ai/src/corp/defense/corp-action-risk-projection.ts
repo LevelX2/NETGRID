@@ -48,6 +48,7 @@ export function readCorpActionRiskProjection(
         !corpRunnerWindowProjectionIsBound(
           quote.runnerWindow,
           quote.stateVersion + 1,
+          quote.projectedView,
         )))
   )
     return fail();
@@ -68,6 +69,7 @@ export function readCorpActionRiskProjection(
             !corpRunnerWindowProjectionIsBound(
               continuation.runnerWindow,
               quote.stateVersion + 2,
+              continuation.projectedView,
             ))),
     )
   )
@@ -78,14 +80,53 @@ export function readCorpActionRiskProjection(
 export function corpRunnerWindowProjectionIsBound(
   value: unknown,
   baseVersion: number,
+  before: Omit<
+    import("@netgrid/shared").PlayerView,
+    "legalActions" | "publicEvents"
+  >,
 ): boolean {
   if (!value || typeof value !== "object") return false;
   const quote =
     value as import("@netgrid/shared").CorpRunnerWindowRiskProjection;
   if (quote.complete === false) return typeof quote.reason === "string";
+  if (quote.additionalActions === 2) {
+    const ids = quote.equivalentNonAgendaDiscards;
+    const hand = before.own?.gripOrHq,
+      after = quote.projectedView?.own;
+    if (
+      !Array.isArray(ids) ||
+      !Array.isArray(hand) ||
+      ids.length !== hand.length ||
+      ids.length !== before.own.maxHandSize + 1 ||
+      ids.length < 1 ||
+      new Set(ids).size !== ids.length ||
+      !hand.every(
+        (c, i) =>
+          c.known && c.type && c.type !== "agenda" && ids[i] === c.instanceId,
+      ) ||
+      after?.gripOrHq?.length !== ids.length - 1 ||
+      !after.gripOrHq.every(
+        (c, i) =>
+          c.instanceId === ids[i + 1] &&
+          c.known &&
+          c.definitionId === hand[i + 1]?.definitionId &&
+          c.type === hand[i + 1]?.type,
+      ) ||
+      !after.heapOrArchives?.some(
+        (c) =>
+          c.instanceId === ids[0] &&
+          c.known &&
+          c.definitionId === hand[0]?.definitionId &&
+          c.type === hand[0]?.type,
+      )
+    )
+      return false;
+  } else if ("equivalentNonAgendaDiscards" in quote) return false;
   return (
     quote.complete === true &&
-    (quote.additionalActions === 0 || quote.additionalActions === 1) &&
+    (quote.additionalActions === 0 ||
+      quote.additionalActions === 1 ||
+      quote.additionalActions === 2) &&
     quote.projectedView?.side === "corp" &&
     quote.projectedView.activeSide === "runner" &&
     quote.projectedView.timingPoint === "runner_action.main" &&

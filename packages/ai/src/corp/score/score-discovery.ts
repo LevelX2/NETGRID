@@ -372,11 +372,21 @@ export function reconcileCorpScoreProjects({
       project.serverId !== "new_remote" &&
       !requiresReprotection(project),
   );
+  const hasBetterWindow = proposedScoreProjects.some(
+    (p) =>
+      p.feasible &&
+      p.routeAssessment !== "corp_uncontested_decoy_bluff" &&
+      (p.sameTurnCloseout ||
+        (p.phase === "install_agenda" && !requiresReprotection(p))),
+  );
   const concreteScoreProjectsBeforeOpeningRush = uniqueScoreProjects(
     proposedScoreProjects.filter(
       (project) =>
+        (project.routeAssessment !== "corp_uncontested_decoy_bluff" ||
+          !hasBetterWindow) &&
         !(
           project.phase === "install_agenda" &&
+          project.routeAssessment !== "corp_uncontested_decoy_bluff" &&
           project.serverId === "new_remote" &&
           !assetPreservation.preservingProjectIds.has(project.projectId) &&
           project.agendaInstanceId !== undefined &&

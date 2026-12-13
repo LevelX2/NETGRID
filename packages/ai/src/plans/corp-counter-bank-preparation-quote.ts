@@ -11,7 +11,7 @@ import {
  * strategic use remains with the owning score plan.
  */
 export function readCorpCounterBankPreparationQuote(
-  input: AiDecisionInput,
+  input: { playerView: Pick<AiDecisionInput["playerView"], "stateVersion"> },
   card: VisibleCard,
   expectedLocation: "corp_hq" | "installed_root",
   expectedServerId?: string,

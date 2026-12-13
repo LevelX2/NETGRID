@@ -48,6 +48,34 @@ Eine geänderte Liste oder eine private Kopie mit eigener ID behält die
 automatische Analyse. Die Webvorschau löst dafür ihr Präfix
 `standard-preview:` auf. Die Texte im Deckleitfaden dienen der Erklärung.
 
+Auch die Simulation übernimmt die Quell-ID des eingefrorenen Decks über
+`buildEngineDeck`. Aus Namen oder Simulations-IDs wird keine Zuordnung
+abgeleitet. Die automatische Profilanalyse bleibt für jede Liste erhalten.
+
+- Bei „Geplanter Verschleiß“ bevorzugt Score in vergleichbaren, nicht
+  spielentscheidenden Linien vier Fortschritte. Sofortige Einnahmen samt
+  Überlastungsertrag und danach zweckgebundene ICE-Rez-Credits entscheiden
+  zwischen diesen Agenden. Für das belegte kurze Wertungsfenster mit
+  Entwicklung in diesem Zug reserviert der Vergleich alle Fortschritte
+  und den Restbedarf nach dem Werten. Einen laufenden Vertrag, aktive
+  Verschleiß-Subroutinen und reale Zahlungen bewerten die vorhandenen
+  Owner weiterhin aus den Engine-Fakten.
+- Für einen Bluff beobachtet Score verdeckte, unbewachte Nicht-Agenden
+  über mindestens zwei abgeschlossene Runner-Züge ohne Run oder Zugriff
+  auf ihr Fort. Die geprüfte Liste verlangt einen solchen Köder, die
+  allgemeine Strategie zwei. Panzer Division kommt im unten beschriebenen
+  Wettlauf ebenfalls mit einem Köder aus. Ein sichtbarer Eisbrecher, ein bekannter
+  Zugriffsvergleich ohne mögliche Entscheidung der Partie und die
+  finanzierte Entwicklung bis zum nächsten Korp-Zug sind erforderlich.
+  Höchstens zwei Punkte dürfen auf dem Spiel stehen. Ein besserer
+  ausführbarer Wertungsweg geht vor. Die Zugriffswahrscheinlichkeit
+  bleibt unverändert. Sind für dieselbe Agenda ein neues und ein
+  bestehendes Fort praktisch gleichwertig, prüft der Zugplan beide
+  P4-Routen auf gleiche Kosten, Reserven und Exposition. Innerhalb von
+  20 Wertungseinheiten erhält das bestehende Fort Gewicht zwei und das
+  neue Gewicht eins. Die Engine zieht im TurnPlan-Zufallsstrom, die
+  folgende Beobachtung erfordert eine neue Planung.
+
 Für Wartungsfenster prüft `deck-tactics.ts` dieselbe Listenbindung und
 zählt die passenden Fähigkeiten im Planungskatalog. Bei „Noch eine Tür“
 erhält eine Reserveagenda mit ICE in den Archiven einen kleinen Vorteil
@@ -79,8 +107,20 @@ erneut. Die Auszahlung bleibt verfügbar.
   Einkommen oder bei mehreren Agenden im HQ eine Rückführung mit Auszahlung.
   Erwartete Gewinne finanzieren keine aktuellen Aktionen.
 - `corp.score_agenda` darf bei dieser Liste höchstens zwei ungeschützte
-  Marken für eine passende kurze Agenda vorbereiten. Der Plan wird nach
-  jeder Aktion neu geprüft. Bei kurzen Agenden im erkannten Schnellwertungsplan
+  Marken für eine passende kurze Agenda vorbereiten. Ein sicheres Fort
+  hat Vorrang. Fehlt es, darf die Korp eine kostenlos installierbare und
+  kostenlos rezzbare Quelle in einem neuen Fort einbauen und im selben
+  Zug beide Marken darauflegen. Die Engine-Projektion muss die Quelle
+  im neuen Fort bestätigen. Die Korp reserviert die nächste Mietzahlung,
+  den zentralen Schutz und den letzten Fortschritt. Für den Folgezug
+  müssen Installation, Transfer und letzter Fortschritt in die verfügbaren
+  Aktionen passen. Ohne passende Agenda im HQ entfällt dieser Aufbau.
+  Der Plan wird nach jeder Aktion neu geprüft.
+- Auch bei drohendem Spielverlust durch einen Diebstahl darf die Korp
+  die Marken vorbereiten. Die Agenda bleibt dabei im HQ, dessen
+  Zugriffsrisiko fortbesteht. Erst ein vollständig ausführbarer Abschluss
+  im selben Zug erlaubt die Übergabe aus der ungeschützten Quelle.
+  Bei kurzen Agenden im erkannten Schnellwertungsplan
   darf der Transfer in ein anderes Fort eine reguläre Entwicklung einbeziehen,
   falls Klicks, Kosten und Zeitpunkt reichen. Wurde die Quelle inzwischen
   zerstört, muss die KI die Wertung neu planen.
@@ -89,6 +129,41 @@ erneut. Die Auszahlung bleibt verfügbar.
   installieren, auch wenn ihre spätere Entwicklung noch Geld benötigt.
   Der Versuch scheidet aus, wenn der Diebstahl die Partie entscheiden würde.
   Das Ziel gilt dadurch weder als finanziert noch als sicher.
+
+### Frühe Wertung und Wechsel zum Wettlauf
+
+Bei konkurrierenden Plänen stellt Defense die reine Finanzierung einer
+späteren ICE-Installation vor HQ oder F&E zurück, wenn eine jetzt
+ausführbare Agendainstallation die Zugriffslage verbessert. Die aktuelle
+Projektion muss am Ziel eine Zugriffswahrscheinlichkeit von null zeigen.
+Bei akutem Druck darf am betroffenen zentralen Fort kein erreichbarer
+Agendapunkt verbleiben. Spielentscheidender Druck und sofort wirksame
+Verteidigung behalten ihren Vorrang.
+
+Bei einer einzelnen ICE-Schicht prüft Defense, ob ein sichtbarer,
+einsatzfähiger Eisbrecher mit seiner Mindeststärke sämtliche Subroutinen
+kostenlos und ohne Folgekosten brechen kann. Die Engine liefert
+Begegnungsstärke, Optionen, Ziele und Folgen. Bereits eine nicht abgedeckte
+Subroutine schließt den Nachweis aus. Unabhängige Effekte beim Rezzen,
+bei der Begegnung oder beim Passieren prüft die KI gesondert. Ein sicher
+kostenloser Durchgang allein rechtfertigt keinen Mietkauf und zählt
+auch beim direkten Rezzen nicht als wirtschaftlicher Druck.
+
+Die geprüfte Panzer-Liste kombiniert Eröffnung, Markentransfer und
+Wettlauf. Für den Wechsel müssen mindestens ein aktives ICE und ein
+vollständig bekannter Runner-Aufbau vorliegen. Sämtliche installierten
+ICE müssen nachweislich kostenlos passierbar sein. Dabei zählen auch
+die gebundenen Projektionen nach dem Rezzen inaktiver ICE. Bei mehreren
+Schichten eines Forts greift diese Vereinfachung nicht. Die KI prüft die
+Bedingungen nach jeder Aktion neu. Im Wettlauf entfällt die spekulative
+Suche nach einer weiteren Kopie des einzigen ICE-Typs dieser Liste.
+Konkrete Verteidigungsaktionen und der Markentransfer bleiben verfügbar.
+
+`panzer-bozo-strategy.test.ts` prüft neun gespeicherte Entscheidungen
+und kontrollierte Folgezüge. Die Gegenproben variieren Mindeststärke,
+verfügbare Aktionen, Listenbindung, Zugriffsrisiko und öffentliche
+Vorgeschichte des Köders. Der Vergleich der beiden gleichwertigen
+Bluffziele verwendet den vorhandenen Zufallsstrom der Engine.
 
 Die Regression `panzer-strategy.test.ts` vergleicht sieben gespeicherte
 Entscheidungen mit und ohne Listenvorgabe. Die kontrollierten Folgezüge
@@ -547,9 +622,10 @@ diese Prüfung weder ersetzen noch für Operationen verschärfen.
 
 Eine bereits gefüllte Counterbank darf einen vollständig finanzierten Score
 im aktuellen Corp-Zug auch dann bedienen, wenn ihr Remote im nächsten
-Runner-Zug erreichbar wäre. Die Schutzprüfung bleibt Voraussetzung für den
-Aufbau der Bank; sie darf den unmittelbar ausführbaren Verbrauch nicht
-verwerfen. Eine installierte, mit derselben Bank abschließbare Agenda hat
+Runner-Zug erreichbar wäre. Für den Aufbau prüft die Korp den Schutz der Bank.
+Die [begrenzte Vorbereitung von Panzer Division](#deckstrategie-für-finanzierte-wertungsforts-und-markentransfer)
+ist die einzige Ausnahme. Der Schutz der Bank ist für den unmittelbar
+ausführbaren Verbrauch unerheblich. Eine installierte, mit derselben Bank abschließbare Agenda hat
 Vorrang vor einer weiteren Installation, die dieselben Counter beansprucht.
 Ausgenommen ist ein neuer sofortiger Spielsieg, wenn die vorhandenen Ziele
 nicht terminal sind. Alle passenden installierten Ziele werden mit ihrer
@@ -5006,6 +5082,14 @@ zugübergreifend stabil. Insbesondere ist `currentCredits + remainingClicks`
 keine strategische Zielbasis; ein erreichtes Ziel wird nicht allein wegen
 gestiegener Credits wieder eröffnet.
 
+Eine bereits gewertete Agenda mit wiederholbarer Auszahlung kann freie
+Aktionen im P6-Plan nutzen. Die gebundene Fähigkeit muss ohne weitere
+Kosten und Bedingungen mehr frei verfügbare Credits bringen, als ihre
+Aktionen einzeln einbringen würden. Die Zahl der Aktionen und der Ertrag
+müssen mit der aktuellen LegalAction übereinstimmen. Eine Auszahlung für
+einen konkreten Finanzierungsbedarf behält dessen Priorität. Nach der
+Auszahlung bewertet die KI den verbleibenden Zug neu.
+
 Basic Credit darf als Parentfortschritt nur gelten, wenn der exakt gebundene
 Need danach kleiner ist. Eine fachlich ungebundene Restkapazitätsverwertung
 bleibt als eigener, niedrigster, zugbegrenzter P6-Modus zulässig. Sie erzeugt
@@ -5898,6 +5982,25 @@ nach einer Agenda suchen. Die KI prüft das sichtbare Rig sowie bekannte
 Breaker in der Ablage mit nutzbarer Rückholung und beiseitegelegte
 Breaker. Eine verdeckte Installation im Rig schließt diese Gelegenheit
 aus. Die Hand des Runners bleibt unbekannt.
+
+Defense bewertet jedes freie Fort mit dem sichtbaren Aufbau und der
+öffentlich möglichen Vorbereitung für den nächsten Runner-Zug. Ein
+vorhandener Eisbrecher sperrt den einzelnen Ziehklick nur, wenn der
+finanzierte Stopp entfällt oder unbekannt bleibt. Bei sichtbarer
+Breaker-Vorbereitung oder genau einer Karte Überhang ist nur ein
+einzelner normaler Ziehklick zulässig. Größerer bestehender Überhang
+schließt die Suche aus. Für „Geplanter Verschleiß“ hat der frühe Zugriff
+auf eine neue Karte zusätzlichen Wert, wenn nach dem Ziehen noch
+Installation und Entwicklung möglich sind und nach den Reserven
+mindestens drei dauerhafte Credits verbleiben.
+
+Im Wettlauf von Panzer Division darf Handmanagement auch ohne Stopp
+einmal pro Zug eine Karte für die Schnellwertung suchen. Dafür braucht
+es mindestens drei freie Aktionen, einen kostenlosen Ziehklick,
+nachweislich verbliebene Agendapunkte in F&E und keine eigene Agenda
+in HQ oder einer Nebenfestung. Die bisherigen Grenzen für Überhang,
+sicheren Abwurf und Pflichtziehen gelten weiter. Die beiden übrigen
+Aktionen können etwa die Auszahlung von Marine Arcology finanzieren.
 
 Die Handplanung bindet dafür einen einfachen Ziehklick oder eine reine
 Ziehoperation. Mindestens ein Klick muss verbleiben, bei mehreren Karten
