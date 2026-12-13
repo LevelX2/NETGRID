@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Once scored, rezzed ice with wear counters has an additional last subroutine:\n-> End the run.\n\nRepair: 1 action + 1 credit: Choose 1 worn ice and remove all its wear counters.",
+      "For each copy in the Corp’s score area, each active rezzed ice you control with at least 1 wear counter gains a final subroutine:\n→ End the run.\nRepair: 1 action + 1 credit: Choose 1 worn piece of ice and remove all its wear counters.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("repair_ice_strain"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Betrieb auf Verschleiß",
         rulesText:
-          "Nach dem Werten hat gerezztes ICE mit Verschleißmarkern eine zusätzliche letzte Subroutine:\n-> Beende den Run.\n\nReparatur: 1 Aktion + 1 Credit: Wähle 1 verschlissenes ICE und entferne alle seine Verschleißmarker.",
+          "Pro Kopie im Punktebereich der Korp erhält jedes eigene aktive, gerezzte ICE mit Verschleiß eine zusätzliche letzte Subroutine:\n→ Beende den Run.\nReparatur: 1 Aktion + 1 Credit: Wähle 1 verschlissenes ICE und entferne alle seine Verschleißmarker.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("repair_ice_strain"),

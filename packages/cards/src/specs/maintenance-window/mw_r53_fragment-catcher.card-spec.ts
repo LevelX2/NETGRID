@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Splitterfänger",
         rulesText:
-          "Deine maximale Handgröße ist um 2 erhöht.\n\nÜberlastung: Wenn du Netzwerk- oder Körperschaden erleiden würdest: Verhindere bis zu 2 Schaden dieses Effekts.\n\nWartung: 1 Aktion + 1 Credit.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
+          "Deine maximale Handgröße ist um 2 erhöht.\n\nÜberlastung: Wenn du Netzwerk- oder Fleischschaden erleiden würdest: Verhindere bis zu 2 Schaden dieses Effekts.\n\nWartung: 1 Aktion + 1 Credit.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
       },
     },
   },

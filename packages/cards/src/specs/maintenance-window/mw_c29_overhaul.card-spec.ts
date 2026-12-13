@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Choose an overloaded card you control with a maintenance credit cost.\n\nPay 2 credits less than printed, to a minimum of 0 credits. Remove its overload counter.\n\n(No other cost modifiers apply.)",
+      "Choose one:\n• Remove the overload counter from 1 installed card you control. Pay its printed maintenance credits minus 2 (minimum 0, no other modifiers).\n• Repair: Remove 1 or 2 wear counters from 1 installed ice you control.",
     localizations: {
       de: {
         title: "Generalüberholung",
         rulesText:
-          "Wähle eine eigene überlastete Karte mit Wartungscredits.\n\nZahle 2 Credits weniger als aufgedruckt, mindestens 0 Credits. Entferne ihren Überlastungsmarker.\n\n(Keine weiteren Kostenänderungen.)",
+          "Wähle eins:\n• Entferne den Überlastungsmarker von 1 eigenen installierten Karte. Zahle ihre gedruckten Wartungscredits −2 (mind. 0, keine weiteren Änderungen).\n• Reparatur: Entferne 1 oder 2 Verschleißmarker von 1 eigenen ICE.",
       },
     },
   },
@@ -67,6 +67,7 @@ export const cardSpec = {
           {
             kind: "repair_maintained_cards",
             minTargets: 1,
+            alternativeIceRepair: { counterType: "strain", maxCounters: 2 },
             maxTargets: 1,
             excludeSource: true,
             payment: {

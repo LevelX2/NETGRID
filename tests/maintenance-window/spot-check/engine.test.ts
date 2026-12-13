@@ -84,7 +84,7 @@ it("offers n+1 exact paid positions and rederives every recipient of the after-i
     expect(
       actual.ice.find((c) => c.instanceId === f.boreas)!.effectiveRunQuote!
         .effectiveStrength,
-    ).toBe(index === 2 ? 1 : 3);
+    ).toBe(index === 2 ? 1 : 4);
     expect(installed.corp.credits).toBe(state.corp.credits - 2);
     expect(installed.corp.clicks).toBe(state.corp.clicks - 1);
     expect(installed.cardInstances[f.source]!.rezzed).toBe(false);

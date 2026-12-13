@@ -132,7 +132,7 @@ it("binds Boreas' first-layer install and actual outermost rez to Defense", () =
   const actual = getPlayerView(state, "runner")
     .servers.flatMap((server) => server.ice)
     .find((ice) => ice.instanceId === selected.source)!;
-  expect(actual.effectiveRunQuote?.effectiveStrength).toBe(3);
+  expect(actual.effectiveRunQuote?.effectiveStrength).toBe(4);
   expect(actual.effectiveRunQuote?.subroutines).toContainEqual(
     expect.objectContaining({ type: "end_the_run" }),
   );

@@ -171,6 +171,7 @@ it("uses the actual first-Prep credit modifier before paying three taxes", () =>
       cards: [...runnerDeck.cards, { id: 49, quantity: 1 }],
     },
   });
+  f.state.runner.credits = 1;
   RealEngineFixtureBuilder.forState(f.state).withRunnerResourceInstalled(49);
   addRezzedCorpRootForTest(f.state, 525, "r1", "bonus-tax-2");
   addRezzedCorpRootForTest(f.state, 525, "r1", "bonus-tax-3");
@@ -274,6 +275,10 @@ it("admits a self-funded multi-draw through the existing Survival hand-buffer ow
 
 it("selects and executes the previously excluded Coverage route and binds the real tax Choice", () => {
   const f = fixture({ drawTax: true });
+  f.state.normalMaintenanceThisTurn = {
+    turnSerial: f.state.turnSerial!,
+    controllers: ["runner"],
+  };
   f.state.runnerTurnFlags!.runnerRunLockCreditCost = 2;
   moveRunnerCardToGrip(f.state, 226);
   moveRunnerCardToGrip(f.state, 228);
@@ -298,7 +303,7 @@ it("selects and executes the previously excluded Coverage route and binds the re
     choice = chooseAiAction(next);
   expect(choice.selectedChoices?.selectedOptionIds).toEqual(["pay_credit"]);
   state = applyChoice(state, "runner", "pay_credit");
-  expect(state.runner.credits).toBe(1);
+  expect(state.runner.credits).toBe(2);
   expect(state.runner.tags).toBe(0);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
 });

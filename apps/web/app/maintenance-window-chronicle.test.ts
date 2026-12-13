@@ -333,39 +333,36 @@ describe("Maintenance Window ability chronicle", () => {
     }
   });
 
-  it.each([1, 2])(
-    "publishes and describes the %i cards actually repaired by Pit Crew",
-    (count) => {
-      const fixture = repairFixture([677, 651, 660]);
-      const source = fixture.installed[677]![0]!;
-      fixture.state.cardInstances[fixture.installed[651]![0]!]!.maintenance =
-        true;
-      fixture.state.cardInstances[fixture.installed[660]![0]!]!.maintenance =
-        true;
-      const before = structuredClone(fixture.state);
-      const { event, state: after } = execute(
-        fixture.state,
-        "runner",
-        source,
-        (action) =>
-          Boolean(action.payload?.maintenanceRepairSecondTargetId) ===
-          (count === 2),
+  it("publishes both cards actually repaired by Pit Crew", () => {
+    const count = 2;
+    const fixture = repairFixture([677, 651, 660]);
+    const source = fixture.installed[677]![0]!;
+    fixture.state.cardInstances[fixture.installed[651]![0]!]!.maintenance =
+      true;
+    fixture.state.cardInstances[fixture.installed[660]![0]!]!.maintenance =
+      true;
+    const before = structuredClone(fixture.state);
+    const { event, state: after } = execute(
+      fixture.state,
+      "runner",
+      source,
+      (action) =>
+        Boolean(action.payload?.maintenanceRepairSecondTargetId) === true,
+    );
+    expect(event.publicPayload.repairedCardCount).toBe(count);
+    expect(event.publicPayload.paidRepairCredits).toBe(2);
+    assertReplay(before, after);
+    for (const locale of ["de", "en", "fr"] as const) {
+      const ctx = context(locale);
+      expect(formatChronicleEvent(event, "runner", ctx).title).toBe(
+        ctx.translate("details.activatedRepair", {
+          subject: ctx.translate("actor.you"),
+          source: ctx.cardPresentationsById[677]!.title,
+          count,
+        }),
       );
-      expect(event.publicPayload.repairedCardCount).toBe(count);
-      expect(event.publicPayload.paidRepairCredits).toBe(count === 1 ? 3 : 5);
-      assertReplay(before, after);
-      for (const locale of ["de", "en", "fr"] as const) {
-        const ctx = context(locale);
-        expect(formatChronicleEvent(event, "runner", ctx).title).toBe(
-          ctx.translate("details.activatedRepair", {
-            subject: ctx.translate("actor.you"),
-            source: ctx.cardPresentationsById[677]!.title,
-            count,
-          }),
-        );
-      }
-    },
-  );
+    }
+  });
 
   it("reports Faultline's executed ICE-strength reduction from its public result", () => {
     const fixture = fortFixture([666], 635);

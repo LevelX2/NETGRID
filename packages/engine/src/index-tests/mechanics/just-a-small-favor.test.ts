@@ -30,6 +30,25 @@ function replayMatches(initial: GameState, final: GameState) {
 }
 
 describe("Just a Small Favor", () => {
+  it.each([true, false])(
+    "binds the bonus to this turn's completed normal maintenance (%s)",
+    (current) => {
+      const { state, sources } = fixture({ clicks: 2 });
+      state.normalMaintenanceThisTurn = {
+        turnSerial: state.turnSerial! - (current ? 0 : 1),
+        controllers: ["runner"],
+      };
+      const initial = structuredClone(state);
+      const offer = getLegalActions(state, "runner").find(
+        (a) => a.source === sources[0] && a.type === "play_event",
+      )!;
+      const final = play(state, sources[0]!);
+      expect(final.runner.credits).toBe(current ? 3 : 1);
+      expect(final.runner.grip).toHaveLength(initial.runner.grip.length);
+      expect(offer.payload?.gainCreditsAmount).toBe(current ? 3 : 1);
+      replayMatches(initial, final);
+    },
+  );
   it("plays from zero credits for one action, gains before drawing, and keeps the drawn identity private", () => {
     const { state, sources } = fixture({ clicks: 1 });
     const initial = structuredClone(state);
@@ -40,7 +59,7 @@ describe("Just a Small Favor", () => {
     )!;
     expect(action).toBeDefined();
     const final = play(state, sources[0]!);
-    expect([final.runner.credits, final.runner.clicks]).toEqual([2, 0]);
+    expect([final.runner.credits, final.runner.clicks]).toEqual([1, 0]);
     expect(final.runner.grip).toHaveLength(initial.runner.grip.length);
     expect(final.runner.grip).toContain(top);
     expect(final.runner.stack).toEqual(initial.runner.stack.slice(1));
@@ -52,7 +71,7 @@ describe("Just a Small Favor", () => {
         expect.objectContaining({
           kind: "gain_credits",
           side: "runner",
-          amount: 2,
+          amount: 1,
           sourceDefinitionId: CARD,
         }),
         expect.objectContaining({
@@ -81,7 +100,7 @@ describe("Just a Small Favor", () => {
         expect.objectContaining({ kind: "draw_cards", amount: 0 }),
       );
     }
-    expect([final.runner.credits, final.runner.clicks]).toEqual([4, 0]);
+    expect([final.runner.credits, final.runner.clicks]).toEqual([2, 0]);
     expect(final.runner.grip).toHaveLength(0);
     expect(final.runner.stack).toHaveLength(0);
     expect(final.pendingChoice).toBeUndefined();
@@ -98,11 +117,11 @@ describe("Just a Small Favor", () => {
       const initial = structuredClone(state);
       const top = state.runner.stack[0]!;
       let final = play(state, sources[0]!);
-      expect(final.runner.credits).toBe(2);
+      expect(final.runner.credits).toBe(1);
       expect(final.runner.clicks).toBe(0);
       expect(final.pendingChoice?.presentationKey).toBe("runner_draw_tax");
       final = applyChoice(final, "runner", option);
-      expect(final.runner.credits).toBe(option === "pay_credit" ? 1 : 2);
+      expect(final.runner.credits).toBe(option === "pay_credit" ? 0 : 1);
       expect(final.runner.tags).toBe(option === "pay_credit" ? 0 : 1);
       expect(final.runner.grip).toHaveLength(initial.runner.grip.length);
       expect(final.runner.grip).toContain(top);

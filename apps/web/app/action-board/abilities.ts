@@ -27,6 +27,7 @@ export function iceCounterRepairActionLabel(
 ): string | null {
   const kind = action.payload?.cardImplementationEffectKind;
   if (
+    kind !== "repair_ice_counters" &&
     kind !== "remove_all_counters_from_own_same_fort_ice" &&
     kind !== "remove_all_counters_from_own_ice"
   )
@@ -46,6 +47,14 @@ export function iceCounterRepairActionLabel(
   );
   if (targets.length < 1 || targets.some((target) => !target))
     throw new Error("card_action_ice_counter_targets_missing");
+  if (kind === "repair_ice_counters") {
+    const amount = action.payload?.iceRepairAmount;
+    if (typeof amount !== "number") throw Error("ice_repair_amount_missing");
+    return actionPresentationText(locale, "actionRepairIceAmount", {
+      amount,
+      target: targets[0]!,
+    });
+  }
   return `${actionPresentationText(locale, "actionRepairIce")} (${targets.join("; ")})`;
 }
 

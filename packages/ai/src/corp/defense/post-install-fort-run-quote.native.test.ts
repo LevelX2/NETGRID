@@ -103,7 +103,8 @@ function withQuote(action: LegalAction, quote: unknown): LegalAction {
 describe("bound native post-install fort facts", () => {
   it("preserves negative strength on the actual after-install board", () => {
     const { state, params } = fixture();
-    state.cardInstances[params.currentIce[0]!.instanceId]!.strengthModifier = -5;
+    state.cardInstances[params.currentIce[0]!.instanceId]!.strengthModifier =
+      -5;
     const action = getLegalActions(state, "corp").find(
       (offer) => offer.actionId === params.action.actionId,
     )!;
@@ -136,7 +137,7 @@ describe("bound native post-install fort facts", () => {
 
   it("reads Boreas at strength one on the actual after-install board", () => {
     const { state, params } = fixture();
-    expect(params.currentIce[0]!.effectiveRunQuote!.effectiveStrength).toBe(3);
+    expect(params.currentIce[0]!.effectiveRunQuote!.effectiveStrength).toBe(4);
     const read = readPostInstallFortRunQuote(params);
     expect(read.status).toBe("known");
     if (read.status !== "known") throw new Error(JSON.stringify(read));

@@ -10,7 +10,10 @@ import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
-import { sparePartReturnFixture } from "../../../engine/src/test-fixtures/spare-part-return-fixture";
+import {
+  reachSparePartReturn,
+  sparePartReturnFixture,
+} from "../../../engine/src/test-fixtures/spare-part-return-fixture";
 import {
   apply,
   applyChoice,
@@ -142,7 +145,7 @@ it.each(["A_high", "Z_high"])(
     expect(decision.decisionDebug!.planFirstDecision!.rootPlanInstanceId).toBe(
       root,
     );
-    state = execute(state, decision);
+    state = reachSparePartReturn(execute(state, decision));
     expect(state.corp.archives).toContain(high);
     expect(state.cardInstances[f.target]!.iceReserve).toBeDefined();
     expect(state.corp.servers.find((s) => s.id === "r1")!.root).toContain(

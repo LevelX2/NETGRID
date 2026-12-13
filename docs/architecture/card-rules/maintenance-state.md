@@ -380,8 +380,18 @@ installiert und rezzt keine Karte.
 Der passive Modifikator `maintenance_repair_cost` verändert ausschließlich
 die normale Zustandsaktion für andere eigene installierte Karten. Eine
 inaktive Quelle liefert keinen Rabatt; ihre eigene Wartung und explizit
-modifierfreie Wartungseffekte bleiben unverändert. Boxenteam und Generalüberholung
-entfernen Überlastungsmarker, keine Verschleißmarker.
+modifierfreie Wartungseffekte bleiben unverändert. Boxenteams Sammelaktion
+kostet eine Aktion und insgesamt zwei Credits für genau zwei andere eigene
+überlastete Karten. Das Boxenteam überlastet sich dabei selbst. Die normale
+Wartung bleibt getrennt. Nur eine in diesem Zug abgeschlossene normale
+Wartung des Runners erhöht den einmaligen Ertrag von MW-R48 vor dem
+Kartenzug von einem auf drei Credits.
+
+Generalüberholung (MW-C29) bietet zwei getrennte Modi. Die bisherige
+Wartung entfernt Überlastung mit zwei Credits Rabatt. Alternativ entfernt
+die Operation einen oder zwei vorhandene Verschleißmarker von genau einem
+eigenen installierten ICE. Ziel und Anzahl gehören zur Aktions-ID. Dieser
+Modus setzt keine Überlastung voraus und löst keine normale Wartung aus.
 
 Die technischen Namen `maintenance`, `repair_card`, `repair_maintained_cards`
 und `maintenance_repair_cost` bleiben bestehen. Aktions- und Wahltexte nennen

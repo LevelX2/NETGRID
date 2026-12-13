@@ -78,7 +78,10 @@ import {
   enterAccessFromSuccessfulRun,
   resumeSuccessfulRunAccessReplacementAfterTagPrevention,
 } from "../run/run-access-transition";
-import { enterRunStartApproach } from "../run/run-core-execution";
+import {
+  continueRunStart,
+  enterRunStartApproach,
+} from "../run/run-core-execution";
 import {
   recordRunStartOtherFortIceMoveWindow,
   resolveRunStartOtherFortIceMove,
@@ -1274,7 +1277,12 @@ export function createPendingChoiceRuntimeHosts(
             state,
             legalAction,
             playerAction,
-            () => {
+            (atStart) => {
+              if (atStart)
+                return continueRunStart(
+                  deps.runFlow.runCoreExecutionHost(state),
+                  legalAction,
+                );
               enterAccessFromSuccessfulRun(
                 deps.runAccessTransitionHost(state),
                 legalAction,

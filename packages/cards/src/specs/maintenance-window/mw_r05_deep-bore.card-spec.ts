@@ -54,7 +54,7 @@ export const cardSpec = {
       playCost: null,
       strength: {
         kind: "fixed",
-        value: 1,
+        value: 2,
       },
     },
     icebreakerAbilities: [

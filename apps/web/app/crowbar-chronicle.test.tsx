@@ -44,7 +44,7 @@ it.each(["de", "en", "fr"] as const)(
       },
     }) as unknown as ChronicleTranslate;
     const f = fixture();
-    const pumped = pump(f.state, f.breaker);
+    const pumped = pump(pump(f.state, f.breaker), f.breaker);
     const ordinary = apply(
       pumped,
       offer(pumped, (a) => a.type === "break_subroutine" && !isOverload(a)),
@@ -80,7 +80,7 @@ it.each(["de", "en", "fr"] as const)(
           cardPresentationsById: presentations,
         });
         expect(item.title).toContain(title);
-        if (kind === "pump") expect(item.title).toContain("3");
+        if (kind === "pump") expect(item.title).toContain("2");
         if (kind === "ordinary" || kind === "full" || kind === "partial")
           expect(item.title).toContain(ice);
         if (kind === "ordinary") {

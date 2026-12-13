@@ -114,14 +114,19 @@ export function quoteMaintenanceRepairTargets(
     return;
   const p = effect.payment;
   if (
-    effect.minTargets !== 1 ||
+    ![1, 2].includes(effect.minTargets) ||
+    effect.minTargets > effect.maxTargets ||
     ![1, 2].includes(effect.maxTargets) ||
-    p.kind !== "printed_repair_credits" ||
-    p.modifiers !== "ignore" ||
-    !Number.isSafeInteger(p.reductionPerTarget) ||
-    p.reductionPerTarget < 0 ||
-    !Number.isSafeInteger(p.minimumPerTarget) ||
-    p.minimumPerTarget < 0
+    (p.kind === "fixed_per_target"
+      ? p.modifiers !== "ignore" ||
+        !Number.isSafeInteger(p.credits) ||
+        p.credits < 0
+      : p.kind !== "printed_repair_credits" ||
+        p.modifiers !== "ignore" ||
+        !Number.isSafeInteger(p.reductionPerTarget) ||
+        p.reductionPerTarget < 0 ||
+        !Number.isSafeInteger(p.minimumPerTarget) ||
+        p.minimumPerTarget < 0)
   )
     throw Error("maintenance_repair_effect_invalid");
   const source = state.cardInstances[sourceId];
@@ -141,10 +146,13 @@ export function quoteMaintenanceRepairTargets(
     if (!printed) return;
     targets.push({
       ...printed,
-      payableCredits: Math.max(
-        p.minimumPerTarget,
-        printed.printedCredits - p.reductionPerTarget,
-      ),
+      payableCredits:
+        p.kind === "fixed_per_target"
+          ? p.credits
+          : Math.max(
+              p.minimumPerTarget,
+              printed.printedCredits - p.reductionPerTarget,
+            ),
     });
   }
   const creditCost = targets.reduce(

@@ -224,6 +224,8 @@ export function makeActionId(
   if (payload?.targetCardId) parts.push(String(payload.targetCardId));
   if (payload?.traceSuccessTargetCardId)
     parts.push("trace_target", String(payload.traceSuccessTargetCardId));
+  if (payload?.iceRepairAmount !== undefined)
+    parts.push("ice_repair", String(payload.iceRepairAmount));
   if (payload?.iceCounterSecondTargetId)
     parts.push("ice_counter_second", String(payload.iceCounterSecondTargetId));
   if (type === "play_operation" && payload?.maintenanceRepairSecondTargetId)

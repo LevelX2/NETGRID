@@ -63,6 +63,10 @@ function decide(state: GameState) {
 
 it("plays the zero-credit economy/draw Prep through its native coverage owner", () => {
   const { state } = fixture();
+  state.normalMaintenanceThisTurn = {
+    turnSerial: state.turnSerial!,
+    controllers: ["runner"],
+  };
   state.runnerTurnFlags!.runnerRunLockCreditCost = 2;
   moveRunnerCardToGrip(state, 226);
   moveRunnerCardToGrip(state, 228);
@@ -73,7 +77,7 @@ it("plays the zero-credit economy/draw Prep through its native coverage owner", 
   expect(
     result.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("runner.rig_and_coverage");
-  expect(result.state.runner.credits).toBe(2);
+  expect(result.state.runner.credits).toBe(3);
   expect(result.state.runner.clicks).toBe(state.runner.clicks - 1);
   expect(result.state.runner.grip).toHaveLength(state.runner.grip.length);
 });
@@ -96,7 +100,7 @@ it("resolves the actual draw-tax Choice natively with the credits just gained", 
     choiceId: pending.pendingChoice!.choiceId,
     selectedOptionIds: ["pay_credit"],
   });
-  expect(result.state.runner.credits).toBe(1);
+  expect(result.state.runner.credits).toBe(0);
   expect(result.state.runner.tags).toBe(0);
   expect(result.state.runner.grip).toHaveLength(state.runner.grip.length);
   expect(result.state.pendingChoice).toBeUndefined();

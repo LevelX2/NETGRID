@@ -17,7 +17,7 @@ export const cardSpec = {
       de: {
         title: "Blindstecker",
         rulesText:
-          "2 Credits + trashe diese Karte: Breche 1 ungebrochene Subroutine des ICE, dem du gerade begegnest, unabhängig von dessen Stärke.",
+          "2 Credits + trashe diese Karte: Brich 1 ungebrochene Subroutine des ICE, dem du gerade begegnest, unabhängig von dessen Stärke.",
         flavorText: "Das ICE kannte die Stimme am Draht.\nEs war seine eigene.",
       },
     },

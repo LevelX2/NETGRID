@@ -54,33 +54,33 @@ it("binds the approved bilingual Uncommon, values and exact studio source; valid
 
 it("recomputes the threshold, stacks copies and excludes other markers and inactive recipients/sources", () => {
   const f = fixture({ strain: 1, copies: 2 });
-  expect(strength(f.before, f.breaker)).toBe(3);
-  expect(strength(f.state, f.breaker)).toBe(7);
+  expect(strength(f.before, f.breaker)).toBe(2);
+  expect(strength(f.state, f.breaker)).toBe(6);
   expect(strength(f.state, f.sources[0]!)).toBeUndefined();
   const ice = f.state.cardInstances[f.ice]!;
   ice.counters = { strain: 8 };
-  expect(strength(f.state, f.breaker)).toBe(7);
+  expect(strength(f.state, f.breaker)).toBe(6);
   expect(getPlayerView(f.state, "runner").run?.encounteredIce?.strength).toBe(
     0,
   );
   ice.counters = { virus: 3 };
-  expect(strength(f.state, f.breaker)).toBe(3);
+  expect(strength(f.state, f.breaker)).toBe(2);
   ice.maintenance = true;
   expect(icebreakerStrengthModifier(f.state, f.breaker)).toBe(0);
   ice.counters = { strain: 1 };
-  expect(strength(f.state, f.breaker)).toBe(7);
+  expect(strength(f.state, f.breaker)).toBe(6);
   delete ice.maintenance;
   f.state.cardInstances[f.sources[0]!]!.maintenance = true;
-  expect(strength(f.state, f.breaker)).toBe(5);
+  expect(strength(f.state, f.breaker)).toBe(4);
   f.state.cardInstances[f.breaker]!.maintenance = true;
-  expect(strength(f.state, f.breaker)).toBe(3);
+  expect(strength(f.state, f.breaker)).toBe(2);
   delete f.state.cardInstances[f.breaker]!.maintenance;
-  expect(strength(f.state, f.breaker)).toBe(5);
+  expect(strength(f.state, f.breaker)).toBe(4);
   moveRunnerCardToGrip(f.state, DIAGNOSIS);
   // One active copy remains; a card in Grip contributes nothing.
-  expect(strength(f.state, f.breaker)).toBe(5);
+  expect(strength(f.state, f.breaker)).toBe(4);
   ice.counters = {};
-  expect(strength(f.state, f.breaker)).toBe(3);
+  expect(strength(f.state, f.breaker)).toBe(2);
 });
 
 it("offers and pays a newly possible native multi-break; rejects stale strength without charging and replays", () => {
@@ -111,20 +111,20 @@ it("offers and pays a newly possible native multi-break; rejects stale strength 
   expect(after.runner.credits).toBe(f.state.runner.credits - 1);
   expect(after.run!.brokenSubroutineIndexes).toEqual([0, 1]);
   const ended = apply(after, offer(after, "runner", "continue_run"));
-  expect(strength(ended, f.breaker)).toBe(3);
+  expect(strength(ended, f.breaker)).toBe(2);
   expect(strengthChanges(ended).map((e) => e.amount)).toEqual([2, -2]);
   assertReplay(f.before, ended);
-  expect(strength(structuredClone(after), f.breaker, "corp")).toBe(5);
+  expect(strength(structuredClone(after), f.breaker, "corp")).toBe(4);
 });
 
 it.each([false, true])(
   "applies Maultier's immediate counter in installed/temporary encounter (temporary=%s)",
   (temporary) => {
     const f = fixture({ ice: 691, temporary });
-    expect(strength(f.state, f.breaker)).toBe(3);
-    expect(strength(choose(f.state, "decline"), f.breaker)).toBe(3);
+    expect(strength(f.state, f.breaker)).toBe(2);
+    expect(strength(choose(f.state, "decline"), f.breaker)).toBe(2);
     let state = choose(f.state, "use");
-    expect(strength(state, f.breaker)).toBe(5);
+    expect(strength(state, f.breaker)).toBe(4);
     expect(state.cardInstances[f.ice]!.counters?.strain).toBe(1);
     // Diagnosis never changes the code-gate breaker's subtype restriction.
     expect(
@@ -144,11 +144,11 @@ it.each([false, true])(
       state,
       state.pendingChoice!.options.find((o) => o.value === f.sources[0])!.id,
     );
-    expect(strength(state, f.breaker)).toBe(3);
+    expect(strength(state, f.breaker)).toBe(2);
     while (state.run?.phase === "encounter_ice") {
       state = apply(state, offer(state, "runner", "continue_run"));
     }
-    expect(strength(state, f.breaker)).toBe(3);
+    expect(strength(state, f.breaker)).toBe(2);
     if (temporary)
       expect(state.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(0);
     assertReplay(f.before, state);
@@ -160,16 +160,16 @@ it("does not grant a bonus for delayed strain until the next encounter", () => {
   f.state.runner.clicks = 2;
   const before = structuredClone(f.state);
   let state = choose(f.state, "use");
-  expect(strength(state, f.breaker)).toBe(3);
+  expect(strength(state, f.breaker)).toBe(2);
   state = apply(state, offer(state, "runner", "continue_run"));
   expect(state.run).toBeUndefined();
   expect(state.cardInstances[f.ice]!.counters?.strain).toBe(1);
-  expect(strength(state, f.breaker)).toBe(3);
+  expect(strength(state, f.breaker)).toBe(2);
   state = apply(
     state,
     offer(state, "runner", "start_run", (a) => a.payload?.serverId === "rd"),
   );
   state = choose(state, "decline");
-  expect(strength(state, f.breaker)).toBe(5);
+  expect(strength(state, f.breaker)).toBe(4);
   assertReplay(before, state);
 });

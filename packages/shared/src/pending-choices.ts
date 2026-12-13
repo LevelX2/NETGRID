@@ -57,6 +57,7 @@ export type ChoicePresentationKey =
   | "ice_reserve_prepare"
   | "ice_reserve_turn"
   | "program_reserve"
+  | "spare_part_lock"
   | "spare_part_return"
   | "reserve_trade"
   | "corp_hand_archive_discard"

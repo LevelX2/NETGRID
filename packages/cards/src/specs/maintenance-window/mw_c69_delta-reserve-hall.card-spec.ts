@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Reservehalle Delta",
         rulesText:
-          "Wenn du diese Agenda wertest, darfst du bis zu 2 ICE aus Archives offen als Ersatzteile auf sie legen.\nDiese Ersatzteile sind nicht installiert; ihre Fähigkeiten sind inaktiv.\nSolange diese Agenda in deinem Punktebereich liegt, darfst du zu Beginn deines Zuges 1 ihrer Ersatzteile ohne zusätzliche Aktion installieren. Senke dabei seine Installationskosten um 2 Credits, mindestens auf 0.\nWenn diese Agenda deinen Punktebereich verlässt, lege ihre verbleibenden Ersatzteile offen in Archives.",
+          "Wenn du diese Agenda wertest, darfst du bis zu 2 ICE aus dem Archiv offen als Ersatzteile auf sie legen.\nDiese Ersatzteile sind nicht installiert; ihre Fähigkeiten sind inaktiv.\nSolange diese Agenda in deinem Punktebereich liegt, darfst du zu Beginn deines Zuges 1 ihrer Ersatzteile ohne zusätzliche Aktion installieren. Senke dabei seine Installationskosten um 2 Credits, mindestens auf 0.\nWenn diese Agenda deinen Punktebereich verlässt, lege ihre verbleibenden Ersatzteile offen ins Archiv.",
       },
     },
   },

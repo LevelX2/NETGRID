@@ -15,6 +15,35 @@ export function publicIceReserveChanges(
   > = [];
   const p = action.payload,
     sourceId = p?.iceReserveSourceId;
+  if (typeof p?.sparePartLockSourceId === "string") {
+    const source = before.cardInstances[p.sparePartLockSourceId],
+      targetId = p.sparePartLockTargetId,
+      serverId = before.run?.attackedServerId;
+    if (
+      !source ||
+      !serverId ||
+      serverId !== p.sparePartLockServerId ||
+      typeof targetId !== "string"
+    )
+      throw Error("spare_part_lock_source_invalid");
+    if (targetId === "decline")
+      result.push({
+        status: "lock_declined",
+        sourceDefinitionId: source.definitionId,
+        serverId,
+      });
+    else {
+      const target = before.cardInstances[targetId];
+      if (!target?.faceup || !target.iceReserve)
+        throw Error("spare_part_lock_target_invalid");
+      result.push({
+        status: "locked",
+        sourceDefinitionId: source.definitionId,
+        targetDefinitionId: target.definitionId,
+        serverId,
+      });
+    }
+  }
   if (typeof p?.beforeAccessRewardSourceId === "string") {
     const source = before.cardInstances[p.beforeAccessRewardSourceId];
     if (
@@ -66,7 +95,10 @@ export function publicIceReserveChanges(
     if (!after.run || !after.pendingChoice.sourceCardDefinitionId)
       throw Error("spare_part_return_opened_binding_missing");
     result.push({
-      status: "sabotage_opened",
+      status:
+        after.pendingChoice.presentationKey === "spare_part_lock"
+          ? "lock_opened"
+          : "sabotage_opened",
       sourceDefinitionId: after.pendingChoice.sourceCardDefinitionId,
       serverId: after.run.attackedServerId,
     });

@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Spindel S-2",
         rulesText:
-          "Solange du in diesem Zug Hardware installiert hast, hat Spindel S-2 +2 Stärke.\n1 Credit: Breche 1 Code-Gate-Subroutine.\n1 Credit: +1 Stärke für diese Begegnung.",
+          "Solange du in diesem Zug Hardware installiert hast, hat Spindel S-2 +2 Stärke.\n1 Credit: Brich 1 Code-Tor-Subroutine.\n1 Credit: +1 Stärke für diese Begegnung.",
       },
     },
   },
