@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(1236),
-    title: "Pico T-5 Component Tester",
+    title: "Pico T-5 Sorting Cartridge",
     side: "runner",
     cardType: "hardware",
   },
@@ -14,7 +14,7 @@ export const cardSpec = {
       "When you install this hardware, look at the top 5 cards of your stack. You may reveal 1 hardware card from among them and add it to your hand. Put the remaining cards you looked at on the bottom of your stack in any order.",
     localizations: {
       de: {
-        title: "Pico T-5, Bauteiltester",
+        title: "Pico T-5, Sortierkartusche",
         rulesText:
           "Wenn du diese Hardware installierst, sieh dir die obersten 5 Karten deines Stacks an. Du darfst 1 Hardwarekarte darunter vorzeigen und auf deine Hand nehmen. Lege die übrigen angesehenen Karten in beliebiger Reihenfolge unter deinen Stack.",
       },
