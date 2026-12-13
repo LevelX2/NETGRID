@@ -5,6 +5,7 @@ import { type AiDecisionInput } from "@netgrid/shared";
 import { currentMaintenancePreventionSelection } from "../run-window/maintenance-prevention-choice";
 import { runnerDamageReplacementBinding } from "./grip-damage-replacement";
 import { runnerProgramTrashBackupBinding } from "./program-trash-backup";
+import { isCurrentProgramInstallGrantAction } from "../../actions/action-capacity-projection";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
@@ -99,6 +100,12 @@ export function runnerDefenseSupportSignals(
   const defenseSupportInstallEvaluationActionIds = new Set(
     defenseSupportEvaluations.flatMap((evaluation) => {
       if (evaluation.legalActionId === undefined) return [];
+      // Development owns both the committed step and its alternatives.
+      // Defense can evaluate the same program again outside the grant.
+      const action = input.legalActions.find(
+        (a) => a.actionId === evaluation.legalActionId,
+      );
+      if (isCurrentProgramInstallGrantAction(input, action)) return [];
       const candidate = candidates.find(
         (entry) => entry.actionId === evaluation.legalActionId,
       );

@@ -653,51 +653,22 @@ export function chronicleEventDetail(
       chips: [name(cardDefinitionId)!],
     };
   }
-  if (
-    d("storedAccessLimitOpenedDefinitionId") ||
-    b("storedAccessLimitUsed") !== undefined
-  ) {
-    const opened = d("storedAccessLimitOpenedDefinitionId");
-    const result = d("storedAccessLimitSourceDefinitionId");
-    const parts: string[] = [];
-    if (b("storedAccessLimitUsed") !== undefined) {
-      if (
-        !name(result) ||
-        !s("storedAccessLimitServerId") ||
-        n("storedAccessLimitMaximum") === undefined
-      )
-        throw Error("chronicle_stored_access_limit_result_invalid");
-      parts.push(
-        detail(
-          b("storedAccessLimitUsed")
-            ? "storedAccessLimitUsed"
-            : "storedAccessLimitDeclined",
-          {
-            source: name(result)!,
-            server: chronicleServerLabel(s("storedAccessLimitServerId"), t),
-            maximum: n("storedAccessLimitMaximum")!,
-          },
-        ),
-      );
-    }
-    if (opened) {
-      if (
-        !name(opened) ||
-        !s("storedAccessLimitOpenedServerId") ||
-        n("storedAccessLimitOpenedMaximum") === undefined
-      )
-        throw Error("chronicle_stored_access_limit_offer_invalid");
-      parts.push(
-        detail("storedAccessLimitOpened", {
-          source: name(opened)!,
-          server: chronicleServerLabel(s("storedAccessLimitOpenedServerId"), t),
-          maximum: n("storedAccessLimitOpenedMaximum")!,
-        }),
-      );
-    }
-    const cardDefinitionId = result ?? opened!;
+  const limitSource = d("storedAccessLimitSourceDefinitionId");
+  if (limitSource) {
+    const cardDefinitionId = limitSource;
+    if (
+      !name(cardDefinitionId) ||
+      !s("storedAccessLimitServerId") ||
+      n("storedAccessLimitMaximum") === undefined
+    )
+      throw Error("chronicle_stored_access_limit_result_invalid");
+    const title = detail("storedAccessLimitApplied", {
+      source: name(cardDefinitionId)!,
+      server: chronicleServerLabel(s("storedAccessLimitServerId"), t),
+      maximum: n("storedAccessLimitMaximum")!,
+    });
     return {
-      title: parts.join(" "),
+      title,
       category: "run",
       visibility: "public",
       cardDefinitionId,

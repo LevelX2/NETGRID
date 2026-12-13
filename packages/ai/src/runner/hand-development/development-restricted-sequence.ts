@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { isCurrentProgramInstallGrantAction } from "../../actions/action-capacity-projection";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { PlanActionDisposition } from "../../plans/plan-scheduler";
@@ -195,6 +196,13 @@ export function runnerRestrictedProgramInstallSequenceCommitment(
     options.length,
     maxTargets,
   )) {
+    // Each option was valued against the same starting rig. A second
+    // copy cannot reuse the first copy's need, even for a stackable
+    // program. Reassess that need on the actual rig after the bundle.
+    const definitions = new Set(
+      indices.map((index) => options[index]!.evaluation.definitionId),
+    );
+    if (definitions.size !== indices.length) continue;
     const totalCost = indices.reduce(
       (sum, index) => sum + options[index]!.installCost,
       0,
@@ -205,8 +213,7 @@ export function runnerRestrictedProgramInstallSequenceCommitment(
     );
     const normalCreditsSpent = Math.max(0, totalCost - temporaryInstallCredits);
     if (
-      input.playerView.own.credits - normalCreditsSpent <
-        minimumCreditFloor ||
+      input.playerView.own.credits - normalCreditsSpent < minimumCreditFloor ||
       totalMemory > availableMemory ||
       gripCountAfterOpening - indices.length < minimumHandBuffer
     ) {
@@ -351,26 +358,6 @@ function runnerDevelopmentNeedSequenceValue(
   }
 }
 
-function activeRestrictedProgramInstallActions(
-  input: AiDecisionInput,
-): AiDecisionInput["legalActions"] {
-  return input.legalActions.filter(
-    (action) =>
-      input.side === "runner" &&
-      actionMatchesCurrentDecision(input, action) &&
-      action.payload?.actionCapacityRestriction === "program_install_only" &&
-      action.payload?.actionCapacityAllowedActionType === "install_card" &&
-      action.payload?.actionCapacityAllowedCardType === "program" &&
-      action.payload?.actionCapacityReliability === "guaranteed" &&
-      action.payload?.restrictedActionGrantActionType === "install_card" &&
-      action.payload?.restrictedActionGrantCostProfile ===
-        "temporary_credit_bundle" &&
-      typeof action.payload?.restrictedActionGrantRemainingActions === "number" &&
-      Number.isSafeInteger(action.payload.restrictedActionGrantRemainingActions) &&
-      action.payload.restrictedActionGrantRemainingActions > 0,
-  );
-}
-
 function restrictedProgramInstallCommitmentFromPortfolio(
   previous: ResidentPlanPortfolio | undefined,
 ): RunnerRestrictedProgramInstallSequenceCommitment | undefined {
@@ -451,7 +438,9 @@ function runnerRestrictedProgramInstallSequenceProgress(
       phase: "execute_restricted_sequence" | "complete_restricted_sequence";
     }
   | undefined {
-  const restrictedActions = activeRestrictedProgramInstallActions(input);
+  const restrictedActions = input.legalActions.filter((action) =>
+    isCurrentProgramInstallGrantAction(input, action),
+  );
   if (restrictedActions.length === 0) return undefined;
   const commitment = restrictedProgramInstallCommitmentFromPortfolio(previous);
   if (!commitment) {
@@ -591,8 +580,7 @@ function runnerRestrictedSequenceFailure(
     unresolvedActionIds,
     owner: "continuation",
     removalCondition,
-    planInstanceId:
-      "p9kwr76kr643oivfln5fcmyf0r",
+    planInstanceId: "p9kwr76kr643oivfln5fcmyf0r",
   });
 }
 
@@ -678,6 +666,7 @@ export function runnerRestrictedActionCapacityDisposition(
     actionId: source.actionId,
     disposition: "explicitly_nonproductive",
     ownerModuleId: "runner.develop_board_and_hand",
-    evidenceCode: "runner_restricted_action_capacity_has_no_productive_followup",
+    evidenceCode:
+      "runner_restricted_action_capacity_has_no_productive_followup",
   };
 }

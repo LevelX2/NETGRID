@@ -7,7 +7,13 @@ import {
   rolesForDeckDoctrineCard,
 } from "./deck-doctrine-card-roles";
 import { rolesMatch } from "./role-match";
-import type { AiDecisionInputWithDeckCapabilities } from "./runtime/ai-decision-input";
+import type { AiDecisionInputWithDeckCapabilities } from "./runtime/ai-decision-input-types";
+import {
+  currentCorpPlaybook,
+  hasInstallmentOperation,
+  termBudget,
+} from "./corp-deck-playbook";
+import { readCorpCounterBankPreparationQuote } from "./plans/corp-counter-bank-preparation-quote";
 
 export type OpeningHandEvaluation = {
   decision: "keep" | "mulligan";
@@ -92,8 +98,11 @@ export function evaluateCorpOpeningHand(
         : 5;
   score += strategyAssessment.score;
 
+  const opening = protectedOpeningHand(input);
+  if (opening) evidence.push(`opening_protected_score:${opening}`);
   const lacksExecutableOpening =
-    iceCount === 0 && strategyAssessment.executableLines.length === 0;
+    opening === "missing_financing" ||
+    (iceCount === 0 && strategyAssessment.executableLines.length === 0);
   if (lacksExecutableOpening) {
     score = Math.min(score, 42);
     reasons.push("no_executable_opening_line");
@@ -102,7 +111,7 @@ export function evaluateCorpOpeningHand(
 
   if (agendaCount >= 3 && iceCount === 0) score = Math.min(score, 28);
   if (agendaCount >= 3 && economyCount === 0) score = Math.min(score, 38);
-  if (iceCount >= 1 && economyCount >= 1) {
+  if (!lacksExecutableOpening && iceCount >= 1 && economyCount >= 1) {
     reasons.push("opening_plan_supported");
   }
   const threshold =
@@ -113,6 +122,43 @@ export function evaluateCorpOpeningHand(
     reasons: reasons.length > 0 ? reasons : ["opening_hand_acceptable"],
     evidence,
   };
+}
+
+// Setup can assess visible material, not the mandatory draw or a future run.
+function protectedOpeningHand(input: AiDecisionInput) {
+  const book = currentCorpPlaybook(input);
+  if (book?.opening !== "protected_score") return;
+  const { credits, gripOrHq } = input.playerView.own;
+  const ice = gripOrHq.filter((c) => c.known && c.type === "ice");
+  if (ice.some((c) => c.rezCost !== undefined && c.rezCost <= credits))
+    return "affordable_ice";
+  if (
+    hasInstallmentOperation(input) &&
+    ice.some((c) => {
+      if (!c.rezCost) return false;
+      const budget = termBudget(input, credits, c.rezCost);
+      return budget.covered && budget.creditsAfter >= 3;
+    })
+  )
+    return "financed_ice";
+  const limit = book.exposedBankLimit;
+  if (
+    limit &&
+    credits >= limit + 1 &&
+    gripOrHq.some(
+      (c) =>
+        c.known &&
+        c.type === "agenda" &&
+        c.advancementRequirement === limit + 1,
+    ) &&
+    gripOrHq.some(
+      (c) =>
+        c.rezCost === 0 &&
+        readCorpCounterBankPreparationQuote(input, c, "corp_hq"),
+    )
+  )
+    return "counter_transfer";
+  return "missing_financing";
 }
 
 type CorpOpeningCard = {

@@ -14,7 +14,6 @@ import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { uniqueBy } from "../../runtime/collection";
 import { corpHostedCreditBankProfile } from "../../runtime/corp-canonical-credit-facts";
 import { corpCandidateProjectsCardDraw } from "../../runtime/corp-draw-action-facts";
-import { agendaSearchSignals } from "./agenda-search";
 import { corpDrawHorizonPreservationSignals } from "./hand-draw-horizon";
 import {
   corpReservedScoreServerIds,
@@ -257,6 +256,7 @@ export function buildCorpHandManagementSignals(
   scoreSetupBinding: CorpScoreAccelerationSetupBinding | undefined,
   scoreProjects: readonly CorpScoreProjectSignal[],
   previous: ResidentPlanPortfolio | undefined,
+  agendaSearch: CorpPlanDomain["handManagement"],
   hasDefensePlacement: (candidate: ActionSemanticCandidate) => boolean,
 ): CorpPlanDomain["handManagement"] {
   const cardDevelopmentSignals = corpCardDevelopmentSignals(
@@ -280,7 +280,7 @@ export function buildCorpHandManagementSignals(
   const hqOverflowActionIds = new Set(hqOverflowResolution?.actionIds ?? []);
   const handManagement: CorpPlanDomain["handManagement"] = [
     ...corpDrawHorizonPreservationSignals(input, candidates, ownAgendas),
-    ...agendaSearchSignals(input, candidates),
+    ...agendaSearch,
     ...(hqOverflowResolution ? [hqOverflowResolution] : []),
     ...cardDevelopmentSignals.filter(
       (signal) =>

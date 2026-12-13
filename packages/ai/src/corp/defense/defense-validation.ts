@@ -612,7 +612,6 @@ export function genericDefensePhase(
     value === "resolve_encounter_augmentation" ||
     value === "resolve_root_to_hq" ||
     value === "resolve_ice_reserve" ||
-    value === "resolve_stored_access_limit" ||
     value === "resolve_archives_root_rez" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
@@ -993,6 +992,7 @@ export const GENERIC_DEFENSE_SIGNAL_KEYS = new Set([
   "urgent",
   "visibleAgendaExposureDefense",
   "centralPressure",
+  "installedAccessReceiver",
   "protectedCentralServerId",
   "immediateInstallSupport",
   "handArchiveDrawHorizon",
@@ -1210,6 +1210,17 @@ export function isValidDefenseSignal(
           );
         })()) &&
       genericDefensePhase(value.phase) &&
+      (value.installedAccessReceiver === undefined ||
+        (isRemoteServerId(value.serverId) &&
+          ((value.phase === "install_defense_support" &&
+            (value.installedAccessReceiver === "agenda" ||
+              value.installedAccessReceiver === "funded_trap")) ||
+            (value.phase === "prepare_access_protection" &&
+              value.installedAccessReceiver === "agenda")) &&
+          Array.isArray(value.actionIds) &&
+          value.actionIds.length === 1 &&
+          Array.isArray(value.sourceDefinitionIds) &&
+          value.sourceDefinitionIds.length === 1)) &&
       (value.protectedCentralServerId === undefined ||
         ((value.protectedCentralServerId === "hq" ||
           value.protectedCentralServerId === "rd") &&
@@ -1534,32 +1545,6 @@ function validDefenseChoiceResolution(
               : isRunId(r.runId))) &&
         knownNonNegativeInteger(r.sourceStateVersion) &&
         knownNonNegativeInteger(r.paidCredits) &&
-        Array.isArray(signal.actionIds) &&
-        signal.actionIds.length === 1
-      );
-    }
-    case "resolve_stored_access_limit": {
-      const r = defenseRecord(resolution);
-      return (
-        !!r &&
-        hasOnlyKeys(
-          r,
-          new Set([
-            "kind",
-            "choiceId",
-            "choiceSource",
-            "sourceStateVersion",
-            "sourceCardId",
-            "runId",
-            "selectedOptionId",
-          ]),
-        ) &&
-        r.kind === "stored_access_limit" &&
-        r.choiceSource === "successful_run.corp_stored_access_limit" &&
-        [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
-        isRunId(r.runId) &&
-        knownNonNegativeInteger(r.sourceStateVersion) &&
-        (r.selectedOptionId === "use" || r.selectedOptionId === "decline") &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
       );

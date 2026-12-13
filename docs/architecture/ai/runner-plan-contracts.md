@@ -55,6 +55,22 @@ Der Plan endet, sobald:
 
 ## 2. `runner.pressure_central`
 
+Nach einem Runnerzug mit ausschließlich mindestens drei Basis-Credits oder
+einer Ziehaktion und mindestens zwei Basis-Credits darf der Zentralplan
+einmalig einen teureren Erkundungsrun prüfen. Dieselbe öffentliche Zugfolge
+begründet die bestehende begrenzte Handentwicklung. Die Prüfung gilt vor dem
+ersten Run des Zuges für einen direkt ausführbaren Basisrun auf HQ oder F&E
+mit genau einem unbekannten ICE, erfüllter Prerun-Reserve und ohne bekannte
+Pfadfolgen wie Tags. Nach den bekannten Kosten müssen die geschützte Reserve,
+der Prerun-Bedarf und das Sättigungsziel der Economy weiter gedeckt sein.
+
+Die Zulassung `runner_central_surplus_probe` gehört zur konkreten Route.
+Sie eröffnet keinen Finanzierungsauftrag und verspricht keinen Zugriff.
+Handpuffer, Schadensschutz, erneute Prüfung im Runfenster und die
+Zugriffskadenz bleiben verbindlich. Der native Test
+`surplus-probe.native.test.ts` variiert die verfügbare Liquidität und den
+vorherigen Zug bei derselben legalen Runaktion.
+
 Die geprüften Wartungsfenster-Listen verwenden `deck-tactics.ts`. Die KI
 prüft die Quell-ID, den versionierten Hash der Standardliste und die
 mechanischen Fähigkeiten. Private Kopien und geänderte Listen behalten die
@@ -2520,7 +2536,23 @@ gebundene Kosten- und Zugriffsbefunde ohne künftige Aktions-IDs. Eine offene
 Folgeentscheidung, ein Speicheropfer, ein Zufalls- oder Informationswechsel
 beendet die Vorschau. Die Runbewertung prüft Zugriffstiefe, Weg, Risiko
 und Reserven. Ein drohender Spielsieg der Korp im Remote sperrt diesen
-Zusatznutzen. Erst nach dem Einbau entscheidet der aktuelle Runplan neu.
+Zusatznutzen für die Zentrale.
+
+Ist genau ein Außenfort als mögliche Sieggefahr bekannt, prüft dieselbe
+Handentwicklung zusätzlich den regulären Angriff auf dieses Fort. Dazu
+projiziert die Engine für dieselbe angebotene Entscheidung den Einbau
+und das Behalten des Ersatzteils. Beide Zustände müssen ohne Zufall,
+verdeckten Informationswechsel oder weitere Wahl erreichbar sein.
+Die Runbewertung muss in beiden Fällen denselben direkten Angriff
+sofort empfehlen, den Weg vollständig finanzieren und einen sicheren
+Zugriffsweg mit positivem Wert erkennen. Nur wenn nach sichtbaren
+Gefahren und Einbaukosten mehr liquide Credits bleiben, zählt der
+Einbau als konkrete Runvorbereitung. Zweckgebundene Credits zählen
+nur über den bewerteten Zahlungsweg. Bei Gleichstand, unklarem Weg
+oder fehlender Behalten-Option bleibt die normale Einbauprüfung maßgeblich.
+Das ändert weder Punktwerte noch Prioritätsklassen. Erst nach dem Einbau
+entscheidet der aktuelle Runplan neu. Die native Gegenprobe in
+`reserve-workshop.native.test.ts` variiert das ICE vor dem Außenfort.
 Eine Vorbereitung ohne Materialvorteil oder Verwendungszweck bleibt als
 `explicitly_nonproductive` beim Entwicklungsplan. Sie steht auch dann
 nicht zur Wahl, wenn kaum andere Pläne Fortschritt versprechen.
@@ -3103,6 +3135,34 @@ Handpuffer begrenzen die betrachteten Zielkombinationen. Gleiche
 Bewertungen behalten die deterministische Zielreihenfolge. Die Runtime
 verwendet das aktuelle Fortschrittssignal in allen Projektionen desselben
 Entscheidungsframes.
+
+Vor dem Ausspielen von Valu-Pak prüft die Handentwicklung die möglichen
+Kombinationen. Sie plant pro Kartendefinition höchstens ein Exemplar
+ein. Die Einzelbewertungen aller Kopien beruhen auf demselben Rig
+und belegen keinen zusätzlichen Nutzen nach dem ersten Einbau.
+Die Suche vergleicht weiter Kombinationen mit anderen Programmen.
+Nach der Folge kann die KI weitere Kopien am dann sichtbaren Rig neu
+bewerten. Eine einzelne dringende Installation bleibt zulässig, wenn
+sie die temporären Credits tatsächlich braucht.
+
+Während einer geöffneten Folge gehören die aktuelle Programminstallation,
+ihre Geschwistervarianten und der Abschluss zu
+`runner.develop_board_and_hand`. Die Fortsetzung der Folge, die Einstufung
+ihrer Alternativen und die Verteidigung erkennen die gebundenen Angebote
+über `isCurrentProgramInstallGrantAction`. Die Prüfung bindet Seite,
+Zustandsversion, Zeitpunkt, Installationsart, das Kostenprofil für
+temporäre Credits und die positive Restkapazität. Die Verteidigung
+nimmt diese Angebote weder als eigene Installation noch als abgelehnte
+Alternative auf.
+Sobald das normale Aktionsfenster zurückkehrt, bewertet sie die
+Schutzprogramme wieder selbst. Ein fehlender Plan für eine geöffnete
+Folge bleibt ein Fehler.
+
+`runner-program-bundle.native.test.ts` prüft die freie Entscheidung
+mit zwei gleichen Programmen sowie die Ausführung mit zwei verschiedenen
+Programmen und einer weiteren Kopie. Eine kontrollierte Handvariante
+prüft zusätzlich die Zuständigkeit für eine legal installierbare
+Schutzkarte vor und während der Folge.
 
 Das persistente Funktionsprofil übernimmt Tag-Prävention aus den kanonischen
 strukturierten Hints als eigene funktionale Abdeckung. Dadurch verliert eine
@@ -3853,6 +3913,18 @@ Routen zusätzlich den vom Runner-Owner gequoteten, innerhalb des Handlimits
 behaltenen Handgewinn. `runtime/runner-funding-hand-quote.ts` verwendet dafür
 nur aktuelle LegalActions, garantierte unmittelbare allgemeine Credits und
 bekannte Hand-/Stackmengen ohne zusätzliche Risiken oder Ressourcentausch.
+
+Bei `draw_discard_gain` belegt die Engine die gesamte Folge aus Ziehen,
+Pflichtabwurf und Einkommen. Die Finanzierungsbewertung vergleicht auch
+einen negativen Handertrag dieser Folge. Maßgeblich sind die tatsächlich
+ziehbare Menge und der Nettoeffekt aus der aktuellen Engine-Projektion.
+Bei gleichem behaltenem Handertrag einschließlich der Zwischenschritte
+schont die KI zunächst vorhandene Handkarten und dann den Stack. Dadurch
+bleibt ein gewöhnlicher Credit bei leerem Stack günstiger als derselbe
+Credit mit Abwurf. Die Handentwicklung kann Kartenwechsel weiterhin nach
+ihrem eigenen Zweck bewerten. Die konkrete Abwurfwahl bleibt bei ihrem
+bestehenden Owner.
+
 Funding-Folge und Run-Quote führen dieselben Hand- und Stackbestände nach
 jedem Schritt fort. Eine Handpuffer-Reparatur kann nur aus dem nach der
 Finanzierung verbleibenden Stack reserviert werden.

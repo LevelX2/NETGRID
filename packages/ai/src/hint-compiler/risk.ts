@@ -241,7 +241,6 @@ function deriveClosedExtendedRiskTags(
     for (const risk of ["run_cost_modifier", "tag_synergy"]) risks.add(risk);
   for (const followup of engine.successfulRunFollowups ?? []) {
     risks.add("successful_run");
-    if (followup.kind === "corp_stored_access_limit") risks.add("self_trash");
     if (followup.kind === "skip_rd_access_add_purgeable_runner_virus_counter")
       risks.add("access_replacement");
     if (followup.visibility === "hidden_info_barrier") risks.add("hidden_zone");

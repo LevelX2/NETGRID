@@ -60,7 +60,6 @@ export type PendingChoiceResolutionHost = {
     resolveUpgradeExchange?: ResolveChoice;
     resolveCorpHandArchiveChoice?: ResolveChoice;
     resolveCorpRootToHq?: ResolveChoice;
-    resolveCorpStoredAccessLimit?: ResolveChoice;
     handleHiddenZoneArrangeChoice: ResolveChoice<{ handled: boolean }>;
     handleHiddenZoneNonSearchChoice: ResolveChoice<{ handled: boolean }>;
     handleCorpZoneChoice: ResolveChoice<{ handled: boolean }>;

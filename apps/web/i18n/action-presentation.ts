@@ -339,11 +339,6 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Before the first access: pay {credits} {creditLabel} or take {tags} {tagLabel}. The run continues.",
   choiceTagTollPay: "Pay {amount} {credits}",
   choiceTagTollTake: "Take {amount} {tags}",
-  choicePromptStoredAccessLimit:
-    "Before the first access: trash this source to limit stored-card accesses in {server} to at most {maximum} for this run. Root accesses are unaffected.",
-  choiceStoredAccessLimitUse:
-    "Trash source · access limit for stored cards in {server}: {maximum}",
-  choiceStoredAccessLimitDecline: "Decline · keep source",
   choicePromptCorpRootToHq:
     "Overload and pay {credits} credits to return 1 other agenda or node from this fort to HQ. Select no card to decline for free.",
   choicePromptHandDiscard:
@@ -1049,11 +1044,6 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Vor dem ersten Zugriff: {credits} {creditLabel} bezahlen oder {tags} {tagLabel} nehmen. Der Run geht weiter.",
   choiceTagTollPay: "{amount} {credits} bezahlen",
   choiceTagTollTake: "{amount} {tags} nehmen",
-  choicePromptStoredAccessLimit:
-    "Vor dem ersten Zugriff: Diese Quelle trashen, um die Zugriffe auf gespeicherte Karten in {server} für diesen Run auf höchstens {maximum} zu begrenzen. Wurzelzugriffe bleiben unberührt.",
-  choiceStoredAccessLimitUse:
-    "Quelle trashen · Zugriffslimit für gespeicherte Karten in {server}: {maximum}",
-  choiceStoredAccessLimitDecline: "Verzichten · Quelle behalten",
   choicePromptCorpRootToHq:
     "Überlasten und {credits} Credits zahlen, um 1 andere Agenda oder 1 anderen Node aus diesem Fort nach HQ zurückzunehmen. Ohne Kartenauswahl kostenfrei verzichten.",
   choicePromptHandDiscard:
@@ -1763,11 +1753,6 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Avant le premier accès : payer {credits} {creditLabel} ou recevoir {tags} {tagLabel}. Le piratage continue.",
   choiceTagTollPay: "Payer {amount} {credits}",
   choiceTagTollTake: "Recevoir {amount} {tags}",
-  choicePromptStoredAccessLimit:
-    "Avant le premier accès : effacer cette source pour limiter les accès aux cartes stockées dans {server} à {maximum} au plus pour ce piratage. Les accès à la racine restent inchangés.",
-  choiceStoredAccessLimitUse:
-    "Effacer la source · au plus {maximum} accès aux cartes stockées dans {server}",
-  choiceStoredAccessLimitDecline: "Renoncer · conserver la source",
   choicePromptCorpRootToHq:
     "Surcharger et payer {credits} crédits pour reprendre 1 autre projet ou nœud de ce fort en QG. Ne sélectionner aucune carte pour renoncer gratuitement.",
   choicePromptHandDiscard:

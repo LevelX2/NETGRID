@@ -46,6 +46,11 @@ export function corpCurrentRunAccessServerId(
     : undefined;
 }
 
+export function corpPlannedHqAccessCount(input: AiDecisionInput) {
+  const quote = quotesForCurrentView(input)?.hq;
+  return quote && planningAccessCount(input, "hq", quote.effectiveAccessCount);
+}
+
 /** Conditional loss on a successful access; never a guess of the next target. */
 export function readCorpCentralAgendaExposure(
   input: AiDecisionInput,

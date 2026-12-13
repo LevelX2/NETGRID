@@ -160,19 +160,6 @@ export function chronicleChoiceProgressProjection(
 
     if (
       sameSource(
-        "storedAccessLimitOpenedDefinitionId",
-        "storedAccessLimitSourceDefinitionId",
-      ) &&
-      typeof outcome.storedAccessLimitUsed === "boolean"
-    )
-      removePrompt(
-        "storedAccessLimitOpenedDefinitionId",
-        "storedAccessLimitOpenedServerId",
-        "storedAccessLimitOpenedMaximum",
-      );
-
-    if (
-      sameSource(
         "corpRootToHqOpenedDefinitionId",
         "corpRootToHqSourceDefinitionId",
       ) &&

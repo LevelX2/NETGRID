@@ -12,12 +12,12 @@ import {
 import {
   iceReserveProfile,
   corpIceReservePreparationSignal,
+  reserveMeetsScoreDrawObjective,
   corpIceReserveChoiceSignal,
 } from "./ice-reserve";
 import { corpRootToHqSignal } from "./root-to-hq";
 import {
   isStoredAccessLimitSource,
-  storedAccessLimitSignal,
   storedAccessLimitPreparationSignal,
 } from "./stored-access-limit";
 import { corpTraceStartBoostSignal } from "./trace-start-boost";
@@ -576,21 +576,18 @@ function bindDefenseCandidates(
     signal.phase === "resolve_rez_subtype" ||
     signal.phase === "resolve_encounter_augmentation" ||
     signal.phase === "resolve_root_to_hq" ||
-    signal.phase === "resolve_ice_reserve" ||
-    signal.phase === "resolve_stored_access_limit"
+    signal.phase === "resolve_ice_reserve"
   ) {
     const current = (
-      signal.phase === "resolve_stored_access_limit"
-        ? storedAccessLimitSignal
-        : signal.phase === "resolve_trace_boost"
-          ? corpTraceStartBoostSignal
-          : signal.phase === "resolve_rez_subtype"
-            ? corpRezSubtypeChoiceSignal
-            : signal.phase === "resolve_root_to_hq"
-              ? corpRootToHqSignal
-              : signal.phase === "resolve_ice_reserve"
-                ? corpIceReserveChoiceSignal
-                : corpEncounterAugmentationSignal
+      signal.phase === "resolve_trace_boost"
+        ? corpTraceStartBoostSignal
+        : signal.phase === "resolve_rez_subtype"
+          ? corpRezSubtypeChoiceSignal
+          : signal.phase === "resolve_root_to_hq"
+            ? corpRootToHqSignal
+            : signal.phase === "resolve_ice_reserve"
+              ? corpIceReserveChoiceSignal
+              : corpEncounterAugmentationSignal
     )(context.input, context.actionCandidates);
     if (
       !current ||
@@ -1280,6 +1277,39 @@ function selectedDefensePortfolioBand(
           priorityClass: "P3",
           candidates,
         };
+    }
+    // Do not spend a click searching for ICE when the exact, funded
+    // reserve route already meets this agenda's access objective.
+    if (
+      selectedGenericBand.priorityClass !== "P2" &&
+      selectedGenericBand.priorityClass !== "P3"
+    ) {
+      const draw = scoreProtectionRoute.signal;
+      const reserves = genericSignals.filter(
+        (s) =>
+          s.phase === "prepare_access_protection" &&
+          reserveMeetsScoreDrawObjective(
+            context.input,
+            s,
+            draw,
+            maintenanceCurrentDomainFacts(context.input, context.domain)
+              .scoreProjects,
+          ),
+      );
+      if (reserves.length) {
+        const candidates = genericDefensePortfolioCandidates(
+          context,
+          reserves,
+          centralAllocation,
+        );
+        if (candidates.length)
+          return {
+            kind: "generic",
+            eligibleSignals: reserves,
+            priorityClass: corpGenericDefensePriorityClass(reserves),
+            candidates,
+          };
+      }
     }
   }
   const genericPriority = selectedGenericBand.priorityClass;

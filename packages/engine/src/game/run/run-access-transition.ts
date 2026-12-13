@@ -45,7 +45,7 @@ import {
 import { temporaryEncounterOptionFacts } from "./temporary-encounter-option-facts";
 import { openCorpHqBeforeAccess } from "../hidden-zone/corp-hand-archive";
 import { openCorpRootToHq } from "./corp-root-to-hq";
-import { openCorpStoredAccessLimit } from "./corp-stored-access-limit";
+import { captureFortAccessLimit } from "./corp-stored-access-limit";
 import {
   captureSuccessfulRunTagTolls,
   openSuccessfulRunTagToll,
@@ -412,12 +412,6 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   run = applyConditionalAccessBonus(host, run, legalAction);
-  if (openCorpStoredAccessLimit(host.state))
-    return {
-      handled: true,
-      stateChanged: true,
-      ...resolvedPayloadFor(legalAction),
-    };
   const microtechSourceId = host.access.findPreAccessTopRdReorderSource(run);
   if (microtechSourceId) {
     startPreAccessTopRdReorderChoice(host, run, microtechSourceId, legalAction);
@@ -455,6 +449,7 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
+  captureFortAccessLimit(host.state, run, legalAction);
   revealArchivesAtBreachStart(host, run, legalAction);
   const breach = buildBreachState(host.breach, run);
   if (breach.queue.length === 0) {

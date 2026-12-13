@@ -6,7 +6,6 @@ import {
   selectedDefenseIceReserve,
   isCorpIceReserveChoice,
 } from "../corp/defense/ice-reserve";
-import { selectedStoredAccessLimit } from "../corp/defense/stored-access-limit";
 import { selectedCorpPrintedDrawChoice } from "../corp/hand-management/printed-draw-choice";
 import { selectedRunnerFundingDamageResponse } from "../runner/economy/self-damage-funding-continuation";
 import { selectedRunnerRunSpendDeclaration } from "../runner/run-window/run-window-spend-declaration";
@@ -658,14 +657,6 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedDefenseIceReserve(input, action, currentPortfolio),
       "resident_corp_ice_reserve",
-    );
-  if (
-    input.side === "corp" &&
-    choice.source === "successful_run.corp_stored_access_limit"
-  )
-    return resolved(
-      selectedStoredAccessLimit(input, action, currentPortfolio),
-      "resident_corp_stored_access_limit",
     );
   if (input.side === "corp" && choice.source === "corp.rez_ice_subtype")
     return resolved(

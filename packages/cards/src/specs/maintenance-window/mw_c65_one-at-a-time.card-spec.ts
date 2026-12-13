@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Install this card only in HQ or R&D.\nAfter a successful run on this fort, before the first access, you may trash this card as a cost to limit accesses to cards stored in this fort to at most 1 for this run. Accesses to cards in this fort's root are unaffected.",
+      "Limit 1 per fort.\nEach run, the Runner accesses at most 1 stored card, agenda or node here. The only installed upgrade the Runner can access here is One at a Time. Both limits last until the end of the run, even if this card is trashed.",
     localizations: {
       de: {
         title: "Einzelabfertigung",
         rulesText:
-          "Installiere diese Karte nur in HQ oder F&E.\nNach einem erfolgreichen Run auf dieses Fort darfst du vor dem ersten Zugriff diese Karte als Kosten trashen, um die Zugriffe auf dort gespeicherte Karten für diesen Run auf höchstens 1 zu begrenzen. Zugriffe auf Karten in der Wurzel dieses Forts bleiben unberührt.",
+          "Nur 1 Exemplar pro Fort.\nPro Run greift der Runner hier auf höchstens 1 gespeicherte Karte, Agenda oder Datenknoten zu. Von den hier installierten Upgrades ist nur Einzelabfertigung zugänglich. Beide Grenzen gelten auch nach dem Trashen bis zum Runende.",
       },
     },
   },
@@ -38,26 +38,24 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 1,
-        trashCost: 3,
+        rezCost: 3,
+        trashCost: 2,
         advancementRequirement: null,
         agendaPoints: null,
       },
       playCost: null,
       strength: { kind: "not_applicable" },
     },
-    installCapabilities: [
-      { kind: "install_only_in_hq_or_rd", visibility: "public" },
-    ],
+    installCapabilities: [{ kind: "one_per_fort", visibility: "public" }],
     successfulRunFollowups: [
       {
         capabilityKey: capabilityKey("successful_run_stored_access_limit"),
         addressability: ["plan", "action", "quote", "debug"],
         kind: "corp_stored_access_limit",
         timing: "after_successful_run_before_first_access",
-        target: "stored_cards_in_source_fort",
+        target: "fort_contents",
         maximum: 1,
-        cost: { kind: "trash_source" },
+        upgradeAccess: "source_only",
         visibility: "public",
       },
     ],

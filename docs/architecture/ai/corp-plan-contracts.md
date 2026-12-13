@@ -83,6 +83,33 @@ bei der Auswahl. Die Verteidigung bevorzugt das Wertungsfort nur bei
 positivem, bezahlbarem Schutzgewinn. Ein Würfelbonus für die Korp zählt
 für sich genommen nicht als Zugriffsstopp. Die Reservevorschau berücksichtigt
 automatisch verwendete ICE-Credits und endet vor offenen Zahlungswahlen.
+Bei der Vorbereitung begrenzt die Verteidigung den gemessenen Schutzgewinn
+vor der Gewichtung des Wertungsforts. Bei bloßem Handüberlauf verteilt das
+Handmanagement gleichwertige Reservekarten zuerst auf zulässige Forts mit
+weniger Exemplaren. Reservierte Wertungsforts bleiben gesperrt. Eine leere
+Servicebucht zählt dabei weder als Vorrat noch als Schutz.
+
+Die Verteidigung bindet jede angebotene Installation einer Fortunterstützung
+an Quelle und Zielfort. Eine produktive ICE-Reserve für eine installierte
+Agenda und eine Abgabe vor dem Zugriff auf eine installierte Agenda oder
+finanzierte Falle dürfen mit gewöhnlichem Zentralschutz in P5 konkurrieren.
+Dafür muss `installedAccessReceiver` an ein bestehendes Außenfort und eine
+einzelne Aktion gebunden sein. Dringender Zentralschutz und delegierte
+Wertungsaufträge behalten ihren Vorrang. Bei einer Abgabe nach einem
+erfolgreichen Run vergleicht die Verteidigung zunächst nur finanzierte
+Installationsorte desselben Exemplars. Bei bekannter Zentralbewertung hat
+ein möglicher spielentscheidender Agendaverlust Vorrang. Danach folgt
+eine akut gefährdete Zentrale mit kürzlich erfolgreichem Zugriff und
+weiterhin erreichbaren Agendapunkten. Innerhalb derselben Stufe bleiben
+Zentralzuordnung und Fortwert maßgeblich. Die Abgabe garantiert weder
+einen Zugriffsstopp noch eine Markierung.
+
+Bei „Zoll oder Zunder“ muss nach
+Installation und Rezzen der Abgabe auch die bekannte Zugriffszahlung
+finanziert sein. In umgekehrter Reihenfolge darf eine bezahlbare Falle zu
+einer aktiven Abgabe gelegt werden, sofern nur Upgrades im Fort liegen und
+der Platz nicht für eine Wertung reserviert ist. Die Einschätzung der
+Erreichbarkeit bleibt maßgeblich.
 
 Bei „Zoll oder Zunder“ kann ein öffentlicher Run im vorigen Runnerzug eine
 finanzierte Falle mit sichtbarem Ziel aufwerten. Für eine noch unbekannte
@@ -101,6 +128,13 @@ erneut. Die Auszahlung bleibt verfügbar.
   Die KI berücksichtigt bei einem zweiten Vertrag zur Zentralverteidigung auch
   das aus den nächsten freien Klicks erzielbare Einkommen. Spielentscheidende
   Zugriffe haben Vorrang.
+- Bei TRQ 16 – Panzer Division prüft die Starthandbewertung vor dem
+  Pflichtziehen, ob vorhandenes ICE bezahlbar ist oder sich per Vertrag
+  mit drei verbleibenden Credits nach der ersten Rate finanzieren lässt.
+  Alternativ genügt das Material für zwei Marken und den letzten
+  Fortschritt auf einer passenden Agenda. Fehlen beide Möglichkeiten,
+  greift die Abwertung für eine nicht ausführbare Eröffnung. Die übrigen
+  Grenzen für Agendaüberhang und Handqualität gelten weiter.
 - Bei TRQ 16 – Panzer Division darf ein einzelnes Wertungsziel auch nach
   einem frühen Zugriff Vorrang bekommen. Fehlt der Stopp, entfällt diese
   Eröffnung. Bei vergleichbaren Wertungswegen bevorzugt die KI laufendes
@@ -279,9 +313,16 @@ Ablegen einer Nichtagenda keinen Agendaplatz. Der Score-Owner darf dann einen
 ausdrücklich risikobehafteten, Engine-gequoteten Abschluss spätestens im
 nächsten Corp-Zug beginnen. Dafür benötigt er einen vorhandenen leeren Remote
 mit gequoteter ICE-Interaktion, vollständige Score- und Aktionsreserven und
-eine vollständige aktuelle Defense-Quote, deren Schutzziel auch durch weitere
-Credits oder Aktionen nicht erreichbar ist. Gehaltene installierbare ICE,
-unbekannte Quotes, unmittelbare oder kombinierte Diebstahlsiege und die
+eine vollständige Defense-Quote für das Runnerfenster nach genau dieser
+Installation. Die Quote muss zur Action und StateVersion gehören. Ihr
+Schutzziel darf auch durch weitere Credits oder Aktionen nicht erreichbar
+sein. Die Bewertung des aktuellen Bretts dient der Vorbereitung und kann
+eine offene Runnerentscheidung nach dem Einbau nicht auflösen. Bleibt
+etwa ein Ersatzteilhandel am Zugbeginn offen oder ist die Rez-Suche
+unvollständig, entfällt diese freiwillige Ausnahme. Die eigenständigen
+Fristen bei knappem R&D und erzwungenem Agendaabwurf bleiben bestehen.
+Gehaltene installierbare ICE, unbekannte Quotes, unmittelbare oder
+kombinierte Diebstahlsiege und die
 bestehende Remote-Reifeprüfung sperren diesen Versuch. Die Quote bleibt als
 ungeschützt ausgewiesen; sie wird nicht nachträglich zu sicherem Schutz erklärt.
 Bereits geschützte Geschwisterrouten erhalten unter demselben HQ-Druck ebenfalls
@@ -2520,6 +2561,15 @@ Alle aktiven Empfänger verwenden die neu berechneten Engine-Werte. Bei
 unbekannter Wirkung entsteht kein Schutzgewinn. Bezahlte Vorbereitung und
 Intervention im laufenden Run behalten ihre eigenen Kosten- und Pfadprüfungen.
 
+Bei der Vorbereitung einer Servicebucht außerhalb eines Runs kommt das
+Ersatzteil innen hinzu. Defense vergleicht die bisherige Schicht an Position
+i mit der Schicht an Position i + 1. Nur bei gleicher Instanz und gleichem
+Rez-Status darf ein unverändertes inaktives ICE auf beiden Pfaden inaktiv
+bleiben. Die Engine liefert die neuen Werte aller aktiven Schichten. Diese
+Annahme gilt weder für die Entscheidung im laufenden Run noch für andere
+Umbauten. Der native Test in `ice-reserve.native.test.ts` verfolgt die
+Vorbereitung bis zum tatsächlichen Einbau und separaten Rez.
+
 ### Schutzbewertung wertungsbedingter ICE-Nachinstallation
 
 Die Familien `score_install_hq_ice_on_distinct_forts` und
@@ -3015,35 +3065,21 @@ Choice-Auflösung übernimmt nur das gewählte, stategebundene Ziel. Paarung 475
 Kontrolllauf 7, G39 D318 belegt zwei vorhandene Credits für zwei Credits
 Umleitung von Theorem bei vier Runnerpunkten auf den agendafreien Remote.
 
-Eine freiwillige Obergrenze gespeicherter Central-Zugriffe mit Selbsttrashkosten
-gehört ebenfalls `corp.defend_servers`. Der typisierte Hint
-`storedAccessLimit` führt Capability-ID, positiven Grenzwert und
-`trash_source` durch Compiler, Generat und gemeinsames Semantikprofil zum
-Owner `corp/defense/stored-access-limit.ts`. Die allgemeine Mechanikerkennung
-führt sowohl `stored_access_limit` als auch `trash_source`; Hint und
-Semantikprofil kennzeichnen die endliche Wirkung und das Selbsttrashrisiko.
-Eine Reparaturfähigkeit benötigt ihren eigenen mechanischen Vertrag.
-Die private Enginequote bindet
-Installation, Rez beziehungsweise aktuelle Choice getrennt an Quelle, Fort,
-Run, Action, StateVersion und Option. Der Owner prüft den vollständigen
-Installations-/Rezpreis sowie Wertungs- und andere zentrale Rezreserven.
+Für fortweiten Zugriffsschutz bewertet `corp.defend_servers` Installation
+und Rez. Der Hint `storedAccessLimit` führt Capability-ID, Obergrenze und
+`upgradeAccess: "source_only"` durch Compiler und Semantikprofil. Die private
+Engine-Quote bindet Quelle, Aktion, Fort, Run und StateVersion. Sie projiziert
+Installation und Rez mit vollständigem Preis. Die Zahlen gelten bei gleichem
+Brett vor dem Zugriff ohne neue Reaktionen.
 
-Vorbereitung verwendet nur die bedingte Zugriffsexposition bei gleichem Brett;
-sie verspricht keinen zukünftigen Run. Eine schon aktive gleichwertige Quelle
-begründet keine weitere Vorbereitung. Im tatsächlichen Vorzugriffsfenster
-vergleicht Defense die nach vollständigem Selbsttrash neu abgeleitete Anzahl
-mit der aktuellen Anzahl: Eine echte Verringerung rechtfertigt den Verbrauch,
-ein Einzelzugriff oder eine bereits strengere Grenze den Erhalt der Quelle.
-Eine unvollständige Quote begründet keine behauptete Schutzwirkung. Diese
-Ressourcenentscheidung liegt im Fachowner, nicht im Choice-Helfer. Die
-Payloadauflösung übernimmt ausschließlich die Option des aktuellen
-Defense-Executors; Zugrestprojektion und native Ausführung behalten dieselbe
-Quelle, Bindung und den Creditpreis null. Die normale Trash-Lifecycle-Mutation
-bleibt alleinige Regelautorität. Native Nachweise für Installation, Rez,
-Verbrauch und begründeten Verzicht trotz Guthaben stehen in
-`runtime/one-at-a-time.native.test.ts`; gemeinsame Engine-/Präsentations-
-Owner und Grenzen beschreibt der
-[Access-Vertrag](../engine/access-runtime-architecture.md#obergrenze-für-gespeicherte-central-karten).
+`corp/defense/stored-access-limit.ts` berücksichtigt die Verringerung der
+Zugriffszahl und die Zahl der geschützten Upgrades. Bei Upgrades mit eigenen
+Zugriffseffekten zählt der ausbleibende Auslöser als Nachteil. Ein leerer
+Schutz, eine unvollständige Quote oder eine verletzte Wertungs- oder
+Rezreserve begründet keine Ausgabe. Die Engine setzt die Grenze automatisch
+bis zum Runende durch. Native Vergleiche bei gleichem Rezpreis stehen in
+`runtime/one-at-a-time.native.test.ts`. Die Regelwirkung führt der
+[Access-Vertrag](../engine/access-runtime-architecture.md#zugriffsschutz-im-datenfort).
 
 Eine Umleitung kann Defense schon im Corp-Zug vorbereiten. Der Plan bindet
 die legale Root-Installation einer sofort gerezzten Quelle an einen leeren
@@ -3276,6 +3312,28 @@ Ihr Wert beschreibt eine begrenzte Suchmöglichkeit (`option_preservation`),
 keinen bereits gezogenen Blocker oder garantierten Schutzeffekt. Die Linie
 endet an der privaten Beobachtungsgrenze; erst danach wird neu geplant.
 Ein generischer Ziehbedarf erhält dabei keine erfundene Score-Bindung.
+
+Liegt für eine bereits installierte Agenda eine konkrete ICE-Suche vor,
+vergleicht Defense sie mit der aktuell angebotenen Vorbereitung einer
+inneren ICE-Reserve. Projekt, Schutzbedarf, Fort, Agenda und Zustandsversion
+müssen übereinstimmen. Die Vorbereitung erhält nur dann Vorrang vor der
+Suche, wenn ihre vollständige Engine-Quote einschließlich Bereitstellung,
+späterer Installation und Rezzen neben den reservierten Klicks und Credits
+finanzierbar ist. Für das Zugriffsrisiko des nächsten Runnerzugs verwenden
+Wertungsplan und Defense dieselben sichtbaren Vorbereitungsoptionen.
+Ungerezzte äußere Schichten zählen dabei nicht als bezahlter Schutz.
+Reine Mehrkosten für den Runner oder ein unklarer Ausgang reichen nicht.
+Dringendere Verteidigung und ein erforderlicher Ersatz für den Handabbau
+bleiben unberührt. Jeder weitere Schritt wird am neuen Angebot geprüft.
+Die spätere Installation bleibt bis zum tatsächlichen Run bedingt.
+
+Bei einer installierten Agenda vergleicht Defense die nach der Ziehaktion
+verbleibenden Klicks mit den festen Gesamtkosten der Wertung im selben Zug.
+Ist die Wertung finanzierbar und durch einen aktuellen legalen Entwicklungsschritt
+sowie die vollständige Engine-Quote belegt, darf die generische ICE-Suche
+keinen dafür nötigen Klick verbrauchen. Die Kosten umfassen auch den ersten
+Entwicklungsschritt. Mit einem freien Klick bleibt die Suche möglich.
+Konkrete Installationen, Rezzen und deren Finanzierung bleiben unabhängig.
 
 Für denselben zugelassenen Draw-Bedarf vergleicht Defense die aktuellen
 Ziehrouten nach Karten pro Aktion, Ziehzahl, Kosten und Netto-Handzuwachs.
@@ -3969,6 +4027,21 @@ veraltete Quotes und zusätzliche ungequotete Kosten begründen keinen
 produktiven Support. Das gilt für den allgemeinen persistenten Pfad ebenso
 wie für strukturierte ICE-Zielprofile und Fort-Stärke-Unterstützung.
 Eigenständige Upgrade-Wirkungen behalten ihre getrennten Owner-Assessments.
+
+Bei einem HQ-Überhang mit Agenden mindestens in Höhe des Handlimits
+unterscheidet Defense für positionsgebundene ICE-Unterstützung den
+verdeckten Einbau vom optionalen Rez. Ist der gemeinsame Preis mit
+dem Scorebudget und dem passenden ICE vereinbar, würde aber die
+Rezreserve der Zentralen aufbrauchen, darf zunächst der Einbau an
+der ausgewählten bedrohten Zentrale erfolgen. Die Engine muss die
+Handentlastung um eine Karte und die weiterhin ungerezzte Quelle am
+genauen Ziel bestätigen. Der Einbau allein muss die aktuelle und die
+mit verbleibenden Aktionen erreichbare Zentralreserve erhalten. Es gibt
+keinen zusätzlichen Punktebonus und keine Zusage eines aktiven Effekts.
+In der Korp-Aktionsphase prüft Defense den tatsächlichen Rez erneut
+gegen die Zentralreserve. Für die Antwort im Run gilt weiter das aktuelle
+Begegnungsfenster. Die Gegenproben in
+`maintenance-fort-placement.native.test.ts` variieren Überhang und Budget.
 
 Ein passives globales ICE-Support-Asset kann denselben strukturierten
 Defensebedarf bereits für seine Installation in einem neuen oder vorhandenen
@@ -5565,6 +5638,19 @@ sichtbar, aber der erforderliche Intent-/Signalvertrag fehlt, schlägt die
 Runtime als fehlende Planmodulabdeckung fail-closed fehl; sie erfindet weder
 einen Rollenplan noch eine generische Entwicklung.
 
+Die Versiegelte Lieferung bezieht die Zuordnung zur Fallenstrategie aus den
+Planungsannotationen der CardSpec. Der Zugriffseffekt und seine Zahlung
+stammen aus der Mechanik. `sealed-shipment.native.test.ts` prüft die freie
+Installationsentscheidung im Deck Zoll oder Zunder mit und ohne verfügbare
+Zahlung sowie die Folgeentscheidung beim kontrolliert ausgelösten Zugriff.
+Bei kostenpflichtigem Zugriff hält Ambush die von Defense bestätigten
+Rez-Kosten der Zentralen zusätzlich zur Wertungsreserve frei. Die Prüfung
+berücksichtigt den Abgang der Falle aus HQ. Zweckgebundene Installations-
+und Rez-Credits decken nur diesen Teil des Aufbaus. Bei vier reservierten
+Credits und zwei Credits Zugriffskosten bleibt die Installation mit fünf
+Credits legal, der Plan benötigt aber erst Finanzierung. Mit sechs Credits
+ist die gesamte Linie bezahlbar.
+
 Bei der gewöhnlichen Installation aus HQ berücksichtigt Ambush die vom
 Score-Owner reservierten Agenda-/Asset-Slots bereits bei der Zielwahl.
 Legale Upgrades belegen diesen Slot nicht. Der Zugriff auf bestehende Forts wird anhand der
@@ -5994,6 +6080,76 @@ auf eine neue Karte zusätzlichen Wert, wenn nach dem Ziehen noch
 Installation und Entwicklung möglich sind und nach den Reserven
 mindestens drei dauerhafte Credits verbleiben.
 
+Solange beide Seiten bei null Punkten stehen, kann Panzer Division
+schon vor dem ersten Vertrag eine Agenda suchen, wenn ein finanzierbarer
+Stopp möglich ist. Dazu müssen HQ und Nebenforts frei von Agenden sein
+und F&E noch Agendapunkte enthalten. Das Rig des Runners muss bekannt
+sein. Ein sichtbarer oder öffentlich vorbereiteter Eisbrecher schließt
+diese Suche aus. Bei mindestens drei freien Aktionen darf die Korp einmal
+pro Zug eine Aktion ausgeben, um ohne Creditkosten eine Karte zu ziehen.
+Defense prüft dazu das einbaubare ICE oder das konkrete Vertragsziel im
+leeren Fort gegen den sichtbaren Runner. Nach der ersten Rate und den
+Zentralreserven müssen drei Credits und im Folgezug drei Aktionen bleiben.
+
+Mit zwei verbleibenden Aktionen nach dem Ziehen vergleicht Defense den
+Schutz durch dasselbe ICE an der priorisierten Zentrale und am leeren Fort.
+Fehlt noch die Agenda, bleibt ein ICE im HQ verfügbar. Gab es zuletzt einen
+erfolgreichen Zugriff auf die ungeschützte Zentrale und droht dort ein
+positiver erwarteter Agendaverlust, hat ein finanzierter Stopp dort Vorrang.
+Die Zentrale muss frei von ICE und Wurzelkarten sein. Die Installation
+braucht eine eigene, zielgebundene Engine-Projektion. Danach prüft Defense
+die tatsächlich angebotene Operation am installierten ICE erneut. Vor dem
+leeren Nebenfort wartet der Vertrag weiter auf ein Wertungsziel.
+
+Die konkrete Suche hat Vorrang vor mehrzügigem Ansparen
+für den vollen Rez-Preis eines ICE vor einer Zentrale. Auf dem letzten
+Klick schafft die Installation einer finanzierten Agenda hinter
+nachweislich stoppendem ICE selbst Platz im HQ. Die Korp kann dann
+auf ein unbezahlbares Zentral-ICE zum Abbau des Überhangs und auf
+das Ansparen dafür verzichten. Spielentscheidender Zentraldruck
+bleibt vorrangig.
+
+Nach der ersten eigenen Wertung nutzt die geprüfte Panzer-Liste ein
+leeres Nebenfort mit aktivem Mietkauf erneut. Ein dort ausführbarer
+geschützter Agendaeinbau hat Vorrang vor einer neuen Markenquelle am
+selben Ort. Fehlt im HQ eine Agenda und ist die nächste Rate gedeckt,
+bleibt der Platz frei. Bereits angelegte Marken behalten ihre eigenen
+Auszahlungs- und Transferwege. Ein Einbau allein zum Abbau des
+Handüberhangs darf die gedeckte Rate des leeren Forts nicht verbrauchen.
+
+Ein früherer Zugriff allein rechtfertigt keinen weiteren Mietkauf, wenn
+die Zentrale aktuell weder bedroht ist noch einen erwarteten
+Agendaverlust aufweist. Würden die Raten sämtliche dauerhaften Credits
+aufbrauchen, behält die Korp in diesem Fall das Geld für eine jetzt
+mögliche Entwicklung im bereits finanzierten Nebenfort.
+
+Mit drei freien Aktionen und Agendapunkten in F&E kann die Korp
+einmal pro Zug für eine Aktion ohne Creditkosten eine Karte ziehen, wenn sie
+keine Agenda in HQ oder Nebenforts hat. Für den Vorrang vor mehrzügigem
+Ansparen braucht sie einen bestätigten Stopp im leeren Vertragsfort
+sowie die nächste Rate und die Zentralreserve. Hat die Korp im
+vorherigen Zug nach dem Ziehen einzelne Credits genommen und bleibt
+nach den Reserven noch immer kein Geld für Entwicklung, behält das
+Ansparen für die Zentrale seinen üblichen Stellenwert.
+
+Fehlt ein solcher Stopp, kann eine finanzierte Markenquelle im HQ
+die Suche nach einer kurzen Agenda begründen. Die Quelle muss nach
+aktuellem Engine-Angebot für eine Aktion ohne Creditkosten in ein
+neues Fort passen und ohne Credits rezzbar sein. Es darf keine weitere
+Markenquelle installiert sein. Nach Abzug der nächsten Zahlung und der
+Zentralreserve muss das Geld für zwei Marken und die letzte Entwicklung
+reichen.
+Die Korp prüft die freien Aktionen der beiden Folgezüge. Das begründet
+allein den Ziehversuch. Für den Einbau, das Anlegen der Marken und den
+Transfer braucht sie jeweils ein neues verbindliches Angebot und eine
+konkrete Zielagenda. Der Nachweis eines kostenlosen Durchgangs für den
+Wettlauf bleibt davon unabhängig.
+
+`panzer-opening.native.test.ts` prüft die Entscheidungen von der
+Starthand bis zur Folgewertung mit beiden Standarddecks. Dazu gehören
+die Alternative am HQ ohne Agenden, zwei unterschiedlich hohe
+Entwicklungsreserven und der spätere Transfer nach einer Direktwertung.
+
 Im Wettlauf von Panzer Division darf Handmanagement auch ohne Stopp
 einmal pro Zug eine Karte für die Schnellwertung suchen. Dafür braucht
 es mindestens drei freie Aktionen, einen kostenlosen Ziehklick,
@@ -6106,6 +6262,20 @@ Punktklasse die besten acht Teilgruppen nach Planschutz und Haltekosten.
 Die Trennung der Punktklassen garantiert, dass eine vorhandene
 nichtterminale Gruppe durch die Begrenzung nicht verloren geht. Choice,
 LegalAction, StateVersion und auswählbare Optionen müssen übereinstimmen.
+
+Bei doppelten Agenden im regulären Abwurf vergleicht der Hand-Owner
+Gruppen mit gleichem Planschutz. Defense prognostiziert dazu je einen
+ersten Angriff auf HQ oder die Archive mit öffentlich sichtbarer
+Runner-Vorbereitung und den je Ziel finanzierbaren Rezzes. In HQ zählt
+der erwartete Anteil der verbleibenden Punkte gemäß Zugriffsquote und
+sichtbarem Mehrfachzugriff, in den Archiven zählen alle dort liegenden
+Punkte einschließlich der Abwurfgruppe. Übersteigt der Erwartungswert
+des Archivangriffs beide Angriffswerte einer anderen zulässigen Gruppe,
+entfällt für diese Abwurfgruppe der tatsächlich angerechnete Rabatt auf
+doppelte Agenden. Bei der begrenzten Suche bleiben dafür auch hinter ICE
+getrennte Punktklassen erhalten. Fehlende Prognosen erlauben keinen
+solchen Vergleich. Die Prognose belegt keinen sicheren Zugriff und
+verändert den vorrangigen Schutz vor einem unmittelbaren Sieg nicht.
 
 Nach dem Archives-Schutz und konkreten Score-/Defense-Bindungen zählt der
 begrenzte Wert der Handoptionen. Der Punish-Owner bewertet dafür feste
