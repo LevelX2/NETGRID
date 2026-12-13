@@ -11,6 +11,7 @@ import {
   corpIceRezSupportOperationHasPositiveCurrentIncome,
   definitionHasActionIceRezSupport,
 } from "../defense/corp-defense-rez-support-facts";
+import { reusableScoreFort, termBudget } from "../../corp-deck-playbook";
 import { isQuotedCorpCounterBankInHq } from "../score/corp-counter-bank-score-plan";
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -390,6 +391,16 @@ export function corpHqOverflowCandidateIsExactCurrentConversion(
   ) {
     return false;
   }
+  // Merely freeing a slot must not consume a covered payment for the
+  // vacant score fort. Functional installs still have their own owners.
+  const { own, servers } = input.playerView;
+  if (
+    totalCredits > 0 &&
+    servers.some((s) => reusableScoreFort(input, s.id)) &&
+    termBudget(input, own.credits).covered &&
+    !termBudget(input, own.credits - totalCredits).covered
+  )
+    return false;
   return true;
 }
 

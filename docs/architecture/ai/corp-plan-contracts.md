@@ -6038,6 +6038,47 @@ auf ein unbezahlbares Zentral-ICE zum Abbau des Überhangs und auf
 das Ansparen dafür verzichten. Spielentscheidender Zentraldruck
 bleibt vorrangig.
 
+Nach der ersten eigenen Wertung nutzt die geprüfte Panzer-Liste ein
+leeres Nebenfort mit aktivem Mietkauf erneut. Ein dort ausführbarer
+geschützter Agendaeinbau hat Vorrang vor einer neuen Markenquelle am
+selben Ort. Fehlt im HQ eine Agenda und ist die nächste Rate gedeckt,
+bleibt der Platz frei. Bereits angelegte Marken behalten ihre eigenen
+Auszahlungs- und Transferwege. Ein Einbau allein zum Abbau des
+Handüberhangs darf die gedeckte Rate des leeren Forts nicht verbrauchen.
+
+Ein früherer Zugriff allein rechtfertigt keinen weiteren Mietkauf, wenn
+die Zentrale aktuell weder bedroht ist noch einen erwarteten
+Agendaverlust aufweist. Würden die Raten sämtliche dauerhaften Credits
+aufbrauchen, behält die Korp in diesem Fall das Geld für eine jetzt
+mögliche Entwicklung im bereits finanzierten Nebenfort.
+
+Mit drei freien Aktionen und Agendapunkten in F&E kann die Korp
+einmal pro Zug für eine Aktion ohne Creditkosten eine Karte ziehen, wenn sie
+keine Agenda in HQ oder Nebenforts hat. Für den Vorrang vor mehrzügigem
+Ansparen braucht sie einen bestätigten Stopp im leeren Vertragsfort
+sowie die nächste Rate und die Zentralreserve. Hat die Korp im
+vorherigen Zug nach dem Ziehen einzelne Credits genommen und bleibt
+nach den Reserven noch immer kein Geld für Entwicklung, behält das
+Ansparen für die Zentrale seinen üblichen Stellenwert.
+
+Fehlt ein solcher Stopp, kann eine finanzierte Markenquelle im HQ
+die Suche nach einer kurzen Agenda begründen. Die Quelle muss nach
+aktuellem Engine-Angebot für eine Aktion ohne Creditkosten in ein
+neues Fort passen und ohne Credits rezzbar sein. Es darf keine weitere
+Markenquelle installiert sein. Nach Abzug der nächsten Zahlung und der
+Zentralreserve muss das Geld für zwei Marken und die letzte Entwicklung
+reichen.
+Die Korp prüft die freien Aktionen der beiden Folgezüge. Das begründet
+allein den Ziehversuch. Für den Einbau, das Anlegen der Marken und den
+Transfer braucht sie jeweils ein neues verbindliches Angebot und eine
+konkrete Zielagenda. Der Nachweis eines kostenlosen Durchgangs für den
+Wettlauf bleibt davon unabhängig.
+
+`panzer-opening.native.test.ts` prüft die Entscheidungen von der
+Starthand bis zur Folgewertung mit beiden Standarddecks. Dazu gehören
+die Alternative am HQ ohne Agenden, zwei unterschiedlich hohe
+Entwicklungsreserven und der spätere Transfer nach einer Direktwertung.
+
 Im Wettlauf von Panzer Division darf Handmanagement auch ohne Stopp
 einmal pro Zug eine Karte für die Schnellwertung suchen. Dafür braucht
 es mindestens drei freie Aktionen, einen kostenlosen Ziehklick,

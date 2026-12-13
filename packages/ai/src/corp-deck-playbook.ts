@@ -1,4 +1,4 @@
-import type { AiDecisionInput } from "@netgrid/shared";
+import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import { corpScoredActionIncomeProfile } from "./corp/economy/repeatable-income-profile";
 import { decisionDerivedValue } from "./decision-derived-cache";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
@@ -19,6 +19,7 @@ type Preferences = {
   avoidUnfundedDiscard: boolean;
   preferFourAdvanceWindow?: true;
   raceAfterFreePass?: true;
+  reuseFinancedFort?: true;
 };
 const reviewed: Readonly<Record<string, Preferences>> = {
   standard_corp_geplanter_verschleiss: {
@@ -35,6 +36,7 @@ const reviewed: Readonly<Record<string, Preferences>> = {
     sourceHash: "standard-deck:bc253f75",
     opening: "protected_score",
     raceAfterFreePass: true,
+    reuseFinancedFort: true,
     economyAgendaFirst: true,
     exposedBankLimit: 2,
     avoidUnfundedDiscard: true,
@@ -204,6 +206,7 @@ export function buildCorpDeckPlaybook(
     counts,
     financed,
     banking,
+    reuseFinancedFort: preference?.reuseFinancedFort === true && financed,
     raceAfterFreePass:
       preference?.raceAfterFreePass === true && financed && banking,
     preferFourAdvanceWindow:
@@ -228,6 +231,21 @@ export function currentCorpPlaybook(input: AiDecisionInput) {
   if (deck?.side !== "corp" || !strategy) return undefined;
   return decisionDerivedValue(input, buildCorpDeckPlaybook, () =>
     buildCorpDeckPlaybook(deck, strategy),
+  );
+}
+// A paid, vacant score fort is a limited resource after a score.
+export function reusableScoreFort(input: AiDecisionInput, serverId: string) {
+  const { own, servers } = input.playerView;
+  return (
+    own.agendaPoints > 0 &&
+    currentCorpPlaybook(input)?.reuseFinancedFort === true &&
+    servers.some(
+      (s) =>
+        s.id === serverId &&
+        isRemoteServerId(s.id) &&
+        s.root.length === 0 &&
+        s.ice.some((c) => c.rezzed && c.counters?.term),
+    )
   );
 }
 // Only active visible obligations. No future income from a hoped-for score.

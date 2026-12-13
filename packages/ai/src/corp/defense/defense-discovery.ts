@@ -120,7 +120,7 @@ import {
 
 export function buildCorpDefenseNeeds({
   input,
-  financedOpeningSearch,
+  financedSearch,
   terminalRezReserveSignals,
   candidates,
   scoreProjects,
@@ -140,7 +140,7 @@ export function buildCorpDefenseNeeds({
   runRedirectDefenseChoice,
 }: {
   input: AiDecisionInput;
-  financedOpeningSearch: boolean;
+  financedSearch: boolean;
   terminalRezReserveSignals: CorpGenericDefenseSignal[];
   candidates: readonly ActionSemanticCandidate[];
   scoreProjects: CorpScoreProjectSignal[];
@@ -484,9 +484,9 @@ export function buildCorpDefenseNeeds({
               ? centralDefenseAllocation.evidence[serverId].threat
               : undefined;
           // Funding a full-price central rez over several turns can wait for
-          // this one search. The contract is still unspent, not a second credit pool.
+          // a single funded search. Preserve current stops and terminal defense.
           if (
-            financedOpeningSearch &&
+            financedSearch &&
             (serverId === "hq" || serverId === "rd") &&
             route.disposition === "funding_only" &&
             route.rezFundingGap > input.playerView.own.clicks &&

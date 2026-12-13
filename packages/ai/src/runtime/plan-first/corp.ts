@@ -487,7 +487,7 @@ function buildCorpDomain(
   const agendaSearch = agendaSearchSignals(input, candidates);
   let { defenseNeeds } = buildCorpDefenseNeeds({
     input,
-    financedOpeningSearch: agendaSearch?.financedOpening === true,
+    financedSearch: agendaSearch?.financedSearch === true,
     terminalRezReserveSignals,
     candidates,
     scoreProjects,

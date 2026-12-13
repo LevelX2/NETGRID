@@ -3,6 +3,7 @@ import { isRemoteServerId } from "@netgrid/shared";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { corpRemoteHasEngineQuotedFundableScoreFriction } from "./corp-score-defense-continuity";
 import { readCorpCentralAgendaPointTotal } from "../defense/corp-central-defense-facts-adapter";
+import { reusableScoreFort, termBudget } from "../../corp-deck-playbook";
 import { corpFastAdvanceRace } from "../defense/visible-free-break";
 import { hasFinancedOpeningStop } from "../defense/financed-score-ice";
 import { vacantFortStopCost } from "../defense/corp-server-protection-reserve";
@@ -33,8 +34,27 @@ export function searchForOpeningAgenda(
   return remaining !== undefined && remaining > 0;
 }
 
+// Only a previously certified empty fort can be reused. Do not promise
+// income from the agenda we hope to find.
+export function searchAfterScore(
+  input: AiDecisionInput,
+  serverId: string,
+  central: number,
+) {
+  const { own } = input.playerView;
+  if (own.clicks < 3 || !reusableScoreFort(input, serverId)) return false;
+  const budget = termBudget(input, own.credits);
+  if (!budget.covered || budget.creditsAfter < central) return false;
+  const remaining = readCorpCentralAgendaPointTotal(input, "rd");
+  return remaining !== undefined && remaining > 0;
+}
+
 export function searchForFastAdvance(input: AiDecisionInput) {
-  if (!corpFastAdvanceRace(input) || hasCurrentAgenda(input)) return false;
+  return corpFastAdvanceRace(input) && hasAgendaSearchMaterial(input);
+}
+
+export function hasAgendaSearchMaterial(input: AiDecisionInput) {
+  if (hasCurrentAgenda(input)) return false;
   const remaining = readCorpCentralAgendaPointTotal(input, "rd");
   return remaining !== undefined && remaining > 0;
 }
