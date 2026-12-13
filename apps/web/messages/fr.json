@@ -2467,6 +2467,8 @@
     },
     "effect": {
       "serverRunProhibitedUntilTurnEnd": "{source} : aucun nouveau piratage de {server} jusqu’à la fin du tour. Le piratage en cours continue.",
+      "icebreakerSelfStrengthAdded": "{card} gagne +{amount} en force.",
+      "icebreakerSelfStrengthEnded": "{card} perd son bonus de force (−{amount}).",
       "icebreakerStrengthAdded": "Bonus de force de {source} pour {card} : +{amount}.",
       "icebreakerStrengthEnded": "Le bonus de force de {source} pour {card} prend fin (−{amount}).",
       "redacted": "Un effet caché résolu.",

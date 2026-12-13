@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "While you have installed hardware this turn, Spindle S-2 has +2 strength.\n1 credit: Break 1 code gate subroutine.\n1 credit: +1 strength for this encounter.",
+      "If you have installed at least 1 piece of hardware this turn, Spindle S-2 has +2 strength until the end of the turn.\n1 credit: Break 1 code gate subroutine.\n1 credit: +1 strength for this encounter.",
     localizations: {
       de: {
         title: "Spindel S-2",
         rulesText:
-          "Solange du in diesem Zug Hardware installiert hast, hat Spindel S-2 +2 Stärke.\n1 Credit: Brich 1 Code-Tor-Subroutine.\n1 Credit: +1 Stärke für diese Begegnung.",
+          "Hast du in diesem Zug mindestens 1 Hardwarekarte installiert, hat Spindel S-2 bis Zugende +2 Stärke.\n1 Credit: Brich 1 Code-Tor-Subroutine.\n1 Credit: +1 Stärke für diese Begegnung.",
       },
     },
   },
