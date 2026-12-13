@@ -95,7 +95,16 @@ Agenda und eine Abgabe vor dem Zugriff auf eine installierte Agenda oder
 finanzierte Falle dürfen mit gewöhnlichem Zentralschutz in P5 konkurrieren.
 Dafür muss `installedAccessReceiver` an ein bestehendes Außenfort und eine
 einzelne Aktion gebunden sein. Dringender Zentralschutz und delegierte
-Wertungsaufträge behalten ihren Vorrang. Bei „Zoll oder Zunder“ muss nach
+Wertungsaufträge behalten ihren Vorrang. Bei einer Abgabe nach einem
+erfolgreichen Run vergleicht die Verteidigung zunächst nur finanzierte
+Installationsorte desselben Exemplars. Bei bekannter Zentralbewertung hat
+ein möglicher spielentscheidender Agendaverlust Vorrang. Danach folgt
+eine akut gefährdete Zentrale mit kürzlich erfolgreichem Zugriff und
+weiterhin erreichbaren Agendapunkten. Innerhalb derselben Stufe bleiben
+Zentralzuordnung und Fortwert maßgeblich. Die Abgabe garantiert weder
+einen Zugriffsstopp noch eine Markierung.
+
+Bei „Zoll oder Zunder“ muss nach
 Installation und Rezzen der Abgabe auch die bekannte Zugriffszahlung
 finanziert sein. In umgekehrter Reihenfolge darf eine bezahlbare Falle zu
 einer aktiven Abgabe gelegt werden, sofern nur Upgrades im Fort liegen und

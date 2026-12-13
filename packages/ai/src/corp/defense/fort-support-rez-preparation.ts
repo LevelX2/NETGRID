@@ -21,7 +21,11 @@ export function corpFortSupportRezPreparationSignals(
   scoreProjects: readonly CorpScoreProjectSignal[],
   allocation: CorpCentralDefenseAllocation | undefined,
 ): CorpGenericDefenseSignal[] {
-  return input.legalActions.flatMap((action) => {
+  const tolls = new Map<
+    CorpGenericDefenseSignal,
+    { source: string; priority: number }
+  >();
+  const signals = input.legalActions.flatMap((action) => {
     const facts = currentRootRezPreparationFacts(input, action),
       candidate = candidates.find((c) => c.actionId === action.actionId);
     if (
@@ -39,13 +43,58 @@ export function corpFortSupportRezPreparationSignals(
           : facts.quote.sourceRezCredits)
     )
       return [];
-    return assessCorpFortSupportPreparation(
+    const admitted = assessCorpFortSupportPreparation(
       input,
       action,
       candidate,
       facts,
       scoreProjects,
       allocation,
+    );
+    if (
+      facts.quote.kind === "successful_run_tag_toll" &&
+      facts.quote.stage === "prepare_source_install" &&
+      allocation?.status === "known"
+    ) {
+      const { server } = facts;
+      const central =
+        server.id === "hq" || server.id === "rd"
+          ? allocation.evidence[server.id]
+          : undefined;
+      const decisive = central
+        ? central.threat === "terminal" &&
+          central.expectedAgendaLoss.numerator > 0
+        : server.root.some(
+            (c) =>
+              c.known &&
+              c.type === "agenda" &&
+              c.agendaPoints !== undefined &&
+              c.agendaPoints >=
+                input.playerView.agendaPointsToWin -
+                  input.playerView.opponent.agendaPoints,
+          );
+      const repeat =
+        central?.threat === "acute" &&
+        central.recentSuccessfulAccessRunnerTurns > 0 &&
+        central.expectedAgendaLoss.numerator > 0;
+      for (const signal of admitted)
+        tolls.set(signal, {
+          source: action.source,
+          priority: decisive ? 2 : repeat ? 1 : 0,
+        });
+    }
+    return admitted;
+  });
+  // Unlike another ICE layer, a toll only applies on success. Compare
+  // funded placements of this copy before general central allocation.
+  return signals.filter((signal) => {
+    const current = tolls.get(signal);
+    return (
+      !current ||
+      ![...tolls.values()].some(
+        (other) =>
+          other.source === current.source && other.priority > current.priority,
+      )
     );
   });
 }
