@@ -248,17 +248,22 @@ export function reusableScoreFort(input: AiDecisionInput, serverId: string) {
     )
   );
 }
+export function activeTerms(input: AiDecisionInput, additionalTerm?: number) {
+  const terms = input.playerView.servers.flatMap((s) =>
+    s.ice.flatMap((c) => (c.counters?.term ? [c.counters.term] : [])),
+  );
+  if (additionalTerm !== undefined && additionalTerm > 0)
+    terms.push(additionalTerm);
+  return terms;
+}
+
 // Only active visible obligations. No future income from a hoped-for score.
 export function termBudget(
   input: AiDecisionInput,
   available: number,
   additionalTerm?: number,
 ) {
-  const terms = input.playerView.servers.flatMap((s) =>
-    s.ice.flatMap((c) => (c.counters?.term ? [c.counters.term] : [])),
-  );
-  if (additionalTerm !== undefined && additionalTerm > 0)
-    terms.push(additionalTerm);
+  const terms = activeTerms(input, additionalTerm);
   // Installation-only credits expire before the next payment.
   const durable = Math.max(
     0,
