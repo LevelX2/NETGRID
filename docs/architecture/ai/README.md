@@ -267,7 +267,7 @@ fachliche Idee steht ausdrücklich als offen in den Ownerverträgen.
 
 ## Weitere aktuelle Referenzen
 
-- [Lernende Corporation](learned-evaluation.md) beschreibt den Corp-Versuch mit einem festen klassischen Runner. Phase 1 beginnt mit der Erfassung im lokalen Simulator.
+- [Lernende Corporation](learned-evaluation.md) beschreibt die geprüfte Erfassung von Corp-Stellungen und Agendawegen im lokalen Simulator. Die Pilotserie gegen einen festen klassischen Runner steht noch aus.
 - [R&D-Zugriffsgedächtnis](rnd-access-memory.md): geordnete side-sichere Erinnerung.
 - [Simulations- und Evidenzmatrix](simulation-test-matrix.md): passende Nachweise.
 - [Arbeitsboard](../../activities/README.md): aktueller Umsetzungsauftrag.

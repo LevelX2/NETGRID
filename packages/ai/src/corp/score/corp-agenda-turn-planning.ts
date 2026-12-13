@@ -116,6 +116,10 @@ export type CorpAgendaTurnPlanningSlice = {
 };
 
 export function buildCorpAgendaTurnPlanningSlice(params: {
+  observeCandidates?: (
+    created: readonly CorpAgendaTurnPlanningLine[],
+    affordable: readonly CorpAgendaTurnPlanningLine[],
+  ) => void;
   input: AiDecisionInput;
   project: CorpScoreProjectSignal;
   candidates: readonly ActionSemanticCandidate[];
@@ -224,7 +228,7 @@ export function buildCorpAgendaTurnPlanningSlice(params: {
       combinedProtectionCredits +
       scoreReserve <=
       params.input.playerView.own.credits;
-  const lineCandidates = [
+  const createdLines = [
     ...(agenda
       ? [
           createLine(params, {
@@ -283,11 +287,13 @@ export function buildCorpAgendaTurnPlanningSlice(params: {
         },
       }),
     ),
-  ].filter(
+  ];
+  const lineCandidates = createdLines.filter(
     (line) =>
       line.totalClickCost <= params.input.playerView.own.clicks &&
       line.totalCreditCost <= params.input.playerView.own.credits,
   );
+  params.observeCandidates?.(createdLines, lineCandidates);
   const pruned: Array<{ lineId: string; reasonCode: string }> = [];
   const lines = lineCandidates.filter((line, index, all) => {
     const dominator = all.find(

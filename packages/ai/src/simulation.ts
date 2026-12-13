@@ -7,6 +7,13 @@ export type {
 } from "./simulation/ai-match-progression-types";
 export type { AiSimulationConfig } from "./simulation/ai-simulation-config";
 export type { CorpPositionBatch } from "./simulation/corp-position-recorder";
+export type { CorpStudyBatch } from "./simulation/corp-agenda-recorder";
+export {
+  confirmCorpStudyGame,
+  mergeCorpStudySeries,
+  type CorpStudyRecord,
+  type CorpStudyStart,
+} from "./simulation/corp-study-series";
 export type {
   AiSimulationSummary,
   AiSimulationTerminationKind,
