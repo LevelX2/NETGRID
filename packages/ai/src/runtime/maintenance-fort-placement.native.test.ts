@@ -394,3 +394,85 @@ it("does not commit the last click when the reserve still needs preparation", ()
   ).toBe(true);
   expect(action.type).not.toBe("install_card");
 });
+
+it.each([
+  { fort: "open", reverse: false, agenda: false },
+  { fort: "open", reverse: true, agenda: false },
+  { fort: "archives", reverse: false, agenda: true },
+] as const)(
+  "compares cleanup losses against $fort Archives (reverse $reverse)",
+  ({ fort, reverse, agenda }) => {
+    const { state, builder } = fixture(reserveDeck);
+    builder.withCorpCredits(5);
+    if (fort === "archives") builder.withRezzedCorpIceOnServer("archives", 704);
+    const hand = [1223, 1223, 656, 688, 703, 688, 705];
+    for (const id of reverse ? hand.reverse() : hand)
+      moveCorpCardCopyToHq(state, id);
+    state.corp.clicks = 0;
+    const cleanup = apply(state, "corp", (a) => a.type === "end_turn");
+    expect(cleanup.timingPoint).toBe("corp_discard.select_cards");
+    const { action, decision, next } = choose(cleanup, reserveDeck);
+    expect(decision.reasonCode).toBe(
+      "plan_first.corp.hand_and_agenda_management",
+    );
+    const plan = decision.decisionDebug?.planFirstDecision;
+    expect(plan).toMatchObject({
+      selectedPlan: {
+        moduleId: "corp.hand_and_agenda_management",
+        phase: "discard_window",
+        executionState: "executor",
+      },
+      selectedStep: { planInstanceId: plan?.selectedPlan?.instanceId },
+      route: { actionId: action.actionId, stateVersion: cleanup.stateVersion },
+    });
+    expect(action.type).toBe("resolve_choice");
+    expect(decision.selectedChoices?.choiceId).toBe(
+      cleanup.pendingChoice?.choiceId,
+    );
+    const discarded = next.corp.archives.map(
+      (id) => next.cardInstances[id]!.definitionId,
+    );
+    expect(discarded).toHaveLength(2);
+    expect(discarded.includes(688)).toBe(agenda);
+    expect(discarded).not.toContain(656);
+    expect(next.corp.hq).toHaveLength(5);
+    const replay = replayEvents(
+      cleanup,
+      next.eventLog.slice(cleanup.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(next));
+  },
+);
+
+it.each([false, true])(
+  "weighs a breakable Archives run against a dense HQ (existing agenda %s)",
+  (existing) => {
+    const { state, builder } = fixture(reserveDeck);
+    builder
+      .withCorpCredits(5)
+      .withCorpIceOnServer("archives", 705)
+      .withRunnerProgramInstalled(1225)
+      .withRunnerProgramInstalled(712)
+      .withRunnerProgramInstalled(710)
+      .withRunnerCredits(18);
+    for (const id of [656, 688, 703, 1235, 688, 697])
+      moveCorpCardCopyToHq(state, id);
+    if (existing) {
+      moveCorpCardCopyToHq(state, 688);
+      moveCorpCardToArchives(state, 688, false);
+    }
+    state.corp.clicks = 0;
+    const cleanup = apply(state, "corp", (a) => a.type === "end_turn");
+    const { decision, next } = choose(cleanup, reserveDeck);
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.evidenceCodes,
+    ).toContain("corp_discard_compared_central_exposure");
+    const moved = next.corp.archives.filter((id) =>
+      cleanup.corp.hq.includes(id),
+    );
+    expect(moved.map((id) => next.cardInstances[id]!.definitionId)).toEqual([
+      existing ? 703 : 688,
+    ]);
+  },
+);
