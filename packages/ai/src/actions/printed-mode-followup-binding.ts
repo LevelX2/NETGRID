@@ -313,6 +313,7 @@ function currentRezPools(
       .restrictedHostedCreditSource;
     if (
       !profile ||
+      !profile.usableFor.includes("rez_ice") ||
       (profile.availability !== "corp_scored" &&
         profile.availability !== "corp_rezzed_root")
     )

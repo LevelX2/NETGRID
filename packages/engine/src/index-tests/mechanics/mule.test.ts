@@ -22,6 +22,43 @@ const subs = (s: ReturnType<typeof fixture>["state"]) =>
     CARD_DEFINITIONS_BY_ID[691]!,
   );
 describe("Mule native encounter", () => {
+  it.each(["access", "payment"])(
+    "isolates future ICE effects from a current Runner %s window",
+    (window) => {
+      const { before: state, state: encounter, ice } = fixture([]);
+      state.cardInstances[ice]!.rezzed = true;
+      if (window === "access") {
+        state.phase = "run";
+        state.timingPoint = "game.checkpoint";
+        state.run = {
+          ...encounter.run!,
+          phase: "approach_ice",
+          hiddenRunnerResourceAccessStartServerId: "rd",
+        };
+        delete state.run.encounteredIceId;
+      } else {
+        state.runnerCostPenaltySupportWindow = {
+          windowId: state.stateVersion + 1,
+          originalActionId: "runner.install.test",
+          amountDue: 6,
+          kind: "cost",
+          createdAtStateVersion: state.stateVersion,
+          runnerCreditTarget: 6,
+        };
+      }
+      const before = structuredClone(state);
+      const projected = getPlayerView(state, "runner")
+        .servers.find((s) => s.id === "rd")!
+        .ice.find((c) => c.instanceId === ice)!.runnerFutureEncounterAugmentation;
+      const actual = choose(encounter, "use");
+      expect(projected?.subroutines).toHaveLength(subs(actual).length);
+      expect(projected?.effectiveStrength).toBe(
+        getPlayerView(actual, "runner").run?.encounteredIce?.strength,
+      );
+      expect(getLegalActions(state, "corp")).toEqual([]);
+      expect(state).toEqual(before);
+    },
+  );
   it("uses the same optional encounter effect and immediate strength loss on temporary HQ ICE", () => {
     const f = temporaryFixture();
     expect(f.state.cardInstances[f.ice]!.rezzed).toBe(false);
