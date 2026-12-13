@@ -12,6 +12,7 @@ import {
 import {
   iceReserveProfile,
   corpIceReservePreparationSignal,
+  reserveMeetsScoreDrawObjective,
   corpIceReserveChoiceSignal,
 } from "./ice-reserve";
 import { corpRootToHqSignal } from "./root-to-hq";
@@ -1280,6 +1281,39 @@ function selectedDefensePortfolioBand(
           priorityClass: "P3",
           candidates,
         };
+    }
+    // Do not spend a click searching for ICE when the exact, funded
+    // reserve route already meets this agenda's access objective.
+    if (
+      selectedGenericBand.priorityClass !== "P2" &&
+      selectedGenericBand.priorityClass !== "P3"
+    ) {
+      const draw = scoreProtectionRoute.signal;
+      const reserves = genericSignals.filter(
+        (s) =>
+          s.phase === "prepare_access_protection" &&
+          reserveMeetsScoreDrawObjective(
+            context.input,
+            s,
+            draw,
+            maintenanceCurrentDomainFacts(context.input, context.domain)
+              .scoreProjects,
+          ),
+      );
+      if (reserves.length) {
+        const candidates = genericDefensePortfolioCandidates(
+          context,
+          reserves,
+          centralAllocation,
+        );
+        if (candidates.length)
+          return {
+            kind: "generic",
+            eligibleSignals: reserves,
+            priorityClass: corpGenericDefensePriorityClass(reserves),
+            candidates,
+          };
+      }
     }
   }
   const genericPriority = selectedGenericBand.priorityClass;

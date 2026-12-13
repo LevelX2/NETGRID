@@ -3320,6 +3320,20 @@ keinen bereits gezogenen Blocker oder garantierten Schutzeffekt. Die Linie
 endet an der privaten Beobachtungsgrenze; erst danach wird neu geplant.
 Ein generischer Ziehbedarf erhält dabei keine erfundene Score-Bindung.
 
+Liegt für eine bereits installierte Agenda eine konkrete ICE-Suche vor,
+vergleicht Defense sie mit der aktuell angebotenen Vorbereitung einer
+inneren ICE-Reserve. Projekt, Schutzbedarf, Fort, Agenda und Zustandsversion
+müssen übereinstimmen. Die Vorbereitung erhält nur dann Vorrang vor der
+Suche, wenn ihre vollständige Engine-Quote einschließlich Bereitstellung,
+späterer Installation und Rezzen neben den reservierten Klicks und Credits
+finanzierbar ist. Für das Zugriffsrisiko des nächsten Runnerzugs verwenden
+Wertungsplan und Defense dieselben sichtbaren Vorbereitungsoptionen.
+Ungerezzte äußere Schichten zählen dabei nicht als bezahlter Schutz.
+Reine Mehrkosten für den Runner oder ein unklarer Ausgang reichen nicht.
+Dringendere Verteidigung und ein erforderlicher Ersatz für den Handabbau
+bleiben unberührt. Jeder weitere Schritt wird am neuen Angebot geprüft.
+Die spätere Installation bleibt bis zum tatsächlichen Run bedingt.
+
 Bei einer installierten Agenda vergleicht Defense die nach der Ziehaktion
 verbleibenden Klicks mit den festen Gesamtkosten der Wertung im selben Zug.
 Ist die Wertung finanzierbar und durch einen aktuellen legalen Entwicklungsschritt

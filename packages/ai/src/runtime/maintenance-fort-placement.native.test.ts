@@ -22,6 +22,7 @@ import {
   moveCorpCardToArchives,
   toRunnerTurnFromCorpMain,
 } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { approachIceReserve } from "../../../engine/src/test-fixtures/ice-reserve-fixture";
 import { toSuccess } from "../../../../tests/maintenance-window/identification-please/fixture";
 import { RUNTIME_CARDS } from "../ai-hints";
 import {
@@ -245,29 +246,151 @@ it("spreads idle bays on overflow without claiming stocked ICE", () => {
   });
 });
 
-it("ranks the scoring fort above central reserve placements without overriding the immediate score project", () => {
+it.each([8, 9])(
+  "compares the funded reserve with searching for ICE at %i credits",
+  (credits) => {
+    const { state, builder } = fixture(reserveDeck);
+    state.corp.clicks = 2;
+    builder
+      .withCorpCredits(credits)
+      .withCorpCardInHq(1229)
+      .withCorpRemoteRoot("r1", 1243);
+    const target = moveCorpCardToArchives(state, 703, false);
+    const { action, input, decision, next } = choose(state, reserveDeck);
+    expect(input.legalActions.some((a) => a.type === "draw_card")).toBe(true);
+    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+      selectedPlan: { moduleId: "corp.defend_servers" },
+      route: { actionId: action.actionId, stateVersion: state.stateVersion },
+    });
+    const candidates = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "corp",
+      stateVersion: state.stateVersion,
+    });
+    const placements = candidates.flatMap(
+      (c) => corpIceReservePreparationSignal(input, c, [], undefined) ?? [],
+    );
+    const remote = placements.find((p) => p.serverId === "r1")!;
+    expect(remote.installedAccessReceiver).toBe("agenda");
+    for (const id of ["hq", "rd"]) {
+      const central = placements.find((p) => p.serverId === id)!;
+      expect(corpGenericDefensePriorityClass([remote])).toBe(
+        corpGenericDefensePriorityClass([central]),
+      );
+      expect(remote.value).toBeGreaterThan(central.value);
+    }
+    // The same preparation is legal in both cases. Five credits fund the
+    // reserve through rez and four more are reserved by the score project.
+    if (credits === 8) {
+      expect(action.type).toBe("draw_card");
+      expect(next.corp.hq).toHaveLength(2);
+      return;
+    }
+    expect(action).toMatchObject({
+      type: "install_card",
+      payload: { serverId: "r1" },
+    });
+    const rez = choose(next, reserveDeck);
+    expect(rez.action).toMatchObject({
+      type: "rez_card",
+      source: action.source,
+    });
+    const stock = choose(rez.next, reserveDeck);
+    expect(stock.action).toMatchObject({
+      type: "trigger_ability",
+      source: action.source,
+      payload: { targetCardId: target },
+    });
+    expect(stock.next.corp.clicks).toBe(0);
+    expect(stock.next.cardInstances[target]!.iceReserve).toEqual({
+      sourceCardId: action.source,
+    });
+    // Controlled Runner attack. All Corp decisions use the full legal offer.
+    const window = approachIceReserve(stock.next, "r1");
+    const deploy = choose(window, reserveDeck);
+    expect(deploy.action.type).toBe("resolve_choice");
+    expect(deploy.next.corp.servers.find((s) => s.id === "r1")!.ice[0]).toBe(
+      target,
+    );
+    const active = choose(deploy.next, reserveDeck);
+    expect(active.action).toMatchObject({ type: "rez_ice", source: target });
+    expect(active.next.corp.credits).toBe(4);
+    const encounter = toSuccess(active.next);
+    expect(encounter.pendingChoice?.sourceCardInstanceId).toBe(target);
+    const boost = choose(encounter, reserveDeck);
+    expect(boost.action.type).toBe("resolve_choice");
+    const stopped = toSuccess(boost.next);
+    expect(stopped.run).toBeUndefined();
+    expect(stopped.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+      state.corp.servers.find((s) => s.id === "r1")!.root[0],
+    );
+    const replay = replayEvents(
+      state,
+      stopped.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(stopped));
+  },
+);
+
+it.each([710, 712])(
+  "rechecks the Runner's visible breaker %i on the next turn before replacing the search",
+  (breaker) => {
+    const { state, builder } = fixture(reserveDeck);
+    state.corp.clicks = 3;
+    state.runner.credits = 0;
+    builder
+      .withCorpCredits(9)
+      .withCorpCardInHq(1229)
+      .withCorpRemoteRoot("r1", 1243)
+      .withRunnerProgramInstalled(breaker);
+    const target = moveCorpCardToArchives(state, 703, false);
+    const first = choose(state, reserveDeck);
+    expect(
+      first.input.legalActions.some(
+        (a) => a.type === "install_card" && a.payload?.serverId === "r1",
+      ),
+    ).toBe(true);
+    expect(first.input.legalActions.some((a) => a.type === "draw_card")).toBe(
+      true,
+    );
+    if (breaker === 710) {
+      expect(first.action.type).toBe("draw_card");
+      expect(
+        first.decision.decisionDebug?.planFirstDecision?.selectedPlan
+          ?.evidenceCodes,
+      ).toContainEqual(
+        expect.stringContaining("score_plan_requires_effective_ice_draw"),
+      );
+      return;
+    }
+    expect(first.action).toMatchObject({
+      type: "install_card",
+      payload: { serverId: "r1" },
+    });
+    const rez = choose(first.next, reserveDeck);
+    expect(rez.action).toMatchObject({
+      type: "rez_card",
+      source: first.action.source,
+    });
+    const prepared = choose(rez.next, reserveDeck);
+    expect(prepared.action).toMatchObject({
+      type: "trigger_ability",
+      payload: { targetCardId: target },
+    });
+    expect(prepared.next.corp.clicks).toBe(1);
+  },
+);
+
+it("does not commit the last click when the reserve still needs preparation", () => {
   const { state, builder } = fixture(reserveDeck);
-  state.corp.clicks = 2;
   builder.withCorpCardInHq(1229).withCorpRemoteRoot("r1", 1243);
   moveCorpCardToArchives(state, 703, false);
   const { action, input } = choose(state, reserveDeck);
-  // The higher priority score project still requests immediate ICE.
-  expect(action.type).toBe("draw_card");
-  const candidates = buildActionSemanticCandidates({
-    legalActions: input.legalActions,
-    observerSide: "corp",
-    stateVersion: state.stateVersion,
-  });
-  const placements = candidates.flatMap(
-    (c) => corpIceReservePreparationSignal(input, c, [], undefined) ?? [],
-  );
-  const remote = placements.find((p) => p.serverId === "r1")!;
-  expect(remote.installedAccessReceiver).toBe("agenda");
-  for (const id of ["hq", "rd"]) {
-    const central = placements.find((p) => p.serverId === id)!;
-    expect(corpGenericDefensePriorityClass([remote])).toBe(
-      corpGenericDefensePriorityClass([central]),
-    );
-    expect(remote.value).toBeGreaterThan(central.value);
-  }
+  expect(
+    input.legalActions.some(
+      (a) => a.type === "install_card" && a.payload?.serverId === "r1",
+    ),
+  ).toBe(true);
+  expect(action.type).not.toBe("install_card");
 });
