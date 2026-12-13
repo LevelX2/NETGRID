@@ -16456,6 +16456,21 @@ select,
   grid-row: 1;
 }
 
+.runTimelineServerLabel {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 2px 0;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.15em;
+}
+
+.runTimelineServerLabel:is(:hover, :focus-visible) {
+  text-decoration-style: solid;
+}
+
 .runTimelineServerLabel,
 .runTimelineDetail {
   min-width: 0;

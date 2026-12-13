@@ -1,4 +1,7 @@
+import { useTranslations } from "use-intl/react";
 import type { PlayerView } from "../../lib/presented-player-view";
+import { useBoardLayout } from "./BoardLayout";
+import { scrollToFort } from "./FortColumns";
 import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
 import { runHeaderTargetLabel } from "./run-header";
 import { ZoneIdentityIcon, serverZoneIdentityIconKind } from "./ZoneFrame";
@@ -19,6 +22,9 @@ export function RunTimelineHeading({
   statusLabel: string | null;
   cardPresentationsById: PublicCardPresentationsById;
 }) {
+  const { runFortRef } = useBoardLayout();
+  const t = useTranslations("Board.run");
+  const jumpLabel = t("jumpToFort", { fort: serverLabel });
   const detail =
     runHeaderTargetLabel(view, hiddenIceLabel, cardPresentationsById) ??
     statusLabel;
@@ -36,7 +42,18 @@ export function RunTimelineHeading({
             className="runTimelineServerIcon"
           />
         ) : null}
-        <span className="runTimelineServerLabel">{serverLabel}</span>
+        <button
+          type="button"
+          className="runTimelineServerLabel"
+          aria-label={jumpLabel}
+          title={jumpLabel}
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={() => {
+            if (runFortRef?.current) scrollToFort(runFortRef.current, true);
+          }}
+        >
+          {serverLabel}
+        </button>
         <small> · {phaseLabel}</small>
       </strong>
       {detail ? (

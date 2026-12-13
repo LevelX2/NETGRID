@@ -646,7 +646,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       .textContent();
     await runAction.click();
     await expect(
-      page.getByTestId("run-timeline").locator(".runTimelineTitle > span"),
+      page.getByTestId("run-timeline").locator(".runTimelineServerLabel"),
     ).toHaveText(targetLabel!);
     await expect(target).toHaveClass(/activeRunTarget/);
     await expect(page.locator(".activeRunTarget")).toHaveCount(1);
@@ -684,7 +684,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       .textContent();
     await runAction.click();
     await expect(
-      page.getByTestId("run-timeline").locator(".runTimelineTitle > span"),
+      page.getByTestId("run-timeline").locator(".runTimelineServerLabel"),
     ).toHaveText(targetLabel!);
     await expect(target).toHaveClass(/activeRunTarget/);
     await expectNoCriticalLayoutOverflow(page);

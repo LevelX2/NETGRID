@@ -1841,6 +1841,7 @@
       "visibleIce": "Visible ICE",
       "hiddenIce": "Face cachée ICE",
       "moveWindow": "Déplacer la fenêtre d'exécution",
+      "jumpToFort": "Revenir à la position du piratage sur {fort}",
       "runOn": "Exécuter sur {server}",
       "step": {
         "target": "Cible",

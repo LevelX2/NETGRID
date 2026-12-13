@@ -34,7 +34,8 @@ test("Runner starts a legal HQ run directly from the playmat", async ({
   await expect(page.locator('article[data-server-id="hq"]')).toHaveClass(
     /activeRunTarget/,
   );
-  await expect(page.locator(".fortRunLink")).toContainText("HQ");
+  await expect(page.locator(".fortNav button")).toHaveCount(0);
+  await expect(page.locator(".runTimelineServerLabel")).toHaveText("HQ");
 });
 
 async function checkPinnedRails(page: Page) {
