@@ -17,7 +17,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "1 action, remove Afterimage from the game: Install 1 face-up program from your heap for 2 fewer credits (minimum 0).",
+      "1 action, remove Afterimage from the game: Install 1 face-up program from your heap for 2 fewer credits (minimum 0) without another action.",
     flavorText:
       "One last trace remained in the glass after the light went out.",
     localizations: {
@@ -30,7 +30,7 @@ export const cardSpec = {
         ],
         title: "Nachbild",
         rulesText:
-          "1 Aktion, entferne Nachbild aus dem Spiel: Installiere 1 offenes Programm aus deiner Ablage für 2 Credits weniger (Minimum 0).",
+          "1 Aktion, entferne Nachbild aus dem Spiel: Installiere 1 offenes Programm aus deiner Ablage ohne weitere Aktion für 2 Credits weniger (Minimum 0).",
         flavorText:
           "Ein letzter Rest blieb im Glas, als das Licht schon aus war.",
       },

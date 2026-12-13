@@ -10,12 +10,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Advanceable before and after rez.\nFor normal maintenance, you may spend 1 advancement counter here (1 total across all copies per action). Pay 2 fewer credits (minimum 0). After that maintenance, you may draw 1 card.",
+      "Advanceable before and after rez.\nWhen paying for normal maintenance, you may spend 1 advancement counter here (1 total across all copies per action). If you do, pay 2 fewer credits (minimum 0) and you may draw 1 card after maintenance.",
     localizations: {
       de: {
         title: "Wartungsrücklage",
         rulesText:
-          "Vor und nach dem Rezzen entwickelbar.\nBei normaler Wartung darfst du hier 1 Entwicklungsmarker ausgeben (insgesamt 1 pro Wartung). Zahle dann 2 Credits weniger (Minimum 0). Danach darfst du 1 Karte ziehen.",
+          "Vor und nach dem Rezzen entwickelbar.\nBei normaler Wartung darfst du hier 1 Entwicklungsmarker ausgeben (insgesamt 1 pro Wartung über alle Kopien). Dann zahlst du 2 Credits weniger (Minimum 0) und darfst nach der Wartung 1 Karte ziehen.",
       },
     },
   },

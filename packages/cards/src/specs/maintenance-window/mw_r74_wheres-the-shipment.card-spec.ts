@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Choose a fort and optionally 1 face-up spare part on a Corp card installed there. Run that fort. The part cannot be installed during this run. On success at the chosen fort, before access, gain 2 credits. Then put the part into Archives face up if still on the same card there.",
+      "Choose a fort and optionally 1 face-up spare part on a Corp card installed there. Run that fort. The chosen part cannot be installed during this run. On success at the chosen fort, before access, gain 2 credits even if you chose no part. Then put the chosen part into Archives face up if it is still on the same card there.",
     localizations: {
       de: {
         title: "Wo ist die Lieferung?",
         rulesText:
-          "Wähle ein Fort und optional 1 offenes Ersatzteil auf einer dort installierten Korp-Karte. Starte dort einen Run. Das Teil darf in diesem Run nicht installiert werden. Bei Erfolg am gewählten Fort vor Zugriffen: Erhalte 2 Credits. Lege dann das Teil offen ins Archiv, falls es dort noch auf derselben Karte liegt.",
+          "Wähle ein Fort und optional 1 offenes Ersatzteil auf einer dort installierten Korp-Karte. Starte dort einen Run. Das gewählte Teil darf in diesem Run nicht installiert werden. Bei Erfolg am gewählten Fort vor dem Zugriff: Erhalte 2 Credits, auch ohne Teil. Liegt das gewählte Teil dort noch auf derselben Karte, lege es dann offen ins Archiv.",
       },
     },
   },

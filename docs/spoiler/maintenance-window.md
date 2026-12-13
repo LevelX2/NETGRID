@@ -565,21 +565,21 @@ When no credits remain on North Quay Leasing, trash this card.
 **Datenknoten – Anlage** · Rez 0 · Trashkosten 2 · Common · [ID 1252](../../packages/cards/src/specs/maintenance-window/mw_c75_maintenance-reserve.card-spec.ts)
 
 **DE** Vor und nach dem Rezzen entwickelbar.<br>
-Bei normaler Wartung darfst du hier 1 Entwicklungsmarker ausgeben (insgesamt 1 pro Wartung). Zahle dann 2 Credits weniger (Minimum 0). Danach darfst du 1 Karte ziehen.
+Bei normaler Wartung darfst du hier 1 Entwicklungsmarker ausgeben (insgesamt 1 pro Wartung über alle Kopien). Dann zahlst du 2 Credits weniger (Minimum 0) und darfst nach der Wartung 1 Karte ziehen.
 
 **EN** Advanceable before and after rez.<br>
-For normal maintenance, you may spend 1 advancement counter here (1 total across all copies per action). Pay 2 fewer credits (minimum 0). After that maintenance, you may draw 1 card.
+When paying for normal maintenance, you may spend 1 advancement counter here (1 total across all copies per action). If you do, pay 2 fewer credits (minimum 0) and you may draw 1 card after maintenance.
 
 #### MW-C76 · Austauschlager / Exchange Depot
 
 **Datenknoten – Anlage** · Rez 1 · Trashkosten 3 · Common · [ID 1253](../../packages/cards/src/specs/maintenance-window/mw_c76_exchange-depot.card-spec.ts)
 
 **DE** 1 Aktion, falls leer: Lege 1 ICE aus HQ offen als Ersatzteil hierher (nicht installiert, inaktiv).<br>
-Zu Zugbeginn darfst du ein hier vor diesem Zug gelagertes Teil ohne Aktion ganz außen an einem bestehenden eigenen Fort installieren. Zahle 2 Credits weniger (Minimum 0).<br>
+Zu Beginn deines Zuges darfst du ein vor diesem Zug hier gelagertes Teil ohne Aktion ganz außen an einem bestehenden eigenen Fort installieren. Zahle 2 Credits weniger (mind. 0).<br>
 Bei Verlassen der Installation kommt das Teil offen ins Archiv.
 
 **EN** 1 action if empty: Store 1 ice from HQ here face up as a spare part (uninstalled, inactive).<br>
-At turn start, you may install a part stored here before this turn as outermost ice at an existing fort you control. Spend no action and pay 2 fewer credits (minimum 0).<br>
+At the start of your turn, you may install a part stored here before this turn as outermost ice at an existing fort you control. Spend no action and pay 2 fewer credits (minimum 0).<br>
 If this card leaves play, put its part in Archives face up.
 
 ### Upgrade
@@ -735,11 +735,11 @@ Each run, the Runner accesses at most 1 stored card, agenda or node here. The on
 **Operation** · Spielkosten 0 · Uncommon · [ID 669](../../packages/cards/src/specs/maintenance-window/mw_c29_overhaul.card-spec.ts)
 
 **DE** Wähle eins:<br>
-• Entferne den Überlastungsmarker von 1 eigenen installierten Karte. Zahle ihre gedruckten Wartungscredits −2 (mind. 0, keine weiteren Änderungen).<br>
-• Reparatur: Entferne 1 oder 2 Verschleißmarker von 1 eigenen ICE.
+• Für 1 eigene installierte überlastete Karte: Zahle die gedruckten Wartungscredits −2 (mind. 0, keine weiteren Änderungen). Entferne dann den Überlastungsmarker.<br>
+• Reparatur an 1 eigenen installierten ICE: Entferne 1 oder 2 Verschleißmarker.
 
 **EN** Choose one:<br>
-• Remove the overload counter from 1 installed card you control. Pay its printed maintenance credits minus 2 (minimum 0, no other modifiers).<br>
+• For 1 installed overloaded card you control, pay its printed maintenance credits minus 2 (minimum 0, no other modifiers). Then remove its overload counter.<br>
 • Repair: Remove 1 or 2 wear counters from 1 installed ice you control.
 
 #### MW-C30 · Wir kennen deine Freunde / We Know Your Friends
@@ -927,17 +927,17 @@ Maintenance: 1 action + 1 credit: Remove the overload counter.<br><br>
 
 **Programm** · Installation 0 · MU 1 · Uncommon · [ID 661](../../packages/cards/src/specs/maintenance-window/mw_r09_tool-index.card-spec.ts)
 
-**DE** Eigene Aktionsphase, kein Run. Trash ohne Aktion: Suche im Stack bis zu 1 Programm (kein ICE-Brecher). Zeige es, nimm es auf die Hand und mische den Stack.
+**DE** Eigene Aktionsphase, kein Run. Trash ohne Aktion: Suche im Stack bis zu 1 Programm (kein ICE-Brecher). Zeige es vor, nimm es auf die Hand. Mische stets den Stack.
 
-**EN** Your action phase, outside a run. Trash without an action: Search your stack for up to 1 non-icebreaker program. Reveal it, add it to your hand and shuffle your stack.
+**EN** Your action phase, outside a run. Trash without an action: Search your stack for up to 1 non-icebreaker program. Reveal it and add it to your hand. Shuffle even if you take none.
 
 #### MW-R10 · Nachbild / Afterimage
 
 **Programm** · Installation 2 · MU 1 · Rare · [ID 662](../../packages/cards/src/specs/maintenance-window/mw_r10_afterimage.card-spec.ts)
 
-**DE** 1 Aktion, entferne Nachbild aus dem Spiel: Installiere 1 offenes Programm aus deiner Ablage für 2 Credits weniger (Minimum 0).
+**DE** 1 Aktion, entferne Nachbild aus dem Spiel: Installiere 1 offenes Programm aus deiner Ablage ohne weitere Aktion für 2 Credits weniger (Minimum 0).
 
-**EN** 1 action, remove Afterimage from the game: Install 1 face-up program from your heap for 2 fewer credits (minimum 0).
+**EN** 1 action, remove Afterimage from the game: Install 1 face-up program from your heap for 2 fewer credits (minimum 0) without another action.
 
 #### MW-R32 · Narkose / Narcosis
 
@@ -1633,9 +1633,9 @@ If that run is successful on the chosen data fort, access 2 additional cards sto
 
 **Vorbereitung – Sabotage** · Spielkosten 1 · Uncommon · [ID 1248](../../packages/cards/src/specs/maintenance-window/mw_r74_wheres-the-shipment.card-spec.ts)
 
-**DE** Wähle ein Fort und optional 1 offenes Ersatzteil auf einer dort installierten Korp-Karte. Starte dort einen Run. Das Teil darf in diesem Run nicht installiert werden. Bei Erfolg am gewählten Fort vor Zugriffen: Erhalte 2 Credits. Lege dann das Teil offen ins Archiv, falls es dort noch auf derselben Karte liegt.
+**DE** Wähle ein Fort und optional 1 offenes Ersatzteil auf einer dort installierten Korp-Karte. Starte dort einen Run. Das gewählte Teil darf in diesem Run nicht installiert werden. Bei Erfolg am gewählten Fort vor dem Zugriff: Erhalte 2 Credits, auch ohne Teil. Liegt das gewählte Teil dort noch auf derselben Karte, lege es dann offen ins Archiv.
 
-**EN** Choose a fort and optionally 1 face-up spare part on a Corp card installed there. Run that fort. The part cannot be installed during this run. On success at the chosen fort, before access, gain 2 credits. Then put the part into Archives face up if still on the same card there.
+**EN** Choose a fort and optionally 1 face-up spare part on a Corp card installed there. Run that fort. The chosen part cannot be installed during this run. On success at the chosen fort, before access, gain 2 credits even if you chose no part. Then put the chosen part into Archives face up if it is still on the same card there.
 
 #### MW-R76 · Materialprobe / Material Sample
 
