@@ -32,23 +32,30 @@ const maintenanceSpec: CardSpec = {
 };
 
 describe("Maintenance Window CardSpec boundary", () => {
-  it("preserves Security Zone's approved bilingual source, identities and static protection", () => {
+  it("preserves Security Zone's approved bilingual text", () => {
     const finalized = finalizeCardSpec(cardSpec);
     expect(finalized.text.localizations?.de).toEqual({
       title: "Sicherheitszone",
       rulesText:
-        "Andere auf diesem Datenfort installierte Nodes und Upgrades kosten den Runner beim Zugriff 3 Credits mehr zum Trashen.",
+        "Andere auf diesem Datenfort installierte Datenknoten und Upgrades kosten den Runner beim Zugriff 3 Credits mehr zum Trashen.",
+      flavorText: "„Mitnehmen kostet extra.“",
     });
     expect(finalized.identity.title).toBe("Security Zone");
-    expect(finalized.identity.cardDefinitionId).toBe(626);
     expect(finalized.text.rulesText).toBe(
       "Other nodes and upgrades installed in this data fort cost the Runner 3 additional credits to trash when accessed.",
     );
+  });
+
+  it("preserves Security Zone's identity, printing and static protection", () => {
+    const finalized = finalizeCardSpec(cardSpec);
+    expect(finalized.identity.cardDefinitionId).toBe(626);
     expect(finalized.engine.characteristics.numeric).toMatchObject({
       rezCost: 3,
       trashCost: 3,
     });
-    expect(finalized.engine.characteristics.subtypes).toEqual([]);
+    expect(finalized.engine.characteristics.subtypes).toEqual([
+      "access_control",
+    ]);
     expect(finalized.engine.unique).toBeUndefined();
     expect(finalized.engine.maintenance).toBeUndefined();
     expect(finalized.rules.references).toContainEqual({
