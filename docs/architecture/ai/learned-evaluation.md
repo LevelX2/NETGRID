@@ -2,10 +2,13 @@
 
 Stand 13.12.2026 · Planung für lokale Versuche · Noch kein Modell im Spielbetrieb
 
-**Ziel** ist eine Corp, die häufiger das richtige Zeitfenster für eine Agenda
-nutzt. Als Erstes prüfen wir, ob der heutige Planer in solchen Situationen
-überhaupt mehrere gangbare Wege zur Wahl hat. Erst dann lohnt es sich, deren
-Bewertung zu lernen. Die klassische KI bleibt der Vergleichsmaßstab.
+**Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
+Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
+klassische KI mögliche Spielweisen aus dem eigenen Deck ableiten. Im Spiel prüfen
+wir, ob eine gelernte Empfehlung die Priorität zwischen tragfähigen Vorhaben
+verbessert. Die klassische Planung führt sie aus. Die [Analyse der heutigen
+Corp-KI](corp-strategy-analysis.md) trennt vorhandene Fähigkeiten und
+vorgeschlagene Erweiterungen.
 
 **Nur die Corporation lernt.** Wir erheben ausschließlich Beispiele vor
 Corp-Entscheidungen. Der klassische Runner bleibt über alle Vergleichsläufe
@@ -20,22 +23,24 @@ Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 | --- | --- | --- |
 | [0. Bestand und Versuchsplan](#0-bestand-und-versuchsplan) | Verwendbare Quellen, feste Vergleichsbedingungen | Der Versuch ist mit heutigen Decks reproduzierbar. |
 | [1. Sichere Erfassung](#1-sichere-erfassung) | Geprüfte Merkmale unmittelbar vor der Wahl | Die Erfassung ist vollständig und verändert keine Entscheidung. |
-| [2. Pilotserie](#2-pilotserie) | 40 Partien, Kosten und Häufigkeit echter Alternativen | Die Zielfrage tritt oft genug auf und die Daten sind bezahlbar. |
+| [2. Pilotserie](#2-pilotserie) | Deckvorbereitung, strategische Wahlfenster und Kosten an 40 Starts | Wir kennen die erste beeinflussbare Abwägung und ihre Reichweite. |
 | [3. Stellungsbewertung](#3-stellungsbewertung) | Vergleich einfacher Modelle und eines kleinen Netzes | Wir kennen Prognosequalität und Grenzen bei unbekannten Decks. |
-| [4. Vergleich von Zugplänen](#4-vergleich-von-zugplänen) | Kontrollierte Fortsetzungen und Bewertung der Alternativen | Das Modell bevorzugt auf neuen Fällen häufiger den besseren Weg. |
+| [4. Vergleich strategischer Prioritäten](#4-vergleich-strategischer-prioritäten) | Gleiche Lage, zwei zulässige Ressourcenbindungen | Das Modell bevorzugt auf neuen Fällen häufiger die bessere Richtung. |
 | [5. Beobachtung im Selbstspiel](#5-beobachtung-im-selbstspiel) | Abweichungen, Reichweite und Laufzeit ohne Spieleinfluss | Ein messbarer Vorteil in vollständigen Partien ist plausibel. |
 | [6. Spielstärketest](#6-spielstärketest) | Klassische und hybride Corp gegen dieselben Gegner | Der Vorteil ist praktisch relevant, belastbar und technisch sicher. |
 | [7. Einsatzentscheidung](#7-einsatzentscheidung) | Empfehlung für Betrieb, weitere Forschung oder Abschluss | Erst danach über eine Übernahme und die nächste Lernaufgabe entscheiden. |
 
-**[Schritt 1](#1-sichere-erfassung) ist abgeschlossen.** Als Nächstes stehen
-die ersten acht Partien der [Pilotserie](#2-pilotserie) an. Jede der
-acht Paarungen erhält einen eigenen Seed. Die Wiederholung ohne Erfassung
-dient dem Abgleich und zählt nicht als zweite Partie. Nach dem Pilot können
-die Schritte 3 und 4 unabhängig voneinander weiterlaufen. Für Schritt 5 ist
-der Nachweis aus Schritt 4 entscheidend.
-Die Zahlen für Stichproben, Aufwand und Erfolgsschwellen sind Vorschläge
-für die Versuchsplanung. Sie sind weder Messergebnisse noch allgemeine
-NETGRID-Vorgaben. Der erste größere Rechenaufwand wird nach Schritt 2 geplant.
+**Stand.** Die Erfassung aus Schritt 1 und der technische Pilot mit acht
+Partien sind abgeschlossen. [Schritt 2b](#2b-strategische-entscheidung-analysieren)
+liefert die Bestandsaufnahme. Als Nächstes folgen die automatische
+Deckvorbereitung und die zusätzliche Messung in [2c](#2c-deckvorbereitung-und-neue-messung).
+Die übrigen 32 Starts ruhen. Nach dem Pilot können Schritte 3 und 4
+unabhängig voneinander weiterlaufen. Für Schritt 5 zählt der Nachweis
+aus Schritt 4.
+
+Geplante Stichprobengrößen und Erfolgsschwellen sind Vorschläge für diesen
+Versuch. Gemessene Werte sind dem jeweiligen Quellstand zugeordnet.
+Der erste größere Rechenaufwand wird nach Schritt 2 geplant.
 
 ## Ausgangslage
 
@@ -110,9 +115,9 @@ einschränkt oder die neue Messung verhindert.
 
 ### Festlegung vom 13.12.2026
 
-Der lokale Versuchsplan `data/local/learned-evaluation/phase-1-corp-abnahme-20261213/Versuchsplan.md`
-im Hauptcheckout führt die 40 Starts und die 160 Reserven. Der Pilot wurde
-noch nicht gespielt. Für **beide vollständigen Decklisten** zählen alle
+Der ursprüngliche lokale Versuchsplan `data/local/learned-evaluation/phase-1-corp-abnahme-20261213/Versuchsplan.md`
+im Hauptcheckout führt die 40 Starts und die 160 Reserven. Der aktuelle Stand steht in
+[Schritt 2](#2-pilotserie). Für **beide vollständigen Decklisten** zählen alle
 Karten, auch ungezogene Kopien. Zugelassen sind Originalset, Proteus,
 Classic, Chrysalid Matrix und Repeat Intrusion Patterns. Die jetzige Auswahl
 deckt nur die ersten drei ab. Jede Karte aus Maintenance Window schließt
@@ -131,8 +136,8 @@ Die aktuelle Vergleichsquote wird im Versuch neu gemessen.
 
 **Stand der Umsetzung.** Der lokale Simulator kann die erste Corp-Stellung
 je Zug und die Agendawege bei jeder regulären Corp-Wahl getrennt erfassen.
-Die Serienprüfung bindet beides an das vorab festgelegte Spiel. Das tatsächliche
-Vorkommen konkurrierender Wege ist die offene Frage für die Pilotserie.
+Die Serienprüfung bindet beides an das vorab festgelegte Spiel. Die neue
+strategische Messung aus Schritt 2c ist noch offen.
 Die [KI-Paketregeln](../../../packages/ai/AGENTS.md)
 gelten auch für die weitere Arbeit am Simulator.
 Server, Webclient, öffentliche Replays und Registry-Schema bleiben unberührt.
@@ -142,8 +147,8 @@ Server, Webclient, öffentliche Replays und Registry-Schema bleiben unberührt.
 Für die Stellungsbewertung pro Corp-Zug die erste reguläre Entscheidung
 in `corp_action.main` vor der Wahl erfassen. Die Corp ist aktiv und am Zug,
 es steht keine Choice aus. Corp-Züge ohne solches Fenster zählen.
-Für den Planvergleich zusätzlich
-jedes echte neue Agenda-Entscheidungsfenster getrennt markieren. Wiederholte
+Für die Diagnose der Agendawege zusätzlich jedes neue Entscheidungsfenster
+für eine Agenda getrennt markieren. Wiederholte
 Ausführung desselben gebundenen Plans erzeugt keine neue freie Wahl.
 
 | Getrennt gespeicherter Teil | Inhalt |
@@ -163,7 +168,7 @@ gemeinsame Tabellen und Vorverarbeitung nicht einfließen.
 
 #### Erste Merkmalsfassung
 
-Für den Pilot setzt der lokale Aufrufer von `simulateAiGame` ausschließlich
+Für den technischen Pilot setzt der lokale Aufrufer von `simulateAiGame` ausschließlich
 `corpStudyCapture`. Für eine isolierte Stellungsprobe genügt stattdessen
 `corpPositionCapture`. Ohne Aufrufoption bleibt die Erfassung aus. Der
 [Beobachter](../../../packages/ai/src/simulation/corp-position-recorder.ts)
@@ -198,7 +203,7 @@ keine Trainingsdatei und erweitert weder öffentliche Replays noch Berichte.
   sich einzelne Checkpoints und die bestätigte Anwendung einer Aktion.
   Sie dürfen niemals vollständig beim Modell ankommen.
 - Die Alternativen entstehen erst innerhalb der Planwahl. Dort die
-  [Prüfpunkte aus Schritt 4a](#4a-die-entscheidung-eingrenzen) im selben
+  [Prüfpunkte aus Schritt 1c](#1c-agendawege-und-zuordnung-im-simulator) im selben
   Entscheidungsdurchlauf zählen und mit der tatsächlichen Ausführung
   verbinden. Für die Pilotserie genügen je Gelegenheit die erreichte
   Stufe, der fachliche Ausschlussgrund und die gebundene Wahl. Eine gekürzte
@@ -241,8 +246,8 @@ abschließenden Restzugsuche im selben Entscheidungsdurchlauf. Die
 E bezeichnet eine Stelle, an der die weichere Bewertung etwas ändern
 könnte. Ob eine Änderung besser gespielt hätte, bleibt offen. Der Spielausgang
 gehört nur zur gespielten Partie. Die beiden Wege erhalten keine eigenen
-Siegziele. Im Test sind die Stufen gezielt herstellbar. Ihre natürliche
-Häufigkeit muss der Pilot zeigen.
+Siegziele. Im Test sind die Stufen gezielt herstellbar. Die gemessene
+Häufigkeit steht in [Schritt 2a](#2a-ergebnis-des-technischen-pilots).
 
 Je Agenda und Fort zählt pro Fenster die höchste erreichte Stufe.
 Eine weitere Gelegenheit erfordert eine Änderung der Stellung, der Kosten
@@ -265,38 +270,94 @@ zusätzlich einzeln vermessen. Ihre Größen sind keine weiteren Dateien.
 
 ## 2. Pilotserie
 
-**Zweck der 40 Partien ist eine Machbarkeitsmessung.** Zuerst eine Partie
-je Paarung ausführen und die acht Ergebnisse vollständig prüfen. Bei
-unverändertem Versuch die übrigen 32 ergänzen. Ändert sich die Messung,
-betroffene Läufe gesondert halten und auf einheitlichem Stand wiederholen.
+**Die 40 Startbedingungen dienen der Machbarkeit.** Sie liefern noch keine
+Schätzung der Spielstärke eines Modells. Die ersten acht bisherigen
+Messungen und die neue Fragestellung haben getrennte Nachweise.
 
-1. Partien pro Stunde, Speicher je Partie, Spitzen-RAM und zusätzliche
-   Entscheidungszeit durch Erfassung messen. Für die weitere Planung
-   `benötigte Partien / gemessene Partien je Stunde` verwenden. Parallelbetrieb
-   erst nach Messung hochrechnen.
-2. Für jede Paarung reguläre Partien, Corp-Siege, Corp-Beispiele,
-   Spiele ohne Corp-Wertung und die Verteilung über frühe und späte
-   Züge berichten. Stichproben bis zur echten Engine-Aktion nachverfolgen.
-3. **Wo gehen Alternativen verloren?** Je Agenda und Gelegenheit zählen,
-   wie oft der Planer Installation und Vorbereitung erkennt, beide mit
-   aktuellen Angeboten ausführen könnte, beide nach Pflicht- und Risikoprüfung
-   behält und beide tatsächlich gegeneinander bewertet. Nur die letzte Gruppe
-   ist für einen Eingriff in die weiche Bewertung interessant.
-4. Für zehn unterschiedliche Gelegenheiten, bei weniger für alle, die Ursache
-   manuell einordnen. Fehlende Kostenfakten, fehlende Pläne, verlorene
-   Unterstützung, eine bindende Pflicht und eine fragliche Abwägung getrennt
-   ausweisen. Die [Anleitung zum Score-Audit](../../runbooks/ai-score-plan-audit.md)
-   hilft beim Zählen von Agenden und verschiedenen Standorten.
+### 2a. Ergebnis des technischen Pilots
 
-**Entscheidung.** Bei fehlenden ausführbaren Alternativen zuerst den
-zuständigen klassischen Plan prüfen. Bei seltenen Vergleichen gezielt weitere
-Entwicklungspaarungen auswählen und die Häufigkeit in der unveränderten
-Stichprobe separat berichten. Gibt es echte Wahlmöglichkeiten über mehrere
-Deckfamilien, mit gemessenen Kosten eine erste Trainingsserie planen.
-Liefern beispielsweise vier von 40 Partien je einen brauchbaren
-Vergleich, wären für 100 unabhängige Ausgangspartien mit einem solchen
-Vergleich grob 1.000 Partien und anschließend 200 Fortsetzungen anzusetzen.
-Die kleine Stichprobe erlaubt nur eine erste Kostenschätzung.
+Am 13.12.2026 endeten je acht Mess- und Kontrollläufe regulär. Die acht
+Partien zählen einmal. Die Corp gewann drei davon. Es gab 119 erste
+Stellungen und 474 reguläre Corp-Fenster. Von 400 Installationsvorhaben
+waren in 258 Fällen über 128 Fenster die konkrete Agenda und ICE am selben
+Ziel jeweils legal. Innerhalb dieser 258 Fälle entstand 19-mal nur die
+direkte Linie, 29-mal nur die vorbereitende und 210-mal keine der beiden.
+**Kein einziges Vorhaben erreichte Stufe B** und damit auch keines E.
+In sieben von 41 Agenda-Ziel-Kombinationen traten beide Wege zu
+unterschiedlichen Zeitpunkten auf. Legalität, Zeitpunkt, Finanzierung und
+gebundener Schutz sind getrennte Fragen.
+
+Der Runner erzielte 29 Punkte über F&E, elf über HQ und neun über Außenforts.
+Die 40 von 49 Punkten über Zentralen motivieren eine Prüffrage. Sie belegen
+keine vermeidbare Fehlentscheidung. Die bisherigen Agendawege bleiben als
+Diagnose für die Umsetzung einer Strategie erhalten. Ihr gemeinsames
+Auftreten in der letzten Suche ist keine Voraussetzung für die neue Messung.
+
+### 2b. Strategische Entscheidung analysieren
+
+Die [Analyse der Corp-KI](corp-strategy-analysis.md) zeigt den Weg vom
+eigenen Deck über die bewerteten Strategien bis zum ausführenden Plan.
+Auf allen 474 gespeicherten Vorzuständen ermittelte der geprüfte heutige
+Code mindestens zwei produktive strategische Kandidaten. Das tatsächliche
+Halten oder Wechseln der Absicht und die Verwendung knapper Mittel müssen
+künftig direkt im Durchlauf beobachtet werden. Die frühere Aufzeichnung
+liefert dafür keine vollständige Planhistorie.
+
+**Erste Frage.** Wenn ein ICE, ein Klick oder freie Credits knapp sind,
+soll die Corp zuerst HQ oder F&E sichern oder ein finanzierbares Wertungsfort
+voranbringen? Die bedrohte Zentrale muss konkret bestimmbar sein. Aufbau
+der Wirtschaft und Nachziehen mit ihrem jeweiligen Zweck erfassen.
+Eigenständige Vergleiche dieser Prioritäten sowie ein Wechsel des
+langfristigen Siegwegs sind spätere, getrennt zu prüfende Fragen.
+
+### 2c. Deckvorbereitung und neue Messung
+
+1. **Vor der Starthand** aus jeder eigenen Liste die [Bausteine](corp-strategy-analysis.md#deckvorbereitung)
+   automatisch ableiten. Je Linie Ziel, Stückzahlen, Partner, Kostenregeln,
+   Engpässe, alternative Verwendung, typische Gegenanzeichen und Abbruchgrund
+   festhalten. Geprüfte Standardpräferenzen gesondert kennzeichnen. Mit vier
+   privaten Kopien, Varianten mit ausgedünnten Werkzeugen und Mischdecks
+   prüfen. Der erste Ausbau bleibt ein Beobachter im lokalen Simulator.
+2. **Sicht und Zeitpunkt binden.** Je erstem freien Hauptfenster nach dem
+   Pflichtziehen und bei sachlich neuer Lage den Anlass erfassen. Aktuelle
+   Mittel, eigenes Restpotenzial und beobachtetes Runner-Verhalten samt
+   Unsicherheit ergänzen. Einen neuen Planungsanlass, einen tatsächlichen
+   Richtungswechsel und das Fortsetzen eines gebundenen Plans getrennt zählen.
+   Keine neue Entscheidung pro Rez, Trace, Choice oder Ausführungsschritt.
+3. **Zwei Ebenen verfolgen.** Vor der Absichtsbindung Rangliste, Sperren,
+   bisherige Linie, Wechselgrund oder Haltegrund erfassen. Bei der Fachplanung
+   Bedarf, Ziel, Engpass, Reserve und Zulassung vor und nach der Zuteilung
+   verbinden. An der ersten Verdrängung den Grund erfassen. Bis zur angewandten
+   Aktion, Erfüllung, Verwerfung oder Neuplanung verfolgen. Diagnosedaten,
+   zulässige Vorabmerkmale und spätere Folgen getrennt halten.
+4. **Tatsächliche Reichweite** anhand der [Kriterien aus 4a](#4a-die-entscheidung-eingrenzen)
+   messen. Je Deck und Paarung Fenster, unterschiedliche Partien, gebundene
+   Fälle, fehlende Mittel, fehlende Pläne, Pflichten und offene Alternativen
+   ausweisen. Zehn Fälle aus verschiedenen Partien prüfen, bei weniger alle.
+   Auch Fälle mit nur einem verbleibenden Weg untersuchen.
+5. **Technische Abnahme vor dem Weiterlauf.** Die Gegenproben aus Schritt 1
+   auf neue Merkmale, Deckbindung, Speicher und Zeitpunkte erweitern.
+   Referenz, Messcode, Kartenstand, neue Kennung und Manifest einfrieren.
+   Starts 1–8 mit neuer Messung und passender Kontrolle erneut erfassen.
+   Erst nach erfolgreichem Abgleich über 9–40 entscheiden. Der lokale
+   [Planstand](#übergabe-und-ablage) regelt Zählung und Stopps.
+   Keine Mischung mit der bisherigen Messfassung. Bei einer produktiven
+   Änderung eine eigene Referenz und getrennte Serie vorsehen.
+6. **Aufwand schätzen.** Laufzeit des Deckaufbaus, Entscheidungszeit
+   (Median und 95. Perzentil), Partien je Stunde, Spitzen-RAM und Bytes
+   getrennt für Deck, Fenster, Partien und private Nachweise ermitteln.
+   Für weitere Gegenproben die Zahl verschiedener Partien mit geeigneter
+   Wahl durch die Zahl geprüfter Partien teilen. Bei vier von 40 wären
+   für 100 solche Ausgangspartien grob 1.000 Partien und mindestens
+   200 Fortsetzungen anzusetzen. Das ist ein Rechenbeispiel.
+
+**Entscheidung.** Fehlen Werkzeuge im Profil oder Ansprüche vor der
+Zuteilung, zuerst die jeweilige Erkennung korrigieren und neu prüfen.
+Sind plausible Wechsel ausschließlich wegen ausbleibender Neubewertung
+blockiert, den Auslöser anhand gebundener Fälle prüfen. Sind Alternativen
+zu selten, eine gesonderte Erkundung planen und die ursprüngliche
+Häufigkeit berichten. Erst bei ausreichender Reichweite über verschiedene
+Deckfamilien Gegenproben für Schritt 4 budgetieren.
 
 ## 3. Stellungsbewertung
 
@@ -304,10 +365,14 @@ Die kleine Stichprobe erlaubt nur eine erste Kostenschätzung.
 Stellungen, wenn beide Seiten mit der erfassten Spielweise fortfahren?
 Das Ergebnis ist an Gegner, Deckauswahl und KI-Stand gebunden.
 
-Auf identischen Corp-Beispielen die vier Merkmalsgruppen nacheinander
-ergänzen. Je Stufe die Änderung des Prognosefehlers und der Kalibrierung
-auf der Validierungsmenge messen. So bleibt der Zusatznutzen von Beobachtung
-und Schätzung getrennt prüfbar. Die abschließende Prüfung bleibt reserviert.
+Auf identischen ersten Corp-Stellungen je Zug Grundwerte und Aufbau
+mit und ohne automatische Deckbausteine vergleichen. Unabhängig davon
+zuerst Runner-Beobachtungen und dann daraus abgeleitete Einschätzungen
+zuschalten. Den Zusatznutzen geprüfter Präferenzen gesondert untersuchen.
+Reine Listenkennungen, Herkunftsmerkmale und die anstehende Entscheidung
+aus dem Modell heraushalten. Je Variante Fehler und Kalibrierung auf der
+Validierungsmenge messen, auch für unbekannte Deckfamilien. Die abschließende
+Prüfung bleibt reserviert.
 
 1. **Daten schrittweise erweitern.** Zuerst frische Partien verwenden.
    Nach der Pilotserie beispielsweise bei 200, 500 und 1.000 Entwicklungspartien
@@ -334,9 +399,8 @@ und Schätzung getrennt prüfbar. Die abschließende Prüfung bleibt reserviert.
    tatsächlichem Ausgang messen (Brier-Score, kleiner ist besser). Innerhalb
    jeder Partie mitteln und anschließend Partien gleich gewichten. Zusätzlich
    prüfen, wie oft die Corp bei Prognosen um 60 Prozent tatsächlich gewinnt.
-   Fehler nach Spielphase und Deckfamilie ausweisen. Besonders die Zeit vor
-   einer Agendaentscheidung betrachten, damit leicht vorhersehbare Endspiele
-   das Ergebnis nicht verdecken.
+   Fehler nach Spielphase und Deckfamilie ausweisen. Die Zeit vor einer strategischen Abwägung gesondert untersuchen,
+   damit leicht vorhersehbare Endspiele das Ergebnis nicht verdecken.
 5. **Entscheidung vor der unabhängigen Prüfung festhalten.** Einfachstes
    konkurrenzfähiges Modell wählen. Auf zurückgehaltenen Spielen die Differenz
    zum einfachen Vergleichsmodell mit einem 95-Prozent-Intervall aus gemeinsam
@@ -347,38 +411,38 @@ und Schätzung getrennt prüfbar. Die abschließende Prüfung bleibt reserviert.
 Gruppen. Bei Gleichstand bleibt das einfachere Modell. Bei einem Vorteil nur
 auf vertrauten Decks zuerst auf gelernte Deckidentitäten oder fehlende
 Funktionsmerkmale prüfen. Ohne Mehrwert die Stellungsbewertung beenden.
-Der direkte Planvergleich kann unabhängig davon sinnvoll sein, sofern
+Der Vergleich der Prioritäten bleibt unabhängig davon sinnvoll, sofern
 Schritt 2 ausreichend echte Wahlmöglichkeiten belegt.
 
-## 4. Vergleich von Zugplänen
+## 4. Vergleich strategischer Prioritäten
 
-**Frage.** Soll die Corp eine bestimmte Agenda jetzt installieren oder für
-dieselbe Agenda zunächst das Fort schützen? Eine einzige Wahrscheinlichkeit
-für die aktuelle Stellung ist für beide Wege identisch. Für die Planwahl
-brauchen wir zusätzlich Merkmale der jeweiligen Linie und belastbare
-Vergleichsergebnisse.
+**Frage.** Welchen mittleren Unterschied für den Corp-Sieg macht es,
+die nächste knappe Ressource zuerst für Zentralenschutz (Z) oder für das
+Wertungsfort (W) zu binden? Beide Richtungen dürfen zum selben Siegweg
+gehören. Die Vorhersage des Spielausgangs aus Schritt 3 löst diese Aufgabe
+allein nicht.
 
 ### 4a. Die Entscheidung eingrenzen
 
-Der erste Versuch umfasst nur den Vergleich einer direkten Installation
-(`pure_rush`) mit gebundener Schutzvorbereitung (`safe_setup`) für dieselbe
-Agenda und dasselbe Fort. Beide müssen unterschiedliche, jetzt ausführbare
-erste Schritte haben. Unmittelbare Pflichtentscheidungen, bestehende
-Commitments ohne Wechselgrund, feste Prioritätsunterschiede und
-Engine-Zufallsauswahlen bleiben außerhalb des Versuchs.
+Eine Gelegenheit beginnt vor der ersten sachlichen Bindung und endet mit
+Erfüllung, Wegfall oder neuer entscheidungsrelevanter Information. Für den
+ersten Versuch reicht der Horizont bis zum Ende des nächsten eigenen Zugs.
+Die Priorität gilt nur, solange ihre Voraussetzungen bestehen. Eine erneute
+Ausführung oder unveränderte Rechnung liefert kein neues Beispiel.
 
-| Prüfpunkt | Fundstelle und Aufgabe |
+| Stufe dieser Messung | Nachweis in derselben Lage |
 | --- | --- |
-| Agenda und Zeitfenster | [corp.score_agenda](corp-plan-contracts.md#2-corpscore_agenda) besitzt das Wertungsvorhaben. [corp.defend_servers](corp-plan-contracts.md#4-corpdefend_servers) besitzt die Schutzentscheidung. |
-| Mögliche Wege | [buildCorpAgendaTurnPlanningSlice](../../../packages/ai/src/corp/score/corp-agenda-turn-planning.ts) liefert Linien, verworfene Wege und Bedingungen für eine Zufallsauswahl. |
-| Tatsächliche Konkurrenz | [prepareCorpTurnPlanner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts) mit ausführbaren Planschritten und [Restzugsuche](../../../packages/ai/src/plans/turn-remainder-search.ts) verfolgen. Eine lokale Vorzugsvariante allein belegt keine freie Wahl im Gesamtplan. |
-| Zulässige Merkmale | Aktuell belegte Kosten, verbleibende Aktionen, finanzierbarer Schutz, HQ-Risiko, verbleibender Wertungsbedarf und jeweilige Informationsgrenze aus der [Risikoprojektion](corp-agenda-risk-projection.md). Zugriffsexposition und Diebstahlwahrscheinlichkeit getrennt halten. |
+| Bedarf | Aktuelle Gefahr für eine bestimmte Zentrale und ein bestimmbares Wertungsvorhaben sind belegt. |
+| Konkurrenz | Beide beanspruchen mindestens ein gemeinsames knappes Mittel. Es reicht nicht für beide Verwendungen rechtzeitig. |
+| Ausführbarkeit | Für jede Richtung liegt ein vom zuständigen Modul bestätigter Einstieg mit legalem Schritt, Ziel, aktueller Kostenprüfung, Reserven und erreichbarem Zwischenziel vor. Fehlende Pflichtdaten sperren die Zuordnung. |
+| Freie Wahl | Keine harte Pflicht, Bindung, feste Priorität oder vorgeschriebene Zufallsauswahl entscheidet bereits. Eine Änderung der Priorität kann Ressourcenbindung oder Planfolge tatsächlich ändern. |
+| Nachvollzug | Gewählte Priorität, Plan, Unterstützung, Aktion und Ende sind verknüpft. Verdrängung durch ein drittes Vorhaben separat ausweisen. |
 
-Die Zählung aus Schritt 2 muss diese Stellen bereits ohne Modelleingriff
-unterscheiden. Sind die beiden Wege durchgängig vor dem weichen Vergleich
-getrennt, endet dieser Versuch hier. Die Ursache und eine gegebenenfalls
-geeignetere Vergleichsfrage dokumentieren. Keine Pflicht lockern, um mehr
-Beispiele zu erhalten.
+Ein gemeinsamer erster Schritt wie Geldbeschaffung ist zulässig, wenn
+anschließend bereits verschiedene Ansprüche gebunden sind. Zwei Namen
+für dieselbe Verwendung zählen einmal. Bleibt die Zuordnung ungeklärt,
+kein Lernpaar bilden. Der erste Versuch vergleicht nur Fälle, in denen
+die klassische Referenz Z oder W tatsächlich gewählt hat.
 
 ### 4b. Alternative Verläufe erzeugen
 
@@ -387,19 +451,20 @@ Beispiele zu erhalten.
    Engine- und Planungssituation ausgehen. Portfolio, bisherige Ereignisse,
    Commitments, Regelstand, Zufallszustand, Version und Hash abgleichen.
    Die freie Referenz muss die ursprüngliche Entscheidung reproduzieren.
-2. In einem isolierten Versuch je einen zulässigen Weg durch die bestehende
-   Planbindung starten. Nur die untersuchte Wahl variieren. Die Engine prüft
-   und vollzieht jeden Schritt. Nach der ersten Bindung beide Seiten regulär
-   weiterspielen lassen. Neue Information löst die normale Neuplanung aus.
-   Der Simulator behält verborgene Karten intern. Beide KIs sehen ausschließlich
-   ihre eigene zulässige Sicht. [Exakte Gegenproben](../../runbooks/ai-selfplay-evidence-registry.md#exakte-engine-gegenproben)
+2. Im isolierten Simulator einmal Z und einmal W über den bestehenden
+   Planer binden. Nur diese Priorität variieren. Keine Aktionsfolge, keine
+   Wunschkarte und keinen Sieg erzwingen. Sobald die Voraussetzung entfällt,
+   eine höhere Pflicht eingreift oder der Horizont endet, die Bindung beenden.
+   Beide Seiten spielen frei bis zum Ergebnis. Die Engine prüft jeden Schritt.
+   Verdeckte Karten bleiben intern. Beide KIs sehen nur ihre zulässige Sicht.
+   [Exakte Gegenproben](../../runbooks/ai-selfplay-evidence-registry.md#exakte-engine-gegenproben)
    einschließlich atomarer Zufallsauswahlen beachten.
-3. Je Zweig Sieg, Wertung oder Verlust der Agenda, Zeit bis zur Wertung,
-   zentrale Verluste und Ressourcenverbrauch erfassen. Beispiel für das
-   Lernziel aus Corp-Sicht sind +1 bei Sieg nur nach Installation, −1 bei
-   Sieg nur nach Schutz und 0 bei gleichem Sieger. Bei 0 gibt es für diese
-   Ausgangslage keinen beobachteten Siegvorteil. Ein früherer Score allein
-   erzeugt kein positives Sieglabel.
+3. Je Zweig Sieg, Wertung, Zeit bis zur Wertung, Verluste über Zentralen,
+   Ressourcenbindung, Wechsel und Abbruchgrund messen. Der Zielwert ist
+   Corp-Sieg unter Z minus Corp-Sieg unter W. +1 bedeutet Sieg nur nach Z,
+   −1 Sieg nur nach W und 0 gleicher Sieger. Frühere Wertung oder weniger
+   verlorene Punkte sind ergänzende Befunde. Unvollständige Paare erhalten
+   keinen Zielwert.
 4. Auf viele unabhängige Ausgangspartien erweitern. Dieselbe deterministische
    Fortsetzung mehrmals auszuführen liefert keine neue Erfahrung. Die
    Verteilung günstiger und ungünstiger verdeckter Lagen entsteht über
@@ -408,11 +473,15 @@ Beispiele zu erhalten.
 
 ### 4c. Lernen und prüfen
 
-Ein einfaches Modell schätzt aus den vorab sichtbaren Unterschieden beider
-Linien den mittleren Vorteil der Installation. Ein kleines Netz erhält
-dieselbe Aufgabe. Die Prognose aus Schritt 3 ist optional als Zusatzmerkmal
-prüfbar, wenn sie für das jeweilige Beispiel ohne dessen Spielgruppe trainiert
-wurde. Ein nachträglich aufgedeckter Zustand ist als Eingabe ausgeschlossen.
+Zuerst die freie klassische Wahl und eine vorab festgelegte deterministische
+Regel mit denselben Deckbausteinen vergleichen. Dann ein lineares Modell
+und ein kleines Netz aus identischen Vorabmerkmalen den mittleren Vorteil
+von Z gegenüber W schätzen lassen. Der erwartete Unterschied ist eine
+Empfehlung zur Ressourcenverwendung. Die Prognose aus Schritt 3 ist optional
+als Zusatzmerkmal prüfbar, wenn sie für das jeweilige Beispiel ohne dessen
+Spielgruppe trainiert wurde. Keine Nachahmung der bisherigen Wahl, keine
+späteren Informationen als Eingabe. Deckfamilien, Varianten, Spielursprung
+und Zweige wie in Schritt 3 zusammenhalten und Partien gleich gewichten.
 
 Auf neuen Spielgruppen je Paar den tatsächlich beobachteten Ausgang des
 vom Modell bevorzugten Wegs mit dem des klassisch bevorzugten Wegs vergleichen.
@@ -429,11 +498,13 @@ Bei Gleichstand mit der bisherigen Wahl bleibt die klassische Bewertung.
 
 ## 5. Beobachtung im Selbstspiel
 
-Das eingefrorene Modell bewertet jeden geeigneten Vergleich, während die
+Das eingefrorene Modell bewertet jede neue freie Abwägung aus 4a, während die
 klassische KI allein entscheidet. Gleiche Prüfungen wie in Schritt 1 mit
 aktivierter Berechnung wiederholen. Modellsignatur, Merkmalsversion,
 erwarteten Vorteil und tatsächlich erfolgte Wahl lokal getrennt auswerten.
-Keine Veränderung der öffentlichen Ereignisse oder der normalen Diagnostik.
+Halten der Absicht, vorübergehende Umpriorisierung und echten Strategiewechsel
+getrennt ausweisen. Keine Veränderung der öffentlichen Ereignisse oder der
+normalen Diagnostik.
 
 - **Reichweite** als Anteil aller Partien mit mindestens einer abweichenden,
   tatsächlich entscheidbaren Empfehlung angeben. Wenn in 100 Partien nur
@@ -456,10 +527,12 @@ Vergleich. Sonst als Analysewerkzeug nutzen oder den Versuch beenden.
 
 ### 6a. Begrenzter Eingriff im Simulator
 
-Erst jetzt eine experimentelle Variante im eigenen Worktree erstellen.
-Den konkreten Vergleichspunkt aus Schritt 4 anhand eines realen Falls
-belegen. Den gelernten Beitrag genau einmal beim zuständigen fachlichen
-Vergleich berücksichtigen. Keine Addition bereits angerechneter Fortschritte.
+Die experimentelle Steuerung im Simulator auf den in Schritt 4 belegten
+Vergleich begrenzen. Die Empfehlung darf einmal die Priorität zwischen
+Z und W verändern. Den Wechselgrund und die erneute Prüfung festhalten.
+Kein zweiter Bonus bei der Aktionsbewertung und kein erzwungener Wechsel
+des langfristigen Siegwegs. Wirtschaft, Nachziehen, ICE-Auswahl, Rez und
+Choice-Auflösung bleiben bei ihren zuständigen Modulen.
 Die [Reihenfolge der Pflichten](turn-campaign-planner.md#31-erst-harte-pflichten-dann-nutzen)
 und die bestehende Zuständigkeit für den ausführenden Schritt bleiben erhalten.
 Ein pauschaler Bonus im globalen Vergleich könnte wirkungslos sein, wenn
@@ -484,8 +557,12 @@ Nachweise von einer allgemeinen Aussage über Spielstärke.
 
 | Lauf | Corp | Runner | Zweck |
 | --- | --- | --- | --- |
-| A | Klassisch | Klassisch | Referenz |
+| A | Beste geprüfte deterministische Corp mit gleicher Deckvorbereitung | Klassisch | Referenz |
 | B | Hybrid | Dieselbe klassische Fassung | Wirkung allein auf Corp-Seite |
+
+Wenn die Deckvorbereitung bereits das Verhalten verändert hat, ihren
+eigenen Effekt zuvor getrennt gegen die ursprüngliche klassische Fassung
+messen. So bleibt der Zusatznutzen des Modells zuordenbar.
 
 1. A und B auf identischen Deckständen, Regeln und Startseeds ohne erzwungene
    Eröffnung spielen. Nur der untersuchte Beitrag darf variieren. Verschiedene
@@ -515,6 +592,7 @@ Nachweise von einer allgemeinen Aussage über Spielstärke.
 
 | Befund | Konsequenz |
 | --- | --- |
+| Deckbausteine oder Auslöser fehlen | Die automatische Ableitung oder Neubewertung getrennt testen und ihre Wirkung ohne Modell messen. |
 | Pläne oder notwendige Fakten fehlen | Ursache beim bestehenden Owner beheben und den Pilot erneut prüfen. |
 | Gute Prognose, kein Vorteil bei der Wahl | Modell für lokale Analyse behalten, Verhalten unverändert lassen. |
 | Ein einfaches Modell erreicht denselben Nutzen | Den leichter prüfbaren Ansatz vorziehen. |
@@ -534,7 +612,13 @@ aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
-- **Beim Start der Pilotserie** die Prüfsummen des lokalen Versuchsplans
+- **Führend ab Phase 2b** ist im Hauptcheckout
+  `data/local/learned-evaluation/phase-2b-corp-strategie-20261213/Versuchsplan.md`.
+  Er ersetzt die Fortsetzung ab Start 9 in der alten Messfassung.
+  Die früheren Pläne und die Auswertung unter
+  `data/local/learned-evaluation/phase-2-corp-runde-1-20261213/`
+  bleiben unverändert als Nachweis.
+- **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.
 - **Je Versuch** unter `data/local/` einen eigenen unversionierten Ordner für
