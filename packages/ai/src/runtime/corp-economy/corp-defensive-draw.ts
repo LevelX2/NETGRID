@@ -11,7 +11,10 @@ import {
   planningCardByDefinitionId,
   planningCardFactsByDefinitionId,
 } from "@netgrid/cards/planning";
-import { quoteAgendaDefinitionSelfStealCreditCost } from "@netgrid/engine";
+import {
+  minimumCorpIceInstallCredits,
+  quoteAgendaDefinitionSelfStealCreditCost,
+} from "@netgrid/engine";
 import { assessBestFundedCorpScoreProtection } from "../corp-funded-score-protection";
 import { corpVoluntaryDrawLeavesUnsafeMandatoryHorizon } from "../corp-draw-admission";
 import type { CorpRestrictedRezPreparation } from "../corp-restricted-credit-reserve";
@@ -416,12 +419,43 @@ export function corpMissingConcreteDefenseDrawNeed(
       ),
   );
   if (basicFunding) {
-    const availableAfterFunding =
+    const creditsAfterBasicFunding = (clicks: number) =>
       input.playerView.own.credits +
-      Math.floor(
-        input.playerView.own.clicks / exactLegalActionClickCost(basicFunding)!,
-      ) *
+      Math.floor(clicks / exactLegalActionClickCost(basicFunding)!) *
         (basicFunding.payload!.gainCreditsAmount as number);
+    // Even an unseen free-to-rez ICE needs a placement at this central.
+    // Other funding or conversion offers require their own projection.
+    if (
+      capacity.freeSlotsAfter < 0 &&
+      action.type === "draw_card" &&
+      action.source === "basic_action" &&
+      action.costs.every((cost) =>
+        Object.entries(cost).every(
+          ([key, value]) => key === "clicks" || value === 0,
+        ),
+      ) &&
+      input.legalActions.every(
+        (head) =>
+          head.type === "install_card" ||
+          head.type === "end_turn" ||
+          head.actionId === action.actionId ||
+          head.actionId === basicFunding.actionId,
+      )
+    ) {
+      const minimum = minimumCorpIceInstallCredits(
+        input.playerView,
+        target.serverId,
+      );
+      if (
+        minimum !== undefined &&
+        minimum >
+          creditsAfterBasicFunding(followupCapacity.remainingActionCapacity - 1)
+      )
+        return undefined;
+    }
+    const availableAfterFunding = creditsAfterBasicFunding(
+      input.playerView.own.clicks,
+    );
     for (const ice of server.ice) {
       const quote = ice.effectiveRezCostQuote;
       if (

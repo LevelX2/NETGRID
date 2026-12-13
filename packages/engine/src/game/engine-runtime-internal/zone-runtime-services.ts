@@ -1,3 +1,4 @@
+import { corpIceInstallBaseCost } from "../payment/central-ice-install-floor";
 import {
   type CardDefinition,
   type CardInstanceId,
@@ -12,10 +13,6 @@ import { mustServer } from "../state/card-server-lookup";
 import { fortVirusCounterEffectCount } from "../../mechanics/fort-virus-counter-effects";
 
 export function createZoneRuntimeServices(): import("./zone-runtime-port").ZoneRuntimePort {
-  function corpIceInstallBaseCost(server: CorpServer): number {
-    return Math.max(0, server.ice.length);
-  }
-
   function outermostIceIndex(server: CorpServer): number {
     return server.ice.length - 1;
   }

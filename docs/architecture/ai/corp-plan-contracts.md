@@ -3313,6 +3313,21 @@ keinen bereits gezogenen Blocker oder garantierten Schutzeffekt. Die Linie
 endet an der privaten Beobachtungsgrenze; erst danach wird neu geplant.
 Ein generischer Ziehbedarf erhält dabei keine erfundene Score-Bindung.
 
+Bei einem Basiszug über das Handlimit prüft Defense für das bedrohte
+Zentralfort auch die verbleibende Kaufkraft. Sind nur Basisgeld, Ziehen,
+Einbau und Zugende angeboten, reserviert der Plan nach dem Ziehen noch
+einen Klick für die normale ICE-Installation. Die übrigen Klicks liefern
+höchstens das Geld aus dem aktuellen Basisangebot. Die Engine liefert mit
+`minimumCorpIceInstallCredits` eine Untergrenze am gewählten Fort. Sie teilt
+den Grundpreis mit der Ausführung, lässt Zuschläge weg und rechnet mögliche
+Rabatte zugunsten der Suche an. Selbst wenn das neue ICE kostenlos zu rezzen
+wäre, scheidet eine so unbezahlbare Platzierung als Zweck der Suche aus.
+Andere Finanzierungsangebote, unbekannte Preise und mehrstufige Einbauten
+erlauben diesen Ausschluss nicht. Eine erreichbare Untergrenze belegt weder
+die gezogene Karte noch deren Wirkung. Der native Grenzfall in
+`maintenance-fort-placement.native.test.ts` variiert einen Startcredit und
+prüft beide kontrollierten Fortsetzungen bis zur bezahlten Installation.
+
 Liegt für eine bereits installierte Agenda eine konkrete ICE-Suche vor,
 vergleicht Defense sie mit der aktuell angebotenen Vorbereitung einer
 inneren ICE-Reserve. Projekt, Schutzbedarf, Fort, Agenda und Zustandsversion
