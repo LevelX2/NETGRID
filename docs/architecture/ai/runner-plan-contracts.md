@@ -2558,6 +2558,19 @@ oder fehlender Behalten-Option bleibt die normale Einbauprüfung maßgeblich.
 Das ändert weder Punktwerte noch Prioritätsklassen. Erst nach dem Einbau
 entscheidet der aktuelle Runplan neu. Die native Gegenprobe in
 `reserve-workshop.native.test.ts` variiert das ICE vor dem Außenfort.
+
+Die Restbeträge `remainingAfterInstall` und `remainingAfterKeep` sind
+Finanzierungswerte der geprüften Route. Bei öffentlichen optionalen
+Begegnungsverstärkungen berücksichtigt `run-target/path.ts` auch Antworten,
+auf die die Korp später verzichten kann. Unter den geprüften Varianten
+geht eine blockierende Antwort vor, danach entscheidet der höhere
+`visibleBreakCost`. Dadurch kann sogar der Verzicht auf eine zusätzliche
+Subroutine maßgeblich sein, wenn ihre Aktivierung die ICE-Stärke senkt.
+Für einen Kostenvergleich zuerst dieselben Korp-Entscheidungen und
+Zahlungsquellen gegenüberstellen. Ein erst im Begegnungsfenster gewählter
+einmaliger Stärkebonus kann einen bezahlten Schub ersparen. Die Differenz
+zum tatsächlich verbleibenden Guthaben allein belegt keinen Rechenfehler.
+
 Eine Vorbereitung ohne Materialvorteil oder Verwendungszweck bleibt als
 `explicitly_nonproductive` beim Entwicklungsplan. Sie steht auch dann
 nicht zur Wahl, wenn kaum andere Pläne Fortschritt versprechen.
@@ -5776,6 +5789,28 @@ Ist die einzige Folge eines legalen Encounter-Endes
 ein Creditverlust mit anschließendem Run-Ende, verwirft der Run-Window-Owner
 einen gleich teuren oder teureren Zahlungsschritt ohne finanzierbaren
 Fortsetzungspfad. Der Vergleich gilt für dieses konkrete Encounter-Angebot.
+
+Für den sicheren Stärkebonus einer installierten Quelle stellt die Engine
+dem Runner im aktuellen Rig `runnerEncounterStrength` bereit. Die Angabe
+bindet Quelle, aktive Ziele, Betrag, Zustandsversion und gegebenenfalls Run.
+Sie setzt einen kostenlosen, garantierten Bonus für genau eine Begegnung
+voraus. Eine Würfelalternative zählt nicht zum gesicherten Betrag. Nach
+der Aktivierung entfällt die Quelle im laufenden Run auch bei einem
+erfolglosen Wurf. Eine zweite installierte Kopie bleibt separat verfügbar.
+
+Die gemeinsame Pfadprüfung vergleicht pro Quelle und sichtbarer Begegnung
+das Aufheben mit dem Einsatz auf einem passenden Icebreaker. Jeder Zweig
+bezahlt anschließend den gesamten Weg mit den regulären Zahlungsregeln.
+Nur der Begegnungswert des Ziels steigt. Die Kopie des Rigs im gewählten
+Zweig führt den Verbrauch auf dem Restweg fort. Das gilt auch beim Prüfen
+einer Zahlung vor einem weiteren ICE. Die aktuelle Begegnung bleibt an
+ihre wirklichen Aktionsangebote gebunden. Die Vorschau erzeugt weder eine
+Aktions-ID noch eine Vorentscheidung für einen späteren Zug.
+
+`runner-encounter-strength-path.native.test.ts` prüft den Angriff mit zwei
+Credits über zwei Mauern bis zum Diebstahl und Replay. Bei zwei nötigen
+Verstärkungen reicht eine Quelle nicht. Zwei Quellen finanzieren den Weg
+mit jeweils einer tatsächlichen Aktivierung.
 
 Öffentliche Upgrade-Aufpreise für Agenda-Diebstahl bewertet der Owner für
 den aktuellen Zugriff und für einen späteren Run getrennt. Quelleffekte,

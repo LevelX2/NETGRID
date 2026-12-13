@@ -1,5 +1,6 @@
 import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
 import { corpStartIncomeQuote } from "./corp-start-income-quote";
+import { runnerEncounterStrength } from "./runner-encounter-strength";
 import { quoteRunStartHostedCredits } from "../payment/run-scoped-hosted-credits";
 import {
   conditionalIcebreakerStrengthSourceIds,
@@ -220,6 +221,10 @@ function visibleKnownCardWithReferenceViewer(
     id,
     referenceViewer,
   );
+  const strengthSupport =
+    referenceViewer === "runner" && instance.controller === "runner"
+      ? runnerEncounterStrength(state, id)
+      : undefined;
   const runnerPaymentSupportAbilities = visibleRunnerPaymentSupportAbilities(
     state,
     id,
@@ -274,6 +279,7 @@ function visibleKnownCardWithReferenceViewer(
       ? { rezCost: definition.rezCost }
       : {}),
     ...(randomRunStrengthState ? { randomRunStrengthState } : {}),
+    ...(strengthSupport ? { runnerEncounterStrength: strengthSupport } : {}),
     ...(definition.baseLink !== undefined
       ? { baseLink: definition.baseLink }
       : {}),
