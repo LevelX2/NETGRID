@@ -28,7 +28,7 @@ describe("Load Regulator: canonical active CardSpec", () => {
       trashCost: 3,
       installCost: null,
     });
-    expect(view.subtypes).toEqual([]);
+    expect(view.subtypes).toEqual(["control_system"]);
     expect(spec.engine.unique).toBeUndefined();
     expect(spec.printings[0]).toMatchObject({
       printingId: "maintenance_window_pilot_004_pressure-valve",
