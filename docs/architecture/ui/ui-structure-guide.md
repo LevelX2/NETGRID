@@ -128,7 +128,8 @@ Der Wechsel der Fenstergröße schreibt keine Einstellungen zurück.
 Reihenfolge HQ, F&E, Archiv, numerisch sortierte Remotes. Die eigene Seite
 liegt unten. ICE 1 liegt am nächsten am Fort. Die Bildfläche dreht sich
 90° nach links, Positionsnummern, Menüs und Textkarten bleiben aufrecht.
-Die ICE-Nummer sitzt in beiden Sichten mittig am linken Kartenrand.
+Die ICE-Nummer sitzt in beiden Sichten rechts oben mit gleichem Überstand
+nach oben und rechts. Das Augensymbol für betrachtetes ICE steht darunter.
 So bleibt die Rez-Kostenangabe der gedrehten Karte links oben sichtbar.
 Die Fortreihe steht mittig, solange sie vollständig ins Fenster passt.
 Vor jedem Fortnamen steht das gemeinsame `ZoneIdentityIcon` des Forts.

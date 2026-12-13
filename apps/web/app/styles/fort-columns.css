@@ -215,9 +215,11 @@
 }
 /* The rotated ICE image has its rez cost in the upper left corner. */
 .fortColumns .iceLane .cardPositionBadge {
-  top: 50%;
-  left: 0;
-  transform: translate(max(-50%, -10px), -50%);
+  left: auto;
+  right: calc(-5px * var(--lane-card-scale, 1));
+}
+.fortColumns .iceLane .cardViewMarker {
+  top: calc(20px * var(--lane-card-scale, 1));
 }
 .fortColumns .iceLane .runPositionMarker {
   top: 4px;
