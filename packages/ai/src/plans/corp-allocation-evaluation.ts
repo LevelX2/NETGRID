@@ -159,6 +159,13 @@ export function validateCorpAllocationInput(input: CorpAllocationInput) {
     throw Error("corp_allocation:input_values");
 }
 
+// Defense's existing ordinary (P4 score against P5/P6 protection) rule.
+// Hard priorities, repeated access, opening and better HQ protection remain
+// outside the evaluator. This constant ordering is the control, not a label.
+export function ordinaryProtectionReference(): CorpAllocationValues {
+  return { central: 0, score: 1 };
+}
+
 // Synchronous comparison. Ties remain ties. No assignment, fallback or
 // evaluation of the same situation a second time in the turn search.
 export function evaluateCorpAllocation(

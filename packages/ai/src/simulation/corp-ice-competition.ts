@@ -169,6 +169,7 @@ export function inspectIceCompetition(
             project: w.project,
             centralAction: z.actionId,
             remoteAction: w.actionId,
+            need: w.need,
             chosen,
             reason: reason(),
           };

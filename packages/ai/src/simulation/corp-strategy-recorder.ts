@@ -6,6 +6,7 @@ import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
 import type { CorpPositionFeatures } from "./corp-position-features";
 import type { CorpStudyBatch } from "./corp-agenda-recorder";
 import type { AiSimulationSummary } from "./ai-simulation-summary";
+import { traceAllocationOrders } from "./corp-allocation-audit";
 import { corpAllocationRequests } from "./corp-allocation-requests";
 import { corpPlanOffers } from "./corp-plan-offers";
 import { traceCorpCreditUses } from "./corp-credit-uses";
@@ -335,7 +336,8 @@ export function createCorpStrategyRecorder(
         completeFrame(frame, frames[i - 1], study, i),
       );
       return {
-        schema: "corp-strategy-v4" as const,
+        schema: "corp-strategy-v5" as const,
+        allocations: traceAllocationOrders(windows, study.agendaWindows),
         offerDeck,
         preparation,
         study,

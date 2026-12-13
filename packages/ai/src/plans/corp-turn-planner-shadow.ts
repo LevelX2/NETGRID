@@ -1,5 +1,8 @@
 import { observeStrategySearch } from "./corp-strategy-probe";
-import { observeScoreSiteCosts } from "./corp-score-site-costs";
+import {
+  compareScoreSites,
+  observeScoreSiteCosts,
+} from "./corp-score-site-costs";
 import { observeCorpAdmission } from "./corp-resource-probe";
 import { corpFundingOrder, type CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
@@ -601,8 +604,14 @@ export function prepareCorpTurnPlanner(params: {
     moduleSelectedActionId: params.runtimeResult.route.head.actionId,
     moduleSelectedPlanInstanceId: params.runtimeResult.route.planInstanceId,
   });
+  const comparedSites = compareScoreSites(
+    input,
+    offers,
+    domain?.remoteProjects ?? [],
+    domain?.scoreProjects ?? [],
+  );
   const scoreSites = params.agendaProbe?.strategy
-    ? observeScoreSiteCosts(input, offers)
+    ? observeScoreSiteCosts(input, offers, comparedSites)
     : undefined;
   function currentStepSearch(candidateId: string): TurnRemainderSearchResult {
     return searchDeterministicRemainderTurnPlans({
@@ -687,6 +696,11 @@ export function prepareCorpTurnPlanner(params: {
         !(
           centralOptions.has(liveHead.candidateId) &&
           centralOptions.has(selectedSearchHead.candidateId)
+        ) &&
+        !(
+          comparedSites.has(liveHead.candidateId) &&
+          comparedSites.get(liveHead.candidateId) ===
+            comparedSites.get(selectedSearchHead.candidateId)
         ) &&
         (samePlanStepOwner(liveHead, selectedSearchHead) ||
           (liveHeadOffer.continuationScope === "same_root" &&
