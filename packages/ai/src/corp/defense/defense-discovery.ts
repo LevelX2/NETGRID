@@ -1,4 +1,5 @@
 import { corpStrengthCounterTransferSignal } from "./strength-counter-transfer";
+import { observeCorpAllocationOffers } from "./corp-allocation-offers";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpScoreHasCurrentContestedInstallAdmission } from "../score/score-agenda-window-comparison";
 import { corpFortSupportRezPreparationSignals } from "./fort-support-rez-preparation";
@@ -1085,6 +1086,14 @@ export function buildCorpDefenseProtectionSignals({
         scan.fundingGap,
       );
     }
+    resources.beforeSelection(
+      observeCorpAllocationOffers(
+        input,
+        candidates,
+        centralDefenseAllocation,
+        scoreProtectionRouteScans,
+      ),
+    );
   }
   const hasResidentScoreProtectionProject = scoreProtectionProjects.some(
     (project) =>
