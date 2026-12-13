@@ -23,7 +23,7 @@ const runner = standardSnapshot("standard_runner_trq07_a5_1");
 const corpDeck = buildEngineDeck(corp);
 const runnerDeck = buildEngineDeck(runner);
 
-// Native AI simulation at 298e4c983. Only the lead-in is scripted. Replaying
+// Native prefixes from 298e4c983 and, for seed 7, 0b6457a9a. Replaying
 // commands keeps the position stable even when earlier AI decisions change.
 export function panzerPosition(
   prefix: PanzerPrefix,

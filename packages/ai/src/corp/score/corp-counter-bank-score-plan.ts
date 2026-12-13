@@ -761,13 +761,37 @@ export function corpCounterBankInvestmentSourceIds(
   );
 }
 
-function counterBankTargetFromKnownDeck(
-  input: AiDecisionInput,
-): number | undefined {
-  const visibleHqRequirements = input.playerView.own.gripOrHq
-    .map(agendaAdvancementRequirement)
-    .filter((value): value is number => value !== undefined);
-  const deckRequirements = (
+// A search can use an already prepared bank. Budget for every agenda in
+// the list, but never promise a future installation before seeing the draw.
+export function hasPreparedTransferForSearch(input: AiDecisionInput) {
+  const requirements = deckAgendaRequirements(input);
+  if (!requirements.length) return false;
+  const target = Math.max(...requirements);
+  return installedCounterBanks(input).some(({ card, quote, serverId }) => {
+    if (
+      quote.advancementCounters <
+        Math.max(target, quote.transfer.minimumSourceCounters) ||
+      input.playerView.own.clicks < 2 + quote.transfer.actionCost ||
+      !counterBankRemoteIsSecure(input, serverId)
+    )
+      return false;
+    if (card.rezzed) return true;
+    const rez = exactCounterBankRezAction(input, card.instanceId);
+    return (
+      !!rez &&
+      actionCreditCost(rez) === 0 &&
+      actionClickCost(rez) === 0 &&
+      !rez.choiceRequirements?.length &&
+      !rez.targetRequirements.length &&
+      rez.costs.every((cost) =>
+        Object.keys(cost).every((key) => key === "credits" || key === "clicks"),
+      )
+    );
+  });
+}
+
+function deckAgendaRequirements(input: AiDecisionInput) {
+  return (
     (input as AiDecisionInputWithDeckCapabilities).ownDeckSnapshot?.cards ?? []
   ).flatMap((entry) => {
     if (entry.quantity <= 0) return [];
@@ -781,8 +805,18 @@ function counterBankTargetFromKnownDeck(
       ? [requirement]
       : [];
   });
+}
+
+function counterBankTargetFromKnownDeck(
+  input: AiDecisionInput,
+): number | undefined {
+  const visibleHqRequirements = input.playerView.own.gripOrHq
+    .map(agendaAdvancementRequirement)
+    .filter((value): value is number => value !== undefined);
   const requirements =
-    visibleHqRequirements.length > 0 ? visibleHqRequirements : deckRequirements;
+    visibleHqRequirements.length > 0
+      ? visibleHqRequirements
+      : deckAgendaRequirements(input);
   return requirements.length > 0 ? Math.min(...requirements) : undefined;
 }
 

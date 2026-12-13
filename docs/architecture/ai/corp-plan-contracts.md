@@ -6146,6 +6146,21 @@ diesem Zug nicht schließt und die Raten zwei weitere Züge lang jeden
 Zuwachs binden. Konkrete Entwicklung und Einnahmen bleiben eigenständige
 Aktionen ihrer bisherigen Pläne.
 
+Bei bereits ungedeckten Raten prüft die Korp auch, ob das Guthaben nach
+Teilzahlungen zwischen zwei Beträgen pendelt. Dazu müssen mindestens zwei
+Verträge über beide Zahlungen hinaus bestehen. Maßgeblich sind die
+einzeln zahlbaren Raten und der Restbetrag nach jeder Zahlung. Eine
+erreichbare Finanzierung und akute Verlustabwehr bleiben erhalten.
+
+Ist ein geschützter Vorrat an übertragbaren Zählern bereits für jede
+Agenda der Liste ausreichend, kann die Korp einmal gezielt nachziehen.
+Das gilt nur ohne Agenda und ohne gebundene Zentralreserve, wenn der
+Suchklick gegenüber Einzelcredits keine weitere Rate kostet. Für Einbau
+und Übertragung müssen noch genug Aktionen bleiben. Nach dem Ziehen
+prüfen die Pläne die tatsächlich gezogene Karte und die verfügbaren
+Aktionen erneut. Ein Suchzug mit anschließendem Sparen darf sich nicht
+direkt wiederholen.
+
 Ein früherer Zugriff allein rechtfertigt keinen weiteren Mietkauf, wenn
 die Zentrale aktuell weder bedroht ist noch einen erwarteten
 Agendaverlust aufweist. Würden die Raten sämtliche dauerhaften Credits
