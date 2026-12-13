@@ -11885,7 +11885,7 @@
     },
     {
       "standardDeckId": "standard_runner_umweg_uebers_archiv",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "active",
       "name": "Umweg übers Archiv",
       "side": "runner",
@@ -11898,6 +11898,10 @@
         {
           "cardId": 668,
           "quantity": 4
+        },
+        {
+          "cardId": 689,
+          "quantity": 2
         },
         {
           "cardId": 698,
@@ -11913,15 +11917,15 @@
         },
         {
           "cardId": 712,
-          "quantity": 4
+          "quantity": 3
         },
         {
           "cardId": 718,
-          "quantity": 5
+          "quantity": 4
         },
         {
           "cardId": 719,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1217,
@@ -11949,22 +11953,26 @@
         },
         {
           "cardId": 1240,
-          "quantity": 4
+          "quantity": 3
         },
         {
           "cardId": 1244,
+          "quantity": 2
+        },
+        {
+          "cardId": 1257,
           "quantity": 2
         }
       ],
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_runner_umweg_uebers_archiv",
-        "sourceDeckVersion": "1.0.0"
+        "sourceDeckVersion": "1.1.0"
       }
     },
     {
       "standardDeckId": "standard_runner_restwert_express",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "active",
       "name": "Restwert-Express",
       "side": "runner",
@@ -11984,15 +11992,15 @@
         },
         {
           "cardId": 712,
-          "quantity": 4
+          "quantity": 3
+        },
+        {
+          "cardId": 714,
+          "quantity": 2
         },
         {
           "cardId": 718,
-          "quantity": 5
-        },
-        {
-          "cardId": 731,
-          "quantity": 1
+          "quantity": 4
         },
         {
           "cardId": 733,
@@ -12008,11 +12016,11 @@
         },
         {
           "cardId": 1225,
-          "quantity": 4
+          "quantity": 3
         },
         {
           "cardId": 1236,
-          "quantity": 5
+          "quantity": 4
         },
         {
           "cardId": 1237,
@@ -12020,7 +12028,7 @@
         },
         {
           "cardId": 1238,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1240,
@@ -12033,17 +12041,25 @@
         {
           "cardId": 1247,
           "quantity": 2
+        },
+        {
+          "cardId": 1255,
+          "quantity": 2
+        },
+        {
+          "cardId": 1256,
+          "quantity": 2
         }
       ],
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_runner_restwert_express",
-        "sourceDeckVersion": "1.0.0"
+        "sourceDeckVersion": "1.1.0"
       }
     },
     {
       "standardDeckId": "standard_corp_noch_eine_tuer",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "active",
       "name": "Noch eine Tür",
       "side": "corp",
@@ -12053,10 +12069,6 @@
       "formatProfileId": "revised_constructed",
       "formatProfileVersion": "classic-2026-12-06",
       "cards": [
-        {
-          "cardId": 635,
-          "quantity": 2
-        },
         {
           "cardId": 656,
           "quantity": 3
@@ -12083,11 +12095,11 @@
         },
         {
           "cardId": 704,
-          "quantity": 4
+          "quantity": 3
         },
         {
           "cardId": 705,
-          "quantity": 2
+          "quantity": 3
         },
         {
           "cardId": 1223,
@@ -12103,7 +12115,7 @@
         },
         {
           "cardId": 1230,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1233,
@@ -12111,7 +12123,7 @@
         },
         {
           "cardId": 1235,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1243,
@@ -12120,17 +12132,25 @@
         {
           "cardId": 1245,
           "quantity": 3
+        },
+        {
+          "cardId": 1253,
+          "quantity": 2
+        },
+        {
+          "cardId": 1254,
+          "quantity": 2
         }
       ],
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_corp_noch_eine_tuer",
-        "sourceDeckVersion": "1.0.0"
+        "sourceDeckVersion": "1.1.0"
       }
     },
     {
       "standardDeckId": "standard_corp_zoll_oder_zunder",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "active",
       "name": "Zoll oder Zunder",
       "side": "corp",
@@ -12150,11 +12170,11 @@
         },
         {
           "cardId": 658,
-          "quantity": 2
+          "quantity": 3
         },
         {
           "cardId": 690,
-          "quantity": 3
+          "quantity": 2
         },
         {
           "cardId": 703,
@@ -12190,7 +12210,7 @@
         },
         {
           "cardId": 729,
-          "quantity": 4
+          "quantity": 3
         },
         {
           "cardId": 1218,
@@ -12198,7 +12218,7 @@
         },
         {
           "cardId": 1234,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1239,
@@ -12207,12 +12227,16 @@
         {
           "cardId": 1241,
           "quantity": 3
+        },
+        {
+          "cardId": 1252,
+          "quantity": 2
         }
       ],
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_corp_zoll_oder_zunder",
-        "sourceDeckVersion": "1.0.0"
+        "sourceDeckVersion": "1.1.0"
       }
     },
     {
