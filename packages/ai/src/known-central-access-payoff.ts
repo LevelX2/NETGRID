@@ -1227,6 +1227,7 @@ function recentRunnerDeclinedKnownRdTopTrash(
   if ((input.playerView.stateVersion ?? 0) - eventVersion(accessEvent) > 12)
     return false;
   let declined = false;
+  let sameRun = true;
   for (const event of history.slice(accessIndex + 1)) {
     const actionType = publicActionType(event);
     const actor = publicActor(event);
@@ -1241,7 +1242,19 @@ function recentRunnerDeclinedKnownRdTopTrash(
         continue;
       }
     }
-    if (eventRefreshesRdTop(event)) return false;
+    // A multiaccess can remove a deeper card while the declined top
+    // remains in place. The caller has already checked top freshness.
+    if (runStartServerIdFromEvent(event)) sameRun = false;
+    const deeperRemoval =
+      sameRun &&
+      declined &&
+      actor === "runner" &&
+      accessEvent.publicPayload.accessIndex === 0 &&
+      eventServerId(event) === "rd" &&
+      (actionType === "steal_agenda" || actionType === "trash_accessed_card") &&
+      typeof event.publicPayload.accessIndex === "number" &&
+      event.publicPayload.accessIndex > 0;
+    if (eventRefreshesRdTop(event) && !deeperRemoval) return false;
     if (
       actor === "runner" &&
       (actionType === "gain_credit" ||

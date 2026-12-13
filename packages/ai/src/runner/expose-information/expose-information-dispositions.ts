@@ -32,7 +32,9 @@ export function runnerExposeInformationActionDispositions(
         add(
           actionId,
           "runner.expose_information",
-          "runner_expose_information_deferred_no_unknown_target",
+          signal.archivesInspection
+            ? "runner_archives_inspection_not_prepared"
+            : "runner_expose_information_deferred_no_unknown_target",
         );
       }
     }
