@@ -572,3 +572,88 @@ it.each([false, true])(
     expect(replay.actualFinalStateHash).toBe(hashState(next));
   },
 );
+
+it("clears HQ with a positional upgrade but keeps central ICE funding until its rez is affordable", () => {
+  const { state, builder } = fixture(reserveDeck);
+  state.corp.clicks = 3;
+  builder
+    .withCorpCredits(7)
+    .withRunnerCredits(17)
+    .withRezzedCorpIceOnServer("hq", 704)
+    .withCorpIceOnServer("hq", 703)
+    .withCorpIceOnServer("rd", 635)
+    .withRunnerProgramInstalled(710)
+    .withRunnerProgramInstalled(712)
+    .withRunnerProgramInstalled(1225);
+  state.runner.memoryUsed = 3;
+  for (const id of [656, 688, 688, 1235, 688, 697])
+    moveCorpCardCopyToHq(state, id);
+  expect(validateGameState(state).ok).toBe(true);
+  const first = choose(state, reserveDeck);
+  const plan = first.decision.decisionDebug!.planFirstDecision!;
+  expect(plan.selectedPlan?.evidenceCodes).toContain(
+    "corp_positional_support_deferred_rez:hq",
+  );
+  expect(plan.selectedPlan?.moduleId).toBe("corp.defend_servers");
+  expect(plan.selectedStep?.planInstanceId).toBe(plan.selectedPlan?.instanceId);
+  expect(plan.route).toMatchObject({
+    actionId: first.action.actionId,
+    stateVersion: state.stateVersion,
+  });
+  expect(first.action).toMatchObject({
+    type: "install_card",
+    payload: { serverId: "hq" },
+  });
+  const id = first.action.source;
+  expect(first.next.cardInstances[id]).toMatchObject({
+    definitionId: 1235,
+    rezzed: false,
+  });
+  expect(first.next.corp.hq).toHaveLength(5);
+  expect(first.next.corp.credits).toBe(7);
+  const hold = choose(first.next, reserveDeck);
+  expect(
+    hold.input.legalActions.some(
+      (a) => a.type === "rez_card" && a.source === id,
+    ),
+  ).toBe(true);
+  expect(hold.next.cardInstances[id]!.rezzed).toBe(false);
+  const replay = replayEvents(
+    state,
+    hold.next.eventLog.slice(state.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(hold.next));
+  resetResidentPlanPortfolioMemory();
+  const funded = structuredClone(first.next);
+  funded.corp.credits = 9;
+  expect(choose(funded, reserveDeck).next.cardInstances[id]!.rezzed).toBe(
+    false,
+  );
+  resetResidentPlanPortfolioMemory();
+  funded.corp.credits = 10;
+  const rez = choose(funded, reserveDeck);
+  expect(rez.action).toMatchObject({ type: "rez_card", source: id });
+  expect(rez.next.corp.credits).toBe(8);
+  expect(rez.next.cardInstances[id]!.rezzed).toBe(true);
+  const paid = replayEvents(
+    funded,
+    rez.next.eventLog.slice(funded.eventLog.length),
+  );
+  expect(paid.ok).toBe(true);
+  expect(paid.actualFinalStateHash).toBe(hashState(rez.next));
+  resetResidentPlanPortfolioMemory();
+  const noOverflow = structuredClone(state);
+  RealEngineFixtureBuilder.forState(noOverflow).withCorpHqSize(5);
+  expect(noOverflow.corp.hq).toContain(id);
+  const control = choose(noOverflow, reserveDeck);
+  expect(
+    control.input.legalActions.some(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === id &&
+        a.payload?.serverId === "hq",
+    ),
+  ).toBe(true);
+  expect(control.next.cardInstances[id]!.zone.zone).toBe("hq");
+});
