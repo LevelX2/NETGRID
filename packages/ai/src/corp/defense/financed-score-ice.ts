@@ -85,8 +85,8 @@ function fundedFirstLayer(
   input: AiDecisionInput,
   action: LegalAction,
   reserve: number,
+  serverId: "new_remote" | "hq" | "rd",
 ) {
-  const serverId = "new_remote";
   const view = input.playerView,
     own = view.own;
   if (
@@ -143,7 +143,7 @@ export function hasFinancedOpeningStop(
   if (view.own.clicks < 3 || !financedOpeningMaterial(input)) return false;
   return input.legalActions.some((action) => {
     if (action.type === "install_card")
-      return fundedFirstLayer(input, action, reserve + 3);
+      return fundedFirstLayer(input, action, reserve + 3, "new_remote");
     if (
       action.type !== "play_operation" ||
       !action.source ||
@@ -185,8 +185,8 @@ export function hasFinancedOpeningStop(
   });
 }
 
-// With two clicks left install the first layer, but keep the contract until
-// there is an agenda. Starting rent on an empty fort drains the score budget.
+// With two clicks left, an exposed central can use the contract now.
+// Preparing a vacant remote must not start rent before there is an agenda.
 function stageOpeningFort(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
@@ -208,10 +208,12 @@ function stageOpeningFort(
     !financedOpeningMaterial(input)
   )
     return;
-  // A missed draw gives us no agenda to defend. Keep the last ICE in
-  // HQ so that the next installation can still answer central pressure.
+  // Until a score target is known, leave one ICE available for the other fort.
+  const hasAgenda = own.gripOrHq.some(
+    (card) => card.known && card.type === "agenda",
+  );
   if (
-    !own.gripOrHq.some((card) => card.known && card.type === "agenda") &&
+    !hasAgenda &&
     own.gripOrHq.filter((card) => card.known && card.type === "ice").length < 2
   )
     return;
@@ -226,26 +228,50 @@ function stageOpeningFort(
   const action = input.legalActions.find(
     (a) => a.actionId === candidate.actionId,
   );
-  if (
-    !action ||
-    !fundedFirstLayer(
-      input,
-      action,
-      corpFundedCentralProtectionReserve(input) + 3,
+  if (!action || !action.source) return;
+  const reserve = corpFundedCentralProtectionReserve(input) + 3;
+  const central = allocation.selectedServerId;
+  const exposed = allocation.evidence[central];
+  // For the same ICE, compare the gain at the pressured central with an
+  // empty remote. A future agenda cannot be counted as current exposure.
+  const protectCentral =
+    !hasAgenda &&
+    exposed.expectedAgendaLoss.numerator > 0 &&
+    exposed.recentSuccessfulAccessRunnerTurns > 0 &&
+    exposed.installedIceCount === 0 &&
+    servers.some((s) => s.id === central && !s.ice.length && !s.root.length);
+  const serverId = action.payload?.serverId;
+  if (serverId === "new_remote") {
+    if (!fundedFirstLayer(input, action, reserve, serverId)) return;
+    if (
+      protectCentral &&
+      input.legalActions.some(
+        (other) =>
+          other.source === action.source &&
+          fundedFirstLayer(input, other, reserve, central),
+      )
     )
+      return;
+  } else if (
+    !protectCentral ||
+    serverId !== central ||
+    !fundedFirstLayer(input, action, reserve, serverId)
   )
     return;
   return {
     kind: "generic",
     phase: "install_defense_support",
     defenseId: `financed-fort:${candidate.actionId}`,
-    serverId: "new_remote",
+    serverId,
     sourceDefinitionIds: [candidate.sourceDefinitionId],
     actionIds: [candidate.actionId],
     immediateInstallSupport: true,
     urgent: false,
     value: 13,
-    evidenceCode: `corp_financed_opening_remote:${candidate.actionId}`,
+    evidenceCode:
+      serverId === central
+        ? `corp_financed_opening_central:${central}:${candidate.actionId}`
+        : `corp_financed_opening_remote:${candidate.actionId}`,
   };
 }
 

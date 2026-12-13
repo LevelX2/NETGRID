@@ -1,4 +1,6 @@
 import { afterEach, expect, it } from "vitest";
+import { getLegalActions } from "@netgrid/engine";
+import { nativeStep } from "../evaluation/decision-checkpoints/terminal-score-horizon.native.test-support";
 import { buildEngineDeck } from "@netgrid/decks";
 import { standardSnapshot } from "./rd-express.test-support";
 import { simulateAiGame } from "../simulation";
@@ -11,7 +13,9 @@ import {
 } from "../runtime/ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { searchForOpeningAgenda } from "../corp/score/score-start-draw-need";
-import { currentCorpPlaybook } from "../corp-deck-playbook";
+import { allocateCorpCentralDefenseFromAiFacts } from "../corp/defense/corp-central-defense-facts-adapter";
+import { vacantFortStopCost } from "../corp/defense/corp-server-protection-reserve";
+import { currentCorpPlaybook, termBudget } from "../corp-deck-playbook";
 
 afterEach(() => resetResidentPlanPortfolioMemory());
 
@@ -232,4 +236,96 @@ it("keeps the only ICE mobile after a miss and stops exploratory draws once the 
   ).toBe(true);
   expect(searchForOpeningAgenda(afterSteal.input, 0)).toBe(false);
   expectRoute(afterSteal, "corp.economy", "gain_credit");
+});
+
+it("finances an exposed central after a missed search instead of preparing an empty fort", () => {
+  const turns = opening(24, 27);
+  const step = turns.find(
+    (s) =>
+      s.input.playerView.turnSerial === 2 &&
+      s.input.playerView.own.clicks === 2 &&
+      s.input.playerView.timingPoint === "corp_action.main",
+  )!;
+  const { input, legalAction } = step;
+  const alloc = allocateCorpCentralDefenseFromAiFacts({ input });
+  expect(input.playerView.own.gripOrHq.some((c) => c.type === "agenda")).toBe(
+    false,
+  );
+  expect(
+    input.legalActions.some(
+      (a) =>
+        a.source === legalAction.source && a.payload?.serverId === "new_remote",
+    ),
+  ).toBe(true);
+  expect(alloc).toMatchObject({
+    status: "known",
+    selectedServerId: "rd",
+    evidence: { rd: { recentSuccessfulAccessRunnerTurns: 1 } },
+  });
+  expectRoute(step, defense, "install_card");
+  expect(legalAction.payload?.serverId).toBe("rd");
+  const operation = turns[turns.indexOf(step) + 1]!;
+  expectRoute(operation, defense, "play_operation");
+  expect(operation.legalAction.payload?.targetCardId).toBe(legalAction.source);
+  const after = turns[turns.indexOf(step) + 2]!.input;
+  expect(
+    after.playerView.servers.find((s) => s.id === "rd")?.ice[0],
+  ).toMatchObject({
+    instanceId: legalAction.source,
+    rezzed: true,
+    counters: { term: 17 },
+  });
+  expect(after.playerView.own.clicks).toBe(0);
+  expect(termBudget(after, after.playerView.own.credits)).toMatchObject({
+    contracts: 1,
+    due: 2,
+    creditsAfter: 4,
+    covered: true,
+  });
+  expect(
+    vacantFortStopCost(
+      after,
+      after.playerView.servers.find((s) => s.id === "rd")!,
+      0,
+    ),
+  ).toBe(0);
+});
+
+it("preserves development credits when a legal central contract would leave just two", () => {
+  const turn = opening(24, 25);
+  const before = turn.find(
+    (c) =>
+      c.input.playerView.turnSerial === 2 &&
+      c.input.playerView.timingPoint === "corp_action.main" &&
+      c.input.playerView.own.clicks === 2,
+  )!;
+  const state = structuredClone(before.stateBefore);
+  state.corp.credits = 4;
+  const base: AiDecisionInputWithDeckCapabilities = before.input;
+  resetResidentPlanPortfolioMemory();
+  const input = buildAiDecisionInput(state, "corp", {
+    difficulty: base.difficulty,
+    ownDeckSnapshot: base.ownDeckSnapshot!,
+  });
+  const install = input.legalActions.find(
+    (a) =>
+      a.source === before.legalAction.source && a.payload?.serverId === "rd",
+  )!;
+  const installed = nativeStep(state, install);
+  const operation = getLegalActions(installed, "corp").find(
+    (a) =>
+      a.type === "play_operation" && a.payload?.targetCardId === install.source,
+  )!;
+  const leased = buildAiDecisionInput(
+    nativeStep(installed, operation),
+    "corp",
+    { difficulty: base.difficulty, ownDeckSnapshot: base.ownDeckSnapshot! },
+  );
+  expect(termBudget(leased, leased.playerView.own.credits).creditsAfter).toBe(
+    2,
+  );
+  const decision = chooseAiAction(input);
+  expect(
+    input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
+  ).toBe("gain_credit");
 });
