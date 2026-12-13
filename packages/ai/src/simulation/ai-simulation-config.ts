@@ -14,6 +14,7 @@ import type {
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
 import type { AiDecisionRuntimeOptions } from "../runtime/choose-ai-action";
 import type { SimulationControllerMode } from "./simulation-types";
+import type { CorpPositionBatch } from "./corp-position-recorder";
 
 export type AiSimulationDecisionCheckpointCapture = {
   seed: string;
@@ -48,6 +49,8 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Private local research only. Once per checked run, never in the simulation summary. */
+  corpPositionCapture?: (batch: CorpPositionBatch) => void;
   /** Match setting, independent of any deck preference. */
   rulesFormatId?: RulesFormatId;
   /** Complete private sources for curated simulation runs. */

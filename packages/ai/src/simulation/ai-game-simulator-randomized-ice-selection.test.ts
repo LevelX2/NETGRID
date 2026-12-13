@@ -78,9 +78,13 @@ describe("AI game simulator Engine-randomized decisions", () => {
       corpFutureRunIceDiagnosticsForSimulationAction: () => ({}),
       qualityTagsForAction: () => [],
     });
+    const capturedIndices: number[] = [];
     const result = simulator.simulateAiGame({
       seed: "turn-plan-simulation",
       maxActions: 12,
+      corpPositionCapture(batch) {
+        capturedIndices.push(...batch.positions.map((row) => row.actionIndex));
+      },
     });
     expect(selections).toBe(1);
     expect(result.errors).toEqual([]);
@@ -90,6 +94,9 @@ describe("AI game simulator Engine-randomized decisions", () => {
     );
     expect(["gain_credit", "draw_card"]).toContain(randomizedEntry?.actionType);
     expect(randomizedEntry?.side).toBe("corp");
+    expect(capturedIndices).toContain(
+      result.actionSequence.indexOf(randomizedEntry!),
+    );
   });
 
   it("binds Punish route quotes to the current simulation state and overrides foreign callbacks", () => {

@@ -6,6 +6,7 @@ export type {
   AiMatchProgressionProfileComparison,
 } from "./simulation/ai-match-progression-types";
 export type { AiSimulationConfig } from "./simulation/ai-simulation-config";
+export type { CorpPositionBatch } from "./simulation/corp-position-recorder";
 export type {
   AiSimulationSummary,
   AiSimulationTerminationKind,
