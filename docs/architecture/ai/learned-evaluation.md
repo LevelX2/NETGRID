@@ -26,7 +26,7 @@ Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 | [0. Bestand und Versuchsplan](#0-bestand-und-versuchsplan) | Verwendbare Quellen, feste Vergleichsbedingungen | Der Versuch ist mit heutigen Decks reproduzierbar. |
 | [1. Sichere Erfassung](#1-sichere-erfassung) | Geprüfte Merkmale unmittelbar vor der Wahl | Die Erfassung ist vollständig und verändert keine Entscheidung. |
 | [2. Pilotserie](#2-pilotserie) | Deckvorbereitung, strategische Wahlfenster und Kosten an 40 Starts | Wir kennen die erste beeinflussbare Abwägung und ihre Reichweite. |
-| [2d. Gemeinsame Schnittstelle](#2d-gemeinsame-schnittstelle) | Gebundene Alternativen und ein einheitliches Bewertungsformat | Zwei tatsächlich wählbare Verwendungen sind vor der Bindung sichtbar. |
+| [2d. Gemeinsame Schnittstelle](#2d-gemeinsame-schnittstelle) | Planangebote, gemeinsame Bewertung und verbindliche Ausführung | Für zwei wählbare Verwendungen sind Alternativen, Kombinationen und Auftrag bis zum Vollzug belegt. |
 | [2e. Deterministische Bewertung](#2e-deterministische-bewertung) | Erklärbare Gewichtung im bestehenden Planer | Nur freie Prioritäten ändern sich, die Ausführung ist nachgewiesen. |
 | [2f. Gezielte Verbesserung](#2f-gezielte-verbesserung) | Kontrollierte Fortsetzungen und freie Entwicklungspartien | Die Regel ist für den unabhängigen Vergleich festgeschrieben. |
 | [2g. Klassischer Vergleich](#2g-klassischer-vergleich) | Freie Partien gegen die bisherige Corp als Vergleichswert | Die beste geprüfte klassische Fassung steht fest. |
@@ -43,7 +43,9 @@ verbindet der Simulator die Deckvorbereitung mit der tatsächlich gewählten
 Absicht, dem beobachteten Runner und dem ausgeführten Plan. Die ersten
 [Ausschlüsse bei der Zuteilung](corp-strategy-analysis.md#wo-alternativen-bei-der-zuteilung-entfallen)
 sind belegt. Die Häufigkeit frei beeinflussbarer Entscheidungen bleibt offen.
-Phase 2d hat im Simulator begonnen. Die neue Messung steht bei 0 von
+Der erste Vertrag für 2d.1 ist im Simulator erprobt. Die
+[Untersuchung aller zehn Corp-Module](corp-plan-decisions.md) aus 2d.2
+ist abgeschlossen. Als Nächstes folgt 2d.3. Die neue Messung steht bei 0 von
 40 Starts. Vor einer Verhaltensänderung die Reichweite der Schnittstelle
 an der unveränderten Referenz ermitteln. Die bisherigen acht Partien und
 die vier technischen Startfolgen aus 2c bleiben getrennt. 9–40 ruhen.
@@ -383,6 +385,17 @@ Deckfamilien Gegenproben für Schritt 4 budgetieren.
 
 ### 2d. Gemeinsame Schnittstelle
 
+Die vorhandene [Zugplanung](turn-campaign-planner.md#22-planungs-heads-vor-der-executor-auswahl)
+vergleicht Beiträge der Fachmodule. Wir erweitern diese Abwägung an
+der Stelle, an der die konkurrierenden Verwendungen noch zugänglich sind.
+Jede strategische Wahl hat genau eine zuständige Stelle. Die Fachmodule
+ermitteln Kosten, Wirkung, Fristen und ausführbare Varianten. Die
+gemeinsame Planung bewertet die Folgen für alle beteiligten Vorhaben.
+Eine spätere lokale Wahl darf den erteilten Auftrag nur innerhalb
+ausdrücklich offener Spielräume konkretisieren.
+
+#### 2d.1. Gemeinsames Bewertungsformat
+
 **Erster Umfang.** Die gleiche ICE-Kopie kann entweder eine gefährdete
 Zentrale (Z) oder ein konkretes Wertungsprojekt (W) schützen. Geld, auch
 zweckgebundene Credits, Installationsklicks und nötige Reserven gehören
@@ -417,6 +430,62 @@ mit offenem HQ oder offener F&E wurde jeweils ein Paar sichtbar, bevor
 die höhere Priorität der Zentrale entschied. Bei sieben Credits und
 offenem HQ blieben zwei Agenden für dieselbe ICE-Kopie unterscheidbar.
 Diese Varianten zählen weder als freie Entscheidungen noch als Partien.
+
+#### 2d.2. Entscheidungen der Planmodule
+
+Die [Bestandsaufnahme](corp-plan-decisions.md) erfasst vier Kernmodule,
+fünf taktische Module und den Zugabschluss. Die größten frühen
+Einschränkungen für die Pilotfrage liegen in der Auswahl des Wertungsorts,
+des Schutzprojekts und der Verteidigungsgruppe. Ein Geldklick kann in
+der Suche mehreren Zielen dienen. Die Ausführung einer bereits gebundenen
+Bestrafungsfolge sowie der Zugabschluss benötigen keine erneute
+Zielauswahl. Vorhandene Bindungen und P0–P3 bleiben im Versuch geschützt.
+
+#### 2d.3. Strategisch unterschiedliche Angebote
+
+Zuerst Wertung, Wertungsfort, Verteidigung und Finanzierung gemeinsam
+betrachten. Pro Alternative Ziel, nächsten erreichbaren Meilenstein,
+Frist, benötigte Mittel samt Zeitpunkt, Restreserve, Risiko, offene
+Annahmen, konkurrierende Verwendung und Ausführungszuständigkeit erfassen.
+Den konkreten ersten Schritt intern belegen. Eine benötigte Unterstützung
+bleibt an ihren Auftrag gebunden. Vor und nach einer Vorauswahl festhalten,
+welche Variante warum entfällt. Alle nicht gegenseitig unterlegenen
+Varianten mit unterschiedlichen Folgen erhalten. Keine pauschale Grenze
+von einem Vorschlag pro Modul. Die [Regeln zur Dominanz](turn-campaign-planner.md#28-dominanz)
+gelten auch für gleich aussehende erste Aktionen.
+
+#### 2d.4. Einzelwege und Kombinationen
+
+Den vorhandenen Planer eine günstige Verteidigung mit anschließender
+Wertung gegen einen stärkeren Schutz mit vertagter Wertung prüfen lassen.
+Klicks, Geld, zweckgebundene Mittel, Plätze, ICE-Kopien und spätere
+Rezreserven entlang der Folge nur einmal verwenden. Nach jedem Schritt
+neue Kosten und Wirkung belegen. Gelingt beides rechtzeitig, liegt kein
+erzwungener Konflikt Z gegen W vor. Weitere Prüfungen zu Ziehen,
+Bluff, Viren und Bestrafung als eigene Aufgaben auswerten. Das erste
+Z/W-Wertepaar ordnet keine beliebige Menge von Plänen.
+
+#### 2d.5. Auftrag und Ausführung
+
+Über bestehende Planinstanz, Bedarf, Meilenstein und Bindung das Ziel,
+die zugesagte Wirkung, den zulässigen Aufwand, geschützte Reserven,
+Frist, festgelegte Schritte und verbleibende Freiheit dokumentieren.
+Der Planer wählt die Kombination einmal. Das Fachmodul bindet die Route
+und prüft sie vor der Ausführung erneut. Eine festgelegte Aktion,
+Quelle oder Zielbindung bleibt exakt. Verändert eine Variante die
+Zusage, braucht es eine begründete Neuplanung. Keine stillschweigende
+Umwidmung und kein zweiter Bewertungsbonus für dieselbe Präferenz.
+
+#### 2d.6. Auftragstreue und Neuplanung
+
+Pro Fall Angebote, Suchergebnis, bestehende Verpflichtung, gewählten
+Auftrag und tatsächlich ausgeführte Folge verknüpfen. Getrennt prüfen,
+ob ein gleichwertiger lokaler Schritt erlaubt war, eine bestehende
+Bindung rechtmäßig fortgesetzt wurde oder neue Informationen einen
+Wechsel erforderten. Gegenfall mit weiterhin legalem, teurerem ICE
+und dadurch verletzter Wertungsreserve einbeziehen. Die gemeinsame
+Schnittstelle zunächst ohne Eingriff beobachten. Erst 2e erprobt eine
+veränderte Gewichtung.
 
 **Noch offen bis zur Abnahme.** Ein vorab belegtes Paar weist zunächst
 zwei einzeln finanzierte Schritte nach. Die Kriterien aus [4a](#4a-die-entscheidung-eingrenzen)
@@ -735,8 +804,8 @@ aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
-- **Führend ab Phase 2d** ist im Hauptcheckout
-  `data/local/learned-evaluation/phase-2d-corp-bewertung-20261213/Versuchsplan.md`.
+- **Führend ab Phase 2d.2** ist im Hauptcheckout
+  `data/local/learned-evaluation/phase-2d2-corp-planmodule-20261213/Versuchsplan.md`.
   Er ersetzt die Fortsetzung ab Start 9 in der alten Messfassung.
   Die früheren Pläne und die Auswertung unter
   `data/local/learned-evaluation/phase-2-corp-runde-1-20261213/`
@@ -745,9 +814,10 @@ aus Runner-Sicht neu entworfen werden.
   `data/local/learned-evaluation/phase-2c-corp-deckvorbereitung-20261213/Stand.md`
   sowie unter `data/local/learned-evaluation/phase-2c-corp-absicht-20261213/Stand.md`
   und `data/local/learned-evaluation/phase-2c-corp-ressourcen-20261213/Stand.md`.
-- **Gegenprobe aus 2d** im selben Ordner wie der aktuelle Versuchsplan
-  unter `gegenprobe.cjs` und `gegenprobe.json`. Der Vergleich bindet
-  die beteiligten Quelldateien und die Referenz aus 2c.
+- **Gegenprobe aus 2d.1** unter
+  `data/local/learned-evaluation/phase-2d-corp-bewertung-20261213/Stand.md`.
+  Die Modulzählung aus 2d.2 liegt beim neuen Plan unter `Stand.md`,
+  `module.cjs`, `module.json` und `details.json`.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.
