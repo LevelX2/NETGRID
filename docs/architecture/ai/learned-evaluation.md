@@ -50,8 +50,9 @@ Der Simulator unterscheidet die beiden möglichen Wertungsorte und
 weist die Gründe für die 126 zuvor ungeklärten Einträge aus. In 2d.4
 sind zwei Wertungsorte und die [Kombination von Schutz und
 Wertung](corp-strategy-analysis.md#schutz-und-wertungszeitpunkt) untersucht.
-Als Nächstes ist zu prüfen, ob der Einsatz eines Geldklicks für verschiedene
-Vorhaben echte Wahlfreiheit lässt.
+Die [Auswertung der Geldaktionen](corp-strategy-analysis.md#ein-geldklick-mit-mehreren-zwecken)
+trennt den gewählten Zweck von der späteren Ausgabe. Offen ist, wann
+die Corp im selben Verteidigungsplan das Ziel wechseln darf.
 Die neue Messung steht bei 0 von 40
 Starts. Vor einer Verhaltensänderung die Reichweite der Schnittstelle
 an der unveränderten Referenz ermitteln. Die bisherigen acht Partien und
@@ -567,10 +568,23 @@ Der Planer schützt die sofortige Wertung schon beim ersten Schritt
 mit nachgewiesener zusätzlicher Schutzwirkung und Rezreserve.
 Die kontrollierten Folgen sind keine Trainingspräferenzen.
 
-**Nächste Probe.** In C1/65 den Geldklick über den konkreten Folgeauftrag
-für Wertung, Verteidigung oder eigene Liquidität verfolgen. Gleiche
-Anfangsaktionen nach ihrem Zweck unterscheiden und den Ausschluss durch
-P4/P6 vor jeder Gewichtung ausweisen. Klicks, Geld, befristete Mittel,
+**Wirtschaft.** Von 53 einfachen Geldklicks dienten elf der Wertung,
+21 der Verteidigung und elf dem sichtbaren Liquiditätsbedarf. Neunmal
+nutzte die Corp Restklicks, einmal bereitete sie eine Operation vor.
+In C1/65 gewinnt die Wertung mit P4 gegen zwei P6-Angebote. Alle drei
+erreichen die Suche. Beim folgenden Rez ist das Wertungsziel nicht mehr
+aktiv. In C1/78 gewinnt die Verteidigung bei gleichem Rang gegen den
+allgemeinen Geldaufbau. Schon beim nächsten Klick wechselt der Zweck.
+Für die spätere Bewertung die [Fortsetzungen](corp-strategy-analysis.md#ein-geldklick-mit-mehreren-zwecken)
+vergleichen. Die identische Anfangsaktion liefert kein eigenständiges
+Lernsignal für die bessere Strategie.
+
+**Nächste Probe.** In C1/53–54 klären, wie aus dem Geldbedarf für die
+Imperiale Garde vor HQ der Einbau derselben Kopie vor F&E wird. Beide
+Ziele vor der Auswahl und nach dem Geldklick prüfen. Welcher Schutz
+war zugesagt und welchen konnte die Corp anschließend bezahlen?
+Die bestätigte Fortsetzung in C2/3–5 und einen neuen dringenden Bedarf
+getrennt als Gegenproben heranziehen. Klicks, Geld, befristete Mittel,
 Plätze, ICE-Kopien und spätere Rezreserven entlang jeder Folge nur einmal
 verwenden. Nach jedem Schritt Kosten und Wirkung neu belegen. Die Reaktion
 des Runners auf das verbleibende Ziel einbeziehen. Weitere Prüfungen zu Ziehen,
@@ -944,6 +958,10 @@ aus Runner-Sicht neu entworfen werden.
   mit den kontrollierten Zweigen in `messung.json`, den Reaktionen
   in `reaktion.json` und `frei-runner.json` sowie der unveränderten
   technischen Referenz in `referenz.json`.
+- **Geldaktionen in 2d.4** unter
+  `data/local/learned-evaluation/phase-2d4-corp-geldaktion-20261213/Stand.md`
+  mit den Aufträgen und Anschlussaktionen in `referenz.json` sowie zwölf
+  kontrollierten Verläufen in `vergleich.json`.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.

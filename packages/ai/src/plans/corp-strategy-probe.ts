@@ -233,8 +233,40 @@ export function observeStrategySearch(
   const heads = records.map(({ head: h, route }) => {
     if (h.currentBinding.stateVersion !== version || h.side !== "corp")
       throw Error("corp_strategy:stale_head");
+    // The search returns its surviving lines in comparison order. Keep the
+    // first line per economic candidate, even for identical legal actions.
+    const line =
+      h.moduleId === "corp.economy"
+        ? search.lines.find((l) => l.steps[0]?.candidateId === h.candidateId)
+        : undefined;
     return {
       candidate: h.candidateId,
+      ...(line
+        ? {
+            economyLine: {
+              order: search.lines.indexOf(line),
+              equalPriority:
+                !!selected && compareTurnLinePriorities(selected, line) === 0,
+              value: line.scalarValue,
+              preference: line.moduleCandidatePreferenceRank,
+              credits: line.projectedFrame.ownCredits.minimum,
+              clicks:
+                line.projectedFrame.actionCapacityLedger.unrestricted.minimum,
+              stop: line.stopReason,
+              steps: line.steps.map((s) => ({
+                candidate: s.candidateId,
+                rootPlan: s.rootPlanInstanceId,
+                type: s.invocation.semanticActionType,
+                source: s.invocation.sourceCardInstanceId ?? null,
+                servers: s.invocation.boundTargets.flatMap((slot) =>
+                  slot.values
+                    .filter((t) => t.kind === "server")
+                    .map((t) => t.id),
+                ),
+              })),
+            },
+          }
+        : {}),
       plan: route.instance.instanceId,
       step: route.step.stepId,
       module: h.moduleId,

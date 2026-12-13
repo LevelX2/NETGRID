@@ -133,6 +133,8 @@ export function observeIncome(
     return {
       competingDraw: draw ?? null,
       fort: score?.serverId ?? defense?.serverId ?? remote?.serverId ?? null,
+      reserveIce: parent?.incrementalDefenseReserve?.iceInstanceId ?? null,
+      residual: n.kind === "develop_liquidity" && !!n.residualCapacityOnly,
       agenda: score?.agendaInstanceId ?? null,
       id: n.needId,
       kind: n.kind,
