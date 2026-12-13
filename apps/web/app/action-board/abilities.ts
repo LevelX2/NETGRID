@@ -26,6 +26,13 @@ export function iceCounterRepairActionLabel(
   locale: AppLocale,
 ): string | null {
   const kind = action.payload?.cardImplementationEffectKind;
+  if (kind === "install_faceup_heap_program") {
+    const id = action.payload?.targetDefinitionId;
+    if (typeof id !== "number") throw Error("heap_install_target_missing");
+    const target = publicCardTitle(id, presentations, locale);
+    if (!target) throw Error("heap_install_target_title_missing");
+    return actionPresentationText(locale, "actionHeapInstall", { target });
+  }
   if (
     kind !== "repair_ice_counters" &&
     kind !== "remove_all_counters_from_own_same_fort_ice" &&

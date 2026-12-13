@@ -70,6 +70,12 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptIceReserveTurn");
     case "ice_reserve":
       return actionPresentationText(locale, "choicePromptIceReserve");
+    case "heap_hardware_return":
+      return actionPresentationText(locale, "choicePromptHardwareReturn");
+    case "corp_maintenance_draw":
+      return actionPresentationText(locale, "choicePromptCorpDraw");
+    case "corp_maintenance_repair":
+      return actionPresentationText(locale, "choicePromptRemoveWear");
     case "spare_part_lock":
       return actionPresentationText(locale, "choicePromptSparePartLock");
     case "spare_part_return":

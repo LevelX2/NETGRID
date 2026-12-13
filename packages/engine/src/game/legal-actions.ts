@@ -1,5 +1,5 @@
 import {
-  installTurnIceReserve,
+  projectPreparedIceReserve,
   resolveIceReserveLifecycle,
   iceReserveInstallDestinations,
 } from "./install/corp-ice-reserve-lifecycle";
@@ -179,6 +179,24 @@ export function runnerGripInstallActionsForEffect(
   ]);
 }
 
+export function heapProgramInstallActionsForEffect(
+  state: GameState,
+  discount: number,
+) {
+  if (!defaultHostFactory || !Number.isSafeInteger(discount) || discount < 0)
+    throw Error("heap_install_binding_invalid");
+  const host = defaultHostFactory(state).hosts.runnerMainActionGenerationHost();
+  return state.runner.heap
+    .flatMap((id) =>
+      buildRunnerGripProgramInstallActions(host, id, {
+        spendAction: false,
+        from: "heap",
+        heapDiscount: discount,
+        availableCostPenaltyCredits: 0,
+      }),
+    )
+    .filter((x) => !x.payload?.runnerProgramTrashBeforeInstall);
+}
 export function runnerReserveTradeInstallActions(
   state: GameState,
   targetId: CardInstanceId,
@@ -848,7 +866,7 @@ export function buildLegalActions(
     });
     const iceReserve = visibleCorpIceReserveQuote(host.state, action, {
       reserveInstall: (state, sourceId, id, serverId, offer) =>
-        installTurnIceReserve(
+        projectPreparedIceReserve(
           reserveHost(state),
           sourceId,
           id,

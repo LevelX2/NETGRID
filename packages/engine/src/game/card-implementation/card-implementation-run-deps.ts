@@ -128,6 +128,9 @@ export function startRunForCardImplementation(
               options.successfulRunBeforeAccessCreditGain,
           }
         : {}),
+      ...(options.successfulRunReturnHeapHardwareIfStrained
+        ? { successfulRunReturnHeapHardwareIfStrained: true as const }
+        : {}),
       ...(options.lockSparePartOnRun
         ? { lockSparePartOnRun: true as const }
         : {}),

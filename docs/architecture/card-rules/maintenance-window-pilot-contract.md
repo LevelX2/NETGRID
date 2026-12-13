@@ -1,6 +1,6 @@
 # Wartungsfenster: normale Setintegration
 
-Stand: 09.12.2026
+Stand: 13.12.2026
 
 `maintenance-window` ist ein aktives zusätzliches Set mit dem Anzeigenamen
 **Wartungsfenster / Maintenance Window**. Seine Karten stehen im normalen
@@ -21,6 +21,28 @@ Alle implementierten Karten verwenden dieselbe normale Discovery.
 Der nächste Großauftrag 688 und Briefkasten Null 689 ergänzen den ursprünglichen
 65-Karten-Bestand mit regulären CardSpecs und eigenen DE-/EN-Kartenbildern.
 
+### Karten 75 bis 77 und Wartungsaktionen
+
+Die aktiven Drucke reichen auf beiden Seiten von 01 bis 77. Der Kartenkatalog
+führt die sechs neuen Motive über die Druckkennung und die Prüfsumme der
+Originalillustration. Die deutschen und englischen Drucke sowie die französische
+Argus-Fassung ergeben 309 Kartenbilder.
+
+| Druck | Definition | Regel und Zeitpunkt |
+| --- | ---: | --- |
+| MW-C75 Wartungsrücklage | 1252 | Ein Entwicklungsmarker einer gerezzten Rücklage reduziert die normale Wartung um bis zu 2 Credits. Anschließend darf die Korp 1 Karte ziehen. |
+| MW-C76 Austauschlager | 1253 | Ein offenes ICE aus HQ wartet mindestens bis zum nächsten eigenen Zugbeginn. Der optionale Einbau erfolgt außen an einem bestehenden Fort für 2 Credits weniger. |
+| MW-C77 Notbetrieb | 1254 | Beim ersten normalen Wartungsabschluss im eigenen Zug darf jede aktive Kopie 1 Verschleißmarker an ihrem Fort entfernen. |
+| MW-R75 Diagnosechip | 1255 | Der Chip nutzt das reguläre Basislinkfenster mit Link 2 und die Erhöhung um 1 für 2 Credits. |
+| MW-R76 Materialprobe | 1256 | Bei Erfolg am gewählten Nebenfort prüft die Engine vor dem Zugriff den aktuellen Verschleiß. Auch derezztes ICE zählt. Die optionale Rücknahme offener Hardware aus der Ablage ist keine Installation. |
+| MW-R77 Fremdwartung | 1257 | Nach eigener normaler Wartung und tatsächlichem Vollbruch eines gerezzten ICE darf der Runner beim Passieren 1 Verschleißmarker legen. Die Nutzung gilt über alle Exemplare und Runs desselben Zuges. |
+
+Atlas hat Stärke 3, Spundwand kostet 4 Credits zum Rezzen. Ariadnes Faden
+bezahlt seine Suche allein mit dem Trash der Quelle. Nachbild gibt beim
+Entfernen seine MU frei und installiert ein offenes Programm aus der Ablage
+mit 2 Credits Rabatt. Die [Wartungsregeln](maintenance-state.md) beschreiben
+die Zahlungen und Folgeentscheidungen einschließlich Koffer für alle Fälle.
+
 ### Agenda-Subtypen
 
 Auf Abruf und Aus den Resten sind **Anlagen**. Wir nennen das Effizienz,
@@ -37,23 +59,24 @@ Installation und Wertung im selben regulären Korpzug ermöglichen.
 
 ### Subtypen im übrigen Wartungsfenster-Bestand
 
-Die folgenden Typzeilen beziehen sich auf die 116 aktiven CardSpecs.
-Die CardSpecs führen künftige Karten und Änderungen.
+Die 154 aktiven CardSpecs verteilen sich gleichmäßig auf Korp und Runner.
+Die Zählung bezieht sich auf Karten. Eine Karte kann mehrere Subtypen tragen.
 
-| Typ         | Mit Subtyp | Befund                                                                                                                                                                                                                           |
-| ----------- | ---------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ICE         |  17 von 17 | 6 Walls, 5 Code Gates, 6 Sentrys. Zusätzlich kommen Killer, Bloodhound und AP vor.                                                                                                                                               |
-| Programme   |  12 von 19 | Alle 10 Icebreaker sind getaggt. Die je drei Wall- und Sentry-Breaker verwenden Worm bzw. Killer. Die vier Code-Gate-Breaker binden ihr Ziel über die Breakerfähigkeit. Lichtbogenlampe ist Detection und Störenfried ist Virus. |
-| Nodes       |  12 von 12 | Acht führen `node`. Börse am Südring und Rechenzeit zu vermieten sind Transaktionen, Bauhof Sieben und Peilzentrale sind Anlagen, Versiegelte Lieferung hat Hinterhalt.                                                          |
-| Upgrades    |    8 von 8 | Drei Leittechnik, drei Zugriffsschutz, Linie Neun als Anlage und Stellwerk als Region. Die Zuordnung führt [Untertypen der Upgrades](#untertypen-der-upgrades).                                                                  |
-| Ressourcen  |   4 von 11 | Du warst nie hier, Lena zahlt pünktlich, Dr. Imanis Hinterhofwerkstatt und Boxenteam sind Connections.                                                                                                                           |
-| Hardware    |   1 von 11 | Morrow M-4 verwendet Chip.                                                                                                                                                                                                       |
-| Operationen |   6 von 13 | Der Vorstand sagt Ja, Die Zentrale springt ein und Sicherheit zahlt sich aus sind Transaktionen. Wir kennen deine Freunde und Einsatzprotokoll sind Graue Operationen. Außendienstbudget ist eine Schwarze Operation.            |
-| Preps       |   2 von 16 | Falsch zugestellt und Querverdrahtung gehören zu Sabotage.                                                                                                                                                                       |
+| Typ | Mit Subtyp | Verteilung |
+| --- | ---: | --- |
+| Agenden | 11 von 12 | 3 Anlagen, 4 Graue Operationen, 3 Forschung, 1 Schwarze Operation |
+| ICE | 22 von 22 | 7 Walls, 8 Code Gates und 7 Sentrys |
+| Programme | 14 von 22 | 12 ICE-Brecher sowie Detection und Virus |
+| Datenknoten | 16 von 17 | 8 Nodes, 3 Transaktionen, 4 Anlagen und 2 Hinterhalte |
+| Upgrades | 12 von 12 | 5 Leittechnik, 4 Zugriffsschutz, 1 Region, 1 Anlage und 1 Sysop |
+| Ressourcen | 7 von 18 | 6 Connections und 1 verdeckte Ressource |
+| Hardware | 4 von 16 | 3 Chips, davon einer mit Basislink, und 1 Random |
+| Operationen | 7 von 14 | 3 Transaktionen, 3 Graue Operationen und 1 Schwarze Operation |
+| Vorbereitungen | 3 von 21 | 3 Sabotage |
 
-Die drei zusätzlich ausgezeichneten Ressourcen sind als Kosten für
+Ressourcen mit dem Subtyp Connection sind als Kosten für
 _Poisoned Water Supply_ wählbar. _On the Fast Track_ gewährt nach dem regulären
-Zugriffstrash einer der beiden Transaktions-Nodes 6 Credits. _Frame-Up_
+Zugriffstrash eines Transaktions-Datenknotens 6 Credits. _Frame-Up_
 berücksichtigt Außendienstbudget, wenn der Runner die Operation in einem
 qualifizierenden Run trasht. Die bestehenden Regeln der drei Runnerkarten
 führen Auslösung und Grenzen.
@@ -268,9 +291,7 @@ Zukunft (648), Ein paar gute Kunden (625) und Der Vorstand sagt Ja (639)
 führen eigene deutsche und englische Stimmungstexte in `CardSpec.text.flavorText`.
 Sie ergänzen die Bildmotive und stehen getrennt von den Regeln in kursiver
 Serifenschrift. Die Regelschrift und das normale Bildfenster bleiben erhalten.
-Bei Wir kennen deine Freunde (663), Du warst nie hier (678) und Ariadnes Faden
-(661) ist der Regelraum in mindestens einer Sprache bereits belegt; beide
-Sprachfassungen bleiben dort ohne zusätzlichen Stimmungstext.
+Bei Wir kennen deine Freunde (663) und Du warst nie hier (678) ist der Regelraum in mindestens einer Sprache bereits belegt. Beide Sprachfassungen bleiben dort ohne zusätzlichen Stimmungstext.
 
 ### Argus: Überlastung und Wartung
 

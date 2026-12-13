@@ -21,6 +21,7 @@ type Reward = NonNullable<
 export function recordNormalMaintenanceCompletion(
   state: GameState,
   targetCardId: CardInstanceId,
+  paymentRewards: Reward[] = [],
 ): void {
   const target = state.cardInstances[targetCardId];
   const turnSerial = state.turnSerial;
@@ -40,39 +41,42 @@ export function recordNormalMaintenanceCompletion(
       controllers: [],
     };
   const entry = state.normalMaintenanceThisTurn!;
-  if (entry.controllers.includes(target.controller)) return;
-  entry.controllers.push(target.controller);
+  const first = !entry.controllers.includes(target.controller);
+  if (first) entry.controllers.push(target.controller);
   if (target.controller !== "runner") return;
-  const remaining = [
-    ...state.runner.rig.programs,
-    ...state.runner.rig.hardware,
-    ...state.runner.rig.resources,
-  ]
-    .slice()
-    .sort()
-    .flatMap((sourceCardId): Reward[] => {
-      const card = state.cardInstances[sourceCardId]!;
-      if (
-        card.controller !== "runner" ||
-        !card.rezzed ||
-        !card.faceup ||
-        card.maintenance ||
-        !isInstalledRunnerCard(state, sourceCardId)
-      )
-        return [];
-      const reward = cardImplementationForDefinitionId(
-        card.definitionId,
-      )?.normalMaintenanceReward;
-      return reward
-        ? [
-            {
-              sourceCardId,
-              sourceDefinitionId: card.definitionId,
-              amount: reward.effect.amount,
-            },
-          ]
-        : [];
-    });
+  const remaining = first
+    ? [
+        ...state.runner.rig.programs,
+        ...state.runner.rig.hardware,
+        ...state.runner.rig.resources,
+      ]
+        .slice()
+        .sort()
+        .flatMap((sourceCardId): Reward[] => {
+          const card = state.cardInstances[sourceCardId]!;
+          if (
+            card.controller !== "runner" ||
+            !card.rezzed ||
+            !card.faceup ||
+            card.maintenance ||
+            !isInstalledRunnerCard(state, sourceCardId)
+          )
+            return [];
+          const reward = cardImplementationForDefinitionId(
+            card.definitionId,
+          )?.normalMaintenanceReward;
+          return reward
+            ? [
+                {
+                  sourceCardId,
+                  sourceDefinitionId: card.definitionId,
+                  amount: reward.effect.amount,
+                },
+              ]
+            : [];
+        })
+    : [];
+  remaining.push(...paymentRewards);
   if (!remaining.length) return;
   if (state.pendingNormalMaintenanceRewards || state.pendingChoice)
     throw Error("normal_maintenance_reward_window_occupied");

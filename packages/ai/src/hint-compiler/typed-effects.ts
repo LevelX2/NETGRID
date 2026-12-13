@@ -809,6 +809,18 @@ export function appendGenericAbilityEffect(
       "setup.top_trash_recovery",
     );
   }
+  if (effect.kind === "install_faceup_heap_program") {
+    overlay.effects.push({
+      kind: "card_recovery",
+      scope: "heap",
+      timing,
+      resource: "cards",
+      target: "install_faceup_heap_program",
+      amount: 1,
+      finite: true,
+    });
+    overlay.functionSignals.push("setup.recovery");
+  }
   if (effect.kind === "search_trash_to_grip") {
     if (
       entry.facts.side !== "runner" ||

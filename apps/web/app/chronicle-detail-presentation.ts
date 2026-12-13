@@ -58,6 +58,32 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  if (p.maintenanceCompletionChanges?.length) {
+    const parts = p.maintenanceCompletionChanges.map((change) => {
+      const source = publicCardTitle(
+        change.sourceDefinitionId,
+        context.cardPresentationsById,
+      );
+      if (!source) throw Error("maintenance_chronicle_source_missing");
+      const target = change.targetDefinitionId
+        ? publicCardTitle(
+            change.targetDefinitionId,
+            context.cardPresentationsById,
+          )
+        : t("card.unknown");
+      if (!target) throw Error("maintenance_chronicle_target_missing");
+      return t(`details.completion_${change.status}`, {
+        source,
+        target,
+        ...(change.serverId
+          ? { server: chronicleServerLabel(change.serverId, t) }
+          : {}),
+        ...(change.position ? { position: change.position } : {}),
+        ...(change.credits !== undefined ? { credits: change.credits } : {}),
+      });
+    });
+    return { title: parts.join(" · "), category: "card", visibility: "public" };
+  }
   const discount = nextApproachRezDiscountDetail(event, context);
   if (discount) {
     const payload = { ...p };
@@ -567,6 +593,13 @@ export function chronicleEventDetail(
       undefined,
       "agenda",
     );
+  }
+  if (b("heapProgramInstalled")) {
+    const program = name(d("installedProgramDefinitionId")),
+      cost = n("installCostPaid");
+    if (!sourceId || !program || cost === undefined)
+      throw Error("heap_install_chronicle_incomplete");
+    return say("heapProgramInstalled", { program, cost });
   }
   if (s("programSwapStatus")) {
     const status = s("programSwapStatus");
@@ -3127,12 +3160,20 @@ export function chronicleEventDetail(
     );
   if (hidden === "shuffle_source_into_corp_rd")
     return say("sourceShuffledIntoRd", {}, undefined, "card");
-  if (action === "stop_restricted_action_sequence" && b("valuPakSequenceStopped")) {
+  if (
+    action === "stop_restricted_action_sequence" &&
+    b("valuPakSequenceStopped")
+  ) {
     const actions = n("valuPakRestrictedActionsForgone");
     const credits = n("valuPakTemporaryCreditsReturned");
     if (actions === undefined || credits === undefined)
       throw Error("chronicle_program_install_stop_missing");
-    return say("programInstallStopped", { actions, credits }, undefined, "turn");
+    return say(
+      "programInstallStopped",
+      { actions, credits },
+      undefined,
+      "turn",
+    );
   }
   if (
     (action === "play_event" && ability === "program_install_action_bundle") ||

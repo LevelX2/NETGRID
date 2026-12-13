@@ -7,8 +7,32 @@ import type {
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { applyCreditGain } from "../economy/credit-gain";
 import { definitionFor } from "../state/card-server-lookup";
-import { moveCorpCardToArchivesFaceup } from "../state/zone-mutation";
+import {
+  removeFromAllZones,
+  moveCorpCardToArchivesFaceup,
+} from "../state/zone-mutation";
 
+export const HARDWARE_RETURN_CHOICE = "successful_run.return_heap_hardware";
+function recoverableHardware(state: GameState, serverId: ServerId) {
+  const fort = state.corp.servers.find((s) => s.id === serverId);
+  if (
+    fort?.kind !== "remote" ||
+    !fort.ice.some((id) => (state.cardInstances[id]?.counters?.strain ?? 0) > 0)
+  )
+    return [];
+  return state.runner.heap
+    .filter((id) => {
+      const card = state.cardInstances[id];
+      return (
+        card?.owner === "runner" &&
+        card.faceup &&
+        card.zone.side === "runner" &&
+        card.zone.zone === "heap" &&
+        definitionFor(state, id).type === "hardware"
+      );
+    })
+    .sort();
+}
 export const SPARE_PART_RETURN_CHOICE = "successful_run.return_spare_part";
 
 /** Current public reserve membership, not ICE type or an active host ability. */
@@ -50,6 +74,7 @@ export function openSuccessfulRunSparePart(
   if (
     !run ||
     (run.successfulRunBeforeAccessCreditGain === undefined &&
+      !run.successfulRunReturnHeapHardwareIfStrained &&
       !run.successfulRunReturnSparePart &&
       !run.lockedSparePart)
   )
@@ -105,6 +130,10 @@ export function openSuccessfulRunSparePart(
     moveCorpCardToArchivesFaceup(state, lock.id);
   }
   delete run.lockedSparePart;
+  if (run.successfulRunReturnHeapHardwareIfStrained) {
+    delete run.successfulRunReturnHeapHardwareIfStrained;
+    return openSparePartChoice(state, false, true);
+  }
   if (!run.successfulRunReturnSparePart) return false;
   delete run.successfulRunReturnSparePart;
   return openSparePartChoice(state, false);
@@ -112,6 +141,7 @@ export function openSuccessfulRunSparePart(
 export function openSparePartChoice(
   state: GameState,
   atStart: boolean,
+  hardware = false,
 ): boolean {
   const run = state.run;
   if (
@@ -122,7 +152,10 @@ export function openSparePartChoice(
   )
     throw Error("spare_part_choice_source_missing");
   const sourceId = run.successfulRunSourceCardId;
-  const ids = faceupCorpSparePartsAtServer(state, run.attackedServerId);
+  const source = hardware ? HARDWARE_RETURN_CHOICE : SPARE_PART_RETURN_CHOICE;
+  const ids = hardware
+    ? recoverableHardware(state, run.attackedServerId)
+    : faceupCorpSparePartsAtServer(state, run.attackedServerId);
   if (!ids.length) return false;
   if (!atStart) {
     run.successful = true;
@@ -130,16 +163,22 @@ export function openSparePartChoice(
   } else state.timingPoint = "run.approach_ice";
   state.activeSide = "runner";
   state.pendingChoice = {
-    choiceId: `${SPARE_PART_RETURN_CHOICE}:${run.runId}:${state.stateVersion + 1}`,
-    source: SPARE_PART_RETURN_CHOICE,
+    choiceId: `${source}:${run.runId}:${state.stateVersion + 1}`,
+    source,
     sourceCardInstanceId: sourceId,
     sourceCardDefinitionId: run.successfulRunSourceDefinitionId,
     side: "runner",
     kind: "select_option",
-    presentationKey: atStart ? "spare_part_lock" : "spare_part_return",
-    prompt: atStart
-      ? "Ein Ersatzteil für diesen Run sperren?"
-      : "Ein offenes Ersatzteil ins Archiv legen?",
+    presentationKey: hardware
+      ? "heap_hardware_return"
+      : atStart
+        ? "spare_part_lock"
+        : "spare_part_return",
+    prompt: hardware
+      ? "Offene Hardware aus der Ablage auf die Hand nehmen?"
+      : atStart
+        ? "Ein Ersatzteil für diesen Run sperren?"
+        : "Ein offenes Ersatzteil ins Archiv legen?",
     options: [
       ...ids.map((id) => ({
         id,
@@ -170,13 +209,14 @@ export function resolveSuccessfulRunSparePart(
   const choice = state.pendingChoice,
     run = state.run;
   const atStart = run?.lockSparePartOnRun === true;
+  const hardware = choice?.source === HARDWARE_RETURN_CHOICE;
+  const source = hardware ? HARDWARE_RETURN_CHOICE : SPARE_PART_RETURN_CHOICE;
   const ids = selectedChoiceIds(player.selectedChoices);
   if (
     !choice ||
     !run ||
-    choice.source !== SPARE_PART_RETURN_CHOICE ||
-    choice.choiceId !==
-      `${SPARE_PART_RETURN_CHOICE}:${run.runId}:${state.stateVersion}` ||
+    choice.source !== source ||
+    choice.choiceId !== `${source}:${run.runId}:${state.stateVersion}` ||
     choice.stateVersion !== state.stateVersion ||
     action.payload?.choiceId !== choice.choiceId ||
     choice.sourceCardInstanceId !== run.successfulRunSourceCardId ||
@@ -188,14 +228,20 @@ export function resolveSuccessfulRunSparePart(
       ? run.successful || run.phase !== "approach_ice"
       : !run.successful || run.phase !== "access") ||
     choice.presentationKey !==
-      (atStart ? "spare_part_lock" : "spare_part_return") ||
+      (hardware
+        ? "heap_hardware_return"
+        : atStart
+          ? "spare_part_lock"
+          : "spare_part_return") ||
     run.breach ||
     run.accessedCardId ||
     ids.length !== 1 ||
     !choice.options.some((o) => o.id === ids[0] && o.value === ids[0])
   )
     throw Error("spare_part_return_choice_binding_invalid");
-  const current = faceupCorpSparePartsAtServer(state, run.attackedServerId);
+  const current = hardware
+    ? recoverableHardware(state, run.attackedServerId)
+    : faceupCorpSparePartsAtServer(state, run.attackedServerId);
   if (
     choice.options.length !== current.length + 1 ||
     current.some(
@@ -211,6 +257,22 @@ export function resolveSuccessfulRunSparePart(
   )
     throw Error("spare_part_return_target_changed");
   const targetId = ids[0]!;
+  if (hardware) {
+    action.payload = {
+      ...action.payload,
+      hardwareReturnSourceId: run.successfulRunSourceCardId!,
+      hardwareReturnTargetId: targetId,
+      hardwareReturnServerId: run.attackedServerId,
+    };
+    if (targetId !== "decline") {
+      removeFromAllZones(state, targetId);
+      state.runner.grip.push(targetId);
+      state.cardInstances[targetId]!.zone = { side: "runner", zone: "grip" };
+    }
+    delete state.pendingChoice;
+    resume(false);
+    return;
+  }
   if (atStart) {
     delete run.lockSparePartOnRun;
     if (targetId !== "decline")

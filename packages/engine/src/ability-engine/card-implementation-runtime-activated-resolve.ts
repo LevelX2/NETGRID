@@ -65,6 +65,61 @@ export function resolveActivatedCardImplementationAbility(
     : activatedAbilityForLegalAction(deps, state, legalAction);
   if (!continuation && !initialMatch) return false;
   if (initialMatch) {
+    const heap = initialMatch.ability.effects.find(
+      (x) => x.kind === "install_faceup_heap_program",
+    );
+    if (heap) {
+      if (
+        !deps.heapProgramOffers ||
+        !deps.installHeapProgram ||
+        initialMatch.ability.effects.length !== 1
+      )
+        throw Error("heap_install_owner_missing");
+      const install = deps
+        .heapProgramOffers(state, initialMatch.cardId, heap.installDiscount)
+        .find(
+          (x) =>
+            x.actionId === legalAction.payload?.heapInstallActionId &&
+            x.source === legalAction.payload?.targetCardId,
+        );
+      if (
+        !install ||
+        JSON.stringify(legalAction.costs.slice(1)) !==
+          JSON.stringify(install.costs)
+      )
+        throw Error("heap_install_target_drift");
+      const paymentAction = {
+        ...legalAction,
+        costs: legalAction.costs.slice(0, 1),
+      };
+      validateActivatedCardImplementationAbility(
+        deps,
+        state,
+        paymentAction,
+        initialMatch,
+      );
+      const payment = payActivatedCardImplementationCosts(
+        deps,
+        state,
+        paymentAction,
+        legalAction.side,
+        initialMatch.cardId,
+        initialMatch.ability,
+      );
+      deps.installHeapProgram(state, install, heap.installDiscount);
+      legalAction.payload = {
+        ...legalAction.payload,
+        ...payment,
+        sourceDefinitionId: initialMatch.definition.id,
+        installedCardDefinitionId: deps.definitionFor(state, install.source).id,
+        installedProgramDefinitionId: deps.definitionFor(state, install.source)
+          .id,
+        installedFromZone: "runner_heap",
+      };
+      if (install.resolvedEffects)
+        legalAction.resolvedEffects = install.resolvedEffects;
+      return true;
+    }
     const installEffect = initialMatch.ability.effects.find(
       (e) => e.kind === "install_hq_upgrades_same_fort_then_draw",
     );

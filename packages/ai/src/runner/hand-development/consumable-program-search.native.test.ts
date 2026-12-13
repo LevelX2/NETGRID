@@ -139,7 +139,7 @@ it("binds a full-Grip consumable search to a native funded target", () => {
         targetDefinitionId: 701,
         complete: true,
         handCountAfterSearch: 5,
-        creditsAfterPreparation: 5,
+        creditsAfterPreparation: 6,
       }),
     ]),
   });
@@ -217,8 +217,8 @@ it("binds a full-Grip consumable search to a native funded target", () => {
   ).toMatchObject({ type: "install_card", source: found });
   apply(installDecision);
   expect(current.runner.rig.programs).toContain(found);
-  expect(current.runner.credits).toBe(5);
-  expect(current.runner.clicks).toBe(1);
+  expect(current.runner.credits).toBe(6);
+  expect(current.runner.clicks).toBe(2);
   expect(current.runner.memoryUsed).toBe(state.runner.memoryUsed + 1);
   const after = input(current);
   expect(
@@ -237,7 +237,7 @@ it("binds a full-Grip consumable search to a native funded target", () => {
 });
 it.each([
   [4, 4],
-  [10, 2],
+  [10, 1],
 ])(
   "does not prepare an unfunded or too-late target (%i credits, %i clicks)",
   (credits, clicks) => {

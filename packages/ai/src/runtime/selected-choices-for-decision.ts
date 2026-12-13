@@ -1,3 +1,4 @@
+import { selectCorpMaintenance } from "../corp/defense/corp-maintenance-choice";
 import {
   selectedUpgradeExchange,
   upgradeExchangeSource,
@@ -652,6 +653,11 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedDefenseRootToHq(input, action, currentPortfolio),
       "resident_corp_root_to_hq",
+    );
+  if (input.side === "corp" && choice.source === "maintenance.corp_completion")
+    return resolved(
+      selectCorpMaintenance(input, action, currentPortfolio),
+      "resident_corp_maintenance",
     );
   if (isCorpIceReserveChoice(input))
     return resolved(

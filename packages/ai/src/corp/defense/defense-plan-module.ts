@@ -1,3 +1,4 @@
+import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
 import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
 import { actionClickCost } from "../../runtime/action-cost";
 import { isCorpOpeningTurnSerial } from "../../runtime/corp-opening-rush";
@@ -576,6 +577,7 @@ function bindDefenseCandidates(
     signal.phase === "resolve_rez_subtype" ||
     signal.phase === "resolve_encounter_augmentation" ||
     signal.phase === "resolve_root_to_hq" ||
+    signal.phase === "resolve_corp_maintenance" ||
     signal.phase === "resolve_ice_reserve"
   ) {
     const current = (
@@ -585,9 +587,11 @@ function bindDefenseCandidates(
           ? corpRezSubtypeChoiceSignal
           : signal.phase === "resolve_root_to_hq"
             ? corpRootToHqSignal
-            : signal.phase === "resolve_ice_reserve"
-              ? corpIceReserveChoiceSignal
-              : corpEncounterAugmentationSignal
+            : signal.phase === "resolve_corp_maintenance"
+              ? corpMaintenanceChoiceSignal
+              : signal.phase === "resolve_ice_reserve"
+                ? corpIceReserveChoiceSignal
+                : corpEncounterAugmentationSignal
     )(context.input, context.actionCandidates);
     if (
       !current ||

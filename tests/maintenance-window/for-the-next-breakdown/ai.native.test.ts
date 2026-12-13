@@ -145,34 +145,36 @@ it("natively resolves the reward opened by the funded completion without reusing
   f.state.runner.credits = 0;
   let state = apply(f.state, repair(f.state, f.target, [2]));
   const before = structuredClone(state);
-  const input = buildAiDecisionInput(state, "runner", {
-    difficulty: "hard",
-    ownDeckSnapshot: {
-      deckSnapshotId: "breakdown-reward",
-      side: "runner",
-      cards: runnerDeck.cards.map((c) => ({
-        cardId: c.id,
-        quantity: c.quantity,
-      })),
-    },
-  });
-  Object.assign(input, buildAiDecisionInputDto(input));
-  const decision = chooseAiAction(input);
-  const action = offer(state, (a) => a.actionId === decision.actionId);
-  expect(decision).toMatchObject({
-    fallbackUsed: false,
-    timeoutUsed: false,
-    selectedChoices: {
-      choiceId: state.pendingChoice!.choiceId,
-      selectedOptionIds: ["draw"],
-    },
-  });
-  expect(
-    decision.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId,
-  ).toBe("runner.develop_board_and_hand");
-  state = apply(state, action, decision.selectedChoices);
+  for (let n = 0; n < 2; n++) {
+    const input = buildAiDecisionInput(state, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: "breakdown-reward",
+        side: "runner",
+        cards: runnerDeck.cards.map((c) => ({
+          cardId: c.id,
+          quantity: c.quantity,
+        })),
+      },
+    });
+    Object.assign(input, buildAiDecisionInputDto(input));
+    const decision = chooseAiAction(input);
+    const action = offer(state, (a) => a.actionId === decision.actionId);
+    expect(decision).toMatchObject({
+      fallbackUsed: false,
+      timeoutUsed: false,
+      selectedChoices: {
+        choiceId: state.pendingChoice!.choiceId,
+        selectedOptionIds: ["draw"],
+      },
+    });
+    expect(
+      decision.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId,
+    ).toBe("runner.develop_board_and_hand");
+    state = apply(state, action, decision.selectedChoices);
+  }
   expect(state.pendingChoice).toBeUndefined();
   expect(state.runner.heap).toContain(f.sources[0]);
-  expect(state.runner.grip).toHaveLength(before.runner.grip.length + 2);
+  expect(state.runner.grip).toHaveLength(before.runner.grip.length + 3);
   replay(before, state);
 });

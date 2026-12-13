@@ -185,6 +185,7 @@ export function enterAccessFromSuccessfulRun(
     delete run.successfulRunCorpDraw;
     delete run.successfulRunRunnerCreditGain;
     delete run.successfulRunBeforeAccessCreditGain;
+    delete run.successfulRunReturnHeapHardwareIfStrained;
     delete run.successfulRunReturnSparePart;
     delete run.lockedSparePart;
     delete run.successfulRunRequiresCorpCredits;

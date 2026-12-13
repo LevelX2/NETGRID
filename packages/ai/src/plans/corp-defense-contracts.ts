@@ -36,6 +36,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_encounter_augmentation"
     | "resolve_root_to_hq"
     | "resolve_ice_reserve"
+    | "resolve_corp_maintenance"
     | "resolve_rez_subtype"
     | "resolve_trace_boost"
     | "resolve_archives_root_rez"
@@ -115,6 +116,13 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     recoveredCardId: string;
   }>;
   choiceResolution?:
+    | {
+        kind: "corp_maintenance";
+        choiceId: string;
+        sourceCardId: string;
+        sourceStateVersion: number;
+        selectedOptionId: string;
+      }
     | {
         kind: "ice_reserve";
         choiceId: string;

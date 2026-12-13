@@ -16,9 +16,14 @@ export function sanitizeRunnerDrawOption(
     playerViewSide,
     playerViewStateVersion,
     ownRig,
+    ownHeap,
   }: Pick<
     ChoiceContext,
-    "choice" | "playerViewSide" | "playerViewStateVersion" | "ownRig"
+    | "choice"
+    | "playerViewSide"
+    | "playerViewStateVersion"
+    | "ownRig"
+    | "ownHeap"
   >,
   option: ChoiceOption,
   metadata: OptionMetadata,
@@ -48,7 +53,11 @@ export function sanitizeRunnerDrawOption(
         q.projectedNetHandDelta ||
       !isNonNegativeSafeInteger(option.metadata?.amount) ||
       option.metadata!.amount! <= 0 ||
-      !ownRig.some(
+      !(
+        choice.source === "maintenance.normal_completion_draw" && ownHeap
+          ? [...ownRig, ...ownHeap]
+          : ownRig
+      ).some(
         (c) =>
           c.known &&
           c.instanceId === choice.sourceCardInstanceId &&

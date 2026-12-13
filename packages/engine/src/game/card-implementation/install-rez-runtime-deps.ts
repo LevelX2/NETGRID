@@ -11,6 +11,8 @@ import {
 } from "../state/restricted-action-grants";
 
 export type InstallRezRuntimeDepsKey =
+  | "heapProgramOffers"
+  | "installHeapProgram"
   | "canStartHqUpgradeInstall"
   | "startHqUpgradeInstall"
   | "corpArchivesRootInstallOptions"
@@ -46,6 +48,8 @@ export type InstallRezRuntimeDepsHost = {
     ) => CardDefinition;
   };
   install: {
+    heapProgramOffers?: InstallRezCardImplementationRuntimeDeps["heapProgramOffers"];
+    installHeapProgram?: InstallRezCardImplementationRuntimeDeps["installHeapProgram"];
     canStartHqUpgradeInstall?: InstallRezCardImplementationRuntimeDeps["canStartHqUpgradeInstall"];
     startHqUpgradeInstall?: InstallRezCardImplementationRuntimeDeps["startHqUpgradeInstall"];
     corpArchivesRootInstallOptions: InstallRezCardImplementationRuntimeDeps["corpArchivesRootInstallOptions"];
@@ -89,8 +93,18 @@ export function createInstallRezCardImplementationRuntimeDeps(
   host: InstallRezRuntimeDepsHost,
 ): InstallRezCardImplementationRuntimeDeps {
   return {
-    ...(host.install.canStartHqUpgradeInstall ? { canStartHqUpgradeInstall: host.install.canStartHqUpgradeInstall } : {}),
-    ...(host.install.startHqUpgradeInstall ? { startHqUpgradeInstall: host.install.startHqUpgradeInstall } : {}),
+    ...(host.install.heapProgramOffers
+      ? { heapProgramOffers: host.install.heapProgramOffers }
+      : {}),
+    ...(host.install.installHeapProgram
+      ? { installHeapProgram: host.install.installHeapProgram }
+      : {}),
+    ...(host.install.canStartHqUpgradeInstall
+      ? { canStartHqUpgradeInstall: host.install.canStartHqUpgradeInstall }
+      : {}),
+    ...(host.install.startHqUpgradeInstall
+      ? { startHqUpgradeInstall: host.install.startHqUpgradeInstall }
+      : {}),
     corpArchivesRootInstallOptions: host.install.corpArchivesRootInstallOptions,
     validateCorpArchivesRootInstall:
       host.install.validateCorpArchivesRootInstall,

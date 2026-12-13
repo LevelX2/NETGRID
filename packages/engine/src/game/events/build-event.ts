@@ -1,3 +1,4 @@
+import { publicMaintenanceCompletion } from "./public-maintenance-completion";
 import { publicNextApproachRezDiscountChanges } from "./public-next-approach-rez-discount-context";
 import { publicIceReserveChanges } from "./public-ice-reserve-context";
 import { publicProgramReserveChanges } from "./public-program-reserve-context";
@@ -162,6 +163,13 @@ export function buildEventWithHost(
   );
   if (measurementChanges.length)
     actionContext.iceMeasurementChanges = measurementChanges;
+  const maintenanceChanges = publicMaintenanceCompletion(
+    previousState,
+    state,
+    legalAction,
+  );
+  if (maintenanceChanges.length)
+    actionContext.maintenanceCompletionChanges = maintenanceChanges;
   const iceReserveChanges = publicIceReserveChanges(
     previousState,
     state,

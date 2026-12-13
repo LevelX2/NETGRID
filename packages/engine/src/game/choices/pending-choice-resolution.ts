@@ -1,3 +1,4 @@
+import { resolveCorpMaintenanceReward } from "../turn/corp-maintenance-rewards";
 import { HAND_DISCARD_SOURCE } from "../../ability-engine/hand-discard";
 import { resolveCardEffectDiscard } from "./card-effect-discard";
 import {
@@ -230,6 +231,10 @@ function resolvePendingChoiceDomain(
     resolveEncounterAugmentation(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice.source === "maintenance.corp_completion") {
+    resolveCorpMaintenanceReward(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "corp.rez_ice_subtype") {
     if (!host.corp.resolveRezSubtypeChoice)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
@@ -242,7 +247,10 @@ function resolvePendingChoiceDomain(
     host.run.resolveSuccessfulRunTagToll(state, legalAction, playerAction);
     return;
   }
-  if (state.pendingChoice.source === "successful_run.return_spare_part") {
+  if (
+    state.pendingChoice.source === "successful_run.return_heap_hardware" ||
+    state.pendingChoice.source === "successful_run.return_spare_part"
+  ) {
     if (!host.access.resolveSuccessfulRunSparePart)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.access.resolveSuccessfulRunSparePart(state, legalAction, playerAction);

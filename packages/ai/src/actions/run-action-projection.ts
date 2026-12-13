@@ -191,6 +191,9 @@ export function projectInternalRunnerRunActions(
       ...(runnerCreditGainOnCorpRez !== undefined
         ? { runnerCreditGainOnCorpRez }
         : {}),
+      ...(makeRun?.successfulRunReturnHeapHardwareIfStrained
+        ? { successfulRunReturnHeapHardwareIfStrained: true as const }
+        : {}),
       ...(makeRun?.successfulRunBeforeAccessCreditGain !== undefined
         ? {
             successfulRunBeforeAccessCreditGain:

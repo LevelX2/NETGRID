@@ -157,3 +157,92 @@ it.each(["A_high", "Z_high"])(
     ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
   },
 );
+
+it("keeps the initiating run plan through a hardware recovery at the chosen remote", () => {
+  const f = sparePartReturnFixture();
+  for (const id of f.state.runner.grip.slice())
+    if (id !== f.event) {
+      removeFromAllZones(f.state, id);
+      f.state.runner.stack.push(id);
+      f.state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+    }
+  f.state.runner.clicks = 1;
+  f.state.corp.credits = 0;
+  // A controlled, openly scoreable remote is the existing Contest owner's goal.
+  const agenda = addCorpCardToHqForTest(f.state, 7, "public_agenda");
+  removeFromAllZones(f.state, agenda);
+  const hq = f.state.corp.servers.find((s) => s.id === "hq")!;
+  hq.root = hq.root.filter((id) => id !== f.source);
+  f.state.corp.servers.push({
+    id: "r1",
+    kind: "remote",
+    label: "Remote 1",
+    ice: [],
+    root: [agenda, f.source],
+  });
+  for (const id of [agenda, f.source])
+    f.state.cardInstances[id]!.zone = {
+      side: "corp",
+      zone: "serverRoot",
+      serverId: "r1",
+    };
+  f.state.cardInstances[agenda]!.faceup = true;
+  f.state.cardInstances[agenda]!.advancementCounters = 3;
+
+  const state = f.state;
+  state.cardInstances[f.event]!.definitionId = 1256;
+  state.corp.servers.at(-1)!.ice.push("gate");
+  state.cardInstances.gate = {
+    ...state.cardInstances[agenda]!,
+    instanceId: "gate",
+    definitionId: 699,
+    advancementCounters: 0,
+    faceup: true,
+    rezzed: true,
+    maintenance: true,
+    counters: { strain: 1 },
+    zone: { side: "corp", zone: "serverIce", serverId: "r1" },
+  };
+  state.runner.heap.push("chip");
+  state.cardInstances.chip = {
+    ...state.cardInstances[f.event]!,
+    instanceId: "chip",
+    definitionId: 1255,
+    faceup: true,
+    zone: { side: "runner", zone: "heap" },
+  };
+  const start = input(state);
+  const event = start.legalActions.find(
+    (a) => a.type === "play_event" && a.source === f.event,
+  )!;
+  expect(event).toBeDefined();
+
+  // Isolate the legal event route from competing basic runs. The real plan owns all continuations.
+  start.legalActions = [event];
+  const head = chooseAiAction(start);
+  expect(head.actionId).toBe(event.actionId);
+  let next = execute(state, head);
+  for (
+    let n = 0;
+    n < 16 &&
+    next.run &&
+    next.pendingChoice?.source !== "successful_run.return_heap_hardware";
+    n++
+  ) {
+    if (next.pendingChoice?.side === "corp")
+      next = applyChoice(next, "corp", "decline");
+    else if (next.activeSide === "corp")
+      next = apply(
+        next,
+        "corp",
+        (a) => a.type === "decline_rez" || a.type === "continue_run",
+      );
+    else next = execute(next, chooseAiAction(input(next)));
+  }
+  expect(next.pendingChoice?.source).toBe(
+    "successful_run.return_heap_hardware",
+  );
+  const decision = chooseAiAction(buildAiDecisionInputDto(input(next)));
+  expect(decision.selectedChoices?.selectedOptionIds).toEqual(["chip"]);
+  expect(execute(next, decision).runner.grip).toContain("chip");
+});

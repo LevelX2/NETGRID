@@ -182,6 +182,25 @@ export function localizedActionButtonLabel(
         locale,
       );
       const base = named("actionMaintainCard", "actionRepairCard");
+      if (action.payload?.maintenanceReserveId) {
+        const reserve = localizedActionDefinitionTitle(
+          action.payload.maintenanceReserveDefinitionId,
+          cardPresentationsById,
+        );
+        const id = action.payload.maintenanceReserveServerId;
+        if (
+          !reserve ||
+          typeof id !== "string" ||
+          typeof action.costs[0]?.credits !== "number"
+        )
+          throw Error("maintenance_reserve_label_invalid");
+        return actionPresentationText(locale, "actionMaintainWithReserve", {
+          base,
+          reserve,
+          server: localizedServerDisplayLabel(id, locale),
+          credits: action.costs[0].credits,
+        });
+      }
       return payment ? `${base} (${payment})` : base;
     }
     case "continue_run":

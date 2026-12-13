@@ -195,6 +195,40 @@ export function pushActivatedCardImplementationActionsForTiming(
       )
     )
       continue;
+    const heap = ability.effects.find(
+      (x) => x.kind === "install_faceup_heap_program",
+    );
+    if (heap) {
+      if (
+        !deps.heapProgramOffers ||
+        ability.effects.length !== 1 ||
+        side !== "runner" ||
+        !ability.costs.some((x) => x.kind === "remove_source")
+      )
+        throw Error("heap_install_contract_invalid");
+      for (const install of deps.heapProgramOffers(
+        state,
+        sourceCardId,
+        heap.installDiscount,
+      )) {
+        const target = deps.definitionFor(state, install.source);
+        const bound = createBoundAction(install.label, {
+          ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+          cardImplementationEffectKind: heap.kind,
+          targetCardId: install.source,
+          targetDefinitionId: target.id,
+          heapInstallActionId: install.actionId,
+          installCostPaid: install.costs.reduce(
+            (n, c) => n + (c.credits ?? 0),
+            0,
+          ),
+        });
+        bound.costs.push(...install.costs);
+        bound.targetRequirements = install.targetRequirements;
+        actions.push(bound);
+      }
+      continue;
+    }
     if (installedCardSacrificeCost(ability)) {
       for (const sacrificeCardId of installedCardSacrificeTargets(
         state,

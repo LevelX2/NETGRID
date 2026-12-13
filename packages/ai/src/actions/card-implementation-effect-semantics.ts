@@ -136,7 +136,7 @@ export function applyCardImplementationEffectSemantics(
       ],
       evidence: [
         ...candidate.evidence,
-        "Canonical pure Heap-to-hand search preserves the current source, filter and Engine target binding",
+        "Canonical recovery preserves the current source and Engine target binding",
       ],
     };
   }
@@ -441,7 +441,9 @@ function isCanonicalHeapSearchAction(
     source !== action.abilityRef?.sourceCardInstanceId ||
     source !== candidate.sourceCardInstanceId ||
     candidate.sourceDefinitionId === undefined ||
-    action.payload?.cardImplementationEffectKind !== "search_trash_to_grip"
+    (action.payload?.cardImplementationEffectKind !== "search_trash_to_grip" &&
+      action.payload?.cardImplementationEffectKind !==
+        "install_faceup_heap_program")
   )
     return false;
   const card = planningCardByDefinitionId(candidate.sourceDefinitionId),
@@ -456,11 +458,17 @@ function isCanonicalHeapSearchAction(
     ability?.kind === "activated" &&
     ability.timing === "runner_main" &&
     ability.effects.length === 1 &&
-    effect?.kind === "search_trash_to_grip" &&
-    effect.filter === action.payload.cardImplementationSearchFilter &&
-    (effect.filter !== "faceup_program" ||
-      (typeof action.payload.cardImplementationSearchTargetIds === "string" &&
-        action.payload.cardImplementationSearchTargetIds.length > 0))
+    ((effect?.kind === "install_faceup_heap_program" &&
+      action.payload.cardImplementationEffectKind === effect.kind &&
+      typeof action.payload.targetCardId === "string" &&
+      typeof action.payload.targetDefinitionId === "number" &&
+      ability.costs.some((c) => c.kind === "remove_source")) ||
+      (effect?.kind === "search_trash_to_grip" &&
+        effect.filter === action.payload.cardImplementationSearchFilter &&
+        (effect.filter !== "faceup_program" ||
+          (typeof action.payload.cardImplementationSearchTargetIds ===
+            "string" &&
+            action.payload.cardImplementationSearchTargetIds.length > 0))))
   );
 }
 
