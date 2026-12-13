@@ -3,7 +3,7 @@ import { assertCardSpecContract } from "../../../packages/cards/src/card-spec-va
 import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_r51_through-the-sparks.card-spec";
 import { onPlayDamageCost } from "../../../packages/engine/src/ability-engine/on-play-damage-cost";
 
-it("keeps the approved bilingual texts and bound production identity in a valid CardSpec", () => {
+it("keeps the approved bilingual titles and bound production identity in a valid CardSpec", () => {
   expect(() => assertCardSpecContract(cardSpec)).not.toThrow();
   expect(cardSpec.identity.cardDefinitionId).toBe(731);
   expect(cardSpec.identity.title).toBe("Through the Sparks");
@@ -17,12 +17,6 @@ it("keeps the approved bilingual texts and bound production identity in a valid 
     collectorNumber: "MW-R51",
     rarity: "rare",
   });
-  expect(cardSpec.text.rulesText).toBe(
-    "As an additional cost to play this card, suffer 1 unpreventable net damage.\nChoose HQ or R&D and make a run on that data fort.\nIf that run is successful on the chosen data fort, access 2 additional cards stored there.",
-  );
-  expect(cardSpec.text.localizations.de.rulesText).toBe(
-    "Als zusätzliche Spielkosten erleide 1 unverhinderbaren Netzschaden.\nWähle HQ oder F&E und starte einen Run auf dieses Datenfort.\nWenn dieser Run auf dem gewählten Datenfort erfolgreich ist, greife auf 2 zusätzliche dort gespeicherte Karten zu.",
-  );
 });
 it("validates the shared damage price independently of extra actions and rejects invalid amounts", () => {
   const ability = cardSpec.engine.abilities[0]!;

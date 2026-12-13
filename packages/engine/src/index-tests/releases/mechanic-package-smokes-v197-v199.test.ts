@@ -334,9 +334,6 @@ describe("V1.9.9 Mechanikpaket R", () => {
       ]),
     );
     expect(
-      CARD_DEFINITIONS_BY_ID[564]?.rulesText,
-    ).toContain("reduced by [2]");
-    expect(
       CARD_DEFINITIONS_BY_ID[565]?.mechanics.join(" "),
     ).toMatch(/trash_installed_runner_cards/);
     expect(

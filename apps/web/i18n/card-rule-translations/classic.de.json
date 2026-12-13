@@ -1,6 +1,6 @@
 {
-  "5": "Lege beim Werten einen Neukartierungsmarker auf Datenfort-Neukartierung.\n\nNeukartierungsmarker: Beende einen Run.",
-  "6": "Wenn du Superserum wertest, entferne alle Virusmarker. Vermeide außerdem die nächsten zwei Virusmarker, die der Runner dir gibt.",
+  "5": "Wenn du diese Agenda wertest, lege einen Neukartierungsmarker darauf.\n\nNeukartierungsmarker: Beende einen Run.",
+  "6": "Wenn du diese Agenda wertest, entferne alle Virusmarker. Vermeide außerdem die nächsten zwei Virusmarker, die der Runner dir gibt.",
   "7": "Ziehe zu Beginn jedes deiner Züge eine zusätzliche Karte.",
   "8": "Greift der Runner auf Theorembeweis zu, wertet er die Karte nicht. Er darf sie stattdessen als Programm mit 2 MU installieren, das „A: Werte Theorembeweis“ hat. Verlässt es das Spiel auf andere Weise, wird es aus dem Spiel entfernt.",
   "9": "*Verursache 2 Netzwerkschaden.\n*Trace 5 – Bei Erfolg erhält der Runner einen Baskerville-Counter. Jeder Counter verursacht zu Beginn jedes Runs 2 Netzwerkschaden. Für eine Aktion und [3] darf er einen Baskerville-Counter entfernen.\n*Beende den Run.\n\nDie Rezkosten von Baskerville sinken um [5], wenn der Runner in diesem Run einen auffälligen Icebreaker genutzt hat.",

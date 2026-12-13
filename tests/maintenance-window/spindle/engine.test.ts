@@ -24,7 +24,7 @@ import {
   assertReplay,
 } from "./fixture";
 
-it("keeps the approved printing, exact two-language text and project ruling", () => {
+it("keeps the approved printing, hardware condition and project ruling", () => {
   expect(() => assertCardSpecContract(cardSpec)).not.toThrow();
   expect(cardSpec.identity.cardDefinitionId).toBe(1225);
   expect(cardSpec.printings[0]).toMatchObject({
@@ -32,9 +32,16 @@ it("keeps the approved printing, exact two-language text and project ruling", ()
     collectorNumber: "MW-R62",
     rarity: "common",
   });
-  expect(cardSpec.text.localizations.de.rulesText).toBe(
-    "Solange du in diesem Zug Hardware installiert hast, hat Spindel S-2 +2 Stärke.\n1 Credit: Brich 1 Code-Tor-Subroutine.\n1 Credit: +1 Stärke für diese Begegnung.",
-  );
+  expect(cardSpec.engine.modifiers).toMatchObject([
+    {
+      kind: "icebreaker_strength",
+      operation: "increase",
+      amount: 2,
+      activeWhile: "installed",
+      target: "source_active_installed_icebreaker",
+      condition: { kind: "installed_card_this_turn", cardType: "hardware" },
+    },
+  ]);
   expect(cardSpec.rules.references).toEqual([
     {
       source: "project_ruling",

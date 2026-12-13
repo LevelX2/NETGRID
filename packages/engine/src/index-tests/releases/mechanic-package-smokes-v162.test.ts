@@ -226,9 +226,20 @@ describe("V1.6.2 Mechanikpaket B", () => {
     expect(CARD_DEFINITIONS_BY_ID[532]).toMatchObject({
       rezCost: 0,
       trashCost: 1,
-      rulesText: expect.stringContaining("cost [1] less to rez"),
     });
-    expect(CARD_DEFINITIONS_BY_ID[532]?.rulesText).toContain("additional");
+    expect(cardImplementationForDefinitionId(532)?.modifiers).toMatchObject([
+      {
+        kind: "rez_cost",
+        operation: "reduce",
+        amount: 1,
+        appliesTo: { subtype: "code_gate" },
+      },
+      {
+        kind: "additional_subroutine",
+        appliesTo: { subtype: "code_gate" },
+        subroutine: { kind: "end_the_run" },
+      },
+    ]);
     expect(CARD_DEFINITIONS_BY_ID[553]).toMatchObject({
       rezCost: 0,
       trashCost: 2,

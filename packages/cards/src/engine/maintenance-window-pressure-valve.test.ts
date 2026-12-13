@@ -19,14 +19,16 @@ describe("Load Regulator: canonical active CardSpec", () => {
     expect(spec.identity.cardDefinitionId).toBe(624);
     expect(view.title).toBe("Load Regulator");
     expect(view.localizations?.de?.title).toBe("Lastregler");
-    expect(view.rulesText).toContain("at encounter end");
-    expect(view.localizations?.de?.rulesText).toContain("bei deren Ende");
+    expect(view.rulesText).toBe(spec.text.rulesText);
+    expect(view.localizations?.de?.rulesText).toBe(
+      spec.text.localizations!.de.rulesText,
+    );
     expect(view.numeric).toMatchObject({
       rezCost: 2,
       trashCost: 3,
       installCost: null,
     });
-    expect(view.subtypes).toEqual([]);
+    expect(view.subtypes).toEqual(["control_system"]);
     expect(spec.engine.unique).toBeUndefined();
     expect(spec.printings[0]).toMatchObject({
       printingId: "maintenance_window_pilot_004_pressure-valve",

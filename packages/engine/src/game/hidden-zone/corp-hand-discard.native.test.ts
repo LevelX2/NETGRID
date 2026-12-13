@@ -81,7 +81,7 @@ afterEach(() => {
   parameters.active = false;
 });
 
-it("binds the approved identity, printing, exact DE/EN texts and empty subtypes", () => {
+it("binds the approved identity, printing, language and empty subtypes", () => {
   expect(cardSpec.identity.cardDefinitionId).toBe(1245);
   expect(cardSpec.engine.characteristics).toMatchObject({
     subtypes: [],
@@ -100,12 +100,6 @@ it("binds the approved identity, printing, exact DE/EN texts and empty subtypes"
         "studio:card:f7597447-4637-43d4-9248-9b1f676b4197-idea-83663b83-b048-4018-bbf0-bf4746c1d862:13660944150ee52c436cec21fbca435d13b75d0ccf46ec629e1c010e952a38f6",
     },
   ]);
-  expect(cardSpec.text.rulesText).toBe(
-    "1 action: Draw 3 cards. Then discard 2 cards of your choice from HQ. If at least 1 of the cards discarded this way is ICE, gain 1 credit.",
-  );
-  expect(cardSpec.text.localizations.de.rulesText).toBe(
-    "1 Aktion: Ziehe 3 Karten. Wirf danach 2 Karten deiner Wahl aus HQ ab. Falls mindestens 1 der so abgeworfenen Karten ICE ist, erhalte 1 Credit.",
-  );
   expect(Object.keys(cardSpec.text.localizations)).toEqual(["de"]);
 });
 

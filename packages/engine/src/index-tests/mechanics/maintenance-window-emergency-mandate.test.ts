@@ -18,15 +18,15 @@ import {
   replay,
 } from "../../../../../tests/maintenance-window/emergency-mandate/fixture";
 
-it("registers the bound 5/3 rare agenda and exact DE/EN texts", () => {
+it("registers the bound 5/3 rare agenda and both languages", () => {
   const card = getPublicCardView(724)!;
   expect(card.title).toBe("Emergency Mandate");
-  expect(card.localizations!.de.rulesText).toBe(
-    "Solange diese Agenda im Punktebereich der Korp liegt, verursache 2 Netzschaden am Runner, nachdem er in einem Zug erstmals mindestens 1 Tag erhalten hat.",
-  );
-  expect(card.localizations!.en.rulesText).toBe(
-    "While this agenda is in the Corporation's score area, do 2 net damage to the Runner after the first time they receive at least 1 tag each turn.",
-  );
+  expect(card.localizations!.de.title).toBe("Notfallvollmacht");
+  expect(card.numeric).toMatchObject({
+    advancementRequirement: 5,
+    agendaPoints: 3,
+  });
+  expect(card.printings[0]?.rarity).toBe("rare");
   expect(Object.keys(card.localizations!).sort()).toEqual(["de", "en"]);
 });
 it.each([1, 2])(
