@@ -323,7 +323,7 @@ export function createCorpStrategyRecorder(preparation: CorpDeckPreparation) {
         completeFrame(frame, frames[i - 1], study, i),
       );
       return {
-        schema: "corp-strategy-v1" as const,
+        schema: "corp-strategy-v2" as const,
         preparation,
         study,
         windows,

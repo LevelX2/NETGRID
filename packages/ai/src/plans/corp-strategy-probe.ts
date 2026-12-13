@@ -9,6 +9,17 @@ import {
 } from "./turn-remainder-search";
 
 export type CorpStrategyProbe = {
+  band?: {
+    kind: "score" | "generic";
+    priority: string;
+    actions: string[];
+    project: string | null;
+    need: string | null;
+  };
+  admission?: ReturnType<
+    typeof import("./corp-resource-probe").observeCorpAdmission
+  >;
+  resources?: import("./corp-resource-probe").CorpResourceTrace;
   binding?: {
     previous: string | null;
     current: string;
@@ -84,6 +95,7 @@ export function observeScoreClaims(
 ) {
   return projects.map((p) => {
     const need = p.protectionNeed;
+    const install = need?.agendaInstallProtection?.assessment;
     if (
       need &&
       (need.observedAtStateVersion !== version ||
@@ -96,6 +108,18 @@ export function observeScoreClaims(
       fort: p.serverId ?? null,
       agenda: p.agendaInstanceId ?? null,
       phase: p.phase,
+      installStatus: install?.knowledge ?? null,
+      installUnknown:
+        install?.knowledge === "unknown" ? install.unknownReason : null,
+      advanceClicks: p.conversion?.remainingAdvancementClicks ?? null,
+      scoreCredits: p.conversion?.remainingScoreCredits ?? null,
+      milestone: p.fundingMilestone
+        ? {
+            basis: p.fundingMilestone.basis.kind,
+            remaining: p.fundingMilestone.remainingGap,
+            target: p.fundingMilestone.targetCredits,
+          }
+        : null,
       feasible: p.feasible,
       disposition: p.routeAssessment ?? null,
       closeout: p.sameTurnCloseout,
@@ -108,6 +132,11 @@ export function observeScoreClaims(
             credits: need.baseline.totalScoreReserveCredits,
             clicks: need.scoreReserve.hardClickReserve,
             funded: need.baseline.fundedProtection,
+            knowledge: need.baseline.knowledge,
+            unknown:
+              need.baseline.knowledge === "unknown"
+                ? need.baseline.unknownReason
+                : null,
           }
         : null,
     };

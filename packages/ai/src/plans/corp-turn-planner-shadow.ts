@@ -1,4 +1,5 @@
 import { observeStrategySearch } from "./corp-strategy-probe";
+import { observeCorpAdmission } from "./corp-resource-probe";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
 import type { ScoreState } from "./corp-core-plan-contracts";
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
@@ -209,6 +210,7 @@ export function prepareCorpTurnPlanner(params: {
         }),
       }))
     : [];
+  const strategyProbe = params.agendaProbe?.strategy;
   const defenseSlice = domain
     ? buildCorpDefenseTurnPlanningSlice({
         input,
@@ -216,6 +218,23 @@ export function prepareCorpTurnPlanner(params: {
           params.context,
           domain.defenseNeeds,
           domain.centralDefenseAllocation,
+          strategyProbe
+            ? (band, actions) => {
+                strategyProbe.band = {
+                  kind: band.kind,
+                  priority: band.priorityClass,
+                  actions: [...actions],
+                  project:
+                    band.kind === "score"
+                      ? band.route.signal.parentProjectId
+                      : null,
+                  need:
+                    band.kind === "score"
+                      ? band.route.signal.parentNeedId
+                      : null,
+                };
+              }
+            : undefined,
         ),
         economyNeeds: domain.economyNeeds,
         candidates: params.context.actionCandidates,
@@ -288,6 +307,14 @@ export function prepareCorpTurnPlanner(params: {
       record.head.moduleId,
   );
   const heads = headRecords.map((record) => record.head);
+  if (params.agendaProbe?.strategy)
+    params.agendaProbe.strategy.admission = observeCorpAdmission(
+      params.runtimeResult.portfolio.instances,
+      params.context.actionDispositions ?? [],
+      enumeration.candidates,
+      planningRoutes,
+      rawHeadRecords,
+    );
   const coverageDispositions = dispositionsForUnmaterializedSpecializedLines({
     existing: params.context.actionDispositions ?? [],
     heads,

@@ -61,6 +61,7 @@ export function corpEconomyFundingActionIds(
 
 export function buildCorpEconomySignals({
   input,
+  observeFunding,
   candidates,
   scoreProjects,
   defenseNeeds,
@@ -87,6 +88,7 @@ export function buildCorpEconomySignals({
   previous: ResidentPlanPortfolio | undefined;
   currentTurnKey: string;
   deferredLastClickScoreProject: CorpScoreProjectSignal | undefined;
+  observeFunding?: import("../../plans/corp-resource-probe").CorpResourceObserver["funding"];
 }): CorpCorePlanDomain["economyNeeds"] {
   const basicDraw = candidates.find((candidate) =>
     exactCurrentBasicCorpDrawCandidate(input, candidate),
@@ -323,6 +325,7 @@ export function buildCorpEconomySignals({
         ];
       },
     );
+  observeFunding?.(unboundEconomyNeeds, economyNeeds);
   const previousExecutor = previous?.instances.find(
     (instance) => instance.instanceId === previous.executorInstanceId,
   );

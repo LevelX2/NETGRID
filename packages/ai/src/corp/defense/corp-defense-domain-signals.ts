@@ -330,6 +330,11 @@ export function corpGlobalDefenseInstallRoute(
   serverId: string,
   centralAllocation: CorpCorePlanDomain["centralDefenseAllocation"],
   facts: CorpDefenseDomainSignalFacts,
+  observe?: (
+    actionId: string,
+    fort: string,
+    a: CorpGlobalDefenseInstallRouteAssessment,
+  ) => void,
 ):
   | Readonly<{
       disposition: "productive" | "funding_only";
@@ -352,6 +357,7 @@ export function corpGlobalDefenseInstallRoute(
     centralAllocation,
     facts,
   );
+  observe?.(candidate.actionId, serverId, assessment);
   return assessment.knowledge === "known" &&
     assessment.disposition !== "effect_missing"
     ? {

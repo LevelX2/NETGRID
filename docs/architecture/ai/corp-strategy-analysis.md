@@ -237,7 +237,7 @@ Starts mit und ohne Erfassung. Sie messen keine Spielstärke.
 Der private Aufruf mit `corpStrategyCapture` umfasst die eigene
 Deckvorbereitung und die bisherige Stellungs- und Agendamessung. Der
 [Recorder](../../../packages/ai/src/simulation/corp-strategy-recorder.ts)
-liefert `corp-strategy-v1` nach Prüfung der Aktionen und des Replays.
+liefert `corp-strategy-v2` nach Prüfung der Aktionen und des Replays.
 Deck- und Zustandskennungen dienen der Zuordnung. Diagnose und Verlauf
 gehören weder in die Modellmerkmale noch in die normale Spielausgabe.
 
@@ -292,6 +292,43 @@ Erst eine spätere Beobachtung kann die Zulassung der Agenda bestätigen.
 Die [Tests](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
 prüfen unter anderem verborgene und sichtbare Änderungen beim Runner,
 die Planbindung und identische Ausführung mit und ohne Erfassung.
+
+### Wo Alternativen bei der Zuteilung entfallen
+
+Für den ersten strategischen Vergleich muss man **vor der Auswahl der
+Verteidigung** ansetzen. In der Zugrestsuche kann eine einzige ICE-Route
+übrig sein, obwohl vorher mehrere Vorhaben dieselbe Karte beanspruchten.
+Die [Ressourcenmessung](../../../packages/ai/src/plans/corp-resource-probe.ts)
+liest die bereits berechneten Prüfungen im selben Durchlauf. Sie erteilt
+keine Aufträge an die spielende KI.
+
+| Entscheidung | Erste relevante Einschränkung | Was der Simulator belegt |
+| --- | --- | --- |
+| Darf die Agenda jetzt beginnen? | [Wertungsprojekt](../../../packages/ai/src/corp/score/score-project-signals.ts) prüft Frist, verbleibende Aktionen, Schutz und Finanzierung. Eine normale Eröffnung braucht häufig zwei Klicks, ein belegtes geschütztes Fenster kann mit einem auskommen. | `direct` enthält die ursprüngliche Bewertung je Agenda und Fort. `reconciled` und `final` zeigen die verbleibenden Geschwisterprojekte und Finanzierungsschritte. Ein zurückgestellter Agendakopf kann weiterhin Schutz benötigen. |
+| Welches Wertungsziel erhält Schutz? | [buildCorpDefenseProtectionSignals](../../../packages/ai/src/corp/defense/defense-discovery.ts) sortiert die Vorhaben mit `compareCorpScoreProtectionProjects`. Alle zugelassenen Projekte werden auf ICE geprüft. Die reguläre Auswahl endet beim ersten passenden Auftrag für Installation, Vorbereitung oder Ziehen. Terminale Aufträge werden gesondert behandelt. | `resources.scans` bewahrt Reihenfolge und Ergebnis je Karte. `selected` und `finalSupport` zeigen, für welches Projekt ein Auftrag entstand und was nach der Zuteilung übrig blieb. Unbekannte Einzelrouten können neben einer vollständig belegten Route stehen. |
+| Hilft eine weitere Schicht vor HQ oder F&E? | [Beurteilung der Installation](../../../packages/ai/src/corp/defense/corp-defense-domain-signals.ts) prüft Wirkung, Kosten und bedrohte Rezreserven. Erst danach greift zum Beispiel der Vorrang eines Wertungsorts vor einer zusätzlichen Schicht. | `resources.central` enthält das Ergebnis vor den späteren `exclusions`. Einen nicht weiter reduzierbaren Zugriff und fehlendes Wissen getrennt zählen. Auch ein späterer Filter am selben Ziel belegt keinen zweiten verlorenen Weg. |
+| Was finanziert der nächste Credit? | [Bedarf](../../../packages/ai/src/corp/economy/economy-signals.ts) setzt einen aktuellen Auftrag voraus. Ein vorhandener Schutzauftrag kann einen zusätzlichen Geldauftrag für dieselbe Agenda ausschließen. [Economy](../../../packages/ai/src/corp/economy/economy-discovery.ts) prüft die verfügbaren Quellen und die Fortsetzung einer früheren Finanzierung. | `offers`, `assessed` und `finalFunding` unterscheiden Auftrag, bewerteten Einstieg und Übernahme. Bei derselben Geldaktion Planinstanz und Bedarf mit dem Gewinner verbinden. Eine Teilfinanzierung lässt einen Rest offen. |
+| Was gelangt zur Suche? | [selectedDefensePortfolioBand](../../../packages/ai/src/corp/defense/defense-plan-module.ts) wägt den besten Schutzauftrag gegen die allgemeine Verteidigung ab. Priorität, akute Gefahr und besondere Eröffnungsfenster gehen ein. | `band` zeigt die gewählte Gruppe und ihre ausführbaren Aktionen. `admission` unterscheidet Planinstanzen, Sperren, ausführbare Routen und erste Schritte vor der Bereinigung. `search` zeigt die verbleibenden Kandidaten und untersuchten Einstiege. Diese Beobachtungen verwenden dasselbe Entscheidungsfenster. |
+
+Die zentrale Gegenprobe ist eine Stellung von Ivory Bastion. Bei sechs
+Credits reichten vier für die Wertungsreserve und zwei für den Rez.
+Bei fünf blieb nur eine Vorbereitung mit unbestätigter Finanzierung.
+Bei sieben erfüllte dieselbe ICE-Kopie die Anforderung von zwei
+unterschiedlichen Agenden jeweils für sich. Nur das erste Projekt erhielt
+den Auftrag. Vor beiden Zentralen konnte die vorhandene Deckung in dieser
+Stellung laut aktueller Bewertung bereits jeden Zugriff verhindern.
+Damit ist die frühe Auswahl zwischen zwei Wertungszielen belegt.
+Sie liefert für sich kein freies Lernpaar zwischen Zentrale und Wertung.
+
+**Folgerung für das Experiment.** Die erste Messstelle für mehrere
+Wertungsziele liegt nach den einzelnen Schutzprüfungen und vor dem ersten
+Abbruch in `buildCorpDefenseProtectionSignals`. Für Zentrale gegen
+Wertungsort braucht es zusätzlich die zulässigen Zentralenrouten vor den
+wechselseitigen Ausschlüssen und vor `selectedDefensePortfolioBand`.
+Die Priorität darf erst verglichen werden, wenn beide Wege eine belegte
+Wirkung haben und bei geänderter Zuteilung tatsächlich erreichbar sind.
+Eine echte Kostenlücke, unbekannte Wirkung oder eine höhere Pflicht
+liefert keinen Beleg für eine schlechte strategische Gewichtung.
 
 ### Woran wir die automatische Ableitung prüfen
 
