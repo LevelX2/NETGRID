@@ -1768,6 +1768,11 @@ Installationsaktion. Die Reihenfolge der Handkarten darf keine ausgeschlossene
 Installation einem fremden Plan zuordnen. Der Test
 `coverage-install-reserve.native.test.ts` variiert die Handreihenfolge bei
 unveränderten legalen Installationen und einer konkreten Fortbedrohung.
+Auch bei derselben Karteninstanz kann nur ein Teil der angebotenen
+Zahlungen die Reserve wahren. Coverage führt die dabei ausgeschlossenen
+Action-IDs am Bedarf mit. Bei delegierter Handentwicklung erklärt es diese
+Varianten einzeln, sofern kein anderer aktueller Bedarf sie bindet.
+Die zugelassenen Zahlungen und das optionale Programmopfer bleiben getrennt.
 
 Beim vorab gebundenen MU-Opfer unterscheiden die vorhandenen
 `runner-program-install-trash-*`-Helfer aktuell benötigte Breaker-Abdeckung

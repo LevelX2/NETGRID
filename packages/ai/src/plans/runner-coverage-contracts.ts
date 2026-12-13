@@ -48,6 +48,7 @@ export type RunnerCoverageGapSignal = {
   handAnswerDefinitionId?: number;
   answerInstallCost?: number;
   installActionIds?: string[];
+  reserveRejectedInstallActionIds?: string[];
   installActionValues?: Record<string, number>;
   preparationActionIds?: string[];
   installCreditPreparation?: {
