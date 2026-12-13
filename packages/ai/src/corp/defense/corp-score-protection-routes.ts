@@ -86,6 +86,10 @@ export function corpScoreProtectionInstallRouteScan(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   project: CorpScoreProjectSignal,
+  observe?: (
+    project: CorpScoreProjectSignal,
+    p: CorpFundedIceInstallRouteProjection,
+  ) => void,
 ): CorpScoreProtectionInstallRouteScan {
   const need = project.protectionNeed;
   if (
@@ -220,6 +224,7 @@ export function corpScoreProtectionInstallRouteScan(
       projectedInstallCredits,
       projectedInstallClicks,
     });
+    observe?.(project, projection);
     return [
       {
         candidate,

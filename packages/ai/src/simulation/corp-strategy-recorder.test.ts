@@ -20,6 +20,14 @@ import {
   pressureChanges,
 } from "./corp-strategy-recorder";
 import { projectCorpPosition } from "./corp-position-features";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import {
+  exportAiRuntimeCheckpoint,
+  restoreAiRuntimeCheckpoint,
+} from "../evaluation/decision-checkpoints/runtime-checkpoint";
+import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
+import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
+import { simulationEngineRuntimeOptions } from "./engine-selection";
 
 function deck(id: string) {
   const d = standardSnapshot(id),
@@ -53,14 +61,33 @@ describe("private strategic Corp observation", () => {
   let batch: CorpStrategyBatch;
   let observed: AiSimulationSummary, reference: AiSimulationSummary;
   const calls: CorpStrategyBatch[] = [];
+  const cases = new Map<
+    number,
+    {
+      frame: AiSimulationDecisionCheckpointCapture;
+      memory: ReturnType<typeof exportAiRuntimeCheckpoint>;
+    }
+  >();
   beforeAll(() => {
     reference = simulateAiGame(config);
     observed = simulateAiGame({
       ...config,
       corpStrategyCapture: (value) => calls.push(value),
       testOnlyDecisionCheckpointCapture: {
-        actionIndices: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        actionIndices: Array.from({ length: config.maxActions }, (_, i) => i),
         capture(frame) {
+          if (
+            frame.side === "corp" &&
+            frame.input.playerView.timingPoint === "corp_action.main" &&
+            !frame.input.playerView.pendingChoice
+          )
+            cases.set(frame.actionIndex, {
+              frame,
+              memory: exportAiRuntimeCheckpoint(
+                frame.input,
+                frame.deckSnapshot.deckSnapshotId,
+              ),
+            });
           if (
             !first &&
             frame.side === "corp" &&
@@ -139,7 +166,8 @@ describe("private strategic Corp observation", () => {
     expect(
       batch.windows.some((w) => w.domain?.central.status === "known"),
     ).toBe(true);
-    expect(JSON.stringify(observed)).not.toContain("corp-strategy-v1");
+    expect(batch.schema).toBe("corp-strategy-v2");
+    expect(JSON.stringify(observed)).not.toContain(batch.schema);
     expect(first.input).not.toHaveProperty("corpRankingProbe");
     expect(batch.study).not.toHaveProperty("windows");
   });
@@ -263,6 +291,131 @@ describe("private strategic Corp observation", () => {
     expect(next.comparison!.winner.module).toBe("corp.score_agenda");
   });
 
+  function vary(offset: number, credits: number, clicks: number) {
+    const source = batch.windows.find((w) =>
+      w.comparison?.protectionEntries.some(
+        (p) => p.selected && p.protectionFirst,
+      ),
+    )!;
+    const { frame, memory } = cases.get(source.index + offset)!;
+    const state = structuredClone(frame.state);
+    state.corp.credits = credits;
+    state.corp.clicks = clicks;
+    releaseAiMatchRuntime(state.matchId);
+    try {
+      restoreAiRuntimeCheckpoint(
+        frame.input,
+        frame.deckSnapshot.deckSnapshotId,
+        memory,
+        { preserveLiveCommitment: true },
+      );
+      const input = buildAiDecisionInput(state, "corp", {
+        difficulty: "hard",
+        decisionId: frame.input.decisionId,
+        actionNumber: frame.actionIndex,
+        ownDeckSnapshot: frame.deckSnapshot,
+      });
+      const probe: CorpAgendaProbe = { strategy: {} };
+      const decision = chooseAiAction(input, {
+        ...simulationEngineRuntimeOptions(state),
+        corpAgendaProbe: probe,
+      });
+      const action = input.legalActions.find(
+        (a) => a.actionId === decision.actionId,
+      )!;
+      const domain = requireCorpDomain(probe.strategy!);
+      return {
+        domain,
+        action,
+        winner: domain.search.heads.find(
+          (h) =>
+            probe.resolution?.kind === "plan" &&
+            h.candidate === probe.resolution.candidateId,
+        )!,
+      };
+    } finally {
+      releaseAiMatchRuntime(state.matchId);
+    }
+  }
+  it("keeps a second funded project visible before Defense commits to one protection request", () => {
+    const { domain, action } = vary(0, 7, 3);
+    const routes = domain.resources.scans.filter((s) =>
+      s.routes.some(
+        (r) =>
+          r.actionId === action.actionId &&
+          r.budget.knowledge === "known" &&
+          r.budget.funded &&
+          r.budget.effect === "satisfied",
+      ),
+    );
+    expect(new Set(routes.map((s) => s.project)).size).toBe(2);
+    expect(domain.resources.selected.map((p) => p.project)).toEqual([
+      routes[0]!.project,
+    ]);
+    expect(domain.band.project).toBe(routes[0]!.project);
+    const second = domain.admission.plans.find(
+      (p) => p.key === routes[1]!.project,
+    );
+    expect(second?.blockers).toContain("corp_score_route_unavailable");
+    expect(second?.enumerated).toEqual([]);
+    expect(
+      domain.resources.central.some(
+        (x) =>
+          x.assessment.reason ===
+          "corp_ice_install_cannot_reduce_engine_certified_zero_access_probability",
+      ),
+    ).toBe(true);
+  });
+  it("distinguishes the same install as staging or funded and detects last-click deferral", () => {
+    const full = vary(0, 6, 3),
+      short = vary(0, 5, 3),
+      last = vary(0, 6, 1);
+    expect(short.action.source).toBe(full.action.source);
+    expect(short.action.payload?.serverId).toBe(full.action.payload?.serverId);
+    expect(short.domain.resources.finalSupport[0]?.kind).toBe(
+      "score_protection_staging_install",
+    );
+    expect(full.domain.resources.finalSupport[0]?.kind).toBe(
+      "score_protection_install",
+    );
+    expect(
+      short.domain.resources.scans[0]?.routes.find(
+        (r) => r.actionId === short.action.actionId,
+      )?.budget,
+    ).toMatchObject({
+      knowledge: "unknown",
+      reason: "post_install_source_rez_reserve_frame_unavailable",
+    });
+    expect(
+      last.domain.direct.some(
+        (p) => p.disposition === "corp_last_click_score_install_deferred",
+      ),
+    ).toBe(true);
+    expect(last.domain.band.kind).toBe("score");
+  });
+  it("binds partial income to the exact funding request after ICE installation", () => {
+    const { domain, winner, action } = vary(1, 4, 2);
+    const funding = domain.resources.finalFunding.find(
+      (f) => f.need === winner.need && f.parent === winner.parent,
+    );
+    expect(funding).toMatchObject({
+      owner: "corp.score_agenda",
+      head: action.actionId,
+      status: "partial_guaranteed",
+    });
+    expect(
+      domain.resources.offers.some(
+        (f) => f.id === funding?.id && f.actions.includes(action.actionId),
+      ),
+    ).toBe(true);
+    expect(
+      domain.resources.assessed.some(
+        (f) => f.id === funding?.id && f.head === action.actionId,
+      ),
+    ).toBe(true);
+    expect(winner.module).toBe("corp.economy");
+  });
+
   it("rejects ambiguous capture modes or missing pre-game sources", () => {
     const sink = () => {
       throw Error("unexpected capture");
@@ -316,6 +469,23 @@ describe("same ICE for a central and a scoring remote", () => {
       equalToWinner: true,
     };
     const domain: Parameters<typeof inspectIceCompetition>[0] = {
+      band: {
+        kind: "generic",
+        priority: "P4",
+        actions: ["z"],
+        project: null,
+        need: null,
+      },
+      admission: { excluded: [], plans: [] },
+      resources: {
+        central: [],
+        scans: [],
+        selected: [],
+        finalSupport: [],
+        offers: [],
+        assessed: [],
+        finalFunding: [],
+      },
       binding: {
         previous: null,
         current: "turn-1",
@@ -343,12 +513,24 @@ describe("same ICE for a central and a scoring remote", () => {
           fort: "remote-1",
           agenda: "agenda",
           phase: "install_agenda",
+          installStatus: null,
+          installUnknown: null,
+          advanceClicks: 3,
+          scoreCredits: 3,
+          milestone: null,
           feasible: true,
           disposition: null,
           closeout: false,
           fundingGap: 0,
           creditsUntilNextTurn: 3,
-          protection: { id: "need", credits: 3, clicks: 1, funded: false },
+          protection: {
+            id: "need",
+            credits: 3,
+            clicks: 1,
+            funded: false,
+            knowledge: "known",
+            unknown: null,
+          },
         },
       ],
       defense: [

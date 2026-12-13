@@ -1637,12 +1637,17 @@ export function corpDefensePlanningSignals(
   context: PlanSchedulerContext,
   signals: readonly CorpDefenseSignal[],
   allocation: CorpCentralDefenseAllocation | undefined,
+  observe?: (
+    band: SelectedDefensePortfolioBand,
+    actions: ReadonlySet<string>,
+  ) => void,
 ): readonly CorpDefenseSignal[] {
   const { selectedBand, materializedActionIds } = evaluateDefensePortfolio(
     context,
     signals,
     allocation,
   );
+  observe?.(selectedBand, materializedActionIds);
   if (selectedBand.kind === "score") return [selectedBand.route.signal];
   return selectedBand.eligibleSignals.filter(
     (signal) =>

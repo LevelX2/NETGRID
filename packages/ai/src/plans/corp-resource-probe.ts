@@ -1,0 +1,259 @@
+import type { AiDecisionInput } from "@netgrid/shared";
+import type { PlanInstance } from "./plan-kernel-types";
+import type { PlanActionDisposition } from "./plan-early-end-turn";
+import type { CorpGlobalDefenseInstallRouteAssessment } from "../corp/defense/corp-defense-domain-signals";
+import type { CorpEconomyNeedSignal } from "../corp/economy/economy-types";
+import type { CorpFundedIceInstallRouteProjection } from "../runtime/corp-funded-score-protection";
+import type { CorpDefenseSignal } from "./corp-defense-contracts";
+import type { CorpScoreProjectSignal } from "./corp-score-contracts";
+
+// The observer copies results of the real scans. It never requests another
+// projection, supplies an offer, or reconstructs a cost from later play.
+function protectionBudget(p: CorpFundedIceInstallRouteProjection) {
+  if (p.knowledge === "unknown")
+    return { knowledge: p.knowledge, reason: p.unknownReason };
+  return {
+    knowledge: p.knowledge,
+    effect: p.effect,
+    funded: p.funded,
+    installCredits: p.installCredits,
+    installClicks: p.installClicks,
+    rezCredits: p.selectedRezCosts.reduce(
+      (total, row) => total + row.credits,
+      0,
+    ),
+    preservesCredits: p.preservesScoreCreditReserve,
+    preservesClicks: p.preservesHardClickReserve,
+    creditsLeft: p.creditsAfterDefense,
+    clicksLeft: p.clicksAfterDefense,
+    creditGap: p.after.minimumAdditionalCreditsToSatisfy ?? null,
+    clickGap: p.after.minimumAdditionalClicksToSatisfy ?? null,
+  };
+}
+
+function centralResult(a: CorpGlobalDefenseInstallRouteAssessment) {
+  if (a.knowledge === "unknown" || a.disposition === "effect_missing")
+    return {
+      status: a.knowledge === "unknown" ? ("unknown" as const) : a.disposition,
+      reason: a.evidenceCode,
+    };
+  return {
+    status: a.disposition,
+    progress: a.progressKind,
+    rezGap: a.rezFundingGap,
+    budget: protectionBudget(a.projection),
+  };
+}
+
+export function fundingClaims(needs: readonly CorpEconomyNeedSignal[]) {
+  return needs.flatMap((n) => {
+    if (n.kind !== "parent_funding" && n.kind !== "reserve") return [];
+    const r = n.fundingRouteAssessment;
+    const parent = n.kind === "parent_funding" ? n : undefined;
+    return [
+      {
+        id: n.needId,
+        parent: parent?.parentPlanInstanceId ?? null,
+        owner: parent?.parentPlanModuleId ?? null,
+        need: parent?.parentNeedId ?? null,
+        kind: n.kind,
+        gap: n.gap,
+        actions: [...n.actionIds],
+        basis: parent?.scoreFundingMilestone?.basis.kind ?? null,
+        target:
+          n.kind === "reserve"
+            ? n.targetCredits
+            : (n.scoreFundingMilestone?.targetCredits ??
+              n.incrementalDefenseReserve?.targetCredits ??
+              null),
+        restricted: !!parent?.restrictedCreditFunding,
+        status: r?.status ?? null,
+        head: r?.headActionId ?? null,
+        progress: r?.fundingProgress ? { ...r.fundingProgress } : null,
+      },
+    ];
+  });
+}
+
+export function supportClaims(signals: readonly CorpDefenseSignal[]) {
+  return signals.flatMap((s) =>
+    s.kind === "generic"
+      ? []
+      : [
+          {
+            project: s.parentProjectId,
+            need: s.parentNeedId,
+            actionId: s.actionId,
+            fort: s.serverId,
+            kind: s.kind,
+            priority: s.delegatedPriorityClass,
+          },
+        ],
+  );
+}
+
+type Route = ReturnType<typeof protectionBudget>;
+type Project = CorpScoreProjectSignal;
+type Funding = ReturnType<typeof fundingClaims>;
+export type CorpResourceTrace = {
+  central: Array<{
+    actionId: string;
+    fort: string;
+    assessment: ReturnType<typeof centralResult>;
+  }>;
+  scans: Array<{
+    project: string;
+    need: string;
+    routes: { actionId: string; budget: Route }[];
+    status: string;
+    gap: number | null;
+  }>;
+  selected: ReturnType<typeof supportClaims>;
+  finalSupport: ReturnType<typeof supportClaims>;
+  offers: Funding;
+  assessed: Funding;
+  finalFunding: Funding;
+};
+
+export function observeCorpResources(input: AiDecisionInput) {
+  const central: CorpResourceTrace["central"] = [],
+    scans: CorpResourceTrace["scans"] = [];
+  let offers: Funding | undefined,
+    assessed: Funding | undefined,
+    selected: CorpResourceTrace["selected"] | undefined;
+  const pending = new Map<
+    Project,
+    CorpResourceTrace["scans"][number]["routes"]
+  >();
+  function verify(actionId: string, fort: string | undefined) {
+    const a = input.legalActions.find((a) => a.actionId === actionId);
+    if (
+      !a ||
+      a.side !== "corp" ||
+      a.type !== "install_card" ||
+      a.payload?.placement !== "ice" ||
+      a.payload.serverId !== fort ||
+      a.expiresAtStateVersion !== input.playerView.stateVersion ||
+      a.timingPoint !== input.playerView.timingPoint
+    )
+      throw Error("corp_strategy:resource_binding");
+  }
+  return {
+    central(
+      actionId: string,
+      fort: string,
+      assessment: CorpGlobalDefenseInstallRouteAssessment,
+    ) {
+      if (fort !== "hq" && fort !== "rd") return;
+      verify(actionId, fort);
+      central.push({ actionId, fort, assessment: centralResult(assessment) });
+    },
+    route(project: Project, p: CorpFundedIceInstallRouteProjection) {
+      verify(p.actionId, project.serverId);
+      const routes = pending.get(project) ?? [];
+      routes.push({ actionId: p.actionId, budget: protectionBudget(p) });
+      pending.set(project, routes);
+    },
+    scan(project: Project, status: string, gap: number | undefined) {
+      if (
+        !project.protectionNeed ||
+        project.protectionNeed.observedAtStateVersion !==
+          input.playerView.stateVersion
+      )
+        throw Error("corp_strategy:resource_project");
+      scans.push({
+        project: project.projectId,
+        need: project.protectionNeed.needId,
+        routes: pending.get(project) ?? [],
+        status,
+        gap: gap ?? null,
+      });
+      pending.delete(project);
+    },
+    select(signals: readonly CorpDefenseSignal[]) {
+      selected = supportClaims(signals);
+    },
+    funding(
+      before: readonly CorpEconomyNeedSignal[],
+      after: readonly CorpEconomyNeedSignal[],
+    ) {
+      offers = fundingClaims(before);
+      assessed = fundingClaims(after);
+    },
+    finish(
+      defense: readonly CorpDefenseSignal[],
+      economy: readonly CorpEconomyNeedSignal[],
+    ): CorpResourceTrace {
+      if (pending.size || !offers || !assessed || !selected)
+        throw Error("corp_strategy:resource_phases");
+      return {
+        central,
+        scans,
+        selected,
+        offers,
+        assessed,
+        finalSupport: supportClaims(defense),
+        finalFunding: fundingClaims(economy),
+      };
+    },
+  };
+}
+export type CorpResourceObserver = ReturnType<typeof observeCorpResources>;
+
+// Keep separate identities even when two parents need the same gain-credit
+// action. A route added by a specialized planner is not a scheduler route.
+export function observeCorpAdmission(
+  instances: readonly PlanInstance[],
+  dispositions: readonly PlanActionDisposition[],
+  enumerated: readonly {
+    instance: PlanInstance;
+    candidate: { actionId: string };
+  }[],
+  routes: readonly {
+    instance: PlanInstance;
+    candidate: { actionId: string };
+  }[],
+  raw: readonly {
+    route: { instance: PlanInstance };
+    head: { currentBinding: { actionId: string } };
+  }[],
+) {
+  const relevant = (owner: string) =>
+    [
+      "corp.score_agenda",
+      "corp.economy",
+      "corp.defend_servers",
+      "corp.establish_scoring_remote",
+    ].includes(owner);
+  return {
+    excluded: dispositions
+      .filter((d) => relevant(d.ownerModuleId))
+      .map((d) => ({
+        actionId: d.actionId,
+        owner: d.ownerModuleId,
+        status: d.disposition,
+        reason: d.evidenceCode,
+      })),
+    plans: instances
+      .filter((i) => relevant(i.moduleId))
+      .map((i) => ({
+        module: i.moduleId,
+        plan: i.instanceId,
+        key: i.dedupeKey,
+        parent: i.parentInstanceId ?? null,
+        need: i.parentNeedId ?? null,
+        viability: i.viability,
+        state: i.executionState,
+        blockers: i.blockers.map((b) => b.code),
+        enumerated: enumerated
+          .filter((r) => r.instance.instanceId === i.instanceId)
+          .map((r) => r.candidate.actionId),
+        specialized: routes
+          .filter((r) => r.instance.instanceId === i.instanceId)
+          .map((r) => r.candidate.actionId),
+        heads: raw
+          .filter((r) => r.route.instance.instanceId === i.instanceId)
+          .map((r) => r.head.currentBinding.actionId),
+      })),
+  };
+}

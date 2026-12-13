@@ -1,5 +1,9 @@
 import { turnKey } from "../runtime-identifiers";
 import {
+  observeCorpResources,
+  type CorpResourceObserver,
+} from "../../plans/corp-resource-probe";
+import {
   observeCentralAllocation,
   observeScoreClaims,
   observeIceClaims,
@@ -188,11 +192,13 @@ export function corpContext(
         : candidate;
     }),
   );
+  const resources = strategy ? observeCorpResources(input) : undefined;
   const rawDomain = buildCorpDomain(
     input,
     sourceBoundCandidates,
     previous,
     strategy,
+    resources,
   );
   const discoveredDomain = {
     ...rawDomain,
@@ -295,6 +301,11 @@ export function corpContext(
     actionDispositions,
   );
   const domain: CorpPlanDomain = { ...arbitratedDomain, handInventoryFacts };
+  if (strategy && resources)
+    strategy.resources = resources.finish(
+      domain.defenseNeeds,
+      domain.economyNeeds,
+    );
   if (strategy) {
     strategy.final = observeScoreClaims(
       domain.scoreProjects,
@@ -381,6 +392,7 @@ function buildCorpDomain(
   candidates: readonly ActionSemanticCandidate[],
   previous: ResidentPlanPortfolio | undefined,
   strategy?: CorpStrategyProbe,
+  resources?: CorpResourceObserver,
 ): CorpPlanDomain {
   if (strategy) {
     strategy.legalIce = observeLegalIce(input);
@@ -500,6 +512,7 @@ function buildCorpDomain(
     defenseDrawSignals,
   } = buildCorpDefenseProtectionSignals({
     scoreProjects: initialScoreProjects,
+    ...(resources ? { resources } : {}),
     input,
     residentScoreAgendaInstanceId,
     candidates,
@@ -510,6 +523,7 @@ function buildCorpDomain(
     currentTurnKey,
     defenseDrawAttemptConsumed,
   });
+  resources?.select(selectedScoreProtectionSignals);
   if (strategy)
     strategy.protection = observeIceClaims(
       input,
@@ -533,6 +547,7 @@ function buildCorpDomain(
   );
   let { defenseNeeds } = buildCorpDefenseNeeds({
     input,
+    ...(resources ? { observeCentral: resources.central } : {}),
     ...(strategy?.exclusions ? { exclusions: strategy.exclusions } : {}),
     financedSearch: agendaSearch?.financedSearch === true,
     terminalRezReserveSignals,
@@ -567,6 +582,7 @@ function buildCorpDomain(
   );
   const economyNeeds = buildCorpEconomySignals({
     input,
+    ...(resources ? { observeFunding: resources.funding } : {}),
     candidates,
     scoreProjects,
     defenseNeeds,

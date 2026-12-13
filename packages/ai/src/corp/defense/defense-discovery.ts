@@ -155,6 +155,7 @@ function hasProtectedHqExit(
 
 export function buildCorpDefenseNeeds({
   input,
+  observeCentral,
   exclusions,
   financedSearch,
   terminalRezReserveSignals,
@@ -177,6 +178,7 @@ export function buildCorpDefenseNeeds({
 }: {
   input: AiDecisionInput;
   exclusions?: import("../../plans/corp-strategy-probe").CorpStrategyProbe["exclusions"];
+  observeCentral?: import("../../plans/corp-resource-probe").CorpResourceObserver["central"];
   financedSearch: boolean;
   terminalRezReserveSignals: CorpGenericDefenseSignal[];
   candidates: readonly ActionSemanticCandidate[];
@@ -214,6 +216,7 @@ export function buildCorpDefenseNeeds({
           serverId,
           centralDefenseAllocation,
           CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+          observeCentral,
         ),
       );
     }
@@ -1004,6 +1007,7 @@ export function buildCorpDefenseNeeds({
 
 export function buildCorpDefenseProtectionSignals({
   scoreProjects: initialScoreProjects,
+  resources,
   input,
   residentScoreAgendaInstanceId,
   candidates,
@@ -1015,6 +1019,7 @@ export function buildCorpDefenseProtectionSignals({
   defenseDrawAttemptConsumed,
 }: {
   scoreProjects: readonly CorpScoreProjectSignal[];
+  resources?: import("../../plans/corp-resource-probe").CorpResourceObserver;
   input: AiDecisionInput;
   residentScoreAgendaInstanceId: string | undefined;
   candidates: readonly ActionSemanticCandidate[];
@@ -1064,8 +1069,23 @@ export function buildCorpDefenseProtectionSignals({
     .sort(compareCorpScoreProtectionProjects);
   const scoreProtectionRouteScans = scoreProtectionProjects.map((project) => ({
     project,
-    scan: corpScoreProtectionInstallRouteScan(input, candidates, project),
+    scan: corpScoreProtectionInstallRouteScan(
+      input,
+      candidates,
+      project,
+      resources?.route,
+    ),
   }));
+  if (resources) {
+    for (const { project, scan } of scoreProtectionRouteScans) {
+      const state = scan.directInstallRouteState;
+      resources.scan(
+        project,
+        state.knowledge === "unknown" ? "unknown" : state.disposition,
+        scan.fundingGap,
+      );
+    }
+  }
   const hasResidentScoreProtectionProject = scoreProtectionProjects.some(
     (project) =>
       project.serverId !== undefined &&

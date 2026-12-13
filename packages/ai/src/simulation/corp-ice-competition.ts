@@ -179,6 +179,9 @@ export function inspectIceCompetition(
 
 export function requireCorpDomain(probe: CorpStrategyProbe): Domain {
   const {
+    band,
+    admission,
+    resources,
     central,
     direct,
     reconciled,
@@ -191,6 +194,9 @@ export function requireCorpDomain(probe: CorpStrategyProbe): Domain {
     binding,
   } = probe;
   if (
+    !band ||
+    !admission ||
+    !resources ||
     !central ||
     !direct ||
     !reconciled ||
@@ -204,6 +210,9 @@ export function requireCorpDomain(probe: CorpStrategyProbe): Domain {
   )
     throw Error("corp_strategy:incomplete_domain");
   return {
+    band,
+    admission,
+    resources,
     central,
     direct,
     reconciled,

@@ -34,8 +34,9 @@ Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 Partien sind abgeschlossen. [Schritt 2b](#2b-strategische-entscheidung-analysieren)
 liefert die Bestandsaufnahme. In [2c](#2c-deckvorbereitung-und-neue-messung)
 verbindet der Simulator die Deckvorbereitung mit der tatsächlich gewählten
-Absicht, dem beobachteten Runner und dem ausgeführten Plan. Als Nächstes
-prüfen wir, wann eine frühe Zuteilung die zweite Verwendung verdrängt.
+Absicht, dem beobachteten Runner und dem ausgeführten Plan. Die ersten
+[Ausschlüsse bei der Zuteilung](corp-strategy-analysis.md#wo-alternativen-bei-der-zuteilung-entfallen)
+sind belegt. Die Häufigkeit frei beeinflussbarer Entscheidungen bleibt offen.
 Die übrigen 32 Starts ruhen. Nach dem Pilot können Schritte 3 und 4
 unabhängig voneinander weiterlaufen. Für Schritt 5 zählt der Nachweis
 aus Schritt 4.
@@ -330,13 +331,14 @@ langfristigen Siegwegs sind spätere, getrennt zu prüfende Fragen.
    dient als Prüfpunkt. Eine Änderung der Lage, eine ausdrückliche
    Neubewertung und ein Wechsel werden getrennt erfasst. Reaktionen
    liefern keine zusätzlichen Lernbeispiele.
-3. **Konkurrenz um Mittel prüfen.** Die erste Messung verfolgt die
-   Zuteilung für HQ und F&E, die Wertungsvorhaben, einzelne frühe
-   Ausschlüsse und die Verwendung derselben ICE-Kopie bis zur bestätigten
-   Aktion. Folgebindungen sind verknüpft, soweit der Planer sie belegt.
-   Als Nächstes den ersten verdrängten Anspruch vor der Auswahl prüfen,
-   auch für verschiedene ICE, gemeinsame Geldbeschaffung, zweckgebundene
-   Credits und Klickfristen. Die Abdeckung bei neuen Informationen,
+3. **Erste Ausschlüsse erfasst.** `corp-strategy-v2` verfolgt die
+   Bewertung einzelner ICE-Wege, die Auswahl eines Schutzauftrags,
+   die Finanzierung und die daraus entstandenen Pläne. Folgebindungen
+   sind verknüpft, soweit der Planer sie belegt. Als Nächstes die
+   verbleibende Wahl vor der Verteidigungsentscheidung gezielt prüfen.
+   Für zwei getrennte ICE müssen auch beide Einbauten und Reserven
+   rechtzeitig finanzierbar sein. Bei gleichem Geldeinstieg muss der
+   Folgeauftrag unterscheidbar bleiben. Die Abdeckung bei neuen Informationen,
    Abbruch und erfüllten Vorhaben mit konstruierten Fällen abnehmen.
    Aktuelle Tragfähigkeit, unbekannte Werte und verbleibende Alternativen
    müssen getrennt belegbar sein. Diagnose und spätere Folgen bleiben
@@ -631,7 +633,8 @@ aus Runner-Sicht neu entworfen werden.
   bleiben unverändert als Nachweis.
 - **Technische Gegenproben aus 2c** stehen im Hauptcheckout unter
   `data/local/learned-evaluation/phase-2c-corp-deckvorbereitung-20261213/Stand.md`
-  und `data/local/learned-evaluation/phase-2c-corp-absicht-20261213/Stand.md`.
+  sowie unter `data/local/learned-evaluation/phase-2c-corp-absicht-20261213/Stand.md`
+  und `data/local/learned-evaluation/phase-2c-corp-ressourcen-20261213/Stand.md`.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.
