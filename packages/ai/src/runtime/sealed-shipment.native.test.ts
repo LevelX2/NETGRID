@@ -12,6 +12,7 @@ import {
   standardDeck,
   deckDefinition,
 } from "../simulation/last-call-at-rd.test-support";
+import { corpFundedCentralProtectionReserve } from "../corp/defense/corp-server-protection-reserve";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import {
@@ -40,9 +41,14 @@ import {
 
 beforeEach(resetResidentPlanPortfolioMemory);
 
-it.each([1, 17])(
-  "plans the installed access payment with %i credits",
-  (credits) => {
+it.each([
+  [1, 0],
+  [17, 0],
+  [5, 4],
+  [6, 4],
+] as const)(
+  "plans the installed access payment with %i credits and %i reserved for R&D",
+  (credits, reserve) => {
     const deck = standardDeck("standard_corp_zoll_oder_zunder");
     const state = apply(
       createGameAfterSetup({
@@ -56,12 +62,13 @@ it.each([1, 17])(
       "corp",
       (a) => a.type === "mandatory_draw",
     );
-    RealEngineFixtureBuilder.forState(state)
+    const builder = RealEngineFixtureBuilder.forState(state)
       .withCorpHqSize(0)
       .withCorpCardInHq(723)
       .withCorpCredits(credits)
-      .withRezzedCorpIceOnServer("hq", 703)
-      .withRezzedCorpIceOnServer("rd", 704);
+      .withRezzedCorpIceOnServer("hq", 703);
+    if (reserve) builder.withCorpIceOnServer("rd", 729);
+    else builder.withRezzedCorpIceOnServer("rd", 704);
     state.corp.clicks = 1;
     const snapshot = {
       deckSnapshotId: deck.standardDeckId,
@@ -76,6 +83,9 @@ it.each([1, 17])(
       (a) => a.type === "install_card" && a.source === state.corp.hq[0],
     )!;
     expect(install.payload?.serverId).toBe("new_remote");
+    expect(corpFundedCentralProtectionReserve(input, install.source)).toBe(
+      reserve,
+    );
     expect(input.legalActions.some((a) => a.type === "gain_credit")).toBe(true);
     const decision = chooseAiAction(input);
     const action = input.legalActions.find(
@@ -83,7 +93,7 @@ it.each([1, 17])(
     )!;
     expect(decision.fallbackUsed).toBe(false);
     const next = apply(state, "corp", (a) => a.actionId === action.actionId);
-    if (credits < 2) {
+    if (credits < reserve + 2) {
       expect(action.type).toBe("gain_credit");
       expect(next.corp.hq).toContain(install.source);
       return;

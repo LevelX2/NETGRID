@@ -5587,6 +5587,13 @@ Planungsannotationen der CardSpec. Der Zugriffseffekt und seine Zahlung
 stammen aus der Mechanik. `sealed-shipment.native.test.ts` prüft die freie
 Installationsentscheidung im Deck Zoll oder Zunder mit und ohne verfügbare
 Zahlung sowie die Folgeentscheidung beim kontrolliert ausgelösten Zugriff.
+Bei kostenpflichtigem Zugriff hält Ambush die von Defense bestätigten
+Rez-Kosten der Zentralen zusätzlich zur Wertungsreserve frei. Die Prüfung
+berücksichtigt den Abgang der Falle aus HQ. Zweckgebundene Installations-
+und Rez-Credits decken nur diesen Teil des Aufbaus. Bei vier reservierten
+Credits und zwei Credits Zugriffskosten bleibt die Installation mit fünf
+Credits legal, der Plan benötigt aber erst Finanzierung. Mit sechs Credits
+ist die gesamte Linie bezahlbar.
 
 Bei der gewöhnlichen Installation aus HQ berücksichtigt Ambush die vom
 Score-Owner reservierten Agenda-/Asset-Slots bereits bei der Zielwahl.
