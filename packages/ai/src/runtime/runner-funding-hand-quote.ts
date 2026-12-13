@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { runnerDrawProjectionFor } from "../actions/action-economy-projection";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import type { FundingRoute } from "../plans/funding-route";
@@ -41,7 +42,13 @@ export function advanceRunnerFundingCardBudget(
 }
 
 type RunnerFundingHandQuote =
-  | { status: "known"; retainedGain: number; stepGains: number[] }
+  | {
+      status: "known";
+      retainedGain: number;
+      stepGains: number[];
+      remainingStack: number;
+      handLoss: number;
+    }
   | { status: "not_comparable"; reason: string };
 
 /** Collateral resource quote for the existing funding chooser. It neither
@@ -68,6 +75,12 @@ export function runnerFundingHandQuote(
       (entry) => entry.actionId === step.actionId,
     );
     const projection = candidate?.economyProjection;
+    // The Engine binds this exact draw, mandatory discard and payout.
+    // The actual draw can be smaller than the printed amount, even zero.
+    const exchange =
+      action?.payload?.cardImplementationEffectKind === "draw_discard_gain";
+    const draw =
+      exchange && action ? runnerDrawProjectionFor(action) : undefined;
     if (
       step.kind !== "legal_action" ||
       step.ownTurnOffset !== 0 ||
@@ -83,20 +96,27 @@ export function runnerFundingHandQuote(
       projection.creditRestriction !== "general" ||
       projection.source === "unknown" ||
       !Number.isSafeInteger(projection.netHandDelta) ||
-      projection.netHandDelta < 0 ||
       !Number.isSafeInteger(projection.cardsDrawn) ||
       projection.cardsDrawn < 0 ||
       candidate.costProfile.costKnownStatus !== "known" ||
       candidate.costProfile.additionalCosts.length !== 0 ||
       candidate.risks.length !== 0 ||
       runnerStrategicExchangeKinds(candidate).length !== 0 ||
-      (candidate.actionType !== "gain_credit" &&
-        (!candidate.functionalEffects?.length ||
-          candidate.functionalEffects.some(
-            (effect) =>
-              effect.scope !== "runner" ||
-              (effect.kind !== "economy" && effect.kind !== "draw"),
-          )))
+      (exchange
+        ? !draw ||
+          action.type !== "activated_card_ability" ||
+          projection.source !== "legal_action_payload" ||
+          projection.cardsConsumed !== 0 ||
+          projection.cardsDrawn !== draw.projectedGrossDrawCount ||
+          projection.netHandDelta !== draw.projectedNetHandDelta
+        : projection.netHandDelta < 0 ||
+          (candidate.actionType !== "gain_credit" &&
+            (!candidate.functionalEffects?.length ||
+              candidate.functionalEffects.some(
+                (effect) =>
+                  effect.scope !== "runner" ||
+                  (effect.kind !== "economy" && effect.kind !== "draw"),
+              ))))
     )
       return {
         status: "not_comparable",
@@ -113,6 +133,8 @@ export function runnerFundingHandQuote(
   return {
     status: "known",
     retainedGain: Math.min(budget.hand, maximumHand) - retainedBefore,
+    remainingStack: budget.stack,
+    handLoss: Math.max(0, input.playerView.own.gripOrHq.length - budget.hand),
     stepGains,
   };
 }
@@ -132,5 +154,8 @@ export function compareRunnerFundingHandQuotes(
     const difference = right.stepGains[index]! - left.stepGains[index]!;
     if (difference !== 0) return difference;
   }
-  return 0;
+  // A full grip can hide both discarded cards and wasted draws at cleanup.
+  return (
+    left.handLoss - right.handLoss || right.remainingStack - left.remainingStack
+  );
 }

@@ -3862,6 +3862,18 @@ Routen zusätzlich den vom Runner-Owner gequoteten, innerhalb des Handlimits
 behaltenen Handgewinn. `runtime/runner-funding-hand-quote.ts` verwendet dafür
 nur aktuelle LegalActions, garantierte unmittelbare allgemeine Credits und
 bekannte Hand-/Stackmengen ohne zusätzliche Risiken oder Ressourcentausch.
+
+Bei `draw_discard_gain` belegt die Engine die gesamte Folge aus Ziehen,
+Pflichtabwurf und Einkommen. Die Finanzierungsbewertung vergleicht auch
+einen negativen Handertrag dieser Folge. Maßgeblich sind die tatsächlich
+ziehbare Menge und der Nettoeffekt aus der aktuellen Engine-Projektion.
+Bei gleichem behaltenem Handertrag einschließlich der Zwischenschritte
+schont die KI zunächst vorhandene Handkarten und dann den Stack. Dadurch
+bleibt ein gewöhnlicher Credit bei leerem Stack günstiger als derselbe
+Credit mit Abwurf. Die Handentwicklung kann Kartenwechsel weiterhin nach
+ihrem eigenen Zweck bewerten. Die konkrete Abwurfwahl bleibt bei ihrem
+bestehenden Owner.
+
 Funding-Folge und Run-Quote führen dieselben Hand- und Stackbestände nach
 jedem Schritt fort. Eine Handpuffer-Reparatur kann nur aus dem nach der
 Finanzierung verbleibenden Stack reserviert werden.
