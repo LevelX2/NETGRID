@@ -97,6 +97,7 @@ import {
   corpFundedScoreProtectionNeed,
   corpScoreProjectHasCurrentProtectionRequote,
   corpScoreProtectionNeedIsSatisfied,
+  quotedInstallAdvances,
   remainingAgendaAdvancementCreditsAfterAction,
 } from "./score-protection-needs";
 export function corpScoredAgendaRevealWithoutPurposeDispositionEvidence(
@@ -1015,6 +1016,7 @@ export function scoreProjectForCandidate(
           agenda,
           serverId,
           remainingAdvancementClicks:
+            quotedInstallAdvances(input, candidate, agenda) ??
             requireVisibleAgendaAdvancementRequirement(input, agenda),
           remainingScoreCredits: remainingAgendaAdvancementCreditsAfterAction(
             input,

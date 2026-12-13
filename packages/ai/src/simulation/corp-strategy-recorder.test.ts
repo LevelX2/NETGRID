@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { validateGameState } from "@netgrid/engine";
+import { traceAllocationOrders } from "./corp-allocation-audit";
+import { applyAction, hashState, validateGameState } from "@netgrid/engine";
 import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
 import { evaluateCorpAllocation } from "../plans/corp-allocation-evaluation";
+import { observeAllocationValues } from "./corp-allocation-shadow";
 import { corpAllocationRequests } from "./corp-allocation-requests";
 import { corpPlanOffers } from "./corp-plan-offers";
 import { traceCorpCreditUses } from "./corp-credit-uses";
@@ -191,7 +193,10 @@ describe("private strategic Corp observation", () => {
     expect(
       batch.windows.some((w) => w.domain?.central.status === "known"),
     ).toBe(true);
-    expect(batch.schema).toBe("corp-strategy-v4");
+    expect(batch.schema).toBe("corp-strategy-v5");
+    expect(batch.allocations).toHaveLength(
+      batch.windows.flatMap((w) => w.allocationRequests).length,
+    );
     expect(batch.offerDeck.external?.hypotheses).toEqual([
       { goal: "central_protection", reconsiderOn: "central_pressure_changed" },
     ]);
@@ -767,6 +772,9 @@ describe("private strategic Corp observation", () => {
         context,
         domain,
         action,
+        state,
+        probe,
+        decision,
         winner: domain.search.heads.find(
           (h) =>
             probe.resolution?.kind === "plan" &&
@@ -1262,7 +1270,78 @@ describe("private strategic Corp observation", () => {
   it.each(["hq", "rd"] as const)(
     "projects rival uses of one ICE before the %s priority overrides score",
     (fort) => {
-      const { context, domain, action } = vary(0, 6, 3, fort);
+      const { context, domain, action, state, probe, decision } = vary(
+        0,
+        6,
+        3,
+        fort,
+      );
+      const applied = applyAction(state, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId: action.actionId,
+        clientKnownStateVersion: state.stateVersion,
+      });
+      if (!applied.ok) throw Error(applied.error.message);
+      const window = {
+        ...batch.study.agendaWindows.find(
+          (w) => w.actionIndex === context.index,
+        )!,
+        actionId: action.actionId,
+        actionType: action.type,
+        stateVersion: state.stateVersion,
+        stateHashAfter: hashState(applied.state),
+        selection: decision.selectionKind!,
+        retained: probe.retained === true,
+        resolution: probe.resolution!,
+      };
+      const comparison = inspectIceCompetition(domain, window);
+      const frame = {
+        ...context,
+        allocationRequests: corpAllocationRequests(context),
+        comparison,
+        changes: [],
+      };
+      const rows = traceAllocationOrders([frame], [window]);
+      expect(rows).toMatchObject([
+        {
+          priority: true,
+          reason: "higher_priority",
+          action: action.actionId,
+          follow: [{ source: action.source, fort }],
+          end: "incomplete",
+        },
+      ]);
+      // Only a bounded sequence of later confirmed windows is attributed to the order.
+      const later = {
+        ...frame,
+        index: frame.index + 3,
+        domain: null,
+        comparison: null,
+        allocationRequests: [],
+      };
+      const next = {
+        ...window,
+        actionIndex: later.index,
+        actionType: "end_turn" as const,
+        actionId: "end",
+        turnSerial: window.turnSerial + 2,
+        resolution: { kind: "engine_window" as const },
+      };
+      expect(
+        traceAllocationOrders([frame, later], [window, next])[0],
+      ).toMatchObject({ end: "expired", confirmed: false });
+      expect(
+        traceAllocationOrders(
+          [frame, { ...later, changes: ["observed_pressure"] }],
+          [window, next],
+        )[0]?.end,
+      ).toBe("new_information");
+      const bad = structuredClone(frame);
+      bad.allocationRequests[0]!.binding.version++;
+      expect(() => traceAllocationOrders([bad], [window])).toThrow(
+        "audit_binding",
+      );
       const requests = corpAllocationRequests(context);
       expect(requests).toHaveLength(1);
       const { binding, input } = requests[0]!;
@@ -1295,6 +1374,38 @@ describe("private strategic Corp observation", () => {
       corpAllocationRequests(vary(0, 6, 3, "hq", true).context)[0]!.input,
     ).toEqual(request.input);
     const original = structuredClone(request.input);
+    const shadow = observeAllocationValues(request.input);
+    expect(shadow.reference).toEqual({ central: 0, score: 1 });
+    expect(shadow.proposed).not.toBeNull();
+    for (const key of ["central", "score"] as const) {
+      expect(shadow.proposed![key]).toBe(
+        Object.values(shadow.contributions!).reduce(
+          (sum, t) => sum + t[key],
+          0,
+        ),
+      );
+    }
+    const changed = structuredClone(request.input);
+    const alter = {
+      ...changed,
+      situation: { ...changed.situation, hqPressure: 1 },
+    };
+    const alternate = observeAllocationValues(alter);
+    expect(alternate.contributions).toEqual({
+      ...shadow.contributions,
+      runner: { central: 1, score: request.input.situation.remotePressure },
+    });
+    expect(
+      observeAllocationValues({
+        ...changed,
+        score: { ...changed.score, advanceClicks: null },
+      }),
+    ).toMatchObject({ preference: "unknown", proposed: null });
+    expect(
+      observeAllocationValues(
+        corpAllocationRequests(vary(0, 6, 3, "hq", true).context)[0]!.input,
+      ),
+    ).toEqual(shadow);
     const contaminated = {
       ...request.input,
       central: { ...request.input.central, winner: "score" },

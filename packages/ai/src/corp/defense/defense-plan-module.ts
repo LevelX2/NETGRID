@@ -98,6 +98,7 @@ import {
   corpEconomyCandidateHasExecutablePayload,
   economyCandidates,
 } from "../economy/economy-routes";
+import { ordinaryProtectionReference } from "../../plans/corp-allocation-evaluation";
 import { corpScorePriorityClass } from "../score/corp-score-priority";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import {
@@ -1244,6 +1245,17 @@ function defenseResourceGaps(
   });
 }
 
+function scorePriorityPrecedes(
+  score: CorpScorePriorityClass,
+  defense: PriorityClass,
+) {
+  if (score === "P4" && (defense === "P5" || defense === "P6")) {
+    const reference = ordinaryProtectionReference();
+    return reference.score > reference.central;
+  }
+  return defensePriorityRank(score) < defensePriorityRank(defense);
+}
+
 function selectedDefensePortfolioBand(
   context: PlanSchedulerContext,
   signals: readonly CorpDefenseSignal[],
@@ -1372,8 +1384,10 @@ function selectedDefensePortfolioBand(
           scoreProtectionRoute,
           centralAllocation,
         )) ||
-      defensePriorityRank(scoreProtectionRoute.signal.delegatedPriorityClass) <
-        defensePriorityRank(genericPriority) ||
+      scorePriorityPrecedes(
+        scoreProtectionRoute.signal.delegatedPriorityClass,
+        genericPriority,
+      ) ||
       ((scoreProtectionRoute.signal.kind ===
         "score_protection_terminal_install" ||
         scoreProtectionRoute.signal.kind === "score_protection_install" ||

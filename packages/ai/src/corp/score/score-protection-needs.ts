@@ -34,6 +34,43 @@ import {
   requireVisibleAgendaPoints,
   requireVisibleCardDefinition,
 } from "../../runtime/visible-agenda-facts";
+import { sanitizeCorpScoreDevelopmentQuote } from "./score-development-quote";
+
+// An HQ card has no installed location. If the Engine has certified an
+// uninterrupted path into next turn, use its actual paid advances and
+// remaining standard advances at this fort. Never net a scoring payout
+// against the amount needed to get there.
+export function quotedInstallAdvances(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  agenda: VisibleCard,
+) {
+  if (candidate.actionType !== "install_card") return undefined;
+  const action = input.legalActions.find(
+    (a) => a.actionId === candidate.actionId,
+  );
+  if (
+    !actionMatchesCurrentDecision(input, action) ||
+    action.source !== agenda.instanceId
+  )
+    return undefined;
+  const q = sanitizeCorpScoreDevelopmentQuote(action);
+  if (!q?.complete || q.outcome.kind !== "conditional_next_corp_turn")
+    return undefined;
+  const clicks = q.steps.length + q.outcome.advancementRemaining;
+  const spent = q.before.liquidCredits - q.after.liquidCredits;
+  // Only an exact standard-cost sequence can replace the existing
+  // one-credit-per-counter reserve. The install cost is already booked.
+  if (
+    q.steps.some((step) => step !== "advance_agenda") ||
+    spent !== q.steps.length + Number(candidate.costProfile.creditCost) ||
+    q.before.clicks - q.after.clicks !==
+      q.steps.length + Number(candidate.costProfile.clickCost)
+  )
+    return undefined;
+  return clicks;
+}
+
 export function remainingAgendaAdvancementCreditsAfterAction(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
@@ -41,6 +78,8 @@ export function remainingAgendaAdvancementCreditsAfterAction(
 ): number {
   const visibleAgenda =
     agenda ?? requireVisibleCandidateSource(input, candidate);
+  const quoted = quotedInstallAdvances(input, candidate, visibleAgenda);
+  if (quoted !== undefined) return quoted;
   const requirement = requireVisibleAgendaAdvancementRequirement(
     input,
     visibleAgenda,

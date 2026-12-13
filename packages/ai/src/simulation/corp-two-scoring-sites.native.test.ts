@@ -136,17 +136,15 @@ function checkOffers(
   baseAdvances: number,
 ) {
   const urgent = baseAdvances === 3;
-  // This characterizes today's tie at the Runner boundary. The module
-  // preference wins even when r2 would save a click and a credit next turn.
+  // The immediate effects tie. The common planner can see the next turn.
   if (!urgent)
     expect(planning?.shadowComparison).toMatchObject({
-      liveActionId: action.actionId,
       shadowActionId: action.actionId,
     });
   expect(action).toMatchObject({
     type: "install_card",
     source: agendaId,
-    payload: { serverId: urgent ? fast : "r1", placement: "root" },
+    payload: { serverId: fast, placement: "root" },
   });
   for (const fort of ["r1", "r2"]) {
     const remaining = baseAdvances - 2 - Number(fast === fort);
@@ -204,6 +202,7 @@ function checkOffers(
           priority: head.priority,
           requiresPrefix: false,
           usesDevelopmentQuote: true,
+          comparedByCost: !urgent,
           violations: urgent && !instant ? ["urgent-exact-score-owner:P3"] : [],
         },
       ],
@@ -435,8 +434,8 @@ function playSite(grid: "r1" | "r2", fort: "r1" | "r2", attack: boolean) {
         },
       },
     });
-    expect(initial.action.payload?.serverId).toBe("r1");
-    if (fort === "r1") expect(initial.action.actionId).toBe(plan.actionId);
+    expect(initial.action.payload?.serverId).toBe(grid);
+    if (fort === grid) expect(initial.action.actionId).toBe(plan.actionId);
     else releaseAiMatchRuntime(state.matchId);
     const install = getLegalActions(state, "corp").find(
       (a) => a.actionId === plan.actionId,
@@ -543,7 +542,7 @@ it.each(["r1", "r2"] as const)(
 );
 
 it.each(["r1", "r2"] as const)(
-  "separates the published five-credit requirement from the four-credit route on %s",
+  "admits the four-credit score at %s without pre-funding the printed fifth advance",
   (grid) => {
     const { state, ownDeckSnapshot } = pressurePosition(grid, 4);
     const agenda = state.corp.hq[0]!;
@@ -553,7 +552,7 @@ it.each(["r1", "r2"] as const)(
         (p) => p.fort === grid,
       )!;
       expect(plan).toMatchObject({
-        heads: [],
+        heads: [{ usesDevelopmentQuote: true }],
         budget: {
           throughScore: { clicks: 5, advances: 4 },
           next: { spareClicks: 1 },
@@ -562,16 +561,16 @@ it.each(["r1", "r2"] as const)(
       expect(
         initial.projects?.find((p) => p.agenda === agenda && p.fort === grid)
           ?.prerequisite,
-      ).toBe("awaits_published_funding");
+      ).toBe("ready");
       expect(
         initial.domain.final.find((p) => p.agenda === agenda && p.fort === grid)
           ?.milestone,
       ).toMatchObject({
         basis: "score_conversion_floor",
-        target: 5,
-        remaining: 1,
+        target: 4,
+        remaining: 0,
       });
-      expect(initial.action.type).toBe("gain_credit");
+      expect(initial.action.actionId).toBe(plan.actionId);
       const finish = (start: GameState, remaining: number) => {
         let s = corpStep(start, ownDeckSnapshot, "end_turn");
         s = advance(s, "end_turn", undefined, "runner");
@@ -583,6 +582,7 @@ it.each(["r1", "r2"] as const)(
         expect(validateGameState(s).ok).toBe(true);
         return s;
       };
+      releaseAiMatchRuntime(state.matchId);
       let funded = advance(state, "gain_credit");
       funded = corpStep(funded, ownDeckSnapshot, "install_card", agenda, grid);
       funded = corpStep(funded, ownDeckSnapshot, "advance_card", agenda);

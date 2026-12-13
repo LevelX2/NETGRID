@@ -86,6 +86,27 @@ export function buildCorpScoringRemoteProjectSignals(
   const retainedServerId =
     reboundServerId ??
     (previousAvailability === "unavailable" ? undefined : previousServerId);
+  const scoreSites = scoreConsumers.flatMap(({ project, support }) => {
+    const { serverId, agendaInstanceId } = project;
+    if (
+      !serverId ||
+      !agendaInstanceId ||
+      !isRemoteServerId(serverId) ||
+      support.kind === "replan_required" ||
+      !params.input.playerView.servers.some((s) => s.id === serverId) ||
+      claims.some((c) => c.serverId === serverId && c.owner !== "score")
+    )
+      return [];
+    return [
+      {
+        project: project.projectId,
+        agenda: agendaInstanceId,
+        server: serverId,
+        version: params.input.playerView.stateVersion,
+        support,
+      },
+    ];
+  });
   const scoreLeaseServerId = supportEligibleScoreProjects
     .map((project) => project.serverId)
     .filter(
@@ -254,6 +275,7 @@ export function buildCorpScoringRemoteProjectSignals(
       ...(need ? { need } : {}),
       ...(leasedConsumer ? { consumerSupport: leasedConsumer.support } : {}),
       ...(scoreLeaseId ? { scoreLeaseId } : {}),
+      ...(scoreSites.length ? { scoreSites } : {}),
       cadence,
       feasible,
       value: remoteOptionsValue(doctrine!, phase, targetServerId),

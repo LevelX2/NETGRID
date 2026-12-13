@@ -49,12 +49,109 @@ function siteBudget(q: ScoreDevelopmentProjection) {
   };
 }
 
+// Keep the ordinary urgency, risk and utility comparison. Among otherwise
+// equal installations, replace only the provisional local preference when
+// one site saves time without spending more or weakening the opening floor.
+export function compareScoreSites(
+  input: AiDecisionInput,
+  offers: TurnRemainderSearchOffer[],
+  remotes: readonly import("../corp/scoring-remote/scoring-remote-types").CorpRemoteProjectSignal[],
+  projects: readonly import("./corp-score-contracts").CorpScoreProjectSignal[],
+) {
+  const compared = new Map<string, string>();
+  const sites = remotes.flatMap((r) => r.scoreSites ?? []);
+  if (sites.length < 2) return compared;
+  const paths = offers.flatMap((offer) => {
+    const { head, scoreDevelopment: q } = offer;
+    if (
+      !q ||
+      q.outcome.kind !== "conditional_next_corp_turn" ||
+      offer.rootEligible === false ||
+      offer.priorityCoverage.violatedObligationIds.length ||
+      head.priorityClass !== "P4" ||
+      !input.playerView.own.gripOrHq.some(
+        (c) => c.instanceId === q.agendaCardId,
+      )
+    )
+      return [];
+    const site = sites.find(
+      (s) =>
+        s.project === head.rootPlanDedupeKey &&
+        s.agenda === q.agendaCardId &&
+        s.server === q.targetServerId &&
+        s.support.kind === "executable",
+    );
+    if (!site) return [];
+    if (
+      site.version !== input.playerView.stateVersion ||
+      q.stateVersion !== site.version ||
+      q.actionId !== head.currentBinding.actionId
+    )
+      throw Error("corp_sites:stale_placement");
+    const project = projects.find((p) => p.projectId === site.project);
+    if (
+      !project ||
+      project.phase !== "install_agenda" ||
+      project.conversion?.residentParent ||
+      project.openingRush?.status === "qualified"
+    )
+      return [];
+    return [
+      {
+        offer,
+        site,
+        q,
+        next: q.outcome,
+        clicks:
+          q.before.clicks -
+          q.after.clicks +
+          q.outcome.advancementRemaining +
+          q.outcome.creditClicks,
+      },
+    ];
+  });
+  for (const agenda of new Set(paths.map((p) => p.site.agenda))) {
+    const group = paths.filter((p) => p.site.agenda === agenda);
+    if (
+      new Set(group.map((p) => p.site.server)).size < 2 ||
+      projects.some(
+        (p) => p.agendaInstanceId === agenda && p.conversion?.residentParent,
+      )
+    )
+      continue;
+    const best = group.find((a) =>
+      group.every(
+        (b) =>
+          a.site.server === b.site.server ||
+          (a.q.after.clicks === b.q.after.clicks &&
+            a.q.after.liquidCredits === b.q.after.liquidCredits &&
+            a.next.mandatoryDrawCount === b.next.mandatoryDrawCount &&
+            a.next.minimumOpeningCredits <= b.next.minimumOpeningCredits &&
+            a.next.advancementRemaining <= b.next.advancementRemaining &&
+            a.clicks < b.clicks),
+      ),
+    );
+    if (!best) continue;
+    const rank = Math.max(
+      ...group.map(({ offer }) => offer.moduleCandidatePreferenceRank ?? 0),
+    );
+    if (!rank) continue;
+    for (const { offer, site } of group) {
+      compared.set(offer.head.candidateId, agenda);
+      offer.moduleCandidatePreferenceRank =
+        site.server === best.site.server ? rank : 0;
+    }
+  }
+  return compared;
+}
+
 // Join legal alternatives to the score owner's actual search offers before
 // comparing lines. Even a legal route with no admitted head is informative.
 // Do not use the subsequent choice, Runner action or mandatory draw here.
 export function observeScoreSiteCosts(
   input: AiDecisionInput,
   offers: readonly TurnRemainderSearchOffer[],
+  compared: ReadonlyMap<string, string>,
 ) {
   const version = input.playerView.stateVersion;
   const paths = input.legalActions.flatMap((action) => {
@@ -102,6 +199,7 @@ export function observeScoreSiteCosts(
             requiresPrefix: rootEligible === false,
             violations: [...priorityCoverage.violatedObligationIds],
             usesDevelopmentQuote: !!scoreDevelopment,
+            comparedByCost: compared.has(head.candidateId),
           },
         ];
       },

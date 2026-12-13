@@ -90,6 +90,15 @@ export type CorpRemoteProjectSignal = Readonly<{
   need?: CorpRemoteProjectNeed;
   consumerSupport?: ScoreConsumerSupportState;
   scoreLeaseId?: string;
+  // Contemporaneous placement offers, independent of the single background
+  // construction target. Only the score owner can install the agenda.
+  scoreSites?: readonly Readonly<{
+    project: string;
+    agenda: string;
+    server: string;
+    version: number;
+    support: ScoreConsumerSupportState;
+  }>[];
   cadence: Readonly<{
     turnKey: string;
     maximumActions: number;

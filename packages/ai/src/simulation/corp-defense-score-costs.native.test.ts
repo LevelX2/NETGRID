@@ -21,6 +21,8 @@ import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
 import { simulationEngineRuntimeOptions } from "./engine-selection";
 import { requireCorpDomain } from "./corp-ice-competition";
 
+import { checkScoreDefenseOrder } from "../plans/corp-defense-score-costs";
+
 function deck(base: DeckDefinition, ids: number[], copies = 1) {
   return {
     ...base,
@@ -262,6 +264,50 @@ it.each([false, true])(
     expect(g.state.corp.scoreArea).toContain(g.agenda);
     expect(g.attack().includes("access_card")).toBe(grubb);
     expect(g.state.corp.credits).toBe(3);
+  },
+);
+
+it.each([6, 7])(
+  "checks a legal Fire Wall against the score reserve at %i credits",
+  (cash) => {
+    const g = position(cash, false);
+    const probe: CorpAgendaProbe = { strategy: {} };
+    const action = g.choose("corp", probe);
+    const paths = requireCorpDomain(
+      probe.strategy!,
+    ).resources.scoreDefense.filter((c) => c.fort === "rd");
+    const cheap = paths.find((p) => p.budget?.rezCredits === 1)!;
+    const strong = paths.find((p) => p.budget?.rezCredits === 5)!;
+    const order = {
+      ...cheap,
+      exactInstall: null,
+      maximumAccess: { numerator: 0, denominator: 1 },
+    };
+    expect(action.actionId).toBe(cheap.advance);
+    expect(checkScoreDefenseOrder(order, cheap)).toBe("within_order");
+    expect(checkScoreDefenseOrder(order, strong)).toBe(
+      cash === 6 ? "score_reserve_shortfall" : "within_order",
+    );
+    expect(
+      checkScoreDefenseOrder({ ...order, exactInstall: cheap.install }, strong),
+    ).toBe("different_action");
+    expect(() =>
+      checkScoreDefenseOrder({ ...order, version: order.version + 1 }, cheap),
+    ).toThrow("score_order_binding");
+    g.play(action);
+    // Controlled branch. Installation is legal even when its Rez will fail.
+    g.force("install_card", strong.ice, "rd");
+    g.force("advance_card", g.agenda);
+    g.force("score_agenda", g.agenda);
+    g.force("end_turn");
+    g.force("start_run", undefined, "rd", "runner");
+    expect(
+      g.legal().some((a) => a.type === "rez_ice" && a.source === strong.ice),
+    ).toBe(cash === 7);
+    if (cash === 7) g.force("rez_ice", strong.ice);
+    expect(g.state.corp.credits).toBe(cash === 7 ? 0 : 4);
+    expect(g.state.corp.scoreArea).toContain(g.agenda);
+    expect(validateGameState(g.state).ok).toBe(true);
   },
 );
 

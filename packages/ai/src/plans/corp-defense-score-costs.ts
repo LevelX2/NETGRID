@@ -1,9 +1,41 @@
+import { compareExactProbabilities } from "../runtime/corp-score-protection-assessment";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { CorpGlobalDefenseInstallRouteAssessment } from "../corp/defense/corp-defense-domain-signals";
 import { sanitizeCorpScoreDevelopmentQuote } from "../corp/score/score-development-quote";
 import { scoreQuotedResourceCost } from "../corp/score/score-quoted-resource-cost";
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
+
+type Pair = ReturnType<typeof observeDefenseScoreCosts>[number];
+
+// A fixed action never admits a different copy. With a flexible order,
+// re-check target, effect, deadline and the entire newly quoted Rez set.
+export function checkScoreDefenseOrder(
+  order: Pick<Pair, "version" | "project" | "advance" | "fort"> & {
+    exactInstall: string | null;
+    maximumAccess: { numerator: number; denominator: number };
+  },
+  route: Pair,
+) {
+  if (
+    order.version !== route.version ||
+    order.project !== route.project ||
+    order.advance !== route.advance ||
+    order.fort !== route.fort
+  )
+    throw Error("corp_strategy:score_order_binding");
+  if (order.exactInstall !== null && order.exactInstall !== route.install)
+    return "different_action";
+  if (!route.budget) return "unproved_budget";
+  if (route.budget.jointDeadline !== "covered")
+    return route.budget.jointDeadline;
+  const a = route.budget.accessAfter,
+    b = order.maximumAccess;
+  const comparison = compareExactProbabilities(a, b);
+  if (comparison === undefined) throw Error("corp_strategy:score_order_effect");
+  if (comparison > 0) return "weaker_protection";
+  return order.exactInstall === null ? "within_order" : "exact";
+}
 
 // Compare two claims on the same opening pool before Defense selects its
 // local representative. Neither quote certifies the other action afterwards.
@@ -108,6 +140,13 @@ function compare(
       rezCredits: rez,
       creditsRemaining: p.creditsAfterDefense - cost.credits,
       clicksRemaining: p.clicksAfterDefense - cost.clicks,
+      // Never spend the same credit on both milestones.
+      jointDeadline:
+        p.clicksAfterDefense < cost.clicks
+          ? ("click_shortfall" as const)
+          : p.creditsAfterDefense < cost.credits
+            ? ("score_reserve_shortfall" as const)
+            : ("covered" as const),
       accessAfter: { ...p.after.protection.runnerAccessSuccessProbability },
     },
   };
