@@ -1,7 +1,10 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpCentralDefenseAllocation } from "../corp/defense/corp-central-defense-allocation";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
-import type { CorpScoreProjectSignal } from "./corp-score-contracts";
+import type {
+  CorpScoreProjectSignal,
+  CorpScoreSelectionReason,
+} from "./corp-score-contracts";
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import {
   compareTurnLinePriorities,
@@ -9,6 +12,9 @@ import {
 } from "./turn-remainder-search";
 
 export type CorpStrategyProbe = {
+  sites?: import("../corp/scoring-remote/scoring-remote-types").CorpRemoteSiteObservation;
+  discovered?: ReturnType<typeof observeScoreClaims>;
+  scoreCuts?: (CorpScoreSelectionReason | null)[];
   band?: {
     kind: "score" | "generic";
     priority: string;
@@ -94,6 +100,9 @@ export function observeScoreClaims(
   version: number,
 ) {
   return projects.map((p) => {
+    const cost = p.sameTurnConversionResourceCost;
+    if (cost && cost.stateVersion !== version)
+      throw Error("corp_offers:conversion_binding");
     const need = p.protectionNeed;
     const install = need?.agendaInstallProtection?.assessment;
     if (
@@ -105,6 +114,11 @@ export function observeScoreClaims(
       throw Error("corp_strategy:score_need_binding");
     return {
       project: p.projectId,
+      actions: [...(p.actionIds ?? [])],
+      points: p.agendaPoints,
+      sameTurn: cost ? { credits: cost.credits, clicks: cost.clicks } : null,
+      deadline: p.fundingMilestone?.deadline ?? null,
+      pressure: p.deadlinePressure ?? null,
       fort: p.serverId ?? null,
       agenda: p.agendaInstanceId ?? null,
       phase: p.phase,

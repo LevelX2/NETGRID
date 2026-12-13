@@ -192,7 +192,9 @@ export function corpContext(
         : candidate;
     }),
   );
-  const resources = strategy ? observeCorpResources(input) : undefined;
+  const resources = strategy
+    ? observeCorpResources(input, sourceBoundCandidates)
+    : undefined;
   const rawDomain = buildCorpDomain(
     input,
     sourceBoundCandidates,
@@ -459,6 +461,17 @@ function buildCorpDomain(
     exactLastClickLiquidityHeadAvailable,
     ownAgendas,
   } = reconcileCorpScoreProjects({
+    ...(strategy
+      ? {
+          observeAlternatives(rows) {
+            strategy.discovered = observeScoreClaims(
+              rows.map((r) => r.project),
+              input.playerView.stateVersion,
+            );
+            strategy.scoreCuts = rows.map((r) => r.cut);
+          },
+        }
+      : {}),
     input,
     candidates,
     proposedAmbushes,
@@ -534,6 +547,13 @@ function buildCorpDomain(
       project.projectId === initialDeferredLastClickScoreProject?.projectId,
   );
   const remoteProjects = buildCorpScoringRemoteDiscovery({
+    ...(strategy
+      ? {
+          observeSites(value) {
+            strategy.sites = value;
+          },
+        }
+      : {}),
     input,
     previous,
     scoreProjects,

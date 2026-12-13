@@ -237,7 +237,7 @@ Starts mit und ohne Erfassung. Sie messen keine Spielstärke.
 Der private Aufruf mit `corpStrategyCapture` umfasst die eigene
 Deckvorbereitung und die bisherige Stellungs- und Agendamessung. Der
 [Recorder](../../../packages/ai/src/simulation/corp-strategy-recorder.ts)
-liefert `corp-strategy-v3` nach Prüfung der Aktionen und des Replays.
+liefert `corp-strategy-v4` nach Prüfung der Aktionen und des Replays.
 Deck- und Zustandskennungen dienen der Zuordnung. Diagnose und Verlauf
 gehören weder in die Modellmerkmale noch in die normale Spielausgabe.
 
@@ -288,6 +288,60 @@ Kartenbedarf, die Finanzierung des Schutzschritts, die Zulassung der
 Agenda und die Filter für dieselbe ICE-Kopie vor den Zentralen. Kommen
 beide Wege bis zur Suche, bleibt `protection_first` ein eigener Fall.
 Erst eine spätere Beobachtung kann die Zulassung der Agenda bestätigen.
+
+### Gemeinsame Planangebote
+
+Im privaten Simulator verbindet [`corpPlanOffers`](../../../packages/ai/src/simulation/corp-plan-offers.ts)
+die Beobachtungen des Fensters. Bei einem reinen Engine-Fenster ist
+`planOffers` leer (`null`). Die Position eines Eintrags gilt nur innerhalb
+des Fensters mit demselben Aktionsindex und derselben Zustandsversion.
+Die Reihenfolge enthält keine Empfehlung.
+
+- `offers` beschreibt Zweck und Meilenstein, Empfänger, Zielart,
+  Deckbezug, Frist, ersten Schritt, Aufwand, Reserve, Risiko und offene
+  Bedingungen. Ein unbekannter Betrag bleibt `null`. Beträge sind nach
+  Zeitpunkt zu lesen. Die Kosten einer vollständigen Folge können den
+  Kopf bereits enthalten. Die zweckgebundenen Einbau- und Rezcredits in
+  `features` sind Teil des Guthabens. Erst die Ausführungsprüfung kann
+  die Verwendbarkeit für einen konkreten Schritt bestätigen.
+- `bindings` enthält die privaten Schlüssel zum Angebot am selben Index.
+  Sie verbinden Karte, Server, Projekt, Elterninstanz, Bedarf und aktuelle
+  legale Aktion. Ein passives Fort kann einen Auftrag haben, ohne selbst
+  eine Aktion anzubieten. `competingUses` gruppiert mögliche gemeinsame
+  Ansprüche einschließlich verschiedener Verwendungen einer ICE-Kopie.
+- `trace` nennt die Herkunft und das Ergebnis der lokalen Vorauswahl.
+  `retained` bezieht sich auf die jeweilige Prüfung. `removed` und
+  `unresolved` bleiben im Bestand. Bei einer offenen Quote oder unklarer
+  Ursache ist keine Überlegenheit belegt. Ein bereits behandelter
+  Schutzauftrag kann die Schleife auch vor einem voll finanzierten
+  weiteren Projekt beenden. Zulassung, Prioritätsgruppe, Zugrestsuche
+  und Ausführung sind separat im Fenster nachzusehen.
+- Die [Deckvorbereitung der Angebote](../../../packages/ai/src/simulation/corp-offer-deck.ts)
+  steht einmal pro Serie von Fenstern in `offerDeck`. `deckGoals`
+  verweist auf zu prüfende Werkzeuggruppen. Aufschluss über Verfügbarkeit
+  geben `automatic.opportunities` mit fehlenden und knappen Werkzeugen
+  sowie `hand` je Fenster. Ein Verweis allein bestätigt keine Fähigkeit.
+  Geprüfte Standardvorgaben (`reviewed`) und optionale externe Hypothesen
+  (`external`) bleiben getrennt.
+
+Die optionale Angabe `corpStrategyAdvice` setzt `corpStrategyCapture`
+voraus. Eine bereits geprüfte Analyse darf pro Hypothese ein Ziel und
+einen dazugehörigen Prüfanlass aus dem vorhandenen Katalog nennen, etwa
+Ratenfinanzierung und eine ungedeckte Folgezahlung. Vor der Partie prüft
+der Simulator die Bindung an Deckhash, Regel-, Karten-, Format- und
+Profilstand, die vorhandenen Werkzeuge und die zulässigen Felder.
+Freitext, Aktionsvorgaben, doppelte Hypothesen und veraltete Bindungen
+werden abgewiesen. Es gibt keinen externen Aufruf. Die Verantwortung für
+die fachliche Prüfung der Hypothese liegt vor der Übergabe.
+
+**Grenze für späteres Lernen.** Diese Messung beschreibt die heutige
+Verarbeitung in mehreren Schritten. Auch eine erst nach der Ortswahl
+entstandene Finanzierung hat einen eigenen Eintrag. Den Gesamtbestand
+als gleichzeitige Auswahlliste zu verwenden würde diese frühere Wahl
+verraten. Für einen konkreten Vergleich sind beide Angebote vor derselben
+Festlegung zu belegen. Private Schlüssel, Diagnose, Gewinner und späterer
+Verlauf bleiben außerhalb des Bewertungseingangs. Die bisherigen
+Wertepaare aus `corp-allocation-v1` gelten weiter für ihren engen Fall.
 
 Die [Tests](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
 prüfen unter anderem verborgene und sichtbare Änderungen beim Runner,

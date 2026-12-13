@@ -13,6 +13,8 @@ export {
 } from "./simulation/corp-deck-preparation";
 export type { CorpStudyBatch } from "./simulation/corp-agenda-recorder";
 export type { CorpStrategyBatch } from "./simulation/corp-strategy-recorder";
+export type { CorpPlanOffer } from "./simulation/corp-plan-offer-contract";
+export type { CorpReviewedDeckAdvice } from "./simulation/corp-offer-deck";
 export {
   evaluateCorpAllocation,
   type CorpAllocationEvaluator,

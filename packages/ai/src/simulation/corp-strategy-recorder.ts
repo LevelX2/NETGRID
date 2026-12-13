@@ -7,6 +7,8 @@ import type { CorpPositionFeatures } from "./corp-position-features";
 import type { CorpStudyBatch } from "./corp-agenda-recorder";
 import type { AiSimulationSummary } from "./ai-simulation-summary";
 import { corpAllocationRequests } from "./corp-allocation-requests";
+import { corpPlanOffers } from "./corp-plan-offers";
+import { corpOfferDeck, type CorpReviewedDeckAdvice } from "./corp-offer-deck";
 import {
   inspectIceCompetition,
   requireCorpDomain,
@@ -173,6 +175,7 @@ function completeFrame(
       ...base,
       kind: "engine_window" as const,
       domain: null,
+      planOffers: null,
       allocationRequests: [],
       comparison: null,
     };
@@ -189,7 +192,8 @@ function completeFrame(
           : ["P0", "P1", "P2", "P3"].includes(comparison.winner.priority)
             ? "priority"
             : "plan";
-  return { ...base, kind, domain, allocationRequests, comparison };
+  const planOffers = corpPlanOffers(domain, before.stateVersion, index);
+  return { ...base, kind, domain, planOffers, allocationRequests, comparison };
 }
 
 type Transition = {
@@ -240,7 +244,11 @@ function followBindings(
   return { firstPlans, links };
 }
 
-export function createCorpStrategyRecorder(preparation: CorpDeckPreparation) {
+export function createCorpStrategyRecorder(
+  preparation: CorpDeckPreparation,
+  advice?: CorpReviewedDeckAdvice,
+) {
+  const offerDeck = corpOfferDeck(preparation, advice);
   const frames: Frame[] = [],
     transitions: Transition[] = [];
   let closed = false;
@@ -326,7 +334,8 @@ export function createCorpStrategyRecorder(preparation: CorpDeckPreparation) {
         completeFrame(frame, frames[i - 1], study, i),
       );
       return {
-        schema: "corp-strategy-v3" as const,
+        schema: "corp-strategy-v4" as const,
+        offerDeck,
         preparation,
         study,
         windows,
