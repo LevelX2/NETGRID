@@ -65,6 +65,7 @@ export function OpponentPanel({
           />
           {showResourceStats && side === "runner" ? (
             <Stat
+              resource="tags"
               value={view.opponent.tags}
               icon={<Goal size={14} />}
               helpText={t("tagHelp")}
@@ -139,6 +140,7 @@ export function PlayerPanel({
           />
           {showResourceStats && view.side === "runner" ? (
             <Stat
+              resource="tags"
               value={view.own.tags}
               icon={<Goal size={14} />}
               helpText={t("tagHelp")}

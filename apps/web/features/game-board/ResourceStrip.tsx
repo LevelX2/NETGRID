@@ -258,7 +258,7 @@ export function Stat({
   helpText,
   testId,
 }: {
-  resource?: "credits" | "agenda";
+  resource?: "credits" | "agenda" | "tags";
   label?: string;
   value: number | string;
   unit?: string;
@@ -300,6 +300,7 @@ export function Stat({
     <div
       ref={statRef}
       data-resource={resource}
+      data-tagged={resource === "tags" ? value !== 0 : undefined}
       className={`stat ${helpText ? "hasStatHelp" : ""} ${helpPinned ? "helpPinned" : ""}`}
       tabIndex={helpText ? 0 : undefined}
       aria-label={
