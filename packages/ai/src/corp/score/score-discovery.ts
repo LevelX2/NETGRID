@@ -15,7 +15,10 @@ import { type AiDecisionInput } from "@netgrid/shared";
 import { withCorpTerminalAgendaDefense } from "./score-terminal-defense";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { recentlyCompromisedCorpRemoteIds } from "../../plans/corp-opponent-campaign-continuity";
-import { type CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import {
+  type CorpScoreProjectSignal,
+  type CorpScoreSelectionReason,
+} from "../../plans/corp-score-contracts";
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { type CorpCentralDefenseAllocation } from "../defense/corp-central-defense-allocation";
@@ -151,6 +154,7 @@ export function discoverCorpDirectScoreProjects({
 }
 
 export function reconcileCorpScoreProjects({
+  observeAlternatives,
   input,
   candidates,
   proposedAmbushes,
@@ -176,6 +180,12 @@ export function reconcileCorpScoreProjects({
   residentProjectIdentities: ReadonlyMap<string, string>;
   centralDefenseAllocation: CorpCentralDefenseAllocation;
   previous: ResidentPlanPortfolio | undefined;
+  observeAlternatives?: (
+    alternatives: readonly {
+      project: CorpScoreProjectSignal;
+      cut: CorpScoreSelectionReason | null;
+    }[],
+  ) => void;
 }): {
   requiredScoreCreditFloor: number;
   scoreProjects: CorpScoreProjectSignal[];
@@ -385,45 +395,45 @@ export function reconcileCorpScoreProjects({
       (p.sameTurnCloseout ||
         (p.phase === "install_agenda" && !requiresReprotection(p))),
   );
-  const concreteScoreProjectsBeforeOpeningRush = uniqueScoreProjects(
-    proposedScoreProjects.filter(
-      (project) =>
-        (project.routeAssessment !== "corp_uncontested_decoy_bluff" ||
-          !hasBetterWindow) &&
-        !(
-          project.phase === "install_agenda" &&
-          project.routeAssessment !== "corp_uncontested_decoy_bluff" &&
-          project.serverId === "new_remote" &&
-          !assetPreservation.preservingProjectIds.has(project.projectId) &&
-          project.agendaInstanceId !== undefined &&
-          // A prepared fort can replace a funded install-and-score only if
-          // this agenda can also finish there before the Runner acts.
-          (!isFundedSameTurnInstall(project) ||
-            preparedSameTurnInstalls.some(
-              (other) =>
-                other.agendaInstanceId === project.agendaInstanceId &&
-                other.agendaPoints >= project.agendaPoints,
-            )) &&
-          (residentScoreDefenseBinding?.agendaInstanceId ===
-            project.agendaInstanceId ||
-            agendaInstancesWithEngineQuotedReusableRemote.has(
+  const siteProjects = proposedScoreProjects.filter(
+    (project) =>
+      (project.routeAssessment !== "corp_uncontested_decoy_bluff" ||
+        !hasBetterWindow) &&
+      !(
+        project.phase === "install_agenda" &&
+        project.routeAssessment !== "corp_uncontested_decoy_bluff" &&
+        project.serverId === "new_remote" &&
+        !assetPreservation.preservingProjectIds.has(project.projectId) &&
+        project.agendaInstanceId !== undefined &&
+        // A prepared fort can replace a funded install-and-score only if
+        // this agenda can also finish there before the Runner acts.
+        (!isFundedSameTurnInstall(project) ||
+          preparedSameTurnInstalls.some(
+            (other) =>
+              other.agendaInstanceId === project.agendaInstanceId &&
+              other.agendaPoints >= project.agendaPoints,
+          )) &&
+        (residentScoreDefenseBinding?.agendaInstanceId ===
+          project.agendaInstanceId ||
+          agendaInstancesWithEngineQuotedReusableRemote.has(
+            project.agendaInstanceId,
+          ) ||
+          (agendaInstancesWithPreparedRemote.has(project.agendaInstanceId) &&
+            (agendaInstancesWithActionablePreparedRemote.has(
               project.agendaInstanceId,
             ) ||
-            (agendaInstancesWithPreparedRemote.has(project.agendaInstanceId) &&
-              (agendaInstancesWithActionablePreparedRemote.has(
-                project.agendaInstanceId,
-              ) ||
-                !actionableScoreProjectIds.has(project.projectId))))
-        ) &&
-        !(
-          project.phase === "convert_agenda" &&
-          project.serverId === "new_remote" &&
-          !assetPreservation.preservingProjectIds.has(project.projectId) &&
-          project.agendaInstanceId !== undefined &&
-          agendaInstancesWithPreparedConversion.has(project.agendaInstanceId)
-        ),
-    ),
+              !actionableScoreProjectIds.has(project.projectId))))
+      ) &&
+      !(
+        project.phase === "convert_agenda" &&
+        project.serverId === "new_remote" &&
+        !assetPreservation.preservingProjectIds.has(project.projectId) &&
+        project.agendaInstanceId !== undefined &&
+        agendaInstancesWithPreparedConversion.has(project.agendaInstanceId)
+      ),
   );
+  const concreteScoreProjectsBeforeOpeningRush =
+    uniqueScoreProjects(siteProjects);
   const concreteScoreProjects = concreteScoreProjectsBeforeOpeningRush.map(
     (project) => {
       if (
@@ -663,6 +673,42 @@ export function reconcileCorpScoreProjects({
         corpScoreProtectionIsSatisfied(input, p),
     );
   });
+  if (observeAlternatives) {
+    // The funding pass maps the non-dominated observations in discovery
+    // order. Project ID alone cannot distinguish multiple routes here.
+    let next = 0;
+    observeAlternatives(
+      discoveredScoreProjects.map((original) => {
+        if (assetPreservation.dominatedProjectIds.has(original.projectId))
+          return { project: original, cut: "preserve_asset" };
+        const project = proposedScoreProjects[next++]!;
+        if (!siteProjects.includes(project))
+          return {
+            project,
+            cut:
+              project.routeAssessment === "corp_uncontested_decoy_bluff"
+                ? "better_window"
+                : project.phase === "convert_agenda"
+                  ? "prepared_conversion"
+                  : "prepared_install",
+          };
+        if (
+          !concreteScoreProjectsBeforeOpeningRush.includes(project) &&
+          siteProjects.some(
+            (other) =>
+              other !== project && other.projectId === project.projectId,
+          )
+        )
+          return { project, cut: "same_project" };
+        return {
+          project,
+          cut: scoreProjects.some((p) => p.projectId === project.projectId)
+            ? null
+            : "reserve_bank_slot",
+        };
+      }),
+    );
+  }
   scoreProjects.push(
     ...corpSafekeepingProjectsWithoutAdvance(
       input,

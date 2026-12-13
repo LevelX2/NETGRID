@@ -1,4 +1,9 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import {
+  observeIncome,
+  observeOfferSteps,
+  type FundingSources,
+} from "./corp-offer-facts";
 import type { CorpAllocationOffers } from "../corp/defense/corp-allocation-offers";
 import type { PlanInstance } from "./plan-kernel-types";
 import type { PlanActionDisposition } from "./plan-early-end-turn";
@@ -16,6 +21,7 @@ function protectionBudget(p: CorpFundedIceInstallRouteProjection) {
   return {
     knowledge: p.knowledge,
     effect: p.effect,
+    accessAfter: { ...p.after.protection.runnerAccessSuccessProbability },
     funded: p.funded,
     installCredits: p.installCredits,
     installClicks: p.installClicks,
@@ -96,7 +102,28 @@ export function supportClaims(signals: readonly CorpDefenseSignal[]) {
 type Route = ReturnType<typeof protectionBudget>;
 type Project = CorpScoreProjectSignal;
 type Funding = ReturnType<typeof fundingClaims>;
+function serviceClaims(signals: readonly CorpDefenseSignal[]) {
+  return signals.map((s) => ({
+    id: s.defenseId,
+    fort: s.serverId,
+    kind: s.kind,
+    phase: s.phase,
+    project: s.parentProjectId ?? null,
+    need: s.parentNeedId ?? null,
+    actions: s.kind === "generic" ? [...(s.actionIds ?? [])] : [s.actionId],
+    budget:
+      s.kind === "generic" && s.installRoute
+        ? protectionBudget(s.installRoute.projection)
+        : null,
+    gap: s.kind === "generic" ? (s.rezReserveNeed?.fundingGap ?? null) : null,
+  }));
+}
 export type CorpResourceTrace = {
+  services: ReturnType<typeof serviceClaims>;
+  steps: ReturnType<typeof observeOfferSteps>;
+  income: ReturnType<typeof observeIncome>;
+  admittedIncome: ReturnType<typeof observeIncome>;
+  initialCenters: CorpResourceTrace["central"];
   allocation: CorpAllocationOffers;
   central: Array<{
     actionId: string;
@@ -107,6 +134,11 @@ export type CorpResourceTrace = {
     project: string;
     need: string;
     routes: { actionId: string; budget: Route }[];
+    selection:
+      | "earlier_protection_request"
+      | "resident_project"
+      | "direct_install_only"
+      | "examined";
     status: string;
     gap: number | null;
   }>;
@@ -117,7 +149,15 @@ export type CorpResourceTrace = {
   finalFunding: Funding;
 };
 
-export function observeCorpResources(input: AiDecisionInput) {
+export function observeCorpResources(
+  input: AiDecisionInput,
+  candidates: Parameters<typeof observeOfferSteps>[1],
+) {
+  const steps = observeOfferSteps(input, candidates);
+  let examined = 0;
+  const initialCenters: CorpResourceTrace["central"] = [];
+  let income: ReturnType<typeof observeIncome> | undefined;
+  let fundingSources: FundingSources | undefined;
   const central: CorpResourceTrace["central"] = [],
     scans: CorpResourceTrace["scans"] = [];
   let allocation: CorpAllocationOffers | undefined;
@@ -142,6 +182,18 @@ export function observeCorpResources(input: AiDecisionInput) {
       throw Error("corp_strategy:resource_binding");
   }
   return {
+    initialCenter(
+      actionId: string,
+      fort: string,
+      assessment: CorpGlobalDefenseInstallRouteAssessment,
+    ) {
+      verify(actionId, fort);
+      initialCenters.push({
+        actionId,
+        fort,
+        assessment: centralResult(assessment),
+      });
+    },
     beforeSelection(offers: CorpAllocationOffers) {
       if (
         allocation ||
@@ -176,29 +228,67 @@ export function observeCorpResources(input: AiDecisionInput) {
       scans.push({
         project: project.projectId,
         need: project.protectionNeed.needId,
+        selection: "earlier_protection_request",
         routes: pending.get(project) ?? [],
         status,
         gap: gap ?? null,
       });
       pending.delete(project);
     },
+    examine(
+      project: Project,
+      selection: Exclude<
+        CorpResourceTrace["scans"][number]["selection"],
+        "earlier_protection_request"
+      >,
+    ) {
+      const current = scans[examined++];
+      if (
+        !current ||
+        current.project !== project.projectId ||
+        current.need !== project.protectionNeed?.needId
+      )
+        throw Error("corp_offers:scan_order");
+      current.selection = selection;
+    },
     select(signals: readonly CorpDefenseSignal[]) {
       selected = supportClaims(signals);
+      if (
+        examined < scans.length &&
+        !selected.some((s) => s.kind !== "score_protection_terminal_install")
+      )
+        throw Error("corp_offers:unexplained_scan_cut");
     },
     funding(
       before: readonly CorpEconomyNeedSignal[],
       after: readonly CorpEconomyNeedSignal[],
+      sources: FundingSources,
     ) {
       offers = fundingClaims(before);
+      fundingSources = sources;
+      income = observeIncome(before, sources);
       assessed = fundingClaims(after);
     },
     finish(
       defense: readonly CorpDefenseSignal[],
       economy: readonly CorpEconomyNeedSignal[],
     ): CorpResourceTrace {
-      if (pending.size || !offers || !assessed || !selected || !allocation)
+      if (
+        pending.size ||
+        !offers ||
+        !assessed ||
+        !selected ||
+        !allocation ||
+        !income ||
+        !fundingSources
+      )
         throw Error("corp_strategy:resource_phases");
       return {
+        steps,
+        initialCenters,
+        income,
+        admittedIncome: observeIncome(economy, fundingSources),
+        services: serviceClaims(defense),
         allocation,
         central,
         scans,

@@ -47,6 +47,11 @@ export function observeCorpAllocationOffers(
   candidates: readonly ActionSemanticCandidate[],
   allocation: CorpCentralDefenseAllocation | undefined,
   scans: readonly { scan: Scan }[],
+  observeCenter: (
+    actionId: string,
+    fort: string,
+    route: ReturnType<typeof corpGlobalDefenseInstallRouteAssessment>,
+  ) => void,
 ) {
   const version = input.playerView.stateVersion;
   const scores = scans.flatMap(({ scan }) =>
@@ -95,11 +100,7 @@ export function observeCorpAllocationOffers(
   const centers = candidates
     .map((candidate) => {
       const ice = candidate.sourceCardInstanceId;
-      if (
-        !ice ||
-        !scores.some((s) => s.ice === ice) ||
-        !candidateIsVisibleCorpIceInstall(input, candidate)
-      )
+      if (!ice || !candidateIsVisibleCorpIceInstall(input, candidate))
         return null;
       const fort = candidateTargetIds(candidate).find(
         (id) => id === "hq" || id === "rd",
@@ -111,7 +112,14 @@ export function observeCorpAllocationOffers(
         reason,
         facts: null,
       });
-      if (allocation?.status !== "known") return excluded("unknown_central");
+      const paired = scores.some((s) => s.ice === ice);
+      if (allocation?.status !== "known") {
+        observeCenter(candidate.actionId, fort, {
+          knowledge: "unknown",
+          evidenceCode: "unknown_central",
+        });
+        return paired ? excluded("unknown_central") : null;
+      }
       const risk = allocation.evidence[fort];
       const route = corpGlobalDefenseInstallRouteAssessment(
         input,
@@ -120,6 +128,8 @@ export function observeCorpAllocationOffers(
         allocation,
         CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
       );
+      observeCenter(candidate.actionId, fort, route);
+      if (!paired) return null;
       if (
         route.knowledge === "unknown" ||
         route.disposition === "effect_missing"

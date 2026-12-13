@@ -1092,6 +1092,7 @@ export function buildCorpDefenseProtectionSignals({
         candidates,
         centralDefenseAllocation,
         scoreProtectionRouteScans,
+        resources.initialCenter,
       ),
     );
   }
@@ -1224,6 +1225,7 @@ export function buildCorpDefenseProtectionSignals({
       project.serverId === "new_remote" &&
       hasResidentScoreProtectionProject
     ) {
+      resources?.examine(project, "resident_project");
       continue;
     }
     if (
@@ -1232,8 +1234,10 @@ export function buildCorpDefenseProtectionSignals({
       project.uncertainty?.currentActionScope === "exact_install_only" &&
       (project.fundingGap ?? 0) === 0
     ) {
+      resources?.examine(project, "direct_install_only");
       continue;
     }
+    resources?.examine(project, "examined");
     if (scan.productiveRoutes.length > 0) {
       selectedScoreProtectionSignals.push(
         ...scan.productiveRoutes.map(({ candidate, projection }) => ({

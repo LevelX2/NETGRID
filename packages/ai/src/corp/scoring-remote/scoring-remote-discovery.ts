@@ -14,7 +14,11 @@ export function buildCorpScoringRemoteDiscovery({
   scoreProjects,
   ambushes,
   availableRemoteRezCredits,
+  observeSites,
 }: {
+  observeSites?: (
+    value: import("./scoring-remote-types").CorpRemoteSiteObservation,
+  ) => void;
   input: AiDecisionInput;
   previous: ResidentPlanPortfolio | undefined;
   scoreProjects: readonly CorpScoreProjectSignal[];
@@ -51,13 +55,13 @@ export function buildCorpScoringRemoteDiscovery({
     ...(previous ? { previous } : {}),
     scoreProjects,
     remoteOccupancyClaims,
+    ...(observeSites ? { observeSites } : {}),
     assessMaturityForServer: (serverId, targetBand) => {
       const server =
         serverId === "new_remote"
           ? { ice: [], root: [] }
           : playerView.servers.find(
-              (entry) =>
-                entry.id === serverId && isRemoteServerId(entry.id),
+              (entry) => entry.id === serverId && isRemoteServerId(entry.id),
             );
       if (!server) return undefined;
 

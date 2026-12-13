@@ -45,8 +45,9 @@ Absicht, dem beobachteten Runner und dem ausgeführten Plan. Die ersten
 sind belegt. Die Häufigkeit frei beeinflussbarer Entscheidungen bleibt offen.
 Der erste Vertrag für 2d.1 ist im Simulator erprobt. Die
 [Untersuchung aller zehn Corp-Module](corp-plan-decisions.md) aus 2d.2
-ist abgeschlossen. Als Nächstes folgt 2d.3. Die neue Messung steht bei 0 von
-40 Starts. Vor einer Verhaltensänderung die Reichweite der Schnittstelle
+ist abgeschlossen. In 2d.3 erfasst der Simulator erstmals die Angebote
+der vier Kernmodule zusammen. Die neue Messung steht bei 0 von 40
+Starts. Vor einer Verhaltensänderung die Reichweite der Schnittstelle
 an der unveränderten Referenz ermitteln. Die bisherigen acht Partien und
 die vier technischen Startfolgen aus 2c bleiben getrennt. 9–40 ruhen.
 
@@ -404,7 +405,7 @@ liest die geprüften Einzelwege in `corp.defend_servers` vor dem ersten
 regulären Schutzauftrag. Für passende Kopien prüft sie dort HQ und F&E
 mit der bestehenden Verteidigungsbewertung. Die spätere Planauswahl
 beeinflusst diese Aufnahme nicht. Nur die private Messung führt die
-Zusatzprüfung aus. `corp-strategy-v3` hält sie getrennt von der späteren
+Zusatzprüfung aus. Der Recorder hält sie getrennt von der späteren
 Zentralenprüfung und von der Zugrestsuche fest.
 
 Die [Zuordnung im Simulator](../../../packages/ai/src/simulation/corp-allocation-requests.ts)
@@ -453,6 +454,53 @@ welche Variante warum entfällt. Alle nicht gegenseitig unterlegenen
 Varianten mit unterschiedlichen Folgen erhalten. Keine pauschale Grenze
 von einem Vorschlag pro Modul. Die [Regeln zur Dominanz](turn-campaign-planner.md#28-dominanz)
 gelten auch für gleich aussehende erste Aktionen.
+
+**Erster umgesetzter Umfang.** Der [Vertrag für Planangebote](../../../packages/ai/src/simulation/corp-plan-offer-contract.ts)
+und die [Zusammenführung im Simulator](../../../packages/ai/src/simulation/corp-plan-offers.ts)
+liefern in `corp-strategy-v4` pro beobachtetem Planungsfenster
+`corp-plan-offers-v1`. Der bestehende Planer entscheidet unverändert.
+Die Module melden ihre Alternativen zu unterschiedlichen Zeitpunkten.
+Die Erfassung unterscheidet frühe Vorschläge, später ergänzte Aufträge,
+lokale Vorauswahl und tatsächlich ausgeführte Schritte.
+
+| Modul | Welche Alternativen bleiben erkennbar? | Was wird geprüft? |
+| --- | --- | --- |
+| [Wertung](../../../packages/ai/src/simulation/corp-score-offers.ts) | Agenda, Ort und erster Schritt vor dem Abgleich, einschließlich zusätzlicher Umwandlungswege | Punkte, Fristdruck, Schutz, Mittel bis zur Wertung, freie Ausführung oder offener Bedarf |
+| [Wertungsfort](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts) | Vorhandene und neue Orte, Bindung und konkurrierende Nutzungen je Wertungsprojekt | Platz, Schutzreife, Zugriff, Rezlücke und möglicher Auftrag. Das Fort selbst installiert kein ICE. |
+| [Verteidigung](../../../packages/ai/src/simulation/corp-defense-offers.ts) | Eigene Prüfung von HQ und F&E, Schutzwege je Projekt und weitere ausgegebene Verteidigungsaufträge | Identische ICE-Kopie, Einbau, Rez, Zugangswahrscheinlichkeit, verbleibende Mittel und Grund für die erste Begrenzung |
+| [Wirtschaft](../../../packages/ai/src/plans/corp-offer-facts.ts) | Finanzierung je Elternauftrag und Bedarf, Reserve, Anlagen und eigene Liquidität | Empfänger, Zielbetrag, Lücke, belegter Ertrag, Zweckbindung und Verbleib der Route |
+
+Der [Messvertrag und seine Grenzen](corp-strategy-analysis.md#gemeinsame-planangebote)
+trennen die Angebotsmerkmale von internen Zuordnungen und der späteren
+Auswahl. Eine mögliche Konkurrenz um Geld, Platz oder eine Karte bleibt
+eine Prüfaufgabe. Auch ein belegter erster Schritt garantiert keinen
+erreichbaren Abschluss.
+
+**Deckstrategie vor dem Spiel.** Die automatische Analyse der eigenen
+Liste bleibt für jedes Deck die Grundlage. Geprüfte Hinweise aus einer
+externen Deckanalyse können im Versuch eine vorhandene Möglichkeit und
+einen Anlass zur erneuten Prüfung hervorheben. Die gemeinsame Planung
+soll diesen Hinweis später mit den sichtbaren Signalen des Runners
+abgleichen. Vor jeder Wirkung auf die Bewertung dieselben Stellungen mit
+und ohne Hinweis vergleichen, einschließlich Gegenfällen mit geänderter
+Liste oder abweichendem Druck des Runners.
+
+**Technische Gegenprobe.** Alle 480 Aktionen der vier Startfolgen aus
+2c und die vier Endhashes blieben gleich. In 55 der 149 Planungsfenster
+gehörte dieselbe erste Aktion zu verschiedenen Elterninstanzen oder
+zugleich zu einer eigenen Verwendung. In C1 an Index 65 diente ein
+Geldklick der Wertung im bestehenden Fort, dem HQ-Schutz oder der
+eigenen Liquidität. Im konstruierten Fall C2/39 mit sieben Credits
+waren zwei Wertungsprojekte mit derselben ICE-Kopie finanzierbar.
+Die Verteidigung beendete die normale Auswahl nach dem ersten Auftrag.
+Beide Projekte bleiben samt Grund für die Begrenzung nachvollziehbar.
+
+**Offen in 2d.3.** Die Kosten und die Frist zweier gleichzeitig nutzbarer
+Wertungsorte an derselben Agenda nachweisen und die bestehende Bindung
+als Gegenfall prüfen. Die Gründe offener Ausschlüsse vor einer Nutzung
+als Bewertungsbeispiele am jeweiligen Modul klären. Die Erfassung vereint
+auch Fälle mit unterschiedlichen Prioritäten. Eine freie Wahl ist gesondert
+zu belegen.
 
 #### 2d.4. Einzelwege und Kombinationen
 
@@ -818,6 +866,9 @@ aus Runner-Sicht neu entworfen werden.
   `data/local/learned-evaluation/phase-2d-corp-bewertung-20261213/Stand.md`.
   Die Modulzählung aus 2d.2 liegt beim neuen Plan unter `Stand.md`,
   `module.cjs`, `module.json` und `details.json`.
+- **Gegenprobe aus 2d.3** im Hauptcheckout unter
+  `data/local/learned-evaluation/phase-2d3-corp-angebote-20261213/Stand.md`
+  mit `pruefung.cjs` und `messung.json`.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.

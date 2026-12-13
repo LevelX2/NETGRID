@@ -7,6 +7,14 @@ import type { CorpOpeningRushDecision } from "../runtime/corp-opening-rush";
 import type { CorpTerminalAgendaDefense } from "../corp/defense/corp-terminal-agenda-defense";
 import type { CorpAgendaWindowComparison } from "../corp/score/score-agenda-window-comparison";
 
+export type CorpScoreSelectionReason =
+  | "preserve_asset"
+  | "better_window"
+  | "prepared_install"
+  | "prepared_conversion"
+  | "same_project"
+  | "reserve_bank_slot";
+
 export type CorpScorePhase =
   | "select_agenda"
   | "recover_score_support"
