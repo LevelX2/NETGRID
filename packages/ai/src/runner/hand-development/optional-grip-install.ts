@@ -20,7 +20,7 @@ import type {
   RunnerDevelopmentSignal,
 } from "./development-types";
 
-import { hasReserveRunFollowUp } from "./reserve-run-follow-up";
+import { reserveRunFollowUp } from "./reserve-run-follow-up";
 
 const source = "runner.draw_then_optional_grip_install";
 
@@ -154,8 +154,9 @@ export function optionalGripInstallDevelopments(
       const fit = evaluation.persistentInstallEvaluation.finalInstallFit;
       // Reserved cards and the exact search result can wait. A post-draw
       // offer is evaluated for the current hand at this choice only.
-      const enablesRun =
-        f.trade && !memory && hasReserveRunFollowUp(input, option.id);
+      const followUp =
+        f.trade && !memory ? reserveRunFollowUp(input, option.id) : undefined;
+      const enablesRun = followUp !== undefined;
       if (
         !enablesRun &&
         (fit <= 0 || (f.respectDeferral && evaluation.deferReason !== "none"))
@@ -165,6 +166,7 @@ export function optionalGripInstallDevelopments(
         {
           option,
           enablesRun,
+          followUp,
           fit,
           cost: quote.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
           memory,
@@ -212,9 +214,7 @@ export function optionalGripInstallDevelopments(
       priorityClass: "P3",
       value: 1000,
       evidenceCode: f.trade
-        ? ranked[0]?.enablesRun
-          ? "reserve_trade_enables_central_multiaccess"
-          : `reserve_trade_${selected!.id}`
+        ? (ranked[0]?.followUp ?? `reserve_trade_${selected!.id}`)
         : selected
           ? "postdraw_current_hand_install"
           : "postdraw_no_productive_install",

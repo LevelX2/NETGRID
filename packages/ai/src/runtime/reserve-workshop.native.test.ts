@@ -12,6 +12,13 @@ import {
   nextTradeTurn,
 } from "../../../engine/src/test-fixtures/reserve-workshop-fixture";
 import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
+import { buildAiDecisionInputDto } from "../input-dto";
+import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
+import {
+  apply,
+  installRunnerProgramForTest,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { addRezzedCorpIceForTest } from "../../../engine/src/test-fixtures/index-test-helpers";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { boundOptionalGripInstallProjection } from "../runner/hand-development/optional-grip-install";
@@ -229,3 +236,104 @@ it("defers source setup without a heap receiver, with real competing legal actio
   });
   expect(result.ok).toBe(true);
 }, 30000);
+
+it.each([true, false])(
+  "prices the same threatened remote with and without a reserve installation (ICE %s)",
+  (protectedFort) => {
+    const f = preparedWorkshop(668, [{ id: 710, quantity: 1 }]);
+    const state = nextTradeTurn(f.state);
+    state.agendaPointsToWin = 2;
+    state.runner.credits = 17;
+    installRunnerProgramForTest(state, 710);
+    RealEngineFixtureBuilder.forState(state).withCorpRemoteAgenda("r1", 2);
+    if (protectedFort)
+      addRezzedCorpIceForTest(state, 635, "r1", "reserve-wall");
+    expect(validateGameState(state).ok).toBe(true);
+    const current = choose(state);
+    const q = current.input.runnerReserveRunQuotes?.find(
+      (q) => q.kind === "remote_contest",
+    );
+    if (!protectedFort) {
+      expect(q).toBeUndefined();
+      expect(current.decision.selectedChoices?.selectedOptionIds).toEqual([
+        "keep",
+      ]);
+      return;
+    }
+    if (q?.kind !== "remote_contest")
+      throw Error("missing_remote_reserve_comparison");
+    expect(q.serverId).toBe("r1");
+    expect(q.remainingAfterInstall).toBeGreaterThan(q.remainingAfterKeep);
+    expect(q).not.toHaveProperty("eventId");
+    const stale = structuredClone(current.input);
+    stale.runnerReserveRunQuotes![0]!.stateVersion++;
+    expect(() => buildAiDecisionInputDto(stale)).toThrow(
+      "runner_reserve_run_quote_invalid",
+    );
+    const equal = structuredClone(current.input);
+    const invalid = equal.runnerReserveRunQuotes!.find(
+      (q) => q.kind === "remote_contest",
+    )!;
+    invalid.remainingAfterInstall = invalid.remainingAfterKeep;
+    expect(() => buildAiDecisionInputDto(equal)).toThrow(
+      "runner_reserve_run_quote_invalid",
+    );
+    const plan = current.decision.decisionDebug!.planFirstDecision!;
+    expect(plan.selectedPlan?.evidenceCodes).toContainEqual(
+      expect.stringContaining("reserve_trade_saves_remote_run_credits"),
+    );
+    expect(plan.selectedStep?.planInstanceId).toBe(plan.leafExecutorInstanceId);
+    expect(plan.route).toMatchObject({
+      actionId: q.actionId,
+      stateVersion: state.stateVersion,
+    });
+    expect(current.decision.selectedChoices?.selectedOptionIds).toEqual([
+      q.optionId,
+    ]);
+    expect(current.state.runner.credits).toBe(16);
+    expect(current.state.runner.rig.hardware).toContain(f.target);
+    const next = inputFor(current.state),
+      run = chooseAiAction(next);
+    expect(
+      next.legalActions.find((a) => a.actionId === run.actionId),
+    ).toMatchObject({ type: "start_run", payload: { serverId: "r1" } });
+    expect(run.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+      "runner.contest_remote",
+    );
+    const after = applyAction(current.state, {
+      matchId: current.state.matchId,
+      side: "runner",
+      clientKnownStateVersion: current.state.stateVersion,
+      actionId: run.actionId!,
+    });
+    if (!after.ok) throw Error(after.error.code);
+    // Controlled Corp replies. The Runner selects and pays each break.
+    let step = after.state;
+    const agenda = state.corp.servers.find((s) => s.id === "r1")!.root[0]!;
+    for (let n = 0; n < 24 && !step.runner.scoreArea.includes(agenda); n++) {
+      if (step.activeSide === "corp") {
+        step = apply(step, "corp", (a) => a.type === "decline_rez");
+        continue;
+      }
+      const d = chooseAiAction(inputFor(step));
+      expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
+      const result = applyAction(step, {
+        matchId: step.matchId,
+        side: "runner",
+        clientKnownStateVersion: step.stateVersion,
+        actionId: d.actionId!,
+        ...(d.selectedChoices ? { selectedChoices: d.selectedChoices } : {}),
+      });
+      if (!result.ok) throw Error(result.error.code);
+      step = result.state;
+    }
+    expect(step.runner.scoreArea).toContain(agenda);
+    expect(step.runner.credits).toBeGreaterThan(q.remainingAfterKeep);
+    const replay = replayEvents(
+      state,
+      step.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(step));
+  },
+);
