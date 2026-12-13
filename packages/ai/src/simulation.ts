@@ -14,6 +14,12 @@ export {
 export type { CorpStudyBatch } from "./simulation/corp-agenda-recorder";
 export type { CorpStrategyBatch } from "./simulation/corp-strategy-recorder";
 export {
+  evaluateCorpAllocation,
+  type CorpAllocationEvaluator,
+  type CorpAllocationInput,
+  type CorpAllocationValues,
+} from "./plans/corp-allocation-evaluation";
+export {
   confirmCorpStudyGame,
   mergeCorpStudySeries,
   type CorpStudyRecord,
