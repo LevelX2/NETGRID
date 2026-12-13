@@ -4042,6 +4042,21 @@ produktiven Support. Das gilt für den allgemeinen persistenten Pfad ebenso
 wie für strukturierte ICE-Zielprofile und Fort-Stärke-Unterstützung.
 Eigenständige Upgrade-Wirkungen behalten ihre getrennten Owner-Assessments.
 
+Bei einem HQ-Überhang mit Agenden mindestens in Höhe des Handlimits
+unterscheidet Defense für positionsgebundene ICE-Unterstützung den
+verdeckten Einbau vom optionalen Rez. Ist der gemeinsame Preis mit
+dem Scorebudget und dem passenden ICE vereinbar, würde aber die
+Rezreserve der Zentralen aufbrauchen, darf zunächst der Einbau an
+der ausgewählten bedrohten Zentrale erfolgen. Die Engine muss die
+Handentlastung um eine Karte und die weiterhin ungerezzte Quelle am
+genauen Ziel bestätigen. Der Einbau allein muss die aktuelle und die
+mit verbleibenden Aktionen erreichbare Zentralreserve erhalten. Es gibt
+keinen zusätzlichen Punktebonus und keine Zusage eines aktiven Effekts.
+In der Korp-Aktionsphase prüft Defense den tatsächlichen Rez erneut
+gegen die Zentralreserve. Für die Antwort im Run gilt weiter das aktuelle
+Begegnungsfenster. Die Gegenproben in
+`maintenance-fort-placement.native.test.ts` variieren Überhang und Budget.
+
 Ein passives globales ICE-Support-Asset kann denselben strukturierten
 Defensebedarf bereits für seine Installation in einem neuen oder vorhandenen
 Remote mit freiem Asset-/Agenda-Slot nutzen.
