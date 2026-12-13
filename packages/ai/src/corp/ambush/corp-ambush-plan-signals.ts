@@ -10,6 +10,7 @@ import {
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import { selectableChoiceOptions } from "../../runtime/choice-option";
+import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
 import { corpCurrentRunAccessServerId } from "../defense/corp-central-defense-facts-adapter";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { accessInstalledTrashChoiceSignal } from "./corp-access-installed-trash-choice";
@@ -570,10 +571,31 @@ function visibleGripAmbushSignal(
           accessPreparation.reservedScoreCredits
         : 0)
     : undefined;
+  // A later access payment competes with the funded central protection.
+  // Install/rez-only credits can cover setup, never the access payment.
+  const paidAccess = accessPreparation && accessPreparation.paymentCredits > 0;
+  const centralReserve = paidAccess
+    ? corpFundedCentralProtectionReserve(input, source.instanceId)
+    : 0;
+  const unavailableCredits =
+    paidAccess && selected
+      ? Math.max(
+          0,
+          (input.playerView.own.installRezOnlyCredits ?? 0) -
+            selected.creditCost -
+            accessPreparation.rezCredits,
+        )
+      : 0;
   const fundingGap =
     requiredCredits === undefined
       ? undefined
-      : Math.max(0, requiredCredits - input.playerView.own.credits);
+      : Math.max(
+          0,
+          requiredCredits +
+            centralReserve +
+            unavailableCredits -
+            input.playerView.own.credits,
+        );
   return {
     commitmentVersion: CORP_AMBUSH_COMMITMENT_VERSION,
     ambushId: `ambush:${source.instanceId}`,
