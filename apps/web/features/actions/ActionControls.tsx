@@ -104,7 +104,7 @@ export function ActionPanelFloatButton({ onFloat }: { onFloat(): void }) {
   return (
     <>
       <button
-        className="priorityHoldToggle actionPanelFloatToggle"
+        className="button actionPanelFloatToggle"
         type="button"
         onClick={onFloat}
         aria-label={t("float")}
@@ -115,6 +115,7 @@ export function ActionPanelFloatButton({ onFloat }: { onFloat(): void }) {
         onBlur={() => setTooltipStyle(null)}
       >
         <PanelTopOpen size={14} />
+        {t("float")}
       </button>
       {tooltip}
     </>
