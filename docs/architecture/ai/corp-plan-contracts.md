@@ -5155,6 +5155,18 @@ müssen mit der aktuellen LegalAction übereinstimmen. Eine Auszahlung für
 einen konkreten Finanzierungsbedarf behält dessen Priorität. Nach der
 Auszahlung bewertet die KI den verbleibenden Zug neu.
 
+Bei einem zertifizierten Agendaziel für den nächsten Korpzug ermittelt
+`corp.score_agenda` aus den aktuellen Kosten, wie viele Zähler mit
+Einzelcredits noch in diesem Zug bezahlbar sind. Für das verbleibende
+Zeitfenster darf `corp.economy` beim selben Ziel den Einzelcredit verwerfen,
+wenn eine garantierte, kostenfreie Auszahlung aus dem Punktebereich dieses
+Fenster genau ausfüllt, den Bedarf deckt und mehr Geld bringt. Das Fenster
+gilt nur für die aktuelle Zustandsversion. Bei einer Wertung im selben
+Zug kommt der Vergleich nur infrage, wenn nach allen Wertungskosten und
+Einzelcredits noch Raten offen blieben. Die KI reserviert dafür sämtliche
+Wertungsaktionen. Ein sofortiger Sieg, bereits festgelegte Finanzierung,
+zweckgebundene Installationscredits und offene Abschöpfung sind ausgenommen.
+
 Basic Credit darf als Parentfortschritt nur gelten, wenn der exakt gebundene
 Need danach kleiner ist. Eine fachlich ungebundene Restkapazitätsverwertung
 bleibt als eigener, niedrigster, zugbegrenzter P6-Modus zulässig. Sie erzeugt

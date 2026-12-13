@@ -15,7 +15,10 @@ import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { type CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 
 import { type CorpDefenseSignal } from "../../plans/corp-defense-contracts";
-import { corpVisibleLiquidityDemandTarget } from "./economy-domain-signals";
+import {
+  corpExactCurrentBasicLiquidCreditCandidate,
+  corpVisibleLiquidityDemandTarget,
+} from "./economy-domain-signals";
 import {
   corpScoreClosesBeforeMandatoryDraw,
   type CorpScoreProjectSignal,
@@ -1676,6 +1679,51 @@ export function corpImmediateOperationThresholdPreparations(
   );
 }
 
+function preferProgressPreservingIncome(
+  input: AiDecisionInput,
+  project: CorpScoreProjectSignal,
+  candidates: readonly ActionSemanticCandidate[],
+  allowed: string[],
+): string[] {
+  const reserve = project.continuationReserve;
+  const window = reserve?.incomeWindow;
+  const milestone = project.fundingMilestone;
+  if (
+    !window ||
+    window.stateVersion !== input.playerView.stateVersion ||
+    project.phase !== "advance_agenda" ||
+    project.sameTurnCloseout !== window.sameTurnCloseout ||
+    project.sameTurnFundingActionIds !== undefined ||
+    project.agendaInstanceId !== reserve.agendaCardId ||
+    project.serverId !== reserve.serverId ||
+    milestone?.deadline !==
+      (window.sameTurnCloseout ? "current_turn" : "next_corp_turn") ||
+    milestone.targetCredits !== window.targetCredits ||
+    milestone.observedCredits !== input.playerView.own.credits
+  )
+    return allowed;
+
+  const sources = candidates.filter((candidate) =>
+    allowed.includes(candidate.actionId),
+  );
+  const basic = sources.find((candidate) =>
+    corpExactCurrentBasicLiquidCreditCandidate(input, candidate),
+  );
+  if (!basic) return allowed;
+  // Only displace basic income if one guaranteed payout fills the same
+  // window with more money and no additional cost or consumption.
+  const better = corpVisibleCardEconomyWithdrawals(input, sources).some(
+    ({ sourceZone, conversion }) =>
+      sourceZone === "score_area" &&
+      conversion.payoutSource === "repeatable_action_income" &&
+      conversion.creditCost === 0 &&
+      conversion.clickCost === window.clicks &&
+      conversion.netLiquidCreditGain > window.clicks &&
+      conversion.netLiquidCreditGain >= milestone.remainingGap,
+  );
+  return better ? allowed.filter((id) => id !== basic.actionId) : allowed;
+}
+
 export function corpRequiredEconomyNeeds(
   input: AiDecisionInput,
   scoreProjects: readonly CorpScoreProjectSignal[],
@@ -1725,24 +1773,29 @@ export function corpRequiredEconomyNeeds(
             kind: "parent_funding" as const,
             needId: `score-support:${project.projectId}`,
             gap: project.fundingMilestone.remainingGap,
-            actionIds: scoreFundingPreservesCounterBanks(
+            actionIds: preferProgressPreservingIncome(
               input,
               project,
-              scoreProjects,
-              project.sameTurnFundingActionIds?.filter((id) =>
-                candidates.some(
-                  (candidate) =>
-                    candidate.actionId === id &&
-                    corpCandidatePreservesVoluntaryDrawHorizon(
-                      input,
-                      candidate,
-                      corpScoreClosesBeforeMandatoryDraw(project),
-                    ),
-                ),
-              ) ??
-                (corpScoreClosesBeforeMandatoryDraw(project)
-                  ? terminalFundingActionIds
-                  : immediateFundingActionIds),
+              candidates,
+              scoreFundingPreservesCounterBanks(
+                input,
+                project,
+                scoreProjects,
+                project.sameTurnFundingActionIds?.filter((id) =>
+                  candidates.some(
+                    (candidate) =>
+                      candidate.actionId === id &&
+                      corpCandidatePreservesVoluntaryDrawHorizon(
+                        input,
+                        candidate,
+                        corpScoreClosesBeforeMandatoryDraw(project),
+                      ),
+                  ),
+                ) ??
+                  (corpScoreClosesBeforeMandatoryDraw(project)
+                    ? terminalFundingActionIds
+                    : immediateFundingActionIds),
+              ),
             ),
             parentPlanModuleId: "corp.score_agenda" as const,
             parentPlanInstanceId: planInstanceIdForProposal({

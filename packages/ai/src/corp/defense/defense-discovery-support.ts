@@ -192,8 +192,13 @@ function corpTerminalServerRezReserveSignals(
   const server = input.playerView.servers.find(
     (candidate) => candidate.id === serverId,
   );
-  if (!server || ((server.ice.some(c=>c.rezzed && c.counters?.term) || currentCorpPlaybook(input)?.reuseFinancedFort) &&
-      hasActiveCentralStop(input,serverId))) return [];
+  if (
+    !server ||
+    ((server.ice.some((c) => c.rezzed && c.counters?.term) ||
+      currentCorpPlaybook(input)?.reuseFinancedFort) &&
+      hasActiveCentralStop(input, serverId))
+  )
+    return [];
   const storedRestrictedCredits = Math.max(
     0,
     ...currentCorpRestrictedCreditBanks(input)

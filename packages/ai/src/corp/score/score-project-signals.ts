@@ -19,6 +19,7 @@ import {
   type CardDefinitionId,
   type LegalAction,
   type VisibleCard,
+  type VisibleCorpScoreContinuationQuote,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
@@ -162,6 +163,59 @@ export function corpRemoteCreationLockRemovalAction(
     : undefined;
 }
 
+// Match the progress affordable with basic credits. On the scoring turn,
+// reserve the full cost of scoring and only compete for spare clicks when
+// the basic line still leaves an installment short.
+function scoreIncomeWindow(
+  input: AiDecisionInput,
+  quote: Extract<VisibleCorpScoreContinuationQuote, { complete: true }>,
+  sameTurnCloseout: boolean,
+  scoreClicks: number,
+  scoreCredits: number,
+) {
+  const { clicks, credits, corpCreditGainDebt, installRezOnlyCredits } =
+    input.playerView.own;
+  const advanceClicks = quote.advancementClickCostPerCounter;
+  const advanceCredits = quote.advancementCreditCostPerCounter;
+  const targetCredits = sameTurnCloseout
+    ? scoreCredits
+    : quote.creditsRequiredBeforeNextCorpTurn;
+  if (
+    corpCreditGainDebt ||
+    installRezOnlyCredits ||
+    credits >= targetCredits ||
+    !isFiniteNonNegativeInteger(advanceClicks) ||
+    advanceClicks <= 0 ||
+    !isFiniteNonNegativeInteger(advanceCredits) ||
+    advanceCredits <= 0
+  )
+    return;
+
+  // Each advancement also displaces one basic income action per click.
+  const advances = Math.min(
+    quote.remainingAdvancementCounters,
+    Math.floor(clicks / advanceClicks),
+    Math.floor((credits + clicks) / (advanceCredits + advanceClicks)),
+  );
+  if (advances === 0) return;
+  const incomeClicks =
+    clicks - (sameTurnCloseout ? scoreClicks : advances * advanceClicks);
+  if (incomeClicks < 2) return;
+  if (
+    sameTurnCloseout &&
+    (quote.terminalScore ||
+      termBudget(input, credits + incomeClicks - scoreCredits).covered)
+  )
+    return;
+
+  return {
+    stateVersion: input.playerView.stateVersion,
+    clicks: incomeClicks,
+    targetCredits,
+    sameTurnCloseout,
+  };
+}
+
 export function corpNextTurnScoreContinuationProjects(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -245,6 +299,15 @@ export function corpNextTurnScoreContinuationProjects(
         0,
         quote.creditsRequiredBeforeNextCorpTurn - input.playerView.own.credits,
       );
+      const incomeWindow = exactBasicCreditAvailable
+        ? scoreIncomeWindow(
+            input,
+            quote,
+            sameTurnCloseout,
+            currentScoreClicks,
+            currentScoreCredits,
+          )
+        : undefined;
       const lastDrawScoreSurvival =
         scoreline?.deadline === "last_draw_window" &&
         quote.terminalScore &&
@@ -300,6 +363,7 @@ export function corpNextTurnScoreContinuationProjects(
               quote.nextCorpTurnGuaranteedFlexibleClicks,
             certifiedCreditGainFromFreeClicks:
               quote.certifiedCreditGainFromFreeClicks,
+            ...(incomeWindow ? { incomeWindow } : {}),
           },
           evidenceCode: `engine_certified_next_turn_score_continuation:${agenda.instanceId}:${server.id}`,
         },
