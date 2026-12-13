@@ -49,6 +49,11 @@ import {
   isProtectBeforeAdvanceSimulationAction,
 } from "./final-advance-assessment";
 import { createAgendaProgressionObserver } from "./agenda-progression-observation";
+import { createCorpAgendaRecorder } from "./corp-agenda-recorder";
+import {
+  checkCorpStudyDecks,
+  createCorpPositionRecorder,
+} from "./corp-position-recorder";
 import { isHoldoutSeed } from "./holdout-seed";
 import {
   safeEvidenceForSimulationDecision,
@@ -235,7 +240,7 @@ export function createAiGameSimulator(
   }
 
   function runSimulation(
-    config: AiSimulationConfig,
+    settings: AiSimulationConfig,
     {
       seed,
       simulationRng,
@@ -250,6 +255,20 @@ export function createAiGameSimulator(
       corpDeckDefinition: DeckDefinition;
     },
   ): AiSimulationSummary {
+    const { corpPositionCapture, corpStudyCapture, ...config } = settings;
+    if (
+      corpStudyCapture &&
+      (corpPositionCapture ||
+        config.aiDecisionRuntimeOptions ||
+        config.corpControllerMode === "random_legal_bot" ||
+        config.runnerControllerMode === "random_legal_bot")
+    )
+      throw Error("corp_study:incompatible_controller_or_capture");
+    const agendaStudy = corpStudyCapture
+      ? createCorpAgendaRecorder()
+      : undefined;
+    if (corpPositionCapture || corpStudyCapture)
+      checkCorpStudyDecks(corpDeckDefinition, runnerDeckDefinition);
     let state = createGame({
       matchId: config.matchId ?? simulationScopeId,
       ...(config.rulesFormatId !== undefined
@@ -291,6 +310,10 @@ export function createAiGameSimulator(
       },
     });
     const initial = structuredClone(state);
+    const positions =
+      corpPositionCapture || corpStudyCapture
+        ? createCorpPositionRecorder(state.matchId)
+        : undefined;
     const deckSnapshots: Record<Side, AiDeckStrategyDeckSnapshot> = {
       runner: deckSnapshotForSimulation(
         runnerDeckDefinition,
@@ -353,6 +376,9 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      if (positions && side === "corp") positions.beforeChoice(input);
+      const measurement =
+        side === "corp" ? agendaStudy?.before(input) : undefined;
       if (
         config.testOnlyDecisionCheckpointCapture?.actionIndices.includes(index)
       ) {
@@ -375,6 +401,7 @@ export function createAiGameSimulator(
             aiDecisionRuntimeOptions: {
               ...config.aiDecisionRuntimeOptions,
               ...simulationEngineRuntimeOptions(state),
+              ...(measurement ? { corpAgendaProbe: measurement.probe } : {}),
             },
           },
           simulationRng,
@@ -444,6 +471,12 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      measurement?.applied(
+        action,
+        decision.selectionKind ?? "direct",
+        result.event.stateVersionBefore,
+        result.stateHash,
+      );
       if (config.diagnosticAppliedActionCapture) {
         let application: AiSimulationAppliedActionCapture["application"] = {
           kind: "direct",
@@ -673,7 +706,7 @@ export function createAiGameSimulator(
       : errors.length > 0
         ? "runtime_failure"
         : "action_limit";
-    return {
+    const summary: AiSimulationSummary = {
       seed,
       terminationKind,
       winner:
@@ -704,6 +737,37 @@ export function createAiGameSimulator(
         isHoldoutSeed(seed, SOAK_SEEDS.holdoutSeeds),
       ),
     };
+    if (positions) {
+      const batch = positions.finish(summary, replay.actualFinalStateHash);
+      if (agendaStudy && corpStudyCapture)
+        corpStudyCapture(
+          agendaStudy.finish(summary, batch, {
+            seed,
+            simulationRngSeed: config.simulationRngSeed ?? `${seed}:sim-rng`,
+            rulesRevision: CURRENT_RULES_BASELINE.rulesVersion,
+            formatRevision: initial.rulesFormatRevision,
+            formatId: initial.rulesFormatId,
+            ...(deckSnapshots.corp.deckHash
+              ? { corpDeckHash: deckSnapshots.corp.deckHash }
+              : {}),
+            ...(deckSnapshots.runner.deckHash
+              ? { runnerDeckHash: deckSnapshots.runner.deckHash }
+              : {}),
+            corpProfileId:
+              config.corpProfileId ??
+              `corp-ai-v0.9-${config.corpDifficulty ?? "normal"}`,
+            runnerProfileId:
+              config.runnerProfileId ??
+              `runner-ai-v0.9-${config.runnerDifficulty ?? "normal"}`,
+            corpDifficulty: config.corpDifficulty ?? "normal",
+            runnerDifficulty: config.runnerDifficulty ?? "normal",
+            agendaPointsToWin: initial.agendaPointsToWin,
+            maxActions,
+          }),
+        );
+      else corpPositionCapture?.(batch);
+    }
+    return summary;
   }
 
   return { simulateAiGame };

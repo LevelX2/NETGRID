@@ -267,7 +267,7 @@ fachliche Idee steht ausdrücklich als offen in den Ownerverträgen.
 
 ## Weitere aktuelle Referenzen
 
-- [Umsetzungsstrategie für eine lernende KI](learned-evaluation.md) führt vom Datencheck über den Corp-Pilot bis zum kontrollierten Spielstärkevergleich. Das Vorhaben ist in Planung.
+- [Lernende Corporation](learned-evaluation.md) beschreibt die geprüfte Erfassung von Corp-Stellungen und Agendawegen im lokalen Simulator. Die Pilotserie gegen einen festen klassischen Runner steht noch aus.
 - [R&D-Zugriffsgedächtnis](rnd-access-memory.md): geordnete side-sichere Erinnerung.
 - [Simulations- und Evidenzmatrix](simulation-test-matrix.md): passende Nachweise.
 - [Arbeitsboard](../../activities/README.md): aktueller Umsetzungsauftrag.
