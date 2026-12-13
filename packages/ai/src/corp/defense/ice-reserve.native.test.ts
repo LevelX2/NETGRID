@@ -11,6 +11,7 @@ import {
   prepareIceReserve,
   approachIceReserve,
 } from "../../../../engine/src/test-fixtures/ice-reserve-fixture";
+import { putCorpIceOnServer } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -56,55 +57,60 @@ function choose(state: GameState) {
   if (!r.ok) throw Error(r.error.message);
   return { state: r.state, action, decision, input };
 }
-it("binds typed hints and executes install, rez, preparation and the actual final-fort choice", () => {
-  const f = iceReserveFixture();
-  for (const id of [...f.state.corp.hq]) {
-    const c = f.state.cardInstances[id]!;
-    if (id === f.source || c.definitionId === 6) continue;
-    removeFromAllZones(f.state, id);
-    f.state.corp.rd.push(id);
-    c.zone = { side: "corp", zone: "rd" };
-  }
-  f.state.corp.clicks = 2;
-  f.state.corp.credits = 12;
-  const before = structuredClone(f.state);
-  expect(AI_HINTS_BY_CARD.get(1229)?.iceReserve).toMatchObject({
-    installDiscount: 2,
-    prepareActions: 1,
-  });
-  let chosen = choose(f.state);
-  expect(chosen.action).toMatchObject({
-    type: "install_card",
-    source: f.source,
-    payload: { serverId: "hq" },
-  });
-  chosen = choose(chosen.state);
-  expect(chosen.action).toMatchObject({ type: "rez_card", source: f.source });
-  chosen = choose(chosen.state);
-  expect(chosen.action).toMatchObject({
-    type: "trigger_ability",
-    source: f.source,
-    payload: { targetCardId: f.target },
-  });
-  expect(chosen.state.cardInstances[f.target]!.iceReserve).toEqual({
-    sourceCardId: f.source,
-  });
-  let state = approachIceReserve(chosen.state);
-  chosen = choose(state);
-  expect(chosen.action.type).toBe("resolve_choice");
-  expect(chosen.state.corp.servers.find((s) => s.id === "hq")!.ice[0]).toBe(
-    f.target,
-  );
-  expect(chosen.state.cardInstances[f.target]!.rezzed).toBe(false);
-  state = choose(chosen.state).state;
-  expect(state.cardInstances[f.target]!.rezzed).toBe(true);
-  const replay = replayEvents(
-    before,
-    state.eventLog.slice(before.eventLog.length),
-  );
-  expect(replay.ok).toBe(true);
-  expect(replay.actualFinalStateHash).toBe(hashState(state));
-});
+it.each([false, true])(
+  "executes the reserve through the final-fort choice with inactive outer ICE=%s",
+  (inactive) => {
+    const f = iceReserveFixture();
+    const outer = inactive ? putCorpIceOnServer(f.state, "hq", 589) : undefined;
+    for (const id of [...f.state.corp.hq]) {
+      const c = f.state.cardInstances[id]!;
+      if (id === f.source || c.definitionId === 6) continue;
+      removeFromAllZones(f.state, id);
+      f.state.corp.rd.push(id);
+      c.zone = { side: "corp", zone: "rd" };
+    }
+    f.state.corp.clicks = 2;
+    f.state.corp.credits = 12;
+    const before = structuredClone(f.state);
+    expect(AI_HINTS_BY_CARD.get(1229)?.iceReserve).toMatchObject({
+      installDiscount: 2,
+      prepareActions: 1,
+    });
+    let chosen = choose(f.state);
+    expect(chosen.action).toMatchObject({
+      type: "install_card",
+      source: f.source,
+      payload: { serverId: "hq" },
+    });
+    chosen = choose(chosen.state);
+    expect(chosen.action).toMatchObject({ type: "rez_card", source: f.source });
+    chosen = choose(chosen.state);
+    expect(chosen.action).toMatchObject({
+      type: "trigger_ability",
+      source: f.source,
+      payload: { targetCardId: f.target },
+    });
+    expect(chosen.state.cardInstances[f.target]!.iceReserve).toEqual({
+      sourceCardId: f.source,
+    });
+    let state = approachIceReserve(chosen.state);
+    chosen = choose(state);
+    expect(chosen.action.type).toBe("resolve_choice");
+    expect(chosen.state.corp.servers.find((s) => s.id === "hq")!.ice[0]).toBe(
+      f.target,
+    );
+    expect(chosen.state.cardInstances[f.target]!.rezzed).toBe(false);
+    state = choose(chosen.state).state;
+    expect(state.cardInstances[f.target]!.rezzed).toBe(true);
+    if (outer) expect(state.cardInstances[outer]!.rezzed).toBe(false);
+    const replay = replayEvents(
+      before,
+      state.eventLog.slice(before.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
+  },
+);
 it("natively declines affordable Minotaur without outer rezzed wall or code gate", () => {
   const f = iceReserveFixture(89);
   const state = approachIceReserve(
