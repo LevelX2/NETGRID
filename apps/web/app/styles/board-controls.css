@@ -19,6 +19,7 @@
 .boardPanel:has(.fortColumns)
   .opponentRunnerBoardStrip
   > .runnerOpponentZonesStrip {
+  display: flex;
   flex-basis: auto;
 }
 .boardPanel:has(.fortColumns) .runnerRigZone .rigGroupsTrack {

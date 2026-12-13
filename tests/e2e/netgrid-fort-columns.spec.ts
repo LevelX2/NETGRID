@@ -314,6 +314,32 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   }
   const row = page.locator(".fortScroller");
   await expect(row.locator("article")).toHaveCount(9);
+  const checkFortAlignment = async (side: "runner" | "corp") => {
+    const forts = await row.locator("article.server").evaluateAll((servers) =>
+      servers.map((server) => {
+        const { top, bottom } = server.getBoundingClientRect();
+        const lead = server
+          .querySelector(".serverLead")!
+          .getBoundingClientRect();
+        const body = server
+          .querySelector(".serverBody")!
+          .getBoundingClientRect();
+        return {
+          top,
+          bottom,
+          leadAbove: lead.bottom <= body.top,
+          leadBelow: lead.top >= body.bottom,
+        };
+      }),
+    );
+    expect(forts).toHaveLength(9);
+    const edge = side === "corp" ? "bottom" : "top";
+    const edges = forts.map((fort) => fort[edge]);
+    expect(Math.max(...edges) - Math.min(...edges)).toBeLessThan(0.01);
+    for (const fort of forts) {
+      expect(side === "corp" ? fort.leadBelow : fort.leadAbove).toBe(true);
+    }
+  };
   const chooser = page.locator(".fortNav select");
   await expect(chooser).toBeVisible();
   const fit = page.getByRole("button", { name: "Fit", exact: true });
@@ -388,6 +414,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   const firstIce = (await ice.first().boundingBox())!;
   expect(firstIce.width).toBeGreaterThan(firstIce.height);
   expect((await ice.last().boundingBox())!.y).toBeGreaterThan(firstIce.y);
+  await checkFortAlignment("runner");
 
   const open = row.locator('[data-server-id="r1"] .fortExpand');
   await open.click();
@@ -411,10 +438,12 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await expect(dialog.getByText("Ablagekarte", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Corp", exact: true }).click();
+  await checkFortAlignment("corp");
   expect((await ice.first().boundingBox())!.y).toBeGreaterThan(
     (await ice.last().boundingBox())!.y,
   );
   await page.setViewportSize({ width: 390, height: 844 });
+  await checkFortAlignment("corp");
   await page.getByRole("combobox").selectOption("r5");
   await expect(row.locator('article[data-server-id="r5"]')).toBeInViewport();
   const remote = row.locator('article[data-server-id="r5"]');
