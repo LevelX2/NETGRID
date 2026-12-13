@@ -349,14 +349,22 @@ Suchlinie ab. Das ließ sich separat reproduzieren.
 | 4 | 2 und 5 | Verteidigung P3 | Wirtschaft P4 spielt eine Operation aus der bestehenden Bindung. |
 | 5 | 1 und 8 | Verteidigung P3 | Verteidigung installiert eine Karte. |
 
-Die P3-Planinstanz war schon in Fenster 3 vorhanden. F&E blieb in allen
-drei Fenstern das Zentralenziel mit Einstufung `material`. In Fenster 4
-blieb die Bindungskennung gleich, die Laufzeit meldete eine Fortsetzung
-ohne Neuplanungsgrund. Das ist kein Nachweis einer eigenmächtigen
-Umentscheidung des Wirtschaftsmoduls. Offen bleibt, ob sich innerhalb
-des Verteidigungsplans ein neuer dringender Bedarf ergab und ob die
-gewählte Folge die beste war. Dafür müssen konkret zugesagte Wirkung,
-Frist und neue Auslöser über den gesamten Zug verglichen werden.
+Die [Gegenprobe zur Planbindung](corp-strategy-analysis.md#planbindung-und-letzter-sicherer-klick)
+zeigt, dass der HQ-Schutz bereits in 3 möglich war. F&E blieb in allen
+drei Fenstern das Zentralenziel mit Einstufung `material`. Es entstand
+kein neuer Notfall. Die gemeinsame Zugplanung hatte die Effizienzexperten
+als zweite Phase festgelegt. Tauscht man Operation und HQ-Einbau,
+stimmen die Zustandshashes nach der letzten Installation bzw. Operation
+und bis zum Ende beider Runs überein.
+
+Die Zuständigkeit für den Wechsel liegt bei der [bestehenden Zugplanung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts).
+Bei einem bereits gebundenen Folgeschritt kann sie trotz eines dringenderen
+Suchergebnisses an der ausführbaren Aktion festhalten. In einer
+konstruierten Lage verliert die Corp so ihren letzten Klick für die
+Abwehr eines möglichen Spielverlusts. Die Verteidigung hat den
+wirksamen Weg bereits angeboten. Hier muss die gemeinsame Entscheidung
+die Frist prüfen. Ein zusätzlicher Bonus im Verteidigungsmodul löst
+den Konflikt nach der Suche nicht.
 
 ## Priorität für den Umbau
 
