@@ -55,6 +55,22 @@ Der Plan endet, sobald:
 
 ## 2. `runner.pressure_central`
 
+Nach einem Runnerzug mit ausschließlich mindestens drei Basis-Credits oder
+einer Ziehaktion und mindestens zwei Basis-Credits darf der Zentralplan
+einmalig einen teureren Erkundungsrun prüfen. Dieselbe öffentliche Zugfolge
+begründet die bestehende begrenzte Handentwicklung. Die Prüfung gilt vor dem
+ersten Run des Zuges für einen direkt ausführbaren Basisrun auf HQ oder F&E
+mit genau einem unbekannten ICE, erfüllter Prerun-Reserve und ohne bekannte
+Pfadfolgen wie Tags. Nach den bekannten Kosten müssen die geschützte Reserve,
+der Prerun-Bedarf und das Sättigungsziel der Economy weiter gedeckt sein.
+
+Die Zulassung `runner_central_surplus_probe` gehört zur konkreten Route.
+Sie eröffnet keinen Finanzierungsauftrag und verspricht keinen Zugriff.
+Handpuffer, Schadensschutz, erneute Prüfung im Runfenster und die
+Zugriffskadenz bleiben verbindlich. Der native Test
+`surplus-probe.native.test.ts` variiert die verfügbare Liquidität und den
+vorherigen Zug bei derselben legalen Runaktion.
+
 Die geprüften Wartungsfenster-Listen verwenden `deck-tactics.ts`. Die KI
 prüft die Quell-ID, den versionierten Hash der Standardliste und die
 mechanischen Fähigkeiten. Private Kopien und geänderte Listen behalten die
