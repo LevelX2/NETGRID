@@ -94,7 +94,13 @@ export function validateRunnerStrengthBoostQuote(action: LegalAction) {
         o.amount !== expected[i]!.amount ||
         JSON.stringify(o.dieResults) !==
           JSON.stringify(expected[i]!.dieResults) ||
-        !validRunnerRunContinuationBoard(o.after, q.stateVersion),
+        !validRunnerRunContinuationBoard(o.after, q.stateVersion) ||
+        o.after.own.rig!.some(
+          (c) =>
+            c.runnerEncounterStrength &&
+            (c.instanceId === q.sourceCardInstanceId ||
+              c.runnerEncounterStrength.runId !== q.runId),
+        ),
     )
   )
     return fail();
