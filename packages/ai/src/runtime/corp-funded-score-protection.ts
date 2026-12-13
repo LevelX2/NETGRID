@@ -344,6 +344,8 @@ export type UnknownCorpFundedIceInstallRouteProjection =
     Readonly<{
       knowledge: "unknown";
       effect: "unknown";
+      /** Explain the failed certificate separately from the route verdict. */
+      quoteFailure?: { source: "engine" | "reserve"; reason: string };
       unknownReason:
         | "baseline_unknown"
         | "baseline_drift"
@@ -1265,6 +1267,9 @@ export function projectCorpFundedIceInstallRoute(
               ]
             : []),
         ],
+        sourceBranches.engineReason
+          ? { source: "engine", reason: sourceBranches.engineReason }
+          : undefined,
       );
     const result = assessSourceRezBranches(
       input,
@@ -1288,6 +1293,9 @@ export function projectCorpFundedIceInstallRoute(
           "fundedIceInstallRouteKnown:false",
           `sourceRezBranchAssessmentReason:${result.reason}`,
         ],
+        result.reserveFailure
+          ? { source: "reserve", reason: result.reserveFailure }
+          : undefined,
       );
     after = result.assessment;
     sourceRezCredits = result.sourceRezCost;
@@ -1310,6 +1318,9 @@ export function projectCorpFundedIceInstallRoute(
             ? [`postInstallFortEngineReason:${fort.engineReason}`]
             : []),
         ],
+        fort.engineReason
+          ? { source: "engine", reason: fort.engineReason }
+          : undefined,
       );
     const projectedIce: CorpFundedScoreProtectionIceInput[] =
       fort.quote.ice.map((ice) => ({
@@ -1507,6 +1518,10 @@ function assessSourceRezBranches(
       reason:
         | "after_assessment_unknown"
         | "post_install_source_rez_reserve_frame_unavailable";
+      reserveFailure?:
+        | "unsafe_price_and_reserve"
+        | "reserve_exceeds_certified_funding"
+        | "reserve_without_rez_branch";
     } {
   const reserve = normalizeScoreReserve(input.need.scoreReserve);
   if (reserve.status === "unknown")
@@ -1651,6 +1666,7 @@ function assessSourceRezBranches(
       return {
         status: "unknown",
         reason: "post_install_source_rez_reserve_frame_unavailable",
+        reserveFailure: "unsafe_price_and_reserve",
       };
     const requiredBeforeRez = minimum.branch
       ? Math.max(
@@ -1673,6 +1689,9 @@ function assessSourceRezBranches(
       return {
         status: "unknown",
         reason: "post_install_source_rez_reserve_frame_unavailable",
+        reserveFailure: minimum.branch
+          ? "reserve_exceeds_certified_funding"
+          : "reserve_without_rez_branch",
       };
   }
   const creditsAfterDefense = best.branch
@@ -2647,9 +2666,11 @@ function unknownRoute(
   base: Omit<CorpFundedIceInstallRouteBase, "effect" | "evidence">,
   unknownReason: UnknownCorpFundedIceInstallRouteProjection["unknownReason"],
   evidence: readonly string[],
+  quoteFailure?: UnknownCorpFundedIceInstallRouteProjection["quoteFailure"],
 ): UnknownCorpFundedIceInstallRouteProjection {
   return {
     ...base,
+    ...(quoteFailure ? { quoteFailure } : {}),
     knowledge: "unknown",
     effect: "unknown",
     unknownReason,

@@ -31,6 +31,28 @@ function economyOffers(d: CorpOfferDomain) {
     const step = offerStep(d, actionId);
     const routeCut =
       assessed && actionId && !assessed.actions.includes(actionId);
+    // A surviving demand with no head is distinct from a rejected income
+    // source. Verify the original request even for an empty later route.
+    const original = r.income.find(
+      (a) =>
+        a.id === n.id &&
+        a.kind === n.kind &&
+        a.parent?.plan === parent?.plan &&
+        a.parent?.need === parent?.need,
+    );
+    const shortfall =
+      assessed?.status === "uncovered" &&
+      !assessed.head &&
+      assessed.progress &&
+      assessed.progress.projectedCredits < assessed.progress.targetCredits;
+    const blocked =
+      shortfall && original
+        ? !original.actions.length
+          ? "no_funding_candidate"
+          : assessed.missedDeadline
+            ? "score_funding_deadline_unreachable"
+            : null
+        : null;
     rows.push({
       binding: {
         project: n.id,
@@ -71,19 +93,26 @@ function economyOffers(d: CorpOfferDomain) {
       },
       trace: {
         stage: late ? "economy_route" : "economy_demand",
-        outcome: kept
-          ? actionId
-            ? "retained"
-            : "unresolved"
-          : routeCut
-            ? "removed"
-            : "unresolved",
-        reason:
-          !kept && routeCut
-            ? "funding_route_selection"
-            : !kept
-              ? "demand_not_carried"
-              : (assessed?.status ?? n.kind),
+        outcome: n.competingDraw
+          ? "removed"
+          : kept
+            ? actionId
+              ? "retained"
+              : blocked
+                ? "waiting"
+                : "unresolved"
+            : routeCut
+              ? "removed"
+              : "unresolved",
+        reason: n.competingDraw
+          ? "protection_draw_no_competing_payout"
+          : blocked
+            ? blocked
+            : !kept && routeCut
+              ? "funding_route_selection"
+              : !kept
+                ? "demand_not_carried"
+                : (assessed?.status ?? n.kind),
       },
     });
   }
@@ -167,7 +196,7 @@ export function corpPlanOffers(
     ...economyOffers(d),
   ];
   return {
-    schema: "corp-plan-offers-v1" as const,
+    schema: "corp-plan-offers-v2" as const,
     version,
     index,
     offers: rows.map((r) => r.facts),

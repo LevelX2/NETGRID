@@ -5,9 +5,49 @@ import {
   supportParent,
   type CorpOfferDomain,
   type OfferRow,
+  type OfferTrace,
 } from "./corp-plan-offer-contract";
 
 type Claim = CorpOfferDomain["discovered"][number];
+
+function installAt(d: CorpOfferDomain, p: Claim, id: string | null) {
+  if (!id || !p.agenda || !p.fort) return null;
+  const s = d.resources.steps.find((step) => step.actionId === id);
+  if (!s?.installation) return null;
+  if (
+    s.source !== p.agenda ||
+    s.fort !== p.fort ||
+    s.version !== d.resources.allocation.version
+  )
+    throw Error("corp_offers:installation_binding");
+  return s.installation;
+}
+
+function scoreOutcome(
+  retained: Claim | undefined,
+  cut: CorpOfferDomain["scoreCuts"][number],
+): OfferTrace["outcome"] {
+  if (!retained || (cut && cut !== "same_project")) return "removed";
+  if (retained.feasible) return "retained";
+  switch (retained.disposition) {
+    case "corp_score_protection_required":
+    case "corp_recently_compromised_score_remote_requires_reprotection":
+      return retained.protection?.knowledge === "known" &&
+        !retained.protection.funded
+        ? "waiting"
+        : "unresolved";
+    case "corp_score_protection_funding_gap":
+      return retained.fundingGap !== null && retained.fundingGap > 0
+        ? "waiting"
+        : "unresolved";
+    case "corp_last_click_score_install_deferred":
+      return "waiting";
+    case "corp_resident_score_parent_dominates_sibling_route":
+      return "removed";
+    default:
+      return "unresolved";
+  }
+}
 
 export function scoreReserve(p: Claim) {
   return {
@@ -52,6 +92,7 @@ export function scoreOffers(d: CorpOfferDomain) {
       facts: {
         purpose: {
           module: "corp.score_agenda",
+          installation: installAt(d, p, actionId),
           milestone: p.phase,
           points: p.points,
           closeout: p.closeout,
@@ -96,14 +137,12 @@ export function scoreOffers(d: CorpOfferDomain) {
       },
       trace: {
         stage: late ? "score_reconciliation" : "score_discovery",
-        outcome:
-          (cut && cut !== "same_project") || !retained
-            ? "removed"
-            : !retained.feasible
-              ? "unresolved"
-              : "retained",
+        outcome: scoreOutcome(retained, cut),
+        ...(cut === "same_project" ? { consolidation: cut } : {}),
         reason:
-          cut ??
+          (cut === "same_project" && retained && !retained.feasible
+            ? retained.disposition
+            : cut) ??
           retained?.disposition ??
           (!retained
             ? "step_replaced"
@@ -182,6 +221,12 @@ export function remoteOffers(d: CorpOfferDomain): OfferRow[] {
           facts: {
             purpose: {
               module: "corp.establish_scoring_remote",
+              installations: lease
+                ? lease.actions.flatMap((id) => {
+                    const window = installAt(d, lease, id);
+                    return window ? [window] : [];
+                  })
+                : [],
               milestone,
               band: sites.band,
               retained: s.retained,
@@ -222,7 +267,15 @@ export function remoteOffers(d: CorpOfferDomain): OfferRow[] {
                     (s.placement === "occupied" ||
                       s.placement === "uncertified")
                   ? s.placement
-                  : sites.policy,
+                  : selected
+                    ? sites.policy
+                    : sites.policy === "retained"
+                      ? "existing_site_binding"
+                      : sites.policy === "lease" && s.placement === "lease"
+                        ? "lease_server_order"
+                        : sites.policy === "lease"
+                          ? "leased_site_first"
+                          : "reusable_site_first",
           },
         };
       },
