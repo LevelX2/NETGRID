@@ -1,5 +1,8 @@
 import { visibleRunStartRedirects } from "@netgrid/engine";
-import type { PlanningCardView } from "@netgrid/cards/planning";
+import {
+  planningCardByDefinitionId,
+  type PlanningCardView,
+} from "@netgrid/cards/planning";
 import type {
   RunnerAccessAgendaImpactQuote,
   VisibleCard,
@@ -161,6 +164,52 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
         b.minimumDamage > 0 &&
         !b.hasTagAvoidanceResponse,
     );
+  // A repeatable advancement source survives the present turn. Value its
+  // denial even if the Corp cannot currently finance the next installation.
+  // Never infer an agenda in HQ or count this as an immediate score.
+  const context = params.decisionContext?.playerView;
+  const reward = planning.engine.normalAdvanceReward;
+  const scoringFort =
+    reward &&
+    reward.amount > 0 &&
+    params.accessed.rezzed &&
+    context?.servers.find((s) =>
+      s.root.some(
+        (c) =>
+          c.known &&
+          c.instanceId === params.accessed.instanceId &&
+          c.definitionId === planning.cardDefinitionId &&
+          c.rezzed &&
+          !c.maintenance,
+      ),
+    );
+  const activeScoringSupport = !!(
+    scoringFort &&
+    context?.publicEvents.some(
+      (e) =>
+        e.type === "advance_card" &&
+        e.publicPayload.serverId === scoringFort.id &&
+        e.publicPayload.resolvedEffects?.some(
+          (effect) =>
+            effect.kind === "counter_change" &&
+            effect.sourceDefinitionId === planning.cardDefinitionId &&
+            effect.counterType === "advancement" &&
+            typeof effect.addedCounterAmount === "number" &&
+            effect.addedCounterAmount > 0,
+        ),
+    ) &&
+    !scoringFort.root.some(
+      (c) =>
+        c.instanceId !== params.accessed.instanceId &&
+        c.known &&
+        c.rezzed &&
+        c.definitionId &&
+        !c.maintenance &&
+        planningCardByDefinitionId(c.definitionId)?.engine.normalAdvanceReward,
+    )
+  );
+  if (activeScoringSupport && !facts.impactClasses.includes("scoring_support"))
+    facts.impactClasses.push("scoring_support");
   const protectFloor = renewableEconomy || activeToll;
   const economyReserve = nonNegativeInteger(
     protectFloor && params.minimumCreditFloor !== undefined
@@ -195,6 +244,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       facts.strategicImpactRating,
       deckRecovery?.strategicImpactRating ?? 0,
       removedRedirect ? 2 : 0,
+      activeScoringSupport ? 3 : 0,
       tagRisk ? 3 : activeToll ? 2 : toll || limit || loss ? 1 : 0,
     ) * 400;
   const hazardImpactValue = facts.damageOrTags ? 900 : 0;
@@ -297,6 +347,9 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       `runner_access_trash_transferable_advancement_counters:${facts.transferableAdvancementCounters}`,
       `runner_access_trash_recurring_economy_per_turn:${facts.recurringEconomyPerTurn}`,
       `runner_access_trash_repeatable_action_credit_profit:${facts.repeatableActionCreditProfit}`,
+      ...(activeScoringSupport
+        ? ["runner_access_recurring_advancement_support"]
+        : []),
       ...(protectedEconomyReserve
         ? ["runner_access_trash_protected_credit_reserve"]
         : []),

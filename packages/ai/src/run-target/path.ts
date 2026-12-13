@@ -1024,9 +1024,7 @@ function evaluateRunnerRunPath(
   const scoringRemoteTrashReserve =
     accessTargetKind === "remote" &&
     runnerRunProjectionPreservesNormalAccess(params.input, projection) &&
-    payoff.accessPayoff !== "agenda" &&
-    params.input.playerView.opponent.agendaPoints >=
-      params.input.playerView.agendaPointsToWin - 2
+    payoff.accessPayoff !== "agenda"
       ? runnerScoringRemoteTrashReserve(params.input.playerView, accessServerId)
       : undefined;
   const accessPayoffRequiresFunding =
