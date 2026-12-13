@@ -27,19 +27,20 @@ zusätzlichen Freigabeprozess.
 
 ## Wartungsfenster in Revised Constructed
 
-Vier Standarddecks bestehen vollständig aus Wartungsfenster. Je 45 Karten,
-18 Agendapunkte pro Korp und der Pool `maintenance-window` genügen für alle
-vier Paarungen. Die Spielanleitungen sind auf Deutsch und Englisch verfügbar.
+Die vier Standarddecks in Version `1.1.0` nutzen den Pool
+`maintenance-window` mit 154 Karten. Jedes Deck enthält 45 Karten,
+jede Korp spielt 18 Agendapunkte. Alle sechs neuen Karten sind jeweils
+zweimal im angegebenen Deck enthalten. Die Spielanleitungen sind auf
+Deutsch und Englisch verfügbar.
 
-| Seite | Deck | Entscheidung im Spiel |
+| Deck | Neue Karten | Entscheidung im Spiel |
 | --- | --- | --- |
-| Runner | Umweg übers Archiv | Lohnt sich der Umweg für Rückholfaden und den Blick ins HQ oder genügt der Graumarkt für den nächsten Mehrfachzugriff? |
-| Runner | Restwert-Express | Pico T-5 selbst installieren oder als Chip für den Wiedereinbau einer Aster B-3 zurückhalten? |
-| Korp | Noch eine Tür | Das ICE im Archiv sofort für die Servicebucht reservieren oder später über Reservehalle Delta an einem anderen Fort einsetzen? |
-| Korp | Zoll oder Zunder | Das Außendienstbudget als Einkommen nutzen oder für einen getaggten Runner aufbewahren? |
+| Umweg übers Archiv | Fremdwartung | Wann lohnt sich die Wartung von Briefkasten Null vor einem Run, um beim Passieren von ICE Verschleiß zu erzeugen? |
+| Restwert-Express | Diagnosechip, Materialprobe | Soll der Chip vor Aufspürversuchen schützen oder aus der Hand den Wiedereinbau in der Werkstatt bezahlen? Materialprobe kann Hardware bei einem erfolgreichen Run auf ein Nebenfort mit verschlissenem ICE vor dem Zugriff auf die Hand zurückholen. |
+| Noch eine Tür | Austauschlager, Notbetrieb | Welches ICE soll aus HQ nach außen und welches aus dem Archiv nach innen? Für den Rez von Notbetrieb müssen neun Credits bereitstehen, etwa mit Hilfe von Auf Abruf. |
+| Zoll oder Zunder | Wartungsrücklage | Soll der Entwicklungsmarker die Wartung von Argus um zwei Credits verbilligen oder bei der Wartung der Peilzentrale vor dem nächsten Aufspürversuch einen Credit sparen? |
 
-Die Set- und Matchstarttests prüfen Katalog, Spielbarkeit, Anleitungen und
-Startaufstellungen.
+### Frühere Messung mit Deckversion 1.0.0
 
 Die lokale Spielstärkemessung vom 13.12.2026 auf `59a473943` prüfte
 zwölf Paarungen mit je 40 unterschiedlichen Seeds in Revised Constructed

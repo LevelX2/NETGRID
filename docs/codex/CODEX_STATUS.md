@@ -5,15 +5,15 @@ Stand: 2026-12-13
 ## Wartungsfenster in Revised Constructed
 
 Die [Deckbibliothek](../architecture/deck-library/README.md#wartungsfenster-in-revised-constructed)
-enthält vier neue reine Setdecks mit je 45 Karten. Umweg übers Archiv und
-Restwert-Express nutzen Ersatzteile für Mehrfachzugriffe. Noch eine Tür
-verteilt ICE aus dem Archiv auf Servicebucht und Reservehalle Delta.
-Zoll oder Zunder verbindet Tag-Druck mit zwei unterschiedlichen Fallen.
-Beide Korp-Decks haben 18 Agendapunkte. Alle vier Paarungen starten im
-reinen Setpool mit Revised Constructed. Die lokale Messung vom 13.12.2026
-auf `59a473943` umfasst 480 regulär beendete Partien mit geprüftem Replay.
-Die beiden Runner gewannen intern 117 von 160 Spielen. Der Vergleich mit
-zwei weiteren Korp-Decks zeigt eine starke Abhängigkeit vom Gegner.
+enthält vier reine Setdecks in Version `1.1.0` für den Stand mit 154 Karten.
+Alle vier haben 45 Karten, beide Korp-Decks je 18 Agendapunkte.
+Umweg übers Archiv nutzt Fremdwartung, Restwert-Express kombiniert
+Diagnosechip und Materialprobe mit der Werkstatt. Noch eine Tür ergänzt
+die Servicebucht um Austauschlager und Notbetrieb. Zoll oder Zunder nutzt
+die Wartungsrücklage für Argus und die Peilzentrale.
+
+Die 480 Vergleichspartien auf `59a473943` betreffen die früheren Listen
+in Version `1.0.0`. Für Version `1.1.0` liegt noch keine Spielstärkemessung vor.
 
 ## KI-Testbestand: Runner-Nachbefunde behoben
 
