@@ -1,8 +1,10 @@
 import type {
   AiDecisionInput,
+  LegalAction,
   VisibleCard,
   VisibleEffectiveIceRunQuote,
 } from "@netgrid/shared";
+import { latestCorpMandatoryDrawIndex } from "../../runtime/corp-economy/corp-defensive-draw";
 import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
@@ -11,7 +13,7 @@ import { isRemoteServerId } from "@netgrid/shared";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import {
   currentCorpPlaybook,
-  installmentOperation,
+  hasInstallmentOperation,
   shortScoreRequirement,
   termBudget,
 } from "../../corp-deck-playbook";
@@ -64,6 +66,189 @@ function blocksPublicRig(
   );
 }
 
+function freeOpeningAction(input: AiDecisionInput, action: LegalAction) {
+  return (
+    actionMatchesCurrentDecision(input, action) &&
+    !action.choiceRequirements?.length &&
+    !action.targetRequirements.length &&
+    action.costs.every((cost) =>
+      Object.keys(cost).every((k) => k === "credits" || k === "clicks"),
+    ) &&
+    actionClickCost(action) === 1 &&
+    actionCreditCost(action) === 0
+  );
+}
+
+// Search and remote staging need the same public stop. The current operation
+// must revalidate the installed target after the board changes.
+function fundedFirstLayer(
+  input: AiDecisionInput,
+  action: LegalAction,
+  reserve: number,
+) {
+  const serverId = "new_remote";
+  const view = input.playerView,
+    own = view.own;
+  if (
+    action.type !== "install_card" ||
+    action.payload?.serverId !== serverId ||
+    !freeOpeningAction(input, action) ||
+    action.payload.postInstallRezQuoteComplete !== true ||
+    action.payload.postInstallRezQuoteMandatoryAgendaPointCost !== 0
+  )
+    return false;
+  const ice = own.gripOrHq.find((c) => c.instanceId === action.source);
+  const cost = action.payload.postInstallRezQuoteFinalCredits;
+  if (
+    !ice?.known ||
+    !ice.definitionId ||
+    ice.type !== "ice" ||
+    typeof cost !== "number" ||
+    !Number.isSafeInteger(cost) ||
+    cost <= own.credits
+  )
+    return false;
+  const budget = termBudget(input, own.credits, cost);
+  if (
+    !budget.covered ||
+    budget.creditsAfter < reserve ||
+    budget.contracts !== 1
+  )
+    return false;
+  const run = readPostInstallEffectiveRunQuote(
+    action,
+    ice.instanceId,
+    ice.definitionId,
+    serverId,
+    view.stateVersion,
+  );
+  return run?.status === "known" && blocksPublicRig(input, ice, run.quote);
+}
+
+function financedOpeningMaterial(input: AiDecisionInput) {
+  const { own } = input.playerView;
+  return (
+    currentCorpPlaybook(input)?.opening === "protected_score" &&
+    own.agendaPoints === 0 &&
+    input.playerView.opponent.agendaPoints === 0 &&
+    (own.corpFutureFlexibleClicks?.[0] ?? 0) >= 3 &&
+    hasInstallmentOperation(input)
+  );
+}
+export function hasFinancedOpeningStop(
+  input: AiDecisionInput,
+  reserve: number,
+) {
+  const view = input.playerView;
+  if (view.own.clicks < 3 || !financedOpeningMaterial(input)) return false;
+  return input.legalActions.some((action) => {
+    if (action.type === "install_card")
+      return fundedFirstLayer(input, action, reserve + 3);
+    if (
+      action.type !== "play_operation" ||
+      !action.source ||
+      !hasInstallmentOperation(input, action.source) ||
+      !freeOpeningAction(input, action) ||
+      !action.payload?.operationFreeRezRunQuoteJson
+    )
+      return false;
+    const cost = action.payload.targetRezCost;
+    if (
+      typeof cost !== "number" ||
+      !Number.isSafeInteger(cost) ||
+      cost <= view.own.credits
+    )
+      return false;
+    const server = view.servers.find(
+      (s) =>
+        isRemoteServerId(s.id) &&
+        !s.root.length &&
+        s.ice.length === 1 &&
+        s.ice[0]?.instanceId === action.payload?.targetCardId,
+    );
+    const ice = server?.ice[0];
+    if (!server || !ice || ice.rezzed) return false;
+    const budget = termBudget(input, view.own.credits, cost);
+    if (
+      budget.contracts !== 1 ||
+      !budget.covered ||
+      budget.creditsAfter - reserve < 3
+    )
+      return false;
+    const quote = boundOperationFreeRezQuote(input, action);
+    return (
+      quote?.complete === true &&
+      quote.cardId === ice.instanceId &&
+      quote.targetServerId === server.id &&
+      blocksPublicRig(input, ice, quote.effectiveRunQuote)
+    );
+  });
+}
+
+// With two clicks left install the first layer, but keep the contract until
+// there is an agenda. Starting rent on an empty fort drains the score budget.
+function stageOpeningFort(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  allocation: CorpCentralDefenseAllocation | undefined,
+): CorpGenericDefenseSignal | undefined {
+  const { own, servers } = input.playerView;
+  if (
+    input.playerView.timingPoint !== "corp_action.main" ||
+    own.clicks !== 2 ||
+    candidate.actionType !== "install_card" ||
+    !candidate.sourceDefinitionId ||
+    allocation?.status !== "known" ||
+    [allocation.evidence.hq, allocation.evidence.rd].some(
+      (e) => e.threat === "terminal",
+    ) ||
+    servers.some(
+      (s) => isRemoteServerId(s.id) && (s.ice.length || s.root.length),
+    ) ||
+    !financedOpeningMaterial(input)
+  )
+    return;
+  // A missed draw gives us no agenda to defend. Keep the last ICE in
+  // HQ so that the next installation can still answer central pressure.
+  if (
+    !own.gripOrHq.some((card) => card.known && card.type === "agenda") &&
+    own.gripOrHq.filter((card) => card.known && card.type === "ice").length < 2
+  )
+    return;
+  const last = latestCorpMandatoryDrawIndex(input);
+  if (
+    last < 0 ||
+    !input.eventTail
+      ?.slice(last + 1)
+      .some((e) => e.type === "draw_card" && e.publicPayload?.actor === "corp")
+  )
+    return;
+  const action = input.legalActions.find(
+    (a) => a.actionId === candidate.actionId,
+  );
+  if (
+    !action ||
+    !fundedFirstLayer(
+      input,
+      action,
+      corpFundedCentralProtectionReserve(input) + 3,
+    )
+  )
+    return;
+  return {
+    kind: "generic",
+    phase: "install_defense_support",
+    defenseId: `financed-fort:${candidate.actionId}`,
+    serverId: "new_remote",
+    sourceDefinitionIds: [candidate.sourceDefinitionId],
+    actionIds: [candidate.actionId],
+    immediateInstallSupport: true,
+    urgent: false,
+    value: 13,
+    evidenceCode: `corp_financed_opening_remote:${candidate.actionId}`,
+  };
+}
+
 // Score supplies the exact agenda need. Defense may stage one ICE and
 // re-evaluates the actual operation after installation, including its target.
 export function financedScoreIce(
@@ -72,6 +257,8 @@ export function financedScoreIce(
   projects: readonly CorpScoreProjectSignal[],
   allocation: CorpCentralDefenseAllocation | undefined,
 ): CorpGenericDefenseSignal | undefined {
+  const staged = stageOpeningFort(input, candidate, allocation);
+  if (staged) return staged;
   const installing = candidate.actionType === "install_card";
   if (!installing && candidate.actionType !== "play_operation") return;
   const view = input.playerView,
@@ -136,17 +323,11 @@ export function financedScoreIce(
       own.gripOrHq.filter((c) => c.type === "agenda").length !== 1)
   )
     return;
-  const op = own.gripOrHq.find(
-    (c) =>
-      c.known &&
-      c.definitionId &&
-      c.type === "operation" &&
-      (!installing ? c.instanceId === action.source : true) &&
-      c.playCost?.kind === "fixed" &&
-      c.playCost.credits === 0 &&
-      installmentOperation(c.definitionId),
-  );
-  if (!op) return;
+  if (
+    (!installing && !action.source) ||
+    !hasInstallmentOperation(input, installing ? undefined : action.source)
+  )
+    return;
   const cost = installing
     ? action.payload?.postInstallRezQuoteFinalCredits
     : action.payload?.targetRezCost;

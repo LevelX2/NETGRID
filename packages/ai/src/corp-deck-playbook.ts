@@ -60,6 +60,21 @@ export function installmentOperation(definitionId: number) {
     effect.lifecycle === "rent_to_own_start_corp_turn"
   );
 }
+export function hasInstallmentOperation(
+  input: AiDecisionInput,
+  instanceId?: string,
+) {
+  return input.playerView.own.gripOrHq.some(
+    (card) =>
+      card.known &&
+      card.definitionId &&
+      card.type === "operation" &&
+      (instanceId === undefined || card.instanceId === instanceId) &&
+      card.playCost?.kind === "fixed" &&
+      card.playCost.credits === 0 &&
+      installmentOperation(card.definitionId),
+  );
+}
 function transfers(id: number) {
   return planningCardByDefinitionId(id)?.engine.abilities?.some(
     (a) =>

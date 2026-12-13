@@ -44,6 +44,7 @@ import {
   corpHqOverflowReservedScoreServerDispositionEvidence,
   corpHandSignalMatchesCandidate,
 } from "../../corp/hand-management/hand-overflow";
+import { agendaSearchSignals } from "../../corp/hand-management/agenda-search";
 import {
   corpEmptyRdDrawOperationDispositionEvidence,
   buildCorpHandManagementSignals,
@@ -483,8 +484,10 @@ function buildCorpDomain(
     ambushes,
     availableRemoteRezCredits: corpAvailableRemoteRezCredits(input),
   });
+  const agendaSearch = agendaSearchSignals(input, candidates);
   let { defenseNeeds } = buildCorpDefenseNeeds({
     input,
+    financedOpeningSearch: agendaSearch?.financedOpening === true,
     terminalRezReserveSignals,
     candidates,
     scoreProjects,
@@ -589,6 +592,7 @@ function buildCorpDomain(
     scoreSetupBinding,
     scoreProjects,
     previous,
+    agendaSearch?.signals ?? [],
     (candidate) =>
       corpDefensiveUpgradePlacement(input, candidate, scoreProjects) !==
       undefined,

@@ -101,6 +101,13 @@ erneut. Die Auszahlung bleibt verfügbar.
   Die KI berücksichtigt bei einem zweiten Vertrag zur Zentralverteidigung auch
   das aus den nächsten freien Klicks erzielbare Einkommen. Spielentscheidende
   Zugriffe haben Vorrang.
+- Bei TRQ 16 – Panzer Division prüft die Starthandbewertung vor dem
+  Pflichtziehen, ob vorhandenes ICE bezahlbar ist oder sich per Vertrag
+  mit drei verbleibenden Credits nach der ersten Rate finanzieren lässt.
+  Alternativ genügt das Material für zwei Marken und den letzten
+  Fortschritt auf einer passenden Agenda. Fehlen beide Möglichkeiten,
+  greift die Abwertung für eine nicht ausführbare Eröffnung. Die übrigen
+  Grenzen für Agendaüberhang und Handqualität gelten weiter.
 - Bei TRQ 16 – Panzer Division darf ein einzelnes Wertungsziel auch nach
   einem frühen Zugriff Vorrang bekommen. Fehlt der Stopp, entfällt diese
   Eröffnung. Bei vergleichbaren Wertungswegen bevorzugt die KI laufendes
@@ -5993,6 +6000,28 @@ schließt die Suche aus. Für „Geplanter Verschleiß“ hat der frühe Zugriff
 auf eine neue Karte zusätzlichen Wert, wenn nach dem Ziehen noch
 Installation und Entwicklung möglich sind und nach den Reserven
 mindestens drei dauerhafte Credits verbleiben.
+
+Solange beide Seiten bei null Punkten stehen, kann Panzer Division
+schon vor dem ersten Vertrag eine Agenda suchen, wenn ein finanzierbarer
+Stopp möglich ist. Dazu müssen HQ und Nebenforts frei von Agenden sein
+und F&E noch Agendapunkte enthalten. Das Rig des Runners muss bekannt
+sein. Ein sichtbarer oder öffentlich vorbereiteter Eisbrecher schließt
+diese Suche aus. Bei mindestens drei freien Aktionen darf die Korp einmal
+pro Zug eine Aktion ausgeben, um ohne Creditkosten eine Karte zu ziehen.
+Defense prüft dazu das einbaubare ICE oder das konkrete Vertragsziel im
+leeren Fort gegen den sichtbaren Runner. Nach der ersten Rate und den
+Zentralreserven müssen drei Credits und im Folgezug drei Aktionen bleiben.
+
+Mit zwei verbleibenden Aktionen nach dem Ziehen kann Defense das erste
+ICE vor einem neuen Fort installieren. Bleibt die Agenda aus, hält die
+Korp mindestens ein ICE für die Zentralen im HQ zurück. Der Vertrag wartet
+auf ein Wertungsziel. Die konkrete Suche hat Vorrang vor mehrzügigem Ansparen
+für den vollen Rez-Preis eines ICE vor einer Zentrale. Auf dem letzten
+Klick schafft die Installation einer finanzierten Agenda hinter
+nachweislich stoppendem ICE selbst Platz im HQ. Die Korp kann dann
+auf ein unbezahlbares Zentral-ICE zum Abbau des Überhangs und auf
+das Ansparen dafür verzichten. Spielentscheidender Zentraldruck
+bleibt vorrangig.
 
 Im Wettlauf von Panzer Division darf Handmanagement auch ohne Stopp
 einmal pro Zug eine Karte für die Schnellwertung suchen. Dafür braucht
