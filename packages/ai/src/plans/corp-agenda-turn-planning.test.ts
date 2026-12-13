@@ -17,6 +17,26 @@ import { campaignDisposition } from "../corp/score/corp-agenda-turn-planning";
 import type { KnownCorpFundedIceInstallRouteProjection } from "../runtime/corp-funded-score-protection";
 
 describe("Corp agenda turn-planning vertical slice", () => {
+  it("observes two specific families before the affordability and dominance filters without admitting them", () => {
+    const input = decisionInput();
+    const score = project(2);
+    input.playerView.own.clicks = 0;
+    const samples: string[][] = [];
+    const slice = buildSlice(
+      input,
+      score,
+      [agendaCandidate(), iceCandidate("remote-ice", "r1")],
+      undefined,
+      undefined,
+      (all, affordable) =>
+        samples.push(
+          all.map((line) => line.family),
+          affordable.map((line) => line.family),
+        ),
+    );
+    expect(samples).toEqual([["pure_rush", "safe_setup"], []]);
+    expect(slice.lines).toEqual([]);
+  });
   it("compares complete fixed score costs without rewarding an install prefix twice", () => {
     const input = decisionInput();
     const value = (
@@ -611,6 +631,9 @@ function buildSlice(
   candidates: ActionSemanticCandidate[],
   defenseNeeds?: CorpDefenseSignal[],
   economyNeeds?: CorpEconomyNeedSignal[],
+  observeCandidates?: Parameters<
+    typeof buildCorpAgendaTurnPlanningSlice
+  >[0]["observeCandidates"],
 ) {
   const protectionNeedId = scoreProject.protectionNeed?.needId;
   const remoteProvider = candidates
@@ -624,6 +647,7 @@ function buildSlice(
     )
     .sort((left, right) => left.actionId.localeCompare(right.actionId))[0];
   return buildCorpAgendaTurnPlanningSlice({
+    ...(observeCandidates ? { observeCandidates } : {}),
     input,
     project: scoreProject,
     candidates,

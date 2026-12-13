@@ -95,6 +95,12 @@ import {
   type TurnRemainderSearchResult,
 } from "./turn-remainder-search";
 
+import {
+  observeCorpAgendaSearch,
+  type AgendaLineSamples,
+  type CorpAgendaProbe,
+} from "./corp-agenda-probe";
+
 export const CORP_TURN_PLANNER_SHADOW_SCHEMA_VERSION =
   "corp-turn-planner-shadow-v1" as const;
 
@@ -104,6 +110,7 @@ type PlanningInput = AiDecisionInput & {
 };
 
 type HeadVariant = {
+  agendaLineId?: string;
   currentObservationQuote?: true;
   invocation: CanonicalLegalActionInvocation;
   requiredTargetIds?: string[];
@@ -146,6 +153,7 @@ export function buildCorpTurnPlannerShadow(
 }
 
 export function prepareCorpTurnPlanner(params: {
+  agendaProbe?: CorpAgendaProbe;
   input: AiDecisionInput;
   actionSet?: PlanningActionSet;
   context: PlanSchedulerContext;
@@ -175,12 +183,23 @@ export function prepareCorpTurnPlanner(params: {
     portfolio: params.runtimeResult.portfolio,
   });
   const domain = params.context.domain as CorpPlanDomain | undefined;
+  const samples: AgendaLineSamples | undefined = params.agendaProbe
+    ? new Map()
+    : undefined;
+  const headLines = params.agendaProbe ? new Map<string, string>() : undefined;
   const agendaSlices = domain
     ? domain.scoreProjects.map((project) => ({
         projectId: project.projectId,
         slice: buildCorpAgendaTurnPlanningSlice({
           input,
           project,
+          ...(samples
+            ? {
+                observeCandidates: (created, affordable) => {
+                  samples.set(project, { created, affordable });
+                },
+              }
+            : {}),
           candidates: params.context.actionCandidates,
           defenseNeeds: domain.defenseNeeds,
           economyNeeds: domain.economyNeeds,
@@ -216,6 +235,7 @@ export function prepareCorpTurnPlanner(params: {
     .flatMap((route) =>
       headsForRoute({
         input,
+        ...(headLines ? { headLines } : {}),
         stateIdentity,
         semanticActionSetFingerprint: actionSet.fingerprint,
         route,
@@ -473,6 +493,18 @@ export function prepareCorpTurnPlanner(params: {
         (line) => line.lineId === liveHeadSearch.selectedLineId,
       );
       const selectedLine = liveHeadLine ?? selectedSearchLine;
+      if (params.agendaProbe && samples && headLines) {
+        observeCorpAgendaSearch({
+          probe: params.agendaProbe,
+          input,
+          samples,
+          slices: agendaSlices,
+          headLines,
+          records: headRecords,
+          search,
+          retained: !!liveHeadLine,
+        });
+      }
       const shadowHead = selectedLine?.steps[0]
         ? heads.find(
             (head) => head.candidateId === selectedLine.steps[0]!.candidateId,
@@ -993,6 +1025,7 @@ function includeSpecializedCurrentRoutes(params: {
 }
 
 function headsForRoute(params: {
+  headLines?: Map<string, string>;
   semanticActionSetFingerprint: string;
   economyNeeds: readonly CorpEconomyNeedSignal[];
   input: AiDecisionInput;
@@ -1128,6 +1161,8 @@ function headsForRoute(params: {
       stepFingerprint,
       variantKey: variant.variantKey,
     });
+    if (variant.agendaLineId)
+      params.headLines?.set(candidateId, variant.agendaLineId);
     return {
       candidateId,
       side: "corp",
@@ -1388,6 +1423,7 @@ function agendaVariant(
   route: PlanSchedulerPlanningRouteCandidate,
 ): Omit<HeadVariant, "invocation"> {
   return {
+    agendaLineId: line.lineId,
     ...(line.windowRisk ? { currentObservationQuote: true as const } : {}),
     nextMilestoneId: line.campaignQuote.nextMilestoneId,
     instanceHorizon: "multi_turn",

@@ -27,7 +27,10 @@ Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 | [6. Spielstärketest](#6-spielstärketest) | Klassische und hybride Corp gegen dieselben Gegner | Der Vorteil ist praktisch relevant, belastbar und technisch sicher. |
 | [7. Einsatzentscheidung](#7-einsatzentscheidung) | Empfehlung für Betrieb, weitere Forschung oder Abschluss | Erst danach über eine Übernahme und die nächste Lernaufgabe entscheiden. |
 
-**Aktuell läuft [Schritt 1](#1-sichere-erfassung).** Nach dem Pilot können
+**[Schritt 1](#1-sichere-erfassung) ist abgeschlossen.** Als Nächstes stehen
+die ersten acht Partien der [Pilotserie](#2-pilotserie) an. Jede der
+acht Paarungen erhält einen eigenen Seed. Die Wiederholung ohne Erfassung
+dient dem Abgleich und zählt nicht als zweite Partie. Nach dem Pilot können
 die Schritte 3 und 4 unabhängig voneinander weiterlaufen. Für Schritt 5 ist
 der Nachweis aus Schritt 4 entscheidend.
 Die Zahlen für Stichproben, Aufwand und Erfolgsschwellen sind Vorschläge
@@ -107,7 +110,7 @@ einschränkt oder die neue Messung verhindert.
 
 ### Festlegung vom 13.12.2026
 
-Der lokale Versuchsplan `data/local/learned-evaluation/phase-1-corp-20261213/Versuchsplan.md`
+Der lokale Versuchsplan `data/local/learned-evaluation/phase-1-corp-abnahme-20261213/Versuchsplan.md`
 im Hauptcheckout führt die 40 Starts und die 160 Reserven. Der Pilot wurde
 noch nicht gespielt. Für **beide vollständigen Decklisten** zählen alle
 Karten, auch ungezogene Kopien. Zugelassen sind Originalset, Proteus,
@@ -126,10 +129,11 @@ Die aktuelle Vergleichsquote wird im Versuch neu gemessen.
 
 ## 1. Sichere Erfassung
 
-**Stand der Umsetzung.** Im lokalen Simulator ist die Stichprobe der
-Corp-Stellungen abschaltbar umgesetzt. Noch offen sind die Beobachtung der
-Agenda-Alternativen im realen Planvergleich und die Prüfung der Zuordnung
-über die gesamte Serie. Die [KI-Paketregeln](../../../packages/ai/AGENTS.md)
+**Stand der Umsetzung.** Der lokale Simulator kann die erste Corp-Stellung
+je Zug und die Agendawege bei jeder regulären Corp-Wahl getrennt erfassen.
+Die Serienprüfung bindet beides an das vorab festgelegte Spiel. Das tatsächliche
+Vorkommen konkurrierender Wege ist die offene Frage für die Pilotserie.
+Die [KI-Paketregeln](../../../packages/ai/AGENTS.md)
 gelten auch für die weitere Arbeit am Simulator.
 Server, Webclient, öffentliche Replays und Registry-Schema bleiben unberührt.
 
@@ -159,8 +163,9 @@ gemeinsame Tabellen und Vorverarbeitung nicht einfließen.
 
 #### Erste Merkmalsfassung
 
-Der lokale Aufrufer von `simulateAiGame` kann `corpPositionCapture` setzen.
-Ohne diese Funktion bleibt die Erfassung aus. Der
+Für den Pilot setzt der lokale Aufrufer von `simulateAiGame` ausschließlich
+`corpStudyCapture`. Für eine isolierte Stellungsprobe genügt stattdessen
+`corpPositionCapture`. Ohne Aufrufoption bleibt die Erfassung aus. Der
 [Beobachter](../../../packages/ai/src/simulation/corp-position-recorder.ts)
 prüft die gebundenen Decks vor Spielbeginn und führt pro Partie eine eigene
 Stichprobe. Die [Projektion](../../../packages/ai/src/simulation/corp-position-features.ts)
@@ -180,7 +185,7 @@ Aktionen. Bei bestätigter Zuordnung liefert er einmalig den lokalen Datensatz
 mit `matchId`, Endhash, Abschlussart, Zahl der beobachteten Corp-Züge ohne
 Hauptfenster und dem gemeinsamen Ziel `corpWin`. Aktionsindex und
 Zustandsversion verbinden eine Zeile mit der tatsächlich angewandten Aktion.
-Die spätere Serienauswertung verknüpft diesen Datensatz über die Match-ID mit
+Die Serienauswertung verknüpft diesen Datensatz über die Match-ID mit
 dem vorab geprüften Manifest und der Messfassung. Der Simulator schreibt
 keine Trainingsdatei und erweitert weder öffentliche Replays noch Berichte.
 
@@ -215,6 +220,48 @@ keine Trainingsdatei und erweitert weder öffentliche Replays noch Berichte.
 und in Corp-Reaktionsfenstern bleibt die Stellungsstichprobe leer. Kein Zugriff auf
 unzulässige Daten, keine Verhaltensänderung und keine ungeklärte Zuordnung.
 Andernfalls zuerst die erzeugende Schicht korrigieren.
+
+### 1c. Agendawege und Zuordnung im Simulator
+
+Der [Beobachter im Planer](../../../packages/ai/src/plans/corp-agenda-probe.ts)
+verfolgt ein Vorhaben vom ersten Angebot über die Kostenprüfung bis zur
+abschließenden Restzugsuche im selben Entscheidungsdurchlauf. Die
+[lokale Erfassung](../../../packages/ai/src/simulation/corp-agenda-recorder.ts)
+übernimmt die Wahl erst nach der bestätigten Engine-Aktion. Für
+`corp-agenda-v1` zählen die folgenden Stufen aufeinander aufbauend.
+
+| Stufe | Erforderlicher Nachweis |
+| --- | --- |
+| A | Das Vorhaben benennt Agenda und Fort. Ungebundene Projekte werden separat gezählt. |
+| B | Für dasselbe Vorhaben entstehen `pure_rush` und `safe_setup` vor dem Kostenfilter. |
+| C | Verschiedene legale erste Schritte mit ausreichenden Mitteln und passender Zuständigkeit für Installation und Schutz. |
+| D | Beide Wege sind in der abschließenden Suche auf gleicher Prioritätsstufe ohne bindende Vorentscheidung oder Zufallsauswahl vertreten. Ein dritter Weg kann gewinnen. |
+| E | Einer der beiden Wege gewinnt in dieser Konkurrenz. Plan, Kandidat, Schritt und tatsächlich angewandte Aktion stimmen überein. |
+
+E bezeichnet eine Stelle, an der die weichere Bewertung etwas ändern
+könnte. Ob eine Änderung besser gespielt hätte, bleibt offen. Der Spielausgang
+gehört nur zur gespielten Partie. Die beiden Wege erhalten keine eigenen
+Siegziele. Im Test sind die Stufen gezielt herstellbar. Ihre natürliche
+Häufigkeit muss der Pilot zeigen.
+
+Je Agenda und Fort zählt pro Fenster die höchste erreichte Stufe.
+Eine weitere Gelegenheit erfordert eine Änderung der Stellung, der Kosten
+oder der Zulassung oder eine begründete Neuplanung. Fortsetzungen
+zählen separat. `byFort` summiert die Gelegenheiten. `byAgenda` zählt
+je Partie jede Agenda über alle Forts hinweg einmal bis zu ihrer höchsten
+Stufe. Für das Stellungsmodell bleibt es bei der ersten Stellung je Zug,
+auch wenn spätere Agendaentscheidungen weitere Beobachtungen liefern.
+
+Die [Serienprüfung](../../../packages/ai/src/simulation/corp-study-series.ts)
+bestätigt mit `confirmCorpStudyGame` die vollständige Folge der regulären
+Fenster, Zustandsversionen, Aktionsarten, Hashes und das Ergebnis gegen
+den Simulatorbericht. `mergeCorpStudySeries` prüft den vorgegebenen Umfang,
+eindeutige Zuordnungen, beide Deckhashes, Seeds, Regelstand, Profile und
+einheitliche Referenz- und Messfassungen. Der lokale Aufrufer prüft vorab
+den Git-Stand und die Prüfsummen. Eine fehlende oder widersprüchliche
+Zuordnung sperrt die Auswertung. Der Speicherwert je Partie misst das
+unkomprimierte Messpaket als UTF-8-JSON. Die vier Merkmalsgruppen werden
+zusätzlich einzeln vermessen. Ihre Größen sind keine weiteren Dateien.
 
 ## 2. Pilotserie
 
@@ -487,9 +534,9 @@ aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
-- **Vor der Pilotserie** die Stellungsstichprobe und die separate Zählung
-  der Agenda-Alternativen bis zur tatsächlich ausgeführten Aktion prüfen.
-  Der Beginn der Messarbeit ist keine Freigabe der Spielserie.
+- **Beim Start der Pilotserie** die Prüfsummen des lokalen Versuchsplans
+  und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
+  bleiben außerhalb der Pilot- und Prüfbestände.
 - **Je Versuch** unter `data/local/` einen eigenen unversionierten Ordner für
   Manifest, Prüfsummen, Datentrennung, Modellspezifikation und Messergebnisse
   vorsehen. Rohdaten, Gewichte und private Nachweise bleiben lokal.

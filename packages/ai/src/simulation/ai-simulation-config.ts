@@ -51,6 +51,10 @@ export type AiSimulationAppliedActionCapture = {
 export type AiSimulationConfig = {
   /** Private local research only. Once per checked run, never in the simulation summary. */
   corpPositionCapture?: (batch: CorpPositionBatch) => void;
+  /** Local Corp study, including the actual planner pass and Engine confirmations. */
+  corpStudyCapture?: (
+    batch: import("./corp-agenda-recorder").CorpStudyBatch,
+  ) => void;
   /** Match setting, independent of any deck preference. */
   rulesFormatId?: RulesFormatId;
   /** Complete private sources for curated simulation runs. */
