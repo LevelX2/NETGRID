@@ -2553,6 +2553,19 @@ oder fehlender Behalten-Option bleibt die normale Einbauprüfung maßgeblich.
 Das ändert weder Punktwerte noch Prioritätsklassen. Erst nach dem Einbau
 entscheidet der aktuelle Runplan neu. Die native Gegenprobe in
 `reserve-workshop.native.test.ts` variiert das ICE vor dem Außenfort.
+
+Die Restbeträge `remainingAfterInstall` und `remainingAfterKeep` sind
+Finanzierungswerte der geprüften Route. Bei öffentlichen optionalen
+Begegnungsverstärkungen berücksichtigt `run-target/path.ts` auch Antworten,
+auf die die Korp später verzichten kann. Unter den geprüften Varianten
+geht eine blockierende Antwort vor, danach entscheidet der höhere
+`visibleBreakCost`. Dadurch kann sogar der Verzicht auf eine zusätzliche
+Subroutine maßgeblich sein, wenn ihre Aktivierung die ICE-Stärke senkt.
+Für einen Kostenvergleich zuerst dieselben Korp-Entscheidungen und
+Zahlungsquellen gegenüberstellen. Ein erst im Begegnungsfenster gewählter
+einmaliger Stärkebonus kann einen bezahlten Schub ersparen. Die Differenz
+zum tatsächlich verbleibenden Guthaben allein belegt keinen Rechenfehler.
+
 Eine Vorbereitung ohne Materialvorteil oder Verwendungszweck bleibt als
 `explicitly_nonproductive` beim Entwicklungsplan. Sie steht auch dann
 nicht zur Wahl, wenn kaum andere Pläne Fortschritt versprechen.
