@@ -130,6 +130,9 @@ liegt unten. ICE 1 liegt am nächsten am Fort. Die Bildfläche dreht sich
 90° nach links, Positionsnummern, Menüs und Textkarten bleiben aufrecht.
 Die Fortreihe steht mittig, solange sie vollständig ins Fenster passt.
 Vor jedem Fortnamen steht das gemeinsame `ZoneIdentityIcon` des Forts.
+Aus Korp-Sicht schließen die Forts unten bündig ab. Fortname, Kartenanzahl
+und Einklappknopf stehen unter dem Fortinhalt. Aus Runner-Sicht sind die
+Forts oben bündig und die Bedienelemente stehen über dem Inhalt.
 Bei Überbreite bleibt der Anfang der Reihe erreichbar. Nur wenn die Reihe
 horizontal scrollbar ist, erscheint „Fort anzeigen“. Der Rücksprung zum
 laufenden Run bleibt unabhängig davon verfügbar.
@@ -156,6 +159,9 @@ mit derselben Sichtfilterung wie in anderen Forts. Das nummerierte Angebot
 entfernt auch dort private Aktionsbezüge. Die Anzeige trennt die beiden
 Bereiche in beiden Layouts ohne Rückschlüsse aus dem Kartentyp.
 
+Aus Korp-Sicht stehen Hand, Stack und Ablage des Runners auf der Spielmatte
+in einer Zeile, solange der Platz reicht. Bei Platzmangel brechen sie um.
+Das Rig bleibt darunter.
 Die Spielmatte zentriert die Gruppen im Rig und die Karten jeder Gruppe.
 Programme stehen auf der dem ICE zugewandten Seite des Rig. Ab 426 Pixel
 Platz im Rig überlappen sich die Karten desselben Hosts bei Mausbedienung.

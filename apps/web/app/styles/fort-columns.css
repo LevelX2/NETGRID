@@ -159,6 +159,10 @@
   flex: 1 1 auto;
   padding: 2px;
 }
+.fortColumns[data-viewer="corp"] .serverRow.columns {
+  align-items: flex-end;
+}
+.fortColumns[data-viewer="corp"] .server .serverLayout,
 .fortColumns[data-viewer="corp"] .server .pairedServerLanes,
 .fortColumns[data-viewer="corp"] .iceLane .iceStack {
   flex-direction: column-reverse;

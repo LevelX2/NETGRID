@@ -76,7 +76,7 @@ test("playmat centers the Rig and keeps nested hosted programs reachable", async
   ).toBeLessThanOrEqual(390);
 });
 type Zone = (typeof zoneOrder)[number];
-type Perspective = "own" | "opponent";
+type Perspective = "own" | "opponent" | "opponentPlaymat";
 
 // Production frame hierarchy and CSS, with plain bodies instead of card images.
 async function showRunnerZones(page: Page, perspective: Perspective) {
@@ -108,10 +108,14 @@ async function showRunnerZones(page: Page, perspective: Perspective) {
   );
   const rig = zone("rig", "runnerRigZone", 1000);
 
-  await page.setContent(
+  const board =
     perspective === "own"
       ? `<div class="runnerGripHeapLayout" data-board>${grip}${stack}${heap}${rig}</div>`
-      : `<div class="opponentRunnerBoardStrip" data-board><section class="runnerOpponentZonesStrip">${grip}${stack}${heap}</section>${rig}</div>`,
+      : `<div class="opponentRunnerBoardStrip" data-board><section class="runnerOpponentZonesStrip">${grip}${stack}${heap}</section>${rig}</div>`;
+  await page.setContent(
+    perspective === "opponentPlaymat"
+      ? `<section class="boardPanel">${board}<div class="fortColumns"></div></section>`
+      : board,
   );
   await page.addStyleTag({ content: stylesheet });
 }
@@ -146,6 +150,29 @@ async function zoneGeometry(page: Page) {
       .sort((a, b) => a.top - b.top || a.left - b.left);
   });
 }
+
+test("opponent playmat wraps Grip, Stack and Heap only when space runs out", async ({
+  page,
+}) => {
+  await showRunnerZones(page, "opponentPlaymat");
+  await setCollapsedZones(page, ["grip", "stack"]);
+  for (const width of [1200, 390, 1200]) {
+    await page.setViewportSize({ width, height: 900 });
+    const zones = await zoneGeometry(page);
+    expect(zones.map((zone) => zone.name)).toEqual([
+      "grip",
+      "stack",
+      "heap",
+      "rig",
+    ]);
+    const [grip, stack, heap, rig] = zones;
+    expect(stack!.top).toBe(grip!.top);
+    if (width === 390) expect(heap!.top).toBeGreaterThan(stack!.top);
+    else expect(heap!.top).toBe(stack!.top);
+    expect(rig!.top).toBeGreaterThan(heap!.top);
+    expect(heap!.right).toBeLessThanOrEqual(heap!.boardRight + 1);
+  }
+});
 
 for (const perspective of ["own", "opponent"] as const) {
   for (const width of [390, 720, 1200]) {
