@@ -110,7 +110,10 @@ import {
   strongerFundedTerminalEntry,
   type TerminalEntryProtection,
 } from "./terminal-entry-protection";
-import { assessFundingOnlyIceStaging } from "./corp-defense-staging-policy";
+import {
+  assessFundingOnlyIceStaging,
+  isFundedTerminalClosure,
+} from "./corp-defense-staging-policy";
 import { prepareSelectedCorpIceInstallation } from "./corp-ice-install-cost-support";
 import {
   exactIceRezRouteIsCurrent,
@@ -2093,19 +2096,6 @@ type GenericIceInstallRoute = {
   projection: KnownCorpFundedIceInstallRouteProjection;
   stepValue: number;
 };
-
-function isFundedTerminalClosure(signal: CorpGenericDefenseSignal): boolean {
-  const route = signal.installRoute;
-  return (
-    signal.urgent &&
-    signal.centralPressure === "terminal" &&
-    route?.disposition === "productive" &&
-    route.projection.funded &&
-    route.projection.preservesReserves &&
-    route.projection.after.protection.runnerAccessSuccessProbability
-      .numerator === 0
-  );
-}
 
 function strongerTerminalEntryProtection(
   input: AiDecisionInput,

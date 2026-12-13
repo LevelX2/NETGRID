@@ -358,13 +358,15 @@ stimmen die Zustandshashes nach der letzten Installation bzw. Operation
 und bis zum Ende beider Runs überein.
 
 Die Zuständigkeit für den Wechsel liegt bei der [bestehenden Zugplanung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts).
-Bei einem bereits gebundenen Folgeschritt kann sie trotz eines dringenderen
-Suchergebnisses an der ausführbaren Aktion festhalten. In einer
-konstruierten Lage verliert die Corp so ihren letzten Klick für die
-Abwehr eines möglichen Spielverlusts. Die Verteidigung hat den
-wirksamen Weg bereits angeboten. Hier muss die gemeinsame Entscheidung
-die Frist prüfen. Ein zusätzlicher Bonus im Verteidigungsmodul löst
-den Konflikt nach der Suche nicht.
+In der konstruierten Lage verlor die Corp in 2d.4 ihren letzten
+Abwehrklick trotz einer bereits angebotenen und ausgewählten Antwort.
+Seit dem ersten Schritt in 2d.5 liefert die Verteidigung für eine
+wirksame, finanzierte P2-Installation den Bedarf einschließlich Rez.
+Die [Fristprüfung](corp-strategy-analysis.md#fristprüfung-im-zugplaner)
+entscheidet vor der Ausführung, ob der gebundene Schritt diese Antwort
+verhindert. Die ursprüngliche Reihenfolge in C2 bleibt erhalten.
+Die frühere Auswahl zwischen verschiedenen ICE-Zielen innerhalb der
+Verteidigung ist weiterhin eine eigene Aufgabe.
 
 ## Priorität für den Umbau
 

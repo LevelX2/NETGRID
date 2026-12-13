@@ -866,6 +866,37 @@ Retention, Preemption und Release tragen strukturierte Diagnose mit altem
 Owner, vorgesehenem nächsten Meilenstein, Grenztyp, Evidence und gegebenenfalls
 übernehmendem Owner.
 
+Bei einem **bereits gebundenen Corp-Schritt** kann ein dringenderer
+Kandidat einer anderen Planinstanz die vollständige Suche öffnen.
+Die [Prüfung der Bindung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts)
+validiert zuerst die tatsächliche Ausführung, den Phaseneintritt und
+die aktuelle Aktion. Besteht die Bindung danach weiter, gilt für die
+Abwehr eines möglichen Spielverlusts vor einer Zentrale folgende Regel.
+
+1. Die [Verteidigung](../../../packages/ai/src/corp/defense/corp-defense-turn-planning.ts)
+   belegt für die gewählte P2-Installation, dass erst dieser Einbau
+   den finanzierten Schutz herstellt und die projizierte Zugriffschance
+   auf null senkt. Die Kosten umfassen Einbau, ausgewählte Rez-Kosten
+   und geschützte Wertungsreserven. Die Zugplanung ordnet diesen Nachweis
+   über aktuelle Aktion und `quoteId` genau der gewählten Variante zu.
+2. Die [Zugplanung](../../../packages/ai/src/plans/turn-remainder-search.ts)
+   berechnet die verbleibenden Mittel nach dem gebundenen Schritt.
+   Nur passende Zusatzaktionen zählen für den Einbau selbst.
+   Ist der Einbau dann zeitlich unmöglich oder fehlt bei genau ausreichenden
+   Klicks das Geld, verdrängt die gewählte Abwehr die weniger dringende
+   Phase mit `urgent_interrupt`. Fehlt für den gebundenen Konkurrenten
+   eine belastbare Kostenrechnung, meldet sie `resource_claim_conflict`.
+3. Die Neuplanung bindet die bereits gewählte Linie. Die Diagnose nennt
+   Bedarf, Fort, abgelöstes Modul, Prioritäten und beide Budgets. Der
+   ursprüngliche Plan der Sequenz kann mit dem übernehmenden identisch
+   sein. Maßgeblich ist die aktuell auszuführende Phase. Für den
+   tatsächlichen Rez gilt später die aktuelle Engine-Entscheidung.
+
+Der Vergleich schützt die Frist der angebotenen Antwort. Er belegt
+bei zusätzlichen freien Klicks noch keine vollständige Finanzierungskette.
+Die [Kontrollen in C2](corp-strategy-analysis.md#fristprüfung-im-zugplaner)
+trennen Zeitreserve, bestehenden Schutz und fehlende Finanzierung.
+
 P6-Restfortschritt erhält dadurch keinen Vorrang vor neu ausführbarer
 Fachplanung. An der internen Fortsetzungsgrenze weicht eine P6-Linie ohne
 hartes PlanCommitment dem aktuell ausgewählten P4-/P5-Head. Der gemeinsame

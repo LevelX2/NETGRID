@@ -89,9 +89,12 @@ import {
   boundCurrentStepProjection,
   buildProjectedDecisionFrame,
   type BoundaryActionAssessment,
+  type ProjectedDecisionFrame,
 } from "./turn-projection";
 import {
+  assessResponseDeadline,
   searchDeterministicRemainderTurnPlans,
+  type ResponseDeadline,
   type PreparedTurnPlanner,
   type TurnRemainderSearchLine,
   type TurnRemainderSearchOffer,
@@ -139,6 +142,7 @@ export type CorpTurnPlannerShadowResult = {
   rejectedCurrentSteps: TurnRemainderSearchResult["rejectedCurrentSteps"];
   selectedLine?: TurnRemainderSearchLine;
   selectedHead?: TurnPlanningHeadCandidate;
+  bindingDeadline?: CorpBindingDeadline;
   selectedPlanInstanceId?: string;
   headBindings: Array<{
     candidateId: string;
@@ -148,6 +152,61 @@ export type CorpTurnPlannerShadowResult = {
     continuation?: SemanticContinuation;
   }>;
 };
+
+type CorpBindingDeadline = ResponseDeadline & {
+  candidateId: string;
+  defenseId: string;
+  targetServerId: string;
+  conflicts: {
+    candidateId: string;
+    budget: ReturnType<typeof assessResponseDeadline>;
+  }[];
+};
+
+// Only the winning line can displace an existing binding. Defense owns
+// the proof of a new stop. The turn planner owns the cost of waiting.
+function selectedBindingDeadline(
+  selected: TurnPlanningHeadCandidate,
+  defense: CorpDefenseTurnPlanningSlice | undefined,
+  offers: readonly TurnRemainderSearchOffer[],
+  frame: ProjectedDecisionFrame,
+): CorpBindingDeadline | undefined {
+  if (
+    selected.priorityClass !== "P2" ||
+    selected.moduleId !== "corp.defend_servers"
+  )
+    return undefined;
+  const line = defense?.lines.find(
+    (entry) =>
+      entry.currentActionId === selected.currentBinding.actionId &&
+      entry.campaignQuote.quoteId === selected.campaignQuote?.quoteId,
+  );
+  if (!line?.terminalClosure) return undefined;
+  const byId = new Map(offers.map((offer) => [offer.head.candidateId, offer]));
+  const response = byId.get(selected.candidateId)!;
+  const conflicts: CorpBindingDeadline["conflicts"] = [];
+  for (const [candidateId, step] of byId) {
+    if (
+      step.head.rootPlanInstanceId === selected.rootPlanInstanceId ||
+      step.candidate.actionId === response.candidate.actionId
+    )
+      continue;
+    const budget = assessResponseDeadline(
+      frame,
+      step,
+      response.candidate,
+      line.terminalClosure,
+    );
+    if (!budget || budget.missed) conflicts.push({ candidateId, budget });
+  }
+  return {
+    candidateId: selected.candidateId,
+    defenseId: line.defenseId,
+    targetServerId: line.targetServerId,
+    ...line.terminalClosure,
+    conflicts,
+  };
+}
 
 export function buildCorpTurnPlannerShadow(
   params: Parameters<typeof prepareCorpTurnPlanner>[0],
@@ -591,8 +650,20 @@ export function prepareCorpTurnPlanner(params: {
         portfolio: params.runtimeResult.portfolio,
         authorityMode: params.authorityMode ?? "shadow",
       });
+      const deadline =
+        !currentStep &&
+        shadowHead &&
+        params.runtimeResult.portfolio.turnPlanCommitment?.status === "active"
+          ? selectedBindingDeadline(
+              shadowHead,
+              defenseSlice,
+              offers,
+              entryFrame,
+            )
+          : undefined;
       return {
         schemaVersion: CORP_TURN_PLANNER_SHADOW_SCHEMA_VERSION,
+        ...(deadline ? { bindingDeadline: deadline } : {}),
         debug,
         coverage,
         liveActionId,

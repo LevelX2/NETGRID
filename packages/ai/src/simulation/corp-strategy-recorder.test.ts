@@ -388,9 +388,7 @@ describe("private strategic Corp observation", () => {
       });
     });
 
-    // Phase 2d.4 observation. This records the current defect at a bound
-    // phase change. The desired protection is demonstrated by the paired line.
-    it("reproduces a missed P2 defense only when the last click is bound and R&D is open", () => {
+    it("releases the last click for the selected, funded P2 stop at a bound phase change", () => {
       const { held, fresh } = compare("last_click");
       expect(held.rows[0]!.applied!.priority).toBe("P3");
       expect(held.atFour.domain!.central.rd).toMatchObject({
@@ -398,17 +396,33 @@ describe("private strategic Corp observation", () => {
         ice: 0,
       });
       expect(held.atFour.searched!.priority).toBe("P2");
-      expect(held.atFour.applied!.priority).toBe("P4");
-      expect(held.atFour.resolution).toMatchObject({ continuation: true });
-      expect(held.rows.map((x) => x.action)).toEqual([
-        "install_card",
-        "play_operation",
-        "end_turn",
-        "start_run",
-        "access_card",
-        "steal_agenda",
-      ]);
-      expect(held.winner).toBe("runner");
+      expect(held.atFour.applied).toEqual(held.atFour.searched);
+      expect(held.atFour.resolution).toMatchObject({
+        continuation: false,
+        replan: "urgent_interrupt",
+      });
+      const binding = held.atFour.domain!.binding;
+      expect(held.atFour.continuation).toMatchObject({
+        status: "preempted",
+        boundaryKind: "urgent_interrupt",
+        previousCommitmentId: binding.previous,
+        takeoverRootPlanInstanceId: held.atFour.searched!.rootPlan,
+        evidenceCodes: expect.arrayContaining([
+          "defense_server:rd",
+          "retained_module:corp.economy",
+          "required_clicks:1",
+          "remaining_clicks:0",
+          "required_credits:4",
+          "remaining_credits:8",
+        ]),
+      });
+      expect(binding.previous).toBe(held.rows[0]!.domain!.binding.current);
+      expect(binding.current).toBeTruthy();
+      expect(binding.current).not.toBe(binding.previous);
+      expect(held.rows.map((x) => x.hash)).toEqual(
+        fresh.rows.map((x) => x.hash),
+      );
+      expect(held.winner).toBeFalsy();
       expect(fresh.atFour.applied!.actionId).toBe(
         held.atFour.searched!.actionId,
       );
@@ -426,16 +440,41 @@ describe("private strategic Corp observation", () => {
       const other = openingLine(cases.get(3)!, cases.get(7)!, "other_top");
       expect(other.atFour.view).toEqual(held.atFour.view);
       expect(other.atFour.applied).toEqual(held.atFour.applied);
-      expect(other.rows.some((x) => x.action === "access_card")).toBe(true);
+      expect(other.rows.some((x) => x.action === "access_card")).toBe(false);
       expect(other.winner).toBeFalsy();
+    });
+
+    it("compares against the active economic phase even if the opening plan was already P2", () => {
+      const { held, fresh } = compare("already_terminal");
+      expect(held.rows[0]!.applied!.priority).toBe("P2");
+      expect(held.atFour.resolution).toMatchObject({
+        replan: "urgent_interrupt",
+      });
+      expect(held.atFour.applied).toEqual(held.atFour.searched);
+      expect(held.rows.map((x) => x.hash)).toEqual(
+        fresh.rows.map((x) => x.hash),
+      );
+    });
+
+    it("retains the binding with existing coverage or enough time to install afterwards", () => {
       for (const scenario of ["covered", "time_left"] as const) {
         const safe = openingLine(cases.get(3)!, cases.get(7)!, scenario);
         expect(safe.atFour.searched!.priority).toBe("P2");
         expect(safe.atFour.action).toBe("play_operation");
+        expect(safe.atFour.resolution).toMatchObject({ continuation: true });
         expect(safe.rows.some((x) => x.action === "rez_ice")).toBe(true);
         expect(safe.rows.some((x) => x.action === "access_card")).toBe(false);
         expect(safe.rows.at(-1)!.credits).toBe(4);
       }
+    });
+
+    it("does not claim a stop when the last click cannot fund the rez", () => {
+      const { held, fresh } = compare("unfunded");
+      expect(held.atFour.searched!.priority).toBe("P2");
+      expect(held.atFour.resolution).toMatchObject({ continuation: true });
+      expect(held.atFour.action).toBe("play_operation");
+      expect(fresh.atFour.action).toBe("play_operation");
+      expect(held.winner).toBe("runner");
     });
   });
 

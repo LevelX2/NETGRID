@@ -26,6 +26,8 @@ type Scenario =
   | "original"
   | "covered"
   | "last_click"
+  | "already_terminal"
+  | "unfunded"
   | "other_top"
   | "time_left"
   | "draw";
@@ -56,7 +58,8 @@ function putOnTop(state: GameState, definition: number) {
 // Synthetic change at the decision boundary, not a claimed effect of
 // installing Crystal Wall. The prior economic action stays legal.
 function changeExposure(state: GameState, scenario: Scenario) {
-  runnerOnFour(state);
+  if (scenario !== "already_terminal") runnerOnFour(state);
+  if (scenario === "unfunded") state.corp.credits = 3;
   if (scenario === "covered") return;
   const rd = state.corp.servers.find((s) => s.id === "rd")!;
   expect(rd.ice).toHaveLength(1);
@@ -80,6 +83,7 @@ export function openingLine(
 ) {
   const scope = corp.frame.input.decisionId.split(":")[0]!;
   let state = structuredClone(corp.frame.state);
+  if (scenario === "already_terminal") runnerOnFour(state);
   if (scenario === "draw") {
     runnerOnFour(state);
     putOnTop(state, 424);
@@ -151,6 +155,9 @@ export function openingLine(
       hash: hashState(state),
       domain,
       resolution,
+      continuation:
+        decision?.decisionDebug?.planFirstDecision?.turnPlanning?.commitment
+          ?.continuation,
       view: input.playerView,
       applied: domain?.search.heads.find(
         (h) =>
