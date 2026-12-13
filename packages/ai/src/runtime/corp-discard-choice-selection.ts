@@ -2,7 +2,11 @@ import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 
 import { assessCorpArchivesPaidAccess } from "../corp/defense/corp-defense-layer-certification";
 import { corpHandDispositionScore } from "../corp/hand-management/hand-disposition-score";
-import type { CorpHandInventoryFacts } from "../corp/hand-management/hand-inventory-facts";
+import { prepareDiscardAgendaExposure } from "../corp/defense/discard-agenda-exposure";
+import {
+  corpHandDuplicateCount,
+  type CorpHandInventoryFacts,
+} from "../corp/hand-management/hand-inventory-facts";
 import { prepareCorpPunishHandRetention } from "../corp/punish/punish-hand-retention";
 import { prepareCorpScoreHandRetention } from "../corp/score/score-hand-retention";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
@@ -28,6 +32,7 @@ type DiscardGroup = {
   picks: number[];
   agendaPoints: number;
   keepCost: number;
+  agendaDiscount: number;
   rewardValue: number;
   protections: number[];
 };
@@ -78,14 +83,8 @@ export function selectedCorpDiscardChoiceOptionIds(
     };
   }
 
-  let archivesAgendaPoints = 0;
-  if (archivesReachable) {
-    for (const card of input.playerView.own.heapOrArchives) {
-      const points = card.known ? visibleAgendaPoints(card) : undefined;
-      if (points === undefined) return undefined;
-      archivesAgendaPoints += points;
-    }
-  }
+  const archivesAgendaPoints = zonePoints(input.playerView.own.heapOrArchives);
+  if (archivesReachable && archivesAgendaPoints === undefined) return undefined;
 
   const handByInstanceId = new Map(
     input.playerView.own.gripOrHq
@@ -115,14 +114,17 @@ export function selectedCorpDiscardChoiceOptionIds(
   )
     return undefined;
 
-  const pointsToLose = Math.max(
-    0,
-    input.playerView.agendaPointsToWin -
-      input.playerView.opponent.agendaPoints -
-      archivesAgendaPoints,
-  );
+  const pointsToLose =
+    archivesReachable && archivesAgendaPoints !== undefined
+      ? Math.max(
+          0,
+          input.playerView.agendaPointsToWin -
+            input.playerView.opponent.agendaPoints -
+            archivesAgendaPoints,
+        )
+      : undefined;
   const terminal = (group: DiscardGroup) =>
-    archivesReachable && group.agendaPoints >= pointsToLose;
+    pointsToLose !== undefined && group.agendaPoints >= pointsToLose;
   const planProtected = new Map(
     handOptions?.inventory?.records
       .filter(
@@ -147,8 +149,20 @@ export function selectedCorpDiscardChoiceOptionIds(
           ),
       cost: keep.total + (openArchives ? agendaPoints * 180 : 0),
       duplicateDiscount: keep.duplicateDiscountPerExtraCopy ?? 0,
+      agendaPeers:
+        agendaPoints && keep.duplicateDiscountPerExtraCopy
+          ? corpHandDuplicateCount(input, card.definitionId!) - 1
+          : 0,
     };
   });
+  const risk = score.some((s) => s.agendaPeers > 0)
+    ? prepareDiscardAgendaExposure(
+        input,
+        count,
+        zonePoints(input.playerView.own.gripOrHq),
+        archivesAgendaPoints,
+      )
+    : undefined;
   const fullComparison = combinationCountWithinLimit(candidates.length, count);
   const width = fullComparison
     ? fullComparisonLimit
@@ -162,6 +176,7 @@ export function selectedCorpDiscardChoiceOptionIds(
       picks: [],
       agendaPoints: 0,
       keepCost: 0,
+      agendaDiscount: 0,
       rewardValue: 0,
       protections: [0, 0, 0, 0, 0, 0],
     },
@@ -170,16 +185,18 @@ export function selectedCorpDiscardChoiceOptionIds(
   // Separate the exact reachable-exposure classes at every depth. Capping the
   // frontier within a class cannot eliminate the only nonterminal batch.
   for (const [index, candidate] of candidates.entries()) {
-    const { rank, cost, duplicateDiscount } = score[index]!;
+    const { rank, cost, duplicateDiscount, agendaPeers } = score[index]!;
     for (let size = Math.min(count, index + 1); size >= 1; size -= 1) {
       if (candidates.length - index - 1 < count - size) continue;
       const byExposure = groups[size]!;
       for (const prefix of groups[size - 1]!.values()) {
         for (const prior of prefix) {
           const agendaPoints = prior.agendaPoints + candidate.agendaPoints;
-          const exposure = archivesReachable
-            ? Math.min(pointsToLose, agendaPoints)
-            : 0;
+          const exposure = risk
+            ? agendaPoints
+            : pointsToLose !== undefined
+              ? Math.min(pointsToLose, agendaPoints)
+              : 0;
           const protections = [...prior.protections];
           protections[rank]! += 1;
           // A pair of discarded copies already lowered each other's base
@@ -201,6 +218,10 @@ export function selectedCorpDiscardChoiceOptionIds(
           const group = {
             picks: [...prior.picks, index],
             agendaPoints,
+            agendaDiscount:
+              prior.agendaDiscount +
+              Math.max(0, agendaPeers - sameDefinitionDiscarded) *
+                duplicateDiscount,
             keepCost:
               prior.keepCost +
               cost +
@@ -227,8 +248,26 @@ export function selectedCorpDiscardChoiceOptionIds(
   const scoreRetention = prepareCorpScoreHandRetention(input);
   const complete = [...groups[count]!.values()].flat();
   const hasNonterminalBatch = complete.some((group) => !terminal(group));
-  const best = complete
-    .filter((group) => !hasNonterminalBatch || !terminal(group))
+  const eligible = complete.filter(
+    (group) => !hasNonterminalBatch || !terminal(group),
+  );
+  const protectedGroup = eligible.sort(compareProtections)[0];
+  if (!protectedGroup) return undefined;
+  const comparable = eligible.filter(
+    (g) => compareProtections(g, protectedGroup) === 0,
+  );
+  // A redundant agenda is still worth its points in Archives. Withdraw
+  // only its actual duplicate discount if the Archives attack alone beats
+  // both attacks against a different, equally protected legal batch.
+  const leastExposure =
+    risk &&
+    Math.min(
+      ...comparable.map((group) => {
+        const { hq, archives } = risk(group.agendaPoints);
+        return Math.max(hq, archives);
+      }),
+    );
+  const best = comparable
     .map((group) => {
       const discarded = new Set(
         group.picks.map((index) => candidates[index]!.card.instanceId),
@@ -242,12 +281,19 @@ export function selectedCorpDiscardChoiceOptionIds(
       );
       const score = scoreRetention(remaining);
       const totalCost =
-        group.keepCost - punish.value - score - (acuteDefense ? 580 : 0);
+        group.keepCost +
+        (risk &&
+        leastExposure !== undefined &&
+        risk(group.agendaPoints).archives > leastExposure
+          ? group.agendaDiscount
+          : 0) -
+        punish.value -
+        score -
+        (acuteDefense ? 580 : 0);
       return { group, punish, score, acuteDefense, totalCost };
     })
     .sort(
       (left, right) =>
-        compareProtections(left.group, right.group) ||
         // Both are retention values on the existing keep-score scale. Exact
         // routes and terminal exposure stay outside this finite comparison.
         left.totalCost - right.totalCost ||
@@ -269,6 +315,7 @@ export function selectedCorpDiscardChoiceOptionIds(
       `corp_discard_retained_punish_draw_options:${best.punish.drawOptions}`,
       `corp_discard_retained_score_support:${best.score}`,
       `corp_discard_reward_value:${best.group.rewardValue}`,
+      ...(risk ? ["corp_discard_compared_central_exposure"] : []),
       ...(best.acuteDefense ? ["corp_discard_retained_acute_defense"] : []),
     ],
   };
@@ -306,6 +353,16 @@ function comparePickOrder(left: DiscardGroup, right: DiscardGroup): number {
     if (difference !== 0) return difference;
   }
   return 0;
+}
+
+function zonePoints(cards: readonly VisibleCard[]) {
+  let total = 0;
+  for (const card of cards) {
+    const points = card.known ? visibleAgendaPoints(card) : undefined;
+    if (points === undefined) return undefined;
+    total += points;
+  }
+  return total;
 }
 
 function visibleAgendaPoints(card: VisibleCard): number | undefined {
