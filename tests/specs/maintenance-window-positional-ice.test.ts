@@ -12,7 +12,7 @@ it.each([
     654,
     "Waran",
     "Monitor Lizard",
-    4,
+    3,
     1,
     "uncommon",
     "7194201e-d108-4d08-a59b-dd8bc220e827",

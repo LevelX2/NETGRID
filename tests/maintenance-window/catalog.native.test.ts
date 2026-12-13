@@ -23,7 +23,11 @@ import {
 import standardDecks from "../../data/decks/standard-deck-catalog-1.0.0.json";
 import profiles from "../../data/decks/deck-format-profiles-1.3.0.json";
 
-const expectedIds = [622, ...Array.from({ length: 64 }, (_, i) => 624 + i)];
+const expectedIds = [
+  622,
+  ...Array.from({ length: 111 }, (_, i) => 624 + i),
+  ...Array.from({ length: 42 }, (_, i) => 1216 + i),
+];
 
 describe("Wartungsfenster as a normal additional set", () => {
   it("discovers the implemented bilingual cards without test cards or registry adapters", () => {
