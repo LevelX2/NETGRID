@@ -6207,6 +6207,20 @@ Die Trennung der Punktklassen garantiert, dass eine vorhandene
 nichtterminale Gruppe durch die Begrenzung nicht verloren geht. Choice,
 LegalAction, StateVersion und auswählbare Optionen müssen übereinstimmen.
 
+Bei doppelten Agenden im regulären Abwurf vergleicht der Hand-Owner
+Gruppen mit gleichem Planschutz. Defense prognostiziert dazu je einen
+ersten Angriff auf HQ oder die Archive mit öffentlich sichtbarer
+Runner-Vorbereitung und den je Ziel finanzierbaren Rezzes. In HQ zählt
+der erwartete Anteil der verbleibenden Punkte gemäß Zugriffsquote und
+sichtbarem Mehrfachzugriff, in den Archiven zählen alle dort liegenden
+Punkte einschließlich der Abwurfgruppe. Übersteigt der Erwartungswert
+des Archivangriffs beide Angriffswerte einer anderen zulässigen Gruppe,
+entfällt für diese Abwurfgruppe der tatsächlich angerechnete Rabatt auf
+doppelte Agenden. Bei der begrenzten Suche bleiben dafür auch hinter ICE
+getrennte Punktklassen erhalten. Fehlende Prognosen erlauben keinen
+solchen Vergleich. Die Prognose belegt keinen sicheren Zugriff und
+verändert den vorrangigen Schutz vor einem unmittelbaren Sieg nicht.
+
 Nach dem Archives-Schutz und konkreten Score-/Defense-Bindungen zählt der
 begrenzte Wert der Handoptionen. Der Punish-Owner bewertet dafür feste
 Tag- und Meat-Damage-Operationen gemeinsam: unterschiedliche Auslöser,
