@@ -49,6 +49,12 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Private study only. Prepared before setup, delivered once after replay. */
+  corpDeckPreparationCapture?: (record: {
+    matchId: string;
+    finalStateHash: string;
+    preparation: import("./corp-deck-preparation").CorpDeckPreparation;
+  }) => void;
   /** Private local research only. Once per checked run, never in the simulation summary. */
   corpPositionCapture?: (batch: CorpPositionBatch) => void;
   /** Local Corp study, including the actual planner pass and Engine confirmations. */
