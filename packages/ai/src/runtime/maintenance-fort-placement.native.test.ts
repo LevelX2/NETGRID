@@ -1,3 +1,4 @@
+import { corpFortSupportRezPreparationSignals } from "../corp/defense/fort-support-rez-preparation";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { corpIceReservePreparationSignal } from "../corp/defense/ice-reserve";
 import { corpGenericDefensePriorityClass } from "../plans/corp-defense-funding-contract";
@@ -125,6 +126,61 @@ it.each([
       type: "install_card",
       payload: { serverId },
     });
+  },
+);
+
+it.each([
+  ["acute", 1, "material", "hq"],
+  ["material", 0, "acute", "rd"],
+  ["terminal", 0, "acute", "hq"],
+  ["acute", 1, "terminal", "rd"],
+] as const)(
+  "directs the same funded toll to a decisive or recently breached central (%s, %i, %s)",
+  (hq, successful, rd, expected) => {
+    const { state, builder } = fixture();
+    builder
+      .withCorpCardInHq(725)
+      .withCorpCardInHq(1241)
+      .withCorpRemoteRoot("r1", 723);
+    const input = buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: snapshot(tollDeck),
+    });
+    const candidates = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "corp",
+      stateVersion: state.stateVersion,
+    });
+    const evidence = (
+      threat: "material" | "acute" | "terminal",
+      recent: number,
+    ) => ({
+      threat,
+      installedIceCount: 0,
+      expectedAgendaLoss: { numerator: 1, denominator: 2 },
+      expectedTrashableLoss: { numerator: 0, denominator: 1 },
+      accessibleCardCount: 1,
+      isMultiaccess: false,
+      recentRunOrAccessEvents: recent,
+      recentSuccessfulAccessRunnerTurns: recent,
+      serverBoundEffectIds: [],
+    });
+    const targets = corpFortSupportRezPreparationSignals(
+      input,
+      candidates,
+      [],
+      {
+        status: "known",
+        selectedServerId: expected === "hq" ? "rd" : "hq",
+        canonicalNearTieCandidateServerIds: [],
+        hqHold: { status: "ineligible" },
+        evidence: {
+          hq: evidence(hq, successful),
+          rd: evidence(rd, rd === "acute" ? 1 : 0),
+        },
+      },
+    );
+    expect(targets.map((s) => s.serverId)).toEqual([expected]);
   },
 );
 
