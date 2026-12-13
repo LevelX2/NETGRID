@@ -329,8 +329,15 @@ diese Zuordnung verlieren.
 Die [Folgeprüfung in 2d.4](corp-strategy-analysis.md#ein-geldklick-mit-mehreren-zwecken)
 trennt die 53 einfachen Geldklicks von acht Operationen. In C1/65 bezahlt
 die Corp nach der Wertungsfinanzierung den Rez der Datenmaurer in r2.
-In C1/53–54 wechseln die Ziele innerhalb des Verteidigungsplans von HQ
-zu F&E. Für die Zuordnung ist deshalb auch der einzelne Bedarf wichtig.
+In [C1/53–55](corp-strategy-analysis.md#imperiale-garde-vor-hq-oder-fe)
+bleibt F&E das bevorzugte Ziel. Bei drei Klicks sperrt die Verteidigung
+den vorbereitenden Einbau vor F&E, weil die Corp eine Agenda installieren
+könnte. Der HQ-Bedarf kann noch Geld anfordern. Die Bindung
+umfasst nur den Geldklick. Bei zwei Klicks gewinnt der nun zugelassene
+Einbau vor F&E in der Suche und in der Ausführung. Seine Bindung ist
+ein Nachfolger mit demselben Verteidigungsplan. Der HQ-Bedarf bleibt
+unerfüllt. Das für die nächste Phase vorgesehene Handmanagement kommt
+nach der Installation nicht mehr zum Zug. Die KI plant neu.
 
 **Suchergebnis und gebundene Folge.** Nur bei C2, Index 4, wich der
 tatsächlich gewählte Kandidat vom ersten Kandidaten der ausgewählten

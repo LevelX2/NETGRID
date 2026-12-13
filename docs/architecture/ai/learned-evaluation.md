@@ -51,8 +51,10 @@ weist die Gründe für die 126 zuvor ungeklärten Einträge aus. In 2d.4
 sind zwei Wertungsorte und die [Kombination von Schutz und
 Wertung](corp-strategy-analysis.md#schutz-und-wertungszeitpunkt) untersucht.
 Die [Auswertung der Geldaktionen](corp-strategy-analysis.md#ein-geldklick-mit-mehreren-zwecken)
-trennt den gewählten Zweck von der späteren Ausgabe. Offen ist, wann
-die Corp im selben Verteidigungsplan das Ziel wechseln darf.
+trennt den gewählten Zweck von der späteren Ausgabe. Bei der
+[Imperialen Garde](corp-strategy-analysis.md#imperiale-garde-vor-hq-oder-fe)
+erklärt die Klickgrenze den Wechsel vom Geldbedarf für HQ zum Einbau
+vor F&E. Diese Prüfungen in 2d.4 ändern die Spielweise der KI nicht.
 Die neue Messung steht bei 0 von 40
 Starts. Vor einer Verhaltensänderung die Reichweite der Schnittstelle
 an der unveränderten Referenz ermitteln. Die bisherigen acht Partien und
@@ -579,12 +581,19 @@ Für die spätere Bewertung die [Fortsetzungen](corp-strategy-analysis.md#ein-ge
 vergleichen. Die identische Anfangsaktion liefert kein eigenständiges
 Lernsignal für die bessere Strategie.
 
-**Nächste Probe.** In C1/53–54 klären, wie aus dem Geldbedarf für die
-Imperiale Garde vor HQ der Einbau derselben Kopie vor F&E wird. Beide
-Ziele vor der Auswahl und nach dem Geldklick prüfen. Welcher Schutz
-war zugesagt und welchen konnte die Corp anschließend bezahlen?
-Die bestätigte Fortsetzung in C2/3–5 und einen neuen dringenden Bedarf
-getrennt als Gegenproben heranziehen. Klicks, Geld, befristete Mittel,
+**Ziel und Finanzierung.** In C1/53 bindet der Geldbedarf für HQ nur
+einen Wirtschaftsschritt. In C1/54 darf die Verteidigung die Imperiale
+Garde vor F&E installieren. Dort droht ein Mehrfachzugriff. Am Zugende
+fehlen sieben Credits, beim späteren Run noch einer. Verzichtet die Corp vor
+und während des Runs auf r2 auf den Rez der Datenmaurer, kann sie die
+Garde beim F&E-Run bezahlen. Sie verhindert zwei Zugriffe und verbraucht
+ihr gesamtes Guthaben. Den [Vergleich](corp-strategy-analysis.md#imperiale-garde-vor-hq-oder-fe)
+als Beispiel für konkurrierende Ausgaben verwenden. Ein freier Handplatz,
+ein möglicher Aufschub des Angriffs und finanzierter Schutz sind
+verschiedene Ergebnisse.
+
+**Nächste Probe.** Die bestätigte Fortsetzung in C2/3–5 und einen neuen
+dringenden Bedarf getrennt als Gegenproben heranziehen. Klicks, Geld, befristete Mittel,
 Plätze, ICE-Kopien und spätere Rezreserven entlang jeder Folge nur einmal
 verwenden. Nach jedem Schritt Kosten und Wirkung neu belegen. Die Reaktion
 des Runners auf das verbleibende Ziel einbeziehen. Weitere Prüfungen zu Ziehen,
@@ -962,6 +971,10 @@ aus Runner-Sicht neu entworfen werden.
   `data/local/learned-evaluation/phase-2d4-corp-geldaktion-20261213/Stand.md`
   mit den Aufträgen und Anschlussaktionen in `referenz.json` sowie zwölf
   kontrollierten Verläufen in `vergleich.json`.
+- **Imperiale Garde in 2d.4** unter
+  `data/local/learned-evaluation/phase-2d4-corp-imperiale-garde-20261213/Stand.md`
+  mit den Klick- und Preiskontrollen in `probe.json` und dem späteren
+  F&E-Run samt Gegenproben in `kontrolle.json`.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.
