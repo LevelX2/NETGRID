@@ -49,6 +49,10 @@ import {
   isProtectBeforeAdvanceSimulationAction,
 } from "./final-advance-assessment";
 import { createAgendaProgressionObserver } from "./agenda-progression-observation";
+import {
+  checkCorpStudyDecks,
+  createCorpPositionRecorder,
+} from "./corp-position-recorder";
 import { isHoldoutSeed } from "./holdout-seed";
 import {
   safeEvidenceForSimulationDecision,
@@ -235,7 +239,7 @@ export function createAiGameSimulator(
   }
 
   function runSimulation(
-    config: AiSimulationConfig,
+    settings: AiSimulationConfig,
     {
       seed,
       simulationRng,
@@ -250,6 +254,9 @@ export function createAiGameSimulator(
       corpDeckDefinition: DeckDefinition;
     },
   ): AiSimulationSummary {
+    const { corpPositionCapture, ...config } = settings;
+    if (corpPositionCapture)
+      checkCorpStudyDecks(corpDeckDefinition, runnerDeckDefinition);
     let state = createGame({
       matchId: config.matchId ?? simulationScopeId,
       ...(config.rulesFormatId !== undefined
@@ -291,6 +298,9 @@ export function createAiGameSimulator(
       },
     });
     const initial = structuredClone(state);
+    const positions = corpPositionCapture
+      ? createCorpPositionRecorder(state.matchId)
+      : undefined;
     const deckSnapshots: Record<Side, AiDeckStrategyDeckSnapshot> = {
       runner: deckSnapshotForSimulation(
         runnerDeckDefinition,
@@ -353,6 +363,7 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      if (positions && side === "corp") positions.beforeChoice(input);
       if (
         config.testOnlyDecisionCheckpointCapture?.actionIndices.includes(index)
       ) {
@@ -673,7 +684,7 @@ export function createAiGameSimulator(
       : errors.length > 0
         ? "runtime_failure"
         : "action_limit";
-    return {
+    const summary: AiSimulationSummary = {
       seed,
       terminationKind,
       winner:
@@ -704,6 +715,12 @@ export function createAiGameSimulator(
         isHoldoutSeed(seed, SOAK_SEEDS.holdoutSeeds),
       ),
     };
+    if (positions && corpPositionCapture) {
+      corpPositionCapture(
+        positions.finish(summary, replay.actualFinalStateHash),
+      );
+    }
+    return summary;
   }
 
   return { simulateAiGame };
