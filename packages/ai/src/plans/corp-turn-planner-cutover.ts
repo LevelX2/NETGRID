@@ -287,11 +287,13 @@ function continuedCutover(
   };
 }
 
-function continueResidentCommitment(params: TurnPlannerCutoverContext & {
-  heads: readonly TurnPlanningHeadCandidate[];
-  planner?: TurnPlannerShadowResult;
-  turnKey: string;
-}):
+function continueResidentCommitment(
+  params: TurnPlannerCutoverContext & {
+    heads: readonly TurnPlanningHeadCandidate[];
+    planner?: TurnPlannerShadowResult;
+    turnKey: string;
+  },
+):
   | {
       kind: "executable";
       commitment: TurnPlanCommitment;
@@ -421,6 +423,12 @@ function continueResidentCommitment(params: TurnPlannerCutoverContext & {
           )
         : undefined;
     }
+    if (
+      commitment.side === "corp" &&
+      commitment.status === "completed" &&
+      commitment.observationClass === "phase_milestone_reached"
+    )
+      return { kind: "replan", reason: "route_completed" };
     return {
       kind: "replan",
       reason:
@@ -458,12 +466,57 @@ function continueResidentCommitment(params: TurnPlannerCutoverContext & {
       ? params.planner.bindingDeadline
       : undefined;
   const retained = rematerialized.head;
+  // The pending generic operation can become a specific, timely payment
+  // after installation. Keep its exact action, but bind the selected parent
+  // before spending the credit step. Never overwrite another parent's order.
+  const orders =
+    params.planner && "fundingOrders" in params.planner
+      ? params.planner.fundingOrders
+      : undefined;
+  const payment = takeover && orders?.get(takeover.candidateId);
+  const old = orders?.get(retained.candidateId);
+  const freeIncome =
+    retained.rootPlanModuleId === "corp.economy" &&
+    !commitment.phases[commitment.cursor.phaseIndex]?.hardPlanCommitmentId &&
+    (old?.kind === "income" ||
+      old?.kind === "liquidity" ||
+      old?.kind === "remaining_capacity");
+  if (
+    takeover &&
+    payment?.kind === "defense" &&
+    payment.pair &&
+    freeIncome &&
+    takeover.currentBinding.actionId === retained.currentBinding.actionId &&
+    takeover.invocation.invocationKey === retained.invocation.invocationKey &&
+    isNewUrgentInterrupt(takeover, retained) &&
+    commitment.sequenceRootPlanInstanceId
+  ) {
+    return {
+      kind: "replan",
+      reason: "higher_priority_plan_available",
+      continuationDiagnostic: continuationDiagnostic({
+        previous: {
+          ...commitment,
+          sequenceRootPlanInstanceId: commitment.sequenceRootPlanInstanceId,
+        },
+        intendedNextMilestoneId: takeover.nextMilestoneId,
+        status: "preempted",
+        boundaryKind: "higher_priority_plan_available",
+        takeoverRootPlanInstanceId: takeover.rootPlanInstanceId,
+        evidenceCodes: [
+          "income_now_funds_second_central",
+          `defense_need:${payment.need}`,
+        ],
+      }),
+    };
+  }
   const conflict = deadline?.conflicts.find(
     (step) => step.candidateId === retained.candidateId,
   );
   if (
     takeover &&
     deadline?.candidateId === takeover.candidateId &&
+    (deadline.kind === "terminal" || freeIncome) &&
     conflict &&
     isNewUrgentInterrupt(takeover, retained)
   ) {
@@ -494,7 +547,9 @@ function continueResidentCommitment(params: TurnPlannerCutoverContext & {
         boundaryKind: "urgent_interrupt",
         takeoverRootPlanInstanceId: takeover.rootPlanInstanceId,
         evidenceCodes: [
-          "funded_terminal_defense_deadline",
+          deadline.kind === "terminal"
+            ? "funded_terminal_defense_deadline"
+            : "funded_second_central_deadline",
           `urgent_priority_class:${takeover.priorityClass}`,
           `retained_priority_class:${retained.priorityClass}`,
           `retained_module:${retained.moduleId}`,
@@ -570,6 +625,40 @@ function resumePlanInternalContinuation(
       )
     : undefined;
   const takeoverHead = params.planner.selectedHead;
+  // A shared Defense root is not the funded installation. A different
+  // current need must compete afresh, even when the ICE copy is identical.
+  if (
+    previousPhase.root.moduleId === "corp.defend_servers" &&
+    continuationHead &&
+    "defenseInstallNeeds" in params.planner
+  ) {
+    const next = params.planner.defenseInstallNeeds?.get(
+      continuationHead.candidateId,
+    );
+    const payer = previousPhase.supportLeaves.find(
+      (s) => s.moduleId === "corp.economy",
+    );
+    if (payer && next && payer.parentNeedId !== next) {
+      return {
+        kind: "replan",
+        reason: "material_target_drift",
+        continuationDiagnostic: continuationDiagnostic({
+          previous: sequencedPrevious,
+          intendedNextMilestoneId: previousPhase.root.milestoneId,
+          status: "released",
+          boundaryKind: "route_unavailable",
+          ...(takeoverHead
+            ? { takeoverRootPlanInstanceId: takeoverHead.rootPlanInstanceId }
+            : {}),
+          evidenceCodes: [
+            "funded_install_need_changed",
+            `prior_need:${payer.parentNeedId}`,
+            `current_need:${next}`,
+          ],
+        }),
+      };
+    }
+  }
   // P6 only converts otherwise unused capacity. It must not turn into a
   // protected sequence once the current search admits a P4/P5 plan.
   // Bound domain sequences and their inherited priority keep normal retention.
@@ -733,10 +822,12 @@ function continuationDiagnostic(params: {
   };
 }
 
-function createCurrentCommitment(params: TurnPlannerCutoverContext & {
-  planner: TurnPlannerShadowResult;
-  turnKey: string;
-}) {
+function createCurrentCommitment(
+  params: TurnPlannerCutoverContext & {
+    planner: TurnPlannerShadowResult;
+    turnKey: string;
+  },
+) {
   const line = params.planner.selectedLine;
   const head = params.planner.selectedHead;
   const selectedPlanInstanceId = params.planner.selectedPlanInstanceId;

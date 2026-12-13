@@ -3,6 +3,9 @@ import { isCardDefinitionId } from "@netgrid/shared";
 import { parseOptionalCardDefinitionIdCsv } from "../../card-definition-id-input";
 import type { AiDecisionInput, VisibleCorpRezCostQuote } from "@netgrid/shared";
 import { validCorpRezOrTrashChoiceResolution } from "./rez-or-trash-choice";
+import { centralPairBudget } from "./corp-defense-domain-signals";
+import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
+import { sameStructure } from "./current-encounter-strength-quote";
 import { validDefenseIceRezPayment } from "./ice-rez-payment";
 import {
   CorpDefenseSignal,
@@ -417,10 +420,22 @@ export function knownNonNegativeInteger(value: unknown): value is number {
 export function validDefenseSignals(
   signals: readonly CorpDefenseSignal[],
   context: PlanSchedulerContext,
+  allocation?: CorpCentralDefenseAllocation,
 ): CorpDefenseSignal[] {
   const invalidIndex = signals.findIndex(
     (signal) =>
       !isValidDefenseSignal(signal) ||
+      (signal.kind === "generic" &&
+        signal.centralPair !== undefined &&
+        !sameStructure(
+          signal.centralPair,
+          centralPairBudget(
+            context.input,
+            signal.serverId,
+            allocation,
+            signal.installRoute!,
+          ),
+        )) ||
       (signal.kind === "generic" &&
         signal.handArchiveDrawHorizon !== undefined &&
         signal.handArchiveDrawHorizon.observedAtStateVersion !==
@@ -1001,6 +1016,7 @@ export const GENERIC_DEFENSE_SIGNAL_KEYS = new Set([
   "rezWindowVerdict",
   "blocksCurrentTerminalSteal",
   "installRoute",
+  "centralPair",
   "rezReserveNeed",
   "rezRoute",
   "rezReserveAssessment",
@@ -1173,6 +1189,36 @@ export function isValidDefenseSignal(
       (value.phase === "install_defense_support" && installRoute !== undefined);
     return (
       hasOnlyKeys(value, GENERIC_DEFENSE_SIGNAL_KEYS) &&
+      (value.centralPair === undefined ||
+        (() => {
+          const pair = value.centralPair as Record<string, unknown> | null;
+          return (
+            !!pair &&
+            typeof pair === "object" &&
+            hasOnlyKeys(
+              pair,
+              new Set([
+                "fort",
+                "ice",
+                "credits",
+                "target",
+                "gap",
+                "stateVersion",
+              ]),
+            ) &&
+            value.phase === "install_ice" &&
+            value.centralPressure === "material" &&
+            value.urgent === false &&
+            installRoute?.disposition === "productive" &&
+            ((pair.fort === "hq" && value.serverId === "rd") ||
+              (pair.fort === "rd" && value.serverId === "hq")) &&
+            nonEmptyString(pair.ice) &&
+            knownNonNegativeInteger(pair.credits) &&
+            knownNonNegativeInteger(pair.target) &&
+            knownNonNegativeInteger(pair.gap) &&
+            knownNonNegativeInteger(pair.stateVersion)
+          );
+        })()) &&
       (value.handArchiveDrawHorizon === undefined ||
         (value.phase === "install_defense_support" &&
           value.urgent === false &&

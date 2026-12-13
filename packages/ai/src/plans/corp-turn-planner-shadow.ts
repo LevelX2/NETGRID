@@ -1,6 +1,7 @@
 import { observeStrategySearch } from "./corp-strategy-probe";
 import { observeScoreSiteCosts } from "./corp-score-site-costs";
 import { observeCorpAdmission } from "./corp-resource-probe";
+import { corpFundingOrder, type CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
 import type { ScoreState } from "./corp-core-plan-contracts";
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
@@ -146,6 +147,8 @@ export type CorpTurnPlannerShadowResult = {
   selectedLine?: TurnRemainderSearchLine;
   selectedHead?: TurnPlanningHeadCandidate;
   bindingDeadline?: CorpBindingDeadline;
+  fundingOrders?: ReadonlyMap<string, CorpFundingOrder>;
+  defenseInstallNeeds?: ReadonlyMap<string, string>;
   selectedPlanInstanceId?: string;
   headBindings: Array<{
     candidateId: string;
@@ -157,6 +160,7 @@ export type CorpTurnPlannerShadowResult = {
 };
 
 type CorpBindingDeadline = ResponseDeadline & {
+  kind: "terminal" | "second_central";
   candidateId: string;
   defenseId: string;
   targetServerId: string;
@@ -175,7 +179,7 @@ function selectedBindingDeadline(
   frame: ProjectedDecisionFrame,
 ): CorpBindingDeadline | undefined {
   if (
-    selected.priorityClass !== "P2" ||
+    (selected.priorityClass !== "P2" && selected.priorityClass !== "P3") ||
     selected.moduleId !== "corp.defend_servers"
   )
     return undefined;
@@ -184,7 +188,11 @@ function selectedBindingDeadline(
       entry.currentActionId === selected.currentBinding.actionId &&
       entry.campaignQuote.quoteId === selected.campaignQuote?.quoteId,
   );
-  if (!line?.terminalClosure) return undefined;
+  const deadline =
+    selected.priorityClass === "P2"
+      ? line?.terminalClosure
+      : line?.fundedSecondCentral;
+  if (!line || !deadline) return undefined;
   const byId = new Map(offers.map((offer) => [offer.head.candidateId, offer]));
   const response = byId.get(selected.candidateId)!;
   const conflicts: CorpBindingDeadline["conflicts"] = [];
@@ -198,7 +206,7 @@ function selectedBindingDeadline(
       frame,
       step,
       response.candidate,
-      line.terminalClosure,
+      deadline,
     );
     if (!budget || budget.missed) conflicts.push({ candidateId, budget });
   }
@@ -206,7 +214,8 @@ function selectedBindingDeadline(
     candidateId: selected.candidateId,
     defenseId: line.defenseId,
     targetServerId: line.targetServerId,
-    ...line.terminalClosure,
+    kind: selected.priorityClass === "P2" ? "terminal" : "second_central",
+    ...deadline,
     conflicts,
   };
 }
@@ -367,6 +376,50 @@ export function prepareCorpTurnPlanner(params: {
       record.head.moduleId,
   );
   const heads = headRecords.map((record) => record.head);
+  const fundingOrders = new Map<string, CorpFundingOrder>();
+  const defenseInstallNeeds = new Map<string, string>();
+  const pairedInstalls = new Map<string, ResponseDeadline>();
+  if (domain) {
+    for (const { head, route } of headRecords) {
+      const order = corpFundingOrder(input, domain, head, route);
+      if (order) fundingOrders.set(head.candidateId, order);
+      if (head.moduleId === "corp.defend_servers") {
+        const install = domain.defenseNeeds.find(
+          (n) =>
+            n.kind === "generic" &&
+            n.phase === "install_ice" &&
+            n.installRoute?.projection.actionId ===
+              head.currentBinding.actionId &&
+            n.installRoute.projection.sourceCardInstanceId ===
+              head.invocation.sourceCardInstanceId,
+        );
+        if (install?.kind === "generic") {
+          defenseInstallNeeds.set(head.candidateId, install.defenseId);
+          const pair = install.centralPair;
+          if (pair && install.installRoute) {
+            const p = install.installRoute.projection;
+            pairedInstalls.set(head.candidateId, {
+              requiredCredits: pair.gap
+                ? pair.credits
+                : pair.target - p.installCredits,
+              requiredClicks: p.after.hardClickReserve,
+            });
+          }
+        }
+      }
+    }
+  }
+  const sharedIncome = new Set<string>();
+  const firstIncome = new Map<string, string>();
+  for (const head of heads) {
+    if (!fundingOrders.has(head.candidateId)) continue;
+    const id = head.currentBinding.actionId;
+    const first = firstIncome.get(id);
+    if (first) {
+      sharedIncome.add(first);
+      sharedIncome.add(head.candidateId);
+    } else firstIncome.set(id, head.candidateId);
+  }
   const centralOptions = new Map<string, CentralInstallOption>();
   if (defense?.band.kind === "generic" && defense.band.centralOptions) {
     for (const option of defense.band.centralOptions) {
@@ -423,6 +476,7 @@ export function prepareCorpTurnPlanner(params: {
   for (const head of heads) {
     if (
       !centralOptions.has(head.candidateId) &&
+      !sharedIncome.has(head.candidateId) &&
       head.currentBinding.actionId ===
         params.runtimeResult.route.head.actionId &&
       !(
@@ -519,6 +573,8 @@ export function prepareCorpTurnPlanner(params: {
     input,
     heads,
     centralOptions,
+    fundingOrders,
+    pairedInstalls,
     pendingCentralInstalls: new Set(
       domain?.defenseNeeds.flatMap((signal) =>
         signal.kind === "generic" &&
@@ -607,7 +663,11 @@ export function prepareCorpTurnPlanner(params: {
           )
         : undefined;
       const liveHead = heads.find(
-        (head) => head.currentBinding.actionId === liveActionId,
+        (head) =>
+          head.currentBinding.actionId === liveActionId &&
+          (!sharedIncome.has(head.candidateId) ||
+            head.executorPlanInstanceId ===
+              params.runtimeResult.route.planInstanceId),
       );
       const liveHeadOffer = liveHead
         ? offers.find(
@@ -620,6 +680,10 @@ export function prepareCorpTurnPlanner(params: {
         liveHead !== undefined &&
         selectedSearchHead !== undefined &&
         liveActionId !== selectedSearchHead.currentBinding.actionId &&
+        !(
+          sharedIncome.has(liveHead.candidateId) &&
+          sharedIncome.has(selectedSearchHead.candidateId)
+        ) &&
         !(
           centralOptions.has(liveHead.candidateId) &&
           centralOptions.has(selectedSearchHead.candidateId)
@@ -643,6 +707,7 @@ export function prepareCorpTurnPlanner(params: {
             offers,
             scoreSites,
             centralOptions,
+            fundingOrders,
           );
         observeCorpAgendaSearch({
           probe: params.agendaProbe,
@@ -704,6 +769,8 @@ export function prepareCorpTurnPlanner(params: {
       return {
         schemaVersion: CORP_TURN_PLANNER_SHADOW_SCHEMA_VERSION,
         ...(deadline ? { bindingDeadline: deadline } : {}),
+        fundingOrders,
+        defenseInstallNeeds,
         debug,
         coverage,
         liveActionId,
@@ -1925,6 +1992,8 @@ function offersForHeads(params: {
   input: AiDecisionInput;
   centralOptions: ReadonlyMap<string, CentralInstallOption>;
   pendingCentralInstalls: ReadonlySet<string>;
+  fundingOrders: ReadonlyMap<string, CorpFundingOrder>;
+  pairedInstalls: ReadonlyMap<string, ResponseDeadline>;
   scoreProjects: readonly CorpScoreProjectSignal[];
   heads: readonly TurnPlanningHeadCandidate[];
   candidates: readonly ActionSemanticCandidate[];
@@ -2005,15 +2074,19 @@ function offersForHeads(params: {
             }
           : {}),
       });
-      const groupKey = commutativeGroupKey(candidate);
+      const groupKey = params.fundingOrders.has(head.candidateId)
+        ? undefined
+        : commutativeGroupKey(candidate);
       const pendingCentralInstall =
         head.moduleId === "corp.defend_servers" &&
         params.pendingCentralInstalls.has(candidate.actionId);
+      const order = params.fundingOrders.get(head.candidateId);
       const boundary = boundaryForCandidate(
         params.input,
         candidate,
         head,
         pendingCentralInstall,
+        order,
       );
       const boundaryMustBeImmediate =
         boundary !== undefined &&
@@ -2048,15 +2121,19 @@ function offersForHeads(params: {
         ...(mandatoryCredits !== undefined
           ? { creditObligationAfterAction: mandatoryCredits }
           : {}),
-        ...(central
-          ? {
-              reserveAfterAction: {
-                requiredCredits:
-                  central.rezCredits + central.scoreReserveCredits,
-                requiredClicks: central.hardClickReserve,
-              },
-            }
-          : {}),
+        ...(params.pairedInstalls.has(head.candidateId)
+          ? { reserveAfterAction: params.pairedInstalls.get(head.candidateId)! }
+          : order?.kind === "defense" && order.reservation
+            ? { reserveAfterAction: order.reservation }
+            : central
+              ? {
+                  reserveAfterAction: {
+                    requiredCredits:
+                      central.rezCredits + central.scoreReserveCredits,
+                    requiredClicks: central.hardClickReserve,
+                  },
+                }
+              : {}),
         ...(dependencyCandidateIds.length > 0
           ? { dependencyCandidateIds, rootEligible: false }
           : {}),
@@ -2257,6 +2334,7 @@ function boundaryForCandidate(
   candidate: ActionSemanticCandidate,
   head: TurnPlanningHeadCandidate,
   pendingCentralInstall: boolean,
+  order: CorpFundingOrder | undefined,
 ): BoundaryActionAssessment | undefined {
   if (head && isExactScoreRootHead(head)) {
     const scoreBoundary = scoreMilestoneBoundary(input, candidate);
@@ -2336,10 +2414,7 @@ function boundaryForCandidate(
     });
   }
   if (
-    head?.rootPlanModuleId === "corp.economy" &&
-    head.rootPlanDedupeKey?.startsWith(
-      "economy-visible-liquidity-development:",
-    ) &&
+    order?.kind === "liquidity" &&
     candidate.semanticActionType === "economy.gain_credit" &&
     candidate.sourceKind === "basic_action"
   ) {

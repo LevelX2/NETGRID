@@ -90,6 +90,13 @@ export function genericDefenseFundingRequirement(
       iceInstanceId: string;
     }>
   | undefined {
+  if (signal.centralPair && signal.centralPair.gap > 0 && signal.installRoute) {
+    return {
+      gap: signal.centralPair.gap,
+      targetCredits: signal.centralPair.target,
+      iceInstanceId: signal.installRoute.projection.sourceCardInstanceId,
+    };
+  }
   if (
     signal.phase === "install_ice" &&
     (signal.installRoute?.disposition === "funding_only" ||
@@ -165,6 +172,13 @@ export function genericDefenseFundingRequirementIsCurrent(
   )
     return false;
   if (signal.phase === "install_ice") {
+    const pair = signal.centralPair;
+    if (
+      pair &&
+      (pair.stateVersion !== context.input.playerView.stateVersion ||
+        pair.target !== context.input.playerView.own.credits + pair.gap)
+    )
+      return false;
     return signal.installRoute?.projection.targetServerId === signal.serverId;
   }
   const reserve = signal.rezReserveNeed;

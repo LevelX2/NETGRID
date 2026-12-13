@@ -369,8 +369,15 @@ Im zweiten Schritt von 2d.5 erreichen die finanzierbaren P3-Einbauten
 vor [HQ und F&E gemeinsam die Zugplanung](corp-strategy-analysis.md#hq-und-fe-in-der-gemeinsamen-zugplanung).
 Die Verteidigung meldet ihre Präferenz für Fort und ICE. Die Zugplanung
 entscheidet zwischen den angebotenen Folgen und bindet das Ergebnis.
-Der Vergleich mit einer Finanzierung oder einem Wertungsfort als
-alternativem Auftrag bleibt offen.
+Der [nächste Ausbau in 2d.5](corp-strategy-analysis.md#geld-für-die-zweite-zentrale-oder-die-wertung)
+ordnet in C2/4 dieselbe Operation der Verteidigung zu. Der frühere
+Unterschied zwischen P3 und der ausgeführten P4-Bindung ist damit
+aufgelöst. Die Suche schützt die zweite Installation gegen einen
+überflüssigen letzten Geldklick. In C1/54 gilt der Zielwechsel der
+Imperialen Garde als Neuplanung. Die Angaben zum früheren Verhalten
+oben beziehen sich auf die Messung vor diesem Ausbau.
+Die gleichzeitige Übergabe der Varianten mehrerer Wertungsforts
+an die gemeinsame Suche bleibt offen.
 
 ## Priorität für den Umbau
 

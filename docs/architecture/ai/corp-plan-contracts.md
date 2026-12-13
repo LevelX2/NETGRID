@@ -1857,6 +1857,27 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+### Gemeinsames Budget für zwei Zentralen
+
+Bei freier P3-Deckung der noch leeren Zentrale ohne eigenen Druck kann
+[Defense](../../../packages/ai/src/corp/defense/corp-defense-domain-signals.ts)
+einen aktuellen Anspruch für die andere, materiell gefährdete Zentrale
+mitführen. Das erfordert eine konkrete unrezzte Kopie mit festem, voll
+belegtem Preis und einen einzeln finanzierbaren, wirksamen Einbau. Der
+zusätzliche Bedarf ergibt sich aus Einbau, Rez, geschützter Reserve und
+dem bereits gebundenen Preis der ersten Zentrale. Die individuellen
+Engine-Projektionen verwenden den tatsächlichen Kontostand. Die gemeinsame
+Rechnung beschreibt die verfügbare Liquidität vor den Runs. Jeder Rez
+wird in seinem eigenen Fenster erneut geprüft.
+
+Nur ein garantierter, frei nutzbarer Ertrag ohne Ziehen, der nach Schulden
+den Fehlbetrag schließt und die Einbauzeit lässt, kann diesen gemeinsamen
+Folgeauftrag tragen. Bei gleicher Dringlichkeit bleibt eine bereits
+finanzierte Alternative vorrangig. Bei zu wenig Zeit oder Guthaben ist ein
+weiterhin möglicher einzelner Einbau kein Nachweis für zwei Stopps.
+Die bestehenden Regeln für akuten Druck, Engine-Zufallsauswahl, HQ-Halt,
+spezielle Zahlungswege und delegierten Wertungsschutz bleiben maßgeblich.
+
 ### Gebundener Installations- und Rezvergleich
 
 Die globale Installationsbewertung liest das vollständige Ausgangsfort mit
@@ -4545,6 +4566,17 @@ Replay mit veralteten StateHashes nachzuladen.
 ## 6. `corp.economy`
 
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
+
+Die [Geldaufträge](../../../packages/ai/src/plans/corp-funding-orders.ts)
+führen beim gemeinsamen Vergleich den garantierten Nettoertrag und
+gegebenenfalls Zielbetrag und Restbedarf. Zur Wertung gehören das
+Projekt, die Agenda, der Ort, der Finanzierungsgrund und die Frist.
+Zur Verteidigung gehören der konkrete Bedarf, ICE-Kopie und Fort.
+Eigenes Einkommen, eine vorbereitete Operation, allgemeiner Geldaufbau
+und ein Restklick bleiben unterscheidbar. Die allgemeine Schwelle
+verspricht keinen bestimmten Einbau. Bei einer mehrzügigen Wertung
+gilt die aktuelle Bindung des Projekts. Aus dem Geldklick allein folgt
+keine dauerhafte Sperre für andere Ausgaben.
 
 [Örtliches Einkommen nach erfolglosen Runs](../card-rules/unsuccessful-run-income.md)
 verwendet denselben Aufbauowner mit vollständigen Installations-/Rezkosten und

@@ -447,7 +447,7 @@ describe("private strategic Corp observation", () => {
       return { held, fresh };
     }
 
-    it("finishes both defenses on time in either order despite the P3/P4 disagreement", () => {
+    it("binds the shared operation to both rez costs and the exact remaining HQ step", () => {
       const { held, fresh } = compare("original");
       expect(held.rows.map((x) => x.hash)).toEqual(
         reference.actionSequence.slice(3, 13).map((x) => x.stateHashAfter),
@@ -457,29 +457,69 @@ describe("private strategic Corp observation", () => {
       expect(first!.domain!.resources.services).toContainEqual(
         expect.objectContaining({
           fort: "hq",
-          actions: [operation!.searched!.actionId],
+          actions: [hq!.actionId],
         }),
       );
-      expect(operation!.searched).toMatchObject({
-        priority: "P3",
-        plan: first!.applied!.plan,
-      });
+      expect(operation!.applied).toEqual(operation!.searched);
       expect(operation!.applied).toMatchObject({
-        priority: "P4",
+        priority: "P3",
         module: "corp.economy",
-        parent: null,
+        parent: first!.applied!.plan,
+        root: "corp.defend_servers",
+        fundingOrder: {
+          kind: "defense",
+          target: 8,
+          gain: 3,
+          remaining: 0,
+          ice: hq!.source,
+          fort: "hq",
+          need: operation!.applied!.need,
+          pair: { fort: "rd", ice: first!.source, credits: 4, gap: 3 },
+          reservation: { requiredClicks: 1, requiredCredits: 8 },
+        },
+        economyLine: { credits: 8, clicks: 1 },
       });
-      expect(operation!.resolution).toMatchObject({ continuation: true });
-      expect(operation!.domain!.binding.current).toBe(
+      expect(operation!.domain!.search.heads).toContainEqual(
+        expect.objectContaining({
+          priority: "P4",
+          parent: null,
+          actionId: operation!.actionId,
+          fundingOrder: expect.objectContaining({ kind: "income", gain: 3 }),
+          searched: false,
+        }),
+      );
+      expect(operation!.resolution).toMatchObject({
+        continuation: false,
+        replan: "higher_priority_plan_available",
+      });
+      expect(operation!.continuation?.evidenceCodes).toContain(
+        "income_now_funds_second_central",
+      );
+      expect(operation!.domain!.binding.previous).toBe(
         first!.domain!.binding.current,
       );
+      expect(operation!.domain!.binding.current).not.toBe(
+        first!.domain!.binding.current,
+      );
+      expect(hq!.domain!.resources.services).toContainEqual(
+        expect.objectContaining({
+          id: operation!.applied!.need,
+          actions: [hq!.actionId],
+        }),
+      );
+      expect(hq!.resolution).toMatchObject({ continuation: true });
+      expect(held.rows[3]!.resolution).toMatchObject({
+        continuation: false,
+        replan: "route_completed",
+      });
       expect(hq!.domain!.binding.predecessor).toBe(
         operation!.domain!.binding.current,
       );
       expect(operation!.action).toBe("play_operation");
       expect(hq!.fort).toBe("hq");
-      expect(fresh.atFour.fort).toBe("hq");
-      expect(fresh.rows[2]!.action).toBe("play_operation");
+      expect(fresh.atFour.applied).toEqual(held.atFour.applied);
+      expect(fresh.atFour.action).toBe("play_operation");
+      expect(fresh.rows[2]!.fort).toBe("hq");
       expect(fresh.rows.slice(2).map((x) => x.hash)).toEqual(
         held.rows.slice(2).map((x) => x.hash),
       );
@@ -487,6 +527,63 @@ describe("private strategic Corp observation", () => {
         held.rows.filter((x) => x.action === "rez_ice").map((x) => x.credits),
       ).toEqual([4, 0]);
       expect(held.rows.some((x) => x.action === "access_card")).toBe(false);
+    });
+
+    it("spends the last click on the second central only when both rez costs fit", () => {
+      const play = (credits: number, clicks: 1 | 2) =>
+        openingLine(cases.get(3)!, cases.get(7)!, {
+          afterFirst: { credits, clicks },
+        });
+      const full = play(8, 1);
+      const short = play(7, 1);
+      expect(full.atFour).toMatchObject({
+        action: "install_card",
+        fort: "hq",
+        applied: { priority: "P3", module: "corp.defend_servers" },
+        resolution: { continuation: false, replan: "urgent_interrupt" },
+      });
+      expect(full.atFour.continuation?.evidenceCodes).toEqual(
+        expect.arrayContaining([
+          "funded_second_central_deadline",
+          "required_credits:8",
+          "remaining_clicks:0",
+        ]),
+      );
+      expect(
+        full.rows.filter((r) => r.action === "rez_ice").map((r) => r.credits),
+      ).toEqual([4, 0]);
+      expect(full.rows.some((r) => r.action === "access_card")).toBe(false);
+      expect(short.atFour).toMatchObject({
+        action: "play_operation",
+        applied: { fundingOrder: { kind: "income" } },
+        resolution: { continuation: true },
+      });
+      expect(
+        full.atFour.domain!.search.heads.some(
+          (h) => h.actionId === short.atFour.actionId,
+        ),
+      ).toBe(true);
+      expect(
+        short.atFour.domain!.search.heads.some(
+          (h) => h.actionId === full.atFour.actionId,
+        ),
+      ).toBe(true);
+      expect(short.rows.filter((r) => r.action === "access_card")).toHaveLength(
+        1,
+      );
+      const waiting = play(8, 2);
+      expect(waiting.atFour.action).toBe("play_operation");
+      expect(waiting.atFour.resolution).toMatchObject({ continuation: true });
+      expect(
+        waiting.rows
+          .filter((r) => r.action === "rez_ice")
+          .map((r) => r.credits),
+      ).toEqual([7, 3]);
+      const missing = play(4, 2);
+      expect(missing.atFour.applied!.fundingOrder?.kind).toBe("income");
+      expect(missing.rows.filter((r) => r.action === "rez_ice")).toHaveLength(
+        1,
+      );
     });
 
     it("recognizes terminal HQ exposure after a legal draw replaces the planned operation", () => {
@@ -724,6 +821,63 @@ describe("private strategic Corp observation", () => {
     ).toBe("unresolved");
   });
 
+  it("closes the score target before switching to general liquidity and later scores that exact agenda", () => {
+    const captures: CorpStrategyBatch[] = [];
+    const result = simulateAiGame({
+      ...config,
+      maxActions: 126,
+      corpStrategyCapture: (value) => captures.push(value),
+    });
+    expect(result.errors).toEqual([]);
+    expect(result.replayOk).toBe(true);
+    const windows = captures[0]!.windows;
+    const at = (index: number) => windows.find((w) => w.index === index)!;
+    const request = at(75).comparison!.winner;
+    expect(request.fundingOrder).toMatchObject({
+      kind: "score",
+      fort: "r1",
+      basis: "score_protection_gap",
+      target: 5,
+      remaining: 1,
+      gain: 1,
+    });
+    const close = at(76).comparison!.winner;
+    expect(close).toMatchObject({
+      rootPlan: request.rootPlan,
+      need: request.need,
+      actionId: request.actionId,
+      fundingOrder: { ...request.fundingOrder, balance: 5, remaining: 0 },
+    });
+    const extra = at(77).comparison!.winner;
+    expect(extra).toMatchObject({
+      root: "corp.economy",
+      parent: null,
+      need: null,
+      actionId: close.actionId,
+      fundingOrder: { kind: "liquidity", target: 9, balance: 6, remaining: 3 },
+    });
+    expect(extra.fundingOrder).not.toHaveProperty("agenda");
+    expect(at(78).features.corpCredits).toBe(6);
+    const order = close.fundingOrder!;
+    if (order.kind !== "score") throw Error("expected_score_funding");
+    const steps = windows
+      .slice(windows.indexOf(at(87)))
+      .map((w) => {
+        const winner = w.comparison!.winner;
+        return w.domain!.resources.steps.find(
+          (s) => s.actionId === winner.actionId,
+        )!;
+      })
+      .filter((s) => s.source === order.agenda);
+    expect(steps.map((s) => s.type)).toEqual([
+      "install_card",
+      ...Array(5).fill("advance_card"),
+      "score_agenda",
+    ]);
+    expect(steps[0]!.fort).toBe(order.fort);
+    expect(captures[0]!.study.corpWin).toBe(1);
+  }, 60000);
+
   it("measures each confirmed credit only once and keeps future observations out of the funding request", () => {
     const credit = batch.creditUses.find((x) => x.index === 18)!;
     expect(credit.before).toMatchObject({ credits: 0, clicks: 3 });
@@ -788,6 +942,44 @@ describe("private strategic Corp observation", () => {
         )!;
         const cash = shared.uses.find((u) => u.owner === "corp.economy")!;
         expect(shared.applied).toBe(shared.searched);
+        const heads = windows.find((w) => w.index === 65)!.domain!.search.heads;
+        const orders = shared.uses.map(
+          (u) => heads.find((h) => h.candidate === u.candidate)!,
+        );
+        expect(
+          orders.every((h) => h.actionId === shared.actionId && h.searched),
+        ).toBe(true);
+        expect(orders.map((h) => h.fundingOrder)).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              kind: "score",
+              agenda: score.agenda,
+              fort: "r1",
+              deadline: "multi_turn",
+              target: 6,
+              remaining: 2,
+              gain: 1,
+            }),
+            expect.objectContaining({
+              kind: "defense",
+              ice: defense.ice,
+              fort: "hq",
+              target: 7,
+              remaining: 3,
+              gain: 1,
+            }),
+            expect.objectContaining({
+              kind: "liquidity",
+              target: 8,
+              remaining: 4,
+              gain: 1,
+            }),
+          ]),
+        );
+        expect(
+          orders.find((h) => h.candidate === shared.applied)!.fundingOrder
+            ?.kind,
+        ).toBe("score");
         expect(score).toMatchObject({
           owner: "corp.score_agenda",
           fort: "r1",
@@ -836,7 +1028,7 @@ describe("private strategic Corp observation", () => {
           type: "install_card",
           fort: "rd",
           source: request.ice,
-          resolution: { continuation: true },
+          resolution: { continuation: false, replan: "material_target_drift" },
         });
         guard.verify(batches[0]!);
         const equal = uses.find((x) => x.index === 78)!;
@@ -849,6 +1041,14 @@ describe("private strategic Corp observation", () => {
         ).toBe("corp.defend_servers");
         expect(equal.next?.resolution?.replan).toBe("route_unavailable");
         const threshold = uses.find((x) => x.index === 79)!;
+        expect(
+          windows.find((w) => w.index === 79)!.comparison!.winner.fundingOrder,
+        ).toMatchObject({
+          kind: "prepare_operation",
+          target: 5,
+          remaining: 0,
+          operation: threshold.next!.source,
+        });
         expect(threshold.uses).toMatchObject([
           { kind: "prepare_immediate_operation", target: 5 },
         ]);

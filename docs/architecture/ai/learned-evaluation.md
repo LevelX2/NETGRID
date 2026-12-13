@@ -1,6 +1,6 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 13.12.2026 · Planung für lokale Versuche · Noch kein Modell im Spielbetrieb
+Stand 14.12.2026 · Planung für lokale Versuche · Noch kein Modell im Spielbetrieb
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
@@ -59,6 +59,8 @@ ist abgeschlossen. Der erste produktive Schritt in 2d.5 schützt den
 [letzten Abwehrklick](corp-strategy-analysis.md#fristprüfung-im-zugplaner).
 Jetzt vergleicht der Zugplaner auch die von der Verteidigung angebotenen
 [Einbauten vor HQ und F&E](corp-strategy-analysis.md#hq-und-fe-in-der-gemeinsamen-zugplanung).
+Die [Finanzierungsaufträge](corp-strategy-analysis.md#geld-für-die-zweite-zentrale-oder-die-wertung)
+trennen Wertung, Zentralenschutz und eigenen Geldaufbau.
 Die neue Messung steht bei 0 von 40 Starts. Vor einer Änderung der
 Gewichtung die Reichweite der Schnittstelle an der unveränderten
 Referenz ermitteln. Die bisherigen acht Partien und
@@ -631,13 +633,23 @@ Die Suche reserviert den Rez und wählt unter den zugelassenen Folgen.
 Mit nur einem Klick ist der erste Ort in der Gegenprobe entscheidend.
 Mit drei Klicks gelingen beide Einbauten und die Finanzierung.
 
-**Als Nächstes** die Finanzierung der zweiten Zentrale als konkreten
-Folgeauftrag mit dem allgemeinen Geldaufbau vergleichen. In C2 kann
-die Operation beide Rez finanzieren. Zu prüfen ist, wann der Geldschritt
-die nächste Installation tatsächlich ermöglicht und wann die Corp
-damit einen dringend benötigten Einbau verdrängt. Den gebundenen
-Zweck, die bereits reservierte Summe und den nachfolgenden Schritt
-bis zum Runner-Zug verfolgen. Die übrigen Kernmodule danach anschließen.
+**Finanzierungsaufträge umgesetzt.** Die gemeinsame Zugplanung vergleicht
+die zugelassenen [Geldzwecke](corp-strategy-analysis.md#geld-für-die-zweite-zentrale-oder-die-wertung)
+mit Ziel, sicherem Nettoertrag und Restbedarf. In C2 wechselt die
+Operation nach dem ersten Einbau von eigenem Einkommen zu konkreter
+Verteidigung. Wenn beide Rez bereits bezahlt werden können und der
+Einbau sonst ausfiele, verdrängt dieser eine allgemeine Geldaktion.
+Die Wertungsfinanzierung endet bei ihrer aktuellen Schwelle. Allgemeine
+Liquidität erteilt keinen Auftrag zum Einbau. Für die Imperiale Garde
+ist die Wahl eines anderen Forts nach dem Geldklick eine Neuplanung.
+
+**Als Nächstes** die Angebote der Wertung und des Wertungsforts für
+dieselbe Agenda vor der lokalen Auswahl an die gemeinsame Suche geben.
+Mit den beiden Forts aus 2d.4 anfangen. Die günstige sofortige Wertung
+und die stärkere spätere Absicherung müssen ihre eigenen Kosten und Fristen
+behalten. Den Gegenfall mit weiterhin legalem teurerem ICE aus 2d.6
+an derselben Stelle prüfen. Die bisherige Reihenfolge der Pflichten
+und die Grenzen der verfügbaren Engine-Projektionen bleiben erhalten.
 
 Über bestehende Planinstanz, Bedarf, Meilenstein und Bindung das Ziel,
 die zugesagte Wirkung, den zulässigen Aufwand, geschützte Reserven,
@@ -1023,6 +1035,9 @@ aus Runner-Sicht neu entworfen werden.
   `data/local/learned-evaluation/phase-2d5-corp-zentralen-20261213/Stand.md`
   mit 19 kontrollierten Verläufen, den vier technischen Starts und
   der Wiederholung der Bindungsprüfung.
+- **Finanzierung in 2d.5** unter
+  `data/local/learned-evaluation/phase-2d5-corp-finanzierung-20261214/Stand.md`
+  mit vier technischen Starts und 16 Zeit- und Budgetvarianten pro Fassung.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.
