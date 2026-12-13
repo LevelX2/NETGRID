@@ -241,7 +241,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                       onActionContextSelect={noop}
                       activeRunTargetIds={["rd"]}
                       activeRunIceId="rd-1"
-                      viewedApproachIceId={null}
+                      viewedApproachIceId="rd-1"
                       viewedInstalledExposeCardId={null}
                       exposedCardHighlightIds={new Set()}
                       showRunActions
@@ -314,24 +314,29 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   }
   const row = page.locator(".fortScroller");
   await expect(row.locator("article")).toHaveCount(9);
-  const checkIceNumbers = async () => {
+  const checkIceNumbers = async (scale = 1) => {
     const positions = await row.locator(".iceCardSlot").evaluateAll((slots) =>
       slots.map((slot) => {
         const card = slot.querySelector(".card")!.getBoundingClientRect();
         const badge = slot
           .querySelector(".cardPositionBadge")!
           .getBoundingClientRect();
+        const eye = slot
+          .querySelector(".cardViewMarker")
+          ?.getBoundingClientRect();
         return {
-          left: badge.left - card.left,
-          centerOffset:
-            badge.top + badge.height / 2 - (card.top + card.height / 2),
+          top: card.top - badge.top,
+          right: badge.right - card.right,
+          eyeGap: eye && eye.top - badge.bottom,
         };
       }),
     );
-    expect(positions.length).toBeGreaterThan(0);
+    expect(positions.filter((p) => p.eyeGap !== undefined)).toHaveLength(1);
     for (const position of positions) {
-      expect(position.left).toBeLessThan(0);
-      expect(position.centerOffset).toBeCloseTo(0, 0);
+      expect(position.top).toBeCloseTo(5 * scale, 0);
+      expect(position.right).toBeCloseTo(5 * scale, 0);
+      if (position.eyeGap !== undefined)
+        expect(position.eyeGap).toBeGreaterThan(0);
     }
   };
   const checkFortAlignment = async (side: "runner" | "corp") => {
@@ -380,7 +385,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
           ),
       )
       .toBe(scale);
-    await checkIceNumbers();
+    await checkIceNumbers(scale);
     await expect(chooser).toHaveCount(width === 1100 ? 1 : 0);
   }
   await fit.click();
