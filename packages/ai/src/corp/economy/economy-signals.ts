@@ -46,6 +46,7 @@ import { corpEconomyPriorityClass } from "./economy-plan-module";
 import {
   corpRepeatableActionIncomeProfile,
   corpSourceTrashActionIncomeProfile,
+  corpScoredActionIncomeProfile,
 } from "./repeatable-income-profile";
 
 import {
@@ -1328,8 +1329,10 @@ export function corpVisibleCardEconomyWithdrawals(
     const sourceTrashProfile =
       corpSourceTrashActionIncomeProfile(sourceDefinitionId);
     const repeatableProfile = [
-      corpRepeatableActionIncomeProfile(sourceDefinitionId),
-      sourceTrashProfile,
+      sourceZone === "score_area"
+        ? corpScoredActionIncomeProfile(sourceDefinitionId)
+        : corpRepeatableActionIncomeProfile(sourceDefinitionId),
+      sourceZone === "installed_root" ? sourceTrashProfile : undefined,
     ].find(
       (profile) =>
         profile !== undefined &&
@@ -1337,7 +1340,10 @@ export function corpVisibleCardEconomyWithdrawals(
     );
     const repeatablePayout =
       repeatableProfile &&
-      sourceZone === "installed_root" &&
+      (sourceZone === "installed_root" ||
+        (sourceZone === "score_area" &&
+          projection?.clickCost === repeatableProfile.actions &&
+          projection.creditCost === 0)) &&
       sourceCard?.rezzed === true &&
       sourceCard.maintenance !== true &&
       action?.type === "activated_card_ability" &&

@@ -10,12 +10,13 @@ import { currentCorpPlaybook } from "../../corp-deck-playbook";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import {
   cheapestAgendaSearchStop,
+  searchForFastAdvance,
   runnerHasNoVisibleBreakerPreparation,
 } from "../score/score-start-draw-need";
 import type { CorpHandManagementSignal } from "./hand-management-types";
 
-// Score identifies the vacant fort. Hand may spend one draw action while
-// Defense still sees a funded stop. Nothing beyond the observation is promised.
+// Score supplies a funded fort or a reviewed race for a quick score.
+// Hand admits at most one search and replans after seeing the result.
 export function agendaSearchSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -30,8 +31,8 @@ export function agendaSearchSignals(
     return [];
   const central = corpFundedCentralProtectionReserve(input);
   const window = cheapestAgendaSearchStop(input, central);
-  if (!window) return [];
-  const { serverId, rez } = window;
+  if (!window && (own.clicks < 3 || !searchForFastAdvance(input))) return [];
+  const race = window === undefined;
   const events = input.eventTail ?? [];
   const last = latestCorpMandatoryDrawIndex(input);
   if (
@@ -49,9 +50,13 @@ export function agendaSearchSignals(
   )
     return [];
   const spendable =
-    own.credits - (own.installRezOnlyCredits ?? 0) - central - rez;
-  if (spendable < 1) return [];
+    own.credits -
+    (own.installRezOnlyCredits ?? 0) -
+    central -
+    (window?.rez ?? 0);
+  if (!race && spendable < 1) return [];
   const singleDrawOnly =
+    race ||
     own.gripOrHq.length > own.maxHandSize ||
     !runnerHasNoVisibleBreakerPreparation(input);
   const tempo =
@@ -71,7 +76,7 @@ export function agendaSearchSignals(
       (singleDrawOnly &&
         (candidate.actionType !== "draw_card" || q.cardsDrawn !== 1)) ||
       cost === undefined ||
-      cost >= spendable ||
+      (race ? cost !== 0 : cost >= spendable) ||
       q.clickCost !== 1 ||
       q.netDeckConsumption !== q.cardsDrawn ||
       q.hqCardsRecycledBeforeDrawCount ||
@@ -106,7 +111,7 @@ export function agendaSearchSignals(
     return [
       {
         phase: "search_agenda",
-        handPlanId: `search-agenda:${serverId}:${candidate.actionId}`,
+        handPlanId: `search-agenda:${window?.serverId ?? "fast-advance"}:${candidate.actionId}`,
         actionIds: [candidate.actionId],
         exactActionRoute: true,
         ...(candidate.sourceCardInstanceId
@@ -117,8 +122,12 @@ export function agendaSearchSignals(
         maximumHandSize: own.maxHandSize,
         priorityClass: "P5",
         value: q.cardsDrawn * 10 - cost + (tempo ? 10 : 0),
-        concretePurposeCode: `Search for an agenda for ${serverId} once and replan after the draw.`,
-        evidenceCode: `corp_search_agenda_for_funded_remote:${serverId}`,
+        concretePurposeCode: race
+          ? "Search once for a short agenda or counter transfer after free passage."
+          : `Search for an agenda for ${window.serverId} once and replan after the draw.`,
+        evidenceCode: race
+          ? "corp_search_fast_advance_after_free_pass"
+          : `corp_search_agenda_for_funded_remote:${window.serverId}`,
       },
     ];
   });

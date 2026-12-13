@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { corpScoredActionIncomeProfile } from "./corp/economy/repeatable-income-profile";
 import { decisionDerivedValue } from "./decision-derived-cache";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDeckStrategyDeckSnapshot } from "./deck-strategy-snapshot";
@@ -17,6 +18,7 @@ type Preferences = {
   exposedBankLimit: number;
   avoidUnfundedDiscard: boolean;
   preferFourAdvanceWindow?: true;
+  raceAfterFreePass?: true;
 };
 const reviewed: Readonly<Record<string, Preferences>> = {
   standard_corp_geplanter_verschleiss: {
@@ -32,6 +34,7 @@ const reviewed: Readonly<Record<string, Preferences>> = {
     version: "1.0.0",
     sourceHash: "standard-deck:bc253f75",
     opening: "protected_score",
+    raceAfterFreePass: true,
     economyAgendaFirst: true,
     exposedBankLimit: 2,
     avoidUnfundedDiscard: true,
@@ -82,27 +85,10 @@ function reviewedPreferences(deck: AiDeckStrategyDeckSnapshot) {
   return hash === policy.sourceHash ? policy : undefined;
 }
 
+// The contract budget counts one extra credit from a two-action payout.
 function repeatableIncome(definitionId: number) {
-  const abilities = planningCardByDefinitionId(definitionId)?.engine.abilities;
-  return abilities?.some((a) => {
-    if (
-      a.kind !== "activated" ||
-      a.timing !== "corp_main" ||
-      a.condition !== undefined ||
-      a.costs.length !== 1 ||
-      a.effects.length !== 1
-    )
-      return false;
-    const cost = a.costs[0],
-      effect = a.effects[0];
-    return (
-      cost?.kind === "action" &&
-      cost.amount === 2 &&
-      effect?.kind === "gain_credits" &&
-      effect.recipient === "controller" &&
-      effect.amount === 3
-    );
-  });
+  const income = corpScoredActionIncomeProfile(definitionId);
+  return income?.actions === 2 && income.credits === 3;
 }
 
 export function scoredIncomeAvailable(input: AiDecisionInput) {
@@ -203,6 +189,8 @@ export function buildCorpDeckPlaybook(
     counts,
     financed,
     banking,
+    raceAfterFreePass:
+      preference?.raceAfterFreePass === true && financed && banking,
     preferFourAdvanceWindow:
       preference?.preferFourAdvanceWindow === true &&
       counts.fourAdvanceAgendas > 0 &&
