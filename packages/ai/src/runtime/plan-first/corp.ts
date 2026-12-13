@@ -484,7 +484,11 @@ function buildCorpDomain(
     ambushes,
     availableRemoteRezCredits: corpAvailableRemoteRezCredits(input),
   });
-  const agendaSearch = agendaSearchSignals(input, candidates);
+  const agendaSearch = agendaSearchSignals(
+    input,
+    candidates,
+    centralDefenseAllocation,
+  );
   let { defenseNeeds } = buildCorpDefenseNeeds({
     input,
     financedSearch: agendaSearch?.financedSearch === true,

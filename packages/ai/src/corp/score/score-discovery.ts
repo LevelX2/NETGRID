@@ -1,4 +1,8 @@
-import { reusableScoreFort, termBudget } from "../../corp-deck-playbook";
+import {
+  reusableScoreFort,
+  vacantLeasedFort,
+  termBudget,
+} from "../../corp-deck-playbook";
 import { uniqueScoreProjects } from "./score-project-reduction";
 import {
   corpScoreProjectHasCurrentProtectionRequote,
@@ -635,7 +639,9 @@ export function reconcileCorpScoreProjects({
     if (
       project.phase !== "install_counter_bank" ||
       !server ||
-      !reusableScoreFort(input, server)
+      !(ownAgendas
+        ? vacantLeasedFort(input, server)
+        : reusableScoreFort(input, server))
     )
       return true;
     // Keep a secure bank slot vacant while the lease is covered and we

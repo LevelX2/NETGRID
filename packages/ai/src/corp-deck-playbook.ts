@@ -235,9 +235,13 @@ export function currentCorpPlaybook(input: AiDecisionInput) {
 }
 // A paid, vacant score fort is a limited resource after a score.
 export function reusableScoreFort(input: AiDecisionInput, serverId: string) {
-  const { own, servers } = input.playerView;
   return (
-    own.agendaPoints > 0 &&
+    input.playerView.own.agendaPoints > 0 && vacantLeasedFort(input, serverId)
+  );
+}
+export function vacantLeasedFort(input: AiDecisionInput, serverId: string) {
+  const { servers } = input.playerView;
+  return (
     currentCorpPlaybook(input)?.reuseFinancedFort === true &&
     servers.some(
       (s) =>

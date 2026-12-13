@@ -12,10 +12,12 @@ import {
   cheapestAgendaSearchStop,
   searchForFastAdvance,
   searchForOpeningAgenda,
+  searchForStagedScore,
   searchAfterScore,
   hasAgendaSearchMaterial,
   runnerHasNoVisibleBreakerPreparation,
 } from "../score/score-start-draw-need";
+import type { CorpCentralDefenseAllocation } from "../defense/corp-central-defense-allocation";
 import { spareSearchBeforeInstallments } from "../defense/central-installment-budget";
 import {
   hasPreparedTransferForSearch,
@@ -44,6 +46,7 @@ function drewThenSavedLastTurn(input: AiDecisionInput, last: number) {
 export function agendaSearchSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
+  allocation: CorpCentralDefenseAllocation | undefined,
 ) {
   const { own, timingPoint, corpMandatoryGrossDrawCount } = input.playerView;
   if (
@@ -58,9 +61,18 @@ export function agendaSearchSignals(
   const reuse =
     window?.rez === 0 && searchAfterScore(input, window.serverId, central);
   const opening = !window && searchForOpeningAgenda(input, central);
+  const staged =
+    !window && !opening
+      ? searchForStagedScore(input, central, allocation)
+      : undefined;
   const race =
-    !window && !opening && own.clicks >= 3 && searchForFastAdvance(input);
+    !window &&
+    !opening &&
+    !staged &&
+    own.clicks >= 3 &&
+    searchForFastAdvance(input);
   const transfer =
+    !staged &&
     !window &&
     !opening &&
     !race &&
@@ -68,6 +80,7 @@ export function agendaSearchSignals(
     hasAgendaSearchMaterial(input) &&
     hasFundedTransferSetup(input, candidates, central);
   const prepared =
+    !staged &&
     !window &&
     !race &&
     !opening &&
@@ -76,7 +89,7 @@ export function agendaSearchSignals(
     spareSearchBeforeInstallments(input) &&
     hasAgendaSearchMaterial(input) &&
     hasPreparedTransferForSearch(input);
-  if (!window && !race && !opening && !transfer && !prepared) return;
+  if (!window && !staged && !race && !opening && !transfer && !prepared) return;
   const events = input.eventTail ?? [];
   const last = latestCorpMandatoryDrawIndex(input);
   if (
@@ -97,6 +110,7 @@ export function agendaSearchSignals(
   // Keep the normal search available, but do not defer central defense
   // twice in a row without rebuilding any development reserve.
   const financedSearch =
+    staged !== undefined ||
     opening ||
     transfer ||
     (reuse &&
@@ -168,7 +182,7 @@ export function agendaSearchSignals(
       return [
         {
           phase: "search_agenda",
-          handPlanId: `search-agenda:${window?.serverId ?? (opening ? "financed-opening" : transfer ? "funded-transfer" : prepared ? "prepared-transfer" : "fast-advance")}:${candidate.actionId}`,
+          handPlanId: `search-agenda:${window?.serverId ?? staged ?? (opening ? "financed-opening" : transfer ? "funded-transfer" : prepared ? "prepared-transfer" : "fast-advance")}:${candidate.actionId}`,
           actionIds: [candidate.actionId],
           exactActionRoute: true,
           ...(candidate.sourceCardInstanceId
@@ -179,24 +193,28 @@ export function agendaSearchSignals(
           maximumHandSize: own.maxHandSize,
           priorityClass: "P5",
           value: q.cardsDrawn * 10 - cost + (tempo ? 10 : 0),
-          concretePurposeCode: window
-            ? `Search for an agenda for ${window.serverId} once and replan after the draw.`
-            : opening
-              ? "Search once for an agenda while the first ICE and contract are funded."
-              : transfer
-                ? "Search once for a short agenda with a funded counter source in HQ."
-                : prepared
-                  ? "Search once for an agenda with an installed counter source before installments."
-                  : "Search once for a short agenda or counter transfer after free passage.",
-          evidenceCode: window
-            ? `corp_search_agenda_for_funded_remote:${window.serverId}`
-            : opening
-              ? "corp_search_agenda_for_financed_opening"
-              : transfer
-                ? "corp_search_agenda_for_funded_transfer"
-                : prepared
-                  ? "corp_search_agenda_for_prepared_transfer"
-                  : "corp_search_fast_advance_after_free_pass",
+          concretePurposeCode: staged
+            ? `Search once for an agenda before financing ${staged} and recheck the contract after the draw.`
+            : window
+              ? `Search for an agenda for ${window.serverId} once and replan after the draw.`
+              : opening
+                ? "Search once for an agenda while the first ICE and contract are funded."
+                : transfer
+                  ? "Search once for a short agenda with a funded counter source in HQ."
+                  : prepared
+                    ? "Search once for an agenda with an installed counter source before installments."
+                    : "Search once for a short agenda or counter transfer after free passage.",
+          evidenceCode: staged
+            ? `corp_search_agenda_for_staged_lease:${staged}`
+            : window
+              ? `corp_search_agenda_for_funded_remote:${window.serverId}`
+              : opening
+                ? "corp_search_agenda_for_financed_opening"
+                : transfer
+                  ? "corp_search_agenda_for_funded_transfer"
+                  : prepared
+                    ? "corp_search_agenda_for_prepared_transfer"
+                    : "corp_search_fast_advance_after_free_pass",
         },
       ];
     },
