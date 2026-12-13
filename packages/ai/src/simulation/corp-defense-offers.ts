@@ -79,6 +79,8 @@ export function defenseOffers(d: CorpOfferDomain) {
       throw Error("corp_offers:service_binding");
     const step = offerStep(d, actionId);
     const cut = selection && selection !== "examined" ? selection : null;
+    const failure =
+      budget?.knowledge === "unknown" ? budget.quoteFailure : null;
     rows.push({
       binding: {
         project,
@@ -142,30 +144,35 @@ export function defenseOffers(d: CorpOfferDomain) {
       },
       trace: {
         stage,
+        ...(failure ? { quoteFailure: failure } : {}),
         outcome: service
           ? "retained"
           : cut ||
               (stage === "central_scan" && dropped) ||
               detail === "effect_missing"
             ? "removed"
-            : !b || (stage === "central_scan" && detail === "productive")
-              ? "unresolved"
-              : "removed",
+            : failure
+              ? "uncertified"
+              : !b || (stage === "central_scan" && detail === "productive")
+                ? "unresolved"
+                : "removed",
         reason:
           service?.kind ??
           cut ??
           (stage === "central_scan" ? dropped?.reason : undefined) ??
           (budget?.knowledge === "unknown"
             ? budget.reason
-            : stage === "central_scan" && detail === "productive"
-              ? "central_selection_unconfirmed"
-              : stage === "protection_scan" &&
-                  b?.funded &&
-                  b.effect === "satisfied"
-                ? chosen
-                  ? "support_replaced"
-                  : "not_in_productive_routes"
-                : detail),
+            : stage === "protection_scan" && b?.effect === "no_progress"
+              ? "no_progress"
+              : stage === "central_scan" && detail === "productive"
+                ? "central_selection_unconfirmed"
+                : stage === "protection_scan" &&
+                    b?.funded &&
+                    b.effect === "satisfied"
+                  ? chosen
+                    ? "support_replaced"
+                    : "not_in_productive_routes"
+                  : detail),
       },
     });
   }

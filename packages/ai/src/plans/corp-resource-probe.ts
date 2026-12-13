@@ -17,7 +17,11 @@ import type { CorpScoreProjectSignal } from "./corp-score-contracts";
 // projection, supplies an offer, or reconstructs a cost from later play.
 function protectionBudget(p: CorpFundedIceInstallRouteProjection) {
   if (p.knowledge === "unknown")
-    return { knowledge: p.knowledge, reason: p.unknownReason };
+    return {
+      knowledge: p.knowledge,
+      reason: p.unknownReason,
+      quoteFailure: p.quoteFailure ?? null,
+    };
   return {
     knowledge: p.knowledge,
     effect: p.effect,
@@ -75,6 +79,10 @@ export function fundingClaims(needs: readonly CorpEconomyNeedSignal[]) {
               null),
         restricted: !!parent?.restrictedCreditFunding,
         status: r?.status ?? null,
+        missedDeadline:
+          r?.evidence.includes(
+            "corp_score_funding_hard_deadline_unreachable",
+          ) === true,
         head: r?.headActionId ?? null,
         progress: r?.fundingProgress ? { ...r.fundingProgress } : null,
       },

@@ -538,6 +538,7 @@ export function prepareCorpTurnPlanner(params: {
             headRecords,
             search,
             input.playerView.stateVersion,
+            offers,
           );
         observeCorpAgendaSearch({
           probe: params.agendaProbe,

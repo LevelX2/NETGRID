@@ -45,8 +45,11 @@ Absicht, dem beobachteten Runner und dem ausgeführten Plan. Die ersten
 sind belegt. Die Häufigkeit frei beeinflussbarer Entscheidungen bleibt offen.
 Der erste Vertrag für 2d.1 ist im Simulator erprobt. Die
 [Untersuchung aller zehn Corp-Module](corp-plan-decisions.md) aus 2d.2
-ist abgeschlossen. In 2d.3 erfasst der Simulator erstmals die Angebote
-der vier Kernmodule zusammen. Die neue Messung steht bei 0 von 40
+ist abgeschlossen. 2d.3 ist für die vier Kernmodule abgeschlossen.
+Der Simulator unterscheidet die beiden möglichen Wertungsorte und
+weist die Gründe für die 126 zuvor ungeklärten Einträge aus. In 2d.4
+folgt der Vergleich ganzer Folgen samt Kosten im nächsten Zug.
+Die neue Messung steht bei 0 von 40
 Starts. Vor einer Verhaltensänderung die Reichweite der Schnittstelle
 an der unveränderten Referenz ermitteln. Die bisherigen acht Partien und
 die vier technischen Startfolgen aus 2c bleiben getrennt. 9–40 ruhen.
@@ -455,10 +458,10 @@ Varianten mit unterschiedlichen Folgen erhalten. Keine pauschale Grenze
 von einem Vorschlag pro Modul. Die [Regeln zur Dominanz](turn-campaign-planner.md#28-dominanz)
 gelten auch für gleich aussehende erste Aktionen.
 
-**Erster umgesetzter Umfang.** Der [Vertrag für Planangebote](../../../packages/ai/src/simulation/corp-plan-offer-contract.ts)
+**Umgesetzter Umfang.** Der [Vertrag für Planangebote](../../../packages/ai/src/simulation/corp-plan-offer-contract.ts)
 und die [Zusammenführung im Simulator](../../../packages/ai/src/simulation/corp-plan-offers.ts)
 liefern in `corp-strategy-v4` pro beobachtetem Planungsfenster
-`corp-plan-offers-v1`. Der bestehende Planer entscheidet unverändert.
+`corp-plan-offers-v2`. Der bestehende Planer entscheidet unverändert.
 Die Module melden ihre Alternativen zu unterschiedlichen Zeitpunkten.
 Die Erfassung unterscheidet frühe Vorschläge, später ergänzte Aufträge,
 lokale Vorauswahl und tatsächlich ausgeführte Schritte.
@@ -495,14 +498,40 @@ waren zwei Wertungsprojekte mit derselben ICE-Kopie finanzierbar.
 Die Verteidigung beendete die normale Auswahl nach dem ersten Auftrag.
 Beide Projekte bleiben samt Grund für die Begrenzung nachvollziehbar.
 
-**Offen in 2d.3.** Die Kosten und die Frist zweier gleichzeitig nutzbarer
-Wertungsorte an derselben Agenda nachweisen und die bestehende Bindung
-als Gegenfall prüfen. Die Gründe offener Ausschlüsse vor einer Nutzung
-als Bewertungsbeispiele am jeweiligen Modul klären. Die Erfassung vereint
-auch Fälle mit unterschiedlichen Prioritäten. Eine freie Wahl ist gesondert
-zu belegen.
+**Zwei gleichzeitig nutzbare Forts.** Im [Engine-Test](../../../packages/ai/src/simulation/corp-two-scoring-sites.native.test.ts)
+wurde das aktive Stadtnetz Washington, D.C. zwischen zwei geschützten
+Forts getauscht. Beide legalen Wege derselben Agenda wurden bis zur
+Wertung ausgeführt. Die Summe zählt ab der Installation. Bei einer
+Fortsetzung im Folgezug passte der Runner und die Corp zog ihre
+Pflichtkarte. Die Ergebnisse setzen diesen Verlauf voraus.
+
+| Agenda | Mit Stadtnetz | Ohne Stadtnetz | Entscheidung |
+| --- | --- | --- | --- |
+| Personalabbau | 3 Klicks, 2 Credits, sofort | 4 Klicks, 3 Credits, nächster Zug | Die P3-Pflicht zur sofortigen Wertung schließt den längeren Weg aus. |
+| Netwatch-Einsatzzentrale | 5 Klicks, 4 Credits, nächster Zug | 6 Klicks, 5 Credits, nächster Zug | Beide P4-Wege erreichen die Suche. Die KI wählt in beiden Anordnungen `r1`. |
+
+Eine frühere Wertung in `r2` hält die Ortsbindung des Fortmoduls auf
+`r2`. Ohne diese Erinnerung erhält `r1` den Platz nach Serverreihenfolge.
+In beiden Fällen kann der Planer die neue Agenda im anderen Fort
+installieren. Die [Auswertung der beiden Entscheidungen](corp-strategy-analysis.md#vergleich-zweier-wertungsforts)
+trennt die passive Platzwahl von der konkreten Wertung.
+
+**Ausschlüsse geklärt.** Bei erneuter Prüfung aller 1.180 Einträge
+blieben die 480 Aktionen und vier Endhashes gleich. Die 126 zuvor
+offenen Einträge verteilen sich auf 67 wartende Vorhaben, fünf lokal
+verdrängte Varianten und 54 ICE-Wege ohne belastbaren Nachweis.
+Die [Aufschlüsselung](corp-strategy-analysis.md#gründe-der-ausschlüsse)
+erklärt die Entscheidungen im beobachteten Bestand. Die fehlenden
+Schutznachweise bleiben offen für die fachliche Modellierung. Aus diesen
+Fällen lässt sich keine Präferenz für ein Training ableiten.
 
 #### 2d.4. Einzelwege und Kombinationen
+
+Die Netwatch-Einsatzzentrale als Kontrolle für Folgekosten verwenden.
+Beide Wege enden vor der Runner-Reaktion mit gleichen Mitteln. Im
+Folgezug lässt der günstigere Weg einen Klick und einen Credit mehr
+übrig. Diese Differenz vor der Auswahl ausweisen und bei veränderter
+Lage nach der Runner-Reaktion neu prüfen. Die P3-Gegenprobe erhalten.
 
 Den vorhandenen Planer eine günstige Verteidigung mit anschließender
 Wertung gegen einen stärkeren Schutz mit vertagter Wertung prüfen lassen.
@@ -868,7 +897,9 @@ aus Runner-Sicht neu entworfen werden.
   `module.cjs`, `module.json` und `details.json`.
 - **Gegenprobe aus 2d.3** im Hauptcheckout unter
   `data/local/learned-evaluation/phase-2d3-corp-angebote-20261213/Stand.md`
-  mit `pruefung.cjs` und `messung.json`.
+  mit `pruefung.cjs` und `messung.json`. Der Abschluss steht unter
+  `data/local/learned-evaluation/phase-2d3-corp-abschluss-20261213/Stand.md`
+  mit dem Einzelabgleich in `ausgang.json` und `abschluss.json`.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.
