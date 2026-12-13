@@ -22,7 +22,7 @@ import type {
   DeckCapabilityProfile,
 } from "../../deck-capabilities";
 import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input-types";
 import { AI_HINTS_BY_CARD, RUNTIME_CARDS } from "../../ai-hints";
 import { randomBreakOrDamageRiskProfileForDefinitionId } from "../../actions/risk-action-projection";
 import { persistentDevelopmentActionProjection } from "../../actions/persistent-development-action";
@@ -46,6 +46,7 @@ import {
   runnerHintProvidesNonNoisyBreakerCredits,
   runnerHintProvidesSearch,
   runnerHintProvidesTopTrashRecovery,
+  runnerProgramReserveProfile,
 } from "../../runner-canonical-hint-semantics";
 import type {
   BreakerVariantAssessment,
@@ -258,6 +259,7 @@ export function persistentFunctionalProfileForCard(
     !runnerEffectsHaveOnlySearchOutput(hint?.effects) &&
     (reactiveOutputs === undefined || reactiveOutputs.economy);
   const economicFunctions = persistentEconomicFunctions(hint);
+  const reserve = runnerProgramReserveProfile(hint);
   const bankTool =
     !runOnlyEconomyPool &&
     !tagClearCreditPool &&
@@ -344,6 +346,7 @@ export function persistentFunctionalProfileForCard(
     !runnerHandTextHasTemporaryCounterSignal(text);
   const functionalCoverage = sortedUnique([
     ...(persistentEngine.coverage ? [persistentEngine.coverage] : []),
+    ...(reserve ? [`program_reserve:${reserve.server}`] : []),
     ...breakerCoverage.map((coverage) => `breaker:${coverage}`),
     ...nonAdditiveUtilityFamilies,
     ...runnerTraceDefenseFunctionalCoverage(hint?.effects),

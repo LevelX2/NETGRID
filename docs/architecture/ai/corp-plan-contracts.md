@@ -76,6 +76,21 @@ abgeleitet. Die automatische Profilanalyse bleibt für jede Liste erhalten.
   neue Gewicht eins. Die Engine zieht im TurnPlan-Zufallsstrom, die
   folgende Beobachtung erfordert eine neue Planung.
 
+Für Wartungsfenster prüft `deck-tactics.ts` dieselbe Listenbindung und
+zählt die passenden Fähigkeiten im Planungskatalog. Bei „Noch eine Tür“
+erhält eine Reserveagenda mit ICE in den Archiven einen kleinen Vorteil
+bei der Auswahl. Die Verteidigung bevorzugt das Wertungsfort nur bei
+positivem, bezahlbarem Schutzgewinn. Ein Würfelbonus für die Korp zählt
+für sich genommen nicht als Zugriffsstopp. Die Reservevorschau berücksichtigt
+automatisch verwendete ICE-Credits und endet vor offenen Zahlungswahlen.
+
+Bei „Zoll oder Zunder“ kann ein öffentlicher Run im vorigen Runnerzug eine
+finanzierte Falle mit sichtbarem Ziel aufwerten. Für eine noch unbekannte
+wirksame Falle stuft die Ökonomie das freiwillige Rezzen zur Auszahlung
+zurück, sofern keine Wertungsfinanzierung fehlt und der zentrale Schutz
+bezahlbar bleibt. Die KI prüft Ziel, Wissen und Budget im nächsten Fenster
+erneut. Die Auszahlung bleibt verfügbar.
+
 - `corp.defend_servers` darf ein einzelnes ICE für eine konkrete
   Agenda vorbereiten, wenn das ICE laut Engine-Projektion den sichtbaren
   Runner-Aufbau stoppt. Die KI prüft die Operation nach der Installation
@@ -2479,6 +2494,18 @@ Verfügbarkeit, Zone, Zustand, Leerungs-/Zahlungspolitik, Betrag und Version.
 prüft beide Leser mit unabhängigen Parameterkombinationen, automatischem
 Nullbeitrag und fehlenden oder ungültigen Feldern. Die bestehenden nativen
 Modus-/Folgequote- und Rez-Zahlungsprüfungen bleiben ergänzende Consumer-Nachweise.
+
+### ICE aus dem Archiv als Option nach einer Wertung
+
+Bei `score_prepare` vergleicht Defense für jedes Ersatzteil die erreichbaren
+Forts. Bei einer kostenlosen Einlagerung zählt der finanzierbare Schutzgewinn
+im Verhältnis zu den bedingten späteren Kosten. Im Fenster `turn_install`
+bewertet Defense den aktuellen Einbau und den separaten Rez erneut. In beiden
+Fenstern darf die Analyse identische inaktive ICE-Schichten auf beiden Seiten
+des Vergleichs inaktiv lassen, wenn genau eine aktive äußere Schicht hinzukommt.
+Alle aktiven Empfänger verwenden die neu berechneten Engine-Werte. Bei
+unbekannter Wirkung entsteht kein Schutzgewinn. Bezahlte Vorbereitung und
+Intervention im laufenden Run behalten ihre eigenen Kosten- und Pfadprüfungen.
 
 ### Schutzbewertung wertungsbedingter ICE-Nachinstallation
 

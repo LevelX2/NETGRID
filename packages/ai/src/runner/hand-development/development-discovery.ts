@@ -1,3 +1,4 @@
+import { currentRunnerReserveTradePreparation } from "../../actions/runner-reserve-trade-facts";
 import {
   assessReserveTradeSource,
   runnerReserveTradePreparations,
@@ -133,7 +134,9 @@ export function buildRunnerCardDevelopmentSignals({
     (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
   );
   const specialistOwnedActionIds = new Set([
-    ...reserveTrades.flatMap((signal) => signal.actionIds),
+    ...input.legalActions
+      .filter((action) => currentRunnerReserveTradePreparation(input, action))
+      .map((action) => action.actionId),
     ...sparePartMemory.flatMap((signal) => signal.actionIds),
     ...programSwaps.flatMap((signal) => signal.actionIds),
     ...creditBanks.flatMap((signal) => [

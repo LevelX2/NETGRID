@@ -1,3 +1,4 @@
+import { deckTactic } from "../../deck-tactics";
 import {
   CORP_FORT_RUN_ICE_RESERVE_KIND,
   readCorpSuccessfulRunInterventionSource,
@@ -131,17 +132,33 @@ function payoff(
   t: CorpIceReserveQuote["targets"][number],
 ) {
   if (!t.complete) return 0;
+  const store = q.context === "score_prepare";
   const benefit = assessCorpBoardProtectionDelta(
     input,
     t.before,
     t.after,
     t.serverId,
-    q.context === "resolve" ? { before: -1, after: 0 } : undefined,
+    q.context === "resolve"
+      ? { before: -1, after: 0 }
+      : store || q.context === "turn_install"
+        ? "reserve_outer_layer"
+        : undefined,
   );
   const expense = t.currentCredits + t.conditionalCredits;
-  return benefit.known && expense <= input.playerView.own.credits
-    ? Math.max(0, benefit.gain - expense * 10)
-    : 0;
+  if (!benefit.known || expense > input.playerView.own.credits) return 0;
+  // A free stock choice creates an option. It neither pays nor forces the
+  // quoted later install and rez. Prefer the less expensive equal benefit.
+  const net =
+    store && t.currentCredits === 0 && q.currentClicks === 0
+      ? benefit.gain / (1 + t.conditionalCredits)
+      : Math.max(0, benefit.gain - expense * 10);
+  if (!net || deckTactic(input) !== "ice_reserve") return net;
+  // Only rank positive, affordable alternatives. No stock or protection is
+  // credited to the remote until the actual later window.
+  const scoringFort = input.playerView.servers
+    .find((s) => s.id === t.serverId)
+    ?.root.some((c) => c.known && c.type === "agenda");
+  return scoringFort ? net * 1.25 : net;
 }
 
 /** Resources and defensive value belong to Defense, including funded refusal. */
@@ -301,7 +318,9 @@ export function corpIceReserveChoiceSignal(
     evidenceCode:
       !f.selectedOptionIds.length || f.selectedOptionIds[0] === "decline"
         ? "corp_ice_reserve_preserve_spare_without_funded_protection_gain"
-        : "corp_ice_reserve_defend_current_fort",
+        : f.q.context === "score_prepare"
+          ? "corp_ice_reserve_store_funded_option"
+          : "corp_ice_reserve_defend_current_fort",
     choiceResolution: {
       kind: "ice_reserve",
       choiceId: f.choice.choiceId,

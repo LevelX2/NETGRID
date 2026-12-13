@@ -1,3 +1,4 @@
+import { singleUseStopPayment } from "./run-analysis/single-use-stop";
 import { isConditionalModalProjection } from "./run-analysis/visible-modal-subroutine";
 import {
   breakerStrengthWithoutEncounterCondition,
@@ -624,6 +625,7 @@ function assessKnownRezzedIcePathBranch(
   let activeRunPathEffects = initialRunPathEffects.slice();
   const conditionalAccessReasons = new Set<string>();
   const runEndTrashSourceIds = new Set<string>();
+  let consumedBreakerId: string | undefined;
   const maintenanceSourceIds = new Set<string>();
   const carryingBreakerIds = new Set<string>();
   const spendPathBreak = (assessment: BreakAssessment) => {
@@ -974,6 +976,28 @@ function assessKnownRezzedIcePathBranch(
             })),
           ).assessment;
       }
+      if (
+        deflectorContext.singleStopFromRig &&
+        iceCards.length === 1 &&
+        !breakingProhibited &&
+        (!breakAssessment ||
+          !projectBreakerCreditPayment(creditBudget, breakAssessment)
+            .affordable)
+      ) {
+        const once = singleUseStopPayment(
+          effectiveIce,
+          quote,
+          rigCardsForEncounter,
+          additionalBreakCostPerSubroutine,
+        );
+        if (
+          once &&
+          projectBreakerCreditPayment(creditBudget, once).affordable
+        ) {
+          breakAssessment = once;
+          consumedBreakerId = once.breakerInstanceId;
+        }
+      }
       if (!breakAssessment) {
         return {
           ...blockedPathAssessment(
@@ -1021,6 +1045,8 @@ function assessKnownRezzedIcePathBranch(
         conditionalRiskReasons.add(breakAssessment.conditionalRiskReason);
       futureClicksLost += breakAssessment.futureClicksLost ?? 0;
       spendPathBreak(breakAssessment);
+      if (consumedBreakerId)
+        rigCards = rigCards.filter((c) => c.instanceId !== consumedBreakerId);
       advanceVisibleRunBreakerState(
         breakerState,
         breakAssessment,
@@ -1710,6 +1736,7 @@ function assessKnownRezzedIcePathBranch(
   }
   return {
     blocked: false,
+    ...(consumedBreakerId ? { consumedBreakerId } : {}),
     ...(runEndTrashSourceIds.size
       ? { runEndTrashSourceIds: [...runEndTrashSourceIds] }
       : {}),

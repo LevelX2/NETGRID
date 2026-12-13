@@ -15,6 +15,12 @@ import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfol
 import { projectRunnerRunActions } from "../actions/run-action-projection";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 
+import {
+  preparedTrade,
+  nextTradeTurn,
+} from "../../../engine/src/test-fixtures/reserve-trade-fixture";
+import { moveRunnerCardToGrip } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+
 afterEach(resetResidentPlanPortfolioMemory);
 function input(state: GameState) {
   const counts = new Map<number, number>();
@@ -45,6 +51,99 @@ function execute(state: GameState, decision: AiDecision) {
   if (!result.ok) throw Error(JSON.stringify(result.error));
   return result.state;
 }
+function reserveTurn() {
+  const f = preparedTrade(668, [{ id: 1240, quantity: 1 }]);
+  const state = nextTradeTurn(f.state);
+  const event = moveRunnerCardToGrip(state, 1240);
+  return { state, event, target: f.target };
+}
+it("uses the current reserve offer to unlock a funded multiaccess without committing the following action", () => {
+  const { state, event, target } = reserveTurn();
+  const before = hashState(state);
+  const i = input(state);
+  expect(hashState(state)).toBe(before);
+  expect(i.runnerReserveRunQuotes?.map((q) => q.serverId).sort()).toEqual([
+    "hq",
+    "rd",
+  ]);
+  expect(i.legalActions.some((a) => a.source === event)).toBe(false);
+  const stale = structuredClone(i);
+  stale.runnerReserveRunQuotes![0]!.stateVersion++;
+  expect(() => buildAiDecisionInputDto(stale)).toThrow(
+    "runner_reserve_run_quote_invalid",
+  );
+  const forged = structuredClone(i);
+  forged.runnerReserveRunQuotes![0]!.frameVersion--;
+  expect(() => buildAiDecisionInputDto(forged)).toThrow(
+    "runner_reserve_run_quote_invalid",
+  );
+  const decision = chooseAiAction(i);
+  expect(
+    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("runner.develop_board_and_hand");
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  expect(plan.route).toMatchObject({
+    actionId: i.runnerReserveRunQuotes![0]!.actionId,
+    stateVersion: state.stateVersion,
+  });
+  expect(plan.selectedStep?.planInstanceId).toBe(plan.leafExecutorInstanceId);
+  expect(decision.selectedChoices?.selectedOptionIds).toEqual([
+    i.runnerReserveRunQuotes![0]!.optionId,
+  ]);
+  const next = execute(state, decision);
+  expect(next.runner.rig.hardware).toContain(target);
+  expect(next.runner.credits).toBe(state.runner.credits - 1);
+  const j = input(next),
+    follow = chooseAiAction(j);
+  expect(follow.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+    "runner.pressure_central",
+  );
+  expect(
+    j.legalActions.find((a) => a.actionId === follow.actionId),
+  ).toMatchObject({ type: "play_event", source: event });
+  const run = execute(next, follow);
+  expect(run.run?.accessCount).toBe(3);
+  expect(
+    replayEvents(state, run.eventLog.slice(state.eventLog.length)),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(run) });
+});
+it("keeps the same funded event and installation offers but returns the part when both runs are blocked", () => {
+  const { state, target } = reserveTurn();
+  for (const server of ["hq", "rd"] as const)
+    addRezzedCorpIceForTest(state, 465, server, "wall-" + server);
+  const i = input(state);
+  expect(i.runnerReserveRunQuotes).toHaveLength(2);
+  expect(i.runnerReserveRunQuotes!.every((q) => !q.reachable)).toBe(true);
+  const decision = chooseAiAction(i);
+  expect(decision.selectedChoices?.selectedOptionIds).toEqual(["return"]);
+  expect(execute(state, decision).runner.grip).toContain(target);
+});
+it("does not cycle a useful reserve through a sale preparation without an affordable follow-up", () => {
+  const { state, target } = reserveTurn();
+  state.runner.credits = 1;
+  const i = input(state);
+  expect(i.runnerReserveRunQuotes).toBeUndefined();
+  const next = execute(state, chooseAiAction(i));
+  expect(next.runner.grip).toContain(target);
+  const j = input(next);
+  const prepare = j.legalActions.find(
+    (a) =>
+      a.payload?.cardImplementationEffectKind ===
+        "prepare_next_turn_reserve_trade" && a.payload?.targetCardId === target,
+  );
+  expect(prepare).toBeDefined();
+  const decision = chooseAiAction(j);
+  expect(decision.actionId).not.toBe(prepare!.actionId);
+  expect(
+    decision.decisionDebug?.planFirstDecision?.dispositions,
+  ).toContainEqual(
+    expect.objectContaining({
+      actionId: prepare!.actionId,
+      disposition: "explicitly_nonproductive",
+    }),
+  );
+});
+
 it.each(["hq", "rd"] as const)(
   "chooses the native paid %s multiaccess route under central pressure and reaches its actual breach",
   (server) => {

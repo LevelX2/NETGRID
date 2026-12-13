@@ -3,6 +3,10 @@ import {
   ICE_RESERVE_TURN,
   iceReserveInstallDestinations,
 } from "../install/corp-ice-reserve-lifecycle";
+import {
+  corpIceRezPaymentRequiresChoice,
+  quoteCorpIceRezPayment,
+} from "../payment/corp-ice-rez-payment";
 import { cloneGameStateForAction } from "../apply-action-state";
 import {
   canonicalCapabilityId,
@@ -346,6 +350,9 @@ export function visibleCorpIceReserveQuote(
         costQuoteToLegalActionCosts(rez),
         costQuotePublicPayload(rez),
       );
+      const payment = quoteCorpIceRezPayment(projected, rezAction);
+      if (payment && corpIceRezPaymentRequiresChoice(payment))
+        return unknown("ice_rez_payment_choice_required");
       owners.rezIce(projected, targetId, rezAction);
       if (
         projected.pendingChoice ||

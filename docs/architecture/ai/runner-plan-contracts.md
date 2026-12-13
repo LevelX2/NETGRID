@@ -55,6 +55,13 @@ Der Plan endet, sobald:
 
 ## 2. `runner.pressure_central`
 
+Die geprüften Wartungsfenster-Listen verwenden `deck-tactics.ts`. Die KI
+prüft die Quell-ID, den versionierten Hash der Standardliste und die
+mechanischen Fähigkeiten. Private Kopien und geänderte Listen behalten die
+automatische Analyse. „Umweg übers Archiv“ bevorzugt die Kombination aus
+Bergung und HQ-Aufklärung bei einem kostenfreien, sicher bewerteten Run
+ohne konkurrierendes Agendaziel.
+
 Ein vollständig bekannter, bereits finanzierter Zugriffspfad ohne offene
 ICE-Folgen darf seine laufende Entwicklungsreserve verwenden. Nach den
 Engine-gequoteten Zahlungen bleiben der Mindestkreditboden, die aktuelle
@@ -2477,6 +2484,40 @@ Ein Ersatzteil ist bis zum aktuellen Engine-Installationsangebot keine nutzbare
 Coverage und keine Handkarte. Der bestehende MU-Choiceowner liest seine konkrete
 Reservebindung und bewertet die üblichen Speicheropfer.
 
+Die Programmbergung erhält eine eigene Funktionsgruppe je auslösendem
+Fort. Der spätere Einbaurabatt erzeugt weder allgemeines Einkommen noch
+zusätzliche Aktionen. Ein installierter Graumarkt deckt diese Funktion
+nicht ab. Unabhängige tatsächliche Erträge bleiben separat bewertbar.
+
+Ein reiner Einmalbreaker mit Selbsttrash und ohne Stärkevergleich erhält
+Bergungswert, wenn ein einzelnes bekanntes, gerezztes ICE mit genau einer
+Routine zum Beenden des Runs den Zugriff sperrt. Die Rigbewertung vergleicht
+den aktuellen Weg mit dem bedingten Weg nach Vorbereitung. Der vorhandene
+Aufbau behält im Vergleich sein volles Budget. Die Vorbereitung muss nach
+den heutigen Einbaukosten noch den Break finanzieren können. Ein freier
+Platz in der Reserve allein genügt nicht.
+
+Der Runplan berücksichtigt diese einmalige Zahlung beim normalen Run auf
+ein solches Fort nur, wenn der reguläre Weg fehlt oder zu teuer ist.
+Die sichtbare Engine-Quote bindet ICE, Breaker, Routine und Preis. Der
+verbrauchte Breaker steht für Folgeerträge nicht mehr zur Verfügung.
+Begegnungsausschnitte, abhängige Hosts und weitere ICE erhalten aus diesem
+Modell keine Zugriffszusage. Bei der Begegnung entscheidet weiterhin der
+Runfensterplan anhand der aktuellen Engine-Aktion und ihrer Brettprojektion.
+
+Bei `runner_start.reserve_trade` darf die Handentwicklung einen Einbau
+vorziehen, der erstmals in diesem Zug einen sofort finanzierbaren
+Mehrfachzugriff aus der eigenen Hand ermöglicht. Die Engine stellt dafür die Runner-Sicht nach der genauen Einbauoption
+zur lokalen Auswertung bereit. Die aktuelle KI-Eingabe übernimmt nur
+gebundene Kosten- und Zugriffsbefunde ohne künftige Aktions-IDs. Eine offene
+Folgeentscheidung, ein Speicheropfer, ein Zufalls- oder Informationswechsel
+beendet die Vorschau. Die Runbewertung prüft Zugriffstiefe, Weg, Risiko
+und Reserven. Ein drohender Spielsieg der Korp im Remote sperrt diesen
+Zusatznutzen. Erst nach dem Einbau entscheidet der aktuelle Runplan neu.
+Eine Vorbereitung ohne Materialvorteil oder Verwendungszweck bleibt als
+`explicitly_nonproductive` beim Entwicklungsplan. Sie steht auch dann
+nicht zur Wahl, wenn kaum andere Pläne Fortschritt versprechen.
+
 Eine exakt gebundene Antwort im eigenen sichtbaren Heap bleibt unabhängig
 von verbleibenden Stack-Antworten eine Recovery-Route. Eine Suchaktion darf
 nicht zugleich als passende Heap-Rückholung und als Suche ohne Deckantwort
@@ -2567,6 +2608,13 @@ Auswahl. Der gespeicherte Zustand 471/R3/G5/D135 und Gegenfälle sichern
 Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
+
+Bei „Restwert-Express“ erhöht ein finanzierbarer Folgezug mit Mehrfachzugriff
+den Wert einer bereits zugelassenen Werkstattvorbereitung. Beim Pflichtabwurf
+erhält der letzte Chip einen Haltebonus, wenn Werkstatt, Hardware im Heap
+und der Run vorliegen. Die Rechnung mit gedruckten Kosten ist eine
+Planungshilfe. Erst die Engine-Angebote im jeweiligen Fenster bestätigen
+Einbau und Run.
 
 Eine begrenzte Stack-Sichtung mit optionaler Übernahme gefilterter
 Nicht-Programmkarten ist ein eigener Suchkopf. Die Aktionssemantik bindet

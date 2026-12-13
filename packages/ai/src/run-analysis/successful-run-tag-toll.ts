@@ -80,6 +80,7 @@ export function projectSuccessfulRunTagTolls(
   function tagDamage(amount: number): number | undefined {
     if (!firstReceipt || amount === 0) return 0;
     if (
+      path.consumedBreakerId ||
       path.maintenanceSourceIds?.length ||
       path.visibleIceRunHazards?.some(
         (h) =>

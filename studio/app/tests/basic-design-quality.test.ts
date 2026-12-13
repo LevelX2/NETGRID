@@ -437,6 +437,91 @@ function approveCard(store: StudioStore, index: number, note = "") {
     )!;
 }
 
+test("Freigabe und Befehlsquittung bleiben bei einem Schreibfehler gemeinsam wiederholbar", (t) => {
+  const { store } = fixture(t);
+  newSet(store);
+  drain(store);
+  const before = store.snapshot();
+  const card = before.basicDesignCards[0]!;
+  const request = {
+    command: "approve_basic_design_card" as const,
+    idempotencyKey: randomUUID(),
+    expectedRevision: before.revision,
+    payload: {
+      setId: card.setId,
+      targetId: card.targetId,
+      versionHash: card.current!.hash,
+      note: "Freigabe nach erneutem Speichern",
+    },
+  };
+  store.db.exec(`CREATE TEMP TRIGGER fail_receipt BEFORE INSERT ON commands
+    BEGIN SELECT RAISE(ABORT, 'receipt unavailable'); END`);
+  assert.throws(() => store.commandResult(request), /receipt unavailable/);
+  const failed = store.snapshot();
+  assert.equal(failed.revision, before.revision);
+  assert.equal(failed.basicDesignCards[0]!.approval, null);
+  assert.equal(
+    failed.basicDesignOrders.length,
+    before.basicDesignOrders.length,
+  );
+  store.db.exec("DROP TRIGGER temp.fail_receipt");
+  const success = store.commandResult(request);
+  assert.equal(success.cardApproval?.card.approval?.note, request.payload.note);
+  const active = claim(store);
+  const replay = store.commandResult(request);
+  assert.equal(replay.replayed, true);
+  assert.equal(replay.revision, success.revision);
+  assert.equal(
+    store.snapshot().basicDesignOrders.length,
+    before.basicDesignOrders.length + 1,
+  );
+  assert.equal(store.claim({}), null);
+  finish(store, active);
+});
+
+test("Fehlende Worker-Eingabe hinterlässt keinen laufenden Versuch und beschädigt parallele Arbeit nicht", (t) => {
+  const { store } = fixture(t);
+  newSet(store);
+  drain(store);
+  approveCard(store, 0);
+  const active = claim(store);
+  const other = approveCard(store, 1);
+  store.advanceProject();
+  const pendingSteps = () =>
+    store
+      .executionState()
+      .tasks.filter((task) => task.basicDesign?.sessionId === other.id)
+      .map(({ id, status, attempt }) => ({ id, status, attempt }));
+  const queued = pendingSteps();
+  assert.ok(
+    queued.length > 0 &&
+      queued.every((t) => t.status === "queued" && t.attempt === 0),
+  );
+  const before = store.snapshot();
+  store.db.exec(`CREATE TEMP TRIGGER fail_input BEFORE INSERT ON inputs
+    BEGIN SELECT RAISE(ABORT, 'input unavailable'); END`);
+  assert.throws(() => store.claim({}), /input unavailable/);
+  const failed = store.snapshot();
+  assert.equal(failed.revision, before.revision);
+  assert.deepEqual(
+    failed.tasks
+      .filter((task) => task.status === "running")
+      .map((task) => task.id),
+    [active.task.id],
+  );
+  assert.deepEqual(pendingSteps(), queued);
+  store.db.exec("DROP TRIGGER temp.fail_input");
+  const recovered = claim(store);
+  assert.equal(recovered.input.basicDesign!.sessionId, other.id);
+  assert.equal(recovered.task.attempt, 1);
+  assert.equal(store.claim({}), null);
+  finish(store, active);
+  finish(store, recovered);
+  for (const { task } of [active, recovered]) {
+    assert.equal(store.runDetail(task.runId).run.usage.input, 10);
+  }
+});
+
 test("Einzelfreigaben binden ihre Kartenfassung und werden nicht durch andere Workeraktivität entwertet", (t) => {
   const { store } = fixture(t);
   newSet(store, ["Erste Karte", "Zweite Karte", "Dritte Karte"]);

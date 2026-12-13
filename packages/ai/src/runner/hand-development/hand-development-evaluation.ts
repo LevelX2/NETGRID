@@ -1020,11 +1020,12 @@ function roleForCard(
     return "access_payoff";
   if (successfulRunStrengthCounter(context.card.definitionId))
     return "breaker_or_rig_piece";
-  const economyFunctions = persistentEconomicFunctions(
-    context.card.definitionId
-      ? AI_HINTS_BY_CARD.get(context.card.definitionId)
-      : undefined,
-  );
+  const hint = context.card.definitionId
+    ? AI_HINTS_BY_CARD.get(context.card.definitionId)
+    : undefined;
+  const economyFunctions = persistentEconomicFunctions(hint);
+  if (hint?.programReserve && !economyFunctions.permitsGeneralEconomy)
+    return "breaker_or_rig_piece";
   if (
     postPassCounterProfile(context.card.definitionId) &&
     !economyFunctions.permitsGeneralEconomy

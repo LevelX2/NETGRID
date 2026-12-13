@@ -1,3 +1,6 @@
+import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
+import { deckTactic } from "../../deck-tactics";
+import { publicRunnerTurnObservations } from "../../runtime/corp-fixed-tag-damage-operation-facts";
 import {
   corpTacticalAssessment as assessment,
   corpSpecialDevelopmentAdmission,
@@ -213,6 +216,39 @@ function currentEmptyRdRecovery(
   );
 }
 
+function visibleTrapTarget(
+  context: PlanSchedulerContext,
+  signal: CorpAmbushSignal,
+) {
+  const card = context.input.playerView.own.gripOrHq.find(
+    (c) => c.instanceId === signal.sourceInstanceId,
+  );
+  if (!card?.known || !card.definitionId) return false;
+  const effect = projectKnownCorpCardAccessEffect({
+    input: context.input,
+    sourceDefinitionId: card.definitionId,
+    sourceCard: card,
+  });
+  return effect.status === "complete" && effect.threatValue > 0;
+}
+
+function fundedAccessTrap(
+  signal: CorpAmbushSignal,
+  context: PlanSchedulerContext,
+) {
+  const turn = context.input.playerView.turnSerial;
+  return (
+    signal.phase === "install" &&
+    !!signal.installRoute?.accessPreparation &&
+    signal.installRoute.fundingGap === 0 &&
+    !signal.defenseNeed?.fundingGap &&
+    turn !== undefined &&
+    deckTactic(context.input) === "access_traps" &&
+    publicRunnerTurnObservations(context.input, turn - 1).runs > 0 &&
+    visibleTrapTarget(context, signal)
+  );
+}
+
 function ambushPriority(
   signal: CorpAmbushSignal,
   context: PlanSchedulerContext,
@@ -223,7 +259,8 @@ function ambushPriority(
   if (signal.phase === "rez_support") return "P3";
   if (signal.phase === "install_support") return "P4";
   if (signal.phase === "recycle" || signal.phase === "recycle_rd") return "P4";
-  if (signal.phase === "advance") return "P4";
+  if (signal.phase === "advance" || fundedAccessTrap(signal, context))
+    return "P4";
   return "P5";
 }
 
@@ -232,7 +269,10 @@ function ambushSetupPriority(
   context: PlanSchedulerContext,
 ): "P2" | "P4" | "P5" {
   if (currentEmptyRdRecovery(signal, context)) return "P2";
-  return signal.patternKind === "score_decoy" ? "P4" : "P5";
+  return signal.patternKind === "score_decoy" ||
+    fundedAccessTrap(signal, context)
+    ? "P4"
+    : "P5";
 }
 
 function ambushRootResourceGaps(signal: CorpAmbushSignal): ResourceGap[] {

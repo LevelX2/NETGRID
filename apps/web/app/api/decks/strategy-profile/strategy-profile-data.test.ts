@@ -70,9 +70,39 @@ describe("AI007 DeckDoctrine strategy profile view model", () => {
       "Verteidigung",
     ]);
     expect(flattenEntries(viewer.sideProfileGroups)).toContain("Wall");
-    expect(flattenEntries(viewer.sideProfileGroups)).toContain("R&D");
+    expect(flattenEntries(viewer.sideProfileGroups)).toContain("F&E");
     expect(flattenEntries(viewer.functionSignalCounts)).toContain("breaker.");
   });
+
+  it.each([
+    ["standard_runner_umweg_uebers_archiv", "Archiv und Aufklärung"],
+    ["standard_runner_restwert_express", "Werkstatt und Wiedereinbau"],
+    ["standard_corp_noch_eine_tuer", "Reserve für das Wertungsfort"],
+    ["standard_corp_zoll_oder_zunder", "Verdeckte Zugriffsfalle"],
+  ])(
+    "shows reviewed tactics only for the exact standard preview %s",
+    (id, label) => {
+      const listed = standardDeckCatalogData.decks.find(
+        (d) => d.standardDeckId === id,
+      )!;
+      const deck = {
+        ...editableDeckFromSnapshot("onr_origin_corp_ai_tag_ops_snapshot_v1"),
+        deckId: `standard-preview:${id}`,
+        side: listed.side,
+        name: listed.name,
+        identityCardId: listed.identityCardId,
+        cards: listed.cards,
+        formatProfileId: listed.formatProfileId,
+      };
+      const section = (current: typeof deck) =>
+        expectAvailable(
+          deckStrategyProfileViewerResponse(current),
+        ).sideProfileGroups.find((g) => g.key === "deck-tactics");
+      expect(section(deck)?.entries[0]?.label).toBe(label);
+      expect(section({ ...deck, deckId: "private-copy" })).toBeUndefined();
+      expect(section({ ...deck, name: "Andere Liste" })).toBeUndefined();
+    },
+  );
 
   it("explains reviewed Corp preferences only on the matching list", () => {
     const listed = standardDeckCatalogData.decks.find(
@@ -161,7 +191,7 @@ describe("AI007 DeckDoctrine strategy profile view model", () => {
     expect(sectionText).toContain("Riskante Universalbreaker-Coverage");
     expect(sectionText).toContain("HQ-Depletion-Muster");
     expect(sectionText).toContain("Bad-Publicity-Druckmuster");
-    expect(sectionText).toContain("Dediziertes R&D-Multiaccess-Muster");
+    expect(sectionText).toContain("Dediziertes F&E-Multiaccess-Muster");
     expect(sectionText).toContain("Dediziertes HQ-Multiaccess-Muster");
     expect(evidenceText).toContain("Diagnostisches Deckprofil vorhanden");
     expect(evidenceText).toContain("Deckfähigkeiten vorhanden");
