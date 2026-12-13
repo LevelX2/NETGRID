@@ -213,18 +213,34 @@ it.each([
     const heads = search.heads.filter(
       (h) => h.module === "corp.defend_servers",
     );
-    expect(heads).toHaveLength(1);
-    expect(heads[0]).toMatchObject({
-      priority: "P3",
-      searched: false,
-      actionId: pairs.find((c) => c.budget?.rezCredits === (grubb ? 5 : 1))!
-        .install,
-    });
-    expect(search.exclusions).toContainEqual({
-      candidate: heads[0]!.candidate,
-      reason: "priority_obligation_violated",
-      violations: ["urgent-exact-score-owner:P3"],
-    });
+    const stops = pairs.filter((c) => c.budget!.accessAfter.numerator === 0);
+    expect(heads).toHaveLength(grubb ? 2 : 4);
+    for (const stop of stops) {
+      for (const fort of ["hq", "rd"]) {
+        const head = heads.find(
+          (h) =>
+            h.centralInstall?.ice === stop.ice &&
+            h.centralInstall.fort === fort,
+        )!;
+        expect(head).toMatchObject({
+          priority: "P3",
+          searched: false,
+          centralInstall: { rezCredits: stop.budget!.rezCredits },
+        });
+        if (fort === "rd") expect(head.actionId).toBe(stop.install);
+        expect(search.exclusions).toContainEqual({
+          candidate: head.candidate,
+          reason: "priority_obligation_violated",
+          violations: ["urgent-exact-score-owner:P3"],
+        });
+      }
+    }
+    const preferred = heads.filter(
+      (h) => h.centralInstall?.previousSelection === "preferred",
+    );
+    expect(preferred.map((h) => h.actionId)).toEqual([
+      pairs.find((c) => c.budget?.rezCredits === (grubb ? 5 : 1))!.install,
+    ]);
     g.play(first);
     g.finishTurn();
     expect(g.state.corp.scoreArea).toContain(g.agenda);

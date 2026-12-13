@@ -26,7 +26,10 @@ import type {
 } from "../action-semantic-candidate-types";
 
 import { corpHostedBankTurnPlanningQuote } from "../corp/economy/hosted-credit-bank-turn-planning";
-import { corpDefensePlanningSignals } from "../corp/defense/defense-plan-module";
+import {
+  corpDefensePlanningPortfolio,
+  type CentralInstallOption,
+} from "../corp/defense/defense-plan-module";
 import { planBoundStartRunRedirectSelection } from "../corp/defense/start-run-redirect-choice";
 import type { CorpEconomyNeedSignal } from "../corp/economy/economy-types";
 import { currentCorpCreditObligation } from "./corp-credit-obligation";
@@ -271,36 +274,33 @@ export function prepareCorpTurnPlanner(params: {
       }))
     : [];
   const strategyProbe = params.agendaProbe?.strategy;
-  const defenseSlice = domain
-    ? buildCorpDefenseTurnPlanningSlice({
-        input,
-        defenseNeeds: corpDefensePlanningSignals(
-          params.context,
-          domain.defenseNeeds,
-          domain.centralDefenseAllocation,
-          strategyProbe
-            ? (band, actions) => {
-                strategyProbe.band = {
-                  kind: band.kind,
-                  priority: band.priorityClass,
-                  actions: [...actions],
-                  project:
-                    band.kind === "score"
-                      ? band.route.signal.parentProjectId
-                      : null,
-                  need:
-                    band.kind === "score"
-                      ? band.route.signal.parentNeedId
-                      : null,
-                };
-              }
-            : undefined,
-        ),
-        economyNeeds: domain.economyNeeds,
-        candidates: params.context.actionCandidates,
-        stateIdentity,
-      })
+  const defense = domain
+    ? corpDefensePlanningPortfolio(
+        params.context,
+        domain.defenseNeeds,
+        domain.centralDefenseAllocation,
+      )
     : undefined;
+  if (strategyProbe && defense) {
+    const { band, actions } = defense;
+    strategyProbe.band = {
+      kind: band.kind,
+      priority: band.priorityClass,
+      actions: [...actions],
+      project: band.kind === "score" ? band.route.signal.parentProjectId : null,
+      need: band.kind === "score" ? band.route.signal.parentNeedId : null,
+    };
+  }
+  const defenseSlice =
+    domain && defense
+      ? buildCorpDefenseTurnPlanningSlice({
+          input,
+          defenseNeeds: defense.signals,
+          economyNeeds: domain.economyNeeds,
+          candidates: params.context.actionCandidates,
+          stateIdentity,
+        })
+      : undefined;
   const planningRoutes = includeSpecializedCurrentRoutes({
     routes: enumeration.candidates,
     candidates: params.context.actionCandidates,
@@ -367,6 +367,39 @@ export function prepareCorpTurnPlanner(params: {
       record.head.moduleId,
   );
   const heads = headRecords.map((record) => record.head);
+  const centralOptions = new Map<string, CentralInstallOption>();
+  if (defense?.band.kind === "generic" && defense.band.centralOptions) {
+    for (const option of defense.band.centralOptions) {
+      const line = defenseSlice?.lines.find(
+        (l) =>
+          l.defenseId === option.defenseId &&
+          l.currentActionId === option.actionId &&
+          l.targetServerId === option.fort &&
+          !l.supportBinding,
+      );
+      const head = heads.find(
+        (h) =>
+          h.moduleId === "corp.defend_servers" &&
+          h.rootPlanModuleId === "corp.defend_servers" &&
+          h.priorityClass === "P3" &&
+          h.currentBinding.actionId === option.actionId &&
+          h.invocation.sourceCardInstanceId === option.ice &&
+          h.campaignQuote?.quoteId === line?.campaignQuote.quoteId,
+      );
+      if (!line || !head)
+        throw new PlanResolutionFailure("plan_materialization_failed", {
+          side: input.side,
+          stateVersion: stateIdentity.stateVersion,
+          timingPoint: input.playerView.timingPoint,
+          legalActionTypes: ["install_card"],
+          unresolvedActionIds: [option.actionId],
+          owner: "plan_module",
+          removalCondition:
+            "Bind every offered central installation to its current defense line, ICE and server.",
+        });
+      centralOptions.set(head.candidateId, option);
+    }
+  }
   if (params.agendaProbe?.strategy)
     params.agendaProbe.strategy.admission = observeCorpAdmission(
       params.runtimeResult.portfolio.instances,
@@ -389,6 +422,7 @@ export function prepareCorpTurnPlanner(params: {
   );
   for (const head of heads) {
     if (
+      !centralOptions.has(head.candidateId) &&
       head.currentBinding.actionId ===
         params.runtimeResult.route.head.actionId &&
       !(
@@ -484,6 +518,7 @@ export function prepareCorpTurnPlanner(params: {
   const offers = offersForHeads({
     input,
     heads,
+    centralOptions,
     pendingCentralInstalls: new Set(
       domain?.defenseNeeds.flatMap((signal) =>
         signal.kind === "generic" &&
@@ -585,6 +620,10 @@ export function prepareCorpTurnPlanner(params: {
         liveHead !== undefined &&
         selectedSearchHead !== undefined &&
         liveActionId !== selectedSearchHead.currentBinding.actionId &&
+        !(
+          centralOptions.has(liveHead.candidateId) &&
+          centralOptions.has(selectedSearchHead.candidateId)
+        ) &&
         (samePlanStepOwner(liveHead, selectedSearchHead) ||
           (liveHeadOffer.continuationScope === "same_root" &&
             !["P1", "P2", "P3"].includes(selectedSearchHead.priorityClass)));
@@ -603,6 +642,7 @@ export function prepareCorpTurnPlanner(params: {
             input.playerView.stateVersion,
             offers,
             scoreSites,
+            centralOptions,
           );
         observeCorpAgendaSearch({
           probe: params.agendaProbe,
@@ -1883,6 +1923,7 @@ function creditObligationAfterHead(
 
 function offersForHeads(params: {
   input: AiDecisionInput;
+  centralOptions: ReadonlyMap<string, CentralInstallOption>;
   pendingCentralInstalls: ReadonlySet<string>;
   scoreProjects: readonly CorpScoreProjectSignal[];
   heads: readonly TurnPlanningHeadCandidate[];
@@ -1978,6 +2019,7 @@ function offersForHeads(params: {
         boundary !== undefined &&
         head.moduleId === "corp.hand_and_agenda_management";
       const continuationScope = corpPlanningHeadContinuationScope(head);
+      const central = params.centralOptions.get(head.candidateId);
       return {
         head,
         candidate,
@@ -1986,8 +2028,15 @@ function offersForHeads(params: {
         )
           ? 1
           : 0,
-        moduleCandidatePreferenceRank:
-          head.currentBinding.actionId === params.moduleSelectedActionId
+        // Only break equal line values. The scheduler's provisional action
+        // must not settle a strategic choice between two distinct targets.
+        moduleCandidatePreferenceRank: central
+          ? central.preferredFort
+            ? central.preferredIce
+              ? 2
+              : 1
+            : 0
+          : head.currentBinding.actionId === params.moduleSelectedActionId
             ? head.executorPlanInstanceId ===
               params.moduleSelectedPlanInstanceId
               ? 2
@@ -1999,12 +2048,28 @@ function offersForHeads(params: {
         ...(mandatoryCredits !== undefined
           ? { creditObligationAfterAction: mandatoryCredits }
           : {}),
+        ...(central
+          ? {
+              reserveAfterAction: {
+                requiredCredits:
+                  central.rezCredits + central.scoreReserveCredits,
+                requiredClicks: central.hardClickReserve,
+              },
+            }
+          : {}),
         ...(dependencyCandidateIds.length > 0
           ? { dependencyCandidateIds, rootEligible: false }
           : {}),
         ...(continuationScope ? { continuationScope } : {}),
         incompatibleCandidateIds: [
           ...new Set([
+            // These are alternative uses of the same pre-installation budget.
+            // Further layers and a second central require a fresh quote.
+            ...(central
+              ? [...params.centralOptions.keys()].filter(
+                  (id) => id !== head.candidateId,
+                )
+              : []),
             ...(
               candidateIdsByActionId.get(head.currentBinding.actionId) ?? []
             ).filter((candidateId) => candidateId !== head.candidateId),

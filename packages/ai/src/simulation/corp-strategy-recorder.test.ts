@@ -322,6 +322,123 @@ describe("private strategic Corp observation", () => {
     expect(next.comparison!.winner.module).toBe("corp.score_agenda");
   });
 
+  describe("C2 central offers", () => {
+    it("admits each funded ICE at either central before binding the exact winning route", () => {
+      const { rows } = openingLine(cases.get(3)!, cases.get(7)!, "original");
+      const first = rows[0]!;
+      const domain = first.domain!;
+      const funded = domain.defense.filter(
+        (entry) =>
+          entry.purpose === "central" &&
+          entry.funded &&
+          entry.preserves &&
+          entry.effect === "satisfied",
+      );
+      expect(funded).toHaveLength(4);
+      expect(new Set(funded.map((entry) => entry.ice)).size).toBe(2);
+      expect(domain.band.actions.slice().sort()).toEqual(
+        funded.map((entry) => entry.actionId).sort(),
+      );
+      const options = domain.search.heads.filter(
+        (head) => head.module === "corp.defend_servers",
+      );
+      expect(options).toHaveLength(4);
+      // Candidate IDs are state-bound. Compare the projected operation
+      // in this search with the same LegalAction in the next real window.
+      const funding = domain.search.heads.find(
+        (h) => h.module === "corp.economy" && h.actionId === rows[1]!.actionId,
+      )!;
+      for (const route of funded) {
+        const head = options.find((h) => h.actionId === route.actionId)!;
+        expect(head).toMatchObject({
+          plan: first.applied!.plan,
+          step: first.applied!.step,
+          priority: "P3",
+          searched: true,
+          equalToWinner: true,
+          centralInstall: {
+            actionId: route.actionId,
+            ice: route.ice,
+            fort: route.fort,
+            installClicks: 1,
+            installCredits: 0,
+            rezCredits: 4,
+            scoreReserveCredits: 0,
+            previousSelection:
+              route.fort === "hq"
+                ? "other_central"
+                : route.ice === first.source
+                  ? "preferred"
+                  : "other_ice",
+          },
+        });
+        expect(head.centralInstall!.lines).toContainEqual([
+          head.candidate,
+          funding.candidate,
+        ]);
+        for (const line of head.centralInstall!.lines) {
+          expect(
+            line.filter((id) => options.some((o) => o.candidate === id)),
+          ).toEqual([head.candidate]);
+        }
+      }
+      // The scheduler's provisional binding is HQ. Only the common search
+      // chooses R&D. Re-selecting the local action here would undo that choice.
+      expect(
+        options.find((h) => h.actionId === first.provisional)?.centralInstall
+          ?.fort,
+      ).toBe("hq");
+      expect(first.applied).toEqual(first.searched);
+      expect(first.actionId).toBe(first.searched!.actionId);
+      expect(first.fort).toBe("rd");
+      expect(rows[2]!.source).not.toBe(first.source);
+      expect(rows[1]!.action).toBe("play_operation");
+      expect(rows[2]!.fort).toBe("hq");
+      expect(
+        rows
+          .filter((row) => row.action === "rez_ice")
+          .map((row) => row.credits),
+      ).toEqual([4, 0]);
+    });
+
+    it("protects R&D on the last click when the same ICE at HQ permits an agenda steal", () => {
+      const play = (forcedInstall?: string) =>
+        openingLine(cases.get(3)!, cases.get(7)!, {
+          clicks: 1,
+          ...(forcedInstall ? { forcedInstall } : {}),
+        }).rows;
+      const chosen = play();
+      const first = chosen[0]!;
+      const hq = first.domain!.search.heads.find(
+        (h) =>
+          h.centralInstall?.ice === first.source &&
+          h.centralInstall?.fort === "hq" &&
+          h.searched,
+      );
+      expect(hq).toBeDefined();
+      expect(first.fort).toBe("rd");
+      expect(first.actionId).toBe(first.searched!.actionId);
+      expect(chosen.map((row) => row.action)).toEqual([
+        "install_card",
+        "end_turn",
+        "start_run",
+        "rez_ice",
+        "continue_run",
+      ]);
+      const other = play(hq!.actionId);
+      expect(other[0]!.view).toEqual(first.view);
+      expect(other[0]!.source).toBe(first.source);
+      expect(other[0]!.fort).toBe("hq");
+      expect(other.map((row) => row.action)).toEqual([
+        "install_card",
+        "end_turn",
+        "start_run",
+        "access_card",
+        "steal_agenda",
+      ]);
+    });
+  });
+
   describe("C2 turn binding", () => {
     function compare(scenario: Parameters<typeof openingLine>[2]) {
       const held = openingLine(cases.get(3)!, cases.get(7)!, scenario);

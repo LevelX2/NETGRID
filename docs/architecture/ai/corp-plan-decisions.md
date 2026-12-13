@@ -365,8 +365,12 @@ wirksame, finanzierte P2-Installation den Bedarf einschließlich Rez.
 Die [Fristprüfung](corp-strategy-analysis.md#fristprüfung-im-zugplaner)
 entscheidet vor der Ausführung, ob der gebundene Schritt diese Antwort
 verhindert. Die ursprüngliche Reihenfolge in C2 bleibt erhalten.
-Die frühere Auswahl zwischen verschiedenen ICE-Zielen innerhalb der
-Verteidigung ist weiterhin eine eigene Aufgabe.
+Im zweiten Schritt von 2d.5 erreichen die finanzierbaren P3-Einbauten
+vor [HQ und F&E gemeinsam die Zugplanung](corp-strategy-analysis.md#hq-und-fe-in-der-gemeinsamen-zugplanung).
+Die Verteidigung meldet ihre Präferenz für Fort und ICE. Die Zugplanung
+entscheidet zwischen den angebotenen Folgen und bindet das Ergebnis.
+Der Vergleich mit einer Finanzierung oder einem Wertungsfort als
+alternativem Auftrag bleibt offen.
 
 ## Priorität für den Umbau
 
