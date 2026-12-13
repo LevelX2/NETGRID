@@ -713,64 +713,23 @@ Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
 Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
 Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
 
-## Pico T-5, Bauteiltester / Pico T-5 Component Tester (1236, MW-R67): Layoutprüfung vom 12.12.2026
+## Pico T-5, Sortierkartusche / Pico T-5 Sorting Cartridge (1236, MW-R67)
 
-Beide vollständigen Kartenbilder wurden mit der exakt gebundenen
-`basicDesign.production.layoutCommand` erzeugt und mit
-`netgrid_production.view_image` auf Textvollständigkeit, Zahlen, Lesbarkeit
-und Zuschnitt geprüft. Ausgabemanifest und PNGs unter
-`data/local/set-design-studio/produced-faces/` binden die Kartenrevision
-`bea0a3f44192c8dff4bd724bfad9a19294df769488f0878900f7ab4abe47a6a7`
-und den unveränderten CardSpec-Quellenhash
-`3e9a19bc7ce29b5f7e5f96b5efc5ff6fd1da57f4b4501ae6e8d723ebea51be97`.
-Die Dateinamen tragen den gebundenen Slot und enden auf
-`-de-bea0a3f44192.png` beziehungsweise `-en-bea0a3f44192.png`;
-beide PNGs messen 756 × 1056 Pixel.
+Die neue [Illustration](art/pico-t-5-sorting-cartridge.png) ist im
+[Bildmanifest](art/manifest.json) direkt an die Druckfassung
+`maintenance_window_mw-r67` gebunden. Der Steuerchip auf der linken Seite,
+das Leuchtpulver und die einzelne markierte Platine bleiben in beiden
+Sprachen unterhalb der Titelzeile sichtbar.
 
-Der bestehende Hardware-Rahmen benötigt keine kartenspezifische Anpassung.
-Bildfenster 676 × 528 Pixel, Regelursprung x=72/y=694, Regelbreite 606 Pixel
-und Textuntergrenze y=977 bleiben erhalten. Beide vollständigen Regelsätze
-umfassen sieben Zeilen mit 36 Pixeln Arial; die kleinsten gemessenen
-Text-Tokens messen 33,12 Pixel und liegen über der Mindestschrift von
-28 Pixeln. Die Textunterkante liegt bei y=968,32; sämtliche Zeilen passen
-horizontal. Die vollständigen Titel verwenden 57 Pixel auf Deutsch und
-47 Pixel auf Englisch, die Typzeilen „Hardware – Chip“ jeweils 33 Pixel.
-Installation 1, Sichtung der obersten 5 Stackkarten, freiwilliges Vorzeigen
-und Handaufnahme von 1 Hardwarekarte sowie die beliebige Reihenfolge der
-übrigen angesehenen Karten unter dem Stack sind vollständig lesbar.
-Die aus den Satz-Tokens rekonstruierten Texte stimmen exakt mit der
-gebundenen Freigabe und der aktuellen CardSpec überein. Die lokalisierten
-Setfußzeilen nennen MW-R67. Regelinhalt und Werte bleiben unverändert.
+Der Hardware-Rahmen zeigt „Hardware – Chip“ und Installationskosten von
+1 Credit. Beide Fassungen setzen den unveränderten Regeltext in sieben
+Zeilen mit 36 Pixeln. Die Textunterkante liegt bei 968,32 Pixeln im
+756 × 1056 Pixel großen Kartenbild. Ein zusätzlicher Stimmungstext passt
+im deutschen Satz nicht mehr ins Textfeld.
 
-Der mittige Zuschnitt der unveränderten Illustration von 1672 × 941 Pixeln
-behält vor der Titelüberdeckung rund 72,06 Prozent ihrer Breite und die
-volle Höhe. Petrolfarbenes Diagnosemodul, offene Platine, Keramikkante,
-fünf getrennte Kupfer-Prüfkontakte, geprüfte Geräteplatine, Werkbankaufnahme
-und grüne Prüfleuchte bleiben in beiden Karten gemeinsam erkennbar.
-Das Hauptmotiv liegt unterhalb der Titelzone; die Werkstattumgebung setzt
-sich dahinter natürlich fort. Äußere Seitenränder werden beschnitten;
-`landscape_window_near_full_frame` beschreibt keinen nahezu vollständigen
-Breitenerhalt. Eine Änderung der Bildplatzierung ist nicht erforderlich.
-
-Gemeinsamer Rahmenbefund: Der bestehende Hardware-Kopf zeigt die helle
-Installationskostenziffer 1 über INSTALL ohne Credit-Münze. Die allgemeine
-[Coinvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
-nennt nur ICE- und Upgrade-Kopfkostenfelder als Ausnahme. Die bereits
-bekannte Abweichung der gemeinsamen Kopfkostenpräsentation bleibt sichtbar;
-diese Karte verwendet den gebundenen Hardware-Rahmen. Im Regeltext stehen
-keine bezifferten Creditbeträge.
-
-PNG-Signaturen, Abmessungen, Dateihashes, vollständige Texte, Mindestgrößen,
-Satzgrenzen sowie Karten-, CardSpec- und Illustrationsbindungen wurden
-zusätzlich programmatisch geprüft. PNG-SHA-256:
-
-- DE: `12c1a95ab6e8274c79ccb8ffa4cf53a3b12dd1b365f19deacb5d92b6819d3f36`
-- EN: `fed8819119d5bf6bbc2bee3ab3c2dc84d628e84ba938a52935df9fc08455a6d4`
-
-Illustration, Prompt und beide Illustrationsmanifeste einschließlich ihrer
-`brief`-Felder bleiben unverändert. Diese Abnahme schließt die bei der
-Illustrationserstellung noch offene Rahmen- und Zuschnittprüfung ab.
-Vorhandene Karten, Schriftprofile und Layoutbefunde bleiben erhalten.
+Der Subtyp Chip ermöglicht, die Kartusche aus der Hand für die Werkstatt
+unter Gleis vier zu trashen. Eine bereits installierte Kartusche kann
+stattdessen die zusätzlichen Kosten von Hat noch Restwert bezahlen.
 
 ## Frisch zusammengesteckt / Freshly Rigged (1240, MW-R70): Layoutprüfung vom 12.12.2026
 

@@ -160,8 +160,11 @@ describe("product runtime data authority", () => {
     );
     for (const card of data.cards) {
       expect(card.cardId).toBeGreaterThan(0);
-      // MW-C75–77 and MW-R75–77 use original artwork bound to the printing.
-      if (/^maintenance_window_mw-[cr]7[5-7]$/.test(card.printingId)) {
+      // These illustrations were commissioned directly for registered printings.
+      if (
+        card.printingId === "maintenance_window_mw-r67" ||
+        /^maintenance_window_mw-[cr]7[5-7]$/.test(card.printingId)
+      ) {
         expect(card.artworkSHA256).toMatch(/^[a-f0-9]{64}$/);
         expect(card).not.toHaveProperty("artifactHash");
       } else {

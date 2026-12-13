@@ -1893,18 +1893,20 @@
       "brief": "Originale gemalte Cyberpunk-Rohillustration für die Runner-Prep Frisch zusammengesteckt / Freshly Rigged nach dem gebundenen Bildbrief. Zwei unterschiedlich abgenutzte gebrauchte Module sitzen bereits verriegelt in einer alten Deckkonsole; eine blanke Kupferbrücke verbindet sie. Ein türkisgrüner Lichtkeil führt diagonal in einen kantigen surrealen Datenkorridor. Abgelegter Schraubendreher und leere Teilemulde zeigen die gerade beendete Arbeit. Petrol, stumpfes Ocker, Kupfer und ein limettengrünes Aktivierungslicht; klare Formen und kräftige Hell-Dunkel-Kontraste. Kupferbrücke und Verriegelung liegen mittig unterhalb des oberen Drittels, natürliche Wandgliederung und Kabel reichen bis in die Ecken; Beschnittreserve für das Prep-Fenster. Keine Personen, Schrift, Logos, Rahmen, Funken oder Schäden. Rohbild im Checkout visuell geprüft; vollständige DE-/EN-Karten und deren Rahmeneignung sind Gegenstand der späteren Layoutstufe."
     },
     {
-      "id": "pico-t-5-component-tester",
-      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-2753651d-7ded-4cc5-8bf9-a0560fac6291",
+      "id": "pico-t-5-sorting-cartridge",
+      "cardId": "card:mw-r67",
       "title": {
-        "de": "Pico T-5, Bauteiltester",
-        "en": "Pico T-5 Component Tester"
+        "de": "Pico T-5, Sortierkartusche",
+        "en": "Pico T-5 Sorting Cartridge"
       },
-      "artifactHash": "bea0a3f44192c8dff4bd724bfad9a19294df769488f0878900f7ab4abe47a6a7",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r67",
+      "artifactHash": "77fdfc87ef58df6e1403ab7ec3dbf4c624668e635bd7c41d06a83095807c393a",
       "status": "draft",
-      "file": "pico-t-5-component-tester.png",
-      "sha256": "8fa50ccfd4305767e2b7807d2ac90d01c9f431b0e536e4ff50e9f7c600813a95",
-      "promptFile": "pico-t-5-component-tester.prompt.txt",
-      "brief": "Originale gemalte Cyberpunk-Rohillustration für Runner-Hardware – Chip: intaktes petrolfarbenes Diagnosemodul mit offener Platine, heller Keramikkante und fünf deutlich getrennten federnden Kupfer-Prüfkontakten. Der Kontaktkamm prüft eine separate Geräteplatine in einer offenen Werkbankaufnahme; eine mintgrüne Prüfleuchte setzt einen Akzent. Warmes orangefarbenes Werkbanklicht gegen kühles Schieferblau, kräftige malerische Flächen und natürliche Werkstattumgebung bis zum oberen Rand. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Hauptmotiv mit seitlicher Beschnittreserve unterhalb der oberen Umgebungszone; endgültiger DE-/EN-Rahmen- und Titeltest folgt in der Layoutstufe."
+      "file": "pico-t-5-sorting-cartridge.png",
+      "sha256": "77fdfc87ef58df6e1403ab7ec3dbf4c624668e635bd7c41d06a83095807c393a",
+      "promptFile": "pico-t-5-sorting-cartridge.prompt.txt",
+      "brief": "Petrolblaue Sortierkartusche mit orangefarbener Grifflasche, sichtbarem Steuerchip und einem Rest fluoreszierenden Pulvers. In der Schrottwanne leuchtet eine einzelne Platine auf. Warmes Werkstattlicht trifft auf blaue Stahlschatten."
     },
     {
       "id": "uncalibrated-test-adapter-b9b299aa",
