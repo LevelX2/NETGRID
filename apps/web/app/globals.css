@@ -8175,7 +8175,8 @@ select {
   white-space: pre-wrap;
 }
 
-.priorityHoldToggle {
+.priorityHoldToggle,
+.actionPanelModeToggle {
   flex: 0 0 auto;
   width: 28px;
   height: 28px;
@@ -8195,8 +8196,8 @@ select {
   cursor: pointer;
 }
 
-.priorityHoldToggle:hover,
-.priorityHoldToggle:focus-visible {
+.priorityHoldToggle:is(:hover, :focus-visible),
+.actionPanelModeToggle:is(:hover, :focus-visible) {
   border-color: color-mix(in srgb, var(--turn-action-header-accent), white 18%);
   background: color-mix(
     in srgb,
@@ -8218,22 +8219,6 @@ select {
     inset 0 0 0 1px rgb(255 255 255 / 0.12),
     0 0 0 2px
       color-mix(in srgb, var(--turn-action-header-accent), transparent 72%);
-}
-
-.actionPanelDockPlaceholder {
-  display: grid;
-  gap: 8px;
-}
-
-.actionPanelDockPlaceholder h2 {
-  margin: 0;
-}
-
-.actionPanelFloatToggle,
-.actionPanelDockButton {
-  min-height: 30px;
-  padding: 5px 8px;
-  font-size: 12px;
 }
 
 .priorityHoldTooltip,
@@ -8477,117 +8462,6 @@ section[data-testid="legal-actions"].cueHighlight {
   overflow: visible;
 }
 
-.actions > .actionButton[data-tooltip]::before,
-.actions > .actionButton[data-tooltip]::after,
-.selectedActionGroup > .actionButton[data-tooltip]::before,
-.selectedActionGroup > .actionButton[data-tooltip]::after,
-.runActionButton[data-tooltip]::before,
-.runActionButton[data-tooltip]::after,
-.cardActionButton[data-tooltip]::before,
-.cardActionButton[data-tooltip]::after {
-  position: absolute;
-  left: 50%;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-}
-
-.actions > .actionButton[data-tooltip]::before,
-.selectedActionGroup > .actionButton[data-tooltip]::before,
-.runActionButton[data-tooltip]::before,
-.cardActionButton[data-tooltip]::before {
-  content: "";
-  bottom: calc(100% + 3px);
-  z-index: 118;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-top: 7px solid color-mix(in srgb, var(--runner), var(--panel) 38%);
-  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.42));
-  transform: translateX(-50%) translateY(-3px);
-}
-
-.actions > .actionButton[data-tooltip]::after,
-.selectedActionGroup > .actionButton[data-tooltip]::after,
-.runActionButton[data-tooltip]::after,
-.cardActionButton[data-tooltip]::after {
-  content: attr(data-tooltip);
-  bottom: calc(100% + 10px);
-  z-index: 119;
-  width: max-content;
-  max-width: min(430px, calc(100vw - 28px));
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--runner), white 16%);
-  border-radius: 8px;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--panel), var(--runner) 13%),
-      var(--tooltip-bg)
-    ),
-    var(--tooltip-bg);
-  color: color-mix(in srgb, var(--text), white 8%);
-  box-shadow:
-    0 16px 34px rgb(0 0 0 / 0.46),
-    inset 0 0 0 1px rgb(255 255 255 / 0.04);
-  font-size: 12.5px;
-  font-weight: 750;
-  line-height: 1.38;
-  text-align: left;
-  white-space: normal;
-  transform: translateX(-50%) translateY(-3px);
-}
-
-.actions > .actionButton[data-tooltip]:hover::before,
-.actions > .actionButton[data-tooltip]:hover::after,
-.actions > .actionButton[data-tooltip]:focus-visible::before,
-.actions > .actionButton[data-tooltip]:focus-visible::after,
-.selectedActionGroup > .actionButton[data-tooltip]:hover::before,
-.selectedActionGroup > .actionButton[data-tooltip]:hover::after,
-.selectedActionGroup > .actionButton[data-tooltip]:focus-visible::before,
-.selectedActionGroup > .actionButton[data-tooltip]:focus-visible::after,
-.runActionButton[data-tooltip]:hover::before,
-.runActionButton[data-tooltip]:hover::after,
-.runActionButton[data-tooltip]:focus-visible::before,
-.runActionButton[data-tooltip]:focus-visible::after,
-.cardActionButton[data-tooltip]:hover::before,
-.cardActionButton[data-tooltip]:hover::after,
-.cardActionButton[data-tooltip]:focus-visible::before,
-.cardActionButton[data-tooltip]:focus-visible::after {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(0);
-}
-
-.sidePanel .actions > .actionButton[data-tooltip]::before,
-.sidePanel .selectedActionGroup > .actionButton[data-tooltip]::before {
-  left: 28px;
-  transform: translateY(-3px);
-}
-
-.sidePanel .actions > .actionButton[data-tooltip]::after,
-.sidePanel .selectedActionGroup > .actionButton[data-tooltip]::after {
-  left: 0;
-  max-width: min(430px, calc(100vw - 42px));
-  transform: translateY(-3px);
-}
-
-.sidePanel .actions > .actionButton[data-tooltip]:hover::before,
-.sidePanel .actions > .actionButton[data-tooltip]:hover::after,
-.sidePanel .actions > .actionButton[data-tooltip]:focus-visible::before,
-.sidePanel .actions > .actionButton[data-tooltip]:focus-visible::after,
-.sidePanel .selectedActionGroup > .actionButton[data-tooltip]:hover::before,
-.sidePanel .selectedActionGroup > .actionButton[data-tooltip]:hover::after,
-.sidePanel
-  .selectedActionGroup
-  > .actionButton[data-tooltip]:focus-visible::before,
-.sidePanel
-  .selectedActionGroup
-  > .actionButton[data-tooltip]:focus-visible::after {
-  transform: translateY(0);
-}
 
 .selectedActionGroup {
   padding: 8px;
@@ -11029,12 +10903,9 @@ section[data-testid="legal-actions"].cueHighlight {
   transform: none;
 }
 
-.cardActionsPopover .cardActionButton[data-tooltip]::before,
-.cardActionsPopover .cardActionButton[data-tooltip]::after {
-  display: none;
-}
-
 .cardActionTooltip {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   position: fixed;
   inset: auto;
   margin: 0;
@@ -15397,8 +15268,43 @@ select,
   overflow: visible;
 }
 
+.sidePanelInfo,
+.actionDock {
+  display: contents;
+}
+
+@media (min-width: 1181px) {
+  .activeMatch .main > .sidePanel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: calc(var(--rail-height) - var(--hand-overlap-height, 0px));
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .sidePanelInfo:not(:empty),
+  .actionDock:not(:empty) {
+    display: block;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+  }
+
+  .actionDock {
+    margin-top: auto;
+  }
+
+  .sidePanelInfo:has(+ .actionDock:not(:empty)) {
+    flex-shrink: 0;
+    max-height: 48%;
+  }
+}
+
 /* Joined sections share the sidebar frame; highlights stay inside it. */
-.sidePanel > .section {
+:is(.sidePanel, .sidePanelInfo, .actionDock) > .section {
   width: 100%;
   border: 0;
   border-bottom: 1px solid var(--line);
@@ -15407,27 +15313,27 @@ select,
   box-shadow: none;
 }
 
-.sidePanel > .section:first-child {
+:is(.sidePanel, .sidePanelInfo, .actionDock) > .section:first-child {
   border-top-left-radius: 7px;
   border-top-right-radius: 7px;
 }
 
-.sidePanel > .section:last-child {
+:is(.sidePanel, .sidePanelInfo, .actionDock) > .section:last-child {
   border-bottom: 0;
   border-bottom-left-radius: 7px;
   border-bottom-right-radius: 7px;
 }
 
-.sidePanel > .sideStatusPanel {
+:is(.sidePanel, .sidePanelInfo) > .sideStatusPanel {
   box-shadow: inset 4px 0 0 var(--side-status-accent);
 }
 
-.sidePanel > .sideStatusPanel.turnActive {
+:is(.sidePanel, .sidePanelInfo) > .sideStatusPanel.turnActive {
   outline: none;
   box-shadow: inset 6px 0 0 var(--side-status-accent);
 }
 
-.sidePanel > .section.cueHighlight {
+:is(.sidePanel, .sidePanelInfo, .actionDock) > .section.cueHighlight {
   outline: none;
   box-shadow: inset 4px 0 0 color-mix(in srgb, var(--cue), transparent 15%);
   animation: none;
@@ -15735,45 +15641,6 @@ select,
   -webkit-line-clamp: 3;
 }
 
-.actionPanelFloatingBody .actions > .actionButton[data-tooltip]::before,
-.actionPanelFloatingBody
-  .selectedActionGroup
-  > .actionButton[data-tooltip]::before {
-  left: 28px;
-  transform: translateY(-3px);
-}
-
-.actionPanelFloatingBody .actions > .actionButton[data-tooltip]::after,
-.actionPanelFloatingBody
-  .selectedActionGroup
-  > .actionButton[data-tooltip]::after {
-  left: 0;
-  max-width: min(430px, calc(100vw - 42px));
-  transform: translateY(-3px);
-}
-
-.actionPanelFloatingBody .actions > .actionButton[data-tooltip]:hover::before,
-.actionPanelFloatingBody .actions > .actionButton[data-tooltip]:hover::after,
-.actionPanelFloatingBody
-  .actions
-  > .actionButton[data-tooltip]:focus-visible::before,
-.actionPanelFloatingBody
-  .actions
-  > .actionButton[data-tooltip]:focus-visible::after,
-.actionPanelFloatingBody
-  .selectedActionGroup
-  > .actionButton[data-tooltip]:hover::before,
-.actionPanelFloatingBody
-  .selectedActionGroup
-  > .actionButton[data-tooltip]:hover::after,
-.actionPanelFloatingBody
-  .selectedActionGroup
-  > .actionButton[data-tooltip]:focus-visible::before,
-.actionPanelFloatingBody
-  .selectedActionGroup
-  > .actionButton[data-tooltip]:focus-visible::after {
-  transform: translateY(0);
-}
 
 .aiDecisionDebugOverlay {
   position: fixed;
@@ -16662,10 +16529,6 @@ select,
 .subroutineModeChoice .overloadModeButton:hover,
 .subroutineModeChoice .overloadModeButton:focus-visible {
   border-color: color-mix(in srgb, #f6b947 85%, var(--line));
-}
-
-.subroutineModeChoice .actionButton[data-tooltip]::after {
-  max-width: min(340px, calc(100vw - 64px));
 }
 
 .runActionDivider {
@@ -18454,12 +18317,21 @@ button.runnerOpponentZoneControl:is(
     gap: 6px;
   }
 
-  .sidePanel > .section,
-  .sidePanel > .specialZoneStrip {
+  :is(.sidePanel, .sidePanelInfo, .actionDock) > .section,
+  :is(.sidePanel, .sidePanelInfo) > .specialZoneStrip {
     min-width: 0;
   }
 
-  .sidePanel > .specialZoneStrip {
+  .sidePanelInfo > .sideStatusPanel:has(.playerWindowControls) {
+    order: 1;
+  }
+
+  .sidePanelInfo > .sideStatusPanel h2:has(.playerWindowControls) {
+    white-space: normal;
+  }
+
+  :is(.sidePanel, .sidePanelInfo) > .specialZoneStrip {
+    order: 2;
     grid-column: 1 / -1;
   }
 

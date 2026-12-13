@@ -312,7 +312,6 @@ export function RunnerRigStrip({
       highlighted={zoneHighlighted(highlightedZone ?? null, "runner", "rig")}
       className="runnerOpponentZone runnerOpponentRigZone runnerRigZone"
       style={opponentRigStyle}
-      title={t("rigHelp")}
       ariaLabel={t("runnerRigAria", {
         count: t("cardCount", { count: runnerRig.length }),
       })}

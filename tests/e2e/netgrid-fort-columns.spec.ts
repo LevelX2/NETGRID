@@ -64,6 +64,9 @@ test("Rig grows again after six programs need a second row", async ({
   }
   const cards = page.locator(".rigGroupCards .cardSlot");
   await expect(cards).toHaveCount(6);
+  const rig = page.getByTestId("runner-rig");
+  await expect(rig).not.toHaveAttribute("title");
+  await expect(rig).toHaveAttribute("aria-label", /6/);
   const layout = () =>
     cards.evaluateAll((elements) => ({
       width: Math.round(elements[0]!.getBoundingClientRect().width),
@@ -154,7 +157,12 @@ test("Fort columns preserve positions, focus and separate installed Archives car
               id === "hq"
                 ? [card("A"), card("B"), card("C")]
                 : id === "r5"
-                  ? Array.from({ length: 6 }, (_, i) => card("U" + i))
+                  ? Array.from({ length: 6 }, (_, i) =>
+                      i === 4 ? {
+                        ...card("Agenda im Root", side === "corp", "agenda"),
+                        rezzed: false,
+                        advancementCounters: 3,
+                      } : card("U" + i))
                   : id === "r1"
                     ? [
                         card("a", false),
@@ -469,6 +477,14 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   expect(firstIce.width).toBeGreaterThan(firstIce.height);
   expect((await ice.last().boundingBox())!.y).toBeGreaterThan(firstIce.y);
   await checkFortAlignment("runner");
+  const previewFront = row.locator(
+    '[data-server-id="r5"] .fortPreview .cardSlot:last-child',
+  );
+  await expect(previewFront.getByTestId("hidden-card")).toHaveCount(1);
+  await expect(previewFront.locator(".advancementGemCountAmount")).toHaveText(
+    "3",
+  );
+  await expect(previewFront).not.toContainText("Agenda im Root");
   await expect(page.locator(".fortNav button")).toHaveCount(0);
   const jump = page.getByTestId("run-timeline").getByRole("button", {
     name: "Zur Run-Position bei F&E springen",
@@ -529,6 +545,13 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await expect(dialog.getByText("Ablagekarte", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Corp", exact: true }).click();
+  await expect(previewFront.getByTestId("known-card")).toHaveAttribute(
+    "aria-label",
+    /Agenda im Root.*3 Entwicklungen/,
+  );
+  await expect(previewFront.locator(".advancementGemCountAmount")).toHaveText(
+    "3",
+  );
   await checkFortAlignment("corp");
   await checkIceNumbers();
   expect((await ice.first().boundingBox())!.y).toBeGreaterThan(
@@ -541,9 +564,18 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await expect(row.locator('article[data-server-id="r5"]')).toBeInViewport();
   const remote = row.locator('article[data-server-id="r5"]');
   await expect(remote.locator(".fortPreview .cardSlot")).toHaveCount(3);
+  await expect(
+    previewFront.locator(".advancementGemCountAmount"),
+  ).toBeInViewport({ ratio: 1 });
   await expect(remote.locator(".fortExpand")).toBeInViewport();
   await remote.locator(".fortExpand").click();
   await expect(dialog.getByTestId("known-card")).toHaveCount(6);
+  await expect(dialog.getByTestId("known-card").first()).toHaveAccessibleName(
+    /Agenda im Root/,
+  );
+  await expect(
+    dialog.locator(".advancementGems.iconsOnly .advancementGem"),
+  ).toHaveCount(3);
   await page.keyboard.press("Escape");
   await expect(ice.nth(1)).not.toBeInViewport();
   await page.getByRole("button", { name: "Next ICE" }).click();

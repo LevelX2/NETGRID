@@ -23,6 +23,7 @@ import type { BoardHighlight } from "../../app/action-cues";
 import {
   actionButtonLabel,
   actionConsumesClick,
+  advancementCounterDisplay,
   serverTargetIdForAction,
   iceModifierBadgesForServer,
   runPositionStatusLabel,
@@ -74,6 +75,16 @@ const RunIcon = Route;
 type DiscardOption = {
   id: SelectionId;
 };
+
+// The last preview card is the only one fully visible. Keep the dialog in view order.
+function fortPreviewCards(cards: VisibleCard[]) {
+  const limit = cards.length > 4 ? 3 : 4;
+  const front =
+    cards.find((card) => card.known && card.type === "agenda") ??
+    cards.find((card) => advancementCounterDisplay(card) !== null);
+  if (!front) return cards.slice(0, limit);
+  return [...cards.filter((card) => card !== front).slice(0, limit - 1), front];
+}
 
 export function ActiveServerGrid({
   view,
@@ -469,18 +480,17 @@ export function ActiveServerGrid({
                             ? choice?.choiceId
                             : undefined
                         }
-                        preview={installed
-                          .slice(0, installed.length > 4 ? 3 : 4)
-                          .map((card) => (
-                            <CardView
-                              key={card.instanceId}
-                              card={enrichCard(card)}
-                              compact
-                              displayMode={cardDisplayMode}
-                              hiddenSide="corp"
-                              installedCorpCard
-                            />
-                          ))}
+                        preview={fortPreviewCards(installed).map((card) => (
+                          <CardView
+                            key={card.instanceId}
+                            card={enrichCard(card)}
+                            countAdvancementGems
+                            compact
+                            displayMode={cardDisplayMode}
+                            hiddenSide="corp"
+                            installedCorpCard
+                          />
+                        ))}
                       >
                         {installedCards}
                       </FortContents>

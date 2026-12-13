@@ -1,7 +1,6 @@
 "use client";
 import type { ReactNode, Ref } from "react";
 import type { ChronicleWidth } from "@netgrid/shared";
-import { ActionPanelFloatButton } from "../actions/ActionControls";
 type GameScreenProps = {
   chronicleWidth: ChronicleWidth;
   rightRailCollapsed: boolean;
@@ -9,7 +8,6 @@ type GameScreenProps = {
   phoneBoard: boolean;
   playerBars: boolean;
   inlineRun: boolean;
-  onFloatPanel: (() => void) | undefined;
   opponentPanel: ReactNode;
   playerPanel: ReactNode;
   scoredActions: ReactNode;
@@ -30,7 +28,6 @@ export function GameScreen({
   phoneBoard,
   playerBars,
   inlineRun,
-  onFloatPanel,
   opponentPanel,
   playerPanel,
   scoredActions,
@@ -50,17 +47,18 @@ export function GameScreen({
       data-testid="active-game"
     >
       <aside className="column panel sidePanel" ref={statusPanelsRef}>
-        {!playerBars && opponentPanel}
-        {pacing}
-        {!phoneBoard && onFloatPanel && (
-          <div className="turnActionTools">
-            <ActionPanelFloatButton onFloat={onFloatPanel} />
+        <div className="panel sidePanelInfo">
+          {!playerBars && opponentPanel}
+          {pacing}
+          {playerBars ? scoredActions : playerPanel}
+          {specialZones}
+        </div>
+        {!phoneBoard && (
+          <div className="panel actionDock">
+            {inlineRun && runWindow}
+            {actions}
           </div>
         )}
-        {!phoneBoard && inlineRun && runWindow}
-        {!phoneBoard && actions}
-        {playerBars ? scoredActions : playerPanel}
-        {specialZones}
       </aside>
       <section className="board boardPanel" data-testid="active-board">
         {!playerBars && matchClock}
