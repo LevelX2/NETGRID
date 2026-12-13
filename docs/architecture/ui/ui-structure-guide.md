@@ -233,7 +233,11 @@ steht einmal mittig unter dem Fächer. Die Leisten können unabhängig von
 der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
 In beiden Leisten haben Credits einen goldgelben Hintergrund und
-Agendapunkte einen blauen. Die Agendafarbe bleibt beim Öffnen erhalten.
+Agendapunkte einen blauen. Neben der aktuellen Punktzahl steht für jeden
+zum Sieg benötigten Punkt ein Kästchen, im Standardspiel also sieben.
+Erzielte Punkte füllen die Kästchen von links nach rechts grün. Über dem
+Siegziel bleibt die tatsächliche Punktzahl sichtbar. Die Agendafarbe bleibt
+beim Öffnen erhalten.
 Ab einem Tag erhält die Tag-Anzeige des Runners oben wie unten einen roten
 Hintergrund mit weißem Symbol und weißer Zahl. Bei null Tags gilt wieder
 die normale Hintergrundfarbe.
