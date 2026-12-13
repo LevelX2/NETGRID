@@ -221,7 +221,11 @@ export function observeStrategySearch(
   search: TurnRemainderSearchResult,
   version: number,
   offers: readonly import("./turn-remainder-search").TurnRemainderSearchOffer[],
+  scoreSites:
+    | ReturnType<typeof import("./corp-score-site-costs").observeScoreSiteCosts>
+    | undefined,
 ) {
+  if (!scoreSites) throw Error("corp_strategy:missing_site_comparison");
   const starts = search.lines.map((line) => line.steps[0]?.candidateId);
   const selected = search.lines.find(
     (line) => line.lineId === search.selectedLineId,
@@ -273,6 +277,7 @@ export function observeStrategySearch(
     }));
   return {
     heads,
+    scoreSites,
     selected: selected?.steps[0]?.candidateId ?? null,
     exclusions,
   };
