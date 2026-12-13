@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { Side, VisibleCard } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
+import { normalAdvanceActionPresentation } from "../../app/normal-advance-actions";
 import { useLocale, useTranslations } from "use-intl/react";
 
 import {
@@ -156,10 +157,30 @@ export function LegalActionsPanel({
     );
   const menuActions = (actions: LegalAction[]) =>
     iceRepairSelection ? iceCounterRepairMenuActions(actions) : actions;
-  const actionLabel = (action: LegalAction) =>
-    iceRepairSelection && iceCounterRepairGroupKey(action) !== null
-      ? actionPresentationText(locale, "actionRepairIce")
-      : runAwareActionButtonLabel(view, action, cardPresentationsById, locale);
+  const actionLabels = (action: LegalAction) => {
+    const advance = normalAdvanceActionPresentation(
+      action,
+      cardPresentationsById,
+      locale,
+    );
+    if (advance)
+      return {
+        label: advance.tooltip,
+        displayLabel: advance.label,
+        tooltipLabel: advance.tooltip,
+      };
+    return {
+      label:
+        iceRepairSelection && iceCounterRepairGroupKey(action) !== null
+          ? actionPresentationText(locale, "actionRepairIce")
+          : runAwareActionButtonLabel(
+              view,
+              action,
+              cardPresentationsById,
+              locale,
+            ),
+    };
+  };
   const selectAction = (action: LegalAction) => {
     if (iceRepairSelection && iceCounterRepairGroupKey(action) !== null)
       iceRepairSelection.begin(action);
@@ -478,13 +499,12 @@ export function LegalActionsPanel({
       />
       <div className="actions">
         {menuActions(primaryActions).map((action) => {
-          const label = actionLabel(action);
           return (
             <OverflowAwareActionButton
               action={action}
               className="button actionButton primary"
               key={action.actionId}
-              label={label}
+              {...actionLabels(action)}
               tone={actionButtonTone(view, action)}
               onClick={() => selectAction(action)}
               disabled={disabled}
@@ -508,13 +528,12 @@ export function LegalActionsPanel({
               </button>
             </div>
             {menuActions(contextualActions).map((action) => {
-              const label = actionLabel(action);
               return (
                 <OverflowAwareActionButton
                   action={action}
                   className="button actionButton"
                   key={action.actionId}
-                  label={label}
+                  {...actionLabels(action)}
                   tone={actionButtonTone(view, action)}
                   onClick={() => selectAction(action)}
                   disabled={disabled}

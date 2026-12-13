@@ -114,6 +114,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
           const runFortRef = useRef(null);
           const [floating, setFloating] = useState(false);
           const [atHq, setAtHq] = useState(false);
+          const [selectedCard, setSelectedCard] = useState(null);
           const [iceIndex, setIceIndex] = useState(1);
           const phone = usePhoneBoard();
           const [locale, setLocale] = useState("de");
@@ -224,7 +225,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
               messages={{ de, en, fr }[locale]}
               timeZone="UTC"
             >
-              <CatalogCardPresentationsProvider value={{}}>
+              <CatalogCardPresentationsProvider value={{722: {displayTitle: "Linie Neun", title: "Line Nine"}}}>
                 <CardScaleSettingsContext.Provider value={{
                   archivePercent: adaptive ? 120 : 100,
                   boardPercent: adaptive ? 120 : 100,
@@ -251,7 +252,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                       view={view}
                       actionDisabled={false}
                       activeHighlight={null}
-                      selectedActionContext={null}
+                      selectedActionContext={selectedCard}
                       selectedDiscardOptionIdSet={new Set()}
                       zoneCardsStyle={{}}
                       boardLaneStyle={{ "--lane-card-scale": 1 }}
@@ -260,7 +261,18 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                       cardDisplayMode="text-card"
                       boardZoneCollapsedFor={() => false}
                       toggleBoardZoneCollapsed={noop}
-                      cardActionsFor={() => []}
+                      cardActionsFor={card => card.known && card.type === "agenda" ?
+                        [1,2].map(amount => ({
+                          type:"advance_card", side:"corp", source:card.instanceId, actionId:amount,
+                          costs:[{clicks:1, credits:amount}],
+                          payload:{
+                            normalAdvanceRewardSourceCount:1,
+                            normalAdvanceCounterAmount:amount,
+                            normalAdvanceSelectedSourceIds:amount===2?"U5":"",
+                            normalAdvanceSelectedSourceDefinitionIds:amount===2?"722":"",
+                            normalAdvanceSelectedSourcePositions:amount===2?"6":"",
+                          }
+                        })) : []}
                       enrichCard={(card) => card}
                       discardOptionForCard={() => null}
                       toggleDiscardOption={noop}
@@ -271,7 +283,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                       }
                       onAction={a => setRunResult(a.actionId)}
                       onFocus={noop}
-                      onActionContextSelect={noop}
+                      onActionContextSelect={card => setSelectedCard(selectedCard ? null : {kind:"card",id:card.instanceId})}
                       activeRunTargetIds={view.run ? [view.run.attackedServerId] : []}
                       activeRunIceId={view.run?.position.kind === "ice" ? "rd-" + iceIndex : null}
                       viewedApproachIceId="rd-1"
@@ -576,6 +588,30 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await expect(
     dialog.locator(".advancementGems.iconsOnly .advancementGem"),
   ).toHaveCount(3);
+  const marker = dialog.getByTestId("card-action-marker");
+  await marker.click();
+  const advance = dialog.getByTestId("card-action-button");
+  const captions = advance.locator(".actionButtonLabel");
+  await expect(captions).toHaveText([
+    "Entwickeln +1",
+    "Entwickeln +2 Linie Neun",
+  ]);
+  for (const caption of await captions.all()) {
+    expect(
+      await caption.evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth &&
+          el.scrollHeight <= el.clientHeight &&
+          el.clientHeight <=
+            2 * parseFloat(getComputedStyle(el).lineHeight) + 1,
+      ),
+    ).toBe(true);
+  }
+  await advance.last().hover();
+  await expect(dialog.getByRole("tooltip")).toContainText(
+    "Mit Linie Neun insgesamt 2 Entwicklungsmarker legen.",
+  );
+  await marker.click();
   await page.keyboard.press("Escape");
   await expect(ice.nth(1)).not.toBeInViewport();
   await page.getByRole("button", { name: "Next ICE" }).click();
