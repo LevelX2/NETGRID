@@ -34,9 +34,15 @@ import {
   ScoreAreaStat,
 } from "./ResourceStrip";
 
-it.each([false, true])(
-  "shows the agenda total once in the player bar (has cards: %s)",
-  (interactive) => {
+it.each([
+  { points: 0, target: 7, interactive: false },
+  { points: 3, target: 7, interactive: true },
+  { points: 7, target: 7, interactive: true },
+  { points: 8, target: 7, interactive: true },
+  { points: 2, target: 5, interactive: false },
+])(
+  "shows $points points on a $target-box player bar (has cards: $interactive)",
+  ({ points, target, interactive }) => {
     const html = renderToStaticMarkup(
       <IntlProvider locale="de" messages={de} timeZone="UTC">
         <BoardLayoutContext.Provider
@@ -50,7 +56,8 @@ it.each([false, true])(
         >
           <CreditBadge credits={12} />
           <ScoreAreaStat
-            value="2 / 7"
+            points={points}
+            target={target}
             interactive={interactive}
             open={false}
             highlighted={false}
@@ -59,13 +66,38 @@ it.each([false, true])(
         </BoardLayoutContext.Provider>
       </IntlProvider>,
     );
-    expect(html.match(/>2 \/ 7</g)).toHaveLength(1);
+    expect(html.match(/data-filled="\w+"/g)).toEqual(
+      Array.from({ length: target }, (_, i) => `data-filled="${i < points}"`),
+    );
+    expect(html).toContain(
+      `class="agendaProgress" aria-hidden="true">${points}<`,
+    );
+    expect(html).toContain(`aria-label="${points} / ${target}`);
+    expect(html).not.toContain(`>${points} / ${target}<`);
+    expect(html.match(/data-testid="agenda-points-stat"/g)).toHaveLength(1);
     expect(html.match(/data-resource="credits"/g)).toHaveLength(1);
     expect(html.match(/data-resource="agenda"/g)).toHaveLength(1);
     expect(html.includes("<button")).toBe(interactive);
     if (interactive) expect(html).toContain('aria-expanded="false"');
   },
 );
+
+it("keeps the numeric score outside player bars", () => {
+  const html = renderToStaticMarkup(
+    <IntlProvider locale="de" messages={de} timeZone="UTC">
+      <ScoreAreaStat
+        points={3}
+        target={7}
+        interactive
+        open={false}
+        highlighted={false}
+        onToggle={() => undefined}
+      />
+    </IntlProvider>,
+  );
+  expect(html).toContain(">3 / 7<");
+  expect(html).not.toContain("agendaBoxes");
+});
 
 function renderStrip(state: GameState, side: Side) {
   const view = getPlayerView(state, side);
@@ -134,7 +166,9 @@ it.each(["corp", "runner"] as const)(
       state.runner.tags = tags;
       const html = renderTurn(state, side);
       expect(html.match(/data-resource="tags"/g)).toHaveLength(1);
-      expect(html).toContain(`data-resource="tags" data-tagged="${tags !== 0}"`);
+      expect(html).toContain(
+        `data-resource="tags" data-tagged="${tags !== 0}"`,
+      );
     }
   },
 );

@@ -53,11 +53,8 @@ export function OpponentPanel({
             <CreditBadge credits={view.opponent.credits} />
           ) : null}
           <ScoreAreaStat
-            value={
-              showResourceStats
-                ? `${view.opponent.agendaPoints} / ${agendaPointsToWin}`
-                : undefined
-            }
+            points={showResourceStats ? view.opponent.agendaPoints : undefined}
+            target={agendaPointsToWin}
             open={scoreAreaOpen}
             highlighted={scoreAreaHighlighted}
             interactive={scoreAreaCards.length > 0}
@@ -128,11 +125,8 @@ export function PlayerPanel({
             <CreditBadge credits={view.own.credits} />
           ) : null}
           <ScoreAreaStat
-            value={
-              showResourceStats
-                ? `${view.own.agendaPoints} / ${agendaPointsToWin}`
-                : undefined
-            }
+            points={showResourceStats ? view.own.agendaPoints : undefined}
+            target={agendaPointsToWin}
             open={scoreAreaOpen}
             highlighted={scoreAreaHighlighted}
             interactive={scoreAreaCards.length > 0}

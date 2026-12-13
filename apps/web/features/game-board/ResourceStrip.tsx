@@ -253,6 +253,7 @@ export function Stat({
   resource,
   label,
   value,
+  children,
   unit,
   icon,
   helpText,
@@ -261,6 +262,7 @@ export function Stat({
   resource?: "credits" | "agenda" | "tags";
   label?: string;
   value: number | string;
+  children?: ReactNode;
   unit?: string;
   icon?: ReactNode;
   helpText?: string;
@@ -335,7 +337,7 @@ export function Stat({
     >
       <strong>
         {icon ? <span className="statIcon">{icon}</span> : null}
-        <span className="statValue">{value}</span>
+        <span className="statValue">{children ?? value}</span>
         {unit ? <span className="statUnit">{unit}</span> : null}
       </strong>
       {label ? <span className="statLabel">{label}</span> : null}
@@ -355,13 +357,15 @@ export function Stat({
 }
 
 export function ScoreAreaStat({
-  value,
+  points,
+  target,
   open,
   highlighted,
   interactive,
   onToggle,
 }: {
-  value: string | undefined;
+  points: number | undefined;
+  target: number;
   open: boolean;
   highlighted: boolean;
   interactive: boolean;
@@ -371,7 +375,19 @@ export function ScoreAreaStat({
   const toggleLabel = open ? t("hideAgendas") : t("showAgendas");
   const agendaHelpText = t("agendaHelp");
   const { playerBars } = useBoardLayout();
-  const combined = playerBars && interactive && value !== undefined;
+  const value = points === undefined ? undefined : `${points} / ${target}`;
+  const progress =
+    playerBars && points !== undefined ? (
+      <span className="agendaProgress" aria-hidden="true">
+        {points}
+        <span className="agendaBoxes">
+          {Array.from({ length: target }, (_, index) => (
+            <span key={index} data-filled={index < points} />
+          ))}
+        </span>
+      </span>
+    ) : null;
+  const combined = interactive && progress !== null;
   return (
     <>
       {value !== undefined && !combined ? (
@@ -381,14 +397,16 @@ export function ScoreAreaStat({
           icon={<AgendaIcon size={14} />}
           helpText={agendaHelpText}
           testId="agenda-points-stat"
-        />
+        >
+          {progress}
+        </Stat>
       ) : null}
       {interactive ? (
         <ScoreAreaToggleButton
-          points={combined ? value : undefined}
+          progress={progress}
           open={open}
           highlighted={highlighted}
-          label={`${toggleLabel}. ${agendaHelpText}`}
+          label={`${combined ? value + " · " : ""}${toggleLabel}. ${agendaHelpText}`}
           helpText={agendaHelpText}
           onToggle={onToggle}
         />
@@ -398,14 +416,14 @@ export function ScoreAreaStat({
 }
 
 function ScoreAreaToggleButton({
-  points,
+  progress,
   open,
   highlighted,
   label,
   helpText,
   onToggle,
 }: {
-  points: string | undefined;
+  progress: ReactNode;
   open: boolean;
   highlighted: boolean;
   label: string;
@@ -470,13 +488,13 @@ function ScoreAreaToggleButton({
         setHelpPinned((current) => !current);
       }}
       aria-expanded={open}
-      aria-label={points ? points + " · " + label : label}
+      aria-label={label}
     >
       <strong className="scoreAreaToggleGlyphs">
         <span className="statIcon">
           <AgendaIcon size={14} />
         </span>
-        {points && <span data-testid="agenda-points-stat">{points}</span>}
+        {progress && <span data-testid="agenda-points-stat">{progress}</span>}
         <span className="scoreAreaOpenButtonIcon" aria-hidden="true">
           {open ? <PanelTopClose size={12} /> : <PanelTopOpen size={12} />}
         </span>
