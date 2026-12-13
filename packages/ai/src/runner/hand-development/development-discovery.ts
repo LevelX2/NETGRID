@@ -539,8 +539,18 @@ export function buildRunnerCardDevelopmentSignals({
       const unassignedWeakCardPlan =
         evaluation.developmentRole === "unknown" &&
         evaluation.strategicFit === "weak";
-      const developmentPriorityClass =
-        evaluation.currentNeed === "acute" && !breakerSetupYieldsToProductiveRun
+      const recovery = evaluation.persistentInstallEvaluation?.incomeRecovery;
+      const buildsIncome =
+        executableNow &&
+        !duplicate &&
+        evaluation.developmentRole === "economy_engine" &&
+        recovery !== undefined &&
+        recovery.recoveryClicks > 0 &&
+        !productiveRunNowAvailable;
+      const developmentPriorityClass = buildsIncome
+        ? ("P4" as const)
+        : evaluation.currentNeed === "acute" &&
+            !breakerSetupYieldsToProductiveRun
           ? ("P4" as const)
           : unassignedWeakCardPlan
             ? ("P6" as const)
@@ -558,28 +568,30 @@ export function buildRunnerCardDevelopmentSignals({
       // The mechanic-specific investment quote owns admission as well as value.
       // A deferred investment cannot return through the generic useful-card plan.
       if (runCreditInvestment && !runCreditInvestment.admitted) return [];
-      const normalizedDevelopmentValue = evaluation.installPreparation
-        ? evaluation.installPreparation.value
-        : strengthInvestment?.admitted
-          ? strengthInvestment.value
-          : runCreditInvestment?.admitted
-            ? runCreditInvestment.value
-            : unassignedWeakCardPlan
-              ? Math.min(20, evaluation.priority)
-              : restrictedCapacitySetup
-                ? Math.min(
-                    120,
-                    60 +
-                      candidate.actionCapacityProjection!
-                        .followupActionCapacity *
-                        10,
-                  )
-                : evaluation.currentNeed === "acute"
-                  ? Math.min(300, evaluation.priority)
-                  : evaluation.currentNeed === "useful_now" ||
-                      evaluation.currentNeed === "setup"
-                    ? Math.min(80, evaluation.priority)
-                    : Math.min(20, evaluation.priority);
+      const normalizedDevelopmentValue = buildsIncome
+        ? 80 + recovery.recoveryClicks * (recovery.incomePerClick - 1) * 20
+        : evaluation.installPreparation
+          ? evaluation.installPreparation.value
+          : strengthInvestment?.admitted
+            ? strengthInvestment.value
+            : runCreditInvestment?.admitted
+              ? runCreditInvestment.value
+              : unassignedWeakCardPlan
+                ? Math.min(20, evaluation.priority)
+                : restrictedCapacitySetup
+                  ? Math.min(
+                      120,
+                      60 +
+                        candidate.actionCapacityProjection!
+                          .followupActionCapacity *
+                          10,
+                    )
+                  : evaluation.currentNeed === "acute"
+                    ? Math.min(300, evaluation.priority)
+                    : evaluation.currentNeed === "useful_now" ||
+                        evaluation.currentNeed === "setup"
+                      ? Math.min(80, evaluation.priority)
+                      : Math.min(20, evaluation.priority);
       const reserveProtectedTargetCredits = waitingForReserve
         ? evaluation.fundingNeed!.targetCredits
         : undefined;
@@ -721,9 +733,11 @@ export function buildRunnerCardDevelopmentSignals({
                 ? ("P4" as const)
                 : developmentPriorityClass,
           value: normalizedDevelopmentValue,
-          evidenceCode: installTax?.target
-            ? `runner_ice_install_tax_target:${installTax.target.serverId}`
-            : (evaluation.evidence[0] ?? "runner_hand_development"),
+          evidenceCode: buildsIncome
+            ? "runner_install_income_within_protected_turn_budget"
+            : installTax?.target
+              ? `runner_ice_install_tax_target:${installTax.target.serverId}`
+              : (evaluation.evidence[0] ?? "runner_hand_development"),
           ...(strengthInvestment
             ? { evidenceCodes: strengthInvestment.evidenceCodes }
             : runCreditInvestment
