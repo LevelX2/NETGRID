@@ -2536,7 +2536,23 @@ gebundene Kosten- und Zugriffsbefunde ohne künftige Aktions-IDs. Eine offene
 Folgeentscheidung, ein Speicheropfer, ein Zufalls- oder Informationswechsel
 beendet die Vorschau. Die Runbewertung prüft Zugriffstiefe, Weg, Risiko
 und Reserven. Ein drohender Spielsieg der Korp im Remote sperrt diesen
-Zusatznutzen. Erst nach dem Einbau entscheidet der aktuelle Runplan neu.
+Zusatznutzen für die Zentrale.
+
+Ist genau ein Außenfort als mögliche Sieggefahr bekannt, prüft dieselbe
+Handentwicklung zusätzlich den regulären Angriff auf dieses Fort. Dazu
+projiziert die Engine für dieselbe angebotene Entscheidung den Einbau
+und das Behalten des Ersatzteils. Beide Zustände müssen ohne Zufall,
+verdeckten Informationswechsel oder weitere Wahl erreichbar sein.
+Die Runbewertung muss in beiden Fällen denselben direkten Angriff
+sofort empfehlen, den Weg vollständig finanzieren und einen sicheren
+Zugriffsweg mit positivem Wert erkennen. Nur wenn nach sichtbaren
+Gefahren und Einbaukosten mehr liquide Credits bleiben, zählt der
+Einbau als konkrete Runvorbereitung. Zweckgebundene Credits zählen
+nur über den bewerteten Zahlungsweg. Bei Gleichstand, unklarem Weg
+oder fehlender Behalten-Option bleibt die normale Einbauprüfung maßgeblich.
+Das ändert weder Punktwerte noch Prioritätsklassen. Erst nach dem Einbau
+entscheidet der aktuelle Runplan neu. Die native Gegenprobe in
+`reserve-workshop.native.test.ts` variiert das ICE vor dem Außenfort.
 Eine Vorbereitung ohne Materialvorteil oder Verwendungszweck bleibt als
 `explicitly_nonproductive` beim Entwicklungsplan. Sie steht auch dann
 nicht zur Wahl, wenn kaum andere Pläne Fortschritt versprechen.
