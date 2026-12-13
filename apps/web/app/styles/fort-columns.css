@@ -35,7 +35,6 @@
 }
 .fortColumns .serverRow.columns {
   flex-wrap: nowrap;
-  justify-content: safe center;
   align-items: flex-start;
   gap: 10px;
 }
@@ -213,6 +212,12 @@
 }
 .fortColumns .iceLane .cardTitle {
   font-size: clamp(10px, calc(12px * var(--lane-card-scale)), 18px);
+}
+/* The rotated ICE image has its rez cost in the upper left corner. */
+.fortColumns .iceLane .cardPositionBadge {
+  top: 50%;
+  left: 0;
+  transform: translate(max(-50%, -10px), -50%);
 }
 .fortColumns .iceLane .runPositionMarker {
   top: 4px;

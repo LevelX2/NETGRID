@@ -76,10 +76,14 @@ test("playmat centers the Rig and keeps nested hosted programs reachable", async
   ).toBeLessThanOrEqual(390);
 });
 type Zone = (typeof zoneOrder)[number];
-type Perspective = "own" | "opponent" | "opponentPlaymat";
+type Perspective = "own" | "opponent";
 
 // Production frame hierarchy and CSS, with plain bodies instead of card images.
-async function showRunnerZones(page: Page, perspective: Perspective) {
+async function showRunnerZones(
+  page: Page,
+  perspective: Perspective,
+  playmat = false,
+) {
   const zone = (name: Zone, className: string, width: number) => `
     <div class="sideZoneFrame runner ${className}" data-zone="${name}">
       <div class="sideZoneLead">
@@ -113,7 +117,7 @@ async function showRunnerZones(page: Page, perspective: Perspective) {
       ? `<div class="runnerGripHeapLayout" data-board>${grip}${stack}${heap}${rig}</div>`
       : `<div class="opponentRunnerBoardStrip" data-board><section class="runnerOpponentZonesStrip">${grip}${stack}${heap}</section>${rig}</div>`;
   await page.setContent(
-    perspective === "opponentPlaymat"
+    playmat
       ? `<section class="boardPanel">${board}<div class="fortColumns"></div></section>`
       : board,
   );
@@ -144,6 +148,7 @@ async function zoneGeometry(page: Page) {
           top: rect.top,
           left: rect.left,
           right: rect.right,
+          boardLeft: board.left,
           boardRight: board.right,
         };
       })
@@ -151,10 +156,22 @@ async function zoneGeometry(page: Page) {
   });
 }
 
+function expectCenteredRows(zones: Awaited<ReturnType<typeof zoneGeometry>>) {
+  for (const top of new Set(zones.map((zone) => zone.top))) {
+    const row = zones.filter((zone) => zone.top === top);
+    const first = row[0]!;
+    const last = row[row.length - 1]!;
+    expect(first.left - first.boardLeft).toBeCloseTo(
+      last.boardRight - last.right,
+      0,
+    );
+  }
+}
+
 test("opponent playmat wraps Grip, Stack and Heap only when space runs out", async ({
   page,
 }) => {
-  await showRunnerZones(page, "opponentPlaymat");
+  await showRunnerZones(page, "opponent", true);
   await setCollapsedZones(page, ["grip", "stack"]);
   for (const width of [1200, 390, 1200]) {
     await page.setViewportSize({ width, height: 900 });
@@ -171,10 +188,22 @@ test("opponent playmat wraps Grip, Stack and Heap only when space runs out", asy
     else expect(heap!.top).toBe(stack!.top);
     expect(rig!.top).toBeGreaterThan(heap!.top);
     expect(heap!.right).toBeLessThanOrEqual(heap!.boardRight + 1);
+    expectCenteredRows(zones);
   }
 });
 
 for (const perspective of ["own", "opponent"] as const) {
+  test(`${perspective} playmat centers each row even with a collapsed Rig`, async ({
+    page,
+  }) => {
+    await showRunnerZones(page, perspective, true);
+    await setCollapsedZones(page, zoneOrder);
+    expectCenteredRows(await zoneGeometry(page));
+    await page.setViewportSize({ width: 390, height: 900 });
+    await setCollapsedZones(page, ["stack", "rig"]);
+    expectCenteredRows(await zoneGeometry(page));
+  });
+
   for (const width of [390, 720, 1200]) {
     test(`${perspective} Runner groups collapsed zones above the open Rig at ${width}px`, async ({
       page,
@@ -184,6 +213,7 @@ for (const perspective of ["own", "opponent"] as const) {
       await setCollapsedZones(page, ["grip", "stack", "heap"]);
 
       const zones = await zoneGeometry(page);
+      expectCenteredRows(zones);
       expect(zones.map((zone) => zone.name)).toEqual([
         "grip",
         "stack",
