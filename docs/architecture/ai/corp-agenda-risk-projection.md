@@ -63,6 +63,19 @@ Auflösungen schließen die vollständige Projektion ausdrücklich aus. Der
 Vertrag meldet die Informations- beziehungsweise Auflösungsgrenze. Er
 veröffentlicht keine hypothetisch gezogenen Karten und keine Ersatzwerte.
 
+Eine eng begrenzte Abwurfsituation lässt sich für die Risikobewertung
+vollständig auflösen. Bleibt nach Installation oder Entwicklung einer
+Agenda genau eine Karte Überhang und enthält HQ ausschließlich bekannte
+Nicht-Agenden, führt die Engine für jede einzelne Abwurfoption das
+Zugende und die Abwurfwahl unter den aktuellen Regeln aus. Nur wenn
+alle Optionen ohne Zufall oder neues Wissen im gleichen Runnerfenster
+enden und sich ausschließlich die abgelegte Karte in HQ und Archiv
+unterscheidet, darf eine repräsentative Sicht den Schutz belegen.
+`additionalActions: 2` und `equivalentNonAgendaDiscards` binden die
+vollständige geprüfte Hand an die Sicht. Der tatsächliche Abwurf bleibt
+Sache der Handplanung an der aktuellen Choice. Bei abweichenden Kosten,
+Empfängern oder offenen Reaktionen bleibt das Fenster unbekannt.
+
 Der AI-DTO führt den projizierten Zustand durch dieselbe explizite
 PlayerView-Filterung wie den aktuellen Zustand. Zusätzliche Datenfelder aus
 einer gegnerischen Hand werden entfernt. Der Defense-seitige Leser

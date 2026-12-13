@@ -17,6 +17,7 @@ import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 import { corpSameTurnScoreConversionPaths } from "../../plans/tactical-plan-corp-score-conversion";
+import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
 import { corpRemoteContestabilityAssessment } from "../defense/corp-remote-contestability";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { finiteNonNegativeIntegerOrResolutionFailure } from "../../runtime/exact-action-cost-facts";
@@ -87,48 +88,159 @@ function counterBankInstallProjects(
   return input.playerView.own.gripOrHq.flatMap((card) => {
     const quote = readCorpCounterBankPreparationQuote(input, card, "corp_hq");
     if (!quote || !card.definitionId) return [];
-    return candidates.flatMap((candidate) => {
+    const targets = candidates.flatMap((candidate) => {
       const serverId = exactRootInstallTarget(
         input,
         candidate,
         card.instanceId,
       );
-      if (!serverId || !counterBankRemoteIsSecure(input, serverId)) return [];
+      return serverId
+        ? [
+            {
+              candidate,
+              serverId,
+              secure: counterBankRemoteIsSecure(input, serverId),
+            },
+          ]
+        : [];
+    });
+    const hasSecure = targets.some((t) => t.secure);
+    return targets.flatMap(({ candidate, serverId, secure }) => {
+      if (hasSecure && !secure) return [];
+      const target = secure
+        ? counterTarget
+        : exposedInstallTarget(input, candidate, serverId, card);
+      if (target === undefined) return [];
       return [
         counterBankProject({
           projectId: `counter-bank:install:${card.instanceId}:${serverId}`,
           sourceCard: card,
           sourceServerId: serverId,
           quote,
-          counterTarget,
+          counterTarget: target,
           actionIds: [candidate.actionId],
           phase: "install_counter_bank",
-          evidenceCode: `engine_certified_counter_bank_install_in_secure_remote:${card.instanceId}:${serverId}:target_${counterTarget}`,
+          evidenceCode: `${secure ? "engine_certified_counter_bank_install_in_secure_remote" : "bounded_exposed_counter_setup"}:${card.instanceId}:${serverId}:target_${target}`,
         }),
       ];
     });
   });
 }
 
+// Check the actual consumer before asking for a setup projection. With no
+// agenda the Engine has no reason to produce an agenda risk projection.
+// A future offer is never inferred from this one; the handoff is requoted.
+function hasTransferConsumer(input: AiDecisionInput, limit: number) {
+  return input.playerView.own.gripOrHq.some(
+    (card) =>
+      isKnownAgenda(card) &&
+      card.advancementRequirement === limit + 1 &&
+      canPlanMixedTransfer(input, card.advancementRequirement) &&
+      input.legalActions.some((a) => {
+        if (
+          a.type !== "install_card" ||
+          a.source !== card.instanceId ||
+          a.payload?.serverId !== "new_remote" ||
+          a.payload.cardId !== card.instanceId ||
+          a.choiceRequirements?.length ||
+          a.targetRequirements.length ||
+          a.costs.some((cost) =>
+            Object.keys(cost).some((k) => k !== "credits" && k !== "clicks"),
+          ) ||
+          actionClickCost(a) !== 1 ||
+          actionCreditCost(a) !== 0
+        )
+          return false;
+        const horizon = readCorpAgendaInstallScoreHorizon(input, a);
+        return (
+          horizon?.advancementRequirement === limit + 1 &&
+          horizon.nextCorpTurnFlexibleClicks >= limit + 1
+        );
+      }),
+  );
+}
+
+// Use the new fort's actual identity and remaining resources. A bank is
+// the only exposed card. The agenda never leaves HQ in this preparation.
+function exposedInstallTarget(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  serverId: string,
+  card: VisibleCard,
+) {
+  const limit = currentCorpPlaybook(input)?.exposedBankLimit;
+  if (
+    !limit ||
+    serverId !== "new_remote" ||
+    input.playerView.own.clicks <= limit ||
+    !hasTransferConsumer(input, limit)
+  )
+    return;
+  const action = exactCurrentLegalAction(input, candidate.actionId);
+  if (
+    !action ||
+    candidate.costProfile.costKnownStatus !== "known" ||
+    candidate.costProfile.additionalCosts.length ||
+    actionClickCost(action) !== 1 ||
+    actionCreditCost(action) !== 0
+  )
+    return;
+  const result = readCorpActionRiskProjection(input, action);
+  if (!result.complete) return;
+  const view = result.projectedView;
+  const server = view.servers.find(
+    (s) =>
+      isRemoteServerId(s.id) &&
+      s.root.length === 1 &&
+      s.root[0]?.instanceId === card.instanceId,
+  );
+  const source = server?.root[0];
+  if (
+    !server ||
+    !source ||
+    source.definitionId !== card.definitionId ||
+    view.own.gripOrHq.length > view.own.maxHandSize
+  )
+    return;
+  const quote = readCorpCounterBankPreparationQuote(
+    { playerView: view },
+    source,
+    "installed_root",
+    server.id,
+  );
+  if (!quote || quote.advancementCounters !== 0) return;
+  return exposedBankTarget(
+    input,
+    { card: source, quote, serverId: server.id },
+    view,
+  );
+}
+
 // A reviewed strategy may invest a bounded number of exposed counters.
 // Reserve all remaining deposits, the next upkeep and the final basic advance.
-function exposedBankTarget(input: AiDecisionInput, bank: InstalledCounterBank) {
+function exposedBankTarget(
+  input: AiDecisionInput,
+  bank: InstalledCounterBank,
+  view: Pick<
+    AiDecisionInput["playerView"],
+    "own" | "servers"
+  > = input.playerView,
+) {
   const limit = currentCorpPlaybook(input)?.exposedBankLimit;
-  const { own, opponent, servers } = input.playerView;
+  const { own, servers } = view;
   if (
     !limit ||
     !isRemoteServerId(bank.serverId) ||
     !bank.quote.advanceableBeforeRez ||
+    (!bank.card.rezzed && bank.card.rezCost !== 0) ||
     (own.corpFutureFlexibleClicks?.[0] ?? 0) <
       2 + bank.quote.transfer.actionCost ||
     own.stackOrRdCount <= 1 ||
     !own.gripOrHq.some(
       (c) =>
-        c.known &&
-        c.type === "agenda" &&
+        isKnownAgenda(c) &&
         c.advancementRequirement === limit + 1 &&
-        (c.agendaPoints ?? Infinity) + opponent.agendaPoints <
-          input.playerView.agendaPointsToWin,
+        canPlanMixedTransfer(input, c.advancementRequirement),
     ) ||
     servers.some(
       (s) =>
@@ -164,6 +276,7 @@ function counterBankAdvanceProjects(
     if (target === undefined || quote.advancementCounters >= target) {
       return [];
     }
+    if (!secure && !hasTransferConsumer(input, target)) return [];
     const advance = candidates.find(
       (candidate) =>
         candidate.semanticActionType === "score.advance_card" &&
@@ -419,8 +532,7 @@ function counterBankInstalledScoreTargets(
 ) {
   return input.playerView.servers
     .filter(
-      (server) =>
-        isRemoteServerId(server.id) && server.id !== bank.serverId,
+      (server) => isRemoteServerId(server.id) && server.id !== bank.serverId,
     )
     .flatMap((server) =>
       server.root.flatMap((card) => {
@@ -738,7 +850,8 @@ function agendaAdvancementRequirement(card: VisibleCard): number | undefined {
   const requirement =
     card.advancementRequirement ??
     (card.definitionId
-      ? planningCardFactsByDefinitionId(card.definitionId)?.advancementRequirement
+      ? planningCardFactsByDefinitionId(card.definitionId)
+          ?.advancementRequirement
       : undefined);
   return typeof requirement === "number" &&
     Number.isSafeInteger(requirement) &&

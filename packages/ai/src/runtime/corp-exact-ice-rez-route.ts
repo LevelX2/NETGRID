@@ -1,3 +1,7 @@
+import {
+  hasFreePublicBreak,
+  noIndependentPassDefense,
+} from "../corp/defense/visible-free-break";
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpRezStateCostOpportunity } from "../corp/defense/rez-state-cost-opportunity";
@@ -715,6 +719,18 @@ function quoteQualitativeEncounterActivationCredits(params: {
   ) {
     return undefined;
   }
+  if (
+    postRezQuote.complete &&
+    server.ice.length === 1 &&
+    noIndependentPassDefense(server) &&
+    !postRezQuote.paidEncounterDefense &&
+    hasFreePublicBreak(
+      sourceCard,
+      postRezQuote.effectiveRunQuote,
+      input.playerView.opponent.rig ?? [],
+    )
+  )
+    return undefined;
   // A typed deflection is current pressure only if its public target and
   // post-rez activation budget exist. Independently useful mixed effects
   // remain productive; the Engine owns legality and actual resolution.

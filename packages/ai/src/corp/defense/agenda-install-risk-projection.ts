@@ -87,6 +87,7 @@ function parseCorpAgendaInstallRiskProjection(
       !corpRunnerWindowProjectionIsBound(
         value.runnerWindow,
         value.stateVersion + 1,
+        value.projectedView,
       ) ||
       value.projectedView.own.gripOrHq.some(
         (card) => card.instanceId === action.source,

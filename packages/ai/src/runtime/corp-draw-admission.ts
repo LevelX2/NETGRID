@@ -257,7 +257,10 @@ export function assessCorpDrawAdmission(params: {
         existingEndTurnOverflow <= 1 &&
         additionalEndTurnOverflow === 1) ||
       (params.purpose === "agenda_search" &&
-        existingEndTurnOverflow === 0 &&
+        (existingEndTurnOverflow === 0 ||
+          (existingEndTurnOverflow === 1 &&
+            cardsDrawn === 1 &&
+            additionalEndTurnOverflow === 1)) &&
         params.currentClicks > clickCost &&
         knownAgendaCount === 0 &&
         projectedEndTurnOverflow <= params.currentClicks - clickCost + 1)

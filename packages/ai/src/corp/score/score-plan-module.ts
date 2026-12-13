@@ -1,4 +1,4 @@
-import { economyAgendaPreference } from "../../corp-deck-playbook";
+import { deckAgendaPreference } from "../../corp-deck-playbook";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { isCardDefinitionId, type AiDecisionInput } from "@netgrid/shared";
@@ -150,7 +150,7 @@ function scoreAssessmentValue(
   const agendaPointValue = signal.terminalScore
     ? 20
     : Math.max(1, signal.agendaPoints) * 20 +
-      economyAgendaPreference(input, signal.agendaDefinitionId);
+      deckAgendaPreference(input, signal.agendaDefinitionId);
   const conversionValue = signal.conversion
     ? (signal.terminalScore
         ? 0

@@ -631,7 +631,13 @@ export function corpEconomyPriorityClass(
   )
     return "P4";
   if (signal.kind === "convert_immediate_operation") return "P4";
-  if (signal.kind === "convert_visible_card_payout") return "P4";
+  // Scored, repeatable income competes with the basic credit for residual
+  // capacity. A concrete funding route inherits the priority of its parent.
+  if (signal.kind === "convert_visible_card_payout")
+    return signal.sourceZone === "score_area" &&
+      signal.conversion.payoutSource === "repeatable_action_income"
+      ? "P6"
+      : "P4";
   if (signal.kind === "prepare_immediate_operation") return "P4";
   if (signal.kind === "develop_liquidity") return "P6";
   if (

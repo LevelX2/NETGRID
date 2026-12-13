@@ -1,4 +1,5 @@
 import { validateEncounterStrengthPreparationQuote } from "../corp/defense/encounter-strength-preparation-quote";
+import { corpRunnerWindowProjectionIsBound } from "../corp/defense/corp-action-risk-projection";
 import { validateIceCounterRepairQuote } from "../corp/defense/ice-counter-repair-quote";
 import {
   CORP_AGENDA_INSTALL_RISK_VERSION,
@@ -21,7 +22,7 @@ export type ProjectedViewSanitizer = (view: ProjectedView) => ProjectedView;
 
 function sanitizeCorpRunnerWindowRisk(
   quote: CorpRunnerWindowRiskProjection,
-  baseVersion: number,
+  before: ProjectedView,
   sanitizeProjectedView: ProjectedViewSanitizer,
 ): CorpRunnerWindowRiskProjection {
   if (!quote || typeof quote.complete !== "boolean")
@@ -31,15 +32,16 @@ function sanitizeCorpRunnerWindowRisk(
       throw new Error("Invalid Corp Runner-window risk boundary.");
     return { complete: false, reason: quote.reason };
   }
-  if (
-    (quote.additionalActions !== 0 && quote.additionalActions !== 1) ||
-    quote.projectedView?.side !== "corp" ||
-    quote.projectedView.activeSide !== "runner" ||
-    quote.projectedView.timingPoint !== "runner_action.main" ||
-    quote.projectedView.stateVersion !== baseVersion + quote.additionalActions
-  )
+  if (!corpRunnerWindowProjectionIsBound(quote, before.stateVersion, before))
     throw new Error("Invalid Corp native Runner-window risk binding.");
   const projectedView = sanitizeProjectedView(quote.projectedView);
+  if (quote.additionalActions === 2)
+    return {
+      complete: true,
+      additionalActions: 2,
+      projectedView,
+      equivalentNonAgendaDiscards: [...quote.equivalentNonAgendaDiscards],
+    };
   return {
     complete: true,
     additionalActions: quote.additionalActions,
@@ -113,7 +115,7 @@ export function sanitizeLegalActionPayload(
       const projectedView = sanitizeProjectedView(quote.projectedView);
       const runnerWindow = sanitizeCorpRunnerWindowRisk(
         quote.runnerWindow,
-        quote.stateVersion + 1,
+        projectedView,
         sanitizeProjectedView,
       );
       const agendaInstallContinuations = quote.agendaInstallContinuations?.map(
@@ -156,7 +158,7 @@ export function sanitizeLegalActionPayload(
             projectedView: nextView,
             runnerWindow: sanitizeCorpRunnerWindowRisk(
               continuation.runnerWindow,
-              quote.stateVersion + 2,
+              nextView,
               sanitizeProjectedView,
             ),
           };
@@ -220,7 +222,7 @@ export function sanitizeLegalActionPayload(
         projectedView,
         runnerWindow: sanitizeCorpRunnerWindowRisk(
           quote.runnerWindow,
-          quote.stateVersion + 1,
+          projectedView,
           sanitizeProjectedView,
         ),
       });

@@ -73,6 +73,7 @@ export type CorpScoreProjectSignal = {
     | "corp_last_draw_hq_agenda_recycle_install"
     | "corp_deckout_agenda_flood_score_install"
     | "corp_access_punishing_agenda_deception_score_install"
+    | "corp_uncontested_decoy_bluff"
     | "corp_score_protection_assessment_unknown"
     | "corp_last_click_score_install_deferred"
     | "corp_score_awaits_campaign_slot_release"

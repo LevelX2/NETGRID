@@ -1,3 +1,4 @@
+import { scoreBluffVariation } from "../corp/score/score-bluff-variation";
 import type {
   AiDecisionInput,
   AiDecision,
@@ -510,6 +511,18 @@ export function choosePlanFirstLiveAction(
     options,
     turnPlanningDebug,
     runnerAccessVariation,
+    input.side === "corp" &&
+      result.lane === "plan" &&
+      turnPlannerCutover &&
+      turnPlannerCutover.head.currentBinding.actionId === result.route.head.actionId &&
+      previous?.turnPlanCommitment?.status !== "active"
+      ? scoreBluffVariation(
+          input,
+          turnPlannerCutover,
+          (context.domain as CorpPlanDomain).scoreProjects,
+          options,
+        )
+      : undefined,
   );
   if (result.lane === "plan" && decision.engineCommand) {
     const lease = result.portfolio.turnPlanExecutionLease;

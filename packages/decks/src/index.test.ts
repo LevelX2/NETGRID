@@ -431,6 +431,7 @@ describe("deck validation and snapshots", () => {
     expect(validateDeckSnapshot(snapshot, context).ok).toBe(true);
     expect(buildEngineDeck(snapshot)).toEqual({
       id: snapshot.deckSnapshotId,
+      sourceDeckId: snapshot.sourceDeckId,
       name: snapshot.name,
       side: snapshot.side,
       identity: snapshot.identityCardId,

@@ -1,3 +1,4 @@
+import { hasFreePublicBreak } from "../corp/defense/visible-free-break";
 import { visibleBreakerStrengthPayment } from "../run-analysis/visible-breaker-strength-payment";
 import { carryProjectedBreakerStrength } from "../run-analysis/visible-run-breaker-path";
 import {
@@ -1693,7 +1694,14 @@ function runnerRigCardRequiresUnsupportedAccessProjection(
       !finiteStrengthStock) ||
     (hint?.requiredMechanics?.includes("run_start_random_strength_bonus") ===
       true &&
-      !randomStrengthCannotAffectIcePath(card, activeIce)) ||
+      !randomStrengthCannotAffectIcePath(card, activeIce) &&
+      // Keep the breaker in the path. On a single layer its roll cannot
+      // change the best price if even the minimum breaks the entire packet.
+      !(
+        activeIce.length === 1 &&
+        activeIce[0]?.effectiveRunQuote &&
+        hasFreePublicBreak(activeIce[0], activeIce[0].effectiveRunQuote, [card])
+      )) ||
     definition.mechanics.some(
       (mechanic) =>
         mechanic === "encounter_ice" ||
