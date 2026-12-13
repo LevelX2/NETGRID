@@ -559,6 +559,119 @@ entscheiden die neuen Engine-Aktionen.
   Rez-Auswahl das neue ICE nicht (15). Daraus folgt kein Preis von
   null für seinen Rez. Kein Fall belegt eine frei wählbare Kombination.
 
+#### Ein Geldklick mit mehreren Zwecken
+
+**Der Auftrag steht vor dem Klick fest.** Die Aktion `gain_credit`
+verrät nur, dass die Corp Geld nimmt. Den Zweck liefert die gewählte
+Instanz von [Wirtschaft](../../../packages/ai/src/corp/economy/economy-plan-module.ts).
+Bei einem Auftrag für einen anderen Plan gehören der übergeordnete Plan
+und sein konkreter Bedarf zusammen. Dieselbe Verteidigungsinstanz kann
+Geld für verschiedene Forts anfordern. Bei der Wertung können mehrere
+Orte für dieselbe Agenda in Frage kommen. Das [gemeinsame
+Angebot](../../../packages/ai/src/simulation/corp-plan-offers.ts)
+bewahrt die einzelnen Anfragen. Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+schließt die anderen Verwendungen derselben Aktion innerhalb der gewählten
+Folge aus. Der Geldklick kostet einmal einen Klick und bringt im Versuch
+einmal einen Credit.
+
+**C1/65.** Die Corp besitzt drei Credits und einen letzten Klick.
+Alle drei Vorschläge erreichen den [Vergleich der Zugfolgen](../../../packages/ai/src/plans/turn-remainder-search.ts).
+Der Stand nach dem Klick ist jeweils vier Credits bei null Klicks.
+
+| Auftrag | Grundlage des Ziels | Ziel | Fehlen vor / nach dem Klick | Priorität | Bewertungswert der Folge |
+| --- | --- | ---: | ---: | --- | ---: |
+| Wertung in r1 | Sechs Entwicklungen für Überlegene Netzbarrieren | 6 | 3 / 2 | P4 | 1 |
+| Verteidigung von HQ | Mobile Barrikade installieren und ihren Rez finanzieren | 7 | 4 / 3 | P6 | 230 |
+| Allgemeine Liquidität | Höchster sichtbarer Bedarf, hier dieselbe Barrikade vor F&E | 8 | 5 / 4 | P6 | −10.000 |
+
+Die [Wertung](../../../packages/ai/src/corp/score/corp-score-funding.ts)
+verlangt eine mehrzügige Finanzierung. Die [Verteidigung](../../../packages/ai/src/corp/defense/corp-defense-funding-facts.ts)
+bindet die konkrete ICE-Kopie und das Fort. Der Einbau kostet vor HQ
+einen Credit, vor F&E zwei. Der Rez kostet zunächst sechs. Die
+[allgemeine Liquidität](../../../packages/ai/src/corp/economy/economy-domain-signals.ts)
+orientiert sich an der höchsten sichtbaren Ausgabe einschließlich
+vollständig belegter Rez-Kosten. Acht Credits sind hier eine Schwelle
+für Handlungsspielraum. Für F&E gibt es dadurch keinen Einbauauftrag.
+
+Im Vergleich zählen zuerst die Verpflichtungen und die Priorität.
+Deshalb gewinnt die Wertung trotz des höheren Zahlenwerts der
+Verteidigung. Bei gleichem Rang können die Zahlen entscheiden. In
+C1/78 gewinnt die HQ-Verteidigung mit 230 gegen −10.000 bei zweimal P6.
+Der allgemeine Aufbau erhält schon im Wirtschaftsmodul einen sehr
+niedrigen Ausgangswert. Die Zahlen sind interne Vergleichswerte ohne
+Einheit. Sie messen weder Gewinnchancen noch den Wert eines Credits.
+
+**Was aus dem Auftrag wird.** Die private [Auswertung der Geldaktionen](../../../packages/ai/src/simulation/corp-credit-uses.ts)
+trennt die beste erhaltene Suchfolge je Kandidat, die tatsächliche Wahl
+und die danach beobachtete Aktion.
+
+- **C1/65–67.** Die Folge für die Wertung endet nach einem Schritt.
+  Die KI plant nach der vorgesehenen Beobachtung neu. Bei null Klicks
+  liegt kein Wertungsprojekt mehr vor. Die [Rez-Prüfung](../../../packages/ai/src/corp/defense/defense-rez-discovery.ts)
+  berücksichtigt die aktuell gemeldeten Reserven. Sie lässt die
+  Datenmaurer in r2 für einen Credit zu. Die Corp beendet den Zug mit
+  drei Credits. Der Runner greift anschließend r2 an und trasht die Karte.
+- **C1/53–54.** Wertung und Verteidigung haben beide P3. Die Verteidigung
+  gewinnt mit 130 gegen −377. Sie fordert elf Credits für die Imperiale
+  Garde vor HQ an. Nach dem Geldklick installiert die Corp genau diese
+  Kopie vor F&E und bezahlt einen Credit. Der Bedarf für HQ ist bei der
+  Installation weiterhin sichtbar. Die Laufzeit meldet eine Fortsetzung
+  desselben Verteidigungsplans. Das beweist weder eine Erfüllung des
+  HQ-Auftrags noch den Bruch einer verbindlichen Ortszusage.
+- **C1/78–80.** Nach dem Geldklick für HQ entfällt der bisherige
+  Finanzierungsweg (`route_unavailable`). Der nächste Geldklick bereitet
+  bei vier Credits den Forderungseinzug vor. Die Corp erreicht fünf,
+  bezahlt fünf und erhält neun. Hier ist die Operation als Fortsetzung
+  bestätigt. Ihr Ertrag darf dem vorherigen HQ-Auftrag nicht noch einmal
+  zugerechnet werden.
+
+**Gegenprobe mit verändertem Anfangsgeld.** Bei drei, vier oder fünf
+Credits in C1/65 gewinnt jeweils die Wertung. Bei sechs ist die erste
+Schwelle erreicht und die Verteidigung gewinnt. In allen vier Fällen
+folgt der Rez der Datenmaurer. Bei fünf Startcredits kann die Corp die
+erreichten sechs durch einen vorgegebenen Zugabschluss behalten. Mit Rez
+bleiben fünf. Bei sieben und acht Startcredits rezzt die KI zuerst. Die
+Engine weist danach für die Mobile Barrikade vier statt sechs Rez-Credits
+aus. Die Wertung in r1 meldet jetzt einen Schutzbedarf mit Ziel zwölf
+(`score_protection_gap`). Deshalb muss der Vergleich nach dem Rez
+Kosten und Ziele neu bestimmen. Der ausgegebene Credit allein belegt
+keine Verschwendung.
+
+**Reichweite.** In den vier technischen Starts entfielen von 61
+Wirtschaftsschritten acht auf Operationen und 53 auf einfache Geldklicks.
+Die folgende Aufteilung zählt je Klick genau einen gewählten Zweck.
+
+| Zweck | Klicks |
+| --- | ---: |
+| Wertung finanzieren | 11 |
+| Verteidigung finanzieren | 21 |
+| Sichtbaren Liquiditätsbedarf decken | 11 |
+| Verbleibende Klicks ohne konkreten Ausgabenbedarf nutzen | 9 |
+| Konkrete Operation vorbereiten | 1 |
+
+Bei 32 der 53 Klicks gab es mehrere Vorschläge für dieselbe Aktion.
+Aus 88 Kandidaten blieben 67 mit mindestens einer Suchfolge. Die jeweils
+beste dieser Folgen umfasste jedes Mal nur den Geldklick. Bei fünf
+Klicks hatten mehrere Kandidaten denselben Rang wie der Sieger. Zwei
+betrafen bestehende Bindungen, zwei P3. Nur C1/78 blieb außerhalb beider
+Gruppen. Auch dort führt die Wahl unmittelbar zur selben Aktion. In 51
+Fällen belegt das direkt folgende Fenster den Zuwachs. Bei C1/125 und
+C3/125 endet die Beobachtung am Aktionslimit.
+
+28-mal folgt unmittelbar ein zweiter Geldklick. In 16 Fällen setzt
+die KI den Auftrag bestätigt fort. Zwölfmal entscheidet sie neu.
+Dabei bleibt siebenmal derselbe Bedarf bestehen, zweimal ändert sich
+der Bedarf innerhalb derselben Kategorie und dreimal wechselt der
+Zweck. In C2/76–77 folgt auf die Wertungsfinanzierung allgemeiner
+Geldaufbau, in C3/15–16 eine dringende Verteidigung. In C1/78–79
+wechselt die KI von der HQ-Verteidigung zur Operationsvorbereitung.
+
+Für die anschließende Prüfung der Bindung den konkreten Bedarf, sein
+Ziel und die zulässige Umwidmung mitführen. Die spätere Ausgabe ist
+ein Ergebnis der Fortsetzung. Sie darf weder die ursprüngliche Absicht
+überschreiben noch vorab in die Bewertung eingehen. Aus einem identischen
+Geldklick allein lässt sich keine Trainingspräferenz ableiten.
+
 #### Gründe der Ausschlüsse
 
 Für die vier technischen Starts aus 2c ließen sich alle 126 zuvor
