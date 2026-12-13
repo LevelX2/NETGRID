@@ -1,12 +1,13 @@
 # NETGRID-Dokumentation
 
-Stand: 2026-08-12
+Stand: 2026-12-13
 
 `docs/` enthält ausschließlich den aktuell relevanten Dokumentationsstand des Projekts. Historische Arbeitsstände, abgeschlossene Releasepakete und Reviews werden nicht zusätzlich im Arbeitsbaum archiviert; dafür reicht die Git-Historie.
 
 ## Bereiche
 
-- `source/`: unveränderte oder quellennahe Primärquellen, Regelreferenzen und Spoiler.
+- [Vollständige Spoilerlisten der sechs Sets](spoiler/README.md) mit Regeltexten, Kartenwerten, Spielbarkeit und Quellen.
+- [Quellen](source/README.md) mit historischen Spoilern, Regelreferenzen und weiteren Primärquellen.
 - `activities/`: operatives Arbeitsboard für offene und laufende kleine Pakete. `done/` ist nur ein kurzlebiger Abschluss-Slot, kein Archiv.
 - `architecture/`: aktuelle releaseübergreifende Architektur-, Vertrags- und Schichtdokumente.
 - `decisions/`: dauerhafte Projekt-, Produkt-, Git- und Dokumentationsentscheidungen.
