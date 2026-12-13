@@ -145,6 +145,7 @@ export function createCorpAgendaRecorder() {
       const actionIndex = input.actionNumber;
       return {
         probe,
+        features,
         applied(
           action: LegalAction,
           selection: CorpAgendaWindow["selection"],

@@ -43,6 +43,7 @@ export type CorpAgendaComparison = {
 };
 
 export type CorpAgendaProbe = {
+  strategy?: import("./corp-strategy-probe").CorpStrategyProbe;
   projects?: CorpAgendaComparison[];
   unnamed?: number;
   retained?: boolean;

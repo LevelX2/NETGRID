@@ -155,6 +155,7 @@ function hasProtectedHqExit(
 
 export function buildCorpDefenseNeeds({
   input,
+  exclusions,
   financedSearch,
   terminalRezReserveSignals,
   candidates,
@@ -175,6 +176,7 @@ export function buildCorpDefenseNeeds({
   runRedirectDefenseChoice,
 }: {
   input: AiDecisionInput;
+  exclusions?: import("../../plans/corp-strategy-probe").CorpStrategyProbe["exclusions"];
   financedSearch: boolean;
   terminalRezReserveSignals: CorpGenericDefenseSignal[];
   candidates: readonly ActionSemanticCandidate[];
@@ -468,8 +470,13 @@ export function buildCorpDefenseNeeds({
               route?.progressKind === "score_material_capacity_release" ||
               route?.progressKind === "staged_central_defense") &&
             hasActiveCentralStop(input, serverId)
-          )
+          ) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: "existing_stop",
+            });
             return [];
+          }
           const remoteProtectionParent =
             residentRemoteProtectionProject?.serverId === serverId
               ? residentRemoteProtectionProject
@@ -517,9 +524,19 @@ export function buildCorpDefenseNeeds({
                 route?.progressKind === "score_material_capacity_release")) ||
               selectedScoreProtectionPrecedesAdditionalCentralLayer)
           ) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: selectedScoreProtectionPrecedesAdditionalCentralLayer
+                ? "score_precedes_layer"
+                : "score_precedes_capacity",
+            });
             return [];
           }
           if (!route) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: "no_install_projection",
+            });
             const layeredRemoteParent = corpLayeredIceStagingParent(
               scoreProtectionProjects,
               remoteProjects,
@@ -620,8 +637,13 @@ export function buildCorpDefenseNeeds({
             targetCentralThreat !== undefined &&
             targetCentralThreat !== "terminal" &&
             stalledCentralSaving(input, route.rezFundingGap)
-          )
+          ) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: "stalled_funding",
+            });
             return [];
+          }
           // Funding a full-price central rez over several turns can wait for
           // a single funded search. Preserve current stops and terminal defense.
           if (
@@ -631,8 +653,13 @@ export function buildCorpDefenseNeeds({
             route.rezFundingGap > input.playerView.own.clicks &&
             targetCentralThreat !== undefined &&
             targetCentralThreat !== "terminal"
-          )
+          ) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: "funded_search_first",
+            });
             return [];
+          }
           // On the last click a funded agenda also frees one HQ slot. An
           // unrezzable first layer cannot stop the imminent access.
           if (
@@ -658,8 +685,13 @@ export function buildCorpDefenseNeeds({
                 corpScoreProtectionIsSatisfied(input, project)
               );
             })
-          )
+          ) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: "protected_opening_first",
+            });
             return [];
+          }
           if (
             (serverId === "hq" || serverId === "rd") &&
             route.disposition === "funding_only" &&

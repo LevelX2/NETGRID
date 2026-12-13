@@ -33,8 +33,9 @@ Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 **Stand.** Die Erfassung aus Schritt 1 und der technische Pilot mit acht
 Partien sind abgeschlossen. [Schritt 2b](#2b-strategische-entscheidung-analysieren)
 liefert die Bestandsaufnahme. In [2c](#2c-deckvorbereitung-und-neue-messung)
-steht die automatische Deckvorbereitung im Simulator bereit. Als Nächstes
-folgt die Messung der tatsächlichen Absicht und Ressourcenbindung.
+verbindet der Simulator die Deckvorbereitung mit der tatsächlich gewählten
+Absicht, dem beobachteten Runner und dem ausgeführten Plan. Als Nächstes
+prüfen wir, wann eine frühe Zuteilung die zweite Verwendung verdrängt.
 Die übrigen 32 Starts ruhen. Nach dem Pilot können Schritte 3 und 4
 unabhängig voneinander weiterlaufen. Für Schritt 5 zählt der Nachweis
 aus Schritt 4.
@@ -138,7 +139,9 @@ Die aktuelle Vergleichsquote wird im Versuch neu gemessen.
 **Stand der Umsetzung.** Der lokale Simulator kann die erste Corp-Stellung
 je Zug und die Agendawege bei jeder regulären Corp-Wahl getrennt erfassen.
 Die Serienprüfung bindet beides an das vorab festgelegte Spiel. Die statische
-Vorbereitung aus Schritt 2c wird getrennt erfasst. Der dynamische Teil ist offen.
+Vorbereitung aus Schritt 2c gibt es einzeln und zusammen mit der
+[strategischen Beobachtung](corp-strategy-analysis.md#absicht-und-plan-im-simulator).
+Die Prüfung einer ganzen Serie mit dem erweiterten Paket steht noch aus.
 Die [KI-Paketregeln](../../../packages/ai/AGENTS.md)
 gelten auch für die weitere Arbeit am Simulator.
 Server, Webclient, öffentliche Replays und Registry-Schema bleiben unberührt.
@@ -320,19 +323,24 @@ langfristigen Siegwegs sind spätere, getrennt zu prüfende Fragen.
    `prepareCorpDeck` prüft eine Liste ohne Partie. `corpDeckPreparationCapture`
    erfasst das Ergebnis im Simulator ohne Einfluss auf Entscheidungen.
    Die bisherigen Stellungspakete und Agendawege behalten ihre Schemata.
-2. **Nächster Schritt.** Sicht und Zeitpunkt binden. Im ersten freien
-   Hauptfenster nach dem
-   Pflichtziehen und bei sachlich neuer Lage den Anlass erfassen. Aktuelle
-   Mittel, eigenes Restpotenzial und beobachtetes Runner-Verhalten samt
-   Unsicherheit ergänzen. Einen neuen Planungsanlass, einen tatsächlichen
-   Richtungswechsel und das Fortsetzen eines gebundenen Plans getrennt zählen.
-   Keine neue Entscheidung pro Rez, Trace, Choice oder Ausführungsschritt.
-3. **Zwei Ebenen verfolgen.** Vor der Absichtsbindung Rangliste, Sperren,
-   bisherige Linie, Wechselgrund oder Haltegrund erfassen. Bei der Fachplanung
-   Bedarf, Ziel, Engpass, Reserve und Zulassung vor und nach der Zuteilung
-   verbinden. An der ersten Verdrängung den Grund erfassen. Bis zur angewandten
-   Aktion, Erfüllung, Verwerfung oder Neuplanung verfolgen. Diagnosedaten,
-   zulässige Vorabmerkmale und spätere Folgen getrennt halten.
+2. **Absicht und Plan im Simulator verbunden.** `corpStrategyCapture`
+   erfasst die Rangfolge vor der Bindung, die aktive Linie mit Halte- oder
+   Wechselgrund, die Mittel in der Hand und den aus Corp-Sicht erkennbaren
+   Druck. Die erste Planung ohne erkennbare Bindung oder Vorrang je Zug
+   dient als Prüfpunkt. Eine Änderung der Lage, eine ausdrückliche
+   Neubewertung und ein Wechsel werden getrennt erfasst. Reaktionen
+   liefern keine zusätzlichen Lernbeispiele.
+3. **Konkurrenz um Mittel prüfen.** Die erste Messung verfolgt die
+   Zuteilung für HQ und F&E, die Wertungsvorhaben, einzelne frühe
+   Ausschlüsse und die Verwendung derselben ICE-Kopie bis zur bestätigten
+   Aktion. Folgebindungen sind verknüpft, soweit der Planer sie belegt.
+   Als Nächstes den ersten verdrängten Anspruch vor der Auswahl prüfen,
+   auch für verschiedene ICE, gemeinsame Geldbeschaffung, zweckgebundene
+   Credits und Klickfristen. Die Abdeckung bei neuen Informationen,
+   Abbruch und erfüllten Vorhaben mit konstruierten Fällen abnehmen.
+   Aktuelle Tragfähigkeit, unbekannte Werte und verbleibende Alternativen
+   müssen getrennt belegbar sein. Diagnose und spätere Folgen bleiben
+   außerhalb der Vorabmerkmale.
 4. **Tatsächliche Reichweite** anhand der [Kriterien aus 4a](#4a-die-entscheidung-eingrenzen)
    messen. Je Deck und Paarung Fenster, unterschiedliche Partien, gebundene
    Fälle, fehlende Mittel, fehlende Pläne, Pflichten und offene Alternativen
@@ -621,6 +629,9 @@ aus Runner-Sicht neu entworfen werden.
   Die früheren Pläne und die Auswertung unter
   `data/local/learned-evaluation/phase-2-corp-runde-1-20261213/`
   bleiben unverändert als Nachweis.
+- **Technische Gegenproben aus 2c** stehen im Hauptcheckout unter
+  `data/local/learned-evaluation/phase-2c-corp-deckvorbereitung-20261213/Stand.md`
+  und `data/local/learned-evaluation/phase-2c-corp-absicht-20261213/Stand.md`.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.
