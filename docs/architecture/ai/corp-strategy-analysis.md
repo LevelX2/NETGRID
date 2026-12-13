@@ -381,6 +381,11 @@ gegnerische Liste, künftige Kartenfolge und Paarungskennung sind ausgeschlossen
 
 ## Empfohlener Eingriffspunkt
 
+Die [Untersuchung aller zehn Planmodule](corp-plan-decisions.md)
+unterscheidet die Auswahl im Fachmodul, die gemeinsame Suche und die
+spätere Ausführungsbindung. Das ist die Grundlage für die Erweiterung
+der bestehenden Planung in [Phase 2d](learned-evaluation.md#2d-gemeinsame-schnittstelle).
+
 1. **Vor der Partie** die automatischen Bausteine im bestehenden Deckkontext
    ableiten und ihre Abdeckung testen. Zunächst ohne Verhaltensänderung.
 2. **Bei der freien Planung** den Vorschlag aus dem Strategieportfolio, die
