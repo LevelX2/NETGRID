@@ -149,7 +149,8 @@ export function buildPlayerViewProjection(
   const runnerNeedsScoringRemoteTrashQuotes =
     runnerSide &&
     state.timingPoint === "runner_action.main" &&
-    agendaPoints(state, "corp") >= state.agendaPointsToWin - 2;
+    (options.includeRunnerRootObservations === true ||
+      agendaPoints(state, "corp") >= state.agendaPointsToWin - 2);
   const visibleServers = state.corp.servers.map((server) => {
     const statuses = visibleServerStatuses(state, server.id);
     const includeRunnerRootObservations =
