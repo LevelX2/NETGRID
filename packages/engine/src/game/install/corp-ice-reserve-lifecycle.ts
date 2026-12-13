@@ -65,22 +65,38 @@ export function startScoredIceReserve(
     })),
   };
 }
+function eligibleTurnParts(state: GameState, sourceId: CardInstanceId) {
+  const rule = activeCorpIceReserve(state, sourceId);
+  return reservedIceIds(state, sourceId).filter((id) => {
+    if (rule?.fromZone !== "hq") return true;
+    const turn = state.cardInstances[id]?.iceReserve?.preparedTurnSerial;
+    if (
+      state.turnSerial === undefined ||
+      turn === undefined ||
+      !Number.isSafeInteger(turn) ||
+      turn > state.turnSerial
+    )
+      throw Error("ice_reserve_preparation_turn_invalid");
+    return turn < state.turnSerial;
+  });
+}
 export function dueTurnIceReserve(
   state: GameState,
   sourceId: CardInstanceId,
 ): boolean {
   return (
     activeCorpIceReserve(state, sourceId)?.installWindow ===
-      "start_of_owner_turn" && reservedIceIds(state, sourceId).length > 0
+      "start_of_owner_turn" && eligibleTurnParts(state, sourceId).length > 0
   );
 }
 export function iceReserveInstallDestinations(
   state: GameState,
+  existingOnly = false,
 ): Array<{ serverId: ServerId; server: CorpServer }> {
   const destinations = state.corp.servers
     .filter((s) => s.kind !== "remote" || s.ice.length > 0 || s.root.length > 0)
     .map((server) => ({ serverId: server.id as ServerId, server }));
-  if (!corpNewDataFortCreationLocked(state))
+  if (!existingOnly && !corpNewDataFortCreationLocked(state))
     destinations.push({
       serverId: "new_remote",
       server: {
@@ -97,14 +113,25 @@ export function turnIceReserveOffers(
   host: IceReserveInstallHost,
   sourceId: CardInstanceId,
 ): ChoiceOption[] {
+  return reserveInstallOffers(
+    host,
+    sourceId,
+    eligibleTurnParts(host.install.state, sourceId),
+  );
+}
+function reserveInstallOffers(
+  host: IceReserveInstallHost,
+  sourceId: CardInstanceId,
+  parts: CardInstanceId[],
+): ChoiceOption[] {
   const state = host.install.state,
     rule = activeCorpIceReserve(state, sourceId);
   if (!rule || rule.installWindow !== "start_of_owner_turn")
     throw Error("ice_reserve_turn_source_invalid");
-  return reservedIceIds(state, sourceId).flatMap((id) => {
+  return parts.flatMap((id) => {
     corpIceReserveBinding(state, id);
     const definition = definitionFor(state, id);
-    return iceReserveInstallDestinations(state).flatMap(
+    return iceReserveInstallDestinations(state, rule.fromZone === "hq").flatMap(
       ({ serverId, server }) => {
         if (!canInstallCorpIceInServer(definition, server)) return [];
         const credits = Math.max(
@@ -172,7 +199,33 @@ export function installTurnIceReserve(
   serverId: ServerId,
   action: LegalAction,
 ): void {
-  const option = turnIceReserveOffers(host, sourceId).find(
+  if (!eligibleTurnParts(host.install.state, sourceId).includes(targetId))
+    throw Error("ice_reserve_not_due");
+  installPreparedIceReserve(host, sourceId, targetId, serverId, action);
+}
+/** Same-board preview after the waiting period. The current turn's legal offers
+ * and the execution path both check the actual preparation turn separately. */
+export function projectPreparedIceReserve(
+  host: IceReserveInstallHost,
+  sourceId: CardInstanceId,
+  targetId: CardInstanceId,
+  serverId: ServerId,
+  action: LegalAction,
+) {
+  installPreparedIceReserve(host, sourceId, targetId, serverId, action);
+}
+function installPreparedIceReserve(
+  host: IceReserveInstallHost,
+  sourceId: CardInstanceId,
+  targetId: CardInstanceId,
+  serverId: ServerId,
+  action: LegalAction,
+) {
+  const option = reserveInstallOffers(
+    host,
+    sourceId,
+    reservedIceIds(host.install.state, sourceId),
+  ).find(
     (o) => o.value === targetId && o.metadata?.targetServerId === serverId,
   );
   if (!option) throw Error("ice_reserve_install_offer_missing");

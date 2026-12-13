@@ -77,6 +77,11 @@ export type CardEffectImplementation =
   | ExposeInstalledCardsEffectImplementation
   | ExposeOutermostIceEachFortEffectImplementation
   | ShowHqAgendasForCreditsEffectImplementation
+  | {
+      kind: "install_faceup_heap_program";
+      installDiscount: number;
+      visibility: "public";
+    }
   | SearchTrashToGripEffectImplementation
   | SearchStackToGripEffectImplementation
   | MoveTopTrashToGripEffectImplementation
@@ -757,6 +762,7 @@ export type MakeRunEffectImplementation = {
       }
     | {
         kind: "chosen_server";
+        remoteOnly?: true;
         allowedServers?: readonly Extract<ServerId, "hq" | "rd" | "archives">[];
       };
   accessCount?: number;
@@ -789,6 +795,7 @@ export type MakeRunEffectImplementation = {
   /** Independent, once-only reward before constructing the breach. */
   successfulRunBeforeAccessCreditGain?: number;
   /** Optionally return one public spare part from an installed Corp host at this fort. */
+  successfulRunReturnHeapHardwareIfStrained?: true;
   lockSparePartOnRun?: true;
   successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;

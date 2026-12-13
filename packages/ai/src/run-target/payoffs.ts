@@ -155,6 +155,16 @@ export function runActionPayoffForTarget(
     values.futureSetupValue += 35;
     evidence.add(`run_action_payoff:${targetKind}:multi_run_sequence`);
   }
+  if (
+    projection.successfulRunReturnHeapHardwareIfStrained &&
+    taxServer?.ice.some((c) => (c.counters?.strain ?? 0) > 0) &&
+    input.playerView.own.heapOrArchives.some(
+      (c) => c.known && c.faceup && c.type === "hardware",
+    )
+  ) {
+    values.futureSetupValue += 35;
+    evidence.add("run_action_payoff:remote:faceup_hardware_if_wear_remains");
+  }
   if ((projection.successfulRunBeforeAccessCreditGain ?? 0) > 0) {
     values.economyValue += 8 * projection.successfulRunBeforeAccessCreditGain!;
     evidence.add(

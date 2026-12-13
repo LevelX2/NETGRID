@@ -337,6 +337,29 @@ Snapshot/Replay und native KI-Zahlung einschließlich anschließender Ziehwahl;
 `apps/web/app/for-the-next-breakdown-presentation.test.tsx` prüft die
 gerenderte Darstellung aus beiden Sichten.
 
+Wenn die Zahlung den letzten Credit eines Koffers verbraucht, bleibt sein
+optionaler Zug einer Karte bis nach der bezahlten Wartung vorgemerkt. Diese
+Wahl gilt auch bei späteren normalen Wartungen desselben Zuges. Mehrere
+geleerte Koffer lösen einzeln aus. Der Selbsttrash beendet die Vormerkung nicht.
+
+## Normale Korpwartung
+
+Jede bezahlbare Kombination aus Wartungsziel und höchstens einer aktiven
+Wartungsrücklage bildet eine eigene Aktion. Die Engine prüft den reduzierten
+Preis vor dem Bezahlen. Der Marker senkt den Creditanteil um 2 bis auf 0.
+Die Aktion bleibt erforderlich. Nach Abschluss kommt zuerst die optionale
+Ziehwahl der bezahlenden Rücklage. Beim ersten normalen Abschluss des Zuges
+folgen aktive Exemplare von Notbetrieb in stabiler Instanzreihenfolge.
+Jede Wahl prüft die verbliebenen Verschleißmarker am jeweiligen Fort erneut.
+Der öffentliche Eintrag nennt bei verdecktem ICE nur Fort und Position.
+
+## Wartung vor dem Passieren
+
+Fremdwartung nutzt den Nachweis der soeben vollständig gebrochenen Begegnung.
+Erst die Ausführung vermerkt die Definition in
+`normalMaintenanceThisTurn.postPassUsedDefinitionIds`. Verzicht lässt die
+Möglichkeit offen. Kavitation behält ihre eigene Begrenzung pro Run und Quelle.
+
 ## Erster normaler Wartungsabschluss
 
 `normalMaintenanceThisTurn` erfasst den erfolgreichen normalen

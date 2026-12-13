@@ -224,6 +224,8 @@ export function makeActionId(
   if (payload?.targetCardId) parts.push(String(payload.targetCardId));
   if (payload?.traceSuccessTargetCardId)
     parts.push("trace_target", String(payload.traceSuccessTargetCardId));
+  if (payload?.heapInstallActionId)
+    parts.push("heap_install", String(payload.heapInstallActionId));
   if (payload?.iceRepairAmount !== undefined)
     parts.push("ice_repair", String(payload.iceRepairAmount));
   if (payload?.iceCounterSecondTargetId)
@@ -239,6 +241,8 @@ export function makeActionId(
       String(payload.maintenanceRepairTargetId),
       String(payload.maintenanceRepairSecondTargetId ?? "single"),
     );
+  if (payload?.maintenanceReserveId)
+    parts.push("reserve", String(payload.maintenanceReserveId));
   if (payload?.maintenancePaymentSourceIds !== undefined)
     parts.push(
       "maintenance_payment",

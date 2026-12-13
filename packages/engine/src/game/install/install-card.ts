@@ -196,6 +196,7 @@ export function installCard(
   host: InstallCardHost,
   legalAction: LegalAction,
   paidOrigin?: RunnerInstallationOrigin,
+  heapDiscount?: number,
 ): void {
   const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
   const definition = host.cards.definitionFor(cardId);
@@ -219,7 +220,18 @@ export function installCard(
     legalAction,
   );
   const grantedGripInstall = isGrantedGripInstall(host.state, legalAction);
+  if (
+    heapDiscount !== undefined &&
+    (!host.state.runner.heap.includes(cardId) ||
+      !host.state.cardInstances[cardId]?.faceup ||
+      definition.type !== "program" ||
+      legalAction.side !== "runner" ||
+      !Number.isSafeInteger(heapDiscount) ||
+      heapDiscount < 0)
+  )
+    throw Error("heap_install_grant_invalid");
   const noAdditionalAction =
+    heapDiscount !== undefined ||
     payPreEncounterInstallCost(host.state, legalAction) ||
     programSwapInstall ||
     grantedGripInstall ||
@@ -261,7 +273,11 @@ export function installCard(
   const runnerInstallCostsPrepaid =
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid === true;
   if (legalAction.side === "runner" && !runnerInstallCostsPrepaid) {
-    const installCost = runnerInstallCreditCost(host.state, cardId, definition);
+    const installCost = Math.max(
+      0,
+      runnerInstallCreditCost(host.state, cardId, definition) -
+        (heapDiscount ?? 0),
+    );
     if (
       host.payment.openRunnerCostPenaltySupportWindow(
         legalAction,
@@ -282,7 +298,14 @@ export function installCard(
   }
   if (!noAdditionalAction) host.payment.spendClick(legalAction.side);
   if (legalAction.side === "runner") {
-    installRunnerCard(host, legalAction, cardId, definition, paidOrigin);
+    installRunnerCard(
+      host,
+      legalAction,
+      cardId,
+      definition,
+      paidOrigin,
+      heapDiscount,
+    );
     // Installation has completed even if its normal lifecycle immediately moves the card again.
     if (programSwapInstall) delete host.state.pendingRunnerProgramSwap;
     if (grantedGripInstall) finishGrantedGripInstall(host.state, legalAction);
@@ -298,6 +321,7 @@ function installRunnerCard(
   cardId: CardInstanceId,
   definition: CardDefinition,
   paidOrigin?: RunnerInstallationOrigin,
+  heapDiscount = 0,
 ): void {
   const { state } = host;
   const hostOnCardId =
@@ -415,7 +439,10 @@ function installRunnerCard(
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true
   ) {
     const paymentResult = host.payment.spendRunnerInstallCredits(
-      runnerInstallCreditCost(state, cardId, definition),
+      Math.max(
+        0,
+        runnerInstallCreditCost(state, cardId, definition) - heapDiscount,
+      ),
       definition.type,
       legalAction.payload,
     );

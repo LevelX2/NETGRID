@@ -189,6 +189,7 @@ const subtypeLabels = {
   gray_ops: { de: "Graue Operation", en: "Gray Ops" },
   research: { de: "Forschung", en: "Research" },
   chip: "Chip",
+  "base link": {de:"Basislink",en:"Base Link"},
   sabotage: "Sabotage",
   transactions: { de: "Transaktionen", en: "Transactions" },
   ambush: { de: "Hinterhalt", en: "Ambush" },
@@ -277,12 +278,17 @@ for (const revision of revisions) {
     // print the current CardSpec, including later editorial corrections.
     content = {
       ...content,
+      ...(registration.source === "card-spec"
+        ? { slotId: printedCollectorNumber.toLowerCase() }
+        : {}),
       side: printed.side,
       cardType: printed.cardType,
       characteristics: printed.characteristics,
       texts: printed.texts,
     };
   }
+  if (typeof content.slotId !== "string" || !content.slotId.trim())
+    throw Error(`Missing layout slot for ${revision.artifactId}`);
   const header = content.characteristics,
     family = familyFor(content);
   if (!FAMILIES.includes(family))
@@ -416,9 +422,21 @@ try {
     viewport: { width: WIDTH, height: HEIGHT },
   });
   await page.setContent("<html><body></body></html>");
+  if (new Set(cards.map((card) => card.id)).size !== cards.length)
+    throw Error("Duplicate card face layout identity.");
   const layouts = await layoutCardFaces(page, cards);
   // Keep the approved frame. Text that does not fit needs editorial work.
   for (const card of cards) {
+    if (normalCardImages && setId === "maintenance-window") {
+      const layout = layouts[card.id];
+      const normalize = (text) => text.normalize("NFC").replace(/[\s\u00ad]/gu, "");
+      const ruleLines = normalize(layout.lines.map((line) => line.text).join(" "));
+      const reminder = normalize((layout.reminder?.lines ?? []).map((line) => line.text).join(" "));
+      const expected = normalize(card.rulesText);
+      // A printed reminder can be part of the authored text or a separate keyword explanation.
+      if (expected !== ruleLines && expected !== ruleLines + reminder)
+        throw Error(`Printed rules do not match CardSpec: ${card.id}`);
+    }
     if (!measureOnly && layouts[card.id].belowProfileMinimum)
       throw Error(
         `RULE_TEXT_EXCEEDS_FRAME: ${card.id}: ${layouts[card.id].ruleFont}px < ${card.geometry.rules.min}px. Shorten the canonical text; retain the standard illustration and text window.`,

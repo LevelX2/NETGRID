@@ -170,17 +170,19 @@ export function visibleCorpIceReserveQuote(
       ? [String(action.payload!.targetCardId)]
       : existing.length
         ? existing
-        : corpIceReserveTargets(state);
+        : corpIceReserveTargets(state, rule.fromZone);
   const routes = lifecycle
     ? choice!.options
         .filter((o) => o.value !== "decline")
         .flatMap((o) =>
           scorePrepare
-            ? iceReserveInstallDestinations(state).map((d) => ({
-                targetId: String(o.value),
-                optionId: o.id,
-                serverId: d.serverId,
-              }))
+            ? iceReserveInstallDestinations(state, rule.fromZone === "hq").map(
+                (d) => ({
+                  targetId: String(o.value),
+                  optionId: o.id,
+                  serverId: d.serverId,
+                }),
+              )
             : [
                 {
                   targetId: String(o.value),
@@ -191,7 +193,9 @@ export function visibleCorpIceReserveQuote(
         )
     : ids.flatMap((targetId) =>
         (acrossForts
-          ? iceReserveInstallDestinations(state).map((d) => d.serverId)
+          ? iceReserveInstallDestinations(state, rule.fromZone === "hq").map(
+              (d) => d.serverId,
+            )
           : [serverId as string]
         ).map((targetServerId) => ({
           targetId,
@@ -293,9 +297,10 @@ export function visibleCorpIceReserveQuote(
             spendClick(projected, "corp");
           prepareCorpIceReserve(projected, sourceId, targetId);
         }
-        const server = iceReserveInstallDestinations(projected).find(
-          (s) => s.serverId === serverId,
-        )?.server;
+        const server = iceReserveInstallDestinations(
+          projected,
+          rule.fromZone === "hq",
+        ).find((s) => s.serverId === serverId)?.server;
         if (!server) return unknown("installation_destination_lost");
         if (!canInstallCorpIceInServer(definition, server))
           return unknown("installation_restricted");

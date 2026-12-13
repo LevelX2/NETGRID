@@ -112,6 +112,7 @@ const ENGINE_KEY_LIST = [
   "normalMaintenanceReward",
   "runnerInstallationReward",
   "firstDamageReward",
+  "corpMaintenance",
   "normalAdvanceReward",
   "modifiers",
   "printedSubroutines",
@@ -244,6 +245,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "normalMaintenanceReward",
   "runnerInstallationReward",
   "firstDamageReward",
+  "corpMaintenance",
   "normalAdvanceReward",
   "printedSubroutines",
   "relativeIce",
@@ -513,7 +515,13 @@ export function assertCardSpecContract(spec: CardSpec): void {
     );
     if (
       identity.side !== "corp" ||
-      reserve.fromZone !== "archives" ||
+      !["archives", "hq"].includes(String(reserve.fromZone)) ||
+      (reserve.fromZone === "hq" &&
+        (reserve.availability !== "installed" ||
+          reserve.preparation !== "action" ||
+          reserve.installWindow !== "start_of_owner_turn" ||
+          reserve.capacity !== 1 ||
+          reserve.prepareActions !== 1)) ||
       reserve.target !== "ice" ||
       !["installed", "corp_score_area"].includes(
         String(reserve.availability),
@@ -689,6 +697,41 @@ export function assertCardSpecContract(spec: CardSpec): void {
         path,
         "requires public first-entry income from a scored Corp agenda",
       );
+  }
+  if (engine.corpMaintenance !== undefined) {
+    const path = "$cardSpec.engine.corpMaintenance";
+    const reward = closedObject(
+      engine.corpMaintenance,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "visibility",
+        "kind",
+        "discount",
+        "draw",
+        "amount",
+      ]),
+      path,
+    );
+    const positive = (n: unknown) => Number.isSafeInteger(n) && Number(n) > 0;
+    if (
+      identity.side !== "corp" ||
+      reward.visibility !== "public" ||
+      !(
+        (reward.kind === "spend_advancement_for_normal_maintenance" &&
+          identity.cardType === "asset" &&
+          engine.advanceable &&
+          positive(reward.discount) &&
+          positive(reward.draw) &&
+          reward.amount === undefined) ||
+        (reward.kind === "first_normal_maintenance_repair_fort" &&
+          identity.cardType === "ice" &&
+          positive(reward.amount) &&
+          reward.discount === undefined &&
+          reward.draw === undefined)
+      )
+    )
+      invalid(path, "invalid normal Corp maintenance reward");
   }
   if (engine.normalAdvanceReward !== undefined) {
     const path = "$cardSpec.engine.normalAdvanceReward";

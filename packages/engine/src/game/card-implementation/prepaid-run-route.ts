@@ -91,6 +91,11 @@ export function prepaidRunRoutes(
   return state.corp.servers
     .filter(
       (server) =>
+        !(
+          run.target.kind === "chosen_server" &&
+          run.target.remoteOnly &&
+          server.kind !== "remote"
+        ) &&
         (run.target.kind === "central_server"
           ? run.target.server === server.id
           : !run.target.allowedServers ||
@@ -158,6 +163,11 @@ export function prepaidRunPaymentContinuationAction(
   const run = prepaidRunEffect(binding.ability);
   if (
     !run ||
+    (run.target.kind === "chosen_server" &&
+      run.target.remoteOnly &&
+      !state.corp.servers.some(
+        (s) => s.id === c.targetServerId && s.kind === "remote",
+      )) ||
     (run.target.kind === "central_server"
       ? run.target.server !== c.targetServerId
       : run.target.allowedServers &&

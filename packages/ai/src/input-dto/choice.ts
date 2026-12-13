@@ -156,7 +156,8 @@ export function sanitizeVisibleChoiceRequest(
         servers,
       );
       if (
-        choice.source === "successful_run.return_spare_part" &&
+        (choice.source === "successful_run.return_spare_part" ||
+          choice?.source === "successful_run.return_heap_hardware") &&
         playerViewSide === "runner" &&
         choice.side === "runner" &&
         option.id !== "decline"

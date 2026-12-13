@@ -168,7 +168,10 @@ export function runnerCandidateExecutesHeapRecovery(
     (candidate.actionType === "play_event" ||
       candidate.actionType === "activated_card_ability" ||
       candidate.actionType === "trigger_ability") &&
-    action?.payload?.cardImplementationEffectKind === "search_trash_to_grip" &&
+    (action?.payload?.cardImplementationEffectKind ===
+      "install_faceup_heap_program" ||
+      action?.payload?.cardImplementationEffectKind ===
+        "search_trash_to_grip") &&
     runnerRecoveryActionContract(input, candidate) !== undefined
   );
 }
@@ -252,6 +255,24 @@ export function runnerRecoveryActionContract(
         hostedOn: source.instanceId,
       },
     };
+  }
+  if (
+    action?.payload?.cardImplementationEffectKind ===
+    "install_faceup_heap_program"
+  ) {
+    const id = action.payload.targetCardId;
+    if (
+      typeof id !== "string" ||
+      !input.playerView.own.heapOrArchives.some(
+        (t) =>
+          t.known &&
+          t.instanceId === id &&
+          t.definitionId === action.payload?.targetDefinitionId &&
+          t.type === "program",
+      )
+    )
+      return;
+    return { searchFilter: "faceup_program", exactTargetCardId: id };
   }
   if (
     action?.payload?.cardImplementationEffectKind === "search_trash_to_grip"
@@ -347,6 +368,15 @@ export function runnerRecoverySearchCommitment(
           recoveryContract.exactTargetCardId !== undefined),
     )
     .filter((entry) => {
+      if (
+        input.legalActions.some(
+          (a) =>
+            a.actionId === candidate.actionId &&
+            a.payload?.cardImplementationEffectKind ===
+              "install_faceup_heap_program",
+        )
+      )
+        return true;
       const own = entry.scoringInput.playerView.own;
       if (own.gripOrHq.length <= own.maxHandSize) return true;
       if (own.maxHandSize <= 0) return false;

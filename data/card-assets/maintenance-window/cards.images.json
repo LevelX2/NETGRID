@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "02bb3b3e69098d8e81e527811199d795684051e7334c7e4d07e2e32f77e744d0",
+  "frameSHA256": "23619c9ffd455b1c7e18a1fc1904f0c420b69e942028a75231d45c700104b110",
   "cards": [
     {
       "cardId": 622,
@@ -664,12 +664,12 @@
       },
       "artifactHash": "5d52a5517468a3770659ab5e51c441a6feeca4a36a534fb2ea94358e22aedaf6",
       "en": {
-        "file": "generated-maintenance-window/mw_r09_tool_index-en-02242a790a875b53.webp",
-        "sha256": "02242a790a875b535abe0c7f72d4eff3060660a062223399e97b5337a0eb15f1"
+        "file": "generated-maintenance-window/mw_r09_tool_index-en-bd5938ef54b32826.webp",
+        "sha256": "bd5938ef54b3282617c45729f8cf355afacc1b7e3268cbde914e7f263a6e4956"
       },
       "de": {
-        "file": "generated-maintenance-window/mw_r09_tool_index-de-29656dae66e1addf.webp",
-        "sha256": "29656dae66e1addfac5db370ed91d5661b097681eb02486215e4a48a70335956"
+        "file": "generated-maintenance-window/mw_r09_tool_index-de-062bbb91e8f13975.webp",
+        "sha256": "062bbb91e8f1397531e5bd7b54772db5ce1f4cd162a9f2333a049e974452e87a"
       }
     },
     {
@@ -681,12 +681,12 @@
       },
       "artifactHash": "859ae04b60b964ba21d7c81940d90935086db8537d8efa686cd202e2bca9ffaa",
       "en": {
-        "file": "generated-maintenance-window/mw_r10_afterimage-en-a3b40e941556b2ec.webp",
-        "sha256": "a3b40e941556b2ec4f7370e0eff94212ff8b2698e717b684752a4d678fceb691"
+        "file": "generated-maintenance-window/mw_r10_afterimage-en-286fb958a510d0ca.webp",
+        "sha256": "286fb958a510d0ca0415129d191087d1c4355d777b6473c0edefd9441fed7c68"
       },
       "de": {
-        "file": "generated-maintenance-window/mw_r10_afterimage-de-c64a6ee9f7b82203.webp",
-        "sha256": "c64a6ee9f7b82203f2cd1edb5827b82db17759e5b492772166216d5a6320044d"
+        "file": "generated-maintenance-window/mw_r10_afterimage-de-964c393f26c509c8.webp",
+        "sha256": "964c393f26c509c80d3bb3012b420841cf1d59e0d2691a7856333e737f6c9ba4"
       }
     },
     {
@@ -1310,12 +1310,12 @@
       },
       "artifactHash": "c21712ee8df780f41f9d5f5d7ea0404ea25fe390d8eacff065f3719f9e9064b7",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c39-en-8d4fb7d245cfb4e1.webp",
-        "sha256": "8d4fb7d245cfb4e13d67b3536db338a634c5df2c0ccfa5b0e9d4978ea4ccd7a0"
+        "file": "generated-maintenance-window/maintenance_window_mw-c39-en-94226dbc262c505e.webp",
+        "sha256": "94226dbc262c505e050aeac99a567c9369e26fb317ea03ef0484a77a70297838"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c39-de-6f883367ff764179.webp",
-        "sha256": "6f883367ff7641795312b97afa5e8f3e480e6c697be7a965ea32f2fb98cc9e02"
+        "file": "generated-maintenance-window/maintenance_window_mw-c39-de-e3bce20e887e90ae.webp",
+        "sha256": "e3bce20e887e90aeb9ce296956e7637f45744b493676622ca5429ab5e93e93b0"
       }
     },
     {
@@ -1378,12 +1378,12 @@
       },
       "artifactHash": "a515b0b59f74344f5bd741cf788e3bdd9f5c742f2dd686a8a03d70fb95269cca",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c42-en-6575d5e3b511ce74.webp",
-        "sha256": "6575d5e3b511ce744c9c1a9015e036afc1569bcd131f9a802b9d68197dd0052f"
+        "file": "generated-maintenance-window/maintenance_window_mw-c42-en-26680a6be173b0d3.webp",
+        "sha256": "26680a6be173b0d34303d4412fa03005a923f474b9d99178eb28205222391d12"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c42-de-e5e91e992c8a2764.webp",
-        "sha256": "e5e91e992c8a2764f927be3f3e37a38526af1218b077d72f725c7f2bd5768643"
+        "file": "generated-maintenance-window/maintenance_window_mw-c42-de-643e68e822df1d14.webp",
+        "sha256": "643e68e822df1d1428b525a9c700aa890a1a9bd95d921aa2d53e5aa74691b3e2"
       }
     },
     {
@@ -1582,12 +1582,12 @@
       },
       "artifactHash": "c3f2a7d67aefa4c20a38e0135ce868659f6c9b953f09ad9c5a49cb10c4e59700",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r45-en-57238b6a7768a8e5.webp",
-        "sha256": "57238b6a7768a8e50128b38887606d30f8c8efe2be8807a5f4626176696c8e4b"
+        "file": "generated-maintenance-window/maintenance_window_mw-r45-en-c2d5912b5fc1dad4.webp",
+        "sha256": "c2d5912b5fc1dad42cff89a164ecebce67d44f1d9e16237b0609074f3d1342f0"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r45-de-5cefb27425416edf.webp",
-        "sha256": "5cefb27425416edfaa23c22ed8b6aac03772ac4641865acd04a2f62dbfdfa228"
+        "file": "generated-maintenance-window/maintenance_window_mw-r45-de-dba4032b3f34a2de.webp",
+        "sha256": "dba4032b3f34a2ded570408088adcdb2eb4f15fafb3d3dc76464e5548dc46ab2"
       }
     },
     {
@@ -2523,6 +2523,108 @@
       "en": {
         "file": "generated-maintenance-window/maintenance_window_mw-c74-en-fc3fea171522d354.webp",
         "sha256": "fc3fea171522d354671ef5a76e47d50c8fc9553d515c9692133fcc53dfdd0ec9"
+      }
+    },
+    {
+      "cardId": 1252,
+      "printingId": "maintenance_window_mw-c75",
+      "title": {
+        "de": "Wartungsrücklage",
+        "en": "Maintenance Reserve"
+      },
+      "artworkSHA256": "9dcd458be8daa65ceb1f1fb6edd9f50c2ba8a704d9db049d05e80ce635dce057",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c75-en-aec51de34d492ab0.webp",
+        "sha256": "aec51de34d492ab0e0cb93728067c48431be48c855932bc0f7eb57219d92c035"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c75-de-e3c5522bade5823e.webp",
+        "sha256": "e3c5522bade5823ea469ffb80e3621649de71f1023bbece1c43ba33bf07d286a"
+      }
+    },
+    {
+      "cardId": 1253,
+      "printingId": "maintenance_window_mw-c76",
+      "title": {
+        "de": "Austauschlager",
+        "en": "Exchange Depot"
+      },
+      "artworkSHA256": "2f303bead63bee3a23250c4b7e5fdfa4e0afcf7d3e8f9aa21751bb849d29d2c3",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c76-en-f54825981cfde0b7.webp",
+        "sha256": "f54825981cfde0b79210229ba707f649d51d42eb0d93a3e8727806440e884f19"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c76-de-42219dc8b270f1e6.webp",
+        "sha256": "42219dc8b270f1e61659ee6401117c460824b0d0060319e9c6582e0db56eb2c3"
+      }
+    },
+    {
+      "cardId": 1254,
+      "printingId": "maintenance_window_mw-c77",
+      "title": {
+        "de": "Notbetrieb",
+        "en": "Emergency Mode"
+      },
+      "artworkSHA256": "94f84b4a1bfe030bca72e63c926d84d7011c531b8a2f42d7e96173a7c99529ca",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c77-en-5a1d4130ba8544e1.webp",
+        "sha256": "5a1d4130ba8544e1337dad89b6203ab930cffa77a6f44845f4e986d670ac285c"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c77-de-3fbc1e0f0f446cc8.webp",
+        "sha256": "3fbc1e0f0f446cc85841e656dd3444850cd4a44b07a09ac6a9d75a344954ddd7"
+      }
+    },
+    {
+      "cardId": 1255,
+      "printingId": "maintenance_window_mw-r75",
+      "title": {
+        "de": "Diagnosechip",
+        "en": "Diagnostic Chip"
+      },
+      "artworkSHA256": "b4318f1c787448aada479674854622bd8a034d0bc62ee3cf20aca7879aae0831",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r75-en-8c849a52e29fb2ee.webp",
+        "sha256": "8c849a52e29fb2ee4d4a7ce1ab93eec8707db461f17b195f8cf15d06f08844a1"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r75-de-2b24732184bbb8eb.webp",
+        "sha256": "2b24732184bbb8ebfe53212799914b50759b2e2d738d376c85ae262d28d9e8d4"
+      }
+    },
+    {
+      "cardId": 1256,
+      "printingId": "maintenance_window_mw-r76",
+      "title": {
+        "de": "Materialprobe",
+        "en": "Material Sample"
+      },
+      "artworkSHA256": "ed350dfb4358c7a89c514ea3468b3fab1c51bd5f1dcf01e564f863dbcc34f9f3",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r76-en-8a9246abfcfdaacc.webp",
+        "sha256": "8a9246abfcfdaacc5bf5a8913a07075908333e0474b030bb365d486da57bed5f"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r76-de-6b9e71d4f38465e8.webp",
+        "sha256": "6b9e71d4f38465e84dd62dbfac112e671841a852826884934c11182c0a530adb"
+      }
+    },
+    {
+      "cardId": 1257,
+      "printingId": "maintenance_window_mw-r77",
+      "title": {
+        "de": "Fremdwartung",
+        "en": "Third-Party Maintenance"
+      },
+      "artworkSHA256": "7aa79cd06ae9092683ef84aaf4e09b9f7cd7f829805175fb0e117eeaafcc8c30",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r77-en-b4c30c75f53c676a.webp",
+        "sha256": "b4c30c75f53c676ad691153ab51cf0e505ff68925aeb472f0aff575939d008ee"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r77-de-2906ae6ea4b08830.webp",
+        "sha256": "2906ae6ea4b0883048c98b5b33a9b3a508ffedfec86a92fba530cc158c331964"
       }
     }
   ]

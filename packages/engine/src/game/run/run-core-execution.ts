@@ -43,6 +43,7 @@ export type StartRunOptions = Pick<
   | "successfulRunCorpDraw"
   | "successfulRunRunnerCreditGain"
   | "successfulRunBeforeAccessCreditGain"
+  | "successfulRunReturnHeapHardwareIfStrained"
   | "lockSparePartOnRun"
   | "successfulRunReturnSparePart"
   | "successfulRunRequiresCorpCredits"
@@ -223,6 +224,9 @@ export function startRun(
           successfulRunBeforeAccessCreditGain:
             options.successfulRunBeforeAccessCreditGain,
         }
+      : {}),
+    ...(options?.successfulRunReturnHeapHardwareIfStrained
+      ? { successfulRunReturnHeapHardwareIfStrained: true as const }
       : {}),
     ...(options?.lockSparePartOnRun
       ? { lockSparePartOnRun: true as const }

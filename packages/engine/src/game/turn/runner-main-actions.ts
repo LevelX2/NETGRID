@@ -895,6 +895,8 @@ export function buildRunnerMainActions(
         }
         if (makeRunEffect?.target.kind === "chosen_server") {
           for (const server of state.corp.servers) {
+            if (makeRunEffect.target.remoteOnly && server.kind !== "remote")
+              continue;
             if (
               makeRunEffect.target.allowedServers &&
               !makeRunEffect.target.allowedServers.some(

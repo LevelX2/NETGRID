@@ -29,28 +29,38 @@ function facts(input: AiDecisionInput) {
     return;
   const source = choice.source as keyof typeof rewardFamilies;
   const action = exactCurrentChoiceAction(input, choice);
-  const card = input.playerView.own.rig?.find(
+  const installed = input.playerView.own.rig?.find(
     (c) => c.instanceId === choice.sourceCardInstanceId,
   );
-  const reward =
+  const spent =
+    source === "maintenance.normal_completion_draw"
+      ? input.playerView.own.heapOrArchives.find(
+          (c) => c.instanceId === choice.sourceCardInstanceId,
+        )
+      : undefined;
+  const card = installed ?? spent;
+  const engine =
     card?.definitionId === undefined
       ? undefined
-      : planningCardByDefinitionId(card.definitionId)?.engine[
-          rewardFamilies[source]
-        ];
+      : planningCardByDefinitionId(card.definitionId)?.engine;
+  const funding = engine?.restrictedHostedCreditSource;
+  const amount =
+    spent && funding?.availability === "runner_installed"
+      ? funding.drawAfterLastMaintenanceCredit
+      : engine?.[rewardFamilies[source]]?.effect.amount;
   const option = choice.options.find((o) => o.id === "draw");
   const projection = option?.runnerDrawProjection;
   if (
     !action ||
     !card?.known ||
-    !reward ||
+    !amount ||
     card.definitionId !== choice.sourceCardDefinitionId ||
     choice.kind !== "select_option" ||
     choice.visibility !== "public" ||
     choice.minSelections !== 1 ||
     choice.maxSelections !== 1 ||
     choice.options.length !== 2 ||
-    option?.metadata?.amount !== reward.effect.amount ||
+    option?.metadata?.amount !== amount ||
     !projection ||
     ["draw", "decline"].some(
       (id) =>

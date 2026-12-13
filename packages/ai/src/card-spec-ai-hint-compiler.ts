@@ -96,6 +96,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerInstallationReward",
   "firstDamageReward",
   // Conditional paid placement is quoted only in its actual basic-Advance window.
+  "corpMaintenance",
   "normalAdvanceReward",
   "creditLossRecovery",
   "modifiers",

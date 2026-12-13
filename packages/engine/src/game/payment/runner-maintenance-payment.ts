@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
   runnerMaintenancePayment,
   type GameState,
@@ -58,13 +59,38 @@ export function payRunnerMaintenanceCredits(
   state: GameState,
   action: LegalAction,
   total: number,
-): void {
+) {
+  const rewards = [];
   const payment = runnerMaintenancePayment(action);
   spendCredits(state, "runner", payment?.poolCredits ?? total);
   for (const source of payment?.sources ?? []) {
     if (source.amount > 0)
       spendHostedPaymentCredits(state, source.sourceCardId, source.amount);
   }
+  for (const { sourceCardId, amount } of payment?.sources ?? []) {
+    const card = state.cardInstances[sourceCardId]!;
+    const funding = cardImplementationForDefinitionId(
+      card.definitionId,
+    )?.restrictedHostedCreditSource;
+    if (
+      funding?.availability === "runner_installed" &&
+      funding.drawAfterLastMaintenanceCredit !== undefined &&
+      amount > 0 &&
+      (card.counters?.[funding.counterType] ?? 0) === 0
+    ) {
+      if (
+        !Number.isSafeInteger(funding.drawAfterLastMaintenanceCredit) ||
+        funding.drawAfterLastMaintenanceCredit < 1
+      )
+        throw Error("maintenance_payment_draw_invalid");
+      rewards.push({
+        sourceCardId,
+        sourceDefinitionId: card.definitionId,
+        amount: funding.drawAfterLastMaintenanceCredit,
+      });
+    }
+  }
   // Source loss cannot cancel the already-bound maintenance completion.
   trashEmptyRunnerCreditSources(state, action);
+  return rewards;
 }
