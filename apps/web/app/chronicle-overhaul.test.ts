@@ -1,4 +1,11 @@
-import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
+import { boardCardActionLabel } from "./action-board-ui";
+import { addRezzedCorpIceForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
+import {
+  buildMatchPlayerOffer,
+  applyAction,
+  getLegalActions,
+  getPlayerView,
+} from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
 import { overhaulFixture } from "../../../tests/maintenance-window/final-support/fixture";
@@ -71,3 +78,55 @@ describe("native zero-credit Overhaul chronicle", () => {
     },
   );
 });
+
+it.each([1, 2])(
+  "shows a distinct wear amount %i and the public result on both sides",
+  (amount) => {
+    const f = overhaulFixture();
+    const id = addRezzedCorpIceForTest(f.state, 491, "hq", "worn_wall");
+    f.state.cardInstances[id]!.counters = { strain: 3 };
+    const native = getPlayerView(f.state, "corp");
+    const action = getLegalActions(f.state, "corp").find(
+      (a) => a.source === f.source && a.payload?.iceRepairAmount === amount,
+    )!;
+    expect(action).toBeDefined();
+    const result = applyAction(f.state, {
+      matchId: f.state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: f.state.stateVersion,
+    });
+    if (!result.ok) throw Error(result.error.message);
+    for (const locale of ["de", "en", "fr"] as const) {
+      const source = locale === "de" ? "Generalüberholung" : "Overhaul",
+        target = locale === "de" ? "Rauschwall" : "Wall of Static";
+      const cards = { 669: { title: source }, 491: { title: target } };
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const offered = view.legalActions.find(
+          (a) => a.payload?.iceRepairAmount === amount,
+        )!;
+        const label = boardCardActionLabel(view, offered, cards, locale);
+        expect(label).toContain(target);
+        expect(label).toContain("−" + amount);
+      }
+      for (const side of ["runner", "corp"] as const) {
+        const event = getPlayerView(result.state, side).publicEvents.at(-1)!;
+        const translate = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+          onError: (error) => {
+            throw error;
+          },
+        }) as unknown as ChronicleTranslate;
+        const item = formatChronicleEvent(event, side, {
+          translate,
+          cardPresentationsById: cards,
+        });
+        expect(item.title).toContain(source);
+        expect(item.title).toContain(target);
+        expect(item.title).toContain(String(amount));
+      }
+    }
+  },
+);

@@ -23,7 +23,7 @@ import {
 } from "./fixture";
 
 describe("normal Pit Crew repair", () => {
-  it("discounts only other normal repair; pays full printed 3 + 2 for a bundle and disables its own discount", () => {
+  it("discounts only other normal repair; pays a fixed 2 for a bundle and disables its own discount", () => {
     const f = fixture([677, 651, 660]);
     const source = f.installed[677]![0]!,
       first = f.installed[651]![0]!,
@@ -43,16 +43,16 @@ describe("normal Pit Crew repair", () => {
     const options = getLegalActions(before, "runner").filter(
       (a) => a.type === "activated_card_ability" && a.source === source,
     );
-    expect(options).toHaveLength(3);
+    expect(options).toHaveLength(1);
     const pair = options.find(
       (a) => a.payload?.maintenanceRepairSecondTargetId,
     )!;
     expect(pair.costs).toEqual([
-      { clicks: 1, credits: 5 },
+      { clicks: 1, credits: 2 },
       { maintenanceSourceCardId: source },
     ]);
     const after = apply(before, pair);
-    expect(after.runner.credits).toBe(credits - 5);
+    expect(after.runner.credits).toBe(credits - 2);
     expect(after.runner.clicks).toBe(clicks - 1);
     expect(after.cardInstances[first]!.maintenance).toBeUndefined();
     expect(after.cardInstances[second]!.maintenance).toBeUndefined();
@@ -66,26 +66,23 @@ describe("normal Pit Crew repair", () => {
     ).toEqual([{ clicks: 1, credits: 2 }]);
     assertReplay(before, after);
   });
-  it("never discounts its own repair and repairs a single target through the same action", () => {
+  it("offers only normal maintenance when just one other card is overloaded", () => {
     const f = fixture([677, 651]),
       source = f.installed[677]![0]!,
       target = f.installed[651]![0]!;
     f.state.cardInstances[target]!.maintenance = true;
-    const a = offer(
-      f.state,
-      "runner",
-      (a) => a.type === "activated_card_ability" && a.source === source,
-    );
-    expect(a.costs[0]).toEqual({ clicks: 1, credits: 3 });
-    const after = apply(f.state, a);
-    expect(after.cardInstances[target]!.maintenance).toBeUndefined();
+    expect(
+      getLegalActions(f.state, "runner").some(
+        (a) => a.type === "activated_card_ability" && a.source === source,
+      ),
+    ).toBe(false);
     expect(
       offer(
-        after,
+        f.state,
         "runner",
-        (a) => a.type === "repair_card" && a.source === source,
-      ).costs[0]?.credits,
-    ).toBe(2);
+        (a) => a.type === "repair_card" && a.source === target,
+      ).costs,
+    ).toEqual([{ clicks: 1, credits: 2 }]);
   });
   it("does not offer an unfunded pair; rejects changed target and quote price", () => {
     const f = fixture([677, 651, 660]),
@@ -94,13 +91,14 @@ describe("normal Pit Crew repair", () => {
       second = f.installed[660]![0]!;
     f.state.cardInstances[first]!.maintenance = true;
     f.state.cardInstances[second]!.maintenance = true;
-    f.state.runner.credits = 4;
+    f.state.runner.credits = 1;
     expect(
       getLegalActions(f.state, "runner").filter(
         (a) =>
           a.source === source && a.payload?.maintenanceRepairSecondTargetId,
       ),
     ).toHaveLength(0);
+    f.state.runner.credits = 2;
     const a = offer(
       f.state,
       "runner",

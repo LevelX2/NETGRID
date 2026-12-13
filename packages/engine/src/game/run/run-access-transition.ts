@@ -185,7 +185,9 @@ export function enterAccessFromSuccessfulRun(
     delete run.successfulRunCorpDraw;
     delete run.successfulRunRunnerCreditGain;
     delete run.successfulRunBeforeAccessCreditGain;
+    delete run.successfulRunReturnHeapHardwareIfStrained;
     delete run.successfulRunReturnSparePart;
+    delete run.lockedSparePart;
     delete run.successfulRunRequiresCorpCredits;
     delete run.successfulRunPrivateLookCount;
     delete run.successfulRunRdTopReorderCount;
@@ -688,7 +690,9 @@ function interventionIceIds(
   const ids =
     kind === CORP_FORT_RUN_ICE_RESERVE_KIND
       ? activeCorpIceReserve(host.state, sourceId)
-        ? reservedIceIds(host.state, sourceId)
+        ? reservedIceIds(host.state, sourceId).filter(
+            (id) => id !== host.state.run?.lockedSparePart?.id,
+          )
         : []
       : host.state.corp.hq;
   return ids

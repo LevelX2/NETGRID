@@ -105,7 +105,22 @@ it("offers voluntary non-use and multiple separate sources, with zero free credi
   const after = apply(f.state, actions[0]!);
   for (const id of f.sources) expect(after.runner.heap).toContain(id);
   expect(after.cardInstances[f.target]!.maintenance).toBeUndefined();
-  replay(before, after);
+  let next = after;
+  const used = new Set();
+  for (const id of ["decline", "draw"]) {
+    const choice = next.pendingChoice!;
+    expect(choice.source).toBe("maintenance.normal_completion_draw");
+    used.add(choice.sourceCardInstanceId);
+    next = apply(
+      next,
+      offer(next, (a) => a.type === "resolve_choice"),
+      { choiceId: choice.choiceId, selectedOptionIds: [id] },
+    );
+  }
+  expect(used).toEqual(new Set(f.sources));
+  expect(next.pendingChoice).toBeUndefined();
+  expect(next.runner.grip).toHaveLength(before.runner.grip.length + 1);
+  replay(before, next);
 });
 
 it("applies Pit Crew's normal discount, allows its own maintenance and excludes all other payments", () => {

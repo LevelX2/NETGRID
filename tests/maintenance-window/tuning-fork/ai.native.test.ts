@@ -10,14 +10,19 @@ afterEach(resetResidentPlanPortfolioMemory);
 it.each([
   {
     ice: 442,
-    actions: ["break_subroutine", "break_subroutine"],
-    credits: 2,
+    actions: ["pump_breaker", "break_subroutine", "break_subroutine"],
+    credits: 4,
     indexes: [0, 1, 2],
   },
   {
     ice: 17,
-    actions: ["pump_breaker", "pump_breaker", "break_subroutine"],
-    credits: 5,
+    actions: [
+      "pump_breaker",
+      "pump_breaker",
+      "pump_breaker",
+      "break_subroutine",
+    ],
+    credits: 7,
     indexes: [0, 1],
   },
 ])(
@@ -73,6 +78,13 @@ it.each(["off_type", "fully_broken", "unbreakable"] as const)(
   "does not spend credits on an unhelpful legal pump: %s",
   (condition) => {
     const f = fixture(condition === "off_type" ? 449 : 613);
+    if (condition === "fully_broken")
+      f.state = apply(
+        f.state,
+        getLegalActions(f.state, "runner").find(
+          (a) => a.type === "pump_breaker",
+        )!,
+      );
     let state =
       condition === "fully_broken"
         ? apply(

@@ -218,6 +218,8 @@ export function resolveEngineWindow(
     isStackInspectionChoice(
       context.input.playerView.pendingChoice?.source ?? "",
     ) ||
+    context.input.playerView.pendingChoice?.source ===
+      "maintenance.corp_completion" ||
     isCorpIceReserveChoice(context.input) ||
     context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_root_to_hq" ||

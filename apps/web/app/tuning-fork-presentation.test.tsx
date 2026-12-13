@@ -48,7 +48,8 @@ it.each(["de", "en", "fr"] as const)(
     const source = presentations[711]!.title;
     const target = presentations[442]!.title;
     const f = fixture(442);
-    const native = getPlayerView(f.state, "runner");
+    const pumped = apply(f.state, offer(f.state, "pump_breaker"));
+    const native = getPlayerView(pumped, "runner");
     for (const view of [native, buildMatchPlayerOffer(native)]) {
       const actions = view.legalActions.filter((a) => a.source === f.source);
       const original = structuredClone(actions);
@@ -91,7 +92,7 @@ it.each(["de", "en", "fr"] as const)(
       expect(actions).toEqual(original);
     }
 
-    let state = apply(f.state, offer(f.state, "pump_breaker"));
+    let state = pumped;
     state = apply(state, breakOffer(state, 1));
     state = apply(state, breakOffer(state, 2));
     expect(state.runner.credits).toBe(f.state.runner.credits - 4);
@@ -118,7 +119,7 @@ it.each(["de", "en", "fr"] as const)(
         translate("details.pumpDetails", {
           strength: "+1",
           duration: "current_encounter",
-          after: 4,
+          after: 3,
           cost: 2,
         }),
       );

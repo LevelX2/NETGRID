@@ -1,0 +1,72 @@
+import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
+export const cardSpec = {
+  schemaVersion: "card-spec-v1",
+  identity: {
+    cardDefinitionId: cardDefinitionId(1253),
+    title: "Exchange Depot",
+    side: "corp",
+    cardType: "asset",
+  },
+  text: {
+    schemaVersion: "canonical-card-text-v1",
+    rulesText:
+      "1 action if empty: Store 1 ice from HQ here face up as a spare part (uninstalled, inactive).\nAt turn start, you may install a part stored here before this turn as outermost ice at an existing fort you control. Spend no action and pay 2 fewer credits (minimum 0).\nIf this card leaves play, put its part in Archives face up.",
+    localizations: {
+      de: {
+        title: "Austauschlager",
+        rulesText:
+          "1 Aktion, falls leer: Lege 1 ICE aus HQ offen als Ersatzteil hierher (nicht installiert, inaktiv).\nZu Zugbeginn darfst du ein hier vor diesem Zug gelagertes Teil ohne Aktion ganz außen an einem bestehenden eigenen Fort installieren. Zahle 2 Credits weniger (Minimum 0).\nBei Verlassen der Installation kommt das Teil offen ins Archiv.",
+      },
+    },
+  },
+  rules: {
+    schemaVersion: "card-rules-v1",
+    references: [{ source: "card_text", reference: "mw_c76_exchange_depot" }],
+  },
+  engine: {
+    schemaVersion: "card-mechanical-spec-v1",
+    characteristics: {
+      faction: "neutral_demo",
+      subtypes: ["asset"],
+      numeric: {
+        installCost: null,
+        memoryCost: null,
+        rezCost: 1,
+        trashCost: 3,
+        advancementRequirement: null,
+        agendaPoints: null,
+      },
+      playCost: null,
+      strength: { kind: "not_applicable" },
+    },
+    corpIceReserve: {
+      capabilityKey: capabilityKey("prepare_hq_ice_reserve"),
+      addressability: ["plan", "action", "choice", "quote", "debug"],
+      availability: "installed",
+      preparation: "action",
+      fromZone: "hq",
+      target: "ice",
+      capacity: 1,
+      prepareActions: 1,
+      installWindow: "start_of_owner_turn",
+      installDiscount: 2,
+      onSourceLeave: "return_to_archives_faceup",
+      visibility: "public",
+    },
+  },
+  planningAnnotations: {
+    schemaVersion: "card-planning-annotations-v1",
+    card: [{ kind: "strategic_role", role: "defensive_tool" }],
+    capabilities: [],
+  },
+  printings: [
+    {
+      schemaVersion: "printing-spec-v1",
+      printingId: "maintenance_window_mw-c76",
+      setId: "maintenance-window",
+      collectorNumber: "MW-C76",
+      rarity: "common",
+    },
+  ],
+  publication: { schemaVersion: "card-publication-v1", status: "active" },
+} satisfies CardSpec;

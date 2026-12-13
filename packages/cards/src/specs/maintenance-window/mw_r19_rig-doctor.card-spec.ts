@@ -10,13 +10,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "The installation cost of programs from your hand is reduced by 1 credit.",
+      "Programs you install from your hand cost 1 credit less to install, to a minimum of 0 credits.",
     flavorText: "Imani’s sign hung crooked. Her solder joints never did.",
     localizations: {
       de: {
         title: "Dr. Imanis Hinterhofwerkstatt",
         rulesText:
-          "Die Installationskosten für Programme aus deiner Hand sind um 1 Credit reduziert.",
+          "Die Installation von Programmen aus deiner Hand kostet 1 Credit weniger, mindestens 0 Credits.",
         flavorText: "Imanis Schild hing schief. Ihre Lötstellen nie.",
       },
     },

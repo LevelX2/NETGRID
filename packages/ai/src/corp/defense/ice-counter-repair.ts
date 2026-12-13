@@ -23,7 +23,8 @@ export function assessIceCounterRepair(
   allocation?: CorpCentralDefenseAllocation,
 ): { signal?: CorpGenericDefenseSignal; evidenceCode: string } | undefined {
   if (
-    candidate.actionType !== "activated_card_ability" ||
+    (candidate.actionType !== "activated_card_ability" &&
+      candidate.actionType !== "play_operation") ||
     !candidate.sourceDefinitionId
   )
     return;
@@ -35,13 +36,21 @@ export function assessIceCounterRepair(
   )?.engine.abilities?.find(
     (a) => a.capabilityKey === action?.payload?.cardImplementationAbilityKey,
   );
-  const effect = ability?.effects[0];
-  if (
-    !ability ||
-    (effect?.kind !== "remove_all_counters_from_own_same_fort_ice" &&
-      effect?.kind !== "remove_all_counters_from_own_ice")
-  )
-    return;
+  const raw = ability?.effects[0];
+  const operation =
+    action?.type === "play_operation" &&
+    action.payload?.cardImplementationEffectKind === "repair_ice_counters";
+  const alternative =
+    operation && raw?.kind === "repair_maintained_cards"
+      ? raw.alternativeIceRepair
+      : undefined;
+  const activated =
+    action?.type === "activated_card_ability" &&
+    (raw?.kind === "remove_all_counters_from_own_same_fort_ice" ||
+      raw?.kind === "remove_all_counters_from_own_ice")
+      ? raw
+      : undefined;
+  if (!ability || (!alternative && !activated)) return;
   const fail = (): never => {
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
       side: input.side,
@@ -65,7 +74,7 @@ export function assessIceCounterRepair(
   ];
   if (
     ids.length < 1 ||
-    ids.length > (effect.maxTargets ?? 1) ||
+    ids.length > (activated?.maxTargets ?? 1) ||
     new Set(ids).size !== ids.length ||
     (ids.length === 1 &&
       (definitions[1] !== undefined ||
@@ -87,10 +96,12 @@ export function assessIceCounterRepair(
   const sourceFort = view.servers.find((s) =>
     s.root.some((c) => c.instanceId === action.source),
   );
-  const source =
-    sourceFort?.root.find((c) => c.instanceId === action.source) ??
-    view.own.scoreArea.find((c) => c.instanceId === action.source);
-  const globalRepair = effect.kind === "remove_all_counters_from_own_ice";
+  const source = operation
+    ? view.own.gripOrHq.find((c) => c.instanceId === action.source)
+    : (sourceFort?.root.find((c) => c.instanceId === action.source) ??
+      view.own.scoreArea.find((c) => c.instanceId === action.source));
+  const globalRepair =
+    operation || activated?.kind === "remove_all_counters_from_own_ice";
   if (
     input.side !== "corp" ||
     action.side !== "corp" ||
@@ -128,7 +139,14 @@ export function assessIceCounterRepair(
       q.capabilityKey !== ability.capabilityKey ||
       q.targetIceInstanceId !== ids[index] ||
       q.targetDefinitionId !== definitions[index] ||
-      q.countersRemoved !== target.counters?.[q.counterType] ||
+      (operation
+        ? q.countersRemoved !== action.payload?.iceRepairAmount ||
+          q.countersRemoved < 1 ||
+          !alternative ||
+          q.counterType !== alternative.counterType ||
+          q.countersRemoved > alternative.maxCounters ||
+          q.countersRemoved > (target.counters?.[q.counterType] ?? 0)
+        : q.countersRemoved !== target.counters?.[q.counterType]) ||
       q.creditCost !== action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ||
       q.clickCost !== action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
       q.creditCost !== candidate.costProfile.creditCost ||

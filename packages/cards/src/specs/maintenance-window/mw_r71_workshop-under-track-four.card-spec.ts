@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Werkstatt unter Gleis vier",
         rulesText:
-          "1 Aktion + trashe 1 Chip aus deiner Hand: Lege 1 andere Hardware aus deinem Heap offen als Ersatzteil auf diese Karte. Nur verwendbar, wenn hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert; seine Fähigkeiten sind inaktiv.\nZu Beginn deines Zuges darfst du das Ersatzteil ohne zusätzliche Aktion installieren. Senke dabei seine Installationskosten um 2 Credits, mindestens auf 0.\nWenn diese Ressource die Installation verlässt, lege ihr Ersatzteil in deinen Heap.",
+          "1 Aktion + trashe 1 Chip aus deiner Hand: Lege 1 andere Hardware aus deiner Ablage offen als Ersatzteil auf diese Karte. Nur verwendbar, wenn hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert; seine Fähigkeiten sind inaktiv.\nZu Beginn deines Zuges darfst du das Ersatzteil ohne zusätzliche Aktion installieren. Senke dabei seine Installationskosten um 2 Credits, mindestens auf 0.\nWenn diese Ressource die Installation verlässt, lege ihr Ersatzteil in deine Ablage.",
       },
     },
   },

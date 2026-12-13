@@ -349,7 +349,10 @@ export function shouldMergeCardResolverEffect(
     return false;
   if (effect.kind === "counter_change" && effect.counterMutation) {
     return (
-      activatedCardAbility &&
+      (activatedCardAbility ||
+        (actionType === "play_operation" &&
+          effect.counterMutation.counterType === "strain" &&
+          effect.counterMutation.operation === "remove")) &&
       effect.visibility === "public" &&
       effect.reason === "card_resolver" &&
       cardDefinitionIdValue(effect.sourceDefinitionId) !== undefined &&

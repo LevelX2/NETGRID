@@ -64,6 +64,7 @@ it.each([1, 2])(
   "breaks %s chosen subroutines for one shared credit",
   (count) => {
     const f = fixture();
+    f.state = apply(f.state, offer(f.state, "pump_breaker"));
     const options = getLegalActions(f.state, "runner").filter(
       (a) => a.type === "break_subroutine",
     );
@@ -94,6 +95,7 @@ it.each([1, 2])(
 
 it("requires two payments for three subroutines and permits another activation", () => {
   const f = fixture(442);
+  f.state = apply(f.state, offer(f.state, "pump_breaker"));
   const options = getLegalActions(f.state, "runner").filter(
     (a) => a.type === "break_subroutine",
   );
@@ -113,7 +115,7 @@ it("requires two payments for three subroutines and permits another activation",
   assertReplay(f.beforeRun, state);
 });
 
-it("pays five credits against strength five, isolates copies and clears pumps before re-encounter", () => {
+it("pays seven credits against strength five, isolates copies and clears pumps before re-encounter", () => {
   const f = fixture(17, 2);
   let state = f.state;
   const pump = () => offer(state, "pump_breaker", (a) => a.source === f.source);
@@ -127,10 +129,12 @@ it("pays five credits against strength five, isolates copies and clears pumps be
   ).toBe(false);
   state = apply(state, pump());
   expect(state.cardInstances[f.source]!.strengthModifier).toBe(2);
+  state = apply(state, pump());
+  expect(state.cardInstances[f.source]!.strengthModifier).toBe(3);
   const other = state.runner.rig.programs.find((id) => id !== f.source)!;
   expect(state.cardInstances[other]!.strengthModifier).toBe(0);
   state = apply(state, breakOffer(state, 2));
-  expect(state.runner.credits).toBe(f.state.runner.credits - 5);
+  expect(state.runner.credits).toBe(f.state.runner.credits - 7);
   state = apply(state, offer(state, "continue_run"));
   expect(state.cardInstances[f.source]!.strengthModifier).toBe(0);
   state = apply(state, offer(state, "jack_out"));
@@ -150,6 +154,7 @@ it.each(["fully_broken", "unbreakable"] as const)(
   "keeps strength activation independent from break availability: %s",
   (condition) => {
     const f = fixture();
+    f.state = apply(f.state, offer(f.state, "pump_breaker"));
     let state =
       condition === "fully_broken"
         ? apply(f.state, breakOffer(f.state, 2))
@@ -162,7 +167,7 @@ it.each(["fully_broken", "unbreakable"] as const)(
       ),
     ).toBe(false);
     state = apply(state, offer(state, "pump_breaker"));
-    expect(state.cardInstances[f.source]!.strengthModifier).toBe(1);
+    expect(state.cardInstances[f.source]!.strengthModifier).toBe(2);
     expect(state.runner.credits).toBe(before.runner.credits - 2);
     assertReplay(before, state);
   },
@@ -194,6 +199,7 @@ it.each([449, 461])(
 
 it("revalidates strength, credits, side, timing, indexes and state version without partial effects", () => {
   const f = fixture();
+  f.state = apply(f.state, offer(f.state, "pump_breaker"));
   const action = breakOffer(f.state, 2);
   const reject = (state: GameState, overrides: Partial<PlayerAction> = {}) => {
     const hash = hashState(state);

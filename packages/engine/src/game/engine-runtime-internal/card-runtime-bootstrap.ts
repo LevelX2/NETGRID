@@ -1,3 +1,6 @@
+import { heapProgramInstallActionsForEffect } from "../legal-actions";
+import { cloneGameStateForAction } from "../apply-action-state";
+import { installCard } from "../install/install-card";
 import { gainCreditsForCardImplementation } from "../card-implementation/card-effect-credit-gain";
 import {
   canStartHqUpgradeInstall,
@@ -238,6 +241,18 @@ export function configureCardRuntimeBootstrap() {
     return {
       cards: { definitionFor },
       install: {
+        heapProgramOffers: (state, id, discount) => {
+          const paid = cloneGameStateForAction(state);
+          runtimePorts.removeRunnerInstalledCardFromGame(paid, id);
+          return heapProgramInstallActionsForEffect(paid, discount);
+        },
+        installHeapProgram: (state, install, discount) =>
+          installCard(
+            runtimePorts.installCardHost(state),
+            install,
+            undefined,
+            discount,
+          ),
         canStartHqUpgradeInstall: (state, sourceId, effect) =>
           canStartHqUpgradeInstall(
             runtimePorts.installCardHost(state),

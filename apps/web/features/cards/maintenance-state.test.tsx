@@ -108,7 +108,7 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
     const crewCosts = actionCostChips(crew, language.locale).map((chip) => chip.label).join(" + ");
     expect(crewMarkup).toContain(`aria-description="${language.messages.Actions.controls.cost.replace("{cost}", crewCosts)}"`);
     expect(normal.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(2);
-    expect(crew.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(3);
+    expect(crew.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(2);
     expect(crew.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(1);
     expect(view).toEqual(before);
   });

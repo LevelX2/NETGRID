@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install this hardware, put 3 credits from the bank on it.\n\nYou may use these credits only to pay the credit costs of normal maintenance actions of installed cards you control.\n\nTrash this hardware as soon as it has no credits left on it.",
+      "When you install this hardware, put 3 credits from the bank on it. Spend these credits only on normal maintenance actions of your installed cards. Trash this hardware when it has no credits left. If you spent its last credit on normal maintenance, you may draw 1 card after that maintenance is complete.",
     localizations: {
       de: {
         title: "Koffer für alle Fälle",
         rulesText:
-          "Wenn du diese Hardware installierst, lege 3 Credits aus der Bank darauf.\n\nDu darfst diese Credits nur für die Creditkosten normaler Wartungsaktionen deiner installierten Karten verwenden.\n\nTrashe diese Hardware, sobald keine Credits mehr darauf liegen.",
+          "Lege bei Installation 3 Credits aus der Bank hierauf. Nutze sie nur für normale Wartungsaktionen deiner installierten Karten. Trashe diese Hardware, sobald sie leer ist. Gibst du ihren letzten Credit für eine normale Wartung aus, darfst du nach deren Abschluss 1 Karte ziehen.",
       },
     },
   },
@@ -62,6 +62,7 @@ export const cardSpec = {
       usableFor: ["normal_maintenance"],
       availability: "runner_installed",
       onEmpty: "trash_source",
+      drawAfterLastMaintenanceCredit: 1,
     },
   },
   printings: [

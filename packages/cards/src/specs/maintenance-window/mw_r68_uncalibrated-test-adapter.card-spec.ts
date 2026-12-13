@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Ungeeichter Prüfadapter",
         rulesText:
-          "0 Credits: Wähle 1 eigenen aktiven installierten Icebreaker und entscheide dich für +1 Stärke bis zum Ende dieser Begegnung oder einen W6-Wurf.\nBeim Wurf erhält er auf 1–3 keinen Bonus und auf 4–6 +3 Stärke bis zum Ende dieser Begegnung.\nNutze diese Fähigkeit nur während einer ICE-Begegnung und höchstens einmal pro Run.",
+          "0 Credits: Wähle 1 eigenen aktiven installierten ICE-Brecher und entscheide dich für +1 Stärke bis zum Ende dieser Begegnung oder einen W6-Wurf.\nBeim Wurf erhält er auf 1–3 keinen Bonus und auf 4–6 +3 Stärke bis zum Ende dieser Begegnung.\nNutze diese Fähigkeit nur während einer ICE-Begegnung und höchstens einmal pro Run.",
       },
     },
   },

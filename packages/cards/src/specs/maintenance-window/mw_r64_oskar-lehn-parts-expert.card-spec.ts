@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Oskar Lehn, Teilekundler",
         rulesText:
-          "Wenn du während deines Zuges erstmals ein Programm oder eine Hardware aus deinem Heap oder von einer deiner offenen Ersatzteilablagen installierst, darfst du 1 Karte ziehen.",
+          "Wenn du während deines Zuges erstmals ein Programm oder eine Hardware aus deiner Ablage oder von einer deiner offenen Ersatzteilablagen installierst, darfst du 1 Karte ziehen.",
       },
     },
   },

@@ -796,6 +796,12 @@ import { cardSpec as cardSpec791 } from "../specs/maintenance-window/mw_r74_wher
 import { cardSpec as cardSpec792 } from "../specs/maintenance-window/mw_c72_prestage-relay.card-spec";
 import { cardSpec as cardSpec793 } from "../specs/maintenance-window/mw_c73_auditor.card-spec";
 import { cardSpec as cardSpec794 } from "../specs/maintenance-window/mw_c74_emergency-footbridge.card-spec";
+import { cardSpec as cardSpec795 } from "../specs/maintenance-window/mw_c75_maintenance-reserve.card-spec";
+import { cardSpec as cardSpec796 } from "../specs/maintenance-window/mw_c76_exchange-depot.card-spec";
+import { cardSpec as cardSpec797 } from "../specs/maintenance-window/mw_c77_emergency-mode.card-spec";
+import { cardSpec as cardSpec798 } from "../specs/maintenance-window/mw_r75_diagnostic-chip.card-spec";
+import { cardSpec as cardSpec799 } from "../specs/maintenance-window/mw_r76_material-sample.card-spec";
+import { cardSpec as cardSpec800 } from "../specs/maintenance-window/mw_r77_third-party-maintenance.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1601,6 +1607,12 @@ export const GENERATED_CARD_SPECS = [
   cardSpec792,
   cardSpec793,
   cardSpec794,
+  cardSpec795,
+  cardSpec796,
+  cardSpec797,
+  cardSpec798,
+  cardSpec799,
+  cardSpec800,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5568,6 +5580,36 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1251,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c74_emergency-footbridge.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1252,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c75_maintenance-reserve.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1253,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c76_exchange-depot.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1254,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c77_emergency-mode.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1255,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r75_diagnostic-chip.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1256,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r76_material-sample.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1257,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r77_third-party-maintenance.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

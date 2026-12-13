@@ -461,6 +461,7 @@ export type RestrictedHostedCreditSourceImplementation = {
   | {
       availability: "runner_installed";
       onEmpty: "retain" | "trash_source";
+      drawAfterLastMaintenanceCredit?: number;
       capacity?: never;
       refresh?: never;
     }

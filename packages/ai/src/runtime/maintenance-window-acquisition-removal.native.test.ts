@@ -180,24 +180,20 @@ describe("normal acquisition/removal plan adoption", () => {
       replayEvents(before, state.eventLog.slice(before.eventLog.length)),
     ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
   });
-  it("uses Afterimage through a normal recovery/development plan and exact Heap choice", () => {
+  it("uses Afterimage through a normal recovery/development plan and bound Heap installation", () => {
     const f = install(fixture(), 662),
       target = putInHeap(f.state, 35);
     let state = f.state;
     clearGrip(state);
     safeHand(state);
     state.runner.clicks = 4;
-    // The one-credit recovery remains useful while competing setup is unaffordable.
-    // At 30 credits the real program discount legitimately wins first.
     state.runner.credits = 1;
     blockCentrals(state);
     const before = structuredClone(state);
     const { d } = decide(state);
     expect(d.actionId).toBe(activation(state, f.id)!.actionId);
     state = apply(state, d);
-    const choice = decide(state);
-    state = apply(state, choice.d);
-    expect(state.runner.grip).toContain(target);
+    expect(state.runner.rig.programs).toContain(target);
     expect(
       replayEvents(before, state.eventLog.slice(before.eventLog.length)),
     ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });

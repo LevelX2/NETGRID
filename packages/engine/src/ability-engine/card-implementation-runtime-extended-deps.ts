@@ -27,6 +27,16 @@ export type CardImplementationRuntimeExtendedDependencies = {
     action: LegalAction,
     optionId: string,
   ) => void;
+  heapProgramOffers?: (
+    state: GameState,
+    sourceId: CardInstanceId,
+    discount: number,
+  ) => LegalAction[];
+  installHeapProgram?: (
+    state: GameState,
+    install: LegalAction,
+    discount: number,
+  ) => void;
   canStartHqUpgradeInstall?: (
     state: GameState,
     sourceId: CardInstanceId,

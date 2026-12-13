@@ -41,7 +41,7 @@ it.each([0, 1, 3])(
     const before = structuredClone(f.before);
     Object.assign(before.cardInstances[f.ice]!, { rezzed: true, faceup: true });
     const view = getPlayerView(before, "runner");
-    const expected = wear ? 1 : 5;
+    const expected = wear ? 1 : 7;
     const path = assessKnownRezzedIcePath(
       view.servers.find((s) => s.id === "rd")!.ice,
       view.own.rig!,
@@ -55,7 +55,7 @@ it.each([0, 1, 3])(
     ).toBe(0);
     let state = f.state;
     if (!wear)
-      for (let i = 0; i < 2; i++)
+      for (let i = 0; i < 3; i++)
         state = apply(state, offer(state, "runner", "pump_breaker"));
     const broken = apply(
       state,
@@ -71,12 +71,12 @@ it.each([0, 1, 3])(
       getPlayerView(broken, "runner").own.rig!,
     );
     const passed = apply(broken, offer(broken, "runner", "continue_run"));
-    expect(boundary.find((c) => c.instanceId === f.breaker)?.strength).toBe(3);
+    expect(boundary.find((c) => c.instanceId === f.breaker)?.strength).toBe(2);
     expect(
       getPlayerView(passed, "runner").own.rig!.find(
         (c) => c.instanceId === f.breaker,
       )?.strength,
-    ).toBe(3);
+    ).toBe(2);
     expect(
       boundary.find((c) => c.instanceId === f.breaker)
         ?.conditionalEncounterStrength,
@@ -125,7 +125,7 @@ it.each([
       ),
     ).toBe(actual);
     const path = assessKnownRezzedIcePath([ice], view.own.rig!, 30);
-    const gap = Math.max(0, ice.strength! - (3 + actual));
+    const gap = Math.max(0, ice.strength! - (2 + actual));
     expect(path.visibleBreakCost).toBe(1 + gap * 2);
   },
 );
@@ -253,7 +253,7 @@ it("adds the inner conditional contribution after an unworn outer encounter", ()
   const inner = addRezzedCorpIceForTest(before, 17, "rd", "reverse-inner");
   before.cardInstances[inner]!.counters = { strain: 1 };
   before.corp.servers.find((s) => s.id === "rd")!.ice = [inner, f.ice];
-  before.runner.credits = 6;
+  before.runner.credits = 8;
   const knownBefore = structuredClone(before);
   Object.assign(knownBefore.cardInstances[f.ice]!, {
     rezzed: true,
@@ -264,11 +264,11 @@ it("adds the inner conditional contribution after an unworn outer encounter", ()
     assessKnownRezzedIcePath(
       view.servers.find((s) => s.id === "rd")!.ice,
       view.own.rig!,
-      6,
+      8,
     ).visibleBreakCost,
-  ).toBe(6);
+  ).toBe(8);
   let state = encounterIce(before, "rd", 17);
-  for (let i = 0; i < 2; i++)
+  for (let i = 0; i < 3; i++)
     state = apply(state, offer(state, "runner", "pump_breaker"));
   state = apply(
     state,
@@ -289,7 +289,7 @@ it("adds the inner conditional contribution after an unworn outer encounter", ()
   const innerView = getPlayerView(state, "runner");
   expect(
     innerView.own.rig!.find((c) => c.instanceId === f.breaker)?.strength,
-  ).toBe(5);
+  ).toBe(4);
   expect(currentRunFuturePathAssessment(input(state)).blocked).toBe(false);
   state = apply(
     state,
@@ -307,16 +307,16 @@ it("adds the inner conditional contribution after an unworn outer encounter", ()
 it("preserves a hosted receiver's independent penalty at the encounter boundary", () => {
   const f = fixture({ strain: 1, hosted: true });
   const rig = getPlayerView(f.state, "runner").own.rig!;
-  expect(rig.find((c) => c.instanceId === f.breaker)?.strength).toBe(4);
+  expect(rig.find((c) => c.instanceId === f.breaker)?.strength).toBe(3);
   expect(
     runnerRigAfterEncounter(rig).find((c) => c.instanceId === f.breaker),
-  ).toMatchObject({ strength: 2, conditionalEncounterStrength: 0 });
+  ).toMatchObject({ strength: 1, conditionalEncounterStrength: 0 });
   const boundary = apply(f.state, offer(f.state, "runner", "continue_run"));
   expect(
     getPlayerView(boundary, "runner").own.rig!.find(
       (c) => c.instanceId === f.breaker,
     )?.strength,
-  ).toBe(2);
+  ).toBe(1);
   assertReplay(f.before, boundary);
 });
 

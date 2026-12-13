@@ -15,6 +15,28 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
   const revealedInstall = legalAction.payload;
+  if (
+    revealedInstall?.cardImplementationEffectKind ===
+    "install_faceup_heap_program"
+  ) {
+    const {
+      sourceDefinitionId,
+      installedProgramDefinitionId,
+      installCostPaid,
+    } = revealedInstall;
+    if (
+      !isCardDefinitionId(sourceDefinitionId) ||
+      !isCardDefinitionId(installedProgramDefinitionId) ||
+      typeof installCostPaid !== "number"
+    )
+      throw Error("heap_install_public_result_missing");
+    Object.assign(context, {
+      sourceDefinitionId,
+      installedProgramDefinitionId,
+      installCostPaid,
+      heapProgramInstalled: true,
+    });
+  }
   if (revealedInstall?.revealedStackInstallStatus !== undefined) {
     if (
       !["trash_prevention", "memory", "installed"].includes(

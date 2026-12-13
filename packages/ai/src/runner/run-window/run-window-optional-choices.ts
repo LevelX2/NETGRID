@@ -31,7 +31,10 @@ function family(choice: PendingChoice | undefined) {
     choice.source === "card_implementation.runner_installed_multi_trash"
   )
     return "installed_trash" as const;
-  if (choice?.source === "successful_run.return_spare_part")
+  if (
+    choice?.source === "successful_run.return_spare_part" ||
+    choice?.source === "successful_run.return_heap_hardware"
+  )
     return "spare_part_return" as const;
   if (choice?.source === "successful_run.program_reserve")
     return "program_reserve" as const;

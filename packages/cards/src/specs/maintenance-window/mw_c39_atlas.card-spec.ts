@@ -44,7 +44,7 @@ export const cardSpec = {
         agendaPoints: null,
       },
       playCost: null,
-      strength: { kind: "fixed", value: 5 },
+      strength: { kind: "fixed", value: 3 },
     },
     maintenance: {
       repair: { actions: 1, credits: 3, timing: "owner_main_outside_run" },

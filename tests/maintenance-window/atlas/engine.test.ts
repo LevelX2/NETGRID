@@ -38,7 +38,7 @@ it("binds the approved CardSpec, exact printing and Studio source with a closed 
   expect(spec.engine.characteristics.numeric.rezCost).toBe(5);
   expect(spec.engine.characteristics.strength).toEqual({
     kind: "fixed",
-    value: 5,
+    value: 3,
   });
   expect(spec.engine.characteristics.subtypes).toEqual(["wall"]);
   expect(spec.engine.unique).toBeUndefined();
@@ -155,11 +155,11 @@ it("stacks independent copies without restoring their subroutines, including an 
   expect(strength(begun.state, f.targets[0]!)).toBe(0);
   let state = overload(begun.state, f.sources[0]);
   state = overload(state, f.sources[1]);
-  // Clamp only the total: printed 5 + two paid bonuses of 3 - eight strain = 3.
-  expect(strength(state, f.targets[0]!)).toBe(3);
+  // Clamp only the total: printed 3 + two paid bonuses of 3 - eight strain = 1.
+  expect(strength(state, f.targets[0]!)).toBe(1);
   expect(state.cardInstances[f.targets[0]!]!.counters).toEqual({ strain: 8 });
   for (const id of f.sources) {
-    expect(strength(state, id)).toBe(8);
+    expect(strength(state, id)).toBe(6);
     expect(
       effectiveIceRunSubroutines(state, id, CARD_DEFINITIONS_BY_ID[699]!),
     ).toHaveLength(0);

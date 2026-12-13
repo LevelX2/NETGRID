@@ -196,7 +196,7 @@ it("keeps a funded last-click setup and includes every known ICE in a multilayer
     ["unfunded_inner", false],
     ["unknown_inner", false],
   ] as const) {
-    const state = initial(mode === "unfunded_inner" ? 14 : 15);
+    const state = initial(mode === "unfunded_inner" ? 16 : 17);
     RealEngineFixtureBuilder.forState(state)
       .withRunnerClicks(1)
       .withRezzedCorpIceOnServer("rd", 622);

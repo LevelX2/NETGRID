@@ -132,6 +132,14 @@ export type CardMechanicalDefinition = {
     visibility: "public";
   };
   /** Per-copy paid placement after the first own basic Advance inside a fort. */
+  corpMaintenance?: (
+    | {
+        kind: "spend_advancement_for_normal_maintenance";
+        discount: number;
+        draw: number;
+      }
+    | { kind: "first_normal_maintenance_repair_fort"; amount: number }
+  ) & { visibility: "public" };
   normalAdvanceReward?: {
     availability: "corp_installed";
     trigger: "first_own_root_basic_advance_per_fort";
@@ -200,7 +208,7 @@ export type CardMechanicalDefinition = {
   };
   /** Public inactive ICE bound to an installed or scored source. */
   corpIceReserve?: {
-    fromZone: "archives";
+    fromZone: "archives" | "hq";
     target: "ice";
     availability: "installed" | "corp_score_area";
     preparation: "action" | "on_score";
@@ -384,6 +392,7 @@ type AddressableMechanicalFamilyKey =
   | "normalMaintenanceReward"
   | "runnerInstallationReward"
   | "firstDamageReward"
+  | "corpMaintenance"
   | "normalAdvanceReward"
   | "printedSubroutines"
   | "relativeIce"
@@ -439,6 +448,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "normalMaintenanceReward"
     | "runnerInstallationReward"
     | "firstDamageReward"
+    | "corpMaintenance"
     | "normalAdvanceReward"
     | "modifiers"
     | "selfStealCosts"

@@ -15,7 +15,8 @@ export const cardSpec = {
       de: {
         title: "Nachschub für die Nachtschicht",
         rulesText: "Ziehe 4 Karten.",
-        flavorText: "Auf dem Lieferschein stand Werkzeug. Auf den Kisten stand: bis morgen.",
+        flavorText:
+          "Auf dem Lieferschein stand Werkzeug. Auf den Kisten stand: bis morgen.",
       },
     },
   },
@@ -77,7 +78,7 @@ export const cardSpec = {
       schemaVersion: "printing-spec-v1",
       printingId: "maintenance_window_628",
       setId: "maintenance-window",
-      collectorNumber: "mw-c27",
+      collectorNumber: "MW-C27",
       rarity: "common",
     },
   ],

@@ -50,6 +50,7 @@ export type CardSpecCardImplementation = {
   | "normalMaintenanceReward"
   | "runnerInstallationReward"
   | "firstDamageReward"
+  | "corpMaintenance"
   | "normalAdvanceReward"
   | "modifiers"
   | "relativeIce"
@@ -226,6 +227,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "normalMaintenanceReward",
   "runnerInstallationReward",
   "firstDamageReward",
+  "corpMaintenance",
   "normalAdvanceReward",
   "modifiers",
   "relativeIce",

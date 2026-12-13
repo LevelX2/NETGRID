@@ -7557,7 +7557,12 @@ Dies ist eine native Stellungsregression und keine neue vollständige Partie.
 Die optionale Entnahme einer inaktiven Korp-Reserve vor dem Zugriff bleibt
 beim ursprünglichen Runplan. Central-/Remote-Bewertung berücksichtigt die
 unabhängige Vorzugriffsprämie nur als erfolgsabhängigen Ertrag; sie bezahlt
-keine vorherigen Runstart- oder ICE-Kosten. Die spätere Choice übernimmt
+keine vorherigen Runstart- oder ICE-Kosten. Bei MW-R74 wählt der Runner das offene Teil vor dem
+ersten Einbaufenster. Ein Verzicht lässt den Run und die Erfolgsprämie
+unberührt. Die Engine sperrt das gewählte Teil bis zum Ende des Runs.
+Bei Erfolg auf dem ursprünglichen Fort gewährt sie zwei Credits und legt
+das Teil vor dem Zugriff ins Archiv, falls es dort noch am selben Host liegt.
+Die Choice übernimmt
 Run-ID, Quelle, aktuelle Optionsmenge und StateVersion über den positiven DTO.
 Der bestehende Run-Owner bewertet das Entfernen einer öffentlich angebotenen
 Reserve als Entzug einer künftigen Materialoption. Bei mehreren Teilen

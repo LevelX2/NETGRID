@@ -117,7 +117,7 @@ it("counts every outside Layered Wall independently without counting itself or i
 });
 
 it.each([
-  [654, 4, 4],
+  [654, 3, 4],
   [655, 6, 2],
 ] as const)(
   "uses the real %i rez cost, window, side and current strength",

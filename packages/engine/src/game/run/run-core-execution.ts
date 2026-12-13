@@ -1,3 +1,4 @@
+import { openSparePartChoice } from "./successful-run-spare-part";
 import { bindPreparedIceEncountersToRun } from "../../ability-engine/prepared-ice-encounters";
 import {
   captureRunnerRunStartExposure,
@@ -42,6 +43,8 @@ export type StartRunOptions = Pick<
   | "successfulRunCorpDraw"
   | "successfulRunRunnerCreditGain"
   | "successfulRunBeforeAccessCreditGain"
+  | "successfulRunReturnHeapHardwareIfStrained"
+  | "lockSparePartOnRun"
   | "successfulRunReturnSparePart"
   | "successfulRunRequiresCorpCredits"
   | "successfulRunPrivateLookCount"
@@ -222,6 +225,12 @@ export function startRun(
             options.successfulRunBeforeAccessCreditGain,
         }
       : {}),
+    ...(options?.successfulRunReturnHeapHardwareIfStrained
+      ? { successfulRunReturnHeapHardwareIfStrained: true as const }
+      : {}),
+    ...(options?.lockSparePartOnRun
+      ? { lockSparePartOnRun: true as const }
+      : {}),
     ...(options?.successfulRunReturnSparePart !== undefined
       ? { successfulRunReturnSparePart: options.successfulRunReturnSparePart }
       : {}),
@@ -318,16 +327,6 @@ export function startRun(
       : {}),
     ...(pendingSuccessBonusCredits ? { pendingSuccessBonusCredits } : {}),
   };
-  bindPreparedIceEncountersToRun(state);
-  loadRunScopedHostedCredits(state, legalAction);
-  captureRunStartOtherFortIceMoves(state);
-  captureRunStartIceStrength(state);
-  captureRunnerRunStartExposure(state);
-  if (host.callbacks.beginRunnerRunStartOrdering(state, legalAction)) return;
-  const runStartDamageSuspended =
-    host.callbacks.applyRunnerTraceCounterRunStartEffects(state, legalAction);
-  if (state.winner) return;
-  if (runStartDamageSuspended) return;
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -343,6 +342,29 @@ export function startRun(
         : {}),
     };
   }
+
+  if (state.run.lockSparePartOnRun) {
+    if (openSparePartChoice(state, true)) return;
+    delete state.run.lockSparePartOnRun;
+  }
+  continueRunStart(host, legalAction);
+}
+
+export function continueRunStart(
+  host: RunCoreExecutionHost,
+  legalAction?: LegalAction,
+) {
+  const { state } = host;
+  bindPreparedIceEncountersToRun(state);
+  loadRunScopedHostedCredits(state, legalAction);
+  captureRunStartOtherFortIceMoves(state);
+  captureRunStartIceStrength(state);
+  captureRunnerRunStartExposure(state);
+  if (host.callbacks.beginRunnerRunStartOrdering(state, legalAction)) return;
+  const runStartDamageSuspended =
+    host.callbacks.applyRunnerTraceCounterRunStartEffects(state, legalAction);
+  if (state.winner) return;
+  if (runStartDamageSuspended) return;
   resumeRunAfterStartEffects(host, legalAction);
 }
 

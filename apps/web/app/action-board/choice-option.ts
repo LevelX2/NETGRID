@@ -1,3 +1,4 @@
+import { installedIceTargetPresentation } from "./targets";
 import { type OptionContext, optionContext } from "./option-context";
 import {
   successfulRunTagsForCreditsOption,
@@ -104,6 +105,47 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     case "ice_reserve_turn":
     case "ice_reserve":
       return iceReserveOption(data);
+    case "corp_maintenance_draw":
+      return actionPresentationText(
+        locale,
+        option.value === "decline" ? "choicePass" : "choiceCorpDraw",
+      );
+    case "corp_maintenance_repair": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choicePass");
+      const server = metadata?.targetServerId,
+        position = metadata?.amount;
+      if (
+        !server ||
+        typeof position !== "number" ||
+        !Number.isInteger(position) ||
+        position < 1 ||
+        !cardTitle
+      )
+        throw Error("maintenance_ice_target_invalid");
+      return actionPresentationText(locale, "choiceRemoveWear", {
+        target: installedIceTargetPresentation(
+          server,
+          position - 1,
+          cardTitle,
+          normalizedLocale,
+        ),
+      });
+    }
+    case "heap_hardware_return":
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choicePass");
+      if (!cardTitle) throw Error("hardware_return_target_missing");
+      return actionPresentationText(locale, "choiceHardwareReturn", {
+        card: cardTitle,
+      });
+    case "spare_part_lock":
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choicePass");
+      if (!cardTitle) throw Error("spare_part_lock_title_missing");
+      return actionPresentationText(locale, "choiceLockSparePart", {
+        card: cardTitle,
+      });
     case "spare_part_return":
       if (option.value === "decline")
         return actionPresentationText(locale, "choicePass");
