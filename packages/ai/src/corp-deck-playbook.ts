@@ -3,7 +3,7 @@ import { corpScoredActionIncomeProfile } from "./corp/economy/repeatable-income-
 import { decisionDerivedValue } from "./decision-derived-cache";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDeckStrategyDeckSnapshot } from "./deck-strategy-snapshot";
-import type { AiDecisionInputWithDeckCapabilities } from "./runtime/ai-decision-input";
+import type { AiDecisionInputWithDeckCapabilities } from "./runtime/ai-decision-input-types";
 import { quoteCorpTermPayment } from "@netgrid/engine";
 
 import { computeStandardDeckGuideSourceHash } from "@netgrid/decks";
