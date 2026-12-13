@@ -48,6 +48,49 @@ export function inspectIceCompetition(
     (window.selection === "direct" && window.actionId !== resolution.actionId)
   )
     throw Error("corp_strategy:unbound_winner");
+  // The protected agenda can still be blocked at the moment when its
+  // prerequisite is executable. Record that first step before looking for
+  // surviving central routes. This is not a forecast of the next position.
+  const protectionEntries = defense
+    .filter((r) => r.purpose === "score")
+    .map((route) => {
+      const project = domain.final.find(
+        (p) =>
+          p.project === route.project &&
+          p.fort === route.fort &&
+          p.protection?.id === route.need,
+      );
+      const protectionFirst =
+        !!project?.agenda &&
+        !project.feasible &&
+        project.phase === "install_agenda" &&
+        project.disposition === "corp_score_protection_required" &&
+        project.protection?.funded === false;
+      const centralOffers = domain.legalIce
+        .filter(
+          (a) => a.ice === route.ice && (a.fort === "hq" || a.fort === "rd"),
+        )
+        .map((a) => ({
+          fort: a.fort,
+          projected: defense.some(
+            (r) => r.purpose === "central" && r.actionId === a.actionId,
+          ),
+          filters: domain.exclusions
+            .filter((e) => e.actionId === a.actionId)
+            .map((e) => e.reason),
+        }));
+      return {
+        actionId: route.actionId,
+        project: route.project,
+        need: route.need,
+        agenda: project?.agenda ?? null,
+        agendaAdmitted: !!project?.agenda && project.feasible,
+        protectionFirst,
+        fundedStep: executable(route) && route.effect === "satisfied",
+        selected: window.selection === "direct" && bound(winner, route),
+        centralOffers,
+      };
+    });
   const pairs = defense
     .filter((r) => r.purpose === "central")
     .flatMap((z) =>
@@ -56,11 +99,11 @@ export function inspectIceCompetition(
           (w) => w.purpose === "score" && w.ice === z.ice && w.fort !== z.fort,
         )
         .map((w) => {
-          const project = domain.final.find(
+          const entry = protectionEntries.find(
             (p) =>
+              p.actionId === w.actionId &&
               p.project === w.project &&
-              p.fort === w.fort &&
-              p.protection?.id === w.need,
+              p.need === w.need,
           );
           const zHeads = search.heads.filter((h) => bound(h, z));
           const wHeads = search.heads.filter((h) => bound(h, w));
@@ -79,9 +122,10 @@ export function inspectIceCompetition(
               central[z.fort].threat === "none"
             )
               return "central_need_unproven";
-            if (!project?.feasible || !project.agenda)
+            if (!entry || (!entry.agendaAdmitted && !entry.protectionFirst))
               return "score_need_unproven";
-            if (!executable(z) || !executable(w)) return "funding_or_progress";
+            if (!executable(z) || !entry.fundedStep)
+              return "funding_or_progress";
             // A spare route makes scarcity uncertain until the joint budget is proven.
             if (
               defense.some(
@@ -116,7 +160,7 @@ export function inspectIceCompetition(
               )
             )
               return "different_priority";
-            return "comparable";
+            return entry.protectionFirst ? "protection_first" : "comparable";
           };
           return {
             ice: z.ice,
@@ -130,7 +174,7 @@ export function inspectIceCompetition(
           };
         }),
     );
-  return { winner, pairs };
+  return { winner, protectionEntries, pairs };
 }
 
 export function requireCorpDomain(probe: CorpStrategyProbe): Domain {

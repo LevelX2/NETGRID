@@ -282,6 +282,13 @@ Für die Reichweite zählen auch früh verdrängte Wege. Die Anzahl der
 legalen Installationen, der Planungen oder der Paare in der letzten Suche
 allein genügt dafür nicht.
 
+Ein aktiver Schutzauftrag kann gerade deshalb ausführbar sein, weil die
+Agenda noch auf Schutz wartet. `protectionEntries` trennt den belegten
+Kartenbedarf, die Finanzierung des Schutzschritts, die Zulassung der
+Agenda und die Filter für dieselbe ICE-Kopie vor den Zentralen. Kommen
+beide Wege bis zur Suche, bleibt `protection_first` ein eigener Fall.
+Erst eine spätere Beobachtung kann die Zulassung der Agenda bestätigen.
+
 Die [Tests](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
 prüfen unter anderem verborgene und sichtbare Änderungen beim Runner,
 die Planbindung und identische Ausführung mit und ohne Erfassung.
