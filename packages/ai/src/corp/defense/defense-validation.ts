@@ -612,7 +612,6 @@ export function genericDefensePhase(
     value === "resolve_encounter_augmentation" ||
     value === "resolve_root_to_hq" ||
     value === "resolve_ice_reserve" ||
-    value === "resolve_stored_access_limit" ||
     value === "resolve_archives_root_rez" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
@@ -1546,32 +1545,6 @@ function validDefenseChoiceResolution(
               : isRunId(r.runId))) &&
         knownNonNegativeInteger(r.sourceStateVersion) &&
         knownNonNegativeInteger(r.paidCredits) &&
-        Array.isArray(signal.actionIds) &&
-        signal.actionIds.length === 1
-      );
-    }
-    case "resolve_stored_access_limit": {
-      const r = defenseRecord(resolution);
-      return (
-        !!r &&
-        hasOnlyKeys(
-          r,
-          new Set([
-            "kind",
-            "choiceId",
-            "choiceSource",
-            "sourceStateVersion",
-            "sourceCardId",
-            "runId",
-            "selectedOptionId",
-          ]),
-        ) &&
-        r.kind === "stored_access_limit" &&
-        r.choiceSource === "successful_run.corp_stored_access_limit" &&
-        [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
-        isRunId(r.runId) &&
-        knownNonNegativeInteger(r.sourceStateVersion) &&
-        (r.selectedOptionId === "use" || r.selectedOptionId === "decline") &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
       );

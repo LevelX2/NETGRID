@@ -2227,13 +2227,13 @@
         "en": "One at a Time"
       },
       "artifactHash": "2a8b1b1312a8fc40143df49bf3ea6760e3f578110e594b9feab1d84ff4636650",
-      "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c65-de-ad2bb23e0bbb4f33.webp",
-        "sha256": "ad2bb23e0bbb4f335ed71c0aedfc85b7d216c45d8ba685ed4210654638a5e44d"
-      },
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c65-en-077d769a0d216a55.webp",
-        "sha256": "077d769a0d216a5574bd6e8251ffde9f65132737aa14512a543bfb7894a448c2"
+        "file": "generated-maintenance-window/maintenance_window_mw-c65-en-6785d8a4421848c4.webp",
+        "sha256": "6785d8a4421848c4875f0ebe5d5d4fee4878d65148a4f09ddc23a39db9acb442"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c65-de-995a940e5cc9f225.webp",
+        "sha256": "995a940e5cc9f225ec0bbfa1ddf9120d65299b45fb212fee3d1aa36ce3f32052"
       }
     },
     {

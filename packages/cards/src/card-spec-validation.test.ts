@@ -99,7 +99,7 @@ describe("CardSpec validation", () => {
       CardSpecValidationError,
     );
   });
-  it("accepts positive stored-access ceilings and rejects altered timing, costs or ambiguous sources", () => {
+  it("accepts positive stored-access ceilings and rejects costs, altered protection, timing or ambiguous sources", () => {
     for (const maximum of [1, 2, 4]) {
       const spec = JSON.parse(JSON.stringify(storedAccessLimitSpec));
       spec.engine.successfulRunFollowups[0].maximum = maximum;
@@ -111,6 +111,8 @@ describe("CardSpec validation", () => {
       { cost: { kind: "credit", amount: 1 } },
       { timing: "after_access" },
       { target: "all_cards_in_source_fort" },
+      { upgradeAccess: "all" },
+      { cost: { kind: "trash_source" } },
       { visibility: "hidden" },
       { ignored: true },
     ]) {

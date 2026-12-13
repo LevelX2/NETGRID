@@ -22,6 +22,8 @@ export function placeCorpRoot(
   const instance = state.cardInstances[cardId];
   if (!instance || server.root.includes(cardId))
     throw Error("corp_root_placement_invalid");
+  if (violatesFortLimit(state, server, instance.definitionId))
+    throw Error("corp_root_one_per_fort_violation");
   delete instance.maintenance;
   server.root.push(cardId);
   payInstallTimeRez?.();
@@ -33,12 +35,21 @@ export function placeCorpRoot(
   };
 }
 
+function violatesFortLimit(state: GameState, server: CorpServer, id: number) {
+  return (
+    cardImplementationForDefinitionId(id)?.installCapabilities?.some(
+      (c) => c.kind === "one_per_fort",
+    ) && server.root.some((other) => definitionFor(state, other).id === id)
+  );
+}
+
 export function canInstallCorpRootCardInServer(
   state: GameState,
   definition: CardDefinition,
   server: CorpServer,
   nodeToReplace?: CardInstanceId,
 ): boolean {
+  if (violatesFortLimit(state, server, definition.id)) return false;
   const installCapabilities =
     cardImplementationForDefinitionId(definition.id)?.installCapabilities ?? [];
   if (

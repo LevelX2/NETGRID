@@ -173,41 +173,6 @@ export function sanitizeCorpMetadata(
       };
     }
   }
-  if (choice.source === "successful_run.corp_stored_access_limit") {
-    const m = option.metadata;
-    if (
-      playerViewSide !== "corp" ||
-      choice.side !== "corp" ||
-      choice.stateVersion !== playerViewStateVersion ||
-      !isCardDefinitionId(choice.sourceCardDefinitionId) ||
-      !choice.sourceCardInstanceId ||
-      !["use", "decline"].includes(option.id) ||
-      value !== option.id ||
-      m?.optionKind !== option.id ||
-      typeof m.amount !== "number" ||
-      !Number.isSafeInteger(m.amount) ||
-      m.amount < 1 ||
-      (m.targetServerId !== "hq" && m.targetServerId !== "rd") ||
-      !servers.some(
-        (s) =>
-          s.id === m.targetServerId &&
-          s.root.some(
-            (c) =>
-              c.instanceId === choice.sourceCardInstanceId &&
-              c.known &&
-              c.rezzed &&
-              !c.maintenance &&
-              c.definitionId === choice.sourceCardDefinitionId,
-          ),
-      )
-    )
-      throw Error("stored_access_limit_choice_metadata_invalid");
-    metadata = {
-      optionKind: m.optionKind,
-      amount: m.amount,
-      targetServerId: m.targetServerId,
-    };
-  }
   if (choice.source === "successful_run.tag_toll") {
     const m = option.metadata;
     if (

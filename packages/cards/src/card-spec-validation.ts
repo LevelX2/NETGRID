@@ -997,24 +997,24 @@ export function assertCardSpecContract(spec: CardSpec): void {
           "timing",
           "target",
           "maximum",
-          "cost",
+          "upgradeAccess",
           "visibility",
         ]),
         path,
       );
-      const cost = closedObject(rule.cost, new Set(["kind"]), `${path}.cost`);
       if (
         identity.side !== "corp" ||
         rule.timing !== "after_successful_run_before_first_access" ||
-        rule.target !== "stored_cards_in_source_fort" ||
+        rule.target !== "fort_contents" ||
         !Number.isSafeInteger(rule.maximum) ||
         Number(rule.maximum) < 1 ||
-        cost.kind !== "trash_source" ||
+        rule.upgradeAccess !== "source_only" ||
+        identity.cardType !== "upgrade" ||
         rule.visibility !== "public"
       )
         invalid(
           path,
-          "requires a public Corp stored-access ceiling with positive maximum and source-trash cost before first access",
+          "requires a public Corp stored-access ceiling with positive maximum and source-only upgrade access before first access",
         );
     });
   }

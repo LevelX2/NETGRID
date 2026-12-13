@@ -1,6 +1,5 @@
 import { type OptionContext, optionContext } from "./option-context";
 import {
-  corpStoredAccessLimitOption,
   successfulRunTagsForCreditsOption,
   successfulRunCreditReplacementOption,
   successfulRunTagTollOption,
@@ -86,8 +85,6 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     rezVariantLabel,
   } = data;
   switch (choice.presentationKey) {
-    case "corp_stored_access_limit":
-      return corpStoredAccessLimitOption(data);
     case "unique_cleanup":
       return uniqueCleanupOption(data);
     case "generic_select_option":

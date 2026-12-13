@@ -589,9 +589,9 @@ export type CardSuccessfulRunFollowupImplementation =
   | {
       kind: "corp_stored_access_limit";
       timing: "after_successful_run_before_first_access";
-      target: "stored_cards_in_source_fort";
+      target: "fort_contents";
       maximum: number;
-      cost: { kind: "trash_source" };
+      upgradeAccess: "source_only";
       visibility: "public";
     }
   | {
@@ -910,6 +910,10 @@ export type CardInstallCapabilityImplementation =
     }
   | {
       kind: "install_only_inside_subsidiary_data_fort";
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "one_per_fort";
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {

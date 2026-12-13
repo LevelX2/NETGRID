@@ -64,7 +64,6 @@ export type ChoicePresentationKey =
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
   | "corp_root_to_hq"
-  | "corp_stored_access_limit"
   | "corp_hand_archive_recovery"
   | "delayed_install_destination"
   | "access_ability"

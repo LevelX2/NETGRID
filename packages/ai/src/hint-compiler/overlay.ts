@@ -93,25 +93,22 @@ export function deriveGenericTypedHintOverlay(
         throw Error("card_spec_stored_access_limit_invalid");
       overlay.effects.push({
         kind: "remote_protection",
-        scope: "central",
+        scope: "fort",
         timing: "after_successful_run",
         target: "access.corp_stored_access_limit",
         resource: "cards",
         amountKind: "dynamic",
-        finite: true,
+        finite: false,
         storedAccessLimit: {
           capabilityId: canonicalCapabilityId(
             entry.facts.id,
             followup.capabilityKey,
           ),
           maximum: followup.maximum,
-          cost: followup.cost.kind,
+          upgradeAccess: followup.upgradeAccess,
         },
       });
-      overlay.functionSignals.push(
-        "access.corp_stored_access_limit",
-        "risk.self_trash",
-      );
+      overlay.functionSignals.push("access.corp_stored_access_limit");
       continue;
     }
     if (followup.kind !== "corp_root_to_hq") continue;
