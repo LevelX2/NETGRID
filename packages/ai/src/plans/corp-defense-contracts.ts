@@ -70,6 +70,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
   urgent: boolean;
   visibleAgendaExposureDefense?: true;
   centralPressure?: "material" | "acute" | "terminal";
+  installedAccessReceiver?: "agenda" | "funded_trap";
   protectedCentralServerId?: "hq" | "rd";
   immediateInstallSupport?: boolean;
   handArchiveDrawHorizon?: CorpHandArchiveDrawHorizonPreparation;

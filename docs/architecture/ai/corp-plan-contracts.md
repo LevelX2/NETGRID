@@ -83,6 +83,24 @@ bei der Auswahl. Die Verteidigung bevorzugt das Wertungsfort nur bei
 positivem, bezahlbarem Schutzgewinn. Ein Würfelbonus für die Korp zählt
 für sich genommen nicht als Zugriffsstopp. Die Reservevorschau berücksichtigt
 automatisch verwendete ICE-Credits und endet vor offenen Zahlungswahlen.
+Bei der Vorbereitung begrenzt die Verteidigung den gemessenen Schutzgewinn
+vor der Gewichtung des Wertungsforts. Bei bloßem Handüberlauf verteilt das
+Handmanagement gleichwertige Reservekarten zuerst auf zulässige Forts mit
+weniger Exemplaren. Reservierte Wertungsforts bleiben gesperrt. Eine leere
+Servicebucht zählt dabei weder als Vorrat noch als Schutz.
+
+Die Verteidigung bindet jede angebotene Installation einer Fortunterstützung
+an Quelle und Zielfort. Eine produktive ICE-Reserve für eine installierte
+Agenda und eine Abgabe vor dem Zugriff auf eine installierte Agenda oder
+finanzierte Falle dürfen mit gewöhnlichem Zentralschutz in P5 konkurrieren.
+Dafür muss `installedAccessReceiver` an ein bestehendes Außenfort und eine
+einzelne Aktion gebunden sein. Dringender Zentralschutz und delegierte
+Wertungsaufträge behalten ihren Vorrang. Bei „Zoll oder Zunder“ muss nach
+Installation und Rezzen der Abgabe auch die bekannte Zugriffszahlung
+finanziert sein. In umgekehrter Reihenfolge darf eine bezahlbare Falle zu
+einer aktiven Abgabe gelegt werden, sofern nur Upgrades im Fort liegen und
+der Platz nicht für eine Wertung reserviert ist. Die Einschätzung der
+Erreichbarkeit bleibt maßgeblich.
 
 Bei „Zoll oder Zunder“ kann ein öffentlicher Run im vorigen Runnerzug eine
 finanzierte Falle mit sichtbarem Ziel aufwerten. Für eine noch unbekannte

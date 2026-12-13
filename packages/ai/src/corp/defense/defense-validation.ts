@@ -993,6 +993,7 @@ export const GENERIC_DEFENSE_SIGNAL_KEYS = new Set([
   "urgent",
   "visibleAgendaExposureDefense",
   "centralPressure",
+  "installedAccessReceiver",
   "protectedCentralServerId",
   "immediateInstallSupport",
   "handArchiveDrawHorizon",
@@ -1210,6 +1211,17 @@ export function isValidDefenseSignal(
           );
         })()) &&
       genericDefensePhase(value.phase) &&
+      (value.installedAccessReceiver === undefined ||
+        (isRemoteServerId(value.serverId) &&
+          ((value.phase === "install_defense_support" &&
+            (value.installedAccessReceiver === "agenda" ||
+              value.installedAccessReceiver === "funded_trap")) ||
+            (value.phase === "prepare_access_protection" &&
+              value.installedAccessReceiver === "agenda")) &&
+          Array.isArray(value.actionIds) &&
+          value.actionIds.length === 1 &&
+          Array.isArray(value.sourceDefinitionIds) &&
+          value.sourceDefinitionIds.length === 1)) &&
       (value.protectedCentralServerId === undefined ||
         ((value.protectedCentralServerId === "hq" ||
           value.protectedCentralServerId === "rd") &&

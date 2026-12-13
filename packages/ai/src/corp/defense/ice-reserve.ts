@@ -1,5 +1,6 @@
 import { deckTactic } from "../../deck-tactics";
 import {
+  isRemoteServerId,
   CORP_FORT_RUN_ICE_RESERVE_KIND,
   readCorpSuccessfulRunInterventionSource,
   type AiDecisionInput,
@@ -126,10 +127,21 @@ export function currentIceReserveQuote(
   return q;
 }
 
+function prefersScoringFort(input: AiDecisionInput, serverId: string) {
+  return (
+    isRemoteServerId(serverId) &&
+    deckTactic(input) === "ice_reserve" &&
+    input.playerView.servers
+      .find((s) => s.id === serverId)
+      ?.root.some((c) => c.known && c.type === "agenda")
+  );
+}
+
 function payoff(
   input: AiDecisionInput,
   q: CorpIceReserveQuote,
   t: CorpIceReserveQuote["targets"][number],
+  cap = Infinity,
 ) {
   if (!t.complete) return 0;
   const store = q.context === "score_prepare";
@@ -152,13 +164,11 @@ function payoff(
     store && t.currentCredits === 0 && q.currentClicks === 0
       ? benefit.gain / (1 + t.conditionalCredits)
       : Math.max(0, benefit.gain - expense * 10);
-  if (!net || deckTactic(input) !== "ice_reserve") return net;
-  // Only rank positive, affordable alternatives. No stock or protection is
-  // credited to the remote until the actual later window.
-  const scoringFort = input.playerView.servers
-    .find((s) => s.id === t.serverId)
-    ?.root.some((c) => c.known && c.type === "agenda");
-  return scoringFort ? net * 1.25 : net;
+  // Cap the measured gain before the preference, or two strong stops tie.
+  const bounded = Math.min(cap, net);
+  return net > 0 && prefersScoringFort(input, t.serverId)
+    ? bounded * 1.25
+    : bounded;
 }
 
 /** Resources and defensive value belong to Defense, including funded refusal. */
@@ -210,7 +220,10 @@ export function corpIceReservePreparationSignal(
     sourceDefinitionIds: [q.sourceDefinitionId],
     actionIds: [action.actionId],
     urgent: !!input.playerView.run,
-    value: 250 + Math.min(250, payoff(input, q, target)),
+    ...(q.context === "install" && prefersScoringFort(input, target.serverId)
+      ? { installedAccessReceiver: "agenda" as const }
+      : {}),
+    value: 250 + payoff(input, q, target, 250),
     evidenceCode: `corp_ice_reserve_conditional_${q.context}:target:${target.targetId}:credits:${expense}`,
   };
 }
