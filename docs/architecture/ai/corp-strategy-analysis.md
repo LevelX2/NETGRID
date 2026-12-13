@@ -15,8 +15,9 @@ prüfbarem Anlass, Ressourcenbedarf und Endbedingung. Die Befunde beziehen
 sich auf den oben genannten Analysestand. Phase 2c ergänzt die
 [statische Vorbereitung](#automatische-vorbereitung-im-simulator) und die
 [Beobachtung während der Partie](#absicht-und-plan-im-simulator).
-Die erste Änderung der produktiven Steuerung betrifft die
-[Fristprüfung im Zugplaner](#fristprüfung-im-zugplaner) in 2d.5.
+Die produktiven Änderungen in 2d.5 betreffen die
+[Fristprüfung im Zugplaner](#fristprüfung-im-zugplaner) und die
+[Wahl zwischen HQ und F&E](#hq-und-fe-in-der-gemeinsamen-zugplanung).
 
 ## Vom Deck bis zur Aktion
 
@@ -777,7 +778,7 @@ Die weiteren Verläufe sind lokale technische Gegenproben.
 
 #### Planbindung und letzter sicherer Klick
 
-**C2/3–5 im technischen Start.** Die Corp hat fünf Credits und drei
+**C2/3–5 im technischen Start vor Öffnung der Zielwahl.** Die Corp hat fünf Credits und drei
 Klicks. Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-discovery.ts)
 kennt bereits in 3 einen finanzierbaren Endlosen Korridor vor HQ.
 Sie gibt zunächst nur den Kristallwall vor F&E als nächsten Schritt an
@@ -920,9 +921,59 @@ Die Varianten erlauben keine Aussage zur Häufigkeit im freien Spiel
 oder zur Gewinnquote.
 
 Die Regel betrifft die von der Suche gewählte P2-Installation mit
-nachgewiesener neuer Abwehr. Die frühere Vorauswahl im Fachmodul,
-andere Pflichten und die freie Abwägung zwischen mehreren Zielen
-bleiben offen.
+nachgewiesener neuer Abwehr. Für andere Pflichten braucht die
+Zugplanung eigene Nachweise.
+
+#### HQ und F&E in der gemeinsamen Zugplanung
+
+Im zweiten Schritt von 2d.5 gelangen in C2/3 **vier Angebote** in die
+Suche. Kristallwall und Endloser Korridor können jeweils vor HQ oder F&E
+liegen. Jeder Einbau kostet einen Klick und null Credits, der spätere
+Rez vier Credits. Die Corp hat fünf Credits. Jeder Weg ist einzeln
+finanzierbar. Für beide Rez fehlen zunächst drei Credits.
+
+Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
+hatte zuerst HQ wegen der bevorzugten Zentrale F&E ausgeschlossen.
+Von den beiden wirksamen ICE vor F&E blieb durch die lokale Reihenfolge
+der Kristallwall. Das Modul erhält jetzt beide Zielvarianten vor dieser
+Auswahl. Es gibt auch an, welches ICE es je Fort bevorzugt. Der
+[Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+vergleicht die Angebote mit den übrigen Verpflichtungen und den
+möglichen Folgeschritten. Im normalen C2-Start enthält die Suche für
+jeden Einbau sowohl den einzelnen Schritt als auch die Folge mit
+Effizienzexperten. Die vorläufige Aktion des Schedulers zeigt auf HQ.
+Die gemeinsame Suche wählt den Kristallwall vor F&E und die Ausführung
+übernimmt genau diese Karte und dieses Fort. Bei gleichem Wert gibt die
+fachliche Präferenz den Ausschlag. Die freie Eröffnung bleibt wie zuvor.
+
+**Wie wichtig ist das erste Ziel?** Aus derselben Ausgangslage wurden
+ein, zwei oder drei Klicks zugelassen. Neben der freien Entscheidung
+wurde jeder der vier Einbauten als erste legale Aktion vorgegeben.
+Bei zwei Klicks gab es zusätzlich vier Kontrollen mit anschließender
+Geldaktion. Die vorgegebenen Einstiege übernehmen keine vorab gebundene
+Folge. Der Runner wählte die ersten beiden Runs jeweils selbst.
+
+| Klicks | Beobachtung bis zum Ende des zweiten Runs |
+| --- | --- |
+| 1 | Wer HQ schützt, verliert in beiden Varianten zwei Agenden aus F&E. Bei Schutz vor F&E endet der erste Run ohne Zugriff. Der zweite erreicht HQ ohne Diebstahl. |
+| 2 | Die freie Folge schützt F&E und bringt drei Credits. Nach dem Rez bleiben vier. Bei zwei vorgegebenen Schritten mit HQ und Geld verliert die Corp wieder zwei Agenden aus F&E. Bei vorgegebenem Einbau und freiem zweiten Schritt installiert sie beide ICE. Sie kann nur den ersten Rez bezahlen, HQ bleibt zugänglich und ein Credit übrig. |
+| 3 | Alle vier Einstiege erlauben beide Installationen und die Operation. Zwei Rez verbrauchen acht Credits und verhindern beide Zugriffe. |
+
+Die [C2-Regression](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
+prüft auch den Wechsel von der vorläufigen zur ausgeführten Aktion.
+Die [Wertungskontrolle](../../../packages/ai/src/simulation/corp-defense-score-costs.native.test.ts)
+zeigt die Grenze der Auswahl. Mit Grubb stoppen nur die beiden
+Feuerwall-Angebote den modellierten Zugriff. Ohne Grubb sind es vier
+Angebote. Der Vorrang der unmittelbar möglichen Wertung sperrt in
+diesen Fällen alle angebotenen Verteidigungseinstiege.
+
+In den vier technischen Starts erreichten zehn Einbauten in drei von
+149 Planungsfenstern den Vergleich. In C1/4 und C2/3 waren es jeweils
+vier, in C4/3 zwei. Alle 480 Aktionen und die Endhashes blieben gleich.
+Die 19 Varianten aus C2 sind voneinander abhängig. Die beobachteten
+Diebstähle erklären die Folgen der Zielwahl in diesem Kartenstand.
+Sie liefern der KI keine Information über die verdeckte Reihenfolge
+und belegen keine Verbesserung der Gewinnquote.
 
 #### Gründe der Ausschlüsse
 

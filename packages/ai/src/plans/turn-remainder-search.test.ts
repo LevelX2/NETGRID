@@ -87,6 +87,53 @@ describe("deterministic remainder-turn search", () => {
     },
   );
 
+  it.each([
+    { clicks: 2, price: 1, held: 0, fits: true },
+    { clicks: 2, price: 2, held: 0, fits: false },
+    { clicks: 2, price: 1, held: 1, fits: false },
+    { clicks: 3, price: 1, held: 1, fits: true },
+  ])(
+    "preserves the quoted rez and action reserve over a later step ($clicks, $price, $held)",
+    ({ clicks, price, held, fits }) => {
+      const setup = searchSetup({ clicks, credits: 5 });
+      const install = offer(setup, "first", {
+        root: "root:defense",
+        milestone: "guard",
+        defense: 5,
+      });
+      install.reserveAfterAction = { requiredCredits: 4, requiredClicks: held };
+      const next = offer(setup, "later", {
+        root: "root:other",
+        milestone: "spend",
+        economy: 9,
+        rootEligible: false,
+        dependencyCandidateIds: [install.head.candidateId],
+      });
+      next.candidate.costProfile.creditCost = price;
+      const result = searchDeterministicRemainderTurnPlans({
+        entryFrame: setup.frame,
+        offers: [install, next],
+      });
+      expect(result.lines.some((line) => line.steps.length === 2)).toBe(fits);
+      expect(
+        result.lines[0]!.projectedFrame.resourceLedger.reservations,
+      ).toContainEqual(
+        expect.objectContaining({
+          resourceKind: "credit",
+          amount: 4,
+          ownerPlanInstanceId: "root:defense",
+        }),
+      );
+      if (!fits)
+        expect(result.pruneEvents).toContainEqual(
+          expect.objectContaining({
+            candidateId: next.head.candidateId,
+            reasonCode: "priority_obligation_violated",
+          }),
+        );
+    },
+  );
+
   it("keeps a stronger value ahead of the exact module preference", () => {
     const setup = searchSetup();
     const preferred = offer(setup, "preferred", {

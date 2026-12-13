@@ -54,6 +54,8 @@ export type TurnRemainderSearchOffer = {
   scoreDevelopment?: ScoreDevelopmentProjection;
   /** Validated payment/protection liquidity reserve after this action, allowing funding progress. */
   creditObligationAfterAction?: number;
+  /** Earmarked resources that later steps in this projected line may not spend. */
+  reserveAfterAction?: ResponseDeadline;
 };
 
 export type TurnRemainderSearchStep = {
@@ -616,7 +618,25 @@ function applyOffer(params: {
       `turn_search_invocation:${params.offer.head.invocation.invocationKey}`,
     ],
     publicEventFactAdds: [],
-    reservations: [],
+    reservations: params.offer.reserveAfterAction
+      ? (["credit", "action"] as const).flatMap((resourceKind) => {
+          const reserve = params.offer.reserveAfterAction!;
+          const amount =
+            resourceKind === "credit"
+              ? reserve.requiredCredits
+              : reserve.requiredClicks;
+          return amount === 0
+            ? []
+            : [
+                {
+                  reservationId: `${params.offer.head.candidateId}:${resourceKind}`,
+                  ownerPlanInstanceId: params.offer.head.rootPlanInstanceId,
+                  resourceKind,
+                  amount,
+                },
+              ];
+        })
+      : [],
     portfolioProgress: [
       {
         planInstanceId: params.offer.head.rootPlanInstanceId,
@@ -637,6 +657,20 @@ function applyOffer(params: {
     ...(boundary ? { boundary } : {}),
   };
   const projectedFrame = applyCertifiedTurnProjectionDelta(frame, delta);
+  const reservations = projectedFrame.resourceLedger.reservations;
+  if (reservations.length) {
+    let credits = 0,
+      clicks = 0;
+    for (const r of reservations) {
+      if (r.resourceKind === "credit") credits += r.amount;
+      if (r.resourceKind === "action") clicks += r.amount;
+    }
+    if (
+      credits > projectedFrame.ownCredits.minimum ||
+      clicks > projectedFrame.actionCapacityLedger.unrestricted.minimum
+    )
+      return { ok: false, reasonCode: "priority_obligation_violated" };
+  }
   const steps: TurnRemainderSearchStep[] = [
     ...(params.prefix?.line.steps ?? []),
     {
@@ -1154,6 +1188,18 @@ function validateOffer(
   pruneEvents: TurnRemainderSearchResult["pruneEvents"],
 ): boolean {
   const partitionKey = partitionKeyFor(offer);
+  if (
+    offer.reserveAfterAction &&
+    [
+      offer.reserveAfterAction.requiredCredits,
+      offer.reserveAfterAction.requiredClicks,
+    ].some((value) => !Number.isSafeInteger(value) || value < 0)
+  ) {
+    pruneEvents.push(
+      pruneEvent(partitionKey, offer, "candidate_contract_invalid"),
+    );
+    return false;
+  }
   try {
     assertTurnPlanningHeadCandidate(offer.head, frame.stateIdentity);
   } catch {

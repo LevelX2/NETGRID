@@ -24,6 +24,7 @@ type Capture = {
 };
 type Scenario =
   | "original"
+  | { clicks: 1; forcedInstall?: string }
   | "covered"
   | "last_click"
   | "already_terminal"
@@ -84,14 +85,20 @@ export function openingLine(
   const scope = corp.frame.input.decisionId.split(":")[0]!;
   let state = structuredClone(corp.frame.state);
   if (scenario === "already_terminal") runnerOnFour(state);
-  if (scenario === "draw") {
+  if (typeof scenario === "object") state.corp.clicks = scenario.clicks;
+  else if (scenario === "draw") {
     runnerOnFour(state);
     putOnTop(state, 424);
   } else if (scenario !== "original" && scenario !== "time_left")
     state.corp.clicks = 2;
 
   function step(index: number) {
-    if (index === 4 && scenario !== "original" && scenario !== "draw")
+    if (
+      index === 4 &&
+      typeof scenario === "string" &&
+      scenario !== "original" &&
+      scenario !== "draw"
+    )
       changeExposure(state, scenario);
     expect(validateGameState(state).ok).toBe(true);
     const side = selectAiDecisionSideForState(state).side!;
@@ -125,16 +132,25 @@ export function openingLine(
     const main = side === "corp" && state.timingPoint === "corp_action.main";
     const probe: CorpAgendaProbe = { strategy: {} };
     const draw = scenario === "draw" && index === 4;
-    const decision = draw
-      ? undefined
-      : chooseAiAction(input, {
-          ...simulationEngineRuntimeOptions(state),
-          ...(main ? { corpAgendaProbe: probe } : {}),
-        });
+    // Controlled first action only. Subsequent choices use the real state.
+    const forced =
+      index === 3 && typeof scenario === "object"
+        ? scenario.forcedInstall
+        : undefined;
+    const decision =
+      draw || forced
+        ? undefined
+        : chooseAiAction(input, {
+            ...simulationEngineRuntimeOptions(state),
+            ...(main ? { corpAgendaProbe: probe } : {}),
+          });
     const action = input.legalActions.find((a) =>
-      draw ? a.type === "draw_card" : a.actionId === decision!.actionId,
+      draw
+        ? a.type === "draw_card"
+        : a.actionId === (forced ?? decision!.actionId),
     )!;
-    const domain = main && !draw ? requireCorpDomain(probe.strategy!) : null;
+    if (forced) expect(action.type).toBe("install_card");
+    const domain = main && decision ? requireCorpDomain(probe.strategy!) : null;
     const resolution = probe.resolution;
     const result = applyAction(state, {
       matchId: state.matchId,
@@ -150,6 +166,11 @@ export function openingLine(
     state = result.state;
     return {
       action: action.type,
+      actionId: action.actionId,
+      source: action.source,
+      provisional:
+        decision?.decisionDebug?.planFirstDecision?.turnPlanning
+          ?.shadowComparison?.liveActionId,
       fort: action.payload?.serverId,
       credits: state.corp.credits,
       hash: hashState(state),

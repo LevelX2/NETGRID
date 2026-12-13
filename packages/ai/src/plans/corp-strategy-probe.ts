@@ -224,6 +224,10 @@ export function observeStrategySearch(
   scoreSites:
     | ReturnType<typeof import("./corp-score-site-costs").observeScoreSiteCosts>
     | undefined,
+  centralOptions?: ReadonlyMap<
+    string,
+    import("../corp/defense/defense-plan-module").CentralInstallOption
+  >,
 ) {
   if (!scoreSites) throw Error("corp_strategy:missing_site_comparison");
   const starts = search.lines.map((line) => line.steps[0]?.candidateId);
@@ -241,6 +245,16 @@ export function observeStrategySearch(
         : undefined;
     return {
       candidate: h.candidateId,
+      ...(centralOptions?.has(h.candidateId)
+        ? {
+            centralInstall: {
+              ...centralOptions.get(h.candidateId)!,
+              lines: search.lines
+                .filter((l) => l.steps[0]?.candidateId === h.candidateId)
+                .map((l) => l.steps.map((s) => s.candidateId)),
+            },
+          }
+        : {}),
       ...(line
         ? {
             economyLine: {

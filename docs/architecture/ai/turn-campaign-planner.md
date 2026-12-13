@@ -989,6 +989,25 @@ materialisierte Route ist ausführbar. Scheitert diese Rematerialisierung,
 liegt ein klassifizierter Bindungsfehler vor; der Scheduler darf nicht
 stillschweigend einen anderen Head nehmen.
 
+Bei [mehreren finanzierten Zentralangeboten](corp-strategy-analysis.md#hq-und-fe-in-der-gemeinsamen-zugplanung)
+bindet der Corp-Zugplaner jeden Vorschlag an Bedarf, Aktion, ICE-Kopie,
+Fort und aktuelle Schutzberechnung. Für diese Gruppe entfällt der
+Vorsprung der vorläufigen Scheduler-Aktion. Die gemeinsame Suche prüft
+zuerst die Pflichten und vergleicht dann die Werte der möglichen Folgen.
+Bei gleichem Wert entscheidet die Empfehlung für die Zentrale und
+dort für das ICE. Die vorläufige Aktion darf die so gewählte Variante
+des gleichen Plans bei der Ausführung nicht wieder verdrängen.
+Eine bereits verbindliche Zugfolge unterliegt weiterhin der Revalidierung.
+
+Einbauten aus derselben Ausgangslage sind hier Alternativen. Sie dürfen
+in einer Projektion nicht denselben Schutzwert und dieselbe Finanzierung
+mehrmals beanspruchen. Der Einbau belastet das aktuelle Guthaben. Die
+Zugrestsuche reserviert den späteren Rez sowie die geschützten Klicks
+und Credits für die Wertung. Jeder projizierte Folgeschritt muss diese
+Reserven erhalten. Nach dem realen Schritt kann eine frische Berechnung
+auch den Einbau vor der zweiten Zentrale belegen. Über Zahlung und Rez
+entscheidet die Verteidigung im tatsächlichen Rez-Fenster.
+
 ### 2.3 Planbeiträge statt globaler Aktionsliste
 
 Jede ausführbare Planinstanz erzeugt null oder mehr `TurnStepOption`s.

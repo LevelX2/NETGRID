@@ -57,6 +57,8 @@ erklärt die Klickgrenze den Wechsel vom Geldbedarf für HQ zum Einbau
 vor F&E. Die [Gegenprobe zur Planbindung](corp-strategy-analysis.md#planbindung-und-letzter-sicherer-klick)
 ist abgeschlossen. Der erste produktive Schritt in 2d.5 schützt den
 [letzten Abwehrklick](corp-strategy-analysis.md#fristprüfung-im-zugplaner).
+Jetzt vergleicht der Zugplaner auch die von der Verteidigung angebotenen
+[Einbauten vor HQ und F&E](corp-strategy-analysis.md#hq-und-fe-in-der-gemeinsamen-zugplanung).
 Die neue Messung steht bei 0 von 40 Starts. Vor einer Änderung der
 Gewichtung die Reichweite der Schnittstelle an der unveränderten
 Referenz ermitteln. Die bisherigen acht Partien und
@@ -622,13 +624,20 @@ decken Zeitreserve, wirksamen Bestandsschutz, den letzten Klick und
 fehlendes Geld ab. Das ist eine deterministische Pflichtprüfung.
 Die Bewertung freier Alternativen bleibt unverändert.
 
-**Als Nächstes** die bereits einzeln geprüften Einbauten vor F&E
-und HQ in C2/3 gleichzeitig an der gemeinsamen Zugplanung sichtbar
-machen. Den bisherigen Ausschlussgrund, die konkrete ICE-Kopie,
-die konkurrierenden Ziele und die Reserve bis zum Rez mitführen.
-Prüfen, ob die bisherige Auswahl aus diesen Angeboten reproduzierbar
-ist und welche Folge die andere Wahl ermöglicht. Danach die übrigen
-Kernmodule schrittweise anschließen.
+**Zielwahl umgesetzt.** In C2/3 vergleicht die gemeinsame Zugplanung
+vier Einbauten mit ihren jeweiligen Folgekosten. Die Verteidigung
+liefert die zulässigen Kopien, die Wirkung und ihre bisherige Präferenz.
+Die Suche reserviert den Rez und wählt unter den zugelassenen Folgen.
+Mit nur einem Klick ist der erste Ort in der Gegenprobe entscheidend.
+Mit drei Klicks gelingen beide Einbauten und die Finanzierung.
+
+**Als Nächstes** die Finanzierung der zweiten Zentrale als konkreten
+Folgeauftrag mit dem allgemeinen Geldaufbau vergleichen. In C2 kann
+die Operation beide Rez finanzieren. Zu prüfen ist, wann der Geldschritt
+die nächste Installation tatsächlich ermöglicht und wann die Corp
+damit einen dringend benötigten Einbau verdrängt. Den gebundenen
+Zweck, die bereits reservierte Summe und den nachfolgenden Schritt
+bis zum Runner-Zug verfolgen. Die übrigen Kernmodule danach anschließen.
 
 Über bestehende Planinstanz, Bedarf, Meilenstein und Bindung das Ziel,
 die zugesagte Wirkung, den zulässigen Aufwand, geschützte Reserven,
@@ -1010,6 +1019,10 @@ aus Runner-Sicht neu entworfen werden.
 - **Erste produktive Fristprüfung in 2d.5** unter
   `data/local/learned-evaluation/phase-2d5-corp-planbindung-20261213/Stand.md`
   mit den 29 Vergleichsverläufen und den vier technischen Referenzläufen.
+- **Gemeinsame Zielwahl in 2d.5** unter
+  `data/local/learned-evaluation/phase-2d5-corp-zentralen-20261213/Stand.md`
+  mit 19 kontrollierten Verläufen, den vier technischen Starts und
+  der Wiederholung der Bindungsprüfung.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.

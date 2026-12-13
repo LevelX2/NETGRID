@@ -2313,6 +2313,26 @@ Variantenbildung darf ein vom Owner ausgeschlossenes Zentralziel nicht wieder
 als gleichwertigen Head aufnehmen. Echte Nahgleichstände und nicht aktuell
 ausführbare Zielbindungen behalten ihre bestehenden Gegenfälle.
 
+Für gewöhnlichen P3-Schutz vor HQ und F&E erfasst
+[`fundedCentralInstallRoutes`](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
+die finanzierbaren Einbauten vor der Vorauswahl des Zentralenziels.
+Liegt auf beiden Seiten mindestens ein wirksames Angebot vor und
+gewinnt der normale Schutzauftrag die Auswahl im Verteidigungsportfolio,
+darf die gemeinsame Zugplanung unter diesen Angeboten wählen.
+Die Verteidigung prüft jede Kombination aus ICE und Zentrale selbst.
+Sie liefert die bisherige Zielpräferenz und die beste ICE-Kopie je
+Ziel als Entscheidungshilfe bei gleichem Wert der Zugfolgen.
+
+Der Vergleich umfasst eigenständige Installationen mit `material`
+im Schutzauftrag. Der Einbau stellt den finanzierten Schutz neu her,
+senkt die projizierte Zugriffschance auf null und erhält die Reserven.
+Die aktuelle Rez-Auswahl muss das angebotene ICE enthalten. Es gelten
+vollständige, aus frei verfügbaren Mitteln nachvollziehbare Kosten
+ohne Agendapunktzahlung. Akute oder terminale Bedrohung, HQ-Aufschub,
+Engine-Nahgleichstände, vorbereitende Finanzierung und delegierter
+Wertungsschutz behalten ihre eigenen Entscheidungswege. Die spätere
+Rez-Entscheidung bleibt bei der Verteidigung.
+
 Eine begrenzte Archives→HQ-Route gehört ebenfalls zu diesem Owner:
 `archives-agenda-relocation.ts` bindet eine einzelne eigene Agenda, deren
 Diebstahl den Runner gewinnen ließe, aus offenen Archives an eine aktuell
