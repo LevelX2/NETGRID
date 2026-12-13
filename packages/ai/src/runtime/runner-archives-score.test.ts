@@ -45,6 +45,29 @@ describe("runnerArchivesHasQualifiedHiddenPayoff", () => {
     );
   });
 
+  it("uses the last Corp discard even when the Runner later discards into the heap", () => {
+    const discard = (version: number, actor: "corp" | "runner") =>
+      publicEvent(version, {
+        actor,
+        actionType: "resolve_choice",
+        hiddenZoneAction: "discard_phase",
+        discardResolved: true,
+      });
+    const first = discard(2, "corp");
+    const own = discard(3, "runner");
+    const second = discard(4, "corp");
+    const opportunity = (...publicEvents: PublicGameEvent[]) =>
+      runnerArchivesSpeculativeProbeDisposition(
+        aiInput({ hiddenArchives: 1, corpDeckCount: 14, publicEvents }),
+      );
+
+    expect(opportunity(own)).toEqual(opportunity());
+    expect(opportunity(first, own)).toEqual(opportunity(first));
+    expect(opportunity(first, own, second).opportunityKey).not.toBe(
+      opportunity(first, own).opportunityKey,
+    );
+  });
+
   it("values hidden Archives cards while Corp R&D is under pressure", () => {
     const input = aiInput({ hiddenArchives: 1, corpDeckCount: 6 });
 

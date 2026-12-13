@@ -1,3 +1,4 @@
+import { runnerArchivesSpeculativeProbeDisposition } from "./runner-archives-score";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { prepareDiscardAgendaExposure } from "../corp/defense/discard-agenda-exposure";
 import { corpFortSupportRezPreparationSignals } from "../corp/defense/fort-support-rez-preparation";
@@ -851,3 +852,68 @@ it.each([2, 3])(
     expect(replay.actualFinalStateHash).toBe(hashState(turn));
   },
 );
+
+it("keeps the same Archives probe across a Runner discard and a Corp turn without Archives changes", () => {
+  const { state, builder } = fixture();
+  builder
+    .withRunnerCredits(18)
+    .withRezzedCorpIceOnServer("hq", 703)
+    .withRezzedCorpIceOnServer("rd", 704);
+  moveCorpCardToArchives(state, 723);
+  const hidden = moveCorpCardToArchives(state, 1241, false);
+  const runnerInput = (turn: GameState) =>
+    buildAiDecisionInput(turn, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: snapshot("standard_runner_restwert_express"),
+    });
+  const first = toRunnerTurnFromCorpMain(state);
+  const probe = runnerArchivesSpeculativeProbeDisposition(runnerInput(first));
+  expect(probe.admitted).toBe(true);
+  // Controlled setup. Only the Runner discards before the next decision.
+  const drawn = apply(first, "runner", (a) => a.type === "draw_card");
+  const cleanup = apply(drawn, "runner", (a) => a.type === "end_turn");
+  const discarded = applyChoice(
+    cleanup,
+    "runner",
+    `card_${drawn.runner.grip[0]}`,
+  );
+  const corp = apply(discarded, "corp", (a) => a.type === "mandatory_draw");
+  const turn = toRunnerTurnFromCorpMain(corp);
+  const input = runnerInput(turn);
+  expect(turn.corp.archives).toEqual(first.corp.archives);
+  expect(turn.runner.heap).toHaveLength(first.runner.heap.length + 1);
+  expect(runnerArchivesSpeculativeProbeDisposition(input)).toEqual(probe);
+  const decision = chooseAiAction(input);
+  const plan = decision.decisionDebug?.planFirstDecision;
+  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  const archive = input.legalActions.find(
+    (a) => a.type === "start_run" && a.payload?.serverId === "archives",
+  )!;
+  const pressure = plan?.portfolio.find(
+    (p) => p.dedupeKey === "central:archives",
+  );
+  expect(pressure).toMatchObject({
+    moduleId: "runner.pressure_central",
+    viability: "ready",
+  });
+  expect(plan?.turnPlanning?.heads).toContainEqual(
+    expect.objectContaining({
+      rootPlanInstanceId: pressure?.instanceId,
+      actionId: archive.actionId,
+      witnessValid: true,
+    }),
+  );
+  // Controlled continuation of this admitted candidate. Other plans may win.
+  const started = apply(turn, "runner", (a) => a.actionId === archive.actionId);
+  expect(started.run?.attackedServerId).toBe("archives");
+  const finished = finishRun(started);
+  expect(finished.runner.scoreArea).toContain(hidden);
+  expect(finished.runner.credits).toBe(turn.runner.credits);
+  expect(finished.runner.clicks).toBe(turn.runner.clicks - 1);
+  const replay = replayEvents(
+    first,
+    finished.eventLog.slice(first.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(finished));
+});
