@@ -189,6 +189,7 @@ export {
 } from "./ability-engine/agenda-definition-score-quote";
 
 export {
+  quoteCentralCounterRunRequirements,
   quoteLastCentralCounterConversion,
   quoteConvertibleCentralCounterAmount,
   type CentralCounterConversionQuote,

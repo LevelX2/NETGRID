@@ -155,6 +155,38 @@ export function quoteConvertibleCentralCounterAmount(
   );
 }
 
+// Conditional requirements, independent of whether the Runner can actually
+// reach any of the centrals. Keep payments for distinct abilities separate.
+export function quoteCentralCounterRunRequirements(
+  definitionId: CardDefinitionId,
+  servers: PlayerView["servers"],
+) {
+  const options = [];
+  for (const conversion of centralCounterConversions) {
+    if (conversion.definitionId !== definitionId) continue;
+    const requiredRuns = [];
+    for (const cost of conversion.costs) {
+      const amount = publicCounterAmount(servers, cost);
+      if (typeof amount !== "number")
+        return { complete: false as const, reason: amount };
+      if (amount < cost.amount) {
+        requiredRuns.push({
+          serverId: cost.server,
+          runs: Math.ceil(
+            (cost.amount - amount) / conversion.requiredRunAmount,
+          ),
+        });
+      }
+    }
+    options.push({
+      requiredRuns,
+      counterType: conversion.outputCounterType,
+      nextCorpTurnActionsDenied: conversion.nextCorpTurnActionsDenied,
+    });
+  }
+  return { complete: true as const, options };
+}
+
 /** Public rule payoff only: it certifies neither a future successful run nor
  * absence of counter prevention, access effects or an intervening purge. */
 export function quoteLastCentralCounterConversion(
@@ -162,36 +194,27 @@ export function quoteLastCentralCounterConversion(
   servers: PlayerView["servers"],
   successfulRunServerId: Exclude<ServerId, "new_remote">,
 ): CentralCounterConversionQuote {
-  const addedCounter = socketCounterTypeForServer(successfulRunServerId);
-  for (const conversion of centralCounterConversions) {
-    if (conversion.definitionId !== definitionId || !addedCounter) continue;
-    let missing = 0;
-    let valid = true;
-    for (const cost of conversion.costs) {
-      const amount = publicCounterAmount(servers, cost);
-      if (amount === "invalid_public_counter")
-        return { complete: false, reason: amount };
-      if (amount === "missing_server") {
-        valid = false;
-        break;
-      }
-      if (amount >= cost.amount) continue;
-      if (
-        cost.server !== successfulRunServerId ||
-        cost.counterType !== addedCounter ||
-        amount + conversion.requiredRunAmount < cost.amount
-      ) {
-        valid = false;
-        break;
-      }
-      missing += 1;
-    }
-    if (valid && missing === 1)
+  const quote = quoteCentralCounterRunRequirements(definitionId, servers);
+  if (!quote.complete)
+    return {
+      complete: false,
+      reason:
+        quote.reason === "invalid_public_counter"
+          ? quote.reason
+          : "no_matching_counter_conversion",
+    };
+  for (const conversion of quote.options) {
+    const [missing] = conversion.requiredRuns;
+    if (
+      conversion.requiredRuns.length === 1 &&
+      missing?.serverId === successfulRunServerId &&
+      missing.runs === 1
+    )
       return {
         complete: true,
         definitionId,
         missingServerId: successfulRunServerId,
-        counterType: conversion.outputCounterType,
+        counterType: conversion.counterType,
         nextCorpTurnActionsDenied: conversion.nextCorpTurnActionsDenied,
       };
   }
