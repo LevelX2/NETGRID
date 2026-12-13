@@ -1,11 +1,7 @@
-import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
+import type { GameState, LegalAction } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { isInstalledCorpRoot } from "../../mechanics/maintenance-state";
-import { selectedChoiceIds } from "../choices/choice-validation";
 import { successfulRunServerId } from "./run-server-identities";
-
-export const storedAccessLimitSource =
-  "successful_run.corp_stored_access_limit";
 
 export function storedAccessLimitRule(definitionId: number) {
   const rules = cardImplementationForDefinitionId(
@@ -18,165 +14,58 @@ export function storedAccessLimitRule(definitionId: number) {
   if (
     rules.length !== 1 ||
     rule.timing !== "after_successful_run_before_first_access" ||
-    rule.target !== "stored_cards_in_source_fort" ||
+    rule.target !== "fort_contents" ||
     !Number.isSafeInteger(rule.maximum) ||
     rule.maximum < 1 ||
-    rule.cost.kind !== "trash_source" ||
+    rule.upgradeAccess !== "source_only" ||
     rule.visibility !== "public"
   )
     throw Error("stored_access_limit_rule_invalid");
   return rule;
 }
 
-export function currentStoredAccessLimitSource(
+/** Bind the protection to this breach before any root access or random draw. */
+export function captureFortAccessLimit(
   state: GameState,
-  sourceId: string,
+  run: NonNullable<GameState["run"]>,
+  action?: LegalAction,
 ) {
-  const run = state.run;
-  const card = state.cardInstances[sourceId];
-  const rule = card && storedAccessLimitRule(card.definitionId);
-  if (
-    !run?.successfulRunCounterTriggersApplied ||
-    run.breach ||
-    run.accessedCardId ||
-    state.winner ||
-    !card ||
-    !rule ||
-    !isInstalledCorpRoot(state, sourceId) ||
-    card.controller !== "corp" ||
-    card.owner !== "corp" ||
-    !card.rezzed ||
-    card.maintenance
-  )
-    return;
   const serverId = successfulRunServerId(run);
-  if (serverId !== "hq" && serverId !== "rd") return;
-  if (card.zone.zone !== "serverRoot" || card.zone.serverId !== serverId)
-    return;
-  return { run, card, rule, serverId };
-}
-
-function choiceId(
-  q: NonNullable<ReturnType<typeof currentStoredAccessLimitSource>>,
-) {
-  return `${storedAccessLimitSource}:${q.run.runId}:${q.serverId}:${q.card.instanceId}`;
-}
-
-export function openCorpStoredAccessLimit(state: GameState): boolean {
-  if (!state.run || state.pendingChoice) return false;
-  const server = state.corp.servers.find(
-    (s) => s.id === successfulRunServerId(state.run!),
-  );
-  for (const id of server?.root.slice().sort() ?? []) {
-    if (state.run.corpStoredAccessLimitDecidedSourceIds?.includes(id)) continue;
-    const q = currentStoredAccessLimitSource(state, id);
-    if (!q) continue;
-    (q.run.corpStoredAccessLimitDecidedSourceIds ??= []).push(id);
-    q.run.successful = true;
-    q.run.phase = "access";
-    state.pendingChoice = {
-      choiceId: choiceId(q),
-      source: storedAccessLimitSource,
-      sourceCardInstanceId: id,
-      sourceCardDefinitionId: q.card.definitionId,
-      side: "corp",
-      kind: "select_option",
-      presentationKey: "corp_stored_access_limit",
-      prompt:
-        "Quelle trashen und gespeicherte Zugriffe begrenzen oder verzichten",
-      options: ["use", "decline"].map((value) => ({
-        id: value,
-        value,
-        label: value,
-        metadata: {
-          optionKind: value,
-          amount: q.rule.maximum,
-          targetServerId: q.serverId,
-        },
-      })),
-      minSelections: 1,
-      maxSelections: 1,
-      visibility: "public",
-      stateVersion: state.stateVersion + 1,
-    };
-    state.activeSide = "corp";
-    return true;
-  }
-  return false;
-}
-
-type Trash = (id: string, action: LegalAction) => void;
-
-/** Execution and private quotes share this paid transition. The effect captures
- * its fort and source before the ordinary trash/leave-play owner runs. */
-export function payStoredAccessLimit(
-  state: GameState,
-  id: string,
-  action: LegalAction,
-  trash: Trash,
-): void {
-  const q = currentStoredAccessLimitSource(state, id);
-  if (!q) throw Error("stored_access_limit_source_unavailable");
-  const limit = {
-    runId: q.run.runId,
-    sourceCardInstanceId: id,
-    sourceDefinitionId: q.card.definitionId,
-    serverId: q.serverId,
-    maximum: q.rule.maximum,
-  };
-  trash(id, action);
-  if (state.cardInstances[id]?.zone.zone !== "archives")
-    throw Error("stored_access_limit_trash_cost_unpaid");
-  if (state.run?.runId === limit.runId)
-    (state.run.storedAccessLimits ??= []).push(limit);
-}
-
-export function resolveCorpStoredAccessLimit(
-  state: GameState,
-  action: LegalAction,
-  player: PlayerAction,
-  trash: Trash,
-  resume: () => void,
-): void {
-  const choice = state.pendingChoice;
-  const id = choice?.sourceCardInstanceId;
-  const q = id ? currentStoredAccessLimitSource(state, id) : undefined;
-  const selected = selectedChoiceIds(player.selectedChoices);
   if (
-    !q ||
-    !id ||
-    !choice ||
-    choice.source !== storedAccessLimitSource ||
-    choice.side !== "corp" ||
-    action.side !== "corp" ||
-    player.side !== "corp" ||
-    action.payload?.choiceId !== choice.choiceId ||
-    choice.choiceId !== choiceId(q) ||
-    choice.stateVersion !== state.stateVersion ||
-    choice.sourceCardDefinitionId !== q.card.definitionId ||
-    !q.run.corpStoredAccessLimitDecidedSourceIds?.includes(id) ||
-    selected.length !== 1 ||
-    !["use", "decline"].includes(selected[0]!) ||
-    !choice.options.some(
-      (o) =>
-        o.id === selected[0] &&
-        o.value === selected[0] &&
-        o.metadata?.amount === q.rule.maximum &&
-        o.metadata.targetServerId === q.serverId,
-    )
+    serverId === "archives" ||
+    serverId !== (run.accessServerOverride ?? run.attackedServerId)
   )
-    throw Error("stored_access_limit_choice_binding_invalid");
-  const used = selected[0] === "use";
-  delete state.pendingChoice;
-  if (used) payStoredAccessLimit(state, id, action, trash);
-  action.payload = {
-    ...action.payload,
-    storedAccessLimitSourceDefinitionId: q.card.definitionId,
-    storedAccessLimitUsed: used,
-    storedAccessLimitServerId: q.serverId,
-    storedAccessLimitMaximum: q.rule.maximum,
-  };
-  if (state.pendingChoice)
-    throw Error("stored_access_limit_cost_continuation_unsupported");
-  if (!state.winner) resume();
+    return;
+  const server = state.corp.servers.find((s) => s.id === serverId);
+  if (!server) throw Error("access_limit_fort_missing");
+  for (const id of server.root) {
+    const card = state.cardInstances[id]!;
+    if (
+      !card.rezzed ||
+      card.maintenance ||
+      card.controller !== "corp" ||
+      !isInstalledCorpRoot(state, id)
+    )
+      continue;
+    const rule = storedAccessLimitRule(card.definitionId);
+    if (!rule) continue;
+    if (run.storedAccessLimits?.some((l) => l.sourceCardInstanceId === id))
+      continue;
+    if (run.storedAccessLimits?.some((l) => l.serverId === serverId))
+      throw Error("ambiguous_upgrade_access_protection");
+    (run.storedAccessLimits ??= []).push({
+      runId: run.runId,
+      sourceCardInstanceId: id,
+      sourceDefinitionId: card.definitionId,
+      serverId,
+      maximum: rule.maximum,
+    });
+    if (action)
+      action.payload = {
+        ...action.payload,
+        storedAccessLimitSourceDefinitionId: card.definitionId,
+        storedAccessLimitMaximum: rule.maximum,
+        storedAccessLimitServerId: serverId,
+      };
+  }
 }

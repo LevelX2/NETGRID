@@ -113,28 +113,6 @@ export function choicePromptPresentationLabel(
         tagLabel: actionPresentationNoun(locale, "tag", metadata.amount),
       });
     }
-    case "corp_stored_access_limit": {
-      const m = choice.options[0]?.metadata;
-      if (
-        typeof m?.amount !== "number" ||
-        !Number.isSafeInteger(m.amount) ||
-        m.amount < 1 ||
-        (m.targetServerId !== "hq" && m.targetServerId !== "rd") ||
-        !choice.options.every(
-          (o) =>
-            o.metadata?.amount === m.amount &&
-            o.metadata?.targetServerId === m.targetServerId,
-        )
-      )
-        throw Error("choice_stored_access_limit_prompt_invalid");
-      return actionPresentationText(locale, "choicePromptStoredAccessLimit", {
-        maximum: m.amount,
-        server: localizedServerDisplayLabel(
-          m.targetServerId,
-          normalizeActionPresentationLocale(locale),
-        ),
-      });
-    }
     case "corp_root_to_hq": {
       const credits = choice.options[0]?.metadata?.creditCost;
       if (

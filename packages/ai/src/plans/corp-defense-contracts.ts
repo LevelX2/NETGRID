@@ -36,7 +36,6 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_encounter_augmentation"
     | "resolve_root_to_hq"
     | "resolve_ice_reserve"
-    | "resolve_stored_access_limit"
     | "resolve_rez_subtype"
     | "resolve_trace_boost"
     | "resolve_archives_root_rez"
@@ -125,15 +124,6 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         runId: RunId | null;
         selectedOptionIds: string[];
         paidCredits: number;
-      }
-    | {
-        kind: "stored_access_limit";
-        choiceId: string;
-        choiceSource: "successful_run.corp_stored_access_limit";
-        sourceStateVersion: number;
-        sourceCardId: string;
-        runId: RunId;
-        selectedOptionId: "use" | "decline";
       }
     | {
         kind: "trace_boost";

@@ -34,9 +34,10 @@ Aktuelle gemeinsame Mechaniken:
 - [Stack-Suche mit optionaler Installation des Ergebnisses](search-found-grip-install.md):
   unabhängige Suchfilter und Offenlegung, genaue Zielinstanz und gewöhnliche bezahlte Installation.
 
-- [Obergrenze für gespeicherte Central-Karten](../engine/access-runtime-architecture.md#obergrenze-für-gespeicherte-central-karten):
-  freiwilliger Selbsttrash vor dem ersten Zugriff, rungebundene Obergrenze
-  nach allen Boni und unveränderte Rootzugriffe.
+- [Zugriffsschutz im Datenfort](../engine/access-runtime-architecture.md#zugriffsschutz-im-datenfort)
+  begrenzt Zugriffe auf den Fortinhalt und schützt die übrigen installierten
+  Upgrades bis zum Runende.
+
 - [Begrenzte Stack-Sichtung](top-stack-inspection.md): unabhängige Typfilter,
   Aufnahmegrenzen und Preise, private Restreihenfolge oder Mischen sowie
   gemeinsame Installations-, Spiel- und Aktivierungseinstiege.

@@ -177,53 +177,36 @@ Die Kartenregression unter
 native KI-Auflösung und Replay; die Chronikregression prüft DE/EN/FR aus
 beiden Spielersichten.
 
-## Obergrenze für gespeicherte Central-Karten
+## Zugriffsschutz im Datenfort
 
-Der gemeinsame CardSpec-Vertrag `successfulRunFollowups.corp_stored_access_limit`
-bindet das aktive Root-Upgrade, das erfolgreiche Fort HQ/R&D, einen positiven
-ganzzahligen Parameter `maximum` und `cost.kind: "trash_source"`. Normale
-Installation und Rez bleiben eigene Aktionen. Die Reaktion liegt nach
-Erfolgsreaktionen und verpflichteten Zugriffsboni, vor Breach-Aufbau, HQ-Zufall
-und jedem Rootzugriff. Vollständige Zugriffsersätze erzeugen keinen Zugriff.
+`one_per_fort` beschränkt die Installation derselben Definition je Fort,
+auch ungerezzt. `install/corp-root-placement.ts` prüft Angebot und Platzierung.
+Es gelten die gewöhnlichen Fortziele für Upgrades (HQ, F&E und Nebenforts).
 
-Owner und Aufrufpfade des Umsetzungs- und Prüfplans:
+`successfulRunFollowups.corp_stored_access_limit` bindet eine aktive, gerezzte
+Quelle mit `target: "fort_contents"`, positiver Obergrenze und
+`upgradeAccess: "source_only"`. Nach Erfolgsreaktionen und Boni hält
+`run/corp-stored-access-limit.ts` die Wirkung vor dem Aufbau der Zugriffe
+am Run fest. Das Erfolgsfort muss das Zugriffsfort sein. Vollständiger
+Zugriffsersatz führt zu keinem Zugriff. Es gibt keine Wahl oder Selbstkosten.
 
-- `run/corp-stored-access-limit.ts` öffnet und revalidiert die freiwillige
-  Corp-Choice für Standard-, Ereignis- und aktivierte Runs. Definition,
-  Quelleninstanz, Run-ID, Fort, Choice, StateVersion und Option bleiben
-  gebunden. `payStoredAccessLimit` verwendet den normalen Trash-/Leave-Owner;
-  der gedruckte Trashpreis ist kein zusätzlicher Preis der Selbsttrashkosten.
-- Der vor den Kosten gebundene Run-Schnappschuss überlebt die getrashte Quelle,
-  endet mit dem Run und betrifft nur gespeicherte Karten seines Forts.
-  `access/stored-access-limit.ts` wird sowohl von `breach-state.ts` nach
-  sämtlichen Boni als auch von `view/corp-central-access-quotes.ts` verwendet.
-  Mehrere Grenzen kombinieren sich durch das Minimum. Null vorhandene
-  Zugriffe bleiben null; Rootkarten werden weder begrenzt noch mitgezählt.
-  `access-breach-lifecycle.ts` zählt tatsächliche gespeicherte Zugriffe,
-  sodass ein erneuter Queue-Aufbau die Grenze nicht zurücksetzt.
-- Spätere Access-Effekte bleiben eigenständig: Ein anschließendes Überspringen
-  gespeicherter Zugriffe darf die bereits begrenzte Queue weiter verkürzen.
-  Eine Obergrenze selbst ist kein additiver Abzug.
-- `view/visible-stored-access-limit-quote.ts` erstellt private, geschlossene
-  Fakten mit Quellen-, Capability-, Options-, Action- und Versionsbindung.
-  Installation und Rez verwenden den nativen Vorbereitungspfad samt Kosten;
-  die aktuelle Reaktion berechnet Vorher/Nachher nach dem gemeinsamen
-  Selbsttrashübergang erneut. Die Annahme lautet ausdrücklich gleicher
-  Brettstand vor Zugriff ohne neue Reaktionen. Weitere Quellenfunktionen,
-  neue Choices oder nicht vollständig belegte Folgen liefern `complete:false`
-  mit Diagnose und ohne behauptete Zahlenwerte. Die Quote behauptet keine
-  unveränderten ICE-, Host- oder Restpfadwirkungen einer gemischten Quelle.
-- `public-run-context.ts` projiziert Auswahlbeginn, Selbsttrash oder Verzicht
-  mit Quelle, Fort und Grenzwert. UI und Chronik verwenden dieselben Parameter
-  in DE/EN/FR, auch bei nummerierten Angeboten. Private Quotes und verdeckte
-  Zonenidentitäten gehören nicht in diese Darstellung.
+- `access/breach-state.ts` lässt von den installierten Upgrades nur die Quelle
+  zu. Sie zählt separat. In Nebenforts bleiben bis zur Obergrenze Agenden
+  und Datenknoten in der bestehenden Zugriffsreihenfolge erreichbar.
+- `access/stored-access-limit.ts` begrenzt gespeicherte Karten nach den Boni
+  und vor der HQ-Zufallsauswahl. Ein aus HQ oder F&E aufgedecktes Upgrade
+  zählt als gespeicherte Karte. Der Kartentyp steuert diese Auswahl nie.
+- Andere installierte Upgrades bleiben aktiv. Sicherheitszone erhöht den
+  Trashpreis der Quelle. Simon Francisco löst ohne eigenen Zugriff nicht aus.
+  Trashen der Quelle öffnet im laufenden Run keine weiteren Zugriffe.
+- `events/public-run-context.ts` veröffentlicht die gerezzte Quelle, das Fort
+  und die Grenze. Verdeckte Empfänger und die private Vorbereitungsquote
+  bleiben außerhalb der öffentlichen Chronik.
 
-Fokussierte Nachweise: `tests/maintenance-window/one-at-a-time/engine.test.ts`
-prüft Wirkung, Gegenfälle, Parameter, mehrere Quellen, spätere Reduktion und
-Replay; `packages/ai/src/runtime/one-at-a-time.native.test.ts` prüft den
-Defense-Plan von Vorbereitung bis Ausführung und den begründeten Verzicht.
-`apps/web/app/one-at-a-time-chronicle.test.ts` prüft native/nummerierte
-Optionen und tatsächliche Chronikeinträge aus beiden Spielersichten.
+Die Regel- und Replayfälle stehen in
+`tests/maintenance-window/one-at-a-time/engine.test.ts`, der native
+Verteidigungsplan in `packages/ai/src/runtime/one-at-a-time.native.test.ts`
+und die Chronik für beide Seiten in `apps/web/app/one-at-a-time-chronicle.test.ts`.
 
 ## Öffentlicher Zugriffsfortschritt
 

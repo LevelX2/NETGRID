@@ -891,13 +891,6 @@ export function buildLegalActions(
           throw Error("stored_access_limit_quote_host_missing");
         defaultHostFactory(state).actions.rezCorpRootForQuote(id);
       },
-      (state, id, paid) => {
-        if (!defaultHostFactory)
-          throw Error("stored_access_limit_quote_host_missing");
-        defaultHostFactory(state)
-          .hosts.installCardHost()
-          .zones.trashCorpInstalledCardToArchives(id, paid);
-      },
     );
     if (storedLimit)
       action.payload = {
