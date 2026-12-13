@@ -817,6 +817,7 @@ export function uniqueCoverageGaps(
         undefined,
         role,
       );
+      const reserveRejectedInstallActionIds: string[] = [];
       if (runFacts) {
         for (const actionId of Object.keys(installActionValues)) {
           const candidate = candidates.find(
@@ -845,6 +846,7 @@ export function uniqueCoverageGaps(
             input.playerView.own.credits - creditCost <
             runFacts.economy.minimumCreditFloor
           ) {
+            reserveRejectedInstallActionIds.push(actionId);
             delete installActionValues[actionId];
           }
         }
@@ -905,6 +907,9 @@ export function uniqueCoverageGaps(
         ),
         installActionValues,
         installActionIds: Object.keys(installActionValues),
+        ...(reserveRejectedInstallActionIds.length
+          ? { reserveRejectedInstallActionIds }
+          : {}),
         ...(!coverageDrawCadence.drawAvailable
           ? {
               recoveryEvidenceCodes: [coverageDrawCadence.evidenceCode],
