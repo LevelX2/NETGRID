@@ -124,8 +124,7 @@ it.each(["de", "en", "fr"] as const)(
           [
             broken,
             [
-              translate("effect.icebreakerStrengthAdded", {
-                source,
+              translate("effect.icebreakerSelfStrengthAdded", {
                 card: source,
                 amount: 2,
               }),
@@ -134,8 +133,7 @@ it.each(["de", "en", "fr"] as const)(
           [
             ended,
             [
-              translate("effect.icebreakerStrengthEnded", {
-                source,
+              translate("effect.icebreakerSelfStrengthEnded", {
                 card: source,
                 amount: 2,
               }),

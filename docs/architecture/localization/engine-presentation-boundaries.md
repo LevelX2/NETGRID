@@ -106,6 +106,14 @@ heißt ausdrücklich kostenfrei. Die native Regression
 `apps/web/app/one-hand-clapping-chronicle.test.tsx` prüft DE/EN/FR, beide
 Sichten, unterschiedliche Preise und die tatsächliche Startzugauffüllung.
 
+Bei öffentlichen Stärkeänderungen eines ICE-Brechers nennt die Chronik die
+Karte einmal, wenn Quelle und Ziel dieselbe Karteninstanz sind. Maßgeblich
+sind `sourceCardInstanceId` und `targetCardInstanceId` im Ereignis
+`icebreaker_strength_change`. Bei verschiedenen Instanzen bleiben beide
+Namen sichtbar, auch bei zwei Exemplaren derselben Karte.
+`apps/web/app/spindle-presentation.test.tsx` prüft Gewinn und Verlust des
+Bonus in DE/EN/FR aus beiden Spielersichten.
+
 Ein bezahlter Icebreaker-Überlastungsbruch veröffentlicht
 `breakerEnteredMaintenance` erst nach validierter Quellenzahlung. Der gemeinsame
 Chronikformatter nennt Quelle, ICE und gebrochene Subroutinennummern sowie die
