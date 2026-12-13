@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-12
+Stand: 2026-12-13
 
 ## Wartungsfenster in Revised Constructed
 
@@ -10,7 +10,10 @@ Restwert-Express nutzen Ersatzteile für Mehrfachzugriffe. Noch eine Tür
 verteilt ICE aus dem Archiv auf Servicebucht und Reservehalle Delta.
 Zoll oder Zunder verbindet Tag-Druck mit zwei unterschiedlichen Fallen.
 Beide Korp-Decks haben 18 Agendapunkte. Alle vier Paarungen starten im
-reinen Setpool mit Revised Constructed. Eine Spielstärkemessung steht aus.
+reinen Setpool mit Revised Constructed. Die lokale Messung vom 13.12.2026
+auf `59a473943` umfasst 480 regulär beendete Partien mit geprüftem Replay.
+Die beiden Runner gewannen intern 117 von 160 Spielen. Der Vergleich mit
+zwei weiteren Korp-Decks zeigt eine starke Abhängigkeit vom Gegner.
 
 ## KI-Testbestand: Runner-Nachbefunde behoben
 
