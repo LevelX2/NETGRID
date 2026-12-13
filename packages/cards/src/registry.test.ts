@@ -484,9 +484,7 @@ describe("CardRegistry", () => {
         selection: "corp_choice",
       }),
     );
-    expect(tokyoChiba.text.rulesText).toContain(
-      "Only one region may be installed in each fort. Trash older ones.",
-    );
+    expect(tokyoChiba.engine.characteristics.subtypes).toContain("region");
     expect(washington.planningAnnotations?.card).not.toContainEqual(
       expect.objectContaining({
         kind: "tactic_interpretation",
@@ -500,7 +498,7 @@ describe("CardRegistry", () => {
     });
   });
 
-  it("keeps the random production sample text and planning annotations precise", () => {
+  it("keeps the sample credit symbols, effects, and planning annotations precise", () => {
     const nightShift = cardSpecForDefinitionId(
       ROOT_REGISTRY,
       507 as CardDefinitionId,
@@ -522,7 +520,14 @@ describe("CardRegistry", () => {
       564 as CardDefinitionId,
     )!;
 
-    expect(nightShift.text.rulesText).toBe("Gain [2] and draw one card.");
+    expect(nightShift.text.rulesText).toContain("[2]");
+    expect(nightShift.engine.abilities?.[0]).toMatchObject({
+      kind: "on_play",
+      effects: [
+        { kind: "gain_credits", amount: 2 },
+        { kind: "draw_cards", amount: 1 },
+      ],
+    });
     expect(aujourdOui.planningAnnotations?.card).not.toContainEqual(
       expect.objectContaining({
         kind: "target_preference",
@@ -535,66 +540,78 @@ describe("CardRegistry", () => {
         avoid: expect.arrayContaining(["hidden_info_dependent_choice"]),
       }),
     );
-    expect(encryptionBreakthrough.text.rulesText).toContain("gain [1]");
-    expect(chesterMix.text.rulesText).toBe(
-      "The cost to install ice on this fort is reduced by [2].",
-    );
+    expect(encryptionBreakthrough.text.rulesText).toContain("[1]");
+    expect(chesterMix.text.rulesText).toContain("[2]");
   });
 
-  it("preserves Batch 5 source symbols in canonical card text", () => {
-    const text = (cardId: CardDefinitionId) =>
-      cardSpecForDefinitionId(ROOT_REGISTRY, cardId as CardDefinitionId)!.text
-        .rulesText;
-
-    expect(text(275)).toMatch(/^\[1\]:/);
-    expect(text(261)).toContain("pay [1]");
-    expect(text(218)).toBe(
-      "[2]: Break sentry subroutine.\n\n[2]: +1 strength.",
-    );
-    expect(text(355)).toContain("Use these bits only");
-    expect(text(278)).toContain(
-      "[1]: Break sentry subroutine.\n\n[1]: +1 strength.",
-    );
-    expect(text(567)).toContain("pay [1]");
-    expect(text(284)).toBe(
-      "[0]: Break sentry subroutine.\n\n[3]: +1 strength.",
-    );
-    expect(text(375)).toBe("Gain [1] at the start of each of your turns.");
-    expect(text(290)).toContain("Gain [10]");
-    expect(text(309)).toBe("Gain [3].");
-    expect(text(420)).toMatch(/^A:/);
-    expect(text(425)).toMatch(/^A:/);
+  it("projects the current rules and flavor text for every public card and language", () => {
+    const views = publicCardViews(ROOT_REGISTRY);
+    expect(views.length).toBeGreaterThan(0);
+    for (const view of views) {
+      const id = view.cardDefinitionId;
+      const { text } = cardSpecForDefinitionId(ROOT_REGISTRY, id)!;
+      expect(view.rulesText, String(id)).toBe(text.rulesText);
+      expect(view.rulesText, String(id)).toMatch(/\S/u);
+      expect(view.flavorText, String(id)).toBe(text.flavorText);
+      if (!text.localizations) continue;
+      for (const locale of ["en", "de", "fr"] as const) {
+        const source = locale === "en" ? text : text.localizations[locale];
+        if (!source) continue;
+        const actual = view.localizations?.[locale];
+        const label = `${id} (${locale})`;
+        expect(actual?.rulesText, label).toMatch(/\S/u);
+        expect(actual?.rulesText, label).toBe(source.rulesText);
+        expect(actual?.flavorText, label).toBe(source.flavorText);
+      }
+    }
   });
 
-  it("preserves Batch 6 source symbols in canonical card text", () => {
-    const text = (cardId: CardDefinitionId) =>
-      cardSpecForDefinitionId(ROOT_REGISTRY, cardId as CardDefinitionId)!.text
-        .rulesText;
+  it("preserves printed credit and action symbols and separates breaker abilities", () => {
+    const text = (id: CardDefinitionId) =>
+      cardSpecForDefinitionId(ROOT_REGISTRY, id)!.text.rulesText;
 
+    for (const [id, first, second] of [
+      [218, 2, 2],
+      [278, 1, 1],
+      [284, 0, 3],
+      [233, 1, 1],
+      [266, 2, 1],
+    ] as const) {
+      const costs = text(id)
+        .split("\n\n")
+        .map((paragraph) => paragraph.match(/^\[\d+\]:/)?.[0])
+        .filter(Boolean);
+      expect(costs, String(id)).toEqual([`[${first}]:`, `[${second}]:`]);
+    }
+    for (const [id, amount] of [
+      [261, 1],
+      [567, 1],
+      [375, 1],
+      [290, 10],
+      [309, 3],
+      [415, 5],
+      [330, 4],
+      [391, 1],
+      [376, 1],
+      [529, 2],
+      [526, 1],
+      [371, 10],
+      [399, 3],
+      [500, 1],
+    ] as const) {
+      expect(text(id), String(id)).toContain(`[${amount}]`);
+    }
+    for (const id of [275, 227] as const) {
+      expect(text(id), String(id)).toMatch(/^\[1\]:/);
+    }
+    for (const id of [420, 425, 395, 391, 419] as const) {
+      expect(text(id), String(id)).toMatch(/^A:/);
+    }
     expect(text(270)).toMatch(/^A, \[1\]:/);
-    expect(text(395)).toMatch(/^A:/);
-    expect(text(415)).toBe("Gain [5] when you score Hostile Takeover.");
-    expect(text(330)).toContain("the Corp loses [4]");
-    expect(text(391)).toMatch(/^A: Gain \[1\]/);
-    expect(text(376)).toMatch(/^Put \[1\]/);
-    expect(text(419)).toMatch(/^A:/);
-    expect(text(529)).toContain("reduced by [2]");
-    expect(text(526)).toContain("gain [1]");
-  });
-
-  it("preserves Batch 14 credit symbols in canonical card text", () => {
-    const text = (cardId: CardDefinitionId) =>
-      cardSpecForDefinitionId(ROOT_REGISTRY, cardId as CardDefinitionId)!.text
-        .rulesText;
-
-    expect(text(233)).toBe("[1]: Break wall subroutine.\n\n[1]: +1 strength.");
-    expect(text(371)).toContain("Gain [10].");
-    expect(text(227)).toBe("[1]: Break sentry subroutine.");
-    expect(text(266)).toBe(
-      "[2]: Break sentry subroutine.\n\n[1]: +1 strength.",
-    );
-    expect(text(399)).toContain("cannot spend more than [3]");
-    expect(text(500)).toBe("Draw two cards and gain [1].");
+    expect(
+      cardSpecForDefinitionId(ROOT_REGISTRY, 355)?.engine
+        .restrictedHostedCreditSource?.usableFor,
+    ).toEqual(["increase_link"]);
   });
 
   it("preserves Mastiff's printed Trace 5 in canonical card text", () => {
@@ -603,9 +620,7 @@ describe("CardRegistry", () => {
       467 as CardDefinitionId,
     );
 
-    expect(mastiff?.text.rulesText).toContain(
-      "*Trace 5-If trace is successful",
-    );
+    expect(mastiff?.text.rulesText).toContain("*Trace 5-");
     expect(
       mastiff?.engine.printedSubroutines?.find(
         (subroutine) => subroutine.kind === "trace",

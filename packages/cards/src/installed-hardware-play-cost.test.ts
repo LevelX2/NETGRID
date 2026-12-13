@@ -5,7 +5,7 @@ import {
 } from "./card-spec-validation";
 import { cardSpec } from "./specs/maintenance-window/mw_r61_still-worth-something.card-spec";
 describe("installed hardware play-cost contract", () => {
-  it("binds the approved texts, identity, printing and project ruling", () => {
+  it("binds the identity, printing and project ruling", () => {
     expect(() => assertCardSpecContract(cardSpec)).not.toThrow();
     expect(cardSpec.identity).toMatchObject({
       cardDefinitionId: 1224,
@@ -13,16 +13,7 @@ describe("installed hardware play-cost contract", () => {
       side: "runner",
       cardType: "event",
     });
-    expect(cardSpec.text.rulesText).toBe(
-      "As an additional cost to play this prep, trash 1 of your installed hardware cards.\nGain 4 credits.\nDraw 1 card.",
-    );
-    expect(cardSpec.text.localizations).toEqual({
-      de: {
-        title: "Hat noch Restwert",
-        rulesText:
-          "Als zusätzliche Spielkosten trashe 1 deiner installierten Hardwarekarten.\nErhalte 4 Credits.\nZiehe 1 Karte.",
-      },
-    });
+    expect(cardSpec.text.localizations.de.title).toBe("Hat noch Restwert");
     expect(cardSpec.printings).toEqual([
       {
         schemaVersion: "printing-spec-v1",

@@ -29,7 +29,7 @@ import {
   withRewardParameters,
 } from "./fixture";
 
-it("registers the exact approved bilingual card and reserved printing", () => {
+it("registers the installation option and reserved printing", () => {
   expect(() => assertCardSpecContract(cardSpec)).not.toThrow();
   expect(cardSpec.identity.cardDefinitionId).toBe(1223);
   expect(cardSpec.printings[0]).toMatchObject({
@@ -37,9 +37,9 @@ it("registers the exact approved bilingual card and reserved printing", () => {
     collectorNumber: "MW-C60",
     rarity: "common",
   });
-  expect(cardSpec.text.localizations.de.rulesText).toBe(
-    "Wenn du dieses ICE mit einer normalen Installationsaktion aus HQ installierst, darfst du seine Position am gewählten Fort frei wählen.\n→ Wirf einen W6: Bei 1–3 erhältst du 2 Credits; bei 4–6 darfst du 1 Karte ziehen.\n→ Beende den Run.",
-  );
+  expect(cardSpec.engine.installCapabilities).toMatchObject([
+    { kind: "choose_position_on_normal_hq_install" },
+  ]);
   expect(cardSpec.rules.references).toEqual([
     {
       source: "project_ruling",

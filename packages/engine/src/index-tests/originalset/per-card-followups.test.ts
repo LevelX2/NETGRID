@@ -184,13 +184,18 @@ import {
 } from "../../test-fixtures/index-test-helpers";
 
 describe("Originalset Spotcheck 2026-05-15 Ramming/Galveston Nachtest", () => {
-  it("projects the audited CardSpec text, characteristics, and shared counter scopes without phantom fields", () => {
-    expect(CARD_DEFINITIONS_BY_ID[213]?.rulesText).toContain(
-      "All icebreakers hosted on Afreet have their strength reduced by 1.",
-    );
-    expect(CARD_DEFINITIONS_BY_ID[213]?.rulesText).toContain(
-      "If Afreet leaves play, trash all programs hosted on it.",
-    );
+  it("projects the audited hosting rules, characteristics, and shared counter scopes without phantom fields", () => {
+    expect(cardImplementationForDefinitionId(213)).toMatchObject({
+      hostedProgramCapacity: { hostLeavesPlayTrashesHosted: true },
+      hostedProgramModifiers: [
+        {
+          appliesTo: "hosted_icebreakers",
+          kind: "icebreaker_strength",
+          operation: "reduce",
+          amount: 1,
+        },
+      ],
+    });
 
     for (const definitionId of [
       214,

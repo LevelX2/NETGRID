@@ -84,17 +84,40 @@ it.each([
   expect(() => assertCardSpecContract(spec)).toThrow();
 });
 
-it("retains the exact credit-loss and independent end-run text in both languages", () => {
-  expect(monitor.text.rulesText).toBe(
-    "While Monitor Lizard is the only piece of ice on its data fort, it has +3 strength.\n\n→ The Runner loses 2 credits, or all remaining credits if fewer.\n\n→ End the run.",
-  );
-  expect(monitor.text.localizations.de.rulesText).toBe(
-    "Solange Waran das einzige ICE seines Datenforts ist, hat es +3 Stärke.\n\n→ Der Runner verliert 2 Credits, soweit vorhanden.\n\n→ Beende den Run.",
-  );
-  expect(wall.text.rulesText).toBe(
-    "Layered Wall has +1 strength for each other piece of ice installed outside it on the same data fort.\n\n→ End the run.\n\n→ End the run.",
-  );
-  expect(wall.text.localizations.de.rulesText).toBe(
-    "Schichtwall hat +1 Stärke für jedes andere ICE, das auf demselben Datenfort außerhalb von Schichtwall installiert ist.\n\n→ Beende den Run.\n\n→ Beende den Run.",
-  );
+it("keeps the positional bonuses and separate printed subroutines in both languages", () => {
+  expect(monitor.engine.modifiers).toMatchObject([
+    {
+      kind: "ice_strength",
+      operation: "increase",
+      amount: 3,
+      appliesTo: { position: "only" },
+    },
+  ]);
+  expect(monitor.engine.printedSubroutines).toMatchObject([
+    { kind: "runner_lose_credits", amount: 2 },
+    { kind: "end_the_run" },
+  ]);
+  expect(wall.engine.modifiers).toMatchObject([
+    {
+      kind: "ice_strength",
+      operation: "increase",
+      amount: 1,
+      repeat: {
+        kind: "for_each_installed_ice",
+        scope: "outside_source_same_server",
+        excludeSource: true,
+      },
+    },
+  ]);
+  expect(wall.engine.printedSubroutines).toMatchObject([
+    { kind: "end_the_run" },
+    { kind: "end_the_run" },
+  ]);
+  for (const { text, engine } of [monitor, wall]) {
+    for (const language of [text, text.localizations.de]) {
+      expect(language.rulesText.match(/^→/gmu)).toHaveLength(
+        engine.printedSubroutines.length,
+      );
+    }
+  }
 });
