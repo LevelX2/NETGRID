@@ -173,6 +173,11 @@ export type RunnerPersistentInstallEvaluation = {
   memoryAfterInstall?: number;
   protectedCreditReserve?: number;
   safeInstallTargetCredits?: number;
+  incomeRecovery?: {
+    incomePerClick: number;
+    recoveryClicks: number;
+    creditGain: number;
+  };
   installedSameDefinitionCount: number;
   installedSameFunctionalGroupCount: number;
   engineAssessment: RunnerPersistentEngineAssessment;

@@ -1769,6 +1769,7 @@ function evaluateRunnerPersistentInstall(
     ...(safeInstallTargetCredits !== undefined
       ? { safeInstallTargetCredits }
       : {}),
+    ...(incomeRecovery ? { incomeRecovery } : {}),
     installedSameDefinitionCount,
     installedSameFunctionalGroupCount,
     engineAssessment,
