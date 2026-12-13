@@ -9,6 +9,7 @@ import { actionMatchesCurrentDecision } from "./actions/current-legal-action";
 import {
   hasRiskyUniversalPressure,
   runnerCreditReservePhase,
+  runnerUnknownIceBuffer,
   runnerRemoteScoreThreat,
 } from "./run-analysis/runner-visible-economy-facts";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
@@ -934,7 +935,7 @@ function runnerRemotePressureReserveAssessment(params: {
     const unrezzedIceCount = server.ice.filter(
       (ice) => ice.known === false || ice.rezzed !== true,
     ).length;
-    const unrezzedIceRiskBuffer = Math.min(9, unrezzedIceCount * 3);
+    const unrezzedIceRiskBuffer = runnerUnknownIceBuffer(unrezzedIceCount);
     const estimatedContestCost = visiblePathCost + unrezzedIceRiskBuffer;
     if (estimatedContestCost < 6) return [];
     return [
