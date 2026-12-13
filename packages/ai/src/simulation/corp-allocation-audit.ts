@@ -90,6 +90,15 @@ export function auditAllocation(
         r.disposition !== "funding_only",
     );
   const values = observeAllocationValues(input);
+  const displaced =
+    domain.band.project === b.project &&
+    domain.band.need === b.need &&
+    domain.band.actions.includes(b.scoreAction)
+      ? domain.band.displaced
+      : undefined;
+  const rivalPriority = displaced?.actions.includes(b.centralAction)
+    ? displaced.priority
+    : null;
   const priority = ["P0", "P1", "P2", "P3"].includes(winner.priority);
   const committed = window.resolution.continuation || window.retained;
   const randomized = window.selection !== "direct";
@@ -97,6 +106,10 @@ export function auditAllocation(
     if (randomized) return "randomized";
     if (committed) return "committed";
     if (priority) return "higher_priority";
+    if (displaced?.centralRoutes.includes(b.centralAction) && !rivalPriority)
+      return "central_preselection";
+    if (rivalPriority && displaced?.fundedOpening) return "funded_opening";
+    if (rivalPriority) return "defense_priority";
     if (alternative) return "alternative_ice";
     if (!domain.resources.selected.some((s) => s.project === b.project))
       return "score_request_removed";
@@ -129,6 +142,7 @@ export function auditAllocation(
     reason: reason(),
     pair: pair?.reason ?? null,
     priority,
+    rivalPriority,
     committed,
     randomized,
     alternative,
@@ -180,6 +194,8 @@ export function traceAllocationOrders(
       const follow = [];
       let nextTurn: number | undefined;
       let end = "incomplete";
+      let scoredAt: number | null = null;
+      let horizonComplete = false;
       for (let j = i; j < frames.length; j++) {
         const w = windows[j]!,
           frame = frames[j]!;
@@ -211,9 +227,14 @@ export function traceAllocationOrders(
           step?.source === agenda &&
           w.actionType === "score_agenda"
         ) {
-          end = "scored";
-          break;
+          scoredAt = w.actionIndex;
+          if (end === "incomplete") end = "scored";
         }
+        // Keep the observed outcome separate from the duration of a
+        // commitment. A replan can continue to pursue the same agenda.
+        if (nextTurn !== undefined && w.actionType === "end_turn")
+          horizonComplete = true;
+        if (end !== "incomplete") continue;
         if (
           j > i &&
           frame.changes.some((c) =>
@@ -226,11 +247,11 @@ export function traceAllocationOrders(
           )
         ) {
           end = "new_information";
-          break;
+          continue;
         }
         if (j > i && plan?.replan) {
           end = "replanned";
-          break;
+          continue;
         }
         if (
           j > i &&
@@ -239,7 +260,7 @@ export function traceAllocationOrders(
           frame.comparison.winner.rootKey !== request.binding.project
         ) {
           end = "urgent";
-          break;
+          continue;
         }
         if (nextTurn !== undefined && w.actionType === "end_turn") {
           end = "expired";
@@ -251,7 +272,12 @@ export function traceAllocationOrders(
         agenda: agenda ?? null,
         follow,
         end,
-        confirmed: audit.reason === "free" && end !== "incomplete",
+        scoredAt,
+        horizonComplete,
+        confirmed:
+          audit.reason === "free" &&
+          end !== "incomplete" &&
+          (scoredAt !== null || horizonComplete),
       };
     });
   });

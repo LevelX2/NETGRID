@@ -336,7 +336,7 @@ export function createCorpStrategyRecorder(
         completeFrame(frame, frames[i - 1], study, i),
       );
       return {
-        schema: "corp-strategy-v5" as const,
+        schema: "corp-strategy-v6" as const,
         allocations: traceAllocationOrders(windows, study.agendaWindows),
         offerDeck,
         preparation,

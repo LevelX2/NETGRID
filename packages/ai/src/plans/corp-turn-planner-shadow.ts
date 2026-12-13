@@ -298,6 +298,9 @@ export function prepareCorpTurnPlanner(params: {
     strategyProbe.band = {
       kind: band.kind,
       priority: band.priorityClass,
+      ...(band.kind === "score" && band.displaced
+        ? { displaced: structuredClone(band.displaced) }
+        : {}),
       actions: [...actions],
       project: band.kind === "score" ? band.route.signal.parentProjectId : null,
       need: band.kind === "score" ? band.route.signal.parentNeedId : null,
@@ -722,6 +725,11 @@ export function prepareCorpTurnPlanner(params: {
             scoreSites,
             centralOptions,
             fundingOrders,
+            liveHeadLine && liveHead && selectedSearchHead
+              ? samePlanStepOwner(liveHead, selectedSearchHead)
+                ? "same_step"
+                : "support_scope"
+              : undefined,
           );
         observeCorpAgendaSearch({
           probe: params.agendaProbe,
