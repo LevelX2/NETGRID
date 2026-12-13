@@ -6,17 +6,36 @@ import {
 } from "../../runtime/corp-economy/corp-defensive-draw";
 import { exactCurrentCorpDrawAdmissionProjection } from "../../runtime/corp-draw-action-facts";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
-import { currentCorpPlaybook } from "../../corp-deck-playbook";
+import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import {
   cheapestAgendaSearchStop,
   searchForFastAdvance,
   searchForOpeningAgenda,
+  searchAfterScore,
+  hasAgendaSearchMaterial,
   runnerHasNoVisibleBreakerPreparation,
 } from "../score/score-start-draw-need";
+import { hasFundedTransferSetup } from "../score/corp-counter-bank-score-plan";
 import type { CorpHandManagementSignal } from "./hand-management-types";
 
-// Score supplies a funded fort, an opening opportunity or a reviewed race.
+// Use only the previous completed Corp turn. A draw followed by basic
+// income can leave the contracted fort in the same position each turn.
+function drewThenSavedLastTurn(input: AiDecisionInput, last: number) {
+  const events = input.eventTail;
+  if (!events) return false;
+  let saved = false;
+  for (let i = last - 1; i >= 0; i--) {
+    const event = events[i]!;
+    if (event.publicPayload?.actor !== "corp") continue;
+    if (event.type === "mandatory_draw") return false;
+    if (event.type === "draw_card") return saved;
+    if (event.type === "gain_credit") saved = true;
+  }
+  return false;
+}
+
+// Score supplies a funded fort, an opening opportunity, a transfer or a reviewed race.
 // Hand admits at most one search and replans after seeing the result.
 export function agendaSearchSignals(
   input: AiDecisionInput,
@@ -32,10 +51,19 @@ export function agendaSearchSignals(
     return;
   const central = corpFundedCentralProtectionReserve(input);
   const window = cheapestAgendaSearchStop(input, central);
+  const reuse =
+    window?.rez === 0 && searchAfterScore(input, window.serverId, central);
   const opening = !window && searchForOpeningAgenda(input, central);
   const race =
     !window && !opening && own.clicks >= 3 && searchForFastAdvance(input);
-  if (!window && !race && !opening) return;
+  const transfer =
+    !window &&
+    !opening &&
+    !race &&
+    own.clicks >= 3 &&
+    hasAgendaSearchMaterial(input) &&
+    hasFundedTransferSetup(input, candidates, central);
+  if (!window && !race && !opening && !transfer) return;
   const events = input.eventTail ?? [];
   const last = latestCorpMandatoryDrawIndex(input);
   if (
@@ -52,6 +80,14 @@ export function agendaSearchSignals(
       )
   )
     return;
+  // Keep the normal search available, but do not defer central defense
+  // twice in a row without rebuilding any development reserve.
+  const financedSearch =
+    opening ||
+    transfer ||
+    (reuse &&
+      (termBudget(input, own.credits).creditsAfter > central ||
+        !drewThenSavedLastTurn(input, last)));
   const spendable =
     own.credits -
     (own.installRezOnlyCredits ?? 0) -
@@ -60,7 +96,7 @@ export function agendaSearchSignals(
   if (!race && spendable < 1) return;
   const singleDrawOnly =
     race ||
-    opening ||
+    financedSearch ||
     own.gripOrHq.length > own.maxHandSize ||
     !runnerHasNoVisibleBreakerPreparation(input);
   const tempo =
@@ -81,7 +117,7 @@ export function agendaSearchSignals(
         (singleDrawOnly &&
           (candidate.actionType !== "draw_card" || q.cardsDrawn !== 1)) ||
         cost === undefined ||
-        (race || opening ? cost !== 0 : cost >= spendable) ||
+        (race || financedSearch ? cost !== 0 : cost >= spendable) ||
         q.clickCost !== 1 ||
         q.netDeckConsumption !== q.cardsDrawn ||
         q.hqCardsRecycledBeforeDrawCount ||
@@ -117,7 +153,7 @@ export function agendaSearchSignals(
       return [
         {
           phase: "search_agenda",
-          handPlanId: `search-agenda:${window?.serverId ?? (opening ? "financed-opening" : "fast-advance")}:${candidate.actionId}`,
+          handPlanId: `search-agenda:${window?.serverId ?? (opening ? "financed-opening" : transfer ? "funded-transfer" : "fast-advance")}:${candidate.actionId}`,
           actionIds: [candidate.actionId],
           exactActionRoute: true,
           ...(candidate.sourceCardInstanceId
@@ -132,15 +168,19 @@ export function agendaSearchSignals(
             ? `Search for an agenda for ${window.serverId} once and replan after the draw.`
             : opening
               ? "Search once for an agenda while the first ICE and contract are funded."
-              : "Search once for a short agenda or counter transfer after free passage.",
+              : transfer
+                ? "Search once for a short agenda with a funded counter source in HQ."
+                : "Search once for a short agenda or counter transfer after free passage.",
           evidenceCode: window
             ? `corp_search_agenda_for_funded_remote:${window.serverId}`
             : opening
               ? "corp_search_agenda_for_financed_opening"
-              : "corp_search_fast_advance_after_free_pass",
+              : transfer
+                ? "corp_search_agenda_for_funded_transfer"
+                : "corp_search_fast_advance_after_free_pass",
         },
       ];
     },
   );
-  return signals.length ? { signals, financedOpening: opening } : undefined;
+  return signals.length ? { signals, financedSearch } : undefined;
 }

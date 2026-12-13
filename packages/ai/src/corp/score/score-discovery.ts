@@ -1,3 +1,4 @@
+import { reusableScoreFort, termBudget } from "../../corp-deck-playbook";
 import { uniqueScoreProjects } from "./score-project-reduction";
 import {
   corpScoreProjectHasCurrentProtectionRequote,
@@ -591,7 +592,7 @@ export function reconcileCorpScoreProjects({
   // Missing HQ agendas are not an actionable scoring window. Optional draws
   // need an independently justified development or defense purpose; the
   // mandatory draw will expose fresh scoring material at its normal cadence.
-  const scoreProjects = continuityBoundScoreProjects
+  const preparedProjects = continuityBoundScoreProjects
     .map((project) =>
       withCorpTerminalAgendaDefense(
         input,
@@ -629,6 +630,28 @@ export function reconcileCorpScoreProjects({
     .map((project) =>
       withCorpAgendaSafekeeping(input, project, candidates, previous),
     );
+  const scoreProjects = preparedProjects.filter((project) => {
+    const server = project.counterBank?.serverId;
+    if (
+      project.phase !== "install_counter_bank" ||
+      !server ||
+      !reusableScoreFort(input, server)
+    )
+      return true;
+    // Keep a secure bank slot vacant while the lease is covered and we
+    // lack a consumer. Prefer a protected direct install at the same fort
+    // even when we still need income. Never suppress an existing handoff.
+    if (!ownAgendas && termBudget(input, input.playerView.own.credits).covered)
+      return false;
+    return !preparedProjects.some(
+      (p) =>
+        p.phase === "install_agenda" &&
+        p.serverId === server &&
+        p.feasible &&
+        !p.fundingGap &&
+        corpScoreProtectionIsSatisfied(input, p),
+    );
+  });
   scoreProjects.push(
     ...corpSafekeepingProjectsWithoutAdvance(
       input,

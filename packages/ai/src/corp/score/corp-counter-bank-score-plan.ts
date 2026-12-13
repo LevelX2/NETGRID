@@ -127,6 +127,63 @@ function counterBankInstallProjects(
   });
 }
 
+// This only justifies looking for a consumer. The actual investment still
+// needs the drawn agenda, its horizon and the post-install projection.
+export function hasFundedTransferSetup(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  central: number,
+) {
+  const { own } = input.playerView;
+  const book = currentCorpPlaybook(input);
+  if (
+    !book?.reuseFinancedFort ||
+    !book.exposedBankLimit ||
+    own.agendaPoints <= 0
+  )
+    return false;
+  const limit = book.exposedBankLimit;
+  const funds = termBudget(input, own.credits);
+  if (
+    !funds.covered ||
+    !funds.contracts ||
+    funds.creditsAfter < central + limit + 1 ||
+    (own.corpFutureFlexibleClicks?.[0] ?? 0) < limit + 1 ||
+    counterBankTargetFromKnownDeck(input) !== limit + 1 ||
+    installedCounterBanks(input).length
+  )
+    return false;
+  return own.gripOrHq.some((card) => {
+    const quote = readCorpCounterBankPreparationQuote(input, card, "corp_hq");
+    if (
+      !quote ||
+      card.rezCost !== 0 ||
+      quote.advancementCounters !== 0 ||
+      (own.corpFutureFlexibleClicks?.[1] ?? 0) < 2 + quote.transfer.actionCost
+    )
+      return false;
+    return candidates.some((candidate) => {
+      if (
+        candidate.sourceCardInstanceId !== card.instanceId ||
+        exactRootInstallTarget(input, candidate, card.instanceId) !==
+          "new_remote"
+      )
+        return false;
+      const action = exactCurrentLegalAction(input, candidate.actionId);
+      return (
+        !!action &&
+        actionMatchesCurrentDecision(input, action) &&
+        !action.choiceRequirements?.length &&
+        !action.targetRequirements.length &&
+        candidate.costProfile.costKnownStatus === "known" &&
+        !candidate.costProfile.additionalCosts.length &&
+        actionCreditCost(action) === 0 &&
+        actionClickCost(action) === 1
+      );
+    });
+  });
+}
+
 // Check the actual consumer before asking for a setup projection. With no
 // agenda the Engine has no reason to produce an agenda risk projection.
 // A future offer is never inferred from this one; the handoff is requoted.

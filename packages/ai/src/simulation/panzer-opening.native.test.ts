@@ -329,3 +329,235 @@ it("preserves development credits when a legal central contract would leave just
     input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
   ).toBe("gain_credit");
 });
+
+it("reuses the paid score fort once rent is covered instead of saving for a full-price central", () => {
+  const game = opening(7, 70);
+  const main = game.filter(
+    (s) =>
+      s.input.playerView.timingPoint === "corp_action.main" &&
+      s.legalAction.type !== "end_turn",
+  );
+  const afterScore = main.filter(
+    (s) => s.input.playerView.own.agendaPoints > 0,
+  );
+  expect(afterScore[0]!.input.playerView.own.credits).toBe(1);
+  expectRoute(afterScore[0]!, "corp.economy", "gain_credit");
+  const start = afterScore.find(
+    (s) =>
+      s.input.playerView.own.clicks === 3 &&
+      s.input.playerView.own.credits === 2,
+  )!;
+  const { input } = start;
+  expect(input.playerView.own.gripOrHq.some((c) => c.type === "agenda")).toBe(
+    false,
+  );
+  expect(termBudget(input, 2)).toMatchObject({
+    due: 2,
+    creditsAfter: 0,
+    covered: true,
+  });
+  expect(input.legalActions.some((a) => a.type === "gain_credit")).toBe(true);
+  expectRoute(start, hand, "draw_card");
+  const sameTurn = afterScore.filter(
+    (s) => s.input.playerView.turnSerial === input.playerView.turnSerial,
+  );
+  expect(
+    sameTurn.filter((s) => s.legalAction.type === "draw_card"),
+  ).toHaveLength(1);
+});
+
+it("shelters the next agenda before building a bank and uses scored income to finish it", () => {
+  const game = opening(6, 63);
+  const next = game.filter(
+    (s) =>
+      s.input.playerView.timingPoint === "corp_action.main" &&
+      s.input.playerView.own.agendaPoints === 2 &&
+      s.legalAction.type !== "end_turn",
+  );
+  const install = next[0]!;
+  const { input, legalAction } = install;
+  const { own } = input.playerView;
+  const agenda = own.gripOrHq.find((c) => c.type === "agenda")!;
+  const bank = own.gripOrHq.find((c) => c.counterBankPreparationQuote)!;
+  const target = legalAction.payload?.serverId;
+  expect(own.credits).toBe(0);
+  expect(
+    input.legalActions.some(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === bank.instanceId &&
+        a.payload?.serverId === target,
+    ),
+  ).toBe(true);
+  expectRoute(install, score, "install_card");
+  expect(legalAction.source).toBe(agenda.instanceId);
+  expect(
+    input.playerView.servers.find((s) => s.id === target)?.ice[0],
+  ).toMatchObject({ rezzed: true });
+  const income = next[1]!;
+  expectRoute(income, "corp.economy", "activated_card_ability");
+  expect(income.stateAfter.corp.credits).toBe(3);
+  expect(income.stateAfter.corp.clicks).toBe(0);
+  expect(next[2]!.input.playerView.own.credits).toBe(1);
+  const developments = next.filter(
+    (s) => s.legalAction.type === "advance_card",
+  );
+  expect(developments).toHaveLength(3);
+  for (const advance of developments) {
+    expectRoute(advance, score, "advance_card");
+    expect(advance.legalAction.source).toBe(agenda.instanceId);
+  }
+  const done = next.at(-1)!;
+  expectRoute(done, score, "score_agenda");
+  expect(done.input.playerView.turnSerial).toBe(8);
+  expect(done.stateAfter.corp.scoreArea).toContain(agenda.instanceId);
+  expect(done.stateAfter.corp.scoreArea).toHaveLength(2);
+  // Same legal cards and economic choices without the reviewed list.
+  resetResidentPlanPortfolioMemory();
+  const base: AiDecisionInputWithDeckCapabilities = input;
+  const copy = buildAiDecisionInput(install.stateBefore, "corp", {
+    difficulty: base.difficulty,
+    ownDeckSnapshot: { ...base.ownDeckSnapshot!, sourceDeckId: "private-copy" },
+  });
+  expect(currentCorpPlaybook(copy)?.reuseFinancedFort).toBe(false);
+  const decision = chooseAiAction(copy);
+  expect(
+    copy.legalActions.find((a) => a.actionId === decision.actionId),
+  ).toMatchObject({
+    type: "install_card",
+    source: bank.instanceId,
+    payload: { serverId: target },
+  });
+});
+
+it("searches for a transfer target only once the deposits, last advance and rent are covered", () => {
+  const game = opening(10, 116);
+  const starts = game.filter(
+    (s) =>
+      s.input.playerView.timingPoint === "corp_action.main" &&
+      s.input.playerView.own.agendaPoints === 2 &&
+      s.input.playerView.own.clicks === 3,
+  );
+  // A paid root install would relieve overflow but consume the lease.
+  const rent = starts.find((s) => s.input.playerView.own.credits === 2)!;
+  const { own } = rent.input.playerView;
+  expect(own.gripOrHq.length).toBeGreaterThan(own.maxHandSize);
+  const relief = rent.input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.payload?.placement === "root" &&
+      a.payload.serverId === "hq" &&
+      a.costs.some((cost) => cost.credits === 1),
+  );
+  expect(relief).toBeDefined();
+  expect(termBudget(rent.input, own.credits).covered).toBe(true);
+  expect(termBudget(rent.input, own.credits - 1).covered).toBe(false);
+  expectRoute(rent, hand, "draw_card");
+  const prior = starts.find((s) => s.input.playerView.own.credits === 4)!;
+  const ready = starts.find((s) => s.input.playerView.own.credits === 5)!;
+  for (const step of [prior, ready]) {
+    const { input } = step;
+    const { own } = input.playerView;
+    const source = own.gripOrHq.find((c) => c.counterBankPreparationQuote)!;
+    expect(own.gripOrHq.some((c) => c.type === "agenda")).toBe(false);
+    expect(
+      input.legalActions.some(
+        (a) =>
+          a.type === "install_card" &&
+          a.source === source.instanceId &&
+          a.payload?.serverId === "new_remote",
+      ),
+    ).toBe(true);
+    expect(input.legalActions.some((a) => a.type === "draw_card")).toBe(true);
+    expect(termBudget(input, own.credits).due).toBe(2);
+    const fort = input.playerView.servers.find((s) => s.id === "r1")!;
+    expect(vacantFortStopCost(input, fort, 0)).toBeUndefined();
+  }
+  expectRoute(prior, "corp.economy", "gain_credit");
+  expectRoute(ready, hand, "draw_card");
+});
+
+it("keeps development money instead of leasing a second ICE for an HQ without agendas", () => {
+  const game = opening(21, 119);
+  const step = game.find(
+    (s) =>
+      s.input.playerView.turnSerial === 6 &&
+      s.input.playerView.timingPoint === "corp_action.main" &&
+      s.input.playerView.own.clicks === 1,
+  )!;
+  const { input, legalAction } = step;
+  const { own, servers } = input.playerView;
+  const hq = servers.find((s) => s.id === "hq")!;
+  const agenda = servers
+    .find((s) => s.id === "r1")!
+    .root.find((c) => c.type === "agenda")!;
+  const contract = input.legalActions.find(
+    (a) =>
+      a.type === "play_operation" &&
+      a.payload?.targetCardId === hq.ice[0]!.instanceId,
+  )!;
+  expect(own.gripOrHq.some((c) => c.type === "agenda")).toBe(false);
+  const allocation = allocateCorpCentralDefenseFromAiFacts({ input });
+  expect(allocation.status).toBe("known");
+  if (allocation.status !== "known") throw new Error("Missing central quotes");
+  expect(
+    allocation.evidence.hq.recentSuccessfulAccessRunnerTurns,
+  ).toBeGreaterThan(0);
+  expect(allocation.evidence.hq.threat).toBe("none");
+  expect(allocation.evidence.hq.expectedAgendaLoss.numerator).toBe(0);
+  expect(termBudget(input, own.credits)).toMatchObject({
+    due: 2,
+    creditsAfter: 2,
+  });
+  expect(contract).toBeDefined();
+  const quote = hq.ice[0]!.effectiveRezCostQuote;
+  if (!quote?.complete) throw new Error("Missing HQ rez cost");
+  expect(termBudget(input, own.credits, quote.finalCredits)).toMatchObject({
+    due: 4,
+    creditsAfter: 0,
+  });
+  expectRoute(step, score, "advance_card");
+  expect(legalAction.source).toBe(agenda.instanceId);
+  const scores = game.filter((s) => s.legalAction.type === "score_agenda");
+  expect(scores.map((s) => s.input.playerView.turnSerial)).toEqual([2, 10, 16]);
+  expect(scores[1]!.legalAction.source).toBe(agenda.instanceId);
+  // A later consumer can still use two deposited counters and one advance.
+  const closing = game.filter((s) => s.input.playerView.turnSerial === 16);
+  const lastAdvance = closing.find(
+    (s) => s.legalAction.type === "advance_card",
+  )!;
+  expect(lastAdvance.legalAction.source).toBe(scores[2]!.legalAction.source);
+  expect(
+    lastAdvance.input.playerView.servers
+      .flatMap((s) => s.root)
+      .find((c) => c.instanceId === lastAdvance.legalAction.source)
+      ?.advancementCounters,
+  ).toBe(2);
+  expectRoute(scores[2]!, score, "score_agenda");
+});
+
+it("rebuilds a development reserve instead of repeating an empty search on the rent floor", () => {
+  const game = opening(28, 78);
+  const starts = game.filter(
+    (s) =>
+      s.input.playerView.timingPoint === "corp_action.main" &&
+      s.input.playerView.own.clicks === 3 &&
+      s.input.playerView.own.credits === 2,
+  );
+  const first = starts.find((s) => s.input.playerView.turnSerial === 8)!;
+  const next = starts.find((s) => s.input.playerView.turnSerial === 10)!;
+  expectRoute(first, hand, "draw_card");
+  for (const step of [first, next]) {
+    const { input } = step;
+    expect(termBudget(input, input.playerView.own.credits)).toMatchObject({
+      due: 2,
+      creditsAfter: 0,
+      covered: true,
+    });
+    expect(input.playerView.own.gripOrHq.some((c) => c.type === "agenda")).toBe(
+      false,
+    );
+    expect(input.legalActions.some((a) => a.type === "draw_card")).toBe(true);
+  }
+  expectRoute(next, "corp.economy", "gain_credit");
+});
