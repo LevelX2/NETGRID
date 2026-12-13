@@ -167,6 +167,27 @@ export type LegalAction = EncounterActionTargets & {
   corpAccessDamagePaymentQuote?: import("./corp-access-damage-payment-quote").CorpAccessDamagePaymentQuote;
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
+  /** Conditional runner-only budget after a repair or repeatable income.
+   * Each later activation still requires a fresh offer. */
+  runnerIncomeRunPreparation?: {
+    actionId: string;
+    stateVersion: number;
+    sourceCardInstanceId: string;
+    clicksBefore: number;
+    creditsBefore: number;
+    routes: {
+      incomeSourceId: string;
+      targetServerId: string;
+      repairClicks: number;
+      repairCredits: number;
+      incomeClicks: number;
+      incomeCredits: number;
+      activationCredits: number;
+      creditedGain: number;
+      entryCost: number;
+      remainingCredits: number;
+    }[];
+  };
   runnerPrepaidRunQuote?: import("./runner-prepaid-run-quote").RunnerPrepaidRunQuote;
   maintenanceIncomeRepairQuote?: import("./maintenance-income-repair-quote").MaintenanceIncomeRepairQuote;
   corpIceMaintenanceRepairQuote?: import("./corp-ice-maintenance-repair-quote").CorpIceMaintenanceRepairQuote;

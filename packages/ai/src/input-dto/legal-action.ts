@@ -45,6 +45,7 @@ import { validateCorpAccessDamagePaymentQuote } from "../actions/corp-access-dam
 import { validateMaintenancePreparationQuote } from "../actions/maintenance-preparation-facts";
 import { validateRunnerProgramSwapQuote } from "../actions/runner-program-swap-facts";
 import { validateRunnerPrepaidRunQuote } from "../actions/runner-prepaid-run-facts";
+import { incomeRunPreparation } from "../actions/income-run-preparation";
 import { validateIncomeRepairQuote } from "../actions/maintenance-income-repair-facts";
 import { validateIceMaintenanceRepairQuote } from "../actions/ice-maintenance-repair-facts";
 import { validateCorpIceRezPaymentQuote } from "../actions/corp-ice-rez-payment-facts";
@@ -103,6 +104,7 @@ export function sanitizeAction(
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
   const accessDamagePaymentQuote = validateCorpAccessDamagePaymentQuote(action);
   const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
+  const incomeRun = incomeRunPreparation(action);
   const incomeRepairQuote = validateIncomeRepairQuote(action);
   const iceMaintenanceRepair = validateIceMaintenanceRepairQuote(action);
   const maintenancePreparationQuote =
@@ -430,6 +432,7 @@ export function sanitizeAction(
         }
       : {}),
     ...(prepaidRunQuote ? { runnerPrepaidRunQuote: prepaidRunQuote } : {}),
+    ...(incomeRun ? { runnerIncomeRunPreparation: incomeRun } : {}),
     ...(incomeRepairQuote
       ? { maintenanceIncomeRepairQuote: incomeRepairQuote }
       : {}),

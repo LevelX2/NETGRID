@@ -1168,6 +1168,42 @@ müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
 
+Auf der letzten regulären Aktion darf ein einfacher Run gegen eine verdeckte
+Karte mit mindestens zwei Fortschrittsmarkern einen Credit des spekulativen
+Puffers verwenden. Voraussetzung sind genau ein unbekanntes ICE, ein
+kostenfreier bekannter Pfad ohne prognostizierten Schaden und keine sichtbare
+Rez-Unterstützung während des Runs. Handpuffer, Programminvestition,
+Zugriffskosten und bekannte Pfadpflichten bleiben wirksam. Das unbekannte
+ICE bleibt ein Risiko.
+
+Bei einer möglichen spielentscheidenden Wertung vergleicht
+[Remote Contest](../../../packages/ai/src/runner/remote-contest/remote-income-run.ts)
+die Wartung einer Einkommensquelle mit Basiscredits und dem sofort finanzierbaren
+Run auf dasselbe Fort. Bei genau einem unbekannten ICE und
+kostenfreiem bekanntem Pfad darf die Vorbereitung zuerst die letzte fehlende
+der drei üblichen Breakerklassen wiederherstellen, wenn das Startguthaben
+beim Run mindestens erhalten bleibt. Das rechtfertigt den Tausch von
+zusätzlicher Liquidität gegen breitere Abdeckung. Es gibt keine Annahme
+über die Identität des ICE.
+
+Die Engine berechnet im Runner-Hauptfenster für zwei bis fünf verbleibende
+Aktionen die Kosten und Erträge einer bedingten Folge aus normaler Wartung,
+wiederholbarem Einkommen und abschließendem Run derselben Quelle.
+`runnerIncomeRunPreparation` enthält nur den aktuellen Aktionsbezug und
+Ressourcenbeträge pro Quelle und Fort. Die Berechnung endet vor dem Run
+oder an einem neuen Antwortfenster. Der Plan bindet bei jeder Entscheidung
+nur die aktuelle Aktion. Eine Guthabenprognose darf eine an den aktuellen
+Kontostand gebundene Aktivierung nicht auf einen anderen Betrag übertragen.
+Die Zurückstellung einer gewöhnlichen P5-Wartung
+in §6 bleibt für alle übrigen Angebote wirksam.
+
+Die gemeinsame Trashbewertung berücksichtigt Zugriffslimits, die Wahl
+zwischen Zahlung und Tag sowie den möglichen Verlust passender installierter
+Runner-Karten. Eine aktive, installierte Zollquelle wird gegen den aktuellen
+Mindestkreditbestand und den gebundenen Bedarf bewertet. Ein bereits bezahlter Zoll
+ist verbraucht. Die aktuelle Enginequote zum ersten Tag kann das Risiko
+zusätzlich belegen. Ein verdeckter Fund im HQ hat keinen aktiven Zoll.
+
 Die gemeinsame Trashbewertung für bekannte erneuerbare Einkommensquellen
 verwendet den aktuellen Mindestkreditboden anstelle des gewünschten späteren
 Wirtschaftsaufbaus. Das gilt für passives Zugbeginneinkommen und profitables
