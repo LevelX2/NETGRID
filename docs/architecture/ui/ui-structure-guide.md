@@ -250,8 +250,11 @@ einen hellgrünen Hintergrund und eine kräftige grüne Kante zum Spielfeld.
 Bei einer Reaktion der Gegenseite bleibt die Farbe
 bis zum tatsächlichen Zugwechsel auf derselben Seite. Das Pausensymbol
 in der eigenen Leiste schaltet den Halt im nächsten legalen Reaktions-
-oder Rez-Fenster. Aktionen und der Knopf zum Loslösen bleiben im
-Aktionsbereich. Die eigene Leiste zeigt am Desktop auch die aktuelle
+oder Rez-Fenster. Am Desktop zeigt die linke Leiste bei angedocktem
+Aktionsfenster immer „Aktionsfenster schweben lassen“. Der Knopf bleibt
+auch bei einem Run, in der Startphase und während einer Auswahl verfügbar,
+unabhängig von den Spielerleisten. Im schwebenden Modus bleibt „Andocken“
+in der linken Leiste erreichbar. Die eigene Leiste zeigt am Desktop auch die aktuelle
 Auswahl oder Run-Position. Die Hilfetexte liegen über dem Handfächer.
 
 `MatchClockProvider` versorgt beide Spieleruhren und die gemeinsame

@@ -44,7 +44,6 @@ import {
   currentTurnNumberForView,
 } from "../game-board/board-view-helpers";
 import {
-  ActionPanelFloatButton,
   OverflowAwareActionButton,
   PriorityWindowHoldToggle,
 } from "./ActionControls";
@@ -103,7 +102,6 @@ export function LegalActionsPanel({
   onFieldCardChoiceClear,
   onFieldCardChoiceToggle,
   onPriorityWindowHoldEnabled,
-  onFloatPanel,
   enrichCard,
   connection,
   onClearContext,
@@ -139,7 +137,6 @@ export function LegalActionsPanel({
   onFieldCardChoiceClear(): void;
   onFieldCardChoiceToggle?(optionIds: SelectionId[]): void;
   onPriorityWindowHoldEnabled(enabled: boolean): void;
-  onFloatPanel?: (() => void) | undefined;
   enrichCard(card: VisibleCard): DisplayVisibleCard;
   connection: "offline" | "connecting" | "online";
   onClearContext(): void;
@@ -351,7 +348,6 @@ export function LegalActionsPanel({
             priorityWindowHoldEnabled={priorityWindowHoldEnabled}
             activeAiSide={activeAiSide}
             onPriorityWindowHoldEnabled={onPriorityWindowHoldEnabled}
-            onFloatPanel={onFloatPanel}
           />
         ) : null}
         <h2>
@@ -479,7 +475,6 @@ export function LegalActionsPanel({
         priorityWindowHoldEnabled={priorityWindowHoldEnabled}
         activeAiSide={activeAiSide}
         onPriorityWindowHoldEnabled={onPriorityWindowHoldEnabled}
-        onFloatPanel={onFloatPanel}
       />
       <div className="actions">
         {menuActions(primaryActions).map((action) => {
@@ -563,7 +558,6 @@ export function ReadOnlyTurnActionPanel({
         priorityWindowHoldEnabled={false}
         activeAiSide={undefined}
         onPriorityWindowHoldEnabled={() => undefined}
-        onFloatPanel={undefined}
         showControls={false}
       />
     </section>
@@ -576,7 +570,6 @@ function TurnActionHeader({
   priorityWindowHoldEnabled,
   activeAiSide,
   onPriorityWindowHoldEnabled,
-  onFloatPanel,
   showControls = true,
 }: {
   view: PlayerView;
@@ -584,32 +577,22 @@ function TurnActionHeader({
   priorityWindowHoldEnabled: boolean;
   activeAiSide: Side | undefined;
   onPriorityWindowHoldEnabled(enabled: boolean): void;
-  onFloatPanel: (() => void) | undefined;
   showControls?: boolean;
 }) {
   const { playerBars } = useBoardLayout();
-  if (playerBars)
-    return showControls && onFloatPanel ? (
-      <div className={`turnActionTools side-${actionSlotSideForView(view)}`}>
-        <ActionPanelFloatButton onFloat={onFloatPanel} />
-      </div>
-    ) : null;
-  const controls = showControls ? (
-    <>
-      <PriorityWindowHoldToggle
-        enabled={priorityWindowHoldEnabled}
-        onToggle={onPriorityWindowHoldEnabled}
-      />
-      {onFloatPanel && <ActionPanelFloatButton onFloat={onFloatPanel} />}
-    </>
-  ) : null;
+  if (playerBars) return null;
   return (
     <TurnActionSummary
       view={view}
       actionCapacities={actionCapacities}
       activeAiSide={activeAiSide}
     >
-      {controls}
+      {showControls && (
+        <PriorityWindowHoldToggle
+          enabled={priorityWindowHoldEnabled}
+          onToggle={onPriorityWindowHoldEnabled}
+        />
+      )}
     </TurnActionSummary>
   );
 }
