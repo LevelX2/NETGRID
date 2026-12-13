@@ -393,14 +393,11 @@
   border-radius: 6px;
 }
 .turnActionTools {
-  --turn-action-header-accent: var(--runner-zone-accent);
   display: flex;
-  gap: 6px;
   justify-content: flex-end;
-  margin-bottom: 6px;
-}
-.turnActionTools.side-corp {
-  --turn-action-header-accent: var(--corp-status-accent);
+  padding: 8px 12px 0;
+  grid-column: 1 / -1;
+  order: -1;
 }
 @media (max-width: 960px) {
   .playerBar {

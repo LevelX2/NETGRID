@@ -4582,9 +4582,6 @@ export default function Page() {
         onFieldCardChoiceClear={clearFieldCardChoiceSelection}
         onFieldCardChoiceToggle={toggleFieldCardChoiceCardOptions}
         onPriorityWindowHoldEnabled={setPriorityWindowHoldEnabled}
-        onFloatPanel={
-          phoneBoard ? undefined : () => setActionPanelMode("floating")
-        }
         enrichCard={enrichCard}
         connection={connection}
         onClearContext={() => setSelectedActionContext(null)}
@@ -4953,6 +4950,11 @@ export default function Page() {
               phoneBoard={phoneBoard}
               playerBars={playerBars}
               inlineRun={inlineRun}
+              onFloatPanel={
+                actionPanelMode === "docked"
+                  ? () => setActionPanelMode("floating")
+                  : undefined
+              }
               opponentPanel={opponentPanel}
               playerPanel={playerPanel}
               scoredActions={scoredActions}

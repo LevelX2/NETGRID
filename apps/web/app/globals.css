@@ -8220,10 +8220,6 @@ select {
       color-mix(in srgb, var(--turn-action-header-accent), transparent 72%);
 }
 
-.actionPanelFloatToggle {
-  color: color-mix(in srgb, var(--agenda), var(--text) 20%);
-}
-
 .actionPanelDockPlaceholder {
   display: grid;
   gap: 8px;
@@ -8233,6 +8229,7 @@ select {
   margin: 0;
 }
 
+.actionPanelFloatToggle,
 .actionPanelDockButton {
   min-height: 30px;
   padding: 5px 8px;
