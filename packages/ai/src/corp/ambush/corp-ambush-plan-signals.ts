@@ -1,3 +1,4 @@
+import { deckTactic } from "../../deck-tactics";
 import {
   planningCardByDefinitionId,
   type PlanningCardView,
@@ -10,6 +11,7 @@ import {
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import { selectableChoiceOptions } from "../../runtime/choice-option";
+import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
 import { corpCurrentRunAccessServerId } from "../defense/corp-central-defense-facts-adapter";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { accessInstalledTrashChoiceSignal } from "./corp-access-installed-trash-choice";
@@ -518,9 +520,29 @@ function visibleGripAmbushSignal(
       const server = input.playerView.servers.find(
         (entry) => entry.id === serverId,
       );
+      const pairedToll =
+        server &&
+        accessPreparation &&
+        accessPreparation.paymentCredits > 0 &&
+        deckTactic(input) === "access_traps" &&
+        server.root.every((c) => c.known && c.type === "upgrade") &&
+        server.root.some(
+          (c) =>
+            c.rezzed &&
+            !c.maintenance &&
+            c.definitionId !== undefined &&
+            planningCardByDefinitionId(
+              c.definitionId,
+            )?.engine.successfulRunFollowups?.some(
+              (e) =>
+                e.kind === "runner_pay_or_take_tags" &&
+                e.creditCost > 0 &&
+                e.tags > 0,
+            ),
+        );
       if (
         serverId !== "new_remote" &&
-        (!server || (!runProhibition && server.root.length > 0))
+        (!server || (!runProhibition && server.root.length > 0 && !pairedToll))
       )
         return [];
       const prohibitionValue = runProhibition
@@ -535,7 +557,9 @@ function visibleGripAmbushSignal(
           serverId,
           serverValue:
             prohibitionValue ??
-            (server ? ordinaryAmbushServerValue(input, server) : 80),
+            (server
+              ? ordinaryAmbushServerValue(input, server, !!pairedToll)
+              : 80),
         },
       ];
     })
@@ -570,10 +594,31 @@ function visibleGripAmbushSignal(
           accessPreparation.reservedScoreCredits
         : 0)
     : undefined;
+  // A later access payment competes with the funded central protection.
+  // Install/rez-only credits can cover setup, never the access payment.
+  const paidAccess = accessPreparation && accessPreparation.paymentCredits > 0;
+  const centralReserve = paidAccess
+    ? corpFundedCentralProtectionReserve(input, source.instanceId)
+    : 0;
+  const unavailableCredits =
+    paidAccess && selected
+      ? Math.max(
+          0,
+          (input.playerView.own.installRezOnlyCredits ?? 0) -
+            selected.creditCost -
+            accessPreparation.rezCredits,
+        )
+      : 0;
   const fundingGap =
     requiredCredits === undefined
       ? undefined
-      : Math.max(0, requiredCredits - input.playerView.own.credits);
+      : Math.max(
+          0,
+          requiredCredits +
+            centralReserve +
+            unavailableCredits -
+            input.playerView.own.credits,
+        );
   return {
     commitmentVersion: CORP_AMBUSH_COMMITMENT_VERSION,
     ambushId: `ambush:${source.instanceId}`,
@@ -695,6 +740,7 @@ function accessInstallPreparation(
 function ordinaryAmbushServerValue(
   input: AiDecisionInput,
   server: AiDecisionInput["playerView"]["servers"][number],
+  pairedToll: boolean,
 ): number {
   const view = input.playerView;
   const access = assessCorpScoreProtection({
@@ -718,7 +764,7 @@ function ordinaryAmbushServerValue(
   if (access.runnerAccessSuccessProbability.numerator === 0) return 60;
   const tax =
     view.opponent.credits - access.runnerCreditsRemainingOnBestAccessPath;
-  return 100 + Math.min(20, tax);
+  return 100 + Number(pairedToll) + Math.min(20, tax);
 }
 
 export function corpCandidateIsAmbushInstall(

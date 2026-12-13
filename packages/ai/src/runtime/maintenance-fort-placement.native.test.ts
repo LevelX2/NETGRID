@@ -1,0 +1,396 @@
+import { corpFortSupportRezPreparationSignals } from "../corp/defense/fort-support-rez-preparation";
+import { buildActionSemanticCandidates } from "../action-semantic-candidate";
+import { corpIceReservePreparationSignal } from "../corp/defense/ice-reserve";
+import { corpGenericDefensePriorityClass } from "../plans/corp-defense-funding-contract";
+import { afterEach, expect, it } from "vitest";
+import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
+import {
+  classicFormatProfile,
+  createDeckSnapshot,
+  type EditableDeck,
+} from "@netgrid/decks";
+import {
+  applyAction,
+  createGameAfterSetup,
+  hashState,
+  replayEvents,
+} from "@netgrid/engine";
+import {
+  apply,
+  applyChoice,
+  moveCorpCardCopyToHq,
+  moveCorpCardToArchives,
+  toRunnerTurnFromCorpMain,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { approachIceReserve } from "../../../engine/src/test-fixtures/ice-reserve-fixture";
+import { toSuccess } from "../../../../tests/maintenance-window/identification-please/fixture";
+import { RUNTIME_CARDS } from "../ai-hints";
+import {
+  standardDeck,
+  deckDefinition,
+} from "../simulation/last-call-at-rd.test-support";
+import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import type { GameState } from "@netgrid/shared";
+
+afterEach(resetResidentPlanPortfolioMemory);
+
+function snapshot(id: string) {
+  const d = standardDeckCatalogData.decks.find((d) => d.standardDeckId === id)!;
+  const profile = classicFormatProfile("revised_constructed");
+  return createDeckSnapshot(
+    {
+      ...d,
+      deckId: d.standardDeckId,
+      deckVersion: d.version,
+      createdAt: "2026-12-12",
+      updatedAt: "2026-12-12",
+      formatProfileId: profile.profileId,
+      formatProfileVersion: profile.version,
+    } as EditableDeck,
+    { profile, cardsById: RUNTIME_CARDS },
+    {
+      snapshotId: "simulation-test",
+      rulesBaselineId: profile.rulesBaselineIds[0]!,
+    },
+  );
+}
+
+const tollDeck = "standard_corp_zoll_oder_zunder";
+const reserveDeck = "standard_corp_noch_eine_tuer";
+function fixture(deck = tollDeck) {
+  const state = apply(
+    createGameAfterSetup({
+      seed: "fort-placement",
+      rulesFormatId: "revised_constructed",
+      corpDeck: deckDefinition(standardDeck(deck)),
+      runnerDeck: deckDefinition(
+        standardDeck("standard_runner_restwert_express"),
+      ),
+    }),
+    "corp",
+    (a) => a.type === "mandatory_draw",
+  );
+  state.corp.clicks = 1;
+  const builder = RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withCorpCredits(12);
+  return { state, builder };
+}
+function choose(state: GameState, deck = tollDeck) {
+  const input = buildAiDecisionInput(state, "corp", {
+    difficulty: "hard",
+    ownDeckSnapshot: snapshot(deck),
+  });
+  const decision = chooseAiAction(input);
+
+  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  const action = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    ...(decision.selectedChoices
+      ? { selectedChoices: decision.selectedChoices }
+      : {}),
+  });
+  if (!result.ok) throw Error(result.error.message);
+  return { action, next: result.state, decision, input };
+}
+
+it.each([
+  [1241, 12, "r1"],
+  [723, 12, "r1"],
+  [723, 4, "r1"],
+  [723, 3, "rd"],
+  [723, 2, "rd"],
+] as const)(
+  "places a toll with receiver %i and %i credits on %s",
+  (receiver, credits, serverId) => {
+    const { state, builder } = fixture();
+    builder
+      .withCorpCardInHq(725)
+      .withCorpRemoteRoot("r1", receiver)
+      .withCorpCredits(credits);
+    const { action, input } = choose(state);
+    expect(
+      input.legalActions
+        .filter((a) => a.type === "install_card")
+        .map((a) => a.payload?.serverId),
+    ).toEqual(expect.arrayContaining(["rd", "r1"]));
+    expect(action).toMatchObject({
+      type: "install_card",
+      payload: { serverId },
+    });
+  },
+);
+
+it.each([
+  ["acute", 1, "material", "hq"],
+  ["material", 0, "acute", "rd"],
+  ["terminal", 0, "acute", "hq"],
+  ["acute", 1, "terminal", "rd"],
+] as const)(
+  "directs the same funded toll to a decisive or recently breached central (%s, %i, %s)",
+  (hq, successful, rd, expected) => {
+    const { state, builder } = fixture();
+    builder
+      .withCorpCardInHq(725)
+      .withCorpCardInHq(1241)
+      .withCorpRemoteRoot("r1", 723);
+    const input = buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: snapshot(tollDeck),
+    });
+    const candidates = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "corp",
+      stateVersion: state.stateVersion,
+    });
+    const evidence = (
+      threat: "material" | "acute" | "terminal",
+      recent: number,
+    ) => ({
+      threat,
+      installedIceCount: 0,
+      expectedAgendaLoss: { numerator: 1, denominator: 2 },
+      expectedTrashableLoss: { numerator: 0, denominator: 1 },
+      accessibleCardCount: 1,
+      isMultiaccess: false,
+      recentRunOrAccessEvents: recent,
+      recentSuccessfulAccessRunnerTurns: recent,
+      serverBoundEffectIds: [],
+    });
+    const targets = corpFortSupportRezPreparationSignals(
+      input,
+      candidates,
+      [],
+      {
+        status: "known",
+        selectedServerId: expected === "hq" ? "rd" : "hq",
+        canonicalNearTieCandidateServerIds: [],
+        hqHold: { status: "ineligible" },
+        evidence: {
+          hq: evidence(hq, successful),
+          rd: evidence(rd, rd === "acute" ? 1 : 0),
+        },
+      },
+    );
+    expect(targets.map((s) => s.serverId)).toEqual([expected]);
+  },
+);
+
+it.each([true, false])(
+  "pairs the delivery only with an active toll (rezzed=%s)",
+  (rezzed) => {
+    const { state, builder } = fixture();
+    builder
+      .withCorpCardInHq(723)
+      .withCorpRemoteRoot("r1", 725, 0, { rezzed, faceup: rezzed });
+    const { action, next } = choose(state);
+    expect(action).toMatchObject({
+      type: "install_card",
+      payload: { serverId: rezzed ? "r1" : "new_remote" },
+    });
+    if (!rezzed) return;
+    const toll = toSuccess(
+      apply(
+        toRunnerTurnFromCorpMain(next),
+        "runner",
+        (a) => a.type === "start_run" && a.payload?.serverId === "r1",
+      ),
+    );
+    const paid = applyChoice(toll, "runner", "pay");
+    const first = apply(paid, "runner", (a) => a.type === "access_card");
+    expect(first.run?.accessedCardId).toBe(
+      state.corp.servers.find((s) => s.id === "r1")!.root[0],
+    );
+    const remaining = apply(first, "runner", (a) => a.type === "decline_trash");
+    const access = apply(remaining, "runner", (a) => a.type === "access_card");
+    const payment = choose(access);
+    expect(payment.decision.selectedChoices?.selectedOptionIds).toEqual([
+      "pay",
+    ]);
+    expect(payment.next.runner.grip).toHaveLength(
+      access.runner.grip.length - 3,
+    );
+    const replay = replayEvents(
+      state,
+      payment.next.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(payment.next));
+  },
+);
+
+it("spreads idle bays on overflow without claiming stocked ICE", () => {
+  const { state, builder } = fixture(reserveDeck);
+  builder.withCorpRemoteRoot("hq", 1229);
+  const spare = state.corp.rd.find(
+    (id) => state.cardInstances[id]!.definitionId === 1229,
+  )!;
+  state.corp.rd.splice(state.corp.rd.indexOf(spare), 1);
+  state.corp.hq.push(spare);
+  state.cardInstances[spare]!.zone = { side: "corp", zone: "hq" };
+  for (const id of [688, 688, 688, 688, 1243]) moveCorpCardCopyToHq(state, id);
+  expect(state.corp.hq).toHaveLength(6);
+  const { action } = choose(state, reserveDeck);
+  expect(action).toMatchObject({
+    type: "install_card",
+    payload: { serverId: "rd" },
+  });
+});
+
+it.each([8, 9])(
+  "compares the funded reserve with searching for ICE at %i credits",
+  (credits) => {
+    const { state, builder } = fixture(reserveDeck);
+    state.corp.clicks = 2;
+    builder
+      .withCorpCredits(credits)
+      .withCorpCardInHq(1229)
+      .withCorpRemoteRoot("r1", 1243);
+    const target = moveCorpCardToArchives(state, 703, false);
+    const { action, input, decision, next } = choose(state, reserveDeck);
+    expect(input.legalActions.some((a) => a.type === "draw_card")).toBe(true);
+    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+      selectedPlan: { moduleId: "corp.defend_servers" },
+      route: { actionId: action.actionId, stateVersion: state.stateVersion },
+    });
+    const candidates = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "corp",
+      stateVersion: state.stateVersion,
+    });
+    const placements = candidates.flatMap(
+      (c) => corpIceReservePreparationSignal(input, c, [], undefined) ?? [],
+    );
+    const remote = placements.find((p) => p.serverId === "r1")!;
+    expect(remote.installedAccessReceiver).toBe("agenda");
+    for (const id of ["hq", "rd"]) {
+      const central = placements.find((p) => p.serverId === id)!;
+      expect(corpGenericDefensePriorityClass([remote])).toBe(
+        corpGenericDefensePriorityClass([central]),
+      );
+      expect(remote.value).toBeGreaterThan(central.value);
+    }
+    // The same preparation is legal in both cases. Five credits fund the
+    // reserve through rez and four more are reserved by the score project.
+    if (credits === 8) {
+      expect(action.type).toBe("draw_card");
+      expect(next.corp.hq).toHaveLength(2);
+      return;
+    }
+    expect(action).toMatchObject({
+      type: "install_card",
+      payload: { serverId: "r1" },
+    });
+    const rez = choose(next, reserveDeck);
+    expect(rez.action).toMatchObject({
+      type: "rez_card",
+      source: action.source,
+    });
+    const stock = choose(rez.next, reserveDeck);
+    expect(stock.action).toMatchObject({
+      type: "trigger_ability",
+      source: action.source,
+      payload: { targetCardId: target },
+    });
+    expect(stock.next.corp.clicks).toBe(0);
+    expect(stock.next.cardInstances[target]!.iceReserve).toEqual({
+      sourceCardId: action.source,
+    });
+    // Controlled Runner attack. All Corp decisions use the full legal offer.
+    const window = approachIceReserve(stock.next, "r1");
+    const deploy = choose(window, reserveDeck);
+    expect(deploy.action.type).toBe("resolve_choice");
+    expect(deploy.next.corp.servers.find((s) => s.id === "r1")!.ice[0]).toBe(
+      target,
+    );
+    const active = choose(deploy.next, reserveDeck);
+    expect(active.action).toMatchObject({ type: "rez_ice", source: target });
+    expect(active.next.corp.credits).toBe(4);
+    const encounter = toSuccess(active.next);
+    expect(encounter.pendingChoice?.sourceCardInstanceId).toBe(target);
+    const boost = choose(encounter, reserveDeck);
+    expect(boost.action.type).toBe("resolve_choice");
+    const stopped = toSuccess(boost.next);
+    expect(stopped.run).toBeUndefined();
+    expect(stopped.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+      state.corp.servers.find((s) => s.id === "r1")!.root[0],
+    );
+    const replay = replayEvents(
+      state,
+      stopped.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(stopped));
+  },
+);
+
+it.each([710, 712])(
+  "rechecks the Runner's visible breaker %i on the next turn before replacing the search",
+  (breaker) => {
+    const { state, builder } = fixture(reserveDeck);
+    state.corp.clicks = 3;
+    state.runner.credits = 0;
+    builder
+      .withCorpCredits(9)
+      .withCorpCardInHq(1229)
+      .withCorpRemoteRoot("r1", 1243)
+      .withRunnerProgramInstalled(breaker);
+    const target = moveCorpCardToArchives(state, 703, false);
+    const first = choose(state, reserveDeck);
+    expect(
+      first.input.legalActions.some(
+        (a) => a.type === "install_card" && a.payload?.serverId === "r1",
+      ),
+    ).toBe(true);
+    expect(first.input.legalActions.some((a) => a.type === "draw_card")).toBe(
+      true,
+    );
+    if (breaker === 710) {
+      expect(first.action.type).toBe("draw_card");
+      expect(
+        first.decision.decisionDebug?.planFirstDecision?.selectedPlan
+          ?.evidenceCodes,
+      ).toContainEqual(
+        expect.stringContaining("score_plan_requires_effective_ice_draw"),
+      );
+      return;
+    }
+    expect(first.action).toMatchObject({
+      type: "install_card",
+      payload: { serverId: "r1" },
+    });
+    const rez = choose(first.next, reserveDeck);
+    expect(rez.action).toMatchObject({
+      type: "rez_card",
+      source: first.action.source,
+    });
+    const prepared = choose(rez.next, reserveDeck);
+    expect(prepared.action).toMatchObject({
+      type: "trigger_ability",
+      payload: { targetCardId: target },
+    });
+    expect(prepared.next.corp.clicks).toBe(1);
+  },
+);
+
+it("does not commit the last click when the reserve still needs preparation", () => {
+  const { state, builder } = fixture(reserveDeck);
+  builder.withCorpCardInHq(1229).withCorpRemoteRoot("r1", 1243);
+  moveCorpCardToArchives(state, 703, false);
+  const { action, input } = choose(state, reserveDeck);
+  expect(
+    input.legalActions.some(
+      (a) => a.type === "install_card" && a.payload?.serverId === "r1",
+    ),
+  ).toBe(true);
+  expect(action.type).not.toBe("install_card");
+});

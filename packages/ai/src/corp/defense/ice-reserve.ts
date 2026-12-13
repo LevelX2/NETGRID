@@ -1,5 +1,9 @@
+import { assessCorpScoreProtection } from "../../runtime/corp-score-protection-assessment";
+import { sameStructure } from "./current-encounter-strength-quote";
+import { scoreProtectionRunnerFacts } from "./score-protection-runner-facts";
 import { deckTactic } from "../../deck-tactics";
 import {
+  isRemoteServerId,
   CORP_FORT_RUN_ICE_RESERVE_KIND,
   readCorpSuccessfulRunInterventionSource,
   type AiDecisionInput,
@@ -9,7 +13,10 @@ import {
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { sanitizeCorpBoardRunProjection } from "../../actions/corp-board-run-projection";
-import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
+import type {
+  CorpGenericDefenseSignal,
+  CorpScoreProtectionDrawSignal,
+} from "../../plans/corp-defense-contracts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
@@ -126,10 +133,21 @@ export function currentIceReserveQuote(
   return q;
 }
 
+function prefersScoringFort(input: AiDecisionInput, serverId: string) {
+  return (
+    isRemoteServerId(serverId) &&
+    deckTactic(input) === "ice_reserve" &&
+    input.playerView.servers
+      .find((s) => s.id === serverId)
+      ?.root.some((c) => c.known && c.type === "agenda")
+  );
+}
+
 function payoff(
   input: AiDecisionInput,
   q: CorpIceReserveQuote,
   t: CorpIceReserveQuote["targets"][number],
+  cap = Infinity,
 ) {
   if (!t.complete) return 0;
   const store = q.context === "score_prepare";
@@ -142,7 +160,7 @@ function payoff(
       ? { before: -1, after: 0 }
       : store || q.context === "turn_install"
         ? "reserve_outer_layer"
-        : undefined,
+        : "reserve_inner_layer",
   );
   const expense = t.currentCredits + t.conditionalCredits;
   if (!benefit.known || expense > input.playerView.own.credits) return 0;
@@ -152,13 +170,104 @@ function payoff(
     store && t.currentCredits === 0 && q.currentClicks === 0
       ? benefit.gain / (1 + t.conditionalCredits)
       : Math.max(0, benefit.gain - expense * 10);
-  if (!net || deckTactic(input) !== "ice_reserve") return net;
-  // Only rank positive, affordable alternatives. No stock or protection is
-  // credited to the remote until the actual later window.
-  const scoringFort = input.playerView.servers
-    .find((s) => s.id === t.serverId)
-    ?.root.some((c) => c.known && c.type === "agenda");
-  return scoringFort ? net * 1.25 : net;
+  // Cap the measured gain before the preference, or two strong stops tie.
+  const bounded = Math.min(cap, net);
+  return net > 0 && prefersScoringFort(input, t.serverId)
+    ? bounded * 1.25
+    : bounded;
+}
+
+function preparationTarget(input: AiDecisionInput, q: CorpIceReserveQuote) {
+  const target = q.targets
+    .filter((t) => t.complete)
+    .sort(
+      (a, b) =>
+        payoff(input, q, b) - payoff(input, q, a) ||
+        a.targetId.localeCompare(b.targetId),
+    )[0];
+  if (!target?.complete || payoff(input, q, target) <= 0) return;
+  return target;
+}
+
+/** A funded reserve can replace an optional search only for the same
+ * installed agenda, with a known stop under the score project's horizon. */
+export function reserveMeetsScoreDrawObjective(
+  input: AiDecisionInput,
+  signal: CorpGenericDefenseSignal,
+  draw: CorpScoreProtectionDrawSignal,
+  projects: readonly CorpScoreProjectSignal[],
+) {
+  if (
+    signal.phase !== "prepare_access_protection" ||
+    signal.serverId !== draw.serverId ||
+    !isRemoteServerId(draw.serverId) ||
+    input.playerView.timingPoint !== "corp_action.main" ||
+    input.playerView.runnerNextTurnCreditClicks === undefined ||
+    draw.cleanupReplacementDraw
+  )
+    return false;
+  const project = projects.find((p) => p.projectId === draw.parentProjectId);
+  const need = project?.protectionNeed;
+  if (
+    !project?.agendaInstanceId ||
+    !need ||
+    need.parentProjectId !== draw.parentProjectId ||
+    need.needId !== draw.parentNeedId ||
+    need.observedAtStateVersion !== input.playerView.stateVersion ||
+    need.targetServerId !== draw.serverId ||
+    need.baseline.knowledge !== "known" ||
+    need.baseline.fundedProtection
+  )
+    return false;
+  const action = input.legalActions.find(
+    (a) => a.actionId === signal.actionIds?.[0],
+  );
+  const q = action && currentIceReserveQuote(input, action);
+  if (
+    !q ||
+    q.actionId !== action?.actionId ||
+    q.sourceId !== signal.sourceCardInstanceId ||
+    q.serverId !== draw.serverId ||
+    q.installWindow !== "before_successful_run_finalizes_on_this_fort" ||
+    !["install", "rez", "prepare"].includes(q.context)
+  )
+    return false;
+  const t = preparationTarget(input, q);
+  if (
+    !t ||
+    t.serverId !== draw.serverId ||
+    q.currentClicks +
+      t.conditionalActions +
+      need.scoreReserve.hardClickReserve >
+      input.playerView.own.clicks ||
+    t.currentCredits +
+      t.conditionalCredits +
+      need.baseline.totalScoreReserveCredits >
+      input.playerView.own.credits ||
+    !sameStructure(t.before.runnerRig, t.after.runnerRig)
+  )
+    return false;
+  const fort = t.after.servers.find((s) => s.id === draw.serverId);
+  if (
+    !fort ||
+    !fort.root.some(
+      (c) =>
+        c.known &&
+        c.type === "agenda" &&
+        c.instanceId === project.agendaInstanceId,
+    )
+  )
+    return false;
+  const after = assessCorpScoreProtection({
+    ...scoreProtectionRunnerFacts(input),
+    runnerRig: t.after.runnerRig,
+    serverRoot: fort.root,
+    // No unquoted rez of existing outer ICE.
+    serverIce: fort.ice.filter((c) => c.rezzed),
+    maximumRunnerAccessSuccessProbability:
+      need.objective.maximumRunnerAccessSuccessProbability,
+  });
+  return after.knowledge === "known" && after.protectsScore;
 }
 
 /** Resources and defensive value belong to Defense, including funded refusal. */
@@ -174,14 +283,8 @@ export function corpIceReservePreparationSignal(
   const q = currentIceReserveQuote(input, action);
   if (!q || ["resolve", "score_prepare", "turn_install"].includes(q.context))
     return;
-  const target = q.targets
-    .filter((t) => t.complete)
-    .sort(
-      (a, b) =>
-        payoff(input, q, b) - payoff(input, q, a) ||
-        a.targetId.localeCompare(b.targetId),
-    )[0];
-  if (!target?.complete || payoff(input, q, target) <= 0) return;
+  const target = preparationTarget(input, q);
+  if (!target) return;
   const expense = target.currentCredits + target.conditionalCredits;
   if (
     !corpCardRoutePreservesScoreReserve(
@@ -210,7 +313,10 @@ export function corpIceReservePreparationSignal(
     sourceDefinitionIds: [q.sourceDefinitionId],
     actionIds: [action.actionId],
     urgent: !!input.playerView.run,
-    value: 250 + Math.min(250, payoff(input, q, target)),
+    ...(q.context === "install" && prefersScoringFort(input, target.serverId)
+      ? { installedAccessReceiver: "agenda" as const }
+      : {}),
+    value: 250 + payoff(input, q, target, 250),
     evidenceCode: `corp_ice_reserve_conditional_${q.context}:target:${target.targetId}:credits:${expense}`,
   };
 }

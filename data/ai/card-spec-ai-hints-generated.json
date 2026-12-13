@@ -57421,15 +57421,31 @@
     {
       "cardId": 723,
       "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:e49ec46b0798894f",
-      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:f255f3c681027032",
       "hint": {
         "cardId": 723,
         "side": "corp",
         "cardType": "asset",
         "aiSupportStatus": "ai_supported",
         "roles": ["draw", "asset", "ambush", "net_damage", "hidden_zone"],
-        "planRoles": [],
+        "planRoles": ["remote_asset_trap"],
         "valueHints": { "damage": 3 },
+        "strategyAnchors": ["corp.ambush_bluff"],
+        "lineSupport": ["corp.ambush_bluff"],
+        "strategySupportPairs": [
+          {
+            "strategyId": "corp.ambush_bluff",
+            "role": "punish_payoff",
+            "roleDetail": "access_net_damage_payoff",
+            "evidence": [
+              "access.corp_net_damage_ambush",
+              "access.punish",
+              "remote.ambush"
+            ],
+            "confidence": "high",
+            "rationale": "An installed shipment threatens paid net damage on access. Using its draw ability consumes the concealed threat."
+          }
+        ],
         "actionCapabilitySemantics": [
           {
             "capabilityKey": "abilities_activated_corp_main_draw_cards",
@@ -57515,7 +57531,8 @@
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,
-          "strategyCovered": false
+          "strategyCovered": true,
+          "confidence": "high"
         },
         "scenarioRefs": [
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
