@@ -120,8 +120,9 @@ export function imperialGuardStudy() {
     ]);
     const install =
       cases.get(55)!.memory.residentPlanPortfolio!.turnPlanCommitment!;
+    expect(install.predecessorCommitmentId).toBeUndefined();
+    expect(install.commitmentId).not.toBe(gain.commitmentId);
     expect(install).toMatchObject({
-      predecessorCommitmentId: gain.commitmentId,
       sequenceRootPlanInstanceId: gain.sequenceRootPlanInstanceId,
       phases: [
         {

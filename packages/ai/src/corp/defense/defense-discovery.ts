@@ -62,6 +62,7 @@ import {
 } from "./corp-central-defense-facts-adapter";
 import {
   corpGlobalDefenseInstallRoute,
+  centralPairBudget,
   corpQualitativeIceStagingSignal,
 } from "./corp-defense-domain-signals";
 import { corpRemoteHasBoundedStagedIce } from "./corp-defense-layer-certification";
@@ -791,6 +792,15 @@ export function buildCorpDefenseNeeds({
                 project.conversion?.runnerStealIsMatchpoint === true,
             );
           if (unfundedOrdinaryCentralStaging) return [];
+          const centralPair =
+            centralPressure === "material" && !boundRemoteProtectionParent
+              ? centralPairBudget(
+                  input,
+                  serverId,
+                  centralDefenseAllocation,
+                  route,
+                )
+              : undefined;
           const terminalCentralInstallIsImmediatelyRelevant =
             centralPressure === "terminal" &&
             (route.progressKind === "engine_certified_access" ||
@@ -833,6 +843,7 @@ export function buildCorpDefenseNeeds({
                 route.progressKind === "staged_central_defense" &&
                 route.rezFundingGap > 0 &&
                 corpVisibleHandHasActionIceRezSupport(input),
+              ...(centralPair ? { centralPair } : {}),
               installRoute: route,
               value:
                 route.progressKind === "engine_certified_access"

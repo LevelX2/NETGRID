@@ -77,6 +77,14 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
   iceInstallCostSupportActionId?: string;
   rezWindowVerdict?: "productive" | "nonproductive" | "open";
   blocksCurrentTerminalSteal?: true;
+  centralPair?: Readonly<{
+    fort: "rd" | "hq";
+    ice: string;
+    credits: number;
+    target: number;
+    gap: number;
+    stateVersion: number;
+  }>;
   installRoute?: Readonly<{
     disposition: "productive" | "funding_only";
     progressKind?:
