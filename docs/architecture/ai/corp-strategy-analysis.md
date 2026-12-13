@@ -774,6 +774,127 @@ zehn Credits zu blockieren. Der [Test](../../../packages/ai/src/simulation/corp-
 prüft Bindung, Klickgrenze, Mehrfachzugriff und Rez-Schwelle an C1.
 Die weiteren Verläufe sind lokale technische Gegenproben.
 
+#### Planbindung und letzter sicherer Klick
+
+**C2/3–5 im technischen Start.** Die Corp hat fünf Credits und drei
+Klicks. Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-discovery.ts)
+kennt bereits in 3 einen finanzierbaren Endlosen Korridor vor HQ.
+Sie gibt zunächst nur den Kristallwall vor F&E als nächsten Schritt an
+die Zugplanung. F&E hat in allen drei Fenstern die Einstufung
+`material`, HQ hat `none`. Die zweite Zentrale erhält trotzdem P3,
+weil ihr erster Schutz fehlt und die bevorzugte Zentrale noch kein
+gerezztes ICE hat. Das folgt aus der abgeleiteten Schutzpriorität
+`boundedFallbackCoveragePressure` und dem [Rang des Verteidigungsauftrags](../../../packages/ai/src/plans/corp-defense-funding-contract.ts).
+Es ist keine neu aufgetretene Bedrohung in HQ.
+
+Die erste Bindung enthält zwei Phasen. Der Kristallwall vor F&E ist
+festgelegt, danach die Effizienzexperten. Die Operation ist ein
+eigenständiges Wirtschaftsangebot P4 ohne übergeordneten Geldbedarf.
+Ihr Ertrag genügt später für beide ICE. Eine ausdrückliche Reservierung
+für beide lässt sich daraus nicht ableiten. Erst in 5 bindet ein
+Nachfolger den Einbau vor HQ.
+
+| Index | Mit laufender Bindung | Nur in 4 neu gewählt |
+| --- | --- | --- |
+| 3 | Kristallwall vor F&E, fünf Credits | Gleich |
+| 4 | Effizienzexperten, acht Credits | Endloser Korridor vor HQ, fünf Credits |
+| 5 | Endloser Korridor vor HQ, acht Credits | Effizienzexperten, acht Credits |
+| 7–12 | Erst F&E, dann HQ angegriffen. Beide ICE für je vier Credits gerezzt, kein Zugriff. | Gleich |
+
+Beide Installationen kosten je einen Klick und null Credits. Für die
+Gegenprobe wurden nur die Zugbindung und die zugehörige
+Ausführungsfreigabe vor Schritt 4 aus dem lokalen Testgedächtnis
+genommen. Die übrigen Planinstanzen bleiben erhalten. Ab dem Ergebnis
+von 5 bis einschließlich 12 sind die Zustandshashes identisch. Die
+Suchpräferenz für P3 vor P4 begründet hier keinen strategischen
+Gewinn durch einen Wechsel. Bei 6 meldet die Laufzeit in beiden Wegen
+`commitment_contract_invalid` und entscheidet über den Zugabschluss
+neu. Dieses Signal liegt nach der strittigen Entscheidung.
+
+**Neue Information aus einer echten Aktion.** In einer vorbereiteten
+Stellung hat der Runner vier Punkte. Als kontrollierte Abweichung
+zieht die Corp in 4 eine Karte, statt die gebundene Operation zu spielen.
+Mit der Agenda *Priorisierte Anforderung* kommen drei mögliche Punkte nach HQ.
+Die Einstufung von HQ steigt von `none` auf `terminal`. Mit dem letzten
+Klick installiert die KI den Endlosen Korridor vor HQ und kann ihn beim
+vorgegebenen Run für vier Credits rezzen. Nimmt sie stattdessen Geld,
+kommt der Runner zum Zugriff. Ob er die Agenda findet, ist vorab offen.
+Beim Ziehen einer Operation bleibt der Verteidigungsauftrag bei F&E.
+Die Neuplanung folgt in beiden Fällen aus der abweichenden
+Aktion (`material_outcome_deviation`). Der jeweilige Karteninhalt
+entscheidet über das Ziel der neuen Planung.
+
+**Unveränderte Geldaktion bei verändertem Schutzbedarf.** Ein getrennter
+Belastungstest behält die Bindung an die Effizienzexperten bei. Der
+Test setzt vor der ersten Entscheidung zwei oder drei verfügbare Klicks.
+Nach dem ersten Einbau variiert er kontrolliert die sichtbare Punktzahl
+des Runners und den Bestand an ICE vor F&E. Der Verlust des Kristallwalls
+und die Punkteänderung sind konstruierte Zustände. Sie sind keine
+Kartenfolge im Original. Die Engine liefert für die Geldaktion in allen
+diesen Fällen dieselbe legale Aktion. Der Runner hat im Vergleich vier
+Punkte und kann mit einem geeigneten Agendazugriff gewinnen.
+
+| Lage vor dem Geldschritt | Wenn die Bindung bleibt | Bei erneuter Auswahl |
+| --- | --- | --- |
+| Zwei Klicks, F&E offen, fünf Credits | Geld, Korridor, Rez. Vier Credits übrig. | Korridor, Geld, Rez. Ab dem zweiten Schritt identischer Zustand. |
+| Ein Klick, Kristallwall vorhanden, fünf Credits | Geld, Rez des Kristallwalls. Vier Credits übrig. | Zweite Schicht für einen Credit, Rez des Korridors. Null Credits übrig. Beide Wege stoppen den Run. |
+| Ein Klick, F&E offen, fünf Credits | Geld, acht Credits, kein ICE vor F&E. Der Runner greift zu und gewinnt im geprüften Verlauf. | Korridor, Rez, ein Credit übrig. Kein Zugriff. |
+| Ein Klick, F&E offen, drei Credits | Geld. Kein Schutz vor dem Run. | Auch der neue P2-Geldauftrag schafft keine rechtzeitige Abwehr. |
+
+Der Angriff auf F&E wurde zum Vergleich vorgegeben. Im entscheidenden
+Fall wählte ihn der Runner zusätzlich in beiden frei gespielten
+Varianten selbst. Der Vergleich hält auch, wenn der Runner die vier
+Punkte bereits vor dem Einbau hatte und nur der Schutz entfällt.
+Ein Tausch der verdeckten obersten Karte gegen eine Operation lässt
+die Corp-Sicht und die Entscheidung im kritischen Fenster unverändert.
+Der Zugriff bleibt möglich, der sofortige Sieg entfällt. Maßgeblich
+ist die erkennbare Gefahr vor der Entscheidung.
+
+**Warum die Suche allein nicht genügt.** Beim Übergang zur gebundenen
+Wirtschaftsphase erkennt die [Zugplanung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts)
+den höherrangigen Konkurrenten und öffnet die vollständige Suche.
+Diese wählt im kritischen Fall die P2-Verteidigung. Danach bestätigt
+`resolveSearchedTurnPlannerCutover` die weiterhin ausführbare P4-Aktion
+aus der Bindung. Der Vergleich auf `urgent_interrupt` in
+`resumePlanInternalContinuation` greift an einer anderen Grenze, wenn
+der bestehende Plan einen neuen Abschnitt wählen muss. Ein bereits
+festgelegter Folgeschritt erreicht diese Prüfung hier nicht.
+`isNewUrgentInterrupt` vergleicht allein Rangklassen. Ob der Bedarf
+neu ist und wann die letzte wirksame Antwort verfällt, wird damit
+nicht geprüft. Der [Pflichtnachweis](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+der ursprünglichen Folge enthält hier nur `priority-band:P3`.
+Er benennt weder das geschützte Fort noch die späteste Reaktion.
+
+Eine zusätzliche Kontrolle mit einer offenen Agenda im Archiv und
+eine mit sofort erreichbarem eigenem Sieg führen zu rechtzeitiger
+Neuplanung. Hier bekommt die Operation eine [Risikoprojektion](../../../packages/ai/src/runtime/corp-agenda-risk-quote-input.ts)
+und die [Prüfung der gebundenen Aktion](../../../packages/ai/src/plans/turn-plan-commitment.ts)
+meldet `material_choice_drift`. Diese Beispiele belegen keinen
+allgemeinen Schutz vor einer verpassten Frist.
+
+**Folgerung für die Metaebene.** Die Fachmodule sollen Ziel, konkrete
+Wirkung, Kosten, Frist und Alternativen liefern. Vor jeder Ausführung
+muss der bestehende Zugplaner die gebundene Restfolge mit der besten
+rechtzeitig ausführbaren Antwort auf dieselbe Pflicht vergleichen.
+
+- **Festhalten**, wenn die Zusage gültig bleibt und fälliger Schutz
+  bereits besteht oder nach dem Schritt rechtzeitig finanzierbar und
+  ausführbar bleibt. Ein neuer erster Platz in der Suche allein reicht
+  für eine Unterbrechung nicht aus.
+- **Neu planen**, wenn die tatsächliche Ausführung abweicht, die
+  gebundene Route oder ihre Zusage entfällt oder der nächste Schritt
+  die letzte belegte Antwort auf eine fällige Pflicht verbraucht.
+  Betroffenes Ziel, Auslöser, Restkosten und Frist mitführen.
+- **Ungedeckte Pflicht ausweisen**, wenn keine geprüfte Folge reicht.
+  Ein höherer Rang, ein Geldgewinn oder ein unfinanzierter Einbau
+  belegt für sich keine Rettung.
+
+Der [Vergleich](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
+mit [kontrollierten Fortsetzungen](../../../packages/ai/src/simulation/corp-plan-binding.test-support.ts)
+beschreibt das heutige Verhalten einschließlich des Fehlfalls. Die
+Bedingungen für den Planwechsel sind ein Vorschlag für die bestehende
+Zugplanung. Die Gegenprobe ändert keine produktive Entscheidung.
+
 #### Gründe der Ausschlüsse
 
 Für die vier technischen Starts aus 2c ließen sich alle 126 zuvor

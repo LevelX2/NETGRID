@@ -6,6 +6,7 @@ import { corpAllocationRequests } from "./corp-allocation-requests";
 import { corpPlanOffers } from "./corp-plan-offers";
 import { traceCorpCreditUses } from "./corp-credit-uses";
 import { imperialGuardStudy } from "./corp-imperial-guard.test-support";
+import { openingLine } from "./corp-plan-binding.test-support";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { RUNTIME_CARDS } from "../ai-hints";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
@@ -99,9 +100,10 @@ describe("private strategic Corp observation", () => {
         actionIndices: Array.from({ length: config.maxActions }, (_, i) => i),
         capture(frame) {
           if (
-            frame.side === "corp" &&
-            frame.input.playerView.timingPoint === "corp_action.main" &&
-            !frame.input.playerView.pendingChoice
+            (frame.side === "runner" && frame.actionIndex === 7) ||
+            (frame.side === "corp" &&
+              frame.input.playerView.timingPoint === "corp_action.main" &&
+              !frame.input.playerView.pendingChoice)
           )
             cases.set(frame.actionIndex, {
               frame,
@@ -318,6 +320,123 @@ describe("private strategic Corp observation", () => {
       ),
     ).toBe(true);
     expect(next.comparison!.winner.module).toBe("corp.score_agenda");
+  });
+
+  describe("C2 turn binding", () => {
+    function compare(scenario: Parameters<typeof openingLine>[2]) {
+      const held = openingLine(cases.get(3)!, cases.get(7)!, scenario);
+      const fresh = openingLine(cases.get(3)!, cases.get(7)!, scenario, true);
+      expect(held.atFour.view).toEqual(fresh.atFour.view);
+      return { held, fresh };
+    }
+
+    it("finishes both defenses on time in either order despite the P3/P4 disagreement", () => {
+      const { held, fresh } = compare("original");
+      expect(held.rows.map((x) => x.hash)).toEqual(
+        reference.actionSequence.slice(3, 13).map((x) => x.stateHashAfter),
+      );
+      const [first, operation, hq] = held.rows;
+      expect(first!.fort).toBe("rd");
+      expect(first!.domain!.resources.services).toContainEqual(
+        expect.objectContaining({
+          fort: "hq",
+          actions: [operation!.searched!.actionId],
+        }),
+      );
+      expect(operation!.searched).toMatchObject({
+        priority: "P3",
+        plan: first!.applied!.plan,
+      });
+      expect(operation!.applied).toMatchObject({
+        priority: "P4",
+        module: "corp.economy",
+        parent: null,
+      });
+      expect(operation!.resolution).toMatchObject({ continuation: true });
+      expect(operation!.domain!.binding.current).toBe(
+        first!.domain!.binding.current,
+      );
+      expect(hq!.domain!.binding.predecessor).toBe(
+        operation!.domain!.binding.current,
+      );
+      expect(operation!.action).toBe("play_operation");
+      expect(hq!.fort).toBe("hq");
+      expect(fresh.atFour.fort).toBe("hq");
+      expect(fresh.rows[2]!.action).toBe("play_operation");
+      expect(fresh.rows.slice(2).map((x) => x.hash)).toEqual(
+        held.rows.slice(2).map((x) => x.hash),
+      );
+      expect(
+        held.rows.filter((x) => x.action === "rez_ice").map((x) => x.credits),
+      ).toEqual([4, 0]);
+      expect(held.rows.some((x) => x.action === "access_card")).toBe(false);
+    });
+
+    it("recognizes terminal HQ exposure after a legal draw replaces the planned operation", () => {
+      const { rows } = openingLine(cases.get(3)!, cases.get(7)!, "draw");
+      expect(rows[0]!.domain!.central.hq?.threat).toBe("none");
+      expect(rows[1]!.action).toBe("draw_card");
+      expect(rows[2]).toMatchObject({
+        action: "install_card",
+        fort: "hq",
+        applied: { priority: "P2" },
+        domain: { central: { target: "hq", hq: { threat: "terminal" } } },
+        resolution: {
+          continuation: false,
+          replan: "material_outcome_deviation",
+        },
+      });
+    });
+
+    // Phase 2d.4 observation. This records the current defect at a bound
+    // phase change. The desired protection is demonstrated by the paired line.
+    it("reproduces a missed P2 defense only when the last click is bound and R&D is open", () => {
+      const { held, fresh } = compare("last_click");
+      expect(held.rows[0]!.applied!.priority).toBe("P3");
+      expect(held.atFour.domain!.central.rd).toMatchObject({
+        threat: "terminal",
+        ice: 0,
+      });
+      expect(held.atFour.searched!.priority).toBe("P2");
+      expect(held.atFour.applied!.priority).toBe("P4");
+      expect(held.atFour.resolution).toMatchObject({ continuation: true });
+      expect(held.rows.map((x) => x.action)).toEqual([
+        "install_card",
+        "play_operation",
+        "end_turn",
+        "start_run",
+        "access_card",
+        "steal_agenda",
+      ]);
+      expect(held.winner).toBe("runner");
+      expect(fresh.atFour.applied!.actionId).toBe(
+        held.atFour.searched!.actionId,
+      );
+      expect(fresh.atFour.fort).toBe("rd");
+      expect(fresh.rows.map((x) => x.action)).toEqual([
+        "install_card",
+        "install_card",
+        "end_turn",
+        "start_run",
+        "rez_ice",
+        "continue_run",
+      ]);
+      expect(fresh.rows.at(-1)!.credits).toBe(1);
+      expect(fresh.winner).toBeFalsy();
+      const other = openingLine(cases.get(3)!, cases.get(7)!, "other_top");
+      expect(other.atFour.view).toEqual(held.atFour.view);
+      expect(other.atFour.applied).toEqual(held.atFour.applied);
+      expect(other.rows.some((x) => x.action === "access_card")).toBe(true);
+      expect(other.winner).toBeFalsy();
+      for (const scenario of ["covered", "time_left"] as const) {
+        const safe = openingLine(cases.get(3)!, cases.get(7)!, scenario);
+        expect(safe.atFour.searched!.priority).toBe("P2");
+        expect(safe.atFour.action).toBe("play_operation");
+        expect(safe.rows.some((x) => x.action === "rez_ice")).toBe(true);
+        expect(safe.rows.some((x) => x.action === "access_card")).toBe(false);
+        expect(safe.rows.at(-1)!.credits).toBe(4);
+      }
+    });
   });
 
   function vary(

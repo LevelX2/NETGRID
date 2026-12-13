@@ -54,7 +54,10 @@ Die [Auswertung der Geldaktionen](corp-strategy-analysis.md#ein-geldklick-mit-me
 trennt den gewählten Zweck von der späteren Ausgabe. Bei der
 [Imperialen Garde](corp-strategy-analysis.md#imperiale-garde-vor-hq-oder-fe)
 erklärt die Klickgrenze den Wechsel vom Geldbedarf für HQ zum Einbau
-vor F&E. Diese Prüfungen in 2d.4 ändern die Spielweise der KI nicht.
+vor F&E. Die [Gegenprobe zur Planbindung](corp-strategy-analysis.md#planbindung-und-letzter-sicherer-klick)
+ist abgeschlossen. Der Planer kann im konstruierten Notfall trotz
+gefundener Abwehr den letzten Klick für eine gebundene Geldaktion
+verbrauchen. Die Prüfungen in 2d.4 ändern die Spielweise der KI nicht.
 Die neue Messung steht bei 0 von 40
 Starts. Vor einer Verhaltensänderung die Reichweite der Schnittstelle
 an der unveränderten Referenz ermitteln. Die bisherigen acht Partien und
@@ -592,13 +595,29 @@ als Beispiel für konkurrierende Ausgaben verwenden. Ein freier Handplatz,
 ein möglicher Aufschub des Angriffs und finanzierter Schutz sind
 verschiedene Ergebnisse.
 
-**Nächste Probe.** Die bestätigte Fortsetzung in C2/3–5 und einen neuen
-dringenden Bedarf getrennt als Gegenproben heranziehen. Klicks, Geld, befristete Mittel,
-Plätze, ICE-Kopien und spätere Rezreserven entlang jeder Folge nur einmal
-verwenden. Nach jedem Schritt Kosten und Wirkung neu belegen. Die Reaktion
-des Runners auf das verbleibende Ziel einbeziehen. Weitere Prüfungen zu Ziehen,
-Bluff, Viren und Bestrafung als eigene Aufgaben auswerten. Das erste
-Z/W-Wertepaar ordnet keine beliebige Menge von Plänen.
+**Planbindung.** In C2/3–5 brauchen beide Reihenfolgen drei Klicks.
+Beide finanzieren den Schutz vor F&E und HQ. Eine erneute Wahl bei
+unveränderter Lage bringt hier keinen Vorteil. Bei offenem F&E und
+möglichem Spielverlust entscheidet im Belastungstest der letzte
+verfügbare Klick. Zwei Klicks reichen für Geld und Installation, einer
+nur für die sofortige Installation. Auch dann muss der Rez bezahlbar
+sein. Ein vorhandener wirksamer Schutz kann die Pflicht bereits erfüllen.
+
+**Nächster Schritt.** Für den Übergang in eine gebundene Folgephase
+die fällige Pflicht mit Ziel, letzter wirksamer Aktion, verbleibenden
+Klicks und nötiger Reserve abgleichen. Die bestehende Zugplanung soll
+vor der Bestätigung erkennen, was die Bindung noch rechtzeitig leistet.
+Die Fälle mit Zeitreserve, wirksamem Bestandsschutz, verpasster Frist
+und unzureichendem Geld als getrennte Abnahmekriterien verwenden.
+
+Die vier Kernmodule sollen die fachlich verschiedenen Wege mit
+Kosten und belegter Wirkung vor ihrer lokalen Auswahl anbieten.
+Die gemeinsame Zugplanung prüft zuerst die Pflichten und kombiniert die
+verbleibenden Wege. Nur freie Alternativen gehen in die deterministische
+Bewertung und später gegebenenfalls an das Modell. Die Ausführung bleibt
+beim Fachmodul. Das erste Z/W-Wertepaar ordnet noch keine beliebige
+Menge von Plänen. Weitere Prüfungen zu Ziehen, Bluff, Viren und
+Bestrafung bleiben eigene Aufgaben.
 
 #### 2d.5. Auftrag und Ausführung
 
@@ -975,6 +994,10 @@ aus Runner-Sicht neu entworfen werden.
   `data/local/learned-evaluation/phase-2d4-corp-imperiale-garde-20261213/Stand.md`
   mit den Klick- und Preiskontrollen in `probe.json` und dem späteren
   F&E-Run samt Gegenproben in `kontrolle.json`.
+- **Planbindung in 2d.4** unter
+  `data/local/learned-evaluation/phase-2d4-corp-planbindung-20261213/Stand.md`
+  mit dem Vergleich der 29 technischen Verläufe in `befund.json` und
+  der Wiederholungsprüfung in `vergleich.json`.
 - **Vor dem Neustart** die Prüfsummen des lokalen Versuchsplans
   und den festgehaltenen Messstand prüfen. Die Kontrollen aus Schritt 1
   bleiben außerhalb der Pilot- und Prüfbestände.
