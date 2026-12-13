@@ -29,6 +29,7 @@ import {
 import { cardDefinitionIdValue } from "../card-definition-id";
 import {
   chronicleEffectVisibility,
+  isSelfStrengthChange,
   accessEffectDamageChronicleItem,
   accessAmbushTrashInstalledChronicleItem,
   redactedAccessAmbushCounterChronicleItem,
@@ -325,6 +326,13 @@ export function formatChronicleEffect(
       )
         throw new Error("chronicle_icebreaker_strength_change_incomplete");
       category = "run";
+      if (isSelfStrengthChange(effect)) {
+        title =
+          amount > 0
+            ? `${cardTitle} erhält +${amount} Stärke`
+            : `${cardTitle} verliert ihren Stärkebonus (−${Math.abs(amount)})`;
+        break;
+      }
       title =
         amount > 0
           ? `Stärkebeitrag von ${sourceTitle} für ${cardTitle}: +${amount}`

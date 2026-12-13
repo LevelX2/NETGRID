@@ -36,6 +36,16 @@ import { displayServerLabel } from "./locations";
 import { cardDefinitionIdValue } from "../card-definition-id";
 import { isPattelAccessCounterType, counterLabel } from "./counters";
 
+export function isSelfStrengthChange(
+  effect: PublicResolvedGameEffect,
+): boolean {
+  return (
+    effect.kind === "icebreaker_strength_change" &&
+    !!effect.sourceCardInstanceId &&
+    effect.sourceCardInstanceId === effect.targetCardInstanceId
+  );
+}
+
 export function resolvedSubroutineOutcomeText(
   subroutineType: string | undefined,
   amount: number,

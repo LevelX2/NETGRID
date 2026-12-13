@@ -2550,6 +2550,8 @@
     },
     "effect": {
       "serverRunProhibitedUntilTurnEnd": "{source}: Bis Zugende sind keine neuen Runs auf {server} erlaubt. Der laufende Run geht weiter.",
+      "icebreakerSelfStrengthAdded": "{card} erhält +{amount} Stärke.",
+      "icebreakerSelfStrengthEnded": "{card} verliert ihren Stärkebonus (−{amount}).",
       "icebreakerStrengthAdded": "Stärkebeitrag von {source} für {card}: +{amount}.",
       "icebreakerStrengthEnded": "Stärkebeitrag von {source} für {card} endet (−{amount}).",
       "redacted": "Ein verdeckter Effekt wurde aufgelöst.",

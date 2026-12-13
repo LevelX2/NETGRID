@@ -1075,11 +1075,11 @@ When Recovery Thread leaves play, put its remaining spare part into your heap.
 
 **Programm – ICE-Brecher** · Installation 4 · MU 1 · Stärke 2 · Common · [ID 1225](../../packages/cards/src/specs/maintenance-window/mw_r62_spindle-s-2.card-spec.ts)
 
-**DE** Solange du in diesem Zug Hardware installiert hast, hat Spindel S-2 +2 Stärke.<br>
+**DE** Hast du in diesem Zug mindestens 1 Hardwarekarte installiert, hat Spindel S-2 bis Zugende +2 Stärke.<br>
 1 Credit: Brich 1 Code-Tor-Subroutine.<br>
 1 Credit: +1 Stärke für diese Begegnung.
 
-**EN** While you have installed hardware this turn, Spindle S-2 has +2 strength.<br>
+**EN** If you have installed at least 1 piece of hardware this turn, Spindle S-2 has +2 strength until the end of the turn.<br>
 1 credit: Break 1 code gate subroutine.<br>
 1 credit: +1 strength for this encounter.
 
