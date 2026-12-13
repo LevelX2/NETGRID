@@ -104,7 +104,10 @@ function render(
             <LegalActionsPanel
               cardPreview={{
                 cardDetailsById: {},
-                cardDetailRequests: { failedDetailIds: new Set(), requestCardDetail: () => {} },
+                cardDetailRequests: {
+                  failedDetailIds: new Set(),
+                  requestCardDetail: () => {},
+                },
                 displayMode: "placeholder",
                 onFocusCard: () => {},
               }}
@@ -158,10 +161,19 @@ it.each(["de", "en", "fr"] as const)(
         const label = (props: { displayLabel?: string; label: string }) =>
           props.displayLabel ?? props.label;
         expect(new Set(rendered.map(label)).size).toBe(2);
-        expect(label(rendered[0]!)).toContain("+1");
-        expect(label(rendered[1]!)).toContain("+2");
-        expect(label(rendered[1]!)).toContain(cards("en")[CARD]!.title);
+        expect(rendered.map(label)).toEqual([
+          `${verbs[locale]} +1`,
+          `${verbs[locale]} +2\n${cards("en")[CARD]!.title}`,
+        ]);
+        expect(rendered[0]!.tooltipLabel).toMatch(
+          /1 (Entwicklungsmarker|advancement counter|marqueur de développement)/,
+        );
+        expect(rendered[1]!.tooltipLabel).toMatch(
+          /2 (Entwicklungsmarker|advancement counters|marqueurs de développement)/,
+        );
+        expect(rendered[1]!.tooltipLabel).toContain(cards("en")[CARD]!.title);
         for (const props of rendered) {
+          expect(props.label).toBe(props.tooltipLabel);
           expect(label(props)).toContain(verbs[locale]);
           expect(label(props)).not.toContain(cards(locale)[ON_CALL]!.title);
           expect(label(props)).toBe(
@@ -268,6 +280,11 @@ it("keeps independent copies distinguishable by position", () => {
     .filter((props) => props.action.type === "advance_card");
   expect(rendered).toHaveLength(4);
   expect(new Set(rendered.map((props) => props.displayLabel)).size).toBe(4);
+  const both = rendered.find(
+    ({ action }) => action.payload.normalAdvanceCounterAmount === 3,
+  )!;
+  expect(both.displayLabel).toMatch(/^Entwickeln \+3\nLine Nine #\d+, #\d+$/);
+  expect(both.tooltipLabel.match(/Position \d+/g)).toHaveLength(2);
 });
 
 it.each([1, 2])(

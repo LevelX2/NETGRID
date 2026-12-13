@@ -313,10 +313,7 @@ import {
   OpponentPanel,
   PlayerPanel,
 } from "../features/game-board/SideStatusPanels";
-import {
-  ActionPanelDockPlaceholder,
-  PriorityWindowHoldToggle,
-} from "../features/actions/ActionControls";
+import { PlayerWindowControls } from "../features/actions/ActionControls";
 import {
   LegalActionsPanel,
   TurnActionSummary,
@@ -4405,9 +4402,19 @@ export default function Page() {
         onAction={submitAction}
       />
     ) : null;
+  const windowControls = !matchEnded && (
+    <PlayerWindowControls
+      phoneBoard={phoneBoard}
+      hold={priorityWindowHoldEnabled}
+      onHold={setPriorityWindowHoldEnabled}
+      mode={actionPanelMode}
+      onMode={setActionPanelMode}
+    />
+  );
   const playerPanel = (
     <PlayerPanel
       {...resourcesFor(activeView.side)}
+      windowControls={!playerBars && !phoneBoard && windowControls}
       title={gameT(isAiVsAiMatch ? "aiPlayerTitle" : "youTitle", {
         side: gameT(`side.${activeView.side}`),
       })}
@@ -4440,12 +4447,7 @@ export default function Page() {
               activeAiSide={aiTurnPresentation?.activeAiSide ?? undefined}
             />
           )}
-        {side === activeView.side && !matchEnded && (
-          <PriorityWindowHoldToggle
-            enabled={priorityWindowHoldEnabled}
-            onToggle={setPriorityWindowHoldEnabled}
-          />
-        )}
+        {side === activeView.side && windowControls}
         {side === activeView.side && !phoneBoard && (
           <HandContext
             info={activeView}
@@ -4583,7 +4585,9 @@ export default function Page() {
         onDiscardChoiceToggle={toggleDiscardOption}
         onFieldCardChoiceClear={clearFieldCardChoiceSelection}
         onFieldCardChoiceToggle={toggleFieldCardChoiceCardOptions}
-        onPriorityWindowHoldEnabled={setPriorityWindowHoldEnabled}
+        onPriorityWindowHoldEnabled={
+          phoneBoard ? setPriorityWindowHoldEnabled : undefined
+        }
         enrichCard={enrichCard}
         connection={connection}
         onClearContext={() => setSelectedActionContext(null)}
@@ -4864,7 +4868,6 @@ export default function Page() {
                 onDiscardChoiceToggle={toggleDiscardOption}
                 onFieldCardChoiceClear={clearFieldCardChoiceSelection}
                 onFieldCardChoiceToggle={toggleFieldCardChoiceCardOptions}
-                onPriorityWindowHoldEnabled={setPriorityWindowHoldEnabled}
                 enrichCard={enrichCard}
                 connection={connection}
                 onClearContext={() => setSelectedActionContext(null)}
@@ -4952,11 +4955,6 @@ export default function Page() {
               phoneBoard={phoneBoard}
               playerBars={playerBars}
               inlineRun={inlineRun}
-              onFloatPanel={
-                actionPanelMode === "docked"
-                  ? () => setActionPanelMode("floating")
-                  : undefined
-              }
               opponentPanel={opponentPanel}
               playerPanel={playerPanel}
               scoredActions={scoredActions}
@@ -4979,17 +4977,7 @@ export default function Page() {
                 ) : null
               }
               runWindow={runWindow}
-              actions={
-                actionPanelMode === "floating" ? (
-                  <ActionPanelDockPlaceholder
-                    runActive={Boolean(activeView.run)}
-                    floatingVisible={showFloatingActionPanel}
-                    onDock={() => setActionPanelMode("docked")}
-                  />
-                ) : (
-                  boardActions
-                )
-              }
+              actions={actionPanelMode === "docked" ? boardActions : null}
               specialZones={
                 <SpecialZonesStrip
                   onAction={submitAction}

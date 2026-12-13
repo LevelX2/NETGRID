@@ -87,7 +87,7 @@
     }
   }
 }
-.sidePanel > .runTimelineOverlay,
+.actionDock > .runTimelineOverlay,
 .phoneDecision > .runTimelineOverlay {
   position: static;
   transform: none;
@@ -392,12 +392,14 @@
   border: 1px solid var(--line);
   border-radius: 6px;
 }
-.turnActionTools {
-  display: flex;
-  justify-content: flex-end;
-  padding: 8px 12px 0;
-  grid-column: 1 / -1;
-  order: -1;
+.playerWindowControls {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+}
+.sideStatusPanel .playerWindowControls {
+  margin-inline-start: auto;
+  --turn-action-header-accent: var(--side-status-accent);
 }
 @media (max-width: 960px) {
   .playerBar {

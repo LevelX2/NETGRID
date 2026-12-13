@@ -10,7 +10,6 @@ import {
   CARD_ACTION_MENU_MARGIN,
   CARD_ACTION_MENU_MAX_VISIBLE_ACTIONS,
   cardActionMenuVerticalPosition,
-  cardActionTooltipPosition,
 } from "../../app/card-action-menu-ui";
 import {
   actionButtonLabel,
@@ -36,7 +35,10 @@ import { localizedCardCapabilityActionHelp } from "../../i18n/card-capability-ac
 import { actionPresentationText } from "../../i18n/action-presentation";
 import { useCardDisplayPresentations } from "./card-display-settings";
 
-import { OverflowAwareActionButton } from "../actions/ActionControls";
+import {
+  ActionTooltip,
+  OverflowAwareActionButton,
+} from "../actions/ActionControls";
 import { IceCounterRepairSelectionContext } from "../actions/IceCounterRepairSelection";
 import {
   iceCounterRepairGroupKey,
@@ -62,7 +64,6 @@ export function CardActionsPopover({
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const tooltipRef = useRef<HTMLDivElement>(null);
   const tooltipId = useId();
   const listId = useId();
   const [activeMenuKey, setActiveMenuKey] = useState<string | null>(null);
@@ -121,28 +122,6 @@ export function CardActionsPopover({
     const text = anchor.dataset.tooltip;
     if (text) setTooltip({ actionId: action.actionId, anchor, text });
   };
-  useLayoutEffect(() => {
-    const element = tooltipRef.current;
-    if (!element || !tooltip) return;
-    const viewport = window.visualViewport;
-    const bounds = {
-      left: viewport?.offsetLeft ?? 0,
-      top: viewport?.offsetTop ?? 0,
-      width: viewport?.width ?? document.documentElement.clientWidth,
-      height: viewport?.height ?? document.documentElement.clientHeight,
-    };
-    element.style.width = `${Math.max(0, Math.min(360, bounds.width - 16))}px`;
-    element.style.maxHeight = `${Math.max(0, bounds.height - 16)}px`;
-    element.showPopover();
-    const position = cardActionTooltipPosition(
-      tooltip.anchor.getBoundingClientRect(),
-      element.getBoundingClientRect(),
-      bounds,
-    );
-    element.style.left = `${position.left}px`;
-    element.style.top = `${position.top}px`;
-    return () => element.hidePopover();
-  }, [tooltip]);
   useLayoutEffect(() => {
     const menu = menuRef.current;
     const list = listRef.current;
@@ -360,16 +339,12 @@ export function CardActionsPopover({
         ) : null}
       </div>
       {tooltip ? (
-        <div
-          ref={tooltipRef}
+        <ActionTooltip
           id={tooltipId}
-          popover="manual"
-          role="tooltip"
-          className="cardActionTooltip"
-          data-card-action-surface="true"
-        >
-          {tooltip.text}
-        </div>
+          anchor={tooltip.anchor}
+          text={tooltip.text}
+          cardMenu
+        />
       ) : null}
     </div>
   );

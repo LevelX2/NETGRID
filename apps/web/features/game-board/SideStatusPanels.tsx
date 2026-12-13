@@ -89,6 +89,7 @@ export function OpponentPanel({
 export function PlayerPanel({
   view,
   title,
+  windowControls,
   scoreAreaCards,
   agendaPointsToWin,
   showResourceStats = true,
@@ -99,6 +100,7 @@ export function PlayerPanel({
 }: {
   view: PlayerView;
   title: string;
+  windowControls?: ReactNode;
   scoreAreaCards: VisibleCard[];
   agendaPointsToWin: number;
   showResourceStats?: boolean;
@@ -118,6 +120,7 @@ export function PlayerPanel({
         <RoleIcon size={16} />
         {title}
         {headingStatus}
+        {windowControls}
       </h2>
       {showResourceStats || scoreAreaCards.length > 0 ? (
         <div className="stats">
