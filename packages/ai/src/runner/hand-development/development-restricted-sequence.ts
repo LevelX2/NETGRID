@@ -195,6 +195,13 @@ export function runnerRestrictedProgramInstallSequenceCommitment(
     options.length,
     maxTargets,
   )) {
+    // Each option was valued against the same starting rig. A second
+    // copy cannot reuse the first copy's need, even for a stackable
+    // program. Reassess that need on the actual rig after the bundle.
+    const definitions = new Set(
+      indices.map((index) => options[index]!.evaluation.definitionId),
+    );
+    if (definitions.size !== indices.length) continue;
     const totalCost = indices.reduce(
       (sum, index) => sum + options[index]!.installCost,
       0,

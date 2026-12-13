@@ -3120,6 +3120,15 @@ Bewertungen behalten die deterministische Zielreihenfolge. Die Runtime
 verwendet das aktuelle Fortschrittssignal in allen Projektionen desselben
 Entscheidungsframes.
 
+Vor dem Ausspielen von Valu-Pak prüft die Handentwicklung jede
+Kombination gegen die vorhandenen Programme. Zwei Exemplare derselben
+Kartendefinition belegen dabei nur einen Bedarf. Die Bewertung beider
+Exemplare stammt aus demselben Rig und belegt keinen zusätzlichen Nutzen
+nach dem ersten Einbau. Die Suche vergleicht weiter Kombinationen mit
+anderen Programmen. Nach der Folge kann die KI weitere Kopien am dann
+sichtbaren Rig neu bewerten. Eine einzelne dringende Installation bleibt
+zulässig, wenn sie die temporären Credits tatsächlich braucht.
+
 Das persistente Funktionsprofil übernimmt Tag-Prävention aus den kanonischen
 strukturierten Hints als eigene funktionale Abdeckung. Dadurch verliert eine
 finanzierte Schutzinstallation ihren bereits belegten Defense-Bedarf nicht
