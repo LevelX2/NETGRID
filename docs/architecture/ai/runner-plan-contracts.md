@@ -55,6 +55,22 @@ Der Plan endet, sobald:
 
 ## 2. `runner.pressure_central`
 
+Nach einem Runnerzug mit ausschließlich mindestens drei Basis-Credits oder
+einer Ziehaktion und mindestens zwei Basis-Credits darf der Zentralplan
+einmalig einen teureren Erkundungsrun prüfen. Dieselbe öffentliche Zugfolge
+begründet die bestehende begrenzte Handentwicklung. Die Prüfung gilt vor dem
+ersten Run des Zuges für einen direkt ausführbaren Basisrun auf HQ oder F&E
+mit genau einem unbekannten ICE, erfüllter Prerun-Reserve und ohne bekannte
+Pfadfolgen wie Tags. Nach den bekannten Kosten müssen die geschützte Reserve,
+der Prerun-Bedarf und das Sättigungsziel der Economy weiter gedeckt sein.
+
+Die Zulassung `runner_central_surplus_probe` gehört zur konkreten Route.
+Sie eröffnet keinen Finanzierungsauftrag und verspricht keinen Zugriff.
+Handpuffer, Schadensschutz, erneute Prüfung im Runfenster und die
+Zugriffskadenz bleiben verbindlich. Der native Test
+`surplus-probe.native.test.ts` variiert die verfügbare Liquidität und den
+vorherigen Zug bei derselben legalen Runaktion.
+
 Die geprüften Wartungsfenster-Listen verwenden `deck-tactics.ts`. Die KI
 prüft die Quell-ID, den versionierten Hash der Standardliste und die
 mechanischen Fähigkeiten. Private Kopien und geänderte Listen behalten die
@@ -3846,6 +3862,18 @@ Routen zusätzlich den vom Runner-Owner gequoteten, innerhalb des Handlimits
 behaltenen Handgewinn. `runtime/runner-funding-hand-quote.ts` verwendet dafür
 nur aktuelle LegalActions, garantierte unmittelbare allgemeine Credits und
 bekannte Hand-/Stackmengen ohne zusätzliche Risiken oder Ressourcentausch.
+
+Bei `draw_discard_gain` belegt die Engine die gesamte Folge aus Ziehen,
+Pflichtabwurf und Einkommen. Die Finanzierungsbewertung vergleicht auch
+einen negativen Handertrag dieser Folge. Maßgeblich sind die tatsächlich
+ziehbare Menge und der Nettoeffekt aus der aktuellen Engine-Projektion.
+Bei gleichem behaltenem Handertrag einschließlich der Zwischenschritte
+schont die KI zunächst vorhandene Handkarten und dann den Stack. Dadurch
+bleibt ein gewöhnlicher Credit bei leerem Stack günstiger als derselbe
+Credit mit Abwurf. Die Handentwicklung kann Kartenwechsel weiterhin nach
+ihrem eigenen Zweck bewerten. Die konkrete Abwurfwahl bleibt bei ihrem
+bestehenden Owner.
+
 Funding-Folge und Run-Quote führen dieselben Hand- und Stackbestände nach
 jedem Schritt fort. Eine Handpuffer-Reparatur kann nur aus dem nach der
 Finanzierung verbleibenden Stack reserviert werden.
