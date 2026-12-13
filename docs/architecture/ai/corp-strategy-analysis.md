@@ -1,0 +1,251 @@
+# Wie die Corporation heute ihre Strategie wählt
+
+Stand 13.12.2026 · Phase 2b der [Umsetzungsstrategie](learned-evaluation.md#2-pilotserie) ·
+Quellstand `80461bccc835ebea5db96f9c7d5b5564bb936716`
+
+**Empfehlung.** Zuerst untersuchen, wofür die Corp ihre nächsten knappen
+Klicks, Credits und ICE einsetzt. Sie kann ein Fort zur Wertung vorbereiten
+und sich zugleich fragen, ob F&E zuerst Schutz braucht. Beides passt zu
+derselben langfristigen Deckstrategie. Ein Modell, das nur zwischen
+`remote_scoring` und `fast_advance` umschaltet, verfehlt solche Entscheidungen.
+
+Der erste Vergleich gilt **Schutz einer gefährdeten Zentrale gegen Ausbau
+eines finanzierbaren Wertungsforts**. Ziel ist eine begrenzte Priorität mit
+prüfbarem Anlass, Ressourcenbedarf und Endbedingung. Die folgenden Befunde
+beschreiben den heutigen Code. Die Vorschläge ab
+[Deckvorbereitung](#deckvorbereitung) sind noch nicht implementiert.
+
+## Vom Deck bis zur Aktion
+
+| Zeitpunkt | Was die KI ermittelt | Grenze |
+| --- | --- | --- |
+| Eigene Liste | [Deckkontext](../../../packages/ai/src/deck-doctrine-runtime-context.ts) und [Strategieprofil](../../../packages/ai/src/deck-doctrine-strategy.ts) gewichten Kartenrollen, tragende Karten und Unterstützung. Sie weisen Lücken und Sperren aus. Unter den produktiven Linien werden bis zu drei primäre ab 45 und fünf weitere ab 30 Punkten ausgewählt, jeweils einschließlich Gleichständen am Grenzwert. | Das sind Auswahlgrenzen nach der fachlichen Zulassung. Ein hoher Wert beweist keinen ausführbaren Plan. Die zusätzliche V2-Diagnose besitzt keine Entscheidungshoheit. |
+| Kartenkombinationen | [buildCorpDeckPlaybook](../../../packages/ai/src/corp-deck-playbook.ts) zählt passende Kopien und ergänzt bei exakter Bindung geprüfte Präferenzen. Sie wirken u. a. bei [Starthand](../../../packages/ai/src/deck-opening-hand.ts), [Verteidigung](../../../packages/ai/src/corp/defense/defense-discovery.ts) und [Markentransfer](../../../packages/ai/src/corp/score/corp-counter-bank-score-plan.ts). | Der [Entscheidungsinput](../../../packages/ai/src/runtime/ai-decision-input.ts) baut den Deckkontext im Entscheidungsablauf auf. `currentCorpPlaybook` ermittelt ihn bei Bedarf für die jeweilige Entscheidung. Es gibt noch keinen vollständigen Katalog bedingter Pläne vor Spielbeginn. |
+| Aktuelle Lage | [Deckfähigkeiten](../../../packages/ai/src/deck-capabilities.ts) beziehen Sicht und legale Angebote ein. [buildStrategicRuntimeContext](../../../packages/ai/src/runtime/strategic-runtime-context.ts) trennt gesperrte von produktiven Kandidaten. Zum Deckwert kommen Rollenbereitschaft, Zielgelegenheit, Reserve und Rang im Deckprofil. Unerreichbare Wertungslinien können ausscheiden. | Bei Verteidigung und ICE-Belastung nennt `corpTargetVector` die sichtbare ICE-Zahl. Das entscheidet noch nicht, welches Fort das nächste ICE braucht. Die Spitze der Rangliste ist ein Vorschlag. |
+| Bindung über mehrere Entscheidungen | [buildStrategicIntentState](../../../packages/ai/src/strategic-intent-state.ts) gleicht den Vorschlag mit der [gespeicherten Absicht](../../../packages/ai/src/strategic-intent-memory.ts) ab. Mindestbindung, Wechselabstand, ausdrückliche Neubewertung und Ungültigkeit sind getrennte Fälle. Der [Live-Ablauf](../../../packages/ai/src/runtime/plan-first-live-runtime.ts) merkt sich die Absicht. | Die bestehende Linie kann trotz einer neuen Rangfolge bleiben. Der Verlust der Tragfähigkeit oder eine harte Sperre kann einen Wechsel auslösen. Eine kurzfristig vorrangige Aktion kann die langfristige Absicht erhalten. |
+| Fachliche Planung | [buildCorpDomain](../../../packages/ai/src/runtime/plan-first/corp.ts) ermittelt zunächst Verteidigungsbedarf und Zentralenzuteilung. Die direkte Wertungsplanung erhält diese Zuteilung. Es folgen u. a. der Abgleich der Projekte, ihrer Ressourcen und der Unterstützung durch Wirtschaft und Handmanagement. | Der [Planer](planning-architecture.md) vergleicht konkrete Vorhaben. Eine strategische Linie im `StrategicStrategyPortfolio` ist noch keine Instanz im `PlanPortfolio`. Ein später Bonus kann einen zuvor ausgeschlossenen Plan nicht erreichen. |
+
+### Wo die Strategie heute wirkt
+
+- [Corp-Absicht](../../../packages/ai/src/corp-strategic-intent.ts) und
+  [Remote-Profil](../../../packages/ai/src/remote-doctrine-profile.ts)
+  verdichten Deck und Situation. Konkrete Nutzer sind etwa die
+  [Bluffplanung](../../../packages/ai/src/corp/ambush/corp-ambush-plan-signals.ts)
+  und die [Planung des Wertungsforts](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts).
+  Letztere prüft Eröffnung, Eignung und die unterstützten Wertungsprojekte.
+  [Score](../../../packages/ai/src/corp/score/score-plan-module.ts) prüft
+  für bestimmte Vorhaben über `genericScoreMaterialIntentFit` die Passung
+  zur Absicht. Diese einzelnen Verwendungen belegen keine einheitliche
+  Abwägung zwischen allen Ressourcenbedarfen.
+- Die [Corp-Erinnerung](../../../packages/ai/src/belief-state.ts) hält
+  beobachtete Runner-Aktivitäten, Druckschätzungen und dem Runner bekannte
+  Corp-Karten auseinander. Die [Zentralenverteidigung](../../../packages/ai/src/corp/defense/corp-central-defense-facts-adapter.ts)
+  nutzt bereits eigene Bestandsdaten, aktuelle Zugriffsangaben der Engine
+  und jüngsten Run- und Zugriffsdruck je Zentrale. Der mögliche Schaden
+  **bei** einem Zugriff ist eine andere Größe als dessen Wahrscheinlichkeit.
+  Das Strategieportfolio erhält keinen vollständigen gegnerischen Deckplan.
+- Der [öffentliche Auslöser für die Neubewertung](../../../packages/ai/src/runtime/strategic-intent-live-revalidation.ts)
+  liefert im geprüften Eingabepfad ausdrücklich `phase_change` beim aktuell
+  bestätigten Abschluss des Mulligans. `new_information`, `plan_completed`
+  und `plan_invalidated` sind im Zustandsvertrag vorgesehen. Der Auslöser
+  leitet sie aus späteren Zugriffen oder abgeschlossenen Plänen derzeit
+  nicht ab. Das schränkt einen freiwilligen Wechsel der längerfristigen
+  Linie ein. Die einzelnen Planmodule reagieren weiterhin auf die Lage.
+- Bei der [Agendaplanung](../../../packages/ai/src/corp/score/corp-agenda-turn-planning.ts)
+  braucht eine direkte Linie eine konkrete Agenda und den passenden
+  Finanzierungs- oder Eröffnungsnachweis. Zur geschützten Vorbereitung gehört
+  ein gebundener Anbieter für den Schutzbedarf. Die Legalität zweier
+  Installationen allein sagt darüber zu wenig aus.
+
+## Messung an den vier Pilotdecks
+
+Die vier eingefrorenen Unlimited-Listen und vier private Kopien mit denselben
+Karten und Namen wurden validiert und über die Simulationsbindung ausgewertet.
+Die Kopien erhielten eigene Quell- und Snapshot-IDs. Bei allen vier blieben
+sämtliche gemessenen Strategiewerte, Sperren, Lücken, primären und sekundären
+Linien sowie die beiden automatischen Kombinationen gleich. Rollen- und
+Vollständigkeitsstatus waren jeweils `partial`. Der Befund gilt für diese
+Profil- und Playbook-Funktionen. Er garantiert keine identische Spielweise.
+
+| Deck | Karten / ICE | Primäre Linien in Reihenfolge | Kurze Agenden / Mietkauf / Transferquellen | Automatisch erkannte Kombination |
+| --- | --- | --- | --- | --- |
+| C1 · The Toughest-Walls Fortress | 45 / 13 | Wertungsfort, beschleunigtes Werten, Recycling | 0 / 0 / 0 | keine der beiden |
+| C2 · Ivory Bastion | 52 / 18 | teure Runs durch ICE, Wertungsfort, Einkommen aus Assets | 0 / 0 / 0 | keine der beiden |
+| C3 · Panzer Division | 45 / 14 | Wertungsfort, beschleunigtes Werten | 9 / 14 / 4 | beide |
+| C4 · Universal Fast Advance | 45 / 12 | beschleunigtes Werten, Wertungsfort, frühes Werten | 8 / 0 / 2 | Markentransfer |
+
+Gezählt werden Kopien. Für `financed` verlangt die Funktion die Linie
+`corp.remote_scoring`, ICE, Mietkauf und eine Agenda mit ein bis drei
+Fortschritten. Für `banking` verlangt sie `corp.fast_advance`, eine
+Transferquelle und eine solche Agenda. Andere Finanzierungsformen bleiben
+möglich. C1 ist dafür ein guter Prüffall. Die im Leitfaden beschriebene
+Unterstützung teurer Mauern fällt nicht unter dieses Mietkaufmerkmal.
+
+In diesem [Playbook](corp-plan-contracts.md#deckstrategie-für-finanzierte-wertungsforts-und-markentransfer)
+haben Panzer Division und Geplanter Verschleiß hinterlegte Präferenzen. Die
+zweite Liste ist vom Pilot ausgeschlossen. Nur bei C3 änderte die private
+Kopie zusätzlich zur Herkunft sechs Felder. Die Eröffnung wurde ausgewogen
+statt geschützt, die Grenze für offen liegende Marken sank von zwei auf null.
+Die Präferenzen für Wiederverwendung des finanzierten Forts, Wettlauf nach
+freiem Durchgang, Einkommensagenda und Vermeidung ungedeckten Abwurfs entfielen.
+
+**Gegenprobe mit veränderter Liste.** Bei gleicher C3-Quell-ID wurden 0, 1,
+13 und 14 der 14 Mietkaufoperationen (Karte 109) durch eine andere Operation
+(Karte 105) ersetzt. Alle vier Listen sind für den Versuch gültig, mit
+identischer Kartentypverteilung. Schon ein Austausch löste die Bindung an
+die geprüfte Liste. Bei 14, 13 und einer verbleibenden Kopie blieb
+`financed` wahr, bei null entfiel es. `banking` blieb wahr. Die beiden
+Deckwerte blieben in allen vier Fällen bei 83 und 74. Eine nützliche
+Erweiterung muss daher **Vorhandensein, Häufigkeit und aktuelle Verfügbarkeit**
+eines Werkzeugs getrennt beschreiben. Über die Spielstärke der Varianten
+sagt diese Prüfung nichts aus.
+
+## Was die acht Verläufe zeigen
+
+Für die acht Partien 1168 bis 1175 wurden die 1.659 gespeicherten Befehle
+mit dem oben genannten Stand angewandt. Ereignistyp, Hash nach jedem Schritt
+und Endhash stimmten. An den **474** bestätigten regulären Corp-Fenstern
+wurde vor der jeweiligen Aktion ausschließlich aus eigenem Deck, Corp-Sicht
+und legalen Aktionen die heutige Rangliste mit `buildStrategicRuntimeContext`
+neu berechnet. Die ausgeführten Module stammen getrennt aus dem alten
+Messlauf `38df86e2e`. Es wurden weder neue Züge gewählt noch frühere
+Planungsspeicher rekonstruiert.
+
+| Start | Paarung | Erste Fenster je Zug | Alle Hauptfenster | Heutige Spitzenplätze über alle Fenster | Wechsel der Spitze zwischen aufeinanderfolgenden ersten Fenstern |
+| --- | --- | ---: | ---: | --- | ---: |
+| 1 | C1 / R1 | 8 | 32 | 32 Wertungsfort | 0 |
+| 2 | C2 / R2 | 25 | 103 | 65 ICE, 23 Assets, 15 Wertungsfort | 10 |
+| 3 | C3 / R3 | 14 | 46 | 46 Wertungsfort | 0 |
+| 4 | C4 / R4 | 14 | 57 | 57 beschleunigtes Werten | 0 |
+| 5 | C1 / R2 | 26 | 105 | 90 Wertungsfort, 15 Recycling | 4 |
+| 6 | C2 / R3 | 9 | 36 | 19 ICE, 17 Assets | 3 |
+| 7 | C3 / R4 | 6 | 23 | 23 Wertungsfort | 0 |
+| 8 | C4 / R1 | 17 | 72 | 72 beschleunigtes Werten | 0 |
+
+Jedes Fenster hatte mindestens zwei produktive Kandidaten. In 69 waren
+es zwei, in 129 drei und in 276 fünf. Bei den 119 ersten Fenstern führte
+51-mal das Wertungsfort. Die damalige erste Aktion gehörte in diesen
+51 Fällen 20-mal zur Wirtschaft, 17-mal zur Wertung, zwölfmal zur
+Verteidigung und zweimal zum Handmanagement. Diese Verteilung allein
+belegt weder Unterstützung noch einen Konflikt mit der führenden Linie.
+
+**Beispiel 1172, Aktionsnummern ab eins.** Vor den Aktionen 300, 301 und
+310 ergibt die heutige Rechnung für C1 dieselbe Rangfolge mit 93 Punkten
+für das Wertungsfort vor 89 für Recycling. Gespielt wurden nacheinander
+Geldbeschaffung (acht auf zwölf Credits), ICE und im nächsten eigenen Zug
+die Agenda. Die Wertung folgte mit Aktion 331. Eine Aktion vom Typ
+„Geld nehmen“ als Wechsel zur Wirtschaftsstrategie zu etikettieren wäre
+unbegründet. Wir brauchen die Verbindung zwischen Mittelbedarf und Zweck.
+
+**Grenze des Befunds.** Bei C2 lohnt sich die Prüfung, ob eine wechselnde
+Rangfolge sinnvoll stabilisiert wird. Bei C3 und C4 interessiert vor allem,
+ob die Prioritäten *unterhalb* der stabilen Linie auf den Gegner reagieren.
+Die acht Verläufe trennen Deck, Gegner und Kartenfolge nicht kausal. Weder
+die damalige Absicht noch ihre Wechsel oder der bessere alternative Verlauf
+lassen sich daraus ablesen.
+
+## Deckvorbereitung
+
+Vorschlag für eine Erweiterung von Deckprofil und Playbook im Simulator.
+Für jede gültige, KI-unterstützte Liste **vor Starthand und Mulligan**
+einmal aus den eigenen Karten ableiten, welche Spielweisen das Deck trägt.
+Private und mitgelieferte Listen durchlaufen denselben Weg.
+Die Vorbereitung wird an Deckinhalt, Karten- und Regelstand, Rollenquellen
+und Auswertungsfassung gebunden. Geprüfte Hinweise bleiben separat an
+Quell-ID und Listenfingerabdruck gebunden. Eine veränderte Liste wird neu
+ausgewertet. Keine Ableitung der Spielweise aus Deckname oder Leitfadentext.
+
+| Baustein je möglicher Spielweise | Beispiel für C3 |
+| --- | --- |
+| Ziel und belegte Mittel | Kurze Agenda im geschützten Fort werten. ICE, Mietkauf, kurze Agenden und Transferquellen mit Stückzahlen führen. Alternative Wege separat angeben. |
+| Bedingungen und Kosten | Passende Werkzeuge gemeinsam verfügbar, legaler Ort, Kosten für Installation, Rez, Folgeraten und Fortschritte. Vorab nur Kostenregeln und Abhängigkeiten, im Spiel aktuelle Angebote und Reserven. |
+| Engpass und Konkurrenz | Dasselbe ICE und dieselben freien Credits können auch F&E schützen. Ein reserviertes Mittel darf nur einmal verplant werden. Zweckgebundene Credits getrennt halten. |
+| Reaktion auf Beobachtung | Bei belegtem Mehrfachzugriff und relevantem Risiko für F&E den Zentralenschutz prüfen. Bei schwachem Angriff und tragfähiger Reserve den vorhandenen Wertungsort weiterverwenden. |
+| Halten, Ende und Alternative | Bis zur Wertung oder erneuten Prüfung bei verändertem Zugriff, nutzlosem ICE oder Finanzierungslücke. Dann belegte andere Linie prüfen, etwa tatsächlich verfügbaren Markentransfer. |
+| Herkunft und Lücken | Kartenfunktion, Häufigkeit, benötigte Partner, Unterstützungslücke, Sperrgrund und optionaler geprüfter Vorrang getrennt ausweisen. |
+
+Statische Verfügbarkeit beschreibt Redundanz und Abhängigkeiten. Laufend
+kommen eigene Hand, verbrauchte und gebundene Mittel, installierte Karten,
+aktuelle Kosten und erreichbare Schritte hinzu. Auch bei Mischdecks mehrere
+belegte Wege offenhalten. Für eine gültige Liste ohne tragende Speziallinie
+den fehlenden Anker ausweisen und die regulären belegten Grundpläne prüfen.
+Widersprüchliche Pflichtdaten sperren die Messung. Ein unvollständig
+erkannter Karteneffekt ist kein Beweis, dass die Karte diese Rolle nicht hat.
+
+### Woran wir die automatische Ableitung prüfen
+
+Vor der Messung je Deck die erwarteten Zusammenhänge unabhängig von der
+generierten Bewertung an den Kartenfunktionen prüfen. Die vier Listen
+stellen unterschiedliche Fragen an denselben Algorithmus.
+
+| Liste | Was eine gute Vorbereitung unterscheiden muss |
+| --- | --- |
+| C1 | Welche Unterstützer verbilligen welche Mauern? Wie verändert sich der Schutz, wenn der passende Unterstützer fehlt? |
+| C2 | Welche Einnahmequellen ermöglichen teure ICE-Staffeln? Wann beanspruchen sie selbst den Ort oder die Mittel, die eine Wertung braucht? |
+| C3 | Wie viele ICE lassen sich unter Berücksichtigung der Folgeraten tragen? Bleibt ein kurzer Wertungsweg auch ohne neuen Mietkauf? |
+| C4 | Welche Kombination verkürzt die offene Zeit der Agenda tatsächlich? Wann fehlt ein Partner für den Markentransfer? |
+
+Pro Liste belegte, übersehene und fälschlich angenommene Möglichkeiten
+einzeln berichten. Außerdem in einer privaten Variante einen nötigen
+Partner entfernen und in einer zweiten die Stückzahl verändern. Die
+Ableitung muss auf die veränderte Funktion reagieren. Ändert sich allein
+die Listenkennung, dürfen sich nur gesondert geprüfte Präferenzen ändern.
+Diese Prüfung deckt noch keine beliebige neue Kartenkombination ab.
+
+### Die Reaktion auf den Runner
+
+Den Gegner vor der Partie als unbekannt behandeln. Während der Partie
+sichtbare Ausrüstung, vorgezeigte Karten, Runziele, tatsächliche Zugriffe,
+deren Aktualität und Kosten sowie die dem Runner bekannten Corp-Karten
+auswerten. Beobachtungen und Hypothesen mit ihrem Belegumfang getrennt
+halten. Ein einzelner Run beweist keine Spezialisierung. Wiederholte
+Zugriffe auf F&E sind ein Anlass zur Prüfung, sichtbarer Mehrfachzugriff
+ändert zusätzlich das mögliche Verlustausmaß. Ein inzwischen überholtes
+Signal darf eine Priorität nicht unbegrenzt festschreiben.
+
+Bei gleicher eigener Liste und Hand zwei Lagen vergleichen. Gegen
+bestätigten Druck auf F&E prüfen, ob das verfügbare ICE den Zugriff wirklich
+verteuert und wie lange sich die Wertung verschiebt. Bei unergiebigem
+Zentralenzugriff und ausreichendem Schutz des vorhandenen Forts prüfen, ob
+weitere Verteidigung noch mehr bringt als der nächste Wertungsschritt.
+Bei zu wenig Geld oder fehlendem ICE ist getrennt zu belegen, **für welches
+Vorhaben** Geld oder Nachziehen benötigt wird. Eine Vermutung über eine
+Runner-Hand bleibt eine Schätzung. Die tatsächliche verdeckte Hand,
+gegnerische Liste, künftige Kartenfolge und Paarungskennung sind ausgeschlossen.
+
+## Empfohlener Eingriffspunkt
+
+1. **Vor der Partie** die automatischen Bausteine im bestehenden Deckkontext
+   ableiten und ihre Abdeckung testen. Zunächst ohne Verhaltensänderung.
+2. **Bei der freien Planung** den Vorschlag aus dem Strategieportfolio, die
+   gebundene Absicht und den Anlass einer Neubewertung getrennt beobachten.
+   Für echte Wechsel des Siegwegs wäre der Vergleich produktiver Kandidaten
+   *vor* der Bindung in `buildStrategicIntentState` zuständig. Zuerst klären,
+   ob ein fachlich nötiger Auslöser fehlt.
+3. **Für die erste Lernfrage** bei unveränderter Absicht in `buildCorpDomain`
+   beobachten, welche konkreten Ansprüche vor der Zentralenzuteilung,
+   nach der Wertungsplanung und nach dem Ressourcenabgleich bestehen.
+   Den ersten Punkt ermitteln, an dem zwei belegte Verwendungen konkurrieren
+   und eine verdrängt wird. Sind die Informationen erst nach der Zuteilung
+   vollständig, muss der zuständige Planer die konkurrierenden Bedarfe
+   vor der Bindung sichtbar machen. Spätere Fakten dürfen nicht rückwirkend
+   als Eingabe dienen.
+4. **Erst nach Gegenproben** den geschätzten Vorteil einmal am belegten
+   Vergleich zweier zulässiger Prioritäten berücksichtigen. Keine
+   Doppelwertung als Strategiewert und Planbonus. Ein gemeinsamer erster
+   Klick ist möglich, wenn sich die Ressourcenbindung nachweislich
+   unterscheidet. Bleiben die Planfolgen gleich, fehlt Reichweite.
+5. **Ausführung** bleibt bei den [Corp-Planmodulen](corp-plan-contracts.md).
+   `corp.defend_servers` wählt ICE und Rez, `corp.establish_scoring_remote`
+   entwickelt den Wertungsort, `corp.score_agenda` bindet die Agenda.
+   Wirtschaft und Handmanagement liefern ihre eigenen belegten Beiträge.
+   Planer und Engine behalten Kosten, Ziele, Choices und Legalität.
+   P0 bis P3 behalten Vorrang. P4/P5 brauchen weiterhin passende Absicht
+   oder exakt gebundene aktuelle Evidenz. Eine Empfehlung erteilt keine
+   Aktionsberechtigung und löst keine laufende Verpflichtung auf.
+
+Die [Pilotserie](learned-evaluation.md#2-pilotserie) trennt fehlendes
+Deckwissen, fehlende Handlungsmöglichkeiten und eine schlechte Gewichtung.
+Nur die letzte Frage rechtfertigt den direkten Modellvergleich. Lokale
+Prüfprogramme, Messwerte und der fortgeschriebene Versuchsplan liegen im
+Hauptcheckout unter `data/local/learned-evaluation/phase-2b-corp-strategie-20261213/`.
