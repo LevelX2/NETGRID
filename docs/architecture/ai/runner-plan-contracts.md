@@ -55,6 +55,12 @@ Der Plan endet, sobald:
 
 ## 2. `runner.pressure_central`
 
+Wenn der Runner die erste Karte in F&E liegen lässt und bei einem späteren
+Zugriff desselben Runs eine tiefere Karte stiehlt oder trasht, bleibt die
+Entscheidung über die erste Karte gültig. Voraussetzung ist die weiterhin
+bekannte, unveränderte Spitze. Neue Informationen, eine größere Zugriffstiefe
+und veränderte Finanzierung werden eigenständig bewertet.
+
 Nach einem Runnerzug mit ausschließlich mindestens drei Basis-Credits oder
 einer Ziehaktion und mindestens zwei Basis-Credits darf der Zentralplan
 einmalig einen teureren Erkundungsrun prüfen. Dieselbe öffentliche Zugfolge
@@ -1192,6 +1198,15 @@ aktuellen Engine-Entscheidung. Bei einem bestehenden Zahlungsfenster
 müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
+
+Bei einem reinen Informationsrun auf ein Fort mit offenem Asset und
+unbekannten, unentwickelten Karten vergleicht der Plan die bekannten
+Wegkosten mit dem Preis für das Asset und der verbleibenden Mindestreserve.
+Eine dringliche Wertung, zusätzliche Kapazität oder eine günstigere Route
+verhindern die pauschale Zurückstellung. Bei bekannten Inhalten vergleicht
+die KI die tatsächlich zugänglichen Trashziele nach dem verbleibenden
+ICE-Pfad und dem noch ausstehenden Zoll. Bereits gezahlte Beträge bleiben
+im aktuellen Guthaben berücksichtigt.
 
 Auf der letzten regulären Aktion darf ein einfacher Run gegen eine verdeckte
 Karte mit mindestens zwei Fortschrittsmarkern einen Credit des spekulativen
@@ -2727,6 +2742,12 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Die Vorbereitung einer wiederholbaren Einkommensquelle darf den aktuellen
+Handpuffer nur vorübergehend beanspruchen, wenn eine freie Ziehaktion und
+der Wiederaufbau der Creditreserve in den Restzug passen. Eine akute
+Schadensgefahr oder eine bereits ausgelöste Gefahr nach einem Run schützt
+den Puffer. Nach jeder Aktion werden die Angebote erneut geprüft.
+
 Bei „Restwert-Express“ erhöht ein finanzierbarer Folgezug mit Mehrfachzugriff
 den Wert einer bereits zugelassenen Werkstattvorbereitung. Beim Pflichtabwurf
 erhält der letzte Chip einen Haltebonus, wenn Werkstatt, Hardware im Heap
@@ -4203,6 +4224,16 @@ LegalActions. Das tatsächliche Nachziehen bleibt beim bestehenden Hand-Owner;
 jede Folgeentscheidung wird aus dem aktuellen Zustand neu geprüft.
 
 ## 7. `runner.defense_and_recovery`
+
+Nach einem Run kann eine Reparatur vor zwei aufeinanderfolgenden
+Schadenspaketen schützen. Dafür muss der Runner sowohl den Schaden beim
+Erhalt eines Tags als auch eine bezahlbare Operation mit tagabhängigem
+Körperschaden im HQ oder auf der F&E-Spitze kennen. Der Verteidigungsplan
+bewertet diese Gefahr aus Runner-Sicht. Der Entwicklungsplan kann die
+angebotene Reparatur auch dann priorisieren, wenn die Hardware keinen
+zusätzlichen Handplatz sichern muss. Die KI setzt keine zweite Operation
+im HQ voraus. Über die Verhinderung jedes einzelnen
+Schadenspakets entscheidet der zuständige Plan im aktuellen Reaktionsfenster.
 
 Der Defense-Plan für den Runner verwendet den Schlüssel `runner`. Vorschlag,
 Finanzierungsbedarf und Revalidierung verwenden die gemeinsame [Planidentität](../../../packages/ai/src/runner/defense-recovery/defense-identity.ts).
@@ -6061,6 +6092,12 @@ Credit, die finanzierte Alternative, den aktuellen Plan und die echte
 Engine-Auflösung einschließlich Replay.
 
 ## 9. `runner.expose_information`
+
+Eine Installation für den privaten HQ-Einblick nach einem Archiv-Run
+verlangt unbekannte HQ-Karten und eine nutzbare Gelegenheit für den
+Zugriffsersatz. Unbekanntes ICE zählt für diese Fähigkeit nicht als Ziel.
+Die Installation, der Archiv-Run und die Entscheidung über den Verzicht auf
+den normalen Zugriff bleiben getrennte Entscheidungen.
 
 [Vorbereitete ICE-Begegnungen](../card-rules/prepared-ice-encounters.md)
 verbinden eine aktuelle Aufdeckung mit einem bedingten späteren Stärkeeffekt.
