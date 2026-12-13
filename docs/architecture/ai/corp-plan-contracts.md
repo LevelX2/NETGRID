@@ -63,7 +63,8 @@ abgeleitet. Die automatische Profilanalyse bleibt für jede Liste erhalten.
 - Für einen Bluff beobachtet Score verdeckte, unbewachte Nicht-Agenden
   über mindestens zwei abgeschlossene Runner-Züge ohne Run oder Zugriff
   auf ihr Fort. Die geprüfte Liste verlangt einen solchen Köder, die
-  allgemeine Strategie zwei. Ein sichtbarer Eisbrecher, ein bekannter
+  allgemeine Strategie zwei. Panzer Division kommt im unten beschriebenen
+  Wettlauf ebenfalls mit einem Köder aus. Ein sichtbarer Eisbrecher, ein bekannter
   Zugriffsvergleich ohne mögliche Entscheidung der Partie und die
   finanzierte Entwicklung bis zum nächsten Korp-Zug sind erforderlich.
   Höchstens zwei Punkte dürfen auf dem Spiel stehen. Ein besserer
@@ -101,6 +102,41 @@ abgeleitet. Die automatische Profilanalyse bleibt für jede Liste erhalten.
   installieren, auch wenn ihre spätere Entwicklung noch Geld benötigt.
   Der Versuch scheidet aus, wenn der Diebstahl die Partie entscheiden würde.
   Das Ziel gilt dadurch weder als finanziert noch als sicher.
+
+### Frühe Wertung und Wechsel zum Wettlauf
+
+Bei konkurrierenden Plänen stellt Defense die reine Finanzierung einer
+späteren ICE-Installation vor HQ oder F&E zurück, wenn eine jetzt
+ausführbare Agendainstallation die Zugriffslage verbessert. Die aktuelle
+Projektion muss am Ziel eine Zugriffswahrscheinlichkeit von null zeigen.
+Bei akutem Druck darf am betroffenen zentralen Fort kein erreichbarer
+Agendapunkt verbleiben. Spielentscheidender Druck und sofort wirksame
+Verteidigung behalten ihren Vorrang.
+
+Bei einer einzelnen ICE-Schicht prüft Defense, ob ein sichtbarer,
+einsatzfähiger Eisbrecher mit seiner Mindeststärke sämtliche Subroutinen
+kostenlos und ohne Folgekosten brechen kann. Die Engine liefert
+Begegnungsstärke, Optionen, Ziele und Folgen. Bereits eine nicht abgedeckte
+Subroutine schließt den Nachweis aus. Unabhängige Effekte beim Rezzen,
+bei der Begegnung oder beim Passieren prüft die KI gesondert. Ein sicher
+kostenloser Durchgang allein rechtfertigt keinen Mietkauf und zählt
+auch beim direkten Rezzen nicht als wirtschaftlicher Druck.
+
+Die geprüfte Panzer-Liste kombiniert Eröffnung, Markentransfer und
+Wettlauf. Für den Wechsel müssen mindestens ein aktives ICE und ein
+vollständig bekannter Runner-Aufbau vorliegen. Sämtliche installierten
+ICE müssen nachweislich kostenlos passierbar sein. Dabei zählen auch
+die gebundenen Projektionen nach dem Rezzen inaktiver ICE. Bei mehreren
+Schichten eines Forts greift diese Vereinfachung nicht. Die KI prüft die
+Bedingungen nach jeder Aktion neu. Im Wettlauf entfällt die spekulative
+Suche nach einer weiteren Kopie des einzigen ICE-Typs dieser Liste.
+Konkrete Verteidigungsaktionen und der Markentransfer bleiben verfügbar.
+
+`panzer-bozo-strategy.test.ts` prüft neun gespeicherte Entscheidungen
+und kontrollierte Folgezüge. Die Gegenproben variieren Mindeststärke,
+verfügbare Aktionen, Listenbindung, Zugriffsrisiko und öffentliche
+Vorgeschichte des Köders. Der Vergleich der beiden gleichwertigen
+Bluffziele verwendet den vorhandenen Zufallsstrom der Engine.
 
 Die Regression `panzer-strategy.test.ts` vergleicht sieben gespeicherte
 Entscheidungen mit und ohne Listenvorgabe. Die kontrollierten Folgezüge
@@ -5006,6 +5042,14 @@ zugübergreifend stabil. Insbesondere ist `currentCredits + remainingClicks`
 keine strategische Zielbasis; ein erreichtes Ziel wird nicht allein wegen
 gestiegener Credits wieder eröffnet.
 
+Eine bereits gewertete Agenda mit wiederholbarer Auszahlung kann freie
+Aktionen im P6-Plan nutzen. Die gebundene Fähigkeit muss ohne weitere
+Kosten und Bedingungen mehr frei verfügbare Credits bringen, als ihre
+Aktionen einzeln einbringen würden. Die Zahl der Aktionen und der Ertrag
+müssen mit der aktuellen LegalAction übereinstimmen. Eine Auszahlung für
+einen konkreten Finanzierungsbedarf behält dessen Priorität. Nach der
+Auszahlung bewertet die KI den verbleibenden Zug neu.
+
 Basic Credit darf als Parentfortschritt nur gelten, wenn der exakt gebundene
 Need danach kleiner ist. Eine fachlich ungebundene Restkapazitätsverwertung
 bleibt als eigener, niedrigster, zugbegrenzter P6-Modus zulässig. Sie erzeugt
@@ -5909,6 +5953,14 @@ schließt die Suche aus. Für „Geplanter Verschleiß“ hat der frühe Zugriff
 auf eine neue Karte zusätzlichen Wert, wenn nach dem Ziehen noch
 Installation und Entwicklung möglich sind und nach den Reserven
 mindestens drei dauerhafte Credits verbleiben.
+
+Im Wettlauf von Panzer Division darf Handmanagement auch ohne Stopp
+einmal pro Zug eine Karte für die Schnellwertung suchen. Dafür braucht
+es mindestens drei freie Aktionen, einen kostenlosen Ziehklick,
+nachweislich verbliebene Agendapunkte in F&E und keine eigene Agenda
+in HQ oder einer Nebenfestung. Die bisherigen Grenzen für Überhang,
+sicheren Abwurf und Pflichtziehen gelten weiter. Die beiden übrigen
+Aktionen können etwa die Auszahlung von Marine Arcology finanzieren.
 
 Die Handplanung bindet dafür einen einfachen Ziehklick oder eine reine
 Ziehoperation. Mindestens ein Klick muss verbleiben, bei mehreren Karten

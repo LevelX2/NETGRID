@@ -2,6 +2,8 @@ import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-
 import { isRemoteServerId } from "@netgrid/shared";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { corpRemoteHasEngineQuotedFundableScoreFriction } from "./corp-score-defense-continuity";
+import { readCorpCentralAgendaPointTotal } from "../defense/corp-central-defense-facts-adapter";
+import { corpFastAdvanceRace } from "../defense/visible-free-break";
 import { vacantFortStopCost } from "../defense/corp-server-protection-reserve";
 
 export function runnerHasNoVisibleBreakerPreparation(input: AiDecisionInput) {
@@ -14,6 +16,12 @@ export function runnerHasNoVisibleBreakerPreparation(input: AiDecisionInput) {
     rig.every((c) => c.known && !c.subtypes?.includes("icebreaker")) &&
     visibleRunnerHeapBreakerPreparations(input).length === 0
   );
+}
+
+export function searchForFastAdvance(input: AiDecisionInput) {
+  if (!corpFastAdvanceRace(input) || hasCurrentAgenda(input)) return false;
+  const remaining = readCorpCentralAgendaPointTotal(input, "rd");
+  return remaining !== undefined && remaining > 0;
 }
 
 /** Score owns the concrete agenda-search purpose; Hand owns draw capacity. */
@@ -35,8 +43,8 @@ export function cheapestAgendaSearchStop(
     .sort((a, b) => a.rez - b.rez)[0];
 }
 
-function agendaSearchServers(input: AiDecisionInput) {
-  if (
+function hasCurrentAgenda(input: AiDecisionInput) {
+  return (
     input.playerView.own.gripOrHq.some(
       (card) => card.known && card.type === "agenda",
     ) ||
@@ -45,8 +53,10 @@ function agendaSearchServers(input: AiDecisionInput) {
         isRemoteServerId(server.id) &&
         server.root.some((card) => card.known && card.type === "agenda"),
     )
-  )
-    return [];
+  );
+}
+function agendaSearchServers(input: AiDecisionInput) {
+  if (hasCurrentAgenda(input)) return [];
   return input.playerView.servers.filter(
     (server) =>
       isRemoteServerId(server.id) &&

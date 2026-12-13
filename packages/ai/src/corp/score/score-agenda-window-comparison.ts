@@ -7,6 +7,7 @@ import { readCorpAgendaInstallRiskProjection } from "../defense/agenda-install-r
 
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { isRemoteServerId } from "@netgrid/shared";
+import { corpFastAdvanceRace } from "../defense/visible-free-break";
 import { currentCorpPlaybook } from "../../corp-deck-playbook";
 import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
 
@@ -62,7 +63,11 @@ export function ignoredRemoteDecoys(input: AiDecisionInput) {
           (c.type === "asset" || c.type === "upgrade"),
       ),
   );
-  const required = currentCorpPlaybook(input)?.preferFourAdvanceWindow ? 1 : 2;
+  const required =
+    currentCorpPlaybook(input)?.preferFourAdvanceWindow ||
+    corpFastAdvanceRace(input)
+      ? 1
+      : 2;
   return (
     decoys.filter((server) => {
       const installed = recent.findIndex(

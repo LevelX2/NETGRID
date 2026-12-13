@@ -7,6 +7,13 @@ export function corpRepeatableActionIncomeProfile(
   return corpActionIncomeProfile(definitionId, false);
 }
 
+/** Scored abilities use their full action cost, without install amortization. */
+export function corpScoredActionIncomeProfile(
+  definitionId: number | undefined,
+) {
+  return corpActionIncomeProfile(definitionId, false, true);
+}
+
 /** Fixed one-use income paid by the installed source, never an HQ consumption. */
 export function corpSourceTrashActionIncomeProfile(
   definitionId: number | undefined,
@@ -17,17 +24,22 @@ export function corpSourceTrashActionIncomeProfile(
 function corpActionIncomeProfile(
   definitionId: number | undefined,
   trashSource: boolean,
+  scored = false,
 ) {
   if (!definitionId) return undefined;
   const abilities =
     planningCardByDefinitionId(definitionId)?.engine.abilities ?? [];
   const income = abilities.flatMap((a) => {
+    if (a.kind !== "activated") return [];
+    const cost = a.costs.find((c) => c.kind === "action");
     if (
-      a.kind !== "activated" ||
+      !cost ||
+      !Number.isSafeInteger(cost.amount) ||
+      cost.amount <= 0 ||
+      (!scored && cost.amount !== 1) ||
       a.timing !== "corp_main" ||
       a.condition !== undefined ||
       a.costs.length !== (trashSource ? 2 : 1) ||
-      !a.costs.some((c) => c.kind === "action" && c.amount === 1) ||
       (trashSource &&
         !a.costs.some((c) => c.kind === "trash_source" && c.amount === 1)) ||
       a.effects.length !== 1
@@ -38,11 +50,11 @@ function corpActionIncomeProfile(
       e.recipient === "controller" &&
       e.visibility === "public" &&
       Number.isSafeInteger(e.amount) &&
-      e.amount > 1
+      e.amount > cost.amount
       ? [
           {
             credits: e.amount,
-            actions: 1 as const,
+            actions: cost.amount,
             capabilityKey: a.capabilityKey,
           },
         ]

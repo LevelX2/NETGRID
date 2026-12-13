@@ -1,3 +1,7 @@
+import {
+  hasFreePublicBreak,
+  noIndependentPassDefense,
+} from "./visible-free-break";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -58,10 +62,8 @@ export function actionIceRezSupportLiability(
   return "bounded";
 }
 
-/** Only a complete, current Engine quote proves that this direct target is empty.
- * Incomplete/choice-dependent quotes are not evidence of an empty encounter.
- * This does not certify a speculative future effect on another ICE layer.
- */
+/** Only a complete current quote can establish an empty encounter or a
+ * certain costless break. Keep independent pass, payment and rez effects. */
 export function corpIceRezSupportTargetHasNoCurrentEffect(
   input: AiDecisionInput,
   ice: VisibleCard,
@@ -83,7 +85,19 @@ export function corpIceRezSupportTargetHasNoCurrentEffect(
     post.expiresAtStateVersion === input.playerView.stateVersion &&
     post.effectiveRunQuote.iceInstanceId === ice.instanceId &&
     post.effectiveRunQuote.iceDefinitionId === ice.definitionId &&
-    post.effectiveRunQuote.subroutines.length === 0 &&
+    (post.effectiveRunQuote.subroutines.length === 0 ||
+      (input.playerView.servers.some(
+        (s) =>
+          s.id === serverId &&
+          s.ice.length === 1 &&
+          s.ice[0]?.instanceId === ice.instanceId &&
+          noIndependentPassDefense(s),
+      ) &&
+        hasFreePublicBreak(
+          ice,
+          post.effectiveRunQuote,
+          input.playerView.opponent.rig ?? [],
+        ))) &&
     (post.effectiveRunQuote.conditionalEncounterEffects?.length ?? 0) === 0 &&
     post.paidEncounterDefense === undefined &&
     !(post.creditGainOnRez && post.creditGainOnRez.creditGain > 0)
