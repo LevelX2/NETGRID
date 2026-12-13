@@ -117,13 +117,41 @@ import {
   hasActiveCentralStop,
   stalledCentralSaving,
 } from "./central-installment-budget";
-import { financedScoreIce } from "./financed-score-ice";
+import {
+  financedScoreIce,
+  retainsSearchFortAfterDraw,
+  soleExposedHqAgenda,
+} from "./financed-score-ice";
+
 import {
   corpIceRezSupportOperationSignal,
   corpPostPassIceLifecycleDefenseSignal,
   corpRunDefenseAbilityAssessment,
   corpVisibleHandHasActionIceRezSupport,
 } from "./defense-run-response";
+
+function hasProtectedHqExit(
+  input: AiDecisionInput,
+  scoreProjects: readonly CorpScoreProjectSignal[],
+  exposedAgenda: string | undefined,
+) {
+  return (
+    exposedAgenda &&
+    scoreProjects.some(
+      (p) =>
+        p.phase === "install_agenda" &&
+        p.agendaInstanceId === exposedAgenda &&
+        p.feasible &&
+        !p.fundingGap &&
+        p.serverId &&
+        isRemoteServerId(p.serverId) &&
+        p.protectionNeed?.baseline.knowledge === "known" &&
+        p.protectionNeed.baseline.protection.runnerAccessSuccessProbability
+          .numerator === 0 &&
+        corpScoreProtectionIsSatisfied(input, p),
+    )
+  );
+}
 
 export function buildCorpDefenseNeeds({
   input,
@@ -223,6 +251,12 @@ export function buildCorpDefenseNeeds({
     candidates,
     centralDefenseAllocation,
     scoreProjects,
+  );
+  const exposedAgenda = soleExposedHqAgenda(input, centralDefenseAllocation);
+  const protectedExit = hasProtectedHqExit(input, scoreProjects, exposedAgenda);
+  const stagedAfterDraw = retainsSearchFortAfterDraw(
+    input,
+    centralDefenseAllocation,
   );
   const mergedDefenseNeeds: CorpCorePlanDomain["defenseNeeds"] =
     mergeDefenseSignals([
@@ -376,6 +410,28 @@ export function buildCorpDefenseNeeds({
           ) {
             const risk =
               centralDefenseAllocation.evidence[iceRezSupport.serverId];
+            // Recheck the real installation after paying for the remote.
+            // Until then only a sibling of the very same contract competes.
+            if (
+              iceRezSupport.serverId === "hq" &&
+              exposedAgenda &&
+              (protectedExit ||
+                (candidate.sourceCardInstanceId &&
+                  candidates.some(
+                    (other) =>
+                      other.actionType === "play_operation" &&
+                      other.sourceCardInstanceId ===
+                        candidate.sourceCardInstanceId &&
+                      other.actionId !== candidate.actionId &&
+                      financedScoreIce(
+                        input,
+                        other,
+                        scoreProjects,
+                        centralDefenseAllocation,
+                      )?.phase === "activate_run_defense",
+                  )))
+            )
+              return [];
             if (
               risk.threat !== "terminal" &&
               risk.expectedAgendaLoss.numerator === 0 &&
@@ -533,6 +589,9 @@ export function buildCorpDefenseNeeds({
                 );
               });
             const qualitativeStaging =
+              (stagedAfterDraw &&
+                serverId === "new_remote" &&
+                layeredRemoteParent?.kind === "remote") ||
               exactAlternativeExists ||
               (exactBoundDefenseAlternativeExists &&
                 layeredRemoteParent === undefined) ||
@@ -1276,12 +1335,17 @@ export function buildCorpDefenseProtectionSignals({
       break;
     }
   }
+  const protectedExit = hasProtectedHqExit(
+    input,
+    scoreProjects,
+    soleExposedHqAgenda(input, centralDefenseAllocation),
+  );
   const terminalRezReserveSignals = corpTerminalCentralRezReserveSignals(
     input,
     centralDefenseAllocation,
     candidates,
     scoreProjects,
-  );
+  ).filter((need) => need.serverId !== "hq" || !protectedExit);
   const terminalRezPreparations = terminalRezReserveSignals.flatMap((need) =>
     need.targetIceInstanceId && need.rezReserveNeed
       ? corpRestrictedRezPreparationCandidates(input, candidates, {

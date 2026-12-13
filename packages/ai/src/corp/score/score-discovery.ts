@@ -3,6 +3,7 @@ import {
   vacantLeasedFort,
   termBudget,
 } from "../../corp-deck-playbook";
+import { needsVacantScoreFort } from "../defense/financed-score-ice";
 import { uniqueScoreProjects } from "./score-project-reduction";
 import {
   corpScoreProjectHasCurrentProtectionRequote,
@@ -647,7 +648,11 @@ export function reconcileCorpScoreProjects({
     // Keep a secure bank slot vacant while the lease is covered and we
     // lack a consumer. Prefer a protected direct install at the same fort
     // even when we still need income. Never suppress an existing handoff.
-    if (!ownAgendas && termBudget(input, input.playerView.own.credits).covered)
+    if (
+      !ownAgendas &&
+      (termBudget(input, input.playerView.own.credits).covered ||
+        needsVacantScoreFort(input, centralDefenseAllocation))
+    )
       return false;
     return !preparedProjects.some(
       (p) =>

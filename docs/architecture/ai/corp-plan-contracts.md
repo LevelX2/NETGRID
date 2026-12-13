@@ -6200,15 +6200,28 @@ nach den Reserven noch immer kein Geld für Entwicklung, behält das
 Ansparen für die Zentrale seinen üblichen Stellenwert.
 
 Bei Panzer Division kann auch ein noch inaktives ICE im leeren
-Wertungsfort einen Suchzug begründen. Das HQ muss schon geschützt sein.
-Die Verteidigung prüft, ob ein aktuell angebotener Mietkauf genau dieses
-ICE aktiviert und den sichtbaren Runner samt bekannter Vorbereitung
-stoppt. Beide Zentralen müssen ohne erwarteten Punktverlust sein. Eine
-spielentscheidend bedrohte Zentrale benötigt einen nachgewiesenen aktiven
-Stopp. Erst dann darf das Handmanagement bei drei freien Aktionen einen
-Klick ausgeben, um ohne Creditkosten eine Karte zu ziehen. Die Reihenfolge
-in F&E ist unbekannt. Fehlt die Agenda nach dem Ziehen weiterhin,
-löst die Suche keinen Mietkauf aus.
+Wertungsfort einen Suchzug begründen. Die Verteidigung prüft, ob ein
+aktuell angebotener Mietkauf genau dieses ICE aktiviert und den
+sichtbaren Runner samt bekannter Vorbereitung stoppt. Beide Zentralen
+müssen ohne erwarteten Punktverlust sein. Bei drei freien Aktionen darf
+das Handmanagement einen Klick für eine Karte ohne Creditkosten ausgeben.
+Die Reihenfolge in F&E ist unbekannt.
+
+Vor der ersten Wertung darf das HQ offen sein, wenn keine Agenda in
+der Hand oder in einem Nebenfort liegt, F&E trotz spielentscheidender
+Punkte nachweislich geschützt ist und jede Agenda der geprüften Liste
+im nächsten Zug entwickelt werden kann. Die zwei übrigen Aktionen
+sind für Vertrag und Einbau vorgesehen. Beide Ratenzahlungen und die
+Entwicklung müssen gedeckt sein. Ohne Treffer rechtfertigt das bereits
+vorbereitete Fort weder einen vorsorglichen Vertrag noch den Aufbau
+eines zweiten leeren Forts für denselben Zweck.
+
+Beim Abwerfen bewertet die Handplanung, ob ein kostenlos spielbarer
+Vertrag für das vorbereitete Fort erhalten bleibt. Überzählige Kopien
+vervielfachen diesen Wert nicht. Eine ergänzende Markenquelle kann
+zusammen mit einem Reserve-ICE wertvoller sein als ein weiteres ICE.
+Die Auswahl bleibt an die aktuelle Abwurfgruppe gebunden. Ein
+spielentscheidender Verlust durch das Archiv hat weiterhin Vorrang.
 
 Für diesen Vergleich zählen alle fälligen Raten, die Zentralreserve und
 die Entwicklung der kurzen Agenda. Normalerweise bleibt auch die zweite
@@ -6219,7 +6232,18 @@ Entwicklungen ohne angenommenen Ertrag der Agenda finanzierbar sein.
 Die spätere Rate kann dann ausfallen und die Vertragsdauer verlängern.
 
 Nach dem Ziehen prüft Defense das konkrete Angebot mit dem aktuellen
-Wertungsziel erneut. Wenn die Korp den ganzen Rez-Preis samt Wertungsreserve
+Wertungsziel erneut. Liegt genau eine Agenda im
+HQ, berücksichtigt die Verteidigung die Hand nach deren Einbau. Wenn
+F&E unabhängig geschützt ist und das HQ dadurch keine Punkte mehr
+verlieren kann, vergleicht sie die beiden Ziele desselben Vertrags.
+Der Einbau muss für diese Agenda im selben Fort mit den verbleibenden
+Aktionen und Credits möglich sein. Nach der Aktivierung prüft sie
+erneut, ob das konkrete Wertungsprojekt geschützt und finanziert ist.
+Dann benötigt die Korp für die abgehende Agenda weder eine zweite
+Finanzierung noch einen Sparzug für den HQ-Schutz. Bleibt ein weiteres
+Wertungsziel im HQ, gilt diese Entlastung nicht.
+
+Wenn die Korp den ganzen Rez-Preis samt Wertungsreserve
 bezahlen kann, entfällt dieser Mietkauf. Der reine Rez-Preis genügt für
 diese Entscheidung nicht. Nach einem Vertrag prüft Score das tatsächlich
 aktive ICE. Eine geschützte und finanzierte Direktinstallation hat im
@@ -6227,6 +6251,14 @@ selben freien Vertragsfort schon vor der ersten Wertung Vorrang vor dem
 Einbau einer neuen Markenquelle. Bereits vorbereitete Übertragungen
 bleiben verfügbar. Die Gegenproben in `panzer-search.native.test.ts`
 variieren Kreditstand, gezogene Karte und Zentralschutz.
+
+Nach einer Wertung darf die Korp das leere Vertragsfort bei ungedeckter
+Rate für eine Markenquelle verwenden. Droht mit der nächsten Agenda
+ein Diebstahlsieg, hält sie den Platz bei offenem HQ frei, sofern kein
+weiterer Vertrag das HQ nach aktuellem Angebot gegen das sichtbare Rig
+schützen kann. Der Vertrag ist eine Option und wird bei tatsächlichem
+Bedarf erneut geprüft. `panzer-evacuation.native.test.ts` verfolgt
+den Abwurf, beide Vertragsziele und die Folge bis nach der Wertung.
 
 Fehlt ein solcher Stopp, kann eine finanzierte Markenquelle im HQ
 die Suche nach einer kurzen Agenda begründen. Die Quelle muss nach
