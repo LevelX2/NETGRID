@@ -6,6 +6,7 @@ import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
 import type { CorpPositionFeatures } from "./corp-position-features";
 import type { CorpStudyBatch } from "./corp-agenda-recorder";
 import type { AiSimulationSummary } from "./ai-simulation-summary";
+import { corpAllocationRequests } from "./corp-allocation-requests";
 import {
   inspectIceCompetition,
   requireCorpDomain,
@@ -172,9 +173,11 @@ function completeFrame(
       ...base,
       kind: "engine_window" as const,
       domain: null,
+      allocationRequests: [],
       comparison: null,
     };
   const domain = requireCorpDomain(probe);
+  const allocationRequests = corpAllocationRequests({ ...base, domain });
   const comparison = inspectIceCompetition(domain, window);
   const kind =
     window.selection !== "direct"
@@ -186,7 +189,7 @@ function completeFrame(
           : ["P0", "P1", "P2", "P3"].includes(comparison.winner.priority)
             ? "priority"
             : "plan";
-  return { ...base, kind, domain, comparison };
+  return { ...base, kind, domain, allocationRequests, comparison };
 }
 
 type Transition = {
@@ -323,7 +326,7 @@ export function createCorpStrategyRecorder(preparation: CorpDeckPreparation) {
         completeFrame(frame, frames[i - 1], study, i),
       );
       return {
-        schema: "corp-strategy-v2" as const,
+        schema: "corp-strategy-v3" as const,
         preparation,
         study,
         windows,

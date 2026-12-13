@@ -1,6 +1,6 @@
 # Wie die Corporation heute ihre Strategie wählt
 
-Stand 13.12.2026 · Phase 2b der [Umsetzungsstrategie](learned-evaluation.md#2-pilotserie) ·
+Stand 13.12.2026 · Phasen 2b bis 2d der [Umsetzungsstrategie](learned-evaluation.md#2-pilotserie) ·
 Quellstand `80461bccc835ebea5db96f9c7d5b5564bb936716`
 
 **Empfehlung.** Zuerst untersuchen, wofür die Corp ihre nächsten knappen
@@ -237,7 +237,7 @@ Starts mit und ohne Erfassung. Sie messen keine Spielstärke.
 Der private Aufruf mit `corpStrategyCapture` umfasst die eigene
 Deckvorbereitung und die bisherige Stellungs- und Agendamessung. Der
 [Recorder](../../../packages/ai/src/simulation/corp-strategy-recorder.ts)
-liefert `corp-strategy-v2` nach Prüfung der Aktionen und des Replays.
+liefert `corp-strategy-v3` nach Prüfung der Aktionen und des Replays.
 Deck- und Zustandskennungen dienen der Zuordnung. Diagnose und Verlauf
 gehören weder in die Modellmerkmale noch in die normale Spielausgabe.
 
@@ -330,6 +330,14 @@ Wirkung haben und bei geänderter Zuteilung tatsächlich erreichbar sind.
 Eine echte Kostenlücke, unbekannte Wirkung oder eine höhere Pflicht
 liefert keinen Beleg für eine schlechte strategische Gewichtung.
 
+Die [erste Schnittstelle aus 2d](learned-evaluation.md#2d-gemeinsame-schnittstelle)
+setzt bei den geprüften Schutzwegen vor der Auswahl an. Sie befragt
+für dieselbe Kopie die bestehende Zentralenbewertung. Zwei erfolgreiche
+Einzelprüfungen reichen für die technische Gegenprobe. Für die spätere
+Verhaltensänderung bleiben die tatsächliche Knappheit, Frist und freie
+Wahl nachzuweisen. Die ursprüngliche Messung aus 2c verwendet weiterhin
+`corp-strategy-v2`.
+
 ### Woran wir die automatische Ableitung prüfen
 
 Vor der Messung je Deck die erwarteten Zusammenhänge unabhängig von der
@@ -405,5 +413,6 @@ gegnerische Liste, künftige Kartenfolge und Paarungskennung sind ausgeschlossen
 Die [Pilotserie](learned-evaluation.md#2-pilotserie) trennt fehlendes
 Deckwissen, fehlende Handlungsmöglichkeiten und eine schlechte Gewichtung.
 Nur die letzte Frage rechtfertigt den direkten Modellvergleich. Lokale
-Prüfprogramme, Messwerte und der fortgeschriebene Versuchsplan liegen im
-Hauptcheckout unter `data/local/learned-evaluation/phase-2b-corp-strategie-20261213/`.
+Prüfprogramme und Messwerte liegen im Hauptcheckout unter
+`data/local/learned-evaluation/`. Den aktuellen Versuchsplan führt
+die [Umsetzungsstrategie](learned-evaluation.md#übergabe-und-ablage).
