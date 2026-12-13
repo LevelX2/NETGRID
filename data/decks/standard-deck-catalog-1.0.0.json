@@ -3,7 +3,7 @@
   "catalogId": "netgrid-standard-decks-1.0.0",
   "version": "1.0.0",
   "status": "active",
-  "curatedAt": "2026-12-12",
+  "curatedAt": "2026-12-13",
   "decks": [
     {
       "standardDeckId": "standard_corp_express_shutdown",
@@ -12212,6 +12212,69 @@
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_corp_zoll_oder_zunder",
+        "sourceDeckVersion": "1.0.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_panzerverbund",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "Panzerverbund",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_classic_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 73,
+          "quantity": 5
+        },
+        {
+          "cardId": 109,
+          "quantity": 5
+        },
+        {
+          "cardId": 6,
+          "quantity": 3
+        },
+        {
+          "cardId": 418,
+          "quantity": 3
+        },
+        {
+          "cardId": 406,
+          "quantity": 3
+        },
+        {
+          "cardId": 559,
+          "quantity": 4
+        },
+        {
+          "cardId": 579,
+          "quantity": 4
+        },
+        {
+          "cardId": 449,
+          "quantity": 4
+        },
+        {
+          "cardId": 468,
+          "quantity": 3
+        },
+        {
+          "cardId": 435,
+          "quantity": 2
+        },
+        {
+          "cardId": 493,
+          "quantity": 9
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_corp_panzerverbund",
         "sourceDeckVersion": "1.0.0"
       }
     }

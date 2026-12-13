@@ -2,7 +2,7 @@
   "schemaVersion": "netgrid-standard-deck-guides-v2",
   "guideSetId": "netgrid-standard-deck-guides-2.0.0",
   "catalogId": "netgrid-standard-decks-1.0.0",
-  "analyzedAt": "2026-12-12",
+  "analyzedAt": "2026-12-13",
   "guides": [
     {
       "standardDeckId": "standard_corp_express_shutdown",
@@ -13397,6 +13397,125 @@
           "weaknesses": [
             "Tagvermeidung und Schadensschutz können den ganzen Angriff entschärfen. Halte den Weg zum Punktesieg offen.",
             "Der Runner kann weiterhin eine Agenda stehlen und Einzelabfertigung trashen. Erst im nächsten Run sind die anderen Upgrades wieder erreichbar."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_panzerverbund",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:415fd3cc",
+      "sourceAnalysisHash": "deck-analysis:9f9bfe26",
+      "sourceAnalysisInputHash": "deck-analysis-input:cf7c9a3d",
+      "reviewedAt": "2026-12-13",
+      "analysis": {
+        "primaryStrategyIds": [
+          "corp.remote_scoring",
+          "corp.fast_advance",
+          "corp.rush_score"
+        ],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "de": {
+          "summary": "Ein Mietkauf schützt das Wertungsfort. Günstiges ICE hält dir die Zentralen frei.",
+          "deckIdea": "Panzerverbund ist eine eigenständige Variante von Panzer Division aus TRQ 16. Fünf Exemplare von Colonel Failure bleiben als schwerer Schutz. Die übrigen neun ICE verlangen unterschiedliche Brecher. Forderungseinzug finanziert ihre Aktivierung und die nächste Wertung.",
+          "gamePlan": {
+            "opening": "Hast du eine kurze Agenda, Colonel Failure und einen Mietkaufvertrag, richte ein Nebenfort ein. Plane nach der nächsten Rate drei Credits für die Entwicklung ein. Fehlt der Vertrag, sichere das gefährdetste Ziel mit bezahlbarem ICE.",
+            "midgame": "Prüfe vor jedem zweiten Vertrag, ob die vorhandenen Brecher den Weg schon öffnen. Verteile Datenwall und Labyrinthbauer nach den Lücken im Rig. Spiele Forderungseinzug, solange du noch fünf Credits hast.",
+            "endgame": "Bereite Entwicklungsmarker auf Scheinoperationen vor. Übertrage sie mit einer Aktion auf die installierte Agenda und halte die letzte Entwicklung bezahlbar."
+          },
+          "keyCards": [
+            {
+              "cardId": 73,
+              "title": "Colonel Failure",
+              "role": "Fünf Subroutinen schützen ein Fort, das du jetzt brauchst."
+            },
+            {
+              "cardId": 109,
+              "title": "Rent-to-Own Contract",
+              "role": "Aktiviere ICE ohne Anzahlung. Jede bezahlte Rate von zwei Credits entfernt einen Vertragsmarker. Bei Zahlungsausfall kommt einer hinzu."
+            },
+            {
+              "cardId": 493,
+              "title": "Accounts Receivable",
+              "role": "Zahle fünf Credits und erhalte neun. Der Überschuss beträgt vier."
+            },
+            {
+              "cardId": 449,
+              "title": "Data Wall",
+              "role": "Für einen Credit muss der Runner eine Mauer überwinden oder den Run beenden."
+            },
+            {
+              "cardId": 468,
+              "title": "Mazer",
+              "role": "Das Code-Gate fordert einen anderen Brecher als Wächter und Mauern."
+            },
+            {
+              "cardId": 559,
+              "title": "Vapor Ops",
+              "role": "Übertrage vorbereitete Entwicklungsmarker für eine Aktion auf eine installierte Agenda."
+            }
+          ],
+          "pilotingTips": [
+            "Für zwei laufende Verträge brauchst du zu Zugbeginn vier Credits. Die Einnahmen aus einer späteren Aktion helfen erst danach.",
+            "Ein Stadtnetz Rio de Janeiro gibt dir bei jedem passierten aktiven ICE eine Chance von eins zu sechs, den Run zu beenden.",
+            "Nutze nach der Wertung die Meeresarkologie für drei Credits in zwei Aktionen."
+          ],
+          "weaknesses": [
+            "Unter fünf Credits kannst du Forderungseinzug nicht spielen.",
+            "Mit einem vollständigen Rig kann der Runner einige günstige Schichten leicht überwinden. Eine ausgefallene Rate verlängert die Belastung."
+          ]
+        },
+        "en": {
+          "summary": "Lease the heavy ICE for a scoring fort. Cover the centrals with cheaper layers.",
+          "deckIdea": "Panzerverbund is an independent variant of Panzer Division from TRQ 16. Five copies of Colonel Failure anchor the defence. The other nine ICE demand different breakers. Accounts Receivable funds their rez costs and the next score.",
+          "gamePlan": {
+            "opening": "With a short agenda, Colonel Failure and a Rent-to-Own Contract, set up a remote. Leave three credits for advancement after the next payment. Without a contract, put affordable ICE in front of the most exposed target.",
+            "midgame": "Check the Runner’s breakers before adding a second contract. Use Data Wall and Mazer to exploit gaps in the rig. Play Accounts Receivable while you still have five credits.",
+            "endgame": "Bank advancement counters on Vapor Ops. Spend one action to transfer them to the installed agenda and keep enough credits for the final advancement."
+          },
+          "keyCards": [
+            {
+              "cardId": 73,
+              "title": "Colonel Failure",
+              "role": "Use the five subroutines to defend a fort that matters now."
+            },
+            {
+              "cardId": 109,
+              "title": "Rent-to-Own Contract",
+              "role": "Rez ICE without the upfront payment. Each turn a paid two-credit instalment removes one term counter. Missing it adds one."
+            },
+            {
+              "cardId": 493,
+              "title": "Accounts Receivable",
+              "role": "Spend five credits to receive nine. The net gain is four."
+            },
+            {
+              "cardId": 449,
+              "title": "Data Wall",
+              "role": "For one credit, force a wall solution or end the run."
+            },
+            {
+              "cardId": 468,
+              "title": "Mazer",
+              "role": "A code gate challenges a rig built for sentries and walls."
+            },
+            {
+              "cardId": 559,
+              "title": "Vapor Ops",
+              "role": "Move stored advancement counters to an installed agenda for one action."
+            }
+          ],
+          "pilotingTips": [
+            "Two active contracts require four credits at the start of your turn. Income actions come later.",
+            "Rio de Janeiro City Grid has a one-in-six chance to stop a run each time the Runner passes rezzed ICE on that fort.",
+            "Once scored, Marine Arcology gives three credits for two actions."
+          ],
+          "weaknesses": [
+            "Below five credits, Accounts Receivable is out of reach.",
+            "A complete rig can pass some cheap layers easily. Missing a payment extends the contract."
           ]
         }
       }

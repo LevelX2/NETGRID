@@ -62,10 +62,18 @@ Die Ergebnisse gelten für diese Decks und diesen KI-Stand. Der Bericht
 liegt lokal unter
 `docs/Berichte/Wartungsfenster-Spielstaerke-2026-12-13-Nachmessung-Vergleich/Spielstaerke.md`.
 
+## Panzerverbund
+
+Die lokale Variante bewahrt die neun Agenden von Panzer Division und deren
+18 Punkte. Von je 14 Exemplaren Colonel Failure und Rent-to-Own Contract
+bleiben je fünf. Vier Data Wall, drei Mazer und zwei Banpei ergänzen den
+Schutz. Neun Accounts Receivable finanzieren Aktivierungen und Wertungen.
+Die historische Liste und ihr KI-Spielplan bleiben separat.
+
 ## Historische TRQ-Listen
 
 Der Katalog enthält 62 freigegebene Listen aus den 25 Ausgaben von Top Runners’
-Quarterly, neben 66 weiteren Standarddecks. Alle haben gebundene
+Quarterly, neben 67 weiteren Standarddecks. Alle haben gebundene
 DE-/EN-Anleitungen. Heft, Seiten und PDF-Hash stehen als `source.periodical`
 bei der Liste; ausgewählte offene Alternativen und die Panzer-Anpassung sind
 explizit ausgewiesen. Nur Panzer Division wird um eine Corporate Downsizing
