@@ -413,6 +413,11 @@ function runnerFundingRouteConsumerBufferFits(
       !request.sourcePlanId ||
       !target ||
       !runAction ||
+      // A prepaid activation is bound to the current balance. Projected
+      // funding needs a fresh activation quote at the next decision.
+      (runAction.runnerPrepaidRunQuote !== undefined &&
+        runAction.runnerPrepaidRunQuote.creditsBeforeActivation !==
+          route.projectedGeneralCredits + payment.creditGain) ||
       runAction.expiresAtStateVersion !== input.playerView.stateVersion ||
       route.reliability !== "guaranteed" ||
       route.horizon !== "same_turn" ||

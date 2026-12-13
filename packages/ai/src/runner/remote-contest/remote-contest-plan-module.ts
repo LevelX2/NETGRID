@@ -163,6 +163,7 @@ function remoteCandidates(
   const availableCandidates = runnerTacticalAvailableCandidates(context);
   if (
     signal.routePreparation === "expose_remote" ||
+    signal.routePreparation === "prepare_income_run" ||
     signal.routePreparation === "prepare_access_payoff" ||
     signal.routePreparation === "search_for_bypass" ||
     signal.routePreparation === "targeted_bypass" ||
