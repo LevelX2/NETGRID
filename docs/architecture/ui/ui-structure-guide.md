@@ -339,7 +339,10 @@ Umwandlung an die dort erlaubten Zeitfenster gebunden.
 Für die erste passende Grundentwicklung mit aktiven örtlichen Bonusquellen
 zeigt das Zielkartenmenü unmittelbar die normale Entwicklung und die
 bezahlbaren Engine-Varianten mit Quellenname, Markermenge und Gesamtkosten.
-Mehrere Kopien bleiben durch ihre Rootposition unterscheidbar. Aktionsliste
+„Entwickeln +1“ und „Entwickeln +2“ nennen die Gesamtzahl der neuen Marker.
+Die zweite Zeile nennt die verwendete Quelle. Bei mehreren Kopien stehen
+die Rootpositionen hinter dem gemeinsamen Namen. Der Tooltip beschreibt
+die vollständige Wirkung und nennt jede gewählte Kopie einzeln. Aktionsliste
 und Menü verwenden dieselbe Präsentation. Das äquivalente ungebundene
 Entwicklungsangebot wird auf diesen Oberflächen ausgeblendet, solange
 vorgebundene Varianten vorhanden sind; jede sichtbare Auswahl sendet ihre

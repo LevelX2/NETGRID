@@ -10974,6 +10974,12 @@ section[data-testid="legal-actions"].cueHighlight {
   word-break: normal;
 }
 
+.actionButton[data-action-type="advance_card"] .actionButtonLabel {
+  display: block;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .cardActionButton[data-install-payment] .actionButtonLabel {
   display: block;
   overflow-wrap: anywhere;
