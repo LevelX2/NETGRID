@@ -232,6 +232,37 @@ describe("private strategic Corp observation", () => {
     ]);
   });
 
+  it("tracks funded protection before the same agenda becomes admissible", () => {
+    const index = batch.windows.findIndex((w) =>
+      w.comparison?.protectionEntries.some(
+        (p) => p.selected && p.protectionFirst,
+      ),
+    );
+    expect(index).toBeGreaterThanOrEqual(0);
+    const window = batch.windows[index]!;
+    const entry = window.comparison!.protectionEntries.find((p) => p.selected)!;
+    expect(entry).toMatchObject({
+      agendaAdmitted: false,
+      protectionFirst: true,
+      fundedStep: true,
+      actionId: batch.study.agendaWindows[index]!.actionId,
+    });
+    expect(entry.centralOffers).toEqual(
+      expect.arrayContaining([
+        { fort: "hq", projected: false, filters: ["no_install_projection"] },
+        { fort: "rd", projected: false, filters: ["score_precedes_layer"] },
+      ]),
+    );
+    expect(window.comparison!.pairs).toEqual([]);
+    const next = batch.windows[index + 1]!;
+    expect(
+      next.domain!.final.some(
+        (p) => p.agenda === entry.agenda && p.feasible && p.protection?.funded,
+      ),
+    ).toBe(true);
+    expect(next.comparison!.winner.module).toBe("corp.score_agenda");
+  });
+
   it("rejects ambiguous capture modes or missing pre-game sources", () => {
     const sink = () => {
       throw Error("unexpected capture");
@@ -408,6 +439,16 @@ describe("same ICE for a central and a scoring remote", () => {
     expect(pairs()[0]?.reason).toBe("funding_or_progress");
     domain.defense[1]!.ice = "different-copy";
     expect(pairs()).toEqual([]);
+  });
+  it("requires a funded prerequisite and keeps other unavailable agendas out", () => {
+    const { domain, window } = fixture();
+    const reason = () => inspectIceCompetition(domain, window).pairs[0]?.reason;
+    domain.final[0]!.feasible = false;
+    expect(reason()).toBe("score_need_unproven");
+    domain.final[0]!.disposition = "corp_score_protection_required";
+    expect(reason()).toBe("protection_first");
+    domain.defense[1]!.preserves = false;
+    expect(reason()).toBe("funding_or_progress");
   });
   it("separates an enforced priority, a retained plan, a missing parent and a stale winner", () => {
     const { domain, window } = fixture();
