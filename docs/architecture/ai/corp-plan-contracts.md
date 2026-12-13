@@ -6109,6 +6109,22 @@ bleibt der Platz frei. Bereits angelegte Marken behalten ihre eigenen
 Auszahlungs- und Transferwege. Ein Einbau allein zum Abbau des
 Handüberhangs darf die gedeckte Rate des leeren Forts nicht verbrauchen.
 
+Die Verteidigung vergleicht bei einem weiteren Mietkauf die laufenden
+Zahlungen mit den nächsten beiden verfügbaren Aktionsbudgets. Nur bereits
+gewertete wiederholbare Einnahmen zählen zusätzlich zum Basiseinkommen.
+Eine ablaufende Rate entfällt nach tatsächlicher Deckung im Modell.
+Erreichbare spielentscheidende Zugriffe haben Vorrang. Liegt vor der
+Zentrale bereits ein aktiver Stopp einschließlich sichtbarer Vorbereitung,
+rechtfertigen die dort liegenden Siegpunkte allein keinen ungedeckten
+Vertrag oder eine zusätzliche dringende Rezreserve.
+
+Bei der geprüften Panzer-Liste gibt Defense die langfristige Finanzierung
+eines nicht spielentscheidenden direkten Rezzes zurück, wenn selbst der
+Einsatz aller freien Aktionen für die bekannten Einnahmen die Lücke in
+diesem Zug nicht schließt und die Raten zwei weitere Züge lang jeden
+Zuwachs binden. Konkrete Entwicklung und Einnahmen bleiben eigenständige
+Aktionen ihrer bisherigen Pläne.
+
 Ein früherer Zugriff allein rechtfertigt keinen weiteren Mietkauf, wenn
 die Zentrale aktuell weder bedroht ist noch einen erwarteten
 Agendaverlust aufweist. Würden die Raten sämtliche dauerhaften Credits

@@ -110,6 +110,7 @@ import {
   corpResidentDefenseDrawAttempt,
 } from "./defense-memory";
 import { currentCorpPlaybook } from "../../corp-deck-playbook";
+import { stalledCentralSaving } from "./central-installment-budget";
 import { financedScoreIce } from "./financed-score-ice";
 import {
   corpIceRezSupportOperationSignal,
@@ -483,6 +484,9 @@ export function buildCorpDefenseNeeds({
             (serverId === "hq" || serverId === "rd")
               ? centralDefenseAllocation.evidence[serverId].threat
               : undefined;
+          if ((serverId==="hq" || serverId==="rd") &&
+            route.disposition==="funding_only" && targetCentralThreat!==undefined &&
+            targetCentralThreat!=="terminal" && stalledCentralSaving(input,route.rezFundingGap)) return [];
           // Funding a full-price central rez over several turns can wait for
           // a single funded search. Preserve current stops and terminal defense.
           if (

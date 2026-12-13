@@ -2,6 +2,7 @@ import {
   corpStructuredIceSupportAssessment,
   corpSupportRetainsFundedIce,
 } from "./corp-structured-ice-support";
+import { additionalLeaseFits } from "./central-installment-budget";
 import { corpIceRezReservePreparationAssessment } from "./ice-rez-reserve-preparation";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
@@ -12,7 +13,6 @@ import {
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import {
   currentCorpPlaybook,
-  scoredIncomeAvailable,
   termBudget,
 } from "../../corp-deck-playbook";
 import { actionHasConditionalDefenseFollowupQuotePayload } from "../../actions/conditional-defense-followup-quote";
@@ -172,16 +172,7 @@ export function corpIceRezSupportOperationSignal(
     duration = quote.finalCredits;
     const available = input.playerView.own.credits - creditCost;
     const budget = termBudget(input, available, duration);
-    const clicks = input.playerView.own.corpFutureFlexibleClicks?.[0];
-    const capacity =
-      clicks === undefined
-        ? undefined
-        : clicks + (clicks >= 2 && scoredIncomeAvailable(input) ? 1 : 0);
-    if (
-      budget.contracts > 1 &&
-      centralEvidence?.threat !== "terminal" &&
-      (capacity === undefined || !budget.covered || budget.due > capacity)
-    )
+    if (!additionalLeaseFits(input, serverId, available, duration, centralEvidence.threat==="terminal"))
       return undefined;
     // A previous access alone is not a reason to commit the last development
     // credit to a second lease once the agenda has left the central.

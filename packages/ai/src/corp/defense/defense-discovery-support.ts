@@ -1,3 +1,4 @@
+import { hasActiveCentralStop } from "./central-installment-budget";
 import { isRemoteServerId } from "@netgrid/shared";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -190,7 +191,8 @@ function corpTerminalServerRezReserveSignals(
   const server = input.playerView.servers.find(
     (candidate) => candidate.id === serverId,
   );
-  if (!server) return [];
+  if (!server || (server.ice.some(c=>c.rezzed && c.counters?.term) &&
+      hasActiveCentralStop(input,serverId))) return [];
   const storedRestrictedCredits = Math.max(
     0,
     ...currentCorpRestrictedCreditBanks(input)
