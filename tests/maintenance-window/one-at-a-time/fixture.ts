@@ -43,10 +43,17 @@ export function prepared(
   copies = 1,
   rezzed = true,
   simon = false,
+  extraUpgrades: number[] = [],
 ) {
   let state = createGameAfterSetup({
     seed: "one-at-a-time",
-    corpDeck,
+    corpDeck: {
+      ...corpDeck,
+      cards: [
+        ...corpDeck.cards,
+        ...extraUpgrades.map((id) => ({ id, quantity: 1 })),
+      ],
+    },
     runnerDeck,
   });
   state = apply(
@@ -137,7 +144,9 @@ export function runnerPosition(
 }
 
 export function run(
-  f: ReturnType<typeof prepared>,
+  f: Omit<ReturnType<typeof prepared>, "serverId"> & {
+    serverId: "hq" | "rd" | `r${number}`;
+  },
   origin: "basic" | "prep" | "ability" = "basic",
 ) {
   let state = f.state;

@@ -11,7 +11,7 @@ import { getPlayerView } from "../player-view";
 export function selectRunnerReserveInstallations<T>(
   state: GameState,
   view: PlayerView,
-  select: (after: PlayerView) => T[],
+  select: (after: PlayerView, kept: PlayerView | undefined) => T[],
 ): Array<
   T & {
     stateVersion: number;
@@ -73,7 +73,28 @@ export function selectRunnerReserveInstallations<T>(
       publicEventLimit: 0,
       includeRunnerRootObservations: true,
     });
-    for (const fact of select(projected))
+    const keep = choice.options.find(
+      (o) => o.id === "keep" && o.selectable !== false,
+    );
+    let kept: PlayerView | undefined;
+    if (keep) {
+      const retained = projectLegalActionForQuote(state, action, {
+        choiceId: choice.choiceId,
+        selectedOptionIds: [keep.id],
+      });
+      if (
+        !retained.pendingChoice &&
+        !retained.winner &&
+        retained.stateVersion === after.stateVersion &&
+        !installationQuotePrivateBoundaryCrossed(state, retained, targetId)
+      ) {
+        kept = getPlayerView(retained, "runner", {
+          publicEventLimit: 0,
+          includeRunnerRootObservations: true,
+        });
+      }
+    }
+    for (const fact of select(projected, kept))
       quotes.push({
         ...fact,
         stateVersion: state.stateVersion,

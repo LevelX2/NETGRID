@@ -12,194 +12,155 @@ import {
   runnerPosition,
   prepared,
   run,
-  chooseCards,
+  apply,
+  offer,
+  toRunnerTurnFromCorpMain,
   finishRun,
   assertReplay,
 } from "./fixture";
 afterEach(() => vi.restoreAllMocks());
 
-it("publishes a bound post-cost count without mutating the source and rejects invented unknown values", () => {
-  const opened = run(runnerPosition(), "prep");
-  const snapshot = JSON.stringify(opened);
-  const a = getLegalActions(opened, "corp").find(
-    (a) => a.type === "resolve_choice",
+it("limits installations per fort including unrezzed copies and quotes the actual price", () => {
+  const f = prepared("rd", 1, false);
+  const state = f.state;
+  const id = [...state.corp.rd, ...state.corp.hq].find(
+    (i) => state.cardInstances[i]!.definitionId === 1234,
   )!;
-  const q = readCorpStoredAccessLimitQuote(
-    JSON.parse(String(a.payload?.corpStoredAccessLimitQuoteJson)),
+  state.corp.rd = state.corp.rd.filter((i) => i !== id);
+  if (!state.corp.hq.includes(id)) state.corp.hq.push(id);
+  state.cardInstances[id]!.zone = { side: "corp", zone: "hq" };
+  const offers = getLegalActions(state, "corp").filter(
+    (a) => a.type === "install_card" && a.source === id,
   );
-  if (!q?.complete) throw Error("complete native quote required");
-  expect(q).toMatchObject({
-    context: "resolve",
-    optionId: "use",
-    choiceId: opened.pendingChoice!.choiceId,
-    actionId: a.actionId,
-    stateVersion: opened.stateVersion,
-    runId: opened.run!.runId,
-    sourceDefinitionId: 1234,
-    maximum: 1,
-    currentCredits: 0,
-    currentClicks: 0,
-    remainingRezCredits: 0,
-    beforeStoredAccesses: 5,
-    afterStoredAccesses: 1,
-    assumption: "same_board_before_access_without_new_responses",
+  expect(offers.map((a) => a.payload?.serverId).sort()).toEqual([
+    "hq",
+    "new_remote",
+  ]);
+  const rz = offer(
+    state,
+    "corp",
+    (a) => a.type === "rez_card" && a.source === f.sources[0],
+  );
+  const q = JSON.parse(String(rz.payload?.corpStoredAccessLimitQuoteJson));
+  expect(readCorpStoredAccessLimitQuote(q)).toMatchObject({
+    complete: true,
+    currentCredits: 3,
+    protectedUpgrades: 1,
   });
-  expect(JSON.stringify(opened)).toBe(snapshot);
   expect(
-    readCorpStoredAccessLimitQuote({
-      ...q,
-      complete: false,
-      reason: "unproven",
-    }),
+    readCorpStoredAccessLimitQuote({ ...q, protectedUpgrades: -1 }),
   ).toBeUndefined();
-  const {
-    currentCredits,
-    currentClicks,
-    remainingRezCredits,
-    creditsAfterPreparation,
-    beforeStoredAccesses,
-    afterStoredAccesses,
-    ...binding
-  } = q;
-  const unknown = {
-    ...binding,
-    complete: false,
-    reason: "unmodeled_source_leave_effects",
-  };
-  expect(readCorpStoredAccessLimitQuote(unknown)).toEqual(unknown);
   expect(
-    readCorpStoredAccessLimitQuote({ ...q, hiddenCardIds: ["private"] }),
-  ).toBeUndefined();
-  expect(readCorpStoredAccessLimitQuote({ ...q, maximum: 0 })).toBeUndefined();
+    applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: rz.actionId,
+      clientKnownStateVersion: state.stateVersion - 1,
+    }).ok,
+  ).toBe(false);
+  expect(apply(state, rz).corp.credits).toBe(state.corp.credits - 3);
+  const initial = prepared("rd", 1, false);
+  const inactive = run({
+    ...initial,
+    state: toRunnerTurnFromCorpMain(initial.state),
+  });
+  expect(inactive.run?.storedAccessLimits).toBeUndefined();
+  expect(
+    inactive.run?.breach?.queue.filter((e) => e.zone === "remote_root"),
+  ).toHaveLength(2);
 });
-
 it.each(["hq", "rd"] as const)(
-  "limits %s prep multiaccess including bonuses, keeps root, and expires at run end",
+  "blocks Simon in %s, survives trash for the run, then releases him",
   (server) => {
-    const f = runnerPosition(server);
-    const before = structuredClone(f.state);
-    const opened = run(f, "prep");
-    expect(opened.run?.breach).toBeUndefined();
-    expect(getLegalActions(opened, "runner")).toEqual([]);
-    expect(opened.pendingChoice?.source).toBe(
-      "successful_run.corp_stored_access_limit",
+    const f = runnerPosition(server, 1, 2, true);
+    const start = structuredClone(f.state);
+    let state = run(f, "prep");
+    expect(state.pendingChoice).toBeUndefined();
+    expect(state.run?.breach?.queue.map((e) => e.zone)).toEqual([
+      "remote_root",
+      server,
+    ]);
+    expect(state.run?.breach?.queue[0]?.cardInstanceId).toBe(f.sources[0]);
+    state = apply(
+      state,
+      offer(state, "runner", (a) => a.type === "access_card"),
     );
-    const bank = opened.corp.credits;
-    const state = chooseCards(opened, ["use"]);
+    const credits = state.runner.credits;
+    state = apply(
+      state,
+      offer(state, "runner", (a) => a.type === "trash_accessed_card"),
+    );
+    expect(state.runner.credits).toBe(credits - 2);
     expect(state.cardInstances[f.sources[0]!]!.zone.zone).toBe("archives");
-    expect(state.corp.credits).toBe(bank);
+    state = finishRun(state);
+    const events = getPlayerView(state, "runner").publicEvents.slice(
+      getPlayerView(start, "runner").publicEvents.length,
+    );
     expect(
-      state.run?.breach?.queue.filter((e) => e.zone === server),
-    ).toHaveLength(1);
-    expect(
-      state.run?.breach?.queue
-        .filter((e) => e.zone === "remote_root")
-        .map((e) => e.cardInstanceId),
-    ).toEqual(f.roots);
-    expect(state.run?.storedAccessLimits?.[0]).toMatchObject({
-      maximum: 1,
-      serverId: server,
-    });
-    const end = finishRun(state);
-    expect(end.run).toBeUndefined();
-    assertReplay(before, end);
-    const next = run({ ...f, state: end });
-    expect(next.pendingChoice).toBeUndefined();
-    expect(next.run?.storedAccessLimits).toBeUndefined();
-    if (server === "rd")
-      expect(
-        next.run?.breach?.queue.filter((e) => e.zone === "rd"),
-      ).toHaveLength(3);
-    const publicView = JSON.stringify(getPlayerView(state, "runner"));
-    for (const id of state.corp.rd.slice(1))
-      expect(publicView).not.toContain('"' + id + '"');
+      events
+        .filter((e) => e.publicPayload.actionType === "access_card")
+        .map((e) => e.publicPayload.currentAccessGroup),
+    ).toEqual(["installed_upgrades", "server_cards"]);
+    const second = run({ ...f, state });
+    expect(second.run?.breach?.queue[0]?.cardInstanceId).toBe(f.roots[0]);
+    expect(second.run?.storedAccessLimits).toBeUndefined();
+    assertReplay(start, finishRun(second));
   },
 );
-
-it("declines without costs, rejects stale bindings and only installs in HQ/R&D", () => {
-  const f = runnerPosition("rd", 1, 0),
-    opened = run(f);
-  const action = getLegalActions(opened, "corp").find(
-    (a) => a.type === "resolve_choice",
-  )!;
-  expect(
-    applyAction(opened, {
-      matchId: opened.matchId,
-      side: "corp",
-      actionId: action.actionId,
-      clientKnownStateVersion: opened.stateVersion - 1,
-      selectedChoices: {
-        choiceId: opened.pendingChoice!.choiceId,
-        selectedOptionIds: ["use"],
-      },
-    }).ok,
-  ).toBe(false);
-  const declined = chooseCards(opened, ["decline"]);
-  expect(declined.cardInstances[f.sources[0]!]!.zone.zone).toBe("serverRoot");
-  expect(declined.corp.credits).toBe(opened.corp.credits);
-  expect(declined.run?.storedAccessLimits).toBeUndefined();
-  const setup = prepared("rd", 0);
-  const id = moveCorpCardToHq(setup.state, 1234);
-  expect(
-    getLegalActions(setup.state, "corp")
-      .filter((a) => a.type === "install_card" && a.source === id)
-      .map((a) => a.payload?.serverId)
-      .sort(),
-  ).toEqual(["hq", "rd"]);
-  const inactive = runnerPosition("rd");
-  inactive.state.cardInstances[inactive.sources[0]!]!.rezzed = false;
-  expect(run(inactive).pendingChoice).toBeUndefined();
-  const wrongFort = runnerPosition("hq");
-  expect(run({ ...wrongFort, serverId: "rd" }).pendingChoice).toBeUndefined();
-  const sourceLost = structuredClone(opened);
-  sourceLost.cardInstances[f.sources[0]!]!.rezzed = false;
-  const lostQuote = readCorpStoredAccessLimitQuote(
-    JSON.parse(
-      String(
-        getLegalActions(sourceLost, "corp")[0]!.payload
-          ?.corpStoredAccessLimitQuoteJson,
-      ),
-    ),
-  );
-  expect(lostQuote).toMatchObject({
-    complete: false,
-    reason: "source_unavailable",
-  });
-  expect(lostQuote).not.toHaveProperty("afterStoredAccesses");
-  expect(
-    applyAction(sourceLost, {
-      matchId: sourceLost.matchId,
-      side: "corp",
-      actionId: action.actionId,
-      clientKnownStateVersion: sourceLost.stateVersion,
-      selectedChoices: {
-        choiceId: sourceLost.pendingChoice!.choiceId,
-        selectedOptionIds: ["use"],
-      },
-    }).ok,
-  ).toBe(false);
+it("shields installed upgrades only, even when the top stored card is itself an upgrade", () => {
+  const f = runnerPosition("rd");
+  const second = f.state.corp.hq
+    .concat(f.state.corp.rd)
+    .find((i) => f.state.cardInstances[i]!.definitionId === 1234)!;
+  f.state.corp.hq = f.state.corp.hq.filter((i) => i !== second);
+  f.state.corp.rd = [second, ...f.state.corp.rd.filter((i) => i !== second)];
+  f.state.cardInstances[second]!.zone = { side: "corp", zone: "rd" };
+  expect(run(f).run?.breach?.queue.map((e) => e.cardInstanceId)).toEqual([
+    ...f.sources,
+    second,
+  ]);
 });
-
-it("uses the same ceiling for ability runs, duplicate sources and a later Simon reduction", () => {
-  const f = runnerPosition("rd", 2, 2, true),
-    before = structuredClone(f.state);
-  const first = chooseCards(run(f, "ability"), ["use"]);
-  expect(first.run?.breach).toBeUndefined();
-  const second = chooseCards(first, ["use"]);
-  expect(second.run?.storedAccessLimits).toHaveLength(2);
-  expect(second.run?.breach?.queue.filter((e) => e.zone === "rd")).toHaveLength(
-    1,
+it("protects a remote's other upgrade while allowing the agenda and the source", () => {
+  const f = prepared("rd", 0);
+  let state = f.state;
+  const agenda = moveCorpCardToHq(state, 588);
+  const source = moveCorpCardToHq(state, 1234);
+  const other = moveCorpCardToHq(state, 700);
+  const initial = structuredClone(state);
+  for (const id of [agenda, other, source]) {
+    const install = offer(
+      state,
+      "corp",
+      (a) =>
+        a.type === "install_card" &&
+        a.source === id &&
+        a.payload?.serverId === (id === agenda ? "new_remote" : "r1"),
+    );
+    if (id === source)
+      expect(
+        JSON.parse(String(install.payload?.corpStoredAccessLimitQuoteJson)),
+      ).toMatchObject({
+        complete: true,
+        protectedUpgrades: 1,
+        beforeStoredAccesses: 1,
+        afterStoredAccesses: 1,
+      });
+    state = apply(state, install);
+  }
+  state = apply(
+    state,
+    offer(state, "corp", (a) => a.type === "rez_card" && a.source === source),
   );
-  const done = finishRun(second);
-  const accesses = getPlayerView(done, "runner")
-    .publicEvents.slice(getPlayerView(before, "runner").publicEvents.length)
-    .filter((e) => e.publicPayload.actionType === "access_card");
-  expect(accesses.some((e) => e.publicPayload.accessOrigin === "rd")).toBe(
-    false,
-  );
-  assertReplay(before, done);
+  state = toRunnerTurnFromCorpMain(state);
+  state = run({ ...f, state, serverId: "r1" });
+  expect(state.run?.breach?.queue.map((e) => e.cardInstanceId)).toEqual([
+    agenda,
+    source,
+  ]);
+  const done = finishRun(state);
+  expect(done.runner.scoreArea).toContain(agenda);
+  assertReplay(initial, done);
 });
-
 it.each([1, 2, 4])(
   "preserves maximum %s at the common owner, including empty/single zones and rebuilt queues",
   (maximum) => {
@@ -222,7 +183,7 @@ it.each([1, 2, 4])(
         for (const population of [0, 1, 6]) {
           const f = runnerPosition(server);
           // Controlled hidden population before the native run; all cards retain
-          // their real zones and neither choice branch selects hidden identities.
+          // their real zones and neither run selects hidden identities.
           const other = server === "hq" ? "rd" : "hq";
           const extra = f.state.corp[server].splice(0);
           f.state.corp[other].push(...extra);
@@ -233,9 +194,11 @@ it.each([1, 2, 4])(
             f.state.corp[server].push(id);
             f.state.cardInstances[id]!.zone = { side: "corp", zone: server };
           }
-          const opened = run(f, origin);
-          const unbounded = chooseCards(opened, ["decline"]);
-          const state = chooseCards(opened, ["use"]);
+          const inactive = structuredClone(f);
+          inactive.state.cardInstances[f.sources[0]!]!.rezzed = false;
+          inactive.state.cardInstances[f.sources[0]!]!.faceup = false;
+          const unbounded = run(inactive, origin);
+          const state = run(f, origin);
           const ordinary =
             unbounded.run?.breach?.queue.filter((e) => e.zone === server)
               .length ?? 0;
@@ -248,7 +211,7 @@ it.each([1, 2, 4])(
             state.run?.breach?.queue
               .filter((e) => e.zone === "remote_root")
               .map((e) => e.cardInstanceId),
-          ).toEqual(f.roots);
+          ).toEqual(f.sources);
           if (state.run) {
             state.run.storedCardsAccessed = { [server]: maximum };
             expect(remainingStoredAccessCount(state.run, server, 99)).toBe(0);
@@ -257,3 +220,58 @@ it.each([1, 2, 4])(
         }
   },
 );
+
+it("keeps Security Zone active and out of reach, caps two remote contents and charges five to trash", () => {
+  const f = prepared("rd", 0, false, false, [573, 626]);
+  let state = f.state;
+  const source = moveCorpCardToHq(state, 1234);
+  const zone = moveCorpCardToHq(state, 626);
+  const plaza = moveCorpCardToHq(state, 573);
+  const node = moveCorpCardToHq(state, 594);
+  const agenda = moveCorpCardToHq(state, 588);
+  const initial = structuredClone(state);
+  for (const id of [source, zone, plaza, node, agenda]) {
+    state = apply(
+      state,
+      offer(
+        state,
+        "corp",
+        (a) =>
+          a.type === "install_card" &&
+          a.source === id &&
+          a.payload?.serverId === (id === source ? "new_remote" : "r1"),
+      ),
+    );
+    if (id === source || id === zone)
+      state = apply(
+        state,
+        offer(state, "corp", (a) => a.type === "rez_card" && a.source === id),
+      );
+  }
+  state = toRunnerTurnFromCorpMain(state);
+  state = run({ ...f, state, serverId: "r1" });
+  expect(state.run?.breach?.queue.map((e) => e.cardInstanceId)).toEqual([
+    source,
+    node,
+  ]);
+  state = apply(
+    state,
+    offer(state, "runner", (a) => a.type === "access_card"),
+  );
+  const credits = state.runner.credits;
+  state = apply(
+    state,
+    offer(state, "runner", (a) => a.type === "trash_accessed_card"),
+  );
+  expect(state.runner.credits).toBe(credits - 5);
+  const done = finishRun(state);
+  expect(done.runner.scoreArea).not.toContain(agenda);
+  const second = run({ ...f, state: done, serverId: "r1" });
+  expect(second.run?.breach?.queue.map((e) => e.cardInstanceId)).toEqual([
+    zone,
+    plaza,
+    node,
+    agenda,
+  ]);
+  assertReplay(initial, finishRun(second));
+});

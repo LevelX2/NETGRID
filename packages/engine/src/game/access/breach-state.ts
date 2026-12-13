@@ -78,9 +78,18 @@ export function accessQueueEntries(
   run: ActiveRun,
   accessCount: number,
 ): AccessQueueEntryBuild[] {
+  const limit = run.storedAccessLimits?.find((l) => l.serverId === server.id);
+  let contents = 0;
+  const root = limit
+    ? server.root.filter((id) =>
+        host.cards.definitionFor(id).type === "upgrade"
+          ? id === limit.sourceCardInstanceId
+          : ++contents <= limit.maximum,
+      )
+    : server.root;
   if (server.id === "rd")
     return [
-      ...server.root
+      ...root
         .filter(
           (cardInstanceId) =>
             host.cards.definitionFor(cardInstanceId).type === "upgrade",
@@ -96,7 +105,7 @@ export function accessQueueEntries(
   if (server.id === "hq") {
     const bonus = runnerHqAccessBonus(host);
     return [
-      ...server.root
+      ...root
         .filter(
           (cardInstanceId) =>
             host.cards.definitionFor(cardInstanceId).type === "upgrade",
@@ -117,7 +126,7 @@ export function accessQueueEntries(
       cardInstanceId,
       zone: "archives" as const,
     }));
-  return server.root.map((cardInstanceId) => ({
+  return root.map((cardInstanceId) => ({
     cardInstanceId,
     zone: "remote_root" as const,
   }));

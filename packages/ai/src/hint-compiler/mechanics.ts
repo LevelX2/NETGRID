@@ -540,7 +540,7 @@ function deriveExtendedRequiredMechanics(
     mechanics.add("successful_run_trigger");
     if (followup.kind === "corp_stored_access_limit") {
       mechanics.add("stored_access_limit");
-      mechanics.add(followup.cost.kind);
+      mechanics.add("protect_other_upgrades");
     }
     if (followup.kind === "optional_make_run_after_successful_run")
       mechanics.add("make_run");

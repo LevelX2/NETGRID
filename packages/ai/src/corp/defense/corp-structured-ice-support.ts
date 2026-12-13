@@ -2,6 +2,7 @@ import { currentRunBypassesIce } from "../../run-analysis/current-run-bypass";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
+import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
 import { isFiniteNonNegativeInteger } from "../../runtime/exact-action-cost-facts";
 
 export function corpSupportRetainsFundedIce(
@@ -161,6 +162,28 @@ export function corpStructuredIceSupportAssessment(
       value: 0,
       evidenceCode:
         "corp_rez_structured_ice_support_has_no_funded_targets_after_payment",
+    };
+  }
+
+  // Re-evaluate the actual optional rez. A staged upgrade is not a
+  // commitment to spend credits reserved for central ICE.
+  if (
+    candidate.actionType === "rez_card" &&
+    profile.installedIcePosition !== undefined &&
+    input.playerView.timingPoint === "corp_action.main" &&
+    (!isFiniteNonNegativeInteger(candidate.costProfile.clickCost) ||
+      corpSpendConsumesKnownCentralRezReserve(
+        input,
+        undefined,
+        input.playerView.own.credits - candidate.costProfile.creditCost!,
+        input.playerView.own.clicks - candidate.costProfile.clickCost,
+      ))
+  ) {
+    return {
+      productive: false,
+      serverId: sourceServerId,
+      value: 0,
+      evidenceCode: "corp_positional_support_reserves_central_rez",
     };
   }
 
