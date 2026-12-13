@@ -96,6 +96,37 @@ export function runnerInformationProbeKnownPathIsAdmitted(
   );
 }
 
+// The route keeps potential effects for diagnostics even when the path
+// ledger has already paid to avoid them. Only pure, fully covered tags
+// qualify here. Mixed effects and uncertain payments retain their veto.
+export function runnerSurplusProbeHasCoveredTagPath(
+  target: RunnerRunTargetEvaluation,
+): boolean {
+  const route = target.routeQuote;
+  const hazards = target.visibleIceRunHazards;
+  return (
+    route !== undefined &&
+    route.effects.length > 0 &&
+    route.effects.every((effect) => effect.kind === "tags") &&
+    route.conditionalReasons.every(
+      (reason) => reason === "unknown_ice_on_route",
+    ) &&
+    !route.conditionalRiskReasons?.length &&
+    hazards?.length === route.effects.length &&
+    hazards.every(
+      (hazard) =>
+        hazard.effectType === "add_tag" &&
+        hazard.unavoidable === false &&
+        hazard.minimumAvoidanceCost !== undefined &&
+        Number.isSafeInteger(hazard.minimumAvoidanceCost) &&
+        hazard.minimumAvoidanceCost >= 0,
+    ) &&
+    target.expectedTagsFromVisibleIce === 0 &&
+    target.unavoidableVisibleIceHazardCount === 0 &&
+    target.creditsAfterAvoidingVisibleIceHazards === target.creditsAfterRun
+  );
+}
+
 export function runnerFinalClickCentralAccessBeforeTerminalScore(
   input: AiDecisionInput,
   evaluation: RunnerRunTargetEvaluation,
