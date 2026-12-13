@@ -1,6 +1,11 @@
 "use client";
 
-import { createContext, useContext, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useContext,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
 import { useTranslations } from "use-intl/react";
 
 const portraitQuery = "(max-width: 600px) and (orientation: portrait)";
@@ -23,6 +28,7 @@ export const BoardLayoutContext = createContext<{
   preferColumns: boolean;
   handInfo: boolean;
   playerBars?: boolean;
+  runFortRef?: RefObject<HTMLElement | null>;
   setColumns?: (value: boolean) => void;
   setHandInfo?: (value: boolean) => void;
 }>({ columns: false, phone: false, preferColumns: false, handInfo: false });

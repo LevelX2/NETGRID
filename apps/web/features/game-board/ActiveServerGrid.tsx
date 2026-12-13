@@ -182,7 +182,7 @@ export function ActiveServerGrid({
   }) =>
     `lane ${lane.kind === "ice" ? "iceLane" : "rootLane"}${lane.kind === "ice" && lane.cards.length >= 7 ? " scrollableIceLane" : ""}`;
 
-  const { columns } = useBoardLayout();
+  const { columns, runFortRef } = useBoardLayout();
   const liveRunner =
     showRunActions &&
     view.side === "runner" &&
@@ -494,6 +494,11 @@ export function ActiveServerGrid({
                 <article
                   className={`server ${isCorpHqComposite ? "corpHqServer" : ""} ${serverCollapsed ? "serverCollapsed" : ""} ${serverHighlighted(activeHighlight, server.id) ? "cueHighlight" : ""} ${activeRunTargetIds.includes(server.id) ? "activeRunTarget" : ""} ${selectedActionContext?.kind === "server" && selectedActionContext.id === server.id ? "selectedActionSource" : ""}`}
                   key={server.id}
+                  ref={
+                    view.run?.attackedServerId === server.id
+                      ? runFortRef
+                      : undefined
+                  }
                   data-testid="server"
                   data-server-id={server.id}
                   style={columns ? serverLaneStyle : undefined}

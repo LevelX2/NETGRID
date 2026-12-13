@@ -575,14 +575,7 @@
 }
 .phoneBoard .fortNav select {
   min-width: 0;
-  max-width: 46%;
   font-size: 13px;
-}
-.phoneBoard .fortNav .fortRunLink {
-  font-size: 13px;
-  flex: 1;
-  padding: 5px;
-  justify-content: center;
 }
 .phoneBoard .fortColumns .iceCardSlot,
 .phoneBoard .fortColumns .server {

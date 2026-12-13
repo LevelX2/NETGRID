@@ -14,7 +14,7 @@ import {
   Play,
   RotateCcw,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -93,6 +93,7 @@ type ReplayView = {
 
 export default function ReplayPage() {
   const phone = usePhoneBoard();
+  const runFortRef = useRef<HTMLElement>(null);
   const t = useTranslations("Replay");
   const catalogT = useTranslations("Catalog");
   const [selectedMatchId, setSelectedMatchId] = useState("");
@@ -434,6 +435,7 @@ export default function ReplayPage() {
               <CatalogCardPresentationsProvider value={cardPresentationsById}>
                 <BoardLayoutContext.Provider
                   value={{
+                    runFortRef,
                     phone,
                     columns: phone || boardSettings.fortColumns,
                     preferColumns: boardSettings.fortColumns,

@@ -795,7 +795,9 @@ export default function Page() {
   const phone = usePhoneBoard();
 
   const columns = phone || preferColumns;
+  const runFortRef = useRef<HTMLElement>(null);
   const boardLayout = {
+    runFortRef,
     phone,
     columns,
     preferColumns,
