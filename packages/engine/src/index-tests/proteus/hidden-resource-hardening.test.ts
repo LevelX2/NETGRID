@@ -1451,6 +1451,33 @@ describe("PRO011 hidden resource timing hardening", () => {
     expect(hashState(replay.state)).toBe(hashState(state));
   });
 
+  it("binds the Mole bonus to the redirected R&D access of a run on HQ", () => {
+    let state = runnerState("mole-redirect");
+    const ldl = addRunnerGripCard(state, 318, "ldl");
+    const rd = installHiddenResource(state, 205, "rd-mole");
+    const hq = installHiddenResource(state, 200, "hq-mole");
+    const initial = structuredClone(state);
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "play_event" && a.source === ldl,
+    );
+    expect(state.run?.attackedServerId).toBe("hq");
+    expect(accessStartActionFor(state, hq)).toBeUndefined();
+    expect(accessStartActionFor(state, rd)).toBeDefined();
+    state = apply(state, "runner", (a) => a.source === rd);
+    state = apply(state, "runner", (a) => a.type === "continue_run");
+    expect(state.run?.breach?.serverId).toBe("rd");
+    expect(state.run?.breach?.queue.filter((entry) => entry.zone === "rd"))
+      .toHaveLength(3);
+    expect(state.corp.hq).toEqual(initial.corp.hq);
+    expect(state.runner.rig.resources).toContain(hq);
+    expect(state.runner.heap).toContain(rd);
+    const replay = replayEvents(initial, state.eventLog.slice(initial.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(state));
+  });
+
   it("stacks two R&D Moles onto Rush Hour before building the breach queue", () => {
     let state = runnerState("pro011-1-rd-mole-rush-hour-stack");
     state.runner.credits = 17;
