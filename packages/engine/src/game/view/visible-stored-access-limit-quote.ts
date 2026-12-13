@@ -4,33 +4,24 @@ import {
 } from "@netgrid/cards/engine";
 import type { CorpStoredAccessLimitQuote } from "@netgrid/shared";
 import type { GameState, LegalAction } from "@netgrid/shared";
-import { cloneGameStateForAction } from "../apply-action-state";
+import { isRemoteServerId } from "@netgrid/shared";
+import { definitionFor } from "../state/card-server-lookup";
 import { quoteCorpRootRezCost } from "../payment/corp-rez-cost";
 import {
   quoteCorpCentralAccesses,
   quoteCorpCurrentCentralAccess,
 } from "./corp-central-access-quotes";
-import {
-  currentStoredAccessLimitSource,
-  payStoredAccessLimit,
-  storedAccessLimitRule,
-  storedAccessLimitSource,
-} from "../run/corp-stored-access-limit";
+import { storedAccessLimitRule } from "../run/corp-stored-access-limit";
 
 export function visibleStoredAccessLimitQuote(
   state: GameState,
   action: LegalAction,
   projectPreparation: () => GameState,
   rez: (state: GameState, id: string) => void,
-  trash: (state: GameState, id: string, action: LegalAction) => void,
 ): CorpStoredAccessLimitQuote | undefined {
   if (action.side !== "corp") return;
-  const choice = state.pendingChoice;
-  const resolve =
-    action.type === "resolve_choice" &&
-    choice?.source === storedAccessLimitSource;
-  if (!resolve && !["install_card", "rez_card"].includes(action.type)) return;
-  const id = resolve ? choice.sourceCardInstanceId : action.source;
+  if (!["install_card", "rez_card"].includes(action.type)) return;
+  const id = action.source;
   const card = id && state.cardInstances[id];
   const rule = card && storedAccessLimitRule(card.definitionId);
   if (!card || !rule) return;
@@ -38,18 +29,20 @@ export function visibleStoredAccessLimitQuote(
   const capability = spec.successfulRunFollowups!.find(
     (f) => f.kind === "corp_stored_access_limit",
   )!;
-  const context: CorpStoredAccessLimitQuote["context"] = resolve
-    ? "resolve"
-    : action.type === "install_card"
-      ? "install"
-      : "rez";
+  const context: CorpStoredAccessLimitQuote["context"] =
+    action.type === "install_card" ? "install" : "rez";
   const serverId =
     context === "install"
       ? action.payload?.serverId
       : card.zone.zone === "serverRoot"
         ? card.zone.serverId
         : undefined;
-  if (serverId !== "hq" && serverId !== "rd")
+  if (
+    serverId !== "hq" &&
+    serverId !== "rd" &&
+    !isRemoteServerId(serverId) &&
+    serverId !== "new_remote"
+  )
     throw Error("stored_access_limit_quote_server_invalid");
   const frame = {
     schemaVersion: "corp-stored-access-limit-v1" as const,
@@ -59,8 +52,6 @@ export function visibleStoredAccessLimitQuote(
     actionId: action.actionId,
     stateVersion: state.stateVersion,
     runId: state.run?.runId ?? null,
-    choiceId: resolve ? choice.choiceId : null,
-    optionId: resolve ? ("use" as const) : null,
     sourceId: card.instanceId,
     sourceDefinitionId: card.definitionId,
     capabilityId: canonicalCapabilityId(
@@ -85,10 +76,6 @@ export function visibleStoredAccessLimitQuote(
     )
   )
     return unknown("unsupported_source_or_price");
-  if (resolve && !currentStoredAccessLimitSource(state, card.instanceId))
-    return unknown("source_unavailable");
-  // A mixed source may lose independent functions. Do not claim that its full
-  // board is invariant from a stored-card count alone.
   if (
     Object.keys(spec).some(
       (k) =>
@@ -101,9 +88,8 @@ export function visibleStoredAccessLimitQuote(
     ) ||
     spec.successfulRunFollowups?.length !== 1
   )
-    return unknown("unmodeled_source_leave_effects");
+    return unknown("unmodeled_protection_effects");
   if (
-    !resolve &&
     state.run &&
     (state.run.breach ||
       state.run.accessedCardId ||
@@ -111,17 +97,15 @@ export function visibleStoredAccessLimitQuote(
         serverId)
   )
     return unknown("outside_preparation_window");
-  const prepared = resolve
-    ? cloneGameStateForAction(state)
-    : projectPreparation();
+  const prepared = projectPreparation();
   if (
-    (!resolve && prepared.pendingChoice) ||
+    prepared.pendingChoice ||
     prepared.winner ||
     prepared.randomCounter !== state.randomCounter
   )
     return unknown("preparation_response_required");
   let remainingRezCredits = 0;
-  if (!resolve && !prepared.cardInstances[card.instanceId]!.rezzed) {
+  if (!prepared.cardInstances[card.instanceId]!.rezzed) {
     const quote = quoteCorpRootRezCost(prepared, card.instanceId);
     if (
       !quote.canPay ||
@@ -132,47 +116,43 @@ export function visibleStoredAccessLimitQuote(
     rez(prepared, card.instanceId);
   }
   if (
-    (!resolve && prepared.pendingChoice) ||
+    prepared.pendingChoice ||
     prepared.winner ||
     prepared.randomCounter !== state.randomCounter
   )
     return unknown("rez_response_required");
-  const forecasts = quoteCorpCentralAccesses(prepared);
-  const count = prepared.run
-    ? quoteCorpCurrentCentralAccess(prepared, forecasts)?.accessCount
-    : forecasts?.find((q) => q.serverId === serverId)?.effectiveAccessCount;
-  if (count === undefined) return unknown("unproven_stored_access_count");
-  const population =
-    serverId === "hq" ? prepared.corp.hq.length : prepared.corp.rd.length;
-  const beforeStoredAccesses = Math.min(population, count);
-  let afterStoredAccesses: number;
-  if (resolve) {
-    delete prepared.pendingChoice;
-    payStoredAccessLimit(
-      prepared,
-      card.instanceId,
-      structuredClone(action),
-      (source, paid) => trash(prepared, source, paid),
-    );
-    if (
-      prepared.pendingChoice ||
-      prepared.winner ||
-      prepared.randomCounter !== state.randomCounter
-    )
-      return unknown("source_cost_response_required");
-    const after = quoteCorpCurrentCentralAccess(
-      prepared,
-      quoteCorpCentralAccesses(prepared),
-    );
-    if (!after || after.serverId !== serverId)
-      return unknown("post_cost_access_unknown");
-    const afterPopulation =
-      serverId === "hq" ? prepared.corp.hq.length : prepared.corp.rd.length;
-    afterStoredAccesses = Math.min(afterPopulation, after.accessCount);
-  } else {
-    // Conditional future ceiling, not a future run/choice or a paid source.
-    afterStoredAccesses = Math.min(beforeStoredAccesses, rule.maximum);
+  const root = prepared.cardInstances[card.instanceId]!;
+  if (root.zone.zone !== "serverRoot" || !root.rezzed)
+    return unknown("source_not_rezzed");
+  const actualId = root.zone.serverId;
+  const server = prepared.corp.servers.find((s) => s.id === actualId);
+  if (!server || (serverId !== "new_remote" && actualId !== serverId))
+    return unknown("fort_binding_invalid");
+  const upgrades = server.root.filter(
+    (id) =>
+      id !== card.instanceId && definitionFor(prepared, id).type === "upgrade",
+  );
+  const protectedUpgrades = upgrades.length;
+  // Suppressing access can also disable a defender's own trigger.
+  const upgradesWithAccessEffects = upgrades.filter((id) =>
+    engineCardByDefinitionId(
+      definitionFor(prepared, id).id,
+    )?.engine.accessEffects?.some(
+      (effect) =>
+        effect.sourceZones.includes("installed") &&
+        !effect.ignoreIfAccessedFrom?.includes("installed"),
+    ),
+  ).length;
+  let beforeStoredAccesses = server.root.length - 1 - protectedUpgrades;
+  if (serverId === "hq" || serverId === "rd") {
+    const forecasts = quoteCorpCentralAccesses(prepared);
+    const count = prepared.run
+      ? quoteCorpCurrentCentralAccess(prepared, forecasts)?.accessCount
+      : forecasts?.find((q) => q.serverId === serverId)?.effectiveAccessCount;
+    if (count === undefined) return unknown("unproven_stored_access_count");
+    beforeStoredAccesses = Math.min(prepared.corp[serverId].length, count);
   }
+  const afterStoredAccesses = Math.min(beforeStoredAccesses, rule.maximum);
   return {
     ...frame,
     complete: true,
@@ -182,5 +162,7 @@ export function visibleStoredAccessLimitQuote(
     creditsAfterPreparation: prepared.corp.credits,
     beforeStoredAccesses,
     afterStoredAccesses,
+    protectedUpgrades,
+    upgradesWithAccessEffects,
   };
 }

@@ -9,7 +9,7 @@ import { validateAiHintOntologyFields } from "./hint-ontology";
 import { buildActionCardSemanticProfilesByDefinitionId } from "./actions/action-card-semantic-profiles";
 const entry = listPlanningCardsWithFacts().find((e) => e.facts.id === 1234)!;
 it.each([1, 2, 4])(
-  "carries maximum %s and the full source cost through hints and semantics",
+  "carries maximum %s and persistent upgrade protection through hints and semantics",
   (maximum) => {
     const planning = {
       ...entry.planning,
@@ -26,25 +26,25 @@ it.each([1, 2, 4])(
     expect(hint.requiredMechanics).toEqual(
       expect.arrayContaining([
         "stored_access_limit",
-        "trash_source",
+        "protect_other_upgrades",
         "successful_run_trigger",
       ]),
     );
-    expect(hint.functionSignals).toContain("risk.self_trash");
-    expect(hint.riskTags).toContain("self_trash");
+    expect(hint.functionSignals).not.toContain("risk.self_trash");
+    expect(hint.riskTags).not.toContain("self_trash");
     const rule = entry.planning.engine.successfulRunFollowups![0]!;
     expect(hint.effects).toContainEqual({
       kind: "remote_protection",
-      scope: "central",
+      scope: "fort",
       timing: "after_successful_run",
       target: "access.corp_stored_access_limit",
       resource: "cards",
       amountKind: "dynamic",
-      finite: true,
+      finite: false,
       storedAccessLimit: {
         capabilityId: canonicalCapabilityId(1234, rule.capabilityKey),
         maximum,
-        cost: "trash_source",
+        upgradeAccess: "source_only",
       },
     });
     expect(

@@ -3058,35 +3058,21 @@ Choice-Auflösung übernimmt nur das gewählte, stategebundene Ziel. Paarung 475
 Kontrolllauf 7, G39 D318 belegt zwei vorhandene Credits für zwei Credits
 Umleitung von Theorem bei vier Runnerpunkten auf den agendafreien Remote.
 
-Eine freiwillige Obergrenze gespeicherter Central-Zugriffe mit Selbsttrashkosten
-gehört ebenfalls `corp.defend_servers`. Der typisierte Hint
-`storedAccessLimit` führt Capability-ID, positiven Grenzwert und
-`trash_source` durch Compiler, Generat und gemeinsames Semantikprofil zum
-Owner `corp/defense/stored-access-limit.ts`. Die allgemeine Mechanikerkennung
-führt sowohl `stored_access_limit` als auch `trash_source`; Hint und
-Semantikprofil kennzeichnen die endliche Wirkung und das Selbsttrashrisiko.
-Eine Reparaturfähigkeit benötigt ihren eigenen mechanischen Vertrag.
-Die private Enginequote bindet
-Installation, Rez beziehungsweise aktuelle Choice getrennt an Quelle, Fort,
-Run, Action, StateVersion und Option. Der Owner prüft den vollständigen
-Installations-/Rezpreis sowie Wertungs- und andere zentrale Rezreserven.
+Für fortweiten Zugriffsschutz bewertet `corp.defend_servers` Installation
+und Rez. Der Hint `storedAccessLimit` führt Capability-ID, Obergrenze und
+`upgradeAccess: "source_only"` durch Compiler und Semantikprofil. Die private
+Engine-Quote bindet Quelle, Aktion, Fort, Run und StateVersion. Sie projiziert
+Installation und Rez mit vollständigem Preis. Die Zahlen gelten bei gleichem
+Brett vor dem Zugriff ohne neue Reaktionen.
 
-Vorbereitung verwendet nur die bedingte Zugriffsexposition bei gleichem Brett;
-sie verspricht keinen zukünftigen Run. Eine schon aktive gleichwertige Quelle
-begründet keine weitere Vorbereitung. Im tatsächlichen Vorzugriffsfenster
-vergleicht Defense die nach vollständigem Selbsttrash neu abgeleitete Anzahl
-mit der aktuellen Anzahl: Eine echte Verringerung rechtfertigt den Verbrauch,
-ein Einzelzugriff oder eine bereits strengere Grenze den Erhalt der Quelle.
-Eine unvollständige Quote begründet keine behauptete Schutzwirkung. Diese
-Ressourcenentscheidung liegt im Fachowner, nicht im Choice-Helfer. Die
-Payloadauflösung übernimmt ausschließlich die Option des aktuellen
-Defense-Executors; Zugrestprojektion und native Ausführung behalten dieselbe
-Quelle, Bindung und den Creditpreis null. Die normale Trash-Lifecycle-Mutation
-bleibt alleinige Regelautorität. Native Nachweise für Installation, Rez,
-Verbrauch und begründeten Verzicht trotz Guthaben stehen in
-`runtime/one-at-a-time.native.test.ts`; gemeinsame Engine-/Präsentations-
-Owner und Grenzen beschreibt der
-[Access-Vertrag](../engine/access-runtime-architecture.md#obergrenze-für-gespeicherte-central-karten).
+`corp/defense/stored-access-limit.ts` berücksichtigt die Verringerung der
+Zugriffszahl und die Zahl der geschützten Upgrades. Bei Upgrades mit eigenen
+Zugriffseffekten zählt der ausbleibende Auslöser als Nachteil. Ein leerer
+Schutz, eine unvollständige Quote oder eine verletzte Wertungs- oder
+Rezreserve begründet keine Ausgabe. Die Engine setzt die Grenze automatisch
+bis zum Runende durch. Native Vergleiche bei gleichem Rezpreis stehen in
+`runtime/one-at-a-time.native.test.ts`. Die Regelwirkung führt der
+[Access-Vertrag](../engine/access-runtime-architecture.md#zugriffsschutz-im-datenfort).
 
 Eine Umleitung kann Defense schon im Corp-Zug vorbereiten. Der Plan bindet
 die legale Root-Installation einer sofort gerezzten Quelle an einen leeren

@@ -8,35 +8,6 @@ import { optionPresentation } from "../../lib/presented-player-view";
 import { publicCardTitle } from "../public-card-presentation";
 import { installedIceTargetPresentation } from "./targets";
 
-export function corpStoredAccessLimitOption({
-  metadata,
-  locale,
-  normalizedLocale,
-}: OptionContext): string | undefined {
-  if (
-    !metadata ||
-    !["use", "decline"].includes(metadata.optionKind ?? "") ||
-    typeof metadata.amount !== "number" ||
-    !Number.isSafeInteger(metadata.amount) ||
-    metadata.amount < 1 ||
-    (metadata.targetServerId !== "hq" && metadata.targetServerId !== "rd")
-  )
-    throw Error("choice_stored_access_limit_option_invalid");
-  return actionPresentationText(
-    locale,
-    metadata.optionKind === "use"
-      ? "choiceStoredAccessLimitUse"
-      : "choiceStoredAccessLimitDecline",
-    {
-      maximum: metadata.amount,
-      server: localizedServerDisplayLabel(
-        metadata.targetServerId,
-        normalizedLocale,
-      ),
-    },
-  );
-}
-
 export function successfulRunTagsForCreditsOption({
   option,
   locale,
