@@ -20,7 +20,10 @@ import {
 } from "./payload";
 import { cardDefinitionIdValue } from "../card-definition-id";
 import { semanticChronicleSubject } from "./wording";
-import { chronicleEffectVisibility } from "./effect-outcomes";
+import {
+  chronicleEffectVisibility,
+  isSelfStrengthChange,
+} from "./effect-outcomes";
 import { chronicleServerLabel as semanticServerLabel } from "../chronicle-public-location";
 
 export function formatSemanticChronicleEffect(
@@ -151,12 +154,23 @@ export function formatSemanticChronicleEffect(
       importance: "normal",
       visibility,
       ...(actor ? { actor } : {}),
-      title: translate(
-        amount > 0
-          ? "effect.icebreakerStrengthAdded"
-          : "effect.icebreakerStrengthEnded",
-        { source: sourceTitle, card: targetTitle, amount: Math.abs(amount) },
-      ),
+      title: isSelfStrengthChange(effect)
+        ? translate(
+            amount > 0
+              ? "effect.icebreakerSelfStrengthAdded"
+              : "effect.icebreakerSelfStrengthEnded",
+            { card: targetTitle, amount: Math.abs(amount) },
+          )
+        : translate(
+            amount > 0
+              ? "effect.icebreakerStrengthAdded"
+              : "effect.icebreakerStrengthEnded",
+            {
+              source: sourceTitle,
+              card: targetTitle,
+              amount: Math.abs(amount),
+            },
+          ),
       chips: [],
       ...(sourceDefinitionId ? { cardDefinitionId: sourceDefinitionId } : {}),
       cardTitle: sourceTitle,
