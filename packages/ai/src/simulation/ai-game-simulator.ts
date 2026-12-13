@@ -263,9 +263,12 @@ export function createAiGameSimulator(
       corpPositionCapture,
       corpStudyCapture: agendaCapture,
       corpDeckPreparationCapture,
+      corpStrategyAdvice,
       corpStrategyCapture,
       ...config
     } = settings;
+    if (corpStrategyAdvice !== undefined && !corpStrategyCapture)
+      throw Error("corp_offers:advice_without_capture");
     if (corpStrategyCapture && (agendaCapture || corpDeckPreparationCapture))
       throw Error("corp_strategy:duplicate_capture");
     const withStudy = !!(agendaCapture || corpStrategyCapture);
@@ -289,7 +292,7 @@ export function createAiGameSimulator(
         : undefined;
     const strategy =
       corpStrategyCapture && preparation
-        ? createCorpStrategyRecorder(preparation)
+        ? createCorpStrategyRecorder(preparation, corpStrategyAdvice)
         : undefined;
     let state = createGame({
       matchId: config.matchId ?? simulationScopeId,

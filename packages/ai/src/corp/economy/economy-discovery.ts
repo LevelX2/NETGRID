@@ -325,7 +325,11 @@ export function buildCorpEconomySignals({
         ];
       },
     );
-  observeFunding?.(unboundEconomyNeeds, economyNeeds);
+  observeFunding?.(unboundEconomyNeeds, economyNeeds, {
+    scoreProjects,
+    defenseNeeds,
+    remoteProjects,
+  });
   const previousExecutor = previous?.instances.find(
     (instance) => instance.instanceId === previous.executorInstanceId,
   );
