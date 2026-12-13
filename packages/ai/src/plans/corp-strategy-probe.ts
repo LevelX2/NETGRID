@@ -18,6 +18,12 @@ export type CorpStrategyProbe = {
   band?: {
     kind: "score" | "generic";
     priority: string;
+    displaced?: {
+      priority: string;
+      actions: string[];
+      centralRoutes: string[];
+      fundedOpening: boolean;
+    };
     actions: string[];
     project: string | null;
     need: string | null;
@@ -235,6 +241,7 @@ export function observeStrategySearch(
     string,
     import("./corp-funding-orders").CorpFundingOrder
   >,
+  retainedBy?: "same_step" | "support_scope",
 ) {
   if (!scoreSites) throw Error("corp_strategy:missing_site_comparison");
   const starts = search.lines.map((line) => line.steps[0]?.candidateId);
@@ -338,6 +345,7 @@ export function observeStrategySearch(
   return {
     heads,
     scoreSites,
+    ...(retainedBy ? { retainedBy } : {}),
     selected: selected?.steps[0]?.candidateId ?? null,
     exclusions,
   };

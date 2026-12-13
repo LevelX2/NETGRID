@@ -193,7 +193,7 @@ describe("private strategic Corp observation", () => {
     expect(
       batch.windows.some((w) => w.domain?.central.status === "known"),
     ).toBe(true);
-    expect(batch.schema).toBe("corp-strategy-v5");
+    expect(batch.schema).toBe("corp-strategy-v6");
     expect(batch.allocations).toHaveLength(
       batch.windows.flatMap((w) => w.allocationRequests).length,
     );
@@ -1330,7 +1330,12 @@ describe("private strategic Corp observation", () => {
       };
       expect(
         traceAllocationOrders([frame, later], [window, next])[0],
-      ).toMatchObject({ end: "expired", confirmed: false });
+      ).toMatchObject({
+        end: "expired",
+        confirmed: false,
+        horizonComplete: true,
+        scoredAt: null,
+      });
       expect(
         traceAllocationOrders(
           [frame, { ...later, changes: ["observed_pressure"] }],
@@ -1735,6 +1740,60 @@ describe("same ICE for a central and a scoring remote", () => {
     };
     return { domain, window };
   }
+  it("distinguishes central preselection from the funded opening and tracks the same agenda beyond replanning", () => {
+    const seed = "fff37abb05dbfd228fb5c943084c4864";
+    const batches: CorpStrategyBatch[] = [];
+    const setup = {
+      ...config,
+      seed,
+      simulationRngSeed: seed + ":sim-rng",
+      matchId: "corp-protection-opening",
+      maxActions: 25,
+      deckSnapshots: {
+        corp: deck("standard_corp_universal_fast_advance"),
+        runner: deck("standard_runner_ice_destruction_runner"),
+      },
+    };
+    const r = simulateAiGame({
+      ...setup,
+      corpStrategyCapture: (b) => batches.push(b),
+    });
+    expect(r.replayOk).toBe(true);
+    expect(r.actionSequence).toEqual(simulateAiGame(setup).actionSequence);
+    const { allocations, windows } = batches[0]!;
+    expect(allocations).toHaveLength(2);
+    expect(allocations.map((x) => x.reason).sort()).toEqual([
+      "central_preselection",
+      "funded_opening",
+    ]);
+    const opening = allocations.find((x) => x.reason === "funded_opening")!;
+    expect(opening).toMatchObject({
+      chosen: "score",
+      rivalPriority: "P3",
+      confirmed: false,
+      end: "replanned",
+      horizonComplete: true,
+      values: { preference: "central" },
+    });
+    expect(windows[0]!.domain!.band).toMatchObject({
+      kind: "score",
+      priority: "P4",
+      displaced: {
+        priority: "P3",
+        fundedOpening: true,
+        actions: [opening.binding.centralAction],
+      },
+    });
+    expect(opening.follow[0]).toMatchObject({
+      source: opening.binding.ice,
+      fort: "new_remote",
+    });
+    expect(
+      opening.follow.find((s) => s.index === opening.scoredAt),
+    ).toMatchObject({ source: opening.agenda, type: "score_agenda" });
+    expect(opening.follow.at(-1)?.type).toBe("end_turn");
+  });
+
   it("requires the same physical ICE and a funded plan on both sides", () => {
     const { domain, window } = fixture();
     const pairs = () => inspectIceCompetition(domain, window).pairs;

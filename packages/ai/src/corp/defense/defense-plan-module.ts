@@ -1039,6 +1039,12 @@ type SelectedDefensePortfolioBand =
   | Readonly<{
       kind: "score";
       route: SelectedScoreProtectionRoute;
+      displaced?: {
+        priority: "P2" | "P3" | "P5" | "P6";
+        actions: string[];
+        centralRoutes: string[];
+        fundedOpening: boolean;
+      };
       priorityClass: CorpScorePriorityClass;
       candidates: PlanMaterialization["candidates"];
     }>
@@ -1368,7 +1374,7 @@ function selectedDefensePortfolioBand(
       selectedGenericBand.eligibleSignals,
       genericCandidates,
     );
-  if (
+  const canPreferScore =
     scoreProtectionRoute &&
     !repeatedCentralAccessPrecedesRemoteStaging &&
     !betterFundedHqProtection(
@@ -1376,14 +1382,23 @@ function selectedDefensePortfolioBand(
       scoreProtectionRoute,
       selectedGenericBand,
       centralAllocation,
-    ) &&
+    );
+  // Keep the first exclusion visible. A protected opening already wins
+  // here even if the displaced installation would have been P3.
+  const fundedOpening = !!(
+    canPreferScore &&
+    genericBandAvailable &&
+    genericPriority !== "P2" &&
+    fundedOpeningScoreProtection(
+      context,
+      scoreProtectionRoute,
+      centralAllocation,
+    )
+  );
+  if (
+    canPreferScore &&
     (!genericBandAvailable ||
-      (genericPriority !== "P2" &&
-        fundedOpeningScoreProtection(
-          context,
-          scoreProtectionRoute,
-          centralAllocation,
-        )) ||
+      fundedOpening ||
       scorePriorityPrecedes(
         scoreProtectionRoute.signal.delegatedPriorityClass,
         genericPriority,
@@ -1405,6 +1420,18 @@ function selectedDefensePortfolioBand(
     return {
       kind: "score",
       route: scoreProtectionRoute,
+      ...(genericBandAvailable
+        ? {
+            displaced: {
+              priority: genericPriority,
+              actions: genericCandidates.map((c) => c.candidate.actionId),
+              centralRoutes: selectedGenericBand.centralRoutes.map(
+                (r) => r.candidate.actionId,
+              ),
+              fundedOpening,
+            },
+          }
+        : {}),
       priorityClass: scoreProtectionRoute.signal.delegatedPriorityClass,
       candidates: scoreCandidates,
     };
