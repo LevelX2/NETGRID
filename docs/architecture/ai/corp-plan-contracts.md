@@ -6373,6 +6373,30 @@ getrennte Punktklassen erhalten. Fehlende Prognosen erlauben keinen
 solchen Vergleich. Die Prognose belegt keinen sicheren Zugriff und
 verändert den vorrangigen Schutz vor einem unmittelbaren Sieg nicht.
 
+Bei gleichem höchstem Erwartungswert des ersten Angriffs prüft Defense
+zusätzlich die Folge Archive und HQ. Das gilt bei offenen Archiven ohne
+installierte Karten, Sonderstatus, erkennbare Archiv-Zugriffseffekte oder
+eigene Diebstahlkosten der Agenden. Für HQ bleibt ein Vorbereitungsklick
+weniger. Sowohl die Einnahmen als auch die öffentlich erkennbare
+Breaker-Rückholung verwenden diesen kürzeren Horizont. Für bereits gerezztes
+HQ-ICE mit optionalem Stärkezuwachs und anschließendem Verschleiß liefert
+die Engine nur der Korp im Abwurffenster `corpDiscardHqStrength`. Die Quote
+bindet ICE, HQ, Zustandsversion und die Annahme der Aktivierung auf
+unverändertem Brett. Der tatsächliche Einsatz bleibt eine spätere Wahl.
+
+Nur bei vollständig erreichbaren Zugriffen in der Prognose zählt die Summe
+aus Archivpunkten und dem erwarteten HQ-Anteil. Erreicht der Archivangriff
+allein bereits den Gleichstand und lässt diese Folge mehr Punkte zu als
+bei einer gleich geschützten Alternative mit demselben ersten Risiko,
+entfällt der Rabatt für die doppelte Agenda. Der Vergleich ändert keine
+Gewichte und verdrängt keinen Schutz vor einem unmittelbaren Sieg.
+Die Prognose bewertet eine mögliche Folge ohne Kenntnis der künftigen
+Runnerwahl. Sie trifft keine Aussage über zwei kostenpflichtige Forts,
+wiederholte HQ-Angriffe oder den sicheren Gewinn einer bestimmten Agenda.
+Der native Test in `maintenance-fort-placement.native.test.ts` prüft die
+Klickgrenze, vier und fünf Credits, die private Projektion und beide
+Fortsetzungen einschließlich der verstärkten Begegnung bis zum Replay.
+
 Nach dem Archives-Schutz und konkreten Score-/Defense-Bindungen zählt der
 begrenzte Wert der Handoptionen. Der Punish-Owner bewertet dafür feste
 Tag- und Meat-Damage-Operationen gemeinsam: unterschiedliche Auslöser,
