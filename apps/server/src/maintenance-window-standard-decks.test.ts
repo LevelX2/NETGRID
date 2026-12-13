@@ -56,7 +56,13 @@ describe("Maintenance Window standard decks", () => {
         const isRevised = deck.formatProfileId === "revised_constructed";
         if (isRevised) expect(deck.cardPoolVersion).toBe("maintenance-window");
         expect(deck.version).toBe(
-          isModellcup || isRevised ? "1.0.0" : isWerkspreis ? "0.4.0" : "0.2.0",
+          isRevised
+            ? "1.1.0"
+            : isModellcup
+              ? "1.0.0"
+              : isWerkspreis
+                ? "0.4.0"
+                : "0.2.0",
         );
         const snapshot = service.standardSnapshot(deck.standardDeckId);
         expect(snapshot.validation).toMatchObject({ ok: true, totalCards: 45 });
@@ -266,13 +272,19 @@ describe("Maintenance Window standard decks", () => {
   );
 
   it.each([
-    ["standard_runner_umweg_uebers_archiv", [1220, 1221, 698, 1240]],
+    ["standard_runner_umweg_uebers_archiv", [1220, 1221, 698, 1240, 689, 1257]],
     [
       "standard_runner_restwert_express",
-      [1236, 1242, 668, 1224, 1225, 1240, 1247],
+      [1236, 1242, 668, 1224, 1225, 1240, 1247, 1255, 1256, 714],
     ],
-    ["standard_corp_noch_eine_tuer", [1245, 1229, 1235, 1230, 1243]],
-    ["standard_corp_zoll_oder_zunder", [725, 724, 723, 727, 728, 1239]],
+    [
+      "standard_corp_noch_eine_tuer",
+      [1245, 1229, 1235, 1230, 1243, 1253, 1254, 705],
+    ],
+    [
+      "standard_corp_zoll_oder_zunder",
+      [725, 724, 723, 727, 728, 1239, 1252, 658, 726],
+    ],
   ] as const)("keeps %s on its Revised Constructed plan", (id, core) => {
     const deck = service.getStandard(id);
     expect(deck.formatProfileId).toBe("revised_constructed");

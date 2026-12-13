@@ -14,23 +14,23 @@ const reviewed: Readonly<
   Record<string, { version: string; hash: string; tactic: Tactic }>
 > = {
   standard_runner_umweg_uebers_archiv: {
-    version: "1.0.0",
-    hash: "standard-deck:bfe98822",
+    version: "1.1.0",
+    hash: "standard-deck:33337689",
     tactic: "archive_recovery",
   },
   standard_runner_restwert_express: {
-    version: "1.0.0",
-    hash: "standard-deck:20ae2de0",
+    version: "1.1.0",
+    hash: "standard-deck:0ef87f75",
     tactic: "workshop_reinstallation",
   },
   standard_corp_noch_eine_tuer: {
-    version: "1.0.0",
-    hash: "standard-deck:b40b33ab",
+    version: "1.1.0",
+    hash: "standard-deck:0b1cc027",
     tactic: "ice_reserve",
   },
   standard_corp_zoll_oder_zunder: {
-    version: "1.0.0",
-    hash: "standard-deck:2719580c",
+    version: "1.1.0",
+    hash: "standard-deck:14c5509d",
     tactic: "access_traps",
   },
 };
