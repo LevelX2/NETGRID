@@ -168,48 +168,64 @@ function scoredPosition() {
   return nextTurn(score.after);
 }
 
-it("leaves the leased slot vacant without an independent HQ stop and uses a bank when that stop is available", () => {
-  const state = scoredPosition();
-  expect(state.corp.credits).toBe(3);
-  const withContract = panzerDecision(state);
-  expect(withContract.action).toMatchObject({
-    type: "install_card",
-    source: "c3gd",
-    payload: { serverId: "r1" },
-  });
-  resetResidentPlanPortfolioMemory();
-  const spares = state.corp.rd.filter(
-    (id) => state.cardInstances[id]!.definitionId === 73,
-  );
-  for (const id of state.corp.hq.filter(
-    (id) => state.cardInstances[id]!.definitionId === 109,
-  ))
-    exchange(state, id, spares.shift()!);
-  const rd = state.corp.rd;
-  const target = rd.indexOf("c1j");
-  expect(target).toBeGreaterThanOrEqual(0);
-  [rd[0], rd[target]] = [rd[target]!, rd[0]!];
-  const search = panzerDecision(state);
-  expect(
-    search.input.legalActions.some(
-      (a) => a.source === "c3gd" && a.payload?.serverId === "r1",
-    ),
-  ).toBe(true);
-  expect(search.plan.selectedPlan?.moduleId).toBe(
-    "corp.hand_and_agenda_management",
-  );
-  expect(search.action.type).toBe("draw_card");
-  expect(search.after.corp.servers.find((s) => s.id === "r1")!.root).toEqual(
-    [],
-  );
-  const install = panzerDecision(search.after);
-  expect(install.plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
-  expect(install.action).toMatchObject({
-    type: "install_card",
-    source: "c1j",
-    payload: { serverId: "r1" },
-  });
-  expect(install.after.corp.servers.find((s) => s.id === "r1")!.root).toContain(
-    "c1j",
-  );
-});
+it.each([false, true])(
+  "keeps the leased slot for an agenda only without an independent HQ stop (upgrade present: %s)",
+  (upgrade) => {
+    const state = scoredPosition();
+    const remote = state.corp.servers.find((s) => s.id === "r1")!;
+    // Controlled board variant. A region and an agenda can share the fort.
+    if (upgrade) {
+      const region = state.corp.servers.find((s) => s.id === "hq")!.root.pop()!;
+      expect(state.cardInstances[region]?.definitionId).toBe(579);
+      state.cardInstances[region]!.zone = {
+        side: "corp",
+        zone: "serverRoot",
+        serverId: "r1",
+      };
+      remote.root.push(region);
+    }
+    const originalRoot = [...remote.root];
+    expect(state.corp.credits).toBe(3);
+    const withContract = panzerDecision(state);
+    expect(withContract.action).toMatchObject({
+      type: "install_card",
+      source: "c3gd",
+      payload: { serverId: "r1" },
+    });
+    resetResidentPlanPortfolioMemory();
+    const spares = state.corp.rd.filter(
+      (id) => state.cardInstances[id]!.definitionId === 73,
+    );
+    for (const id of state.corp.hq.filter(
+      (id) => state.cardInstances[id]!.definitionId === 109,
+    ))
+      exchange(state, id, spares.shift()!);
+    const rd = state.corp.rd;
+    const target = rd.indexOf("c1j");
+    expect(target).toBeGreaterThanOrEqual(0);
+    [rd[0], rd[target]] = [rd[target]!, rd[0]!];
+    const search = panzerDecision(state);
+    expect(
+      search.input.legalActions.some(
+        (a) => a.source === "c3gd" && a.payload?.serverId === "r1",
+      ),
+    ).toBe(true);
+    expect(search.plan.selectedPlan?.moduleId).toBe(
+      "corp.hand_and_agenda_management",
+    );
+    expect(search.action.type).toBe("draw_card");
+    expect(search.after.corp.servers.find((s) => s.id === "r1")!.root).toEqual(
+      originalRoot,
+    );
+    const install = panzerDecision(search.after);
+    expect(install.plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
+    expect(install.action).toMatchObject({
+      type: "install_card",
+      source: "c1j",
+      payload: { serverId: "r1" },
+    });
+    expect(
+      install.after.corp.servers.find((s) => s.id === "r1")!.root,
+    ).toContain("c1j");
+  },
+);
