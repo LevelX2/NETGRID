@@ -160,7 +160,14 @@ describe("product runtime data authority", () => {
     );
     for (const card of data.cards) {
       expect(card.cardId).toBeGreaterThan(0);
-      expect(card.artifactHash).toMatch(/^[a-f0-9]{64}$/);
+      // MW-C75–77 and MW-R75–77 use original artwork bound to the printing.
+      if (/^maintenance_window_mw-[cr]7[5-7]$/.test(card.printingId)) {
+        expect(card.artworkSHA256).toMatch(/^[a-f0-9]{64}$/);
+        expect(card).not.toHaveProperty("artifactHash");
+      } else {
+        expect(card.artifactHash).toMatch(/^[a-f0-9]{64}$/);
+        expect(card).not.toHaveProperty("artworkSHA256");
+      }
       for (const language of ["de", "en"] as const) {
         const asset = card[language];
         expect(card.title[language].trim()).not.toBe("");

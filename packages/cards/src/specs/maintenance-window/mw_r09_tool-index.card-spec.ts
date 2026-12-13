@@ -17,7 +17,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "Your action phase, outside a run. Trash without an action: Search your stack for up to 1 non-icebreaker program. Reveal it, add it to your hand and shuffle your stack.",
+      "Your action phase, outside a run. Trash without an action: Search your stack for up to 1 non-icebreaker program. Reveal it and add it to your hand. Shuffle even if you take none.",
     flavorText: "No hero waited at the other end. Just the right tool.",
     localizations: {
       de: {
@@ -29,7 +29,7 @@ export const cardSpec = {
         ],
         title: "Ariadnes Faden",
         rulesText:
-          "Eigene Aktionsphase, kein Run. Trash ohne Aktion: Suche im Stack bis zu 1 Programm (kein ICE-Brecher). Zeige es, nimm es auf die Hand und mische den Stack.",
+          "Eigene Aktionsphase, kein Run. Trash ohne Aktion: Suche im Stack bis zu 1 Programm (kein ICE-Brecher). Zeige es vor, nimm es auf die Hand. Mische stets den Stack.",
         flavorText:
           "Am anderen Ende wartete kein Held. Nur das richtige Werkzeug.",
       },

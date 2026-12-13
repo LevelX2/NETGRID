@@ -10,12 +10,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action if empty: Store 1 ice from HQ here face up as a spare part (uninstalled, inactive).\nAt turn start, you may install a part stored here before this turn as outermost ice at an existing fort you control. Spend no action and pay 2 fewer credits (minimum 0).\nIf this card leaves play, put its part in Archives face up.",
+      "1 action if empty: Store 1 ice from HQ here face up as a spare part (uninstalled, inactive).\nAt the start of your turn, you may install a part stored here before this turn as outermost ice at an existing fort you control. Spend no action and pay 2 fewer credits (minimum 0).\nIf this card leaves play, put its part in Archives face up.",
     localizations: {
       de: {
         title: "Austauschlager",
         rulesText:
-          "1 Aktion, falls leer: Lege 1 ICE aus HQ offen als Ersatzteil hierher (nicht installiert, inaktiv).\nZu Zugbeginn darfst du ein hier vor diesem Zug gelagertes Teil ohne Aktion ganz außen an einem bestehenden eigenen Fort installieren. Zahle 2 Credits weniger (Minimum 0).\nBei Verlassen der Installation kommt das Teil offen ins Archiv.",
+          "1 Aktion, falls leer: Lege 1 ICE aus HQ offen als Ersatzteil hierher (nicht installiert, inaktiv).\nZu Beginn deines Zuges darfst du ein vor diesem Zug hier gelagertes Teil ohne Aktion ganz außen an einem bestehenden eigenen Fort installieren. Zahle 2 Credits weniger (mind. 0).\nBei Verlassen der Installation kommt das Teil offen ins Archiv.",
       },
     },
   },
