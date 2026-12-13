@@ -6184,6 +6184,35 @@ vorherigen Zug nach dem Ziehen einzelne Credits genommen und bleibt
 nach den Reserven noch immer kein Geld für Entwicklung, behält das
 Ansparen für die Zentrale seinen üblichen Stellenwert.
 
+Bei Panzer Division kann auch ein noch inaktives ICE im leeren
+Wertungsfort einen Suchzug begründen. Das HQ muss schon geschützt sein.
+Die Verteidigung prüft, ob ein aktuell angebotener Mietkauf genau dieses
+ICE aktiviert und den sichtbaren Runner samt bekannter Vorbereitung
+stoppt. Beide Zentralen müssen ohne erwarteten Punktverlust sein. Eine
+spielentscheidend bedrohte Zentrale benötigt einen nachgewiesenen aktiven
+Stopp. Erst dann darf das Handmanagement bei drei freien Aktionen einen
+Klick ausgeben, um ohne Creditkosten eine Karte zu ziehen. Die Reihenfolge
+in F&E ist unbekannt. Fehlt die Agenda nach dem Ziehen weiterhin,
+löst die Suche keinen Mietkauf aus.
+
+Für diesen Vergleich zählen alle fälligen Raten, die Zentralreserve und
+die Entwicklung der kurzen Agenda. Normalerweise bleibt auch die zweite
+Zahlung gedeckt. Vor der ersten Wertung darf Panzer bei einem drohenden
+Diebstahlsieg und zwei bereits geschützten Zentralen bis zur Wertung im
+nächsten Korpzug planen. Dafür müssen die erste Zahlung und alle drei
+Entwicklungen ohne angenommenen Ertrag der Agenda finanzierbar sein.
+Die spätere Rate kann dann ausfallen und die Vertragsdauer verlängern.
+
+Nach dem Ziehen prüft Defense das konkrete Angebot mit dem aktuellen
+Wertungsziel erneut. Wenn die Korp den ganzen Rez-Preis samt Wertungsreserve
+bezahlen kann, entfällt dieser Mietkauf. Der reine Rez-Preis genügt für
+diese Entscheidung nicht. Nach einem Vertrag prüft Score das tatsächlich
+aktive ICE. Eine geschützte und finanzierte Direktinstallation hat im
+selben freien Vertragsfort schon vor der ersten Wertung Vorrang vor dem
+Einbau einer neuen Markenquelle. Bereits vorbereitete Übertragungen
+bleiben verfügbar. Die Gegenproben in `panzer-search.native.test.ts`
+variieren Kreditstand, gezogene Karte und Zentralschutz.
+
 Fehlt ein solcher Stopp, kann eine finanzierte Markenquelle im HQ
 die Suche nach einer kurzen Agenda begründen. Die Quelle muss nach
 aktuellem Engine-Angebot für eine Aktion ohne Creditkosten in ein

@@ -5,7 +5,11 @@ import { corpRemoteHasEngineQuotedFundableScoreFriction } from "./corp-score-def
 import { readCorpCentralAgendaPointTotal } from "../defense/corp-central-defense-facts-adapter";
 import { reusableScoreFort, termBudget } from "../../corp-deck-playbook";
 import { corpFastAdvanceRace } from "../defense/visible-free-break";
-import { hasFinancedOpeningStop } from "../defense/financed-score-ice";
+import type { CorpCentralDefenseAllocation } from "../defense/corp-central-defense-allocation";
+import {
+  hasFinancedOpeningStop,
+  vacantContractSearchTarget,
+} from "../defense/financed-score-ice";
 import { vacantFortStopCost } from "../defense/corp-server-protection-reserve";
 
 export function runnerHasNoVisibleBreakerPreparation(input: AiDecisionInput) {
@@ -47,6 +51,16 @@ export function searchAfterScore(
   if (!budget.covered || budget.creditsAfter < central) return false;
   const remaining = readCorpCentralAgendaPointTotal(input, "rd");
   return remaining !== undefined && remaining > 0;
+}
+
+export function searchForStagedScore(
+  input: AiDecisionInput,
+  reserve: number,
+  allocation: CorpCentralDefenseAllocation | undefined,
+) {
+  if (input.playerView.own.clicks < 3 || !hasAgendaSearchMaterial(input))
+    return;
+  return vacantContractSearchTarget(input, reserve, allocation);
 }
 
 export function searchForFastAdvance(input: AiDecisionInput) {

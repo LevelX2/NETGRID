@@ -4,6 +4,10 @@ import type {
   VisibleCard,
   VisibleEffectiveIceRunQuote,
 } from "@netgrid/shared";
+import {
+  hasActiveCentralStop,
+  installmentHorizon,
+} from "./central-installment-budget";
 import { latestCorpMandatoryDrawIndex } from "../../runtime/corp-economy/corp-defensive-draw";
 import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -275,6 +279,100 @@ function stageOpeningFort(
   };
 }
 
+// A terminal inventory is still relevant. Only an already active stop
+// against the Runner's visible preparations can discharge that obligation.
+// Before the first score, a protected race can spend through the score
+// deadline. In calmer positions also retain the following installment.
+function stagedScoreLease(
+  input: AiDecisionInput,
+  action: LegalAction,
+  allocation: CorpCentralDefenseAllocation | undefined,
+  reserve: number,
+) {
+  const view = input.playerView,
+    own = view.own;
+  if (
+    action.type !== "play_operation" ||
+    !action.source ||
+    !currentCorpPlaybook(input)?.reuseFinancedFort ||
+    !hasInstallmentOperation(input, action.source) ||
+    !freeOpeningAction(input, action) ||
+    !action.payload?.operationFreeRezRunQuoteJson ||
+    !view.opponent.rig ||
+    view.opponent.rig.some((card) => !card.known) ||
+    allocation?.status !== "known" ||
+    own.corpCreditGainDebt ||
+    own.corpEndTurnCreditObligation ||
+    (own.corpFutureFlexibleClicks?.[0] ?? 0) < 3
+  )
+    return;
+  const server = view.servers.find(
+    (s) =>
+      isRemoteServerId(s.id) &&
+      !s.root.length &&
+      s.ice.length === 1 &&
+      s.ice[0]?.instanceId === action.payload?.targetCardId,
+  );
+  const ice = server?.ice[0];
+  const cost = action.payload.targetRezCost;
+  if (
+    !server ||
+    !ice?.known ||
+    ice.rezzed ||
+    typeof cost !== "number" ||
+    !Number.isSafeInteger(cost) ||
+    cost <= 0
+  )
+    return;
+  const horizon = installmentHorizon(input, own.credits, cost);
+  if (!horizon || horizon.budget.creditsAfter < reserve + 3) return;
+  for (const id of ["hq", "rd"] as const) {
+    const risk = allocation.evidence[id];
+    if (
+      risk.expectedAgendaLoss.numerator > 0 ||
+      (risk.threat === "terminal" && !hasActiveCentralStop(input, id))
+    )
+      return;
+  }
+  const firstScoreRace =
+    own.agendaPoints === 0 &&
+    (allocation.evidence.rd.threat === "terminal" ||
+      allocation.evidence.hq.threat === "terminal") &&
+    hasActiveCentralStop(input, "hq") &&
+    hasActiveCentralStop(input, "rd");
+  const available =
+    horizon.budget.creditsAfter - (firstScoreRace ? 0 : horizon.nextDue);
+  if (available < reserve + 3) return;
+  const quote = boundOperationFreeRezQuote(input, action);
+  if (
+    !quote?.complete ||
+    quote.cardId !== ice.instanceId ||
+    quote.targetServerId !== server.id ||
+    !blocksPublicRig(input, ice, quote.effectiveRunQuote)
+  )
+    return;
+  return { serverId: server.id, available };
+}
+
+export function vacantContractSearchTarget(
+  input: AiDecisionInput,
+  reserve: number,
+  allocation: CorpCentralDefenseAllocation | undefined,
+) {
+  // A draw can create an immediate winning access at HQ. Do not promise
+  // the same operation to HQ and the remote.
+  if (
+    input.playerView.own.clicks < 3 ||
+    !currentCorpPlaybook(input)?.reuseFinancedFort ||
+    !hasActiveCentralStop(input, "hq")
+  )
+    return;
+  for (const action of input.legalActions) {
+    const lease = stagedScoreLease(input, action, allocation, reserve);
+    if (lease) return lease.serverId;
+  }
+}
+
 // Score supplies the exact agenda need. Defense may stage one ICE and
 // re-evaluates the actual operation after installation, including its target.
 export function financedScoreIce(
@@ -332,9 +430,13 @@ export function financedScoreIce(
   if (!ice?.known || ice.type !== "ice" || !ice.definitionId || ice.rezzed)
     return;
   const book = currentCorpPlaybook(input);
+  if (!book?.financed || allocation?.status !== "known") return;
+  const reserve = corpFundedCentralProtectionReserve(input);
+  const stagedLease = installing
+    ? undefined
+    : stagedScoreLease(input, action, allocation, reserve);
   if (
-    !book?.financed ||
-    allocation?.status !== "known" ||
+    !stagedLease &&
     [allocation.evidence.hq, allocation.evidence.rd].some(
       (e) => e.threat === "terminal",
     )
@@ -345,6 +447,7 @@ export function financedScoreIce(
   );
   if (
     pressing &&
+    !stagedLease &&
     (book.opening !== "protected_score" ||
       own.gripOrHq.filter((c) => c.type === "agenda").length !== 1)
   )
@@ -359,7 +462,7 @@ export function financedScoreIce(
     : action.payload?.targetRezCost;
   if (
     typeof cost !== "number" ||
-    cost <= own.credits ||
+    (!stagedLease && cost <= own.credits) ||
     !Number.isSafeInteger(cost)
   )
     return;
@@ -368,7 +471,6 @@ export function financedScoreIce(
   const budget = termBudget(input, credits, cost);
   const clicks = own.corpFutureFlexibleClicks?.[0];
   if (!budget.covered || clicks === undefined) return;
-  const reserve = corpFundedCentralProtectionReserve(input);
   const score = projects.find((p) => {
     if (
       p.phase !== "install_agenda" ||
@@ -395,6 +497,24 @@ export function financedScoreIce(
     )
       return false;
     const horizon = readCorpAgendaInstallScoreHorizon(input, head);
+    if (stagedLease) {
+      // If direct rez plus the complete score reserve fits, do not rent.
+      const need = p.protectionNeed;
+      if (
+        !need ||
+        need.parentProjectId !== p.projectId ||
+        need.observedAtStateVersion !== view.stateVersion ||
+        need.targetServerId !== serverId ||
+        need.baseline.knowledge !== "known"
+      )
+        return false;
+      const amount = need.scoreReserve.creditBreakdown.reduce(
+        (sum, c) => sum + c.credits,
+        0,
+      );
+      if (amount > stagedLease.available || amount + cost <= credits)
+        return false;
+    }
     return (
       horizon !== undefined &&
       shortScoreRequirement(horizon.advancementRequirement) &&
@@ -405,7 +525,6 @@ export function financedScoreIce(
     );
   });
   if (!score) return;
-  let run: VisibleEffectiveIceRunQuote;
   if (installing) {
     if (
       action.payload?.postInstallRezQuoteComplete !== true ||
@@ -419,20 +538,18 @@ export function financedScoreIce(
       serverId,
       view.stateVersion,
     );
-    if (q?.status !== "known") return;
-    run = q.quote;
-  } else {
+    if (q?.status !== "known" || !blocksPublicRig(input, ice, q.quote)) return;
+  } else if (!stagedLease) {
     if (!action.payload?.operationFreeRezRunQuoteJson) return;
     const q = boundOperationFreeRezQuote(input, action);
     if (
       !q?.complete ||
       q.cardId !== ice.instanceId ||
-      q.targetServerId !== serverId
+      q.targetServerId !== serverId ||
+      !blocksPublicRig(input, ice, q.effectiveRunQuote)
     )
       return;
-    run = q.effectiveRunQuote;
   }
-  if (!blocksPublicRig(input, ice, run)) return;
   return {
     kind: "generic",
     defenseId: `financed-score:${score.projectId}:${candidate.actionId}`,
