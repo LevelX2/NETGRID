@@ -62,16 +62,30 @@ function controlledStart(
   ice = 435,
   layers = 1,
   reusable = false,
+  market = false,
 ) {
   const f = programReserveFixture(
     target,
     [
       ...(duplicate ? [{ id: target, quantity: 1 }] : []),
       ...(reusable ? [{ id: 710, quantity: 1 }] : []),
+      ...(market ? [{ id: 1238, quantity: 1 }] : []),
       ...(fullMemory ? [{ id: 220, quantity: 3 }] : []),
     ],
     [{ id: ice, quantity: 2 * layers }],
   );
+  if (market) {
+    const c = Object.values(f.state.cardInstances).find(
+      (c) => c.definitionId === 1238,
+    )!;
+    removeFromAllZones(f.state, c.instanceId);
+    f.state.runner.rig.resources.push(c.instanceId);
+    Object.assign(c, {
+      faceup: true,
+      rezzed: true,
+      zone: { side: "runner", zone: "rig" },
+    });
+  }
   if (reusable) {
     const c = Object.values(f.state.cardInstances).find(
       (c) => c.definitionId === 710,
@@ -125,6 +139,21 @@ function controlledStart(
     }
   return f;
 }
+it("develops a missing recovery route even with a market already installed", () => {
+  const f = controlledStart(false, false, 1220, 457, 1, false, true);
+  expect(validateGameState(f.state).ok).toBe(true);
+  const selected = choose(f.state);
+  expect(
+    selected.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("runner.develop_board_and_hand");
+  expect(selected.action).toMatchObject({
+    type: "install_card",
+    source: f.source,
+  });
+  expect(selected.state.runner.rig.programs).toContain(f.source);
+  expect(selected.state.runner.rig.resources).toHaveLength(1);
+});
+
 it("does not reserve a disposable breaker for an already covered path", () => {
   const f = controlledStart(false, false, 1220, 457, 1, true);
   const i = input(f.state);
