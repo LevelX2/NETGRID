@@ -2484,6 +2484,11 @@ Ein Ersatzteil ist bis zum aktuellen Engine-Installationsangebot keine nutzbare
 Coverage und keine Handkarte. Der bestehende MU-Choiceowner liest seine konkrete
 Reservebindung und bewertet die üblichen Speicheropfer.
 
+Die Programmbergung erhält eine eigene Funktionsgruppe je auslösendem
+Fort. Der spätere Einbaurabatt erzeugt weder allgemeines Einkommen noch
+zusätzliche Aktionen. Ein installierter Graumarkt deckt diese Funktion
+nicht ab. Unabhängige tatsächliche Erträge bleiben separat bewertbar.
+
 Ein reiner Einmalbreaker mit Selbsttrash und ohne Stärkevergleich erhält
 Bergungswert, wenn ein einzelnes bekanntes, gerezztes ICE mit genau einer
 Routine zum Beenden des Runs den Zugriff sperrt. Die Rigbewertung vergleicht
