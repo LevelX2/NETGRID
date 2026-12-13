@@ -1,12 +1,12 @@
 # Wartungsfenster / Maintenance Window · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 148 Karten
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten
 
 Die gemeinsamen Regeln erklären [Überlastung und Wartung](../architecture/card-rules/maintenance-state.md) sowie [Verschleiß und Reparatur](../architecture/card-rules/ice-strain.md).
 
-**[Korp (74)](#korp)** · [Agenda (12)](#agenda) · [ICE (21)](#ice) · [Datenknoten (15)](#datenknoten) · [Upgrade (12)](#upgrade) · [Operation (14)](#operation)
+**[Korp (77)](#korp)** · [Agenda (12)](#agenda) · [ICE (22)](#ice) · [Datenknoten (17)](#datenknoten) · [Upgrade (12)](#upgrade) · [Operation (14)](#operation)
 
-**[Runner (74)](#runner)** · [Programm (22)](#programm) · [Hardware (15)](#hardware) · [Ressource (17)](#ressource) · [Vorbereitung (20)](#vorbereitung)
+**[Runner (77)](#runner)** · [Programm (22)](#programm) · [Hardware (16)](#hardware) · [Ressource (18)](#ressource) · [Vorbereitung (21)](#vorbereitung)
 
 ## Korp
 
@@ -78,13 +78,13 @@ Action, remove 1 rebuild counter: Install a face-up node or upgrade from your Ar
 
 **Agenda – Forschung** · Entwicklungsbedarf 5 · Agendapunkte 3 · Rare · [ID 702](../../packages/cards/src/specs/maintenance-window/mw_c41_running-on-borrowed-time.card-spec.ts)
 
-**DE** Nach dem Werten hat gerezztes ICE mit Verschleißmarkern eine zusätzliche letzte Subroutine:<br>
--> Beende den Run.<br><br>
+**DE** Pro Kopie im Punktebereich der Korp erhält jedes eigene aktive, gerezzte ICE mit Verschleiß eine zusätzliche letzte Subroutine:<br>
+→ Beende den Run.<br>
 Reparatur: 1 Aktion + 1 Credit: Wähle 1 verschlissenes ICE und entferne alle seine Verschleißmarker.
 
-**EN** Once scored, rezzed ice with wear counters has an additional last subroutine:<br>
--> End the run.<br><br>
-Repair: 1 action + 1 credit: Choose 1 worn ice and remove all its wear counters.
+**EN** For each copy in the Corp’s score area, each active rezzed ice you control with at least 1 wear counter gains a final subroutine:<br>
+→ End the run.<br>
+Repair: 1 action + 1 credit: Choose 1 worn piece of ice and remove all its wear counters.
 
 #### MW-C53 · Notfallvollmacht / Emergency Mandate
 
@@ -108,10 +108,10 @@ Repair: 1 action + 1 credit: Choose 1 worn ice and remove all its wear counters.
 
 **Agenda – Anlage** · Entwicklungsbedarf 4 · Agendapunkte 2 · Rare · [ID 1243](../../packages/cards/src/specs/maintenance-window/mw_c69_delta-reserve-hall.card-spec.ts)
 
-**DE** Wenn du diese Agenda wertest, darfst du bis zu 2 ICE aus Archives offen als Ersatzteile auf sie legen.<br>
+**DE** Wenn du diese Agenda wertest, darfst du bis zu 2 ICE aus dem Archiv offen als Ersatzteile auf sie legen.<br>
 Diese Ersatzteile sind nicht installiert; ihre Fähigkeiten sind inaktiv.<br>
 Solange diese Agenda in deinem Punktebereich liegt, darfst du zu Beginn deines Zuges 1 ihrer Ersatzteile ohne zusätzliche Aktion installieren. Senke dabei seine Installationskosten um 2 Credits, mindestens auf 0.<br>
-Wenn diese Agenda deinen Punktebereich verlässt, lege ihre verbleibenden Ersatzteile offen in Archives.
+Wenn diese Agenda deinen Punktebereich verlässt, lege ihre verbleibenden Ersatzteile offen ins Archiv.
 
 **EN** When you score this agenda, you may place up to 2 ice from Archives face up on it as spare parts.<br>
 These spare parts are not installed; their abilities are inactive.<br>
@@ -134,10 +134,10 @@ If you already had a research agenda in your score area immediately before scori
 
 **ICE – Mauer** · Rez 3 · Stärke 1 · Common · [ID 622](../../packages/cards/src/specs/maintenance-window/mw_c06_boreas.card-spec.ts)
 
-**DE** Solange Boreas das äußerste ICE seines Datenforts ist, hat es +2 Stärke.<br><br>
+**DE** Solange Boreas das äußerste ICE seines Datenforts ist, hat es +3 Stärke.<br><br>
 → Beende den Run.
 
-**EN** While Boreas is the outermost piece of ice on its data fort, it has +2 strength.<br><br>
+**EN** While Boreas is the outermost piece of ice on its data fort, it has +3 strength.<br><br>
 → End the run.
 
 #### MW-C07 · Sibyl
@@ -216,7 +216,7 @@ Maintenance: 1 action + 2 credits: Remove the overload counter.<br><br>
 
 #### MW-C13 · Waran / Monitor Lizard
 
-**ICE – Wächter** · Rez 4 · Stärke 1 · Uncommon · [ID 654](../../packages/cards/src/specs/maintenance-window/mw_c13_monitor-lizard.card-spec.ts)
+**ICE – Wächter** · Rez 3 · Stärke 1 · Uncommon · [ID 654](../../packages/cards/src/specs/maintenance-window/mw_c13_monitor-lizard.card-spec.ts)
 
 **DE** Solange Waran das einzige ICE seines Datenforts ist, hat es +3 Stärke.<br><br>
 → Der Runner verliert 2 Credits, soweit vorhanden.<br><br>
@@ -255,16 +255,16 @@ Maintenance: 1 action + 2 credits: Remove the overload counter.<br><br>
 **ICE – Wächter / Killer** · Rez 4 · Stärke 4 · Uncommon · [ID 691](../../packages/cards/src/specs/maintenance-window/mw_c35_mule.card-spec.ts)
 
 **DE** Bei Begegnungsbeginn darfst du 1 Verschleißmarker auf Maultier legen. Wenn du das tust, füge für diese Begegnung vor seinen übrigen Subroutinen hinzu: „→ Trashe 1 offen installiertes Runnerprogramm deiner Wahl.“<br>
-→ Der Runner verliert bis zu 2 Credits.<br>
+→ Der Runner verliert 2 Credits, soweit vorhanden.<br>
 → Beende den Run.
 
 **EN** When this encounter begins, you may put 1 wear counter on Mule. If you do, add the following subroutine before its other subroutines for this encounter: “→ Trash 1 face-up installed Runner program of your choice.”<br>
-→ The Runner loses up to 2 credits.<br>
+→ The Runner loses 2 credits, or all remaining credits if fewer.<br>
 → End the run.
 
 #### MW-C39 · Atlas
 
-**ICE – Mauer** · Rez 5 · Stärke 5 · Rare · [ID 699](../../packages/cards/src/specs/maintenance-window/mw_c39_atlas.card-spec.ts)
+**ICE – Mauer** · Rez 5 · Stärke 3 · Rare · [ID 699](../../packages/cards/src/specs/maintenance-window/mw_c39_atlas.card-spec.ts)
 
 **DE** Überlastung: Bei Runbeginn auf diesem Fort: Alle anderen ICE, die jetzt dieses Fort schützen, erhalten für diesen Run +3 Stärke. Mindestens 1 anderes ICE ist erforderlich.<br>
 → Beende den Run.<br>
@@ -278,7 +278,7 @@ Maintenance: 1 action + 3 credits: Remove the overload counter.<br><br>
 
 #### MW-C42 · Spundwand / Sheet Pile
 
-**ICE – Mauer** · Rez 3 · Stärke 2 · Common · [ID 703](../../packages/cards/src/specs/maintenance-window/mw_c42_sheet-pile.card-spec.ts)
+**ICE – Mauer** · Rez 4 · Stärke 2 · Common · [ID 703](../../packages/cards/src/specs/maintenance-window/mw_c42_sheet-pile.card-spec.ts)
 
 **DE** Zu Beginn jeder Begegnung mit Spundwand darfst du ihr für diese Begegnung +4 Stärke geben. Wenn du das tust, lege am Ende dieser Begegnung 1 Verschleißmarker auf sie.<br><br>
 → Beende den Run.
@@ -348,7 +348,7 @@ Maintenance: 1 action + 2 credits: Remove the overload counter.<br><br>
 
 #### MW-C72 · Vorschaltrelais / Prestage Relay
 
-**ICE – Code-Tor** · Rez 3 · Stärke 3 · Uncommon · [ID 1249](../../packages/cards/src/specs/maintenance-window/mw_c72_prestage-relay.card-spec.ts)
+**ICE – Code-Tor** · Rez 4 · Stärke 3 · Uncommon · [ID 1249](../../packages/cards/src/specs/maintenance-window/mw_c72_prestage-relay.card-spec.ts)
 
 **DE** Wenn du dieses ICE mit einer normalen Installationsaktion aus HQ installierst, darfst du seine Position am gewählten Fort frei wählen.<br>
 → Falls unmittelbar weiter innen ein ICE liegt, kostet dein nächster Rez dieses bestimmten ICE bei seiner nächsten Annäherung in diesem Run 2 Credits weniger, mindestens 0 Credits, sofern es dann ungerezzt ist und noch dieses Fort schützt. Der Rabatt verfällt nach dieser Annäherung oder am Runende.<br>
@@ -382,6 +382,20 @@ Passing unrezzed ice or bypassing ice counts as a passage with no resolved subro
 **EN** When you install this ICE from HQ using a normal install action, you may choose any position for it at the chosen data fort.<br>
 → If there is a piece of ICE immediately inward, gain 3 credits. The Runner bypasses that piece of ICE the next time they approach it during this run, provided it still protects this data fort at that time.
 
+#### MW-C77 · Notbetrieb / Emergency Mode
+
+**ICE – Code-Tor** · Rez 9 · Stärke 6 · Rare · [ID 1254](../../packages/cards/src/specs/maintenance-window/mw_c77_emergency-mode.card-spec.ts)
+
+**DE** Nach deiner ersten normalen Wartung in deinem Zug darfst du 1 Verschleißmarker von 1 eigenen ICE an diesem Fort entfernen.<br>
+→ Der Runner verliert 2 Credits, soweit vorhanden.<br>
+→ Beende den Run.<br>
+→ Beende den Run.
+
+**EN** After your first normal maintenance action on your turn, you may remove 1 wear counter from 1 ice you control at this fort.<br>
+→ The Runner loses 2 credits or all remaining credits if fewer.<br>
+→ End the run.<br>
+→ End the run.
+
 ### Datenknoten
 
 #### MW-C16 · Reservestation / Reserve Substation
@@ -398,7 +412,7 @@ When there are no credits left on Reserve Substation, trash it.
 
 #### MW-C17 · Börse am Südring / South Ring Exchange
 
-**Datenknoten – Transaktionen** · Rez 4 · Trashkosten 3 · Common · [ID 637](../../packages/cards/src/specs/maintenance-window/mw_c17_bandwidth-exchange.card-spec.ts)
+**Datenknoten – Transaktionen** · Rez 4 · Trashkosten 5 · Common · [ID 637](../../packages/cards/src/specs/maintenance-window/mw_c17_bandwidth-exchange.card-spec.ts)
 
 **DE** Erhalte zu Beginn jedes deiner Züge 1 Credit.
 
@@ -546,6 +560,28 @@ When no credits remain on North Quay Leasing, trash this card.
 
 **EN** 1 action: Draw 3 cards. Then discard 2 cards of your choice from HQ. If at least 1 of the cards discarded this way is ICE, gain 1 credit.
 
+#### MW-C75 · Wartungsrücklage / Maintenance Reserve
+
+**Datenknoten – Anlage** · Rez 0 · Trashkosten 2 · Common · [ID 1252](../../packages/cards/src/specs/maintenance-window/mw_c75_maintenance-reserve.card-spec.ts)
+
+**DE** Vor und nach dem Rezzen entwickelbar.<br>
+Bei normaler Wartung darfst du hier 1 Entwicklungsmarker ausgeben (insgesamt 1 pro Wartung). Zahle dann 2 Credits weniger (Minimum 0). Danach darfst du 1 Karte ziehen.
+
+**EN** Advanceable before and after rez.<br>
+For normal maintenance, you may spend 1 advancement counter here (1 total across all copies per action). Pay 2 fewer credits (minimum 0). After that maintenance, you may draw 1 card.
+
+#### MW-C76 · Austauschlager / Exchange Depot
+
+**Datenknoten – Anlage** · Rez 1 · Trashkosten 3 · Common · [ID 1253](../../packages/cards/src/specs/maintenance-window/mw_c76_exchange-depot.card-spec.ts)
+
+**DE** 1 Aktion, falls leer: Lege 1 ICE aus HQ offen als Ersatzteil hierher (nicht installiert, inaktiv).<br>
+Zu Zugbeginn darfst du ein hier vor diesem Zug gelagertes Teil ohne Aktion ganz außen an einem bestehenden eigenen Fort installieren. Zahle 2 Credits weniger (Minimum 0).<br>
+Bei Verlassen der Installation kommt das Teil offen ins Archiv.
+
+**EN** 1 action if empty: Store 1 ice from HQ here face up as a spare part (uninstalled, inactive).<br>
+At turn start, you may install a part stored here before this turn as outermost ice at an existing fort you control. Spend no action and pay 2 fewer credits (minimum 0).<br>
+If this card leaves play, put its part in Archives face up.
+
 ### Upgrade
 
 #### MW-C21 · Lastregler / Load Regulator
@@ -624,10 +660,10 @@ Maintenance: 1 action + 2 credits.<br><br>
 
 **Upgrade – Leittechnik** · Rez 2 · Trashkosten 4 · Rare · [ID 1229](../../packages/cards/src/specs/maintenance-window/mw_c62_service-bay.card-spec.ts)
 
-**DE** 1 Aktion: Lege 1 ICE aus Archives offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.<br>
+**DE** 1 Aktion: Lege 1 ICE aus dem Archiv offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.<br>
 Das Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.<br>
 Nachdem der Runner das letzte ICE dieses Forts passiert oder hier einen Run ohne ICE beginnt, darfst du das Ersatzteil ohne Aktion ganz innen an diesem Fort installieren. Senke dabei die Installationskosten um 2 Credits (Minimum 0). Der Runner nähert sich dem neuen ICE.<br>
-Wenn diese Karte die Installation verlässt, lege ihr verbliebenes Ersatzteil offen nach Archives.
+Wenn diese Karte die Installation verlässt, lege ihr verbliebenes Ersatzteil offen ins Archiv.
 
 **EN** 1 action: Place 1 ice from Archives face up on this card as a spare part if there is no spare part here.<br>
 The spare part is not installed and its abilities are inactive.<br>
@@ -636,7 +672,7 @@ When this card ceases to be installed, put its remaining spare part into Archive
 
 #### MW-C64 · Anika Pell, Sicherheitsdienst / Anika Pell, Security Officer
 
-**Upgrade – Sysop** · Rez 2 · Trashkosten 2 · Common · [ID 1233](../../packages/cards/src/specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec.ts)
+**Upgrade – Sysop** · Rez 1 · Trashkosten 2 · Common · [ID 1233](../../packages/cards/src/specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec.ts)
 
 **DE** Wenn in jedem Runnerzug erstmals ein Run auf dieses Fort erfolglos endet, erhalte 2 Credits.
 
@@ -670,7 +706,7 @@ Each run, the Runner accesses at most 1 stored card, agenda or node here. The on
 
 **EN** Rez an installed, unrezzed piece of ice you control. Reduce the credit cost of that rez by 3 credits, to a minimum of 0.
 
-#### mw-c26 · Die Zentrale springt ein / Head Office Steps In
+#### MW-C26 · Die Zentrale springt ein / Head Office Steps In
 
 **Operation – Transaktionen** · Spielkosten 0 · Common · [ID 627](../../packages/cards/src/specs/maintenance-window/mw_c26_bridge-funding.card-spec.ts)
 
@@ -678,7 +714,7 @@ Each run, the Runner accesses at most 1 stored card, agenda or node here. The on
 
 **EN** Play this operation only if you have no more than 1 credit. Gain 4 credits.
 
-#### mw-c27 · Nachschub für die Nachtschicht / Night-Shift Supplies
+#### MW-C27 · Nachschub für die Nachtschicht / Night-Shift Supplies
 
 **Operation** · Spielkosten 1 · Common · [ID 628](../../packages/cards/src/specs/maintenance-window/mw_c27_supply-requisition.card-spec.ts)
 
@@ -698,13 +734,13 @@ Each run, the Runner accesses at most 1 stored card, agenda or node here. The on
 
 **Operation** · Spielkosten 0 · Uncommon · [ID 669](../../packages/cards/src/specs/maintenance-window/mw_c29_overhaul.card-spec.ts)
 
-**DE** Wähle eine eigene überlastete Karte mit Wartungscredits.<br><br>
-Zahle 2 Credits weniger als aufgedruckt, mindestens 0 Credits. Entferne ihren Überlastungsmarker.<br><br>
-(Keine weiteren Kostenänderungen.)
+**DE** Wähle eins:<br>
+• Entferne den Überlastungsmarker von 1 eigenen installierten Karte. Zahle ihre gedruckten Wartungscredits −2 (mind. 0, keine weiteren Änderungen).<br>
+• Reparatur: Entferne 1 oder 2 Verschleißmarker von 1 eigenen ICE.
 
-**EN** Choose an overloaded card you control with a maintenance credit cost.<br><br>
-Pay 2 credits less than printed, to a minimum of 0 credits. Remove its overload counter.<br><br>
-(No other cost modifiers apply.)
+**EN** Choose one:<br>
+• Remove the overload counter from 1 installed card you control. Pay its printed maintenance credits minus 2 (minimum 0, no other modifiers).<br>
+• Repair: Remove 1 or 2 wear counters from 1 installed ice you control.
 
 #### MW-C30 · Wir kennen deine Freunde / We Know Your Friends
 
@@ -769,7 +805,7 @@ The Runner loses 2 credits. Gain 2 credits.
 
 **DE** Wähle beim Spielen 1:<br>
 • Erhalte 5 Credits.<br>
-• Nur falls der Runner mindestens 1 Tag hat: Verursache beim Runner 3 Körperschaden.
+• Nur falls der Runner mindestens 1 Tag hat: Verursache beim Runner 3 Fleischschaden.
 
 **EN** Choose 1 when you play this operation:<br>
 • Gain 5 credits.<br>
@@ -845,7 +881,7 @@ Maintenance: 1 action + 2 credits: Remove the overload counter.<br><br>
 
 #### MW-R05 · Tiefenbohrer / Deep Bore
 
-**Programm – ICE-Brecher / Worm** · Installation 6 · MU 2 · Stärke 1 · Rare · [ID 664](../../packages/cards/src/specs/maintenance-window/mw_r05_deep-bore.card-spec.ts)
+**Programm – ICE-Brecher / Worm** · Installation 6 · MU 2 · Stärke 2 · Rare · [ID 664](../../packages/cards/src/specs/maintenance-window/mw_r05_deep-bore.card-spec.ts)
 
 **DE** Während einer Begegnung mit einem Mauer-ICE hat Tiefenbohrer +1 Stärke für jedes andere ICE, das auf demselben Datenfort außerhalb des angetroffenen ICE installiert ist.<br><br>
 1 Credit: Brich eine Mauer-Subroutine.<br><br>
@@ -891,17 +927,17 @@ Maintenance: 1 action + 1 credit: Remove the overload counter.<br><br>
 
 **Programm** · Installation 0 · MU 1 · Uncommon · [ID 661](../../packages/cards/src/specs/maintenance-window/mw_r09_tool-index.card-spec.ts)
 
-**DE** Eine Aktion, 1 Credit, trashe Ariadnes Faden: Durchsuche deinen Stack. Du darfst daraus 1 Programm ohne den Subtyp ICE-Brecher vorzeigen und auf die Hand nehmen. Mische danach deinen Stack.
+**DE** Eigene Aktionsphase, kein Run. Trash ohne Aktion: Suche im Stack bis zu 1 Programm (kein ICE-Brecher). Zeige es, nimm es auf die Hand und mische den Stack.
 
-**EN** Spend an action and 1 credit and trash Ariadne’s Thread: Search your stack. You may reveal 1 program without the icebreaker subtype from it and add it to your hand. Then shuffle your stack.
+**EN** Your action phase, outside a run. Trash without an action: Search your stack for up to 1 non-icebreaker program. Reveal it, add it to your hand and shuffle your stack.
 
 #### MW-R10 · Nachbild / Afterimage
 
 **Programm** · Installation 2 · MU 1 · Rare · [ID 662](../../packages/cards/src/specs/maintenance-window/mw_r10_afterimage.card-spec.ts)
 
-**DE** Eine Aktion, 1 Credit, entferne Nachbild aus dem Spiel: Nimm 1 offenliegendes Programm deiner Wahl aus deiner Ablage auf die Hand.
+**DE** 1 Aktion, entferne Nachbild aus dem Spiel: Installiere 1 offenes Programm aus deiner Ablage für 2 Credits weniger (Minimum 0).
 
-**EN** Spend an action and 1 credit and remove Afterimage from the game: Add 1 face-up program of your choice from your heap to your hand.
+**EN** 1 action, remove Afterimage from the game: Install 1 face-up program from your heap for 2 fewer credits (minimum 0).
 
 #### MW-R32 · Narkose / Narcosis
 
@@ -943,23 +979,23 @@ Maintenance: 1 action + 2 credits: Remove the overload counter.<br><br>
 
 **Programm – ICE-Brecher / Worm** · Installation 3 · MU 1 · Stärke 2 · Common · [ID 710](../../packages/cards/src/specs/maintenance-window/mw_r40_crowbar.card-spec.ts)
 
-**DE** 1 Credit: Breche 1 Mauer-Subroutine.<br><br>
-2 Credits: +3 Stärke für diese Begegnung.<br><br>
-Überlastung: 1 Credit: Breche alle übrigen Mauer-Subroutinen.<br><br>
+**DE** 1 Credit: Brich 1 Mauer-Subroutine.<br><br>
+2 Credits: +2 Stärke für diese Begegnung.<br><br>
+Überlastung: 1 Credit: Brich alle übrigen Mauer-Subroutinen.<br><br>
 Wartung: 1 Aktion + 2 Credits.<br><br>
 (Überlastungsmarker: keine aktiven Fähigkeiten.)
 
 **EN** 1 credit: Break 1 wall subroutine.<br><br>
-2 credits: +3 strength for this encounter.<br><br>
+2 credits: +2 strength for this encounter.<br><br>
 Overload: 1 credit: Break all remaining wall subroutines.<br><br>
 Maintenance: 1 action + 2 credits.<br><br>
 (Overload counter: no active abilities.)
 
 #### MW-R41 · Stimmgabel / Tuning Fork
 
-**Programm – ICE-Brecher** · Installation 3 · MU 1 · Stärke 3 · Common · [ID 711](../../packages/cards/src/specs/maintenance-window/mw_r41_tuning-fork.card-spec.ts)
+**Programm – ICE-Brecher** · Installation 3 · MU 1 · Stärke 2 · Common · [ID 711](../../packages/cards/src/specs/maintenance-window/mw_r41_tuning-fork.card-spec.ts)
 
-**DE** 1 Credit: Breche bei ausreichender Stärke 1 oder 2 Subroutinen des Code-Tors, dem du begegnest.<br>
+**DE** 1 Credit: Brich bei ausreichender Stärke 1 oder 2 Subroutinen des Code-Tors, dem du begegnest.<br>
 2 Credits: +1 Stärke für diese Begegnung.
 
 **EN** 1 credit: If this icebreaker's strength is sufficient, break 1 or 2 subroutines on the code gate you are encountering.<br>
@@ -967,9 +1003,9 @@ Maintenance: 1 action + 2 credits.<br><br>
 
 #### MW-R42 · Leibwächter / Bodyguard
 
-**Programm – ICE-Brecher / Killer** · Installation 4 · MU 1 · Stärke 2 · Uncommon · [ID 712](../../packages/cards/src/specs/maintenance-window/mw_r42_bodyguard.card-spec.ts)
+**Programm – ICE-Brecher / Killer** · Installation 5 · MU 1 · Stärke 2 · Uncommon · [ID 712](../../packages/cards/src/specs/maintenance-window/mw_r42_bodyguard.card-spec.ts)
 
-**DE** 1 Credit: Breche 1 Wächter-Subroutine.<br>
+**DE** 1 Credit: Brich 1 Wächter-Subroutine.<br>
 2 Credits: +2 Stärke für diese Begegnung.<br>
 Überlastung: In deinem Run, 1 Credit: Verhindere, dass der aktuelle ICE-Effekt 1 anderes eigenes installiertes Programm trasht.<br>
 Wartung: 1 Aktion + 2 Credits.<br><br>
@@ -1001,7 +1037,7 @@ Maintenance: 1 action + 2 credits.<br><br>
 
 **Programm – ICE-Brecher** · Installation 4 · MU 1 · Stärke 2 · Uncommon · [ID 1219](../../packages/cards/src/specs/maintenance-window/mw_r57_ventriloquist.card-spec.ts)
 
-**DE** 1 Credit: Breche 1 Code-Tor-Subroutine.<br>
+**DE** 1 Credit: Brich 1 Code-Tor-Subroutine.<br>
 2 Credits: +3 Stärke für diese Begegnung.<br>
 Überlastung: Zu Beginn eines Aufspürversuchs gegen dich, vor den Zahlungen: +4 Link für diesen Versuch.<br>
 Wartung: 1 Aktion + 2 Credits.<br><br>
@@ -1017,7 +1053,7 @@ Maintenance: 1 action + 2 credits.<br><br>
 
 **Programm – ICE-Brecher** · Installation 1 · MU 1 · Stärke 0 · Common · [ID 1220](../../packages/cards/src/specs/maintenance-window/mw_r58_dummy-plug.card-spec.ts)
 
-**DE** 2 Credits + trashe diese Karte: Breche 1 ungebrochene Subroutine des ICE, dem du gerade begegnest, unabhängig von dessen Stärke.
+**DE** 2 Credits + trashe diese Karte: Brich 1 ungebrochene Subroutine des ICE, dem du gerade begegnest, unabhängig von dessen Stärke.
 
 **EN** 2 credits + trash this card: Break 1 unbroken subroutine of the ice you are encountering, ignoring its strength.
 
@@ -1025,10 +1061,10 @@ Maintenance: 1 action + 2 credits.<br><br>
 
 **Programm** · Installation 2 · MU 1 · Rare · [ID 1221](../../packages/cards/src/specs/maintenance-window/mw_r59_recovery-thread.card-spec.ts)
 
-**DE** Nach einem erfolgreichen Run auf Archives darfst du 1 Programm aus deinem Heap offen als Ersatzteil auf Rückholfaden legen, falls hier keines liegt.<br>
+**DE** Nach einem erfolgreichen Run auf das Archiv darfst du 1 Programm aus deiner Ablage offen als Ersatzteil auf Rückholfaden legen, falls hier keines liegt.<br>
 Das Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.<br>
 1 Aktion: Installiere das Ersatzteil mit 2 Credits Rabatt, mindestens für 0 Credits. Nutze diese Fähigkeit nur, wenn es vor Beginn dieses Zuges bereitgelegt wurde.<br>
-Wenn Rückholfaden die Installation verlässt, lege sein verbliebenes Ersatzteil in deinen Heap.
+Wenn Rückholfaden die Installation verlässt, lege sein verbliebenes Ersatzteil in deine Ablage.
 
 **EN** After a successful run on Archives, you may place 1 program from your heap face up on Recovery Thread as a spare part if there is none here.<br>
 The spare part is not installed and its abilities are inactive.<br>
@@ -1040,7 +1076,7 @@ When Recovery Thread leaves play, put its remaining spare part into your heap.
 **Programm – ICE-Brecher** · Installation 4 · MU 1 · Stärke 2 · Common · [ID 1225](../../packages/cards/src/specs/maintenance-window/mw_r62_spindle-s-2.card-spec.ts)
 
 **DE** Solange du in diesem Zug Hardware installiert hast, hat Spindel S-2 +2 Stärke.<br>
-1 Credit: Breche 1 Code-Gate-Subroutine.<br>
+1 Credit: Brich 1 Code-Tor-Subroutine.<br>
 1 Credit: +1 Stärke für diese Begegnung.
 
 **EN** While you have installed hardware this turn, Spindle S-2 has +2 strength.<br>
@@ -1133,13 +1169,9 @@ Maintenance: 1 action + 2 credits: Remove the overload counter.<br><br>
 
 **Hardware** · Installation 1 · Uncommon · [ID 715](../../packages/cards/src/specs/maintenance-window/mw_r45_for-the-next-breakdown.card-spec.ts)
 
-**DE** Wenn du diese Hardware installierst, lege 3 Credits aus der Bank darauf.<br><br>
-Du darfst diese Credits nur für die Creditkosten normaler Wartungsaktionen deiner installierten Karten verwenden.<br><br>
-Trashe diese Hardware, sobald keine Credits mehr darauf liegen.
+**DE** Lege bei Installation 3 Credits aus der Bank hierauf. Nutze sie nur für normale Wartungsaktionen deiner installierten Karten. Trashe diese Hardware, sobald sie leer ist. Gibst du ihren letzten Credit für eine normale Wartung aus, darfst du nach deren Abschluss 1 Karte ziehen.
 
-**EN** When you install this hardware, put 3 credits from the bank on it.<br><br>
-You may use these credits only to pay the credit costs of normal maintenance actions of installed cards you control.<br><br>
-Trash this hardware as soon as it has no credits left on it.
+**EN** When you install this hardware, put 3 credits from the bank on it. Spend these credits only on normal maintenance actions of your installed cards. Trash this hardware when it has no credits left. If you spent its last credit on normal maintenance, you may draw 1 card after that maintenance is complete.
 
 #### MW-R46 · Kestrel M-2
 
@@ -1156,7 +1188,7 @@ Trash this hardware as soon as it has no credits left on it.
 **Hardware** · Installation 2 · Handkartenlimit +2 · Uncommon · [ID 733](../../packages/cards/src/specs/maintenance-window/mw_r53_fragment-catcher.card-spec.ts)
 
 **DE** Deine maximale Handgröße ist um 2 erhöht.<br><br>
-Überlastung: Wenn du Netzwerk- oder Körperschaden erleiden würdest: Verhindere bis zu 2 Schaden dieses Effekts.<br><br>
+Überlastung: Wenn du Netzwerk- oder Fleischschaden erleiden würdest: Verhindere bis zu 2 Schaden dieses Effekts.<br><br>
 Wartung: 1 Aktion + 1 Credit.<br><br>
 (Überlastungsmarker: keine aktiven Fähigkeiten.)
 
@@ -1184,10 +1216,10 @@ You may spend these credits only to increase your link during traces.
 **Hardware** · Installation 1 · MU-Bonus +1 · Common · [ID 1231](../../packages/cards/src/specs/maintenance-window/mw_r65_k-2-socket-adapter.card-spec.ts)
 
 **DE** Du hast +1 MU.<br>
-1 Aktion: Lege 1 Hardware aus deinem Heap offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.<br>
+1 Aktion: Lege 1 Hardware aus deiner Ablage offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.<br>
 Das Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.<br>
 Solange hier ein Ersatzteil liegt, hast du +1 weitere MU.<br>
-Wenn diese Karte die Installation verlässt, lege ihr Ersatzteil in deinen Heap.
+Wenn diese Karte die Installation verlässt, lege ihr Ersatzteil in deine Ablage.
 
 **EN** You have +1 MU.<br>
 1 action: Put 1 hardware from your heap face up on this card as a spare part if there is no spare part here.<br>
@@ -1221,13 +1253,25 @@ If this card or the target leaves play, the measurement ends.
 
 **Hardware – Zufall** · Installation 2 · Uncommon · [ID 1237](../../packages/cards/src/specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec.ts)
 
-**DE** 0 Credits: Wähle 1 eigenen aktiven installierten Icebreaker und entscheide dich für +1 Stärke bis zum Ende dieser Begegnung oder einen W6-Wurf.<br>
+**DE** 0 Credits: Wähle 1 eigenen aktiven installierten ICE-Brecher und entscheide dich für +1 Stärke bis zum Ende dieser Begegnung oder einen W6-Wurf.<br>
 Beim Wurf erhält er auf 1–3 keinen Bonus und auf 4–6 +3 Stärke bis zum Ende dieser Begegnung.<br>
 Nutze diese Fähigkeit nur während einer ICE-Begegnung und höchstens einmal pro Run.
 
 **EN** 0 credits: Choose 1 of your active installed icebreakers and choose either +1 strength until the end of this encounter or a roll of a six-sided die.<br>
 If you roll, it gets no bonus on 1–3 and +3 strength until the end of this encounter on 4–6.<br>
 Use this ability only during an encounter with ice and at most once per run.
+
+#### MW-R75 · Diagnosechip / Diagnostic Chip
+
+**Hardware – Chip / Basislink** · Installation 2 · Common · [ID 1255](../../packages/cards/src/specs/maintenance-window/mw_r75_diagnostic-chip.card-spec.ts)
+
+**DE** 0 Credits: Basislink 2.<br>
+2 Credits: +1 Link.<br>
+Verwende bei jedem Aufspürversuch gegen dich nur 1 Basislink-Karte.
+
+**EN** 0 credits: Base link 2.<br>
+2 credits: +1 link.<br>
+Use only 1 base link card for each trace attempt made against you.
 
 ### Ressource
 
@@ -1251,22 +1295,22 @@ Use this ability only during an encounter with ice and at most once per run.
 
 **Ressource – Kontakt – Einzigartig** · Installation 2 · Uncommon · [ID 647](../../packages/cards/src/specs/maintenance-window/mw_r19_rig-doctor.card-spec.ts)
 
-**DE** Die Installationskosten für Programme aus deiner Hand sind um 1 Credit reduziert.
+**DE** Die Installation von Programmen aus deiner Hand kostet 1 Credit weniger, mindestens 0 Credits.
 
-**EN** The installation cost of programs from your hand is reduced by 1 credit.
+**EN** Programs you install from your hand cost 1 credit less to install, to a minimum of 0 credits.
 
 #### MW-R20 · Boxenteam / Pit Crew
 
 **Ressource – Kontakt – Einzigartig** · Installation 2 · Uncommon · [ID 677](../../packages/cards/src/specs/maintenance-window/mw_r20_pit-crew.card-spec.ts)
 
-**DE** Normale Wartung deiner anderen Karten kostet 1 Credit weniger (mindestens 1 Credit).<br><br>
-Überlastung: 1 Aktion + unmodifizierte gedruckte Wartungscredits von 1 oder 2 anderen eigenen installierten überlasteten Karten: Entferne deren Überlastungsmarker.<br><br>
-Wartung: 1 Aktion + 2 Credits.<br><br>
+**DE** Normale Wartung deiner anderen Karten kostet 1 Credit weniger, mindestens 1 Credit.<br>
+Überlastung: 1 Aktion + 2 Credits: Entferne die Überlastungsmarker von genau 2 verschiedenen anderen eigenen installierten überlasteten Karten.<br>
+Wartung: 1 Aktion + 2 Credits.<br>
 (Überlastungsmarker: keine aktiven Fähigkeiten.)
 
-**EN** Normal maintenance of your other cards costs 1 credit less (minimum 1 credit).<br><br>
-Overload: 1 action + the unmodified printed maintenance credits of 1 or 2 other installed overloaded cards you control: Remove their overload counters.<br><br>
-Maintenance: 1 action + 2 credits.<br><br>
+**EN** Normal maintenance of your other cards costs 1 credit less, to a minimum of 1 credit.<br>
+Overload: 1 action + 2 credits: Remove the overload counters from exactly 2 different other installed overloaded cards you control.<br>
+Maintenance: 1 action + 2 credits.<br>
 (Overload counter: no active abilities.)
 
 #### MW-R21 · Vorschuss / Front Money
@@ -1359,7 +1403,7 @@ When you would receive at least 1 tag, you may trash this resource as a cost: Av
 
 **Ressource – Kontakt** · Installation 1 · Uncommon · [ID 1228](../../packages/cards/src/specs/maintenance-window/mw_r64_oskar-lehn-parts-expert.card-spec.ts)
 
-**DE** Wenn du während deines Zuges erstmals ein Programm oder eine Hardware aus deinem Heap oder von einer deiner offenen Ersatzteilablagen installierst, darfst du 1 Karte ziehen.
+**DE** Wenn du während deines Zuges erstmals ein Programm oder eine Hardware aus deiner Ablage oder von einer deiner offenen Ersatzteilablagen installierst, darfst du 1 Karte ziehen.
 
 **EN** The first time you install a program or a piece of hardware from your heap or one of your face-up spare-parts areas during your turn, you may draw 1 card.
 
@@ -1370,7 +1414,7 @@ When you would receive at least 1 tag, you may trash this resource as a cost: Av
 **DE** 1 Aktion: Lege 1 Programm oder Hardware aus deiner Hand offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.<br>
 Das Ersatzteil ist nicht installiert; seine Fähigkeiten sind inaktiv.<br>
 Zu Beginn deines nächsten Zuges wähle für dieses Ersatzteil: Entferne es aus dem Spiel und erhalte 4 Credits; installiere es ohne zusätzliche Aktion mit 2 Credits Rabatt (Minimum 0 Credits); oder nimm es auf die Hand.<br>
-Wenn diese Karte die Installation verlässt, lege ihr verbliebenes Ersatzteil in deinen Heap.
+Wenn diese Karte die Installation verlässt, lege ihr verbliebenes Ersatzteil in deine Ablage.
 
 **EN** 1 action: Place 1 program or hardware from your hand face up on this card as a spare part, if there is no spare part here.<br>
 The spare part is not installed; its abilities are inactive.<br>
@@ -1381,10 +1425,10 @@ When this card ceases to be installed, put its remaining spare part into your he
 
 **Ressource** · Installation 3 · Rare · [ID 1242](../../packages/cards/src/specs/maintenance-window/mw_r71_workshop-under-track-four.card-spec.ts)
 
-**DE** 1 Aktion + trashe 1 Chip aus deiner Hand: Lege 1 andere Hardware aus deinem Heap offen als Ersatzteil auf diese Karte. Nur verwendbar, wenn hier kein Ersatzteil liegt.<br>
+**DE** 1 Aktion + trashe 1 Chip aus deiner Hand: Lege 1 andere Hardware aus deiner Ablage offen als Ersatzteil auf diese Karte. Nur verwendbar, wenn hier kein Ersatzteil liegt.<br>
 Das Ersatzteil ist nicht installiert; seine Fähigkeiten sind inaktiv.<br>
 Zu Beginn deines Zuges darfst du das Ersatzteil ohne zusätzliche Aktion installieren. Senke dabei seine Installationskosten um 2 Credits, mindestens auf 0.<br>
-Wenn diese Ressource die Installation verlässt, lege ihr Ersatzteil in deinen Heap.
+Wenn diese Ressource die Installation verlässt, lege ihr Ersatzteil in deine Ablage.
 
 **EN** 1 action + trash 1 chip from your hand: Place 1 other piece of hardware from your heap face up on this card as a spare part. Use only if there is no spare part here.<br>
 The spare part is not installed; its abilities are inactive.<br>
@@ -1398,6 +1442,14 @@ When this resource becomes uninstalled, put its spare part into your heap.
 **DE** 1 Aktion: Ziehe 2 Karten. Wirf danach 1 Karte deiner Wahl aus deiner Hand ab und erhalte 1 Credit.
 
 **EN** 1 action: Draw 2 cards. Then discard 1 card of your choice from your hand and gain 1 credit.
+
+#### MW-R77 · Fremdwartung / Third-Party Maintenance
+
+**Ressource – Einzigartig** · Installation 2 · Rare · [ID 1257](../../packages/cards/src/specs/maintenance-window/mw_r77_third-party-maintenance.card-spec.ts)
+
+**DE** Unmittelbar nachdem du in deinem Zug ein gerezztes ICE mit mindestens 1 Subroutine passiert hast, darfst du 1 Verschleißmarker darauf legen, falls du in dieser Begegnung alle seine Subroutinen gebrochen und in diesem Zug bereits eine normale Wartungsaktion abgeschlossen hast. Nutze diese Fähigkeit höchstens einmal pro Zug über alle Exemplare von Fremdwartung hinweg.
+
+**EN** Immediately after you pass a rezzed piece of ice with at least 1 subroutine during your turn, you may put 1 wear counter on it if you broke all its subroutines during this encounter and have already completed a normal maintenance action this turn. Use this ability at most once per turn across all copies of Third-Party Maintenance.
 
 ### Vorbereitung
 
@@ -1449,7 +1501,7 @@ If this run is successful on HQ or R&D, before the first access you may forgo al
 
 **Vorbereitung** · Spielkosten 1 · Uncommon · [ID 682](../../packages/cards/src/specs/maintenance-window/mw_r28_data-sampling.card-spec.ts)
 
-**DE** Wähle HQ oder F&E und führe einen Run auf diesen Datenfort durch. Wenn dieser Run auf dem gewählten Datenfort erfolgreich ist, greife auf 1 zusätzliche dort gespeicherte Karte zu.
+**DE** Wähle HQ oder F&E und führe einen Run auf dieses Datenfort durch. Wenn dieser Run auf dem gewählten Datenfort erfolgreich ist, greife auf 1 zusätzliche dort gespeicherte Karte zu.
 
 **EN** Choose HQ or R&D and make a run on that data fort. If that run is successful on the chosen data fort, access 1 additional card stored there.
 
@@ -1467,7 +1519,7 @@ As an additional play cost, return the chosen installed program to your hand. In
 
 **Vorbereitung** · Spielkosten 2 · Rare · [ID 673](../../packages/cards/src/specs/maintenance-window/mw_r30_flanking-run.card-spec.ts)
 
-**DE** Führe einen Run durch. Während dieses Runs erhöht sich der Creditpreis zum Rezzen von ICE auf dem gerade angegriffenen Datenfort um 1 für jeden anderen Datenfort mit mindestens einem gerezzten ICE.
+**DE** Führe einen Run durch. Während dieses Runs erhöht sich der Creditpreis zum Rezzen von ICE auf dem gerade angegriffenen Datenfort um 1 für jedes andere Datenfort mit mindestens einem gerezzten ICE.
 
 **EN** Make a run. During that run, the credit cost to rez ice on the data fort currently being run on is increased by 1 for each other data fort with at least one rezzed piece of ice.
 
@@ -1501,9 +1553,9 @@ The Corp loses 2 credits. You gain 2 credits.
 
 **Vorbereitung** · Spielkosten 0 · Common · [ID 718](../../packages/cards/src/specs/maintenance-window/mw_r48_just-a-small-favor.card-spec.ts)
 
-**DE** Erhalte 2 Credits und ziehe 1 Karte.
+**DE** Erhalte 1 Credit. Falls du in diesem Zug bereits eine normale Wartungsaktion abgeschlossen hast, erhalte stattdessen 3 Credits. Ziehe 1 Karte.
 
-**EN** Gain 2 credits and draw 1 card.
+**EN** Gain 1 credit. If you have already completed a normal maintenance action this turn, gain 3 credits instead. Draw 1 card.
 
 #### MW-R49 · Das lag hier noch / Look What Turned Up
 
@@ -1561,7 +1613,7 @@ Draw 1 card.
 
 **Vorbereitung** · Spielkosten 1 · Rare · [ID 1240](../../packages/cards/src/specs/maintenance-window/mw_r70_freshly-rigged.card-spec.ts)
 
-**DE** Spiele diese Karte nur, wenn du in diesem Zug mindestens 1 Programm oder 1 Hardwarekarte aus deinem Heap oder von einer deiner offenen Ersatzteilablagen installiert hast.<br>
+**DE** Spiele diese Karte nur, wenn du in diesem Zug mindestens 1 Programm oder 1 Hardwarekarte aus deiner Ablage oder von einer deiner offenen Ersatzteilablagen installiert hast.<br>
 Wähle HQ oder F&E und beginne einen Run auf dieses Fort.<br>
 Ist dieser Run auf dem gewählten Fort erfolgreich, greife auf 2 zusätzliche dort gespeicherte Karten zu.
 
@@ -1581,10 +1633,14 @@ If that run is successful on the chosen data fort, access 2 additional cards sto
 
 **Vorbereitung – Sabotage** · Spielkosten 1 · Uncommon · [ID 1248](../../packages/cards/src/specs/maintenance-window/mw_r74_wheres-the-shipment.card-spec.ts)
 
-**DE** Beginne einen Run auf ein Datenfort deiner Wahl.<br>
-Ist dieser Run auf dem gewählten Fort erfolgreich, erhalte vor den Zugriffen 2 Credits. Du darfst dann 1 offenes Ersatzteil von einer dort installierten Korp-Karte offen nach Archives legen.
+**DE** Wähle ein Fort und optional 1 offenes Ersatzteil auf einer dort installierten Korp-Karte. Starte dort einen Run. Das Teil darf in diesem Run nicht installiert werden. Bei Erfolg am gewählten Fort vor Zugriffen: Erhalte 2 Credits. Lege dann das Teil offen ins Archiv, falls es dort noch auf derselben Karte liegt.
 
-**EN** Make a run on a data fort of your choice.<br>
-If this run is successful on the chosen fort, gain 2 credits before accessing cards. You may then put 1 face-up spare part hosted on a Corp card installed at that fort into Archives face up.
+**EN** Choose a fort and optionally 1 face-up spare part on a Corp card installed there. Run that fort. The part cannot be installed during this run. On success at the chosen fort, before access, gain 2 credits. Then put the part into Archives face up if still on the same card there.
 
-[Zur Setübersicht](README.md)
+#### MW-R76 · Materialprobe / Material Sample
+
+**Vorbereitung** · Spielkosten 0 · Common · [ID 1256](../../packages/cards/src/specs/maintenance-window/mw_r76_material-sample.card-spec.ts)
+
+**DE** Wähle ein Neben-Datenfort und beginne einen Run auf dieses Fort. Ist der Run auf dem gewählten Fort erfolgreich, darfst du vor den Zugriffen 1 offene Hardwarekarte aus deiner Ablage auf die Hand nehmen, falls zu diesem Zeitpunkt mindestens 1 ICE mit einem Verschleißmarker das gewählte Fort schützt.
+
+**EN** Choose a subsidiary data fort and make a run on it. If the run is successful on the chosen fort and at least 1 piece of ice protecting it has a wear counter at that time, you may add 1 face-up hardware card from your heap to your hand before accessing cards.
