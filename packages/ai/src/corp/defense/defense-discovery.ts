@@ -42,6 +42,7 @@ import {
 import { archivesHasVisibleKnownAgenda } from "../../runtime/visible-server-agenda-facts";
 import { corpFastAdvanceRace } from "./visible-free-break";
 import { corpScoreFundingMilestone } from "../score/corp-score-funding";
+import { scoreQuotedResourceCost } from "../score/score-quoted-resource-cost";
 import { corpScorePriorityClass } from "../score/corp-score-priority";
 import {
   compareCorpScoreProtectionProjects,
@@ -1193,6 +1194,34 @@ export function buildCorpDefenseProtectionSignals({
       // In the reviewed single-ICE list a speculative search for another
       // copy cannot claim the draw. Current direct defense is still evaluated.
       if (!need || corpFastAdvanceRace(input)) return [];
+      // An unknown ICE draw must not spend the last clicks of an installed
+      // agenda's funded closeout. Compare the whole path, including its head.
+      if (
+        scoreProjects.some((project) => {
+          if (
+            project.phase !== "advance_agenda" ||
+            !project.feasible ||
+            !project.sameTurnCloseout ||
+            !project.sameTurnConversionResourceCost
+          )
+            return false;
+          const cost = scoreQuotedResourceCost(project, input);
+          return (
+            cost !== undefined &&
+            cost.credits <= input.playerView.own.credits &&
+            cost.clicks <= input.playerView.own.clicks &&
+            cost.clicks > need.remainingActionCapacity &&
+            input.legalActions.some(
+              (head) =>
+                head.type === "advance_card" &&
+                head.source === project.agendaInstanceId &&
+                head.expiresAtStateVersion === input.playerView.stateVersion &&
+                project.actionIds?.includes(head.actionId),
+            )
+          );
+        })
+      )
+        return [];
       // The exact funded winning install removes this draw's agenda target
       // without increasing total exposure. Drawing unknown protection for the
       // vacated central is no longer an independent survival obligation.

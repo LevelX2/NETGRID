@@ -36,6 +36,7 @@ export type CorpOptionalDrawCapacity = {
 export type CorpMissingConcreteDefenseDrawNeed = {
   serverId: "hq" | "rd";
   planValue: number;
+  remainingActionCapacity: number;
   urgent: boolean;
   centralPressure: "material" | "acute" | "terminal";
   cleanupReplacementDraw?: boolean;
@@ -492,6 +493,7 @@ export function corpMissingConcreteDefenseDrawNeed(
   return {
     serverId: target.serverId,
     planValue: 1_000 + CORP_MISSING_CONCRETE_DEFENSE_DRAW_VALUE,
+    remainingActionCapacity: followupCapacity.remainingActionCapacity,
     urgent: target.centralPressure === "terminal",
     centralPressure: target.centralPressure,
     evidence: [
