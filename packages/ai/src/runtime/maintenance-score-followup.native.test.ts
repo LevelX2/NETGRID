@@ -6,8 +6,10 @@ import {
   createGame,
   getPlayerView,
   hashState,
+  replayEvents,
   validateGameState,
 } from "@netgrid/engine";
+import { addInstalledRunnerProgramForTest } from "../../../engine/src/test-fixtures/index-test-helpers";
 import { prepareEngineSelectionDraw } from "../../../engine/src/game/state/draw-random";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../input-dto";
@@ -114,10 +116,21 @@ it.each(["missing", "stale"] as const)(
   },
 );
 
-it.each(["g15-d301", "g31-d351"])(
-  "restores the bound Wall answer before acquiring another one at %s",
-  (id) => {
+it.each([
+  ["g15-d301", false],
+  ["g31-d351", false],
+  ["g15-d301", true],
+  ["g31-d351", true],
+] as const)(
+  "restores the bound Wall answer before acquiring another one at %s (single-use universal: %s)",
+  (id, singleUse) => {
     const { state, scenario } = fixture(id);
+    if (singleUse) {
+      addInstalledRunnerProgramForTest(state, 1220, "single");
+      state.runner.memoryUsed++;
+      state.runner.memoryLimit++;
+      expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+    }
     const current = input(state, scenario);
     expect(
       current.playerView.servers
@@ -190,16 +203,61 @@ it.each(["g15-d301", "g31-d351"])(
       restored = resolved.state;
     }
     expect(restored.pendingChoice).toBeUndefined();
-    const afterRepair = input(restored, scenario);
-    const runDecision = chooseAiAction(afterRepair);
-    const run = afterRepair.legalActions.find(
-      (a) => a.actionId === runDecision.actionId,
-    )!;
-    expect(run.type).toBe("start_run");
-    expect(run.payload?.serverId).toBe("r1");
-    expect(
-      runDecision.decisionDebug!.planFirstDecision!.selectedPlan!.moduleId,
-    ).toBe("runner.contest_remote");
+    // The second checkpoint also has a payable Front Money repair. Its
+    // current Engine offer reaches the very same remote with more cash.
+    const expected =
+      id === "g31-d351"
+        ? ["repair_card", "activated_card_ability", "activated_card_ability"]
+        : ["start_run"];
+    for (const type of expected) {
+      const offer = input(restored, scenario);
+      const next = chooseAiAction(offer);
+      expect(next.fallbackUsed || next.timeoutUsed).toBe(false);
+      const action = offer.legalActions.find(
+        (a) => a.actionId === next.actionId,
+      )!;
+      expect(action.type).toBe(type);
+      const parent = next.decisionDebug!.planFirstDecision!;
+      expect(parent.selectedPlan).toMatchObject({
+        moduleId: "runner.contest_remote",
+        target: { id: "r1" },
+      });
+      expect(parent.route).toMatchObject({
+        actionId: action.actionId,
+        stateVersion: restored.stateVersion,
+        planInstanceId: parent.leafExecutorInstanceId,
+        stepId: parent.selectedStep!.stepId,
+      });
+      if (type === "start_run") expect(action.payload?.serverId).toBe("r1");
+      else if (restored.runner.clicks === 1) {
+        expect(action.runnerPrepaidRunQuote?.targetServerId).toBe("r1");
+      } else {
+        expect(
+          action.runnerIncomeRunPreparation?.routes.find(
+            (r) => r.targetServerId === "r1",
+          )?.remainingCredits,
+        ).toBe(23);
+      }
+      const result = applyAction(restored, {
+        matchId: restored.matchId,
+        side: "runner",
+        actionId: action.actionId,
+        clientKnownStateVersion: restored.stateVersion,
+        ...(next.selectedChoices
+          ? { selectedChoices: next.selectedChoices }
+          : {}),
+      });
+      if (!result.ok) throw Error(JSON.stringify(result.error));
+      restored = result.state;
+    }
+    expect(restored.run?.attackedServerId).toBe("r1");
+    if (id === "g31-d351") expect(restored.runner.credits).toBe(23);
+    const replay = replayEvents(
+      state,
+      restored.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(restored));
   },
   30_000,
 );

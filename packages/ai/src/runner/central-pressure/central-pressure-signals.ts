@@ -1,3 +1,4 @@
+import { runnerSurplusProbeReserve } from "./surplus-probe-reserve";
 import { deckTactic } from "../../deck-tactics";
 import { runnerLastCentralCounterConversion } from "./last-central-counter-conversion";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
@@ -1167,6 +1168,7 @@ export function buildRunnerCentralPressureSignals({
     flatlineRisk.riskyRunServerIds.includes(serverId);
   // A turn spent saving can finance one new information contact. This is
   // direct admission only, never a request to save for a speculative run.
+  let surplusReserve: number | undefined;
   const surplusProbe = (target: RunnerRunTargetEvaluation) => {
     const quote = target.prerunReserveQuote;
     if (
@@ -1188,7 +1190,11 @@ export function buildRunnerCentralPressureSignals({
       target.creditsAfterRun <
         Math.max(
           10,
-          economy.desiredCreditReserve + 3,
+          (surplusReserve ??= runnerSurplusProbeReserve(
+            input,
+            runTargets,
+            economy.desiredCreditReserve,
+          )),
           target.fundingNeed.protectedLiquidReserve,
           quote.requiredCredits,
         ) ||

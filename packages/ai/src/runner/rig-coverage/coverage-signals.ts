@@ -415,7 +415,14 @@ export function uniqueCoverageGaps(
       terminalContestThreat?.remoteServerIds.includes(
         evaluation.targetServerId,
       ) === true;
+    // A nominal role (for example a single-use universal breaker) cannot
+    // disprove an explicit gap on the complete visible remote path.
+    const missingOnRemote =
+      evaluation.targetKind === "remote" &&
+      evaluation.pathPassability === "blocked_missing_coverage" &&
+      coverageKindForAssessment(evaluation) !== undefined;
     if (
+      !missingOnRemote &&
       runnerRolesCoverCoverageGap([...installedRoles], requiredRole) &&
       !coverageDevelopment
     )
