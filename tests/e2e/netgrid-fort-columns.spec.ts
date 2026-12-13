@@ -91,12 +91,13 @@ test("Fort columns preserve positions, focus and separate installed Archives car
       loader: "tsx",
       contents: `
         import { createRoot } from "react-dom/client";
-        import { useState } from "react";
+        import { useRef, useState } from "react";
         import { IntlProvider } from "use-intl/react";
         import de from "./messages/de.json";
         import en from "./messages/en.json";
         import fr from "./messages/fr.json";
         import { PhoneBoardBar } from "./features/game-board/PhoneBoardBar";
+        import { RunTimelineOverlay } from "./features/game-board/RunTimelineOverlay";
         import { ActiveServerGrid } from "./features/game-board/ActiveServerGrid";
         import { CardScaleSettingsContext } from "./features/cards/card-display-settings";
         import {
@@ -107,6 +108,10 @@ test("Fort columns preserve positions, focus and separate installed Archives car
         const noop = () => {};
         function Fixture() {
           const [side, setSide] = useState("runner");
+          const runFortRef = useRef(null);
+          const [floating, setFloating] = useState(false);
+          const [atHq, setAtHq] = useState(false);
+          const [iceIndex, setIceIndex] = useState(1);
           const phone = usePhoneBoard();
           const [locale, setLocale] = useState("de");
           const [choice, request] = useState(null);
@@ -179,16 +184,32 @@ test("Fort columns preserve positions, focus and separate installed Archives car
               maxHandSize: 5,
             },
             opponent: { handCount: 5, maxHandSize: 5, deckCount: 32, discardCount: 1 },
-            run: planning ? undefined : {
+            run: planning ? undefined : atHq ? {
+              phase: "access",
+              attackedServerId: "hq",
+              position: { kind: "server", serverId: "hq" },
+            } : {
               phase: "encounter_ice",
               attackedServerId: "rd",
-              position: { kind: "ice", serverId: "rd", iceIndex: 1 },
+              position: { kind: "ice", serverId: "rd", iceIndex },
             },
             legalActions: planning ? [
               offer("direct", "hq"), offer("free", "rd", true), offer("standard", "r1"),
               {...offer("wilson", "r1"), source: "wilson"},
             ] : [],
           };
+          const timeline = (
+            <RunTimelineOverlay
+              inline={phone}
+              view={view}
+              legalActions={[]}
+              runActions={[]}
+              cardDetailsById={{}}
+              onAction={noop}
+              onChoiceOption={noop}
+              onCorpRunAutoPassEnabled={noop}
+            />
+          );
           return (
             <IntlProvider
               locale={locale}
@@ -202,7 +223,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                   minimums: adaptive ? { archivePercent: 70, boardPercent: 70 } : {},
                 }}>
                 <BoardLayoutContext.Provider
-                  value={{ phone, columns: true, preferColumns: true, handInfo: false }}
+                  value={{ phone, columns: true, preferColumns: true, handInfo: false, runFortRef }}
                 >
                   <div className={phone ? "phoneBoard" : ""} style={{ padding: 8 }}>
                     <button onClick={() => request("stack")}>Stack choice</button>
@@ -214,6 +235,10 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                     <button onClick={() => setAdaptive(!adaptive)}>Fit</button>
                     <output data-testid="run-result">{runResult}</output>
                     <button onClick={() => setSide("corp")}>Corp</button>
+                    <button onClick={() => setFloating(!floating)}>Window</button>
+                    <button onClick={() => setAtHq(!atHq)}>Change target</button>
+                    <button onClick={() => setIceIndex(1 - iceIndex)}>Next ICE</button>
+                    {!phone && floating && timeline}
                     <ActiveServerGrid
                       view={view}
                       actionDisabled={false}
@@ -239,8 +264,8 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                       onAction={a => setRunResult(a.actionId)}
                       onFocus={noop}
                       onActionContextSelect={noop}
-                      activeRunTargetIds={["rd"]}
-                      activeRunIceId="rd-1"
+                      activeRunTargetIds={view.run ? [view.run.attackedServerId] : []}
+                      activeRunIceId={view.run?.position.kind === "ice" ? "rd-" + iceIndex : null}
                       viewedApproachIceId="rd-1"
                       viewedInstalledExposeCardId={null}
                       exposedCardHighlightIds={new Set()}
@@ -281,7 +306,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                             >
                               Confirm
                             </button>
-                          ) : null
+                          ) : timeline
                         }
                       />
                     ) : null}
@@ -305,7 +330,10 @@ test("Fort columns preserve positions, focus and separate installed Archives car
     logLevel: "silent",
   });
   await page.setViewportSize({ width: 1100, height: 740 });
-  await page.setContent('<div id="root"></div>');
+  await page.route("https://netgrid.test/", (route) =>
+    route.fulfill({ contentType: "text/html", body: '<div id="root"></div>' }),
+  );
+  await page.goto("https://netgrid.test/");
   await page.addStyleTag({ content: stylesheet });
   for (const file of result.outputFiles) {
     if (file.path.endsWith(".css"))
@@ -410,7 +438,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   }
   await page.setViewportSize({ width: 2400, height: 900 });
   await expect(chooser).toHaveCount(0);
-  await expect(page.locator(".fortRunLink")).toBeVisible();
+  await expect(page.locator(".fortNav")).toHaveCount(0);
   await expect(row.getByTestId("server-run-action")).toHaveCount(0);
   const plan = page.getByRole("button", { name: "Plan", exact: true });
   await plan.click();
@@ -441,6 +469,43 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   expect(firstIce.width).toBeGreaterThan(firstIce.height);
   expect((await ice.last().boundingBox())!.y).toBeGreaterThan(firstIce.y);
   await checkFortAlignment("runner");
+  await expect(page.locator(".fortNav button")).toHaveCount(0);
+  const jump = page.getByTestId("run-timeline").getByRole("button", {
+    name: "Zur Run-Position bei F&E springen",
+  });
+  const toggleWindow = page.getByRole("button", { name: "Window" });
+  await toggleWindow.click();
+  await expect(jump).toHaveText("F&E");
+  const handle = page.locator(".runTimelineDragHandle");
+  const before = (await handle.boundingBox())!;
+  await page.mouse.move(before.x + 8, before.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(before.x + 88, before.y + 8, { steps: 5 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await handle.boundingBox())!.x)
+    .toBeGreaterThan(before.x + 50);
+  await chooser.selectOption("r6");
+  await expect(ice.nth(1)).not.toBeInViewport();
+  await jump.click();
+  await expect(ice.nth(1)).toBeInViewport();
+  await expect(
+    row.locator('[data-server-id="rd"] .serverContextButton'),
+  ).toBeFocused();
+  const changeTarget = page.getByRole("button", { name: "Change target" });
+  const hqRoot = row.locator('article[data-server-id="hq"] .rootLane');
+  await chooser.selectOption("r6");
+  await expect(hqRoot).not.toBeInViewport();
+  await changeTarget.click();
+  await expect(hqRoot).toBeInViewport();
+  await chooser.selectOption("r6");
+  await expect(hqRoot).not.toBeInViewport();
+  await page
+    .getByRole("button", { name: "Zur Run-Position bei HQ springen" })
+    .click();
+  await expect(hqRoot).toBeInViewport();
+  await changeTarget.click();
+  await toggleWindow.click();
 
   const open = row.locator('[data-server-id="r1"] .fortExpand');
   await open.click();
@@ -480,7 +545,19 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await remote.locator(".fortExpand").click();
   await expect(dialog.getByTestId("known-card")).toHaveCount(6);
   await page.keyboard.press("Escape");
-  await page.locator(".fortRunLink").click();
+  await expect(ice.nth(1)).not.toBeInViewport();
+  await page.getByRole("button", { name: "Next ICE" }).click();
+  await expect(ice.first()).toBeInViewport();
+  await chooser.selectOption("r5");
+  await expect(ice.first()).not.toBeInViewport();
+  await page.getByRole("button", { name: "Next ICE" }).click();
+  await expect(ice.nth(1)).toBeInViewport();
+  await chooser.selectOption("r5");
+  await page
+    .locator(".phoneBoardBar")
+    .getByText("Run", { exact: true })
+    .click();
+  await jump.press("Enter");
   await expect(ice.nth(1)).toBeInViewport();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
@@ -500,9 +577,16 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await expect(page.getByTestId("submitted")).toHaveText("1");
   await expect(bar.locator(".phoneHand")).toBeHidden();
   for (const locale of ["FR", "EN"]) {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole("button", { name: locale, exact: true }).click();
-    await expect(page.locator(".fortRunLink")).not.toContainText(
-      "Board.layout",
+    await bar
+      .getByRole("button", {
+        name: locale === "FR" ? "Piratage" : "Run",
+        exact: true,
+      })
+      .click();
+    await expect(page.locator(".runTimelineServerLabel")).toHaveAccessibleName(
+      locale === "FR" ? /Revenir .*R&D/ : /Jump .*R&D/,
     );
     for (const width of [320, 349, 350, 390, 600, 601, 1024, 1366, 1920]) {
       await page.setViewportSize({

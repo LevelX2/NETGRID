@@ -1902,6 +1902,7 @@
       "visibleIce": "Visible ICE",
       "hiddenIce": "Facedown ICE",
       "moveWindow": "Move run window",
+      "jumpToFort": "Jump to the run position at {fort}",
       "runOn": "Run on {server}",
       "step": {
         "target": "Target",

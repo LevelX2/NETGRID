@@ -49,7 +49,7 @@ import {
   runWindowStatusLabel,
   runPhaseOpportunityKinds,
   runStepOpportunities,
-  serverDisplayLabel,
+  localizedServerDisplayLabel,
   serverTargetIdForChoiceOption,
   splitRunWindowActionsByServer,
 } from "../../app/action-board-ui";
@@ -291,7 +291,10 @@ export function RunTimelineOverlay({
           {!inline && <Move size={15} aria-hidden="true" />}
           <RunTimelineHeading
             view={view}
-            serverLabel={serverDisplayLabel(run.attackedServerId)}
+            serverLabel={localizedServerDisplayLabel(
+              run.attackedServerId,
+              locale,
+            )}
             phaseLabel={t(`step.${currentStep}`)}
             hiddenIceLabel={t("hiddenIce")}
             statusLabel={headerStatus}
