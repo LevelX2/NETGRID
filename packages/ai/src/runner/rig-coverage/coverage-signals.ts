@@ -104,7 +104,7 @@ export function runnerCoverageDrawCadence(
       };
 }
 
-function bestCoverageInstall(
+function rankedCoverageInstalls(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   installActionValues: Record<string, number>,
@@ -430,7 +430,7 @@ export function uniqueCoverageGaps(
       legalCoverageInstallActionIds,
       bestLegalCoverageCandidate,
       bestLegalCoverageCard,
-    } = bestCoverageInstall(input, candidates, installActionValues);
+    } = rankedCoverageInstalls(input, candidates, installActionValues);
     const visibleAnswer = coverageDevelopment
       ? coverageDevelopment.visibleAnswer
       : (bestLegalCoverageCard ??
@@ -849,22 +849,33 @@ export function uniqueCoverageGaps(
           }
         }
       }
-      // A breaker excluded by the reserve cannot claim the hand-development
-      // route while a different breaker provides the actual install.
+      // A speculative gap must name the same answer it can still install
+      // after reserving credits. Hand order is not an installation quote.
       const { bestLegalCoverageCandidate, bestLegalCoverageCard } =
-        bestCoverageInstall(input, candidates, installActionValues);
-      const visibleAnswer =
-        bestLegalCoverageCard ??
-        runnerHandBreakerForCoverage(input.playerView, role);
-      if (runFacts && visibleAnswer && !bestLegalCoverageCandidate) continue;
+        rankedCoverageInstalls(input, candidates, installActionValues);
+      if (bestLegalCoverageCandidate && !bestLegalCoverageCard)
+        throw new PlanResolutionFailure("engine_quote_contract_failed", {
+          side: input.side,
+          stateVersion: input.playerView.stateVersion,
+          timingPoint: input.playerView.timingPoint,
+          legalActionTypes: input.legalActions.map((action) => action.type),
+          unresolvedActionIds: [bestLegalCoverageCandidate.actionId],
+          owner: "plan_module",
+          removalCondition:
+            "Bind the ranked speculative breaker install to its visible source.",
+        });
+      const visibleAnswer = bestLegalCoverageCandidate
+        ? bestLegalCoverageCard
+        : runnerHandBreakerForCoverage(input.playerView, role);
       const answerInstallCost =
         bestLegalCoverageCandidate?.costProfile.costKnownStatus === "known"
-          ? (bestLegalCoverageCandidate.costProfile.creditCost ?? 0)
+          ? bestLegalCoverageCandidate.costProfile.creditCost
           : visibleAnswer?.installCost;
       const fundingGap =
         answerInstallCost === undefined
           ? undefined
           : Math.max(0, answerInstallCost - input.playerView.own.credits);
+      if (runFacts && visibleAnswer && !bestLegalCoverageCandidate) continue;
       result.set(role, {
         gapId: `coverage:${role}`,
         requiredRole: role,

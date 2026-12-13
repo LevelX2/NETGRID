@@ -1746,6 +1746,13 @@ und behalten ihre Zulassung. Unbekanntes ICE ist keine Aussage über den
 gegnerischen Deckinhalt. D105 und D178 aus Match c0b46 prüfen die unterlassene
 vorsorgliche Installation zugunsten der Finanzierung.
 
+Bei mehreren passenden Breakern bindet die vorsorgliche Planung die Antwort
+und ihren Preis nach der Prüfung der Kreditreserve an dieselbe bewertete
+Installationsaktion. Die Reihenfolge der Handkarten darf keine ausgeschlossene
+Installation einem fremden Plan zuordnen. Der Test
+`coverage-install-reserve.native.test.ts` variiert die Handreihenfolge bei
+unveränderten legalen Installationen und einer konkreten Fortbedrohung.
+
 Beim vorab gebundenen MU-Opfer unterscheiden die vorhandenen
 `runner-program-install-trash-*`-Helfer aktuell benötigte Breaker-Abdeckung
 von einer nur vorsorglichen Rolle. Eine einzigartige aktive Root-Aufklärung
