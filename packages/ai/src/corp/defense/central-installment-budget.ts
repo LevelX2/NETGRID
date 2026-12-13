@@ -96,6 +96,46 @@ export function additionalLeaseFits(
   );
 }
 
+// If the first bill is already uncovered, credits can oscillate as only
+// whole installments are collected. All contracts here survive two payments
+// even if paid. Their order and possible extensions cannot change the pool.
+function unpaidSavingCeiling(input: AiDecisionInput) {
+  const { own } = input.playerView;
+  const future = own.corpFutureFlexibleClicks;
+  if (
+    !future ||
+    own.corpCreditGainDebt ||
+    own.installRezOnlyCredits ||
+    !currentCorpPlaybook(input)?.reuseFinancedFort ||
+    scoredIncomeAvailable(input)
+  )
+    return;
+  const terms = activeTerms(input);
+  if (
+    terms.length < 2 ||
+    terms.some((term) => term <= 2) ||
+    termBudget(input, own.credits).covered
+  )
+    return;
+
+  const now = own.credits + own.clicks;
+  const next = termBudget(input, now).creditsAfter + future[0];
+  const later = termBudget(input, next).creditsAfter + future[1];
+  if (later <= now && next <= termBudget(input, now).due)
+    return Math.max(now, next);
+}
+
+export function spareSearchBeforeInstallments(input: AiDecisionInput) {
+  const { own } = input.playerView;
+  if (own.clicks < 3 || unpaidSavingCeiling(input) === undefined) return false;
+  const full = own.credits + own.clicks;
+  const saved = termBudget(input, full);
+  return (
+    full > saved.creditsAfter &&
+    termBudget(input, full - 1).creditsAfter === saved.creditsAfter - 1
+  );
+}
+
 export function stalledCentralSaving(input: AiDecisionInput, gap: number) {
   const { own } = input.playerView;
   if (!currentCorpPlaybook(input)?.reuseFinancedFort) return false;
@@ -103,6 +143,8 @@ export function stalledCentralSaving(input: AiDecisionInput, gap: number) {
     own.clicks +
     (scoredIncomeAvailable(input) ? Math.floor(own.clicks / 2) : 0);
   if (gap <= gross) return false;
+  const ceiling = unpaidSavingCeiling(input);
+  if (ceiling !== undefined) return own.credits + gap > ceiling;
   const horizon = installmentHorizon(input, own.credits);
   return (
     !!horizon &&

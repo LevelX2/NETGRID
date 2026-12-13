@@ -16,7 +16,11 @@ import {
   hasAgendaSearchMaterial,
   runnerHasNoVisibleBreakerPreparation,
 } from "../score/score-start-draw-need";
-import { hasFundedTransferSetup } from "../score/corp-counter-bank-score-plan";
+import { spareSearchBeforeInstallments } from "../defense/central-installment-budget";
+import {
+  hasPreparedTransferForSearch,
+  hasFundedTransferSetup,
+} from "../score/corp-counter-bank-score-plan";
 import type { CorpHandManagementSignal } from "./hand-management-types";
 
 // Use only the previous completed Corp turn. A draw followed by basic
@@ -63,11 +67,21 @@ export function agendaSearchSignals(
     own.clicks >= 3 &&
     hasAgendaSearchMaterial(input) &&
     hasFundedTransferSetup(input, candidates, central);
-  if (!window && !race && !opening && !transfer) return;
+  const prepared =
+    !window &&
+    !race &&
+    !opening &&
+    !transfer &&
+    central === 0 &&
+    spareSearchBeforeInstallments(input) &&
+    hasAgendaSearchMaterial(input) &&
+    hasPreparedTransferForSearch(input);
+  if (!window && !race && !opening && !transfer && !prepared) return;
   const events = input.eventTail ?? [];
   const last = latestCorpMandatoryDrawIndex(input);
   if (
     last < 0 ||
+    (prepared && drewThenSavedLastTurn(input, last)) ||
     corpOptionalStartDrawTakenInEventTailThisTurn(input) ||
     events
       .slice(last + 1)
@@ -93,8 +107,9 @@ export function agendaSearchSignals(
     (own.installRezOnlyCredits ?? 0) -
     central -
     (window?.rez ?? 0);
-  if (!race && spendable < 1) return;
+  if (!race && !prepared && spendable < 1) return;
   const singleDrawOnly =
+    prepared ||
     race ||
     financedSearch ||
     own.gripOrHq.length > own.maxHandSize ||
@@ -117,7 +132,7 @@ export function agendaSearchSignals(
         (singleDrawOnly &&
           (candidate.actionType !== "draw_card" || q.cardsDrawn !== 1)) ||
         cost === undefined ||
-        (race || financedSearch ? cost !== 0 : cost >= spendable) ||
+        (race || prepared || financedSearch ? cost !== 0 : cost >= spendable) ||
         q.clickCost !== 1 ||
         q.netDeckConsumption !== q.cardsDrawn ||
         q.hqCardsRecycledBeforeDrawCount ||
@@ -153,7 +168,7 @@ export function agendaSearchSignals(
       return [
         {
           phase: "search_agenda",
-          handPlanId: `search-agenda:${window?.serverId ?? (opening ? "financed-opening" : transfer ? "funded-transfer" : "fast-advance")}:${candidate.actionId}`,
+          handPlanId: `search-agenda:${window?.serverId ?? (opening ? "financed-opening" : transfer ? "funded-transfer" : prepared ? "prepared-transfer" : "fast-advance")}:${candidate.actionId}`,
           actionIds: [candidate.actionId],
           exactActionRoute: true,
           ...(candidate.sourceCardInstanceId
@@ -170,14 +185,18 @@ export function agendaSearchSignals(
               ? "Search once for an agenda while the first ICE and contract are funded."
               : transfer
                 ? "Search once for a short agenda with a funded counter source in HQ."
-                : "Search once for a short agenda or counter transfer after free passage.",
+                : prepared
+                  ? "Search once for an agenda with an installed counter source before installments."
+                  : "Search once for a short agenda or counter transfer after free passage.",
           evidenceCode: window
             ? `corp_search_agenda_for_funded_remote:${window.serverId}`
             : opening
               ? "corp_search_agenda_for_financed_opening"
               : transfer
                 ? "corp_search_agenda_for_funded_transfer"
-                : "corp_search_fast_advance_after_free_pass",
+                : prepared
+                  ? "corp_search_agenda_for_prepared_transfer"
+                  : "corp_search_fast_advance_after_free_pass",
         },
       ];
     },
