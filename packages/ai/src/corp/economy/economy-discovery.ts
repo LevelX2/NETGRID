@@ -220,6 +220,7 @@ export function buildCorpEconomySignals({
         candidates,
         scoreProjects,
         remoteProjects,
+        centralDefenseAllocation,
       ),
       ...corpHostedBankCycleDevelopment(input, candidates).filter(
         (signal) => !bankInvestments.has(signal.sourceInstanceId),
