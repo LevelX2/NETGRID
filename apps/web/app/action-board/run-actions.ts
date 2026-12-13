@@ -9,6 +9,10 @@ export function actionButtonTone(
   view: PlayerView,
   action: LegalAction,
 ): ActionButtonTone {
+  if (action.type === "end_turn") {
+    const player = action.side === view.side ? view.own : view.opponent;
+    return player.clicks > 0 ? "danger" : "default";
+  }
   if (isRunnerRunAbortAction(view, action)) return "danger";
   if (isRunnerPayToContinueOnlyAction(view, action)) return "warning";
   if (isRunnerSubroutineResolutionAction(view, action)) return "danger";
