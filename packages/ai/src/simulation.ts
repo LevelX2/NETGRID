@@ -12,6 +12,7 @@ export {
   type CorpDeckPreparation,
 } from "./simulation/corp-deck-preparation";
 export type { CorpStudyBatch } from "./simulation/corp-agenda-recorder";
+export type { CorpStrategyBatch } from "./simulation/corp-strategy-recorder";
 export {
   confirmCorpStudyGame,
   mergeCorpStudySeries,

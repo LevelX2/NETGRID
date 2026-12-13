@@ -1,4 +1,11 @@
 import { turnKey } from "../runtime-identifiers";
+import {
+  observeCentralAllocation,
+  observeScoreClaims,
+  observeIceClaims,
+  observeLegalIce,
+  type CorpStrategyProbe,
+} from "../../plans/corp-strategy-probe";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import {
   candidateIsVisibleCorpIceInstall,
@@ -164,6 +171,7 @@ export function corpContext(
   candidates: readonly ActionSemanticCandidate[],
   previous: ResidentPlanPortfolio | undefined,
   discardKeepScore: DiscardKeepScorer | undefined,
+  strategy?: CorpStrategyProbe,
 ): PlanSchedulerContext {
   const sourceBoundCandidates = bindCurrentCorpHandArchiveSemantics(
     input,
@@ -180,7 +188,12 @@ export function corpContext(
         : candidate;
     }),
   );
-  const rawDomain = buildCorpDomain(input, sourceBoundCandidates, previous);
+  const rawDomain = buildCorpDomain(
+    input,
+    sourceBoundCandidates,
+    previous,
+    strategy,
+  );
   const discoveredDomain = {
     ...rawDomain,
     handManagement: [
@@ -282,6 +295,13 @@ export function corpContext(
     actionDispositions,
   );
   const domain: CorpPlanDomain = { ...arbitratedDomain, handInventoryFacts };
+  if (strategy) {
+    strategy.final = observeScoreClaims(
+      domain.scoreProjects,
+      input.playerView.stateVersion,
+    );
+    strategy.defense = observeIceClaims(input, domain.defenseNeeds);
+  }
   return {
     input,
     actionCandidates: sourceBoundCandidates,
@@ -360,7 +380,12 @@ function buildCorpDomain(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   previous: ResidentPlanPortfolio | undefined,
+  strategy?: CorpStrategyProbe,
 ): CorpPlanDomain {
+  if (strategy) {
+    strategy.legalIce = observeLegalIce(input);
+    strategy.exclusions = [];
+  }
   const {
     centralDefenseAllocation,
     residentDrawAttempt,
@@ -372,6 +397,8 @@ function buildCorpDomain(
     centralDefenseHqHoldCadence,
     centralDefenseHqHoldSelection,
   } = prepareCorpDefenseDiscovery({ input, previous, candidates });
+  if (strategy)
+    strategy.central = observeCentralAllocation(centralDefenseAllocation);
   const scorelineFeasibility = corpScorelineFeasibilityForDecisionInput(input);
   const {
     directScoreProjects,
@@ -387,6 +414,11 @@ function buildCorpDomain(
     scorelineFeasibility,
     centralDefenseAllocation,
   });
+  if (strategy)
+    strategy.direct = observeScoreClaims(
+      [...directScoreProjects, ...nextTurnScoreContinuationProjects],
+      input.playerView.stateVersion,
+    );
   const proposedAmbushes = buildCorpAmbushPlanSignals({
     reservedScoreCredits: Math.max(
       0,
@@ -427,6 +459,11 @@ function buildCorpDomain(
     centralDefenseAllocation,
     previous,
   });
+  if (strategy)
+    strategy.reconciled = observeScoreClaims(
+      initialScoreProjects,
+      input.playerView.stateVersion,
+    );
   const redirectChoiceSignal =
     input.playerView.pendingChoice?.source.startsWith(
       "corp.start_of_run_redirect:",
@@ -473,6 +510,11 @@ function buildCorpDomain(
     currentTurnKey,
     defenseDrawAttemptConsumed,
   });
+  if (strategy)
+    strategy.protection = observeIceClaims(
+      input,
+      selectedScoreProtectionSignals,
+    );
   const deferredLastClickScoreProject = scoreProjects.find(
     (project) =>
       project.projectId === initialDeferredLastClickScoreProject?.projectId,
@@ -491,6 +533,7 @@ function buildCorpDomain(
   );
   let { defenseNeeds } = buildCorpDefenseNeeds({
     input,
+    ...(strategy?.exclusions ? { exclusions: strategy.exclusions } : {}),
     financedSearch: agendaSearch?.financedSearch === true,
     terminalRezReserveSignals,
     candidates,

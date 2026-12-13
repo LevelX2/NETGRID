@@ -49,6 +49,10 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Private opt-in study. Includes preparation and the confirmed agenda batch. */
+  corpStrategyCapture?: (
+    batch: import("./corp-strategy-recorder").CorpStrategyBatch,
+  ) => void;
   /** Private study only. Prepared before setup, delivered once after replay. */
   corpDeckPreparationCapture?: (record: {
     matchId: string;
