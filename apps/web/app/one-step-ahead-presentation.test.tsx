@@ -137,7 +137,24 @@ it.each(["de", "en", "fr"] as const)(
                 amount: 1,
               }).slice(0, -1),
             );
-          if (snapshot === snapshots.at(-1) && mode !== "no-tags")
+          if (
+            snapshot === snapshots.at(-1) &&
+            (mode === "remove" || mode === "decline")
+          ) {
+            expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
+            expect(text).toContain(
+              t("details.removalResult", {
+                amount: mode === "decline" ? 0 : 1,
+                remaining: snapshot.runner.tags,
+              }),
+            );
+            expect(text).not.toContain(
+              t("details.onPlayTagsOffered", {
+                source: titles[CARD]!.title,
+                amount: 1,
+              }).slice(0, -1),
+            );
+          } else if (snapshot === snapshots.at(-1) && mode !== "no-tags")
             expect(text).toContain(
               t(
                 mode === "decline"

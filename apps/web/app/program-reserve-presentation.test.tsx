@@ -184,6 +184,14 @@ it.each(["de", "en", "fr"] as const)(
           for (const event of events)
             for (const change of event.publicPayload.programReserveChanges ??
               []) {
+              if (change.status === "opened" && snapshot !== snapshots[0]) {
+                expect(text).not.toContain(
+                  t("details.programReserve_opened", {
+                    source: titles[1221]!.title,
+                  }).slice(0, -1),
+                );
+                continue;
+              }
               expect(text).toContain(
                 t(`details.programReserve_${change.status}`, {
                   source: titles[1221]!.title,
