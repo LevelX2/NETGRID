@@ -13,6 +13,8 @@ import {
   applyChoice,
 } from "../../../packages/engine/src/test-fixtures/reserve-trade-fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { moveDistinctRunnerCardToGrip } from "../../../packages/engine/src/test-fixtures/spare-part-memory-fixture";
+import { SparePartBoard } from "../features/game-board/spare-part-board.fixture";
 import { CardView } from "../features/cards/CardView";
 import {
   runAwareActionButtonLabel,
@@ -27,6 +29,57 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 const messages = { de, en, fr };
 afterEach(() => vi.restoreAllMocks());
+
+it.each(["de", "en", "fr"] as const)(
+  "shows distinct spare part names in the menu and the complete action on hover in %s",
+  (locale) => {
+    const f = reserveTradeFixture(351, [
+      { id: 351, quantity: 1 },
+      { id: 227, quantity: 1 },
+    ]);
+    moveDistinctRunnerCardToGrip(f.state, 351, [f.target]);
+    moveDistinctRunnerCardToGrip(f.state, 227, []);
+    const state = installMarket(f.state, f.source);
+    const native = getPlayerView(state, "runner");
+    for (const view of [native, buildMatchPlayerOffer(native)]) {
+      const offers = view.legalActions.filter(
+        (a) =>
+          a.source === f.source &&
+          a.payload?.cardImplementationEffectKind ===
+            "prepare_next_turn_reserve_trade",
+      );
+      expect(offers.length).toBeGreaterThanOrEqual(3);
+      const html = renderToStaticMarkup(
+        <IntlProvider
+          locale={locale}
+          messages={messages[locale]}
+          timeZone="UTC"
+        >
+          <SparePartBoard view={view} selected={f.source} />
+        </IntlProvider>,
+      ).replaceAll("&amp;", "&");
+      const labels = [
+        ...html.matchAll(
+          /<button[^>]*data-spare-part="true"[^>]*>.*?<span class="actionButtonLabel">([^<]+)<\/span>/gs,
+        ),
+      ].map((m) => m[1]);
+      expect(new Set(labels).size).toBe(offers.length);
+      for (const action of offers) {
+        const target = boardCardActionLabel(
+          view,
+          action,
+          undefined,
+          locale,
+          "sparePart",
+        );
+        expect(labels).toContain(target);
+        expect(html).toContain(
+          `data-tooltip="${boardCardActionLabel(view, action, undefined, locale)}"`,
+        );
+      }
+    }
+  },
+);
 it.each(["de", "en", "fr"] as const)(
   "renders preparation, all delivery options and actual chronicle in %s",
   (locale) => {

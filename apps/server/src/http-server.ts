@@ -3352,6 +3352,16 @@ async function routeHttp(
       )
         return;
       const body = await readJson(request);
+      if (typeof body.enabled !== "boolean") {
+        sendJson(response, 400, {
+          error: {
+            code: "cleanup_policy_invalid",
+            message:
+              "Der Aktivierungsstatus der automatischen Bereinigung fehlt oder ist ungültig.",
+          },
+        });
+        return;
+      }
       const policy = await service.setStorageMaintenanceCleanupPolicy(
         maintenanceCleanupPolicyFromBody(body),
       );
@@ -3651,8 +3661,26 @@ async function routeHttp(
         createInput.corpDifficulty = body.corpDifficulty;
       if (isAiPacingMode(body.aiPacingMode))
         createInput.aiPacingMode = body.aiPacingMode;
-      if (isAiDecisionTraceMode(body.aiTraceMode))
+      if (
+        isAiDecisionTraceMode(body.aiTraceMode) &&
+        body.aiTraceMode !== "off"
+      ) {
+        if (!accountAuth) {
+          sendJson(response, 401, accountAuthRequiredPayload());
+          return;
+        }
+        if (
+          !(await ensureAccountMutationAccess(
+            response,
+            request,
+            deploymentConfig,
+            accountAuth,
+            "admin",
+          ))
+        )
+          return;
         createInput.aiTraceMode = body.aiTraceMode;
+      }
       if (typeof body.isPublic === "boolean")
         createInput.isPublic = body.isPublic;
       Object.assign(createInput, deckSelectionFromBody(body));
@@ -4634,7 +4662,7 @@ function cardImageTemplateProfile(
   value: string | null,
 ): PrivateCardImagePackProfileId | "all" | undefined {
   if (!value || value === "all") return "all";
-  return value in PRIVATE_CARD_IMAGE_PACK_PROFILES
+  return Object.hasOwn(PRIVATE_CARD_IMAGE_PACK_PROFILES, value)
     ? (value as PrivateCardImagePackProfileId)
     : undefined;
 }
@@ -4679,7 +4707,7 @@ function cardImagePackJobInput(
   if (pathname.endsWith("/build")) {
     const profileId =
       typeof body.profileId === "string" &&
-      body.profileId in PRIVATE_CARD_IMAGE_PACK_PROFILES
+      Object.hasOwn(PRIVATE_CARD_IMAGE_PACK_PROFILES, body.profileId)
         ? (body.profileId as PrivateCardImagePackProfileId)
         : undefined;
     if (!profileId || typeof body.mapping !== "string")

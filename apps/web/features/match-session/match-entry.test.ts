@@ -230,6 +230,27 @@ beforeEach(() => {
 });
 
 describe("match entry request ownership", () => {
+  it.each(["guest", "user", "admin"] as const)(
+    "limits AI tracing for %s",
+    async (role) => {
+      const { options } = setup(role !== "guest");
+      if (role !== "guest")
+        options.accountSession.account = { ...account, role };
+      options.host.playMode = "human_vs_ai";
+      options.host.matchStart = deriveMatchStart({
+        ...options.host.currentAccountMatchStartPreferences,
+        playMode: "human_vs_ai",
+      });
+      options.host.aiTraceStartMode = "detailed";
+      io.savePreferences.mockResolvedValue({ invalidDeckSlots: [] });
+      io.postJson.mockResolvedValue(created);
+      await matchEntry(options).createMatch();
+      expect(io.postJson).toHaveBeenCalledOnce();
+      const [, body, csrf] = io.postJson.mock.calls[0]!;
+      expect(body.aiTraceMode).toBe(role === "admin" ? "detailed" : undefined);
+      expect(csrf).toBe(role === "admin" ? "csrf-a" : undefined);
+    },
+  );
   it.each([
     ["create", "loading"],
     ["create", "failed"],

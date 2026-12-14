@@ -419,6 +419,18 @@ dieselbe Darstellung für Ziel und Kosten. Dafür übergeben sowohl
 `LegalActionsPanel` bei der Optionswahl als auch `CardChoicePanel` bei der
 Kartenwahl die aktuelle `PlayerView` an `choiceOptionPresentationLabel`.
 
+Offene Runner-Ersatzteile erscheinen auf beiden Seiten neben ihrer sichtbaren
+Quelle im Rig. Die Verbindung folgt `programReserve.sourceCardId`. Der
+Spezialzonenstreifen zieht nur tatsächlich zugeordnete Teile ab. Offene ICE-Ersatzteile
+stehen unter der bekannten Quelle im Fort oder im Punktebereich. Fehlende
+oder verdeckte Quellen führen zu keiner sichtbaren Zuordnung. Alle Teile bleiben
+inaktiv in `setAside`, zählen weder im Rig noch für MU und behalten ihre
+angebotenen Aktionen und Kartenvorschau. Beim Bereitstellen zeigt die
+Menüzeile direkt das Ziel samt Kopienposition und gegebenenfalls Material.
+Tooltip und zugängliche Beschriftung enthalten die ganze Aktion.
+`reserve-trade-presentation.test.tsx`, `program-reserve-presentation.test.tsx`
+und `spare-part-memory-presentation.test.tsx` prüfen diese Darstellung.
+
 Die Virenpipeline bietet „Pipe-Counter erzeugen“ in der Runner-Aktionsphase
 auch bei den Grundaktionen an. Beide Zugänge verwenden dasselbe Angebot
 `convert_socket_set_to_pipe_counter` der Engine. Im Run bleibt die

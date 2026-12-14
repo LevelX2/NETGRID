@@ -46,9 +46,14 @@ Nicht erlaubter Zugriff:
 
 ## Aktivierungsmodell
 
-KI-Trace ist standardmäßig aus.
+KI-Tracing ist beim Matchstart ausgeschaltet. Nur angemeldete Administratoren
+können es in den erweiterten Optionen eines KI-Spiels einschalten. Der Server
+prüft beim Anlegen Rolle, Origin und CSRF. Nach einem Match, Kontowechsel oder
+Spielmoduswechsel ist die Auswahl wieder aus.
 
-Aktivierung ist nur pro Match erlaubt, über eine lokale Maintenance- oder Diagnoseeinstellung. Sie muss nicht zwingend beim Matchstart erfolgen: Für laufende KI-Matches darf die lokale Wartungsansicht KI-Tracing ab jetzt aktivieren. Die Aktivierung muss aber vor der jeweiligen KI-Entscheidung wirksam sein. Nachträgliche Rekonstruktion vergangener Detailentscheidungen aus FullState, `AIInput` oder privaten Payloads ist verboten.
+Die lokale Wartungsansicht kann die Aufzeichnung für ein laufendes KI-Match
+aktivieren. Sie beginnt mit der nächsten KI-Entscheidung. Eine nachträgliche
+Rekonstruktion aus FullState, `AIInput` oder privaten Payloads ist verboten.
 
 Ein aktivierter Match speichert im Match-Metadatum mindestens:
 

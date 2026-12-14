@@ -964,6 +964,28 @@
   gap: 4px;
 }
 
+.iceReserveGroup {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--primary-border);
+  border-radius: 8px;
+  background: var(--panel-soft);
+}
+
+.iceReserveGroup > .cardSlot {
+  width: 100%;
+}
+
+.iceReserveBadge {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  color: var(--primary-text);
+}
+
 .scoredAgendaStateList {
   display: grid;
   gap: 4px;

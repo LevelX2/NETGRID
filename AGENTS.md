@@ -147,7 +147,9 @@ Umfang auf den aktuellen Stand bringen. Erforderliche Nachweise erhalten.
   verwenden den Codex-Standardpfad
   `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID`. Diesen Pfad bei
   `git worktree add` ausdrücklich setzen und den Checkout mit dem zugehörigen
-  Chat verbinden. Dafür ist keine zusätzliche Pfadfreigabe durch den Nutzer
+  Chat verbinden. Im neuen Checkout mit `node scripts/register-netgrid-worktree.mjs`
+  die ID des Ursprungschats für die tägliche Speicherprüfung hinterlegen.
+  Dafür ist keine zusätzliche Pfadfreigabe durch den Nutzer
   erforderlich. Bereits benötigte Worktrees unter `C:\Projekte\NETGRID-worktrees`
   bleiben bis zum Abschluss ihres Auftrags an ihrem bisherigen Ort.
 - Andere Threads dürfen bereits eigene Commit-Stände haben; wir richten den Fokus auf Konflikte gezielt im Integrationspunkt (`main`) aus.

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { runnerHostedCardsForHost } from "../../app/action-board-ui";
 import type { VisibleCard } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
@@ -6,15 +6,21 @@ import { useTranslations } from "use-intl/react";
 export function RunnerHostedCardCluster({
   hostCard,
   rig,
+  spareParts = [],
   renderCard,
 }: {
   hostCard: VisibleCard;
   rig: VisibleCard[];
+  spareParts?: VisibleCard[];
   renderCard(card: VisibleCard): ReactNode;
 }) {
   const t = useTranslations("Board.hosted");
   const hostedCards = runnerHostedCardsForHost(rig, hostCard.instanceId);
-  if (hostedCards.length === 0) return <>{renderCard(hostCard)}</>;
+  const attached = spareParts.filter(
+    (card) => card.programReserve?.sourceCardId === hostCard.instanceId,
+  );
+  if (hostedCards.length === 0 && attached.length === 0)
+    return <>{renderCard(hostCard)}</>;
 
   const hostLabel =
     hostCard.title ?? hostedCards[0]?.hostedOnLabel ?? t("runnerHost");
@@ -25,25 +31,51 @@ export function RunnerHostedCardCluster({
       data-host-card-id={hostCard.instanceId}
     >
       {renderCard(hostCard)}
-      <span className="runnerHostedCardConnector" aria-hidden="true">
-        →
-      </span>
-      <div
-        className="runnerHostedCardLane"
-        aria-label={t("ariaLabel", { host: hostLabel })}
-      >
-        <span className="runnerHostedCardBadge">{t("badge")}</span>
-        <div className="runnerHostedCardLaneCards">
-          {hostedCards.map((card) => (
-            <RunnerHostedCardCluster
-              key={card.instanceId}
-              hostCard={card}
-              rig={rig}
-              renderCard={renderCard}
-            />
-          ))}
-        </div>
-      </div>
+      {attached.length > 0 && (
+        <>
+          <span className="runnerHostedCardConnector" aria-hidden="true">
+            →
+          </span>
+          <div
+            className="runnerHostedCardLane"
+            role="group"
+            aria-label={t("sparePartsFor", { host: hostLabel })}
+          >
+            <span className="runnerHostedCardBadge">
+              {t("spareParts", { count: attached.length })}
+            </span>
+            <div className="runnerHostedCardLaneCards">
+              {attached.map((card) => (
+                <Fragment key={card.instanceId}>{renderCard(card)}</Fragment>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+      {hostedCards.length > 0 && (
+        <>
+          <span className="runnerHostedCardConnector" aria-hidden="true">
+            →
+          </span>
+          <div
+            className="runnerHostedCardLane"
+            aria-label={t("ariaLabel", { host: hostLabel })}
+          >
+            <span className="runnerHostedCardBadge">{t("badge")}</span>
+            <div className="runnerHostedCardLaneCards">
+              {hostedCards.map((card) => (
+                <RunnerHostedCardCluster
+                  key={card.instanceId}
+                  hostCard={card}
+                  rig={rig}
+                  spareParts={spareParts}
+                  renderCard={renderCard}
+                />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

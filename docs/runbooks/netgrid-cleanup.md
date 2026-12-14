@@ -1,5 +1,20 @@
 # Geprüfte lokale NETGRID-Bereinigung
 
+## Automatische Spielbereinigung im Backend
+
+Die Einstellung unter Maintenance → Status → Cleanup gehört zur jeweiligen
+Spiel-Datenbank. Sie wird beim ersten Einrichten initialisiert und danach
+über „Speichern“ geändert. Der Schalter erscheint, sobald der Server die
+gespeicherte Einstellung geliefert hat. Eine beschädigte Richtlinie stoppt
+die Bereinigung mit `storage_config_invalid`. Ein fehlender Aktivierungsstatus
+im Speicherauftrag führt zu `cleanup_policy_invalid`.
+
+Im lokalen und privaten LAN-Betrieb prüft der Server beim Start und stündlich
+die gespeicherte Richtlinie. Im Profil `private_internet` läuft dieser Timer
+nicht. Bei einer Prüfung sind der aktuelle Datenbankpfad, der gespeicherte
+Status und der letzte Lauf maßgeblich. Eine Prüfung ohne fällige Partien trägt
+`no_matches` ein. Die Spielbereinigung erfasst keine Git-Worktrees.
+
 ## Direktes Löschen unter Windows
 
 1. Vor dem Löschen den absoluten Zielpfad auflösen und Bereich, Eigentümer,
@@ -383,16 +398,22 @@ zur jeweiligen Datenbank und werden nur zusammen mit deren geprüftem
 abgeschlossenem Bestand entfernt. Unklare Studio-Datenbanken sind kein
 allgemeiner temporärer Bestand.
 
-Die tägliche lokale Codex-Aufgabe „NETGRID: tägliche Speicher- und
-Restedateiprüfung“ prüft um 09:00 Uhr freie Kapazität, Wachstum und bekannte
-Ablageorte. Nach ihrem aktuellen Auftrag bereinigt sie eindeutig entbehrliche,
-ungeschützte Reste nach erneuter Prüfung selbstständig. Unklare, geschützte
-oder durch Werkzeugfreigaben blockierte Fälle bleiben mit konkretem Grund
-erhalten. Sie integriert keine Branches und verändert keine Server.
-Aktive Chats, Worktree-Sperren, Abhängigkeiten, laufende Prozesse und
-`data/local/workspace-cleanup/protected-paths.json` werden bei jeder Prüfung
-neu berücksichtigt. Inventare und aktuelle offene Prüfergebnisse liegen
-unter `%LOCALAPPDATA%\NETGRID\workspace-cleanup\inventory`.
+Im neuen Worktree hinterlegt `node scripts/register-netgrid-worktree.mjs`
+die Codex-Chat-ID in der privaten Git-Verwaltung dieses Checkouts. Eine
+abweichende Zuordnung wird abgewiesen. Die Bestandsaufnahme führt
+`ownerThreadId` für den Worktree und zugehörige Arbeitsdateien einschließlich
+der Trace- und Debugausgaben unter `tmp*` und `output`. Beim Entfernen des
+Worktrees über Git entfällt die Zuordnung mit dessen Verwaltungsverzeichnis.
+
+Die lokale Codex-Aufgabe „NETGRID – tägliche Speicher- und Restedateiprüfung“
+prüft um 09:00 Uhr freie Kapazität, Wachstum und offene Übergaben. Die Datei
+`%LOCALAPPDATA%\NETGRID\workspace-cleanup\inventory\daily-plan.json` und die
+zugehörige CSV sind von manuellen Plänen getrennt. Der Auftrag vergleicht
+die Zuordnung mit aktiven und archivierten Chats. Neu archivierte Aufträge
+kommen zuerst an die Reihe. Bei fehlender eindeutiger Zuordnung bleibt der
+Bestand erhalten. Eine Archivierung löst keinen Sofortlauf aus und erteilt
+keine Löschfreigabe. Die Aufgabe meldet Kandidaten zur Bestätigung. Sie
+verändert weder Branches noch Server.
 
 Die führende lokale Übergabeliste ist
 `data/local/workspace-cleanup/pending-deletions.txt`. Jeder Eintrag nennt Status,

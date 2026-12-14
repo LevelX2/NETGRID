@@ -16,6 +16,7 @@ import {
   CARD_SCALE_PERCENT_MIN,
   type CardDisplayMode,
 } from "../settings/settings-model";
+import { IceReserveGroup } from "./IceReserveGroup";
 import { CardView } from "../cards/CardView";
 import { ScoredAgendaStateLines } from "../cards/ScoredAgendaState";
 import {
@@ -30,6 +31,7 @@ const CARD_DISPLAY_BASE_MIN_WIDTH = 108;
 export function ScoredAgendaOverlay({
   side,
   cards,
+  spareParts = [],
   agendaPoints,
   agendaPointsToWin,
   open,
@@ -47,6 +49,7 @@ export function ScoredAgendaOverlay({
 }: {
   side: Side;
   cards: VisibleCard[];
+  spareParts?: VisibleCard[];
   agendaPoints: number;
   agendaPointsToWin: number;
   open: boolean;
@@ -83,7 +86,13 @@ export function ScoredAgendaOverlay({
   }, [cards.length, handCardScale]);
   const visibleCards = cards.map((card) => enrichCard(card));
   if (!open || visibleCards.length === 0) return null;
-  const visibleLimitCards = visibleCards.slice(0, SCORE_AREA_PREVIEW_LIMIT);
+  const visibleLimitCards = visibleCards.filter(
+    (card, index) =>
+      index < SCORE_AREA_PREVIEW_LIMIT ||
+      spareParts.some(
+        (part) => part.iceReserve?.sourceCardId === card.instanceId,
+      ),
+  );
   const title = t(side === "corp" ? "scored" : "stolen");
   const startDrag = (event: ReactPointerEvent<HTMLElement>) => {
     const overlay = overlayRef.current;
@@ -169,26 +178,34 @@ export function ScoredAgendaOverlay({
         <div className="scoredAgendaList cards" style={scoredAgendaCardsStyle}>
           {visibleLimitCards.map((card) => (
             <div key={card.instanceId} className="scoredAgendaEntry">
-              <CardView
-                card={card}
+              <IceReserveGroup
+                source={card}
+                parts={spareParts}
+                enrichCard={enrichCard}
                 displayMode={cardDisplayMode}
-                showAdvancementCounters={false}
-                actions={cardActionsFor(card)}
-                actionDisabled={actionDisabled}
-                selected={
-                  selectedContext?.kind === "card" &&
-                  selectedContext.id === card.instanceId
-                }
-                onAction={onAction}
-                {...(onFocus ? { onFocus } : {})}
-                {...(onActionContextSelect ? { onActionContextSelect } : {})}
-              />
+                onFocus={onFocus}
+              >
+                <CardView
+                  card={card}
+                  displayMode={cardDisplayMode}
+                  showAdvancementCounters={false}
+                  actions={cardActionsFor(card)}
+                  actionDisabled={actionDisabled}
+                  selected={
+                    selectedContext?.kind === "card" &&
+                    selectedContext.id === card.instanceId
+                  }
+                  onAction={onAction}
+                  {...(onFocus ? { onFocus } : {})}
+                  {...(onActionContextSelect ? { onActionContextSelect } : {})}
+                />
+              </IceReserveGroup>
               <ScoredAgendaStateLines card={card} side={side} />
             </div>
           ))}
-          {cards.length > SCORE_AREA_PREVIEW_LIMIT ? (
+          {cards.length > visibleLimitCards.length ? (
             <div className="scoredAgendaOverflow">
-              {t("more", { count: cards.length - SCORE_AREA_PREVIEW_LIMIT })}
+              {t("more", { count: cards.length - visibleLimitCards.length })}
             </div>
           ) : null}
         </div>
