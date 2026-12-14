@@ -1012,6 +1012,132 @@ Folgeklick. Der Auftrag bleibt an den Vorschlag des Planers gebunden.
 Die tatsächliche Auswahl belegt die Engine. Ein geänderter Folgeklick
 muss weiterhin direkt ausführbar sein.
 
+#### Folgeangriff und Finanzierungsfrist
+
+Im Simulator auf `ee481da55` ergänzt `horizon` die Entscheidungsstelle
+von `sequence`. Die Erfassung allein aktiviert die Regel nicht. Die
+Planmodule erzeugen und binden weiter die Angebote. Der Vergleich darf
+nur zwischen bereits zulässigen gleichrangigen Angeboten entscheiden.
+Eine Enthaltung behält die ursprüngliche Reihenfolge. Die reguläre
+Corp und der Runner bleiben unverändert.
+
+**Wie weit der Stopp reicht.** Der direkte Agendaweg verwendet das
+bestehende Zugriffsrisiko. Beim delegierten Einbau liefert
+`readCorpProjectProgress` die finanzierte Projektion nach dem ICE.
+Für den Fristvorteil verlangt der Vergleich einen belegten Stopp
+gegen die sichtbaren Mittel. Ein Schutzband mit positiver
+Zugriffschance genügt dafür nicht. Eine von der Engine belegte
+sofortige Wertung braucht keine Vorhersage des nächsten Runner-Zugs.
+Nach einer Übergabe werden Auftrag, legale Aktion, Reserve und
+Schutz im aktuellen Zustand neu geprüft.
+
+[Die Rechnung für den Folgeangriff](../../../packages/ai/src/plans/corp-protection-horizon.ts)
+nimmt als Grenzfall an, dass der erste Run nur einen Klick kostet.
+`runnerNextTurnCreditClicks` hat diesen Klick bereits abgezogen.
+Für einen zweiten Grundrun bleibt ein weiterer Klick gebunden.
+Eine normale Installation benötigt noch einen. Nur freie Klicks
+dürfen Einkommen aus öffentlich belegten Quellen liefern. Ein
+Guthaben nur für Runs bezahlt keine Installation. Öffentlich
+erreichbare Programme aus dem Heap werden getrennt von möglicher
+Vorbereitung durch Installation aus der Hand oder nach dem Ziehen
+erfasst. Verdeckte Karten und
+spätere Kosten sind keine Entscheidungsmerkmale.
+
+In 25/3 verfügt der Runner über vier Grundklicks und fünf Credits.
+Falls der erste Run kein Geld kostet, bleiben drei Klicks und fünf
+Credits. Nach Reservierung von Installation und zweitem Run könnte
+ein Geldklick den Betrag auf sechs erhöhen. Die Corp kennt noch
+keinen konkreten Preis für ein geeignetes Programm. Deshalb erhält
+der Schutzeinbau keinen Vorrang aus dem vermeintlich sicheren
+Wertungsfenster. Auch ein zweiter Grundrun ohne Zeit zum Einbau
+reicht vorerst für diese Enthaltung. Die Rechnung liefert keine
+Wahrscheinlichkeit für einen Diebstahl.
+
+**Kontrollierte Gegenproben.** Bei gleicher Stellung vor Aktion 3 mit
+drei ausstehenden Aktionsverlusten liefert die Engine einen Grundklick.
+Die Corp wählt das ICE, bestätigt das neue Fort, installiert
+*Project Venice* und entwickelt die Agenda. Bei zwei bis vier Grundklicks beginnt sie
+mit Geld. Die vier Varianten enden nach dem Corp-Zug. Zusätzliche
+Aktionen aus Karten liegen außerhalb der Grundprognose.
+
+Erst für die nachträgliche Prüfung ab Aktion 10 verwenden wir den
+beobachteten Preis von *Rent-I-Con* und das Brechen von *Data Wall*.
+Die Engine prüft alle 24 Folgen mit null bis zwei vorherigen
+Geldklicks in zwölf Stellungen. Die Tabelle zeigt, ob mindestens
+eine Folge bis zum Diebstahl gelangt.
+
+| Restklicks nach dem Stopp | 2 Credits | 3 Credits | 4 Credits | 5 Credits |
+| --- | --- | --- | --- | --- |
+| 1 | Nein | Nein | Nein | Nein |
+| 2 | Nein | Nein | Ja | Ja |
+| 3 | Nein | Ja, mit Geldklick | Ja | Ja |
+
+In allen zwölf Stellungen stimmen Rechnung und Engine überein.
+Das Ergebnis gilt für den geprüften Weg und dessen Preise. Die
+vollständige Wiederholung von 25/3 ergibt mit der regulären Wahl
+die nächste Wertung bei 19 in Zug 2 und den ersten Diebstahl bei 24
+aus F&E. Mit `sequence` stiehlt der Runner bei 16 *Project Venice*
+und die Corp wertet bei 37 in Zug 4. Beide Wege enden 3 zu 8.
+In 24/3 verschiebt sich der erste Zugriff von 8 auf 135. Die Corp
+wertet auf beiden Wegen in Zug 6 und gewinnt 7 zu 0.
+
+**Finanzierung.** Der [Vergleich der Einnahmen](../../../packages/ai/src/plans/corp-funding-horizon.ts)
+bindet die Schwelle an die vom Wertungsplaner bezeichnete Agenda,
+das Fort und den aktuellen Auftrag. Die erste Einnahme zählt netto.
+Für die weitere Rechnung wird nur bei belegter Basisaktion ohne
+ausstehende Abschöpfung ein Credit je freiem Klick angesetzt.
+Das ist eine bedingte Kapazität. Die Rechnung wiederholt keine
+Einmalzahlung und addiert die enthaltene Reserve kein zweites Mal.
+Sie weist den verbleibenden Bedarf auch bei einem verfügbaren
+Kartentausch aus. Ob sich das HQ danach noch für dasselbe Vorhaben
+eignet, bleibt offen.
+
+Für den Vergleich mit einem Schutzeinbau für dasselbe Vorhaben
+reserviert die Versuchsregel den Agendaeinbau und bei offener
+Entwicklung einen ersten Entwicklungsklick. Das ist eine
+Vergleichsannahme. Der Wertungsplaner kennt Ausnahmen für einen
+Einbau auf dem letzten Klick. Ein sofortiger Schwellengewinn ohne
+diesen Platz bekommt hier keinen Vorzug. Eine Teilzahlung kann ihn
+erhalten, wenn gerade noch genug einfache Geldklicks vor dem Einbau
+bleiben, der andere Weg diese Frist verfehlt und das reine Klickbudget
+bis einschließlich des übernächsten eigenen Zugs ausreicht. Diese
+positive Teilzahlungsgrenze ist im Rechentest belegt. In 5/604
+gelten verschiedene Fortaufträge. Die Regel enthält sich dort.
+
+| 5/604 bis zum Ende des Zugs | Credits | Fehlbetrag zum damaligen Ziel von 16 |
+| --- | ---: | ---: |
+| Drei Geldklicks | 11 | 5 |
+| Zusätzlicher Schutzeinbau und zwei Geldklicks | 10 | 6 |
+| Zwei Geldklicks und Kartentausch bei 606 | 10 | 6, Ziel danach neu prüfen |
+
+Der Abgleich der Aktionen mit den Zustandshashes belegt, dass die
+später gespielte Kopie von *Credit Consolidation* erst nach der
+Pflichtziehung bei 613 im HQ ist. Bei 614 bringt sie netto fünf
+Credits. Einbau und Entwicklung sind mit zwei Klicks möglich.
+Der frühere Versuch mit zusätzlichem ICE erreicht 16 erst bei 615
+und verliert die Einbaugelegenheit.
+
+Eine weitere Kontrolle ersetzt ausschließlich die Geldaktion 606
+durch eine von zwei legalen Tauschaktionen. Beide erzeugen denselben
+Zustand mit fünf statt drei Handkarten. Die ursprüngliche Agenda
+verlässt das HQ. Die Aktionen 607 bis 613 sind fest vorgegeben und
+erneut durch die Engine geprüft. Bei 614 sind andere Exemplare der
+Agenda und der Geldkarte verfügbar. Mit neu aufgebautem Planzustand
+spielt die Corp die Operation und erreicht 15. Bei 615 erreicht sie
+16. Bei 616 stellt sie den Einbau zurück und endet mit 17 Credits.
+Beide Replays reichen bis 616. Es sind zwei Wege zum selben Zustand,
+keine zwei selbstständigen Partien.
+
+**Kontrolle an früheren Paaren.** In 1/158 verschiebt der Geldweg
+das Ziehen auf 188 und vermeidet den Abwurf bei 163. In 5/441
+verschiebt er den Kartentausch auf 458 und lässt zunächst drei
+statt fünf Karten im HQ. Die beiden Geldwege ändern den Ausgang
+in entgegengesetzte Richtungen. In 23/107 finanziert der erste
+Geldklick eine andere Agenda im selben Fort. Sie wird bei 133
+statt der ursprünglich vorgesehenen Agenda bei 123 gewertet.
+Beide Wege enden 7 zu 2. Die Endstände liefern kein allgemeines
+Gewicht für eine zusätzliche Handkarte oder einen Credit.
+
 #### Vergleich zweier Wertungsforts
 
 Für dieselbe Agenda können mehrere legale Installationen vorliegen.
