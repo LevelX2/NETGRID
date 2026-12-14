@@ -378,7 +378,9 @@ freien Credits und getrennten Quellenbeiträgen, Restbeständen und Selbsttrash.
 Die gemeinsame Aktionsdarstellung unterscheidet jede freiwillige Aufteilung,
 auch gleichnamige Kopien, in nativen und nummerierten Angeboten. Die normale
 Chronik nennt Ziel, Quellenzahlung und Trashfolge bereits im einfachen Modus
-in DE/EN/FR. Die gerenderte Regression liegt in
+in DE/EN/FR. Auch wenn eine anschließende Ziehwahl den Eintrag konkretisiert,
+bleiben Zahlung, Restbestand und Selbsttrash im sichtbaren Titel erhalten.
+Die gerenderte Regression liegt in
 `apps/web/app/for-the-next-breakdown-presentation.test.tsx`.
 
 Optionale bezahlte Zugriffseffekte veröffentlichen im gemeinsamen Accesspfad

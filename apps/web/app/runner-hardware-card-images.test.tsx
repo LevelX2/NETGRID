@@ -170,10 +170,12 @@ describe("old-set Hardware cards are complete bilingual NETGRID faces", () => {
             </CardImagePreferenceContext.Provider>
           </IntlProvider>,
         );
-        expect(html).toContain(`v=${entry[cardLanguage].sha256}`);
-        expect(
-          html.match(new RegExp(`v=${entry[cardLanguage].sha256}`, "g")),
-        ).toHaveLength(2);
+        const images = html.match(/<img\b[^>]*>/g) ?? [];
+        expect(images).toHaveLength(2);
+        for (const image of images) {
+          expect(image).toContain(`/api/card-images/${entry.cardId}?`);
+          expect(image).toContain(`v=${entry[cardLanguage].sha256}`);
+        }
         expect(html).not.toContain('class="cardImageSetBadge"');
         expect(html).not.toContain('class="cardTitle"');
         expect(html).not.toContain('class="cardRulesPreview"');

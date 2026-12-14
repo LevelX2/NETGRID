@@ -105,6 +105,7 @@ it.each(["de", "en", "fr"] as const)(
             cards[kind === "paid" ? 701 : 689]!.title,
           );
           expect(item.description).toMatch(/Credits|credits|crédits/);
+          expect(item.title).toContain(item.description);
           expect(html).toContain(kind === "paid" ? "2" : "1");
           if (kind === "empty") {
             expect(item.description).toMatch(/getrasht|trashed|effacé/);

@@ -64,8 +64,8 @@ describe("V1.6.0 tutorial and rule-help", () => {
       "Klick",
       "Credit",
       "HQ",
-      "R&D",
-      "Archive",
+      "F&E",
+      "Archiv",
       "Remote",
       "Run",
       "Begegnung",
@@ -75,7 +75,7 @@ describe("V1.6.0 tutorial and rule-help", () => {
       "Schaden",
       "LegalAction",
     ]) {
-      expect(terms.has(term)).toBe(true);
+      expect(terms.has(term), term).toBe(true);
     }
   });
 });
