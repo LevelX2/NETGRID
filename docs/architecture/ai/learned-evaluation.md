@@ -71,8 +71,11 @@ verwendet weiterhin die bisherige Planwahl. Im nächsten Versuch entstanden
 [echte Wahlmöglichkeiten zwischen Finanzierung und Einbau](corp-strategy-analysis.md#finanzierung-oder-einbau)
 in fünf der ersten acht Partien. Im vollständigen Pilot gab es in
 23 von 40 Partien eine freie Wahl zwischen Geld und Einbau. Für die
-[gezielte Untersuchung in 2f](#2f-gezielte-verbesserung) sind zehn
-Entwicklungsfälle gebunden. Die Verteilung einer einzigen ICE-Kopie
+[gezielte Untersuchung in 2f](#2f-gezielte-verbesserung) wurden zehn
+Entwicklungsfälle und acht neue Partien ausgewertet. Zweimal ändert
+sich der erste Klick, ohne die Wertung zu beschleunigen. In den neuen
+Partien bleibt die erste freie Wahl unverändert. Als Nächstes folgt
+die Bindung des Folgeklicks. Die Verteilung einer einzigen ICE-Kopie
 auf Zentrale und Wertungsfort blieb in allen 40 Partien unfrei.
 Die 160 reservierten Starts bleiben unbenutzt.
 
@@ -911,30 +914,11 @@ Bei dieser Verteilung lieferten 40 Starts zwölf geeignete Gegenfälle.
 Für ein solches Beispiel fielen im Mittel 3,6 Minuten summierter
 Messzeit an, zuzüglich Kontrolle und alternativer Verläufe.
 
-**Nächste Schritte in 2f.**
-
-1. Den ersten Vergleich mit anderer Lage vor der Runner-Antwort
-   je Ausgangspartie verwenden. Die ersten zehn in Startreihenfolge
-   sind 1/51, 4/5, 5/70, 9/137, 10/155, 14/143, 18/3, 23/107,
-   24/3 und 25/3. Acht betreffen Verteidigung, zwei einen direkten
-   Agendaeinbau. Die Agendaeinbauten bleiben als Gegenproben getrennt.
-2. Für beide Wege den Finanzierungsauftrag und die danach noch
-   belegten Kosten, Reserven und Fristen des Hauptplans vergleichen.
-   Zuerst 24/3 prüfen. Gleiche Credits können verschiedene Forts decken.
-   An 39/288 die Liquiditätsregel überprüfen. Den späten Siegerwechsel
-   in 36/62 als gesonderte Kontrolle der Planbindung behandeln.
-3. Die erste nicht mehr bezahlbare oder zu späte Folgeaktion sowie
-   den ersten Zugriff und die nächste Wertung je Weg ermitteln.
-   Geänderte Ziele, bloße Umordnung und tatsächlichen Verzicht trennen.
-4. Eine deterministische Regel für den zusätzlichen Nutzen des
-   Geldklicks nur auf diesen Entwicklungsfällen entwerfen. Höhere
-   Pflichten, unbekannte Prognosen und bestehende Bindungen schützen.
-   Den Dreiervergleich 30/491 separat untersuchen.
-5. Regel und Gleichstand vor neuen freien Entwicklungsspielen binden.
-   Neue Starts außerhalb der 160 reservierten Prüfstarts anlegen.
-   Für 2g erst nach Prüfung der Rückschritte eine Fassung auswählen.
-   Keine Übernahme in die reguläre KI und kein Training aus den
-   Resultaten dieser Pilotserie allein.
+**Auswahl für 2f.** Die ersten zehn verschiedenen Spielursprünge
+mit veränderter Lage vor der ersten Antwort sind 1/51, 4/5, 5/70,
+9/137, 10/155, 14/143, 18/3, 23/107, 24/3 und 25/3. Acht betreffen
+Verteidigung, zwei den direkten Agendaeinbau. Die getrennten Kontrollen
+und das Ergebnis stehen in [2f](#2f-gezielte-verbesserung).
 
 **Vor einem Eingriff.** Jede Größe nur einmal berücksichtigen. Wenn
 Informationen fehlen, die Projektion am Ursprung ergänzen und für alle
@@ -954,6 +938,101 @@ Wertungen, Zugriffe, blockierte Folgeschritte und Wechsel untersuchen.
 Gewichte nur an Entwicklungsgruppen ändern. Nach jeder zusammengehörigen
 Änderung freie Selbstspiele ergänzen, Rückschritte untersuchen und die
 Kandidatenfassung samt Gleichstandsregel einfrieren.
+
+**Erste Versuchsregel auf `24b999a46`.** Der Simulator prüft über
+`corpProjectTrial` im Modus `progress` einen freien Vergleich vor
+der Bindung. Die übrigen Modi und die reguläre KI bleiben erhalten.
+Die Gegenüberstellung verwendet das bisherige Budget, bei direktem
+Agendaeinbau die Risikoprognose und zusätzlich
+`corp-project-progress-v1`. Ein Gleichstand lässt die bestehende
+Reihenfolge unverändert.
+
+- Nur der sichere Nettoertrag der ersten Aktion zählt. Ein allgemeines
+  Liquiditätsziel gibt keine Zusatzstimme. Bei gebundenem Geld muss
+  dieser Schritt die Schwelle erstmals erreichen und mindestens ein
+  Klick übrig bleiben. Eine andere Wertung am selben Fort ist ein
+  anderer Auftrag. Der Sprung über die Schwelle ist noch kein Beweis,
+  dass die ganze Folge ausführbar ist.
+- Bei direkter Agenda gehen die bekannte letzte Gelegenheit und das
+  Zugriffsrisiko vor. Bei fehlender Prognose bleibt die Referenz.
+  Bei vorgeschaltetem Schutz müssen Auftrag, Bedarf, Aktion, ICE,
+  Fort und Agenda zusammenpassen. Nur ein belegter finanzierter Stopp
+  mit erhaltener Reserve kann den Vorzug aus der Frist erhalten.
+  Nach Abzug von ICE, gebundenen Klicks und Agenda muss die nötige
+  Entwicklung noch möglich sein und durch den Geldklick verloren gehen.
+- Ohne eine solche Frist behalten unmittelbarer Ertrag und bloße
+  Restkapazität ihre bisherige Bewertung. Ein gleichrangiges
+  Entwicklungsangebot sperrt den Zweiervergleich. Bereits gebundene
+  Schritte und höhere Pflichten bleiben geschützt.
+
+**Ergebnis der zehn Entwicklungsfälle.** Die Regel hält achtmal die
+reguläre Wahl, einschließlich beider direkten Agendaeinbauten.
+In 24/3 und 25/3 wählt sie das ICE zuerst. Zwei theoretisch nutzbare
+Gelegenheiten ergeben **keine einzige frühere Wertung**. In 24/3
+verdrängt der höhere Schutzbedarf von HQ den Agendaeinbau. In 25/3
+setzt sich eine gleichrangige Geldoperation durch. Der Runner stiehlt
+die vorgesehene Agenda und eine weitere aus HQ. Das Endergebnis allein
+würde den Rückschritt verdecken. Die beiden Kontrollfälle 39/288
+und 36/62 bleiben bei der Referenz. Die [Analyse der Folgekosten und
+Planbindung](corp-strategy-analysis.md#was-ein-weiterer-geldklick-tatsächlich-ermöglicht)
+trennt die tatsächlichen Schritte von den angebotenen Folgen.
+
+**Acht neue Entwicklungspartien.** Die erste Runde der acht Deckpaare
+erhielt neue Starts außerhalb der 40 bisherigen und 160 reservierten
+Starts. Beide Seiten spielten Hard in Unlimited bis sieben Punkte.
+Alle acht Spiele endeten regulär. Die unabhängigen Kontrollen ohne
+Erfassung lieferten dieselben Befehle, Zustandsfolgen, Ereignisse und
+Zufallsprotokolle. Vier Siege je Seite sind eine Beschreibung dieser
+Auswahl. Die 193 vom Studienwerkzeug markierten Stellungen sind kein
+freigegebener Trainingsbestand.
+
+Von 756 Hauptfenstern enthalten zwölf einen freien Vergleich. Sie
+verteilen sich auf drei Partien. Wie festgelegt wird nur die erste
+Gelegenheit je Partie in beiden Richtungen ausgespielt. Alle drei
+betreffen *Data Masons* in einem neuen Fort. Damit ist der Einbau
+von Verteidigungsunterstützung erfasst. Direkte Agendaeinbauten fehlen.
+Die Regel hält dreimal die reguläre Wahl. Die vollständigen Verläufe
+sind in allen drei Fällen mit der Referenz identisch. Nur die erzwungene
+Gegenwahl ergibt andere Verläufe.
+
+| Neuer Start / Index | Einbau zuerst | Geld zuerst | Verdrängter Schritt |
+| --- | ---: | ---: | --- |
+| 1/158 | 2 zu 8 | 8 zu 5 | Nachziehen und anschließender Abwurf entfallen. |
+| 2/19 | 8 zu 3 | 8 zu 3 | Nur Umordnung. Ab 22 stimmen die Aktionskennungen überein. |
+| 5/441 | 7 zu 5 | 1 zu 8 | HQ und Archiv werden bei 443 nicht in F&E gemischt. Fünf neue Karten bleiben aus. |
+
+Alle Punktstände nennen die Corp zuerst. In den beiden Fällen mit
+Siegerwechsel gelangen die angebotenen Karten auch nach Geld zuerst
+ins Spiel. Die Niederlage und der Sieg sind jeweils mit einem anderen
+Kartenverlauf verbunden. Der Geldbetrag allein erklärt sie nicht.
+Vier spätere Fenster mit Agendaschutz liegen bei 2/398, 5/457, 5/458
+und 5/604. Sie gehören zu zwei der drei Spielursprünge und wurden
+nicht nachträglich als weitere unabhängige Fälle ausgewählt.
+
+Der lokale Bericht unter
+`docs/Berichte/2026-12-14_NETGRID-Lernende-Corporation-Fortschritt.html`
+führt die Gegenwege und ihre Kosten. Die Messdaten liegen unter
+`data/local/learned-evaluation/phase-2f-corp-fortschritt-20261214/`
+im Hauptcheckout. Für die acht regulären Ursprünge entfallen 2.055.031
+Byte auf komprimierte Spielnachweise und 895.338 Byte auf Studienbelege.
+Varianten und Kontrollen zählen getrennt.
+
+**Entscheidung und nächste Schritte in 2f.** Keine Variante für 2g
+auswählen. Die neue Regel verbessert die Nutzung der geschützten
+Gelegenheit bisher nicht. Die reguläre KI bleibt Referenz.
+
+1. In 24/3 und 25/3 die Folge nach Anlage des neuen Forts über die
+   genaue Agenda und das neu vergebene Fort verfolgen. Eine P3-Pflicht
+   als begründete Neuplanung ausweisen. Bei gleichrangigen Angeboten
+   den Verlust des letzten Entwicklungsklicks an die Folgewahl übergeben.
+2. In den neuen Fällen den verdrängten Schritt benennen. In 1/158
+   entfallen etwa Nachziehen und anschließender Abwurf. Den Wert des
+   zusätzlichen Credits davon getrennt untersuchen.
+3. Den ersten Vergleich pro Zweck getrennt erfassen. Spätere Fenster
+   desselben Spiels nicht als unabhängige Starts zählen. Als technische
+   Gegenprobe eignet sich 5/604. Dort gehören Finanzierung und Schutz
+   derselben Agenda zu verschiedenen Forts. Danach neue, unbenutzte
+   Entwicklungsstarts für die tatsächlich veränderte Wahl einsetzen.
 
 ### 2g. Klassischer Vergleich
 
@@ -1234,6 +1313,11 @@ aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
+- **Geldklick und Folgekosten in 2f** im Hauptcheckout unter
+  `data/local/learned-evaluation/phase-2f-corp-fortschritt-20261214/Stand.md`
+  mit `Versuchsplan.md`, `abnahme/manifest.json`, `vergleich.json`,
+  `prueflauf.json`, `reichweite.json`, `auswertung.json` und dem lokalen Bericht
+  `docs/Berichte/2026-12-14_NETGRID-Lernende-Corporation-Fortschritt.html`.
 - **Schutz und Zeitdruck in 2e** im Hauptcheckout unter
   `data/local/learned-evaluation/phase-2e-corp-risiko-20261214/Stand.md`
   mit `Versuchsplan.md`, `abnahme/manifest.json`, `ergebnis-40.json`,
