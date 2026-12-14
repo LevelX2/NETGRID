@@ -1,3 +1,4 @@
+import { engineCards } from "@netgrid/cards/engine";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { type CardDefinitionId } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
@@ -21,12 +22,21 @@ const NON_INSTALLED_NODE_IDS = [
 
 const VIRUS_TEST_SITE_ID = 560 as const satisfies CardDefinitionId;
 
-const EXPECTED_NODE_ACCESS_IDS = [
+// These cards pin the established rez-state cases, not the size of the
+// growing access inventory. Every current authored asset is checked below.
+const REGRESSION_NODE_ACCESS_IDS = [
   ...DEFAULT_REZ_NODE_IDS,
   ...ANY_REZ_STATE_NODE_IDS,
   VIRUS_TEST_SITE_ID,
   ...NON_INSTALLED_NODE_IDS,
-].sort();
+];
+
+const authoredNodeAccessCards = engineCards().filter(
+  (card) =>
+    card.side === "corp" &&
+    card.cardType === "asset" &&
+    (card.engine.accessEffects?.length ?? 0) > 0,
+);
 
 function accessEffects(
   definitionId: CardDefinitionId,
@@ -35,7 +45,7 @@ function accessEffects(
 }
 
 describe("node access rez contract", () => {
-  it("keeps the active Corp asset access inventory explicit and complete", () => {
+  it("keeps the regression assets and covers the complete current authored access inventory", () => {
     const actual = CARD_IMPLEMENTATIONS.filter((implementation) => {
       const definition =
         CARD_DEFINITIONS_BY_ID[implementation.cardDefinitionId];
@@ -46,10 +56,53 @@ describe("node access rez contract", () => {
       );
     })
       .map((implementation) => implementation.cardDefinitionId)
-      .sort();
+      .sort((left, right) => left - right);
 
-    expect(actual).toEqual(EXPECTED_NODE_ACCESS_IDS);
+    expect(new Set(actual).size).toBe(actual.length);
+    expect(actual).toEqual(expect.arrayContaining(REGRESSION_NODE_ACCESS_IDS));
+    expect(actual).toEqual(
+      authoredNodeAccessCards
+        .map((card) => card.cardDefinitionId)
+        .sort((left, right) => left - right),
+    );
   });
+
+  it.each(authoredNodeAccessCards)(
+    "preserves the authored access contract of current asset $cardDefinitionId",
+    (card) => {
+      const authoredEffects = card.engine.accessEffects!;
+      const effects = accessEffects(card.cardDefinitionId);
+      expect(effects).toHaveLength(authoredEffects.length);
+
+      authoredEffects.forEach((authored, index) => {
+        const effect = effects[index]!;
+        expect(effect.kind).toBe("on_access");
+        expect(effect.visibility).toBe("hidden_info_barrier");
+        expect(effect.sourceZones).toEqual(authored.sourceZones);
+        expect(effect.sourceZones.length).toBeGreaterThan(0);
+        expect(new Set(effect.sourceZones).size).toBe(
+          effect.sourceZones.length,
+        );
+        expect(effect.installedSourceActivation ?? "requires_rezzed").toBe(
+          authored.installedSourceActivation ?? "requires_rezzed",
+        );
+        expect(["requires_rezzed", "unrezzed_only", "any_rez_state"]).toContain(
+          effect.installedSourceActivation ?? "requires_rezzed",
+        );
+        expect(effect.ignoreIfAccessedFrom).toEqual(
+          authored.ignoreIfAccessedFrom,
+        );
+        expect(effect.revealIfAccessedFrom).toEqual(
+          authored.revealIfAccessedFrom,
+        );
+        expect(effect.condition).toEqual(authored.condition);
+        expect(effect.cost).toEqual(authored.cost);
+        expect(effect.optional).toBe(authored.optional);
+        expect(effect.effects).toEqual(authored.effects);
+        expect(effect.effects.length).toBeGreaterThan(0);
+      });
+    },
+  );
 
   it.each(DEFAULT_REZ_NODE_IDS)(
     "requires every installed access effect on %s to use the rezzed default",

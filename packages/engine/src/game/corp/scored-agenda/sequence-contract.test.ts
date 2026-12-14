@@ -30,24 +30,63 @@ import {
 } from "./agenda-purge-install-target-sequence";
 
 describe("scored agenda sequence contract matrix", () => {
+  it("keeps every current resolver valid and its id unique across sequence stages", () => {
+    const resolvers = [
+      ...SCORED_AGENDA_SCORE_TIME_RESOLVERS,
+      ...SCORED_AGENDA_CHOICE_RESOLVERS,
+      ...SCORED_AGENDA_FLOW_CHOICE_RESOLVERS,
+      ...SCORED_AGENDA_DIRECT_EFFECT_RESOLVERS,
+    ];
+    const ids = resolvers.map((resolver) => resolver.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id.trim().length).toBeGreaterThan(0);
+
+    for (const resolver of SCORED_AGENDA_SCORE_TIME_RESOLVERS) {
+      expect(resolver.kind.trim().length).toBeGreaterThan(0);
+      expect([
+        "choice_start",
+        "delegated_host_choice",
+        "immediate_effect",
+      ]).toContain(resolver.mode);
+      expect(resolver.resolveOnScore).toBeTypeOf("function");
+    }
+    for (const resolver of SCORED_AGENDA_DIRECT_EFFECT_RESOLVERS) {
+      expect(["agenda_kind", "definition_fallback"]).toContain(resolver.mode);
+      if (resolver.mode === "agenda_kind") {
+        expect(resolver.kind).toEqual(expect.stringMatching(/\S/));
+      }
+      expect(resolver.resolveOnScore).toBeTypeOf("function");
+    }
+    for (const resolver of [
+      ...SCORED_AGENDA_CHOICE_RESOLVERS,
+      ...SCORED_AGENDA_FLOW_CHOICE_RESOLVERS,
+    ]) {
+      expect(resolver.matches).toBeTypeOf("function");
+      expect(resolver.resolve).toBeTypeOf("function");
+      expect(resolver.matches("v999.unknown_sequence:agenda_1:8")).toBe(false);
+    }
+  });
+
   it("keeps score-time resolver kinds unique and explicit", () => {
     const kinds = SCORED_AGENDA_SCORE_TIME_RESOLVERS.map(
       (resolver) => resolver.kind,
     );
     expect(new Set(kinds).size).toBe(kinds.length);
     expect(
-      SCORED_AGENDA_SCORE_TIME_RESOLVERS.map((resolver) => resolver.id).sort(),
-    ).toEqual([
-      "agenda_purge_score_start",
-      "distinct_fort_ice_install_score_start",
-      "hq_to_new_remote_install_rez_score_start",
-      "optional_draw_on_score_start",
-      "scored_agenda_free_rez_score_start",
-      "scored_fort_ice_strength_bonus_score_start",
-      "scored_hq_agenda_shuffle_credits_score_start",
-      "scored_rezzed_ice_mark_modifier_score_start",
-      "subtype_reveal_economy_score_start",
-    ]);
+      SCORED_AGENDA_SCORE_TIME_RESOLVERS.map((resolver) => resolver.id),
+    ).toEqual(
+      expect.arrayContaining([
+        "agenda_purge_score_start",
+        "distinct_fort_ice_install_score_start",
+        "hq_to_new_remote_install_rez_score_start",
+        "optional_draw_on_score_start",
+        "scored_agenda_free_rez_score_start",
+        "scored_fort_ice_strength_bonus_score_start",
+        "scored_hq_agenda_shuffle_credits_score_start",
+        "scored_rezzed_ice_mark_modifier_score_start",
+        "subtype_reveal_economy_score_start",
+      ]),
+    );
     expect(
       new Set(
         SCORED_AGENDA_SCORE_TIME_RESOLVERS.map((resolver) => resolver.mode),
@@ -59,6 +98,18 @@ describe("scored agenda sequence contract matrix", () => {
 
   it("maps registered score-time kinds to the expected start resolvers", () => {
     const cases = [
+      {
+        kind: "score_install_hq_ice_on_distinct_forts",
+        id: "distinct_fort_ice_install_score_start",
+      },
+      {
+        kind: "optional_draw_on_score",
+        id: "optional_draw_on_score_start",
+      },
+      {
+        kind: "score_draw_or_install_hq_non_agenda",
+        id: "draw_or_install_on_score_start",
+      },
       {
         kind: "score_install_hq_cards_into_new_remote_then_rez",
         id: "hq_to_new_remote_install_rez_score_start",
@@ -121,12 +172,14 @@ describe("scored agenda sequence contract matrix", () => {
     );
 
     expect(new Set(flowResolverIds).size).toBe(flowResolverIds.length);
-    expect(flowResolverIds.sort()).toEqual([
-      "optional_draw_on_score_choice",
-      "scored_agenda_start_draw_flow_choice",
-      "scored_rezzed_ice_mark_modifier_flow_choice",
-      "subtype_reveal_flow_choice",
-    ]);
+    expect(flowResolverIds).toEqual(
+      expect.arrayContaining([
+        "optional_draw_on_score_choice",
+        "scored_agenda_start_draw_flow_choice",
+        "scored_rezzed_ice_mark_modifier_flow_choice",
+        "subtype_reveal_flow_choice",
+      ]),
+    );
     expect(flowResolverIds.some((id) => installRezResolverIds.has(id))).toBe(
       false,
     );
@@ -146,16 +199,18 @@ describe("scored agenda sequence contract matrix", () => {
     ]);
 
     expect(new Set(directResolverIds).size).toBe(directResolverIds.length);
-    expect(directResolverIds.sort()).toEqual([
-      "add_counters_on_score_effect",
-      "fixed_bonus_agenda_points_score_effect",
-      "gain_credits_on_score_effect",
-      "gain_credits_per_scored_agenda_point_on_score_effect",
-      "overadvance_score_effects",
-      "purge_runner_virus_counters_and_prevent_next_effect",
-      "score_credit_swing_threshold_effect",
-      "scored_agenda_install_rez_credit_score_effect",
-    ]);
+    expect(directResolverIds).toEqual(
+      expect.arrayContaining([
+        "add_counters_on_score_effect",
+        "fixed_bonus_agenda_points_score_effect",
+        "gain_credits_on_score_effect",
+        "gain_credits_per_scored_agenda_point_on_score_effect",
+        "overadvance_score_effects",
+        "purge_runner_virus_counters_and_prevent_next_effect",
+        "score_credit_swing_threshold_effect",
+        "scored_agenda_install_rez_credit_score_effect",
+      ]),
+    );
     expect(directResolverIds.some((id) => reservedResolverIds.has(id))).toBe(
       false,
     );
@@ -182,7 +237,7 @@ describe("scored agenda sequence contract matrix", () => {
     }
   });
 
-  it("routes each registered choice source to exactly one resolver", () => {
+  it("routes the regression choice sources to exactly one current resolver", () => {
     const cases: readonly { source: string; resolverId: string }[] = [
       {
         source: "card_implementation.scored_agenda_free_rez:priority_agenda:8",
@@ -228,8 +283,16 @@ describe("scored agenda sequence contract matrix", () => {
     ).toBe(true);
   });
 
-  it("routes each registered scored-agenda flow choice source to exactly one resolver", () => {
+  it("routes the regression scored-agenda flow sources to exactly one current resolver", () => {
     const cases: readonly { source: string; resolverId: string }[] = [
+      {
+        source: "scored_agenda.draw_or_install:agenda_1:8",
+        resolverId: "draw_or_install_on_score_choice",
+      },
+      {
+        source: "scored_agenda.score_draw:agenda_1:8",
+        resolverId: "optional_draw_on_score_choice",
+      },
       {
         source: "scored_agenda.subtype_reveal:agenda_1:wall:2:8",
         resolverId: "subtype_reveal_flow_choice",
