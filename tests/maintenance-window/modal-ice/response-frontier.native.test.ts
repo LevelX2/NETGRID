@@ -258,26 +258,44 @@ it("pays ordinary tag prevention before the bounded mandatory cash loss", () => 
   replay(f.state, state);
 });
 
-it("uses the actual canonical allocation when a single source offers no payment choice", () => {
-  const native = encounterWithCard(348, 4),
-    f = project(native);
-  const payments = rows(f).filter((r) => r.kind === "pay_link");
-  expect(payments).toHaveLength(1);
-  expect(payments[0]).toMatchObject({
-    runnerGeneralCreditsSpent: 1,
-    runnerRestrictedCreditsSpent: 3,
-    remainingTraceCreditSources: [
-      { sourceCardInstanceId: native.installed, counter: "bit", amount: 0 },
-    ],
-  });
-  let state = choose(f.state, "maintenance");
-  state = chooseValue(state, 0);
-  state = chooseValue(state, 4);
-  expect(state.trace).toBeUndefined();
-  expect(state.runner.credits).toBe(3);
-  expect(state.cardInstances[native.installed]!.counters?.bit ?? 0).toBe(0);
-  replay(f.state, state);
-});
+it.each([0, 1, 2, 3])(
+  "retains the native single-source payment choice spending %s hosted credits",
+  (hostedSpent) => {
+    const native = encounterWithCard(348, 4),
+      f = project(native);
+    const payments = rows(f).filter((r) => r.kind === "pay_link");
+    // Four general credits and exactly three hosted credits yield four legal
+    // allocations for this fixed four-credit bid, even with only one source.
+    expect(payments).toHaveLength(4);
+    const response = payments.find(
+      (row) => row.runnerRestrictedCreditsSpent === hostedSpent,
+    );
+    expect(response).toMatchObject({
+      runnerGeneralCreditsSpent: 4 - hostedSpent,
+      runnerRestrictedCreditsSpent: hostedSpent,
+      remainingTraceCreditSources: [
+        {
+          sourceCardInstanceId: native.installed,
+          counter: "bit",
+          amount: 3 - hostedSpent,
+        },
+      ],
+    });
+    let state = choose(f.state, "maintenance");
+    state = chooseValue(state, 0);
+    state = chooseValue(state, 4);
+    expect(
+      state.trace?.runnerBidPaymentSelection?.sourceCardInstanceIds,
+    ).toEqual([native.installed]);
+    state = chooseValue(state, hostedSpent);
+    expect(state.trace).toBeUndefined();
+    expect(state.runner.credits).toBe(response!.remainingRunnerGeneralCredits);
+    expect(state.cardInstances[native.installed]!.counters?.bit ?? 0).toBe(
+      3 - hostedSpent,
+    );
+    replay(f.state, state);
+  },
+);
 
 it("retains every selectable two-source allocation and its exact remaining counters", () => {
   const native = encounterWithCard(348, 4, 376),

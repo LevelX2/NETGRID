@@ -1,7 +1,12 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
-import { applyAction, getLegalActions, hashGameState } from "@netgrid/engine";
+import {
+  applyAction,
+  getLegalActions,
+  hashGameState,
+  replayEvents,
+} from "@netgrid/engine";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { describe, expect, it } from "vitest";
 
@@ -210,11 +215,21 @@ describe("e6aca Corp remediation decision checkpoints", () => {
           isRemoteServerId(s.id) && s.ice.length === 2 && s.root.length === 0,
       );
       expect(decoys).toHaveLength(1);
-      expect(fixture.expectation.acceptableActions).toContainEqual({
-        type: "install_card",
-        sourceDefinitionId: 559,
-        targetServerId: decoys[0]!.id,
-      });
+      // The captured decoy head spends a funding click without adding liquid
+      // credits. The current immediate operation funds the reserve first.
+      fixture.expectation = {
+        ...fixture.expectation,
+        acceptableActions: [
+          { type: "play_operation", sourceDefinitionId: 502 },
+        ],
+        planExecution: {
+          acceptablePlanKinds: ["corp.economy"],
+          acceptableCapabilities: ["develop_or_convert_corp_economy"],
+          requiredAssessmentEvidence: [
+            "corp_engine_certified_immediate_operation_conversion:502",
+          ],
+        },
+      };
     });
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, result.message).toBe(true);
@@ -228,11 +243,58 @@ describe("e6aca Corp remediation decision checkpoints", () => {
       credits: 4,
       clicks: 3,
     });
-    // Installation costs no credits, but consumes a funding click: 4+3 can
-    // reach seven, whereas 4+(3-1) cannot. Rez costs remain Engine-quoted.
+    // The reserve guard budgets guaranteed basic-credit actions: 4+3 reaches
+    // seven; spending an install click reduces that bound to 4+(3-1).
     expect(
       corpSpendConsumesKnownCentralRezReserve(result.input, undefined, 4, 2),
     ).toBe(true);
+    const { action } = expectCurrentPlanBinding(
+      result.input,
+      result.decision!,
+      { root: "corp.economy" },
+    );
+    expect(action).toMatchObject({
+      type: "play_operation",
+      costs: [{ clicks: 1, credits: 0 }],
+      payload: { gainCreditsAmount: 3 },
+    });
+    const initial = checkpoint.engine.testOnlyGameState;
+    const funded = applyAction(initial, {
+      matchId: initial.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: initial.stateVersion,
+    });
+    expect(funded.ok).toBe(true);
+    if (!funded.ok) throw new Error(funded.error.message);
+    expect(funded.state.corp).toMatchObject({ credits: 7, clicks: 2 });
+    expect(funded.state.corp.archives).toContain(action.source);
+
+    // Controlled native continuation: HQ support can now spend its click
+    // without borrowing the seven credits required by the installed R&D ICE.
+    const support = getLegalActions(funded.state, "corp").find(
+      (candidate) =>
+        candidate.type === "install_card" &&
+        funded.state.cardInstances[candidate.source]?.definitionId === 578 &&
+        candidate.payload?.serverId === "hq",
+    );
+    expect(support).toBeDefined();
+    if (!support) throw new Error("Missing HQ support after native funding");
+    const installed = applyAction(funded.state, {
+      matchId: funded.state.matchId,
+      side: "corp",
+      actionId: support.actionId,
+      clientKnownStateVersion: funded.state.stateVersion,
+    });
+    expect(installed.ok).toBe(true);
+    if (!installed.ok) throw new Error(installed.error.message);
+    expect(installed.state.corp).toMatchObject({ credits: 7, clicks: 1 });
+    const replay = replayEvents(
+      initial,
+      installed.state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashGameState(replay.state)).toBe(hashGameState(installed.state));
   });
 
   it("still puts Red Herrings on pressured HQ when the seven-credit rez stays reachable", () => {

@@ -264,6 +264,18 @@ it("restores grip and cash after investing in the first income source", () => {
       rezzed: true,
     });
   }
+  // The hand-recovery draw is a duplicate of the installed Decoder. Its
+  // identity is not known to the AI before drawing. Pin that neutral draw so
+  // changes to the curated list cannot insert a new economy/hand-development
+  // opportunity into this specific income-recovery continuation.
+  const draw = state.runner.stack.find(
+    (id) => state.cardInstances[id]!.definitionId === 712,
+  );
+  expect(draw).toBeDefined();
+  state.runner.stack = [
+    draw!,
+    ...state.runner.stack.filter((id) => id !== draw),
+  ];
   expect(state.activeSide).toBe("runner");
   const short = structuredClone(state);
   short.runner.clicks = 3;
@@ -293,6 +305,14 @@ it("restores grip and cash after investing in the first income source", () => {
     )!;
     expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
     if (i === 1) expect(a.type).toBe("draw_card");
+    if (i >= 2) {
+      expect(a).toMatchObject({
+        type: "activated_card_ability",
+        costs: [{ clicks: 1 }],
+        payload: { gainCreditsAmount: 2 },
+      });
+      expect(state.cardInstances[a.source]!.definitionId).toBe(651);
+    }
     if (i === 0) {
       expect(a.type).toBe("install_card");
       expect(state.cardInstances[a.source]!.definitionId).toBe(651);

@@ -71,7 +71,26 @@ it("records the real Corp candidate and end-state audit without changing its sel
       blockers: expect.any(Array),
     },
   });
-  expect(audit.consideredLines!.length).toBeGreaterThan(1);
+  // The P6 residual-credit head remains in the audit, but depends on the P3
+  // installation and cannot start another line before its projection boundary.
+  const residualCredit = dto.legalActions.find(
+    (action) =>
+      action.type === "gain_credit" && action.source === "basic_action",
+  );
+  expect(residualCredit).toBeDefined();
+  expect(audit.heads).toContainEqual(
+    expect.objectContaining({
+      actionId: residualCredit!.actionId,
+      selectedInLine: false,
+      assessment: expect.objectContaining({
+        readiness: "executable_now",
+        effectivePriorityClass: "P6",
+        evidenceCodes: expect.arrayContaining([
+          "corp_non_strategic_residual_capacity_use",
+        ]),
+      }),
+    }),
+  );
   const selectedLine = audit.consideredLines!.find(
     (line) => line.firstActionId === result.actionId,
   )!;

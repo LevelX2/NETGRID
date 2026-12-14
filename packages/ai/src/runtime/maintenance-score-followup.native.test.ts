@@ -1,31 +1,26 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
-import type { GameState, PlayerAction, Side } from "@netgrid/shared";
+import type { GameState, Side } from "@netgrid/shared";
 import {
   applyAction,
-  createGame,
+  createGameAfterSetup,
   getPlayerView,
   hashState,
+  replayEvents,
   validateGameState,
 } from "@netgrid/engine";
-import { prepareEngineSelectionDraw } from "../../../engine/src/game/state/draw-random";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { assessBestFundedCorpScoreProtection } from "./corp-funded-score-protection";
+import { createMaintenanceScoreFollowupCorpState } from "../test-fixtures/maintenance-score-followup-corp.test-support";
+import { createMaintenanceScoreFollowupRunnerState } from "../test-fixtures/maintenance-score-followup-runner.test-support";
 
 type Scenario = {
   id: string;
   side: Side;
-  config: Parameters<typeof createGame>[0];
-  stateHash: string;
-  actions: (Omit<PlayerAction, "matchId" | "clientKnownStateVersion"> & {
-    preActionDraws: {
-      counter: number;
-      purpose: Parameters<typeof prepareEngineSelectionDraw>[1];
-    }[];
-  })[];
+  config: NonNullable<Parameters<typeof createGameAfterSetup>[0]>;
   deck: NonNullable<
     Parameters<typeof buildAiDecisionInput>[2]
   >["ownDeckSnapshot"];
@@ -39,33 +34,21 @@ const scenarios: Scenario[] = JSON.parse(
     "utf8",
   ),
 ).scenarios;
-const reconstructed = new Map<string, GameState>();
 
 afterEach(resetResidentPlanPortfolioMemory);
 
 function fixture(id: string) {
   const scenario = scenarios.find((entry) => entry.id === id)!;
-  if (!reconstructed.has(id)) {
-    let state = createGame(scenario.config);
-    for (const { preActionDraws, ...action } of scenario.actions) {
-      for (const draw of preActionDraws) {
-        expect(state.randomCounter).toBe(draw.counter);
-        state = prepareEngineSelectionDraw(state, draw.purpose).state;
-      }
-      const applied = applyAction(state, {
-        ...action,
-        matchId: state.matchId,
-        clientKnownStateVersion: state.stateVersion,
-      });
-      if (!applied.ok) throw Error(JSON.stringify(applied.error));
-      state = applied.state;
-    }
-    // The native command prefix derives the current position. Its historical
-    // capture hash does not define the maintenance or scoring precondition.
-    expect(validateGameState(state).ok).toBe(true);
-    reconstructed.set(id, state);
-  }
-  return { scenario, state: structuredClone(reconstructed.get(id)!) };
+  if (id === "g15-d301" || id === "g31-d351")
+    return {
+      scenario,
+      state: createMaintenanceScoreFollowupRunnerState(scenario.config, id),
+    };
+  if (id !== "g29-d399") throw Error(`Unknown maintenance fixture ${id}`);
+  return {
+    scenario,
+    state: createMaintenanceScoreFollowupCorpState(scenario.config),
+  };
 }
 
 function input(state: GameState, scenario: Scenario) {
@@ -90,26 +73,39 @@ it.each(["missing", "stale"] as const)(
     )!;
     target.rezzed = false;
     const view = getPlayerView(state, "corp");
-    const server = view.servers.find(s => s.ice.some(c => c.instanceId === target.instanceId))!;
-    const ice = server.ice.find(c => c.instanceId === target.instanceId)!;
+    const server = view.servers.find((s) =>
+      s.ice.some((c) => c.instanceId === target.instanceId),
+    )!;
+    const ice = server.ice.find((c) => c.instanceId === target.instanceId)!;
     const post = ice.effectivePostRezRunQuote!;
     expect(post.complete).toBe(true);
     if (!post.complete) throw Error("Missing native conditional rez position");
-    expect(post.effectiveRunQuote.conditionalIcebreakerStrength!.sourceCardInstanceIds.length)
-      .toBeGreaterThan(0);
+    expect(
+      post.effectiveRunQuote.conditionalIcebreakerStrength!
+        .sourceCardInstanceIds.length,
+    ).toBeGreaterThan(0);
     if (change === "missing") delete ice.effectivePostRezRunQuote;
     else post.expiresAtStateVersion--;
-    expect(assessBestFundedCorpScoreProtection({
-      serverIce: server.ice, runnerRig: view.opponent.rig!,
-      runnerCredits: view.opponent.credits, targetServerId: server.id,
-      observedAtStateVersion: view.stateVersion,
-      availableCorpCredits: view.own.credits, availableCorpClicks: view.own.clicks,
-      availableCorpAgendaPoints: view.own.agendaPoints,
-      scoreReserve: { creditBreakdown: [], hardClickReserve: 0 },
-      maximumRunnerAccessSuccessProbability: { numerator: 1, denominator: 4 },
-    })).toMatchObject({
-      knowledge: "unknown", fundedProtection: false,
-      unknownReason: change === "missing" ? "missing_post_rez_run_quote" : "post_rez_run_quote_drift",
+    expect(
+      assessBestFundedCorpScoreProtection({
+        serverIce: server.ice,
+        runnerRig: view.opponent.rig!,
+        runnerCredits: view.opponent.credits,
+        targetServerId: server.id,
+        observedAtStateVersion: view.stateVersion,
+        availableCorpCredits: view.own.credits,
+        availableCorpClicks: view.own.clicks,
+        availableCorpAgendaPoints: view.own.agendaPoints,
+        scoreReserve: { creditBreakdown: [], hardClickReserve: 0 },
+        maximumRunnerAccessSuccessProbability: { numerator: 1, denominator: 4 },
+      }),
+    ).toMatchObject({
+      knowledge: "unknown",
+      fundedProtection: false,
+      unknownReason:
+        change === "missing"
+          ? "missing_post_rez_run_quote"
+          : "post_rez_run_quote_drift",
     });
   },
 );
@@ -118,6 +114,11 @@ it.each(["g15-d301", "g31-d351"])(
   "restores the bound Wall answer before acquiring another one at %s",
   (id) => {
     const { state, scenario } = fixture(id);
+    expect(state.corp.hq).toHaveLength(5);
+    expect(state.runnerTurnRunHistory).toEqual({
+      current: [],
+      previous: id === "g15-d301" ? ["rd"] : [],
+    });
     const current = input(state, scenario);
     expect(
       current.playerView.servers
@@ -190,16 +191,119 @@ it.each(["g15-d301", "g31-d351"])(
       restored = resolved.state;
     }
     expect(restored.pendingChoice).toBeUndefined();
-    const afterRepair = input(restored, scenario);
-    const runDecision = chooseAiAction(afterRepair);
-    const run = afterRepair.legalActions.find(
-      (a) => a.actionId === runDecision.actionId,
-    )!;
-    expect(run.type).toBe("start_run");
-    expect(run.payload?.serverId).toBe("r1");
-    expect(
-      runDecision.decisionDebug!.planFirstDecision!.selectedPlan!.moduleId,
-    ).toBe("runner.contest_remote");
+    function nextContestHead() {
+      const current = input(restored, scenario);
+      const decision = chooseAiAction(current);
+      const action = current.legalActions.find(
+        (a) => a.actionId === decision.actionId,
+      )!;
+      expect(decision).toMatchObject({
+        fallbackUsed: false,
+        timeoutUsed: false,
+      });
+      const nextPlan = decision.decisionDebug!.planFirstDecision!;
+      expect(nextPlan.selectedPlan).toMatchObject({
+        moduleId: "runner.contest_remote",
+        target: { id: "r1" },
+      });
+      expect(nextPlan.rootPlanInstanceId).toBe(plan.rootPlanInstanceId);
+      expect(nextPlan.route).toMatchObject({
+        actionId: action.actionId,
+        stateVersion: restored.stateVersion,
+        planInstanceId: nextPlan.leafExecutorInstanceId,
+      });
+      return { action, decision };
+    }
+    function followNative(decision: ReturnType<typeof chooseAiAction>) {
+      const next = applyAction(restored, {
+        matchId: restored.matchId,
+        side: "runner",
+        actionId: decision.actionId!,
+        clientKnownStateVersion: restored.stateVersion,
+        ...(decision.selectedChoices
+          ? { selectedChoices: decision.selectedChoices }
+          : {}),
+      });
+      if (!next.ok) throw Error(JSON.stringify(next.error));
+      restored = next.state;
+    }
+
+    if (id === "g31-d351") {
+      // Current Front Money funds this same remote through repair, regular
+      // income, then its prepaid Run. No second Wall breaker is acquired.
+      const repair = nextContestHead();
+      expect(repair.action.type).toBe("repair_card");
+      expect(restored.cardInstances[repair.action.source]!.definitionId).toBe(
+        651,
+      );
+      const funding = repair.action.runnerIncomeRunPreparation!.routes.find(
+        (route) => route.targetServerId === "r1",
+      )!;
+      expect(funding).toMatchObject({
+        incomeSourceId: repair.action.source,
+        repairClicks: 1,
+        incomeClicks: 1,
+      });
+      const creditsBeforeRepair = restored.runner.credits;
+      followNative(repair.decision);
+      expect(
+        restored.cardInstances[repair.action.source]!.maintenance,
+      ).not.toBe(true);
+      expect(restored.runner.credits).toBe(
+        creditsBeforeRepair - funding.repairCredits,
+      );
+
+      const income = nextContestHead();
+      expect(income.action).toMatchObject({
+        type: "activated_card_ability",
+        source: repair.action.source,
+        payload: {
+          cardImplementationAbilityKey:
+            "abilities_activated_runner_main_gain_credits",
+        },
+      });
+      followNative(income.decision);
+      expect(restored.runner.credits).toBe(
+        creditsBeforeRepair - funding.repairCredits + funding.incomeCredits,
+      );
+
+      const prepaid = nextContestHead();
+      expect(prepaid.action).toMatchObject({
+        type: "activated_card_ability",
+        source: repair.action.source,
+        payload: {
+          serverId: "r1",
+          cardImplementationAbilityKey:
+            "abilities_activated_runner_main_gain_credits_make_run",
+        },
+      });
+      const quote = prepaid.action.runnerPrepaidRunQuote!;
+      expect(quote).toMatchObject({
+        actionId: prepaid.action.actionId,
+        stateVersion: restored.stateVersion,
+        targetServerId: "r1",
+        sourceCardInstanceId: repair.action.source,
+      });
+      followNative(prepaid.decision);
+      expect(restored.runner.credits).toBe(
+        quote.guaranteedNormalCreditsAfterStart,
+      );
+      expect(restored.runner.credits).toBe(funding.remainingCredits);
+      expect(restored.runner.clicks).toBe(0);
+    } else {
+      const run = nextContestHead();
+      expect(run.action.type).toBe("start_run");
+      expect(run.action.payload?.serverId).toBe("r1");
+      followNative(run.decision);
+    }
+    expect(restored.run?.attackedServerId).toBe("r1");
+    expect(validateGameState(restored).ok).toBe(true);
+    const replay = replayEvents(
+      state,
+      restored.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(restored));
   },
   30_000,
 );
@@ -232,6 +336,11 @@ it("converts a capacity-filling HQ agenda flood in the prepared remote instead o
   expect(action.payload).toMatchObject({ placement: "root", serverId: "r2" });
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(plan.selectedPlan!.moduleId).toBe("corp.score_agenda");
+  expect(
+    plan.selectedPlan!.evidenceCodes.some((code) =>
+      code.startsWith("corp_hq_capacity_score_conversion_attempt"),
+    ),
+  ).toBe(true);
   expect(plan.selectedStep!.stepId).toContain(":install_agenda");
   expect(plan.route).toMatchObject({
     actionId: action.actionId,
