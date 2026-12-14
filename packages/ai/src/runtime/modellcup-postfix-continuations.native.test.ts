@@ -1,16 +1,18 @@
 import { afterEach, expect, it } from "vitest";
 import {
   hashState,
-  createGame,
   applyAction,
-  applyRandomizedIceInstallSelection,
   getPlayerView,
   replayEvents,
 } from "@netgrid/engine";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { validateCurrentEncounterStrengthQuote } from "../corp/defense/current-encounter-strength-quote";
-import packet from "./test-fixtures/modellcup-encounter-packet-prefix.json";
+import {
+  encounterFixture,
+  corpDeck,
+} from "../../../../tests/maintenance-window/running-on-borrowed-time/fixture";
+import { encounterIce } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import type { AiSimulationConfig } from "../product-simulation";
 import { simulateAiGame } from "../product-simulation";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
@@ -65,67 +67,17 @@ it.each(fixtures)(
 );
 
 it("continues the controlled native encounter packet and executes its actual added stop", () => {
-  const c = packet.config as AiSimulationConfig;
-  let state = createGame({
-    matchId: c.matchId!,
-    seed: c.seed!,
-    agendaPointsToWin: 7,
-    runnerDeck: c.runnerDeck!,
-    corpDeck: c.corpDeck!,
-    runnerDeckMetadata: c.runnerDeckMetadata!,
-    corpDeckMetadata: c.corpDeckMetadata!,
-    controllers: {
-      runner: {
-        controllerId: "runner-ai",
-        side: "runner",
-        type: "ai",
-        displayName: "Runner KI",
-        difficulty: "hard",
-        profileId: "runner-ai-v0.9-hard",
-      },
-      corp: {
-        controllerId: "corp-ai",
-        side: "corp",
-        type: "ai",
-        displayName: "Corp KI",
-        difficulty: "hard",
-        profileId: "corp-ai-v0.9-hard",
-      },
-    },
-  });
-  const initialState = structuredClone(state);
-  for (const row of packet.prefix) {
-    const { kind, command } = row.application;
-    let result: ReturnType<typeof applyAction>;
-    if (kind === "direct")
-      result = applyAction(state, command as Parameters<typeof applyAction>[1]);
-    else {
-      expect(kind).toBe("engine_randomized_ice_install_selection");
-      const selection = applyRandomizedIceInstallSelection(
-        state,
-        command as unknown as Parameters<
-          typeof applyRandomizedIceInstallSelection
-        >[1],
-      );
-      if (!selection.ok) throw Error(JSON.stringify(selection.error));
-      expect(selection.receipt).toEqual(row.application.receipt);
-      result = selection;
-    }
-    if (!result.ok) throw Error(JSON.stringify(result.error));
-    state = result.state;
-  }
-  expect(
-    replayEvents(
-      initialState,
-      state.eventLog.slice(initialState.eventLog.length),
-    ),
-  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
+  // The archived Modellcup prefix embeds historical action quotes. The current
+  // regression binds the same conditional packet directly: one scored Running
+  // on Borrowed Time adds a stop when Mule takes its first wear counter.
+  const fixture = encounterFixture(1);
+  const state = encounterIce(fixture.state, "rd", 691);
   const input = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
     ownDeckSnapshot: {
-      deckSnapshotId: c.corpDeck!.id,
+      deckSnapshotId: corpDeck.id,
       side: "corp",
-      cards: c.corpDeck!.cards.map((x) => ({
+      cards: [...corpDeck.cards, { id: 702, quantity: 1 }].map((x) => ({
         cardId: x.id,
         quantity: x.quantity,
       })),
@@ -136,6 +88,9 @@ it("continues the controlled native encounter packet and executes its actual add
   );
   expect(q).toMatchObject({
     complete: true,
+    targetIceInstanceId: fixture.ice,
+    targetDefinitionId: 691,
+    targetServerId: "rd",
     beforeExchange: { hardEndTheRunSubroutineCount: 1 },
     afterExchange: { hardEndTheRunSubroutineCount: 2 },
   });
@@ -153,14 +108,14 @@ it("continues the controlled native encounter packet and executes its actual add
     selectedChoices: decision.selectedChoices!,
   });
   if (!result.ok) throw Error(JSON.stringify(result.error));
+  if (!q.complete) throw Error("Missing complete native encounter quote");
+  const actual = getPlayerView(result.state, "runner").run!.encounteredIce!
+    .effectiveRunQuote!;
+  expect(actual).toEqual(q.after);
   expect(
-    getPlayerView(
-      result.state,
-      "runner",
-    ).run!.encounteredIce!.effectiveRunQuote!.subroutines.filter(
-      (s) => s.type === "end_the_run",
-    ),
+    actual.subroutines.filter((s) => s.type === "end_the_run"),
   ).toHaveLength(2);
+  expect(result.state.cardInstances[fixture.ice]!.counters?.strain).toBe(1);
   expect(
     replayEvents(state, result.state.eventLog.slice(state.eventLog.length)),
   ).toMatchObject({ ok: true, actualFinalStateHash: hashState(result.state) });
