@@ -1838,6 +1838,8 @@
       "graceOver": "Kulanz vorbei"
     },
     "hosted": {
+      "sparePartsFor": "Ersatzteile für {host}",
+      "spareParts": "{count, plural, one {Ersatzteil} other {Ersatzteile}}",
       "runnerHost": "Runner-Host",
       "ariaLabel": "Auf {host} gehostete Programme",
       "badge": "Gehostet"

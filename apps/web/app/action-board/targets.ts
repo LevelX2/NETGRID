@@ -93,7 +93,7 @@ export function archivesRootInstallActionTargetDetail(
   return `${title}${location} → ${localizedServerDisplayLabel(serverId, locale)}`;
 }
 
-function sparePartMemoryTargetDetail(
+export function sparePartTargetDetail(
   view: PlayerView,
   action: LegalAction,
   presentations: PublicCardPresentationsById | undefined,
@@ -328,7 +328,7 @@ export function actionTargetDetail(
   label: string,
 ): string | null {
   return (
-    sparePartMemoryTargetDetail(view, action, cardPresentationsById, locale) ??
+    sparePartTargetDetail(view, action, cardPresentationsById, locale) ??
     traceSuccessResourceTargetDetail(
       view,
       action,

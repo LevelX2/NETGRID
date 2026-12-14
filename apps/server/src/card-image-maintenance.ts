@@ -9,6 +9,7 @@ import {
   CardImageStoreError,
   HttpsImageImportError,
   PRIVATE_CARD_IMAGE_PACK_PROFILES,
+  privateCardImagePackProfile,
   buildPrivateCardImagePack,
   buildPrivateCardImagePackZip,
   createCurrentCardImageMappingTemplate,
@@ -290,9 +291,7 @@ export class CardImageMaintenanceService {
     content: string;
   } {
     const profile =
-      profileId === "all"
-        ? undefined
-        : PRIVATE_CARD_IMAGE_PACK_PROFILES[profileId];
+      profileId === "all" ? undefined : privateCardImagePackProfile(profileId);
     return {
       fileName: `netgrid-card-images-${profileId}.csv`,
       content: createCurrentCardImageMappingTemplate(
@@ -487,7 +486,7 @@ export class CardImageMaintenanceService {
               packDirectory: packSource,
               ...importOptions,
             });
-      const profile = PRIVATE_CARD_IMAGE_PACK_PROFILES[result.profileId];
+      const profile = privateCardImagePackProfile(result.profileId);
       return {
         schemaVersion: "netgrid-card-image-pack-maintenance-report-v1",
         operation: job.kind === "pack_preview" ? "preview" : "import",
@@ -572,7 +571,7 @@ function validatePackJobInput(input: StartCardImagePackJobInput): void {
   if (input.kind === "pack_build") {
     if (
       !input.mapping.trim() ||
-      !(input.profileId in PRIVATE_CARD_IMAGE_PACK_PROFILES) ||
+      !Object.hasOwn(PRIVATE_CARD_IMAGE_PACK_PROFILES, input.profileId) ||
       !isPackTransport(input.outputFormat)
     )
       throw invalidJobInput();

@@ -1838,6 +1838,8 @@
       "graceOver": "Délai de grâce terminé"
     },
     "hosted": {
+      "sparePartsFor": "Pièces de rechange de {host}",
+      "spareParts": "{count, plural, one {Pièce de rechange} other {Pièces de rechange}}",
       "runnerHost": "Hôte Runner",
       "ariaLabel": "Programmes hébergés sur {host}",
       "badge": "Hébergé"

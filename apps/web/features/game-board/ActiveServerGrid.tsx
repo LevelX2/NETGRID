@@ -21,6 +21,7 @@ import { useLocale, useTranslations } from "use-intl/react";
 
 import type { BoardHighlight } from "../../app/action-cues";
 import {
+  attachedSpareParts,
   actionButtonLabel,
   actionConsumesClick,
   advancementCounterDisplay,
@@ -32,6 +33,7 @@ import {
   type ActionContext,
 } from "../../app/action-board-ui";
 import { IcePositionBadge } from "../cards/CardBadges";
+import { IceReserveGroup } from "./IceReserveGroup";
 import { CardView } from "../cards/CardView";
 import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
 import {
@@ -153,6 +155,7 @@ export function ActiveServerGrid({
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = normalizeActionPresentationLocale(useLocale());
   const cardActionLabel = useBoardCardActionLabel(view);
+  const spareParts = attachedSpareParts(view);
   const fitServers = useFittedRows("board");
   const fitOpponentHand = useFittedRows("zone");
   const opponentHandStyle = useZoneCardStyle(zoneCardsStyle);
@@ -388,7 +391,19 @@ export function ActiveServerGrid({
                         : {})}
                     />
                   );
-                  if (lane.kind !== "ice") return cardView;
+                  if (lane.kind !== "ice")
+                    return (
+                      <IceReserveGroup
+                        key={card.instanceId}
+                        source={card}
+                        parts={spareParts}
+                        enrichCard={enrichCard}
+                        displayMode={cardDisplayMode}
+                        onFocus={onFocus}
+                      >
+                        {cardView}
+                      </IceReserveGroup>
+                    );
                   return (
                     <div
                       key={card.instanceId}

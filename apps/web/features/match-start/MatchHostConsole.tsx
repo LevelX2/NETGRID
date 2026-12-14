@@ -93,6 +93,7 @@ export function MatchHostConsole({
   preferencesLoading,
   preferencesLoadFailed,
   seed,
+  canStartAiTrace,
   aiTraceStartMode,
   aiDeckPolicy,
   secondaryDeckSlots,
@@ -174,6 +175,7 @@ export function MatchHostConsole({
   preferencesLoading: boolean;
   preferencesLoadFailed: boolean;
   seed: string;
+  canStartAiTrace: boolean;
   aiTraceStartMode: AiTraceStartMode;
   aiDeckPolicy: AiDeckPolicy;
   secondaryDeckSlots: Record<"runner" | "corp", DeckSlotSelection>;
@@ -488,6 +490,7 @@ export function MatchHostConsole({
         playerClockMinutes={playerClockMinutes}
         playerClockGraceSeconds={playerClockGraceSeconds}
         seed={seed}
+        canStartAiTrace={canStartAiTrace}
         aiTraceStartMode={aiTraceStartMode}
         testSetupMode={testSetupMode}
         runnerDifficulty={runnerDifficulty}

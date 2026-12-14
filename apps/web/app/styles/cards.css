@@ -1334,6 +1334,7 @@
   overflow-wrap: anywhere;
 }
 
+.cardActionButton[data-spare-part] .actionButtonLabel,
 .cardActionButton[data-install-payment] .actionButtonLabel {
   display: block;
   overflow-wrap: anywhere;

@@ -57,8 +57,7 @@ export default function CardImageMaintenancePage() {
   const [pack, setPack] = useState("");
   const [packConflictMode, setPackConflictMode] =
     useState<CardImageConflictMode>("fail");
-  const [buildProfile, setBuildProfile] =
-    useState<CardImageProfileId>("originalset");
+  const [buildProfile, setBuildProfile] = useState<CardImageProfileId>("");
   const [replaceBuild, setReplaceBuild] = useState(false);
   const [buildFormat, setBuildFormat] =
     useState<CardImagePackTransport>("directory");
@@ -96,6 +95,11 @@ export default function CardImageMaintenancePage() {
         "Bild-Inbox konnte nicht geladen werden.",
       );
       setInventory(inventoryPayload);
+      setBuildProfile((previous) =>
+        inventoryPayload.sets.some((set) => set.profileId === previous)
+          ? previous
+          : (inventoryPayload.sets[0]?.profileId ?? ""),
+      );
       setInbox(inboxPayload);
       setMapping((current) =>
         current &&
@@ -388,7 +392,7 @@ export default function CardImageMaintenancePage() {
         <section style={metricGrid} aria-label={t("m015")}>
           {(inventory?.sets ?? []).map((set) => (
             <article key={set.profileId} style={metric}>
-              <span style={metricLabel}>{profileLabel(set.profileId)}</span>
+              <span style={metricLabel}>{set.displayName}</span>
               <strong style={metricValue}>
                 {set.bound} / {set.total}
               </strong>
@@ -479,19 +483,20 @@ export default function CardImageMaintenancePage() {
                   }}
                 />
               </label>
-              {(["all", "originalset", "proteus", "classic"] as const).map(
-                (profile) => (
-                  <button
-                    key={profile}
-                    type="button"
-                    style={button}
-                    onClick={() => void downloadTemplate(profile)}
-                  >
-                    <Download size={15} />
-                    {profile === "all" ? t("m022") : profileLabel(profile)}
-                  </button>
-                ),
-              )}
+              {[
+                { profileId: "all", displayName: t("m022") },
+                ...(inventory?.sets ?? []),
+              ].map(({ profileId: profile, displayName }) => (
+                <button
+                  key={profile}
+                  type="button"
+                  style={button}
+                  onClick={() => void downloadTemplate(profile)}
+                >
+                  <Download size={15} />
+                  {displayName}
+                </button>
+              ))}
             </div>
           </div>
           <div style={formGrid}>
@@ -732,9 +737,11 @@ export default function CardImageMaintenancePage() {
                 setBuildProfile(event.target.value as CardImageProfileId)
               }
             >
-              <option value="originalset">{t("m052")}</option>
-              <option value="proteus">{t("m053")}</option>
-              <option value="classic">{t("m054")}</option>
+              {inventory?.sets.map(({ profileId, displayName }) => (
+                <option key={profileId} value={profileId}>
+                  {displayName}
+                </option>
+              ))}
             </select>
           </Field>
           <Field label={t("m055")}>
@@ -776,7 +783,7 @@ export default function CardImageMaintenancePage() {
           <button
             type="button"
             style={primaryButton}
-            disabled={!mapping || activeJob}
+            disabled={!mapping || !buildProfile || activeJob}
             onClick={() =>
               void startJob(
                 "/api/storage/maintenance/card-images/packs/build",
@@ -1013,12 +1020,6 @@ async function responseError(
 
 function errorMessage(_error: unknown, fallback: string): string {
   return fallback;
-}
-
-function profileLabel(profile: CardImageProfileId): string {
-  if (profile === "originalset") return "Originalset";
-  if (profile === "proteus") return "Proteus";
-  return "Classic";
 }
 
 const pageShell: CSSProperties = { color: "var(--text)" };

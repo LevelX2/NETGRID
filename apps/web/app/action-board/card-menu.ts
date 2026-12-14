@@ -28,6 +28,7 @@ import {
 import { postPassActionButtonLabel } from "./post-pass";
 import {
   actionTargetDetail,
+  sparePartTargetDetail,
   archivesRootInstallActionTargetDetail,
   operationIceRezActionLabel,
 } from "./targets";
@@ -52,16 +53,28 @@ import {
 import { stealCostPaymentLabel } from "./access";
 import { normalAdvancePresentationActions } from "../normal-advance-actions";
 
+export type CardMenuLabel = InstallMenuLabel | "sparePart";
+
 export function boardCardActionLabel(
   view: PlayerView,
   action: LegalAction,
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
-  installLabel: InstallMenuLabel = "full",
+  menuLabel: CardMenuLabel = "full",
 ): string {
+  if (menuLabel === "sparePart") {
+    const target = sparePartTargetDetail(
+      view,
+      action,
+      cardPresentationsById,
+      locale,
+    );
+    if (!target) throw Error("spare_part_menu_target_missing");
+    return target;
+  }
   if (hasInstallPayment(action))
     return installPaymentLabels(view, action, cardPresentationsById, locale)[
-      installLabel
+      menuLabel
     ];
   const reserve = iceReservePreparationActionLabel(
     action,

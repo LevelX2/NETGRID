@@ -467,12 +467,19 @@ export async function fetchPreparedAiDecisionDebug(
   return result.prepared;
 }
 
-export async function postJson<T>(path: string, body: unknown): Promise<T> {
+export async function postJson<T>(
+  path: string,
+  body: unknown,
+  csrfToken?: string,
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${configuredServerHttp()}${path}`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(csrfToken ? { "x-netgrid-csrf": csrfToken } : {}),
+      },
       credentials: "include",
       body: JSON.stringify(body),
     });

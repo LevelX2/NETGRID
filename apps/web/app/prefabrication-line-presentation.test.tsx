@@ -145,14 +145,17 @@ it.each(["de", "en", "fr"] as const)(
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
           );
-          if (snapshot === opened)
-            expect(text).toMatch(/wählt|chooses|choisit/);
-          if (snapshot !== opened)
-            expect(text).toMatch(
-              /bezahlt 1 Credit|pays 1 credit|paie 1 crédit/,
-            );
-          if (snapshot === done)
-            expect(text).toMatch(/verzichtet|declines|renonce/);
+          expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
+          expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
+          if (snapshot !== done) expect(text).toMatch(/wählt|chooses|choisit/);
+          if (snapshot !== opened) {
+            expect(text).toContain("+2");
+            expect(text).toMatch(/2 Credits|2 credits|2 crédits/);
+          }
+          if (snapshot === done) {
+            expect(text).not.toMatch(/wählt|chooses|choisit/);
+            expect(text).toMatch(/verzichtet|Declined|refusés/);
+          }
           expect(html).not.toContain(f.target);
         }
     }
