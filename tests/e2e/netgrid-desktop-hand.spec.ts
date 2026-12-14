@@ -271,7 +271,9 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
           const [bars, setBars] = useState(true);
           const [mode, setMode] = useState("docked");
           const [rows, setRows] = useState(2);
-          const [wide, setWide] = useState(false);
+          const [handWidth, setHandWidth] = useState(0);
+          const [notice, setNotice] = useState(true);
+          const [sticky, setSticky] = useState(true);
           const [hold, setHold] = useState(false);
           const controls = <PlayerWindowControls hold={hold} onHold={setHold} phoneBoard={false} mode={mode} onMode={setMode} />;
           const actions = <section className="section"><div className="actions">
@@ -282,22 +284,25 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
             )}
           </div></section>;
           return <IntlProvider locale="de" messages={messages} timeZone="UTC">
-            <main className="app activeMatch">
+            <main className={sticky ? "app activeMatch" : "app activeMatch topbarStickyDisabled"}>
               <ActiveMatchChrome topbarHeight={50}>
                 <div style={{height:50}}>
                   <button onClick={()=>setRows(5)}>Mehr</button>
                   <button onClick={()=>setRows(40)}>Lang</button>
                   <button onClick={()=>setBars(!bars)}>Leisten</button>
                   <button onClick={()=>setRows(0)}>Run</button>
-                  <button onClick={()=>setWide(!wide)}>Handbreite</button>
+                  <button onClick={()=>setHandWidth(handWidth === 1100 ? 350 : 1100)}>Handbreite</button>
+                  <button onClick={()=>setNotice(!notice)}>Hinweis</button>
+                  <button onClick={()=>setSticky(!sticky)}>Kopfzeile</button>
                 </div>
               </ActiveMatchChrome>
+              {notice && <div className="matchNotice" role="status">Über die Starthand entscheiden</div>}
               <GameScreen chronicleWidth="wide" playerBars={bars} inlineRun={mode==="docked"}
                 playerPanel={<PlayerPanel view={view} title="Du" showResourceStats={false} scoreAreaCards={[]} windowControls={controls} />}
                 runWindow={!rows && <RunTimelineOverlay inline view={view} legalActions={[]} runActions={[]} cardDetailsById={{}} />}
                 actions={rows && mode==="docked" ? actions : null}
-                desktopHand={<DesktopHand side="corp" count={1} limit={5} status={bars && controls}>
-                  <div style={{height:155,width:wide?1100:350}} />
+                desktopHand={<DesktopHand side="corp" count={1} limit={5} statusOnly={!handWidth} status={bars && controls}>
+                  <div style={{height:155,width:handWidth}} />
                 </DesktopHand>}>
                 <div style={{height:1700}} />
               </GameScreen>
@@ -318,7 +323,10 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
   });
   await page.setViewportSize(desktop);
   await page.route("https://netgrid.test/", (route) =>
-    route.fulfill({ contentType: "text/html", body: '<div id="root"></div>' }),
+    route.fulfill({
+      contentType: "text/html",
+      body: '<!doctype html><div id="root"></div>',
+    }),
   );
   await page.goto("https://netgrid.test/");
   await page.addStyleTag({ content: stylesheet });
@@ -332,6 +340,25 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const bottom = () => dock.evaluate((el) => el.getBoundingClientRect().bottom);
+  const checkDockWhileScrolling = async (edge = ".handValues") => {
+    const end = await page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight,
+    );
+    expect(end).toBeGreaterThan(400);
+    for (const y of [0, 15, 400, end, 15, 0]) {
+      const position = await dock.evaluate(
+        async (el, { y, edge }) => {
+          window.scrollTo(0, y);
+          await new Promise(requestAnimationFrame);
+          const { top } = document.querySelector(edge)!.getBoundingClientRect();
+          const gap = top - el.getBoundingClientRect().bottom;
+          return { y: window.scrollY, gap: Math.round(gap) };
+        },
+        { y, edge },
+      );
+      expect(position).toEqual({ y, gap: 10 });
+    }
+  };
   await expect(
     page.locator(".handValues .actionPanelModeToggle"),
   ).toBeVisible();
@@ -352,19 +379,30 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
   );
   await toggle.press("Enter");
   await expect(dock).toBeVisible();
+  await checkDockWhileScrolling();
+  await page.setViewportSize({ width: 1181, height: 560 });
+  await button("Kopfzeile").click();
+  await checkDockWhileScrolling();
+  await button("Kopfzeile").click();
+  await page.setViewportSize(desktop);
   const start = (await dock.boundingBox())!;
-  const footer = (await page.locator(".handValues").boundingBox())!;
-  expect(footer.y - (await bottom())).toBeGreaterThanOrEqual(0);
-  expect(footer.y - (await bottom())).toBeLessThan(16);
+  await button("Hinweis").click();
+  await expect(page.locator(".matchNotice")).toHaveCount(0);
+  await checkDockWhileScrolling();
   await button("Mehr").click();
   expect((await dock.boundingBox())!.y).toBeLessThan(start.y);
   expect(await bottom()).toBeCloseTo(start.y + start.height, 0);
   await button("Handbreite").click();
-  await expect
-    .poll(bottom)
-    .toBeLessThan((await page.locator(".desktopHandCards").boundingBox())!.y);
+  await checkDockWhileScrolling(".desktopHandCards");
   await button("Handbreite").click();
   await button("Lang").click();
+  await button("Hinweis").click();
+  const notice = (await page.locator(".matchNotice").boundingBox())!;
+  const board = (await page.getByTestId("active-board").boundingBox())!;
+  const long = (await dock.boundingBox())!;
+  expect(long.y).toBeGreaterThanOrEqual(notice.y + notice.height);
+  expect(long.x + long.width).toBeLessThan(board.x);
+  await checkDockWhileScrolling();
   await expect
     .poll(() => dock.evaluate((el) => el.scrollHeight > el.clientHeight))
     .toBe(true);
@@ -394,8 +432,8 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
   await expect(tip).toBeHidden();
   await button("Run").click();
   await expect(dock.getByTestId("run-timeline")).toBeVisible();
+  await checkDockWhileScrolling();
   await page.evaluate(() => window.scrollTo(0, 400));
-  expect(footer.y - (await bottom())).toBeCloseTo(10, 0);
   await button("Leisten").click();
   await expect(
     page.locator(".sideStatusPanel .actionPanelModeToggle"),
