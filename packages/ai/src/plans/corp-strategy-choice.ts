@@ -19,6 +19,7 @@ type Frozen<T> = T extends object
 export type CorpStrategicContext = {
   deck: ReturnType<typeof corpOfferDeck>;
   position: CorpPositionFeatures;
+  pointsToWin: number;
   tools: {
     goal: CorpOfferGoal;
     groups: { name: string; inDeck: number; inHand: number }[];
@@ -37,7 +38,7 @@ export type CorpStrategicContext = {
 };
 
 export type CorpStrategicInput = Frozen<{
-  schema: "corp-strategy-options-v1";
+  schema: "corp-strategy-options-v2";
   context: CorpStrategicContext;
   alternatives: CorpStrategicOffer[];
 }>;
@@ -149,6 +150,7 @@ export function compareCorpStrategies(
     input.side !== "corp" ||
     input.playerView.timingPoint !== "corp_action.main" ||
     input.playerView.pendingChoice ||
+    request.context.pointsToWin !== input.playerView.agendaPointsToWin ||
     request.context.position.turnSerial !== input.playerView.turnSerial ||
     request.context.position.corpCredits !== input.playerView.own.credits ||
     request.context.position.clicks !== input.playerView.own.clicks
@@ -247,7 +249,7 @@ export function compareCorpStrategies(
         ? "single_purpose"
         : null);
   const facts: CorpStrategicInput = {
-    schema: "corp-strategy-options-v1",
+    schema: "corp-strategy-options-v2",
     context: request.context,
     alternatives: entries.map((x) => x.option),
   };

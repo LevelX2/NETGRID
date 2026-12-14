@@ -18,6 +18,11 @@ export type {
   CorpStrategicEvaluator,
   CorpStrategyExperiment,
 } from "./plans/corp-strategy-choice";
+export {
+  evaluateDeterministicCorpStrategy,
+  explainCorpStrategy,
+  CORP_STRATEGY_RULE,
+} from "./plans/corp-strategy-evaluation";
 export type { CorpStrategicOffer } from "./plans/corp-strategic-offers";
 export type { CorpStrategyBatch } from "./simulation/corp-strategy-recorder";
 export type { CorpPlanOffer } from "./simulation/corp-plan-offer-contract";

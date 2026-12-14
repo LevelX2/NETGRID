@@ -8,6 +8,7 @@ import type {
   TurnRemainderSearchOffer,
 } from "./turn-remainder-search";
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
+import { readCorpProtectionHorizon } from "./corp-protection-horizon";
 import { readScoreInstallTiming } from "./corp-score-install-timing";
 
 // A task and its provider are independent axes. A money click can advance a
@@ -153,6 +154,23 @@ function details(
     score?.fundingMilestone?.deadline ??
     (order?.kind === "score" ? order.deadline : null);
   const route = punish?.routeContract;
+  const timing = score && readScoreInstallTiming(input, score);
+  const direct =
+    !!timing && timing.install === id && h.moduleId === "corp.score_agenda";
+  const protectedEntry =
+    defense?.kind === "score_protection_install" &&
+    projection?.funded &&
+    projection.preservesReserves &&
+    projection.effect === "satisfied" &&
+    known?.fundedProtection &&
+    known.protection.protectsScore &&
+    known.protection.runnerAccessSuccessProbability.numerator === 0;
+  // Only an exact, matched installation earns a projection beyond this click.
+  // Staging, payment and draw must wait for another actual observation.
+  const response =
+    score && (direct || protectedEntry)
+      ? readCorpProtectionHorizon(input, score, !direct)
+      : null;
   return {
     target,
     facts: {
@@ -163,7 +181,16 @@ function details(
             closeout: score.sameTurnCloseout,
             advances: score.conversion?.remainingAdvancementClicks ?? null,
             credits: score.conversion?.remainingScoreCredits ?? null,
-            timing: readScoreInstallTiming(input, score)?.timing ?? null,
+            timing: timing?.timing ?? null,
+            response,
+            direct,
+            afterDefense:
+              protectedEntry && projection
+                ? {
+                    clicks: projection.clicksAfterDefense,
+                    credits: projection.creditsAfterDefense,
+                  }
+                : null,
             deadline,
             pressure: score.deadlinePressure ?? null,
             runnerMatchPoint: score.conversion?.runnerStealIsMatchpoint ?? null,
@@ -192,6 +219,7 @@ function details(
       protection: known
         ? {
             funded: known.fundedProtection,
+            protectsScore: known.protection.protectsScore,
             rez: known.totalSelectedRezCost,
             requiredCredits: known.totalScoreReserveCredits,
             requiredClicks: known.hardClickReserve,

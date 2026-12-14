@@ -144,7 +144,7 @@ describe("Corp strategic offer comparison before commitment", () => {
       ])
         expect(json).not.toContain(id);
     }
-    expect(JSON.stringify(tied.game)).not.toContain("corp-strategy-options-v1");
+    expect(JSON.stringify(tied.game)).not.toContain("corp-strategy-options-v2");
     const valid = request.alternatives.map(() => 0);
     for (const bad of [
       valid.slice(1),
