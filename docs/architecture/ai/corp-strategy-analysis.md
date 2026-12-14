@@ -7,8 +7,8 @@ Erstanalyse `80461bccc835ebea5db96f9c7d5b5564bb936716` · Versuche 2e `a0c54347c
 [gemeinsame Planwahl](corp-plan-decisions.md#gemeinsames-angebot-vor-der-bindung)
 führt die Beiträge der zehn Module im Simulator zusammen. Die
 [Auswertung der 40 Starts](learned-evaluation.md#ergebnis-des-ersten-großen-schritts)
-und der [nächste große Schritt](learned-evaluation.md#auftrag-für-den-zweiten-großen-schritt)
-führen die weitere Arbeit. Die folgenden Einzelbefunde beziehen sich
+und der [freie Vergleich der deterministischen Regel](learned-evaluation.md#ergebnis-des-zweiten-großen-schritts)
+bestimmen die Referenz für Trainingspaare. Die folgenden Einzelbefunde beziehen sich
 jeweils auf den untersuchten Stand.
 
 **Ausgangsfrage.** Zuerst untersuchen, wofür die Corp ihre nächsten knappen

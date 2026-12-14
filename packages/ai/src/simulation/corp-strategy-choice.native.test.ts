@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { runnerRetryBudget } from "../plans/corp-protection-horizon";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { RUNTIME_CARDS } from "../ai-hints";
 import {
@@ -9,6 +10,8 @@ import { CORP_TURN_PLANNING_MODULE_COVERAGE } from "../plans/corp-turn-planning-
 import { evaluateStrategicAlternatives } from "../plans/corp-strategy-choice";
 import {
   simulateAiGame,
+  evaluateDeterministicCorpStrategy,
+  explainCorpStrategy,
   type CorpStrategicInput,
   type CorpStrategyBatch,
   type CorpStrategyExperiment,
@@ -49,10 +52,12 @@ function run(
   experiment?: CorpStrategyExperiment,
   initial: string = seed,
   deckSnapshots = setup.deckSnapshots,
+  maxActions: number = setup.maxActions,
 ) {
   const batches: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
     ...setup,
+    maxActions,
     deckSnapshots,
     seed: initial,
     simulationRngSeed: initial + ":sim-rng",
@@ -164,6 +169,198 @@ describe("Corp strategic offer comparison before commitment", () => {
       ),
     ).toThrow("corp_strategy:absent_competition");
   });
+  it("explains the cost of a repeat run and prices only an attainable protected window", () => {
+    const calls: CorpStrategicInput[] = [];
+    run({
+      mode: "evaluate",
+      evaluate(x) {
+        calls.push(x);
+        return evaluateDeterministicCorpStrategy(x);
+      },
+    });
+    const input = calls[0]!,
+      offers = input.alternatives;
+    expect(input.context.pointsToWin).toBe(7);
+    const i = offers.findIndex(
+      (o) =>
+        o.score?.afterDefense !== null &&
+        o.score?.response?.scope === "repeat_open",
+    );
+    expect(i).toBeGreaterThanOrEqual(0);
+    const assessment = explainCorpStrategy(input);
+    const threatened = assessment[i]!;
+    expect(threatened.components.exposure).toBeLessThan(0);
+    expect(threatened.components.timing).toBe(0);
+    expect(threatened.value).toBeLessThan(
+      Math.max(...assessment.map((x) => x.value)),
+    );
+    const limited = {
+      ...input,
+      alternatives: offers.map((o, j) =>
+        j !== i
+          ? o
+          : {
+              ...o,
+              score: {
+                ...o.score!,
+                response: {
+                  scope: "single_attempt_at_most" as const,
+                  basicClicks: 1,
+                  afterStop: runnerRetryBudget(
+                    0,
+                    input.context.position.runnerCredits,
+                    [],
+                  ),
+                  publicPreparations: 0,
+                  unseenInstallPossible: false,
+                },
+              },
+            },
+      ),
+    };
+    const safe = explainCorpStrategy(limited);
+    expect(safe[i]!.components.exposure).toBe(0);
+    expect(safe[i]!.components.timing).toBeGreaterThan(0);
+    expect(safe[i]!.value).toBe(Math.max(...safe.map((x) => x.value)));
+    const q = offers[i]!.protection!,
+      timing = offers[i]!.score!.timing!;
+    const lastChance =
+      timing.agendaClicks +
+      q.requiredClicks +
+      Math.max(0, timing.advancesRequired - timing.guaranteedNext);
+    const expiring = explainCorpStrategy({
+      ...limited,
+      alternatives: limited.alternatives.map((o, j) =>
+        j !== i
+          ? o
+          : {
+              ...o,
+              score: {
+                ...o.score!,
+                afterDefense: { ...o.score!.afterDefense!, clicks: lastChance },
+              },
+            },
+      ),
+    });
+    expect(expiring[i]!.components.opportunity).toBe(0);
+    for (const [j, o] of offers.entries()) {
+      if (o.role !== "economy") continue;
+      expect(expiring[j]!.components.opportunity).toBeLessThan(0);
+      expect(assessment[j]!.components.opportunity).toBe(0);
+    }
+    const emptyHand = explainCorpStrategy({
+      ...input,
+      context: {
+        ...input.context,
+        tools: input.context.tools.map((t) => ({
+          ...t,
+          groups: t.groups.map((g) => ({ ...g, inHand: 0 })),
+        })),
+      },
+    });
+    expect(emptyHand[i]!.components.deck).toBeLessThan(
+      threatened.components.deck,
+    );
+    expect(emptyHand[i]!.components.timing).toBe(threatened.components.timing);
+    expect(() =>
+      explainCorpStrategy({
+        ...input,
+        alternatives: offers.map((o, j) =>
+          j !== i
+            ? o
+            : {
+                ...o,
+                protection: { ...q, access: { ...q.access, denominator: 0 } },
+              },
+        ),
+      }),
+    ).toThrow("corp_strategy:access_risk");
+    const unfunded = {
+      ...limited,
+      alternatives: limited.alternatives.map((o, j) =>
+        j !== i
+          ? o
+          : {
+              ...o,
+              score: {
+                ...o.score!,
+                afterDefense: { ...o.score!.afterDefense!, credits: 0 },
+              },
+            },
+      ),
+    };
+    expect(explainCorpStrategy(unfunded)[i]!.components.timing).toBe(0);
+    expect(
+      evaluateDeterministicCorpStrategy({
+        ...input,
+        alternatives: [...offers].reverse(),
+      }),
+    ).toEqual(assessment.map((x) => x.value).reverse());
+    for (const row of assessment)
+      expect(row.value).toBe(
+        Object.values(row.components).reduce((a, b) => a + b, 0),
+      );
+    expect(() =>
+      explainCorpStrategy({
+        ...input,
+        context: { ...input.context, pointsToWin: 0 },
+      }),
+    ).toThrow("corp_strategy:invalid_input");
+  }, 120000);
+  it("switches the actual installation with public central pressure and keeps the reference prefix", () => {
+    const start = "361c206a7c4ce8774ff41d4e58cffe92";
+    const decks = {
+      corp: deck("standard_corp_trq25_p3r_1"),
+      runner: deck("standard_runner_ice_destruction_runner"),
+    };
+    const base = run({ mode: "observe" }, start, decks, 24);
+    const calls: CorpStrategicInput[] = [];
+    const result = run(
+      {
+        mode: "evaluate",
+        evaluate(x) {
+          calls.push(x);
+          return evaluateDeterministicCorpStrategy(x);
+        },
+      },
+      start,
+      decks,
+      24,
+    );
+    const choice = result.choices.find((c) => c.index === 19)!;
+    const binding = choice.bindings[choice.selected]!;
+    expect(result.game.actionSequence.slice(0, 19)).toEqual(
+      base.game.actionSequence.slice(0, 19),
+    );
+    expect(choice.options[choice.reference]!.site).toBe("hq");
+    expect(choice.options[choice.selected]!.site).toBe("rd");
+    expect(binding.action).not.toBe(choice.bindings[choice.reference]!.action);
+    expect(
+      result.batch.study.agendaWindows.find((w) => w.actionIndex === 19),
+    ).toMatchObject({
+      actionId: binding.action,
+      actionType: "install_card",
+      resolution: {
+        kind: "plan",
+        candidateId: binding.candidate,
+        planId: binding.plan,
+        stateVersion: choice.version,
+      },
+    });
+    const x = calls.find((item) =>
+      item.alternatives.some((o) => o.role === "hand"),
+    )!;
+    expect(evaluateDeterministicCorpStrategy(x)).toEqual(choice.values);
+    const inverse = {
+      ...x,
+      context: {
+        ...x.context,
+        position: { ...x.context.position, hqPressure: 1, rdPressure: 0 },
+      },
+    };
+    const values = evaluateDeterministicCorpStrategy(inverse);
+    expect(values[choice.reference]).toBeGreaterThan(values[choice.selected]!);
+  }, 120000);
   it("hands the selected score protection to the actual executor before the next free choice", () => {
     const { batch, choices } = run({
       mode: "evaluate",

@@ -47,7 +47,7 @@ Messung strategischer Alternativen.
 ### Was die Bewertung sieht
 
 Die [Eingabe](../../../packages/ai/src/plans/corp-strategy-choice.ts)
-`corp-strategy-options-v1` umfasst die eigene automatische Deckvorbereitung,
+`corp-strategy-options-v2` umfasst die Sieggrenze, eigene automatische Deckvorbereitung,
 verfügbare Werkzeuge auf der Hand, geprüfte Vorgaben, gegebenenfalls
 die validierte externe Hypothese, aktuelle Absicht und Reserve sowie
 die Corp-Sicht auf die Stellung. Druck auf HQ, F&E und Außenforts,
@@ -63,6 +63,44 @@ Angebotsmerkmalen. Die Kennungen der Aktionen, Karten, Pläne und die
 bisherige Wahl bleiben im lokalen Nachweis. Die Bewertung erhält eine
 unveränderliche Kopie und liefert genau einen endlichen Wert je Option.
 Bei Gleichstand mit der bisherigen Wahl bleibt diese erhalten.
+
+### Deterministische Bewertung im Simulator
+
+Die [Regel](../../../packages/ai/src/plans/corp-strategy-evaluation.ts)
+`corp-strategy-deterministic-v1` arbeitet auf den unveränderlichen
+Alternativen. `evaluateDeterministicCorpStrategy` liefert die Werte.
+`explainCorpStrategy` zerlegt dieselbe Rechnung pro Angebot in acht
+Beiträge. Die Summe ist ein relativer Vergleichswert innerhalb dieser
+Entscheidung. Sie ist keine geschätzte Gewinnwahrscheinlichkeit.
+
+| Beitrag | Maßstab |
+| --- | --- |
+| Fortschritt | Tatsächliche Aufgabe, erreichbare Punkte, Sieggrenze und mögliche weitere Verwendung im Zug |
+| Zeit | Verbleibende Entwicklungen, Frist und Spielraum im belegten Wertungsfenster |
+| Verteidigung | Gefahr für das Ziel aus der Corp-Sicht, finanzierter Schutz nach dem Rez, gefährdete Agenden in HQ |
+| Risiko | Zugangschance, mögliche Niederlage und weiterer Angriff nach dem ersten Stopp |
+| Finanzierung | Sicherer Ertrag, offener Betrag und Schließen eines konkreten Bedarfs für Wertung, Abwehr oder Operation |
+| Ressourcen | Zusätzliche Lücke zur Reserve, weitere Klicks und abgegebene Agendapunkte |
+| Deck | Automatisch erkannte Wege und Handwerkzeuge, geprüfte Präferenzen und optional bestätigte externe Hinweise |
+| Entgangene Alternative | Einmaliger Abschlag, falls der erste Klick ein enges Zeitfenster verdrängt und die Vorschau keine entsprechende Folgeaufgabe enthält |
+
+Die [Aufbereitung der Angebote](../../../packages/ai/src/plans/corp-strategic-offers.ts)
+unterscheidet den direkten Einbau einer Agenda von der Vorbereitung
+durch ein anderes Modul. Nur ein genau zugeordneter, durchfinanzierter
+Schutz mit erhaltener Reserve und belegtem Stopp liefert die verbleibenden
+Klicks und Credits nach dem ICE-Einbau. Ein weiterer möglicher Run begrenzt
+den Schutzbonus. Eine unbekannte Folge bleibt offen. Der Abgleich einer
+Folgeaufgabe nach ihrer Rolle ist gröber als eine gesicherte Fortsetzung
+desselben konkreten Auftrags. Druck beschreibt das bisher beobachtete
+Verhalten des Runners und keine Kenntnis seiner Hand.
+
+Für den [freien Vergleich](learned-evaluation.md#ergebnis-des-zweiten-großen-schritts)
+wird `corpStrategyExperiment` mit `mode: "evaluate"` und
+`evaluate: evaluateDeterministicCorpStrategy` ohne einzelnen
+Aktionsindex zusammen mit dem privaten Empfänger gesetzt. Die
+Referenz nutzt `mode: "observe"`. Beide durchlaufen dieselbe Planung.
+Die lokale Auswertung trennt neue Aufträge, tatsächlich andere Befehle
+und geänderte Sieger.
 
 ### Versuch und Nachweis
 

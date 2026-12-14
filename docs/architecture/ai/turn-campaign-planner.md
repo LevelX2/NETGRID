@@ -1301,6 +1301,9 @@ bindet sie vor dem ersten Schritt. Es gibt keine zweite Auswahl im
 Fachmodul. Beim nächsten echten Zustand werden Bindung und neue
 Pflichten wieder geprüft. Die [Abnahme](learned-evaluation.md#versuchsplan-für-die-gemeinsame-planwahl)
 trennt Beobachtung, kontrollierten Wechsel und spätere Spielstärke.
+Die [deterministische Bewertung](corp-plan-decisions.md#deterministische-bewertung-im-simulator)
+ist als Versuch an genau dieser freien Wahl angeschlossen. Die Ermittlung
+der Prioritäten und die Fortsetzungsprüfung bleiben beim bisherigen Planer.
 
 ### 3.2 Versioniertes Bewertungsregister
 

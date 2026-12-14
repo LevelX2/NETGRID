@@ -1,14 +1,14 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 15.12.2026 · Gemeinsame Planwahl im Simulator geprüft · Noch kein Modell im Spielbetrieb
+Stand 15.12.2026 · Deterministische Bewertung geprüft · Bisherige Corp bleibt Referenz
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
-klassische KI mögliche Spielweisen aus dem eigenen Deck ableiten. Zuerst
-entwickeln und prüfen wir eine deterministische Bewertung konkurrierender
-Vorhaben. Später messen wir an derselben Stelle den Zusatznutzen einer
-gelernten oder kombinierten Bewertung. Die klassische Planung führt die
-Entscheidung aus. Die [Analyse der heutigen
+klassische KI mögliche Spielweisen aus dem eigenen Deck ableiten.
+Der erste freie Vergleich prüft die deterministische Bewertung
+konkurrierender Vorhaben. Später messen wir an derselben Stelle den
+Zusatznutzen einer gelernten oder kombinierten Bewertung. Die klassische
+Planung führt die Entscheidung aus. Die [Analyse der heutigen
 Corp-KI](corp-strategy-analysis.md) trennt vorhandene Fähigkeiten und
 vorgeschlagene Erweiterungen.
 
@@ -21,8 +21,10 @@ Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 
 ## Fünf große Entwicklungsschritte
 
-Schritt 1 ist [abgeschlossen](#ergebnis-des-ersten-großen-schritts).
-Als Nächstes folgt die [deterministische Bewertung](#auftrag-für-den-zweiten-großen-schritt). Die bisherigen
+[Gemeinsame Planwahl](#ergebnis-des-ersten-großen-schritts) und
+[deterministische Bewertung](#ergebnis-des-zweiten-großen-schritts)
+sind abgeschlossen. Als Nächstes folgen [Trainingsbeispiele](#3-trainingsdaten)
+aus unterschiedlichen Fortsetzungen derselben Lage. Die bisherigen
 Phasennummern dienen als Verweise auf Versuchsaufbau und Befunde.
 Die Detailuntersuchung 2f ist damit abgeschlossen. Ihre Gegenfälle
 prüfen die neue Architektur. Sie bilden keine eigene Warteschlange.
@@ -128,7 +130,7 @@ wurde keine Siegquote berechnet.
 ### Auftrag für den zweiten großen Schritt
 
 1. **Ein gemeinsamer deterministischer Bewerter.** Die Alternativen
-   in `corp-strategy-options-v1` aus Sicht der verfügbaren Siegwege
+   in `corp-strategy-options-v2` aus Sicht der verfügbaren Siegwege
    und des beobachteten Runner-Drucks beurteilen. Fristen, wirksamen
    Schutz nach Rez, Restbedarf, Reserve, erreichbaren Fortschritt
    und verdrängte Verwendung desselben Mittels berücksichtigen.
@@ -146,6 +148,108 @@ wurde keine Siegquote berechnet.
    Laufzeit auch umgesetzte Aufträge, Wechsel, Abbrüche und verpasste
    Wertungen berichten. Die 160 reservierten Prüfstarts bleiben frei.
    Die stärkere klassische Fassung dient als Referenz für Schritt 3.
+
+**Grenzen der Planwahl.** Die 427 früheren Ausschlüsse mit
+unterschiedlichen Prioritäten sind nach dem tatsächlich gewählten
+Auftrag und allen niedrigeren Einstiegen aufgeschlüsselt. In 290
+Fenstern lagen P4 und P6 vor, in 79 P5 und P6, in 56 alle drei und
+zweimal nur P4 und P5. In 75 Fällen hätten sämtliche niedriger
+eingestuften Einstiege denselben ersten Befehl ausgeführt.
+
+- Von 425 Fenstern mit P6 enthielten 211 auf dieser Stufe nur die
+  Verwertung übriger Kapazität, 163 nur Liquiditätsaufbau. In den
+  anderen 51 gab es unter anderem zusätzliche Verteidigung oder
+  Fortbau. P6 allein belegt keine fehlende strategische Alternative.
+- In allen 58 Vergleichen P4 gegen P5 war ein anderer Befehl vorhanden.
+  Zwölfmal ging es um die Wertung und achtmal um ihre Finanzierung.
+  In 36 Fällen hatte unmittelbarer Ertrag Vorrang, zweimal die Vorbereitung
+  einer Geldoperation. Die zwei letzteren schließen mit einem Credit die
+  Finanzierungslücke. In Start 13 bei Index 148 stand Handmanagement,
+  in Start 23 bei Index 32 Verteidigung dagegen.
+- Der Vorrang der Geldoperation stammt aus dem
+  [Wirtschaftsmodul](../../../packages/ai/src/corp/economy/economy-plan-module.ts).
+  Das ist eine strategische Vorentscheidung. Der Vorteil gegenüber der
+  konkurrierenden Nutzung ist damit offen. Ein Dringlichkeitsfehler
+  der [Verteidigung](../../../packages/ai/src/plans/corp-defense-funding-contract.ts)
+  folgt aus dem bloßen Vorhandensein eines P5-Angebots nicht. Der
+  Vergleich behält diese Einstufungen bei. Eine Änderung dort würde
+  gleichzeitig die Auswahlmenge verändern und braucht eine eigene
+  Gegenprobe an der Quelle.
+
+### Ergebnis des zweiten großen Schritts
+
+Die [deterministische Bewertung](corp-plan-decisions.md#deterministische-bewertung-im-simulator)
+ist in der gemeinsamen Planwahl auf `742beacb9` umgesetzt. Die
+[Versuchsbedingungen](#2g-klassischer-vergleich) waren vor dem Lauf
+festgelegt. Die reguläre Corp bleibt die Referenz für Trainingspaare.
+Die neue Regel bleibt zum Vergleich im Simulator. Der Spielbetrieb
+verwendet unverändert die bisherige Planung.
+
+| 40 gepaarte Starts, 80 freie Partien | Bisherige Corp | Neue Bewertung |
+| --- | ---: | ---: |
+| Siege | 14 (35 %) | 11 (27,5 %) |
+| Ohne Wertung | 14 | 14 |
+| Gewertete / gestohlene Agenden | 62 / 108 | 57 / 113 |
+| Hauptfenster / freie Vergleiche | 3.288 / 269 | 3.402 / 264 |
+| Freie Wahl einer Wertungsaufgabe | 78 | 93 |
+| Freie Wahl von Wirtschaft / Verteidigung | 73 / 48 | 44 / 58 |
+| Hauptentscheidung bis Vollzug, 95. Perzentil | 268,1 ms | 294,3 ms |
+
+**Entscheidung.** Elfmal gewinnen beide Corp-Varianten und 26-mal
+beide Runner. Drei Siege gehen verloren, keiner kommt hinzu. Das ergibt
+−7,5 Prozentpunkte mit einem 95-Prozent-Intervall von −20 bis 0.
+Der exakte zweiseitige Vorzeichentest ergibt p = 0,25. Ohne einen
+einzigen positiven Wechsel kann auch das erneute Ziehen aus diesem
+Bestand keinen positiven Unterschied erzeugen. Drei Wechsel reichen
+nicht aus, um die generelle Unterlegenheit der Regel zu behaupten.
+Das Zeitbudget ist mit +9,76 % knapp eingehalten. Die Bewertungsfunktion
+allein braucht am 95. Perzentil 0,89 ms. Die Gesamtzeiten enthalten
+Engine, Erfassung und parallele lokale Last.
+
+**Wirkung.** In 36 Starts gelangt die neue Regel zur freien Wahl. Sie
+ändert 69 Aufträge in 28 Partien, darunter 46 Wechsel der Hauptaufgabe.
+26 beginnen mit demselben Befehl, darunter 19 Umwidmungen eines Ertrags
+zur Wertungsfinanzierung. In 24 Partien ändert sich tatsächlich der
+Befehlsverlauf. Der Deckbeitrag unterscheidet Angebote in 86 Fenstern
+und fällt bei 31 Wechseln verschieden aus. Der Abschlag für eine
+verdrängte knappe Frist greift in keinem dieser freien Vergleiche.
+Für ihn liegt nur die gezielte Testgegenprobe vor.
+
+Alle 80 Partien enden regulär. Die 24.476 Befehle wurden zusätzlich
+mitsamt Zufallsauswahlen, LegalActions und Zwischenhashes nachgespielt.
+Alle ersten Abweichungen liegen an einer freien Wahl mit identischen
+Angeboten. Vorher stimmen Befehle, Planauflösungen und Zwischenhashes
+überein. Jede gewählte Bindung führt zur vorgesehenen legalen Aktion.
+Bei 55 Änderungen folgt eine vorgesehene Informationsgrenze. Viermal
+ist im nächsten Zustand der Einstieg, der Weg oder der geplante
+Folgeschritt nicht mehr verfügbar. Die normale Neuplanung greift.
+Keine Variante lässt eine unmittelbar legale Wertung aus.
+
+**Rückschritte.** Die Ergebnisse stehen jeweils in der Reihenfolge
+Corp und Runner, zuerst die bisherige Corp, dann die Variante A.
+Die drei freien Verläufe isolieren keine Einzelursache.
+
+- **P04, C4 gegen R4, 8∶4 auf 6∶8.** Vier Credits statt Einbau beim
+  letzten Klick. Beide werten im zweiten eigenen Zug. A verliert
+  später durch zwei Diebstähle im selben Zug.
+- **P13, C1 gegen R3, 7∶5 auf 5∶8.** Drei Umbindungen ohne anderen
+  Befehl. Bei Index 259 gibt der Bonus für einen weiteren Einbau
+  den Ausschlag für HQ. Genau diese Fortsetzung scheitert an der
+  nächsten Prüfung. Später erreichen beide wieder 23 Credits.
+  A rezzt ICE für 16. R kann im nächsten Zug eine Operation für
+  zwölf spielen und werten. Bei A stiehlt der Runner dieselbe Agenda.
+- **P26, C2 gegen R2, 8∶3 auf 2∶9.** Nach einer Umbindung bei gleichem
+  Befehl zieht A bei Index 119 zuerst für den Schutz. R rezzt die
+  Wirtschaftskarte sofort und kann sie zweimal nutzen. Der Zug endet
+  mit 14 statt zwölf Credits. Weitere Agendaentscheidungen weichen ab.
+
+Der lokale Bericht unter
+`docs/Berichte/2026-12-15_NETGRID-Lernende-Corporation-Strategievergleich.html`
+enthält alle Paarungen, beide Deckseiten, Verlauf, Abbrüche und
+Wertbeiträge je Wechsel. Er liegt im nicht versionierten Berichtsordner
+des Hauptcheckouts. Die Nachweise zu den Paarungen 1256 bis 1263
+liegen dort unter
+`data/local/learned-evaluation/corp-strategiebewertung-20261215/`.
 
 ## Bisherige Phasen und Prüfkriterien
 
@@ -1247,7 +1351,38 @@ unangetastet. Ohne belastbaren Vorteil bleibt die bisherige Corp Referenz.
 Den Nutzen eines späteren Modells stets gegen die stärkste geprüfte
 klassische Fassung mit derselben Deckvorbereitung messen.
 
+Der Vergleich vom 15.12.2026 bindet `742beacb9`, Regelversion,
+Skript, Plan, Deckstände und 40 frische Starts vor dem ersten Lauf.
+Je fünf Seeds für C1–R1, C2–R2, C3–R3, C4–R4 und die neu kombinierten
+C1–R3, C2–R4, C3–R1 und C4–R2. Pro Start je eine freie Partie mit
+Beobachter und mit aktiver Regel, Reihenfolge jeweils zwanzigmal
+in jeder Richtung. Gleicher Hard-Runner, Unlimited bis sieben Punkte.
+Beide Seiten beginnen mit identischen Deckständen und Zufallszuständen.
+Die 40 neuen Prüfpaare bleiben vom Training ausgeschlossen.
+
+Die Auswertung gewichtet die acht Paarungen gleich. Das 95-Prozent-Intervall
+zieht 20.000-mal acht ganze Paarungen mit Zurücklegen und darin je
+fünf zusammengehörige Starts. Ein exakter zweiseitiger Vorzeichentest
+ergänzt die Auswertung der geänderten Sieger. Die Mindestanforderungen
+sind zwei Prozentpunkte Vorsprung, eine positive untere Intervallgrenze,
+höchstens zehn Prozent zusätzlicher Zeitaufwand am 95. Perzentil und
+vollständige technische Nachweise. Für kleine Unterschiede reicht die
+Spielzahl nicht. Die Paarungen teilen sich Decks. Das Intervall
+beschreibt die Unsicherheit innerhalb dieser begrenzten Auswahl.
+
 ## 3. Trainingsdaten
+
+**Nächster großer Schritt.** Für eine erste Serie empfehlen sich 200 neue
+Entwicklungsstarts mit der regulären Corp als gemeinsamer Fortsetzung.
+Vorab festlegen, welche freien Entscheidungen verzweigen
+und welche Deckfamilien der späteren Prüfung vorbehalten bleiben.
+Die beiden Richtungen an einer Stelle binden und anschließend beide
+Seiten wieder frei spielen lassen. Die in 2g beobachteten 269 freien
+Vergleiche der Referenz sind keine 269 Trainingspaare. Für gleiche
+erste Befehle muss die geänderte Bindung eine eigenständige Folge
+ermöglichen. Identische Verläufe getrennt ausweisen. Besonders prüfen,
+ob eine zugesagte Folge noch ausführbar ist und welche Reserven bis
+zur Wertung übrig bleiben. Die Prüfstarts aus 2g bleiben ausgeschlossen.
 
 Mit der in 2g festgelegten Referenz die geprüften Ausgangslagen um
 unabhängige Entwicklungsstarts erweitern. Pro freier Wahl alle

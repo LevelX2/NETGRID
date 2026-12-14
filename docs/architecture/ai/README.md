@@ -267,7 +267,7 @@ fachliche Idee steht ausdrücklich als offen in den Ownerverträgen.
 
 ## Weitere aktuelle Referenzen
 
-- [Lernende Corporation](learned-evaluation.md#fünf-große-entwicklungsschritte) bündelt die weitere Entwicklung in fünf Schritten. Der [gemeinsame Vergleich der zehn Corp-Module](corp-plan-decisions.md#gemeinsames-angebot-vor-der-bindung) ist im Simulator umgesetzt. [Alle 40 Pilotstarts](learned-evaluation.md#ergebnis-des-ersten-großen-schritts) sind ausgewertet. Als Nächstes folgt die deterministische Bewertung.
+- [Lernende Corporation](learned-evaluation.md#fünf-große-entwicklungsschritte) bündelt die weitere Entwicklung in fünf Schritten. Der [gemeinsame Vergleich der zehn Corp-Module](corp-plan-decisions.md#gemeinsames-angebot-vor-der-bindung) ist im Simulator umgesetzt. Nach [40 Pilotstarts](learned-evaluation.md#ergebnis-des-ersten-großen-schritts) und [80 freien Vergleichspartien](learned-evaluation.md#ergebnis-des-zweiten-großen-schritts) bleibt die bisherige Corp die Referenz. Als Nächstes folgen [gepaarte Trainingsbeispiele](learned-evaluation.md#3-trainingsdaten).
 - [R&D-Zugriffsgedächtnis](rnd-access-memory.md): geordnete side-sichere Erinnerung.
 - [Simulations- und Evidenzmatrix](simulation-test-matrix.md): passende Nachweise.
 - [Arbeitsboard](../../activities/README.md): aktueller Umsetzungsauftrag.
