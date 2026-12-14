@@ -641,6 +641,144 @@ Zustandshashes ab Index 104 stimmen dagegen bis zum Ende überein.
 Für Wiederholungen deshalb den Planungszustand erhalten und für die
 Stichprobe jeweils nur eine Ausgangspartie zählen.
 
+#### Schutz und Zeitdruck beim Agendaeinbau
+
+Der [Versuch](../../../packages/ai/src/plans/corp-project-comparison.ts)
+auf `07a27feb7` ändert nur den Vergleich im Simulator. Die reguläre KI
+plant und spielt unverändert. Drei Fragen müssen sich unterscheiden.
+
+1. **Kann die Corp rechtzeitig werten?** Die Engine nennt den Bedarf,
+   die jetzt möglichen Entwicklungen und die im nächsten eigenen Zug
+   garantierten Klicks. Eine Geldaktion kann das letzte rechnerische
+   Fenster kosten. Diese Rechnung berücksichtigt noch keinen Angriff.
+2. **Ist das Fort nach dem Einbau geschützt?** Die [Projektion für den
+   Einbau](../../../packages/ai/src/plans/corp-project-risk.ts) muss zur
+   Agenda, zum Fort, zur Aktion, zum Wertungsprojekt und zum Zustand
+   passen. Der Schutz des bisherigen Bretts allein genügt nicht. Bei
+   fehlender, unbekannter oder unvollständiger Prognose bleibt der
+   Schutz unbekannt. Widersprüchliche Bindungen stoppen den Versuch.
+3. **Was bleibt in HQ und wie dringend ist die Wertung?** Die eigene
+   Hand liefert die Zahl weiterer Agenden. Die bestehende
+   [HQ-Berechnung](../../../packages/ai/src/corp/defense/corp-central-defense-facts-adapter.ts)
+   vergleicht den erwarteten Punkteverlust bei Zugriff vor und nach
+   Entnahme dieser Karte. Das ist weder die Wahrscheinlichkeit eines
+   Runs noch eine Prognose des späteren Schadens. Das Wertungsmodul
+   meldet den Fristdruck getrennt davon.
+
+**Start 4, Index 5.** Von vier HQ-Karten sind zwei Agenden zu je zwei
+Punkten. Bei einem zufälligen Zugriff sind im Mittel zunächst ein Punkt
+und nach dem Einbau von Superserum zwei Drittel eines Punktes in HQ
+gefährdet. Dazu käme Superserum mit zwei Punkten im offenen Fort. Beide
+Risiken hängen vom Angriffsziel ab und werden nicht addiert. Ein Klick,
+neun Credits und drei garantierte Klicks im nächsten Corp-Zug erlauben
+den Zeitplan gerade noch. Der Wertungsplan meldet keinen Fristdruck.
+Der neue Versuch nimmt vier Credits netto. Der Verlust von Superserum
+aus HQ und die anschließende Wertung von Personalabbau sind beobachtete
+Folgen. Keine davon fließt in die Wahl ein.
+
+**Geschützte Gegenprobe.** Der [native Test](../../../packages/ai/src/simulation/corp-project-comparison.native.test.ts)
+variiert die Stellung vor diesem Klick. Ein aktiver Datenwall schützt
+das neue Fort, in F&E bleiben zwei Karten. Die KI meldet jetzt Druck,
+stuft die Installation als P3 vor dem Einkommen P4 ein und wertet die
+Agenda im folgenden eigenen Zug. Damit erledigt bereits die
+[Prioritätsprüfung](../../../packages/ai/src/corp/score/corp-score-priority.ts)
+die dringende Wahl. Der freie Vergleich darf sie nicht umkehren.
+Diese konstruierte Stellung zählt außerhalb der Pilotstichprobe.
+
+**Start 5, Index 299.** Bei der verglichenen Agenda reichen zwei
+Entwicklungen heute und drei im nächsten Zug für den Bedarf von sechs
+nicht aus. Ein anderes Angebot am selben Fort hat einen anderen Bedarf.
+Maßgeblich ist die konkrete Installation. Ein geschütztes Fort allein
+begründet keinen Fristvorrang.
+
+**Start 23, Index 107.** Im dritten Achterblock tritt eine geschützte
+Agenda mit knappem Zeitplan in einer freien P4-Wahl auf. Die Corp hat
+elf Credits und drei Klicks. Für *AI Chief Financial Officer* kosten
+fünf Entwicklungen zusammen mit sechs Credits für das spätere Rez das
+gesamte Guthaben. Ein zusätzlicher Geldklick kostet die Möglichkeit,
+noch zweimal im laufenden Zug zu entwickeln. Das Modul meldet keinen
+besonderen Fristdruck. Die neue Regel lässt die Referenz entscheiden.
+
+| Erster Zweck | Handlung bis zur Antwort | Erste Wertung | Ende |
+| --- | --- | --- | --- |
+| Einbau | Agenda einbauen, zweimal entwickeln, neun Credits übrig | *AI Chief Financial Officer* an Index 123 im nächsten eigenen Zug | 7 zu 2 |
+| Finanzierung | Einen Credit nehmen, *Superior Net Barriers* einbauen, einmal entwickeln, elf Credits übrig | *Superior Net Barriers* an Index 133 im übernächsten eigenen Zug | 7 zu 2 |
+
+Der Geldweg verschiebt die Wertung und wechselt das Ziel. Das ist
+keine isolierte Messung der Kosten eines zusätzlichen Klicks auf
+dieselbe Agenda. Die Referenz bevorzugt bereits den Einbau, die alte
+Regel ebenfalls. Daraus folgt kein Vorteil der neuen Bewertung.
+
+**Gleiches Geld, andere Verteidigung.** In Start 24 an Index 3 hat
+die Corp auf beiden Wegen nach drei Klicks neun Credits übrig. Sowohl der Datenwall
+als auch *Wall of Static* sind installiert. Mit Einkommen zuerst liegen die beiden ICE vor
+HQ und F&E. Der Runner greift zuerst HQ an. Beim vorbereitenden
+Einbau zuerst steht der Datenwall vor dem neuen Fort, *Wall of Static*
+vor HQ. F&E bleibt offen und der Runner greift dort zu. Der Pilot
+zählt hier eine freie Wahl zwischen Geld und Einbau. Die anfängliche
+Zuteilung derselben ICE-Kopie bleibt eine getrennte Frage mit ihren
+eigenen Prioritätsgrenzen.
+
+Umgekehrt sind in 19/84 und 20/42 nach vertauschter Reihenfolge
+Guthaben, Karten und Forts vor der Antwort gleich. Erst an Index 336
+beziehungsweise 491 unterscheiden sich die weiteren Aktionen. Beide
+Vergleiche bleiben für die Zählung der unmittelbar veränderten Lagen
+außen vor. Spätere Abweichungen belegen für sich keine bessere Planung.
+
+**Drei Zwecke an einem Zeitpunkt.** In Start 30 bei Index 491
+stehen der Corp 33 Credits und drei Klicks zur Verfügung. Beim Stand
+von 2 zu 5 kommen in P4 ein garantierter Zufluss, die Entwicklung
+von *Superior Net Barriers* in `r1` und der Einbau einer anderen Agenda
+in `r2` infrage. Die Corp spielt *Credit Consolidation* für netto fünf
+Credits, entwickelt zweimal und wertet nach zwei weiteren Entwicklungen
+im Folgezug. Die drei gemeldeten Restklicks der [Entwicklungsroute](../../../packages/ai/src/corp/score/score-project-signals.ts)
+gelten **nach** dem angebotenen Schritt. Vier nötige Entwicklungen
+verhindern eine sofortige Wertung auch ohne Geldaktion.
+
+Diesen Fall erfasst die Auswertung der drei Zwecke separat. Eine nächste Bewertung könnte den
+zusätzlichen Nutzen von Einkommen bei bereits gedeckten Kosten gegen
+den Zeitgewinn der Entwicklung prüfen. Aus dem tatsächlichen Verlauf
+allein lässt sich keine bessere Wahl ableiten.
+
+**Gleiches Brett, anderer Sieger.** In Start 36 bei Index 62
+installiert die reguläre Corp ein ICE vor einem neuen Fort und nimmt
+zweimal Geld. Der Gegenweg nimmt einen Credit, installiert dasselbe ICE
+am selben Ort und nimmt einen weiteren Credit. Beide haben vor der
+Antwort sieben Credits und dieselbe gemessene Brettlage. Die
+Engine-Befehle von Index 65 bis 117 sind identisch. Bei 118 aktiviert
+der Runner einmal *Short-Term Contract* und nimmt im anderen Verlauf
+einen Credit. Die erste abweichende protokollierte Zufallsziehung
+betrifft erst spätere Aktionen. Die Corp gewinnt mit Einbau zuerst
+8 zu 3 und verliert mit Geld zuerst 6 zu 7.
+
+Beide Versuchsregeln wählen hier denselben Weg wie die reguläre KI.
+Der Siegerwechsel betrifft die Gegenprobe. Er belegt weder einen
+Vorteil der neuen Regel noch einen sofortigen Stellungsgewinn.
+Für die weitere Untersuchung vor Index 118 die Entscheidungseingaben,
+den Planungszustand und die bisherige Aktionsfolge vergleichen.
+Der vollständige Verlauf bleibt Teil des Nachweises.
+
+**Geld trotz schwächerem Verlauf.** In Start 39 bei Index 288
+stehen drei Credits und ein letzter Klick zur Verfügung. Dem
+Liquiditätsziel von 19 Credits bringt ein Geldklick die Corp nur
+einen Credit näher. Beide Versuchsregeln ziehen diesen Klick vor.
+Die reguläre KI investiert einen Credit in den Schutz von `r1`.
+Im Geldweg stiehlt der Runner *Marine Arcology* bei Index 343.
+Im regulären Verlauf wertet die Corp diese Agenda bei Index 465.
+Beide Partien enden mit einem Runner-Sieg, einmal 2 zu 8 und einmal
+4 zu 8. Die zeitlich entfernte Wertung beweist keinen direkten
+Schutzeffekt des Einbaus. Für die nächste Prüfung ist entscheidend,
+ob der vierte Credit einen benannten Folgeschritt wirklich ermöglicht.
+
+**Reichweite.** In den 40 Starts weicht die ausgeführte Wahl an
+sechs Stellen von der neu berechneten Suchlinie ab. Alle sechs sind
+gebundene Fortsetzungen. In 11/4 und 11/5 läuft beispielsweise nach
+dem ersten ICE-Einbau die vorgesehene Folge zweier Geldoperationen
+weiter. Die Suche meldet Verteidigung für HQ, in dem zu diesen
+Zeitpunkten keine Agenda liegt. Es verbleibt keine ungeklärte
+Abweichung. Die [Umsetzungsstrategie](learned-evaluation.md#2e-deterministische-bewertung)
+führt die Ergebnisse der 23 ersten Vergleiche und die Auswahl für 2f.
+
 #### Vergleich zweier Wertungsforts
 
 Für dieselbe Agenda können mehrere legale Installationen vorliegen.

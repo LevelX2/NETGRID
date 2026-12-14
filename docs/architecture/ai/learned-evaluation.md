@@ -42,7 +42,7 @@ liefert die Bestandsaufnahme. In [2c](#2c-deckvorbereitung-und-neue-messung)
 verbindet der Simulator die Deckvorbereitung mit der tatsächlich gewählten
 Absicht, dem beobachteten Runner und dem ausgeführten Plan. Die ersten
 [Ausschlüsse bei der Zuteilung](corp-strategy-analysis.md#wo-alternativen-bei-der-zuteilung-entfallen)
-sind belegt. Die Reichweite über die ersten acht Starts hinaus ist offen.
+sind belegt. Die 40 Pilotstarts sind vollständig ausgewertet.
 Der erste Vertrag für 2d.1 ist im Simulator erprobt. Die
 [Untersuchung aller zehn Corp-Module](corp-plan-decisions.md) aus 2d.2
 ist abgeschlossen. 2d.3 ist für die vier Kernmodule abgeschlossen.
@@ -69,8 +69,11 @@ beeinflussbare Zuteilung. In 2e durfte die deterministische Regel erstmals
 Beide Schutzaufträge blieben finanzierbar. Der reguläre Spielbetrieb
 verwendet weiterhin die bisherige Planwahl. Im nächsten Versuch entstanden
 [echte Wahlmöglichkeiten zwischen Finanzierung und Einbau](corp-strategy-analysis.md#finanzierung-oder-einbau)
-in fünf Partien. Die Frage nach der freien Verteilung einer einzigen
-ICE-Kopie auf Zentrale und Wertungsfort bleibt offen.
+in fünf der ersten acht Partien. Im vollständigen Pilot gab es in
+23 von 40 Partien eine freie Wahl zwischen Geld und Einbau. Für die
+[gezielte Untersuchung in 2f](#2f-gezielte-verbesserung) sind zehn
+Entwicklungsfälle gebunden. Die Verteilung einer einzigen ICE-Kopie
+auf Zentrale und Wertungsfort blieb in allen 40 Partien unfrei.
 Die 160 reservierten Starts bleiben unbenutzt.
 
 Geplante Stichprobengrößen und Erfolgsschwellen sind Vorschläge für diesen
@@ -757,14 +760,15 @@ nicht als Konkurrenz um eine knappe Ressource nach [4a](#4a-die-entscheidung-ein
 Die Gegenprobe endet nach dem nächsten eigenen Zug. Eine Bewertung
 der Spielstärke erfordert eigene vollständige Partien.
 
-**Grenze vor 9–40.** Für eine freie Wahl nach [4a](#4a-die-entscheidung-eingrenzen)
+**Grenze der ursprünglichen Messfrage.** Für eine freie Wahl nach [4a](#4a-die-entscheidung-eingrenzen)
 müssen beide Zwecke gleichrangig wählbar sein. Der
 [Beobachter](../../../packages/ai/src/corp/defense/corp-allocation-offers.ts)
 verlangt eine gefährdete Zentrale. Der [Prioritätsvertrag](../../../packages/ai/src/plans/corp-defense-funding-contract.ts)
 stuft einen direkten ICE-Einbau bei konkretem oder akutem Druck als
 P3 oder dringender ein. Damit erreicht dieser Fall die gewöhnliche
 P4-Abwägung nicht. Eine größere Serie desselben Vergleichs löst
-das Problem nicht. Die 32 weiteren Pilotstarts und 2f bleiben offen.
+das Problem nicht. Die zusätzliche Messfrage setzt deshalb bei einer
+anderen freien Wahl an.
 
 **Folgeversuch auf `f15039238`.** Der [Vergleich von Finanzierung
 und Einbau](corp-strategy-analysis.md#finanzierung-oder-einbau) ist
@@ -795,31 +799,142 @@ Ziel. Daraus entsteht keine Zusage künftiger Einnahmen. Bei sonstigem
 gesicherten Zufluss bevorzugt die Regel Geld. Gleichstand belässt die
 Referenz. Fehlende Pflichtdaten brechen den Versuch ab.
 
-**Entscheidung.** Der Vergleich ist technisch belegt. Der Versuch
-rechtfertigt keine Umstellung der regulären KI. In 4/5 übersieht die
-Fristregel zwei gefährdete Agenden. Die Zahl unabhängiger Ausgangspartien
-reicht für 2f noch nicht. Die 32 weiteren Starts bleiben für eine
-vorab definierte Messung verfügbar. Die Grenze von zehn unabhängigen
-Partien aus mindestens zwei Familien gilt für 2f.
+**Prüfung von Schutz und Zeitdruck.** Im Modus `risk` ergänzt der
+[Planer](../../../packages/ai/src/plans/corp-project-comparison.ts)
+bei direktem Agendaeinbau die Budgetdaten um
+[`corp-agenda-risk-v1`](../../../packages/ai/src/plans/corp-project-risk.ts).
+Er erhält den finanzierten Schutz nach dem Einbau, den vom Modul gemeldeten
+Fristdruck, die Zahl weiterer Agenden und die bedingte Punktexposition in
+HQ vor und nach Entnahme dieser Karte. Das Bewertungsmodul sieht weder
+Spielkennungen noch verborgene Karten des Runners oder spätere Ereignisse.
 
-**Nächste Schritte.**
+Nur für das rechnerisch letzte erreichbare Zeitfenster ändert sich die
+Auswertung. Bei bekanntem Schutz und bestätigtem Zeitdruck hat der
+Einbau Vorrang. Ein offenes Fort bei weiterhin gefährdeter Agenda in HQ
+und fehlendem Zeitdruck spricht für den Zufluss. In den übrigen Fällen
+dieses Zeitfensters bleibt die bisherige Planreihenfolge bestehen. Eine
+fehlende Schutzprognose ist unbekannt. Eine fremde oder veraltete
+Bindung sperrt den Versuch. Höhere Pflichten bleiben außerhalb des
+Vergleichs. Die [geschützte Gegenprobe](corp-strategy-analysis.md#schutz-und-zeitdruck-beim-agendaeinbau)
+zeigt, wie die reguläre Priorität bereits eine dringende Wertung sichert.
 
-1. Am Beispiel 4/5 die vorhandenen Schutzinformationen, das verbleibende
-   Risiko in HQ und den tatsächlichen Zeitdruck gemeinsam auswerten.
-   Die Prognose darf nur vorab verfügbare Merkmale verwenden.
-2. Eine geschützte Agenda mit echter Frist als Gegenprobe verwenden.
-   Prüfen, wann die Installation tatsächlich Vorrang verdient.
-3. Der Bewertung die fehlenden Angaben über Schutz, verbleibende
-   Agenden und Zeitdruck aus den vorhandenen Angeboten zugänglich machen.
-   Fehlende Schutzprognosen ausdrücklich als unbekannt ausweisen.
-4. Auf denselben fünf Ausgangspartien die bisherige Regel und die neue
-   Fassung bis zum Ende vergleichen. Den ersten Vergleich je Partie
-   getrennt von den weiteren Zeitpunkten auswerten.
-5. Vor 9–40 die eigene Messfrage, das Zählverfahren und die Regel
-   festschreiben. Die ursprüngliche Z/W-Messung getrennt führen.
-   Nach technischer Abnahme die vier vorgesehenen Achtergruppen ohne
-   Auswechseln der Starts prüfen. Weitere Verläufe derselben Partie und
-   Trainingsdaten nicht als unabhängige Bestätigung verwenden.
+**Messverfahren für 1–40.** Vor dem neunten Start wurden Regel,
+Zählung und Abbruchkriterien festgeschrieben. Die beiden gleichrangigen
+Zwecke Geld und Einbau bilden eine eigene Frage. Je Partie zählt der
+erste ausführbare Vergleich mit belegten Erstkosten. Der Gegenweg wählt
+einmal den anderen Zweck, anschließend reagieren beide Seiten frei.
+Zuerst die Lage vor der ersten Antwort, dann die weitere Aktionsfolge
+und das Ergebnis prüfen. Spätere Zeitpunkte derselben Partie, technische
+Kontrollen und konstruierte Gegenproben erhöhen die Zahl unabhängiger
+Ausgangspartien nicht. Die 160 reservierten Starts bleiben gesperrt.
+
+Für die fünf Ausgangspartien mit einem Vergleich in 1–8 wurden alte
+und neue Regel an allen 15 Zeitpunkten bis zum Ende gespielt. Nur bei
+Superserum in 4/5 unterscheiden sich beide Regeln. Die neue Regel weicht
+an drei der fünf ersten Zeitpunkte von der regulären KI ab. Davon ändern
+zwei die Lage vor der Antwort und einer den Punktestand. Alle fünf Sieger
+bleiben gleich. An den zehn weiteren Zeitpunkten verändert die neue
+Regel nur in 5/286 die Wahl.
+
+**Pilot auf `07a27feb7`.** Alle 40 festgelegten Starts und die
+40 Kontrollen ohne Erfassung endeten regulär. Die 10.763 Aktionen,
+ihre Zwischenzustände und 5.825 Zufallsziehungen stimmen überein.
+Die reguläre Corporation gewann 13 Partien. Eine davon endete durch
+Flatline bei 0 zu 3 Punkten. Die 732 ersten Stellungen eines eigenen
+Zugs stammen weiterhin aus nur 40 unabhängigen Ursprüngen. Für die
+2.991 Corp-Hauptfenster ergab die gemeinsame Suche folgende Aufteilung.
+
+| Vergleich | Fenster |
+| --- | ---: |
+| Gleicher Rang für Geld und Einbau | 60 |
+| Gleicher Rang für Entwicklung und Einbau | 10 |
+| Gleicher Rang für Entwicklung und Geld | 7 |
+| Alle drei Zwecke gleichrangig | 1 |
+| Vorrang einer Pflicht | 376 |
+| Bestehende Bindung | 74 |
+| Zufallsentscheidung | 2 |
+| Rangunterschied oder Ausscheiden in der Suche | 161 |
+| Mehrere Arten nur vor der Suche | 1.316 |
+| Höchstens eine Art in beiden Stufen | 984 |
+
+Die 60 Geld-Einbau-Fenster liegen in 56 Zügen aus 23 Partien. Für die
+ersten acht Starts wurden auch spätere Gelegenheiten geprüft. In 9–40
+wurde pro geeigneter Partie nur der erste Vergleich bis zum Ende
+verfolgt. Die bisherige Budgetregel wurde dort auf dieselben Eingaben
+angewandt und einem der beiden tatsächlich gespielten Wege zugeordnet.
+Die [Beispiele](corp-strategy-analysis.md#schutz-und-zeitdruck-beim-agendaeinbau)
+zeigen sowohl Zielwechsel bei gleichem Guthaben als auch bloße
+Umordnungen.
+
+Für die ursprüngliche Frage Z gegen W gab es 28 technische Paare
+in 13 Fenstern aus sechs Partien. Höhere Priorität sperrte 15,
+die finanzierte Eröffnung sieben und die Zentralenvorauswahl fünf.
+Einmal fehlte der ausführbare Weg. In **keiner** der 40 Partien
+ließ sich dieselbe ICE-Kopie frei auf die beiden Zwecke verteilen.
+Keine dieser Beobachtungen als gelernte Z/W-Präferenz verwenden.
+
+**Entscheidung für 2f.** Aus den 23 ersten Vergleichen änderte der
+erzwungene Gegenweg zwölfmal die Lage vor der ersten Antwort, viermal
+die erste Runner-Aktion, fünfmal den Endstand und einmal den Sieger.
+Die zwölf veränderten Lagen verteilen sich auf vier Corp-Deckfamilien.
+Drei davon stammen aus den bekannten acht Starts, neun aus den neuen
+32. Die Mindestzahl von zehn ist für Entwicklungsfälle insgesamt
+erreicht. Die neuen Starts allein erreichen sie noch nicht.
+
+| Je erster Vergleich | Starts 1–8 | Starts 9–40 | Gesamt |
+| --- | ---: | ---: | ---: |
+| Geld und Einbau frei wählbar | 5 | 18 | 23 |
+| Andere Lage beim Gegenweg | 3 | 9 | 12 |
+| Neue Regel ändert die reguläre Wahl | 3 | 8 | 11 |
+| Neue Regel ändert die Lage vor der Antwort | 2 | 3 | 5 |
+| Neue Regel ändert den Endstand | 1 | 1 | 2 |
+| Neue Regel ändert den Sieger | 0 | 0 | 0 |
+| Alte und neue Regel unterscheiden sich | 1 | 0 | 1 |
+| Vergleich mit direktem Agendaeinbau | 1 | 1 | 2 |
+
+Die engere Frage nach dem Wert der Schutzprognose bleibt offen. In
+9–40 kam nur eine direkte Agenda als erster Vergleich vor. Der einzige
+Siegerwechsel in 36/62 trat beim erzwungenen Gegenweg auf. Beide
+Regeln folgten dort der regulären Wahl. Bei den zwei veränderten
+Endständen durch die neue Regel verschlechterte sich der Abstand für
+die Corp jeweils um zwei Punkte. 5/70 endete 8 zu 5 statt 8 zu 3,
+39/288 endete 2 zu 8 statt 4 zu 8. Das spricht dafür, den Wert des
+Geldklicks gezielt zu prüfen. Die Pilotserie belegt keine Steigerung
+der Spielstärke.
+
+Die 40 Messungen umfassen 8.354.753 Byte komprimierte private Nachweise
+und 3.656.541 Byte Studienbelege. Der Median der gemessenen Hauptaktion
+einschließlich Engine und Diagnose betrug 103 ms mit und 107 ms ohne
+Erfassung. Das jeweilige 95. Perzentil lag bei 321 und 323,3 ms. Die
+parallelen Läufe erlauben keine isolierte Messung des Mehraufwands.
+Bei dieser Verteilung lieferten 40 Starts zwölf geeignete Gegenfälle.
+Für ein solches Beispiel fielen im Mittel 3,6 Minuten summierter
+Messzeit an, zuzüglich Kontrolle und alternativer Verläufe.
+
+**Nächste Schritte in 2f.**
+
+1. Den ersten Vergleich mit anderer Lage vor der Runner-Antwort
+   je Ausgangspartie verwenden. Die ersten zehn in Startreihenfolge
+   sind 1/51, 4/5, 5/70, 9/137, 10/155, 14/143, 18/3, 23/107,
+   24/3 und 25/3. Acht betreffen Verteidigung, zwei einen direkten
+   Agendaeinbau. Die Agendaeinbauten bleiben als Gegenproben getrennt.
+2. Für beide Wege den Finanzierungsauftrag und die danach noch
+   belegten Kosten, Reserven und Fristen des Hauptplans vergleichen.
+   Zuerst 24/3 prüfen. Gleiche Credits können verschiedene Forts decken.
+   An 39/288 die Liquiditätsregel überprüfen. Den späten Siegerwechsel
+   in 36/62 als gesonderte Kontrolle der Planbindung behandeln.
+3. Die erste nicht mehr bezahlbare oder zu späte Folgeaktion sowie
+   den ersten Zugriff und die nächste Wertung je Weg ermitteln.
+   Geänderte Ziele, bloße Umordnung und tatsächlichen Verzicht trennen.
+4. Eine deterministische Regel für den zusätzlichen Nutzen des
+   Geldklicks nur auf diesen Entwicklungsfällen entwerfen. Höhere
+   Pflichten, unbekannte Prognosen und bestehende Bindungen schützen.
+   Den Dreiervergleich 30/491 separat untersuchen.
+5. Regel und Gleichstand vor neuen freien Entwicklungsspielen binden.
+   Neue Starts außerhalb der 160 reservierten Prüfstarts anlegen.
+   Für 2g erst nach Prüfung der Rückschritte eine Fassung auswählen.
+   Keine Übernahme in die reguläre KI und kein Training aus den
+   Resultaten dieser Pilotserie allein.
 
 **Vor einem Eingriff.** Jede Größe nur einmal berücksichtigen. Wenn
 Informationen fehlen, die Projektion am Ursprung ergänzen und für alle
@@ -1119,6 +1234,11 @@ aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
+- **Schutz und Zeitdruck in 2e** im Hauptcheckout unter
+  `data/local/learned-evaluation/phase-2e-corp-risiko-20261214/Stand.md`
+  mit `Versuchsplan.md`, `abnahme/manifest.json`, `ergebnis-40.json`,
+  `entwicklung-2f.json` und dem lokalen Bericht
+  `docs/Berichte/2026-12-14_NETGRID-Lernende-Corporation-Risiko.html`.
 - **Finanzierung oder Einbau in 2e** im Hauptcheckout unter
   `data/local/learned-evaluation/phase-2e-corp-vorhaben-20261214/Stand.md`
   mit `Versuchsplan.md`, `agenda-fenster.json`, `ergebnis.json` und dem lokalen Bericht
