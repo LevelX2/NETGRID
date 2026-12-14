@@ -214,6 +214,8 @@ describe("Last Call at R&D exact choice-window regressions", () => {
     expect(resolved.ok).toBe(true);
   });
 
+  // Measured at 264.927 s in the three-shard gate; allow 600 s for this
+  // functional full-game replay under concurrent load.
   it("does not materialize the historical Jack 'n' Joe window in the current Cheap Bag Seed 2 sequence", () => {
     const captures: AiSimulationDecisionCheckpointCapture[] = [];
     const summary = simulateStandardGame({
@@ -237,7 +239,7 @@ describe("Last Call at R&D exact choice-window regressions", () => {
 
     assertRegularReplay(summary);
     expect(captures).toEqual([]);
-  }, 240_000);
+  }, 600_000);
 
   it("keeps consecutive run-start cleanup effects bound to their originating run route", () => {
     let state = createGameAfterSetup({
