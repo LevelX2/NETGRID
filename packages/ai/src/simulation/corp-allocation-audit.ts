@@ -90,14 +90,25 @@ export function auditAllocation(
         r.disposition !== "funding_only",
     );
   const values = observeAllocationValues(input);
-  const displaced =
-    domain.band.project === b.project &&
-    domain.band.need === b.need &&
-    domain.band.actions.includes(b.scoreAction)
-      ? domain.band.displaced
+  const decision = domain.band.decision;
+  if (
+    decision &&
+    (decision.version !== b.version ||
+      decision.kind !== domain.band.kind ||
+      (decision.kind === "score" &&
+        (decision.project !== domain.band.project ||
+          decision.need !== domain.band.need ||
+          !domain.band.actions.includes(decision.scoreAction))))
+  )
+    throw Error("corp_allocation:decision_binding");
+  const conflict =
+    decision?.project === b.project &&
+    decision.need === b.need &&
+    decision.scoreAction === b.scoreAction
+      ? decision
       : undefined;
-  const rivalPriority = displaced?.actions.includes(b.centralAction)
-    ? displaced.priority
+  const rivalPriority = conflict?.actions.includes(b.centralAction)
+    ? conflict.defense
     : null;
   const priority = ["P0", "P1", "P2", "P3"].includes(winner.priority);
   const committed = window.resolution.continuation || window.retained;
@@ -106,9 +117,18 @@ export function auditAllocation(
     if (randomized) return "randomized";
     if (committed) return "committed";
     if (priority) return "higher_priority";
-    if (displaced?.centralRoutes.includes(b.centralAction) && !rivalPriority)
+    if (
+      conflict?.centrals.some(
+        (z) =>
+          z.action === b.centralAction &&
+          z.ice === b.ice &&
+          z.fort === center.fort,
+      ) &&
+      !rivalPriority
+    )
       return "central_preselection";
-    if (rivalPriority && displaced?.fundedOpening) return "funded_opening";
+    if (rivalPriority && conflict?.reason === "funded_opening")
+      return "funded_opening";
     if (rivalPriority) return "defense_priority";
     if (alternative) return "alternative_ice";
     if (!domain.resources.selected.some((s) => s.project === b.project))

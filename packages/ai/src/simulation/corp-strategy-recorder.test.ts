@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { compareCorpProtection } from "../plans/corp-protection-allocation";
 import { traceAllocationOrders } from "./corp-allocation-audit";
 import { applyAction, hashState, validateGameState } from "@netgrid/engine";
 import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
@@ -193,7 +194,7 @@ describe("private strategic Corp observation", () => {
     expect(
       batch.windows.some((w) => w.domain?.central.status === "known"),
     ).toBe(true);
-    expect(batch.schema).toBe("corp-strategy-v6");
+    expect(batch.schema).toBe("corp-strategy-v7");
     expect(batch.allocations).toHaveLength(
       batch.windows.flatMap((w) => w.allocationRequests).length,
     );
@@ -1740,6 +1741,78 @@ describe("same ICE for a central and a scoring remote", () => {
     };
     return { domain, window };
   }
+
+  it.each([
+    [
+      "standard_corp_ivory_bastion",
+      "cec18e01a972da3018b81706fa5777f9",
+      51,
+      [3, 1],
+    ],
+    [
+      "standard_corp_trq25_p3r_1",
+      "98ac7af3e10d12b92b26d53bfa0c8e50",
+      103,
+      [9, 7],
+    ],
+  ] as const)(
+    "compares actual score support across projects for %s",
+    (corp, seed, index, gaps) => {
+      const batches: CorpStrategyBatch[] = [];
+      const result = simulateAiGame({
+        ...config,
+        matchId: "corp-project-" + index,
+        seed,
+        simulationRngSeed: seed + ":sim-rng",
+        maxActions: index + 3,
+        deckSnapshots: { ...config.deckSnapshots, corp: deck(corp) },
+        corpStrategyCapture: (b) => batches.push(b),
+      });
+      expect(result.replayOk).toBe(true);
+      const { windows, study } = batches[0]!;
+      for (const [delta, remaining] of gaps.entries()) {
+        const w = windows.find((w) => w.index === index + delta)!;
+        const search = w.domain!.search;
+        const proof = search.scoreSupport!;
+        expect(proof).toMatchObject({
+          reason: "guaranteed_funding_before_staging",
+          gain: 1,
+          remaining,
+          selected: search.selected,
+        });
+        expect(proof.stagedProject).not.toBe(proof.fundedProject);
+        expect(search.retainedBy).toBeUndefined();
+        expect(
+          search.heads.find((h) => h.candidate === proof.proposed),
+        ).toMatchObject({
+          priority: "P4",
+          rootKey: proof.stagedProject,
+          need: proof.stagedNeed,
+          equalToWinner: true,
+          module: "corp.defend_servers",
+        });
+        expect(w.comparison!.winner).toMatchObject({
+          priority: "P4",
+          candidate: proof.selected,
+          module: "corp.economy",
+          rootKey: proof.fundedProject,
+          need: proof.fundedNeed,
+        });
+        expect(
+          study.agendaWindows.find((a) => a.actionIndex === index + delta),
+        ).toMatchObject({
+          actionType: "gain_credit",
+          retained: false,
+          resolution: {
+            kind: "plan",
+            continuation: false,
+            candidateId: proof.selected,
+          },
+        });
+      }
+    },
+  );
+
   it("distinguishes central preselection from the funded opening and tracks the same agenda beyond replanning", () => {
     const seed = "fff37abb05dbfd228fb5c943084c4864";
     const batches: CorpStrategyBatch[] = [];
@@ -1778,12 +1851,81 @@ describe("same ICE for a central and a scoring remote", () => {
     expect(windows[0]!.domain!.band).toMatchObject({
       kind: "score",
       priority: "P4",
-      displaced: {
-        priority: "P3",
-        fundedOpening: true,
+      decision: {
+        kind: "score",
+        defense: "P3",
+        score: "P4",
+        reason: "funded_opening",
+        safeCentrals: true,
+        fundedStop: true,
+        centralTarget: "rd",
+        project: opening.binding.project,
+        need: opening.binding.need,
+        version: opening.binding.version,
+        scoreInstall: {
+          ice: opening.binding.ice,
+          fort: "new_remote",
+          installClicks: 1,
+          rezCredits: 1,
+        },
+        centrals: expect.arrayContaining(
+          ["hq", "rd"].map((fort) =>
+            expect.objectContaining({
+              fort,
+              ice: opening.binding.ice,
+              installClicks: 1,
+              rezCredits: 1,
+            }),
+          ),
+        ),
+        deadline: {
+          agenda: opening.agenda,
+          clicksAfterAgendaInstall: 1,
+          advancesNeeded: 3,
+          advancesNow: 1,
+          advancesNext: 3,
+        },
         actions: [opening.binding.centralAction],
       },
     });
+    const conflict = windows[0]!.domain!.band.decision!;
+    const deadline = conflict.deadline!;
+    // Hold the two actual install offers fixed. Each failed prerequisite
+    // independently restores the central obligation. No synthetic game.
+    for (const delta of [
+      { defense: "P2" as const },
+      { safeCentrals: false },
+      { opening: false },
+      { fundedStop: false },
+      { deadline: null },
+      { deadline: { ...deadline, clicksAfterAgendaInstall: -1 } },
+      {
+        deadline: {
+          ...deadline,
+          advancesNeeded: deadline.advancesNow + deadline.advancesNext + 1,
+        },
+      },
+    ]) {
+      expect(compareCorpProtection({ ...conflict, ...delta })).toEqual({
+        kind: "generic",
+        reason: "priority",
+      });
+    }
+    expect(
+      compareCorpProtection({
+        ...conflict,
+        deadline: {
+          ...deadline,
+          advancesNeeded: deadline.advancesNow + deadline.advancesNext,
+        },
+      }),
+    ).toEqual({ kind: "score", reason: "funded_opening" });
+    expect(
+      compareCorpProtection({ ...conflict, repeatedAccess: true }),
+    ).toMatchObject({ kind: "generic", reason: "repeated_access" });
+    expect(
+      compareCorpProtection({ ...conflict, hqExposure: true }),
+    ).toMatchObject({ kind: "generic", reason: "hq_exposure" });
     expect(opening.follow[0]).toMatchObject({
       source: opening.binding.ice,
       fort: "new_remote",
