@@ -20,7 +20,7 @@ const locales = [
     state: "Überlastet",
     cost: "Quelle überlasten",
     maintain: "Wartung durchführen",
-    crew: "Wartung von ein oder zwei anderen Karten durchführen",
+    crew: "Überlastung von zwei anderen Karten entfernen",
   },
   {
     locale: "en",
@@ -28,7 +28,7 @@ const locales = [
     state: "Overloaded",
     cost: "Overload source",
     maintain: "Perform maintenance",
-    crew: "Perform maintenance on one or two other cards",
+    crew: "Remove overload from two other cards",
   },
   {
     locale: "fr",
@@ -36,7 +36,7 @@ const locales = [
     state: "En surcharge",
     cost: "Surcharger la source",
     maintain: "Effectuer la maintenance",
-    crew: "Effectuer la maintenance d’une ou deux autres cartes",
+    crew: "Retirer la surcharge de deux autres cartes",
   },
 ] as const;
 
