@@ -4,8 +4,11 @@ Stand: 2026-12-14
 
 ## Verbindliche Teststufen
 
-NETGRID trennt lokale Rückmeldung von vollständiger Abschlussprüfung. Ein
-kleiner Lauf ersetzt keinen paketnahen Test nach einer fachlichen Änderung.
+Die [projektweiten Testregeln](../runbooks/testing.md#prüftiefe-wählen)
+bestimmen, welcher Prüfumfang für eine Änderung erforderlich ist. Die folgende
+Tabelle beschreibt die verfügbaren Teststufen; sie verlangt keinen
+vollständigen Paketlauf nach jeder lokalen fachlichen Änderung. Dieses
+Dokument führt die technischen Testverträge und fachlichen Nachweise.
 
 | Stufe     | Befehl                                                                 | Zweck                                                    |
 | --------- | ---------------------------------------------------------------------- | -------------------------------------------------------- |
@@ -66,10 +69,8 @@ Checkpoint-Runner und den Originalquellen identische Ergebnisse.
 
 Die Shards können zur Diagnose einzeln mit
 `corepack pnpm --filter @netgrid/ai test:shard:1`, `:2` oder `:3` ausgeführt
-werden. Für nachweislich speicherarme oder instabile Umgebungen gibt es den
-bewussten Fallback `corepack pnpm test:ai:shards:serial`. Mehr als die drei
-festen Parallelprozesse oder mehr als ein Worker je Shard werden erst nach
-einer dokumentierten Laufzeit-, RAM- und Stabilitätsmessung zum neuen Standard.
+werden. Die Bedingungen für serielle Läufe und Änderungen der Parallelität
+führen die [Ausführungsregeln](../runbooks/testing.md#testläufe-ausführen).
 
 Der Workspace-Test führt die Pakettests und über `test:root` die Vitest-Fälle
 unter `tests/` mit einem Worker aus. Dazu gehören die setübergreifenden
