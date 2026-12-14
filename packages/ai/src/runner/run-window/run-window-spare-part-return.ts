@@ -13,15 +13,12 @@ export function runnerSparePartReturnSelection(
   const source = choice?.sourceCardDefinitionId
     ? planningCardByDefinitionId(choice.sourceCardDefinitionId)
     : undefined;
-  const hardware = choice?.source === "successful_run.return_heap_hardware";
   const effects = source?.engine.abilities
     ?.flatMap((a) => a.effects)
     .filter(
       (e) =>
         e.kind === "make_run" &&
-        (hardware
-          ? e.successfulRunReturnHeapHardwareIfStrained
-          : e.successfulRunReturnSparePart || e.lockSparePartOnRun),
+        (e.successfulRunReturnSparePart || e.lockSparePartOnRun),
     );
   const invalid = () =>
     unresolvedChoiceFailure(
@@ -31,7 +28,7 @@ export function runnerSparePartReturnSelection(
     );
   if (
     !choice ||
-    (!hardware && choice.source !== "successful_run.return_spare_part") ||
+    choice.source !== "successful_run.return_spare_part" ||
     !source ||
     effects?.length !== 1 ||
     !choice.sourceCardInstanceId ||
@@ -41,11 +38,7 @@ export function runnerSparePartReturnSelection(
       : !run.successful ||
         run.phase !== "access" ||
         !effects.some(
-          (e) =>
-            e.kind === "make_run" &&
-            (hardware
-              ? e.successfulRunReturnHeapHardwareIfStrained
-              : e.successfulRunReturnSparePart),
+          (e) => e.kind === "make_run" && e.successfulRunReturnSparePart,
         )) ||
     choice.choiceId !==
       `${choice.source}:${run.runId}:${input.playerView.stateVersion}` ||
@@ -65,9 +58,7 @@ export function runnerSparePartReturnSelection(
         typeof id === "number" ? planningCardByDefinitionId(id) : undefined;
       if (
         !card ||
-        (hardware
-          ? card.side !== "runner" || card.cardType !== "hardware"
-          : card.side !== "corp") ||
+        card.side !== "corp" ||
         option.id !== option.value ||
         option.id !== option.metadata?.targetCardInstanceId ||
         option.metadata?.targetServerId !== run.attackedServerId
@@ -75,9 +66,7 @@ export function runnerSparePartReturnSelection(
         throw invalid();
       // The part is not installed. Deny its future material option; printed rez
       // investment is a bounded tie-break, not a claim about a future ICE path.
-      const rez = hardware
-        ? card.engine.characteristics.numeric.installCost
-        : card.engine.characteristics.numeric.rezCost;
+      const rez = card.engine.characteristics.numeric.rezCost;
       return {
         id: option.id,
         value: 1 + (typeof rez === "number" ? Math.min(20, rez) : 0),

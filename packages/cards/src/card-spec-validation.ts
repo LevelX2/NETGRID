@@ -1335,6 +1335,17 @@ export function assertCardSpecContract(spec: CardSpec): void {
       Record<string, unknown>
     >) {
       if (
+        effect.successfulRunHardwareInstallMaxCost !== undefined &&
+        (effect.kind !== "make_run" ||
+          !Number.isSafeInteger(effect.successfulRunHardwareInstallMaxCost) ||
+          Number(effect.successfulRunHardwareInstallMaxCost) < 0 ||
+          effect.successfulRunMustMatchChosenTarget !== true)
+      )
+        invalid(
+          "$cardSpec.engine.abilities.make_run.successfulRunHardwareInstallMaxCost",
+          "requires a nonnegative printed price limit on a successful run at the chosen fort",
+        );
+      if (
         effect.kind !== "make_run" ||
         effect.corpRezCostSurcharge === undefined
       )

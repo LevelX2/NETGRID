@@ -41,7 +41,7 @@ export type CardImplementationStartRunOptions = Pick<
   | "successfulRunCorpDraw"
   | "successfulRunRunnerCreditGain"
   | "successfulRunBeforeAccessCreditGain"
-  | "successfulRunReturnHeapHardwareIfStrained"
+  | "successfulRunHardwareInstallMaxCost"
   | "lockSparePartOnRun"
   | "successfulRunReturnSparePart"
   | "successfulRunRequiresCorpCredits"

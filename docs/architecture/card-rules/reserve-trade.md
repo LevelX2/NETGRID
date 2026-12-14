@@ -13,7 +13,10 @@ deklariertem Rabatt bis mindestens null ohne zusätzliche Aktion installieren.
 Am Graumarkt am Ring entscheidet der Runner zwischen dem Einbau mit zwei
 Credits Rabatt und dem Verkauf für vier Credits. Der Verkauf entfernt das
 Teil aus dem Spiel. Ist kein Einbau möglich, bleibt nur der Verkauf.
-Die Werkstatt unter Gleis vier erlaubt stattdessen Einbau oder Liegenlassen.
+Bei der Werkstatt unter Gleis vier legt der Runner für eine Aktion eine
+Hardwarekarte aus der Ablage bereit. Alle Handkarten bleiben erhalten.
+Zu Beginn eines späteren eigenen Zuges darf er sie mit zwei Credits Rabatt
+einbauen oder liegen lassen.
 Beim Liegenlassen bleibt der Platz belegt; jeder spätere eigene Zugbeginn
 bietet erneut die aktuell zulässigen Möglichkeiten an. Nur verfügbare
 Installationsvarianten werden angeboten. MU, Hosting, Zusatzkosten,

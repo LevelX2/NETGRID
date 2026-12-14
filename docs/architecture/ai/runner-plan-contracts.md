@@ -2771,9 +2771,9 @@ den Puffer. Nach jeder Aktion werden die Angebote erneut geprüft.
 Bei „Restwert-Express“ kann jede abgeschlossene Programm- oder Hardwareinstallation
 „Frisch zusammengesteckt“ im selben Zug ermöglichen. Der Zentralplan prüft die
 aktuellen Runangebote auch nach Einbau aus der Hand. Ein finanzierbarer Folgezug mit Mehrfachzugriff erhöht
-den Wert einer bereits zugelassenen Werkstattvorbereitung. Beim Pflichtabwurf
-erhält der letzte Chip einen Haltebonus, wenn Werkstatt, Hardware im Heap
-und der Run vorliegen. Die Rechnung mit gedruckten Kosten ist eine
+den Wert einer bereits zugelassenen Werkstattvorbereitung. Die Werkstatt
+verlangt eine Aktion und Hardware in der Ablage. Der Runner muss dafür
+keinen Chip auf der Hand behalten. Die Rechnung mit gedruckten Kosten ist eine
 Planungshilfe. Erst die Engine-Angebote im jeweiligen Fenster bestätigen
 Einbau und Run.
 
@@ -7629,11 +7629,17 @@ anschließend tatsächliche offene Ablage, erhaltenen Host und Replay.
 
 ## Materialprobe, Fremdwartung und Hardwarebedarf
 
-Beim Vergleich mit dem normalen Run prüft der Runner für Materialprobe
-dieselbe Bedingung wie bei der Zielbewertung. Verschleiß muss auf ICE des
-gewählten Forts liegen und im Heap muss offene Hardware bekannt sein.
-Die Rücknahme bleibt bis zum erfolgreichen Run bedingt.
-`runtime/spare-part-return.native.test.ts` lässt beide Varianten antreten.
+Beim Vergleich von Materialprobe mit einem normalen Run zählt bei einem
+nicht leeren Stack die Chance auf einen kostenlosen Einbau. Das Ziel darf
+ein zentrales Fort oder ein Nebenfort sein. Erst nach dem Erfolg am gewählten
+Fort entscheidet der Runner über die Suche. Der laufende Runplan bewertet
+dann die privaten Einbauangebote. Bei Bedarf bevorzugt er Brecherguthaben
+und berücksichtigt Effekte beim Einbau, vorhandene Kopien und den Verlust
+eines installierten Decks. Öffnet der Einbau eine private Prüfung der
+obersten Stackkarten, bindet der Runplan die Auswahl und Reihenfolge an
+dieselbe installierte Karte. Für den Kartenwert verwendet er die Bewertung
+der Handentwicklung. Erst danach beginnt der Zugriff.
+`runtime/spare-part-return.native.test.ts` prüft diese Folge einschließlich Pico.
 
 Bei Fremdwartung verwenden Vorbereitung und Ausführung dieselbe Prüfung
 für die normale Wartung im eigenen Zug und den Verbrauch über alle Kopien.
@@ -7650,11 +7656,10 @@ MU, zurückgelegte Programme und noch fehlende Programmtypen auf der Hand.
 Der Zustand nach der Zahlung stammt aus dem Angebot der Engine.
 
 Der Ersatzteilkatalog prüft Suchpreis und plausible Restkopien anhand des
-eigenen Decks und bekannter Zonen. Neben dem Brecherguthaben kommen der
-fehlende Chip für einen finanzierbaren Werkstatttausch und eine
+eigenen Decks und bekannter Zonen. Neben dem Brecherguthaben kommt eine
 Sortierkartusche mit weiterer Hardware und Verkaufsoption infrage.
 Nur die tatsächliche Suchauswahl bestätigt den Fund. Die Folgeinstallation
-bleibt optional, der einzige benötigte Werkstattchip bleibt auf der Hand.
+bleibt optional.
 `runtime/maintenance-strategy.native.test.ts` prüft diese Entscheidungen
 an einzelnen aktuellen Engine-Angeboten.
 

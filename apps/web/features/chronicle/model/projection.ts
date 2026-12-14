@@ -139,6 +139,7 @@ export function shouldSuppressChronicleEventItem(
     payload.nextApproachRezDiscountChanges !== undefined ||
     payload.iceMeasurementChanges !== undefined ||
     payload.programReserveChanges !== undefined ||
+    payload.maintenanceCompletionChanges !== undefined ||
     payload.iceReserveChanges !== undefined ||
     payload.strengthCounterTransferStage !== undefined ||
     payload.strengthCounterSelfTrashed === true ||

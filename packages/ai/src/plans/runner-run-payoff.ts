@@ -3,7 +3,7 @@ import type { PlanSchedulerContext } from "./plan-scheduler";
 import type { RunnerRunTargetEvaluation } from "../run-analysis/runner-run-target-types";
 import { visibleRunnerTraceThreatOnServer } from "../runner/visible-runner-threat";
 import {
-  hasVisibleHardwareReturn,
+  hasHardwareSearchOpportunity,
   runnerRunProjectionPreservesNormalAccess,
 } from "../actions/run-action-projection";
 export function runnerCardRunHasVisibleDifferentialPayoff(
@@ -40,7 +40,7 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
       evaluation.actionId === candidate.actionId &&
       evaluation.targetServerId === serverId,
   );
-  if (route && hasVisibleHardwareReturn(input, route.runActionProjection))
+  if (route && hasHardwareSearchOpportunity(input, route.runActionProjection))
     return true;
   return (candidate.effectTargets ?? []).some((target) => {
     if (
