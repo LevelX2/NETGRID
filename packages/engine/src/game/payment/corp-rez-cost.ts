@@ -1,4 +1,5 @@
 import { corpIceInstallBaseCost } from "./central-ice-install-floor";
+import { isCorpRunRezSurchargeDefinition } from "@netgrid/cards/engine";
 import { currentNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { requireCorpRezSubtype } from "../rez/corp-rez-subtype";
 import { effectiveSubtypesForCard } from "../../ability-engine/card-implementation-modifiers";
@@ -1968,16 +1969,18 @@ function currentRunRezSurcharge(
 ): { amount: number; sourceDefinitionId: CardDefinitionId } | undefined {
   const surcharge = state.run?.corpRezCostSurcharge;
   if (!surcharge) return undefined;
+  if (!isCorpRunRezSurchargeDefinition(surcharge))
+    throw Error("corp_run_rez_surcharge_rule_invalid");
+  if (definitionFor(state, cardId).type !== "ice") return undefined;
+  if (surcharge.kind === "fixed")
+    return {
+      amount: surcharge.amount,
+      sourceDefinitionId: surcharge.sourceDefinitionId,
+    };
   if (surcharge.kind === "per_other_fort_with_rezzed_ice") {
     if (
-      !Number.isSafeInteger(surcharge.amountPerFort) ||
-      surcharge.amountPerFort <= 0
-    )
-      throw Error("corp_run_rez_surcharge_amount_invalid");
-    if (
-      definitionFor(state, cardId).type !== "ice" ||
       corpServerIdForInstalledCard(state, cardId) !==
-        state.run!.attackedServerId
+      state.run!.attackedServerId
     )
       return undefined;
     return {

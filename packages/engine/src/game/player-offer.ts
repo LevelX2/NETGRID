@@ -22,6 +22,7 @@ const internalOfferPayloadKeys = [
   "corpRootRezPreparationQuoteJson",
   "corpEconomyRootInstallationPriceJson",
   "corpTrashProtectionQuoteJson",
+  "runnerTrashCostReductionQuoteJson",
   "corpIceReserveQuoteJson",
   "corpStoredAccessLimitQuoteJson",
   "corpEncounterStrengthPreparationQuoteJson",

@@ -135,6 +135,9 @@ export function applyPublicRunStartAndAccessContext(
     "baseAccessCount",
     "installedAccessBonus",
     "effectiveAccessCount",
+    "corpRezCostSurchargeAmount",
+    "corpRezCostSurchargeAmountPerFort",
+    "corpRezCostSurchargeSourceDefinitionId",
     "conditionalAccessBonusApplied",
     "additionalAccessCount",
     "runStartExposeChoice",
@@ -176,6 +179,7 @@ export function applyPublicRunStartAndAccessContext(
     "serverCardOrigin",
     "currentAccessGroup",
     "conditionalAccessBonusKind",
+    "corpRezCostSurchargeKind",
   ]) {
     const value = legalAction.payload?.[key];
     if (typeof value === "string") context[key] = value;

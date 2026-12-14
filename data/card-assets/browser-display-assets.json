@@ -5335,6 +5335,38 @@
             }
           },
           {
+            "cardId": 1198,
+            "printingId": "repeat_intrusion_patterns_rip-r021",
+            "title": {
+              "de": "Wohltätigkeitsarbeit",
+              "en": "Charity Work"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r021-en-761baad1687e9d39.webp",
+              "sha256": "761baad1687e9d39317fa4fe6bba1dc291d324e814261c7d7a6fe69c57235371"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r021-de-91a39754f2f6d148.webp",
+              "sha256": "91a39754f2f6d14888e789f1fe78f7c6de22f99ec025f22937cc473333229a1d"
+            }
+          },
+          {
+            "cardId": 1199,
+            "printingId": "repeat_intrusion_patterns_rip-r022",
+            "title": {
+              "de": "Technische Pläne des Datenforts",
+              "en": "Data Fort Technical Readouts"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-en-73eb09302244086c.webp",
+              "sha256": "73eb09302244086c7bab9f519298644480b3f61c48e1ca16eaf6e66f1954778a"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-de-183da56a2ddb51cd.webp",
+              "sha256": "183da56a2ddb51cd9f49503f80440eb72a74b019352466f067239590ead810f6"
+            }
+          },
+          {
             "cardId": 1215,
             "printingId": "repeat_intrusion_patterns_rip-r038",
             "title": {
@@ -5348,6 +5380,22 @@
             "de": {
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r038-de-68ceefa533aba377.webp",
               "sha256": "68ceefa533aba3776c15465e576246c3e9d09f5a42065bd91eef494d459e5edf"
+            }
+          },
+          {
+            "cardId": 1258,
+            "printingId": "repeat_intrusion_patterns_rip-r054",
+            "title": {
+              "de": "Derek, Straßenronin",
+              "en": "Derek, Street Ronin"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r054-en-355513ee26cf6e5e.webp",
+              "sha256": "355513ee26cf6e5e47df9044d12de7445f848a021a0f330598fdc1dce870b285"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r054-de-7cc35c296d088909.webp",
+              "sha256": "7cc35c296d08890928a5320ce7286b41c88ba4fdeaa1fca4daa324321e05ae66"
             }
           }
         ]

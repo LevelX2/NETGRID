@@ -1,4 +1,5 @@
 import type { GameState } from "@netgrid/shared";
+import { stateDependentCreditEffect } from "@netgrid/cards/engine";
 
 import type { CardEffectImplementation } from "./definition-types";
 
@@ -7,6 +8,9 @@ export function projectedCreditGain(
   controller: "runner" | "corp",
   effect: Extract<CardEffectImplementation, { kind: "gain_credits" }>,
 ) {
+  const formula = stateDependentCreditEffect(effect);
+  if (formula && !state)
+    throw Error("state_dependent_credit_gain_requires_current_state");
   const { condition, amount } = effect;
   if (!condition) return amount;
   if (!state)
@@ -14,6 +18,10 @@ export function projectedCreditGain(
       "Conditional credit projection requires the current state.",
     );
   switch (condition.kind) {
+    case "controller_credits_at_most":
+      return state[controller].credits <= condition.maximumCredits
+        ? condition.amountIfMet
+        : amount;
     case "controller_completed_normal_maintenance": {
       const record = state.normalMaintenanceThisTurn;
       return record &&

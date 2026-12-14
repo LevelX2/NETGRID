@@ -161,6 +161,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "corpRootRezPreparationQuoteJson",
   "corpEconomyRootInstallationPriceJson",
   "corpTrashProtectionQuoteJson",
+  "runnerTrashCostReductionQuoteJson",
   "corpIceReserveQuoteJson",
   "corpStoredAccessLimitQuoteJson",
   "discountedRezSourceDefinitionId",

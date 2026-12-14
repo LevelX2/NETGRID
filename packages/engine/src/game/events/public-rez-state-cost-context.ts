@@ -4,6 +4,23 @@ export function applyPublicRezStateCostContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  const surcharge = legalAction.payload;
+  if (
+    surcharge?.corpRezCostSurchargeKind === undefined &&
+    surcharge?.corpRezCostSurchargeAmount !== undefined
+  ) {
+    if (
+      !isCardDefinitionId(surcharge.corpRezCostSurchargeSourceDefinitionId) ||
+      ![surcharge.corpRezCostSurchargeAmount, surcharge.rezCostPaid].every(
+        (value) => Number.isSafeInteger(value) && Number(value) >= 0,
+      )
+    )
+      throw Error("public_rez_surcharge_binding_missing");
+    context.corpRezCostSurchargeAmount = surcharge.corpRezCostSurchargeAmount;
+    context.corpRezCostSurchargeSourceDefinitionId =
+      surcharge.corpRezCostSurchargeSourceDefinitionId;
+    context.rezCostPaid = surcharge.rezCostPaid;
+  }
   if (legalAction.payload?.iceRezDerezCostPaid === true) {
     const p = legalAction.payload;
     const fields = [

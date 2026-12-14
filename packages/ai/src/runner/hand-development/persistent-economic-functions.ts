@@ -48,6 +48,15 @@ export function persistentEconomicFunctions(hint: AiCardHint | undefined) {
       effect.resource === "credits" &&
       effect.economyMode === "restricted_credit",
   );
+  const trashDiscount = effects.some(
+    (effect) =>
+      effect.kind === "global_modifier" &&
+      effect.scope === "runner" &&
+      [
+        "access.asset_trash_cost_reduction",
+        "access.upgrade_trash_cost_reduction",
+      ].includes(effect.target ?? ""),
+  );
   const maintenance =
     hint?.requiredMechanics?.includes("maintenance_state") === true;
   const generalOutput = income.length > 0;
@@ -76,6 +85,7 @@ export function persistentEconomicFunctions(hint: AiCardHint | undefined) {
       !typedActivations &&
       !maintenance &&
       !restrictedCreditOutput &&
+      !trashDiscount &&
       !onlyInstallDiscountFunction(hint));
   const coverage = [
     ...new Set([

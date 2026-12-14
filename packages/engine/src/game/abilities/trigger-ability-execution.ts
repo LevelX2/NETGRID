@@ -240,7 +240,7 @@ export function handleTriggerAbilityExecution(
       throw new Error(
         "Die Runner-Resource deklariert keine Corp-Trash-Ability.",
       );
-    if (corpTrashAbility.trashCannotBePrevented !== true)
+    if (typeof corpTrashAbility.trashCannotBePrevented !== "boolean")
       throw Error("corp_trash_source_prevention_contract_missing");
     if (corpGeneralCreditAvailability(state) < corpTrashAbility.cost.credits)
       throw new Error(
@@ -248,15 +248,25 @@ export function handleTriggerAbilityExecution(
       );
     host.actions.spendClick(state, "corp");
     host.credits.spend(state, "corp", corpTrashAbility.cost.credits);
-    host.runner.trashInstalledCardToHeap(state, sourceCardId, legalAction);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       sourceDefinitionId: definition.id,
       trashCostPaid: corpTrashAbility.cost.credits,
-      trashCannotBePrevented: true,
-      trashedCardDefinitionId: definition.id,
+      trashCannotBePrevented: corpTrashAbility.trashCannotBePrevented,
       corpCreditsAfter: state.corp.credits,
     };
+    if (
+      !corpTrashAbility.trashCannotBePrevented &&
+      host.runner.openInstalledTrashPreventionWindow(
+        state,
+        legalAction,
+        [sourceCardId],
+        `corp_trash_runner_source:${definition.id}`,
+      )
+    )
+      return handled(legalAction);
+    host.runner.trashInstalledCardToHeap(state, sourceCardId, legalAction);
+    legalAction.payload.trashedCardDefinitionId = definition.id;
     return handled(legalAction);
   }
   if (
