@@ -351,6 +351,7 @@ export type CorpEconomyIncomeRepairSignal = CorpEconomySignalBase & {
   actionIds: [string];
   status: "restore_income" | "deferred";
   improvement: number;
+  reserveDraw?: true;
   quote: import("@netgrid/shared").MaintenanceIncomeRepairQuote;
 };
 

@@ -63,6 +63,7 @@ export function postPassCounterOpportunity(
         beforeCost > afterCost
       )
         return {
+          serverId: server.id,
           consumerId: consumer.instanceId,
           activationCost: q.price,
           targetIceId: target.targetIceId,

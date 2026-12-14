@@ -52,6 +52,7 @@ export function isDefensePlacementPhase(
     phase === "install_defense_support" ||
     phase === "prepare_access_protection" ||
     phase === "repair_ice_counters" ||
+    phase === "prepare_maintenance" ||
     phase === "repair_ice_maintenance" ||
     phase === "resolve_install_targets"
   );

@@ -1,3 +1,4 @@
+import { currentRepairDraw } from "../../actions/maintenance-reserve";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import type {
   AiDecisionInput,
@@ -202,6 +203,7 @@ export function assessIceMaintenanceRepair(
     )
   )
     return defer("score_or_central_reserve_required");
+  const draw = currentRepairDraw(input, action);
   const evidenceCode = `corp_ice_maintenance_repair_${denial ? "conditional_access_denial" : "material_path_tax"}:${fort!.id}:${source.instanceId}`;
   return {
     evidenceCode,
@@ -224,7 +226,12 @@ export function assessIceMaintenanceRepair(
             c.agendaPoints + view.opponent.agendaPoints >=
               view.agendaPointsToWin,
         ),
-      value: denial ? 160 : tax * 8,
+      ...(draw &&
+      fort!.id === "hq" &&
+      view.own.gripOrHq.some((c) => c.type === "agenda")
+        ? { centralPressure: "material" as const }
+        : {}),
+      value: (denial ? 160 : tax * 8) + (draw ? 8 : 0),
       evidenceCode,
     },
   };
