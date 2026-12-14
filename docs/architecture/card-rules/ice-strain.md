@@ -110,7 +110,7 @@ an deren Ende folgt ein Verschleißmarker. Ablehnung erzeugt weder Bonus
 noch Marker. Die Wahl ist keine Subroutine und öffnet vor dem Brechen.
 Eine native Vortex-Wiederbegegnung im selben Run eröffnet sie erneut.
 
-Spundwand hat Rez 3, Stärke 2, eine Runende-Subroutine und keine eigene
+Spundwand hat Rez 4, Stärke 2, eine Runende-Subroutine und keine eigene
 Reparatur. Ohne weitere Modifikatoren ergibt Annahme Stärke 6 und danach
 Stärke 1. Mit Lastregler sind Stärke 10 und anschließend zwei Marker möglich.
 Alle Beiträge werden vor der gemeinsamen Stärkeuntergrenze verrechnet.
