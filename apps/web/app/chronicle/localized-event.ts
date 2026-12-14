@@ -784,12 +784,7 @@ export function formatSemanticChronicleEvent(
     ...(actor ? { actor } : {}),
     ...(actionUse ? { actionUse } : {}),
     ...(icon ? { icon } : {}),
-    title:
-      actionType === "repair_card" &&
-      payload.normalMaintenancePayment &&
-      description
-        ? `${title} ${description}`
-        : title,
+    title,
     ...(description ? { description } : {}),
     chips: [
       ...(actor ? [translate(`side.${actor}`)] : []),
@@ -809,6 +804,12 @@ export function formatSemanticChronicleEvent(
     ...item,
     ...detail,
   };
+  if (
+    actionType === "repair_card" &&
+    payload.normalMaintenancePayment &&
+    description
+  )
+    result.title = `${result.title} ${description}`;
   if (result.visibility === "redacted") {
     delete result.cardDefinitionId;
     delete result.cardTitle;
