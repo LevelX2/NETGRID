@@ -22,7 +22,11 @@ import {
   putCorpRootInRemote,
   toRunnerTurn,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
-import { ORIGINALSET_DEFAULT_DECKS, type CardInstanceId } from "@netgrid/shared";
+import {
+  DEMO_DECKS,
+  ORIGINALSET_DEFAULT_DECKS,
+  type CardInstanceId,
+} from "@netgrid/shared";
 import {
   buildLookTopStackShowToCorpThenInstallMatchingChoice,
   buildRevealedStackProgramInstallChoice,
@@ -531,8 +535,8 @@ describe("ChoiceView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "choice-view-public-rezzed-ice",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const iceId = putCorpIceOnServer(state, "rd", 589);
@@ -592,8 +596,8 @@ describe("ChoiceView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "choice-view-schematics-multi-expose",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const rootId = putCorpRootInRemote(state, 594);
