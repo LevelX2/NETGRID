@@ -12,7 +12,11 @@ function basicAdvanceDiscount(
   facts: EventDetailContext,
 ): (ChronicleDetail & Pick<ChronicleItem, "title">) | undefined {
   const { action, n, titles, say } = facts;
-  if (action === "advance_card" && (n("basicAdvanceDiscount") ?? 0) > 0) {
+  if (
+    (action === "advance_card" ||
+      facts.event.choiceSummary?.kind === "normalAdvance") &&
+    (n("basicAdvanceDiscount") ?? 0) > 0
+  ) {
     const sources = titles("basicAdvanceDiscountSourceDefinitionIds");
     if (!sources.length || n("basicAdvanceCreditCost") === undefined)
       throw Error("chronicle_basic_advance_discount_missing");
@@ -76,14 +80,9 @@ export function normalAdvanceDetail(
   ) {
     const basicAdvanceDiscountDetail = basicAdvanceDiscount(facts);
     const openedId = d("normalAdvanceOpenedSourceDefinitionId");
-    if (
-      p.normalAdvanceOutcomes !== undefined &&
-      !Array.isArray(p.normalAdvanceOutcomes)
-    )
-      throw Error("chronicle_normal_advance_outcomes_invalid");
-    const outcomes: readonly unknown[] = Array.isArray(p.normalAdvanceOutcomes)
-      ? p.normalAdvanceOutcomes
-      : [];
+    const summary = facts.event.choiceSummary;
+    const deferred = summary?.kind === "normalAdvance";
+    const steps = deferred ? [...summary.earlier, p] : [p];
     let resultId: number | undefined;
     const targetServer = s("normalAdvanceServerId");
     const position = n("normalAdvanceRootPosition");
@@ -97,14 +96,13 @@ export function normalAdvanceDetail(
       position,
     });
     const parts: string[] = [];
-    const compact = action === "advance_card" && !openedId;
+    const compact = deferred || (action === "advance_card" && !openedId);
     let basicCost = 0;
     let bonusAmount = 0;
     let bonusCost = 0;
     const paidSources = new Set<string>();
     const declinedSources = new Set<string>();
-    const placementIds = new Set<number>();
-    if (action === "advance_card") {
+    if (action === "advance_card" || deferred) {
       const cost = n("basicAdvanceCreditCost");
       if (cost === undefined || !Number.isSafeInteger(cost) || cost < 0)
         throw Error("chronicle_normal_advance_basic_cost_missing");
@@ -120,67 +118,78 @@ export function normalAdvanceDetail(
               }),
         );
     }
-    for (const outcome of outcomes) {
+    for (const step of steps) {
+      const placementIds = new Set<number>();
       if (
-        !outcome ||
-        typeof outcome !== "object" ||
-        !("sourceDefinitionId" in outcome) ||
-        typeof outcome.sourceDefinitionId !== "number" ||
-        !("status" in outcome) ||
-        !["paid", "declined"].includes(String(outcome.status)) ||
-        !("paidCredits" in outcome) ||
-        typeof outcome.paidCredits !== "number"
+        step.normalAdvanceOutcomes !== undefined &&
+        !Array.isArray(step.normalAdvanceOutcomes)
       )
-        throw Error("chronicle_normal_advance_result_missing");
-      resultId ??= outcome.sourceDefinitionId;
-      const source = name(outcome.sourceDefinitionId),
-        cost = outcome.paidCredits,
-        status = outcome.status;
-      const effectId =
-        "placementEffectId" in outcome ? outcome.placementEffectId : undefined;
-      const effects = p.resolvedEffects?.filter(
-        (effect) => effect.effectId === effectId,
-      );
-      const placements = advancementPlacementDetails(
-        effects,
-        context.cardPresentationsById,
-        t,
-      );
-      if (status === "paid" && placements.length !== 1)
-        throw Error("chronicle_normal_advance_placement_missing");
-      if (
-        !source ||
-        !Number.isSafeInteger(cost) ||
-        cost < 0 ||
-        !["paid", "declined"].includes(String(status))
-      )
-        throw Error("chronicle_normal_advance_result_missing");
-      if (compact) {
-        if (status === "paid") {
-          const effect = effects!.find(isAdvancementPlacementEffect)!;
-          const mutation = effect.counterMutation!;
-          const scope = mutation.scope;
-          if (
-            placementIds.has(effect.effectId) ||
-            scope.kind !== "installed_corp_card" ||
-            scope.serverId !== targetServer ||
-            scope.positionKey !== `root:${position - 1}`
-          )
-            throw Error("chronicle_normal_advance_placement_target_invalid");
-          placementIds.add(effect.effectId);
-          bonusAmount += mutation.amount;
-          bonusCost += cost;
-          paidSources.add(source);
-        } else declinedSources.add(source);
-      } else
-        parts.push(
-          t(
-            status === "paid"
-              ? "details.normalAdvancePaid"
-              : "details.normalAdvanceDeclined",
-            { source, target, placements: placements.join("; "), cost },
-          ),
+        throw Error("chronicle_normal_advance_outcomes_invalid");
+      const outcomes: readonly unknown[] = step.normalAdvanceOutcomes ?? [];
+      for (const outcome of outcomes) {
+        if (
+          !outcome ||
+          typeof outcome !== "object" ||
+          !("sourceDefinitionId" in outcome) ||
+          typeof outcome.sourceDefinitionId !== "number" ||
+          !("status" in outcome) ||
+          !["paid", "declined"].includes(String(outcome.status)) ||
+          !("paidCredits" in outcome) ||
+          typeof outcome.paidCredits !== "number"
+        )
+          throw Error("chronicle_normal_advance_result_missing");
+        resultId ??= outcome.sourceDefinitionId;
+        const source = name(outcome.sourceDefinitionId),
+          cost = outcome.paidCredits,
+          status = outcome.status;
+        const effectId =
+          "placementEffectId" in outcome
+            ? outcome.placementEffectId
+            : undefined;
+        const effects = step.resolvedEffects?.filter(
+          (effect) => effect.effectId === effectId,
         );
+        const placements = advancementPlacementDetails(
+          effects,
+          context.cardPresentationsById,
+          t,
+        );
+        if (status === "paid" && placements.length !== 1)
+          throw Error("chronicle_normal_advance_placement_missing");
+        if (
+          !source ||
+          !Number.isSafeInteger(cost) ||
+          cost < 0 ||
+          !["paid", "declined"].includes(String(status))
+        )
+          throw Error("chronicle_normal_advance_result_missing");
+        if (compact) {
+          if (status === "paid") {
+            const effect = effects!.find(isAdvancementPlacementEffect)!;
+            const mutation = effect.counterMutation!;
+            const scope = mutation.scope;
+            if (
+              placementIds.has(effect.effectId) ||
+              scope.kind !== "installed_corp_card" ||
+              scope.serverId !== targetServer ||
+              scope.positionKey !== `root:${position - 1}`
+            )
+              throw Error("chronicle_normal_advance_placement_target_invalid");
+            placementIds.add(effect.effectId);
+            bonusAmount += mutation.amount;
+            bonusCost += cost;
+            paidSources.add(source);
+          } else declinedSources.add(source);
+        } else
+          parts.push(
+            t(
+              status === "paid"
+                ? "details.normalAdvancePaid"
+                : "details.normalAdvanceDeclined",
+              { source, target, placements: placements.join("; "), cost },
+            ),
+          );
+      }
     }
     if (compact) {
       parts.push(

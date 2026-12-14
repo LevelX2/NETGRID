@@ -7,6 +7,8 @@ import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
   fixture,
+  advance,
+  choose,
   apply,
   offered,
   CARD,
@@ -16,7 +18,11 @@ import {
 import { putCorpRootInRemote } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { accessibleCreditMarkup } from "../test-utils/credit-markup";
-import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import {
+  chronicleEventProjectionPlan,
+  formatChronicleEvent,
+  type ChronicleTranslate,
+} from "./chronicle";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -41,10 +47,16 @@ function presentation(locale: keyof typeof messages) {
   };
 }
 
-function nativeResult(paidCopies: number, publicTarget = false) {
-  const f = fixture(2, BANK);
-  putCorpRootInRemote(f.state, 720);
-  putCorpRootInRemote(f.state, ON_CALL);
+function nativeResult(
+  paidCopies: number,
+  publicTarget = false,
+  deferredCopies = 0,
+) {
+  const f = fixture(deferredCopies || 2, BANK);
+  if (deferredCopies !== 1) {
+    putCorpRootInRemote(f.state, 720);
+    putCorpRootInRemote(f.state, ON_CALL);
+  }
   const server = f.state.corp.servers.find((s) => s.id === "r1")!;
   server.root = [...server.root.filter((id) => id !== f.target), f.target];
   if (publicTarget)
@@ -58,6 +70,12 @@ function nativeResult(paidCopies: number, publicTarget = false) {
     );
   const start = f.state.eventLog.length;
   const creditsBefore = f.state.corp.credits;
+  if (deferredCopies) {
+    let state = advance(f.state, f.target);
+    for (let i = 0; i < deferredCopies; i++)
+      state = choose(state, i < paidCopies ? "pay" : "decline");
+    return { state, start, target: f.target, creditsBefore };
+  }
   const action = offered(
     f.state,
     "corp",
@@ -73,13 +91,23 @@ function nativeResult(paidCopies: number, publicTarget = false) {
   };
 }
 
-it.each([0, 1, 2])(
-  "summarizes %i paid copies with one target, actual totals and no duplicate entry",
-  (paidCopies) => {
+it.each([
+  [0, 0],
+  [1, 0],
+  [2, 0],
+  [0, 1],
+  [1, 1],
+  [0, 2],
+  [1, 2],
+  [2, 2],
+] as const)(
+  "summarizes %i payments with %i deferred choices, actual totals and a single target",
+  (paidCopies, deferredCopies) => {
     for (const publicTarget of [false, true]) {
       const { state, start, target, creditsBefore } = nativeResult(
         paidCopies,
         publicTarget,
+        deferredCopies,
       );
       const journal = structuredClone(state.eventLog);
       expect(state.cardInstances[target]!.advancementCounters).toBe(
@@ -92,14 +120,24 @@ it.each([0, 1, 2])(
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(state, side).publicEvents.slice(start);
           const original = structuredClone(events);
-          expect(events).toHaveLength(1);
-          expect(events[0]!.publicPayload.normalAdvanceOutcomes).toHaveLength(
-            2,
-          );
+          expect(events).toHaveLength(1 + deferredCopies);
+          if (deferredCopies) {
+            expect(
+              events[0]!.publicPayload.normalAdvanceOpenedSourceDefinitionId,
+            ).toBe(CARD);
+            for (const step of events.slice(1))
+              expect(step.publicPayload.normalAdvanceOutcomes).toHaveLength(1);
+          } else
+            expect(events[0]!.publicPayload.normalAdvanceOutcomes).toHaveLength(
+              2,
+            );
           expect(
-            events[0]!.publicPayload.resolvedEffects?.filter(
-              (effect) => effect.counterMutation?.counterType === "advancement",
-            ) ?? [],
+            events
+              .flatMap((e) => e.publicPayload.resolvedEffects ?? [])
+              .filter(
+                (effect) =>
+                  effect.counterMutation?.counterType === "advancement",
+              ),
           ).toHaveLength(paidCopies);
           for (const detailMode of ["simple", "full"] as const) {
             const html = renderToStaticMarkup(
@@ -133,20 +171,25 @@ it.each([0, 1, 2])(
             expect(headline).toMatch(
               new RegExp(`${amount} (Credits?|credits?|crédits?)`),
             );
-            expect(headline.match(/Position 5|position 5/g)).toHaveLength(1);
+            expect(
+              headline.match(
+                new RegExp("position " + (deferredCopies === 1 ? 2 : 5), "gi"),
+              ),
+            ).toHaveLength(1);
+            expect(headline).not.toMatch(/wählt|chooses|choisit/);
             expect(headline.includes(cards[BANK]!.title)).toBe(publicTarget);
             expect(headline).not.toContain(target);
             expect(headline).not.toMatch(
               /undefined|Aktion ausgeführt|Auswahl aufgelöst/,
             );
-            if (paidCopies === 2) {
+            if (paidCopies === (deferredCopies || 2)) {
               expect(
                 headline.match(new RegExp(cards[CARD]!.title, "g")),
               ).toHaveLength(1);
               expect(headline).not.toMatch(/Korp bezahlt|Corp pays|Corpo paie/);
               if (locale === "de")
                 expect(headline).toContain(
-                  "+3 Entwicklungsmarker für 1 Aktion und 3 Credits (davon 2 durch Linie Neun).",
+                  `+${amount} Entwicklungsmarker für 1 Aktion und ${amount} Credits (davon ${paidCopies} durch Linie Neun).`,
                 );
             } else expect(headline).toMatch(/verzichtet|Declined|refusés/);
           }
@@ -157,6 +200,64 @@ it.each([0, 1, 2])(
     }
   },
 );
+
+it("keeps the original advance discount and counts only the actual payment", () => {
+  const f = fixture(1);
+  const discount = putCorpRootInRemote(f.state, 721);
+  Object.assign(f.state.cardInstances[discount]!, {
+    rezzed: true,
+    faceup: true,
+  });
+  const done = choose(advance(f.state, f.target), "pay");
+  expect(done.corp.credits).toBe(f.state.corp.credits - 1);
+  const events = getPlayerView(done, "runner").publicEvents.slice(-2);
+  const plan = chronicleEventProjectionPlan(events);
+  const { cards, translate } = presentation("de");
+  const result = formatChronicleEvent(
+    plan.eventOverridesById[events[1]!.eventId]!,
+    "runner",
+    {
+      cardPresentationsById: cards,
+      translate,
+    },
+  );
+  expect(result.title).toContain(
+    "+2 Entwicklungsmarker für 1 Aktion und 1 Credit",
+  );
+  expect(result.title).toContain(cards[721]!.title);
+  expect(result.title).toContain("1 Credit Rabatt");
+});
+
+it("keeps mismatched or interrupted advance decisions separate", () => {
+  const { state, start } = nativeResult(1, false, 1);
+  const events = getPlayerView(state, "runner").publicEvents.slice(start);
+  const first = events[0]!,
+    last = events[1]!;
+  for (const changes of [
+    { normalAdvanceServerId: "r2" },
+    { normalAdvanceRootPosition: 1 },
+    { normalAdvanceTargetDefinitionId: BANK },
+    { normalAdvanceOpenedSourceDefinitionId: 721 },
+    { normalAdvanceOfferedAmount: 2 },
+    { normalAdvanceCreditCost: 2 },
+    { actor: "runner" as const },
+    { resolvedEffects: last.publicPayload.resolvedEffects! },
+  ]) {
+    const changed = {
+      ...first,
+      publicPayload: { ...first.publicPayload, ...changes },
+    };
+    expect(
+      chronicleEventProjectionPlan([changed, last]).suppressedEventIds.size,
+    ).toBe(0);
+  }
+  expect(
+    chronicleEventProjectionPlan([
+      first,
+      { ...last, stateVersionBefore: first.stateVersionBefore },
+    ]).suppressedEventIds.size,
+  ).toBe(0);
+});
 
 it("uses actual placement amounts and payments and rejects a different or repeated target binding", () => {
   const { state, start } = nativeResult(2);

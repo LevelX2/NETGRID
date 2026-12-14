@@ -222,13 +222,17 @@ ihres tatsächlichen Markereffekts innerhalb desselben Ereignisses; verdeckte
 Zielidentitäten und private
 Quelleninstanz-IDs gehören nicht in diese öffentliche Projektion. Die Chronik
 nennt außerdem die tatsächlichen Grundkosten einschließlich Rabatten.
-Bei einer vollständig in einem `advance_card` abgeschlossenen Menüwahl nennt
-sie das Ziel einmal, die gesamte Markermenge und den Gesamtpreis für die eine
-Grundaktion. Bezahlte Kopien derselben Quelle werden mit ihrem gemeinsamen
+Bei einer abgeschlossenen Menüwahl und bei nachgelagerten Entscheidungen
+wie der KI-Wahl für Linie Neun nennt sie das Ziel einmal, die gesamte
+Markermenge und den Gesamtpreis für die eine Grundaktion.
+Bezahlte Kopien derselben Quelle werden mit ihrem gemeinsamen
 Zusatzfortschritt einmal genannt; Verzicht und Grundaktionsrabatte bleiben
 sichtbar. Mengen stammen aus den gebundenen Markereffekten, Preise aus den
-tatsächlichen Zahlungen. Offene und später aufgelöste Einzelentscheidungen
-behalten ihren jeweiligen Fortschritt. Die Engine-Effekte bleiben getrennt.
+tatsächlichen Zahlungen. Die Chronik verbindet nur unmittelbar folgende
+Entscheidungen derselben Zustandskette mit passender Quelle, Zielposition,
+öffentlicher Zielidentität und passendem Angebot. Bei mehreren Kopien bleibt
+das nächste offene Angebot sichtbar. Jede Effekt-ID wird im zugehörigen
+Einzelereignis ausgewertet. Die Engine-Effekte bleiben getrennt.
 `apps/web/app/normal-advance-chronicle.test.tsx` prüft die Zusammenfassung in
 DE/EN/FR aus beiden Sichten und in beiden Chronikmodi, einschließlich verdeckter
 Ziele, Teilnutzung und der Bindung jeder gezählten Markerplatzierung.
