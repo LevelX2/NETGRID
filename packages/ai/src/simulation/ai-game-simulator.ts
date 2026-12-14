@@ -288,7 +288,7 @@ export function createAiGameSimulator(
         !Number.isSafeInteger(corpProjectTrial.actionIndex) ||
         corpProjectTrial.actionIndex < 0 ||
         corpProjectTrial.actionIndex >= (config.maxActions ?? 120) ||
-        !["reference", "finance", "install", "budget"].includes(
+        !["reference", "finance", "install", "budget", "risk"].includes(
           corpProjectTrial.mode,
         ))
     )

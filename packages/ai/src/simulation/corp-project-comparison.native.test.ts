@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
+import { applyAction, validateGameState } from "@netgrid/engine";
+import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
+import type { GameState } from "@netgrid/shared";
+import { readCorpAgendaInstallScoreHorizon } from "../actions/corp-agenda-install-score-horizon";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import {
+  buildAiDecisionInput,
+  selectAiDecisionSideForState,
+} from "../runtime/ai-decision-input";
+import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
+import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
+import { simulationEngineRuntimeOptions } from "./engine-selection";
 import { RUNTIME_CARDS } from "../ai-hints";
 import { simulateAiGame, type CorpStrategyBatch } from "../simulation";
 import {
@@ -65,6 +77,16 @@ describe("one Corp project decision before commitment", () => {
     const finance = run("finance");
     const install = run("install");
     const test = run("budget");
+    const risk = run("risk");
+    expect(risk.trial.risk).toMatchObject({
+      pressure: false,
+      protection: "exposed",
+      remainingAgendas: 1,
+      hqBefore: 1,
+      hqAfter: 2 / 3,
+    });
+    expect(risk.trial.values?.reason).toBe("exposed_fort_and_hq");
+    expect(risk.game.actionSequence).toEqual(finance.game.actionSequence);
     expect(control.game.actionSequence).toEqual(ordinary.actionSequence);
     expect(finance.game.actionSequence).toEqual(ordinary.actionSequence);
     expect(test.game.actionSequence.slice(0, 5)).toEqual(
@@ -81,7 +103,7 @@ describe("one Corp project decision before commitment", () => {
     expect(test.trial.install).toEqual(control.trial.install);
     expect(control.applied.actionType).toBe("play_operation");
     expect(test.applied.actionType).toBe("install_card");
-    for (const { trial, applied } of [control, install, test]) {
+    for (const { trial, applied } of [control, install, test, risk]) {
       const selected =
         trial.selected === "finance" ? trial.finance : trial.install;
       expect(applied.resolution).toMatchObject({
@@ -92,6 +114,116 @@ describe("one Corp project decision before commitment", () => {
         stateVersion: trial.version,
       });
       expect(applied.actionId).toBe(selected.action);
+    }
+  });
+  it("keeps a funded, urgent agenda above income through the next Corp turn", () => {
+    // Construct a protected scoring fort and a real draw deadline.
+    // This is a rule probe, never another independent game.
+    const positions: GameState[] = [];
+    simulateAiGame({
+      ...setup,
+      testOnlyDecisionCheckpointCapture: {
+        actionIndices: [5],
+        capture: (x) => positions.push(structuredClone(x.state)),
+      },
+    });
+    let state = positions[0]!;
+    const c = state.corp;
+    const slot = c.rd.findIndex(
+      (id) => state.cardInstances[id]!.definitionId === 449,
+    );
+    expect(slot).toBeGreaterThanOrEqual(0);
+    const ice = c.rd.splice(slot, 1)[0]!;
+    c.servers.push({
+      id: "r1",
+      kind: "remote",
+      label: "Remote 1",
+      ice: [ice],
+      root: [],
+    });
+    Object.assign(state.cardInstances[ice]!, {
+      zone: { side: "corp", zone: "serverIce", serverId: "r1" },
+      faceup: true,
+      rezzed: true,
+    });
+    while (c.rd.length > 2) {
+      const id = c.rd.pop()!;
+      c.archives.push(id);
+      state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+    }
+    beginCorpDevelopmentTurn(state);
+    expect(validateGameState(state).ok).toBe(true);
+    const scope = "corp-project-deadline";
+    const turn = state.turnSerial!;
+    let agenda: string | undefined;
+    try {
+      for (
+        let i = 5;
+        i < 80 && !state.winner && state.turnSerial! <= turn + 2;
+        i++
+      ) {
+        const side = selectAiDecisionSideForState(state).side!;
+        const input = buildAiDecisionInput(state, side, {
+          difficulty: "hard",
+          decisionId: scope + ":" + i + ":" + side,
+          actionNumber: i,
+          ownDeckSnapshot: setup.deckSnapshots[side],
+        });
+        const probe: CorpAgendaProbe = { strategy: {} };
+        const decision = chooseAiAction(input, {
+          ...simulationEngineRuntimeOptions(state),
+          ...(i === 5 ? { corpAgendaProbe: probe } : {}),
+        });
+        const a = input.legalActions.find(
+          (x) => x.actionId === decision.actionId,
+        )!;
+        if (i === 5) {
+          expect(a).toMatchObject({
+            type: "install_card",
+            payload: { serverId: "r1" },
+          });
+          agenda = a.source;
+          expect(readCorpAgendaInstallScoreHorizon(input, a)).toMatchObject({
+            advancementRequirement: 3,
+            maximumCurrentTurnAdvances: 0,
+            nextCorpTurnFlexibleClicks: 3,
+          });
+          const d = probe.strategy!;
+          expect(
+            d.final?.find((p) => p.actions.includes(a.actionId)),
+          ).toMatchObject({
+            pressure: true,
+            protection: { funded: true },
+            installStatus: "known",
+          });
+          expect(
+            d.search?.heads.find((h) => h.actionId === a.actionId)?.priority,
+          ).toBe("P3");
+          expect(
+            d.search?.heads.some(
+              (h) => h.fundingOrder && h.priority === "P4" && !h.equalToWinner,
+            ),
+          ).toBe(true);
+        }
+        expect(decision.selectionKind).toBe("direct");
+        const result = applyAction(state, {
+          matchId: state.matchId,
+          side,
+          actionId: a.actionId,
+          clientKnownStateVersion: state.stateVersion,
+          ...(decision.selectedChoices
+            ? { selectedChoices: decision.selectedChoices }
+            : {}),
+        });
+        if (!result.ok) throw Error(result.error.message);
+        state = result.state;
+        if (state.corp.scoreArea.includes(agenda!)) break;
+      }
+      expect(validateGameState(state).ok).toBe(true);
+      expect(state.corp.scoreArea).toContain(agenda);
+      expect(state.turnSerial).toBe(turn + 2);
+    } finally {
+      releaseAiMatchRuntime(scope);
     }
   });
   it("refuses a protected, unrelated, wrong-side or unobserved trial", () => {
@@ -168,6 +300,58 @@ describe("one Corp project decision before commitment", () => {
         timing: { ...direct.timing, maximumCurrentTurnAdvances: 0 },
       }).finance,
     ).toBe(1);
+  });
+  it("distinguishes actual urgency, split exposure and missing forecasts", () => {
+    const risk = {
+      schema: "corp-agenda-risk-v1",
+      pressure: true,
+      protection: "protected",
+      hqBefore: 1,
+      remainingAgendas: 1,
+      hqAfter: 2 / 3,
+    } as const;
+    const window: CorpProjectFacts = {
+      ...facts,
+      installation: "agenda",
+      clicks: 1,
+      timing: {
+        advancementRequirement: 3,
+        maximumCurrentTurnAdvances: 0,
+        nextCorpTurnFlexibleClicks: 3,
+      },
+    };
+    expect(evaluateCorpProjects(window, risk).reason).toBe(
+      "protected_deadline",
+    );
+    expect(evaluateCorpProjects({ ...window, clicks: 2 }, risk).install).toBe(
+      0,
+    );
+    for (const change of [
+      { protection: "unknown" as const },
+      { pressure: null },
+      { pressure: false },
+      {
+        protection: "exposed" as const,
+        pressure: false,
+        remainingAgendas: 0,
+        hqAfter: 0,
+      },
+      { protection: "exposed" as const, pressure: false, hqAfter: null },
+    ]) {
+      expect(
+        evaluateCorpProjects(window, { ...risk, ...change }),
+      ).toMatchObject({ finance: 0, install: 0 });
+    }
+    const leaked = { ...risk, winner: "corp" };
+    expect(() => evaluateCorpProjects(window, leaked)).toThrow(
+      "corp_project:risk_facts",
+    );
+    expect(() =>
+      evaluateCorpProjects(window, { ...risk, remainingAgendas: 0 }),
+    ).toThrow("corp_project:risk_facts");
+    expect(() => evaluateCorpProjects(facts, risk)).toThrow(
+      "corp_project:unexpected_risk",
+    );
   });
   it("rejects incomplete or inconsistent quotes", () => {
     const leaked = { ...facts, winner: "corp" };
