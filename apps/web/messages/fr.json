@@ -2180,6 +2180,7 @@
     "deckCreateFailed": "Le deck n'a pas pu être créé.",
     "newDeckSaved": "Nouveau deck enregistré. Ajoutez des cartes et enregistrez explicitement vos modifications.",
     "personalDeckSaved": "Deck personnel enregistré.",
+    "personalDeckSaveFailed": "Le deck personnel n’a pas pu être enregistré. Vos modifications restent disponibles sans être enregistrées.",
     "deckSaved": "Deck enregistré.",
     "personalCopySaved": "Copie du deck personnel enregistrée.",
     "deckCopySaved": "Copie du deck enregistrée.",
