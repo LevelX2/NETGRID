@@ -1,5 +1,10 @@
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
 import { corpFundedScoreProtectionCertifiesBinding } from "../runtime/corp-funded-score-protection";
+import {
+  readCorpProtectionHorizon,
+  protectionSupportsWindow,
+  type CorpProtectionHorizon,
+} from "./corp-protection-horizon";
 import { actionClickCost } from "../runtime/action-cost";
 import type { CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
@@ -32,6 +37,7 @@ export function compareCorpScoreFollowUp(
   funding: ReadonlyMap<string, CorpFundingOrder>,
   projects: readonly CorpScoreProjectSignal[],
   committed: boolean,
+  withHorizon: boolean,
 ) {
   const v = input.playerView,
     seen = input.observedTurnPlanAction;
@@ -87,6 +93,7 @@ export function compareCorpScoreFollowUp(
       conversionCredits: number;
       income: number;
     },
+    protectionHorizon?: CorpProtectionHorizon,
   ) => ({
     lineId: line.lineId,
     receipt: {
@@ -98,6 +105,7 @@ export function compareCorpScoreFollowUp(
       priority: first.priorityClass,
       reason,
       costs,
+      ...(protectionHorizon ? { protectionHorizon } : {}),
     },
   });
   if (committed) return result("committed");
@@ -213,5 +221,16 @@ export function compareCorpScoreFollowUp(
   };
   if (requiredNow > availableNow || afterIncome >= requiredNow)
     return result("no_expiring_window", first, base, costs);
-  return result("keep_protected_window", next.h, next.line, costs);
+  const horizon = withHorizon
+    ? readCorpProtectionHorizon(input, p, false)
+    : undefined;
+  if (horizon && !protectionSupportsWindow(horizon))
+    return result(
+      "unconfirmed_protection_duration",
+      first,
+      base,
+      costs,
+      horizon,
+    );
+  return result("keep_protected_window", next.h, next.line, costs, horizon);
 }

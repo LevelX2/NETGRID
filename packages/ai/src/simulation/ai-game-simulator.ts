@@ -296,6 +296,7 @@ export function createAiGameSimulator(
           "risk",
           "progress",
           "sequence",
+          "horizon",
         ].includes(corpProjectTrial.mode))
     )
       throw Error("corp_project:config");
@@ -451,7 +452,10 @@ export function createAiGameSimulator(
               index,
               version: input.playerView.stateVersion,
               decisionId: input.decisionId,
-              mode: "sequence" as const,
+              mode:
+                corpProjectTrial?.mode === "horizon"
+                  ? ("horizon" as const)
+                  : ("sequence" as const),
               followUp,
             }
           : corpProjectTrial?.actionIndex === index
