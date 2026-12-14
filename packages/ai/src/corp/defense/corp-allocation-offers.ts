@@ -1,5 +1,6 @@
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { readScoreInstallTiming } from "../../plans/corp-score-install-timing";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { candidateIsVisibleCorpIceInstall } from "../../runtime/visible-action-facts";
 import type { KnownCorpFundedIceInstallRouteProjection } from "../../runtime/corp-funded-score-protection";
@@ -10,6 +11,15 @@ import { CORP_DEFENSE_DOMAIN_SIGNAL_FACTS } from "./defense-discovery-support";
 
 type Scan = ReturnType<typeof corpScoreProtectionInstallRouteScan>;
 type Projection = KnownCorpFundedIceInstallRouteProjection;
+
+function independentStop(p: Projection) {
+  return (
+    !p.after.rezSearchIncomplete &&
+    p.after.totalSelectedAgendaPointCost === 0 &&
+    p.selectedRezCosts.length === 1 &&
+    p.selectedRezCosts[0]!.iceInstanceId === p.sourceCardInstanceId
+  );
+}
 
 function cost(input: AiDecisionInput, p: Projection, fort: string) {
   const action = input.legalActions.find((a) => a.actionId === p.actionId);
@@ -80,11 +90,13 @@ export function observeCorpAllocationOffers(
         {
           ice: p.sourceCardInstanceId,
           action: p.actionId,
+          independent: independentStop(p),
           project: project.projectId,
           need: need.needId,
           fort: project.serverId,
           facts: {
             ...cost(input, p, project.serverId),
+            timing: readScoreInstallTiming(input, project)?.timing ?? null,
             newFort: project.serverId === "new_remote",
             reserveCredits: need.baseline.totalScoreReserveCredits,
             reserveClicks: need.scoreReserve.hardClickReserve,
@@ -110,6 +122,7 @@ export function observeCorpAllocationOffers(
       const excluded = (reason: string) => ({
         ...binding,
         reason,
+        independent: false,
         facts: null,
       });
       const paired = scores.some((s) => s.ice === ice);
@@ -150,6 +163,7 @@ export function observeCorpAllocationOffers(
       return {
         ...binding,
         reason: null,
+        independent: independentStop(p),
         facts: {
           ...cost(input, p, fort),
           fort,

@@ -49,6 +49,8 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Controlled comparison at exactly one Corp main decision. */
+  corpOrderTrial?: { actionIndex: number; mode: "reference" | "deadline" };
   /** Reviewed hypotheses for the private offer observation only. */
   corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;
   /** Private opt-in study. Includes preparation and the confirmed agenda batch. */

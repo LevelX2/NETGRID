@@ -7,6 +7,8 @@ import type { CorpPositionFeatures } from "./corp-position-features";
 import type { CorpStudyBatch } from "./corp-agenda-recorder";
 import type { AiSimulationSummary } from "./ai-simulation-summary";
 import { traceAllocationOrders } from "./corp-allocation-audit";
+import { observeAllocationValues } from "./corp-allocation-shadow";
+import type { CorpProtectionOrderTrial } from "../plans/corp-protection-order";
 import { corpAllocationRequests } from "./corp-allocation-requests";
 import { corpPlanOffers } from "./corp-plan-offers";
 import { traceCorpCreditUses } from "./corp-credit-uses";
@@ -82,6 +84,44 @@ type Frame = {
   hand: ReturnType<typeof handSupply>;
   probe: CorpStrategyProbe;
 };
+
+// Freeze only current Corp information before discovery, independently of
+// the later record of selection and execution.
+export function createCorpOrderTrial(
+  input: Input,
+  before: Ranking,
+  features: CorpPositionFeatures,
+  preparation: CorpDeckPreparation,
+  mode: CorpProtectionOrderTrial["mode"],
+): CorpProtectionOrderTrial {
+  if (
+    input.ownDeckSnapshot?.deckHash !== preparation.binding.deckHash ||
+    features.turnSerial !== input.playerView.turnSerial
+  )
+    throw Error("corp_order:deck_or_turn");
+  const frame = {
+    before,
+    index: input.actionNumber,
+    intent: readCorpIntent(input, before),
+    hand: handSupply(input, preparation),
+    features,
+  };
+  return {
+    index: frame.index,
+    decisionId: input.decisionId,
+    version: before.stateVersion,
+    mode,
+    assess(allocation) {
+      return corpAllocationRequests({
+        ...frame,
+        domain: { resources: { allocation } },
+      }).map((request) => ({
+        ...request,
+        values: observeAllocationValues(request.input).proposed,
+      }));
+    },
+  };
+}
 
 function changes(previous: Frame | undefined, current: Frame) {
   if (!previous) return ["first_main"];
@@ -336,7 +376,7 @@ export function createCorpStrategyRecorder(
         completeFrame(frame, frames[i - 1], study, i),
       );
       return {
-        schema: "corp-strategy-v7" as const,
+        schema: "corp-strategy-v8" as const,
         allocations: traceAllocationOrders(windows, study.agendaWindows),
         offerDeck,
         preparation,

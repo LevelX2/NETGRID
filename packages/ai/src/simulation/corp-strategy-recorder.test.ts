@@ -194,7 +194,7 @@ describe("private strategic Corp observation", () => {
     expect(
       batch.windows.some((w) => w.domain?.central.status === "known"),
     ).toBe(true);
-    expect(batch.schema).toBe("corp-strategy-v7");
+    expect(batch.schema).toBe("corp-strategy-v8");
     expect(batch.allocations).toHaveLength(
       batch.windows.flatMap((w) => w.allocationRequests).length,
     );
@@ -1383,6 +1383,7 @@ describe("private strategic Corp observation", () => {
     const shadow = observeAllocationValues(request.input);
     expect(shadow.reference).toEqual({ central: 0, score: 1 });
     expect(shadow.proposed).not.toBeNull();
+    expect(request.input.schema).toBe("corp-allocation-v2");
     for (const key of ["central", "score"] as const) {
       expect(shadow.proposed![key]).toBe(
         Object.values(shadow.contributions!).reduce(
@@ -1846,7 +1847,10 @@ describe("same ICE for a central and a scoring remote", () => {
       confirmed: false,
       end: "replanned",
       horizonComplete: true,
-      values: { preference: "central" },
+      values: {
+        preference: "score",
+        window: { status: "next_turn", missing: 0, now: 1, next: 3 },
+      },
     });
     expect(windows[0]!.domain!.band).toMatchObject({
       kind: "score",

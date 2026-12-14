@@ -1022,6 +1022,7 @@ export function buildCorpDefenseNeeds({
 export function buildCorpDefenseProtectionSignals({
   scoreProjects: initialScoreProjects,
   resources,
+  compareOrders,
   input,
   residentScoreAgendaInstanceId,
   candidates,
@@ -1034,6 +1035,7 @@ export function buildCorpDefenseProtectionSignals({
 }: {
   scoreProjects: readonly CorpScoreProjectSignal[];
   resources?: import("../../plans/corp-resource-probe").CorpResourceObserver;
+  compareOrders?: boolean;
   input: AiDecisionInput;
   residentScoreAgendaInstanceId: string | undefined;
   candidates: readonly ActionSemanticCandidate[];
@@ -1099,22 +1101,24 @@ export function buildCorpDefenseProtectionSignals({
         scan.fundingGap,
       );
     }
-    resources.beforeSelection(
-      observeCorpAllocationOffers(
-        input,
-        candidates,
-        centralDefenseAllocation,
-        scoreProtectionRouteScans,
-        (actionId, fort, assessment) =>
-          resources.initialCenter(
-            actionId,
-            fort,
-            assessment,
-            initialScoreProjects,
-          ),
-      ),
-    );
   }
+  const allocationOffers =
+    resources || compareOrders
+      ? observeCorpAllocationOffers(
+          input,
+          candidates,
+          centralDefenseAllocation,
+          scoreProtectionRouteScans,
+          (actionId, fort, assessment) =>
+            resources?.initialCenter(
+              actionId,
+              fort,
+              assessment,
+              initialScoreProjects,
+            ),
+        )
+      : undefined;
+  if (allocationOffers) resources?.beforeSelection(allocationOffers);
   const hasResidentScoreProtectionProject = scoreProtectionProjects.some(
     (project) =>
       project.serverId !== undefined &&
@@ -1540,6 +1544,7 @@ export function buildCorpDefenseProtectionSignals({
     ),
   );
   return {
+    allocationOffers,
     scoreProjects,
     terminalRezReserveSignals,
     exactScoreProtectionInstallActionIds,
