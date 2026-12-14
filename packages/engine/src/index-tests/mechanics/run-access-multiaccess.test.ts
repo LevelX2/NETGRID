@@ -601,8 +601,15 @@ describe("V1.9.15 Run/Access/Multiaccess WIP", () => {
       runnerView.run!.approachedIce!.effectivePostRezRunQuote;
     for (const server of runnerView.servers) {
       for (const card of server.ice) {
-        expect(card.effectivePostRezRunQuote).toBeUndefined();
-        expect(card.effectiveRezCostQuote).toBeUndefined();
+        if (card.instanceId === iceId) {
+          expect(card.effectivePostRezRunQuote).toEqual(conditionalRunQuote);
+          expect(card.effectiveRezCostQuote).toEqual(
+            runnerView.run!.approachedIce!.effectiveRezCostQuote,
+          );
+        } else {
+          expect(card.effectivePostRezRunQuote).toBeUndefined();
+          expect(card.effectiveRezCostQuote).toBeUndefined();
+        }
       }
     }
     const hiddenVariant = structuredClone(state);

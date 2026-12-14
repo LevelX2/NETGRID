@@ -181,7 +181,20 @@ describe("account match-start preferences HTTP API", () => {
       expect(betaPayload).toMatchObject({
         invalidDeckSlots: ["corp"],
       });
-      expect(betaPayload.preferences).not.toHaveProperty("corpDeck");
+      expect(betaPayload.preferences.corpDeck).toEqual({
+        kind: "account",
+        cloudDeckId: copiedCorp.cloudDeckId,
+      });
+      expect(
+        (
+          await fetch(
+            `${baseUrl}/api/account/decks/${copiedCorp.cloudDeckId}`,
+            {
+              headers: { cookie: beta.cookie },
+            },
+          )
+        ).status,
+      ).toBe(404);
       const alphaRead = await (
         await fetch(`${baseUrl}/api/account/match-start-preferences`, {
           headers: { cookie: alpha.cookie },

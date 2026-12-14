@@ -70,7 +70,7 @@ function makeState(
   const rootDefinitionId = options.rootDefinitionId ?? 606;
   const runnerProgramDefinitionId = options.runnerProgramDefinitionId;
   const cardInstances: Record<CardInstanceId, CardInstance> = {
-    [iceId]: instance(iceId, options.iceDefinitionId ?? 2394377751, {
+    [iceId]: instance(iceId, options.iceDefinitionId ?? 589, {
       rezzed: options.iceRezzed ?? true,
     }),
     [rootId]: instance(rootId, rootDefinitionId, {
@@ -147,8 +147,8 @@ function makeState(
 
 function definitionsFor(state: GameState): Record<string, CardDefinition> {
   const definitions: Record<string, CardDefinition> = {
-    2394377751: definition(2394377751),
-    3585206199: definition(3585206199, { subtypes: ["sentry"] }),
+    589: definition(589),
+    601: definition(601, { subtypes: ["sentry"] }),
     simple_upgrade: definition(606, {
       title: "Simple Upgrade",
       type: "upgrade",
@@ -244,7 +244,7 @@ function runnerAction(
 
 describe("encounter entry", () => {
   it("initializes encounter state for the approached ICE", () => {
-    const state = makeState({ iceDefinitionId: 2394377751 });
+    const state = makeState({ iceDefinitionId: 589 });
     state.run!.nextEncounterNoBreakSubroutines = true;
     state.run!.nextEncounterJackOutLock = true;
     state.run!.nextEncounterFatalDamage = 2;
@@ -257,7 +257,7 @@ describe("encounter entry", () => {
       handled: true,
       encounterStarted: true,
       iceId: "ice_1",
-      sourceDefinitionId: 2394377751,
+      sourceDefinitionId: 589,
     });
     expect(state.run).toMatchObject({
       phase: "encounter_ice",
@@ -277,7 +277,7 @@ describe("encounter entry", () => {
   });
 
   it("consumes Social Engineering only after entering the chosen ICE encounter", () => {
-    const state = makeState({ iceDefinitionId: 2394377751 });
+    const state = makeState({ iceDefinitionId: 589 });
     state.run!.secretSpendGuessRunAutoPassIceId = "ice_1" as CardInstanceId;
     const { host } = hostFor(state);
     const firstAction = runnerAction(state);
@@ -297,7 +297,7 @@ describe("encounter entry", () => {
     expect(firstAction.payload).toMatchObject({
       autoPassChosenIce: true,
       secretSpendGuessRunAutoPassedIce: true,
-      targetCardDefinitionId: 2394377751,
+      targetCardDefinitionId: 589,
     });
 
     state.run!.phase = "approach_ice";
@@ -318,7 +318,7 @@ describe("encounter entry", () => {
   });
 
   it("attaches a paid run-wide encounter tax and its public ICE target to the entry action", () => {
-    const state = makeState({ iceDefinitionId: 2394377751 });
+    const state = makeState({ iceDefinitionId: 589 });
     state.run!.encounterTaxForFutureIce = 2;
     state.run!.encounterTaxSourceDefinitionId = "tax_source" as never;
     const { host, calls } = hostFor(state);
@@ -329,20 +329,20 @@ describe("encounter entry", () => {
     expect(result).toMatchObject({
       handled: true,
       encounterStarted: true,
-      sourceDefinitionId: 2394377751,
+      sourceDefinitionId: 589,
     });
     expect(state.runner.credits).toBe(3);
     expect(legalAction.payload).toMatchObject({
       encounterTaxForFutureIce: 2,
       encounterTaxPaid: 2,
       encounterTaxSource: "tax_source",
-      targetIceDefinitionId: 2394377751,
+      targetIceDefinitionId: 589,
     });
     expect(calls.finish).toEqual([]);
   });
 
   it("binds pending next-sentry free breaks only to the next encountered ICE", () => {
-    const sentryState = makeState({ iceDefinitionId: 3585206199 });
+    const sentryState = makeState({ iceDefinitionId: 601 });
     sentryState.run!.breakerState = {
       strengthModifiersByBreakerInstanceId: {},
       brokenSubroutineCountByBreakerInstanceId: {},
@@ -361,7 +361,7 @@ describe("encounter entry", () => {
       sentryState.run?.breakerState?.pendingFreeBreaks[0]?.targetIceId,
     ).toBe("ice_1");
 
-    const nonSentryState = makeState({ iceDefinitionId: 2394377751 });
+    const nonSentryState = makeState({ iceDefinitionId: 589 });
     nonSentryState.run!.breakerState = {
       strengthModifiersByBreakerInstanceId: {},
       brokenSubroutineCountByBreakerInstanceId: {},
@@ -378,7 +378,7 @@ describe("encounter entry", () => {
     beginEncounter(hostFor(nonSentryState).host, "ice_1" as CardInstanceId);
     expect(nonSentryState.run?.breakerState?.pendingFreeBreaks).toEqual([]);
 
-    const laterSentryState = makeState({ iceDefinitionId: 3585206199 });
+    const laterSentryState = makeState({ iceDefinitionId: 601 });
     laterSentryState.run!.breakerState = {
       strengthModifiersByBreakerInstanceId: {},
       brokenSubroutineCountByBreakerInstanceId: {},
@@ -471,8 +471,8 @@ describe("encounter entry", () => {
       hiddenZoneBarrier: true,
       hiddenZoneAction: "approach_ice_expose",
       publicRevealKind: "expose",
-      publicRevealDefinitionId: 2394377751,
-      exposedCardDefinitionId: 2394377751,
+      publicRevealDefinitionId: 589,
+      exposedCardDefinitionId: 589,
     });
     expect(JSON.stringify(actions[0]!.payload)).not.toMatch(
       /"cardInstances"|"hq"|"rd"|"grip"/,

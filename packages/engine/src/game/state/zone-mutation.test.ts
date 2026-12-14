@@ -52,6 +52,12 @@ function state(): GameState {
   return {
     rulesFormatId: "unlimited",
     rulesFormatRevision: "classic-2026-12-06",
+    turnSerial: 2,
+    corpDevelopment: {
+      turnSerial: 2,
+      basicAdvanceCount: 0,
+      continuouslyInstalledCardIds: [CORP_ASSET],
+    },
     runnerTurnRunHistory: { current: [], previous: null },
     runner: {
       grip: [RUNNER_PROGRAM],
@@ -141,6 +147,7 @@ describe("zone-mutation", () => {
       zone: { side: "corp", zone: "hq" },
     });
     expect(current.cardInstances[CORP_ASSET]?.counters).toBeUndefined();
+    expect(current.corpDevelopment.continuouslyInstalledCardIds).toEqual([]);
   });
 
   it("applies rezzed Nevinyrral leave-play loss to uninstall as well as trash", () => {

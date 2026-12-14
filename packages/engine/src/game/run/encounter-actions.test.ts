@@ -40,7 +40,7 @@ function instance(
 
 function iceDefinition(options: Partial<CardDefinition> = {}): CardDefinition {
   return {
-    id: 1886536465,
+    ...CARD_DEFINITIONS_BY_ID[601],
     title: "Test Sentry",
     side: "corp",
     type: "ice",
@@ -107,7 +107,7 @@ function makeState(
     },
     cardInstances: {
       [breakerId]: instance(breakerId, options.breakerDefinitionId ?? 598),
-      [iceId]: instance(iceId, 1886536465, {
+      [iceId]: instance(iceId, options.ice?.id ?? 601, {
         owner: "corp",
         controller: "corp",
         zone: { side: "corp", zone: "serverIce", serverId: "rd" },
@@ -426,7 +426,7 @@ describe("runner encounter action generation", () => {
       iceId: "ice_1",
       subroutineIndex: 0,
       subroutineId: "test_sentry_etr",
-      targetIceDefinitionId: 1886536465,
+      targetIceDefinitionId: 601,
       targetIceTitle: "Test Sentry",
       breakSubroutineBaseCost: 1,
       cardImplementationCapabilityBindingKind: "card_spec_capability_key",
@@ -441,7 +441,7 @@ describe("runner encounter action generation", () => {
       encounterSubroutineIds: ["test_sentry_etr"],
       payload: {
         encounterContinue: true,
-        sourceDefinitionId: 1886536465,
+        sourceDefinitionId: 601,
         unbrokenSubroutineCount: 1,
         encounterWillEndRun: true,
       },
@@ -567,7 +567,7 @@ describe("runner encounter action generation", () => {
         testCase.definitionId,
       );
       const matchingIce = iceDefinition({
-        id: 1886536465,
+        id: 601,
         title: `Test ${testCase.iceSubtype}`,
         subtypes: [testCase.iceSubtype],
         strength: 0,
@@ -639,7 +639,7 @@ describe("runner encounter action generation", () => {
         runnerCredits: 20,
       });
       const offTypeIce = iceDefinition({
-        id: 1886536465,
+        id: 601,
         title: `Test ${testCase.offSubtype}`,
         subtypes: [testCase.offSubtype],
         strength: 0,
@@ -874,7 +874,7 @@ describe("runner encounter action generation", () => {
     expect(result.legalActions[0]!.payload).toMatchObject({
       v1922CorpIceAbility: "jack_out_tax_after_passed_rezzed_ice",
       jackOutAdditionalCost: 2,
-      sourceDefinitionId: 1886536465,
+      sourceDefinitionId: 601,
     });
     expect(result.legalActions[1]!.actionId).toBe("r5");
   });
