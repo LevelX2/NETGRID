@@ -8,7 +8,7 @@ import {
   formatChronicleEffectItems,
   formatChronicleEvent,
   type ChronicleTranslate,
-} from "../../app/chronicle";
+} from "./chronicle";
 import type { AppLocale } from "../../i18n/locale";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
@@ -205,7 +205,9 @@ describe.each(["de", "en", "fr"] as const)(
         const titleMarkup = (title: string) =>
           renderToStaticMarkup(<strong>{title}</strong>);
 
-        expect(accessibleCreditMarkup(html)).toContain(titleMarkup(creditTitles[locale]));
+        expect(accessibleCreditMarkup(html)).toContain(
+          titleMarkup(creditTitles[locale]),
+        );
         expect(html).toContain(titleMarkup(expectedCorpTitle));
         expect(html).toContain("chronicleGroup run");
         expect(events).toEqual(before);

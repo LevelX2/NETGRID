@@ -1,0 +1,562 @@
+import { trashProtectionOutcomes } from "./chronicle-trash-protection";
+import {
+  firstDamageDrawPresentation,
+  runnerInstallationDrawPresentation,
+} from "./chronicle-first-damage-draw";
+import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
+import { chronicleServerLabel } from "./chronicle-public-location";
+import {
+  type CardDefinitionId,
+  type PublicGameEvent,
+  type PublicResolvedGameEffect,
+  type Side,
+} from "@netgrid/shared";
+import { publicCardTitle } from "../../cards/public-card-presentation";
+import { type ChronicleContext, type ChronicleItem } from "./types";
+import {
+  string,
+  firstDefinitionId,
+  firstString,
+  firstNumber,
+  boolean,
+} from "./detail-payload";
+import { chronicleCounterMutationResult, counterTitle } from "./counter-detail";
+
+export function chronicleEventSupplement(
+  event: PublicGameEvent,
+  item: ChronicleItem,
+  context: Omit<ChronicleContext, "side">,
+  mergedEffects: PublicResolvedGameEffect[],
+  presentation: {
+    viewerSide: Side;
+    actorSubject: string;
+    replaceGenericTitle: boolean;
+  },
+): ChronicleItem {
+  const t = context.translate!;
+  const p = event.publicPayload;
+  const n = (...keys: string[]) => firstNumber(p, keys);
+  const s = (...keys: string[]) => firstString(p, keys);
+  const name = (id: CardDefinitionId | undefined) =>
+    publicCardTitle(id, context.cardPresentationsById);
+  const lines: string[] = [];
+  const outcomes: string[] = trashProtectionOutcomes(p, context);
+  if (!p.hostedCreditWithdrawal) {
+    for (const effect of p.resolvedEffects ?? []) {
+      if (
+        effect.kind === "trash_source_when_empty" &&
+        effect.reason === "empty_credit_reserve"
+      ) {
+        const source = name(effect.sourceDefinitionId);
+        if (!source)
+          throw Error("chronicle_empty_credit_reserve_source_missing");
+        outcomes.push(t("details.hostedWithdrawalEmpty", { source }));
+      }
+    }
+  }
+  let hasCompactOutcomes = false;
+  const damageDraw = firstDamageDrawPresentation(
+    p,
+    context.cardPresentationsById,
+    t,
+  );
+  if (damageDraw.result && p.firstDamageDrawDecision !== true)
+    outcomes.push(damageDraw.result.text);
+  if (damageDraw.opened) outcomes.push(damageDraw.opened.text);
+  const installationDraw = runnerInstallationDrawPresentation(
+    p,
+    context.cardPresentationsById,
+    t,
+  );
+  if (p.runnerInstallationDrawDecision !== true) {
+    if (installationDraw.result) outcomes.push(installationDraw.result.text);
+    if (installationDraw.opened) outcomes.push(installationDraw.opened.text);
+  }
+  const add = (key: string, values: Record<string, string | number>) =>
+    lines.push(t(`details.${key}`, values));
+  const known = (v: number | undefined) => v ?? t("details.unknown");
+  const action = s("actionType") ?? event.type;
+  const source =
+    item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
+  const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
+  if (
+    s("imminentEventType") === "add_tag" &&
+    boolean(p, "eventModificationWindowOpened") === true
+  ) {
+    const amount = n("imminentTagAmount");
+    if (amount === undefined || !Number.isSafeInteger(amount) || amount < 1)
+      throw Error("chronicle_tag_window_binding_missing");
+    outcomes.push(
+      t("details.tagPreventionOpened", {
+        source:
+          name(
+            firstDefinitionId(p, [
+              "eventModificationCauseDefinitionId",
+              "sourceDefinitionId",
+            ]),
+          ) ?? source,
+        amount,
+      }),
+    );
+  }
+  if (s("tagRemovalStatus") === "offered") {
+    const source = name(firstDefinitionId(p, ["tagRemovalSourceDefinitionId"]));
+    const amount = n("tagRemovalMaximum");
+    if (!source || amount === undefined)
+      throw Error("chronicle_on_play_tag_offer_missing");
+    outcomes.push(t("details.onPlayTagsOffered", { source, amount }));
+  }
+  if (boolean(p, "runStartExposeChoice") === true)
+    outcomes.push(
+      t("details.runStartExposeOffered", {
+        source:
+          name(
+            firstDefinitionId(p, ["runStartExposeChoiceSourceDefinitionId"]),
+          ) ?? t("card.unknown"),
+        server: chronicleServerLabel(s("serverLabel", "serverId"), t),
+        amount: known(n("runStartExposeCreditCost")),
+        count:
+          n("runStartExposeMinTargets") === n("runStartExposeMaxTargets")
+            ? known(n("runStartExposeMaxTargets"))
+            : `${known(n("runStartExposeMinTargets"))}–${known(n("runStartExposeMaxTargets"))}`,
+      }),
+    );
+  if (boolean(p, "runStartExposePaid") === true)
+    outcomes.push(
+      t("details.runStartExposePaid", {
+        source:
+          name(firstDefinitionId(p, ["runStartExposeSourceDefinitionId"])) ??
+          t("card.unknown"),
+        amount: known(n("runStartExposeCreditsPaid")),
+      }),
+    );
+  if (s("runStartStrengthDecision") === "offered") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartStrengthSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartStrengthServerLabel");
+    if (!ids.length || sources.some((source) => !source) || !destination)
+      throw Error("chronicle_run_start_strength_offer_binding_missing");
+    outcomes.push(
+      t("details.fortIceStrengthOffered", {
+        source: sources.join(", "),
+        destination,
+      }),
+    );
+  }
+  // One pass can decline both run-start effects; retain both public outcomes.
+  if (
+    s("runStartStrengthDecision") === "declined" &&
+    s("runStartIceMoveDecision") === "declined"
+  ) {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartIceMoveTargetServerLabel");
+    if (!ids.length || sources.some((source) => !source) || !destination)
+      throw Error("chronicle_fort_ice_move_decline_binding_missing");
+    outcomes.push(
+      t("details.fortIceMoveDeclined", {
+        subject: presentation.actorSubject,
+        source: sources.join(", "),
+        destination,
+      }),
+    );
+  }
+  if (s("runStartIceMoveDecision") === "offered") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartIceMoveTargetServerLabel");
+    if (!ids.length || sources.some((source) => !source) || !destination)
+      throw new Error("chronicle_fort_ice_move_offer_binding_missing");
+    add("fortIceMoveOffered", { source: sources.join(", "), destination });
+  }
+  if (
+    s("runStartIceSwapDecision") === "offered" ||
+    (s("runStartIceSwapDecision") === "declined" &&
+      (s("runStartStrengthDecision") === "declined" ||
+        s("runStartIceMoveDecision") === "declined"))
+  ) {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceSwapSourceDefinitionIds);
+    const sources = ids.map(name),
+      destination = s("runStartIceSwapTargetServerLabel");
+    if (!ids.length || sources.some((source) => !source) || !destination)
+      throw Error("chronicle_fort_ice_swap_window_binding_missing");
+    outcomes.push(
+      t(
+        s("runStartIceSwapDecision") === "offered"
+          ? "details.fortIceSwapOffered"
+          : "details.fortIceSwapDeclined",
+        {
+          subject: presentation.actorSubject,
+          source: sources.join(", "),
+          destination,
+        },
+      ),
+    );
+  }
+  if (
+    boolean(p, "replacementWindowOpened") === true &&
+    p.damagePreventionCauseDefinitionId !== undefined
+  ) {
+    const cause = name(
+      firstDefinitionId(p, ["damagePreventionCauseDefinitionId"]),
+    );
+    const amount = n("damagePreventionAmount");
+    const damageType = s("damagePreventionType");
+    if (
+      !cause ||
+      amount === undefined ||
+      !["net", "meat", "core", "brain"].includes(damageType ?? "")
+    )
+      throw Error("chronicle_damage_prevention_opening_binding_missing");
+    outcomes.push(
+      t("details.damageReplacementOpened", {
+        source: cause,
+        amount,
+        damage: t(`damageType.${damageType}`),
+      }),
+    );
+  }
+  for (const effect of mergedEffects) {
+    if (
+      p.printedSubroutineDrawDeclined === true &&
+      effect.kind === "draw_cards" &&
+      effect.amount === 0
+    )
+      continue;
+    if (effect.visibility !== "public") continue;
+    if (effect.kind === "counter_change" && effect.counterMutation) {
+      outcomes.push(
+        chronicleCounterMutationResult(
+          effect,
+          context.cardPresentationsById,
+          t,
+        ),
+      );
+      hasCompactOutcomes = true;
+      continue;
+    }
+    const amount = firstNumber(effect as Record<string, unknown>, ["amount"]);
+    const key =
+      (presentation.replaceGenericTitle && effect.side === item.actor
+        ? MERGED_ABILITY_EFFECT_KEYS[effect.kind]
+        : undefined) ?? MERGED_EFFECT_KEYS[effect.kind];
+    if (!key) continue;
+    if (
+      (effect.kind === "take_hosted_credits" &&
+        n("hostedCreditsTaken") !== undefined) ||
+      (effect.kind === "add_hosted_credits" &&
+        n("hostedCreditsAdded") !== undefined &&
+        !["install_card", "rez_card", "rez_ice"].includes(action) &&
+        s("drawInstallStatus") !== "installed")
+    )
+      continue;
+    const sourceCardResult =
+      effect.kind === "add_hosted_credits" ||
+      effect.kind === "trash_source" ||
+      effect.kind === "trash_source_when_empty";
+    const compactKey =
+      context.omitTurnActorPrefix &&
+      item.cardDefinitionId !== undefined &&
+      effect.sourceDefinitionId === item.cardDefinitionId &&
+      (sourceCardResult || effect.side !== undefined)
+        ? COMPACT_MERGED_EFFECT_KEYS[effect.kind]
+        : undefined;
+    if (compactKey) {
+      const result = t(`details.${compactKey}`, {
+        amount: known(amount),
+        damage: t(`damageType.${string(effect.damageType) ?? "unknown"}`),
+      });
+      outcomes.push(
+        !sourceCardResult && effect.side !== item.actor
+          ? t("details.compactForSide", {
+              subject:
+                effect.side === presentation.viewerSide
+                  ? t("actor.you")
+                  : t(`side.${effect.side}`),
+              result,
+            })
+          : result,
+      );
+      hasCompactOutcomes = true;
+      continue;
+    }
+    outcomes.push(
+      t(`details.${key}`, {
+        damage: t(`damageType.${string(effect.damageType) ?? "unknown"}`),
+        amount: known(amount),
+        subject: presentation.replaceGenericTitle
+          ? effect.side === presentation.viewerSide
+            ? t("actor.you")
+            : !effect.side || effect.side === item.actor
+              ? presentation.actorSubject
+              : t(`side.${effect.side}`)
+          : effect.side
+            ? t(`side.${effect.side}`)
+            : subject,
+        source:
+          name(effect.sourceDefinitionId) ??
+          string(effect.sourceTitle) ??
+          source,
+      }),
+    );
+  }
+  if (n("hostedCreditsAfter") !== undefined)
+    add("hostedRemaining", { amount: n("hostedCreditsAfter")! });
+  if (n("recurringCreditsLoaded") !== undefined)
+    add("recurringLoaded", { amount: n("recurringCreditsLoaded")! });
+  if (
+    boolean(p, "sourceTrashed") === true &&
+    !mergedEffects.some(
+      (e) => e.kind === "trash_source" || e.kind === "trash_source_when_empty",
+    )
+  ) {
+    if (action === "activated_card_ability")
+      outcomes.push(t("details.sourceTrashed", { source }));
+    else add("sourceTrashed", { source });
+  }
+  if (
+    s("hiddenZoneAction") === "successful_run_temporary_encounter" &&
+    n("rezCostPaid") !== undefined
+  )
+    add("rezPaid", { amount: n("rezCostPaid")! });
+  if (
+    n("revealedCount") !== undefined &&
+    s("accessReplacement") === "reveal_rd_until_agenda_store_in_hq"
+  )
+    add("revealedCount", { count: n("revealedCount")! });
+  if (action === "install_card" || s("drawInstallStatus") === "installed") {
+    if (n("installCostPaid", "iceInstallTotalCost") !== undefined)
+      add("installCost", {
+        total: n("installCostPaid", "iceInstallTotalCost")!,
+      });
+    const payments = [
+      ["runnerInstallNormalCreditsPaid", "paymentPool"],
+      ["runnerInstallHostedCreditsPaid", "paymentHosted"],
+      ["runnerInstallTemporaryCreditsPaid", "paymentTemporary"],
+      ["iceInstallAdditionalCost", "paymentExtra"],
+    ] as const;
+    for (const [field, key] of payments)
+      if (n(field) !== undefined && n(field)! > 0)
+        add(key, { amount: n(field)! });
+    const replacements = cardDefinitionIdsFromCsv(p.trashedDeckDefinitionIds)
+      .map(name)
+      .filter(Boolean)
+      .join(", ");
+    if (replacements) add("replacedDecks", { cards: replacements });
+  }
+  if (
+    (action === "rez_card" || action === "rez_ice") &&
+    n("rezCostPaid") !== undefined
+  )
+    add("rezPaid", { amount: n("rezCostPaid")! });
+  if (action === "score_agenda" || action === "steal_agenda") {
+    if (
+      s("agendaAccessReplacement") !==
+        "delay_score_until_runner_next_turn_start" &&
+      s("agendaAccessReplacement") !== "install_as_runner_program" &&
+      (n("agendaPoints") !== undefined || context.agendaPoints != null)
+    )
+      outcomes.push(
+        t("details.agendaPoints", {
+          amount:
+            (n("agendaPoints") ?? context.agendaPoints!) +
+            (n("agendaPointBonus") ?? 0),
+        }),
+      );
+    if (n("onScoreGainCredits") !== undefined)
+      add("mergedGain", { subject, source, amount: n("onScoreGainCredits")! });
+    if (n("onScoreLoseCredits") !== undefined)
+      add("mergedLose", { subject, source, amount: n("onScoreLoseCredits")! });
+    if (n("overadvanceRecurringCredits") !== undefined)
+      add("zurich", {
+        overadvance: known(n("projectZurichOveradvance")),
+        amount: n("overadvanceRecurringCredits")!,
+      });
+    if (n("stealAdditionalCost", "stealCost") !== undefined)
+      add("stealCost", {
+        amount: n("stealAdditionalCost", "stealCost")!,
+        sources: s("stealCostSourceTitles") ?? "",
+      });
+  }
+  if (action === "pump_breaker") {
+    if (boolean(p, "aiPumpPresentation") === true)
+      add("pumpTotal", {
+        count: known(n("pumpCount")),
+        strength: known(n("pumpStrengthTotal")),
+        before: known(n("pumpStrengthStart")),
+        after: known(n("breakerStrengthAfter")),
+        paid: known(n("pumpCreditCostTotal")),
+      });
+    else
+      add("pumpDetails", {
+        strength:
+          n("pumpStrengthAmount") === undefined
+            ? known(undefined)
+            : `${n("pumpStrengthAmount")! >= 0 ? "+" : "−"}${Math.abs(n("pumpStrengthAmount")!)}`,
+        duration: s("pumpStrengthDuration") ?? "current_encounter",
+        after: known(n("breakerStrengthAfter")),
+        cost: known(n("pumpBreakerCreditCost")),
+      });
+  }
+  if (
+    action === "break_subroutine" &&
+    n("breakSubroutineTotalCost", "breakSubroutineCreditCost") !== undefined
+  ) {
+    add("breakCost", {
+      amount: n("breakSubroutineTotalCost", "breakSubroutineCreditCost")!,
+    });
+    if ((n("breakSubroutineAdditionalCost") ?? 0) > 0)
+      add("breakSurcharge", { amount: n("breakSubroutineAdditionalCost")! });
+  }
+  if (n("runnerMemoryUsedAfter", "memoryUsedAfter") !== undefined)
+    add("memoryAfter", {
+      used: n("runnerMemoryUsedAfter", "memoryUsedAfter")!,
+      limit: known(n("runnerMemoryLimitAfter", "memoryLimitAfter")),
+    });
+  if (n("memoryFreed") !== undefined)
+    add("memoryFreed", { amount: n("memoryFreed")! });
+  if (
+    boolean(p, "shuffled") === true ||
+    boolean(p, "searchShuffleAfter") === true ||
+    boolean(p, "shufflePerformed") === true
+  )
+    add("stackShuffled", {});
+  if (
+    (n("baseAccessCount") ?? 1) > 1 &&
+    n("serverCardsTotal") !== undefined &&
+    action !== "access_card"
+  )
+    add("storedAccessCount", { amount: n("serverCardsTotal")! });
+  if (action === "access_card" && (n("highlighterAccessBonus") ?? 0) > 0)
+    add("highlighterAccess", {
+      counters: known(n("highlighterCounterCount")),
+      number:
+        n("accessIndex") === undefined
+          ? known(undefined)
+          : n("accessIndex")! + 1,
+      total: known(n("effectiveAccessCount")),
+    });
+  if (
+    action === "trash_accessed_card" &&
+    boolean(p, "freeAccessTrash") === true
+  )
+    add("freeAccessTrash", {});
+  if (
+    n("citySurveillanceCreditsPaid", "drawTaxCreditsPaid") !== undefined ||
+    n(
+      "citySurveillanceTagsAdded",
+      "citySurveillanceTags",
+      "drawTaxTagsAdded",
+      "drawTaxTags",
+    ) !== undefined
+  )
+    add("citySurveillance", {
+      credits: known(n("citySurveillanceCreditsPaid", "drawTaxCreditsPaid")),
+      tags: known(
+        n(
+          "citySurveillanceTagsAdded",
+          "citySurveillanceTags",
+          "drawTaxTagsAdded",
+          "drawTaxTags",
+        ),
+      ),
+    });
+  if (action === "advance_card" && s("serverLabel"))
+    add("selectedServer", { server: s("serverLabel")! });
+  if (n("passedIcePosition") !== undefined)
+    add("passedIce", { number: n("passedIcePosition")! });
+  if (n("selectedTargetIcePosition") !== undefined)
+    add("selectedIce", {
+      card: s("selectedTargetLabel") ?? t("card.unknown"),
+      server: s("selectedTargetServerLabel") ?? t("server.newRemote"),
+      number: n("selectedTargetIcePosition")!,
+    });
+  else if (s("selectedServerLabel"))
+    add("selectedServer", { server: s("selectedServerLabel")! });
+  if (n("exposedIndex") !== undefined)
+    add("exposedPosition", {
+      area: s("exposedArea") === "ice" ? "ICE" : t("details.root"),
+      number: n("exposedIndex")! + 1,
+    });
+  if (n("temporaryProgramReturnedCount") !== undefined)
+    add("returnedPrograms", { count: n("temporaryProgramReturnedCount")! });
+  if (
+    n("pendingTrashCount") !== undefined &&
+    boolean(p, "agendaPurgeTargetChoiceOpened") === true
+  )
+    add("pendingTrash", { count: n("pendingTrashCount")! });
+  if (boolean(p, "fangRunEnded") === true)
+    add("fangLock", { cost: known(n("fangRunLockCreditCost")) });
+  if (n("hackerTrackerCountersAdded") !== undefined)
+    add("hackerTracker", { amount: n("hackerTrackerCountersAdded")! });
+  if (s("purgedCounterSummary"))
+    for (const entry of s("purgedCounterSummary")!.split(";")) {
+      const match = /^(?:[^:]+:)?([a-z_]+)=(\d+)$/.exec(entry);
+      if (match)
+        add("purgedType", {
+          counter: counterTitle(match[1], t),
+          amount: Number(match[2]),
+        });
+    }
+  if (action === "forgo_action" && n("corpActionDebtTotalBefore") !== undefined)
+    add("debtPaid", {
+      paid: known(n("actionDebtPaid")),
+      before: n("corpActionDebtTotalBefore")!,
+    });
+  if (!lines.length && !outcomes.length) return item;
+  return {
+    ...item,
+    title:
+      presentation.replaceGenericTitle && hasCompactOutcomes
+        ? t("details.abilityWithOutcomes", {
+            subject: presentation.actorSubject,
+            source,
+            outcomes: outcomes
+              .map((outcome) => outcome.replace(/\.$/u, ""))
+              .join(" · "),
+          })
+        : presentation.replaceGenericTitle && outcomes.length
+          ? outcomes.join(" ")
+          : hasCompactOutcomes
+            ? t("details.actionWithOutcomes", {
+                action: item.title.replace(/\.$/u, ""),
+                outcomes: outcomes
+                  .map((outcome) => outcome.replace(/\.$/u, ""))
+                  .join(" · "),
+              })
+            : [item.title, ...outcomes].join(" "),
+    description: [item.description, ...lines].filter(Boolean).join(" "),
+  };
+}
+
+const MERGED_EFFECT_KEYS: Record<string, string> = {
+  gain_credits: "mergedGain",
+  lose_credits: "mergedLose",
+  draw_cards: "mergedDraw",
+  gain_actions: "mergedActions",
+  damage: "mergedDamage",
+  add_tags: "mergedTags",
+  remove_tags: "mergedRemoveTags",
+  add_hosted_credits: "mergedHosted",
+  take_hosted_credits: "mergedTakeHosted",
+  trash_source: "sourceTrashed",
+  trash_source_when_empty: "sourceTrashed",
+};
+
+const MERGED_ABILITY_EFFECT_KEYS: Record<string, string> = {
+  gain_credits: "abilityGain",
+  draw_cards: "abilityDraw",
+};
+
+const COMPACT_MERGED_EFFECT_KEYS: Record<string, string> = {
+  gain_credits: "compactGain",
+  lose_credits: "compactLose",
+  draw_cards: "compactDraw",
+  gain_actions: "compactActions",
+  damage: "compactDamage",
+  add_tags: "compactTags",
+  add_hosted_credits: "compactHosted",
+  take_hosted_credits: "compactTakeHosted",
+  trash_source: "compactSourceTrashed",
+  trash_source_when_empty: "compactSourceTrashed",
+};
