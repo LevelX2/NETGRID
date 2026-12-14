@@ -38,6 +38,7 @@ import { formatSemanticChronicleEffect } from "./localized-effect";
 import { chronicleEffectDetail } from "./effect-detail";
 import { chronicleTurnNarration } from "./chronicle-narration";
 import { formatChronicleEffect } from "./effect";
+import { reportedChoiceEffect } from "./resolved-choices";
 
 export function formatChronicleEffectItems(
   event: PublicGameEvent,
@@ -79,6 +80,7 @@ export function formatChronicleEffectItems(
     recurringCreditPayoutCounterEffects(effects);
   const displayedEffects = effects.filter(
     (effect) =>
+      !(translate && reportedChoiceEffect(event, effect)) &&
       !(
         payload.eventModificationWindowOpened === true &&
         payload.imminentEventType === "damage" &&

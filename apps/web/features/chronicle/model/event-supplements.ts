@@ -1,3 +1,4 @@
+import { choiceReportsTags, type ChoiceEvent } from "./resolved-choices";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import {
   firstDamageDrawPresentation,
@@ -7,7 +8,6 @@ import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import { chronicleServerLabel } from "./chronicle-public-location";
 import {
   type CardDefinitionId,
-  type PublicGameEvent,
   type PublicResolvedGameEffect,
   type Side,
 } from "@netgrid/shared";
@@ -23,7 +23,7 @@ import {
 import { chronicleCounterMutationResult, counterTitle } from "./counter-detail";
 
 export function chronicleEventSupplement(
-  event: PublicGameEvent,
+  event: ChoiceEvent,
   item: ChronicleItem,
   context: Omit<ChronicleContext, "side">,
   mergedEffects: PublicResolvedGameEffect[],
@@ -40,6 +40,15 @@ export function chronicleEventSupplement(
   const name = (id: CardDefinitionId | undefined) =>
     publicCardTitle(id, context.cardPresentationsById);
   const lines: string[] = [];
+  if (typeof p.runnerTagsAfter === "number" && choiceReportsTags(p))
+    lines.push(
+      t(
+        presentation.viewerSide === "runner"
+          ? "effect.tagGainCurrentYou"
+          : "effect.tagGainCurrentRunner",
+        { amount: p.runnerTagsAfter },
+      ),
+    );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
   if (!p.hostedCreditWithdrawal) {
     for (const effect of p.resolvedEffects ?? []) {
@@ -218,6 +227,17 @@ export function chronicleEventSupplement(
   }
   for (const effect of mergedEffects) {
     if (
+      (p.corpDiscardSelectionStarted === true ||
+        p.strategicPlanningGroupChoiceResolved === true) &&
+      effect.kind === "draw_cards" &&
+      effect.sourceDefinitionId === p.sourceDefinitionId &&
+      effect.amount ===
+        (p.strategicPlanningGroupChoiceResolved
+          ? p.strategicPlanningGroupDrawnCardCount
+          : p.corpDiscardDrawnCount)
+    )
+      continue;
+    if (
       p.printedSubroutineDrawDeclined === true &&
       effect.kind === "draw_cards" &&
       effect.amount === 0
@@ -323,7 +343,11 @@ export function chronicleEventSupplement(
       }),
     );
   }
-  if (n("hostedCreditsAfter") !== undefined)
+  if (
+    n("hostedCreditsAfter") !== undefined &&
+    n("hostedCreditsAfter") !==
+      p.hostedCreditWithdrawal?.resolved?.storedCredits
+  )
     add("hostedRemaining", { amount: n("hostedCreditsAfter")! });
   if (n("recurringCreditsLoaded") !== undefined)
     add("recurringLoaded", { amount: n("recurringCreditsLoaded")! });
@@ -333,7 +357,14 @@ export function chronicleEventSupplement(
       (e) => e.kind === "trash_source" || e.kind === "trash_source_when_empty",
     )
   ) {
-    if (action === "activated_card_ability")
+    if (
+      p.imminentEventType === "add_tag" &&
+      (p.tagCreditStatus || p.tagTollStatus)
+    ) {
+      const reaction = name(firstDefinitionId(p, ["sourceDefinitionId"]));
+      if (!reaction) throw Error("chronicle_tag_reaction_source_missing");
+      outcomes.push(t("details.sourceTrashed", { source: reaction }));
+    } else if (action === "activated_card_ability")
       outcomes.push(t("details.sourceTrashed", { source }));
     else add("sourceTrashed", { source });
   }
@@ -348,10 +379,14 @@ export function chronicleEventSupplement(
   )
     add("revealedCount", { count: n("revealedCount")! });
   if (action === "install_card" || s("drawInstallStatus") === "installed") {
-    if (n("installCostPaid", "iceInstallTotalCost") !== undefined)
-      add("installCost", {
-        total: n("installCostPaid", "iceInstallTotalCost")!,
-      });
+    const total = n("installCostPaid", "iceInstallTotalCost");
+    if (
+      total !== undefined &&
+      !(
+        event.choiceSummary?.kind === "search" && total === p.drawInstallCredits
+      )
+    )
+      add("installCost", { total });
     const payments = [
       ["runnerInstallNormalCreditsPaid", "paymentPool"],
       ["runnerInstallHostedCreditsPaid", "paymentHosted"],
@@ -439,9 +474,11 @@ export function chronicleEventSupplement(
   if (n("memoryFreed") !== undefined)
     add("memoryFreed", { amount: n("memoryFreed")! });
   if (
-    boolean(p, "shuffled") === true ||
-    boolean(p, "searchShuffleAfter") === true ||
-    boolean(p, "shufflePerformed") === true
+    event.choiceSummary?.kind !== "search" &&
+    event.choiceSummary?.kind !== "inspection" &&
+    (boolean(p, "shuffled") === true ||
+      boolean(p, "searchShuffleAfter") === true ||
+      boolean(p, "shufflePerformed") === true)
   )
     add("stackShuffled", {});
   if (

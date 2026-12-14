@@ -40,7 +40,7 @@ export function hostedCreditWithdrawalDetail(
           stored: opened.storedCredits,
         }),
       );
-    return { title: parts.join(" · "), category: "card", visibility: "public" };
+    return { title: parts.join(" "), category: "card", visibility: "public" };
   }
 }
 
