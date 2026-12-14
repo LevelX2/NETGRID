@@ -6740,6 +6740,14 @@ solches Angebot nicht. Reine CardSpec-Vorschau, aktuelles Angebot und bereits
 installierte Quelle sind explizite Projektionskontexte. Eine installierte Bank
 verbraucht in ihrer Aufbauprojektion keine zweite Installation.
 
+Eine mit dem höchsten aktuellen Auszahlungsbetrag bewertete Finanzierung
+darf bei freier Mengenwahl nur Angebote verwenden, die diesen Betrag liefern.
+Ein gebundener Run behält die konkrete erste Aktion seiner geprüften Route.
+Die übrigen Mengen bleiben für den Spieler legal. Der native Entwicklungstest
+in `workers-fund.native.test.ts` prüft die tatsächliche Auszahlung, die
+anschließende Installation und den verbleibenden Aktionsvorrat in beiden
+Angebotsreihenfolgen.
+
 Gewöhnliche nützliche Handentwicklung erhält für ihre Bankfinanzierung P4.
 P2 bleibt einer akut gebundenen Defense-/Breakerantwort vorbehalten.
 Auch der Ersatz mehrerer Basiscreditaktionen durch eine reife Bank prüft

@@ -1,3 +1,4 @@
+import { actionAmountParameterKey } from "@netgrid/shared";
 import type {
   AbilityPayloadDiscriminatorField,
   ActionType,
@@ -117,6 +118,25 @@ export function buildLegalAction(
     payload
       ? { payload: stableLegalActionPayload(type, payload, visibility) }
       : {};
+  const amountKey = actionAmountParameterKey(type, payload);
+  const executionParameters = { ...metadata.executionParameters };
+  if (amountKey) {
+    const amount = payload?.[amountKey];
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      (amountKey in executionParameters &&
+        executionParameters[amountKey] !== amount)
+    )
+      throw Object.assign(new Error("Invalid action amount selector"), {
+        code: "invalid_action_amount",
+        owner: "buildLegalAction",
+        type,
+        amountKey,
+      });
+    executionParameters[amountKey] = amount;
+  }
   return {
     actionId: makeActionId(type, side, payload, source, metadata),
     side,
@@ -154,8 +174,8 @@ export function buildLegalAction(
       : {}),
     ...(metadata.abilityRef ? { abilityRef: metadata.abilityRef } : {}),
     ...(metadata.effectRef ? { effectRef: metadata.effectRef } : {}),
-    ...(metadata.executionParameters
-      ? { executionParameters: { ...metadata.executionParameters } }
+    ...(amountKey || metadata.executionParameters
+      ? { executionParameters }
       : {}),
     ...payloadFields,
   };
