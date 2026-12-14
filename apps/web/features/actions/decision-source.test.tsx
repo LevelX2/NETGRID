@@ -14,6 +14,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
 import {
+  nextTradeTurn,
+  preparedTrade,
+} from "../../../../packages/engine/src/test-fixtures/reserve-trade-fixture";
+import { choiceOptionPresentationLabel } from "../../app/action-board-ui";
+import {
   apply,
   fixture,
   offer,
@@ -30,7 +35,9 @@ import { LegalActionsPanel } from "./LegalActionsPanel";
 const messages = { de, en, fr };
 const presentations = Object.fromEntries(
   listPublicCardViews()
-    .filter((card) => [108, 694, 703].includes(card.cardDefinitionId))
+    .filter((card) =>
+      [108, 351, 694, 703, 1238].includes(card.cardDefinitionId),
+    )
     .map((card) => [card.cardDefinitionId, card]),
 );
 const noop = () => {};
@@ -100,6 +107,33 @@ function maintenanceChoice() {
 }
 
 describe("decision source card", () => {
+  it.each(["de", "en", "fr"] as const)(
+    "renders the reserve trade source and its installation button in %s",
+    (locale) => {
+      const state = nextTradeTurn(preparedTrade().state);
+      const native = getPlayerView(state, "runner");
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const choice = view.pendingChoice!;
+        const install = choice.options.find(
+          (option) => option.runnerInstallAction,
+        )!;
+        const html = renderPanel(view, locale, locale);
+        expect(html).toContain('data-testid="choice-source-card"');
+        expect(html.match(/data-testid="generic-choice-button"/g)).toHaveLength(
+          choice.options.length,
+        );
+        const label = choiceOptionPresentationLabel(
+          choice,
+          install,
+          locale,
+          presentations,
+          view,
+        );
+        expect(html).toContain(`aria-label="${renderToStaticMarkup(label)}"`);
+      }
+    },
+  );
+
   it.each(["de", "en", "fr"] as const)(
     "uses the selected card name above the real maintenance prompt in %s",
     (locale) => {
