@@ -50,6 +50,10 @@ export type AiSimulationAppliedActionCapture = {
 
 export type AiSimulationConfig = {
   /** Controlled comparison at exactly one Corp main decision. */
+  corpProjectTrial?: {
+    actionIndex: number;
+    mode: import("../plans/corp-project-comparison").CorpProjectMode;
+  };
   corpOrderTrial?: { actionIndex: number; mode: "reference" | "deadline" };
   /** Reviewed hypotheses for the private offer observation only. */
   corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;

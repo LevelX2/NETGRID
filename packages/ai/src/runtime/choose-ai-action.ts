@@ -13,6 +13,7 @@ import {
 
 export type AiDecisionRuntimeOptions = {
   /** Private opt-in simulator experiment for one decision. Independent of observation. */
+  corpProjectTrial?: import("../plans/corp-project-comparison").CorpProjectTrial;
   corpProtectionOrder?: import("../plans/corp-protection-order").CorpProtectionOrderTrial;
   /** Private simulator observation. Never supplied to the Runner or used for selection. */
   corpAgendaProbe?: import("../plans/corp-agenda-probe").CorpAgendaProbe;

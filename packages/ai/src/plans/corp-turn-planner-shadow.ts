@@ -1,3 +1,7 @@
+import {
+  compareCorpProjects,
+  type CorpProjectTrial,
+} from "./corp-project-comparison";
 import { compareCorpScoreSupport } from "./corp-score-support-comparison";
 import { observeStrategySearch } from "./corp-strategy-probe";
 import {
@@ -231,6 +235,7 @@ export function buildCorpTurnPlannerShadow(
 }
 
 export function prepareCorpTurnPlanner(params: {
+  projectTrial?: CorpProjectTrial;
   agendaProbe?: CorpAgendaProbe;
   input: AiDecisionInput;
   actionSet?: PlanningActionSet;
@@ -641,7 +646,7 @@ export function prepareCorpTurnPlanner(params: {
               domain.defenseNeeds,
             )
           : undefined;
-      const search = scoreSupport
+      const ordinary = scoreSupport
         ? { ...ranked, selectedLineId: scoreSupport.lineId }
         : ranked;
       const boundedSingleStepSearch =
@@ -652,8 +657,8 @@ export function prepareCorpTurnPlanner(params: {
               budget: { maximumDepth: 1 },
             })
           : undefined;
-      const selectedSearchLine = search.lines.find(
-        (line) => line.lineId === search.selectedLineId,
+      const selectedSearchLine = ordinary.lines.find(
+        (line) => line.lineId === ordinary.selectedLineId,
       );
       if (
         !selectedSearchLine &&
@@ -729,7 +734,29 @@ export function prepareCorpTurnPlanner(params: {
       const liveHeadLine = liveHeadSearch?.lines.find(
         (line) => line.lineId === liveHeadSearch.selectedLineId,
       );
-      const selectedLine = liveHeadLine ?? selectedSearchLine;
+      if (
+        params.projectTrial &&
+        (currentStep ||
+          liveHeadLine ||
+          params.authorityMode !== "cutover" ||
+          !strategyProbe)
+      )
+        throw Error("corp_project:retained");
+      const project = params.projectTrial
+        ? compareCorpProjects(
+            params.projectTrial,
+            input,
+            ordinary,
+            heads,
+            fundingOrders,
+          )
+        : undefined;
+      const search = project
+        ? { ...ordinary, selectedLineId: project.lineId }
+        : ordinary;
+      const selectedLine = project
+        ? search.lines.find((l) => l.lineId === project.lineId)
+        : (liveHeadLine ?? selectedSearchLine);
       if (params.agendaProbe && samples && headLines) {
         if (params.agendaProbe.strategy)
           params.agendaProbe.strategy.search = observeStrategySearch(
@@ -745,7 +772,10 @@ export function prepareCorpTurnPlanner(params: {
                 ? "same_step"
                 : "support_scope"
               : undefined,
-            scoreSupport?.comparison,
+            project && project.lineId !== ordinary.selectedLineId
+              ? undefined
+              : scoreSupport?.comparison,
+            project?.receipt,
           );
         observeCorpAgendaSearch({
           probe: params.agendaProbe,
