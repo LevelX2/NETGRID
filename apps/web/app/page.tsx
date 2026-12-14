@@ -251,6 +251,10 @@ import {
 } from "../features/decks/deck-match-filters";
 import { visibleGuestDecks } from "../features/decks/deck-library-visibility";
 import {
+  AccountDeckWriteError,
+  createAccountDeckWrites,
+} from "../features/decks/account-deck-writes";
+import {
   type DeckSlotSelection,
   type DeckSlotSource,
 } from "../features/decks/deck-slot-selection";
@@ -383,11 +387,7 @@ import {
 } from "../features/account/account-match-start-preferences-client";
 import { useAccountSession } from "../features/account/useAccountSession";
 import {
-  createAccountDeck,
-  deleteAccountDeck,
   loadAccountDecks,
-  updateAccountDeck,
-  type AccountDeck,
   type StandardDeck,
 } from "../features/account/account-deck-client";
 import { standardDeckCatalogBlocksSources } from "../features/account/standard-deck-catalog-state";
@@ -498,8 +498,24 @@ export default function Page() {
     defaultDisplayNameRef.current = nextDefault;
   }, [noticeT]);
   const accountSession = useAccountSession();
-  const deckLibraryAccountIdRef = useRef(accountSession.account?.accountId);
-  deckLibraryAccountIdRef.current = accountSession.account?.accountId;
+  const deckLibraryContextRef = useRef({
+    accountId: accountSession.account?.accountId,
+    sessionId: accountSession.session?.sessionId,
+  });
+  if (
+    deckLibraryContextRef.current.accountId !==
+      accountSession.account?.accountId ||
+    deckLibraryContextRef.current.sessionId !==
+      accountSession.session?.sessionId
+  ) {
+    deckLibraryContextRef.current = {
+      accountId: accountSession.account?.accountId,
+      sessionId: accountSession.session?.sessionId,
+    };
+  }
+  const deckLibraryContext = deckLibraryContextRef.current;
+  const accountDeckCsrfTokenRef = useRef(accountSession.csrfToken);
+  accountDeckCsrfTokenRef.current = accountSession.csrfToken;
 
   const accountMatchStartPreferencesBaselineRef = useRef<string | null>(null);
   const accountMatchStartPreferencesRef =
@@ -607,9 +623,6 @@ export default function Page() {
   const [localDecksLoaded, setLocalDecksLoaded] = useState(false);
   const [localDecksLoadError, setLocalDecksLoadError] = useState(false);
   const deckLibraryWrites = useRef<Promise<void>>(Promise.resolve());
-  const [accountDeckRecords, setAccountDeckRecords] = useState<AccountDeck[]>(
-    [],
-  );
 
   const [standardDeckTablePreviewId, setStandardDeckTablePreviewId] = useState<
     string | null
@@ -618,10 +631,36 @@ export default function Page() {
     string | null
   >(null);
 
-  const [accountDeckBusy, setAccountDeckBusy] = useState(false);
+  const [accountDeckWriteStatus, setAccountDeckWriteStatus] = useState<{
+    context: typeof deckLibraryContext;
+    busy: boolean;
+  } | null>(null);
   const [savedDeckFingerprints, setSavedDeckFingerprints] = useState<
     Record<string, string>
   >({});
+  const accountDeckWritesRef = useRef<{
+    context: typeof deckLibraryContext;
+    writes: ReturnType<typeof createAccountDeckWrites>;
+  } | null>(null);
+  if (accountDeckWritesRef.current?.context !== deckLibraryContext) {
+    accountDeckWritesRef.current = {
+      context: deckLibraryContext,
+      writes: createAccountDeckWrites({
+        isCurrent: () =>
+          Boolean(deckLibraryContext.accountId) &&
+          deckLibraryContextRef.current === deckLibraryContext,
+        csrfToken: () => accountDeckCsrfTokenRef.current,
+        updateDrafts: setLocalDecks,
+        updateFingerprints: setSavedDeckFingerprints,
+        onBusy: (busy) =>
+          setAccountDeckWriteStatus({ context: deckLibraryContext, busy }),
+      }),
+    };
+  }
+  const accountDeckWrites = accountDeckWritesRef.current.writes;
+  const accountDeckBusy =
+    accountDeckWriteStatus?.context === deckLibraryContext &&
+    accountDeckWriteStatus.busy;
   const [deckLibraryStoragePath, setDeckLibraryStoragePath] = useState("");
   const [selectedLocalDeckId, setSelectedLocalDeckId] = useState<string | null>(
     null,
@@ -1210,19 +1249,19 @@ export default function Page() {
       if (accountSession.account) {
         try {
           const data = await loadAccountDecks();
-          if (cancelled) return;
-          setAccountDeckRecords(data.decks);
+          if (cancelled || !accountDeckWrites.isCurrent()) return;
+          accountDeckWrites.loadRecords(data.decks);
           setDeckLibraryStoragePath(noticeT("personalStorage"));
           applyLoadedDecks(data.decks.map((record) => record.deck));
         } catch (error) {
-          if (!cancelled) {
+          if (!cancelled && accountDeckWrites.isCurrent()) {
             setLocalDecks([]);
-            setAccountDeckRecords([]);
             setLocalDecksLoadError(true);
             setNotice(noticeT("personalDecksLoadFailed"));
           }
         } finally {
-          if (!cancelled) setLocalDecksLoaded(true);
+          if (!cancelled && accountDeckWrites.isCurrent())
+            setLocalDecksLoaded(true);
         }
         return;
       }
@@ -1234,25 +1273,29 @@ export default function Page() {
         if (!response.ok || data.error)
           throw new Error(data.error?.message ?? "deck_library_load_failed");
         const decks = data.decks ?? [];
-        if (cancelled) return;
-        setAccountDeckRecords([]);
+        if (cancelled || deckLibraryContextRef.current !== deckLibraryContext)
+          return;
         setDeckLibraryStoragePath(data.storagePath ?? "");
         applyLoadedDecks(visibleGuestDecks(decks));
       } catch (error) {
-        if (!cancelled) {
+        if (
+          !cancelled &&
+          deckLibraryContextRef.current === deckLibraryContext
+        ) {
           applyLoadedDecks([]);
           setLocalDecksLoadError(true);
           setNotice(noticeT("fileDeckLibraryUnavailable"));
         }
       } finally {
-        if (!cancelled) setLocalDecksLoaded(true);
+        if (!cancelled && deckLibraryContextRef.current === deckLibraryContext)
+          setLocalDecksLoaded(true);
       }
     }
     void loadDeckLibrary();
     return () => {
       cancelled = true;
     };
-  }, [accountSession.status, accountSession.account?.accountId]);
+  }, [accountSession.status, accountDeckWrites]);
 
   useEffect(() => {
     if (
@@ -3432,22 +3475,12 @@ export default function Page() {
       createdAt: now,
       updatedAt: now,
     };
-    setAccountDeckBusy(true);
     try {
-      const result = await createAccountDeck(copy, accountSession.csrfToken);
-      const nextRecords = [...accountDeckRecords, result.deck];
-      setAccountDeckRecords(nextRecords);
-      applyLoadedDecks(nextRecords.map((record) => record.deck));
-      setSelectedLocalDeckId(result.deck.cloudDeckId);
-      selectDeckForSide(result.deck.deck);
-      clearDeckValidation();
-      setNotice(noticeT("standardCopied"));
-      return true;
+      return await createPersonalDeck(copy, noticeT("standardCopied"));
     } catch {
-      setNotice(noticeT("standardCopyFailed"));
+      if (accountDeckWrites.isCurrent())
+        setNotice(noticeT("standardCopyFailed"));
       return false;
-    } finally {
-      setAccountDeckBusy(false);
     }
   };
 
@@ -3509,18 +3542,12 @@ export default function Page() {
       updatedAt: now,
     };
     if (accountSession.account) {
-      setAccountDeckBusy(true);
-      void createAccountDeck(deck, accountSession.csrfToken)
-        .then((result) => {
-          const nextRecords = [...accountDeckRecords, result.deck];
-          setAccountDeckRecords(nextRecords);
-          applyLoadedDecks(nextRecords.map((record) => record.deck));
-          setSelectedLocalDeckId(result.deck.cloudDeckId);
-          selectDeckForSide(result.deck.deck);
-          setNotice(noticeT("personalDeckCreated"));
-        })
-        .catch(() => setNotice(noticeT("deckCreateFailed")))
-        .finally(() => setAccountDeckBusy(false));
+      void createPersonalDeck(deck, noticeT("personalDeckCreated")).catch(
+        () => {
+          if (accountDeckWrites.isCurrent())
+            setNotice(noticeT("deckCreateFailed"));
+        },
+      );
       clearDeckValidation();
       return;
     }
@@ -3584,18 +3611,9 @@ export default function Page() {
       updatedAt: now,
     };
     if (accountSession.account) {
-      setAccountDeckBusy(true);
-      void createAccountDeck(copy, accountSession.csrfToken)
-        .then((result) => {
-          const nextRecords = [...accountDeckRecords, result.deck];
-          setAccountDeckRecords(nextRecords);
-          applyLoadedDecks(nextRecords.map((record) => record.deck));
-          setSelectedLocalDeckId(result.deck.cloudDeckId);
-          selectDeckForSide(result.deck.deck);
-          setNotice(noticeT("personalCopySaved"));
-        })
-        .catch(() => setNotice(noticeT("deckCopyFailed")))
-        .finally(() => setAccountDeckBusy(false));
+      void createPersonalDeck(copy, noticeT("personalCopySaved")).catch(() => {
+        if (accountDeckWrites.isCurrent()) setNotice(noticeT("deckCopyFailed"));
+      });
       clearDeckValidation();
       return;
     }
@@ -3609,18 +3627,22 @@ export default function Page() {
   const deleteSelectedDeck = () => {
     if (!selectedLocalDeck) return;
     if (accountSession.account) {
-      setAccountDeckBusy(true);
-      void deleteAccountDeck(selectedLocalDeck.deckId, accountSession.csrfToken)
-        .then(() => {
-          const nextRecords = accountDeckRecords.filter(
-            (record) => record.cloudDeckId !== selectedLocalDeck.deckId,
+      void accountDeckWrites
+        .remove(selectedLocalDeck.deckId)
+        .then((deckId) => {
+          if (!deckId || !accountDeckWrites.isCurrent()) return;
+          setSelectedLocalDeckId((current) =>
+            current === deckId
+              ? (localDecks.find((deck) => deck.deckId !== deckId)?.deckId ??
+                null)
+              : current,
           );
-          setAccountDeckRecords(nextRecords);
-          applyLoadedDecks(nextRecords.map((record) => record.deck));
           setNotice(noticeT("personalDeckDeleted"));
         })
-        .catch(() => setNotice(noticeT("deckDeleteFailed")))
-        .finally(() => setAccountDeckBusy(false));
+        .catch(() => {
+          if (accountDeckWrites.isCurrent())
+            setNotice(noticeT("deckDeleteFailed"));
+        });
       clearDeckValidation();
       return;
     }
@@ -3706,18 +3728,12 @@ export default function Page() {
         : {}),
     };
     if (accountSession.account) {
-      setAccountDeckBusy(true);
-      void createAccountDeck(imported, accountSession.csrfToken)
-        .then((result) => {
-          const nextRecords = [...accountDeckRecords, result.deck];
-          setAccountDeckRecords(nextRecords);
-          applyLoadedDecks(nextRecords.map((record) => record.deck));
-          setSelectedLocalDeckId(result.deck.cloudDeckId);
-          selectDeckForSide(result.deck.deck);
-          setNotice(noticeT("serverDeckImported"));
-        })
-        .catch(() => setNotice(noticeT("deckImportSaveFailed")))
-        .finally(() => setAccountDeckBusy(false));
+      void createPersonalDeck(imported, noticeT("serverDeckImported")).catch(
+        () => {
+          if (accountDeckWrites.isCurrent())
+            setNotice(noticeT("deckImportSaveFailed"));
+        },
+      );
       clearDeckValidation();
       return;
     }
@@ -3736,34 +3752,37 @@ export default function Page() {
     setValidatedSnapshot(null);
   }
 
+  async function createPersonalDeck(
+    deck: EditableDeck,
+    successNotice: string,
+  ): Promise<boolean> {
+    const saved = await accountDeckWrites.create(deck);
+    if (!saved || !accountDeckWrites.isCurrent()) return false;
+    setSelectedLocalDeckId(saved.deckId);
+    selectDeckForSide(saved);
+    clearDeckValidation();
+    setNotice(successNotice);
+    return true;
+  }
+
   async function saveAccountDeck(
     deck: EditableDeck,
     successNotice?: string,
-  ): Promise<EditableDeck> {
-    const current = accountDeckRecords.find(
-      (record) => record.cloudDeckId === deck.deckId,
-    );
-    if (!current) throw new Error(noticeT("personalDeckNotFound"));
-    setAccountDeckBusy(true);
+  ): Promise<void> {
     try {
-      const result = await updateAccountDeck(
-        deck,
-        current.deckVersion,
-        accountSession.csrfToken,
-      );
-      const nextRecords = accountDeckRecords.map((record) =>
-        record.cloudDeckId === result.deck.cloudDeckId ? result.deck : record,
-      );
-      setAccountDeckRecords(nextRecords);
-      setLocalDecks(nextRecords.map((record) => record.deck));
-      setSavedDeckFingerprints((currentFingerprints) => ({
-        ...currentFingerprints,
-        [result.deck.cloudDeckId]: deckFingerprint(result.deck.deck),
-      }));
+      const saved = await accountDeckWrites.save(deck);
+      if (!saved || !accountDeckWrites.isCurrent()) return;
       if (successNotice) setNotice(successNotice);
-      return result.deck.deck;
-    } finally {
-      setAccountDeckBusy(false);
+    } catch (error) {
+      if (!accountDeckWrites.isCurrent()) return;
+      setNotice(
+        noticeT(
+          error instanceof AccountDeckWriteError &&
+            error.code === "deck_not_found"
+            ? "personalDeckNotFound"
+            : "personalDeckSaveFailed",
+        ),
+      );
     }
   }
 
@@ -3772,6 +3791,7 @@ export default function Page() {
     successNotice: string,
   ): void {
     deckLibraryWrites.current = deckLibraryWrites.current.then(async () => {
+      if (deckLibraryContextRef.current !== deckLibraryContext) return;
       try {
         const response = await fetch("/api/decks/library", {
           method: "deck" in change ? "PUT" : "DELETE",
@@ -3784,7 +3804,7 @@ export default function Page() {
           deck?: EditableDeck;
           deckId?: string;
         };
-        if (deckLibraryAccountIdRef.current) return;
+        if (deckLibraryContextRef.current !== deckLibraryContext) return;
         if ("deck" in change) {
           const saved = result.deck;
           if (saved?.deckId !== change.deck.deckId)
@@ -3824,7 +3844,7 @@ export default function Page() {
         setDeckLibraryStoragePath(result.storagePath);
         setNotice(successNotice);
       } catch {
-        if (!deckLibraryAccountIdRef.current)
+        if (deckLibraryContextRef.current === deckLibraryContext)
           setNotice(
             noticeT(
               "deck" in change ? "localDeckSaveFailed" : "deckDeleteFailed",
@@ -4050,6 +4070,10 @@ export default function Page() {
     standardDeckCatalogPhase: standardDeckCatalogState.phase,
     standardDeckCatalogRefreshing: standardDeckCatalogState.refreshing,
     standardCopyBusy: accountDeckBusy,
+    saveBusy: accountDeckBusy,
+    libraryReady:
+      !accountSession.account ||
+      (localDecksLoaded && !localDecksLoadError && accountDeckWrites.isReady()),
     standardDeckPreview: standardDeckTablePreview,
     openLocalDeckOnTableId: localDeckTableEditId,
     onLocalDeckTableOpened: () => setLocalDeckTableEditId(null),

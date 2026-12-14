@@ -2248,6 +2248,7 @@
     "deckCreateFailed": "Deck konnte nicht angelegt werden.",
     "newDeckSaved": "Neues Deck gespeichert. Füge Karten hinzu und speichere Änderungen bewusst.",
     "personalDeckSaved": "Persönliches Deck gespeichert.",
+    "personalDeckSaveFailed": "Persönliches Deck konnte nicht gespeichert werden. Deine Änderungen bleiben ungespeichert erhalten.",
     "deckSaved": "Deck gespeichert.",
     "personalCopySaved": "Persönliche Deck-Kopie gespeichert.",
     "deckCopySaved": "Deck-Kopie gespeichert.",

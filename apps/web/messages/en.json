@@ -2248,6 +2248,7 @@
     "deckCreateFailed": "The deck could not be created.",
     "newDeckSaved": "New deck saved. Add cards and save your changes explicitly.",
     "personalDeckSaved": "Personal deck saved.",
+    "personalDeckSaveFailed": "Personal deck could not be saved. Your unsaved changes have been preserved.",
     "deckSaved": "Deck saved.",
     "personalCopySaved": "Personal deck copy saved.",
     "deckCopySaved": "Deck copy saved.",

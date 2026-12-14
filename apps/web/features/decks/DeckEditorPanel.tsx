@@ -209,6 +209,8 @@ export function DeckEditorPanel({
   standardDeckCatalogPhase = "ready",
   standardDeckCatalogRefreshing = false,
   standardCopyBusy = false,
+  saveBusy = false,
+  libraryReady = true,
   standardDeckPreview = null,
   openLocalDeckOnTableId = null,
   onLocalDeckTableOpened,
@@ -247,6 +249,8 @@ export function DeckEditorPanel({
   standardDeckCatalogPhase?: "loading" | "ready" | "error";
   standardDeckCatalogRefreshing?: boolean;
   standardCopyBusy?: boolean;
+  saveBusy?: boolean;
+  libraryReady?: boolean;
   standardDeckPreview?: StandardDeck | null;
   openLocalDeckOnTableId?: string | null;
   onLocalDeckTableOpened?(): void;
@@ -1456,6 +1460,7 @@ export function DeckEditorPanel({
             <button
               className="button deckRunner"
               onClick={() => createBlankDeck("runner")}
+              disabled={!libraryReady}
             >
               <Plus size={15} />
               {t("newRunnerDeck")}
@@ -1463,6 +1468,7 @@ export function DeckEditorPanel({
             <button
               className="button deckCorp"
               onClick={() => createBlankDeck("corp")}
+              disabled={!libraryReady}
             >
               <Plus size={15} />
               {t("newCorpDeck")}
@@ -1519,7 +1525,7 @@ export function DeckEditorPanel({
               <button
                 className="button wide"
                 onClick={onImport}
-                disabled={!importText.trim()}
+                disabled={!libraryReady || !importText.trim()}
               >
                 <Upload size={15} />
                 {t("import")}
@@ -1588,6 +1594,7 @@ export function DeckEditorPanel({
                   className="button primary"
                   onClick={submitStandardCopy}
                   disabled={
+                    !libraryReady ||
                     !selectedStandardCopy ||
                     !standardCopyName.trim() ||
                     standardCopyBusy
@@ -1713,7 +1720,7 @@ export function DeckEditorPanel({
                       <button
                         className="button primary"
                         type="button"
-                        disabled={standardCopyBusy}
+                        disabled={!libraryReady || standardCopyBusy}
                         onClick={copyStandardPreviewAsOwnDeck}
                       >
                         <CopyPlus size={15} />
@@ -2115,6 +2122,8 @@ export function DeckEditorPanel({
                       overlapPercent={tableOverlapPercent}
                       tableWidth={tableWidthControlValue}
                       dirty={selectedDeckDirty}
+                      saveBusy={saveBusy}
+                      libraryReady={libraryReady}
                       selectedCardIndexes={selectedTableCardIndexes}
                       selectedCardKeys={selectedTableCardKeySet}
                       selectedCards={selectedTableCards}
@@ -2234,7 +2243,10 @@ export function DeckEditorPanel({
                         <button
                           className="button primary"
                           onClick={onSave}
-                          disabled={!selectedDeckDirty}
+                          disabled={
+                            !libraryReady || !selectedDeckDirty || saveBusy
+                          }
+                          aria-busy={saveBusy}
                         >
                           <Save size={15} />
                           {t("save")}
@@ -2262,11 +2274,19 @@ export function DeckEditorPanel({
                           <Download size={15} />
                           Export
                         </button>
-                        <button className="button" onClick={onDuplicate}>
+                        <button
+                          className="button"
+                          onClick={onDuplicate}
+                          disabled={!libraryReady}
+                        >
                           <CopyPlus size={15} />
                           {t("duplicate")}
                         </button>
-                        <button className="button" onClick={onDelete}>
+                        <button
+                          className="button"
+                          onClick={onDelete}
+                          disabled={!libraryReady}
+                        >
                           <Trash2 size={15} />
                           {t("delete")}
                         </button>
