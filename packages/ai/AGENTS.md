@@ -109,13 +109,10 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Quotes rechtfertigen weder produktive Altformatleser noch lokale Regelkopien.
 - Keine zweite Entscheidungsautorität, keine illegalen Actions und kein
   Hidden-Info-Leak.
-- Während Diagnose und iterativer Umsetzung läuft zunächst nur der kleinste
-  fokussierte Test, der den realen Fehlpfad und die unveränderte Ownership
-  belegt.
+- Prüftiefe und Ausführung folgen den
+  [projektweiten Testregeln](../../docs/runbooks/testing.md). Der fokussierte
+  Test belegt den realen Fehlpfad und die unveränderte Ownership.
 - AI-Typecheck sowie aktive Struktur-/Hint-Gates laufen, wenn die Änderung
   Typoberflächen, Paketgrenzen, gemeinsame Verträge, Hints oder die geprüfte
   Struktur berührt, ansonsten gesammelt am nächsten bewussten
   Integrationscheckpoint.
-- Die vollständigen AI-Shards laufen bei breiter Wirkung, am vereinbarten
-  Phasen-/Release-/`Endfinale`-Checkpoint oder auf ausdrücklichen Nutzerwunsch,
-  nicht automatisch nach jedem lokalen KI-Fix.

@@ -3,12 +3,14 @@ import type { AiDecisionInput } from "../../../packages/shared/src/index";
 import {
   currentMaintenancePreventionSelection,
   isMaintenancePreventionChoice,
+  maintenancePreventionRunWindow,
 } from "../../../packages/ai/src/runner/run-window/maintenance-prevention-choice";
 import {
   currentCorpHandArchiveChoiceFacts,
   currentCorpHandArchiveChoicePrice,
 } from "../../../packages/ai/src/corp/hand-management/hand-archive-choice-facts";
 import { boundCurrentStepProjection } from "../../../packages/ai/src/plans/turn-projection";
+import { moveRunnerCardToGrip } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { bindTurnPlanChoices } from "../../../packages/ai/src/plans/turn-planning-contracts";
 import { candidates, exactHq, input, pairFixture } from "./ai-fixture";
 import {
@@ -128,10 +130,36 @@ it.each(runnerMutations)(
   },
 );
 it("keeps ordinary outside-run prevention in its existing owner instead of creating a Run", () => {
-  const i = prevention();
-  delete i.playerView.run;
+  const f = fixture([676], 446, false, [730]);
+  const source = moveRunnerCardToGrip(f.state, 730);
+  const state = apply(
+    f.state,
+    offer(
+      f.state,
+      "runner",
+      (action) => action.type === "play_event" && action.source === source,
+    ),
+  );
+  const i = input(state);
+  expect(i.playerView.run).toBeUndefined();
+  expect(i.playerView.pendingChoice?.source).toBe(
+    "v120.event_modification.prevent",
+  );
+  expect(
+    i.playerView.pendingChoice!.options.some(
+      (option) => option.runnerPreventionQuote,
+    ),
+  ).toBe(true);
+  expect(
+    i.playerView.pendingChoice!.options.every(
+      (option) => option.metadata?.maintenanceSourceCardId === undefined,
+    ),
+  ).toBe(true);
   expect(isMaintenancePreventionChoice(i)).toBe(false);
   expect(currentMaintenancePreventionSelection(i)).toBeUndefined();
+  expect(
+    maintenancePreventionRunWindow(i, candidates(i), undefined),
+  ).toBeUndefined();
 });
 const corpMutations: Array<[string, (i: AiDecisionInput) => void]> = [
   [

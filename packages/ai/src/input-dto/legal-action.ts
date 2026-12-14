@@ -197,6 +197,21 @@ export function sanitizeAction(
                   ...q,
                   outcomes: q.outcomes.map((o) => ({
                     lostProgramInstanceIds: o.lostProgramInstanceIds.slice(),
+                    runAfter: {
+                      runId: o.runAfter.runId,
+                      attackedServerId: o.runAfter.attackedServerId,
+                      phase: o.runAfter.phase,
+                      timingPoint: o.runAfter.timingPoint,
+                      position: { ...o.runAfter.position },
+                      badPublicityCredits: o.runAfter.badPublicityCredits,
+                      ...(o.runAfter.runnerRunTemporaryCredits
+                        ? {
+                            runnerRunTemporaryCredits: {
+                              ...o.runAfter.runnerRunTemporaryCredits,
+                            },
+                          }
+                        : {}),
+                    },
                     after: sanitizeRunnerRunContinuationBoard(
                       o.after,
                       action.expiresAtStateVersion,

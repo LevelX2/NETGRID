@@ -251,6 +251,33 @@
       "music": "Spielbeginn, Züge und Ergebnis",
       "disable": "Audioeffekte ausschalten",
       "enable": "Audioeffekte einschalten · Testton"
+    },
+    "storage": {
+      "title": "Einstellungen konnten nicht gespeichert oder geladen werden",
+      "readFailed": "{setting}: Die gespeicherten Einstellungen konnten nicht gelesen werden.",
+      "parseFailed": "{setting}: Die gespeicherten Einstellungen sind ungültig.",
+      "writeFailed": "{setting}: Die Änderung konnte nicht gespeichert werden. Die gespeicherten Werte sind unverändert.",
+      "retry": "Erneut versuchen",
+      "areas": {
+        "gameplay": "Spielablauf",
+        "actionPanelPosition": "Position der Aktionen",
+        "debugPosition": "Position der KI-Diagnose",
+        "cardImages": "Kartenanzeige",
+        "cardTooltips": "Kartenvorschau",
+        "chronicle": "Spielchronik",
+        "audio": "Ton",
+        "actionCues": "Aktionshinweise",
+        "cuePosition": "Position der Hinweise",
+        "cardSize": "Kartengrößen",
+        "appearance": "Farbschema",
+        "pacing": "KI-Tempo",
+        "cardPreview": "Kartenbereich",
+        "matchSetup": "Spieleinrichtung",
+        "displayName": "Anzeigename",
+        "other": "Einstellungen"
+      },
+      "reset": "Auf Standardwerte zurücksetzen",
+      "resetHint": "Ungültige Einstellungen können ausdrücklich durch die Standardwerte ersetzt werden."
     }
   },
   "AppShell": {
@@ -292,7 +319,10 @@
       "closeOptions": "Optionen schließen",
       "close": "Schließen"
     },
-    "confirmationDialog": { "eyebrow": "Bestätigung", "cancel": "Abbrechen" },
+    "confirmationDialog": {
+      "eyebrow": "Bestätigung",
+      "cancel": "Abbrechen"
+    },
     "topbar": {
       "answerUndo": "Zurücknahme beantworten",
       "requestUndo": "Zurücknahme anfragen",
@@ -337,6 +367,14 @@
       "decline": "Ablehnen",
       "pending": "Die letzte Aktion bleibt bestehen, bis die andere Seite zustimmt.",
       "request": "Zurücknahme anfragen"
+    },
+    "workspaceLoading": {
+      "loading": "Bereich wird geladen …",
+      "failed": "Dieser Bereich konnte nicht geöffnet werden.",
+      "retry": "Erneut versuchen",
+      "reloadRequired": "Die benötigten Anwendungsdateien konnten nicht geladen werden. Lade die Seite erneut, um den Bereich wieder zu öffnen.",
+      "reload": "Seite neu laden",
+      "saveBeforeReload": "Speichere zuerst Deine offenen Deckentwürfe. Danach kannst Du die Seite neu laden, um diesen Bereich wieder zu öffnen."
     }
   },
   "Account": {
@@ -782,9 +820,11 @@
       "runnerDeck": "Dein Runner-Deck",
       "corpDeck": "Dein Korp-Deck",
       "manual": "Manuell eingeben",
-      "joinWithDecks": "Mit Decks beitreten"
+      "joinWithDecks": "Mit Decks beitreten",
+      "joining": "Beitritt läuft …"
     },
     "host": {
+      "creating": "Partie wird vorbereitet …",
       "observerProfile": "Beobachterprofil",
       "playerProfile": "Spielerprofil",
       "observerName": "Beobachtername",
@@ -1298,7 +1338,9 @@
     "activeSpecialFilters": "{count, plural, one {# Spezialfilter aktiv} other {# Spezialfilter aktiv}}",
     "noSpecialFilters": "Keine Spezialfilter aktiv",
     "resetSpecialFilters": "Spezialfilter zurücksetzen",
-    "setPicker": { "withoutSet": "Ohne {set}" },
+    "setPicker": {
+      "withoutSet": "Ohne {set}"
+    },
     "side": "Seite",
     "all": "Alle",
     "none": "Keine",
@@ -1358,7 +1400,8 @@
     "loadFailed": "Karten konnten nicht geladen werden.",
     "yes": "ja",
     "no": "nein",
-    "noCardSelected": "Keine Karte ausgewählt."
+    "noCardSelected": "Keine Karte ausgewählt.",
+    "retry": "Erneut versuchen"
   },
   "Actions": {
     "controls": {
@@ -1374,7 +1417,10 @@
       "cost": "Kosten: {cost}",
       "newRemote": "Neues Remote"
     },
-    "choices": { "discardTitle": "Abwerfen", "discard": "Abwerfen" },
+    "choices": {
+      "discardTitle": "Abwerfen",
+      "discard": "Abwerfen"
+    },
     "panel": {
       "setup": "Setup",
       "choicePaused": "Die Kartenwahl wird wieder geöffnet, sobald die Verbindung steht.",
@@ -1993,7 +2039,7 @@
       "reconnect": "Wieder verbinden",
       "resume": "Fortsetzen",
       "retryPreferences": "Erneut laden",
-      "preferencesLoading": "Account-Vorbelegung wird geladen …",
+      "preferencesLoading": "Spielvorbelegungen werden geladen …",
       "deckLabel": {
         "aiARunner": "KI A · Runner",
         "runnerAi": "Runner-KI",
@@ -2175,14 +2221,14 @@
     "personalDecksLoadFailed": "Persönliche Decks konnten nicht geladen werden.",
     "fileDeckLibraryUnavailable": "Datei-Deckbibliothek nicht erreichbar.",
     "savedDeckSelectionInvalid": "Eine gespeicherte Deckauswahl ist nicht gültig. Bitte wähle ein verfügbares, gültiges Deck.",
-    "preferencesLoadFailed": "Account-Vorbelegungen konnten nicht geladen werden.",
+    "preferencesLoadFailed": "Spielvorbelegungen konnten nicht geladen werden.",
     "chronicleWidthLoadFailed": "Die gespeicherte Breite von Kartenvorschau und Spielchronik konnte nicht geladen werden. Bitte lade die Seite neu.",
     "chronicleWidthSaveFailed": "Die Breite von Kartenvorschau und Spielchronik konnte nicht gespeichert werden. Die zuletzt bestätigte Breite bleibt erhalten. Bitte versuche es erneut.",
     "preferencesSaveFailed": "Account-Vorbelegungen konnten nicht gespeichert werden.",
     "paymentUnmarked": "{ability}: Vormerkung aufgehoben.",
     "paymentMarked": "{ability} ist für die nächste passende Zahlung vorgemerkt.",
     "standardDecksUnavailable": "Standarddecks konnten nicht geladen werden. Wähle zwei persönliche Decks oder lade den Standarddeck-Katalog erneut.",
-    "preferencesStillLoading": "Deine Account-Vorbelegungen werden noch geladen. Bitte starte das Match gleich erneut.",
+    "preferencesStillLoading": "Deine Spielvorbelegungen werden noch geladen. Bitte starte das Match gleich erneut.",
     "preferencesSaveBeforeStartFailed": "Deine Account-Vorbelegungen konnten vor dem Start nicht gespeichert werden. Das Match startet trotzdem.",
     "deckNotReady": "Das gewählte Deck ist nicht verfügbar oder ungültig. Bitte prüfe Kartenpool und Deckauswahl.",
     "matchCreateFailed": "Match konnte nicht erstellt werden.",
@@ -2248,6 +2294,7 @@
     "deckCreateFailed": "Deck konnte nicht angelegt werden.",
     "newDeckSaved": "Neues Deck gespeichert. Füge Karten hinzu und speichere Änderungen bewusst.",
     "personalDeckSaved": "Persönliches Deck gespeichert.",
+    "personalDeckSaveFailed": "Persönliches Deck konnte nicht gespeichert werden. Deine Änderungen bleiben ungespeichert erhalten.",
     "deckSaved": "Deck gespeichert.",
     "personalCopySaved": "Persönliche Deck-Kopie gespeichert.",
     "deckCopySaved": "Deck-Kopie gespeichert.",
@@ -2284,7 +2331,8 @@
     "forfeitConfirm": "Aufgeben",
     "cancelSimulationTitle": "Simulation abbrechen?",
     "cancelSimulationMessage": "Die KI-gegen-KI-Simulation endet ohne Sieger. Der letzte echte Engine-Zustand bleibt auf dem Board sichtbar.",
-    "cancelSimulationConfirm": "Simulation abbrechen"
+    "cancelSimulationConfirm": "Simulation abbrechen",
+    "sessionStorageReadFailed": "Die gespeicherte Sitzung konnte nicht gelesen werden. Prüfe den Browserspeicher und versuche es erneut."
   },
   "Replay": {
     "noReplaySelected": "Kein Replay ausgewählt.",
@@ -2438,7 +2486,9 @@
         "agendaPoints": "Agenda {value}"
       }
     },
-    "access": { "cardPosition": "Karte {number} von {total}" },
+    "access": {
+      "cardPosition": "Karte {number} von {total}"
+    },
     "socialEngineering": {
       "result": "Social Engineering: Runner {hidden} Credits, Korp {guess} Credits geraten – {outcome}.",
       "correct": "richtig geraten",
@@ -2719,7 +2769,7 @@
       "trashPreventionPending": "Weitere Trashverhinderung steht noch aus.",
       "trashPreventionRemaining": "Weitere getrashte Karten: {count}.",
       "trashPrevention": "{source} verhindert das Trashen von {count} installierten Karten.",
-      "trashPreventionWithTargets": "{source} verhindert das Trashen von {count} installierten Karten, darunter {targets}.",
+      "trashPreventionWithTargets": "{source} verhindert das Trashen {count, plural, one {von {targets}} other {von # installierten Karten, darunter {targets}}}.",
       "normalAdvanceTarget": "{card} in {server}, Position {position}",
       "normalAdvanceBasic": "{subject} entwickelt {target}: 1 Aktion und {cost, plural, one {# Credit} other {# Credits}} für 1 Entwicklungsmarker.",
       "normalAdvanceSummary": "{subject}: {target}: +{amount} Entwicklungsmarker für 1 Aktion und {cost, plural, one {# Credit} other {# Credits}}{bonus, plural, =0 {} other { (davon # durch {sources})}}.",
@@ -2732,7 +2782,7 @@
       "tagCredit_pending": "{source}: Der Runner hat die Tagaufnahme gewählt; der Creditgewinn ist noch nicht aufgelöst.",
       "tagCredit_declined": "{source}: Der Runner verzichtet auf Tags und Credits.",
       "tagCredit_received": "{source}: Der Runner hat {tags, plural, one {# Tag} other {# Tags}} erhalten und {credits, plural, one {# Credit} other {# Credits}} bekommen.",
-      "tagCredit_avoided": "{source}: Nach Tagvermeidung hat der Runner {tags, plural, one {# Tag} other {# Tags}} erhalten und {credits, plural, one {# Credit} other {# Credits}} bekommen.",
+      "tagCredit_avoided": "{source}: Der Runner hat nach der Tagvermeidung {tags, plural, =0 {keine Tags} one {# Tag} other {# Tags}} und {credits, plural, =0 {keine Credits} one {# Credit} other {# Credits}} erhalten.",
       "firstDamageDraw_opened": "{source}: Nach dem ersten erlittenen Schaden dieses Zugs wählt der Runner, ob er {amount, plural, one {# Karte} other {# Karten}} zieht.",
       "firstDamageDraw_declined": "{source}: Runner verzichtet nach dem Schaden auf das Ziehen.",
       "firstDamageDraw_pending": "{source}: Runner hat nach dem Schaden bisher {amount, plural, one {# Karte} other {# Karten}} gezogen; Ziehfolge noch offen.",
@@ -2769,7 +2819,7 @@
       "tagTollOpened": "{source} ({server}): Vor dem ersten Zugriff wählt der Runner zwischen {credits, plural, one {# Credit} other {# Credits}} Zahlung und {tags, plural, one {# Tag} other {# Tags}}.",
       "tagTollPaid": "{source} ({server}): Der Runner bezahlt {credits, plural, one {# Credit} other {# Credits}}. Der Zugriff geht weiter.",
       "tagTollPending": "{source} ({server}): Der Runner wählt {requested, plural, one {# Tag} other {# Tags}}; Tagvermeidung wird aufgelöst.",
-      "tagTollTags": "{source} ({server}): Der Runner erhält {tags, plural, one {# Tag} other {# Tags}} und vermeidet {avoided}. Der Zugriff geht weiter.",
+      "tagTollTags": "{source} ({server}): Der Runner {tags, plural, =0 {vermeidet {avoided, plural, one {# Tag} other {# Tags}}} one {erhält # Tag{avoided, plural, =0 {} other { und vermeidet #}}} other {erhält # Tags{avoided, plural, =0 {} other { und vermeidet #}}}}. Der Zugriff geht weiter.",
       "storedAccessLimitApplied": "{source} begrenzt den Zugriff in {server} für diesen Run auf höchstens {maximum} Inhaltskarte. Andere installierte Upgrades bleiben bis zum Runende geschützt.",
       "corpRootToHqOpened": "{source}: Korp wählt, ob sie eine Karte vor dem ersten Zugriff nach HQ zurücknimmt.",
       "corpRootToHqReturned": "{source}: {target} aus Position {position} im Inneren von {server} nach HQ zurückgenommen; Entwicklung entfernt. {credits} Credits bezahlt, Quelle überlastet; der Run geht weiter.",
@@ -2900,12 +2950,12 @@
       "accessReplacement": "{subject}: Zugriff durch {source} ersetzt – Korp verliert {credits} {credits, select, 1 {Credit} other {Credits}} und zieht {drawn} {drawn, select, 1 {Karte} other {Karten}}; Runner erhält {gained} {gained, select, 1 {Credit} other {Credits}} und {tags} {tags, select, 1 {Tag} other {Tags}}.",
       "hostedWithdrawalEmpty": "{source} wird wegen des leeren Creditvorrats getrasht.",
       "hostedWithdrawalOpened": "{source}: Die Korp wählt 0 bis {maximum} Credits zur Entnahme; Reserve: {stored}.",
-      "hostedWithdrawalResolved": "{source}: Die Korp nimmt {amount} Credits; Reserve: {stored}, Creditpool: {pool}.",
+      "hostedWithdrawalResolved": "{source} · {amount, plural, =0 {keine Entnahme} one {# Credit entnommen} other {# Credits entnommen}}. Reserve {stored}, Creditpool {pool}.",
       "upgradeExchangeSearch": "{subject}: {source} sucht in F&E einen passenden Ersatz für {target} in {server}.",
       "upgradeExchangeDeclined": "{subject}: {source} behält {target} in {server} und mischt F&E.",
-      "upgradeExchangeInstalled": "{subject}: {source} zeigt {replacement} vor, trasht {target} und installiert {replacement} in {server}{rez}; {credits} Credits bezahlt. Die Installationsauswahl läuft.",
-      "upgradeExchangeComplete": "{subject}: {source} zeigt {replacement} vor, trasht {target} und installiert {replacement} in {server}{rez}; {credits} Credits bezahlt, F&E gemischt.",
-      "upgradeExchangeRez": " und rezzt den Ersatz",
+      "upgradeExchangeInstalled": "{subject}: {source} zeigt {replacement} vor, trasht {target} und installiert den Ersatz in {server}{rez}{credits, plural, =0 {} one { für # Credit} other { für # Credits}}. Die Installationsauswahl läuft.",
+      "upgradeExchangeComplete": "{subject}: {source} zeigt {replacement} vor, trasht {target} und installiert den Ersatz in {server}{rez}{credits, plural, =0 {} one { für # Credit} other { für # Credits}}. F&E gemischt.",
+      "upgradeExchangeRez": " und rezzt ihn",
       "upgradeBuildChoice": "{subject}: {source} aktiviert. Wähle ein Upgrade aus HQ und sein Datenfort.",
       "upgradeBuildNext": "{subject}: {source} hat {count} Upgrade(s) auf {server} für {credits} Credits installiert. Wähle ein weiteres Upgrade für dasselbe Fort oder beende den Einbau und ziehe.",
       "upgradeBuildInstalled": "{subject}: {source} hat {count} Upgrade(s) auf {server} für {credits} Credits installiert; die Installationsfolgen werden aufgelöst.",
@@ -3137,13 +3187,34 @@
       "memoryCheckpoint": "{subject}: für das MU-Limit {count} {count, select, 1 {Programm} other {Programme}} getrasht: {cards}.",
       "sneakSource": "{subject}: {zone} als Quelle für Sneak Preview gewählt.",
       "shortCircuitChosen": "{subject}: {program} mit The Short Circuit aus dem Stack gewählt und auf die Hand genommen.",
-      "stackInspectionInstalled": "{subject}: {source} installiert; die obersten {count} Stackkarten privat angesehen.",
+      "stackInspectionInstalled": "{subject}: {source} installiert. {count, plural, =0 {Der Stack war leer} one {Die oberste Stackkarte privat angesehen} other {Die obersten # Stackkarten privat angesehen}}.",
+      "stackInspectionAdded": "{cards} vorgezeigt und {count, plural, one {auf die Hand genommen} other {alle # Karten auf die Hand genommen}}.",
+      "stackInspectionSkipped": "Keine Karte auf die Hand genommen.",
       "stackInspectionOpened": "{subject}: mit {source} die obersten {count} Stackkarten privat angesehen.",
       "stackInspectionTaken": "{subject}: mit {source} {cards} vorgezeigt und auf die Hand genommen; {paid} Credits bezahlt.",
       "stackInspectionDeclined": "{subject}: mit {source} keine Karte auf die Hand genommen.",
       "stackInspectionOrdered": "{subject}: mit {source} {count} angesehene Karten in gewählter Reihenfolge unter den Stack gelegt.",
       "stackInspectionOrderPending": "Die Reihenfolge der {count} übrigen Karten unter dem Stack wird gewählt.",
-      "stackInspectionBottomDone": "{count} übrige Karten unter den Stack gelegt.",
+      "stackInspectionBottomDone": "{count, plural, one {Die übrige Karte} other {# Karten in gewählter Reihenfolge}} unter den Stack gelegt.",
+      "choicePlayed": "{subject}: {source}{cost, plural, =0 {} one { für # Credit} other { für # Credits}} gespielt · {outcomes}.",
+      "choiceTrashed": "{subject}: {source} getrasht · {outcomes}.",
+      "heapReturned": "{target} aus der Ablage auf die Hand genommen",
+      "searchRevealed": "{target} aus dem Stack vorgezeigt und auf die Hand genommen",
+      "searchPrivate": "{count, plural, =0 {keine Karte genommen} one {eine Karte verdeckt auf die Hand genommen} other {# Karten verdeckt auf die Hand genommen}}",
+      "searchShuffled": "Stack gemischt",
+      "searchInstalled": "{credits, plural, =0 {kostenlos} one {für # Credit} other {für # Credits}} ohne zusätzliche Aktion installiert",
+      "searchOffered": "Installation ohne zusätzliche Aktion möglich",
+      "searchKept": "auf der Hand behalten",
+      "searchUnavailable": "Installation nicht möglich, Karte bleibt auf der Hand",
+      "searchInstalling": "Installation noch offen",
+      "discardedHq": "{count, plural, one {# Karte} other {# Karten}} aus HQ verdeckt ins Archiv abgeworfen",
+      "discardedGrip": "{count, plural, one {# Karte} other {# Karten}} aus der Hand auf den Heap abgeworfen",
+      "removalResult": "{amount, plural, =0 {keine Tags} one {# Tag} other {# Tags}} entfernt · {remaining, plural, one {# Tag bleibt} other {# Tags bleiben}}",
+      "recoveredAfterTrash": "Runner trasht {target} {trashCost, plural, =0 {kostenlos} one {für # Credit} other {für # Credits}}. Korp überlastet {source} und holt die Karte {cost, plural, =0 {kostenlos} one {für # Credit} other {für # Credits}} aus dem Archiv nach HQ.",
+      "passedAfterTrash": "Runner trasht {target} {trashCost, plural, =0 {kostenlos} one {für # Credit} other {für # Credits}}. Korp verzichtet auf die Rückholung mit {source}.",
+      "advancementOverloadCompleted": "{subject}: {source} bis zur Wartung überlastet · Entwicklungsmarker gelegt · {placements}.",
+      "mysteryAwaitingReview": "{subject}: mit {source} der Korp {count, plural, one {# Stackkarte} other {# Stackkarten}} gezeigt. Bestätigung der Korp steht aus.",
+      "discardAllocation": "{amount, plural, one {# Credit} other {# Credits}} zwischen Creditpool und Investment Firm verteilen",
       "stackSearchOpened": "{subject}: mit {source} eine Stack-Suche geöffnet.",
       "stackSearchPlayed": "{subject}: {source} gespielt; Stack-Suche begonnen.",
       "gripShuffled": "{subject}: mit {source} {count} {count, select, 1 {Runner-Handkarte} other {Runner-Handkarten}} in den Stack gemischt und {drawn} {drawn, select, 1 {Karte} other {Karten}} nachziehen lassen.",
@@ -3381,5 +3452,19 @@
     "selectedCount": "{selected} von {total}",
     "baseAndAddons": "{base} + {count, plural, one {# Erweiterung} other {# Erweiterungen}}",
     "atLeastOneSet": "Wähle mindestens ein Set. Auch das Originalset lässt sich abwählen."
+  },
+  "SessionStorage": {
+    "title": "Sitzungsdaten im Browser",
+    "readFailed": "{area} konnten nicht gelesen werden.",
+    "parseFailed": "{area} sind beschädigt oder ungültig.",
+    "writeFailed": "{area} konnten nicht gespeichert werden.",
+    "removeFailed": "{area} konnten nicht entfernt werden.",
+    "activeSessionHint": "Die geöffnete Partie bleibt nutzbar. Ihre Wiederaufnahme nach dem Schließen ist noch nicht gesichert.",
+    "retry": "Erneut versuchen",
+    "areas": {
+      "tab-session": "Die Sitzungsdaten dieses Tabs",
+      "recovery-session": "Die Wiederaufnahmedaten",
+      "recent-sessions": "Die zuletzt gespielten Partien"
+    }
   }
 }

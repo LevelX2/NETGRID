@@ -139,6 +139,26 @@ it.each(["de", "en", "fr"] as const)(
                   count,
                 }).slice(0, -1),
               );
+            } else if (!spg) {
+              expect(html.match(/class="chronicleEntry /g)).toHaveLength(
+                investmentFirm && snapshot === settled ? 2 : 1,
+              );
+              expect(text).toContain(
+                t("details.compactDraw", { amount: drawn }),
+              );
+              expect(text).toContain(t("details.discardedHq", { count }));
+              const allocating = investmentFirm && snapshot === after;
+              expect(
+                text.includes(
+                  t("details.discardAllocation", { amount: 1 }).replace(
+                    / (credit|Credit|crédit)\b/,
+                    "",
+                  ),
+                ),
+              ).toBe(allocating);
+              expect(html).not.toContain('data-credit-amount="0"');
+              if (gain > 0)
+                expect(html).toContain(`data-credit-amount="${gain}"`);
             } else {
               // The actor prefix is omitted and currency words become accessible icons.
               const expected = t(

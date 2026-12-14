@@ -3,6 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
 import { createRuntimeCardsById } from "@netgrid/catalog";
+import {
+  chrysalidMatrixCardImageData,
+  repeatIntrusionPatternsCardImageData,
+} from "@netgrid/runtime-data/display-assets";
 import type { GameState } from "@netgrid/shared";
 import { toPublicEventForSide } from "../../../packages/engine/src/game/view/public-event-view";
 import { getLegalActions } from "../../../packages/engine/src/index";
@@ -19,7 +23,10 @@ import {
   scoredAgenda,
 } from "../../../tests/expansion-import/fixture";
 import { CardSetPicker } from "../features/cards/CardSetPicker";
+import { CardView } from "../features/cards/CardView";
+import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { DeckCardThumb } from "../features/decks/DeckCardThumb";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -244,18 +251,86 @@ describe("imported expansion presentation", () => {
       }
   });
 
-  it("registers German and English full faces for Repeat Intrusion Patterns", () => {
-    for (const id of ALL_IDS) {
+  // Keep the published faces as a minimum, independently of growing manifests.
+  it.each([
+    1023, 1102, 1108, 1119, 1126, 1133, 1139, 1153, 1164, 1182, 1183, 1188,
+    1215,
+  ])("retains the published DE/EN full faces for imported card %s", (id) => {
+    for (const locale of ["de", "en"] as const) {
       const card = catalog[id]!;
-      for (const locale of ["de", "en"] as const) {
-        const asset = fullCardImageAsset(id, locale);
-        if (card.setId === "repeat-intrusion-patterns") {
-          expect(asset).toMatchObject({ printingId: card.printingId });
-        } else {
-          expect(asset).toBeUndefined();
-        }
-      }
-      expect(fullCardImageAsset(id, "fr")).toBeUndefined();
+      expect(fullCardImageAsset(id, locale)).toMatchObject({
+        printingId: card.printingId,
+      });
     }
   });
+
+  it.each(
+    [
+      chrysalidMatrixCardImageData,
+      repeatIntrusionPatternsCardImageData,
+    ].flatMap((manifest) =>
+      manifest.cards.flatMap((entry) => {
+        const editions: Partial<
+          Record<keyof typeof messages, { file: string; sha256: string }>
+        > = entry;
+        return (["de", "en", "fr"] as const).flatMap((locale) => {
+          const edition = editions[locale];
+          return edition
+            ? [{ setId: manifest.setId, entry, locale, edition }]
+            : [];
+        });
+      }),
+    ),
+  )(
+    "binds declared $entry.printingId ($locale) to deck and game rendering",
+    ({ setId, entry, locale, edition }) => {
+      const card = catalog[entry.cardId]!;
+      expect(card).toMatchObject({ printingId: entry.printingId, setId });
+      expect(fullCardImageAsset(entry.cardId, locale)).toEqual({
+        printingId: entry.printingId,
+        file: edition.file,
+        sha256: edition.sha256,
+      });
+      const html = renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages[locale]}>
+          <CardImagePreferenceContext.Provider
+            value={{
+              cardLanguage: locale,
+              cardImageSourcePreference: "netgrid",
+              showSetBadges: true,
+            }}
+          >
+            <DeckCardThumb
+              cardId={entry.cardId}
+              title={card.title}
+              cardType={card.type}
+              rulesText="Already printed in the full face"
+            />
+            <CardView
+              card={{
+                instanceId: "visible",
+                definitionId: entry.cardId,
+                title: card.title,
+                type: card.type,
+                known: true,
+                setShortLabel: setId,
+                rulesText: "Already printed in the full face",
+              }}
+              displayMode="placeholder"
+            />
+          </CardImagePreferenceContext.Provider>
+        </IntlProvider>,
+      );
+      const images = html.match(/<img\b[^>]*>/g) ?? [];
+      expect(images).toHaveLength(2);
+      for (const image of images) {
+        expect(image).toContain(`/api/card-images/${entry.cardId}?`);
+        expect(image).toContain(`v=${edition.sha256}`);
+        if (locale !== "en") expect(image).toContain(`skin=${locale}`);
+      }
+      expect(html).not.toContain('class="cardImageSetBadge"');
+      expect(html).not.toContain('class="cardTitle"');
+      expect(html).not.toContain('class="cardRulesPreview"');
+    },
+  );
 });

@@ -1,4 +1,8 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { applyAction, hashState, replayEvents } from "@netgrid/engine";
+import { currentRunnerMainBoardCompanion } from "./search-preparation-quote.test-support";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import type { DevelopmentState } from "../../runner/hand-development/development-types";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -41,7 +45,17 @@ function capture(preserveLiveCommitment = true) {
     stateVersion: 65,
   });
   expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
-  const input = checkpoint.input;
+  // Afterimage now installs directly from the Heap. The archived replay
+  // retains its provenance; this declared native component keeps its known
+  // board while deriving every offer and visible card from the current rules.
+  const model = currentRunnerMainBoardCompanion(checkpoint.input);
+  expect(model.assumptions).toContain(
+    "component_cost_quote_not_historical_game_state",
+  );
+  const input = buildAiDecisionInput(model.state, "runner", {
+    difficulty: "hard",
+    ownDeckSnapshot: checkpoint.input.ownDeckSnapshot!,
+  });
   expect(input.matchId).toBe("match_24f44370ddbd6a2a");
   const deckId = input.ownDeckSnapshot?.deckSnapshotId;
   if (!deckId) throw new Error("Captured Runner deck binding is required.");
@@ -54,34 +68,53 @@ function capture(preserveLiveCommitment = true) {
 function heapRecovery(input: AiDecisionInputWithDeckCapabilities) {
   const rig = input.playerView.own.rig!;
   const source = rig.find((card) => card.definitionId === 662)!;
-  const recovery = currentOffer({
-    ...input,
-    legalActions: input.legalActions.filter((action) =>
-      action.source === source.instanceId &&
-      action.payload?.cardImplementationEffectKind === "search_trash_to_grip",
-    ),
-  }, "activated_card_ability");
-  expect(recovery.costs).toEqual([{ clicks: 1, credits: 1 }]);
+  const recovery = currentOffer(
+    {
+      ...input,
+      legalActions: input.legalActions.filter(
+        (action) =>
+          action.source === source.instanceId &&
+          action.payload?.cardImplementationEffectKind ===
+            "install_faceup_heap_program",
+      ),
+    },
+    "activated_card_ability",
+  );
+  const target = input.playerView.own.heapOrArchives.find(
+    (card) => card.instanceId === recovery.payload?.targetCardId,
+  )!;
+  expect(target.installCost).toBeDefined();
+  expect(
+    recovery.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+  ).toBe(1);
+  expect(
+    recovery.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+  ).toBe(Math.max(0, target.installCost! - 2));
   return recovery;
 }
 
 describe("match 24f4 Afterimage recovery coverage", () => {
   it.each([true, false])(
-    "keeps a redundant Heap recovery owned while selecting another legal plan route (live commitment: %s)",
+    "keeps the current Heap installation owned while preferring information (live commitment: %s)",
     (preserveLiveCommitment) => {
       const input = capture(preserveLiveCommitment);
       expect(input.playerView.own).toMatchObject({ credits: 1, clicks: 4 });
       expect(input.playerView.own.gripOrHq).toHaveLength(5);
       const recovery = heapRecovery(input);
-      const installed = input.playerView.own.rig!.filter((card) => card.definitionId === 631);
-      const discarded = input.playerView.own.heapOrArchives.filter((card) => card.definitionId === 631);
+      const installed = input.playerView.own.rig!.filter(
+        (card) => card.definitionId === 631,
+      );
+      const discarded = input.playerView.own.heapOrArchives.filter(
+        (card) => card.definitionId === 631,
+      );
       expect(installed).toHaveLength(1);
       expect(discarded).toHaveLength(1);
       expect(discarded[0]!.instanceId).not.toBe(installed[0]!.instanceId);
       expect(recovery.payload).toMatchObject({
-        cardImplementationEffectKind: "search_trash_to_grip",
-        cardImplementationSearchFilter: "faceup_program",
-        cardImplementationSearchTargetIds: discarded[0]!.instanceId,
+        cardImplementationEffectKind: "install_faceup_heap_program",
+        cardImplementationRemoveSourceCost: true,
+        targetDefinitionId: 631,
+        targetCardId: discarded[0]!.instanceId,
       });
       const original = JSON.stringify(input);
       const decision = chooseAiAction(input);
@@ -90,14 +123,25 @@ describe("match 24f4 Afterimage recovery coverage", () => {
       expect(
         input.legalActions.some((a) => a.actionId === decision.actionId),
       ).toBe(true);
+      const portfolio = residentPlanPortfolioSnapshot(input)!;
+      const development = portfolio.instances.find(
+        (instance) =>
+          instance.moduleId === "runner.develop_board_and_hand" &&
+          instance.target?.kind === "capability" &&
+          instance.target.id === "662",
+      );
+      expect(development).toBeDefined();
+      expect(
+        (development!.moduleState as DevelopmentState).signal.actionIds,
+      ).toContain(recovery.actionId);
       expect(
         decision.decisionDebug?.actionAlternatives?.find(
           (alternative) => alternative.actionId === recovery.actionId,
-        )?.whyNot,
-      ).toEqual([
-        "explicitly_nonproductive:runner.develop_board_and_hand:runner_heap_recovery_has_no_retained_hand_value",
-      ]);
-      const portfolio = residentPlanPortfolioSnapshot(input)!;
+        ),
+      ).toMatchObject({
+        selected: false,
+        whyNot: [`not_selected_by_plan:${portfolio.executorInstanceId}`],
+      });
       const debug = decision.decisionDebug!.planFirstDecision!;
       expect(debug.selectedPlan?.moduleId).toBe("runner.expose_information");
       const selectedAction = input.legalActions.find(
@@ -126,6 +170,41 @@ describe("match 24f4 Afterimage recovery coverage", () => {
       expect(JSON.stringify(input)).toBe(original);
     },
   );
+
+  it("executes the current direct Heap installation at its quoted discount", () => {
+    const input = capture();
+    const model = currentRunnerMainBoardCompanion(input);
+    const action = heapRecovery(input);
+    const target = String(action.payload!.targetCardId);
+    const paid = action.costs.reduce(
+      (sum, cost) => sum + (cost.credits ?? 0),
+      0,
+    );
+    const applied = applyAction(model.state, {
+      matchId: model.state.matchId,
+      side: "runner",
+      clientKnownStateVersion: model.state.stateVersion,
+      actionId: action.actionId,
+    });
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) throw Error(applied.error.message);
+    expect(applied.state.runner.rig.programs).toContain(target);
+    expect(applied.state.runner.heap).not.toContain(target);
+    expect(applied.state.runner.grip).not.toContain(target);
+    expect(applied.state.cardInstances[action.source]!.zone.zone).toBe(
+      "removed_from_game",
+    );
+    expect(applied.state.runner.credits).toBe(
+      model.state.runner.credits - paid,
+    );
+    expect(applied.state.runner.clicks).toBe(model.state.runner.clicks - 1);
+    const replay = replayEvents(
+      model.state,
+      applied.state.eventLog.slice(model.state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(applied.state));
+  });
 
   it("preserves bound recoveries and leaves unresolved ability projections fail-closed", () => {
     const input = capture();

@@ -8,7 +8,10 @@ import {
   projectLegalActionTransitionForQuote,
   installationQuotePrivateBoundaryCrossed,
 } from "../action-quote-projection";
-import { visibleRunnerRunContinuationBoard } from "./runner-run-continuation-board";
+import {
+  visibleRunnerRunContinuationBoard,
+  remainingEncounterIceQuote,
+} from "./runner-run-continuation-board";
 import { visibleCorpCard } from "./card-view";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 
@@ -95,6 +98,17 @@ export function visibleRunnerProgramPreservationQuote(
         }).state,
     );
   }
+  const remainingEncounter = (after: GameState) => {
+    if (after.run?.phase !== "encounter_ice") return;
+    if (after.run.encounteredIceId !== id) return;
+    const source = visibleCorpCard(after, id, "runner", "ice");
+    const quote = visibleEffectiveIceRunQuote(after, id, source);
+    if (!quote) return;
+    return remainingEncounterIceQuote(after, {
+      ...source,
+      effectiveRunQuote: quote,
+    });
+  };
   if (
     !outcomes.length ||
     outcomes.some(
@@ -103,14 +117,110 @@ export function visibleRunnerProgramPreservationQuote(
         after.eventModificationWindow ||
         after.replacementWindow ||
         after.run?.runId !== run.runId ||
+        after.run.attackedServerId !== run.attackedServerId ||
+        (after.run.phase !== "movement" &&
+          (after.run.phase !== "encounter_ice" ||
+            remainingEncounter(after)?.effectiveRunQuote?.subroutines.length !==
+              0)) ||
         installationQuotePrivateBoundaryCrossed(state, after, id),
     )
   )
     return unknown("response_required");
+  // Both branches finish the source encounter's actual pass before comparison.
+  // The trash branch first has a real, free Pass head; then either branch may
+  // owe a native fort-pass price. No future offers are exported, and other
+  // response boundaries close.
+  const continued: GameState[] = [];
+  for (const after of outcomes) {
+    let passage = after;
+    if (after.run!.phase === "encounter_ice") {
+      const passes = legalActions(after, "runner").filter(
+        (offer) =>
+          offer.type === "continue_run" &&
+          offer.payload?.encounterContinue === true &&
+          offer.encounterRemainingSubroutineIds?.length === 0 &&
+          offer.encounterSubroutineIds?.length === 0 &&
+          offer.costs.every((cost) =>
+            Object.entries(cost).every(
+              ([kind, amount]) =>
+                (kind === "clicks" || kind === "credits") && amount === 0,
+            ),
+          ) &&
+          !offer.choiceRequirements?.length,
+      );
+      if (passes.length !== 1) return unknown("response_required");
+      passage = projectLegalActionTransitionForQuote(after, passes[0]!).state;
+    }
+    if (
+      passage.pendingChoice ||
+      passage.eventModificationWindow ||
+      passage.replacementWindow ||
+      passage.activeSide !== "runner" ||
+      passage.timingPoint !== "run.jack_out_window" ||
+      passage.run?.runId !== run.runId ||
+      passage.run.attackedServerId !== run.attackedServerId ||
+      passage.run.phase !== "movement" ||
+      passage.run.corpPostPassIceReturnToHq ||
+      passage.run.activeIceProgramTrashPendingPassedIceId ||
+      passage.run.passRezzedIceProgramTrashPending ||
+      installationQuotePrivateBoundaryCrossed(state, passage, id)
+    )
+      return unknown("response_required");
+    if (!passage.run.postPassPayOrEndRun) {
+      continued.push(passage);
+      continue;
+    }
+    const payments = legalActions(passage, "runner").filter(
+      (offer) =>
+        offer.type === "continue_run" &&
+        offer.payload?.fortRunWindowAbility ===
+          "runner_pay_or_end_run_after_passing_ice_on_this_fort" &&
+        offer.payload.decision === "pay" &&
+        offer.payload.passedIceId === id &&
+        offer.payload.serverId === run.attackedServerId,
+    );
+    if (payments.length !== 1) return unknown("response_required");
+    const paid = projectLegalActionTransitionForQuote(
+      passage,
+      payments[0]!,
+    ).state;
+    if (
+      paid.pendingChoice ||
+      paid.eventModificationWindow ||
+      paid.replacementWindow ||
+      paid.activeSide !== "runner" ||
+      paid.timingPoint !== "run.jack_out_window" ||
+      paid.run?.runId !== run.runId ||
+      paid.run.attackedServerId !== run.attackedServerId ||
+      paid.run.phase !== "movement" ||
+      paid.run.corpPostPassIceReturnToHq ||
+      paid.run.activeIceProgramTrashPendingPassedIceId ||
+      paid.run.passRezzedIceProgramTrashPending ||
+      paid.run.postPassPayOrEndRun ||
+      installationQuotePrivateBoundaryCrossed(state, paid, id)
+    )
+      return unknown("response_required");
+    continued.push(paid);
+  }
   return {
     ...binding,
     complete: true,
-    outcomes: outcomes.map((after) => ({
+    outcomes: continued.map((after) => ({
+      runAfter: {
+        runId: after.run!.runId,
+        attackedServerId: after.run!.attackedServerId,
+        phase: "movement",
+        timingPoint: "run.jack_out_window",
+        position: { ...after.run!.position },
+        badPublicityCredits: after.run!.badPublicityCredits ?? 0,
+        ...(after.run!.runnerRunTemporaryCredits
+          ? {
+              runnerRunTemporaryCredits: {
+                ...after.run!.runnerRunTemporaryCredits,
+              },
+            }
+          : {}),
+      },
       lostProgramInstanceIds: state.runner.rig.programs.filter(
         (p) => !after.runner.rig.programs.includes(p),
       ),

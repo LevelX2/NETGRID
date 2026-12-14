@@ -1,0 +1,283 @@
+import type { EventDetailContext } from "../event-detail-context";
+import { type ChronicleDetail } from "../detail-types";
+import { chronicleServerLabel } from "../chronicle-public-location";
+import { isSecurityPurgePayload } from "../../../actions/action-payload";
+import { publicTitles } from "../detail-payload";
+
+export function stackAndHeapSearchDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const {
+    context,
+    t,
+    action,
+    hidden,
+    n,
+    s,
+    d,
+    b,
+    name,
+    target,
+    known,
+    titles,
+    say,
+    detail,
+  } = facts;
+  const stackInstall =
+    hidden === "search_stack" && s("searchDestination") === "install_program";
+  if (hidden === "stack_inspection_remainder")
+    return say("stackInspectionOrdered", {
+      count: known(n("stackRemainderCount")),
+    });
+  if (hidden === "p3_37_look_top_stack_take_matching") {
+    const count = n("takenCardCount");
+    const looked = n("privateLookCount");
+    if (count === undefined || looked === 0)
+      return say(
+        action === "install_card"
+          ? "stackInspectionInstalled"
+          : "stackInspectionOpened",
+        { count: known(looked) },
+      );
+    const cards = titles("publicRevealDefinitionIds");
+    const paid = n("paidCredits");
+    if (cards.length !== count || (count > 0 && paid === undefined))
+      throw Error("chronicle_stack_inspection_result_unbound");
+    const joined =
+      action === "install_card" ||
+      facts.event.choiceSummary?.kind === "inspection";
+    const result = joined
+      ? say(
+          action === "install_card"
+            ? "stackInspectionInstalled"
+            : "stackInspectionOpened",
+          { count: known(looked) },
+        )
+      : say(count ? "stackInspectionTaken" : "stackInspectionDeclined", {
+          cards: cards.join(", "),
+          count,
+          paid: known(paid),
+        });
+    if (joined) {
+      result.title +=
+        " " +
+        detail(count ? "stackInspectionAdded" : "stackInspectionSkipped", {
+          cards: cards.join(", "),
+          count,
+        });
+      if (paid)
+        result.title +=
+          " " + t("effect.creditsPaidChip", { amount: paid }) + ".";
+    }
+    const remainder = n("stackRemainderCount");
+    if (remainder !== undefined && remainder > 0)
+      result.title +=
+        " " +
+        detail(
+          b("stackRemainderPending")
+            ? "stackInspectionOrderPending"
+            : "stackInspectionBottomDone",
+          { count: remainder },
+        );
+    else if (b("shufflePerformed") && joined)
+      result.title += " " + detail("stackShuffled");
+    return result;
+  }
+  if (hidden === "sneak_preview_choose_source")
+    return say("sneakSource", {
+      zone:
+        s("searchSource") === "runner_heap"
+          ? t("server.runnerDiscard")
+          : "Stack",
+    });
+  if (hidden === "v1911_short_circuit_search")
+    return say(
+      action === "resolve_choice" ? "shortCircuitChosen" : "stackSearchOpened",
+      {
+        program:
+          name(d("publicRevealDefinitionId", "cardDefinitionId")) ??
+          context.cardTitle ??
+          target,
+      },
+    );
+  if (
+    hidden === "p3_37_search_stack_to_grip" &&
+    (action === "play_event" || action === "activated_card_ability")
+  )
+    return say(
+      action === "play_event" ? "stackSearchPlayed" : "stackSearchOpened",
+    );
+  if (
+    hidden === "p3_37_search_trash_to_grip" &&
+    (action === "activated_card_ability" || action === "play_event")
+  )
+    return say("heapSearchOpened");
+  if (
+    hidden === "p3_37_search_trash_to_grip" ||
+    hidden === "p3_38_move_top_trash_to_grip" ||
+    (b("returnedToGrip") === true && s("sourceZone") === "heap")
+  )
+    return say("heapToGrip", {
+      card:
+        name(
+          d(
+            "returnedCardDefinitionId",
+            "targetDefinitionId",
+            "targetCardDefinitionId",
+            "publicRevealDefinitionId",
+          ),
+        ) ?? target,
+      count: known(n("returnedCount", "movedCardCount", "selectedCount")),
+    });
+  if (hidden === "search_stack" && !stackInstall) {
+    const publicReveal = s("searchReveal") === "public";
+    return {
+      ...say(publicReveal ? "stackToHand" : "privateStackToHand", {
+        card:
+          name(d("publicRevealDefinitionId", "cardDefinitionId")) ??
+          (publicReveal ? s("publicRevealTitle", "title") : undefined) ??
+          context.cardTitle ??
+          target,
+        count: known(n("selectedCount")),
+      }),
+      visibility: publicReveal ? "public" : "redacted",
+    };
+  }
+  if (
+    hidden === "p3_37_search_stack_to_grip" &&
+    action === "resolve_choice" &&
+    !d("publicRevealDefinitionId") &&
+    s("publicRevealKind") !== "reveal"
+  )
+    return {
+      ...say("privateStackToHand", { count: known(n("selectedCount")) }),
+      visibility: "redacted",
+    };
+}
+
+export function exposeDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const {
+    context,
+    server,
+    p,
+    hidden,
+    n,
+    s,
+    d,
+    name,
+    target,
+    known,
+    titles,
+    say,
+    detail,
+  } = facts;
+  if (hidden === "schematics_search_engine_expose_installed_cards_finish")
+    return say("exposeReviewFinished");
+  if (hidden === "expose_installed_card_finish")
+    return say("exposeSingleReviewFinished", {
+      card: name(d("publicRevealDefinitionId")) ?? target,
+      location: chronicleServerLabel(s("exposedServerId")!, context.translate!),
+    });
+  if (hidden === "expose_installed_card_review")
+    return say("exposeSingle", {
+      card:
+        name(d("publicRevealDefinitionId", "cardDefinitionId")) ??
+        s("publicRevealTitle", "title") ??
+        target,
+      location:
+        s("exposedServerLabel", "serverLabel", "targetServerLabel") ?? server,
+    });
+  if (
+    (hidden === "expose_installed_cards_single_fort" ||
+      hidden === "multi_expose_installed_corp_cards") &&
+    s("publicRevealKind") === "expose"
+  )
+    return say("exposeMultiple", {
+      count: known(n("revealedCount")),
+      cards: titles("publicRevealDefinitionIds").join(", "),
+      locations: s("exposedServerLabels") ?? "",
+    });
+  if (hidden === "schematics_search_engine_expose_installed_cards_review")
+    return say(
+      "schematicsReview",
+      {
+        count: known(n("revealedCount")),
+        cards:
+          publicTitles(p.publicRevealTitles).join(", ") ||
+          titles("publicRevealDefinitionIds").join(", "),
+      },
+      detail("exposeAwaitingReview"),
+      "run",
+    );
+}
+
+export function revealedReorderAndInstallationDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { hidden, n, d, b, name, source, target, known, titles, say, detail } =
+    facts;
+  if (hidden === "v1911_aujourdoui_top5")
+    return say("aujourdhui", {
+      count: known(n("selectedCount")),
+      cards: titles("publicRevealDefinitionIds").join(", "),
+    });
+  if (hidden === "p3_38_look_top_stack_show_to_corp_then_install_matching")
+    return say(
+      b("installed") === true ||
+        (n("installedProgramCount") ?? 0) > 0 ||
+        d("installedProgramDefinitionId") !== undefined
+        ? "mysteryInstalled"
+        : b("programFound") === false
+          ? "mysteryNoProgram"
+          : facts.action === "activated_card_ability"
+            ? "mysteryAwaitingReview"
+            : "mysteryProgramChoice",
+      {
+        program:
+          name(d("installedProgramDefinitionId", "publicRevealDefinitionId")) ??
+          target,
+        count: known(n("revealCount")),
+      },
+      detail(
+        b("selfTrashed") === true || b("sourceTrashed") === true
+          ? "sourceTrashed"
+          : "sourceRemains",
+        { source },
+      ),
+    );
+  if (hidden === "shuffle_source_into_corp_rd")
+    return say("sourceShuffledIntoRd", {}, undefined, "card");
+}
+
+export function securityPurgeDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { p, n, b, known, titles, say, detail } = facts;
+  if (isSecurityPurgePayload(p))
+    return say(
+      "securityPurge",
+      {
+        count: known(n("revealedCount")),
+        ice: known(n("revealedIceCount")),
+        installed: known(n("installedIceCount")),
+        trashed: known(n("trashedCount")),
+        cards: titles("publicRevealDefinitionIds").join(", "),
+      },
+      detail(
+        b("securityPurgeTargetChoiceOpened") === true ||
+          b("agendaPurgeTargetChoiceOpened") === true
+          ? "securityPurgeTargets"
+          : b("securityPurgeTargetChoiceResolved") === true ||
+              b("agendaPurgeTargetChoiceResolved") === true
+            ? "securityPurgeResolved"
+            : "securityPurgeReview",
+        {
+          cards: titles("installedIceDefinitionIds").join(", "),
+          trash: titles("trashedDefinitionIds").join(", "),
+        },
+      ),
+      "agenda",
+    );
+}

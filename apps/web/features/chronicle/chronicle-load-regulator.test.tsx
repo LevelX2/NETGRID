@@ -23,10 +23,10 @@ import {
   formatChronicleEvent,
   formatChronicleEffectItems,
   type ChronicleTranslate,
-} from "../../app/chronicle";
+} from "./chronicle";
 import { ChronicleCardTrigger } from "./ChronicleCardTrigger";
 import { ChroniclePanel } from "./ChroniclePanel";
-import { chronicleCounterMutationResult } from "../../app/chronicle-detail-presentation";
+import { chronicleCounterMutationResult } from "./model/counter-detail";
 
 vi.mock("./ChronicleCardTrigger", () => ({
   ChronicleCardTrigger: (

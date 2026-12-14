@@ -65,9 +65,63 @@ export function currentProgramPreservationQuote(
     !q.outcomes.length ||
     q.outcomes.some(
       (o) =>
-        !closed(o, ["lostProgramInstanceIds", "after"]) ||
+        !closed(o, ["lostProgramInstanceIds", "after", "runAfter"]) ||
         !o.after?.own ||
         !Array.isArray(o.after.servers) ||
+        !o.runAfter ||
+        !closed(o.runAfter, [
+          "runId",
+          "attackedServerId",
+          "phase",
+          "timingPoint",
+          "position",
+          "badPublicityCredits",
+          ...(o.runAfter.runnerRunTemporaryCredits
+            ? ["runnerRunTemporaryCredits"]
+            : []),
+        ]) ||
+        o.runAfter.runId !== q.runId ||
+        o.runAfter.phase !== "movement" ||
+        o.runAfter.timingPoint !== "run.jack_out_window" ||
+        (input !== undefined &&
+          o.runAfter.attackedServerId !==
+            input.playerView.run?.attackedServerId) ||
+        !o.after?.servers?.some(
+          (server) => server.id === o.runAfter.attackedServerId,
+        ) ||
+        !o.runAfter.position ||
+        o.runAfter.position.serverId !== o.runAfter.attackedServerId ||
+        !["ice", "server"].includes(o.runAfter.position.kind) ||
+        !closed(
+          o.runAfter.position,
+          o.runAfter.position.kind === "ice"
+            ? ["kind", "serverId", "iceIndex"]
+            : ["kind", "serverId"],
+        ) ||
+        (o.runAfter.position.kind === "ice" &&
+          (!Number.isSafeInteger(o.runAfter.position.iceIndex) ||
+            o.runAfter.position.iceIndex < 0 ||
+            !o.after.servers.find(
+              (server) => server.id === o.runAfter.attackedServerId,
+            )?.ice[o.runAfter.position.iceIndex])) ||
+        !Number.isSafeInteger(o.runAfter.badPublicityCredits) ||
+        o.runAfter.badPublicityCredits < 0 ||
+        (o.runAfter.runnerRunTemporaryCredits !== undefined &&
+          (!closed(o.runAfter.runnerRunTemporaryCredits, [
+            "sourceDefinitionId",
+            "remaining",
+            "returnUnusedAtRunEnd",
+          ]) ||
+            !Number.isSafeInteger(
+              o.runAfter.runnerRunTemporaryCredits.sourceDefinitionId,
+            ) ||
+            o.runAfter.runnerRunTemporaryCredits.sourceDefinitionId <= 0 ||
+            !Number.isSafeInteger(
+              o.runAfter.runnerRunTemporaryCredits.remaining,
+            ) ||
+            o.runAfter.runnerRunTemporaryCredits.remaining < 0 ||
+            o.runAfter.runnerRunTemporaryCredits.returnUnusedAtRunEnd !==
+              true)) ||
         !Array.isArray(o.lostProgramInstanceIds) ||
         new Set(o.lostProgramInstanceIds).size !==
           o.lostProgramInstanceIds.length ||

@@ -125,6 +125,7 @@ import {
   applyChoices,
   mustAction,
   toRunnerTurn,
+  toCorpTurnFromRunnerMain,
   toRunnerTurnFromCorpMain,
   sourceDefinition,
   agendaPoints,
@@ -549,10 +550,7 @@ describe("V1.9.3 Mechanikpaket L", () => {
       faceup: true,
       rezzed: true,
     };
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.corp.clicks = 3;
+    state = toCorpTurnFromRunnerMain(state);
 
     const netwatchAction = mustAction(
       state,
@@ -750,10 +748,7 @@ describe("V1.9.4 Mechanikpaket M", () => {
       rezzed: true,
     };
 
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.corp.clicks = 3;
+    state = toCorpTurnFromRunnerMain(state);
     state.runner.tags = 1;
 
     const gripBeforeOnCall = state.runner.grip.length;
@@ -870,10 +865,7 @@ describe("V1.9.5 Mechanikpaket N", () => {
       415,
     );
     const acmeId = moveCorpCardToHq(state, 520);
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.corp.clicks = 3;
+    state = toCorpTurnFromRunnerMain(state);
     state = apply(
       state,
       "corp",
@@ -944,10 +936,7 @@ describe("V1.9.5 Mechanikpaket N", () => {
     );
     const tychoId = scoreCorpAgendaForTest(state, 432);
     const acmeId = moveCorpCardToHq(state, 520);
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.corp.clicks = 3;
+    state = toCorpTurnFromRunnerMain(state);
     state.corp.credits = 10;
 
     state = apply(
@@ -1465,10 +1454,9 @@ describe("V1.9.6 Mechanikpaket O", () => {
     ).toBe(1);
     expect(state.runner.tags).toBe(1);
 
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.corp.clicks = 1;
+    state = apply(state, "runner", (action) => action.type === "continue_run");
+    state = apply(state, "runner", (action) => action.type === "jack_out");
+    state = toCorpTurnFromRunnerMain(state);
     state = apply(state, "corp", (action) => action.type === "end_turn");
     expect(state.runner.tags).toBe(2);
     expect(
@@ -1549,14 +1537,11 @@ describe("V1.9.6 Mechanikpaket O", () => {
       373,
     );
     setCardCounterForTest(state, state.runner.identity, "trace_tag_counter", 1);
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.corp.clicks = 1;
+    state = toCorpTurnFromRunnerMain(state);
     const initial = structuredClone(state);
     const replayStart = state.eventLog.length;
 
-    state = apply(state, "corp", (action) => action.type === "end_turn");
+    state = toRunnerTurnFromCorpMain(state);
     expect(state.activeSide).toBe("runner");
     expect(state.runner.tags).toBe(0);
     expect(state.pendingAddTagContinuation).toMatchObject({

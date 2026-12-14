@@ -1,4 +1,8 @@
-import { isCardDefinitionId, type CardDefinitionId } from "@netgrid/shared";
+import {
+  DEMO_DECKS,
+  isCardDefinitionId,
+  type CardDefinitionId,
+} from "@netgrid/shared";
 import { createGameAfterSetup, hashState } from "@netgrid/engine";
 import type {
   CardInstanceId,
@@ -96,8 +100,8 @@ function spectatorFixture(): { record: StoredMatch; secrets: string[] } {
   const base = createGameAfterSetup({
     matchId,
     seed: "spectator-projection-v1",
-    runnerDeckId: "demo_runner_008",
-    corpDeckId: "demo_corp_008",
+    runnerDeck: DEMO_DECKS.demo_runner_008,
+    corpDeck: DEMO_DECKS.demo_corp_008,
     agendaPointsToWin: 7,
   });
   const initial = structuredClone(base);

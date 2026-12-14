@@ -1,3 +1,4 @@
+import { needsWorkshopMaterial } from "./hardware-demand";
 import { currentRunnerReserveTradeSelection } from "../../actions/runner-reserve-trade-facts";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import {
@@ -131,6 +132,13 @@ export function optionalGripInstallDevelopments(
     .filter((o) => o.runnerInstallAction)
     .flatMap((option) => {
       const quote = option.runnerInstallAction!;
+      if (
+        !f.trade &&
+        f.respectDeferral &&
+        option.card?.subtypes?.includes("chip") &&
+        needsWorkshopMaterial(input, 0, option.card.instanceId)
+      )
+        return [];
       const memory = quote.payload?.runnerProgramTrashBeforeInstall === true;
       const assessment = memory ? assess(input, option.card!) : undefined;
       if (

@@ -15,6 +15,7 @@ import {
   apply,
   applyChoice,
   toRunnerTurnFromCorpMain,
+  removeEverywhere,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import * as registry from "../../card-implementations/registry";
 import { certifyPostInstallRezComposition } from "./post-install-rez-composition";
@@ -29,12 +30,17 @@ function fixture(): GameState {
   };
   const state = value.engine.testOnlyGameState;
   expect(hashState(state)).toBe(value.engine.stateHash);
-  const remote = state.corp.servers.find((server) => server.id === "r1")!;
-  remote.root = remote.root.filter((id) => id !== "c2mt");
+  removeEverywhere(state, "c2mt");
   state.corp.archives.push("c2mt");
   state.cardInstances.c2mt!.zone = { side: "corp", zone: "archives" };
   state.cardInstances.c2mt!.faceup = true;
-  expect(hashState(state)).toBe("fnv1a:0f9327c1");
+  expect(
+    state.corp.servers.find((server) => server.id === "r1")!.root,
+  ).not.toContain("c2mt");
+  expect(state.corpDevelopment.continuouslyInstalledCardIds).not.toContain(
+    "c2mt",
+  );
+  expect(hashState(state)).not.toBe(value.engine.stateHash);
   return state;
 }
 

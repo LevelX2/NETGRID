@@ -11,7 +11,7 @@ import {
   formatChronicleEvent,
   shouldSuppressChronicleEventItem,
   type ChronicleTranslate,
-} from "../../app/chronicle";
+} from "./chronicle";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";

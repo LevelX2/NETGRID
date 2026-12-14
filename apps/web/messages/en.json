@@ -251,6 +251,33 @@
       "music": "Match start, turns and result",
       "disable": "Disable audio effects",
       "enable": "Enable audio effects · test sound"
+    },
+    "storage": {
+      "title": "Settings could not be saved or loaded",
+      "readFailed": "{setting}: The saved settings could not be read.",
+      "parseFailed": "{setting}: The saved settings are invalid.",
+      "writeFailed": "{setting}: The change could not be saved. Previously saved values are unchanged.",
+      "retry": "Try again",
+      "areas": {
+        "gameplay": "Gameplay",
+        "actionPanelPosition": "Action panel position",
+        "debugPosition": "AI diagnostics position",
+        "cardImages": "Card display",
+        "cardTooltips": "Card preview",
+        "chronicle": "Chronicle",
+        "audio": "Audio",
+        "actionCues": "Action cues",
+        "cuePosition": "Cue position",
+        "cardSize": "Card sizes",
+        "appearance": "Colour scheme",
+        "pacing": "AI pacing",
+        "cardPreview": "Card area",
+        "matchSetup": "Match setup",
+        "displayName": "Display name",
+        "other": "Settings"
+      },
+      "reset": "Reset to defaults",
+      "resetHint": "Invalid settings can be explicitly replaced with the default values."
     }
   },
   "AppShell": {
@@ -292,7 +319,10 @@
       "closeOptions": "Close options",
       "close": "Close"
     },
-    "confirmationDialog": { "eyebrow": "Confirmation", "cancel": "Cancel" },
+    "confirmationDialog": {
+      "eyebrow": "Confirmation",
+      "cancel": "Cancel"
+    },
     "topbar": {
       "answerUndo": "Respond to undo request",
       "requestUndo": "Request undo",
@@ -337,6 +367,14 @@
       "decline": "Decline",
       "pending": "The last action remains in effect until the other player agrees.",
       "request": "Request undo"
+    },
+    "workspaceLoading": {
+      "loading": "Loading workspace …",
+      "failed": "This workspace could not be opened.",
+      "retry": "Try again",
+      "reloadRequired": "The required application files could not be loaded. Reload the page to open this workspace again.",
+      "reload": "Reload page",
+      "saveBeforeReload": "Save your open deck drafts first. You can then reload the page to open this workspace again."
     }
   },
   "Account": {
@@ -782,9 +820,11 @@
       "runnerDeck": "Your Runner deck",
       "corpDeck": "Your Corp deck",
       "manual": "Enter manually",
-      "joinWithDecks": "Join with decks"
+      "joinWithDecks": "Join with decks",
+      "joining": "Joining match …"
     },
     "host": {
+      "creating": "Preparing match …",
       "observerProfile": "Observer profile",
       "playerProfile": "Player profile",
       "observerName": "Observer name",
@@ -1298,7 +1338,9 @@
     "activeSpecialFilters": "{count, plural, one {# special filter active} other {# special filters active}}",
     "noSpecialFilters": "No special filters active",
     "resetSpecialFilters": "Reset special filters",
-    "setPicker": { "withoutSet": "Without {set}" },
+    "setPicker": {
+      "withoutSet": "Without {set}"
+    },
     "side": "Side",
     "all": "All",
     "none": "None",
@@ -1358,7 +1400,8 @@
     "loadFailed": "Could not load cards.",
     "yes": "yes",
     "no": "no",
-    "noCardSelected": "No card selected."
+    "noCardSelected": "No card selected.",
+    "retry": "Try again"
   },
   "Actions": {
     "controls": {
@@ -1374,7 +1417,10 @@
       "cost": "Cost: {cost}",
       "newRemote": "New remote"
     },
-    "choices": { "discardTitle": "Discard", "discard": "Discard" },
+    "choices": {
+      "discardTitle": "Discard",
+      "discard": "Discard"
+    },
     "panel": {
       "setup": "Setup",
       "choicePaused": "The card choice will reopen once the connection is restored.",
@@ -1993,7 +2039,7 @@
       "reconnect": "Reconnect",
       "resume": "Resume",
       "retryPreferences": "Try again",
-      "preferencesLoading": "Loading account preferences …",
+      "preferencesLoading": "Loading match preferences …",
       "deckLabel": {
         "aiARunner": "AI A · Runner",
         "runnerAi": "Runner AI",
@@ -2175,14 +2221,14 @@
     "personalDecksLoadFailed": "Personal decks could not be loaded.",
     "fileDeckLibraryUnavailable": "The file-based deck library is unavailable.",
     "savedDeckSelectionInvalid": "A saved deck selection is invalid. Please select an available, valid deck.",
-    "preferencesLoadFailed": "Account presets could not be loaded.",
+    "preferencesLoadFailed": "Match presets could not be loaded.",
     "chronicleWidthLoadFailed": "The saved width of the card preview and game chronicle could not be loaded. Please reload the page.",
     "chronicleWidthSaveFailed": "The width of the card preview and game chronicle could not be saved. The last confirmed width is retained. Please try again.",
     "preferencesSaveFailed": "Account presets could not be saved.",
     "paymentUnmarked": "{ability}: reservation cleared.",
     "paymentMarked": "{ability} is reserved for the next eligible payment.",
     "standardDecksUnavailable": "Standard decks could not be loaded. Choose two personal decks or reload the standard deck catalog.",
-    "preferencesStillLoading": "Your account presets are still loading. Please start the match again in a moment.",
+    "preferencesStillLoading": "Your match presets are still loading. Please start the match again in a moment.",
     "preferencesSaveBeforeStartFailed": "Your account presets could not be saved before the start. The match will start anyway.",
     "deckNotReady": "The selected deck is unavailable or invalid. Please check the card pool and deck selection.",
     "matchCreateFailed": "The match could not be created.",
@@ -2248,6 +2294,7 @@
     "deckCreateFailed": "The deck could not be created.",
     "newDeckSaved": "New deck saved. Add cards and save your changes explicitly.",
     "personalDeckSaved": "Personal deck saved.",
+    "personalDeckSaveFailed": "Personal deck could not be saved. Your unsaved changes have been preserved.",
     "deckSaved": "Deck saved.",
     "personalCopySaved": "Personal deck copy saved.",
     "deckCopySaved": "Deck copy saved.",
@@ -2284,7 +2331,8 @@
     "forfeitConfirm": "Forfeit",
     "cancelSimulationTitle": "Cancel simulation?",
     "cancelSimulationMessage": "The AI-versus-AI simulation ends without a winner. The last real engine state remains visible on the board.",
-    "cancelSimulationConfirm": "Cancel simulation"
+    "cancelSimulationConfirm": "Cancel simulation",
+    "sessionStorageReadFailed": "The saved session could not be read. Check browser storage and try again."
   },
   "Replay": {
     "noReplaySelected": "No replay selected.",
@@ -2438,7 +2486,9 @@
         "agendaPoints": "Agenda {value}"
       }
     },
-    "access": { "cardPosition": "Card {number} of {total}" },
+    "access": {
+      "cardPosition": "Card {number} of {total}"
+    },
     "socialEngineering": {
       "result": "Social Engineering: Runner hid {hidden} credits, Corp guessed {guess} credits – {outcome}.",
       "correct": "correct guess",
@@ -2719,7 +2769,7 @@
       "trashPreventionPending": "Further trash prevention is pending.",
       "trashPreventionRemaining": "Other cards trashed: {count}.",
       "trashPrevention": "{source} prevents {count} installed cards from being trashed.",
-      "trashPreventionWithTargets": "{source} prevents {count} installed cards from being trashed, including {targets}.",
+      "trashPreventionWithTargets": "{source} prevents {count, plural, one {{targets}} other {# installed cards, including {targets},}} from being trashed.",
       "normalAdvanceTarget": "{card} in {server}, position {position}",
       "normalAdvanceBasic": "{subject} advances {target}: 1 action and {cost, plural, one {# credit} other {# credits}} for 1 advancement counter.",
       "normalAdvanceSummary": "{subject}: {target}: +{amount, plural, one {# advancement counter} other {# advancement counters}} for 1 action and {cost, plural, one {# credit} other {# credits}}{bonus, plural, =0 {} other { (including # from {sources})}}.",
@@ -2732,7 +2782,7 @@
       "tagCredit_pending": "{source}: the Runner chose to take the tags; the credit gain has not resolved.",
       "tagCredit_declined": "{source}: the Runner declines the tags and credits.",
       "tagCredit_received": "{source}: the Runner received {tags, plural, one {# tag} other {# tags}} and gained {credits, plural, one {# credit} other {# credits}}.",
-      "tagCredit_avoided": "{source}: after tag avoidance, the Runner received {tags, plural, one {# tag} other {# tags}} and gained {credits, plural, one {# credit} other {# credits}}.",
+      "tagCredit_avoided": "{source}: after tag avoidance, the Runner received {tags, plural, =0 {no tags} one {# tag} other {# tags}} and gained {credits, plural, =0 {no credits} one {# credit} other {# credits}}.",
       "firstDamageDraw_opened": "{source}: after the first damage suffered this turn, the Runner chooses whether to draw {amount, plural, one {# card} other {# cards}}.",
       "firstDamageDraw_declined": "{source}: the Runner declined the draw after suffering damage.",
       "firstDamageDraw_pending": "{source}: the Runner has drawn {amount, plural, one {# card} other {# cards}} after damage so far; draw sequence still pending.",
@@ -2769,7 +2819,7 @@
       "tagTollOpened": "{source} ({server}): before the first access, the Runner chooses between paying {credits, plural, one {# credit} other {# credits}} and taking {tags, plural, one {# tag} other {# tags}}.",
       "tagTollPaid": "{source} ({server}): the Runner pays {credits, plural, one {# credit} other {# credits}}. Access continues.",
       "tagTollPending": "{source} ({server}): the Runner chooses {requested, plural, one {# tag} other {# tags}}; tag avoidance is being resolved.",
-      "tagTollTags": "{source} ({server}): the Runner receives {tags, plural, one {# tag} other {# tags}} and avoids {avoided}. Access continues.",
+      "tagTollTags": "{source} ({server}): the Runner {tags, plural, =0 {avoids {avoided, plural, one {# tag} other {# tags}}} one {receives # tag{avoided, plural, =0 {} other { and avoids #}}} other {receives # tags{avoided, plural, =0 {} other { and avoids #}}}}. Access continues.",
       "storedAccessLimitApplied": "{source} limits access in {server} to at most {maximum} card from its contents this run. Other installed upgrades are protected until the run ends.",
       "corpRootToHqOpened": "{source}: the Corp chooses whether to return a card to HQ before the first access.",
       "corpRootToHqReturned": "{source}: returned {target} from root position {position} of {server} to HQ; advancement removed. Paid {credits} credits and overloaded the source; the run continues.",
@@ -2900,12 +2950,12 @@
       "accessReplacement": "{subject}: replaced access with {source} – Corp loses {credits} {credits, select, 1 {credit} other {credits}} and draws {drawn} {drawn, select, 1 {card} other {cards}}; Runner gains {gained} {gained, select, 1 {credit} other {credits}} and {tags} {tags, select, 1 {tag} other {tags}}.",
       "hostedWithdrawalEmpty": "{source} is trashed because its credit reserve is empty.",
       "hostedWithdrawalOpened": "{source}: The Corp chooses 0 to {maximum} credits to withdraw; stored: {stored}.",
-      "hostedWithdrawalResolved": "{source}: The Corp takes {amount} credits; stored: {stored}, credit pool: {pool}.",
+      "hostedWithdrawalResolved": "{source} · {amount, plural, =0 {no withdrawal} one {# credit withdrawn} other {# credits withdrawn}}. Reserve {stored}, credit pool {pool}.",
       "upgradeExchangeSearch": "{subject}: {source} searches R&D for a compatible replacement for {target} in {server}.",
       "upgradeExchangeDeclined": "{subject}: {source} keeps {target} in {server} and shuffles R&D.",
-      "upgradeExchangeInstalled": "{subject}: {source} reveals {replacement}, trashes {target} and installs {replacement} in {server}{rez}; paid {credits} credits. The installation choice is pending.",
-      "upgradeExchangeComplete": "{subject}: {source} reveals {replacement}, trashes {target} and installs {replacement} in {server}{rez}; paid {credits} credits and shuffled R&D.",
-      "upgradeExchangeRez": " and rezzes the replacement",
+      "upgradeExchangeInstalled": "{subject}: {source} reveals {replacement}, trashes {target} and installs the replacement in {server}{rez}{credits, plural, =0 {} one { for # credit} other { for # credits}}. The installation choice is pending.",
+      "upgradeExchangeComplete": "{subject}: {source} reveals {replacement}, trashes {target} and installs the replacement in {server}{rez}{credits, plural, =0 {} one { for # credit} other { for # credits}}. R&D shuffled.",
+      "upgradeExchangeRez": " and rezzes it",
       "upgradeBuildChoice": "{subject}: {source} activated. Choose an upgrade from HQ and its data fort.",
       "upgradeBuildNext": "{subject}: {source} installed {count} upgrade(s) in {server} for {credits} credits. Choose another upgrade in the same fort or finish and draw.",
       "upgradeBuildInstalled": "{subject}: {source} installed {count} upgrade(s) in {server} for {credits} credits; resolving the installation effects.",
@@ -3137,13 +3187,34 @@
       "memoryCheckpoint": "{subject}: trashed {count} {count, select, 1 {program} other {programs}} to meet the MU limit: {cards}.",
       "sneakSource": "{subject}: chose {zone} as the source for Sneak Preview.",
       "shortCircuitChosen": "{subject}: selected {program} from the stack with The Short Circuit and added it to hand.",
-      "stackInspectionInstalled": "{subject}: installed {source}; privately looked at the top {count} stack cards.",
+      "stackInspectionInstalled": "{subject}: installed {source}. {count, plural, =0 {The stack was empty} one {Privately looked at the top card of the stack} other {Privately looked at the top # cards of the stack}}.",
+      "stackInspectionAdded": "Revealed {cards} and added {count, plural, one {it} other {them}} to the grip.",
+      "stackInspectionSkipped": "Added no cards to the grip.",
       "stackInspectionOpened": "{subject}: privately looked at the top {count} stack cards with {source}.",
       "stackInspectionTaken": "{subject}: revealed {cards} with {source} and added them to the grip; paid {paid} credits.",
       "stackInspectionDeclined": "{subject}: took no cards into the grip with {source}.",
       "stackInspectionOrdered": "{subject}: put {count} inspected cards on the bottom of the stack in the chosen order with {source}.",
       "stackInspectionOrderPending": "Choosing the order of the {count} remaining cards on the bottom of the stack.",
-      "stackInspectionBottomDone": "Put {count} remaining cards on the bottom of the stack.",
+      "stackInspectionBottomDone": "Put {count, plural, one {the remaining card on the bottom of the stack} other {# cards on the bottom of the stack in the chosen order}}.",
+      "choicePlayed": "{subject}: played {source}{cost, plural, =0 {} one { for # credit} other { for # credits}} · {outcomes}.",
+      "choiceTrashed": "{subject}: trashed {source} · {outcomes}.",
+      "heapReturned": "returned {target} from the heap to the grip",
+      "searchRevealed": "revealed {target} from the stack and added it to the grip",
+      "searchPrivate": "{count, plural, =0 {took no cards} one {added one unrevealed card to the grip} other {added # unrevealed cards to the grip}}",
+      "searchShuffled": "shuffled the stack",
+      "searchInstalled": "installed {credits, plural, =0 {for free} one {for # credit} other {for # credits}} without spending an action",
+      "searchOffered": "may install it without spending an action",
+      "searchKept": "kept it in the grip",
+      "searchUnavailable": "cannot install it, kept it in the grip",
+      "searchInstalling": "installation pending",
+      "discardedHq": "discarded {count, plural, one {# card} other {# cards}} from HQ facedown to Archives",
+      "discardedGrip": "discarded {count, plural, one {# card} other {# cards}} from the grip to the heap",
+      "removalResult": "removed {amount, plural, =0 {no tags} one {# tag} other {# tags}} · {remaining, plural, one {# tag remains} other {# tags remain}}",
+      "recoveredAfterTrash": "Runner trashes {target} {trashCost, plural, =0 {for free} one {for # credit} other {for # credits}}. Corp overloads {source} and returns the card from Archives to HQ {cost, plural, =0 {for free} one {for # credit} other {for # credits}}.",
+      "passedAfterTrash": "Runner trashes {target} {trashCost, plural, =0 {for free} one {for # credit} other {for # credits}}. Corp declines recovery with {source}.",
+      "advancementOverloadCompleted": "{subject}: overloaded {source} until maintenance · placed advancement counters · {placements}.",
+      "mysteryAwaitingReview": "{subject}: showed the Corp {count, plural, one {# stack card} other {# stack cards}} with {source}. Awaiting confirmation from the Corp.",
+      "discardAllocation": "allocate {amount, plural, one {# credit} other {# credits}} between the credit pool and Investment Firm",
       "stackSearchOpened": "{subject}: opened a stack search with {source}.",
       "stackSearchPlayed": "{subject}: played {source}; opened a stack search.",
       "gripShuffled": "{subject}: used {source} to shuffle {count} {count, select, 1 {card} other {cards}} from the Runner's grip into the stack and have the Runner draw {drawn} {drawn, select, 1 {card} other {cards}}.",
@@ -3381,5 +3452,19 @@
     "selectedCount": "{selected} of {total}",
     "baseAndAddons": "{base} + {count, plural, one {# expansion} other {# expansions}}",
     "atLeastOneSet": "Select at least one set. The Original Set can also be deselected."
+  },
+  "SessionStorage": {
+    "title": "Browser session data",
+    "readFailed": "{area} could not be read.",
+    "parseFailed": "{area} are damaged or invalid.",
+    "writeFailed": "{area} could not be saved.",
+    "removeFailed": "{area} could not be removed.",
+    "activeSessionHint": "The open match remains usable. Resuming it after closing is not yet secured.",
+    "retry": "Try again",
+    "areas": {
+      "tab-session": "The session data for this tab",
+      "recovery-session": "The recovery data",
+      "recent-sessions": "The recent matches"
+    }
   }
 }

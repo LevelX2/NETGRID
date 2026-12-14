@@ -514,8 +514,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "known-rezzed-ice-run-quote",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const iceId = putCorpIceOnServer(state, "rd", 589);
@@ -550,8 +550,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "set-aside-encounter-run-quote",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const iceId = putCorpIceOnServer(state, "rd", 589);
@@ -609,8 +609,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "known-rezzed-damage-ice-run-quote",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const iceId = putCorpIceOnServer(state, "rd", 589);
@@ -635,8 +635,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "fixed-ice-post-rez-run-quote",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const iceId = putCorpIceOnServer(state, "rd", 589);
@@ -759,8 +759,8 @@ describe("PlayerView projection", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "fixed-ice-post-rez-state-parity",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     state.corp.credits = 20;
@@ -992,8 +992,8 @@ describe("PlayerView projection", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "incomplete-post-rez-run-quotes",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const variableIceId = "variable-post-rez-ice" as CardInstanceId;
@@ -1405,8 +1405,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "corp-score-continuation-quote",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const agendaId = putCorpRootInRemote(state, 588);
@@ -1441,8 +1441,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "temporary-return-view-marker",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const programId = moveRunnerCardToGrip(state, 591);
@@ -1514,8 +1514,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "delayed-corp-ice-trash-view-marker",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const iceId = putCorpIceOnServer(state, "rd", 589);
@@ -1555,8 +1555,8 @@ describe("PlayerView projection", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "visibility",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     moveRunnerCardToGrip(state, 600);

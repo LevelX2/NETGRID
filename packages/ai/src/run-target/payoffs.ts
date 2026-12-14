@@ -6,6 +6,7 @@ import {
   RUNNER_FORT_ICE_TRASH_QUOTE_SCHEMA_VERSION,
 } from "@netgrid/shared";
 import {
+  hasVisibleHardwareReturn,
   type InternalRunActionProjection,
   runnerBasicCentralAccessCoversStoredCards,
   runnerRunProjectionPreservesNormalAccess,
@@ -155,13 +156,7 @@ export function runActionPayoffForTarget(
     values.futureSetupValue += 35;
     evidence.add(`run_action_payoff:${targetKind}:multi_run_sequence`);
   }
-  if (
-    projection.successfulRunReturnHeapHardwareIfStrained &&
-    taxServer?.ice.some((c) => (c.counters?.strain ?? 0) > 0) &&
-    input.playerView.own.heapOrArchives.some(
-      (c) => c.known && c.faceup && c.type === "hardware",
-    )
-  ) {
+  if (hasVisibleHardwareReturn(input, projection)) {
     values.futureSetupValue += 35;
     evidence.add("run_action_payoff:remote:faceup_hardware_if_wear_remains");
   }

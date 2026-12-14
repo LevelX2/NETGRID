@@ -1,3 +1,4 @@
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -7,10 +8,7 @@ const appShellSource = readFileSync(
   resolve(process.cwd(), "features/app-shell/AppShell.tsx"),
   "utf8",
 );
-const cssSource = readFileSync(
-  resolve(process.cwd(), "app/globals.css"),
-  "utf8",
-);
+const cssSource = readStylesheet(resolve(process.cwd(), "app/globals.css"));
 
 describe("active workspace navigation tooltips", () => {
   it("uses accessible descriptive tooltips instead of native title attributes", () => {

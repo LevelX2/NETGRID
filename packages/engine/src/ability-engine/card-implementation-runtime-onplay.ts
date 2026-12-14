@@ -18,7 +18,7 @@ import {
   cardImplementationConditionMet,
 } from "./card-implementation-runtime-shared";
 import { onPlayAbilityBindingForDefinition } from "./card-capability-binding";
-import { selectedOnPlayTagRemovalAmount } from "./card-implementation-tag-selection";
+import { selectedTagRemovalAmount } from "./card-implementation-tag-selection";
 import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
 import { payOnPlayDamageCost } from "./on-play-damage-cost";
 
@@ -443,14 +443,7 @@ export function executeOnPlayCardImplementationAbility(
               state,
               "amount",
               continuation?.selectedTagAmount ??
-                selectedOnPlayTagRemovalAmount(
-                  state,
-                  {
-                    ...legalAction,
-                    ...(effectPayload ? { payload: effectPayload } : {}),
-                  },
-                  amount,
-                ),
+                selectedTagRemovalAmount(state, effectPayload, amount),
             )
           : deps.removeRunnerTags(state, mode, amount),
       avoidNextTag: (amount) => deps.avoidNextTag(state, amount),

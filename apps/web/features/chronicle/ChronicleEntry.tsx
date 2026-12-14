@@ -18,7 +18,7 @@ import {
   type ChronicleCategory,
   type ChronicleIcon as ChronicleIconKind,
   type ChronicleItem,
-} from "../../app/chronicle";
+} from "./chronicle";
 import { TurnActionBadge } from "../actions/TurnActionBadge";
 import { CreditText } from "../credits/CreditAmount";
 import {

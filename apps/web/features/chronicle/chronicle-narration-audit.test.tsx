@@ -17,8 +17,8 @@ import {
   formatChronicleEvent,
   type ChronicleContext,
   type ChronicleTranslate,
-} from "../../app/chronicle";
-import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
+} from "./chronicle";
+import type { PublicCardPresentationsById } from "../cards/public-card-presentation";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";

@@ -8,10 +8,7 @@ import {
   toRunnerTurn,
   v192CardReleaseGame,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import {
-  formatChronicleEffectItems,
-  formatChronicleEvent,
-} from "../../app/chronicle";
+import { formatChronicleEffectItems, formatChronicleEvent } from "./chronicle";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -58,8 +55,10 @@ it.each([
       },
     });
 
-    const translate: import("../../app/chronicle").ChronicleTranslate = (key, values) =>
-      translator(key as Parameters<typeof translator>[0], values);
+    const translate: import("./chronicle").ChronicleTranslate = (
+      key,
+      values,
+    ) => translator(key as Parameters<typeof translator>[0], values);
 
     expect(play.publicPayload.resolvedEffects).toContainEqual(
       expect.objectContaining({ kind: "start_run", serverId: "rd" }),

@@ -4,6 +4,8 @@ import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import { isVisibleHardEndRunSubroutine } from "../run-analysis/visible-subroutine-semantics";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
+import { printedSubroutineChoiceFacts } from "../actions/printed-subroutine-choice-facts";
+import { exactCurrentChoiceAction } from "./plan-bound-choice-contract";
 
 export function currentEncounteredIceCard(
   input: AiDecisionInput,
@@ -169,6 +171,30 @@ export function currentEncounterUnbrokenSubroutineIndexes(
 export function currentEncounterCompleteSubroutineIndexes(
   input: AiDecisionInput,
 ): Set<number> | undefined {
+  const choice = input.playerView.pendingChoice;
+  if (choice?.source === "printed_subroutine.payment") {
+    const action = exactCurrentChoiceAction(input, choice);
+    if (!action)
+      throw new PlanResolutionFailure("missing_action_semantics", {
+        side: input.side,
+        stateVersion: input.playerView.stateVersion,
+        timingPoint: input.playerView.timingPoint,
+        legalActionTypes: input.legalActions.map((entry) => entry.type),
+        unresolvedActionIds: [],
+        owner: "rules_contract",
+        removalCondition:
+          "Committed subroutine payment requires its exact current choice action and remaining encounter packet.",
+      });
+    const facts = printedSubroutineChoiceFacts(input, action, choice);
+    const remaining = new Set(
+      facts.options[0]!.quote.encounterRemainingSubroutineIds!,
+    );
+    return new Set(
+      currentEncounteredIceCard(input)!.effectiveRunQuote!.subroutines.flatMap(
+        (subroutine, index) => (remaining.has(subroutine.id) ? [index] : []),
+      ),
+    );
+  }
   const next = currentEncounterUnbrokenSubroutineIndexes(input);
   const action = input.legalActions.find(
     (a) => a.type === "continue_run" && a.payload?.encounterContinue === true,

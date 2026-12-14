@@ -1,11 +1,14 @@
 # Teststufen und Paketgrenzen
 
-Stand: 2026-12-12
+Stand: 2026-12-14
 
 ## Verbindliche Teststufen
 
-NETGRID trennt lokale Rückmeldung von vollständiger Abschlussprüfung. Ein
-kleiner Lauf ersetzt keinen paketnahen Test nach einer fachlichen Änderung.
+Die [projektweiten Testregeln](../runbooks/testing.md#prüftiefe-wählen)
+bestimmen, welcher Prüfumfang für eine Änderung erforderlich ist. Die folgende
+Tabelle beschreibt die verfügbaren Teststufen; sie verlangt keinen
+vollständigen Paketlauf nach jeder lokalen fachlichen Änderung. Dieses
+Dokument führt die technischen Testverträge und fachlichen Nachweise.
 
 | Stufe     | Befehl                                                                 | Zweck                                                    |
 | --------- | ---------------------------------------------------------------------- | -------------------------------------------------------- |
@@ -26,8 +29,18 @@ benötigten KI-Module und Paketimporte einmal mit esbuild. Öffentliche und
 interne Zugriffe auf dasselbe Modul verwenden gemeinsame Codeabschnitte.
 Jeder Lauf hat ein eigenes temporäres Verzeichnis. Vitest lädt Tests und
 Testhilfen an ihren ursprünglichen Pfaden und isoliert jede Testdatei in
-einem eigenen Prozess. Einzelne Shards und serielle Diagnoseläufe verwenden
-die Originalquellen.
+einem eigenen Prozess. Die paketnahen `test:shard:1`, `:2` und `:3` sowie
+der serielle Diagnosebefehl verwenden weiterhin die Originalquellen.
+
+Der gebündelte Runner akzeptiert optional genau eines der Argumente
+`--shard=1/3`, `--shard=2/3` oder `--shard=3/3`. Beispielsweise startet
+`corepack pnpm test:ai:shards --shard=3/3` ausschließlich den dritten Shard
+mit derselben Bündelung, Dateiauswahl, Vitest-Konfiguration und einem Worker.
+Ohne Argument laufen weiterhin alle drei Shards parallel; andere oder mehrere
+Argumente werden vor Bündelung und Prozessstart abgelehnt. Start- und
+Endmeldung nennen die ausgewählte Gruppe. Ein vollständiger Nachweis verlangt
+die erfolgreichen Abschlüsse aller drei Shards auf demselben Quellstand,
+auch wenn sie wegen Speicherdruck getrennt ausgeführt werden.
 
 `scripts/ai-test-imports.mjs` verfolgt die relativen TypeScript-Importe
 einschließlich der Hilfen aus der Engine und dem Verzeichnis `tests/`.
@@ -66,10 +79,8 @@ Checkpoint-Runner und den Originalquellen identische Ergebnisse.
 
 Die Shards können zur Diagnose einzeln mit
 `corepack pnpm --filter @netgrid/ai test:shard:1`, `:2` oder `:3` ausgeführt
-werden. Für nachweislich speicherarme oder instabile Umgebungen gibt es den
-bewussten Fallback `corepack pnpm test:ai:shards:serial`. Mehr als die drei
-festen Parallelprozesse oder mehr als ein Worker je Shard werden erst nach
-einer dokumentierten Laufzeit-, RAM- und Stabilitätsmessung zum neuen Standard.
+werden. Die Bedingungen für serielle Läufe und Änderungen der Parallelität
+führen die [Ausführungsregeln](../runbooks/testing.md#testläufe-ausführen).
 
 Der Workspace-Test führt die Pakettests und über `test:root` die Vitest-Fälle
 unter `tests/` mit einem Worker aus. Dazu gehören die setübergreifenden
@@ -139,12 +150,20 @@ Installation auch bei einem vorherigen Prüffehler ausgeführt, außer der Lauf 
 abgebrochen. Fehler werden nicht mit `continue-on-error` umgewertet: Jeder rote
 Schritt hält den Job rot. So bleiben nachgelagerte Befunde im selben Lauf sichtbar.
 
-Die GitHub-CI führt die serielle AI-Paketsuite und die übrigen Workspace-Pakete
-in unabhängigen Jobs aus. `fail-fast: false` und `pnpm -r --no-bail` lassen
+Die GitHub-CI führt jeden der drei AI-Shards in einem eigenen Matrix-Job aus;
+die übrigen Workspace-Pakete behalten ihren unabhängigen Job. Jeder AI-Job
+ruft `pnpm test:ai:shards --shard=1/3`, `--shard=2/3` beziehungsweise
+`--shard=3/3` auf. Auch der Nightly-AI-Job verteilt diese Aufrufe auf drei
+Matrix-Jobs. So teilen sich nicht mehr drei Shardprozesse den Speicher eines
+Hosts. Bündelung, Dateiaufteilung und ein Vitest-Worker je Shard entsprechen
+weiterhin dem lokalen Gesamtgate. Jeder Shard muss erfolgreich einschließlich
+Cleanup enden; die Job-Zeitlimits und Testbudgets bleiben unverändert.
+`fail-fast: false` und `pnpm -r --no-bail` lassen
 andere Testgruppen beziehungsweise Pakete auch nach einem Fehler auswerten;
 kein Fehler wird dabei ignoriert. Discovery und Spec-Tests laufen auch nach
 einem Paketfehler, sofern die Installation erfolgreich war. Der unveränderte
-Gesamtcheck `Test suite` wird nur grün, wenn beide Gruppen erfolgreich sind.
+Gesamtcheck `Test suite` wird nur grün, wenn alle drei AI-Shards und die
+Workspace-Gruppe erfolgreich sind.
 So verdeckt ein früher AI- oder Webfehler nicht mehr die nachgelagerte
 Serverdiagnose. Der lokale Gesamtlauf verwendet dieselbe Fehlerbehandlung.
 Der gefilterte Workspace-Job schließt auch das Root-Paket `netgrid-app`
@@ -235,6 +254,29 @@ nicht stillschweigend zum Vertrag erklären.
   Prüfung ohne eine unbeauftragte Performance-SLA. Datenbankhandles und das
   eigene temporäre Verzeichnis werden auch bei Assertionsfehlern geschlossen
   beziehungsweise entfernt.
+  Die nativen Serverfälle für zwölf KI-Schritte mit hydratisierten Snapshots,
+  den SQLite-Historienüberhang mit Reopen/Undo/Reapply und zwei KI-Batches
+  behalten ebenfalls ihre vollständigen Aktionsfenster und Replay-Prüfungen.
+  Unter parallelen Prüfungen auf Linux benötigten sie am 14.12.2026 rund
+  4,49, 6,89 und 25,91 Sekunden; die Snapshot-Prüfung benötigte in GitHub-CI
+  6,34 Sekunden und im unveränderten lokalen Kontrolllauf 8,03 Sekunden.
+  Ihre einzelnen Zeitfenster sind deshalb 30, 30 und 60
+  Sekunden. Der allgemeine Vitest-Default und die CI-Joblimits bleiben bestehen.
+  Der beobachtbare Server-Vollspieltest bindet seine Grenze von mehr als 120
+  und weniger als 400 Aktionen an die konkrete RD-/Region-Pilotpaarung mit
+  Seed `proteus-pilot-qualifier-02`. Die vorhandenen nativen Deckfixtures werden
+  vor dem Start für das aktuelle Unlimited-Format validiert.
+  `aiDeckPolicy: "fixed"` würde die jeweils aktuellen Produktdefaults auswählen und
+  den Test an deren Änderungen koppeln. Die Partie nutzt den regulären
+  SQLite-Speicher mit begrenzten Aktionsladungen; der InMemory-Testadapter
+  kopiert bei jedem Laden und Speichern die gesamte bisherige Partie samt
+  detaillierten KI-Protokollen. Mit SQLite bestand das vollständige Spiel
+  einschließlich Reconnect bei Aktion 121, vollständiger Ereignis- und
+  Trace-Anzahl, regulärem Ende und Replay am 14.12.2026 in 267,68 Sekunden.
+  Dieser einzelne Vollspielfall erhält ein 600-Sekunden-Fenster. Ein
+  Eventloop-Yield mit dem Vitest-Abbruchsignal zwischen den Entscheidungen
+  setzt die Frist tatsächlich durch; Datenbank und eigenes temporäres
+  Verzeichnis werden im `finally` geschlossen beziehungsweise entfernt.
 
 Eine rote Erwartung wird erst geändert, nachdem Legalität, Runtime-/Replay-
 Fehlerfreiheit und der aktuelle Fachvertrag das beobachtete Verhalten gemeinsam
@@ -511,6 +553,41 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Snapshots benötigen. Funktionale Vollspieltests erhalten ein explizites
   Zeitfenster mit Abstand zur gemessenen Laufzeit. Trigger, Legalität,
   Side-Safety und Replay werden dadurch weder entfernt noch gelockert.
+
+### Kartenbestand abgeschlossener Sets
+
+Neue Karten und Sets dürfen eine bestehende Bestandsprüfung nicht allein
+durch Wachstum brechen. Feste Erwartungen sichern benannte Karten-IDs eines
+ausdrücklich abgeschlossenen Setbestands. Sie prüfen deren aktive Existenz,
+fachlichen Typ und kanonische Set-Zuordnung. Zusätzliche Karten bleiben auch
+bei einem späteren Ausbau desselben Sets zulässig; sie ersetzen keine
+fehlende Pflichtkarte. Globale Sollzahlen oder Gesamt-Hashes über einen
+wachsenden Kartenpool sind dafür ungeeignet.
+
+`scripts/lib/icebreaker-set-regressions.mjs` führt die abgeschlossenen
+Icebreaker-Bestände als unabhängige Teilprüfungen: Originalset V1 mit 31,
+Proteus mit 11 und Classic mit 5 konkreten Karten-IDs. Maßgeblich sind diese
+IDs und ihr Setbezug über `cardSpecSetIdsForDefinitionId`, abgeleitet aus
+`printings[].setId`. Die 47 Pflichtkarten sind keine globale Sollzahl.
+`SetSpec.publication.status = active` bezeichnet Laufzeitfreigabe und wird
+nicht als Setabschluss interpretiert.
+
+Bei einem weiteren Setabschluss dessen vollständige, fachlich geprüfte
+Icebreaker-ID-Liste als eigenen Eintrag ergänzen. Ein vorhandener Eintrag
+wird nur bei einer ausdrücklich geänderten fachlichen Erwartung angepasst;
+er wird nicht aus dem aktuellen Inventar automatisch neu erzeugt. Der
+[Setablauf](../runbooks/set-introduction-and-expansion.md#setbestand-für-regressionen-abschließen)
+nennt die dazugehörigen Prüfungen.
+
+`corepack pnpm check:icebreaker-run-semantics` führt die Selbsttests, die
+Setbestands- und Runpfadprüfung sowie den Engine-Semantiktest aus. Die
+Selbsttests belegen Wachstum, unverdeckte Kartenverluste, Typ- und
+Setzuordnung sowie das Ergänzen einer weiteren Teilprüfung. Der bestehende
+Engine-Test prüft weiterhin strukturierte Breakfähigkeiten, Kosten und
+Ability-Quellen für jeden aktiven Icebreaker, einschließlich neuer Sets.
+Die Sperre für Text- und Hint-Fallbacks im aktiven Runpfad bleibt bestehen.
+Fehler in diesen gemeinsamen Verträgen bleiben auch während der
+Kartenentwicklung echte Fehler.
 
 ### Metadaten und Ownergrenzen
 

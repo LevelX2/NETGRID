@@ -1,3 +1,4 @@
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import {
   MatchPresentationDismissals,
   presentationDismissalsForEvents,
@@ -5,17 +6,7 @@ import {
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-function readCssWithImports(url: URL, seen = new Set<string>()): string {
-  const key = url.href;
-  if (seen.has(key)) return "";
-  seen.add(key);
-  const source = readFileSync(url, "utf8");
-  return source.replace(/^@import\s+"(.+)";/gm, (_match, specifier: string) =>
-    readCssWithImports(new URL(specifier, url), seen),
-  );
-}
-
-const css = readCssWithImports(new URL("./globals.css", import.meta.url));
+const css = readStylesheet(new URL("./globals.css", import.meta.url));
 const scoredAgendaOverlaySource = readFileSync(
   new URL("../features/game-board/ScoredAgendaOverlay.tsx", import.meta.url),
   "utf8",

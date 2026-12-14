@@ -1,0 +1,635 @@
+.publicGamesPanel {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 14px;
+}
+
+.publicGamesHeader,
+.publicGameMain,
+.publicGameFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.publicGamesHeader {
+  align-items: start;
+}
+
+.publicGamesHeader h2,
+.publicGamesHeader .eyebrow,
+.publicGameMeta,
+.publicGameJoinInfo,
+.publicGameResult,
+.publicGamesEmpty,
+.publicGamesTimestamp,
+.publicGamesNotice {
+  margin: 0;
+}
+
+.publicGamesHeader h2 {
+  margin-top: 4px;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.publicGamesToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.publicGamesFilters,
+.publicGamesViewToggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.publicGamesFilters .button.active,
+.publicGamesViewToggle .button.active {
+  color: var(--active-control-text);
+  border-color: var(--active-control-border);
+  background: var(--catalog-active-bg);
+}
+
+.publicGamesList {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.publicGamesList.compact {
+  gap: 4px;
+}
+
+.publicGameCard {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: var(--field-bg);
+  padding: 12px;
+}
+
+.publicGameCard.open {
+  border-left-color: var(--success);
+}
+
+.publicGameCard.active {
+  border-left-color: var(--runner);
+}
+
+.publicGameCard.finished {
+  border-left-color: var(--muted);
+}
+
+.publicGameMain {
+  align-items: start;
+}
+
+.publicGameMain > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
+.publicGameTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.publicGameParticipants {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.publicGameParticipant {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+
+.publicGameParticipant small,
+.publicGameVersus {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.publicGameParticipant small {
+  position: relative;
+  z-index: 1;
+}
+
+.publicGameParticipantName {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.publicGameParticipant.winner {
+  border-color: rgb(247 194 66 / 0.65);
+  color: #ffe7a3;
+  background:
+    linear-gradient(115deg, rgb(247 194 66 / 0.16), transparent 62%),
+    rgb(247 194 66 / 0.05);
+  box-shadow:
+    0 0 0 1px rgb(247 194 66 / 0.08),
+    0 0 14px rgb(247 194 66 / 0.12);
+}
+
+.publicGameParticipant.winner::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -2px auto -2px -45%;
+  width: 30%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 248 206 / 0.5),
+    transparent
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  animation: publicGameWinnerShine 800ms ease-out 180ms 1 both;
+}
+
+.publicGameWinnerCrown {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  color: #ffd76a;
+  filter: drop-shadow(0 0 3px rgb(247 194 66 / 0.45));
+}
+
+:root[data-theme="white"] .publicGameParticipant.winner,
+:root[data-theme="white"] .publicGameWinnerCrown {
+  color: #805500;
+}
+
+@keyframes publicGameWinnerShine {
+  from {
+    left: -45%;
+  }
+
+  to {
+    left: 120%;
+  }
+}
+
+.publicGameStatus {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.publicGameStatus.open {
+  color: var(--success);
+}
+
+.publicGameStatus.active {
+  color: var(--runner);
+}
+
+.publicGameStatus.finished,
+.publicGameMeta,
+.publicGameJoinInfo,
+.publicGamesEmpty,
+.publicGamesTimestamp,
+.publicGameFooter > span {
+  color: var(--muted);
+}
+
+.publicGameMeta,
+.publicGameJoinInfo,
+.publicGameResult,
+.publicGamesEmpty,
+.publicGamesTimestamp,
+.publicGameFooter > span {
+  font-size: 12px;
+}
+
+.publicGameJoinInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.publicGameResult {
+  font-weight: 700;
+}
+
+.publicGameResultScores {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.publicGameResultScores strong {
+  color: var(--text);
+}
+
+.publicGameConclusion {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.publicGameConclusion.agenda_points,
+.publicGameConclusion.flatline,
+.publicGameConclusion.corp_deck_empty,
+.publicGameConclusion.bad_publicity_7 {
+  color: var(--success);
+}
+
+.publicGameConclusion.forfeit,
+.publicGameConclusion.time_expired {
+  color: var(--danger);
+}
+
+.publicGameConclusion.unknown {
+  color: var(--muted);
+}
+
+.publicGameMain code {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+.publicGameCard.compact {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+  overflow: hidden;
+  padding: 4px 8px;
+}
+
+.publicGameCard.compact .publicGameMain {
+  min-width: 0;
+  align-items: center;
+  overflow: hidden;
+}
+
+.publicGameCard.compact .publicGameMain > div {
+  min-width: 0;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.publicGameCard.compact .publicGameTitle {
+  min-width: 0;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.publicGameCard.compact .publicGameTitle strong,
+.publicGameCard.compact .publicGameJoinInfo,
+.publicGameCard.compact .publicGameResult {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.publicGameCard.compact .publicGameParticipants {
+  flex-wrap: nowrap;
+}
+
+.publicGameCard.compact .publicGameParticipant {
+  flex: 0 1 auto;
+  padding: 1px 5px;
+}
+
+.publicGameCard.compact .publicGameParticipant.winner::after {
+  display: none;
+  animation: none;
+}
+
+.publicGameCard.compact .publicGameStatus {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  font-size: 10px;
+}
+
+.publicGameCard.compact .publicGameMeta,
+.publicGameCard.compact .publicGameMain code,
+.publicGameCard.compact .publicGameFooter > span,
+.publicGameCard.compact .publicGameJoinDetails,
+.publicGameCard.compact .publicGameResultSeparator,
+.publicGameCard.compact .publicGameWinner,
+.publicGameCard.compact .publicGameActionLabel {
+  display: none;
+}
+
+.publicGameCard.compact .publicGameJoinInfo,
+.publicGameCard.compact .publicGameResult {
+  display: inline-flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.publicGameCard.compact .publicGameConclusionSeparator {
+  display: none;
+}
+
+.publicGameCard.compact .publicGameConclusion {
+  order: -1;
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  font-size: 10px;
+}
+
+.publicGameCard.compact .publicGameResultScores {
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.publicGameCard.compact .publicGameFooter {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.publicGameCard.compact .publicGameFooter .button {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+.recentGamesPanel {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 14px;
+}
+
+.recentGamesHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.recentGamesHeader h2,
+.recentGamesHeader .eyebrow {
+  margin: 0;
+}
+
+.recentGamesHeader h2 {
+  margin-top: 4px;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.recentGamesList {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.recentGameCard {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field-bg);
+  padding: 12px;
+}
+
+.recentGamePrimary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.recentGameMatchup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+}
+
+.recentGameMatchup strong {
+  overflow-wrap: anywhere;
+}
+
+.recentGameMatchup .playerIdentityBadge {
+  color: inherit;
+  font-size: 10px;
+}
+
+.recentGameMatchup .playerIdentityBadge.account {
+  color: color-mix(in srgb, var(--success), white 18%);
+}
+
+.recentGameMatchup .playerIdentityBadge.guest {
+  color: var(--muted);
+}
+
+.recentGameMatchup .playerIdentityBadge.ai {
+  color: color-mix(in srgb, var(--corp), white 28%);
+}
+
+.recentGameMatchup span,
+.recentGameMatchup em,
+.recentGameMeta,
+.recentGameDecks,
+.recentGamesEmpty,
+.recentGamesTimestamp {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.recentGameMatchup em {
+  font-style: normal;
+}
+
+.recentGameMeta,
+.recentGameDecks,
+.recentGamesEmpty,
+.recentGamesTimestamp,
+.recentGamesNotice {
+  margin: 0;
+}
+
+.recentGameScore {
+  min-width: 96px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  border: 1px solid var(--system-chip-border);
+  border-radius: 8px;
+  color: var(--system-chip-text);
+  background: var(--system-chip-bg);
+  padding: 8px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.recentGameScore span {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.recentGameScore small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.recentGameScore.matchPoints {
+  border-color: color-mix(in srgb, var(--accent), var(--line) 34%);
+  color: var(--accent-strong);
+  background: color-mix(in srgb, var(--accent), var(--panel) 86%);
+}
+
+.recentGameDetails,
+.recentGameDecks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recentGameDetails span,
+.recentGameDecks span {
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  padding: 4px 7px;
+}
+
+.recentMatchId {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.recentMatchId code {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 220px;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: inherit;
+}
+
+.recentMatchId.isMissing {
+  color: var(--danger);
+}
+
+.recentSeriesMatchId {
+  grid-column: 1 / -1;
+}
+
+.recentSeriesGames {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recentSeriesGames li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  padding: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.recentSeriesGames span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .recentGamePrimary,
+  .recentSeriesGames li {
+    grid-template-columns: 1fr;
+  }
+
+  .recentGameScore {
+    justify-items: start;
+  }
+}
+
+.joinLinkField {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}

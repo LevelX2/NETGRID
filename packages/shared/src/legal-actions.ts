@@ -101,6 +101,40 @@ export type CorpTurnCompletionQuote = {
   | { transition: "engine_continuation" }
 );
 
+/** Only scalar choices present on the original offer identify a route.
+ * Fixed payouts, derived costs and amounts added by resolution are results. */
+export function actionAmountParameterKey(
+  type: ActionType,
+  payload: LegalActionPayload | undefined,
+) {
+  if (!payload) return undefined;
+  if (
+    type === "activated_card_ability" &&
+    payload.hostedCreditTakeMode === "chosen_up_to_amount"
+  )
+    return "hostedCreditTakeAmount";
+  if (
+    payload.cardImplementationTagMode === "up_to_amount" &&
+    (type === "activated_card_ability" ||
+      (type === "play_event" && payload.removeTagAmount !== undefined))
+  )
+    return "removeTagAmount";
+  if (type === "play_operation" && payload.iceRepairAmount !== undefined)
+    return "iceRepairAmount";
+  if (type === "rez_ice" && payload.variableRezKind !== undefined)
+    return "variableRezValue";
+  if (type === "pump_breaker" && payload.pumpAmount !== undefined)
+    return "pumpAmount";
+  if (
+    (type === "play_operation" ||
+      type === "play_event" ||
+      type === "activated_card_ability") &&
+    typeof payload.xValue === "number"
+  )
+    return "xValue";
+  return undefined;
+}
+
 export type LegalAction = EncounterActionTargets & {
   /** Engine-declared scalar execution selectors, bound to equal current payload
    * values. Quotes and presentation/provenance metadata do not belong here. */

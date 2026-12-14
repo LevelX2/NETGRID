@@ -45,6 +45,9 @@ export function corpGenericDefensePriorityClass(
         // Its exact parent remains P6; score support has a separate delegated
         // contract, and concrete central pressure retains its own priority.
         signal.handArchiveDrawHorizon !== undefined ||
+        ((signal.phase === "prepare_maintenance" ||
+          signal.phase === "repair_ice_maintenance") &&
+          signal.centralPressure === "material") ||
         (signal.immediateInstallSupport && signal.parentKind !== "remote") ||
         (signal.phase === "install_defense_support" &&
           signal.protectedCentralServerId !== undefined &&

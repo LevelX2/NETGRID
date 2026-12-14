@@ -604,7 +604,10 @@ export type {
 } from "./maintenance-access-quote";
 
 export { corpInstalledCardCostQuote } from "./corp-installed-card-cost";
-export { corpAdvancementSacrificeQuote } from "./legal-actions";
+export {
+  actionAmountParameterKey,
+  corpAdvancementSacrificeQuote,
+} from "./legal-actions";
 export {
   type CorpAdvancementSacrificeQuote,
   type CorpAdvancementSacrificeStep,

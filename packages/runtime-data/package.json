@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./ai-deck-pool": "./src/ai-deck-pool.ts",
+    "./browser-display-assets": "./src/browser-display-assets.ts",
     "./card-set-ai-readiness": "./src/card-set-ai-readiness.ts",
     "./card-spec-ai-hints": "./src/card-spec-ai-hints.ts",
     "./card-support": "./src/card-support.ts",

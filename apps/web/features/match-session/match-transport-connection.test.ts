@@ -7,6 +7,7 @@ import type {
   MatchActionSubmission,
 } from "@netgrid/shared";
 import { openMatchConnection } from "./match-transport-connection";
+import { createMatchSessionState } from "./match-session-state";
 
 class TestSocket {
   readonly OPEN = 1;
@@ -124,6 +125,99 @@ const receipt = {
 };
 
 describe("authenticated match transport", () => {
+  it.each(["receipt-first", "view-first"] as const)(
+    "releases an acknowledged action after a newer HTTP undo (%s)",
+    (order) => {
+      const f = fixture();
+      f.socket.open();
+      f.socket.receive(joined);
+      f.socket.receive(stateUpdate(4, 7));
+      const accepted = vi.fn();
+      expect(f.connection.submitAction(submission, accepted)).toBe(true);
+      if (order === "receipt-first")
+        f.socket.receive({ type: "action_receipt", payload: receipt });
+      f.connection.observeView(stateUpdate(6, 3).payload);
+      if (order === "view-first") {
+        expect(f.options.setActionPending).toHaveBeenLastCalledWith(true);
+        f.socket.receive({ type: "action_receipt", payload: receipt });
+      }
+      f.socket.receive(stateUpdate(5, 8));
+      f.socket.receive(stateUpdate(6, 3));
+      expect(accepted).toHaveBeenCalledOnce();
+      expect(f.options.setActionPending).toHaveBeenLastCalledWith(false);
+      expect(
+        f.connection.submitAction({
+          ...submission,
+          clientKnownMatchVersion: 6,
+          clientKnownStateVersion: 3,
+          idempotencyKey: "after-undo",
+        }),
+      ).toBe(true);
+      f.connection.dispose();
+    },
+  );
+
+  it("uses the accepted HTTP view for actions and never restores an older WebSocket view", () => {
+    const f = fixture();
+    const state = createMatchSessionState();
+    const binding = state.setSession(f.options.session);
+    const unsubscribe = state.subscribe(() => {
+      const view = state.getSnapshot().view;
+      if (state.isCurrent(binding) && view) f.connection.observeView(view);
+    });
+    f.options.onMessage.mockImplementation((message: ApiServerMessage) => {
+      if (message.type === "state_update" || message.type === "lobby_update")
+        state.acceptView(message.payload, binding);
+    });
+    f.socket.open();
+    f.socket.receive(joined);
+    f.socket.receive(stateUpdate(4, 7));
+    // A server-side undo may lower stateVersion while matchVersion advances.
+    const http = stateUpdate(5, 3).payload;
+    state.acceptView(http, binding);
+    const delivered = f.options.onMessage.mock.calls.length;
+    f.socket.receive(stateUpdate(4, 7));
+    expect(f.options.onMessage).toHaveBeenCalledTimes(delivered);
+    expect(state.getSnapshot().view).toBe(http);
+    expect(f.connection.submitAction(submission)).toBe(false);
+    const currentAction = {
+      ...submission,
+      clientKnownMatchVersion: http.matchVersion,
+      clientKnownStateVersion: http.playerView.stateVersion,
+    };
+    expect(f.connection.submitAction(currentAction)).toBe(true);
+    expect(JSON.parse(f.socket.sent.at(-1)!)).toEqual({
+      type: "submit_action",
+      payload: currentAction,
+    });
+    unsubscribe();
+    f.connection.dispose();
+  });
+
+  it("requires HTTP snapshots to reach the newest observed delta before resuming", () => {
+    const f = fixture();
+    f.socket.open();
+    f.socket.receive(joined);
+    f.socket.receive(deltaUpdate(5, 8));
+    f.socket.receive(deltaUpdate(6, 9));
+    f.connection.observeView(stateUpdate(5, 8).payload);
+    expect(f.connection.isJoined()).toBe(false);
+    f.connection.observeView(stateUpdate(6, 9).payload);
+    expect(f.connection.isJoined()).toBe(true);
+    f.socket.receive(deltaUpdate(7, 10));
+    expect(f.options.onMessage).toHaveBeenLastCalledWith({
+      type: "state_update",
+      payload: {
+        ...stateUpdate(7, 10).payload,
+        playerView: {
+          ...stateUpdate(7, 10).payload.playerView,
+          publicEvents: [chronicleEvent(9), chronicleEvent(10)],
+        },
+      },
+    });
+    f.connection.dispose();
+  });
+
   it("takes the socket offline if a requested full view never arrives", () => {
     vi.useFakeTimers();
     try {

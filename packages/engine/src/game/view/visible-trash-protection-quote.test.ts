@@ -8,10 +8,12 @@ import {
 } from "../../index";
 import {
   prepareCentralTax,
+  TARGET,
   apply,
 } from "../../test-fixtures/central-trash-tax";
 import { quoteAccessTrashCost } from "../../ability-engine/trash-cost-modifiers";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+const targetBase = CARD_DEFINITIONS_BY_ID[TARGET]!.trashCost!;
 const offer = (
   state: GameState,
   source: string,
@@ -44,8 +46,8 @@ it("recomputes prices after native paid preparation, binds identity, and keeps p
     receivers: expect.arrayContaining([
       expect.objectContaining({
         cardId: f.target,
-        beforeCredits: 3,
-        afterCredits: 5,
+        beforeCredits: targetBase,
+        afterCredits: targetBase + 2,
       }),
       expect.objectContaining({
         cardId: f.sources[0],
@@ -79,7 +81,7 @@ it("recomputes prices after native paid preparation, binds identity, and keeps p
   const d =
     CARD_DEFINITIONS_BY_ID[state.cardInstances[f.target]!.definitionId]!;
   expect(quoteAccessTrashCost(state, f.target, d, d.trashCost!).totalCost).toBe(
-    5,
+    targetBase + 2,
   );
   for (const side of ["corp", "runner"] as const)
     expect(

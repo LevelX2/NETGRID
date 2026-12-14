@@ -33,7 +33,10 @@ export function releasePlacementRetentionFixtures() {
   matches.clear();
 }
 
-export function placementRetentionFixture(credits: number) {
+export function placementRetentionFixture(
+  credits: number,
+  hqAccess: "two_cards" | "blocked" = "two_cards",
+) {
   const handDefinitions = [426, 418, 65, 516, 79, 65, 428];
   const deck: DeckDefinition = {
     id: "current-placement-retention-corp",
@@ -61,14 +64,48 @@ export function placementRetentionFixture(credits: number) {
     side: "corp" as const,
     cards: deck.cards.map((c) => ({ cardId: c.id, quantity: c.quantity })),
   };
+  const runnerDeck: DeckDefinition = {
+    id: "current-placement-retention-runner",
+    name: "Visible HQ pressure with no barrier breaker",
+    side: "runner",
+    identity: 587,
+    cards: [
+      { id: 226, quantity: 1 },
+      { id: 341, quantity: 1 },
+      { id: 309, quantity: 12 },
+    ],
+  };
   let state = createGameAfterSetup({
-    matchId: `${deck.id}-${credits}`,
+    matchId: `${deck.id}-${credits}-${hqAccess}`,
     seed: "current-placement-retention",
     corpDeck: deck,
+    runnerDeck,
   });
   releaseAiMatchRuntime(state.matchId);
   matches.add(state.matchId);
   perform("mandatory_draw");
+  if (hqAccess === "two_cards") {
+    // Prepare the visible HQ threat through actual installs before authoring
+    // the Corp position. Codecracker cannot pass either protected barrier.
+    RealEngineFixtureBuilder.forState(state)
+      .withCorpHqSize(0)
+      .withRunnerCredits(6)
+      .withRunnerCardInGrip(226)
+      .withRunnerCardInGrip(341);
+    perform("end_turn");
+    for (const definition of [226, 341]) {
+      const install = getLegalActions(state, "runner").find(
+        (action) =>
+          action.type === "install_card" &&
+          action.source &&
+          state.cardInstances[action.source]?.definitionId === definition,
+      );
+      assert.ok(install, `Missing native Runner install ${definition}`);
+      apply(install);
+    }
+    perform("end_turn", "runner");
+    perform("mandatory_draw");
+  }
   RealEngineFixtureBuilder.forState(state)
     .withCorpHqSize(0)
     .withCorpCredits(credits - 3)
@@ -95,6 +132,9 @@ export function placementRetentionFixture(credits: number) {
   }
   // Authored initial inventory; all later resource and phase transitions are
   // native. Archives are empty and the Runner is below terminal exposure.
+  // The positive retention comparison has reachable two-card HQ access:
+  // discarding a duplicate agenda does not create the larger first-attack
+  // exposure that the unchanged, blocked-HQ counterexample must avoid.
   beginCorpDevelopmentTurn(state);
   expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   expect(getPlayerView(state, "corp").own.agendaPoints).toBe(6);
