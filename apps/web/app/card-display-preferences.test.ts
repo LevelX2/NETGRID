@@ -1,3 +1,4 @@
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -11,10 +12,7 @@ describe("independent card and tooltip display preferences", () => {
       new URL("../features/cards/CardPreviewPanel.tsx", import.meta.url),
       "utf8",
     );
-    const styles = readFileSync(
-      new URL("./globals.css", import.meta.url),
-      "utf8",
-    );
+    const styles = readStylesheet(new URL("./globals.css", import.meta.url));
 
     expect(settingsSource).toContain("export function CardDisplayModeSelector");
     expect(settingsSource).toContain("function CardTooltipModeSelector");
@@ -67,10 +65,7 @@ describe("independent card and tooltip display preferences", () => {
       new URL("../features/decks/DeckCardTooltipTrigger.tsx", import.meta.url),
       "utf8",
     );
-    const styles = readFileSync(
-      new URL("./globals.css", import.meta.url),
-      "utf8",
-    );
+    const styles = readStylesheet(new URL("./globals.css", import.meta.url));
 
     for (const source of [cardSource, chronicleSource, deckSource]) {
       expect(source).toContain('width: "max-content"');

@@ -16,6 +16,7 @@ import { activateCardImageManifests } from "./activate-card-image-manifests.mjs"
 import { encodeFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 
 const output = "packages/runtime-data/src/display-assets.ts";
+const browserOutput = "data/card-assets/browser-display-assets.json";
 
 function pngChunk(type, data) {
   const body = Buffer.concat([Buffer.from(type), data]);
@@ -99,14 +100,31 @@ async function fixture(t) {
   await manifest(active, 1);
   await activateCardImageManifests({ root });
   const liveSource = await readFile(path.join(root, output), "utf8");
+  const liveBrowserSource = await readFile(
+    path.join(root, browserOutput),
+    "utf8",
+  );
   config.families.push(pending);
   await json("scripts/card-image-manifests.json", config);
-  return { root, json, put, config, pending, manifest, liveSource };
+  return {
+    root,
+    json,
+    put,
+    config,
+    pending,
+    manifest,
+    liveSource,
+    liveBrowserSource,
+  };
 }
 
 async function remainsLive(f, code) {
   await assert.rejects(activateCardImageManifests({ root: f.root }), { code });
   assert.equal(await readFile(path.join(f.root, output), "utf8"), f.liveSource);
+  assert.equal(
+    await readFile(path.join(f.root, browserOutput), "utf8"),
+    f.liveBrowserSource,
+  );
   assert.deepEqual(await readdir(path.dirname(path.join(f.root, output))), [
     "display-assets.ts",
   ]);
@@ -244,4 +262,88 @@ test("only complete families are registered, and reruns preserve the generated m
   await activateCardImageManifests({ root: f.root, check: true });
   await activateCardImageManifests({ root: f.root });
   assert.equal(await readFile(path.join(f.root, output), "utf8"), activated);
+});
+
+test("the browser index includes every edition and title without production evidence", async (t) => {
+  const f = await fixture(t);
+  const data = await f.manifest(f.pending, 2);
+  data.cards[0].artPrompt = "Production-only illustration instructions";
+  data.cards[0].en.layout = { ruleFont: 36 };
+  data.cards[0].title.fr = "Carte";
+  data.cards[0].fr = {
+    ...data.cards[0].en,
+    file: data.cards[0].en.file.replace("-en-", "-fr-"),
+  };
+  await f.put(`data/local-assets/card-images/${data.cards[0].fr.file}`, webp);
+  await f.json("data/card-assets/pending/cards.images.json", data);
+  await f.json("data/card-assets/localized/de/cards.de.json", {
+    cards: [
+      {
+        cardId: 3,
+        printingId: "german_card",
+        displayOnly: true,
+        localizedTitle: "Deutsche Karte",
+        artPrompt: "Production-only German illustration instructions",
+        rendered: { full: "rendered/full/german_card.webp" },
+      },
+    ],
+  });
+  await activateCardImageManifests({ root: f.root });
+  const index = JSON.parse(
+    await readFile(path.join(f.root, browserOutput), "utf8"),
+  );
+  const projected = index.fullCardImageCollections[1].data.cards[0];
+  assert.deepEqual(projected, {
+    cardId: 2,
+    printingId: "pending",
+    title: { de: "Karte", en: "Card", fr: "Carte" },
+    en: { file: data.cards[0].en.file, sha256: data.cards[0].en.sha256 },
+    de: data.cards[0].de,
+    fr: { file: data.cards[0].fr.file, sha256: data.cards[0].fr.sha256 },
+  });
+  assert.deepEqual(index.localizedDeCardSkinData.cards, [
+    {
+      cardId: 3,
+      printingId: "german_card",
+      displayOnly: true,
+      localizedTitle: "Deutsche Karte",
+      rendered: { full: "rendered/full/german_card.webp" },
+    },
+  ]);
+  await activateCardImageManifests({ root: f.root, check: true });
+});
+
+test("check mode detects a stale browser projection even when imports are current", async (t) => {
+  const f = await fixture(t);
+  await f.manifest(f.pending, 2);
+  await activateCardImageManifests({ root: f.root });
+  await f.put(browserOutput, f.liveBrowserSource);
+  await assert.rejects(
+    activateCardImageManifests({ root: f.root, check: true }),
+    {
+      code: "CARD_IMAGE_BROWSER_INDEX_STALE",
+      file: browserOutput,
+    },
+  );
+  assert.equal(
+    await readFile(path.join(f.root, browserOutput), "utf8"),
+    f.liveBrowserSource,
+  );
+});
+
+test("an invalid localized display binding cannot publish either output", async (t) => {
+  const f = await fixture(t);
+  await f.manifest(f.pending, 2);
+  await f.json("data/card-assets/localized/de/cards.de.json", {
+    cards: [
+      {
+        cardId: 3,
+        printingId: "broken",
+        displayOnly: true,
+        localizedTitle: "Broken",
+        rendered: {},
+      },
+    ],
+  });
+  await remainsLive(f, "CARD_IMAGE_LOCALIZED_INDEX_INVALID");
 });

@@ -1,3 +1,4 @@
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -5,10 +6,10 @@ const optionsSource = readFileSync(
   new URL("../features/settings/OptionsPanel.tsx", import.meta.url),
   "utf8",
 ).replace(/\r\n?/g, "\n");
-const css = readFileSync(
-  new URL("./globals.css", import.meta.url),
-  "utf8",
-).replace(/\r\n?/g, "\n");
+const css = readStylesheet(new URL("./globals.css", import.meta.url)).replace(
+  /\r\n?/g,
+  "\n",
+);
 const dialogSource = readFileSync(
   new URL("../features/app-shell/OptionsDialog.tsx", import.meta.url),
   "utf8",

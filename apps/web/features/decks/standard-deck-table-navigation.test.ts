@@ -1,3 +1,4 @@
+import { readStylesheet } from "../../test-utils/read-stylesheet";
 import { deckEditorControls } from "./deck-editor-controls";
 import type { DeckEditorMode } from "./deck-table-model";
 import { readFileSync } from "node:fs";
@@ -16,9 +17,8 @@ const builderCardsSource = readFileSync(
   new URL("./DeckBuilderCards.tsx", import.meta.url),
   "utf8",
 );
-const globalStyles = readFileSync(
+const globalStyles = readStylesheet(
   new URL("../../app/globals.css", import.meta.url),
-  "utf8",
 );
 const pageSource = readFileSync(
   new URL("../../app/page.tsx", import.meta.url),

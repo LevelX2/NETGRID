@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@netgrid/runtime-data/display-assets", () => {
+vi.mock("@netgrid/runtime-data/browser-display-assets", () => {
   const hash = "a".repeat(64);
   return {
     localizedDeCardSkinData: { cards: [] },

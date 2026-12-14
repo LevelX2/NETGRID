@@ -1,0 +1,341 @@
+.startLobbyPanel {
+  width: min(980px, 100%);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.startLobbyHeader,
+.joinLinkRow,
+.lobbyActions,
+.lobbyChatInput {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.startLobbyHeader,
+.lobbyActions {
+  flex-wrap: wrap;
+}
+
+.startLobbyHeader {
+  justify-content: space-between;
+}
+
+.startLobbyHeaderActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.startLobbyHeader h2 {
+  margin: 2px 0 0;
+  font-size: 20px;
+}
+
+.statusPill {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.statusPill.online {
+  color: var(--ok);
+}
+
+.statusPill.connecting {
+  color: var(--agenda);
+}
+
+.joinLinkRow input,
+.lobbyChatInput input {
+  min-width: 0;
+  flex: 1;
+}
+
+.lobbyFacts,
+.lobbyParticipants,
+.readinessSummary {
+  display: grid;
+  gap: 10px;
+}
+
+.lobbyFacts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lobbyFacts span,
+.lobbyParticipantCard,
+.readinessSummary span {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  background: var(--panel-soft);
+}
+
+.readinessSummary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.lobbyParticipants {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lobbyParticipantCard {
+  display: grid;
+  gap: 5px;
+}
+
+.lobbyParticipantCard span,
+.countdownText,
+.lobbyChatMessages span,
+.muted {
+  color: var(--muted);
+}
+
+.lobbyChat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.lobbyReadyToggle {
+  background: var(--panel-soft);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.lobbyReadyToggle.is-ready {
+  background: color-mix(in srgb, var(--ok), var(--panel) 86%);
+  border-color: color-mix(in srgb, var(--ok), white 20%);
+  color: color-mix(in srgb, var(--ok), white 78%);
+}
+
+.lobbyReadyToggle.is-ready:hover {
+  background: color-mix(in srgb, var(--ok), var(--panel) 76%);
+  border-color: color-mix(in srgb, var(--ok), white 34%);
+}
+
+.lobbyChatMessages {
+  display: grid;
+  gap: 6px;
+  max-height: 150px;
+  overflow: auto;
+}
+
+.lobbyChatMessages p {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.lobbyCountdownOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.lobbyCountdownDigit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.8em;
+  font-size: clamp(84px, 23vw, 280px);
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  padding: 0.08em 0.18em;
+  border-radius: 16px;
+  color: var(--text);
+  background: rgba(8, 12, 20, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  text-shadow: 0 0 22px rgba(255, 255, 255, 0.45);
+  animation: lobbyCountdownPulse 0.95s ease-out both;
+}
+
+@keyframes lobbyCountdownPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.62);
+  }
+  24% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floatingCueMessage {
+    animation-name: floating-cue-fade-only;
+  }
+  .cueHighlight {
+    animation: none;
+  }
+  .lobbyCountdownDigit {
+    animation: none;
+  }
+  .publicGameParticipant.winner::after {
+    display: none;
+    animation: none;
+  }
+}
+
+.matchStartLogoOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-match-start-logo-overlay);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at center, rgb(0 194 255 / 0.2), transparent 34%),
+    rgb(2 7 14 / 0.72);
+  animation: matchStartLogoBackdrop 2.1s ease-out both;
+}
+
+.matchStartLogoOverlay::before,
+.matchStartLogoOverlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.matchStartLogoOverlay::before {
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent 4px,
+    rgb(83 222 255 / 0.08) 5px
+  );
+  mask-image: radial-gradient(circle at center, black, transparent 68%);
+}
+
+.matchStartLogoOverlay::after {
+  left: 50%;
+  width: min(900px, 92vw);
+  border-left: 1px solid rgb(58 218 255 / 0.34);
+  border-right: 1px solid rgb(58 218 255 / 0.34);
+  transform: translateX(-50%);
+  box-shadow: 0 0 80px rgb(0 189 255 / 0.2);
+  animation: matchStartLogoGate 2.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.matchStartLogoLockup {
+  position: relative;
+  z-index: 1;
+  width: min(760px, 82vw);
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 2.4vw, 24px);
+  animation: matchStartLogoPop 2.1s cubic-bezier(0.16, 0.82, 0.24, 1) both;
+}
+
+.matchStartLogoIcon {
+  width: clamp(96px, 18vw, 176px);
+  height: auto;
+  filter: drop-shadow(0 0 24px rgb(0 213 255 / 0.65));
+}
+
+.matchStartLogoWordmark {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 16px rgb(0 213 255 / 0.7))
+    drop-shadow(0 0 42px rgb(0 119 255 / 0.38));
+}
+
+@keyframes matchStartLogoBackdrop {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  74% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes matchStartLogoPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.56);
+    filter: blur(12px);
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1.06);
+    filter: blur(0);
+  }
+  42%,
+  74% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+    filter: blur(2px);
+  }
+}
+
+@keyframes matchStartLogoGate {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.12);
+  }
+  24%,
+  72% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matchStartLogoOverlay,
+  .matchStartLogoOverlay::after,
+  .matchStartLogoLockup {
+    animation-name: matchStartLogoReducedMotion;
+    animation-duration: 900ms;
+  }
+}
+
+@keyframes matchStartLogoReducedMotion {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  72% {
+    opacity: 1;
+  }
+}

@@ -9,6 +9,7 @@ import {
   repeatIntrusionPatternsCardImageData,
   localizedDeCardSkinData,
 } from "@netgrid/runtime-data/display-assets";
+import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";
 import { hasGeneratedCardArt } from "../features/cards/CardTextRendering";
 import {
   localCardImageUrl,
@@ -30,7 +31,10 @@ describe("card image client service", () => {
     expect(personal.searchParams.get("v")).toBe(normal.searchParams.get("v"));
   });
   it("refuses a full face whose path no longer binds its printing, language and hash", () => {
-    const card = maintenanceWindowCardImageData.cards[0]!,
+    const card = fullCardImageCollections.find(
+        (collection) =>
+          collection.assetDirectory === "generated-maintenance-window",
+      )!.data.cards[0]!,
       original = card.en.file;
     try {
       for (const file of [
@@ -100,10 +104,15 @@ describe("card image client service", () => {
   });
 
   it("supports a registered French full face with its own language and hash", () => {
-    const card = maintenanceWindowCardImageData
-      .cards[0]! as (typeof maintenanceWindowCardImageData.cards)[number] & {
+    const card = fullCardImageCollections.find(
+      (collection) =>
+        collection.assetDirectory === "generated-maintenance-window",
+    )!.data.cards[0]! as {
+      cardId: number;
+      printingId: string;
       fr?: { file: string; sha256: string };
     };
+    const original = card.fr;
     const sha256 = "f".repeat(64);
     try {
       card.fr = {
@@ -117,7 +126,8 @@ describe("card image client service", () => {
         ...card.fr,
       });
     } finally {
-      delete card.fr;
+      if (original) card.fr = original;
+      else delete card.fr;
     }
   });
 

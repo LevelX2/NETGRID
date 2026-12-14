@@ -1,3 +1,4 @@
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -5,10 +6,7 @@ const recentGamesSource = readFileSync(
   new URL("../features/recent/RecentGamesPanel.tsx", import.meta.url),
   "utf8",
 );
-const globalsCss = readFileSync(
-  new URL("./globals.css", import.meta.url),
-  "utf8",
-);
+const globalsCss = readStylesheet(new URL("./globals.css", import.meta.url));
 
 describe("recent game match IDs", () => {
   it("renders the complete standalone and series-game match IDs", () => {

@@ -1,0 +1,141 @@
+.runTimeline {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--board-bg);
+}
+
+.runTimeline {
+  border-color: var(--run-active-border);
+  background: var(--run-active-bg);
+}
+
+.runTimelineOverlay {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  z-index: var(--z-run-overlay);
+  width: min(360px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.runTimeline.overlay {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--run-active-bg), transparent 16%);
+  box-shadow:
+    0 14px 36px rgb(0 0 0 / 0.34),
+    0 0 0 1px color-mix(in srgb, var(--run-active-border), transparent 32%);
+  backdrop-filter: blur(9px);
+  animation: runOverlaySlideIn 180ms ease-out;
+}
+
+.actionPanelFloatingOverlay {
+  position: fixed;
+  top: 72px;
+  left: 18px;
+  z-index: 208;
+  width: clamp(260px, 32vw, 420px);
+  max-width: calc(100vw - 24px);
+  transform: none;
+  pointer-events: none;
+}
+
+.actionPanelFloatingWindow {
+  width: 100%;
+  max-height: calc(100dvh - 92px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border: 1px solid color-mix(in srgb, var(--agenda), var(--line) 44%);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel), transparent 5%);
+  box-shadow:
+    0 14px 36px rgb(0 0 0 / 0.34),
+    0 0 0 1px color-mix(in srgb, var(--agenda), transparent 52%);
+  backdrop-filter: blur(9px);
+  overflow: hidden;
+  pointer-events: auto;
+  animation: runOverlaySlideIn 180ms ease-out;
+}
+
+.actionPanelFloatingHead {
+  min-width: 0;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 9px 8px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--agenda), var(--line) 54%);
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--agenda), transparent 88%),
+      color-mix(in srgb, var(--agenda), transparent 88%)
+    ),
+    var(--panel);
+}
+
+.actionPanelFloatingDragHandle {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.actionPanelFloatingDragHandle:active {
+  cursor: grabbing;
+}
+
+.actionPanelFloatingTitle,
+.actionPanelFloatingControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.actionPanelFloatingTitle strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.actionPanelFloatingControls {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.actionPanelFloatingControls .button.iconOnly {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+
+.actionPanelFloatingBody {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.actionPanelFloatingBody > .section {
+  border-bottom: 0;
+}
+
+.actionPanelFloatingBody .turnActionHeader {
+  margin-bottom: 8px;
+}
+
+.actionPanelFloatingBody .actions > .actionButton .actionButtonLabel,
+.actionPanelFloatingBody
+  .selectedActionGroup
+  > .actionButton
+  .actionButtonLabel {
+  -webkit-line-clamp: 3;
+}

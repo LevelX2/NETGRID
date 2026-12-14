@@ -39,47 +39,50 @@ const imageFixtures = vi.hoisted(() => {
   };
 });
 
-vi.mock("@netgrid/runtime-data/display-assets", async (importOriginal) => {
-  const assets =
-    await importOriginal<
-      typeof import("@netgrid/runtime-data/display-assets")
-    >();
-  const fixtureIds = new Set([
-    imageFixtures.englishOnly.cardId,
-    imageFixtures.french.cardId,
-    imageFixtures.withoutImages.cardId,
-  ]);
-  // Only these fixtures control absence; production manifests remain available.
-  return {
-    ...assets,
-    localizedDeCardSkinData: {
-      ...assets.localizedDeCardSkinData,
-      cards: assets.localizedDeCardSkinData.cards.filter(
-        (card) => !fixtureIds.has(card.cardId),
-      ),
-    },
-    fullCardImageCollections: [
-      ...assets.fullCardImageCollections.map((collection) => ({
-        ...collection,
-        data: {
-          ...collection.data,
-          cards: collection.data.cards.filter(
-            (card) => !fixtureIds.has(card.cardId),
-          ),
-        },
-      })),
-      {
-        assetDirectory: imageFixtures.assetDirectory,
-        data: {
-          schemaVersion: "generated-card-images-v1",
-          imageFormat: "full_card",
-          assetDirectory: imageFixtures.assetDirectory,
-          cards: [imageFixtures.englishOnly, imageFixtures.french],
-        },
+vi.mock(
+  "@netgrid/runtime-data/browser-display-assets",
+  async (importOriginal) => {
+    const assets =
+      await importOriginal<
+        typeof import("@netgrid/runtime-data/browser-display-assets")
+      >();
+    const fixtureIds = new Set([
+      imageFixtures.englishOnly.cardId,
+      imageFixtures.french.cardId,
+      imageFixtures.withoutImages.cardId,
+    ]);
+    // Only these fixtures control absence; production manifests remain available.
+    return {
+      ...assets,
+      localizedDeCardSkinData: {
+        ...assets.localizedDeCardSkinData,
+        cards: assets.localizedDeCardSkinData.cards.filter(
+          (card) => !fixtureIds.has(card.cardId),
+        ),
       },
-    ],
-  };
-});
+      fullCardImageCollections: [
+        ...assets.fullCardImageCollections.map((collection) => ({
+          ...collection,
+          data: {
+            ...collection.data,
+            cards: collection.data.cards.filter(
+              (card) => !fixtureIds.has(card.cardId),
+            ),
+          },
+        })),
+        {
+          assetDirectory: imageFixtures.assetDirectory,
+          data: {
+            schemaVersion: "generated-card-images-v1",
+            imageFormat: "full_card",
+            assetDirectory: imageFixtures.assetDirectory,
+            cards: [imageFixtures.englishOnly, imageFixtures.french],
+          },
+        },
+      ],
+    };
+  },
+);
 
 vi.mock("@netgrid/catalog", async (importOriginal) => {
   const catalog = await importOriginal<typeof import("@netgrid/catalog")>();
