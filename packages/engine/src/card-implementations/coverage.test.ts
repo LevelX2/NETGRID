@@ -1576,6 +1576,7 @@ describe("CardImplementation coverage and registry invariants", () => {
                   id: "subroutine_brain_damage_one",
                   type: "do_damage",
                   damageType: "core",
+                  preventable: true,
                   amount: 1,
                 },
               ]
