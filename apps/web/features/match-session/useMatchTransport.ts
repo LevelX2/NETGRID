@@ -15,12 +15,17 @@ import {
 export type { MatchTransportNoticeKey } from "./match-transport-connection";
 import type { ConnectionState } from "../app-shell/AppShell";
 import { createPlayerClockUpdates } from "./player-clock-updates";
+import type {
+  MatchSessionBinding,
+  MatchSessionState,
+} from "./match-session-state";
 
 type MatchTransportOptions = {
   session: SessionInfo | null;
+  sessionState: MatchSessionState;
   connectionState: ConnectionState;
   playerClockPresenceEnabled: boolean;
-  onMessage(message: ApiServerMessage): void;
+  onMessage(message: ApiServerMessage, source: MatchSessionBinding): void;
   setConnection(connection: ConnectionState): void;
   setNotice(notice: string): void;
   translateNotice(key: MatchTransportNoticeKey): string;
@@ -28,6 +33,7 @@ type MatchTransportOptions = {
 
 export function useMatchTransport({
   session,
+  sessionState,
   connectionState,
   playerClockPresenceEnabled,
   onMessage,
@@ -36,6 +42,7 @@ export function useMatchTransport({
   translateNotice,
 }: MatchTransportOptions) {
   const socketRef = useRef<MatchTransportConnection | null>(null);
+  const socketSessionRef = useRef<MatchSessionBinding | null>(null);
   const onMessageRef = useRef(onMessage);
   const translateNoticeRef = useRef(translateNotice);
   const manualReconnectRef = useRef(false);
@@ -53,11 +60,15 @@ export function useMatchTransport({
 
   useEffect(() => {
     playerClockUpdates.publish(null);
+    setActionPending(false);
     if (!session) return;
+    const source = sessionState.captureSession();
+    if (source.session !== session) return;
     const connection = openMatchConnection({
       session,
       reconnecting: manualReconnectRef.current,
       onMessage: (message) => {
+        if (!sessionState.isCurrent(source)) return;
         if (message.type === "player_clock_update") {
           playerClockUpdates.publish(message.payload);
           return;
@@ -74,25 +85,43 @@ export function useMatchTransport({
             clock: playerClock,
           });
         }
-        onMessageRef.current(message);
+        onMessageRef.current(message, source);
       },
-      setConnection,
-      setActionPending,
-      notice: (key) => setNotice(translateNoticeRef.current(key)),
+      setConnection: (value) => {
+        if (sessionState.isCurrent(source)) setConnection(value);
+      },
+      setActionPending: (value) => {
+        if (sessionState.isCurrent(source)) setActionPending(value);
+      },
+      notice: (key) => {
+        if (sessionState.isCurrent(source))
+          setNotice(translateNoticeRef.current(key));
+      },
       onAttemptSettled: () => {
-        manualReconnectRef.current = false;
+        if (sessionState.isCurrent(source)) manualReconnectRef.current = false;
       },
     });
     socketRef.current = connection ?? null;
+    socketSessionRef.current = source;
+    // Accepted HTTP views are also valid full delta/action bases for this socket.
+    const observeView = () => {
+      if (!sessionState.isCurrent(source)) return;
+      const view = sessionState.getSnapshot().view;
+      if (view) connection?.observeView(view);
+    };
+    observeView();
+    const unsubscribe = sessionState.subscribe(observeView);
     return () => {
-      if (socketRef.current === connection) socketRef.current = null;
+      unsubscribe();
+      if (socketRef.current === connection) {
+        socketRef.current = null;
+        socketSessionRef.current = null;
+      }
       connection?.dispose();
     };
   }, [
-    session?.matchId,
-    session?.sessionToken,
-    session?.side,
-    session?.webSocketUrl,
+    session,
+    sessionState,
     reconnectGeneration,
     setConnection,
     setNotice,
@@ -109,7 +138,11 @@ export function useMatchTransport({
       lastVisible = visible;
       window.clearInterval(renewal);
       renewal = undefined;
-      const transport = socketRef.current;
+      const transport =
+        socketSessionRef.current &&
+        sessionState.isCurrent(socketSessionRef.current)
+          ? socketRef.current
+          : null;
       if (!transport?.isJoined()) {
         if (returning && visible && connectionState === "offline")
           setReconnectGeneration((generation) => generation + 1);
@@ -118,7 +151,13 @@ export function useMatchTransport({
       transport.send("player_clock_presence", { visible });
       if (visible) {
         renewal = window.setInterval(() => {
-          if (isVisible() && transport.isJoined())
+          if (
+            isVisible() &&
+            socketRef.current === transport &&
+            socketSessionRef.current &&
+            sessionState.isCurrent(socketSessionRef.current) &&
+            transport.isJoined()
+          )
             transport.send("player_clock_presence", { visible: true });
         }, PLAYER_CLOCK_VISIBILITY_RENEW_MS);
       }
@@ -144,6 +183,7 @@ export function useMatchTransport({
     session?.sessionToken,
     playerClockPresenceEnabled,
     connectionState,
+    sessionState,
   ]);
 
   const reconnectSocket = () => {
@@ -153,7 +193,12 @@ export function useMatchTransport({
   };
 
   const ensureSocketConnected = () => {
-    if (socketRef.current?.isJoined()) return true;
+    if (
+      socketSessionRef.current &&
+      sessionState.isCurrent(socketSessionRef.current) &&
+      socketRef.current?.isJoined()
+    )
+      return true;
     setNotice(translateNoticeRef.current("serverOffline"));
     return false;
   };
@@ -168,7 +213,21 @@ export function useMatchTransport({
     onAccepted?: () => void,
   ): boolean => {
     if (!ensureSocketConnected()) return false;
-    return socketRef.current?.submitAction(payload, onAccepted) ?? false;
+    const connection = socketRef.current;
+    const source = socketSessionRef.current;
+    if (!connection || !source) return false;
+    return connection.submitAction(
+      payload,
+      onAccepted
+        ? () => {
+            if (
+              socketRef.current === connection &&
+              sessionState.isCurrent(source)
+            )
+              onAccepted();
+          }
+        : undefined,
+    );
   };
 
   const closeSocket = () => {

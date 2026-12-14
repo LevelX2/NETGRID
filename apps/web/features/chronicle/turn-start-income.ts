@@ -3,8 +3,8 @@ import {
   type PublicGameEvent,
   type PublicResolvedGameEffect,
 } from "@netgrid/shared";
-import type { ChronicleItem, ChronicleTranslate } from "../../app/chronicle";
-import { chronicleServerLabel } from "../../app/chronicle-public-location";
+import type { ChronicleItem, ChronicleTranslate } from "./chronicle";
+import { chronicleServerLabel } from "./model/chronicle-public-location";
 
 type IncomeEntry = {
   event: PublicGameEvent;

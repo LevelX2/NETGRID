@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -35,7 +35,7 @@ function render(current: DamageImpactCue | null, queued = 0) {
 }
 describe("DamageImpactOverlay", () => {
   const cssSource = () =>
-    readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+    readStylesheet(new URL("./globals.css", import.meta.url));
   it("shows the amount, hand transition, source and confirmation for the current hit", () => {
     const html = render(cue, 1);
     expect(html).toContain("2 Meat Damage");

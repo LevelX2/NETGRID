@@ -1,5 +1,6 @@
 import {
   applyMatchChronicleDelta,
+  type ApiLobbyPayload,
   type ApiServerMessage,
   type ApiServerWireMessage,
   type ApiSidePayload,
@@ -18,6 +19,7 @@ export type MatchTransportNoticeKey =
 
 export type MatchTransportConnection = {
   isJoined(): boolean;
+  observeView(view: ApiLobbyPayload | ApiSidePayload): void;
   send(type: string, payload: unknown): boolean;
   submitAction(
     payload: MatchActionSubmission,
@@ -83,12 +85,15 @@ export function openMatchConnection(
     options.setActionPending(false);
   };
   const releaseAcceptedAction = () => {
+    // A UI submission has a fresh idempotency key and is never rebased here.
+    // applySubmittedAction checks its exact matchVersion under the match lock
+    // on first acceptance and advances it. A higher accepted matchVersion is
+    // therefore after the action, even when undo has lowered stateVersion again.
     if (
       pendingAction?.stateVersionAfter !== undefined &&
       latestState &&
       latestState.matchVersion >
-        pendingAction.submission.clientKnownMatchVersion &&
-      latestState.playerView.stateVersion >= pendingAction.stateVersionAfter
+        pendingAction.submission.clientKnownMatchVersion
     )
       clearPendingAction();
   };
@@ -131,6 +136,30 @@ export function openMatchConnection(
       }, 10_000),
     };
     sendFullStateRequest();
+  };
+  const acceptSnapshot = (view: ApiLobbyPayload | ApiSidePayload) => {
+    if (disposed || !matchesSession(view)) return false;
+    if (resync && view.matchVersion < resync.newestVersion) {
+      if (resync.requestedVersion < resync.newestVersion) {
+        resync.requestedVersion = resync.newestVersion;
+        sendFullStateRequest();
+      }
+      return false;
+    }
+    if (
+      latestMatchVersion !== undefined &&
+      view.matchVersion < latestMatchVersion
+    )
+      return false;
+    latestMatchVersion = view.matchVersion;
+    latestState = "playerView" in view ? view : undefined;
+    if (resync) {
+      clearTimeout(resync.timer);
+      resync = undefined;
+      if (joined) options.setConnection("online");
+    }
+    if (latestState) releaseAcceptedAction();
+    return true;
   };
   joinTimer = setTimeout(() => {
     if (!disposed && !joined)
@@ -204,28 +233,7 @@ export function openMatchConnection(
       return;
     }
     if (message.type === "state_update" || message.type === "lobby_update") {
-      if (!matchesSession(message.payload)) return;
-      if (resync && message.payload.matchVersion < resync.newestVersion) {
-        if (resync.requestedVersion < resync.newestVersion) {
-          resync.requestedVersion = resync.newestVersion;
-          sendFullStateRequest();
-        }
-        return;
-      }
-      if (
-        latestMatchVersion !== undefined &&
-        message.payload.matchVersion < latestMatchVersion
-      )
-        return;
-      latestMatchVersion = message.payload.matchVersion;
-      latestState =
-        message.type === "state_update" ? message.payload : undefined;
-      if (resync) {
-        clearTimeout(resync.timer);
-        resync = undefined;
-        if (joined) options.setConnection("online");
-      }
-      if (message.type === "state_update") releaseAcceptedAction();
+      if (!acceptSnapshot(message.payload)) return;
     }
     if (
       message.type === "action_receipt" &&
@@ -270,6 +278,7 @@ export function openMatchConnection(
   };
   return {
     isJoined,
+    observeView: acceptSnapshot,
     send,
     submitAction(submission, onAccepted) {
       if (

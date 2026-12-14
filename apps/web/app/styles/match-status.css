@@ -1,0 +1,86 @@
+.simulationResult {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--section-bg);
+}
+
+.startFeedback {
+  margin: 0;
+}
+
+.hashLine {
+  overflow-wrap: anywhere;
+}
+
+.matchStrip {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--match-strip-bg);
+  font-size: 12px;
+  overflow: hidden;
+}
+
+.matchStrip span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.matchStrip.matchDetailsStrip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding-block: 7px;
+  overflow: visible;
+}
+
+.matchDetailsFields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  margin: 0;
+}
+
+.matchDetailsFields > div {
+  flex: 0 0 auto;
+  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+
+.matchDetailsFields dt {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.matchDetailsFields dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.matchStripNotice {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.matchNotice {
+  padding: 7px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  background: var(--match-strip-bg);
+  font-size: 13px;
+}

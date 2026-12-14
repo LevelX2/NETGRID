@@ -5,7 +5,7 @@ import { useContext, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 
-import { shouldActivateChronicleCardTouchDoubleTap } from "../../app/chronicleInteraction";
+import { shouldActivateChronicleCardTouchDoubleTap } from "./chronicle-interaction";
 import { CardImage } from "../cards/card-image-service";
 import {
   HardwareImageOverlay,

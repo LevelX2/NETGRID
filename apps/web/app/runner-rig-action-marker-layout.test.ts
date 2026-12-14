@@ -1,10 +1,7 @@
-import { readFileSync } from "node:fs";
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { describe, expect, it } from "vitest";
 
-const globalsCss = readFileSync(
-  new URL("./globals.css", import.meta.url),
-  "utf8",
-);
+const globalsCss = readStylesheet(new URL("./globals.css", import.meta.url));
 
 describe("runner rig action marker layout", () => {
   it("keeps card slots aligned to their cards when another rig group is taller", () => {
@@ -16,7 +13,9 @@ describe("runner rig action marker layout", () => {
 });
 
 function cssRule(css: string, selector: string): string {
-  const start = css.indexOf(`${selector} {`);
+  // Match the unconditional rule; imported responsive rules may precede it.
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const start = css.search(new RegExp(`^${escaped} \\{`, "m"));
   if (start < 0) throw new Error(`CSS-Regel ${selector} fehlt.`);
   const end = css.indexOf("}", start);
   if (end < 0) throw new Error(`CSS-Regel ${selector} ist unvollständig.`);

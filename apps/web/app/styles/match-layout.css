@@ -1,0 +1,477 @@
+.matchStrip {
+  background: var(--match-strip-bg);
+  color: var(--match-strip-text);
+}
+
+.matchResourceStrip {
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel), var(--bg) 8%);
+  box-shadow: 0 10px 18px rgb(0 0 0 / 0.18);
+}
+
+.app.resourceStripVisible .matchResourceStrip {
+  display: grid;
+}
+
+.resourceStripSide,
+.resourceStripTurn,
+.resourceStripMetric {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.resourceStripSide {
+  gap: 7px;
+  padding: 4px 7px;
+  border: 1px solid
+    color-mix(in srgb, var(--side-status-accent, var(--line)), var(--line) 52%);
+  border-radius: 6px;
+  background: color-mix(
+    in srgb,
+    var(--side-status-accent, var(--section-bg)),
+    var(--section-bg) 86%
+  );
+}
+
+.resourceStripSide.side-corp,
+.resourceStripTurn.side-corp {
+  --side-status-accent: var(--corp-status-accent);
+}
+
+.resourceStripSide.side-runner,
+.resourceStripTurn.side-runner {
+  --side-status-accent: var(--chronicle-run);
+}
+
+.resourceStripSide:last-child {
+  justify-content: flex-end;
+}
+
+.resourceStripSideLabel {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resourceStripMetric {
+  flex: 0 0 auto;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.resourceStripMetric svg {
+  color: var(--agenda);
+}
+
+.resourceStripMetric.quiet {
+  color: var(--muted);
+}
+
+.resourceStripTurn {
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid
+    color-mix(in srgb, var(--side-status-accent, var(--line)), var(--line) 42%);
+  border-radius: 6px;
+  background: color-mix(
+    in srgb,
+    var(--side-status-accent, var(--section-bg)),
+    var(--section-bg) 80%
+  );
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.resourceStripTurnLabel {
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.resourceStripTurn strong,
+.resourceStripMetric strong {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.resourceStripTurn .actionSlotsInline {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.resourceStripTurn .actionSlots {
+  min-height: 13px;
+  gap: 3px;
+}
+
+.resourceStripTurn .actionSlot {
+  width: 11px;
+  height: 11px;
+}
+
+.main {
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) minmax(
+      290px,
+      360px
+    );
+  align-items: start;
+}
+
+.main.rightRailCollapsed {
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+}
+
+.main.rightRailCollapsed .rightRail {
+  display: none;
+}
+
+@media (min-width: 1181px) {
+  .main.chronicle-wide {
+    --chronicle-width: 360px;
+  }
+  .main.chronicle-medium {
+    --chronicle-width: 300px;
+  }
+  .main.chronicle-narrow {
+    --chronicle-width: 240px;
+  }
+  .main.chronicle-wide,
+  .main.chronicle-medium,
+  .main.chronicle-narrow {
+    grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) var(
+        --chronicle-width
+      );
+  }
+}
+
+:root[data-theme="white"] .chronicleEntry {
+  background: color-mix(
+    in srgb,
+    var(--panel) 88%,
+    var(--chronicle-surface-accent)
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--line) 80%,
+    var(--chronicle-surface-accent)
+  );
+}
+
+:root[data-theme="white"] .runnerRigStrip {
+  background: var(--board-runner-zone-bg);
+}
+
+.sidePanel,
+.rightRail {
+  position: sticky;
+  top: 12px;
+}
+
+@media (min-width: 1181px) {
+  .activeMatch .main[data-testid="active-game"] {
+    --rail-top: calc(var(--match-chrome-bottom) + 10px);
+    --rail-height: calc(
+      100dvh - var(--rail-top) - var(--match-footer-height, 0px) - 10px
+    );
+  }
+  .activeMatch .main > :is(.sidePanel, .rightRail) {
+    top: var(--rail-top);
+  }
+}
+
+@media (min-width: 1181px) and (min-height: 640px) {
+  .activeMatch .main:not(.rightRailCollapsed) > .rightRail {
+    --preview-height: max(86px, calc(var(--rail-height) - 320px));
+    display: flex;
+    flex-direction: column;
+    max-height: var(--rail-height);
+  }
+  .activeMatch .rightRail > .section {
+    flex: none;
+  }
+  .activeMatch .rightRail .previewModeShell {
+    max-height: var(--preview-height);
+    overflow: auto;
+  }
+  .activeMatch .rightRail .previewModeShell .card.withImage {
+    min-height: 0;
+    width: min(100%, calc(var(--preview-height) * 0.7));
+    justify-self: center;
+    margin-inline: auto;
+  }
+  .activeMatch .rightRail .chroniclePanel:not(.collapsed) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  .activeMatch .rightRail .chroniclePanel .sectionTitleLine {
+    flex: none;
+  }
+  .activeMatch .rightRail .chronicleList {
+    min-height: 0;
+    max-height: none;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: auto;
+    scrollbar-color: color-mix(in srgb, var(--text) 58%, var(--panel))
+      var(--panel-soft);
+    padding-right: 4px;
+  }
+}
+
+.sidePanel {
+  z-index: 12;
+}
+
+.sidePanel.panel {
+  overflow: visible;
+}
+
+.sidePanelInfo,
+.actionDock {
+  display: contents;
+}
+
+@media (min-width: 1181px) {
+  .activeMatch .main > .sidePanel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: calc(var(--rail-height) - var(--hand-overlap-height, 0px));
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .sidePanelInfo:not(:empty),
+  .actionDock:not(:empty) {
+    display: block;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+  }
+
+  .actionDock {
+    margin-top: auto;
+  }
+
+  .sidePanelInfo:has(+ .actionDock:not(:empty)) {
+    flex-shrink: 0;
+    max-height: 48%;
+  }
+}
+
+/* Joined sections share the sidebar frame; highlights stay inside it. */
+:is(.sidePanel, .sidePanelInfo, .actionDock) > .section {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+:is(.sidePanel, .sidePanelInfo, .actionDock) > .section:first-child {
+  border-top-left-radius: 7px;
+  border-top-right-radius: 7px;
+}
+
+:is(.sidePanel, .sidePanelInfo, .actionDock) > .section:last-child {
+  border-bottom: 0;
+  border-bottom-left-radius: 7px;
+  border-bottom-right-radius: 7px;
+}
+
+:is(.sidePanel, .sidePanelInfo) > .sideStatusPanel {
+  box-shadow: inset 4px 0 0 var(--side-status-accent);
+}
+
+:is(.sidePanel, .sidePanelInfo) > .sideStatusPanel.turnActive {
+  outline: none;
+  box-shadow: inset 6px 0 0 var(--side-status-accent);
+}
+
+:is(.sidePanel, .sidePanelInfo, .actionDock) > .section.cueHighlight {
+  outline: none;
+  box-shadow: inset 4px 0 0 color-mix(in srgb, var(--cue), transparent 15%);
+  animation: none;
+}
+
+.boardPanel {
+  display: grid;
+  gap: 12px;
+}
+
+.clockCluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.matchClockStrip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1 1 220px;
+  gap: 6px 10px;
+  min-height: 34px;
+  min-width: min(100%, 220px);
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel), var(--chronicle-system) 9%);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.matchClockStrip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.matchClockStrip strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.matchClockStrip small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.matchClockIcon {
+  color: var(--chronicle-system);
+}
+
+.playerClockStrip {
+  display: contents;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.playerClockSide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1 1 220px;
+  min-width: min(100%, 160px);
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-soft);
+  white-space: nowrap;
+}
+
+.playerClockSide.runner {
+  border-color: color-mix(in srgb, var(--runner-zone-accent), var(--line) 15%);
+  background: color-mix(in srgb, var(--runner-zone-accent), transparent 90%);
+}
+
+.playerClockSide.corp {
+  border-color: color-mix(in srgb, var(--corp-status-accent), var(--line) 15%);
+  background: color-mix(in srgb, var(--corp-status-accent), transparent 90%);
+}
+
+.playerClockSide strong {
+  color: var(--text);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.playerClockValue {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 850;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.playerClockSide.runner.active {
+  border-color: var(--runner-zone-accent);
+  background: color-mix(in srgb, var(--runner-zone-accent), transparent 84%);
+}
+
+.playerClockSide.corp.active {
+  border-color: var(--corp-status-accent);
+  background: color-mix(in srgb, var(--corp-status-accent), transparent 84%);
+}
+
+.playerClockStrip.charging .playerClockSide.active,
+.playerClockStrip.critical .playerClockSide.active,
+.playerClockStrip.expired .playerClockSide.active {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger), transparent 35%);
+}
+
+.playerClockStrip.critical .playerClockSide.active,
+.playerClockStrip.expired .playerClockSide.active {
+  color: var(--danger);
+}
+
+.playerClockStrip.countUp .playerClockSide.active {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent), transparent 45%);
+}
+
+.playerClockStrip small {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.boardHeader {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--board-bg);
+}
+
+.boardHeader.corp .eyebrow {
+  color: var(--corp);
+}
+
+.zoneCounts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.zoneCounts span {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--zone-chip-bg);
+  color: var(--muted);
+  font-size: 12px;
+}

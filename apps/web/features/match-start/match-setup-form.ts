@@ -1,0 +1,44 @@
+import { DEFAULT_RULES_FORMAT } from "@netgrid/shared";
+import {
+  DEFAULT_CORP_SNAPSHOT_ID,
+  DEFAULT_RUNNER_SNAPSHOT_ID,
+} from "../decks/deck-match-filters";
+import type { MatchStartStorageSettings } from "./match-start-storage";
+
+/** A partial guest record never inherits fields from the previously active account. */
+export function guestMatchSetupSettings(
+  stored: Partial<MatchStartStorageSettings> | null,
+): MatchStartStorageSettings {
+  return {
+    mode: "host",
+    playMode: "human_vs_human",
+    humanSideSelection: "random",
+    humanAiSideSelection: "random",
+    matchFormat: "rules_match",
+    rulesFormatId: DEFAULT_RULES_FORMAT,
+    seriesGamesPlanned: 2,
+    matchCardPool: "originalset",
+    traceRulesProfile: "modern_open",
+    runnerDifficulty: "normal",
+    corpDifficulty: "normal",
+    aiDeckPolicy: "selected",
+    testSetupMode: false,
+    countdownSeconds: 3,
+    playerClockMode: "none",
+    playerClockMinutes: 10,
+    playerClockGraceSeconds: 10,
+    runnerDeckSource: "snapshot",
+    corpDeckSource: "snapshot",
+    participantBRunnerDeckSource: "snapshot",
+    participantBCorpDeckSource: "snapshot",
+    selectedRunnerSnapshotId: DEFAULT_RUNNER_SNAPSHOT_ID,
+    selectedCorpSnapshotId: DEFAULT_CORP_SNAPSHOT_ID,
+    selectedParticipantBRunnerSnapshotId: DEFAULT_RUNNER_SNAPSHOT_ID,
+    selectedParticipantBCorpSnapshotId: DEFAULT_CORP_SNAPSHOT_ID,
+    selectedRunnerLocalDeckId: "",
+    selectedCorpLocalDeckId: "",
+    selectedParticipantBRunnerLocalDeckId: "",
+    selectedParticipantBCorpLocalDeckId: "",
+    ...stored,
+  };
+}

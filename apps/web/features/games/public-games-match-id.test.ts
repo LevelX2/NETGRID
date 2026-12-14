@@ -1,3 +1,4 @@
+import { readStylesheet } from "../../test-utils/read-stylesheet";
 import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
@@ -6,9 +7,8 @@ const panelSource = readFileSync(
   new URL("./PublicGamesPanel.tsx", import.meta.url),
   "utf8",
 );
-const globalStyles = readFileSync(
+const globalStyles = readStylesheet(
   new URL("../../app/globals.css", import.meta.url),
-  "utf8",
 );
 
 describe("public games match ID contract", () => {

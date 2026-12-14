@@ -5,9 +5,10 @@ import {
   type StandardDeckGuideEntry,
 } from "@netgrid/decks";
 import { BookOpen, Eye, X } from "lucide-react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
+import { useModalFocus } from "../app-shell/useModalFocus";
 
 export function StandardDeckGuideDialog({
   deckName,
@@ -25,16 +26,9 @@ export function StandardDeckGuideDialog({
   const resolvedGuide = resolveStandardDeckGuideContent(guide, useLocale());
   const content = resolvedGuide.content;
   const titleId = useId();
+  const dialogRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    closeButtonRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onDismiss();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onDismiss]);
+  useModalFocus({ dialogRef, initialFocusRef: closeButtonRef, onDismiss });
 
   return (
     <div
@@ -46,11 +40,17 @@ export function StandardDeckGuideDialog({
     >
       <button
         className="standardDeckGuideBackdrop"
+        tabIndex={-1}
         type="button"
         aria-label={t("close")}
         onClick={onDismiss}
       />
-      <section className="standardDeckGuidePanel" lang={resolvedGuide.locale}>
+      <section
+        ref={dialogRef}
+        className="standardDeckGuidePanel"
+        lang={resolvedGuide.locale}
+        tabIndex={-1}
+      >
         <header className="standardDeckGuideHeader">
           <div>
             <span className="eyebrow">
