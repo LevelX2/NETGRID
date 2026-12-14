@@ -5,7 +5,6 @@ import {
   catalogSetDetailLabel,
   catalogRarityLabel,
   catalogSetFilterOptions,
-  catalogSetKeyForCard,
   catalogProductSetKeyForCard,
   catalogSetShortLabelForSetId,
   filterCatalogCardsByBlockStatus,
@@ -13,16 +12,15 @@ import {
   filterCatalogCardsBySetId,
   filterCatalogCardsByProductSets,
   filterCatalogCardsByRarity,
-  filterCatalogCardsBySet,
   filterCatalogCardsByType,
   nextCatalogSelection,
   summarizeCatalogBlockStatusFilters,
   summarizeCatalogAiHintFilters,
   summarizeCatalogRarityFilters,
   summarizeCatalogProductSets,
-  summarizeCatalogSetFilters,
   type CatalogAiHintFilterKey,
   type CatalogBlockStatusFilterKey,
+  type CatalogProductSetSelection,
   type CatalogTypeFilterState,
 } from "./catalog-ui";
 
@@ -111,39 +109,7 @@ describe("catalog UI filtering", () => {
     ).toBe(9155);
   });
 
-  it("separates original cards from local test cards in the deck editor source filter", () => {
-    const cards = [
-      { catalogCardId: 9157, setId: "onr-v1-limited-private-local" },
-      { catalogCardId: 9158, setId: "originalset-v1" },
-      { catalogCardId: 9159, setId: "testset-v1" },
-      { catalogCardId: 9160, setId: "mvp-0.8-demo" },
-      { catalogCardId: 9188, setId: "proteus-v1" },
-      { catalogCardId: 9162, setId: "future-private-set" },
-    ];
-
-    expect(catalogSetKeyForCard(cards[0]!)).toBe("original");
-    expect(catalogSetKeyForCard(cards[1]!)).toBe("original");
-    expect(catalogSetKeyForCard(cards[2]!)).toBe("test");
-    expect(catalogSetKeyForCard(cards[3]!)).toBe("test");
-    expect(catalogSetKeyForCard(cards[4]!)).toBe("other");
-    expect(catalogSetKeyForCard(cards[5]!)).toBe("other");
-    expect(
-      filterCatalogCardsBySet(cards, "original").map(
-        (card) => card.catalogCardId,
-      ),
-    ).toEqual([9157, 9158]);
-    expect(
-      filterCatalogCardsBySet(cards, "test").map((card) => card.catalogCardId),
-    ).toEqual([9159, 9160]);
-    expect(summarizeCatalogSetFilters(cards)).toEqual({
-      all: 6,
-      original: 2,
-      test: 2,
-      other: 2,
-    });
-  });
-
-  it("keeps originalset filtering composable with search and type filters", () => {
+  it("keeps product set selection composable with search and type filters", () => {
     const cards = [
       {
         catalogCardId: 9163,
@@ -162,20 +128,31 @@ describe("catalog UI filtering", () => {
       {
         catalogCardId: 9165,
         title: "Original Test Ice",
-        setId: "testset-v1",
+        setId: "testset",
         type: "ice",
         subtypes: [],
       },
       {
         catalogCardId: 9166,
         title: "Original Proteus Ice",
-        setId: "proteus-v1",
+        setId: "proteus",
+        type: "ice",
+        subtypes: [],
+      },
+      {
+        catalogCardId: 9167,
+        title: "Different Ice",
+        setId: "originalset-v1",
         type: "ice",
         subtypes: [],
       },
     ];
     const onlyIce = { ...noTypes, ice: true };
-    const originalCards = filterCatalogCardsBySet(cards, "original");
+    const selection: CatalogProductSetSelection = {
+      "originalset-v1": true,
+      proteus: false,
+    };
+    const originalCards = filterCatalogCardsByProductSets(cards, selection);
     const searchedCards = originalCards.filter((card) =>
       card.title.toLowerCase().includes("original"),
     );

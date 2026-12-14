@@ -5,11 +5,13 @@ import generatedArtifact from "../../../data/ai/card-spec-ai-hints-generated.jso
 import reviewedGolden from "./test-fixtures/testset-card-spec-ai-hints-reviewed-v1.json";
 import { deriveCardSpecAiHint } from "./card-spec-ai-hint-compiler";
 
+// Closed reviewed reference: 34 active Testset cards and 2 System identities.
+// Additional cards do not change this reviewed scope.
 const reviewedIds = new Set(
   reviewedGolden.cards.map((record) => record.cardId),
 );
 
-describe("Testset CardSpec AI hint reviewed semantic golden", () => {
+describe("Internal CardSpec AI hint reviewed semantic golden", () => {
   it("binds the reviewed dispositions to the exact migration report", () => {
     expect(reviewedGolden.schemaVersion).toBe(
       "testset-card-spec-ai-hint-reviewed-golden-v1",
@@ -29,7 +31,7 @@ describe("Testset CardSpec AI hint reviewed semantic golden", () => {
     });
   });
 
-  it("pins all 36 full hint objects and their explicit absences", () => {
+  it("pins all 34 active Testset and 2 System hint objects and their explicit absences", () => {
     const compiled = listPlanningCardsWithFacts()
       .filter((entry) => reviewedIds.has(entry.facts.id))
       .map((entry) => ({

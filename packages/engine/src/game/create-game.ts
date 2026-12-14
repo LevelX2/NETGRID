@@ -8,7 +8,6 @@ import {
   RULES_FORMAT_REVISION,
   isRulesFormatId,
   DEFAULT_TRACE_RULES_PROFILE,
-  DEMO_DECKS,
   ORIGINALSET_DEFAULT_DECKS,
   type CardDefinition,
   type CardDefinitionId,
@@ -35,15 +34,8 @@ export function createGame(config: CreateGameConfig = {}): GameState {
   const random = { counter: 0, records: [] as GameState["randomDrawRecords"] };
   const instances: Record<CardInstanceId, CardInstance> = {};
   const runnerDeckDefinition =
-    config.runnerDeck ??
-    (config.runnerDeckId
-      ? DEMO_DECKS[config.runnerDeckId]
-      : ORIGINALSET_DEFAULT_DECKS.runner);
-  const corpDeckDefinition =
-    config.corpDeck ??
-    (config.corpDeckId
-      ? DEMO_DECKS[config.corpDeckId]
-      : ORIGINALSET_DEFAULT_DECKS.corp);
+    config.runnerDeck ?? ORIGINALSET_DEFAULT_DECKS.runner;
+  const corpDeckDefinition = config.corpDeck ?? ORIGINALSET_DEFAULT_DECKS.corp;
   const cardPoolVersion = cardPoolVersionForDecks(
     runnerDeckDefinition,
     corpDeckDefinition,
