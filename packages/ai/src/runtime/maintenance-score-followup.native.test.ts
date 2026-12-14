@@ -14,8 +14,8 @@ import { buildAiDecisionInputDto } from "../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { assessBestFundedCorpScoreProtection } from "./corp-funded-score-protection";
-import { createMaintenanceScoreFollowupCorpState } from "./maintenance-score-followup-corp.test-support";
-import { createMaintenanceScoreFollowupRunnerState } from "./maintenance-score-followup-runner.test-support";
+import { createMaintenanceScoreFollowupCorpState } from "../test-fixtures/maintenance-score-followup-corp.test-support";
+import { createMaintenanceScoreFollowupRunnerState } from "../test-fixtures/maintenance-score-followup-runner.test-support";
 
 type Scenario = {
   id: string;
