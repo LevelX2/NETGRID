@@ -11,7 +11,12 @@ export function resolvedChoiceDetail({
   t,
 }: EventDetailContext): ChronicleDetail | undefined {
   const summary = event.choiceSummary;
-  if (!summary || summary.kind === "overload" || summary.kind === "inspection")
+  if (
+    !summary ||
+    summary.kind === "overload" ||
+    summary.kind === "inspection" ||
+    summary.kind === "normalAdvance"
+  )
     return;
   const title = (id: unknown) => {
     const name =
