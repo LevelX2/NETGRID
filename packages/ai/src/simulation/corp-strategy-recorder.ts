@@ -234,6 +234,23 @@ function completeFrame(
           : ["P0", "P1", "P2", "P3"].includes(comparison.winner.priority)
             ? "priority"
             : "plan";
+  const trial = domain.search.projectTrial;
+  if (trial) {
+    const link = trial.selected === "finance" ? trial.finance : trial.install;
+    const winner = comparison.winner;
+    if (
+      kind !== "plan" ||
+      trial.index !== index ||
+      trial.version !== before.stateVersion ||
+      link.action !== window.actionId ||
+      link.candidate !== winner.candidate ||
+      link.root !== winner.rootPlan ||
+      link.need !== winner.need ||
+      window.resolution.stepId !== winner.step ||
+      window.resolution.planId !== winner.plan
+    )
+      throw Error("corp_project:execution");
+  }
   const planOffers = corpPlanOffers(domain, before.stateVersion, index);
   return { ...base, kind, domain, planOffers, allocationRequests, comparison };
 }

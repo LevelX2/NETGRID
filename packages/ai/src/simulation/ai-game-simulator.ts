@@ -269,6 +269,7 @@ export function createAiGameSimulator(
       corpStrategyAdvice,
       corpStrategyCapture,
       corpOrderTrial,
+      corpProjectTrial,
       ...config
     } = settings;
     if (
@@ -280,6 +281,18 @@ export function createAiGameSimulator(
         !["reference", "deadline"].includes(corpOrderTrial.mode))
     )
       throw Error("corp_order:config");
+    if (
+      corpProjectTrial &&
+      (!corpStrategyCapture ||
+        corpOrderTrial ||
+        !Number.isSafeInteger(corpProjectTrial.actionIndex) ||
+        corpProjectTrial.actionIndex < 0 ||
+        corpProjectTrial.actionIndex >= (config.maxActions ?? 120) ||
+        !["reference", "finance", "install", "budget"].includes(
+          corpProjectTrial.mode,
+        ))
+    )
+      throw Error("corp_project:config");
     if (corpStrategyAdvice !== undefined && !corpStrategyCapture)
       throw Error("corp_offers:advice_without_capture");
     if (corpStrategyCapture && (agendaCapture || corpDeckPreparationCapture))
@@ -422,6 +435,20 @@ export function createAiGameSimulator(
         side === "corp" ? agendaStudy?.before(input) : undefined;
       if (strategy && ranking)
         strategy.beforeChoice(input, ranking, measurement);
+      const projectTrial =
+        corpProjectTrial?.actionIndex === index
+          ? {
+              index,
+              version: input.playerView.stateVersion,
+              decisionId: input.decisionId,
+              mode: corpProjectTrial.mode,
+            }
+          : undefined;
+      if (
+        projectTrial &&
+        (!measurement || side !== "corp" || !measurement.probe.strategy)
+      )
+        throw Error("corp_project:main_window");
       let corpProtectionOrder;
       if (corpOrderTrial?.actionIndex === index) {
         if (!ranking?.before || !measurement || !preparation || side !== "corp")
@@ -457,12 +484,14 @@ export function createAiGameSimulator(
               ...config.aiDecisionRuntimeOptions,
               ...simulationEngineRuntimeOptions(state),
               ...(measurement ? { corpAgendaProbe: measurement.probe } : {}),
+              ...(projectTrial ? { corpProjectTrial: projectTrial } : {}),
               ...(corpProtectionOrder ? { corpProtectionOrder } : {}),
             },
           },
           simulationRng,
         );
       } catch (error) {
+        if (projectTrial) throw error;
         const failure = classifySimulationRuntimeFailure(error, {
           side,
           stateVersion: state.stateVersion,
@@ -472,6 +501,12 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      if (
+        projectTrial &&
+        (decision.selectionKind !== "direct" ||
+          !measurement?.probe.strategy?.search?.projectTrial)
+      )
+        throw Error("corp_project:protected_execution");
       const randomizedResult = applySimulationEngineSelection(
         state,
         decision,
@@ -793,6 +828,8 @@ export function createAiGameSimulator(
         isHoldoutSeed(seed, SOAK_SEEDS.holdoutSeeds),
       ),
     };
+    if (corpProjectTrial && !actionSequence[corpProjectTrial.actionIndex])
+      throw Error("corp_project:unreached_window");
     if (corpOrderTrial && !actionSequence[corpOrderTrial.actionIndex])
       throw Error("corp_order:unreached_window");
     if (positions) {
