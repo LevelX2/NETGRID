@@ -1881,6 +1881,18 @@ export function toRunnerTurnFromCorpMain(state: GameState): GameState {
   return next;
 }
 
+export function toCorpTurnFromRunnerMain(state: GameState): GameState {
+  let next = apply(state, "runner", (action) => action.type === "end_turn");
+  while (next.pendingChoice?.source === "discard_phase") {
+    next = applyChoice(
+      next,
+      next.pendingChoice.side,
+      String(next.pendingChoice.options[0]!.id),
+    );
+  }
+  return apply(next, "corp", (action) => action.type === "mandatory_draw");
+}
+
 export function sourceDefinition(
   state: GameState,
   action: LegalAction,

@@ -123,6 +123,7 @@ import {
   applyChoices,
   mustAction,
   toRunnerTurn,
+  toCorpTurnFromRunnerMain,
   toRunnerTurnFromCorpMain,
   sourceDefinition,
   agendaPoints,
@@ -311,10 +312,7 @@ describe("V1.2.2 Special Zones, Ownership and Control", () => {
       MECHANIC_SMOKE_GAMES.traceTags("v122-host-control-trash"),
     );
     const resourceId = installRunnerResourceForTest(state, 366);
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.corp.clicks = 3;
+    state = toCorpTurnFromRunnerMain(state);
     state.corp.credits = 5;
     state.runner.tags = 1;
     const hostedId = installRunnerProgramForTest(state, 591);

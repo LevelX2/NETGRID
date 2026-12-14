@@ -1596,7 +1596,7 @@ describe("CardImplementation definition descriptors", () => {
       kind: "x_strength",
       capabilityKey: "variable_rez_x",
       addressability: ["plan", "choice", "quote", "debug"],
-      label: "X für Rezzen wählen",
+      label: "Choose X for rez",
       additionalCostPerValue: 1,
       minValue: 0,
       maxValue: 6,
@@ -1726,7 +1726,7 @@ describe("CardImplementation definition descriptors", () => {
       expect.objectContaining({
         kind: "activated",
         timing: "runner_main",
-        label: "2 Credits nehmen",
+        label: "Gain 2 credits",
         costs: [{ kind: "action", amount: 1 }],
         effects: [
           expect.objectContaining({

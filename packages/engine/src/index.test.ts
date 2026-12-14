@@ -128,6 +128,7 @@ import {
   mustAction,
   toRunnerTurn,
   toRunnerTurnFromCorpMain,
+  toCorpTurnFromRunnerMain,
   sourceDefinition,
   agendaPoints,
   cardCounterAmount,
@@ -1297,6 +1298,11 @@ describe("Proteus PRO009 Runner Icebreaker Choice/Modifier Suite", () => {
       brokenSubroutineIndexes: [],
       resolvedSubroutineIndexes: [],
       successful: false,
+      breakerState: {
+        strengthModifiersByBreakerInstanceId: {},
+        brokenSubroutineCountByBreakerInstanceId: {},
+        pendingFreeBreaks: [],
+      },
     };
     state.timingPoint = "run.encounter_ice";
     state.activeSide = "runner";
@@ -4081,10 +4087,7 @@ describe("MVP 0.4 controlled card pool and tags", () => {
     let runnerView = getPlayerView(state, "runner");
     expect(JSON.stringify(runnerView)).not.toContain("Simple Upgrade");
 
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.corp.clicks = 1;
+    state = toCorpTurnFromRunnerMain(state);
     state = apply(
       state,
       "corp",

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toRunnerTurnFromCorpMain } from "../../test-fixtures/mechanic-smoke-fixtures";
+import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { getPlayerView, hashState } from "../../index";
 import {
   CARD,
@@ -74,6 +75,7 @@ describe("local first unsuccessful-run income", () => {
   });
   it("never pays retroactively after a missed first event and keeps unrezzed sources private", () => {
     const f = fixture(1, false);
+    const rezCost = CARD_DEFINITIONS_BY_ID[CARD]!.rezCost!;
     const before = f.state.corp.credits;
     let state = run(f.state);
     expect(state.corp.credits).toBe(before);
@@ -82,10 +84,10 @@ describe("local first unsuccessful-run income", () => {
     ).not.toContain("Anika");
     state = rez(state, f.sources[0]!);
     state = run(state);
-    expect(state.corp.credits).toBe(before - 2);
+    expect(state.corp.credits).toBe(before - rezCost);
     state = nextRunnerTurn(endRunnerTurn(state));
     state = run(state);
-    expect(state.corp.credits).toBe(before); // paid 2, earned 2 next turn
+    expect(state.corp.credits).toBe(before - rezCost + 2);
   });
   it("resolves each copy through Investment Firm exactly once and restores the runner", () => {
     const f = fixture(2, true, true);

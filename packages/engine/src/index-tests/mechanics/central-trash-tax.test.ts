@@ -18,8 +18,11 @@ import {
   accessNext,
   apply,
   SOURCE,
+  TARGET,
 } from "../../test-fixtures/central-trash-tax";
 import type { GameState } from "@netgrid/shared";
+
+const targetBase = CARD_DEFINITIONS_BY_ID[TARGET]!.trashCost!;
 
 const quote = (state: GameState, id: string) => {
   const d = CARD_DEFINITIONS_BY_ID[state.cardInstances[id]!.definitionId]!;
@@ -39,7 +42,7 @@ describe("stored and installed fort trash-cost modifiers", () => {
       let state = f.state;
       const source = f.sources[0]!;
       expect(quote(state, source).totalCost).toBe(4);
-      expect(quote(state, f.target).totalCost).toBe(5);
+      expect(quote(state, f.target).totalCost).toBe(targetBase + 2);
       expect(getPlayerView(state, "runner").opponent).not.toHaveProperty(
         "gripOrHq",
       );
@@ -55,7 +58,7 @@ describe("stored and installed fort trash-cost modifiers", () => {
       state = apply(state, "runner", (a) => a.actionId === action.actionId);
       expect(state.runner.credits).toBe(cash - 4);
       expect(state.run?.trashCostModifierSnapshots).toHaveLength(2);
-      expect(quote(state, f.target).totalCost).toBe(5);
+      expect(quote(state, f.target).totalCost).toBe(targetBase + 2);
       const stale = applyAction(state, {
         matchId: state.matchId,
         side: "runner",
@@ -69,10 +72,10 @@ describe("stored and installed fort trash-cost modifiers", () => {
         getLegalActions(state, "runner").find(
           (a) => a.type === "trash_accessed_card",
         )?.costs,
-      ).toEqual([{ credits: 5 }]);
+      ).toEqual([{ credits: targetBase + 2 }]);
       state = apply(state, "runner", (a) => a.type === "decline_trash");
       expect(state.run).toBeUndefined();
-      expect(quote(state, f.target).totalCost).toBe(3);
+      expect(quote(state, f.target).totalCost).toBe(targetBase);
       const events = state.eventLog.map((e) =>
         toPublicEventForSide(e, "runner"),
       );
@@ -95,7 +98,7 @@ describe("stored and installed fort trash-cost modifiers", () => {
         getLegalActions(state, "runner").find(
           (a) => a.type === "trash_accessed_card",
         )?.costs,
-      ).toEqual([{ credits: 3 }]);
+      ).toEqual([{ credits: targetBase }]);
       state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
       replay(f.initial, state);
     },
@@ -103,16 +106,16 @@ describe("stored and installed fort trash-cost modifiers", () => {
   it("adds copies once each and preserves only active surviving contributions after the run", () => {
     const f = prepareCentralTax("hq", { copies: 2 });
     let state = approachAccess(f.state, "hq");
-    expect(quote(state, f.target).totalCost).toBe(7);
+    expect(quote(state, f.target).totalCost).toBe(targetBase + 4);
     expect(quote(state, f.sources[0]!).totalCost).toBe(6);
     state = accessNext(state, f.sources[0]);
     state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
-    expect(quote(state, f.target).totalCost).toBe(7);
+    expect(quote(state, f.target).totalCost).toBe(targetBase + 4);
     while (state.run) {
       if (!state.run.accessedCardId) state = accessNext(state);
       state = apply(state, "runner", (a) => a.type === "decline_trash");
     }
-    expect(quote(state, f.target).totalCost).toBe(5);
+    expect(quote(state, f.target).totalCost).toBe(targetBase + 2);
     replay(f.initial, state);
   });
   it("enforces HQ/R&D installation and never exposes protected stored identities before access", () => {
@@ -135,29 +138,29 @@ describe("stored and installed fort trash-cost modifiers", () => {
   });
   it("ignores inactive sources, other forts and non-trash departures; out-of-run trash creates no later contribution", () => {
     const f = prepareCentralTax("hq", { rezzed: false });
-    expect(quote(f.state, f.target).totalCost).toBe(3);
+    expect(quote(f.state, f.target).totalCost).toBe(targetBase);
     let state = approachAccess(f.state, "hq");
     state = accessNext(state, f.sources[0]);
     state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
     expect(state.run?.trashCostModifierSnapshots).toBeUndefined();
     const active = prepareCentralTax("rd");
-    expect(quote(active.state, active.target).totalCost).toBe(5);
+    expect(quote(active.state, active.target).totalCost).toBe(targetBase + 2);
     active.state.cardInstances[active.target]!.zone = {
       side: "corp",
       zone: "hq",
     };
-    expect(quote(active.state, active.target).totalCost).toBe(3);
+    expect(quote(active.state, active.target).totalCost).toBe(targetBase);
     snapshotPersistentTrashCostModifiersForSource(
       active.state,
       active.sources[0]!,
     );
     expect(active.state.run).toBeUndefined();
     uninstallCorpInstalledCardToHq(active.state, active.sources[0]!);
-    expect(quote(active.state, active.target).totalCost).toBe(3);
+    expect(quote(active.state, active.target).totalCost).toBe(targetBase);
     const departing = prepareCentralTax();
     state = approachAccess(departing.state, "hq");
     uninstallCorpInstalledCardToHq(state, departing.sources[0]!);
     expect(state.run?.trashCostModifierSnapshots).toBeUndefined();
-    expect(quote(state, departing.target).totalCost).toBe(3);
+    expect(quote(state, departing.target).totalCost).toBe(targetBase);
   });
 });
