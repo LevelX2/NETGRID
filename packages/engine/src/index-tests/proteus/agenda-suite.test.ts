@@ -15,6 +15,8 @@ import {
   mustAction,
   sourceDefinition,
   toRunnerTurn,
+  toRunnerTurnFromCorpMain,
+  toCorpTurnFromRunnerMain,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   CURRENT_RULES_BASELINE,
@@ -255,9 +257,7 @@ function expectReplayStable(before: GameState, after: GameState): void {
 describe("Proteus PRO013 agenda suite behavior", () => {
   it("Corporate Headhunters requires a scored agenda and tag, costs one click, and reduces hand size only after successful meat damage", () => {
     let state = baseState("pro013-headhunters");
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
+    state = toCorpTurnFromRunnerMain(state);
     const sourceId = scoreCorpAgenda(
       state,
       CORPORATE_HEADHUNTERS,
@@ -287,7 +287,7 @@ describe("Proteus PRO013 agenda suite behavior", () => {
       "corp",
       (candidate) => candidate.actionId === action.actionId,
     );
-    expect(state.corp.clicks).toBe(3);
+    expect(state.corp.clicks).toBe(before.corp.clicks - 1);
     expect(state.runner.heap).toHaveLength(heapBefore + 1);
     expect(state.runner.maxHandSize).toBe(4);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
@@ -298,9 +298,7 @@ describe("Proteus PRO013 agenda suite behavior", () => {
     expectReplayStable(before, state);
 
     let prevented = baseState("pro013-headhunters-prevented");
-    prevented.activeSide = "corp";
-    prevented.phase = "corp_action_phase";
-    prevented.timingPoint = "corp_action.main";
+    prevented = toCorpTurnFromRunnerMain(prevented);
     scoreCorpAgenda(prevented, CORPORATE_HEADHUNTERS, "pro013_headhunters_2");
     prevented.runner.tags = 1;
     clearRunnerGrip(prevented);
@@ -803,9 +801,7 @@ describe("Proteus PRO013 agenda suite behavior", () => {
 
   it("Project Zurich stores source-bound overadvance credits and World Domination awards fixed points through score authority", () => {
     let zurich = baseState("pro013-zurich");
-    zurich.activeSide = "corp";
-    zurich.phase = "corp_action_phase";
-    zurich.timingPoint = "corp_action.main";
+    zurich = toCorpTurnFromRunnerMain(zurich);
     const zurichId = addCorpCard(
       zurich,
       PROJECT_ZURICH,
@@ -835,15 +831,13 @@ describe("Proteus PRO013 agenda suite behavior", () => {
       usageHint: "status_marker",
     });
     const creditsBefore = zurich.corp.credits;
-    zurich = apply(zurich, "corp", (action) => action.type === "end_turn");
+    zurich = toRunnerTurnFromCorpMain(zurich);
     zurich = apply(zurich, "runner", (action) => action.type === "end_turn");
     expect(zurich.corp.credits).toBeGreaterThanOrEqual(creditsBefore + 2);
     expectReplayStable(before, zurich);
 
     let world = baseState("pro013-world-domination");
-    world.activeSide = "corp";
-    world.phase = "corp_action_phase";
-    world.timingPoint = "corp_action.main";
+    world = toCorpTurnFromRunnerMain(world);
     const worldId = addCorpCard(
       world,
       WORLD_DOMINATION,

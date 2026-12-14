@@ -63,8 +63,8 @@ type HostInput = {
 
 function makeHost(input: HostInput = {}) {
   const definitions: Record<string, CardDefinition> = {
-    ai_cfo: definition(3460737206, "agenda", "HQ/Archives-Shuffle-Draw"),
-    retreat: definition(1235160096, "agenda", "Corporate Retreat"),
+    ai_cfo: definition(400, "agenda", "HQ/Archives-Shuffle-Draw"),
+    retreat: definition(407, "agenda", "Corporate Retreat"),
     boon: definition(404, "agenda", "Corporate Boon"),
     ...input.definitions,
   };
@@ -189,12 +189,12 @@ describe("scored agenda activated abilities", () => {
       archives: ["archives_1"] as CardInstanceId[],
       rd: ["rd_1", "rd_2"] as CardInstanceId[],
       implementations: {
-        3460737206: {
+        400: {
           kind: "shuffle_hq_archives_into_rd_then_draw",
           drawCount: 5,
           visibility: "hidden_info_barrier",
         },
-        1235160096: {
+        407: {
           kind: "scored_agenda_credit_until_install_or_rez",
           counterType: "mark",
           gainAmount: 2,
@@ -247,7 +247,7 @@ describe("scored agenda activated abilities", () => {
     const { host } = makeHost({
       legalAction: action,
       implementations: {
-        1235160096: {
+        407: {
           kind: "scored_agenda_credit_until_install_or_rez",
           counterType: "mark",
           gainAmount: 2,
@@ -275,7 +275,7 @@ describe("scored agenda activated abilities", () => {
     const { host, calls } = makeHost({
       legalAction: action,
       implementations: {
-        3460737206: {
+        400: {
           kind: "shuffle_hq_archives_into_rd_then_draw",
           drawCount: 5,
           visibility: "hidden_info_barrier",

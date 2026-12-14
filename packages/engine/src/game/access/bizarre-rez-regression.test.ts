@@ -1,86 +1,116 @@
-import type { GameState, PlayerAction } from "@netgrid/shared";
-import { readFileSync } from "node:fs";
+import type { GameState, LegalAction, Side } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
-  applyAction,
-  getLegalActions,
   getPlayerView,
   hashGameState,
   replayEvents,
   validateGameState,
 } from "../../index";
+import {
+  apply,
+  putCorpRootInRemote,
+  scoreRunnerAgendaForTest,
+  toRunnerTurn,
+  v199CardReleaseGame,
+} from "../../test-fixtures/mechanic-smoke-fixtures";
+import { passRootRezWindowBeforeAccessIfOpen } from "../../test-fixtures/index-test-helpers";
 
-function originalAccess() {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "../../test-fixtures/meta586/bizarre-unrezzed-g15-d354.json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  ) as {
-    provenance: { hash: string };
-    state: GameState;
-    commands: Pick<PlayerAction, "side" | "actionId">[];
-  };
+// Native reproduction of SP-745, originally captured in
+// test-fixtures/meta586/bizarre-unrezzed-g15-d354.json. The historical snapshot
+// and its provenance remain unchanged; current games own current turn records.
+function accessFixture() {
+  const state = toRunnerTurn(v199CardReleaseGame("bizarre-rez-regression"));
+  state.runner.credits = 20;
+  state.corp.credits = 20;
+  for (const definitionId of [415, 415, 588, 588])
+    scoreRunnerAgendaForTest(state, definitionId);
+  const sourceId = putCorpRootInRemote(state, 563);
+  const agendaId = putCorpRootInRemote(state, 588);
+  expect(getPlayerView(state, "runner").own.agendaPoints).toBe(6);
+  expect(validateGameState(state).ok).toBe(true);
+  return { state, sourceId, agendaId };
+}
+
+function act(
+  state: GameState,
+  side: Side,
+  predicate: (action: LegalAction) => boolean,
+): GameState {
+  const next = apply(state, side, predicate);
+  expect(validateGameState(next).ok).toBe(true);
+  return next;
+}
+
+function startAccess(state: GameState, rezSourceId?: string): GameState {
+  let next = act(
+    state,
+    "runner",
+    (action) =>
+      action.type === "start_run" && action.payload?.serverId === "r1",
+  );
+  if (next.timingPoint === "run.jack_out_window")
+    next = act(next, "runner", (action) => action.type === "continue_run");
+  if (rezSourceId)
+    next = act(
+      next,
+      "corp",
+      (action) =>
+        action.type === "rez_card" && action.payload?.cardId === rezSourceId,
+    );
+  next = passRootRezWindowBeforeAccessIfOpen(next);
+  expect(validateGameState(next).ok).toBe(true);
+  return next;
 }
 
 describe("Bizarre Encryption Scheme activation (SP-745)", () => {
   it.each([false, true])(
     "requires rez for activation and preserves an activated effect after trash (rezzed %s)",
     (rezzed) => {
-      const fixture = originalAccess();
-      expect(hashGameState(fixture.state)).toBe(fixture.provenance.hash);
-      const source = Object.values(fixture.state.cardInstances).find(
-        (card) => card.definitionId === 563,
-      )!;
-      expect(source.rezzed).toBe(false);
-      source.rezzed = rezzed;
-      source.faceup = rezzed;
+      const fixture = accessFixture();
       const initial = structuredClone(fixture.state);
-      const replayStart = initial.eventLog.length;
-      let state = initial;
-      for (const [index, command] of fixture.commands.entries()) {
+      let state = startAccess(
+        fixture.state,
+        rezzed ? fixture.sourceId : undefined,
+      );
+      state = act(state, "runner", (action) => action.type === "access_card");
+      expect(state.run?.accessedCardId).toBe(fixture.sourceId);
+      expect(state.run?.runDurationEffects?.length ?? 0).toBe(rezzed ? 1 : 0);
+      state = act(
+        state,
+        "runner",
+        (action) => action.type === "trash_accessed_card",
+      );
+      expect(state.corp.archives).toContain(fixture.sourceId);
+      expect(state.run?.runDurationEffects?.length ?? 0).toBe(rezzed ? 1 : 0);
+      state = act(state, "runner", (action) => action.type === "access_card");
+      expect(state.run?.accessedCardId).toBe(fixture.agendaId);
+      state = act(state, "runner", (action) => action.type === "steal_agenda");
+      if (rezzed) {
+        expect(getPlayerView(state, "runner").own.agendaPoints).toBe(6);
+        expect(state.winner).toBeNull();
+        expect(state.delayedAccessEffects).toHaveLength(1);
         expect(
-          getLegalActions(state, command.side).some(
-            (action) => action.actionId === command.actionId,
-          ),
-        ).toBe(true);
-        const result = applyAction(state, {
-          ...command,
-          matchId: state.matchId,
-          clientKnownStateVersion: state.stateVersion,
-        });
-        expect(result.ok).toBe(true);
-        if (!result.ok) throw new Error(JSON.stringify(result.error));
-        state = result.state;
-        expect(validateGameState(state).ok).toBe(true);
-        if (index === 0) {
-          expect(state.run?.runDurationEffects?.length ?? 0).toBe(
-            rezzed ? 1 : 0,
-          );
-        }
-        if (index === 1) {
-          expect(state.corp.archives).toContain(source.instanceId);
-          expect(state.run?.runDurationEffects?.length ?? 0).toBe(
-            rezzed ? 1 : 0,
-          );
-        }
-        if (index === 3) {
-          if (!rezzed) {
-            expect(getPlayerView(state, "runner").own.agendaPoints).toBe(8);
-            expect(state.winner).toBe("runner");
-            expect(state.delayedAccessEffects?.length ?? 0).toBe(0);
-            break;
-          }
-          expect(getPlayerView(state, "runner").own.agendaPoints).toBe(6);
-          expect(state.winner).toBeNull();
-          expect(state.delayedAccessEffects).toHaveLength(1);
-        }
+          state.corp.servers.find((server) => server.id === "r1")?.root,
+        ).toContain(fixture.agendaId);
+        state = startAccess(state);
+        state = act(state, "runner", (action) => action.type === "access_card");
+        expect(state.run?.accessedCardId).toBe(fixture.agendaId);
+        expect(state.run?.runDurationEffects?.length ?? 0).toBe(0);
+        state = act(
+          state,
+          "runner",
+          (action) => action.type === "steal_agenda",
+        );
+      } else {
+        expect(state.delayedAccessEffects?.length ?? 0).toBe(0);
       }
+      expect(getPlayerView(state, "runner").own.agendaPoints).toBe(8);
+      expect(state.runner.scoreArea).toContain(fixture.agendaId);
       expect(state.winner).toBe("runner");
-      const replay = replayEvents(initial, state.eventLog.slice(replayStart));
+      const replay = replayEvents(
+        initial,
+        state.eventLog.slice(initial.eventLog.length),
+      );
       expect(replay.ok).toBe(true);
       expect(hashGameState(replay.state)).toBe(hashGameState(state));
     },
