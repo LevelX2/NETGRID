@@ -16,6 +16,8 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
 - Ziehe Rohquellen, Workspace-Dateien oder Webquellen nur hinzu, wenn diese Quellen Lücken haben, veraltet sind oder verifiziert werden müssen.
 - Führe neue belastbare, wiederverwendbare oder entscheidungsrelevante Erkenntnisse in aktuelle Architektur-, Entscheidungs- oder Runbook-Artefakte zurück.
 - Dokumentiere relevante Prozess-, Architektur-, Gate- und Abschlussentscheidungen nur dort, wo sie eine aktuelle Funktion besitzen; Git bleibt der historische Nachweis.
+- Unter Windows feststehende zusammengehörige Leseoperationen und Suchen
+  bündeln. Abhängige Entscheidungen und Änderungen getrennt prüfen.
 - Sichtbare UI-Texte und normale deutsche Wissensseiten verwenden echtes Deutsch mit Umlauten und `ß`.
 - Kartenaktionen mit installiertem ICE als Ziel verwenden in Handkartenmenüs,
   auf dem Spielbrett und in Aktionslisten dieselbe gemeinsame Zielpräsentation:
@@ -181,67 +183,12 @@ Windows-Löschverfahren, Worktrees, pnpm-Reste und die zentrale Übergabeliste.
 
 ## Testbetrieb
 
-Unter Windows feststehende zusammengehörige Leseoperationen und Suchen
-bündeln. Abhängige Entscheidungen und Änderungen getrennt prüfen.
-
-- Kartenbestandsprüfungen dürfen durch zusätzliche Karten oder neue Sets
-  allein nicht scheitern. Feste Regressionserwartungen binden sich an
-  ausdrücklich abgeschlossene Setbestände und deren konkrete Karten-IDs,
-  nicht an eine historische Gesamtzahl des wachsenden Kartenpools.
-- Beim Abschluss eines weiteren Sets die betroffenen Bestandsprüfungen
-  ausdrücklich um dessen eigene Teilprüfung ergänzen. Neue Karten dürfen
-  fehlende Bestandskarten nicht verdecken; allgemeine Regel-, Semantik- und
-  Legalitätsprüfungen gelten weiterhin für alle aktiven Karten. Den Vertrag
-  und den Icebreaker-Prüfumfang führt
-  [Teststufen und Paketgrenzen](docs/architecture/test-tiers-and-package-boundaries-2026-07-10.md#kartenbestand-abgeschlossener-sets).
-
-- Ist unter Windows der lokale Starter
-  `%LOCALAPPDATA%\NETGRID\tools\run-tests.ps1` vorhanden, neue pnpm-Testläufe
-  darüber starten: `-Repository` erhält den absoluten Pfad des eigenen
-  Checkouts/Worktrees, `-PnpmArguments` die konkret benötigten pnpm-Argumente.
-  Die Standardargumente des Starters ersetzen nicht die fachlich erforderliche
-  Testauswahl. Der Starter begrenzt TEMP/TMP/TMPDIR auf seine Kindprozesse;
-  globale Umgebungsvariablen und Defender-Ausnahmen nicht eigenständig ändern.
-
-### Auswahl und Ausführung
-
-- Während Diagnose und iterativer Entwicklung wird nur der kleinste Test
-  ausgeführt, der den konkret geänderten Pfad belastbar abdeckt.
-- Kleine lokale Änderungen benötigen standardmäßig einen fokussierten
-  Regressionstest oder eine eng begrenzte thematische Prüfung.
-- Paket-Typechecks und Strukturgates werden ausgeführt, wenn Typoberflächen,
-  Paketgrenzen, gemeinsame Verträge oder die betreffende Struktur geändert
-  wurden, nicht automatisch nach jedem lokalen Verhaltensfix.
-- Thematische Testsuiten folgen nach zusammenhängenden Änderungen innerhalb
-  eines Subsystems. Mehrere kleine Änderungen dürfen gesammelt werden, bevor
-  ein vollständiger Lauf erfolgt.
-- Vollständige AI-Shards, Workspace-Tests, Builds oder E2E-Läufe erfolgen an
-  einem bewussten Integrations-, Phasen-, Release- oder
-  `Endfinale`-Checkpoint, bei breiter Wirkung oder auf ausdrücklichen
-  Nutzerwunsch.
-- Ein fehlgeschlagener breiter Test wird ursachenbezogen analysiert. Die
-  fachliche Intention einer korrekten Änderung wird weder durch einen Fallback
-  noch durch vorschnelles Zurücknehmen oder Abschwächen kaschiert. Bereits
-  bekannte, unabhängige Baseline-Fehler werden getrennt ausgewiesen und nicht
-  nebenbei in den aktuellen Scope gezogen.
-- Der vollständige lokale AI-Gate-Lauf an einem solchen Checkpoint ist
-  `corepack pnpm test:ai:shards`. Er startet drei feste Shards parallel und
-  begrenzt jeden Shard auf einen Vitest-Worker.
-- `corepack pnpm --filter @netgrid/ai test` ist der serielle paketnahe
-  Diagnosepfad. `corepack pnpm test:ai:shards:serial` wird nur bei
-  nachgewiesenem Speicherdruck oder Instabilität verwendet.
-- Mehr als drei parallele AI-Shards oder mehr als ein Worker je Shard werden
-  nicht ungeprüft aktiviert. Dafür sind zuerst Laufzeit, Spitzen-RAM,
-  Determinismus und Stabilität zu messen und die neue Grenze zu dokumentieren.
-- Das äußere Prozesszeitfenster eines Agenten- oder Shell-Aufrufs ist vom
-  Vitest-`testTimeout` je Einzeltest zu unterscheiden. Für fokussierte
-  AI-Testdateien und thematische AI-Teilmengen wird mindestens ein äußeres
-  Zeitfenster von 180 Sekunden verwendet; für vollständige AI-Shards sowie
-  breite Workspace-Test-, Typecheck- oder Build-Gates mindestens 600 Sekunden.
-- Liefert das Ausführungswerkzeug für einen noch laufenden Test eine
-  fortsetzbare Prozess- oder Cell-ID zurück, wird dieser Lauf über kurze
-  Statusabfragen weiterverfolgt. Er wird nicht allein wegen des ersten kurzen
-  Ausgabe- oder Yield-Zeitfensters abgebrochen oder neu gestartet.
+Vor Testauswahl, Erstellung oder Änderung von Prüfungen, Testausführung
+und Bewertung von Testergebnissen die [Testregeln](docs/runbooks/testing.md)
+lesen und anwenden. Sie gelten unabhängig von Paket und gewählter Rolle.
+Bereits gelesenen unveränderten Kontext wiederverwenden. Weitere Fachverträge
+nur für das betroffene Prüfthema lesen. Reine Dokumentations- und Textarbeiten
+ohne Testbezug lösen diesen Lesepfad nicht aus.
 
 ## Lokaler Start- und Serverbetrieb
 
