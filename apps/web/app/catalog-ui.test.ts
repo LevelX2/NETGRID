@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SELECTABLE_CARD_SETS } from "@netgrid/shared";
 import {
   CATALOG_AI_HINT_FILTERS,
   CATALOG_BLOCK_STATUS_FILTERS,
@@ -240,14 +241,30 @@ describe("catalog UI filtering", () => {
         "future-private-set": true,
       }).map((card) => card.catalogCardId),
     ).toEqual([9181]);
-    expect(summarizeCatalogProductSets(cards)).toEqual({
+    const counts = summarizeCatalogProductSets(cards);
+    expect(counts).toMatchObject({
       "originalset-v1": 1,
       classic: 1,
       proteus: 1,
-      "maintenance-window": 0,
       testset: 1,
       "future-private-set": 1,
     });
+    for (const { setId } of SELECTABLE_CARD_SETS) {
+      expect(counts[setId], setId).toBe(
+        cards.filter((card) => card.setId === setId).length,
+      );
+    }
+    expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(
+      cards.length,
+    );
+  });
+
+  it("includes every selectable set with zero cards in an empty summary", () => {
+    const counts = summarizeCatalogProductSets([]);
+    expect(Object.keys(counts).sort()).toEqual(
+      SELECTABLE_CARD_SETS.map((set) => set.setId).sort(),
+    );
+    expect(Object.values(counts).every((count) => count === 0)).toBe(true);
   });
 
   it("builds dynamic catalog set filters from concrete set ids", () => {
