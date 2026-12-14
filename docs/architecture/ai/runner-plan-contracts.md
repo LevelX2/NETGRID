@@ -4327,8 +4327,10 @@ weiteren Draw. P862 G7/D20 prüft die Wahl bei drei Handkarten und einem Tag.
 Eine sofort mögliche vollständige Tag-Entfernung
 hat Vorrang, wenn sie den bekannten Gegenschlag abwendet.
 
-Die aktuelle LegalAction bindet bei optionaler Tag-Entfernung die tatsächlich
-gewählte Menge in `cardImplementationTagAmount`, nicht das gedruckte Maximum.
+Bei sofortiger optionaler Tag-Entfernung bindet die Spiel- oder
+Aktivierungsaktion dieselbe gewählte Menge in `payload.removeTagAmount`,
+`executionParameters.removeTagAmount` und `cardImplementationTagAmount`.
+Bei einer Abweichung scheitert die Verarbeitung der Engine-Quote.
 Die Semantik erhält auch eine explizite Nullauswahl als bekanntes Ergebnis.
 Fehlende, negative oder gebrochene Mengen bleiben ungültig; der feste Modus
 `amount` verlangt weiterhin eine positive Menge. Auswahl und Bewertung bleiben
@@ -4340,9 +4342,8 @@ Reduktion an `choose_tag_removal`, Action, Choice, Quelle und StateVersion.
 Die Hand wird erst nach der tatsächlichen Ziehauflösung beobachtet; die
 Spielaktion behauptet vorher keine gewählte Tagentfernung. Der
 Payloadresolver übernimmt ausschließlich die Bindung des gewählten Steps.
-Der akteursseitige DTO benötigt für
-diese Wirkung ausschließlich das aktuelle semantische Mengenfeld und die
-unveränderte Action-ID; die Engine revalidiert deren vollständiges Angebot.
+Der akteursseitige DTO erhält die Mengenbindung und die unveränderte
+Action-ID. Die Engine revalidiert das vollständige Angebot.
 
 Bereits vor dem Ausspielen darf derselbe Defense-Owner eine spätere kostenlose
 Tagwahl vorbereiten. Die vorhandene `RunnerDrawTaxQuote` quotiert dafür den

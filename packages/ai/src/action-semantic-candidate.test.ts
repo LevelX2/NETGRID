@@ -2071,12 +2071,14 @@ describe("buildActionSemanticCandidates", () => {
       legalActions: [
         legalAction("activated_card_ability", 0, {
           source: "danshi-instance",
+          executionParameters: { removeTagAmount: 3 },
           payload: {
             cardImplementationAbility: "activated",
             cardImplementationAbilityIndex: 0,
             cardImplementationTrashSourceCost: true,
             cardImplementationEffectKind: "remove_tags",
             cardImplementationTagMode: "up_to_amount",
+            removeTagAmount: 3,
             cardImplementationTagAmount: 3,
           },
         }),

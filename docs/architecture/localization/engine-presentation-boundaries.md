@@ -86,6 +86,13 @@ privat. `field-operations-budget-presentation.test.tsx` prüft beide Sichten,
 alle Spielmodi, offene, teilweise und vollständig verhinderte Pakete sowie
 die native und nummerierte Aktionsdarstellung.
 
+Bei aktivierter freiwilliger Tagentfernung zeigen Kartenmenü und Aktionsliste
+die gewählte Anzahl und gegebenenfalls das Trashen der Quelle. Die Chronik
+fasst die öffentliche `remove_tags`-Wirkung einschließlich der Nullwahl mit
+der Aktivierung zusammen und nennt den Restbestand sowie den tatsächlichen
+Verlust der Quelle. `activated-tag-removal-presentation.test.tsx` prüft
+native und nummerierte Angebote und beide Chroniksichten in DE/EN/FR.
+
 Die spätere freiwillige On-Play-Tagentfernung verwendet `on_play_remove_tags`
 für Prompt und Mengenoptionen einschließlich ausdrücklichem Verzicht.
 `tagRemovalStatus` bindet Auswahlbeginn und Ergebnis an die öffentliche Quelle.

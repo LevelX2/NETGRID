@@ -12,7 +12,9 @@ export function currentActionExecutionParameters(action: LegalAction) {
       (typeof amount !== "number" ||
         !Number.isSafeInteger(amount) ||
         amount < 0 ||
-        amount !== action.payload?.[amountKey])) ||
+        amount !== action.payload?.[amountKey] ||
+        (amountKey === "removeTagAmount" &&
+          amount !== action.payload?.cardImplementationTagAmount))) ||
     (parameters !== undefined &&
       (!parameters ||
         typeof parameters !== "object" ||
