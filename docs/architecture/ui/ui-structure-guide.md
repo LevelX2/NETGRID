@@ -1255,6 +1255,12 @@ Ableitung der Fenster; ein erneuter Beitritt oder ein Neuladen setzt sie nicht
 zurück. Gespeichert werden ausschließlich Präsentationsidentitäten und bei
 öffentlichen Ereignissen deren `stateHashAfter`, keine Karten oder Credentials.
 Der Hash unterscheidet neue Ereignisse mit wiederverwendeter Nummer nach Undo.
+Bei einem Mehrfachzugriff bindet die Anzeige die Ereignisnummer und
+`stateHashAfter` bereits an die sichtbare Karte. Die automatische Fortsetzung
+bestätigt diese Identität erst, wenn die nächste Karte erscheint. So darf das
+erste Ereignis inzwischen aus der übertragenen Chronik herausfallen. Eine
+nach Undo neu belegte Nummer oder ein anderer Breach beendet die alte
+Fortsetzung ohne Bestätigung.
 Unbestätigte und neue Ereignisse bleiben anzeigbar; offene Engine-Choices und
 LegalActions bleiben autoritativ. Speicherfehler werden mit Owner und Operation
 diagnostiziert, ohne eine Bestätigung nur im Arbeitsspeicher vorzutäuschen.

@@ -341,7 +341,7 @@ describe("run window layering", () => {
       presentationDismissalsForEvents(store(matchId).getSnapshot(), events)
         .dismissedAccessEventIds;
     expect(dismissed("first")).toEqual([]);
-    store("first").dismissAccess(events[0]!.eventId, events);
+    store("first").dismissAccess(events[0]!);
     expect(dismissed("first")).toEqual([events[0]!.eventId]);
     expect(dismissed("other")).toEqual([]);
     expect(accessReviewModalSource).toContain(

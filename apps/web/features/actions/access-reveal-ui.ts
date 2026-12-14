@@ -1,4 +1,4 @@
-import type { MatchEventId } from "@netgrid/shared";
+import type { MatchEventId, PublicGameEvent } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import {
   normalizeVisibleTerms,
@@ -30,8 +30,12 @@ export type AccessPresentationId =
   | `current-access:${number}:${string}`
   | `gypsy-rd-reveal:${number}:${string}`;
 
+export type AccessPresentationIdentity =
+  | Pick<PublicGameEvent, "eventId" | "stateHashAfter">
+  | { eventId: Exclude<AccessPresentationId, MatchEventId> };
+
 export type PendingAccessContinuation = {
-  accessEventId: AccessPresentationId;
+  access: AccessPresentationIdentity;
   breachId: string;
   fromStateVersion: number;
   nextAccessSubmitted: boolean;

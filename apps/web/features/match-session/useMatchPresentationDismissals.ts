@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { MatchEventId, PublicGameEvent, Side } from "@netgrid/shared";
-import type { AccessPresentationId } from "../../app/access-reveal-ui";
+import type { AccessPresentationIdentity } from "../../app/access-reveal-ui";
 import {
   EMPTY_PRESENTATION_DISMISSALS,
   MatchPresentationDismissals,
@@ -19,15 +19,10 @@ export function useMatchPresentationDismissals(
     side: Side;
     playerView: { publicEvents: PublicGameEvent[] };
   } | null,
-  pendingAccessEvents: PublicGameEvent[],
 ) {
   const matchId = payload?.matchId;
   const side = payload?.side;
   const events = payload?.playerView.publicEvents ?? noEvents;
-  const accessEvents = useMemo(
-    () => [...events, ...pendingAccessEvents],
-    [events, pendingAccessEvents],
-  );
   const store = useMemo(
     () =>
       matchId && side
@@ -55,9 +50,9 @@ export function useMatchPresentationDismissals(
   return {
     ...dismissed,
     dismissAccessEvent: useCallback(
-      (eventId: AccessPresentationId) =>
-        requireStore().dismissAccess(eventId, accessEvents),
-      [requireStore, accessEvents],
+      (identity: AccessPresentationIdentity) =>
+        requireStore().dismissAccess(identity),
+      [requireStore],
     ),
     dismissExposeReview: (eventId: MatchEventId) =>
       requireStore().dismissExpose(eventId, events),
