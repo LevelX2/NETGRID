@@ -234,6 +234,24 @@ function completeFrame(
           : ["P0", "P1", "P2", "P3"].includes(comparison.winner.priority)
             ? "priority"
             : "plan";
+  const sequence = domain.search.sequence;
+  if (sequence) {
+    const winner = comparison.winner;
+    if (
+      sequence.prior.index + 1 !== index ||
+      sequence.prior.version + 1 !== before.stateVersion ||
+      sequence.action !== window.actionId ||
+      sequence.selected !== winner.candidate ||
+      window.resolution.stepId !== winner.step ||
+      window.resolution.planId !== winner.plan ||
+      (sequence.reason === "keep_protected_window" &&
+        (kind !== "plan" ||
+          winner.rootPlan !== sequence.prior.root ||
+          winner.rootKey !== sequence.prior.project ||
+          winner.module !== "corp.score_agenda"))
+    )
+      throw Error("corp_project:sequence_execution");
+  }
   const trial = domain.search.projectTrial;
   if (trial) {
     const link = trial.selected === "finance" ? trial.finance : trial.install;

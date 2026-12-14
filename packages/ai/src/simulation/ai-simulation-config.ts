@@ -49,7 +49,7 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
-  /** Controlled comparison at exactly one Corp main decision. */
+  /** One controlled Corp comparison. Sequence may revalidate the next click. */
   corpProjectTrial?: {
     actionIndex: number;
     mode: import("../plans/corp-project-comparison").CorpProjectMode;

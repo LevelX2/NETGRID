@@ -1,6 +1,7 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
+import type { CorpScoreHandoff } from "./corp-project-sequence";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
 import {
   readCorpProjectProgress,
@@ -27,12 +28,14 @@ export type CorpProjectMode =
   | "install"
   | "budget"
   | "risk"
-  | "progress";
+  | "progress"
+  | "sequence";
 export type CorpProjectTrial = {
   index: number;
   version: number;
   decisionId: string;
   mode: CorpProjectMode;
+  followUp?: CorpScoreHandoff;
 };
 
 export type { CorpProjectFacts } from "./corp-project-progress";
@@ -135,6 +138,7 @@ export function compareCorpProjects(
   defenses: readonly CorpDefenseSignal[],
 ) {
   const v = input.playerView;
+  const withProgress = trial.mode === "progress" || trial.mode === "sequence";
   if (
     trial.index !== input.actionNumber ||
     trial.decisionId !== input.decisionId ||
@@ -142,9 +146,15 @@ export function compareCorpProjects(
     input.side !== "corp" ||
     v.pendingChoice ||
     v.timingPoint !== "corp_action.main" ||
-    !["finance", "install", "budget", "risk", "progress", "reference"].includes(
-      trial.mode,
-    )
+    ![
+      "finance",
+      "install",
+      "budget",
+      "risk",
+      "progress",
+      "sequence",
+      "reference",
+    ].includes(trial.mode)
   )
     throw Error("corp_project:binding");
   const base = search.lines.find((l) => l.lineId === search.selectedLineId);
@@ -181,7 +191,7 @@ export function compareCorpProjects(
     )
       throw Error("corp_project:stale_action");
     if (
-      trial.mode === "progress" &&
+      withProgress &&
       head.moduleId === "corp.score_agenda" &&
       a.type === "advance_card"
     )
@@ -245,20 +255,19 @@ export function compareCorpProjects(
     timing,
   };
   const risk =
-    (trial.mode === "risk" || trial.mode === "progress") && install.agenda
+    (trial.mode === "risk" || withProgress) && install.agenda
       ? readCorpAgendaRisk(input, install.a, projects)
       : undefined;
-  const progress =
-    trial.mode === "progress"
-      ? readCorpProjectProgress(
-          input,
-          order,
-          install.head,
-          install.a,
-          projects,
-          defenses,
-        )
-      : undefined;
+  const progress = withProgress
+    ? readCorpProjectProgress(
+        input,
+        order,
+        install.head,
+        install.a,
+        projects,
+        defenses,
+      )
+    : undefined;
   const values =
     trial.mode === "budget" || trial.mode === "risk" || progress
       ? evaluateCorpProjects(facts, risk, progress)
@@ -269,6 +278,36 @@ export function compareCorpProjects(
   if (values && values.finance !== values.install)
     purpose = values.finance > values.install ? "finance" : "install";
   const selected = purpose === "finance" ? finance.link : install.link;
+  let handoff: CorpScoreHandoff | undefined;
+  if (
+    trial.mode === "sequence" &&
+    purpose === "install" &&
+    values?.reason === "last_protected_window"
+  ) {
+    const project = projects.find(
+      (p) => p.projectId === install.head.rootPlanDedupeKey,
+    );
+    const ice = install.head.invocation.sourceCardInstanceId;
+    if (
+      v.turnSerial === undefined ||
+      !project?.agendaInstanceId ||
+      !project.serverId ||
+      !ice ||
+      install.head.executorParentPlanInstanceId !== selected.root
+    )
+      throw Error("corp_project:sequence_parent");
+    handoff = {
+      index: trial.index,
+      version: trial.version,
+      turn: v.turnSerial,
+      root: selected.root,
+      project: project.projectId,
+      agenda: project.agendaInstanceId,
+      ice,
+      fort: project.serverId,
+      action: selected.action,
+    };
+  }
   return {
     lineId: selected.line,
     receipt: {
@@ -278,6 +317,7 @@ export function compareCorpProjects(
       facts,
       ...(risk ? { risk } : {}),
       ...(progress ? { progress } : {}),
+      ...(handoff ? { handoff } : {}),
       values,
       finance: finance.link,
       install: install.link,
