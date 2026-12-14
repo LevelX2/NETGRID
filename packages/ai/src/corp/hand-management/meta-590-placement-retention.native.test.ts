@@ -1,5 +1,11 @@
 import { afterEach, expect, it } from "vitest";
+import type { AiDecisionInput } from "@netgrid/shared";
 import { corpGuaranteedOnPlayAdvancementCountersPerTarget } from "../../runtime/corp-canonical-card-facts";
+import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { corpPlannedHqAccessCount } from "../defense/corp-central-defense-facts-adapter";
+import { prepareDiscardAgendaExposure } from "../defense/discard-agenda-exposure";
+import { scoreProtectionRunnerFacts } from "../defense/score-protection-runner-facts";
 import {
   placementRetentionFixture,
   releasePlacementRetentionFixtures,
@@ -8,15 +14,16 @@ import {
 afterEach(releasePlacementRetentionFixtures);
 
 it.each([
-  { credits: 5, keep: false, restored: false },
-  { credits: 6, keep: true, restored: false },
-  { credits: 7, keep: true, restored: false },
-  { credits: 8, keep: true, restored: false },
-  { credits: 6, keep: true, restored: true },
-])(
-  "retains placement support for the remaining score cost at $credits credits (restored: $restored)",
-  ({ credits, keep, restored }) => {
-    const f = placementRetentionFixture(credits);
+  { credits: 5, keep: false, restored: false, hqAccess: "two_cards" },
+  { credits: 6, keep: true, restored: false, hqAccess: "two_cards" },
+  { credits: 7, keep: true, restored: false, hqAccess: "two_cards" },
+  { credits: 8, keep: true, restored: false, hqAccess: "two_cards" },
+  { credits: 6, keep: true, restored: true, hqAccess: "two_cards" },
+  { credits: 6, keep: false, restored: false, hqAccess: "blocked" },
+] as const)(
+  "prices placement support at $credits credits with $hqAccess HQ access (restored: $restored)",
+  ({ credits, keep, restored, hqAccess }) => {
+    const f = placementRetentionFixture(credits, hqAccess);
     let chosen = f.decide();
     if (restored) chosen = f.restart(chosen);
     const choice = chosen.input.playerView.pendingChoice!;
@@ -24,6 +31,11 @@ it.each([
       chosen.input.playerView.own.gripOrHq.length -
       chosen.input.playerView.own.maxHandSize;
     expect(overflow).toBeGreaterThan(0);
+    expectPositionRisk(chosen.input, overflow, hqAccess);
+    expectCurrentPlanBinding(chosen.input, chosen.decision, {
+      root: "corp.hand_and_agenda_management",
+      executor: "corp.hand_and_agenda_management",
+    });
     expect(chosen.action.type).toBe("resolve_choice");
     expect(chosen.decision.selectedChoices).toMatchObject({
       choiceId: choice.choiceId,
@@ -57,6 +69,77 @@ it.each([
     if (keep) f.finishMatchpoint();
   },
 );
+
+function expectPositionRisk(
+  input: AiDecisionInput,
+  overflow: number,
+  hqAccess: "two_cards" | "blocked",
+) {
+  const { own, servers } = input.playerView;
+  const agendaPoints = own.gripOrHq
+    .filter((card) => card.type === "agenda")
+    .reduce((sum, card) => sum + card.agendaPoints!, 0);
+  const duplicateAgendas = own.gripOrHq.filter(
+    (card) => card.definitionId === 65,
+  );
+  expect(duplicateAgendas).toHaveLength(2);
+  expect(own.heapOrArchives).toEqual([]);
+  const discardedPoints = duplicateAgendas[0]!.agendaPoints!;
+  const forecast = prepareDiscardAgendaExposure(
+    input,
+    overflow,
+    agendaPoints,
+    0,
+  );
+  expect(forecast).toBeDefined();
+  const allAgendasKept = forecast!(0);
+  const duplicateDiscarded = forecast!(discardedPoints);
+  expect(allAgendasKept.archives).toBe(0);
+  expect(duplicateDiscarded.archives).toBe(discardedPoints);
+  if (hqAccess === "two_cards") {
+    expect(corpPlannedHqAccessCount(input)).toBe(2);
+    expect(allAgendasKept.hq).toBe((agendaPoints * 2) / own.maxHandSize);
+    expect(duplicateDiscarded.hq).toBeGreaterThan(duplicateDiscarded.archives);
+    expect(duplicateDiscarded.hq).toBeLessThan(allAgendasKept.hq);
+    expect(duplicateDiscarded.archivesThenHq).toBeDefined();
+  } else {
+    // The funded support bonus is bounded. With blocked HQ, sending a
+    // duplicate agenda to open Archives creates avoidable new exposure.
+    expect(corpPlannedHqAccessCount(input)).toBe(1);
+    expect(allAgendasKept.hq).toBe(0);
+    expect(duplicateDiscarded.hq).toBe(0);
+    expect(duplicateDiscarded.archives).toBeGreaterThan(allAgendasKept.hq);
+  }
+  for (const serverId of ["r1", "rd"] as const) {
+    const server = servers.find((candidate) => candidate.id === serverId)!;
+    expect(server.ice).toHaveLength(1);
+    expect(server.ice[0]).toMatchObject({
+      known: true,
+      rezzed: true,
+      definitionId: serverId === "r1" ? 449 : 457,
+    });
+    const protection = assessBestFundedCorpScoreProtection({
+      ...scoreProtectionRunnerFacts(input),
+      serverIce: server.ice,
+      serverRoot: server.root,
+      targetServerId: serverId,
+      observedAtStateVersion: input.playerView.stateVersion,
+      availableCorpCredits: own.credits,
+      availableCorpClicks: 0,
+      availableCorpAgendaPoints: own.agendaPoints,
+      scoreReserve: { creditBreakdown: [], hardClickReserve: 0 },
+      maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+    });
+    expect(protection).toMatchObject({
+      knowledge: "known",
+      fundedProtection: true,
+      protection: {
+        protectsScore: true,
+        runnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+      },
+    });
+  }
+}
 
 it("does not treat distinct-target counters or generated actions as unrestricted counters", () => {
   expect(corpGuaranteedOnPlayAdvancementCountersPerTarget(516)).toBe(2);
