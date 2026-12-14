@@ -168,7 +168,9 @@ it.each(["de", "en", "fr"] as const)(
               timeZone="UTC"
             >
               <ChroniclePanel
-                events={[event]}
+                events={getPlayerView(state, side).publicEvents.slice(
+                  f.state.eventLog.length,
+                )}
                 side={side}
                 cardDetailsById={{}}
                 cardPresentationsById={cards}
@@ -182,12 +184,15 @@ it.each(["de", "en", "fr"] as const)(
           expect(item.title).toContain(cards[1230]!.title);
           expect(item.title).toContain(cards[old]!.title);
           expect(html).toContain(cards[1230]!.title);
+          expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
+          expect(html).toContain("turnActionBadge");
           expect(item.title).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|missing|undefined/,
           );
           if (state === completed) {
             expect(item.title).toContain(cards[replacement]!.title);
-            expect(item.title).toContain(String(credits));
+            if (credits) expect(item.title).toContain(String(credits));
+            else expect(html).not.toContain('data-credit-amount="0"');
             expect(item.title).toMatch(/gemischt|shuffled|mélangé/);
             if (credits) expect(item.title).toMatch(/rezzt|rezzes|active/);
           } else {

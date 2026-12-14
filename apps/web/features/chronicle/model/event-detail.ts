@@ -1,4 +1,6 @@
-import type { PublicGameEvent, Side } from "@netgrid/shared";
+import type { Side } from "@netgrid/shared";
+import type { ChoiceEvent } from "./resolved-choices";
+import { resolvedChoiceDetail } from "./resolved-choice-detail";
 import type { ChronicleContext } from "./types";
 import type { ChronicleDetail } from "./detail-types";
 import {
@@ -123,6 +125,7 @@ import {
 const BASE_DETAIL_PRESENTERS: readonly ((
   facts: EventDetailContext,
 ) => ChronicleDetail | undefined)[] = [
+  resolvedChoiceDetail,
   printedSubroutineDrawOpenedDetail,
   installedIcePositionDetail,
   printedSubroutineDrawDeclinedDetail,
@@ -232,7 +235,7 @@ function appendEventDetail(
 }
 
 export function chronicleEventDetail(
-  event: PublicGameEvent,
+  event: ChoiceEvent,
   side: Side,
   context: Omit<ChronicleContext, "side">,
   subject: string,

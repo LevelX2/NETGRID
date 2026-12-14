@@ -29,6 +29,7 @@ import {
   damageTypeLabel,
 } from "./wording";
 import { groupLabelFor } from "./grouping";
+import { choiceReportsTags } from "./resolved-choices";
 import { BALL_AND_CHAIN_ID, INSIDE_JOB_ID } from "./card-ids";
 import { displayServerLabel } from "./locations";
 import {
@@ -449,6 +450,12 @@ export function tagGainChronicleItem(
   const payload = event.publicPayload ?? {};
   const tagsAdded = tagGainAmountFromPublicPayload(payload);
   if (tagsAdded <= 0) return undefined;
+  if (
+    translate &&
+    payload.tagsAdded === tagsAdded &&
+    choiceReportsTags(payload)
+  )
+    return undefined;
   const actionType = stringValue(payload.actionType) ?? event.type;
   if (
     actionType === "resolve_choice" &&

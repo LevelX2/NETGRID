@@ -43,15 +43,22 @@ export function stackAndHeapSearchDetail(
     const paid = n("paidCredits");
     if (cards.length !== count || (count > 0 && paid === undefined))
       throw Error("chronicle_stack_inspection_result_unbound");
-    const result =
-      action === "install_card"
-        ? say("stackInspectionInstalled", { count: known(looked) })
-        : say(count ? "stackInspectionTaken" : "stackInspectionDeclined", {
-            cards: cards.join(", "),
-            count,
-            paid: known(paid),
-          });
-    if (action === "install_card") {
+    const joined =
+      action === "install_card" ||
+      facts.event.choiceSummary?.kind === "inspection";
+    const result = joined
+      ? say(
+          action === "install_card"
+            ? "stackInspectionInstalled"
+            : "stackInspectionOpened",
+          { count: known(looked) },
+        )
+      : say(count ? "stackInspectionTaken" : "stackInspectionDeclined", {
+          cards: cards.join(", "),
+          count,
+          paid: known(paid),
+        });
+    if (joined) {
       result.title +=
         " " +
         detail(count ? "stackInspectionAdded" : "stackInspectionSkipped", {
@@ -72,8 +79,8 @@ export function stackAndHeapSearchDetail(
             : "stackInspectionBottomDone",
           { count: remainder },
         );
-    else if (b("shufflePerformed"))
-      result.description = detail("stackShuffled");
+    else if (b("shufflePerformed") && joined)
+      result.title += " " + detail("stackShuffled");
     return result;
   }
   if (hidden === "sneak_preview_choose_source")
@@ -102,7 +109,7 @@ export function stackAndHeapSearchDetail(
     );
   if (
     hidden === "p3_37_search_trash_to_grip" &&
-    action === "activated_card_ability"
+    (action === "activated_card_ability" || action === "play_event")
   )
     return say("heapSearchOpened");
   if (
@@ -224,7 +231,9 @@ export function revealedReorderAndInstallationDetail(
         ? "mysteryInstalled"
         : b("programFound") === false
           ? "mysteryNoProgram"
-          : "mysteryProgramChoice",
+          : facts.action === "activated_card_ability"
+            ? "mysteryAwaitingReview"
+            : "mysteryProgramChoice",
       {
         program:
           name(d("installedProgramDefinitionId", "publicRevealDefinitionId")) ??
