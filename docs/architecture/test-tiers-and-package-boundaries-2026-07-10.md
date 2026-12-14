@@ -26,8 +26,18 @@ benötigten KI-Module und Paketimporte einmal mit esbuild. Öffentliche und
 interne Zugriffe auf dasselbe Modul verwenden gemeinsame Codeabschnitte.
 Jeder Lauf hat ein eigenes temporäres Verzeichnis. Vitest lädt Tests und
 Testhilfen an ihren ursprünglichen Pfaden und isoliert jede Testdatei in
-einem eigenen Prozess. Einzelne Shards und serielle Diagnoseläufe verwenden
-die Originalquellen.
+einem eigenen Prozess. Die paketnahen `test:shard:1`, `:2` und `:3` sowie
+der serielle Diagnosebefehl verwenden weiterhin die Originalquellen.
+
+Der gebündelte Runner akzeptiert optional genau eines der Argumente
+`--shard=1/3`, `--shard=2/3` oder `--shard=3/3`. Beispielsweise startet
+`corepack pnpm test:ai:shards --shard=3/3` ausschließlich den dritten Shard
+mit derselben Bündelung, Dateiauswahl, Vitest-Konfiguration und einem Worker.
+Ohne Argument laufen weiterhin alle drei Shards parallel; andere oder mehrere
+Argumente werden vor Bündelung und Prozessstart abgelehnt. Start- und
+Endmeldung nennen die ausgewählte Gruppe. Ein vollständiger Nachweis verlangt
+die erfolgreichen Abschlüsse aller drei Shards auf demselben Quellstand,
+auch wenn sie wegen Speicherdruck getrennt ausgeführt werden.
 
 `scripts/ai-test-imports.mjs` verfolgt die relativen TypeScript-Importe
 einschließlich der Hilfen aus der Engine und dem Verzeichnis `tests/`.
@@ -139,16 +149,20 @@ Installation auch bei einem vorherigen Prüffehler ausgeführt, außer der Lauf 
 abgebrochen. Fehler werden nicht mit `continue-on-error` umgewertet: Jeder rote
 Schritt hält den Job rot. So bleiben nachgelagerte Befunde im selben Lauf sichtbar.
 
-Die GitHub-CI führt `pnpm test:ai:shards` und die übrigen Workspace-Pakete
-in unabhängigen Jobs aus. Die AI-Suite nutzt damit denselben begrenzten Lauf
-wie das lokale Gesamtgate: drei feste parallele Shards mit je einem
-Vitest-Worker. Jeder Shard muss erfolgreich einschließlich Cleanup enden;
-das Zeitlimit des CI-Jobs bleibt unverändert. `fail-fast: false` und
-`pnpm -r --no-bail` lassen
+Die GitHub-CI führt jeden der drei AI-Shards in einem eigenen Matrix-Job aus;
+die übrigen Workspace-Pakete behalten ihren unabhängigen Job. Jeder AI-Job
+ruft `pnpm test:ai:shards --shard=1/3`, `--shard=2/3` beziehungsweise
+`--shard=3/3` auf. Auch der Nightly-AI-Job verteilt diese Aufrufe auf drei
+Matrix-Jobs. So teilen sich nicht mehr drei Shardprozesse den Speicher eines
+Hosts. Bündelung, Dateiaufteilung und ein Vitest-Worker je Shard entsprechen
+weiterhin dem lokalen Gesamtgate. Jeder Shard muss erfolgreich einschließlich
+Cleanup enden; die Job-Zeitlimits und Testbudgets bleiben unverändert.
+`fail-fast: false` und `pnpm -r --no-bail` lassen
 andere Testgruppen beziehungsweise Pakete auch nach einem Fehler auswerten;
 kein Fehler wird dabei ignoriert. Discovery und Spec-Tests laufen auch nach
 einem Paketfehler, sofern die Installation erfolgreich war. Der unveränderte
-Gesamtcheck `Test suite` wird nur grün, wenn beide Gruppen erfolgreich sind.
+Gesamtcheck `Test suite` wird nur grün, wenn alle drei AI-Shards und die
+Workspace-Gruppe erfolgreich sind.
 So verdeckt ein früher AI- oder Webfehler nicht mehr die nachgelagerte
 Serverdiagnose. Der lokale Gesamtlauf verwendet dieselbe Fehlerbehandlung.
 Der gefilterte Workspace-Job schließt auch das Root-Paket `netgrid-app`
