@@ -26,6 +26,17 @@ export function freshlyRiggedFixture(installed = true) {
   return { ...f, id };
 }
 
+export function freshlyRiggedFromHand() {
+  const f = freshlyRiggedFixture(false);
+  const hardware = moveRunnerCardCopyToGrip(f.state, 351);
+  f.state = apply(
+    f.state,
+    "runner",
+    (a) => a.type === "install_card" && a.source === hardware,
+  );
+  return f;
+}
+
 export function playFreshlyRigged(state: GameState, id: string, server = "hq") {
   return apply(
     state,

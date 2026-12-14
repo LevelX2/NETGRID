@@ -1022,7 +1022,7 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1234, "successful_run_stored_access_limit"],
   [1237, "boost_breaker_safe_or_die"],
   [1238, "prepare_next_turn_reserve_trade"],
-  [1240, "reinstallation_central_run"],
+  null,
   [1241, "gain_two_credits"],
   [1242, "prepare_next_turn_reserve_trade"],
   [1244, "abilities_activated_runner_main_draw_discard_gain"],
@@ -1048,4 +1048,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1255, "abilities_activated_trace_post_bid_link_window_increase_trace_link"],
   [1256, "successful_run_return_heap_hardware"],
   [1257, "strain_fully_broken_passed_ice"],
+  [1240, "installation_central_run"],
 ];

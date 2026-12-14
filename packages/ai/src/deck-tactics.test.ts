@@ -109,8 +109,9 @@ it("reserves only the last chip for a funded workshop follow-up at discard", () 
       chip,
     );
   }
-  expect(keeps(5)).toBe(true);
-  expect(keeps(4)).toBe(false);
+  // Workshop (3), discounted Aster (0), then the central run (1).
+  expect(keeps(4)).toBe(true);
+  expect(keeps(3)).toBe(false);
   expect(keeps(5, [...grip, { ...chip, instanceId: "second" }])).toBe(false);
   expect(keeps(5, [chip, workshop])).toBe(false);
   expect(keeps(5, grip, [])).toBe(false);

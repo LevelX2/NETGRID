@@ -2622,7 +2622,14 @@ Begegnungsausschnitte, abhängige Hosts und weitere ICE erhalten aus diesem
 Modell keine Zugriffszusage. Bei der Begegnung entscheidet weiterhin der
 Runfensterplan anhand der aktuellen Engine-Aktion und ihrer Brettprojektion.
 
-Bei `runner_start.reserve_trade` darf die Handentwicklung einen Einbau
+Bei `runner_start.reserve_trade` bindet die Handentwicklung die vom
+Quellenprofil erlaubte Entscheidung. Bei einem verpflichtenden Handel
+vergleicht sie die angebotenen Einbauten mit dem Verkauf. Fehlt ein
+lohnender Einbau, wählt sie den Verkauf. Bei der Werkstatt darf das
+Ersatzteil liegen bleiben. Eine Rücknahme setzt die ausdrückliche
+Option `return` voraus.
+
+Die Handentwicklung darf einen Einbau
 vorziehen, der erstmals in diesem Zug einen sofort finanzierbaren
 Mehrfachzugriff aus der eigenen Hand ermöglicht. Die Engine stellt dafür die Runner-Sicht nach der genauen Einbauoption
 zur lokalen Auswertung bereit. Die aktuelle KI-Eingabe übernimmt nur
@@ -2761,7 +2768,9 @@ der Wiederaufbau der Creditreserve in den Restzug passen. Eine akute
 Schadensgefahr oder eine bereits ausgelöste Gefahr nach einem Run schützt
 den Puffer. Nach jeder Aktion werden die Angebote erneut geprüft.
 
-Bei „Restwert-Express“ erhöht ein finanzierbarer Folgezug mit Mehrfachzugriff
+Bei „Restwert-Express“ kann jede abgeschlossene Programm- oder Hardwareinstallation
+„Frisch zusammengesteckt“ im selben Zug ermöglichen. Der Zentralplan prüft die
+aktuellen Runangebote auch nach Einbau aus der Hand. Ein finanzierbarer Folgezug mit Mehrfachzugriff erhöht
 den Wert einer bereits zugelassenen Werkstattvorbereitung. Beim Pflichtabwurf
 erhält der letzte Chip einen Haltebonus, wenn Werkstatt, Hardware im Heap
 und der Run vorliegen. Die Rechnung mit gedruckten Kosten ist eine

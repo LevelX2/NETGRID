@@ -57,7 +57,7 @@ export const cardSpec = {
       actions: 1,
       resolveAt: "next_owner_turn_start",
       saleCredits: null,
-      retainOnDecline: true,
+      decline: "keep",
       installDiscount: 2,
       installActions: 0,
       onSourceLeave: "return_to_heap",

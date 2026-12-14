@@ -12979,7 +12979,7 @@
             {
               "cardId": 1238,
               "title": "Ring Road Grey Market",
-              "role": "Set aside a program or hardware from your hand. Next turn you can sell it, install it or take it back."
+              "role": "Set aside a program or hardware from your hand. At the start of your next turn, install it at a two-credit discount or sell it for four credits."
             },
             {
               "cardId": 1257,
@@ -12989,12 +12989,12 @@
             {
               "cardId": 1240,
               "title": "Freshly Rigged",
-              "role": "Spend one credit to run HQ or R&D with two extra accesses on success."
+              "role": "After installing a program or hardware this turn, spend one credit to run HQ or R&D for two extra accesses on success."
             }
           ],
           "pilotingTips": [
             "Three regular breakers and Recovery Thread fill four MU. Aster B-3 makes room for the plug and supplies three credits for breaker abilities.",
-            "Sell a duplicate at the market for 4 credits if cash matters more than extra accesses. Only installation enables the event.",
+            "Sell a duplicate at the market for 4 credits if cash matters more than extra accesses. An installation from hand also enables the event.",
             "Overload Mailbox Zero to draw four cards. Perform maintenance on it before your next run. That turn, Just a Small Favor pays three credits and Third-Party Maintenance can wear down the ICE protecting Archives."
           ],
           "weaknesses": [
@@ -13029,7 +13029,7 @@
             {
               "cardId": 1238,
               "title": "Ring Road Grey Market",
-              "role": "Lege ein Programm oder Hardware aus der Hand bereit. Wähle im nächsten Zug zwischen Verkauf, Einbau und Rücknahme."
+              "role": "Lege ein Programm oder eine Hardwarekarte aus der Hand bereit. Zu Beginn deines nächsten Zuges baust du sie mit zwei Credits Rabatt ein oder verkaufst sie für vier Credits."
             },
             {
               "cardId": 1257,
@@ -13039,12 +13039,12 @@
             {
               "cardId": 1240,
               "title": "Freshly Rigged",
-              "role": "Ein Credit startet den Run auf HQ oder F&E mit zwei zusätzlichen Zugriffen bei Erfolg."
+              "role": "Hast du in diesem Zug ein Programm oder eine Hardwarekarte installiert, kannst du für einen Credit HQ oder F&E angreifen. Bei Erfolg erhältst du zwei zusätzliche Zugriffe."
             }
           ],
           "pilotingTips": [
             "Drei reguläre Breaker und Rückholfaden belegen vier MU. Aster B-3 schafft Platz für den Blindstecker und bringt drei Credits für Breakerfähigkeiten mit.",
-            "Verkaufe am Graumarkt eine Dublette für 4 Credits, wenn du das Geld dringender brauchst als den Mehrfachzugriff. Nur der Einbau schaltet ihn frei.",
+            "Verkaufe am Graumarkt eine Dublette für 4 Credits, wenn du das Geld dringender brauchst als den Mehrfachzugriff. Auch ein Einbau aus der Hand schaltet den Mehrfachzugriff frei.",
             "Überlaste Briefkasten Null, um vier Karten zu ziehen. Warte ihn vor deinem nächsten Run. Im selben Zug bringt Nur eine Kleinigkeit jetzt drei Credits und Fremdwartung kann das ICE am Archiv abnutzen."
           ],
           "weaknesses": [
@@ -13069,7 +13069,7 @@
       "contentByLocale": {
         "en": {
           "summary": "Spend the same Aster B-3 twice. Its credits pay for breaking ICE, then its scrap value funds the next attack.",
-          "deckIdea": "Spend the three run credits on Aster, then trash it for Still Worth Something. Workshop Under Track Four turns it into a spare at the cost of a Pico from hand. At the start of your next turn, one credit buys back a fully stocked Aster, boosts Spindle S-2 and enables Freshly Rigged.",
+          "deckIdea": "Spend the three run credits on Aster, then trash it for Still Worth Something. Workshop Under Track Four turns it into a spare at the cost of a Pico from hand. At the start of your next turn, reinstall Aster for free. It gets three fresh credits, boosts Spindle S-2 and enables Freshly Rigged.",
           "gamePlan": {
             "opening": "Install the Pico T-5 Sorting Cartridge to look for Aster or another chip among the top five cards. Keep a cartridge in hand if you plan to use the workshop.",
             "midgame": "When a spent Aster is in the heap, decide where it should go before you run. The workshop saves two credits on installation. Material Sample can bring it straight back to hand and leave the workshop free for another item.",
@@ -13084,7 +13084,7 @@
             {
               "cardId": 668,
               "title": "Aster B-3",
-              "role": "Provides one MU and three credits for breaker abilities during runs."
+              "role": "Costs two credits and provides one MU and three credits for breaker abilities during runs."
             },
             {
               "cardId": 1224,
@@ -13114,12 +13114,12 @@
           ],
           "weaknesses": [
             "The four Picos and two Diagnostic Chips can pay the workshop only from hand. Keep a chip back when planning a reinstall.",
-            "Returning hardware with Material Sample alone does not enable Freshly Rigged. You must install from the heap or a face-up spare part slot that turn."
+            "Returning hardware with Material Sample alone does not enable Freshly Rigged. Install a program or hardware that turn. Installing the recovered hardware from hand counts."
           ]
         },
         "de": {
           "summary": "Gib dieselbe Aster B-3 zweimal aus. Erst bezahlt sie deine Breaker, dann finanziert ihr Restwert den nächsten Angriff.",
-          "deckIdea": "Verbrauche die drei Run-Credits der Aster und trashe sie für Hat noch Restwert. Trashe für die Werkstatt unter Gleis vier eine Sortierkartusche aus der Hand, um die Aster als Ersatzteil bereitzulegen. Beim nächsten Zugbeginn kostet der Einbau einen Credit. Die frische Aster lädt wieder drei Credits, stärkt Spindel S-2 und ermöglicht Frisch zusammengesteckt.",
+          "deckIdea": "Verbrauche die drei Run-Credits der Aster und trashe sie für Hat noch Restwert. Trashe für die Werkstatt unter Gleis vier eine Sortierkartusche aus der Hand, um die Aster als Ersatzteil bereitzulegen. Beim nächsten Zugbeginn ist der Einbau kostenlos. Die frische Aster lädt wieder drei Credits, stärkt Spindel S-2 und ermöglicht Frisch zusammengesteckt.",
           "gamePlan": {
             "opening": "Installiere die Sortierkartusche Pico T-5 und suche unter den obersten fünf Karten nach Aster oder einem weiteren Chip. Behalte eine Kartusche auf der Hand, wenn du die Werkstatt nutzen willst.",
             "midgame": "Liegt eine verbrauchte Aster im Heap, entscheide vor dem Run, wohin sie soll. Die Werkstatt spart beim Einbau zwei Credits. Mit Materialprobe kannst du sie sofort auf die Hand holen und der Werkstatt einen anderen Gegenstand überlassen.",
@@ -13134,7 +13134,7 @@
             {
               "cardId": 668,
               "title": "Aster B-3",
-              "role": "Bringt eine MU und drei Credits für Breakerfähigkeiten während Runs."
+              "role": "Kostet zwei Credits und bringt eine MU und drei Credits für Breakerfähigkeiten während Runs."
             },
             {
               "cardId": 1224,
@@ -13164,7 +13164,7 @@
           ],
           "weaknesses": [
             "Für die Werkstatt kannst du eine der vier Sortierkartuschen oder einen der beiden Diagnosechips nur aus der Hand trashen. Behalte einen Chip zurück, bevor du den letzten installierst.",
-            "Die Rücknahme mit Materialprobe allein genügt für Frisch zusammengesteckt noch nicht. Dafür musst du im selben Zug aus dem Heap oder von einer offenen Ersatzteilablage installieren."
+            "Die Rücknahme mit Materialprobe allein genügt für Frisch zusammengesteckt noch nicht. Installiere im selben Zug ein Programm oder eine Hardwarekarte. Auch der Einbau der zurückgeholten Hardware aus der Hand zählt."
           ]
         }
       }

@@ -265,7 +265,21 @@ it.each([668, 1247])(
     );
     expect(id).toBeDefined();
     expect(installed.cardInstances[id!]!.counters?.bit).toBe(3);
-    expect(installed.runner.credits).toBeLessThan(state.runner.credits);
+    expect(installed.runner.credits).toBe(
+      state.runner.credits - (card === 1247 ? 3 : 2),
+    );
+    expect(installed.runner.clicks).toBe(state.runner.clicks - 1);
+    expect(installed.firstRunnerReinstallationThisTurn).toBeUndefined();
+    expect(
+      getLegalActions(installed, "runner")
+        .filter(
+          (a) =>
+            a.type === "play_event" &&
+            installed.cardInstances[a.source]?.definitionId === 1240,
+        )
+        .map((a) => a.payload?.serverId)
+        .sort(),
+    ).toEqual(["hq", "rd"]);
   },
 );
 

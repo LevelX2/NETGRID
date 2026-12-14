@@ -663,8 +663,9 @@ Agendaexposition und bindet die tatsächliche private Option samt Zahlung an
 Plan, Step, Route und aktuellen Zustand. Die spätere Rezentscheidung bleibt
 eine neue Beobachtungsgrenze.
 
-Aster B-3 lädt bei der normalen Installation drei endliche Breakercredits
-und liefert einen MU. Der Vorrat füllt sich nicht zu Zugbeginn auf; die
+Aster B-3 kostet zwei Credits und lädt bei der Installation drei endliche
+Breakercredits. Sie liefert eine MU. Der Rabatt des Graumarkts oder der
+Werkstatt deckt ihren gesamten gedruckten Preis. Der Vorrat füllt sich nicht zu Zugbeginn auf; die
 leere Hardware und ihr MU bleiben installiert. Die kostenlose Zahlungsanweisung
 „Vorrat aufbewahren“ schließt eine endliche installierte Runner-Breakerquelle
 bis zur ausdrücklichen Freigabe aus Zahlungen und verfügbaren Budgets aus.

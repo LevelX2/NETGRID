@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play this card only if you have installed at least 1 program or hardware card from your heap or one of your face-up spare-parts areas this turn.\nChoose HQ or R&D and make a run on that data fort.\nIf that run is successful on the chosen data fort, access 2 additional cards stored there.",
+      "Play this card only if you have installed a program or hardware this turn.\nChoose HQ or R&D and make a run on that data fort.\nIf that run is successful on the chosen data fort, access 2 additional cards stored there.",
     localizations: {
       de: {
         title: "Frisch zusammengesteckt",
         rulesText:
-          "Spiele diese Karte nur, wenn du in diesem Zug mindestens 1 Programm oder 1 Hardwarekarte aus deiner Ablage oder von einer deiner offenen Ersatzteilablagen installiert hast.\nWähle HQ oder F&E und beginne einen Run auf dieses Fort.\nIst dieser Run auf dem gewählten Fort erfolgreich, greife auf 2 zusätzliche dort gespeicherte Karten zu.",
+          "Spiele diese Karte nur, wenn du in diesem Zug ein Programm oder eine Hardwarekarte installiert hast.\nWähle HQ oder F&E und beginne einen Run auf dieses Fort.\nIst dieser Run auf dem gewählten Fort erfolgreich, greife auf 2 zusätzliche dort gespeicherte Karten zu.",
       },
     },
   },
@@ -53,12 +53,12 @@ export const cardSpec = {
     },
     abilities: [
       {
-        capabilityKey: capabilityKey("reinstallation_central_run"),
+        capabilityKey: capabilityKey("installation_central_run"),
         addressability: ["plan", "action", "quote", "debug"],
         kind: "on_play",
         costs: "printed",
         condition: {
-          kind: "runner_reinstalled_card_this_turn",
+          kind: "runner_installed_program_or_hardware_this_turn",
         },
         effects: [
           {
