@@ -881,6 +881,137 @@ Entwicklung als dritte Möglichkeit nicht verdrängen. Die native Gegenprobe
 bestätigt den identischen Verlauf bis 490, die beiden vorhandenen Marker
 und die Ablehnung mit `corp_project:third_purpose` vor jeder Ausführung.
 
+#### Folgeklick nach dem Aufbau eines geschützten Forts
+
+Die Identität des Projekts geht in 24/4 und 25/4 nicht verloren. Der
+bisherige Planer erkennt die konkrete Agenda in HQ und das gerade
+angelegte Fort wieder. Der Unterschied entsteht beim Vergleich der
+aktuellen Angebote. Der bisherige Simulatorversuch `progress` bewertet
+nur das erste Angebot. Ab dem zweiten Klick fehlt die Information,
+dass eine frei gewählte Einnahme die letzte Gelegenheit zur Entwicklung
+noch im laufenden Zug nehmen würde.
+
+Der Simulatorversuch `sequence` verbindet beide Vergleiche. Nach dem
+ausgeführten Schutzeinbau werden nur Herkunft, Zug, Zustand, Agenda,
+ICE, geplanter Ort und Hauptplan an das unmittelbar nächste Fenster
+weitergegeben. Der vorhandene Corp-Zugplaner prüft die tatsächliche
+Engine-Aktion, den Ort der ICE-Kopie und den wiedererkannten Hauptplan.
+Die Preise und das Zugriffsrisiko stammen aus der neuen Stellung.
+Es entsteht kein weiterer Ausführungsplan.
+
+Bei einem bestehenden Auftrag, einer höheren Pflicht oder einem
+fehlenden belegten Schutz erhält die Fortsetzung keinen Vorrang.
+Bei gleichrangiger ungebundener Einnahme und Agendaeinbau vergleicht
+der Planer die heute noch nötigen Entwicklungen mit den verfügbaren
+Klicks nach Einbau, einmal mit und einmal ohne Einnahme. Nur eine
+dadurch verlorene Gelegenheit begründet den Wechsel. Danach endet
+der Eingriff. Für Entwicklung, Rez, weitere Ziele und Choices bleiben
+die bisherigen Planmodule zuständig. Die Regel behandelt nur diesen
+Ausschnitt einer geschützten Wertung.
+
+**Vergleich ausgeführter Aktionen.** `compareCorpProjectTurns` im
+Simulator prüft gemeinsamen Spielursprung, Zustandspräfix und
+Ausführungsbelege. Der Vergleich reicht bis zur Wahl des Zugendes.
+Er zählt auch Aktionen ohne Klickkosten und unterscheidet mehrere
+Vorkommen derselben Aktion. Zuerst werden identische Aufträge gepaart,
+danach dieselbe Aktion für einen anderen Zweck. Ein anderer Ort derselben
+Kartenkopie zählt als Zielwechsel. Erst die verbleibenden Aktionen gelten
+als im aktuellen Zug verdrängt oder hinzugekommen. Ob eine Karte erst
+später gespielt wird und ob es zu einem Abwurf am Zugende kommt, ergibt
+sich aus dem weiteren Spielverlauf. Die Auswertung gelangt nicht in
+die Eingabe der KI.
+
+Bei 15 Paaren aus 2e und der ersten 2f-Runde betreffen elf Änderungen
+die Zusammensetzung der Aktionen im Zug, zwei die Ziele und zwei die
+Reihenfolge derselben Aktionen. Auch bei einer Umordnung kann sich
+der Auftrag ändern. Bei 2/19 in 2f ist das Ergebnis zweier verschiedener
+Geldaufträge dieselbe Aktion. Ab Index 22 stimmen alle weiteren
+Aktionskennungen überein.
+
+In 1/158 zieht die Corp für den Schutzplan nach und muss anschließend
+abwerfen. Auf dem Geldweg entfällt dieser Kartentausch. In 5/441
+verdrängt der Geldklick bei 443 das Mischen von HQ und Archiv in F&E
+mit fünf neuen Karten. Beide Schritte heißen technisch `gain_credit`.
+Die Aktion des Verteidigungsmoduls erhöht die Credits nicht. Vor
+Zugende hat die Corp auf diesem Weg fünf Handkarten und 24 Credits,
+auf dem Geldweg drei Handkarten und 25 Credits. Ein Vergleich allein
+nach Aktionstyp oder Guthaben verdeckt den entscheidenden Unterschied.
+
+**Vollständige Folgen der drei Eröffnungen auf `77cb1787c`.** In
+18/3 genügen drei Entwicklungen im nächsten Zug. Die Geldoperation
+zuerst bleibt möglich. In 24/4 wird neu geplant. Die P3-Verteidigung
+von HQ bleibt vor dem P4-Einbau der vorbereiteten Agenda. In beiden
+Fällen stimmen Befehle, Zustandsfolgen, Ereignisse und Zufallsprotokoll
+von `progress` und `sequence` bis zum regulären Ende überein.
+
+In 25/4 hat der Planer hingegen zwei gleichrangige P4-Angebote.
+`sequence` zieht den Einbau von *Project Venice* vor. Die Zeit reicht
+nach der Einnahme nicht mehr für die heute erforderliche Entwicklung.
+Die reguläre Wertungsplanung verwendet den nächsten Klick dann
+selbstständig für die erste Entwicklung derselben Agenda.
+
+| Zeitpunkt | Nur der erste Klick geändert | Erneute Prüfung nach dem ICE |
+| --- | --- | --- |
+| 3 | *Data Wall* vor dem neuen Fort | Dasselbe ICE am selben Ort |
+| 4 | *Accounts Receivable* | *Project Venice* in `r1` |
+| 5 | *Efficiency Experts* | Erste Entwicklung |
+| Vor Zugende | 12 Credits und drei Karten in HQ | 4 Credits und vier Karten in HQ |
+| Erste Runner-Antwort | *Project Venice* bei 10 aus HQ gestohlen | *Data Wall* stoppt den Run bei 9 |
+| Weitere Antwort | *Corporate War* bei 12 aus HQ gestohlen | *Rent-I-Con* bei 10 installiert, *Project Venice* beim zweiten Run bei 16 aus dem Fort gestohlen |
+| Nächste Corp-Wertung | *Corporate War* bei 23 im Zug 2 | *Corporate War* bei 37 im Zug 4 |
+| Endstand | 3 zu 8 | 3 zu 8 |
+
+Nach dem Rez bei 8 bleiben die drei nötigen Credits. Die Betrachtung
+von Budget und Frist stimmt. Die Annahme eines hinreichend dauerhaften
+Schutzes scheitert. Vor dem Einbau hatte der Runner fünf Credits und
+keinen sichtbaren Breaker. Nach dem abgewehrten Run hat er noch
+drei Klicks und alle fünf Credits. Die Installation kostet einen Klick
+und drei Credits, der zweite Run einen Klick und das Brechen einen
+Credit. Ein weiterer Klick und ein Credit bleiben übrig.
+Die Schutzprognose für das sichtbare Rig
+darf nicht auf den gesamten nächsten Runner-Zug ausgedehnt werden.
+Die zwischenzeitlich installierte Karte ist ein Auswertungsbefund.
+Ihre Identität ist vor ihrer Sichtbarkeit keine Eingabe für die Corp.
+
+**Dasselbe Wertungsziel an zwei Orten.** In 5/604 aus der ersten
+2f-Serie liegt *Superior Net Barriers* in HQ. Für `r1` benötigt die
+Corp 16 Credits, für `r2` 17. Ein weiteres Angebot betrifft den
+Schutz eines neuen Forts. Sechs Credits für Entwicklungen sind dort
+als Reserve ausgewiesen. Damit ist der Schutz noch nicht finanziert.
+Der Geldauftrag für `r1` und der Schutzeinbau für ein neues Fort
+gehören trotz identischer Agenda zu verschiedenen Projekten.
+
+Die Corp erhöht ihren Bestand durch drei Grundaktionen von acht auf elf.
+Bei 614 finanziert *Credit Consolidation* die fehlenden fünf Credits.
+Bei 615 folgt der Einbau in `r1`. Die sechs Entwicklungen verteilen
+sich auf die Züge 82, 84 und 86. Die Corp wertet bei 653. Die erste
+Geldaktion erreicht allein keine Schwelle. Ihre Bedeutung ergibt sich
+aus der Folge. Die spätere Geldoperation war bei 604 kein nachgewiesener
+künftiger Ertrag.
+
+Die Gegenprobe mit Einbau zuerst legt bei 604 ein weiteres Fort an.
+Die Geldaktionen bei 605 und 606 dienen erst `r1`, dann `r2`.
+Vor Zugende sind zehn Credits vorhanden. Dieselbe Operation bei 614
+bringt den Bestand auf 15. Bei 615 fehlt für `r1` ein Credit.
+Nach dem Geldklick sind es 16, aber die Wertungsplanung stellt den
+Einbau auf dem letzten Klick zurück. Die Corp mischt HQ und Archiv
+in F&E und zieht fünf Karten. Sie wertet schließlich bei 719 in Zug 98
+eine andere Kopie von *Superior Net Barriers*. Beide Verläufe enden
+7 zu 5. Das erste nachweisliche Hindernis ist der fehlende Credit
+bei 615, danach greift die Zurückstellung auf dem letzten Klick.
+Zwischen den Wertungen liegen sechs eigene Züge. Das ist eine
+beobachtete Folge dieser Partie, keine feste Umrechnung von Credits
+in Züge.
+
+**Grenze zur Engine-Auswahl.** In der neuen Eröffnung 77 folgt eine
+P3-Pflicht mit zufälliger ICE-Zuteilung durch die Engine. Der erste
+Messlauf wies auch diese unveränderte Folgeentscheidung als unzulässigen
+Eingriff zurück. Seit `93f131a1a` trennt die Simulatorprüfung den
+unveränderten, vorrangigen Auftrag von einem tatsächlich veränderten
+Folgeklick. Der Auftrag bleibt an den Vorschlag des Planers gebunden.
+Die tatsächliche Auswahl belegt die Engine. Ein geänderter Folgeklick
+muss weiterhin direkt ausführbar sein.
+
 #### Vergleich zweier Wertungsforts
 
 Für dieselbe Agenda können mehrere legale Installationen vorliegen.

@@ -74,8 +74,10 @@ in fünf der ersten acht Partien. Im vollständigen Pilot gab es in
 [gezielte Untersuchung in 2f](#2f-gezielte-verbesserung) wurden zehn
 Entwicklungsfälle und acht neue Partien ausgewertet. Zweimal ändert
 sich der erste Klick, ohne die Wertung zu beschleunigen. In den neuen
-Partien bleibt die erste freie Wahl unverändert. Als Nächstes folgt
-die Bindung des Folgeklicks. Die Verteilung einer einzigen ICE-Kopie
+Partien bleibt die erste freie Wahl unverändert. Die anschließende
+Prüfung der Planbindung verändert in einem bekannten Fall den zweiten
+Klick. Die Wertung verzögert sich. In 96 neuen Eröffnungen ergibt
+sich kein weiterer Wechsel des zweiten Klicks. Die Verteilung einer einzigen ICE-Kopie
 auf Zentrale und Wertungsfort blieb in allen 40 Partien unfrei.
 Die 160 reservierten Starts bleiben unbenutzt.
 
@@ -1017,22 +1019,64 @@ im Hauptcheckout. Für die acht regulären Ursprünge entfallen 2.055.031
 Byte auf komprimierte Spielnachweise und 895.338 Byte auf Studienbelege.
 Varianten und Kontrollen zählen getrennt.
 
-**Entscheidung und nächste Schritte in 2f.** Keine Variante für 2g
-auswählen. Die neue Regel verbessert die Nutzung der geschützten
-Gelegenheit bisher nicht. Die reguläre KI bleibt Referenz.
+#### Zweite Untersuchung in 2f
 
-1. In 24/3 und 25/3 die Folge nach Anlage des neuen Forts über die
-   genaue Agenda und das neu vergebene Fort verfolgen. Eine P3-Pflicht
-   als begründete Neuplanung ausweisen. Bei gleichrangigen Angeboten
-   den Verlust des letzten Entwicklungsklicks an die Folgewahl übergeben.
-2. In den neuen Fällen den verdrängten Schritt benennen. In 1/158
-   entfallen etwa Nachziehen und anschließender Abwurf. Den Wert des
-   zusätzlichen Credits davon getrennt untersuchen.
-3. Den ersten Vergleich pro Zweck getrennt erfassen. Spätere Fenster
-   desselben Spiels nicht als unabhängige Starts zählen. Als technische
-   Gegenprobe eignet sich 5/604. Dort gehören Finanzierung und Schutz
-   derselben Agenda zu verschiedenen Forts. Danach neue, unbenutzte
-   Entwicklungsstarts für die tatsächlich veränderte Wahl einsetzen.
+Der Vergleich auf `77cb1787c` verbindet die erste Schutzentscheidung
+mit der unmittelbar folgenden freien Wahl. Das Ziel ist eng begrenzt.
+Eine zusätzliche Einnahme soll keine bereits finanzierte Wertung
+verzögern, wenn der nötige Klick gerade noch verfügbar ist. Der
+[Nachweis zum Folgeklick](corp-strategy-analysis.md#folgeklick-nach-dem-aufbau-eines-geschützten-forts)
+führt Auslöser, Abbruch, Aktionsvergleich und die vollständigen Folgen.
+
+| Fall | Erste Entscheidung und Folgewahl | Ergebnis |
+| --- | --- | --- |
+| 18/3 | Mit drei Entwicklungen bleibt Zeit für Geld. | Kein Eingriff beim zweiten Klick, 2 zu 9. |
+| 24/3 | Das ICE kommt zuerst. Bei 4 ist der Schutz von HQ dringender. | Die Folgeprüfung lässt die Priorität bestehen, 7 zu 0. |
+| 25/3 | Nach dem ICE folgen der Einbau und die erste Entwicklung der vorgesehenen Agenda. | Der erste Run scheitert, der zweite gelingt. Die nächste Wertung kommt einen eigenen Zug später, 3 zu 8. |
+| 5/604 aus der ersten 2f-Runde | Die drei Geldklicks ermöglichen zusammen mit einer späteren Operation den rechtzeitigen Einbau. | Der erzwungene zusätzliche Schutzeinbau verzögert die nächste Wertung um sechs eigene Züge. Beide Wege enden 7 zu 5. |
+
+Die erste und die zweite Vergleichsregel wurden jeweils aus der
+ursprünglichen Stellung bis zum freien Ende gespielt. Der zusätzliche
+Einbau in 5/604 war eine getrennte Gegenprobe. Die Auswertung der
+15 bereits gespielten Paare unterscheidet elf Fälle mit verdrängten
+Aktionen, zwei mit anderen Zielen und zwei mit einer Umordnung.
+Diese Zahlen bezeichnen Veränderungen innerhalb eines Zugs.
+
+**Reichweite.** In 32 neuen Eröffnungen der Deckpaare C4/R4 und
+C2/R2 gab es zwei freie Vergleiche bei Aktion 3. Ein gesondert
+festgelegter Block mit weiteren 64 Eröffnungen lieferte fünf.
+In sechs der sieben Fälle musste die Corp erst im nächsten Zug
+dreimal entwickeln. Nur in Start 77 lag die Frist schon im ersten
+Zug. Der Schutzeinbau änderte dort die erste Aktion. Die P3-Pflicht
+für HQ verhinderte zu Recht eine Änderung am zweiten Klick.
+
+Der Zusatzblock wurde nach der Korrektur der Prüfung auf `93f131a1a`
+mit denselben vorab gebundenen Startwerten vollständig durchgeführt.
+Es gab keine neue Eröffnung mit geänderter Folgewahl und damit keinen
+ausgewählten neuen Vollverlauf. Die 96 kurzen Prüfungen sind keine
+vollständigen Partien. Die neun vollständigen Versuchsverläufe und
+ihre Replays beziehen sich auf die vier vorhandenen Ursprünge.
+Die 160 reservierten Prüfstarts bleiben unbenutzt.
+
+**Entscheidung.** 2f bleibt offen. Eine Bindung allein verschafft der
+Corp noch keinen belegten Vorteil. Der nächste Vergleich soll die
+Haltbarkeit des Schutzes bis zum Wertungszeitpunkt einbeziehen.
+Die bisherige Corp bleibt Referenz. Weder 2g noch Training sind aus
+diesen Fällen begründet.
+
+1. Das in 25/3 beobachtete Restbudget nach einem abgewehrten Run
+   in Vergleichsstellungen variieren. Prüfen, wann ein zweiter
+   Angriff mit einer vorherigen Installation noch möglich ist.
+   Für die Vorausschau nur öffentlich bekannte Werkzeuge und
+   nachvollziehbare Unsicherheit über weitere Karten verwenden.
+2. Einmaligen Stopp und Schutz über den ganzen gegnerischen Zug
+   trennen. Bei unklarer Folgegefahr keinen sicheren Stopp annehmen.
+   Den vorhandenen Schutz- und Risikovertrag dafür gemeinsam nutzen.
+3. Bei der Finanzierung den Zeitwert einer früher erreichten Schwelle
+   gegen den verdrängten Kartentausch und den Wegfall der letzten
+   Einbaumöglichkeit prüfen. Das Beispiel 5/604 zeigt den möglichen
+   Wert einer Teilzahlung. Eine noch unbekannte künftige Einnahme darf
+   dabei nicht als garantiert gelten.
 
 ### 2g. Klassischer Vergleich
 
@@ -1313,6 +1357,11 @@ aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
+- **Planbindung und verdrängte Aktionen in 2f** im Hauptcheckout unter
+  `data/local/learned-evaluation/phase-2f-corp-folge-20261214/Stand.md`
+  mit `Versuchsplan.md`, `Zusatz.md`, `historie.json`, `auswertung.json`,
+  `auswahl.json`, `auswahl-b.json` und dem lokalen Bericht
+  `docs/Berichte/2026-12-14_NETGRID-Lernende-Corporation-Planbindung.html`.
 - **Geldklick und Folgekosten in 2f** im Hauptcheckout unter
   `data/local/learned-evaluation/phase-2f-corp-fortschritt-20261214/Stand.md`
   mit `Versuchsplan.md`, `abnahme/manifest.json`, `vergleich.json`,
