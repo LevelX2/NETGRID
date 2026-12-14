@@ -130,7 +130,14 @@ it.each(["de", "en", "fr"] as const)(
             p?.resolved?.amount ??
             p?.opened?.maximum ??
             (state === checkpoint ? 1 : 9);
-          expect(html).toContain(`data-credit-amount="${amount}"`);
+          if (amount === 0) {
+            expect(rendered).toMatch(
+              /keine Entnahme|no withdrawal|aucun retrait/,
+            );
+            expect(html).not.toContain('data-credit-amount="0"');
+          } else expect(html).toContain(`data-credit-amount="${amount}"`);
+          if (p?.resolved)
+            expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
           if (state === final || state === checkpoint)
             expect(rendered).toContain(
               translate("details.hostedWithdrawalEmpty", { source: title }),

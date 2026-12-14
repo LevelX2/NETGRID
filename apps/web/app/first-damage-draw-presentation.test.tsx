@@ -196,6 +196,12 @@ it.each(["de", "en", "fr"] as const)(
               }),
             );
           if (snapshot === state) {
+            expect(text).not.toContain(
+              t("details.firstDamageDraw_opened", {
+                source: cards[PHARMACY]!.title,
+                amount: 1,
+              }),
+            );
             expect(text).toContain(
               t("details.firstDamageDraw_declined", {
                 source: cards[PHARMACY]!.title,

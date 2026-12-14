@@ -339,7 +339,9 @@ export function advancementPlacementDetail(
       return say("advancementDistributionDeclined", {}, undefined, "agenda");
     }
     return say(
-      "advancementDistributionCompleted",
+      facts.event.choiceSummary?.kind === "overload"
+        ? "advancementOverloadCompleted"
+        : "advancementDistributionCompleted",
       { placements: placements.join("; ") },
       undefined,
       "agenda",

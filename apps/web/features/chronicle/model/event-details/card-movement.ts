@@ -29,7 +29,7 @@ export function installedIcePositionDetail(
 export function revealedStackInstallationDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { n, s, d, b, name, known, say, detail } = facts;
+  const { n, s, d, b, name, known, say, detail, titles } = facts;
   const revealedInstallStatus = s("revealedStackInstallStatus");
   if (
     revealedInstallStatus === "installed" ||
@@ -71,6 +71,18 @@ export function revealedStackInstallationDetail(
         parts.push(detail("preventionCreditsPaid", { amount: credits }));
     }
     const backupId = d("revealedStackInstallBackupSourceDefinitionId");
+    if (
+      revealedInstallStatus === "installed" &&
+      b("installDeferredForMemory") &&
+      n("trashedCount")
+    ) {
+      const cards = titles("trashedCardDefinitionIds");
+      if (cards.length !== n("trashedCount"))
+        throw Error("chronicle_box_memory_result_missing");
+      parts.push(
+        detail("muTrashed", { cards: cards.join(", "), count: cards.length }),
+      );
+    }
     if (backupId !== undefined) {
       const backup = name(backupId);
       if (!backup)

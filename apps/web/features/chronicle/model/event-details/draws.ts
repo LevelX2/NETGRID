@@ -123,17 +123,25 @@ export function corpRdReorderDrawDetail(
 export function handDiscardDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { n, s, say } = facts;
+  const { n, s, say, action, detail } = facts;
   if (s("handDiscardStatus")) {
     const count = n("discardCount");
     if (count === undefined || !Number.isSafeInteger(count) || count < 0)
       throw Error("chronicle_hand_discard_result_missing");
-    return say(
+    const discard = say(
       s("handDiscardStatus") === "pending"
         ? "handDiscardPending"
         : "handDiscardResolved",
       { count },
     );
+    if (
+      s("handDiscardStatus") === "resolved" &&
+      action === "resolve_choice" &&
+      n("gainedCredits")
+    )
+      discard.title +=
+        " " + detail("compactGain", { amount: n("gainedCredits")! }) + ".";
+    return discard;
   }
 }
 
@@ -512,7 +520,8 @@ export function optionalAndReplacementDrawDetail(
     );
   if (action === "resolve_choice" && s("crashEverettDisposition")) {
     const replacement =
-      name(d("sourceDefinitionId")) ?? s("drawReplacementSourceTitle");
+      name(d("drawReplacementSourceDefinitionId", "sourceDefinitionId")) ??
+      s("drawReplacementSourceTitle");
     if (
       !replacement ||
       !["trash", "top"].includes(s("crashEverettDisposition")!)
