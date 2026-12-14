@@ -66,6 +66,14 @@ und lassen Schutz für spätere verhinderbare Schadenspakete verfügbar.
 Unterschiedlich verhinderbare Subroutinen sind keine austauschbaren Break-Ziele.
 Die Chronik ergänzt bei explizitem `false` ihre lokalisierte Beschreibung.
 
+Auch der geschlossene Vertrag für bedingte Fort-Eintrittsprognosen erhält das
+Flag ausschließlich bei Schadenssubroutinen. Producer und KI-Decoder verwerfen
+falsche Typen oder eine Verhinderbarkeitsangabe auf anderen Subroutinen. Das
+statische Eintrittsbudget behält bei verhinderbarem tödlichem Schaden und
+nichtleerer unbekannter Runnerhand die offene private Ersatzreaktion; bei
+explizit unverhinderbarem Schaden überspringt die Engine dieses Fenster. Native
+Gegenfälle mit derselben Arasaka-Handkarte belegen beide Pfade und ihr Replay.
+
 ## Nachweise und Quellen
 
 Die CardSpecs referenzieren die Originalpositionen; Regeln und Werte dieser
