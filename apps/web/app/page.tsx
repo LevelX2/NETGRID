@@ -1955,14 +1955,14 @@ export default function Page() {
       configuredAutoDismissMs: actionCueAutoDismissMs,
     });
     if (autoDismissMs === null) return;
-    const eventId = accessReveal.eventId;
+    const identity = accessReveal.identity;
     const timeout = window.setTimeout(
-      () => dismissAccessPresentation(eventId),
+      () => dismissAccessPresentation(identity),
       autoDismissMs,
     );
     return () => window.clearTimeout(timeout);
   }, [
-    accessReveal?.eventId,
+    accessReveal?.identity,
     accessReveal?.outcome?.eventId,
     actionCueAutoDismissMs,
     dismissAccessPresentation,
@@ -3883,7 +3883,7 @@ export default function Page() {
                 const submitted = submitAction(action);
                 if (submitted && continueAccess && breach && payload) {
                   pendingAccessContinuationRef.current = {
-                    accessEventId: accessReveal.eventId,
+                    access: accessReveal.identity,
                     breachId: breach.breachId,
                     fromStateVersion: payload.playerView.stateVersion,
                     nextAccessSubmitted: false,
@@ -3897,7 +3897,7 @@ export default function Page() {
                   dismissDamageImpact(queue, accessDamageImpact?.eventId),
                 )
               }
-              onDismiss={() => dismissAccessPresentation(accessReveal.eventId)}
+              onDismiss={() => dismissAccessPresentation(accessReveal.identity)}
             />
           ) : null}
           {activeMatchIsGame && showExposeReview && exposeReview ? (
