@@ -227,6 +227,7 @@ export function useCatalogWorkspace({
   return {
     presentationCards,
     presentationIndexStatus,
+    retryPresentationIndex: presentationIndex.retry,
     catalogCardPresentationsById,
     catalogDetailsById,
     catalogDetailRequests,
@@ -235,6 +236,7 @@ export function useCatalogWorkspace({
         ? deckCatalog.data.cards
         : EMPTY_DECK_CARDS,
     deckCatalogStatus,
+    retryDeckCatalog: deckCatalog.retry,
     catalogPanelProps: {
       cards: filteredCatalogCards,
       detail:
@@ -246,6 +248,11 @@ export function useCatalogWorkspace({
       filters:
         baseCatalog?.status === "ready" ? baseCatalog.data.filters : null,
       resultStatus,
+      onRetry: () => {
+        if (baseCatalog.status === "error") baseCatalog.retry();
+        if (searchedCatalog.status === "error") searchedCatalog.retry();
+        if (presentationIndex.status === "error") presentationIndex.retry();
+      },
       search: catalogSearch,
       side: catalogSide,
       setAddons: catalogSetAddons,

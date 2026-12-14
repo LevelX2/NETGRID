@@ -1,14 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+
 import {
   CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
   CARD_TOOLTIP_SETTINGS_STORAGE_KEY,
   CHRONICLE_DETAIL_MODE_STORAGE_KEY,
 } from "../../lib/storage-keys";
-import {
-  readLocalStorage,
-  removeLocalStorageKey,
-} from "../../lib/local-storage";
 import {
   CARD_TOOLTIP_HOVER_OPEN_DELAY_MS,
   normalizeCardTooltipHoverDelayMs,
@@ -22,131 +18,83 @@ import {
   type CardTooltipMode,
   type ChronicleDetailMode,
 } from "./settings-model";
+import { parsePreferenceObject } from "./preference-storage";
+import {
+  usePersistentPreference,
+  usePreferenceFieldSetters,
+} from "./usePersistentPreference";
+
+function parseCardImages(raw: string) {
+  const parsed = parsePreferenceObject(raw);
+  return {
+    cardLanguage: normalizeCardLanguage(parsed.cardLanguage),
+    cardImageSourcePreference: normalizeCardImageSourcePreference(
+      parsed.cardImageSourcePreference,
+    ),
+    showSetBadges:
+      typeof parsed.showSetBadges === "boolean" ? parsed.showSetBadges : true,
+  };
+}
+
+function parseCardTooltips(raw: string) {
+  const parsed = parsePreferenceObject(raw);
+  return {
+    hoverOpenDelayMs: normalizeCardTooltipHoverDelayMs(parsed.hoverOpenDelayMs),
+    mode: normalizeCardTooltipMode(parsed.mode),
+    language: normalizeCardLanguage(parsed.language),
+  };
+}
 
 export function useCardPreferences() {
-  const [cardLanguage, setCardLanguage] = useState<CardLanguage>("en");
-  const [cardImageSourcePreference, setCardImageSourcePreference] =
-    useState<CardImageSourcePreference>("netgrid");
-  const [showSetBadges, setShowSetBadges] = useState(true);
-  const [cardImageSkinSettingsLoaded, setCardImageSkinSettingsLoaded] =
-    useState(false);
-  const [chronicleDetailMode, setChronicleDetailMode] =
-    useState<ChronicleDetailMode>(() =>
-      normalizeChronicleDetailMode(undefined),
-    );
-  const [chronicleDetailModeLoaded, setChronicleDetailModeLoaded] =
-    useState(false);
-  const [cardTooltipHoverDelayMs, setCardTooltipHoverDelayMs] =
-    useState<CardTooltipHoverDelayMs>(CARD_TOOLTIP_HOVER_OPEN_DELAY_MS);
-  const [cardTooltipMode, setCardTooltipMode] = useState<CardTooltipMode>(() =>
-    normalizeCardTooltipMode(undefined),
+  const images = usePersistentPreference({
+    key: CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
+    defaultValue: {
+      cardLanguage: "en" as CardLanguage,
+      cardImageSourcePreference: "netgrid" as CardImageSourcePreference,
+      showSetBadges: true,
+    },
+    parse: parseCardImages,
+    serialize: JSON.stringify,
+  });
+  const imageSetters = usePreferenceFieldSetters(images.value, images.setValue);
+  const tooltips = usePersistentPreference({
+    key: CARD_TOOLTIP_SETTINGS_STORAGE_KEY,
+    defaultValue: {
+      hoverOpenDelayMs:
+        CARD_TOOLTIP_HOVER_OPEN_DELAY_MS as CardTooltipHoverDelayMs,
+      mode: normalizeCardTooltipMode(undefined) as CardTooltipMode,
+      language: "en" as CardLanguage,
+    },
+    parse: parseCardTooltips,
+    serialize: JSON.stringify,
+  });
+  const tooltipSetters = usePreferenceFieldSetters(
+    tooltips.value,
+    tooltips.setValue,
   );
-  const [cardTooltipLanguage, setCardTooltipLanguage] =
-    useState<CardLanguage>("en");
-  const [cardTooltipSettingsLoaded, setCardTooltipSettingsLoaded] =
-    useState(false);
-  useEffect(() => {
-    const stored = readLocalStorage(CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored) as {
-          cardLanguage?: unknown;
-          cardImageSourcePreference?: unknown;
-          showSetBadges?: unknown;
-        };
-        setCardLanguage(normalizeCardLanguage(parsed.cardLanguage));
-        setCardImageSourcePreference(
-          normalizeCardImageSourcePreference(parsed.cardImageSourcePreference),
-        );
-        if (typeof parsed.showSetBadges === "boolean")
-          setShowSetBadges(parsed.showSetBadges);
-      } catch {
-        removeLocalStorageKey(CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY);
-      }
-    }
-    setCardImageSkinSettingsLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!cardImageSkinSettingsLoaded) return;
-    window.localStorage.setItem(
-      CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
-      JSON.stringify({
-        cardLanguage,
-        cardImageSourcePreference,
-        showSetBadges,
-      }),
-    );
-  }, [
-    cardImageSkinSettingsLoaded,
-    cardLanguage,
-    cardImageSourcePreference,
-    showSetBadges,
-  ]);
-  useEffect(() => {
-    setChronicleDetailMode(
-      normalizeChronicleDetailMode(
-        readLocalStorage(CHRONICLE_DETAIL_MODE_STORAGE_KEY),
-      ),
-    );
-    setChronicleDetailModeLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!chronicleDetailModeLoaded) return;
-    window.localStorage.setItem(
-      CHRONICLE_DETAIL_MODE_STORAGE_KEY,
-      chronicleDetailMode,
-    );
-  }, [chronicleDetailModeLoaded, chronicleDetailMode]);
-  useEffect(() => {
-    const stored = readLocalStorage(CARD_TOOLTIP_SETTINGS_STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored) as {
-          hoverOpenDelayMs?: unknown;
-          mode?: unknown;
-          language?: unknown;
-        };
-        setCardTooltipHoverDelayMs(
-          normalizeCardTooltipHoverDelayMs(parsed.hoverOpenDelayMs),
-        );
-        setCardTooltipMode(normalizeCardTooltipMode(parsed.mode));
-        setCardTooltipLanguage(normalizeCardLanguage(parsed.language));
-      } catch {
-        removeLocalStorageKey(CARD_TOOLTIP_SETTINGS_STORAGE_KEY);
-      }
-    }
-    setCardTooltipSettingsLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!cardTooltipSettingsLoaded) return;
-    window.localStorage.setItem(
-      CARD_TOOLTIP_SETTINGS_STORAGE_KEY,
-      JSON.stringify({
-        hoverOpenDelayMs: cardTooltipHoverDelayMs,
-        mode: cardTooltipMode,
-        language: cardTooltipLanguage,
-      }),
-    );
-  }, [
-    cardTooltipSettingsLoaded,
-    cardTooltipHoverDelayMs,
-    cardTooltipMode,
-    cardTooltipLanguage,
-  ]);
+  const chronicle = usePersistentPreference<ChronicleDetailMode>({
+    key: CHRONICLE_DETAIL_MODE_STORAGE_KEY,
+    defaultValue: normalizeChronicleDetailMode(undefined),
+    parse: normalizeChronicleDetailMode,
+    serialize: (mode) => mode,
+  });
   return {
-    cardLanguage,
-    cardImageSourcePreference,
-    showSetBadges,
-    cardTooltipHoverDelayMs,
-    cardTooltipMode,
-    cardTooltipLanguage,
-    chronicleDetailMode,
-    setCardTooltipHoverDelayMs,
-    setCardTooltipMode,
-    setCardTooltipLanguage,
-    setCardLanguage,
-    setCardImageSourcePreference,
-    setShowSetBadges,
-    setChronicleDetailMode,
+    ...images.value,
+    cardTooltipHoverDelayMs: tooltips.value.hoverOpenDelayMs,
+    cardTooltipMode: tooltips.value.mode,
+    cardTooltipLanguage: tooltips.value.language,
+    chronicleDetailMode: chronicle.value,
+    setCardTooltipHoverDelayMs: tooltipSetters.hoverOpenDelayMs,
+    setCardTooltipMode: tooltipSetters.mode,
+    setCardTooltipLanguage: tooltipSetters.language,
+    setCardLanguage: imageSetters.cardLanguage,
+    setCardImageSourcePreference: imageSetters.cardImageSourcePreference,
+    setShowSetBadges: imageSetters.showSetBadges,
+    setChronicleDetailMode: chronicle.setValue,
+    storageIssues: [
+      ...images.storageIssues,
+      ...tooltips.storageIssues,
+      ...chronicle.storageIssues,
+    ],
   };
 }

@@ -251,6 +251,33 @@
       "music": "Spielbeginn, Züge und Ergebnis",
       "disable": "Audioeffekte ausschalten",
       "enable": "Audioeffekte einschalten · Testton"
+    },
+    "storage": {
+      "title": "Einstellungen konnten nicht gespeichert oder geladen werden",
+      "readFailed": "{setting}: Die gespeicherten Einstellungen konnten nicht gelesen werden.",
+      "parseFailed": "{setting}: Die gespeicherten Einstellungen sind ungültig.",
+      "writeFailed": "{setting}: Die Änderung konnte nicht gespeichert werden. Die gespeicherten Werte sind unverändert.",
+      "retry": "Erneut versuchen",
+      "areas": {
+        "gameplay": "Spielablauf",
+        "actionPanelPosition": "Position der Aktionen",
+        "debugPosition": "Position der KI-Diagnose",
+        "cardImages": "Kartenanzeige",
+        "cardTooltips": "Kartenvorschau",
+        "chronicle": "Spielchronik",
+        "audio": "Ton",
+        "actionCues": "Aktionshinweise",
+        "cuePosition": "Position der Hinweise",
+        "cardSize": "Kartengrößen",
+        "appearance": "Farbschema",
+        "pacing": "KI-Tempo",
+        "cardPreview": "Kartenbereich",
+        "matchSetup": "Spieleinrichtung",
+        "displayName": "Anzeigename",
+        "other": "Einstellungen"
+      },
+      "reset": "Auf Standardwerte zurücksetzen",
+      "resetHint": "Ungültige Einstellungen können ausdrücklich durch die Standardwerte ersetzt werden."
     }
   },
   "AppShell": {
@@ -292,7 +319,10 @@
       "closeOptions": "Optionen schließen",
       "close": "Schließen"
     },
-    "confirmationDialog": { "eyebrow": "Bestätigung", "cancel": "Abbrechen" },
+    "confirmationDialog": {
+      "eyebrow": "Bestätigung",
+      "cancel": "Abbrechen"
+    },
     "topbar": {
       "answerUndo": "Zurücknahme beantworten",
       "requestUndo": "Zurücknahme anfragen",
@@ -337,6 +367,14 @@
       "decline": "Ablehnen",
       "pending": "Die letzte Aktion bleibt bestehen, bis die andere Seite zustimmt.",
       "request": "Zurücknahme anfragen"
+    },
+    "workspaceLoading": {
+      "loading": "Bereich wird geladen …",
+      "failed": "Dieser Bereich konnte nicht geöffnet werden.",
+      "retry": "Erneut versuchen",
+      "reloadRequired": "Die benötigten Anwendungsdateien konnten nicht geladen werden. Lade die Seite erneut, um den Bereich wieder zu öffnen.",
+      "reload": "Seite neu laden",
+      "saveBeforeReload": "Speichere zuerst Deine offenen Deckentwürfe. Danach kannst Du die Seite neu laden, um diesen Bereich wieder zu öffnen."
     }
   },
   "Account": {
@@ -1300,7 +1338,9 @@
     "activeSpecialFilters": "{count, plural, one {# Spezialfilter aktiv} other {# Spezialfilter aktiv}}",
     "noSpecialFilters": "Keine Spezialfilter aktiv",
     "resetSpecialFilters": "Spezialfilter zurücksetzen",
-    "setPicker": { "withoutSet": "Ohne {set}" },
+    "setPicker": {
+      "withoutSet": "Ohne {set}"
+    },
     "side": "Seite",
     "all": "Alle",
     "none": "Keine",
@@ -1360,7 +1400,8 @@
     "loadFailed": "Karten konnten nicht geladen werden.",
     "yes": "ja",
     "no": "nein",
-    "noCardSelected": "Keine Karte ausgewählt."
+    "noCardSelected": "Keine Karte ausgewählt.",
+    "retry": "Erneut versuchen"
   },
   "Actions": {
     "controls": {
@@ -1376,7 +1417,10 @@
       "cost": "Kosten: {cost}",
       "newRemote": "Neues Remote"
     },
-    "choices": { "discardTitle": "Abwerfen", "discard": "Abwerfen" },
+    "choices": {
+      "discardTitle": "Abwerfen",
+      "discard": "Abwerfen"
+    },
     "panel": {
       "setup": "Setup",
       "choicePaused": "Die Kartenwahl wird wieder geöffnet, sobald die Verbindung steht.",
@@ -1995,7 +2039,7 @@
       "reconnect": "Wieder verbinden",
       "resume": "Fortsetzen",
       "retryPreferences": "Erneut laden",
-      "preferencesLoading": "Account-Vorbelegung wird geladen …",
+      "preferencesLoading": "Spielvorbelegungen werden geladen …",
       "deckLabel": {
         "aiARunner": "KI A · Runner",
         "runnerAi": "Runner-KI",
@@ -2177,14 +2221,14 @@
     "personalDecksLoadFailed": "Persönliche Decks konnten nicht geladen werden.",
     "fileDeckLibraryUnavailable": "Datei-Deckbibliothek nicht erreichbar.",
     "savedDeckSelectionInvalid": "Eine gespeicherte Deckauswahl ist nicht gültig. Bitte wähle ein verfügbares, gültiges Deck.",
-    "preferencesLoadFailed": "Account-Vorbelegungen konnten nicht geladen werden.",
+    "preferencesLoadFailed": "Spielvorbelegungen konnten nicht geladen werden.",
     "chronicleWidthLoadFailed": "Die gespeicherte Breite von Kartenvorschau und Spielchronik konnte nicht geladen werden. Bitte lade die Seite neu.",
     "chronicleWidthSaveFailed": "Die Breite von Kartenvorschau und Spielchronik konnte nicht gespeichert werden. Die zuletzt bestätigte Breite bleibt erhalten. Bitte versuche es erneut.",
     "preferencesSaveFailed": "Account-Vorbelegungen konnten nicht gespeichert werden.",
     "paymentUnmarked": "{ability}: Vormerkung aufgehoben.",
     "paymentMarked": "{ability} ist für die nächste passende Zahlung vorgemerkt.",
     "standardDecksUnavailable": "Standarddecks konnten nicht geladen werden. Wähle zwei persönliche Decks oder lade den Standarddeck-Katalog erneut.",
-    "preferencesStillLoading": "Deine Account-Vorbelegungen werden noch geladen. Bitte starte das Match gleich erneut.",
+    "preferencesStillLoading": "Deine Spielvorbelegungen werden noch geladen. Bitte starte das Match gleich erneut.",
     "preferencesSaveBeforeStartFailed": "Deine Account-Vorbelegungen konnten vor dem Start nicht gespeichert werden. Das Match startet trotzdem.",
     "deckNotReady": "Das gewählte Deck ist nicht verfügbar oder ungültig. Bitte prüfe Kartenpool und Deckauswahl.",
     "matchCreateFailed": "Match konnte nicht erstellt werden.",
@@ -2287,7 +2331,8 @@
     "forfeitConfirm": "Aufgeben",
     "cancelSimulationTitle": "Simulation abbrechen?",
     "cancelSimulationMessage": "Die KI-gegen-KI-Simulation endet ohne Sieger. Der letzte echte Engine-Zustand bleibt auf dem Board sichtbar.",
-    "cancelSimulationConfirm": "Simulation abbrechen"
+    "cancelSimulationConfirm": "Simulation abbrechen",
+    "sessionStorageReadFailed": "Die gespeicherte Sitzung konnte nicht gelesen werden. Prüfe den Browserspeicher und versuche es erneut."
   },
   "Replay": {
     "noReplaySelected": "Kein Replay ausgewählt.",
@@ -2441,7 +2486,9 @@
         "agendaPoints": "Agenda {value}"
       }
     },
-    "access": { "cardPosition": "Karte {number} von {total}" },
+    "access": {
+      "cardPosition": "Karte {number} von {total}"
+    },
     "socialEngineering": {
       "result": "Social Engineering: Runner {hidden} Credits, Korp {guess} Credits geraten – {outcome}.",
       "correct": "richtig geraten",

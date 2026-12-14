@@ -189,7 +189,7 @@ Installation, Steuern, Rez und Ziehersatz erhalten bleiben. Die gerenderte
 Regression `runner-installation-reward-presentation.test.tsx` prüft DE/EN/FR,
 beide Sichten, beide Detailmodi und unabhängige Ziehmengen.
 
-Die gemeinsame Projektion `apps/web/app/chronicle-choice-progress.ts` fasst
+Die gemeinsame Projektion `apps/web/features/chronicle/model/chronicle-choice-progress.ts` fasst
 auch kumulative Upgrade-Installationen, den abgeschlossenen Programmaustausch
 und reine Subroutinen-Modusauswahlen zusammen. Überholte Auswahlhinweise für
 Wertungsfolgen, Wartungsnachzug, Rücknahmen nach HQ, Begegnungsboni,
@@ -554,14 +554,16 @@ erforderlich. Die normale Pflichtziehung bleibt ein eigener Eintrag.
 
 ## Semantische Chronikdetails und Regressionen
 
-Der öffentliche Einstieg bleibt `apps/web/app/chronicle.ts`. Die Module in
-`apps/web/app/chronicle/` teilen die Darstellung nach Aufgaben auf.
+Der öffentliche Modelleinstieg liegt in `apps/web/features/chronicle/chronicle.ts`.
+Die Module in `apps/web/features/chronicle/model/` teilen die Darstellung nach
+Aufgaben und Ereignisfamilien auf. `apps/web/app/chronicle.ts` reicht App-Aufrufe
+an diesen Owner weiter.
 
 - `projection.ts` ordnet zusammengehörige Ereignisse zu und entscheidet, welche
   Einträge entfallen. `grouping.ts` liefert die Zug- und Rungruppen.
 - `event.ts` wählt bei vorhandenem Übersetzer `localized-event.ts`. Dieser Weg
-  nutzt weiterhin die übersetzten Detailtexte aus `chronicle-detail-presentation.ts`
-  im übergeordneten Verzeichnis. Ohne Übersetzer bereitet `event-facts.ts`
+  nutzt die übersetzten Detailtexte aus `event-detail.ts`; dessen Ereignisfamilien
+  stehen in `event-details/`. Ohne Übersetzer bereitet `event-facts.ts`
   die Angaben für einen Eintrag vor. `actions.ts` wählt die Darstellung nach
   Aktion und prüft bei `resolve_choice` die Auswahlarten in fester Reihenfolge.
   Nur die erste passende Beschreibung wird angewandt.

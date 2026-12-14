@@ -35,6 +35,8 @@ const io = vi.hoisted(() => ({
   removeRecentSession: vi.fn(),
   clearStoredSession: vi.fn(),
   updateSessionRecovery: vi.fn(),
+  readLocalStorage: vi.fn(),
+  loadRecentSession: vi.fn(),
 }));
 vi.mock("../../lib/client-api", async (original) => ({
   ...(await original<typeof import("../../lib/client-api")>()),
@@ -43,11 +45,10 @@ vi.mock("../../lib/client-api", async (original) => ({
 }));
 vi.mock("../../app/session-recovery", () => ({
   ...io,
-  loadRecentSession: () => null,
+  loadRecentSession: io.loadRecentSession,
 }));
 vi.mock("../../lib/local-storage", () => ({
-  rememberDisplayName: vi.fn(),
-  readLocalStorage: () => null,
+  readLocalStorage: io.readLocalStorage,
 }));
 const session: SessionInfo = {
   matchId: "example",
@@ -95,7 +96,11 @@ const gameT = createTranslator({
   messages: de,
   namespace: "Board.page",
 });
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  io.readLocalStorage.mockReturnValue(null);
+  io.loadRecentSession.mockReturnValue(null);
+});
 
 function setup(initial: SessionInfo | null = session) {
   const sessionState = createMatchSessionState();
@@ -204,6 +209,8 @@ describe("entering a match", () => {
       accountSession: { account: null, csrfToken: "" },
       gameT,
       displayName: "Alex",
+      rememberDisplayName: vi.fn(() => true),
+      setupPreferencesStatus: "ready",
       seed: "example",
       setSeed: vi.fn(),
       deckPairPayload,
@@ -297,6 +304,40 @@ describe("entering a match", () => {
 });
 
 describe("recovering a match", () => {
+  it.each([
+    ["display-name", "readLocalStorage"],
+    ["session", "loadStoredSession"],
+    ["recent-sessions", "loadRecentSession"],
+  ] as const)(
+    "reports a %s storage failure before changing the selected match and can retry",
+    async (stage, reader) => {
+      const ui = setup(null);
+      io[reader].mockImplementationOnce(() => {
+        throw new DOMException("denied", "SecurityError");
+      });
+      const url = new URL(
+        "https://example.invalid/?matchId=next&joinToken=invite",
+      );
+      const result = await ui.recovery.restoreOnStart(url);
+      expect(result).toMatchObject({
+        kind: "storage-error",
+        operation: "load",
+        stage,
+        name: "SecurityError",
+      });
+      expect(ui.sessionRef.current).toBeNull();
+      expect(ui.selectStartTab).not.toHaveBeenCalled();
+      expect(ui.setJoinToken).not.toHaveBeenCalled();
+      expect(ui.setNotice).toHaveBeenLastCalledWith(
+        de.Notices.sessionStorageReadFailed,
+      );
+      expect(io.bootstrap).not.toHaveBeenCalled();
+      expect(io.postJson).not.toHaveBeenCalled();
+      await ui.recovery.restoreOnStart(url);
+      expect(ui.selectStartTab).toHaveBeenLastCalledWith("join");
+      expect(ui.setJoinToken).toHaveBeenLastCalledWith("invite");
+    },
+  );
   it("prefills a different invitation without opening the stored match", async () => {
     const ui = setup(null);
     io.loadStoredSession.mockReturnValue(session);

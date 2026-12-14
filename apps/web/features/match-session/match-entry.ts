@@ -10,7 +10,6 @@ import type {
 } from "../../app/match-start";
 import { createMatchSeed, normalizeMatchSeed } from "../../app/match-seed";
 import { postJson, type PublicMatchEntry } from "../../lib/client-api";
-import { rememberDisplayName } from "../../lib/local-storage";
 import { rejoinAccountPublicMatch } from "../account/account-client";
 import {
   saveAccountMatchStartPreferences,
@@ -37,6 +36,8 @@ type EntryOptions = {
     "account" | "csrfToken"
   >;
   displayName: string;
+  rememberDisplayName: (name: string) => boolean;
+  setupPreferencesStatus: "loading" | "failed" | "ready";
   seed: string;
   setSeed: (seed: string) => void;
   deckPairPayload: (
@@ -91,6 +92,8 @@ export function matchEntry({
   accountSession,
   gameT,
   displayName,
+  rememberDisplayName,
+  setupPreferencesStatus,
   seed,
   setSeed,
   deckPairPayload,
@@ -139,6 +142,22 @@ export function matchEntry({
     joinTokenTrimmed,
     canJoinViaOpenLan,
   } = join;
+  function setupPreferencesReady(): boolean {
+    if (setupPreferencesStatus === "failed") {
+      setNotice(noticeT("preferencesLoadFailed"));
+      return false;
+    }
+    if (
+      setupPreferencesStatus !== "ready" ||
+      (accountSession.account &&
+        accountMatchStartPreferencesLoadedFor !==
+          accountSession.account.accountId)
+    ) {
+      setNotice(noticeT("preferencesStillLoading"));
+      return false;
+    }
+    return true;
+  }
   async function matchDeckPayload(
     matchSeed: string,
     request: MatchEntryRequest,
@@ -166,20 +185,13 @@ export function matchEntry({
     if (!request) return;
     try {
       setNotice("");
+      if (!setupPreferencesReady()) return;
       if (deckSelectionInvalid) {
         setNotice(noticeT("deckNotReady"));
         return;
       }
       if (standardDeckCatalogBlocksStart) {
         setNotice(noticeT("standardDecksUnavailable"));
-        return;
-      }
-      if (
-        accountSession.account &&
-        accountMatchStartPreferencesLoadedFor !==
-          accountSession.account.accountId
-      ) {
-        setNotice(noticeT("preferencesStillLoading"));
         return;
       }
       if (accountSession.account) {
@@ -258,7 +270,8 @@ export function matchEntry({
         return;
       }
       if (created.mode === "ai_vs_ai") updateLocalAiPacingMode("paced");
-      rememberDisplayName(displayName);
+      // Preference failures stay visible in their owner; the server entry is valid.
+      if (displayName.trim()) rememberDisplayName(displayName.trim());
       setSeed(createMatchSeed());
       const view = transitions.openHost(created, displayName);
       const aiTraceNotice =
@@ -340,6 +353,7 @@ export function matchEntry({
     if (!request) return;
     try {
       setNotice("");
+      if (!setupPreferencesReady()) return;
       let deckPayload: Record<string, unknown>;
       try {
         deckPayload = await deckPairPayload(
@@ -377,7 +391,7 @@ export function matchEntry({
         }
         return;
       }
-      rememberDisplayName(displayName);
+      if (displayName.trim()) rememberDisplayName(displayName.trim());
       transitions.openJoined(joined, displayName);
       setNotice(noticeT("joined", { side: gameT(`side.${joined.side}`) }));
     } finally {
