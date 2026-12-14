@@ -270,8 +270,25 @@ export function createAiGameSimulator(
       corpStrategyCapture,
       corpOrderTrial,
       corpProjectTrial,
+      corpStrategyExperiment,
       ...config
     } = settings;
+    if (
+      corpStrategyExperiment &&
+      (!corpStrategyCapture ||
+        corpOrderTrial ||
+        corpProjectTrial ||
+        (corpStrategyExperiment.mode !== "observe" &&
+          corpStrategyExperiment.mode !== "evaluate") ||
+        (corpStrategyExperiment.mode === "evaluate" &&
+          (typeof corpStrategyExperiment.evaluate !== "function" ||
+            (corpStrategyExperiment.actionIndex !== undefined &&
+              (!Number.isSafeInteger(corpStrategyExperiment.actionIndex) ||
+                corpStrategyExperiment.actionIndex < 0 ||
+                corpStrategyExperiment.actionIndex >=
+                  (config.maxActions ?? 120))))))
+    )
+      throw Error("corp_strategy:experiment_config");
     if (
       corpOrderTrial &&
       (!corpStrategyCapture ||
@@ -325,7 +342,11 @@ export function createAiGameSimulator(
         : undefined;
     const strategy =
       corpStrategyCapture && preparation
-        ? createCorpStrategyRecorder(preparation, corpStrategyAdvice)
+        ? createCorpStrategyRecorder(
+            preparation,
+            corpStrategyAdvice,
+            corpStrategyExperiment,
+          )
         : undefined;
     let state = createGame({
       matchId: config.matchId ?? simulationScopeId,
@@ -441,8 +462,10 @@ export function createAiGameSimulator(
       if (positions && side === "corp") positions.beforeChoice(input);
       const measurement =
         side === "corp" ? agendaStudy?.before(input) : undefined;
-      if (strategy && ranking)
-        strategy.beforeChoice(input, ranking, measurement);
+      const strategyRequest =
+        strategy && ranking
+          ? strategy.beforeChoice(input, ranking, measurement)
+          : undefined;
       const projectTrial =
         followUp &&
         measurement &&
@@ -506,6 +529,9 @@ export function createAiGameSimulator(
               ...config.aiDecisionRuntimeOptions,
               ...simulationEngineRuntimeOptions(state),
               ...(measurement ? { corpAgendaProbe: measurement.probe } : {}),
+              ...(strategyRequest
+                ? { corpStrategyRequest: strategyRequest }
+                : {}),
               ...(projectTrial ? { corpProjectTrial: projectTrial } : {}),
               ...(corpProtectionOrder ? { corpProtectionOrder } : {}),
             },
@@ -513,7 +539,7 @@ export function createAiGameSimulator(
           simulationRng,
         );
       } catch (error) {
-        if (projectTrial) throw error;
+        if (projectTrial || strategyRequest) throw error;
         const failure = classifySimulationRuntimeFailure(error, {
           side,
           stateVersion: state.stateVersion,
