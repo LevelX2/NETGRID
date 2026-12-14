@@ -130,6 +130,7 @@ export function CatalogPanel({
   onTypeFilter,
   onSelectAllTypes,
   onClearTypeFilters,
+  onRetry,
 }: {
   cards: CatalogBrowseCard[];
   deckUsageDecks: readonly CatalogUsageDeck[];
@@ -157,6 +158,7 @@ export function CatalogPanel({
   onTypeFilter(key: CatalogTypeFilterKey, selected: boolean): void;
   onSelectAllTypes(): void;
   onClearTypeFilters(): void;
+  onRetry(): void;
 }) {
   const t = useTranslations("Catalog");
   const classification = useTranslations("Cards.classification");
@@ -396,9 +398,12 @@ export function CatalogPanel({
               {t("loadingResults")}
             </p>
           ) : resultStatus === "error" ? (
-            <p className="meta catalogEmpty" role="alert">
-              {t("loadFailed")}
-            </p>
+            <div className="meta catalogEmpty" role="alert">
+              <p>{t("loadFailed")}</p>
+              <button type="button" className="button" onClick={onRetry}>
+                {t("retry")}
+              </button>
+            </div>
           ) : cards.length === 0 ? (
             <p className="meta catalogEmpty">{t("noResults")}</p>
           ) : null}

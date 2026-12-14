@@ -1,4 +1,4 @@
-import { isFullCardImageId } from "../../app/card-image-manifest";
+import { isFullCardImageId } from "./card-image-manifest";
 import {
   Check,
   Clipboard,
@@ -169,7 +169,10 @@ export function CardView({
   actionDisabled?: boolean;
   highlightPlayableHandCard?: boolean;
   actionMenuAboveMarker?: boolean;
-  actionLabelForAction?: (action: LegalAction, part?: InstallMenuLabel) => string;
+  actionLabelForAction?: (
+    action: LegalAction,
+    part?: InstallMenuLabel,
+  ) => string;
   slotClassName?: string;
   instanceMarker?: string | null;
   positionBadge?: string;
@@ -1223,7 +1226,8 @@ export function CardView({
               onHelpTooltipVisibilityChange={setCounterHelpTooltipActive}
             />
           ) : null}
-          {strengthModifier !== null && encounterStrengthModifier === undefined ? (
+          {strengthModifier !== null &&
+          encounterStrengthModifier === undefined ? (
             <StrengthModifierBadge amount={strengthModifier} />
           ) : null}
           {renderedCounterDisplays.map((display) => (
@@ -1323,7 +1327,11 @@ export function CardView({
           ) : choiceShortcut.selected ? (
             <Check size={11} strokeWidth={2.5} />
           ) : choiceShortcut.icon === "rd" ? (
-            <ZoneIdentityIcon side="corp" kind="rd" label={actionPresentationText(locale, "serverRd")} />
+            <ZoneIdentityIcon
+              side="corp"
+              kind="rd"
+              label={actionPresentationText(locale, "serverRd")}
+            />
           ) : choiceShortcut.icon === "eye" ? (
             <Eye size={11} strokeWidth={2.35} />
           ) : (
@@ -1367,7 +1375,10 @@ export function CardView({
         </span>
       ) : null}
       {tooltipElement && typeof document !== "undefined"
-        ? createPortal(tooltipElement, cardRef.current?.closest("dialog") ?? document.body)
+        ? createPortal(
+            tooltipElement,
+            cardRef.current?.closest("dialog") ?? document.body,
+          )
         : null}
       {hasCardActions ? (
         <button

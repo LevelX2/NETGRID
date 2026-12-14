@@ -12,6 +12,7 @@ import {
 type DeckSlotSource = "snapshot" | "local" | "random_standard";
 
 import { MatchStartAccountIdentity } from "./MatchStartAccountIdentity";
+import type { MatchEntryKind } from "../match-session/match-entry-request";
 
 type JoinLocalDeck = {
   deckId: string;
@@ -21,6 +22,7 @@ type JoinLocalDeck = {
 };
 
 export function MatchJoinConsole({
+  entryPending,
   rulesFormatId,
   joinMatchIdTrimmed,
   joinTokenTrimmed,
@@ -53,6 +55,7 @@ export function MatchJoinConsole({
   onJoinToken,
   onJoinMatch,
 }: {
+  entryPending: MatchEntryKind | null;
   rulesFormatId: RulesFormatId | undefined;
   joinMatchIdTrimmed: string;
   joinTokenTrimmed: string;
@@ -184,11 +187,12 @@ export function MatchJoinConsole({
       <button
         className="button primary wide"
         onClick={onJoinMatch}
-        disabled={!canSubmitJoin}
+        disabled={entryPending !== null || !canSubmitJoin}
+        aria-busy={entryPending === "join"}
         data-testid="join-match"
       >
         <Link2 size={16} />
-        {t("joinWithDecks")}
+        {entryPending === "join" ? t("joining") : t("joinWithDecks")}
       </button>
     </div>
   );

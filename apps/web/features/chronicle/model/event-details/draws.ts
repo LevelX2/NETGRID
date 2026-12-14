@@ -1,0 +1,528 @@
+import type { EventDetailContext } from "../event-detail-context";
+import { type ChronicleDetail } from "../detail-types";
+import { publicCardTitle } from "../../../cards/public-card-presentation";
+import { corpDrawPublicProgress } from "../chronicle-corp-draw";
+import { firstDamageDrawPresentation } from "../chronicle-first-damage-draw";
+import { firstDefinitionId, firstNumber } from "../detail-payload";
+
+export function printedSubroutineDrawOpenedDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { context, t, p } = facts;
+  if (p.printedSubroutineDrawChoiceOpened === true) {
+    const source = publicCardTitle(
+      firstDefinitionId(p, ["sourceDefinitionId"]),
+      context.cardPresentationsById,
+    );
+    const amount = firstNumber(p, ["printedSubroutineDrawAmount"]);
+    if (!source || amount === undefined)
+      throw Error("chronicle_printed_draw_binding_missing");
+    return {
+      title: t("details.subroutineDrawChoiceOpened", { source, amount }),
+      category: "run",
+      visibility: "public",
+    };
+  }
+}
+
+export function printedSubroutineDrawDeclinedDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { context, t, p } = facts;
+  if (p.printedSubroutineDrawDeclined === true) {
+    const source = publicCardTitle(
+      firstDefinitionId(p, ["sourceDefinitionId"]),
+      context.cardPresentationsById,
+    );
+    if (!source) throw Error("chronicle_printed_draw_decline_binding_missing");
+    return {
+      title: t("details.subroutineDrawDeclined", { source }),
+      category: "run",
+      visibility: "public",
+    };
+  }
+}
+
+export function firstDamageDrawDecisionDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { context, t, p } = facts;
+  if (p.firstDamageDrawDecision === true) {
+    const result = firstDamageDrawPresentation(
+      p,
+      context.cardPresentationsById,
+      t,
+    ).result;
+    if (!result) throw Error("chronicle_first_damage_draw_result_missing");
+    return {
+      title: result.text,
+      category: "card",
+      visibility: "public",
+      cardDefinitionId: result.id,
+      cardTitle: result.source,
+      chips: [result.source],
+    };
+  }
+}
+
+export function corpDrawProgressDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { subject, t, p, name } = facts;
+  const drawProgress = corpDrawPublicProgress(p);
+  if (drawProgress) {
+    const drawSource = name(drawProgress.sourceDefinitionId);
+    if (!drawSource) throw Error("chronicle_corp_draw_source_missing");
+    return {
+      title: t("details.drawAwaitingChoice", {
+        subject,
+        source: drawSource,
+        amount: drawProgress.drawnCount,
+      }),
+      category: "card",
+    };
+  }
+}
+
+export function corpRdReorderDrawDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { n, d, b, name, say } = facts;
+  if (
+    b("corpRdReorderDrawResolved") === true ||
+    b("corpRdReorderDrawPending") === true
+  ) {
+    const id = d("corpRdReorderSourceDefinitionId"),
+      title = name(id);
+    const pending = b("corpRdReorderDrawPending") === true;
+    const count = pending
+      ? n("arrangedCount")
+      : n("corpRdReorderArrangedCount");
+    const drawn = pending ? 0 : n("corpRdReorderDrawnCount");
+    if (
+      !id ||
+      !title ||
+      count === undefined ||
+      drawn === undefined ||
+      ![count, drawn].every((v) => Number.isSafeInteger(v) && v >= 0)
+    )
+      throw Error("chronicle_rd_reorder_draw_result_unbound");
+    return {
+      ...say(pending ? "rdReorderDrawPending" : "rdReorderDrawResolved", {
+        source: title,
+        count,
+        drawn,
+      }),
+      cardDefinitionId: id,
+      cardTitle: title,
+      chips: [title],
+    };
+  }
+}
+
+export function handDiscardDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { n, s, say } = facts;
+  if (s("handDiscardStatus")) {
+    const count = n("discardCount");
+    if (count === undefined || !Number.isSafeInteger(count) || count < 0)
+      throw Error("chronicle_hand_discard_result_missing");
+    return say(
+      s("handDiscardStatus") === "pending"
+        ? "handDiscardPending"
+        : "handDiscardResolved",
+      { count },
+    );
+  }
+}
+
+export function drawAndInstallDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { subject, t, n, s, d, b, name, known, titles } = facts;
+  if (s("drawInstallStatus")) {
+    const status = s("drawInstallStatus")!;
+    const sourceId = d("drawInstallSourceDefinitionId");
+    const source = name(sourceId);
+    const amount = n("drawInstallDrawnCount");
+    const target = name(d("drawInstallTargetDefinitionId"));
+    const credits = n("drawInstallCredits");
+    if (
+      sourceId === undefined ||
+      !source ||
+      amount === undefined ||
+      ![
+        "drawing",
+        "offered",
+        "unavailable",
+        "declined",
+        "installing",
+        "installed",
+      ].includes(status) ||
+      (status === "installed" && (!target || credits === undefined))
+    )
+      throw Error("chronicle_runner_draw_install_binding_missing");
+    const parts: string[] = [];
+    if (
+      b("drawInstallFromSearch") &&
+      d("publicRevealDefinitionId") !== undefined
+    ) {
+      parts.push(
+        t("details.searchInstall_found", {
+          source,
+          target: name(d("publicRevealDefinitionId"))!,
+        }),
+      );
+    }
+    if (s("drawTaxDecision")) {
+      const taxSource = name(d("sourceDefinitionId", "cardDefinitionId"));
+      if (!taxSource) throw Error("chronicle_draw_install_tax_source_missing");
+      parts.push(
+        t("details.drawTaxChoice", {
+          subject,
+          source: taxSource,
+          credits: known(n("drawTaxCreditsPaid")),
+          tags: known(n("drawTaxTagsAdded")),
+        }),
+      );
+    }
+    if (n("rezCostPaid") !== undefined) {
+      const rezzed = name(d("sourceDefinitionId", "cardDefinitionId"));
+      if (!rezzed) throw Error("chronicle_draw_install_rez_source_missing");
+      parts.push(
+        t("event.cardRezzed", { subject, card: rezzed }),
+        t("details.rezPaid", { amount: n("rezCostPaid")! }),
+      );
+    }
+    if (b("crashEverettChoiceOpened") || s("crashEverettDisposition")) {
+      const replacement = name(d("drawReplacementSourceDefinitionId"));
+      if (!replacement)
+        throw Error("chronicle_draw_install_replacement_missing");
+      parts.push(
+        t(
+          b("crashEverettChoiceOpened")
+            ? "details.drawReplacementChoiceOpened"
+            : s("crashEverettDisposition") === "trash"
+              ? "details.drawReplacementTrashed"
+              : "details.drawReplacementReturned",
+          { source: replacement },
+        ),
+      );
+    }
+    if (
+      status === "installed" &&
+      n("trashedCount") !== undefined &&
+      n("trashedCount")! > 0
+    ) {
+      const cards = titles("trashedCardDefinitionIds");
+      if (cards.length !== n("trashedCount"))
+        throw Error("chronicle_draw_install_memory_result_missing");
+      parts.push(
+        t("details.muTrashed", {
+          cards: cards.join(", "),
+          count: n("trashedCount")!,
+        }),
+      );
+    }
+    parts.push(
+      t(
+        `details.${b("drawInstallFromSearch") ? "searchInstall" : "drawInstall"}_${status}`,
+        {
+          source,
+          amount,
+          ...(target ? { target } : {}),
+          ...(credits === undefined ? {} : { credits }),
+        },
+      ),
+    );
+    return {
+      title: parts.join(" "),
+      category: "card",
+      visibility: "public",
+      cardDefinitionId: sourceId,
+      cardTitle: source,
+      chips: [source, ...(target ? [target] : [])],
+    };
+  }
+}
+
+export function completionDrawDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { subject, t, n, s, d, b, sourceId, name, source, known } = facts;
+  const completionPrefix =
+    d("runnerInstallationDrawOpenedSourceDefinitionId") ||
+    s("runnerInstallationDrawStatus")
+      ? "runnerInstallation"
+      : "normalMaintenance";
+  if (
+    (completionPrefix === "normalMaintenance" ||
+      b("runnerInstallationDrawDecision") === true) &&
+    (d(completionPrefix + "DrawOpenedSourceDefinitionId") ||
+      s(completionPrefix + "DrawStatus"))
+  ) {
+    const target =
+      name(d(completionPrefix + "TargetDefinitionId")) ?? t("card.unknown");
+    const openedId = d(completionPrefix + "DrawOpenedSourceDefinitionId");
+    const resultId = d(completionPrefix + "DrawSourceDefinitionId");
+    const parts: string[] = [];
+    // Keep the child draw owner's actual costs and dispositions visible.
+    if (s("drawTaxDecision"))
+      parts.push(
+        t("details.drawTaxChoice", {
+          subject,
+          source,
+          credits: known(n("drawTaxCreditsPaid")),
+          tags: known(n("drawTaxTagsAdded")),
+        }),
+      );
+    if (n("rezCostPaid") !== undefined) {
+      if (!name(sourceId))
+        throw Error("chronicle_normal_maintenance_rez_source_missing");
+      parts.push(
+        t("event.cardRezzed", { subject, card: name(sourceId)! }),
+        t("details.rezPaid", { amount: n("rezCostPaid")! }),
+      );
+    }
+    const replacementOpened = b("crashEverettChoiceOpened") === true;
+    const disposition = s("crashEverettDisposition");
+    if (replacementOpened || disposition) {
+      const replacement = name(d("drawReplacementSourceDefinitionId"));
+      if (
+        !replacement ||
+        (disposition !== undefined && !["trash", "top"].includes(disposition))
+      )
+        throw Error("chronicle_normal_maintenance_draw_replacement_missing");
+      parts.push(
+        t(
+          replacementOpened
+            ? "details.drawReplacementChoiceOpened"
+            : disposition === "trash"
+              ? "details.drawReplacementTrashed"
+              : "details.drawReplacementReturned",
+          { source: replacement },
+        ),
+      );
+    }
+    const status = s(completionPrefix + "DrawStatus");
+    if (status) {
+      const amount = n(completionPrefix + "DrawnCount");
+      const source = name(resultId);
+      if (
+        !source ||
+        amount === undefined ||
+        !["declined", "pending", "completed"].includes(status)
+      )
+        throw Error("chronicle_normal_maintenance_result_missing");
+      parts.push(
+        t(`details.${completionPrefix}Draw_${status}`, {
+          source,
+          target,
+          amount,
+        }),
+      );
+    }
+    if (openedId) {
+      const source = name(openedId);
+      const amount = n(completionPrefix + "DrawOfferedAmount");
+      if (!source || amount === undefined)
+        throw Error("chronicle_normal_maintenance_offer_missing");
+      parts.push(
+        t(`details.${completionPrefix}Draw_opened`, { source, target, amount }),
+      );
+    }
+    const cardDefinitionId = resultId ?? openedId!;
+    return {
+      title: parts.join(" "),
+      category: "card",
+      visibility: "public",
+      cardDefinitionId,
+      cardTitle: name(cardDefinitionId)!,
+      chips: [name(cardDefinitionId)!],
+    };
+  }
+}
+
+export function corpDrawAndRecoveryDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const {
+    side,
+    t,
+    action,
+    hidden,
+    n,
+    d,
+    b,
+    sourceId,
+    name,
+    targetId,
+    target,
+    known,
+    say,
+  } = facts;
+  if (hidden === "rd_reorder_draw" && action === "activated_card_ability")
+    return say("rdReorderStarted");
+  if (b("corpHqBottomSelectionStarted") === true) {
+    if (!sourceId) throw new Error("chronicle_hq_bottom_source_missing");
+    return say(
+      "hqBottomStarted",
+      { subject: t(side === "corp" ? "actor.you" : "actor.corp") },
+      undefined,
+      "run",
+    );
+  }
+  if (b("corpDiscardSelectionStarted") === true)
+    return say("corpDiscardStarted", {
+      drawn: known(n("corpDiscardDrawnCount")),
+      count: known(n("corpDiscardSelectionCount")),
+    });
+  if (hidden === "draw_discard" && action === "resolve_choice")
+    return say(
+      b("corpDiscardCreditGainPending") === true
+        ? "corpDiscardGainPending"
+        : "corpDiscardCompleted",
+      {
+        count: known(n("movedCount")),
+        gain: known(n("corpDiscardCreditsGained")),
+      },
+    );
+  if (hidden === "archives_bottom" && action === "activated_card_ability")
+    return say("archivesBottomStarted");
+  if (
+    hidden === "access_recovery" ||
+    b("accessRecoverySelectionStarted") === true
+  ) {
+    const start =
+      b("accessRecoverySelectionStarted") === true
+        ? (() => {
+            const sourceId = d("accessRecoverySelectionSourceDefinitionId"),
+              source = name(sourceId),
+              target = name(d("accessRecoverySelectionTargetDefinitionId")),
+              cost = n("accessRecoverySelectionCreditCost");
+            if (
+              sourceId === undefined ||
+              !source ||
+              !target ||
+              cost === undefined
+            )
+              throw Error("chronicle_access_recovery_start_unbound");
+            return {
+              sourceId,
+              source,
+              target,
+              cost,
+              message: t("details.accessRecoveryStarted", {
+                source,
+                target,
+                cost,
+              }),
+            };
+          })()
+        : undefined;
+    if (hidden !== "access_recovery") {
+      if (!start) throw Error("chronicle_access_recovery_start_unbound");
+      return {
+        ...say(
+          "accessRecoveryStarted",
+          {
+            source: start.source,
+            target: start.target,
+            cost: start.cost,
+          },
+          undefined,
+          "run",
+        ),
+        cardDefinitionId: start.sourceId,
+        cardTitle: start.source,
+        chips: [start.source],
+      };
+    }
+    const used = b("accessRecoveryUsed"),
+      cost = n("accessRecoveryCreditsPaid"),
+      target = name(d("accessRecoveryTargetDefinitionId"));
+    if (used === undefined || cost === undefined || !sourceId || !target)
+      throw Error("chronicle_access_recovery_result_unbound");
+    return say(
+      used ? "accessRecoveryUsed" : "accessRecoveryPassed",
+      { target, cost },
+      start?.message,
+      "run",
+    );
+  }
+  if (hidden === "archives_bottom" && action === "resolve_choice") {
+    if (!sourceId || !targetId)
+      throw Error("chronicle_archives_bottom_result_unbound");
+    return say("archivesBottom", { count: known(n("movedCount")), target });
+  }
+  if (hidden === "hq_before_access" && action === "resolve_choice") {
+    const used = b("corpHqBottomUsed");
+    const pending = b("corpHqBottomDrawPending");
+    const count = n("movedCount");
+    if (
+      used === undefined ||
+      pending === undefined ||
+      count === undefined ||
+      !sourceId ||
+      !Number.isInteger(count) ||
+      count < 0 ||
+      count > 2 ||
+      (!used && count !== 0)
+    )
+      throw new Error("chronicle_hq_bottom_result_invalid");
+    return say(
+      !used
+        ? "hqBottomPassed"
+        : count === 0
+          ? "hqBottomZero"
+          : pending
+            ? "hqBottomDrawPending"
+            : "hqBottomUsed",
+      { count },
+      undefined,
+      "run",
+    );
+  }
+}
+
+export function groupDrawReplacementDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { n, s, b, source, known, say } = facts;
+  if (b("strategicPlanningGroupChoiceResolved") === true) {
+    return say("strategicPlanning", {
+      source: s("drawReplacementSourceTitle") ?? source,
+      count: known(n("strategicPlanningGroupDrawnCardCount")),
+      net: known(n("strategicPlanningGroupNetDrawCount")),
+    });
+  }
+}
+
+export function optionalAndReplacementDrawDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { action, n, s, d, name, known, say } = facts;
+  if (s("employeeEmpowermentStartDrawDecision"))
+    return say(
+      s("employeeEmpowermentStartDrawDecision") === "draw"
+        ? "employeeDraw"
+        : "employeeSkip",
+      { amount: known(n("drawnCards")) },
+    );
+  if (action === "resolve_choice" && s("crashEverettDisposition")) {
+    const replacement =
+      name(d("sourceDefinitionId")) ?? s("drawReplacementSourceTitle");
+    if (
+      !replacement ||
+      !["trash", "top"].includes(s("crashEverettDisposition")!)
+    )
+      throw Error("chronicle_draw_replacement_result_missing");
+    return say(
+      s("crashEverettDisposition") === "trash"
+        ? "drawReplacementTrashed"
+        : "drawReplacementReturned",
+      { source: replacement },
+    );
+  }
+}

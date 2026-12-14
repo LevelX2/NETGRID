@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Side, VisibleCard } from "@netgrid/shared";
@@ -8,10 +8,7 @@ import { describe, expect, it } from "vitest";
 import { ArchivesDualStackLane } from "../features/game-board/ArchivesDualStackLane";
 import de from "../messages/de.json";
 
-const globalsCss = readFileSync(
-  new URL("./globals.css", import.meta.url),
-  "utf8",
-);
+const globalsCss = readStylesheet(new URL("./globals.css", import.meta.url));
 
 const archiveCards = (count: number, faceup: boolean): VisibleCard[] =>
   Array.from({ length: count }, (_, index) => ({

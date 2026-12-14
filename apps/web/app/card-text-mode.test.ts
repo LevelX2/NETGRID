@@ -1,3 +1,4 @@
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -7,10 +8,7 @@ describe("text card display", () => {
       new URL("../features/cards/CardView.tsx", import.meta.url),
       "utf8",
     );
-    const styles = readFileSync(
-      new URL("./globals.css", import.meta.url),
-      "utf8",
-    );
+    const styles = readStylesheet(new URL("./globals.css", import.meta.url));
 
     expect(cardSource).toContain(
       "const [textCardScale, setTextCardScale] = useState(1)",
@@ -24,10 +22,7 @@ describe("text card display", () => {
   });
 
   it("keeps type colours as subtle text-card accents", () => {
-    const styles = readFileSync(
-      new URL("./globals.css", import.meta.url),
-      "utf8",
-    );
+    const styles = readStylesheet(new URL("./globals.css", import.meta.url));
 
     expect(styles).toContain(".card.textCard.agenda {");
     expect(styles).toContain(".card.textCard.ice {");
@@ -45,10 +40,7 @@ describe("text card display", () => {
       new URL("../features/cards/CardView.tsx", import.meta.url),
       "utf8",
     );
-    const styles = readFileSync(
-      new URL("./globals.css", import.meta.url),
-      "utf8",
-    );
+    const styles = readStylesheet(new URL("./globals.css", import.meta.url));
 
     expect(cardSource).toContain('(!isCompact || displayMode === "compact")');
     expect(cardSource).toMatch(
@@ -63,10 +55,7 @@ describe("text card display", () => {
       new URL("../features/cards/CardView.tsx", import.meta.url),
       "utf8",
     );
-    const styles = readFileSync(
-      new URL("./globals.css", import.meta.url),
-      "utf8",
-    );
+    const styles = readStylesheet(new URL("./globals.css", import.meta.url));
 
     expect(cardSource).toContain("cardTooltipType-${card.type}");
     expect(styles).toContain(".cardTooltip.cardTooltipType-ice {");

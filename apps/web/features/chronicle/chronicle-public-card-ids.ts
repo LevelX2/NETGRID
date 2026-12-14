@@ -3,8 +3,8 @@ import {
   type CardDefinitionId,
   type PublicGameEvent,
 } from "@netgrid/shared";
-import { cardDefinitionIdsFromCsv } from "../../app/card-definition-id";
-import { traceLinkPaymentSources } from "../../app/trace-link-payment-chronicle";
+import { cardDefinitionIdsFromCsv } from "../cards/card-definition-id";
+import { traceLinkPaymentSources } from "./model/trace-link-payment-chronicle";
 
 export function publicChronicleCardDefinitionIds(
   event: PublicGameEvent,

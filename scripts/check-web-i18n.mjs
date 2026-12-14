@@ -62,6 +62,7 @@ const localizedSurfaces = [
   "features/match-start/StandardDeckCatalogStatus.tsx",
   "features/match-start/MatchJoinConsole.tsx",
   "features/match-start/MatchHostConsole.tsx",
+  "features/match-session/SessionStorageNotice.tsx",
   "features/match-start/MatchStartAdvancedOptions.tsx",
   "features/match-start/StartLobbyPanel.tsx",
   "features/catalog/CatalogPanel.tsx",

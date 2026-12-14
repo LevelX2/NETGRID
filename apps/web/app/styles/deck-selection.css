@@ -1,0 +1,564 @@
+.deckSlotSelect {
+  --deck-slot-accent: var(--runner);
+  display: grid;
+  align-content: start;
+  width: 100%;
+  min-width: 0;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--deck-slot-accent), var(--line) 58%);
+  border-radius: 8px;
+  color: var(--text);
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--deck-slot-accent), transparent 88%),
+      transparent 62%
+    ),
+    var(--field-bg);
+  font-size: 13px;
+  box-shadow: inset 3px 0 0
+    color-mix(in srgb, var(--deck-slot-accent), transparent 18%);
+  transition:
+    border-color 120ms ease,
+    background 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.deckSlotSelect.corp {
+  --deck-slot-accent: var(--corp-status-accent);
+}
+
+.deckSlotSelect:focus-within {
+  border-color: color-mix(in srgb, var(--deck-slot-accent), white 16%);
+  box-shadow:
+    inset 3px 0 0 var(--deck-slot-accent),
+    0 0 0 2px color-mix(in srgb, var(--deck-slot-accent), transparent 82%);
+}
+
+.deckSlotSelect:has(.deckSlotTrigger:disabled) {
+  opacity: 0.58;
+}
+
+.deckSlotHeading {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.deckSlotSideIcon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--deck-slot-accent), var(--line) 38%);
+  border-radius: 7px;
+  color: color-mix(in srgb, var(--deck-slot-accent), white 18%);
+  background: color-mix(in srgb, var(--deck-slot-accent), var(--panel) 82%);
+}
+
+.deckSlotHeadingText {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.deckSlotHeadingText small {
+  color: var(--deck-slot-accent);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.deckSlotControl {
+  min-width: 0;
+  position: relative;
+  display: block;
+}
+
+.deckSlotTrigger {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--deck-slot-accent), var(--line) 66%);
+  border-radius: 6px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--panel), transparent 10%);
+  text-align: left;
+  cursor: pointer;
+}
+
+.deckSlotTrigger > span,
+.deckSlotGroupHeading > span,
+.deckSlotOption > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.deckSlotTrigger > svg,
+.deckSlotGroupHeading > svg,
+.deckSlotOption > svg {
+  flex-shrink: 0;
+  color: var(--deck-slot-accent);
+}
+
+.deckSlotTrigger:disabled {
+  cursor: default;
+}
+
+.deckSlotMenu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  color: var(--text);
+  overflow: hidden;
+  padding: 4px;
+  border: 1px solid var(--deck-slot-accent);
+  border-radius: 7px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+.deckSlotMenu:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+
+.deckSlotMenuList {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.deckSlotGroup + .deckSlotGroup {
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+
+.deckSlotGroupHeading,
+.deckSlotOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.deckSlotGroupHeading {
+  font-weight: 800;
+  background: color-mix(in srgb, var(--deck-slot-accent), transparent 90%);
+}
+
+.deckSlotGroupHeading[aria-expanded="false"] > svg:last-child {
+  transform: rotate(-90deg);
+}
+
+.deckSlotOption[aria-pressed="true"],
+.deckSlotOption:hover {
+  background: color-mix(in srgb, var(--deck-slot-accent), transparent 86%);
+}
+
+.deckSlotTrigger:focus-visible,
+.deckSlotGroupHeading:focus-visible,
+.deckSlotOption:focus-visible {
+  outline: 2px solid var(--deck-slot-accent);
+  outline-offset: -2px;
+}
+
+.deckSlotEmpty {
+  margin: 0;
+  padding: 10px 8px;
+  color: var(--muted);
+}
+
+/* Format identity stays compact in the real start slots, beside strategy/editor controls. */
+.deckFormatBadges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 3px;
+  vertical-align: middle;
+}
+.deckSlotTrigger > .deckFormatBadges,
+.deckSlotOption > .deckFormatBadges {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.deckFormatBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 22px;
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  background: var(--field-bg);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.deckFormatBadge.valid {
+  color: var(--text);
+  border-color: color-mix(in srgb, #57c9a1, var(--line) 55%);
+}
+.deckFormatBadge.invalid {
+  color: #ea9393;
+}
+.deckFormatBadge.pending,
+.deckFormatBadge.unverifiable {
+  opacity: 0.6;
+  border-style: dashed;
+}
+.deckFormatBadge.preferred {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.deckFormatBadges.detailed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.deckFormatBadges.detailed .deckFormatBadge {
+  padding: 5px 8px;
+  font-size: 12px;
+  text-align: left;
+}
+.deckFormatBadge > span {
+  display: grid;
+}
+.deckFormatBadge small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.deckFormatReview {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.deckFormatReview > small,
+.deckFormatReview summary {
+  color: var(--muted);
+  font-size: 12px;
+}
+.deckFormatReview summary {
+  cursor: pointer;
+}
+.deckFormatReasons {
+  margin: 10px 0;
+  font-size: 12px;
+}
+.deckFormatReasons p {
+  margin: 4px 0;
+}
+.deckSlotName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deckSlotOption .deckSlotName {
+  white-space: normal;
+}
+.deckSlotName > small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.deckSlotOption:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.deckSlotFilter {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px 10px;
+  font-size: 11px;
+}
+.deckSlotFilter input {
+  width: auto;
+  margin: 0;
+}
+.deckSlotProblem {
+  display: block;
+  color: #ea9393;
+  font-size: 11px;
+  padding-top: 4px;
+}
+.matchStartDecks {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.matchStartDecks > .deckSlotSelect {
+  grid-template-columns: 10rem minmax(0, 1fr);
+  align-items: center;
+  padding: 7px 10px;
+}
+
+.matchStartDecks .deckSlotHeadingText > small,
+.matchStartDecks .deckSlotActionText {
+  display: none;
+}
+
+.matchStartDecks .deckSlotTrigger > .deckSlotName {
+  overflow: visible;
+  white-space: normal;
+}
+
+.matchStartDecks .deckSlotControlRow .deckSlotControl {
+  flex: 1 1 min(100%, 12rem);
+}
+
+.matchStartDecks .deckGuideButton,
+.matchStartDecks .deckTablePreviewButton {
+  width: 38px;
+  min-width: 38px;
+  padding: 7px;
+}
+
+.deckSlotControlRow {
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.deckSlotControlRow .deckSlotControl {
+  flex: 1 1 260px;
+}
+
+.deckSlotSelect {
+  container-type: inline-size;
+  container-name: deck-slot;
+}
+@container deck-slot (max-width: 500px) {
+  .deckSlotActionText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .deckSlotControlRow .deckGuideButton,
+  .deckSlotControlRow .deckTablePreviewButton {
+    width: 34px;
+    min-width: 34px;
+    padding: 7px;
+    justify-content: center;
+  }
+  .deckSlotControlRow .deckSlotControl {
+    flex: 1 1 0;
+  }
+}
+
+.deckGuideButton {
+  flex: 0 1 auto;
+  min-height: 38px;
+  justify-content: center;
+  border-color: color-mix(in srgb, var(--deck-slot-accent), var(--line) 58%);
+  color: color-mix(in srgb, var(--deck-slot-accent), var(--text) 28%);
+  background: color-mix(in srgb, var(--panel), var(--deck-slot-accent) 7%);
+}
+
+.deckGuideButton.status-missing:disabled,
+.deckGuideButton.status-stale:disabled,
+.deckGuideButton.status-invalid:disabled {
+  opacity: 0.78;
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.standardDeckGuideOverlay {
+  --deck-guide-accent: var(--runner);
+  position: fixed;
+  inset: 0;
+  z-index: 280;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.standardDeckGuideOverlay.corp {
+  --deck-guide-accent: var(--corp-status-accent);
+}
+
+.standardDeckGuideBackdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: rgb(0 0 0 / 0.66);
+  cursor: default;
+}
+
+.standardDeckGuidePanel {
+  position: relative;
+  z-index: 1;
+  width: min(900px, 100%);
+  max-height: min(820px, calc(100dvh - 36px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border: 1px solid
+    color-mix(in srgb, var(--deck-guide-accent), var(--line) 48%);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--access-modal-shadow);
+  overflow: hidden;
+}
+
+.standardDeckGuideHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+  border-bottom: 1px solid var(--line);
+  box-shadow: inset 4px 0 0 var(--deck-guide-accent);
+}
+
+.standardDeckGuideHeader > div {
+  min-width: 0;
+}
+
+.standardDeckGuideHeader .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--deck-guide-accent);
+}
+
+.standardDeckGuideHeader h2 {
+  margin: 5px 0 7px;
+}
+
+.standardDeckGuideHeader p,
+.standardDeckGuideSection p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.standardDeckGuideContent {
+  min-height: 0;
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.standardDeckGuideObservation {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--agenda), var(--line) 52%);
+  border-radius: 8px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--panel), var(--agenda) 7%);
+}
+
+.standardDeckGuideObservation svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--agenda);
+}
+
+.standardDeckGuideSection {
+  display: grid;
+  gap: 9px;
+}
+
+.standardDeckGuideSection h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.standardDeckGuidePhases,
+.standardDeckGuideKeyCards,
+.standardDeckGuideColumns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.standardDeckGuidePhases article,
+.standardDeckGuideKeyCards article {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--section-bg);
+}
+
+.standardDeckGuideKeyCards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+
+.standardDeckGuideKeyCards strong {
+  color: color-mix(in srgb, var(--deck-guide-accent), var(--text) 25%);
+}
+
+.standardDeckGuideColumns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.standardDeckGuideSection ul {
+  margin: 0;
+  display: grid;
+  gap: 7px;
+  padding-left: 20px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 700px) {
+  .standardDeckGuideOverlay {
+    align-items: start;
+    padding: 8px;
+  }
+
+  .standardDeckGuidePanel {
+    max-height: calc(100dvh - 16px);
+  }
+
+  .standardDeckGuideHeader,
+  .standardDeckGuideContent {
+    padding: 14px;
+  }
+
+  .standardDeckGuidePhases,
+  .standardDeckGuideColumns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.notice {
+  margin: 0 14px 14px;
+  color: var(--agenda);
+  font-size: 13px;
+}

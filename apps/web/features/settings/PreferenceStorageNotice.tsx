@@ -1,0 +1,65 @@
+"use client";
+
+import { useTranslations } from "use-intl/react";
+import * as keys from "../../lib/storage-keys";
+import type messages from "../../messages/de.json";
+import type { PreferenceStorageIssue } from "./usePersistentPreference";
+
+const areas: Record<string, keyof typeof messages.Settings.storage.areas> = {
+  [keys.GAMEPLAY_SETTINGS_STORAGE_KEY]: "gameplay",
+  [keys.ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY]: "actionPanelPosition",
+  [keys.AI_DECISION_DEBUG_OVERLAY_POSITION_STORAGE_KEY]: "debugPosition",
+  [keys.CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY]: "cardImages",
+  [keys.CARD_TOOLTIP_SETTINGS_STORAGE_KEY]: "cardTooltips",
+  [keys.CHRONICLE_DETAIL_MODE_STORAGE_KEY]: "chronicle",
+  [keys.AUDIO_STORAGE_KEY]: "audio",
+  [keys.ACTION_CUE_SETTINGS_STORAGE_KEY]: "actionCues",
+  [keys.ACTION_CUE_POSITION_STORAGE_KEY]: "cuePosition",
+  [keys.CARD_SIZE_SETTINGS_STORAGE_KEY]: "cardSize",
+  [keys.COLOR_SCHEME_STORAGE_KEY]: "appearance",
+  [keys.CARD_DISPLAY_MODE_STORAGE_KEY]: "cardImages",
+  [keys.AI_PACING_MODE_STORAGE_KEY]: "pacing",
+  [keys.MATCH_START_SETTINGS_STORAGE_KEY]: "matchSetup",
+  [keys.DISPLAY_NAME_STORAGE_KEY]: "displayName",
+};
+
+export function PreferenceStorageNotice({
+  issues,
+}: {
+  issues: readonly PreferenceStorageIssue[];
+}) {
+  const t = useTranslations("Settings.storage");
+  if (!issues.length) return null;
+  return (
+    <section className="notice" role="alert" aria-label={t("title")}>
+      <strong>{t("title")}</strong>
+      {issues.map((issue) => {
+        const area = issue.key.startsWith(
+          keys.CARD_PREVIEW_COLLAPSED_STORAGE_PREFIX,
+        )
+          ? "cardPreview"
+          : (areas[issue.key] ?? "other");
+        return (
+          <div key={issue.key}>
+            <p>
+              {t(`${issue.operation}Failed`, {
+                setting: t(`areas.${area}`),
+              })}
+            </p>
+            <button type="button" className="button" onClick={issue.retry}>
+              {t("retry")}
+            </button>
+            {issue.operation === "parse" && issue.reset ? (
+              <>
+                <p className="meta">{t("resetHint")}</p>
+                <button type="button" className="button" onClick={issue.reset}>
+                  {t("reset")}
+                </button>
+              </>
+            ) : null}
+          </div>
+        );
+      })}
+    </section>
+  );
+}

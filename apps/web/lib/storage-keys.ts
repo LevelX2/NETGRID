@@ -2,6 +2,7 @@ import type { Side } from "@netgrid/shared";
 
 export const AUDIO_STORAGE_KEY = "netgrid-s01-audio";
 export const ACTION_CUE_SETTINGS_STORAGE_KEY = "netgrid.actionCueSettings.v1";
+export const ACTION_CUE_POSITION_STORAGE_KEY = "netgrid.actionCuePosition.v1";
 export const GAMEPLAY_SETTINGS_STORAGE_KEY = "netgrid.gameplaySettings.v1";
 export const CARD_TOOLTIP_SETTINGS_STORAGE_KEY =
   "netgrid.cardTooltipSettings.v1";
