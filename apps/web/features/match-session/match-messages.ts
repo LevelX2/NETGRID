@@ -1,16 +1,10 @@
 import type { Dispatch, SetStateAction } from "react";
-import type {
-  ApiLobbyPayload,
-  ApiServerMessage,
-  ApiSidePayload,
-} from "@netgrid/shared";
+import type { ApiServerMessage } from "@netgrid/shared";
 import {
   updateSessionRecovery,
   loadRecentSession,
-  type SessionInfo,
   type RecentSessionInfo,
 } from "../../app/session-recovery";
-import { latestSideUpdate } from "./client-payload-helpers";
 import {
   noticeAfterActionReceipt,
   noticeAfterServerError,
@@ -18,13 +12,14 @@ import {
   type MatchNotice,
 } from "./match-notice";
 import type { MatchFeedback } from "./match-transitions";
+import type {
+  MatchSessionBinding,
+  MatchSessionState,
+} from "./match-session-state";
 
 type MessageContext = Pick<MatchFeedback, "localizedUserError"> & {
-  activeSession: SessionInfo | null;
-  activeLobby: ApiLobbyPayload | null;
-  payload: ApiSidePayload | null;
-  setLobby: Dispatch<SetStateAction<ApiLobbyPayload | null>>;
-  setPayload: Dispatch<SetStateAction<ApiSidePayload | null>>;
+  sessionState: MatchSessionState;
+  source: MatchSessionBinding;
   setMatchNotice: Dispatch<SetStateAction<MatchNotice>>;
   presentMatchStartLogo: (matchId: string) => void;
   setRecentSession: (recent: RecentSessionInfo | null) => void;
@@ -37,11 +32,8 @@ type MessageContext = Pick<MatchFeedback, "localizedUserError"> & {
 export function applyMatchMessage(
   message: ApiServerMessage,
   {
-    activeSession,
-    activeLobby,
-    payload,
-    setLobby,
-    setPayload,
+    sessionState,
+    source,
     setMatchNotice,
     presentMatchStartLogo,
     setRecentSession,
@@ -53,27 +45,15 @@ export function applyMatchMessage(
     clearAiAdvance,
   }: MessageContext,
 ) {
-  if (!activeSession) return;
+  const activeSession = source.session;
+  if (!activeSession || !sessionState.isCurrent(source)) return;
+  const previousView = sessionState.getSnapshot().view;
   if (message.type === "lobby_update" || message.type === "state_update") {
-    const next = message.payload;
-    if (
-      activeSession.matchId !== next.matchId ||
-      activeSession.side !== next.side
-    )
-      return;
-    const current = payload ?? activeLobby;
-    if (
-      current?.matchId === next.matchId &&
-      current.side === next.side &&
-      current.matchVersion > next.matchVersion
-    )
-      return;
+    if (!sessionState.acceptView(message.payload, source)) return;
   }
   if (message.type === "lobby_update") {
     const next = message.payload;
 
-    setLobby(next);
-    setPayload(null);
     updateSessionRecovery(activeSession, next);
     return;
   }
@@ -89,11 +69,14 @@ export function applyMatchMessage(
     );
     clearAiAdvance();
 
-    if (activeLobby?.matchId === next.matchId && activeLobby.side === next.side)
-      presentMatchStartLogo(activeLobby.matchId);
+    if (
+      previousView &&
+      !("playerView" in previousView) &&
+      previousView.matchId === next.matchId &&
+      previousView.side === next.side
+    )
+      presentMatchStartLogo(previousView.matchId);
     if (next.pendingUndo) clearPayments();
-    setPayload((current) => latestSideUpdate(current, next));
-    setLobby(null);
     if (next.matchStatus !== "active") {
       updateSessionRecovery(activeSession, next);
       setRecentSession(loadRecentSession());
@@ -101,12 +84,7 @@ export function applyMatchMessage(
     return;
   }
   if (message.type === "opponent_status") {
-    setPayload((current) =>
-      current ? { ...current, opponentStatus: message.payload } : current,
-    );
-    setLobby((current) =>
-      current ? { ...current, opponentStatus: message.payload } : current,
-    );
+    sessionState.updateOpponentStatus(message.payload, source);
     return;
   }
   if (message.type === "action_receipt") {

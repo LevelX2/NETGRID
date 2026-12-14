@@ -23,6 +23,8 @@ import { useStandardDeckCatalog } from "../features/decks/useStandardDeckCatalog
 import { useMatchLists } from "../features/games/useMatchLists";
 import { useBoardCardStyles } from "../features/game-board/useBoardCardStyles";
 import { usePlayerSession } from "../features/match-session/usePlayerSession";
+import { useMatchEntryRequests } from "../features/match-session/useMatchEntryRequests";
+import type { MatchSessionBinding } from "../features/match-session/match-session-state";
 import { applyMatchMessage } from "../features/match-session/match-messages";
 import { useAutomaticActions } from "../features/actions/useAutomaticActions";
 import { useBoardChoices } from "../features/game-board/useBoardChoices";
@@ -55,13 +57,11 @@ import type {
   ApiGameResultSummary,
   ApiLifecycleResultSummary,
   ApiLobbyParticipantPayload,
-  ApiLobbyPayload,
   ApiMatchCardPool,
   ApiMatchStartLobbyPayload,
   ApiMatchStatus,
   ApiSeriesResultSummary,
   ApiServerMessage,
-  ApiSidePayload,
   PublicGameEvent,
   Side,
   TraceRulesProfile,
@@ -416,7 +416,6 @@ type RunOverlayPositionPreference = OverlayPositionPreference;
 type SeriesResultSummary = ApiSeriesResultSummary;
 type GameResultSummary = ApiGameResultSummary;
 type LifecycleResultSummary = ApiLifecycleResultSummary;
-type ClientPayload = ApiSidePayload;
 type LocalMatchClockAnchor = {
   matchId: string;
   matchStartedAtMs: number;
@@ -426,7 +425,6 @@ type LocalMatchClockAnchor = {
 
 type LobbyParticipant = ApiLobbyParticipantPayload;
 type MatchStartLobby = ApiMatchStartLobbyPayload;
-type LobbyClientPayload = ApiLobbyPayload;
 type ServerMessage = ApiServerMessage;
 
 type FocusedCard = {
@@ -554,14 +552,16 @@ export default function Page() {
       : undefined;
   const [isPublic, setIsPublic] = useState(true);
 
-  const [accountRejoiningMatchId, setAccountRejoiningMatchId] = useState<
-    string | null
-  >(null);
-
-  const { session, setSession, sessionRef } = usePlayerSession();
-
-  const [payload, setPayload] = useState<ClientPayload | null>(null);
-  const [lobby, setLobby] = useState<LobbyClientPayload | null>(null);
+  const { session, sessionRef, sessionState, payload, lobby } =
+    usePlayerSession();
+  const { requests: matchEntryRequests, pending: matchEntryPending } =
+    useMatchEntryRequests({
+      sessionState,
+      accountId: accountSession.account?.accountId ?? null,
+      csrfToken: accountSession.csrfToken,
+    });
+  const accountRejoiningMatchId =
+    matchEntryPending?.kind === "rejoin" ? matchEntryPending.matchId : null;
   const [matchStartLogoMatchId, setMatchStartLogoMatchId] = useState<
     string | null
   >(null);
@@ -891,7 +891,6 @@ export default function Page() {
     null,
   );
 
-  const lobbyRef = useRef<LobbyClientPayload | null>(null);
   const lastAnimatedMatchIdRef = useRef<string | null>(null);
   const resultAudioPrimedRef = useRef(false);
   const lastAudioResultKeyRef = useRef<string | null>(null);
@@ -908,7 +907,6 @@ export default function Page() {
   );
   const pendingAiAdvanceKeyRef = useRef<string | null>(null);
   const reconnectInFlightRef = useRef(false);
-  const accountRejoinInFlightRef = useRef(false);
   const aiDecisionDebugPreviewRequestKeyRef = useRef<string | null>(null);
   const aiDecisionDebugPreviewContextRef = useRef<ActionContext | null>(null);
 
@@ -983,6 +981,7 @@ export default function Page() {
     playerClockUpdates,
   } = useMatchTransport({
     session,
+    sessionState,
     connectionState: connection,
     playerClockPresenceEnabled:
       payload?.matchStatus === "active" &&
@@ -1036,10 +1035,6 @@ export default function Page() {
   useEffect(() => {
     if (presentationIndexStatus === "error") setNotice(catalogT("loadFailed"));
   }, [catalogT, presentationIndexStatus, setNotice]);
-
-  useEffect(() => {
-    lobbyRef.current = lobby;
-  }, [lobby]);
 
   useEffect(() => {
     if (mode !== "join" || session) return;
@@ -3028,14 +3023,13 @@ export default function Page() {
 
   const feedback = { noticeT, setNotice, localizedUserError };
   const transitions = matchTransitions({
-    setSession,
-    setPayload,
-    setLobby,
+    sessionState,
     presentMatchStartLogo,
   });
   const { createMatch, joinMatch, rejoinAccountPublicGame } = matchEntry({
     feedback,
     transitions,
+    requests: matchEntryRequests,
     accountSession,
     gameT,
     displayName,
@@ -3072,8 +3066,6 @@ export default function Page() {
       useSecondaryDeckSlots,
     },
     join: {
-      accountRejoinInFlightRef,
-      setAccountRejoiningMatchId,
       closeSocket,
       setEntryTab,
       setActiveMatchWorkspace,
@@ -3093,7 +3085,6 @@ export default function Page() {
     feedback,
     transitions,
     session,
-    sessionRef,
     recentSession,
     setRecentSession,
     setConnection,
@@ -3126,7 +3117,6 @@ export default function Page() {
     feedback,
     transitions,
     session,
-    sessionRef,
     lobby,
     payload,
     closeSocket,
@@ -3926,13 +3916,13 @@ export default function Page() {
     return result.snapshot;
   }
 
-  function applyServerMessage(message: ServerMessage) {
+  function applyServerMessage(
+    message: ServerMessage,
+    source: MatchSessionBinding,
+  ) {
     applyMatchMessage(message, {
-      activeSession: sessionRef.current,
-      activeLobby: lobbyRef.current,
-      payload,
-      setLobby,
-      setPayload,
+      sessionState,
+      source,
       setMatchNotice,
       presentMatchStartLogo,
       setRecentSession,
@@ -4257,6 +4247,7 @@ export default function Page() {
               host={
                 <MatchHostConsole
                   {...participantProps}
+                  entryPending={matchEntryPending?.kind ?? null}
                   preferencesLoading={preferencesLoading}
                   preferencesLoadFailed={preferencesLoadFailed}
                   deckSelectionInvalid={deckSelectionInvalid}
@@ -4346,6 +4337,7 @@ export default function Page() {
               join={
                 <MatchJoinConsole
                   {...participantProps}
+                  entryPending={matchEntryPending?.kind ?? null}
                   rulesFormatId={selectionRulesFormat}
                   joinMatchIdTrimmed={joinMatchIdTrimmed}
                   joinTokenTrimmed={joinTokenTrimmed}

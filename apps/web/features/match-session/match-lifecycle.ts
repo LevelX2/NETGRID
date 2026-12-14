@@ -41,7 +41,6 @@ export function matchLifecycle({
   feedback,
   transitions,
   session,
-  sessionRef,
   lobby,
   payload,
   closeSocket,
@@ -63,7 +62,6 @@ export function matchLifecycle({
   feedback: MatchFeedback;
   transitions: MatchTransitions;
   session: SessionInfo | null;
-  sessionRef: { current: SessionInfo | null };
   lobby: LobbyClientPayload | null;
   payload: ClientPayload | null;
   closeSocket: () => void;
@@ -83,26 +81,52 @@ export function matchLifecycle({
   isAiVsAiMatch: boolean;
 }) {
   const { noticeT, setNotice, localizedUserError } = feedback;
-  const { showView, setSession, openHost } = transitions;
+  const { showView, setSession, openHost, sessionState } = transitions;
+  const binding = sessionState.captureSession();
+  const isCurrentSession = () =>
+    session !== null &&
+    binding.session === session &&
+    sessionState.isCurrent(binding);
   function applyRemotePayload(remotePayload: MatchView) {
+    if (!session || !isCurrentSession()) return false;
     if (
+      remotePayload.matchId !== session.matchId ||
+      remotePayload.side !== session.side
+    ) {
+      setNotice(localizedUserError({ code: "wrong_session" }));
+      return false;
+    }
+    const previousView = sessionState.getSnapshot().view;
+    const accepted = showView(remotePayload, binding);
+    // A successful action remains acknowledged if its snapshot was overtaken.
+    // Recovery and terminal effects always use the accepted current view.
+    const currentView = sessionState.getSnapshot().view;
+    if (
+      accepted &&
       "playerView" in remotePayload &&
-      lobby?.matchId === remotePayload.matchId
+      previousView &&
+      !("playerView" in previousView) &&
+      previousView.matchId === remotePayload.matchId
     )
       presentMatchStartLogo(remotePayload.matchId);
-    showView(remotePayload);
-    if (session) {
-      updateSessionRecovery(session, remotePayload);
+    if (currentView) {
+      updateSessionRecovery(session, currentView);
       setRecentSession(loadRecentSession());
     }
-    if (isInvalidatingTerminalStatus(remotePayload.matchStatus)) {
-      if (!session) clearStoredSession();
+    if (currentView && isInvalidatingTerminalStatus(currentView.matchStatus)) {
       closeSocket();
       setConnection("offline");
     }
+    return true;
   }
   const startNextSeriesGame = async () => {
-    if (!session || !canStartNextSeriesGame || seriesTransitioning) return;
+    if (
+      !session ||
+      !isCurrentSession() ||
+      !canStartNextSeriesGame ||
+      seriesTransitioning
+    )
+      return;
     setSeriesTransitioning(true);
     setNotice("");
     try {
@@ -114,7 +138,7 @@ export function matchLifecycle({
           displayName: session.displayName,
         },
       );
-      if (sessionRef.current !== session) return;
+      if (!isCurrentSession()) return;
       if (next.error) {
         setNotice(localizedUserError(next.error));
         return;
@@ -126,8 +150,7 @@ export function matchLifecycle({
         noticeT(next.joinUrl ? "nextSeriesCreatedShare" : "nextSeriesCreated"),
       );
     } catch {
-      if (sessionRef.current === session)
-        setNotice(noticeT("nextSeriesFailed"));
+      if (isCurrentSession()) setNotice(noticeT("nextSeriesFailed"));
     } finally {
       setSeriesTransitioning(false);
     }
@@ -137,7 +160,7 @@ export function matchLifecycle({
     action: "cancel" | "leave" | "forfeit",
     failure: "matchCancelFailed" | "lobbyLeaveFailed" | "forfeitFailed",
   ) {
-    if (!session || sessionRef.current !== session) return;
+    if (!session || !isCurrentSession()) return;
     let result: LifecycleActionResponse;
     try {
       result = await postJson<LifecycleActionResponse>(
@@ -145,16 +168,15 @@ export function matchLifecycle({
         { side: session.side, sessionToken: session.sessionToken },
       );
     } catch {
-      if (sessionRef.current === session) setNotice(noticeT(failure));
+      if (isCurrentSession()) setNotice(noticeT(failure));
       return;
     }
-    if (sessionRef.current !== session) return;
+    if (!isCurrentSession()) return;
     if (!result.ok) {
       setNotice(localizedUserError(result.error));
       return;
     }
-    applyRemotePayload(result.actorPayload);
-    return result.actorPayload;
+    if (applyRemotePayload(result.actorPayload)) return result.actorPayload;
   }
   const cancelMatchLifecycle = async () => {
     if (!(await finish("cancel", "matchCancelFailed"))) return;
@@ -221,7 +243,7 @@ export function matchLifecycle({
   };
 
   const setRetentionProtection = async (protectedValue: boolean) => {
-    if (!session) return;
+    if (!session || !isCurrentSession()) return;
     let result: RetentionProtectionResponse;
     try {
       result = await postJson<RetentionProtectionResponse>(
@@ -233,10 +255,10 @@ export function matchLifecycle({
         },
       );
     } catch {
-      if (sessionRef.current === session) setNotice(noticeT("retentionFailed"));
+      if (isCurrentSession()) setNotice(noticeT("retentionFailed"));
       return;
     }
-    if (sessionRef.current !== session) return;
+    if (!isCurrentSession()) return;
     if (!result.ok) {
       setNotice(
         "error" in result
@@ -245,14 +267,14 @@ export function matchLifecycle({
       );
       return;
     }
-    applyRemotePayload(result.payload);
+    if (!applyRemotePayload(result.payload)) return;
     setNotice(
       noticeT(protectedValue ? "retentionProtected" : "retentionUnprotected"),
     );
   };
 
   const recreateMatch = async () => {
-    if (!session) return;
+    if (!session || !isCurrentSession()) return;
     let recreated: CreateMatchResponse | LifecycleActionResponse;
     try {
       recreated = await postJson<CreateMatchResponse | LifecycleActionResponse>(
@@ -264,10 +286,10 @@ export function matchLifecycle({
         },
       );
     } catch {
-      if (sessionRef.current === session) setNotice(noticeT("recreateFailed"));
+      if (isCurrentSession()) setNotice(noticeT("recreateFailed"));
       return;
     }
-    if (sessionRef.current !== session) return;
+    if (!isCurrentSession()) return;
     if ("error" in recreated && recreated.error) {
       setNotice(localizedUserError(recreated.error));
       return;
@@ -297,7 +319,6 @@ export function matchLifecycle({
   const clearMatchView = () => {
     closeSocket();
     setSession(null);
-    showView(null);
     setConnection("offline");
     setSeriesTransitioning(false);
     setDismissedResultKey(null);

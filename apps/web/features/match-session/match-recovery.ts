@@ -34,7 +34,6 @@ export function matchRecovery({
   setJoinToken,
   setDisplayName,
   reconnectInFlightRef,
-  sessionRef,
 }: {
   feedback: MatchFeedback;
   transitions: MatchTransitions;
@@ -51,10 +50,10 @@ export function matchRecovery({
   setJoinToken: (token: string) => void;
   setDisplayName: (name: string) => void;
   reconnectInFlightRef: { current: boolean };
-  sessionRef: { current: SessionInfo | null };
 }) {
   const { noticeT, setNotice, localizedUserError } = feedback;
-  const { setSession, showView } = transitions;
+  const { setSession, showView, sessionState } = transitions;
+  const renderedSession = sessionState.captureSession();
   const reconnectSession = async (
     baseSession: SessionInfo,
     fallbackNotice = noticeT("reconnectFailed"),
@@ -62,7 +61,7 @@ export function matchRecovery({
   ) => {
     if (reconnectInFlightRef.current) return false;
     reconnectInFlightRef.current = true;
-    const previous = sessionRef.current;
+    const previous = sessionState.captureSession();
     try {
       let reconnected: JoinMatchResponse;
       try {
@@ -80,19 +79,26 @@ export function matchRecovery({
           },
         );
       } catch {
-        if (sessionRef.current === previous) setNotice(fallbackNotice);
+        if (sessionState.isCurrent(previous)) setNotice(fallbackNotice);
         return false;
       }
-      if (sessionRef.current !== previous) return false;
+      if (!sessionState.isCurrent(previous)) return false;
       if (reconnected.error) {
         setNotice(localizedUserError(reconnected.error));
-        setSession(
+        const binding = setSession(
           baseSession.sessionToken.trim() && baseSession.webSocketUrl.trim()
             ? baseSession
             : null,
         );
-        showView(null);
+        showView(null, binding);
         setConnection("offline");
+        return false;
+      }
+      if (
+        reconnected.matchId !== baseSession.matchId ||
+        reconnected.side !== baseSession.side
+      ) {
+        setNotice(localizedUserError({ code: "wrong_session" }));
         return false;
       }
       const nextSession = {
@@ -102,9 +108,10 @@ export function matchRecovery({
         webSocketUrl: reconnected.webSocketUrl,
       };
       const view = joinedView(reconnected);
-      persistSession(nextSession, reconnected);
-      setSession(nextSession);
-      showView(view);
+      const binding = setSession(nextSession);
+      showView(view, binding);
+      const acceptedView = sessionState.getSnapshot().view;
+      persistSession(nextSession, acceptedView ?? undefined);
       reconnectSocket();
       return true;
     } finally {
@@ -113,12 +120,18 @@ export function matchRecovery({
   };
 
   const reconnect = async () => {
-    if (!session || !session.reconnectToken) return;
+    if (
+      !session ||
+      !session.reconnectToken ||
+      renderedSession.session !== session ||
+      !sessionState.isCurrent(renderedSession)
+    )
+      return;
     await reconnectSession(session);
   };
 
   async function restore(stored: SessionInfo, source: "startup" | "recent") {
-    setSession(stored);
+    const binding = setSession(stored);
     let view: MatchView | null;
     try {
       view = await bootstrap(stored);
@@ -126,11 +139,12 @@ export function matchRecovery({
       return failed();
     }
     if (!view) return failed();
-    if (sessionRef.current !== stored) return;
-    showView(view);
+    if (!showView(view, binding)) return;
     persistSession(stored, view);
     function failed() {
-      if (sessionRef.current !== stored) return;
+      if (!sessionState.isCurrent(binding)) return;
+      // The parallel WebSocket may already have supplied an authoritative view.
+      if (sessionState.getSnapshot().view) return;
       if (source === "startup" && stored.reconnectToken)
         return reconnectSession(stored, noticeT("sessionLoadFailed"));
       setNotice(
