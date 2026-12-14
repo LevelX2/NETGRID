@@ -405,6 +405,7 @@ export function createCorpStrategyRecorder(
           context: {
             deck: offerDeck,
             position: measurement.features,
+            pointsToWin: input.playerView.agendaPointsToWin,
             tools: hand,
             intent: { active, phase, decisions, reserve },
           },
