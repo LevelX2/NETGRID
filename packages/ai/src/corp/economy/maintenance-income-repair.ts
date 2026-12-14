@@ -1,3 +1,4 @@
+import { currentRepairDraw } from "../../actions/maintenance-reserve";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
@@ -51,7 +52,14 @@ export function corpMaintenanceIncomeRepairs(
     return [
       {
         kind: "restore_income",
-        needId: `income-repair:${q.targetCardInstanceId}:via:${action.source}`,
+        needId:
+          `income-repair:${q.targetCardInstanceId}:via:${action.source}` +
+          (action.payload?.maintenanceReserveId
+            ? ":reserve:" + action.payload.maintenanceReserveId
+            : ""),
+        ...(currentRepairDraw(input, action)
+          ? { reserveDraw: true as const }
+          : {}),
         urgentForScore: false,
         sourceInstanceId: q.sourceCardInstanceId,
         sourceDefinitionId: q.sourceDefinitionId,

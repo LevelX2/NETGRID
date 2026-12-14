@@ -1,3 +1,4 @@
+import { currentRepairDraw } from "../../actions/maintenance-reserve";
 import { automaticRunIncomeFacts } from "./automatic-run-income-choice";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
@@ -102,6 +103,8 @@ export function economyCandidates(
       const q = action && currentIncomeRepairQuote(context.input, action);
       return candidate.actionId === signal.actionIds[0] &&
         q &&
+        action &&
+        currentRepairDraw(context.input, action) === !!signal.reserveDraw &&
         JSON.stringify(q) === JSON.stringify(signal.quote)
         ? [{ candidate, stepValue: signal.improvement }]
         : [];

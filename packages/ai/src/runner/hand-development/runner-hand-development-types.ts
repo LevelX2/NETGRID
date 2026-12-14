@@ -228,6 +228,7 @@ export type RunnerHandDevelopmentEvaluation = {
   priority: number;
   installPreparation?: {
     kind:
+      | "finite_breaker_pool"
       | "normal_maintenance_funding"
       | "normal_maintenance_discount"
       | "program_install_discount"

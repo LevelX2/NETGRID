@@ -1,3 +1,4 @@
+import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
 import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
 import { corpStrengthCounterTransferSignal } from "./strength-counter-transfer";
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
@@ -813,6 +814,22 @@ function bindDefenseCandidates(
           )?.defenseId === signal.defenseId
         );
       }
+      if (signal.phase === "prepare_maintenance") {
+        const facts = maintenanceCurrentDomainFacts(
+          context.input,
+          context.domain,
+        );
+        const active = normalMaintenanceSupportSignal(
+          context.input,
+          candidate,
+          facts.scoreProjects,
+          facts.centralDefenseAllocation,
+        );
+        return (
+          active?.defenseId === signal.defenseId &&
+          active.value === signal.value
+        );
+      }
       if (signal.phase === "repair_ice_maintenance") {
         const facts = maintenanceCurrentDomainFacts(
           context.input,
@@ -1592,6 +1609,22 @@ function genericDefensePortfolioWithoutInstallPreparation(
     context,
     eligibleSignals.filter((signal) => !isDefensePlacementPhase(signal.phase)),
   );
+  // A funded support action already in hand precedes a speculative ICE
+  // draw in the same discretionary band. Retain all urgent routes above.
+  if (
+    allocatedPlacements.length &&
+    eligibleSignals
+      .filter((s) => !isDefensePlacementPhase(s.phase))
+      .every((s) => s.phase === "draw_for_ice") &&
+    eligibleSignals.some(
+      (s) =>
+        s.phase === "prepare_maintenance" &&
+        allocatedPlacements.some((p) =>
+          s.actionIds?.includes(p.candidate.actionId),
+        ),
+    )
+  )
+    return allocatedPlacements;
   return rezCandidates.length > 0 ? rezCandidates : allocatedPlacements;
 }
 
@@ -1883,6 +1916,7 @@ function selectedExactGenericDefenseRoutes(
         signal.phase === "install_defense_support" ||
         signal.phase === "prepare_access_protection" ||
         signal.phase === "repair_ice_counters" ||
+        signal.phase === "prepare_maintenance" ||
         signal.phase === "repair_ice_maintenance",
     ),
   );

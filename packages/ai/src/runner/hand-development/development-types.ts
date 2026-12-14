@@ -1,3 +1,4 @@
+import type { RunnerStrategicProgramSearchTarget } from "./search-target-types";
 import type {
   RunnerDevelopmentFundingMilestone,
   RunnerFundingRouteAssessment,
@@ -153,22 +154,14 @@ export type RunnerDevelopmentSignal = (
     sourceCardInstanceId: string;
     sourceDefinitionId: number;
     targetDefinitionId: number;
-    targetPurpose:
-      | "recurring_breaker_economy"
-      | "memory_support"
-      | "rd_pressure_support"
-      | "hq_pressure_support";
+    targetPurpose: RunnerStrategicProgramSearchTarget["purpose"];
     plannedAtStateVersion: number;
   };
   programSearchCommitment?: {
     sourceCardInstanceId: string;
     sourceDefinitionId: number;
     targetDefinitionId: number;
-    targetPurpose:
-      | "recurring_breaker_economy"
-      | "memory_support"
-      | "rd_pressure_support"
-      | "hq_pressure_support";
+    targetPurpose: RunnerStrategicProgramSearchTarget["purpose"];
     plannedAtStateVersion: number;
     selectedActionId?: string;
     selectedAtStateVersion?: number;

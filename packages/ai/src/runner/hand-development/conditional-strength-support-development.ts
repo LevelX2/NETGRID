@@ -9,6 +9,7 @@ import type {
   RunnerRunTargetEvaluation,
 } from "../../runner-run-target-evaluation";
 import {
+  boundSupportInstall,
   strategicSupportPrograms,
   successfulRunStrengthCounter,
 } from "./strategic-support-development";
@@ -71,6 +72,30 @@ export function assessConditionalStrengthSupportDevelopment(
     installPrice.clickCost === undefined
   )
     throw new Error("runner_strength_support_install_quote_missing");
+  const expiring =
+    postPassCounterProfile(evaluation.definitionId)?.limit ===
+    "once_per_turn_per_definition_after_normal_maintenance";
+  // A normal maintenance receipt expires at turn end. Only prepare for a
+  // currently reachable run and never finance this run from a later saving.
+  const opportunity = support.postPass;
+  if (
+    expiring &&
+    (!opportunity ||
+      !targets.some(
+        (t) =>
+          t.targetServerId === opportunity.serverId &&
+          t.runActionProjection.sourceKind === "basic_action" &&
+          t.pathPassability === "reachable" &&
+          t.recommendation === "run_now" &&
+          t.creditsAfterRun >=
+            economy.minimumCreditFloor +
+              installPrice.creditCost! +
+              support.activationCreditReserve &&
+          (t.futureClicksLost ?? 0) + installPrice.clickCost! <
+            input.playerView.own.clicks,
+      ))
+  )
+    return deferred;
   const { memoryUsed, memoryLimit } = input.playerView.own;
   if (
     typeof memoryUsed !== "number" ||
@@ -86,9 +111,9 @@ export function assessConditionalStrengthSupportDevelopment(
     };
   }
   if (
-    action.payload?.runnerProgramTrashBeforeInstall ||
-    action.targetRequirements.length ||
-    action.choiceRequirements?.length ||
+    !boundSupportInstall(action, support.card) ||
+    (support.card.type === "resource" &&
+      installPrice.clickCost >= input.playerView.own.clicks) ||
     installPrice.clickCost > input.playerView.own.clicks ||
     input.playerView.own.credits -
       installPrice.creditCost -
@@ -111,8 +136,16 @@ export function assessConditionalStrengthSupportDevelopment(
         : supportKind === "conditional_breaker_strength"
           ? "prepare_conditional_breaker_strength"
           : "prepare_successful_run_strength_counters",
-    value: support.value,
-    priorityClass: "P5" as const,
+    value:
+      support.value +
+      (expiring && opportunity ? 20 * opportunity.conditionalSaving : 0),
+    priorityClass:
+      expiring &&
+      opportunity &&
+      opportunity.conditionalSaving >=
+        installPrice.creditCost + support.activationCreditReserve
+        ? ("P3" as const)
+        : ("P5" as const),
     evidenceCodes: [
       supportKind === "conditional_breaker_strength"
         ? "runner_conditional_breaker_strength_prepare_visible_counter_consumer"
