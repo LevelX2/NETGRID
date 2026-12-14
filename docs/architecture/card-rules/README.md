@@ -31,6 +31,10 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Wertungssperre im Installationszug und unverhinderbarer Subroutinenschaden](score-timing-and-printed-damage.md):
+  private Installationsbelege, zeitgebundene Score-Prognosen und vollständige
+  Weitergabe der Schadensverhinderbarkeit durch Engine, KI und Chronik.
+
 - [Stack-Suche mit optionaler Installation des Ergebnisses](search-found-grip-install.md):
   unabhängige Suchfilter und Offenlegung, genaue Zielinstanz und gewöhnliche bezahlte Installation.
 

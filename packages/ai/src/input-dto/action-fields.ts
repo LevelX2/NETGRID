@@ -96,6 +96,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "iceInstallTotalCost",
   "agendaInstallScoreHorizonQuoteSchemaVersion",
   "agendaInstallScoreHorizonQuoteComplete",
+  "agendaInstallScoreHorizonQuoteScoreTimingBlockedThisTurn",
   "agendaInstallScoreHorizonQuoteReason",
   "agendaInstallScoreHorizonQuoteCardId",
   "agendaInstallScoreHorizonQuoteTargetServerId",

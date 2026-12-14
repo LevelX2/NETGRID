@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 12 spielbar · 142 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 15 spielbar · 139 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 8 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 11 von 77 Karten spielbar
 
 ### Agenda
 
@@ -96,7 +96,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C010 · Synthetische Intelligenz / Synthetic Intelligence
 
-**Agenda – Research / AI** · Entwicklungsbedarf 2 · Agendapunkte 2 · Common · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 2
+**Agenda – Research / AI** · Entwicklungsbedarf 2 · Agendapunkte 2 · Common · [ID 1110](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c010_synthetic-intelligence.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 1 · Spalte 2
 
 **DE** Du darfst diese Agenda nicht in dem Zug werten, in dem du sie installierst.
 
@@ -124,7 +124,7 @@ When Runner encounters Arena, you must show the top card of R&D to the Runner. I
 
 #### RIP-C013 · Arenameister / Arena Champion
 
-**ICE – Sentry / AP / Black Ice / Killer / Brainwipe / Sword** · Rez 9 · Stärke 4 · Uncommon · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 1
+**ICE – Sentry / AP / Black Ice / Killer / Brainwipe / Sword** · Rez 9 · Stärke 4 · Uncommon · [ID 1113](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c013_arena-champion.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 2 · Spalte 1
 
 **DE** → Trashe ein Programm.<br>
 → Verursache 1 Hirnschaden. Der Runner darf diesen Schaden nicht verhindern.<br>
@@ -312,7 +312,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C027 · Magnetgreifer / Magnetic Grapple
 
-**ICE – Sentry** · Rez 6 · Stärke 2 · Common · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 3
+**ICE – Sentry** · Rez 6 · Stärke 2 · Common · [ID 1127](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c027_magnetic-grapple.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 3
 
 **DE** → Verursache 1 Netzwerkschaden. Der Runner kann diesen Schaden nicht verhindern.<br>
 → Beende den Run.

@@ -167,6 +167,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
         (id) => id !== cardId,
       );
     if (instanceBeforeMove) {
+      delete instanceBeforeMove.installedAtTurnSerial;
       delete instanceBeforeMove.hostedCreditsReserved;
       delete instanceBeforeMove.hostedCreditsSpentSinceRefresh;
     }
