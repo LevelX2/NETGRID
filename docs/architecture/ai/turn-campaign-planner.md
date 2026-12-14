@@ -1008,6 +1008,25 @@ Reserven erhalten. Nach dem realen Schritt kann eine frische Berechnung
 auch den Einbau vor der zweiten Zentrale belegen. Über Zahlung und Rez
 entscheidet die Verteidigung im tatsächlichen Rez-Fenster.
 
+**Gleiche Agenda, verschiedene Forts.** Bei zwei oder mehr sofort
+zugelassenen P4-Einbauten aus HQ verbindet
+[`compareScoreSites`](../../../packages/ai/src/plans/corp-score-site-costs.ts)
+den Projektauftrag mit dem passenden Platzangebot und der durch die
+Engine belegten Fortsetzung. Die bisherige Präferenz wechselt zu einem
+eindeutig schnelleren Ort, wenn nach der aktuellen Folge gleich viele
+Klicks und liquide Credits verbleiben, die Pflichtziehung gleich ist
+und weder Mindestguthaben noch Entwicklungsbedarf steigen. Geldklicks
+zählen zur Zeit bis zur Wertung. Die Rangfolge der Pflichten sowie die
+Bewertung von Risiko und Wirkung gehen weiter vor. Den Zeitgewinn
+einmal als Entscheidung bei Gleichstand nutzen. Die vorläufige
+Ausführung darf das Ergebnis in derselben Gruppe nicht zurückdrehen.
+
+Eine gebundene Agenda, eine vorgeschriebene Zufallswahl, eine bloße
+Ablage oder ein unbekannter Anschluss liefern keinen solchen Vergleich.
+Der bereits fürs Fort vorgesehene Ausbau allein bindet die neu gezogene
+Agenda nicht. Die [Beispiele](corp-strategy-analysis.md#folgekosten-bis-zur-wertung)
+trennen die bedingte Fortsetzung vom Ausgang nach einem Run.
+
 **Gleicher Geldeingang, verschiedene Aufträge.** Die Zugplanung behält
 die Bindung jedes [Finanzierungsangebots](corp-strategy-analysis.md#geld-für-die-zweite-zentrale-oder-die-wertung)
 an Wirtschaftsinstanz, Elternplan und Bedarf. Die bloße Übereinstimmung

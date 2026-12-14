@@ -376,8 +376,14 @@ aufgelöst. Die Suche schützt die zweite Installation gegen einen
 überflüssigen letzten Geldklick. In C1/54 gilt der Zielwechsel der
 Imperialen Garde als Neuplanung. Die Angaben zum früheren Verhalten
 oben beziehen sich auf die Messung vor diesem Ausbau.
-Die gleichzeitige Übergabe der Varianten mehrerer Wertungsforts
-an die gemeinsame Suche bleibt offen.
+Für dieselbe Agenda gelangen die [verfügbaren Wertungsorte](corp-strategy-analysis.md#vergleich-zweier-wertungsforts)
+jetzt vor der lokalen Auswahl des Ausbauorts in die Planung. Bei der
+Netwatch-Einsatzzentrale entscheidet der geringere Aufwand im Folgezug.
+Die [Wiederholung der acht Starts](corp-strategy-analysis.md#erneute-prüfung-der-acht-starts)
+zeigt eine andere Grenze. Eine Eröffnungsregel entscheidet schon im
+Verteidigungsmodul über den Schutz von Superserum. Außerdem kann ein
+Geldauftrag die von der Suche bevorzugte Vorbereitung einer anderen
+Agenda verdrängen. Beide Entscheidungen haben verschiedene Ursachen.
 
 ## Priorität für den Umbau
 

@@ -42,7 +42,7 @@ liefert die Bestandsaufnahme. In [2c](#2c-deckvorbereitung-und-neue-messung)
 verbindet der Simulator die Deckvorbereitung mit der tatsächlich gewählten
 Absicht, dem beobachteten Runner und dem ausgeführten Plan. Die ersten
 [Ausschlüsse bei der Zuteilung](corp-strategy-analysis.md#wo-alternativen-bei-der-zuteilung-entfallen)
-sind belegt. Die Häufigkeit frei beeinflussbarer Entscheidungen bleibt offen.
+sind belegt. Die Reichweite über die ersten acht Starts hinaus ist offen.
 Der erste Vertrag für 2d.1 ist im Simulator erprobt. Die
 [Untersuchung aller zehn Corp-Module](corp-plan-decisions.md) aus 2d.2
 ist abgeschlossen. 2d.3 ist für die vier Kernmodule abgeschlossen.
@@ -61,10 +61,13 @@ Jetzt vergleicht der Zugplaner auch die von der Verteidigung angebotenen
 [Einbauten vor HQ und F&E](corp-strategy-analysis.md#hq-und-fe-in-der-gemeinsamen-zugplanung).
 Die [Finanzierungsaufträge](corp-strategy-analysis.md#geld-für-die-zweite-zentrale-oder-die-wertung)
 trennen Wertung, Zentralenschutz und eigenen Geldaufbau.
-Die neue Messung steht bei 0 von 40 Starts. Vor einer Änderung der
-Gewichtung die Reichweite der Schnittstelle an der unveränderten
-Referenz ermitteln. Die bisherigen acht Partien und
-die vier technischen Startfolgen aus 2c bleiben getrennt. 9–40 ruhen.
+Der Zugplaner vergleicht auch die Restkosten mehrerer Wertungsorte.
+Die [Wiederholung von 1–8](corp-strategy-analysis.md#erneute-prüfung-der-acht-starts)
+ergibt eine Stellung mit zwei technischen Paaren und keine frei
+beeinflussbare Zuteilung. Die Versuchsregel aus 2e läuft ausschließlich
+zur Beobachtung. Vor einem Eingriff und der Fortsetzung mit 9–40 den
+frühen Ausschluss im Verteidigungsmodul prüfen. Die 160 reservierten
+Starts bleiben unbenutzt.
 
 Geplante Stichprobengrößen und Erfolgsschwellen sind Vorschläge für diesen
 Versuch. Gemessene Werte sind dem jeweiligen Quellstand zugeordnet.
@@ -472,7 +475,7 @@ gelten auch für gleich aussehende erste Aktionen.
 
 **Umgesetzter Umfang.** Der [Vertrag für Planangebote](../../../packages/ai/src/simulation/corp-plan-offer-contract.ts)
 und die [Zusammenführung im Simulator](../../../packages/ai/src/simulation/corp-plan-offers.ts)
-liefern in `corp-strategy-v4` pro beobachtetem Planungsfenster
+liefern in `corp-strategy-v6` pro beobachtetem Planungsfenster
 `corp-plan-offers-v2`. Der bestehende Planer entscheidet unverändert.
 Die Module melden ihre Alternativen zu unterschiedlichen Zeitpunkten.
 Die Erfassung unterscheidet frühe Vorschläge, später ergänzte Aufträge,
@@ -547,13 +550,10 @@ Klick für die Finanzierung. Ohne Stadtnetz wertet die KI in der
 Gegenprobe erst nach einem weiteren Runner-Zug. Die P3-Kontrolle für
 Personalabbau bleibt erhalten.
 
-Mit vier Credits fällt die direkte Installation im günstigeren Fort
-bereits vor der Zugrestsuche aus. Der Finanzierungsbedarf geht noch
-von fünf Entwicklungen aus. Den ortsbezogenen Engine-Nachweis vor
-dieser Entscheidung mit der Schutzreserve abgleichen. Früheres Geld
-und spätere Wahlfreiheit getrennt berücksichtigen. Aus dem Vergleich
-folgt keine pauschale Bevorzugung eines Forts. Die Messung hat keinen
-Einfluss auf die Wahl.
+Mit vier Credits fiel die direkte Installation im günstigeren Fort
+in 2d.4 vor der Zugrestsuche aus. Die Wertung reservierte fünf Credits.
+Der Abgleich mit dem ortsbezogenen Nachweis in 2d.5 behebt diese
+Vorauswahl für belegte gewöhnliche Entwicklungskosten.
 
 In den 149 unveränderten technischen Fenstern gab es vier mit zwei
 legalen bestehenden Wertungsorten für dieselbe Agenda (C1/65,
@@ -643,13 +643,14 @@ Die Wertungsfinanzierung endet bei ihrer aktuellen Schwelle. Allgemeine
 Liquidität erteilt keinen Auftrag zum Einbau. Für die Imperiale Garde
 ist die Wahl eines anderen Forts nach dem Geldklick eine Neuplanung.
 
-**Als Nächstes** die Angebote der Wertung und des Wertungsforts für
-dieselbe Agenda vor der lokalen Auswahl an die gemeinsame Suche geben.
-Mit den beiden Forts aus 2d.4 anfangen. Die günstige sofortige Wertung
-und die stärkere spätere Absicherung müssen ihre eigenen Kosten und Fristen
-behalten. Den Gegenfall mit weiterhin legalem teurerem ICE aus 2d.6
-an derselben Stelle prüfen. Die bisherige Reihenfolge der Pflichten
-und die Grenzen der verfügbaren Engine-Projektionen bleiben erhalten.
+**Wertungsorte umgesetzt.** Das Fortmodul meldet bestehende Plätze vor
+der Festlegung seines Ausbauorts. Bei der Netwatch-Einsatzzentrale
+braucht die Corp im Fort mit Stadtnetz vier Entwicklungen und behält
+bei ungestörter Wertung einen Klick. Der direkte Einbau gelingt bereits
+bei vier Credits. Bei gleichen aktuellen Kosten und gleicher Bewertung
+entscheidet der geringere Restaufwand in der [gemeinsamen Suche](turn-campaign-planner.md#22-planungs-heads-vor-der-executor-auswahl).
+Die P3-Sofortwertung bleibt geschützt. Der Einbau eines stärkeren ICE mit
+späterer Wertung ist eine gesonderte Folge mit eigener Frist.
 
 Über bestehende Planinstanz, Bedarf, Meilenstein und Bindung das Ziel,
 die zugesagte Wirkung, den zulässigen Aufwand, geschützte Reserven,
@@ -671,29 +672,63 @@ und dadurch verletzter Wertungsreserve einbeziehen. Die gemeinsame
 Schnittstelle zunächst ohne Eingriff beobachten. Erst 2e erprobt eine
 veränderte Gewichtung.
 
-**Noch offen bis zur Abnahme.** Ein vorab belegtes Paar weist zunächst
-zwei einzeln finanzierte Schritte nach. Die Kriterien aus [4a](#4a-die-entscheidung-eingrenzen)
-zusätzlich bis zum Ablauf des nächsten eigenen Zugs prüfen. Dieselbe
-Kopie kann durch eine andere ersetzbar sein. Bei gleichem Geldklick
-braucht es verschiedene Folgeaufträge. P0–P3, laufende Bindungen,
-Zufallsvorgaben und verdrängende Dritte separat nachweisen. Nur freie
-Vergleiche dürfen später ein Gewicht erhalten. Die Serienprüfung auf
-die neue Fassung erweitern, 1–8 mit Kontrolle wiederholen, nach Abnahme
-9–40 ergänzen. Bleiben keine freien Vergleiche, zum ersten Ausschluss
-zurückgehen. Pflichten behalten ihren Vorrang.
+**Gegenprobe und Messung.** Der [Engine-Test](../../../packages/ai/src/simulation/corp-defense-score-costs.native.test.ts)
+prüft den weiterhin legalen Feuerwall. Bei sechs Credits und zwei
+Entwicklungen fehlt ein Credit für den Rez. Bei sieben gelingen Wertung
+und Schutz. Eine ausdrücklich festgelegte Aktion erlaubt auch
+dann keinen Austausch. Der Simulator verknüpft Auftrag, tatsächliche
+Ausführung, Ende der Bindung und Beobachtung bis zum nächsten eigenen
+Zug. Ein unbekannter Folgeaufwand bleibt offen.
+
+**Abnahme für den Eingriff offen.** Auf `d6ca84a5d` stimmen die acht
+Wiederholungen mit der jeweiligen Kontrolle überein. Alle 1.659 Aktionen,
+891 Zufallsziehungen und 474 Hauptfenster sind geprüft. Unter 151
+einfachen Geldklicks gab es 64 mit mehreren Aufträgen. Die vier
+Abweichungen der Suche von der Ausführung betreffen den Vorrang eines
+Helfers für ein anderes Wertungsprojekt. Die einzige Stellung mit
+beiden Schutzmöglichkeiten gehört zur finanzierten Eröffnung.
+[Die Prüfung der Ursachen](corp-strategy-analysis.md#erneute-prüfung-der-acht-starts)
+zeigt, wo die zweite Route verschwindet. Die ursprünglichen acht
+Paarungen zählen jeweils einmal. Aus ihren Wiederholungen entstehen
+keine zusätzlichen Trainingspartien.
+
+**Nächste Prüfung vor 9–40.** Den Fall C4/R1 an Index 3 vor
+`selectedDefensePortfolioBand` aufgreifen. Die früh geprüften Angebote
+zusammen mit der Eröffnungsbedingung und der Einstufung der Zentrale an
+die Planung geben. Gegenfälle mit akuter Gefahr, fehlender Rezreserve
+und verpasstem Wertungsfenster prüfen. Ein P3-Auftrag darf durch keine
+experimentelle Präferenz verdrängt werden. Die bestehende Ausnahme für
+die Eröffnung fachlich prüfen. Separat die vier Fälle mit verschiedenen
+Elternprojekten prüfen. Solange eine frühe Regel alle Vergleiche dieser
+Art festlegt, liefert eine größere Serie keine freie Entscheidung für
+die Bewertung. Danach einheitlich auf demselben Messstand fortsetzen.
 
 ### 2e. Deterministische Bewertung
 
-Die vorhandene Abwägung des zuständigen Moduls in die gemeinsame
-Schnittstelle überführen. Mit einer verhaltensgleichen Referenz beginnen.
-Danach eine explizite Regel mit getrennt ausweisbaren Beiträgen für
-Gefahr, Wertungsfenster, Deckwerkzeuge, beobachteten Runner, Zeitbedarf
-und entgangenen Nutzen des anderen Wegs prüfen. Jede Größe nur einmal
-berücksichtigen. Wenn Informationen fehlen, die Projektion am Ursprung
-ergänzen und für alle Varianten gemeinsam versionieren.
+**Stand der Erprobung.** Die gewöhnliche Reihenfolge des
+Verteidigungsmoduls für P4 gegenüber P5/P6 ist als
+[`ordinaryProtectionReference`](../../../packages/ai/src/plans/corp-allocation-evaluation.ts)
+ausgedrückt. Sie bevorzugt die Wertung. Sonderfälle der Eröffnung und
+Pflichten liegen außerhalb dieses Vergleichs. Der private Simulator
+prüft zusätzlich eine [erklärbare Versuchsregel](../../../packages/ai/src/simulation/corp-allocation-shadow.ts)
+mit demselben Eingang `corp-allocation-v1`. Die sechs Beiträge sind
+erwarteter Punkteverlust an der Zentrale, Finanzierbarkeit und Nähe der
+Wertung, Anteil eigener Agenden in HQ an der Liste, bisheriger Druck
+des Runners, Einbauzeit und fehlende Entwicklungsklicks sowie der
+aufgegebene Schutz am anderen Ort. Die Skala ist eine Arbeitshypothese.
+Gleichstand bleibt sichtbar. Fehlen die Wertungskosten, bleibt die
+Empfehlung offen.
 
-Erst im Simulator ohne Eingriff mitlaufen lassen. Bei einer freien Wahl
-eine neue Präferenz ausschließlich im zuständigen Planer anwenden und
+In beiden Paaren aus Start 8 bevorzugt diese Rechnung den Zentralenschutz.
+Die Sonderregel der Eröffnung entscheidet bereits vor der gemeinsamen
+Wahl. Es war kein Eingriff zulässig. Keine Gewichte gelernt, keine
+Aussage zum Spielstärkegewinn. Voraussetzung für 2f bleibt eine
+beeinflussbare Entscheidung nach [4a](#4a-die-entscheidung-eingrenzen).
+
+**Vor einem Eingriff.** Jede Größe nur einmal berücksichtigen. Wenn
+Informationen fehlen, die Projektion am Ursprung ergänzen und für alle
+Varianten gemeinsam versionieren. Bei einer freien Wahl eine neue
+Präferenz ausschließlich im zuständigen Planer anwenden und
 mit Anlass, Ziel und Ende an die bestehende Absicht binden. Bei Erfüllung,
 Verlust der Tragfähigkeit, relevanter neuer Information, höherer Pflicht
 oder spätestens am Ende des nächsten eigenen Zugs neu prüfen. Kein
@@ -988,7 +1023,13 @@ aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
-- **Führend ab Phase 2d.2** ist im Hauptcheckout
+- **Abnahme und aktueller Versuchsplan ab 2d.6** im Hauptcheckout unter
+  `data/local/learned-evaluation/phase-2d6-corp-pilot-20261214/Stand.md`
+  und `Versuchsplan.md` daneben. Das Unterverzeichnis `abnahme/` bindet
+  die serielle Wiederholungsprüfung an Manifest, Aufrufer und Prüfsummen.
+  Der lokale Bericht liegt unter
+  `docs/Berichte/2026-12-14_NETGRID-Lernende-Corporation-Phase-2d6.html`.
+- **Grundplan ab Phase 2d.2** im Hauptcheckout unter
   `data/local/learned-evaluation/phase-2d2-corp-planmodule-20261213/Versuchsplan.md`.
   Er ersetzt die Fortsetzung ab Start 9 in der alten Messfassung.
   Die früheren Pläne und die Auswertung unter
