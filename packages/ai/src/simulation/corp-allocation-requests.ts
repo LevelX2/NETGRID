@@ -47,7 +47,7 @@ export function corpAllocationRequests(window: CorpAllocationFrame) {
       .filter((s) => s.ice === center.ice)
       .map((s) => {
         const input: CorpAllocationInput = {
-          schema: "corp-allocation-v1",
+          schema: "corp-allocation-v2",
           situation: {
             credits: f.corpCredits,
             installRezOnlyCredits: f.installRezOnlyCredits,

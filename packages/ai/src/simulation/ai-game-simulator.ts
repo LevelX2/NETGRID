@@ -51,7 +51,10 @@ import {
 import { createAgendaProgressionObserver } from "./agenda-progression-observation";
 import { createCorpAgendaRecorder } from "./corp-agenda-recorder";
 import { prepareBoundCorpDeck } from "./corp-deck-preparation";
-import { createCorpStrategyRecorder } from "./corp-strategy-recorder";
+import {
+  createCorpStrategyRecorder,
+  createCorpOrderTrial,
+} from "./corp-strategy-recorder";
 import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
 import {
   assertCorpStudyReplay,
@@ -265,8 +268,18 @@ export function createAiGameSimulator(
       corpDeckPreparationCapture,
       corpStrategyAdvice,
       corpStrategyCapture,
+      corpOrderTrial,
       ...config
     } = settings;
+    if (
+      corpOrderTrial &&
+      (!corpStrategyCapture ||
+        !Number.isSafeInteger(corpOrderTrial.actionIndex) ||
+        corpOrderTrial.actionIndex < 0 ||
+        corpOrderTrial.actionIndex >= (config.maxActions ?? 120) ||
+        !["reference", "deadline"].includes(corpOrderTrial.mode))
+    )
+      throw Error("corp_order:config");
     if (corpStrategyAdvice !== undefined && !corpStrategyCapture)
       throw Error("corp_offers:advice_without_capture");
     if (corpStrategyCapture && (agendaCapture || corpDeckPreparationCapture))
@@ -409,6 +422,18 @@ export function createAiGameSimulator(
         side === "corp" ? agendaStudy?.before(input) : undefined;
       if (strategy && ranking)
         strategy.beforeChoice(input, ranking, measurement);
+      let corpProtectionOrder;
+      if (corpOrderTrial?.actionIndex === index) {
+        if (!ranking?.before || !measurement || !preparation || side !== "corp")
+          throw Error("corp_order:main_window");
+        corpProtectionOrder = createCorpOrderTrial(
+          input,
+          ranking.before,
+          measurement.features,
+          preparation,
+          corpOrderTrial.mode,
+        );
+      }
       if (
         config.testOnlyDecisionCheckpointCapture?.actionIndices.includes(index)
       ) {
@@ -432,6 +457,7 @@ export function createAiGameSimulator(
               ...config.aiDecisionRuntimeOptions,
               ...simulationEngineRuntimeOptions(state),
               ...(measurement ? { corpAgendaProbe: measurement.probe } : {}),
+              ...(corpProtectionOrder ? { corpProtectionOrder } : {}),
             },
           },
           simulationRng,
@@ -767,6 +793,8 @@ export function createAiGameSimulator(
         isHoldoutSeed(seed, SOAK_SEEDS.holdoutSeeds),
       ),
     };
+    if (corpOrderTrial && !actionSequence[corpOrderTrial.actionIndex])
+      throw Error("corp_order:unreached_window");
     if (positions) {
       const batch = positions.finish(summary, replay.actualFinalStateHash);
       if (agendaStudy) {

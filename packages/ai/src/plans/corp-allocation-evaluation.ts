@@ -7,7 +7,7 @@ type Immutable<T> = T extends object
 // A fixed pair of purposes, never action IDs or planner ranks. The caller
 // keeps the binding and alone decides whether there is any discretion.
 export type CorpAllocationInput = Immutable<{
-  schema: "corp-allocation-v1";
+  schema: "corp-allocation-v2";
   situation: {
     credits: number;
     installRezOnlyCredits: number;
@@ -50,7 +50,7 @@ function fields(value: object, keys: readonly string[]) {
 
 export function validateCorpAllocationInput(input: CorpAllocationInput) {
   fields(input, ["schema", "situation", "tools", "central", "score"]);
-  if (input.schema !== "corp-allocation-v1")
+  if (input.schema !== "corp-allocation-v2")
     throw Error("corp_allocation:input_version");
   const { situation, tools, central, score } = input;
   fields(situation, [
@@ -99,7 +99,25 @@ export function validateCorpAllocationInput(input: CorpAllocationInput) {
     "advanceClicks",
     "scoreCredits",
     "closeout",
+    "timing",
   ]);
+  if (score.timing !== null) {
+    const t = score.timing;
+    fields(t, [
+      "agendaClicks",
+      "agendaCredits",
+      "advancesRequired",
+      "maximumNow",
+      "guaranteedNext",
+    ]);
+    if (
+      !Object.values(t).every((v) => Number.isSafeInteger(v) && v >= 0) ||
+      t.maximumNow > t.advancesRequired ||
+      (score.advanceClicks !== null &&
+        score.advanceClicks !== t.advancesRequired)
+    )
+      throw Error("corp_allocation:timing");
+  }
   for (const q of [
     central.expectedAgendaLoss,
     central.accessAfter,

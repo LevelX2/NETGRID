@@ -289,6 +289,7 @@ export function choosePlanFirstLiveAction(
           previous,
           dependencies.discardKeepScore,
           options.corpAgendaProbe?.strategy,
+          options.corpProtectionOrder,
         );
   rememberCurrentStrategicIntent(input, options);
   let turnPlannerCutover: TurnPlannerCutoverResult | undefined;

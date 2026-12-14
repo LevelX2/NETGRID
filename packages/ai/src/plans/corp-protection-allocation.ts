@@ -1,7 +1,7 @@
+import { protectionOrder } from "./corp-protection-order";
 import { isFundedTerminalClosure } from "../corp/defense/corp-defense-staging-policy";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
-import { readCorpAgendaInstallScoreHorizon } from "../actions/corp-agenda-install-score-horizon";
-import { actionClickCost } from "../runtime/action-cost";
+import { readScoreInstallTiming } from "./corp-score-install-timing";
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
 import { readCorpCentralAgendaExposure } from "../corp/defense/corp-central-defense-facts-adapter";
 import type { CorpCentralDefenseAllocation } from "../corp/defense/corp-central-defense-allocation";
@@ -190,9 +190,46 @@ export function planCorpProtection(
         .numerator === 0,
     deadline: openingDeadline(context, route),
   };
-  const decision = compareCorpProtection(conflict);
+  const reference = compareCorpProtection(conflict);
+  const trial = (
+    context.domain as Pick<CorpCorePlanDomain, "protectionOrders"> | undefined
+  )?.protectionOrders;
+  // Both actions still advance a P3 requirement. A selected score step,
+  // urgent reply or forced opening never enters this comparison.
+  const primary = band.candidates[0]?.candidate.actionId;
+  const order =
+    trial &&
+    reference.reason === "same_priority" &&
+    conflict.score === "P3" &&
+    conflict.defense === "P3" &&
+    !conflict.opening &&
+    conflict.safeCentrals &&
+    conflict.fundedStop &&
+    conflict.deadline &&
+    allocation?.status === "known" &&
+    !allocation.canonicalNearTieCandidateServerIds.length &&
+    allocation.hqHold.status === "ineligible" &&
+    band.candidates.length === 1 &&
+    primary &&
+    band.centralRoutes.some(
+      (z) =>
+        z.projection.actionId === primary &&
+        z.signal.serverId === allocation.selectedServerId,
+    )
+      ? protectionOrder(context.input, trial, {
+          project: signal.parentProjectId,
+          need: signal.parentNeedId,
+          scoreAction: route.candidate.actionId,
+          centralAction: primary,
+          fort: allocation.selectedServerId,
+        })
+      : undefined;
+  const decision = order?.centralFirst
+    ? { kind: "generic" as const, reason: "protected_order" as const }
+    : reference;
   return {
     ...decision,
+    ...(order ? { order } : {}),
     ...conflict,
     version: context.input.playerView.stateVersion,
     project: signal.parentProjectId,
@@ -257,27 +294,19 @@ function openingDeadline(
     project.protectionNeed?.targetServerId !== signal.serverId
   )
     return null;
-  const install = input.legalActions.find(
-    (action) =>
-      project.actionIds?.includes(action.actionId) &&
-      action.source === project.agendaInstanceId &&
-      action.payload?.serverId === signal.serverId,
-  );
-  if (!install) return null;
-  const horizon = readCorpAgendaInstallScoreHorizon(input, install);
-  if (!horizon) return null;
+  const offer = readScoreInstallTiming(input, project);
+  if (!offer) return null;
+  const { agenda, install, timing: t } = offer;
+  if (t.advancesRequired > t.maximumNow + t.guaranteedNext) return null;
   const clicksAfterAgendaInstall =
-    signal.projection.clicksAfterDefense - actionClickCost(install);
+    signal.projection.clicksAfterDefense - t.agendaClicks;
   return {
-    agenda: project.agendaInstanceId,
-    install: install.actionId,
+    agenda,
+    install,
     clicksAfterAgendaInstall,
-    advancesNeeded: horizon.advancementRequirement,
-    advancesNow: Math.min(
-      Math.max(0, clicksAfterAgendaInstall),
-      horizon.maximumCurrentTurnAdvances,
-    ),
-    advancesNext: horizon.nextCorpTurnFlexibleClicks,
+    advancesNeeded: t.advancesRequired,
+    advancesNow: Math.min(Math.max(0, clicksAfterAgendaInstall), t.maximumNow),
+    advancesNext: t.guaranteedNext,
   };
 }
 

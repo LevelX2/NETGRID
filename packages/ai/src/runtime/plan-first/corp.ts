@@ -1,3 +1,7 @@
+import {
+  prepareProtectionOrders,
+  type CorpProtectionOrderTrial,
+} from "../../plans/corp-protection-order";
 import { turnKey } from "../runtime-identifiers";
 import {
   observeCorpResources,
@@ -176,6 +180,7 @@ export function corpContext(
   previous: ResidentPlanPortfolio | undefined,
   discardKeepScore: DiscardKeepScorer | undefined,
   strategy?: CorpStrategyProbe,
+  orderTrial?: CorpProtectionOrderTrial,
 ): PlanSchedulerContext {
   const sourceBoundCandidates = bindCurrentCorpHandArchiveSemantics(
     input,
@@ -201,6 +206,7 @@ export function corpContext(
     previous,
     strategy,
     resources,
+    orderTrial,
   );
   const discoveredDomain = {
     ...rawDomain,
@@ -395,6 +401,7 @@ function buildCorpDomain(
   previous: ResidentPlanPortfolio | undefined,
   strategy?: CorpStrategyProbe,
   resources?: CorpResourceObserver,
+  orderTrial?: CorpProtectionOrderTrial,
 ): CorpPlanDomain {
   if (strategy) {
     strategy.legalIce = observeLegalIce(input);
@@ -514,7 +521,12 @@ function buildCorpDomain(
     (signal) =>
       !scoreOwnedAgendaInstallInstanceIds.has(signal.sourceInstanceId),
   );
+  const allowOrder =
+    orderTrial &&
+    previous?.turnPlanCommitment?.status !== "active" &&
+    !previous?.turnPlanExecutionLease;
   const {
+    allocationOffers,
     scoreProjects,
     terminalRezReserveSignals,
     exactScoreProtectionInstallActionIds,
@@ -525,6 +537,7 @@ function buildCorpDomain(
     defenseDrawSignals,
   } = buildCorpDefenseProtectionSignals({
     scoreProjects: initialScoreProjects,
+    compareOrders: !!allowOrder,
     ...(resources ? { resources } : {}),
     input,
     residentScoreAgendaInstanceId,
@@ -536,6 +549,10 @@ function buildCorpDomain(
     currentTurnKey,
     defenseDrawAttemptConsumed,
   });
+  const protectionOrders =
+    allowOrder && orderTrial
+      ? prepareProtectionOrders(input, orderTrial, allocationOffers)
+      : undefined;
   resources?.select(selectedScoreProtectionSignals);
   if (strategy)
     strategy.protection = observeIceClaims(
@@ -643,6 +660,7 @@ function buildCorpDomain(
         actionCandidates: candidates,
         turnKey: currentTurnKey,
         domain: {
+          ...(protectionOrders ? { protectionOrders } : {}),
           scoreProjects,
           defenseNeeds,
           economyNeeds,
@@ -706,6 +724,7 @@ function buildCorpDomain(
     previous,
   );
   return {
+    ...(protectionOrders ? { protectionOrders } : {}),
     scoreProjects: [
       ...paidAdvancement,
       ...scoreProjects.filter(
