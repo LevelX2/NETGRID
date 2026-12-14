@@ -1,0 +1,224 @@
+import { describe, expect, it } from "vitest";
+import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
+import { RUNTIME_CARDS } from "../ai-hints";
+import {
+  corpStrategicRoles,
+  strategicRole,
+} from "../plans/corp-strategic-offers";
+import { CORP_TURN_PLANNING_MODULE_COVERAGE } from "../plans/corp-turn-planning-coverage";
+import { evaluateStrategicAlternatives } from "../plans/corp-strategy-choice";
+import {
+  simulateAiGame,
+  type CorpStrategicInput,
+  type CorpStrategyBatch,
+  type CorpStrategyExperiment,
+} from "../simulation";
+import { standardSnapshot } from "./rd-express.test-support";
+
+function deck(id: string) {
+  const d = standardSnapshot(id),
+    profile = classicFormatProfile("unlimited");
+  return createDeckSnapshot(
+    {
+      ...d,
+      deckId: d.sourceDeckId,
+      createdAt: "2026-12-13",
+      updatedAt: "2026-12-13",
+    },
+    { profile, cardsById: RUNTIME_CARDS, requireAiSupported: true },
+    { rulesBaselineId: profile.rulesBaselineIds[0]! },
+  );
+}
+
+const seed = "34c3d4545fb0ef9ea4ce54ed6f1e92a0";
+const setup = {
+  seed,
+  simulationRngSeed: seed + ":sim-rng",
+  matchId: "corp-strategic-choice-test",
+  maxActions: 10,
+  corpDifficulty: "hard",
+  runnerDifficulty: "hard",
+  rulesFormatId: "unlimited",
+  deckSnapshots: {
+    corp: deck("standard_corp_universal_fast_advance"),
+    runner: deck("standard_classic_runner_prep_economy_pressure_2026_07_01"),
+  },
+} as const;
+
+function run(
+  experiment?: CorpStrategyExperiment,
+  initial: string = seed,
+  deckSnapshots = setup.deckSnapshots,
+) {
+  const batches: CorpStrategyBatch[] = [];
+  const game = simulateAiGame({
+    ...setup,
+    deckSnapshots,
+    seed: initial,
+    simulationRngSeed: initial + ":sim-rng",
+    ...(experiment ? { corpStrategyExperiment: experiment } : {}),
+    corpStrategyCapture: (b) => batches.push(b),
+  });
+  expect(game.replayOk).toBe(true);
+  expect(game.errors).toEqual([]);
+  expect(batches).toHaveLength(1);
+  const batch = batches[0]!;
+  const choices = batch.windows.flatMap(
+    (w) => w.domain?.search.strategicChoice ?? [],
+  );
+  return { batch, choices, game };
+}
+
+describe("Corp strategic offer comparison before commitment", () => {
+  it("accounts for every registered Corp owner, including execution and turn completion", () => {
+    expect(Object.keys(corpStrategicRoles).sort()).toEqual(
+      CORP_TURN_PLANNING_MODULE_COVERAGE.map((x) => x.moduleId).sort(),
+    );
+    expect(new Set(Object.values(corpStrategicRoles)).size).toBe(10);
+    expect(() => strategicRole("runner.run")).toThrow(
+      "corp_strategy:unknown_owner",
+    );
+  });
+  it("keeps all reference actions on observation and ties, without invoking the evaluator on priority or completion", () => {
+    const base = run(),
+      obs = run({ mode: "observe" });
+    const calls: CorpStrategicInput[] = [];
+    const tied = run({
+      mode: "evaluate",
+      evaluate(x) {
+        calls.push(x);
+        return x.alternatives.map(() => 0);
+      },
+    });
+    expect(base.choices).toHaveLength(0);
+    expect(obs.game.actionSequence).toEqual(base.game.actionSequence);
+    expect(tied.game.actionSequence).toEqual(base.game.actionSequence);
+    expect(tied.batch.study.agendaWindows).toEqual(
+      base.batch.study.agendaWindows,
+    );
+    expect(tied.choices.map((x) => x.block)).toEqual([
+      null,
+      "priority",
+      null,
+      "completion",
+    ]);
+    expect(
+      tied.choices.every(
+        (x) => x.reference === x.selected && Boolean(x.values) === !x.block,
+      ),
+    ).toBe(true);
+    expect(calls).toHaveLength(2);
+    const request = calls[0]!,
+      receipt = obs.choices[0]!;
+    expect(Object.isFrozen(request.context.deck.automatic.opportunities)).toBe(
+      true,
+    );
+    expect(Object.isFrozen(request.alternatives[0]!.forecast.steps)).toBe(true);
+    expect(request.context.deck).toEqual(base.batch.offerDeck);
+    expect(request.context.position).toEqual(base.batch.windows[0]!.features);
+    expect(request.context.tools).toEqual(base.batch.windows[0]!.hand);
+    expect(request.alternatives).toEqual(receipt.options);
+    expect(request.alternatives).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          role: "score",
+          provider: "defense",
+          site: "new",
+          investment: "install_card",
+          score: expect.any(Object),
+        }),
+        expect.objectContaining({ role: "economy" }),
+      ]),
+    );
+    const json = JSON.stringify(request);
+    expect(json).not.toMatch(
+      /"(reference|selected|bindings|candidate|actionId|matchId|deckId|definitionId|instanceId|stateVersion|winner|rootPreferenceRank|scalarValue)":/,
+    );
+    for (const binding of receipt.bindings) {
+      for (const id of [
+        binding.candidate,
+        binding.plan,
+        binding.action,
+        binding.line,
+        binding.root,
+      ])
+        expect(json).not.toContain(id);
+    }
+    expect(JSON.stringify(tied.game)).not.toContain("corp-strategy-options-v1");
+    const valid = request.alternatives.map(() => 0);
+    for (const bad of [
+      valid.slice(1),
+      [...valid.slice(1), NaN],
+      [...valid.slice(1), Infinity],
+      new Array<number>(valid.length),
+      [...valid, 0],
+    ]) {
+      expect(() => evaluateStrategicAlternatives(request, () => bad)).toThrow(
+        "corp_strategy:invalid_values",
+      );
+    }
+    expect(() =>
+      evaluateStrategicAlternatives(
+        { ...request, alternatives: request.alternatives.slice(0, 1) },
+        () => [1],
+      ),
+    ).toThrow("corp_strategy:absent_competition");
+  });
+  it("hands the selected score protection to the actual executor before the next free choice", () => {
+    const { batch, choices } = run({
+      mode: "evaluate",
+      actionIndex: 3,
+      evaluate: (x) =>
+        x.alternatives.map(
+          (o) => +(o.role === "score" && o.provider === "defense"),
+        ),
+    });
+    const first = choices[0]!,
+      binding = first.bindings[first.selected]!,
+      applied = batch.study.agendaWindows[0]!;
+    expect(first.selected).not.toBe(first.reference);
+    expect(binding.action).not.toBe(first.bindings[first.reference]!.action);
+    expect(applied.actionType).toBe("install_card");
+    expect(applied.actionId).toBe(binding.action);
+    expect(applied.resolution).toMatchObject({
+      kind: "plan",
+      candidateId: binding.candidate,
+      planId: binding.plan,
+      stateVersion: first.version,
+    });
+    expect(binding.need).not.toBeNull();
+    expect(choices.filter((x) => x.values)).toHaveLength(1);
+    expect(choices[1]!.version).toBeGreaterThan(first.version);
+  });
+  it("waits for internal continuation even if the full search was necessary", () => {
+    const { choices, batch } = run(
+      { mode: "evaluate", evaluate: (x) => x.alternatives.map(() => 0) },
+      "860bba3f4e289bfc83bcb73f03720453",
+      {
+        corp: deck("standard_corp_ivory_bastion"),
+        runner: deck("standard_runner_bit_denial_lock"),
+      },
+    );
+    expect(
+      batch.study.agendaWindows.find((w) => w.actionIndex === 5)?.resolution,
+    ).toMatchObject({ kind: "plan", continuation: true });
+    expect(choices.find((w) => w.index === 5)).toMatchObject({
+      block: "retained",
+      values: null,
+    });
+  });
+  it("rejects trials missing a receipt and refuses to shift a blocked target to another action", () => {
+    expect(() =>
+      simulateAiGame({ ...setup, corpStrategyExperiment: { mode: "observe" } }),
+    ).toThrow("corp_strategy:experiment_config");
+    expect(() =>
+      run({
+        mode: "evaluate",
+        actionIndex: 4,
+        evaluate: () => {
+          throw Error("priority must not be evaluated");
+        },
+      }),
+    ).toThrow("corp_strategy:unavailable_choice");
+  });
+});

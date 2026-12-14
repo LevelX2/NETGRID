@@ -1273,6 +1273,35 @@ Zusätzlich sind Linien vor jeder weichen Bewertung ungültig, wenn sie:
 - einen ungeplanten Rootwechsel ohne Phasenübergang oder Replan-Grund
   enthalten.
 
+#### Gemeinsame Planwahl der Corporation im Simulator
+
+Der private Versuch `corpStrategyExperiment` benutzt dieselben
+Kandidaten, Kosten- und Pflichtprüfungen wie der reguläre Zugplaner.
+Die [Suche](../../../packages/ai/src/plans/turn-remainder-search.ts)
+behält dafür zusätzlich die beste geprüfte Linie je angewandtem
+Einstieg vor der abschließenden Dominanz- und Mengenbegrenzung.
+Suchbudget, Abhängigkeiten, Beobachtungsgrenzen und die reguläre
+Rangfolge bleiben erhalten. Nur als Folge zulässige Schritte sind
+keine eigenständigen Einstiege.
+
+Die [gemeinsame Auswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+trennt die Aufgabe von ihrem Ausführer. Erst nach der Prüfung einer
+laufenden Bindung darf sie eine freie Wahl derselben Klasse P4, P5
+oder P6 mit denselben geforderten und erfüllten Pflichten ändern.
+Dabei dürfen die lokale Präferenz und der bisherige Vergleichswert
+zwischen verschiedenen Verwendungen zurücktreten. Ausführung einer
+festen Folge, gebundene Wertung und Zugabschluss sind geschützt.
+
+Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+verwendet bei der Fortsetzungsprüfung zuerst den unveränderten Vorschlag.
+Auch eine erst nach der Suche bestätigte Fortsetzung sperrt den Bewerter.
+Bei Freigabe wird aus derselben Suche eine konkrete Linie gewählt.
+Der normale [Übergang zur Ausführung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts)
+bindet sie vor dem ersten Schritt. Es gibt keine zweite Auswahl im
+Fachmodul. Beim nächsten echten Zustand werden Bindung und neue
+Pflichten wieder geprüft. Die [Abnahme](learned-evaluation.md#versuchsplan-für-die-gemeinsame-planwahl)
+trennt Beobachtung, kontrollierten Wechsel und spätere Spielstärke.
+
 ### 3.2 Versioniertes Bewertungsregister
 
 Es entsteht kein neuer, frei wachsender globaler Score-Monolith.

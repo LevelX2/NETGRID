@@ -1,6 +1,6 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 14.12.2026 · Planung für lokale Versuche · Noch kein Modell im Spielbetrieb
+Stand 15.12.2026 · Gemeinsame Planwahl im Simulator geprüft · Noch kein Modell im Spielbetrieb
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
@@ -19,7 +19,135 @@ Unterschiedliche Runner-Decks prüfen die Übertragbarkeit. Es gibt keine
 vorsorgliche Erfassung von Runner-Merkmalen, Runner-Zielwerten oder
 Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 
-## Reihenfolge und Entscheidungen
+## Fünf große Entwicklungsschritte
+
+Schritt 1 ist [abgeschlossen](#ergebnis-des-ersten-großen-schritts).
+Als Nächstes folgt die [deterministische Bewertung](#auftrag-für-den-zweiten-großen-schritt). Die bisherigen
+Phasennummern dienen als Verweise auf Versuchsaufbau und Befunde.
+Die Detailuntersuchung 2f ist damit abgeschlossen. Ihre Gegenfälle
+prüfen die neue Architektur. Sie bilden keine eigene Warteschlange.
+
+| Schritt | Ergebnis und Versuch | Bisherige Grundlagen |
+| --- | --- | --- |
+| 1. Gemeinsame Planwahl | Alle zehn Corp-Module am selben Entscheidungspunkt abbilden. Deckvorbereitung, Beobachtungen, Kosten und konkurrierende Ziele vor der Bindung zusammenführen. An 40 Starts messen und den Vollzug geänderter Prioritäten prüfen. | 2b bis 2f |
+| 2. Deterministische Strategie | Die zulässigen Angebote im bestehenden Planer gemeinsam bewerten. Eigene Siegwege, Gefahren, Finanzierung, Entwicklung, entgangene Alternativen und Planbindung berücksichtigen. Auf neuen Starts vollständig gegen die reguläre Corp spielen. | 2g und 6b |
+| 3. Trainingsbeispiele | Alternative Prioritäten aus derselben freien Planung spielen. Mit einigen hundert Entwicklungsstarts beginnen, nach tatsächlicher Häufigkeit unterschiedlicher Ausgänge erweitern. Spielursprünge und Deckfamilien trennen. | 3 und 4b |
+| 4. Lernende Bewertung | Lineares Modell, kleines Netz und Kombination mit der Regel an denselben Angeboten vergleichen. Auf unbekannten Gruppen prüfen und zunächst im Selbstspiel mitlaufen lassen. | 4c und 5 |
+| 5. Spielstärke und Einsatz | Reguläre, neue deterministische, neuronale und kombinierte Corp auf identischen Starts gegen denselben Runner vergleichen. Gewinn, Rückschritte, Zeit und Betrieb bewerten. | 6 und 7 |
+
+Schritt 3 benötigt eine verlässliche klassische Referenz und hinreichend
+viele echte Wahlmöglichkeiten. Ein Sieg der neuen deterministischen
+Regel über die reguläre KI ist dafür keine Voraussetzung. Die stärkere
+geprüfte klassische Fassung bleibt Vergleichsmaßstab. Eine optionale
+Stellungsbewertung darf die Prüfung der Planwahl ergänzen. Die
+Zentralen- und Wertungsfrage aus 4a ist ein Spezialfall. Die weiteren
+Planpaare folgen denselben Regeln für Ausführbarkeit, Zielwerte und
+Trennung. Die Betriebsentscheidung bleibt ausdrücklich getrennt.
+
+### Versuchsplan für die gemeinsame Planwahl
+
+Messung über die 40 festgelegten Pilotstarts im stabilen Kartenpool.
+Keine Verwendung der 160 reservierten Prüfstarts. Der unveränderte
+klassische Runner bleibt Gegner. Der Beobachter soll alle Befehle und
+Zwischenhashes der bisherigen 40 regulären Läufe reproduzieren. Mit
+abweichenden Entscheidungen wird kein Referenzwert
+überschrieben.
+
+Vor der Bindung je Hauptfenster getrennt erfassen, welche der zehn Module
+Vorhaben anmelden, welche fachlich geprüften Einstiege der Zugplaner
+erhält und welche eigenständigen Verwendungen derselben Priorität er
+tatsächlich austauschen kann. Ziele, Mittel, Unterstützer, im Zug
+projizierte Folge, Reserven und Grenzen der Prognose unterscheiden. Einen
+anderen Ausführungsweg desselben Zwecks im selben Vorhaben nicht als neue
+strategische Wahl zählen. Gemeinsame erste Aktion mit anderer Bindung
+getrennt ausweisen. Abschlüsse, festgelegte Ausführungen, priorisierte
+Pflichten, laufende Zusagen und Engine-Auswahlen schützen.
+
+Vergleichen mit den früheren 60 gleichrangigen Geld-Einbau-Fenstern aus
+23 Partien. Den Anteil neuer Fälle nach Angebot, tatsächlich
+unterschiedlicher Aktion und Spielursprung berichten. Zusätzlich prüfen,
+was nach den bisherigen Vorauswahlen fehlt. Eine angebotene Alternative
+ist kein Beleg für ihre Überlegenheit.
+
+Für kontrollierte Eingriffe vor der Sichtung der Ergebnisse je
+unterschiedlicher Kombination von Hauptaufgaben den ersten freien Fall
+mit abweichender Aktion in aufsteigender Start- und Aktionsreihenfolge
+verwenden. Mit einem isolierten Prüfwert die andere Richtung binden. Bis
+zum Vollzug und über die nächste Planprüfung hinaus verfolgen.
+Entscheidungspräfix, nachgewiesenen Plan, Aktion, Replay, Verpflichtungen
+und Fehler prüfen. Für übereinstimmende Aktionen die tatsächliche
+Planidentität prüfen. Diese Läufe gehören zur technischen Abnahme. Die
+umfassende Bewertungsregel und der Spielstärkenachweis folgen
+separat.
+
+### Ergebnis des ersten großen Schritts
+
+Die [gemeinsame Planwahl](corp-plan-decisions.md#gemeinsames-angebot-vor-der-bindung)
+ist im privaten Simulator auf `6aec280e9` umgesetzt und geprüft.
+Die zehn Module sind erfasst. Fünf Aufgaben traten tatsächlich in einer
+freien Wahl auf. Das sind Wertung, Wertungsfort, Verteidigung, Wirtschaft
+und Handmanagement. Seltene Aufgaben benötigen passende Stellungen,
+bevor sich ihre Reichweite oder Stärke beurteilen lässt.
+
+| Beobachtung im stabilen Pilotbestand | Fenster | Partien |
+| --- | ---: | ---: |
+| Frühere freie Wahl zwischen Geld und Einbau, vollständig enthalten | 60 | 23 |
+| Alle freien Vergleiche mit der gemeinsamen Schnittstelle | 245 | 37 |
+| Davon mit unterschiedlicher erster Aktion | 204 | 37 |
+| Davon mit demselben ersten Befehl für alle Alternativen | 41 | 13 |
+| Mehrere verschiedene Hauptaufgaben | 101 | 26 |
+| Mindestens drei Angebote | 45 | 22 |
+| Einstieg außerhalb der bisherigen Endauswahl | 33 | 21 |
+| Zusätzliche Fälle gegenüber Geld und Einbau | 185 | 32 |
+| Zusätzliche Fälle mit anderer erster Aktion | 144 | 32 |
+
+Von 2.991 Corp-Hauptfenstern waren 720 Zugabschlüsse, 658 vorrangige
+Entscheidungen, 489 laufende Bindungen und zwei Engine-Auswahlen.
+Von den übrigen 1.122 Planentscheidungen boten 245 eine freie Wahl
+zwischen insgesamt 570 Angeboten. Die Tabellenzeilen überschneiden sich.
+Die Zahl der Fenster misst die Reichweite der Schnittstelle. Für die
+Aufnahme als Trainingspaar gelten zusätzlich die Kriterien aus
+[4a](#4a-die-entscheidung-eingrenzen).
+
+Alle 40 Partien endeten regulär. Die 10.763 Befehle und Zwischenhashes,
+Zufallsziehungen und Planauflösungen stimmen mit der früheren Referenz
+überein. Bei sieben Starts enthalten die privaten Ereignisse für insgesamt
+acht Sandstorm-Aktionen zusätzlich `executionParameters.variableRezValue`.
+Die zusätzliche Kontrolle ohne Beobachter auf demselben Stand lieferte
+auch dafür identische Ereignisprotokolle.
+
+**Zwölf technische Gegenproben.** Neunmal änderte sich der erste Befehl.
+Dreimal wechselten bei gleichem Befehl Hauptvorhaben und ausführender
+Plan. In Start 2 bei Aktion 152 ging derselbe Geldklick so vom
+HQ-Schutz an den allgemeinen Geldaufbau. In Start 1 bei Aktion 19
+wurde ein zuvor aus der Endauswahl entfernter Einstieg ausgeführt.
+Alle zwölf erreichten den gewählten Einstieg und eine weitere reguläre
+Planentscheidung mit gültigem Replay. Für diese kurzen Fortsetzungen
+wurde keine Siegquote berechnet.
+
+### Auftrag für den zweiten großen Schritt
+
+1. **Ein gemeinsamer deterministischer Bewerter.** Die Alternativen
+   in `corp-strategy-options-v1` aus Sicht der verfügbaren Siegwege
+   und des beobachteten Runner-Drucks beurteilen. Fristen, wirksamen
+   Schutz nach Rez, Restbedarf, Reserve, erreichbaren Fortschritt
+   und verdrängte Verwendung desselben Mittels berücksichtigen.
+   Für jeden Wechsel den ausschlaggebenden Unterschied nachweisen.
+2. **Grenzen der Wahl prüfen.** Von 877 regulären Planentscheidungen
+   ohne freie Alternative enthielten 427 einen Einstieg anderer
+   Priorität. An diesen Fällen begründete Fachvorgaben von lokalen
+   Vorlieben trennen. Die Regel darf feste Pflichten und die Grenzen
+   zwischen P4, P5 und P6 nicht durch bloße Zahlenwerte umgehen.
+   Bei Bedarf die Einstufung am verantwortlichen Modul korrigieren.
+3. **Vollständig spielen.** Die Regel an Entwicklungsfällen entwerfen,
+   dann unverändert in allen freien Fenstern neuer Partien anwenden.
+   Gegen die reguläre Corp auf denselben Starts nach
+   [2g](#2g-klassischer-vergleich) vergleichen. Neben Siegen und
+   Laufzeit auch umgesetzte Aufträge, Wechsel, Abbrüche und verpasste
+   Wertungen berichten. Die 160 reservierten Prüfstarts bleiben frei.
+   Die stärkere klassische Fassung dient als Referenz für Schritt 3.
+
+## Bisherige Phasen und Prüfkriterien
 
 | Schritt | Ergebnis | Wann lohnt sich der nächste Schritt? |
 | --- | --- | --- |
@@ -28,7 +156,7 @@ Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 | [2. Pilotserie](#2-pilotserie) | Deckvorbereitung, strategische Wahlfenster und Kosten an 40 Starts | Wir kennen die erste beeinflussbare Abwägung und ihre Reichweite. |
 | [2d. Gemeinsame Schnittstelle](#2d-gemeinsame-schnittstelle) | Planangebote, gemeinsame Bewertung und verbindliche Ausführung | Für zwei wählbare Verwendungen sind Alternativen, Kombinationen und Auftrag bis zum Vollzug belegt. |
 | [2e. Deterministische Bewertung](#2e-deterministische-bewertung) | Erklärbare Gewichtung im bestehenden Planer | Nur freie Prioritäten ändern sich, die Ausführung ist nachgewiesen. |
-| [2f. Gezielte Verbesserung](#2f-gezielte-verbesserung) | Kontrollierte Fortsetzungen und freie Entwicklungspartien | Die Regel ist für den unabhängigen Vergleich festgeschrieben. |
+| [2f. Gezielte Verbesserung](#2f-gezielte-verbesserung) | Kontrollierte Fortsetzungen und freie Entwicklungspartien | Die beobachteten Grenzen gehen in die gemeinsame Planwahl ein. |
 | [2g. Klassischer Vergleich](#2g-klassischer-vergleich) | Freie Partien gegen die bisherige Corp als Vergleichswert | Die beste geprüfte klassische Fassung steht fest. |
 | [3. Trainingsdaten](#3-trainingsdaten) | Vollständige Paare aus derselben Ausgangslage | Aussagekräftige Zielwerte und getrennte Spielgruppen liegen vor. |
 | [4. Vergleich strategischer Prioritäten](#4-vergleich-strategischer-prioritäten) | Gleiche Lage, zwei zulässige Ressourcenbindungen | Das Modell bevorzugt auf neuen Fällen häufiger die bessere Richtung. |
@@ -36,7 +164,7 @@ Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 | [6. Spielstärketest](#6-spielstärketest) | Deterministische, neuronale und kombinierte Bewertung gegen dieselben Gegner | Der Vorteil ist praktisch relevant, belastbar und technisch sicher. |
 | [7. Einsatzentscheidung](#7-einsatzentscheidung) | Empfehlung für Betrieb, weitere Forschung oder Abschluss | Erst danach über eine Übernahme und die nächste Lernaufgabe entscheiden. |
 
-**Stand.** Die Erfassung aus Schritt 1 und der technische Pilot mit acht
+**Bisheriger Befund.** Die Erfassung aus Phase 1 und der technische Pilot mit acht
 Partien sind abgeschlossen. [Schritt 2b](#2b-strategische-entscheidung-analysieren)
 liefert die Bestandsaufnahme. In [2c](#2c-deckvorbereitung-und-neue-messung)
 verbindet der Simulator die Deckvorbereitung mit der tatsächlich gewählten
@@ -1083,10 +1211,13 @@ führt die Gegenproben und die Grenzen der Rechnung.
   bleibt er gleich. Die 1.362 Aktionen sind Wiederholungen bekannter
   Starts. Kontrollierte Varianten sind keine weiteren Partien.
 
-**Entscheidung.** 2f bleibt offen. Der Versuch erkennt einen Grund,
+**Abschluss der Einzeluntersuchungen.** Der Versuch erkennt einen Grund,
 eine frühere Empfehlung zurückzunehmen. Eine bessere Wahl gegenüber
 der regulären Corp ist damit noch nicht belegt. Die bisherige Corp
 bleibt Referenz. Die 160 reservierten Prüfstarts bleiben unangetastet.
+
+Die folgenden Fälle dienen als Gegenproben für Schritt 2 der neuen
+Reihenfolge. Sie erfordern keine eigenen Vorphasen.
 
 1. Bei zwei Grundklicks den bloßen zweiten Versuch vom Angriff mit
    veränderter Ausrüstung trennen. Prüfen, ob ein belegter Stopp mit
@@ -1118,10 +1249,12 @@ klassische Fassung mit derselben Deckvorbereitung messen.
 
 ## 3. Trainingsdaten
 
-Nach 2g die geprüften Ausgangslagen mit unabhängigen Entwicklungsstarts
-erweitern. Pro freier Wahl die Eingabe aus 2d und die getrennten Ergebnisse
-beider Fortsetzungen aus [4b](#4b-alternative-verläufe-erzeugen) sichern.
-Die Zielgröße ist der Unterschied der Corp-Siege unter Z und W. Niemals
+Mit der in 2g festgelegten Referenz die geprüften Ausgangslagen um
+unabhängige Entwicklungsstarts erweitern. Pro freier Wahl alle
+angebotenen Vorhaben, die gemeinsame Lage und den Vergleichsstand
+festhalten. Für jedes tatsächlich gespielte Paar beide Fortsetzungen
+aus [4b](#4b-alternative-verläufe-erzeugen) sichern. Die Zielgröße ist
+die Differenz der Corp-Siege für die verglichenen Angebote. Niemals
 die bevorzugte Aktion der klassischen KI als richtige Antwort vorgeben.
 Abbrüche bleiben in der Bilanz und erhalten kein Label. Spielursprünge
 und Deckfamilien vor der Anpassung nach Training, Validierung und Prüfung
@@ -1185,11 +1318,10 @@ Schritt 2 ausreichend echte Wahlmöglichkeiten belegt.
 
 ## 4. Vergleich strategischer Prioritäten
 
-**Frage.** Welchen mittleren Unterschied für den Corp-Sieg macht es,
-die nächste knappe Ressource zuerst für Zentralenschutz (Z) oder für das
-Wertungsfort (W) zu binden? Beide Richtungen dürfen zum selben Siegweg
-gehören. Die Vorhersage des Spielausgangs aus Schritt 3 löst diese Aufgabe
-allein nicht.
+Welches verfügbare Vorhaben verbessert die Siegchance der Corp in dieser
+Lage? Die Auswahl kann mehr als zwei Angebote umfassen. Für die
+Gegenprobe werden zwei davon verglichen. Zentrale schützen (Z) und
+Wertungsfort ausbauen (W) bleiben ein gesondert berichteter Spezialfall.
 
 ### 4a. Die Entscheidung eingrenzen
 
@@ -1201,7 +1333,7 @@ Ausführung oder unveränderte Rechnung liefert kein neues Beispiel.
 
 | Stufe dieser Messung | Nachweis in derselben Lage |
 | --- | --- |
-| Bedarf | Aktuelle Gefahr für eine bestimmte Zentrale und ein bestimmbares Wertungsvorhaben sind belegt. |
+| Bedarf | Mindestens zwei konkrete Verwendungen liegen vor. Bei Z und W sind die bedrohte Zentrale und das Wertungsvorhaben bestimmt. |
 | Konkurrenz | Beide beanspruchen mindestens ein gemeinsames knappes Mittel. Es reicht nicht für beide Verwendungen rechtzeitig. |
 | Ausführbarkeit | Für jede Richtung liegt ein vom zuständigen Modul bestätigter Einstieg mit legalem Schritt, Ziel, aktueller Kostenprüfung, Reserven und erreichbarem Zwischenziel vor. Fehlende Pflichtdaten sperren die Zuordnung. |
 | Freie Wahl | Keine harte Pflicht, Bindung, feste Priorität oder vorgeschriebene Zufallsauswahl entscheidet bereits. Eine Änderung der Priorität kann Ressourcenbindung oder Planfolge tatsächlich ändern. |
@@ -1210,8 +1342,9 @@ Ausführung oder unveränderte Rechnung liefert kein neues Beispiel.
 Ein gemeinsamer erster Schritt wie Geldbeschaffung ist zulässig, wenn
 anschließend bereits verschiedene Ansprüche gebunden sind. Zwei Namen
 für dieselbe Verwendung zählen einmal. Bleibt die Zuordnung ungeklärt,
-kein Lernpaar bilden. Der erste Versuch vergleicht nur Fälle, in denen
-die klassische Referenz Z oder W tatsächlich gewählt hat.
+kein Lernpaar bilden. Die Reichweite des Planers umfasst auch freie
+Entscheidungen über Reihenfolge und Vorbereitung. Welche davon für eine
+konkrete Lernfrage taugen, wird getrennt nach den obigen Kriterien geprüft.
 
 ### 4b. Alternative Verläufe erzeugen
 
@@ -1220,8 +1353,10 @@ die klassische Referenz Z oder W tatsächlich gewählt hat.
    Engine- und Planungssituation ausgehen. Portfolio, bisherige Ereignisse,
    Commitments, Regelstand, Zufallszustand, Version und Hash abgleichen.
    Die freie Referenz muss die ursprüngliche Entscheidung reproduzieren.
-2. Im isolierten Simulator einmal Z und einmal W über den bestehenden
-   Planer binden. Nur diese Priorität variieren. Keine Aktionsfolge, keine
+2. Im Simulator die Referenz und je eine vorab ausgewählte Alternative
+   über denselben Planer binden. Für mehr als zwei Angebote die Auswahl
+   der Paare und ihre Gewichte vorab festlegen. Nur die eine Entscheidung
+   variieren. Keine Aktionsfolge, keine
    Wunschkarte und keinen Sieg erzwingen. Sobald die Voraussetzung entfällt,
    eine höhere Pflicht eingreift oder der Horizont endet, die Bindung beenden.
    Beide Seiten spielen frei bis zum Ergebnis. Die Engine prüft jeden Schritt.
@@ -1230,8 +1365,9 @@ die klassische Referenz Z oder W tatsächlich gewählt hat.
    einschließlich atomarer Zufallsauswahlen beachten.
 3. Je Zweig Sieg, Wertung, Zeit bis zur Wertung, Verluste über Zentralen,
    Ressourcenbindung, Wechsel und Abbruchgrund messen. Der Zielwert ist
-   Corp-Sieg unter Z minus Corp-Sieg unter W. +1 bedeutet Sieg nur nach Z,
-   −1 Sieg nur nach W und 0 gleicher Sieger. Frühere Wertung oder weniger
+   Corp-Sieg mit dem ersten abzüglich Corp-Sieg mit dem zweiten Angebot.
+   +1 bedeutet Sieg nur im ersten Zweig, −1 nur im zweiten und 0 gleicher
+   Sieger. Unbespielte Angebote erhalten keine Zielwerte. Frühere Wertung oder weniger
    verlorene Punkte sind ergänzende Befunde. Unvollständige Paare erhalten
    keinen Zielwert.
 4. Auf viele unabhängige Ausgangspartien erweitern. Dieselbe deterministische
@@ -1245,9 +1381,10 @@ die klassische Referenz Z oder W tatsächlich gewählt hat.
 Die feste Regel aus 2g, ein lineares Modell, ein kleines Netz und eine
 Kombination aus Regel und Netz über dieselbe Schnittstelle vergleichen.
 Eine Kombination benötigt auf Entwicklungsdaten abgestimmte Skalen und
-ein vorab fixiertes Mischgewicht. Sie liefert genau ein Wertepaar.
-Das Netz soll aus denselben Vorabmerkmalen den mittleren Vorteil von
-Z gegenüber W schätzen. Der erwartete Unterschied ist eine
+ein vorab fixiertes Mischgewicht. Jede Variante liefert genau einen
+endlichen Wert pro Angebot. Dieselbe Funktion bewertet alle Angebote
+mit der gemeinsamen Lage und den jeweiligen Vorabmerkmalen. Die Differenz
+zweier Werte soll den mittleren Vorteil zwischen den Vorhaben schätzen. Der erwartete Unterschied ist eine
 Empfehlung zur Ressourcenverwendung. Die Prognose aus Schritt 3 ist optional
 als Zusatzmerkmal prüfbar, wenn sie für das jeweilige Beispiel ohne dessen
 Spielgruppe trainiert wurde. Keine Nachahmung der bisherigen Wahl, keine
@@ -1298,12 +1435,13 @@ Vergleich. Sonst als Analysewerkzeug nutzen oder den Versuch beenden.
 
 ### 6a. Begrenzter Eingriff im Simulator
 
-Die experimentelle Steuerung im Simulator auf den in Schritt 4 belegten
-Vergleich begrenzen. Die Empfehlung darf einmal die Priorität zwischen
-Z und W verändern. Den Wechselgrund und die erneute Prüfung festhalten.
+Im Simulator ein vorab festgelegtes freies Fenster auswählen. Die
+Empfehlung darf dort genau einmal das Vorhaben ändern. Den Wechselgrund und die erneute Prüfung festhalten.
 Kein zweiter Bonus bei der Aktionsbewertung und kein erzwungener Wechsel
-des langfristigen Siegwegs. Wirtschaft, Nachziehen, ICE-Auswahl, Rez und
-Choice-Auflösung bleiben bei ihren zuständigen Modulen.
+des langfristigen Siegwegs. Die Auswahl zwischen Geldbeschaffung,
+Nachziehen, Schutz und Wertung gehört in den gemeinsamen Vergleich.
+Die konkrete Ausführung und die Auflösung gebundener Auswahlen bleiben
+bei ihren zuständigen Modulen.
 Die [Reihenfolge der Pflichten](turn-campaign-planner.md#31-erst-harte-pflichten-dann-nutzen)
 und die bestehende Zuständigkeit für den ausführenden Schritt bleiben erhalten.
 Ein pauschaler Bonus im globalen Vergleich könnte wirkungslos sein, wenn
@@ -1328,8 +1466,9 @@ Nachweise von einer allgemeinen Aussage über Spielstärke.
 
 | Lauf | Corp | Runner | Zweck |
 | --- | --- | --- | --- |
-| A | Beste geprüfte deterministische Corp mit gleicher Deckvorbereitung | Klassisch | Referenz |
-| B | Neuronale Bewertung | Dieselbe klassische Fassung | Vergleich B gegen A |
+| R | Reguläre Corp auf dem festgehaltenen Ausgangsstand | Klassisch | Ausgangswert und Rückschrittsprüfung |
+| A | Neue deterministische Corp mit gleicher Deckvorbereitung | Klassisch | Vergleich A gegen R |
+| B | Neuronale Bewertung | Dieselbe klassische Fassung | Vergleich gegen die in 2g bestimmte stärkste klassische Fassung |
 | C | Kombinierte Bewertung | Dieselbe klassische Fassung | Zusatznutzen gegenüber A und B |
 
 Wenn die Deckvorbereitung bereits das Verhalten verändert hat, ihren
@@ -1384,6 +1523,12 @@ sich wiederverwenden. Merkmale, Planfragen und Wirksamkeitsnachweis müssten
 aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
+
+- **Gemeinsame Planwahl, Schritt 1** im Hauptcheckout unter
+  `data/local/learned-evaluation/corp-metaebene-20261214/Stand.md`
+  und `docs/Berichte/2026-12-15_NETGRID-Lernende-Corporation-Metaebene.html`.
+  Der Bericht trennt die 40 Pilotstarts von zusätzlichen Kontrollen
+  und kurzen Gegenproben.
 
 - **Planbindung und verdrängte Aktionen in 2f** im Hauptcheckout unter
   `data/local/learned-evaluation/phase-2f-corp-folge-20261214/Stand.md`
