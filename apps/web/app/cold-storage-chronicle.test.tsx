@@ -124,7 +124,9 @@ it.each(["de", "en", "fr"] as const)(
             timeZone="UTC"
           >
             <ChroniclePanel
-              events={[event]}
+              events={getPlayerView(state, side).publicEvents.slice(
+                ["used", "passed", "recycled"].includes(kind) ? -2 : -1,
+              )}
               side={side}
               cardDetailsById={{}}
               cardPresentationsById={presentations}
@@ -136,6 +138,11 @@ it.each(["de", "en", "fr"] as const)(
           </IntlProvider>,
         );
         expect(html, `${kind}/${side}`).toContain(source);
+        expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
+        if (kind === "used" || kind === "passed")
+          expect(html).toContain('data-credit-amount="3"');
+        if (kind === "used") expect(html).toContain('data-credit-amount="1"');
+        if (kind === "recycled") expect(html).toContain("turnActionBadge");
         if (["started", "used", "passed"].includes(kind))
           expect(html, `${kind}/${side}`).toContain(target);
         if (kind === "recycled")

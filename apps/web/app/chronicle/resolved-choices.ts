@@ -1,0 +1,657 @@
+import {
+  isCardDefinitionId,
+  type PublicGameEvent,
+  type PublicEventPayload,
+  type PublicResolvedGameEffect,
+} from "@netgrid/shared";
+import type { ChronicleChoiceProgressProjection } from "../chronicle-choice-progress";
+import { cardDefinitionIdsFromCsv } from "../card-definition-id";
+
+// Only the display copy carries facts from earlier steps. Keep the final event's
+// identity, grouping and effects, including reactions with a different source.
+export type ChoiceEvent = PublicGameEvent & {
+  choiceSummary?:
+    | {
+        kind: "search";
+        played: boolean;
+        playCost?: number;
+        trashed: boolean;
+        source: number;
+        zone: "stack" | "heap";
+        count: number;
+        target?: number;
+        shuffled: boolean;
+      }
+    | { kind: "discard"; drawn: number; count: number; gain: number }
+    | { kind: "tags"; drawn: number; playCost?: number }
+    | { kind: "recovery"; trashCost: number }
+    | { kind: "overload" }
+    | { kind: "inspection" };
+};
+
+function quantity(n: unknown): n is number {
+  return typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
+}
+
+export function reportedChoiceEffect(
+  event: ChoiceEvent,
+  e: PublicResolvedGameEffect,
+) {
+  const p = event.publicPayload;
+  if (e.visibility !== "public" || !isCardDefinitionId(e.sourceDefinitionId))
+    return false;
+  if (e.kind === "rez_card" && e.reason === "region_install")
+    return (
+      p.hiddenZoneAction === "upgrade_exchange" &&
+      p.upgradeExchangeRezzed === true &&
+      e.sourceDefinitionId === p.upgradeExchangeReplacementDefinitionId &&
+      e.cardDefinitionId === e.sourceDefinitionId &&
+      e.serverId === p.upgradeExchangeServerId &&
+      e.paidCredits === p.upgradeExchangeCreditsPaid
+    );
+  const withdrawal = p.hostedCreditWithdrawal?.resolved;
+  if (withdrawal && e.sourceDefinitionId === withdrawal.sourceDefinitionId) {
+    return (
+      (e.kind === "take_hosted_credits" &&
+        e.reason === "start_of_turn" &&
+        e.amount === withdrawal.amount) ||
+      (e.kind === "trash_source_when_empty" &&
+        e.reason === "empty_credit_reserve" &&
+        withdrawal.storedCredits === 0)
+    );
+  }
+  if (e.reason !== "card_resolver") return false;
+  return (
+    (e.kind === "remove_tags" &&
+      p.tagRemovalStatus === "resolved" &&
+      e.sourceDefinitionId === p.tagRemovalSourceDefinitionId &&
+      e.amount === p.removedTags) ||
+    (e.kind === "gain_credits" &&
+      p.handDiscardStatus === "resolved" &&
+      e.sourceDefinitionId === p.sourceDefinitionId &&
+      e.amount === p.gainedCredits)
+  );
+}
+
+function onlyDraws(p: PublicEventPayload, source: unknown, drawn: number) {
+  const effects = p.resolvedEffects ?? [];
+  return (
+    effects.every(
+      (e) =>
+        e.kind === "draw_cards" &&
+        e.sourceDefinitionId === source &&
+        e.reason === "card_resolver" &&
+        e.visibility === "public" &&
+        e.side === p.actor &&
+        quantity(e.amount),
+    ) && effects.reduce((total, e) => total + e.amount!, 0) === drawn
+  );
+}
+
+export function hasIndependentDecision(p: PublicEventPayload) {
+  return (
+    p.creditGainReplacement !== undefined ||
+    p.normalMaintenancePayment !== undefined ||
+    p.drawTaxDecision !== undefined ||
+    p.rezCostPaid !== undefined ||
+    p.crashEverettChoiceOpened === true ||
+    p.crashEverettDisposition !== undefined
+  );
+}
+
+export function choiceReportsTags(p: PublicEventPayload) {
+  return (
+    quantity(p.tagsAdded) &&
+    p.tagsAdded > 0 &&
+    ((p.tagTollStatus === "tag" && p.tagTollTagsAdded === p.tagsAdded) ||
+      (p.tagCreditStatus === "received" &&
+        p.tagCreditReceivedTags === p.tagsAdded))
+  );
+}
+
+function choicePair(
+  previous: ChoiceEvent,
+  result: ChoiceEvent,
+  plan: ChronicleChoiceProgressProjection,
+) {
+  const p = previous.publicPayload,
+    q = result.publicPayload;
+  const action = p.actionType ?? previous.type;
+  const same = (key: string, other = key) =>
+    isCardDefinitionId(p[key]) && p[key] === q[other];
+  const source = same("sourceDefinitionId");
+  const current = plan.eventOverridesById[previous.eventId] ?? previous;
+  const replace = (
+    summary?: ChoiceEvent["choiceSummary"],
+    fields?: PublicEventPayload,
+  ) => {
+    plan.supersededByEventId[previous.eventId] = result.eventId;
+    if (summary || fields)
+      plan.eventOverridesById[result.eventId] = {
+        ...result,
+        ...(summary ? { choiceSummary: summary } : {}),
+        publicPayload: { ...q, ...fields },
+      };
+  };
+  const remove = (...keys: string[]) => {
+    const current = plan.eventOverridesById[previous.eventId] ?? previous;
+    const publicPayload = { ...current.publicPayload };
+    for (const key of keys) delete publicPayload[key];
+    plan.eventOverridesById[previous.eventId] = { ...current, publicPayload };
+  };
+  const runner = q.actor === "runner",
+    corp = q.actor === "corp";
+  const sameActor = p.actor !== undefined && q.actor === p.actor;
+  const independent = hasIndependentDecision(p);
+  const clean = !p.resolvedEffects?.length && !independent;
+  const payment =
+    action === "play_event" &&
+    quantity(p.normalCreditsSpent) &&
+    p.normalCreditsSpent > 0
+      ? { playCost: p.normalCreditsSpent }
+      : {};
+  return {
+    p,
+    q,
+    action,
+    same,
+    source,
+    current,
+    replace,
+    remove,
+    runner,
+    corp,
+    sameActor,
+    independent,
+    clean,
+    payment,
+  };
+}
+type ChoicePair = ReturnType<typeof choicePair>;
+
+// Called only for consecutive events in the same turn and state chain.
+export function projectResolvedChoice(
+  previous: ChoiceEvent,
+  result: ChoiceEvent,
+  plan: ChronicleChoiceProgressProjection,
+) {
+  const pair = choicePair(previous, result, plan);
+  projectDrawDecisions(pair);
+  projectWithdrawal(pair, previous, plan);
+  if (!pair.clean) return;
+  projectRecovery(pair);
+  projectRevealedInstall(pair);
+  if (!pair.sameActor) return;
+  if (pair.corp) projectCorpSelection(pair);
+  if (pair.runner) {
+    projectRunDecisions(pair);
+    projectSearch(pair);
+  }
+}
+
+function projectDrawDecisions({
+  p,
+  q,
+  action,
+  same,
+  source,
+  current,
+  replace,
+  remove,
+  runner,
+  corp,
+  sameActor,
+  independent,
+  payment,
+}: ChoicePair) {
+  const allocation = p.creditGainReplacement?.opened;
+  if (
+    corp &&
+    sameActor &&
+    current.choiceSummary?.kind === "discard" &&
+    allocation &&
+    allocation.choiceId === q.creditGainReplacement?.resolved?.choiceId &&
+    allocation.sourceDefinitionId ===
+      q.creditGainReplacement.resolved.sourceDefinitionId
+  )
+    remove("creditGainReplacement", "corpDiscardCreditGainPending");
+
+  if (
+    runner &&
+    same(
+      "firstDamageDrawOpenedSourceDefinitionId",
+      "firstDamageDrawSourceDefinitionId",
+    ) &&
+    q.firstDamageDrawDecision === true
+  )
+    remove(
+      "firstDamageDrawOpenedSourceDefinitionId",
+      "firstDamageDrawOfferedAmount",
+    );
+
+  if (
+    runner &&
+    same("tagRemovalSourceDefinitionId") &&
+    p.tagRemovalStatus === "offered" &&
+    q.tagRemovalStatus === "resolved" &&
+    quantity(p.tagRemovalMaximum) &&
+    q.tagRemovalMaximum === p.tagRemovalMaximum &&
+    quantity(q.removedTags) &&
+    q.removedTags <= p.tagRemovalMaximum
+  ) {
+    if (
+      sameActor &&
+      !independent &&
+      action === "play_event" &&
+      p.cardDefinitionId === p.tagRemovalSourceDefinitionId &&
+      quantity(p.drawnCount) &&
+      onlyDraws(p, p.cardDefinitionId, p.drawnCount)
+    )
+      return replace({ kind: "tags", drawn: p.drawnCount, ...payment });
+    remove(
+      "tagRemovalStatus",
+      "tagRemovalMaximum",
+      "tagRemovalSourceDefinitionId",
+    );
+  }
+
+  if (sameActor && source && action === "resolve_choice") {
+    if (
+      runner &&
+      p.handDiscardStatus === "pending" &&
+      q.handDiscardStatus === "resolved" &&
+      p.discardCount === q.discardCount &&
+      p.crashEverettDisposition !== undefined
+    )
+      remove("handDiscardStatus");
+    if (
+      corp &&
+      p.corpDiscardSelectionStarted === true &&
+      q.hiddenZoneAction === "draw_discard" &&
+      p.corpDiscardSelectionCount === q.movedCount &&
+      p.strategicPlanningGroupChoiceResolved === true
+    )
+      remove("corpDiscardSelectionStarted");
+  }
+  if (
+    sameActor &&
+    !independent &&
+    action === "activated_card_ability" &&
+    source &&
+    p.cardDefinitionId === p.sourceDefinitionId
+  ) {
+    if (
+      runner &&
+      p.handDiscardStatus === "pending" &&
+      q.handDiscardStatus === "resolved" &&
+      p.discardZone === "heap" &&
+      q.discardZone === "heap" &&
+      quantity(p.drawnCount) &&
+      quantity(q.discardCount) &&
+      p.discardCount === q.discardCount &&
+      quantity(q.gainedCredits) &&
+      onlyDraws(p, p.sourceDefinitionId, p.drawnCount)
+    )
+      return replace({
+        kind: "discard",
+        drawn: p.drawnCount,
+        count: q.discardCount,
+        gain: q.gainedCredits,
+      });
+    if (
+      corp &&
+      p.corpDiscardSelectionStarted === true &&
+      q.hiddenZoneAction === "draw_discard" &&
+      quantity(p.corpDiscardDrawnCount) &&
+      quantity(q.movedCount) &&
+      q.movedCount === p.corpDiscardSelectionCount &&
+      (q.corpDiscardCreditGainPending === false ||
+        (q.corpDiscardCreditGainPending === true &&
+          q.creditGainReplacement?.opened?.sourceDefinitionId ===
+            p.sourceDefinitionId &&
+          !q.creditGainReplacement?.resolved)) &&
+      quantity(q.corpDiscardCreditsGained) &&
+      onlyDraws(p, p.sourceDefinitionId, p.corpDiscardDrawnCount)
+    )
+      return replace({
+        kind: "discard",
+        drawn: p.corpDiscardDrawnCount,
+        count: q.movedCount,
+        gain: q.corpDiscardCreditsGained,
+      });
+  }
+}
+function projectWithdrawal(
+  { p, q, action, current, replace, remove, corp, clean }: ChoicePair,
+  previous: ChoiceEvent,
+  plan: ChronicleChoiceProgressProjection,
+) {
+  const opened = p.hostedCreditWithdrawal?.opened,
+    resolved = q.hostedCreditWithdrawal?.resolved;
+  if (
+    corp &&
+    opened &&
+    resolved &&
+    opened.sourceDefinitionId === resolved.sourceDefinitionId &&
+    resolved.amount <= opened.maximum &&
+    opened.storedCredits === resolved.storedCredits + resolved.amount
+  ) {
+    if (p.hostedCreditWithdrawal?.resolved) {
+      plan.eventOverridesById[previous.eventId] = {
+        ...current,
+        publicPayload: {
+          ...current.publicPayload,
+          hostedCreditWithdrawal: {
+            resolved: p.hostedCreditWithdrawal.resolved,
+          },
+        },
+      };
+    } else if (clean && action === "end_turn" && p.actor === "runner")
+      replace();
+    else remove("hostedCreditWithdrawal");
+  }
+}
+function projectRecovery({ p, q, action, same, replace, corp }: ChoicePair) {
+  if (
+    corp &&
+    p.actor === "runner" &&
+    action === "trash_accessed_card" &&
+    p.accessRecoverySelectionStarted === true &&
+    q.hiddenZoneAction === "access_recovery" &&
+    same("accessRecoverySelectionSourceDefinitionId", "sourceDefinitionId") &&
+    same(
+      "accessRecoverySelectionTargetDefinitionId",
+      "accessRecoveryTargetDefinitionId",
+    ) &&
+    p.cardDefinitionId === q.accessRecoveryTargetDefinitionId &&
+    p.serverId === q.serverId &&
+    quantity(p.accessTrashTotalCost) &&
+    typeof q.accessRecoveryUsed === "boolean" &&
+    (q.accessRecoveryUsed
+      ? p.accessRecoverySelectionCreditCost === q.accessRecoveryCreditsPaid
+      : q.accessRecoveryCreditsPaid === 0)
+  )
+    return replace({ kind: "recovery", trashCost: p.accessTrashTotalCost });
+}
+function projectRevealedInstall({
+  p,
+  q,
+  action,
+  same,
+  source,
+  replace,
+  runner,
+  corp,
+  sameActor,
+}: ChoicePair) {
+  const box = "p3_38_look_top_stack_show_to_corp_then_install_matching";
+  if (
+    p.hiddenZoneAction === box &&
+    quantity(p.revealCount) &&
+    typeof p.shownCardDefinitionIds === "string"
+  ) {
+    if (
+      action === "activated_card_ability" &&
+      p.actor === "runner" &&
+      corp &&
+      source &&
+      q.hiddenZoneAction === box &&
+      p.shownCardDefinitionIds === q.shownCardDefinitionIds &&
+      p.revealCount === q.revealCount
+    )
+      return replace();
+    if (
+      action === "resolve_choice" &&
+      p.actor === "corp" &&
+      runner &&
+      same("sourceDefinitionId", "revealedStackInstallSourceDefinitionId") &&
+      isCardDefinitionId(q.revealedStackInstallProgramDefinitionId) &&
+      cardDefinitionIdsFromCsv(p.shownCardDefinitionIds).includes(
+        q.revealedStackInstallProgramDefinitionId,
+      ) &&
+      (q.revealedStackInstallStatus === "installed" ||
+        q.revealedStackInstallStatus === "memory" ||
+        q.revealedStackInstallStatus === "trash_prevention")
+    )
+      return replace();
+  }
+  if (!sameActor) return;
+  if (
+    runner &&
+    action === "resolve_choice" &&
+    p.revealedStackInstallStatus === "trash_prevention" &&
+    same("revealedStackInstallSourceDefinitionId") &&
+    same("revealedStackInstallProgramDefinitionId") &&
+    typeof p.imminentEventId === "string" &&
+    p.imminentEventId === q.imminentEventId &&
+    (p.eventModificationWindowOpened === true ||
+      p.eventModificationOutcome === "target_choice_opened" ||
+      p.eventModificationOutcome === "next_window_opened" ||
+      p.replacementOutcome === "target_order_choice_opened") &&
+    (q.revealedStackInstallStatus === "installed" ||
+      q.revealedStackInstallStatus === "memory" ||
+      q.eventModificationOutcome === "next_window_opened" ||
+      q.eventModificationOutcome === "target_choice_opened" ||
+      q.replacementOutcome === "target_order_choice_opened")
+  )
+    return replace();
+  if (
+    runner &&
+    p.revealedStackInstallStatus === "memory" &&
+    q.revealedStackInstallStatus === "installed" &&
+    same("revealedStackInstallSourceDefinitionId") &&
+    same("revealedStackInstallProgramDefinitionId") &&
+    p.installDeferredForMemory === true &&
+    q.installed === true &&
+    isCardDefinitionId(p.revealedStackInstallPreventionSourceDefinitionId)
+  )
+    return replace(undefined, {
+      revealedStackInstallPreventionSourceDefinitionId:
+        p.revealedStackInstallPreventionSourceDefinitionId,
+      revealedStackInstallPreventionDisposition:
+        p.revealedStackInstallPreventionDisposition,
+      revealedStackInstallPreventedCount: p.revealedStackInstallPreventedCount,
+      revealedStackInstallPreventionPaidCredits:
+        p.revealedStackInstallPreventionPaidCredits,
+      installDeferredForMemory: true,
+    });
+}
+function projectCorpSelection({
+  p,
+  q,
+  action,
+  same,
+  source,
+  replace,
+}: ChoicePair) {
+  if (
+    action === "activated_card_ability" &&
+    source &&
+    p.hiddenZoneAction === "archives_bottom" &&
+    q.hiddenZoneAction === "archives_bottom" &&
+    isCardDefinitionId(q.targetCardDefinitionId) &&
+    q.movedCount === 1
+  )
+    return replace();
+  if (
+    action === "activated_card_ability" &&
+    source &&
+    p.advancementCounterChoiceOpened === true &&
+    p.advancementSourceOverloaded === true &&
+    q.advancementCounterChoiceResolved === true &&
+    quantity(q.addedAdvancementCounters) &&
+    p.advancementCounterAmount === q.addedAdvancementCounters &&
+    p.installedPositionKey === q.installedPositionKey
+  )
+    return replace({ kind: "overload" });
+  if (
+    action === "play_operation" &&
+    p.upgradeExchangeStatus === "search" &&
+    same("upgradeExchangeSourceDefinitionId") &&
+    same("upgradeExchangePredecessorDefinitionId") &&
+    typeof p.upgradeExchangeServerId === "string" &&
+    p.upgradeExchangeServerId === q.upgradeExchangeServerId &&
+    ["declined", "complete", "installed"].includes(
+      String(q.upgradeExchangeStatus),
+    )
+  )
+    return replace();
+}
+
+function projectRunDecisions({
+  p,
+  q,
+  action,
+  same,
+  replace,
+  remove,
+}: ChoicePair) {
+  const reserve = p.programReserveChanges,
+    decision = q.programReserveChanges?.[0];
+  const runAction = action === "start_run" || action === "continue_run";
+  if (
+    runAction &&
+    reserve?.length === 1 &&
+    reserve[0]!.status === "opened" &&
+    decision &&
+    decision.sourceDefinitionId === reserve[0]!.sourceDefinitionId &&
+    (decision.status === "prepared" || decision.status === "declined") &&
+    p.serverId === q.serverId
+  )
+    return replace();
+
+  if (
+    same("tagTollOpenedDefinitionId", "tagTollSourceDefinitionId") &&
+    typeof p.tagTollOpenedServerId === "string" &&
+    p.tagTollOpenedServerId === q.tagTollServerId &&
+    p.tagTollTagAmount === q.tagTollTagsRequested &&
+    (q.tagTollStatus === "pay"
+      ? p.tagTollCreditCost === q.tagTollCreditsPaid
+      : q.tagTollStatus === "tag" || q.tagTollStatus === "tag_pending")
+  ) {
+    if (runAction && p.tagTollStatus === undefined) return replace();
+    remove(
+      "tagTollOpenedDefinitionId",
+      "tagTollOpenedServerId",
+      "tagTollCreditCost",
+      "tagTollTagAmount",
+    );
+  }
+  if (
+    same("tagCreditOpenedSourceDefinitionId", "tagCreditSourceDefinitionId") &&
+    ["pending", "declined", "received", "avoided"].includes(
+      String(q.tagCreditStatus),
+    )
+  ) {
+    if (runAction && p.tagCreditStatus === undefined) return replace();
+    remove(
+      "tagCreditOpenedSourceDefinitionId",
+      "tagCreditOfferedCredits",
+      "tagCreditOfferedTags",
+    );
+  }
+  if (
+    p.eventModificationWindowOpened === true &&
+    quantity(p.eventModificationWindowId) &&
+    p.eventModificationWindowId === q.eventModificationWindowId &&
+    p.imminentEventId === q.imminentEventId &&
+    q.eventModificationDecision !== undefined &&
+    ((p.tagTollStatus === "tag_pending" &&
+      q.tagTollStatus === "tag" &&
+      same("tagTollSourceDefinitionId") &&
+      p.tagTollServerId === q.tagTollServerId) ||
+      (p.tagCreditStatus === "pending" &&
+        same("tagCreditSourceDefinitionId") &&
+        ["avoided", "received"].includes(String(q.tagCreditStatus))))
+  )
+    return replace();
+}
+function projectSearch({
+  p,
+  q,
+  action,
+  same,
+  source,
+  current,
+  replace,
+  payment,
+}: ChoicePair) {
+  const prior = current.choiceSummary;
+  if (
+    prior?.kind === "search" &&
+    prior.target !== undefined &&
+    p.drawInstallFromSearch === true &&
+    q.drawInstallFromSearch === true &&
+    (p.drawInstallStatus === "offered" ||
+      p.drawInstallStatus === "installing") &&
+    same("drawInstallSourceDefinitionId") &&
+    prior.source === q.drawInstallSourceDefinitionId &&
+    (q.drawInstallStatus === "declined" ||
+      q.drawInstallStatus === "installing" ||
+      (q.drawInstallStatus === "installed" &&
+        q.drawInstallTargetDefinitionId === prior.target &&
+        quantity(q.drawInstallCredits))) &&
+    (q.drawInstallTargetDefinitionId === undefined ||
+      q.drawInstallTargetDefinitionId === prior.target)
+  )
+    return replace(prior, {
+      publicRevealDefinitionId: prior.target,
+      cardDefinitionId: prior.source,
+    });
+
+  if (
+    !source ||
+    !p.sourceDefinitionId ||
+    p.hiddenZoneAction !== q.hiddenZoneAction ||
+    (action !== "play_event" && action !== "activated_card_ability")
+  )
+    return;
+  if (
+    p.hiddenZoneAction === "p3_37_look_top_stack_take_matching" &&
+    quantity(p.privateLookCount) &&
+    p.privateLookCount === q.privateLookCount &&
+    quantity(q.takenCardCount) &&
+    q.takenCardCount <= p.privateLookCount &&
+    q.shufflePerformed === true
+  )
+    return replace({ kind: "inspection" });
+
+  const heap = p.hiddenZoneAction === "p3_37_search_trash_to_grip";
+  if (
+    (heap || p.hiddenZoneAction === "p3_37_search_stack_to_grip") &&
+    q.searchDestination === "runner_grip" &&
+    p.searchedZone === q.searchedZone &&
+    q.searchedZone === (heap ? "runner_heap" : "runner_stack") &&
+    quantity(q.selectedCount) &&
+    q.selectedCount === q.movedCardCount &&
+    q.selectedCount <= 1 &&
+    typeof q.shufflePerformed === "boolean" &&
+    (!q.drawInstallFromSearch ||
+      q.drawInstallSourceDefinitionId === p.sourceDefinitionId)
+  ) {
+    const target = q.publicRevealDefinitionId;
+    if (
+      target !== undefined &&
+      (!isCardDefinitionId(target) ||
+        q.publicRevealKind !== "reveal" ||
+        q.selectedCount !== 1)
+    )
+      return;
+    if (target === undefined && (q.publicRevealKind === "reveal" || heap))
+      return;
+    return replace(
+      {
+        kind: "search",
+        played: action === "play_event",
+        ...payment,
+        trashed: p.sourceTrashed === true,
+        source: p.sourceDefinitionId,
+        count: q.selectedCount,
+        zone: heap ? "heap" : "stack",
+        shuffled: q.shufflePerformed,
+        ...(target !== undefined ? { target } : {}),
+      },
+      { cardDefinitionId: p.sourceDefinitionId },
+    );
+  }
+}

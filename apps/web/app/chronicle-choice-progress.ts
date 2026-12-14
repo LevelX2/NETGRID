@@ -5,9 +5,14 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { payloadAbilityId } from "./action-payload";
+import {
+  hasIndependentDecision,
+  projectResolvedChoice,
+  type ChoiceEvent,
+} from "./chronicle/resolved-choices";
 
 export type ChronicleChoiceProgressProjection = {
-  eventOverridesById: Record<MatchEventId, PublicGameEvent>;
+  eventOverridesById: Record<MatchEventId, ChoiceEvent>;
   supersededByEventId: Record<MatchEventId, MatchEventId>;
 };
 
@@ -15,7 +20,7 @@ export type ChronicleChoiceProgressProjection = {
 export function chronicleChoiceProgressProjection(
   events: readonly PublicGameEvent[],
 ): ChronicleChoiceProgressProjection {
-  const eventOverridesById: Record<MatchEventId, PublicGameEvent> = {};
+  const eventOverridesById: Record<MatchEventId, ChoiceEvent> = {};
   const supersededByEventId: Record<MatchEventId, MatchEventId> = {};
   const openedTurnStartOrders = new Map<string, PublicGameEvent>();
   for (const event of events) {
@@ -151,6 +156,11 @@ export function chronicleChoiceProgressProjection(
       supersededByEventId[previous.eventId] = result.eventId;
 
     if ((outcome.actionType ?? result.type) !== "resolve_choice") continue;
+
+    projectResolvedChoice(previous, result, {
+      eventOverridesById,
+      supersededByEventId,
+    });
 
     if (
       sameActor &&
@@ -379,12 +389,7 @@ function cumulativeAmount(
 
 function hasSeparateOutcome(payload: PublicEventPayload): boolean {
   return (
-    payload.drawTaxDecision !== undefined ||
-    payload.rezCostPaid !== undefined ||
-    payload.crashEverettChoiceOpened === true ||
-    payload.crashEverettDisposition !== undefined ||
-    payload.creditGainReplacement !== undefined ||
-    payload.normalMaintenancePayment !== undefined ||
+    hasIndependentDecision(payload) ||
     (payload.resolvedEffects?.length ?? 0) > 0
   );
 }
