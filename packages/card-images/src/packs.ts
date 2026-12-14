@@ -45,10 +45,7 @@ export const CARD_IMAGE_PACK_IMPORTER_VERSION = 2;
 export const CARD_IMAGE_PACK_MANIFEST_FILE = "netgrid-card-image-pack.json";
 export const CARD_IMAGE_PACK_MAPPING_FILE = "mapping.csv";
 
-export type PrivateCardImagePackProfileId =
-  | "originalset"
-  | "proteus"
-  | "classic";
+export type PrivateCardImagePackProfileId = string;
 
 export type PrivateCardImagePackProfile = {
   profileId: PrivateCardImagePackProfileId;
@@ -57,30 +54,6 @@ export type PrivateCardImagePackProfile = {
   setId: string;
   expectedCardCount: number;
 };
-
-export const PRIVATE_CARD_IMAGE_PACK_PROFILES = Object.freeze({
-  originalset: Object.freeze({
-    profileId: "originalset",
-    packId: "netgrid-private-originalset-images",
-    displayName: "NETGRID private Bilder – Originalset",
-    setId: "originalset-v1",
-    expectedCardCount: 374,
-  }),
-  proteus: Object.freeze({
-    profileId: "proteus",
-    packId: "netgrid-private-proteus-images",
-    displayName: "NETGRID private Bilder – Proteus",
-    setId: "proteus",
-    expectedCardCount: 154,
-  }),
-  classic: Object.freeze({
-    profileId: "classic",
-    packId: "netgrid-private-classic-images",
-    displayName: "NETGRID private Bilder – Classic",
-    setId: "classic",
-    expectedCardCount: 54,
-  }),
-} satisfies Record<PrivateCardImagePackProfileId, PrivateCardImagePackProfile>);
 
 export type CardImagePackEntry = {
   printingId: string;
@@ -131,6 +104,44 @@ export class CardImagePackError extends Error {
     this.name = "CardImagePackError";
   }
 }
+
+export function cardImagePackProfiles(cards: readonly CatalogCard[]) {
+  const profiles: Record<string, PrivateCardImagePackProfile> =
+    Object.create(null);
+  for (const { setId, setName } of cards) {
+    const original = setId === "originalset-v1";
+    const profileId = original ? "originalset" : setId;
+    const displayName =
+      "NETGRID private Bilder – " + (original ? "Originalset" : setName);
+    const existing = profiles[profileId];
+    if (
+      !/^[a-z0-9][a-z0-9_-]*$/.test(profileId) ||
+      profileId === "all" ||
+      /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(profileId) ||
+      (existing &&
+        (existing.setId !== setId || existing.displayName !== displayName))
+    ) {
+      throw new CardImagePackError(
+        "pack_profile_invalid",
+        "Ungültiges oder mehrdeutiges Katalogprofil: " + setId,
+      );
+    }
+    const profile = (profiles[profileId] ??= {
+      profileId,
+      setId,
+      displayName,
+      packId: `netgrid-private-${profileId}-images`,
+      expectedCardCount: 0,
+    });
+    profile.expectedCardCount++;
+  }
+  for (const profile of Object.values(profiles)) Object.freeze(profile);
+  return Object.freeze(profiles);
+}
+
+export const PRIVATE_CARD_IMAGE_PACK_PROFILES = cardImagePackProfiles(
+  Object.values(createRuntimeCardsById()),
+);
 
 export type BuildPrivateCardImagePackOptions = {
   profileId: PrivateCardImagePackProfileId;
@@ -205,16 +216,12 @@ const MAX_PACK_SOURCE_BYTES = 50 * 1024 * 1024;
 export function privateCardImagePackProfile(
   profileId: string,
 ): PrivateCardImagePackProfile {
-  if (
-    profileId !== "originalset" &&
-    profileId !== "proteus" &&
-    profileId !== "classic"
-  )
+  if (!Object.hasOwn(PRIVATE_CARD_IMAGE_PACK_PROFILES, profileId))
     throw new CardImagePackError(
       "pack_profile_invalid",
       `Unbekanntes privates Bildpaketprofil ${profileId}.`,
     );
-  return PRIVATE_CARD_IMAGE_PACK_PROFILES[profileId];
+  return PRIVATE_CARD_IMAGE_PACK_PROFILES[profileId]!;
 }
 
 export function createPrivateCardImagePackTemplate(

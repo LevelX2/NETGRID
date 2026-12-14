@@ -225,18 +225,20 @@ export function matchEntry({
         setNotice(noticeT("deckNotReady"));
         return;
       }
+      const traceRequested =
+        hasAiOpponent &&
+        accountSession.account?.role === "admin" &&
+        aiTraceStartMode !== "off";
       let created: CreateMatchResponse;
       try {
-        created = await postJson<CreateMatchResponse>("/api/matches", {
+        const body = {
           ...matchStart.createRequest,
           displayName,
           seed: matchSeed,
           runnerDifficulty,
           corpDifficulty,
           ...(hasAiOpponent ? { aiPacingMode: "paced" } : {}),
-          ...(hasAiOpponent && aiTraceStartMode !== "off"
-            ? { aiTraceMode: aiTraceStartMode }
-            : {}),
+          ...(traceRequested ? { aiTraceMode: aiTraceStartMode } : {}),
           ...(isHumanVsHuman ? { countdownSeconds } : {}),
           isPublic,
           settings: {
@@ -258,7 +260,14 @@ export function matchEntry({
                 : { mode: "none" },
           },
           ...deckPayload,
-        });
+        };
+        created = traceRequested
+          ? await postJson<CreateMatchResponse>(
+              "/api/matches",
+              body,
+              accountSession.csrfToken,
+            )
+          : await postJson<CreateMatchResponse>("/api/matches", body);
       } catch {
         if (!request.isCurrent()) return;
         setNotice(noticeT("matchCreateFailed"));
@@ -274,10 +283,7 @@ export function matchEntry({
       if (displayName.trim()) rememberDisplayName(displayName.trim());
       setSeed(createMatchSeed());
       const view = transitions.openHost(created, displayName);
-      const aiTraceNotice =
-        hasAiOpponent && aiTraceStartMode !== "off"
-          ? noticeT("aiTraceActive")
-          : "";
+      const aiTraceNotice = traceRequested ? noticeT("aiTraceActive") : "";
       const resolvedDeckNotice = created.playerView?.deckMetadata
         ? noticeT("deckInfo", {
             own: created.playerView.deckMetadata.own.deckName,

@@ -13,7 +13,7 @@ import path from "node:path";
 import { createRuntimeCardsById, type CatalogCard } from "@netgrid/catalog";
 import {
   CARD_IMAGE_PACK_MANIFEST_FILE,
-  PRIVATE_CARD_IMAGE_PACK_PROFILES,
+  cardImagePackProfiles,
   type PrivateCardImagePackProfileId,
 } from "./packs";
 import {
@@ -356,25 +356,23 @@ export async function inventoryCardImageCollection(
   const collection = await store.readCollection(collectionId);
   const bindings = new Set(Object.keys(collection.bindings));
   const catalogPrintingIds = new Set(cards.map((card) => card.printingId));
-  const sets = Object.values(PRIVATE_CARD_IMAGE_PACK_PROFILES).map(
-    (profile) => {
-      const setCards = cards
-        .filter((card) => card.setId === profile.setId)
-        .sort((left, right) => left.printingId.localeCompare(right.printingId));
-      const missingPrintingIds = setCards
-        .filter((card) => !bindings.has(card.printingId))
-        .map((card) => card.printingId);
-      return {
-        profileId: profile.profileId,
-        displayName: profile.displayName,
-        setId: profile.setId,
-        total: setCards.length,
-        bound: setCards.length - missingPrintingIds.length,
-        missing: missingPrintingIds.length,
-        missingPrintingIds,
-      } satisfies CardImageSetInventory;
-    },
-  );
+  const sets = Object.values(cardImagePackProfiles(cards)).map((profile) => {
+    const setCards = cards
+      .filter((card) => card.setId === profile.setId)
+      .sort((left, right) => left.printingId.localeCompare(right.printingId));
+    const missingPrintingIds = setCards
+      .filter((card) => !bindings.has(card.printingId))
+      .map((card) => card.printingId);
+    return {
+      profileId: profile.profileId,
+      displayName: setCards[0]!.setName,
+      setId: profile.setId,
+      total: setCards.length,
+      bound: setCards.length - missingPrintingIds.length,
+      missing: missingPrintingIds.length,
+      missingPrintingIds,
+    } satisfies CardImageSetInventory;
+  });
   return {
     schemaVersion: "netgrid-card-image-collection-inventory-v1",
     collectionId,

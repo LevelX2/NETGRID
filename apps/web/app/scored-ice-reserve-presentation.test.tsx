@@ -19,6 +19,7 @@ import {
 } from "../../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
 import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
 import { publicIceReserveChanges } from "../../../packages/engine/src/game/events/public-ice-reserve-context";
+import { CorpSparePartBoard } from "../features/game-board/spare-part-board.fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
   choiceOptionPresentationLabel,
@@ -99,6 +100,28 @@ it.each(["de", "en", "fr"] as const)(
       );
       snapshots.push(state);
       if (mode !== "empty") {
+        for (const side of ["runner", "corp"] as const) {
+          const native = getPlayerView(state, side);
+          for (const view of [native, buildMatchPlayerOffer(native)]) {
+            const board = renderToStaticMarkup(
+              <IntlProvider
+                locale={locale}
+                messages={messages[locale]}
+                timeZone="UTC"
+              >
+                <CorpSparePartBoard view={view} />
+              </IntlProvider>,
+            );
+            expect(board).toContain(`data-host-card-id="${f.source}"`);
+            expect(board).not.toContain("special-zones");
+            const label = createTranslator({
+              locale,
+              messages: messages[locale],
+              namespace: "Board.hosted",
+            });
+            expect(board).toContain(label("spareParts", { count: 2 }));
+          }
+        }
         state = nextReserveTurn(state);
         snapshots.push(state);
         for (const view of [

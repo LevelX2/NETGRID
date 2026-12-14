@@ -29,7 +29,22 @@ test("image tasks preserve inputs and a running job across keyboard tab changes"
     if (path.endsWith("/inventory"))
       return route.fulfill({
         json: {
-          sets: [{ profileId: "classic", total: 54, bound: 0, missing: 54 }],
+          sets: [
+            {
+              profileId: "classic",
+              displayName: "Classic",
+              total: 54,
+              bound: 0,
+              missing: 54,
+            },
+            {
+              profileId: "future-set",
+              displayName: "Zukünftiges Set",
+              total: 1,
+              bound: 0,
+              missing: 1,
+            },
+          ],
         },
       });
     if (path.endsWith("/inbox"))
@@ -84,6 +99,12 @@ test("image tasks preserve inputs and a running job across keyboard tab changes"
   await packages.focus();
   await page.keyboard.press("ArrowRight");
   await expect(mapping).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Zukünftiges Set", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Proteus", exact: true }),
+  ).toHaveCount(0);
   await page
     .getByRole("tabpanel")
     .getByRole("combobox")
@@ -95,7 +116,7 @@ test("image tasks preserve inputs and a running job across keyboard tab changes"
     .getByRole("tabpanel")
     .getByRole("combobox")
     .first()
-    .selectOption("proteus");
+    .selectOption("future-set");
   await page
     .getByRole("tabpanel")
     .getByRole("combobox")
@@ -127,7 +148,7 @@ test("image tasks preserve inputs and a running job across keyboard tab changes"
   await build.click();
   await expect(
     page.getByRole("tabpanel").getByRole("combobox").first(),
-  ).toHaveValue("proteus");
+  ).toHaveValue("future-set");
   await expect(
     page.getByRole("tabpanel").getByRole("combobox").nth(2),
   ).toHaveValue("zip");
