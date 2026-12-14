@@ -16,6 +16,7 @@ import {
 } from "../../../packages/engine/src/test-fixtures/ice-reserve-fixture";
 import { accessNext } from "../../../packages/engine/src/test-fixtures/central-trash-tax";
 import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
+import { CorpSparePartBoard } from "../features/game-board/spare-part-board.fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
   actionButtonLabel,
@@ -104,6 +105,28 @@ it.each(["de", "en", "fr"] as const)(
           a.payload?.corpIceReserveAction === "prepare" &&
           a.payload.targetCardId === f.target,
       );
+      for (const side of ["runner", "corp"] as const) {
+        const native = getPlayerView(state, side);
+        for (const view of [native, buildMatchPlayerOffer(native)]) {
+          const board = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <CorpSparePartBoard view={view} />
+            </IntlProvider>,
+          );
+          expect(board).toContain(`data-host-card-id="${f.source}"`);
+          expect(board).not.toContain("special-zones");
+          const label = createTranslator({
+            locale,
+            messages: messages[locale],
+            namespace: "Board.hosted",
+          });
+          expect(board).toContain(label("spareParts", { count: 1 }));
+        }
+      }
       state = approachIceReserve(state);
       for (const v of [
         getPlayerView(state, "corp"),

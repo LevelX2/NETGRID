@@ -1838,6 +1838,8 @@
       "graceOver": "Grace period over"
     },
     "hosted": {
+      "sparePartsFor": "Spare parts for {host}",
+      "spareParts": "{count, plural, one {Spare part} other {Spare parts}}",
       "runnerHost": "Runner host",
       "ariaLabel": "Programs hosted on {host}",
       "badge": "Hosted"

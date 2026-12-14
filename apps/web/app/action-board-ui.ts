@@ -38,6 +38,7 @@ export {
   selectedTargetDisplayLabel,
   hostedOnDetailLabel,
   groupRunnerRigCards,
+  attachedSpareParts,
   runnerHostedCardsForHost,
   runnerRigMemorySummary,
   corpInstalledCardState,
@@ -122,6 +123,7 @@ export {
   hasInstallPayment,
 } from "./action-board/install";
 export {
+  type CardMenuLabel,
   boardCardActionLabel,
   contextualCardActionLabel,
   orderedCardContextActions,

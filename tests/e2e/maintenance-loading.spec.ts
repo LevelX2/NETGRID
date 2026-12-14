@@ -6,6 +6,10 @@ test.use({ locale: "de-DE" });
 test("maintenance loads on demand and reports status timeout without losing usable sections", async ({
   page,
 }, testInfo) => {
+  let releasePolicy!: () => void;
+  const policyReady = new Promise<void>((resolve) => {
+    releasePolicy = resolve;
+  });
   const requests: string[] = [];
   const fullMatchId = "match_0123456789abcdef0123456789abcdef";
   const pageErrors: string[] = [];
@@ -33,6 +37,10 @@ test("maintenance loads on demand and reports status timeout without losing usab
   // the operator's maintenance session or local runtime data.
   await page.route("**/api/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path === "/api/card-images/warmup") {
+      expect(route.request().method()).toBe("OPTIONS");
+      return route.fulfill({ status: 204 });
+    }
     requests.push(path);
     const prefix = "/api/storage/maintenance";
     if (path === `${prefix}/auth/session`) {
@@ -41,7 +49,7 @@ test("maintenance loads on demand and reports status timeout without losing usab
       await route.fulfill({
         json: { policy: { mode: "simple", source: "persisted" }, accounts: [] },
       });
-    } else if (path === `${prefix}/card-images/collection`) {
+    } else if (path === `${prefix}/card-images/inventory`) {
       await route.fulfill({
         json: {
           schemaVersion: "netgrid-card-image-collection-inventory-v1",
@@ -96,9 +104,11 @@ test("maintenance loads on demand and reports status timeout without losing usab
         },
       });
     } else if (path === `${prefix}/cleanup/policy`) {
+      await policyReady;
       await route.fulfill({
         json: {
-          enabled: false,
+          enabled: true,
+          intervalMinutes: 60,
           statuses: ["finished"],
           olderThanDays: 3,
           limit: 500,
@@ -237,6 +247,21 @@ test("maintenance loads on demand and reports status timeout without losing usab
   );
   expect(await topbar!.evaluate((element) => element.isConnected)).toBe(true);
   await page.getByRole("link", { name: "Status", exact: true }).click();
+  const cleanup = page.locator("summary").filter({ hasText: /^Cleanup$/ });
+  await cleanup.click();
+  const automatic = page.getByRole("checkbox", {
+    name: "Stündlich automatisch prüfen",
+  });
+  await expect
+    .poll(() => requests.some((path) => path.endsWith("/cleanup/policy")))
+    .toBe(true);
+  await expect(automatic).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Speichern", exact: true }),
+  ).toHaveCount(0);
+  releasePolicy();
+  await expect(automatic).toBeChecked();
+  await cleanup.click();
   await expect(page.getByText("75%", { exact: true })).toBeVisible();
   await expect(page.getByText("Unvollständig", { exact: true })).toBeVisible({
     timeout: 15_000,

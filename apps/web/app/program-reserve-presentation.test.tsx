@@ -18,7 +18,7 @@ import {
 } from "../../../packages/engine/src/test-fixtures/program-reserve-fixture";
 import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { SpecialZonesStrip } from "../features/game-board/SpecialZonesStrip";
+import { SparePartBoard } from "../features/game-board/spare-part-board.fixture";
 import {
   boardCardActionLabel,
   choiceOptionPresentationLabel,
@@ -107,16 +107,22 @@ it.each(["de", "en", "fr"] as const)(
                 messages={messages[locale]}
                 timeZone="UTC"
               >
-                <SpecialZonesStrip
+                <SparePartBoard
                   view={shown}
-                  cardDetailsById={{}}
-                  displayMode="text-card"
+                  selected={f.target}
                   compact={compact}
-                  onAction={() => {}}
                 />
               </IntlProvider>,
             );
-            expect(board).toContain("special-zones");
+            expect(board).not.toContain("special-zones");
+            expect(board).toContain(`data-host-card-id="${f.source}"`);
+            expect(board).toContain("runnerHostedCardConnector");
+            expect(board).toContain(
+              { de: "Ersatzteil", en: "Spare part", fr: "Pièce de rechange" }[
+                locale
+              ],
+            );
+            expect(board).toContain("card-action-button");
           }
         }
         if (mode === "return") {
