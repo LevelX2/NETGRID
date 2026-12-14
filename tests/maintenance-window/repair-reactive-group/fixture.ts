@@ -67,19 +67,34 @@ export function chooseValue(state: GameState, value: number | string) {
     );
   return choose(state, o.id);
 }
-export function fixture(ids: number[], iceDefinitionId = 446, city = false) {
+export function fixture(
+  ids: number[],
+  iceDefinitionId = 446,
+  city = false,
+  extraRunnerCards: number[] = [],
+) {
   let state = createGameAfterSetup({
     seed: "maintenance-repair-reactive",
     runnerDeck: {
       ...DEMO_DECKS.demo_runner_001,
       cards: [
         ...DEMO_DECKS.demo_runner_001.cards,
-        ...[...new Set([650, 651, 660, 676, 677, 678, 369, ...ids])].map(
-          (id) => ({
-            id,
-            quantity: 2,
-          }),
-        ),
+        ...[
+          ...new Set([
+            650,
+            651,
+            660,
+            676,
+            677,
+            678,
+            369,
+            ...ids,
+            ...extraRunnerCards,
+          ]),
+        ].map((id) => ({
+          id,
+          quantity: 2,
+        })),
       ],
     },
     corpDeck: {

@@ -1649,6 +1649,19 @@ Folgerisiken gelten weiterhin. Eine gequotete Zahlung-oder-ETR-Subroutine wird
 mit genau dieser Subroutine an die Engine-Breakerquote gebunden, damit eine
 billigere oder kostenlose Brechung in derselben Pfadberechnung erhalten bleibt.
 
+Nach der verbindlichen Moduswahl einer gedruckten Subroutine bleibt die
+Runner-Zahlung beim tatsächlichen Run-Root und Executor. In diesem Fenster
+existiert nur die gebundene `resolve_choice`-Aktion. Die Engine liefert deshalb
+die noch offenen Subroutinen des aktuellen Encounters zusätzlich in
+`subroutineModeQuote.encounterRemainingSubroutineIds`: nach bereits gebrochenen,
+aufgelösten und ignorierten Subroutinen sowie den aktuellen Trode-/Wartungsregeln.
+Ein leeres Array belegt ein leeres Restpaket; ein fehlendes Array belegt nichts.
+Der positive DTO-Vertrag bindet diese Fakten an Quelle, Run, Choice, Option und
+StateVersion. Der vorhandene Run-Risikodienst nutzt sie nach der Zahlung für
+seine Restpfadprüfung. Er erzeugt keine Ersatz-Fortsetzungsaktion. Native
+Owner-, Zahlungs-, Abbruch-, Replay- und Bindungsgegenfälle liegen im regulären
+AI-Paketpfad `runtime/printed-subroutine-payment.native.test.ts`.
+
 Die Quote zertifiziert `blockedOnlyByDamage` erst nach Prüfung aller bekannten
 Folge-Encounters. Der allgemeine Grund `harmful_unbroken_run_effect` genügt
 nicht: Eine Break-/Jack-out-Sperre ist kein bloßer Handpufferverstoß, und eine
@@ -8009,9 +8022,20 @@ regulären Pakettestlauf. Replay und StateHash sichern die ausgeführten Folgen.
 `runnerProgramPreservationQuote`. Die Engine führt den angebotenen Kopf und
 jede zulässige gegnerische Programmwahl auf isolierten Zuständen aus. Jede
 Folge enthält das neu abgeleitete gesamte Brett einschließlich Rig, Kapazität,
-relativen ICE und Zugriffspreisen. Der Run-Owner verwendet darauf den
-bestehenden bekannten Remote-Payoff-Dienst samt verbleibendem Pfad. Eine
-Zahlung, die einen anders erreichbar bleibenden bekannten Zielerfolg verliert,
+relativen ICE und Zugriffspreisen. `runAfter` erhält zusätzlich die tatsächliche
+Movement-Phase und Position nach dem abgeschlossenen Quell-ICE-Pass, den
+Zeitpunkt `run.jack_out_window` und die verbleibenden Run-Guthaben. Der Run-Owner verwendet diese
+nativen Fortsetzungsfakten ohne die veralteten Continue-Angebote des
+Ausgangszustands. Der bestehende Remote-Payoff-Dienst berücksichtigt dadurch
+auch die noch mögliche Rez-Gelegenheit für Access-Effekte bekannter Root-Karten
+und bewertet nur den verbleibenden Pfad; bereits bezahlte Subroutinen und verbrauchte Run-Guthaben
+werden nicht erneut angesetzt. Öffnet die Passage des gerade abgearbeiteten
+ICE einen verpflichtenden Fort-Pass-Preis für den Weiterlauf, quotiert die Engine
+auch dessen tatsächliche Zahlung. Nach gegnerischem Programmtrash führt sie
+den real angebotenen kostenlosen Pass mit leerem Restpacket auf dem isolierten
+Zustand aus. Neue Antwort- oder Privatgrenzen, ausstehende Post-Pass-Trash-Wahlen
+und fehlende bezahlbare Passangebote bleiben unvollständig; zukünftige
+Action-IDs werden nicht veröffentlicht. Eine Zahlung, die einen anders erreichbar bleibenden bekannten Zielerfolg verliert,
 ist unzulässig; bleibt derselbe Erfolg erhalten, darf der Programmschutz
 Vorrang vor einem verlustreichen Verzicht erhalten. Die normale vollständige
 Begegnungskostenbewertung und die gebundene Runreserve bleiben maßgeblich;

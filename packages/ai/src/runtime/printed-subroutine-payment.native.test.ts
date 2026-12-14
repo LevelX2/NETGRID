@@ -1,20 +1,18 @@
 import { afterEach, expect, it } from "vitest";
-import {
-  chooseCorpAction,
-  chooseRunnerAction,
-} from "../../../packages/ai/src/index";
-import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
+import { chooseCorpAction, chooseRunnerAction } from "../index";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { currentEncounterCompleteSubroutineIndexes } from "./current-encounter";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
-} from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+} from "../plans/resident-plan-portfolio-memory";
 import {
   getLegalActions,
   getPlayerView,
   hashState,
   replayEvents,
-} from "../../../packages/engine/src/index";
-import type { GameState, Side } from "../../../packages/shared/src/index";
+} from "@netgrid/engine";
+import type { AiDecisionInput, GameState, Side } from "@netgrid/shared";
 import {
   apply,
   encounter,
@@ -22,10 +20,10 @@ import {
   prepareNativeRunnerRun,
   offer,
   choose,
-} from "./fixture";
+} from "../../../../tests/maintenance-window/modal-ice/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
-export function nativeInput(state: GameState, side: Side) {
+function nativeInput(state: GameState, side: Side) {
   const counts = new Map<number, number>();
   for (const instance of Object.values(state.cardInstances).filter(
     (instance) => instance.owner === side,
@@ -187,6 +185,14 @@ it.each([
       state = choose(before, mode),
       input = nativeInput(state, "runner"),
       previous = residentPlanPortfolioSnapshot(input)!;
+    expect(input.legalActions.map((action) => action.type)).toEqual([
+      "resolve_choice",
+    ]);
+    expect(
+      input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!
+        .encounterRemainingSubroutineIds,
+    ).toEqual([]);
+    expect(currentEncounterCompleteSubroutineIndexes(input)).toEqual(new Set());
     const d = chooseRunnerAction(input);
     expect(d.fallbackUsed).toBe(false);
     expect(d.timeoutUsed).toBe(false);
@@ -217,6 +223,102 @@ it.each([
     expect(hashState(replay.state)).toBe(hashState(after));
   },
 );
+const paymentMutations: [string, (input: AiDecisionInput) => void][] = [
+  [
+    "missing remaining packet",
+    (input) => {
+      delete input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!
+        .encounterRemainingSubroutineIds;
+    },
+  ],
+  [
+    "foreign remaining subroutine",
+    (input) => {
+      input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!.encounterRemainingSubroutineIds =
+        ["foreign"];
+    },
+  ],
+  [
+    "stale quote",
+    (input) => {
+      input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!
+        .stateVersion++;
+    },
+  ],
+  [
+    "foreign run",
+    (input) => {
+      input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!.runId++;
+    },
+  ],
+  [
+    "foreign source",
+    (input) => {
+      input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!.sourceCardInstanceId =
+        "foreign";
+    },
+  ],
+  [
+    "stale action",
+    (input) => {
+      input.legalActions[0]!.expiresAtStateVersion++;
+    },
+  ],
+];
+it.each(paymentMutations)(
+  "rejects a committed payment's %s instead of assuming no remaining encounter",
+  (_, mutate) => {
+    const state = choose(openModes(encounter(659, 5).state), "normal");
+    const input = nativeInput(state, "runner");
+    expect(currentEncounterCompleteSubroutineIndexes(input)).toEqual(new Set());
+    mutate(input);
+    expect(() => currentEncounterCompleteSubroutineIndexes(input)).toThrow(
+      expect.objectContaining({ name: "PlanResolutionFailure" }),
+    );
+  },
+);
+it("keeps Encoder's still-open subroutine after Iris payment and rejects a duplicate of that valid ID", () => {
+  const before = openModes(encounter(659, 5, { encoder: true }).state);
+  let state = choose(before, "normal");
+  const input = nativeInput(state, "runner");
+  const packet =
+    input.playerView.run!.encounteredIce!.effectiveRunQuote!.subroutines;
+  expect(packet.map((subroutine) => subroutine.type)).toEqual([
+    "choose_mode",
+    "end_the_run",
+  ]);
+  const remainingId = packet[1]!.id;
+  expect(
+    input.playerView.pendingChoice!.options[0]!.subroutineModeQuote!
+      .encounterRemainingSubroutineIds,
+  ).toEqual([remainingId]);
+  expect(currentEncounterCompleteSubroutineIndexes(input)).toEqual(
+    new Set([1]),
+  );
+  const duplicate = structuredClone(input);
+  duplicate.playerView.pendingChoice!.options[0]!.subroutineModeQuote!.encounterRemainingSubroutineIds =
+    [remainingId, remainingId];
+  expect(() => currentEncounterCompleteSubroutineIndexes(duplicate)).toThrow(
+    expect.objectContaining({ code: "window_origin_missing" }),
+  );
+  state = choose(state, "pay");
+  expect(state.runner.credits).toBe(4);
+  const continuing = offer(
+    state,
+    "runner",
+    "continue_run",
+    (action) => action.payload?.encounterContinue === true,
+  );
+  expect(continuing.encounterRemainingSubroutineIds).toEqual([remainingId]);
+  state = apply(state, continuing);
+  expect(state.run).toBeUndefined();
+  const replay = replayEvents(
+    before,
+    state.eventLog.slice(before.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(state));
+});
 it("the actual Runner root uses Phantom at Argus' trace start under Crash Space", () => {
   const f = actualRunnerModeWindow(658, 8, { crash: true, transmitter: true });
   const before = f.state,

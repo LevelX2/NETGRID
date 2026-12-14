@@ -85,14 +85,19 @@ describe("Manhunt execution refinement exact decision checkpoints", () => {
     expectFundedStaging(result);
   });
 
-  it("draws toward missing R&D defense when City Surveillance has no legal punish route", () => {
+  it("draws toward missing R&D defense with a free HQ slot when City Surveillance has no legal punish route", () => {
     const unfundedEngine = mutateFixture(cp04Json, (current) => {
       current.engine.testOnlyGameState.corp.credits = 0;
       restoreCorpScoredAgendaToRd(current);
       // Keep this counterprobe about missing score material. The source
-      // checkpoint starts over HQ capacity, which would otherwise make the
-      // only legal hand-management route an overflow-credit conversion.
+      // checkpoint starts over HQ capacity. Reserve a slot for the requested
+      // draw too: at full HQ it would overflow while even a free-to-rez ICE
+      // cannot pay the four-credit R&D placement in this turn.
       moveFirstCorpCardToArchives(current, URBAN_RENEWAL);
+      moveFirstCorpCardToArchives(current, CLOSED_ACCOUNTS);
+      expect(current.engine.testOnlyGameState.corp.hq).toHaveLength(
+        current.engine.testOnlyGameState.corp.maxHandSize - 1,
+      );
       current.expectation = {
         acceptableActions: [{ type: "draw_card" }],
         planExecution: {

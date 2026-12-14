@@ -31,6 +31,7 @@ const allowed = new Set([
   "costs",
   "subroutine",
   "runnerCanPay",
+  "encounterRemainingSubroutineIds",
   "fixedTagsOnAutomaticSuccess",
   "runnerHasTraceStartFailureResponse",
   "outcomeQuote",
@@ -77,6 +78,13 @@ export function sanitizeSubroutineModeQuote(value: unknown): Quote | undefined {
       "end_the_run_unless_runner_pays",
     ].includes(effect.type) ||
     (q.runnerCanPay !== undefined && typeof q.runnerCanPay !== "boolean") ||
+    (q.encounterRemainingSubroutineIds !== undefined &&
+      (!Array.isArray(q.encounterRemainingSubroutineIds) ||
+        q.encounterRemainingSubroutineIds.some(
+          (id) => typeof id !== "string" || id.length === 0,
+        ) ||
+        new Set(q.encounterRemainingSubroutineIds).size !==
+          q.encounterRemainingSubroutineIds.length)) ||
     (q.fixedTagsOnAutomaticSuccess !== undefined &&
       (!natural(q.fixedTagsOnAutomaticSuccess) ||
         q.fixedTagsOnAutomaticSuccess === 0)) ||
@@ -129,6 +137,13 @@ export function sanitizeSubroutineModeQuote(value: unknown): Quote | undefined {
     ...(outcomeQuote ? { outcomeQuote } : {}),
     ...(typeof q.runnerCanPay === "boolean"
       ? { runnerCanPay: q.runnerCanPay }
+      : {}),
+    ...(Array.isArray(q.encounterRemainingSubroutineIds)
+      ? {
+          encounterRemainingSubroutineIds: [
+            ...q.encounterRemainingSubroutineIds,
+          ] as string[],
+        }
       : {}),
     ...(typeof q.fixedTagsOnAutomaticSuccess === "number"
       ? { fixedTagsOnAutomaticSuccess: q.fixedTagsOnAutomaticSuccess }
@@ -253,6 +268,7 @@ export function printedSubroutineChoiceFacts(
         const mode = modes.find((mode) => mode.id === option.id);
         return (
           !mode ||
+          quote.encounterRemainingSubroutineIds !== undefined ||
           option.value !== option.id ||
           option.selectable === false ||
           !quote.outcomeQuote ||
@@ -307,6 +323,18 @@ export function printedSubroutineChoiceFacts(
       !natural(q.subroutine.amount) ||
       q.subroutine.amount === 0 ||
       typeof q.runnerCanPay !== "boolean" ||
+      !Array.isArray(q.encounterRemainingSubroutineIds) ||
+      !source!.ice.effectiveRunQuote ||
+      !run!.encounteredIce?.effectiveRunQuote ||
+      q.encounterRemainingSubroutineIds.some(
+        (id) =>
+          !source!.ice.effectiveRunQuote!.subroutines.some(
+            (subroutine) => subroutine.id === id,
+          ) ||
+          !run!.encounteredIce!.effectiveRunQuote!.subroutines.some(
+            (subroutine) => subroutine.id === id,
+          ),
+      ) ||
       (options[0]!.option.selectable !== false) !== q.runnerCanPay ||
       options[0]!.option.metadata?.creditCost !== q.subroutine.amount ||
       printed?.type !== "choose_mode" ||
