@@ -160,12 +160,8 @@ function createGameAfterSetup(
 ) {
   return createEngineGameAfterSetup({
     ...config,
-    ...(config.runnerDeck || config.runnerDeckId
-      ? {}
-      : { runnerDeck: DEMO_DECKS.demo_runner_001 }),
-    ...(config.corpDeck || config.corpDeckId
-      ? {}
-      : { corpDeck: DEMO_DECKS.demo_corp_001 }),
+    runnerDeck: config.runnerDeck ?? DEMO_DECKS.demo_runner_001,
+    corpDeck: config.corpDeck ?? DEMO_DECKS.demo_corp_001,
   });
 }
 
@@ -13337,8 +13333,8 @@ describe("MVP 0.2 multiplayer service", () => {
       createGameAfterSetup({
         matchId: created.matchId,
         seed: "rd-upgrade-trash-redaction-engine",
-        runnerDeckId: "demo_runner_004",
-        corpDeckId: "demo_corp_004",
+        runnerDeck: DEMO_DECKS.demo_runner_004,
+        corpDeck: DEMO_DECKS.demo_corp_004,
       }),
     );
     gameState.runner.credits = 10;
@@ -17200,8 +17196,8 @@ async function joinedV112ArchivesMatch(seed: string) {
     createGameAfterSetup({
       matchId: created.matchId,
       seed,
-      runnerDeckId: "demo_runner_008",
-      corpDeckId: "demo_corp_008",
+      runnerDeck: DEMO_DECKS.demo_runner_008,
+      corpDeck: DEMO_DECKS.demo_corp_008,
       agendaPointsToWin: 7,
     }),
   );
@@ -17278,7 +17274,7 @@ async function joinedOffSiteBackupsMatch(seed: string) {
   let gameState = createGameAfterSetup({
     matchId: created.matchId,
     seed,
-    runnerDeckId: "demo_runner_008",
+    runnerDeck: DEMO_DECKS.demo_runner_008,
     corpDeck,
     agendaPointsToWin: 7,
   });

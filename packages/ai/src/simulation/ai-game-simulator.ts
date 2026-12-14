@@ -301,10 +301,8 @@ export function createAiGameSimulator(
         : {}),
       seed,
       agendaPointsToWin: config.agendaPointsToWin ?? 7,
-      ...(config.runnerDeckId ? { runnerDeckId: config.runnerDeckId } : {}),
-      ...(config.corpDeckId ? { corpDeckId: config.corpDeckId } : {}),
-      ...(config.runnerDeck ? { runnerDeck: config.runnerDeck } : {}),
-      ...(config.corpDeck ? { corpDeck: config.corpDeck } : {}),
+      runnerDeck: runnerDeckDefinition,
+      corpDeck: corpDeckDefinition,
       ...(config.runnerDeckMetadata
         ? { runnerDeckMetadata: config.runnerDeckMetadata }
         : {}),

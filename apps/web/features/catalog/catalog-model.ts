@@ -30,7 +30,6 @@ export const CATALOG_TYPE_FILTER_GROUPS = [
 }[];
 
 export type CatalogTypeFilterState = Record<CatalogTypeFilterKey, boolean>;
-export type CatalogSetFilterKey = "all" | "original" | "test" | "other";
 export type CatalogProductSetKey = string;
 export type CatalogProductSetSelection = Record<string, boolean>;
 export function allCatalogProductSets(): CatalogProductSetSelection {
@@ -198,8 +197,6 @@ const CATALOG_RARITY_LABELS_DE: Record<
   vital: "Vital",
 };
 
-const ORIGINAL_SET_PREFIXES = ["onr-", "originalset-"];
-const TEST_SET_PREFIXES = ["mvp-", "testset-", "v"];
 const CATALOG_SET_LABELS: Record<string, string> = {
   "originalset-v1": "Original Version 1",
   "onr-v1-limited-private-local": "Original Version 1",
@@ -297,46 +294,6 @@ export function summarizeCatalogStatuses(
     for (const key of CATALOG_STATUS_FILTER_KEYS) {
       if (card.statuses[key]) counts[key] = (counts[key] ?? 0) + 1;
     }
-  }
-  return counts;
-}
-
-export function catalogSetKeyForCard(
-  card: CatalogCardForSetFilter,
-): Exclude<CatalogSetFilterKey, "all"> {
-  const setId = card.setId.toLowerCase();
-  if (ORIGINAL_SET_PREFIXES.some((prefix) => setId.startsWith(prefix)))
-    return "original";
-  if (TEST_SET_PREFIXES.some((prefix) => setId.startsWith(prefix)))
-    return "test";
-  return "other";
-}
-
-export function catalogCardMatchesSetFilter(
-  card: CatalogCardForSetFilter,
-  filter: CatalogSetFilterKey,
-): boolean {
-  return filter === "all" || catalogSetKeyForCard(card) === filter;
-}
-
-export function filterCatalogCardsBySet<T extends CatalogCardForSetFilter>(
-  cards: T[],
-  filter: CatalogSetFilterKey,
-): T[] {
-  return cards.filter((card) => catalogCardMatchesSetFilter(card, filter));
-}
-
-export function summarizeCatalogSetFilters(
-  cards: CatalogCardForSetFilter[],
-): Record<CatalogSetFilterKey, number> {
-  const counts: Record<CatalogSetFilterKey, number> = {
-    all: cards.length,
-    original: 0,
-    test: 0,
-    other: 0,
-  };
-  for (const card of cards) {
-    counts[catalogSetKeyForCard(card)] += 1;
   }
   return counts;
 }
