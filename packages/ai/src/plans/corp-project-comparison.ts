@@ -1,6 +1,12 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
+import type { CorpScoreProjectSignal } from "./corp-score-contracts";
+import {
+  evaluateAgendaWindow,
+  readCorpAgendaRisk,
+  type CorpAgendaRisk,
+} from "./corp-project-risk";
 import type { CorpFundingOrder } from "./corp-funding-orders";
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import {
@@ -8,7 +14,12 @@ import {
   type TurnRemainderSearchResult,
 } from "./turn-remainder-search";
 
-export type CorpProjectMode = "reference" | "finance" | "install" | "budget";
+export type CorpProjectMode =
+  | "reference"
+  | "finance"
+  | "install"
+  | "budget"
+  | "risk";
 export type CorpProjectTrial = {
   index: number;
   version: number;
@@ -32,7 +43,10 @@ export type CorpProjectFacts = Readonly<{
   timing: NonNullable<ReturnType<typeof readCorpAgendaInstallTiming>> | null;
 }>;
 
-export function evaluateCorpProjects(f: CorpProjectFacts) {
+export function evaluateCorpProjects(
+  f: CorpProjectFacts,
+  risk?: CorpAgendaRisk,
+) {
   const { timing: t, clicks, credits, gain, funding, target } = f;
   if (
     Object.keys(f).length !== 11 ||
@@ -83,7 +97,9 @@ export function evaluateCorpProjects(f: CorpProjectFacts) {
     install,
     reason,
   });
+  if (risk && !t) throw Error("corp_project:unexpected_risk");
   if (t) {
+    const window = risk && evaluateAgendaWindow(risk);
     const requiredNow = Math.max(
       0,
       t.advancementRequirement - t.nextCorpTurnFlexibleClicks,
@@ -93,7 +109,7 @@ export function evaluateCorpProjects(f: CorpProjectFacts) {
       t.maximumCurrentTurnAdvances >= requiredNow &&
       afterFunding < requiredNow
     )
-      return values(0, 1, "last_install_window");
+      return window ?? values(0, 1, "last_install_window");
   }
   if (funding === "remaining_capacity") return values(0, 1, "residual_click");
   if (funding === "liquidity" && target !== null) {
@@ -115,6 +131,7 @@ export function compareCorpProjects(
   search: TurnRemainderSearchResult,
   heads: readonly TurnPlanningHeadCandidate[],
   funding: ReadonlyMap<string, CorpFundingOrder>,
+  projects: readonly CorpScoreProjectSignal[],
 ) {
   const v = input.playerView;
   if (
@@ -124,7 +141,7 @@ export function compareCorpProjects(
     input.side !== "corp" ||
     v.pendingChoice ||
     v.timingPoint !== "corp_action.main" ||
-    !["finance", "install", "budget", "reference"].includes(trial.mode)
+    !["finance", "install", "budget", "risk", "reference"].includes(trial.mode)
   )
     throw Error("corp_project:binding");
   const base = search.lines.find((l) => l.lineId === search.selectedLineId);
@@ -217,7 +234,14 @@ export function compareCorpProjects(
     installation: install.agenda ? "agenda" : "defense",
     timing,
   };
-  const values = trial.mode === "budget" ? evaluateCorpProjects(facts) : null;
+  const risk =
+    trial.mode === "risk" && install.agenda
+      ? readCorpAgendaRisk(input, install.a, projects)
+      : undefined;
+  const values =
+    trial.mode === "budget" || trial.mode === "risk"
+      ? evaluateCorpProjects(facts, risk)
+      : null;
   let purpose = first.kind;
   if (trial.mode === "finance" || trial.mode === "install")
     purpose = trial.mode;
@@ -231,6 +255,7 @@ export function compareCorpProjects(
       version: trial.version,
       mode: trial.mode,
       facts,
+      ...(risk ? { risk } : {}),
       values,
       finance: finance.link,
       install: install.link,
