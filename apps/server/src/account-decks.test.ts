@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
 import { AccountSessionService, SqliteAccountStorage } from "./account-session";
 import {
   AccountDeckService,
@@ -16,10 +17,23 @@ afterEach(async () => {
 });
 
 describe("AccountDeckService", () => {
-  it("publishes only curated standards and snapshots all of them as valid immutable decks", () => {
-    const service = new AccountDeckService(new InMemoryAccountDeckStorage());
-    const standards = service.listStandards();
+  // These cases only read curated standards; account mutations below use their
+  // own services. Enumerate the source catalog so omitted decks cannot escape.
+  const standardService = new AccountDeckService(
+    new InMemoryAccountDeckStorage(),
+  );
+  const activeStandards = standardDeckCatalogData.decks
+    .filter((deck) => deck.status === "active")
+    .map(({ standardDeckId, side }) => ({ standardDeckId, side }));
+
+  it("publishes every active curated standard once with its matching guide", () => {
+    const standards = standardService.listStandards();
     expect(standards.length).toBeGreaterThan(40);
+    const publishedIds = standards.map((deck) => deck.standardDeckId);
+    expect(new Set(publishedIds).size).toBe(publishedIds.length);
+    expect([...publishedIds].sort()).toEqual(
+      activeStandards.map((deck) => deck.standardDeckId).sort(),
+    );
     expect(standards.map((deck) => deck.name)).toEqual(
       standards
         .map((deck) => deck.name)
@@ -39,21 +53,27 @@ describe("AccountDeckService", () => {
           deck.guide?.standardDeckId === deck.standardDeckId,
       ),
     ).toBe(true);
-    for (const standard of standards) {
-      const snapshot = service.standardSnapshot(standard.standardDeckId);
+  });
+
+  it.each(activeStandards)(
+    "creates a valid, stable immutable snapshot for $standardDeckId",
+    (standard) => {
+      const snapshot = standardService.standardSnapshot(
+        standard.standardDeckId,
+      );
       expect(snapshot).toMatchObject({
         immutable: true,
         side: standard.side,
         validation: { ok: true },
       });
-      expect(service.standardSnapshot(standard.standardDeckId).deckHash).toBe(
-        snapshot.deckHash,
-      );
+      expect(
+        standardService.standardSnapshot(standard.standardDeckId).deckHash,
+      ).toBe(snapshot.deckHash);
       expect(JSON.stringify(snapshot)).not.toMatch(
         /internal_ai|test_fixture|retire|ownerAccountId|cloudDeckId|guideStatus|deckIdea/,
       );
-    }
-  });
+    },
+  );
 
   it("keeps standards and snapshots available when guides are missing or damaged", () => {
     const storage = new InMemoryAccountDeckStorage();
