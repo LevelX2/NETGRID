@@ -67,8 +67,10 @@ ergibt eine Stellung mit zwei technischen Paaren und keine frei
 beeinflussbare Zuteilung. In 2e durfte die deterministische Regel erstmals
 [in einer konstruierten Stellung die Reihenfolge ändern](corp-strategy-analysis.md#reihenfolge-bei-zwei-fälligen-aufträgen).
 Beide Schutzaufträge blieben finanzierbar. Der reguläre Spielbetrieb
-verwendet weiterhin die bisherige Planwahl. Vor 9–40 ist eine natürliche
-Gelegenheit mit strategisch verschiedenen Folgen erforderlich.
+verwendet weiterhin die bisherige Planwahl. Im nächsten Versuch entstanden
+[echte Wahlmöglichkeiten zwischen Finanzierung und Einbau](corp-strategy-analysis.md#finanzierung-oder-einbau)
+in fünf Partien. Die Frage nach der freien Verteilung einer einzigen
+ICE-Kopie auf Zentrale und Wertungsfort bleibt offen.
 Die 160 reservierten Starts bleiben unbenutzt.
 
 Geplante Stichprobengrößen und Erfolgsschwellen sind Vorschläge für diesen
@@ -764,23 +766,60 @@ P3 oder dringender ein. Damit erreicht dieser Fall die gewöhnliche
 P4-Abwägung nicht. Eine größere Serie desselben Vergleichs löst
 das Problem nicht. Die 32 weiteren Pilotstarts und 2f bleiben offen.
 
+**Folgeversuch auf `f15039238`.** Der [Vergleich von Finanzierung
+und Einbau](corp-strategy-analysis.md#finanzierung-oder-einbau) ist
+eine eigene Fragestellung. Die 15 gleichrangigen Fenster stammen aus fünf
+Partien. Am ersten geeigneten Index je Partie unterscheiden sich die
+beiden Wege dreimal vor der ersten Runner-Antwort. Die bisherige Frage
+Z gegen W aus [4a](#4a-die-entscheidung-eingrenzen) bleibt gesondert.
+
+Im privaten Simulator bindet `corpProjectTrial` ein Hauptfenster über
+Aktionsindex, Entscheidungskennung und Zustandsversion. Er verlangt
+`corpStrategyCapture` und schließt den Versuch zur ICE-Reihenfolge aus.
+Der [Planvergleich](../../../packages/ai/src/plans/corp-project-comparison.ts)
+verlangt zwei Linien derselben Priorität P4 oder P6. Sie müssen dieselben
+Pflichten erfüllen und dürfen keine verletzen. Geschützte Fortsetzungen,
+bereits festgelegte Schritte und Zufallsauswahlen scheiden aus. `reference` behält die Ausgangsentscheidung.
+`finance` und `install` prüfen jeweils den vorliegenden Weg des genannten
+Zwecks. `budget` wählt anhand der vorab festgelegten Bewertung. Die
+[Erfassung](../../../packages/ai/src/simulation/corp-strategy-recorder.ts)
+prüft die Ausführung gegen Plan, Schritt, Bedarf und Aktion.
+
+`corp-project-budget-v1` erhält Kosten, Zeitfenster, aktuelles Guthaben,
+Zweck und garantierten Nettozufluss. Die zwei Werte sind null oder eins.
+Ein Agendaeinbau hat Vorrang, wenn der Geldklick die letzte rechnerische
+Chance zur Wertung bis zum Ende des nächsten eigenen Zugs kostet.
+Ein reiner Restklick tritt zurück. Bei allgemeiner Liquidität dient der
+heutige Ertrag pro Klick als Vergleichsgröße für die Entfernung vom
+Ziel. Daraus entsteht keine Zusage künftiger Einnahmen. Bei sonstigem
+gesicherten Zufluss bevorzugt die Regel Geld. Gleichstand belässt die
+Referenz. Fehlende Pflichtdaten brechen den Versuch ab.
+
+**Entscheidung.** Der Vergleich ist technisch belegt. Der Versuch
+rechtfertigt keine Umstellung der regulären KI. In 4/5 übersieht die
+Fristregel zwei gefährdete Agenden. Die Zahl unabhängiger Ausgangspartien
+reicht für 2f noch nicht. Die 32 weiteren Starts bleiben für eine
+vorab definierte Messung verfügbar. Die Grenze von zehn unabhängigen
+Partien aus mindestens zwei Familien gilt für 2f.
+
 **Nächste Schritte.**
 
-1. In den bereits erfassten Hauptfenstern die Alternativen zwischen
-   Finanzierung, Einbau und Entwicklung **vor** der ersten Festlegung
-   zählen. Einen identischen Endzustand bis zur nächsten Reaktion des
-   Runners als bloße Umordnung kennzeichnen. Fälle mit höherer Pflicht,
-   unklaren Kosten oder bestehender Bindung getrennt ausweisen.
-2. Für den häufigsten offenen Konflikt beide vollständigen Folgen mit
-   dem verbleibenden Budget und dem nächsten erreichbaren Ziel prüfen.
-   Ein früherer Punkt, ein anderer angreifbarer Ort oder eine zusätzliche
-   Runner-Reaktion sind entscheidungsrelevant. Zwei vertauschte Exemplare
-   derselben Karte allein genügen nicht.
-3. Nur bei belegtem Unterschied die Bewertung im Simulator auf diese
-   Wahl anwenden und die Ausführung gegen die Referenz verfolgen.
-   Vor 9–40 die Messung festlegen. Zehn unabhängige freie Gelegenheiten
-   aus mindestens zwei Familien bleiben die Voraussetzung für 2f.
-   Bei zu geringer Reichweite die Fragestellung neu wählen.
+1. Am Beispiel 4/5 die vorhandenen Schutzinformationen, das verbleibende
+   Risiko in HQ und den tatsächlichen Zeitdruck gemeinsam auswerten.
+   Die Prognose darf nur vorab verfügbare Merkmale verwenden.
+2. Eine geschützte Agenda mit echter Frist als Gegenprobe verwenden.
+   Prüfen, wann die Installation tatsächlich Vorrang verdient.
+3. Der Bewertung die fehlenden Angaben über Schutz, verbleibende
+   Agenden und Zeitdruck aus den vorhandenen Angeboten zugänglich machen.
+   Fehlende Schutzprognosen ausdrücklich als unbekannt ausweisen.
+4. Auf denselben fünf Ausgangspartien die bisherige Regel und die neue
+   Fassung bis zum Ende vergleichen. Den ersten Vergleich je Partie
+   getrennt von den weiteren Zeitpunkten auswerten.
+5. Vor 9–40 die eigene Messfrage, das Zählverfahren und die Regel
+   festschreiben. Die ursprüngliche Z/W-Messung getrennt führen.
+   Nach technischer Abnahme die vier vorgesehenen Achtergruppen ohne
+   Auswechseln der Starts prüfen. Weitere Verläufe derselben Partie und
+   Trainingsdaten nicht als unabhängige Bestätigung verwenden.
 
 **Vor einem Eingriff.** Jede Größe nur einmal berücksichtigen. Wenn
 Informationen fehlen, die Projektion am Ursprung ergänzen und für alle
@@ -1080,6 +1119,10 @@ aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
+- **Finanzierung oder Einbau in 2e** im Hauptcheckout unter
+  `data/local/learned-evaluation/phase-2e-corp-vorhaben-20261214/Stand.md`
+  mit `Versuchsplan.md`, `agenda-fenster.json`, `ergebnis.json` und dem lokalen Bericht
+  `docs/Berichte/2026-12-14_NETGRID-Lernende-Corporation-Vorhaben.html`.
 - **Zeit und Reihenfolge in 2e** im Hauptcheckout unter
   `data/local/learned-evaluation/phase-2e-corp-reihenfolge-20261214/Stand.md`
   mit `Versuchsplan.md`, `paar.json`, `ergebnis.json` und dem lokalen Bericht
