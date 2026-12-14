@@ -71,6 +71,53 @@ function run(mode: CorpProjectMode, index = 5) {
 }
 
 describe("one Corp project decision before commitment", () => {
+  it("binds the last protected opening to the offered agenda, reserve and ICE", () => {
+    const opening = "902072346fbd6d69cb01994cbf67365f";
+    const config = {
+      ...setup,
+      seed: opening,
+      simulationRngSeed: opening + ":sim-rng",
+      deckSnapshots: {
+        corp: deck("standard_corp_ivory_bastion"),
+        runner: deck("standard_runner_bit_denial_lock"),
+      },
+    };
+    const batches: CorpStrategyBatch[] = [];
+    const ordinary = simulateAiGame(config);
+    const game = simulateAiGame({
+      ...config,
+      corpStrategyCapture: (b) => batches.push(b),
+      corpProjectTrial: { mode: "progress", actionIndex: 3 },
+    });
+    expect(game.errors).toEqual([]);
+    expect(game.replayOk && ordinary.replayOk).toBe(true);
+    expect(game.actionSequence.slice(0, 3)).toEqual(
+      ordinary.actionSequence.slice(0, 3),
+    );
+    const trials = batches[0]!.windows.flatMap(
+      (w) => w.domain?.search.projectTrial ?? [],
+    );
+    expect(trials).toHaveLength(1);
+    expect(trials[0]).toMatchObject({
+      reference: "finance",
+      selected: "install",
+      values: { reason: "last_protected_window" },
+      progress: {
+        protectedWindow: {
+          reservedCredits: 4,
+          creditsAfterDefense: 4,
+          clicksAfterDefense: 2,
+          advancesRequired: 4,
+          guaranteedNext: 3,
+        },
+      },
+    });
+    expect(
+      batches[0]!.study.agendaWindows.find((w) => w.actionIndex === 3)
+        ?.actionId,
+    ).toBe(trials[0]!.install.action);
+  });
+
   it("selects the agenda at its last window, preserving prefix, route and later free play", () => {
     const ordinary = simulateAiGame(setup);
     const control = run("reference");
@@ -78,6 +125,8 @@ describe("one Corp project decision before commitment", () => {
     const install = run("install");
     const test = run("budget");
     const risk = run("risk");
+    const progress = run("progress");
+    expect(progress.game.actionSequence).toEqual(risk.game.actionSequence);
     expect(risk.trial.risk).toMatchObject({
       pressure: false,
       protection: "exposed",

@@ -1,6 +1,13 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
+import type { CorpDefenseSignal } from "./corp-defense-contracts";
+import {
+  readCorpProjectProgress,
+  evaluateCorpProgress,
+  type CorpProjectFacts,
+  type CorpProjectProgress,
+} from "./corp-project-progress";
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
 import {
   evaluateAgendaWindow,
@@ -19,7 +26,8 @@ export type CorpProjectMode =
   | "finance"
   | "install"
   | "budget"
-  | "risk";
+  | "risk"
+  | "progress";
 export type CorpProjectTrial = {
   index: number;
   version: number;
@@ -27,25 +35,12 @@ export type CorpProjectTrial = {
   mode: CorpProjectMode;
 };
 
-// Only the two purposes and facts known before binding enter the rule.
-// No candidate, action, selected order, deck identifier or realized outcome.
-export type CorpProjectFacts = Readonly<{
-  schema: "corp-project-budget-v1";
-  clicks: number;
-  credits: number;
-  funding: CorpFundingOrder["kind"];
-  gain: number;
-  target: number | null;
-  fundingClicks: number;
-  installClicks: number;
-  installCredits: number;
-  installation: "agenda" | "defense";
-  timing: NonNullable<ReturnType<typeof readCorpAgendaInstallTiming>> | null;
-}>;
+export type { CorpProjectFacts } from "./corp-project-progress";
 
 export function evaluateCorpProjects(
   f: CorpProjectFacts,
   risk?: CorpAgendaRisk,
+  progress?: CorpProjectProgress,
 ) {
   const { timing: t, clicks, credits, gain, funding, target } = f;
   if (
@@ -97,9 +92,13 @@ export function evaluateCorpProjects(
     install,
     reason,
   });
+  if (progress && t && !risk) throw Error("corp_project:missing_risk");
+  const extra = progress && evaluateCorpProgress(f, progress);
   if (risk && !t) throw Error("corp_project:unexpected_risk");
   if (t) {
     const window = risk && evaluateAgendaWindow(risk);
+    if (progress && (risk?.protection === "unknown" || risk?.pressure === null))
+      return values(0, 0, "unknown_window");
     const requiredNow = Math.max(
       0,
       t.advancementRequirement - t.nextCorpTurnFlexibleClicks,
@@ -111,6 +110,7 @@ export function evaluateCorpProjects(
     )
       return window ?? values(0, 1, "last_install_window");
   }
+  if (extra) return extra;
   if (funding === "remaining_capacity") return values(0, 1, "residual_click");
   if (funding === "liquidity" && target !== null) {
     // Sensitivity benchmark, never a quote for a second transaction.
@@ -132,6 +132,7 @@ export function compareCorpProjects(
   heads: readonly TurnPlanningHeadCandidate[],
   funding: ReadonlyMap<string, CorpFundingOrder>,
   projects: readonly CorpScoreProjectSignal[],
+  defenses: readonly CorpDefenseSignal[],
 ) {
   const v = input.playerView;
   if (
@@ -141,7 +142,9 @@ export function compareCorpProjects(
     input.side !== "corp" ||
     v.pendingChoice ||
     v.timingPoint !== "corp_action.main" ||
-    !["finance", "install", "budget", "risk", "reference"].includes(trial.mode)
+    !["finance", "install", "budget", "risk", "progress", "reference"].includes(
+      trial.mode,
+    )
   )
     throw Error("corp_project:binding");
   const base = search.lines.find((l) => l.lineId === search.selectedLineId);
@@ -177,6 +180,12 @@ export function compareCorpProjects(
       head.currentBinding.stateVersion !== v.stateVersion
     )
       throw Error("corp_project:stale_action");
+    if (
+      trial.mode === "progress" &&
+      head.moduleId === "corp.score_agenda" &&
+      a.type === "advance_card"
+    )
+      throw Error("corp_project:third_purpose");
     const order = funding.get(head.candidateId);
     const link = {
       candidate: head.candidateId,
@@ -197,6 +206,7 @@ export function compareCorpProjects(
         kind: "install" as const,
         link,
         a,
+        head,
         agenda: head.moduleId === "corp.score_agenda",
       };
     return;
@@ -235,12 +245,23 @@ export function compareCorpProjects(
     timing,
   };
   const risk =
-    trial.mode === "risk" && install.agenda
+    (trial.mode === "risk" || trial.mode === "progress") && install.agenda
       ? readCorpAgendaRisk(input, install.a, projects)
       : undefined;
+  const progress =
+    trial.mode === "progress"
+      ? readCorpProjectProgress(
+          input,
+          order,
+          install.head,
+          install.a,
+          projects,
+          defenses,
+        )
+      : undefined;
   const values =
-    trial.mode === "budget" || trial.mode === "risk"
-      ? evaluateCorpProjects(facts, risk)
+    trial.mode === "budget" || trial.mode === "risk" || progress
+      ? evaluateCorpProjects(facts, risk, progress)
       : null;
   let purpose = first.kind;
   if (trial.mode === "finance" || trial.mode === "install")
@@ -256,6 +277,7 @@ export function compareCorpProjects(
       mode: trial.mode,
       facts,
       ...(risk ? { risk } : {}),
+      ...(progress ? { progress } : {}),
       values,
       finance: finance.link,
       install: install.link,
