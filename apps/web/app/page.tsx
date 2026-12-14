@@ -34,6 +34,7 @@ import { matchTransitions } from "../features/match-session/match-transitions";
 import { useMatchEntryRequests } from "../features/match-session/useMatchEntryRequests";
 import { useMatchPresentation } from "../features/match-session/useMatchPresentation";
 import { usePlayerSession } from "../features/match-session/usePlayerSession";
+import { SessionStorageNotice } from "../features/match-session/SessionStorageNotice";
 import { MatchSetup } from "../features/match-start/MatchSetup";
 import { useMatchSetup } from "../features/match-start/useMatchSetup";
 import { useMatchSetupPreferences } from "../features/match-start/useMatchSetupPreferences";
@@ -128,10 +129,7 @@ import {
   retainPreparedAiDecisionDebugTurnPlanTrace,
 } from "./ai-decision-debug-prepared-trace";
 import type { AiDecisionDebugTrace } from "./maintenance";
-import {
-  storedSessionMatches,
-  type RecentSessionInfo,
-} from "./session-recovery";
+import type { RecentSessionInfo } from "./session-recovery";
 
 import { runtimeRandomId } from "../lib/runtime-id";
 
@@ -335,8 +333,15 @@ export default function Page() {
     useState<ActiveMatchWorkspace>("game");
   const [deckEditorMode, setDeckEditorMode] = useState<DeckEditorMode>("list");
   const accountSession = useAccountSession();
-  const { session, sessionRef, sessionState, payload, lobby } =
-    usePlayerSession();
+  const {
+    session,
+    sessionRef,
+    sessionState,
+    sessionStorage,
+    storageSnapshot,
+    payload,
+    lobby,
+  } = usePlayerSession();
   const {
     colorScheme,
     setColorScheme,
@@ -594,6 +599,9 @@ export default function Page() {
   const [optionsDialogOpen, setOptionsDialogOpen] = useState(false);
   const [startupStorageError, setStartupStorageError] = useState(false);
   const startupRecoveryStartedRef = useRef(false);
+  useEffect(() => {
+    if (session) setStartupStorageError(false);
+  }, [session]);
   const [matchDeckGuideOpen, setMatchDeckGuideOpen] = useState(false);
   const [confirmationDialog, setConfirmationDialog] =
     useState<ConfirmationDialogRequest | null>(null);
@@ -2031,6 +2039,7 @@ export default function Page() {
   const feedback = { noticeT, setNotice, localizedUserError };
   const transitions = matchTransitions({
     sessionState,
+    storage: sessionStorage,
     presentMatchStartLogo,
   });
   const { createMatch, joinMatch, rejoinAccountPublicGame } = matchEntry({
@@ -2560,6 +2569,7 @@ export default function Page() {
   ) {
     applyMatchMessage(message, {
       sessionState,
+      storage: sessionStorage,
       source,
       setMatchNotice,
       presentMatchStartLogo,
@@ -2584,7 +2594,11 @@ export default function Page() {
 
   const showingSessionRecovery = Boolean(session && !payload && !lobby);
   const canResumeRecentSession = Boolean(
-    recentSession && storedSessionMatches(recentSession),
+    recentSession &&
+    storageSnapshot.issues.length === 0 &&
+    storageSnapshot.storedSession.status === "ready" &&
+    storageSnapshot.storedSession.value?.matchId === recentSession.matchId &&
+    storageSnapshot.storedSession.value?.side === recentSession.side,
   );
 
   const { handCardsStyle, boardLaneStyle, zoneCardsStyle, ownRigCardsStyle } =
@@ -2676,17 +2690,34 @@ export default function Page() {
       ]}
     />
   );
+  const retrySessionStorage = () => {
+    sessionStorage.retry();
+    const recent = sessionStorage.readRecent();
+    if (recent.ok) setRecentSession(recent.value);
+    if (startupStorageError && !sessionState.getSnapshot().session)
+      void restoreStartup();
+  };
+  const sessionStorageNotice = (
+    <SessionStorageNotice
+      issues={storageSnapshot.issues}
+      hasActiveSession={Boolean(session)}
+      onRetry={retrySessionStorage}
+    />
+  );
   const resourceNotices = (
     <>
       {!optionsDialogOpen ? preferenceNotices : null}
-      {startupStorageError ? (
+      {!optionsDialogOpen ? sessionStorageNotice : null}
+      {startupStorageError &&
+      storageSnapshot.issues.length === 0 &&
+      !session ? (
         <section className="notice" role="alert">
           <p>{noticeT("sessionStorageReadFailed")}</p>
           <button
             type="button"
             onClick={() => {
               setNotice("");
-              void restoreStartup();
+              retrySessionStorage();
             }}
           >
             {catalogT("retry")}
@@ -3888,6 +3919,7 @@ export default function Page() {
           {optionsDialogOpen ? (
             <OptionsDialog onDismiss={() => setOptionsDialogOpen(false)}>
               {preferenceNotices}
+              {sessionStorageNotice}
               <OptionsPanel {...matchOptionsPanelProps} modal />
             </OptionsDialog>
           ) : null}

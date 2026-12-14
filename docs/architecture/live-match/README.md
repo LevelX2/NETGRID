@@ -95,6 +95,36 @@ Dieser Weg verwendet die vorhandenen Match-Zugangsdaten im Browser.
 Die kontogebundene Wiederaufnahme erfasst aktive öffentliche Spiele mit
 eigener Teilnehmerbindung.
 
+## Fehler beim lokalen Speichern der Wiederaufnahme
+
+Eine erfolgreiche Serverantwort wird zuerst als aktuelle Sitzung und Sicht
+angenommen. Die lokale Speicherung ist ein eigener Vorgang mit sichtbarem
+Ergebnis. Verweigerte Storage-Getter, Schreibzugriffe oder Löschungen dürfen
+weder den Zugang zur bereits erzeugten Partie noch den Socket-Neuaufbau,
+terminale Verbindungsübergänge oder das Verlassen unterbrechen.
+
+`app/session-recovery.ts` führt reine Lesezugriffe und explizite
+Mutationsergebnisse für Tab-Sitzung, Wiederaufnahmedaten und Recent-Liste.
+`features/match-session/match-session-storage.ts` hält die offenen Absichten
+und tokenfreie Diagnosen. Unabhängige Speicherziele liefern auch bei einem
+Teilfehler ihren eigenen Status. Eine Fehlermeldung bleibt neben normalen
+Spielmeldungen sichtbar und kann ausdrücklich erneut versucht werden.
+
+Die Wiederholung verwendet die aktuelle Sitzungsabsicht und führt keine
+Match-Erstellung oder keinen Beitritt erneut aus. Ein Seiten-/Partiewechsel,
+erneuerte Zugangsdaten sowie Beenden oder Verlassen verhindern, dass alte
+Zugangsdaten wieder gespeichert werden. Löschungen bleiben an Match und
+Spielseite gebunden; ihre Wiederholung prüft die je Speicherziel zuvor
+tatsächlich gelesenen oder erfolgreich gespeicherten Einträge und schützt
+auch deren Erneuerung in einem anderen Browser-Tab. Das gilt auch, wenn nach
+einer teilweise fehlgeschlagenen Speicherung noch unterschiedliche
+Zugangsdaten in den Speicherzielen liegen. Ohne eine solche vorherige
+Beobachtung bleibt eine noch passende Bereinigung sichtbar fehlgeschlagen;
+der Retry löscht keinen inzwischen aufgetauchten Eintrag auf Verdacht.
+Serien mit einem verfügbaren Folgespiel behalten ihren Wiederaufnahmevertrag.
+Während ein Speicherfehler offen ist, darf die UI eine Wiederaufnahme nach
+dem Schließen nicht als gesichert darstellen.
+
 ## Regel
 
 Diese Konzepte beschreiben UI-/Server-Verträge und geben keine zusätzlichen Multiplayer-, Replay- oder KI-Funktionen frei.
