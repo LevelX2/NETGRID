@@ -253,46 +253,78 @@ describe("canonical passive strength investment", () => {
     },
   );
 
-  it("releases residual liquidity for Clown one decision earlier through strategic development", () => {
-    const { checkpoints } = structuredClone(
-      capturedContinuation,
-    ) as unknown as {
-      checkpoints: Array<{
-        decisionIndex: number;
-        input: AiDecisionInputWithDeckCapabilities;
-        runtime?: AiRuntimeCheckpointV1;
-      }>;
-    };
-    const first = checkpoints.find((point) => point.decisionIndex === 239)!;
+  function continuationCheckpoints() {
+    return (
+      structuredClone(capturedContinuation) as unknown as {
+        checkpoints: Array<{
+          decisionIndex: number;
+          input: AiDecisionInputWithDeckCapabilities;
+          runtime?: AiRuntimeCheckpointV1;
+        }>;
+      }
+    ).checkpoints;
+  }
+
+  it("uses the currently admitted central surplus probe before a speculative draw at D239", () => {
+    const first = continuationCheckpoints().find(
+      (point) => point.decisionIndex === 239,
+    )!;
     restoreAiRuntimeCheckpoint(
       first.input,
       first.input.ownDeckSnapshot!.deckSnapshotId,
       first.runtime!,
     );
-    // Restore once, then preserve actual in-process commitments. Restoring the
-    // final checkpoint alone simulates a restart and falsely passes this case.
-    const { action: draw } = expectCurrentPlanBinding(
+    const original = JSON.stringify(first.input);
+    const { action, plan } = expectCurrentPlanBinding(
       first.input,
       chooseAiAction(first.input),
-      { root: "runner.develop_board_and_hand" },
+      { root: "runner.pressure_central", target: { kind: "server", id: "rd" } },
     );
-    expect(draw).toMatchObject({
-      type: "draw_card",
+    expect(action).toMatchObject({
+      type: "start_run",
       source: "basic_action",
       costs: [{ clicks: 1 }],
-      payload: { projectedGrossDrawCount: 1, projectedNetHandDelta: 1 },
+      payload: { serverId: "rd" },
     });
-    // Stop at the first divergence from the captured extra credit click.
-    const { input } = checkpoints.find((point) => point.decisionIndex === 240)!;
+    expect(plan.selectedPlan?.evidenceCodes).toContain(
+      "runner_central_surplus_probe",
+    );
+    expect(
+      first.input.playerView.own.gripOrHq.some(
+        (card) => card.definitionId === clownId,
+      ),
+    ).toBe(false);
+    expect(JSON.stringify(first.input)).toBe(original);
+  });
+
+  it("installs Clown from the captured post-draw position without another credit action at D240", () => {
+    const checkpoints = continuationCheckpoints();
+    const first = checkpoints.find((point) => point.decisionIndex === 239)!;
+    const next = checkpoints.find((point) => point.decisionIndex === 240)!;
+    const { input } = next;
+    // D240 is the recorded result of a draw, not the result of the current
+    // D239 chooser (which now admits a central surplus probe). The capture
+    // stores runtime only before that draw: restore that actual commitment,
+    // then revalidate against its observed post-draw input, without splicing
+    // in the different route selected by today's D239 chooser.
+    restoreAiRuntimeCheckpoint(
+      first.input,
+      first.input.ownDeckSnapshot!.deckSnapshotId,
+      first.runtime!,
+    );
     expect(input.matchId).toBe(first.input.matchId);
-    expect(input.playerView.stateVersion).toBe(first.input.playerView.stateVersion + 1);
+    expect(input.playerView.stateVersion).toBe(
+      first.input.playerView.stateVersion + 1,
+    );
     const before = first.input.playerView.own;
     const after = input.playerView.own;
     expect(after.clicks).toBe(before.clicks - 1);
     expect(after.credits).toBe(before.credits);
     expect(after.gripOrHq).toHaveLength(before.gripOrHq.length + 1);
     const { action } = expectClownInstall(input);
-    expect(before.gripOrHq.some((card) => card.instanceId === action.source)).toBe(false);
+    expect(
+      before.gripOrHq.some((card) => card.instanceId === action.source),
+    ).toBe(false);
   });
   it("selects the real G9 D324 investment that funds the cheaper HQ path", () => {
     const capture = structuredClone(capturedInvestment) as unknown as {

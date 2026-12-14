@@ -93,6 +93,7 @@ export function encounter(
     startupReserve?: boolean;
     scoredMaintenanceRewards?: 0 | 1 | 2;
     investmentFirm?: boolean;
+    encoder?: boolean;
     tracePool?: boolean;
     support?: 373 | 223 | 210 | 625;
     traceRulesProfile?: GameState["traceRulesProfile"];
@@ -107,6 +108,7 @@ export function encounter(
           (card) =>
             card.id !== options.innerIce &&
             (!options.investmentFirm || card.id !== 541) &&
+            (!options.encoder || card.id !== 532) &&
             (!options.startupReserve || card.id !== 656),
         ),
         ...(options.innerIce && ![658, 659].includes(options.innerIce)
@@ -116,6 +118,7 @@ export function encounter(
           ? [{ id: 638, quantity: options.scoredMaintenanceRewards }]
           : []),
         ...(options.investmentFirm ? [{ id: 541, quantity: 1 }] : []),
+        ...(options.encoder ? [{ id: 532, quantity: 1 }] : []),
         ...(options.tracePool ? [{ id: 542, quantity: 1 }] : []),
         ...(options.startupReserve ? [{ id: 656, quantity: 1 }] : []),
         { id: 658, quantity: 2 },
@@ -151,6 +154,24 @@ export function encounter(
   state = apply(state, offer(state, "corp", "mandatory_draw"));
   state.corp.credits = 20;
   const reserveSources: string[] = [];
+  if (options.encoder) {
+    const encoder = moveCorpCardToHq(state, 532);
+    state = apply(
+      state,
+      offer(
+        state,
+        "corp",
+        "install_card",
+        (action) =>
+          action.source === encoder &&
+          action.payload?.serverId === "new_remote",
+      ),
+    );
+    state = apply(
+      state,
+      offer(state, "corp", "rez_card", (action) => action.source === encoder),
+    );
+  }
   if (options.startupReserve) {
     // Controlled setup budget; all installation, advancement, scoring and
     // hosted-credit initialization still go through their real Engine actions.
