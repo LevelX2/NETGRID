@@ -1,4 +1,5 @@
 import { planInstanceIdForProposal } from "../plans/plan-instance";
+import { bindTurnPlanChoices } from "../plans/turn-planning-contracts";
 import { CORP_DEFENSE_PORTFOLIO } from "../plans/compact-plan-identity";
 import {
   applyAction,
@@ -250,6 +251,11 @@ describe("exact Corp ICE rez route", () => {
         (a) => a.actionId === quote.actionId,
       )!;
       const value = action.payload!.variableRezValue!;
+      expect(bindTurnPlanChoices(action, undefined)).toContainEqual({
+        choiceId: "action_parameter:variableRezValue",
+        role: "route_defining",
+        value: { kind: "number", value },
+      });
       if (typeof value !== "number")
         throw new Error("Expected an Engine-certified numeric X value");
       expect(quote).toMatchObject({

@@ -1,5 +1,6 @@
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { exactBankCashOutPayout } from "../../actions/action-economy-projection";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { mergedPublicHistory } from "../../public-event-history";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
@@ -477,6 +478,21 @@ export function runnerCreditBankSignals(
         matureBankDevelopmentFundingNeed ||
         efficientLiquidityNeed);
     if (shouldCashOut) {
+      // The standalone assessment prices the quoted payout once. A smaller
+      // withdrawal cannot inherit that value or its funding certificate.
+      // A bound run instead owns the exact first step of its quoted route.
+      const firstStep =
+        convertibleRunFundingRoute?.runFunding?.routeAssessment
+          .firstStepActionId;
+      const fundedActionIds = cashOutActionIds.filter((id) => {
+        if (firstStep !== undefined) return id === firstStep;
+        const action = actionsById.get(id);
+        return (
+          action &&
+          (action.payload?.hostedCreditTakeMode !== "chosen_up_to_amount" ||
+            exactBankCashOutPayout(action) === estimatedPayout)
+        );
+      });
       const concreteFundingNeed =
         convertibleRunFundingNeed ||
         convertibleDevelopmentFundingNeed ||
@@ -485,8 +501,11 @@ export function runnerCreditBankSignals(
         {
           bankId: tool.sourceCardInstanceId ?? String(tool.cardId),
           phase: "cash_out" as const,
-          actionIds: cashOutActionIds,
-          rejectedActionIds: buildActionIds,
+          actionIds: fundedActionIds,
+          rejectedActionIds: [
+            ...buildActionIds,
+            ...cashOutActionIds.filter((id) => !fundedActionIds.includes(id)),
+          ],
           // A mature bank replaces ordinary development credit clicks. That
           // efficiency alone is no acute P2 obligation and cannot preempt a
           // terminal contest's bound coverage search.

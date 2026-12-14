@@ -97,6 +97,10 @@ it.each(
       Array.from({ length: max! + 1 }, (_, n) => n),
     );
     expect(new Set(options.map((a) => a.actionId)).size).toBe(max! + 1);
+    for (const action of options)
+      expect(action.executionParameters).toEqual({
+        hostedCreditTakeAmount: action.payload?.hostedCreditTakeAmount,
+      });
     const after = applyFundAction(f.state, options.at(-1)!);
     expect(after.runner.credits).toBe(4 - credits! + max!);
     expect(after.runner.clicks).toBe(3 - clicks!);
@@ -194,6 +198,7 @@ it("preserves the existing automatic up-to mode instead of offering a new choice
   const options = withdrawals(f.state, f.source);
   expect(options).toHaveLength(1);
   expect(options[0]!.payload?.hostedCreditTakeAmount).toBe(4);
+  expect(options[0]!.executionParameters).toBeUndefined();
   const after = applyFundAction(f.state, options[0]!);
   expect(after.runner.credits).toBe(8);
   expect(after.cardInstances[f.source]!.counters?.bit).toBe(5);
@@ -239,6 +244,10 @@ it.each([0, 4])(
     expect(options.map((a) => a.payload?.hostedCreditTakeAmount)).toEqual(
       Array.from({ length: maximum + 1 }, (_, n) => n),
     );
+    for (const action of options)
+      expect(action.executionParameters).toEqual({
+        hostedCreditTakeAmount: action.payload?.hostedCreditTakeAmount,
+      });
     const before = structuredClone(state);
     const after = applyFundAction(state, options.at(-1)!);
     expect(after.corp.credits).toBe(before.corp.credits - 2 + maximum);

@@ -12,6 +12,11 @@ projiziert diese spätere freiwillige Entfernung nicht als bereits gewählte
 Tagreduktion. Aktuell unterstützt die gemeinsame Mengenauswahl genau einen
 optionalen Tagentfernungseffekt je Fähigkeit.
 
+Die aktivierte Ressource **Danshis Zweitidentität** liegt außerhalb dieser
+On-Play-Auswahl. Ihr Text erlaubt „bis zu drei Tags“. Die Engine bietet derzeit
+eine einzelne Aktivierung an und entfernt automatisch das Minimum aus drei und
+dem aktuellen Tagbestand. Eine freie Mengenwahl ist für diese Aktivierung offen.
+
 Eine vorausgehende Runner-Ziehfolge darf für Rezfenster, Ziehsteuer,
 Tagvermeidung und Ziehersatz unterbrechen. `pendingRunnerOnPlay` bindet die
 bereits gespielte Quelle im Heap, Ursprungsaktion, Seitenzug, nächsten

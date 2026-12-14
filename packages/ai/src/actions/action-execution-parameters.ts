@@ -1,21 +1,18 @@
-import type { LegalAction } from "@netgrid/shared";
+import { actionAmountParameterKey, type LegalAction } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 
 /** Execution selectors are declared by the Engine, not inferred from arbitrary
  * quote/routing metadata. Each declaration remains bound to its native payload. */
 export function currentActionExecutionParameters(action: LegalAction) {
   const parameters = action.executionParameters;
-  // Only an on-play variable selection requires this declaration. The basic
-  // remove_tag receipt adds the actual removed amount after execution; that
-  // result is not a selector and must not rename its observed invocation.
-  const tagSelection =
-    action.type === "play_event" &&
-    action.payload?.cardImplementationTagMode === "up_to_amount"
-      ? action.payload.removeTagAmount
-      : undefined;
+  const amountKey = actionAmountParameterKey(action.type, action.payload);
+  const amount = amountKey && parameters?.[amountKey];
   if (
-    (tagSelection !== undefined &&
-      parameters?.removeTagAmount !== tagSelection) ||
+    (amountKey &&
+      (typeof amount !== "number" ||
+        !Number.isSafeInteger(amount) ||
+        amount < 0 ||
+        amount !== action.payload?.[amountKey])) ||
     (parameters !== undefined &&
       (!parameters ||
         typeof parameters !== "object" ||

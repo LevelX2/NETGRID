@@ -120,7 +120,11 @@ Der gemeinsame Parameterowner `engine/hosted-credit-selection.ts` in Cards
 validiert Profil, Obergrenze und Auswahl. Engine-Angebot, Revalidierung und
 Interpreter verwenden ihn. `hostedCreditTakeAmount` bindet die gewählte Menge
 an die native Action; zusammen mit `gainCreditsAmount` quotiert es genau diese
-Variante einschließlich null. Zahlung und Transfer verwenden unverändert
+Variante einschließlich null. Die Engine führt die gewählte Menge außerdem
+als [Ausführungsparameter](../ai/turn-campaign-planner.md#12-routendefinierende-invocation).
+Damit behalten gleich teure Angebote derselben Fähigkeit im Zugplan und
+bei der Beobachtung der ausgeführten Aktion getrennte Identitäten.
+Zahlung und Transfer verwenden unverändert
 die Aktivierungskosten- und Hosted-Credit-Owner. Bezahlte Fortsetzungen
 erhalten die ursprüngliche Actionpayload. Der generierte Semantikhint
 kennzeichnet den Ertrag als dynamisch und erhält `withdrawalMaximum`;

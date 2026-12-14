@@ -96,6 +96,10 @@ describe("Classic Silent Impact v2.2b", () => {
     expect(deposits.map((action) => action.payload?.xValue)).toEqual([
       1, 2, 3, 4, 5, 6, 7,
     ]);
+    for (const action of deposits)
+      expect(action.executionParameters).toEqual({
+        xValue: action.payload?.hostedCreditTransferAmount,
+      });
 
     state = apply(
       state,
@@ -109,6 +113,14 @@ describe("Classic Silent Impact v2.2b", () => {
 
     expect(state.corp.credits).toBe(4);
     expect(state.cardInstances[sourceId]?.counters?.bit).toBe(3);
+    const withdrawals = getLegalActions(state, "corp").filter(
+      (a) =>
+        a.source === sourceId &&
+        a.payload?.hostedCreditTransferDirection === "source_to_controller",
+    );
+    expect(withdrawals.map((a) => a.executionParameters?.xValue)).toEqual([
+      1, 2, 3,
+    ]);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       addedCounterAmount: 3,
       hostedCreditsAfter: 3,

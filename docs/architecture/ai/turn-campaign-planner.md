@@ -210,7 +210,7 @@ Payload-Werte gebunden. Nur diese Selektoren gehören als
 Payload-, Routing- und Quote-Metadaten dürfen gewöhnliche Fortsetzungen nicht
 umbenennen. Das gilt auch für den Zahlenwert `0`, etwa bei Tag-Mengen 0/1/2.
 Beide KI-DTO-Projektionen erhalten dieselbe positive Parametersicht. Fehlende
-oder verschobene notwendige Tag-Selektion und abweichende deklarierte Werte
+oder verschobene notwendige Mengenselektion und abweichende deklarierte Werte
 scheitern strukturiert. Angebotsfingerprint, Kandidatenidentität, Suchwert,
 Commitment und Rematerialisierung verwenden denselben Vertrag. Die Reihenfolge
 gleichartiger LegalActions darf keine Variante ersetzen. Tatsächliche Ergebniswerte,
@@ -218,6 +218,17 @@ die die Engine erst dem Ausführungsreceipt hinzufügt (etwa die entfernte Tag-M
 der festen Basisaktion), erzeugen keine zusätzliche Invocation-Bindung. Der
 Beobachtungspfad verwendet dieselben expliziten Selektoren wie das ursprüngliche
 Angebot. Native Regressionen setzen nach der Anwendung mit warmer Planung fort.
+
+Für Mengenvarianten bestimmt `actionAmountParameterKey` in
+[`legal-actions.ts`](../../../packages/shared/src/legal-actions.ts) das Feld des
+Angebots. Die Engine deklariert es beim Aktionsaufbau. Beide KI-Eingaben prüfen
+die Übereinstimmung mit der Payload. Dazu gehören die gewählte Entnahme aus
+einem Kartenvorrat, die unmittelbare Tag-Entfernung, X bei Transfers, Ereignissen
+und Operationen, die Zahl reparierter ICE-Marker, die variable
+Breaker-Verstärkung und der Rez-Wert einschließlich der Untertypwahl.
+Feste Auszahlungen und ihre automatische Begrenzung auf den Rest bleiben
+Ergebniswerte. Bei nachgelagerten Choices identifiziert weiterhin die gewählte
+Engine-Option die Variante.
 
 Nur ein aktueller `TurnPlanningHeadCandidate` besitzt zusätzlich eine
 `CurrentLegalActionBinding`. Zukünftige semantische Steps enthalten weiterhin
