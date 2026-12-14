@@ -1,3 +1,4 @@
+import { selectedTagRemovalAmount } from "./card-implementation-tag-selection";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
   CardCreditGainContinuation,
@@ -600,7 +601,13 @@ export function resolveActivatedCardImplementationAbility(
           match.definition.id,
         ),
       removeRunnerTags: (mode, amount) =>
-        deps.removeRunnerTags(state, mode, amount),
+        mode === "up_to_amount"
+          ? deps.removeRunnerTags(
+              state,
+              "amount",
+              selectedTagRemovalAmount(state, effectPayload, amount),
+            )
+          : deps.removeRunnerTags(state, mode, amount),
       avoidNextTag: (amount) => deps.avoidNextTag(state, amount),
       returnSourceToGripIfPaid: (sourceCardId, amount) =>
         deps.returnSourceToGripIfPaid(state, legalAction, sourceCardId, amount),

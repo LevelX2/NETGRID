@@ -5,6 +5,7 @@ import type { AiDeckStrategyDeckSnapshot } from "./deck-strategy-snapshot";
 import type { SemanticRuntimeChoice } from "./runtime/semantic-runtime-types";
 import {
   CURRENT_RULES_BASELINE,
+  actionAmountParameterKey,
   isCanonicalCapabilityId,
   ORIGINALSET_DEFAULT_DECKS,
   CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION,
@@ -390,6 +391,9 @@ export function legalAction(
       : {}),
   };
   if (options.payload) action.payload = options.payload;
+  const amountKey = actionAmountParameterKey(type, options.payload);
+  if (amountKey)
+    action.executionParameters = { [amountKey]: options.payload![amountKey]! };
   if (options.subroutineIndexes)
     action.subroutineIndexes = options.subroutineIndexes;
   if (options.payOrEndRunSubroutineIndexes)

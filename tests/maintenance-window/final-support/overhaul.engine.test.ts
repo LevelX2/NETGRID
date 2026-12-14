@@ -70,6 +70,11 @@ describe("Overhaul's printed repair payment", () => {
         1,
         2,
       ]);
+      expect(actions.map((x) => x.executionParameters?.iceRepairAmount)).toEqual([
+        undefined,
+        1,
+        2,
+      ]);
       expect(new Set(actions.map((x) => x.actionId)).size).toBe(3);
       const next = apply(
         f.state,

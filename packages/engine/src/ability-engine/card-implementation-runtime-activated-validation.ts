@@ -1,4 +1,8 @@
 import {
+  activatedTagRemovalMaximum,
+  selectedTagRemovalAmount,
+} from "./card-implementation-tag-selection";
+import {
   selectedHostedCreditEffect,
   selectedHostedCreditAmount,
 } from "@netgrid/cards/engine";
@@ -192,6 +196,22 @@ export function validateActivatedCardImplementationAbility(
     throw new Error(
       "Die zusätzliche Timing-Bedingung der Kartenfähigkeit ist nicht erfüllt.",
     );
+  const tagLimit = activatedTagRemovalMaximum(ability);
+  if (tagLimit !== undefined) {
+    const amount = selectedTagRemovalAmount(
+      state,
+      legalAction.payload,
+      tagLimit,
+    );
+    if (legalAction.executionParameters?.removeTagAmount !== amount)
+      throw Object.assign(
+        new Error("Ungültige Mengenbindung der Tag-Entfernung."),
+        {
+          code: "TAG_SELECTION_INVALID",
+          owner: "validateActivatedCardImplementationAbility",
+        },
+      );
+  }
   const selectedTake = selectedHostedCreditEffect(ability);
   if (selectedTake) {
     const amount = selectedHostedCreditAmount(
