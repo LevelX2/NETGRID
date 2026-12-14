@@ -1,7 +1,7 @@
 # Wie die Corporation heute ihre Strategie wählt
 
 Stand 14.12.2026 · Phasen 2b bis 2e der [Umsetzungsstrategie](learned-evaluation.md#2-pilotserie) ·
-Erstanalyse `80461bccc835ebea5db96f9c7d5b5564bb936716` · Versuch 2e `a0c54347c`
+Erstanalyse `80461bccc835ebea5db96f9c7d5b5564bb936716` · Versuche 2e `a0c54347c` und `f15039238`
 
 **Empfehlung.** Zuerst untersuchen, wofür die Corp ihre nächsten knappen
 Klicks, Credits und ICE einsetzt. Sie kann ein Fort zur Wertung vorbereiten
@@ -21,6 +21,10 @@ Die produktiven Änderungen in 2d.5 betreffen die
 und die [Bindung von Geldaktionen](#geld-für-die-zweite-zentrale-oder-die-wertung).
 Die [Prüfung der acht Starts](#erneute-prüfung-der-acht-starts) auf
 `0261c7b27` ergänzt die Schutzwahl und die Finanzierung über mehrere Projekte.
+
+Der private [Vergleich von Finanzierung und Einbau](#finanzierung-oder-einbau)
+auf `f15039238` untersucht erstmals die Folgen einer geänderten
+Bewertung in natürlich entstandenen Partien bis zum Spielende.
 
 ## Vom Deck bis zur Aktion
 
@@ -537,6 +541,105 @@ die freie Verwendung einer knappen Kopie noch die freie Reihenfolge
 zweier vollständiger Vorhaben wurde in diesen Partien beobachtet.
 Für die nächste Untersuchung ist entscheidend, welche unterschiedlichen
 Möglichkeiten der Runner nach der Corp-Entscheidung tatsächlich vorfindet.
+
+#### Finanzierung oder Einbau
+
+**Versuchsfrage.** Ändert die Reihenfolge von Geldbeschaffung und Einbau
+die Lage vor der ersten Antwort des Runners? Auf `f15039238` erhält die
+[gemeinsame Zugplanung](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+eine optionale [Abwägung zwischen den Zwecken](../../../packages/ai/src/plans/corp-project-comparison.ts).
+Sie verwendet die erste zulässige Linie jedes Zwecks innerhalb der
+bestehenden Rangfolge. Damit bleibt beispielsweise die Auswahl zwischen
+zwei Agenden beim bisherigen Planer. Der Eingriff gilt an einem vorab
+bestimmten Index und endet mit dieser Planwahl.
+
+**Vom Angebot zur Entscheidung.** In den acht unveränderten Partien
+stehen 474 Hauptfenster zur Verfügung. 315 enthalten mindestens zwei
+Arten von Angeboten in der Erfassung der Module. Diese Angebote können
+zu verschiedenen Zeitpunkten entstehen. Eine vollständige Zugfolge
+ist dort noch nicht zugesichert. In 124 dieser 315 Fenster sind mehrere
+Arten in der Zugplanung belegt. Bei drei weiteren wird der konkrete
+Nettozufluss erst dort bestätigt. Der direkte Vergleich umfasst damit
+127 Fenster. Die Entwicklung einer Markenbank in Start 7 an Index 51
+ist separat ausgewiesen. Sie erfüllt keinen Entwicklungsschritt einer
+Agenda.
+
+| Erste Grenze in der gemeinsamen Planung | Fenster |
+| --- | ---: |
+| Höhere Pflicht von P1 bis P3 | 74 |
+| Bestehende Bindung | 8 |
+| Vorgeschriebene Zufallsauswahl | 1 |
+| Keine zweite gleichrangige Linie in der Suche | 23 |
+| Finanzierung gegen Einbau | 15 |
+| Agendaentwicklung gegen Einbau | 6 |
+
+Die 21 offenen Fenster enthalten vollständige Erstkosten. Ein belegter
+Einbau kann bloße Vorbereitung sein. Er verspricht weder einen späteren
+Rez noch einen gestoppten Zugriff. Bei den sechs Vergleichen mit
+Agendaentwicklung ist die Geldaktion nachrangig. Der Versuch behandelt
+die häufigere Wahl zwischen Finanzierung und Einbau.
+
+**Durchführung.** Für jedes der 15 Fenster wird die Partie zweimal vom
+gleichen Start gespielt. Einmal erhält der andere Zweck Vorrang, einmal
+entscheidet die festgelegte Regel. Dazu kommen acht Messungen der
+unveränderten KI und acht Kontrollen ohne Erfassung. Alle 46 Partien
+enden regulär mit bestätigtem Replay. Die 1.659 Aktionen und 891
+Zufallsziehungen der acht Referenzen stimmen mit dem bisherigen Stand
+überein. Vor dem Eingriff stimmen auch die Befehle, Zwischenhashes und
+bisherigen Planungsfenster der jeweiligen Zweige überein. Die gewählte
+Regel reproduziert jeweils einen der beiden Wege bis zum Spielende.
+
+| Welche Fälle werden gezählt? | Fenster | Andere Lage vor dem Runner | Anderer Endstand | Anderer Sieger |
+| --- | ---: | ---: | ---: | ---: |
+| Gegenweg an jedem untersuchten Index | 15 | 12 | 6 | 0 |
+| Davon durch die Regel gewählt | 5 | 4 | 2 | 0 |
+| Erster Vergleich je Partie, Gegenweg | 5 | 3 | 2 | 0 |
+| Erster Vergleich je Partie, durch die Regel geändert | 4 | 3 | 2 | 0 |
+
+Verglichen werden unter anderem Credits, Fortbelegung, Entwicklungsstand,
+Rez, verbleibende Kartenbestände und Punkte vor der ersten Runner-Aktion.
+Der Vergleich sortiert die Kartenbestände nach Kartendefinition und
+ignoriert die verdeckte Reihenfolge sowie die Kennung einzelner Kopien. In 2/17, 4/58 und 8/54 stimmen die betrachtete
+Lage und alle weiteren Aktionen trotz des anderen Einstiegs überein.
+In 8/247 bleiben trotz derselben weiteren Aktionsfolge sieben Credits
+und zusätzliches ICE vor HQ gegenüber sechs Credits und ICE vor dem
+ersten Außenfort. Es gibt fünf Ausgangspartien aus drei Corp-Deckfamilien.
+Die 15 Fenster in 13 Zügen sind voneinander abhängig.
+
+**Was der erste Klick bewirkt.** Die Schreibweise 2/62 bezeichnet Start 2
+und den ab null gezählten Aktionsindex 62.
+
+- **1/51.** Die Corp beginnt mit drei Credits. Der Einbau ins neue Fort
+  und zwei Geldklicks lassen fünf Credits. Beginnt sie mit Geld, kann
+  sie nach dem zweiten Geldklick eine Operation spielen. Sie hat neun
+  Credits und kein neues Fort. Der Runner greift in beiden Fällen F&E an.
+- **2/62.** Beide Wege enden mit 13 Credits. Nach der Geldoperation kann
+  die Corp die Tycho-Erweiterung einbauen und einmal entwickeln. Mit
+  Kristallwall zuerst fehlt diese Entwicklung. Der Runner greift sofort
+  das Fort an. Die Wertung verschiebt sich von Zugkennung 12 auf 14.
+  Der reine Kontostand würde diesen Unterschied übersehen.
+- **4/5.** Im letzten Klick spielt die Referenz eine Operation für
+  vier Credits netto. Der Runner stiehlt Superserum aus HQ, im nächsten
+  Corp-Zug wird Personalabbau gewertet. Die Fristregel installiert
+  Superserum ins ungeschützte Fort. Der Runner stiehlt Superserum dort
+  und danach Personalabbau aus HQ. Beide Angebote waren schon vorher
+  als ungeschützt und ohne besonderen Fristdruck gemeldet. Die Bewertung
+  verwechselt hier ein erreichbares Zeitfenster mit einer günstigen
+  Gelegenheit. Am Ende verliert die Corp 2 zu 7 beziehungsweise 3 zu 7.
+  Das spätere Mehr an Punkten erklärt den unmittelbaren Schaden nicht.
+- **5/70.** Ein Geldklick lässt zehn Credits, der Einbau an einem
+  neuen Fort neun. Der erste Angriff gilt in beiden Fällen F&E.
+  Die erste Corp-Wertung kommt beim Geldeinstieg zwei eigene Züge später.
+  Die Corp gewinnt mit 8 zu 5 gegenüber 8 zu 3 in der Referenz.
+
+**Gleicher Zustand, unterschiedlicher Auftrag.** Bei 2/51 und 2/52
+erreichen die Einbauvarianten nach Index 52 denselben Engine-Hash.
+Die Aufträge betreffen unterschiedliche Agenden. Bei 53 installiert
+die eine Variante die Tycho-Erweiterung, die andere nimmt einen Credit.
+Bei 5/103 und 5/104 sind die Aufträge ebenfalls verschieden, die 197
+Zustandshashes ab Index 104 stimmen dagegen bis zum Ende überein.
+Für Wiederholungen deshalb den Planungszustand erhalten und für die
+Stichprobe jeweils nur eine Ausgangspartie zählen.
 
 #### Vergleich zweier Wertungsforts
 

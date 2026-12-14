@@ -398,6 +398,16 @@ Versuchsregel erhält nur die vorab bekannten Merkmale und liefert zwei
 Werte. Alle konkreten Aktionen durchlaufen den regulären Planer und die
 Engine. Der Versuch gilt für einen Index im privaten Simulator.
 
+Beim [Vergleich von Finanzierung und Einbau](corp-strategy-analysis.md#finanzierung-oder-einbau)
+liefert Economy den sofortigen, garantierten Nettoertrag und sein Ziel.
+Score oder Defense liefern den zugelassenen Einbau. Ein vorbereitender
+Einbau bescheinigt keinen wirksamen Schutz. Die gemeinsame Zugplanung
+prüft im privaten Versuch vor der Bindung je eine bestehende Linie pro
+Zweck. Die fachliche Reihenfolge innerhalb eines Zwecks bleibt erhalten.
+Für den Nachweis gehören Auftrag, Elternplan, Bedarf, Schritt, Route und
+tatsächlicher Befehl zusammen. Dieselbe Engine-Stellung kann nach
+unterschiedlichen Aufträgen zu einem anderen nächsten Schritt führen.
+
 ## Priorität für den Umbau
 
 1. **Zuerst den gemeinsamen Konflikt sichtbar machen.** Bei Wertung,
