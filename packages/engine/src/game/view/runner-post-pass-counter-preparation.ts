@@ -1,3 +1,4 @@
+import { maintenanceAllowsPostPassCounter } from "../run/fully-broken-pass-counters";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import type {
   GameState,
@@ -28,6 +29,9 @@ export function visibleRunnerPostPassCounterPreparations(
       rule.amount <= 0
     )
       throw new Error("post_pass_counter_preparation_parameters_invalid");
+    const ready =
+      rule.limit !== "once_per_turn_per_definition_after_normal_maintenance" ||
+      maintenanceAllowsPostPassCounter(state, source.definitionId);
     return [
       {
         sourceCardInstanceId: id,
@@ -42,45 +46,47 @@ export function visibleRunnerPostPassCounterPreparations(
         price: rule.cost.amount,
         counterType: rule.counterType,
         amount: rule.amount,
-        targets: servers.flatMap((server) =>
-          server.ice.flatMap((ice) => {
-            if (
-              !ice.known ||
-              !ice.rezzed ||
-              !ice.effectiveRunQuote?.subroutines.length
-            )
-              return [];
-            const projected = cloneGameStateForAction(state);
-            addInstalledIceCounters(
-              projected,
-              ice.instanceId,
-              rule.counterType,
-              rule.amount,
-            );
-            const after = visibleCorpCard(
-              projected,
-              ice.instanceId,
-              "runner",
-              "ice",
-            );
-            const effectiveRunQuote = visibleEffectiveIceRunQuote(
-              projected,
-              ice.instanceId,
-              after,
-            );
-            if (!effectiveRunQuote)
-              throw new Error(
-                "post_pass_counter_preparation_ice_quote_missing",
-              );
-            return [
-              {
-                serverId: server.id,
-                targetIceId: ice.instanceId,
-                after: { ...after, effectiveRunQuote },
-              },
-            ];
-          }),
-        ),
+        targets: !ready
+          ? []
+          : servers.flatMap((server) =>
+              server.ice.flatMap((ice) => {
+                if (
+                  !ice.known ||
+                  !ice.rezzed ||
+                  !ice.effectiveRunQuote?.subroutines.length
+                )
+                  return [];
+                const projected = cloneGameStateForAction(state);
+                addInstalledIceCounters(
+                  projected,
+                  ice.instanceId,
+                  rule.counterType,
+                  rule.amount,
+                );
+                const after = visibleCorpCard(
+                  projected,
+                  ice.instanceId,
+                  "runner",
+                  "ice",
+                );
+                const effectiveRunQuote = visibleEffectiveIceRunQuote(
+                  projected,
+                  ice.instanceId,
+                  after,
+                );
+                if (!effectiveRunQuote)
+                  throw new Error(
+                    "post_pass_counter_preparation_ice_quote_missing",
+                  );
+                return [
+                  {
+                    serverId: server.id,
+                    targetIceId: ice.instanceId,
+                    after: { ...after, effectiveRunQuote },
+                  },
+                ];
+              }),
+            ),
       },
     ];
   });

@@ -1,3 +1,4 @@
+import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
 import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
 import { corpStrengthCounterTransferSignal } from "./strength-counter-transfer";
 import { observeCorpAllocationOffers } from "./corp-allocation-offers";
@@ -340,6 +341,13 @@ export function buildCorpDefenseNeeds({
           );
           return rescue ? [rescue] : [];
         }
+        const preparation = normalMaintenanceSupportSignal(
+          input,
+          candidate,
+          scoreProjects,
+          centralDefenseAllocation,
+        );
+        if (preparation) return [preparation];
         const maintenanceRepair = iceMaintenanceRepairSignal(
           input,
           candidate,

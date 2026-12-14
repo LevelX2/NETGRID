@@ -1,4 +1,8 @@
-import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  LegalAction,
+  VisibleCard,
+} from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import {
@@ -69,8 +73,31 @@ export function strategicSupportWindow(input: AiDecisionInput) {
   );
 }
 
+export function boundSupportInstall(action: LegalAction, card: VisibleCard) {
+  if (
+    action.payload?.cardId !== card.instanceId ||
+    action.source !== card.instanceId ||
+    action.payload?.runnerProgramTrashBeforeInstall ||
+    action.choiceRequirements?.length
+  )
+    return false;
+  if (card.type !== "resource") return action.targetRequirements.length === 0;
+  // This is the grip card already bound by the offer, not a second choice.
+  const [target] = action.targetRequirements;
+  return (
+    action.targetRequirements.length === 1 &&
+    target?.id === "resourceCard" &&
+    target.kind === "card" &&
+    target.side === "runner" &&
+    target.zoneScope?.length === 1 &&
+    target.zoneScope[0] === "runner.grip" &&
+    !action.payload?.selectedServerId &&
+    !action.payload?.spentAgendaCardId
+  );
+}
+
 /** Development-owner inventory value, not a quote of guaranteed future savings.
- * Only visible, affordable programs with a real installed consumer qualify.
+ * Only visible, affordable cards with a real installed consumer qualify.
  * No missing breaker or hypothetical draw is invented to justify more MU.
  */
 export function strategicSupportPrograms(
@@ -130,9 +157,7 @@ export function strategicSupportPrograms(
                 a.source === card.instanceId &&
                 a.side === "runner" &&
                 a.expiresAtStateVersion === input.playerView.stateVersion &&
-                !a.payload?.runnerProgramTrashBeforeInstall &&
-                !a.targetRequirements.length &&
-                !a.choiceRequirements?.length,
+                boundSupportInstall(a, card),
             )
           : undefined;
       const installCost =
@@ -141,12 +166,15 @@ export function strategicSupportPrograms(
             ? costProfileForAction(install).creditCost
             : undefined
           : card.installCost;
+      const resource =
+        kind === "post_pass_strength_counter" && card.type === "resource";
+      const memory = resource ? 0 : card.memoryCost;
       if (
         !kind ||
         !card.known ||
-        card.type !== "program" ||
-        !Number.isSafeInteger(card.memoryCost) ||
-        card.memoryCost! < 0 ||
+        (!resource && card.type !== "program") ||
+        !Number.isSafeInteger(memory) ||
+        memory! < 0 ||
         !Number.isSafeInteger(installCost) ||
         installCost! < 0 ||
         own.credits - installCost! < minimumCreditFloor
@@ -236,7 +264,8 @@ export function strategicSupportPrograms(
           strategyBonus,
           installCost: installCost!,
           activationCreditReserve: postPass?.activationCost ?? 0,
-          memoryUnits: card.memoryCost!,
+          memoryUnits: memory!,
+          postPass,
           consumerId: postPass?.consumerId ?? consumer.instanceId,
         },
       ];
@@ -290,6 +319,7 @@ export function strategicSupportDemands(
       demands.length >= 2
     )
       continue;
+    if (support.card.type !== "program") continue;
     kinds.add(support.kind);
     budget -= support.installCost + support.activationCreditReserve;
     const card = support.card;

@@ -7156,6 +7156,34 @@ Die Zahlungsfortsetzung entfernt ihren veralteten Öffnungsmarker am Producer.
 `apps/web/app/rez-state-cost-chronicle.test.tsx` verfolgt direkte und verzögerte
 Zahlung in DE/EN/FR aus beiden Sichten bis zum sichtbaren Chronikeintrag.
 
+### Vorbereitung normaler Wartung und Aufspürung
+
+`corp.defend_servers` bewertet in `prepare_maintenance` die Entwicklung
+oder den Rez einer Wartungsrücklage für überlastetes zentrales ICE mit
+Creditverlust und Aufspürmodus. Der Vergleich mit direkter Wartung umfasst
+Entwicklung, Rez, Wartung, verbleibende Aktionen, geschützte Credits und
+einen optionalen Kartenzug, nach dem noch eine Karte in F&E bleiben muss.
+Eine vorhandene nutzbare Rücklage geht einer zusätzlichen Entwicklung vor.
+Bei einer Agenda im HQ kann dessen Wiederherstellung mit Kartenzug Vorrang
+vor einer bloßen Suche nach ICE erhalten. Der tatsächliche Verteidigungsgewinn
+wird am neuen Wartungsangebot erneut geprüft.
+
+Die Aktionsdaten der KI erhalten Quelle, Definition und Fort der eingesetzten
+Rücklage. Nur das gebundene Angebot darf den Kartenzug berücksichtigen.
+Die Einkommensreparatur der Peilzentrale bleibt bei `corp.economy`.
+Eine kostenlose Wartung mit sicherer Ziehmöglichkeit erhält dort nur bei
+verbesserter Einkommensfunktion und verbleibender Aktion höhere Priorität.
+
+Die Vorbereitung der Peilzentrale erfordert im offenen Aufspürprofil ein
+aktives zentrales ICE mit passendem Modus und eine sichtbare Gegenstärke,
+bei der der Bonus den Ausgang ändern kann. Das Budget berücksichtigt die
+Vorbereitung des Runners. Der Konzern muss den Rez finanzieren können.
+Spätere Einnahmen sind noch nicht verfügbar. Ob Argus überlastet und
+die Peilzentrale ihren Bonus einsetzt, entscheiden weiterhin die jeweiligen
+Angebote bei Begegnung und Aufspürbeginn.
+`runtime/maintenance-strategy.native.test.ts` verfolgt die Vorbereitung
+bis zur Zahlung und zur optionalen Ziehentscheidung.
+
 `maintenanceIncomeRepairQuote` v2 ist ein seitengenerischer aktueller Enginebeleg
 für Preis und wiederhergestellte unbedingte Aktions-Einkommensfunktion. Er trennt
 die tatsächliche Aktionsquelle vom installierten Reparaturziel. Neben normaler
