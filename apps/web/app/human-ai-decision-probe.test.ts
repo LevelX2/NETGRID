@@ -88,13 +88,15 @@ describe("human-side AI decision probe", () => {
   });
 
   it("maps the selected LegalAction to a server or own-card highlight without changing it", () => {
+    const original = structuredClone(payload.playerView.legalActions[0]);
     expect(
       humanAiDecisionProbeActionContext(payload.playerView.legalActions[0]),
     ).toEqual({
       kind: "server",
       id: "rd",
-      label: "R&D",
+      label: "F&E",
     });
+    expect(payload.playerView.legalActions[0]).toEqual(original);
     expect(
       humanAiDecisionProbeActionContext({
         actionId: "rh.runner_card_1",
