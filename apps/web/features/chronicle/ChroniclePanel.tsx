@@ -30,14 +30,14 @@ import {
   type ChronicleEventProjectionPlan,
   type ChronicleItem,
   type ChronicleTranslate,
-} from "../../app/chronicle";
-import { coalesceAiPumpPresentationEvents } from "../../app/ai-pump-presentation";
-import { coalesceForcedRezTargetPresentationEvents } from "../../app/forced-rez-presentation";
-import { payloadHasAbility } from "../../app/action-payload";
+} from "./chronicle";
+import { coalesceAiPumpPresentationEvents } from "./model/ai-pump-presentation";
+import { coalesceForcedRezTargetPresentationEvents } from "./model/forced-rez-presentation";
+import { payloadHasAbility } from "../actions/action-payload";
 import {
   publicCardTitle,
   type PublicCardPresentationsById,
-} from "../../app/public-card-presentation";
+} from "../cards/public-card-presentation";
 import {
   chronicleActionTypeBelongsToRunContext,
   chronicleAccessCompletesRun,
@@ -47,7 +47,7 @@ import {
   chronicleResolveChoiceBelongsToRunPayload,
   groupChronicleEntriesForRender,
   orderChronicleEntriesForDisplay,
-} from "../../app/chronicleGrouping";
+} from "./chronicle-grouping";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
 import { catalogCardPresentationsFor } from "../catalog/catalog-card-presentations";
 import type { CatalogLoadStatus } from "../catalog/catalog-types";

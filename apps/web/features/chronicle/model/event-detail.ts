@@ -1,0 +1,252 @@
+import type { PublicGameEvent, Side } from "@netgrid/shared";
+import type { ChronicleContext } from "./types";
+import type { ChronicleDetail } from "./detail-types";
+import {
+  createEventDetailContext,
+  type EventDetailContext,
+} from "./event-detail-context";
+import { maintenanceCompletionDetail } from "./maintenance-completion-detail";
+import { nextApproachRezDiscountDetail } from "./chronicle-next-approach-rez-discount";
+import { iceMeasurementDetail } from "./chronicle-ice-measurements";
+import { iceReserveDetail } from "./chronicle-ice-reserve";
+import { programReserveDetail } from "./chronicle-program-reserve";
+import { strengthCounterTransferDetail } from "./chronicle-strength-counter-transfer";
+import { accessInstalledTrashDetail } from "./chronicle-access-trash";
+import {
+  printedSubroutineDrawOpenedDetail,
+  printedSubroutineDrawDeclinedDetail,
+  firstDamageDrawDecisionDetail,
+  corpDrawProgressDetail,
+  corpRdReorderDrawDetail,
+  handDiscardDetail,
+  drawAndInstallDetail,
+  completionDrawDetail,
+  corpDrawAndRecoveryDetail,
+  groupDrawReplacementDetail,
+  optionalAndReplacementDrawDetail,
+} from "./event-details/draws";
+import {
+  installedIcePositionDetail,
+  revealedStackInstallationDetail,
+  heapInstallationAndProgramSwapDetail,
+  rootToHqReturnDetail,
+  upgradeAndScoreBuildDetail,
+  archivesRootInstallationDetail,
+  archivesAccessReturnDetail,
+  corpHiddenZoneMovementDetail,
+  hqRetentionDetail,
+  fortReclamationDetail,
+  gripShuffleDetail,
+  programInstallationMemoryDetail,
+  automaticStoredInstallationDetail,
+  publicZoneTransitionDetail,
+} from "./event-details/card-movement";
+import {
+  hostedCreditWithdrawalDetail,
+  agendaPointRezDetail,
+  rezStateCostsDetail,
+  creditGainReplacementDetail,
+  diceChoiceDetail,
+  secretSpendDetail,
+  cardSaleDetail,
+  dieProbeDetail,
+  creditReserveDetail,
+  accessPaymentDetail,
+  rolledCreditGainDetail,
+} from "./event-details/payments";
+import {
+  creditAccessReplacementDetail,
+  storedAccessLimitDetail,
+  agendaSearchAccessReplacementDetail,
+  accessReplacementDecisionDetail,
+  privateAccessLookDetail,
+  runReplacementAndStartDetail,
+} from "./event-details/access";
+import {
+  postPassDerezDetail,
+  rezSubtypeDetail,
+  rezAndTrashDetail,
+  passAndRunContinuationDetail,
+} from "./event-details/run-progress";
+import {
+  traceBoostDetail,
+  traceStartReactionDetail,
+  tracePaymentAndStartDetail,
+} from "./event-details/trace";
+import {
+  standaloneAdvanceDiscountDetail,
+  advancementChoiceOpenedDetail,
+  normalAdvanceDetail,
+  agendaRevealIncomeDetail,
+  agendaAccessOutcomeDetail,
+  advancementPlacementDetail,
+} from "./event-details/advancement";
+import {
+  tagTollDetail,
+  tagRemovalDetail,
+  tagCreditDetail,
+  tagThresholdDamageDetail,
+  drawTaxDetail,
+  damageForCreditsDetail,
+} from "./event-details/damage-tags";
+import {
+  prepaidRunDetail,
+  conditionalAccessAndExposeDetail,
+  fortRunWindowDetail,
+} from "./event-details/run-start";
+import {
+  encounterAndSubroutineDetail,
+  iceStrengthChangeDetail,
+  breakerOutcomeDetail,
+} from "./event-details/encounters";
+import { repairDetail } from "./event-details/maintenance";
+import { preventionDetail } from "./event-details/prevention";
+import {
+  stackAndHeapSearchDetail,
+  exposeDetail,
+  revealedReorderAndInstallationDetail,
+  securityPurgeDetail,
+} from "./event-details/search-reveal";
+import {
+  restrictedActionBundleDetail,
+  actionDebtDetail,
+} from "./event-details/turn-actions";
+import {
+  virusPurgeDetail,
+  agendaCreditCountersDetail,
+  storedAndVirusCountersDetail,
+} from "./event-details/counters";
+
+// Public result/choice descriptions can overlap. Their explicit order is part
+// of the presentation contract: the first matching base describes the event.
+// Each family owns its interpretation; none computes legality or game effects.
+const BASE_DETAIL_PRESENTERS: readonly ((
+  facts: EventDetailContext,
+) => ChronicleDetail | undefined)[] = [
+  printedSubroutineDrawOpenedDetail,
+  installedIcePositionDetail,
+  printedSubroutineDrawDeclinedDetail,
+  ({ event, context }) => iceReserveDetail(event, context),
+  ({ event, context }) => programReserveDetail(event, context),
+  ({ event, context }) => strengthCounterTransferDetail(event, context),
+  ({ event, context, server }) =>
+    accessInstalledTrashDetail(event, context, server),
+  hostedCreditWithdrawalDetail,
+  firstDamageDrawDecisionDetail,
+  corpDrawProgressDetail,
+  revealedStackInstallationDetail,
+  creditAccessReplacementDetail,
+  corpRdReorderDrawDetail,
+  agendaPointRezDetail,
+  postPassDerezDetail,
+  traceBoostDetail,
+  standaloneAdvanceDiscountDetail,
+  advancementChoiceOpenedDetail,
+  heapInstallationAndProgramSwapDetail,
+  tagTollDetail,
+  storedAccessLimitDetail,
+  rootToHqReturnDetail,
+  prepaidRunDetail,
+  upgradeAndScoreBuildDetail,
+  rezStateCostsDetail,
+  conditionalAccessAndExposeDetail,
+  creditGainReplacementDetail,
+  fortRunWindowDetail,
+  archivesRootInstallationDetail,
+  rezSubtypeDetail,
+  handDiscardDetail,
+  tagRemovalDetail,
+  drawAndInstallDetail,
+  normalAdvanceDetail,
+  tagCreditDetail,
+  completionDrawDetail,
+  encounterAndSubroutineDetail,
+  repairDetail,
+  iceStrengthChangeDetail,
+  traceStartReactionDetail,
+  corpDrawAndRecoveryDetail,
+  breakerOutcomeDetail,
+  diceChoiceDetail,
+  agendaSearchAccessReplacementDetail,
+  secretSpendDetail,
+  groupDrawReplacementDetail,
+  cardSaleDetail,
+  archivesAccessReturnDetail,
+  tagThresholdDamageDetail,
+  dieProbeDetail,
+  corpHiddenZoneMovementDetail,
+  agendaRevealIncomeDetail,
+  rezAndTrashDetail,
+  hqRetentionDetail,
+  fortReclamationDetail,
+  preventionDetail,
+  gripShuffleDetail,
+  programInstallationMemoryDetail,
+  stackAndHeapSearchDetail,
+  exposeDetail,
+  passAndRunContinuationDetail,
+  revealedReorderAndInstallationDetail,
+  restrictedActionBundleDetail,
+  agendaAccessOutcomeDetail,
+  tracePaymentAndStartDetail,
+  virusPurgeDetail,
+  actionDebtDetail,
+  advancementPlacementDetail,
+  agendaCreditCountersDetail,
+  automaticStoredInstallationDetail,
+  creditReserveDetail,
+  storedAndVirusCountersDetail,
+  accessReplacementDecisionDetail,
+  privateAccessLookDetail,
+  optionalAndReplacementDrawDetail,
+  drawTaxDetail,
+  securityPurgeDetail,
+  accessPaymentDetail,
+  rolledCreditGainDetail,
+  damageForCreditsDetail,
+  runReplacementAndStartDetail,
+  publicZoneTransitionDetail,
+];
+
+function baseEventDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  for (const present of BASE_DETAIL_PRESENTERS) {
+    const detail = present(facts);
+    if (detail !== undefined) return detail;
+  }
+  return undefined;
+}
+
+/** Ordered additions preserve the base metadata except where the addition owns it. */
+function appendEventDetail(
+  base: ChronicleDetail | undefined,
+  addition: ChronicleDetail | undefined,
+): ChronicleDetail | undefined {
+  if (!addition) return base;
+  return {
+    ...base,
+    ...addition,
+    title: [base?.title, addition.title].filter(Boolean).join(" · "),
+  };
+}
+
+export function chronicleEventDetail(
+  event: PublicGameEvent,
+  side: Side,
+  context: Omit<ChronicleContext, "side">,
+  subject: string,
+  server: string,
+): ChronicleDetail | undefined {
+  // A completion change already carries the complete public outcome.
+  const completion = maintenanceCompletionDetail(event, context);
+  if (completion) return completion;
+  // Validate additions before rendering the base, without copying or deleting
+  // payload fields. Display order is base, measurement, then next-rez discount.
+  const discount = nextApproachRezDiscountDetail(event, context);
+  const measurement = iceMeasurementDetail(event, context);
+  const base = baseEventDetail(
+    createEventDetailContext(event, side, context, subject, server),
+  );
+  return appendEventDetail(appendEventDetail(base, measurement), discount);
+}
