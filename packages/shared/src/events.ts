@@ -289,7 +289,9 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       | "repair_declined"
       | "repaired"
       | "hardware_opened"
-      | "hardware_returned"
+      | "hardware_searching"
+      | "hardware_installed"
+      | "hardware_not_found"
       | "hardware_declined";
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;

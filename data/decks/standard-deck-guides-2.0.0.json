@@ -6241,7 +6241,7 @@
       "standardDeckId": "standard_runner_mobile_werkstatt",
       "sourceDeckVersion": "0.2.0",
       "sourceDeckHash": "standard-deck:55ef2260",
-      "sourceAnalysisHash": "deck-analysis:68b1bf32",
+      "sourceAnalysisHash": "deck-analysis:6bc48770",
       "sourceAnalysisInputHash": "deck-analysis-input:688e0069",
       "reviewedAt": "2026-12-08",
       "analysis": {
@@ -6364,7 +6364,7 @@
       "standardDeckId": "standard_corp_geplanter_verschleiss",
       "sourceDeckVersion": "0.2.0",
       "sourceDeckHash": "standard-deck:d18a309b",
-      "sourceAnalysisHash": "deck-analysis:b4b2cc3d",
+      "sourceAnalysisHash": "deck-analysis:eed3899c",
       "sourceAnalysisInputHash": "deck-analysis-input:dbb64dcc",
       "reviewedAt": "2026-12-07",
       "analysis": {
@@ -6491,7 +6491,7 @@
       "standardDeckId": "standard_corp_mauerwerk_zum_werkspreis",
       "sourceDeckVersion": "0.4.0",
       "sourceDeckHash": "standard-deck:40c64b19",
-      "sourceAnalysisHash": "deck-analysis:0816b7c3",
+      "sourceAnalysisHash": "deck-analysis:010c96f0",
       "sourceAnalysisInputHash": "deck-analysis-input:797a0b33",
       "reviewedAt": "2026-12-07",
       "analysis": {
@@ -12713,7 +12713,7 @@
       "standardDeckId": "standard_corp_modellcup_auftragstakt",
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:a90a1a56",
-      "sourceAnalysisHash": "deck-analysis:c840f763",
+      "sourceAnalysisHash": "deck-analysis:86b405e3",
       "sourceAnalysisInputHash": "deck-analysis-input:4f97c808",
       "reviewedAt": "2026-12-09",
       "analysis": {
@@ -12822,7 +12822,7 @@
       "standardDeckId": "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:2c4f7da8",
-      "sourceAnalysisHash": "deck-analysis:74a03a0a",
+      "sourceAnalysisHash": "deck-analysis:e9f93084",
       "sourceAnalysisInputHash": "deck-analysis-input:c5078a35",
       "reviewedAt": "2026-12-09",
       "analysis": {
@@ -13058,7 +13058,7 @@
       "standardDeckId": "standard_runner_restwert_express",
       "sourceDeckVersion": "1.1.0",
       "sourceDeckHash": "standard-deck:0ef87f75",
-      "sourceAnalysisHash": "deck-analysis:b0a166fe",
+      "sourceAnalysisHash": "deck-analysis:bb2e4c14",
       "sourceAnalysisInputHash": "deck-analysis-input:fed106b0",
       "reviewedAt": "2026-12-13",
       "analysis": {
@@ -13069,17 +13069,17 @@
       "contentByLocale": {
         "en": {
           "summary": "Spend the same Aster B-3 twice. Its credits pay for breaking ICE, then its scrap value funds the next attack.",
-          "deckIdea": "Spend the three run credits on Aster, then trash it for Still Worth Something. Workshop Under Track Four turns it into a spare at the cost of a Pico from hand. At the start of your next turn, reinstall Aster for free. It gets three fresh credits, boosts Spindle S-2 and enables Freshly Rigged.",
+          "deckIdea": "Spend Aster’s three credits on breaker abilities, then trash it for Still Worth Something. Use one action to set it aside on Workshop Under Track Four. At the start of your next turn you can reinstall it for free. It gets three fresh credits, boosts Spindle S-2 and enables Freshly Rigged.",
           "gamePlan": {
-            "opening": "Install the Pico T-5 Sorting Cartridge to look for Aster or another chip among the top five cards. Keep a cartridge in hand if you plan to use the workshop.",
-            "midgame": "When a spent Aster is in the heap, decide where it should go before you run. The workshop saves two credits on installation. Material Sample can bring it straight back to hand and leave the workshop free for another item.",
+            "opening": "Use Material Sample on an open fort to install Aster or the Pico T-5 Sorting Cartridge for free. Pico lets you inspect the top five cards of the shuffled stack.",
+            "midgame": "Use the workshop for spent hardware in your heap. Material Sample finds a fresh copy in your stack. Save an action for Freshly Rigged if you can afford a second run.",
             "endgame": "Reinstall Aster at the start of your turn. Spindle S-2 now has strength 4. Play Freshly Rigged for two extra accesses on a successful run on HQ or R&D."
           },
           "keyCards": [
             {
               "cardId": 1255,
               "title": "Diagnostic Chip",
-              "role": "Install it for base link 2 against traces or keep it in hand to pay the workshop's chip cost."
+              "role": "Install it for base link 2 against traces. Material Sample can find and install it for free."
             },
             {
               "cardId": 668,
@@ -13094,7 +13094,7 @@
             {
               "cardId": 1242,
               "title": "Workshop Under Track Four",
-              "role": "Spend a chip from hand to set aside a different piece of hardware from the heap. Installing it at turn start saves up to 2 credits and an action."
+              "role": "Spend one action to set aside hardware from your heap. Installing it at turn start saves up to 2 credits and an action."
             },
             {
               "cardId": 1225,
@@ -13104,32 +13104,32 @@
             {
               "cardId": 1256,
               "title": "Material Sample",
-              "role": "Run a remote. If ICE with a wear counter still protects it on success, you may return one face-up hardware from the heap to your hand before access."
+              "role": "Run any fort. On success there, you may search the stack for hardware costing at most 2 credits and install it for free before access. Shuffle after searching."
             }
           ],
           "pilotingTips": [
             "You can delay the workshop installation if the run is still too expensive.",
-            "If the remote lacks wear counters, break every subroutine on a piece of rezzed ICE during the Material Sample run. If it had at least one, use Cavitation as you pass it to place two wear counters for two credits.",
-            "Find Pico T-5 with Spare Parts Catalogue and keep it in hand if the workshop needs a chip. If Aster is missing, find it instead and install it immediately at normal cost."
+            "Aster arrives after you pass the ice. Use its credits on a later run.",
+            "Use Spare Parts Catalogue when you need hardware before a run. You can install it immediately at normal cost."
           ],
           "weaknesses": [
-            "The four Picos and two Diagnostic Chips can pay the workshop only from hand. Keep a chip back when planning a reinstall.",
-            "Returning hardware with Material Sample alone does not enable Freshly Rigged. Install a program or hardware that turn. Installing the recovered hardware from hand counts."
+            "The workshop holds one spare. It provides no MU or credits until installed.",
+            "Searching alone does not enable Freshly Rigged. Install hardware with Material Sample or install a program or hardware another way this turn."
           ]
         },
         "de": {
           "summary": "Gib dieselbe Aster B-3 zweimal aus. Erst bezahlt sie deine Breaker, dann finanziert ihr Restwert den nächsten Angriff.",
-          "deckIdea": "Verbrauche die drei Run-Credits der Aster und trashe sie für Hat noch Restwert. Trashe für die Werkstatt unter Gleis vier eine Sortierkartusche aus der Hand, um die Aster als Ersatzteil bereitzulegen. Beim nächsten Zugbeginn ist der Einbau kostenlos. Die frische Aster lädt wieder drei Credits, stärkt Spindel S-2 und ermöglicht Frisch zusammengesteckt.",
+          "deckIdea": "Verbrauche die drei Credits der Aster für Brecherfähigkeiten und trashe sie für Hat noch Restwert. Lege sie mit einer Aktion auf die Werkstatt unter Gleis vier. Beim nächsten Zugbeginn kannst du sie kostenlos wieder einbauen. Sie lädt drei neue Credits, stärkt Spindel S-2 und ermöglicht Frisch zusammengesteckt.",
           "gamePlan": {
-            "opening": "Installiere die Sortierkartusche Pico T-5 und suche unter den obersten fünf Karten nach Aster oder einem weiteren Chip. Behalte eine Kartusche auf der Hand, wenn du die Werkstatt nutzen willst.",
-            "midgame": "Liegt eine verbrauchte Aster im Heap, entscheide vor dem Run, wohin sie soll. Die Werkstatt spart beim Einbau zwei Credits. Mit Materialprobe kannst du sie sofort auf die Hand holen und der Werkstatt einen anderen Gegenstand überlassen.",
+            "opening": "Spiele Materialprobe auf ein offenes Fort, um die Aster oder die Sortierkartusche Pico T-5 kostenlos einzubauen. Mit Pico siehst du die obersten fünf Karten des neu gemischten Stacks.",
+            "midgame": "Die Werkstatt holt verbrauchte Hardware aus deiner Ablage. Materialprobe findet ein neues Exemplar im Stack. Plane eine Aktion für Frisch zusammengesteckt ein, wenn du dir den zweiten Run leisten kannst.",
             "endgame": "Baue die Aster zu Zugbeginn wieder ein. Spindel S-2 hat jetzt Stärke 4. Spiele Frisch zusammengesteckt für zwei zusätzliche Zugriffe bei einem erfolgreichen Run auf HQ oder F&E."
           },
           "keyCards": [
             {
               "cardId": 1255,
               "title": "Diagnostic Chip",
-              "role": "Installiere ihn gegen Aufspürversuche für Basislink 2 oder behalte ihn als Chip für die Werkstatt auf der Hand."
+              "role": "Installiere ihn gegen Aufspürversuche für Basislink 2. Mit Materialprobe kannst du ihn kostenlos aus dem Stack installieren."
             },
             {
               "cardId": 668,
@@ -13144,7 +13144,7 @@
             {
               "cardId": 1242,
               "title": "Workshop Under Track Four",
-              "role": "Ein Chip aus der Hand reserviert eine andere Hardware aus dem Heap. Der Einbau zu Zugbeginn spart bis zu 2 Credits und eine Aktion."
+              "role": "Lege mit einer Aktion eine Hardwarekarte aus der Ablage bereit. Der Einbau zu Zugbeginn spart bis zu 2 Credits und eine Aktion."
             },
             {
               "cardId": 1225,
@@ -13154,17 +13154,17 @@
             {
               "cardId": 1256,
               "title": "Material Sample",
-              "role": "Starte einen Run auf ein Nebenfort. Schützt es bei Erfolg noch ICE mit Verschleiß, darfst du vor dem Zugriff eine offene Hardware aus dem Heap auf die Hand nehmen."
+              "role": "Starte einen Run auf ein beliebiges Fort. Bei Erfolg dort darfst du vor dem Zugriff Hardware für höchstens 2 Credits aus deinem Stack suchen und kostenlos installieren. Mische nach der Suche."
             }
           ],
           "pilotingTips": [
             "Du kannst den Einbau in der Werkstatt verschieben. Warte, falls dir der Run noch zu teuer ist.",
-            "Fehlt am Nebenfort noch Verschleiß, brich beim Run mit Materialprobe alle Subroutinen eines gerezzten ICE. Hat es mindestens eine, kannst du beim Passieren mit Kavitation für zwei Credits zwei Verschleißmarker darauf legen.",
-            "Suche mit Ersatzteilkatalog die Sortierkartusche. Behalte sie auf der Hand, wenn du sie als Chip für die Werkstatt brauchst. Fehlt dir die Aster selbst, kannst du sie stattdessen suchen und sofort zum normalen Preis installieren."
+            "Die Aster kommt erst nach dem Passieren des ICE ins Spiel. Nutze ihre Credits für einen späteren Run.",
+            "Nutze den Ersatzteilkatalog, wenn du die Hardware schon vor dem Run brauchst. Du kannst sie sofort zum normalen Preis installieren."
           ],
           "weaknesses": [
-            "Für die Werkstatt kannst du eine der vier Sortierkartuschen oder einen der beiden Diagnosechips nur aus der Hand trashen. Behalte einen Chip zurück, bevor du den letzten installierst.",
-            "Die Rücknahme mit Materialprobe allein genügt für Frisch zusammengesteckt noch nicht. Installiere im selben Zug ein Programm oder eine Hardwarekarte. Auch der Einbau der zurückgeholten Hardware aus der Hand zählt."
+            "In der Werkstatt ist Platz für ein Ersatzteil. Erst nach dem Einbau liefert es MU oder Credits.",
+            "Für Frisch zusammengesteckt zählt der tatsächliche Einbau. Installiere mit Materialprobe Hardware oder baue in diesem Zug auf anderem Weg Hardware oder ein Programm ein."
           ]
         }
       }

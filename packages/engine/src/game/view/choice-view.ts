@@ -535,6 +535,20 @@ export function visibleChoiceCardForOption(
   choice: ChoiceRequest,
   option: ChoiceRequest["options"][number],
 ): VisibleCard | undefined {
+  if (
+    choice.source === "successful_run.install_stack_hardware" &&
+    option.id !== "decline"
+  ) {
+    if (
+      choice.side !== "runner" ||
+      choice.visibility !== "hidden_info_barrier" ||
+      option.id !== option.value ||
+      !state.runner.stack.includes(option.id) ||
+      option.metadata?.targetDefinitionId !== definitionFor(state, option.id).id
+    )
+      throw Error("stack_hardware_view_binding_invalid");
+    return visibleOwnCard(state, option.id);
+  }
   if (choice.source === "runner_start.reserve_trade") {
     const p = state.pendingRunnerReserveTrade;
     if (

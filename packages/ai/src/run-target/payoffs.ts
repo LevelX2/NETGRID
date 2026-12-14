@@ -6,7 +6,7 @@ import {
   RUNNER_FORT_ICE_TRASH_QUOTE_SCHEMA_VERSION,
 } from "@netgrid/shared";
 import {
-  hasVisibleHardwareReturn,
+  hasHardwareSearchOpportunity,
   type InternalRunActionProjection,
   runnerBasicCentralAccessCoversStoredCards,
   runnerRunProjectionPreservesNormalAccess,
@@ -156,9 +156,9 @@ export function runActionPayoffForTarget(
     values.futureSetupValue += 35;
     evidence.add(`run_action_payoff:${targetKind}:multi_run_sequence`);
   }
-  if (hasVisibleHardwareReturn(input, projection)) {
+  if (hasHardwareSearchOpportunity(input, projection)) {
     values.futureSetupValue += 35;
-    evidence.add("run_action_payoff:remote:faceup_hardware_if_wear_remains");
+    evidence.add(`run_action_payoff:${targetKind}:conditional_hardware_search`);
   }
   if ((projection.successfulRunBeforeAccessCreditGain ?? 0) > 0) {
     values.economyValue += 8 * projection.successfulRunBeforeAccessCreditGain!;

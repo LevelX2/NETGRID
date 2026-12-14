@@ -70,8 +70,17 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptIceReserveTurn");
     case "ice_reserve":
       return actionPresentationText(locale, "choicePromptIceReserve");
-    case "heap_hardware_return":
-      return actionPresentationText(locale, "choicePromptHardwareReturn");
+    case "stack_hardware_search": {
+      const amount = choice.options.find((o) => o.value === "search")?.metadata
+        ?.amount;
+      if (amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
+        throw Error("hardware_search_limit_missing");
+      return actionPresentationText(locale, "choicePromptHardwareSearch", {
+        amount,
+      });
+    }
+    case "stack_hardware_install":
+      return actionPresentationText(locale, "choicePromptHardwareInstall");
     case "corp_maintenance_draw":
       return actionPresentationText(locale, "choicePromptCorpDraw");
     case "corp_maintenance_repair":

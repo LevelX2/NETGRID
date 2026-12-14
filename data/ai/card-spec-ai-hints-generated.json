@@ -62500,7 +62500,7 @@
     },
     {
       "cardId": 1242,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:55a77cbac3bd3cc6",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:47ba533e17cd215a",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:ebc06817281534a3",
       "hint": {
         "reserveTrade": {
@@ -62509,7 +62509,6 @@
           "actions": 1,
           "saleCredits": null,
           "fromZone": "heap",
-          "trashGripSubtype": "chip",
           "decline": "keep",
           "installDiscount": 2
         },
@@ -63409,19 +63408,19 @@
     },
     {
       "cardId": 1256,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:67d47a905dc93d44",
-      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:2f309d6147f46075",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:525393ae74ba0cd2",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:f13bb79b1495e407",
       "hint": {
         "cardId": 1256,
         "side": "runner",
         "cardType": "event",
         "aiSupportStatus": "ai_supported",
         "roles": ["event", "run_pressure"],
-        "planRoles": ["contest_remote"],
+        "planRoles": ["safe_probe_run", "contest_remote"],
         "valueHints": {},
         "actionCapabilitySemantics": [
           {
-            "capabilityKey": "successful_run_return_heap_hardware",
+            "capabilityKey": "successful_run_search_install_hardware",
             "effects": [
               {
                 "kind": "future_run_effect",
@@ -63438,7 +63437,7 @@
                 "kind": "use_target",
                 "timing": "on_play",
                 "targetType": "server",
-                "purpose": "make_run:successful_run_return_heap_hardware",
+                "purpose": "make_run:successful_run_search_install_hardware",
                 "hiddenInfoPolicy": "legal_targets_only"
               }
             ]
@@ -63450,7 +63449,7 @@
             "kind": "use_target",
             "timing": "on_play",
             "targetType": "server",
-            "purpose": "make_run:successful_run_return_heap_hardware",
+            "purpose": "make_run:successful_run_search_install_hardware",
             "hiddenInfoPolicy": "legal_targets_only"
           }
         ],

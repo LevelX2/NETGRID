@@ -1046,7 +1046,8 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1254, "subroutine_runner_lose_credits"],
   [1255, "abilities_activated_trace_base_link_window_use_base_link"],
   [1255, "abilities_activated_trace_post_bid_link_window_increase_trace_link"],
-  [1256, "successful_run_return_heap_hardware"],
+  null,
   [1257, "strain_fully_broken_passed_ice"],
   [1240, "installation_central_run"],
+  [1256, "successful_run_search_install_hardware"],
 ];

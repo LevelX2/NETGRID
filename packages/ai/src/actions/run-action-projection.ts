@@ -34,21 +34,17 @@ export function runnerBasicCentralAccessCoversStoredCards(
   return Number.isSafeInteger(count) && count >= 0 && count <= depth;
 }
 
-/** Only a visible opportunity. The Engine checks the actual fort again at success. */
-export function hasVisibleHardwareReturn(
+/** This is an opportunity to search, never knowledge of the hidden stack. */
+export function hasHardwareSearchOpportunity(
   input: AiDecisionInput,
   projection: RunActionProjection,
 ) {
+  const limit = projection.successfulRunHardwareInstallMaxCost;
   return (
-    projection.successfulRunReturnHeapHardwareIfStrained === true &&
-    input.playerView.servers.some(
-      (server) =>
-        server.id === projection.targetServerId &&
-        server.ice.some((ice) => (ice.counters?.strain ?? 0) > 0),
-    ) &&
-    input.playerView.own.heapOrArchives.some(
-      (card) => card.known && card.faceup && card.type === "hardware",
-    )
+    limit !== undefined &&
+    Number.isSafeInteger(limit) &&
+    limit >= 0 &&
+    input.playerView.own.stackOrRdCount > 0
   );
 }
 
@@ -209,8 +205,11 @@ export function projectInternalRunnerRunActions(
       ...(runnerCreditGainOnCorpRez !== undefined
         ? { runnerCreditGainOnCorpRez }
         : {}),
-      ...(makeRun?.successfulRunReturnHeapHardwareIfStrained
-        ? { successfulRunReturnHeapHardwareIfStrained: true as const }
+      ...(makeRun?.successfulRunHardwareInstallMaxCost !== undefined
+        ? {
+            successfulRunHardwareInstallMaxCost:
+              makeRun.successfulRunHardwareInstallMaxCost,
+          }
         : {}),
       ...(makeRun?.successfulRunBeforeAccessCreditGain !== undefined
         ? {

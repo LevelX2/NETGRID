@@ -1423,13 +1423,11 @@ If this card leaves play, put its spare part into your heap.
 
 **Ressource** · Installation 3 · Rare · [ID 1242](../../packages/cards/src/specs/maintenance-window/mw_r71_workshop-under-track-four.card-spec.ts)
 
-**DE** 1 Aktion + trashe 1 Chip aus deiner Hand: Lege 1 andere Hardware aus deiner Ablage offen als Ersatzteil auf diese Karte. Nur verwendbar, wenn hier kein Ersatzteil liegt.<br>
-Das Ersatzteil ist nicht installiert; seine Fähigkeiten sind inaktiv.<br>
+**DE** 1 Aktion: Lege 1 Hardwarekarte aus deiner Ablage offen als Ersatzteil auf diese Karte (max. 1).<br>
 Zu Beginn deines Zuges darfst du das Ersatzteil ohne zusätzliche Aktion installieren. Senke dabei seine Installationskosten um 2 Credits, mindestens auf 0.<br>
 Wenn diese Ressource die Installation verlässt, lege ihr Ersatzteil in deine Ablage.
 
-**EN** 1 action + trash 1 chip from your hand: Place 1 other piece of hardware from your heap face up on this card as a spare part. Use only if there is no spare part here.<br>
-The spare part is not installed; its abilities are inactive.<br>
+**EN** 1 action: Set aside 1 piece of hardware from your heap face up on this resource as a spare part (limit 1).<br>
 At the start of your turn, you may install the spare part without spending an additional action. Reduce its installation cost by 2 credits, to a minimum of 0.<br>
 When this resource becomes uninstalled, put its spare part into your heap.
 
@@ -1639,6 +1637,6 @@ If that run is successful on the chosen data fort, access 2 additional cards sto
 
 **Vorbereitung** · Spielkosten 0 · Common · [ID 1256](../../packages/cards/src/specs/maintenance-window/mw_r76_material-sample.card-spec.ts)
 
-**DE** Wähle ein Neben-Datenfort und beginne einen Run auf dieses Fort. Ist der Run auf dem gewählten Fort erfolgreich, darfst du vor den Zugriffen 1 offene Hardwarekarte aus deiner Ablage auf die Hand nehmen, falls zu diesem Zeitpunkt mindestens 1 ICE mit einem Verschleißmarker das gewählte Fort schützt.
+**DE** Wähle ein Fort und beginne einen Run auf dieses Fort. Ist der Run dort erfolgreich, darfst du vor den Zugriffen deinen Stack nach 1 Hardwarekarte mit Installationskosten von höchstens 2 Credits durchsuchen und sie kostenlos installieren. Mische deinen Stack nach der Suche.
 
-**EN** Choose a subsidiary data fort and make a run on it. If the run is successful on the chosen fort and at least 1 piece of ice protecting it has a wear counter at that time, you may add 1 face-up hardware card from your heap to your hand before accessing cards.
+**EN** Choose a data fort and make a run on it. If the run is successful on that fort, before accessing cards you may search your stack for 1 piece of hardware with an installation cost of 2 or less and install it for free. If you search, shuffle your stack afterwards.

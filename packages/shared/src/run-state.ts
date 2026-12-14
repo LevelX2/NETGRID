@@ -245,7 +245,8 @@ export type RunState = {
   successfulRunCorpDraw?: number;
   successfulRunRunnerCreditGain?: number;
   successfulRunBeforeAccessCreditGain?: number;
-  successfulRunReturnHeapHardwareIfStrained?: true;
+  successfulRunHardwareInstallMaxCost?: number;
+  hardwareSearchStage?: "offer" | "select" | "resume";
   lockSparePartOnRun?: true;
   lockedSparePart?: { id: string; hostId: string; serverId: ServerId };
   successfulRunReturnSparePart?: true;

@@ -96,14 +96,10 @@ export function buildDeckTactics(deck: AiDeckStrategyDeckSnapshot) {
       case "workshop_reinstallation":
         if (
           e.runnerReserveTrade?.fromZone === "heap" &&
-          e.runnerReserveTrade.trashGripSubtype === "chip"
+          e.runnerReserveTrade.target.includes("hardware")
         )
           sources += n;
-        if (
-          card.cardType === "hardware" &&
-          e.characteristics.subtypes.includes("chip")
-        )
-          material += n;
+        if (card.cardType === "hardware") material += n;
         if (installationRun(cardId)) payoffs += n;
         break;
       case "ice_reserve":

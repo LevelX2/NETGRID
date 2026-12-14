@@ -6,6 +6,7 @@ import {
 import { canInstallCorpIceInServer } from "../install/corp-ice-install-restrictions";
 import { CORP_FORT_RUN_ICE_RESERVE_KIND } from "@netgrid/shared";
 import { openProgramReserve } from "./open-program-reserve";
+import { openRunHardwareSearch } from "./successful-run-hardware";
 import { openSuccessfulRunSparePart } from "./successful-run-spare-part";
 import {
   captureSuccessfulRunTagCredits,
@@ -185,7 +186,7 @@ export function enterAccessFromSuccessfulRun(
     delete run.successfulRunCorpDraw;
     delete run.successfulRunRunnerCreditGain;
     delete run.successfulRunBeforeAccessCreditGain;
-    delete run.successfulRunReturnHeapHardwareIfStrained;
+    delete run.successfulRunHardwareInstallMaxCost;
     delete run.successfulRunReturnSparePart;
     delete run.lockedSparePart;
     delete run.successfulRunRequiresCorpCredits;
@@ -257,6 +258,12 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   if (openSuccessfulRunSparePart(host.state, legalAction))
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
+  if (openRunHardwareSearch(host.state))
     return {
       handled: true,
       stateChanged: true,
