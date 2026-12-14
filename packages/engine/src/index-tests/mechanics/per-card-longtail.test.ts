@@ -2307,10 +2307,10 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     expect(hashState(replay.state)).toBe(hashState(state));
   });
 
-  it("does not offer Japanese Water Torture pump actions against non-Wall ICE", () => {
+  it("allows Japanese Water Torture strength boosts but no breaking against non-Wall ICE", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
-        seed: "v1922-japanese-water-torture-quandary-no-pump",
+        seed: "v1922-japanese-water-torture-quandary-pump-only",
         runnerDeck: {
           ...MECHANIC_SMOKE_DECKS.globalModifiers.runner,
           id: "onr_v1_runner_v1922_japanese_water_torture_quandary",
@@ -2364,15 +2364,25 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       (action) => action.type === "rez_ice" && action.source === iceId,
     );
 
+    const pump = mustAction(
+      state,
+      "runner",
+      (action) => action.type === "pump_breaker" && action.source === tortureId,
+    );
+    expect(pump.costs).toEqual([{ credits: 1 }]);
+    const beforeCredits = state.runner.credits;
+    state = apply(
+      state,
+      "runner",
+      (action) => action.actionId === pump.actionId,
+    );
+    expect(state.runner.credits).toBe(beforeCredits - 1);
+    expect(state.runnerTurnFlags?.forgoNextActionsPending).toBe(1);
+    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      breakerStrengthAfter: 3,
+      futureActionDebtAdded: 1,
+    });
     const runnerActions = getLegalActions(state, "runner");
-    expect(
-      runnerActions.some(
-        (action) =>
-          action.type === "pump_breaker" &&
-          sourceDefinition(state, action) ===
-            249,
-      ),
-    ).toBe(false);
     expect(
       runnerActions.some(
         (action) =>
@@ -4520,7 +4530,7 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
           "abilities_activated_runner_main_move_top_hosted_program_to_grip",
     );
     expect(returnAction.label).toBe(
-      "Microtech Backup Drive: oberstes gesichertes Programm auf die Hand nehmen",
+      "Return the top stored program to your hand",
     );
     const returnedId = succubusId;
     state = apply(

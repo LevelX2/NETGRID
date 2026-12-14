@@ -2129,7 +2129,7 @@ describe("Originalset Spotcheck 2026-05-16 Runner Program Prevention Tools harde
         action.type === "activated_card_ability" &&
         sourceDefinition(toolState, action) === 254,
     );
-    expect(expose.label).toBe("Mouse: installierte Korp-Karte exposen");
+    expect(expose.label).toBe("Expose an installed Corp card");
     expect(expose.payload).not.toHaveProperty("targetDefinitionId");
     expect(expose.payload).not.toHaveProperty(
       "cardImplementationExposeTargetId",

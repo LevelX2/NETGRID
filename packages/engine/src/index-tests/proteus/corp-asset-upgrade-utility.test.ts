@@ -14,6 +14,7 @@ import {
   applyChoice,
   mustAction,
   toRunnerTurn,
+  toCorpTurnFromRunnerMain,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   CURRENT_RULES_BASELINE,
@@ -650,7 +651,7 @@ describe("Proteus PRO014 Corp asset/upgrade utility suite", () => {
   });
 
   it("offers Cybertech as a corp meat-damage boost without auto-consuming counters", () => {
-    let state = baseState("pro014-cybertech");
+    let state = toCorpTurnFromRunnerMain(baseState("pro014-cybertech"));
     const cybertechId = addCorpRoot(
       state,
       CYBERTECH,
@@ -665,10 +666,6 @@ describe("Proteus PRO014 Corp asset/upgrade utility suite", () => {
     addRunnerGrip(state, "grip_3");
     addRunnerGrip(state, "grip_4");
     state.runner.tags = 1;
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.corp.clicks = 3;
 
     state = apply(state, "corp", (action) => action.type === "play_operation");
     expect(state.pendingChoice?.source).toContain(
@@ -679,7 +676,7 @@ describe("Proteus PRO014 Corp asset/upgrade utility suite", () => {
     const passState = applyChoice(state, "corp", "pass");
     expect(passState.eventLog.at(-1)?.publicPayload.damageAmount).toBe(4);
 
-    state = baseState("pro014-cybertech-use");
+    state = toCorpTurnFromRunnerMain(baseState("pro014-cybertech-use"));
     const useCybertech = addCorpRoot(
       state,
       CYBERTECH,
@@ -692,10 +689,6 @@ describe("Proteus PRO014 Corp asset/upgrade utility suite", () => {
     for (let index = 0; index < 5; index += 1)
       addRunnerGrip(state, `grip_use_${index}`);
     state.runner.tags = 1;
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.corp.clicks = 3;
     state = apply(state, "corp", (action) => action.type === "play_operation");
     state = applyChoice(
       state,

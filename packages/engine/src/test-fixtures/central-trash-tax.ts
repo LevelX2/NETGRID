@@ -12,7 +12,7 @@ import {
 
 export { apply, applyChoice, toRunnerTurnFromCorpMain };
 export const SOURCE = 1015;
-export const TARGET = 637; // Node, printed trash cost 3.
+export const TARGET = 637; // South Ring Exchange; printed costs come from its CardSpec.
 export function prepareCentralTax(
   server: "hq" | "rd" = "hq",
   options: {
