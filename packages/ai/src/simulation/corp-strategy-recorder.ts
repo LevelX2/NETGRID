@@ -240,7 +240,8 @@ function completeFrame(
     if (
       sequence.prior.index + 1 !== index ||
       sequence.prior.version + 1 !== before.stateVersion ||
-      sequence.action !== window.actionId ||
+      sequence.action !== window.resolution.actionId ||
+      (window.selection === "direct" && sequence.action !== window.actionId) ||
       sequence.selected !== winner.candidate ||
       window.resolution.stepId !== winner.step ||
       window.resolution.planId !== winner.plan ||

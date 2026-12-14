@@ -31,8 +31,9 @@ function turn({ batch, hashes }: Trace, index: number) {
       hashes[w.index] !== a.stateHashAfter ||
       (i > start && windows[i - 1]!.index >= w.index) ||
       (h &&
-        (a.actionId !== h.actionId ||
-          a.resolution.kind !== "plan" ||
+        (a.resolution.kind !== "plan" ||
+          a.resolution.actionId !== h.actionId ||
+          (a.selection === "direct" && a.actionId !== h.actionId) ||
           a.resolution.candidateId !== h.candidate))
     )
       throw Error("corp_sequence:binding");

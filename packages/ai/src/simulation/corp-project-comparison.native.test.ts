@@ -238,6 +238,42 @@ describe("one Corp project decision before commitment", () => {
     );
   });
 
+  it("does not interfere with the Engine's mandatory ICE allocation after releasing a protected opening", () => {
+    const seed = "9e3539c13218ed35214a986f66e40ad9";
+    const batches: CorpStrategyBatch[] = [];
+    const run = (mode: CorpProjectMode) =>
+      simulateAiGame({
+        ...setup,
+        seed,
+        simulationRngSeed: seed + ":sim-rng",
+        corpStrategyCapture: (b) => batches.push(b),
+        corpProjectTrial: { mode, actionIndex: 3 },
+      });
+    const one = run("progress"),
+      full = run("sequence");
+    expect(one.errors).toEqual([]);
+    expect(full.errors).toEqual([]);
+    expect(full.replayOk && one.replayOk).toBe(true);
+    expect(full.actionSequence).toEqual(one.actionSequence);
+    const follow = batches[1]!.windows.find((w) => w.index === 4)!;
+    expect(follow.kind).toBe("randomized");
+    expect(follow.domain?.search.sequence).toMatchObject({
+      reason: "protected_priority",
+      priority: "P3",
+    });
+    const trace = (game: typeof full, batch: CorpStrategyBatch) => ({
+      batch,
+      hashes: game.actionSequence.map((s) => s.stateHashAfter),
+    });
+    expect(
+      compareCorpProjectTurns(
+        trace(one, batches[0]!),
+        trace(full, batches[1]!),
+        4,
+      ).sameActionOrder,
+    ).toBe(true);
+  });
+
   it("selects the agenda at its last window, preserving prefix, route and later free play", () => {
     const ordinary = simulateAiGame(setup);
     const control = run("reference");
